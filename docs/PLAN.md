@@ -45,6 +45,8 @@ decision or approval. Task IDs refer to BOARD.md. Update this file whenever the 
 | 2.4 | ✅ (yes, $5 alert + cut-off) Push reminders: switch Firebase to the Blaze plan, budget alert + cut-off, whose card | LEGAL.md, SECURITY.md |
 | 2.5 | ⛳ (banners: keep for now, original art to review; Gemini dropped) Legal: character banners, Porsche images, personal data in code, Gemini settings, credits and "estimates" wording | LEGAL.md |
 | 2.6 | ✅ (checks on every push; board stays in BOARD.md) Open process questions: work list in BOARD.md or GitHub Issues; automatic checks on GitHub after every push | RULES.md |
+| 2.8 | ⛳ Product: plans and prices, free trial, platforms (web app, App Store), launch countries, household pricing | PRODUCT.md (to write) |
+| 2.9 | ⛳ Onboarding and AI features: the sign-up flow, what AI does in Schedule, Diet and Training, safety limits | PRODUCT.md, mockups |
 | 2.7 | (later) Widget sizes shared or per screen (W-OPEN-1), decided after seeing the Today mockup | Step 3 |
 
 **Gate:** every ⛳ answered and logged in DECISIONS.md; RULES.md updated.

@@ -4,6 +4,12 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
 
 ## 2026-12-13
 
+- **Home Hub becomes a public, paid product** (owner, afternoon). Designed from day 1 for many users (target: scales to 10 million), deployed like a real product, and paid by subscription so revenue covers hosting and AI costs. Consequences:
+  - Nothing about specific people in the code; real sign-up, onboarding, account deletion, data export (T-014 becomes mandatory).
+  - Onboarding asks each new user what they want help with and builds their starting schedule, diet and training with AI help, which they review and edit.
+  - AI features in the app from day 1: schedule planning and repeating schedules, diet help, training help; all through the one AI door with per-user caps by plan.
+  - Production hosting (not GitHub Pages), App Check, rate limits, monitoring, load tests, privacy policy and terms, health-data rules. Original art only before launch.
+  - Engines: owner asked for more than the first nine; the 28-engine, five-layer proposal is the working list (PLAN 2.3, still to confirm).
 - **Owner answers (afternoon):**
   - **Chores' third person removed.** The household is just the two of you; no member without a login. Removed from Chores' default list now (v122); a list already saved in the database still shows them until removed in Chores' People settings or by the conversion.
   - **Schedule ticks:** guessing a block during conversion is acceptable, but should be avoided: match by block time and name first, report every guess.

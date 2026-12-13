@@ -70,6 +70,19 @@ page current; update it at the end of every session (P-8).
 Every Phase 3 task follows the full pipeline in TEAM.md: plan, mockup, owner OK, build, reviews (design,
 accessibility, security, legal), checks, verifier, docs, release, owner confirms.
 
+## Product and launch (public, paid; decided 2026-12-13)
+
+| ID | Task | Owner (model) | State |
+|---|---|---|---|
+| T-501 | PRODUCT.md: who it's for, plans and prices, free trial, cost per user, AI allowance per plan | Program lead (Opus) + Architecture lead | To do |
+| T-502 | Onboarding flow: sign up, choose apps, about you, AI starter schedule / diet / training, invite partner, install and notifications (mockup first) | Design lead (Opus) | To do |
+| T-503 | AI features spec: plan my week, repeating schedules from plain words, reschedule missed items, meal plans from pantry and goals, label reading, training progression; caps, privacy filter, health-safety limits | Architecture lead (Opus) + Security lead + Legal lead | To do |
+| T-504 | Scale design: read/write budget per screen, no shared hot documents, listener limits, queued push fan-out, App Check, rate limits, load test plan to 10M users | Architecture lead (Fable/Opus) + Performance engineer | To do |
+| T-505 | Production hosting and release: Firebase Hosting or CDN, staging + production projects, deploy pipeline, rollback, monitoring, error reports, cost alerts per service | Release manager + Build lead | To do |
+| T-506 | Payments: subscriptions (web checkout; App Store in-app purchase if we ship there), plan limits enforced on the server | Build lead (Opus) + Legal lead | To do |
+| T-507 | Legal for launch: privacy policy, terms, health-data and age rules, US and EU privacy, data export and deletion, original art only (LEG-001/002) | Legal lead (Opus) | To do |
+| T-508 | Multi-user clean-up: remove every hard-coded person, goal and plan from the code (supersedes T-014) | Build lead + Data lead | To do |
+
 ## Phase 4: Switch-over
 
 | ID | Task | Owner (model) | State |
