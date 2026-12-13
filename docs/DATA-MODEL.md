@@ -1,4 +1,4 @@
-> **Status: revision 2, independently verified 2026-12-13 (pass).** Emulator rule tests in `tools/data/rules.test.js` not yet run. Waiting for owner decisions D-OWN-1…8 and the Cook-together gap (see SIGNOFF.md).
+> **Status: revision 2, independently verified 2026-12-13 (pass).** Emulator rule tests in `tools/data/rules.test.js` not yet run. Owner answered D-OWN-1…4 and 8 (DECISIONS 2026-12-13: per-kind sharing with view/edit levels, default all shared, Cook together direct). §3 rules need revision 3 for the edit level (T-107/T-108).
 
 # Data model
 

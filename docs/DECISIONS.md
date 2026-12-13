@@ -4,6 +4,16 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
 
 ## 2026-12-13
 
+- **Household and sharing (owner answers to D-OWN-1…4, 8):**
+  - **Two logins, one household** ("family"). Each person signs in as themselves; shared data syncs live.
+  - **Each person decides what to share**, per kind of data, in their own settings, with three levels:
+    **Not shared**, **Can view**, **Can view and edit** (edit includes add and delete).
+  - **Default: everything shareable is shared** (nothing private on day one), matching how the app works today.
+    Either person can stop sharing any kind at any time; the change applies live.
+  - **Cook together logs directly into the other person's diary** (needs their Diet diary set to "Can view and edit", the default).
+  - **Budget:** each person chooses whether their personal budget is shared; the household budget is shared.
+  - Some data is never shareable whatever the setting: AI key, push subscriptions, sign-in and device settings, photos (safety, K-rules).
+  - Every edit made by the other person is stamped with who and when, and shown in the record's history.
 - **Layout answers from the owner:** tablets use a **side rail**; on the laptop the **right panel is the user's choice**
   (show or hide, remembered per device); phone body text is **17 px**, with an 18 px "Larger text" option;
   **only Training is dark**, and every other app is light. Training uses the same design system as the rest (uniform), just in its
