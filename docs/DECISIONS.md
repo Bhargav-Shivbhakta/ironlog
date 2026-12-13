@@ -8,6 +8,7 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
   - **Chores' third person removed.** The household is just the two of you; no member without a login. Removed from Chores' default list now (v122); a list already saved in the database still shows them until removed in Chores' People settings or by the conversion.
   - **Schedule ticks:** guessing a block during conversion is acceptable, but should be avoided: match by block time and name first, report every guess.
   - **AI: Claude Haiku in the app (through a server function), the laptop's local model as the free fallback. Gemini is dropped.** Diet's current Gemini features keep working until Diet is rebuilt, then move to Haiku (no AI feature lost). The laptop setup must be simple for the owner (to design: one installer, one switch in settings).
+  - **Laptop model: not now.** Start with Haiku plus a monthly cap; if the cap is hit, the app runs on plain rules until next month. A laptop model (Ollama + a "Use my laptop's AI" switch, laptop only, step-by-step guide) is kept as a later option.
   - Claude connector (talk to Home Hub from the Claude app): proposed, not yet decided.
 - **Household and sharing (owner answers to D-OWN-1…4, 8):**
   - **Two logins, one household** ("family"). Each person signs in as themselves; shared data syncs live.

@@ -122,6 +122,6 @@ For every app:
 
 ## Ideas (to discuss, not decided)
 
-- **AI engine (decided in part, 2026-12-13):** Haiku through a server function, with a monthly cap (a Max plan's $100/month API credit covers it); the laptop's local model as fallback; rules first, AI only when needed; AI safety rules to add as K-rules. Gemini dropped. Open: how the laptop model is set up and reached safely from the phone; the Claude connector; voice (Siri Shortcuts, Whisper/Piper).
+- **AI engine (decided in part, 2026-12-13):** Haiku through a server function, with a monthly cap (a Max plan's $100/month API credit covers it); rules-only fallback when the cap is hit (laptop model kept for later, owner 2026-12-13); rules first, AI only when needed; AI safety rules to add as K-rules. Gemini dropped. Open: how the laptop model is set up and reached safely from the phone; the Claude connector; voice (Siri Shortcuts, Whisper/Piper).
 
 - Engines idea (2026-12-13): features talk only through shared engines and an event bus. Proposed list in MEMORY.md / DECISIONS.md; to be decided in 2.3.
