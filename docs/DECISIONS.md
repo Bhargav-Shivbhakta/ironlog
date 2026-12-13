@@ -4,6 +4,10 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
 
 ## 2026-12-13
 
+- **Layout answers from the owner:** tablets use a **side rail**; on the laptop the **right panel is the user's choice**
+  (show or hide, remembered per device); phone body text is **17 px**, with an 18 px "Larger text" option;
+  **only Training is dark**, and every other app is light. Training uses the same design system as the rest (uniform), just in its
+  dark theme. Widget sizes are undecided: the default is per-screen layouts, revisited after the Today mockup.
 - **Architecture answers from the owner:**
   - **Existing data is converted once** to the new data model: backup, convert, verify counts, keep the old data read-only as a fallback.
   - **Real push reminders**, even when the app is closed. This needs Firebase's pay-as-you-go (Blaze) plan with a small

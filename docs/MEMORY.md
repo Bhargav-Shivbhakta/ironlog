@@ -25,6 +25,8 @@ move anything decided into DECISIONS.md.
 
 - Convert existing data once. Real push reminders (Blaze plan + Cloud Function). No side-by-side: replace the old app directly. Sharing must be comfortable and live; household-space proposal coming in T-007.
 
+- Layout: tablet side rail; laptop right panel is the user's choice; phone text 17 px (18 px option); only Training dark.
+
 ## Next
 
 1. Bhargav: push `apps/diet-habits.js` and `assets/ink.js` (T-001). Answer the open questions (T-002).
@@ -35,11 +37,8 @@ move anything decided into DECISIONS.md.
 
 ## Open questions for Bhargav
 
-- Tablet navigation: side rail or bottom bar? (L-OPEN-1)
-- Laptop right panel: keep or full width? (L-OPEN-2)
-- Phone text size: 16 px or 17–18 px? (L-OPEN-3)
-- One light look for all apps, or keep Training/Clock dark? (U-OPEN-1)
-- Widget sizes shared across screens or set per screen? (W-OPEN-1)
+- Widget sizes shared across screens or set per screen? (W-OPEN-1; undecided, revisit after the Today mockup)
+- Logins: own login each + shared household space, or one login? (proposal coming in DATA-MODEL.md)
 - Work list in BOARD.md or GitHub Issues? (P-OPEN-1)
 - Automatic checks on GitHub after every push? (Q-OPEN-1)
 - Banners with film/TV characters and brand cars: keep, replace, or move off the public repo? (G-OPEN-1)

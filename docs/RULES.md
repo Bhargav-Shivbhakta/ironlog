@@ -58,7 +58,7 @@ until it exists, the current code follows them where possible.
 | U-1 | A finished, professional product, at the level of an Apple app: calm, clear, consistent. | review |
 | U-2 | Only design-system tokens: no colour, font size, radius or shadow written by hand. | script |
 | U-3 | Only design-system components (card, list row, tabs, sheet, button, field, widget); no one-off versions. | review |
-| U-4 | Each app has one accent colour; the navigation takes on the open app's colour. | review |
+| U-4 | Each app has one accent colour; the navigation takes on the open app's colour. All apps use the light theme except **Training, which uses the dark theme**. Both themes come from the same design system (same components, type, spacing), so Training looks uniform with the rest, just dark. | review |
 | U-5 | Real icons (one icon set), never emojis in navigation or buttons. | script + review |
 | U-6 | No up/down stepper arrows. | script |
 | U-7 | Show amounts the way people use them (for example grams of cooked food per plate for big-pot recipes). | review |
@@ -69,7 +69,7 @@ until it exists, the current code follows them where possible.
 | # | Rule | Check |
 |---|---|---|
 | L-1 | Four sizes, decided by available width: Compact < 600, Medium 600–1023, Expanded 1024–1439, Large ≥ 1440. | script |
-| L-2 | Compact: bottom tab bar (four main + More), one column, details as bottom sheets. Medium: side rail, two columns, side sheets. Expanded: sidebar, card columns, right panel. Large: content capped and centred. *(open: L-OPEN-1, L-OPEN-2)* | review |
+| L-2 | Compact: bottom tab bar (four main + More), one column, details as bottom sheets. Medium (tablet): **side rail**, two columns, side sheets. Expanded: sidebar, card columns, and a right panel the **user can show or hide** (remembered per device). Large: content capped and centred. | review |
 | L-3 | Nothing has a fixed width; every width from 320 to 2560 px works. | script (resize sweep) |
 | L-4 | Components adapt to their own space (container queries), not the window. | review |
 | L-5 | Same features at every size; only the arrangement changes. | verifier |
@@ -83,7 +83,7 @@ until it exists, the current code follows them where possible.
 | # | Rule | Check |
 |---|---|---|
 | X-1 | Contrast ≥ 4.5:1 for text, ≥ 3:1 for large text (≥ 24 px, or ≥ 18.66 px bold), in both profiles and every theme. | script |
-| X-2 | Body text ≥ 16 px on phones, never below 13 px anywhere; titles never wrap mid-word. *(open: L-OPEN-3)* | script |
+| X-2 | Phone body text **17 px** by default, with a "Larger text" setting for 18 px; never below 13 px anywhere; titles never wrap mid-word. | script |
 | X-3 | Touch targets ≥ 44 px; nothing works only on hover. | script |
 | X-4 | Every control has a label; icon-only buttons have `aria-label`. | script |
 | X-5 | No text clipped, hidden behind bars or cut off in dropdowns. | script (clipping scan) |
@@ -169,11 +169,7 @@ The legal team flags risks and records the owner's decisions. It is not legal ad
 
 ## Open decisions (waiting for the owner)
 
-- **L-OPEN-1:** Tablet navigation: side rail (proposed), or the phone's bottom bar?
-- **L-OPEN-2:** Laptop right panel ("next up"): keep, or use the full width?
-- **L-OPEN-3:** Phone body text: 16 px (proposed) or 17–18 px?
-- **U-OPEN-1:** One look for all apps (light with accent), or keep some apps dark (Training, Clock)?
-- **W-OPEN-1:** Widget sizes shared across screens, or set separately per screen (proposed: layouts per screen)?
+- **W-OPEN-1:** Widget sizes shared across screens, or set separately per screen? Owner undecided; default until decided: each screen size keeps its own layout, the phone layout starts as a copy of the laptop one, and both can be edited. Revisit after the Today mockup.
 - **P-OPEN-1:** Work list in the repo (BOARD.md, current) or GitHub Issues?
 - **Q-OPEN-1:** Run the automatic checks on GitHub after every push?
 - **G-OPEN-1:** The Today banners with film/TV characters and brand cars (assets/banners/): keep (private use only, and risky on a public site), replace with original artwork, or move off the public repo?
