@@ -53,7 +53,7 @@ service cloud.firestore {
                    'reminders', 'pushSubscriptions', 'private', 'shares'];
     }
     // Kinds an owner may choose to show to the partner (read-only). Never: private, pushSubscriptions,
-    // reminders, shares, settings, layouts, photos, automations.
+    // reminders, shares, settings, layouts, photos, automations, taskTemplates.
     function shareableKind(k) {
       return k in ['workouts', 'cardio', 'checkins', 'water', 'diary', 'goals',
                    'skinDone', 'skinCheckins', 'skinTracking', 'skinReviews', 'skinProducts',
