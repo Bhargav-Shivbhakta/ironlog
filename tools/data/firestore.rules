@@ -1,34 +1,35 @@
-// DRAFT rules for the new data model (docs/DATA-MODEL.md §3.4). Not deployed. Reviewed by the security lead (K-1, K-10).
-// Tested by tools/data/rules.test.js against the Firestore emulator.
+// DRAFT rules for the new data model (docs/DATA-MODEL.md §3.5, revision 6). Not deployed.
+// Reviewed by the security lead (K-1, K-10). Tested by tools/data/rules.test.js against the Firestore emulator.
 //
-// Layout:
-//   users/{uid}                    the person's own doc
-//   users/{uid}/{kind}/{id}        private records; the owner can SHARE a kind read-only with named readers
-//                                  through users/{uid}/shares/{kind} = {readers:[uid], owner:uid, ...stamps}
-//   households/{hid}               household doc (admin only)
-//   households/{hid}/members/{uid} membership (admin only)
-//   households/{hid}/people/{pid}  household people without a login (admin only)
-//   households/{hid}/{kind}/{id}   shared records
-// Every record has `owner`: a uid, a people id, or null (= both). Every write is stamped (D-4).
-// Old-model paths (users/{uid}/apps/..., profiles/..., *-profiles/...) are READ-ONLY: no write rule reaches them.
+// Layout
+//   users/{uid}                     { displayName, color, householdId }  created by a Cloud Function (auth trigger);
+//                                   householdId is set only by the join/leave functions. No owner/stamps (exception 1).
+//   users/{uid}/{kind}/{id}         the person's records. owner == uid always. The partner may view or edit a kind
+//                                   when users/{uid}/shares/{kind}.level is 'view' or 'edit' (missing doc = 'none').
+//                                   A partner write must come with a `changes` record in the same batch (edit history).
+//   users/{uid}/shares/{kind}       { owner, level: 'none'|'view'|'edit' }  the person writes; the partner reads.
+//   users/{uid}/changes/{cid}       append-only edit history: { owner, kind, docId, op, before, ... } (T-112).
+//   users/{uid}/inbox/{mid}         messages to the person ("served to you", task hand-overs, notes): a household
+//                                   partner may create; only the person reads, marks or deletes (T-114, TODO-063).
+//   households/{hid}, members/{uid}, people/{pid}   written ONLY by Cloud Functions / admin (invite, join, leave).
+//                                   No owner/stamps (exception 2).
+//   households/{hid}/{kind}/{id}    household records: owner == null (both) or a household person without a login.
+//   invites/{codeHash}              one-time invite codes; Cloud Functions only. No client access at all.
+// "Partner" = another uid that is a member of the same household as the data's owner (from users/{owner}.householdId).
+// Stamps (D-4) on every record except exceptions 1-2: the writer and server time. `owner` never changes.
+// Old-model paths (users/{uid}/apps/..., profiles/..., *-profiles/..., todo-shared, budget-shared) are READ-ONLY:
+// no write rule reaches them. There is deliberately no {document=**} write rule anywhere.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
     function me() { return request.auth.uid; }
-    function isMember(hid) {
-      return signedIn() && exists(/databases/$(database)/documents/households/$(hid)/members/$(me()));
-    }
-    function isPerson(hid, pid) {
-      return pid is string && pid.size() > 0 && pid.size() < 64
-        && exists(/databases/$(database)/documents/households/$(hid)/people/$(pid));
-    }
     function newOwner() { return request.resource.data.get('owner', 'MISSING'); }
     function oldOwner() { return resource.data.get('owner', 'MISSING'); }
     function smallDoc() { return request.resource.data.keys().size() <= 60; }
 
-    // D-4: who and when, enforced. createdBy/createdAt are set once and never change.
+    // D-4 stamps. stampedNew: a create (or a "late create", see dayKind). stampedUpdate: createdBy/createdAt kept.
     function stampedNew() {
       return request.resource.data.get('createdBy', '') == me()
         && request.resource.data.get('updatedBy', '') == me()
@@ -42,66 +43,185 @@ service cloud.firestore {
         && request.resource.data.get('updatedAt', null) == request.time;
     }
 
-    // ---------- private space ----------
-    function privateKind(k) {
-      return k in ['workouts', 'cardio', 'checkins', 'water', 'diary', 'goals',
-                   'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews',
-                   'focusSessions', 'alarms', 'tasks', 'taskLists', 'taskTemplates', 'notes', 'lists',
-                   'pledges', 'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
-                   'accounts', 'investments', 'incomeSources', 'taxReturns',
-                   'settings', 'layouts', 'photos', 'automations', 'dailyScores',
-                   'reminders', 'pushSubscriptions', 'private', 'shares'];
+    // ---------- household membership ----------
+    function isMember(hid) {
+      return signedIn() && hid is string && hid.size() > 0
+        && exists(/databases/$(database)/documents/households/$(hid)/members/$(me()));
     }
-    // Kinds an owner may choose to show to the partner (read-only). Never: private, pushSubscriptions,
-    // reminders, shares, settings, layouts, photos, automations, taskTemplates.
+    function isPerson(hid, pid) {
+      return pid is string && pid.size() > 0 && pid.size() < 64
+        && exists(/databases/$(database)/documents/households/$(hid)/people/$(pid));
+    }
+    // The caller and the owner are both members of the owner's household. Only called when me() != uid.
+    function isPartnerOf(uid) {
+      let hid = get(/databases/$(database)/documents/users/$(uid)).data.get('householdId', '');
+      return isMember(hid)
+        && exists(/databases/$(database)/documents/households/$(hid)/members/$(uid));
+    }
+
+    // ---------- kinds ----------
+    // Follow the person's share level (default 'edit', written at setup and by data/sharing.js at sign-in).
     function shareableKind(k) {
-      return k in ['workouts', 'cardio', 'checkins', 'water', 'diary', 'goals',
-                   'skinDone', 'skinCheckins', 'skinTracking', 'skinReviews', 'skinProducts',
+      return k in ['workouts', 'cardio', 'checkins', 'water', 'diary', 'goals', 'recipes', 'meals',
+                   'trainingPlan', 'body', 'waterPlan', 'skinPlan',
+                   'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews',
+                   'routines', 'blockDone', 'scheduleCategories', 'events',
                    'focusSessions', 'alarms', 'tasks', 'taskLists', 'notes', 'lists', 'pledges',
                    'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
                    'accounts', 'investments', 'incomeSources', 'taxReturns', 'dailyScores'];
     }
-    function sharedWithMe(uid, kind) {
-      return signedIn() && shareableKind(kind)
-        && exists(/databases/$(database)/documents/users/$(uid)/shares/$(kind))
-        && me() in get(/databases/$(database)/documents/users/$(uid)/shares/$(kind)).data.get('readers', []);
+    // Sign-in, device and personal-app settings: never visible to anyone else.
+    function neverShareable(k) {
+      return k in ['private', 'pushSubscriptions', 'reminders', 'settings', 'layouts', 'photos',
+                   'automations', 'taskTemplates'];
+    }
+    // Kinds with their own match blocks below (not handled by the generic personal rule).
+    function specialKind(k) { return k in ['shares', 'changes', 'inbox']; }
+    // One-record-per-day (or per fixed key) kinds: two offline devices may both "create" the same id.
+    function dayKind(k) {
+      return k in ['workouts', 'checkins', 'water', 'skinDone', 'skinTracking', 'skinReviews', 'blockDone',
+                   'dailyScores', 'goals', 'trainingPlan', 'body', 'waterPlan', 'skinPlan', 'routines',
+                   'scheduleCategories'];
+    }
+    // Fixed-id never-shareable docs (settings/clock, layouts/compact, automations/rules): late create, owner only.
+    function ownerFixedKind(k) { return k in ['settings', 'layouts', 'automations']; }
+    function householdKind(k) {
+      return k in ['tasks', 'taskLists', 'lists', 'chores', 'choreLog', 'foods', 'recipes',
+                   'products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines',
+                   'events', 'occasions', 'occasionCategories',
+                   'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
+                   'accounts', 'investments', 'incomeSources', 'taxReturns', 'settings'];
+    }
+    function householdDayKind(k) { return k in ['pantry', 'shopWeeks', 'settings']; }
+
+    // ---------- share levels ----------
+    // One lookup. For a missing share doc get() returns null, reading .data from null is an error, and an error
+    // denies (partnerCan is only ever and-ed, never negated): same as 'none' (fail closed).
+    function shareLevel(uid, kind) {
+      return get(/databases/$(database)/documents/users/$(uid)/shares/$(kind)).data.get('level', 'none');
+    }
+    function partnerCan(uid, kind, levels) {
+      return signedIn() && me() != uid && shareableKind(kind)
+        && shareLevel(uid, kind) in levels && isPartnerOf(uid);
     }
 
-    // The person's own doc.
-    match /users/{uid} {
-      allow read, write: if signedIn() && me() == uid;
+    // ---------- edit history: a partner write names a change record created in THIS request ----------
+    // The entry must not exist before the request, and its createdAt must be this request's time, so an older
+    // entry can't be reused to skip logging. getAfter() of a missing entry returns null; .data on it errors, which denies.
+    // Rule-call budget (limit 20 per batch): see DATA-MODEL §3.5 "Call budget"; one partner record per batch.
+    function changeOk(uid, kind, id, cid) {
+      let c = getAfter(/databases/$(database)/documents/users/$(uid)/changes/$(cid)).data;
+      return !exists(/databases/$(database)/documents/users/$(uid)/changes/$(cid))
+        && c.get('docId', '') == id && c.get('kind', '') == kind && c.get('createdBy', '') == me()
+        && c.get('createdAt', null) == request.time;
     }
-    // Read: everything in your own tree (this includes the old-model data, read-only).
+    // A partner's history entry must come with the record write it describes: after the batch, the record's
+    // lastChangeId is this entry's id AND the record was written in this request (updatedAt == request.time),
+    // so an old record that still points at a deleted entry id can't be used to re-create that entry alone.
+    function entryMatchesRecord(uid, cid) {
+      let kind = request.resource.data.get('kind', '');
+      let docId = request.resource.data.get('docId', '');
+      let r = getAfter(/databases/$(database)/documents/users/$(uid)/$(kind)/$(docId)).data;
+      return r.get('lastChangeId', '') == cid && r.get('updatedAt', null) == request.time;
+    }
+    function partnerLoggedNew(uid, kind, id) {
+      let cid = request.resource.data.get('lastChangeId', '');
+      return cid is string && cid.size() > 0 && cid.size() < 100
+        && changeOk(uid, kind, id, cid);
+    }
+    function partnerLoggedUpdate(uid, kind, id) {
+      let cid = request.resource.data.get('lastChangeId', '');
+      return cid is string && cid.size() > 0 && cid.size() < 100
+        && cid != resource.data.get('lastChangeId', '')
+        && changeOk(uid, kind, id, cid);
+    }
+
+    // ---------- the person's own doc (exception 1) ----------
+    match /users/{uid} {
+      allow read: if signedIn() && me() == uid;
+      allow create, delete: if false;                                   // Cloud Function only
+      allow update: if signedIn() && me() == uid
+        && request.resource.data.get('householdId', '') == resource.data.get('householdId', '')
+        && request.resource.data.keys().hasOnly(['displayName', 'color', 'householdId']);
+    }
+
+    // Old-model data and everything else in your own tree: read-only for you.
     match /users/{uid}/{document=**} {
       allow read: if signedIn() && me() == uid;
     }
-    // Write: only new-model private kinds, two levels deep, owner = you, stamped.
+
+    // ---------- share settings ----------
+    match /users/{uid}/shares/{kind} {
+      allow read: if signedIn() && (me() == uid || isPartnerOf(uid));
+      allow create: if signedIn() && me() == uid && shareableKind(kind)
+        && newOwner() == uid && request.resource.data.get('level', '') in ['none', 'view', 'edit']
+        && stampedNew() && smallDoc();
+      allow update: if signedIn() && me() == uid && shareableKind(kind)
+        && oldOwner() == uid && newOwner() == uid
+        && request.resource.data.get('level', '') in ['none', 'view', 'edit']
+        && stampedUpdate() && smallDoc();
+      allow delete: if false;                       // stop sharing = set level 'none', so the default isn't re-created
+    }
+
+    // ---------- edit history (append-only; owner reads and purges) ----------
+    match /users/{uid}/changes/{cid} {
+      allow read, delete: if signedIn() && me() == uid;
+      allow create: if signedIn()
+        && newOwner() == uid
+        && request.resource.data.get('kind', '') is string
+        && shareableKind(request.resource.data.get('kind', ''))
+        && request.resource.data.get('docId', '') is string
+        && request.resource.data.get('docId', '').size() > 0
+        && request.resource.data.get('op', '') in ['create', 'update', 'softDelete', 'undo']
+        && (request.resource.data.get('before', null) == null
+            || (request.resource.data.before is map && request.resource.data.before.keys().size() <= 60))
+        && request.resource.data.get('docId', '').size() < 200
+        && stampedNew() && smallDoc()
+        && (me() == uid
+            || (partnerCan(uid, request.resource.data.get('kind', ''), ['edit']) && entryMatchesRecord(uid, cid)));
+      allow update: if false;
+    }
+
+    // ---------- inbox (never shareable) ----------
+    match /users/{uid}/inbox/{mid} {
+      allow read, delete: if signedIn() && me() == uid;
+      allow create: if signedIn() && (me() == uid || isPartnerOf(uid))
+        && newOwner() == uid && request.resource.data.get('from', '') == me()
+        && request.resource.data.get('type', '') in ['served', 'handoff', 'note']
+        && request.resource.data.get('status', '') == 'new'
+        && stampedNew() && smallDoc();
+      allow update: if signedIn() && me() == uid && oldOwner() == uid && newOwner() == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedBy', 'updatedAt'])
+        && request.resource.data.get('status', '') in ['new', 'seen', 'accepted', 'declined']
+        && stampedUpdate();
+    }
+
+    // ---------- personal records ----------
+    // Self first, so the share lookup is skipped when the reader or writer is the owner.
     match /users/{uid}/{kind}/{id} {
-      allow read: if sharedWithMe(uid, kind);
-      allow create: if signedIn() && me() == uid && privateKind(kind)
-        && newOwner() == uid && stampedNew() && smallDoc();
-      allow update: if signedIn() && me() == uid && privateKind(kind)
-        && newOwner() == uid && oldOwner() == uid && stampedUpdate() && smallDoc();
-      allow delete: if signedIn() && me() == uid && privateKind(kind);
+      allow read: if signedIn() && !specialKind(kind)
+        && (me() == uid || partnerCan(uid, kind, ['view', 'edit']));
+      allow create: if signedIn() && !specialKind(kind)
+        && (shareableKind(kind) || neverShareable(kind))
+        && newOwner() == uid && stampedNew() && smallDoc()
+        && (me() == uid || (partnerCan(uid, kind, ['edit']) && partnerLoggedNew(uid, kind, id)));
+      allow update: if signedIn() && !specialKind(kind)
+        && (shareableKind(kind) || neverShareable(kind))
+        && oldOwner() == uid && newOwner() == uid && smallDoc()
+        && (stampedUpdate()                                            // normal update
+            || (dayKind(kind) && stampedNew())                         // late create of a day record (offline)
+            || (me() == uid && ownerFixedKind(kind) && stampedNew()))  // late create of an owner-only fixed doc
+        && (me() == uid || (partnerCan(uid, kind, ['edit']) && partnerLoggedUpdate(uid, kind, id)));
+      // Hard delete: the owner only (the app soft-deletes; the purge removes). A partner "delete" is a soft delete.
+      allow delete: if signedIn() && me() == uid && !specialKind(kind);
     }
 
     // ---------- household ----------
-    function sharedKind(k) {
-      return k in ['tasks', 'taskLists', 'lists', 'chores', 'choreLog',
-                   'foods', 'recipes', 'meals',
-                   'products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines',
-                   'events', 'occasions', 'occasionCategories', 'routines', 'blockDone', 'scheduleCategories',
-                   'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
-                   'accounts', 'investments', 'incomeSources', 'taxReturns',
-                   'settings'];
-    }
-    // owner: null (both), me, or a household person without a login. Never the other member.
-    function ownerAllowed(hid, o) { return o == null || o == me() || isPerson(hid, o); }
+    function householdOwnerOk(hid, o) { return o == null || isPerson(hid, o); }
 
     match /households/{hid} {
       allow read: if isMember(hid);
-      allow write: if false;                        // admin script only
-
+      allow write: if false;                        // Cloud Functions only (create, invite, join, leave)
       match /members/{memberUid} {
         allow read: if isMember(hid);
         allow write: if false;
@@ -111,17 +231,20 @@ service cloud.firestore {
         allow write: if false;
       }
       match /{kind}/{id} {
-        allow read: if isMember(hid) && sharedKind(kind);
-        allow create: if isMember(hid) && sharedKind(kind)
-          && newOwner() != 'MISSING' && ownerAllowed(hid, newOwner())
+        allow read: if isMember(hid) && householdKind(kind);
+        allow create: if isMember(hid) && householdKind(kind)
+          && newOwner() != 'MISSING' && householdOwnerOk(hid, newOwner())
           && stampedNew() && smallDoc();
-        allow update: if isMember(hid) && sharedKind(kind)
-          && oldOwner() != 'MISSING' && newOwner() == oldOwner() && ownerAllowed(hid, oldOwner())
-          && stampedUpdate() && smallDoc();
-        allow delete: if isMember(hid) && sharedKind(kind)
-          && oldOwner() != 'MISSING' && ownerAllowed(hid, oldOwner());
+        allow update: if isMember(hid) && householdKind(kind)
+          && oldOwner() != 'MISSING' && newOwner() == oldOwner() && householdOwnerOk(hid, oldOwner())
+          && (stampedUpdate() || (householdDayKind(kind) && stampedNew()))
+          && smallDoc();
+        allow delete: if isMember(hid) && householdKind(kind)
+          && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner());
       }
     }
+
+    // invites/{codeHash}: no rule = no client access (Cloud Functions use the admin SDK).
     // Anything not matched above is denied. Do not add a catch-all.
   }
 }

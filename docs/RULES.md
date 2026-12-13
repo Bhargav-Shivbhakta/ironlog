@@ -127,7 +127,7 @@ until it exists, the current code follows them where possible.
 
 | # | Rule | Check |
 |---|---|---|
-| K-1 | Firestore rules allow each signed-in user only their own `users/{uid}/…`; the rules have automated tests, and any change to them is reviewed by the security lead. | script + review |
+| K-1 | Firestore rules allow a signed-in user: their own `users/{uid}/…`; the other member of their household only the kinds of data the owner shares with them, at the level the owner set (*Not shared* / *Can view* / *Can view and edit*), never the never-shareable kinds; and their household's shared records. Membership, invites and `householdId` are changed only by Cloud Functions (admin SDK), never by a client. Every partner write is logged in the owner's edit history. Every write is stamped with the writer and server time, `owner` never changes, and old-model paths are read-only. The rules have automated emulator tests, and any change to them is reviewed by the security lead. (Amended 2026-12-13, owner's sharing decision; membership and history wording, data model revision 4.) | script + review |
 | K-2 | No secrets in the repo: no passwords, private keys or personal AI keys. (The Firebase web config is public by design and is protected by K-1 and K-3.) | script (secret scan) |
 | K-3 | The Firebase browser key is restricted to the site's domain and to the Identity Toolkit, Firestore and Token Service APIs. | review (console) |
 | K-4 | Personal AI keys (Gemini) are stored only under the user's own data or on the device, never in code, and are never logged. | review |

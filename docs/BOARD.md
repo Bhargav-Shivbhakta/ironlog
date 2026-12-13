@@ -14,7 +14,7 @@ page current; update it at the end of every session (P-8).
 | T-003 | Team, rules, board, sign-off log, memory | Program lead (Opus) | P, O | Done | Files in docs/, linked from CLAUDE.md |
 | T-004 | **FEATURES.md**: full inventory of every feature, control and cross-app link, with IDs | Feature-list keeper (Sonnet) + Build lead (Opus) | F-1 | Verified, waiting for owner | Every control in docs/system-map/ maps to a feature ID; verifier spot-checks 10% |
 | T-005 | **Automatic checks** `tools/check/`: line cap, duplicates, tokens, data paths, resize sweep, contrast, clipping, JS errors, budgets, secret scan, docs regenerated | Quality lead (Opus) + Test runner (Haiku) | Q-1, A-2, C-1, U-2, D-2, L-3, X-1, S-1..5, K-2 | Verified, waiting for owner | `node tools/check/all.js` runs on the current code and reports a baseline |
-| T-006 | **Current data audit**: every store, size, record counts, duplicates, risks | Data lead (Opus) | D-1..6 | Verified, waiting for owner (8 decisions + Cook-together gap) | DATA-MODEL.md "today" section; owner reviewed |
+| T-006 | **Current data audit**: every store, size, record counts, duplicates, risks | Data lead (Opus) | D-1..6 | Verified (revision 7); owner answers D-OWN-5..7 still open | DATA-MODEL.md "today" section; owner reviewed |
 | T-007 | **New data model + migration plan** (backup, dry run, convert, counts, rollback) | Data lead (Opus) + Migration engineer (Opus) | D-1..6, D-5 | To do | Owner approves |
 | T-008 | **New structure plan**: folders, modules, load-on-demand, doors, widget framework | Architecture lead (Fable/Opus) | A-1..7, L-9, W-1..3 | To do | Owner approves |
 | T-009 | **Design system + preview page** (tokens, components, the four sizes, sample Diet landing) | Design lead (Opus) + Design-system engineer (Sonnet) | U-1..8, L-1..9, X-1..5 | To do | Owner approves the preview |
@@ -32,14 +32,15 @@ page current; update it at the end of every session (P-8).
 | T-103 | `design/` tokens + components + layouts | Design-system engineer (Sonnet) | U, L, X | To do |
 | T-104 | Widget framework (S/M/L, grid 4/8/12, per-screen layouts) | Core engineer (Opus) + Widget builder (Sonnet) | L-8, L-9, W-1..3 | To do |
 | T-105 | `doors/`: entry pages, manifests, icons for the 10 phone apps + the laptop Hub | Core engineer (Opus) | A-1, A-7 | To do |
-| T-107 | Sharing design spec: kinds of data, 3 levels (Not shared / Can view / Can view and edit), defaults (all shared), never-shareable list, what each level allows per kind (view, add, edit, delete, tick), live effect when changed | Data lead (Opus) + Security lead (Opus) | D-1, K-1 | To do |
-| T-108 | Firestore rules + emulator tests for the 3 levels (partner edit allowed only with "edit"; stamps updatedBy/updatedAt; owner never changes; non-members denied) | Data lead (Opus) → Security engineer (Opus) | K-1, K-3 | To do |
-| T-109 | `data/sharing.js`: read and write share settings, listen live, answer "can I view / edit X of person Y?" for every app (one place, no per-app logic) | Core engineer (Opus) | C-1, D-2 | To do |
+| T-107 | Sharing design spec: kinds of data, 3 levels (Not shared / Can view / Can view and edit), defaults (all shared), never-shareable list, what each level allows per kind (view, add, edit, delete, tick), live effect when changed | Data lead (Opus) + Security lead (Opus) | D-1, K-1 | Draft verified (rev 7); emulator tests not run |
+| T-108 | Firestore rules + emulator tests for the 3 levels (partner edit allowed only with "edit"; stamps updatedBy/updatedAt; owner never changes; non-members denied) | Data lead (Opus) → Security engineer (Opus) | K-1, K-3 | Draft verified (rev 7); emulator tests not run |
+| T-109 | (Build notes from rev 7 verifier, DATA-MODEL §3.5: resend check = exists and createdBy is me; on readable-but-not-mine read the share doc; editing a cooked plate needs a new source id.) `data/sharing.js`: read and write share settings, listen live, answer "can I view / edit X of person Y?" for every app (one place, no per-app logic) | Core engineer (Opus) | C-1, D-2 | To do |
 | T-110 | Household setup: create household, invite the second person by code or link, join, leave, remove a member, the Chores member without a login (household person) | Core engineer (Opus) | K-1, K-10 | To do |
 | T-111 | Settings screen "Sharing": one row per kind with the 3 levels, "Stop sharing everything" switch, what the other person shares with you (read-only list) — mockup first | Design lead (Opus) + builder (Sonnet) | P-2, U, X | To do |
 | T-112 | Edit history: every change by the other person shows who and when; undo the last change | Core engineer (Opus) + builder (Sonnet) | D-4 | To do |
 | T-113 | App behaviour when access changes: hide or grey out edit buttons for "Can view", hide partner data for "Not shared", no errors, live update without reload — checked in every app | Quality lead (Opus) + test runner (Haiku) | Q-1, Q-2 | To do |
 | T-114 | Cook together direct logging into the partner's diary under "edit"; falls back to a "served to you" prompt when edit is off | Builder (Sonnet), Diet phase | P-1 | To do |
+| T-115 | Run the 27 Firestore rules tests (`tools/data/rules.test.js`) in the emulator, on a machine with internet (blocked in the cloud workspace); fix any failure | Security engineer (Opus) | K-1 | To do |
 | T-106 | Data migration dry run on a copy, with counts | Migration engineer (Opus) + Data checker (Haiku) | D-5 | To do |
 
 ## Phase 2: Today and widgets

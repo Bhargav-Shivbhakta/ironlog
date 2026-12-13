@@ -478,67 +478,64 @@ These are binding for T-007 (data model), T-008 (structure) and T-101 (core). Th
 
 ### 4.3 Firestore rules for separate logins and a shared household
 
-Membership is data that only the owner (console or an admin script) can change; users can never add themselves.
-Every shared write records who and when (D-4).
+*Updated 2026-12-13 to match the agreed data model (DATA-MODEL.md §3.2–3.6, revision 6) and the owner's sharing
+answers (DECISIONS 2026-12-13, "Household and sharing"). The earlier inline sketch is replaced by the draft rules file
+**`tools/data/firestore.rules`** and its emulator tests **`tools/data/rules.test.js`**, so there is one copy to review.*
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function me() { return request.auth.uid; }
-    function isMember(hid) {
-      return signedIn()
-        && exists(/databases/$(database)/documents/households/$(hid)/members/$(me()));
-    }
-    function stampedNew() {
-      return request.resource.data.createdBy == me()
-        && request.resource.data.updatedBy == me()
-        && request.resource.data.updatedAt == request.time;
-    }
-    function stampedUpdate() {
-      return request.resource.data.createdBy == resource.data.createdBy
-        && request.resource.data.updatedBy == me()
-        && request.resource.data.updatedAt == request.time;
-    }
-    function smallDoc() { return request.resource.data.keys().size() <= 60; }
-    function sharedKind(k) {
-      return k in ['tasks', 'chores', 'choreLog', 'grocery', 'budget', 'budgetCategories',
-                   'meals', 'recipes', 'events', 'checklists'];   // final list from T-007
-    }
+**K-1 change (copied into RULES.md K-1, 2026-12-13; membership wording and history updated in revision 4):**
 
-    // Private space: only the person themselves.
-    match /users/{uid}/{document=**} {
-      allow read, write: if signedIn() && me() == uid;
-    }
+> K-1 · Firestore rules allow a signed-in user: their own `users/{uid}/…`; the other member of their household only
+> the kinds of data the owner shares with them, at the level the owner set (*Not shared* / *Can view* /
+> *Can view and edit*), never the never-shareable kinds; and their household's shared records. Membership,
+> invites and `householdId` are changed only by Cloud Functions (admin SDK), never by a client. Every partner
+> write is logged in the owner's edit history. Every write is stamped with the writer and server time,
+> `owner` never changes, and old-model paths are read-only. The rules have automated emulator tests, and any change
+> to them is reviewed by the security lead.
 
-    // Household: the household doc and its member list are read-only for members.
-    match /households/{hid} {
-      allow read: if isMember(hid);
-      allow write: if false;                       // owner creates it with an admin script
-      match /members/{memberUid} {
-        allow read: if isMember(hid);
-        allow write: if false;
-      }
-      // Shared records, one record per item (D-3).
-      match /{kind}/{id} {
-        allow read: if isMember(hid) && sharedKind(kind);
-        allow create: if isMember(hid) && sharedKind(kind) && stampedNew() && smallDoc();
-        allow update: if isMember(hid) && sharedKind(kind) && stampedUpdate() && smallDoc();
-        allow delete: if isMember(hid) && sharedKind(kind);
-      }
-    }
-  }
-}
-```
+What the rules enforce:
 
-Rules for specific data (for example "only the payer can edit a transaction", field types, allowed values) are added
-per data module in T-102, each with tests.
+- **Membership** is `households/{hid}/members/{uid}`. Clients can't write it, the household doc, `people/{pid}`,
+  `invites/*` or `users/{uid}.householdId`. In-app invite, join and leave are callable Cloud Functions (App Check,
+  ID token, admin SDK) with one-time invite codes stored only as a hash, valid 24 h, single use, rate-limited
+  (DATA-MODEL §3.2.1).
+- **Personal space** `users/{uid}/{kind}/{id}`: the person has full access. The **partner** (a uid that is a member of
+  the same household as the owner; both memberships are checked, using the admin-set `users/{uid}.householdId`)
+  may read when `users/{uid}/shares/{kind}.level` is `view` or `edit`, and add, change or soft-delete when it is
+  `edit`; only the owner hard-deletes. **Each partner write must come with an entry in the owner's append-only edit
+  history** (`users/{uid}/changes`), created in the same request (new before, `createdAt == request.time`, checked
+  with `exists()` / `getAfter()`), and a partner's entry is only accepted with its record write in the same request; each partner write is its own
+  batch (record + entry, ≤ 11 rule calls, limit 20); kept 30 days,
+  readable only by the owner.
+  A missing share doc means **Not shared** (fail closed). The owner's default (everything at `edit`) is written as
+  explicit share docs by the join function, and `data/sharing.js` creates any missing ones at sign-in.
+- **Inbox** `users/{uid}/inbox`: a household partner may create a message (`from` = themselves); only the owner
+  reads, marks or deletes it.
+- **Share docs** are written only by their owner (`level` ∈ none / view / edit) and can't be deleted (stop sharing
+  = `none`); the partner can read them so their app knows what is shared.
+- **Never shareable**, whatever the setting: `private` (AI key), `pushSubscriptions`, `reminders`, `settings`
+  (sign-in, device and app preferences only; plan data such as training plan and body stats are shareable kinds),
+  `layouts`, `photos`, `automations`, `taskTemplates`, and the owner-only `changes` and `inbox`.
+- **Household space** `households/{hid}/{kind}/{id}`: members read and write a fixed list of household kinds;
+  `owner` is `null` or a household person.
+- **Stamps on every write** (D-4): `createdBy` / `updatedBy` = the caller and `createdAt` / `updatedAt` = server time on
+  create; on update `updatedBy` = the caller (the partner, when they edit), `updatedAt` = server time, and `createdBy`,
+  `createdAt` and `owner` unchanged. `owner` is read with `data.get('owner', 'MISSING')`, so a missing field never
+  errors or opens access. Exceptions without `owner`/stamps: `users/{uid}` and the admin-written household docs.
+- **Size:** at most 60 fields per document.
+- **Offline day records:** for fixed-id (one-per-day) kinds, and for the owner's own fixed-id `settings`, `layouts`
+  and `automations` docs, an update may carry fresh creation stamps, so a second device's queued create isn't lost;
+  random-id kinds keep `createdBy`/`createdAt` fixed.
+- **Old-model data** (`users/{uid}/apps/…`, `profiles/…`, `*-profiles/…`, `todo-shared`, `budget-shared`) is
+  read-only for its owner after the switch-over: the new file has no `{document=**}` write rule, and today's rule is
+  **replaced**, not added to (Firestore grants access if any rule allows it). It is deleted after the 30-day fallback.
+- Per-kind field rules (types, allowed values) are added per data module in T-102, each with tests.
 
-**Emulator tests (in addition to SEC-002's):** member reads a shared record; non-member is denied read and write;
-a member can't write `members/*` or the household doc; create fails if `createdBy`/`updatedBy` isn't the caller or
-`updatedAt` isn't the server time; update fails if it changes `createdBy`; a kind not in the list is denied;
-documents with too many fields are denied; private `users/A/…` stays closed to B even when both are members.
+**Emulator tests** (27, in `tools/data/rules.test.js`, in addition to SEC-002's; list in DATA-MODEL §3.5): share
+levels none / view / edit; partner writes need a matching history entry; partner can't hard-delete; Cook together and
+inbox messages; plan data shareable; never-shareable kinds closed; share docs and kinds added later; history
+append-only; inbox owner-only; offline late create for day records only; user doc; no client access to invites or
+membership; household read, owner, stamps and size; old-model paths read-only. **Not yet run** (the emulator download was blocked in the sandbox); the security
+engineer runs them before the rules are accepted (T-108).
 
 ### 4.4 Push reminders
 
