@@ -21,10 +21,14 @@ move anything decided into DECISIONS.md.
 - **Team structure written** (TEAM.md), including the security and legal teams, plus the rules (RULES.md),
   the board (BOARD.md) and the sign-off log (SIGNOFF.md).
 
+## Answers given (2026-12-13, see DECISIONS.md)
+
+- Convert existing data once. Real push reminders (Blaze plan + Cloud Function). No side-by-side: replace the old app directly. Sharing must be comfortable and live; household-space proposal coming in T-007.
+
 ## Next
 
 1. Bhargav: push `apps/diet-habits.js` and `assets/ink.js` (T-001). Answer the open questions (T-002).
-2. Then, in parallel: FEATURES.md (T-004), automatic checks (T-005), data audit (T-006), performance baseline (T-010),
+2. **Phase 0 started 2026-12-13**, in parallel: FEATURES.md (T-004), automatic checks (T-005), data audit (T-006), performance baseline (T-010),
    security review (T-011), legal review (T-012).
 3. Then, for Bhargav's approval: the new data model + migration plan (T-007), the structure plan (T-008) and the
    design-system preview (T-009).

@@ -4,6 +4,15 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
 
 ## 2026-12-13
 
+- **Architecture answers from the owner:**
+  - **Existing data is converted once** to the new data model: backup, convert, verify counts, keep the old data read-only as a fallback.
+  - **Real push reminders**, even when the app is closed. This needs Firebase's pay-as-you-go (Blaze) plan with a small
+    Cloud Function and web push. A budget alert will be set so costs stay at pennies.
+  - **No side-by-side period:** the old app isn't in use, so the new app replaces it directly. Data backup still comes first (D-5).
+  - **Sharing must be comfortable and live** between the two people. The old app used one login because To-Do couldn't
+    sync between two accounts; that was a limitation of how it was built, not of Firebase. The data lead will propose a
+    shared "household" space (each person signs in as themselves; shared data is visible to both, live) in T-007,
+    for the owner's decision.
 - **The final list of phone apps: 10 home-screen icons.** Today (the Hub as a dashboard: widgets, Insights,
   water, notes), Training, Diet, To-Do, Schedule, Grocery, Budget, Skin, Chores, Pledge.
   **No phone icon:** Calendar (its events show in Schedule and Today), Clock (laptop; the iPhone has its own clock),
