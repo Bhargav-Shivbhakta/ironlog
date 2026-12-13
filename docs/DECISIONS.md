@@ -4,6 +4,7 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
 
 ## 2026-12-13
 
+- **Launch shape (owner):** **no App Store**: a web app only (installable, worldwide, no Apple fee). **Sold all over the world.** **A free tier with no AI**; AI is in the paid plans. Prices still a proposal (PRODUCT.md). Worldwide adds: a merchant of record for tax, GDPR-level privacy, localisation from day 1 (new **Locale** engine).
 - **Home Hub becomes a public, paid product** (owner, afternoon). Designed from day 1 for many users (target: scales to 10 million), deployed like a real product, and paid by subscription so revenue covers hosting and AI costs. Consequences:
   - Nothing about specific people in the code; real sign-up, onboarding, account deletion, data export (T-014 becomes mandatory).
   - Onboarding asks each new user what they want help with and builds their starting schedule, diet and training with AI help, which they review and edit.

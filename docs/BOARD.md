@@ -74,7 +74,7 @@ accessibility, security, legal), checks, verifier, docs, release, owner confirms
 
 | ID | Task | Owner (model) | State |
 |---|---|---|---|
-| T-501 | PRODUCT.md: who it's for, plans and prices, free trial, cost per user, AI allowance per plan | Program lead (Opus) + Architecture lead | To do |
+| T-501 | (Draft written; prices to confirm) PRODUCT.md: who it's for, plans and prices, free trial, cost per user, AI allowance per plan | Program lead (Opus) + Architecture lead | To do |
 | T-502 | Onboarding flow: sign up, choose apps, about you, AI starter schedule / diet / training, invite partner, install and notifications (mockup first) | Design lead (Opus) | To do |
 | T-503 | AI features spec: plan my week, repeating schedules from plain words, reschedule missed items, meal plans from pantry and goals, label reading, training progression; caps, privacy filter, health-safety limits | Architecture lead (Opus) + Security lead + Legal lead | To do |
 | T-504 | Scale design: read/write budget per screen, no shared hot documents, listener limits, queued push fan-out, App Check, rate limits, load test plan to 10M users | Architecture lead (Fable/Opus) + Performance engineer | To do |
