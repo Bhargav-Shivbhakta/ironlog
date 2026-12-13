@@ -10,6 +10,10 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
   - **AI: Claude Haiku in the app (through a server function), the laptop's local model as the free fallback. Gemini is dropped.** Diet's current Gemini features keep working until Diet is rebuilt, then move to Haiku (no AI feature lost). The laptop setup must be simple for the owner (to design: one installer, one switch in settings).
   - **Laptop model: not now.** Start with Haiku plus a monthly cap; if the cap is hit, the app runs on plain rules until next month. A laptop model (Ollama + a "Use my laptop's AI" switch, laptop only, step-by-step guide) is kept as a later option.
   - Claude connector (talk to Home Hub from the Claude app): proposed, not yet decided.
+  - **Blaze plan: yes**, with a $5 budget alert and an automatic cut-off (a function that turns off billing at the limit). Switched when push reminders or the AI server are built, with guided steps.
+  - **Banners: keep the current ones for now**, and make original art in the same mood for the owner to review (LEG-001/002 stay open until replaced).
+  - **Automatic checks on GitHub on every push** (`.github/workflows/checks.yml`): static checks plus a quick JS-error run, judged against the baseline (fail only if worse; strict checks must pass).
+  - Engines: owner asked for more explanation before deciding (PLAN 2.3).
 - **Household and sharing (owner answers to D-OWN-1…4, 8):**
   - **Two logins, one household** ("family"). Each person signs in as themselves; shared data syncs live.
   - **Each person decides what to share**, per kind of data, in their own settings, with three levels:

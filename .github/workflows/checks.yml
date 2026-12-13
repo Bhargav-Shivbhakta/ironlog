@@ -1,0 +1,29 @@
+# Automatic checks (RULES.md, CHECKS-BASELINE.md). Runs on every push to main and every pull request.
+# Judged against tools/check/baseline.json: a check fails only if it got worse than the baseline (a ratchet),
+# except the strict ones (secrets, JS errors, cache bump, docs regenerated), which must always pass.
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install test tools
+        run: |
+          npm i -g playwright@1 pngjs@7
+          npx playwright install --with-deps chromium
+      - name: Static checks
+        run: NODE_PATH=$(npm root -g) node tools/check/all.js --static --baseline=tools/check/baseline.json
+      - name: No JS errors (quick browser run)
+        run: NODE_PATH=$(npm root -g) node tools/check/all.js --quick --only=Q-3 --baseline=tools/check/baseline.json

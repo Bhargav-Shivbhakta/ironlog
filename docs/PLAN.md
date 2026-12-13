@@ -42,9 +42,9 @@ decision or approval. Task IDs refer to BOARD.md. Update this file whenever the 
 | 2.1 | ✅ (answered: two logins, household, per-kind sharing) Logins: own login each + shared household space (recommended), or one shared login | DATA-MODEL.md |
 | 2.2 | ✅ (answered D-OWN-1…8) Data-model questions Q-1..Q-7 (DATA-MODEL.md §5) | DATA-MODEL.md |
 | 2.3 | ⛳ Engines and the event list (Data, Identity, Time, Agenda, Reminders, Nutrition, Inventory, Progress, Command, UI); add, merge or drop any | Engines discussion |
-| 2.4 | ⛳ Push reminders: switch Firebase to the Blaze plan, budget alert + cut-off, whose card | LEGAL.md, SECURITY.md |
-| 2.5 | ⛳ Legal: character banners, Porsche images, personal data in code, Gemini settings, credits and "estimates" wording | LEGAL.md |
-| 2.6 | ⛳ Open process questions: work list in BOARD.md or GitHub Issues; automatic checks on GitHub after every push | RULES.md |
+| 2.4 | ✅ (yes, $5 alert + cut-off) Push reminders: switch Firebase to the Blaze plan, budget alert + cut-off, whose card | LEGAL.md, SECURITY.md |
+| 2.5 | ⛳ (banners: keep for now, original art to review; Gemini dropped) Legal: character banners, Porsche images, personal data in code, Gemini settings, credits and "estimates" wording | LEGAL.md |
+| 2.6 | ✅ (checks on every push; board stays in BOARD.md) Open process questions: work list in BOARD.md or GitHub Issues; automatic checks on GitHub after every push | RULES.md |
 | 2.7 | (later) Widget sizes shared or per screen (W-OPEN-1), decided after seeing the Today mockup | Step 3 |
 
 **Gate:** every ⛳ answered and logged in DECISIONS.md; RULES.md updated.
