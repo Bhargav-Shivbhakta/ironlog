@@ -10,9 +10,9 @@ To find something, search the repo (GitHub search, or Ctrl+F on a page) for a wo
 |---|---|---|---|---|---|---|
 | [Hub](hub.md) | `index.html` | 12 | 90 | 926 | 15 |  |
 | [Training](training.md) | `gym/index.html` | 5 | 94 | 318 | 4 |  |
-| [Diet](diet.md) | `apps/diet.html` | 11 | 172 | 276 | 5 | ⚠ missing: diet-habits.js, ../assets/ink.js |
+| [Diet](diet.md) | `apps/diet.html` | 11 | 172 | 276 | 5 |  |
 | [To-Do](todo.md) | `apps/todo.html` | 6 | 35 | 175 | 3 |  |
-| [Clock](clock.md) | `apps/clock.html` | 7 | 20 | 93 | 2 | ⚠ missing: ../assets/ink.js |
+| [Clock](clock.md) | `apps/clock.html` | 7 | 20 | 93 | 2 |  |
 | [Schedule](schedule.md) | `apps/schedule.html` | 1 | 6 | 178 | 7 |  |
 | [Calendar](calendar.md) | `apps/calendar.html` | 0 | 16 | 81 | 5 |  |
 | [Pledge](pledge.md) | `apps/pledge.html` | 0 | 4 | 48 | 8 |  |

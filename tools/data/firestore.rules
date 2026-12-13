@@ -17,7 +17,6 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function me() { return request.auth.uid; }
-    function path(p) { return /databases/$(database)/documents/$(p); }
     function isMember(hid) {
       return signedIn() && exists(/databases/$(database)/documents/households/$(hid)/members/$(me()));
     }
@@ -64,8 +63,8 @@ service cloud.firestore {
     }
     function sharedWithMe(uid, kind) {
       return signedIn() && shareableKind(kind)
-        && exists(path('users/' + uid + '/shares/' + kind))
-        && me() in get(path('users/' + uid + '/shares/' + kind)).data.get('readers', []);
+        && exists(/databases/$(database)/documents/users/$(uid)/shares/$(kind))
+        && me() in get(/databases/$(database)/documents/users/$(uid)/shares/$(kind)).data.get('readers', []);
     }
 
     // The person's own doc.

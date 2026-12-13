@@ -8,8 +8,9 @@ page current; update it at the end of every session (P-8).
 
 | ID | Task | Owner (model) | Rules | State | Done when |
 |---|---|---|---|---|---|
-| T-001 | Push `apps/diet-habits.js` and `assets/ink.js` from the laptop (Diet's Habits page is missing live) | Bhargav | P-1 | To do | Both files in the repo; Habits page works live |
+| T-001 | `apps/diet-habits.js` and `assets/ink.js` never existed (Bhargav confirmed): remove the dead links; rebuild Diet's Habits page in the Diet phase (T-30x) | Build lead | P-1 | Done (links removed, v121) | Diet and Clock load with 0 errors; Habits page goes on the Diet rebuild list |
 | T-002 | Decide the open questions in RULES.md (L-OPEN-1..3, U-OPEN-1, W-OPEN-1, P-OPEN-1, Q-OPEN-1, G-OPEN-1) | Bhargav | — | To do | Each answer logged in DECISIONS.md and rule updated |
+| T-014 | Move personal data out of the code (LEG-003): defaults become each person's private settings in the new data model; decide on cleaning git history (needs owner OK, R-3) | Data lead + Legal lead | G-4, P-9 | To do (with T-006) | No names of non-users, weights, body-fat, diet targets, skin treatments or home city in any tracked file |
 | T-003 | Team, rules, board, sign-off log, memory | Program lead (Opus) | P, O | Done | Files in docs/, linked from CLAUDE.md |
 | T-004 | **FEATURES.md**: full inventory of every feature, control and cross-app link, with IDs | Feature-list keeper (Sonnet) + Build lead (Opus) | F-1 | Verified, waiting for owner | Every control in docs/system-map/ maps to a feature ID; verifier spot-checks 10% |
 | T-005 | **Automatic checks** `tools/check/`: line cap, duplicates, tokens, data paths, resize sweep, contrast, clipping, JS errors, budgets, secret scan, docs regenerated | Quality lead (Opus) + Test runner (Haiku) | Q-1, A-2, C-1, U-2, D-2, L-3, X-1, S-1..5, K-2 | Verified, waiting for owner | `node tools/check/all.js` runs on the current code and reports a baseline |
