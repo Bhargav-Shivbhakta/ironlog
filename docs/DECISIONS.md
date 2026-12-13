@@ -13,7 +13,9 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
     overrides, a 1.5 MB Hub load and 6,000-line files.
 - **Two-icon test:** Diet and Training now have their own web-app manifests and icons (`apps/diet.webmanifest`,
   `gym/gym.webmanifest`, `apps/icons/`). If signed out, they send you to the Hub sign-in with `?open=` and come
-  straight back (`hubOpenNext` in `assets/app.js`, which only allows pages inside this site). The test is whether
+  straight back (`hubOpenNext` in `assets/app.js`, which only allows pages inside this site).
+  First try: both icons opened Training, because both manifests claimed the whole site (`scope: ../`) so iOS saw one app.
+  Fixed: each app's scope covers only itself (Diet `apps/diet…`, Training `gym/`). The test is whether
   each icon needs its own sign-in on the iPhone, and how switching feels.
 - **Training (laptop): only one exercise open at a time.** Several cards could be open at once, and on the laptop
   every open card goes into the same middle column, so they stacked on top of each other. Opening one now closes
