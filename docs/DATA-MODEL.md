@@ -1,4 +1,4 @@
-> **Status: revised 2026-12-13 after independent verification** (§1–2 unchanged; §3–4 reconciled with SECURITY.md §4.3–4.4, rules moved to `tools/data/firestore.rules` with emulator tests, old-data lock and 30-day fallback corrected). **Awaiting re-verification; don't implement from this version yet.**
+> **Status: revision 2, independently verified 2026-12-13 (pass).** Emulator rule tests in `tools/data/rules.test.js` not yet run. Waiting for owner decisions D-OWN-1…8 and the Cook-together gap (see SIGNOFF.md).
 
 # Data model
 
@@ -685,7 +685,7 @@ health data and per-person push come free and can be proven.
 | D-OWN-4 | Routines and block ticks: visible to both (needed by Calendar today) or private? | Visible to both, only the owner edits |
 | D-OWN-5 | Old block ticks may land on a neighbouring block where a day's template was edited (4.4). Acceptable? | Yes, with the report |
 | D-OWN-6 | The Chores member without a login: keep as a household person? | Yes |
-| D-OWN-7 | Training phases and the skin plan are in code today: keep them there, or make them editable data? | Keep in code for the port (see T-012 privacy notes) |
+| D-OWN-7 | Training phases and the skin plan are in code today: keep them there, or make them editable data? | Make them private data (Bhargav approved moving personal data out of the code, T-014) |
 | D-OWN-8 | Two logins in one household, or keep one shared login? | Two logins |
 
 ---
