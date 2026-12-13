@@ -4,6 +4,11 @@ Everything needed to work on Home Hub without the original chat history.
 
 | Doc | What it answers |
 |---|---|
+| [MEMORY.md](MEMORY.md) | **Read first.** Where we are, decisions, open questions, how Bhargav works, session log. |
+| [BOARD.md](BOARD.md) | Every task, its owner (role and model), its rules and its state. |
+| [TEAM.md](TEAM.md) | The team: roles, models, who reports to whom, the pipeline every change follows. |
+| [RULES.md](RULES.md) | Numbered rules (process, architecture, data, code, design, layout, accessibility, performance, widgets, features, quality, security, legal, docs, release). |
+| [SIGNOFF.md](SIGNOFF.md) | One line per hand-off and approval; what the auditor checks. |
 | [STATUS.md](STATUS.md) | Where are we? What is done, what is next, what is broken, what to do first. |
 | [WORKFLOW.md](WORKFLOW.md) | How do we build, test and ship a change? |
 | [DESIGN.md](DESIGN.md) | What must every screen look and behave like? |

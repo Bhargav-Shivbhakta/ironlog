@@ -1,0 +1,69 @@
+# Board
+
+Every task, its owner, its rules and its state. States: **To do · Doing · Review · Verify · Done · Blocked**.
+A task reaches Done only with every sign-off in [SIGNOFF.md](SIGNOFF.md) (rule P-4). The program lead keeps this
+page current; update it at the end of every session (P-8).
+
+## Phase 0: Foundation (before any rebuild)
+
+| ID | Task | Owner (model) | Rules | State | Done when |
+|---|---|---|---|---|---|
+| T-001 | Push `apps/diet-habits.js` and `assets/ink.js` from the laptop (Diet's Habits page is missing live) | Bhargav | P-1 | To do | Both files in the repo; Habits page works live |
+| T-002 | Decide the open questions in RULES.md (L-OPEN-1..3, U-OPEN-1, W-OPEN-1, P-OPEN-1, Q-OPEN-1, G-OPEN-1) | Bhargav | — | To do | Each answer logged in DECISIONS.md and rule updated |
+| T-003 | Team, rules, board, sign-off log, memory | Program lead (Opus) | P, O | Done | Files in docs/, linked from CLAUDE.md |
+| T-004 | **FEATURES.md**: full inventory of every feature, control and cross-app link, with IDs | Feature-list keeper (Sonnet) + Build lead (Opus) | F-1 | To do | Every control in docs/system-map/ maps to a feature ID; verifier spot-checks 10% |
+| T-005 | **Automatic checks** `tools/check/`: line cap, duplicates, tokens, data paths, resize sweep, contrast, clipping, JS errors, budgets, secret scan, docs regenerated | Quality lead (Opus) + Test runner (Haiku) | Q-1, A-2, C-1, U-2, D-2, L-3, X-1, S-1..5, K-2 | To do | `node tools/check/all.js` runs on the current code and reports a baseline |
+| T-006 | **Current data audit**: every store, size, record counts, duplicates, risks | Data lead (Opus) | D-1..6 | To do | DATA-MODEL.md "today" section; owner reviewed |
+| T-007 | **New data model + migration plan** (backup, dry run, convert, counts, rollback) | Data lead (Opus) + Migration engineer (Opus) | D-1..6, D-5 | To do | Owner approves |
+| T-008 | **New structure plan**: folders, modules, load-on-demand, doors, widget framework | Architecture lead (Fable/Opus) | A-1..7, L-9, W-1..3 | To do | Owner approves |
+| T-009 | **Design system + preview page** (tokens, components, the four sizes, sample Diet landing) | Design lead (Opus) + Design-system engineer (Sonnet) | U-1..8, L-1..9, X-1..5 | To do | Owner approves the preview |
+| T-010 | **Performance baseline**: KB, time to first screen, Firebase reads per app | Performance engineer (Sonnet) | S-1..5 | To do | Numbers in STATUS.md |
+| T-011 | **Security review** of today's app: Firestore rules + tests, key restriction, AI-key storage, the ~795 `innerHTML` uses, no content security policy yet, outside scripts not pinned with integrity hashes | Security lead (Opus) + Security engineer (Opus) | K-1..10 | To do | Findings + fixes listed; owner confirms the key restriction in the Google Cloud console |
+| T-012 | **Legal review**: THIRD-PARTY.md (Chart.js, Lucide, Firebase, fonts, Open Food Facts ODbL credit, Gemini terms), banner content (film/TV characters, brand cars), what personal data is public in the repo | Legal lead (Opus) + Licence reviewer (Sonnet) + Privacy reviewer (Sonnet) | G-1..6, P-9 | To do | Findings to the owner; G-OPEN-1 decided |
+| T-013 | First audit of Phase 0 | Auditor (Opus) | all | To do | Audit report to the owner |
+
+## Phase 1: Core (after T-007, T-008, T-009 are approved)
+
+| ID | Task | Owner (model) | Rules | State |
+|---|---|---|---|---|
+| T-101 | `core/`: sign-in screen (one per icon), profile, router, cache, helpers, safe HTML, toasts | Core engineer (Opus) | C-1, K-5, K-8 | To do |
+| T-102 | `data/` modules for every data type, per the new model | Core engineer (Opus) + Data lead (Opus) | D-1..6 | To do |
+| T-103 | `design/` tokens + components + layouts | Design-system engineer (Sonnet) | U, L, X | To do |
+| T-104 | Widget framework (S/M/L, grid 4/8/12, per-screen layouts) | Core engineer (Opus) + Widget builder (Sonnet) | L-8, L-9, W-1..3 | To do |
+| T-105 | `doors/`: entry pages, manifests, icons for the 10 phone apps + the laptop Hub | Core engineer (Opus) | A-1, A-7 | To do |
+| T-106 | Data migration dry run on a copy, with counts | Migration engineer (Opus) + Data checker (Haiku) | D-5 | To do |
+
+## Phase 2: Today and widgets
+
+| ID | Task | Owner (model) | State |
+|---|---|---|---|
+| T-201 | Today dashboard (phone, tablet, laptop) with every widget | Build lead (Opus) + Widget builder (Sonnet) | To do |
+| T-202 | Port all 21 widgets once each | Widget builder (Sonnet) | To do |
+
+## Phase 3: Apps (one at a time, each owner-confirmed before the next)
+
+| ID | App | Phone icon | Builder (model) | State |
+|---|---|---|---|---|
+| T-301 | Training | ✅ | App builder (Sonnet) | To do |
+| T-302 | Diet | ✅ | App builder (Sonnet) | To do |
+| T-303 | To-Do | ✅ | App builder (Sonnet) | To do |
+| T-304 | Schedule | ✅ | App builder (Sonnet) | To do |
+| T-305 | Grocery | ✅ | App builder (Sonnet) | To do |
+| T-306 | Budget | ✅ | App builder (Sonnet) | To do |
+| T-307 | Skin | ✅ | App builder (Sonnet) | To do |
+| T-308 | Chores | ✅ | App builder (Sonnet) | To do |
+| T-309 | Pledge | ✅ | App builder (Sonnet) | To do |
+| T-310 | Calendar (inside Schedule/Today, laptop) | — | App builder (Sonnet) | To do |
+| T-311 | Clock (laptop) | — | App builder (Sonnet) | To do |
+| T-312 | Retire Checklists and the fake phone home screen (after their features are confirmed elsewhere) | — | Build lead (Opus) | To do |
+
+Every Phase 3 task follows the full pipeline in TEAM.md: plan, mockup, owner OK, build, reviews (design,
+accessibility, security, legal), checks, verifier, docs, release, owner confirms.
+
+## Phase 4: Switch-over
+
+| ID | Task | Owner (model) | State |
+|---|---|---|---|
+| T-401 | Run the data migration for real (backup first), verify counts | Data lead (Opus) + Data checker (Haiku) | To do |
+| T-402 | Point every icon at the new app; keep the old app read-only for 30 days | Release manager (Haiku) | To do |
+| T-403 | Final audit and retirement of the old code | Auditor (Opus) + Program lead (Opus) | To do |

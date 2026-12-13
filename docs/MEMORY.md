@@ -1,0 +1,68 @@
+# Memory
+
+**Read this first in every new session.** It is the project's working memory: where we are, what's decided, what's
+open, and how Bhargav likes to work. Agents don't remember anything between sessions, so this file does.
+Update it at the end of every session (rule P-8): change "Where we are" and "Next", add to the session log, and
+move anything decided into DECISIONS.md.
+
+## Where we are (2026-12-13)
+
+- **Live app:** the current Home Hub (`fit-hub-v119`) works. Training, To-Do, Clock and Diet were redesigned with
+  v2 layers. Diet still waits for Bhargav's final OK.
+- **Big decision:** rebuild as **one app with many doors**, with small feature files (≤ 400 lines) loaded on demand,
+  a shared core, one data model (each data type stored once) and one design system. Nothing is built yet.
+  We're in **Phase 0: Foundation** (see BOARD.md).
+- **Phone apps decided (10 icons):** Today, Training, Diet, To-Do, Schedule, Grocery, Budget, Skin, Chores, Pledge.
+  No phone icon: Calendar (inside Schedule/Today), Clock (laptop), Checklists (retire).
+- **Two-icon test passed** (Diet and Training): each icon needs its own sign-in on the iPhone.
+- **Layout proposal shown and liked in principle:** Compact < 600 (bottom bar), Medium 600–1023 (side rail),
+  Expanded 1024–1439 (sidebar + right panel), Large ≥ 1440 (capped). Today is a widget grid of 4/8/12 columns with
+  S/M/L widgets, and each app's landing page is its widget.
+- **Team structure written** (TEAM.md), including the security and legal teams, plus the rules (RULES.md),
+  the board (BOARD.md) and the sign-off log (SIGNOFF.md).
+
+## Next
+
+1. Bhargav: push `apps/diet-habits.js` and `assets/ink.js` (T-001). Answer the open questions (T-002).
+2. Then, in parallel: FEATURES.md (T-004), automatic checks (T-005), data audit (T-006), performance baseline (T-010),
+   security review (T-011), legal review (T-012).
+3. Then, for Bhargav's approval: the new data model + migration plan (T-007), the structure plan (T-008) and the
+   design-system preview (T-009).
+
+## Open questions for Bhargav
+
+- Tablet navigation: side rail or bottom bar? (L-OPEN-1)
+- Laptop right panel: keep or full width? (L-OPEN-2)
+- Phone text size: 16 px or 17–18 px? (L-OPEN-3)
+- One light look for all apps, or keep Training/Clock dark? (U-OPEN-1)
+- Widget sizes shared across screens or set per screen? (W-OPEN-1)
+- Work list in BOARD.md or GitHub Issues? (P-OPEN-1)
+- Automatic checks on GitHub after every push? (Q-OPEN-1)
+- Banners with film/TV characters and brand cars: keep, replace, or move off the public repo? (G-OPEN-1)
+- Is Diet signed off?
+
+## How Bhargav works (preferences)
+
+- Wants a finished, professional product, at the level of an Apple app. Hates inconsistency; was frustrated that "everything is whatever it wants".
+- Wants nothing lost, ever. Wants everything documented, neatly formatted and easy to find.
+- Wants to see mockups and decide before anything is built; likes to "see and talk and decide".
+- Wants maximum efficiency and speed, small files, no duplicate code or data.
+- Short messages. Push directly to the repo when asked (Claude has push access via the Claude GitHub app).
+- Writes quickly with typos; read for intent. Works on two Claude accounts, so everything must live in the repo.
+- The repo is public: no personal data in docs.
+
+## Key facts
+
+- Repo `Bhargav-Shivbhakta/ironlog` (public, GitHub Pages: `https://bhargav-shivbhakta.github.io/ironlog/`).
+  Firebase project `iron-log-bfc55`, email/password sign-in.
+- Bhargav's local clone: `C:\Users\Bharg\ironlog` (Windows; watch for phantom line-ending changes).
+- Test harness: `tools/test/` (offline, Firebase stubbed). System map generator: `tools/docs/`.
+- Profiles: Bhargav and Anusha. Both use the app.
+
+## Session log
+
+| Date | What happened |
+|---|---|
+| ≤ 2026-11-17 | Suite built; Training, To-Do, Clock, Diet redesigned (see HISTORY.md). |
+| 2026-12-01 | Status and architecture review. |
+| 2026-12-13 | Training laptop stacking bug fixed. Claude given push access. Handbook + generated system map written. MIGRATION.md removed. Decided to rebuild as one app with many doors; two-icon test passed; 10 phone apps chosen; layout sizes and widget grid proposed; team (with security and legal), rules, board, sign-off log and this memory file written. |

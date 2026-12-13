@@ -7,6 +7,9 @@ hosted on GitHub Pages, with Firebase (project `iron-log-bfc55`) for sign-in and
 
 The full handbook is in [`docs/`](docs/README.md). Start with:
 
+0. **[`docs/MEMORY.md`](docs/MEMORY.md): read first.** Where we are, what's decided, what's open, how Bhargav works.
+   Then [`docs/BOARD.md`](docs/BOARD.md) (every task and its owner), [`docs/RULES.md`](docs/RULES.md) (numbered rules)
+   and [`docs/TEAM.md`](docs/TEAM.md) (roles, models, the pipeline every change follows).
 1. [`docs/STATUS.md`](docs/STATUS.md): what is done, what is next, open problems.
 2. [`docs/WORKFLOW.md`](docs/WORKFLOW.md): how we work, test and ship.
 3. [`docs/DESIGN.md`](docs/DESIGN.md): the design rules every screen must follow.
@@ -15,6 +18,13 @@ The full handbook is in [`docs/`](docs/README.md). Start with:
    Every control, function, data store and cross-app link, generated from the code:
    [`docs/system-map/`](docs/system-map/README.md). Regenerate it after changes (`python3 tools/docs/build_system_map.py`).
 5. [`docs/DECISIONS.md`](docs/DECISIONS.md) and [`docs/HISTORY.md`](docs/HISTORY.md): why things are the way they are.
+
+## Memory protocol (every session)
+
+- **Start:** read MEMORY.md, BOARD.md and STATUS.md, and `git pull`.
+- **Work:** follow the pipeline in TEAM.md, cite rule numbers from RULES.md, and log every hand-off in SIGNOFF.md.
+  The builder never verifies their own work; use a fresh agent as verifier.
+- **End:** update MEMORY.md ("Where we are", "Next", session log), BOARD.md and STATUS.md; log any decision in DECISIONS.md; push.
 
 ## Standing rules from Bhargav (do not break these)
 
