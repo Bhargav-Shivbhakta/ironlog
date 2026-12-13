@@ -2,7 +2,14 @@
 <html lang="en" data-theme-ink="text">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="manifest" href="diet.webmanifest">
+  <link rel="apple-touch-icon" href="icons/diet-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Diet">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#FAF6F0">
   <title>Nourish Duo — Integrated Diet & Recipe Planner</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1431,7 +1438,7 @@ async function saveAmounts(){
   }
 
   auth.onAuthStateChanged(async function(user){
-    if(!user){if(window.self!==window.top)return;window.location.href='../index.html';return;}
+    if(!user){if(window.self!==window.top)return;window.location.href='../index.html?open=apps/diet.html';return;}
     appUser=user;gateText.textContent='Loading your saved Nourish plan…';
     try{
       const doc=await stateDoc().get();

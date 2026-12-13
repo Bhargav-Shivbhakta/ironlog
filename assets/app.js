@@ -227,7 +227,10 @@ async function saveHubAccents(){try{await hubRef('theme-accents').set({json:JSON
 async function saveProfileAppearance(){try{await profileRef('hub-profiles','appearance').set({json:JSON.stringify({mode:state.theme.mode,wallpaper:state.theme.wallpaper,glass:state.theme.glass||null})})}catch(e){}}
 
 function setGate(name){['loading','auth','profile'].forEach(x=>$(x+'-gate').hidden=x!==name);$('app-shell').hidden=!!name}
-function setProfile(name){state.profile=name;localStorage.setItem(PROFILE_KEY,name);document.body.dataset.profile=name;$('sidebar-profile').textContent=name;$('sidebar-avatar').textContent=name[0];$('sidebar-avatar').className='avatar '+name.toLowerCase();$('mobile-profile').textContent=name[0];$('mobile-profile').className='avatar '+name.toLowerCase();updateAppFrameProfile();updateProfileLinks();startHubAlarmWatch();startHubNotesWatch();applyTheme()}
+/* A home-screen app (Diet, Training…) that is signed out sends you here with ?open=<its page>;
+   once you're signed in and a profile is known, go straight back to it. */
+function hubOpenNext(profile){try{const nx=new URLSearchParams(location.search).get('open');if(!nx||!/^(apps\/[a-z-]+\.html|gym\/index\.html)$/.test(nx)||!profile)return false;location.replace(nx+(nx.indexOf('?')<0?'?':'&')+'profile='+encodeURIComponent(profile));return true}catch(e){return false}}
+function setProfile(name){state.profile=name;localStorage.setItem(PROFILE_KEY,name);if(state.user&&hubOpenNext(name))return;document.body.dataset.profile=name;$('sidebar-profile').textContent=name;$('sidebar-avatar').textContent=name[0];$('sidebar-avatar').className='avatar '+name.toLowerCase();$('mobile-profile').textContent=name[0];$('mobile-profile').className='avatar '+name.toLowerCase();updateAppFrameProfile();updateProfileLinks();startHubAlarmWatch();startHubNotesWatch();applyTheme()}
 // Keeps the profile capsule in the app viewer's own top bar in sync with
 // the hub-wide active profile — it's shown there instead of repeated
 // inside every embedded app (see openAppFrame / app-frame-profile below).
@@ -5603,7 +5606,7 @@ document.querySelectorAll('[data-profile-choice]').forEach(btn=>btn.addEventList
 $('profile-switch').addEventListener('click',chooseProfile);$('mobile-profile').addEventListener('click',chooseProfile);$('signout').addEventListener('click',()=>{localStorage.removeItem(PROFILE_KEY);if(clockTimer)clearInterval(clockTimer);auth.signOut()});
 $('auth-form').addEventListener('submit',async e=>{e.preventDefault();$('auth-error').textContent='';$('auth-submit').disabled=true;try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword($('auth-email').value.trim(),$('auth-password').value)}catch(err){$('auth-error').textContent=(err.message||'Sign in failed').replace('Firebase: ','')}finally{$('auth-submit').disabled=false}});
 
-auth.onAuthStateChanged(user=>{state.user=user;if(!user){setGate('auth');return}const saved=localStorage.getItem(PROFILE_KEY);if(saved==='Bhargav'||saved==='Anusha'){setProfile(saved);loadDashboard().then(linksStart,linksStart)}else setGate('profile')});
+auth.onAuthStateChanged(user=>{state.user=user;if(!user){setGate('auth');return}const saved=localStorage.getItem(PROFILE_KEY);if(saved==='Bhargav'||saved==='Anusha'){if(hubOpenNext(saved))return;setProfile(saved);loadDashboard().then(linksStart,linksStart)}else setGate('profile')});
 lucide.createIcons();
 
 /* ---- Install as an app (PWA) ---- */

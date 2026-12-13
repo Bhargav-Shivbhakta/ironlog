@@ -4,6 +4,17 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
 
 ## 2026-12-13
 
+- **Direction agreed in principle (plan to follow, nothing built yet):**
+  - Retire the fake iPhone home screen. Each app becomes its own home-screen web app with its own URL, name, icon
+    and colour, and each app's landing page shows what its Hub widget shows today.
+  - Restructure the code into small feature files, each loaded only when needed, with a cap of about 400 lines per
+    file, a shared design system, and one shared data layer. The goal is the most efficient app possible.
+  - Reason: the app grew without one plan: 241 colours in one stylesheet, 50 text sizes, 893 `!important`
+    overrides, a 1.5 MB Hub load and 6,000-line files.
+- **Two-icon test:** Diet and Training now have their own web-app manifests and icons (`apps/diet.webmanifest`,
+  `gym/gym.webmanifest`, `apps/icons/`). If signed out, they send you to the Hub sign-in with `?open=` and come
+  straight back (`hubOpenNext` in `assets/app.js`, which only allows pages inside this site). The test is whether
+  each icon needs its own sign-in on the iPhone, and how switching feels.
 - **Training (laptop): only one exercise open at a time.** Several cards could be open at once, and on the laptop
   every open card goes into the same middle column, so they stacked on top of each other. Opening one now closes
   the others on the laptop; the phone list still allows several. `gym/gym-v2.js` (`onlyThis`, `wideOne`).

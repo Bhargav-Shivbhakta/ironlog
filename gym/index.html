@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Gym</title>
 
-<link rel="manifest" href="../manifest.json">
-<meta name="theme-color" content="#F4F4F0">
+<link rel="manifest" href="gym.webmanifest">
+<meta name="theme-color" content="#0B0C0F">
 <link rel="icon" href="../icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apps/icons/gym-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Gym">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Training">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1729,7 +1729,7 @@ function showProfilePicker(){
 if(firebaseReady){
   auth.onAuthStateChanged(user => {
     currentUser = user;
-    if(!user){ if(window.self!==window.top) return; window.location.href = '../index.html'; return; }
+    if(!user){ if(window.self!==window.top) return; window.location.href = '../index.html?open=gym/index.html'; return; }
     const hubProfile = new URLSearchParams(window.location.search).get('profile');
     let hubProfileId = hubProfile==='Bhargav' ? 'bhargav' : hubProfile==='Anusha' ? 'anusha' : null;
     if(!hubProfileId){
