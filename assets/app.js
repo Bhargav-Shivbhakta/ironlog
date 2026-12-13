@@ -5386,7 +5386,10 @@ function titleForAppUrl(u){
 let sidebarAutoCollapsed=false;
 function syncMobileNavHeight(){ try{ const n=document.querySelector('.mobile-nav'); if(n&&n.offsetHeight>0) document.documentElement.style.setProperty('--mobile-nav-h', n.offsetHeight+'px'); }catch(e){} }
 window.addEventListener('resize',syncMobileNavHeight); window.addEventListener('orientationchange',()=>setTimeout(syncMobileNavHeight,200)); window.addEventListener('load',syncMobileNavHeight);
+/* Security (SEC-001): only open this site's own app pages in the app frame — never javascript:, data:, or other sites. */
+function hubSafeAppUrl(url){try{const u=new URL(url,location.href);if(u.origin!==location.origin)return null;const base=new URL('./',location.href).pathname;if(u.pathname.indexOf(base)!==0)return null;const rel=u.pathname.slice(base.length);if(!/^(apps\/[a-z0-9-]+\.html|gym\/index\.html)$/.test(rel))return null;return u}catch(e){return null}}
 function openAppFrame(url,title){
+  if(!hubSafeAppUrl(url))return;
   if(!$('app-shell').classList.contains('sidebar-collapsed')){
     $('app-shell').classList.add('sidebar-collapsed');
     sidebarAutoCollapsed=true;
@@ -5468,6 +5471,7 @@ function restoreAppFromHash(){
   if(h.indexOf('#app=')!==0) return false;
   let u;
   try{ u=new URL(decodeURIComponent(h.slice(5)),location.href); }catch(e){ return false; }
+  if(!hubSafeAppUrl(u.href)) return false;
   // The hash is just a bookmark of "which app was open" — it can be stale
   // from a previous profile. Without this, reloading the Hub (or coming
   // back later) after switching profiles reopens the saved app with
