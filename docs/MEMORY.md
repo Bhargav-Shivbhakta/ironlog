@@ -7,7 +7,7 @@ move anything decided into DECISIONS.md.
 
 ## Where we are (2026-12-13)
 
-- **Live app:** the current Home Hub (`fit-hub-v119`) works. Training, To-Do, Clock and Diet were redesigned with
+- **Live app:** the current Home Hub (`fit-hub-v120`) works. Training, To-Do, Clock and Diet were redesigned with
   v2 layers. Diet still waits for Bhargav's final OK.
 - **Big decision:** rebuild as **one app with many doors**, with small feature files (≤ 400 lines) loaded on demand,
   a shared core, one data model (each data type stored once) and one design system. Nothing is built yet.

@@ -1,0 +1,138 @@
+{
+ "date": "2026-12-13",
+ "commit": "c274369",
+ "quick": false,
+ "staticOnly": false,
+ "files": {
+  "A-2": "a2-line-cap",
+  "C-1": "c1-duplicates",
+  "U-2": "u2-tokens",
+  "U-6": "u6-steppers",
+  "D-2": "d2-firestore",
+  "K-2": "k2-secrets",
+  "K-5": "k5-unsafe",
+  "K-6": "k6-pinned",
+  "S-1": "s1-size",
+  "O-1": "o1-docs",
+  "R-1": "r1-cache",
+  "Q-3": "q3-js-errors",
+  "L-3": "l3-resize",
+  "X-1": "x1-contrast",
+  "X-3": "x3-touch",
+  "S-4": "s4-reads"
+ },
+ "results": [
+  {
+   "rule": "A-2",
+   "title": "Line cap",
+   "pass": false,
+   "total": 21,
+   "summary": "21 of 91 files over 400 lines (43664 lines in them)"
+  },
+  {
+   "rule": "C-1",
+   "title": "Duplicate helpers",
+   "pass": false,
+   "total": 502,
+   "summary": "502 function names defined in 2+ files outside core/ (130 look like shared helpers)"
+  },
+  {
+   "rule": "U-2",
+   "title": "Design tokens",
+   "pass": false,
+   "total": 6670,
+   "summary": "6670 hand-written values in 43 files (hex 3610, rgb/hsl 601, px font sizes 2459)"
+  },
+  {
+   "rule": "U-6",
+   "title": "No stepper arrows",
+   "pass": false,
+   "total": 173,
+   "summary": "173 likely stepper arrows across 13 pages (heuristic)"
+  },
+  {
+   "rule": "D-2",
+   "title": "Firestore access outside data/",
+   "pass": false,
+   "total": 721,
+   "summary": "721 Firestore path calls in 25 files outside data/"
+  },
+  {
+   "rule": "K-2",
+   "title": "Secret scan",
+   "pass": true,
+   "total": 0,
+   "summary": "0 possible secrets in 149 text files"
+  },
+  {
+   "rule": "K-5",
+   "title": "Unsafe patterns",
+   "pass": false,
+   "total": 273,
+   "summary": "273 flagged (eval/new Function 0, unescaped HTML writes 273); 791 innerHTML-style writes in all"
+  },
+  {
+   "rule": "K-6",
+   "title": "Outside scripts pinned",
+   "pass": false,
+   "total": 28,
+   "summary": "5 of 11 outside URLs have problems; 23 of 23 pages have no content security policy"
+  },
+  {
+   "rule": "S-1",
+   "title": "Size budgets (S-1, S-2)",
+   "pass": false,
+   "total": 12,
+   "summary": "12 of 13 pages over budget (Today 150 KB, app landing 80 KB)"
+  },
+  {
+   "rule": "O-1",
+   "title": "Docs regenerated",
+   "pass": false,
+   "total": 2,
+   "summary": "2 of 16 system-map pages out of date; run python3 tools/docs/build_system_map.py"
+  },
+  {
+   "rule": "R-1",
+   "title": "Cache bump",
+   "pass": true,
+   "total": 0,
+   "summary": "41 files changed since HEAD~1; 0 missing bumps"
+  },
+  {
+   "rule": "Q-3",
+   "title": "JS errors on load",
+   "pass": true,
+   "total": 0,
+   "summary": "0 distinct JS errors across 13 pages at 390 and 1440px"
+  },
+  {
+   "rule": "L-3",
+   "title": "Resize sweep (L-3, L-6, X-5)",
+   "pass": false,
+   "total": 28,
+   "summary": "28 page/width combinations with a problem (57 widths 320–2560px, step 40, 5 pages)"
+  },
+  {
+   "rule": "X-1",
+   "title": "Contrast",
+   "pass": false,
+   "total": 53,
+   "summary": "53 low-contrast texts over 10 page/width runs (profile Bhargav)"
+  },
+  {
+   "rule": "X-3",
+   "title": "Touch targets",
+   "pass": false,
+   "total": 145,
+   "summary": "145 visible controls smaller than 44px on 5 page/width runs"
+  },
+  {
+   "rule": "S-4",
+   "title": "Firestore reads on open",
+   "pass": false,
+   "total": 2,
+   "summary": "2 of 5 pages over 20 reads on open (empty test database)"
+  }
+ ]
+}

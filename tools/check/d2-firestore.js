@@ -1,0 +1,32 @@
+// D-2: only data/ modules touch Firestore. Counts collection( / doc( / collectionGroup( calls per file
+// outside the allowed folders (config checks["D-2"].allowed, default data/**).
+const L = require('./lib');
+const CALL = /(?<![\w$])(collection|collectionGroup|doc)\s*\(/g;
+
+module.exports = {
+  rule: 'D-2', title: 'Firestore access outside data/', browser: false,
+  async run({ cfg }) {
+    const c = cfg.checks['D-2'];
+    const rows = [];
+    for (const f of L.appCode()) {
+      if (!/\.(js|html)$/.test(f) || L.matches(f, c.allowed)) continue;
+      const t = L.read(f);
+      const n = { collection: 0, collectionGroup: 0, doc: 0 };
+      for (const m of t.matchAll(CALL)) {
+        // skip definitions like "function doc(" (the calls to it are counted)
+        if (/function\s*$/.test(t.slice(Math.max(0, m.index - 12), m.index))) continue;
+        n[m[1]]++;
+      }
+      const sum = n.collection + n.collectionGroup + n.doc;
+      if (sum) rows.push([f, n.collection + n.collectionGroup, n.doc, sum]);
+    }
+    rows.sort((a, b) => b[3] - a[3]);
+    const total = rows.reduce((s, r) => s + r[3], 0);
+    return L.result(module.exports, {
+      pass: total === 0, total,
+      summary: `${total} Firestore path calls in ${rows.length} files outside data/`,
+      head: ['file', 'collection(', 'doc(', 'total'], rows,
+    });
+  },
+};
+L.cli(module);

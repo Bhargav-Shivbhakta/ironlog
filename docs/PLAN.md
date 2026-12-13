@@ -24,12 +24,12 @@ decision or approval. Task IDs refer to BOARD.md. Update this file whenever the 
 
 | # | What | Who | State |
 |---|---|---|---|
-| 1.1 | Data audit + proposed data model + migration plan (T-006/T-007 draft) | Data lead | ✅ draft done, waiting for verification |
-| 1.2 | Security review (T-011) | Security lead | ✅ done, waiting for verification |
-| 1.3 | Legal review (T-012) | Legal lead | ✅ done, waiting for verification |
-| 1.4 | Automatic checks + baseline (T-005) | Quality lead | running |
-| 1.5 | Master feature list (T-004) | Feature-list keeper | running |
-| 1.6 | Performance baseline (T-010) | Performance engineer | running |
+| 1.1 | Data audit + proposed data model + migration plan (T-006/T-007 draft) | Data lead | audit verified ✅; rules + migration sent back for fixes |
+| 1.2 | Security review (T-011) | Security lead | ✅ verified |
+| 1.3 | Legal review (T-012) | Legal lead | ✅ verified |
+| 1.4 | Automatic checks + baseline (T-005) | Quality lead | ✅ verified |
+| 1.5 | Master feature list (T-004) | Feature-list keeper | ✅ verified (1,226 features) |
+| 1.6 | Performance baseline (T-010) | Performance engineer | ✅ verified |
 | 1.7 | Independent verification of 1.1–1.6 | Verifier (fresh) | after each |
 | 1.8 | First audit (T-013) | Auditor | after 1.7 |
 

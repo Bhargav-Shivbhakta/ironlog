@@ -1,0 +1,128 @@
+// DRAFT rules for the new data model (docs/DATA-MODEL.md §3.4). Not deployed. Reviewed by the security lead (K-1, K-10).
+// Tested by tools/data/rules.test.js against the Firestore emulator.
+//
+// Layout:
+//   users/{uid}                    the person's own doc
+//   users/{uid}/{kind}/{id}        private records; the owner can SHARE a kind read-only with named readers
+//                                  through users/{uid}/shares/{kind} = {readers:[uid], owner:uid, ...stamps}
+//   households/{hid}               household doc (admin only)
+//   households/{hid}/members/{uid} membership (admin only)
+//   households/{hid}/people/{pid}  household people without a login (admin only)
+//   households/{hid}/{kind}/{id}   shared records
+// Every record has `owner`: a uid, a people id, or null (= both). Every write is stamped (D-4).
+// Old-model paths (users/{uid}/apps/..., profiles/..., *-profiles/...) are READ-ONLY: no write rule reaches them.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function path(p) { return /databases/$(database)/documents/$(p); }
+    function isMember(hid) {
+      return signedIn() && exists(/databases/$(database)/documents/households/$(hid)/members/$(me()));
+    }
+    function isPerson(hid, pid) {
+      return pid is string && pid.size() > 0 && pid.size() < 64
+        && exists(/databases/$(database)/documents/households/$(hid)/people/$(pid));
+    }
+    function newOwner() { return request.resource.data.get('owner', 'MISSING'); }
+    function oldOwner() { return resource.data.get('owner', 'MISSING'); }
+    function smallDoc() { return request.resource.data.keys().size() <= 60; }
+
+    // D-4: who and when, enforced. createdBy/createdAt are set once and never change.
+    function stampedNew() {
+      return request.resource.data.get('createdBy', '') == me()
+        && request.resource.data.get('updatedBy', '') == me()
+        && request.resource.data.get('createdAt', null) == request.time
+        && request.resource.data.get('updatedAt', null) == request.time;
+    }
+    function stampedUpdate() {
+      return request.resource.data.get('createdBy', '') == resource.data.get('createdBy', '')
+        && request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null)
+        && request.resource.data.get('updatedBy', '') == me()
+        && request.resource.data.get('updatedAt', null) == request.time;
+    }
+
+    // ---------- private space ----------
+    function privateKind(k) {
+      return k in ['workouts', 'cardio', 'checkins', 'water', 'diary', 'goals',
+                   'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews',
+                   'focusSessions', 'alarms', 'tasks', 'taskLists', 'taskTemplates', 'notes', 'lists',
+                   'pledges', 'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
+                   'accounts', 'investments', 'incomeSources', 'taxReturns',
+                   'settings', 'layouts', 'photos', 'automations', 'dailyScores',
+                   'reminders', 'pushSubscriptions', 'private', 'shares'];
+    }
+    // Kinds an owner may choose to show to the partner (read-only). Never: private, pushSubscriptions,
+    // reminders, shares, settings, layouts, photos, automations.
+    function shareableKind(k) {
+      return k in ['workouts', 'cardio', 'checkins', 'water', 'diary', 'goals',
+                   'skinDone', 'skinCheckins', 'skinTracking', 'skinReviews', 'skinProducts',
+                   'focusSessions', 'alarms', 'tasks', 'taskLists', 'notes', 'lists', 'pledges',
+                   'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
+                   'accounts', 'investments', 'incomeSources', 'taxReturns', 'dailyScores'];
+    }
+    function sharedWithMe(uid, kind) {
+      return signedIn() && shareableKind(kind)
+        && exists(path('users/' + uid + '/shares/' + kind))
+        && me() in get(path('users/' + uid + '/shares/' + kind)).data.get('readers', []);
+    }
+
+    // The person's own doc.
+    match /users/{uid} {
+      allow read, write: if signedIn() && me() == uid;
+    }
+    // Read: everything in your own tree (this includes the old-model data, read-only).
+    match /users/{uid}/{document=**} {
+      allow read: if signedIn() && me() == uid;
+    }
+    // Write: only new-model private kinds, two levels deep, owner = you, stamped.
+    match /users/{uid}/{kind}/{id} {
+      allow read: if sharedWithMe(uid, kind);
+      allow create: if signedIn() && me() == uid && privateKind(kind)
+        && newOwner() == uid && stampedNew() && smallDoc();
+      allow update: if signedIn() && me() == uid && privateKind(kind)
+        && newOwner() == uid && oldOwner() == uid && stampedUpdate() && smallDoc();
+      allow delete: if signedIn() && me() == uid && privateKind(kind);
+    }
+
+    // ---------- household ----------
+    function sharedKind(k) {
+      return k in ['tasks', 'taskLists', 'lists', 'chores', 'choreLog',
+                   'foods', 'recipes', 'meals',
+                   'products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines',
+                   'events', 'occasions', 'occasionCategories', 'routines', 'blockDone', 'scheduleCategories',
+                   'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
+                   'accounts', 'investments', 'incomeSources', 'taxReturns',
+                   'settings'];
+    }
+    // owner: null (both), me, or a household person without a login. Never the other member.
+    function ownerAllowed(hid, o) { return o == null || o == me() || isPerson(hid, o); }
+
+    match /households/{hid} {
+      allow read: if isMember(hid);
+      allow write: if false;                        // admin script only
+
+      match /members/{memberUid} {
+        allow read: if isMember(hid);
+        allow write: if false;
+      }
+      match /people/{pid} {
+        allow read: if isMember(hid);
+        allow write: if false;
+      }
+      match /{kind}/{id} {
+        allow read: if isMember(hid) && sharedKind(kind);
+        allow create: if isMember(hid) && sharedKind(kind)
+          && newOwner() != 'MISSING' && ownerAllowed(hid, newOwner())
+          && stampedNew() && smallDoc();
+        allow update: if isMember(hid) && sharedKind(kind)
+          && oldOwner() != 'MISSING' && newOwner() == oldOwner() && ownerAllowed(hid, oldOwner())
+          && stampedUpdate() && smallDoc();
+        allow delete: if isMember(hid) && sharedKind(kind)
+          && oldOwner() != 'MISSING' && ownerAllowed(hid, oldOwner());
+      }
+    }
+    // Anything not matched above is denied. Do not add a catch-all.
+  }
+}

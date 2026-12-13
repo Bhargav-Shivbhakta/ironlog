@@ -1,0 +1,50 @@
+{
+  "_comment": "Paths are relative to the repo root. Globs: ** = any folders, * = any name part. Edit folders/pages when the new structure (core/, design/, data/, features/, doors/) lands.",
+  "folders": {
+    "core": ["core/**"],
+    "design": ["design/**"],
+    "data": ["data/**"],
+    "features": ["features/**"],
+    "doors": ["doors/**"]
+  },
+  "code": {
+    "include": ["**/*.js", "**/*.css", "**/*.html"],
+    "exclude": ["node_modules/**", ".git/**"]
+  },
+  "appCode": {
+    "_comment": "Code that ships to the browser (used by C-1, U-2, U-6, D-2, K-5). Tools and docs are left out.",
+    "include": ["**/*.js", "**/*.css", "**/*.html"],
+    "exclude": ["node_modules/**", ".git/**", "tools/**", "docs/**"]
+  },
+  "pages": ["index.html", "gym/index.html", "apps/diet.html", "apps/todo.html", "apps/clock.html"],
+  "errorPages": ["index.html", "gym/index.html", "apps/*.html"],
+  "profile": "Bhargav",
+  "waitMs": 2500,
+  "checks": {
+    "A-2": { "maxLines": 400, "include": ["**/*.js", "**/*.css", "**/*.html"], "exclude": ["node_modules/**", ".git/**"] },
+    "C-1": {
+      "include": ["**/*.js", "**/*.html"],
+      "minNameLength": 2,
+      "ignoreNames": []
+    },
+    "U-2": { "tokenFiles": ["design/**"] },
+    "U-6": { "arrowGlyphs": "▲▼▴▾△▽↑↓⬆⬇˄˅⇧⇩" },
+    "D-2": { "allowed": ["data/**"] },
+    "K-2": {
+      "include": ["**/*"],
+      "exclude": ["node_modules/**", ".git/**", "**/*.png", "**/*.jpg", "**/*.jpeg", "**/*.webp", "**/*.gif", "**/*.ico", "**/*.woff", "**/*.woff2"],
+      "publicFirebaseConfig": ["assets/firebase-config.js"]
+    },
+    "K-5": { "escapeFunctions": ["esc", "escHtml", "escapeHtml", "escapeHTML", "_esc", "escAttr", "sanitize", "safe", "html.escape", "Core.esc", "H.esc"] },
+    "K-6": {
+      "knownCdns": ["www.gstatic.com", "cdnjs.cloudflare.com", "unpkg.com", "cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"],
+      "integrityExempt": ["fonts.googleapis.com/css"]
+    },
+    "L-3": { "from": 320, "to": 2560, "step": 40, "quickStep": 160, "height": 900, "settleMs": 350 },
+    "X-1": { "widths": [390, 1440] },
+    "X-3": { "widths": [390], "minSize": 44 },
+    "S-1": { "todayPages": ["index.html"], "todayBudgetKB": 150, "landingBudgetKB": 80, "readBudget": 20 },
+    "O-1": { "generator": "tools/docs/build_system_map.py", "output": "docs/system-map", "ignoreLine": "^_Generated" },
+    "R-1": { "serviceWorker": "sw.js", "base": "HEAD~1" }
+  }
+}

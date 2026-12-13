@@ -47,7 +47,7 @@ until it exists, the current code follows them where possible.
 | # | Rule | Check |
 |---|---|---|
 | C-1 | No duplicate helpers: dates, formatting, toasts, escaping, profile picker, sign-in and Firestore access exist once in `core/`. | script (duplicate finder) |
-| C-2 | Original features keep working while being ported; the old app stays live until the new one passes verification. | verifier |
+| C-2 | Each app is switched to its new version only after the new version passes verification; until then its current version keeps working as it is (no half-switched apps). There's no long side-by-side period (see DECISIONS.md). | verifier |
 | C-3 | Every user action that saves data shows success or a clear error, and never fails silently. | verifier |
 | C-4 | Every bug fix gets a regression check in `tools/test/`. | review |
 
@@ -92,7 +92,7 @@ until it exists, the current code follows them where possible.
 
 | # | Budget | Check |
 |---|---|---|
-| S-1 | Code loaded to show Today ≤ 150 KB (today about 1,457 KB). | script |
+| S-1 | Code loaded to show Today ≤ 150 KB (today 1,471 KB, see PERFORMANCE.md). | script |
 | S-2 | Code loaded to open an app's landing page ≤ 80 KB (today 100–480 KB). | script |
 | S-3 | First screen on a phone over 4G ≤ 1.0 s. | script |
 | S-4 | Firebase reads to open an app ≤ 20. | script (trace) |

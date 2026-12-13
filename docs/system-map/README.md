@@ -8,7 +8,7 @@ To find something, search the repo (GitHub search, or Ctrl+F on a page) for a wo
 
 | App | Page | Tabs/screens | Controls | Functions | Data stores | Warnings |
 |---|---|---|---|---|---|---|
-| [Hub](hub.md) | `index.html` | 12 | 90 | 925 | 15 |  |
+| [Hub](hub.md) | `index.html` | 12 | 90 | 926 | 15 |  |
 | [Training](training.md) | `gym/index.html` | 5 | 94 | 318 | 4 |  |
 | [Diet](diet.md) | `apps/diet.html` | 11 | 172 | 276 | 5 | ⚠ missing: diet-habits.js, ../assets/ink.js |
 | [To-Do](todo.md) | `apps/todo.html` | 6 | 35 | 175 | 3 |  |
