@@ -4,6 +4,13 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
 
 ## 2026-12-13
 
+- **The final list of phone apps: 10 home-screen icons.** Today (the Hub as a dashboard: widgets, Insights,
+  water, notes), Training, Diet, To-Do, Schedule, Grocery, Budget, Skin, Chores, Pledge.
+  **No phone icon:** Calendar (its events show in Schedule and Today), Clock (laptop; the iPhone has its own clock),
+  Checklists (Notes replaced it; to be retired). Every app keeps all its features and stays reachable from the laptop Hub.
+- **Two-icon test result:** works, but each home-screen icon asked for its own sign-in (the iPhone keeps each web app's
+  storage separate). So every phone app needs its own sign-in screen (a shared one in the new core), signs in once
+  per icon and then stays signed in. The profile (Bhargav/Anusha) is also chosen once per icon.
 - **Direction agreed in principle (plan to follow, nothing built yet):**
   - Retire the fake iPhone home screen. Each app becomes its own home-screen web app with its own URL, name, icon
     and colour, and each app's landing page shows what its Hub widget shows today.

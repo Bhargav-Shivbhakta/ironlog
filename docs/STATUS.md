@@ -4,7 +4,9 @@ Last updated: 2026-12-13. Live version: `fit-hub-v118`.
 
 ## Do these first
 
-0. **Two-icon test on the iPhone** (Diet and Training as their own home-screen apps). Results decide the new structure; see DECISIONS.md, 2026-12-13.
+0. **Next: the new structure plan and a design-system preview**, for Bhargav's OK before anything is rebuilt.
+   Phone apps are final: Today, Training, Diet, To-Do, Schedule, Grocery, Budget, Skin, Chores, Pledge (DECISIONS.md, 2026-12-13).
+   The two-icon test passed; each icon needs its own sign-in.
 1. **Push two missing files from Bhargav's laptop.** `apps/diet.html` loads `apps/diet-habits.js` (the Habits page)
    and `../assets/ink.js`, and `apps/clock.html` also loads `ink.js`. Neither file is in the repo: they were copied
    into the local folder on Nov 12 but never committed (`git status` showed them as `??`). On the live site, Diet has
