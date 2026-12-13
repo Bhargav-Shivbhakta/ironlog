@@ -1,72 +1,49 @@
-# Fit Hub — what changed and how to finish setup
+# Home Hub setup
 
-## New structure
+How the Hub is hosted and configured. For how it is built, see [docs/](docs/README.md).
 
-```
-/index.html         ← the hub: sign in, then pick a tile
-/gym/index.html      ← Bhargav + Anusha's fitness tracker (unchanged, just moved)
-/apps/grocery.html   ← the grocery tracker (now synced, not local-only)
-/manifest.json, /sw.js, /icon-*.png  ← shared across the whole site
-```
+## Hosting
 
-You sign in once on the hub page. Every other page checks that same sign-in
-and sends you back to the hub if you're not signed in — no repeated logins.
+- The repo `Bhargav-Shivbhakta/ironlog` is served by **GitHub Pages** from the `main` branch.
+- No build step: what's in the repo is what's served. Push to `main` and Pages redeploys in about a minute.
+- The service worker (`sw.js`) makes it installable and usable offline. Every release bumps `CACHE_NAME`.
 
-## One required step: update Firestore rules (if not already exact match)
+## Firebase
 
-Firebase console → Firestore Database → Rules — make sure it's exactly:
+- Project: `iron-log-bfc55`. All settings are in one file: `assets/firebase-config.js`.
+- **Sign-in:** Firebase Authentication with **Email/Password**. You sign in once on the Hub, every app uses the
+  same session, and an app opened on its own sends you back to the Hub if you're not signed in.
+- **Firestore rules:** exactly this one rule (Firebase console → Firestore Database → Rules):
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+  ```
+  rules_version = '2';
+  service cloud.firestore {
+    match /databases/{database}/documents {
+      match /users/{userId}/{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
     }
   }
-}
-```
+  ```
 
-The `{document=**}` wildcard already covers any depth — Gym's per-profile data
-*and* the grocery tracker's data both live under `users/{uid}/...`, so this
-one rule protects everything. If you already have this exact rule from
-before, there's nothing to change.
+  `{document=**}` covers every depth, so it protects every app's data under `users/{uid}/…`.
+- **Free-plan limits** (per project, reset at midnight Pacific): 1 GiB stored, 50,000 reads, 20,000 writes and 20,000
+  deletes per day, 1 MiB per document. The read cache (`assets/fscache.js`) keeps daily use far below this.
+- Recommended: in Google Cloud Console → APIs & Services → Credentials, restrict the browser key to the site's
+  domain (HTTP referrers) and to the Identity Toolkit, Firestore and Token Service APIs.
 
-## Optional: turn on auto-discovery of new apps
+## Adding a new app
 
-Right now the hub always shows "Grocery Tracker" as a fallback tile, without
-needing any configuration. If you want new pages you drop into `/apps/` to
-appear **automatically** (no editing `index.html` at all), do this one-time
-step:
+1. Build the app as one HTML page that loads `../assets/firebase-config.js` and stores its data under `users/{uid}/…`.
+2. Put it in `apps/`.
+3. In the Hub, assign it to Planner, Health or Home when the Hub offers it, or add it to the app lists in
+   `assets/app.js` and `assets/phone-home.js` (`AP`) to give it an icon, a colour (`data-app-theme` and `--th` in
+   `assets/app.css`) and a phone folder.
+4. Add it to the `ASSETS` list in `sw.js` so it works offline, and bump `CACHE_NAME`.
+5. Document it: regenerate `docs/system-map/` (`python3 tools/docs/build_system_map.py`) and add it to `docs/FEATURE-MAP.md`.
 
-1. Open `index.html` at the repo root.
-2. Find this line near the top of the script:
-   ```js
-   const GITHUB_REPO = "YOUR_USERNAME/YOUR_REPO";
-   ```
-3. Replace it with your actual GitHub username and repo name, e.g.:
-   ```js
-   const GITHUB_REPO = "bhargav123/iron-log-site";
-   ```
-4. Save and redeploy.
+## Auto-discovery of new apps (on)
 
-Once that's set: **any `.html` file you upload into the `/apps/` folder in
-the repo shows up as a new tile on the hub automatically** — no other code
-changes needed. The tile's name is generated from the filename (`meal-planner.html`
-→ "Meal Planner"). If the lookup ever fails (offline, GitHub API rate limit),
-it silently falls back to showing Grocery Tracker only, so nothing breaks.
-
-### Adding a new app later
-1. Build or get an `.html` file for the new tool.
-2. Make sure it checks Firebase auth the same way `apps/grocery.html` does
-   (copy that pattern: initialize Firebase, `onAuthStateChanged`, redirect to
-   `../index.html` if signed out) if it needs to save data privately.
-3. Upload it into `/apps/` in the repo.
-4. Refresh the hub — the new tile appears on its own (with GITHUB_REPO set),
-   or ask me to add it to `FALLBACK_APPS` in `index.html` as a manual backup.
-
-## Deploying
-
-Same as before — upload the whole folder structure to your GitHub Pages repo
-root, preserving the `/gym/` and `/apps/` subfolders. Wait ~1 minute, reload
-your link.
+`assets/app.js` lists the `apps/` folder through the GitHub API (`GITHUB_REPO = "Bhargav-Shivbhakta/ironlog"`), so a new `.html`
+dropped into `apps/` is offered as a tile on its own. If the lookup fails (offline, or the API rate limit), the Hub
+simply shows its normal tiles.

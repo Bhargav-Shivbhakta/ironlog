@@ -1,0 +1,74 @@
+# Decision log
+
+Newest first. Each entry gives the decision, why, and where it lives in the code.
+
+## 2026-12-13
+
+- **Training (laptop): only one exercise open at a time.** Several cards could be open at once, and on the laptop
+  every open card goes into the same middle column, so they stacked on top of each other. Opening one now closes
+  the others on the laptop; the phone list still allows several. `gym/gym-v2.js` (`onlyThis`, `wideOne`).
+- **Claude may push straight to `main`** when Bhargav asks. The Claude GitHub app was installed on the repo for this.
+- **No Firebase migration.** Home Hub stays on project `iron-log-bfc55`; `MIGRATION.md` was removed.
+  `migrate.html` (the copy tool) is still in the repo but unused.
+- **The handbook lives in the repo** (`CLAUDE.md` + `docs/`), so work can continue from any Claude account.
+- **The repo is public:** no personal data in docs or new files.
+
+## 2026-11-17
+
+- **A wrong upload was reverted.** A different project (a study app under `app/`) was uploaded to this repo by
+  mistake through the GitHub website. It was reverted with `git revert`, so history was kept. Lesson: commit
+  from the terminal, and check `git status` before committing.
+
+## 2026-11-15: Diet, big-pot recipes, readability
+
+- **Diet's look: light cream with tomato.** The first dark-green version was rejected ("colours are worst").
+  `apps/diet-v2.css`.
+- **Contrast fixes:** tomato darkened from `#DC4A2B` to `#BE3C1E`, and Anusha's pink from `#B8456B` to `#A33A5E`,
+  so white-on-colour and colour-on-tint text passes 4.5:1. Leftover dark panels (recipe builder's live nutrition,
+  yield result) turned light.
+- **Pop-ups:** above the bottom bar, close button top-right, fields full width on the phone, tabs that fit.
+- **Screen sizes:** no sideways scroll at any width; Progress charts stack on the phone; the page zooms
+  slightly on monitors ≥ 1600px (`zoom` 1.1, and 1.22 from 2100px).
+- **"Serve together" tab rejected; big-pot recipes chosen instead.** Bhargav explained that most meals are made
+  fresh per plate (oats, eggs), so Cook together's ingredient list is right for them. Only dishes cooked once
+  for several days (khichdi) need "how many grams of the cooked food does each person get". Decision: a per-recipe
+  setting, "Made fresh for each plate" or "Cooked once in a big pot", with cooked pot weight, days it lasts,
+  meals per day and the split between the two (default from calorie targets, adjustable). Pot recipes are
+  shared by both profiles. Logging records each person's real share and adds the grams to the diary entry.
+  Code: `apps/diet-v2.js` (big-pot module), `assets/diet-core.js` (`isPot`, `potShare`, `servingsFor`, `potPlateG`),
+  Hub widgets in `assets/app.js` and `assets/phone-home.js`.
+- **Training phone: the Save Workout bar docks to the bottom edge** (it floated 96px up, waiting for a bottom bar
+  Training doesn't have), and sits above the guided-session bar when one is running. `gym/gym-v2.css`.
+- **Anusha's laptop text:** a light palette's dark text vanished on the dark laptop look. On the laptop, a light palette
+  now switches to its "Night" version automatically; the phone keeps the light palette. Secondary text was also
+  brightened on the laptop. `assets/app.js` (`applyTheme`), `assets/laptop-look.js/.css`.
+
+## 2026-11-13
+
+- **Clock: dark with blue.** The first gold version was vetoed ("I don't like the gold"). Laptop layout: hero ring,
+  inline tabs, three status cards on Now only. `apps/clock-v2.*`.
+- **To-Do: the notes area became the advanced Notes** (same as the Notes widget: jot, colours, checklists), placed
+  where it makes sense. The streak card became a small pill. The title never wraps on the phone. `apps/todo.html`, `apps/todo-v2.*`.
+
+## 2026-11-12
+
+- **Redesign by layers, not rewrites:** each app gets `-v2.css` and `-v2.js` on top of the untouched original, so
+  no feature can be lost and a redesign can be undone by removing two lines.
+- **Phone ≤ 700px, laptop ≥ 701px**, everywhere.
+- **Per-app colour on the Hub navigation** (`data-app-theme` and `--th`).
+- **App order for the redesign:** Training, To-Do, Clock, Diet (done), then Schedule, Chores, Grocery, Budget,
+  Skin, Calendar. Pledge and Checklists only if asked.
+- **The exam site moved out of the Hub repo** (it has its own home; a `backup-exam-site` branch existed).
+
+## Earlier (August to October 2026)
+
+- **One Hub, many apps.** The Hub signs in once; each tool is its own page under `apps/` (Training under `gym/`),
+  and a page dropped into `apps/` can be added as a tile and assigned to Planner, Health or Home.
+- **One Firestore rule** protects everything: each user can only read and write `users/{uid}/…`.
+- **Read cost cut** (`assets/fscache.js`): Training and Diet read the full history once and then only the last
+  14 days, with a weekly full re-check. Without it they would hit the 50,000 reads/day free limit within about a year.
+- **Service worker network-first** for our own files, so a deploy is visible on the next load, with a full pre-cache
+  for offline (each file cached on its own, so one missing file can't break the rest).
+- **Bhargav's diet phase is not auto-applied** (2026-10-26): phase menus are applied by hand.
+- **Food deletion checks dependencies** (2026-10-26): an ingredient used by a recipe can't be deleted silently.
+- **Schedule is the hub of the day** (September): chores, meals, skin steps, tasks and alarms can all attach to Schedule blocks.
