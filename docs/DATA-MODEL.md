@@ -968,8 +968,8 @@ The owner chose **two logins, one household** (DECISIONS 2026-12-13).
 | D-OWN-2 | Cook together into the partner's diary | **Answered:** yes, directly, when their diary (and meals) are at edit; otherwise a "served to you" prompt |
 | D-OWN-3 | Personal budget | **Answered:** each person's choice, same mechanism |
 | D-OWN-4 | Routines and block ticks | **Answered:** personal, same mechanism (default edit) |
-| D-OWN-5 | Old block ticks may land on a neighbouring block where a day's template was edited (4.4) | Open. Proposed: accept, with the report |
-| D-OWN-6 | The Chores member without a login | Open. Proposed: keep as a household person |
+| D-OWN-5 | Old block ticks may land on a neighbouring block where a day's template was edited (4.4) | **Answered:** acceptable, but avoid it: the conversion matches ticks by block time and name first, position only as a last resort, and reports every tick it had to guess |
+| D-OWN-6 | The Chores member without a login | **Answered: remove.** No household person without a login. Simplify in T-102: drop `households/{hid}/people`, `owner` is a uid or null, the 10-write household cap (owner = person) goes away; old chores done by that member convert as 'household' |
 | D-OWN-7 | Training phases and the skin plan stay in code for the port? | Open. Proposed: yes (see T-012) |
 | D-OWN-8 | Two logins or one | **Answered:** two logins, one household |
 
