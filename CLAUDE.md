@@ -7,7 +7,7 @@ hosted on GitHub Pages, with Firebase (project `iron-log-bfc55`) for sign-in and
 
 The full handbook is in [`docs/`](docs/README.md). Start with:
 
-0. **[`docs/MEMORY.md`](docs/MEMORY.md): read first.** Where we are, what's decided, what's open, how Bhargav works.
+0. **[`docs/MEMORY.md`](docs/MEMORY.md): read first**, then [`docs/PLAN.md`](docs/PLAN.md) (the order of all work). Where we are, what's decided, what's open, how Bhargav works.
    Then [`docs/BOARD.md`](docs/BOARD.md) (every task and its owner), [`docs/RULES.md`](docs/RULES.md) (numbered rules)
    and [`docs/TEAM.md`](docs/TEAM.md) (roles, models, the pipeline every change follows).
 1. [`docs/STATUS.md`](docs/STATUS.md): what is done, what is next, open problems.

@@ -4,6 +4,7 @@ Everything needed to work on Home Hub without the original chat history.
 
 | Doc | What it answers |
 |---|---|
+| [PLAN.md](PLAN.md) | **The order of everything:** steps, what each needs, who does it, the gates and owner decisions. |
 | [MEMORY.md](MEMORY.md) | **Read first.** Where we are, decisions, open questions, how Bhargav works, session log. |
 | [BOARD.md](BOARD.md) | Every task, its owner (role and model), its rules and its state. |
 | [TEAM.md](TEAM.md) | The team: roles, models, who reports to whom, the pipeline every change follows. |
