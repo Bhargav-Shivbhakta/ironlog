@@ -211,7 +211,7 @@ setInterval(renderWater,60000);renderWater();
   function enhance(){
     if(busy)return;busy=true;
     try{
-      var cards=$$('.ex-card',list),first=true;
+      var cards=$$('.ex-card',list),first=true,oneSeen=false;
       if(cards.length&&!window.__gvReady)window.__gvReady=Math.round(performance.now());
       cards.forEach(function(c){
         $$('tbody tr',c).forEach(effort);dots(c);
@@ -221,14 +221,19 @@ setInterval(renderWater,60000);renderWater();
         if(!(id in open)){open[id]=first&&!c.classList.contains('gv-done');}
         if(!c.classList.contains('gv-done'))first=false;
         c.classList.toggle('gv-open',!!open[id]);
+        if(open[id]&&wideOne()){if(oneSeen)c.classList.remove('gv-open'),open[id]=false;oneSeen=true}
         if(!c.dataset.gv){c.dataset.gv='1';
           c.querySelector('.ex-head').addEventListener('click',function(e){
             if(e.target.closest('.drag-handle,.ex-unit-toggle,button,input,select'))return;
-            open[id]=!c.classList.contains('gv-open');c.classList.toggle('gv-open',open[id])});
+            open[id]=!c.classList.contains('gv-open');if(open[id])onlyThis(c);c.classList.toggle('gv-open',open[id])});
         }
       });
     }finally{busy=false}
   }
+  /* Laptop shows the open exercise in one middle column: only one may be open there, or the cards stack on top of each other */
+  function wideOne(){return window.matchMedia('(min-width:701px)').matches}
+  function onlyThis(keep){if(!wideOne())return;$$('.ex-card.gv-open',list).forEach(function(o){if(o!==keep){o.classList.remove('gv-open');if(o.dataset.exid)open[o.dataset.exid]=false}})}
+  try{window.matchMedia('(min-width:701px)').addEventListener('change',function(){if(wideOne()){var f=list.querySelector('.ex-card.gv-open');if(f)onlyThis(f)}})}catch(e){}
   new MutationObserver(function(){enhance()}).observe(list,{childList:true});
   list.addEventListener('input',function(e){var c=e.target.closest('.ex-card');if(c)dots(c)});
   list.addEventListener('change',function(e){var c=e.target.closest('.ex-card');if(c)dots(c)});
@@ -239,7 +244,7 @@ setInterval(renderWater,60000);renderWater();
       if(!/logged|saved|✓/i.test((c.querySelector('.ex-save-msg')||{}).textContent||''))return;
       open[c.dataset.exid]=false;c.classList.remove('gv-open');
       var n=c.nextElementSibling;while(n&&!(n.classList.contains('ex-card')&&!n.classList.contains('gv-done')))n=n.nextElementSibling;
-      if(n&&n.dataset.exid){open[n.dataset.exid]=true;n.classList.add('gv-open');n.scrollIntoView({behavior:'smooth',block:'start'})}},900)}
+      if(n&&n.dataset.exid){onlyThis(n);open[n.dataset.exid]=true;n.classList.add('gv-open');n.scrollIntoView({behavior:'smooth',block:'start'})}},900)}
   });
   enhance();
   var wuSeen={};function foldWu(){var w=$('warmup-card');if(w&&!wuSeen[w.dataset.date]){wuSeen[w.dataset.date]=1;w.removeAttribute('open')}}
