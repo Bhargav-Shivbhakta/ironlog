@@ -250,7 +250,7 @@ code{font-size:13px;background:var(--zone);padding:1px 4px;border-radius:4px;ove
 <p class="lead">From the generated system map. An arrow means one app reads (R) or writes (W) another's data. The rebuild replaces this web with shared engines.</p>
 <div class="map"><pre class="mermaid">%MERMAID%</pre></div></div>
 <div><h2>New architecture</h2>
-<p class="lead">%NENG% engines in five layers, from the architecture lead's draft (awaiting verification and your approval). Each does one job once, for every app; apps talk through events.</p>
+<p class="lead">%NENG% engines in five layers, approved 2026-12-13. Each does one job once, for every app; apps talk through events.</p>
 <div class="lays">%ENGINES%</div>
 <h2 style="margin-top:24px;font-size:20px">Architecture documents</h2>
 %ARCH%</div>
