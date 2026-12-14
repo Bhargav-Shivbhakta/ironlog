@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""Build design/tokens.css from design/tokens.json (the source of truth).
+
+Also measures every text/background pair the design system allows (WCAG 2.x contrast) and
+  - writes the table into docs/design-system/colour.md between <!-- contrast:start --> and <!-- contrast:end -->
+  - copies tokens.css into design/preview.html between /* tokens:start */ and /* tokens:end */
+Exit code 1 if any pair is below its target (rule X-1), so it can run as a check.
+
+Usage: python3 tools/design/build_tokens.py [--check]   (--check: measure only, write nothing)
+"""
+import json, re, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC, CSS = ROOT / 'design/tokens.json', ROOT / 'design/tokens.css'
+DOC, PREVIEW = ROOT / 'docs/design-system/colour.md', ROOT / 'design/preview.html'
+T = json.loads(SRC.read_text())
+
+
+def get(path):
+    node = T
+    for part in path.split('.'):
+        node = node[part]
+    return node
+
+
+def val(v):
+    """Resolve {a.b.c} references (recursively)."""
+    if isinstance(v, str):
+        m = re.fullmatch(r'\{([^}]+)\}', v)
+        if m:
+            return val(get(m.group(1)))
+    return v
+
+
+def items(d):
+    return [(k, v) for k, v in d.items() if not k.startswith('$')]
+
+
+# ---------- contrast ----------
+def rgb(h):
+    h = h.lstrip('#')
+    return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+
+
+def lum(h):
+    f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (x / 255 for x in rgb(h))
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+
+def mix(a, b, t):
+    """t parts of b into a (sRGB)."""
+    A, B = rgb(a), rgb(b)
+    return '#' + ''.join('%02X' % round(A[i] * (1 - t) + B[i] * t) for i in range(3))
+
+
+def states(app_theme):
+    """Derived hover/pressed fills: toward black under light text, toward white under dark text."""
+    a, on = app_theme['accent'], app_theme['on-accent']
+    toward = '#000000' if lum(on) > 0.5 else '#FFFFFF'
+    return {'hover': mix(a, toward, get('state.hover')), 'pressed': mix(a, toward, get('state.pressed'))}
+
+
+def ratio(a, b):
+    la, lb = lum(a), lum(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+THEME_PAIRS = [  # (text or graphic, background, target, what it is)
+    ('ink', 'bg', 4.5, 'body text'), ('ink', 'surface', 4.5, 'body text'), ('ink', 'raised', 4.5, 'body text'),
+    ('ink', 'fill', 4.5, 'text on control fill'),
+    ('ink-2', 'bg', 4.5, 'secondary text'), ('ink-2', 'surface', 4.5, 'secondary text'),
+    ('ink-2', 'raised', 4.5, 'secondary text'), ('ink-2', 'fill', 4.5, 'secondary text'),
+    ('ink-3', 'bg', 4.5, 'captions, placeholders'), ('ink-3', 'surface', 4.5, 'captions, placeholders'),
+    ('ink-3', 'raised', 4.5, 'captions'), ('ink-3', 'fill', 4.5, 'disabled text'),
+    ('line-strong', 'surface', 3.0, 'field border (non-text)'), ('line-strong', 'bg', 3.0, 'field border (non-text)'),
+    ('focus', 'bg', 3.0, 'focus ring (non-text)'), ('focus', 'surface', 3.0, 'focus ring (non-text)'),
+    ('success', 'surface', 4.5, 'status text'), ('success', 'success-soft', 4.5, 'status text on tint'),
+    ('warning', 'surface', 4.5, 'status text'), ('warning', 'warning-soft', 4.5, 'status text on tint'),
+    ('danger', 'surface', 4.5, 'status text'), ('danger', 'danger-soft', 4.5, 'status text on tint'),
+    ('on-danger', 'danger', 4.5, 'destructive button'),
+    ('info', 'surface', 4.5, 'status text'), ('info', 'info-soft', 4.5, 'status text on tint'),
+    ('on-person', 'person-1', 4.5, 'avatar initial'), ('on-person', 'person-2', 4.5, 'avatar initial'),
+]
+APP_PAIRS = [  # (fg key, bg key, target, column title); keys: app keys, or theme keys prefixed with t:
+    ('on-accent', 'accent', 4.5, 'on-accent / accent'),
+    ('ink', 't:bg', 4.5, 'ink / bg'), ('ink', 't:surface', 4.5, 'ink / surface'),
+    ('ink', 'soft', 4.5, 'ink / soft'), ('t:ink', 'soft', 4.5, 'text / soft'), ('t:ink-2', 'soft', 4.5, 'text-2 / soft'), ('t:ink-3', 'soft', 4.5, 'text-3 / soft'),
+    ('accent', 't:bg', 3.0, 'accent / bg (3:1)'), ('accent', 't:surface', 3.0, 'accent / surface (3:1)'),
+    ('accent', 'soft', 3.0, 'accent / soft track (3:1)'),
+    ('on-accent', 'hover', 4.5, 'on-accent / hover'), ('on-accent', 'pressed', 4.5, 'on-accent / pressed'),
+]
+
+
+def theme_colours(name):
+    return {k: val(v) for k, v in items(get('color.theme.' + name))}
+
+
+def measure():
+    rows, apps, fails = {}, {}, []
+    for th in ('light', 'dark'):
+        c = theme_colours(th)
+        rows[th] = []
+        for fg, bg, need, what in THEME_PAIRS:
+            r = ratio(c[fg], c[bg])
+            rows[th].append((fg, bg, c[fg], c[bg], r, need, what))
+            if r < need:
+                fails.append(f'{th}: {fg} on {bg} = {r:.2f} < {need}')
+        apps[th] = []
+        for key, app in items(get('color.app')):
+            a = dict(app[th], **states(app[th]))
+            pick = lambda k: c[k[2:]] if k.startswith('t:') else a[k]
+            res = []
+            for fg, bg, need, col in APP_PAIRS:
+                r = ratio(pick(fg), pick(bg))
+                res.append((r, need))
+                if r < need:
+                    fails.append(f'{th}: {key} {col} = {r:.2f} < {need}')
+            apps[th].append((key, app['name'], a, res))
+    return rows, apps, fails
+
+
+def contrast_md(rows, apps):
+    out = ['Generated by `tools/design/build_tokens.py` from `design/tokens.json`. Do not edit by hand.', '',
+           'Targets (X-1): 4.5:1 for text, 3:1 for large text and for graphics and control boundaries (WCAG 1.4.11).',
+           'Every pair below passes; the build fails if one does not.', '']
+    for th, title in (('light', 'Light theme (every app except Training)'), ('dark', 'Dark theme (Training)')):
+        out += [f'### {title}: semantic pairs', '', '| Foreground | Background | Colours | Ratio | Target | Used for |',
+                '|---|---|---|--:|--:|---|']
+        for fg, bg, cf, cb, r, need, what in rows[th]:
+            out.append(f'| `{fg}` | `{bg}` | {cf} on {cb} | **{r:.2f}** | {need} | {what} |')
+        out += ['', f'### {title}: app accents', '',
+                '| App | accent | on-accent | ink | soft | ' + ' | '.join(p[3] for p in APP_PAIRS) + ' |',
+                '|---|---|---|---|---|' + '--:|' * len(APP_PAIRS)]
+        for key, name, a, res in apps[th]:
+            cells = ' | '.join(f'{r:.2f}' for r, _ in res)
+            out.append(f"| {name} | {a['accent']} | {a['on-accent']} | {a['ink']} | {a['soft']} | {cells} |")
+        out.append('')
+    return '\n'.join(out).rstrip() + '\n'
+
+
+# ---------- css ----------
+def px(n):
+    return f'{n}px' if n else '0'
+
+
+def rem(n):
+    return f'{round(n / 16, 4)}rem'
+
+
+def build_css():
+    L = ['/* Generated by tools/design/build_tokens.py from design/tokens.json. Do not edit by hand. */']
+    root = []
+    for k, v in items(get('color.neutral')):
+        root.append(f'--color-neutral-{k}: {v};')
+    for k, v in items(get('color.night')):
+        root.append(f'--color-night-{k}: {v};')
+    fam = lambda xs: ', '.join(f'"{x}"' if ' ' in x else x for x in xs)
+    root += [f"--font-sans: {fam(get('font.family.sans'))};", f"--font-mono: {fam(get('font.family.mono'))};"]
+    for k, v in items(get('font.weight')):
+        root.append(f'--font-weight-{k}: {v};')
+    root.append('--text-scale: 1;')
+    for k, s in items(get('type.style')):
+        root += [f"--type-{k}-size: calc({rem(s['size'])} * var(--text-scale));",
+                 f"--type-{k}-line: {round(s['line'] / s['size'], 4)};",
+                 f"--type-{k}-weight: {s['weight']};", f"--type-{k}-tracking: {s['tracking']}em;"]
+    root.append(f"--type-min-size: calc({rem(get('type.min-size'))} * var(--text-scale));")
+    for k, v in items(get('space')):
+        root.append(f'--space-{k}: {px(v)};')
+    for k, v in items(get('radius')):
+        root.append(f'--radius-{k}: {px(v)};')
+    for k, v in items(get('motion.duration')):
+        root.append(f'--motion-{k}: {v}ms;')
+    for k, v in items(get('motion.easing')):
+        root.append(f'--ease-{k}: {v};')
+    root.append(f"--motion-distance: {get('motion.distance')};")
+    for k, v in items(get('breakpoint')):
+        root.append(f"--bp-{k}-min: {v['min']}px;")
+    for k, v in items(get('layout')):
+        if isinstance(v, dict):
+            continue
+        root.append(f'--layout-{k}: {px(v)};')
+    root += [f"--touch-min: {px(get('touch.min'))};", f"--touch-comfortable: {px(get('touch.comfortable'))};"]
+    for k, v in items(get('control')):
+        root.append(f'--control-{k}: {px(v)};')
+    for k, v in items(get('safe-area')):
+        root.append(f'--safe-{k}: {v};')
+    for k, v in items(get('z')):
+        root.append(f'--z-{k}: {v};')
+    for k, v in items(get('widget')):
+        root += [f"--widget-{k}-cols: {v['cols']};", f"--widget-{k}-rows: {v['rows']};"]
+    L.append(':root {\n  ' + '\n  '.join(root) + '\n}')
+
+    def theme_block(th):
+        b = [f'color-scheme: {th};']
+        for k, v in items(get('color.theme.' + th)):
+            b.append(f'--color-{k}: {val(v)};')
+        for k, v in items(get('shadow.' + th)):
+            b.append(f'--shadow-{k}: {v};')
+        for key, app in items(get('color.app')):
+            b.append(' '.join(f'--app-{key}-{part}: {v};' for part, v in dict(app[th], **states(app[th])).items()))
+        return b
+
+    L.append(':root, [data-theme="light"] {\n  ' + '\n  '.join(theme_block('light')) + '\n}')
+    L.append('[data-theme="dark"] {\n  ' + '\n  '.join(theme_block('dark')) + '\n}')
+
+    # size-dependent layout values (the shell sets data-size, L-1)
+    sizes = ['compact', 'medium', 'expanded', 'large']
+    for s in sizes:
+        b = [f"--layout-gutter: {px(get('layout.gutter')[s])};", f"--layout-app-bar: {px(get('layout.app-bar')[s])};",
+             f"--grid-columns: {get('grid.columns')[s]};", f"--grid-gap: {px(get('grid.gap')[s])};"]
+        if s == 'compact':  # re-declare base sizes so a compact frame inside a large page is right
+            for k, _ in items(get('type.expanded')):
+                o = get('type.style')[k]
+                b += [f"--type-{k}-size: calc({rem(o['size'])} * var(--text-scale));",
+                      f"--type-{k}-line: {round(o['line'] / o['size'], 4)};"]
+        if s in ('expanded', 'large'):
+            for k, o in items(get('type.expanded')):
+                b += [f"--type-{k}-size: calc({rem(o['size'])} * var(--text-scale));",
+                      f"--type-{k}-line: {round(o['line'] / o['size'], 4)};"]
+        sel = ':root, [data-size="compact"]' if s == 'compact' else f'[data-size="{s}"]'
+        L.append(sel + ' {\n  ' + '\n  '.join(b) + '\n}')
+
+    L.append(f'[data-text-size="large"] {{\n  --text-scale: {get("type.larger-text")};\n}}')
+
+    # the open app's accent (U-4); Today is the default
+    acc = []
+    for key, _ in items(get('color.app')):
+        acc.append(f'[data-app="{key}"] {{ --color-accent: var(--app-{key}-accent); '
+                   f'--color-on-accent: var(--app-{key}-on-accent); --color-accent-ink: var(--app-{key}-ink); '
+                   f'--color-accent-soft: var(--app-{key}-soft); --color-accent-hover: var(--app-{key}-hover); '
+                   f'--color-accent-pressed: var(--app-{key}-pressed); }}')
+    L.append(':root { --color-accent: var(--app-today-accent); --color-on-accent: var(--app-today-on-accent); '
+             '--color-accent-ink: var(--app-today-ink); --color-accent-soft: var(--app-today-soft); '
+             '--color-accent-hover: var(--app-today-hover); --color-accent-pressed: var(--app-today-pressed); }')
+    L += acc
+
+    red = get('motion.reduced')
+    rb = [f'--motion-{k}: {v}ms;' for k, v in items(red['duration'])] + [f"--motion-distance: {red['distance']};"]
+    L.append('@media (prefers-reduced-motion: reduce) {\n  :root {\n    ' + '\n    '.join(rb) + '\n  }\n}')
+    return '\n'.join(L) + '\n'
+
+
+def splice(path, start, end, text):
+    if not path.exists():
+        return False
+    s = path.read_text()
+    i, j = s.find(start), s.find(end)
+    if i < 0 or j < 0:
+        return False
+    path.write_text(s[:i + len(start)] + '\n' + text + s[j:])
+    return True
+
+
+def main():
+    rows, apps, fails = measure()
+    if '--check' not in sys.argv:
+        css = build_css()
+        CSS.write_text(css)
+        print('wrote', CSS.relative_to(ROOT), f'({len(css.splitlines())} lines)')
+        if splice(DOC, '<!-- contrast:start -->', '<!-- contrast:end -->', contrast_md(rows, apps)):
+            print('updated contrast table in', DOC.relative_to(ROOT))
+        if splice(PREVIEW, '/* tokens:start */', '/* tokens:end */', css):
+            print('updated inline tokens in', PREVIEW.relative_to(ROOT))
+    n = sum(len(r) for r in rows.values()) + sum(len(a) * len(APP_PAIRS) for a in apps.values())
+    print(f'contrast: {n} pairs measured, {len(fails)} below target')
+    for f in fails:
+        print('  FAIL', f)
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == '__main__':
+    main()
