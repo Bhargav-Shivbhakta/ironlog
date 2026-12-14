@@ -3,7 +3,7 @@
 
 Also measures every text/background pair the design system allows (WCAG 2.x contrast) and
   - writes the table into docs/design-system/colour.md between <!-- contrast:start --> and <!-- contrast:end -->
-  - copies tokens.css into design/preview.html between /* tokens:start */ and /* tokens:end */
+  - copies tokens.css into design/preview.html and design/today-mockup.html between /* tokens:start */ and /* tokens:end */
 Exit code 1 if any pair is below its target (rule X-1), so it can run as a check.
 
 Usage: python3 tools/design/build_tokens.py [--check]   (--check: measure only, write nothing)
@@ -13,7 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC, CSS = ROOT / 'design/tokens.json', ROOT / 'design/tokens.css'
-DOC, PREVIEW = ROOT / 'docs/design-system/colour.md', ROOT / 'design/preview.html'
+DOC = ROOT / 'docs/design-system/colour.md'
+PAGES = [ROOT / 'design/preview.html', ROOT / 'design/today-mockup.html']  # pages that inline the tokens
 T = json.loads(SRC.read_text())
 
 
@@ -350,8 +351,9 @@ def main():
         print('wrote', CSS.relative_to(ROOT), f'({len(css.splitlines())} lines)')
         if splice(DOC, '<!-- contrast:start -->', '<!-- contrast:end -->', contrast_md(rows, apps, glass)):
             print('updated contrast table in', DOC.relative_to(ROOT))
-        if splice(PREVIEW, '/* tokens:start */', '/* tokens:end */', css):
-            print('updated inline tokens in', PREVIEW.relative_to(ROOT))
+        for page in PAGES:
+            if splice(page, '/* tokens:start */', '/* tokens:end */', css):
+                print('updated inline tokens in', page.relative_to(ROOT))
     n = sum(len(r) for r in rows.values()) + sum(len(a) * len(APP_PAIRS) for a in apps.values())
     n += len(glass) * len(get('glass.text')) * 2
     print(f'contrast: {n} pairs measured, {len(fails)} below target')

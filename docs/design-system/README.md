@@ -40,6 +40,7 @@ After changing `tokens.json`: `python3 tools/design/build_tokens.py` (or `--chec
 | [icons.md](icons.md) | The icon set (Lucide, ISC), sizes, the app icons, what is not allowed |
 | [accessibility.md](accessibility.md) | X-rules in practice, keyboard, screen readers, motion, testing |
 | [writing.md](writing.md) | Voice, words, numbers and units, errors, buttons |
+| [today.md](today.md) | The Today mockup (T-201): banner, Now card, rings, Smart Stack, Ask bar, the 19 widgets, edit mode, navigation; parity table in [today-parity-1.md](today-parity-1.md) and [today-parity-2.md](today-parity-2.md) |
 
 ## How to use the tokens
 
