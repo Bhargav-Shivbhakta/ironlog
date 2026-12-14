@@ -71,3 +71,5 @@ move anything decided into DECISIONS.md.
 | 2026-12-13 | Training laptop stacking bug fixed. Claude given push access. Handbook + generated system map written. MIGRATION.md removed. Decided to rebuild as one app with many doors; two-icon test passed; 10 phone apps chosen; layout sizes and widget grid proposed; team (with security and legal), rules, board, sign-off log and this memory file written. |
 
 - 2026-12-13 (later): Phase 0 pushed (security, legal, features, checks, perf). Dead links diet-habits.js/ink.js removed (never existed), v121. Owner decided household sharing (per-kind Not shared / Can view / Can view and edit, default all shared, Cook together direct, budget by choice). Data model went through 7 revisions; rev 7 verified PASS (rules tests written, not run: T-115). Open: D-OWN-5..7, AI plan (Haiku + laptop fallback + Claude connector; drop Gemini? — owner to confirm; Max plan includes $100/mo API credit), owner Firebase console steps, personal data out of code (T-014).
+
+- Roles (2026-12-14): Bhargav = CEO, Claude = CTO (runs the team). Call him the CEO, not "owner".

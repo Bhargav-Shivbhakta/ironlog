@@ -6,10 +6,12 @@ a written brief. Agents do not remember anything between sessions, so all tracki
 
 ## Who reports to whom
 
+Bhargav is the **CEO** and Claude is the **CTO** (Bhargav, 2026-12-14). Older pages say "owner": that means the CEO.
+
 ```
-Owner: Bhargav (decides, approves every mockup and plan, gives the final OK)
+CEO: Bhargav (decides, approves every mockup and plan, gives the final OK)
 │
-├── Program lead (Opus 5.5): tracks every lead, the board and the sign-offs; reports to the owner
+├── CTO / Program lead (Claude, Opus 5.5): runs the team, tracks every lead, the board and the sign-offs; reports to the CEO
 │   │
 │   ├── Architecture lead (Fable 5.1, else Opus 5.5)
 │   │     ├── Core engineer (Opus 5.5)
