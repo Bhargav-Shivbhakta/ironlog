@@ -16,7 +16,7 @@ page current; update it at the end of every session (P-8).
 | T-005 | **Automatic checks** `tools/check/`: line cap, duplicates, tokens, data paths, resize sweep, contrast, clipping, JS errors, budgets, secret scan, docs regenerated | Quality lead (Opus) + Test runner (Haiku) | Q-1, A-2, C-1, U-2, D-2, L-3, X-1, S-1..5, K-2 | Verified, waiting for owner | `node tools/check/all.js` runs on the current code and reports a baseline |
 | T-006 | **Current data audit**: every store, size, record counts, duplicates, risks | Data lead (Opus) | D-1..6 | Verified (revision 7); owner answers D-OWN-5..7 still open | DATA-MODEL.md "today" section; owner reviewed |
 | T-007 | **New data model + migration plan** (backup, dry run, convert, counts, rollback) | Data lead (Opus) + Migration engineer (Opus) | D-1..6, D-5 | To do | Owner approves |
-| T-008 | **New structure plan**: folders, modules, load-on-demand, doors, widget framework | Architecture lead (Fable/Opus) | A-1..7, L-9, W-1..3 | To do | Owner approves |
+| T-008 | **New structure plan**: folders, modules, load-on-demand, doors, widget framework | Architecture lead (Fable/Opus) | A-1..7, L-9, W-1..3 | Doing (architecture lead writing docs/architecture/) | Owner approves |
 | T-009 | **Design system + preview page** (tokens, components, the four sizes, sample Diet landing) | Design lead (Opus) + Design-system engineer (Sonnet) | U-1..8, L-1..9, X-1..5 | To do | Owner approves the preview |
 | T-010 | **Performance baseline**: KB, time to first screen, Firebase reads per app | Performance engineer (Sonnet) | S-1..5 | Verified, waiting for owner | Numbers in STATUS.md |
 | T-011 | **Security review** of today's app: Firestore rules + tests, key restriction, AI-key storage, the ~795 `innerHTML` uses, no content security policy yet, outside scripts not pinned with integrity hashes | Security lead (Opus) + Security engineer (Opus) | K-1..10 | Verified, waiting for owner | Findings + fixes listed; owner confirms the key restriction in the Google Cloud console |
@@ -74,7 +74,7 @@ accessibility, security, legal), checks, verifier, docs, release, owner confirms
 
 | ID | Task | Owner (model) | State |
 |---|---|---|---|
-| T-501 | (Draft written; prices to confirm) PRODUCT.md: who it's for, plans and prices, free trial, cost per user, AI allowance per plan | Program lead (Opus) + Architecture lead | To do |
+| T-501 | (Draft written; prices to confirm) PRODUCT.md: who it's for, plans and prices, free trial, cost per user, AI allowance per plan | Program lead (Opus) + Architecture lead | Doing (draft in PRODUCT.md, prices to confirm) |
 | T-502 | Onboarding flow: sign up, choose apps, about you, AI starter schedule / diet / training, invite partner, install and notifications (mockup first) | Design lead (Opus) | To do |
 | T-503 | AI features spec: plan my week, repeating schedules from plain words, reschedule missed items, meal plans from pantry and goals, label reading, training progression; caps, privacy filter, health-safety limits | Architecture lead (Opus) + Security lead + Legal lead | To do |
 | T-504 | Scale design: read/write budget per screen, no shared hot documents, listener limits, queued push fan-out, App Check, rate limits, load test plan to 10M users | Architecture lead (Fable/Opus) + Performance engineer | To do |
