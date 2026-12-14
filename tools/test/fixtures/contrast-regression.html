@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contrast regression fixture</title>
+<style>body{margin:0;background:#fff;font:16px sans-serif;color:#111}
+.spacer{height:1400px;background:#fff}
+.low{color:#bbbbbb}
+.box{height:80px;overflow-y:auto;border:1px solid #333;margin:16px}
+.box .gap{height:300px}</style></head><body>
+<p id="ok">Good contrast text near the top (not reported)</p>
+<div class="spacer"></div>
+<p class="low">LOW-BELOW-FOLD far below 900px (must be reported)</p>
+<div class="box"><p>Visible inside the box, good contrast</p><div class="gap"></div><p class="low">LOW-HIDDEN-IN-BOX scrolled out of the box (must NOT be reported)</p></div>
+</body></html>

@@ -8,10 +8,11 @@ If Node can't find the packages, set `NODE_PATH=$(npm root -g)`.
 
 | Script | What it does |
 |---|---|
-| `srv.js` | The server: `require('./srv')({page, viewport, touch, wait})` → `{b, p, errs}` (browser, page, JS errors). |
+| `srv.js` | The server: `require('./srv')({page, viewport, touch, wait, look})` → `{b, p, errs}` (browser, page, JS errors). `look` (or `LOOK=` in the environment) picks Quiet precision, Almanac or Daylight on the design pages. |
 | `fbstub.js` | Firebase stand-in (auth, Firestore, batch, transactions), with read/write logging. |
 | `shot.js` | Full-page screenshot: `node tools/test/shot.js apps/diet.html 390 diet.png` |
-| `contrast.js` | Lists text below WCAG contrast, using real pixels: `node tools/test/contrast.js index.html 1440` |
+| `contrast.js` | Lists text below WCAG contrast, using real pixels, over the whole page (scrolls in steps; text hidden inside a scrolled-out overflow container is not counted): `node tools/test/contrast.js index.html 1440`. Regression check: `node tools/test/contrast.js tools/test/fixtures/contrast-regression.html 390` must report exactly 1 item, `LOW-BELOW-FOLD` (and not `LOW-HIDDEN-IN-BOX`). |
+| `overlap.js` | Today mockup: text inside every ring fits its inner circle, no text crosses a ring or sits under an edit badge, nothing ends past the content edge, no text under 13 px; 3 devices × 4 times, `both` adds Larger text: `LOOK=almanac node tools/test/overlap.js both` |
 | `training-one-open.js` | Regression check: only one Training exercise open on the laptop. |
 
 Notes:
