@@ -48,7 +48,7 @@ New checks to write (each ≤ 400 lines, listed in `tools/check/README.md` when 
 
 | New check | Rule | What it fails on |
 |---|---|---|
-| `a9-imports` | A-5, A-9, R1–R7 | An import outside the dependency rules; a private file imported from outside its engine; a cycle |
+| `a9-imports` | A-5, A-9, R1–R7 | An import outside the dependency rules; a private file imported from outside its engine; a cycle (same-layer slot edges counted); any import of Identity, Sharing, History or Sync from `data/store/` (they are start-up plugs) |
 | `a8-events` | A-8, A-10 | An event emitted or listened to that is not in the manifest; an unguarded cycle in the event graph; an event name not in `noun.pastVerb` form |
 | `a7-doors` | A-7 | A door without its own manifest, icons, accent, or with a scope that covers another door |
 | `a12-personal` | A-12, P-9 | Names, emails, body or money values, country-specific constants in code |

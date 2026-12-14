@@ -1,6 +1,6 @@
 # Product plan (T-501, draft)
 
-> Status: draft from the owner's decisions of 2026-12-13. Prices are a working proposal until the owner confirms them.
+> Status: draft. **The plans table below is superseded (2026-12-13): pricing is per app.** Everyone gets **Today free**; each other app is bought separately, **with its AI included**; an **all-apps bundle** costs less; when one app links to another the user doesn't own, a **basic version** still works. Proposed prices: about $1.99–2.99 per app per month, all apps about $7.99. Trials and household pricing to settle in T-501.
 
 ## What it is
 

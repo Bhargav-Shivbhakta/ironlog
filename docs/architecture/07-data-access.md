@@ -7,27 +7,28 @@ this page does not change it. Requests to the data lead are listed in 7.9.
 
 ```
 feature / widget  →  engine api.js  →  data/<kind>.js  →  data/store/  →  Firestore SDK
-                                              │                 │
-                                        data/sharing.js    data/sync/ (delta sync, pending actions)
+                                                              ▲ plugs, filled at start-up (never imports)
+                              session (Identity) · permit (Sharing) · historyEntry (History) · onDenied (Sync)
 ```
 
 | Piece | Job | Rule |
 |---|---|---|
 | `data/store/` | The **one place Firestore is called**: paths, queries, listeners, batches, stamps, cache access, read and write counters. | A-11, D-2. `d2-firestore.js` fails any SDK import or `collection(`/`doc(` outside it |
 | `data/<kind>.js` | One per kind: knows the kind's path (personal or household), id rule (random or fixed), field checks, queries by meaning (`diary.forDate(date, who)`). | Only the owning engine imports it (R3) |
-| `data/sharing.js` | Permission answers; partner listeners open only if the level allows. | DATA-MODEL §3.4 |
-| `data/sync/` | Delta sync, pending-action list, resend-or-refusal, listener budget. | DATA-MODEL §3.5–3.6 |
+| `data/sharing.js` | Permission answers; partner listeners open only if the level allows. Uses the store; reaches it the other way only as the `permit` plug. | DATA-MODEL §3.4 |
+| `data/sync/` | Delta sync, pending-action list, resend-or-refusal, listener budget. Uses the store; receives denied writes through the `onDenied` plug. | DATA-MODEL §3.5–3.6 |
+| Plugs | `store.plug()` is called once by `doors/door.js`. With no `permit` plug the store refuses everything outside your own space (page 2, 2.4a). | A-9, R6 |
 
 What `data/store/` does on every call, so no engine has to:
 
 | On | It does |
 |---|---|
 | Any write | Adds `owner`, `createdBy`/`createdAt` (create) and `updatedBy`/`updatedAt` with server time (D-4). Rejects whole-document overwrites of fixed-id records: those are always `set(…, {merge: true})` with field-level values. |
-| A write to the partner's space | Asks Sharing first; builds the history entry with `history.entryFor`; sends **record + entry as their own batch**. |
+| A write to the partner's space | Calls the `permit` plug first; builds the history entry with the `historyEntry` plug; sends **record + entry as their own batch**. |
 | A batch | Splits by the caps in 7.5 before sending. |
 | Delete | Soft delete (`deleted: true`); hard delete only by the owner's explicit "delete for good" and by the purge function. |
 | Any read | Cache first; counts the read against the screen's budget in development and in the test harness. |
-| A denied write | Hands it to `data/sync` for the resend-or-refusal decision; never shows a raw permission error (C-3 still tells the person). |
+| A denied write | Hands it to the `onDenied` plug (Sync) for the resend-or-refusal decision; never shows a raw permission error (C-3 still tells the person). |
 
 ## 7.2 Reading: cache first, then only what changed
 
@@ -172,7 +173,7 @@ Every kind in DATA-MODEL §3.3 appears once. `private/aiKey` has no owner becaus
 |---|---|---|
 | DR-1 | New kind `account` under `users/{uid}`: `entitlement`, `usage`, `consent`. The person reads; only functions write. Never shareable. | Plans and AI caps (pages 10, 11) |
 | DR-2 | Admin-only collections: `billing/…` (customer map, processed webhook ids), `limits/{uid}` (rate counters, already planned), `jobs/{id}` (export and deletion jobs). | Page 8 |
-| DR-3 | `reminders`: add `tz` and `taskName`; `pushSubscriptions`: store the FCM `token` in place of the raw endpoint and keys. Sending moves from a per-minute scan to one queued task per reminder. | A per-minute scan of all due reminders can't work at 10 million users (page 9) |
+| DR-3 | `reminders`: add `tz` and `taskName`; `pushSubscriptions`: store the FCM `token` in place of the raw endpoint and keys, and `doors: [...]` in place of one `door` (on Android and desktop one subscription serves every door). Sending moves from a per-minute scan to one queued task per reminder. **Also needs SECURITY §4.4 and §4.5 amended by the security lead.** | A per-minute scan of all due reminders can't work at 10 million users (page 9) |
 | DR-4 | Retire `private/aiKey`; drop `households/{hid}/people` (D-OWN-6). | Gemini dropped; owner answer |
 | DR-5 | Add `settings/locale` and `settings/onboarding`. Money amounts stored as whole minor units with a currency code; body values stored in SI units. | Worldwide (page 11) |
 | DR-6 | Custom claims `hid`, `plan`, `db` on the sign-in token, set by functions. | Fewer rule lookups; plan checks without a read; database choice per person (page 9) |

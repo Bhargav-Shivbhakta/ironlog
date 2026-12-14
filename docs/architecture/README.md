@@ -56,7 +56,7 @@ release). The app as it is **today** is described in [../ARCHITECTURE.md](../ARC
 | A verifier | Everything; start with [16](16-sources.md) and the "Not verified" section at the end of each page |
 | Core engineer | 1, 2, 5, 6, 7, 13 |
 | Data lead | 7 (requests DR-1 to DR-8), 9.6 |
-| Security lead | 1.4, 6.4 (door hand-off), 7.6, 8, 10 |
+| Security lead | 1.4, 6.4 (sign-in per icon), 7.6, 8, 10 |
 | Legal lead | 9.6, 10.6, 11 |
 | Design lead | 6.6, 6.7, 11.5 |
 | App builder | 2.4–2.6, the engine blocks your app uses (3, 4), 6.2, 14 |

@@ -28,7 +28,7 @@ until it exists, the current code follows them where possible.
 | A-3 | Load on demand: an entry page loads only the shell and its landing screen; every other screen and widget loads when opened. | script (budget) |
 | A-4 | Folders: `core/` (shared), `design/` (system), `data/` (one module per data type), `features/<app>/` (screens, widget, landing), `doors/` (entry pages, icons, manifests). | review |
 | A-5 | Features only talk to other features through `data/` modules or `core/` events, never by reaching into another feature's files. | script (imports) |
-| A-6 | Plain HTML/CSS/JS modules, no build step; works on GitHub Pages. | review |
+| A-6 | Source is plain HTML/CSS/JS modules that run as written, with no local build. A release step in CI may only minify, hash file names and write preload lists (owner, OD-1, 2026-12-13); the unprocessed source must still run. | review |
 | A-7 | Each phone app has its own manifest, icon, name, colour and a scope that covers only itself. | script |
 
 ## D: Data (owner: Data lead) *(target)*

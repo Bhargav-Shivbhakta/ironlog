@@ -101,12 +101,12 @@ What a door is:
 | Landing | The app's own widget at size L, plus its main actions (L-9). |
 | Leaving scope | A link to another app opens that app's door URL. On the phone that leaves the icon's scope, so the router shows it as "Open Diet" (the system switches app or opens the browser). Inside the Hub door every app opens in place. |
 
-**Ten sign-ins is a real cost for new users.** Two measures:
+**Ten sign-ins is a real cost for new users.** The owner chose no hand-off code (OD-6, 2026-12-13): each icon signs in separately. Two measures:
 
 | Measure | How | Status |
 |---|---|---|
 | One icon is enough | The Today door can open every app. Extra icons are optional, offered one at a time in onboarding. | In this plan |
-| Door hand-off | When a signed-in person adds another icon, the door page serves a manifest whose `start_url` carries a one-time code (10 minutes, single use, bound to the account and door). First launch swaps it for a session through the `mintDoorToken` function; afterwards the code is dead. | Proposal; needs the security lead's review (K-7, K-10) and a device test. Open decision OD-6 |
+| Quick sign-in per icon | The sign-in screen remembers the email, offers a passkey and the Apple/Google buttons, so a second icon takes one or two taps. No code is passed between icons. | In this plan (OD-6). Whether Today may open every app is OD-12 |
 
 ## 6.5 The router
 
@@ -158,15 +158,18 @@ Decided by the available width of the shell (L-1), with one layout module per si
 | Topic | Decision |
 |---|---|
 | One file | `/sw.js` at the root. On the iPhone each icon has its own copy of the cache, so each caches only what it uses. |
-| Precache | The shell and that door's landing only (target ≤ 300 KB gzip). |
+| Precache | The shell and that door's landing only (target ≤ 300 KB gzip). **Filled at run time, in two steps**, because one root `sw.js` can't know at install time which door installed it: (1) the install step caches only the door-neutral shell; (2) on its first load the door page tells the worker its door and version, and the worker then fetches that door's list (`precache.<door>.json`, written by the release step) in the background. Until step 2 finishes, files come from the network and are cached as they are used. |
+| Shared storage | On Android and desktop all doors share one origin, one worker and one cache: each door adds its list on first use and shared files are stored once. On the iPhone each icon has its own storage, so the same two steps run per icon. |
 | Run-time cache | Hashed files: cache-first, kept for good. Door pages, manifest, import map, `flags.json`: network-first with a short time-out, then cache. Firebase and function calls: never cached. Images: capped cache. |
 | Updates | A new version is fetched in the background; the shell shows "Update ready" and applies it on the next navigation. `minVersion` in flags can force it. |
-| Push | `push` and `notificationclick` handlers open the route named in the message (page 8). |
+| Push | `push` and `notificationclick` handlers open the route named in the message (page 8). On Android and desktop there is **one** push subscription for the whole site, shared by every door; on the iPhone, one per icon (page 8, 8.3). |
 
 ## 6.9 Not verified
 
 - Nested scopes (`/` for Today and `/diet/` for Diet) must be tested on a real iPhone and Android phone before the
   doors are built: the first two-icon test failed when two manifests claimed the same scope.
+- The two-step precache (door tells the worker) must be proven offline on a fresh install: open a door once
+  online, go offline, reopen.
 - Import maps and `modulepreload` need Safari 16.4 or later; that is also the minimum for web push on the iPhone.
   Older browsers get a "please update" page.
 - The size budgets are targets; `s1-size.js` must be extended to count per door through the import map.

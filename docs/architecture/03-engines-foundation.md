@@ -19,8 +19,8 @@ emits and listens to (contract on page [5](05-event-bus.md)), the data kinds it 
 ### 2 Data · `data/store`
 | | |
 |---|---|
-| Job | The only code that calls Firestore. Adds stamps, runs batches within the rule limits, keeps the local cache. |
-| API | `get(ref)`, `query(kind, where, opts)`, `watch(kind, where, cb)`, `create(kind, data)`, `update(ref, fields)`, `softDelete(ref)`, `batch(ops)`, `increment(ref, field, n)`; `data/<kind>.js` wraps these per kind |
+| Job | The only code that calls Firestore. Adds stamps, runs batches within the rule limits, keeps the local cache. Imports no other engine: session, permission check, history entry and denied-write handling are plugged in at start-up (page 2, 2.4a). |
+| API | `get(ref)`, `query(kind, where, opts)`, `watch(kind, where, cb)`, `create(kind, data)`, `update(ref, fields)`, `softDelete(ref)`, `batch(ops)`, `increment(ref, field, n)`, `plug({session, permit, historyEntry, onDenied})`; `data/<kind>.js` wraps these per kind |
 | Emits | `<kind>.changed` `{refs, source: local/remote}` for every kind |
 | Listens | `session.changed` (open or close the cache), `share.changed` (close partner listeners) |
 | Owns | no kind of its own; implements access for all kinds |
@@ -34,13 +34,13 @@ emits and listens to (contract on page [5](05-event-bus.md)), the data kinds it 
 | Emits | `sync.status` `{online, pendingCount}`, `sync.failed` `{actionId, step, reason}`, `sync.caughtUp` `{kind}` |
 | Listens | `session.changed`, `app.visible`, `app.hidden` (detach listeners after 60 s hidden) |
 | Owns | device-only stores: pending list, sync marks (IndexedDB) |
-| Used by | Data, Sharing, every engine with multi-batch actions (Nutrition, Shopping, Tasks, Agenda) |
+| Used by | Sharing, every engine with multi-batch actions (Nutrition, Shopping, Tasks, Agenda). Data reaches it only through the `onDenied` plug |
 
 ### 4 Identity · `core/identity`
 | | |
 |---|---|
 | Job | Sign-up, sign-in per door, sign-out everywhere, session and claims; create, invite, join, leave household (through callable functions). |
-| API | `session()` → `{uid, claims}`, `signIn()`, `signUp()`, `signOut({everywhere})`, `me()`, `partner()`, `household()`, `invite()`, `join(code)`, `leave()`, `handOff(door)` |
+| API | `session()` → `{uid, claims}`, `signIn()`, `signUp()`, `signOut({everywhere})`, `me()`, `partner()`, `household()`, `invite()`, `join(code)`, `leave()` |
 | Emits | `session.changed` `{uid or null}`, `household.changed` `{hid, partnerUid}`, `profile.changed` |
 | Listens | — |
 | Owns | `users/{uid}` (name, colour), reads `households/{hid}` and `members` (written by functions only) |
@@ -54,7 +54,7 @@ emits and listens to (contract on page [5](05-event-bus.md)), the data kinds it 
 | Emits | `share.changed` `{owner, kind, level}`, `viewing.changed` `{uid}`, `inbox.received` `{id, type}` |
 | Listens | `household.changed`, `session.changed` |
 | Owns | `shares`, `inbox` |
-| Used by | Data (before every partner read or write), every app with a Me/partner switch, Settings › Sharing |
+| Used by | Data through the `permit` plug (before every partner read or write), every app with a Me/partner switch, Settings › Sharing |
 
 ### 6 Settings · `core/settings`
 | | |
@@ -70,11 +70,11 @@ emits and listens to (contract on page [5](05-event-bus.md)), the data kinds it 
 | | |
 |---|---|
 | Job | Show who changed what; undo a partner's change; local undo of your own last action; restore soft-deleted records. |
-| API | `list(filter)`, `undo(changeId)`, `undoLast()`, `restore(ref)`, `entryFor(op)` (used by Data to build the entry in a partner batch) |
+| API | `list(filter)`, `undo(changeId)`, `undoLast()`, `restore(ref)`, `entryFor(op)` (plugged into Data as `historyEntry`, to build the entry in a partner batch) |
 | Emits | `history.added` `{changeId, kind, docId, by}`, `history.undone` |
 | Listens | `<kind>.changed` from `local` (to keep the short local undo stack) |
 | Owns | `changes` |
-| Used by | Data, every app's record detail, Settings › History |
+| Used by | Data through the `historyEntry` plug, every app's record detail, Settings › History |
 
 ### 8 Backup · `core/backup`
 | | |
@@ -213,4 +213,5 @@ emits and listens to (contract on page [5](05-event-bus.md)), the data kinds it 
 - **Household people without a login are gone** (owner answer D-OWN-6), so Identity has no `people` API.
 - **`private/aiKey` is retired** with Gemini: no engine owns a personal AI key.
 - **Per-door sign-in.** Each home-screen icon has its own storage on the iPhone, so each signs in once.
-  `handOff(door)` is the proposed way to avoid ten sign-ins (page 6, open decision OD-6).
+  No hand-off code (owner answer OD-6, 2026-12-13): sign-in must be quick instead (remembered email, passkey,
+  Apple or Google button).

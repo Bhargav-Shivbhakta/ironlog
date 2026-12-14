@@ -110,9 +110,9 @@ At no step does the client code change shape: the database id, queue count, caps
 
 | Topic | Decision |
 |---|---|
-| Launch | **One Firestore database, in an EU multi-region location**, for everyone. EU storage satisfies EU expectations and is acceptable for other regions; the app is local-first, so distance costs little. (Legal confirms in T-507.) |
-| The location is permanent | A database's location can't be changed. This is why a new production project is proposed (OD-4). |
-| Ready for more | The sign-in token carries a `db` claim (default `eu1`). `data/store/` opens the database named there. Adding `us1` later is configuration plus a new copy of rules, indexes and functions. |
+| Launch | **The current project's existing database**, for everyone (owner answer OD-4, 2026-12-13: keep the current project). It is also the one database with free quota. The app is local-first, so distance costs little. Whether its location is acceptable for EU customers is for legal (T-507). |
+| The location is permanent | A database's location can't be changed. If EU storage is needed, an **EU database is added to the same project** (up to 100 per project), not a new project. |
+| Ready for more | The sign-in token carries a `db` claim (default: the existing database). `data/store/` opens the database named there. Adding an EU (or other) database later is configuration plus a new copy of rules, indexes and functions. |
 | A household lives in one database | Rules can't look up documents in another database, and the partner check needs both people's documents. A person joining a household in another region is moved (a `moveRegion` job: export, import, verify counts, switch the claim) or the join is refused with an explanation. |
 | When to split | When peak writes pass about 2,000 per second, when a region's latency complaints are real, or when a law requires local storage. |
 | What is global anyway | Sign-in accounts, the billing provider, FCM, and AI processing (the provider's regions; page 10). |

@@ -123,7 +123,7 @@ Domains:
 | `meal.logged` / `meal.skipped` | `{diaryId, date, mealId}` | Nutrition | Goals, Automations |
 | `recipe.saved` | `{recipeId}` | Nutrition | Search |
 | `nutrition.goalsChanged` | `{}` | Nutrition | Widgets |
-| `checkin.saved` | `{date}` | Body | Insights |
+| `checkin.saved` | `{date}` | Body | Insights, Goals |
 | `water.logged` | `{date, ml, totalMl}` | Body | Goals |
 | `body.statsChanged` | `{}` | Body | Nutrition |
 | `workout.saved` | `{date, dayKey}` | Training | Widgets |

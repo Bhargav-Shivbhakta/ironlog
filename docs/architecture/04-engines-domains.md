@@ -29,7 +29,7 @@ Same format as page [3](03-engines-foundation.md). Kinds are from [DATA-MODEL.md
 | | |
 |---|---|
 | Job | Foods, recipes, the meal plan, the diary, goals; energy and macro maths; big-pot split; Cook together. |
-| API | `foods.search/save()`, `recipes.list/save()`, `meals(date, who)`, `log(plate)`, `skip(mealId)`, `totals(date, who)`, `goals(who)`, `energy(who)`, `potShare(recipe, who)`, `cookTogether(plan)`, `lookupBarcode(code)`, `starter(answers)` |
+| API | `foods.search/save()`, `recipes.list/save()`, `meals(date, who)`, `log(plate)`, `skip(mealId)`, `totals(date, who)`, `goals(who)`, `energy(who)`, `potShare(recipe, who)`, `cookTogether(plan)`, `addToShoppingList(items)` (calls Shopping, INT-027), `lookupBarcode(code)`, `starter(answers)` |
 | Emits | `meal.logged` `{diaryId, date, mealId, owner}`, `meal.skipped`, `recipe.saved`, `nutrition.goalsChanged` |
 | Listens | `viewing.changed`, `inbox.received` (a "served to you" plate), `body.statsChanged` (energy maths) |
 | Owns | `foods` (H), `recipes` (H shared and pot; U personal), `meals`, `diary`, `goals` (U) |
@@ -59,7 +59,7 @@ Same format as page [3](03-engines-foundation.md). Kinds are from [DATA-MODEL.md
 | | |
 |---|---|
 | Job | The routine for today (by programme week and day type), ticking steps, products and refills, check-ins, tracking, reviews. |
-| API | `routine(date, who)`, `tickStep(stepId)`, `products()`, `useProduct()`, `checkin.save()`, `tracking(date)`, `review.save()`, `plan()`, `sendToGrocery(productId)`, `starter(answers)` |
+| API | `routine(date, who)`, `tickStep(stepId)`, `products()`, `useProduct()`, `checkin.save()`, `tracking(date)`, `review.save()`, `plan()`, `sendToGrocery(productId)` (calls Shopping, INT-053), `starter(answers)` |
 | Emits | `skin.stepTicked` `{date, stepId}`, `skin.productLow` `{skinProductId}`, `skin.reviewSaved` |
 | Listens | `workout.finished` (day type), `shop.lineBought` (refill bought) |
 | Owns | `skinDone`, `skinProducts`, `skinCheckins`, `skinTracking`, `skinReviews`, `skinPlan` (U) |
@@ -98,10 +98,10 @@ Same format as page [3](03-engines-foundation.md). Kinds are from [DATA-MODEL.md
 ### 30 Goals · `engines/goals`
 | | |
 |---|---|
-| Job | Pledges with proofs taken from other apps, prizes, and streak maths for every app. |
+| Job | Pledges with proofs taken from other apps, prizes, and streak maths for every app. Done/undone proofs come through Tick; value and count proofs (a weight reached, water in ml, steps, protein, N tasks) come through the `goal.proof` slot (page 2, 2.5). |
 | API | `pledges(who)`, `save()`, `markDay()`, `claim(id)`, `progress(id)`, `streak(kind, who)`, `proofFor(pledge, date)` |
 | Emits | `pledge.dayMarked`, `pledge.completed`, `streak.changed` `{kind, days}` |
-| Listens | `tick.changed`, `workout.finished`, `cardio.saved`, `meal.logged`, `water.logged`, `chore.done`, `task.done`, `skin.stepTicked` |
+| Listens | `tick.changed`, `workout.finished`, `cardio.saved`, `checkin.saved`, `meal.logged`, `water.logged`, `chore.done`, `task.done`, `skin.stepTicked` (each only says "re-check the pledges that use this source"; the answer comes from the slot) |
 | Owns | `pledges` (U) |
 | Used by | Pledge, Today widget, Training and To-Do (streak pills), Insights |
 
@@ -162,8 +162,8 @@ Same format as page [3](03-engines-foundation.md). Kinds are from [DATA-MODEL.md
 ### 36 UI · `core/ui`
 | | |
 |---|---|
-| Job | The shell for every door: sign-in gate, router, navigation for the four sizes, sheets and dialogs, toasts, theme and accent, safe HTML, focus and announcements. |
-| API | `router.go(name, params)`, `router.back()`, `sheet.open()`, `toast.ok/error()`, `confirm()`, `html\`…\``, `theme.set()`, `announce(text)`, `icon(name)` |
+| Job | The shell for every door: sign-in gate, router, navigation for the four sizes, sheets and dialogs, toasts, theme and accent, safe HTML, focus and announcements; the app catalogue (order, categories, hidden apps) and count badges on navigation items and, where the system allows, on the home-screen icon. |
+| API | `router.go(name, params)`, `router.back()`, `sheet.open()`, `toast.ok/error()`, `confirm()`, `html\`…\``, `theme.set()`, `announce(text)`, `icon(name)`, `nav.apps()`, `nav.badge(door)` |
 | Emits | `route.changed` `{door, screen}`, `app.visible`, `app.hidden`, `layout.sizeChanged` `{size}` |
 | Listens | `session.changed`, `flags.changed`, `app.updateRequired`, `alarm.fired`, `sync.failed`, `inbox.received` |
 | Owns | device preferences only (sidebar, right panel shown or hidden) |

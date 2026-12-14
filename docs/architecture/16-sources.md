@@ -58,7 +58,7 @@ returned a copy of the page saved on the date shown.
 | Any maximum for concurrent Firestore connections or writes per second per database | None found on the pages read; older figures exist but are not used here |
 | Per-instance concurrency default for 2nd-generation functions | From memory |
 | Import maps and `modulepreload` in Safari 16.4+ | From memory; to confirm in the device test |
-| A manifest `start_url` carrying a one-time code on the iPhone (door hand-off) | Known technique; untested here |
+| A manifest `start_url` carrying a one-time code on the iPhone (door hand-off) | No longer needed: the owner chose a separate sign-in per icon (OD-6) |
 | Lemon Squeezy fees | Not read |
 | Anthropic rate-limit tiers, data retention and processing regions | Not read; legal lead to confirm (T-507) |
 | Open-Meteo and Open Food Facts terms for commercial use | Not read here; see THIRD-PARTY.md and T-507 |

@@ -103,29 +103,49 @@ Same-layer `uses` allowed in the manifest:
 | Engine | Uses (same layer) |
 |---|---|
 | Telemetry, Flags | Bus |
-| Data | Bus, Telemetry |
+| Data | Bus, Telemetry **only**. It imports no other engine: the session, the permission check, the history-entry builder and the denied-write handler are **plugged in at start-up** (2.4a) |
 | Sync | Data, Bus, Telemetry |
-| Identity | Data, Bus, Flags (the session is injected into Data at boot, so Data does not import Identity) |
+| Identity | Data, Bus, Flags |
 | Settings, Locale | Data, Identity, Bus |
 | Sharing | Data, Sync, Identity, Bus |
 | Entitlements | Data, Identity, Flags, Bus |
-| History | Data, Sharing, Bus |
+| History | Data, Sharing, Bus (it plugs its entry builder into Data; Data never imports it) |
 | Backup | Data, Identity, Sharing, Locale |
 | Repeat | Time |
 | Routines, Timers, Weather, Tick | Time |
 | Agenda | Time, Repeat |
 | Reminders | Time, Repeat |
-| Shopping, Nutrition, Skin | Inventory |
+| Shopping | Inventory |
 | Body | Inventory (water bottles in stock) |
-| Nutrition | Body (energy maths needs body stats and weight) |
+| Nutrition | Inventory, **Shopping** (add to the list, INT-027), Body (energy maths needs body stats and weight) |
+| Skin | Inventory, **Shopping** (`sendToGrocery`, INT-053) |
 | Training | Body |
-| Goals | none in layer 3 (reads proofs through Tick) |
+| Goals | none declared. It reads done/undone through Tick and values through its own `goal.proof` slot (2.5); no layer-3 engine uses Goals |
 | Automations | Command |
 | Insights, AI, Search, Command | none in layer 4 |
 | Widgets, Media | UI |
 
 The check `tools/check/a9-imports.js` reads `engines/manifest.js`, parses every `import` and `import()` and fails
-on anything outside these rules.
+on anything outside these rules. Order that follows from the table (no cycle): Inventory → Shopping → Body →
+Nutrition, Skin, Training → Goals.
+
+### 2.4a Start-up plugs (how Data stays at the bottom)
+
+`data/store` must check permissions, add a history entry to a partner write and handle a denied write, yet
+Sharing, History and Sync all sit **above** it and use it. Importing them from the store would be a cycle (R6).
+So the store imports none of them. It offers four plugs, filled once by `doors/door.js` before any data call:
+
+| Plug on `data/store` | Filled by | Used for | If not filled |
+|---|---|---|---|
+| `session()` | Identity | who is signed in; claims | no data call is possible |
+| `permit(action, kind, ownerUid)` | Sharing (`can`) | every read or write outside your own space | **refused** (fails closed) |
+| `historyEntry(op)` | History (`entryFor`) | the entry that travels with a partner write | partner writes refused |
+| `onDenied(write, error)` | Sync | the resend-or-refusal decision (DATA-MODEL §3.5) | the write is reported as failed, never dropped silently |
+
+- `store.plug({...})` may be called once; a second call throws. The plugs are plain functions, not imports, so the
+  manifest graph stays Data → (Bus, Telemetry) only, and `a9-imports` fails any import of Sharing, History, Sync or
+  Identity from `data/store/`.
+- Unit tests run the store with fake plugs; one test proves the fail-closed column.
 
 ## 2.5 Provider slots (how upper engines plug into lower ones)
 
@@ -138,6 +158,8 @@ it needs it, without loading the whole domain engine.
 |---|---|---|
 | `agenda.source` (Agenda) | Items with a time for a date range: `{ref, title, start, end, kind, done, color}` | Routines, Tasks, Chores, Nutrition (meals), Money (bills), Training (planned day), Skin (routine), Timers (alarms, focus), Shopping (trip) |
 | `tick.provider` (Tick) | `isDone(ref)`, `setDone(ref, done, meta)`, `history(range)` | Routines (`blockDone`), Tasks, Chores, Nutrition (diary status), Skin, Body (planned drinks), Training, Goals, Money (bill paid) |
+| `goal.proof` (Goals) | `proof(type, params, date, who)` → `{met, value, target, unit}` for proofs that are **values or counts**, not a tick: reach a weight, on weight pace, weigh-in, steps (PLG-046…049), lift more than last time (PLG-045), protein target and calorie range (PLG-051, 052), share of the day's blocks (PLG-041, 042), finish N tasks (PLG-058), water goal in ml (PLG-059) | Body, Training, Nutrition, Routines, Tasks, Chores, Skin |
+| `nav.badge` (UI) | A count for an app's navigation item and home-screen icon (HUB-095) | Tasks, Chores; any engine later |
 | `reminder.source` (Reminders) | The next reminder time for an item | Agenda, Tasks, Chores, Timers, Body (water), Money, Skin, Goals |
 | `search.source` (Search) | Searchable rows for the kinds it owns | every domain engine, Agenda, Routines |
 | `command.set` (Command) | Named actions with arguments and a plain-rules parser hint | every domain engine, Timers, Agenda, UI (open, go) |
@@ -148,6 +170,11 @@ it needs it, without loading the whole domain engine.
 | `starter` (onboarding feature) | A generic starting plan from the sign-up answers | Routines, Nutrition, Training, Skin, Tasks |
 
 Slot rule: a provider file is ≤ 150 lines, imports only its own engine's `api.js`, and has no side effects on import.
+A slot's owner may sit in the same layer as its providers (Goals) only if none of the providing engines uses the
+owner; the check counts each **same-layer** slot as an edge owner → provider when it looks for cycles. A slot owned
+by a lower layer is not counted: loading an upper provider is the one allowed upward step (so Goals may both read
+Tick and fill `tick.provider`). Proofs about the partner
+follow the partner's share level for the kind behind the proof.
 
 ## 2.6 What every engine folder contains
 

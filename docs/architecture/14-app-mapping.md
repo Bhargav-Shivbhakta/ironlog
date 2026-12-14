@@ -44,6 +44,10 @@ row-by-row check done when each app is ported.
 | Calendar festival and lunar-day tables, Budget tax tables | Regional data packs in `locales/packs/` | CAL "Panchang and festivals", BUD "Tax calculator" | Yearly refresh task stays |
 | Backups per app (Training, Skin, Chores, Budget, To-Do) | Backup engine with each app's `backup.kind` provider; the app keeps its own button | TRN "Backup and import", SKN "Backup", CHR "People, backup, reset", TODO "…backup" | Old backup files must still import (schemas kept) |
 | Diet Habits page | Rebuilt in the Diet phase | DIET-190, T-001 | Never existed in the repo; rebuild from the owner's description |
+| Category pages of app tiles (Planner, Health, Home): grid, rearrange, edit categories and order, "new app" banner, hide a tile | `features/hub/apps` page on the laptop Hub and the phone's More sheet, built from UI's app catalogue (`nav.apps()`); order, categories and hidden apps saved in `settings/hub` | HUB-039…043 | Same controls; "hide" also drives which apps onboarding switched on. A newly released app shows under "New" until placed (HUB-042) |
+| Count badges for To-Do and Chores on the phone home screen | `nav.badge` slot: Tasks and Chores give a count; UI shows it on the navigation item and widget header, and on the home-screen icon where the system's badge API exists | HUB-095 | Badge on the real icon depends on the phone; the in-app badge always works |
+| App list read from GitHub (`api.github.com`: any page dropped into `apps/` appears as a tile) | **Replaced** by the static app catalogue in `doors/doors.config.js` and the route table. No call to GitHub | HUB-102 (GitHub part), HUB-042 | "Drop a page in and it appears" ends: a removal for the owner's OK (OD-10). The other services in HUB-102 stay: weather through Weather, AI through the AI door |
+| Pledge sources that are values (a weight reached, steps, protein, water ml, N tasks) | Goals' `goal.proof` slot, filled by Body, Training, Nutrition, Routines, Tasks, Chores, Skin | PLG-040…059 | Every source type keeps its rule; done/undone ones also flow through Tick |
 | Sync and cache helpers | Data and Sync | HUB-099, INT-065 | — |
 | Install as an app, offline | Doors and the service worker | HUB-067, HUB-068 | One install per icon |
 
@@ -62,7 +66,7 @@ Matches PLAN steps 4–7; this adds the order inside the core. Nothing public la
 | **1 Foundation** | Bus, Telemetry, Flags, Locale, Time, `data/store` + Sync, Identity (sign-up, sign-in per door), Settings, UI shell + router, design system (T-103), one door end to end | T-007, T-008, T-009 approved | A signed-in empty Today on phone and laptop within S-1 and S-3 |
 | **2 Sharing and account** | Household functions, Sharing, History, Entitlements + billing in the sandbox, Backup (export), Widgets framework, Media | wave 1; security review | Two test people share a kind live; rules tests green |
 | **3 Planning** | Repeat, Routines, Agenda, Tick, Reminders + server queue, Timers, Weather, Automations (first rules), Command (rules grammar) | wave 2 | A reminder arrives on a locked phone; a tick shows on the partner's screen |
-| **4 Domain cores** | For each domain engine: data modules, logic with unit tests, providers, **widget** (S/M/L). Order: Body → Tasks → Training → Inventory → Nutrition → Shopping → Chores → Skin → Money → Goals → Insights | wave 3 | Each engine verified alone (page 13.4) |
+| **4 Domain cores** | For each domain engine: data modules, logic with unit tests, providers, **widget** (S/M/L). Order: Body → Tasks → Training → Inventory → Shopping → Nutrition → Chores → Skin → Money → Goals → Insights | wave 3 | Each engine verified alone (page 13.4) |
 | **5 Today** | Today on phone, tablet, laptop with all 21 widgets; migration dry run, then the real migration for the two current users | wave 4; owner's go | PLAN step 5 gate |
 | **6 Apps, one at a time** | Training → Diet → To-Do → Schedule → Grocery → Budget → Skin → Chores → Pledge → Calendar → Clock; each with mockup, build, reviews, checks, verifier, owner's OK | wave 5 | PLAN step 6 gate, per app |
 | **7 Public launch work** (can run beside wave 6) | Onboarding, AI door + first tasks, billing live, account deletion and full export, legal texts and consent, localisation check, accessibility sign-off, monitoring and runbooks, load tests L3 | waves 2–3 | Launch checklist: security, legal, quality, performance sign-offs; owner's go |
@@ -72,7 +76,7 @@ Why widgets before apps (wave 4 before 6): a widget forces each engine's read si
 on the smallest surface first, and Today is the owner's first proof of the whole design (PLAN step 5).
 
 What can run in parallel: within wave 4 the domain engines are independent except where they use each other
-(Inventory before Nutrition, Shopping and Skin; Body before Training and Nutrition). App builders in wave 6 work one
+(Inventory before Shopping; Shopping before Nutrition and Skin; Body before Training and Nutrition; Goals last, after every engine that provides a proof). App builders in wave 6 work one
 app at a time for the owner, but the next app's mockups can be prepared ahead.
 
 ## 14.4 Not verified

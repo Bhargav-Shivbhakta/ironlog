@@ -7,7 +7,7 @@ everyone immediately") are the starting point.
 
 | | dev | staging | production |
 |---|---|---|---|
-| Firebase project | own project | own project | own project, **new**, location chosen on purpose (OD-4) |
+| Firebase project | own project | own project | **the current project** (`iron-log-bfc55`, owner answer OD-4) |
 | Who uses it | builders, the emulators, CI | verifiers, the owner's sign-off, load tests (or a fourth project for big ones) | customers |
 | Data | invented only | invented + a scrubbed seed set | real |
 | Sign-up | open to the team | open to the team | public |
@@ -19,8 +19,9 @@ everyone immediately") are the starting point.
 | Site | `localhost` and preview links | staging domain | the product domain |
 
 - The same code runs everywhere; the environment comes from `config/env.<name>.js`, picked by host name at boot.
-- The current project (`iron-log-bfc55`) stays as it is, read-only after the switch-over, as the 30-day fallback
-  the migration plan asks for. Its data is converted into production (DATA-MODEL §4).
+- The current project becomes production. The migration converts the old paths into the new kinds **in the same
+  database**, and the old paths stay read-only for 30 days as the fallback (DATA-MODEL §4). Dev and staging are new,
+  separate projects.
 - Most development needs no project at all: the test harness and the emulators run offline.
 
 ## 12.2 Hosting
@@ -35,7 +36,7 @@ everyone immediately") are the starting point.
 
 ## 12.3 The release step (the one "build" we argue for)
 
-Rule A-6 says "no build step". The **source keeps that promise**: open the repo with a static server and it runs;
+Rule A-6 used to say "no build step". The **source keeps that promise**: open the repo with a static server and it runs;
 the test harness runs it as written. What we add is a small, deterministic step in CI that only *packages* files:
 
 | What it does | Why it is needed |
@@ -54,7 +55,7 @@ the test harness runs it as written. What we add is a small, deterministic step 
 | No lock-in | Delete the step and the source still runs; only speed and cache-busting are lost |
 | Not a framework | No bundler config, no transpiling, no JSX, no TypeScript compile. Optional: type-checking of JSDoc comments as a check, with no output |
 
-This needs rule A-6 reworded (A-6a, page 1). Open decision OD-1.
+Approved by the owner (OD-1, 2026-12-13); rule A-6 is reworded in RULES.md (A-6a, page 1).
 
 ## 12.4 Pipeline (from GitHub)
 

@@ -39,8 +39,8 @@ What the new architecture must obey. Every later page cites these by number. Rul
 | A-3 | Load on demand: a door loads the shell and its landing screen only. | Kept. Native `import()`. Page 6. |
 | A-4 | Folders `core/ design/ data/ features/ doors/`. | Kept, plus **`engines/`**, **`locales/`** and **`functions/`**. Proposed amendment A-4a. |
 | A-5 | Features talk through `data/` modules or `core/` events only. | Kept and made stricter: a declared-dependency manifest, checked by script. Page 2. |
-| A-6 | Plain HTML/CSS/JS modules, no build step; works on GitHub Pages. | **Change proposed** (A-6a): the source still runs with no build. A small *release step* in CI hashes file names, minifies and writes the preload lists. Hosting leaves GitHub Pages (owner decision). Page 12, open decision OD-1. |
-| A-7 | Each phone app has its own manifest, icon, name, colour and a scope that covers only itself. | Kept for the nine app doors. **The Today door's scope `/` covers all of them**, which A-7's wording does not allow: needs the owner's OK as an exception (and an exemption in `a7-doors`), or Today moves to `/today/`. Decided after the device test (6.9). Page 6. |
+| A-6 | Plain HTML/CSS/JS modules, no build step; works on GitHub Pages. | **Changed** (A-6a, owner answer OD-1, 2026-12-13; RULES A-6 reworded): the source still runs with no build. A small *release step* in CI hashes file names, minifies and writes the preload lists. Hosting leaves GitHub Pages. Page 12. |
+| A-7 | Each phone app has its own manifest, icon, name, colour and a scope that covers only itself. | Kept for the nine app doors. **The Today door's scope `/` covers all of them**, which A-7's wording does not allow: needs the owner's OK as an exception (OD-12, page 15) (and an exemption in `a7-doors`), or Today moves to `/today/`. Decided after the device test (6.9). Page 6. |
 
 Proposed new architecture rules (for the owner to approve with this plan):
 
@@ -84,7 +84,7 @@ Rules that need a wording change because the product went public (for the rule o
 | G-6 | "The app is for the two of us." | Replaced by the launch legal work (T-507). |
 | R-1 | Bump `CACHE_NAME` and `?v=` by hand. | Done by the release step: content-hashed file names; the cache name is the version. |
 | SECURITY §4.5 | `maxInstances` capped at about 2. | Caps per function and per environment (page 8). |
-| DECISIONS "No Firebase migration" | Stay on the current project. | New production project in a chosen location; the current project becomes the read-only fallback. Open decision OD-4. |
+| DECISIONS "No Firebase migration" | Stay on the current project. | **Kept** (owner answer OD-4, 2026-12-13): the current project becomes production; dev and staging are separate projects. An EU database can be added to it later if needed (page 9, 9.6). |
 
 ## 1.5 Design principles (how we decide when rules do not)
 

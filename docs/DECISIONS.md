@@ -4,6 +4,13 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
 
 ## 2026-12-13
 
+- **Pricing is per app** (owner, late evening): every user gets **Today**; each other app (Training, Diet, To-Do, Schedule, Grocery, Budget, Skin, Chores, Pledge) is **paid for separately**. This replaces the Free / Plus / Household plans in PRODUCT.md. Owner answers: **Today is free**; **AI is included in each paid app** (Diet's AI with Diet, Schedule's with Schedule); **an all-apps bundle** at a discount; **cross-app features keep a basic version** when the other app isn't owned (e.g. a simple shopping list inside Diet; full Grocery is the upgrade). Still to settle: the price per app and bundle (proposal: about $1.99–2.99 per app, all apps about $7.99/month), trials, household pricing. Architecture impact: Entitlements becomes per app (T-506, page 11).
+- **Architecture answers (owner, OD-1, OD-3, OD-4, OD-6):**
+  - **OD-4: keep the current Firebase project** (`iron-log-bfc55`) for the public app; no new project. Its Firestore location can't change; if EU data residency is needed later, a second database in an EU location can be added to the same project (Firestore allows several databases per project). Dev and staging stay as separate projects.
+  - **OD-1: yes to a release step in CI** (minify, hashed file names, preload lists); code is still edited as plain files with no local build. Rule A-6 to be reworded.
+  - **OD-3: Paddle** as merchant of record for payments, VAT and sales tax worldwide.
+  - **OD-6: each home-screen icon signs in separately** (no hand-off code). The sign-in screen must be quick (remembered email, passkey or Apple/Google button) since it happens once per icon.
+  - Still open: OD-2 (38-engine list, after re-verification of the fixes), OD-5, OD-7 to OD-11.
 - **Launch shape (owner):** **no App Store**: a web app only (installable, worldwide, no Apple fee). **Sold all over the world.** **A free tier with no AI**; AI is in the paid plans. Prices still a proposal (PRODUCT.md). Worldwide adds: a merchant of record for tax, GDPR-level privacy, localisation from day 1 (new **Locale** engine).
 - **Home Hub becomes a public, paid product** (owner, afternoon). Designed from day 1 for many users (target: scales to 10 million), deployed like a real product, and paid by subscription so revenue covers hosting and AI costs. Consequences:
   - Nothing about specific people in the code; real sign-up, onboarding, account deletion, data export (T-014 becomes mandatory).

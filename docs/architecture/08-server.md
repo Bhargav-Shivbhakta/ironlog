@@ -23,7 +23,6 @@ database, deployed from `functions/` in this repo. Security requirements are in 
 | Group | Function | Type | What it does | Limits |
 |---|---|---|---|---|
 | **Account** | `onUserCreated` | Auth trigger | Creates `users/{uid}`, default `account/entitlement` (free), default share docs, region claim | — |
-| | `mintDoorToken` | callable | One-time code → session for a newly added icon (page 6; if approved) | 10 per person per day |
 | | `revokeSessions` | callable | Sign out everywhere (SEC-011) | 5 per day |
 | **Household** | `createHousehold`, `createInvite`, `joinHousehold`, `leaveHousehold`, `removeMember` | callable | As DATA-MODEL §3.2.1. Also sets the `hid` claim, refreshes plan sharing for a Household plan | as §3.2.1 (5 invites per day; 5 failed joins per hour) |
 | **Billing** | `billingWebhook` | HTTP (signature checked) | Verifies the provider's signature, ignores event ids already processed, writes `account/entitlement`, sets the `plan` claim (page 11) | provider's IPs + signature |
@@ -62,6 +61,16 @@ function would have to read up to a million documents in a minute). The data sta
 | 4 | `sendReminder` runs at the time: re-reads the reminder (still `pending`, same `fireAt`?), applies quiet hours, sends through FCM to the person's tokens (matching door first, then Today), sets `state: sent`, and for repeats writes the next `fireAt` (which queues the next task). |
 | 5 | A token that FCM reports as gone is deleted. After 3 failures in a row a token is dropped. |
 | 6 | Queues are split (`reminders-00` … `reminders-NN`, chosen by a hash of the uid), each with a dispatch rate, so a spike at 07:00 is smoothed over a minute or two rather than breaking a quota (page 9). |
+
+One subscription or many (what "per door" means on each system):
+
+| System | What exists | How it is handled |
+|---|---|---|
+| iPhone | Each home-screen icon has its own storage, worker and push subscription; permission is asked per icon | One `pushSubscriptions` record per icon, `doors: ['diet']`. A Diet reminder goes to the Diet icon's token; if there is none, to Today's; if none, to any |
+| Android, desktop | One origin, one worker, so **one subscription shared by every door**; permission is asked once | One record per browser, `doors` lists every door that registered there. `registerPush` adds the door to the list instead of making a second record |
+| Sending | — | `sendReminder` picks tokens whose `doors` include the reminder's door (else Today's, else any), **one message per token**, so a shared subscription never rings twice |
+| Opening | — | The message carries a route name. On tap the worker focuses an open window of that door or opens the door's URL; an installed app whose scope covers it opens, otherwise Today or the browser does |
+| Sign-out on one door | — | The door is removed from `doors`; the token is deleted when the list is empty |
 
 Lock-screen text stays generic (SECURITY §4.4). Reminders for the partner (a shared event) are written by the
 function into the partner's space, as today's design says.
@@ -121,6 +130,9 @@ cutting billing stops a paid product for everyone, so the ladder above is propos
 
 ## 8.8 Not verified
 
+- SECURITY §4.4 (endpoint and keys, VAPID key in Secret Manager) and §4.5 (prefer a scheduled function) describe
+  the earlier push design; the queue-per-reminder design and FCM tokens need the security lead's amendment (DR-3).
+- Shared-subscription behaviour on Android and desktop, and which app opens on tap, need a device test.
 - Function names, limits and caps are a design; each group gets a security review (K-10) before it ships.
 - Whether callable streaming fits the AI door's needs on all browsers must be tested; the fallback is a normal
   callable that returns the whole answer.

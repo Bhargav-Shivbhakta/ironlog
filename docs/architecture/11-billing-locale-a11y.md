@@ -12,7 +12,7 @@ provider → billingWebhook (signature checked) → account/entitlement + plan c
 
 | Topic | Decision |
 |---|---|
-| Provider | A merchant of record. **Recommendation: Paddle** (5 % + $0.50 per transaction, tax, fraud and chargebacks included, per its price page). Lemon Squeezy is the comparable alternative. Open decision OD-3. |
+| Provider | A merchant of record. **Paddle** (owner answer OD-3, 2026-12-13): 5 % + $0.50 per transaction, tax, fraud and chargebacks included, per its price page. Legal confirms its terms in T-506. |
 | Card data | Never touches our pages or servers. Checkout is the provider's. The CSP allows only that provider's script and frame origins on the checkout screen (K-6). |
 | Who is the customer | Checkout is opened with our `uid` as custom data. The webhook maps it back; `billing/customers/{providerCustomerId}` (admin only) keeps the link. |
 | Source of truth | The provider. Our `account/entitlement` is a copy written **only** by the webhook and the daily sweep. |
