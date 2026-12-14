@@ -14,16 +14,16 @@ another place) · Retired (gone, needs the CEO's OK). "Settings sheet" is the wi
 | ID | Feature (original) | Where it lives now | Change |
 |---|---|---|---|
 | WID-001 | See the widget board on Today (12-column free-form grid, colSpan/rowSpan) | Today widget grid on every size: 4 / 8 / 12 columns, widgets S, M, L | Upgraded: one board for phone, tablet and laptop |
-| WID-002 | Press and hold a widget to enter rearrange mode | Edit mode: press and hold 0.55 s, or the Edit button; widgets wiggle (dashed outline with reduced motion) | Kept |
+| WID-002 | Press and hold a widget to enter rearrange mode | Edit mode: press and hold 0.55 s, or the Edit button; a quiet outline, no motion | Kept |
 | WID-003 | Drag a widget to move it | Edit mode: drag to reorder; also Move earlier / later in the settings sheet | Upgraded: keyboard and screen-reader way to move |
-| WID-004 | Resize a widget (columns and rows) | Edit mode: size badge cycles S, M, L; also Size in the settings sheet | Simplified: three fixed sizes, not free column and row spans |
-| WID-005 | Remove a widget | Edit mode: minus badge; also Remove in the settings sheet | Kept |
+| WID-004 | Resize a widget (columns and rows) | Edit mode: tap the widget, then Size (Small, Medium, Large) at the top of its sheet | Simplified: three fixed sizes, not free column and row spans |
+| WID-005 | Remove a widget | Edit mode: minus badge outside the top-left corner; also Remove in the settings sheet | Kept |
 | WID-006 | Finish rearranging | Edit bar: Done | Kept |
 | WID-007 | Undo a layout change | Edit bar: Undo | Kept |
 | WID-008 | Redo a layout change | Edit bar: Redo | Kept |
 | WID-009 | Add a widget from the Add widget modal (list of widget types) | Add sheet (gallery): search, Suggested now, Widgets by app, each with S, M, L previews | Upgraded |
 | WID-010 | Add more than one of the types that allow multiples (Photos) | Gallery: Photos is marked "add several"; Pledge one per pledge | Kept |
-| WID-011 | Open the per-widget settings (gear) | Edit mode: gear badge opens the settings sheet | Kept |
+| WID-011 | Open the per-widget settings (gear) | Edit mode: tap the widget to open its settings sheet | Kept |
 | WID-012 | Layout is saved per profile and restored on next visit | Saved per profile and per size class (phone, tablet, laptop keep their own layout) (not drawn in the mockup) | Upgraded |
 | WID-013 | Widgets refresh live when their app data changes | Every widget and the Today blocks redraw on any change (a tick moves the rings, banner line and review) | Kept |
 | WID-014 | Laptop look (New look / Classic) restyles the board | None: one look from the design system | Retired: needs the CEO's OK (rule F-3) |
@@ -32,7 +32,7 @@ another place) · Retired (gone, needs the CEO's OK). "Settings sheet" is the wi
 
 | ID | Feature (original) | Where it lives now | Change |
 |---|---|---|---|
-| WID-015 | Show today's schedule blocks as a timeline with the current block highlighted | Schedule L: progress, 5 blocks around now, current block highlighted; M: current and next | Kept |
+| WID-015 | Show today's schedule blocks as a timeline with the current block highlighted | Schedule L: progress, 4 blocks around now, current block highlighted; M: current and next | Kept |
 | WID-016 | Tick or untick a block from the widget | Schedule S, M, L: tick circle on each block | Kept |
 | WID-017 | Open the Schedule app from the widget | Widget header link (every widget) | Kept |
 | WID-018 | Schedule setting: Countdown on the current block | Settings sheet (Schedule) | Kept |

@@ -4,8 +4,9 @@ The design for the Today door: the board every user gets for free, with the widg
 every app. It follows the CEO's **Today direction** (DECISIONS.md, 2026-12-14): every widget keeps all its features,
 the fake phone home screen is retired, and every Today idea is shown in a mockup to judge.
 
-> **Status:** mockup, 2026-12-14, awaiting verification (P-5) and the CEO's review. Nothing in the app uses it yet.
-> No app code was changed.
+> **Status:** revision 2 (CEO feedback, functional pass), 2026-12-14, awaiting verification (P-5). The banner art
+> and any larger visual-identity work are **on hold** until the CEO picks a visual direction. Nothing in the app uses
+> it yet. No app code was changed.
 
 ## Open the mockup
 
@@ -32,19 +33,24 @@ content is made up (Alex and Sam); there is no real data in the page.
 | The Today board | The real board on the chosen device. On the phone a second frame is already scrolled, so the glass large-title bar shows. |
 | Ideas, one by one | Banner scenes, banner sets and rotation, Now card, day rings, Smart Stack (3 times of day), Ask or add (Free and Paid), partner strip, evening review and weekly Insights |
 | All 19 widgets | Every kind in S, M and L, each working, with the settings sheet one tap away |
-| Edit mode | Wiggle, badges, drag, sizes, the gallery (with a Diet L preview open) |
-| Navigation | Apps, Search and You tabs; tablet rail; laptop sidebar and right panel |
+| Edit mode | Calm edit mode (no motion), remove badge, drag, tap for size and settings, the gallery (with a Diet L preview open) |
+| Navigation | Apps, Search and Settings; tablet rail; laptop sidebar and right panel |
 | Laptop grid | 1440 laptop with the right panel hidden (12 columns) and open (8 columns) |
 
 ## The board, top to bottom
 
 1. **Living banner** (HUB-033/034/059/060, WID-291…294). An original CSS/SVG scene (dawn, day, rain, night, plus
-   two calm scenes) with the greeting, date and one status line (tasks left, calories, water). The glass card on it
-   holds only ink text. The ··· button opens the banner sheet: sets, pool, rotation, Shuffle now, Replay.
+   two calm scenes) with the mood line, greeting, date and one status line (tasks left, calories, water). The glass
+   card on it holds only ink text. **One time band gives both the greeting and the scene** (05:00 dawn, morning;
+   09:00 day, morning; 12:00 day, afternoon; 18:00 evening; 22:00 night), so 17:50 is "Good afternoon" over the day
+   scene; Shuffle and rotation only pick the band's scene or a calm scene. A glass **weather glance** sits in the
+   top corner (HUB-017) and opens the weather sheet. The art itself is a placeholder (on hold, see Status). The ··· button opens the banner sheet: sets, pool, rotation, Shuffle now, Replay.
    On the phone the banner scrolls away and the glass large-title bar ("Today") takes its place; on tablet and
    laptop it is a wide strip beside the Now card.
-2. **Now card.** The one thing that matters at this minute, with one button: log the planned drink, tick the
-   current block, Ate it, Tick step. It comes from Schedule, Water, Diet and Skin.
+2. **Now card.** The one thing that matters at this minute, with one large button: log the planned drink, tick the
+   current block, Ate it, Tick step. It comes from Schedule, Water, Diet and Skin. Below it, **Then** lists what comes
+   next (one item on tablet, two on laptop, none on the phone where the Smart Stack has Up next), so the laptop card
+   has no empty space.
 3. **Ask or add bar.** One field for everything. **Free:** clear rules for common phrases ("buy milk" to Grocery,
    "water 500", "call Sam 6pm" to To-Do, "note …"); the result shows where it will go and an Add button. **Paid:**
    the AI from the user's paid apps answers with a suggestion the user confirms (never acts on its own). Mic button
@@ -78,13 +84,13 @@ content is made up (Alex and Sam); there is no real data in the page.
 
 | Kind | App | S | M | L |
 |---|---|---|---|---|
-| Schedule | Schedule | current block, next | current and next, progress | progress, 5 blocks around now |
+| Schedule | Schedule | current block, next | current and next, progress | progress, 4 blocks around now |
 | Up next | Schedule | next thing and time | next two | five, each opens its app |
 | Calendar | Calendar | next event, lunar line | week strip, day's event | strip, lunar and Next up lines, day list, Coming, whose, Add event |
 | To-Do | To-Do | count left, first task | two tasks | add field, Do this first, four tasks, Show all |
 | Chores | Chores | count due, next chore | two chores | I have 15/30/60, three with Later, summary |
 | Training | Training | sets done, next exercise | ring, workout, Continue | log each set (kg, reps, tick), ± set, Same as last, Skip, rest, Save |
-| Diet | Diet | calories-left ring | ring, next meal, Ate it, skip | ring, protein, three meals, Ate something else, Whey |
+| Diet | Diet | calories-left ring | ring, next meal and kcal, Ate it, skip | ring, protein, next two meals, Something else, Whey |
 | Cook together | Diet | dish, both amounts | both plates | amounts, method, Serve to both |
 | Water | Today | ring, amount, +250 / Undo | amount, Drank it, three buttons | + custom, plan row (snooze, skip, bell), 7 days, Auto-plan, Undo |
 | Skin | Skin | steps done, current step | two steps | Morning/Shower/Night, Tick all, send to Grocery, feel, pimple stepper, Save |
@@ -107,9 +113,12 @@ gallery.
 
 ## Edit mode (WID-001…014, WID-214…222)
 
-- **Enter:** press and hold any widget (0.55 s) or tap Edit. Widgets wiggle; with reduced motion they get a dashed
-  outline instead.
-- **Badges** on each widget: minus (remove), gear (settings sheet), size (S / M / L cycle). All 44 px targets.
+- **Enter:** press and hold any widget (0.55 s) or tap Edit. **Nothing moves on its own** (the wiggle is gone, CEO
+  2026-12-14): each widget gets a quiet outline.
+- **One badge:** remove (minus), centred on the widget's top-left corner, outside the card, so it never covers text.
+  The grid gets 16 px more top space in edit mode so the first badge clears the section title. 44 px target.
+- **Tap a widget** to open its sheet: Size (Small, Medium, Large) first, then every setting, Move earlier / later,
+  Make it a stack, Remove. This replaces the gear and size badges, which sat on content.
 - **Drag** to reorder (pointer); Move earlier / later in the sheet does the same by keyboard or screen reader.
 - **Edit bar:** Add, Undo, Redo, Done. Undo and Redo cover add, remove, move, resize and stack changes.
 - **Add sheet (gallery):** search, Suggested now (the time-of-day picks), Widgets by app. Tapping one shows S, M
@@ -121,16 +130,19 @@ gallery.
 
 | Size | Navigation |
 |---|---|
-| Phone (≤ 599 px frame) | Floating glass tab bar: Today, Apps, You, with Search as a separate round glass button (as in iOS 26). |
+| Phone (≤ 599 px frame) | Floating glass tab bar: **Today, Apps, Settings**, with Search as a separate round glass button on the right (as in iOS 26). The selected tab is a glass lens (light gradient, hairline edge, soft shadow), not a grey pill. |
 | Tablet (600–1023) | Side rail with the same four places. |
-| Laptop (≥ 1024) | Sidebar: Today, Apps, Search, You, then **Your apps** (not owned ones show Get). Board in the middle, right panel (Calendar and Notes) shown or hidden with the panel button in the top bar. |
+| Laptop (≥ 1024) | Sidebar: Today, Apps, Search, Settings, then **Your apps** (not owned ones show Get). Board in the middle, right panel (Calendar and Notes) shown or hidden with the panel button in the top bar. |
 
-- **Apps** is a grid of all apps. Owned apps open; not-owned apps show a Get badge and open the paywall sheet
-  (what the app does and a Get button). Sample: Budget and Pledge not owned.
+- **Apps:** "Your apps" is a grid of owned apps with one-line regular-weight labels on one baseline; "More apps"
+  lists the rest as rows with a short line and a **Get** capsule that opens the paywall sheet (no lock badges).
+  Sample: Budget and Pledge not owned.
 - **Search** searches tasks, meals, shopping, notes, events and apps from one field (replaces WID-133's notes-only
-  search and HUB-010).
-- **You:** account and apps, household and sharing, banner, Edit Today, notifications, display (Larger text,
-  transparency, contrast), about and licences.
+  search and HUB-010). Suggestions are list rows with a search icon, not pills.
+- **Settings** (replaces You): the profile row (account, apps and purchases), then grouped lists: Household (sharing
+  with Sam), Today (banner, weather, Edit Today), General (notifications, display and text, about and licences). Each
+  row icon has its own colour.
+- Large titles start right under the bar (about 94 px from the top of the phone, as in Apple's apps).
 - The nav takes the open app's colour (rule from CLAUDE.md); on Today it is system blue.
 
 ## The laptop grid with the right panel (the open question from layout.md)
@@ -171,8 +183,9 @@ share), 173 (Diet day switcher), 175 (the Ate something else sheet).
 
 | ID | Feature | Where it lives now | Change |
 |---|---|---|---|
-| HUB-017 | Weather card (Sidebar / Today) | **No home in the mockup yet** (suggestion: the banner status line, or a Weather widget) | Open: needs a home or a CEO decision (F-3) |
-| HUB-033 | Banner: greeting, date, summary, live dot, mood | Living banner: greeting, date, status line with live dot. The decorative "mood" corner line is not drawn | Kept; mood line dropped unless the CEO wants it (F-3) |
+| HUB-017 | Weather card (Sidebar / Today) | Banner weather glance (temperature, sky); tap opens the Weather sheet with now, the next hours and the source. Also Settings, Weather | Moved |
+| HUB-018…024 | Weather on/off, default city, second city, change, my location, search, remove | Weather sheet: Show weather on Today, Places (Make default, Remove), Add a second city / Change a place with city search, Use my location, Cancel | Kept |
+| HUB-033 | Banner: greeting, date, summary, live dot, mood | Living banner: mood line (one per scene), greeting, date, status line with live dot | Kept |
 | HUB-034 | Replay banner animation | Banner sheet: Replay animation | Kept |
 | HUB-035 | Stat strip of today's progress | Day rings (Eat, Move, Water, Tasks) and the banner status line | Upgraded |
 | HUB-036 | Widget board on Today | The widget grid on every size | Kept |
@@ -182,6 +195,26 @@ share), 173 (Diet day switcher), 175 (the Ate something else sheet).
 | HUB-060 | Banner rotation, minutes, Shuffle now | Banner sheet: rotation chips (+ With the time of day), minutes field, Shuffle now | Upgraded |
 | HUB-090 | Phone home Today panel | Today itself (see WID-220) | Moved |
 
+## Revision 2: what changed after the CEO's review
+
+- **Buttons (iOS 26):** every button is a capsule. Prominent: the app's deep accent (`accent-ink`) with a **white**
+  semibold 17 px label (never black on a coloured fill; white passes 5.0–5.4 : 1 for every app). Secondary: a 15 %
+  tint of the accent with a label 20 % deeper than `accent-ink` (6.1–6.8 : 1). Neutral: grey fill, ink label.
+  Heights 50 px (large: Now card, sheets) and 44 px (regular: widgets). Icon and label 6 px apart, icons at 2.25
+  stroke. The send button follows the same rule. *For the design system:* `components.md` and the light `button`
+  tokens of Training, Budget, Pledge and Clock (black labels today) should change the same way; not done here.
+- **Rings:** sized in `em` so they grow with Larger text; the stroke is 10 % of the diameter and the number's size
+  follows the diameter and its length, so "1,520 kcal left" sits inside the inner circle at every size. Water S
+  also caps its ring by the widget's width (tablet with Larger text).
+- **Overlap check** (new, `ring-fit`, `ring-stroke`, `badge`, `clip-right`, `text-under-13px`): every text box
+  inside a ring lies inside the inner circle; no other text crosses a ring; no badge covers text; nothing ends past
+  the content edge; no text under 13 px. Run on the old build it finds the CEO's issues (Diet "1,520" 7.7 px over
+  the ring, badges on titles); on this build 0 problems in 24 runs (3 devices, 4 times, normal and Larger text;
+  488 rings, 816 badges).
+- **Widgets fitted to the new buttons:** Schedule S/M rows lose their second line, L shows 4 blocks; Diet M shows the
+  kcal instead of the description, Diet L the next two meals; "Ate something else" is labelled "Something else";
+  Pledge S says "Checked in"; a locked widget's button says "Get" (its label says which app).
+
 ## The parity table
 
 Every one of the 308 rows in [widgets.md](../features/widgets.md) is mapped, in two pages:
@@ -189,10 +222,10 @@ Every one of the 308 rows in [widgets.md](../features/widgets.md) is mapped, in 
 
 | Change | Rows |
 |---|---|
-| Kept | 262 |
+| Kept | 261 |
 | Upgraded | 11 |
 | Moved | 16 |
-| Simplified | 18 |
+| Simplified | 19 |
 | Retired | 1 (WID-014, the laptop New look / Classic switch) |
 
 New features on top: Now card, day rings, Smart Stack by time of day, Ask or add (rules and AI), partner strip,
@@ -207,11 +240,11 @@ class, the "With the time of day" banner rotation.
 2. **Quick links:** keep as optional "Shortcuts", off by default.
 3. **Banner:** remove the Characters set (G-3); add the "With the time of day" rotation as the default.
 4. **WID-014 laptop look switch** retired (F-3 needs the CEO's OK).
-5. **Simplifications:** all 18 need an OK under F-3. The big four: the `xs` size folds into S (WID-214), free spans
+5. **Simplifications:** all 19 need an OK under F-3. The big four: the `xs` size folds into S (WID-214), free spans
    become S/M/L (WID-004), the double-tap confirm becomes toast Undo (WID-222), no in-place type change (WID-218).
-   The other 14 move detail to a bigger size or the app: WID-037 (summary chips to one line), 058 (Next up bar to a
+   The other 15 move detail to a bigger size or the app: WID-037 (summary chips to one line), 058 (Next up bar to a
    line), 080 (skin 28-day map, stock, 7 nights opt-in on L), 140 (no Back step in Notes), 153 (7 days on L, 30 in
-   the app), 226 (water insight line to Insights), 237 (Schedule timeline only on L), 257 (Training M shows the next
+   the app), 226 (water insight line to Insights), 238 (Schedule L shows 4 blocks around now; the whole day is in the app), 237 (Schedule timeline only on L), 257 (Training M shows the next
    exercise, not the list), 260 (Diet protein moves from S to L), 273 (Grocery store grouping only on L), 280
    (Calendar S shows one event), 296 (Recent ticks S shows one), 301 and 302 (Shortcuts app counts per size).
 6. **Clock and Calendar:** the mockup treats them as included with Today (free). Confirm, or name the paid app.
@@ -221,9 +254,13 @@ class, the "With the time of day" banner rotation.
 9. **Which apps the samples show as not owned** (Budget, Pledge) is only for the mockup; the real Apps grid comes
    from the user's purchases.
 
+10. **Buttons in the design system:** adopt the revision 2 button rules in `components.md` and the tokens (white
+    labels on deep accents for Training, Budget, Pledge and Clock too)?
+11. **Visual direction** for the banner art and the app's identity (on hold until chosen).
+
 ## How it was tested
 
-Harness `tools/test` (offline, Firebase stubbed), Chromium. Results at the final build:
+Harness `tools/test` (offline, Firebase stubbed), Chromium. Results at the revision 2 build:
 
 - **JS errors:** none, at 390, 820, 1280 and 1440 wide (174 widgets on the page).
 - **Sideways scroll:** none at any of those widths (`scrollWidth` = viewport).
@@ -233,8 +270,11 @@ Harness `tools/test` (offline, Firebase stubbed), Chromium. Results at the final
   strip scrolls inside itself, by design).
 - **Touch targets:** 0 under 44 px on phone, tablet and laptop.
 - **Interactions:** task tick (rings, ticks feed, toast, Undo), water plan, Ask "buy oat milk" to Grocery, paid Ask,
-  edit mode, size change and layout Undo, settings sheet and Escape, gallery add, drag reorder and its Undo, long
-  press, stack dots, Apps paywall, banner sheet, laptop panel toggle.
+  edit mode (no animation), tap a widget then Size, layout Undo, settings sheet and Escape, gallery add, drag reorder
+  and its Undo, long press, stack dots, Apps Get to paywall, Settings tab, Weather sheet (add a city, turn weather
+  off and on), banner sheet, banner at 17:50 (day scene, "Good afternoon"), Shuffle stays in the band, laptop panel.
+- **Overlap check:** 0 problems (see Revision 2). **Buttons:** every visible button measured: white label on every
+  prominent button, all labels ≥ 4.5 : 1, heights 44 / 50, 17 px, capsule.
 - **Screenshots** looked at for every section and device.
 
 **Not tested:** real phones and Safari (Chromium only), VoiceOver and other screen readers, keyboard-only drag,

@@ -1025,7 +1025,7 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
 .widget .wfoot .btn,.widget .wrow2 .btn{flex:none}
 
 /* rings: sized in em, number scales with the diameter */
-.ring{width:var(--d);height:var(--d);container-type:inline-size}
+.ring{width:var(--d);height:var(--d)}
 .ring svg{width:100%;height:100%}
 .ring-label{gap:0;line-height:1}
 .ring-label b{font-size:calc(var(--d) * var(--fs));line-height:1.1;letter-spacing:-.02em}
@@ -1039,6 +1039,7 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
 .wbadge>span .icon{stroke-width:3;width:14px;height:14px}
 .wbadge.rm{top:-22px;inset-inline-start:-22px}
 .edit .wbadge{display:grid}
+.edit .wgrid-wrap{padding-top:var(--space-4)}
 .wedit{display:none}
 .edit .wedit{display:block;position:absolute;inset:0;z-index:2;appearance:none;border:0;background:transparent;border-radius:inherit;cursor:grab;padding:0}
 .edit .wedit:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
@@ -1103,9 +1104,10 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
 
 /* gallery preview: the real widget at the sheet's full width, never scaled down or wider than the sheet */
 .gal-prev{display:grid;justify-items:center;padding:0;background:none;overflow:visible}
-.gal-prev .widget{transform:none;margin:0;grid-column:auto;grid-row:auto;width:min(100%,21.06em);aspect-ratio:1}
-.gal-prev .widget--M{aspect-ratio:21.06/10.2}
-.gal-prev .widget--S{width:min(50%,10.2em)}
+.gal-prev .widget{transform:none;margin:0;grid-column:auto;grid-row:auto;width:min(100%,21.06em);height:21.06em}
+.gal-prev .widget--M{height:10.2em}
+.gal-prev .widget-body{gap:var(--space-1)}
+.gal-prev .widget--S{width:10.2em;height:10.2em}
 </style>
 </head>
 <body>
@@ -1213,7 +1215,7 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
     <div class="grp"><button class="btn btn--neutral btn--s" id="c-reset">Reset sample data</button></div>
   </div>
   <nav class="pv-toc" aria-label="Sections">
-    <a class="chip" href="#s-board">Today board</a><a class="chip" href="#s-ideas">Ideas</a><a class="chip" href="#s-widgets">All 19 widgets</a><a class="chip" href="#s-edit">Edit mode</a><a class="chip" href="#s-tabs">Apps, Search, You</a><a class="chip" href="#s-grid">Laptop grid</a>
+    <a class="chip" href="#s-board">Today board</a><a class="chip" href="#s-ideas">Ideas</a><a class="chip" href="#s-widgets">All 19 widgets</a><a class="chip" href="#s-edit">Edit mode</a><a class="chip" href="#s-tabs">Apps, Search, Settings</a><a class="chip" href="#s-grid">Laptop grid</a>
   </nav>
 
   <section class="pv-sec" id="s-board" aria-labelledby="h-board">
@@ -1224,7 +1226,7 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
   <section class="pv-sec" id="s-ideas" aria-labelledby="h-ideas">
     <header><h2 class="t-title-1" id="h-ideas">The ideas, one by one</h2><p>Each proposal on its own so it can be judged. Everything here is live and shares the same sample data.</p></header>
     <h3 class="pv-h3">1. Living banner and Now card: original scenes</h3>
-    <p class="pv-note">Six original scenes drawn in SVG (no film or TV characters, no brand cars). The scene follows the time of day by default; sets and rotation stay in the banner settings (HUB-059, HUB-060).</p>
+    <p class="pv-note"><b>The art is a placeholder</b>: new banner art waits for the CEO's choice of visual direction. Greeting and scene now come from one time band (17:50 is afternoon, with the day scene). The weather glance opens the weather sheet; the small line above the greeting is the mood line. Six original scenes drawn in SVG (no film or TV characters, no brand cars). The scene follows the time of day by default; sets and rotation stay in the banner settings (HUB-059, HUB-060).</p>
     <div class="pv-grid" id="i-banners"></div>
     <div class="pv-grid"><div class="pv-box" id="i-bset"></div><div class="pv-box" id="i-now"></div></div>
     <h3 class="pv-h3">2. Day rings</h3>
@@ -1242,17 +1244,17 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
   </section>
 
   <section class="pv-sec" id="s-widgets" aria-labelledby="h-widgets">
-    <header><h2 class="t-title-1" id="h-widgets">All 19 widget kinds</h2><p>Small 2 × 2, medium 4 × 2 and large 4 × 4, at phone size. Each size shows more and keeps its one-tap actions. Settings live in each widget's settings sheet (gear).</p></header>
+    <header><h2 class="t-title-1" id="h-widgets">All 19 widget kinds</h2><p>Small 2 × 2, medium 4 × 2 and large 4 × 4, at phone size. Each size shows more and keeps its one-tap actions. Settings live in each widget's settings sheet (tap the widget in edit mode).</p></header>
     <div id="cat" class="cat-wrap" style="display:grid;gap:var(--space-6)"></div>
   </section>
 
   <section class="pv-sec" id="s-edit" aria-labelledby="h-edit">
-    <header><h2 class="t-title-1" id="h-edit">Edit mode</h2><p>Press and hold any widget (or tap Edit). Widgets wiggle; drag to move, tap the size badge for S, M or L, the gear for settings, the minus to remove. Add opens the gallery with a preview of each size. Undo and redo work for every layout change. Without a mouse or touch, the settings sheet has Move earlier and Move later.</p></header>
+    <header><h2 class="t-title-1" id="h-edit">Edit mode</h2><p>Press and hold any widget (or tap Edit). Nothing moves on its own: widgets get a quiet outline and a remove button outside the corner. Drag to move; tap a widget to change its size (small, medium, large) and its settings. Add opens the gallery with a preview of each size. Undo and redo work for every layout change. Without a mouse or touch, the settings sheet has Move earlier and Move later.</p></header>
     <div class="frames" id="f-edit"></div>
   </section>
 
   <section class="pv-sec" id="s-tabs" aria-labelledby="h-tabs">
-    <header><h2 class="t-title-1" id="h-tabs">Apps, Search and You</h2><p>The phone tab bar: Today, Apps, You and Search at the end. Apps is the grid of the person's apps: owned ones open, others show Get and the paywall.</p></header>
+    <header><h2 class="t-title-1" id="h-tabs">Apps, Search and Settings</h2><p>The phone tab bar: Today, Apps and Settings, with Search as its own round button on the right. Apps shows the person's apps in a grid; apps they don't have yet are listed below with a Get button. Settings holds the profile, sharing, banner, weather and display.</p></header>
     <div class="frames" id="f-tabs"></div>
   </section>
 
@@ -1322,7 +1324,7 @@ function setsDone(){var n=0,t=0;S.training.ex.forEach(function(e){e.sets.forEach
 function tasksDone(){var n=S.tasks.filter(function(x){return x.due==='Today'}),d=n.filter(function(x){return x.done}).length;return [d,n.length]}
 /* ring: sized in em so it grows with Larger text; stroke and number size follow the diameter,
    so the number always sits inside the inner circle (checked by tools: ring-fit) */
-function ring(v,size,stroke,big,small){v=Math.max(0,Math.min(1,v));var vb=100,st=10,r=(vb-st)/2,c=2*Math.PI*r,len=String(big).length,fs=Math.min(.27,.95/Math.max(len,1)),d=(size/16).toFixed(3)+'em';
+function ring(v,size,stroke,big,small,cap){v=Math.max(0,Math.min(1,v));var vb=100,st=10,r=(vb-st)/2,c=2*Math.PI*r,len=String(big).length,fs=Math.min(.27,.95/Math.max(len,1)),d=(size/16).toFixed(3)+'em';if(cap)d='min('+d+','+cap+'cqi)';
   return '<div class="ring" style="--d:'+d+';--fs:'+fs.toFixed(3)+'" role="img" aria-label="'+big+' '+small+'"><svg viewBox="0 0 '+vb+' '+vb+'" aria-hidden="true"><circle class="track" cx="50" cy="50" r="'+r+'" fill="none" stroke-width="'+st+'"/><circle class="value" cx="50" cy="50" r="'+r+'" fill="none" stroke-width="'+st+'" stroke-dasharray="'+c.toFixed(2)+'" stroke-dashoffset="'+(c*(1-v)).toFixed(2)+'"/></svg><div class="ring-label"><b>'+big+'</b>'+(small?'<small>'+small+'</small>':'')+'</div></div>'}
 function bar(v){return '<div class="bar"><span style="--v:'+Math.round(Math.max(0,Math.min(1,v))*100)+'%"></span></div>'}
 function meter(name,val,v){return '<div class="meter"><div class="meter-top"><b>'+name+'</b><span>'+val+'</span></div>'+bar(v)+'</div>'}
@@ -1331,11 +1333,11 @@ function btn(act,label,cls,icon){return '<button class="btn btn--s '+(cls||'btn-
 /* ---------- the 19 widgets: body per size ---------- */
 var W={};
 W.schedule=function(s){var cur=S.cur,b=S.sched,done=b.filter(function(x){return x.done}).length;
-  function row(x,i){var cls=x.done?'done':(i===cur?'now':(i<cur?'past':''));var sub=x.app==='diet'?(i===2?'Lunch · 620 kcal':'Dinner · 560 kcal'):x.app==='skin'?'Night routine · 3 steps':x.app==='training'&&i===4?'Push day · 5 exercises':'';
+  function row(x,i,bare){var cls=x.done?'done':(i===cur?'now':(i<cur?'past':''));var sub=bare?'':x.app==='diet'?(i===2?'Lunch · 620 kcal':'Dinner · 560 kcal'):x.app==='skin'?'Night routine · 3 steps':x.app==='training'&&i===4?'Push day · 5 exercises':'';
     return '<div class="wl '+cls+'">'+tk('sched.tick|'+i,x.done,(x.done?'Untick ':'Tick ')+x.n)+'<span class="t">'+x.n+(sub?'<small>'+sub+'</small>':'')+'</span><span class="v">'+x.t+'</span></div>'}
-  if(s==='S'){var c=b[cur];return '<p class="wsub">Now · until '+(b[cur+1]?b[cur+1].t:'midnight')+'</p>'+row(c,cur)+'<p class="wsub">Next: '+(b[cur+1]?b[cur+1].n:'Sleep')+'</p>'}
-  if(s==='M')return row(b[cur],cur)+(b[cur+1]?row(b[cur+1],cur+1):'')+bar(done/b.length);
-  var st=Math.max(0,Math.min(cur-1,b.length-5));return '<div class="meter"><div class="meter-top"><b>'+done+' of '+b.length+' done</b><span>'+TIMES[UI.time].clock+'</span></div>'+bar(done/b.length)+'</div>'+b.slice(st,st+5).map(function(x,k){return row(x,st+k)}).join('')};
+  if(s==='S'){var c=b[cur];return row(c,cur,1)+'<p class="wsub">Next '+(b[cur+1]?b[cur+1].t+' · '+b[cur+1].n:'Sleep')+'</p>'}
+  if(s==='M')return row(b[cur],cur,1)+(b[cur+1]?row(b[cur+1],cur+1,1):'')+bar(done/b.length);
+  var st=Math.max(0,Math.min(cur-1,b.length-4));return '<div class="meter"><div class="meter-top"><b>'+done+' of '+b.length+' done</b><span>'+TIMES[UI.time].clock+'</span></div>'+bar(done/b.length)+'</div>'+b.slice(st,st+4).map(function(x,k){return row(x,st+k)}).join('')};
 W.upnext=function(s){var items=[[S.sched[S.cur+1]?S.sched[S.cur+1].t:'7:00',S.sched[S.cur+1]?S.sched[S.cur+1].n:'Morning run','schedule'],['Today','Call the plumber','todo'],['Tue 10:00','Dentist','calendar'],['Tomorrow','Push day','training'],['Fri 20:00','Movie night','calendar']];
   function row(x){return '<button class="wl" data-act="open|'+x[2]+'" style="appearance:none;border:0;background:transparent;width:100%;text-align:start;cursor:pointer;color:inherit;padding:0" data-app="'+x[2]+'"><span class="app-tile" style="width:28px;height:28px;border-radius:var(--radius-sm)">'+ic(APPS[x[2]][1],'icon--s')+'</span><span class="t">'+x[1]+'<small>'+x[0]+' · '+APPS[x[2]][0]+'</small></span></button>'}
   if(s==='S')return '<p class="wsub">Next · '+items[0][0]+'</p><p class="wbig" style="font-size:var(--type-title-3-size);line-height:var(--type-title-3-line)">'+items[0][1]+'</p><p class="wsub">from Schedule</p>';
@@ -1368,11 +1370,11 @@ W.training=function(s){var T=S.training,sd=setsDone(),e=T.ex[T.cur];
    '<div class="wrow2">'+btn('train.skip','Skip','btn--neutral')+btn('train.rest',T.rest?T.rest+' s':'+15 s','btn--neutral','timer')+btn('train.save',T.saved?'Saved':'Save','btn--primary','check')+'</div>'};
 W.diet=function(s){var k=kcal(),left=S.kgoal-k,p=prot(),next=S.meals.find(function(m){return m.st==='planned'});
   var r=function(sz){return ring(k/S.kgoal,sz,0,Math.abs(left).toLocaleString('en-US'),left>=0?'kcal left':'kcal over')};
-  if(s==='S')return '<div style="display:grid;place-items:center;flex:1">'+r(112)+'</div>';
+  if(s==='S')return '<div style="display:grid;place-items:center;flex:1">'+r(104)+'</div>';
   function mrow(m){var i=S.meals.indexOf(m);return '<div class="wl'+(m.st==='eaten'?' done':m.st==='skipped'?' past':'')+'"><span class="t">'+m.n+' · '+m.t+'<small>'+m.k+' kcal</small></span>'+(m.st==='planned'?'<button class="btn btn--primary btn--s" data-act="diet.eat|'+i+'" aria-label="Ate '+m.n+'">Ate it</button><button class="icon-btn" data-act="diet.skip|'+i+'" aria-label="Skip '+m.n+'">'+ic('x')+'</button>':'<button class="btn btn--plain btn--s" data-act="diet.undo|'+i+'" aria-label="Undo '+m.n+'">Undo</button>')+'</div>'}
-  if(s==='M')return '<div class="hero" style="gap:var(--space-3)">'+r(92)+'<div class="macros" style="gap:var(--space-1)">'+(next?'<b class="t-subhead semibold">'+next.n+' · '+next.t+'</b><span class="wsub">'+next.what+'</span><div class="wrow2">'+btn('diet.eat|'+S.meals.indexOf(next),'Ate it','btn--primary','check')+'<button class="icon-btn" data-act="diet.skip|'+S.meals.indexOf(next)+'" aria-label="Skip '+next.n+'">'+ic('x')+'</button></div>':'<b class="t-subhead semibold">All meals logged</b><span class="wsub">'+p+' of '+S.pgoal+' g protein</span>')+'</div></div>';
-  var ms=S.meals.filter(function(m){return m.st!=='eaten'}).concat(S.meals.filter(function(m){return m.st==='eaten'}).reverse()).slice(0,3);
-  return '<div class="hero" style="gap:var(--space-3)">'+r(104)+'<div class="macros" style="gap:var(--space-1)">'+meter('Protein',p+' / '+S.pgoal+' g',p/S.pgoal)+'<span class="wsub">'+(p<S.pgoal*.6?'Protein is short: a shake adds 24 g':'Carbs 150 / 230 g · Fat 42 / 65 g')+'</span></div></div>'+ms.map(mrow).join('')+'<div class="wrow2">'+btn('diet.other','Ate something else','btn--neutral','plus')+btn('diet.whey','Whey','btn--neutral','plus')+'</div>'};
+  if(s==='M')return '<div class="hero" style="gap:var(--space-3)">'+r(88)+'<div class="macros" style="gap:var(--space-1)">'+(next?'<b class="t-subhead semibold">'+next.n+' · '+next.t+'</b><span class="wsub">'+next.k+' kcal</span><div class="wrow2" style="flex-wrap:nowrap;gap:var(--space-1)">'+btn('diet.eat|'+S.meals.indexOf(next),'Ate it','btn--primary')+'<button class="icon-btn" data-act="diet.skip|'+S.meals.indexOf(next)+'" aria-label="Skip '+next.n+'">'+ic('x')+'</button></div>':'<b class="t-subhead semibold">All meals logged</b><span class="wsub">'+p+' of '+S.pgoal+' g protein</span>')+'</div></div>';
+  var ms=S.meals.filter(function(m){return m.st!=='eaten'}).concat(S.meals.filter(function(m){return m.st==='eaten'}).reverse()).slice(0,2);
+  return '<div class="hero" style="gap:var(--space-3)">'+r(96)+'<div class="macros" style="gap:var(--space-1)">'+meter('Protein',p+' / '+S.pgoal+' g',p/S.pgoal)+'<span class="wsub">'+(p<S.pgoal*.6?'A shake adds 24 g':'Carbs 150 / 230 g · Fat 42 / 65 g')+'</span></div></div>'+ms.map(mrow).join('')+'<div class="wrow2">'+btn('diet.other','Something else','btn--neutral','plus')+btn('diet.whey','Whey','btn--neutral','plus')+'</div>'};
 W.cook=function(s){var c=S.cook;var two='<div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)"><div style="background:var(--color-fill);border-radius:var(--radius-md);padding:var(--space-2)"><span class="avatar" aria-hidden="true">A</span><b class="wbig" style="display:block">'+c.me+'<small>g</small></b><span class="wsub">Me · per plate</span></div><div style="background:var(--color-fill);border-radius:var(--radius-md);padding:var(--space-2)"><span class="avatar avatar--2" aria-hidden="true">S</span><b class="wbig" style="display:block">'+c.sam+'<small>g</small></b><span class="wsub">Sam · per plate</span></div></div>';
   if(s==='S')return '<p class="wsub">Tonight</p><p class="t-headline">'+c.dish+'</p><p class="wsub">Me '+c.me+' g · Sam '+c.sam+' g</p>';
   if(s==='M')return '<p class="wsub">Tonight · '+c.dish+'</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)">'+[['A','',c.me,'Me'],['S',' avatar--2',c.sam,'Sam']].map(function(x){return '<div class="wl" style="background:var(--color-fill);border-radius:var(--radius-md);padding:0 var(--space-2)"><span class="avatar'+x[1]+'" aria-hidden="true">'+x[0]+'</span><span class="t"><b>'+x[2]+' g</b><small>'+x[3]+' · per plate</small></span></div>'}).join('')+'</div>';
@@ -1380,7 +1382,7 @@ W.cook=function(s){var c=S.cook;var two='<div class="two" style="display:grid;gr
 W.water=function(s){var w=S.water,l=(w.ml/1000).toFixed(2).replace(/0$/,''),g=(w.goal/1000).toFixed(1);var next=w.plan[w.planDone];
   var b3=w.btn.map(function(b,i){return '<button class="btn btn--secondary btn--s" style="flex:1;flex-direction:column;gap:0;line-height:1.1;padding:0 var(--space-2)" data-act="water.add|'+b[1]+'" aria-label="'+b[0]+', '+b[1]+' ml"><span>'+b[0]+'</span><small style="font-weight:var(--font-weight-medium);font-size:var(--type-footnote-size)">'+b[1]+' ml</small></button>'}).join('');
   var undo=w.last.length?'<button class="btn btn--plain btn--s" data-act="water.undo">Undo</button>':'';
-  if(s==='S')return '<div class="hero" style="gap:var(--space-2)">'+ring(w.ml/w.goal,68,0,Math.round(w.ml/w.goal*100)+'%','')+'<p class="wbig" style="font-size:var(--type-title-3-size)">'+l+' L<small style="display:block;margin:0">of '+g+' L</small></p></div><div class="wfoot">'+(w.last.length?undo:btn('water.add|250','250 ml','btn--secondary','plus'))+'</div>';
+  if(s==='S')return '<div class="hero" style="gap:var(--space-2)">'+ring(w.ml/w.goal,60,0,Math.round(w.ml/w.goal*100)+'%','',42)+'<p class="wbig" style="font-size:var(--type-headline-size);line-height:var(--type-headline-line);white-space:nowrap">'+l+' L<small style="display:block;margin:0">of '+g+' L</small></p></div><div class="wfoot">'+(w.last.length?undo:btn('water.add|250','250 ml','btn--secondary','plus'))+'</div>';
   var top='<div class="wl"><span class="t"><b class="wbig" style="font-size:var(--type-title-3-size)">'+l+' L</b> <span class="wsub">of '+g+' L</span></span>'+(next?'<button class="btn btn--neutral btn--s" data-act="water.plan|'+next[1]+'" aria-label="Drank the '+next[0]+' drink">'+next[0]+' · Drank it</button>':'<span class="wsub">Plan done</span>')+'</div>';
   if(s==='M')return top+'<div class="wrow2" style="flex-wrap:nowrap">'+b3+'</div>';
   var chart='<div class="bars7" role="img" aria-label="Last 7 days, percent of goal: '+w.week.join(', ')+'">'+w.week.map(function(v){return '<span'+(v<100?' class="off"':'')+' style="height:'+Math.max(6,v*0.56)+'px"></span>'}).join('')+'</div>';
@@ -1406,7 +1408,7 @@ W.budget=function(s){var B=S.budget;
    :B.bills.map(function(b,i){return '<div class="wl"><span class="t">'+b.n+'<small>'+money(b.a)+' · due '+b.due+'</small></span>'+btn('bud.bill|'+i,b.paid?'Unpay':'Pay',b.paid?'btn--plain':'btn--secondary')+'</div>'}).join('');
   return '<div class="meter"><div class="meter-top"><b>'+money(B.spent)+' of '+money(B.limit)+'</b><span>on pace</span></div>'+bar(B.spent/B.limit)+'</div>'+tabs+body};
 W.pledge=function(s){var P=S.pledge;var stamps='<div class="stamps" aria-label="This week">'+P.week.map(function(x,i){return '<span class="'+x+'">'+'MTWTFSS'[i]+'</span>'}).join('')+'</div>';
-  var ci=P.today?'<button class="btn btn--neutral btn--s" data-act="pledge.check">Checked in · Undo</button>':btn('pledge.check','Check in','btn--primary','check');
+  var ci=P.today?'<button class="btn btn--neutral btn--s" data-act="pledge.check" aria-label="Checked in today. Undo">'+ic('check','icon--s')+'Checked in</button>':btn('pledge.check','Check in','btn--primary','check');
   if(s==='S')return '<p class="wbig">'+P.streak+'<small>days</small></p><div class="wfoot">'+ci+'</div>';
   if(s==='M')return '<p class="t-headline">'+P.n+'</p><p class="wsub">Prize at 21 days: '+P.prize+' · '+P.streak+'-day streak</p><div class="wfoot">'+ci+'</div>';
   return '<p class="t-headline">'+P.n+'</p><p class="wsub">'+P.streak+'-day streak · best 21</p>'+stamps+'<p class="wsub">Rest days used: 1 of 2 this week. Prize at 21 days: '+P.prize+'.</p>'+meter('To the prize',P.streak+' of 21 days',P.streak/21)+'<div class="wfoot">'+ci+'</div>'};
@@ -1440,7 +1442,7 @@ W.quicklinks=function(s){var L=[['training','Push day · 5 ex.'],['diet','760 kc
   var n=s==='S'?2:s==='M'?4:8;return '<div style="display:grid;grid-template-columns:'+(s==='S'?'1fr':'1fr 1fr')+';gap:var(--space-2)">'+L.slice(0,n).map(function(x){return '<button class="wl" data-act="open|'+x[0]+'" data-app="'+x[0]+'" style="appearance:none;border:0;background:var(--color-fill);border-radius:var(--radius-md);padding:0 var(--space-2);cursor:pointer;color:inherit;text-align:start"><span class="app-tile" style="width:28px;height:28px;border-radius:var(--radius-sm)">'+ic(APPS[x[0]][1],'icon--s')+'</span><span class="t">'+APPS[x[0]][0]+(s!=='S'?'<small>'+x[1]+'</small>':'')+'</span></button>'}).join('')+'</div>'};
 
 function widgetHTML(kind,size,o){o=o||{};var k=KINDS[kind],app=k[1],locked=!o.owned&&!owned(app)&&kind!=='cook';
-  var body=locked?'<p class="wsub">'+APPS[app][0]+' is not in your apps yet.</p><div class="wfoot"><button class="btn btn--secondary btn--s" data-act="paywall|'+app+'">'+ic('lock','icon--s')+'Get '+APPS[app][0]+'</button></div>':W[kind](size);
+  var body=locked?'<p class="wsub">'+APPS[app][0]+' is not in your apps yet.</p><div class="wfoot"><button class="btn btn--secondary btn--s" data-act="paywall|'+app+'" aria-label="Get '+APPS[app][0]+'">'+ic('lock','icon--s')+'Get</button></div>':W[kind](size);
   var edit=o.edit?'<button class="wedit" data-act="lay.set|'+o.i+'" aria-label="Edit '+k[0]+' widget: size '+{S:'small',M:'medium',L:'large'}[size]+', settings"></button><button class="wbadge rm" data-act="lay.rm|'+o.i+'" aria-label="Remove '+k[0]+'"><span>'+ic('minus','icon--s')+'</span></button>':'';
   return '<section class="widget widget--'+size+(locked?' locked':'')+'" data-app="'+app+'" data-i="'+(o.i==null?'':o.i)+'" aria-label="'+k[0]+' widget, size '+size+'">'+edit+'<a class="widget-head" href="#'+app+'" data-act="open|'+app+'">'+ic(k[2],'icon--s')+'<span>'+((size==='S'&&SHORT_S[kind])||SHORT[kind]||k[0])+'</span>'+ic('chevron-right','icon--s chev')+'</a><div class="widget-body">'+body+'</div></section>'}
 /* ---------- original scenes (SVG, drawn for Home Hub) ---------- */
@@ -1457,7 +1459,8 @@ var MOOD={dawn:'Soft light, slow start',day:'Clear and bright',rain:'Rain on the
 var BANNER={sets:{time:true,calm:true},pool:{dawn:true,day:true,rain:true,night:true,sea:true,hills:true},rotate:'time',mins:10,pick:null};
 function sceneSVG(k,id){return '<svg class="scene" viewBox="0 0 400 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+SCENES[k][1].replace(/g-([a-z]+)/g,'g-$1-'+id)+'</svg>'}
 var uid=0;
-function curScene(){return BANNER.pick||(BANNER.rotate==='time'?TIMES[UI.time].scene:'dawn')}
+/* the scene always belongs to the current time band (or the calm set), whatever the rotation */
+function curScene(){var band=TIMES[UI.time].scene,p=BANNER.pick;return p&&(p===band||p==='sea'||p==='hills')?p:band}
 function bannerHTML(scene,o){o=o||{};var T=TIMES[o.time||UI.time];var left=tasksDone(),wx=T.wx;
   var weather=WEATHER.on?'<button class="wx-pill glass glass-float" data-act="weather.open" aria-label="Weather: '+wx[1]+', '+wx[2]+', '+wx[3]+'. Open weather">'+ic(wx[0],'icon--s')+'<b>'+wx[1]+'</b><span>'+wx[2]+'</span></button>':'';
   return '<div class="banner" role="region" aria-label="Today banner, '+SCENES[scene][0]+' scene">'+sceneSVG(scene,++uid)+weather+'<button class="icon-btn glass glass-float bmenu" data-act="banner.menu" aria-label="Banner options">'+ic('ellipsis')+'</button><div class="banner-plate glass glass-float"><p class="mood">'+MOOD[scene]+'</p><h1>'+T.greet+', Alex</h1><p>Monday 14 December · '+T.clock+'</p><p class="live"><i aria-hidden="true"></i>'+(left[1]-left[0])+' tasks left · '+Math.round(kcal()/S.kgoal*100)+'% of calories · '+(S.water.ml/1000)+' L water</p></div></div>'}
@@ -1494,7 +1497,7 @@ function partnerHTML(){var c=S.chores,me=c.filter(function(x){return x.who==='Me
    card('budget','wallet','Shared budget','<p class="t-subhead semibold">'+money(B.spent)+' of '+money(B.limit)+'</p>'+bar(B.spent/B.limit)+'<p class="wsub">'+(B.owe>0?'Sam owes you '+money(B.owe):'All settled')+'</p>'+(owned('budget')?'':'<p class="wsub">Basic: the shared total. Budget adds categories and bills.</p><button class="btn btn--plain btn--s" data-act="paywall|budget" style="justify-self:start;margin-inline-start:calc(var(--space-3) * -1)">Get Budget</button>'))+
    card('todo','circle-check-big','Tasks given','<p class="t-subhead">2 to Sam · 1 from Sam</p><div class="wl">'+tk('todo.tick|5',S.tasks[5].done,'Done: '+S.tasks[5].n)+'<span class="t">'+S.tasks[5].n+'<small>From Sam</small></span></div>')+'</div>'}
 function reviewHTML(){var td=tasksDone(),sd=setsDone(),left=S.tasks.filter(function(x){return x.due==='Today'&&!x.done});
-  return '<section class="card" data-app="today" aria-label="Evening review"><div class="summary-head" style="display:flex;align-items:center;gap:var(--space-2);color:var(--color-accent-ink);font-weight:600;font-size:var(--type-subhead-size)">'+ic('moon','icon--s')+'<span style="flex:1">Evening review</span></div><ul class="ticks" style="list-style:none;padding:0;display:grid;gap:var(--space-1)"><li>'+ic('check','icon--s')+'Tasks '+td[0]+' of '+td[1]+' · meals '+S.meals.filter(function(m){return m.st==='eaten'}).length+' of 4 · '+sd[0]+' sets · '+(S.water.ml/1000)+' L water</li><li>'+ic('flag','icon--s')+'Pledge streak '+S.pledge.streak+' days'+(S.pledge.today?' (checked in)':' · check in before 8 pm')+'</li></ul>'+(left.length?'<div class="wl"><span class="t">'+left.length+' task'+(left.length>1?'s':'')+' left<small>'+left.map(function(x){return x.n}).join(', ')+'</small></span>'+btn('review.move','Move to tomorrow','btn--secondary','repeat')+'</div>':'<p class="wsub">Everything for today is done.</p>')+'<p class="eyebrow" style="margin-top:var(--space-2)">Tomorrow · Tuesday 15</p><div class="wl"><span class="v" style="min-width:52px">7:00</span><span class="t">Morning run</span></div><div class="wl"><span class="v" style="min-width:52px">10:00</span><span class="t">Dentist<small>Leave at 9:35</small></span></div></section>'}
+  return '<section class="card" data-app="today" aria-label="Evening review"><div class="summary-head" style="display:flex;align-items:center;gap:var(--space-2);color:var(--color-accent-ink);font-weight:600;font-size:var(--type-subhead-size)">'+ic('moon','icon--s')+'<span style="flex:1">Evening review</span></div><ul class="ticks" style="list-style:none;padding:0;display:grid;gap:var(--space-1)"><li>'+ic('check','icon--s')+'Tasks '+td[0]+' of '+td[1]+' · meals '+S.meals.filter(function(m){return m.st==='eaten'}).length+' of 4 · '+sd[0]+' sets · '+(S.water.ml/1000)+' L water</li><li>'+ic('flag','icon--s')+'Pledge streak '+S.pledge.streak+' days'+(S.pledge.today?' (checked in)':' · check in before 8 pm')+'</li></ul>'+(left.length?'<div style="display:grid;gap:var(--space-2);justify-items:start;margin-top:var(--space-1)"><p class="t-subhead">'+left.length+' task'+(left.length>1?'s':'')+' left<small class="wsub" style="display:block">'+left.map(function(x){return x.n}).join(', ')+'</small></p>'+btn('review.move','Move to tomorrow','btn--secondary','repeat')+'</div>':'<p class="wsub">Everything for today is done.</p>')+'<p class="eyebrow" style="margin-top:var(--space-2)">Tomorrow · Tuesday 15</p><div class="wl"><span class="v" style="min-width:52px">7:00</span><span class="t">Morning run</span></div><div class="wl"><span class="v" style="min-width:52px">10:00</span><span class="t">Dentist<small>Leave at 9:35</small></span></div></section>'}
 function weekHTML(){return '<section class="card" data-app="today" aria-label="This week"><div class="summary-head" style="display:flex;align-items:center;gap:var(--space-2);color:var(--color-accent-ink);font-weight:600;font-size:var(--type-subhead-size)">'+ic('chart-column','icon--s')+'<span style="flex:1">This week</span><small style="color:var(--color-ink-2);font-weight:400">Mon–Sun</small></div><p class="big" style="font-size:var(--type-title-1-size);font-weight:700">78<small style="font-size:var(--type-subhead-size);color:var(--color-ink-2);margin-inline-start:4px">week score · up 4</small></p><div class="bars7" role="img" aria-label="Daily scores: 70, 82, 65, 90, 80, 76, today">'+[70,82,65,90,80,76,40].map(function(v,i){return '<span'+(i===6?' class="off"':'')+' style="height:'+v*0.56+'px"></span>'}).join('')+'</div><p class="wsub">Best: Thursday. Most missed: evening chores. Tap for Insights.</p></section>'}
 /* ---------- widget settings sheets (every gear setting from widgets.md) ---------- */
 var TF=['Time format','12 h|24 h'];

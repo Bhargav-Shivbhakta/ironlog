@@ -38,7 +38,7 @@ another place) · Retired (gone, needs the CEO's OK). "Settings sheet" is the wi
 | WID-172 | Tick a meal as eaten or skipped (and un-skip) | Diet M and L: Ate it, skip (x), Undo | Kept |
 | WID-173 | Move between days | Diet L: day switcher in the widget (not drawn in the mockup) | Kept |
 | WID-174 | Open this day in Diet | Widget header link opens the day in Diet | Kept |
-| WID-175 | Quick add 'Ate something else' (kcal, protein, sat fat, sugar) | Diet L: Ate something else (kcal, protein, sat fat, sugar sheet) (not drawn in the mockup) | Kept |
+| WID-175 | Quick add 'Ate something else' (kcal, protein, sat fat, sugar) | Diet L: Something else (kcal, protein, sat fat, sugar sheet) (not drawn in the mockup) | Kept |
 | WID-176 | Add a whey shake | Diet L: Whey | Kept |
 | WID-177 | Add item to my list | Ask or add bar ("buy ..." goes to the list); Diet app | Moved |
 | WID-178 | Open the Diet app | Widget header link | Kept |
@@ -126,7 +126,7 @@ another place) · Retired (gone, needs the CEO's OK). "Settings sheet" is the wi
 | WID-235 | Schedule widget: xs size shows current block | Schedule S: current block | Kept |
 | WID-236 | Schedule widget: s size shows current and next block | Schedule S: current block and next | Kept |
 | WID-237 | Schedule widget: m size shows day timeline | Schedule M: current and next with progress; full timeline on L | Simplified: timeline only on L |
-| WID-238 | Schedule widget: l size shows full day list with ticks | Schedule L: day list with ticks | Kept |
+| WID-238 | Schedule widget: l size shows full day list with ticks | Schedule L: 4 blocks around now with ticks; full day in the app | Simplified: 4 blocks around now, not the whole day |
 | WID-239 | Schedule widget: setting: Routine blocks and events, or Events only | Settings sheet (Schedule): Show Routine blocks and events / Events only | Moved |
 | WID-240 | Schedule widget: tick a block done | Schedule S, M, L: tick circle | Kept |
 | WID-241 | Up next widget: xs size shows next thing | Up next S: next thing | Kept |
@@ -144,7 +144,7 @@ another place) · Retired (gone, needs the CEO's OK). "Settings sheet" is the wi
 | WID-248 | Skin widget: m size shows steps with ticks | Skin M: steps with ticks | Kept |
 | WID-249 | Skin widget: l size shows tabs Morning / Shower / Night with ticks | Skin L: Morning / Shower / Night with ticks | Kept |
 | WID-250 | Pledge widget: xs size shows streak | Pledge S: streak | Kept |
-| WID-251 | Pledge widget: s size shows pledge streak and check in | Pledge S: streak and Check in | Kept |
+| WID-251 | Pledge widget: s size shows pledge streak and check in | Pledge S: streak and Check in (then Checked in, tap to undo) | Kept |
 | WID-252 | Pledge widget: m size shows pledge with prize | Pledge M: pledge, prize, Check in | Kept |
 | WID-253 | Pledge widget: l size shows week stamps | Pledge L: week stamps | Kept |
 | WID-254 | Pledge widget: setting: which pledge (add one widget per pledge) | Settings sheet (Pledge): Which pledge; add one widget per pledge | Moved |
@@ -159,8 +159,8 @@ another place) · Retired (gone, needs the CEO's OK). "Settings sheet" is the wi
 |---|---|---|---|
 | WID-259 | Diet widget: xs size shows calories left | Diet S: calories-left ring | Kept |
 | WID-260 | Diet widget: s size shows calories and protein | Diet S: calories ring; protein on L | Simplified: protein moves to L |
-| WID-261 | Diet widget: m size shows next meal with log or skip | Diet M: next meal with Ate it and skip | Kept |
-| WID-262 | Diet widget: l size shows meal list and quick add | Diet L: meal list, Ate something else, Whey | Kept |
+| WID-261 | Diet widget: m size shows next meal with log or skip | Diet M: next meal and kcal with Ate it and skip | Kept |
+| WID-262 | Diet widget: l size shows meal list and quick add | Diet L: next two meals, Something else, Whey | Kept |
 | WID-263 | Cook together widget: xs size shows next recipe | Cook together S: tonight's dish | Kept |
 | WID-264 | Cook together widget: s size shows one recipe | Cook together S: dish with both amounts | Kept |
 | WID-265 | Cook together widget: m size shows both recipes | Cook together M: both plates | Kept |
