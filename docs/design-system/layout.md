@@ -18,17 +18,17 @@ rail's More. Nothing has a fixed page width; every width from 320 to 2560 px wor
 
 ## Navigation per size
 
-| | Compact: bottom bar | Medium: rail | Expanded and Large: sidebar |
+| | Compact: tab bar | Medium: rail | Expanded and Large: sidebar |
 |---|---|---|---|
-| Items | 4 main + More | the app mark, 4–6 items, More | app name, every section, "Other apps", settings |
+| Items | 4 main + More, and Search at the end | the app mark, 4–6 items, More | app name, every section, "Other apps", settings |
 | Item | icon in a 56 × 32 pill over a 13 px label | the same, stacked | icon and 16 px label in a 44 px row |
 | Active | pill on `raised` with `shadow-1`, label in accent `ink` | the same | row on `raised` with `shadow-1`, text in accent `ink` |
-| Background | the open app's `soft` tint | `soft` tint | `soft` tint |
-| Safe area | adds `--safe-bottom` | — | — |
+| Background | floating glass capsule 8 px above the bottom edge | floating glass panel | floating glass panel |
+| Safe area | sits above `--safe-bottom` | — | — |
 
-This is how "the navigation takes the colour of the open app": the bar, rail or sidebar is tinted with the app's
-soft colour and the active item carries its accent. Inside the Today/Hub door, opening an app switches
-`data-app`, so the whole navigation changes colour with it (motion-base fade).
+This is how "the navigation takes the colour of the open app": the glass stays neutral, as Apple's does
+([glass.md](glass.md)); the app mark, the active item and the one primary action carry the app's colour. Inside the
+Today/Hub door, opening an app switches `data-app`, so those change with it (motion-base fade).
 
 ### The right panel (Expanded and Large)
 
@@ -40,7 +40,7 @@ soft colour and the active item carries its accent. Inside the Today/Hub door, o
 
 ### App bar
 
-Compact: 56 px plus the safe area; title (`title-2`, one line) with a footnote line under it (date or context),
+Glass over the content, which scrolls under it. Compact: 56 px plus the safe area; title (`title-2`, one line) with a footnote line under it (date or context),
 trailing icon buttons, and the Me / partner switch. Medium and up: 64 px, title grows to `title-1`. Back is a
 leading icon button with `aria-label="Back"`. Details in [components-navigation.md](components-navigation.md).
 
@@ -51,12 +51,16 @@ Each app's landing page is its own widget at size L, with its main actions, as t
 | Diet landing | Compact | Medium | Expanded |
 |---|---|---|---|
 | Arrangement | hero, next meal, water, quick add, today's meals, basic notice | hero across; next meal and water; quick add and today's meals | hero across; next meal and water; quick add; today's meals; right panel: Cook together, last 7 days, notice |
+| Other apps (DIET-003) | in More | in More | sidebar: Grocery, Training, Skin |
 
 ## The widget grid (L-8, W-1, W-3)
 
-- Columns: 4 / 8 / 12, chosen by **the grid's own width** with the same breakpoints (under 600, 600–1023,
-  1024 and up). With a sidebar and an open right panel, a laptop grid of 700 px uses 8 columns, so widgets never
-  shrink below a useful size.
+- Columns: 4 / 8 / 12, chosen by **the grid's own width** so a cell never gets smaller than about 75 px: 4 under
+  700 px, 8 from 700, 12 from 1100. On a 1280 laptop with the right panel hidden the grid has 8 columns; with it
+  open, about 600 px are left and the grid has 4.
+- **Open question for the owner:** L-8 says 12 columns at Expanded. Keeping 12 (or 8) with the panel open makes
+  cells about 60 px and widgets clip. Options: (a) as above, columns follow the grid's width; (b) Today hides the
+  right panel by default at Expanded; (c) a narrower Today panel. The preview shows both laptop states.
 - Cells are square: row height = column width (`grid-auto-rows` from `100cqi`).
 - Sizes: **S 2 × 2, M 4 × 2, L 4 × 4.** On a 390 px phone: S 173 × 173, M 358 × 173, L 358 × 358.
 - Each size shows more: S one number and one action, M the number plus detail (macros, the next items), L the

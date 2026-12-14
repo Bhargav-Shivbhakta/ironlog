@@ -3,7 +3,8 @@
 Every screen is built only from the components on these three pages (U-3). Each spec gives anatomy, sizes,
 tokens, states and accessibility. All are in the preview, in every app colour and in Training's dark theme.
 
-- This page: button, icon button, field, select, toggle, segmented control, chip, Me / partner switch.
+- This page: button, icon button, field, select, toggle, segmented control, stepper, chip, Me / partner switch.
+- The Apple patterns behind them: [native-feel.md](native-feel.md).
 - [components-surfaces.md](components-surfaces.md): card, list row, tabs, sheet, dialog, toast, empty state,
   progress ring and bar, widget frame.
 - [components-navigation.md](components-navigation.md): app bar, bottom bar, rail, sidebar, paywall card,
@@ -16,7 +17,7 @@ States used throughout: **default, hover** (pointer only, never needed), **press
 
 | Variant | Fill / text | Use |
 |---|---|---|
-| Primary | `accent` / `on-accent` | The one main action of an area ("Save", "Ate as planned") |
+| Primary | `button` / `on-button` (the app's text-safe tone with white, or its vivid colour with black) | The one main action of an area ("Save", "Ate as planned") |
 | Secondary (tinted) | `accent-soft` / `accent-ink` | A second useful action ("Add note") |
 | Neutral | `fill` / `ink` | Cancel, Replace, actions that aren't the app's |
 | Plain | none / `accent-ink` | Low-weight actions in text flow, "Learn more", "Edit" |
@@ -24,7 +25,7 @@ States used throughout: **default, hover** (pointer only, never needed), **press
 
 - Size: 48 high, 20 px side padding, `radius-md`, `label` text (17/600). **Small:** 44 high, 16 px padding,
   `label-s`. **Block:** full width (sheet and paywall actions). Icon (20 px) sits before the label with 8 px gap.
-- Hover: primary uses `accent-hover`; secondary and neutral get a 1 px inner outline; plain gets the soft tint.
+- Hover: primary uses `accent-hover` (derived from `button`); secondary and neutral get a 1 px inner outline; plain gets the soft tint.
   Pressed: `accent-pressed` and a 2 % scale-down (none with reduced motion).
 - Loading: a spinner replaces the icon and the label says what is happening ("Saving…"); `aria-busy="true"`; the
   button keeps its width. Disabled: `fill` / `ink-3`, no shadow; if it's unclear why, a help line says so.
@@ -34,8 +35,8 @@ States used throughout: **default, hover** (pointer only, never needed), **press
 
 ## Icon button
 
-44 × 44, `radius-full`, 24 px icon. Variants: plain (`ink-2`, hover `fill`), tinted (`accent-soft` /
-`accent-ink`), filled (`accent` / `on-accent`, a floating add action). A toggle icon button (the right-panel
+44 × 44, `radius-full`, 24 px icon. Variants: plain (`ink-2`, hover `fill`; `ink` inside a glass toolbar), tinted (`accent-soft` /
+`accent-ink`), filled (`button` / `on-button`: the one tinted primary action in a toolbar, such as Add). A toggle icon button (the right-panel
 button) uses `aria-pressed` and shows the tinted style when on. **Always an `aria-label`** (X-4). Disabled: `ink-3`.
 
 ## Field
@@ -60,7 +61,7 @@ open a sheet with a searchable list instead.
 ## Toggle
 
 On/off for a setting that applies at once (no Save). Track 52 × 32 in a 52 × 44 box, knob 28 px white with
-`shadow-2`. Off: `line-strong` track (≥ 3:1); on: `accent`. Disabled: `fill` track with `line` outline, label in
+`shadow-2`. Off: `line-strong` track (≥ 3:1); on: the app's text-safe `ink` (≥ 4.5:1 against the white knob). Disabled: `fill` track with `line` outline, label in
 `ink-3`. Markup: `<input type="checkbox" role="switch">` inside a `<label>` row, so the whole row is the target.
 Label on the leading side, toggle trailing.
 
@@ -70,6 +71,13 @@ Switches between 2–4 views of the same thing (Day / Week / Month). Track `fill
 segments 44 high, `label-s`; selected segment `raised` with `shadow-1` and `ink` text, others `ink-2`.
 `role="radiogroup"` with `role="radio"` and `aria-checked`; arrow keys move. If labels don't fit, use tabs or a
 select, never shrink the text.
+
+## Stepper
+
+Apple-style: a `fill` capsule with a **minus** and a **plus** button (44 × 44 each) and the value between them
+(`headline`, tabular, announced with `aria-live`). Never up/down arrows (U-6). The buttons disable at the limits.
+For big ranges (weights, minutes) the field is typed or picked, with quick chips ("+2.5 kg"); the stepper is for
+small counts (servings, sets, glasses).
 
 ## Chip
 
@@ -88,9 +96,10 @@ Chips wrap onto new lines; a single row that must scroll does so inside its own 
 Shows whose data is on screen and switches it (the old profile pickers DIET-001, TRN-001 and others, per
 DATA-MODEL §3.2.2).
 
-- A segmented control with two segments: avatar (28 px circle, `person-1` for me, `person-2` for the partner,
-  initial in `on-person`) and the name. On Compact only the avatars show; each segment still has an `aria-label`
-  with the name.
+- In the nav bar: the current person's avatar (28 px circle, `person-1` for me, `person-2` for the partner) as a
+  toolbar button, `aria-label="Showing Alex. Switch person"`, that opens a pull-down menu with both people (the
+  current one checked), like Apple's account buttons. In Settings and in sheets the same choice can be a segmented
+  control with avatar and name.
 - "Me" is always first. With no partner in the household, the switch is hidden.
 - While the partner's data is shown, a banner sits at the top of the content: partner avatar, "Viewing Sam's
   diary" and the share level in words ("can view", "can view and edit"). If the level is "can view", edit controls

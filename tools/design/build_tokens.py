@@ -57,7 +57,7 @@ def mix(a, b, t):
 
 def states(app_theme):
     """Derived hover/pressed fills: toward black under light text, toward white under dark text."""
-    a, on = app_theme['accent'], app_theme['on-accent']
+    a, on = app_theme['button'], app_theme['on-button']
     toward = '#000000' if lum(on) > 0.5 else '#FFFFFF'
     return {'hover': mix(a, toward, get('state.hover')), 'pressed': mix(a, toward, get('state.pressed'))}
 
@@ -84,22 +84,35 @@ THEME_PAIRS = [  # (text or graphic, background, target, what it is)
     ('on-person', 'person-1', 4.5, 'avatar initial'), ('on-person', 'person-2', 4.5, 'avatar initial'),
 ]
 APP_PAIRS = [  # (fg key, bg key, target, column title); keys: app keys, or theme keys prefixed with t:
-    ('on-accent', 'accent', 4.5, 'on-accent / accent'),
-    ('ink', 't:bg', 4.5, 'ink / bg'), ('ink', 't:surface', 4.5, 'ink / surface'),
-    ('ink', 'soft', 4.5, 'ink / soft'), ('t:ink', 'soft', 4.5, 'text / soft'), ('t:ink-2', 'soft', 4.5, 'text-2 / soft'), ('t:ink-3', 'soft', 4.5, 'text-3 / soft'),
-    ('accent', 't:bg', 3.0, 'accent / bg (3:1)'), ('accent', 't:surface', 3.0, 'accent / surface (3:1)'),
-    ('accent', 'soft', 3.0, 'accent / soft track (3:1)'),
-    ('on-accent', 'hover', 4.5, 'on-accent / hover'), ('on-accent', 'pressed', 4.5, 'on-accent / pressed'),
+    ('on-button', 'button', 4.5, 'button label'), ('on-button', 'hover', 4.5, 'label / hover'),
+    ('on-button', 'pressed', 4.5, 'label / pressed'),
+    ('ink', 't:bg', 4.5, 'ink / bg'), ('ink', 't:surface', 4.5, 'ink / surface'), ('ink', 't:raised', 4.5, 'ink / raised'),
+    ('ink', 'soft', 4.5, 'ink / soft'), ('t:ink', 'soft', 4.5, 'text / soft'), ('t:ink-2', 'soft', 4.5, 'text-2 / soft'),
+    ('t:ink-3', 'soft', 4.5, 'text-3 / soft'), ('on-accent', 'accent', 3.0, 'glyph / accent (3:1)'),
 ]
+THEMES = ('light', 'dark', 'light-more', 'dark-more')  # -more: prefers-contrast: more
 
 
 def theme_colours(name):
-    return {k: val(v) for k, v in items(get('color.theme.' + name))}
+    base = name.split('-')[0]
+    c = {k: val(v) for k, v in items(get('color.theme.' + base))}
+    if name.endswith('-more'):
+        c.update(get('contrast-more.' + base))
+    return c
+
+
+def app_colours(app, name):
+    base = name.split('-')[0]
+    a = dict(app[base])
+    if name.endswith('-more'):
+        a.update(app['contrast'][base])
+        a['on-accent'] = a['on-button']  # the contrast accent is the button colour, so glyphs follow its label
+    return dict(a, **states(a))
 
 
 def measure():
     rows, apps, fails = {}, {}, []
-    for th in ('light', 'dark'):
+    for th in THEMES:
         c = theme_colours(th)
         rows[th] = []
         for fg, bg, need, what in THEME_PAIRS:
@@ -109,7 +122,7 @@ def measure():
                 fails.append(f'{th}: {fg} on {bg} = {r:.2f} < {need}')
         apps[th] = []
         for key, app in items(get('color.app')):
-            a = dict(app[th], **states(app[th]))
+            a = app_colours(app, th)
             pick = lambda k: c[k[2:]] if k.startswith('t:') else a[k]
             res = []
             for fg, bg, need, col in APP_PAIRS:
@@ -123,54 +136,60 @@ def measure():
 
 def glass_measure():
     """Text on glass, against the two extreme backdrops (pure black, pure white). Compositing is per channel and
-    monotonic, so if text passes over both it passes over anything that can scroll behind the glass."""
+    monotonic, so if text passes over both it passes over anything that can scroll behind the glass.
+    Glass has no colour of its own: its base is the theme's surface colour."""
     out, fails = {}, []
-    for th in ('light', 'dark'):
-        c, g = theme_colours(th), get('glass.' + th)
-        t = g['tint']
+    for th in THEMES:
+        c, base = theme_colours(th), th.split('-')[0]
+        t = get('glass.contrast-tint') if th.endswith('-more') else get('glass.' + base)['tint']
         worst = []
-        for key, app in items(get('color.app')):
-            soft = app[th]['soft']
-            for txt in get('glass.text'):
-                for back in ('#000000', '#FFFFFF'):
-                    r = ratio(c[txt], mix(back, soft, t))
-                    worst.append((r, key, txt, back))
-                    if r < 4.5:
-                        fails.append(f'{th}: glass {key} {txt} over {back} = {r:.2f} < 4.5')
-        need = 0.0  # smallest tint that passes for every app and text
-        while need < 1:
-            ok = all(ratio(c[x], mix(b, app[th]['soft'], need)) >= 4.5 for _, app in items(get('color.app'))
-                     for x in get('glass.text') for b in ('#000000', '#FFFFFF'))
-            if ok:
-                break
+        for txt in get('glass.text'):
+            for back in ('#000000', '#FFFFFF'):
+                r = ratio(c[txt], mix(back, c['surface'], t))
+                worst.append((r, txt, back))
+                if r < 4.5:
+                    fails.append(f'{th}: glass {txt} over {back} = {r:.2f} < 4.5')
+        need = 0.0  # smallest tint that passes
+        while need < 1 and not all(ratio(c[x], mix(b, c['surface'], need)) >= 4.5
+                                   for x in get('glass.text') for b in ('#000000', '#FFFFFF')):
             need = round(need + 0.01, 2)
         out[th] = (t, need, min(worst))
     return out, fails
 
 
+TITLES = {'light': 'Light theme (every app except Training)', 'dark': 'Dark theme (Training)',
+          'light-more': 'Light, Increase contrast', 'dark-more': 'Dark, Increase contrast'}
+
+
 def contrast_md(rows, apps, glass=None):
     out = ['Generated by `tools/design/build_tokens.py` from `design/tokens.json`. Do not edit by hand.', '',
-           'Targets (X-1): 4.5:1 for text, 3:1 for large text and for graphics and control boundaries (WCAG 1.4.11).',
-           'Every pair below passes; the build fails if one does not.', '']
-    for th, title in (('light', 'Light theme (every app except Training)'), ('dark', 'Dark theme (Training)')):
-        out += [f'### {title}: semantic pairs', '', '| Foreground | Background | Colours | Ratio | Target | Used for |',
-                '|---|---|---|--:|--:|---|']
-        for fg, bg, cf, cb, r, need, what in rows[th]:
-            out.append(f'| `{fg}` | `{bg}` | {cf} on {cb} | **{r:.2f}** | {need} | {what} |')
-        out += ['', f'### {title}: app accents', '',
-                '| App | accent | on-accent | ink | soft | ' + ' | '.join(p[3] for p in APP_PAIRS) + ' |',
+           'Targets (X-1): 4.5:1 for text, 3:1 for large text, glyphs and control boundaries (WCAG 1.4.11).',
+           'Every pair below passes; the build fails if one does not. The vivid `accent` itself is used for fills, rings '
+           'and tints next to text that carries the value; anything that must stand alone uses `ink`.', '']
+    for th in THEMES:
+        title = TITLES[th]
+        if not th.endswith('-more'):
+            out += [f'### {title}: semantic pairs', '', '| Foreground | Background | Colours | Ratio | Target | Used for |',
+                    '|---|---|---|--:|--:|---|']
+            for fg, bg, cf, cb, r, need, what in rows[th]:
+                out.append(f'| `{fg}` | `{bg}` | {cf} on {cb} | **{r:.2f}** | {need} | {what} |')
+        else:
+            worst = min(rows[th], key=lambda x: x[4] / x[5])
+            out += [f'### {title}', '', f'All {len(rows[th])} semantic pairs pass (lowest {worst[4]:.2f} for `{worst[0]}` on `{worst[1]}`).']
+        out += ['', f'{title}: app colours', '',
+                '| App | accent | ink | button / label | soft | ' + ' | '.join(p[3] for p in APP_PAIRS) + ' |',
                 '|---|---|---|---|---|' + '--:|' * len(APP_PAIRS)]
         for key, name, a, res in apps[th]:
             cells = ' | '.join(f'{r:.2f}' for r, _ in res)
-            out.append(f"| {name} | {a['accent']} | {a['on-accent']} | {a['ink']} | {a['soft']} | {cells} |")
+            out.append(f"| {name} | {a['accent']} | {a['ink']} | {a['button']} / {a['on-button']} | {a['soft']} | {cells} |")
         out.append('')
     if glass:
         out += ['### Glass: text over the worst backdrop', '',
                 'Text on glass (`' + '`, `'.join(get('glass.text')) + '`) measured over pure black and pure white behind the '
-                'tinted glass, for all 12 apps. Blur is ignored (it only helps).', '',
+                'glass (base: the surface colour). Blur is ignored (it only helps).', '',
                 '| Theme | Tint used | Smallest tint that passes | Worst ratio | Where |', '|---|--:|--:|--:|---|']
         for th, (t, need, w) in glass.items():
-            out.append(f'| {th} | {round(t * 100)} % | {round(need * 100)} % | **{w[0]:.2f}** | {w[2]} on {w[1]} glass over {w[3]} |')
+            out.append(f'| {TITLES[th]} | {round(t * 100)} % | {round(need * 100)} % | **{w[0]:.2f}** | {w[1]} over {w[2]} |')
         out.append('')
     return '\n'.join(out).rstrip() + '\n'
 
@@ -227,6 +246,9 @@ def build_css():
         root += [f"--widget-{k}-cols: {v['cols']};", f"--widget-{k}-rows: {v['rows']};"]
     L.append(':root {\n  ' + '\n  '.join(root) + '\n}')
 
+    def app_line(key, colours):
+        return ' '.join(f'--app-{key}-{part}: {v};' for part, v in colours.items())
+
     def theme_block(th):
         b = [f'color-scheme: {th};']
         for k, v in items(get('color.theme.' + th)):
@@ -237,11 +259,26 @@ def build_css():
         b.append(f"--glass-tint: {round(g['tint'] * 100)}%; --glass-highlight: {g['highlight']}; "
                  f"--glass-edge: {g['edge']}; --glass-shadow: {g['shadow']};")
         for key, app in items(get('color.app')):
-            b.append(' '.join(f'--app-{key}-{part}: {v};' for part, v in dict(app[th], **states(app[th])).items()))
+            b.append(app_line(key, app_colours(app, th)))
+        return b
+
+    def more_block(th):
+        b = [f'--color-{k}: {v};' for k, v in get('contrast-more.' + th).items()]
+        b.append(f"--glass-tint: {round(get('glass.contrast-tint') * 100)}%;")
+        for key, app in items(get('color.app')):
+            full = app_colours(app, th + '-more')
+            b.append(app_line(key, {k: full[k] for k in ('accent', 'on-accent', 'button', 'on-button', 'hover', 'pressed')}))
         return b
 
     L.append(':root, [data-theme="light"] {\n  ' + '\n  '.join(theme_block('light')) + '\n}')
     L.append('[data-theme="dark"] {\n  ' + '\n  '.join(theme_block('dark')) + '\n}')
+    # Increase contrast (Apple) / prefers-contrast: more, and the in-app switch data-contrast="more"
+    for sel_l, sel_d, wrap in ((':root, [data-theme="light"]', '[data-theme="dark"]', True),
+                               ('[data-contrast="more"], [data-contrast="more"] [data-theme="light"]',
+                                '[data-contrast="more"] [data-theme="dark"], [data-contrast="more"][data-theme="dark"]', False)):
+        body = (sel_l + ' {\n    ' + '\n    '.join(more_block('light')) + '\n  }\n  ' +
+                sel_d + ' {\n    ' + '\n    '.join(more_block('dark')) + '\n  }')
+        L.append('@media (prefers-contrast: more) {\n  ' + body + '\n}' if wrap else '  ' + body)
 
     # size-dependent layout values (the shell sets data-size, L-1)
     sizes = ['compact', 'medium', 'expanded', 'large']
@@ -270,10 +307,12 @@ def build_css():
         acc.append(f'[data-app="{key}"] {{ --color-accent: var(--app-{key}-accent); '
                    f'--color-on-accent: var(--app-{key}-on-accent); --color-accent-ink: var(--app-{key}-ink); '
                    f'--color-accent-soft: var(--app-{key}-soft); --color-accent-hover: var(--app-{key}-hover); '
-                   f'--color-accent-pressed: var(--app-{key}-pressed); }}')
+                   f'--color-accent-pressed: var(--app-{key}-pressed); --color-button: var(--app-{key}-button); '
+                   f'--color-on-button: var(--app-{key}-on-button); }}')
     L.append(':root { --color-accent: var(--app-today-accent); --color-on-accent: var(--app-today-on-accent); '
              '--color-accent-ink: var(--app-today-ink); --color-accent-soft: var(--app-today-soft); '
-             '--color-accent-hover: var(--app-today-hover); --color-accent-pressed: var(--app-today-pressed); }')
+             '--color-accent-hover: var(--app-today-hover); --color-accent-pressed: var(--app-today-pressed); '
+             '--color-button: var(--app-today-button); --color-on-button: var(--app-today-on-button); }')
     L += acc
 
     red = get('motion.reduced')
@@ -311,10 +350,10 @@ def main():
         if splice(PREVIEW, '/* tokens:start */', '/* tokens:end */', css):
             print('updated inline tokens in', PREVIEW.relative_to(ROOT))
     n = sum(len(r) for r in rows.values()) + sum(len(a) * len(APP_PAIRS) for a in apps.values())
-    n += sum(len(list(items(get('color.app')))) * len(get('glass.text')) * 2 for _ in glass)
+    n += len(glass) * len(get('glass.text')) * 2
     print(f'contrast: {n} pairs measured, {len(fails)} below target')
     for th, (t, need, w) in glass.items():
-        print(f'glass {th}: tint {t:.2f} (needs >= {need:.2f}); worst {w[0]:.2f} ({w[1]} {w[2]} over {w[3]})')
+        print(f'glass {th}: tint {t:.2f} (needs >= {need:.2f}); worst {w[0]:.2f} ({w[1]} over {w[2]})')
     for f in fails:
         print('  FAIL', f)
     sys.exit(1 if fails else 0)

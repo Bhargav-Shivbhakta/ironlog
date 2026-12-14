@@ -7,9 +7,9 @@ stricter in places (disabled text must still be readable; 17 px body).
 
 | Rule | How the system meets it | Checked by |
 |---|---|---|
-| X-1 contrast | Every allowed colour pair is listed and measured at build time (318 pairs, both themes, all 12 apps); the build fails below 4.5:1 (text) or 3:1 (graphics, borders, focus). See [colour.md](colour.md). | `tools/design/build_tokens.py`; page scan `tools/test/contrast.js` |
+| X-1 contrast | Every allowed colour pair is listed and measured at build time (652 pairs: light, dark, both Increase-contrast sets, text on glass over black and white; all 12 apps); the build fails below 4.5:1 (text) or 3:1 (graphics, borders, focus). See [colour.md](colour.md). | `tools/design/build_tokens.py`; page scan `tools/test/contrast.js` |
 | X-2 text size | Body 17 px on the phone; caption 13 px is the floor; Larger text gives 18 px; sizes in `rem` follow the browser setting and 200 % zoom | type tokens; resize sweep |
-| X-3 touch | Every control ≥ 44 × 44 (`--touch-min`); rows ≥ 56; hover never required | component sizes; `x3-touch` check |
+| X-3 touch | Every control ≥ 44 × 44 (`--touch-min`); rows ≥ 60; hover never required | component sizes; `x3-touch` check |
 | X-4 labels | Visible labels on fields; `aria-label` on every icon-only button, avatar-only segment and widget | component markup; automated scan |
 | X-5 clipping | No fixed text heights; titles wrap between words; rows end with an ellipsis only on subtitles | clipping scan, pseudo-language in the resize sweep |
 
@@ -35,6 +35,11 @@ stricter in places (disabled text must still be readable; 17 px body).
 
 Status labels have words; errors have an icon and a message; selected chips have a check icon; done rows have a
 check tile; over-target rings say "over" in text.
+
+## Transparency
+
+Glass turns solid with the system's Reduce transparency setting, the in-app setting, or when the browser has no
+blur; text on glass is checked over the worst backdrop ([glass.md](glass.md)).
 
 ## Motion
 

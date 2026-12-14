@@ -3,7 +3,12 @@
 Part 3 of the component spec ([components.md](components.md) has the controls; [layout.md](layout.md) says which
 navigation each size uses).
 
-## App bar
+## App bar (nav bar)
+
+Apple style: each screen starts with its **large title** (`title-l` 34/41) at the top of the content, with a
+footnote line under it (date or context). The bar above it is clear; once the content scrolls 36 px, the bar turns
+to glass and shows the compact title (`headline`, centred). Trailing: one glass **toolbar group** (avatar
+switch, search on Medium and up, the right-panel button) and at most one tinted primary action (Add).
 
 | | Compact | Medium | Expanded and Large |
 |---|---|---|---|
@@ -15,29 +20,33 @@ navigation each size uses).
 - Leading: Back (icon button, `arrow-left`, `aria-label="Back"`) on any screen below the landing; nothing on the
   landing.
 - At most three trailing items; anything else goes in a More menu (`ellipsis`).
-- Background `bg` (it belongs to the page); when content scrolls under it, a `line` rule appears at its bottom.
+- Glass tinted with the app's soft colour; the content scrolls under it and starts below it. A `glass-edge` rule
+  sits at its bottom. Only `ink` and `ink-2` text on it; the Me / partner switch is a solid segmented control.
 - The title is the screen's `h1`/`h2`; the router moves focus to it on every route change (architecture page 6.5).
 
-## Bottom bar (Compact)
+## Tab bar (Compact)
 
-- Five equal items: four main sections and **More** (L-2). Item: 24 px icon in a 56 × 32 pill, 13 px 600 label
-  under it; whole item at least 56 high.
-- Background: the open app's `soft` tint with a `line` rule on top; `--safe-bottom` under the items; it sits on
+- A floating glass capsule 8 px above the bottom edge (never mid-screen, L-7) with five equal items: four main
+  sections and **More** (L-2), and a separate round **Search** button at its end, as on iPhone. Item: 24 px icon
+  with a 13 px 600 label under it; at least 52 high.
+- While scrolling down the bar shrinks to icons (labels hidden, still labelled for screen readers) and comes back
+  when scrolling up.
+- Background: glass tinted with the open app's `soft` colour, a `glass-edge` rule on top; `--safe-bottom` under the items; it sits on
   the screen edge (L-7).
-- Active: pill on `raised` with `shadow-1`, icon and label in `accent-ink`; `aria-current="page"`. Inactive:
-  `ink-2`.
+- Active: the whole item on a solid `raised` pill with `shadow-1`, icon and label in the app's `ink`;
+  `aria-current="page"`. Inactive: monochrome `ink-2`.
 - More opens a bottom sheet listing every other section, the other apps and settings (P-1: nothing lost).
 - Labels are one word ("Today", "Meals", "Cook", "Progress", "More").
 
 ## Side rail (Medium)
 
-88 px wide, the open app's `soft` tint, `line` rule on its inner edge. Top: the app mark (44 px, `accent` with
+88 px wide, a floating glass panel (`radius-xl`, 8 px from the edges) tinted with the open app's colour. Top: the app mark (44 px, `accent` with
 `on-accent` icon). Then 4–6 items stacked like the bottom bar's (pill and 13 px label), then More. Settings and
 the Me / partner switch live in the app bar, so the rail stays short.
 
 ## Sidebar (Expanded and Large)
 
-264 px, the open app's `soft` tint. Head: app mark and the app name (`title-3`). Items: 44 px rows, 20 px icon in
+264 px, a floating glass panel tinted with the open app's colour. Head: app mark and the app name (`title-3`). Items: 44 px rows, 20 px icon in
 `ink-2`, `callout` label in `ink`; active row on `raised` with `shadow-1`, text and icon in `accent-ink`, 600.
 Section labels (`caption` 600, `ink-2`, sentence case, never all caps): "Other apps". Other apps' rows show their
 icon in their own `accent-ink` (each row carries `data-app`). Settings at the end.

@@ -11,8 +11,8 @@
 
 ## Drawing rules
 
-- 24 × 24 grid, outline, `stroke: currentColor`, **stroke width 1.75** (slightly lighter than Lucide's default 2,
-  for a calmer look), round caps and joins, no fill.
+- 24 × 24 grid, outline, `stroke: currentColor`, **stroke width 1.75** (2 on 32 px icon tiles), round caps and
+  joins, no fill: close to the regular weight of Apple's symbols next to 17 px text. We never use SF Symbols.
 - Sizes: 24 px in navigation, icon buttons and empty states; 20 px inside buttons, fields, rows and widget
   headers. Never smaller than 16 px.
 - Colour comes from the text colour of the element (`ink`, `ink-2`, `accent-ink`, `on-accent`); icons never get

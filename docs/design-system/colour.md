@@ -1,198 +1,232 @@
 # Colour
 
 Values live in [`design/tokens.json`](../../design/tokens.json). The contrast table at the end is generated from
-it by `tools/design/build_tokens.py`; the build fails if any pair misses its target.
+it by `tools/design/build_tokens.py`; the build fails if any pair misses its target. Revision 2 follows the owner's
+"native Apple-app" direction and the research in [apple-research.md](apple-research.md).
 
-## Neutrals
-
-| Ramp | Use |
-|---|---|
-| `neutral` 0…950 | Light theme. Near-neutral greys with a trace of warmth (close to Diet's cream, calm with every accent). |
-| `night` 950…50 | Dark theme (Training). Cool near-blacks, kept from Training's current look. |
-
-Screens never use ramp values directly; they use the semantic tokens below.
-
-## Semantic tokens
+## Greys (system style)
 
 | Token | Light | Dark (Training) | Use |
 |---|---|---|---|
-| `bg` | `#F6F5F2` | `#0B0C0F` | Page background |
-| `surface` | `#FFFFFF` | `#16181D` | Cards, lists, bars |
-| `raised` | `#FFFFFF` | `#22252C` | Sheets, dialogs, menus, selected segment |
-| `fill` | `#ECEBE7` | `#1C1F24` | Control fills: neutral button, segmented track, disabled |
-| `ink` | `#1A1917` | `#F4F5F7` | Main text and icons |
-| `ink-2` | `#55524C` | `#C8CCD4` | Secondary text, inactive navigation |
-| `ink-3` | `#6B6862` | `#9AA0AE` | Captions, placeholders, disabled text (still ≥ 4.5:1) |
-| `line` | `#E3E1DC` | `#2E323B` | Separators (decorative) |
-| `line-strong` | `#85817A` | `#6E7480` | Field borders, toggle off track (≥ 3:1) |
-| `focus` | `#1F5CD6` | `#8DB8FF` | Focus ring (≥ 3:1) |
-| `success`, `-soft` | `#1D7A3E`, `#E8F2EC` | `#5FD18A`, `#22362E` | Done, saved |
-| `warning`, `-soft` | `#8A5300`, `#F3EEE6` | `#F2B84B`, `#393224` | Low stock, needs attention |
-| `danger`, `-soft`, `on-danger` | `#B3261E`, `#F7E9E8`, white | `#FF8A7A`, `#3B2A2C`, `#0B0C0F` | Errors, delete |
-| `info`, `-soft` | `#2257C2`, `#E9EEF9` | `#8DB8FF`, `#293241` | Neutral information, share level |
-| `person-1`, `person-2`, `on-person` | `#1F5F8B`, `#9C3D6B`, white | `#7FB0D6`, `#E29BBE`, `#0B0C0F` | Avatars for "me" and the partner |
-| `scrim` | 40 % near-black | 62 % black | Behind sheets and dialogs |
+| `bg` | `#F2F2F7` | `#000000` | Grouped background |
+| `surface` | `#FFFFFF` | `#1C1C1E` | Cells, cards, list sections |
+| `raised` | `#FFFFFF` | `#3A3A3C` | Selected segment, active tab pill, menus' solid parts |
+| `fill` | `#E5E5EA` | `#2C2C2E` | Control fills: neutral button, segmented track, stepper |
+| `ink` | `#000000` | `#FFFFFF` | Main text and icons |
+| `ink-2` | `#3C3C43` | `#D1D1D6` | Secondary text (Apple's secondary label, made opaque so it reaches 4.5:1) |
+| `ink-3` | `#636366` | `#A6A6AB` | Captions, placeholders, disabled text (still ≥ 4.5:1) |
+| `line` | `#C6C6C8` | `#38383A` | Hairline separators (decorative) |
+| `line-strong` | `#84848A` | `#7C7C80` | Field borders, toggle off track (≥ 3:1) |
+| `focus` | `#0062E0` | `#5CB8FF` | Focus ring |
+| `success` / `warning` / `danger` / `info` | `#0A7D33` / `#8F5A00` / `#C4000F` / `#0062E0` | `#30D158` / `#FFD60A` / `#FF7A7E` / `#5CB8FF` | Status text and icons, each with a `-soft` tint |
+| `person-1`, `person-2` | `#1F5F8B`, `#9C3D6B` | `#7FB0D6`, `#E29BBE` | Avatars for "me" and the partner |
 
 Status always comes with an icon or a word as well as its colour.
 
-## The app accents
+## The app colours
 
-Each app has four values per theme (U-4):
+Vivid, Apple-system-style hues (owner, revision 2: "the darkened tones look cheap"). Each app has six values per
+theme and an increased-contrast set:
 
 | Token | Rule | Used for |
 |---|---|---|
-| `accent` | ≥ 3:1 on `bg`, `surface` and `soft` | Primary button fill, rings, bars, toggles on, selected tab line, app mark |
-| `on-accent` | ≥ 4.5:1 on `accent`, and on its hover and pressed fills | Text and icons on the accent |
-| `ink` | ≥ 4.5:1 on `bg`, `surface` and `soft` | Accent-coloured text and icons: links, plain buttons, active navigation label |
-| `soft` | a 10 % tint of the accent; `ink`, `ink-2` and body text all ≥ 4.5:1 on it | Navigation background, selected rows, tinted buttons, ring tracks, notices |
+| `accent` | the vivid colour, never muddied | icon tiles, rings, bars, charts, tints, selected chip borders; always next to text that carries the value |
+| `on-accent` | ≥ 3:1 on `accent` | glyphs on icon tiles (white, or black on orange, green, yellow, mint, cyan, lime) |
+| `ink` | ≥ 4.5:1 on `bg`, `surface`, `raised` and `soft` | small accent text (links, eyebrows, active tab label), toggles on, selected-tab line, small icons that stand alone |
+| `button`, `on-button` | ≥ 4.5:1, also on hover and pressed | the primary button: the deeper `ink` with white text, or the vivid colour with black text (Budget, Pledge, Clock, Training) |
+| `soft` | 12 % tint (18 % in dark); `ink`, `ink-2`, `ink-3` and body text all ≥ 4.5:1 on it | selected rows, tinted buttons, ring tracks, notices |
+| `contrast` | Apple's Increase Contrast idea | with `prefers-contrast: more` or the in-app switch, `accent` and `button` become the deeper `ink` |
 
-Hover and pressed fills are derived by the build (`state` in the JSON): 10 % and 18 % toward black under white
-text, toward white under dark text, so text contrast only goes up.
-
-| App | Light accent | on-accent | ink | Dark accent | Notes |
+| App | Vivid accent (light) | Text-safe ink | Button | Dark accent | Note |
 |---|---|---|---|---|---|
-| Today | `#2B5FD9` | white | same | `#799AE7` | new: Today had no accent |
-| Training | `#47710A` | white | same | **`#C6F24E`** (on `#0B0C0F`) | dark is Training's own theme; light is for its Today widget |
-| Diet | **`#BE3C1E`** | white | same | `#D78674` | unchanged |
-| To-Do | `#E0605F` | `#1A1917` | `#B3333A` | `#E67D7C` | coral kept as a fill with dark text |
-| Schedule | `#5B4BDB` | white | same | `#9B91E9` | |
-| Grocery | `#B87F00` | `#1A1917` | `#8A5D00` | `#C4952B` | honey: the brightest amber that passes 3:1 |
-| Budget | `#0E7553` | white | same | `#67A893` | |
-| Skin | `#C2266E` | white | same | `#DB7FA9` | |
-| Chores | `#8A3FD1` | white | same | `#B688E2` | |
-| Pledge | `#A8309B` | white | same | `#CB83C3` | |
-| Calendar | `#0B7169` | white | same | `#68A7A2` | moved from orange to teal |
-| Clock | `#086B9A` | white | same | `#66A3C0` | still blue |
+| Today | `#0088FF` | `#1C65E0` | ink, white text | `#0091FF` | system blue |
+| Training | `#5DB800` | `#397E00` | vivid, black text | **`#B6F23E`** | Fitness-style lime; dark is its own theme |
+| Diet | `#FF8D28` | `#B94E00` | ink, white text | `#FF9230` | system orange |
+| To-Do | `#FF383C` | `#D41329` | ink, white text | `#FF4245` | system red |
+| Schedule | `#6155F5` | `#564ADE` | ink, white text | `#6D7CFF` | system indigo |
+| Calendar | `#6155F5` | `#564ADE` | ink, white text | `#6D7CFF` | **same as Schedule** (owner) |
+| Grocery | `#34C759` | `#00812F` | ink, white text | `#30D158` | system green (owner) |
+| Budget | `#FFCC00` | `#976400` | vivid, black text | `#FFD600` | system yellow, gold (owner) |
+| Skin | `#F2389A` | `#CC1278` | ink, white text | `#FF4FA8` | **rose pink**: Apple's pink is too close to To-Do red |
+| Chores | `#CB30E0` | `#AC2EBE` | ink, white text | `#DB34F2` | system purple |
+| Pledge | `#00C8B3` | `#007D6E` | vivid, black text | `#00DAC3` | **mint**: Apple's teal is too close to Clock cyan; still calm and cool (owner) |
+| Clock | `#00C0E8` | `#0076A4` | vivid, black text | `#3CD3FE` | system cyan |
 
-Dark values exist for every app so another app's colour can appear inside Training (a link to Diet, a widget
-preview) and still pass. Only Training's door uses the dark theme.
+Text-safe tones start from Apple's increased-contrast values and are deepened only as far as needed to reach
+4.5:1 on the grouped grey `#F2F2F7` (Apple's own tones reach it on white only).
 
-Hues go round the wheel: honey 40°, olive-lime 85°, green 160°, teal 175°, ocean 200°, blue 222°, indigo 247°,
-purple 272°, magenta 307°, pink 332°, coral 0°, tomato 12°. Neighbours differ in lightness or in fill style
-(coral and honey carry dark text) as well as in hue, and every app is also told apart by name and icon.
+Close pairs to watch: Grocery green and the `success` green (Grocery's status labels always carry a word and an
+icon); Today blue and Clock cyan (Clock has no phone icon); Schedule and Calendar are the same on purpose.
+
+## Glass
+
+Glass has no colour of its own: it is the `surface` colour at 80 % (95 % with Increase contrast) with blur.
+See [glass.md](glass.md).
 
 ## Rules
 
-- Use the accent for one main thing per area. Two primary buttons side by side is a design error.
-- Never put accent text on another app's soft tint.
-- `ink-3` is the lightest text allowed; there is no lighter grey for text.
-- Disabled controls keep readable text (`ink-3` on `fill`), unlike most systems; the owner's rule is that all text
-  is readable.
-- Charts use the accent and its soft tint, with a text summary (architecture page 11.5). A data palette for multi-series
-  charts is a later addition (open question).
+- One accent per app area; one primary (filled) button per area.
+- Vivid `accent` never carries small text; small accent text uses `ink`.
+- `ink-3` is the lightest text allowed.
+- Disabled controls keep readable text (`ink-3` on `fill`).
+- Charts use the accent and its soft tint, with a text summary (architecture page 11.5).
 
 ## Contrast table
 
 <!-- contrast:start -->
 Generated by `tools/design/build_tokens.py` from `design/tokens.json`. Do not edit by hand.
 
-Targets (X-1): 4.5:1 for text, 3:1 for large text and for graphics and control boundaries (WCAG 1.4.11).
-Every pair below passes; the build fails if one does not.
+Targets (X-1): 4.5:1 for text, 3:1 for large text, glyphs and control boundaries (WCAG 1.4.11).
+Every pair below passes; the build fails if one does not. The vivid `accent` itself is used for fills, rings and tints next to text that carries the value; anything that must stand alone uses `ink`.
 
 ### Light theme (every app except Training): semantic pairs
 
 | Foreground | Background | Colours | Ratio | Target | Used for |
 |---|---|---|--:|--:|---|
-| `ink` | `bg` | #1A1917 on #F6F5F2 | **16.11** | 4.5 | body text |
-| `ink` | `surface` | #1A1917 on #FFFFFF | **17.57** | 4.5 | body text |
-| `ink` | `raised` | #1A1917 on #FFFFFF | **17.57** | 4.5 | body text |
-| `ink` | `fill` | #1A1917 on #ECEBE7 | **14.73** | 4.5 | text on control fill |
-| `ink-2` | `bg` | #55524C on #F6F5F2 | **7.14** | 4.5 | secondary text |
-| `ink-2` | `surface` | #55524C on #FFFFFF | **7.78** | 4.5 | secondary text |
-| `ink-2` | `raised` | #55524C on #FFFFFF | **7.78** | 4.5 | secondary text |
-| `ink-2` | `fill` | #55524C on #ECEBE7 | **6.53** | 4.5 | secondary text |
-| `ink-3` | `bg` | #6B6862 on #F6F5F2 | **5.09** | 4.5 | captions, placeholders |
-| `ink-3` | `surface` | #6B6862 on #FFFFFF | **5.55** | 4.5 | captions, placeholders |
-| `ink-3` | `raised` | #6B6862 on #FFFFFF | **5.55** | 4.5 | captions |
-| `ink-3` | `fill` | #6B6862 on #ECEBE7 | **4.66** | 4.5 | disabled text |
-| `line-strong` | `surface` | #85817A on #FFFFFF | **3.88** | 3.0 | field border (non-text) |
-| `line-strong` | `bg` | #85817A on #F6F5F2 | **3.55** | 3.0 | field border (non-text) |
-| `focus` | `bg` | #1F5CD6 on #F6F5F2 | **5.41** | 3.0 | focus ring (non-text) |
-| `focus` | `surface` | #1F5CD6 on #FFFFFF | **5.90** | 3.0 | focus ring (non-text) |
-| `success` | `surface` | #1D7A3E on #FFFFFF | **5.38** | 4.5 | status text |
-| `success` | `success-soft` | #1D7A3E on #E8F2EC | **4.70** | 4.5 | status text on tint |
-| `warning` | `surface` | #8A5300 on #FFFFFF | **6.33** | 4.5 | status text |
-| `warning` | `warning-soft` | #8A5300 on #F3EEE6 | **5.48** | 4.5 | status text on tint |
-| `danger` | `surface` | #B3261E on #FFFFFF | **6.54** | 4.5 | status text |
-| `danger` | `danger-soft` | #B3261E on #F7E9E8 | **5.53** | 4.5 | status text on tint |
-| `on-danger` | `danger` | #FFFFFF on #B3261E | **6.54** | 4.5 | destructive button |
-| `info` | `surface` | #2257C2 on #FFFFFF | **6.54** | 4.5 | status text |
-| `info` | `info-soft` | #2257C2 on #E9EEF9 | **5.63** | 4.5 | status text on tint |
+| `ink` | `bg` | #000000 on #F2F2F7 | **18.82** | 4.5 | body text |
+| `ink` | `surface` | #000000 on #FFFFFF | **21.00** | 4.5 | body text |
+| `ink` | `raised` | #000000 on #FFFFFF | **21.00** | 4.5 | body text |
+| `ink` | `fill` | #000000 on #E5E5EA | **16.73** | 4.5 | text on control fill |
+| `ink-2` | `bg` | #3C3C43 on #F2F2F7 | **9.80** | 4.5 | secondary text |
+| `ink-2` | `surface` | #3C3C43 on #FFFFFF | **10.94** | 4.5 | secondary text |
+| `ink-2` | `raised` | #3C3C43 on #FFFFFF | **10.94** | 4.5 | secondary text |
+| `ink-2` | `fill` | #3C3C43 on #E5E5EA | **8.71** | 4.5 | secondary text |
+| `ink-3` | `bg` | #636366 on #F2F2F7 | **5.37** | 4.5 | captions, placeholders |
+| `ink-3` | `surface` | #636366 on #FFFFFF | **5.99** | 4.5 | captions, placeholders |
+| `ink-3` | `raised` | #636366 on #FFFFFF | **5.99** | 4.5 | captions |
+| `ink-3` | `fill` | #636366 on #E5E5EA | **4.77** | 4.5 | disabled text |
+| `line-strong` | `surface` | #84848A on #FFFFFF | **3.72** | 3.0 | field border (non-text) |
+| `line-strong` | `bg` | #84848A on #F2F2F7 | **3.33** | 3.0 | field border (non-text) |
+| `focus` | `bg` | #0062E0 on #F2F2F7 | **4.92** | 3.0 | focus ring (non-text) |
+| `focus` | `surface` | #0062E0 on #FFFFFF | **5.49** | 3.0 | focus ring (non-text) |
+| `success` | `surface` | #0A7D33 on #FFFFFF | **5.26** | 4.5 | status text |
+| `success` | `success-soft` | #0A7D33 on #E7F2EB | **4.58** | 4.5 | status text on tint |
+| `warning` | `surface` | #8F5A00 on #FFFFFF | **5.78** | 4.5 | status text |
+| `warning` | `warning-soft` | #8F5A00 on #F4EEE6 | **5.02** | 4.5 | status text on tint |
+| `danger` | `surface` | #C4000F on #FFFFFF | **6.26** | 4.5 | status text |
+| `danger` | `danger-soft` | #C4000F on #F9E6E7 | **5.22** | 4.5 | status text on tint |
+| `on-danger` | `danger` | #FFFFFF on #C4000F | **6.26** | 4.5 | destructive button |
+| `info` | `surface` | #0062E0 on #FFFFFF | **5.49** | 4.5 | status text |
+| `info` | `info-soft` | #0062E0 on #E6EFFC | **4.74** | 4.5 | status text on tint |
 | `on-person` | `person-1` | #FFFFFF on #1F5F8B | **6.84** | 4.5 | avatar initial |
 | `on-person` | `person-2` | #FFFFFF on #9C3D6B | **6.38** | 4.5 | avatar initial |
 
-### Light theme (every app except Training): app accents
+Light theme (every app except Training): app colours
 
-| App | accent | on-accent | ink | soft | on-accent / accent | ink / bg | ink / surface | ink / soft | text / soft | text-2 / soft | text-3 / soft | accent / bg (3:1) | accent / surface (3:1) | accent / soft track (3:1) | on-accent / hover | on-accent / pressed |
-|---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Today | #2B5FD9 | #FFFFFF | #2B5FD9 | #EAEFFB | 5.61 | 5.15 | 5.61 | 4.87 | 15.26 | 6.76 | 4.82 | 5.15 | 5.61 | 4.87 | 6.55 | 7.49 |
-| Training | #47710A | #FFFFFF | #47710A | #EDF1E6 | 5.78 | 5.30 | 5.78 | 5.04 | 15.33 | 6.79 | 4.85 | 5.30 | 5.78 | 5.04 | 6.73 | 7.64 |
-| Diet | #BE3C1E | #FFFFFF | #BE3C1E | #F8ECE8 | 5.45 | 5.00 | 5.45 | 4.71 | 15.19 | 6.73 | 4.80 | 5.00 | 5.45 | 4.71 | 6.41 | 7.32 |
-| To-Do | #E0605F | #1A1917 | #B3333A | #FCEFEF | 5.03 | 5.58 | 6.08 | 5.43 | 15.67 | 6.94 | 4.95 | 3.21 | 3.50 | 3.12 | 5.70 | 6.35 |
-| Schedule | #5B4BDB | #FFFFFF | #5B4BDB | #EFEDFB | 6.04 | 5.54 | 6.04 | 5.23 | 15.21 | 6.74 | 4.81 | 5.54 | 6.04 | 5.23 | 7.02 | 7.93 |
-| Grocery | #1E7B3E | #FFFFFF | #1E7B3E | #E8F2EC | 5.31 | 4.87 | 5.31 | 4.63 | 15.35 | 6.80 | 4.85 | 4.87 | 5.31 | 4.63 | 6.22 | 7.12 |
-| Budget | #8F5F00 | #FFFFFF | #8F5F00 | #F4EFE6 | 5.52 | 5.06 | 5.52 | 4.82 | 15.34 | 6.80 | 4.85 | 5.06 | 5.52 | 4.82 | 6.43 | 7.38 |
-| Skin | #C2266E | #FFFFFF | #C2266E | #F9E9F0 | 5.53 | 5.07 | 5.53 | 4.73 | 15.01 | 6.65 | 4.74 | 5.07 | 5.53 | 4.73 | 6.50 | 7.45 |
-| Chores | #8A3FD1 | #FFFFFF | #8A3FD1 | #F3ECFA | 5.66 | 5.19 | 5.66 | 4.90 | 15.22 | 6.74 | 4.81 | 5.19 | 5.66 | 4.90 | 6.63 | 7.55 |
-| Pledge | #4A5872 | #FFFFFF | #4A5872 | #EDEEF1 | 7.17 | 6.57 | 7.17 | 6.18 | 15.14 | 6.71 | 4.79 | 6.57 | 7.17 | 6.18 | 8.23 | 9.20 |
-| Calendar | #5B4BDB | #FFFFFF | #5B4BDB | #EFEDFB | 6.04 | 5.54 | 6.04 | 5.23 | 15.21 | 6.74 | 4.81 | 5.54 | 6.04 | 5.23 | 7.02 | 7.93 |
-| Clock | #086B9A | #FFFFFF | #086B9A | #E6F0F5 | 5.87 | 5.38 | 5.87 | 5.07 | 15.18 | 6.73 | 4.80 | 5.38 | 5.87 | 5.07 | 6.87 | 7.76 |
+| App | accent | ink | button / label | soft | button label | label / hover | label / pressed | ink / bg | ink / surface | ink / raised | ink / soft | text / soft | text-2 / soft | text-3 / soft | glyph / accent (3:1) |
+|---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Today | #0088FF | #1C65E0 | #1C65E0 / #FFFFFF | #E0F1FF | 5.27 | 6.19 | 7.08 | 4.72 | 5.27 | 5.27 | 4.56 | 18.20 | 9.48 | 5.19 | 3.52 |
+| Training | #5DB800 | #397E00 | #5DB800 / #000000 | #ECF6E0 | 8.32 | 9.12 | 9.85 | 4.53 | 5.05 | 5.05 | 4.53 | 18.83 | 9.81 | 5.37 | 8.32 |
+| Diet | #FF8D28 | #B94E00 | #B94E00 / #FFFFFF | #FFF1E5 | 5.06 | 6.00 | 6.84 | 4.53 | 5.06 | 5.06 | 4.57 | 18.97 | 9.88 | 5.41 | 9.09 |
+| To-Do | #FF383C | #D41329 | #D41329 / #FFFFFF | #FFE7E8 | 5.35 | 6.32 | 7.25 | 4.80 | 5.35 | 5.35 | 4.55 | 17.85 | 9.30 | 5.09 | 3.57 |
+| Schedule | #6155F5 | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 9.32 | 5.10 | 5.09 |
+| Grocery | #34C759 | #00812F | #00812F / #FFFFFF | #E7F8EB | 5.02 | 5.95 | 6.79 | 4.50 | 5.02 | 5.02 | 4.55 | 19.02 | 9.91 | 5.42 | 9.46 |
+| Budget | #FFCC00 | #976400 | #FFCC00 / #000000 | #FFF9E0 | 13.89 | 14.39 | 14.81 | 4.55 | 5.07 | 5.07 | 4.80 | 19.88 | 10.36 | 5.67 | 13.89 |
+| Skin | #F2389A | #CC1278 | #CC1278 / #FFFFFF | #FDE7F3 | 5.35 | 6.31 | 7.27 | 4.79 | 5.35 | 5.35 | 4.56 | 17.90 | 9.33 | 5.10 | 3.62 |
+| Chores | #CB30E0 | #AC2EBE | #AC2EBE / #FFFFFF | #F9E6FB | 5.40 | 6.37 | 7.27 | 4.84 | 5.40 | 5.40 | 4.56 | 17.74 | 9.24 | 5.06 | 4.17 |
+| Pledge | #00C8B3 | #007D6E | #00C8B3 / #000000 | #E0F8F6 | 9.91 | 10.59 | 11.10 | 4.53 | 5.05 | 5.05 | 4.55 | 18.93 | 9.86 | 5.40 | 9.91 |
+| Calendar | #6155F5 | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 9.32 | 5.10 | 5.09 |
+| Clock | #00C0E8 | #0076A4 | #00C0E8 / #000000 | #E0F7FC | 9.71 | 10.31 | 10.87 | 4.56 | 5.09 | 5.09 | 4.57 | 18.88 | 9.84 | 5.38 | 9.71 |
 
 ### Dark theme (Training): semantic pairs
 
 | Foreground | Background | Colours | Ratio | Target | Used for |
 |---|---|---|--:|--:|---|
-| `ink` | `bg` | #F4F5F7 on #0B0C0F | **17.93** | 4.5 | body text |
-| `ink` | `surface` | #F4F5F7 on #16181D | **16.28** | 4.5 | body text |
-| `ink` | `raised` | #F4F5F7 on #22252C | **14.06** | 4.5 | body text |
-| `ink` | `fill` | #F4F5F7 on #1C1F24 | **15.15** | 4.5 | text on control fill |
-| `ink-2` | `bg` | #C8CCD4 on #0B0C0F | **12.15** | 4.5 | secondary text |
-| `ink-2` | `surface` | #C8CCD4 on #16181D | **11.03** | 4.5 | secondary text |
-| `ink-2` | `raised` | #C8CCD4 on #22252C | **9.53** | 4.5 | secondary text |
-| `ink-2` | `fill` | #C8CCD4 on #1C1F24 | **10.26** | 4.5 | secondary text |
-| `ink-3` | `bg` | #9AA0AE on #0B0C0F | **7.46** | 4.5 | captions, placeholders |
-| `ink-3` | `surface` | #9AA0AE on #16181D | **6.78** | 4.5 | captions, placeholders |
-| `ink-3` | `raised` | #9AA0AE on #22252C | **5.85** | 4.5 | captions |
-| `ink-3` | `fill` | #9AA0AE on #1C1F24 | **6.31** | 4.5 | disabled text |
-| `line-strong` | `surface` | #6E7480 on #16181D | **3.78** | 3.0 | field border (non-text) |
-| `line-strong` | `bg` | #6E7480 on #0B0C0F | **4.17** | 3.0 | field border (non-text) |
-| `focus` | `bg` | #8DB8FF on #0B0C0F | **9.72** | 3.0 | focus ring (non-text) |
-| `focus` | `surface` | #8DB8FF on #16181D | **8.82** | 3.0 | focus ring (non-text) |
-| `success` | `surface` | #5FD18A on #16181D | **9.28** | 4.5 | status text |
-| `success` | `success-soft` | #5FD18A on #22362E | **6.71** | 4.5 | status text on tint |
-| `warning` | `surface` | #F2B84B on #16181D | **9.92** | 4.5 | status text |
-| `warning` | `warning-soft` | #F2B84B on #393224 | **7.09** | 4.5 | status text on tint |
-| `danger` | `surface` | #FF8A7A on #16181D | **7.75** | 4.5 | status text |
-| `danger` | `danger-soft` | #FF8A7A on #3B2A2C | **5.90** | 4.5 | status text on tint |
-| `on-danger` | `danger` | #0B0C0F on #FF8A7A | **8.54** | 4.5 | destructive button |
-| `info` | `surface` | #8DB8FF on #16181D | **8.82** | 4.5 | status text |
-| `info` | `info-soft` | #8DB8FF on #293241 | **6.41** | 4.5 | status text on tint |
-| `on-person` | `person-1` | #0B0C0F on #7FB0D6 | **8.46** | 4.5 | avatar initial |
-| `on-person` | `person-2` | #0B0C0F on #E29BBE | **9.00** | 4.5 | avatar initial |
+| `ink` | `bg` | #FFFFFF on #000000 | **21.00** | 4.5 | body text |
+| `ink` | `surface` | #FFFFFF on #1C1C1E | **17.01** | 4.5 | body text |
+| `ink` | `raised` | #FFFFFF on #3A3A3C | **11.35** | 4.5 | body text |
+| `ink` | `fill` | #FFFFFF on #2C2C2E | **13.94** | 4.5 | text on control fill |
+| `ink-2` | `bg` | #D1D1D6 on #000000 | **13.80** | 4.5 | secondary text |
+| `ink-2` | `surface` | #D1D1D6 on #1C1C1E | **11.18** | 4.5 | secondary text |
+| `ink-2` | `raised` | #D1D1D6 on #3A3A3C | **7.46** | 4.5 | secondary text |
+| `ink-2` | `fill` | #D1D1D6 on #2C2C2E | **9.16** | 4.5 | secondary text |
+| `ink-3` | `bg` | #A6A6AB on #000000 | **8.66** | 4.5 | captions, placeholders |
+| `ink-3` | `surface` | #A6A6AB on #1C1C1E | **7.02** | 4.5 | captions, placeholders |
+| `ink-3` | `raised` | #A6A6AB on #3A3A3C | **4.68** | 4.5 | captions |
+| `ink-3` | `fill` | #A6A6AB on #2C2C2E | **5.75** | 4.5 | disabled text |
+| `line-strong` | `surface` | #7C7C80 on #1C1C1E | **4.09** | 3.0 | field border (non-text) |
+| `line-strong` | `bg` | #7C7C80 on #000000 | **5.05** | 3.0 | field border (non-text) |
+| `focus` | `bg` | #5CB8FF on #000000 | **9.76** | 3.0 | focus ring (non-text) |
+| `focus` | `surface` | #5CB8FF on #1C1C1E | **7.90** | 3.0 | focus ring (non-text) |
+| `success` | `surface` | #30D158 on #1C1C1E | **8.42** | 4.5 | status text |
+| `success` | `success-soft` | #30D158 on #1F3A26 | **6.14** | 4.5 | status text on tint |
+| `warning` | `surface` | #FFD60A on #1C1C1E | **12.05** | 4.5 | status text |
+| `warning` | `warning-soft` | #FFD60A on #3D3716 | **8.47** | 4.5 | status text on tint |
+| `danger` | `surface` | #FF7A7E on #1C1C1E | **6.75** | 4.5 | status text |
+| `danger` | `danger-soft` | #FF7A7E on #432526 | **5.44** | 4.5 | status text on tint |
+| `on-danger` | `danger` | #000000 on #FF7A7E | **8.34** | 4.5 | destructive button |
+| `info` | `surface` | #5CB8FF on #1C1C1E | **7.90** | 4.5 | status text |
+| `info` | `info-soft` | #5CB8FF on #173146 | **6.24** | 4.5 | status text on tint |
+| `on-person` | `person-1` | #000000 on #7FB0D6 | **9.08** | 4.5 | avatar initial |
+| `on-person` | `person-2` | #000000 on #E29BBE | **9.67** | 4.5 | avatar initial |
 
-### Dark theme (Training): app accents
+Dark theme (Training): app colours
 
-| App | accent | on-accent | ink | soft | on-accent / accent | ink / bg | ink / surface | ink / soft | text / soft | text-2 / soft | text-3 / soft | accent / bg (3:1) | accent / surface (3:1) | accent / soft track (3:1) | on-accent / hover | on-accent / pressed |
-|---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Today | #799AE7 | #0B0C0F | #799AE7 | #262D3D | 7.07 | 7.07 | 6.42 | 4.98 | 12.62 | 8.55 | 5.25 | 7.07 | 6.42 | 4.98 | 7.92 | 8.67 |
-| Training | #C6F24E | #0B0C0F | #C6F24E | #313A24 | 15.10 | 15.10 | 13.71 | 9.20 | 10.93 | 7.41 | 4.55 | 15.10 | 13.71 | 9.20 | 15.42 | 15.69 |
-| Diet | #D78674 | #0B0C0F | #D78674 | #352A2B | 7.03 | 7.03 | 6.39 | 4.98 | 12.69 | 8.60 | 5.28 | 7.03 | 6.39 | 4.98 | 7.87 | 8.61 |
-| To-Do | #E67D7C | #0B0C0F | #E67D7C | #37282C | 7.07 | 7.07 | 6.42 | 5.05 | 12.81 | 8.68 | 5.33 | 7.07 | 6.42 | 5.05 | 7.85 | 8.56 |
-| Schedule | #9B91E9 | #0B0C0F | #9B91E9 | #2B2B3E | 7.10 | 7.10 | 6.44 | 5.02 | 12.68 | 8.59 | 5.28 | 7.10 | 6.44 | 5.02 | 7.97 | 8.74 |
-| Grocery | #6BA880 | #0B0C0F | #6BA880 | #242F2D | 7.02 | 7.02 | 6.37 | 4.96 | 12.67 | 8.58 | 5.27 | 7.02 | 6.37 | 4.96 | 7.92 | 8.68 |
-| Budget | #B69759 | #0B0C0F | #B69759 | #302C27 | 7.04 | 7.04 | 6.39 | 4.99 | 12.70 | 8.61 | 5.29 | 7.04 | 6.39 | 4.99 | 7.89 | 8.70 |
-| Skin | #DB7FA9 | #0B0C0F | #DB7FA9 | #362833 | 7.10 | 7.10 | 6.44 | 5.05 | 12.76 | 8.65 | 5.31 | 7.10 | 6.44 | 5.05 | 7.95 | 8.62 |
-| Chores | #B688E2 | #0B0C0F | #B688E2 | #302A3D | 7.09 | 7.09 | 6.43 | 4.99 | 12.63 | 8.56 | 5.26 | 7.09 | 6.43 | 4.99 | 7.95 | 8.66 |
-| Pledge | #949CAC | #0B0C0F | #949CAC | #2A2D34 | 7.09 | 7.09 | 6.44 | 5.00 | 12.64 | 8.56 | 5.26 | 7.09 | 6.44 | 5.00 | 8.00 | 8.77 |
-| Calendar | #9B91E9 | #0B0C0F | #9B91E9 | #2B2B3E | 7.10 | 7.10 | 6.44 | 5.02 | 12.68 | 8.59 | 5.28 | 7.10 | 6.44 | 5.02 | 7.97 | 8.74 |
-| Clock | #66A3C0 | #0B0C0F | #66A3C0 | #232E37 | 7.05 | 7.05 | 6.40 | 4.99 | 12.69 | 8.60 | 5.28 | 7.05 | 6.40 | 4.99 | 7.89 | 8.70 |
+| App | accent | ink | button / label | soft | button label | label / hover | label / pressed | ink / bg | ink / surface | ink / raised | ink / soft | text / soft | text-2 / soft | text-3 / soft | glyph / accent (3:1) |
+|---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Today | #0091FF | #5CB8FF | #0091FF / #000000 | #173146 | 6.49 | 7.24 | 7.94 | 9.76 | 7.90 | 5.27 | 6.24 | 13.43 | 8.82 | 5.54 | 6.49 |
+| Training | #B6F23E | #B6F23E | #B6F23E / #000000 | #364023 | 15.76 | 16.10 | 16.43 | 15.76 | 12.77 | 8.52 | 8.23 | 10.97 | 7.21 | 4.53 | 15.76 |
+| Diet | #FF9230 | #FFA056 | #FF9230 / #000000 | #453121 | 9.41 | 10.16 | 10.84 | 10.41 | 8.44 | 5.63 | 6.08 | 12.25 | 8.05 | 5.05 | 9.41 |
+| To-Do | #FF4245 | #FF7A7E | #FF4245 / #000000 | #452325 | 6.12 | 6.69 | 7.27 | 8.34 | 6.75 | 4.51 | 5.48 | 13.81 | 9.08 | 5.70 | 6.12 |
+| Schedule | #6D7CFF | #A7AAFF | #6D7CFF / #000000 | #2B2D46 | 5.98 | 6.88 | 7.71 | 9.84 | 7.97 | 5.32 | 6.28 | 13.41 | 8.81 | 5.53 | 5.98 |
+| Grocery | #30D158 | #4AD968 | #30D158 / #000000 | #203D28 | 10.39 | 11.08 | 11.57 | 11.42 | 9.25 | 6.17 | 6.49 | 11.93 | 7.84 | 4.92 | 10.39 |
+| Budget | #FFD600 | #FEDF43 | #FFD600 / #000000 | #433C19 | 14.87 | 15.30 | 15.63 | 15.85 | 12.84 | 8.57 | 8.35 | 11.06 | 7.27 | 4.56 | 14.87 |
+| Skin | #FF4FA8 | #FF8CC6 | #FF4FA8 / #000000 | #452537 | 6.94 | 7.60 | 8.22 | 9.82 | 7.96 | 5.31 | 6.24 | 13.35 | 8.78 | 5.51 | 6.94 |
+| Chores | #DB34F2 | #EA8DFF | #DB34F2 / #000000 | #3E2044 | 5.79 | 6.36 | 6.94 | 9.75 | 7.90 | 5.27 | 6.52 | 14.05 | 9.23 | 5.80 | 5.79 |
+| Pledge | #00DAC3 | #54DFCB | #00DAC3 / #000000 | #173E3C | 11.82 | 12.34 | 12.78 | 12.79 | 10.37 | 6.91 | 7.14 | 11.73 | 7.71 | 4.84 | 11.82 |
+| Calendar | #6D7CFF | #A7AAFF | #6D7CFF / #000000 | #2B2D46 | 5.98 | 6.88 | 7.71 | 9.84 | 7.97 | 5.32 | 6.28 | 13.41 | 8.81 | 5.53 | 5.98 |
+| Clock | #3CD3FE | #6DD9FF | #3CD3FE / #000000 | #223D46 | 11.94 | 12.49 | 13.05 | 13.02 | 10.55 | 7.04 | 7.14 | 11.51 | 7.57 | 4.75 | 11.94 |
+
+### Light, Increase contrast
+
+All 27 semantic pairs pass (lowest 4.58 for `success` on `success-soft`).
+
+Light, Increase contrast: app colours
+
+| App | accent | ink | button / label | soft | button label | label / hover | label / pressed | ink / bg | ink / surface | ink / raised | ink / soft | text / soft | text-2 / soft | text-3 / soft | glyph / accent (3:1) |
+|---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Today | #1C65E0 | #1C65E0 | #1C65E0 / #FFFFFF | #E0F1FF | 5.27 | 6.19 | 7.08 | 4.72 | 5.27 | 5.27 | 4.56 | 18.20 | 14.74 | 9.48 | 5.27 |
+| Training | #397E00 | #397E00 | #397E00 / #FFFFFF | #ECF6E0 | 5.05 | 6.00 | 6.86 | 4.53 | 5.05 | 5.05 | 4.53 | 18.83 | 15.25 | 9.81 | 5.05 |
+| Diet | #B94E00 | #B94E00 | #B94E00 / #FFFFFF | #FFF1E5 | 5.06 | 6.00 | 6.84 | 4.53 | 5.06 | 5.06 | 4.57 | 18.97 | 15.37 | 9.88 | 5.06 |
+| To-Do | #D41329 | #D41329 | #D41329 / #FFFFFF | #FFE7E8 | 5.35 | 6.32 | 7.25 | 4.80 | 5.35 | 5.35 | 4.55 | 17.85 | 14.46 | 9.30 | 5.35 |
+| Schedule | #564ADE | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 14.49 | 9.32 | 6.12 |
+| Grocery | #00812F | #00812F | #00812F / #FFFFFF | #E7F8EB | 5.02 | 5.95 | 6.79 | 4.50 | 5.02 | 5.02 | 4.55 | 19.02 | 15.41 | 9.91 | 5.02 |
+| Budget | #976400 | #976400 | #976400 / #FFFFFF | #FFF9E0 | 5.07 | 5.98 | 6.85 | 4.55 | 5.07 | 5.07 | 4.80 | 19.88 | 16.11 | 10.36 | 5.07 |
+| Skin | #CC1278 | #CC1278 | #CC1278 / #FFFFFF | #FDE7F3 | 5.35 | 6.31 | 7.27 | 4.79 | 5.35 | 5.35 | 4.56 | 17.90 | 14.50 | 9.33 | 5.35 |
+| Chores | #AC2EBE | #AC2EBE | #AC2EBE / #FFFFFF | #F9E6FB | 5.40 | 6.37 | 7.27 | 4.84 | 5.40 | 5.40 | 4.56 | 17.74 | 14.37 | 9.24 | 5.40 |
+| Pledge | #007D6E | #007D6E | #007D6E / #FFFFFF | #E0F8F6 | 5.05 | 6.00 | 6.80 | 4.53 | 5.05 | 5.05 | 4.55 | 18.93 | 15.34 | 9.86 | 5.05 |
+| Calendar | #564ADE | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 14.49 | 9.32 | 6.12 |
+| Clock | #0076A4 | #0076A4 | #0076A4 / #FFFFFF | #E0F7FC | 5.09 | 6.02 | 6.88 | 4.56 | 5.09 | 5.09 | 4.57 | 18.88 | 15.30 | 9.84 | 5.09 |
+
+### Dark, Increase contrast
+
+All 27 semantic pairs pass (lowest 5.44 for `danger` on `danger-soft`).
+
+Dark, Increase contrast: app colours
+
+| App | accent | ink | button / label | soft | button label | label / hover | label / pressed | ink / bg | ink / surface | ink / raised | ink / soft | text / soft | text-2 / soft | text-3 / soft | glyph / accent (3:1) |
+|---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Today | #5CB8FF | #5CB8FF | #5CB8FF / #000000 | #173146 | 9.76 | 10.53 | 11.24 | 9.76 | 7.90 | 5.27 | 6.24 | 13.43 | 12.03 | 8.82 | 9.76 |
+| Training | #B6F23E | #B6F23E | #B6F23E / #000000 | #364023 | 15.76 | 16.10 | 16.43 | 15.76 | 12.77 | 8.52 | 8.23 | 10.97 | 9.83 | 7.21 | 15.76 |
+| Diet | #FFA056 | #FFA056 | #FFA056 / #000000 | #453121 | 10.41 | 11.20 | 11.79 | 10.41 | 8.44 | 5.63 | 6.08 | 12.25 | 10.98 | 8.05 | 10.41 |
+| To-Do | #FF7A7E | #FF7A7E | #FF7A7E / #000000 | #452325 | 8.34 | 9.09 | 9.80 | 8.34 | 6.75 | 4.51 | 5.48 | 13.81 | 12.38 | 9.08 | 8.34 |
+| Schedule | #A7AAFF | #A7AAFF | #A7AAFF / #000000 | #2B2D46 | 9.84 | 10.66 | 11.40 | 9.84 | 7.97 | 5.32 | 6.28 | 13.41 | 12.01 | 8.81 | 9.84 |
+| Grocery | #4AD968 | #4AD968 | #4AD968 / #000000 | #203D28 | 11.42 | 12.06 | 12.62 | 11.42 | 9.25 | 6.17 | 6.49 | 11.93 | 10.70 | 7.84 | 11.42 |
+| Budget | #FEDF43 | #FEDF43 | #FEDF43 / #000000 | #433C19 | 15.85 | 16.23 | 16.61 | 15.85 | 12.84 | 8.57 | 8.35 | 11.06 | 9.91 | 7.27 | 15.85 |
+| Skin | #FF8CC6 | #FF8CC6 | #FF8CC6 / #000000 | #452537 | 9.82 | 10.62 | 11.26 | 9.82 | 7.96 | 5.31 | 6.24 | 13.35 | 11.97 | 8.78 | 9.82 |
+| Chores | #EA8DFF | #EA8DFF | #EA8DFF / #000000 | #3E2044 | 9.75 | 10.50 | 11.25 | 9.75 | 7.90 | 5.27 | 6.52 | 14.05 | 12.59 | 9.23 | 9.75 |
+| Pledge | #54DFCB | #54DFCB | #54DFCB / #000000 | #173E3C | 12.79 | 13.34 | 13.89 | 12.79 | 10.37 | 6.91 | 7.14 | 11.73 | 10.51 | 7.71 | 12.79 |
+| Calendar | #A7AAFF | #A7AAFF | #A7AAFF / #000000 | #2B2D46 | 9.84 | 10.66 | 11.40 | 9.84 | 7.97 | 5.32 | 6.28 | 13.41 | 12.01 | 8.81 | 9.84 |
+| Clock | #6DD9FF | #6DD9FF | #6DD9FF / #000000 | #223D46 | 13.02 | 13.64 | 14.14 | 13.02 | 10.55 | 7.04 | 7.14 | 11.51 | 10.32 | 7.57 | 13.02 |
 
 ### Glass: text over the worst backdrop
 
-Text on glass (`ink`, `ink-2`) measured over pure black and pure white behind the tinted glass, for all 12 apps. Blur is ignored (it only helps).
+Text on glass (`ink`, `ink-2`) measured over pure black and pure white behind the glass (base: the surface colour). Blur is ignored (it only helps).
 
 | Theme | Tint used | Smallest tint that passes | Worst ratio | Where |
 |---|--:|--:|--:|---|
-| light | 86 % | 84 % | **4.82** | ink-2 on skin glass over #000000 |
-| dark | 88 % | 85 % | **5.08** | ink-2 on training glass over #FFFFFF |
+| Light theme (every app except Training) | 80 % | 66 % | **6.81** | ink-2 over #000000 |
+| Dark theme (Training) | 80 % | 73 % | **5.90** | ink-2 over #FFFFFF |
+| Light, Increase contrast | 95 % | 52 % | **15.20** | ink-2 over #000000 |
+| Dark, Increase contrast | 95 % | 64 % | **13.36** | ink-2 over #FFFFFF |
 <!-- contrast:end -->

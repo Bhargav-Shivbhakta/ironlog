@@ -25,10 +25,13 @@ Gutters by size: Compact 16, Medium 24, Expanded and Large 32 (`--layout-gutter`
 | `xs` | 6 | Small marks, chart bars |
 | `sm` | 8 | Row icon tiles, selected segment, small app mark |
 | `md` | 12 | Buttons, fields, segmented track, toasts, app mark |
-| `lg` | 16 | Cards, grouped lists, notices |
-| `xl` | 22 | Widgets, dialogs, paywall card |
-| `sheet` | 24 | Top corners of bottom sheets, inner corners of side sheets |
+| `lg` | 18 | Cards, inset grouped list sections, notices |
+| `xl` | 24 | Widgets, dialogs, paywall card, glass panels and menus |
+| `sheet` | 34 | Inset sheets (all corners) |
 | `full` | 999 | Chips, pills, avatars, toggles, status labels |
+
+**Concentric corners:** an inner shape's radius is the outer radius minus the padding between them (use the
+nearest token). Rows are at least 60 px (`--layout-row`); separators are 0.5 px hairlines (`--layout-hairline`).
 
 ## Elevation
 
@@ -51,7 +54,7 @@ In dark, raised things also use a lighter surface (`surface` → `raised`), beca
 | `motion-slow` | 320 | Ring and bar value changes, panel show and hide |
 | `motion-sheet` | 380 | Sheets entering |
 
-Easing: `ease-standard` `cubic-bezier(0.2, 0, 0, 1)` for most changes, `ease-enter` (fast start, gentle stop) for
+Easing: `ease-standard` `cubic-bezier(0.2, 0, 0, 1)` for most changes, `ease-enter` `cubic-bezier(0.32, 0.72, 0, 1)` (the soft stop of iOS sheets) for
 things arriving, `ease-exit` for things leaving (leaving is about 20 % faster than arriving).
 
 **Reduced motion** (`prefers-reduced-motion: reduce`): `--motion-distance` becomes 0, so nothing slides or
@@ -62,7 +65,8 @@ switches movement off everywhere.
 ## Touch targets
 
 - Every tappable thing is at least **44 × 44 px** (`--touch-min`, X-3). Buttons and fields are 48 tall
-  (`--control-height`); small buttons, chips, tabs, segments and icon buttons are 44.
+  (`--control-height`); small buttons, chips, tabs, segments and icon buttons are 44 (`--touch-min`). There is no
+  smaller control height (the old `control.height-s` 36 was removed).
 - Toggles draw a 32 px track inside a 52 × 44 box; list rows are at least 56 px tall and the whole row toggles.
 - Keep at least 8 px between separate targets.
 - Nothing works only on hover; hover is an extra.

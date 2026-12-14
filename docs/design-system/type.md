@@ -2,48 +2,45 @@
 
 ## Font
 
-| Role | Font | Licence | Why |
+| Device | Font | Licence | Why |
 |---|---|---|---|
-| Interface (Latin, Greek, Cyrillic, Vietnamese) | **Inter** (variable, weights 400–700) | SIL Open Font License 1.1 | Designed for screens; very readable at 13–17 px; tabular figures; close in feel to Apple's system font; already used across the current app, so nothing new to license. |
-| Other scripts (Devanagari, Arabic, Hebrew, Thai, CJK …) | the matching **Noto Sans** family | SIL Open Font License 1.1 | Google's Noto covers almost every script and is drawn to sit with Inter-like sans fonts. The Locale engine adds only the family a person's language needs. |
-| Fallback | `-apple-system`, `Segoe UI`, `Roboto`, `Helvetica Neue`, `Arial`, `sans-serif` | system fonts, nothing shipped | The page stays usable if the font hasn't loaded. |
-| Numbers in code or ids (rare) | `ui-monospace`, `SF Mono`, `Menlo`, `Consolas` | system | |
+| iPhone, iPad, Mac | **SF Pro**, the system font, through `-apple-system, BlinkMacSystemFont` | part of the operating system; nothing shipped | the owner wants the apps to blend into the system (revision 2). The system applies SF's own tracking at every size, as Apple's apps do. |
+| Android, Windows, Linux | **Inter** (variable, 400–700) | SIL Open Font License 1.1 | the closest free match to SF in shape and size, so the app looks the same everywhere; tabular figures |
+| Other scripts (Devanagari, Arabic, Hebrew, Thai, CJK …) | the matching **Noto Sans** family | SIL Open Font License 1.1 | covers almost every script; the Locale engine adds only the family a language needs |
+| Last fallback | `system-ui`, `Segoe UI`, `Roboto`, `Helvetica Neue`, `Arial`, `sans-serif` | system | |
 
-Stack: `Inter, "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`.
+Stack: `-apple-system, BlinkMacSystemFont, Inter, "Noto Sans", system-ui, "Segoe UI", Roboto, "Helvetica Neue",
+Arial, sans-serif`.
 
-**Production self-hosts the fonts** (woff2, subset, `font-display: swap`, cached for good) instead of loading them
-from Google Fonts: no third-party request per visit, which matters for EU privacy (THIRD-PARTY.md §2 notes a German
-court ruling on Google Fonts) and for offline use. The OFL lets us bundle the files; the licence text ships with
-them (G-1, add to THIRD-PARTY.md and `LICENSES/` in Phase 1). Manrope and the Barlow families used today are
-retired.
+`system-ui` comes **after** Inter on purpose: on Android and Windows `system-ui` is Roboto or Segoe UI, which look
+different, while the owner asked for the same look there. If the owner prefers each platform's own font, move
+`system-ui` up to third place (one line in `tokens.json`).
 
-The preview loads Inter from Google Fonts for convenience only. In the test sandbox Google Fonts is blocked; the
-preview was also checked with the fallback forced to Liberation Sans (the free metric twin of Arial and Helvetica)
-and nothing clipped or wrapped badly.
+**Production self-hosts Inter and Noto** (woff2, subset, `font-display: swap`): no third-party request (EU
+privacy, THIRD-PARTY.md §2) and offline use. Apple devices download nothing. Manrope and Barlow are retired.
 
-## Scale (phone sizes)
+In the test sandbox neither SF nor Google Fonts is available; pages rendered with a locally installed Inter, and
+were also checked with Liberation Sans (an Arial/Helvetica metric twin).
 
-| Style | Size / line | Weight | Use |
-|---|---|---|---|
-| `display` | 44 / 48 | 700 | The one big number on a hero card |
-| `title-l` | 30 / 36 | 700 | Large title of a landing page ("Today") |
-| `title-1` | 24 / 30 | 700 | Section page titles, paywall app name |
-| `title-2` | 20 / 26 | 600 | App bar title, card titles that lead a screen |
-| `title-3` | 18 / 24 | 600 | Sheet and dialog titles, empty-state title |
-| `headline` | 17 / 24 | 600 | Card titles, list section headers |
-| `body` | **17 / 24** | 400 | All running text and list-row titles (X-2) |
-| `callout` | 16 / 22 | 400 | Sidebar items, secondary paragraphs |
-| `subhead` | 15 / 20 | 500 | Field labels, meter labels, widget text |
-| `footnote` | 14 / 19 | 400 | Row subtitles, help text, errors |
-| `caption` | **13** / 18 | 500 | The smallest text anywhere: nav labels, timestamps, eyebrows |
-| `label` | 17 / 22 | 600 | Button text |
-| `label-s` | 15 / 20 | 600 | Small buttons, chips, segmented control, tabs |
+## Scale: Apple's default text styles
 
-At Expanded and Large three titles grow: `display` 52/56, `title-l` 34/40, `title-1` 26/32. Body stays 17 px at
-every size (readability is the owner's first rule).
+| Style | Size / line | Weight | Apple style | Use |
+|---|---|---|---|---|
+| `display` | 48 / 52 (56 at Expanded) | 700 | (none; like Fitness numbers) | the one big number in a ring or hero |
+| `title-l` | **34 / 41** | 700 | Large Title | the large title at the top of each screen |
+| `title-1` | 28 / 34 | 700 | Title 1 | paywall app name, big summary numbers |
+| `title-2` | 22 / 28 | 700 | Title 2 | section titles that lead a screen |
+| `title-3` | 20 / 25 | 600 | Title 3 | sheet and dialog titles |
+| `headline` | 17 / 22 | 600 | Headline | card titles, the compact nav-bar title |
+| `body` | **17 / 22** | 400 | Body | running text, list-row titles (X-2) |
+| `callout` | 16 / 21 | 400 | Callout | sidebar items, secondary paragraphs |
+| `subhead` | 15 / 20 | 400 | Subheadline | field labels, list section headers, meter labels |
+| `footnote` | 13 / 18 | 400 | Footnote | row subtitles, help text, errors |
+| `caption` | **13** / 18 | 500 | Caption 1 and 2 (12 and 11 at Apple) | the smallest text anywhere: tab labels, timestamps |
+| `label` / `label-s` | 17 / 22, 15 / 20 | 600 | (button text) | buttons; small buttons, chips, segments, tabs |
 
-Tracking is slightly negative and grows tighter with size (`-0.011em` at 17 px, `-0.022em` at 44 px), as Inter
-recommends.
+Apple's minimum is 11 pt; **ours is 13 px** (X-2), so Caption 1 and 2 are raised to 13. Tracking is left to the
+font (0), with a small tightening only on `display` and `title-l`.
 
 ## Larger text
 
@@ -64,5 +61,6 @@ setting and 200 % zoom also scale everything; layouts must hold at both (archite
   they wrap between words, never inside one (X-2).
 - App bar titles are single words or short phrases chosen to fit (writing.md); if one ever doesn't fit, it
   ends with an ellipsis and the full title is the screen's heading below.
-- Row subtitles may end with an ellipsis; the full text is one tap away. Body text never truncates.
+- Row subtitles wrap onto a second line; they never cut off data with an ellipsis (X-5). Body text never truncates.
+  Only widget item lines, whose full text is one tap away in the app, may end with an ellipsis.
 - Nothing is clipped by a fixed height (X-5): text containers grow.

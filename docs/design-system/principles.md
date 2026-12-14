@@ -1,13 +1,14 @@
 # Principles
 
 The standard is U-1: a finished product at the level of an Apple app. Calm, clear and consistent, and readable
-above all. Each principle says what to do when a choice comes up.
+above all. Since revision 2 the target is concrete: it should feel like Apple's own built-in apps
+([native-feel.md](native-feel.md)), without using any of Apple's proprietary assets. Each principle says what to do when a choice comes up.
 
 ## The ten principles
 
 | # | Principle | In practice |
 |--:|---|---|
-| 1 | **Content first, chrome second** | Neutrals carry the screen. Colour is the open app's accent and status, nothing else. No gradients, glows, wallpapers or glass behind content. |
+| 1 | **Content first, chrome second** | Neutrals carry the screen. Colour is the open app's accent and status, nothing else. Bars, sheets and popovers are glass that lets content show through softly; content itself is always solid. No gradients, glows or wallpapers. |
 | 2 | **One way to do each thing** | One button style per role, one card, one list row, one sheet. If a screen needs something new, the component is added to the system first (U-3), never drawn once. |
 | 3 | **Readable beats pretty** | 17 px body on the phone, nothing under 13 px, every text pair at least 4.5:1. Titles wrap between words, never inside one. Nothing clipped (X-1, X-2, X-5). |
 | 4 | **The open app owns the colour** | The accent of the open app tints its navigation, its main buttons and its selected states. A widget or a notice about another app uses that app's colour. |
