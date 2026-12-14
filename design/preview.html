@@ -139,7 +139,6 @@
   --touch-min: 44px;
   --touch-comfortable: 48px;
   --control-height: 48px;
-  --control-height-s: 36px;
   --control-icon: 24px;
   --control-icon-s: 20px;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -189,17 +188,18 @@
   --shadow-1: 0 1px 2px rgba(26, 25, 23, 0.06), 0 0 0 1px rgba(26, 25, 23, 0.04);
   --shadow-2: 0 6px 16px rgba(26, 25, 23, 0.08), 0 1px 3px rgba(26, 25, 23, 0.06);
   --shadow-3: 0 18px 44px rgba(26, 25, 23, 0.18), 0 4px 12px rgba(26, 25, 23, 0.08);
+  --glass-tint: 86%; --glass-highlight: rgba(255, 255, 255, 0.70); --glass-edge: rgba(26, 25, 23, 0.10); --glass-shadow: 0 8px 32px rgba(26, 25, 23, 0.12), 0 1px 2px rgba(26, 25, 23, 0.06);
   --app-today-accent: #2B5FD9; --app-today-on-accent: #FFFFFF; --app-today-ink: #2B5FD9; --app-today-soft: #EAEFFB; --app-today-hover: #2756C3; --app-today-pressed: #234EB2;
   --app-training-accent: #47710A; --app-training-on-accent: #FFFFFF; --app-training-ink: #47710A; --app-training-soft: #EDF1E6; --app-training-hover: #406609; --app-training-pressed: #3A5D08;
   --app-diet-accent: #BE3C1E; --app-diet-on-accent: #FFFFFF; --app-diet-ink: #BE3C1E; --app-diet-soft: #F8ECE8; --app-diet-hover: #AB361B; --app-diet-pressed: #9C3119;
   --app-todo-accent: #E0605F; --app-todo-on-accent: #1A1917; --app-todo-ink: #B3333A; --app-todo-soft: #FCEFEF; --app-todo-hover: #E3706F; --app-todo-pressed: #E67D7C;
   --app-schedule-accent: #5B4BDB; --app-schedule-on-accent: #FFFFFF; --app-schedule-ink: #5B4BDB; --app-schedule-soft: #EFEDFB; --app-schedule-hover: #5244C5; --app-schedule-pressed: #4B3EB4;
-  --app-grocery-accent: #B87F00; --app-grocery-on-accent: #1A1917; --app-grocery-ink: #8A5D00; --app-grocery-soft: #F8F2E6; --app-grocery-hover: #BF8C1A; --app-grocery-pressed: #C5962E;
-  --app-budget-accent: #0E7553; --app-budget-on-accent: #FFFFFF; --app-budget-ink: #0E7553; --app-budget-soft: #E7F1EE; --app-budget-hover: #0D694B; --app-budget-pressed: #0B6044;
+  --app-grocery-accent: #1E7B3E; --app-grocery-on-accent: #FFFFFF; --app-grocery-ink: #1E7B3E; --app-grocery-soft: #E8F2EC; --app-grocery-hover: #1B6F38; --app-grocery-pressed: #196533;
+  --app-budget-accent: #8F5F00; --app-budget-on-accent: #FFFFFF; --app-budget-ink: #8F5F00; --app-budget-soft: #F4EFE6; --app-budget-hover: #815600; --app-budget-pressed: #754E00;
   --app-skin-accent: #C2266E; --app-skin-on-accent: #FFFFFF; --app-skin-ink: #C2266E; --app-skin-soft: #F9E9F0; --app-skin-hover: #AF2263; --app-skin-pressed: #9F1F5A;
   --app-chores-accent: #8A3FD1; --app-chores-on-accent: #FFFFFF; --app-chores-ink: #8A3FD1; --app-chores-soft: #F3ECFA; --app-chores-hover: #7C39BC; --app-chores-pressed: #7134AB;
-  --app-pledge-accent: #A8309B; --app-pledge-on-accent: #FFFFFF; --app-pledge-ink: #A8309B; --app-pledge-soft: #F6EAF5; --app-pledge-hover: #972B8C; --app-pledge-pressed: #8A277F;
-  --app-calendar-accent: #0B7169; --app-calendar-on-accent: #FFFFFF; --app-calendar-ink: #0B7169; --app-calendar-soft: #E7F1F0; --app-calendar-hover: #0A665E; --app-calendar-pressed: #095D56;
+  --app-pledge-accent: #4A5872; --app-pledge-on-accent: #FFFFFF; --app-pledge-ink: #4A5872; --app-pledge-soft: #EDEEF1; --app-pledge-hover: #434F67; --app-pledge-pressed: #3D485D;
+  --app-calendar-accent: #5B4BDB; --app-calendar-on-accent: #FFFFFF; --app-calendar-ink: #5B4BDB; --app-calendar-soft: #EFEDFB; --app-calendar-hover: #5244C5; --app-calendar-pressed: #4B3EB4;
   --app-clock-accent: #086B9A; --app-clock-on-accent: #FFFFFF; --app-clock-ink: #086B9A; --app-clock-soft: #E6F0F5; --app-clock-hover: #07608B; --app-clock-pressed: #07587E;
 }
 [data-theme="dark"] {
@@ -231,22 +231,24 @@
   --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.06);
   --shadow-2: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
   --shadow-3: 0 20px 48px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --glass-tint: 88%; --glass-highlight: rgba(255, 255, 255, 0.10); --glass-edge: rgba(0, 0, 0, 0.50); --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
   --app-today-accent: #799AE7; --app-today-on-accent: #0B0C0F; --app-today-ink: #799AE7; --app-today-soft: #262D3D; --app-today-hover: #86A4E9; --app-today-pressed: #91ACEB;
   --app-training-accent: #C6F24E; --app-training-on-accent: #0B0C0F; --app-training-ink: #C6F24E; --app-training-soft: #313A24; --app-training-hover: #CCF360; --app-training-pressed: #D0F46E;
   --app-diet-accent: #D78674; --app-diet-on-accent: #0B0C0F; --app-diet-ink: #D78674; --app-diet-soft: #352A2B; --app-diet-hover: #DB9282; --app-diet-pressed: #DE9C8D;
   --app-todo-accent: #E67D7C; --app-todo-on-accent: #0B0C0F; --app-todo-ink: #E67D7C; --app-todo-soft: #37282C; --app-todo-hover: #E88A89; --app-todo-pressed: #EB9494;
   --app-schedule-accent: #9B91E9; --app-schedule-on-accent: #0B0C0F; --app-schedule-ink: #9B91E9; --app-schedule-soft: #2B2B3E; --app-schedule-hover: #A59CEB; --app-schedule-pressed: #ADA5ED;
-  --app-grocery-accent: #C4952B; --app-grocery-on-accent: #0B0C0F; --app-grocery-ink: #C4952B; --app-grocery-soft: #322C1F; --app-grocery-hover: #CAA040; --app-grocery-pressed: #CFA851;
-  --app-budget-accent: #67A893; --app-budget-on-accent: #0B0C0F; --app-budget-ink: #67A893; --app-budget-soft: #232F30; --app-budget-hover: #76B19E; --app-budget-pressed: #82B8A6;
+  --app-grocery-accent: #6BA880; --app-grocery-on-accent: #0B0C0F; --app-grocery-ink: #6BA880; --app-grocery-soft: #242F2D; --app-grocery-hover: #7AB18D; --app-grocery-pressed: #86B897;
+  --app-budget-accent: #B69759; --app-budget-on-accent: #0B0C0F; --app-budget-ink: #B69759; --app-budget-soft: #302C27; --app-budget-hover: #BDA16A; --app-budget-pressed: #C3AA77;
   --app-skin-accent: #DB7FA9; --app-skin-on-accent: #0B0C0F; --app-skin-ink: #DB7FA9; --app-skin-soft: #362833; --app-skin-hover: #DF8CB2; --app-skin-pressed: #E196B8;
   --app-chores-accent: #B688E2; --app-chores-on-accent: #0B0C0F; --app-chores-ink: #B688E2; --app-chores-soft: #302A3D; --app-chores-hover: #BD94E5; --app-chores-pressed: #C39DE7;
-  --app-pledge-accent: #CB83C3; --app-pledge-on-accent: #0B0C0F; --app-pledge-ink: #CB83C3; --app-pledge-soft: #332938; --app-pledge-hover: #D08FC9; --app-pledge-pressed: #D499CE;
-  --app-calendar-accent: #68A7A2; --app-calendar-on-accent: #0B0C0F; --app-calendar-ink: #68A7A2; --app-calendar-soft: #232F32; --app-calendar-hover: #77B0AB; --app-calendar-pressed: #83B7B3;
+  --app-pledge-accent: #949CAC; --app-pledge-on-accent: #0B0C0F; --app-pledge-ink: #949CAC; --app-pledge-soft: #2A2D34; --app-pledge-hover: #9FA6B4; --app-pledge-pressed: #A7AEBB;
+  --app-calendar-accent: #9B91E9; --app-calendar-on-accent: #0B0C0F; --app-calendar-ink: #9B91E9; --app-calendar-soft: #2B2B3E; --app-calendar-hover: #A59CEB; --app-calendar-pressed: #ADA5ED;
   --app-clock-accent: #66A3C0; --app-clock-on-accent: #0B0C0F; --app-clock-ink: #66A3C0; --app-clock-soft: #232E37; --app-clock-hover: #75ACC6; --app-clock-pressed: #82B4CB;
 }
 :root, [data-size="compact"] {
   --layout-gutter: 16px;
   --layout-app-bar: 56px;
+  --glass-filter: saturate(1.8) blur(20px);
   --grid-columns: 4;
   --grid-gap: 12px;
   --type-display-size: calc(2.75rem * var(--text-scale));
@@ -259,12 +261,14 @@
 [data-size="medium"] {
   --layout-gutter: 24px;
   --layout-app-bar: 64px;
+  --glass-filter: saturate(1.8) blur(28px);
   --grid-columns: 8;
   --grid-gap: 16px;
 }
 [data-size="expanded"] {
   --layout-gutter: 32px;
   --layout-app-bar: 64px;
+  --glass-filter: saturate(1.8) blur(28px);
   --grid-columns: 12;
   --grid-gap: 16px;
   --type-display-size: calc(3.25rem * var(--text-scale));
@@ -277,6 +281,7 @@
 [data-size="large"] {
   --layout-gutter: 32px;
   --layout-app-bar: 64px;
+  --glass-filter: saturate(1.8) blur(28px);
   --grid-columns: 12;
   --grid-gap: 20px;
   --type-display-size: calc(3.25rem * var(--text-scale));
@@ -312,6 +317,14 @@
     --motion-distance: 0;
   }
 }
+/* glass falls back to the solid tint: no backdrop-filter, Reduce transparency, or the in-app setting */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, [data-theme], [data-size] { --glass-tint: 100%; --glass-filter: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root, [data-theme], [data-size] { --glass-tint: 100%; --glass-filter: none; }
+}
+[data-transparency="reduce"], [data-transparency="reduce"] [data-theme], [data-transparency="reduce"] [data-size] { --glass-tint: 100%; --glass-filter: none; }
 /* tokens:end */
 
 /* ---------- base ---------- */
@@ -431,7 +444,7 @@ a{color:var(--color-accent-ink)}
 .row-lead--done{background:var(--color-success-soft);color:var(--color-success)}
 .row-text{display:grid;min-width:0;flex:1}
 .row-title{font-size:var(--type-body-size);line-height:var(--type-body-line)}
-.row-sub{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-sub{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2);overflow-wrap:anywhere}
 .row-trail{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);color:var(--color-ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .row .chev{color:var(--color-ink-3)}
 .status{display:inline-flex;align-items:center;gap:var(--space-1);font-size:var(--type-caption-size);line-height:var(--type-caption-line);font-weight:var(--font-weight-semibold);padding:var(--space-half) var(--space-2);border-radius:var(--radius-full);white-space:nowrap}
@@ -447,7 +460,7 @@ a{color:var(--color-accent-ink)}
 .tabs [role="tab"][aria-selected="true"]{color:var(--color-accent-ink)}
 .tabs [role="tab"][aria-selected="true"]::after{content:"";position:absolute;inset-inline:var(--space-3);bottom:-1px;height:3px;border-radius:var(--radius-full);background:var(--color-accent)}
 
-.sheet{background:var(--color-raised);box-shadow:var(--shadow-3);display:flex;flex-direction:column;color:var(--color-ink);max-height:100%}
+.sheet{background:color-mix(in srgb,var(--color-accent-soft) var(--glass-tint),transparent);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);box-shadow:inset 0 1px 0 var(--glass-highlight),0 0 0 1px var(--glass-edge),var(--shadow-3);display:flex;flex-direction:column;color:var(--color-ink);max-height:100%}
 .sheet--bottom{border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;padding-bottom:var(--safe-bottom)}
 .sheet--side{border-start-start-radius:var(--radius-sheet);border-end-start-radius:var(--radius-sheet);height:100%}
 .sheet-grab{width:36px;height:5px;border-radius:var(--radius-full);background:var(--color-line-strong);margin:var(--space-2) auto 0;flex:none}
@@ -518,8 +531,8 @@ dialog.dialog::backdrop{background:var(--color-scrim)}
 /* widget frame (L-8, W-1) */
 .wgrid-wrap{container-type:inline-size;container-name:wgrid}
 .wgrid{--cols:4;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:calc((100cqi - (var(--cols) - 1) * var(--grid-gap)) / var(--cols));grid-auto-flow:dense;gap:var(--grid-gap)}
-@container wgrid (min-width:600px){.wgrid{--cols:8}}
-@container wgrid (min-width:1024px){.wgrid{--cols:12}}
+@container wgrid (min-width:700px){.wgrid{--cols:8}}
+@container wgrid (min-width:1100px){.wgrid{--cols:12}}
 .widget{grid-column:span var(--w-cols);grid-row:span var(--w-rows);background:var(--color-surface);border-radius:var(--radius-xl);box-shadow:var(--shadow-1);padding:var(--space-half) var(--space-4) var(--space-4);display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;color:var(--color-ink);container-type:size}
 .widget--S{--w-cols:var(--widget-S-cols);--w-rows:var(--widget-S-rows)}
 .widget--M{--w-cols:var(--widget-M-cols);--w-rows:var(--widget-M-rows)}
@@ -545,19 +558,41 @@ dialog.dialog::backdrop{background:var(--color-scrim)}
 .glasses{flex-wrap:nowrap}.glasses i{flex:1;height:10px;border-radius:var(--radius-full);background:var(--color-accent-soft);box-shadow:inset 0 0 0 1px var(--color-accent)}
 .glasses i.on{background:var(--color-accent)}
 
+/* ---------- glass material (chrome only; content stays solid) ---------- */
+.glass{color:var(--color-ink);background:color-mix(in srgb,var(--color-accent-soft) var(--glass-tint),transparent);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter)}
+.glass-bar{box-shadow:inset 0 1px 0 var(--glass-highlight)}
+.glass-float{border-radius:var(--radius-xl);box-shadow:inset 0 1px 0 var(--glass-highlight),0 0 0 1px var(--glass-edge),var(--glass-shadow)}
+.shell[data-overlay] .glass-bar,.shell[data-overlay] .nav-side{--glass-tint:100%;--glass-filter:none}
+.popover{min-width:220px;max-width:280px;padding:var(--space-1);display:grid}
+.popover button{appearance:none;border:0;background:transparent;display:flex;align-items:center;gap:var(--space-3);min-height:var(--touch-min);padding:0 var(--space-3);border-radius:var(--radius-md);color:var(--color-ink);font-size:var(--type-body-size);cursor:pointer;text-align:start}
+.popover button .icon{color:var(--color-ink-2)}
+.popover button:hover{background:var(--color-raised)}
+.popover hr{border:0;border-top:1px solid var(--glass-edge);margin:var(--space-1) var(--space-2)}
+.stress{position:relative;border-radius:var(--radius-xl);overflow:hidden;min-height:260px;background:repeating-linear-gradient(115deg,var(--color-neutral-950) 0 26px,var(--color-neutral-0) 26px 52px,var(--color-accent) 52px 78px,var(--color-neutral-600) 78px 104px);display:grid;align-content:space-between;padding:var(--space-4);gap:var(--space-4)}
+.stress .glass-float{padding:var(--space-3) var(--space-4);display:flex;align-items:center;gap:var(--space-3);border-radius:var(--radius-lg)}
+.stress .glass-float span{flex:1}
+.stress .popover{display:grid;padding:var(--space-1);gap:0}
+.dock{position:absolute;inset-inline:0;bottom:calc(var(--layout-bottom-bar) + var(--safe-bottom) + var(--space-1) + 1px);display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-2) var(--space-2) var(--layout-gutter);border-top:1px solid var(--glass-edge);z-index:var(--z-nav)}
+.dock>span{flex:1;display:grid;min-width:0}
+.frame-scrim{position:absolute;inset:0;background:var(--color-scrim);z-index:var(--z-sheet)}
+.shell>.sheet{position:absolute;z-index:var(--z-sheet)}
+.shell>.sheet--bottom{inset-inline:0;bottom:0}
+.shell>.sheet--side{top:var(--space-2);bottom:var(--space-2);inset-inline-end:var(--space-2);width:var(--layout-sheet-side);border-radius:var(--radius-sheet)}
+
 /* ---------- app shell (container queries: L-2, L-4) ---------- */
 .shell{container-type:inline-size;container-name:shell;width:100%;height:100%;background:var(--color-bg);color:var(--color-ink);position:relative;overflow:hidden}
 .shell-grid{display:grid;grid-template-columns:1fr;height:100%}
 .nav-side{display:none}
-.shell-main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
+.shell-main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;position:relative}
+.topbar{position:absolute;top:0;inset-inline:0;z-index:var(--z-nav);border-bottom:1px solid var(--glass-edge)}
 .statusbar{height:var(--safe-top);display:flex;align-items:flex-end;justify-content:space-between;padding:0 28px 6px;font-size:var(--type-subhead-size);font-weight:var(--font-weight-semibold);flex:none}
 .appbar{display:flex;align-items:center;gap:var(--space-1);min-height:var(--layout-app-bar);padding:0 var(--space-2) 0 var(--layout-gutter);flex:none}
 .appbar-title{flex:1;min-width:0;display:grid}
 .appbar-title h2{font-size:var(--type-title-2-size);line-height:var(--type-title-2-line);font-weight:var(--font-weight-bold);letter-spacing:var(--type-title-2-tracking);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .appbar-title p{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2);white-space:nowrap}
-.content{flex:1;overflow:auto;padding:var(--space-2) var(--layout-gutter) calc(var(--layout-bottom-bar) + var(--safe-bottom) + var(--space-6))}
+.content{flex:1;overflow:auto;padding:calc(var(--safe-top) + var(--layout-app-bar) + var(--space-3)) var(--layout-gutter) calc(var(--layout-bottom-bar) + var(--safe-bottom) + var(--space-6))}
 .panel{display:none}
-.navbar{position:absolute;inset-inline:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--color-accent-soft);border-top:1px solid var(--color-line);padding:var(--space-1) var(--space-2) var(--safe-bottom);z-index:var(--z-nav)}
+.navbar{position:absolute;inset-inline:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--glass-edge);padding:var(--space-1) var(--space-2) var(--safe-bottom);z-index:var(--z-nav)}
 .navbar a,.nav-side a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-half);min-height:56px;color:var(--color-ink-2);text-decoration:none;font-size:var(--type-caption-size);line-height:var(--type-caption-line);font-weight:var(--font-weight-semibold);border-radius:var(--radius-md)}
 .nav-pill{width:56px;height:32px;border-radius:var(--radius-full);display:grid;place-items:center;transition:background-color var(--motion-base) var(--ease-standard)}
 .navbar a[aria-current="page"],.nav-side a[aria-current="page"]{color:var(--color-accent-ink)}
@@ -575,19 +610,20 @@ dialog.dialog::backdrop{background:var(--color-scrim)}
 .lt p{color:var(--color-ink-2);font-size:var(--type-subhead-size)}
 
 @container shell (min-width:600px){
-  .shell-grid{grid-template-columns:var(--layout-rail) minmax(0,1fr)}
+  .shell-grid{grid-template-columns:calc(var(--layout-rail) + var(--space-2)) minmax(0,1fr)}
   .navbar{display:none}
-  .nav-side{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);padding:var(--space-4) var(--space-1);background:var(--color-accent-soft);border-inline-end:1px solid var(--color-line);overflow:auto}
+  .nav-side{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);padding:var(--space-4) var(--space-1);margin:var(--space-2) 0 var(--space-2) var(--space-2);overflow:auto;position:relative;z-index:var(--z-nav)}
   .nav-side a{width:76px}
   .nav-side .app-mark{margin-bottom:var(--space-3)}
   .nav-side .side-foot{margin-top:auto}
   .content{padding-bottom:var(--space-8)}
   .who-name{display:inline}
+  .dock{bottom:var(--space-3);inset-inline:var(--space-3);border-radius:var(--radius-xl);border:0}
   .landing{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hero hero" "next water" "quick meals" "notice meals"}
   .hero .ring{--ring:168px}
 }
 @container shell (min-width:1024px){
-  .shell-grid{grid-template-columns:var(--layout-sidebar) minmax(0,1fr) auto}
+  .shell-grid{grid-template-columns:calc(var(--layout-sidebar) + var(--space-2)) minmax(0,1fr) auto}
   .nav-side{align-items:stretch;padding:var(--space-4) var(--space-3)}
   .nav-side a{width:auto;flex-direction:row;justify-content:flex-start;gap:var(--space-3);min-height:var(--touch-min);padding:0 var(--space-2);font-size:var(--type-callout-size);line-height:var(--type-callout-line);font-weight:var(--font-weight-medium);color:var(--color-ink)}
   .nav-side a .nav-pill{width:auto;height:auto;background:none!important;box-shadow:none!important;color:var(--color-ink-2)}
@@ -599,13 +635,15 @@ dialog.dialog::backdrop{background:var(--color-scrim)}
   .side-head b{font-size:var(--type-title-3-size);line-height:var(--type-title-3-line)}
   .side-label{padding:var(--space-4) var(--space-2) var(--space-1);font-size:var(--type-caption-size);color:var(--color-ink-2);font-weight:var(--font-weight-semibold)}
   .nav-side .app-mark{margin:0}
-  .panel{display:flex;flex-direction:column;gap:var(--space-3);width:var(--layout-right-panel);padding:var(--space-4) var(--layout-gutter) var(--space-6) 0;overflow:auto}
+  .panel{display:flex;flex-direction:column;gap:var(--space-3);width:var(--layout-right-panel);padding:calc(var(--layout-app-bar) + var(--space-3)) var(--layout-gutter) var(--space-6) 0;overflow:auto}
+  .shell-grid>.shell-main .topbar{inset-inline-end:calc(var(--layout-right-panel) * -1)}
+  .shell[data-panel="hidden"] .shell-main .topbar{inset-inline-end:0}
+
   .shell[data-panel="hidden"] .panel{display:none}
   .panel-toggle{display:inline-grid}
   .landing{grid-template-areas:"hero hero" "next water" "quick quick" "meals meals"}
   .shell:not([data-panel="hidden"]) .a-notice{display:none}
   .shell[data-panel="hidden"] .landing{grid-template-areas:"hero hero" "next water" "quick meals" "notice meals"}
-  .appbar{padding-top:var(--space-2)}
   .appbar-title h2{font-size:var(--type-title-1-size);line-height:var(--type-title-1-line)}
 }
 .side-head,.side-label{display:none}
@@ -775,10 +813,11 @@ dialog.dialog::backdrop{background:var(--color-scrim)}
     <p>One calm system for every app: the same type, spacing, components and layouts, with one accent colour per app. Every app is light except Training, which uses the same system in its dark theme. All sample content is made up.</p>
     <div class="pv-row">
       <label class="toggle-row" style="min-width:260px"><span>Larger text (18 px body)</span><input type="checkbox" class="toggle" role="switch" id="larger"></label>
+      <label class="toggle-row" style="min-width:260px"><span>Reduce transparency</span><input type="checkbox" class="toggle" role="switch" id="reduce-t"></label>
     </div>
   </header>
   <nav class="pv-toc" aria-label="Sections">
-    <a class="chip" href="#colour">Colour</a><a class="chip" href="#type">Type</a><a class="chip" href="#foundations">Space, shape, motion</a><a class="chip" href="#components">Components</a><a class="chip" href="#layout">Four sizes</a><a class="chip" href="#diet">Diet landing</a><a class="chip" href="#training">Training (dark)</a><a class="chip" href="#today">Today widgets</a><a class="chip" href="#paywall">Paywall</a>
+    <a class="chip" href="#colour">Colour</a><a class="chip" href="#type">Type</a><a class="chip" href="#foundations">Space, shape, motion</a><a class="chip" href="#glass">Glass</a><a class="chip" href="#components">Components</a><a class="chip" href="#layout">Four sizes</a><a class="chip" href="#diet">Diet landing</a><a class="chip" href="#training">Training (dark)</a><a class="chip" href="#today">Today widgets</a><a class="chip" href="#paywall">Paywall</a>
   </nav>
 
   <!-- ===== Colour ===== -->
@@ -813,6 +852,31 @@ dialog.dialog::backdrop{background:var(--color-scrim)}
       <div class="pv-box"><h4>Elevation</h4><div class="pv-row"><div class="elev" style="box-shadow:var(--shadow-0);outline:1px solid var(--color-line)">0 · flat</div><div class="elev" style="box-shadow:var(--shadow-1)">1 · card</div><div class="elev" style="box-shadow:var(--shadow-2)">2 · menu, toast</div><div class="elev" style="box-shadow:var(--shadow-3)">3 · sheet, dialog</div></div></div>
       <div class="pv-box"><h4>Motion</h4><div class="pv-row"><div class="motion-track" id="mtrack"><span class="motion-dot"></span></div><button class="btn btn--secondary btn--s" id="mplay"><svg class="icon icon--s" aria-hidden="true"><use href="#i-play"/></svg>Play</button></div><p class="pv-note">Standard 220 ms, sheets 380 ms, gentle ease-out. <span id="rm-note"></span></p></div>
     </div>
+  </section>
+
+  <!-- ===== Glass ===== -->
+  <section class="pv-sec" id="glass" aria-labelledby="h-glass">
+    <header><h2 class="t-title-1" id="h-glass">Glass</h2><p>A translucent, blurred material for the chrome only: app bar, bottom bar, rail, sidebar, sheets, popovers and docked controls. It takes the open app's tint. Cards and lists stay solid so reading is never harmed. Turn on Reduce transparency at the top to see the solid version.</p></header>
+    <div class="pv-grid">
+      <div class="pv-box"><h4>Worst case behind the glass</h4>
+        <div class="stress" data-app="diet">
+          <div class="glass glass-float"><svg class="icon" aria-hidden="true"><use href="#i-apple"/></svg><span><b>Diet</b><br><span class="ink-2 t-footnote">Body and secondary text on glass</span></span></div>
+          <div class="glass glass-float" data-theme="dark" data-app="training"><svg class="icon" aria-hidden="true"><use href="#i-dumbbell"/></svg><span><b>Training</b><br><span class="ink-2 t-footnote">Dark glass, same rule</span></span></div>
+        </div>
+        <p class="pv-note">The tint is strong enough (light 86 %, dark 88 %) that text passes 4.5:1 even over pure black or pure white, so it passes over any content. The build checks this for all 12 apps.</p>
+      </div>
+      <div class="pv-box"><h4>Popover</h4>
+        <div class="stress" data-app="diet" style="min-height:220px;align-content:start;justify-items:end">
+          <div class="glass glass-float popover" role="menu" aria-label="Meal options"><button role="menuitem"><svg class="icon icon--s" aria-hidden="true"><use href="#i-pencil"/></svg>Edit amounts</button><button role="menuitem"><svg class="icon icon--s" aria-hidden="true"><use href="#i-repeat"/></svg>Replace</button><button role="menuitem"><svg class="icon icon--s" aria-hidden="true"><use href="#i-star"/></svg>Show as one-tap</button><hr><button role="menuitem"><svg class="icon icon--s" aria-hidden="true"><use href="#i-trash-2"/></svg>Remove</button></div>
+        </div>
+        <p class="pv-note">Only body and secondary text sit on glass. Coloured text, status and small grey captions go on a solid pill, chip or field.</p>
+      </div>
+    </div>
+    <h3 class="pv-h3">Light: bars over scrolling content, and a sheet</h3>
+    <div class="frames" id="glass-l"></div>
+    <div class="frames" id="glass-x"></div>
+    <h3 class="pv-h3">Training: dark glass</h3>
+    <div class="frames" id="glass-d"></div>
   </section>
 
   <!-- ===== Components ===== -->
@@ -925,6 +989,8 @@ dialog.dialog::backdrop{background:var(--color-scrim)}
   <section class="pv-sec" id="today" aria-labelledby="h-today">
     <header><h2 class="t-title-1" id="h-today">Today: the widget grid</h2><p>Small 2 × 2, medium 4 × 2, large 4 × 4 cells. Each widget shows more as it grows, and opens its app from the header. Budget is shown as not owned.</p></header>
     <div class="frames" id="today-frames"></div>
+    <div class="frames" id="today-frames-2"></div>
+    <p class="pv-note">Open question: the grid picks its columns from its own width (4 under 700 px, 8 from 700, 12 from 1100), so cells never get too small. With the right panel open on a 1280 laptop that means 4 large columns; rule L-8 says 12 at Expanded.</p>
   </section>
 
   <!-- ===== Paywall ===== -->
@@ -1014,6 +1080,8 @@ accCard(APPS[1],$('#acc-dark'));
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;$('#rm-note').textContent=rm?'Your device asks for reduced motion, so things fade instead of moving.':'With reduced motion on, things fade instead of moving.';
   $('#mplay').addEventListener('click',function(){$('#mtrack').classList.toggle('go')});})();
 
+/* reduce transparency (the in-app setting; the system setting works through prefers-reduced-transparency) */
+$('#reduce-t').addEventListener('change',function(e){if(e.target.checked)document.documentElement.setAttribute('data-transparency','reduce');else document.documentElement.removeAttribute('data-transparency')});
 /* larger text */
 $('#larger').addEventListener('change',function(e){document.documentElement.setAttribute('data-text-size',e.target.checked?'large':'default');setTimeout(function(){window.__fillType();layoutFrames()},60)});
 
@@ -1027,7 +1095,7 @@ $('#rings').innerHTML=ring(.62,120,12,'760','kcal left')+ring(.4,88,9,'40%','wat
 
 /* nav demo: bottom bars in four app colours */
 (function(){var demo=[['today','light',[['house','Today'],['chart-column','Insights'],['pencil','Notes'],['layout-grid','Apps'],['ellipsis','More']]],['diet','light',[['sun','Today'],['utensils','Meals'],['cooking-pot','Cook'],['chart-column','Progress'],['ellipsis','More']]],['training','dark',[['dumbbell','Today'],['list-checks','Plan'],['history','History'],['chart-column','Progress'],['ellipsis','More']]],['budget','light',[['wallet','Month'],['list-checks','Spending'],['users','Shared'],['chart-column','Reports'],['ellipsis','More']]]];
-  var h='';demo.forEach(function(d){h+='<div data-app="'+d[0]+'" data-theme="'+d[1]+'" style="position:relative;height:72px;border-radius:var(--radius-lg);overflow:hidden;background:var(--color-bg);box-shadow:var(--shadow-1)"><nav class="navbar" aria-label="'+d[0]+' navigation" style="--safe-bottom:0px">'+d[2].map(function(t,i){return '<a href="#components"'+(i===0?' aria-current="page"':'')+'><span class="nav-pill">'+ic(t[0])+'</span><span class="nav-label">'+t[1]+'</span></a>'}).join('')+'</nav></div>'});$('#nav-demo').innerHTML=h})();
+  var h='';demo.forEach(function(d){h+='<div data-app="'+d[0]+'" data-theme="'+d[1]+'" style="position:relative;height:72px;border-radius:var(--radius-lg);overflow:hidden;background:var(--color-bg);box-shadow:var(--shadow-1)"><nav class="navbar glass glass-bar" aria-label="'+d[0]+' navigation" style="--safe-bottom:0px">'+d[2].map(function(t,i){return '<a href="#components"'+(i===0?' aria-current="page"':'')+'><span class="nav-pill">'+ic(t[0])+'</span><span class="nav-label">'+t[1]+'</span></a>'}).join('')+'</nav></div>'});$('#nav-demo').innerHTML=h})();
 
 /* ---------- Diet landing ---------- */
 function who(label){return '<div class="seg who" role="radiogroup" aria-label="'+label+'"><button role="radio" aria-checked="true" aria-label="Me"><span class="avatar" aria-hidden="true">A</span><span class="who-name">Me</span></button><button role="radio" aria-checked="false" aria-label="Sam"><span class="avatar avatar--2" aria-hidden="true">S</span><span class="who-name">Sam</span></button></div>'}
@@ -1036,14 +1104,14 @@ function dietShell(){
   var side=[['sun','Today'],['utensils','Meals'],['cooking-pot','Cook','rail-only'],['cooking-pot','Cook together','side-only'],['chef-hat','Recipes','side-only'],['package','Pantry'],['chart-column','Progress'],['history','History','side-only'],['target','Goals and settings','side-only'],['ellipsis','More','rail-only']];
   var meals=[['check','Breakfast','Oats, milk and berries','480','8:00','done'],['check','Lunch','Lentil soup, rice and salad','620','1:00 pm','done'],['check','Snack','Apple and peanut butter','140','4:00 pm','done'],['utensils','Dinner','Tofu stir-fry and rice','560','7:30 pm','next']];
   return '<div class="shell" data-app="diet"><div class="shell-grid">'+
-  '<nav class="nav-side" aria-label="Diet">'+
+  '<nav class="nav-side glass glass-float" aria-label="Diet">'+
     '<div class="side-head"><span class="app-mark">'+ic('apple')+'</span><b>Diet</b></div><span class="app-mark rail-only" aria-hidden="true">'+ic('apple')+'</span>'+
     navLinks(side,0)+
-    '<p class="side-label">Other apps</p><a href="#diet" class="side-only" data-app="grocery"><span class="nav-pill" style="color:var(--color-accent-ink)">'+ic('shopping-basket')+'</span>Grocery</a><a href="#diet" class="side-only" data-app="training"><span class="nav-pill" style="color:var(--color-accent-ink)">'+ic('dumbbell')+'</span>Training</a>'+
+    '<p class="side-label">Other apps</p><a href="#diet" class="side-only" data-app="grocery"><span class="nav-pill" style="color:var(--color-accent-ink)">'+ic('shopping-basket')+'</span>Grocery</a><a href="#diet" class="side-only" data-app="training"><span class="nav-pill" style="color:var(--color-accent-ink)">'+ic('dumbbell')+'</span>Training</a><a href="#diet" class="side-only" data-app="skin"><span class="nav-pill" style="color:var(--color-accent-ink)">'+ic('sparkles')+'</span>Skin</a>'+
   '</nav>'+
-  '<div class="shell-main"><div class="statusbar"><span>4:05</span><span></span></div>'+
+  '<div class="shell-main"><div class="topbar glass glass-bar"><div class="statusbar"><span>4:05</span><span></span></div>'+
     '<header class="appbar"><div class="appbar-title"><h2>Today</h2><p>Monday 14 December</p></div>'+who('Whose diary')+
-    '<button class="icon-btn" aria-label="Search food">'+ic('search')+'</button><button class="icon-btn panel-toggle" aria-pressed="true" aria-label="Show side panel">'+ic('panel-right')+'</button></header>'+
+    '<button class="icon-btn" aria-label="Search food">'+ic('search')+'</button><button class="icon-btn panel-toggle" aria-pressed="true" aria-label="Show side panel">'+ic('panel-right')+'</button></header></div>'+
     '<main class="content"><div class="landing">'+
       '<section class="card a-hero" aria-label="Calories and macros"><div class="hero">'+ring(.62,132,14,'760','kcal left')+'<div class="macros">'+
         '<div class="meter"><div class="meter-top"><b>Eaten</b><span>1,240 of 2,000 kcal</span></div></div>'+
@@ -1061,21 +1129,21 @@ function dietShell(){
     '<section class="card"><h3 class="card-title" style="margin-bottom:var(--space-3)">Last 7 days</h3><div style="display:flex;align-items:flex-end;gap:var(--space-2);height:96px" role="img" aria-label="Calories, last 7 days">'+[86,94,70,98,90,82,62].map(function(v,i){return '<div style="flex:1;display:grid;gap:var(--space-1);justify-items:center"><span style="display:block;width:100%;height:'+Math.round(v*0.7)+'px;border-radius:var(--radius-xs);background:'+(i===6?'var(--color-accent)':'var(--color-accent-soft)')+';box-shadow:inset 0 0 0 1px var(--color-accent)"></span><span class="t-caption '+(i===6?'accent-ink':'ink-2')+'">'+'TWTFSSM'[i]+'</span></div>'}).join('')+'</div></section>'+
     '<aside class="notice" data-app="grocery">'+ic('shopping-basket')+'<div class="notice-text"><p class="notice-title">Shopping list (basic)</p><p>Grocery adds stock levels, stores and price history.</p></div></aside>'+
   '</aside></div>'+
-  '<nav class="navbar" aria-label="Diet">'+navLinks([['sun','Today'],['utensils','Meals'],['cooking-pot','Cook'],['chart-column','Progress'],['ellipsis','More']],0)+'</nav></div>';
+  '<nav class="navbar glass glass-bar" aria-label="Diet">'+navLinks([['sun','Today'],['utensils','Meals'],['cooking-pot','Cook'],['chart-column','Progress'],['ellipsis','More']],0)+'</nav></div>';
 }
 
 /* ---------- Training (dark) ---------- */
 function trainShell(){
   var ex=[['Bench press','4 × 8 · 60 kg','2 of 4 sets','next'],['Overhead press','3 × 10 · 35 kg','Not started','plan'],['Incline dumbbell press','3 × 12 · 22 kg','Not started','plan'],['Cable fly','3 × 15 · 15 kg','Not started','plan'],['Triceps pushdown','3 × 12 · 25 kg','Not started','plan']];
-  return '<div class="shell" data-app="training"><div class="shell-grid"><nav class="nav-side" aria-label="Training"><span class="app-mark rail-only" aria-hidden="true">'+ic('dumbbell')+'</span>'+navLinks([['dumbbell','Today'],['list-checks','Plan'],['history','History'],['chart-column','Progress'],['ellipsis','More']],0)+'</nav>'+
-  '<div class="shell-main"><div class="statusbar"><span>6:12</span><span></span></div><header class="appbar"><div class="appbar-title"><h2>Training</h2><p>Push day · week 3</p></div>'+who('Whose training')+'<button class="icon-btn" aria-label="Settings">'+ic('settings')+'</button></header>'+
+  return '<div class="shell" data-app="training"><div class="shell-grid"><nav class="nav-side glass glass-float" aria-label="Training"><span class="app-mark rail-only" aria-hidden="true">'+ic('dumbbell')+'</span>'+navLinks([['dumbbell','Today'],['list-checks','Plan'],['history','History'],['chart-column','Progress'],['ellipsis','More']],0)+'</nav>'+
+  '<div class="shell-main"><div class="topbar glass glass-bar"><div class="statusbar"><span>6:12</span><span></span></div><header class="appbar"><div class="appbar-title"><h2>Training</h2><p>Push day · week 3</p></div>'+who('Whose training')+'<button class="icon-btn" aria-label="Settings">'+ic('settings')+'</button></header></div>'+
   '<main class="content"><div style="display:grid;gap:var(--space-3)">'+
    '<section class="card" aria-label="Today\'s session"><div class="hero">'+ring(.4,120,12,'8','of 20 sets')+'<div class="macros"><p class="eyebrow">Today</p><h3 class="t-title-2">Push day</h3><p class="ink-2 t-subhead">5 exercises · about 55 min</p><button class="btn btn--primary btn--s">'+ic('play','icon--s')+'Continue</button></div></div></section>'+
    '<h3 class="card-title" style="margin-top:var(--space-2)">Exercises</h3><ul class="list" role="list">'+ex.map(function(e){return '<li><a class="row" href="#training"><span class="row-lead">'+ic('dumbbell','icon--s')+'</span><span class="row-text"><span class="row-title">'+e[0]+'</span><span class="row-sub">'+e[1]+'</span></span><span class="status status--'+e[3]+'">'+e[2]+'</span></a></li>'}).join('')+'</ul>'+
    '<section class="card"><div class="card-head"><h3 class="card-title">This week</h3><span class="ink-2 t-subhead">3 of 4 sessions</span></div><div class="chips"><span class="status status--done">'+ic('check','icon--s')+'Mon</span><span class="status status--done">'+ic('check','icon--s')+'Tue</span><span class="status status--plan">Wed rest</span><span class="status status--done">'+ic('check','icon--s')+'Thu</span><span class="status status--next">Fri</span></div></section>'+
    '<div class="toast" role="status">'+ic('circle-check','icon--s')+'<span>Set saved · 60 kg × 8</span><button class="toast-action">Undo</button></div>'+
   '</div></main></div></div>'+
-  '<nav class="navbar" aria-label="Training">'+navLinks([['dumbbell','Today'],['list-checks','Plan'],['history','History'],['chart-column','Progress'],['ellipsis','More']],0)+'</nav></div>';
+  '<nav class="navbar glass glass-bar" aria-label="Training">'+navLinks([['dumbbell','Today'],['list-checks','Plan'],['history','History'],['chart-column','Progress'],['ellipsis','More']],0)+'</nav></div>';
 }
 
 /* ---------- Today widgets ---------- */
@@ -1098,31 +1166,45 @@ var W={
 function widget(type,s){var w=W[type](s);return '<section class="widget widget--'+s+(w[4]?' widget--locked':'')+'" data-app="'+w[0]+'" aria-label="'+w[1]+' widget">'+wHead(w[0],w[1],w[2])+'<div class="widget-body">'+w[3]+'</div></section>'}
 function todayShell(list){
   return '<div class="shell" data-app="today"><div class="shell-grid">'+
-  '<nav class="nav-side" aria-label="Today"><div class="side-head"><span class="app-mark">'+ic('house')+'</span><b>Home Hub</b></div><span class="app-mark rail-only" aria-hidden="true">'+ic('house')+'</span>'+navLinks([['house','Today'],['chart-column','Insights'],['pencil','Notes'],['layout-grid','Apps'],['ellipsis','More','rail-only'],['settings','Settings','side-only']],0)+
+  '<nav class="nav-side glass glass-float" aria-label="Today"><div class="side-head"><span class="app-mark">'+ic('house')+'</span><b>Home Hub</b></div><span class="app-mark rail-only" aria-hidden="true">'+ic('house')+'</span>'+navLinks([['house','Today'],['chart-column','Insights'],['pencil','Notes'],['layout-grid','Apps'],['ellipsis','More','rail-only'],['settings','Settings','side-only']],0)+
   '<p class="side-label">Apps</p>'+APPS.slice(1,7).map(function(a){return '<a href="#today" class="side-only" data-app="'+a[0]+'"><span class="nav-pill" style="color:var(--color-accent-ink)">'+ic(a[2])+'</span>'+a[1]+'</a>'}).join('')+'</nav>'+
-  '<div class="shell-main"><div class="statusbar"><span>4:05</span><span></span></div><header class="appbar"><div class="appbar-title"><h2>Today</h2><p>Monday 14 December</p></div>'+who('Whose day')+'<button class="icon-btn" aria-label="Edit widgets">'+ic('layout-grid')+'</button></header>'+
-  '<main class="content"><div class="wgrid-wrap"><div class="wgrid">'+list.map(function(x){return widget(x[0],x[1])}).join('')+'</div></div></main></div></div>'+
-  '<nav class="navbar" aria-label="Today">'+navLinks([['house','Today'],['chart-column','Insights'],['pencil','Notes'],['layout-grid','Apps'],['ellipsis','More']],0)+'</nav></div>';
+  '<div class="shell-main"><div class="topbar glass glass-bar"><div class="statusbar"><span>4:05</span><span></span></div><header class="appbar"><div class="appbar-title"><h2>Today</h2><p>Monday 14 December</p></div>'+who('Whose day')+'<button class="icon-btn" aria-label="Edit widgets">'+ic('layout-grid')+'</button><button class="icon-btn panel-toggle" aria-pressed="true" aria-label="Show side panel">'+ic('panel-right')+'</button></header></div>'+
+  '<main class="content"><div class="wgrid-wrap"><div class="wgrid">'+list.map(function(x){return widget(x[0],x[1])}).join('')+'</div></div></main></div>'+
+  '<aside class="panel" aria-label="Side panel"><section class="card"><p class="eyebrow">Up next</p><h3 class="card-title">Groceries · 18:00</h3><p class="ink-2 t-subhead">Then dinner at 19:30. 7 items on the list.</p><div class="pv-row" style="margin-top:var(--space-3);gap:var(--space-2)"><button class="btn btn--secondary btn--s">'+ic('shopping-basket','icon--s')+'Open list</button></div></section>'+
+  '<section class="card"><h3 class="card-title" style="margin-bottom:var(--space-2)">Notes</h3><ul class="list list--flat" role="list"><li><div class="row" style="padding-inline:0"><span class="row-lead">'+ic('pencil','icon--s')+'</span><span class="row-text"><span class="row-title">Buy birthday card</span><span class="row-sub">Added by Sam · yesterday</span></span></div></li><li><div class="row" style="padding-inline:0"><span class="row-lead">'+ic('pencil','icon--s')+'</span><span class="row-text"><span class="row-title">Book the car service</span><span class="row-sub">Added by me · Monday</span></span></div></li></ul></section>'+
+  '<section class="card"><h3 class="card-title" style="margin-bottom:var(--space-2)">Water together</h3><div class="meter"><div class="meter-top"><b>Me</b><span>1.25 of 2.5 L</span></div><div class="bar"><span style="--v:50%"></span></div></div><div class="meter" style="margin-top:var(--space-3)"><div class="meter-top"><b>Sam</b><span>1.75 of 2.5 L</span></div><div class="bar"><span style="--v:70%"></span></div></div></section></aside></div>'+
+  '<nav class="navbar glass glass-bar" aria-label="Today">'+navLinks([['house','Today'],['chart-column','Insights'],['pencil','Notes'],['layout-grid','Apps'],['ellipsis','More']],0)+'</nav></div>';
 }
 
 /* ---------- frames ---------- */
 var FRAMES={
  diet:[{w:390,h:844,size:'compact',label:'Compact · 390 × 844 · bottom bar',html:dietShell},{w:820,h:1180,size:'medium',label:'Medium · 820 × 1180 · side rail',html:dietShell},{w:1280,h:800,size:'expanded',label:'Expanded · 1280 × 800 · sidebar and right panel',html:dietShell}],
  train:[{w:390,h:844,size:'compact',theme:'dark',label:'Compact · 390 × 844 · dark theme',html:trainShell},{w:820,h:900,size:'medium',theme:'dark',label:'Medium · 820 × 900 · side rail, dark theme',html:trainShell}],
+ glassL:[{w:390,h:844,size:'compact',app:'diet',scroll:300,label:'Compact · scrolled: glass bars over content',html:dietShell},{w:390,h:844,size:'compact',app:'diet',scroll:120,sheet:'bottom',label:'Compact · glass sheet; the bars under it turn solid',html:dietShell},{w:820,h:1000,size:'medium',app:'diet',scroll:240,sheet:'side',label:'Medium · glass rail, app bar and side sheet',html:dietShell}],
+ glassX:[{w:1280,h:800,size:'expanded',app:'diet',scroll:240,label:'Expanded · glass sidebar and app bar over scrolled content',html:dietShell}],
+ glassD:[{w:390,h:844,size:'compact',theme:'dark',app:'training',scroll:220,dock:1,label:'Compact · dark glass, docked session bar',html:trainShell},{w:820,h:900,size:'medium',theme:'dark',app:'training',scroll:160,sheet:'side',label:'Medium · dark glass side sheet',html:trainShell}],
  today:[{w:390,h:844,auto:1,size:'compact',label:'Compact · 390 wide · 4 columns',html:function(){return todayShell([['diet','M'],['water','S'],['training','S'],['schedule','L'],['todo','M'],['budget','S'],['grocery','S']])}},
-        {w:1280,h:800,auto:1,size:'expanded',label:'Expanded · 1280 wide · 8 columns in the main area',html:function(){return todayShell([['diet','L'],['schedule','L'],['training','M'],['todo','M'],['water','S'],['grocery','S'],['budget','S'],['pledge','S'],['chores','S'],['skin','S'],['clock','S']])}}]
+        {w:1280,h:800,auto:1,size:'expanded',label:'Expanded · 1280 wide · right panel open: the grid has 4 columns',html:function(){return todayShell([['diet','L'],['schedule','L'],['training','M'],['todo','M'],['water','S'],['grocery','S'],['budget','S'],['pledge','S'],['chores','S'],['skin','S'],['clock','S']])}}],
+ today2:[{w:1280,h:800,auto:1,panel:'hidden',size:'expanded',label:'Expanded · 1280 wide · right panel hidden: 8 columns',html:function(){return todayShell([['diet','L'],['schedule','L'],['training','M'],['todo','M'],['water','S'],['grocery','S'],['budget','S'],['pledge','S'],['chores','S'],['skin','S'],['clock','S']])}}]
 };
-function buildFrames(key,host){var h='';FRAMES[key].forEach(function(f,i){h+='<figure class="frame"><div class="frame-box" data-w="'+f.w+'" data-h="'+f.h+'"'+(f.auto?' data-auto="1"':'')+'><div class="device" data-size="'+f.size+'" data-theme="'+(f.theme||'light')+'" data-app="'+(key==='train'?'training':key)+'" style="width:'+f.w+'px;height:'+f.h+'px">'+f.html()+'</div></div><figcaption><b>'+f.label.split(' · ')[0]+'</b> · '+f.label.split(' · ').slice(1).join(' · ')+'</figcaption></figure>'});host.innerHTML=h}
-buildFrames('diet',$('#diet-frames'));buildFrames('train',$('#train-frames'));buildFrames('today',$('#today-frames'));
+function sheetHTML(kind,app){if(app==='training')return '<div class="frame-scrim"></div><div class="sheet sheet--'+kind+'" role="dialog" aria-label="Log a set"><div class="sheet-head"><h3>Bench press · set 3</h3><button class="icon-btn" aria-label="Close">'+ic('x')+'</button></div><div class="sheet-body"><div class="field"><span class="field-label">Weight</span><div class="input-wrap"><input class="input" aria-label="Weight" inputmode="decimal" value="60"><span class="affix">kg</span></div></div><div class="field"><span class="field-label">Reps</span><div class="input-wrap"><input class="input" aria-label="Reps" inputmode="numeric" value="8"></div></div><div class="chips"><button class="chip">+2.5 kg</button><button class="chip" aria-pressed="true">Same as last</button></div><p class="t-subhead ink-2">Last time: 57.5 kg × 8.</p></div><div class="sheet-foot" style="margin-top:auto"><button class="btn btn--neutral">Cancel</button><button class="btn btn--primary">Save set</button></div></div>';
+  return '<div class="frame-scrim"></div><div class="sheet sheet--'+kind+'" role="dialog" aria-label="Add to dinner">'+(kind==='bottom'?'<div class="sheet-grab"></div>':'')+'<div class="sheet-head"><h3>Add to dinner</h3><button class="icon-btn" aria-label="Close">'+ic('x')+'</button></div><div class="sheet-body"><div class="field"><span class="field-label">Food</span><div class="input-wrap"><svg class="icon icon--s lead" aria-hidden="true"><use href="#i-search"/></svg><input class="input" aria-label="Food" value="Greek yogurt"></div></div><div class="field"><span class="field-label">Amount</span><div class="input-wrap"><input class="input" aria-label="Amount" inputmode="decimal" value="150"><span class="affix">g</span></div></div><div class="chips"><button class="chip">100 g</button><button class="chip" aria-pressed="true">150 g</button><button class="chip">200 g</button></div><p class="t-subhead ink-2">130 kcal · 15 g protein. Values are estimates.</p></div><div class="sheet-foot"'+(kind==='side'?' style="margin-top:auto"':'')+'><button class="btn btn--neutral">Cancel</button><button class="btn btn--primary">Add</button></div></div>'}
+function decorate(html,f){var extra='';if(f.dock)extra+='<div class="dock glass glass-bar"><span><b class="t-headline">Session · 24:10</b><span class="t-footnote ink-2">Bench press · set 3 of 4</span></span><button class="btn btn--primary btn--s">Finish</button></div>';
+  if(f.panel==='hidden')html=html.replace('<div class="shell"','<div class="shell" data-panel="hidden"').replace('panel-toggle" aria-pressed="true"','panel-toggle" aria-pressed="false"');
+  if(f.sheet){extra+=sheetHTML(f.sheet,f.app);html=html.replace('<div class="shell"','<div class="shell" data-overlay="1"')}
+  return extra?html.slice(0,-6)+extra+'</div>':html}
+function buildFrames(key,host){var h='';FRAMES[key].forEach(function(f,i){h+='<figure class="frame"><div class="frame-box" data-w="'+f.w+'" data-h="'+f.h+'"'+(f.auto?' data-auto="1"':'')+'><div class="device" data-size="'+f.size+'" data-theme="'+(f.theme||'light')+'" data-app="'+(f.app||(key==='train'?'training':/^today/.test(key)?'today':key))+'"'+(f.scroll?' data-scroll="'+f.scroll+'"':'')+' style="width:'+f.w+'px;height:'+f.h+'px">'+decorate(f.html(),f)+'</div></div><figcaption><b>'+f.label.split(' · ')[0]+'</b> · '+f.label.split(' · ').slice(1).join(' · ')+'</figcaption></figure>'});host.innerHTML=h}
+buildFrames('diet',$('#diet-frames'));buildFrames('train',$('#train-frames'));buildFrames('today',$('#today-frames'));buildFrames('today2',$('#today-frames-2'));buildFrames('glassL',$('#glass-l'));buildFrames('glassX',$('#glass-x'));buildFrames('glassD',$('#glass-d'));
 var mode='fit';
 function layoutFrames(){$$('.frames').forEach(function(row){var avail=row.clientWidth-4,boxes=$$('.frame-box',row),gap=24,sum=boxes.reduce(function(a,b){return a+ +b.dataset.w},0);
   var actual=row.id==='diet-frames'&&mode==='actual';row.classList.toggle('actual',actual);
   var common=(avail-gap*(boxes.length-1))/sum,side=!actual&&common>=0.42;
   boxes.forEach(function(b){var w=+b.dataset.w,h=+b.dataset.h;if(b.dataset.auto){var dv=b.firstChild,ct=dv.querySelector('.content');dv.style.height='auto';ct.style.overflow='visible';h=Math.max(h,dv.scrollHeight);dv.style.height=h+'px'}var s=actual?1:(side?Math.min(1,common):Math.min(1,avail/w));b.style.width=Math.floor(w*s)+'px';b.style.height=Math.floor(h*s)+'px';b.parentNode.style.width=Math.floor(w*s)+'px';b.firstChild.style.transform='scale('+s+')'})})}
 layoutFrames();window.addEventListener('resize',layoutFrames);
+$$('.device[data-scroll]').forEach(function(d){var c=d.querySelector('.content');if(c)c.scrollTop=+d.dataset.scroll});
 $('#scale-seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$$('#scale-seg button').forEach(function(x){x.setAttribute('aria-checked',String(x===b))});mode=b.dataset.scale;layoutFrames()});
 document.addEventListener('click',function(e){var t=e.target.closest('.panel-toggle');if(!t)return;var sh=t.closest('.shell'),on=t.getAttribute('aria-pressed')==='true';t.setAttribute('aria-pressed',String(!on));t.setAttribute('aria-label',on?'Show side panel':'Hide side panel');if(on)sh.setAttribute('data-panel','hidden');else sh.removeAttribute('data-panel')});
-$$('.panel-toggle').forEach(function(t){t.setAttribute('aria-label','Hide side panel')});
+$$('.panel-toggle').forEach(function(t){t.setAttribute('aria-label',t.getAttribute('aria-pressed')==='true'?'Hide side panel':'Show side panel')});
 /* page size class, as the real shell does (L-1) */
 function sizeClass(){var w=document.documentElement.clientWidth;document.documentElement.setAttribute('data-size',w<600?'compact':w<1024?'medium':w<1440?'expanded':'large')}
 sizeClass();window.addEventListener('resize',sizeClass);
