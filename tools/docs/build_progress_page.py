@@ -15,7 +15,7 @@ REPO_URL = 'https://github.com/Bhargav-Shivbhakta/ironlog/blob/main/'
 STEPS = [
     ('0', 'Urgent fixes', 'now'),
     ('1', 'Foundation', 'done'),
-    ('2', 'Decisions', 'now'),
+    ('2', 'Decisions', 'done'),
     ('3', 'Design', 'now'),
     ('4', 'Core', 'next'),
     ('5', 'Today + widgets', 'next'),
@@ -223,7 +223,7 @@ code{font-size:13px;background:var(--zone);padding:1px 4px;border-radius:4px;ove
 </style>
 
 <header class="band strip"><div class="in">
-<div><h1>Home Hub rebuild</h1><p class="sub">Foundation done and verified. Decisions and the new architecture are in progress.</p></div>
+<div><h1>Home Hub rebuild</h1><p class="sub">Foundation done and verified. Decisions and the architecture are approved. Design is in progress.</p></div>
 <div class="nums"><div class="num"><b>%DONE%</b><span>done or verified</span></div><div class="num"><b>%ACTIVE%</b><span>in progress</span></div><div class="num"><b>%TODO%</b><span>to do</span></div></div>
 </div></header>
 
