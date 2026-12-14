@@ -72,7 +72,8 @@ The generated table in [colour.md](colour.md) also covers Increase contrast.
 
 ## Keep it light on phones
 
-- Compact uses a smaller blur (20 px). **Never glass on glass.**
+- Compact uses a smaller blur (20 px). **Never glass on glass:** when the nav bar turns to glass on scroll, the
+  toolbar group inside it drops its own glass and becomes plain icons on the bar.
 - At most three glass pieces on screen on Compact (nav bar, toolbar group, tab bar); when a sheet opens, the bars
   under the scrim turn solid so only the sheet blurs.
 - No glass inside scrolling lists; no animated blur; glass pieces move with `transform` only.

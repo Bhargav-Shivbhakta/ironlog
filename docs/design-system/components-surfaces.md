@@ -61,8 +61,8 @@ opens on long press or right-click on a row or card. `role="menu"`, arrow keys m
 
 A card whose header row is the category: icon and name in the app's `ink` (`subhead` 600), a time or period on
 the right (`footnote`, `ink-2`) and a chevron; then one big number (`title-1` bold, tabular) with a small unit
-(`subhead`, `ink-2`). Used for Diet's water and energy, Training's week, and in widgets. Rings use the vivid
-`accent` on its `soft` track, always with the number in text.
+(`subhead`, `ink-2`). Used for Diet's water and energy, Training's week, and in widgets. Rings use the app's
+`graphic` shade (≥ 3:1 on the card and on its `soft` track), always with the number in text.
 
 ## Dialog
 
@@ -90,11 +90,11 @@ blank screen.
 
 ## Progress ring and bar
 
-- **Ring:** SVG, track `accent-soft`, value `accent` (vivid; below 3:1 on the track for Diet, Grocery, Budget, Pledge and Clock in light, so the number inside always carries the value, WCAG 1.4.11), round caps, starts at 12 o'clock and
+- **Ring:** SVG, track `accent-soft`, value `graphic` (≥ 3:1 on the track and the card), round caps, starts at 12 o'clock and
   runs clockwise. Label inside: the number that matters (`title-1`, tabular) and a 13 px caption ("kcal left").
   Sizes 88–168 px, stroke about a tenth of the size. `role="img"` with a full `aria-label` ("760 kcal left of
   2,000"). Value changes animate over `motion-slow` (none with reduced motion).
-- **Bar:** 8 px (6 in widgets), `radius-full`, track `accent-soft`, value `accent`. Always with a label row above:
+- **Bar:** 8 px (6 in widgets), `radius-full`, track `accent-soft`, value `graphic`. Always with a label row above:
   name (600) and "68 of 120 g" (`ink-2`, tabular).
 - Over target: the ring stays full and the label says "120 kcal over" in `danger` with an icon; never red alone.
 

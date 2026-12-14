@@ -64,6 +64,9 @@ Each app's landing page is its own widget at size L, with its main actions, as t
 - Cells are square: row height = column width (`grid-auto-rows` from `100cqi`).
 - Sizes: **S 2 × 2, M 4 × 2, L 4 × 4.** On a 390 px phone: S 173 × 173, M 358 × 173, L 358 × 358.
 - Each size shows more: S one number and one action, M the number plus detail (macros, the next items), L the
+  Inside a size, a widget also fills the space it really has: extra rows (meals, agenda items, tasks, exercises,
+  list items) appear as the widget's own height grows (container height queries in `em`, so they also follow Larger
+  text), and nothing is ever cut off: a row only appears when it fits.
   detail plus actions (next meal, quick add, the whole agenda).
 - `grid-auto-flow: dense` fills gaps; the saved order still decides placement (layouts per size class, W-3,
   W-OPEN-1).

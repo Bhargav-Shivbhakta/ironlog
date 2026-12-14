@@ -89,6 +89,8 @@ APP_PAIRS = [  # (fg key, bg key, target, column title); keys: app keys, or them
     ('ink', 't:bg', 4.5, 'ink / bg'), ('ink', 't:surface', 4.5, 'ink / surface'), ('ink', 't:raised', 4.5, 'ink / raised'),
     ('ink', 'soft', 4.5, 'ink / soft'), ('t:ink', 'soft', 4.5, 'text / soft'), ('t:ink-2', 'soft', 4.5, 'text-2 / soft'),
     ('t:ink-3', 'soft', 4.5, 'text-3 / soft'), ('on-accent', 'accent', 3.0, 'glyph / accent (3:1)'),
+    ('graphic', 't:bg', 3.0, 'graphic / bg (3:1)'), ('graphic', 't:surface', 3.0, 'graphic / surface (3:1)'),
+    ('graphic', 't:raised', 3.0, 'graphic / raised (3:1)'), ('graphic', 'soft', 3.0, 'graphic / track (3:1)'),
 ]
 THEMES = ('light', 'dark', 'light-more', 'dark-more')  # -more: prefers-contrast: more
 
@@ -267,7 +269,7 @@ def build_css():
         b.append(f"--glass-tint: {round(get('glass.contrast-tint') * 100)}%;")
         for key, app in items(get('color.app')):
             full = app_colours(app, th + '-more')
-            b.append(app_line(key, {k: full[k] for k in ('accent', 'on-accent', 'button', 'on-button', 'hover', 'pressed')}))
+            b.append(app_line(key, {k: full[k] for k in ('accent', 'graphic', 'on-accent', 'button', 'on-button', 'hover', 'pressed')}))
         return b
 
     L.append(':root, [data-theme="light"] {\n  ' + '\n  '.join(theme_block('light')) + '\n}')
@@ -308,11 +310,12 @@ def build_css():
                    f'--color-on-accent: var(--app-{key}-on-accent); --color-accent-ink: var(--app-{key}-ink); '
                    f'--color-accent-soft: var(--app-{key}-soft); --color-accent-hover: var(--app-{key}-hover); '
                    f'--color-accent-pressed: var(--app-{key}-pressed); --color-button: var(--app-{key}-button); '
-                   f'--color-on-button: var(--app-{key}-on-button); }}')
+                   f'--color-on-button: var(--app-{key}-on-button); --color-graphic: var(--app-{key}-graphic); }}')
     L.append(':root { --color-accent: var(--app-today-accent); --color-on-accent: var(--app-today-on-accent); '
              '--color-accent-ink: var(--app-today-ink); --color-accent-soft: var(--app-today-soft); '
              '--color-accent-hover: var(--app-today-hover); --color-accent-pressed: var(--app-today-pressed); '
-             '--color-button: var(--app-today-button); --color-on-button: var(--app-today-on-button); }')
+             '--color-button: var(--app-today-button); --color-on-button: var(--app-today-on-button); '
+             '--color-graphic: var(--app-today-graphic); }')
     L += acc
 
     red = get('motion.reduced')

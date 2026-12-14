@@ -30,7 +30,8 @@ theme and an increased-contrast set:
 
 | Token | Rule | Used for |
 |---|---|---|
-| `accent` | the vivid colour, never muddied | icon tiles, rings, bars, charts, tints, selected chip borders; always next to text that carries the value |
+| `accent` | the vivid colour, never muddied | icon tiles, icons, tints, the app mark |
+| `graphic` | ≥ 3:1 on `bg`, `surface`, `raised` and on its `soft` track (WCAG 1.4.11; owner 2026-12-14) | rings, progress bars, water and streak segments, chart bars, selected chip borders: anything that shows a state |
 | `on-accent` | ≥ 3:1 on `accent` | glyphs on icon tiles (white, or black on orange, green, yellow, mint, cyan, lime) |
 | `ink` | ≥ 4.5:1 on `bg`, `surface`, `raised` and `soft` | small accent text (links, eyebrows, active tab label), toggles on, selected-tab line, small icons that stand alone |
 | `button`, `on-button` | ≥ 4.5:1, also on hover and pressed | the primary button: the deeper `ink` with white text, or the vivid colour with black text (Budget, Pledge, Clock, Training) |
@@ -51,6 +52,22 @@ theme and an increased-contrast set:
 | Chores | `#CB30E0` | `#AC2EBE` | ink, white text | `#DB34F2` | system purple |
 | Pledge | `#00C8B3` | `#007D6E` | vivid, black text | `#00DAC3` | **mint**: Apple's teal is too close to Clock cyan; still calm and cool (owner) |
 | Clock | `#00C0E8` | `#0076A4` | vivid, black text | `#3CD3FE` | system cyan |
+
+**Graphics** (`graphic`, owner decision 2026-12-14): where the vivid colour is below 3:1 it is deepened just
+enough for every state-carrying graphic. The program lead's values (about 3.1:1 on white) were deepened about 5 %
+more so they also pass on the grouped grey `#F2F2F7` and stay clearly darker than the ring track.
+
+| App | Light `graphic` | Dark `graphic` |
+|---|---|---|
+| Diet | `#E06900` (suggested `#EC6F00`) | `#FF9230` |
+| Grocery | `#299F46` (suggested `#2CA94B`) | `#30D158` |
+| Budget | `#A98800` (suggested `#B28F00`) | `#FFD600` |
+| Pledge | `#009D8D` (suggested `#00A493`) | `#00DAC3` |
+| Clock | `#0098B8` (suggested `#00A0C2`) | `#3CD3FE` |
+| Training | `#509E00` (its Today widget) | `#B6F23E` |
+| Today, To-Do, Schedule, Calendar, Skin, Chores | the vivid accent (already ≥ 3:1) | the vivid accent |
+
+With Increase contrast, `graphic` becomes the deeper `ink`.
 
 Text-safe tones start from Apple's increased-contrast values and are deepened only as far as needed to reach
 4.5:1 on the grouped grey `#F2F2F7` (Apple's own tones reach it on white only).
@@ -113,20 +130,20 @@ Every pair below passes; the build fails if one does not. The vivid `accent` its
 
 Light theme (every app except Training): app colours
 
-| App | accent | ink | button / label | soft | button label | label / hover | label / pressed | ink / bg | ink / surface | ink / raised | ink / soft | text / soft | text-2 / soft | text-3 / soft | glyph / accent (3:1) |
-|---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Today | #0088FF | #1C65E0 | #1C65E0 / #FFFFFF | #E0F1FF | 5.27 | 6.19 | 7.08 | 4.72 | 5.27 | 5.27 | 4.56 | 18.20 | 9.48 | 5.19 | 3.52 |
-| Training | #5DB800 | #397E00 | #5DB800 / #000000 | #ECF6E0 | 8.32 | 9.12 | 9.85 | 4.53 | 5.05 | 5.05 | 4.53 | 18.83 | 9.81 | 5.37 | 8.32 |
-| Diet | #FF8D28 | #B94E00 | #B94E00 / #FFFFFF | #FFF1E5 | 5.06 | 6.00 | 6.84 | 4.53 | 5.06 | 5.06 | 4.57 | 18.97 | 9.88 | 5.41 | 9.09 |
-| To-Do | #FF383C | #D41329 | #D41329 / #FFFFFF | #FFE7E8 | 5.35 | 6.32 | 7.25 | 4.80 | 5.35 | 5.35 | 4.55 | 17.85 | 9.30 | 5.09 | 3.57 |
-| Schedule | #6155F5 | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 9.32 | 5.10 | 5.09 |
-| Grocery | #34C759 | #00812F | #00812F / #FFFFFF | #E7F8EB | 5.02 | 5.95 | 6.79 | 4.50 | 5.02 | 5.02 | 4.55 | 19.02 | 9.91 | 5.42 | 9.46 |
-| Budget | #FFCC00 | #976400 | #FFCC00 / #000000 | #FFF9E0 | 13.89 | 14.39 | 14.81 | 4.55 | 5.07 | 5.07 | 4.80 | 19.88 | 10.36 | 5.67 | 13.89 |
-| Skin | #F2389A | #CC1278 | #CC1278 / #FFFFFF | #FDE7F3 | 5.35 | 6.31 | 7.27 | 4.79 | 5.35 | 5.35 | 4.56 | 17.90 | 9.33 | 5.10 | 3.62 |
-| Chores | #CB30E0 | #AC2EBE | #AC2EBE / #FFFFFF | #F9E6FB | 5.40 | 6.37 | 7.27 | 4.84 | 5.40 | 5.40 | 4.56 | 17.74 | 9.24 | 5.06 | 4.17 |
-| Pledge | #00C8B3 | #007D6E | #00C8B3 / #000000 | #E0F8F6 | 9.91 | 10.59 | 11.10 | 4.53 | 5.05 | 5.05 | 4.55 | 18.93 | 9.86 | 5.40 | 9.91 |
-| Calendar | #6155F5 | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 9.32 | 5.10 | 5.09 |
-| Clock | #00C0E8 | #0076A4 | #00C0E8 / #000000 | #E0F7FC | 9.71 | 10.31 | 10.87 | 4.56 | 5.09 | 5.09 | 4.57 | 18.88 | 9.84 | 5.38 | 9.71 |
+| App | accent | ink | button / label | soft | button label | label / hover | label / pressed | ink / bg | ink / surface | ink / raised | ink / soft | text / soft | text-2 / soft | text-3 / soft | glyph / accent (3:1) | graphic / bg (3:1) | graphic / surface (3:1) | graphic / raised (3:1) | graphic / track (3:1) |
+|---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Today | #0088FF | #1C65E0 | #1C65E0 / #FFFFFF | #E0F1FF | 5.27 | 6.19 | 7.08 | 4.72 | 5.27 | 5.27 | 4.56 | 18.20 | 9.48 | 5.19 | 3.52 | 3.15 | 3.52 | 3.52 | 3.05 |
+| Training | #5DB800 | #397E00 | #5DB800 / #000000 | #ECF6E0 | 8.32 | 9.12 | 9.85 | 4.53 | 5.05 | 5.05 | 4.53 | 18.83 | 9.81 | 5.37 | 8.32 | 3.02 | 3.37 | 3.37 | 3.02 |
+| Diet | #FF8D28 | #B94E00 | #B94E00 / #FFFFFF | #FFF1E5 | 5.06 | 6.00 | 6.84 | 4.53 | 5.06 | 5.06 | 4.57 | 18.97 | 9.88 | 5.41 | 9.09 | 3.04 | 3.39 | 3.39 | 3.06 |
+| To-Do | #FF383C | #D41329 | #D41329 / #FFFFFF | #FFE7E8 | 5.35 | 6.32 | 7.25 | 4.80 | 5.35 | 5.35 | 4.55 | 17.85 | 9.30 | 5.09 | 3.57 | 3.20 | 3.57 | 3.57 | 3.03 |
+| Schedule | #6155F5 | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 9.32 | 5.10 | 5.09 | 4.56 | 5.09 | 5.09 | 4.33 |
+| Grocery | #34C759 | #00812F | #00812F / #FFFFFF | #E7F8EB | 5.02 | 5.95 | 6.79 | 4.50 | 5.02 | 5.02 | 4.55 | 19.02 | 9.91 | 5.42 | 9.46 | 3.06 | 3.42 | 3.42 | 3.10 |
+| Budget | #FFCC00 | #976400 | #FFCC00 / #000000 | #FFF9E0 | 13.89 | 14.39 | 14.81 | 4.55 | 5.07 | 5.07 | 4.80 | 19.88 | 10.36 | 5.67 | 13.89 | 3.03 | 3.38 | 3.38 | 3.20 |
+| Skin | #F2389A | #CC1278 | #CC1278 / #FFFFFF | #FDE7F3 | 5.35 | 6.31 | 7.27 | 4.79 | 5.35 | 5.35 | 4.56 | 17.90 | 9.33 | 5.10 | 3.62 | 3.24 | 3.62 | 3.62 | 3.08 |
+| Chores | #CB30E0 | #AC2EBE | #AC2EBE / #FFFFFF | #F9E6FB | 5.40 | 6.37 | 7.27 | 4.84 | 5.40 | 5.40 | 4.56 | 17.74 | 9.24 | 5.06 | 4.17 | 3.74 | 4.17 | 4.17 | 3.52 |
+| Pledge | #00C8B3 | #007D6E | #00C8B3 / #000000 | #E0F8F6 | 9.91 | 10.59 | 11.10 | 4.53 | 5.05 | 5.05 | 4.55 | 18.93 | 9.86 | 5.40 | 9.91 | 3.03 | 3.38 | 3.38 | 3.05 |
+| Calendar | #6155F5 | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 9.32 | 5.10 | 5.09 | 4.56 | 5.09 | 5.09 | 4.33 |
+| Clock | #00C0E8 | #0076A4 | #00C0E8 / #000000 | #E0F7FC | 9.71 | 10.31 | 10.87 | 4.56 | 5.09 | 5.09 | 4.57 | 18.88 | 9.84 | 5.38 | 9.71 | 3.04 | 3.40 | 3.40 | 3.05 |
 
 ### Dark theme (Training): semantic pairs
 
@@ -162,20 +179,20 @@ Light theme (every app except Training): app colours
 
 Dark theme (Training): app colours
 
-| App | accent | ink | button / label | soft | button label | label / hover | label / pressed | ink / bg | ink / surface | ink / raised | ink / soft | text / soft | text-2 / soft | text-3 / soft | glyph / accent (3:1) |
-|---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Today | #0091FF | #5CB8FF | #0091FF / #000000 | #173146 | 6.49 | 7.24 | 7.94 | 9.76 | 7.90 | 5.27 | 6.24 | 13.43 | 8.82 | 5.54 | 6.49 |
-| Training | #B6F23E | #B6F23E | #B6F23E / #000000 | #364023 | 15.76 | 16.10 | 16.43 | 15.76 | 12.77 | 8.52 | 8.23 | 10.97 | 7.21 | 4.53 | 15.76 |
-| Diet | #FF9230 | #FFA056 | #FF9230 / #000000 | #453121 | 9.41 | 10.16 | 10.84 | 10.41 | 8.44 | 5.63 | 6.08 | 12.25 | 8.05 | 5.05 | 9.41 |
-| To-Do | #FF4245 | #FF7A7E | #FF4245 / #000000 | #452325 | 6.12 | 6.69 | 7.27 | 8.34 | 6.75 | 4.51 | 5.48 | 13.81 | 9.08 | 5.70 | 6.12 |
-| Schedule | #6D7CFF | #A7AAFF | #6D7CFF / #000000 | #2B2D46 | 5.98 | 6.88 | 7.71 | 9.84 | 7.97 | 5.32 | 6.28 | 13.41 | 8.81 | 5.53 | 5.98 |
-| Grocery | #30D158 | #4AD968 | #30D158 / #000000 | #203D28 | 10.39 | 11.08 | 11.57 | 11.42 | 9.25 | 6.17 | 6.49 | 11.93 | 7.84 | 4.92 | 10.39 |
-| Budget | #FFD600 | #FEDF43 | #FFD600 / #000000 | #433C19 | 14.87 | 15.30 | 15.63 | 15.85 | 12.84 | 8.57 | 8.35 | 11.06 | 7.27 | 4.56 | 14.87 |
-| Skin | #FF4FA8 | #FF8CC6 | #FF4FA8 / #000000 | #452537 | 6.94 | 7.60 | 8.22 | 9.82 | 7.96 | 5.31 | 6.24 | 13.35 | 8.78 | 5.51 | 6.94 |
-| Chores | #DB34F2 | #EA8DFF | #DB34F2 / #000000 | #3E2044 | 5.79 | 6.36 | 6.94 | 9.75 | 7.90 | 5.27 | 6.52 | 14.05 | 9.23 | 5.80 | 5.79 |
-| Pledge | #00DAC3 | #54DFCB | #00DAC3 / #000000 | #173E3C | 11.82 | 12.34 | 12.78 | 12.79 | 10.37 | 6.91 | 7.14 | 11.73 | 7.71 | 4.84 | 11.82 |
-| Calendar | #6D7CFF | #A7AAFF | #6D7CFF / #000000 | #2B2D46 | 5.98 | 6.88 | 7.71 | 9.84 | 7.97 | 5.32 | 6.28 | 13.41 | 8.81 | 5.53 | 5.98 |
-| Clock | #3CD3FE | #6DD9FF | #3CD3FE / #000000 | #223D46 | 11.94 | 12.49 | 13.05 | 13.02 | 10.55 | 7.04 | 7.14 | 11.51 | 7.57 | 4.75 | 11.94 |
+| App | accent | ink | button / label | soft | button label | label / hover | label / pressed | ink / bg | ink / surface | ink / raised | ink / soft | text / soft | text-2 / soft | text-3 / soft | glyph / accent (3:1) | graphic / bg (3:1) | graphic / surface (3:1) | graphic / raised (3:1) | graphic / track (3:1) |
+|---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Today | #0091FF | #5CB8FF | #0091FF / #000000 | #173146 | 6.49 | 7.24 | 7.94 | 9.76 | 7.90 | 5.27 | 6.24 | 13.43 | 8.82 | 5.54 | 6.49 | 6.49 | 5.26 | 3.51 | 4.15 |
+| Training | #B6F23E | #B6F23E | #B6F23E / #000000 | #364023 | 15.76 | 16.10 | 16.43 | 15.76 | 12.77 | 8.52 | 8.23 | 10.97 | 7.21 | 4.53 | 15.76 | 15.76 | 12.77 | 8.52 | 8.23 |
+| Diet | #FF9230 | #FFA056 | #FF9230 / #000000 | #453121 | 9.41 | 10.16 | 10.84 | 10.41 | 8.44 | 5.63 | 6.08 | 12.25 | 8.05 | 5.05 | 9.41 | 9.41 | 7.62 | 5.08 | 5.49 |
+| To-Do | #FF4245 | #FF7A7E | #FF4245 / #000000 | #452325 | 6.12 | 6.69 | 7.27 | 8.34 | 6.75 | 4.51 | 5.48 | 13.81 | 9.08 | 5.70 | 6.12 | 6.12 | 4.96 | 3.31 | 4.02 |
+| Schedule | #6D7CFF | #A7AAFF | #6D7CFF / #000000 | #2B2D46 | 5.98 | 6.88 | 7.71 | 9.84 | 7.97 | 5.32 | 6.28 | 13.41 | 8.81 | 5.53 | 5.98 | 5.98 | 4.84 | 3.23 | 3.82 |
+| Grocery | #30D158 | #4AD968 | #30D158 / #000000 | #203D28 | 10.39 | 11.08 | 11.57 | 11.42 | 9.25 | 6.17 | 6.49 | 11.93 | 7.84 | 4.92 | 10.39 | 10.39 | 8.42 | 5.61 | 5.90 |
+| Budget | #FFD600 | #FEDF43 | #FFD600 / #000000 | #433C19 | 14.87 | 15.30 | 15.63 | 15.85 | 12.84 | 8.57 | 8.35 | 11.06 | 7.27 | 4.56 | 14.87 | 14.87 | 12.05 | 8.04 | 7.83 |
+| Skin | #FF4FA8 | #FF8CC6 | #FF4FA8 / #000000 | #452537 | 6.94 | 7.60 | 8.22 | 9.82 | 7.96 | 5.31 | 6.24 | 13.35 | 8.78 | 5.51 | 6.94 | 6.94 | 5.62 | 3.75 | 4.41 |
+| Chores | #DB34F2 | #EA8DFF | #DB34F2 / #000000 | #3E2044 | 5.79 | 6.36 | 6.94 | 9.75 | 7.90 | 5.27 | 6.52 | 14.05 | 9.23 | 5.80 | 5.79 | 5.79 | 4.69 | 3.13 | 3.87 |
+| Pledge | #00DAC3 | #54DFCB | #00DAC3 / #000000 | #173E3C | 11.82 | 12.34 | 12.78 | 12.79 | 10.37 | 6.91 | 7.14 | 11.73 | 7.71 | 4.84 | 11.82 | 11.82 | 9.57 | 6.39 | 6.60 |
+| Calendar | #6D7CFF | #A7AAFF | #6D7CFF / #000000 | #2B2D46 | 5.98 | 6.88 | 7.71 | 9.84 | 7.97 | 5.32 | 6.28 | 13.41 | 8.81 | 5.53 | 5.98 | 5.98 | 4.84 | 3.23 | 3.82 |
+| Clock | #3CD3FE | #6DD9FF | #3CD3FE / #000000 | #223D46 | 11.94 | 12.49 | 13.05 | 13.02 | 10.55 | 7.04 | 7.14 | 11.51 | 7.57 | 4.75 | 11.94 | 11.94 | 9.67 | 6.45 | 6.55 |
 
 ### Light, Increase contrast
 
@@ -183,20 +200,20 @@ All 27 semantic pairs pass (lowest 4.58 for `success` on `success-soft`).
 
 Light, Increase contrast: app colours
 
-| App | accent | ink | button / label | soft | button label | label / hover | label / pressed | ink / bg | ink / surface | ink / raised | ink / soft | text / soft | text-2 / soft | text-3 / soft | glyph / accent (3:1) |
-|---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Today | #1C65E0 | #1C65E0 | #1C65E0 / #FFFFFF | #E0F1FF | 5.27 | 6.19 | 7.08 | 4.72 | 5.27 | 5.27 | 4.56 | 18.20 | 14.74 | 9.48 | 5.27 |
-| Training | #397E00 | #397E00 | #397E00 / #FFFFFF | #ECF6E0 | 5.05 | 6.00 | 6.86 | 4.53 | 5.05 | 5.05 | 4.53 | 18.83 | 15.25 | 9.81 | 5.05 |
-| Diet | #B94E00 | #B94E00 | #B94E00 / #FFFFFF | #FFF1E5 | 5.06 | 6.00 | 6.84 | 4.53 | 5.06 | 5.06 | 4.57 | 18.97 | 15.37 | 9.88 | 5.06 |
-| To-Do | #D41329 | #D41329 | #D41329 / #FFFFFF | #FFE7E8 | 5.35 | 6.32 | 7.25 | 4.80 | 5.35 | 5.35 | 4.55 | 17.85 | 14.46 | 9.30 | 5.35 |
-| Schedule | #564ADE | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 14.49 | 9.32 | 6.12 |
-| Grocery | #00812F | #00812F | #00812F / #FFFFFF | #E7F8EB | 5.02 | 5.95 | 6.79 | 4.50 | 5.02 | 5.02 | 4.55 | 19.02 | 15.41 | 9.91 | 5.02 |
-| Budget | #976400 | #976400 | #976400 / #FFFFFF | #FFF9E0 | 5.07 | 5.98 | 6.85 | 4.55 | 5.07 | 5.07 | 4.80 | 19.88 | 16.11 | 10.36 | 5.07 |
-| Skin | #CC1278 | #CC1278 | #CC1278 / #FFFFFF | #FDE7F3 | 5.35 | 6.31 | 7.27 | 4.79 | 5.35 | 5.35 | 4.56 | 17.90 | 14.50 | 9.33 | 5.35 |
-| Chores | #AC2EBE | #AC2EBE | #AC2EBE / #FFFFFF | #F9E6FB | 5.40 | 6.37 | 7.27 | 4.84 | 5.40 | 5.40 | 4.56 | 17.74 | 14.37 | 9.24 | 5.40 |
-| Pledge | #007D6E | #007D6E | #007D6E / #FFFFFF | #E0F8F6 | 5.05 | 6.00 | 6.80 | 4.53 | 5.05 | 5.05 | 4.55 | 18.93 | 15.34 | 9.86 | 5.05 |
-| Calendar | #564ADE | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 14.49 | 9.32 | 6.12 |
-| Clock | #0076A4 | #0076A4 | #0076A4 / #FFFFFF | #E0F7FC | 5.09 | 6.02 | 6.88 | 4.56 | 5.09 | 5.09 | 4.57 | 18.88 | 15.30 | 9.84 | 5.09 |
+| App | accent | ink | button / label | soft | button label | label / hover | label / pressed | ink / bg | ink / surface | ink / raised | ink / soft | text / soft | text-2 / soft | text-3 / soft | glyph / accent (3:1) | graphic / bg (3:1) | graphic / surface (3:1) | graphic / raised (3:1) | graphic / track (3:1) |
+|---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Today | #1C65E0 | #1C65E0 | #1C65E0 / #FFFFFF | #E0F1FF | 5.27 | 6.19 | 7.08 | 4.72 | 5.27 | 5.27 | 4.56 | 18.20 | 14.74 | 9.48 | 5.27 | 4.72 | 5.27 | 5.27 | 4.56 |
+| Training | #397E00 | #397E00 | #397E00 / #FFFFFF | #ECF6E0 | 5.05 | 6.00 | 6.86 | 4.53 | 5.05 | 5.05 | 4.53 | 18.83 | 15.25 | 9.81 | 5.05 | 4.53 | 5.05 | 5.05 | 4.53 |
+| Diet | #B94E00 | #B94E00 | #B94E00 / #FFFFFF | #FFF1E5 | 5.06 | 6.00 | 6.84 | 4.53 | 5.06 | 5.06 | 4.57 | 18.97 | 15.37 | 9.88 | 5.06 | 4.53 | 5.06 | 5.06 | 4.57 |
+| To-Do | #D41329 | #D41329 | #D41329 / #FFFFFF | #FFE7E8 | 5.35 | 6.32 | 7.25 | 4.80 | 5.35 | 5.35 | 4.55 | 17.85 | 14.46 | 9.30 | 5.35 | 4.80 | 5.35 | 5.35 | 4.55 |
+| Schedule | #564ADE | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 14.49 | 9.32 | 6.12 | 5.49 | 6.12 | 6.12 | 5.21 |
+| Grocery | #00812F | #00812F | #00812F / #FFFFFF | #E7F8EB | 5.02 | 5.95 | 6.79 | 4.50 | 5.02 | 5.02 | 4.55 | 19.02 | 15.41 | 9.91 | 5.02 | 4.50 | 5.02 | 5.02 | 4.55 |
+| Budget | #976400 | #976400 | #976400 / #FFFFFF | #FFF9E0 | 5.07 | 5.98 | 6.85 | 4.55 | 5.07 | 5.07 | 4.80 | 19.88 | 16.11 | 10.36 | 5.07 | 4.55 | 5.07 | 5.07 | 4.80 |
+| Skin | #CC1278 | #CC1278 | #CC1278 / #FFFFFF | #FDE7F3 | 5.35 | 6.31 | 7.27 | 4.79 | 5.35 | 5.35 | 4.56 | 17.90 | 14.50 | 9.33 | 5.35 | 4.79 | 5.35 | 5.35 | 4.56 |
+| Chores | #AC2EBE | #AC2EBE | #AC2EBE / #FFFFFF | #F9E6FB | 5.40 | 6.37 | 7.27 | 4.84 | 5.40 | 5.40 | 4.56 | 17.74 | 14.37 | 9.24 | 5.40 | 4.84 | 5.40 | 5.40 | 4.56 |
+| Pledge | #007D6E | #007D6E | #007D6E / #FFFFFF | #E0F8F6 | 5.05 | 6.00 | 6.80 | 4.53 | 5.05 | 5.05 | 4.55 | 18.93 | 15.34 | 9.86 | 5.05 | 4.53 | 5.05 | 5.05 | 4.55 |
+| Calendar | #564ADE | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 14.49 | 9.32 | 6.12 | 5.49 | 6.12 | 6.12 | 5.21 |
+| Clock | #0076A4 | #0076A4 | #0076A4 / #FFFFFF | #E0F7FC | 5.09 | 6.02 | 6.88 | 4.56 | 5.09 | 5.09 | 4.57 | 18.88 | 15.30 | 9.84 | 5.09 | 4.56 | 5.09 | 5.09 | 4.57 |
 
 ### Dark, Increase contrast
 
@@ -204,20 +221,20 @@ All 27 semantic pairs pass (lowest 5.44 for `danger` on `danger-soft`).
 
 Dark, Increase contrast: app colours
 
-| App | accent | ink | button / label | soft | button label | label / hover | label / pressed | ink / bg | ink / surface | ink / raised | ink / soft | text / soft | text-2 / soft | text-3 / soft | glyph / accent (3:1) |
-|---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Today | #5CB8FF | #5CB8FF | #5CB8FF / #000000 | #173146 | 9.76 | 10.53 | 11.24 | 9.76 | 7.90 | 5.27 | 6.24 | 13.43 | 12.03 | 8.82 | 9.76 |
-| Training | #B6F23E | #B6F23E | #B6F23E / #000000 | #364023 | 15.76 | 16.10 | 16.43 | 15.76 | 12.77 | 8.52 | 8.23 | 10.97 | 9.83 | 7.21 | 15.76 |
-| Diet | #FFA056 | #FFA056 | #FFA056 / #000000 | #453121 | 10.41 | 11.20 | 11.79 | 10.41 | 8.44 | 5.63 | 6.08 | 12.25 | 10.98 | 8.05 | 10.41 |
-| To-Do | #FF7A7E | #FF7A7E | #FF7A7E / #000000 | #452325 | 8.34 | 9.09 | 9.80 | 8.34 | 6.75 | 4.51 | 5.48 | 13.81 | 12.38 | 9.08 | 8.34 |
-| Schedule | #A7AAFF | #A7AAFF | #A7AAFF / #000000 | #2B2D46 | 9.84 | 10.66 | 11.40 | 9.84 | 7.97 | 5.32 | 6.28 | 13.41 | 12.01 | 8.81 | 9.84 |
-| Grocery | #4AD968 | #4AD968 | #4AD968 / #000000 | #203D28 | 11.42 | 12.06 | 12.62 | 11.42 | 9.25 | 6.17 | 6.49 | 11.93 | 10.70 | 7.84 | 11.42 |
-| Budget | #FEDF43 | #FEDF43 | #FEDF43 / #000000 | #433C19 | 15.85 | 16.23 | 16.61 | 15.85 | 12.84 | 8.57 | 8.35 | 11.06 | 9.91 | 7.27 | 15.85 |
-| Skin | #FF8CC6 | #FF8CC6 | #FF8CC6 / #000000 | #452537 | 9.82 | 10.62 | 11.26 | 9.82 | 7.96 | 5.31 | 6.24 | 13.35 | 11.97 | 8.78 | 9.82 |
-| Chores | #EA8DFF | #EA8DFF | #EA8DFF / #000000 | #3E2044 | 9.75 | 10.50 | 11.25 | 9.75 | 7.90 | 5.27 | 6.52 | 14.05 | 12.59 | 9.23 | 9.75 |
-| Pledge | #54DFCB | #54DFCB | #54DFCB / #000000 | #173E3C | 12.79 | 13.34 | 13.89 | 12.79 | 10.37 | 6.91 | 7.14 | 11.73 | 10.51 | 7.71 | 12.79 |
-| Calendar | #A7AAFF | #A7AAFF | #A7AAFF / #000000 | #2B2D46 | 9.84 | 10.66 | 11.40 | 9.84 | 7.97 | 5.32 | 6.28 | 13.41 | 12.01 | 8.81 | 9.84 |
-| Clock | #6DD9FF | #6DD9FF | #6DD9FF / #000000 | #223D46 | 13.02 | 13.64 | 14.14 | 13.02 | 10.55 | 7.04 | 7.14 | 11.51 | 10.32 | 7.57 | 13.02 |
+| App | accent | ink | button / label | soft | button label | label / hover | label / pressed | ink / bg | ink / surface | ink / raised | ink / soft | text / soft | text-2 / soft | text-3 / soft | glyph / accent (3:1) | graphic / bg (3:1) | graphic / surface (3:1) | graphic / raised (3:1) | graphic / track (3:1) |
+|---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Today | #5CB8FF | #5CB8FF | #5CB8FF / #000000 | #173146 | 9.76 | 10.53 | 11.24 | 9.76 | 7.90 | 5.27 | 6.24 | 13.43 | 12.03 | 8.82 | 9.76 | 9.76 | 7.90 | 5.27 | 6.24 |
+| Training | #B6F23E | #B6F23E | #B6F23E / #000000 | #364023 | 15.76 | 16.10 | 16.43 | 15.76 | 12.77 | 8.52 | 8.23 | 10.97 | 9.83 | 7.21 | 15.76 | 15.76 | 12.77 | 8.52 | 8.23 |
+| Diet | #FFA056 | #FFA056 | #FFA056 / #000000 | #453121 | 10.41 | 11.20 | 11.79 | 10.41 | 8.44 | 5.63 | 6.08 | 12.25 | 10.98 | 8.05 | 10.41 | 10.41 | 8.44 | 5.63 | 6.08 |
+| To-Do | #FF7A7E | #FF7A7E | #FF7A7E / #000000 | #452325 | 8.34 | 9.09 | 9.80 | 8.34 | 6.75 | 4.51 | 5.48 | 13.81 | 12.38 | 9.08 | 8.34 | 8.34 | 6.75 | 4.51 | 5.48 |
+| Schedule | #A7AAFF | #A7AAFF | #A7AAFF / #000000 | #2B2D46 | 9.84 | 10.66 | 11.40 | 9.84 | 7.97 | 5.32 | 6.28 | 13.41 | 12.01 | 8.81 | 9.84 | 9.84 | 7.97 | 5.32 | 6.28 |
+| Grocery | #4AD968 | #4AD968 | #4AD968 / #000000 | #203D28 | 11.42 | 12.06 | 12.62 | 11.42 | 9.25 | 6.17 | 6.49 | 11.93 | 10.70 | 7.84 | 11.42 | 11.42 | 9.25 | 6.17 | 6.49 |
+| Budget | #FEDF43 | #FEDF43 | #FEDF43 / #000000 | #433C19 | 15.85 | 16.23 | 16.61 | 15.85 | 12.84 | 8.57 | 8.35 | 11.06 | 9.91 | 7.27 | 15.85 | 15.85 | 12.84 | 8.57 | 8.35 |
+| Skin | #FF8CC6 | #FF8CC6 | #FF8CC6 / #000000 | #452537 | 9.82 | 10.62 | 11.26 | 9.82 | 7.96 | 5.31 | 6.24 | 13.35 | 11.97 | 8.78 | 9.82 | 9.82 | 7.96 | 5.31 | 6.24 |
+| Chores | #EA8DFF | #EA8DFF | #EA8DFF / #000000 | #3E2044 | 9.75 | 10.50 | 11.25 | 9.75 | 7.90 | 5.27 | 6.52 | 14.05 | 12.59 | 9.23 | 9.75 | 9.75 | 7.90 | 5.27 | 6.52 |
+| Pledge | #54DFCB | #54DFCB | #54DFCB / #000000 | #173E3C | 12.79 | 13.34 | 13.89 | 12.79 | 10.37 | 6.91 | 7.14 | 11.73 | 10.51 | 7.71 | 12.79 | 12.79 | 10.37 | 6.91 | 7.14 |
+| Calendar | #A7AAFF | #A7AAFF | #A7AAFF / #000000 | #2B2D46 | 9.84 | 10.66 | 11.40 | 9.84 | 7.97 | 5.32 | 6.28 | 13.41 | 12.01 | 8.81 | 9.84 | 9.84 | 7.97 | 5.32 | 6.28 |
+| Clock | #6DD9FF | #6DD9FF | #6DD9FF / #000000 | #223D46 | 13.02 | 13.64 | 14.14 | 13.02 | 10.55 | 7.04 | 7.14 | 11.51 | 10.32 | 7.57 | 13.02 | 13.02 | 10.55 | 7.04 | 7.14 |
 
 ### Glass: text over the worst backdrop
 
