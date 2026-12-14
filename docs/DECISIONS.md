@@ -4,6 +4,7 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
 
 ## 2026-12-13
 
+- **Our own identity, not an Apple copy** (CEO, 2026-12-14): the Apple-style screens read as "a cheap copy of Apple". Keep native behaviour and quality, but give Home Hub its own premium identity and craft. Reference: **Things 3**. Next: three distinct visual directions (Calm precision, Warm editorial, Luminous depth) for the CEO to pick; banner art and identity work wait for that choice.
 - **Today mockup rejected on quality** (CEO, 2026-12-14): not acceptable for a paid product. Redo at Apple-app level: premium abstract wallpaper-style banner art (no cartoon scenes), iOS 26 capsule buttons (white on accent, never black on blue), **no wiggle in edit mode**, nothing overlapping (badges, ring numbers), phone tab bar **Today · Apps · Settings** with Search as the round button on the right.
 - **Today direction** (CEO, 2026-12-14): widgets are the heart of Home Hub: the CEO does most app work from them, so every widget keeps all its features (docs/features/widgets.md, 308 rows) and may be upgraded, simplified or given new features. The fake phone home screen is retired for good. The banner gets updated. All proposed Today ideas go into mockups to judge: living banner + Now card, day rings, Smart Stack, Ask or add bar, partner strip, evening review + tomorrow, iPhone-style edit mode, phone tab bar (Today, Apps, Search, You).
 - **Roles:** Bhargav is the CEO, Claude (the main session, program lead) is the CTO. "Owner" in older docs means the CEO.
