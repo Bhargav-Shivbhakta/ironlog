@@ -47,6 +47,7 @@ page current; update it at the end of every session (P-8).
 
 | ID | Task | Owner (model) | State |
 |---|---|---|---|
+| T-010b | Three themes in the design system: tokens.json gets theme sets precision / almanac / daylight (colour, type, radius, surfaces, banner style, motion), each matching design/directions.html exactly; preview.html shows all three; contrast build for each | Design lead (Opus) → Design critic | U-1..9, X-1 | Doing |
 | T-201 | Today dashboard (phone, tablet, laptop) with every widget | Build lead (Opus) + Widget builder (Sonnet) | Doing (Today mockup, PLAN 3.4) |
 | T-202 | Port all 21 widgets once each | Widget builder (Sonnet) | To do |
 
