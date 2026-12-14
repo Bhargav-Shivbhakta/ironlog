@@ -40,7 +40,7 @@ What the new architecture must obey. Every later page cites these by number. Rul
 | A-4 | Folders `core/ design/ data/ features/ doors/`. | Kept, plus **`engines/`**, **`locales/`** and **`functions/`**. Proposed amendment A-4a. |
 | A-5 | Features talk through `data/` modules or `core/` events only. | Kept and made stricter: a declared-dependency manifest, checked by script. Page 2. |
 | A-6 | Plain HTML/CSS/JS modules, no build step; works on GitHub Pages. | **Change proposed** (A-6a): the source still runs with no build. A small *release step* in CI hashes file names, minifies and writes the preload lists. Hosting leaves GitHub Pages (owner decision). Page 12, open decision OD-1. |
-| A-7 | Each phone app has its own manifest, icon, name, colour and scope. | Kept. Page 6. |
+| A-7 | Each phone app has its own manifest, icon, name, colour and a scope that covers only itself. | Kept for the nine app doors. **The Today door's scope `/` covers all of them**, which A-7's wording does not allow: needs the owner's OK as an exception (and an exemption in `a7-doors`), or Today moves to `/today/`. Decided after the device test (6.9). Page 6. |
 
 Proposed new architecture rules (for the owner to approve with this plan):
 

@@ -14,6 +14,7 @@ Everything needed to work on Home Hub without the original chat history.
 | [WORKFLOW.md](WORKFLOW.md) | How do we build, test and ship a change? |
 | [DESIGN.md](DESIGN.md) | What must every screen look and behave like? |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How is the app built? Layers, files, the v2 pattern, theming, offline. |
+| [architecture/](architecture/README.md) | How will the rebuilt app be built? Engines, events, doors, data access, server, scale, AI, billing, release, testing (T-008, draft awaiting verification). |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Diagrams: the whole system, navigation, which file does what. |
 | [DATA-FLOW.md](DATA-FLOW.md) | Where does each piece of data live, who reads and writes it, how sync and updates flow. |
 | [FEATURE-MAP.md](FEATURE-MAP.md) | Every app and widget, what it does, and how the apps feed each other. |

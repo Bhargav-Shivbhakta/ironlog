@@ -24,11 +24,11 @@ STEPS = [
 ]
 
 ENGINES = [
-    ('Foundation', ['Data', 'Sync & Offline', 'Identity & Household', 'Sharing & Permissions', 'Settings', 'History & Undo', 'Backup & Export', 'Locale']),
-    ('Time & planning', ['Time', 'Repeat', 'Agenda', 'Routines', 'Reminders', 'Tick']),
-    ('Life domains', ['Nutrition', 'Training', 'Body', 'Inventory', 'Shopping', 'Money', 'Goals & Streaks']),
-    ('Intelligence', ['Insights', 'AI', 'Command & Voice', 'Automations', 'Search']),
-    ('Presentation', ['Event bus', 'UI', 'Widgets', 'Media']),
+    ('Foundation', ['Bus', 'Data', 'Sync', 'Identity', 'Sharing', 'Settings', 'History', 'Backup', 'Locale', 'Entitlements', 'Flags', 'Telemetry']),
+    ('Time & planning', ['Time', 'Repeat', 'Routines', 'Agenda', 'Reminders', 'Tick', 'Timers', 'Weather']),
+    ('Life domains', ['Inventory', 'Shopping', 'Nutrition', 'Body', 'Training', 'Skin', 'Tasks', 'Chores', 'Money', 'Goals']),
+    ('Intelligence', ['Insights', 'AI', 'Command', 'Automations', 'Search']),
+    ('Presentation', ['UI', 'Widgets', 'Media']),
 ]
 
 
@@ -250,7 +250,7 @@ code{font-size:13px;background:var(--zone);padding:1px 4px;border-radius:4px;ove
 <p class="lead">From the generated system map. An arrow means one app reads (R) or writes (W) another's data. The rebuild replaces this web with shared engines.</p>
 <div class="map"><pre class="mermaid">%MERMAID%</pre></div></div>
 <div><h2>New architecture</h2>
-<p class="lead">%NENG% proposed engines in five layers. Each does one job once, for every app; apps talk through events.</p>
+<p class="lead">%NENG% engines in five layers, from the architecture lead's draft (awaiting verification and your approval). Each does one job once, for every app; apps talk through events.</p>
 <div class="lays">%ENGINES%</div>
 <h2 style="margin-top:24px;font-size:20px">Architecture documents</h2>
 %ARCH%</div>
