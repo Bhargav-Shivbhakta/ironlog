@@ -1,0 +1,87 @@
+// Today as pages (phone and tablet), with real pointer clicks and drags. Per look:
+//  - every page fits one screen (normal and Larger text), dots = pages, nothing overflows;
+//  - dots and a sideways mouse drag change the page; Long scroll / Pages toggle switches back and forth;
+//  - edit mode by long press; widget settings "Page" moves a widget to another page; Add a page; drag to the
+//    screen edge flips the page and dropping on an empty page moves the widget there;
+//  - no visible scrollbar anywhere in the mockup (every scroll container's bar takes no space).
+// node tools/test/today-pages.js            (LOOK=precision|almanac|daylight to run one)
+const srv = require('./srv');
+const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
+(async () => {
+  let bad = 0; const say = (ok, msg) => { if (!ok) bad++; console.log((ok ? '  ok   ' : '  FAIL ') + msg) };
+  for (const look of LOOKS) {
+    console.log(look);
+    const {b, p, errs} = await srv({root: process.env.ROOT, page: process.env.PAGE || 'design/today-mockup.html', look, wait: 1500});
+    const B = '#sh-board';
+    const pages = () => p.evaluate(B => [...document.querySelectorAll(B + ' .tpage')].map(pg => ({w: [...pg.querySelectorAll('.wgrid .widget')].map(w => w.getAttribute('aria-label').split(' widget')[0]), over: pg.scrollHeight > pg.clientHeight + 1})), B);
+    const cur = () => p.evaluate(B => { const t = document.querySelector(B + ' .tpages'); return Math.round(t.scrollLeft / t.clientWidth) }, B);
+    for (const big of [false, true]) {
+      await p.evaluate(v => v ? document.documentElement.setAttribute('data-text-size', 'large') : document.documentElement.removeAttribute('data-text-size'), big); await p.waitForTimeout(400);
+      const all = await p.evaluate(() => [...document.querySelectorAll('.tpages')].map(t => [t.dataset.tp, [...t.querySelectorAll('.tpage')].filter(pg => pg.scrollHeight > pg.clientHeight + 1).length, t.querySelectorAll('.tpage').length]));
+      say(all.length && all.every(x => x[1] === 0), (big ? 'Larger text: ' : 'normal text: ') + 'every page fits its screen (' + all.map(x => x[0] + ' ' + x[2] + ' pages').join(', ') + ')');
+    }
+    await p.evaluate(() => document.documentElement.removeAttribute('data-text-size')); await p.waitForTimeout(300);
+    const P = await pages(), dots = await p.locator(B + ' .tp-dot').count();
+    say(dots === P.length && P.length > 1, 'dots ' + dots + ' = pages ' + P.length + ' · page 1: banner' + (P[0].w.length ? ' + ' + P[0].w.join(', ') : ''));
+    const box = p.locator(B + ' .tpages'); await box.scrollIntoViewIfNeeded();
+    await p.locator(B + ' .tp-dot').nth(2).click(); await p.waitForTimeout(700);
+    say(await cur() === 2, 'tap the third dot: page 3 shows');
+    await p.evaluate(B => document.querySelector(B).closest('.frame').scrollIntoView({block: 'center'}), B); await p.waitForTimeout(200);
+    const r = await box.boundingBox();
+    // a spot on the current page that is not a control (where a finger would start a swipe)
+    const spot = (within) => p.evaluate(([B, within]) => { const pg = document.querySelectorAll(B + ' .tpage')[Math.round(document.querySelector(B + ' .tpages').scrollLeft / document.querySelector(B + ' .tpages').clientWidth)]; const area = within ? pg.querySelector(within) : pg, R = area.getBoundingClientRect();
+      for (let fy = .15; fy < .95; fy += .05) for (let fx = .1; fx < .95; fx += .1) { const x = R.left + R.width * fx, y = R.top + R.height * fy, h = document.elementFromPoint(x, y); if (h && pg.contains(h) && (!within || h.closest(within)) && !h.closest('button,a,input,select,label,.stack,.partner')) return [x, y] } return null }, [B, within]);
+    let s0 = await spot(); await p.mouse.move(s0[0], s0[1]); await p.mouse.down(); await p.mouse.move(s0[0] - r.width * .5, s0[1], {steps: 8}); await p.mouse.up(); await p.waitForTimeout(800);
+    say(await cur() === 3, 'drag sideways with the mouse: page 4 shows');
+    s0 = await spot(); await p.mouse.move(s0[0], s0[1]); await p.mouse.down(); await p.mouse.move(s0[0] + r.width * .5, s0[1], {steps: 8}); await p.mouse.up(); await p.waitForTimeout(800);
+    say(await cur() === 2, 'drag back: page 3 shows');
+    await p.click('#c-pages [data-v=scroll]'); await p.waitForTimeout(400);
+    const ls = await p.evaluate(B => { const c = document.querySelector(B + ' .content'); return {pages: !!document.querySelector(B + ' .tpages'), scroll: c.scrollHeight > c.clientHeight, dots: !!document.querySelector(B + ' .tp-dot')} }, B);
+    say(!ls.pages && ls.scroll && !ls.dots, 'Long scroll: one scrolling page, no dots');
+    await p.click('#c-pages [data-v=pages]'); await p.waitForTimeout(400);
+    say(await p.locator(B + ' .tpages').count() === 1, 'Pages again');
+    // edit by long press on a widget (not on a control)
+    await p.locator(B + ' .tp-dot').nth(1).click(); await p.waitForTimeout(700);
+    const s1 = await spot('.wgrid .widget'); await p.mouse.move(s1[0], s1[1]); await p.mouse.down(); await p.waitForTimeout(800); await p.mouse.up(); await p.waitForTimeout(400);
+    say(await p.evaluate(B => document.querySelector(B).classList.contains('edit'), B), 'press and hold a widget: edit mode');
+    const P2 = await pages(), k = P2.findIndex(x => x.w.length), moving = P2[k].w[0], to = k + 2;
+    await p.locator(B + ' .tp-dot').nth(k).click(); await p.waitForTimeout(700);
+    await p.locator(B + ' .tpage[data-pg="' + k + '"] .wedit').first().click(); await p.waitForTimeout(300);
+    const segN = await p.locator(B + ' .sheet [data-act^="lay.page|"]').count();
+    await p.locator(B + ' .sheet [data-act="lay.page|' + to + '"]').click(); await p.waitForTimeout(300);
+    await p.locator(B + ' .sheet [data-act="sheet.close"]').click(); await p.waitForTimeout(300);
+    const P3 = await pages();
+    say(segN === P2.length + 1 && P3[to].w.includes(moving), 'widget settings, Page ' + (to + 1) + ': "' + moving + '" moved there from page ' + (k + 1) + ' (' + segN + ' choices incl. New)');
+    await p.locator(B + ' [data-act="lay.undo"]').click(); await p.waitForTimeout(300);
+    say((await pages())[k].w[0] === moving, 'Undo puts it back');
+    const n0 = (await pages()).length;
+    await p.locator(B + ' [data-act="lay.addpage"]').click(); await p.waitForTimeout(700);
+    const n1 = await p.locator(B + ' .tpage').count(), last = await cur(), ei = +(await p.locator(B + ' .tpage--empty').getAttribute('data-pg'));
+    say(n1 === n0 + 1 && last === ei && await p.locator(B + ' .tpage--empty [data-act="lay.add"]').count() === 1, 'Add a page: empty page ' + (ei + 1) + ' of ' + n1 + ' shows, with Add a widget');
+    // drag a widget from the previous page onto the empty page: hold at the right edge to flip
+    const PW = await pages(), src = PW.map((x, i) => x.w.length ? i : -1).filter(i => i >= 0).pop();
+    await p.locator(B + ' .tp-dot').nth(src).click(); await p.waitForTimeout(700);
+    await p.evaluate(B => document.querySelector(B).closest('.frame').scrollIntoView({block: 'center'}), B); await p.waitForTimeout(200);
+    const r2 = await box.boundingBox();
+    const dw = p.locator(B + ' .tpage[data-pg="' + src + '"] .wgrid .widget').first(); const name = (await dw.getAttribute('aria-label')).split(' widget')[0]; const db = await dw.boundingBox();
+    await p.mouse.move(db.x + db.width / 2, db.y + db.height / 2); await p.mouse.down(); await p.mouse.move(r2.x + r2.width - 8, db.y + db.height / 2, {steps: 10});
+    for (let t = 0; t < 12 && await cur() < ei; t++) { await p.mouse.move(r2.x + r2.width - 8 - (t % 2), db.y + db.height / 2); await p.waitForTimeout(700) } // keep holding at the edge: one page per hold
+    const flipped = await cur(); const er = await p.locator(B + ' .tpage--empty .tp-empty').boundingBox();
+    await p.mouse.move(er.x + er.width / 2, er.y + er.height * .25, {steps: 4}); await p.mouse.up(); await p.waitForTimeout(500);
+    const P4 = await pages();
+    say(flipped === ei && P4[ei].w.includes(name), 'drag "' + name + '" from page ' + (src + 1) + ' to the edge: page flips to ' + (flipped + 1) + '; drop: it lives on page ' + (P4.findIndex(x => x.w.includes(name)) + 1) + ' (empty page ' + (ei + 1) + ')');
+    await p.locator(B + ' [data-act="lay.done"]').click(); await p.waitForTimeout(300);
+    // no visible scrollbars
+    const sb = await p.evaluate(() => { const out = []; document.querySelectorAll('*').forEach(e => { const s = getComputedStyle(e); if (!/(auto|scroll)/.test(s.overflowX + s.overflowY) && e !== document.documentElement && e !== document.body) return; const v = e.offsetWidth - e.clientWidth - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth), h = e.offsetHeight - e.clientHeight - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth); if ((v > 0.5 && e.scrollHeight > e.clientHeight) || (h > 0.5 && e.scrollWidth > e.clientWidth)) out.push(e.tagName + '.' + e.className) }); return out });
+    say(!sb.length, 'no visible scrollbar anywhere' + (sb.length ? ': ' + sb.slice(0, 5).join(', ') : ''));
+    // tablet uses pages too
+    await p.click('#c-dev [data-v=tablet]'); await p.waitForTimeout(600);
+    const tab = await pages();
+    say(tab.length > 1 && tab.every(x => !x.over), 'tablet: ' + tab.length + ' pages, each fits');
+    await p.click('#c-dev [data-v=laptop]'); await p.waitForTimeout(600);
+    say(await p.locator(B + ' .tpages').count() === 0, 'laptop: one screen, no pages');
+    say(!errs.length, 'JS errors: ' + (errs.length ? errs.join('; ') : 'none'));
+    await b.close();
+  }
+  console.log(bad ? bad + ' failed' : 'all passed'); process.exitCode = bad ? 1 : 0;
+})();

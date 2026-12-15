@@ -149,6 +149,25 @@ cannot reproduce a phone's auto-dark, so this part is checked by the declaration
 light and dark, in the default, hover, pressed, disabled and selected states, across the mockup's scenes and inner
 scroll containers. The results are in SIGNOFF.
 
+## Shared component changes (for the widget builders)
+
+No class names were renamed. What changed:
+- **Button tokens (new):**
+  - `--btn-pri-hover` and `--btn-pri-press`; `--btn-acc-bg`, `--btn-acc-fg`, `--btn-acc-hover` and `--btn-acc-press`.
+  - `--btn-sec-hover` and `--btn-sec-press`; `--btn-tint-bg` and `--btn-tint-fg`.
+  - `--btn-dgr-bg`, `--btn-dgr-fg`, `--btn-dgr-hover` and `--btn-dgr-press`; `--btn-dis-bg` and `--btn-dis-fg`.
+  - `--chip-ring`, `--chip-on-bg`, `--chip-on-fg` and `--chip-on-ring`.
+
+  Use these instead of mixing colours by hand.
+- **Token removed:** `--btn-pri-accent` is gone (it was never set). Use `--btn-acc-bg`.
+- **New and changed rules:**
+  - `.btn--accent`, `.btn--danger` and `.icon-btn--filled` now have hover and pressed states.
+  - `.icon-btn--tinted` and the `:disabled` styles are new.
+  - The dark-only descendant rules for `.btn--accent`, `.tab-add` and selected chips are replaced by the tokens.
+- **Today pages (mockup only, not in looks.css):** `.tpages`, `.tpage`, `.tp-dots`, `.tp-dot` and `.tp-empty`, plus
+  `content--paged` on `.content`.
+- **Scrollbars are hidden** on every element of the mockup.
+
 ## What the critic should look at
 
 - Phone Today in each look, side by side with `directions.html` (screenshots in the T-201 sign-off).

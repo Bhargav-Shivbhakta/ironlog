@@ -905,7 +905,7 @@
   --navc: var(--color-accent-ink);
   --tab-cur-label: color-mix(in srgb,var(--navc) 80%,#000);
   --tab-cur-icon: color-mix(in srgb,var(--navc) 80%,#000);
-  --look-sheet: rgba(255,255,255,.92);
+  --look-sheet: var(--color-surface);
   --tick-stroke: #8E949D;
   --tick-done-fill: var(--color-graphic);
   --tick-done-stroke: var(--color-graphic);
@@ -1553,7 +1553,7 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
 .ask-res>span:not(.app-tile){flex:1;min-width:0}
 .wgrid-wrap .wgrid{--cols:4;--cell-ratio:1.2293;--row-min:5.68em;grid-auto-rows:max(var(--row-min),calc((100cqi - (var(--cols) - 1) * var(--grid-gap)) / var(--cols) * var(--cell-ratio)))}
 [data-look="almanac"] .wgrid-wrap .wgrid{--cell-ratio:1.2733;--row-min:6.03em}
-[data-look="daylight"] .wgrid-wrap .wgrid{--cell-ratio:1.0552;--row-min:5.06em}
+[data-look="daylight"] .wgrid-wrap .wgrid{--cell-ratio:1.09;--row-min:5.23em}
 @container wgrid (min-width:640px){.wgrid-wrap .wgrid{--cols:8}}
 @container wgrid (min-width:1100px){.wgrid-wrap .wgrid{--cols:12}}
 .ask-res small{display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size)}

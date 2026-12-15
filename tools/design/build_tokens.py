@@ -403,7 +403,7 @@ def looks_css():
                       f"--tab-label: {tb['label']};", f"--tab-cur-bg: {'var(--color-accent-soft)' if tb['current-bg'] == 'soft' else tb['current-bg']};",
                       "--navc: var(--color-accent-ink);",
                       f"--tab-cur-label: {tb['current-label']};", f"--tab-cur-icon: {tb['current-icon']};",
-                      f"--look-sheet: {'rgba(255,255,255,.92)' if lk == 'daylight' else 'var(--color-surface)'};",
+                      "--look-sheet: var(--color-surface);",
                       f"--tick-stroke: {tk['stroke']};"]
                 done = lambda v: 'var(--color-graphic)' if v == 'accent' else ('var(--color-ink)' if v == 'ink' else v)
                 comp += [f"--tick-{k}: {done(tk[v])};" for k, v in (('done-fill', 'done-fill'), ('done-stroke', 'done-stroke'), ('check', 'check'))]
