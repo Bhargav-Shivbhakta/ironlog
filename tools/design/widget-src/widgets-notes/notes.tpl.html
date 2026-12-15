@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en" data-app="today" data-theme="light" data-look="precision">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notes and lists widget</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+/*@@SYSTEM@@*/
+
+/* ======================= Notes and lists: widget + sheets (T-202). Local to this file; nothing here is shared yet. */
+/* ---------- the page around the frames ---------- */
+.pv{max-width:1376px;margin:0 auto;padding:0 16px 96px}
+@media (min-width:600px){.pv{padding:0 32px 96px}}
+.pv-head{padding:32px 0 16px;display:grid;gap:10px}
+.pv-head p{color:var(--color-ink-2);max-width:70ch}
+.pv-head h1{font-family:var(--font-display)}
+[data-look="almanac"] .pv-head h1,[data-look="almanac"] .pv-sec h2{font-family:var(--font-serif);font-weight:400}
+.ctl{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding:8px 16px;margin:0 -16px;background:color-mix(in srgb,var(--color-bg) 90%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+@media (min-width:600px){.ctl{margin:0 -32px;padding:8px 32px}}
+@media (max-width:700px){.ctl{position:static}}
+.ctl .grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.ctl .grp>span{font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600}
+.ctl .seg{flex-wrap:wrap}
+.pv-sec{padding:40px 0 8px;border-top:1px solid var(--color-line);display:grid;gap:18px;margin-top:24px}
+.pv-sec>header{display:grid;gap:8px;max-width:74ch}
+.pv-sec>header p{color:var(--color-ink-2)}
+.frames{display:flex;flex-wrap:wrap;gap:28px 24px;align-items:flex-start}
+.fr{display:grid;gap:6px;margin:0;flex:none;max-width:100%}
+.fr figcaption{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2);display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;min-height:44px}
+.fr figcaption b{color:var(--color-ink);font-weight:600}
+.fr figcaption .btn{margin-inline-start:4px}
+.fr-box{overflow:hidden;border-radius:48px;box-shadow:0 24px 60px -30px rgba(20,25,35,.45),0 0 0 1px var(--color-line);background:var(--color-bg)}
+.fr-box.is-lap{border-radius:22px}
+
+/* ---------- device frames: Today underneath ---------- */
+.device{position:relative;overflow:hidden;transform-origin:0 0;background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-ink);--gut:20px}
+[data-look="almanac"] .device{--gut:16px}
+[data-look="daylight"] .device{--gut:14px}
+.device .statusbar{flex:none;z-index:2}
+.dv-scroll{flex:1;min-height:0;overflow:auto;position:relative;padding:2px var(--gut) 132px;overscroll-behavior:contain}
+.dv-scroll>*:not(.dv-sky){position:relative;z-index:1}
+.dv-top{padding:4px 0 18px}
+.dv-top p{font:500 calc(.9375rem * var(--text-scale))/1.3333 var(--font-sans);color:var(--color-ink-2)}
+.dv-top h2{font:700 calc(1.875rem * var(--text-scale))/1.2 var(--font-display);letter-spacing:-.026em;margin-top:2px}
+[data-look="almanac"] .dv-top h2{font:400 calc(2.5rem * var(--text-scale))/1.05 var(--font-serif);letter-spacing:-.02em;font-variation-settings:"opsz" 60}
+.dv-sky{display:none}
+/* Daylight: Today's sky (a still frame of the morning light from the spec) behind white cards */
+[data-look="daylight"] .dv-sky{display:block;position:absolute;left:0;right:0;top:0;height:640px;z-index:0;pointer-events:none;background:radial-gradient(60% 34% at 92% 6%,rgba(242,207,134,.55),transparent 70%),linear-gradient(#0E3A3C,#1D5A57 30%,#2C6A63 56%,color-mix(in srgb,#3F7F73 60%,var(--color-bg)) 80%,var(--color-bg))}
+[data-look="daylight"] .device[data-size="compact"] .statusbar{color:#fff}
+[data-look="daylight"] .device[data-size="compact"]{background:#0E3A3C}
+[data-look="daylight"] .device[data-size="compact"] .dv-scroll{background:var(--color-bg)}
+[data-look="daylight"] .dv-top p,[data-look="daylight"] .dv-top h2{color:#fff}
+.device .tabbar-wrap{inset-inline:14px;bottom:22px}
+.device .edge{position:absolute;left:0;right:0;bottom:0;height:104px;z-index:19;pointer-events:none;background:linear-gradient(to top,color-mix(in srgb,var(--color-bg) 94%,transparent) 30%,transparent)}
+.device:not([data-size="compact"]) .edge{display:none}
+/* laptop board context: sidebar (context only), board of 12 columns */
+.device.is-lap{flex-direction:row}
+.lap-side{width:248px;flex:none;padding:22px 14px;display:flex;flex-direction:column;gap:2px;border-inline-end:1px solid var(--color-line);background:var(--color-surface);z-index:2}
+.lap-side .brand{display:flex;align-items:center;gap:10px;font:700 calc(1.0625rem * var(--text-scale))/1.3 var(--font-display);padding:0 6px 18px}
+.lap-side .brand .mk{width:32px;height:32px;border-radius:10px;background:var(--btn-pri-bg);color:var(--btn-pri-fg);display:grid;place-items:center}
+.lap-side .brand .mk .icon{width:18px;height:18px}
+.lap-side a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:12px;color:var(--color-ink);text-decoration:none;font-size:calc(.9375rem * var(--text-scale))}
+.lap-side a .icon{width:20px;height:20px;color:var(--color-ink-2)}
+.lap-side a[aria-current="page"]{background:var(--color-accent-soft);color:var(--color-accent-ink);font-weight:600}
+.lap-side a[aria-current="page"] .icon{color:var(--color-accent-ink)}
+.lap-side .lbl{font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600;padding:18px 10px 4px}
+.lap-main{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.device.is-lap .dv-scroll{padding:30px 32px 40px}
+[data-look="daylight"] .device.is-lap .dv-sky{height:520px}
+.widget--W{--w-cols:8;--w-rows:4}
+.widget--T{--w-cols:4;--w-rows:8}
+
+/* ---------- the Notes widget ---------- */
+.nw{--wpad:14px}
+[data-look="almanac"] .nw{--wpad:18px}
+[data-look="daylight"] .nw{--wpad:16px}
+.nw .widget-body{gap:2px}
+.nw-hrow{display:flex;align-items:center;flex:none;gap:4px}
+.nw-hrow .widget-head{flex:1;min-width:0}
+.nw-hrow .widget-head span{flex:none}
+.nw-hrow .icon-btn{margin-inline-end:-10px;color:var(--color-ink-2)}
+.nw-hrow .icon-btn .icon{width:20px;height:20px}
+.nw-title{appearance:none;border:0;background:none;padding:0;margin:0;display:grid;align-content:center;min-height:44px;min-width:0;text-align:start;color:var(--color-ink);cursor:pointer;font:inherit;border-radius:10px}
+.nw-title b{font:600 calc(1.0625rem * var(--text-scale))/1.2941 var(--font-display);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw-title small{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-look="almanac"] .nw-title b{font:400 calc(1.3125rem * var(--text-scale))/1.2 var(--font-serif);letter-spacing:-.01em;font-variation-settings:"opsz" 30}
+.nw-top{display:flex;align-items:center;gap:8px;flex:none}
+.nw-top .nw-title,.nw-orow .nw-title{flex:1}
+.nw-top .icon-btn{margin-inline-end:-6px}
+.wl .t.nw-txt{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:start;min-height:44px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.wl.done .t.nw-txt{color:var(--color-ink-2)}
+.wl.sub{padding-inline-start:28px}
+.nw-av{width:24px;height:24px;font-size:var(--type-caption-size)}
+.nw-chips{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;margin-inline:calc(-1 * var(--wpad));padding:0 var(--wpad);scroll-padding-inline:var(--wpad);flex:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--wpad),#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--wpad),#000 calc(100% - 30px),transparent)}
+.nw-chips .chip{flex:none;gap:6px}
+.nw-chips .chip .icon{width:16px;height:16px}
+.nw-chips .nw-new{width:44px;padding:0;justify-content:center}
+.nw-chips::after{content:"";flex:0 0 14px}
+.nw-jot{flex:none;margin:6px 0 2px}
+.nw-jot .input-wrap .lead{inset-inline-start:14px;width:18px;height:18px}
+[data-look] .nw-jot .input-wrap .lead + .input{padding-inline-start:42px}
+.nw-note{appearance:none;border:0;margin:4px 0;font:inherit;color:var(--color-ink);text-align:start;cursor:pointer;display:block;width:100%;border-radius:14px;background:var(--nb,var(--color-fill));padding:10px 12px;min-height:44px;overflow:hidden}
+.nw-note .ln{display:block;font-size:calc(.9375rem * var(--text-scale));line-height:1.3333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw-note .ln.b{font-weight:600}
+.nw-note .ln+.ln{margin-top:2px}
+.widget-body>.nw-note.grow{flex:1 1 auto;min-height:44px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+.nw-note.grow .ln{white-space:normal}
+.nw-done{display:flex;align-items:center;gap:10px;min-height:44px;flex:none}
+.nw-done>.icon{color:var(--color-graphic);width:26px;height:26px}
+.nw-done b{display:block;font-weight:600;font-size:calc(.9375rem * var(--text-scale));line-height:1.3333}
+.nw-done small{display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}
+.nw .wfoot{padding-top:6px}
+.nw .wfoot .icon-btn{margin-inline-start:auto;margin-inline-end:-6px}
+.nw-empty{color:var(--color-ink-2);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);padding:8px 0}
+/* Wide: the open list beside the other lists; Tall: everything in one column */
+.nw-wide{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:0 20px;flex:1;min-height:0}
+.nw-col{display:flex;flex-direction:column;gap:2px;min-height:0;overflow:hidden}
+.nw-col>*{flex-shrink:0}
+.nw-others{border-inline-start:1px solid var(--color-line);padding-inline-start:20px}
+.nw-sec{font:600 var(--type-footnote-size)/var(--type-footnote-line) var(--font-sans);color:var(--color-ink-2);min-height:28px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nw-sec .btn{margin-inline-end:-12px}
+.nw-card{box-shadow:inset 0 1px 0 var(--color-line);padding:2px 0 4px;display:flex;flex-direction:column}
+.nw-card:first-of-type{box-shadow:none}
+.nw-orow{display:flex;align-items:center;gap:8px;padding-block:4px;box-shadow:inset 0 1px 0 var(--color-line)}
+/* review fix: in the wide widget the chip row ends at the column divider, so it fades there instead of being cut */
+.nw-col .nw-chips{margin-inline-end:0;padding-inline-end:0}
+.nw-orow .chev{color:var(--color-ink-3);width:16px;height:16px}
+/* partial parent tick (some sub-items done) */
+.tick[aria-pressed="mixed"]>span{border-color:var(--tick-done-fill,var(--color-graphic))}
+[data-look] .tick[aria-pressed="mixed"]>span .icon{stroke-dashoffset:0;color:var(--color-graphic)}
+
+/* ---------- sheets inside a frame: Today stays underneath ---------- */
+.fsheet{display:contents}
+.device .scrim{position:absolute;inset:0;z-index:40;background:rgba(15,15,20,.28);animation:nf-fade .25s ease}
+.device .sheet{position:absolute;z-index:41;display:flex;flex-direction:column;overflow:hidden}
+.device .sheet--bottom{left:8px;right:8px;bottom:8px;max-height:calc(100% - 58px)}
+.device .sheet--side{top:12px;right:12px;bottom:12px;width:440px;border-radius:28px}
+[data-look] .device .sheet{animation:none}
+[data-look] .device .sheet--bottom.enter{animation:nf-up .44s cubic-bezier(.2,.95,.25,1)}
+[data-look] .device .sheet--side.enter{animation:nf-in .4s cubic-bezier(.2,.95,.25,1)}
+@keyframes nf-up{from{transform:translateY(105%)}}
+@keyframes nf-in{from{transform:translateX(105%)}}
+@keyframes nf-fade{from{opacity:0}}
+.grabzone{flex:none;height:22px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.grabzone .sheet-grab{margin:0}
+.device .sheet .sheet-head{flex:none;min-height:52px}
+.device .sheet--bottom .sheet-head{touch-action:none}
+.device .sheet .sheet-body{flex:1;min-height:0;overflow:auto;padding:2px 20px 24px;display:grid;gap:14px;align-content:start;overscroll-behavior:contain}
+.sh-sub{font:600 var(--type-footnote-size)/var(--type-footnote-line) var(--font-sans);color:var(--color-ink-2);margin:4px 0 -6px}
+.nt-head{padding:0 8px 0 20px;gap:2px}
+.nt-title{flex:1;min-width:0;appearance:none;border:0;background:none;padding:0;margin:0;min-height:44px;font:700 calc(1.375rem * var(--text-scale))/1.2727 var(--font-display);letter-spacing:-.02em;color:var(--color-ink);border-radius:0;text-overflow:ellipsis}
+.nt-title:focus{outline:none;box-shadow:inset 0 -2px 0 var(--color-accent-ink)}
+.nt-title::placeholder{color:var(--color-ink-2)}
+[data-look="almanac"] .nt-title{font:400 calc(1.75rem * var(--text-scale))/1.2 var(--font-serif);letter-spacing:-.015em;font-variation-settings:"opsz" 60}
+.nt-meta{display:block;padding:0 20px 8px;font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2);flex-wrap:wrap;flex:none}
+.nt-meta .icon{width:16px;height:16px;vertical-align:-3px;margin-inline-end:4px}
+.nt-meta .m{white-space:nowrap}
+.nt-prog{display:flex;align-items:center;gap:12px;font-size:var(--type-footnote-size);color:var(--color-ink-2);font-variant-numeric:tabular-nums}
+.nt-prog .bar{flex:1;height:6px}
+.nt-items{list-style:none;margin:-4px -20px 0;padding:0}
+.nt-it{position:relative;overflow:hidden}
+.nt-it+.nt-it::before{content:"";position:absolute;top:0;left:80px;right:0;border-top:1px solid var(--color-line);z-index:2}
+.nt-it+.nt-it.sub::before{left:108px}
+.nt-del{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-inline-end:22px;background:var(--btn-dgr-bg);color:var(--btn-dgr-fg);font-weight:600;font-size:calc(.9375rem * var(--text-scale));visibility:hidden}
+.nt-del .icon{width:20px;height:20px}
+.nt-it.swiping .nt-del{visibility:visible}
+.nt-row{position:relative;z-index:1;display:flex;align-items:center;gap:2px;min-height:52px;padding:0 12px 0 0;background:var(--color-surface);touch-action:pan-y;transition:transform .22s cubic-bezier(.2,.9,.3,1)}
+[data-look="daylight"] .nt-row,[data-look="daylight"] .nt-bar{background:#fff}
+.nt-it.sub .nt-row{padding-inline-start:34px}
+.nt-grip{appearance:none;border:0;background:none;width:44px;height:44px;display:grid;place-items:center;color:var(--color-ink-2);cursor:grab;touch-action:none;flex:none;border-radius:10px;padding:0}
+.nt-grip .icon{width:18px;height:18px}
+.nt-row .tick{margin-inline:-4px -2px}
+.nt-txt{flex:1;min-width:0;appearance:none;border:0;background:none;padding:0 8px;min-height:44px;text-align:start;font:inherit;font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--color-ink);cursor:text;overflow-wrap:anywhere}
+.nt-it.done .nt-txt{color:var(--color-ink-2);text-decoration:line-through}
+[data-look="almanac"] .nt-it.done .nt-txt{text-decoration:none}
+[data-look="almanac"] .nt-txt .tt{background:linear-gradient(var(--color-ink-2),var(--color-ink-2)) 0 55%/0 1.5px no-repeat;transition:background-size .35s cubic-bezier(.6,0,.3,1) .12s}
+[data-look="almanac"] .nt-it.done .nt-txt .tt{background-size:100% 1.5px}
+.nt-who{appearance:none;border:0;background:none;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;flex:none;color:var(--color-ink-2);border-radius:22px;padding:0}
+.nt-who .icon{width:20px;height:20px}
+.nt-who .ph{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--color-line-strong)}
+.nt-who .ph .icon{width:16px;height:16px}
+.nt-edit-wrap{flex:1;min-width:0;padding:4px 0}
+[data-look] .nt-edit{min-height:44px;font-size:var(--type-body-size);padding:0 12px}
+.nt-bar{display:grid;gap:8px;padding:0 16px 12px 16px;background:var(--color-surface);position:relative;z-index:1}
+.nt-it.sub .nt-bar{padding-inline-start:44px}
+.nt-for{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nt-for>span{font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600;margin-inline-end:2px}
+.nt-for .chip{padding:0 12px;gap:6px}
+[data-look] .nt-for .chip:has(.avatar){padding-inline-start:8px}
+.nt-ok{margin-inline-start:6px}
+.nt-delb .icon{color:var(--color-danger)}
+.nt-it.dragging{z-index:5;box-shadow:0 14px 32px -12px rgba(0,0,0,.35);border-radius:14px}
+.nt-it.dragging .nt-row{transition:none}
+.nt-it.drop-before{box-shadow:inset 0 2px 0 var(--color-accent-ink)}
+.nt-it.drop-after{box-shadow:inset 0 -2px 0 var(--color-accent-ink)}
+.nt-add{display:flex;gap:8px;align-items:center}
+.nt-add .input-wrap{flex:1}
+.nt-tools{display:flex;gap:2px;flex-wrap:wrap;align-items:center;margin:-4px -10px}
+.nt-tools .icon-btn{color:var(--color-ink)}
+.nt-tools .icon-btn .icon{width:20px;height:20px}
+.nt-tools .sep{width:1px;height:24px;background:var(--color-line);margin:0 6px}
+.nt-cols{display:flex;gap:2px;flex-wrap:wrap;margin:-4px -8px}
+.nt-col{appearance:none;border:0;background:none;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;border-radius:22px;padding:0}
+.nt-col span{width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px var(--cr)}
+.nt-col[aria-checked="true"] span{box-shadow:inset 0 0 0 1.5px var(--cr),0 0 0 2px var(--color-surface),0 0 0 4px var(--color-accent-ink)}
+.nt-ed{min-height:176px;border-radius:16px;padding:14px 16px;background:var(--nb,var(--color-fill));font-size:var(--type-body-size);line-height:1.4118;outline:none;color:var(--color-ink);overflow-wrap:anywhere}
+.nt-ed:focus{box-shadow:0 0 0 2px var(--color-accent-ink)}
+.nt-ed ul,.nt-ed ol{margin:4px 0;padding-inline-start:24px}
+.nt-ed div+div{margin-top:2px}
+.nt-date{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;inset-inline-start:0;bottom:0}
+.nt-due{position:relative}
+.nt-end{gap:8px}
+.nt-list .row{min-height:56px}
+.nt-res{display:grid;gap:12px}
+.nt-res mark{background:var(--color-accent-soft);color:var(--color-ink);border-radius:3px;padding:0;box-shadow:0 0 0 2px var(--color-accent-soft)}
+.nt-res .row .row-lead{flex:none}
+.nt-res .row-trail .icon{width:16px;height:16px;color:var(--color-ink-2)}
+.nt-r2{flex-wrap:wrap;cursor:default!important}
+.nt-r2 .wrow2{flex-basis:100%;padding-inline-start:40px;padding-bottom:6px}
+.nt-r2:hover{background:transparent!important}
+.nt-empty{color:var(--color-ink-2);font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);padding:8px 2px}
+.nt-foot{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2)}
+.nt-tpl .row{cursor:default}
+.nt-tpl .row:hover{background:transparent}
+.nt-new .field{gap:6px}
+/* toast inside the frame, above the tab bar or the sheet */
+.ftoast{position:absolute;left:12px;right:12px;bottom:100px;z-index:60;display:flex;justify-content:center;pointer-events:none}
+.device.has-sheet .ftoast{bottom:22px}
+.device.is-lap .ftoast{bottom:24px;left:260px}
+.device.is-lap.has-sheet .ftoast{left:12px;right:468px}
+.ftoast .toast{pointer-events:auto;width:100%;max-width:380px;animation:toast-in .25s ease}
+.ftoast .toast>span{flex:1;min-width:0}
+/* the core jobs table */
+.jobs-wrap{overflow-x:auto;border-radius:var(--look-card-radius);border:var(--look-card-border);box-shadow:var(--look-card-shadow);background:var(--color-surface)}
+.jobs{width:100%;border-collapse:collapse;font-size:var(--type-subhead-size);line-height:var(--type-subhead-line)}
+.jobs th{text-align:start;font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600;padding:12px 14px;border-bottom:1px solid var(--color-line);white-space:nowrap}
+.jobs td{padding:12px 14px;border-bottom:1px solid var(--color-line);vertical-align:top}
+.jobs tr:last-child td{border-bottom:0}
+.jobs td.n{font-variant-numeric:tabular-nums;color:var(--color-ink-2);width:2.5em}
+.jobs td.j{font-weight:600;min-width:11em}
+.jobs td.k{text-align:end;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.jobs td.k small{display:block;font-weight:400;color:var(--color-ink-2)}
+.jobs .ids{display:block;color:var(--color-ink-2);font-weight:400;font-size:var(--type-footnote-size)}
+@media (max-width:700px){
+  .jobs thead{display:none}
+  .jobs,.jobs tbody,.jobs tr,.jobs td{display:block}
+  .jobs tr{padding:12px 16px;border-bottom:1px solid var(--color-line);display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:2px 8px}
+  .jobs tr:last-child{border-bottom:0}
+  .jobs td{border:0;padding:0}
+  .jobs td.w{grid-column:2/-1;color:var(--color-ink-2)}
+  .jobs td.k{grid-row:1;grid-column:3}
+}
+.sum{display:flex;flex-wrap:wrap;gap:12px}
+.sum .card{flex:1 1 200px;display:grid;gap:2px}
+.sum b{font:700 calc(1.75rem * var(--text-scale))/1.2 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+[data-look="almanac"] .sum b{font:400 calc(2rem * var(--text-scale))/1.1 var(--font-serif)}
+.sum span{color:var(--color-ink-2);font-size:var(--type-subhead-size)}
+.stay{margin:0;padding:0 0 0 20px;color:var(--color-ink-2);display:grid;gap:6px}
+</style>
+<link rel="stylesheet" href="../looks.css">
+<style>
+/* after looks.css: small look-level fixes that only this page needs */
+[data-look] .nw-chips .chip{min-height:44px}
+[data-look] .nw-jot .mini-input{min-height:44px}
+[data-look] .device .sheet{border-radius:34px}
+[data-look] .device .sheet--side{border-radius:28px}
+[data-look="daylight"] .device .sheet{background:var(--look-sheet)}
+
+[data-look] .nt-delb{color:var(--color-danger);margin-inline-start:auto}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<!--@@ICONS@@-->
+<!-- extra Lucide 0.460.0 icons (ISC), same licence as above -->
+<symbol id="i-indent" viewBox="0 0 24 24"><polyline points="3 8 7 12 3 16"/><line x1="21" x2="11" y1="12" y2="12"/><line x1="21" x2="11" y1="6" y2="6"/><line x1="21" x2="11" y1="18" y2="18"/></symbol>
+<symbol id="i-outdent" viewBox="0 0 24 24"><polyline points="7 8 3 12 7 16"/><line x1="21" x2="11" y1="12" y2="12"/><line x1="21" x2="11" y1="6" y2="6"/><line x1="21" x2="11" y1="18" y2="18"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+<symbol id="i-bold" viewBox="0 0 24 24"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></symbol>
+<symbol id="i-italic" viewBox="0 0 24 24"><line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/></symbol>
+<symbol id="i-underline" viewBox="0 0 24 24"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/></symbol>
+<symbol id="i-list-ordered" viewBox="0 0 24 24"><path d="M10 12h11"/><path d="M10 18h11"/><path d="M10 6h11"/><path d="M4 10h2"/><path d="M4 6h1v4"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></symbol>
+<symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></symbol>
+<symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+</defs></svg>
+
+<div class="pv">
+  <header class="pv-head">
+    <p class="eyebrow">T-202 · Widget and sheets · for the design critic</p>
+    <h1 class="t-title-l">Notes and lists</h1>
+    <p>Quick notes and reusable checklists, private or shared with Sam. The widget does every core job of the app: ticking, jotting and switching lists right on the widget, everything else in a sheet that slides up from it while Today stays underneath. Every change shows a toast with Undo. All names and content are made up.</p>
+  </header>
+  <div class="ctl" role="group" aria-label="Mockup controls">
+    <div class="grp"><span>Device</span><div class="seg" role="radiogroup" aria-label="Device" id="c-dev"><button role="radio" aria-checked="true" data-v="phone">Phone 390</button><button role="radio" aria-checked="false" data-v="laptop">Laptop 1440</button></div></div>
+    <div class="grp"><span>Look</span><div class="seg" role="radiogroup" aria-label="Look" id="c-look"><button role="radio" aria-checked="true" data-v="precision">Quiet precision</button><button role="radio" aria-checked="false" data-v="almanac">Almanac</button><button role="radio" aria-checked="false" data-v="daylight">Daylight</button></div></div>
+    <div class="grp"><button class="btn btn--neutral btn--s" id="c-reset" type="button">Reset sample data</button></div>
+  </div>
+
+  <section class="pv-sec" aria-labelledby="h-live">
+    <header><h2 class="t-title-1" id="h-live">The widget on Today</h2><p id="p-live">Small 2 × 2, medium 4 × 2 and large 4 × 4. Tick, add and switch lists right here; tap a list name, an item or the more button for the note sheet; the search icon finds any note or list; the plus chip starts a new one.</p></header>
+    <div class="frames" id="f-live"></div>
+  </section>
+
+  <section class="pv-sec" aria-labelledby="h-sheets">
+    <header><h2 class="t-title-1" id="h-sheets">Every sheet</h2><p>Each sheet opened from the widget, live, on the same sample data. Close it by dragging the grabber down, tapping outside it or the close button; <b>Show again</b> reopens it.</p></header>
+    <div class="frames" id="f-sheets"></div>
+  </section>
+
+  <section class="pv-sec" aria-labelledby="h-jobs">
+    <header><h2 class="t-title-1" id="h-jobs">Core jobs from the widget</h2><p>All 19 core jobs of Notes and lists (core-jobs-2.md, section 12), where each is done and how many taps it takes from Today, counted from the phone's large widget (typing not counted). Daily jobs take one or two taps, weekly jobs at most three.</p></header>
+    <div class="sum"><div class="card"><b>19 of 19</b><span>core jobs done from the widget and its sheets</span></div><div class="card"><b>1 or 2</b><span>taps for every daily job</span></div><div class="card"><b>3 at most</b><span>taps for the weekly ones (restore from the bin)</span></div></div>
+    <div class="jobs-wrap"><table class="jobs"><thead><tr><th>#</th><th>Core job</th><th>Where it is done (size, control or sheet)</th><th style="text-align:end">Taps</th></tr></thead><tbody id="jobs"></tbody></table></div>
+    <h3 class="t-title-3">Stays in the app</h3>
+    <ul class="stay"><li>Switch person, theme (CHK-001, 015): setup.</li><li>Save and delete templates, completed-item behaviour (CHK-037, 080, 081): setup. Using a template is in the widget.</li><li>Activity history for all lists or one list (CHK-090, 091): deep history.</li></ul>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function ic(n,c){return '<svg class="icon '+(c||'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- sample data (made up) ---------- */
+function it(t,d,l,w){return {t:t,d:!!d,l:l||0,w:w||''}}
+function fresh(){return {cur:'packing',tasks:[],nid:1,
+  tpl:[['Gym bag',['Towel','Water bottle','Lock','Shoes']]],
+  lists:[
+   {id:'packing',n:'Packing',kind:'check',pin:true,share:'both',due:'2026-12-18',rem:'before',col:'',ago:'Edited by Sam · 2 h ago',items:[it('Passport',1,0,'A'),it('Charger',0,0,'S'),it('Sunscreen'),it('Toiletries'),it('Toothbrush',1,1),it('Razor',0,1),it('Book',0,0,'A'),it('Adapter'),it('Headphones')]},
+   {id:'weekly',n:'Weekly reset',kind:'check',pin:false,share:'both',due:'2026-12-20',rem:'day',col:'',ago:'Edited by you · yesterday',items:[it('Change the sheets',1,0,'A'),it('Water the plants',0,0,'S'),it('Take out recycling'),it('Wipe the hob')]},
+   {id:'ideas',n:'Ideas',kind:'note',pin:false,share:'both',due:'',rem:'off',col:'grocery',ago:'Edited by Sam · 9:10',html:'<div>Try the new pasta recipe on Friday</div><div><b>Weekend</b></div><ul><li>Farmers market at 9</li><li>Call Mum about Sunday lunch</li><li>Fix the bike light</li></ul>'},
+   {id:'gifts',n:'Gift ideas',kind:'check',pin:false,share:'me',due:'',rem:'off',col:'',ago:'Edited by you · Sunday',items:[it('Scarf'),it('Board game'),it('Plant')]},
+   {id:'moving',n:'Moving day',kind:'check',arch:true,share:'both',due:'',rem:'off',col:'',ago:'Archived 2 weeks ago',items:[it('Read the meters',1),it('Hand back the keys',1)]},
+   {id:'oldshop',n:'Old shopping list',kind:'check',del:true,delAgo:'Deleted 3 days ago',share:'me',due:'',rem:'off',col:'',ago:'',items:[it('Bread'),it('Butter')]}
+  ]}}
+var STARTERS=[['Packing for a trip',['Passport','Charger','Toothbrush','Book','Adapter','Headphones']],['Weekly reset',['Change the sheets','Water the plants','Take out recycling','Wipe the hob','Plan meals']],['Moving out day',['Read the meters','Photograph each room','Hand back the keys','Forward the post']],['Check every cupboard',['Kitchen','Bathroom','Hall','Bedroom']]];
+var COLS=[['','No colour','var(--color-fill)','var(--color-line-strong)'],['grocery','Green','var(--app-grocery-soft)','var(--app-grocery-graphic)'],['diet','Orange','var(--app-diet-soft)','var(--app-diet-graphic)'],['skin','Pink','var(--app-skin-soft)','var(--app-skin-graphic)'],['schedule','Violet','var(--app-schedule-soft)','var(--app-schedule-graphic)'],['clock','Blue','var(--app-clock-soft)','var(--app-clock-graphic)']];
+var S=fresh(),HIST=[];
+window.__notes={get S(){return S}};
+function snap(){HIST.push(JSON.stringify(S));if(HIST.length>60)HIST.shift()}
+function get(id){return S.lists.find(function(l){return l.id===id})}
+function active(){var a=S.lists.filter(function(l){return !l.arch&&!l.del});return a.filter(function(l){return l.pin}).concat(a.filter(function(l){return !l.pin}))}
+function cur(){var L=get(S.cur);if(!L||L.arch||L.del){L=active()[0];if(L)S.cur=L.id}return L}
+function kidsOf(L,i){var r=[],l=L.items[i].l;for(var j=i+1;j<L.items.length&&L.items[j].l>l;j++)r.push(j);return r}
+function leafIdx(L){return (L.items||[]).map(function(x,i){return i}).filter(function(i){return !kidsOf(L,i).length})}
+function sync(L){if(!L.items)return;for(var i=L.items.length-1;i>=0;i--){var k=kidsOf(L,i);if(k.length)L.items[i].d=k.every(function(j){return L.items[j].d})}}
+function mixed(L,i){var k=kidsOf(L,i);return k.length&&!L.items[i].d&&k.some(function(j){return L.items[j].d})}
+function counts(L){var lf=leafIdx(L),d=lf.filter(function(i){return L.items[i].d}).length;return {n:lf.length,d:d,left:lf.length-d,ticked:(L.items||[]).filter(function(x){return x.d}).length}}
+var TODAY=new Date(2026,11,14),WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function pd(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function days(s){return Math.round((pd(s)-TODAY)/864e5)}
+function dueShort(s){var d=days(s),D=pd(s);return d===0?'today':d===1?'tomorrow':d<0?'overdue':d<7?WD[D.getDay()].slice(0,3):D.getDate()+' '+MO[D.getMonth()].slice(0,3)}
+function dueLong(s){var D=pd(s),d=days(s);return (d===0?'Today, ':d===1?'Tomorrow, ':'')+WD[D.getDay()]+' '+D.getDate()+' '+MO[D.getMonth()]}
+function iso(D){return D.getFullYear()+'-'+String(D.getMonth()+1).padStart(2,'0')+'-'+String(D.getDate()).padStart(2,'0')}
+function plusDays(n){var D=new Date(TODAY);D.setDate(D.getDate()+n);return iso(D)}
+function noteLines(html){var d=document.createElement('div');d.innerHTML=html||'';var out=[];
+  function walk(n){Array.prototype.forEach.call(n.childNodes,function(c){if(c.nodeType===3){if(c.textContent.trim())out.push({t:c.textContent.trim()})}else if(c.tagName==='UL'||c.tagName==='OL'){Array.prototype.forEach.call(c.children,function(li,k){out.push({t:(c.tagName==='OL'?(k+1)+'. ':'• ')+li.textContent.trim()})})}else if(/^(DIV|P)$/.test(c.tagName)&&c.querySelector('div,p,ul,ol')){walk(c)}else if(c.textContent.trim()){var b=c.tagName==='B'||c.tagName==='STRONG'||(c.children.length===1&&/^(B|STRONG)$/.test(c.children[0].tagName)&&c.textContent.trim()===c.children[0].textContent.trim());out.push({t:c.textContent.trim(),b:b})}})}
+  walk(d);return out}
+function noteText(L){return noteLines(L.html).map(function(x){return x.t}).join(' ')}
+function colOf(L){var c=COLS.find(function(x){return x[0]===(L.col||'')})||COLS[0];return c}
+function summary(L){if(L.kind==='note'){return (L.share==='both'?'Shared note':'Note')+(L.due?' · due '+dueShort(L.due):'')}var c=counts(L);var s=!c.n?'No items yet':c.left?c.left+' left':'All ticked';if(L.due)s+=' · due '+dueShort(L.due);return s}
+function shareLine(L){return L.share==='both'?ic('users')+'Shared with Sam':ic('lock')+'Only you'}
+
+/* ---------- frames ---------- */
+var DEV='phone',FR={};
+var CFG={phone:{live:[
+    {fid:'p1',cap:'<b>Phone</b> · small and medium',w:[{s:'S'},{s:'S',list:'gifts'},{s:'M'},{s:'M',list:'ideas'}]},
+    {fid:'p2',cap:'<b>Phone</b> · large',w:[{s:'L'},{s:'S',list:'weekly'},{s:'S',list:'ideas'}]}],
+   sheets:[
+    {fid:'g1',cap:'<b>Note sheet</b> · a checklist',sheet:{type:'note',id:'packing'}},
+    {fid:'g2',cap:'<b>Note sheet</b> · editing an item',sheet:{type:'note',id:'packing',edit:1}},
+    {fid:'g3',cap:'<b>Note sheet</b> · a note with formatting',sheet:{type:'note',id:'ideas'}},
+    {fid:'g4',cap:'<b>All notes and lists</b> · search',sheet:{type:'all',tab:'lists',q:'char'}},
+    {fid:'g5',cap:'<b>All notes and lists</b> · recently deleted',sheet:{type:'all',tab:'deleted'}},
+    {fid:'g6',cap:'<b>New</b> · list, note or template',sheet:{type:'new'}}]},
+  laptop:{live:[
+    {fid:'l1',cap:'<b>Laptop</b> · 1440 board: tall 4 × 8, wide 8 × 4, large, medium and small (shown 1060 tall so every size is in view)',h:1060,w:[{s:'T'},{s:'W'},{s:'L'},{s:'M',list:'ideas'},{s:'S',list:'gifts'},{s:'S',list:'weekly'}]}],
+   sheets:[
+    {fid:'k1',cap:'<b>Note sheet</b> · a checklist, from the wide widget',sheet:{type:'note',id:'packing'}},
+    {fid:'k2',cap:'<b>Note sheet</b> · editing an item',sheet:{type:'note',id:'packing',edit:3}},
+    {fid:'k3',cap:'<b>Note sheet</b> · a note with formatting',sheet:{type:'note',id:'ideas'}},
+    {fid:'k4',cap:'<b>All notes and lists</b> · search',sheet:{type:'all',tab:'lists',q:'char'}},
+    {fid:'k5',cap:'<b>All notes and lists</b> · recently deleted',sheet:{type:'all',tab:'deleted'}},
+    {fid:'k6',cap:'<b>New</b> · list, note or template',sheet:{type:'new'}}]}};
+var GAL_W={phone:[{s:'L'},{s:'S',list:'weekly'},{s:'S',list:'ideas'}],laptop:[{s:'W'},{s:'L'},{s:'M',list:'ideas'},{s:'M',list:'weekly'},{s:'S',list:'gifts'},{s:'S',list:'packing'}]};
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function phoneChrome(){return '<div class="statusbar"><span class="sb-time">9:40</span><span class="island" aria-hidden="true"></span><svg class="sb-icons" aria-hidden="true"><use href="#i-status"/></svg></div>'+
+  '<div class="dv-scroll"><div class="dv-sky" aria-hidden="true"></div><div class="dv-top"><p>Monday, 14 December</p><h2>Today</h2></div><div class="wgrid-wrap"><div class="wgrid" data-board></div></div></div>'+
+  '<div class="edge" aria-hidden="true"></div><div class="tabbar-wrap" inert aria-hidden="true"><nav class="navbar glass glass-float" style="grid-template-columns:repeat(3,minmax(0,1fr))"><a aria-current="page"><span class="nav-pill">'+ic('house')+'</span><span class="nav-label">Today</span></a><a><span class="nav-pill">'+ic('layout-grid')+'</span><span class="nav-label">Apps</span></a><a><span class="nav-pill">'+ic('settings')+'</span><span class="nav-label">Settings</span></a></nav><span class="tab-add">'+ic('plus')+'</span><span class="tab-search glass glass-float">'+ic('search')+'</span></div>'}
+function lapChrome(){return '<aside class="lap-side" inert aria-hidden="true"><div class="brand"><span class="mk">'+ic('house')+'</span>Home Hub</div><a aria-current="page">'+ic('house')+'Today</a><a>'+ic('layout-grid')+'Apps</a><a>'+ic('search')+'Search</a><a>'+ic('settings')+'Settings</a><p class="lbl">Your apps</p><a>'+ic('circle-check-big')+'To-Do</a><a>'+ic('calendar-clock')+'Schedule</a><a>'+ic('shopping-basket')+'Grocery</a><a>'+ic('notebook-pen')+'Notes and lists</a></aside>'+
+  '<div class="lap-main"><div class="dv-scroll"><div class="dv-sky" aria-hidden="true"></div><div class="dv-top"><p>Monday, 14 December</p><h2>Today</h2></div><div class="wgrid-wrap"><div class="wgrid" data-board></div></div></div></div>'}
+function buildFrames(){FR={};var C=CFG[DEV],lap=DEV==='laptop';
+  function one(c,gal){var w=lap?1440:390,h=c.h||(lap?900:844);FR[c.fid]={fid:c.fid,lap:lap,w:gal?GAL_W[DEV]:c.w,sheet:c.sheet?clone(c.sheet):null,init:c.sheet||null,toast:null};
+    return '<figure class="fr"><div class="fr-box'+(lap?' is-lap':'')+'" data-w="'+w+'" data-h="'+h+'"><div class="device'+(lap?' is-lap':'')+'" id="dv-'+c.fid+'" data-fid="'+c.fid+'" data-size="'+(lap?'large':'compact')+'" style="width:'+w+'px;height:'+h+'px">'+(lap?lapChrome():phoneChrome())+'<div class="fsheet" data-sheet></div><div class="ftoast" data-toast aria-live="polite"></div></div></div><figcaption><span>'+c.cap+'</span>'+(gal?'<button type="button" class="btn btn--neutral btn--s" data-act="reshow" data-fid="'+c.fid+'">Show again</button>':'')+'</figcaption></figure>'}
+  $('#f-live').innerHTML=C.live.map(function(c){return one(c,false)}).join('');
+  $('#f-sheets').innerHTML=C.sheets.map(function(c){return one(c,true)}).join('');
+  $('#p-live').innerHTML=lap?'On the 1440 board the widget also comes wide (8 × 4: the open list beside your other lists) and tall (4 × 8: the whole list, then the others). Sheets open from the right; Today stays in view. Tick, add and switch lists right on the widget.':'Small 2 × 2, medium 4 × 2 and large 4 × 4. Tick, add and switch lists right here; tap a list name, an item or the more button for the note sheet; the search icon finds any note or list; the plus chip starts a new one.';
+  render();layoutFrames()}
+function layoutFrames(){$$('.frames').forEach(function(row){var avail=row.clientWidth,boxes=$$('.fr-box',row);if(!boxes.length)return;
+  var w=+boxes[0].dataset.w,per=Math.max(1,Math.floor((avail+24)/(w+24))),s=Math.min(1,(avail-24*(Math.min(per,boxes.length)-1))/(w*Math.min(per,boxes.length)));
+  if(w>1000)s=Math.min(1,avail/w);
+  boxes.forEach(function(b){var h=+b.dataset.h;b.style.width=Math.floor(w*s)+'px';b.style.height=Math.floor(h*s)+'px';b.parentNode.style.width=Math.floor(w*s)+'px';b.firstChild.style.transform=s<1?'scale('+s+')':''})})}
+function scaleOf(el){var d=el.closest('.device');if(!d)return 1;var r=d.getBoundingClientRect();return r.width/d.offsetWidth||1}
+
+/* ---------- widget ---------- */
+var SIZE={S:'small',M:'medium',L:'large',W:'wide',T:'tall'};
+function tick(L,i){var x=L.items[i],mx=mixed(L,i);return '<button class="tick" data-act="tick|'+L.id+'|'+i+'" aria-pressed="'+(mx?'mixed':String(x.d))+'" aria-label="'+(x.d?'Untick ':'Tick ')+esc(x.t)+'"><span>'+ic(mx?'minus':'check')+'</span></button>'}
+function av(w,cls){return '<span class="avatar '+(w==='S'?'avatar--2 ':'')+(cls||'')+'" role="img" aria-label="'+(w==='S'?'Sam':'Alex')+'">'+w+'</span>'}
+function wrow(L,i,o){o=o||{};var x=L.items[i];return '<div class="wl nw-it'+(x.d?' done':'')+(x.l&&o.indent?' sub':'')+(o.xr?' xr':'')+'">'+tick(L,i)+'<button class="t nw-txt" data-act="item|'+L.id+'|'+i+'" aria-label="'+esc(x.t)+': edit in the note sheet"><span class="tt">'+esc(x.t)+'</span></button>'+(L.share==='both'&&x.w&&!o.noav?av(x.w,'nw-av'):'')+'</div>'}
+function titleBtn(L){return '<button class="nw-title" data-act="open|'+L.id+'" aria-label="Open '+esc(L.n||'Untitled')+': '+esc(summary(L))+'"><b>'+esc(L.n||'Untitled')+'</b><small>'+esc(summary(L))+'</small></button>'}
+function nextUndone(L){return (L.items||[]).map(function(x,i){return i}).filter(function(i){return !L.items[i].d&&!kidsOf(L,i).length})}
+function notePrev(L,n,grow){var ln=noteLines(L.html),c=colOf(L);return '<button class="nw-note'+(grow?' grow':'')+'" data-act="open|'+L.id+'" style="--nb:'+c[2]+'" aria-label="Open the note '+esc(L.n)+'">'+(ln.length?ln.slice(0,n).map(function(x){return '<span class="ln'+(x.b?' b':'')+'">'+esc(x.t)+'</span>'}).join(''):'<span class="ln">Empty note. Tap to write.</span>')+'</button>'}
+function doneHTML(L,big){var c=counts(L);return '<div class="nw-done">'+ic('circle-check')+'<span><b>All '+c.n+' ticked</b>'+(big?'<small>Reuse it or put it away</small>':'')+'</span></div><div class="wrow2">'+btn('untick|'+L.id,'Untick all','btn--secondary','refresh-cw')+(big?btn('archive|'+L.id,'Archive it','btn--neutral','archive'):'')+'</div>'}
+function btn(act,label,cls,icon,extra){return '<button type="button" class="btn btn--s '+(cls||'btn--neutral')+'" data-act="'+act+'"'+(extra||'')+'>'+(icon?ic(icon,'icon--s'):'')+label+'</button>'}
+function chips(L){return '<div class="nw-chips" role="group" aria-label="Lists">'+active().map(function(l){return '<button type="button" class="chip" data-act="chip|'+l.id+'" aria-pressed="'+(l.id===L.id)+'">'+(l.kind==='note'?ic('notebook-pen'):'')+esc(l.n||'Untitled')+'</button>'}).join('')+'<button type="button" class="chip nw-new" data-act="new" aria-label="New list or note">'+ic('plus','icon--s')+'</button></div>'}
+function jot(L,key){return '<form class="nw-jot" data-form="jot|'+L.id+'"><div class="input-wrap">'+ic('plus','icon--s lead')+'<input class="input mini-input" name="q" data-key="'+key+'" data-paste="'+L.id+'" autocomplete="off" enterkeyhint="done" aria-label="'+(L.kind==='note'?'Add a line to ':'Add an item to ')+esc(L.n)+'. Start with [ ] to make a new checklist" placeholder="Add to '+esc(L.n||'Untitled')+', or [ ] new list"></div></form>'}
+function listBody(L,key,size){/* the open list: chips, jot, items, footer (L, the left of Wide, Tall) */
+  var c=L.kind==='check'?counts(L):null,h=chips(L)+jot(L,key);
+  if(L.kind==='note')h+=notePrev(L,size==='T'?12:8,true);
+  else if(!L.items.length)h+='<p class="nw-empty">No items yet. Add the first one above.</p>';
+  else if(!c.left)h+=doneHTML(L,true);
+  else h+=L.items.map(function(x,i){return wrow(L,i,{indent:1,xr:i>=3})}).join('');
+  var foot='<div class="wfoot">'+(c&&c.ticked&&c.left?btn('clear|'+L.id,'Clear ticked','btn--neutral'):'')+btn('task|'+L.id,'Make a task','btn--neutral','square-check-big')+'</div>';
+  return {body:h,foot:foot}}
+function widget(f,w,wi){var s=w.s,L=(w.list&&get(w.list)&&!get(w.list).arch&&!get(w.list).del)?get(w.list):cur(),key='jot-'+wi,big=s==='L'||s==='W'||s==='T';
+  var head='<div class="nw-hrow"><a class="widget-head" href="#notes" data-act="app">'+ic('notebook-pen','icon--s')+'<span>Notes</span>'+ic('chevron-right','icon--s chev')+'</a>'+(big?'<button type="button" class="icon-btn" data-act="search" aria-label="Search notes and lists">'+ic('search')+'</button>'+(L?'<button type="button" class="icon-btn" data-act="open|'+L.id+'" aria-label="'+esc(L.n||'Untitled')+': more (share, due date, rename, archive)">'+ic('ellipsis')+'</button>':''):'')+'</div>',body='',fill=true;
+  if(!L){body='<p class="nw-empty">No notes or lists yet.</p><div class="wfoot">'+btn('new','New list','btn--secondary','plus')+'</div>'}
+  else if(s==='S'){body=titleBtn(L)+(L.kind==='note'?notePrev(L,2):(function(){var c=counts(L),nx=nextUndone(L);return !L.items.length?'':!c.left?'<div class="wrow2" style="margin-top:2px">'+btn('untick|'+L.id,'Untick all','btn--secondary','refresh-cw')+'</div>':nx.slice(0,2).map(function(j,k){return wrow(L,j,{noav:1,xr:k>0})}).join('')})())}
+  else if(s==='M'){body='<div class="nw-top">'+titleBtn(L)+'<button type="button" class="icon-btn icon-btn--tinted" data-act="add|'+L.id+'" aria-label="Add to '+esc(L.n)+'">'+ic('plus')+'</button></div>'+(L.kind==='note'?notePrev(L,2):(function(){var c=counts(L),nx=nextUndone(L);return !c.left&&c.n?doneHTML(L,false):nx.slice(0,3).map(function(i,k){return wrow(L,i,{xr:k>0})}).join('')})())}
+  else if(s==='L'||s==='T'){var b=listBody(L,key,s);body=b.body;
+    if(s==='T'){var o=active().filter(function(x){return x.id!==L.id});body+=o.length?'<p class="nw-sec xr">Other lists</p>'+o.map(function(x){return '<div class="nw-orow xr">'+titleBtn(x)+ic('chevron-right','icon--s chev')+'</div>'}).join(''):''}
+    body+=b.foot}
+  else if(s==='W'){var b2=listBody(L,key,s),o2=active().filter(function(x){return x.id!==L.id});fill=false;
+    body='<div class="nw-wide"><div class="nw-col fillbox">'+b2.body+b2.foot+'</div><div class="nw-col nw-others fillbox"><p class="nw-sec"><span>Other lists</span>'+btn('all','See all','btn--plain')+'</p>'+o2.map(function(x,k){return '<div class="nw-card'+(k?' xr':'')+'">'+titleBtn(x)+(x.kind==='note'?notePrev(x,2):(function(){var nx=nextUndone(x);return nx.length?wrow(x,nx[0]):''})())+'</div>'}).join('')+'</div></div>'}
+  return '<section class="widget widget--'+s+' nw nw--'+s+'" data-app="today" aria-label="Notes and lists widget, '+SIZE[s]+(L?', '+esc(L.n):'')+'">'+head+'<div class="widget-body'+(fill?' fillbox':'')+'">'+body+'</div></section>'}
+
+/* ---------- sheets ---------- */
+function sheetHTML(f){var sh=f.sheet,inner='',label='';
+  if(sh.type==='note'){var L=get(sh.id);if(!L||L.del||L.arch){f.sheet=null;return ''}inner=noteSheet(f,L);label=(L.kind==='note'?'Note: ':'List: ')+(L.n||'Untitled')}
+  else if(sh.type==='all'){inner=allSheet(f);label='All notes and lists'}
+  else if(sh.type==='new'){inner=newSheet(f);label='New list or note'}
+  return '<div class="scrim" data-act="close"></div><div class="sheet '+(f.lap?'sheet--side':'sheet--bottom')+(sh.anim?' enter':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(label)+'" tabindex="-1">'+(f.lap?'':'<div class="grabzone" data-grab="1"><div class="sheet-grab"></div></div>')+inner+'</div>'}
+function closeBtn(){return '<button type="button" class="icon-btn" data-act="close" aria-label="Close">'+ic('x')+'</button>'}
+function seg(lab,opts,curv,act){return '<div class="seg seg--block" role="radiogroup" aria-label="'+lab+'">'+opts.map(function(o){return '<button type="button" role="radio" aria-checked="'+(o[0]===curv)+'" data-act="'+act+'|'+o[0]+'">'+(o[2]?ic(o[2],'icon--s'):'')+o[1]+'</button>'}).join('')+'</div>'}
+function noteSheet(f,L){var sh=f.sheet,isC=L.kind==='check',c=isC?counts(L):null;
+  var h='<div class="sheet-head nt-head"><input class="nt-title" data-in="title|'+L.id+'" data-key="title" value="'+esc(L.n)+'" placeholder="Untitled" aria-label="Name of this '+(isC?'list':'note')+'" autocomplete="off" enterkeyhint="done"><button type="button" class="icon-btn" data-act="all" aria-label="All notes and lists">'+ic('list')+'</button>'+closeBtn()+'</div>';
+  h+='<p class="nt-meta"><span class="m">'+shareLine(L)+'</span>'+(L.due?' · <span class="m">'+ic('bell')+'Due '+esc(dueShort(L.due))+(L.rem!=='off'?', reminder on':'')+'</span>':'')+(L.ago?' · <span class="m">'+esc(L.ago)+'</span>':'')+'</p><div class="sheet-body">';
+  h+=seg('Kind',[['check','Checklist','list-checks'],['note','Note','notebook-pen']],L.kind,'kind|'+L.id);
+  if(isC){h+=(c.n?'<div class="nt-prog"><div class="bar"><span style="--v:'+Math.round(c.d/c.n*100)+'%"></span></div><span>'+c.d+' of '+c.n+' ticked</span></div>':'');
+    h+=L.items.length?'<ul class="nt-items" role="list">'+L.items.map(function(x,i){return ntItem(f,L,i)}).join('')+'</ul>':'<p class="nt-empty">No items yet. Add the first one below.</p>';
+    h+='<form class="nt-add" data-form="add|'+L.id+'"><div class="input-wrap"><input class="input" name="q" data-key="add" data-paste="'+L.id+'" autocomplete="off" enterkeyhint="done" placeholder="Add an item, or paste a list" aria-label="Add an item; paste a list to add many"></div><button class="icon-btn icon-btn--filled" type="submit" aria-label="Add item">'+ic('plus')+'</button></form>';
+    h+='<div class="wrow2">'+btn('untick|'+L.id,'Untick all','btn--neutral','refresh-cw',c.ticked?'':' disabled')+btn('clear|'+L.id,'Clear ticked','btn--neutral','',c.ticked?'':' disabled')+'</div>'}
+  else{h+='<div class="nt-tools" role="toolbar" aria-label="Formatting">'+[['bold','Bold','bold'],['italic','Italic','italic'],['underline','Underline','underline'],['sep'],['insertUnorderedList','Bulleted list','list'],['insertOrderedList','Numbered list','list-ordered']].map(function(b){return b[0]==='sep'?'<span class="sep" aria-hidden="true"></span>':'<button type="button" class="icon-btn" data-fmt="'+b[0]+'" aria-label="'+b[1]+'">'+ic(b[2])+'</button>'}).join('')+'</div>';
+    h+='<div class="nt-ed" contenteditable="true" data-ed="'+L.id+'" data-key="ed" role="textbox" aria-multiline="true" aria-label="Note text" style="--nb:'+colOf(L)[2]+'">'+L.html+'</div>';
+    h+='<p class="sh-sub">Colour</p><div class="nt-cols" role="radiogroup" aria-label="Note colour">'+COLS.map(function(x){return '<button type="button" class="nt-col" role="radio" aria-checked="'+((L.col||'')===x[0])+'" data-act="col|'+L.id+'|'+x[0]+'" aria-label="'+x[1]+'" style="--c:'+x[2]+';--cr:'+x[3]+'"><span></span></button>'}).join('')+'</div>'}
+  /* sharing, due, reminder, pin: the same for notes and lists */
+  h+='<p class="sh-sub">Sharing</p>'+seg('Sharing',[['both','Shared with Sam','users'],['me','Only me','lock']],L.share,'share|'+L.id);
+  var presets=[['','None'],[plusDays(0),'Today'],[plusDays(1),'Tomorrow'],[plusDays(4),'Friday']],custom=L.due&&!presets.some(function(p){return p[0]===L.due});
+  h+='<p class="sh-sub">Due</p><div class="chips nt-due" role="radiogroup" aria-label="Due date">'+presets.map(function(p){return '<button type="button" class="chip" role="radio" aria-checked="'+(L.due===p[0])+'" data-act="due|'+L.id+'|'+p[0]+'">'+p[1]+'</button>'}).join('')+'<button type="button" class="chip" role="radio" aria-checked="'+(!!custom)+'" data-act="pickdate|'+L.id+'">'+ic('calendar-days','icon--s')+(custom?esc(dueShort(L.due)):'Pick a date')+'</button><input type="date" class="nt-date" tabindex="-1" aria-hidden="true" data-in="due|'+L.id+'" value="'+esc(L.due||'')+'"></div>';
+  h+='<p class="sh-sub">Remind me</p><div class="chips" role="radiogroup" aria-label="Reminder">'+[['off','Off'],['day','9:00 on the day'],['before','The day before']].map(function(p){return '<button type="button" class="chip" role="radio" aria-checked="'+((L.due?L.rem:'off')===p[0])+'" data-act="rem|'+L.id+'|'+p[0]+'"'+(!L.due&&p[0]!=='off'?' disabled':'')+'>'+p[1]+'</button>'}).join('')+'</div>'+(L.due?'':'<p class="nt-foot">Pick a due date to set a reminder.</p>');
+  h+='<ul class="list nt-list" role="list"><li><label class="row"><span class="row-text"><span class="row-title">Pin to the top</span><span class="row-sub">First chip on the widget</span></span><input type="checkbox" class="toggle" role="switch" data-act="pin|'+L.id+'"'+(L.pin?' checked':'')+'></label></li></ul>';
+  h+='<div class="wrow2 nt-end">'+btn('task|'+L.id,'Make a task','btn--neutral','square-check-big')+btn('archive|'+L.id,'Archive','btn--neutral','archive')+'<button type="button" class="btn btn--s btn--danger" data-act="del|'+L.id+'">'+ic('trash-2','icon--s')+'Delete</button></div>';
+  return h+'</div>'}
+function ntItem(f,L,i){var x=L.items[i],ed=f.sheet.edit===i,hasK=kidsOf(L,i).length,sh=L.share==='both';
+  var who=sh&&x.w&&!ed?'<button type="button" class="nt-who" data-act="who|'+L.id+'|'+i+'" aria-label="'+esc(x.t)+' is for '+(x.w==='S'?'Sam':'Alex')+'. Change">'+av(x.w)+'</button>':'';
+  var txt=ed?'<div class="nt-edit-wrap"><input class="input nt-edit" data-in="item|'+L.id+'|'+i+'" data-key="edit" value="'+esc(x.t)+'" aria-label="Edit item" autocomplete="off" enterkeyhint="done"></div><button type="button" class="icon-btn icon-btn--filled nt-ok" data-act="idone" aria-label="Done editing">'+ic('check')+'</button>':'<button type="button" class="nt-txt" data-act="edit|'+L.id+'|'+i+'" aria-label="Edit '+esc(x.t)+'"><span class="tt">'+esc(x.t)+'</span></button>';
+  var bar=ed?'<div class="nt-bar">'+(sh?'<div class="nt-for" role="radiogroup" aria-label="Who it is for">'+[['','No one'],['A','Alex'],['S','Sam']].map(function(o){return '<button type="button" class="chip" role="radio" aria-checked="'+(x.w===o[0])+'" data-act="whoset|'+L.id+'|'+i+'|'+o[0]+'">'+(o[0]?av(o[0],'nw-av'):'')+o[1]+'</button>'}).join('')+'</div>':'')+
+    '<div class="wrow2">'+(x.l?btn('outdent|'+L.id+'|'+i,'Outdent','btn--neutral','outdent'):btn('indent|'+L.id+'|'+i,'Indent','btn--neutral','indent',(i===0||hasK)?' disabled':''))+btn('itask|'+L.id+'|'+i,'Make a task','btn--neutral','square-check-big')+'<button type="button" class="icon-btn nt-delb" data-act="idel|'+L.id+'|'+i+'" aria-label="Delete '+esc(x.t)+'">'+ic('trash-2')+'</button></div></div>':'';
+  return '<li class="nt-it'+(x.l?' sub':'')+(x.d?' done':'')+(ed?' editing':'')+'" data-i="'+i+'"><div class="nt-del" aria-hidden="true">'+ic('trash-2')+'Delete</div><div class="nt-row" data-swipe="'+L.id+'|'+i+'"><button type="button" class="nt-grip" data-grip="'+L.id+'|'+i+'" aria-label="Drag to reorder '+esc(x.t)+'">'+ic('grip-vertical')+'</button>'+tick(L,i)+txt+who+'</div>'+bar+'</li>'}
+function hl(t,q){var i=t.toLowerCase().indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))}
+function hitOf(L,q){if(L.kind==='note'){var tx=noteLines(L.html).map(function(x){return x.t}).find(function(t){return t.toLowerCase().indexOf(q)>=0});return tx||null}var x=(L.items||[]).find(function(x){return x.t.toLowerCase().indexOf(q)>=0});return x?x.t:null}
+function resultsHTML(f){var sh=f.sheet,q=(sh.q||'').trim().toLowerCase(),tab=sh.tab||'lists';
+  var pool=S.lists.filter(function(L){return tab==='lists'?!L.arch&&!L.del:tab==='arch'?L.arch&&!L.del:L.del});if(tab==='lists')pool=active();
+  var rows=pool.map(function(L){if(!q)return [L,null];if((L.n||'').toLowerCase().indexOf(q)>=0)return [L,null];var h=hitOf(L,q);return h?[L,h]:null}).filter(Boolean);
+  if(!rows.length)return '<p class="nt-empty">'+(q?'Nothing matches “'+esc(sh.q.trim())+'”.':tab==='arch'?'Nothing archived.':tab==='deleted'?'Nothing deleted.':'No notes or lists yet.')+'</p>';
+  var lead=function(L){return '<span class="row-lead">'+ic(tab==='arch'?'archive':tab==='deleted'?'trash-2':L.kind==='note'?'notebook-pen':'list-checks','icon--s')+'</span>'};
+  var title=function(L,h){return '<span class="row-text"><span class="row-title">'+(q?hl(L.n||'Untitled',q):esc(L.n||'Untitled'))+'</span><span class="row-sub">'+(h?(L.kind==='note'?'Note: ':'Item: ')+hl(h,q):tab==='lists'?esc(summary(L))+' · '+(L.share==='both'?'Shared':'Only you'):tab==='arch'?esc(L.ago||'Archived'):esc(L.delAgo||'Deleted')+' · kept for 30 days')+'</span></span>'};
+  if(tab==='lists')return '<ul class="list" role="list">'+rows.map(function(r){var L=r[0];return '<li><button type="button" class="row" data-act="pick|'+L.id+'">'+lead(L)+title(L,r[1])+(L.pin?'<span class="row-trail" role="img" aria-label="Pinned">'+ic('pin')+'</span>':'')+ic('chevron-right','icon--s chev')+'</button></li>'}).join('')+'</ul>';
+  if(tab==='arch')return '<ul class="list" role="list">'+rows.map(function(r){var L=r[0];return '<li><div class="row nt-r2">'+lead(L)+title(L,r[1])+'<div class="wrow2">'+btn('restore|'+L.id,'Restore','btn--secondary','rotate-ccw')+btn('del|'+L.id,'Delete','btn--plain','')+'</div></div></li>'}).join('')+'</ul>';
+  return '<ul class="list" role="list">'+rows.map(function(r){var L=r[0],sure=sh.confirm===L.id;return '<li><div class="row nt-r2">'+lead(L)+title(L,r[1])+'<div class="wrow2">'+btn('restore|'+L.id,'Restore','btn--secondary','rotate-ccw')+(sure?'<button type="button" class="btn btn--s btn--danger" data-act="forever|'+L.id+'">'+ic('trash-2','icon--s')+'Delete for good</button>'+btn('unconfirm','Keep','btn--plain'):btn('forever|'+L.id,'Delete forever','btn--plain'))+'</div></div></li>'}).join('')+'</ul><p class="nt-foot">Deleted notes and lists are kept for 30 days, then removed.</p>'}
+function allSheet(f){var sh=f.sheet,n={arch:S.lists.filter(function(l){return l.arch&&!l.del}).length,deleted:S.lists.filter(function(l){return l.del}).length};
+  return '<div class="sheet-head"><h3>Notes and lists</h3>'+closeBtn()+'</div><div class="sheet-body"><div class="input-wrap">'+ic('search','icon--s lead')+'<input class="input" type="search" data-in="q" data-key="q" autocomplete="off" placeholder="Search notes, lists and items" aria-label="Search notes, lists and items" value="'+esc(sh.q||'')+'"></div>'+
+   seg('Show',[['lists','Lists'],['arch','Archive'+(n.arch?' '+n.arch:'')],['deleted','Deleted'+(n.deleted?' '+n.deleted:'')]],sh.tab||'lists','tab')+'<div class="nt-res" data-res>'+resultsHTML(f)+'</div>'+
+   ((sh.tab||'lists')==='lists'?'<div class="wrow2">'+btn('new','New list','btn--primary','plus')+btn('new|tpl','From a template','btn--neutral','copy-plus')+'</div>':'')+'</div>'}
+function newSheet(f){var sh=f.sheet,k=sh.kind||'check',s=sh.share||'both';
+  return '<div class="sheet-head"><h3>New</h3>'+closeBtn()+'</div><div class="sheet-body nt-new"><form data-form="create" class="nt-res">'+seg('Kind',[['check','Checklist','list-checks'],['note','Note','notebook-pen']],k,'nkind')+
+   '<div class="field"><label class="field-label" for="nn-'+f.fid+'">Name</label><input class="input" id="nn-'+f.fid+'" name="q" data-key="newname" autocomplete="off" enterkeyhint="done" placeholder="'+(k==='note'?'For example: Recipe ideas':'For example: Camping trip')+'" value="'+esc(sh.name||'')+'"></div>'+
+   seg('Sharing',[['both','Shared with Sam','users'],['me','Only me','lock']],s,'nshare')+'<button class="btn btn--primary btn--block" type="submit">'+ic('plus','icon--s')+'Create '+(k==='note'?'note':'checklist')+'</button></form>'+
+   '<p class="sh-sub" data-tpl>Start from a template</p><ul class="list nt-tpl" role="list">'+STARTERS.map(function(t,i){return tplRow(t,'s|'+i,'Starter')}).join('')+S.tpl.map(function(t,i){return tplRow(t,'y|'+i,'Your template')}).join('')+'</ul><p class="nt-foot">Save any list as a template in the Notes and lists app.</p></div>'}
+function tplRow(t,a,kind){return '<li><div class="row"><span class="row-lead">'+ic('copy-plus','icon--s')+'</span><span class="row-text"><span class="row-title">'+esc(t[0])+'</span><span class="row-sub">'+kind+' · '+t[1].length+' items</span></span>'+btn('tpl|'+a,'Use','btn--secondary','',' aria-label="Use '+esc(t[0])+'"')+'</div></li>'}
+
+/* ---------- render ---------- */
+var FOCUS=null;
+function render(o){o=o||{};var ae=document.activeElement,key=ae&&ae.dataset&&ae.dataset.key,adv=ae&&ae.closest&&ae.closest('.device'),afid=adv&&adv.dataset.fid,sel=null;try{sel=ae&&ae.selectionStart}catch(e){}
+  Object.keys(FR).forEach(function(fid){var f=FR[fid],dv=$('#dv-'+fid);if(!dv)return;
+    var sc=dv.querySelector('.dv-scroll'),top=sc.scrollTop;dv.querySelector('[data-board]').innerHTML=f.w.map(function(w,i){return widget(f,w,i)}).join('');sc.scrollTop=top;
+    if(!(o.keepSheet===fid)){var sl=dv.querySelector('[data-sheet]'),ob=sl.querySelector('.sheet-body'),st=ob?ob.scrollTop:0,same=ob&&f.sheet&&sl.dataset.t===f.sheet.type+(f.sheet.id||'');sl.innerHTML=f.sheet?sheetHTML(f):'';sl.dataset.t=f.sheet?f.sheet.type+(f.sheet.id||''):'';var nb=sl.querySelector('.sheet-body');if(nb&&same)nb.scrollTop=st}
+    if(f.sheet)f.sheet.anim=false;dv.classList.toggle('has-sheet',!!f.sheet);renderToast(f)});
+  fill();
+  var want=FOCUS;FOCUS=null;
+  if(want){var el=$('#dv-'+want.fid+' [data-key="'+want.key+'"]')||$('#dv-'+want.fid+' .sheet');if(want.key==='__tpl'){var tp=$('#dv-'+want.fid+' [data-tpl]');if(tp){var bb=tp.closest('.sheet-body');bb.scrollTop=tp.offsetTop-bb.offsetTop-8}}if(el){el.focus({preventScroll:true});if(el.select&&want.select)el.select();inView(el)}}
+  else if(key&&afid){var el2=$('#dv-'+afid+' [data-key="'+key+'"]');if(el2&&el2!==document.activeElement){el2.focus({preventScroll:true});try{if(sel!=null)el2.setSelectionRange(sel,sel)}catch(e){}}}}
+function inView(el){var b=el.closest('.sheet-body');if(!b)return;var s=scaleOf(el),r=el.getBoundingClientRect(),br=b.getBoundingClientRect();var y=(r.top-br.top)/s;if(y<0||y+r.height/s>b.clientHeight)b.scrollTop+=y-b.clientHeight/3}
+/* rows marked xr appear one by one while they fit, so no widget is half empty and none overflows */
+function fill(){$$('.fillbox').forEach(function(b){var xs=b.querySelectorAll('.xr');if(!xs.length)return;for(var i=0;i<xs.length;i++)xs[i].classList.remove('xr-on');for(i=0;i<xs.length;i++){xs[i].classList.add('xr-on');if(b.scrollHeight>b.clientHeight+.5){xs[i].classList.remove('xr-on');break}}})}
+function renderToast(f){var t=$('#dv-'+f.fid+' [data-toast]');if(!t)return;var x=f.toast;var h=x?'<div class="toast" role="status">'+ic('circle-check','icon--s')+'<span>'+esc(x.msg)+'</span>'+(x.undo?'<button type="button" class="toast-action" data-act="undo">Undo</button>':'')+'</div>':'';if(t.dataset.id!==String(x?x.id:'')){t.innerHTML=h;t.dataset.id=x?x.id:''}}
+var tid=0;function toast(fid,msg,undo){var f=FR[fid];if(!f)return;var id=++tid;f.toast={msg:msg,undo:undo!==false,id:id};renderToast(f);setTimeout(function(){if(FR[f.fid]===f&&f.toast&&f.toast.id===id){f.toast=null;renderToast(f)}},5000)}
+function openSheet(fid,o,focusKey){o.anim=true;FR[fid].sheet=o;FOCUS={fid:fid,key:focusKey||'__sheet'};render()}
+function closeSheet(fid){var f=FR[fid],dv=$('#dv-'+fid),sh=dv&&dv.querySelector('.sheet'),sc=dv&&dv.querySelector('.scrim');if(!f||!f.sheet)return;
+  if(!sh||REDUCE){f.sheet=null;render();return}
+  sh.style.transition='transform .26s cubic-bezier(.4,0,1,1)';sh.style.transform=f.lap?'translateX(112%)':'translateY(112%)';if(sc){sc.style.transition='opacity .26s';sc.style.opacity='0'}
+  setTimeout(function(){if(FR[fid]===f){f.sheet=null;render()}},240)}
+
+/* ---------- actions ---------- */
+function addLines(L,text){var lines=String(text).split(/\r?\n/).map(function(s){return s.replace(/^\s*([-*•]|\d+[.)]|\[ ?\])\s*/,'').trim()}).filter(Boolean);if(!lines.length)return 0;
+  if(L.kind==='note'){L.html=lines.map(function(s){return '<div>'+esc(s)+'</div>'}).join('')+(L.html||'')}else{L.items=lines.map(function(s){return it(s)}).concat(L.items)}return lines.length}
+function newList(name,kind,share,items){var id='n'+(S.nid++),L={id:id,n:name,kind:kind,pin:false,share:share,due:'',rem:'off',col:'',ago:'Just now, by you',items:kind==='check'?(items||[]).map(function(s){return it(s)}):undefined,html:kind==='note'?'':undefined};S.lists.push(L);return L}
+function jotSubmit(fid,id,q){var L=get(id);q=String(q||'').trim();if(!q||!L)return;snap();var m=q.match(/^\[ ?\]\s*([\s\S]*)$/);
+  if(m){var parts=m[1].split(/\r?\n/).map(function(s){return s.trim()}).filter(Boolean),N=newList(parts[0]||'New checklist','check','both',parts.slice(1));S.cur=N.id;render();toast(fid,'New checklist “'+N.n+'”');return}
+  var n=addLines(L,q);render();toast(fid,n>1?'Added '+n+' items to '+L.n:L.kind==='note'?'Added to the note '+L.n:'Added “'+q+'” to '+L.n)}
+function setCurAway(id){if(S.cur===id){var a=active().filter(function(l){return l.id!==id});S.cur=a.length?a[0].id:''}}
+function run(p,fid,el){var a=p[0],id=p[1],v=p[2]==null?'':p[2],L=id&&get(id),i=p[2]!=null?+p[2]:null,f=FR[fid],sh=f&&f.sheet;
+  switch(a){
+  case 'app':toast(fid,'Opens the Notes and lists app',false);return;
+  case 'reshow':var c=f.init;openSheet(fid,clone(c));return;
+  case 'close':closeSheet(fid);return;
+  case 'undo':var s=HIST.pop();if(s){S=JSON.parse(s)}f.toast=null;render();return;
+  case 'chip':S.cur=id;render();return;
+  case 'open':openSheet(fid,{type:'note',id:id});return;
+  case 'add':openSheet(fid,{type:'note',id:id},'add');return;
+  case 'item':openSheet(fid,{type:'note',id:id,edit:i},'edit');return;
+  case 'search':openSheet(fid,{type:'all',tab:'lists',q:''},'q');return;
+  case 'all':openSheet(fid,{type:'all',tab:'lists',q:''});return;
+  case 'new':openSheet(fid,{type:'new',scroll:id==='tpl'},id==='tpl'?'__tpl':'newname');return;
+  case 'pick':S.cur=id;openSheet(fid,{type:'note',id:id});return;
+  case 'tab':sh.tab=id;sh.confirm=null;render();return;
+  case 'nkind':sh.kind=id;sh.name=(($('#nn-'+fid)||{}).value)||'';render();return;
+  case 'nshare':sh.share=id;sh.name=(($('#nn-'+fid)||{}).value)||'';render();return;
+  case 'unconfirm':sh.confirm=null;render();return;
+  case 'edit':sh.edit=i;FOCUS={fid:fid,key:'edit'};render();return;
+  case 'idone':sh.edit=null;render();return;
+  case 'pickdate':var dI=$('#dv-'+fid+' .nt-date');if(dI){try{dI.showPicker()}catch(e){dI.focus()}}return}
+  if(!L&&a!=='tpl')return;
+  snap();var msg=null,undo=true;
+  switch(a){
+  case 'tick':var x=L.items[i],was=counts(L).left;x.d=!x.d;kidsOf(L,i).forEach(function(j){L.items[j].d=x.d});sync(L);if(was&&!counts(L).left)msg='Everything on '+L.n+' is ticked';break;
+  case 'clear':var n0=L.items.length;L.items=L.items.filter(function(x){return !x.d});L.items.forEach(function(x,k){if(x.l&&(k===0||!L.items[k-1]))x.l=0});fixLevels(L);msg='Cleared '+(n0-L.items.length)+' ticked';if(sh&&sh.edit!=null)sh.edit=null;break;
+  case 'untick':var t=L.items.filter(function(x){return x.d}).length;L.items.forEach(function(x){x.d=false});msg='Unticked '+t+' on '+L.n;break;
+  case 'task':S.tasks.push({n:L.n,due:L.due});msg='“'+L.n+'” added to To-Do'+(L.due?', due '+dueShort(L.due):'');break;
+  case 'itask':S.tasks.push({n:L.items[i].t,due:L.due});msg='“'+L.items[i].t+'” added to To-Do';break;
+  case 'archive':L.arch=true;setCurAway(id);if(sh&&sh.type==='note')f.sheet=null;msg='Archived '+L.n;break;
+  case 'del':L.del=true;L.arch=false;L.delAgo='Deleted just now';setCurAway(id);if(sh&&sh.type==='note')f.sheet=null;msg=L.n+' moved to Recently deleted';break;
+  case 'restore':L.del=false;L.arch=false;L.ago='Restored just now';msg='Restored '+L.n;break;
+  case 'forever':if(sh.confirm!==id){HIST.pop();sh.confirm=id;render();return}S.lists=S.lists.filter(function(l){return l.id!==id});sh.confirm=null;msg=L.n+' deleted for good';break;
+  case 'kind':if(L.kind===v){HIST.pop();return}if(v==='note'){L.html=(L.items||[]).map(function(x){return '<div>'+(x.l?'&nbsp;&nbsp;• ':'')+esc(x.t)+'</div>'}).join('');delete L.items}else{L.items=noteLines(L.html).map(function(x){return it(x.t.replace(/^(•|\d+\.)\s*/,''))});delete L.html}L.kind=v;if(sh)sh.edit=null;msg='Now a '+(v==='note'?'note':'checklist');break;
+  case 'share':if(L.share===v){HIST.pop();return}L.share=v;if(v==='me'&&L.items)L.items.forEach(function(x){x.w=''});msg=v==='me'?L.n+' is now only yours':L.n+' is shared with Sam';break;
+  case 'due':L.due=v||'';if(!L.due)L.rem='off';else if(L.rem==='off')L.rem='day';msg=L.due?'Due '+dueLong(L.due):'No due date';break;
+  case 'rem':L.rem=v;msg=v==='off'?'Reminder off':'Reminder: '+(v==='day'?'9:00 on the day':'the day before, 9:00');break;
+  case 'pin':L.pin=!!el.checked;msg=L.pin?'Pinned '+L.n:'Unpinned '+L.n;break;
+  case 'col':L.col=p[2]||'';msg=null;break;
+  case 'who':var o=['','A','S'],w=L.items[i].w;L.items[i].w=o[(o.indexOf(w)+1)%3];msg=L.items[i].w?'“'+L.items[i].t+'” is for '+(L.items[i].w==='S'?'Sam':'Alex'):'“'+L.items[i].t+'” is for no one';break;
+  case 'whoset':L.items[i].w=p[3]||'';msg=null;break;
+  case 'indent':if(i>0&&!kidsOf(L,i).length){L.items[i].l=1;sync(L)}msg=null;break;
+  case 'outdent':L.items[i].l=0;sync(L);msg=null;break;
+  case 'idel':var blk=[i].concat(kidsOf(L,i)),nm=L.items[i].t;L.items.splice(i,blk.length);fixLevels(L);sync(L);if(sh)sh.edit=null;msg='Deleted “'+nm+'”'+(blk.length>1?' and its '+(blk.length-1)+' sub-items':'');break;
+  case 'tpl':var src=id==='s'?STARTERS[i]:S.tpl[i],N=newList(src[0],'check','both',src[1]);S.cur=N.id;f.sheet={type:'note',id:N.id,anim:false};msg='New list from “'+src[0]+'”';break;
+  default:HIST.pop();return}
+  render();if(msg)toast(fid,msg,undo)}
+function fixLevels(L){if(!L.items)return;L.items.forEach(function(x,k){if(x.l&&(k===0))x.l=0})}
+
+/* ---------- events ---------- */
+var suppress=false;
+document.addEventListener('click',function(e){if(suppress){suppress=false;e.preventDefault();e.stopPropagation();return}
+  var t=e.target.closest('[data-act]');if(!t)return;var dv=t.closest('.device'),fid=dv?dv.dataset.fid:t.dataset.fid;if(t.tagName==='A')e.preventDefault();if(t.disabled)return;
+  var p=t.dataset.act.split('|');
+  if(t.classList.contains('tick')&&t.getAttribute('aria-pressed')==='false'&&!REDUCE){if(t.dataset.p)return;t.dataset.p='1';t.setAttribute('aria-pressed','true');var r=t.closest('.wl,.nt-it');if(r)r.classList.add('done');setTimeout(function(){run(p,fid,t)},360);return}
+  run(p,fid,t)},false);
+document.addEventListener('mousedown',function(e){if(e.target.closest('[data-fmt]'))e.preventDefault()});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-fmt]');if(!b)return;var dv=b.closest('.device'),ed=dv.querySelector('[data-ed]');if(document.activeElement!==ed){ed.focus();var r=document.createRange();r.selectNodeContents(ed);r.collapse(false);var s=getSelection();s.removeAllRanges();s.addRange(r)}snapOnce(ed);document.execCommand(b.dataset.fmt,false,null);saveEd(ed)});
+function snapOnce(el){if(!el.dataset.snapped){snap();el.dataset.snapped='1'}}
+function saveEd(ed){var L=get(ed.dataset.ed);if(!L)return;L.html=ed.innerHTML;render({keepSheet:ed.closest('.device').dataset.fid})}
+document.addEventListener('focusin',function(e){var t=e.target;if(t.dataset&&(t.dataset.in||t.dataset.ed)){t.dataset.snapped='';t.dataset.orig=t.value!=null?t.value:''}});
+document.addEventListener('focusout',function(e){var t=e.target;if(!t.dataset||!t.dataset.in)return;var p=t.dataset.in.split('|');if(p[0]==='title'&&t.dataset.snapped){var dv=t.closest('.device');if(dv)toast(dv.dataset.fid,'Renamed to “'+(t.value.trim()||'Untitled')+'”')}});
+document.addEventListener('input',function(e){var t=e.target,dv=t.closest&&t.closest('.device');if(!dv)return;var fid=dv.dataset.fid,f=FR[fid];
+  if(t.dataset.ed){snapOnce(t);saveEd(t);return}
+  if(!t.dataset.in)return;var p=t.dataset.in.split('|');
+  if(p[0]==='q'){f.sheet.q=t.value;dv.querySelector('[data-res]').innerHTML=resultsHTML(f);return}
+  if(p[0]==='title'){snapOnce(t);get(p[1]).n=t.value;render({keepSheet:fid});return}
+  if(p[0]==='item'){snapOnce(t);get(p[1]).items[+p[2]].t=t.value;render({keepSheet:fid});return}});
+document.addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.in)return;var p=t.dataset.in.split('|');if(p[0]==='due'&&t.value){var dv=t.closest('.device');run(['due',p[1],t.value],dv.dataset.fid,t)}});
+document.addEventListener('keydown',function(e){var t=e.target;
+  if(t.dataset&&t.dataset.in&&/^item\|/.test(t.dataset.in)&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();var dv=t.closest('.device');run(['idone'],dv.dataset.fid,t);return}
+  if(t.dataset&&t.dataset.in&&/^title\|/.test(t.dataset.in)&&e.key==='Enter'){e.preventDefault();t.blur();return}
+  if(e.key==='Escape'){var d=t.closest&&t.closest('.device'),fid=d&&FR[d.dataset.fid]&&FR[d.dataset.fid].sheet?d.dataset.fid:Object.keys(FR).find(function(k){return FR[k].sheet&&!FR[k].init});if(fid)closeSheet(fid)}});
+document.addEventListener('submit',function(e){var fm=e.target.closest('[data-form]');if(!fm)return;e.preventDefault();var dv=fm.closest('.device'),fid=dv.dataset.fid,f=FR[fid],p=fm.dataset.form.split('|'),inp=fm.querySelector('[name="q"]'),q=inp?inp.value:'';
+  if(p[0]==='jot'){FOCUS={fid:fid,key:inp.dataset.key};jotSubmit(fid,p[1],q);return}
+  if(p[0]==='add'){var L=get(p[1]);if(!q.trim())return;snap();var n=addLines(L,q);FOCUS={fid:fid,key:'add'};render();toast(fid,n>1?'Added '+n+' items':'Added “'+q.trim()+'”');return}
+  if(p[0]==='create'){var sh=f.sheet;snap();var N=newList(q.trim()||(sh.kind==='note'?'New note':'New checklist'),sh.kind||'check',sh.share||'both',[]);S.cur=N.id;f.sheet={type:'note',id:N.id,anim:false};FOCUS={fid:fid,key:N.kind==='note'?'ed':'add'};render();toast(fid,(N.kind==='note'?'New note “':'New checklist “')+N.n+'”')}});
+document.addEventListener('paste',function(e){var t=e.target;if(!t.dataset||!t.dataset.paste)return;var tx=(e.clipboardData||window.clipboardData).getData('text');if(!/\n/.test(tx.trim()))return;e.preventDefault();var dv=t.closest('.device'),fid=dv.dataset.fid,L=get(t.dataset.paste);
+  if(/^\[ ?\]/.test(t.value.trim()+tx.trim())&&t.closest('.nw-jot')){jotSubmit(fid,L.id,(t.value?t.value+'\n':'')+tx);t.value='';return}
+  snap();var n=addLines(L,tx);FOCUS={fid:fid,key:t.dataset.key};render();toast(fid,'Added '+n+' items to '+L.n)});
+
+/* pointer gestures: drag the grip to reorder, swipe an item left to delete, drag the sheet down to close */
+var G=null;
+document.addEventListener('pointerdown',function(e){if(e.button!==0)return;var t=e.target;
+  var g=t.closest('[data-grip]');if(g){e.preventDefault();var li=g.closest('.nt-it'),pp=g.dataset.grip.split('|');G={k:'drag',li:li,ul:li.parentNode,id:pp[0],i:+pp[1],y:e.clientY,s:scaleOf(li),fid:li.closest('.device').dataset.fid,moved:false};return}
+  var row=t.closest('.nt-row');if(row&&!t.closest('.tick,.nt-who,input,.nt-grip')){var q=row.dataset.swipe.split('|');G={k:'swipe',row:row,li:row.parentNode,id:q[0],i:+q[1],x:e.clientX,y:e.clientY,s:scaleOf(row),fid:row.closest('.device').dataset.fid,on:false};return}
+  var gz=t.closest('[data-grab]')||(t.closest('.sheet--bottom .sheet-head')&&!t.closest('button,input'));if(gz){var sh=t.closest('.sheet');G={k:'sheet',sh:sh,y:e.clientY,s:scaleOf(sh),fid:sh.closest('.device').dataset.fid,dy:0}}});
+document.addEventListener('pointermove',function(e){if(!G)return;
+  if(G.k==='drag'){var dy=(e.clientY-G.y)/G.s;if(Math.abs(dy)>3){G.moved=true;G.li.classList.add('dragging')}G.li.style.transform='translateY('+dy+'px)';var lis=$$('.nt-it',G.ul).filter(function(x){return x!==G.li});lis.forEach(function(x){x.classList.remove('drop-before','drop-after')});var tgt=null,after=false;lis.forEach(function(x){var r=x.getBoundingClientRect();if(e.clientY>r.top+r.height/2){tgt=x;after=true}});if(!tgt&&lis.length){tgt=lis[0];after=false}G.tgt=tgt;G.after=after;if(tgt&&G.moved)tgt.classList.add(after?'drop-after':'drop-before');return}
+  if(G.k==='swipe'){var dx=(e.clientX-G.x)/G.s,dy2=(e.clientY-G.y)/G.s;if(!G.on&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy2)){G.on=true;G.li.classList.add('swiping');G.row.style.transition='none'}if(G.on){G.dx=Math.min(0,dx);G.row.style.transform='translateX('+G.dx+'px)'}return}
+  if(G.k==='sheet'){G.dy=Math.max(0,(e.clientY-G.y)/G.s);if(G.dy>2){G.sh.style.transition='none';G.sh.style.transform='translateY('+G.dy+'px)'}}});
+document.addEventListener('pointerup',function(e){if(!G)return;var g=G;G=null;
+  if(g.k==='drag'){g.li.classList.remove('dragging');g.li.style.transform='';$$('.nt-it',g.ul).forEach(function(x){x.classList.remove('drop-before','drop-after')});if(!g.moved||!g.tgt)return;
+    var L=get(g.id),blk=[g.i].concat(kidsOf(L,g.i)),ti=+g.tgt.dataset.i;if(blk.indexOf(ti)>=0)return;snap();var moved=L.items.splice(g.i,blk.length),r=ti>g.i?ti-blk.length:ti;
+    ti=g.after?r+1+(moved[0].l===0?kidsOf(L,r).length:0):r;
+    L.items.splice.apply(L.items,[ti,0].concat(moved));fixLevels(L);sync(L);suppress=true;setTimeout(function(){suppress=false},60);render();toast(g.fid,'Moved “'+moved[0].t+'”');return}
+  if(g.k==='swipe'){if(!g.on)return;suppress=true;setTimeout(function(){suppress=false},60);if(g.dx<-90){g.row.style.transition='transform .2s ease-in';g.row.style.transform='translateX(-110%)';setTimeout(function(){run(['idel',g.id,g.i],g.fid,g.row)},180)}else{g.row.style.transition='';g.row.style.transform='';setTimeout(function(){g.li.classList.remove('swiping')},220)}return}
+  if(g.k==='sheet'){if(g.dy>90){closeSheet(g.fid)}else if(g.dy>2){g.sh.style.transition='transform .25s cubic-bezier(.2,.9,.3,1)';g.sh.style.transform=''}}});
+
+/* ---------- jobs table ---------- */
+var JOBS=[
+ ['Jot a note','TODO-090, WID-134','L, Wide, Tall: tap the note’s chip (Ideas), type in the field, Return. Or the plus chip › Note › Create.','2'],
+ ['Start a checklist','CHK-030, WID-134','L field: type “[ ] Camping trip”; more lines become its items. Or the plus chip › Create checklist.','1'],
+ ['Open another list','CHK-031','L, Wide, Tall: list chips. Wide and Tall also list the other lists. S, M: tap the list name › list icon › pick.','1'],
+ ['Add items (paste many)','CHK-060','L field adds to the open list; paste several lines to add them all. M: the plus button. Note sheet: Add field.','1'],
+ ['Tick or untick items','CHK-061','S, M, L, Wide, Tall and the note sheet. A parent ticks itself when all its sub-items are done.','1'],
+ ['Clear ticked','WID-136','L: Clear ticked (shown while something is ticked). Note sheet: Clear ticked.','1'],
+ ['Untick all to reuse a list','CHK-038','A finished list shows Untick all on the widget itself. Otherwise the more button › Untick all.','1–2'],
+ ['Edit an item’s text','CHK-062','Tap the item on the widget: the note sheet opens with it ready to type.','2'],
+ ['Delete an item (Undo)','CHK-066','Tap the item › Delete, or swipe it left in the note sheet. The toast has Undo.','2'],
+ ['Indent and reorder items','CHK-063, 064','Tap the item › Indent or Outdent. Drag its grip in the note sheet to move it (sub-items move with it).','2'],
+ ['Assign an item to a person','CHK-065','Tap the item › For: No one, Alex or Sam. An assigned item shows its person on the widget; tap the avatar in the sheet to change it. Shared lists only.','2'],
+ ['Share a list or make it private','CHK-035','More button › Sharing: Shared with Sam or Only me (clears item owners). Undo in the toast.','2'],
+ ['Due date and reminder on a list','CHK-036, 101','More button › Due: Today, Tomorrow, Friday or Pick a date; Remind me: 9:00 on the day or the day before.','2–3'],
+ ['Rename a list','CHK-034','More button › tap the title at the top of the sheet.','2'],
+ ['Write a rich note','TODO-091','Tap the note › bold, italic, underline, bullets, numbers; colour; Pin to the top.','2'],
+ ['Archive, delete, restore','CHK-039, 040, TODO-093','More button › Archive or Delete (Undo). Restore: search icon › Archive or Deleted › Restore; Delete forever asks once more.','2 / 3'],
+ ['Start from a template or starter','CHK-033, 081','Plus chip › Use on a starter (Packing for a trip, Weekly reset…) or your own template.','2'],
+ ['Make a task from a note','WID-139','L: Make a task (the open list or note, with its due date). One item: tap it › Make a task.','1 / 2'],
+ ['Search notes and lists','WID-133','Search icon in the L, Wide and Tall header: names, items and note text, with matches marked.','1']];
+$('#jobs').innerHTML=JOBS.map(function(j,i){return '<tr><td class="n">'+(i+1)+'</td><td class="j">'+j[0]+'<span class="ids">'+j[1]+'</span></td><td class="w">'+j[2]+'</td><td class="k">'+j[3]+'</td></tr>'}).join('');
+
+/* ---------- controls ---------- */
+function segCtl(id,cb){$('#'+id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$$('#'+id+' button').forEach(function(x){x.setAttribute('aria-checked',String(x===b))});cb(b.dataset.v)})}
+segCtl('c-dev',function(v){DEV=v;buildFrames()});
+segCtl('c-look',function(v){document.documentElement.setAttribute('data-look',v);requestAnimationFrame(function(){render()})});
+$('#c-reset').addEventListener('click',function(){S=fresh();HIST=[];buildFrames()});
+window.addEventListener('resize',function(){layoutFrames();fill()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fill()});
+buildFrames();
+})();
+</script>
+</body>
+</html>

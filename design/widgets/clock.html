@@ -593,6 +593,8 @@ body{background:var(--color-bg);overflow-x:hidden}
 /* toast: above the sheet; moves to the top while a sheet is open so it never covers the sheet's buttons */
 .toast-layer{position:fixed;inset-inline:0;bottom:calc(24px + env(safe-area-inset-bottom));display:grid;justify-items:center;padding:0 16px;z-index:80;pointer-events:none}
 .sheet-open .toast-layer{bottom:auto;top:12px}
+/* review fix (round 2): a sheet never reaches the toast's band at the top (12 px + toast + gap), so a toast never covers the grabber, the title row or its buttons, and Undo always takes the click */
+[data-look] .sheet.wsheet{max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px)}
 .toast-layer .toast{pointer-events:auto;animation:toast-in .3s cubic-bezier(.2,.9,.3,1)}
 .toast .icon{flex:none}
 
@@ -692,6 +694,9 @@ table.jobs td small{display:block;color:var(--color-ink-2);font-size:calc(.8125r
 /* wide and tall */
 .b-W{flex-direction:row!important;gap:20px!important;align-items:flex-start}
 .b-W>.wcol{flex:0 0 40%;min-width:0;display:flex;flex-direction:column;gap:8px}
+/* review fix (round 2): the time button took .hit's flex:1 (basis 0), so in the Wide column it collapsed to 44 px and the date ran into the next alarm (overlapping in Daylight); it now keeps its own height and the fit step drops a city row instead */
+.wcol>.hit{flex:none}
+.wcol .rows>.fit-hide+.wl:not(.fit-hide){box-shadow:none}
 .b-W>.panel{flex:1 1 auto}
 .b-T>.wcol{display:flex;flex-direction:column;gap:8px}
 .b-T>.panel{margin-top:6px}

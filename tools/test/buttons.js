@@ -213,7 +213,7 @@ async function runScene(p, cdp, ctx, out, notShown) {
 }
 
 (async () => {
-  const out = [], notShown = [], optOut = [], errsAll = [];
+  const out = [], notShown = [], optOut = [], errsAll = [], sceneFail = [];
   for (const page of PAGES) for (const w of WIDTHS) for (const look of LOOKS) for (const theme of THEMES) {
     const mock = /today-mockup/.test(page);
     const devs = mock ? (w > 700 ? pick(process.env.DEVS, ['phone', 'tablet', 'laptop']) : ['phone']) : [null];
@@ -221,7 +221,8 @@ async function runScene(p, cdp, ctx, out, notShown) {
     // tablet and laptop: the sheets open at the side with the same controls, so they take the scenes that differ
     for (const dev of devs) for (const scene of (dev === 'tablet' || dev === 'laptop') && !process.env.SCENES ? ['rest', 'quick', 'wset'] : scenes) {
       const {chromium} = require('playwright');
-      const br = await chromium.launch(), cx = await br.newContext({viewport: {width: w, height: 900}, deviceScaleFactor: DPR});
+      for (let attempt = 1; attempt <= 3; attempt++) { let br; try {
+      br = await chromium.launch(), cx = await br.newContext({viewport: {width: w, height: 900}, deviceScaleFactor: DPR});
       const pg = await cx.newPage(); pg.on('pageerror', e => errsAll.push(page + ': ' + e.message));
       await cx.route('**/*', r => { const u = new URL(r.request().url()); if (u.host !== 'hub.test') return r.fulfill({status: 200, body: ''}); const f = require('path').join(require('path').resolve(__dirname, '../..'), decodeURIComponent(u.pathname)); const fs = require('fs'); if (!fs.existsSync(f)) return r.fulfill({status: 404, body: ''}); r.fulfill({status: 200, contentType: /\.html$/.test(f) ? 'text/html' : /\.css$/.test(f) ? 'text/css' : /\.js$/.test(f) ? 'application/javascript' : /\.svg$/.test(f) ? 'image/svg+xml' : 'application/octet-stream', body: fs.readFileSync(f)}) });
       await pg.goto('http://hub.test/' + page); await pg.waitForTimeout(1200);
@@ -243,6 +244,7 @@ async function runScene(p, cdp, ctx, out, notShown) {
       if (process.env.PROGRESS !== '0') process.stderr.write([page, w, look, theme, dev || '', scene, ((Date.now() - (global.__t0 || Date.now())) / 1000).toFixed(0) + 's', out.length].join(' ') + '\n'); global.__t0 = Date.now();
       if (okScene) { const cdp = await cx.newCDPSession(pg); await cdp.send('DOM.enable'); await cdp.send('CSS.enable'); await runScene(pg, cdp, {page, look, theme, scene: (dev ? dev + ':' : '') + scene, w}, out, notShown) }
       await br.close();
+        break } catch (e) { try { await br.close() } catch (_) {} ; const msg = page + ' ' + look + ' ' + theme + ' ' + (dev || '') + ' ' + scene + ': ' + e.message.split('\n')[0]; process.stderr.write('retry ' + attempt + ' ' + msg + '\n'); if (attempt === 3) sceneFail.push(msg) } }
     }
   }
   const fails = out.filter(r => (r.lab && !r.lab.ok) || (r.ico && !r.ico.ok));
@@ -256,6 +258,7 @@ async function runScene(p, cdp, ctx, out, notShown) {
   console.log('auto-dark opt-out: ' + (optOut.length ? 'MISSING ' + optOut.join('; ') : 'ok (meta color-scheme only light, root color-scheme only)'));
   console.log('not shown (could not be brought into view uncovered): ' + notShown.length);
   if (process.env.SHOW) notShown.slice(0, 50).forEach(x => console.log('  ' + x));
+  console.log('scenes that could not run (browser closed 3 times): ' + (sceneFail.length ? sceneFail.join('; ') : 'none'));
   console.log('JS errors: ' + (errsAll.length ? [...new Set(errsAll)].join('; ') : 'none'));
-  process.exitCode = fails.length || optOut.length ? 1 : 0;
+  process.exitCode = fails.length || optOut.length || sceneFail.length ? 1 : 0;
 })();

@@ -1124,7 +1124,8 @@ body{overflow-x:hidden}
 .wc.past .wc-t{color:var(--color-ink-2)}
 .wc.done .wc-t{text-decoration:line-through;color:var(--color-ink-2)}
 .wc.dragging{opacity:.35}
-.wc-more{appearance:none;border:0;background:transparent;min-height:44px;flex:none;color:var(--color-accent-ink);font-weight:600;font-size:var(--type-footnote-size);cursor:pointer;border-radius:10px;text-align:start;padding:0 10px}
+.wc-more{appearance:none;border:0;background:var(--color-fill);min-height:44px;flex:none;color:var(--color-accent-ink);font-weight:600;font-size:var(--type-footnote-size);cursor:pointer;border-radius:10px;text-align:start;padding:0 10px;width:100%}
+.wc-more:hover{background:var(--color-accent-soft)}
 .ghost{position:fixed;z-index:80;pointer-events:none;box-shadow:0 12px 30px -8px rgba(0,0,0,.35);transform:rotate(-2deg) scale(1.03);opacity:.96}
 
 /* ---------- sheets: slide up over Today, grabber, drag down or tap outside to close ---------- */
@@ -1472,7 +1473,7 @@ function widget(size,o){o=o||{};var who=o.who==='sam'?'samonly':(o.who||S.who),b
   if(size==='S'){var n=nextUp(who);
     body=n?'<button type="button" class="s-next" data-act="item|'+n.id+'"><span class="wsub">'+(o.who==='sam'?PARTNER+' · ':'Next · ')+(n.date===TODAY?'':dayName(n.date,'short')+' ')+hm(n.t)+'</span><span class="s-title">'+esc(n.title)+'</span><span class="wsub">'+esc(fromNow(n)||subOf(n).replace(/ · (Sam|Shared)$/,'')||'')+'</span></button>'+thenLine(n,who):'<p class="empty">Nothing coming up</p>';
     var l=S.show.lunar?lunarIn(TODAY,add(TODAY,6))[0]:null;if(l)body+='<p class="wsub lun">'+ic('moon')+'<span>'+esc(l.title+' '+(l.date===TODAY?'today':WS[dow(l.date)]))+'</span></p>'}
-  else if(size==='M'){tools=ibtn('add','plus','Add event');
+  else if(size==='M'){tools='<button type="button" class="btn btn--plain btn--s dl-more" data-act="browse|agenda|'+S.sel+'" hidden>0 more</button>'+ibtn('add','plus','Add event');
     body=strip(S.wk,S.sel)+dayList(S.sel,who,S.sel===TODAY?'Nothing else today':null).replace('<div class="dl" data-fill>','<div class="dl" data-fill data-nomore>')+'<p class="wsub mline" hidden></p>'}
   else if(size==='L'){tools=ibtn('showsheet','settings','Show: whose calendar and what it shows')+ibtn('wk|-1','chevron-left','Previous week')+ibtn('wk|1','chevron-right','Next week');
     var cnt=dayItems(S.sel,who).length;
@@ -1513,8 +1514,8 @@ function fillAll(){$$('.w-S .widget-body').forEach(function(b){var t=$('.s-then'
       var mx=+(dl.getAttribute('data-max')||99);for(var i=0;i<rows.length&&i<mx;i++){rows[i].hidden=false;if(over(b)){rows[i].hidden=true;break}shown++}
       var rest=rows.length-shown;if(dl.hasAttribute('data-nomore'))mr=null;if(rest>0&&mr){mr.hidden=false;var set=function(){if(!dl.hasAttribute('data-head'))$('.tt',mr).textContent=rest+' more'};set();while(over(b)&&shown>0){rows[--shown].hidden=true;rest++;set()}if(over(b))mr.hidden=true}
       if(hd&&!shown){hd.hidden=true;if(mr)mr.hidden=true}})
-    var dm=$('.dl-more',b);if(dm){var nh=$$('.dl .ev:not(.ev-more)',b).filter(function(r){return r.hidden}).length,cn=$('.dayline .cnt',b),ag=$('.dl-ag',b);dm.hidden=!nh;dm.textContent=nh+' more';dm.setAttribute('aria-label',nh+' more on this day: open the agenda');if(cn)cn.hidden=!!nh;if(ag)ag.hidden=!!nh}
-    var ml=$('.mline',b);if(ml){ml.hidden=true;var hid=$$('.dl .ev:not(.ev-more)',b).filter(function(r){return r.hidden});if(hid.length){var f=hid[0];ml.textContent='Then '+($('.ev-tm',f).textContent==='All day'?'':$('.ev-tm',f).textContent+' ')+$('.tt',f).textContent+(hid.length>1?' · '+(hid.length-1)+' more':'');ml.hidden=false;if(over(b))ml.hidden=true}}});
+    var dm=$('.dl-more',b.parentNode);if(dm){var nh=$$('.dl .ev:not(.ev-more)',b).filter(function(r){return r.hidden}).length,cn=$('.dayline .cnt',b),ag=$('.dl-ag',b);dm.hidden=!nh;dm.textContent=nh+' more';dm.setAttribute('aria-label',nh+' more on this day: open the agenda');if(cn)cn.hidden=!!nh;if(ag)ag.hidden=!!nh}
+    var ml=$('.mline',b);if(ml){ml.hidden=true;var hid=$$('.dl .ev:not(.ev-more)',b).filter(function(r){return r.hidden});if(hid.length){var f=hid[0];ml.textContent='Then '+($('.ev-tm',f).textContent==='All day'?'':$('.ev-tm',f).textContent+' ')+$('.tt',f).textContent;ml.hidden=false;if(over(b))ml.hidden=true}}});
   $$('[data-fillcol]').forEach(function(c){var rows=$$('.wc',c),mr=$('.wc-more',c),shown=0;rows.forEach(function(r){r.hidden=true});mr.hidden=true;
     for(var i=0;i<rows.length;i++){rows[i].hidden=false;if(over(c)){rows[i].hidden=true;break}shown++}
     var vis=function(){return rows.filter(function(r){return !r.hidden}).length},upd=function(){var n=rows.length-vis();mr.hidden=!n;mr.textContent=n+' more'};
@@ -1716,7 +1717,7 @@ function renderJobs(){$('#jobs').innerHTML=JOBS.map(function(j,i){return '<tr><t
 window.addEventListener('resize',function(){fitLaptop();fillAll();placeSheet();placeToasts()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fillAll()});
 renderJobs();renderAll();
-window.__cal={S:function(){return S},UI:UI};
+window.__cal={S:function(){return S},UI:UI,render:function(){renderAll()}};
 })();
 </script>
 </body>

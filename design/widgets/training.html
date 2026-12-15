@@ -202,6 +202,7 @@ button.row:hover{background:color-mix(in srgb,var(--color-ink) 5%,transparent)}
 .dots{display:inline-flex;gap:3px;flex:none}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--color-track);box-shadow:inset 0 0 0 1px var(--color-line-strong)}
 .dots i.on{background:var(--color-graphic);box-shadow:none}
+.sb>.setrow,.wide-r>.setrow,.sb>.exrow+.setrow{margin-block:3px}
 .setrow{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center}
 .setrow .n{white-space:nowrap;font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600;display:flex;align-items:center;gap:3px}
 .setrow .n .icon{width:15px;height:15px;color:var(--color-graphic)}
@@ -263,11 +264,12 @@ button.row:hover{background:color-mix(in srgb,var(--color-ink) 5%,transparent)}
 .streak{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--type-footnote-size);color:var(--color-ink-2);margin-top:auto}
 .streak b{color:var(--color-ink);font-weight:600}
 .streak .icon{width:18px;height:18px;color:var(--color-graphic)}
-.goals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px 0 6px}
+.goals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:4px 0 6px}
 .goal{appearance:none;border:0;background:none;color:inherit;display:grid;justify-items:center;gap:3px;cursor:pointer;border-radius:14px;padding:4px 0;min-height:44px}
 .goal:hover{background:var(--color-fill)}
 .goal .ring{--d:46px}
 .goal span{font-size:var(--type-footnote-size);line-height:1.2;color:var(--color-ink);font-weight:600;white-space:nowrap}
+.goal small+small{margin-top:-2px}
 .goal small{font-size:var(--type-footnote-size);line-height:1.2;color:var(--color-ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .divider{height:1px;background:var(--color-line);margin:6px 0}
 
@@ -390,7 +392,8 @@ button.row:hover{background:color-mix(in srgb,var(--color-ink) 5%,transparent)}
 }
 .toast-layer{position:fixed;inset-inline:0;bottom:24px;display:grid;justify-items:center;padding:0 16px;z-index:200;pointer-events:none}
 .toast-layer .toast{pointer-events:auto;animation:toastin .25s ease}
-body.has-sheet .toast-layer{bottom:auto;top:16px}
+.sheet-toast{flex:none;padding:8px 12px 4px;display:grid}
+.sheet-toast .toast{max-width:none;animation:toastin .25s ease;box-shadow:inset 0 0 0 1px var(--color-line-strong)}
 /* over a sheet the toast must not swallow a tap outside the sheet; only Undo takes taps */
 body.has-sheet .toast-layer .toast{pointer-events:none}body.has-sheet .toast-layer .toast-action{pointer-events:auto}
 @keyframes toastin{from{opacity:0;transform:translateY(12px)}}
@@ -462,6 +465,7 @@ body.has-sheet .toast-layer .toast{pointer-events:none}body.has-sheet .toast-lay
     <div class="grp"><span>Look</span><div class="seg" id="c-look" role="radiogroup" aria-label="Look"><button role="radio" data-v="precision">Quiet precision</button><button role="radio" data-v="almanac">Almanac</button><button role="radio" data-v="daylight">Daylight</button></div></div>
     <div class="grp"><span>Device</span><div class="seg" id="c-dev" role="radiogroup" aria-label="Device"><button role="radio" data-v="phone">Phone 390</button><button role="radio" data-v="laptop">Laptop 1440</button></div></div>
     <div class="grp"><span>Moment</span><div class="seg" id="c-moment" role="radiogroup" aria-label="Moment of the day"><button role="radio" data-v="morning">Morning</button><button role="radio" data-v="gym">At the gym</button><button role="radio" data-v="done">Evening</button></div></div>
+    <div class="grp"><span>Text</span><div class="seg" id="c-text" role="radiogroup" aria-label="Text size"><button role="radio" data-v="default">Default</button><button role="radio" data-v="large">Larger</button></div></div>
   </div>
 
   <section class="sec" aria-labelledby="h-today">
@@ -596,8 +600,9 @@ function readyLine(){var rd=readiness();if(!rd)return '<button type="button" cla
 function exList(n,skipCur){var e=curEx();return live().filter(function(x){return !skipCur||x!==e}).map(function(x,i){var d=x.sets.filter(function(s){return s.d}).length,all=d===x.sets.length;
   return '<button type="button" class="wl jump'+(i>=n?' xr':'')+'" data-act="jump|'+S.ex.indexOf(x)+'" aria-current="'+(x===e&&!S.saved)+'">'+ic(x.skip?'skip-forward':all?'circle-check':'dumbbell','ck')+'<span class="t">'+x.n+'<small>'+x.sets.length+' × '+x.rr[0]+'–'+x.rr[1]+' · '+dw(x,x.sets[0].w)+' '+x.unit+'</small></span><span class="v">'+(x.skip?'Skipped':d+' of '+x.sets.length)+'</span></button>'}).join('')}
 function streakLine(){return '<div class="streak">'+ic('flame')+'<span><b>You '+S.streak[0]+' days</b> · Sam '+S.streak[1]+' days in a row</span></div>'}
-function bodyW(){return '<div class="wide-b"><div class="wide-l">'+readyLine()+'<p class="mini-h">'+PLANS[S.plan][0]+' · '+live().length+' exercises</p>'+exList(3)+streakLine()+'</div><div class="wide-r">'+(S.restDay?restView():S.saved?doneView(4):logger())+'</div></div>'}
-function goalsRow(){return '<div class="goals">'+S.goals.map(function(g){return '<button type="button" class="goal" data-act="sheet|ready" aria-label="'+g[0]+' '+fmtN(g[2])+' of '+fmtN(g[3])+' '+g[1]+'">'+ring(g[2]/g[3],46,'','')+'<span>'+g[0]+'</span><small>'+(g[3]>=1000?(g[2]/1000).toFixed(1)+'k':g[2])+' / '+(g[3]>=1000?(g[3]/1000).toFixed(1)+'k':g[3])+'</small></button>'}).join('')+'</div>'}
+function wideSaved(){var P=prs().length;return '<p class="mini-h">Today in numbers</p><div class="stats"><div class="stat"><b>'+Math.max(1,Math.round(S.el/60))+' min</b><span>Time</span></div><div class="stat"><b>'+fmtN(vol())+'</b><span>kg lifted</span></div><div class="stat"><b>'+setsDone()[0]+'</b><span>Sets</span></div><div class="stat"><b>'+P+'</b><span>New bests</span></div></div>'}
+function bodyW(){return '<div class="wide-b"><div class="wide-l">'+readyLine()+(S.saved?wideSaved():'<p class="mini-h">'+PLANS[S.plan][0]+' · '+live().length+' exercises</p>'+exList(3))+streakLine()+'</div><div class="wide-r">'+(S.restDay?restView():S.saved?doneView(4):logger())+'</div></div>'}
+function goalsRow(){return '<div class="goals">'+S.goals.map(function(g){return '<button type="button" class="goal" data-act="sheet|ready" aria-label="'+g[0]+' '+fmtN(g[2])+' of '+fmtN(g[3])+' '+g[1]+'">'+ring(g[2]/g[3],46,'','')+'<span>'+g[0]+'</span><small>'+(g[3]>=1000?(g[2]/1000).toFixed(1)+'k':g[2])+'</small><small>of '+(g[3]>=1000?(g[3]/1000).toFixed(1)+'k':g[3])+'</small></button>'}).join('')+'</div>'}
 function bodyT(){return goalsRow()+readyLine()+'<div class="divider"></div>'+(S.restDay?restView():S.saved?doneView(5):logger({all:true,big:true})+'<p class="mini-h">Up next</p>'+exList(5,true).replace(/class="wl jump"/g,'class="wl jump xr"'))+streakLine()}
 
 /* ---------- boards ---------- */
@@ -758,8 +763,8 @@ function render(){var act=document.activeElement,fa=act&&act.getAttribute&&act.g
   $('#stage-note').textContent=UI.dev==='phone'?'Phone, 390 wide: Small, Medium and Large on Today. Tap anything: Check in, log a set, open a sheet.':'Laptop, 1440 wide, in the board with the sidebar: Wide 8 × 4 and Tall 4 × 8 next to Large, Medium and Small. Sheets open from the right.';
   UI.demo=true;$('#sgal').innerHTML=Object.keys(SHEETS).map(function(k){return '<div class="sdemo"><p><b>'+SHEETS[k]+'</b><br>'+DEMO[k]+'</p>'+sh(k,true)+'</div>'}).join('');UI.demo=false;
   document.body.classList.toggle('has-sheet',!!UI.sheet);var ov=$('#ov');if(UI.sheet){ov.hidden=false;ov.setAttribute('data-look',UI.look);ov.innerHTML='<div class="scrim" data-act="close"></div>'+sh(UI.sheet,false);placeSheet()}else{ov.hidden=true;ov.innerHTML=''}
-  $$('[role=radio]',$('#ctl')).forEach(function(b){var g=b.parentNode.id,v=b.getAttribute('data-v');b.setAttribute('aria-checked',String((g==='c-look'&&v===UI.look)||(g==='c-dev'&&v===UI.dev)||(g==='c-moment'&&v===UI.moment)))});
-  layout();fill();
+  $$('[role=radio]',$('#ctl')).forEach(function(b){var g=b.parentNode.id,v=b.getAttribute('data-v');b.setAttribute('aria-checked',String((g==='c-look'&&v===UI.look)||(g==='c-dev'&&v===UI.dev)||(g==='c-moment'&&v===UI.moment)||(g==='c-text'&&v===(UI.text||'default'))))});
+  layout();fill();drawToast();
   if(fa){var scope=inOv&&UI.sheet?$('#ov'):document,el=scope.querySelector('[data-act="'+fa.replace(/"/g,'\\"')+'"]');if(el)try{el.focus({preventScroll:true})}catch(e){}}
   else if(UI.sheet&&!inOv){var c=$('#ov [data-act="close"].icon-btn');if(c)c.focus({preventScroll:true})}}
 var DEMO={checkin:'From Check in on S, M or L (morning or night, filled in from yesterday). Two taps: Check in, Save.',ready:'From the readiness chip in L, the ring in M, the goal rings in Tall.',workout:'Tap the exercise name in L: the whole workout, jump to any exercise, kg or lb, plates, remove for today.',more:'The ⋯ button in the L header: everything else, one tap each.',swap:'From the workout sheet or More: today only, the weekly plan stays.',plates:'From the workout sheet or More. Starts at the next set\'s weight.',add:'From the workout sheet or More. Suggestions fill the name.',warm:'The warm-up row at the top of L before the first set.',cardio:'Cardio in L, or after saving. Speed and incline splits, watch details.',floor:'Start guided in M, Start in S, or More in L. Covers Today; big targets for the gym floor.',confirm:'Save in L when sets are not ticked yet.',finished:'Opens by itself after Save; also Summary in M and L.'};
@@ -771,16 +776,26 @@ function placeSheet(){var s=$('#ov .sheet');if(!s)return;var fb=$('#stage .fbox'
   else{s.style.left=(L+8)+'px';s.style.width=(W-16)+'px';s.style.bottom='8px';s.style.maxHeight=(vh-48)+'px'}}
 function fill(){$$('.widget-body,.sb,.wide-l,.wide-r').forEach(function(b){var xs=$$(':scope > .xr',b);if(!xs.length)return;xs.forEach(function(x){x.classList.remove('xr-on')});for(var i=0;i<xs.length;i++){xs[i].classList.add('xr-on');if(b.scrollHeight>b.clientHeight+.5){xs[i].classList.remove('xr-on');break}}});
   $$('.sb,.wide-r').forEach(function(b){var xs=$$(':scope > .xb',b);xs.forEach(function(x){x.classList.remove('xr-on')});for(var i=xs.length-1;i>=0;i--){xs[i].classList.add('xr-on');if(b.scrollHeight>b.clientHeight+.5){xs[i].classList.remove('xr-on');break}}})}
-function toast(m){if(!m)return;var L=$('#toasts');clearTimeout(UI.toastT);var undo=!m.noUndo&&UI.undo;
-  L.innerHTML='<div class="toast" role="status">'+(m.icon?ic(m.icon):'')+'<span>'+esc(m.msg)+'</span>'+(undo?'<button type="button" class="toast-action" data-act="undo">Undo</button>':'')+'</div>';
-  UI.toastT=setTimeout(function(){L.innerHTML=''},5000)}
-function run(name,arg,el){if(name==='undo'){if(UI.undo){S=JSON.parse(UI.undo);UI.undo=null;$('#toasts').innerHTML='';render();toast({msg:'Undone',noUndo:true})}return}
+/* toast: 7 s with Undo, paused while hovered, touched or focused; with a sheet open it docks inside the sheet
+   above its buttons (it takes its own space, so it never covers sheet content or controls) */
+var T={m:null,left:0,t0:0,timer:0,paused:false};
+function toast(m){if(!m)return;clearTimeout(T.timer);T.m={msg:m.msg,icon:m.icon,undo:!m.noUndo&&!!UI.undo};T.left=7000;T.paused=false;drawToast();runToast()}
+function runToast(){clearTimeout(T.timer);if(!T.m||T.paused)return;T.t0=Date.now();T.timer=setTimeout(function(){T.m=null;drawToast()},T.left)}
+function pauseToast(){if(!T.m||T.paused)return;T.paused=true;clearTimeout(T.timer);T.left=Math.max(1500,T.left-(Date.now()-T.t0))}
+function resumeToast(){if(!T.paused)return;T.paused=false;runToast()}
+function drawToast(){var L=$('#toasts');L.innerHTML='';$$('#ov .sheet-toast').forEach(function(x){x.remove()});if(!T.m)return;
+  var h='<div class="toast" role="status">'+(T.m.icon?ic(T.m.icon):'')+'<span>'+esc(T.m.msg)+'</span>'+(T.m.undo&&UI.undo?'<button type="button" class="toast-action" data-act="undo">Undo</button>':'')+'</div>';
+  var sh=UI.sheet&&$('#ov .sheet');if(sh){var slot=document.createElement('div');slot.className='sheet-toast';slot.setAttribute('aria-live','polite');slot.innerHTML=h;var foot=sh.querySelector('.sheet-foot');sh.insertBefore(slot,foot||null)}else L.innerHTML=h}
+['mouseover','focusin','pointerdown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(e){if(e.target.closest&&e.target.closest('.toast'))pauseToast()},{passive:true})});
+['mouseout','focusout'].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target.closest&&e.target.closest('.toast');if(t&&!(e.relatedTarget&&t.contains(e.relatedTarget)))resumeToast()})});
+document.addEventListener('touchend',function(e){if(e.target.closest&&e.target.closest('.toast'))setTimeout(resumeToast,1200)},{passive:true});
+function run(name,arg,el){if(name==='undo'){if(UI.undo){S=JSON.parse(UI.undo);UI.undo=null;T.m=null;render();toast({msg:'Undone',noUndo:true})}return}
   var f=A[name];if(!f)return;var data=!NODATA.test(name);var before=JSON.stringify(S);var r=f(arg,el);if(data&&JSON.stringify(S)!==before)UI.undo=before;else if(data&&r&&typeof r==='object')r.noUndo=true;
   render();if(r&&typeof r==='object'){if(!data)r.noUndo=true;toast(r)}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){var c=e.target.closest('#ctl [data-v]');if(c){var g=c.parentNode.id,v=c.getAttribute('data-v');
-    if(g==='c-look'){UI.look=v;document.documentElement.setAttribute('data-look',v)}if(g==='c-dev'){UI.dev=v;UI.sheet=null}if(g==='c-moment'){UI.moment=v;UI.sheet=null;UI.undo=null;preset(v)}render();return}
+    if(g==='c-look'){UI.look=v;document.documentElement.setAttribute('data-look',v)}if(g==='c-dev'){UI.dev=v;UI.sheet=null}if(g==='c-text'){UI.text=v;if(v==='large')document.documentElement.setAttribute('data-text-size','large');else document.documentElement.removeAttribute('data-text-size')}if(g==='c-moment'){UI.moment=v;UI.sheet=null;UI.undo=null;preset(v)}render();return}
   var t=e.target.closest('[data-act]');if(!t)return;if(t.tagName==='A')e.preventDefault();if(t.type==='checkbox')e.preventDefault();
   if(t.closest('.sdemo')&&t.getAttribute('data-act')==='close')return;
   var a=t.getAttribute('data-act'),p=a.indexOf('|');run(p<0?a:a.slice(0,p),p<0?'':a.slice(p+1),t)});
@@ -837,7 +852,7 @@ function jobsHTML(){var d=JOBS.filter(function(j){return j[3]==='daily'}),okD=d.
   /* columns in reading order on wide screens: job, where, taps */
   $$('#jobs tbody tr').forEach(function(tr){tr.insertBefore(tr.children[3],tr.children[2])})}
 
-var Q=new URLSearchParams(location.search);if(Q.get('dev'))UI.dev=Q.get('dev');if(Q.get('moment'))UI.moment=Q.get('moment');if(Q.get('look')){UI.look=Q.get('look');document.documentElement.setAttribute('data-look',UI.look)}
+var Q=new URLSearchParams(location.search);if(Q.get('dev'))UI.dev=Q.get('dev');if(Q.get('moment'))UI.moment=Q.get('moment');if(Q.get('text')==='large'){UI.text='large';document.documentElement.setAttribute('data-text-size','large')}if(Q.get('look')){UI.look=Q.get('look');document.documentElement.setAttribute('data-look',UI.look)}
 preset(UI.moment);render();jobsHTML();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){layout();fill()});
 })();

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en" data-app="clock" data-theme="light" data-size="large" data-look="precision">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clock widget and sheets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+/*@SYSTEM@*/
+</style>
+<link rel="stylesheet" href="../looks.css">
+<style>
+/*@CORECSS@*/
+
+/* ---------- Clock (T-202) ---------- */
+[data-look="almanac"] .t-big{font:400 calc(2.5rem * var(--text-scale))/1.1 var(--font-serif);letter-spacing:-.02em;font-variation-settings:"opsz" 48}
+.b-S .tap{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;display:block;width:100%;border-radius:12px}
+.b-S .wsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-S .t-bar{margin:10px 0 0}
+.b-S .wfoot{padding-top:10px}
+.al-t{font:600 calc(1.25rem * var(--text-scale))/1.2 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums;flex:none;min-width:3.1em}
+[data-look="almanac"] .al-t{font:400 calc(1.4375rem * var(--text-scale))/1.1 var(--font-serif)}
+.al-s{display:block;min-width:0;font-size:calc(.875rem * var(--text-scale));line-height:1.3571;color:var(--color-ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.al-s b{color:var(--color-ink);font-weight:500}
+.arow.off .cd{color:var(--color-ink-2)}
+.arow.off .lead{color:var(--color-ink-3)}
+.arow .hit .t{flex:1;min-width:0}
+.wl .t small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd{font:600 calc(1.25rem * var(--text-scale))/1.2 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums;display:block}
+[data-look="almanac"] .cd{font:400 calc(1.4375rem * var(--text-scale))/1.1 var(--font-serif)}
+.wl .t small.ell{white-space:nowrap}
+.live .icon-btn{margin-inline-end:-4px}
+.lhd{display:flex;align-items:center;gap:8px;min-height:56px}
+.lhd .hit{display:grid;gap:0;align-content:center;min-height:52px}
+.lhd .t-big{margin:0;line-height:1.1}
+.nx{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:22px;background:var(--color-fill);color:var(--color-ink);font:600 calc(.875rem * var(--text-scale))/1 var(--font-sans);white-space:nowrap;flex:none}
+.nx .icon{width:16px;height:16px;color:var(--color-accent-ink)}
+[data-look="almanac"] .nx{background:transparent;box-shadow:inset 0 0 0 1px var(--color-line-strong)}
+.panel{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pbody{display:flex;flex-direction:column;gap:8px;min-width:0}
+.qchips{display:flex;gap:6px;flex-wrap:nowrap}
+.qchips .chip{flex:1 1 auto;justify-content:center;padding:0 10px}
+.pfoot{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.pfoot .btn--plain{margin-inline-end:-12px}
+.frun .t-big{margin:0}
+.frun .wsub{margin-top:2px}
+.panel .t-bar{margin:6px 0 4px}
+.today-line{display:flex;justify-content:space-between;gap:8px;font-size:calc(.875rem * var(--text-scale));line-height:1.3571;color:var(--color-ink-2)}
+.today-line b{color:var(--color-ink);font-weight:600}
+.meter2{display:grid;gap:6px}
+.meter2 .t-bar{margin:0}
+.empty-line{font-size:calc(.875rem * var(--text-scale));color:var(--color-ink-2);padding:10px 0;display:flex;gap:8px;align-items:center}
+.empty-line .icon{width:18px;height:18px;color:var(--color-ink-3)}
+.sw-t{font:700 calc(2.25rem * var(--text-scale))/1.1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums;margin:2px 0}
+[data-look="almanac"] .sw-t{font:400 calc(2.5rem * var(--text-scale))/1.05 var(--font-serif)}
+.lap .v{color:var(--color-ink)}
+/* wide and tall */
+.b-W{flex-direction:row!important;gap:20px!important;align-items:flex-start}
+.b-W>.wcol{flex:0 0 40%;min-width:0;display:flex;flex-direction:column;gap:8px}
+.b-W>.panel{flex:1 1 auto}
+.b-T>.wcol{display:flex;flex-direction:column;gap:8px}
+.b-T>.panel{margin-top:6px}
+.hero-t{font:700 calc(3.25rem * var(--text-scale))/1.05 var(--font-display);letter-spacing:-.035em;font-variant-numeric:tabular-nums lining-nums}
+[data-look="almanac"] .hero-t{font:400 calc(3.75rem * var(--text-scale))/1 var(--font-serif);font-variation-settings:"opsz" 72}
+.hero-d{font-size:calc(.9375rem * var(--text-scale));color:var(--color-ink-2);margin-top:2px}
+.city .v{font:600 calc(1.0625rem * var(--text-scale))/1.2 var(--font-display);color:var(--color-ink)}
+[data-look="almanac"] .city .v{font:400 calc(1.25rem * var(--text-scale))/1.1 var(--font-serif)}
+.city .lead{color:var(--color-ink-2)}
+.tsec{display:flex;flex-direction:column;gap:4px}
+.wsec{font-size:calc(.8125rem * var(--text-scale));font-weight:600;color:var(--color-ink-2);margin:6px 0 -2px}
+/* sheets */
+.t-in{font:700 calc(2.25rem * var(--text-scale))/1.1 var(--font-display)!important;letter-spacing:-.03em;min-height:64px!important;font-variant-numeric:tabular-nums lining-nums}
+[data-look="almanac"] .t-in{font:400 calc(2.5rem * var(--text-scale))/1.1 var(--font-serif)!important}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.days button{appearance:none;border:0;min-height:44px;border-radius:22px;background:var(--color-fill);color:var(--color-ink);font:600 calc(.9375rem * var(--text-scale))/1 var(--font-sans);cursor:pointer}
+.days button[aria-pressed="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg);box-shadow:var(--chip-on-ring)}
+[data-look="almanac"] .days button{background:transparent;box-shadow:var(--chip-ring)}
+[data-look="almanac"] .days button[aria-pressed="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg);box-shadow:none}
+.tone{display:flex;align-items:center}
+.tone .row{flex:1}
+.tone .row .icon.ok{color:var(--color-accent-ink)}
+.tone .icon-btn{margin-inline-end:6px}
+.field-error{margin-top:4px}
+.cgrid2,.cgrid4{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.cgrid4{grid-template-columns:repeat(4,minmax(0,1fr))}.cgrid2 .chip,.cgrid4 .chip{justify-content:center;padding:0 8px}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ring-c{display:grid;justify-items:center;text-align:center;gap:6px;padding:12px 0 8px}
+.ring-c .mk{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--color-accent-soft);color:var(--color-accent-ink);margin-bottom:6px;animation:ringing 1.2s ease-in-out infinite}
+.ring-c .mk .icon{width:34px;height:34px}
+@keyframes ringing{0%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+.ring-c .big{font:700 calc(4rem * var(--text-scale))/1 var(--font-display);letter-spacing:-.04em;font-variant-numeric:tabular-nums lining-nums}
+[data-look="almanac"] .ring-c .big{font:400 calc(4.5rem * var(--text-scale))/1 var(--font-serif)}
+.ring-c .lbl{font:600 calc(1.25rem * var(--text-scale))/1.3 var(--font-display)}
+.ring-c p{color:var(--color-ink-2)}
+.wlist{list-style:none;margin:0;padding:0}
+.wlist li{display:flex;align-items:center;gap:12px;min-height:56px}
+.wlist li+li{box-shadow:inset 0 1px 0 var(--color-line)}
+.wlist .lead{color:var(--color-ink-2)}
+.wlist .t{flex:1;min-width:0;display:grid}
+.wlist .t b{font-weight:600}
+.wlist .t small{font-size:calc(.8125rem * var(--text-scale));color:var(--color-ink-2)}
+.wlist .v{font:600 calc(1.5rem * var(--text-scale))/1.1 var(--font-display);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em}
+[data-look="almanac"] .wlist .v{font:400 calc(1.75rem * var(--text-scale))/1 var(--font-serif)}
+.btn--del{color:var(--color-danger)!important}
+</style>
+</head>
+<body>
+<!--@SPRITE@-->
+<div class="page">
+  <header class="pg-head">
+    <h1>Clock widget</h1>
+    <p>Alarms, timers, focus sessions, world time and a stopwatch, all from Today. Clock is free with Today. Every control works with a real click; every change shows a toast with Undo. Sample data only.</p>
+  </header>
+  <div class="ctl" role="toolbar" aria-label="Page controls">
+    <div class="grp"><span>Look</span><div class="seg" role="radiogroup" aria-label="Look" id="c-look"><button role="radio" aria-checked="true" data-v="precision" data-act="look|precision">Quiet precision</button><button role="radio" aria-checked="false" data-v="almanac" data-act="look|almanac">Almanac</button><button role="radio" aria-checked="false" data-v="daylight" data-act="look|daylight">Daylight</button></div></div>
+    <div class="grp"><span>Device</span><div class="seg" role="radiogroup" aria-label="Device" id="c-dev"><button role="radio" aria-checked="true" data-v="phone" data-act="dev|phone">Phone 390</button><button role="radio" aria-checked="false" data-v="laptop" data-act="dev|laptop">Laptop 1440</button></div></div>
+  </div>
+  <section class="sec" aria-labelledby="h-w">
+    <header><h2 id="h-w">The widget</h2><p>Each size shows what matters now: a running focus session first, then running timers, then the time and the next alarm. Everything else waits one tap away in a sheet.</p></header>
+    <div id="board"></div>
+  </section>
+  <section class="sec" aria-labelledby="h-s">
+    <header><h2 id="h-s">Every sheet</h2><p>Each one slides up over Today. Drag the grabber or the title down, tap outside, or press Escape to close. They open from the widget too; these buttons are shortcuts for review.</p></header>
+    <div class="sheetlist" id="sheets"></div>
+  </section>
+  <section class="sec" aria-labelledby="h-j">
+    <header><h2 id="h-j">Core jobs from the widget</h2><p>All 13 core jobs of Clock (docs/design-system/core-jobs-2.md). Taps are counted from Today with the widget in view; typing is not counted. Adding or removing cities, 12/24 hour and history stay in the app (setup and deep history).</p></header>
+    <div class="jobs-wrap" id="jobs"></div>
+  </section>
+</div>
+<div class="sheet-layer" id="sheet-layer"></div>
+<div class="toast-layer" id="toasts" aria-live="polite"></div>
+<script>
+/*@COREJS@*/
+
+/* ---------- Clock ---------- */
+var DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var T0=Date.now(),BASE=new Date(2026,11,14,7,40,0).getTime();
+function simNow(){return new Date(BASE+(Date.now()-T0))}
+function hm(h,m){return h+':'+pad(m)}
+function hmD(d){return hm(d.getHours(),d.getMinutes())}
+function dur(s){s=Math.max(0,Math.ceil(s));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+pad(m)+':'+pad(x):m+':'+pad(x)}
+var TONES=['Classic chime','Gentle bells','Digital beep','Rising tone'];
+var TSUG=[['Pasta',10],['Tea',4],['Laundry',45],['Bread',35]];
+var PRESETS=[[25,5],[50,10],[15,5]];
+var S={
+  alarms:[{id:'a1',h:6,m:30,label:'Wake up',days:[1,2,3,4,5],on:true,tone:'Gentle bells'},{id:'a2',h:7,m:15,label:'Gym',days:[3,6],on:true,tone:'Classic chime'},{id:'a3',h:8,m:0,label:'Lie-in',days:[0,6],on:false,tone:'Rising tone'},{id:'a4',h:17,m:30,label:'Pick up Sam',days:[],on:false,tone:'Digital beep'}],
+  timers:[{id:'t1',name:'Laundry',total:2700,left:1872,endAt:Date.now()+1872000,run:true}],
+  focus:{phase:'idle',paused:false,endAt:0,left:0,work:25,brk:5,label:'Deep work',round:1,rounds:4,today:50,goal:120,len:0},
+  sw:{run:false,startAt:0,acc:0,laps:[]},
+  cities:[['London',0],['New York',-5],['Tokyo',9],['Sydney',11]],
+  seq:5};
+function tLeft(t){return t.run?(t.endAt-Date.now())/1000:t.left}
+function fLeft(){var f=S.focus;return f.paused?f.left:(f.endAt-Date.now())/1000}
+function swMs(){var w=S.sw;return w.acc+(w.run?Date.now()-w.startAt:0)}
+function swFmt(ms){var cs=Math.floor(ms/100)%10,s=Math.floor(ms/1000);return pad(Math.floor(s/60))+':'+pad(s%60)+'.'+cs}
+function daysText(a){var d=a.days.slice().sort().join('');if(!a.days.length)return 'Once';if(d==='12345')return 'Weekdays';if(d==='06')return 'Weekends';if(a.days.length===7)return 'Every day';return a.days.slice().sort().map(function(i){return DAYN[i]}).join(', ')}
+function nextOcc(a,n){for(var k=0;k<8;k++){var d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+k,a.h,a.m);if(d<=n)continue;if(!a.days.length||a.days.indexOf(d.getDay())>=0)return d}return null}
+function dayDiff(d,n){return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)}
+function whenWord(d,n){var x=dayDiff(d,n);return x===0?'today':x===1?'tomorrow':DAYN[d.getDay()]}
+function nextAlarm(){var n=simNow(),best=null;S.alarms.forEach(function(a){if(!a.on)return;var d=nextOcc(a,n);if(d&&(!best||d<best.d))best={a:a,d:d}});return best}
+function nextText(){var x=nextAlarm();return x?'Alarm '+whenWord(x.d,simNow())+' '+hm(x.a.h,x.a.m):'No alarms on'}
+function alarmsByNext(){var n=simNow();return S.alarms.slice().sort(function(a,b){if(a.on!==b.on)return a.on?-1:1;var x=nextOcc(a,n),y=nextOcc(b,n);return x-y})}
+function alarmsByTime(){return S.alarms.slice().sort(function(a,b){return a.h*60+a.m-(b.h*60+b.m)})}
+function cityTime(off){var n=simNow();return new Date(n.getTime()+off*3600000)}
+function focusOn(){return S.focus.phase!=='idle'}
+function liveTimers(){return S.timers}
+function autoTab(){if(focusOn())return 'focus';if(S.timers.length)return 'timers';if(S.sw.run)return 'sw';return 'alarms'}
+function tabOf(key){return UI.tab[key]||autoTab()}
+function find(id){return S.alarms.filter(function(a){return a.id===id})[0]}
+function findT(id){return S.timers.filter(function(t){return t.id===id})[0]}
+function tEnds(t){return hmD(new Date(simNow().getTime()+tLeft(t)*1000))}
+
+/* rows */
+function alarmRow(a,fitv){var lab=esc(a.label||'Alarm');return '<div class="wl arow'+(a.on?'':' off')+'"'+(fitv?' data-fit="'+fitv+'"':'')+'><button type="button" class="hit" data-act="al.edit|'+a.id+'" aria-label="Edit alarm '+hm(a.h,a.m)+', '+lab+'"><span class="lead">'+ic(a.on?'bell':'bell-off')+'</span><span class="t"><span class="cd">'+hm(a.h,a.m)+'</span><small class="ell">'+lab+' · '+daysText(a)+'</small></span></button><input type="checkbox" class="toggle" role="switch"'+(a.on?' checked':'')+' data-act="al.tog|'+a.id+'" aria-label="Alarm '+hm(a.h,a.m)+' '+lab+'"></div>'}
+function timerRow(t,fitv){return '<div class="wl live"'+(fitv?' data-fit="'+fitv+'"':'')+'><span class="lead">'+ic('timer')+'</span><span class="t"><span class="cd" data-live="t:'+t.id+'">'+dur(tLeft(t))+'</span><small class="ell" data-live="te:'+t.id+'">'+esc(t.name)+(t.run?' · ends '+tEnds(t):' · paused')+'</small></span>'+
+  (t.run?ibtn('tm.pause|'+t.id,'pause','Pause '+t.name+' timer','icon-btn--tinted'):ibtn('tm.resume|'+t.id,'play','Resume '+t.name+' timer','icon-btn--tinted'))+ibtn('tm.del|'+t.id,'x','Delete '+t.name+' timer')+'</div>'}
+function focusRow(){var f=S.focus;return '<div class="wl live"><span class="lead">'+ic('target')+'</span><span class="t"><span class="cd" data-live="focus">'+dur(fLeft())+'</span><small class="ell">'+(f.phase==='work'?'Focus · '+esc(f.label||'Focus'):'Break')+(f.paused?' · paused':'')+'</small></span>'+
+  (f.paused?ibtn('fo.resume','play','Resume focus','icon-btn--tinted'):ibtn('fo.pause','pause','Pause focus','icon-btn--tinted'))+ibtn('fo.end','square','End focus')+'</div>'}
+function todayMeter(fitv){var f=S.focus,p=Math.min(100,Math.round(f.today/f.goal*100));return '<div class="meter2"'+(fitv?' data-fit="'+fitv+'"':'')+'><div class="today-line"><span>Focus today</span><span><b class="cnum">'+f.today+'</b> of '+f.goal+' min</span></div><div class="t-bar" role="img" aria-label="'+f.today+' of '+f.goal+' focus minutes today"><i style="width:'+p+'%"></i></div></div>'}
+function cityRow(c,fitv){var d=cityTime(c[1]),n=simNow(),dd=dayDiff(d,n),h=d.getHours(),night=h<6||h>=19;return '<div class="wl city"'+(fitv?' data-fit="'+fitv+'"':'')+'><span class="lead">'+ic(night?'moon':'sun')+'</span><span class="t">'+esc(c[0])+'<small>'+(c[1]===0?'Here':(dd>0?'Tomorrow':dd<0?'Yesterday':'Today')+' · '+(c[1]>0?c[1]+' h ahead':(-c[1])+' h behind'))+'</small></span><span class="v" data-live="city:'+c[1]+'">'+hmD(d)+'</span></div>'}
+
+/* the tabbed panel: L, Wide, Tall and the Clock sheet */
+function panel(key,big,col,nom){var tab=tabOf(key),f=S.focus,o='';
+  var T=[['alarms','Alarms',S.alarms.some(function(a){return a.on})&&false],['timers','Timers',S.timers.some(function(t){return t.run})],['focus','Focus',focusOn()],['sw','Stopwatch',S.sw.run]];
+  o+='<div class="seg seg--block tabs4" role="tablist" aria-label="Clock tools">'+T.map(function(t){return '<button type="button" role="tab" aria-selected="'+(tab===t[0])+'" data-act="tab|'+key+':'+t[0]+'">'+t[1]+(t[2]?'<i class="dot" aria-hidden="true"></i><span class="sr-only"> (running)</span>':'')+'</button>'}).join('')+'</div><div class="pbody" role="tabpanel" aria-label="'+T.filter(function(t){return t[0]===tab})[0][1]+'">';
+  if(tab==='alarms'){var list=alarmsByTime();o+='<div class="rows">'+list.map(function(a,i){return alarmRow(a,big?0:10+i)}).join('')+'</div><div class="pfoot">'+btn('al.new','Alarm','btn--secondary','plus')+(big?'':btn('sheet|clock:alarms:'+key,'All alarms','btn--plain'))+'</div>'}
+  else if(tab==='timers'){o+='<div class="qchips">'+[5,10,20].map(function(m){return '<button type="button" class="chip" data-act="tm.quick|'+m+'">'+m+' min</button>'}).join('')+'<button type="button" class="chip" data-act="tm.new">'+ic('plus','icon--s')+'Named</button></div>';
+    o+=S.timers.length?'<div class="rows">'+S.timers.map(function(t,i){return timerRow(t,big?0:12+i)}).join('')+'</div>':'<p class="empty-line">'+ic('timer')+'No timers. Tap a length to start one.</p>';
+    o+='<div class="tsec"'+(big?'':' data-fit="31"')+'><p class="wsec">Recent</p><div class="rows">'+TSUG.slice(0,3).map(function(t,i){return '<div class="wl"'+(big||!i?'':' data-fit="'+(32+i)+'"')+'><span class="lead">'+ic('history')+'</span><span class="t">'+t[0]+'<small>'+t[1]+' min</small></span>'+ibtn('tm.go|'+i,'play','Start '+t[0]+' timer, '+t[1]+' min','icon-btn--tinted')+'</div>'}).join('')+'</div></div>'}
+  else if(tab==='focus'){if(!focusOn()){o+='<div class="seg seg--block" role="radiogroup" aria-label="Focus length">'+PRESETS.map(function(p,i){return '<button type="button" role="radio" aria-checked="'+(f.work===p[0])+'" data-act="fo.preset|'+i+'">'+p[0]+' min</button>'}).join('')+'</div>'+
+      '<input class="input mini-input" id="fo-label-'+key+'" data-in="fo.label" data-enter="fo.start" value="'+esc(f.label)+'" placeholder="What are you focusing on?" aria-label="What are you focusing on?">'+
+      '<div class="pfoot">'+btn('fo.start','Start focus','btn--primary','play')+'<span class="wsub">'+f.brk+' min breaks · '+f.rounds+' rounds</span></div>'+(nom?'':todayMeter(big?0:5))}
+    else{var tot=f.phase==='work'?f.work*60:f.brk*60,p=Math.max(0,Math.min(100,100-fLeft()/f.len*100));o+='<div class="frun"><p class="t-big" data-live="focus">'+dur(fLeft())+'</p><p class="wsub ell">'+(f.phase==='work'?'Focus · '+esc(f.label||'Focus'):'Break')+' · round '+f.round+' of '+f.rounds+(f.paused?' · paused':'')+'</p></div><div class="t-bar" role="img" aria-label="Session progress"><i data-live="fbar" style="width:'+p+'%"></i></div>'+
+      '<div class="bgrid">'+(f.paused?btn('fo.resume','Resume','btn--primary','play'):btn('fo.pause','Pause','btn--primary','pause'))+btn('fo.end','End','btn--secondary','square')+'</div><div class="bgrid">'+btn('fo.add1','1 min more','btn--secondary','plus')+btn('fo.skip',f.phase==='work'?'Skip to break':'Skip break','btn--secondary','skip-forward')+'</div>'+(nom?'':todayMeter(big?0:5))}}
+  else{var ms=swMs();o+='<p class="sw-t" data-live="sw">'+swFmt(ms)+'</p><div class="bgrid">'+(S.sw.run?btn('sw.stop','Stop','btn--primary','pause'):btn('sw.start',ms?'Resume':'Start','btn--primary','play'))+(S.sw.run?btn('sw.lap','Lap','btn--secondary','flag-lap'):btn('sw.reset','Reset','btn--secondary','rotate-ccw',ms?'':' disabled'))+'</div>';
+    o+=S.sw.laps.length?'<div class="rows">'+S.sw.laps.map(function(l,i,arr){return '<div class="wl lap"'+(big?'':' data-fit="'+(10+i)+'"')+'><span class="t">Lap '+(arr.length-i)+'</span><span class="v cnum">'+swFmt(l)+'</span></div>'}).join('')+'</div>':'<p class="empty-line">'+ic('flag-lap')+'Laps show here while it runs.</p>'}
+  return '<div class="panel'+(col?' fitcol':'')+'">'+o+'</div></div>'}
+function lhead(){var x=nextAlarm(),n=simNow(),ny=cityTime(-5);return '<div class="lhd"><button type="button" class="hit" data-act="sheet|world" aria-label="World time"><span class="t-big" data-live="clock">'+hmD(n)+'</span><span class="wsub ell">'+DAYN[n.getDay()]+' '+n.getDate()+' '+MON[n.getMonth()]+' · New York <span data-live="city:-5">'+hmD(ny)+'</span></span></button>'+(x?'<button type="button" class="nx" data-act="al.edit|'+x.a.id+'" aria-label="Next alarm '+whenWord(x.d,n)+' '+hm(x.a.h,x.a.m)+', edit">'+ic('bell')+'<span>'+(dayDiff(x.d,n)===0?'':DAYN[x.d.getDay()]+' ')+hm(x.a.h,x.a.m)+'</span></button>':'')+'</div>'}
+function wcol(tall){var n=simNow(),x=nextAlarm();return '<div class="wcol'+(tall?'':' fitcol')+'"><button type="button" class="hit" style="display:grid;align-content:start" data-act="sheet|world" aria-label="World time"><span class="hero-t" data-live="clock">'+hmD(n)+'</span><span class="hero-d">'+DAYL[n.getDay()]+' '+n.getDate()+' '+MONL[n.getMonth()]+'</span></button>'+
+  (x?'<div class="wl arow" data-fit="3"><span class="lead">'+ic('bell')+'</span><button type="button" class="hit" data-act="al.edit|'+x.a.id+'"><span class="t">'+(whenWord(x.d,n)==='tomorrow'?'Tomorrow':whenWord(x.d,n)==='today'?'Today':x.d&&DAYL[x.d.getDay()])+' '+hm(x.a.h,x.a.m)+'<small>'+esc(x.a.label)+' · '+daysText(x.a)+'</small></span></button></div>':'')+
+  '<p class="wsec">World</p><div class="rows">'+S.cities.map(function(c,i){return cityRow(c,8-i)}).join('')+'</div>'+todayMeter(2)+'</div>'}
+
+APP={name:'Clock',appKey:'clock',icon:'alarm-clock',
+ noteS:'<b>Small</b><span>Shows what matters now: focus first, then a running timer, else the time and the next alarm. Tap it for everything else.</span>',
+ body:function(size,key){var f=S.focus,n=simNow();
+  if(size==='S'){if(focusOn()){var p=Math.max(0,Math.min(100,100-fLeft()/f.len*100));return '<button type="button" class="tap" data-act="sheet|clock:focus" aria-label="Focus, open Clock"><p class="t-big" data-live="focus">'+dur(fLeft())+'</p><p class="wsub">'+(f.phase==='work'?esc(f.label||'Focus'):'Break')+(f.paused?' · paused':'')+'</p></button><div class="t-bar"><i data-live="fbar" style="width:'+p+'%"></i></div><div class="wfoot">'+(f.paused?btn('fo.resume','Resume','btn--secondary','play'):btn('fo.pause','Pause','btn--secondary','pause'))+'</div>'}
+    var t=S.timers.filter(function(x){return x.run})[0]||S.timers[0];
+    if(t){var q=Math.max(0,Math.min(100,100-tLeft(t)/t.total*100));return '<button type="button" class="tap" data-act="sheet|clock:timers" aria-label="'+esc(t.name)+' timer, open Clock"><p class="t-big" data-live="t:'+t.id+'">'+dur(tLeft(t))+'</p><p class="wsub">'+esc(t.name)+(t.run?' · ends '+tEnds(t):' · paused')+'</p></button><div class="t-bar"><i data-live="tbar:'+t.id+'" style="width:'+q+'%"></i></div><div class="wfoot">'+(t.run?btn('tm.pause|'+t.id,'Pause','btn--secondary','pause'):btn('tm.resume|'+t.id,'Resume','btn--secondary','play'))+'</div>'}
+    return '<button type="button" class="tap" data-act="sheet|clock:alarms" aria-label="Time and next alarm, open Clock"><p class="t-big" data-live="clock">'+hmD(n)+'</p><p class="wsub">'+nextText()+'</p></button><div class="wfoot">'+btn('fo.start','Focus '+f.work,'btn--secondary','play')+'</div>'}
+  if(size==='M'){var o='',live=focusOn()||S.timers.length;if(focusOn())o+=focusRow();S.timers.forEach(function(t,i){o+=timerRow(t,i?6:0)});
+    alarmsByNext().slice(0,2).forEach(function(a,i){o+=alarmRow(a,i?9:7)});
+    return '<div class="rows">'+o+'</div><div class="wfoot" data-fit="8">'+btn('tm.new','Timer','btn--secondary','timer')+(focusOn()?'':btn('fo.start','Focus '+f.work,'btn--secondary','play'))+'</div>'}
+  if(size==='L')return lhead()+panel(key);
+  if(size==='W')return wcol()+panel(key,false,true,true);
+  if(size==='T'){var tb=tabOf(key),extra='';if(tb!=='alarms')extra='<div class="tsec" data-fit="40"><p class="wsec">Alarms</p><div class="rows">'+alarmsByTime().map(function(a,i){return alarmRow(a,i?41+i:0)}).join('')+'</div></div>';else extra=S.timers.length?'<div class="tsec" data-fit="40"><p class="wsec">Timers</p><div class="rows">'+S.timers.map(function(t,i){return timerRow(t,i?41+i:0)}).join('')+'</div></div>':'';return wcol(true)+panel(key,false,false,true)+extra}
+ },
+ sheets:{
+  clock:function(){var n=simNow();return {title:'Clock',label:'Clock: alarms, timers, focus and stopwatch',body:'<p class="sheet-sub">'+hmD(n)+' · '+DAYL[n.getDay()]+' '+n.getDate()+' '+MONL[n.getMonth()]+' · '+nextText()+'</p>'+panel('sheet',true)+'<p class="wsec">World</p><div class="rows">'+S.cities.map(function(c){return cityRow(c)}).join('')+'</div>'}},
+  world:function(){return {title:'World time',body:'<ul class="wlist">'+S.cities.map(function(c){var d=cityTime(c[1]),dd=dayDiff(d,simNow()),h=d.getHours(),night=h<6||h>=19;return '<li><span class="lead">'+ic(night?'moon':'sun')+'</span><span class="t"><b>'+esc(c[0])+'</b><small>'+(c[1]===0?'Here · '+(night?'night':'day'):(dd>0?'Tomorrow':dd<0?'Yesterday':'Today')+' · '+(c[1]>0?c[1]+' h ahead':(-c[1])+' h behind'))+'</small></span><span class="v" data-live="city:'+c[1]+'">'+hmD(d)+'</span></li>'}).join('')+'</ul><p class="foot-note">Add or remove cities in the Clock app (setup).</p>',foot:btn('openapp','Open Clock','btn--secondary','alarm-clock')+btn('sheet.close','Done','btn--primary')}},
+  alarm:function(){var d=UI.draft;if(!d)return null;var ok=parseT(d.tstr),nx=ok?nextOcc({h:ok[0],m:ok[1],days:d.days},simNow()):null;
+   var help=ok?'Rings '+whenWord(nx,simNow())+' at '+hm(ok[0],ok[1])+(d.days.length?', then '+daysText(d).toLowerCase().replace('every day','every day'):', once'):'';
+   return {title:d.id?'Edit alarm':'New alarm',body:
+    '<div class="field'+(ok?'':' field--error')+'"><label class="field-label" for="al-t">Time</label><input id="al-t" class="input t-in" inputmode="numeric" autocomplete="off" data-in="al.t" value="'+esc(d.tstr)+'" aria-describedby="al-th"><p class="'+(ok?'field-help':'field-error')+'" id="al-th">'+(ok?help:ic('info','icon--s')+'Enter a time like 6:30 or 18:45')+'</p>'+
+    '<div class="chips cgrid4">'+['6:00','6:30','7:00','7:30'].map(function(t){return '<button type="button" class="chip" aria-pressed="'+(d.tstr===t)+'" data-act="al.time|'+t+'">'+t+'</button>'}).join('')+'</div></div>'+
+    '<div class="field"><label class="field-label" for="al-l">Label</label><input id="al-l" class="input" data-in="al.l" value="'+esc(d.label)+'" placeholder="Alarm" autocomplete="off"><div class="chips">'+['Wake up','Gym','Medicine'].map(function(t){return '<button type="button" class="chip" aria-pressed="'+(d.label===t)+'" data-act="al.label|'+t+'">'+t+'</button>'}).join('')+'</div></div>'+
+    '<div class="field"><span class="field-label" id="al-r">Repeat</span><div class="seg seg--block tabs4" role="radiogroup" aria-labelledby="al-r" style="margin-top:6px">'+[['once','Once'],['wd','Weekdays'],['we','Weekends'],['all','Daily']].map(function(p){return '<button type="button" role="radio" aria-checked="'+(presetOf(d.days)===p[0])+'" data-act="al.preset|'+p[0]+'">'+p[1]+'</button>'}).join('')+'</div><div class="days" role="group" aria-label="Days">'+[1,2,3,4,5,6,0].map(function(i){return '<button type="button" aria-pressed="'+(d.days.indexOf(i)>=0)+'" data-act="al.day|'+i+'" aria-label="'+DAYL[i]+'">'+DAYN[i].slice(0,2)+'</button>'}).join('')+'</div></div>'+
+    '<div class="field"><span class="field-label" id="al-s">Sound</span><ul class="list" role="radiogroup" aria-labelledby="al-s">'+TONES.map(function(t){return '<li class="tone"><button type="button" class="row" role="radio" aria-checked="'+(d.tone===t)+'" data-act="al.tone|'+t+'"><span class="row-text"><span class="row-title">'+t+'</span></span>'+(d.tone===t?ic('check','icon--s ok'):'')+'</button>'+ibtn('al.play|'+t,'volume-2','Play '+t)+'</li>'}).join('')+'</ul></div>',
+    foot:(d.id?btn('al.del','Delete','btn--neutral btn--del','trash-2'):btn('sheet.close','Cancel','btn--neutral'))+btn('al.save','Save','btn--primary','check',ok?'':' disabled')}},
+  timer:function(){var d=UI.tdraft;if(!d)return null;var secs=(+d.min||0)*60+(+d.sec||0);
+   return {title:'New timer',body:
+    '<div class="field"><label class="field-label" for="tm-n">Name</label><input id="tm-n" class="input" data-in="tm.name" value="'+esc(d.name)+'" placeholder="Timer" autocomplete="off"><div class="chips cgrid2">'+TSUG.map(function(s,i){return '<button type="button" class="chip" aria-pressed="'+(d.name===s[0]&&+d.min===s[1])+'" data-act="tm.sug|'+i+'">'+s[0]+' <span class="muted">'+s[1]+' min</span></button>'}).join('')+'</div></div>'+
+    '<div class="field"><span class="field-label" id="tm-l">Length</span><div class="chips cgrid4" role="group" aria-labelledby="tm-l">'+[1,3,5,10,15,20,30,60].map(function(m){return '<button type="button" class="chip" aria-pressed="'+(+d.min===m&&!+d.sec)+'" data-act="tm.min|'+m+'">'+m+' min</button>'}).join('')+'</div></div>'+
+    '<div class="two-in"><div class="field"><label class="field-label" for="tm-m">Minutes</label><input id="tm-m" class="input" inputmode="numeric" data-in="tm.m" value="'+esc(d.min)+'" autocomplete="off"></div><div class="field"><label class="field-label" for="tm-s">Seconds</label><input id="tm-s" class="input" inputmode="numeric" data-in="tm.s" value="'+esc(d.sec)+'" autocomplete="off"></div></div>',
+    foot:btn('tm.start','Start '+(secs?dur(secs):'')+' timer','btn--primary btn--block','play',secs>0?'':' disabled')}},
+  ring:function(){var r=UI.ring;if(!r)return null;
+   if(r.kind==='alarm'){var a=find(r.id)||{h:6,m:30,label:'Alarm',days:[]};return {title:'Alarm',scrim:'ring.stop',label:'Alarm ringing',body:'<div class="ring-c" role="alert"><span class="mk">'+ic('alarm-clock')+'</span><span class="big">'+hm(a.h,a.m)+'</span><span class="lbl">'+esc(a.label||'Alarm')+'</span><p>'+daysText(a)+' · '+esc(a.tone||'Gentle bells')+'</p></div>',foot:btn('ring.snooze','Snooze 9 min','btn--neutral','clock')+btn('ring.stop','Stop','btn--primary','square')}}
+   var t=findT(r.id)||{name:'Timer',total:600};return {title:'Timer',scrim:'ring.stop',label:'Timer done',body:'<div class="ring-c" role="alert"><span class="mk">'+ic('timer')+'</span><span class="big">0:00</span><span class="lbl">'+esc(t.name)+' is done</span><p>'+dur(t.total)+' timer</p></div>',foot:btn('ring.more','1 min more','btn--neutral','plus')+btn('ring.stop','Stop','btn--primary','square')}}
+ },
+ sheetButtons:[['sheet|clock:alarms','Clock (all tools)','alarm-clock'],['al.new','New alarm','plus'],['al.edit|a1','Edit alarm','pencil'],['tm.new','New timer','timer'],['sheet|world','World time','globe'],['demo.ring','Alarm ringing','bell'],['demo.tdone','Timer done','timer']].map(function(b){return btn(b[0],b[1],'btn--secondary',b[2])}).join(''),
+ jobs:'',
+ onSheetClose:function(sh){if(sh&&sh.type==='ring')A['ring.stop']()}
+};
+function presetOf(d){var s=d.slice().sort().join('');return !d.length?'once':s==='12345'?'wd':s==='06'?'we':d.length===7?'all':''}
+function parseT(s){var m=String(s||'').trim().match(/^(\d{1,2})[:.\s]?(\d{2})$/);if(!m)return null;var h=+m[1],mi=+m[2];if(h>23||mi>59)return null;return [h,mi]}
+
+/* actions: alarms */
+A['al.tog']=function(id){var a=find(id);commit('Alarm '+hm(a.h,a.m)+(a.on?' off':' on · rings '+whenWord(nextOcc(a,simNow()),simNow())),function(){a.on=!a.on})};
+A['al.new']=function(_,el){UI.opener=el;var t=nextAlarm();UI.draft={id:null,tstr:'7:00',label:'',days:[1,2,3,4,5],tone:'Gentle bells'};openSheet('alarm')};
+A['al.edit']=function(id,el){UI.opener=el;var a=find(id);if(!a)return;UI.draft={id:a.id,tstr:hm(a.h,a.m),label:a.label,days:a.days.slice(),tone:a.tone};openSheet('alarm')};
+IN['al.t']=function(v){UI.draft.tstr=v;renderSheet()};IN['al.l']=function(v){UI.draft.label=v;var c=$$('.wsheet [data-act^="al.label|"]');c.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.act.slice(9)===v?'true':'false')})};
+A['al.time']=function(v){UI.draft.tstr=v;renderSheet()};A['al.label']=function(v){UI.draft.label=v;renderSheet()};
+A['al.day']=function(i){i=+i;var d=UI.draft.days,k=d.indexOf(i);if(k>=0)d.splice(k,1);else d.push(i);renderSheet()};
+A['al.preset']=function(p){UI.draft.days={once:[],wd:[1,2,3,4,5],we:[0,6],all:[0,1,2,3,4,5,6]}[p].slice();renderSheet()};
+A['al.tone']=function(t){UI.draft.tone=t;renderSheet()};A['al.play']=function(t){toast('Playing '+t)};
+A['al.save']=function(){var d=UI.draft,t=parseT(d.tstr);if(!t)return;closeSheet();commit((d.id?'Alarm saved':'Alarm added')+' · rings '+whenWord(nextOcc({h:t[0],m:t[1],days:d.days},simNow()),simNow())+' at '+hm(t[0],t[1]),function(){var a=d.id?find(d.id):null;if(!a){a={id:'a'+(++S.seq)};S.alarms.push(a)}a.h=t[0];a.m=t[1];a.label=d.label.trim()||'Alarm';a.days=d.days.slice();a.tone=d.tone;a.on=true})};
+A['al.del']=function(){var d=UI.draft;closeSheet();commit('Alarm deleted',function(){S.alarms=S.alarms.filter(function(a){return a.id!==d.id})})};
+/* timers */
+function addTimer(name,secs){S.timers.push({id:'t'+(++S.seq),name:name,total:secs,left:secs,endAt:Date.now()+secs*1000,run:true})}
+A['tm.quick']=function(m){commit(m+' min timer started',function(){addTimer(m+' min timer',m*60)})};
+A['tm.new']=function(_,el){UI.opener=el;UI.tdraft={name:'',min:10,sec:0};openSheet('timer')};
+A['tm.sug']=function(i){var s=TSUG[+i];UI.tdraft.name=s[0];UI.tdraft.min=s[1];UI.tdraft.sec=0;renderSheet()};
+A['tm.min']=function(m){UI.tdraft.min=+m;UI.tdraft.sec=0;renderSheet()};
+IN['tm.name']=function(v){UI.tdraft.name=v};IN['tm.m']=function(v){UI.tdraft.min=v.replace(/\D/g,'').slice(0,3);updTimerFoot()};IN['tm.s']=function(v){UI.tdraft.sec=v.replace(/\D/g,'').slice(0,2);updTimerFoot()};
+function updTimerFoot(){var d=UI.tdraft,secs=(+d.min||0)*60+Math.min(59,+d.sec||0),b=$('.wsheet [data-act="tm.start"]');if(b){b.disabled=!secs;$('span',b).textContent='Start '+(secs?dur(secs):'')+' timer'}}
+A['tm.start']=function(){var d=UI.tdraft,secs=(+d.min||0)*60+Math.min(59,+d.sec||0);if(!secs)return;var nm=(d.name||'').trim()||(dur(secs)+' timer');closeSheet();commit(nm+' timer started · '+dur(secs),function(){addTimer(nm,secs)})};
+A['tm.go']=function(i){var t=TSUG[+i];commit(t[0]+' timer started · '+t[1]+' min',function(){addTimer(t[0],t[1]*60)})};
+A['tm.pause']=function(id){var t=findT(id);commit(t.name+' timer paused',function(){t.left=tLeft(t);t.run=false})};
+A['tm.resume']=function(id){var t=findT(id);commit(t.name+' timer resumed',function(){t.endAt=Date.now()+t.left*1000;t.run=true})};
+A['tm.del']=function(id){var t=findT(id);commit(t.name+' timer deleted',function(){t.left=tLeft(t);S.timers=S.timers.filter(function(x){return x.id!==id})})};
+/* focus */
+A['fo.preset']=function(i){var p=PRESETS[+i];S.focus.work=p[0];S.focus.brk=p[1];renderAll()};
+IN['fo.label']=function(v){S.focus.label=v};
+function phase(ph){var f=S.focus;f.phase=ph;f.paused=false;f.len=(ph==='work'?f.work:f.brk)*60;f.endAt=Date.now()+f.len*1000;f.left=f.len}
+function credit(){var f=S.focus;if(f.phase==='work'){var done=Math.floor((f.len-Math.max(0,fLeft()))/60);f.today+=done;return done}return 0}
+A['fo.start']=function(){var f=S.focus;if(focusOn())return;commit('Focus started · '+f.work+' min'+(f.label?', '+f.label:''),function(){f.round=1;phase('work')})};
+A['fo.pause']=function(){var f=S.focus;commit('Focus paused',function(){f.left=fLeft();f.paused=true})};
+A['fo.resume']=function(){var f=S.focus;commit('Focus resumed',function(){f.endAt=Date.now()+f.left*1000;f.paused=false})};
+A['fo.add1']=function(){var f=S.focus;commit('1 minute added',function(){if(f.paused)f.left+=60;else f.endAt+=60000;f.len+=60})};
+A['fo.skip']=function(){var f=S.focus;commit(f.phase==='work'?'Break started · '+f.brk+' min':'Break skipped · round '+(f.round+1),function(){advance()})};
+function advance(){var f=S.focus;if(f.phase==='work'){credit();phase('break')}else{if(f.round>=f.rounds){f.phase='idle';return}f.round++;phase('work')}}
+A['fo.end']=function(){var f=S.focus;var done=Math.floor((f.len-Math.max(0,fLeft()))/60);commit('Focus ended'+(f.phase==='work'&&done?' · '+done+' min added':''),function(){credit();f.phase='idle';f.paused=false})};
+/* stopwatch */
+A['sw.start']=function(){commit('Stopwatch running',function(){S.sw.run=true;S.sw.startAt=Date.now()})};
+A['sw.stop']=function(){commit('Stopwatch stopped at '+swFmt(swMs()),function(){S.sw.acc=swMs();S.sw.run=false})};
+A['sw.lap']=function(){var m=swMs(),prev=S.sw.laps.reduce(function(a,b){return a+b},0);S.sw.laps.unshift(m-prev);renderAll()};
+A['sw.reset']=function(){commit('Stopwatch reset',function(){S.sw={run:false,startAt:0,acc:0,laps:[]}})};
+/* tabs, ringing */
+var coreSheet=A.sheet;A.sheet=function(arg,el){var p=String(arg).split(':');if(p[0]==='clock'){UI.tab.sheet=p[1]||autoTab()}coreSheet(arg,el)};
+A.tab=function(v){var p=v.split(':');UI.tab[p[0]]=p[1];renderAll();var b=$('[data-key="'+p[0]+'"] [role=tab][aria-selected=true]')||$('.wsheet [role=tab][aria-selected=true]');if(b)b.focus({preventScroll:true})};
+function ring(kind,id){UI.ring={kind:kind,id:id};openSheet('ring')}
+A['demo.ring']=function(_,el){UI.opener=el;ring('alarm','a1')};
+A['demo.tdone']=function(_,el){UI.opener=el;var t=S.timers[0];if(!t){addTimer('Laundry',2700);t=S.timers[0];renderAll()}ring('timer',t.id)};
+A['ring.stop']=function(){var r=UI.ring;if(!r)return closeSheet();UI.ring=null;closeSheet();if(r.kind==='timer'){var t=findT(r.id);commit((t?t.name:'Timer')+' timer stopped',function(){S.timers=S.timers.filter(function(x){return x.id!==r.id})})}else toast('Alarm stopped')};
+A['ring.snooze']=function(){var r=UI.ring,a=find(r.id)||{label:'Alarm'};UI.ring=null;closeSheet();commit('Snoozed until '+hmD(new Date(simNow().getTime()+540000)),function(){addTimer('Snooze · '+a.label,540)})};
+A['ring.more']=function(){var r=UI.ring,t=findT(r.id);UI.ring=null;closeSheet();commit('1 minute more',function(){if(t){t.total+=60;t.left=60;t.endAt=Date.now()+60000;t.run=true}})};
+
+/* live tick: text only, unless something finished */
+setInterval(function(){var n=simNow(),changed=false;
+  S.timers.forEach(function(t){if(t.run&&tLeft(t)<=0&&!t.rang){t.rang=true;t.run=false;t.left=0;changed=true;if(!UI.sheet)ring('timer',t.id)}});
+  if(focusOn()&&!S.focus.paused&&fLeft()<=0){advance();changed=true;toast(S.focus.phase==='break'?'Break · '+S.focus.brk+' min':S.focus.phase==='idle'?'Focus session done':'Focus · round '+S.focus.round)}
+  if(changed){renderAll();return}
+  $$('[data-live]').forEach(function(el){var k=el.dataset.live,v;
+    if(k==='clock')v=hmD(n);else if(k==='focus')v=dur(fLeft());else if(k==='sw')v=swFmt(swMs());
+    else if(k==='fbar'){el.style.width=Math.max(0,Math.min(100,100-fLeft()/S.focus.len*100))+'%';return}
+    else if(k.indexOf('city:')===0)v=hmD(cityTime(+k.slice(5)));
+    else if(k.indexOf('tbar:')===0){var tb=findT(k.slice(5));if(tb)el.style.width=Math.max(0,Math.min(100,100-tLeft(tb)/tb.total*100))+'%';return}
+    else if(k.indexOf('te:')===0){var te=findT(k.slice(3));if(te&&te.run)v=esc(te.name)+' · ends '+tEnds(te);else return}
+    else if(k.indexOf('t:')===0){var t=findT(k.slice(2));if(t)v=dur(tLeft(t))}
+    if(v!=null&&el.textContent!==v)el.textContent=v})},250);
+
+APP.jobs='<table class="jobs"><thead><tr><th>#</th><th>Core job</th><th>Where it is done</th><th>Taps</th></tr></thead><tbody>'+[
+ ['See the time and the next alarm','S, M, L, Wide, Tall at a glance (S: big time and "Alarm tomorrow 6:30"; L: time, date and the next-alarm pill)','0'],
+ ['Turn an alarm on or off','M and L (Alarms tab) switches; Undo in the toast','1'],
+ ['Add or edit an alarm (time, label, days, sound)','L Alarms tab "+ Alarm", or tap any alarm row or the next-alarm pill: alarm sheet with time chips, label chips, repeat presets and days, sound list; Save<small>New alarm with the suggested 7:00 weekdays: + Alarm, Save</small>','2'],
+ ['Delete an alarm','Tap the alarm (M or L): alarm sheet, Delete; Undo in the toast','2'],
+ ['Dismiss a ringing alarm','Ringing sheet slides up over Today: Stop, or Snooze 9 min (a timer you can see and cancel)','1'],
+ ['Create and start a timer','L Timers tab chips 5, 10, 20 min start at once (L opens on Timers while one runs); named: M "Timer" or L "Named", pick Pasta / Tea / Laundry / Bread (remembers its length), Start<small>Quick timer from L with Alarms showing: Timers, 10 min</small>','1-3'],
+ ['Pause or delete a timer; see its countdown','S (big countdown, Pause), M and L rows (countdown, Pause or Resume, Delete); timer-done sheet: Stop or 1 min more','0-1'],
+ ['Start a focus session','S or M "Focus 25" starts at once when no timer is running; otherwise L Focus tab, Start focus','1-2'],
+ ['Choose a preset and a label for focus','L Focus tab: 25, 50 or 15 min (breaks 5 or 10), label field filled from your current block, then Start focus<small>Tab, preset, Start (typing a label not counted)</small>','3'],
+ ['Pause, resume, skip, +1 min, end focus','S Pause or Resume; M row Pause and End; L Focus tab (opens there while running): Pause, End, 1 min more, Skip to break','1'],
+ ['See today\'s focus minutes against the goal','Wide and Tall at a glance ("Focus today 50 of 120 min"); L Focus tab','0-1'],
+ ['See world times','Wide and Tall city list; L shows New York under the time; tap the time on any size for the World time sheet','0-1'],
+ ['Stopwatch: start, stop, lap, reset','L Stopwatch tab: Start, Lap, Stop, Reset (Undo); laps listed newest first','2']
+].map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>'}).join('')+'</tbody></table><p class="foot-note" style="margin-top:12px">13 of 13 core jobs from the widget. Daily jobs take 0 to 2 taps; a named timer or a different focus preset takes 3 (weekly at most 3).</p>';
+boot();
+</script>
+</body>
+</html>

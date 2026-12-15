@@ -1,0 +1,62 @@
+/* ---------- Pledge widget (app-only parts) ---------- */
+.widget[data-app="pledge"] .widget-body{gap:2px}
+.wfoot--col{flex-direction:column;align-items:stretch;gap:8px;padding-top:6px}
+.wcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;flex:1;min-height:0}
+.wcol{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wcol--side{gap:10px;padding-inline-start:24px;box-shadow:inset 1px 0 0 var(--color-line)}
+.wcol-foot{margin-top:auto;padding-top:6px;display:grid;gap:8px}
+.sumbtn{margin-bottom:2px}
+.sumbtn .sumline{flex:1}
+.wl .tn[aria-current="true"] .tt{color:var(--color-accent-ink);font-weight:600}
+.wl.done-ok .tn .tt{color:var(--color-ink)}
+.mt-btn{appearance:none;border:0;background:none;padding:0;text-align:start;cursor:pointer;color:inherit;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.moment .btn{flex:none}
+/* this week's stamps */
+.stamps2{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin:-2px 0 4px}
+.stamp{appearance:none;border:0;background:none;padding:0;min-height:44px;display:grid;place-items:center;cursor:pointer;color:var(--color-ink-2)}
+.stamp>span{width:34px;height:34px;border-radius:var(--tick-radius,50%);display:grid;place-items:center;background:var(--color-fill);font:600 calc(.8125rem * var(--text-scale))/1 var(--font-sans)}
+[data-look="almanac"] .stamp>span{border-radius:10px}
+.stamp .icon{width:16px;height:16px;stroke-width:2.6}
+.stamp.on>span{background:var(--btn-pri-bg);color:var(--btn-pri-fg)}
+.stamp.miss>span{background:var(--color-danger-soft);color:var(--color-danger)}
+.stamp.rest>span{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.stamp.none>span{background:transparent;color:var(--color-ink-2);box-shadow:inset 0 0 0 1px var(--color-line)}
+.stamp.open>span{background:transparent;color:var(--color-ink);box-shadow:inset 0 0 0 1.5px var(--tick-stroke,var(--color-line-strong))}
+.stamp.today>span{box-shadow:0 0 0 2px var(--color-surface),0 0 0 4px var(--color-graphic)}
+.stamp:disabled{cursor:default}
+.stamp:not(:disabled):hover>span{filter:brightness(.96)}
+.stamps2--big .stamp>span{width:38px;height:38px}
+.tp{display:grid}
+.tp+.tp{box-shadow:inset 0 1px 0 var(--color-line)}
+.tp .wl{box-shadow:none}
+/* ticket preview (Wide) and prize */
+.tk-mini{display:grid;gap:10px}
+.tk-t{font:600 var(--type-headline-size)/var(--type-headline-line) var(--font-display)}
+[data-look="almanac"] .tk-t{font-family:var(--font-serif);font-weight:400;font-size:calc(1.375rem * var(--text-scale));line-height:1.25}
+.prize{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:var(--color-accent-soft)}
+[data-look="almanac"] .prize{background:transparent;box-shadow:inset 0 0 0 1px var(--color-line-strong)}
+.prize>.icon{color:var(--color-accent-ink);width:22px;height:22px}
+.prize .grow{flex:1;min-width:0;display:grid;gap:6px}
+.prize .meter-top b{font-weight:600}
+.prize .meter-top span{color:var(--color-accent-ink);font-weight:600}
+.prize .t-bar{margin:0;background:color-mix(in srgb,var(--color-surface) 70%,var(--color-track))}
+.why{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);color:var(--color-ink-2);font-style:italic}
+[data-look="almanac"] .why{font-family:var(--font-serif);font-size:calc(1.0625rem * var(--text-scale))}
+/* every day of the pledge */
+.cal-h,.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.cal-h span{text-align:center;font-size:var(--type-footnote-size);font-weight:600;color:var(--color-ink-2);padding-bottom:2px}
+.cday{appearance:none;border:0;background:none;padding:0;min-height:44px;display:grid;place-items:center;cursor:pointer;color:var(--color-ink)}
+.cday>span{width:38px;height:38px;border-radius:var(--tick-radius,50%);display:grid;place-items:center;font:600 calc(.875rem * var(--text-scale))/1 var(--font-sans);font-variant-numeric:tabular-nums}
+[data-look="almanac"] .cday>span{border-radius:10px;font-family:var(--font-serif);font-weight:400;font-size:calc(1rem * var(--text-scale))}
+.cday.on>span{background:var(--btn-pri-bg);color:var(--btn-pri-fg)}
+.cday.miss>span{background:var(--color-danger-soft);color:var(--color-danger)}
+.cday.rest>span{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.cday.open>span{box-shadow:inset 0 0 0 1.5px var(--tick-stroke,var(--color-line-strong))}
+.cday.fut>span{color:var(--color-ink-2)}
+.cday.today>span{box-shadow:0 0 0 2px var(--color-surface),0 0 0 4px var(--color-graphic)}
+.cday:disabled{cursor:default}
+.earned summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;font-weight:600;font-size:var(--type-subhead-size);color:var(--color-ink-2)}
+.earned summary::-webkit-details-marker{display:none}
+.earned[open] summary .icon{transform:rotate(180deg)}
+.kv b{font-size:calc(1.25rem * var(--text-scale))}
+.widget--T .wfoot{margin-top:10px}

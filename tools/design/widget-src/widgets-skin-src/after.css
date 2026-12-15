@@ -1,0 +1,34 @@
+
+/* ---------- no scrollbars anywhere: scrolling stays, the bar never shows (nothing looks like a web page) ---------- */
+html,body,*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+/* ---------- Today as pages (phone and tablet): one screen each, swipe sideways, dots above the tab bar ---------- */
+.content.content--paged{overflow:hidden;padding-bottom:0}
+.board--paged{display:block;height:100%}
+.tpages{display:flex;height:100%;margin-inline:calc(-1 * var(--tp-pad,0px));overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;outline:0}
+.tpages.tp-dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.tp-src{display:none}
+.tpage{flex:0 0 100%;min-width:0;height:100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;padding:0 var(--tp-pad,0px) var(--tp-bottom,138px);display:flex;flex-direction:column;gap:12px}
+[data-look="precision"] .tpage{gap:22px}
+.device:not([data-size="compact"]) .tpage{--tp-bottom:64px}
+.tpage>.wgrid-wrap{flex:none}
+.tpage>.tp-u{flex:none}
+.tpage .partner{overscroll-behavior-x:contain}
+.tpage .stack{touch-action:pan-x}
+/* Almanac's tiles are 3 % shorter on a page so three rows fit one phone screen (217 -> 211 px small tile) */
+[data-look="almanac"] .tpage .wgrid-wrap .wgrid{--cell-ratio:1.225;--row-min:5.8em}
+.tp-empty{flex:1;display:grid;place-content:center;gap:var(--space-2);text-align:center;border:1.5px dashed var(--color-line-strong);border-radius:var(--look-tile-radius,20px);padding:var(--space-6)}
+/* the dots sit just above the tab bar (bar top = 844 - 82); pages end above the dots */
+.tp-dots{position:absolute;left:0;right:0;bottom:84px;z-index:var(--z-nav);display:flex;justify-content:center;pointer-events:none}
+.device:not([data-size="compact"]) .tp-dots{bottom:12px}
+.tp-dot{pointer-events:auto;appearance:none;border:0;background:transparent;width:28px;height:44px;padding:0;display:grid;place-items:center;cursor:pointer}
+.tp-dot span{width:8px;height:8px;border-radius:50%;background:var(--color-ink);opacity:.32;transition:opacity .2s,width .2s}
+.tp-dot[aria-current="true"] span{opacity:1}
+.tp-dot:focus-visible{outline:2px solid var(--color-focus);outline-offset:-6px;border-radius:12px}
+.shell.on-sky .tp-dot span{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+/* Daylight: blocks below the widgets sit on the page colour, as the long page's lower sheet does */
+[data-look="daylight"] .shell.on-sky .tpage>.tp-rest{background:var(--color-bg);border-radius:24px;padding:14px}
+.edit .tpage .wgrid-wrap{padding-top:0}
+.tpage--tight{outline:0}
+.shell.tp-later:not(.edit) .topbar .trail,.shell.tp-later:not(.edit) .c-topbar{opacity:0;pointer-events:none!important;transition:opacity .2s}
+.tpage{padding-bottom:var(--tp-bottom,132px)}

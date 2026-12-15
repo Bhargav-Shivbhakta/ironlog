@@ -1160,11 +1160,11 @@ textarea.input{min-height:96px;padding:12px 16px;resize:vertical;line-height:var
 .toggle-row{font-size:var(--type-body-size)}
 /* popover menu */
 .pop-scrim{position:absolute;inset:0;z-index:calc(var(--z-sheet) + 1)}
-.wpop{position:absolute;z-index:calc(var(--z-sheet) + 2);width:260px;padding:6px;border-radius:22px;display:grid;background:color-mix(in srgb,var(--color-surface) 94%,transparent);animation:pop-in .22s cubic-bezier(.2,.9,.25,1);transform-origin:top right}
+.wpop{position:absolute;z-index:calc(var(--z-sheet) + 2);width:290px;padding:6px;border-radius:22px;display:grid;background:color-mix(in srgb,var(--color-surface) 94%,transparent);animation:pop-in .22s cubic-bezier(.2,.9,.25,1);transform-origin:top right}
 @keyframes pop-in{from{opacity:0;transform:scale(.92)}}
 .wpop button{min-height:48px;border-radius:16px;font-size:var(--type-callout-size)}
 .wpop button .icon{color:var(--color-accent-ink);width:20px;height:20px}
-.wpop button span{flex:1}
+.wpop button span{flex:1;white-space:nowrap}
 .wpop button small{color:var(--color-ink-2);font-size:var(--type-footnote-size)}
 .wpop button:hover{background:var(--color-fill)}
 /* toast sits over the page bottom */
@@ -1199,7 +1199,7 @@ table.jobs td small.w{display:block;color:var(--color-ink-2);font-size:var(--typ
 .wcol--side{gap:10px;padding-inline-start:24px;box-shadow:inset 1px 0 0 var(--color-line)}
 .wcol-foot{margin-top:auto;padding-top:6px;display:grid;gap:8px}
 .sumbtn{margin-bottom:2px}
-.widget--M .wl{padding-block:0}
+.widget--M .wl,.widget--W .wl{padding-block:0}
 .widget--M.m-compact{position:relative}
 .widget--M.m-compact .widget-head .chev{display:none}
 .widget--M.m-compact .sumbtn{position:absolute;margin:0;width:auto;min-height:var(--touch-min);z-index:1}
@@ -1447,7 +1447,7 @@ function run(name,arg,el){var fn=A[name];if(!fn)return;var before=JSON.stringify
   if(name==='undo'||name==='reset')return;if(typeof r==='string'){if(r.charAt(0)==='@')toast(r.slice(1));else toast(r,changed)}else if(changed&&r!==false)toast('Saved',true)}
 document.addEventListener('click',function(e){var t=e.target.closest('[data-act]');if(!t||t.disabled)return;if(t.tagName==='A')e.preventDefault();if(t.closest('.sheet')&&dragMoved){dragMoved=false;return}
   var a=t.getAttribute('data-act'),i=a.indexOf('|'),n=i<0?a:a.slice(0,i),arg=i<0?'':a.slice(i+1);
-  if(n==='pop'){var r=t.getBoundingClientRect(),fr=$('#f').getBoundingClientRect(),s=UI.scale||1;UI.pop=APP.menu(arg);var pw=260;UI.pop.x=Math.max(8,Math.min((r.right-fr.left)/s-pw,(fr.width/s)-pw-8));UI.pop.y=(r.bottom-fr.top)/s+4;var ph=UI.pop.items.length*52+16;if(UI.pop.y+ph>(fr.height/s)-12)UI.pop.y=(r.top-fr.top)/s-ph-4;render();return}
+  if(n==='pop'){var r=t.getBoundingClientRect(),fr=$('#f').getBoundingClientRect(),s=UI.scale||1;UI.pop=APP.menu(arg);var pw=290;UI.pop.x=Math.max(8,Math.min((r.right-fr.left)/s-pw,(fr.width/s)-pw-8));UI.pop.y=(r.bottom-fr.top)/s+4;var ph=UI.pop.items.length*52+16;if(UI.pop.y+ph>(fr.height/s)-12)UI.pop.y=(r.top-fr.top)/s-ph-4;render();return}
   run(n,arg,t)});
 document.addEventListener('change',function(e){var t=e.target.closest('[data-chg]');if(!t)return;var a=t.getAttribute('data-chg'),i=a.indexOf('|'),v=t.type==='checkbox'?(t.checked?'1':'0'):t.value;if(i<0)run(a,v,t);else run(a.slice(0,i),a.slice(i+1),t)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(UI.pop){UI.pop=null;render()}else if(UI.sheet)closeSheet()}});

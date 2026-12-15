@@ -1026,6 +1026,7 @@ html,body,*{scrollbar-width:none}
 [data-look] .sheet--side.wsheet.closing{transform:translateX(110%)!important}
 @keyframes wsheet-in{from{transform:translateX(105%)}}
 .wsheet.sheet--side .sheet-head{padding-top:14px;cursor:default}
+.wsheet.sheet--side .sheet-body{align-content:start}
 .wsheet .sheet-grab{cursor:grab;touch-action:none}
 .wsheet .sheet-head{touch-action:none;cursor:grab}
 .wsheet .sheet-head button{cursor:pointer}
@@ -1513,7 +1514,7 @@ A['bud.bill']=function(i){var b=S.bills[+i];b.paid=!b.paid;S.bal+=b.paid?-b.a:b.
 A['bud.settle']=function(){var n=net(),u=unsettled();if(!u.length)return false;u.forEach(function(t){t.settled=true});S.bal+=n;return 'Settled up with Sam · '+money(Math.abs(n))};
 A['bud.settle1']=function(id){var t=S.tx.filter(function(x){return x.id===+id})[0];if(!t)return false;t.settled=true;var o=t.paid==='You'?t.amt-myShare(t):-myShare(t);S.bal+=o;return t.n+' settled'};
 APP.jobs=[
- ['See money left against the budget, and the pace','Daily · BUD-030, 051','S, M, L, Wide and Tall: the big number (or the month line), its bar and "On pace"','0'],
+ ['See money left against the budget, and the pace','Daily · BUD-030, 051','S: money left and its bar (Quiet precision adds "On pace"); M, L, Wide and Tall: the big number or the month line, its bar and "On pace"','0'],
  ['Quick add: amount and category','Daily · BUD-012','L, Wide, Tall: Add tab (open first): type the amount, tap a category chip, Add. S and M: Add spending opens the transaction sheet','1–2'],
  ['Quick add: Mine or Shared, who paid','Daily · BUD-012','L Add tab: Mine / Shared, I paid / Sam paid, in the same row; remembers the last choice','2'],
  ['Undo','Daily · BUD-013','Every change ends with a toast: Undo','1'],

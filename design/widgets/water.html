@@ -1026,6 +1026,7 @@ html,body,*{scrollbar-width:none}
 [data-look] .sheet--side.wsheet.closing{transform:translateX(110%)!important}
 @keyframes wsheet-in{from{transform:translateX(105%)}}
 .wsheet.sheet--side .sheet-head{padding-top:14px;cursor:default}
+.wsheet.sheet--side .sheet-body{align-content:start}
 .wsheet .sheet-grab{cursor:grab;touch-action:none}
 .wsheet .sheet-head{touch-action:none;cursor:grab}
 .wsheet .sheet-head button{cursor:pointer}
@@ -1468,7 +1469,7 @@ A['w.cset']=function(v){UI.draft.ml=+v;return 0};
 A['w.clog']=function(){var v=+UI.draft.ml||0;if(!v)return false;S.ml+=v;S.lastCustom=v;S.log.push({ml:v,plan:-1});return {close:true,msg:v+' ml logged'}};
 A['w.planopen']=function(){openSheet('plan');return 0};
 A['w.pml']=function(v){UI.draft.ml=v;return 0};
-A['w.addplan']=function(){var d=UI.draft,m=/^\s*([01]?\d|2[0-3])[:.h]?([0-5]\d)?\s*$/.exec(d.t||''),t=m?(+m[1])*60+(+(m[2]||0)):NaN;if(isNaN(t)){toast('Type a time like 14:00');return false}var p={t:t,ml:+d.ml||250,st:'',sn:0};S.plan.push(p);S.plan.sort(function(a,b){return a.t-b.t});S.log.forEach(function(l){l.plan=-1});UI.draft=APP.draft.plan();return 'Planned '+p.ml+' ml at '+tm(t)};
+A['w.addplan']=function(){var d=UI.draft,m=/^\s*(\d{1,2})(?:[:.h]?([0-5]\d))?\s*([ap])?\.?m?\.?\s*$/i.exec(d.t||''),h=m?+m[1]:NaN;if(m&&m[3]){h=h%12+(/p/i.test(m[3])?12:0);if(+m[1]>12)h=NaN}var t=h<24?h*60+(+(m[2]||0)):NaN;if(isNaN(t)){toast('Type a time like 14:00');return false}var p={t:t,ml:+d.ml||250,st:'',sn:0};S.plan.push(p);S.plan.sort(function(a,b){return a.t-b.t});S.log.forEach(function(l){l.plan=-1});UI.draft=APP.draft.plan();return 'Planned '+p.ml+' ml at '+tm(t)};
 A['w.rm']=function(i){var p=S.plan.splice(+i,1)[0];if(p&&p.st==='done'){}S.log.forEach(function(l){l.plan=-1});return tm(p.t)+' removed from the plan'};
 A['w.days']=function(){S.off=0;S.sel=-1;openSheet('days');return 0};
 A['w.dnav']=function(d){var D=days30(S.off);if(+d>0&&D.st<=0)return false;S.off=Math.max(0,S.off+(+d));S.sel=-1;return 0};

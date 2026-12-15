@@ -1121,13 +1121,16 @@ html,body,*{scrollbar-width:none}
 .wide>.cols{display:grid}
 .hchips{min-height:48px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none;margin-inline:-2px;padding:2px}
 .hchips .chip{flex:none}
+/* a scrolling chip row fades at the edge that has more; the last chip can still scroll fully into view */
+.hchips{padding-inline-end:32px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.hchips.at-end{-webkit-mask-image:none;mask-image:none}
 .okline{display:inline-flex;align-items:center;gap:6px;color:var(--color-success);font-weight:var(--font-weight-semibold);font-size:var(--type-subhead-size)}
 .okline .icon{width:16px;height:16px;stroke-width:2.5}
 
 /* ---------- sheets that rise from the widget (Today stays underneath) ---------- */
 .host-scrim{position:absolute;inset:0;z-index:var(--z-sheet);background:var(--color-scrim);animation:ws-fade .28s ease both}
 [data-look] .host-scrim{background:rgba(15,15,20,.28)}
-.wsheet{position:absolute;z-index:calc(var(--z-sheet) + 1);inset-inline:8px;bottom:8px;max-height:calc(100% - 120px);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
+.wsheet{position:absolute;z-index:calc(var(--z-sheet) + 1);inset-inline:8px;bottom:8px;max-height:calc(100% - 136px);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
 [data-look] .sheet.wsheet{animation:ws-in .42s cubic-bezier(.2,.9,.25,1) both;transform-origin:50% 100%}
 .wsheet.closing{animation:ws-out .24s cubic-bezier(.4,0,1,1) both!important}
 .host-scrim.closing{animation:ws-fade .24s ease reverse both}
@@ -1274,6 +1277,11 @@ html,body,*{scrollbar-width:none}
 .mp b .about{font:500 var(--type-footnote-size)/1 var(--font-sans);color:var(--color-ink-2)}
 .wfoot.split .btn{flex:0 1 auto;min-width:0}
 .wsub.xb.xr-on{display:block!important}
+/* the plate number never runs into the plate's margin: "about", the number and its unit wrap as units when text is larger */
+.plate .wbig{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px;white-space:normal}
+.plate .wbig>*{white-space:nowrap}
+.plate .wbig small{margin-inline-start:0}
+.plate .wbig .about{margin-inline-end:0}
 
 </style>
 </head>
@@ -1446,7 +1454,7 @@ function renderSheet(fresh){var host=sheetHost();if(!host)return;$$('.sheet-host
   var top=UI.stack[UI.stack.length-1];if(!top){host.innerHTML='';return}
   var html=SHEETS[top.type](top.arg);var label=(html.match(/<h3>([^<]*)/)||[])[1]||'Sheet';
   var sh=$('.wsheet',host);
-  if(fresh||!sh){host.innerHTML='<div class="host-scrim" data-act="sheet.close"></div><div class="sheet wsheet" data-app="'+APP+'" role="dialog" aria-modal="true" aria-label="'+esc(label)+'">'+html+'</div>';sh=$('.wsheet',host);var f=$('[autofocus]',sh);if(f)setTimeout(function(){f.focus({preventScroll:true})},60)}
+  if(fresh||!sh){host.innerHTML='<div class="host-scrim" data-act="sheet.close"></div><div class="sheet wsheet" data-app="'+APP+'" role="dialog" aria-modal="true" aria-label="'+esc(label)+'">'+html+'</div>';sh=$('.wsheet',host);setTimeout(chipEnds,0);var f=$('[autofocus]',sh);if(f)setTimeout(function(){f.focus({preventScroll:true})},60)}
   else{var b=$('.sheet-body',sh),st=b?b.scrollTop:0,same=sh.dataset.t===top.type+'|'+top.arg,ae=document.activeElement,fid=ae&&sh.contains(ae)&&ae.id;sh.innerHTML=html;if(fid&&same){var fe=document.getElementById(fid);if(fe){fe.focus({preventScroll:true});if(fe.setSelectionRange&&fe.type==='text')try{fe.setSelectionRange(fe.value.length,fe.value.length)}catch(x){}}}sh.setAttribute('aria-label',label);if(same&&$('.sheet-body',sh))$('.sheet-body',sh).scrollTop=st}
   sh.dataset.t=top.type+'|'+top.arg;document.body.classList.add('has-sheet');$$('.toast-layer').forEach(function(l){if(l.firstChild)l.classList.add('at-top')})}
 
@@ -1473,6 +1481,9 @@ function fill(){$$('.fill').forEach(function(b){var xs=b.querySelectorAll('.xr,.
   /* a store label with no visible row under it hides too */
   $$('.glabel.xr-on',b).forEach(function(l){var n=l.nextElementSibling;if(!n||(n.classList.contains('xr')&&!n.classList.contains('xr-on')))l.classList.remove('xr-on')})})}
 window.addEventListener('resize',function(){requestAnimationFrame(fill)});
+/* chip rows: no fade once scrolled to the end, or when everything fits */
+function chipEnds(){$$('.hchips').forEach(function(h){h.classList.toggle('at-end',h.scrollLeft+h.clientWidth>=h.scrollWidth-34)})}
+document.addEventListener('scroll',function(e){if(e.target.classList&&e.target.classList.contains('hchips'))chipEnds()},true);
 /* row titles get their own span so Almanac's strike runs under the words only */
 
 /* ---------- shell: device and look ---------- */
@@ -1487,7 +1498,7 @@ function widgets(){return UI.dev==='phone'?W('S','mine')+clockS()+W('M')+W('L'):
 function frame(){$('#device').innerHTML=deviceHTML();$('#stage').className='stage stage--'+UI.dev;render()}
 function render(){if(UI.closing)return;var g=$('#wg');if(!g)return frame();g.innerHTML=widgets();$('#tline').innerHTML=TODAY_LINE();
   if(UI.stack.length)renderSheet(false);
-  wrap();fill();requestAnimationFrame(fill);$('#guide').innerHTML=GUIDE()}
+  wrap();fill();requestAnimationFrame(function(){fill();chipEnds()});$('#guide').innerHTML=GUIDE()}
 function wrap(){$$('.wl .t').forEach(function(t){var n=t.firstChild;if(n&&n.nodeType===3&&n.textContent.trim()){var sp=document.createElement('span');sp.className='tt';sp.textContent=n.textContent;t.replaceChild(sp,n)}})}
 function setSeg(id,v){$$('#'+id+' button').forEach(function(b){b.setAttribute('aria-checked',String(b.dataset.v===v))})}
 function boot(){S=load()||SEED();
@@ -1538,7 +1549,7 @@ function plateCard(m,p,opt){opt=opt||{};var P=m.people[p],pl=plate(m,p),ok=ruleO
   var act='';if(opt.log){var s=sv();act='<div class="pact">'+(s[p]===true?'<button class="btn btn--s btn--plain" data-act="c.unlog|'+p+'">Undo log</button>':p==='S'&&!S.shared?(s.S==='asked'?'<span class="note">Sam has the request</span>':btn('c.log|S','Ask Sam to log','btn--neutral','send')):btn('c.log|'+p,p==='A'?'Log mine':'Log Sam’s','btn--neutral','check'))+'</div>'}
   return '<div class="plate"><div class="ph"><span class="avatar'+WHO[p][2]+'" aria-hidden="true">'+WHO[p][1]+'</span><b>'+WHO[p][0]+'</b>'+logState(p)+'</div><p class="wbig">'+(m.pot&&!m.pot.cooked?'<span class="about">about </span>':'')+pl.big+'<small>'+pl.unit+(opt.full?'':' '+pl.what.replace(' per plate',''))+'</small></p>'+lines+list+act+'</div>'}
 function plates(m,opt){return '<div class="plates">'+plateCard(m,'A',opt)+plateCard(m,'S',opt)+'</div>'}
-function potLine(m){if(!m.pot)return '';var c=m.pot.cooked;return '<button class="wl potl" data-act="c.weight" aria-label="Big pot of '+m.pot.n.toLowerCase()+': '+(c?fmtN(c)+' g cooked. Change the weight':'add the cooked weight')+'"><span class="row-lead" aria-hidden="true">'+ic('scale')+'</span><span class="t">'+(c?fmtN(c)+' g pot · '+days(m)+' days':'About '+fmtN(m.pot.est)+' g · '+days(m)+' days')+'<small>'+(c?'Cooked weight · tap to change':'Weigh the pot after cooking')+'</small></span>'+(c?ic('chevron-right','icon--s chev'):'<span class="pill pill--ok">Add weight</span>')+'</button>'}
+function potLine(m){if(!m.pot)return '';var c=m.pot.cooked;return '<button class="wl potl" data-act="c.weight" aria-label="Big pot of '+m.pot.n.toLowerCase()+': '+(c?fmtN(c)+' g cooked. Change the weight':'add the cooked weight')+'"><span class="row-lead" aria-hidden="true">'+ic('scale')+'</span><span class="t">'+(c?fmtN(c)+' g pot · '+days(m)+' days':'About '+fmtN(m.pot.est)+' g · '+days(m)+' days')+'<small>'+(c?'Cooked weight saved · change it':'Weigh the pot after cooking')+'</small></span>'+(c?ic('chevron-right','icon--s chev'):'<span class="pill pill--ok">Add weight</span>')+'</button>'}
 function serveBtn(full){var s=sv();if(bothLogged())return '<span class="okline">'+ic('circle-check')+'Logged for both · '+s.t+'</span>'+btn('c.unserve','Undo','btn--plain');
   if(s.A&&s.S==='asked')return '<span class="okline">'+ic('circle-check')+'Logged · Sam asked</span>'+btn('c.unserve','Undo','btn--plain');
   return btn('c.serve',full?'Serve to both':'Serve to both','btn--primary','check')}

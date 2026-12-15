@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-page="%%PAGE%%" data-app="%%APP%%" data-theme="light" data-look="precision">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>%%TITLE%% widget and sheets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+/* system: a copy of design/today-mockup.html's base, components, widget frame, glass and app shell (do not edit here; edit the source) */
+%%SYSTEM%%
+</style>
+<link rel="stylesheet" href="../looks.css">
+<style>
+%%LOCAL%%
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<!-- Icons: Lucide 0.460.0 (https://lucide.dev), ISC License. Copyright (c) Lucide Contributors 2022; portions (c) Cole Bemis 2013-2022 (Feather, MIT). -->
+%%ICONS%%
+</defs></svg>
+<div class="pv">
+  <header class="pv-head">
+    <p class="eyebrow">T-202 · Widget and sheets · %%TITLE%%</p>
+    <h1 class="t-title-l">%%TITLE%%</h1>
+    <p>%%INTRO%%</p>
+  </header>
+  <div class="ctl" role="group" aria-label="Page controls">
+    <div class="grp"><span>Look</span><div class="seg" role="radiogroup" aria-label="Look" id="c-look"><button role="radio" aria-checked="true" data-v="precision">Quiet precision</button><button role="radio" aria-checked="false" data-v="almanac">Almanac</button><button role="radio" aria-checked="false" data-v="daylight">Daylight</button></div></div>
+    <div class="grp"><span>Device</span><div class="seg" role="radiogroup" aria-label="Device" id="c-dev"><button role="radio" aria-checked="true" data-v="phone">Phone 390</button><button role="radio" aria-checked="false" data-v="laptop">Laptop 1440</button></div></div>
+    <div class="grp"><button class="btn btn--neutral btn--s" id="c-reset">Reset sample data</button></div>
+  </div>
+  <section class="pv-sec" id="s-board" aria-labelledby="h-board">
+    <header><h2 id="h-board">On Today</h2><p>%%BOARDNOTE%%</p></header>
+    <div class="frames"><figure class="frame"><div class="frame-box" id="fbox"><div class="device" id="dev" data-size="compact" data-theme="light" data-app="today"></div></div><figcaption id="cap"></figcaption></figure></div>
+  </section>
+  <section class="pv-sec" id="s-sheets" aria-labelledby="h-sheets">
+    <header><h2 id="h-sheets">Every sheet and menu</h2><p>Each one opens from the widget itself. These shortcuts open them in the device above with the sample data, so you can check them one by one.</p></header>
+    <div class="launch" data-app="%%APP%%">%%LAUNCH%%</div>
+  </section>
+  <section class="pv-sec" id="s-jobs" aria-labelledby="h-jobs">
+    <header><h2 id="h-jobs">Core jobs from the widget</h2><p>%%JOBSNOTE%%</p></header>
+    <div class="sum">%%SUM%%</div>
+    <div class="tbl-wrap" id="jobs"></div>
+    <p class="pv-note">%%STAYS%%</p>
+  </section>
+</div>
+<script>
+%%JS%%
+</script>
+</body>
+</html>

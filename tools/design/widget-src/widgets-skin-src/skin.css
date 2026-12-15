@@ -1,0 +1,53 @@
+/* ---------- Skin widget (app-only parts) ---------- */
+.widget[data-app="skin"] .widget-body{gap:2px}
+.widget .wrow>.seg{min-width:0}
+.feel{display:grid;gap:6px}
+.feel .wq small{font-weight:500;color:var(--color-success)}
+.wfoot--col{flex-direction:column;align-items:stretch;gap:8px;padding-top:6px}
+.wcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;flex:1;min-height:0}
+.wcol{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wcol--side{gap:8px;padding-inline-start:24px;box-shadow:inset 1px 0 0 var(--color-line)}
+.wcol--side>*{flex:none}
+.wcol--side .moment{margin-top:auto!important}
+.sgroup>.wrow>h4{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:600;color:var(--color-ink)}
+.tsec{display:grid;gap:8px;padding-top:10px;margin-top:2px;box-shadow:inset 0 1px 0 var(--color-line)}
+.tsec h4{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:600}
+.tsec>.btn{justify-self:start}
+.widget--T .moment{margin-top:auto}
+.chips{gap:6px}
+.widget .chip{min-height:44px;padding:0 14px}
+/* 28-day map */
+.map28{display:grid;gap:6px}
+.map28 .m-h,.map28 .m-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.map28 .m-h span{text-align:center;font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600}
+.map28 .m-g i{display:block;height:22px;border-radius:7px;background:var(--color-track)}
+.map28 .m-g i.on{background:var(--color-graphic)}
+.map28 .m-g i.today{box-shadow:0 0 0 2px var(--color-surface),0 0 0 4px var(--color-graphic)}
+[data-look="almanac"] .map28 .m-g i{border-radius:4px}
+/* products */
+.prod{display:grid;gap:6px;padding:12px 0}
+.prods .prod+.prod{box-shadow:inset 0 1px 0 var(--color-line)}
+.prod .grow b{display:block;font-weight:600;font-size:var(--type-subhead-size);line-height:var(--type-subhead-line)}
+.prod .grow small{display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}
+.prod .t-bar{margin:2px 0}
+.prod .btnrow .btn{flex:0 0 auto}
+.prod--flat{padding:0}
+.tsec .prod{padding:4px 0 8px}
+/* timer and day switcher in sheets */
+.timer{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 14px;border-radius:18px;background:var(--color-accent-soft)}
+.tbig{font:700 calc(2.25rem * var(--text-scale))/1.1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--color-accent-ink);min-width:3.2em}
+[data-look="almanac"] .tbig{font-family:var(--font-serif);font-weight:400}
+.timer .btnrow{flex:1;justify-content:flex-end}
+.timer .btnrow .btn{flex:0 0 auto}
+.daynav{display:flex;align-items:center;gap:8px}
+.dn-t{flex:1;min-width:0;display:grid;text-align:center}
+.dn-t b{font:600 var(--type-headline-size)/var(--type-headline-line) var(--font-display)}
+[data-look="almanac"] .dn-t b{font-family:var(--font-serif);font-weight:400;font-size:calc(1.375rem * var(--text-scale))}
+.dn-t small{color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+.wsheet .sbox .wl .tick{margin-inline-start:-12px}
+.toggle-row small{font-weight:400}
+.wcol-foot{margin-top:auto;padding-top:4px}
+.tsec h4 .saved{font-weight:500;color:var(--color-success);font-size:var(--type-footnote-size)}
+.prod .btnrow .btn{padding:0 14px}
+.kv b.kv-t{font:600 var(--type-subhead-size)/var(--type-subhead-line) var(--font-sans);white-space:normal;letter-spacing:0}
+[data-look="almanac"] .kv b.kv-t{font-family:var(--font-sans);font-size:var(--type-subhead-size)}

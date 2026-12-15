@@ -1,0 +1,5 @@
+const srv=require('./srv2.js');(async()=>{for(const dev of ['phone','laptop'])for(const look of ['precision','almanac','daylight'])for(const ts of ['','large']){const w=dev==='phone'?390:1440;
+const {b,p}=await srv({root:'/home/claude/ironlog',page:`design/widgets/cook.html?dev=${dev}&look=${look}`,viewport:{width:w,height:900},wait:700});
+await p.evaluate(t=>{localStorage.clear();if(t)document.documentElement.setAttribute('data-text-size',t);render()},ts);await p.waitForTimeout(300);
+const r=await p.evaluate(()=>[...document.querySelectorAll('.plate')].map(pl=>{const cs=getComputedStyle(pl),R=pl.getBoundingClientRect(),inner=R.right-parseFloat(cs.paddingRight);let mx=0;pl.querySelectorAll('.wbig, .wbig *').forEach(e=>{const rr=e.getBoundingClientRect();mx=Math.max(mx,rr.right)});const range=document.createRange();range.selectNodeContents(pl.querySelector('.wbig'));const tr=range.getBoundingClientRect().right;return Math.round(Math.max(mx,tr)-inner)}).filter(v=>v>0));
+console.log(dev,look,ts||'normal',r.length?'OVER '+r.join(','):'ok');await b.close()}})();

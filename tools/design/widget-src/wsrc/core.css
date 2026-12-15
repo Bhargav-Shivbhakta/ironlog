@@ -1,0 +1,107 @@
+/* ---------- widget sheet pages: shared chrome (local to design/widgets/*; candidates for looks.css) ---------- */
+html{background:var(--color-bg)}
+body{background:var(--color-bg);overflow-x:hidden}
+.page{max-width:1376px;margin:0 auto;padding:0 16px 120px}
+@media (min-width:701px){.page{padding:0 32px 120px}}
+.pg-head{padding:32px 0 12px;display:grid;gap:8px}
+.pg-head h1{font:700 calc(2rem * var(--text-scale))/1.19 var(--font-display);letter-spacing:-.028em}
+[data-look="almanac"] .pg-head h1{font:400 calc(2.75rem * var(--text-scale))/1.05 var(--font-serif);letter-spacing:-.015em}
+.pg-head p{color:var(--color-ink-2);max-width:68ch}
+.ctl{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding:10px 16px;margin:0 -16px;background:color-mix(in srgb,var(--color-bg) 92%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+@media (min-width:701px){.ctl{margin:0 -32px;padding:10px 32px}}
+@media (max-width:700px){.ctl{position:static}}
+.ctl .grp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctl .grp>span{font-size:calc(.8125rem * var(--text-scale));color:var(--color-ink-2);font-weight:600}
+.sec{margin-top:28px;padding-top:28px;border-top:1px solid var(--color-line);display:grid;gap:16px;min-width:0}
+.sec>header{display:grid;gap:6px;max-width:72ch}
+.sec h2{font:700 calc(1.375rem * var(--text-scale))/1.27 var(--font-display);letter-spacing:-.02em}
+[data-look="almanac"] .sec h2{font:400 calc(1.75rem * var(--text-scale))/1.15 var(--font-serif)}
+.sec>header p{color:var(--color-ink-2)}
+
+/* phone: one column at 390 with the look's gutter; laptop: a 12-column board */
+.phone{--gut:20px;width:390px;max-width:100%;margin:0 auto;background:var(--color-bg);border-radius:48px;box-shadow:0 0 0 1px var(--color-line),0 30px 60px -36px rgba(0,0,0,.28);padding:28px var(--gut) 36px;display:grid;gap:22px}
+[data-look="almanac"] .phone{--gut:16px}
+[data-look="daylight"] .phone{--gut:14px}
+@media (max-width:430px){.phone{width:auto;max-width:none;margin:0 -16px;border-radius:0;box-shadow:none;padding-top:8px}}
+.gcap{font-size:calc(.8125rem * var(--text-scale));line-height:1.3846;font-weight:600;color:var(--color-ink-2);margin:0 0 8px 4px}
+.board-scroll{overflow-x:auto;margin:0 -16px;padding:4px 16px 16px;scrollbar-width:none}
+.board-scroll::-webkit-scrollbar{display:none}
+.board{width:1184px;margin:0 auto;padding:24px;background:var(--color-bg);border-radius:32px;box-shadow:0 0 0 1px var(--color-line),0 30px 60px -40px rgba(0,0,0,.25)}
+.board .wgrid{grid-auto-flow:row}
+.wnote{align-self:center;font-size:calc(.8125rem * var(--text-scale));line-height:1.3846;color:var(--color-ink-2);padding:4px 6px;display:grid;gap:6px}
+.wnote b{color:var(--color-ink);font-weight:600}
+.widget--W{--w-cols:8;--w-rows:4}
+.widget--T{--w-cols:4;--w-rows:8}
+
+/* sheets that slide up from a widget; Today stays underneath */
+.sheet-layer{position:fixed;inset:0;z-index:60;pointer-events:none}
+.sheet-layer:empty{display:none}
+.sheet-layer .scrim{position:absolute;inset:0;background:rgba(15,15,20,.3);pointer-events:auto;animation:scrim-in .3s ease both}
+.sheet-layer.closing .scrim{opacity:0;transition:opacity .22s}
+@keyframes scrim-in{from{opacity:0}}
+.sheet.wsheet{position:absolute;left:0;right:0;bottom:8px;margin:0 auto;width:min(calc(100vw - 16px),398px);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:hidden;pointer-events:auto;display:flex;flex-direction:column;outline:none;touch-action:pan-y}
+.dev-laptop .sheet.wsheet{width:min(calc(100vw - 32px),560px);bottom:16px}
+[data-look] .sheet.wsheet{animation:sheet-up .42s cubic-bezier(.2,.9,.25,1) both;transition:transform .26s cubic-bezier(.3,.7,.3,1)}
+[data-look] .sheet.wsheet.still{animation:none}
+[data-look] .sheet.wsheet.dragging{transition:none}
+.sheet-layer.closing .sheet.wsheet{transform:translateY(calc(100% + 24px))!important}
+@keyframes sheet-up{from{transform:translateY(calc(100% + 24px))}}
+.grab-zone{flex:none;display:grid;place-items:center;height:22px;cursor:grab;touch-action:none}
+.grab-zone .sheet-grab{margin:6px auto 0}
+.wsheet .sheet-head{padding:0 10px 4px 20px;min-height:48px;cursor:grab;touch-action:none}
+.wsheet .sheet-head h3{min-width:0}
+.wsheet .sheet-head .icon-btn{cursor:pointer}
+.wsheet .sheet-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 20px 20px;align-content:start}
+.wsheet .sheet-foot{flex:none;border-top:1px solid var(--color-line)}
+.wsheet .sheet-sub{margin:-2px 0 0;color:var(--color-ink-2);font-size:calc(.9375rem * var(--text-scale))}
+@media (prefers-reduced-motion:reduce){[data-look] .sheet.wsheet{animation:none}}
+
+/* toast: above the sheet; moves to the top while a sheet is open so it never covers the sheet's buttons */
+.toast-layer{position:fixed;inset-inline:0;bottom:calc(24px + env(safe-area-inset-bottom));display:grid;justify-items:center;padding:0 16px;z-index:80;pointer-events:none}
+.sheet-open .toast-layer{bottom:auto;top:12px}
+.toast-layer .toast{pointer-events:auto;animation:toast-in .3s cubic-bezier(.2,.9,.3,1)}
+.toast .icon{flex:none}
+
+/* shared bits inside widgets and sheets */
+.fit-hide{display:none!important}
+.hit{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:10px;border-radius:12px}
+.hit:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.rows{display:flex;flex-direction:column}
+.rows>.wl+.wl{box-shadow:inset 0 1px 0 var(--color-line)}
+.wl .lead{width:22px;display:grid;place-items:center;flex:none;color:var(--color-graphic)}
+.wl .lead .icon{width:20px;height:20px}
+.wl .t b,.wl .t .b{font-weight:600}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bgrid .btn{width:100%;min-width:0;padding:0 12px}
+.seg.tabs4{display:flex;width:100%}
+.seg.tabs4 button{flex:1 1 auto;padding:0 8px;min-width:0;position:relative}
+.seg button[aria-selected="true"]{background:var(--color-surface);color:var(--color-ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+[data-look="almanac"] .seg button[aria-selected="true"],[data-look="almanac"] .seg button[aria-checked="true"]{background:var(--color-surface);box-shadow:0 1px 2px rgba(60,40,10,.18)}
+.seg .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--color-graphic);margin-inline-start:5px;vertical-align:6px}
+.field-label{font-size:calc(.9375rem * var(--text-scale));font-weight:600;color:var(--color-ink)}
+.field .chips{margin-top:6px}
+.cnum{font-variant-numeric:tabular-nums lining-nums}
+.jobs-wrap{overflow-x:auto}
+table.jobs{width:100%;border-collapse:collapse;font-size:calc(.9375rem * var(--text-scale));line-height:1.4}
+table.jobs th{text-align:start;font-size:calc(.8125rem * var(--text-scale));color:var(--color-ink-2);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--color-line-strong)}
+table.jobs td{padding:10px;border-bottom:1px solid var(--color-line);vertical-align:top}
+table.jobs td:first-child,table.jobs th:first-child{width:28px;color:var(--color-ink-2);padding-inline-start:4px}
+table.jobs td:last-child,table.jobs th:last-child{width:64px;text-align:end;font-variant-numeric:tabular-nums;font-weight:600}
+table.jobs td small{display:block;color:var(--color-ink-2);font-size:calc(.8125rem * var(--text-scale))}
+.sheetlist{display:flex;flex-wrap:wrap;gap:8px}
+.foot-note{font-size:calc(.8125rem * var(--text-scale));color:var(--color-ink-2)}
+@media (max-width:700px){table.jobs td:nth-child(3) small{display:block}}
+
+.fitcol{min-height:0;overflow:hidden;align-self:stretch}
+.fitcol>*{flex-shrink:0}
+@media (max-width:700px){
+ table.jobs thead{display:none}
+ table.jobs,table.jobs tbody{display:block}
+ table.jobs tr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 8px;padding:12px 0;border-bottom:1px solid var(--color-line)}
+ table.jobs td{display:block;padding:0;border:0;width:auto!important}
+ table.jobs td:nth-child(2){font-weight:600}
+ table.jobs td:nth-child(3){grid-column:2/4;grid-row:2;color:var(--color-ink-2)}
+ table.jobs td:nth-child(4){grid-column:3;grid-row:1}
+ table.jobs td:nth-child(4)::after{content:" taps";font-weight:400;color:var(--color-ink-2)}
+}

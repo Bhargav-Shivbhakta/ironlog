@@ -593,6 +593,8 @@ body{background:var(--color-bg);overflow-x:hidden}
 /* toast: above the sheet; moves to the top while a sheet is open so it never covers the sheet's buttons */
 .toast-layer{position:fixed;inset-inline:0;bottom:calc(24px + env(safe-area-inset-bottom));display:grid;justify-items:center;padding:0 16px;z-index:80;pointer-events:none}
 .sheet-open .toast-layer{bottom:auto;top:12px}
+/* review fix (round 2): a sheet never reaches the toast's band at the top (12 px + toast + gap), so a toast never covers the grabber, the title row or its buttons, and Undo always takes the click */
+[data-look] .sheet.wsheet{max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px)}
 .toast-layer .toast{pointer-events:auto;animation:toast-in .3s cubic-bezier(.2,.9,.3,1)}
 .toast .icon{flex:none}
 
@@ -681,6 +683,8 @@ table.jobs td small{display:block;color:var(--color-ink-2);font-size:calc(.8125r
 /* viewer */
 .stage{position:relative;overflow:hidden;border-radius:18px;background:var(--color-fill);aspect-ratio:4/3;touch-action:none;cursor:grab;user-select:none}
 .stage.frame{aspect-ratio:322/235}
+/* review fix (round 2): rows take their full height and the sheet body scrolls; the stage (aspect ratio + overflow hidden) has no minimum height, so its row shrank and the zoom row slid under the taller Frame stage on the phone */
+.wsheet .sheet-body{grid-auto-rows:max-content}
 .stage .ph-art{transition:none}
 .stage .fr-edge{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--color-accent-ink);pointer-events:none}
 .stage .hint{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:10px;background:color-mix(in srgb,var(--color-surface) 90%,transparent);color:var(--color-ink);font-size:calc(.8125rem * var(--text-scale));font-weight:600;pointer-events:none}

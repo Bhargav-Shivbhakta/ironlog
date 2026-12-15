@@ -1121,13 +1121,16 @@ html,body,*{scrollbar-width:none}
 .wide>.cols{display:grid}
 .hchips{min-height:48px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none;margin-inline:-2px;padding:2px}
 .hchips .chip{flex:none}
+/* a scrolling chip row fades at the edge that has more; the last chip can still scroll fully into view */
+.hchips{padding-inline-end:32px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.hchips.at-end{-webkit-mask-image:none;mask-image:none}
 .okline{display:inline-flex;align-items:center;gap:6px;color:var(--color-success);font-weight:var(--font-weight-semibold);font-size:var(--type-subhead-size)}
 .okline .icon{width:16px;height:16px;stroke-width:2.5}
 
 /* ---------- sheets that rise from the widget (Today stays underneath) ---------- */
 .host-scrim{position:absolute;inset:0;z-index:var(--z-sheet);background:var(--color-scrim);animation:ws-fade .28s ease both}
 [data-look] .host-scrim{background:rgba(15,15,20,.28)}
-.wsheet{position:absolute;z-index:calc(var(--z-sheet) + 1);inset-inline:8px;bottom:8px;max-height:calc(100% - 120px);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
+.wsheet{position:absolute;z-index:calc(var(--z-sheet) + 1);inset-inline:8px;bottom:8px;max-height:calc(100% - 136px);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
 [data-look] .sheet.wsheet{animation:ws-in .42s cubic-bezier(.2,.9,.25,1) both;transform-origin:50% 100%}
 .wsheet.closing{animation:ws-out .24s cubic-bezier(.4,0,1,1) both!important}
 .host-scrim.closing{animation:ws-fade .24s ease reverse both}
@@ -1264,6 +1267,18 @@ html,body,*{scrollbar-width:none}
 /* S: the spend bar must never be cut at the foot (Daylight has the tightest S) */
 .widget--S .wbig{line-height:1.12}
 .widget--S .sfoot{gap:4px}
+/* L: Add sits beside the trip meter so the list keeps its rows (Daylight's shorter cells too) */
+.madd{display:flex;align-items:center;gap:8px;flex:none}
+.madd .tap.meter{flex:1;min-width:0}
+.madd .icon-btn{flex:none}
+.madd .icon-btn .icon{width:20px;height:20px;stroke-width:2.25}
+/* one-line running-out suggestion */
+.sug--one{min-height:44px;padding-block:0}
+.sug--one .trow{flex-direction:row;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.sug--one .trow small{display:inline;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sug--one .trow small::before{content:"· ";}
+.widget--L .sug--one{margin-bottom:0}
+.widget--L .widget-body{gap:4px}
 
 </style>
 </head>
@@ -1436,7 +1451,7 @@ function renderSheet(fresh){var host=sheetHost();if(!host)return;$$('.sheet-host
   var top=UI.stack[UI.stack.length-1];if(!top){host.innerHTML='';return}
   var html=SHEETS[top.type](top.arg);var label=(html.match(/<h3>([^<]*)/)||[])[1]||'Sheet';
   var sh=$('.wsheet',host);
-  if(fresh||!sh){host.innerHTML='<div class="host-scrim" data-act="sheet.close"></div><div class="sheet wsheet" data-app="'+APP+'" role="dialog" aria-modal="true" aria-label="'+esc(label)+'">'+html+'</div>';sh=$('.wsheet',host);var f=$('[autofocus]',sh);if(f)setTimeout(function(){f.focus({preventScroll:true})},60)}
+  if(fresh||!sh){host.innerHTML='<div class="host-scrim" data-act="sheet.close"></div><div class="sheet wsheet" data-app="'+APP+'" role="dialog" aria-modal="true" aria-label="'+esc(label)+'">'+html+'</div>';sh=$('.wsheet',host);setTimeout(chipEnds,0);var f=$('[autofocus]',sh);if(f)setTimeout(function(){f.focus({preventScroll:true})},60)}
   else{var b=$('.sheet-body',sh),st=b?b.scrollTop:0,same=sh.dataset.t===top.type+'|'+top.arg,ae=document.activeElement,fid=ae&&sh.contains(ae)&&ae.id;sh.innerHTML=html;if(fid&&same){var fe=document.getElementById(fid);if(fe){fe.focus({preventScroll:true});if(fe.setSelectionRange&&fe.type==='text')try{fe.setSelectionRange(fe.value.length,fe.value.length)}catch(x){}}}sh.setAttribute('aria-label',label);if(same&&$('.sheet-body',sh))$('.sheet-body',sh).scrollTop=st}
   sh.dataset.t=top.type+'|'+top.arg;document.body.classList.add('has-sheet');$$('.toast-layer').forEach(function(l){if(l.firstChild)l.classList.add('at-top')})}
 
@@ -1463,6 +1478,9 @@ function fill(){$$('.fill').forEach(function(b){var xs=b.querySelectorAll('.xr,.
   /* a store label with no visible row under it hides too */
   $$('.glabel.xr-on',b).forEach(function(l){var n=l.nextElementSibling;if(!n||(n.classList.contains('xr')&&!n.classList.contains('xr-on')))l.classList.remove('xr-on')})})}
 window.addEventListener('resize',function(){requestAnimationFrame(fill)});
+/* chip rows: no fade once scrolled to the end, or when everything fits */
+function chipEnds(){$$('.hchips').forEach(function(h){h.classList.toggle('at-end',h.scrollLeft+h.clientWidth>=h.scrollWidth-34)})}
+document.addEventListener('scroll',function(e){if(e.target.classList&&e.target.classList.contains('hchips'))chipEnds()},true);
 /* row titles get their own span so Almanac's strike runs under the words only */
 
 /* ---------- shell: device and look ---------- */
@@ -1477,7 +1495,7 @@ function widgets(){return UI.dev==='phone'?W('S','mine')+clockS()+W('M')+W('L'):
 function frame(){$('#device').innerHTML=deviceHTML();$('#stage').className='stage stage--'+UI.dev;render()}
 function render(){if(UI.closing)return;var g=$('#wg');if(!g)return frame();g.innerHTML=widgets();$('#tline').innerHTML=TODAY_LINE();
   if(UI.stack.length)renderSheet(false);
-  wrap();fill();requestAnimationFrame(fill);$('#guide').innerHTML=GUIDE()}
+  wrap();fill();requestAnimationFrame(function(){fill();chipEnds()});$('#guide').innerHTML=GUIDE()}
 function wrap(){$$('.wl .t').forEach(function(t){var n=t.firstChild;if(n&&n.nodeType===3&&n.textContent.trim()){var sp=document.createElement('span');sp.className='tt';sp.textContent=n.textContent;t.replaceChild(sp,n)}})}
 function setSeg(id,v){$$('#'+id+' button').forEach(function(b){b.setAttribute('aria-checked',String(b.dataset.v===v))})}
 function boot(){S=load()||SEED();
@@ -1521,7 +1539,7 @@ function canFinish(){return S.wk===S.active&&!wk().done}
 function row(x,store){var done=x.b>=x.q;return '<div class="wl'+(done?' done':'')+'">'+tk('g.tick|'+x.id,done,(done?'Not bought: ':'Bought: ')+x.n)+'<button class="t trow" data-act="g.item|'+x.id+'" aria-label="'+esc(x.n)+': amount and price">'+esc(x.n)+'<small>'+sub(x,store)+'</small></button></div>'}
 function meter(w){var st=stats(w);return '<button class="tap meter" data-act="g.list" aria-label="Open the whole list: '+st.b+' of '+st.n+' bought, '+money(st.spent)+' of '+money(BUDGET)+' spent"><div class="meter-top"><b>'+st.b+' of '+st.n+' bought</b><span>'+money(st.spent)+' of '+money(BUDGET)+ic('chevron-right')+'</span></div>'+bar(st.b/Math.max(1,st.n))+'</button>'}
 function addField(){return '<button class="fieldbtn" data-act="g.add">'+ic('plus')+'Add an item</button>'}
-function sugRow(){var p=predicted();if(!p.length||!canFinish())return '';return '<div class="sug">'+ic('sparkles')+'<button class="trow" data-act="g.pantry" aria-label="Running out soon: '+esc(p.map(function(x){return x.n}).join(', '))+'. Open the pantry">Running out soon<small>'+esc(p.map(function(x){return x.n}).join(', '))+'</small></button>'+btn('g.addpred','Add all','btn--secondary')+'</div>'}
+function sugRow(one){var p=predicted();if(!p.length||!canFinish())return '';return '<div class="sug'+(one?' sug--one':'')+'">'+ic('sparkles')+'<button class="trow" data-act="g.pantry" aria-label="Running out soon: '+esc(p.map(function(x){return x.n}).join(', '))+'. Open the pantry">'+(one?'Running out':'Running out soon')+'<small>'+esc(p.map(function(x){return x.n}).join(', '))+'</small></button>'+btn('g.addpred','Add all','btn--secondary')+'</div>'}
 function pantryRow(){var l=lowItems();return '<div class="wl">'+'<span class="row-lead" aria-hidden="true">'+ic('package')+'</span><button class="t trow" data-act="g.pantry">Pantry<small>'+(l.length?l.length+' low: '+esc(l.map(function(x){return x.n}).join(', ')):'Everything stocked')+'</small></button>'+(l.length?btn('g.addlow','Add low','btn--secondary'):'')+'</div>'}
 function groups(items,n,store){var out=[],k=0;byStore(items).forEach(function(g){out.push({lab:g[0],cnt:g[1].filter(function(x){return x.b<x.q}).length});g[1].forEach(function(x){out.push({x:x})})});
   return out.map(function(o,i){var h=o.lab?'<p class="glabel">'+o.lab+'<span>'+(o.cnt?o.cnt+' left':'all bought')+'</span></p>':row(o.x,store);if(o.x)k++;return (o.x?k>n:i>0)?h.replace(/class="(wl|glabel)/,'class="$1 xr'):h}).join('')}
@@ -1535,7 +1553,7 @@ function W(size,cls){var w=wk(),st=stats(w),left=ordered(w.items).filter(functio
   if(size==='S'){body=w.done?'<p class="wbig">Done<small>trip</small></p><p class="wsub">'+money(st.spent)+' spent · '+st.b+' of '+st.n+'</p><div class="wfoot">'+(S.weeks[S.active+1]?btn('g.plan','Next week','btn--neutral'):'')+'</div>'
     :'<button class="tap" data-act="g.list" aria-label="Open the whole list"><p class="wbig">'+st.left+'<small>to buy</small></p></button>'+(left[0]?row(left[0],false)+'<div class="wfoot sfoot"><span class="wsub">'+money(st.spent)+' of '+money(BUDGET)+' spent</span>'+bar(st.b/Math.max(1,st.n))+'</div>':'<p class="wsub">All bought</p><div class="wfoot">'+btn('g.finish','Finish trip','btn--primary')+'</div>')}
   else if(size==='M'){body=w.done?doneBox(w):(left.length?xr(left,1,function(x){return row(x,true)}):'<p class="wsub">Everything is bought.</p>')+'<div class="wfoot mfoot">'+meter(w)+'</div>'}
-  else if(size==='L'){body=(w.done?'':meter(w))+(w.done?doneBox(w,true):addField()+(left.length?'<div class="glist fill">'+groups(left,1,false)+'</div>':'<div class="allbought">'+ic('circle-check')+'<span>Everything is bought<small>'+money2(st.spent)+' of '+money(BUDGET)+'. Finish the trip when you are done.</small></span></div>')+sugRow())+foot()}
+  else if(size==='L'){body=(w.done?'':'<div class="madd">'+meter(w)+'<button class="icon-btn icon-btn--tinted" data-act="g.add" aria-label="Add an item">'+ic('plus')+'</button></div>')+(w.done?doneBox(w,true):(left.length?'<div class="glist fill">'+groups(left,1,false)+'</div>':'<div class="allbought">'+ic('circle-check')+'<span>Everything is bought<small>'+money2(st.spent)+' of '+money(BUDGET)+'. Finish the trip when you are done.</small></span></div>')+sugRow(1))+foot()}
   else if(size==='W'){var L=meter(w)+(w.done?doneBox(w,true):addField()+sugRow())+pantryRow()+foot(1);
     var gs=byStore(ordered(w.items)),c1=[],c2=[],h1=0,h2=0;gs.forEach(function(g){var hgt=g[1].length+1;if(h1<=h2){c1.push(g);h1+=hgt}else{c2.push(g);h2+=hgt}});
     function col(gl){return gl.map(function(g,gi){return '<p class="glabel'+(gi?' xr':'')+'">'+g[0]+'<span>'+(g[1].filter(function(x){return x.b<x.q}).length||'all bought')+(g[1].filter(function(x){return x.b<x.q}).length?' left':'')+'</span></p>'+g[1].map(function(x,i){return row(x,false).replace('class="wl','class="wl'+(gi||i?' xr':''))}).join('')}).join('')}

@@ -1,0 +1,24 @@
+// layout checks: sideways scroll, text >= 13px, targets >= 44px, text overlapping text, text clipped, for each look/device/width and every sheet
+const L=require('./lib.js');const app=process.argv[2];const SHEETS={skin:['step~n2','routine','tonight','weekly','products'],pledge:['ticket~p1','ticket~p5','ticket~p6','all']}[app];
+const probe=()=>{const out=[];const s=window.__s||1;const vis=e=>{const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return false;for(let a=e;a;a=a.parentElement)if(+getComputedStyle(a).opacity===0)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
+ if(document.documentElement.scrollWidth>innerWidth+1)out.push('sideways scroll '+document.documentElement.scrollWidth+'>'+innerWidth);
+ const f=document.querySelector('#f');const sc=f.getBoundingClientRect().width/f.offsetWidth;
+ const texts=[];const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){if(!n.textContent.trim())continue;const el=n.parentElement;if(el.closest('script,style,svg,.sr-only,title,.statusbar'))continue;const dd=el.closest('details:not([open])');if(dd&&!el.closest('summary'))continue;if(!vis(el))continue;const fs=parseFloat(getComputedStyle(el).fontSize);if(fs<13)out.push('small text '+fs+' "'+n.textContent.trim().slice(0,30)+'"');
+  const rg=document.createRange();rg.selectNodeContents(n);for(const q of rg.getClientRects()){if(q.width<1)continue;texts.push({q,el,t:n.textContent.trim().slice(0,24)})}}
+ // visible part: clip by every scrolling ancestor (scrolled-away text is not clipped); report text cut by a hidden/clip box
+ const vrect=(el,q)=>{let L=q.left,T=q.top,R=q.right,B=q.bottom,cut=null;for(let a=el.parentElement;a&&a!==document.body;a=a.parentElement){const o=getComputedStyle(a);if(o.overflowX==='visible'&&o.overflowY==='visible')continue;const r=a.getBoundingClientRect();const scroll=/auto|scroll/.test(o.overflowX+o.overflowY);
+   if(!scroll&&!cut&&!a.classList.contains('shell')&&!a.classList.contains('frame-box')&&!a.classList.contains('device')&&(R>r.right+1||L<r.left-1||B>r.bottom+1||T<r.top-1)&&L<r.right&&T<r.bottom)cut=a;
+   L=Math.max(L,r.left);T=Math.max(T,r.top);R=Math.min(R,r.right);B=Math.min(B,r.bottom)}return {L,T,R,B,cut}};
+ const tv=[];texts.forEach(T=>{if(!f.contains(T.el))return;const v=vrect(T.el,T.q);if(v.R-v.L<1||v.B-v.T<1)return;if(v.cut)out.push('clipped "'+T.t+'" by .'+v.cut.className.split(' ')[0]);T.v=v;tv.push(T)});
+ const inSheet=document.querySelector('#f .wsheet');const tf=tv.filter(T=>!inSheet||inSheet.contains(T.el));
+ for(let i=0;i<tf.length;i++)for(let j=i+1;j<tf.length;j++){const a=tf[i].v,b=tf[j].v;if(tf[i].el===tf[j].el||tf[i].el.contains(tf[j].el)||tf[j].el.contains(tf[i].el))continue;const ox=Math.min(a.R,b.R)-Math.max(a.L,b.L),oy=Math.min(a.B,b.B)-Math.max(a.T,b.T);if(ox>2&&oy>3){const top=document.elementFromPoint(Math.max(a.L,b.L)+ox/2,Math.max(a.T,b.T)+oy/2);if(!top||!(tf[i].el.contains(top)||tf[j].el.contains(top)||top.contains(tf[i].el)||top.contains(tf[j].el)))continue;if(getComputedStyle(tf[i].el).color==='rgba(0, 0, 0, 0)'||getComputedStyle(tf[j].el).color==='rgba(0, 0, 0, 0)')continue;out.push('overlap "'+tf[i].t+'" / "'+tf[j].t+'"')}}
+ // targets
+ document.querySelectorAll('button,a,input,[role=radio],summary').forEach(e=>{if(!vis(e)||e.closest('[aria-hidden=true]'))return;if(e.classList.contains('frame-scrim')||e.classList.contains('pop-scrim'))return;const r=e.getBoundingClientRect();const k=f.contains(e)?sc:1;if(r.width/k<43.5||r.height/k<43.5){if(inSheet&&f.contains(e)&&!inSheet.contains(e))return;out.push('small target '+Math.round(r.width/k)+'x'+Math.round(r.height/k)+' '+(e.getAttribute('aria-label')||e.textContent.trim()).slice(0,30))}});
+ return [...new Set(out)]};
+(async()=>{let total=0;for(const look of ['precision','almanac','daylight'])for(const dev of ['phone','laptop'])for(const w of [390,1440]){const {b,p,errs}=await L('design/widgets/'+app+'.html',{look,dev,w,dpr:1});
+  const run=async tag=>{const r=await p.evaluate(probe);if(r.length){console.log(look,dev,w,tag,r.slice(0,12).join(' | '));total+=r.length}};
+  // scroll phone frame through to check all
+  await run('board');if(dev==='phone'){await p.evaluate(()=>{const c=document.querySelector('#f .content');c.scrollTop=c.scrollHeight});await p.waitForTimeout(200);await run('board-end');await p.evaluate(()=>{document.querySelector('#f .content').scrollTop=0})}
+  for(const s of SHEETS){await p.evaluate(s=>document.querySelector('[data-act="demo|'+s+'"]').click(),s);await p.waitForTimeout(600);await run('sheet '+s);await p.evaluate(()=>{const b=document.querySelector('#f .sheet-body');if(b)b.scrollTop=b.scrollHeight});await p.waitForTimeout(150);await run('sheet-end '+s);await p.keyboard.press('Escape');await p.waitForTimeout(400)}
+  if(errs.length){console.log('JS errors',errs);total++}await b.close()}
+ console.log(app,'issues:',total)})();

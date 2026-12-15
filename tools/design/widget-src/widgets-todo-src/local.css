@@ -1,0 +1,303 @@
+/* ---------- T-202 widget page: To-Do and Up next (local to this file; candidates for the shared system are listed in the hand-off) ---------- */
+html{scroll-padding-top:88px}
+.pv{max-width:1504px;margin:0 auto;padding:0 16px 96px}
+@media (min-width:600px){.pv{padding:0 32px 96px}}
+.pv-head{padding:32px 0 16px;display:grid;gap:10px}
+.pv-head p{color:var(--color-ink-2);max-width:68ch}
+.ctl{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:8px 16px;margin:0 -16px;background:color-mix(in srgb,var(--color-bg) 92%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 1px 0 var(--color-line)}
+@media (max-width:700px){.ctl{position:static}}
+.ctl .grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl .grp>span{font-size:calc(.8125rem * var(--text-scale));color:var(--color-ink-2);font-weight:600}
+.pv-sec{padding:40px 0 8px;display:grid;gap:18px}
+.pv-sec+.pv-sec{border-top:1px solid var(--color-line)}
+.pv-sec>header{display:grid;gap:6px;max-width:72ch}
+.pv-sec>header h2{font:700 calc(1.5rem * var(--text-scale))/1.25 var(--font-display);letter-spacing:-.02em}
+[data-look="almanac"] .pv-sec>header h2,[data-look="almanac"] .pv-head h1{font-family:var(--font-serif);font-weight:400}
+.pv-sec>header p{color:var(--color-ink-2)}
+.pv-note{font-size:calc(.8125rem * var(--text-scale));line-height:1.4;color:var(--color-ink-2)}
+
+/* the device frame: phone 390 wide (narrower windows get the window's width, never a scaled-down phone), laptop 1440 scaled to fit */
+.frames{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.frame{margin:0;display:grid;gap:8px;max-width:100%}
+.frame figcaption{font-size:calc(.8125rem * var(--text-scale));color:var(--color-ink-2)}
+.frame figcaption b{color:var(--color-ink)}
+.frame-box{overflow:hidden;border-radius:44px;box-shadow:0 30px 60px -30px rgba(20,25,35,.35),0 0 0 1px var(--color-line);background:var(--color-bg);max-width:100%}
+.frame-box.lap{border-radius:18px}
+.device{position:relative;transform-origin:0 0}
+.device[data-size="compact"]{--safe-top:50px;--safe-bottom:34px}
+.device .shell{height:100%}
+.device[data-size="laptop"] .shell{height:auto;min-height:100%;overflow:visible}
+.device[data-size="laptop"] .shell-main{height:auto}
+.device[data-size="laptop"] .content{overflow:visible;padding:28px 32px 40px}
+.device[data-size="compact"] .content{padding:58px 20px 120px}
+[data-look="daylight"] .device[data-size="compact"] .content{padding-inline:14px}
+.device[data-size="compact"] .statusbar{position:relative;height:50px;padding:6px 30px 0 36px;display:flex;align-items:center;justify-content:space-between;font:600 16px/1 var(--font-sans);font-variant-numeric:tabular-nums}
+.device[data-size="compact"] .statusbar .island{position:absolute;top:11px;left:50%;width:120px;height:34px;margin-left:-60px;background:#000;border-radius:20px}
+.device[data-size="compact"] .statusbar .sb-icons{width:72px;height:14px;display:block}
+.device[data-size="laptop"] .topbar{display:none}
+.bhead{display:grid;gap:2px;padding:0 2px 14px}
+.bhead p{font:500 calc(.9375rem * var(--text-scale))/1.3333 var(--font-sans);color:var(--color-ink-2)}
+.bhead h1{font:700 calc(2rem * var(--text-scale))/1.1875 var(--font-display);letter-spacing:-.028em}
+[data-look="almanac"] .bhead h1{font:400 calc(2.875rem * var(--text-scale))/1 var(--font-serif);letter-spacing:-.015em}
+.device[data-size="laptop"] .bhead{padding-bottom:20px}
+/* laptop board: 12 columns; the sidebar from the Today mockup, simplified */
+.device[data-size="laptop"] .shell-grid{grid-template-columns:calc(var(--layout-sidebar) + 8px) minmax(0,1fr);height:auto;min-height:100%}
+.device[data-size="laptop"] .nav-side{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:16px 12px;margin:8px 0 8px 8px;position:sticky;top:8px;align-self:start;height:calc(900px - 16px)}
+.device[data-size="laptop"] .nav-side a{flex-direction:row;justify-content:flex-start;gap:12px;min-height:44px;padding:0 10px;font-size:calc(1rem * var(--text-scale));font-weight:500;color:var(--color-ink);text-decoration:none;border-radius:14px}
+.device[data-size="laptop"] .nav-side a .icon{color:var(--color-ink-2)}
+.device[data-size="laptop"] .nav-side a[data-app] .icon{color:var(--color-graphic)}
+.device[data-size="laptop"] .nav-side a[aria-current="page"]{background:var(--tab-cur-bg);color:var(--tab-cur-label,var(--color-accent-ink));font-weight:600}
+.device[data-size="laptop"] .nav-side a[aria-current="page"] .icon{color:var(--tab-cur-icon,var(--color-accent-ink))}
+.device[data-size="laptop"] .side-head{display:flex;align-items:center;gap:12px;padding:0 4px 12px}
+.device[data-size="laptop"] .side-head b{font:700 calc(1.25rem * var(--text-scale))/1.3 var(--font-display)}
+.device[data-size="laptop"] .side-label{display:block;padding:16px 10px 4px;font-size:calc(.8125rem * var(--text-scale));font-weight:600;color:var(--color-ink-2)}
+.device[data-size="laptop"] .side-add{margin:4px 0 8px;width:100%}
+.device[data-size="laptop"] .tabbar-wrap,.device[data-size="laptop"] .edge{display:none}
+.device .wgrid-wrap .wgrid.g12{--cols:12}
+.device .wgrid-wrap .wgrid.g4{--cols:4}
+
+/* sizes the laptop adds: Wide 8 x 4 and Tall 4 x 8 */
+.widget--W{--w-cols:8;--w-rows:4}
+.widget--T{--w-cols:4;--w-rows:8}
+
+/* widget header with tools: the name and count open the app; the icons open sheets */
+.whead{display:flex;align-items:center;flex:none;min-width:0}
+.whead .widget-head{flex:1;min-width:0}
+.whead .icon-btn{color:var(--color-ink-2);margin-inline-start:-2px}
+.whead .icon-btn:last-child{margin-inline-end:-10px}
+.whead .icon-btn[aria-pressed="true"]{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.widget-head .cnt{font-style:normal;font-weight:500;color:var(--color-ink-2);white-space:nowrap;flex:none}
+.widget-head .cnt.late{color:var(--color-danger)}
+[data-look] .widget-head span{flex:0 1 auto;margin-inline-end:auto}
+
+/* task rows */
+.wl{position:relative}
+.wl:has(>.tb){align-items:flex-start}
+.wl:has(>.tb)>.umk{margin-top:0}
+.wl .tb{appearance:none;border:0;background:transparent;padding:12px 0 10px;margin:0;min-height:44px;display:grid;align-content:start;text-align:start;color:inherit;cursor:pointer;font:inherit;border-radius:8px}
+.wl .tb:focus-visible{outline-offset:0}
+.wl .tb .tl{display:flex;align-items:center;gap:6px;min-width:0}
+.wl .tb .tt{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.wl .tb .tl>.icon{width:14px;height:14px;color:var(--color-accent-ink);flex:none;stroke-width:2}
+.wl .tb small{display:flex;align-items:center;gap:0;flex-wrap:wrap;color:var(--color-ink-2);font-size:calc(.8125rem * var(--text-scale));line-height:1.3846;margin-top:1px}
+.wl .tb small .icon{width:13px;height:13px;flex:none}
+.wl .tb small .due{color:var(--color-accent-ink);font-weight:500;display:inline-flex;align-items:center;gap:4px}
+.wl .tb small .late{color:var(--color-danger);font-weight:600}
+.wl .tb small .first{color:var(--color-accent-ink);font-weight:600}
+.wl .tb small .dot{color:var(--color-ink-3)}
+.wl.done .tb small{text-decoration:none}
+.wl.done .tb .tl>.icon{display:none}
+.wl .more{color:var(--color-ink-3);margin-inline-end:-10px;flex:none}
+.wl .more:hover{color:var(--color-ink-2)}
+.av-s{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font:700 13px/1 var(--font-sans);background:var(--color-person-2,#8A3A63);color:var(--color-on-person,#fff);flex:none}
+.tick.blocked>span{border-style:dashed}
+.tick .lockic{display:none}
+.wl+.wl{box-shadow:none}
+[data-look="precision"] .widget--L .wl+.wl,[data-look="precision"] .widget--W .wl+.wl,[data-look="precision"] .widget--T .wl+.wl{box-shadow:inset 0 1px 0 var(--color-line)}
+[data-look="precision"] .widget .wl+.wl:not(.xr-on).xr{box-shadow:none}
+.sbox{appearance:none;border:0;background:transparent;width:44px;height:44px;display:grid;place-items:center;flex:none;margin-inline:-10px -4px;cursor:pointer;color:var(--color-on-accent)}
+.sbox>span{width:21px;height:21px;border-radius:6px;border:1.5px solid var(--tick-stroke);display:grid;place-items:center}
+.sbox>span .icon{width:14px;height:14px;stroke-width:2.6;opacity:0}
+.sbox[aria-pressed="true"]>span{background:var(--btn-acc-bg);border-color:var(--btn-acc-bg);color:var(--btn-acc-fg)}
+.sbox[aria-pressed="true"]>span .icon{opacity:1}
+
+/* the add field with its smart-text preview */
+.addf{position:relative;display:flex;align-items:center;flex:none}
+.addf .input{padding-inline-end:48px}
+.addf .lead{position:absolute;inset-inline-start:14px;color:var(--color-accent-ink);pointer-events:none;width:18px;height:18px}
+.addf .lead+.input{padding-inline-start:40px}
+.addf .trail{position:absolute;inset-inline-end:0;color:var(--color-ink-2)}
+.parse{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;flex:none;padding:2px 0}
+.parse[hidden]{display:none!important}
+.pchip{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0 9px;border-radius:12px;background:var(--color-accent-soft);color:var(--color-accent-ink);font:600 calc(.8125rem * var(--text-scale))/1 var(--font-sans);white-space:nowrap}
+.pchip .icon{width:13px;height:13px}
+.parse .hint{font-size:calc(.8125rem * var(--text-scale));color:var(--color-ink-2);margin-inline-start:auto}
+
+/* view tabs inside a widget */
+.wtabs{display:flex;gap:0;flex:none;border-bottom:1px solid var(--color-line);margin:0 -2px}
+.wtabs [role="tab"]{appearance:none;border:0;background:none;min-height:44px;padding:0 10px;color:var(--color-ink-2);font:600 calc(.9375rem * var(--text-scale))/1.2 var(--font-sans);position:relative;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:2px}
+.wtabs [role="tab"] .icon{width:14px;height:14px;stroke-width:2}
+.wtabs [role="tab"][aria-selected="true"]{color:var(--color-accent-ink)}
+.wtabs [role="tab"][aria-selected="true"]::after{content:"";position:absolute;inset-inline:10px;bottom:-1px;height:2.5px;border-radius:2px;background:var(--color-accent-ink)}
+.fchip{display:flex;align-items:center;gap:8px;flex:none}
+.fchip .chip{min-height:36px;padding:0 6px 0 12px;gap:2px;font-size:calc(.875rem * var(--text-scale));position:relative}
+.fchip .chip::after{content:"";position:absolute;inset:-4px 0}
+.fchip .chip .icon{width:16px;height:16px}
+.wempty{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--color-ink-2);font-size:calc(.9375rem * var(--text-scale))}
+.wempty .icon{color:var(--color-graphic);width:20px;height:20px}
+.wfoot2{margin-top:auto;display:flex;align-items:center;gap:8px;flex:none;padding-top:2px}
+.wfoot2 .btn--plain{padding:0 10px;margin-inline-start:-10px;font-weight:600}
+.wfoot2 .wsub{flex:1;min-width:0}
+.glab{font:600 calc(.8125rem * var(--text-scale))/1.3846 var(--font-sans);color:var(--color-ink-2);padding:10px 0 2px;display:flex;gap:6px;flex:none}
+.glab .c{font-weight:500}
+.glab.late{color:var(--color-danger)}
+
+/* focus strip */
+.focus{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 4px 4px 12px;border-radius:16px;background:var(--color-accent-soft);flex:none}
+.focus>.icon{color:var(--color-accent-ink);width:20px;height:20px}
+.focus .ft{flex:1;min-width:0;display:grid}
+.focus .ft b{font:700 calc(1.0625rem * var(--text-scale))/1.25 var(--font-display);font-variant-numeric:tabular-nums;color:var(--color-accent-ink)}
+.focus .ft span{font-size:calc(.8125rem * var(--text-scale));color:var(--color-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.focus .icon-btn{color:var(--color-accent-ink)}
+
+/* S and M */
+.widget--S .wbig{line-height:1.15;margin-top:2px}
+.widget--S .wl .tb .tt{-webkit-line-clamp:2}
+.s-lab{font:600 calc(.8125rem * var(--text-scale))/1.3846 var(--font-sans);color:var(--color-accent-ink)}
+.s-ttl{appearance:none;border:0;background:none;padding:0;text-align:start;cursor:pointer;color:var(--color-ink);font:700 calc(1.25rem * var(--text-scale))/1.25 var(--font-display);letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:44px}
+[data-look="almanac"] .s-ttl{font:400 calc(1.375rem * var(--text-scale))/1.2 var(--font-serif)}
+.widget-body>.s-app.xr-on{display:flex!important}.s-app{align-items:center;gap:4px}
+.s-app .icon{width:14px;height:14px;color:var(--color-graphic)}
+
+/* Up next rows: the app's mark, or the action circle in the app's colour */
+.umk{width:44px;height:44px;display:grid;place-items:center;flex:none;margin-inline:-10px -4px;color:var(--color-graphic)}
+.umk .icon{width:20px;height:20px}
+.un .tb small .ap{display:inline-flex;align-items:center;gap:3px}
+.un .tb small .now{color:var(--color-accent-ink);font-weight:600}
+
+/* Wide and Tall */
+.wcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;flex:1;min-height:0}
+.wcol{display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden}
+.wcol+.wcol{box-shadow:-14px 0 0 -13px var(--color-line)}
+.widget--T .widget-body{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-inline:-6px;padding-inline:6px}
+.selbar{position:sticky;bottom:0;display:grid;gap:8px;padding:10px 0 2px;background:var(--color-surface);box-shadow:0 -1px 0 var(--color-line);margin-top:auto;flex:none}
+.selbar .r1{display:flex;align-items:center;gap:4px}
+.selbar .r1 b{flex:1;font-weight:600}
+.selbar .r2{display:flex;gap:6px}
+.selbar .r2 .btn{flex:1;padding:0 8px}
+
+/* menus: a solid card next to the control that opened it */
+.mscrim{position:absolute;inset:0;z-index:45}
+.menu{position:absolute;z-index:46;min-width:232px;max-width:300px;padding:6px;border-radius:18px;background:var(--color-surface);box-shadow:var(--look-raised-shadow,0 12px 40px -12px rgba(0,0,0,.3)),0 0 0 1px var(--color-line);display:grid;animation:menu-in .18s cubic-bezier(.2,.9,.3,1)}
+@keyframes menu-in{from{opacity:0;transform:scale(.96) translateY(-4px)}}
+.menu .mh{padding:8px 12px 6px;font:600 calc(.8125rem * var(--text-scale))/1.3846 var(--font-sans);color:var(--color-ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu button{appearance:none;border:0;background:transparent;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:var(--color-ink);font:400 calc(1rem * var(--text-scale))/1.25 var(--font-sans);cursor:pointer;text-align:start;width:100%}
+.menu button>span{flex:1}
+.menu button small{color:var(--color-ink-2);font-size:calc(.8125rem * var(--text-scale))}
+.menu button .icon{color:var(--color-ink-2);width:20px;height:20px}
+.menu button:hover,.menu button:focus-visible{background:var(--color-fill)}
+.menu button.danger,.menu button.danger .icon{color:var(--color-danger)}
+.menu button[aria-checked="true"]{font-weight:600}
+.menu button[aria-checked="true"] .ck{color:var(--color-accent-ink)}
+.menu button .ck{visibility:hidden}
+.menu button[aria-checked="true"] .ck{visibility:visible}
+.menu hr{border:0;border-top:1px solid var(--color-line);margin:4px 8px}
+
+/* sheets: slide up from the widget, grabber, drag down or tap outside to close; Today stays underneath */
+.shell>.sheet--bottom.wsheet{max-height:calc(100% - 124px);overflow:hidden;display:flex;flex-direction:column;animation:sheet-up .42s cubic-bezier(.2,.95,.25,1)!important;transform-origin:50% 100%;touch-action:none}
+.device[data-size="laptop"] .shell>.sheet--bottom.wsheet{left:50%;right:auto;width:600px;margin-left:-300px;bottom:16px;max-height:780px}
+@keyframes sheet-up{from{transform:translateY(105%)}}
+.wsheet.dragging{transition:none;animation:none!important}
+.wsheet.settle{transition:transform .3s cubic-bezier(.2,.95,.25,1)}
+.wsheet .sheet-grab{margin:8px auto 2px;cursor:grab}
+.wsheet .sheet-head{padding:4px 8px 6px 20px;cursor:grab;min-height:52px}
+.wsheet .sheet-head h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wsheet .sheet-head .btn--plain{margin-inline-end:4px}
+.wsheet .sheet-body{flex:1;min-height:0;overscroll-behavior:contain;touch-action:pan-y;padding:4px 20px 20px;gap:18px;align-content:start}
+.wsheet .sheet-foot{border-top:1px solid var(--color-line);padding:12px 20px 16px}
+.device[data-size="compact"] .wsheet .sheet-foot{padding-bottom:max(16px,calc(var(--safe-bottom) - 8px))}
+.frame-scrim{animation:fade-in .25s ease}
+@keyframes fade-in{from{opacity:0}}
+.sg{display:grid;gap:8px;min-width:0}
+.sg-h{font:600 calc(.9375rem * var(--text-scale))/1.3333 var(--font-sans);color:var(--color-ink);display:flex;align-items:center;gap:8px}
+.sg-h .c{color:var(--color-ink-2);font-weight:500}
+.sg-h .grow{flex:1}
+.sg .chips{gap:8px}
+.sg .seg{width:100%}
+.sg .seg button{flex:1;padding:0 8px}
+.sg .wl{font-size:calc(1rem * var(--text-scale))}
+.sg .inlist{display:grid;border-radius:16px;background:var(--color-fill);padding:0 12px 0 16px}
+.sg .inlist>.wl+.wl{box-shadow:inset 0 1px 0 var(--color-line)}
+.sg .inlist .wl .tb small{font-size:calc(.8125rem * var(--text-scale))}
+.sg .inlist .icon-btn{margin-inline-end:-8px}
+.sg textarea.input{min-height:96px;padding-top:12px;padding-bottom:12px;resize:vertical;line-height:1.4}
+.ttl-in{font:600 calc(1.25rem * var(--text-scale))/1.3 var(--font-display)!important;letter-spacing:-.01em}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{flex:1 1 140px}
+.share{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 4px 4px 14px;border-radius:16px;background:var(--color-fill)}
+.share>span{flex:1;min-width:0;display:grid}
+.share small{color:var(--color-ink-2);font-size:calc(.8125rem * var(--text-scale))}
+.btn--del{background:transparent!important;box-shadow:none!important;color:var(--color-danger)!important;padding:0 12px!important}
+.btn--del .icon{color:var(--color-danger)}
+.sheet-foot .btn--del{flex:none}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px 0;margin-inline:-6px}
+.cal .dow{text-align:center;font:600 calc(.8125rem * var(--text-scale))/1.3846 var(--font-sans);color:var(--color-ink-2);padding-bottom:2px}
+.cal button{appearance:none;border:0;background:transparent;min-height:44px;border-radius:22px;font:500 calc(1rem * var(--text-scale))/1 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--color-ink);cursor:pointer;display:grid;place-items:center;gap:0}
+.cal button small{display:block;font-size:13px;font-weight:600;color:var(--color-ink-2);line-height:1}
+.cal button:hover{background:var(--color-fill)}
+.cal button.today{color:var(--color-accent-ink);font-weight:700}
+.cal button[aria-pressed="true"]{background:var(--btn-acc-bg);color:var(--btn-acc-fg)}
+.cal button[aria-pressed="true"] small{color:var(--btn-acc-fg)}
+.cal button:disabled{color:var(--color-ink-3);cursor:default;background:transparent}
+[data-look="almanac"] .cal button{font-family:var(--font-serif);font-size:calc(1.125rem * var(--text-scale));font-weight:400}
+.tpl{display:grid;gap:10px;padding:14px 14px 14px 16px;border-radius:18px;background:var(--color-fill)}
+.tpl .tr1{display:flex;align-items:center;gap:12px}
+.tpl .tr1>span{flex:1;display:grid;min-width:0}
+.tpl .tr1 b{font-weight:600}
+.tpl .tr1 small{color:var(--color-ink-2);font-size:calc(.8125rem * var(--text-scale))}
+.tpl ul{list-style:none;padding:0;margin:0;display:grid;gap:2px;font-size:calc(.9375rem * var(--text-scale));color:var(--color-ink-2)}
+.tpl li{display:flex;gap:8px;align-items:center}
+.tpl li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--color-graphic);flex:none}
+.toggle-row{padding:0 4px 0 0}
+.toggle-row>span{display:flex;align-items:center;gap:12px}
+.toggle-row>span .icon{color:var(--color-graphic)}
+.srch .input-wrap .lead{inset-inline-start:14px}
+
+/* toasts live inside the device, above the tab bar */
+.tlayer{position:absolute;inset-inline:12px;bottom:100px;z-index:60;display:grid;justify-items:center;pointer-events:none}
+.device[data-size="laptop"] .tlayer{bottom:28px}
+/* phone: the toast floats above the page dots, so they stay tappable while it shows */
+.device[data-size="compact"] .tlayer{bottom:132px}
+.tlayer .toast{pointer-events:auto;max-width:440px;width:100%;animation:toast-in .25s cubic-bezier(.2,.9,.3,1)}
+.tlayer .toast .icon{flex:none}
+.tlayer .toast span{overflow:hidden;text-overflow:ellipsis}
+.shell[data-overlay] .tab-add{opacity:0;transform:scale(.6)}
+
+/* the launcher and the core-jobs table */
+.launch{display:flex;flex-wrap:wrap;gap:8px}
+.launch .chip .icon{width:18px;height:18px;color:var(--color-graphic)}
+.jobs{width:100%;border-collapse:separate;border-spacing:0;background:var(--color-surface);border-radius:var(--look-card-radius,20px);overflow:hidden;box-shadow:var(--look-card-shadow);border:var(--look-card-border);font-size:calc(.9375rem * var(--text-scale))}
+[data-look="precision"] .jobs{border:1px solid var(--color-line);box-shadow:none}
+.jobs th,.jobs td{text-align:start;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--color-line)}
+.jobs tr:last-child td{border-bottom:0}
+.jobs th{font-size:calc(.8125rem * var(--text-scale));color:var(--color-ink-2);font-weight:600;background:var(--color-fill)}
+.jobs td:first-child{color:var(--color-ink-2);font-variant-numeric:tabular-nums;width:2.5em}
+.jobs td.n{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.tbl-wrap{overflow-x:auto;border-radius:20px}
+@media (max-width:640px){.jobs thead{display:none}.jobs,.jobs tbody,.jobs tr,.jobs td{display:block;width:100%}.jobs tr{padding:10px 0;border-bottom:1px solid var(--color-line)}.jobs td{border:0;padding:2px 14px}.jobs td:first-child{width:auto}.jobs td.n::before{content:"Taps from Today: ";font-weight:500;color:var(--color-ink-2)}}
+.sum{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:calc(.9375rem * var(--text-scale))}
+.sum b{font:700 calc(1.5rem * var(--text-scale))/1.2 var(--font-display);display:block}
+[data-look="almanac"] .sum b{font-family:var(--font-serif);font-weight:400}
+.sum span{color:var(--color-ink-2)}
+
+.wl .tb small .pi{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.widget--T .widget-body{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent);padding-bottom:20px}
+.widget--T .widget-body:has(.selbar){-webkit-mask-image:none;mask-image:none;padding-bottom:0}
+.device[data-size="compact"] .topbar:not(.is-scrolled){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+/* a toast never covers a menu or a sheet's controls: menus sit above it; with a sheet open it moves to the top */
+.mscrim{z-index:61}.menu{z-index:62}
+.shell[data-overlay] .tlayer{bottom:auto;top:58px}
+.device[data-size="laptop"] .shell[data-overlay] .tlayer{top:16px}
+.wl .tb small .pi .pi{display:contents}
+.wl .tb small>.pi>.dot{margin-inline:4px}
+.wl .tb small .dot{margin-inline:4px}
+.wl .tb small>.pi>.dot{margin-inline:4px}
+/* Up next: the action circle carries the colour of the app the item comes from */
+.un .tick>span{border-color:color-mix(in srgb,var(--color-graphic) 70%,var(--tick-stroke))}
+/* ---------- phone: Today as pages (copied from design/today-mockup.html): one screen each, swipe sideways, dots above the tab bar; nothing sits under the tab bar at rest ---------- */
+.device[data-size="compact"] .content.content--paged{overflow:hidden;padding-bottom:0;--tp-pad:20px}
+[data-look="daylight"] .device[data-size="compact"] .content.content--paged{--tp-pad:14px}
+.tpages{display:flex;height:100%;margin-inline:calc(-1 * var(--tp-pad,0px));overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;outline:0}
+.tpages.tp-dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.tpage{flex:0 0 100%;min-width:0;height:100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;padding:0 var(--tp-pad,0px) var(--tp-bottom,138px)}
+.tpage>.wgrid-wrap{flex:none}
+.tp-dots{position:absolute;left:0;right:0;bottom:84px;z-index:var(--z-nav);display:flex;justify-content:center;pointer-events:none}
+.tp-dot{pointer-events:auto;appearance:none;border:0;background:transparent;width:44px;height:44px;padding:0;display:grid;place-items:center;cursor:pointer}
+.tp-dot span{width:8px;height:8px;border-radius:50%;background:var(--color-ink);opacity:.32;transition:opacity .2s}
+.tp-dot[aria-current="true"] span{opacity:1}
+.tp-dot:focus-visible{outline:2px solid var(--color-focus);outline-offset:-6px;border-radius:12px}
+/* ---------- laptop: sheets come in from the side, full height, as in design/today-mockup.html (no grabber; tap outside, × or Esc closes) ---------- */
+.device[data-size="laptop"] .shell>.sheet--side.wsheet{top:var(--layout-sheet-inset,8px);bottom:var(--layout-sheet-inset,8px);right:var(--layout-sheet-inset,8px);left:auto;width:var(--layout-sheet-side,420px);height:auto;max-height:none;margin:0;overflow:hidden;display:flex;flex-direction:column;border-radius:var(--radius-sheet);animation:sheet-side .38s cubic-bezier(.2,.95,.25,1)}
+@keyframes sheet-side{from{transform:translateX(calc(100% + 16px))}}
+.wsheet.sheet--side .sheet-head{cursor:auto;padding-top:14px;min-height:60px}
+.wsheet.sheet--side .sheet-body{flex:1;min-height:0;overflow:auto}

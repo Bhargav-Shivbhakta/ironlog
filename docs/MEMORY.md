@@ -73,3 +73,15 @@ move anything decided into DECISIONS.md.
 - 2026-12-13 (later): Phase 0 pushed (security, legal, features, checks, perf). Dead links diet-habits.js/ink.js removed (never existed), v121. Owner decided household sharing (per-kind Not shared / Can view / Can view and edit, default all shared, Cook together direct, budget by choice). Data model went through 7 revisions; rev 7 verified PASS (rules tests written, not run: T-115). Open: D-OWN-5..7, AI plan (Haiku + laptop fallback + Claude connector; drop Gemini? — owner to confirm; Max plan includes $100/mo API credit), owner Firebase console steps, personal data out of code (T-014).
 
 - Roles (2026-12-14): Bhargav = CEO, Claude = CTO (runs the team). Call him the CEO, not "owner".
+
+## PAUSED 2026-12-14 22:20 (CEO asked to save and pause before the usage limit)
+
+Step 3 (Design). Every agent stopped; everything committed. To resume, re-start these from where the SIGNOFF.md lines leave off:
+- **Design lead** (shared files: tokens, looks.css, preview.html, today-mockup.html): was doing (1) buttons: invisible "Start" (white on cream), new `tools/test/buttons.js` (exists, unverified), fix all buttons in every look/state; then (2) paged phone Today (swipe pages, page dots, hidden scrollbars, "Today pages" toggle; `tools/test/today-pages.js` exists). Then: shared-component integration (Wide/Tall classes, job sheet, toast standard 7 s with Undo + pause on hover/touch/focus + never covers sheet buttons, fit rows, popover, widget header tools, Daylight sky token, extra icons), Daylight sheets opaque, Daylight S/M cell height.
+- **16 widget pages** `design/widgets/<app>.html` (100% of core jobs each, docs/design-system/core-jobs.md). Review status (SIGNOFF.md):
+  - SHIP-READY, polish pending: Training (polish was mid-way: Large set-row spacing, Tall goal numbers, Wide evening duplicate list, toast over full sheet, re-test Medium Floor mode Larger text), Calendar (polish not started: "N more", Daylight M gap, Wide free space, clash sample), Grocery + Cook (polish: Grocery L Daylight one row, Tall chips fade, Cook plate number margin with Larger text, "tap" wording on laptop), Notes (done; Daylight S/M gap is a shared item), Skin + Pledge (done), Clock (done; re-review of round-2 polish not finished).
+  - Photos: round-2 fixes done by builder, re-review not finished.
+  - Review not finished: Diet (reviewer confirmed laptop side sheet matches; other items: "Ate it" under tab bar, Habits placeholder label), Budget + Water (24-hour time, laptop sheets, Larger text, gap), To-Do + Up next (Daylight focus labels under tab bar, real-size targets), Schedule + Chores (toast standard, Wide hidden items + Larger text height, "…" truncation).
+- Then: one page that gathers all widgets for the CEO; integrate widgets into today-mockup.html; Step 3 remaining: onboarding mockup (theme pick), push-reminder design.
+- Sources and test scripts saved in tools/design/widget-src/. Coverage page: docs/design-system/widget-coverage.html.
+- Open CEO questions: prices per app/bundle, Firebase console steps, Diet Habits tab contents, F-3 simplifications in today.md, Almanac Edit button.

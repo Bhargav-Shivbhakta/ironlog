@@ -1,0 +1,4 @@
+const srv=require('/home/claude/ironlog/tools/test/srv.js');
+(async()=>{for(const [dev,look] of [['laptop','daylight'],['phone','daylight'],['phone','almanac'],['laptop','almanac']]){for(const t of ['morning','midday','evening']){const {b,p}=await srv({page:'design/widgets/diet.html?look='+look+'&time='+t+(dev==='laptop'?'&dev=laptop':''),viewport:{width:dev==='phone'?390:1440,height:900},wait:1200});
+console.log(dev,look,t,await p.evaluate(()=>[...document.querySelectorAll('#grid .widget')].filter(w=>w.scrollHeight>w.clientHeight+1).map(w=>w.getAttribute('aria-label')+' '+w.scrollHeight+'/'+w.clientHeight)));
+console.log('  tiny',await p.evaluate(()=>[...document.querySelectorAll('#grid button,#grid a')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.width<43.5||r.height<43.5)}).map(e=>(e.getAttribute('aria-label')||e.textContent).slice(0,25))));await b.close()}}})();
