@@ -348,7 +348,7 @@ def looks_css():
         sh, sp, bt, tb, tk = (get(f'look.{lk}.{x}') for x in ('shape', 'shadow', 'button', 'tabbar', 'tick'))
         for th in ('light', 'dark'):
             c = look_theme(lk, th)
-            b = [f'color-scheme: {th};']
+            b = [f'color-scheme: only {th};']  # 'only' opts out of browser auto-dark (Chrome Android, Samsung), which re-colours fills but not labels
             for k in ('bg', 'surface', 'raised', 'fill', 'sec', 'deep', 'ink', 'ink-2', 'ink-3', 'line', 'line-strong',
                       'track', 'focus', 'toast', 'on-toast', 'success', 'success-soft', 'danger', 'danger-soft',
                       'info', 'info-soft', 'warning', 'warning-soft', 'person-1', 'person-2'):
@@ -485,7 +485,7 @@ def build_css():
         return ' '.join(f'--app-{key}-{part}: {v};' for part, v in colours.items())
 
     def theme_block(th):
-        b = [f'color-scheme: {th};']
+        b = [f'color-scheme: only {th};']  # 'only' opts out of browser auto-dark (Chrome Android, Samsung), which re-colours fills but not labels
         for k, v in items(get('color.theme.' + th)):
             b.append(f'--color-{k}: {val(v)};')
         for k, v in items(get('shadow.' + th)):

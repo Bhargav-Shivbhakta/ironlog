@@ -2,6 +2,7 @@
 <html lang="en" data-app="today" data-theme="light" data-size="large" data-look="precision">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Home Hub design system: preview for approval</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -164,7 +165,7 @@
   --widget-L-rows: 4;
 }
 :root, [data-theme="light"] {
-  color-scheme: light;
+  color-scheme: only light;
   --color-bg: #F2F2F7;
   --color-surface: #FFFFFF;
   --color-raised: #FFFFFF;
@@ -207,7 +208,7 @@
   --app-clock-accent: #00C0E8; --app-clock-graphic: #0098B8; --app-clock-on-accent: #000000; --app-clock-ink: #0076A4; --app-clock-soft: #E0F7FC; --app-clock-button: #00C0E8; --app-clock-on-button: #000000; --app-clock-hover: #1AC6EA; --app-clock-pressed: #2ECBEC;
 }
 [data-theme="dark"] {
-  color-scheme: dark;
+  color-scheme: only dark;
   --color-bg: #000000;
   --color-surface: #1C1C1E;
   --color-raised: #3A3A3C;
@@ -397,7 +398,7 @@
 [data-transparency="reduce"], [data-transparency="reduce"] [data-theme], [data-transparency="reduce"] [data-size] { --glass-tint: 100%; --glass-filter: none; }
 /* looks: Quiet precision (default), Almanac, Daylight. data-look on <html>; Training dark inside each. */
 [data-look="precision"], [data-look="precision"] [data-theme="light"] {
-  color-scheme: light;
+  color-scheme: only light;
   --color-bg: #FFFFFF;
   --color-surface: #FFFFFF;
   --color-raised: #FFFFFF;
@@ -474,7 +475,7 @@
   --tick-check: #FFFFFF;
 }
 [data-look="precision"] [data-theme="dark"], [data-look="precision"][data-theme="dark"] {
-  color-scheme: dark;
+  color-scheme: only dark;
   --color-bg: #0E0F10;
   --color-surface: #17181A;
   --color-raised: #202124;
@@ -575,7 +576,7 @@
   --app-clock-accent: #15709A; --app-clock-graphic: #15709A;
 }
 [data-look="almanac"], [data-look="almanac"] [data-theme="light"] {
-  color-scheme: light;
+  color-scheme: only light;
   --color-bg: #F1EBE0;
   --color-surface: #FFFCF6;
   --color-raised: #FFFCF6;
@@ -653,7 +654,7 @@
   --tick-check: var(--color-ink);
 }
 [data-look="almanac"] [data-theme="dark"], [data-look="almanac"][data-theme="dark"] {
-  color-scheme: dark;
+  color-scheme: only dark;
   --color-bg: #1A1815;
   --color-surface: #242119;
   --color-raised: #2D2A22;
@@ -754,7 +755,7 @@
   --app-clock-accent: #236C8B; --app-clock-graphic: #236C8B;
 }
 [data-look="daylight"], [data-look="daylight"] [data-theme="light"] {
-  color-scheme: light;
+  color-scheme: only light;
   --color-bg: #F2F3F7;
   --color-surface: #FFFFFF;
   --color-raised: #FFFFFF;
@@ -831,7 +832,7 @@
   --tick-check: #FFFFFF;
 }
 [data-look="daylight"] [data-theme="dark"], [data-look="daylight"][data-theme="dark"] {
-  color-scheme: dark;
+  color-scheme: only dark;
   --color-bg: #060806;
   --color-surface: #111A0E;
   --color-raised: #18231A;
