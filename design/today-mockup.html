@@ -451,7 +451,7 @@
   --shadow-1: var(--look-card-shadow);
   --tick-radius: 50%;
 }
-[data-look="precision"], [data-look="precision"] [data-app], [data-look="precision"] [data-theme="light"] {
+[data-look="precision"], [data-look="precision"] [data-app], [data-look="precision"] [data-theme="light"], [data-look="precision"] [data-theme="light"] [data-app], [data-look="precision"][data-theme="dark"] [data-theme="light"], [data-look="precision"][data-theme="dark"] [data-theme="light"] [data-app] {
   --btn-pri-bg: var(--color-accent-ink);
   --btn-pri-fg: #FFFFFF;
   --btn-on-accent: #FFFFFF;
@@ -472,6 +472,26 @@
   --tick-done-fill: var(--color-graphic);
   --tick-done-stroke: var(--color-graphic);
   --tick-check: #FFFFFF;
+  --btn-pri-hover: color-mix(in srgb, var(--btn-pri-bg), #000000 10%);
+  --btn-pri-press: color-mix(in srgb, var(--btn-pri-bg), #000000 18%);
+  --btn-acc-bg: var(--color-accent-ink);
+  --btn-acc-fg: #FFFFFF;
+  --btn-acc-hover: color-mix(in srgb, var(--btn-acc-bg), #000000 10%);
+  --btn-acc-press: color-mix(in srgb, var(--btn-acc-bg), #000000 18%);
+  --btn-sec-hover: color-mix(in srgb, var(--color-ink) 8%, var(--btn-sec-bg));
+  --btn-sec-press: color-mix(in srgb, var(--color-ink) 14%, var(--btn-sec-bg));
+  --btn-tint-bg: var(--color-accent-soft);
+  --btn-tint-fg: var(--color-accent-ink);
+  --btn-dgr-bg: var(--color-danger);
+  --btn-dgr-fg: var(--color-on-danger);
+  --btn-dgr-hover: color-mix(in srgb, var(--btn-dgr-bg), #000000 10%);
+  --btn-dgr-press: color-mix(in srgb, var(--btn-dgr-bg), #000000 18%);
+  --btn-dis-bg: var(--color-fill);
+  --btn-dis-fg: var(--color-ink-2);
+  --chip-ring: none;
+  --chip-on-bg: color-mix(in srgb, var(--color-accent-ink) 11%, var(--color-surface));
+  --chip-on-fg: color-mix(in srgb, var(--color-accent-ink), #000 18%);
+  --chip-on-ring: inset 0 0 0 1.5px var(--color-accent-ink);
 }
 [data-look="precision"] [data-theme="dark"], [data-look="precision"][data-theme="dark"] {
   color-scheme: only dark;
@@ -512,7 +532,7 @@
   --app-calendar-accent: #5B50E8; --app-calendar-graphic: #6B62EA; --app-calendar-on-accent: #000000; --app-calendar-ink: #8981EE; --app-calendar-soft: #22213B; --app-calendar-button: #8981EE; --app-calendar-on-button: #000000; --app-calendar-hover: #958EF0; --app-calendar-pressed: #9E98F1;
   --app-clock-accent: #1A8CC0; --app-clock-graphic: #1A8CC0; --app-clock-on-accent: #000000; --app-clock-ink: #359AC8; --app-clock-soft: #172B35; --app-clock-button: #359AC8; --app-clock-on-button: #000000; --app-clock-hover: #49A4CE; --app-clock-pressed: #59ACD2;
 }
-[data-look="precision"] [data-theme="dark"], [data-look="precision"][data-theme="dark"], [data-look="precision"] [data-theme="dark"] [data-app] {
+[data-look="precision"] [data-theme="dark"], [data-look="precision"][data-theme="dark"], [data-look="precision"] [data-theme="dark"] [data-app], [data-look="precision"][data-theme="dark"] [data-app] {
   --btn-pri-bg: var(--color-button);
   --btn-pri-fg: var(--color-on-button);
   --btn-on-accent: var(--color-on-button);
@@ -535,6 +555,26 @@
   --look-card-shadow: 0 0 0 1px var(--color-line);
   --look-card-border: 0;
   --shadow-1: var(--look-card-shadow);
+  --btn-pri-hover: color-mix(in srgb, var(--btn-pri-bg), #FFFFFF 10%);
+  --btn-pri-press: color-mix(in srgb, var(--btn-pri-bg), #FFFFFF 18%);
+  --btn-acc-bg: var(--color-button);
+  --btn-acc-fg: var(--color-on-button);
+  --btn-acc-hover: color-mix(in srgb, var(--btn-acc-bg), #FFFFFF 10%);
+  --btn-acc-press: color-mix(in srgb, var(--btn-acc-bg), #FFFFFF 18%);
+  --btn-sec-hover: color-mix(in srgb, var(--color-ink) 8%, var(--btn-sec-bg));
+  --btn-sec-press: color-mix(in srgb, var(--color-ink) 14%, var(--btn-sec-bg));
+  --btn-tint-bg: var(--color-accent-soft);
+  --btn-tint-fg: var(--color-accent-ink);
+  --btn-dgr-bg: var(--color-danger);
+  --btn-dgr-fg: var(--color-on-danger);
+  --btn-dgr-hover: color-mix(in srgb, var(--btn-dgr-bg), #FFFFFF 10%);
+  --btn-dgr-press: color-mix(in srgb, var(--btn-dgr-bg), #FFFFFF 18%);
+  --btn-dis-bg: var(--color-fill);
+  --btn-dis-fg: var(--color-ink-2);
+  --chip-ring: none;
+  --chip-on-bg: color-mix(in srgb, var(--color-accent-ink) 16%, var(--color-surface));
+  --chip-on-fg: var(--color-accent-ink);
+  --chip-on-ring: inset 0 0 0 1.5px var(--color-accent-ink);
 }
 @media (prefers-contrast: more) {
   [data-look="precision"], [data-look="precision"] [data-theme="light"] {
@@ -630,9 +670,9 @@
   --shadow-1: var(--look-card-shadow);
   --tick-radius: 6px;
 }
-[data-look="almanac"], [data-look="almanac"] [data-app], [data-look="almanac"] [data-theme="light"] {
+[data-look="almanac"], [data-look="almanac"] [data-app], [data-look="almanac"] [data-theme="light"], [data-look="almanac"] [data-theme="light"] [data-app], [data-look="almanac"][data-theme="dark"] [data-theme="light"], [data-look="almanac"][data-theme="dark"] [data-theme="light"] [data-app] {
   --btn-pri-bg: var(--color-ink);
-  --btn-pri-fg: #FFFCF6;
+  --btn-pri-fg: var(--color-surface);
   --btn-on-accent: #FFFFFF;
   --btn-sec-bg: transparent;
   --btn-sec-fg: var(--color-ink);
@@ -651,6 +691,26 @@
   --tick-done-fill: #EFE5D3;
   --tick-done-stroke: #8E8576;
   --tick-check: var(--color-ink);
+  --btn-pri-hover: color-mix(in srgb, var(--btn-pri-bg), #000000 10%);
+  --btn-pri-press: color-mix(in srgb, var(--btn-pri-bg), #000000 18%);
+  --btn-acc-bg: var(--color-accent-ink);
+  --btn-acc-fg: #FFFFFF;
+  --btn-acc-hover: color-mix(in srgb, var(--btn-acc-bg), #000000 10%);
+  --btn-acc-press: color-mix(in srgb, var(--btn-acc-bg), #000000 18%);
+  --btn-sec-hover: color-mix(in srgb, var(--color-ink) 8%, var(--btn-sec-bg));
+  --btn-sec-press: color-mix(in srgb, var(--color-ink) 14%, var(--btn-sec-bg));
+  --btn-tint-bg: var(--color-accent-soft);
+  --btn-tint-fg: var(--color-accent-ink);
+  --btn-dgr-bg: var(--color-danger);
+  --btn-dgr-fg: var(--color-on-danger);
+  --btn-dgr-hover: color-mix(in srgb, var(--btn-dgr-bg), #000000 10%);
+  --btn-dgr-press: color-mix(in srgb, var(--btn-dgr-bg), #000000 18%);
+  --btn-dis-bg: var(--color-fill);
+  --btn-dis-fg: var(--color-ink-2);
+  --chip-ring: inset 0 0 0 1.5px #C2B39A;
+  --chip-on-bg: var(--color-ink);
+  --chip-on-fg: var(--color-surface);
+  --chip-on-ring: none;
 }
 [data-look="almanac"] [data-theme="dark"], [data-look="almanac"][data-theme="dark"] {
   color-scheme: only dark;
@@ -659,6 +719,7 @@
   --color-raised: #2D2A22;
   --color-fill: #2D2A22;
   --color-sec: #2D2A22;
+  --color-deep: #2E2920;
   --color-ink: #F3EEE4;
   --color-ink-2: #BDB4A6;
   --color-ink-3: #A39A8C;
@@ -691,7 +752,7 @@
   --app-calendar-accent: #5446C2; --app-calendar-graphic: #7A6FCF; --app-calendar-on-accent: #000000; --app-calendar-ink: #9289D8; --app-calendar-soft: #2C2734; --app-calendar-button: #9289D8; --app-calendar-on-button: #000000; --app-calendar-hover: #9D95DC; --app-calendar-pressed: #A69EDF;
   --app-clock-accent: #2A80A6; --app-clock-graphic: #3385AA; --app-clock-on-accent: #000000; --app-clock-ink: #5D9EBB; --app-clock-soft: #253030; --app-clock-button: #5D9EBB; --app-clock-on-button: #000000; --app-clock-hover: #6DA8C2; --app-clock-pressed: #7AAFC7;
 }
-[data-look="almanac"] [data-theme="dark"], [data-look="almanac"][data-theme="dark"], [data-look="almanac"] [data-theme="dark"] [data-app] {
+[data-look="almanac"] [data-theme="dark"], [data-look="almanac"][data-theme="dark"], [data-look="almanac"] [data-theme="dark"] [data-app], [data-look="almanac"][data-theme="dark"] [data-app] {
   --btn-pri-bg: var(--color-button);
   --btn-pri-fg: var(--color-on-button);
   --btn-on-accent: var(--color-on-button);
@@ -714,6 +775,26 @@
   --look-card-shadow: 0 0 0 1px var(--color-line);
   --look-card-border: 0;
   --shadow-1: var(--look-card-shadow);
+  --btn-pri-hover: color-mix(in srgb, var(--btn-pri-bg), #FFFFFF 10%);
+  --btn-pri-press: color-mix(in srgb, var(--btn-pri-bg), #FFFFFF 18%);
+  --btn-acc-bg: var(--color-button);
+  --btn-acc-fg: var(--color-on-button);
+  --btn-acc-hover: color-mix(in srgb, var(--btn-acc-bg), #FFFFFF 10%);
+  --btn-acc-press: color-mix(in srgb, var(--btn-acc-bg), #FFFFFF 18%);
+  --btn-sec-hover: color-mix(in srgb, var(--color-ink) 8%, var(--btn-sec-bg));
+  --btn-sec-press: color-mix(in srgb, var(--color-ink) 14%, var(--btn-sec-bg));
+  --btn-tint-bg: var(--color-accent-soft);
+  --btn-tint-fg: var(--color-accent-ink);
+  --btn-dgr-bg: var(--color-danger);
+  --btn-dgr-fg: var(--color-on-danger);
+  --btn-dgr-hover: color-mix(in srgb, var(--btn-dgr-bg), #FFFFFF 10%);
+  --btn-dgr-press: color-mix(in srgb, var(--btn-dgr-bg), #FFFFFF 18%);
+  --btn-dis-bg: var(--color-fill);
+  --btn-dis-fg: var(--color-ink-2);
+  --chip-ring: inset 0 0 0 1.5px var(--color-line-strong);
+  --chip-on-bg: var(--color-ink);
+  --chip-on-fg: var(--color-surface);
+  --chip-on-ring: none;
 }
 @media (prefers-contrast: more) {
   [data-look="almanac"], [data-look="almanac"] [data-theme="light"] {
@@ -808,7 +889,7 @@
   --shadow-1: var(--look-card-shadow);
   --tick-radius: 50%;
 }
-[data-look="daylight"], [data-look="daylight"] [data-app], [data-look="daylight"] [data-theme="light"] {
+[data-look="daylight"], [data-look="daylight"] [data-app], [data-look="daylight"] [data-theme="light"], [data-look="daylight"] [data-theme="light"] [data-app], [data-look="daylight"][data-theme="dark"] [data-theme="light"], [data-look="daylight"][data-theme="dark"] [data-theme="light"] [data-app] {
   --btn-pri-bg: var(--color-accent-ink);
   --btn-pri-fg: #FFFFFF;
   --btn-on-accent: #FFFFFF;
@@ -829,6 +910,26 @@
   --tick-done-fill: var(--color-graphic);
   --tick-done-stroke: var(--color-graphic);
   --tick-check: #FFFFFF;
+  --btn-pri-hover: color-mix(in srgb, var(--btn-pri-bg), #000000 10%);
+  --btn-pri-press: color-mix(in srgb, var(--btn-pri-bg), #000000 18%);
+  --btn-acc-bg: var(--color-accent-ink);
+  --btn-acc-fg: #FFFFFF;
+  --btn-acc-hover: color-mix(in srgb, var(--btn-acc-bg), #000000 10%);
+  --btn-acc-press: color-mix(in srgb, var(--btn-acc-bg), #000000 18%);
+  --btn-sec-hover: color-mix(in srgb, var(--color-ink) 8%, var(--btn-sec-bg));
+  --btn-sec-press: color-mix(in srgb, var(--color-ink) 14%, var(--btn-sec-bg));
+  --btn-tint-bg: var(--color-accent-soft);
+  --btn-tint-fg: var(--color-accent-ink);
+  --btn-dgr-bg: var(--color-danger);
+  --btn-dgr-fg: var(--color-on-danger);
+  --btn-dgr-hover: color-mix(in srgb, var(--btn-dgr-bg), #000000 10%);
+  --btn-dgr-press: color-mix(in srgb, var(--btn-dgr-bg), #000000 18%);
+  --btn-dis-bg: var(--color-fill);
+  --btn-dis-fg: var(--color-ink-2);
+  --chip-ring: none;
+  --chip-on-bg: var(--color-accent-ink);
+  --chip-on-fg: #FFFFFF;
+  --chip-on-ring: none;
 }
 [data-look="daylight"] [data-theme="dark"], [data-look="daylight"][data-theme="dark"] {
   color-scheme: only dark;
@@ -869,7 +970,7 @@
   --app-calendar-accent: #7A6CFF; --app-calendar-graphic: #7A6CFF; --app-calendar-on-accent: #000000; --app-calendar-ink: #8A7EFF; --app-calendar-soft: #222735; --app-calendar-button: #8A7EFF; --app-calendar-on-button: #000000; --app-calendar-hover: #968BFF; --app-calendar-pressed: #9F95FF;
   --app-clock-accent: #0E8FC4; --app-clock-graphic: #0E8FC4; --app-clock-on-accent: #000000; --app-clock-ink: #269ACA; --app-clock-soft: #112D2B; --app-clock-button: #269ACA; --app-clock-on-button: #000000; --app-clock-hover: #3CA4CF; --app-clock-pressed: #4DACD4;
 }
-[data-look="daylight"] [data-theme="dark"], [data-look="daylight"][data-theme="dark"], [data-look="daylight"] [data-theme="dark"] [data-app] {
+[data-look="daylight"] [data-theme="dark"], [data-look="daylight"][data-theme="dark"], [data-look="daylight"] [data-theme="dark"] [data-app], [data-look="daylight"][data-theme="dark"] [data-app] {
   --btn-pri-bg: var(--color-button);
   --btn-pri-fg: var(--color-on-button);
   --btn-on-accent: var(--color-on-button);
@@ -892,6 +993,26 @@
   --look-card-shadow: 0 0 0 1px var(--color-line);
   --look-card-border: 0;
   --shadow-1: var(--look-card-shadow);
+  --btn-pri-hover: color-mix(in srgb, var(--btn-pri-bg), #FFFFFF 10%);
+  --btn-pri-press: color-mix(in srgb, var(--btn-pri-bg), #FFFFFF 18%);
+  --btn-acc-bg: var(--color-button);
+  --btn-acc-fg: var(--color-on-button);
+  --btn-acc-hover: color-mix(in srgb, var(--btn-acc-bg), #FFFFFF 10%);
+  --btn-acc-press: color-mix(in srgb, var(--btn-acc-bg), #FFFFFF 18%);
+  --btn-sec-hover: color-mix(in srgb, var(--color-ink) 8%, var(--btn-sec-bg));
+  --btn-sec-press: color-mix(in srgb, var(--color-ink) 14%, var(--btn-sec-bg));
+  --btn-tint-bg: var(--color-accent-soft);
+  --btn-tint-fg: var(--color-accent-ink);
+  --btn-dgr-bg: var(--color-danger);
+  --btn-dgr-fg: var(--color-on-danger);
+  --btn-dgr-hover: color-mix(in srgb, var(--btn-dgr-bg), #FFFFFF 10%);
+  --btn-dgr-press: color-mix(in srgb, var(--btn-dgr-bg), #FFFFFF 18%);
+  --btn-dis-bg: var(--color-fill);
+  --btn-dis-fg: var(--color-ink-2);
+  --chip-ring: none;
+  --chip-on-bg: var(--color-button);
+  --chip-on-fg: var(--color-on-button);
+  --chip-on-ring: none;
 }
 @media (prefers-contrast: more) {
   [data-look="daylight"], [data-look="daylight"] [data-theme="light"] {
@@ -1914,18 +2035,31 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
 [data-look] .btn,[data-look] .btn--s{min-height:44px;padding:0 20px;border-radius:22px;font-family:var(--font-sans);font-size:calc(0.9375rem * var(--text-scale));line-height:1.3333;font-weight:600;letter-spacing:0;gap:6px;transition:transform .15s,background-color .2s,color .2s,box-shadow .2s}
 [data-look] .btn:active{transform:scale(.96)}
 [data-look] .btn .icon{width:18px;height:18px;margin:0;stroke-width:2}
+/* button colours: every kind takes fill, label, hover and pressed from the look's button tokens (tokens.css, btn_set in
+   build_tokens.py), declared for light and dark on every data-app / data-theme scope. Labels never stay white when a
+   fill turns light: in dark, fills lighten and labels are the dark on-button colour. Checked by tools/test/buttons.js. */
 [data-look] .btn--primary{background:var(--btn-pri-bg);color:var(--btn-pri-fg)}
-[data-look] .btn--primary:hover{background:color-mix(in srgb,var(--btn-pri-bg),#000 8%)}
-[data-look] .btn--accent{background:var(--btn-pri-accent,var(--color-accent-ink));color:var(--btn-on-accent)}
-[data-look] [data-theme="dark"] .btn--accent{background:var(--color-button)}
+[data-look] .btn--primary:hover,[data-look] .btn--primary.is-hover{background:var(--btn-pri-hover);color:var(--btn-pri-fg)}
+[data-look] .btn--primary:active,[data-look] .btn--primary.is-pressed{background:var(--btn-pri-press);color:var(--btn-pri-fg)}
+[data-look] .btn--accent{background:var(--btn-acc-bg);color:var(--btn-acc-fg)}
+[data-look] .btn--accent:hover{background:var(--btn-acc-hover);color:var(--btn-acc-fg)}
+[data-look] .btn--accent:active{background:var(--btn-acc-press);color:var(--btn-acc-fg)}
 [data-look] .btn--secondary,[data-look] .btn--neutral{background:var(--btn-sec-bg);color:var(--btn-sec-fg);box-shadow:var(--btn-sec-ring)}
-[data-look] .btn--secondary:hover,[data-look] .btn--neutral:hover{background:color-mix(in srgb,var(--color-ink) 6%,var(--btn-sec-bg))}
+[data-look] .btn--secondary:hover,[data-look] .btn--neutral:hover{background:var(--btn-sec-hover);color:var(--btn-sec-fg)}
+[data-look] .btn--secondary:active,[data-look] .btn--neutral:active{background:var(--btn-sec-press);color:var(--btn-sec-fg)}
 [data-look] .btn--plain{background:transparent;color:var(--color-accent-ink);padding:0 12px;box-shadow:none}
 [data-look] .btn--ok{background:transparent;color:var(--btn-ok);padding:0 8px;box-shadow:none}
 [data-look] .btn--ok .icon{color:var(--color-accent-ink)}
-[data-look] .btn--danger{background:var(--color-danger);color:var(--color-on-danger)}
+[data-look] .btn--danger{background:var(--btn-dgr-bg);color:var(--btn-dgr-fg)}
+[data-look] .btn--danger:hover{background:var(--btn-dgr-hover);color:var(--btn-dgr-fg)}
+[data-look] .btn--danger:active{background:var(--btn-dgr-press);color:var(--btn-dgr-fg)}
 [data-look] .icon-btn--filled{background:var(--btn-pri-bg);color:var(--btn-pri-fg)}
-[data-look] [data-theme="dark"] .tab-add{background:var(--color-button)}
+[data-look] .icon-btn--filled:hover{background:var(--btn-pri-hover)}
+[data-look] .icon-btn--filled:active{background:var(--btn-pri-press)}
+[data-look] .icon-btn--tinted{background:var(--btn-tint-bg);color:var(--btn-tint-fg)}
+/* disabled: a quiet fill with readable secondary ink (never faded below 4.5:1) */
+[data-look] .btn:disabled,[data-look] .btn[aria-disabled="true"],[data-look] .chip:disabled,[data-look] .tab-add:disabled{background:var(--btn-dis-bg);color:var(--btn-dis-fg);box-shadow:none;opacity:1;transform:none}
+[data-look] .btn--plain:disabled,[data-look] .btn--ok:disabled,[data-look] .icon-btn:disabled{background:transparent;color:var(--btn-dis-fg);opacity:1}
 /* icons in the app colour use graphic (>= 3:1 on white); the accent only fills */
 
 /* surfaces */
@@ -1969,7 +2103,8 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
 [data-look] .input:focus{outline:none;border-color:var(--color-accent-ink)}
 [data-look] .mini-input{min-height:44px;font-size:calc(0.9375rem * var(--text-scale))}
 [data-look] .chip{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--color-fill);color:var(--color-ink);font-size:calc(0.9375rem * var(--text-scale));font-weight:500;box-shadow:none}
-[data-look] .chip[aria-pressed="true"],[data-look] .chip[aria-checked="true"]{background:color-mix(in srgb,var(--color-accent-ink) 11%,var(--color-surface));color:color-mix(in srgb,var(--color-accent-ink),#000 18%);box-shadow:inset 0 0 0 1.5px var(--color-accent-ink)}
+[data-look] .chip:hover{background:color-mix(in srgb,var(--color-ink) 6%,var(--color-fill))}
+[data-look] .chip[aria-pressed="true"],[data-look] .chip[aria-checked="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg);box-shadow:var(--chip-on-ring)}
 [data-look] .seg{background:color-mix(in srgb,var(--color-ink) 6%,transparent);border-radius:26px;padding:4px;gap:4px}
 [data-look] .seg button{border-radius:22px;font-weight:600;font-size:calc(0.875rem * var(--text-scale));color:color-mix(in srgb,var(--color-ink) 82%,var(--color-surface))}
 [data-look] .seg button[aria-checked="true"],[data-look] .seg button[aria-pressed="true"]{background:var(--color-surface);color:var(--color-ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -1986,7 +2121,9 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
 [data-look] .navbar a[aria-current="page"] .icon{color:var(--tab-cur-icon,var(--color-accent-ink));stroke-width:1.6}
 [data-look] .tab-search,[data-look] .tab-add{width:60px;height:60px;border-radius:50%!important;display:grid;place-items:center;flex:none;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .2s}
 [data-look] .tab-search{background:var(--tab-pill);-webkit-backdrop-filter:var(--tab-filter);backdrop-filter:var(--tab-filter);box-shadow:var(--tab-shadow);color:var(--color-ink)}
-[data-look] .tab-add{appearance:none;border:0;cursor:pointer;background:var(--btn-pri-accent,var(--color-accent-ink));color:var(--btn-on-accent);border-radius:var(--look-add-radius)!important;box-shadow:0 10px 22px -10px var(--color-accent-ink)}
+[data-look] .tab-add{appearance:none;border:0;cursor:pointer;background:var(--btn-acc-bg);color:var(--btn-acc-fg);border-radius:var(--look-add-radius)!important;box-shadow:0 10px 22px -10px var(--color-accent-ink)}
+[data-look] .tab-add:hover{background:var(--btn-acc-hover)}
+[data-look] .tab-add:active{background:var(--btn-acc-press)}
 [data-look] .tab-search .icon,[data-look] .tab-add .icon{width:24px;height:24px}
 [data-look] .tab-search:active,[data-look] .tab-add:active{transform:scale(.92)}
 [data-look] .shell.tabs-min .navbar .nav-label{display:block}
@@ -2041,8 +2178,9 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
 [data-look="almanac"] .wl .t .tt{background:linear-gradient(var(--color-ink),var(--color-ink)) 0 55%/0 1.5px no-repeat;transition:background-size .35s cubic-bezier(.6,0,.3,1) .12s}
 [data-look="almanac"] .wl.done .t .tt{background-size:100% 1.5px;animation:look-strike .35s cubic-bezier(.6,0,.3,1) .12s both}
 @keyframes look-strike{from{background-size:0 1.5px}}
-[data-look="almanac"] .chip{background:transparent;box-shadow:inset 0 0 0 1.5px #C2B39A}
-[data-look="almanac"] .chip[aria-pressed="true"],[data-look="almanac"] .chip[aria-checked="true"]{background:var(--color-ink);color:var(--color-surface);box-shadow:none}
+[data-look="almanac"] .chip{background:transparent;box-shadow:var(--chip-ring)}
+[data-look="almanac"] .chip:hover{background:color-mix(in srgb,var(--color-ink) 6%,transparent)}
+[data-look="almanac"] .chip[aria-pressed="true"],[data-look="almanac"] .chip[aria-checked="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg);box-shadow:none}
 [data-look="almanac"] .eyebrow{color:var(--color-ink-2);font-weight:500;font-size:calc(0.875rem * var(--text-scale))}
 [data-look="almanac"] .tab-add{border-radius:20px!important;box-shadow:0 12px 24px -12px rgba(60,40,10,.6)}
 [data-look="almanac"] .app-tile{background:var(--color-surface);border-radius:20px}
@@ -2057,19 +2195,49 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
 [data-look="daylight"] .tick[aria-pressed="true"]>span{animation:look-burst .6s ease-out}
 [data-look="daylight"] .tick>span{border-width:1.6px}
 [data-look="daylight"] .sheet{background:var(--look-sheet);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8)}
-[data-look="daylight"] .chip[aria-pressed="true"],[data-look="daylight"] .chip[aria-checked="true"]{background:var(--btn-pri-accent,var(--color-accent-ink));color:var(--btn-on-accent);box-shadow:none}
-[data-look="daylight"] [data-theme="dark"] .chip[aria-pressed="true"]{background:var(--color-button)}
+[data-look="daylight"] .chip[aria-pressed="true"],[data-look="daylight"] .chip[aria-checked="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg);box-shadow:none}
 [data-look="daylight"] .tab-add{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.18),0 14px 28px -12px color-mix(in srgb,var(--color-accent-ink) 85%,#000)}
 [data-look="daylight"] .eyebrow{color:var(--app-schedule-ink)}
 
 @media (prefers-reduced-motion:reduce){[data-look] *,[data-look] *::before,[data-look] *::after{animation:none!important;transition-duration:.01ms!important}}
 
 /* Training dark inside every look: labels follow the dark app colours */
-[data-look] [data-theme="dark"] .chip[aria-pressed="true"],[data-look] [data-theme="dark"] .chip[aria-checked="true"]{color:var(--color-accent-ink);background:color-mix(in srgb,var(--color-accent-ink) 16%,var(--color-surface))}
-[data-look="almanac"] [data-theme="dark"] .chip[aria-pressed="true"],[data-look="almanac"] [data-theme="dark"] .chip[aria-checked="true"]{background:var(--color-ink);color:var(--color-surface)}
-[data-look="daylight"] [data-theme="dark"] .chip[aria-pressed="true"],[data-look="daylight"] [data-theme="dark"] .chip[aria-checked="true"]{background:var(--color-button);color:var(--color-on-button)}
-[data-look] [data-theme="dark"] .eyebrow{color:var(--color-accent-ink)}
+[data-look] [data-theme="dark"] .eyebrow,[data-look][data-theme="dark"] .eyebrow{color:var(--color-accent-ink)}
 /* looks:end */
+
+/* ---------- no scrollbars anywhere: scrolling stays, the bar never shows (nothing looks like a web page) ---------- */
+html,body,*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+/* ---------- Today as pages (phone and tablet): one screen each, swipe sideways, dots above the tab bar ---------- */
+.content.content--paged{overflow:hidden;padding-bottom:0}
+.board--paged{display:block;height:100%}
+.tpages{display:flex;height:100%;margin-inline:calc(-1 * var(--tp-pad,0px));overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;outline:0}
+.tpages.tp-dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.tp-src{display:none}
+.tpage{flex:0 0 100%;min-width:0;height:100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;padding:0 var(--tp-pad,0px) var(--tp-bottom,138px);display:flex;flex-direction:column;gap:12px}
+[data-look="precision"] .tpage{gap:22px}
+.device:not([data-size="compact"]) .tpage{--tp-bottom:64px}
+.tpage>.wgrid-wrap{flex:none}
+.tpage>.tp-u{flex:none}
+.tpage .partner{overscroll-behavior-x:contain}
+.tpage .stack{touch-action:pan-x}
+/* Almanac's tiles are 3 % shorter on a page so three rows fit one phone screen (217 -> 211 px small tile) */
+[data-look="almanac"] .tpage .wgrid-wrap .wgrid{--cell-ratio:1.225;--row-min:5.8em}
+.tp-empty{flex:1;display:grid;place-content:center;gap:var(--space-2);text-align:center;border:1.5px dashed var(--color-line-strong);border-radius:var(--look-tile-radius,20px);padding:var(--space-6)}
+/* the dots sit just above the tab bar (bar top = 844 - 82); pages end above the dots */
+.tp-dots{position:absolute;left:0;right:0;bottom:84px;z-index:var(--z-nav);display:flex;justify-content:center;pointer-events:none}
+.device:not([data-size="compact"]) .tp-dots{bottom:12px}
+.tp-dot{pointer-events:auto;appearance:none;border:0;background:transparent;width:28px;height:44px;padding:0;display:grid;place-items:center;cursor:pointer}
+.tp-dot span{width:8px;height:8px;border-radius:50%;background:var(--color-ink);opacity:.32;transition:opacity .2s,width .2s}
+.tp-dot[aria-current="true"] span{opacity:1}
+.tp-dot:focus-visible{outline:2px solid var(--color-focus);outline-offset:-6px;border-radius:12px}
+.shell.on-sky .tp-dot span{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+/* Daylight: blocks below the widgets sit on the page colour, as the long page's lower sheet does */
+[data-look="daylight"] .shell.on-sky .tpage>.tp-rest{background:var(--color-bg);border-radius:24px;padding:14px}
+.edit .tpage .wgrid-wrap{padding-top:0}
+.tpage--tight{outline:0}
+.shell.tp-later:not(.edit) .topbar .trail,.shell.tp-later:not(.edit) .c-topbar{opacity:0;pointer-events:none!important;transition:opacity .2s}
+.tpage{padding-bottom:var(--tp-bottom,132px)}
 </style>
 </head>
 <body>
@@ -2162,6 +2330,8 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
 <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" /></symbol>
 <symbol id="i-circle-user-round" viewBox="0 0 24 24"><path d="M18 20a6 6 0 0 0-12 0" /><circle cx="12" cy="10" r="4" /><circle cx="12" cy="12" r="10" /></symbol>
 <symbol id="i-status" viewBox="0 0 72 14"><g fill="currentColor"><rect x="0" y="9" width="3" height="4" rx="1"/><rect x="5" y="6.5" width="3" height="6.5" rx="1"/><rect x="10" y="4" width="3" height="9" rx="1"/><rect x="15" y="1.5" width="3" height="11.5" rx="1"/><path d="M31 3.2a10 10 0 0 1 12 0l-1.5 1.6a7.6 7.6 0 0 0-9 0zM33.3 6a6.5 6.5 0 0 1 7.4 0l-1.5 1.6a4.2 4.2 0 0 0-4.4 0zM37 12.4l-2-2.1a3 3 0 0 1 4 0z"/><rect x="65.8" y="5" width="1.8" height="4.4" rx=".9" opacity=".45"/><rect x="51" y="2.4" width="13" height="9.4" rx="2.4"/></g><rect x="49.5" y=".9" width="16" height="12.4" rx="3.6" fill="none" stroke="currentColor" stroke-opacity=".45"/></symbol>
+<symbol id="i-copy-plus" viewBox="0 0 24 24"><line x1="15" x2="15" y1="12" y2="18" /><line x1="12" x2="18" y1="15" y2="15" /><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+<symbol id="i-gallery-horizontal" viewBox="0 0 24 24"><path d="M2 3v18" /><rect width="12" height="18" x="6" y="3" rx="2" /><path d="M22 3v18" /></symbol>
 <!-- icons:end -->
 </defs></svg>
 
@@ -2176,6 +2346,7 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
     <div class="grp"><span>Look</span><div class="seg" role="radiogroup" aria-label="Look" id="c-look"><button role="radio" aria-checked="true" data-v="precision">Quiet precision</button><button role="radio" aria-checked="false" data-v="almanac">Almanac</button><button role="radio" aria-checked="false" data-v="daylight">Daylight</button></div></div>
     <div class="grp"><span>Time</span><div class="seg" role="radiogroup" aria-label="Time of day" id="c-time"><button role="radio" aria-checked="true" data-v="morning">Morning</button><button role="radio" aria-checked="false" data-v="gym">Gym</button><button role="radio" aria-checked="false" data-v="evening">Evening</button><button role="radio" aria-checked="false" data-v="night">Night</button></div></div>
     <div class="grp"><span>Plan</span><div class="seg" role="radiogroup" aria-label="Ask bar plan" id="c-plan"><button role="radio" aria-checked="true" data-v="free">Free</button><button role="radio" aria-checked="false" data-v="paid">Paid apps</button></div></div>
+    <div class="grp"><span>Today</span><div class="seg" role="radiogroup" aria-label="Today on phone and tablet" id="c-pages"><button role="radio" aria-checked="true" data-v="pages">Pages</button><button role="radio" aria-checked="false" data-v="scroll">Long scroll</button></div></div>
     <div class="grp"><button class="btn btn--neutral btn--s" id="c-reset">Reset sample data</button></div>
   </div>
   <nav class="pv-toc" aria-label="Sections">
@@ -2183,7 +2354,7 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
   </nav>
 
   <section class="pv-sec" id="s-board" aria-labelledby="h-board">
-    <header><h2 class="t-title-1" id="h-board">The Today board</h2><p>Living banner with the Now card, the Ask or add bar, day rings, the Smart Stack, the partner strip and the widget grid. Scroll inside the phone: the banner gives way to the glass bar. Press and hold a widget (or tap Edit) to rearrange. Tap a widget header to open its app.</p></header>
+    <header><h2 class="t-title-1" id="h-board">The Today board</h2><p>Living banner with the Now card, the Ask or add bar, day rings, the Smart Stack, the partner strip and the widget grid. Swipe sideways between pages (or tap the dots above the tab bar); with Long scroll, scroll inside the phone and the banner gives way to the glass bar. Press and hold a widget (or tap Edit) to rearrange, and drag it to the edge of the screen to move it to another page. Tap a widget header to open its app.</p></header>
     <div class="frames" id="f-board"></div>
   </section>
 
@@ -2270,7 +2441,7 @@ function fresh(t){
     stack:0
   };
 }
-var UI={look:'precision',device:'phone',time:'morning',plan:'free',view:{},panel:{},ask:{},askPlan:{},edit:{},scroll:{}};
+var UI={look:'precision',device:'phone',time:'morning',plan:'free',view:{},panel:{},ask:{},askPlan:{},edit:{},scroll:{},pages:true,page:{board2:1,edit:1,editg:1},xpages:{}};
 var S=fresh('morning');
 var LAYOUT={
   compact:[['diet','S'],['water','S'],['todo','M'],['training','S'],['grocery','S'],['schedule','L'],['chores','S'],['calendar','M'],['notes','M'],['budget','M'],['pledge','S'],['clock','S'],['ticks','M'],['skin','M'],['cook','M'],['photos','S'],['insights','S']],
@@ -2658,7 +2829,7 @@ function shellHTML(fid){var F=FRAMES[fid],view=UI.view[fid]||F.view||'today',edi
   var nav=navItems().map(function(n){return '<a href="#'+n[2]+'" data-act="nav|'+n[2]+'"'+(view===n[2]?' aria-current="page"':'')+'><span class="nav-pill">'+ic(n[0])+'</span><span class="nav-label">'+n[1]+'</span></a>'}).join('');
   var apps=Object.keys(APPS).filter(function(k){return k!=='today'}).map(function(k){return '<a href="#'+k+'" class="side-only" data-app="'+k+'" data-act="'+(APPS[k][2]?'open|':'paywall|')+k+'"><span class="nav-pill" style="color:var(--color-accent-ink)">'+ic(APPS[k][1])+'</span>'+APPS[k][0]+(APPS[k][2]?'':' <span class="wsub" style="margin-inline-start:auto">Get</span>')+'</a>'}).join('');
   var title={today:'Today',apps:'Apps',search:'Search',settings:'Settings'}[view];
-  var tools=view==='today'?(edit?'<div class="toolbar glass glass-float"><button class="icon-btn" data-act="lay.undo" aria-label="Undo layout change"'+(HIST.length?'':' disabled')+'>'+ic('undo-2')+'</button><button class="icon-btn" data-act="lay.redo" aria-label="Redo layout change"'+(FUT.length?'':' disabled')+'>'+ic('redo-2')+'</button><button class="icon-btn" data-act="lay.add" aria-label="Add a widget">'+ic('plus')+'</button></div><button class="btn btn--primary btn--s" data-act="lay.done">Done</button>'
+  var tools=view==='today'?(edit?'<div class="toolbar glass glass-float"><button class="icon-btn" data-act="lay.undo" aria-label="Undo layout change"'+(HIST.length?'':' disabled')+'>'+ic('undo-2')+'</button><button class="icon-btn" data-act="lay.redo" aria-label="Redo layout change"'+(FUT.length?'':' disabled')+'>'+ic('redo-2')+'</button><button class="icon-btn" data-act="lay.add" aria-label="Add a widget">'+ic('plus')+'</button>'+(paged(fid)?'<button class="icon-btn" data-act="lay.addpage" aria-label="Add a page">'+ic('copy-plus')+'</button>':'')+'</div><button class="btn btn--primary btn--s" data-act="lay.done">Done</button>'
       :'<div class="toolbar glass glass-float"><button class="av-btn" aria-label="Showing Alex. Switch person" aria-haspopup="menu"><span class="avatar" aria-hidden="true">A</span></button><button class="icon-btn" data-act="lay.edit" aria-label="Edit Today">'+ic('pencil')+'</button>'+(view==='today'?'<button class="icon-btn" data-act="banner.menu" aria-label="Banner options">'+ic('ellipsis')+'</button>':'')+(F.size!=='compact'&&F.size!=='medium'?'<button class="icon-btn panel-toggle2" data-act="panel.toggle" aria-pressed="'+panelOn+'" aria-label="'+(panelOn?'Hide':'Show')+' side panel">'+ic('panel-right')+'</button>':'')+'</div>'):'';
   var panel=(F.size==='large'||F.size==='expanded')&&view==='today'?'<aside class="panel" aria-label="Side panel: agenda and notes"><div class="pw" style="height:21em">'+widgetHTML('calendar','L')+'</div><div class="pw" style="height:29.2em">'+widgetHTML('notes','L')+'</div></aside>':'';
   var tabbar='<div class="tabbar-wrap"><nav class="navbar glass glass-float" aria-label="Main" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+navItems().filter(function(n){return n[2]!=='search'}).map(function(n){return '<a href="#'+n[2]+'" aria-label="'+n[1]+'" data-act="nav|'+n[2]+'"'+(view===n[2]?' aria-current="page"':'')+'><span class="nav-pill">'+ic(n[0])+'</span><span class="nav-label">'+n[1]+'</span></a>'}).join('')+'</nav><button class="tab-add" data-act="quick.open" aria-label="Add">'+ic('plus')+'</button><button class="tab-search glass glass-float" data-act="nav|search" aria-label="Search"'+(view==='search'?' aria-current="page"':'')+'>'+ic('search')+'</button></div>';
@@ -2667,7 +2838,7 @@ function shellHTML(fid){var F=FRAMES[fid],view=UI.view[fid]||F.view||'today',edi
   return '<div class="shell'+(edit?' edit c-scrolled':'')+(onSky?' on-sky':'')+(view==='today'?' v-today':'')+'" data-app="today" id="sh-'+fid+'"'+(panelOn?'':' data-panel="hidden"')+(sh?' data-overlay="1"':'')+'>'+sky+'<div class="shell-grid">'+
    '<nav class="nav-side glass glass-float" aria-label="Home Hub"><div class="side-head"><span class="app-mark">'+ic('house')+'</span><b>Home Hub</b></div><span class="app-mark rail-only" aria-hidden="true">'+ic('house')+'</span><button class="btn btn--primary side-add" data-act="quick.open" aria-label="Add">'+ic('plus')+'<span class="side-only">Add</span></button>'+nav+'<p class="side-label">Your apps</p>'+apps+'</nav>'+
    '<div class="shell-main">'+ctop+'<div class="topbar glass glass-bar'+(edit?' is-scrolled':'')+'"><div class="statusbar"><span class="sb-time">'+TIMES[UI.time].clock+'</span><span class="island" aria-hidden="true"></span><svg class="sb-icons" aria-hidden="true"><use href="#i-status"/></svg></div><header class="appbar"><span></span><h2 class="appbar-small">'+title+'</h2><div class="trail">'+tools+'</div></header></div>'+
-   '<main class="content" data-fid="'+fid+'">'+viewHTML(fid,view)+'</main></div>'+panel+'</div><div class="edge" aria-hidden="true"></div>'+tabbar+(sh?sheetHTML(fid,sh):'')+'</div>'}
+   '<main class="content'+(paged(fid)?' content--paged':'')+'" data-fid="'+fid+'">'+viewHTML(fid,view)+'</main></div>'+panel+'</div><div class="edge" aria-hidden="true"></div>'+(paged(fid)?'<div class="tp-dots" data-tpd="'+fid+'" role="group" aria-label="Today pages"></div>':'')+tabbar+(sh?sheetHTML(fid,sh):'')+'</div>'}
 function viewHTML(fid,view){var F=FRAMES[fid];if(look()==='daylight'&&view!=='today')return skyHTML('app:today',true)+viewInner(fid,view);return viewInner(fid,view)}
 function viewInner(fid,view){var F=FRAMES[fid];
   if(view==='apps'){var ks=Object.keys(APPS).filter(function(k){return k!=='today'}),own=ks.filter(function(k){return APPS[k][2]}),more=ks.filter(function(k){return !APPS[k][2]});
@@ -2689,11 +2860,18 @@ function searchOut(q){var idx=[].concat(S.tasks.map(function(t){return ['todo',t
 A['search.try']=function(v,fid){UI.q=v;return false};
 A['you.edit']=function(a,fid){UI.view[fid]='today';UI.edit[fid]=true;return false};
 function boardHTML(fid){var F=FRAMES[fid],L=LAYOUT[F.key],ev=UI.time==='evening'||UI.time==='night',edit=!!UI.edit[fid];
+  if(paged(fid)){
+    /* Today as pages: units in order; paginate() deals them onto screens after render (no vertical scroll) */
+    var u='<div class="tp-u tp-top board-top board-top--'+bstyle()+'" data-u="top">'+topHTML(fid)+nowHTML()+(bstyle()==='thread'?'<div class="top-aside">'+ringsHTML()+'</div>':'')+'</div>';
+    u+=L.map(function(w,i){var h=widgetHTML(w[0],w[1],{edit:edit,i:i});return w[2]==='br'?h.replace('<section class="widget','<section data-br="1" class="widget'):h}).join('');
+    u+=(ev?'<div class="tp-u tp-rest board-mid" data-u="pri">'+reviewHTML()+'</div>':'')+'<div class="tp-u tp-rest board-mid" data-u="pri"><div class="mid-rings">'+ringsHTML()+'</div><div style="height:12.4em">'+stackHTML(UI.time)+'</div></div>';
+    u+='<div class="tp-u tp-rest" data-u="rest"><div class="sec-title"><h3>Shared with Sam</h3></div>'+partnerHTML()+'</div><div class="tp-u tp-rest" data-u="rest">'+weekHTML()+'</div>';
+    return '<div class="board board--'+bstyle()+' board--paged"><div class="tpages" data-tp="'+fid+'" aria-roledescription="pages" aria-label="Today pages"><div class="tp-src">'+u+'</div></div></div>'}
   var grid='<div class="wgrid-wrap"><div class="wgrid">'+L.map(function(w,i){return widgetHTML(w[0],w[1],{edit:edit,i:i})}).join('')+'</div></div>';
   /* order from the spec: the banner (and Now), then the widgets; the rest of Today follows */
   return '<div class="board board--'+bstyle()+'"><div class="board-top board-top--'+bstyle()+'">'+topHTML(fid)+nowHTML()+(bstyle()==='thread'?'<div class="top-aside">'+ringsHTML()+'</div>':'')+'</div>'+(edit?'<div class="sec-title"><h3>Widgets</h3><span class="wsub">Drag to move · tap a widget to resize</span></div>':'')+grid+'<div class="board-rest">'+(ev?'<div class="board-mid">'+reviewHTML()+weekHTML()+'</div>':'')+'<div class="board-mid"><div class="mid-rings">'+ringsHTML()+'</div><div style="height:12.4em">'+stackHTML(UI.time)+'</div></div><div class="sec-title"><h3>Shared with Sam</h3></div>'+partnerHTML()+(ev?'':weekHTML())+'</div></div>'}
 function sheetHTML(fid,sh){var F=FRAMES[fid],side=F.size!=='compact',head=function(t){return '<div class="sheet-head"><h3>'+t+'</h3><button class="icon-btn" data-act="sheet.close" aria-label="Close">'+ic('x')+'</button></div>'},inner='';
-  if(sh.type==='settings'){var w=LAYOUT[F.key][sh.arg];if(!w)return '';var k=w[0];inner=head(KINDS[k][0]+' widget')+'<div class="sheet-body"><p class="list-head" style="padding:0">Size</p><div class="seg seg--block" role="radiogroup" aria-label="Size">'+['S','M','L'].map(function(z){return '<button role="radio" aria-checked="'+(w[1]===z)+'" data-act="lay.wsize|'+z+'">'+{S:'Small',M:'Medium',L:'Large'}[z]+'</button>'}).join('')+'</div><div class="wrow2">'+btn('lay.move|-1','Move earlier','btn--neutral','chevron-left')+btn('lay.move|1','Move later','btn--neutral','chevron-right')+'</div><p class="list-head" style="padding:0">Show</p><ul class="list" role="list">'+SET[k].map(function(s){var lab=s[0];if(s[1]&&s[1].indexOf('|')>0){var cur=setVal(k,lab,s[1].split('|')[0]);return '<li><div class="row" style="flex-wrap:wrap;cursor:default"><span class="row-text"><span class="row-title">'+lab+'</span></span><div class="seg" role="radiogroup" aria-label="'+esc(lab)+'">'+s[1].split('|').map(function(o){return '<button role="radio" aria-checked="'+(cur===o)+'" data-act="wset.s|'+esc(lab)+'~'+esc(o)+'">'+o+'</button>'}).join('')+'</div></div></li>'}
+  if(sh.type==='settings'){var w=LAYOUT[F.key][sh.arg];if(!w)return '';var k=w[0];inner=head(KINDS[k][0]+' widget')+'<div class="sheet-body"><p class="list-head" style="padding:0">Size</p><div class="seg seg--block" role="radiogroup" aria-label="Size">'+['S','M','L'].map(function(z){return '<button role="radio" aria-checked="'+(w[1]===z)+'" data-act="lay.wsize|'+z+'">'+{S:'Small',M:'Medium',L:'Large'}[z]+'</button>'}).join('')+'</div><div class="wrow2">'+btn('lay.move|-1','Move earlier','btn--neutral','chevron-left')+btn('lay.move|1','Move later','btn--neutral','chevron-right')+'</div>'+(paged(fid)?pageSeg(fid,sh.arg):'')+'<p class="list-head" style="padding:0">Show</p><ul class="list" role="list">'+SET[k].map(function(s){var lab=s[0];if(s[1]&&s[1].indexOf('|')>0){var cur=setVal(k,lab,s[1].split('|')[0]);return '<li><div class="row" style="flex-wrap:wrap;cursor:default"><span class="row-text"><span class="row-title">'+lab+'</span></span><div class="seg" role="radiogroup" aria-label="'+esc(lab)+'">'+s[1].split('|').map(function(o){return '<button role="radio" aria-checked="'+(cur===o)+'" data-act="wset.s|'+esc(lab)+'~'+esc(o)+'">'+o+'</button>'}).join('')+'</div></div></li>'}
       if(s[1])return '<li><div class="row" style="cursor:default"><span class="row-text"><span class="row-title">'+lab+'</span><span class="row-sub">'+s[1]+'</span></span><button class="btn btn--plain btn--s">Change</button></div></li>';
       var on=setVal(k,lab,true);return '<li><label class="row"><span class="row-text"><span class="row-title">'+lab+'</span></span><input type="checkbox" class="toggle" role="switch" '+(on?'checked ':'')+'data-act="wset.t|'+esc(lab)+'~'+(on?'0':'1')+'"></label></li>'}).join('')+'</ul><div class="wrow2">'+btn('lay.stack','Make it a stack','btn--neutral','layers')+'<button class="btn btn--danger btn--s" data-act="lay.wrm">'+ic('trash-2','icon--s')+'Remove</button></div></div>'}
   else if(sh.type==='gallery'){if(!sh.kind){inner=head('Add a widget')+'<div class="sheet-body"><div class="input-wrap"><svg class="icon icon--s lead" aria-hidden="true"><use href="#i-search"/></svg><input class="input" aria-label="Search widgets" placeholder="Search widgets"></div><p class="list-head" style="padding:0">Suggested now</p><div class="chips">'+STACKS[UI.time].map(function(k){return '<button class="chip" data-act="gal.pick|'+k+'">'+ic(KINDS[k][2],'icon--s')+KINDS[k][0]+'</button>'}).join('')+'</div><p class="list-head" style="padding:0">Widgets by app</p><ul class="list" role="list">'+Object.keys(KINDS).map(function(k){return '<li><button class="row" data-app="'+KINDS[k][1]+'" data-act="gal.pick|'+k+'"><span class="row-lead">'+ic(KINDS[k][2],'icon--s')+'</span><span class="row-text"><span class="row-title">'+KINDS[k][0]+'</span><span class="row-sub">Small, medium and large'+(k==='photos'?' · add several':'')+'</span></span>'+ic('chevron-right','icon--s chev')+'</button></li>'}).join('')+'</ul></div>'}
@@ -2734,7 +2912,7 @@ function renderIdeas(){
 function renderCat(){$('#cat').innerHTML=Object.keys(KINDS).map(function(k){var K=KINDS[k];return '<div class="cat-row" data-app="'+K[1]+'"><h4><span class="app-tile" style="width:32px;height:32px;border-radius:var(--radius-sm)">'+ic(K[2],'icon--s')+'</span>'+K[0]+(k==='quicklinks'?' <span class="wsub">(optional, see today.md)</span>':'')+'</h4><div class="cat-cells">'+['S','M','L'].map(function(z){return '<div class="cell"><small>'+{S:'Small 2 × 2',M:'Medium 4 × 2',L:'Large 4 × 4'}[z]+'</small>'+widgetHTML(k,z,{owned:true})+'</div>'}).join('')+'</div></div>'}).join('')}
 
 /* ---------- frames ---------- */
-var HOSTS={'f-board':function(){var d=DEV[UI.device];var l=[{fid:'board',w:d.w,h:d.h,size:d.size,key:d.key,label:{phone:'Phone · 390 × 844 · 4 columns',tablet:'Tablet · 820 × 1180 · side rail · 8 columns',laptop:'Laptop · 1440 × 900 · sidebar, board and right panel'}[UI.device]}];if(UI.device==='phone')l.push({fid:'board2',w:390,h:844,size:'compact',key:'compact',label:'Phone · scrolled: the banner gives way to the glass bar'});return l},
+var HOSTS={'f-board':function(){var d=DEV[UI.device];var l=[{fid:'board',w:d.w,h:d.h,size:d.size,key:d.key,label:{phone:'Phone · 390 × 844 · 4 columns',tablet:'Tablet · 820 × 1180 · side rail · 8 columns',laptop:'Laptop · 1440 × 900 · sidebar, board and right panel'}[UI.device]}];if(UI.device==='phone')l.push({fid:'board2',w:390,h:844,size:'compact',key:'compact',label:UI.pages?'Phone · page 2: swipe sideways, dots above the tab bar':'Phone · scrolled: the banner gives way to the glass bar'});return l},
  'f-edit':function(){return [{fid:'edit',w:390,h:844,size:'compact',key:'compact',label:'Phone · edit mode'},{fid:'editg',w:390,h:844,size:'compact',key:'compact',label:'Phone · Add widget gallery'}]},
  'f-tabs':function(){return [{fid:'apps',w:390,h:844,size:'compact',key:'compact',view:'apps',label:'Apps'},{fid:'search',w:390,h:844,size:'compact',key:'compact',view:'search',label:'Search'},{fid:'you',w:390,h:844,size:'compact',key:'compact',view:'settings',label:'Settings'}]},
  'f-grid':function(){return [{fid:'gridA',w:1440,h:900,size:'large',key:'expanded',label:'1440 · panel hidden · 12 columns'},{fid:'gridB',w:1440,h:900,size:'large',key:'expanded',label:'1440 · panel open · 8 columns'}]}};
@@ -2743,8 +2921,8 @@ function render(){var act=document.activeElement,fa=act&&act.getAttribute&&act.g
   $$('.device .content').forEach(function(c){UI.scroll[c.dataset.fid]=c.scrollTop});
   Object.keys(HOSTS).forEach(function(h){var list=HOSTS[h]();var html='';list.forEach(function(f){FRAMES[f.fid]=f;if(!inited[f.fid]){inited[f.fid]=1;if(f.fid==='edit')UI.edit.edit=true;if(f.fid==='editg'){UI.edit.editg=true;UI.sheet.editg={type:'gallery',kind:'diet',size:'L'}}if(f.fid==='gridA')UI.panel.gridA=false;if(/^(board2|edit|gridA|gridB)$/.test(f.fid))UI.toW[f.fid]=1}
     html+='<figure class="frame"><div class="frame-box" data-w="'+f.w+'" data-h="'+f.h+'"><div class="device" data-size="'+f.size+'" data-theme="light" data-app="today" style="width:'+f.w+'px;height:'+f.h+'px">'+shellHTML(f.fid)+'</div></div><figcaption><b>'+f.label.split(' · ')[0]+'</b>'+(f.label.indexOf(' · ')>0?' · '+f.label.split(' · ').slice(1).join(' · '):'')+'</figcaption></figure>'});$('#'+h).innerHTML=html});
-  renderIdeas();renderCat();layoutFrames();initSkies();wrapTitles();fillWidgets();
-  $$('.device .content').forEach(function(c){var fid=c.dataset.fid;if(UI.toW[fid]===1){var g=c.querySelector('.wgrid-wrap');if(g){c.scrollTop=g.offsetTop-(FRAMES[fid].size==='compact'?150:110);UI.toW[fid]=2;UI.scroll[fid]=c.scrollTop}}else if(UI.scroll[fid])c.scrollTop=UI.scroll[fid];onScroll(c)});
+  renderIdeas();renderCat();layoutFrames();initSkies();wrapTitles();fillWidgets();paginateAll();
+  $$('.device .content').forEach(function(c){var fid=c.dataset.fid;if(paged(fid)){c.scrollTop=0;tpSync(fid);return}if(UI.toW[fid]===1){var g=c.querySelector('.wgrid-wrap');if(g){c.scrollTop=g.offsetTop-(FRAMES[fid].size==='compact'?150:110);UI.toW[fid]=2;UI.scroll[fid]=c.scrollTop}}else if(UI.scroll[fid])c.scrollTop=UI.scroll[fid];onScroll(c)});
   if(fa){var sel='[data-act="'+fa.replace(/"/g,'\\"')+'"]',scope=ff?$('[data-fid="'+ff+'"]'):document;var el=(scope&&scope.querySelector(sel))||$(sel);if(el)try{el.focus({preventScroll:true})}catch(e){}}}
 function ctlH(){var c=$('.ctl');if(c)document.documentElement.style.setProperty('--ctl-h',Math.ceil(c.getBoundingClientRect().height)+'px')}
 function layoutFrames(){ctlH();$$('.frames').forEach(function(row){var avail=row.clientWidth-4,boxes=$$('.frame-box',row),gap=24,sum=boxes.reduce(function(a,b){return a+ +b.dataset.w},0);if(!boxes.length)return;
@@ -2795,6 +2973,57 @@ document.addEventListener('change',function(e){var t=e.target;if(t.dataset.chg){
 document.addEventListener('input',function(e){var t=e.target;if(t.dataset.search){UI.q=t.value;var o=$('[data-sout="'+t.dataset.search+'"]');if(o)o.innerHTML=searchOut(t.value)}
   if(t.dataset.quick){var fid=t.dataset.quick,sh=UI.sheet[fid];if(!sh)return;sh.q=t.value;var d=quickDest(t.value);if(d!==sh.dest){sh.dest=d;$$('#sh-'+fid+' .quick .chip').forEach(function(c){c.setAttribute('aria-checked',String(c.textContent===d))})}var o=$('[data-qout="'+fid+'"]');if(o)o.innerHTML=t.value.trim()?askRun(t.value,'quick-'+fid):''}});
 document.addEventListener('scroll',function(e){var c=e.target;if(c.classList&&c.classList.contains('content')&&c.closest('.device'))onScroll(c)},true);
+/* ---------- Today as pages (phone and tablet): like the Home Screen, swipe sideways, dots above the tab bar ---------- */
+var TP={};
+function paged(fid){var F=FRAMES[fid];return !!(F&&UI.pages&&(F.size==='compact'||F.size==='medium')&&(UI.view[fid]||F.view||'today')==='today')}
+function tpNew(box){var pg=document.createElement('div');pg.className='tpage';pg.setAttribute('role','group');box.appendChild(pg);return pg}
+function tpPlace(pg,u){if(u.classList.contains('widget')){var g=pg.lastElementChild;if(!g||!g.classList.contains('wgrid-wrap')){g=document.createElement('div');g.className='wgrid-wrap';g.innerHTML='<div class="wgrid"></div>';pg.appendChild(g)}g.firstChild.appendChild(u)}else pg.appendChild(u)}
+function tpUnplace(pg,u){var g=u.parentNode;u.remove();if(g&&g.classList.contains('wgrid')&&!g.children.length)g.parentNode.remove()}
+function tpOver(pg){return pg.scrollHeight>pg.clientHeight+1}
+function paginateAll(){$$('.tpages').forEach(paginate)}
+function paginate(box){var fid=box.dataset.tp,src=box.querySelector('.tp-src');if(!src)return;var units=[].slice.call(src.children),pri=units.filter(function(u){return u.dataset.u==='pri'}),tail=units.filter(function(u){return u.dataset.u==='rest'});units=units.filter(function(u){return u.dataset.u!=='pri'&&u.dataset.u!=='rest'});src.remove();
+  var c=box.closest('.content'),cs=getComputedStyle(c),pl=cs.paddingLeft;box.style.setProperty('--tp-pad',pl);
+  /* pages after the first show only the status bar, like the Home Screen: Today's tools (person, Edit, banner) live on
+     page 1. In edit mode the edit toolbar stays on every page, so those pages start below it. */
+  var sh=box.closest('.shell'),tb=sh&&sh.querySelector('.topbar'),ed=sh&&sh.classList.contains('edit');
+  var top2=tb&&ed?Math.max(0,Math.ceil((tb.getBoundingClientRect().bottom-box.getBoundingClientRect().top)/((box.getBoundingClientRect().height/box.offsetHeight)||1))+8):0;
+  var pages=[],pg=tpNew(box),n=0,map=[[]];pages.push(pg);
+  function next(){pg=tpNew(box);if(top2)pg.style.paddingTop=top2+'px';pages.push(pg);n=0;map.push([]);if(pages.length===2&&pri.length){pri.forEach(function(u){tpPlace(pg,u);n++});pri=[]}}
+  units.forEach(function(u){if(u.dataset.br&&n)next();tpPlace(pg,u);while(tpOver(pg)&&n){tpUnplace(pg,u);next();tpPlace(pg,u)}n++;if(u.classList.contains('widget')&&u.dataset.i!=='')map[map.length-1].push(+u.dataset.i)});
+  if(pri.length){next();pri.forEach(function(u){tpPlace(pg,u)})}
+  /* added (empty) pages come after the widget pages; the shared strip and the week close the set */
+  var xp=[];for(var x=0;x<(UI.xpages[fid]||0);x++){next();xp.push(pg)}
+  if(tail.length){next();tail.forEach(function(u){tpPlace(pg,u);while(tpOver(pg)&&n){tpUnplace(pg,u);next();tpPlace(pg,u)}n++})}
+  xp.forEach(function(pg){pg.classList.add('tpage--empty');pg.innerHTML='<div class="tp-empty"><p class="t-subhead">Empty page</p><p class="wsub">'+(UI.edit[fid]?'Drag a widget to the edge of the screen, or add one.':'Press and hold a widget to move it here, or add one.')+'</p><div class="wrow2" style="justify-content:center">'+btn('lay.add','Add a widget','btn--secondary','plus')+(UI.edit[fid]?btn('lay.rmpage','Remove page','btn--neutral','trash-2'):'')+'</div></div>'});
+  pages.forEach(function(p,i){p.dataset.pg=i;p.setAttribute('aria-label','Page '+(i+1)+' of '+pages.length);if(tpOver(p))p.classList.add('tpage--tight')});
+  TP[fid]=map;var cur=UI.page[fid]==='new'&&xp.length?+xp[xp.length-1].dataset.pg:Math.min(+UI.page[fid]||0,pages.length-1);UI.page[fid]=cur;box.scrollLeft=cur*box.clientWidth;
+  var d=$('[data-tpd="'+fid+'"]');if(d)d.innerHTML=pages.length>1?pages.map(function(p,i){return '<button type="button" class="tp-dot" data-tp-go="'+i+'" aria-label="Page '+(i+1)+' of '+pages.length+'"'+(i===cur?' aria-current="true"':'')+'><span></span></button>'}).join(''):''}
+function tpSync(fid){var box=$('[data-tp="'+fid+'"]');if(!box)return;var cur=Math.round(box.scrollLeft/Math.max(1,box.clientWidth));UI.page[fid]=cur;
+  $$('[data-tpd="'+fid+'"] .tp-dot').forEach(function(b,i){if(i===cur)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+  var sh=box.closest('.shell'),tb=sh&&sh.querySelector('.topbar'),ed=sh&&sh.classList.contains('edit');if(tb)tb.classList.toggle('is-scrolled',!!ed);if(sh){sh.classList.toggle('c-scrolled',!!ed);sh.classList.toggle('tp-later',cur>0)}
+  $$('.tpage',box).forEach(function(p,i){p.inert=i!==cur})}
+function tpGo(fid,i,smooth){var box=$('[data-tp="'+fid+'"]');if(!box)return;var n=box.querySelectorAll('.tpage').length;i=Math.max(0,Math.min(n-1,i));UI.page[fid]=i;$$('.tpage',box).forEach(function(p){p.inert=false});box.scrollTo({left:i*box.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});if(!smooth)tpSync(fid)}
+function pageSeg(fid,i){var P=TP[fid]||[[]],cur=P.findIndex(function(p){return p.indexOf(+i)>=0});return '<p class="list-head" style="padding:0">Page</p><div class="seg seg--block" role="radiogroup" aria-label="Page">'+P.map(function(p,k){return '<button role="radio" aria-checked="'+(k===cur)+'" data-act="lay.page|'+k+'">'+(k+1)+'</button>'}).join('')+'<button role="radio" aria-checked="false" data-act="lay.page|'+P.length+'">'+ic('copy-plus','icon--s')+'New</button></div>'}
+function moveToPage(fid,i,n){var L=LAYOUT[lkey(fid)],P=TP[fid]||[];i=+i;n=+n;snapLayout();var w=L.splice(i,1)[0],adj=function(x){return x>i?x-1:x},flat=[];
+  P.forEach(function(pg,k){pg.forEach(function(x){if(x!==i)flat.push([adj(x),k])})});
+  /* it goes first on page n (as when dropped at the top of that screen); later widgets reflow onto the next pages */
+  var on=flat.filter(function(f){return f[1]===n}),after=flat.filter(function(f){return f[1]>n}),pos=on.length?on[0][0]:after.length?after[0][0]:L.length;
+  w=[w[0],w[1]];if(n>0)w.push('br');
+  if(pos<L.length&&L[pos][2]==='br')L[pos]=[L[pos][0],L[pos][1]];
+  if(!on.length&&pos<L.length)L[pos]=[L[pos][0],L[pos][1],'br'];
+  L.splice(pos,0,w);var auto=P.length-(UI.xpages[fid]||0);if(n>=auto&&UI.xpages[fid])UI.xpages[fid]--;UI.page[fid]=n;return pos}
+A['lay.page']=function(n,fid){var sh=UI.sheet[fid];if(!sh)return false;var pos=moveToPage(fid,sh.arg,n);sh.arg=pos;toast('Moved to page '+(+n+1),false);return false};
+A['lay.addpage']=function(a,fid){UI.xpages[fid]=(UI.xpages[fid]||0)+1;UI.page[fid]='new';toast('Page added',false);return false};
+A['lay.rmpage']=function(a,fid){if(UI.xpages[fid])UI.xpages[fid]--;UI.page[fid]=Math.max(0,(UI.page[fid]||1)-1);return false};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-tp-go]');if(!b)return;var fid=b.closest('[data-tpd]').dataset.tpd;tpGo(fid,+b.dataset.tpGo,true)},true);
+document.addEventListener('scroll',function(e){var t=e.target;if(t.classList&&t.classList.contains('tpages')){clearTimeout(t._st);t._st=setTimeout(function(){tpSync(t.dataset.tp)},60)}},true);
+document.addEventListener('keydown',function(e){var box=e.target.closest&&e.target.closest('.tpages');if(!box||!/^(PageDown|PageUp)$/.test(e.key))return;e.preventDefault();var fid=box.dataset.tp;tpGo(fid,(UI.page[fid]||0)+(e.key==='PageDown'?1:-1),true)});
+/* mouse: drag the page sideways like a finger (touch and trackpads scroll natively) */
+var tpDrag=null;
+document.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0)return;var box=e.target.closest('.tpages');if(!box||box.closest('.edit')||e.target.closest('button,a,input,select,label,textarea,.stack,.partner,.hscroll'))return;tpDrag={box:box,x:e.clientX,l:box.scrollLeft,moved:false}});
+document.addEventListener('pointermove',function(e){if(!tpDrag)return;var dx=e.clientX-tpDrag.x;if(Math.abs(dx)>6){tpDrag.moved=true;tpDrag.box.classList.add('tp-dragging');tpDrag.box.scrollLeft=tpDrag.l-dx/((tpDrag.box.getBoundingClientRect().width/tpDrag.box.offsetWidth)||1)}});
+document.addEventListener('pointerup',function(e){if(!tpDrag)return;var d=tpDrag;tpDrag=null;d.box.classList.remove('tp-dragging');if(!d.moved)return;var fid=d.box.dataset.tp,dx=e.clientX-d.x,cur=UI.page[fid]||0;tpGo(fid,Math.abs(dx)>40?cur+(dx<0?1:-1):cur,true);var stop=function(ev){ev.stopPropagation();ev.preventDefault()};window.addEventListener('click',stop,{capture:true,once:true});setTimeout(function(){window.removeEventListener('click',stop,true)},50)});
+
 /* long press, drag, stack swipe */
 var press=null;
 document.addEventListener('pointerdown',function(e){var w=e.target.closest('.wgrid .widget');var st=e.target.closest('.stack');if(st){press={stack:st,x:e.clientX,y:e.clientY}}
@@ -2802,10 +3031,12 @@ document.addEventListener('pointerdown',function(e){var w=e.target.closest('.wgr
   if(sh.classList.contains('edit')){if(e.target.closest('.wbadge'))return;press={drag:w,fid:fid,i:+w.dataset.i};w.classList.add('dragging');return}
   if(e.target.closest('button,a,input,select,label'))return;press={w:w,fid:fid,t:setTimeout(function(){UI.edit[fid]=true;render();toast('Edit mode: drag, resize or remove')},550)}});
 document.addEventListener('pointermove',function(e){if(!press)return;if(press.t&&(Math.abs(e.movementX)+Math.abs(e.movementY)>6)){clearTimeout(press.t);press.t=null}
-  if(press.drag){$$('.widget.drop').forEach(function(x){x.classList.remove('drop')});var el=document.elementFromPoint(e.clientX,e.clientY),tw=el&&el.closest('.wgrid .widget');if(tw&&tw!==press.drag)tw.classList.add('drop')}});
+  if(press.drag){$$('.widget.drop').forEach(function(x){x.classList.remove('drop')});var el=document.elementFromPoint(e.clientX,e.clientY),tw=el&&el.closest('.wgrid .widget');if(tw&&tw!==press.drag)tw.classList.add('drop');
+    var box=press.drag.closest('.tpages');if(box){var r=box.getBoundingClientRect(),edge=e.clientX<r.left+28?-1:e.clientX>r.right-28?1:0;if(edge!==press.edge){clearTimeout(press.et);press.edge=edge;if(edge){var pf=press.fid;press.et=setTimeout(function(){tpGo(pf,(UI.page[pf]||0)+edge,true);if(press)press.edge=0},450)}}}}});
 document.addEventListener('pointerup',function(e){if(!press)return;var p=press;press=null;if(p.t)clearTimeout(p.t);
-  if(p.drag){p.drag.classList.remove('dragging');var el=document.elementFromPoint(e.clientX,e.clientY),tw=el&&el.closest('.wgrid .widget');$$('.widget.drop').forEach(function(x){x.classList.remove('drop')});if(tw&&tw!==p.drag&&tw.dataset.i!==''){snapLayout();var L=LAYOUT[FRAMES[p.fid].key],j=+tw.dataset.i,x=L.splice(p.i,1)[0];L.splice(j,0,x);render()}return}
-  if(p.stack){var dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dy)>36||Math.abs(dx)>48){var t=p.stack.dataset.stack,n=(dy<0||dx<0)?1:-1;if(t===UI.time)S.stack=(S.stack+n+3)%3;else UI.stackI[t]=((UI.stackI[t]||0)+n+3)%3;render()}}});
+  if(p.drag){p.drag.classList.remove('dragging');var el=document.elementFromPoint(e.clientX,e.clientY),tw=el&&el.closest('.wgrid .widget');$$('.widget.drop').forEach(function(x){x.classList.remove('drop')});clearTimeout(p.et);if(tw&&tw!==p.drag&&tw.dataset.i!==''){snapLayout();var L=LAYOUT[FRAMES[p.fid].key],j=+tw.dataset.i,x=L.splice(p.i,1)[0];L.splice(j,0,x);render()}
+    else if(!tw&&paged(p.fid)){var pgEl=el&&el.closest('.tpage'),pgN=pgEl?+pgEl.dataset.pg:null,from=(TP[p.fid]||[]).findIndex(function(q){return q.indexOf(p.i)>=0});if(pgN!=null&&pgN!==from){moveToPage(p.fid,p.i,pgN);toast('Moved to page '+(pgN+1),false);render()}}return}
+  if(p.stack){var dx=e.clientX-p.x,dy=e.clientY-p.y;if(p.stack.closest('.tpages'))dx=0;if(Math.abs(dy)>36||Math.abs(dx)>48){var t=p.stack.dataset.stack,n=(dy<0||dx<0)?1:-1;if(t===UI.time)S.stack=(S.stack+n+3)%3;else UI.stackI[t]=((UI.stackI[t]||0)+n+3)%3;render()}}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){var k=Object.keys(UI.sheet).find(function(x){return UI.sheet[x]&&x!=='editg'});if(k){UI.sheet[k]=null;render()}}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&UI.edit.board){e.preventDefault();A['lay.undo']();render()}});
 /* controls */
@@ -2814,6 +3045,9 @@ seg('c-dev',function(v){UI.device=v;UI.view.board='today';UI.sheet.board=null;UI
 seg('c-time',function(v){UI.time=v;S=fresh(v);DATAHIST=[];UI.ask={};['board2','edit','gridA','gridB'].forEach(function(f){UI.toW[f]=1});render()});
 seg('c-look',function(v){UI.look=v;document.documentElement.setAttribute('data-look',v);BANNER.style=null;UI.toW.board2=1;['edit','gridA','gridB'].forEach(function(f){UI.toW[f]=1});render()});
 seg('c-plan',function(v){UI.plan=v;UI.ask.board=null;render()});
+seg('c-pages',function(v){UI.pages=v==='pages';render()});
+/* text size or contrast changes re-deal the pages (Larger text moves widgets onto more pages) */
+new MutationObserver(function(){render()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-text-size','data-contrast']});
 $('#c-reset').addEventListener('click',function(){S=fresh(UI.time);DATAHIST=[];render();toast('Sample data reset')});
 window.addEventListener('resize',layoutFrames);
 document.documentElement.setAttribute('data-size',innerWidth<600?'compact':innerWidth<1024?'medium':innerWidth<1440?'expanded':'large');

@@ -111,3 +111,8 @@ for anything a script can check. If a model is not available on the plan, the ne
 
 Agents get only their brief and the relevant pages of `docs/system-map/` and `FEATURES.md`, not the whole history.
 That keeps them fast, cheap and focused.
+
+
+## Parallel widget team (2026-12-15)
+
+CEO asked for a bigger team to cut time to about one eighth. Ten widget builders (Opus) work at once, one per app or pair, each in its own file `design/widgets/<app>.html` from one shared brief, so nobody edits the same file. The design lead keeps the shared files (tokens, looks.css, Today mockup). Each file then goes through the design critic and the verifier; critics also run in parallel.

@@ -12,4 +12,6 @@ await ctx.route('**/*',async r=>{const u=new URL(r.request().url());
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('http://hub.test/'+opt.page);await p.waitForTimeout(opt.wait||3000);
 // opt.look or LOOK=precision|almanac|daylight: the design mockups' look (switcher if the page has one, else the html attribute)
 const look=opt.look||process.env.LOOK;if(look){if(await p.$('#c-look'))await p.click('#c-look [data-v='+look+']');else await p.evaluate(l=>document.documentElement.setAttribute('data-look',l),look);await p.waitForTimeout(400)}
+// TODAY=scroll|pages: the Today mockup's phone/tablet layout (pages is the default)
+const td=opt.today||process.env.TODAY;if(td&&await p.$('#c-pages')){await p.click('#c-pages [data-v='+td+']');await p.waitForTimeout(300)}
 return {b,p,errs}}

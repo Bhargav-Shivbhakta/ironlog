@@ -283,7 +283,7 @@ Training dark: background #0E0F10, accent #B9F04B, label on it #000000.
 
 ### Almanac
 
-453 pairs measured. Closest to the target:
+455 pairs measured. Closest to the target:
 
 | Pair | Colours | Ratio | Target |
 |---|---|--:|--:|

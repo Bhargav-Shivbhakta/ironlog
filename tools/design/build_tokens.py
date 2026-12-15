@@ -340,6 +340,34 @@ def look_measure():
     return out, fails
 
 
+def btn_set(lk, th, bt):
+    """Every button kind's fill, label, hover and pressed colours for one look and theme.
+    Light fills darken on hover/press (labels are light); dark fills lighten (labels are dark).
+    Labels are always tokens of the same theme, never a fixed light colour, so no white label can land on a light fill."""
+    dark = th == 'dark'
+    step = (lambda v, n: f'color-mix(in srgb, var({v}), #FFFFFF {n}%)') if dark else (lambda v, n: f'color-mix(in srgb, var({v}), #000000 {n}%)')
+    acc_bg, acc_fg = ('var(--color-button)', 'var(--color-on-button)') if dark else ('var(--color-accent-ink)', '#FFFFFF')
+    out = [f'--btn-pri-hover: {step("--btn-pri-bg", 10)};', f'--btn-pri-press: {step("--btn-pri-bg", 18)};',
+           f'--btn-acc-bg: {acc_bg};', f'--btn-acc-fg: {acc_fg};',
+           f'--btn-acc-hover: {step("--btn-acc-bg", 10)};', f'--btn-acc-press: {step("--btn-acc-bg", 18)};',
+           '--btn-sec-hover: color-mix(in srgb, var(--color-ink) 8%, var(--btn-sec-bg));',
+           '--btn-sec-press: color-mix(in srgb, var(--color-ink) 14%, var(--btn-sec-bg));',
+           '--btn-tint-bg: var(--color-accent-soft);', '--btn-tint-fg: var(--color-accent-ink);',
+           '--btn-dgr-bg: var(--color-danger);', '--btn-dgr-fg: var(--color-on-danger);',
+           f'--btn-dgr-hover: {step("--btn-dgr-bg", 10)};', f'--btn-dgr-press: {step("--btn-dgr-bg", 18)};',
+           '--btn-dis-bg: var(--color-fill);', '--btn-dis-fg: var(--color-ink-2);',
+           f"--chip-ring: {('inset 0 0 0 1.5px var(--color-line-strong)' if dark else 'inset 0 0 0 1.5px ' + bt['secondary-ring'].split()[-1]) if lk == 'almanac' else 'none'};"]
+    if lk == 'almanac':
+        out += ['--chip-on-bg: var(--color-ink);', '--chip-on-fg: var(--color-surface);', '--chip-on-ring: none;']
+    elif lk == 'daylight':
+        out += [f'--chip-on-bg: {acc_bg};', f'--chip-on-fg: {acc_fg};', '--chip-on-ring: none;']
+    else:
+        out += ['--chip-on-bg: color-mix(in srgb, var(--color-accent-ink) ' + ('16' if dark else '11') + '%, var(--color-surface));',
+                '--chip-on-fg: ' + ('var(--color-accent-ink)' if dark else 'color-mix(in srgb, var(--color-accent-ink), #000 18%)') + ';',
+                '--chip-on-ring: inset 0 0 0 1.5px var(--color-accent-ink);']
+    return out
+
+
 def looks_css():
     fam = lambda xs: ', '.join(f'"{x}"' if ' ' in x else x for x in xs)
     L = ['/* looks: Quiet precision (default), Almanac, Daylight. data-look on <html>; Training dark inside each. */']
@@ -367,7 +395,7 @@ def looks_css():
                 b += [f"--look-card-shadow: {sp['card']};", f"--look-card-border: {sp['card-border']};",
                       f"--look-raised-shadow: {sp['raised']};", '--shadow-1: var(--look-card-shadow);']
                 comp = [f"--btn-pri-bg: {'var(--color-ink)' if bt['primary'] == 'ink' else 'var(--color-accent-ink)'};",
-                      f"--btn-pri-fg: {bt['primary-label']};", "--btn-on-accent: #FFFFFF;",
+                      f"--btn-pri-fg: {'var(--color-surface)' if bt['primary'] == 'ink' else bt['primary-label']};", "--btn-on-accent: #FFFFFF;",
                       f"--btn-sec-bg: {'transparent' if bt['secondary'] == 'transparent' else 'var(--color-' + bt['secondary'] + ')'};",
                       f"--btn-sec-fg: var(--color-{bt['secondary-label']});", f"--btn-sec-ring: {bt['secondary-ring']};",
                       f"--btn-ok: {bt.get('ok', 'var(--color-ink-2)')};",
@@ -379,13 +407,14 @@ def looks_css():
                       f"--tick-stroke: {tk['stroke']};"]
                 done = lambda v: 'var(--color-graphic)' if v == 'accent' else ('var(--color-ink)' if v == 'ink' else v)
                 comp += [f"--tick-{k}: {done(tk[v])};" for k, v in (('done-fill', 'done-fill'), ('done-stroke', 'done-stroke'), ('check', 'check'))]
+                comp += btn_set(lk, 'light', bt)
                 b += [f"--tick-radius: {'50%' if tk['shape'] == 'circle' else '6px'};"]
             sel = (f'[data-look="{lk}"], [data-look="{lk}"] [data-theme="light"]' if th == 'light'
                    else f'[data-look="{lk}"] [data-theme="dark"], [data-look="{lk}"][data-theme="dark"]')
             L.append(sel + ' {\n  ' + '\n  '.join(b) + '\n}')
             if th == 'light':
                 # app- and theme-dependent component values, re-declared on every data-app / data-theme scope
-                L.append(f'[data-look="{lk}"], [data-look="{lk}"] [data-app], [data-look="{lk}"] [data-theme="light"] {{\n  ' + '\n  '.join(comp) + '\n}')
+                L.append(f'[data-look="{lk}"], [data-look="{lk}"] [data-app], [data-look="{lk}"] [data-theme="light"], [data-look="{lk}"] [data-theme="light"] [data-app], [data-look="{lk}"][data-theme="dark"] [data-theme="light"], [data-look="{lk}"][data-theme="dark"] [data-theme="light"] [data-app] {{\n  ' + '\n  '.join(comp) + '\n}')
             else:
                 dk = ['--btn-pri-bg: var(--color-button);', '--btn-pri-fg: var(--color-on-button);', '--btn-on-accent: var(--color-on-button);',
                       '--btn-sec-bg: var(--color-fill);', '--btn-sec-fg: var(--color-ink);',
@@ -396,7 +425,8 @@ def looks_css():
                       '--navc: var(--color-accent-ink);', '--look-sheet: var(--color-surface);', '--tick-stroke: var(--color-line-strong);',
                       '--tick-done-fill: var(--color-graphic);', '--tick-done-stroke: var(--color-graphic);', '--tick-check: var(--color-on-button);',
                       '--look-card-shadow: 0 0 0 1px var(--color-line);', '--look-card-border: 0;', '--shadow-1: var(--look-card-shadow);']
-                L.append(f'[data-look="{lk}"] [data-theme="dark"], [data-look="{lk}"][data-theme="dark"], [data-look="{lk}"] [data-theme="dark"] [data-app] {{\n  ' + '\n  '.join(dk) + '\n}')
+                dk += btn_set(lk, 'dark', bt)
+                L.append(f'[data-look="{lk}"] [data-theme="dark"], [data-look="{lk}"][data-theme="dark"], [data-look="{lk}"] [data-theme="dark"] [data-app], [data-look="{lk}"][data-theme="dark"] [data-app] {{\n  ' + '\n  '.join(dk) + '\n}')
         # Increase contrast inside the look: secondary text and lines move toward ink, accents use their ink
         c = look_theme(lk, 'light')
         m = [f"--color-ink-2: {mix(c['ink-2'], c['ink'], 0.55)};", f"--color-ink-3: {mix(c['ink-2'], c['ink'], 0.4)};",

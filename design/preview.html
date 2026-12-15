@@ -452,7 +452,7 @@
   --shadow-1: var(--look-card-shadow);
   --tick-radius: 50%;
 }
-[data-look="precision"], [data-look="precision"] [data-app], [data-look="precision"] [data-theme="light"] {
+[data-look="precision"], [data-look="precision"] [data-app], [data-look="precision"] [data-theme="light"], [data-look="precision"] [data-theme="light"] [data-app], [data-look="precision"][data-theme="dark"] [data-theme="light"], [data-look="precision"][data-theme="dark"] [data-theme="light"] [data-app] {
   --btn-pri-bg: var(--color-accent-ink);
   --btn-pri-fg: #FFFFFF;
   --btn-on-accent: #FFFFFF;
@@ -473,6 +473,26 @@
   --tick-done-fill: var(--color-graphic);
   --tick-done-stroke: var(--color-graphic);
   --tick-check: #FFFFFF;
+  --btn-pri-hover: color-mix(in srgb, var(--btn-pri-bg), #000000 10%);
+  --btn-pri-press: color-mix(in srgb, var(--btn-pri-bg), #000000 18%);
+  --btn-acc-bg: var(--color-accent-ink);
+  --btn-acc-fg: #FFFFFF;
+  --btn-acc-hover: color-mix(in srgb, var(--btn-acc-bg), #000000 10%);
+  --btn-acc-press: color-mix(in srgb, var(--btn-acc-bg), #000000 18%);
+  --btn-sec-hover: color-mix(in srgb, var(--color-ink) 8%, var(--btn-sec-bg));
+  --btn-sec-press: color-mix(in srgb, var(--color-ink) 14%, var(--btn-sec-bg));
+  --btn-tint-bg: var(--color-accent-soft);
+  --btn-tint-fg: var(--color-accent-ink);
+  --btn-dgr-bg: var(--color-danger);
+  --btn-dgr-fg: var(--color-on-danger);
+  --btn-dgr-hover: color-mix(in srgb, var(--btn-dgr-bg), #000000 10%);
+  --btn-dgr-press: color-mix(in srgb, var(--btn-dgr-bg), #000000 18%);
+  --btn-dis-bg: var(--color-fill);
+  --btn-dis-fg: var(--color-ink-2);
+  --chip-ring: none;
+  --chip-on-bg: color-mix(in srgb, var(--color-accent-ink) 11%, var(--color-surface));
+  --chip-on-fg: color-mix(in srgb, var(--color-accent-ink), #000 18%);
+  --chip-on-ring: inset 0 0 0 1.5px var(--color-accent-ink);
 }
 [data-look="precision"] [data-theme="dark"], [data-look="precision"][data-theme="dark"] {
   color-scheme: only dark;
@@ -513,7 +533,7 @@
   --app-calendar-accent: #5B50E8; --app-calendar-graphic: #6B62EA; --app-calendar-on-accent: #000000; --app-calendar-ink: #8981EE; --app-calendar-soft: #22213B; --app-calendar-button: #8981EE; --app-calendar-on-button: #000000; --app-calendar-hover: #958EF0; --app-calendar-pressed: #9E98F1;
   --app-clock-accent: #1A8CC0; --app-clock-graphic: #1A8CC0; --app-clock-on-accent: #000000; --app-clock-ink: #359AC8; --app-clock-soft: #172B35; --app-clock-button: #359AC8; --app-clock-on-button: #000000; --app-clock-hover: #49A4CE; --app-clock-pressed: #59ACD2;
 }
-[data-look="precision"] [data-theme="dark"], [data-look="precision"][data-theme="dark"], [data-look="precision"] [data-theme="dark"] [data-app] {
+[data-look="precision"] [data-theme="dark"], [data-look="precision"][data-theme="dark"], [data-look="precision"] [data-theme="dark"] [data-app], [data-look="precision"][data-theme="dark"] [data-app] {
   --btn-pri-bg: var(--color-button);
   --btn-pri-fg: var(--color-on-button);
   --btn-on-accent: var(--color-on-button);
@@ -536,6 +556,26 @@
   --look-card-shadow: 0 0 0 1px var(--color-line);
   --look-card-border: 0;
   --shadow-1: var(--look-card-shadow);
+  --btn-pri-hover: color-mix(in srgb, var(--btn-pri-bg), #FFFFFF 10%);
+  --btn-pri-press: color-mix(in srgb, var(--btn-pri-bg), #FFFFFF 18%);
+  --btn-acc-bg: var(--color-button);
+  --btn-acc-fg: var(--color-on-button);
+  --btn-acc-hover: color-mix(in srgb, var(--btn-acc-bg), #FFFFFF 10%);
+  --btn-acc-press: color-mix(in srgb, var(--btn-acc-bg), #FFFFFF 18%);
+  --btn-sec-hover: color-mix(in srgb, var(--color-ink) 8%, var(--btn-sec-bg));
+  --btn-sec-press: color-mix(in srgb, var(--color-ink) 14%, var(--btn-sec-bg));
+  --btn-tint-bg: var(--color-accent-soft);
+  --btn-tint-fg: var(--color-accent-ink);
+  --btn-dgr-bg: var(--color-danger);
+  --btn-dgr-fg: var(--color-on-danger);
+  --btn-dgr-hover: color-mix(in srgb, var(--btn-dgr-bg), #FFFFFF 10%);
+  --btn-dgr-press: color-mix(in srgb, var(--btn-dgr-bg), #FFFFFF 18%);
+  --btn-dis-bg: var(--color-fill);
+  --btn-dis-fg: var(--color-ink-2);
+  --chip-ring: none;
+  --chip-on-bg: color-mix(in srgb, var(--color-accent-ink) 16%, var(--color-surface));
+  --chip-on-fg: var(--color-accent-ink);
+  --chip-on-ring: inset 0 0 0 1.5px var(--color-accent-ink);
 }
 @media (prefers-contrast: more) {
   [data-look="precision"], [data-look="precision"] [data-theme="light"] {
@@ -631,9 +671,9 @@
   --shadow-1: var(--look-card-shadow);
   --tick-radius: 6px;
 }
-[data-look="almanac"], [data-look="almanac"] [data-app], [data-look="almanac"] [data-theme="light"] {
+[data-look="almanac"], [data-look="almanac"] [data-app], [data-look="almanac"] [data-theme="light"], [data-look="almanac"] [data-theme="light"] [data-app], [data-look="almanac"][data-theme="dark"] [data-theme="light"], [data-look="almanac"][data-theme="dark"] [data-theme="light"] [data-app] {
   --btn-pri-bg: var(--color-ink);
-  --btn-pri-fg: #FFFCF6;
+  --btn-pri-fg: var(--color-surface);
   --btn-on-accent: #FFFFFF;
   --btn-sec-bg: transparent;
   --btn-sec-fg: var(--color-ink);
@@ -652,6 +692,26 @@
   --tick-done-fill: #EFE5D3;
   --tick-done-stroke: #8E8576;
   --tick-check: var(--color-ink);
+  --btn-pri-hover: color-mix(in srgb, var(--btn-pri-bg), #000000 10%);
+  --btn-pri-press: color-mix(in srgb, var(--btn-pri-bg), #000000 18%);
+  --btn-acc-bg: var(--color-accent-ink);
+  --btn-acc-fg: #FFFFFF;
+  --btn-acc-hover: color-mix(in srgb, var(--btn-acc-bg), #000000 10%);
+  --btn-acc-press: color-mix(in srgb, var(--btn-acc-bg), #000000 18%);
+  --btn-sec-hover: color-mix(in srgb, var(--color-ink) 8%, var(--btn-sec-bg));
+  --btn-sec-press: color-mix(in srgb, var(--color-ink) 14%, var(--btn-sec-bg));
+  --btn-tint-bg: var(--color-accent-soft);
+  --btn-tint-fg: var(--color-accent-ink);
+  --btn-dgr-bg: var(--color-danger);
+  --btn-dgr-fg: var(--color-on-danger);
+  --btn-dgr-hover: color-mix(in srgb, var(--btn-dgr-bg), #000000 10%);
+  --btn-dgr-press: color-mix(in srgb, var(--btn-dgr-bg), #000000 18%);
+  --btn-dis-bg: var(--color-fill);
+  --btn-dis-fg: var(--color-ink-2);
+  --chip-ring: inset 0 0 0 1.5px #C2B39A;
+  --chip-on-bg: var(--color-ink);
+  --chip-on-fg: var(--color-surface);
+  --chip-on-ring: none;
 }
 [data-look="almanac"] [data-theme="dark"], [data-look="almanac"][data-theme="dark"] {
   color-scheme: only dark;
@@ -660,6 +720,7 @@
   --color-raised: #2D2A22;
   --color-fill: #2D2A22;
   --color-sec: #2D2A22;
+  --color-deep: #2E2920;
   --color-ink: #F3EEE4;
   --color-ink-2: #BDB4A6;
   --color-ink-3: #A39A8C;
@@ -692,7 +753,7 @@
   --app-calendar-accent: #5446C2; --app-calendar-graphic: #7A6FCF; --app-calendar-on-accent: #000000; --app-calendar-ink: #9289D8; --app-calendar-soft: #2C2734; --app-calendar-button: #9289D8; --app-calendar-on-button: #000000; --app-calendar-hover: #9D95DC; --app-calendar-pressed: #A69EDF;
   --app-clock-accent: #2A80A6; --app-clock-graphic: #3385AA; --app-clock-on-accent: #000000; --app-clock-ink: #5D9EBB; --app-clock-soft: #253030; --app-clock-button: #5D9EBB; --app-clock-on-button: #000000; --app-clock-hover: #6DA8C2; --app-clock-pressed: #7AAFC7;
 }
-[data-look="almanac"] [data-theme="dark"], [data-look="almanac"][data-theme="dark"], [data-look="almanac"] [data-theme="dark"] [data-app] {
+[data-look="almanac"] [data-theme="dark"], [data-look="almanac"][data-theme="dark"], [data-look="almanac"] [data-theme="dark"] [data-app], [data-look="almanac"][data-theme="dark"] [data-app] {
   --btn-pri-bg: var(--color-button);
   --btn-pri-fg: var(--color-on-button);
   --btn-on-accent: var(--color-on-button);
@@ -715,6 +776,26 @@
   --look-card-shadow: 0 0 0 1px var(--color-line);
   --look-card-border: 0;
   --shadow-1: var(--look-card-shadow);
+  --btn-pri-hover: color-mix(in srgb, var(--btn-pri-bg), #FFFFFF 10%);
+  --btn-pri-press: color-mix(in srgb, var(--btn-pri-bg), #FFFFFF 18%);
+  --btn-acc-bg: var(--color-button);
+  --btn-acc-fg: var(--color-on-button);
+  --btn-acc-hover: color-mix(in srgb, var(--btn-acc-bg), #FFFFFF 10%);
+  --btn-acc-press: color-mix(in srgb, var(--btn-acc-bg), #FFFFFF 18%);
+  --btn-sec-hover: color-mix(in srgb, var(--color-ink) 8%, var(--btn-sec-bg));
+  --btn-sec-press: color-mix(in srgb, var(--color-ink) 14%, var(--btn-sec-bg));
+  --btn-tint-bg: var(--color-accent-soft);
+  --btn-tint-fg: var(--color-accent-ink);
+  --btn-dgr-bg: var(--color-danger);
+  --btn-dgr-fg: var(--color-on-danger);
+  --btn-dgr-hover: color-mix(in srgb, var(--btn-dgr-bg), #FFFFFF 10%);
+  --btn-dgr-press: color-mix(in srgb, var(--btn-dgr-bg), #FFFFFF 18%);
+  --btn-dis-bg: var(--color-fill);
+  --btn-dis-fg: var(--color-ink-2);
+  --chip-ring: inset 0 0 0 1.5px var(--color-line-strong);
+  --chip-on-bg: var(--color-ink);
+  --chip-on-fg: var(--color-surface);
+  --chip-on-ring: none;
 }
 @media (prefers-contrast: more) {
   [data-look="almanac"], [data-look="almanac"] [data-theme="light"] {
@@ -809,7 +890,7 @@
   --shadow-1: var(--look-card-shadow);
   --tick-radius: 50%;
 }
-[data-look="daylight"], [data-look="daylight"] [data-app], [data-look="daylight"] [data-theme="light"] {
+[data-look="daylight"], [data-look="daylight"] [data-app], [data-look="daylight"] [data-theme="light"], [data-look="daylight"] [data-theme="light"] [data-app], [data-look="daylight"][data-theme="dark"] [data-theme="light"], [data-look="daylight"][data-theme="dark"] [data-theme="light"] [data-app] {
   --btn-pri-bg: var(--color-accent-ink);
   --btn-pri-fg: #FFFFFF;
   --btn-on-accent: #FFFFFF;
@@ -830,6 +911,26 @@
   --tick-done-fill: var(--color-graphic);
   --tick-done-stroke: var(--color-graphic);
   --tick-check: #FFFFFF;
+  --btn-pri-hover: color-mix(in srgb, var(--btn-pri-bg), #000000 10%);
+  --btn-pri-press: color-mix(in srgb, var(--btn-pri-bg), #000000 18%);
+  --btn-acc-bg: var(--color-accent-ink);
+  --btn-acc-fg: #FFFFFF;
+  --btn-acc-hover: color-mix(in srgb, var(--btn-acc-bg), #000000 10%);
+  --btn-acc-press: color-mix(in srgb, var(--btn-acc-bg), #000000 18%);
+  --btn-sec-hover: color-mix(in srgb, var(--color-ink) 8%, var(--btn-sec-bg));
+  --btn-sec-press: color-mix(in srgb, var(--color-ink) 14%, var(--btn-sec-bg));
+  --btn-tint-bg: var(--color-accent-soft);
+  --btn-tint-fg: var(--color-accent-ink);
+  --btn-dgr-bg: var(--color-danger);
+  --btn-dgr-fg: var(--color-on-danger);
+  --btn-dgr-hover: color-mix(in srgb, var(--btn-dgr-bg), #000000 10%);
+  --btn-dgr-press: color-mix(in srgb, var(--btn-dgr-bg), #000000 18%);
+  --btn-dis-bg: var(--color-fill);
+  --btn-dis-fg: var(--color-ink-2);
+  --chip-ring: none;
+  --chip-on-bg: var(--color-accent-ink);
+  --chip-on-fg: #FFFFFF;
+  --chip-on-ring: none;
 }
 [data-look="daylight"] [data-theme="dark"], [data-look="daylight"][data-theme="dark"] {
   color-scheme: only dark;
@@ -870,7 +971,7 @@
   --app-calendar-accent: #7A6CFF; --app-calendar-graphic: #7A6CFF; --app-calendar-on-accent: #000000; --app-calendar-ink: #8A7EFF; --app-calendar-soft: #222735; --app-calendar-button: #8A7EFF; --app-calendar-on-button: #000000; --app-calendar-hover: #968BFF; --app-calendar-pressed: #9F95FF;
   --app-clock-accent: #0E8FC4; --app-clock-graphic: #0E8FC4; --app-clock-on-accent: #000000; --app-clock-ink: #269ACA; --app-clock-soft: #112D2B; --app-clock-button: #269ACA; --app-clock-on-button: #000000; --app-clock-hover: #3CA4CF; --app-clock-pressed: #4DACD4;
 }
-[data-look="daylight"] [data-theme="dark"], [data-look="daylight"][data-theme="dark"], [data-look="daylight"] [data-theme="dark"] [data-app] {
+[data-look="daylight"] [data-theme="dark"], [data-look="daylight"][data-theme="dark"], [data-look="daylight"] [data-theme="dark"] [data-app], [data-look="daylight"][data-theme="dark"] [data-app] {
   --btn-pri-bg: var(--color-button);
   --btn-pri-fg: var(--color-on-button);
   --btn-on-accent: var(--color-on-button);
@@ -893,6 +994,26 @@
   --look-card-shadow: 0 0 0 1px var(--color-line);
   --look-card-border: 0;
   --shadow-1: var(--look-card-shadow);
+  --btn-pri-hover: color-mix(in srgb, var(--btn-pri-bg), #FFFFFF 10%);
+  --btn-pri-press: color-mix(in srgb, var(--btn-pri-bg), #FFFFFF 18%);
+  --btn-acc-bg: var(--color-button);
+  --btn-acc-fg: var(--color-on-button);
+  --btn-acc-hover: color-mix(in srgb, var(--btn-acc-bg), #FFFFFF 10%);
+  --btn-acc-press: color-mix(in srgb, var(--btn-acc-bg), #FFFFFF 18%);
+  --btn-sec-hover: color-mix(in srgb, var(--color-ink) 8%, var(--btn-sec-bg));
+  --btn-sec-press: color-mix(in srgb, var(--color-ink) 14%, var(--btn-sec-bg));
+  --btn-tint-bg: var(--color-accent-soft);
+  --btn-tint-fg: var(--color-accent-ink);
+  --btn-dgr-bg: var(--color-danger);
+  --btn-dgr-fg: var(--color-on-danger);
+  --btn-dgr-hover: color-mix(in srgb, var(--btn-dgr-bg), #FFFFFF 10%);
+  --btn-dgr-press: color-mix(in srgb, var(--btn-dgr-bg), #FFFFFF 18%);
+  --btn-dis-bg: var(--color-fill);
+  --btn-dis-fg: var(--color-ink-2);
+  --chip-ring: none;
+  --chip-on-bg: var(--color-button);
+  --chip-on-fg: var(--color-on-button);
+  --chip-on-ring: none;
 }
 @media (prefers-contrast: more) {
   [data-look="daylight"], [data-look="daylight"] [data-theme="light"] {
@@ -1462,18 +1583,31 @@ dialog.dialog::backdrop{background:var(--color-scrim)}
 [data-look] .btn,[data-look] .btn--s{min-height:44px;padding:0 20px;border-radius:22px;font-family:var(--font-sans);font-size:calc(0.9375rem * var(--text-scale));line-height:1.3333;font-weight:600;letter-spacing:0;gap:6px;transition:transform .15s,background-color .2s,color .2s,box-shadow .2s}
 [data-look] .btn:active{transform:scale(.96)}
 [data-look] .btn .icon{width:18px;height:18px;margin:0;stroke-width:2}
+/* button colours: every kind takes fill, label, hover and pressed from the look's button tokens (tokens.css, btn_set in
+   build_tokens.py), declared for light and dark on every data-app / data-theme scope. Labels never stay white when a
+   fill turns light: in dark, fills lighten and labels are the dark on-button colour. Checked by tools/test/buttons.js. */
 [data-look] .btn--primary{background:var(--btn-pri-bg);color:var(--btn-pri-fg)}
-[data-look] .btn--primary:hover{background:color-mix(in srgb,var(--btn-pri-bg),#000 8%)}
-[data-look] .btn--accent{background:var(--btn-pri-accent,var(--color-accent-ink));color:var(--btn-on-accent)}
-[data-look] [data-theme="dark"] .btn--accent{background:var(--color-button)}
+[data-look] .btn--primary:hover,[data-look] .btn--primary.is-hover{background:var(--btn-pri-hover);color:var(--btn-pri-fg)}
+[data-look] .btn--primary:active,[data-look] .btn--primary.is-pressed{background:var(--btn-pri-press);color:var(--btn-pri-fg)}
+[data-look] .btn--accent{background:var(--btn-acc-bg);color:var(--btn-acc-fg)}
+[data-look] .btn--accent:hover{background:var(--btn-acc-hover);color:var(--btn-acc-fg)}
+[data-look] .btn--accent:active{background:var(--btn-acc-press);color:var(--btn-acc-fg)}
 [data-look] .btn--secondary,[data-look] .btn--neutral{background:var(--btn-sec-bg);color:var(--btn-sec-fg);box-shadow:var(--btn-sec-ring)}
-[data-look] .btn--secondary:hover,[data-look] .btn--neutral:hover{background:color-mix(in srgb,var(--color-ink) 6%,var(--btn-sec-bg))}
+[data-look] .btn--secondary:hover,[data-look] .btn--neutral:hover{background:var(--btn-sec-hover);color:var(--btn-sec-fg)}
+[data-look] .btn--secondary:active,[data-look] .btn--neutral:active{background:var(--btn-sec-press);color:var(--btn-sec-fg)}
 [data-look] .btn--plain{background:transparent;color:var(--color-accent-ink);padding:0 12px;box-shadow:none}
 [data-look] .btn--ok{background:transparent;color:var(--btn-ok);padding:0 8px;box-shadow:none}
 [data-look] .btn--ok .icon{color:var(--color-accent-ink)}
-[data-look] .btn--danger{background:var(--color-danger);color:var(--color-on-danger)}
+[data-look] .btn--danger{background:var(--btn-dgr-bg);color:var(--btn-dgr-fg)}
+[data-look] .btn--danger:hover{background:var(--btn-dgr-hover);color:var(--btn-dgr-fg)}
+[data-look] .btn--danger:active{background:var(--btn-dgr-press);color:var(--btn-dgr-fg)}
 [data-look] .icon-btn--filled{background:var(--btn-pri-bg);color:var(--btn-pri-fg)}
-[data-look] [data-theme="dark"] .tab-add{background:var(--color-button)}
+[data-look] .icon-btn--filled:hover{background:var(--btn-pri-hover)}
+[data-look] .icon-btn--filled:active{background:var(--btn-pri-press)}
+[data-look] .icon-btn--tinted{background:var(--btn-tint-bg);color:var(--btn-tint-fg)}
+/* disabled: a quiet fill with readable secondary ink (never faded below 4.5:1) */
+[data-look] .btn:disabled,[data-look] .btn[aria-disabled="true"],[data-look] .chip:disabled,[data-look] .tab-add:disabled{background:var(--btn-dis-bg);color:var(--btn-dis-fg);box-shadow:none;opacity:1;transform:none}
+[data-look] .btn--plain:disabled,[data-look] .btn--ok:disabled,[data-look] .icon-btn:disabled{background:transparent;color:var(--btn-dis-fg);opacity:1}
 /* icons in the app colour use graphic (>= 3:1 on white); the accent only fills */
 
 /* surfaces */
@@ -1517,7 +1651,8 @@ dialog.dialog::backdrop{background:var(--color-scrim)}
 [data-look] .input:focus{outline:none;border-color:var(--color-accent-ink)}
 [data-look] .mini-input{min-height:44px;font-size:calc(0.9375rem * var(--text-scale))}
 [data-look] .chip{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--color-fill);color:var(--color-ink);font-size:calc(0.9375rem * var(--text-scale));font-weight:500;box-shadow:none}
-[data-look] .chip[aria-pressed="true"],[data-look] .chip[aria-checked="true"]{background:color-mix(in srgb,var(--color-accent-ink) 11%,var(--color-surface));color:color-mix(in srgb,var(--color-accent-ink),#000 18%);box-shadow:inset 0 0 0 1.5px var(--color-accent-ink)}
+[data-look] .chip:hover{background:color-mix(in srgb,var(--color-ink) 6%,var(--color-fill))}
+[data-look] .chip[aria-pressed="true"],[data-look] .chip[aria-checked="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg);box-shadow:var(--chip-on-ring)}
 [data-look] .seg{background:color-mix(in srgb,var(--color-ink) 6%,transparent);border-radius:26px;padding:4px;gap:4px}
 [data-look] .seg button{border-radius:22px;font-weight:600;font-size:calc(0.875rem * var(--text-scale));color:color-mix(in srgb,var(--color-ink) 82%,var(--color-surface))}
 [data-look] .seg button[aria-checked="true"],[data-look] .seg button[aria-pressed="true"]{background:var(--color-surface);color:var(--color-ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -1534,7 +1669,9 @@ dialog.dialog::backdrop{background:var(--color-scrim)}
 [data-look] .navbar a[aria-current="page"] .icon{color:var(--tab-cur-icon,var(--color-accent-ink));stroke-width:1.6}
 [data-look] .tab-search,[data-look] .tab-add{width:60px;height:60px;border-radius:50%!important;display:grid;place-items:center;flex:none;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .2s}
 [data-look] .tab-search{background:var(--tab-pill);-webkit-backdrop-filter:var(--tab-filter);backdrop-filter:var(--tab-filter);box-shadow:var(--tab-shadow);color:var(--color-ink)}
-[data-look] .tab-add{appearance:none;border:0;cursor:pointer;background:var(--btn-pri-accent,var(--color-accent-ink));color:var(--btn-on-accent);border-radius:var(--look-add-radius)!important;box-shadow:0 10px 22px -10px var(--color-accent-ink)}
+[data-look] .tab-add{appearance:none;border:0;cursor:pointer;background:var(--btn-acc-bg);color:var(--btn-acc-fg);border-radius:var(--look-add-radius)!important;box-shadow:0 10px 22px -10px var(--color-accent-ink)}
+[data-look] .tab-add:hover{background:var(--btn-acc-hover)}
+[data-look] .tab-add:active{background:var(--btn-acc-press)}
 [data-look] .tab-search .icon,[data-look] .tab-add .icon{width:24px;height:24px}
 [data-look] .tab-search:active,[data-look] .tab-add:active{transform:scale(.92)}
 [data-look] .shell.tabs-min .navbar .nav-label{display:block}
@@ -1589,8 +1726,9 @@ dialog.dialog::backdrop{background:var(--color-scrim)}
 [data-look="almanac"] .wl .t .tt{background:linear-gradient(var(--color-ink),var(--color-ink)) 0 55%/0 1.5px no-repeat;transition:background-size .35s cubic-bezier(.6,0,.3,1) .12s}
 [data-look="almanac"] .wl.done .t .tt{background-size:100% 1.5px;animation:look-strike .35s cubic-bezier(.6,0,.3,1) .12s both}
 @keyframes look-strike{from{background-size:0 1.5px}}
-[data-look="almanac"] .chip{background:transparent;box-shadow:inset 0 0 0 1.5px #C2B39A}
-[data-look="almanac"] .chip[aria-pressed="true"],[data-look="almanac"] .chip[aria-checked="true"]{background:var(--color-ink);color:var(--color-surface);box-shadow:none}
+[data-look="almanac"] .chip{background:transparent;box-shadow:var(--chip-ring)}
+[data-look="almanac"] .chip:hover{background:color-mix(in srgb,var(--color-ink) 6%,transparent)}
+[data-look="almanac"] .chip[aria-pressed="true"],[data-look="almanac"] .chip[aria-checked="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg);box-shadow:none}
 [data-look="almanac"] .eyebrow{color:var(--color-ink-2);font-weight:500;font-size:calc(0.875rem * var(--text-scale))}
 [data-look="almanac"] .tab-add{border-radius:20px!important;box-shadow:0 12px 24px -12px rgba(60,40,10,.6)}
 [data-look="almanac"] .app-tile{background:var(--color-surface);border-radius:20px}
@@ -1605,18 +1743,14 @@ dialog.dialog::backdrop{background:var(--color-scrim)}
 [data-look="daylight"] .tick[aria-pressed="true"]>span{animation:look-burst .6s ease-out}
 [data-look="daylight"] .tick>span{border-width:1.6px}
 [data-look="daylight"] .sheet{background:var(--look-sheet);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8)}
-[data-look="daylight"] .chip[aria-pressed="true"],[data-look="daylight"] .chip[aria-checked="true"]{background:var(--btn-pri-accent,var(--color-accent-ink));color:var(--btn-on-accent);box-shadow:none}
-[data-look="daylight"] [data-theme="dark"] .chip[aria-pressed="true"]{background:var(--color-button)}
+[data-look="daylight"] .chip[aria-pressed="true"],[data-look="daylight"] .chip[aria-checked="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg);box-shadow:none}
 [data-look="daylight"] .tab-add{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.18),0 14px 28px -12px color-mix(in srgb,var(--color-accent-ink) 85%,#000)}
 [data-look="daylight"] .eyebrow{color:var(--app-schedule-ink)}
 
 @media (prefers-reduced-motion:reduce){[data-look] *,[data-look] *::before,[data-look] *::after{animation:none!important;transition-duration:.01ms!important}}
 
 /* Training dark inside every look: labels follow the dark app colours */
-[data-look] [data-theme="dark"] .chip[aria-pressed="true"],[data-look] [data-theme="dark"] .chip[aria-checked="true"]{color:var(--color-accent-ink);background:color-mix(in srgb,var(--color-accent-ink) 16%,var(--color-surface))}
-[data-look="almanac"] [data-theme="dark"] .chip[aria-pressed="true"],[data-look="almanac"] [data-theme="dark"] .chip[aria-checked="true"]{background:var(--color-ink);color:var(--color-surface)}
-[data-look="daylight"] [data-theme="dark"] .chip[aria-pressed="true"],[data-look="daylight"] [data-theme="dark"] .chip[aria-checked="true"]{background:var(--color-button);color:var(--color-on-button)}
-[data-look] [data-theme="dark"] .eyebrow{color:var(--color-accent-ink)}
+[data-look] [data-theme="dark"] .eyebrow,[data-look][data-theme="dark"] .eyebrow{color:var(--color-accent-ink)}
 /* looks:end */
 </style>
 </head>

@@ -298,6 +298,49 @@ class, the "With the time of day" banner rotation.
     WID-006, HUB-037). Almanac's weather moves between sunrise and sunset (HUB-017). Nothing is removed.
 13. **Visual direction** for the banner art and the app's identity (on hold until chosen).
 
+## Revision 5 proposal: Today as pages (phone and tablet), for the CEO's OK
+
+People don't like long scrolls, and a visible scrollbar makes Today look like a web page. On the phone and the
+tablet, Today becomes **screens**, as on the iPhone Home Screen. The mockup's control bar has **Today: Pages / Long
+scroll** so the two can be compared. Pages is the default.
+
+- **Swipe sideways** between pages (touch and trackpads scroll natively; with a mouse, drag the page). Or tap the
+  **page dots** just above the tab bar (each dot is a 28 × 44 target). Page Up and Page Down also work.
+- **Each page fits one screen**, with no vertical scroll. Units are dealt onto pages in order, and anything that
+  does not fit moves to the next page: at Larger text the same widgets reflow onto more pages.
+  - Page 1: the banner and Now (in Daylight, also the first row of widgets).
+  - Page 2: day rings and the Smart Stack (with the evening review in the evening and at night), then widgets.
+  - Then the widgets, three rows to a screen.
+  - Last: Shared with Sam and This week.
+- **Pages after the first show only the status bar**, like the Home Screen. Today's tools (switch person, Edit,
+  banner options) stay on page 1. This gives every later page three full rows of tiles. Press and hold works on
+  every page.
+- **Edit mode:**
+  - Press and hold a widget, or tap Edit. The edit toolbar shows on every page.
+  - Drag a widget to the left or right edge of the screen and hold: the page turns. Drop it on a widget to take
+    its place, or on an empty part of a page to move it there.
+  - Widget settings gains **Page**: 1, 2, 3 … or **New**. The widget goes first on that page.
+  - **Add a page** (toolbar) makes an empty page with **Add a widget**. An empty page can be removed in edit mode.
+  - Undo covers moves.
+- The Smart Stack still swipes vertically. The shared strip scrolls sideways inside itself without turning the page
+  (`overscroll-behavior: contain`).
+- **Almanac** tiles are 3 % shorter on a page (small tile 217 → 211 px) so three rows fit one phone screen. They
+  are unchanged with Long scroll.
+- **No scrollbars anywhere** in the mockup, frames included: scrolling stays where content needs it (sheets, the
+  laptop board, Long scroll), with no visible bar.
+
+**Tablet:** pages as well, with the same rules. A portrait tablet shows the banner and three or four widgets on
+page 1, then twelve widgets a page, so Today is three to five screens. One long screen would still need a
+scroll, and pages keep the phone and tablet the same.
+
+**Laptop:** one screen, no pages. There's a mouse or trackpad, the sidebar and the right panel, and the board
+scrolls with no visible bar.
+
+**Open questions for the CEO:**
+- With all 17 sample widgets, the phone has 7 to 8 pages (11 at Larger text). A smaller default set, with the rest
+  in Smart Stacks, would make it 4 to 5 pages.
+- Should the later pages keep the tools in a glass bar? That would cost one row of tiles per page.
+
 ## How it was tested
 
 Harness `tools/test` (offline, Firebase stubbed), Chromium. Results at the revision 2 build (revision 3, in all

@@ -12,18 +12,31 @@
 [data-look] .btn,[data-look] .btn--s{min-height:44px;padding:0 20px;border-radius:22px;font-family:var(--font-sans);font-size:calc(0.9375rem * var(--text-scale));line-height:1.3333;font-weight:600;letter-spacing:0;gap:6px;transition:transform .15s,background-color .2s,color .2s,box-shadow .2s}
 [data-look] .btn:active{transform:scale(.96)}
 [data-look] .btn .icon{width:18px;height:18px;margin:0;stroke-width:2}
+/* button colours: every kind takes fill, label, hover and pressed from the look's button tokens (tokens.css, btn_set in
+   build_tokens.py), declared for light and dark on every data-app / data-theme scope. Labels never stay white when a
+   fill turns light: in dark, fills lighten and labels are the dark on-button colour. Checked by tools/test/buttons.js. */
 [data-look] .btn--primary{background:var(--btn-pri-bg);color:var(--btn-pri-fg)}
-[data-look] .btn--primary:hover{background:color-mix(in srgb,var(--btn-pri-bg),#000 8%)}
-[data-look] .btn--accent{background:var(--btn-pri-accent,var(--color-accent-ink));color:var(--btn-on-accent)}
-[data-look] [data-theme="dark"] .btn--accent{background:var(--color-button)}
+[data-look] .btn--primary:hover,[data-look] .btn--primary.is-hover{background:var(--btn-pri-hover);color:var(--btn-pri-fg)}
+[data-look] .btn--primary:active,[data-look] .btn--primary.is-pressed{background:var(--btn-pri-press);color:var(--btn-pri-fg)}
+[data-look] .btn--accent{background:var(--btn-acc-bg);color:var(--btn-acc-fg)}
+[data-look] .btn--accent:hover{background:var(--btn-acc-hover);color:var(--btn-acc-fg)}
+[data-look] .btn--accent:active{background:var(--btn-acc-press);color:var(--btn-acc-fg)}
 [data-look] .btn--secondary,[data-look] .btn--neutral{background:var(--btn-sec-bg);color:var(--btn-sec-fg);box-shadow:var(--btn-sec-ring)}
-[data-look] .btn--secondary:hover,[data-look] .btn--neutral:hover{background:color-mix(in srgb,var(--color-ink) 6%,var(--btn-sec-bg))}
+[data-look] .btn--secondary:hover,[data-look] .btn--neutral:hover{background:var(--btn-sec-hover);color:var(--btn-sec-fg)}
+[data-look] .btn--secondary:active,[data-look] .btn--neutral:active{background:var(--btn-sec-press);color:var(--btn-sec-fg)}
 [data-look] .btn--plain{background:transparent;color:var(--color-accent-ink);padding:0 12px;box-shadow:none}
 [data-look] .btn--ok{background:transparent;color:var(--btn-ok);padding:0 8px;box-shadow:none}
 [data-look] .btn--ok .icon{color:var(--color-accent-ink)}
-[data-look] .btn--danger{background:var(--color-danger);color:var(--color-on-danger)}
+[data-look] .btn--danger{background:var(--btn-dgr-bg);color:var(--btn-dgr-fg)}
+[data-look] .btn--danger:hover{background:var(--btn-dgr-hover);color:var(--btn-dgr-fg)}
+[data-look] .btn--danger:active{background:var(--btn-dgr-press);color:var(--btn-dgr-fg)}
 [data-look] .icon-btn--filled{background:var(--btn-pri-bg);color:var(--btn-pri-fg)}
-[data-look] [data-theme="dark"] .tab-add{background:var(--color-button)}
+[data-look] .icon-btn--filled:hover{background:var(--btn-pri-hover)}
+[data-look] .icon-btn--filled:active{background:var(--btn-pri-press)}
+[data-look] .icon-btn--tinted{background:var(--btn-tint-bg);color:var(--btn-tint-fg)}
+/* disabled: a quiet fill with readable secondary ink (never faded below 4.5:1) */
+[data-look] .btn:disabled,[data-look] .btn[aria-disabled="true"],[data-look] .chip:disabled,[data-look] .tab-add:disabled{background:var(--btn-dis-bg);color:var(--btn-dis-fg);box-shadow:none;opacity:1;transform:none}
+[data-look] .btn--plain:disabled,[data-look] .btn--ok:disabled,[data-look] .icon-btn:disabled{background:transparent;color:var(--btn-dis-fg);opacity:1}
 /* icons in the app colour use graphic (>= 3:1 on white); the accent only fills */
 
 /* surfaces */
@@ -67,7 +80,8 @@
 [data-look] .input:focus{outline:none;border-color:var(--color-accent-ink)}
 [data-look] .mini-input{min-height:44px;font-size:calc(0.9375rem * var(--text-scale))}
 [data-look] .chip{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--color-fill);color:var(--color-ink);font-size:calc(0.9375rem * var(--text-scale));font-weight:500;box-shadow:none}
-[data-look] .chip[aria-pressed="true"],[data-look] .chip[aria-checked="true"]{background:color-mix(in srgb,var(--color-accent-ink) 11%,var(--color-surface));color:color-mix(in srgb,var(--color-accent-ink),#000 18%);box-shadow:inset 0 0 0 1.5px var(--color-accent-ink)}
+[data-look] .chip:hover{background:color-mix(in srgb,var(--color-ink) 6%,var(--color-fill))}
+[data-look] .chip[aria-pressed="true"],[data-look] .chip[aria-checked="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg);box-shadow:var(--chip-on-ring)}
 [data-look] .seg{background:color-mix(in srgb,var(--color-ink) 6%,transparent);border-radius:26px;padding:4px;gap:4px}
 [data-look] .seg button{border-radius:22px;font-weight:600;font-size:calc(0.875rem * var(--text-scale));color:color-mix(in srgb,var(--color-ink) 82%,var(--color-surface))}
 [data-look] .seg button[aria-checked="true"],[data-look] .seg button[aria-pressed="true"]{background:var(--color-surface);color:var(--color-ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -84,7 +98,9 @@
 [data-look] .navbar a[aria-current="page"] .icon{color:var(--tab-cur-icon,var(--color-accent-ink));stroke-width:1.6}
 [data-look] .tab-search,[data-look] .tab-add{width:60px;height:60px;border-radius:50%!important;display:grid;place-items:center;flex:none;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .2s}
 [data-look] .tab-search{background:var(--tab-pill);-webkit-backdrop-filter:var(--tab-filter);backdrop-filter:var(--tab-filter);box-shadow:var(--tab-shadow);color:var(--color-ink)}
-[data-look] .tab-add{appearance:none;border:0;cursor:pointer;background:var(--btn-pri-accent,var(--color-accent-ink));color:var(--btn-on-accent);border-radius:var(--look-add-radius)!important;box-shadow:0 10px 22px -10px var(--color-accent-ink)}
+[data-look] .tab-add{appearance:none;border:0;cursor:pointer;background:var(--btn-acc-bg);color:var(--btn-acc-fg);border-radius:var(--look-add-radius)!important;box-shadow:0 10px 22px -10px var(--color-accent-ink)}
+[data-look] .tab-add:hover{background:var(--btn-acc-hover)}
+[data-look] .tab-add:active{background:var(--btn-acc-press)}
 [data-look] .tab-search .icon,[data-look] .tab-add .icon{width:24px;height:24px}
 [data-look] .tab-search:active,[data-look] .tab-add:active{transform:scale(.92)}
 [data-look] .shell.tabs-min .navbar .nav-label{display:block}
@@ -139,8 +155,9 @@
 [data-look="almanac"] .wl .t .tt{background:linear-gradient(var(--color-ink),var(--color-ink)) 0 55%/0 1.5px no-repeat;transition:background-size .35s cubic-bezier(.6,0,.3,1) .12s}
 [data-look="almanac"] .wl.done .t .tt{background-size:100% 1.5px;animation:look-strike .35s cubic-bezier(.6,0,.3,1) .12s both}
 @keyframes look-strike{from{background-size:0 1.5px}}
-[data-look="almanac"] .chip{background:transparent;box-shadow:inset 0 0 0 1.5px #C2B39A}
-[data-look="almanac"] .chip[aria-pressed="true"],[data-look="almanac"] .chip[aria-checked="true"]{background:var(--color-ink);color:var(--color-surface);box-shadow:none}
+[data-look="almanac"] .chip{background:transparent;box-shadow:var(--chip-ring)}
+[data-look="almanac"] .chip:hover{background:color-mix(in srgb,var(--color-ink) 6%,transparent)}
+[data-look="almanac"] .chip[aria-pressed="true"],[data-look="almanac"] .chip[aria-checked="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg);box-shadow:none}
 [data-look="almanac"] .eyebrow{color:var(--color-ink-2);font-weight:500;font-size:calc(0.875rem * var(--text-scale))}
 [data-look="almanac"] .tab-add{border-radius:20px!important;box-shadow:0 12px 24px -12px rgba(60,40,10,.6)}
 [data-look="almanac"] .app-tile{background:var(--color-surface);border-radius:20px}
@@ -155,15 +172,11 @@
 [data-look="daylight"] .tick[aria-pressed="true"]>span{animation:look-burst .6s ease-out}
 [data-look="daylight"] .tick>span{border-width:1.6px}
 [data-look="daylight"] .sheet{background:var(--look-sheet);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8)}
-[data-look="daylight"] .chip[aria-pressed="true"],[data-look="daylight"] .chip[aria-checked="true"]{background:var(--btn-pri-accent,var(--color-accent-ink));color:var(--btn-on-accent);box-shadow:none}
-[data-look="daylight"] [data-theme="dark"] .chip[aria-pressed="true"]{background:var(--color-button)}
+[data-look="daylight"] .chip[aria-pressed="true"],[data-look="daylight"] .chip[aria-checked="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg);box-shadow:none}
 [data-look="daylight"] .tab-add{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.18),0 14px 28px -12px color-mix(in srgb,var(--color-accent-ink) 85%,#000)}
 [data-look="daylight"] .eyebrow{color:var(--app-schedule-ink)}
 
 @media (prefers-reduced-motion:reduce){[data-look] *,[data-look] *::before,[data-look] *::after{animation:none!important;transition-duration:.01ms!important}}
 
 /* Training dark inside every look: labels follow the dark app colours */
-[data-look] [data-theme="dark"] .chip[aria-pressed="true"],[data-look] [data-theme="dark"] .chip[aria-checked="true"]{color:var(--color-accent-ink);background:color-mix(in srgb,var(--color-accent-ink) 16%,var(--color-surface))}
-[data-look="almanac"] [data-theme="dark"] .chip[aria-pressed="true"],[data-look="almanac"] [data-theme="dark"] .chip[aria-checked="true"]{background:var(--color-ink);color:var(--color-surface)}
-[data-look="daylight"] [data-theme="dark"] .chip[aria-pressed="true"],[data-look="daylight"] [data-theme="dark"] .chip[aria-checked="true"]{background:var(--color-button);color:var(--color-on-button)}
-[data-look] [data-theme="dark"] .eyebrow{color:var(--color-accent-ink)}
+[data-look] [data-theme="dark"] .eyebrow,[data-look][data-theme="dark"] .eyebrow{color:var(--color-accent-ink)}
