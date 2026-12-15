@@ -5,6 +5,18 @@ Numbered so that every review, check and sign-off can name the rule it applies. 
 (a lead or reviewer), or **verifier** (independent testing). Rules marked *(target)* apply to the new structure;
 until it exists, the current code follows them where possible.
 
+## The goal above every rule (CEO, 2026-12-15)
+
+**Make people's lives simple.** Home Hub should feel as natural as an app that came with the phone, so people build it into their day without thinking. The end goal is the user experience; every rule below serves it. When a rule and the experience disagree, raise it with the CEO.
+
+What that means in practice (checked by the design critic, U-9, and the verifier):
+- **Daily jobs take one or two taps** from Today; weekly jobs at most three. Count the taps for every core job (core-jobs.md).
+- **Nothing to learn:** a first-time user can do each daily job without help; controls say what they do.
+- **The app does the remembering:** sensible defaults, smart suggestions and reminders, so people type and decide as little as possible.
+- **Calm, not crowded:** each widget shows the one or two things that matter now; everything else waits in a sheet.
+- **Always forgiving:** every change can be undone, nothing is lost, nothing surprises.
+- **Fast:** Today opens and responds instantly, on and offline.
+
 ## P: Process (owner: Program lead)
 
 | # | Rule | Check |

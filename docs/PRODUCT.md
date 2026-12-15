@@ -4,6 +4,8 @@
 
 ## What it is
 
+**The goal: make people's lives simple**, so naturally that Home Hub feels like part of the phone. The user experience is the end goal (RULES.md, "The goal above every rule").
+
 Home Hub: one app for a person's (or a couple's) day: training, diet, schedule, to-do, grocery, budget,
 skin, chores and pledges, with AI help to plan and repeat. Sold worldwide as a **web app** (installable to the
 home screen, works offline). **No App Store** (owner decision).
