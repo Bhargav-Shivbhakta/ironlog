@@ -17,6 +17,7 @@ theme, the Today widget grid and a paywall. Open it in any browser (no server ne
 
 | File | What it is |
 |---|---|
+| [`design/looks.css`](../../design/looks.css) | Component skins for the three looks, copied into the preview and the Today mockup by the build. |
 | [`design/tokens.json`](../../design/tokens.json) | **Source of truth.** Every colour, size, radius, shadow, duration, breakpoint and grid value. |
 | [`design/tokens.css`](../../design/tokens.css) | Generated CSS custom properties. Never edit by hand. |
 | [`tools/design/build_tokens.py`](../../tools/design/build_tokens.py) | Builds `tokens.css`, measures every allowed colour pair, writes the contrast table into [colour.md](colour.md) and the inline tokens into the preview. Exits 1 if any pair fails X-1. |
@@ -40,7 +41,8 @@ After changing `tokens.json`: `python3 tools/design/build_tokens.py` (or `--chec
 | [icons.md](icons.md) | The icon set (Lucide, ISC), sizes, the app icons, what is not allowed |
 | [accessibility.md](accessibility.md) | X-rules in practice, keyboard, screen readers, motion, testing |
 | [writing.md](writing.md) | Voice, words, numbers and units, errors, buttons |
-| [today.md](today.md) | The Today mockup (T-201): banner, Now card, rings, Smart Stack, Ask bar, the 19 widgets, edit mode, navigation; parity table in [today-parity-1.md](today-parity-1.md) and [today-parity-2.md](today-parity-2.md) |
+| [looks.md](looks.md) | The three looks (Quiet precision, Almanac, Daylight): what each is, where its values live, banner styles, contrast |
+| [today.md](today.md) | The Today mockup (T-201): banner, Now card, rings, Smart Stack, the add sheet, the 19 widgets, edit mode, navigation; parity table in [today-parity-1.md](today-parity-1.md) and [today-parity-2.md](today-parity-2.md) |
 
 ## How to use the tokens
 

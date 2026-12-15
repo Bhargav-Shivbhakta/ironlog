@@ -4,9 +4,9 @@ The design for the Today door: the board every user gets for free, with the widg
 every app. It follows the CEO's **Today direction** (DECISIONS.md, 2026-12-14): every widget keeps all its features,
 the fake phone home screen is retired, and every Today idea is shown in a mockup to judge.
 
-> **Status:** revision 2 (CEO feedback, functional pass), 2026-12-14, awaiting verification (P-5). The banner art
-> and any larger visual-identity work are **on hold** until the CEO picks a visual direction. Nothing in the app uses
-> it yet. No app code was changed.
+> **Status:** revision 4 (the three looks), 2026-12-15, awaiting the design critic (U-9) and verification (P-5).
+> Today is built in all three looks of the design system (Quiet precision, the default; Almanac; Daylight), matching
+> `design/directions.html`; see [looks.md](looks.md). Nothing in the app uses it yet. No app code was changed.
 
 ## Open the mockup
 
@@ -18,12 +18,13 @@ The sticky bar at the top switches every frame at once:
 
 | Control | Choices | What it changes |
 |---|---|---|
+| Look | Quiet precision, Almanac, Daylight | Every frame on the page, and the banner style |
 | Device | Phone, Tablet, Laptop | The board frame: 390 × 844, 820 × 1180, 1440 × 900 |
 | Time | Morning 7:40, Gym 17:50, Evening 19:10, Night 22:15 | Banner scene and greeting, Now card, Smart Stack, review, sample data |
-| Plan | Free, Paid apps | Ask or add bar: plain rules, or AI suggestions |
+| Plan | Free, Paid apps | The add sheet: plain rules, or AI suggestions |
 | Reset sample data | | Puts all sample data back |
 
-Everything inside the frames works: ticks, logging, the Ask bar, edit mode, sheets, the stack, tabs. All sample
+Everything inside the frames works: ticks, logging, the add sheet (Ask or add), edit mode, sheets, the stack, tabs. All sample
 content is made up (Alex and Sam); there is no real data in the page.
 
 ## Sections of the mockup
@@ -39,33 +40,31 @@ content is made up (Alex and Sam); there is no real data in the page.
 
 ## The board, top to bottom
 
-1. **Living banner** (HUB-033/034/059/060, WID-291…294). An original CSS/SVG scene (dawn, day, rain, night, plus
-   two calm scenes) with the mood line, greeting, date and one status line (tasks left, calories, water). The glass
-   card on it holds only ink text. **One time band gives both the greeting and the scene** (05:00 dawn, morning;
-   09:00 day, morning; 12:00 day, afternoon; 18:00 evening; 22:00 night), so 17:50 is "Good afternoon" over the day
-   scene; Shuffle and rotation only pick the band's scene or a calm scene. A glass **weather glance** sits in the
-   top corner (HUB-017) and opens the weather sheet. The art itself is a placeholder (on hold, see Status). The ··· button opens the banner sheet: sets, pool, rotation, Shuffle now, Replay.
-   On the phone the banner scrolls away and the glass large-title bar ("Today") takes its place; on tablet and
-   laptop it is a wide strip beside the Now card.
-2. **Now card.** The one thing that matters at this minute, with one large button: log the planned drink, tick the
-   current block, Ate it, Tick step. It comes from Schedule, Water, Diet and Skin. Below it, **Then** lists what comes
-   next (one item on tablet, two on laptop, none on the phone where the Smart Stack has Up next), so the laptop card
-   has no empty space.
-3. **Ask or add bar.** One field for everything. **Free:** clear rules for common phrases ("buy milk" to Grocery,
-   "water 500", "call Sam 6pm" to To-Do, "note …"); the result shows where it will go and an Add button. **Paid:**
-   the AI from the user's paid apps answers with a suggestion the user confirms (never acts on its own). Mic button
-   for voice.
-4. **Day rings.** Eat, Move, Water and Tasks as four nested rings in each app's `graphic` colour, with the numbers
-   beside them. A widget (S, M, L) so it can be moved or removed like any other.
-5. **Smart Stack.** One slot, several widgets, picked by the time of day: morning Up next, Water, Diet; gym
-   Training, Water, Up next; evening Diet, Cook together, Chores; night Skin, To-Do, Clock. Swipe or tap the dots.
-   Any widget can be made a stack from its settings sheet (WID-218).
-6. **Shared with Sam (partner strip).** Cook together, Chores split, Shared budget and Tasks given. A sideways
-   scroller on the phone, two columns on tablet, four on laptop. When Budget is not owned the card shows the basic
-   version (the shared total) and a Get Budget link.
-7. **Evening review** (evening and night). What got done, what's left with Move to tomorrow, and tomorrow's first
-   items. **This week** card: week score, seven bars, best and most-missed, tap for Insights.
-8. **Widgets.** The user's grid, with an Edit button.
+1. **Banner** (HUB-033/034/059/060, WID-291…294), in the look's own style: the **day thread** (Quiet precision),
+   the **sun arc** masthead (Almanac) or the **sky** (Daylight); details in [looks.md](looks.md#banner-styles-hub-033-059-060).
+   Each has the date, the greeting, one sentence of what is left (to-dos, kcal, water) and a **weather and mood line**
+   (HUB-017, HUB-033) that opens the weather sheet. **One time band gives the greeting and the light** (05:00
+   morning; 12:00 afternoon; 18:00 evening; 22:00 night), so 17:50 is "Good afternoon". At rest the person switch,
+   Edit, the panel switch (laptop) and the banner options sit in the banner's first row (Almanac: the greeting is the
+   person switch and the tools are in the bar; on the phone they show when the bar does); when the page scrolls, the
+   bar at the top takes the title and the tools.
+2. **Now.** The one thing that matters at this minute, with one button (log the planned drink, start the session,
+   Ate it, tick the step). Almanac and Daylight show it as the spec's Now card with a progress line; Quiet
+   precision shows it as the current block on the day thread, with **Done** and then **Undo**. **Then** lists the
+   next items on tablet and laptop.
+3. **Widgets.** The user's grid comes straight after the banner, as in the spec. The phone starts with Diet and
+   Water as the spec's tiles (large number, bar or glass segments, one button), then To-Do.
+4. **Evening review** (evening and night) and **This week**.
+5. **Day rings** (Eat, Move, Water, Tasks) and the **Smart Stack** (morning Up next, Water, Diet; gym Training,
+   Water, Up next; evening Diet, Cook together, Chores; night Skin, To-Do, Clock; swipe or tap the dots). On the
+   laptop in Quiet precision the day rings sit beside the thread.
+6. **Shared with Sam (partner strip).** Cook together, Chores split, Shared budget, Tasks given.
+
+**Add (Ask or add).** The add button in the tab bar (and in the rail and sidebar) opens the quick-add sheet from the
+spec: one field, the destination (To-Do, Grocery, Schedule, Notes) and Add. It keeps the old Ask bar's rules: "buy
+milk" picks Grocery, "water 500" logs water, "call Sam 6pm" makes a task, "note …" goes to Notes, and the result
+shows where it will go. On paid apps the same field asks the AI, whose answer is a suggestion to confirm. In
+Quiet precision the sheet grows out of the add button.
 
 ## Widgets: sizes and rules
 
@@ -130,11 +129,11 @@ gallery.
 
 | Size | Navigation |
 |---|---|
-| Phone (≤ 599 px frame) | Floating glass tab bar: **Today, Apps, Settings**, with Search as a separate round glass button on the right (as in iOS 26). The selected tab is a glass lens (light gradient, hairline edge, soft shadow), not a grey pill. |
-| Tablet (600–1023) | Side rail with the same four places. |
-| Laptop (≥ 1024) | Sidebar: Today, Apps, Search, Settings, then **Your apps** (not owned ones show Get). Board in the middle, right panel (Calendar and Notes) shown or hidden with the panel button in the top bar. |
+| Phone (≤ 599 px frame) | The spec's bottom bar: a 60 px pill with **Today, Apps, Settings**, then the round **add** button (in the open app's colour; Almanac's is a rounded square), then round **Search**. The selected tab takes the app's tint. A soft fade sits under the bar so nothing floats over content at rest. |
+| Tablet (600–1023) | Side rail with Add and the same four places. |
+| Laptop (≥ 1024) | Sidebar: Add, then Today, Apps, Search, Settings, then **Your apps** (not owned ones show Get). Board in the middle, right panel (Calendar and Notes) shown or hidden with the panel button in the top bar. |
 
-- **Apps:** "Your apps" is a grid of owned apps with one-line regular-weight labels on one baseline; "More apps"
+- **Apps:** "Your apps" is a card with a grid of owned apps (line icons in the app colour on the look's own tile, one-line labels on one baseline); "More apps"
   lists the rest as rows with a short line and a **Get** capsule that opens the paywall sheet (no lock badges).
   Sample: Budget and Pledge not owned.
 - **Search** searches tasks, meals, shopping, notes, events and apps from one field (replaces WID-133's notes-only
@@ -142,8 +141,8 @@ gallery.
 - **Settings** (replaces You): the profile row (account, apps and purchases), then grouped lists: Household (sharing
   with Sam), Today (banner, weather, Edit Today), General (notifications, display and text, about and licences). Each
   row icon has its own colour.
-- Large titles start right under the bar (about 94 px from the top of the phone, as in Apple's apps).
-- The nav takes the open app's colour (rule from CLAUDE.md); on Today it is system blue.
+- Large titles start right under the bar. In Daylight they sit in white on the app's band of light.
+- The bar, add button and selected tab take the open app's colour (rule from CLAUDE.md).
 
 ## The laptop grid with the right panel (the open question from layout.md)
 
@@ -155,17 +154,17 @@ tablet at 8). Measured cells: phone 81 px (4), tablet 71 (8), laptop panel hidde
 four S widgets per row. Under about 1360 px the panel should open **over** the board (as a sheet) instead of beside
 it, so the board never falls to 4 columns on a laptop. The choice is remembered per user.
 
-## Banner sets and rotation (HUB-059, HUB-060)
+## Banner settings (HUB-059, HUB-060)
 
-- **Sets:** "Time of day" (dawn, day, rain, night) and "Calm scenes" (sea, hills). All art is original CSS/SVG.
-  The **Characters** set is removed: it used film and TV characters, which G-3 forbids on the public site.
-- **Pool:** pick scenes; All / Select all.
-- **Rotation:** With the time of day (new, the default), Every time I open, Once a day, Every few minutes
-  (minutes field), Off. **Shuffle now** and **Replay animation** stay.
+- **Style:** the look's own (default), Day thread, Sun arc or Sky. The drawn scenes of revisions 1 and 2 and the
+  **Characters** set are gone (G-3: no film or TV characters on the public site).
+- **Lights for the sky** (the old pool): Morning, Day, Evening, Night, with Select all.
+- **Rotation:** With the time of day (default), Every time I open, Once a day, Every few minutes (minutes field),
+  Off. **Shuffle now** (a new variation of the light) and **Replay animation** (the cross-fade) stay.
 
 ## Ideas not taken, and limits
 
-- No separate phone home screen, page dots or Today panel (WID-220): Today is the home, the Ask bar is the add
+- No separate phone home screen, page dots or Today panel (WID-220): Today is the home, the add sheet is the add
   field, and the laptop right panel holds the calendar and notes.
 - No in-place "change widget type" (WID-218): remove and add from the gallery instead.
 - Banner is no longer a widget (WID-291…294): it is always at the top of Today and can be calmed or turned off in
@@ -183,16 +182,16 @@ share), 173 (Diet day switcher), 175 (the Ate something else sheet).
 
 | ID | Feature | Where it lives now | Change |
 |---|---|---|---|
-| HUB-017 | Weather card (Sidebar / Today) | Banner weather glance (temperature, sky); tap opens the Weather sheet with now, the next hours and the source. Also Settings, Weather | Moved |
+| HUB-017 | Weather card (Sidebar / Today) | Banner weather and mood line (temperature, sky, mood; Almanac: weather between sunrise and sunset, mood beside the greeting); tap opens the Weather sheet with now, the next hours and the source. Also Settings, Weather | Moved |
 | HUB-018…024 | Weather on/off, default city, second city, change, my location, search, remove | Weather sheet: Show weather on Today, Places (Make default, Remove), Add a second city / Change a place with city search, Use my location, Cancel | Kept |
-| HUB-033 | Banner: greeting, date, summary, live dot, mood | Living banner: mood line (one per scene), greeting, date, status line with live dot | Kept |
+| HUB-033 | Banner: greeting, date, summary, live dot, mood | Banner in the look's style: greeting, date, summary sentence, weather and mood line. The live dot is not in the spec's banners; sync state would move to Settings > Account (not drawn) | Simplified: live dot, needs the CEO's OK (F-3) |
 | HUB-034 | Replay banner animation | Banner sheet: Replay animation | Kept |
-| HUB-035 | Stat strip of today's progress | Day rings (Eat, Move, Water, Tasks) and the banner status line | Upgraded |
+| HUB-035 | Stat strip of today's progress | Day rings (Eat, Move, Water, Tasks), the banner sentence and, in Daylight, the hero's three rings | Upgraded |
 | HUB-036 | Widget board on Today | The widget grid on every size | Kept |
 | HUB-037 | Add widget, Done, Undo, Redo | Edit bar: Add, Undo, Redo, Done | Kept |
 | HUB-038 | Today list with bill pay and unpay | Budget L: Bills panel, Pay / Unpay | Moved |
-| HUB-059 | Banner sets, pool, select all | Banner sheet: sets, scenes in rotation, Select all (Characters set removed: CEO decision 3) | Simplified (needs OK) |
-| HUB-060 | Banner rotation, minutes, Shuffle now | Banner sheet: rotation chips (+ With the time of day), minutes field, Shuffle now | Upgraded |
+| HUB-059 | Banner sets, pool, select all | Banner sheet: Style (the look's own, Day thread, Sun arc, Sky) and Lights for the sky with Select all (Characters set removed, G-3) | Simplified (needs OK) |
+| HUB-060 | Banner rotation, minutes, Shuffle now | Banner sheet: rotation chips (+ With the time of day), minutes field, Shuffle now (a new variation of the light) | Upgraded |
 | HUB-090 | Phone home Today panel | Today itself (see WID-220) | Moved |
 
 ## Revision 2: what changed after the CEO's review
@@ -214,6 +213,39 @@ share), 173 (Diet day switcher), 175 (the Ate something else sheet).
 - **Widgets fitted to the new buttons:** Schedule S/M rows lose their second line, L shows 4 blocks; Diet M shows the
   kcal instead of the description, Diet L the next two meals; "Ate something else" is labelled "Something else";
   Pledge S says "Checked in"; a locked widget's button says "Get" (its label says which app).
+
+## Revision 3: the three looks
+
+- Built in the three looks of the design system ([looks.md](looks.md)); **Look** switch in the control bar. Every
+  widget, sheet, list and control takes the look's skin; the Today banner and Now card take the look's own form.
+- Matched against `design/directions.html` phone by phone (screenshots in the sign-off): type sizes and weights,
+  colours, the 40 px text column, radii, capsule buttons (44 tall, 15 px semibold; this replaces revision 2's 17 px /
+  50 px, the spec is the reference), ticks and their animations, the tab bar with the add button, the toast, the
+  sheet and the spec's icon set (Today dial, Apps, Settings sliders, Search, add, Schedule, To-Do, Diet, Water, chevron).
+- Moved: the Ask or add bar became the add button's sheet (same rules and AI). The widget grid follows the banner.
+  Grid cells are 1.22 times as tall as wide, so the spec's tiles fit (S about 173 × 210 on the phone).
+- Diet S and Water S are the spec's tiles in each look (Daylight with its small ring meter).
+- Kept from revision 2: no wiggle, the remove badge outside the corner, tap a widget for size, rings that fit,
+  weather and mood, the time band, the laptop Now card's Then rows, the overlap check.
+
+## Revision 4: after the critic and the verifier
+
+- **Phone:** the spec's status bar (time, Dynamic Island, signal, Wi-Fi, battery); content starts where the spec
+  starts. Diet and Water tiles are the spec's height in each look (205, 217, 184 px on a 390 phone: grid rows follow
+  each look's ratio, with a floor in `em` for Larger text); tile headers have no chevron; at rest, morning, both
+  tile buttons end above the tab bar in every look. The weather and mood line is a 44 px target that takes 28 px.
+- **Almanac:** the masthead is type only. The greeting is the person switch; the mood sits on the right; the week
+  number moves next to the date; the weather sits between sunrise and sunset. Edit and the banner options are in
+  the bar (on tablet and laptop always; on the phone when the bar shows, and Edit by press and hold). Before sunrise
+  and after sunset the sun is a small filled mark on the path, clear of the labels. Times and dates in widgets are
+  set in Newsreader. Avatars are warm.
+- **Daylight:** below the widgets, the rest of Today rises on a calm sheet over the sky, so "Shared with Sam" and the
+  other headings are plain labels.
+- **Tablet and laptop:** long widgets fill their space with real rows (To-Do, Schedule with tomorrow's first blocks,
+  Up next, Calendar coming days, Notes, Grocery, Chores, Recent ticks, Training sets), added one by one only while
+  they fit, so nothing is half empty and nothing overflows, at any text size. Skip next to Ate it is a capsule (or a
+  text button where space is tight). The right panel is 372 px, so the week strip shows all 7 days at 44 px. "This
+  week" uses thin rounded bars. The partner strip's next card peeks by its padding only.
 
 ## The parity table
 
@@ -254,13 +286,22 @@ class, the "With the time of day" banner rotation.
 9. **Which apps the samples show as not owned** (Budget, Pledge) is only for the mockup; the real Apps grid comes
    from the user's purchases.
 
-10. **Buttons in the design system:** adopt the revision 2 button rules in `components.md` and the tokens (white
-    labels on deep accents for Training, Budget, Pledge and Clock too)?
-11. **Visual direction** for the banner art and the app's identity (on hold until chosen).
+10. **Buttons in the design system:** revision 3 uses the spec's capsule (44 tall, 15 px semibold) in place of
+    revision 2's 17 px / 50 px; adopt it in `components.md` and the tokens (white labels on deep accents for
+    Training, Budget, Pledge and Clock too)?
+11. **Revision 3 moves and simplifications (F-3):** the Ask or add bar under the banner moved into the add button's
+    sheet (WID-134, 177, 200, 220); HUB-033's live dot is dropped from the banner (sync state to Settings > Account,
+    not drawn); Diet S and Water S take each look's own tile, so Almanac and Daylight leave out S's next-meal and
+    next-drink lines (still on M and L).
+12. **Revision 4 moves (F-3):** in Almanac the person switch is the greeting itself, and on the phone Edit and the
+    banner options are no longer in the masthead at rest: Edit is press and hold, or the scrolled top bar (WID-002,
+    WID-006, HUB-037). Almanac's weather moves between sunrise and sunset (HUB-017). Nothing is removed.
+13. **Visual direction** for the banner art and the app's identity (on hold until chosen).
 
 ## How it was tested
 
-Harness `tools/test` (offline, Firebase stubbed), Chromium. Results at the revision 2 build:
+Harness `tools/test` (offline, Firebase stubbed), Chromium. Results at the revision 2 build (revision 3, in all
+three looks, is in the T-010b + T-201 rev 3 line of [SIGNOFF.md](../SIGNOFF.md)):
 
 - **JS errors:** none, at 390, 820, 1280 and 1440 wide (174 widgets on the page).
 - **Sideways scroll:** none at any of those widths (`scrollWidth` = viewport).

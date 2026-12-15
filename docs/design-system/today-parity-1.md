@@ -1,6 +1,6 @@
 # Today parity table, part 1 of 2
 
-Every row of [docs/features/widgets.md](../features/widgets.md) and where it lives in the Today mockup
+Every row of [docs/features/widgets.md](../features/widgets.md) and where it lives in the Today mockup (the same in all three looks)
 ([design/today-mockup.html](../../design/today-mockup.html)). See [today.md](today.md) for the design and
 [today-parity-2.md](today-parity-2.md) for the other rows.
 
@@ -14,7 +14,7 @@ another place) · Retired (gone, needs the CEO's OK). "Settings sheet" is the wi
 | ID | Feature (original) | Where it lives now | Change |
 |---|---|---|---|
 | WID-001 | See the widget board on Today (12-column free-form grid, colSpan/rowSpan) | Today widget grid on every size: 4 / 8 / 12 columns, widgets S, M, L | Upgraded: one board for phone, tablet and laptop |
-| WID-002 | Press and hold a widget to enter rearrange mode | Edit mode: press and hold 0.55 s, or the Edit button; a quiet outline, no motion | Kept |
+| WID-002 | Press and hold a widget to enter rearrange mode | Edit mode: press and hold 0.55 s, or the Edit button (in the banner row at rest; in Almanac on the phone only in the scrolled top bar); a quiet outline, no motion | Kept (Almanac phone: Edit moved, today.md decision 12) |
 | WID-003 | Drag a widget to move it | Edit mode: drag to reorder; also Move earlier / later in the settings sheet | Upgraded: keyboard and screen-reader way to move |
 | WID-004 | Resize a widget (columns and rows) | Edit mode: tap the widget, then Size (Small, Medium, Large) at the top of its sheet | Simplified: three fixed sizes, not free column and row spans |
 | WID-005 | Remove a widget | Edit mode: minus badge outside the top-left corner; also Remove in the settings sheet | Kept |
@@ -25,8 +25,8 @@ another place) · Retired (gone, needs the CEO's OK). "Settings sheet" is the wi
 | WID-010 | Add more than one of the types that allow multiples (Photos) | Gallery: Photos is marked "add several"; Pledge one per pledge | Kept |
 | WID-011 | Open the per-widget settings (gear) | Edit mode: tap the widget to open its settings sheet | Kept |
 | WID-012 | Layout is saved per profile and restored on next visit | Saved per profile and per size class (phone, tablet, laptop keep their own layout) (not drawn in the mockup) | Upgraded |
-| WID-013 | Widgets refresh live when their app data changes | Every widget and the Today blocks redraw on any change (a tick moves the rings, banner line and review) | Kept |
-| WID-014 | Laptop look (New look / Classic) restyles the board | None: one look from the design system | Retired: needs the CEO's OK (rule F-3) |
+| WID-013 | Widgets refresh live when their app data changes | Every widget and the Today blocks redraw on any change (a tick moves the rings, the banner sentence and review) | Kept |
+| WID-014 | Laptop look (New look / Classic) restyles the board | None as a laptop-only switch: the whole app takes one of the three looks (Quiet precision, Almanac, Daylight) from Settings > Appearance (not drawn in the mockup); the old Classic look is gone | Retired: needs the CEO's OK (rule F-3) |
 
 ## Laptop widget: Today's schedule (schedule)
 
@@ -191,7 +191,7 @@ another place) · Retired (gone, needs the CEO's OK). "Settings sheet" is the wi
 | ID | Feature (original) | Where it lives now | Change |
 |---|---|---|---|
 | WID-133 | Search notes and lists | Search tab (searches notes, lists and everything else) | Moved and Upgraded: one search for all of Home Hub |
-| WID-134 | Jot a note or checklist ([ ] makes a checklist) | Notes L: Jot field ("[ ]" makes a checklist); also the Ask or add bar | Kept |
+| WID-134 | Jot a note or checklist ([ ] makes a checklist) | Notes L: Jot field ("[ ]" makes a checklist); also the add button's Ask or add sheet | Kept |
 | WID-135 | Switch between Note and Checklist; Make it a note | Note sheet (open a note from the widget): Note / Checklist switch (not drawn in the mockup) | Moved |
 | WID-136 | Tick checklist items; Clear ticked; Untick all | Notes S, M, L: tick; L: Clear ticked; Untick all in the note sheet (not drawn in the mockup) | Kept |
 | WID-137 | Delete forever and Restore from Bin; Try again | Note sheet: Bin, Restore, Try again (not drawn in the mockup) | Moved |

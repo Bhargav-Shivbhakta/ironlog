@@ -1,0 +1,115 @@
+# Looks: Quiet precision, Almanac, Daylight
+
+One design system with three looks, from day 1 (CEO decision, 2026-12-14). The components, spacing, behaviour and
+features are the same in every look; only the skin changes. The person picks a look in Settings > Appearance and in
+onboarding. **Quiet precision is the default** for first open and for screenshots.
+
+The visual reference is [`design/directions.html`](../../design/directions.html) (critic-passed revision 2). The
+looks must match it; any change to how a look looks needs the CEO's OK.
+
+> **Status:** T-010b, 2026-12-14, awaiting the design critic (U-9) and verification (P-5). Built in the design files
+> only; no app code uses it yet.
+
+## Where it lives
+
+| File | What |
+|---|---|
+| [`design/tokens.json`](../../design/tokens.json) `look` | **Source of truth** for each look: neutrals (light, and Training dark), the twelve app colours, fonts, shape, card shadow, button, tab bar and tick values, and Daylight's sky. |
+| [`tools/design/build_tokens.py`](../../tools/design/build_tokens.py) | Derives what the spec doesn't name (text-safe `ink`, `graphic` for rings and bars, `soft` tint, button states), writes the look blocks into `tokens.css`, **measures every pair per look** and fails the build if one is short. |
+| [`design/looks.css`](../../design/looks.css) | Hand-written component skins per look (buttons, cards, widget header, ticks, toast, fields, chips, tab bar with the add button, sheets, app tiles). The build copies it into `preview.html` and `today-mockup.html`. |
+| [`design/preview.html`](../../design/preview.html) | Every component; the **Look** switch at the top reloads the page in that look. |
+| [`design/today-mockup.html`](../../design/today-mockup.html) | Today on phone, tablet and laptop, the 19 widgets in S, M and L, edit mode, Apps, Search and Settings; **Look** switch in the control bar. |
+
+The `<html>` element carries `data-look="precision|almanac|daylight"`. Training keeps its dark look inside each
+(`data-theme="dark"`): near-black with lime in Quiet precision, warm black with olive lime in Almanac, green-black
+with lime in Daylight.
+
+## The three looks
+
+| | Quiet precision (default) | Almanac | Daylight |
+|---|---|---|---|
+| Idea | White space and type do the work; the day runs down the page as one coloured thread | A well-printed page: serif dates and numbers, warm paper, soft rich inks | The light of the hour behind real glass; the work on crisp white cards |
+| Page | White `#FFFFFF` | Paper `#F1EBE0`, cards `#FFFCF6`, masthead `#E8DECD` with grain | Sky on Today; `#F2F3F7` under a band of the app's light elsewhere |
+| Type | System font (SF Pro, Inter elsewhere); greeting 30/36 bold | System font for controls; **Newsreader** (OFL) for the day, dates, titles and numbers | System font; hero 34/40 bold in white |
+| Surfaces | Hairline tiles, radius 20, no shadow | Cards radius 26, warm shadow | White cards radius 28, deep soft shadow |
+| Primary button | App colour (deep), white label | Ink, paper label; app colour for the main action | App colour, white label |
+| Secondary button | Grey fill `#EEF0F4` | Outline `#C2B39A` | Grey fill `#F2F3F7` |
+| Ticks | Circle, fills with the app colour, pop | Rounded square, inked mark, the line strikes through | Circle, fills with the app colour, a soft burst |
+| Banner | **Day thread** | **Sun arc** masthead | **Sky** |
+| Icons | Line, 1.6 stroke | Line, 1.6 stroke | The same lines; Schedule, To-Do, Diet and Water add a soft tinted shape (duotone) |
+
+All three use the same capsule buttons (44 tall, 15/20 semibold, 6 px between icon and label), the same bottom bar
+(a 60 px pill with Today, Apps and Settings, then the **add button in the bar**, then round Search) and the same
+toast (52 tall, Undo on a light pill). Text never goes below 13 px.
+
+### App colours
+
+From the spec's swatches. `ink` (text and primary buttons) and `graphic` (rings and bars) are derived by the build
+where the spec doesn't name them; the full measured table is in [colour.md](colour.md#looks-themes).
+
+| App | Quiet precision | Almanac | Daylight |
+|---|---|---|---|
+| Today | #2E6BE6 (ink #245BD0) | #2F5DB0 | #2A7BFF (ink #1F62D6) |
+| Diet | #C85E00 (ink #A95000) | #C86612 (ink #9A4C0A) | #E06900 (ink #B04E00) |
+| To-Do | #E5383B (ink #C8202A) | #C23A3A | #E8304B (ink #D11939) |
+| Schedule / Calendar | #5B50E8 | #5446C2 | #5B4FE6 (ink #5444E0) / #7A6CFF |
+| Grocery | #2B9A52 | #3B8A4C | #1E9A4E |
+| Budget | #B58A00 | #A57B12 | #C99400 |
+| Skin | #D63A86 | #B8437A | #E0368E |
+| Chores | #A848D0 | #8D47B3 | #B03BDB |
+| Pledge | #0F8F7F | #1F8F84 | #0C9C89 |
+| Clock | #1A8CC0 | #2A80A6 | #0E8FC4 |
+| Training | #4A8500, dark lime #B9F04B | #5E7F12, dark #C2E35A | #4A8500, dark #B6F23E |
+
+The earlier Apple-style values (system blue tiles, the vivid palette of T-009 revision 2) stay in `tokens.json` only
+as the base the looks override; nothing on screen uses them when a look is set.
+
+## Banner styles (HUB-033, 059, 060)
+
+Each look starts with its own banner; the banner sheet lets the person pick any of the three:
+
+- **Day thread** (Quiet precision): the date, the greeting with the sun dial, one sentence of what is left, a
+  weather and mood line, then *Your day*: every block as a node on one line in its app's colour. The current block
+  opens up with "Now, until …", the time left, a progress bar and **Done**; after Done it shows "Up next" and Undo.
+  In this look the Now card *is* the current block.
+- **Sun arc** (Almanac): the masthead in serif (Monday, 14 December, week number), the sun's path from sunrise to
+  sunset with the sun where it is now (a hollow sun after sunset), one sentence in serif, the weather and mood line.
+- **Sky** (Daylight): a canvas of soft vertical bands, one low light and a faint second glow that breathe slowly; it
+  cross-fades when the time of day changes; nothing moves with reduced motion. White date, greeting and three small
+  rings sit on the darker top bands (the build checks white on each sky's top 30 % reaches 4.5:1). Other screens get
+  a band of the app's own light at the top.
+
+The banner sheet keeps every original control: style, the lights in the pool (with Select all), rotation (with the
+time of day, every time I open, once a day, every few minutes with its minutes field, off), Shuffle now and Replay
+animation. The greeting and the light always come from the same time band.
+
+## Contrast (X-1)
+
+`python3 tools/design/build_tokens.py` measures, for every look: ink, ink-2 and ink-3 on every surface; line-strong
+and focus (3:1); toast text; masthead text; each app's ink on bg, surface, raised, fill and soft; graphic on bg,
+surface, raised and track (3:1); glyph on accent (3:1); button label on fill, hover and pressed; the secondary
+button label; the tab bar label over a black and a white backdrop; each app's selected tab label; the inked tick
+mark; and white hero text on the sky. 1,577 pairs, 0 below target.
+
+Values that differ from the spec so they pass: the selected tab's tint is the app's opaque 10 % tint (the spec's
+9-12 % see-through tint failed over a dark backdrop), Daylight's field border is `#858B95` (the spec's
+`#8E949D` stays for ticks on white, where it passes), Almanac's done-tick outline is `#8E8576` (the spec's
+`#B9AD98` was 2.2:1), and app icons use each app's `graphic` colour (Daylight's Budget `#C99400` was 2.7:1 on white).
+
+## Training dark and the app colour in every scope
+
+The look's component values (primary button, tab pill, selected tab, `--navc`, ticks, sheet, chips) are declared on
+every `[data-app]` and `[data-theme]` scope, not only on `<html>`, so they follow the open app and Training's dark
+look: inside Training dark the primary button is lime with a dark label, the tab pill and sheet are dark, the
+selected tab is lime on its dark tint, and any other app shown inside Training (a notice, a link) gets its own
+dark values, derived from its accent. No label is hard-coded white. Light inks the build derives aim for 4.8:1, a
+margin over 4.5 for anti-aliasing on screen. The build checks these dark pairs too
+(2,213 pairs in all, 0 below target), and each look has its own status inks (success, danger, info, warning) and,
+in Almanac, warm avatar colours.
+
+## What the critic should look at
+
+- Phone Today in each look, side by side with `directions.html` (screenshots in the T-201 sign-off).
+- Tablet and laptop, which the spec doesn't show: the banner beside the Now card (Almanac, Daylight), the day rings
+  beside the thread (Quiet precision), the sidebar with an Add button, the right panel.
+- Apps, Search and Settings, the 19 widgets, edit mode, sheets, the paywall, Training dark.

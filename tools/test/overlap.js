@@ -1,4 +1,5 @@
-// Overlap check for design/today-mockup.html (T-201 rev 2).
+// Overlap check for design/today-mockup.html (T-201 rev 2 and 3). LOOK=precision|almanac|daylight picks the look.
+// Badges in a frame with a sheet open are skipped: the sheet and its scrim cover them.
 // 1. ring-fit: every text box inside a ring label lies inside the ring's inner circle.
 // 2. ring-stroke: no other text box crosses a ring's outer circle.
 // 3. badge: no edit badge (visual circle) overlaps any text box.
@@ -28,7 +29,7 @@ for(const dev of ['phone','tablet','laptop'])for(const time of ['morning','gym',
         if(inside){const far=Math.max(...cs.map(c=>Math.hypot(c[0]-cx,c[1]-cy)));if(far>inner)res.push(['ring-fit',where(rn),T.t,(far-inner).toFixed(1)+'px'])}
         else{const nx=Math.max(q.left,Math.min(cx,q.right)),ny=Math.max(q.top,Math.min(cy,q.bottom));if(Math.hypot(nx-cx,ny-cy)<outer-0.5)res.push(['ring-stroke',where(rn),T.t])}})});
     document.querySelectorAll('.wbadge').forEach(bd=>{const s=bd.firstElementChild;if(!s)return;const B=s.getBoundingClientRect();if(!B.width)return;nB++;const cx=B.left+B.width/2,cy=B.top+B.height/2,rad=B.width/2;
-      const bc=clipOf(bd);if(!vis(B,bc))return;const dv=bd.closest('.device');
+      const bc=clipOf(bd);if(!vis(B,bc))return;if(bd.closest('.shell[data-overlay]'))return;const dv=bd.closest('.device');
       texts.forEach(T=>{if(!T.v||T.dev!==dv)return;const q=T.q;const nx=Math.max(q.left,Math.min(cx,q.right)),ny=Math.max(q.top,Math.min(cy,q.bottom));if(Math.hypot(nx-cx,ny-cy)<rad)res.push(['badge',where(bd),T.t])})});
     document.querySelectorAll('.device .content').forEach(c=>{const C=c.getBoundingClientRect();texts.forEach(T=>{if(!c.contains(T.el)||!T.v)return;if(T.el.closest('.weekstrip,.partner,.stack'))return;if(T.q.right>C.right+0.5&&T.q.left<C.right)res.push(['clip-right',where(T.el),T.t])})});
     texts.forEach(T=>{if(!T.v)return;const f=parseFloat(getComputedStyle(T.el).fontSize);if(f<12.95)res.push(['text-under-13px',where(T.el),T.t,f.toFixed(1)+'px'])});

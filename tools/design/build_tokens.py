@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC, CSS = ROOT / 'design/tokens.json', ROOT / 'design/tokens.css'
 DOC = ROOT / 'docs/design-system/colour.md'
 PAGES = [ROOT / 'design/preview.html', ROOT / 'design/today-mockup.html']  # pages that inline the tokens
+LOOKS_CSS = ROOT / 'design/looks.css'  # hand-written component skins per look, inlined between /* looks:start */ and /* looks:end */
 T = json.loads(SRC.read_text())
 
 
@@ -197,6 +198,237 @@ def contrast_md(rows, apps, glass=None):
     return '\n'.join(out).rstrip() + '\n'
 
 
+# ---------- looks (themes): Quiet precision, Almanac, Daylight (directions.html is the visual spec) ----------
+LOOKS = [k for k, _ in items(get('look')) if k != 'default' and not k.startswith('$')]
+
+
+def toward(c, target, need, against, step=0.02):
+    """Mix c toward target until it reaches `need` against every colour in `against`."""
+    t, out = 0.0, c
+    while t <= 1 and not all(ratio(out, b) >= need for b in against):
+        t = round(t + step, 3)
+        out = mix(c, target, t)
+    return out
+
+
+def look_theme(lk, th):
+    """Neutrals of a look; th is light or dark (Training)."""
+    base = {k: val(v) for k, v in items(get('color.theme.' + th))}
+    base.update(get(f'look.{lk}.{th}'))
+    for k in ('success', 'danger', 'info', 'warning'):
+        if k in get(f'look.{lk}.{th}'):
+            base[k + '-soft'] = mix(base['surface'], base[k], 0.10)
+    return base
+
+
+def look_app(lk, key, th):
+    c = look_theme(lk, th)
+    spec = dict(get(f'look.{lk}.app').get(key, {}))
+    if th == 'dark' and key == 'training':
+        spec = {'accent': get(f'look.{lk}.training-dark.accent')}
+    acc = spec['accent']
+    surfaces = [c['bg'], c['surface'], c['raised']]
+    if th == 'light':
+        soft = mix(c['surface'], acc, 0.10)
+        ink = spec.get('ink') or toward(acc, '#000000', 4.8, surfaces + [c['fill'], soft])  # 4.8: margin for anti-aliasing on screen
+        graphic = toward(acc, '#000000', 3.0, surfaces + [c['track']])
+        on_acc = '#FFFFFF' if ratio('#FFFFFF', acc) >= 3 else '#000000'
+        a = {'accent': acc, 'graphic': graphic, 'on-accent': on_acc, 'ink': ink, 'soft': soft,
+             'button': ink, 'on-button': '#FFFFFF'}
+    else:
+        soft = mix(c['surface'], acc, 0.16)
+        ink = toward(acc, '#FFFFFF', 4.5, surfaces + [c['fill'], soft])  # the light ink is for light surfaces only
+        graphic = toward(acc, '#FFFFFF', 3.0, surfaces + [c['track']])
+        a = {'accent': acc, 'graphic': graphic, 'on-accent': '#000000', 'ink': ink, 'soft': soft,
+             'button': ink, 'on-button': '#000000'}
+    return dict(a, **states(a))
+
+
+def composite(rgba, back):
+    """An rgba(r,g,b,a) colour laid over an opaque hex colour."""
+    m = re.match(r'rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)', rgba)
+    if not m:
+        return rgba
+    r, g, b, a = int(m[1]), int(m[2]), int(m[3]), float(m[4])
+    return mix(back, '#%02X%02X%02X' % (r, g, b), a)
+
+
+def sky_at(sky, y):
+    st = sky['stops']
+    for (a, ca), (b, cb) in zip(st, st[1:]):
+        if a <= y <= b:
+            return mix(ca, cb, (y - a) / (b - a) if b > a else 0)
+    return st[-1][1]
+
+
+def look_measure():
+    """Every pair each look uses. Returns {look: [(what, fg, bg, ratio, need)]}, fails."""
+    out, fails = {}, []
+    for lk in LOOKS:
+        rows = []
+        def chk(what, fg, bg, need):
+            r = ratio(fg, bg)
+            rows.append((what, fg, bg, r, need))
+            if r < need:
+                fails.append(f'look {lk}: {what} {fg} on {bg} = {r:.2f} < {need}')
+        for th in ('light', 'dark'):
+            c = look_theme(lk, th)
+            for fg in ('ink', 'ink-2', 'ink-3'):
+                for bg in ('bg', 'surface', 'raised', 'fill', 'sec'):
+                    chk(f'{th} {fg} / {bg}', c[fg], c[bg], 4.5)
+            for bg in ('bg', 'surface'):
+                chk(f'{th} line-strong / {bg} (ticks, field borders)', c['line-strong'], c[bg], 3.0)
+                chk(f'{th} focus / {bg}', c['focus'], c[bg], 3.0)
+            chk(f'{th} toast text', c['on-toast'], c['toast'], 4.5)
+            for k in ('person-1', 'person-2'):
+                chk(f'{th} avatar initial / {k}', c['on-person'], c[k], 4.5)
+            for k in ('success', 'danger', 'info', 'warning'):
+                if k in get(f'look.{lk}.{th}'):
+                    chk(f'{th} {k} / surface', c[k], c['surface'], 4.5)
+                    chk(f'{th} {k} / {k}-soft', c[k], c[k + '-soft'], 4.5)
+                    chk(f'{th} white / {k} (destructive button)' if k == 'danger' else f'{th} {k} / bg', '#FFFFFF' if k == 'danger' else c[k], c[k] if k == 'danger' else c['bg'], 4.5)
+            if th == 'dark':
+                tr = look_app(lk, 'training', 'dark')
+                pill = mix(c['surface'], '#000000', 0.12)
+                chk('dark tab label / pill', c['ink-2'], pill, 4.5)
+                chk('dark selected tab label / soft', tr['ink'], tr['soft'], 4.5)
+                chk('dark primary button label / lime', tr['on-button'], tr['button'], 4.5)
+                chk('dark tick stroke / surface (3:1)', c['line-strong'], c['surface'], 3.0)
+                chk('dark chip pressed / ink fill', c['surface'], c['ink'], 4.5)
+            if 'deep' in c:
+                for fg in ('ink', 'ink-2'):
+                    chk(f'{th} {fg} / deep (masthead)', c[fg], c['deep'], 4.5)
+            apps = [k for k, _ in items(get('color.app'))]  # every app, also inside Training dark (another app shown there)
+            for key in apps:
+                a = look_app(lk, key, th)
+                for bg in ('bg', 'surface', 'raised', 'fill'):
+                    chk(f'{th} {key} ink / {bg}', a['ink'], c[bg], 4.5)
+                chk(f'{th} {key} ink / soft', a['ink'], a['soft'], 4.5)
+                chk(f'{th} {key}: text / soft (another app\'s notice)', c['ink'], a['soft'], 4.5)
+                chk(f'{th} {key}: secondary text / soft', c['ink-2'], a['soft'], 4.5)
+                for bg in ('bg', 'surface', 'raised', 'track'):
+                    chk(f'{th} {key} graphic / {bg} (3:1)', a['graphic'], c[bg], 3.0)
+                chk(f'{th} {key} glyph / accent (3:1)', a['on-accent'], a['accent'], 3.0)
+                for st in ('button', 'hover', 'pressed'):
+                    chk(f'{th} {key} button label / {st}', a['on-button'], a[st], 4.5)
+            if th == 'light':
+                b = get(f'look.{lk}.button')
+                if b['primary'] == 'ink':
+                    chk('primary button label / ink fill', b['primary-label'], c['ink'], 4.5)
+                sec_bg = c['surface'] if b['secondary'] == 'transparent' else c[b['secondary']]
+                chk('secondary button label', c['ink'], sec_bg, 4.5)
+                if 'ok' in b:
+                    chk('"done" button text (ok)', b['ok'], c['surface'], 4.5)
+                tb = get(f'look.{lk}.tabbar')
+                for back in ('#000000', '#FFFFFF'):
+                    pill = composite(tb['pill'], back)
+                    chk(f'tab label / tab bar over {back}', tb['label'], pill, 4.5)
+                    for key in [k for k, _ in items(get('color.app'))]:
+                        ink = look_app(lk, key, 'light')['ink']
+                        cur = tb['current-bg']
+                        cur_bg = look_app(lk, key, 'light')['soft'] if cur == 'soft' else (cur if cur.startswith('#') else mix(pill, ink, 0.12 if '12%' in cur else 0.09))
+                        lab = tb['current-label']
+                        lab = ink if 'navc' in lab and '80%' not in lab else (mix(ink, '#000000', 0.2) if '80%' in lab else lab)
+                        chk(f'{key} selected tab label over {back}', lab, cur_bg, 4.5)
+                t = get(f'look.{lk}.tick')
+                if t['check'] == 'ink':
+                    chk('tick mark / done fill', c['ink'], t['done-fill'], 3.0)
+                for back_y in ((0.0, 0.1, 0.2, 0.3) if get(f'look.{lk}.banner') == 'sky' else ()):
+                    for name, sky in items(get(f'look.{lk}.sky')):
+                        chk(f'hero white text on {name} sky at {int(back_y * 100)} %', '#FFFFFF', sky_at(sky, back_y), 4.5)
+        out[lk] = rows
+    return out, fails
+
+
+def looks_css():
+    fam = lambda xs: ', '.join(f'"{x}"' if ' ' in x else x for x in xs)
+    L = ['/* looks: Quiet precision (default), Almanac, Daylight. data-look on <html>; Training dark inside each. */']
+    for lk in LOOKS:
+        f = get(f'look.{lk}.font')
+        sh, sp, bt, tb, tk = (get(f'look.{lk}.{x}') for x in ('shape', 'shadow', 'button', 'tabbar', 'tick'))
+        for th in ('light', 'dark'):
+            c = look_theme(lk, th)
+            b = [f'color-scheme: {th};']
+            for k in ('bg', 'surface', 'raised', 'fill', 'sec', 'deep', 'ink', 'ink-2', 'ink-3', 'line', 'line-strong',
+                      'track', 'focus', 'toast', 'on-toast', 'success', 'success-soft', 'danger', 'danger-soft',
+                      'info', 'info-soft', 'warning', 'warning-soft', 'person-1', 'person-2'):
+                if k in c:
+                    b.append(f'--color-{k}: {c[k]};')
+            apps = [k for k, _ in items(get('color.app'))]
+            for key in apps:
+                a = look_app(lk, key, th)  # dark sections get every app's dark values, not only Training's
+                b.append(' '.join(f'--app-{key}-{part}: {v};' for part, v in a.items()))
+            if th == 'light':
+                b += [f"--font-sans: {fam(f['text'])};", f"--font-display: {fam(f['display'])};",
+                      f"--font-serif: {fam(f['serif'] or f['display'])};",
+                      f"--font-num: {fam(f['serif'] or f['display'])};",
+                      f"--look-serif: {1 if f['serif'] else 0};"]
+                b += [f'--look-{k}-radius: {px(v)};' for k, v in sh.items()]
+                b += [f"--look-card-shadow: {sp['card']};", f"--look-card-border: {sp['card-border']};",
+                      f"--look-raised-shadow: {sp['raised']};", '--shadow-1: var(--look-card-shadow);']
+                comp = [f"--btn-pri-bg: {'var(--color-ink)' if bt['primary'] == 'ink' else 'var(--color-accent-ink)'};",
+                      f"--btn-pri-fg: {bt['primary-label']};", "--btn-on-accent: #FFFFFF;",
+                      f"--btn-sec-bg: {'transparent' if bt['secondary'] == 'transparent' else 'var(--color-' + bt['secondary'] + ')'};",
+                      f"--btn-sec-fg: var(--color-{bt['secondary-label']});", f"--btn-sec-ring: {bt['secondary-ring']};",
+                      f"--btn-ok: {bt.get('ok', 'var(--color-ink-2)')};",
+                      f"--tab-pill: {tb['pill']};", f"--tab-filter: {tb['filter']};", f"--tab-shadow: {tb['shadow']};",
+                      f"--tab-label: {tb['label']};", f"--tab-cur-bg: {'var(--color-accent-soft)' if tb['current-bg'] == 'soft' else tb['current-bg']};",
+                      "--navc: var(--color-accent-ink);",
+                      f"--tab-cur-label: {tb['current-label']};", f"--tab-cur-icon: {tb['current-icon']};",
+                      f"--look-sheet: {'rgba(255,255,255,.92)' if lk == 'daylight' else 'var(--color-surface)'};",
+                      f"--tick-stroke: {tk['stroke']};"]
+                done = lambda v: 'var(--color-graphic)' if v == 'accent' else ('var(--color-ink)' if v == 'ink' else v)
+                comp += [f"--tick-{k}: {done(tk[v])};" for k, v in (('done-fill', 'done-fill'), ('done-stroke', 'done-stroke'), ('check', 'check'))]
+                b += [f"--tick-radius: {'50%' if tk['shape'] == 'circle' else '6px'};"]
+            sel = (f'[data-look="{lk}"], [data-look="{lk}"] [data-theme="light"]' if th == 'light'
+                   else f'[data-look="{lk}"] [data-theme="dark"], [data-look="{lk}"][data-theme="dark"]')
+            L.append(sel + ' {\n  ' + '\n  '.join(b) + '\n}')
+            if th == 'light':
+                # app- and theme-dependent component values, re-declared on every data-app / data-theme scope
+                L.append(f'[data-look="{lk}"], [data-look="{lk}"] [data-app], [data-look="{lk}"] [data-theme="light"] {{\n  ' + '\n  '.join(comp) + '\n}')
+            else:
+                dk = ['--btn-pri-bg: var(--color-button);', '--btn-pri-fg: var(--color-on-button);', '--btn-on-accent: var(--color-on-button);',
+                      '--btn-sec-bg: var(--color-fill);', '--btn-sec-fg: var(--color-ink);',
+                      f"--btn-sec-ring: {'inset 0 0 0 1.5px var(--color-line-strong)' if bt['secondary'] == 'transparent' else 'none'};",
+                      '--btn-ok: var(--color-ink-2);', '--tab-pill: color-mix(in srgb, var(--color-surface) 88%, #000);',
+                      '--tab-shadow: 0 0 0 1px var(--color-line), 0 10px 30px -10px rgba(0,0,0,.6);', '--tab-label: var(--color-ink-2);',
+                      '--tab-cur-bg: var(--color-accent-soft);', '--tab-cur-label: var(--color-accent-ink);', '--tab-cur-icon: var(--color-accent-ink);',
+                      '--navc: var(--color-accent-ink);', '--look-sheet: var(--color-surface);', '--tick-stroke: var(--color-line-strong);',
+                      '--tick-done-fill: var(--color-graphic);', '--tick-done-stroke: var(--color-graphic);', '--tick-check: var(--color-on-button);',
+                      '--look-card-shadow: 0 0 0 1px var(--color-line);', '--look-card-border: 0;', '--shadow-1: var(--look-card-shadow);']
+                L.append(f'[data-look="{lk}"] [data-theme="dark"], [data-look="{lk}"][data-theme="dark"], [data-look="{lk}"] [data-theme="dark"] [data-app] {{\n  ' + '\n  '.join(dk) + '\n}')
+        # Increase contrast inside the look: secondary text and lines move toward ink, accents use their ink
+        c = look_theme(lk, 'light')
+        m = [f"--color-ink-2: {mix(c['ink-2'], c['ink'], 0.55)};", f"--color-ink-3: {mix(c['ink-2'], c['ink'], 0.4)};",
+             f"--color-line: {mix(c['line'], c['ink'], 0.35)};", f"--color-line-strong: {mix(c['line-strong'], c['ink'], 0.4)};"]
+        for key, _ in items(get('color.app')):
+            a = look_app(lk, key, 'light')
+            m.append(f"--app-{key}-accent: {a['ink']}; --app-{key}-graphic: {a['ink']};")
+        body = f'[data-look="{lk}"], [data-look="{lk}"] [data-theme="light"] {{\n    ' + '\n    '.join(m) + '\n  }'
+        L.append('@media (prefers-contrast: more) {\n  ' + body + '\n}')
+        L.append(body.replace(f'[data-look="{lk}"], [data-look="{lk}"] [data-theme="light"]',
+                              f'[data-contrast="more"][data-look="{lk}"], [data-look="{lk}"] [data-contrast="more"]').replace('\n    ', '\n  ').replace('\n  }', '\n}'))
+    return '\n'.join(L) + '\n'
+
+
+def looks_md(rows):
+    out = ['', '## Looks (themes)', '',
+           'Quiet precision (default), Almanac and Daylight, measured from `design/tokens.json` `look`. Every pair passes.', '']
+    for lk in LOOKS:
+        r = rows[lk]
+        worst = sorted(r, key=lambda x: x[3] / x[4])[:6]
+        out += [f"### {get('look.' + lk + '.name')}", '', f'{len(r)} pairs measured. Closest to the target:', '',
+                '| Pair | Colours | Ratio | Target |', '|---|---|--:|--:|']
+        out += [f'| {w} | {fg} on {bg} | **{x:.2f}** | {n} |' for w, fg, bg, x, n in worst]
+        out += ['', '| App | accent | ink (text, primary button) | graphic (rings, bars) | soft |', '|---|---|---|---|---|']
+        for key, app in items(get('color.app')):
+            a = look_app(lk, key, 'light')
+            out.append(f"| {app['name']} | {a['accent']} | {a['ink']} | {a['graphic']} | {a['soft']} |")
+        t = look_app(lk, 'training', 'dark')
+        out += ['', f"Training dark: background {look_theme(lk, 'dark')['bg']}, accent {t['accent']}, label on it {t['on-button']}.", '']
+    return '\n'.join(out)
+
+
 # ---------- css ----------
 def px(n):
     return f'{n}px' if n else '0'
@@ -327,7 +559,7 @@ def build_css():
     L.append('@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {\n  ' + solid + '\n}')
     L.append('@media (prefers-reduced-transparency: reduce) {\n  ' + solid + '\n}')
     L.append(solid.replace(':root, [data-theme], [data-size]', '[data-transparency="reduce"], [data-transparency="reduce"] [data-theme], [data-transparency="reduce"] [data-size]'))
-    return '\n'.join(L) + '\n'
+    return '\n'.join(L) + '\n' + looks_css()
 
 
 def splice(path, start, end, text):
@@ -344,18 +576,22 @@ def splice(path, start, end, text):
 def main():
     rows, apps, fails = measure()
     glass, gfails = glass_measure()
-    fails += gfails
+    lrows, lfails = look_measure()
+    fails += gfails + lfails
     if '--check' not in sys.argv:
         css = build_css()
         CSS.write_text(css)
         print('wrote', CSS.relative_to(ROOT), f'({len(css.splitlines())} lines)')
-        if splice(DOC, '<!-- contrast:start -->', '<!-- contrast:end -->', contrast_md(rows, apps, glass)):
+        if splice(DOC, '<!-- contrast:start -->', '<!-- contrast:end -->', contrast_md(rows, apps, glass) + looks_md(lrows)):
             print('updated contrast table in', DOC.relative_to(ROOT))
+        skin = LOOKS_CSS.read_text() if LOOKS_CSS.exists() else ''
         for page in PAGES:
             if splice(page, '/* tokens:start */', '/* tokens:end */', css):
                 print('updated inline tokens in', page.relative_to(ROOT))
+            if skin and splice(page, '/* looks:start */', '/* looks:end */', skin):
+                print('updated inline look skins in', page.relative_to(ROOT))
     n = sum(len(r) for r in rows.values()) + sum(len(a) * len(APP_PAIRS) for a in apps.values())
-    n += len(glass) * len(get('glass.text')) * 2
+    n += len(glass) * len(get('glass.text')) * 2 + sum(len(r) for r in lrows.values())
     print(f'contrast: {n} pairs measured, {len(fails)} below target')
     for th, (t, need, w) in glass.items():
         print(f'glass {th}: tint {t:.2f} (needs >= {need:.2f}); worst {w[0]:.2f} ({w[1]} over {w[2]})')

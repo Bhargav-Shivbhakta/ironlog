@@ -13,6 +13,7 @@ If Node can't find the packages, set `NODE_PATH=$(npm root -g)`.
 | `shot.js` | Full-page screenshot: `node tools/test/shot.js apps/diet.html 390 diet.png` |
 | `contrast.js` | Lists text below WCAG contrast, using real pixels, over the whole page (scrolls in steps; text hidden inside a scrolled-out overflow container is not counted): `node tools/test/contrast.js index.html 1440`. Regression check: `node tools/test/contrast.js tools/test/fixtures/contrast-regression.html 390` must report exactly 1 item, `LOW-BELOW-FOLD` (and not `LOW-HIDDEN-IN-BOX`). |
 | `overlap.js` | Today mockup: text inside every ring fits its inner circle, no text crosses a ring or sits under an edit badge, nothing ends past the content edge, no text under 13 px; 3 devices × 4 times, `both` adds Larger text: `LOOK=almanac node tools/test/overlap.js both` |
+| `today-taps.js` | Today mockup: real pointer clicks on Switch person, Edit and Banner options at rest in every look and device (catches a bar that swallows taps). |
 | `training-one-open.js` | Regression check: only one Training exercise open on the laptop. |
 
 Notes:

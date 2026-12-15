@@ -246,4 +246,98 @@ Text on glass (`ink`, `ink-2`) measured over pure black and pure white behind th
 | Dark theme (Training) | 80 % | 73 % | **5.90** | ink-2 over #FFFFFF |
 | Light, Increase contrast | 95 % | 52 % | **15.20** | ink-2 over #000000 |
 | Dark, Increase contrast | 95 % | 64 % | **13.36** | ink-2 over #FFFFFF |
+
+## Looks (themes)
+
+Quiet precision (default), Almanac and Daylight, measured from `design/tokens.json` `look`. Every pair passes.
+
+### Quiet precision
+
+448 pairs measured. Closest to the target:
+
+| Pair | Colours | Ratio | Target |
+|---|---|--:|--:|
+| light budget graphic / track (3:1) | #AA8200 on #E9ECF0 | **3.00** | 3.0 |
+| dark today graphic / track (3:1) | #326EE6 on #2A2C30 | **3.00** | 3.0 |
+| dark today ink / fill | #5C8CEC on #26282B | **4.52** | 4.5 |
+| dark grocery ink / soft | #3CA260 on #1A2D23 | **4.52** | 4.5 |
+| dark diet ink / fill | #D17829 on #26282B | **4.53** | 4.5 |
+| dark schedule ink / fill | #8981EE on #26282B | **4.53** | 4.5 |
+
+| App | accent | ink (text, primary button) | graphic (rings, bars) | soft |
+|---|---|---|---|---|
+| Today | #2E6BE6 | #245BD0 | #2E6BE6 | #EAF0FC |
+| Training | #4A8500 | #417500 | #4A8500 | #EDF3E6 |
+| Diet | #C85E00 | #A95000 | #C85E00 | #FAEFE6 |
+| To-Do | #E5383B | #C8202A | #E5383B | #FCEBEB |
+| Schedule | #5B50E8 | #5B50E8 | #5B50E8 | #EFEEFD |
+| Grocery | #2B9A52 | #227840 | #2B9A52 | #EAF5EE |
+| Budget | #B58A00 | #866600 | #AA8200 | #F8F3E6 |
+| Skin | #D63A86 | #B83273 | #D63A86 | #FBEBF3 |
+| Chores | #A848D0 | #9741BB | #A848D0 | #F6EDFA |
+| Pledge | #0F8F7F | #0C7568 | #0F8F7F | #E7F4F2 |
+| Calendar | #5B50E8 | #5B50E8 | #5B50E8 | #EFEEFD |
+| Clock | #1A8CC0 | #15709A | #1A8CC0 | #E8F4F9 |
+
+Training dark: background #0E0F10, accent #B9F04B, label on it #000000.
+
+### Almanac
+
+453 pairs measured. Closest to the target:
+
+| Pair | Colours | Ratio | Target |
+|---|---|--:|--:|
+| dark budget ink / soft | #B5933D on #392F18 | **4.52** | 4.5 |
+| dark grocery ink / soft | #66A473 on #283221 | **4.54** | 4.5 |
+| dark pledge ink / soft | #4CA59D on #23332A | **4.55** | 4.5 |
+| dark schedule glyph / accent (3:1) | #000000 on #5446C2 | **3.03** | 3.0 |
+| dark calendar glyph / accent (3:1) | #000000 on #5446C2 | **3.03** | 3.0 |
+| light budget graphic / track (3:1) | #A57B12 on #ECE3D4 | **3.03** | 3.0 |
+
+| App | accent | ink (text, primary button) | graphic (rings, bars) | soft |
+|---|---|---|---|---|
+| Today | #2F5DB0 | #2F5DB0 | #2F5DB0 | #EAECEF |
+| Training | #5E7F12 | #516D0F | #5E7F12 | #EFF0DF |
+| Diet | #C86612 | #9A4C0A | #C86612 | #FAEDDF |
+| To-Do | #C23A3A | #B63737 | #C23A3A | #F9E9E3 |
+| Schedule | #5446C2 | #5446C2 | #5446C2 | #EEEAF1 |
+| Grocery | #3B8A4C | #30713E | #3B8A4C | #EBF1E5 |
+| Budget | #A57B12 | #81600E | #A57B12 | #F6EFDF |
+| Skin | #B8437A | #A93E70 | #B8437A | #F8EAEA |
+| Chores | #8D47B3 | #8D47B3 | #8D47B3 | #F4EAEF |
+| Pledge | #1F8F84 | #19726A | #1F8F84 | #E9F1EB |
+| Calendar | #5446C2 | #5446C2 | #5446C2 | #EEEAF1 |
+| Clock | #2A80A6 | #236C8B | #2A80A6 | #EAF0EE |
+
+Training dark: background #1A1815, accent #C2E35A, label on it #000000.
+
+### Daylight
+
+468 pairs measured. Closest to the target:
+
+| Pair | Colours | Ratio | Target |
+|---|---|--:|--:|
+| dark grocery ink / soft | #30A25C on #132E18 | **4.50** | 4.5 |
+| dark today ink / soft | #448BFF on #152A35 | **4.51** | 4.5 |
+| dark chores graphic / track (3:1) | #B23FDC on #26311F | **3.01** | 3.0 |
+| dark diet ink / soft | #E16F0A on #32270C | **4.53** | 4.5 |
+| dark todo ink / fill | #EC556B on #1C2619 | **4.53** | 4.5 |
+| dark todo ink / soft | #EC556B on #331E18 | **4.54** | 4.5 |
+
+| App | accent | ink (text, primary button) | graphic (rings, bars) | soft |
+|---|---|---|---|---|
+| Today | #2A7BFF | #1F62D6 | #2A7BFF | #EAF2FF |
+| Training | #4A8500 | #417500 | #4A8500 | #EDF3E6 |
+| Diet | #E06900 | #B04E00 | #D76500 | #FCF0E6 |
+| To-Do | #E8304B | #D11939 | #E8304B | #FDEAED |
+| Schedule | #5B4FE6 | #5444E0 | #5B4FE6 | #EFEDFC |
+| Grocery | #1E9A4E | #17783D | #1E9A4E | #E8F5ED |
+| Budget | #C99400 | #896500 | #AD7F00 | #FAF4E6 |
+| Skin | #E0368E | #BC2D77 | #E0368E | #FCEBF4 |
+| Chores | #B03BDB | #9E35C5 | #B03BDB | #F7EBFB |
+| Pledge | #0C9C89 | #097768 | #0C9684 | #E7F5F3 |
+| Calendar | #7A6CFF | #6459D1 | #7A6CFF | #F2F0FF |
+| Clock | #0E8FC4 | #0B7099 | #0E8FC4 | #E7F4F9 |
+
+Training dark: background #060806, accent #B6F23E, label on it #000000.
 <!-- contrast:end -->
