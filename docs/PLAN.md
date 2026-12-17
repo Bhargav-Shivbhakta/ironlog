@@ -127,3 +127,20 @@ For every app:
 - **AI engine (decided in part, 2026-12-13):** Haiku through a server function, with a monthly cap (a Max plan's $100/month API credit covers it); rules-only fallback when the cap is hit (laptop model kept for later, owner 2026-12-13); rules first, AI only when needed; AI safety rules to add as K-rules. Gemini dropped. Open: how the laptop model is set up and reached safely from the phone; the Claude connector; voice (Siri Shortcuts, Whisper/Piper).
 
 - Engines idea (2026-12-13): features talk only through shared engines and an event bus. Proposed list in MEMORY.md / DECISIONS.md; to be decided in 2.3.
+
+## Body slice (CEO "go", 2026-12-17): first paid bundle, built end to end
+
+Order (each stage: builder → independent verifier → CEO only where a layout is new):
+
+| # | Stage | Needs | Gate |
+|---|---|---|---|
+| B1 | App shell: router, doors (entry pages), IndexedDB store, Today page wired to the kit and the core engines | core, kit | verifier |
+| B2 | Training engine: port gym logic (plan engine, phases, warm-ups, progression, records) with golden tests against the live app | core | verifier, golden tests equal |
+| B3 | Training widget and sheets: the approved mockup made real on the engine | B1, B2 | verifier + ui-check + buttons |
+| B4 | Diet onboarding and targets (new layout: mockup first) | kit | **CEO OK on the mockup** |
+| B5 | Diet engine + widget and sheets (log, plan from pantry, money slider later) | B1, B4 | verifier |
+| B6 | Water engine + widget | B1 | verifier |
+| B7 | Health import (iPhone app → engines), entitlements and App Check in the emulator | B2, B5 | verifier + security tests |
+| B8 | Body slice check: every core job ≤2 taps, golden tests, accessibility, speed budget, both owners try it | all | **CEO OK** |
+
+Efficiency: Sonnet builds, Opus verifies, 3–4 agents at a time, mockups become the UI, old logic is ported with golden tests, one check command (ui-check), small files.
