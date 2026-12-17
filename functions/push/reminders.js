@@ -7,7 +7,7 @@
 const { sha256 } = require('../lib/crypto');
 const store = require('../lib/store');
 const { deliver } = require('./send');
-const quiet = require('./quiet');
+const quiet = require('./quiet'); const { localDay, localHm, wallToUtc, okTz } = require('./tz');
 
 const DAY = 86400e3; const MAX_AHEAD = 30 * DAY; const WAKE_AT = 29 * DAY; const SHARDS = (ctx) => Number(ctx.secret('REMINDER_SHARDS')) || 1;
 const toMs = (v) => (v && typeof v.toMillis === 'function' ? v.toMillis() : typeof v === 'number' ? v : v ? Date.parse(v) : 0);
@@ -25,11 +25,21 @@ async function onReminderWritten(ctx, { uid, id, after }) {
 }
 
 const doorTokens = (subs, door) => { const by = (d) => subs.filter((s) => (s.doors || []).includes(d)); const m = by(door); return m.length ? m : by('today').length ? by('today') : subs; };
-function nextFire(r, after) {
-  const rep = r.repeat; if (!rep || !rep.freq) return 0; const n = Math.max(1, Math.min(52, rep.interval || 1)); const d = new Date(after);
-  if (rep.freq === 'daily') d.setUTCDate(d.getUTCDate() + n); else if (rep.freq === 'weekly') d.setUTCDate(d.getUTCDate() + 7 * n); else if (rep.freq === 'monthly') d.setUTCMonth(d.getUTCMonth() + n); else if (rep.freq === 'yearly') d.setUTCFullYear(d.getUTCFullYear() + n); else return 0;
-  return d.getTime();
+// The next time a repeating reminder fires, as the same WALL-CLOCK time on the next local day / week / month / year in the reminder's own zone (AUT-060, Clock): adding 24 hours to an instant
+// drifts an hour after a clock change, so the date is moved in the calendar of `tz` and only then turned back into an instant. `r.anchor` ("HH:MM", written after the first send) keeps the wall time
+// the person chose even when one day had to shift it (02:30 does not exist on a spring-forward day: it fires at 03:30, and the next day is 02:30 again). Months and years keep the old overflow rule
+// (31 January + 1 month = 3 March); without a zone the answer is in UTC as before.
+function nextFire(r, after, tz) {
+  const rep = r.repeat; if (!rep || !rep.freq) return 0; const n = Math.max(1, Math.min(52, rep.interval || 1)); const zone = okTz(tz || r.tz || 'UTC');
+  const [y, m, d] = localDay(after, zone).split('-').map(Number); const hm = r.anchor && /^([01]\d|2[0-3]):[0-5]\d$/.test(r.anchor) ? r.anchor : localHm(after, zone);
+  let t; if (rep.freq === 'daily') t = Date.UTC(y, m - 1, d + n); else if (rep.freq === 'weekly') t = Date.UTC(y, m - 1, d + 7 * n); else if (rep.freq === 'monthly') t = Date.UTC(y, m - 1 + n, d); else if (rep.freq === 'yearly') t = Date.UTC(y + n, m - 1, d); else return 0;
+  return wallToUtc(new Date(t).toISOString().slice(0, 10), hm, zone) + (after % 60000);   // utc-ok: t is a calendar date built with Date.UTC, read back in UTC
 }
+// What a notification's buttons may be, and how long Snooze is (the person's own setting, carried from the reminder record to the push payload). Anything else is dropped.
+const ACTIONS = ['stop', 'snooze', 'done', 'open'];
+const actionsOf = (a) => (Array.isArray(a) ? [...new Set(a.filter((x) => ACTIONS.includes(x)))].slice(0, 3) : []);
+const snoozeOf = (v) => (Number.isInteger(v) && v >= 1 && v <= 120 ? v : null);
+const idOf = (v) => (typeof v === 'string' && /^[\w-]{1,64}$/.test(v) ? v : '');
 
 async function sendReminder(ctx, { uid, id, fireAt, wake }) {
   const ref = ctx.db.doc(`users/${uid}/reminders/${id}`); const r = await store.get(ctx.db, `users/${uid}/reminders/${id}`);
@@ -42,7 +52,7 @@ async function sendReminder(ctx, { uid, id, fireAt, wake }) {
   const already = new Set(r.sentTo || []); const targets = doorTokens(subs, r.door || 'today').filter((s) => !already.has(s.id));
   let retry = null; let delivered = already.size;
   for (const s of targets) {
-    const res = await deliver(ctx, s, { title: r.title || 'Reminder', body: r.body || '', route: r.link, door: r.door, rid: id, link: r.link });
+    const res = await deliver(ctx, s, { title: r.title || 'Reminder', body: r.body || '', route: r.link, door: r.door, rid: id, link: r.link, actions: actionsOf(r.actions), snoozeMin: snoozeOf(r.snoozeMin), sourceKind: idOf(r.sourceKind), sourceId: idOf(r.sourceId) });
     const sub = ctx.db.doc(`users/${uid}/pushSubscriptions/${s.id}`);
     if (res.ok) { delivered++; already.add(s.id); await sub.set({ failCount: 0, lastUsedAt: now }, { merge: true }); continue; }
     if (res.ours) ctx.log.error('push config problem', { fn: 'sendReminder', code: res.code });
@@ -52,8 +62,8 @@ async function sendReminder(ctx, { uid, id, fireAt, wake }) {
     else await sub.set({ failCount: (s.failCount || 0) + 1 }, { merge: true });
   }
   if (retry) { await ref.set({ sentTo: [...already] }, { merge: true }); throw Object.assign(new Error('push.retry'), { code: 'push.retry', retryAfterSec: retry.retryAfterSec }); } // the queue retries with back-off (5 attempts, then dead-letter)
-  const next = nextFire(r, fireAt);
-  if (next) await ref.set({ state: 'pending', fireAt: ctx.ts(Math.max(next, now + 60000)), sentTo: [], sentAt: now, delivered }, { merge: true }); // the write queues the next task
+  const next = nextFire(r, fireAt, tz);
+  if (next) await ref.set({ state: 'pending', fireAt: ctx.ts(Math.max(next, now + 60000)), sentTo: [], sentAt: now, delivered, anchor: r.anchor || localHm(fireAt, tz) }, { merge: true }); // the write queues the next task
   else await ref.set({ state: 'sent', sentAt: now, delivered, sentTo: [...already], expireAt: ctx.ts(now + 7 * DAY) }, { merge: true });
   ctx.log.info('sent', { fn: 'sendReminder', uid, count: delivered, outcome: 'sent' });
   return { outcome: 'sent', delivered, next: next || null };
@@ -68,4 +78,4 @@ async function onInboxCreated(ctx, { uid, id, data }) {
   return { outcome: 'sent', delivered: n };
 }
 
-module.exports = { onReminderWritten, sendReminder, onInboxCreated, nextFire, taskName, doorTokens };
+module.exports = { onReminderWritten, sendReminder, onInboxCreated, nextFire, taskName, doorTokens, actionsOf, snoozeOf };

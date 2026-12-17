@@ -4,11 +4,18 @@
 const { fail, isApp } = require('../lib/errors');
 const { requireSignedIn, bundleActive } = require('../lib/entitled');
 const limit = require('../lib/limit'); const store = require('../lib/store');
-const off = require('./openfoodfacts'); const fs = require('./fatsecret');
+const off = require('./openfoodfacts'); const fs = require('./fatsecret'); const obf = require('./openbeautyfacts');
 async function on(ctx, name) { const f = (((await ctx.flags()) || {}).adapters || {})[name]; return !!(f && f.enabled); }
+// Beauty products (Skin): foodBarcode {barcode|code, kind:'beauty'} goes to Open Beauty Facts only (FatSecret and OFF hold food).
+async function beauty(ctx, req) {
+  const uid = await requireSignedIn(ctx, req, { verified: false }); await limit.hit(ctx, uid, 'food'); const d = req.data || {};
+  return { source: 'openbeautyfacts', item: await obf.barcode(ctx, String(d.barcode !== undefined ? d.barcode : d.code)) };
+}
 async function run(ctx, req, kind) {
+  if (kind === 'barcode' && req.data && req.data.kind === 'beauty') return beauty(ctx, req);
+  if (kind === 'barcode' && req.data && req.data.kind !== undefined && req.data.kind !== 'food') fail('input.invalid');
   const uid = await requireSignedIn(ctx, req, { verified: false }); await limit.hit(ctx, uid, 'food');
-  const arg = kind === 'search' ? req.data && req.data.q : req.data && req.data.barcode; const order = [];
+  const arg = kind === 'search' ? req.data && req.data.q : req.data && (req.data.barcode !== undefined ? req.data.barcode : req.data.code); const order = [];
   const ent = await store.get(ctx.db, `entitlements/${uid}`); if ((await on(ctx, 'fatsecret')) && bundleActive(ent, 'b', ctx.now())) order.push(['fatsecret', fs]); if (await on(ctx, 'openfoodfacts')) order.push(['openfoodfacts', off]);
   if (!order.length) fail('food.off'); let last;
   for (const [name, mod] of order) {

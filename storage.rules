@@ -1,0 +1,21 @@
+// Cloud Storage rules (NOT DEPLOYED). Deny by default. The only path the app may touch itself is the person's SEALED skin photos (end to end: the key never reaches the server).
+// Everything else in the bucket (attachments, chore photos, clinician-link bytes, exports) is written and read by Cloud Functions with the Admin SDK, which ignores these rules:
+// the app asks a callable (storagePut, storageGet, choreProofPut ...) and gets a signed link that lasts 10 minutes.
+//   skinPhotos/{uid}/{file}   owner reads, creates (once) and deletes; never updated; at most 3 MB; only opaque bytes (sealed photos are ciphertext); creating needs the Body bundle (the same claim the Firestore rules use)
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function paidBody() { return request.auth.token.get('ent', {}).get('b', 0) * 1000 > request.time.toMillis(); }
+    match /skinPhotos/{uid}/{file} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid && paidBody()
+        && request.resource.size > 0 && request.resource.size <= 3 * 1024 * 1024
+        && request.resource.contentType == 'application/octet-stream';
+      allow update: if false;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

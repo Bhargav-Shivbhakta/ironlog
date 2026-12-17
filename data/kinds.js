@@ -120,6 +120,8 @@ caches caches/{id} functions
 idem idem/{key} functions
 deletions deletions/{uid} functions
 config config/flags functions
+choreHelpers choreHelpers/{id} functions
+skinShares skinShares/{id} functions
 `;
 export const SERVER_KINDS = Object.freeze(Object.fromEntries(SERVER_TABLE.trim().split('\n').map((l) => {
   const [kind, path, who] = l.split(' ');

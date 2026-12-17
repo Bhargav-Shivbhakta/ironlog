@@ -50,6 +50,10 @@ cd functions && npm install --ignore-scripts && node --test "test/*.test.js"
 | Open Food Facts | `openfoodfacts` | `OFF_CONTACT` (a contact string for the User-Agent) | `openfoodfacts` |
 | FatSecret | `fatsecret` | `FS_CLIENT_ID`, `FS_CLIENT_SECRET` | `fatsecret` |
 | Mapbox | `mapbox` | `MAPBOX_TOKEN` | `mapbox` |
+| Open Beauty Facts | `openbeautyfacts` | `OFF_CONTACT` (shared with OFF) | none (use `foodBarcode {kind:'beauty'}` once) |
+| Voice to text (OpenAI) | `voice` | `VOICE_API_KEY` | none: one real clip from the app |
+| Cloud Storage (attachments, chore photos) | `storage` | none (the project bucket) | none |
+| Chores helper link | `helper` | `HELPER_SIGNING_KEY` + `flags.publicBaseUrl` | none |
 | Open-Meteo | `openmeteo` | optional `OPEN_METEO_API_KEY`, `OPEN_METEO_BASE` | `openmeteo` |
 
 **Switch on:** `firebase functions:secrets:set NAME` for each secret (use the value `off` for services without a key yet; `off` and
@@ -105,13 +109,13 @@ Money and health: linking a bank needs a second factor in the current sign-in (`
 healthAccounts, caches, idem, deletions, config/flags` and `billingLinks/*`. **Written by functions, read by the person**
 (these need `firestore.rules` and kind-registry rows, **not added here**): `users/{uid}/bankFeed`, `users/{uid}/healthInbox`,
 `users/{uid}/account/{entitlement, byok, export, deletion, blocks}` (read-only to the client). `reports` and `blocks` are server-only.
-TTL policies needed on the `expireAt` field of `billingEvents`, `jobs`, `deletions`, `idem`, `caches`. Composite indexes for the
+TTL policies needed on the `expireAt` field of `billingEvents`, `jobs`, `deletions`, `idem`, `caches`, `choreHelpers`, `skinShares`. Composite indexes for the
 purge: `node data-rights/purge.js` prints them.
 
 Deletion keeps: reports about other people's content, billing events (no personal fields, 400 days), backups until they age out.
 Retention clock: soft-deleted records, changes and inbox 30 days (purge runs daily 04:07).
 
-## Server contract added in integration round 3 (the server builder implements; nothing here exists yet)
+## Server contract added in integration round 3 (implemented in the server round below, except where "Open" says otherwise)
 
 **AI tasks for Notes** (`aiRun {task, input, requestId}` → `{source:'ai'|'rules', result}`; add to `functions/ai/tasks.js`; bundle `h` (Home), tier haiku except `notes.readImage` = vision; the client never sends locked notes, names or other people's data; every answer is a proposal the person confirms). Source of truth: the header of `engines/notes/ai.js`.
 
@@ -138,6 +142,30 @@ Retention clock: soft-deleted records, changes and inbox 30 days (purge runs dai
 - **Beauty barcode:** a beauty source (Open Beauty Facts) behind `foodBarcode {code, kind: 'beauty'}`, or a new callable.
 - **Clinician link:** callables `skinShareCreate`, `skinShareRevoke`, `skinShareOpens` (client paths `skin/share/create|revoke|opens`) and a static viewer page; the decryption key stays in the URL `#` part, the server holds only sealed data. Flag `skinShare`.
 - **Storage:** bucket rules for `skinPhotos/{uid}/…` (owner only, size cap). The kinds `skinPhotos` and `skinVault` (sealed photo records; the wrapped key and recovery data, end-to-end: the server never holds the key) are in the registry and rules as owner-only, never shared.
+
+## Built in the server round (Diet, Schedule, Notes, Chores, Skin, Push)
+
+Nothing here was run against a live service. **New callables** (all App Check, signed in; `*` = bundle): `dietStatus` (booleans only), `mapsGeocode {q, near?, limit?}` -> `{results:[{name,address,lat,lng}], lat, lng}` (Mapbox v6; **never cached**: Mapbox forbids caching temporary results),
+`storagePut {noteId|taskId, name, type, size?, file(base64), scope?:'me'|'household'}`* -> `{path,name,type,size}`, `storageGet {path}` -> `{url, expiresAt}` (10 min), `storageDrop {path}` (no bundle needed), `voiceTranscribe {audio(base64)|{data,mime}, mime?, lang?}` -> `{text}`,
+`choreProofPut {choreId, entryId, image, mime}`* -> `{path}`, `choreProofDrop {path}`, `choreHelperCreate {label, choreIds, days}`* -> `{id, url, expiresAt}`, `choreHelperRevoke {id}`,
+`skinShareCreate {bundle:{ciphertext, iv}, days?}`* -> `{id, url, expiresAt}`, `skinShareRevoke {id}`, `skinShareOpens {id}` -> `{opens:[{at}]}`. **Public HTTPS (no App Check; CORS open; each checks its own token or id):** `choreHelperPage` (POST `{token}` -> label, expiry, chores) and `skinShareData` (POST `{id}` -> sealed bytes).
+Client names to map in `features/integration/server.js` (not edited here): `adapters.storage.upload/get/remove` -> `storagePut/storageGet/storageDrop` (payload `{noteId|taskId, name, type, size, file}` already matches), `adapters.voice.transcribe` -> `voiceTranscribe`, `skin/share/create|revoke|opens` -> `skinShareCreate|Revoke|Opens`, `helperLink.create` -> `choreHelperCreate`.
+**AI tasks added** (`aiRun`, same door: entitlement, caps, size, schema, safety, no PII in logs): `diet.estimatePlate`, `schedule.readTimetable`, `todo.breakDown`, `todo.splitDump`, the six `notes.*`, `skin.readLabel`, `skin.compare` (behind `config/flags.skinAi === true`; under-18 refused; `consent:true` and exactly two photos required). The answer is returned as **both `proposal` and `result`** (clients read either).
+- `diet.estimatePlate` marks every answer `source:'photo', isEstimate:true, allergensVerified:false` whatever the model says, and throws away any "free of / safe for" wording. `allergens`/`mayContain` use the 14 declared names only.
+- Food answers (`foodSearch`, `foodBarcode`) now carry `allergens` and `mayContain` from Open Food Facts tags. **`null` means unknown**: no data, or an empty list on a product whose ingredients are not marked complete. Never read an empty/absent list as "free".
+- `schedule.parseRepeat` answers `{rules:[{freq, interval, byDay?, dayOfMonth?, until?}]}`. **To-Do's client reads a flat `{freq:'daily'|'days'|'weekly'|'weekdays'|'monthly', every, weekday}` and Calendar's `{freq, every, days}`: the integration layer must unwrap `rules[0]` and rename `interval`->`every`, `byDay`->weekday/days.** Not changed here.
+- `weatherForecast` days now also carry `uvMax`, `humidityPct` (mean of the day's hourly values), `tempMaxC`, `tempMinC` (null when missing).
+- Reminders: `nextFire(r, after, tz)` moves the date in the reminder's own time zone (23/25-hour days, spring-forward gaps, fall-back repeats tested in London, New York, Sydney); `anchor` ("HH:MM", written after the first send) keeps the chosen wall time. The push carries `actions` (stop, snooze, done, open; max 3), `snoozeMin` (1 to 120), `sourceKind`, `sourceId` (FCM `data` strings; web push JSON).
+- Firestore rules: `goals/{allergies,prefs,habits,pin,menus}` are owner-only (a share level or grant on `goals` does not open them); a household member may `get` (never list, never write) `goals/allergies` while its `share` is exactly `true`. `storage.rules` (new): only `skinPhotos/{uid}/…` (owner, 3 MB, opaque bytes, Body claim), everything else denied.
+- New server-only collections: `choreHelpers`, `skinShares` (TTL policy on `expireAt` needed for both). Account deletion also erases `skinPhotos/{uid}/`, the person's household files and their links.
+- New config: `config/flags.publicBaseUrl` (https address of the static pages), `flags.skinShare`, `flags.skinAi`, `flags.voiceModel` (optional). New secrets (group `files`): `VOICE_API_KEY`, `HELPER_SIGNING_KEY`.
+
+**Open / not built in this round**
+- The chore helper's TICK (`engine.helper.accept`): the page is read-only. Where a tick from a person with no account lands, and who may write it, is a decision for the lead.
+- The two static viewer pages (`/helper/`, `/skin/share/`); the page code must read the token from the `#` part and POST it.
+- Voice provider facts not confirmed from the docs page I could read: max file size, error body. Model id `gpt-transcribe` is config.
+- Open Food Facts allergen tag names (`en:gluten`, `en:nuts`, `en:soybeans`, `en:sesame-seeds`, `en:sulphur-dioxide-and-sulphites`, ...) and `states_tags: en:ingredients-completed` were taken from the site's allergen list and my knowledge of the taxonomy, not checked against a live product.
+- `todo.splitDump` caps text at 4,000 characters and `notes.summarise` at 20,000; the clients' own limits (`RULES.maxDump`) were not cross-checked.
 
 ## Decisions made while building
 

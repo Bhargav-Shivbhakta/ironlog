@@ -25,8 +25,8 @@ const bound = (g) => { let c; return () => (c = c || ctxFor(g)); };
 const call = (g, name, fn) => { const c = bound(g); return onCall({ ...opts(g, {}, name), enforceAppCheck: true, consumeAppCheckToken: false }, (req) => callable(c(), name, HttpsError, (r) => fn(c(), r))(req)); };
 // signed-in + bundle + rate group, then `fn(ctx, uid, data)` (for adapter functions that take a uid)
 const withUid = (g, name, o, fn) => call(g, name, async (ctx, req) => { const { uid } = await requireEntitled(ctx, req, o); return fn(ctx, uid, req.data || {}); });
-const hook = (g, name, fn) => { const c = bound(g); return onRequest({ ...opts(g, {}, name), cors: false }, async (req, res) => {
-  if (req.method !== 'POST') { res.status(405).json({ code: 'input.invalid' }); return; }
+const hook = (g, name, fn, { cors = false } = {}) => { const c = bound(g); return onRequest({ ...opts(g, {}, name), cors }, async (req, res) => {
+  res.set('cache-control', 'no-store'); if (req.method !== 'POST') { res.status(405).json({ code: 'input.invalid' }); return; }
   const out = await httpResult(c(), name, () => fn(c(), { headers: req.headers, rawBody: req.rawBody ? req.rawBody.toString('utf8') : '', body: req.body })); res.status(out.status).json(out.body); }); };
 
 // Modules load on first use, not at start-up: an instance only pays for the code its own function runs (each module is required once, then kept).
@@ -38,6 +38,7 @@ const ingest = lazy('./adapters/ingest'); const food = lazy('./adapters/food'); 
 const receipts = lazy('./adapters/receipts'); const reg = lazy('./push/register'); const rem = lazy('./push/reminders');
 const exp = lazy('./data-rights/export'); const del = lazy('./data-rights/deletion'); const safety = lazy('./data-rights/safety'); const purgeMod = lazy('./data-rights/purge');
 const registry = lazy('./runtime/registry');
+const files = lazy('./adapters/files'); const voice = lazy('./adapters/voice'); const helper = lazy('./chores/helper'); const skinShare = lazy('./skin/share'); const dietStatus = lazy('./diet/status');
 const hh = lazy('./sharing/household'); const circles = lazy('./sharing/circles'); const daily = lazy('./push/daily');
 
 // -- AI ------------------------------------------------------------------------------------------------------------------------
@@ -93,6 +94,8 @@ exports.healthIngest = hook('health', 'healthIngest', (c, r) => ingest.ingest(c,
 exports.foodSearch = call('lookups', 'foodSearch', (c, r) => food.search(c, r));
 exports.foodBarcode = call('lookups', 'foodBarcode', (c, r) => food.barcode(c, r));
 exports.mapsRoute = call('lookups', 'mapsRoute', (c, r) => mapbox.route(c, r));
+exports.mapsGeocode = call('lookups', 'mapsGeocode', (c, r) => mapbox.geocode(c, r));
+exports.dietStatus = call('ai', 'dietStatus', (c, r) => dietStatus.dietStatus(c, r));   // 'ai' group: it reads whether the AI key exists
 exports.weatherForecast = call('lookups', 'weatherForecast', (c, r) => weather.forecast(c, r));
 
 // -- sharing: household, circles, grants -----------------------------------------------------------------------------------------
@@ -111,7 +114,7 @@ exports.unblockUser = call('core', 'unblockUser', (c, r) => safety.unblockUser(c
 exports.dataRights = onTaskDispatched({ ...opts('rights'), retryConfig: { maxAttempts: 5, minBackoffSeconds: 300 } }, async (req) => {
   const c = bound('rights')(); if (req.data.jobId) await exp.runExport(c, req.data); else await del.runDeletion(c, req.data); });
 exports.onAuthUserDeleted = v1.region(REGION).runWith({ memory: '1GB', timeoutSeconds: 540, secrets: [] }).auth.user().onDelete(async (user) => { await del.onUserDeleted(bound('rights')(), { uid: user.uid }); });
-exports.purgeOld = onSchedule({ ...opts('rights'), schedule: 'every day 04:07' }, async () => { const c = bound('rights')(); await purgeMod.purge(c, { limit: 2000 }); await circles.reap(c); });
+exports.purgeOld = onSchedule({ ...opts('rights'), schedule: 'every day 04:07' }, async () => { const c = bound('rights')(); await purgeMod.purge(c, { limit: 2000 }); await circles.reap(c); await skinShare.reap(c); });
 
 // -- admin: the one-click live test ------------------------------------------------------------------------------------------------
 // Callable by an account whose token has admin:true (set by hand with the Admin SDK; never from the app). Runs one adapter's selfTest.
@@ -119,3 +122,19 @@ exports.adapterSelfTest = call('admin', 'adapterSelfTest', async (c, r) => {
   if (!(r.auth && r.auth.token && r.auth.token.admin === true) || !(r.app && r.app.appId)) fail('entitlement.required');
   return registry.selfTest(c, String((r.data || {}).adapter || ''));
 });
+
+// -- files, voice, chores helper, skin link ----------------------------------------------------------------------------------------
+exports.storagePut = call('files', 'storagePut', (c, r) => files.upload(c, r));
+exports.storageGet = call('files', 'storageGet', (c, r) => files.url(c, r));
+exports.storageDrop = call('files', 'storageDrop', (c, r) => files.drop(c, r));
+exports.voiceTranscribe = call('files', 'voiceTranscribe', (c, r) => voice.transcribe(c, r));
+exports.choreProofPut = call('files', 'choreProofPut', (c, r) => files.proofPut(c, r));
+exports.choreProofDrop = call('files', 'choreProofDrop', (c, r) => files.proofDrop(c, r));
+exports.choreHelperCreate = call('files', 'choreHelperCreate', (c, r) => helper.create(c, r));
+exports.choreHelperRevoke = call('files', 'choreHelperRevoke', (c, r) => helper.revoke(c, r));
+exports.skinShareCreate = call('files', 'skinShareCreate', (c, r) => skinShare.create(c, r));
+exports.skinShareRevoke = call('files', 'skinShareRevoke', (c, r) => skinShare.revoke(c, r));
+exports.skinShareOpens = call('files', 'skinShareOpens', (c, r) => skinShare.opens(c, r));
+// Public pages (no App Check possible: the reader has no app); each checks its own signed token or unguessable id, and answers any origin (no cookies are involved).
+exports.choreHelperPage = hook('files', 'choreHelperPage', (c, r) => helper.page(c, { body: r.body }), { cors: true });
+exports.skinShareData = hook('files', 'skinShareData', (c, r) => skinShare.data(c, { body: r.body }), { cors: true });

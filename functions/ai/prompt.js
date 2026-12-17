@@ -30,10 +30,12 @@ function system(task) {
     { type: 'text', text: `Task: ${task.name}\n${task.instruction}`, cache_control: { type: 'ephemeral' } },
   ];
 }
-// Context as data. Images go as image blocks; everything else as one JSON string inside <data>.
+// Context as data. Images go as image blocks (one `image`, or an `images` list, each labelled by role and date); everything else as one JSON string inside <data>.
+const img = (i) => ({ type: 'image', source: { type: 'base64', media_type: i.mediaType, data: i.data } });
 function userMessage(task, input) {
-  const { image, ...rest } = input; const blocks = [];
-  if (image) blocks.push({ type: 'image', source: { type: 'base64', media_type: image.mediaType, data: image.data } });
+  const { image, images, ...rest } = input; const blocks = [];
+  if (image) blocks.push(img(image));
+  (images || []).forEach((im, n) => { blocks.push({ type: 'text', text: `Photo ${n + 1}: ${im.role || 'photo'}${im.date ? `, taken ${im.date}` : ''}.` }); blocks.push(img(im)); });
   blocks.push({ type: 'text', text: `<data>\n${JSON.stringify(rest)}\n</data>\nCall the answer tool now.` });
   return { role: 'user', content: blocks };
 }

@@ -16,7 +16,7 @@ useRules('demo-hub-functions', async (db, by) => {
   await db.doc('entitlements/A').set({ effective: {} });
   for (const c of ['bankFeed', 'healthInbox']) await db.doc(`users/A/${c}/e1`).set({ owner: 'A', amount: 1250, imported: false, receivedAt: new Date() });   // written by bank sync / health ingest
   for (const [p, d] of Object.entries({ 'userSecrets/A': { k: 'x' }, 'bankItems/i1': { uid: 'A' }, 'bankStates/s1': { uid: 'A' }, 'healthTokens/t1': { uid: 'A' }, 'healthLinks/l1': { uid: 'A' },
-    'healthAccounts/A': { x: 1 }, 'caches/w1': { x: 1 }, 'idem/k1': { x: 1 }, 'deletions/A': { status: 'pending' }, 'config/flags': { adapters: {} } })) await db.doc(p).set(d);
+    'healthAccounts/A': { x: 1 }, 'caches/w1': { x: 1 }, 'idem/k1': { x: 1 }, 'deletions/A': { status: 'pending' }, 'choreHelpers/h1': { uid: 'A', hid: 'h1' }, 'skinShares/s1': { uid: 'A' }, 'config/flags': { adapters: {} } })) await db.doc(p).set(d);
   for (const id of ['byok', 'export', 'deletion', 'blocks']) await db.doc(`users/A/account/${id}`).set({ status: 'ok' });
 });
 test('account/*: the person reads their entitlement; nobody writes it from the client; nobody else reads it', async () => {
@@ -66,7 +66,7 @@ for (const c of ['bankFeed', 'healthInbox']) {
   });
 }
 test('function-only collections: every client read and write is denied', async () => {
-  for (const p of ['userSecrets/A', 'bankItems/i1', 'bankStates/s1', 'healthTokens/t1', 'healthLinks/l1', 'healthAccounts/A', 'caches/w1', 'idem/k1', 'deletions/A', 'config/flags', 'invites/abc']) {
+  for (const p of ['userSecrets/A', 'bankItems/i1', 'bankStates/s1', 'healthTokens/t1', 'healthLinks/l1', 'healthAccounts/A', 'caches/w1', 'idem/k1', 'deletions/A', 'choreHelpers/h1', 'skinShares/s1', 'config/flags', 'invites/abc']) {
     await assertFails(as('A').doc(p).get()); await assertFails(as('A').doc(p).set({ x: 1 })); await assertFails(as('A').doc(p).delete()); await assertFails(as(null).doc(p).get());
   }
   await assertFails(as('A').collection('bankItems').where('uid', '==', 'A').get());          // not even your own rows: tokens never reach the client

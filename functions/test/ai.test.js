@@ -137,7 +137,7 @@ test('ai: logs hold counts and outcomes only. no prompt, answer, key or personal
 });
 test('ai: invented quality cases all fit their task input schema (staging runs them against the model)', () => {
   for (const c of cases.cases) { const t = tasks.get(c.task); assert.ok(t, c.task); const v = validate(t.input, c.input, { strip: false }); assert.ok(v.ok, `${c.task}: ${v.errors}`); }
-  const names = new Set(cases.cases.map((c) => c.task)); for (const n of Object.keys(tasks.TASKS)) if (!['diet.readLabel', 'receipt.read'].includes(n)) assert.ok(names.has(n), `a case for ${n}`);
+  const names = new Set(cases.cases.map((c) => c.task)); for (const n of Object.keys(tasks.TASKS)) if (!['diet.readLabel', 'receipt.read', 'diet.estimatePlate', 'schedule.readTimetable', 'notes.readImage', 'skin.readLabel'].includes(n)) assert.ok(names.has(n), `a case for ${n}`);
 });
 // ----- bring your own key -----
 const mkOwn = (responses, o = {}) => { const ctx = testCtx({ secrets: { ...ENC, ...o.secrets }, responses }); ctx._.db.seed('users/u1/account/consent', { ai: true }); return ctx; };

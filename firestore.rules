@@ -73,6 +73,9 @@ service cloud.firestore {
                    'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
                    'accounts', 'investments', 'incomeSources', 'taxReturns', 'dailyScores'];
     }
+    // Diet's health documents live in the `goals` kind under fixed ids. They are never reachable through a share level or a grant (even when `goals` itself is shared):
+    // only the owner reads or writes them. The ONE exception is the allergy list, which a household partner may read (get only, never list) while the owner's own `share` field is true (see its own match below).
+    function dietPrivateDoc(kind, id) { return kind == 'goals' && id in ['allergies', 'prefs', 'habits', 'pin', 'menus']; }
     // Sign-in, device and personal-app settings: never visible to anyone else.
     function neverShareable(k) {
       return k in ['private', 'pushSubscriptions', 'reminders', 'settings', 'layouts', 'photos',
@@ -265,22 +268,29 @@ service cloud.firestore {
       allow delete: if signedIn() && me() == uid;
     }
 
+    // ---------- Diet: a household member's allergy list (read only, one document, only while the owner shares it) ----------
+    // Rules cannot hide fields, so the list is its own document (`share`, `items`, ...): a partner gets a single `get` of THIS id and nothing else under goals (prefs, habits, pin, menus stay owner-only above).
+    // `share` must be exactly true (a missing or false field denies); a collection query (list) is not allowed to a partner; no write of any kind. The owner's own access is the generic rule.
+    match /users/{uid}/goals/allergies {
+      allow get: if signedIn() && me() != uid && resource.data.get('share', false) == true && isPartnerOf(uid);
+    }
+
     // ---------- personal records ----------
     // Self first, so the share lookup is skipped when the reader or writer is the owner.
     match /users/{uid}/{kind}/{id} {
       allow read: if signedIn() && !specialKind(kind)
-        && (me() == uid || partnerCan(uid, kind, ['view', 'edit']) || grantRead(uid, kind));
+        && (me() == uid || (!dietPrivateDoc(kind, id) && (partnerCan(uid, kind, ['view', 'edit']) || grantRead(uid, kind))));
       allow create: if signedIn() && !specialKind(kind)
         && (shareableKind(kind) || neverShareable(kind))
         && newOwner() == uid && stampedNew() && smallDoc()
-        && (me() == uid || (canWrite(uid, kind) && partnerLoggedNew(uid, kind, id)));
+        && (me() == uid || (!dietPrivateDoc(kind, id) && canWrite(uid, kind) && partnerLoggedNew(uid, kind, id)));
       allow update: if signedIn() && !specialKind(kind)
         && (shareableKind(kind) || neverShareable(kind))
         && oldOwner() == uid && newOwner() == uid && smallDoc()
         && (stampedUpdate()                                            // normal update
             || (dayKind(kind) && stampedNew())                         // late create of a day record (offline)
             || (me() == uid && ownerFixedKind(kind) && stampedNew()))  // late create of an owner-only fixed doc
-        && (me() == uid || (canWrite(uid, kind) && partnerLoggedUpdate(uid, kind, id)));
+        && (me() == uid || (!dietPrivateDoc(kind, id) && canWrite(uid, kind) && partnerLoggedUpdate(uid, kind, id)));
       // Hard delete: the owner only (the app soft-deletes; the purge removes). A partner "delete" is a soft delete.
       allow delete: if signedIn() && me() == uid && !specialKind(kind);
     }
