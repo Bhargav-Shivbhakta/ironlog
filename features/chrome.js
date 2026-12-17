@@ -23,11 +23,12 @@ export function shellHTML(o) {
   let tools = o.route === 'today' ? toolbarHTML(o) : '';
   let tabbar = `<div class="tabbar-wrap"><nav class="navbar glass glass-float" aria-label="Main" style="grid-template-columns:repeat(3,minmax(0,1fr))">${NAV.filter((n) => n[2] !== 'search').map((n) => navLink(n, o.route).replace('<a ', `<a aria-label="${n[1]}" `)).join('')}</nav><button type="button" class="tab-add" data-act="quick.open" aria-label="Add">${ic('plus')}</button><button type="button" class="tab-search glass glass-float" data-act="nav|search" aria-label="Search"${o.route === 'search' ? ' aria-current="page"' : ''}>${ic('search')}</button></div>`;
   if (o.phoneEditBar) { tabbar = `<div class="tabbar-wrap tp-editbar">${tools}</div>`; tools = ''; }
+  const look = document.documentElement.dataset.look || 'precision', onSky = look === 'daylight' && o.route === 'today' && o.sky;
   const edit = o.edit ? ` edit${o.phoneEditBar ? ' tp-eb' : ' c-scrolled'}` : '';
-  return `<div class="shell${edit}${o.route === 'today' ? ' v-today' : ''}" data-app="${o.app}" id="shell"${o.panelOn ? '' : ' data-panel="hidden"'}>` +
-    `<div class="shell-grid"><nav class="nav-side glass glass-float" aria-label="Home Hub"><div class="side-head"><span class="app-mark">${ic('house')}</span><b>Home Hub</b></div><span class="app-mark rail-only" aria-hidden="true">${ic('house')}</span>` +
+  return `<div class="shell${edit}${onSky ? ' on-sky' : ''}${o.route === 'today' ? ' v-today' : ''}" data-app="${o.app}" id="shell"${o.panelOn ? '' : ' data-panel="hidden"'}>` +
+    `${onSky ? o.sky : ''}<div class="shell-grid"><nav class="nav-side glass glass-float" aria-label="Home Hub"><div class="side-head"><span class="app-mark">${ic('house')}</span><b>Home Hub</b></div><span class="app-mark rail-only" aria-hidden="true">${ic('house')}</span>` +
     `<button type="button" class="btn btn--primary side-add" data-act="quick.open" aria-label="Add">${ic('plus')}<span class="side-only">Add</span></button>${nav}<p class="side-label">Your apps</p>${apps}</nav>` +
-    `<div class="shell-main"><div class="topbar glass glass-bar${o.edit && !o.phoneEditBar ? ' is-scrolled' : ''}"><div class="statusbar" aria-hidden="true"></div><header class="appbar"><span></span><h2 class="appbar-small">${esc(o.title)}</h2><div class="trail">${tools}</div></header></div>` +
+    `<div class="shell-main">${look === 'daylight' ? '<div class="c-topbar" aria-hidden="true"></div>' : ''}<div class="topbar glass glass-bar${o.edit && !o.phoneEditBar ? ' is-scrolled' : ''}"><div class="statusbar" aria-hidden="true"></div><header class="appbar"><span></span><h2 class="appbar-small">${esc(o.title)}</h2><div class="trail">${tools}</div></header></div>` +
     `<main class="content${o.paged ? ' content--paged' : ''}" id="main" tabindex="-1">${o.main}</main></div>${o.panel || ''}</div>` +
     `${o.paged ? '<div class="tp-dots" data-tpd role="group" aria-label="Today pages"></div>' : ''}${tabbar}</div>`;
 }

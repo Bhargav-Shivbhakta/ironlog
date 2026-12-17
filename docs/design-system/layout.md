@@ -56,7 +56,7 @@ Each app's landing page is its own widget at size L, with its main actions, as t
 ## The widget grid (L-8, W-1, W-3)
 
 - Columns: 4 / 8 / 12, chosen by **the grid's own width** so a cell never gets smaller than about 75 px: 4 under
-  700 px, 8 from 700, 12 from 1100. On a 1280 laptop with the right panel hidden the grid has 8 columns; with it
+  640 px, 8 from 640, 12 from 1100. On a 1280 laptop with the right panel hidden the grid has 8 columns; with it
   open, about 600 px are left and the grid has 4.
 - **Open question for the owner:** L-8 says 12 columns at Expanded. Keeping 12 (or 8) with the panel open makes
   cells about 60 px and widgets clip. Options: (a) as above, columns follow the grid's width; (b) Today hides the

@@ -16,6 +16,7 @@ export const KINDS = {
   quicklinks: ['Shortcuts', 'today', 'layout-grid', 'shortcuts'],
 };
 // the phone's short header names (mockup SHORT / SHORT_S)
+export const SHORT_S = { cook: 'Cooking', ticks: 'Ticks' };
 export const SHORT = { calendar: 'Calendar', training: 'Training', notes: 'Notes', quicklinks: 'Shortcuts' };
 // "Suggested now" in the add sheet, by time of day (mockup STACKS)
 export const SUGGESTED = { morning: ['upnext', 'water', 'diet'], gym: ['training', 'water', 'upnext'], evening: ['diet', 'cook', 'chores'], night: ['skin', 'todo', 'clock'] };

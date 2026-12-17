@@ -7,7 +7,7 @@ const srv = require('./srv');
   const {b, p, errs} = await srv({page: 'app/index.html', viewport: {width: 390, height: 844}, wait: 1500});
   const stored = key => p.evaluate(k => window.__today.kv.get(k), key);
   const names = () => p.evaluate(() => [...document.querySelectorAll('.tpages .widget[data-id]')].map(w => w.dataset.id).filter(id => !id.startsWith('stack-')));
-  const edit = async () => { await p.locator('.tpage[data-pg="0"] .board-top [data-act="lay.edit"]').click(); await p.waitForTimeout(400) };
+  const edit = async () => { await p.evaluate(() => document.querySelector('#shell [data-act="lay.edit"]').click()); await p.waitForTimeout(400) };
   // IndexedDB meets the contract
   const bad1 = await p.evaluate(async () => { const {kvContract} = await import('/core/kv/kv-contract.js'), {idbKv} = await import('/core/kv/idb-kv.js'); let kv; const r = await kvContract(() => (kv = idbKv({name: 'contract-' + Math.random()}))); return {r, degraded: kv.degraded} });
   say(!bad1.r.length && !bad1.degraded, 'IndexedDB store meets the kv contract' + (bad1.r.length ? ': ' + bad1.r.join('; ') : '') + (bad1.degraded ? ' (fell back to memory!)' : ''));
@@ -16,7 +16,7 @@ const srv = require('./srv');
   const n0 = (await names()).length;
   await edit();
   // remove Diet with its badge (on page 1), add Photos from the gallery, add a page, apply Compact
-  await p.locator('.tpage[data-pg="0"] .wbadge.rm').first().click(); await p.waitForTimeout(400);
+  await p.locator('.tpage .wbadge.rm').first().click(); await p.waitForTimeout(400);
   say(!(await names()).includes('diet-1') && (await names()).length === n0 - 1, 'remove: Diet is gone (' + n0 + ' -> ' + (await names()).length + ')');
   say(await p.locator('.toast [data-act="undo"]').count() === 1, 'remove shows a toast with Undo');
   await p.locator('#shell [data-act="lay.add"]').click(); await p.waitForTimeout(400);

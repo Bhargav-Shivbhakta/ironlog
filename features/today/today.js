@@ -7,10 +7,10 @@ import { paginate } from './paginate.js';
 import { bindSwipe } from './swipe.js';
 import { bindEdit } from './edit-drag.js';
 import { fillBodies } from './frames.js';
-import { bandOf, } from './units.js';
+import { bandOf, skyHTML, skyKeyOf } from './units.js';
 import { timeBand, SUGGESTED } from './catalog.js';
-import { sizeClass } from '../../core/ui/size.js';
-import { gridCols, estimateGridWidth } from './grid-cols.js';
+import { sizeClass, gridColumns } from '../../core/ui/size.js';
+import { estimateGridWidth } from './grid-cols.js';
 import { sizesFor } from '../../core/widgets/layout.js';
 import { settingsSheet, gallerySheet, presetsSheet, bannerSheet } from './sheets.js';
 
@@ -75,7 +75,7 @@ export function createToday(deps) {
 
   function ctx() {
     const t = clock(), me = identity.me(), p = identity.partner(), band = timeBand(t.hour);
-    const cols = gridCols(estimateGridWidth(window.innerWidth, { panelOn: S.panel }));
+    const cols = gridColumns(estimateGridWidth(window.innerWidth, { panelOn: S.panel }));
     return { look: document.documentElement.dataset.look || 'precision', name: me?.displayName || 'there', partnerName: p?.displayName || '', minutes: t.minutes, date: t.date, weekday: t.weekday,
       band, big: cls() === 'large' || cls() === 'expanded', panelOn: S.panel, edit: S.edit, paged: isPaged(), cols, layout: S.layout, registry, owned, stackIdx: S.stack, stackBodies: {} };
   }
@@ -86,7 +86,7 @@ export function createToday(deps) {
       if (!S.loaded || M.layoutKey(cls()) !== S.key) await load();
       const c = ctx(); for (const k of SUGGESTED[c.band]) { const r = await registry.load(k, 'M'); c.stackBodies[k] = typeof r === 'string' ? r : r.body; }
       const big = c.big;
-      return { main: boardHTML(c), paged: c.paged, panel: big && S.panel ? panelHTML(c) : '', ctx: c,
+      return { main: boardHTML(c), sky: skyHTML(skyKeyOf(bandOf(c.minutes).scene)), paged: c.paged, panel: big && S.panel ? panelHTML(c) : '', ctx: c,
         tools: { edit: S.edit, paged: c.paged, big, panelOn: S.panel, canUndo: hist.canUndo(), canRedo: hist.canRedo(), name: c.name }, phoneEditBar: phoneBar() };
     },
     // after the shell is in the page: deal the pages, wire swipe and drag, load the widget bodies
@@ -101,7 +101,7 @@ export function createToday(deps) {
       } else { S.map = []; S.count = 1; }
       unbindEdit = bindEdit(root, { isEdit: () => S.edit, enter: () => { acts['lay.edit'](); notify('Edit mode: drag, resize or remove'); }, paged: isPaged,
         drop: (id, to) => commit(M.moveOnto(S.layout, id, to)), dropOnPage: (id, n) => api.toPage(id, n), turnPage: (d) => swipe?.go(S.page + d, true), stackStep: (d) => { S.stack = (S.stack + d + 3) % 3; render(); }, pageOf: (id) => S.map.findIndex((p) => p.includes(id)) });
-      const real = root.querySelector('.wgrid'), cols = real ? gridCols(real.clientWidth) : c.cols; S.cols = cols;
+      const real = root.querySelector('.wgrid'), cols = real ? gridColumns(real.clientWidth) : c.cols; S.cols = cols;
       if (cols !== c.cols && !redo) { redo = true; render(); return; }                // the estimate was wrong: draw once more with the real width
       redo = false;
       const items = S.layout.map((it) => ({ ...it, size: drawnSize(it, cols) }));

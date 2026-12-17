@@ -11,11 +11,11 @@ export function sizeClass(width) {
   return 'compact';
 }
 
-// 4 under 700, 8 from 700, 12 from 1100: a cell is never smaller than about 75 px
+// 4 under 640, 8 from 640, 12 from 1100: a cell is never smaller than about 75 px
 export function gridColumns(width) {
   const w = Number(width);
   if (w >= 1100) return 12;
-  if (w >= 700) return 8;
+  if (w >= 640) return 8;
   return 4;
 }
 

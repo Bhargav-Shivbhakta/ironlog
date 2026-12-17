@@ -7,7 +7,7 @@ const srv = require('./srv');
     const {b, p, errs} = await srv({page: 'app/index.html', viewport: {width: W, height: H}, wait: 1500});
     console.log(W + ' px');
     const hit = (a, c) => a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top;
-    await p.locator('.board-top [data-act="lay.edit"]').first().click(); await p.waitForTimeout(400);
+    await p.evaluate(() => document.querySelector('#shell [data-act="lay.edit"]').click()); await p.waitForTimeout(400);
     const n0 = await p.locator('.tpages .widget[data-id], .wgrid .widget[data-id]').count();
     await p.locator('.wbadge.rm').first().click(); await p.waitForTimeout(300);
     const t = p.locator('.toast'); const t0 = Date.now();

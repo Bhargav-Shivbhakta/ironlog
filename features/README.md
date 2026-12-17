@@ -66,7 +66,7 @@ Legend: **Done** = works and is tested; **Part** = shown, behaviour partly missi
 | 14 | Banner options sheet: style, lights, rotation, shuffle, replay | Part: sheet opens with the Pages / Long scroll choice; the art choices need the art | jobs |
 | 15 | Panel toggle (laptop) | Done, remembered per device; the open-over-board under 1360 px is not built | |
 | 16 | Now card (progress line, button, Then rows) | Part: card and frame; text is a placeholder, no button, no Then rows | |
-| 17 | Widget grid: S / M / L, W / T on tablet and laptop, 4 / 8 / 12 columns | Done (4 / 8 at 640, 12 at 1100 as in the mockup; the kit still says 700, see below) | ui-check |
+| 17 | Widget grid: S / M / L, W / T on tablet and laptop, 4 / 8 / 12 columns | Done (4 / 8 at 640, 12 at 1100 as in the mockup; the kit itself now steps at 640) | ui-check |
 | 18 | Widget header opens the app (44 px link) | Done: in the Today door it opens the app's landing in place; in an app door it goes to that door | jobs |
 | 19 | Widget states: loading, empty, error + Retry, locked + Get | Done (kit frame); Get opens a simple sheet | persist, jobs |
 | 20 | One-tap actions inside widgets, widget bodies, their Undo toasts | No: placeholders; real widgets are B3, B5, B6 | |
@@ -97,6 +97,21 @@ Legend: **Done** = works and is tested; **Part** = shown, behaviour partly missi
 | 45 | Paywall sheet (price, bundle) | Part: simple sheet; purchases are B7 | |
 | 46 | Top bar takes title and tools when scrolled | Done for scrolling screens | |
 
-Kit changes wanted (not made here): `widgets.css` and `core/ui/size.js` step the grid at 700; the approved mockup uses 640 (today.md decision 1).
-`features/today/grid-cols.js` and two rules in `today.css` do it locally until the kit changes. The kit's generic `.stack` (list inside a widget)
-clashes with the mockup's Smart Stack, so the Smart Stack is `.sstack` here.
+Kit changes made in the second pass (CTO-approved, kit builder finished): the grid step is 640 in `design/kit/widgets.css`, `core/ui/size.js` (and its test) and `docs/design-system/layout.md`;
+`.sheet-body` got `grid-template-columns:minmax(0,1fr)` (the settings sheet was 32 px too wide at 390 and clipped "Large" and the toggles; the same fix is in `design/today-mockup.html`).
+The kit's generic `.stack` (list inside a widget) clashes with the mockup's Smart Stack, so the Smart Stack is `.sstack` here.
+
+## Agreed changes (CTO) and second-pass fixes
+
+| # | Item | Status |
+|---|---|---|
+| A1 | Router in `core/router`, doors in `app/` | Agreed |
+| A2 | Smart Stack is `.sstack` | Agreed |
+| A3 | Expanded layout is also used on large screens until W-OPEN-1 | Agreed |
+| A4 | Pages / Long scroll is a device setting (Banner options sheet and Settings row) | Agreed |
+| A5 | Remove / Add toasts keep Undo (toast standard: 7 s with Undo) | Agreed |
+| F1 | Precision: day thread, no Now card, Day rings beside it on laptop; Almanac: masthead with sun arc, Week line (ISO week), Now card; Daylight: sky and hero rings, own Now card. Empty states keep the real structure (thread, bar, button) so page counts equal the mockup | Done; sunrise and sunset (7:58, 15:52) and the weather line are placeholders until the weather and place engine exists |
+| F2 | Widget header names as the mockup (Calendar, Training, Notes, Shortcuts; Cooking, Ticks at S) | Done |
+| F3 | Search suggestions (milk, dentist, dal, packing), "N results", mockup placeholder; Apps and Settings rows as the mockup (Weather row is a placeholder) | Done |
+| F4 | Page counts as the mockup: 6 at normal text, 8 at Larger text (Daylight 6); presets 6 (Larger: Balanced 8, Big picture 9, Compact 8, Focus 8; Daylight 6) | Done, asserted in `today-new-pages.js` |
+| F5 | Real touch swipe tests (CDP touch events) | Done in `today-new-pages.js` |

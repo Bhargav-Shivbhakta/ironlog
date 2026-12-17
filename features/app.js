@@ -1,6 +1,7 @@
 // The app shell for one door: draws the chrome and the current route, routes every [data-act] click, owns toast and the
 // quick-add / paywall sheets. Today's own behaviour is in features/today/today.js; other screens are in views.js.
 import { shellHTML, APPS } from './chrome.js';
+import { paintSkies } from './today/sky.js';
 import { appsView, searchView, settingsView, landingView } from './views.js';
 import { widgetHTML } from './today/frames.js';
 import { createToday } from './today/today.js';
@@ -34,17 +35,19 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     let v = null, html;
     if (name === 'today') {
       v = await today.view();
-      html = shellHTML({ ...base, ...v.tools, main: v.main, panel: v.panel, paged: v.paged, phoneEditBar: v.phoneEditBar, edit: v.tools.edit });
+      html = shellHTML({ ...base, ...v.tools, main: v.main, sky: v.sky, panel: v.panel, paged: v.paged, phoneEditBar: v.phoneEditBar, edit: v.tools.edit });
     } else {
       const partner = identity.partner()?.displayName || '';
       const main = name === 'apps' ? appsView({ owned }) : name === 'search' ? searchView({ q: search }) : name === 'settings' ? settingsView({ name: nameOf(), partnerName: partner })
         : landingView({ app: name, title: base.title, inToday: door.id === 'today', widget: widgetHTML({ id: 'landing-' + name, type: name, size: 'L' }, { registry, owned, edit: false, size: 'L' }) });
-      html = shellHTML({ ...base, main });
+      const band = (document.documentElement.dataset.look === 'daylight') ? '<div class="sky sky--band" aria-hidden="true"><canvas data-sky="app:today"></canvas><div class="noise"></div></div>' : '';
+      html = shellHTML({ ...base, main: band + main });
     }
     root.innerHTML = html;
     document.title = (name === 'today' ? 'Today' : base.title) + ' · Home Hub';
     if (v) await today.after(root, v.ctx);
     else if (registry.get(name)) await import('./today/frames.js').then(({ fillBodies }) => fillBodies(root, [{ id: 'landing-' + name, type: name, size: 'L' }], { registry, owned, edit: false }));
+    paintSkies(root);
     const c2 = root.querySelector('.content'); if (c2 && !(v && v.paged) && scroll) c2.scrollTop = scroll;
     if (keep) { try { root.querySelector(`[data-act="${CSS.escape(keep)}"]`)?.focus({ preventScroll: true }); } catch {} }
     placeToast();
@@ -76,8 +79,10 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     const [k, v] = a.dataset.act.split('|'); const link = a.tagName === 'A';
     if (k === 'nav') { if (link) e.preventDefault(); router.go(v); }
     else if (k === 'open') { if (link) e.preventDefault(); const d = doorUrl(v); if (door.id === 'today' || !d) router.go(v); else location.href = d; }
+    else if (k === 'you.edit') { router.go('today'); setTimeout(() => today.acts['lay.edit'](), 0); }
     else if (k === 'paywall') paywall(v);
     else if (k === 'quick.open') quickSheet();
+    else if (k === 'search.try') { search = v; render().then(() => { const i = root.querySelector('#search-q'); i?.focus(); i?.setSelectionRange(v.length, v.length); }); }
     else if (k === 'retry' || k === 'get') { if (k === 'get') paywall(v); }
     else if (k === 'settings.todo') notify('Comes with Settings in a later build');
     else if (today.acts[k]) { if (link) e.preventDefault(); today.acts[k](v, a); }
@@ -89,6 +94,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     const c = e.target; if (!c.classList || !c.classList.contains('content') || c.classList.contains('content--paged')) return;
     const sh = c.closest('.shell'), tb = sh.querySelector('.topbar'), y = c.scrollTop, lastY = +(c.dataset.last || 0);
     tb.classList.toggle('is-scrolled', y > 60 || sh.classList.contains('edit'));
+    sh.classList.toggle('c-scrolled', y > (sh.classList.contains('on-sky') ? 160 : 60) || sh.classList.contains('edit'));
     if (y > lastY + 4 && y > 120) sh.classList.add('tabs-min'); else if (y < lastY - 4) sh.classList.remove('tabs-min');
     c.dataset.last = y;
   }, true);

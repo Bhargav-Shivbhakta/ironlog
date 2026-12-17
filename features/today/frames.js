@@ -2,14 +2,14 @@
 // outside the top-left corner, and the whole widget is one button that opens its sheet), then bodies loaded through the registry.
 import { frameHTML } from '../../core/widgets/frame.js';
 import { icon } from '../../core/ui/icon.js';
-import { SHORT } from './catalog.js';
+import { SHORT, SHORT_S } from './catalog.js';
 
 const SIZE_WORDS = { S: 'small', M: 'medium', L: 'large', W: 'wide', T: 'tall' };
 
 export function widgetHTML(item, { registry, owned, edit, state = 'loading', body = '', partner = null, size = item.size }) {
   const def = registry.get(item.type) || { app: item.type, title: item.type, icon: 'layout-grid' };
   const locked = !owned(def.app);
-  let html = frameHTML({ id: item.id, type: item.type, app: def.app, title: SHORT[item.type] && size !== 'S' ? def.title : (SHORT[item.type] || def.title), icon: def.icon, size,
+  let html = frameHTML({ id: item.id, type: item.type, app: def.app, title: (size === 'S' && SHORT_S[item.type]) || SHORT[item.type] || def.title, icon: def.icon, size,
     state: locked ? 'locked' : state, body, partner });
   html = html.replace(/ aria-label="[^"]*"/, ` aria-label="${def.title} widget, size ${size}"`).replace('<section class="widget', `<section data-title="${def.title.replace(/"/g, '')}" class="widget`);
   if (item.br) html = html.replace('<section ', '<section data-br="1" ');

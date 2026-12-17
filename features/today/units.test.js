@@ -1,6 +1,6 @@
-import { test } from 'node:test';
+import test from "node:test";
 import assert from 'node:assert/strict';
-import { bandOf, dateWords, bannerHTML, ringsHTML, partnerHTML, nowHTML, stackHTML } from './units.js';
+import { isoWeek, bandOf, dateWords, bannerHTML, ringsHTML, partnerHTML, nowHTML, stackHTML } from './units.js';
 import { placeholderRegistry, SUGGESTED } from './catalog.js';
 
 test('one time band gives the greeting (05:00 morning, 12:00 afternoon, 18:00 evening, 22:00 night)', () => {
@@ -16,7 +16,10 @@ test('the banner is set per look, shows the greeting with the name, and escapes 
   const o = { name: 'Alex', minutes: 460, date: '2026-12-17', weekday: 4, big: false, panelOn: true };
   assert.match(bannerHTML({ ...o, look: 'precision' }), /class="p-top".*Good morning, Alex/s);
   assert.match(bannerHTML({ ...o, look: 'almanac' }), /class="mast grain banner-slot".*Thursday/s);
-  assert.match(bannerHTML({ ...o, look: 'daylight' }), /p-col banner-slot card/);
+  assert.match(bannerHTML({ ...o, look: 'daylight' }), /banner-slot"><div class="hero-c".*c-rings/s);
+  assert.match(bannerHTML({ ...o, look: 'precision' }), /class="thr-w".*class="thr"/s);                     // the day thread
+  assert.match(bannerHTML({ ...o, look: 'almanac' }), /class="wk">Week 51<.*class="arc"/s);               // week line and sun arc
+  assert.ok(!bannerHTML({ ...o, look: 'almanac' }).includes('top-tools'));                                    // tools live in the top bar, not the masthead
   const evil = bannerHTML({ ...o, look: 'precision', name: '<img onerror=x>' }); assert.ok(!evil.includes('<img'));
   assert.match(bannerHTML({ ...o, look: 'precision', big: true }), /panel\.toggle/); assert.ok(!bannerHTML({ ...o, look: 'precision' }).includes('panel.toggle'));
   for (const a of ['lay.edit', 'banner.menu', 'person.menu']) assert.ok(bannerHTML({ ...o, look: 'precision' }).includes(a), a);
@@ -30,3 +33,8 @@ test('the Smart Stack shows the three kinds suggested for the time of day, one a
   for (const band of Object.keys(SUGGESTED)) for (let i = 0; i < 4; i++) { const h = stackHTML({ band, idx: i, registry }); assert.equal((h.match(/stack\.go\|/g) || []).length, 3); assert.ok(h.includes(`data-type="${SUGGESTED[band][i % 3]}"`)); }
   assert.ok(stackHTML({ band: 'morning', idx: -1, registry }).includes(`data-type="${SUGGESTED.morning[2]}"`));
 });
+test('Precision has no Now card (the thread holds it); Almanac and Daylight have their own', () => {
+  assert.equal(nowHTML({ look: 'precision', minutes: 460 }), '');
+  assert.match(nowHTML({ look: 'almanac', minutes: 460 }), /now-b/); assert.match(nowHTML({ look: 'daylight', minutes: 460 }), /now-c/);
+});
+test('ISO week number from the date key', () => { assert.equal(isoWeek('2026-12-14'), 51); assert.equal(isoWeek('2026-01-01'), 1); });

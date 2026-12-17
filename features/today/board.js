@@ -10,16 +10,18 @@ export const drawnSize = (item, cols) => { const [c, r] = spanFor(item.size, col
 // ctx: {look, name, partnerName, minutes, date, weekday, band, big, panelOn, edit, paged, cols, layout, registry, owned, stackIdx, stackBodies}
 export function boardHTML(ctx) {
   const ev = ctx.band === 'evening' || ctx.band === 'night';
-  const top = `<div class="tp-u tp-top board-top board-top--arc" data-u="top">${bannerHTML(ctx)}${nowHTML(ctx)}</div>`;
+  const st = { precision: 'thread', almanac: 'arc', daylight: 'sky' }[ctx.look] || 'thread', aside = st === 'thread' ? `<div class="top-aside">${ringsHTML()}</div>` : '';
+  const topIn = `${bannerHTML(ctx)}${nowHTML(ctx)}${aside}`;
+  const top = `<div class="tp-u tp-top board-top board-top--${st}" data-u="top">${topIn}</div>`;
   const frames = ctx.layout.map((it) => widgetHTML(it, { registry: ctx.registry, owned: ctx.owned, edit: ctx.edit, size: drawnSize(it, ctx.cols) })).join('');
   const rings = `<div class="mid-rings">${ringsHTML()}</div><div style="height:12.4em">${stackHTML({ band: ctx.band, idx: ctx.stackIdx, registry: ctx.registry, bodies: ctx.stackBodies })}</div>`;
-  const shared = `<div class="sec-title"><h3>Shared with ${ctx.partnerName || 'your partner'}</h3></div>${partnerHTML(ctx.partnerName)}`;
+  const shared = `<div class="sec-title"><h3>Shared with ${ctx.partnerName || 'your partner'}</h3></div>${partnerHTML(ctx.partnerName, ctx.owned)}`;
   if (ctx.paged) {
     const u = top + frames + (ev ? `<div class="tp-u tp-rest board-mid" data-u="pri">${reviewHTML()}</div>` : '') + `<div class="tp-u tp-rest board-mid" data-u="pri">${rings}</div>` +
       `<div class="tp-u tp-rest" data-u="rest">${shared}</div><div class="tp-u tp-rest" data-u="rest">${weekHTML()}</div>`;
-    return `<div class="board board--arc board--paged"><div class="tpages" data-tp aria-roledescription="pages" aria-label="Today pages"><div class="tp-src">${u}</div></div></div>`;
+    return `<div class="board board--${st} board--paged"><div class="tpages" data-tp aria-roledescription="pages" aria-label="Today pages"><div class="tp-src">${u}</div></div></div>`;
   }
-  return `<div class="board board--arc"><div class="board-top board-top--arc">${bannerHTML(ctx)}${nowHTML(ctx)}</div>${ctx.edit ? '<div class="sec-title"><h3>Widgets</h3><span class="wsub">Drag to move · tap a widget to resize</span></div>' : ''}` +
+  return `<div class="board board--${st}"><div class="board-top board-top--${st}">${topIn}</div>${ctx.edit ? '<div class="sec-title"><h3>Widgets</h3><span class="wsub">Drag to move · tap a widget to resize</span></div>' : ''}` +
     `<div class="wgrid-wrap"><div class="wgrid">${frames}</div></div><div class="board-rest">${ev ? `<div class="board-mid">${reviewHTML()}${weekHTML()}</div>` : ''}<div class="board-mid">${rings}</div>${shared}${ev ? '' : weekHTML()}</div></div>`;
 }
 

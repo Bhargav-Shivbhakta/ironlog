@@ -20,7 +20,8 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     for (const big of [false, true]) {
       await p.evaluate(v => v ? document.documentElement.setAttribute('data-text-size', 'large') : document.documentElement.removeAttribute('data-text-size'), big); await p.waitForTimeout(400);
       const all = await p.evaluate(() => [...document.querySelectorAll('.tpages')].map(t => [t.dataset.tp, [...t.querySelectorAll('.tpage')].filter(pg => pg.scrollHeight > pg.clientHeight + 1).length, t.querySelectorAll('.tpage').length]));
-      say(all.length && all.every(x => x[1] === 0), (big ? 'Larger text: ' : 'normal text: ') + 'every page fits its screen (' + all.map(x => x[0] + ' ' + x[2] + ' pages').join(', ') + ')');
+      const want = big ? (look === 'daylight' ? 6 : 8) : 6;      // the approved mockup deals 6 pages, and 8 at Larger text (Daylight stays 6)
+      say(all.length && all.every(x => x[1] === 0 && x[2] === want), (big ? 'Larger text: ' : 'normal text: ') + 'every page fits its screen (' + all.map(x => x[0] + ' ' + x[2] + ' pages').join(', ') + ')');
     }
     await p.evaluate(() => document.documentElement.removeAttribute('data-text-size')); await p.waitForTimeout(300);
     const P = await pages(), dots = await p.locator(B + ' .tp-dot').count();
@@ -66,10 +67,10 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     const after = await p.evaluate(B => getComputedStyle(document.querySelector(B + ' .tpage')).transform, B);
     say(await cur() === 0 && band !== 'none' && (after === 'none' || /, 0, 0\)$/.test(after)), 'first page: pull right rubber-bands (' + band + ') and settles back on page 1');
     await dot(2); await p.waitForTimeout(700);
-    await dot(0); await p.waitForTimeout(700); await p.click(B + ' .board-top [data-act="banner.menu"]'); await p.click('.sheet [data-act="ban.pages|scroll"]'); await p.click('.sheet [data-act="sheet.close"]'); await p.waitForTimeout(500);
+    await dot(0); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('#shell [data-act="banner.menu"]').click()); await p.click('.sheet [data-act="ban.pages|scroll"]'); await p.click('.sheet [data-act="sheet.close"]'); await p.waitForTimeout(500);
     const ls = await p.evaluate(B => { const c = document.querySelector(B + ' .content'); return {pages: !!document.querySelector(B + ' .tpages'), scroll: c.scrollHeight > c.clientHeight, dots: !!document.querySelector(B + ' .tp-dot')} }, B);
     say(!ls.pages && ls.scroll && !ls.dots, 'Long scroll: one scrolling page, no dots');
-    await p.click(B + ' .board-top [data-act="banner.menu"]'); await p.click('.sheet [data-act="ban.pages|pages"]'); await p.click('.sheet [data-act="sheet.close"]'); await p.waitForTimeout(500);
+    await p.evaluate(() => document.querySelector('#shell [data-act="banner.menu"]').click()); await p.click('.sheet [data-act="ban.pages|pages"]'); await p.click('.sheet [data-act="sheet.close"]'); await p.waitForTimeout(500);
     say(await p.locator(B + ' .tpages').count() === 1, 'Pages again');
     // edit by long press on a widget (not on a control)
     await dot(1); await p.waitForTimeout(700);
@@ -113,7 +114,8 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
       const nl = await p.evaluate(() => document.querySelectorAll('#shell .tpage').length);
       await p.evaluate(() => document.documentElement.removeAttribute('data-text-size')); await p.waitForTimeout(400);
       const fits = (await pages()).every(x => !x.over);
-      counts[id] = n; say(n >= 5 && n <= 6 && fits, 'preset ' + id + ': ' + n + ' pages at normal text (Larger text: ' + nl + '), every page fits');
+      counts[id] = n; const wantL = look === 'daylight' ? 6 : { big: 9 }[id] || 8;
+      say(n === 6 && nl === wantL && fits, 'preset ' + id + ': ' + n + ' pages at normal text (Larger text: ' + nl + '), every page fits');
     }
     await p.locator(B + ' [data-act="lay.undo"]').click(); await p.waitForTimeout(300);
     const und = await p.evaluate(() => [...document.querySelectorAll('#shell .tpage')].map(pg => [...pg.querySelectorAll('.wgrid .widget')].map(w => w.className.match(/widget--(\w)/)[1]).join('')).join('|'));
@@ -131,6 +133,25 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     say(tab.length > 1 && tab.every(x => !x.over), 'tablet: ' + tab.length + ' pages, each fits');
     await p.setViewportSize({width: 1440, height: 900}); await p.waitForTimeout(900);
     say(await p.locator(B + ' .tpages').count() === 0, 'laptop: one screen, no pages');
+
+    // real touch (not the mouse): a finger drag and a fling through the browser's touch input, one page per swipe, springs back when short
+    {
+      const T = await srv({root: process.env.ROOT, page: process.env.PAGE || 'app/index.html', look, wait: 1500, viewport: {width: 390, height: 844}, touch: true});
+      const cdp = await T.ctx.newCDPSession(T.p); const tp = T.p;
+      const pt = (x, y) => [{x, y, id: 1}];
+      const curT = () => tp.evaluate(() => { const t = document.querySelector('#shell .tpages'); return Math.round(t.scrollLeft / t.clientWidth) });
+      const spotT = () => tp.evaluate(() => { const pg = document.querySelectorAll('#shell .tpage')[Math.round(document.querySelector('#shell .tpages').scrollLeft / document.querySelector('#shell .tpages').clientWidth)], R = pg.getBoundingClientRect();
+        for (let fy = .15; fy < .95; fy += .05) for (let fx = .1; fx < .95; fx += .1) { const x = R.left + R.width * fx, y = R.top + R.height * fy, h = document.elementFromPoint(x, y); if (h && pg.contains(h) && !h.closest('button,a,input,select,label,.sstack,.partner')) return [x, y] } return [200, 300] });
+      const swipeT = async (dx, steps, wait) => { const [x, y] = await spotT(); await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: pt(x, y)});
+        for (let k = 1; k <= steps; k++) { await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: pt(x + dx * k / steps, y)}); if (wait) await tp.waitForTimeout(wait) }
+        await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); await tp.waitForTimeout(800) };
+      await swipeT(-300, 6, 0); say(await curT() === 1, 'touch: a quick finger swipe left goes to page 2');
+      await swipeT(-300, 6, 0); say(await curT() === 2, 'touch: and again to page 3');
+      await swipeT(300, 6, 0); say(await curT() === 1, 'touch: a swipe right goes back to page 2');
+      await swipeT(-700, 4, 0); say(await curT() === 2, 'touch: a very long fling still turns exactly one page');
+      await swipeT(-60, 6, 30); say(await curT() === 2, 'touch: a slow short drag springs back');
+      await T.b.close();
+    }
     say(!errs.length, 'JS errors: ' + (errs.length ? errs.join('; ') : 'none'));
     await b.close();
   }
