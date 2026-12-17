@@ -45,7 +45,12 @@ CEO: Bhargav (decides, approves every mockup and plan, gives the final OK)
 │         ├── Feature-list keeper (Sonnet 5.5)
 │         └── Release manager (Haiku 4.5)
 │
-└── Auditor (Opus 5.5): independent, reports straight to the owner
+├── Auditor (Opus 5.5): independent, reports straight to the owner
+│     └── Rules auditor (Opus 5.5, a fresh agent at every stage gate): checks every applicable row of RULES-MAP.md
+│
+└── Gate reviewers (fresh agents, called by the gate that needs them)
+      ├── Security reviewer (Opus 5.5)
+      └── Compliance reviewer (Opus 5.5)
 ```
 
 Model choice rule: the strongest model where judgement matters (architecture, data, design, verification),
@@ -83,6 +88,9 @@ for anything a script can check. If a model is not available on the plan, the ne
 | Legal and compliance lead | Opus 5.5 | G | Owns legal risk: licences, outside-service terms, privacy, copyright and trademark in content; flags risks to the owner. Not a lawyer: anything serious goes to a real one | Legal review per release | ✅ |
 | Licence and terms reviewer | Sonnet 5.5 | G | Library, font and icon licences and attributions; terms of Firebase, Open Food Facts, Gemini, GitHub Pages | THIRD-PARTY.md | — |
 | Privacy reviewer | Sonnet 5.5 | G, P-9 | What personal data exists, where it is stored, what is public in the repo, the owner's choices about it | Privacy notes | — |
+| Rules auditor | Opus 5.5 (fresh agent every time) | all (reads [RULES-MAP.md](RULES-MAP.md)) | At every stage gate of the pipeline: takes every rule of RULES-MAP.md that applies to the change and gives **pass or fail with evidence** (file and line, command output, screenshot name, SIGNOFF line). Runs `node tools/check/rules-check.js` and quotes its lines; for every REVIEW row confirms the named reviewer signed in SIGNOFF.md. A row without evidence is a fail. Never built or verified the change | Rules audit table per gate (rule id, pass/fail, evidence) in SIGNOFF.md | ✅ |
+| Security reviewer | Opus 5.5 (fresh agent) | K | Reviews **before any live push that touches sign-in, data access, Firestore rules, imports or outside services (K-10), and before B7**. Reads the diff and the rules tests; checks K-1 to K-9 and [SECURITY-PLAN.md](security/SECURITY-PLAN.md); confirms the emulator rules tests passed (GitHub job `firestore-rules`). `rules-check.js` GATES names this review when such files change | Security sign-off line in SIGNOFF.md, or a block with reasons | ✅ |
+| Compliance reviewer | Opus 5.5 (fresh agent) | G | Reviews **before any health, diet or payment screen ships**. Walks the checklist in [health-compliance.md](legal/health-compliance.md) section 7 for that screen (estimates labelled, no health alerts, no outcome promises, floors, accessibility of warnings, licences and terms). Not a lawyer: anything serious goes to a real one and to the CEO | Compliance sign-off line in SIGNOFF.md, or a block with reasons | ✅ |
 | Auditor | Opus 5.5 | all | At every milestone and at random: checks sign-offs were real, the feature list matches the code, no rule was skipped, docs are current | Audit report to the owner | ✅ |
 
 ## How everyone is tracked
@@ -102,12 +110,14 @@ for anything a script can check. If a model is not available on the plan, the ne
 2. **Mockup**, then the owner's OK.
 3. **Build** (builders in parallel, each on its own branch).
 4. **Lead review.**
-5. **Design, accessibility, security and legal reviews.**
-6. **Automatic checks.**
+5. **Design, accessibility, security and legal reviews.** The **Security reviewer** signs before any live push that touches auth, data, rules, imports or outside services, and before B7. The **Compliance reviewer** signs before any health, diet or payment screen ships.
+6. **Automatic checks:** `node tools/check/rules-check.js` must show no FAIL. The pre-push hook (`sh tools/check/install-hooks.sh`) and GitHub (`rules-check.yml`) run it again on every push.
 7. **Verifier**: independent testing.
 8. **Docs.**
 9. **Release.**
 10. **Owner confirms.**
+
+**Rules auditor at every gate.** After each of the ten steps a fresh Rules auditor takes [RULES-MAP.md](RULES-MAP.md), picks every row that applies to the change, and writes pass or fail with evidence for each (rule id, evidence, who signed). It also lists the REVIEW rows nobody has reviewed yet. A gate is passed only when the auditor's table has no fail; the table goes into SIGNOFF.md next to the hand-off line. The auditor never builds or verifies the change itself (P-5).
 
 Agents get only their brief and the relevant pages of `docs/system-map/` and `FEATURES.md`, not the whole history.
 That keeps them fast, cheap and focused.
