@@ -43,7 +43,7 @@ export function step(st, t, env) {
   const tryNotice = (n) => {
     const c = ctx(st, env, t), r = check(n, c);
     if (r.drop) return drop(st, n, r.drop, t, env);
-    if (r.hold) { n.at = r.hold; n.held = (n.held || 0) + 1; dayLog(st, dayKey(t, env.tz)).held++; return; }
+    if (r.hold) { n.at = r.hold; if (r.extend) n.deadline = Math.max(n.deadline, r.hold + 24 * 60 * MIN); n.held = (n.held || 0) + 1; dayLog(st, dayKey(t, env.tz)).held++; return; }
     if (n.priority === 'nudge' || n.priority === 'tip') { if (!n.again) c.day.sent[n.priority]++; }   // count as we go so the cap holds inside one step
     else c.day.sent[n.priority]++;
     pass.push(n); pulled.add(n.id);

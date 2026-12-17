@@ -28,8 +28,8 @@ for (const p of PERSONAS) {
   test(`30 days, ${p.id}: safety and due always get through: every one is delivered or was already done`, async () => {
     const r = await get(p), delivered = new Set(r.msgs.flatMap((m) => m.refs));
     assert.ok(r.ledger.length > 100);
-    const days = r.rows.map((x) => x.day), exempt = new Set([days[29] + ':late', ...(p.pauseDay ? [days[p.pauseDay - 2] + ':late'] : [])]);   // held overnight into the end of the run, or into a paused day
-    for (const l of r.ledger) assert.ok(delivered.has(l.ref) || r.done.has(l.ref) || exempt.has(l.ref) || (p.pauseDay && l.priority === 'due' && l.ref.startsWith(days[p.pauseDay - 1])), l.priority + ' ' + l.ref);
+    const days = r.rows.map((x) => x.day), exempt = new Set([days[29] + ':late']);   // held overnight into the end of the run, or into a paused day
+    for (const l of r.ledger) assert.ok(delivered.has(l.ref) || r.done.has(l.ref) || exempt.has(l.ref), l.priority + ' ' + l.ref);
     assert.equal(r.rows.reduce((s, x) => s + x.expired, 0), 0);
   });
   test(`30 days, ${p.id}: nothing but safety (and a due notice that cannot wait) rings in quiet hours; nudges and tips never do`, async () => {
@@ -52,7 +52,7 @@ for (const p of PERSONAS) {
 }
 test('30 days: pause everything today (busy-parent, day 10) lets only safety through and ends by itself', async () => {
   const p = PERSONAS.find((x) => x.pauseDay), r = await get(p), d = r.rows[p.pauseDay - 1], next = r.rows[p.pauseDay];
-  assert.equal(d.due + d.nudge + d.tip, 0); assert.ok(d.paused > 20); assert.ok(next.due > 0 && next.paused === 0);
+  assert.equal(d.due + d.nudge + d.tip, 0); assert.ok(d.paused > 5, 'nudges and tips dropped'); assert.ok(d.held > 10, 'due held, not dropped'); assert.ok(next.due > d.submitted / 3 && next.paused === 0, 'the held ones ring the next morning');
 });
 test('30 days: the same seed gives the same counts (so the table can be trusted and compared)', async () => {
   const a = await simulate(PERSONAS[0]); assert.equal(table(a), table(await get(PERSONAS[0])));

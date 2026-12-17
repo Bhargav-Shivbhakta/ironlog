@@ -1,5 +1,5 @@
 // When the person should not be disturbed: quiet hours, a focus session, sleep. All answer one question: "is `ms` inside, and when does it end?"
-import { toZone } from '../time/civil.js';
+import { toZone, addDays, zonedToEpoch } from '../time/civil.js';
 import { toMin } from './config.js';
 
 export const minuteOf = (ms, tz) => { const z = toZone(ms, tz); return z.hour * 60 + z.minute; };
@@ -8,7 +8,8 @@ export function quietEnd(ms, q, tz) {
   if (!q || !q.on || !q.from || !q.to || q.from === q.to) return 0;
   const a = toMin(q.from), b = toMin(q.to), now = minuteOf(ms, tz), inside = a < b ? now >= a && now < b : now >= a || now < b;
   if (!inside) return 0;
-  const d = (b - now + 1440) % 1440 || 1440; return ms - (ms % 60000) + d * 60000;
+  const day = toZone(ms, tz).date, nextDay = a < b || now >= a ? (a < b ? day : addDays(day, 1)) : day;   // wall-clock end, so a clock change inside the window is respected
+  return zonedToEpoch(nextDay, q.to, tz);
 }
 // focus = the Clock engine's session ({phase, paused, endAt}); only a running work phase blocks
 export const focusEnd = (ms, focus) => (focus && focus.phase === 'work' && !focus.paused && focus.endAt > ms ? focus.endAt : 0);

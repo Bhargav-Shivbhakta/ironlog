@@ -47,12 +47,12 @@ test('sleep: a sleep window from Clock holds notices even when quiet hours are o
   assert.equal(sleepEnd(at('12:00'), sleep, 'UTC'), 0);
   const b = blocked(at('23:45'), { quiet: { on: true, from: '22:00', to: '07:00' }, sleep, focus: null, tz: 'UTC' }); assert.equal(b.by, 'quiet'); assert.deepEqual(b.all, ['quiet', 'sleep']);
 });
-test('pause everything today: all but safety are dropped; it ends by itself tomorrow', async () => {
+test('pause everything today: safety passes, due is held, nudge and tip dropped; it ends by itself tomorrow', async () => {
   const { n, go } = make({ t: '08:00' });
   await n.pauseToday(true); assert.equal(n.paused(), true);
   await n.submit(notice({ at: at('09:00') })); await n.submit(notice({ priority: 'safety', app: 'diet', kind: 'm', at: at('09:00') }));
-  const out = await go('09:00'); assert.equal(out.length, 1); assert.equal(n.counts().dropped.paused, 1);
-  await n.submit(notice({ at: at('09:00', '2026-12-15') })); assert.equal((await go('09:00', '2026-12-15')).length, 1); assert.equal(n.paused(), false);
+  const out = await go('09:00'); assert.equal(out.length, 1); assert.equal(n.counts().dropped.paused, undefined); assert.equal(n.pending().length, 1);   // the due one is held, not dropped
+  await n.submit(notice({ at: at('09:00', '2026-12-15') })); assert.equal((await go('09:00', '2026-12-15')).length, 2); assert.equal(n.paused(), false);   // yesterday's held due one (rang 07:00) and today's
   await n.pauseToday(false); assert.equal(n.settings.get().pausedDay, null);
 });
 test('switches: per app and per kind, and "everything off"', async () => {
@@ -67,4 +67,31 @@ test('exact: an alarm or timer rings on time through quiet hours, focus, sleep, 
   const out = await go('06:00'); assert.equal(out.length, 2); assert.ok(out.every((m) => !m.bundle));
   await n.settings.set({ apps: { clock: false } }); await n.submit(notice({ app: 'clock', kind: 'alarm', exact: true, at: at('06:30'), title: 'Wake up', ref: { id: 'z' } }));
   assert.equal((await go('06:30')).length, 0);
+});
+test('pause today: due is held to the first allowed window of the next day (after quiet hours), never dropped; nudges and tips are dropped', async () => {
+  const { n, go } = make({ t: '08:00' });
+  await n.pauseToday(true);
+  await n.submit(notice({ at: at('09:00'), deadline: at('09:30') })); await n.submit(notice({ priority: 'nudge', app: 'water', kind: 'd', at: at('09:00') })); await n.submit(notice({ priority: 'tip', app: 'insights', kind: 't', at: at('09:00') }));
+  assert.equal((await go('09:00')).length, 0); assert.equal(n.counts().dropped.paused, 2); assert.equal(n.pending().length, 1);
+  assert.equal((await go('23:59')).length, 0); assert.equal((await go('00:00', '2026-12-15')).length, 0); assert.equal(n.pending()[0].at, at('07:00', '2026-12-15'));
+  assert.equal((await go('07:00', '2026-12-15')).length, 1); assert.equal(n.counts('2026-12-15').sent.due, 1);
+});
+const LON = 'Europe/London';
+test('DST: quiet hours end at 07:00 on the wall clock the night the clocks go forward (2027-03-28) and back (2027-10-31)', () => {
+  const q = { on: true, from: '22:00', to: '07:00' }, z = (d, hm) => at(hm, d, LON);
+  assert.equal(quietEnd(z('2027-03-28', '00:30'), q, LON), z('2027-03-28', '07:00')); assert.equal(z('2027-03-28', '07:00'), Date.UTC(2027, 2, 28, 6, 0));
+  assert.equal(quietEnd(z('2027-03-27', '23:00'), q, LON), z('2027-03-28', '07:00'));
+  assert.equal(quietEnd(z('2027-10-31', '03:00'), q, LON), z('2027-10-31', '07:00')); assert.equal(z('2027-10-31', '07:00'), Date.UTC(2027, 9, 31, 7, 0));
+  assert.equal(quietEnd(z('2027-10-30', '22:30'), q, LON), z('2027-10-31', '07:00')); assert.equal(quietEnd(z('2027-03-28', '12:00'), q, LON), 0);
+});
+test('DST: a nudge held through the night of the change rings at 07:00 local; a learned 07:30 stays 07:30 local on both change days', async () => {
+  for (const [day, utc] of [['2027-03-28', Date.UTC(2027, 2, 28, 6, 30)], ['2027-10-31', Date.UTC(2027, 9, 31, 7, 30)], ['2027-03-27', Date.UTC(2027, 2, 27, 7, 30)]]) {
+    const { n, state } = make({ t: '06:00', tz: LON }); state.learned['water.drink'] = [450, 452, 448, 450, 451];
+    const r = await n.submit(notice({ priority: 'nudge', app: 'water', kind: 'drink', flex: true, earliest: at('06:00', day, LON), deadline: at('23:00', day, LON) }));
+    assert.equal(r.at, utc, day); assert.equal(r.at, at('07:30', day, LON));
+  }
+  const { n, clock } = make({ t: '06:00', tz: LON }); const d0 = '2027-03-27';
+  clock.t = at('21:00', d0, LON); await n.submit(notice({ priority: 'nudge', app: 'water', kind: 'x', at: at('23:30', d0, LON), deadline: at('09:00', '2027-03-28', LON) }));
+  clock.t = at('23:30', d0, LON); assert.equal((await n.tick()).length, 0); assert.equal(n.pending()[0].at, at('07:00', '2027-03-28', LON));
+  clock.t = at('06:59', '2027-03-28', LON); assert.equal((await n.tick()).length, 0); clock.t = at('07:00', '2027-03-28', LON); assert.equal((await n.tick()).length, 1);
 });

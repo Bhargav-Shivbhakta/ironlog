@@ -26,10 +26,10 @@ await n.tick();   // each minute, on open, at midnight. Also: n.plan() n.act(id,
 | Privacy | `privacy.js` | Training, Diet, Budget, Skin (and `sensitive` notices) always get "Home Hub" + plain words; other text is scanned (money, weight, food, allergen, health, skin) and falls back to plain words; bundles are always plain; `assertLockSafe` throws as a last check |
 | Actions | `core.act` | done asks the source (`onDone`) and teaches the time; snooze 10/30/60 (3 times); later = learned time or 3 hours, never past the deadline; same function for the notification button and the in-app button |
 | Delivery | `channels.js`, `engine.js` | `localChannel` (native HHReminders), `pushChannel` (writes `users/{uid}/reminders/{id}`, the record `functions/push/reminders.js` already reads), `memoryChannel`; the first available one gets the message. `plan()` hands the next 48 h to the channel ahead of time (the app may be closed) and takes it back when something changes; the next `tick()` catches the state up without ringing twice |
-| Pause everything today | `engine.pauseToday` | all but safety and `exact`; ends by itself at midnight (a notice held overnight into a paused day is dropped) |
+| Pause everything today | `engine.pauseToday` | safety and `exact` pass, due is held to the next day's first allowed window (after quiet hours, never dropped), nudges and tips are dropped; ends by itself at midnight (CEO decision) |
 
 ## Tests
-`node --test engines/notify/test/*.test.js features/notify/test/*.test.js` (85 tests): bundling, caps, priority pass-through, dedupe, quiet/focus/sleep, learned timing,
+`node --test engines/notify/test/*.test.js features/notify/test/*.test.js` (88 tests): bundling, caps, priority pass-through, dedupe, quiet/focus/sleep, learned timing,
 privacy (16 sensitive and 6 clean sample lines, end to end), actions, delivery (push record checked against what `functions/push/reminders.js` reads), structure.
 **30-day simulation**: `node engines/notify/sim/run.js [persona]` prints the counts per day for four made-up people (early bird, night owl, shift worker in Asia/Kolkata, busy parent with focus blocks and a pause day);
 `test/simulation.test.js` asserts on every day: cap never passed, every safety and due delivered or already done, no nudge in quiet time, bundles worded plainly, no sensitive lock text, learned times within 30 min of the person's habit, nudges near the habit up from week 1 to week 4.
@@ -38,9 +38,8 @@ I broke the cap, the safety pass, the privacy rule, dedupe, the quiet window and
 ## Not done / not tested
 - **Never run on a phone or a deployed project.** Push goes through the existing server code, unchanged and untested live; `localChannel` is only tested against a fake plugin.
 - The notification **action buttons need native and service-worker work** (below). Until then the buttons exist in the message data only.
-- The sim ticks every 5 minutes in fixed zones (no clock change inside the 30 days); DST across a planned message is not tested. Nothing is persisted: `state` is plain JSON, the caller saves it in `onChange`.
+- The sim ticks every 5 minutes in fixed zones (no clock change inside the 30 days); DST is tested in test/quiet.test.js (London 2027-03-28 and 2027-10-31: quiet-hours end, learned times), not across a planned message. Nothing is persisted: `state` is plain JSON, the caller saves it in `onChange`.
 - Learned time = habit only; no day-of-week pattern. A notice cannot be edited after it has gone out. No real wording review by the design critic yet (U-10 is checked by tests for length and digits only).
-- Pause today drops due notices (decision: the person asked for everything; they can look in the app). Easy to change to "hold until tomorrow" in `gate.js`.
 - Alarms must submit with `exact: true`, or quiet hours will hold a wake-up alarm.
 
 ## What each app must change (no app folder was edited)
