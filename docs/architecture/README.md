@@ -47,6 +47,7 @@ release). The app as it is **today** is described in [../ARCHITECTURE.md](../ARC
 | 14 | [App mapping and build order](14-app-mapping.md) | Where each current app's features land; the order of the build |
 | 15 | [Open decisions](15-open-decisions.md) | What the owner must decide, with recommendations |
 | 16 | [Sources](16-sources.md) | Every limit and price, its official source, and what was not checked |
+| 17 | [Automations](17-automations.md), [catalogue](17-automations-2.md) | How the app does the work and the person confirms: safety, undo, the 46 automations, new homes of INT/HUB rows, bring your own AI |
 
 ## How to read it
 
