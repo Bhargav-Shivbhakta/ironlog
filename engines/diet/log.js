@@ -162,6 +162,25 @@ export function logPlanForDay(S, pid, date, ctx) {
   });
   return { changed: true, count: toAdd.length };
 }
+// One meal of the standing plan put back on a day as planned (the "My plan" tab: a meal that was removed from the day).
+export function addPlanMeal(S, pid, date, mealId, ctx) {
+  const m = (S.meals || []).find((x) => x.id === mealId && x.profileId === pid); if (!m) return { changed: false, error: 'missing' };
+  if (mine(S, pid, date).some((x) => x.name === m.name && !x.replaced)) return { changed: false, error: 'already' };
+  const rs = recipesForMeal(S, m), c = consumptionOfRecipes(S, rs, pid), id = `d-plan-${ctx.now()}-${r36(ctx, 2, 5)}`;
+  S.diary.push({ id, date, profileId: pid, mealId: m.id, name: m.name, detail: rs.map((r) => r.name).join(' + '), icon: m.icon, servings: 1, recipeServings: 1, nutrition: mealNutrition(S, m), status: 'planned', note: '', consumption: c, quick: true });
+  return { changed: true, id };
+}
+// The meal plan's choice for one meal on one day: the planned row takes the chosen recipes (an eaten row is never changed); no row yet means a new planned row.
+export function applyChoice(S, pid, date, mealId, recipeIds, ctx) {
+  const m = (S.meals || []).find((x) => x.id === mealId && x.profileId === pid), rs = recipeIds.map((id) => (S.recipes || []).find((r) => r.id === id)).filter(Boolean);
+  if (!m || !rs.length) return { changed: false, error: 'missing' };
+  seedPlan(S, pid, date, ctx);
+  const n = add(rs.map((r) => recipeServingN(S, r, pid))), c = consumptionOfRecipes(S, rs, pid), detail = rs.map((r) => r.name).join(' + '), e = mine(S, pid, date).find((x) => x.mealId === mealId && !x.replaced);
+  if (e && statusOf(e) !== 'planned') return { changed: false, error: 'notPlanned' };
+  if (e) Object.assign(e, { detail, nutrition: n, consumption: c });
+  else S.diary.push({ id: `d-plan-${ctx.now()}-${r36(ctx, 2, 5)}`, date, profileId: pid, mealId, name: m.name, detail, icon: m.icon, servings: 1, recipeServings: 1, nutrition: n, status: 'planned', note: '', consumption: c, quick: true });
+  return { changed: true };
+}
 export function removeEntry(S, id) {
   const e = (S.diary || []).find((x) => x.id === id); if (!e) return false;
   if (statusOf(e) === 'eaten') applyConsumption(S, e.consumption || [], 1);

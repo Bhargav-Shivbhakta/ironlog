@@ -92,5 +92,8 @@ export function createSetup({ store, today, kv, emit, appVersion = '', textVersi
     async answerWeekly(yes) { const st = (await rec(ID.pace)) || emptyPace(); await put(ID.pace, answerWeeklyState(st, { yes, today: today() })); return { returned: !!yes }; },
     async cardShown() { const st = (await rec(ID.pace)) || emptyPace(); await put(ID.pace, cardShown(st, today())); },
   };
-  return { screen, compute, save, targets, weekly, pace, mode: getMode, rec, put, restingEnergy, calorieFloor };
+  // the allergy answer (required) and the likes profile: fixed records in `goals`
+  const allergies = { get: async () => (await rec(ID.allergies)) || null, set: async (a) => { await put(ID.allergies, { answered: !!a.answered, none: !!a.none, items: a.items || [] }); emit('nutrition.goalsChanged', {}); } };
+  const prefs = { get: async () => (await rec(ID.prefs)) || null, set: (p) => put(ID.prefs, p) };
+  return { screen, compute, save, targets, weekly, pace, allergies, prefs, mode: getMode, rec, put, restingEnergy, calorieFloor };
 }

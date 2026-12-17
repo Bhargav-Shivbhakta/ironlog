@@ -62,6 +62,10 @@ export const RULES = Object.freeze({
   },
   // ---- the day card (live dayStat, assets/diet-core.js) ----
   day: { under: 0.88, over: 1.06, proteinOk: 0.9 },    // L
+  // ---- training-day targets (AUT-040): protein goes up, calories only when the goal is not to lose (C 2.6.5: workouts never raise a losing person's eating target) ----
+  trainingDay: { protein: 20, kcalGainKeep: 300 },   // A AUT-040 text, limited by C 2.6.5
+  // ---- meal plan from the pantry (design choices, not health rules) ----
+  plan: { days: 7, pantryWeight: 3, likeBonus: 1, avoidPenalty: 4, repeatPenalty: 1.5, useByBonus: 2, useByDays: 3, overBudgetPenalty: 1, minSliderGap: 1 },   // M design choice [ESTIMATE]
   // ---- Energy card ----
   energy: {
     stepKcalPerKgStep: 0.0005 * 0.95,                  // L (gym stepsBreakdown): kcal = steps x kg x 0.0005 x 0.95

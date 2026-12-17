@@ -72,3 +72,15 @@ export function pantryCheck(S, rows, groc) {
   }
   return out;
 }
+// Grocery's stock as amounts in each food's own unit ({foodId: qty}), for the meal plan. Foods not linked to a Grocery product are left out (unknown, not zero).
+export function pantryStock(S, groc) {
+  const out = {}; if (!groc || !groc.inventory) return out;
+  for (const f of S.foods || []) {
+    const p = f.groceryProductId && (groc.products || []).find((x) => x.id === f.groceryProductId), inv = p && groc.inventory[p.id]; if (!inv) continue;
+    const per = UNIT_BASE[p.purchaseUnit], on = Math.max(0, inv.onHand || 0);
+    if (f.unit === p.servingUnit && p.servingSize) out[f.id] = on * (per || 1) / p.servingSize;
+    else if (per != null && KIND[f.unit] && KIND[f.unit] === KIND[p.purchaseUnit]) out[f.id] = on * per / UNIT_BASE[f.unit];
+    else if (f.unit === p.purchaseUnit) out[f.id] = on;
+  }
+  return out;
+}

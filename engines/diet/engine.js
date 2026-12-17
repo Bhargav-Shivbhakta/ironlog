@@ -10,6 +10,9 @@ import * as L from './log.js';
 import { applyJobs, unlinkedFoods } from './grocery.js';
 import { createSetup } from './engine-setup.js';
 import { createEnergy } from './engine-energy.js';
+import { addDays } from '../time/civil.js';
+import { revertOps } from './engine-undo.js';
+import { recents, savedMeals } from './recents.js';
 
 export function createDiet(deps) {
   const { store, bus, today, now = Date.now, rand = Math.random, inventory = null } = deps;
@@ -23,7 +26,7 @@ export function createDiet(deps) {
     const res = (await fn(S, me, ctx())) || {};
     if (res.changed === false && !res.force) return res;
     const ops = diffOps(before, S); if (ops.length) await store.batch(ops);
-    const out = { ...res, ops: ops.length };
+    const out = { ...res, ops: ops.length, undo: ops.length ? before : null };
     if (res.jobs && res.jobs.length && inventory) out.stock = await handOff(S, res.jobs);
     if (events) for (const e of events(S, res, me)) emit(e[0], e[1]);
     return out;
@@ -39,6 +42,9 @@ export function createDiet(deps) {
   // ---- reads (own or the partner's) ----
   async function view(o = {}) { const { me, S } = await loadState(store, { owner: o.owner, today: today(), partnerUid: deps.partnerUid }); return { me, S }; }
   const reads = {
+    state: async (o) => view(o),                                  // {me, S}: the loaded copy, for the screens that use the pure helpers
+    recents: async (n) => { const { me, S } = await view(); return recents(S, me, n); },
+    saved: async () => { const { me, S } = await view(); return savedMeals(S, me); },
     rows: async (date, o) => { const { me, S } = await view(o); return dayRows(S, me, date, today()); },
     totals: async (date, o) => { const { me, S } = await view(o); return totals(S, me, date, today()); },
     goals: async (o) => { const { me, S } = await view(o); return goalsOf(S, me); },
@@ -54,7 +60,7 @@ export function createDiet(deps) {
       events: (S, r) => (!r.changed ? [] : val === 'eaten' ? logged(S, r) : val === 'skipped' ? [['meal.skipped', { diaryId: r.id, date, mealId: (entry(S, r.id) || {}).mealId || '' }]] : []) }),
     logMeal: (date, mealId, recipeIds) => act((S, me, c) => L.logMealWith(S, me, date, mealId, recipeIds.map((id) => S.recipes.find((r) => r.id === id)).filter(Boolean), c), { events: logged }),
     undoLogMeal: (date, mealId, id) => act((S, me) => { L.undoLogMealWith(S, me, date, mealId, id); return { changed: true }; }),
-    quickAdd: (date, o) => act((S, me, c) => L.quickAdd(S, me, date, o, c), { events: logged }),
+    quickAdd: (date, o = {}) => act((S, me, c) => { if (o.replaceId) L.replaceEntry(S, o.replaceId); return L.quickAdd(S, me, date, o, c); }, { events: logged }),
     logFood: (date, foodId, qty, unit, o = {}) => act((S, me, c) => { if (o.replaceId) L.replaceEntry(S, o.replaceId); return L.logFoodPage(S, me, date, foodId, qty, unit, c); }, { events: logged }),
     logSaved: (date, recipeId, o = {}) => act((S, me, c) => { if (o.replaceId) L.replaceEntry(S, o.replaceId); return L.logSavedRecipe(S, me, date, recipeId, c); }, { events: logged }),
     logRecipe: (date, draft, o) => act((S, me, c) => L.logRecipe(S, me, date, draft, o, c), { events: logged }),
@@ -63,8 +69,14 @@ export function createDiet(deps) {
     copyDay: (date) => act((S, me, c) => L.copyDay(S, me, date, c)),
     planDay: (date) => act((S, me, c) => L.logPlanForDay(S, me, date, c)),
     seedPlan: (date) => act((S, me, c) => ({ changed: L.seedPlan(S, me, date, c) })),
+    // picks = [{date, mealId, recipeIds}] from a meal plan the person accepted
+    applyPlan: (picks) => act((S, me, c) => { let n = 0; for (const p of picks) if (L.applyChoice(S, me, p.date, p.mealId, p.recipeIds, c).changed) n++; return { changed: n > 0, count: n }; }),
+    addMeal: (date, mealId) => act((S, me, c) => L.addPlanMeal(S, me, date, mealId, c)),
+    weighIns: async (days = 60) => { const from = addDays(today(), -days); return (await store.query('checkins', [['date', '>=', from]])).map((c) => ({ date: c.date || c.id, weight: +c.weight })).filter((w) => w.weight > 0).sort((a, b) => (a.date < b.date ? -1 : 1)); },
     remove: (id) => act((S) => ({ changed: L.removeEntry(S, id) })),
     setNote: (id, note) => act((S) => ({ changed: L.setNote(S, id, note) })),
+    // Undo of any change above: pass the `undo` it returned. Stock handed to Grocery is not given back (the live app does not either).
+    revert: async (before) => { const { S } = await loadState(store, { today: today(), partnerUid: deps.partnerUid }), ops = revertOps(S, before); if (ops.length) await store.batch(ops); return { ops: ops.length }; },
     editAmounts: (id, rows) => act((S) => L.editAmounts(S, id, rows)),
   };
   const recipes = {
@@ -74,5 +86,5 @@ export function createDiet(deps) {
   const foods = { list: async () => (await view()).S.foods, save: async (f) => { const { id, ...data } = f; return store.create('foods', data, id ? { id } : {}); } };
 
   const setup = createSetup(base()), energy = createEnergy({ ...base(), estimators: deps.estimators || {}, setup, totals: (d) => reads.totals(d) });
-  return { diary, recipes, foods, setup, energy, weekly: setup.weekly, pace: setup.pace, targets: setup.targets, handOff };
+  return { diary, recipes, foods, setup, energy, allergies: setup.allergies, prefs: setup.prefs, weekly: setup.weekly, pace: setup.pace, targets: setup.targets, handOff };
 }

@@ -1,0 +1,52 @@
+/* Diet additions the two mockups do not draw: Energy card bars, insight cards, setup overlay surface, the small notes. Colours from the kit tokens only. */
+.sheet.su-sheetcard{border:0;box-shadow:none;background:var(--color-surface);padding:0}
+.su-overlay{background:var(--color-bg);overflow:auto}
+.su-overlay .su-screen{width:100%;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;padding:var(--space-4);gap:var(--space-3)}
+.su-overlay .su-foot{position:sticky;bottom:0;background:var(--color-bg);padding:var(--space-3) 0;margin-top:auto}
+.dw-energy{display:flex;flex-direction:column;gap:var(--space-2)}
+.dw-ebig{margin:0}
+.eb{display:flex;flex-direction:column;gap:var(--space-2)}
+.eb-row{display:grid;grid-template-columns:96px 1fr;gap:var(--space-2);align-items:center}
+.eb-l{font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600}
+.eb-t{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--color-fill)}
+.eb-seg{display:block;height:100%}
+.eb-gap{display:grid;place-items:center;height:100%;background:repeating-linear-gradient(135deg,var(--color-fill-2) 0 4px,transparent 4px 8px);min-width:2px}
+.erows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2)}
+.erows li{display:grid;grid-template-columns:14px 1fr auto;gap:var(--space-2);align-items:start}
+.erows .sw{width:14px;height:14px;border-radius:4px;margin-top:3px}
+.erows .lab{display:flex;flex-direction:column;font-weight:600;font-size:var(--type-subhead-size)}
+.erows .lab small{font-weight:400;color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+.erows .src{font-weight:700;font-variant-numeric:tabular-nums}
+.sumline{margin:0;font-size:var(--type-footnote-size);color:var(--color-ink-2)}
+.su-bannerbtn{width:100%;text-align:left;cursor:pointer;border:0;font:inherit}
+.ic-list{display:flex;flex-direction:column;gap:var(--space-3)}
+.ic{display:flex;flex-direction:column;gap:var(--space-2)}
+.ic .q{display:flex;align-items:center;gap:var(--space-2);color:var(--color-ink-2);font-size:var(--type-footnote-size);font-weight:600;flex-wrap:wrap}
+.ic .qi{width:28px;height:28px;border-radius:var(--radius-full,50%);background:var(--app-diet-soft,var(--color-accent-soft));color:var(--app-diet-ink,var(--color-accent-ink));display:grid;place-items:center;flex:none}
+.ic h3{margin:0}
+.ic-sup{margin:0;color:var(--color-ink-2);font-size:var(--type-subhead-size)}
+.ic-act{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.ic-why{display:flex;flex-direction:column;gap:var(--space-2);border-top:1px solid var(--color-line);padding-top:var(--space-2)}
+.ic-nums{list-style:none;margin:0;padding:0;display:flex;gap:var(--space-4);flex-wrap:wrap}
+.ic-nums li{display:flex;flex-direction:column}.ic-nums span,.ic-nums small{font-size:var(--type-footnote-size);color:var(--color-ink-2)}.ic-nums b{font-size:var(--type-headline-size)}
+.ic-table{width:100%;border-collapse:collapse;font-size:var(--type-footnote-size)}.ic-table caption{text-align:left;font-weight:600;padding-bottom:4px}
+.ic-table th,.ic-table td{padding:6px 4px;border-bottom:1px solid var(--color-line);text-align:left}.ic-table td{text-align:right;font-variant-numeric:tabular-nums}
+.ic-note,.ic-basis{margin:0;font-size:var(--type-footnote-size);color:var(--color-ink-2)}
+.ic-prog .ic-pl{display:flex;justify-content:space-between;font-size:var(--type-footnote-size);color:var(--color-ink-2);margin-top:4px}
+.ic-need .ic-sup{margin:0}
+.su-opt{width:100%}
+.su-overlay{z-index:calc(var(--z-sheet) - 1)}
+/* the header must fit at 390 px and with Larger text: the title shrinks first, the day tools keep their 44 px buttons */
+.widget[data-type="diet"] .whrow{display:flex;align-items:center;gap:var(--space-1);flex-wrap:nowrap}
+.widget[data-type="diet"] .whrow .widget-head{flex:0 1 auto;min-width:0;gap:var(--space-1)}
+.widget[data-type="diet"] .whrow .widget-head .chev{display:none}
+.widget[data-type="diet"] .whrow .wtools{flex:1 1 auto;display:flex;justify-content:flex-end;min-width:0}
+.widget[data-type="diet"] .dw-tools{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
+.widget[data-type="diet"] .dw-tools{margin-inline-end:0}
+/* the empty ring is a graphic that must be seen (3:1): a hairline track under the thick value arc */
+.widget[data-type="diet"] .ring .track{stroke:var(--color-ink-2);stroke-width:3;opacity:.9}
+.widget[data-type="diet"] .t-meter .tr{stroke:var(--color-ink-2);stroke-width:2.5}
+.ic-axis{font-size:var(--type-footnote-size);fill:var(--color-ink-2)}
+/* long names wrap instead of running off the sheet */
+.sheet[data-app="diet"] .chip,.widget[data-type="diet"] .chip{max-width:100%;white-space:normal;text-align:start;overflow-wrap:anywhere;height:auto;min-height:var(--touch-min)}
+.sheet[data-app="diet"] .row-title,.sheet[data-app="diet"] .row-sub,.widget[data-type="diet"] .tt,.widget[data-type="diet"] small{overflow-wrap:anywhere}

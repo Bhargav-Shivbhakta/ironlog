@@ -15,3 +15,8 @@ export { energyCard } from './energy-card.js';
 export { COPY, say } from './copy.js';
 export { createDiet } from './engine.js';
 export { manifest } from './manifest.js';
+export * from './allergen.js';
+export * from './meal-plan.js';
+export { recents, savedMeals } from './recents.js';
+export { revertOps } from './engine-undo.js';
+export * from './automations.js';

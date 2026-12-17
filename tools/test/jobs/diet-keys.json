@@ -1,0 +1,172 @@
+[
+ {
+  "name": "K1 New food by barcode (Enter looks it up)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"d.sheet|settings\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"d.s.svc|barcode\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"sheet.close\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.sheet|log\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"d.l.new|scan\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-code]",
+     "5012345678900\n"
+    ]
+   },
+   {
+    "expect": "Oat drink"
+   },
+   {
+    "click": ".sheet [data-act=\"d.l.nsave|1\"]"
+   },
+   {
+    "toast": "logged"
+   }
+  ]
+ },
+ {
+  "name": "K2 Restaurant dish estimate (Enter)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"d.sheet|settings\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"d.s.svc|voice\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"sheet.close\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.sheet|log\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"d.l.new|dish\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-aiq]",
+     "Pad thai at a Thai restaurant\n"
+    ]
+   },
+   {
+    "expect": "Pad thai"
+   },
+   {
+    "click": ".sheet [data-act=\"d.l.nsave|1\"]"
+   },
+   {
+    "toast": "logged"
+   }
+  ]
+ },
+ {
+  "name": "K3 Say what you ate (Enter)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"d.sheet|settings\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"d.s.svc|voice\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"sheet.close\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.sheet|log\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"d.l.new|voice\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-voice]",
+     "two eggs on toast\n"
+    ]
+   },
+   {
+    "expect": "Egg, boiled"
+   },
+   {
+    "click": ".sheet [data-act=\"d.l.nsave|1\"]"
+   },
+   {
+    "toast": "logged"
+   }
+  ]
+ },
+ {
+  "name": "K4 Search the food database",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"d.sheet|settings\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"d.s.svc|search\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"sheet.close\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.sheet|log\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-lq]",
+     "oat drink"
+    ]
+   },
+   {
+    "click": ".sheet [data-act^=\"d.l.remote|\"]"
+   },
+   {
+    "expect": "Oat drink"
+   }
+  ]
+ }
+]
