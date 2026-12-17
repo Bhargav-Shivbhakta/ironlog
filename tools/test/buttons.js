@@ -149,14 +149,15 @@ async function measureBatch(p, cdp, items, state, ctx, out) {
   const rects = await p.evaluate(ids => ids.map(i => { const e = document.querySelector('[data-bt="' + i + '"]'); if (!e) return [0, 0, 0, 0]; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height] }), sids);
   // controls drawn inside a scaled-down preview frame (preview.html shows devices at 28-60 %): their 4-8 px text and
   // icons are sub-pixel blends, so the mark colour is read from CSS (opaque colours only) and the fill from pixels.
-  const marks = await p.evaluate(ids => ids.map(i => { const e = document.querySelector('[data-bt="' + i + '"]'); if (!e || !e.offsetWidth) return {hasText: true};
+  const marks = await p.evaluate(ids => ids.map(i => { const e = document.querySelector('[data-bt="' + i + '"]'); if (!e || !e.offsetWidth) return {hasText: true, hasIcon: true};
     const hasText = [...e.childNodes].some(function f(n) { return n.nodeType === 3 ? !!n.textContent.trim() : n.nodeType === 1 && n.tagName !== 'svg' && getComputedStyle(n).display !== 'none' && [...n.childNodes].some(f) });
-    const sc = e.getBoundingClientRect().width / e.offsetWidth; if (sc > .9) return {hasText};
+    const hasIcon = !!e.querySelector('svg,img');
+    const sc = e.getBoundingClientRect().width / e.offsetWidth; if (sc > .9) return {hasText, hasIcon};
     let op = 1; for (let a = e; a; a = a.parentElement) op *= +getComputedStyle(a).opacity;
     const rgb = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(',').map(Number); return v.length > 3 && v[3] < 1 ? null : v.slice(0, 3) };
     const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n, t = null; while ((n = tw.nextNode())) if (n.textContent.trim() && !n.parentElement.closest('svg')) { t = getComputedStyle(n.parentElement); break }
     const sv = e.querySelector('svg'); const ok = x => x && op > .99 && x.visibility !== 'hidden';
-    return {hasText, sc, t: ok(t) ? rgb(t.color) : null, i: sv && ok(getComputedStyle(sv)) ? rgb(getComputedStyle(sv).color) : null} }), sids);
+    return {hasText, hasIcon, sc, t: ok(t) ? rgb(t.color) : null, i: sv && ok(getComputedStyle(sv)) ? rgb(getComputedStyle(sv).color) : null} }), sids);
   // one clip around the whole batch (screenshots are the slow part)
   const vw = await p.evaluate(() => [innerWidth, innerHeight]);
   const x0 = Math.max(0, Math.floor(Math.min(...rects.map(r => r[0])))), y0 = Math.max(0, Math.floor(Math.min(...rects.map(r => r[1]))));
@@ -190,6 +191,8 @@ async function measureBatch(p, cdp, items, state, ctx, out) {
     const res = {page: ctx.page, look: ctx.look, theme: ctx.theme, scene: ctx.scene, w: ctx.w, state, ...t};
     for (const [kind, need, key] of [['t', 4.5, 'lab'], ['i', 3, 'ico']]) {
       // a control with no text has no label: pixels that change with the label pass are its icon's edge
+      // and a control with neither text nor an icon (an overlay such as edit mode's tap-to-edit layer) has no mark at all
+      if (!marks[k].hasText && !marks[k].hasIcon) continue;
       const s = kind === 't' && !marks[k].hasText ? (buckets[k].i.push(...buckets[k].t), []) : buckets[k][kind]; if (s.length < 4) continue;
       // fill = median of the strongest-differing half (what is under the mark); mark colour = the pixel at the 80th
       // percentile of contrast against that fill, i.e. the stroke's core, not its anti-aliased edge (thin 1.6 px icon

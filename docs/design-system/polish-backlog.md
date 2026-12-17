@@ -37,3 +37,5 @@ CEO decision 2026-12-16: mockups get blocker fixes only; these polish items are 
 - Up next M on page 2 leaves ~90 px empty under two rows when the stack holds only two items.
 - Precision/Almanac page 1 has ~180 px empty under the day thread at the morning sample; let the thread show Then rows to fill, as on tablet.
 - preview.html: the 60 controls the button check cannot uncover (inside scaled laptop frames behind other frames) are not measured (their signatures are measured elsewhere on the page unless listed by SHOW=1); a full-size section per look would let every one be measured.
+- A done tick forced into a disabled state (never used today) shows its check at 1.8:1 on grey; give ticks a disabled style if one is ever needed (buttons.js TODAY=scroll, Precision Grocery).
+- preview.html's live "Show toast" demo toast is fixed to the viewport and can float over a static sheet frame (ui-check Daylight Larger 390 "toast covers Close"); place the demo toast inside its own frame.
