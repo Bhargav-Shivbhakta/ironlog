@@ -28,3 +28,15 @@ test('registry: budget kinds can live in the household or personally (UH); serve
   for (const n of Object.keys(SERVER_KINDS)) assert.equal(kindInfo(n), null, n);
   assert.ok(!SHAREABLE.includes('private') && !SHAREABLE.includes('personalPlan'));
 });
+
+test('round 3 kinds: listItems (a list\'s items, like lists) and healthInbox (personal, never shared, read by Training)', () => {
+  assert.deepEqual({ ...kindInfo('listItems') }, { kind: 'listItems', scope: 'UH', share: 'S', id: 'random', sync: 'all' });
+  assert.ok(SHAREABLE.includes('listItems'));
+  assert.deepEqual({ ...kindInfo('healthInbox') }, { kind: 'healthInbox', scope: 'U', share: 'never', id: 'random', sync: 'window' });
+  assert.ok(!SHAREABLE.includes('healthInbox'));
+  assert.equal(SERVER_KINDS.healthInbox, undefined, 'it is a kind now, not only a server collection');
+});
+
+test('Skin kinds: skinPhotos and skinVault are personal and never shared; clockLog too', () => {
+  for (const k of ['skinPhotos', 'skinVault', 'clockLog']) { assert.equal(kindInfo(k).scope, 'U', k); assert.equal(kindInfo(k).share, 'never', k); assert.ok(!SHAREABLE.includes(k), k); }
+});

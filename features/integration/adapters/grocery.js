@@ -5,7 +5,7 @@ export function createGroceryAdapter(h) {
   const G = () => h.engine('grocery');
   const week = async () => (await (await G()).settings()).activeWeek;
   const norm = (s) => String(s || '').trim().toLowerCase();
-  return {
+  const api = {
     // the stock as Diet reads and writes it (the live `{products, inventory, ...}` shape; what Diet writes back becomes stock moves)
     async dietInventory() { return (await G()).dietInventory(); },
     async listed() { const g = await G(), w = await week(), p = await g.products(); return (await g.linesOf(w)).filter((x) => remaining(x) > 0).map((x) => itemName(x, p)); },
@@ -16,6 +16,10 @@ export function createGroceryAdapter(h) {
       return ids;
     },
     async removeLines(token) { const g = await G(); for (const id of token || []) await g.removeLine(id); },
+    // one line for another app (Skin sends a bottle that ran low and learns when it was bought): add by name -> a token; remove(token); line(id) -> what was bought
+    async add({ name, qty = 1 }) { const ids = await api.addLines([{ name, qty }]); return ids[0] == null ? null : ids[0]; },
+    async remove(token) { if (token != null) await api.removeLines([token]); },
+    async line(id) { const g = await G(), l = await g.store.get({ kind: 'shopLines', id, owner: null }).catch(() => null); if (!l || l.deleted) return null; const p = await g.products(); return { name: itemName({ id, ...l }, p), qty: Math.max(1, l.bought || l.qty || 1), date: h.today(), key: id }; },
     // the meal plan builds the list: needs [{productId, name, qty, unit}] -> rows to add (stock and what is already listed taken off); apply returns {undo}
     async fromPlan(needs) { return (await G()).fromPlan(needs); },
     async addPlan(rows) { const r = await (await G()).addPlan(rows); return { count: rows.length, undo: r.undo, msg: r.msg }; },
@@ -37,4 +41,5 @@ export function createGroceryAdapter(h) {
     async addLow() { const r = await (await G()).addLow(); return { undo: r && r.undo }; },
     async finishTrip() { const g = await G(), w = await week(); return g.finishTrip(w); },
   };
+  return api;
 }

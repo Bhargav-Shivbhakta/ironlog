@@ -15,9 +15,9 @@ export const MAP = {
   // To-Do: its own `adapters.*` and `push.*` names
   'push.subscribe': (p) => ['registerPush', { door: 'todo', platform: p.platform || 'web', subscription: { endpoint: p.endpoint, keys: p.keys } }],
   'push.unsubscribe': 'unregisterPush',
-  'adapters.ai.breakDown': ai('todo.breakDown'), 'adapters.ai.splitDump': ai('todo.splitDump'),
+  'adapters.ai.breakDown': ai('todo.breakDown'), 'adapters.ai.splitDump': ai('todo.splitDump'), 'adapters.ai.parseRepeat': ai('schedule.parseRepeat', (p) => ({ text: p.text, ...(p.today ? { today: p.today } : {}) })),
   // no server callable for these (the server has no status call; reminders are written as `reminders` records and sent by onReminderWrite)
-  'adapters.status': null, 'push.status': null, 'push.schedule': null, 'push.cancel': null, 'grocery.status': null, 'offers.list': null, 'helperLink.create': null,
+  'adapters.status': null, 'adapters.voice.transcribe': null, 'adapters.storage.upload': null, 'adapters.storage.get': null, 'adapters.storage.remove': null, 'adapters.emailin.address': null, 'push.status': null, 'push.schedule': null, 'push.cancel': null, 'grocery.status': null, 'offers.list': null, 'helperLink.create': null,
 };
 export const MISSING = Object.keys(MAP).filter((k) => MAP[k] === null);
 

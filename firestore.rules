@@ -69,14 +69,14 @@ service cloud.firestore {
                    'trainingPlan', 'body', 'waterPlan', 'skinPlan',
                    'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews',
                    'routines', 'blockDone', 'scheduleCategories', 'events',
-                   'focusSessions', 'alarms', 'tasks', 'taskLists', 'notes', 'lists', 'pledges',
+                   'focusSessions', 'alarms', 'tasks', 'taskLists', 'notes', 'lists', 'listItems', 'pledges',
                    'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
                    'accounts', 'investments', 'incomeSources', 'taxReturns', 'dailyScores'];
     }
     // Sign-in, device and personal-app settings: never visible to anyone else.
     function neverShareable(k) {
       return k in ['private', 'pushSubscriptions', 'reminders', 'settings', 'layouts', 'photos',
-                   'automations', 'proposals', 'automationRuns', 'taskTemplates', 'personalPlan'];
+                   'automations', 'proposals', 'automationRuns', 'taskTemplates', 'personalPlan', 'clockLog', 'skinPhotos', 'skinVault'];
     }
     // Kinds with their own match blocks below (not handled by the generic personal rule).
     // grants/circleRefs/account/busySlots are written by Cloud Functions only; the person reads them (own-tree read rule).
@@ -90,7 +90,7 @@ service cloud.firestore {
     // Fixed-id never-shareable docs (settings/clock, layouts/compact, automations/rules): late create, owner only.
     function ownerFixedKind(k) { return k in ['settings', 'layouts', 'automations', 'personalPlan']; }
     function householdKind(k) {
-      return k in ['tasks', 'taskLists', 'lists', 'chores', 'choreLog', 'foods', 'recipes',
+      return k in ['tasks', 'taskLists', 'lists', 'listItems', 'chores', 'choreLog', 'foods', 'recipes',
                    'products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines',
                    'events', 'occasions', 'occasionCategories',
                    'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
@@ -327,7 +327,7 @@ service cloud.firestore {
     }
     function circleOwner(cid) { return circleMember(cid) && circleRole(cid) == 'owner'; }
     function circleKind(k) {
-      return k in ['tasks', 'taskLists', 'lists', 'notes', 'events', 'chores', 'choreLog', 'products', 'pantry',
+      return k in ['tasks', 'taskLists', 'lists', 'listItems', 'notes', 'events', 'chores', 'choreLog', 'products', 'pantry',
                    'shopWeeks', 'shopLines', 'comments'];
     }
     match /circles/{cid} {

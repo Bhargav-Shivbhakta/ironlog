@@ -2,9 +2,11 @@
 //   msg = { id, fireAt, title, body, priority, urgent, bundle, items, actions:[{id,label}], link, tag }
 // local = the native iOS plugin HHReminders (works offline; obeys Silent and Focus)   push = our functions/ server (FCM + web push)   memory = tests and the dev page
 import { snoozeLabel, LABEL } from './tone.js';
+import { toZone } from '../time/civil.js';
 
 export const withLabels = (msg) => ({ ...msg, actions: msg.actions.map((a) => ({ id: a, label: a === 'snooze' ? snoozeLabel(msg.snoozeMin) : LABEL[a] })) });
-const iso = (ms) => new Date(ms).toISOString();
+// an ISO 8601 instant in UTC for the native plugin, built with the Time engine (no toISOString: core/structure.test.js)
+const iso = (ms) => { const t = toZone(ms, 'UTC'); return `${t.date}T${t.time}:${String(t.second).padStart(2, '0')}.${String(Math.floor(ms) % 1000 + 1000).slice(1)}Z`; };
 
 // plugin = the Capacitor plugin object (Capacitor.Plugins.HHReminders): { schedule({id,title,body,at}), cancel({id}) }
 export function localChannel(plugin, { isNative = () => !!plugin } = {}) {

@@ -101,6 +101,18 @@ chore.cantDo: ref, reason
 chore.assigned: choreId, to
 task.cantDo:
 budget.foodLimitChanged: limit
+invite.changed: ref
+occasions.changed: id
+focus.requested: title?, label?, minutes?, blockId?, eventId?, taskId?, from?
+notes.changed: refs, source
+lists.reset: ref, count?
+alarm.snoozed: id, minutes
+focus.started: source?
+cook.step: text, recipeId?
+trip.changed:
+day.offChanged: date?
+skin.planChanged:
+skin.nightSaved: date
 `;
 
 // Events every late listener receives once with the current value (5.3 rule 7).
@@ -108,8 +120,9 @@ export const STICKY = new Set(['session.changed', 'household.changed', 'entitlem
 
 export const CATALOGUE = new Map();
 for (const line of LINES.trim().split('\n')) {
-  const [type, keys] = line.split(':');
-  CATALOGUE.set(type.trim(), { v: 1, keys: keys.split(',').map((k) => k.trim()).filter(Boolean) });
+  const [type, keys] = line.split(':'), all = keys.split(',').map((k) => k.trim()).filter(Boolean);
+  // a trailing "?" marks an optional field: it may be left out but is still part of the contract
+  CATALOGUE.set(type.trim(), { v: 1, keys: all.map((k) => k.replace(/\?$/, '')), optional: all.filter((k) => k.endsWith('?')).map((k) => k.slice(0, -1)) });
 }
 // Generic "<kind>.changed" emitted by Data for every kind.
 export const KIND_CHANGED = { v: 1, keys: ['refs', 'source'] };
@@ -121,14 +134,15 @@ export function specFor(type) {
 }
 
 // Returns an error string, or null when the payload fits the contract.
-// `settings` is both a kind (Data emits the generic {refs, source} for every write) and an event of its own ({area, keys}); either shape is valid.
+// A name like `settings.changed` or `occasions.changed` is both a kind (Data emits the generic {refs, source} for every write) and an event of its own
+// ({area, keys}, {id}); either shape is valid.
 export function check(type, data) {
   let spec = specFor(type);
-  if (type === 'settings.changed' && data && typeof data === 'object' && 'refs' in data) spec = KIND_CHANGED;
+  if (type.endsWith('.changed') && data && typeof data === 'object' && 'refs' in data) spec = KIND_CHANGED;
   if (!spec) return `unknown event type "${type}" (add it to core/bus/catalogue.js and page 5)`;
   if (data === null || typeof data !== 'object') return 'data must be an object';
   for (const k of Object.keys(data)) if (!spec.keys.includes(k)) return `field "${k}" is not in the contract of ${type}`;
-  for (const k of spec.keys) if (!(k in data)) return `missing field "${k}" for ${type}`;
+  for (const k of spec.keys) if (!(k in data) && !(spec.optional || []).includes(k)) return `missing field "${k}" for ${type}`;
   if (JSON.stringify(data).length > MAX_PAYLOAD_BYTES) return `payload of ${type} is over 1 KB`;
   return null;
 }

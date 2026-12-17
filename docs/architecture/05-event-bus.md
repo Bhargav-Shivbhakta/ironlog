@@ -167,6 +167,18 @@ Intelligence:
 | `mealPlan.changed` | `{from, to}` | Diet | Grocery, Automations |
 | `task.cantDo` | `{}` | To-Do | Automations |
 | `budget.foodLimitChanged` | `{limit}` | Budget | Diet, Grocery |
+| `invite.changed` | `{ref}` | Calendar | Calendar, Automations |
+| `occasions.changed` | `{id}` (or the generic `{refs, source}`) | Calendar | Calendar, To-Do (Up next) |
+| `focus.requested` | `{title?, label?, minutes?, blockId?, eventId?, taskId?, from?}` | Calendar, To-Do, Schedule | Clock |
+| `notes.changed` | `{refs, source}` | Notes | Notes, Insights |
+| `lists.reset` | `{ref, count?}` | Notes | Notes, Automations |
+| `alarm.snoozed` | `{id, minutes}` | Clock | Automations |
+| `focus.started` | `{source?}` | Clock | Automations, Schedule |
+| `cook.step` | `{text, recipeId?}` | Grocery (Cook) | Clock (timer for the step) |
+| `trip.changed` | `{}` | Calendar | Clock (alarms follow the trip) |
+| `skin.planChanged` | `{}` | Skin | Schedule, Automations |
+| `skin.nightSaved` | `{date}` | Skin | Insights, Automations |
+| `day.offChanged` | `{date?}` | Schedule | Clock (skip alarms on an off day) |
 
 `tx.added` deliberately carries no amount, and `voice.heard` no text (privacy, 5.2).
 

@@ -126,3 +126,32 @@ test('source and actionId propagate; actionId inherited inside handlers', async 
   bus.emit('task.done', { ref: {} }, { actionId: 'act1', source: 'remote' }); await bus.idle();
   assert.equal(seen[0].actionId, 'act1'); assert.equal(seen[0].cause.length, 1);
 });
+
+test('round 3 events: the six catalogue entries accept their payloads and refuse stray fields', async () => {
+  const { check, CATALOGUE } = await import('./catalogue.js');
+  for (const t of ['invite.changed', 'occasions.changed', 'focus.requested', 'notes.changed', 'lists.reset', 'day.shapeChanged']) assert.ok(CATALOGUE.has(t), t);
+  assert.equal(check('invite.changed', { ref: 'e1' }), null);
+  assert.equal(check('occasions.changed', { id: 'o1' }), null);
+  assert.equal(check('occasions.changed', { refs: [], source: 'local' }), null, 'the generic kind event keeps working');
+  assert.equal(check('focus.requested', { title: 'Write', minutes: 25, from: 'calendar' }), null);
+  assert.equal(check('focus.requested', {}), null, 'every field is optional');
+  assert.match(check('focus.requested', { text: 'x' }), /not in the contract/);
+  assert.equal(check('notes.changed', { refs: [], source: 'remote' }), null);
+  assert.equal(check('lists.reset', { ref: 'l1', count: 4 }), null);
+  assert.equal(check('lists.reset', { ref: 'l1' }), null);
+  assert.match(check('lists.reset', { count: 4 }), /missing field "ref"/);
+  assert.equal(check('day.shapeChanged', { date: '2026-12-17', wake: '06:30', sleep: '23:00' }), null);
+  assert.match(check('day.shapeChanged', { date: '2026-12-17', wake: '06:30' }), /missing field "sleep"/);
+});
+
+test('Clock events: alarm.snoozed, focus.started, cook.step, trip.changed, day.offChanged', async () => {
+  const { check } = await import('./catalogue.js');
+  assert.equal(check('alarm.snoozed', { id: 'a1', minutes: 9 }), null); assert.match(check('alarm.snoozed', { id: 'a1' }), /missing field "minutes"/);
+  assert.equal(check('focus.started', { source: 'clock' }), null); assert.equal(check('focus.started', {}), null);
+  assert.equal(check('cook.step', { text: 'Simmer 10 min', recipeId: 'r1' }), null); assert.match(check('cook.step', { recipeId: 'r1' }), /missing field "text"/);
+  assert.equal(check('trip.changed', {}), null); assert.equal(check('day.offChanged', { date: '2026-12-18' }), null); assert.equal(check('day.offChanged', {}), null);
+});
+
+test('Skin events: skin.planChanged and skin.nightSaved', async () => {
+  const { check } = await import('./catalogue.js'); assert.equal(check('skin.planChanged', {}), null); assert.equal(check('skin.nightSaved', { date: '2026-12-17' }), null); assert.match(check('skin.nightSaved', {}), /missing field "date"/);
+});

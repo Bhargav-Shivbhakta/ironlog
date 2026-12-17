@@ -200,3 +200,30 @@ test('proposals and automationRuns: the owner writes; the partner (even at edit)
 test('blockDone: moveTo, moveStart, moveEnd, moves and skipped are accepted from the owner', async () => {
   await assertSucceeds(as('A').doc('users/A/blockDone/2027-01-03_b1').set(stamp('A', { owner: 'A', date: '2027-01-03', blockId: 'b1', done: false, moveTo: '2027-01-04', moveStart: '09:00', moveEnd: '10:00', moves: 1, skipped: false })));
 });
+
+// `listItems` (Notes: one record per list item) follows the share level of its owner like `lists`; a household copy is shared by both members. The registry-driven test in kinds.test.js covers the rest.
+test('listItems: the owner writes; the partner follows the share level; a stranger reads nothing', async () => {
+  const { getEnv } = require('./helpers');
+  await getEnv().withSecurityRulesDisabled(async ctx => { const t = new Date(); await ctx.firestore().doc('users/A/shares/listItems').set({ owner: 'A', level: 'view', createdBy: 'A', createdAt: t, updatedBy: 'A', updatedAt: t }); });
+  await assertSucceeds(as('A').doc('users/A/listItems/i1').set(stamp('A', { owner: 'A', type: 'item', listId: 'n1', t: 'Milk', done: false })));
+  await assertSucceeds(as('B').doc('users/A/listItems/i1').get());
+  await assertFails(as('X').doc('users/A/listItems/i1').get());
+  await assertFails(as('B').doc('users/A/listItems/i2').set(stamp('B', { owner: 'A', type: 'item', listId: 'n1', t: 'x' })));
+});
+
+// `clockLog` (Clock's history beyond the 200 kept on the device): personal, never shared, whatever the share level says.
+test('clockLog: the owner writes and reads; the partner reads and writes nothing; a stranger nothing', async () => {
+  await assertSucceeds(as('A').doc('users/A/clockLog/l1').set(stamp('A', { owner: 'A', kind: 'alarm', label: 'Wake', at: 1 })));
+  await assertSucceeds(as('A').doc('users/A/clockLog/l1').get());
+  await assertFails(as('B').doc('users/A/clockLog/l1').get());
+  await assertFails(as('X').doc('users/A/clockLog/l1').get());
+  await assertFails(as('B').doc('users/A/clockLog/l2').set(stamp('B', { owner: 'A', kind: 'alarm' })));
+});
+
+// `skinPhotos` and `skinVault` (sealed pictures and the wrapped key): owner only, never shared, whatever the share level says.
+for (const kind of ['skinPhotos', 'skinVault']) test(`${kind}: the owner writes and reads; the partner and a stranger get nothing`, async () => {
+  await assertSucceeds(as('A').doc(`users/A/${kind}/p1`).set(stamp('A', { owner: 'A', sealed: 'xxxx' })));
+  await assertSucceeds(as('A').doc(`users/A/${kind}/p1`).get());
+  await assertFails(as('B').doc(`users/A/${kind}/p1`).get()); await assertFails(as('X').doc(`users/A/${kind}/p1`).get());
+  await assertFails(as('B').doc(`users/A/${kind}/p2`).set(stamp('B', { owner: 'A', sealed: 'y' })));
+});

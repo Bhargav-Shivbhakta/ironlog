@@ -34,6 +34,8 @@ export function shimsFor(h) {
       routine: { blocks: async (d) => (await (await A('schedule')).blocks(d)).map((b) => ({ activity: b.label, start: b.start, end: b.end })) },
       deadlines: { list: async (from, to) => { const days = Math.max(1, Math.round((Date.parse(to + 'T12:00:00Z') - Date.parse(from + 'T12:00:00Z')) / 864e5) + 1); return (await (await A('budget')).billsDue(days)).filter((b) => b.due >= from && b.due <= to).map((b) => ({ id: 'bill:' + b.id, app: 'budget', title: b.name, date: b.due, sub: String(b.amount) })); } } }),
     // Diet widget ports
-    dietPorts: () => ({ grocery: { listed: call('grocery', 'listed'), addLines: call('grocery', 'addLines'), removeLines: call('grocery', 'removeLines') }, todo: { add: async (t) => (await A('todo')).add(typeof t === 'string' ? { title: t } : t), remove: call('todo', 'remove') } }),
+    dietPorts: () => ({ grocery: { listed: call('grocery', 'listed'), addLines: call('grocery', 'addLines'), removeLines: call('grocery', 'removeLines') }, todo: { add: async (t) => (await A('todo')).add(typeof t === 'string' ? { title: t } : t), remove: call('todo', 'remove') },
+      water: { add: call('water', 'add') },                                             // turns on the Water card's "Add 250 ml" button (D5)
+      people: async () => h.people().map((id) => ({ id, name: h.nameOf(id) })) }),      // Diet's household allergies: who is who
   };
 }

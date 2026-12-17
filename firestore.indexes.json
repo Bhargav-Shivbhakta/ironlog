@@ -29,6 +29,20 @@
       ]
     },
     {
+      "collectionGroup": "automationRuns",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "deleted",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "bills",
       "queryScope": "COLLECTION",
       "fields": [
@@ -141,6 +155,20 @@
       ]
     },
     {
+      "collectionGroup": "clockLog",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "deleted",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "dailyScores",
       "queryScope": "COLLECTION",
       "fields": [
@@ -225,6 +253,20 @@
       ]
     },
     {
+      "collectionGroup": "healthInbox",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "deleted",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "inbox",
       "queryScope": "COLLECTION",
       "fields": [
@@ -254,6 +296,20 @@
     },
     {
       "collectionGroup": "investments",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "deleted",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "listItems",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -407,6 +463,20 @@
       ]
     },
     {
+      "collectionGroup": "proposals",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "deleted",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "pushSubscriptions",
       "queryScope": "COLLECTION",
       "fields": [
@@ -506,6 +576,20 @@
     },
     {
       "collectionGroup": "skinDone",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "deleted",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "skinPhotos",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -813,6 +897,20 @@
       ]
     },
     {
+      "collectionGroup": "automationRuns",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        {
+          "fieldPath": "deleted",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "automations",
       "queryScope": "COLLECTION_GROUP",
       "fields": [
@@ -939,6 +1037,20 @@
       ]
     },
     {
+      "collectionGroup": "clockLog",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        {
+          "fieldPath": "deleted",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "dailyScores",
       "queryScope": "COLLECTION_GROUP",
       "fields": [
@@ -1037,6 +1149,20 @@
       ]
     },
     {
+      "collectionGroup": "healthInbox",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        {
+          "fieldPath": "deleted",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "incomeSources",
       "queryScope": "COLLECTION_GROUP",
       "fields": [
@@ -1066,6 +1192,20 @@
     },
     {
       "collectionGroup": "layouts",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        {
+          "fieldPath": "deleted",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "listItems",
       "queryScope": "COLLECTION_GROUP",
       "fields": [
         {
@@ -1247,6 +1387,20 @@
       ]
     },
     {
+      "collectionGroup": "proposals",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        {
+          "fieldPath": "deleted",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "pushSubscriptions",
       "queryScope": "COLLECTION_GROUP",
       "fields": [
@@ -1415,6 +1569,20 @@
       ]
     },
     {
+      "collectionGroup": "skinPhotos",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        {
+          "fieldPath": "deleted",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "skinPlan",
       "queryScope": "COLLECTION_GROUP",
       "fields": [
@@ -1458,6 +1626,20 @@
     },
     {
       "collectionGroup": "skinTracking",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        {
+          "fieldPath": "deleted",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "skinVault",
       "queryScope": "COLLECTION_GROUP",
       "fields": [
         {

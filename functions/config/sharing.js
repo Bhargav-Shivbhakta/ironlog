@@ -3,9 +3,9 @@
 // The kind lists must equal the ones in firestore.rules (test/sharing.test.js compares them with the rules file).
 const SHAREABLE = ['workouts', 'cardio', 'checkins', 'water', 'diary', 'goals', 'recipes', 'meals', 'trainingPlan', 'body', 'waterPlan', 'skinPlan',
   'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews', 'routines', 'blockDone', 'scheduleCategories', 'events',
-  'focusSessions', 'alarms', 'tasks', 'taskLists', 'notes', 'lists', 'pledges', 'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
+  'focusSessions', 'alarms', 'tasks', 'taskLists', 'notes', 'lists', 'listItems', 'pledges', 'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
   'accounts', 'investments', 'incomeSources', 'taxReturns', 'dailyScores'];
-const CIRCLE_KINDS = ['tasks', 'taskLists', 'lists', 'notes', 'events', 'chores', 'choreLog', 'products', 'pantry', 'shopWeeks', 'shopLines', 'comments'];
+const CIRCLE_KINDS = ['tasks', 'taskLists', 'lists', 'listItems', 'notes', 'events', 'chores', 'choreLog', 'products', 'pantry', 'shopWeeks', 'shopLines', 'comments'];
 const PLAN_KINDS = ['trainingPlan', 'routines', 'events'];          // what a coach may change (rules: planKind)
 
 // Shape A: your data stays yours (grants). Shape B: a shared space the circle owns (members + records).

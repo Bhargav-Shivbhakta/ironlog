@@ -35,14 +35,18 @@ taskLists UH S random all
 taskTemplates U never random all
 notes U S random all
 lists UH S random all
+listItems UH S random all
 skinDone U S fixed window
 skinProducts U S random all
 skinCheckins U S random window
 skinTracking U S fixed window
 skinReviews U S fixed all
 skinPlan U S fixed single
+skinPhotos U never fixed all
+skinVault U never fixed single
 pledges U S random all
 alarms U S random all
+clockLog U never random window
 focusSessions U S random window
 dailyScores U S fixed window
 transactions UH S random window
@@ -64,6 +68,7 @@ reminders U never random all
 pushSubscriptions U never random all
 changes U never random window
 inbox U never random all
+healthInbox U never random window
 shares U never fixed single
 private U never fixed single
 personalPlan U never fixed single
@@ -71,6 +76,9 @@ personalPlan U never fixed single
 
 // Settings: personal (`clock`, `appearance`, ...) and household (`grocery`, `theme`), so UH (DATA-MODEL §3.3 Grocery, Pledge/clock/hub).
 // Budget kinds are UH: household budget in `households/{hid}`, personal budget in `users/{uid}` (DATA-MODEL §3.3 Budget).
+// listItems = one record per item of a Notes list (kind `lists` holds the head); healthInbox = what the health ingest function wrote (functions write, the person reads, marks imported, deletes; never shared).
+// clockLog = Clock's history of alarms, timers and snoozes beyond the 200 kept on the device (personal, never shared).
+// skinPhotos = sealed progress photos (the image bytes are in Storage `skinPhotos/{uid}/`); skinVault = the wrapped photo key and its recovery data (end-to-end: the server never holds the key). Both owner only, never shared.
 // private = the AI key (never shared); personalPlan = the phased plan and personal values (docs/PLAN-DATA.md; owner only).
 
 export const KINDS = Object.freeze(Object.fromEntries(TABLE.trim().split('\n').map((l) => {
@@ -102,7 +110,6 @@ reports reports/{id} functions
 limits limits/{uid} functions
 jobs jobs/{id} functions
 bankFeed users/{uid}/bankFeed/{id} person
-healthInbox users/{uid}/healthInbox/{id} person
 userSecrets userSecrets/{uid} functions
 bankItems bankItems/{id} functions
 bankStates bankStates/{id} functions

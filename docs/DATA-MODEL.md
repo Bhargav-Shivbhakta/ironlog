@@ -1197,22 +1197,25 @@ needs extra care (weight, body, period, birth year, progress photos: opt-in by n
 | `chores` | `households/{hid}/chores/{id}` | Chores (planned) | hh | Hh C | G h | R2 | — |
 | `choreLog` | `households/{hid}/choreLog/{id}` | Chores (planned) | hh | Hh C | G | R2 | — |
 | `routines` | `users/{uid}/routines/{id}` | Schedule (planned) | S | S D | G | R1 | P |
-| `blockDone` | `users/{uid}/blockDone/{id}` | Schedule (planned) | S | S D | G | R1 | P |
+| `blockDone` | `users/{uid}/blockDone/{id}` | Schedule (planned) | S | S D | G p | R1 | P |
 | `scheduleCategories` | `users/{uid}/scheduleCategories/{id}` | Schedule (planned) | S | S D | G | R1 | — |
 | `events` | `users/{uid}/events/{id} or households/{hid}/events/{id}` | Calendar (planned) | S+hh | S Hh C | G g | R2 | P |
 | `occasions` | `households/{hid}/occasions/{id}` | Calendar (planned) | hh | Hh | G | R2 | P |
 | `occasionCategories` | `households/{hid}/occasionCategories/{id}` | Calendar (planned) | hh | Hh | G | R2 | — |
 | `tasks` | `users/{uid}/tasks/{id} or households/{hid}/tasks/{id}` | To-Do (planned) | S+hh | S Hh C | G c g h p | R2 | T |
-| `taskLists` | `users/{uid}/taskLists/{id} or households/{hid}/taskLists/{id}` | To-Do (planned) | S+hh | S Hh C | G | R2 | — |
+| `taskLists` | `users/{uid}/taskLists/{id} or households/{hid}/taskLists/{id}` | To-Do (planned) | S+hh | S Hh C | G c | R2 | — |
 | `taskTemplates` | `users/{uid}/taskTemplates/{id}` | To-Do (planned) | never | N | G p | R1 | T |
 | `notes` | `users/{uid}/notes/{id}` | Notes (planned) | S | S C | G | R1 | T |
-| `lists` | `users/{uid}/lists/{id} or households/{hid}/lists/{id}` | Notes (planned) | S+hh | S Hh C | G | R2 | T |
+| `lists` | `users/{uid}/lists/{id} or households/{hid}/lists/{id}` | Notes (planned) | S+hh | S Hh C | G c | R2 | T |
+| `listItems` | `users/{uid}/listItems/{id} or households/{hid}/listItems/{id}` | Notes (planned) | S+hh | S Hh C | G c p | R2 | T |
 | `skinDone` | `users/{uid}/skinDone/{id}` | Skin (planned) | S | S D | G | R1 | H |
 | `skinProducts` | `users/{uid}/skinProducts/{id}` | Skin (planned) | S | S | G | R1 | H |
 | `skinCheckins` | `users/{uid}/skinCheckins/{id}` | Skin (planned) | S | S | G | R1 | H+ |
 | `skinTracking` | `users/{uid}/skinTracking/{id}` | Skin (planned) | S | S D | G | R1 | H |
 | `skinReviews` | `users/{uid}/skinReviews/{id}` | Skin (planned) | S | S D | G p | R1 | H |
 | `skinPlan` | `users/{uid}/skinPlan/{id}` | Skin (planned) | S | S D | G | R1 | H |
+| `skinPhotos` | `users/{uid}/skinPhotos/{id}` | Skin (planned) | never | N | G p | R1 | H+ |
+| `skinVault` | `users/{uid}/skinVault/{id}` | Skin (planned) | never | N | G p | R1 | S |
 | `pledges` | `users/{uid}/pledges/{id}` | Pledge (planned) | S | S | G | R1 | T |
 | `alarms` | `users/{uid}/alarms/{id}` | Clock (planned) | S | S | G | R1 | — |
 | `focusSessions` | `users/{uid}/focusSessions/{id}` | Clock (planned) | S | S | G | R1 | P |
@@ -1227,11 +1230,12 @@ needs extra care (weight, body, period, birth year, progress photos: opt-in by n
 | `incomeSources` | `users/{uid}/incomeSources/{id} or households/{hid}/incomeSources/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |
 | `taxReturns` | `users/{uid}/taxReturns/{id} or households/{hid}/taxReturns/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M+ |
 | `settings` | `users/{uid}/settings/{id} or households/{hid}/settings/{id}` | Core: settings | never+hh | N F Hh HD | G c p | R2 | P |
+| `clockLog` | `users/{uid}/clockLog/{id}` | Clock (planned) | never | N | G p | R1 | P |
 | `layouts` | `users/{uid}/layouts/{id}` | Hub (planned) | never | N F | G p | R1 | — |
 | `photos` | `users/{uid}/photos/{id}` | Hub (planned) | never | N | G c | R6 | T |
 | `automations` | `users/{uid}/automations/{id}` | Hub (planned) | never | N F | G | R1 | — |
-| `proposals` | `users/{uid}/proposals/{id}` | Automations | never | N | G | R1 | T |
-| `automationRuns` | `users/{uid}/automationRuns/{id}` | Automations | never | N | G | R1 | P |
+| `proposals` | `users/{uid}/proposals/{id}` | Automations | never | N | G p | R1 | T |
+| `automationRuns` | `users/{uid}/automationRuns/{id}` | Automations | never | N | G p | R1 | P |
 | `reminders` | `users/{uid}/reminders/{id}` | Hub (planned) | never | N | G | R5 | T |
 | `pushSubscriptions` | `users/{uid}/pushSubscriptions/{id}` | Core: notifications | never | N | G p | R5 | D |
 | `changes` | `users/{uid}/changes/{id}` | Core: sharing | never | X | G c g h p | R3 | inherits |
@@ -1255,7 +1259,7 @@ needs extra care (weight, body, period, birth year, progress photos: opt-in by n
 | `limits` | `limits/{uid}` | Core: safety | functions-only, no client rule | none (denied) | f | R13 | — |
 | `jobs` | `jobs/{id}` | Core: functions | functions-only, no client rule | none (denied) | f | R13 | — |
 | `bankFeed` | `users/{uid}/bankFeed/{id}` | Core: bank | functions write; the person reads, marks imported, deletes | X | f | R8 | M |
-| `healthInbox` | `users/{uid}/healthInbox/{id}` | Core: health | functions write; the person reads, marks imported, deletes | X | f | R8 | H+ |
+| `healthInbox` | `users/{uid}/healthInbox/{id}` | Core: health | never | X | f | R8 | H+ |
 | `userSecrets` | `userSecrets/{uid}` | Core: ai | functions-only, no client rule (own AI key, encrypted) | none (denied) | f | R5 | S |
 | `bankItems` | `bankItems/{id}` | Core: bank | functions-only, no client rule (encrypted provider tokens) | none (denied) | f | R5 | S |
 | `bankStates` | `bankStates/{id}` | Core: bank | functions-only, no client rule (one-time link state) | none (denied) | f | R5 | S |

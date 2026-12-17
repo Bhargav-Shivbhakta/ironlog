@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const L = require('./lib');
 
-const SPECIAL = ['shares', 'changes', 'inbox'];                       // own match blocks in firestore.rules
+const SPECIAL = ['shares', 'changes', 'inbox', 'healthInbox'];        // own match blocks in firestore.rules (healthInbox: functions write, the person reads and clears)
 const FILE_LETTER = { personal: 'p', grants: 'g', household: 'h', circles: 'c', 'functions-only': 'f' };
 const CLASS_FNS = [['S', 'shareableKind'], ['N', 'neverShareable'], ['X', 'specialKind'], ['D', 'dayKind'], ['F', 'ownerFixedKind'],
   ['Hh', 'householdKind'], ['HD', 'householdDayKind'], ['C', 'circleKind']];

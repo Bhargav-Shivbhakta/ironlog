@@ -13,7 +13,7 @@ const APPS = {
   schedule: { shape: 'A', kinds: ['routines', 'blockDone'], plan: ['routines'], sensitive: [], coach: 'Coach' },
   pledge: { shape: 'A', kinds: ['pledges'], sensitive: [], coach: 'Coach' },
   clock: { shape: 'A', kinds: ['focusSessions'], sensitive: [] },
-  todo: { shape: 'B', kinds: ['tasks'] }, notes: { shape: 'B', kinds: ['notes'] }, calendar: { shape: 'B', kinds: ['events'], coach: 'Coach' },
+  todo: { shape: 'B', kinds: ['tasks'] }, notes: { shape: 'B', kinds: ['lists', 'listItems', 'notes'] }, calendar: { shape: 'B', kinds: ['events'], coach: 'Coach' },
   chores: { shape: 'B', kinds: ['choreLog'] }, grocery: { shape: 'B', kinds: ['shopLines'] },
 };
 const NOT_SHAREABLE = ['skin', 'budget'];

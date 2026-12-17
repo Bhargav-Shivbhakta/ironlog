@@ -145,3 +145,17 @@ test('circle task lists: an editor adds a list and a task with its list id; a vi
   await assertFails(as('V').doc('circles/c1/tasks/t10').set(st('V', { title: 'x', listId: 'l1' })));
   await assertFails(as('X').doc('circles/c1/taskLists/l1').get());
 });
+
+// Shared Notes lists in a circle (circles/{cid}/lists/{id}): the list head is kind `lists`, each item is its own `listItems` record (one record per item, so two phones never overwrite each other).
+// An editor writes both, a viewer reads, a stranger neither. (written, NOT RUN here: no emulator)
+test('circle shared lists: an editor adds a list and its items as separate records; a viewer reads but cannot write; a stranger neither', async () => {
+  const t = () => new Date(), st = (u, x) => Object.assign({ owner: null }, x, { createdBy: u, createdAt: t(), updatedBy: u, updatedAt: t() });
+  await assertSucceeds(as('E').doc('circles/c1/lists/n1').set(st('E', { type: 'list', title: 'Trip', space: 'circle:c1' })));
+  await assertSucceeds(as('E').doc('circles/c1/listItems/i1').set(st('E', { type: 'item', listId: 'n1', t: 'Passport', done: false, order: 1000 })));
+  await assertSucceeds(as('V').doc('circles/c1/lists/n1').get());
+  await assertSucceeds(as('V').doc('circles/c1/listItems/i1').get());
+  await assertFails(as('V').doc('circles/c1/listItems/i2').set(st('V', { type: 'item', listId: 'n1', t: 'x' })));
+  await assertFails(as('X').doc('circles/c1/listItems/i1').get());
+  await assertFails(as('X').doc('circles/c1/lists/n1').get());
+  await assertFails(as('E').doc('circles/c1/listItems/i3').set(Object.assign(st('E', { listId: 'n1' }), { owner: 'E' })));   // a circle record has no personal owner
+});

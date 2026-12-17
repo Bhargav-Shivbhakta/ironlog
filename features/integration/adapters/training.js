@@ -11,6 +11,8 @@ export function createTrainingAdapter(h) {
     async isTrainingDay(date) { return (await planned(date)).length > 0 || (await done(date)).length > 0; },
     // a day that asks a lot of the body (legs): Chores offers the big jobs to someone else (CHR-A04)
     async isHeavyDay(date) { return (await planned(date)).some((x) => LEGS.test(x.name)) || (await done(date)).some((w) => (w.exercises || []).some((x) => LEGS.test(x.name))); },
+    // the day as Skin and Pledge ask for it: the finished sessions (seconds) and whether the plan says train
+    async day(date) { const d = date || h.today(); return { sessions: (await done(d)).map((w) => ({ durationSec: w.sessionDurationSec || 0 })), planStatus: (await planned(d)).length ? 'Train' : 'Rest' }; },
     async workouts(date) { return (await done(date)).map((w) => ({ id: w.id, date: w.date, day: w.day, minutes: Math.round((w.sessionDurationSec || 0) / 60), sets: (w.exercises || []).reduce((n, e) => n + (e.sets || []).length, 0) })); },
     async minutes(date) { return (await done(date)).reduce((n, w) => n + Math.round((w.sessionDurationSec || 0) / 60), 0); },
     // Schedule's "workout day" pattern for its day shape (sync in the engine, so it answers from what was last read)
