@@ -23,13 +23,13 @@ let layout = DEMO_LAYOUT.map(x => ({ ...x })), edit = false, grid;
 const mount = () => { grid && grid.destroy(); grid = mountGrid($('#wg-host'), { layout, registry, edit, owned: app => app !== 'pledge', observe: new URLSearchParams(location.search).has('lazy') }); };
 mount();
 new ResizeObserver(() => { $('#wg-info').textContent = `This grid has ${gridColumns($('#wg-host').clientWidth)} columns.`; }).observe($('#wg-host'));
-$('#wg-states').innerHTML = '<div class="wgrid">' + [['loading', 'Loading'], ['empty', 'Empty'], ['error', 'Error'], ['locked', 'Not owned']].map(([st, t]) =>
-  frameHTML({ id: 'st-' + st, type: 'diet', app: 'diet', title: t === 'Not owned' ? 'Pledge' : 'Diet', icon: 'utensils', size: 'M', state: st, empty: { text: 'No meals yet', action: 'Add a meal', act: 'noop' } })).join('') + '</div>';
+$('#wg-states').innerHTML = '<div class="wgrid">' + [['loading', 'diet'], ['empty', 'diet'], ['error', 'diet'], ['locked', 'pledge']].map(([st, type]) => { const def = registry.get(type);
+  return frameHTML({ id: 'st-' + st, type, app: def.app, title: def.title, icon: def.icon, size: 'M', state: st, empty: { text: 'No meals yet', action: 'Add a meal', act: 'noop' } }); }).join('') + '</div>';
 
 // sheets
 const sampleBody = `<p class="kit-note">A sheet holds details and short tasks. Fields, chips and buttons stay solid.</p>
   <div class="chips" role="group" aria-label="Meal"><button type="button" class="chip" aria-pressed="true">Breakfast</button><button type="button" class="chip" aria-pressed="false">Lunch</button><button type="button" class="chip" aria-pressed="false">Dinner</button></div>
-  <ul class="list"><li><div class="row"><span class="row-lead">${icon('utensils')}</span><span class="row-text"><span class="row-title">Oats</span><span class="row-sub">150 g</span></span><span class="row-trail">210 kcal</span></div></li>
+  <ul class="list"><li><div class="row"><span class="row-lead">${icon('apple')}</span><span class="row-text"><span class="row-title">Oats</span><span class="row-sub">150 g</span></span><span class="row-trail">210 kcal</span></div></li>
   <li><div class="row"><span class="row-lead">${icon('apple')}</span><span class="row-text"><span class="row-title">Banana</span><span class="row-sub">1 medium</span></span><span class="row-trail">105 kcal</span></div></li></ul>
   <ul class="list"><li><div class="row"><span class="row-text"><span class="row-title">More detail</span><span class="row-sub">Scrolls inside the sheet; the buttons below stay in view.</span></span></div></li></ul>`;
 const foot = (primary = 'Save') => `<button type="button" class="btn btn--neutral" data-act="sheet.close">Cancel</button><button type="button" class="btn btn--primary" data-act="tog|save">${icon('check')}${primary}</button>`;

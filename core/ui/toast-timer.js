@@ -1,6 +1,7 @@
-// The toast's clock: 7 s, pauses while held (pointer, focus, touch), never gives less than MIN_RESUME_MS back.
+// The toast's clock: 7 s with an action, 4 s without, pauses while held (pointer, focus, touch), never gives less than MIN_RESUME_MS back.
 // Pure: the clock is injected, so tests need no browser.
-export const TOAST_MS = 7000;
+export const TOAST_MS = 7000;        // with an action (Undo, Retry)
+export const TOAST_PLAIN_MS = 4000;  // message only (components-surfaces.md)
 export const MIN_RESUME_MS = 1500;
 
 export function createTimer({ onExpire, duration = TOAST_MS, setTimeout: st = globalThis.setTimeout, clearTimeout: ct = globalThis.clearTimeout, now = Date.now }) {

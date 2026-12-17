@@ -1,0 +1,138 @@
+/* Final-revision overrides of the shared components (buttons, rings, edit mode, widget internals, tiles).
+   Extracted from design/today-mockup.html by tools/design/extract_kit.py; this file is now the source. */
+/* widgets inside today */
+.wgrid{grid-auto-flow:row dense}
+.widget{position:relative}
+.widget-body{gap:var(--space-1)}
+.wl{display:flex;align-items:center;gap:var(--space-2);min-height:var(--touch-min);font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);min-width:0}
+.wl .t{flex:1;min-width:0}
+.wl .t small{display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}
+.wl .v{color:var(--color-ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wl.now .t{color:var(--color-accent-ink);font-weight:var(--font-weight-semibold)}
+.wl.done .t{color:var(--color-ink-2);text-decoration:line-through}
+.wl.past .t{color:var(--color-ink-2)}
+.tick{appearance:none;border:0;background:transparent;width:var(--touch-min);height:var(--touch-min);display:grid;place-items:center;flex:none;margin-inline:-10px -4px;cursor:pointer;color:var(--color-surface)}
+.tick>span{width:24px;height:24px;border-radius:var(--radius-full);border:2px solid var(--color-line-strong);display:grid;place-items:center}
+.tick>span .icon{width:14px;height:14px;stroke-width:3;opacity:0}
+.tick[aria-pressed="true"]>span{background:var(--color-accent-ink);border-color:var(--color-accent-ink)}
+.tick[aria-pressed="true"]>span .icon{opacity:1}
+.wrow2{display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center}
+.wbig{font-size:var(--type-title-1-size);line-height:var(--type-title-1-line);font-weight:var(--font-weight-bold);font-variant-numeric:tabular-nums}
+.wbig small{font-size:var(--type-subhead-size);font-weight:var(--font-weight-semibold);color:var(--color-ink-2);margin-inline-start:4px}
+.wsub{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2)}
+.wfoot{margin-top:auto;display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap}
+.mini-input{min-height:var(--touch-min);font-size:var(--type-subhead-size)}
+.weekstrip{display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));gap:0;overflow-x:auto;scrollbar-width:none}
+.weekstrip button{appearance:none;border:0;background:transparent;min-height:var(--touch-min);border-radius:var(--radius-md);display:grid;place-items:center;font-size:var(--type-caption-size);color:var(--color-ink-2);cursor:pointer;font-weight:var(--font-weight-semibold);line-height:1.1}
+.weekstrip button b{display:block;font-size:var(--type-subhead-size);color:var(--color-ink)}
+.weekstrip button[aria-pressed="true"]{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.weekstrip button[aria-pressed="true"] b{color:var(--color-accent-ink)}
+.bars7{display:flex;align-items:flex-end;gap:var(--space-1);height:56px}
+.bars7 span{flex:1;border-radius:var(--radius-xs) var(--radius-xs) 0 0;background:var(--color-graphic);min-height:3px}
+.bars7 span.off{background:var(--color-accent-soft);box-shadow:inset 0 0 0 1px var(--color-graphic)}
+.stamps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-1)}
+.stamps span{aspect-ratio:1;border-radius:var(--radius-full);display:grid;place-items:center;font-size:var(--type-caption-size);font-weight:var(--font-weight-semibold);background:var(--color-fill);color:var(--color-ink-2)}
+.stamps span.on{background:var(--color-accent-ink);color:var(--color-surface)}
+.stamps span.rest{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.photo{flex:1;min-height:0;border-radius:var(--radius-md);position:relative;overflow:hidden}
+.photo .cap{position:absolute;inset-inline:var(--space-2);bottom:var(--space-2);border-radius:var(--radius-sm);padding:var(--space-1) var(--space-2);font-size:var(--type-footnote-size);font-weight:var(--font-weight-semibold)}
+.locked .widget-body{justify-content:center}
+.setrow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:var(--space-2);align-items:center}
+.setrow .tick{margin-inline-end:0}
+.setrow .n{white-space:nowrap;min-width:var(--space-10);font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:var(--font-weight-semibold)}
+.setrow .input{min-height:var(--touch-min);padding:0 var(--space-2);font-size:var(--type-subhead-size)}
+.setrow .input-wrap .affix{inset-inline-end:var(--space-2);font-size:var(--type-footnote-size)}
+
+/* buttons: capsules; prominent = deep accent with a white label; secondary = 15 % tint with a deeper label */
+.btn{border-radius:var(--radius-full);font-size:var(--type-label-size);line-height:var(--type-label-line);font-weight:var(--font-weight-semibold);letter-spacing:-.01em;gap:6px;min-height:50px;padding:0 22px;white-space:nowrap}
+.btn--s{min-height:var(--touch-min);padding:0 18px;font-size:var(--type-label-size);line-height:var(--type-label-line)}
+.btn .icon{width:1.1em;height:1.1em;stroke-width:2.25;margin-inline-start:-3px}
+.btn--primary{background:var(--color-accent-ink);color:#FFFFFF}
+.btn--primary:hover,.btn--primary.is-hover{background:color-mix(in srgb,var(--color-accent-ink),#000 8%)}
+.btn--primary:active,.btn--primary.is-pressed{background:color-mix(in srgb,var(--color-accent-ink),#000 15%)}
+.btn--secondary{background:color-mix(in srgb,var(--color-accent) 15%,var(--color-surface));color:color-mix(in srgb,var(--color-accent-ink),#000 20%)}
+.btn--secondary:hover,.btn--secondary.is-hover{box-shadow:none;background:color-mix(in srgb,var(--color-accent) 22%,var(--color-surface))}
+.btn--neutral{background:var(--color-fill);color:var(--color-ink)}
+.btn--plain{padding:0 12px}
+.btn--danger{background:var(--color-danger);color:#FFFFFF}
+.icon-btn--filled{background:var(--color-accent-ink);color:#FFFFFF}
+.icon-btn--filled:hover{background:color-mix(in srgb,var(--color-accent-ink),#000 8%)}
+.icon-btn .icon{stroke-width:2}
+.icon{stroke-width:2}
+.widget .wfoot .btn,.widget .wrow2 .btn{flex:none}
+
+/* rings: sized in em, number scales with the diameter */
+.ring{width:var(--d);height:var(--d)}
+.ring svg{width:100%;height:100%}
+.ring-label{gap:0;line-height:1}
+.ring-label b{font-size:calc(var(--d) * var(--fs));line-height:1.1;letter-spacing:-.02em}
+.ring-label small{font-size:max(var(--type-footnote-size),calc(var(--d) * .115));line-height:1.2;white-space:nowrap}
+
+/* edit mode: no wiggle; a quiet outline, one remove badge outside the corner, tap a widget for size and settings */
+.edit .wgrid .widget{overflow:visible;cursor:grab;touch-action:none;box-shadow:var(--shadow-1),0 0 0 1px var(--color-line-strong)}
+.edit .wgrid .widget>.widget-body{overflow:hidden}
+.wbadge{position:absolute;z-index:3;appearance:none;border:0;width:var(--touch-min);height:var(--touch-min);display:none;place-items:center;cursor:pointer;background:transparent;padding:0}
+.wbadge>span{width:26px;height:26px;border-radius:var(--radius-full);display:grid;place-items:center;background:var(--color-ink-2);color:var(--color-surface);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.wbadge>span .icon{stroke-width:3;width:14px;height:14px}
+.wbadge.rm{top:-22px;inset-inline-start:-22px}
+.edit .wbadge{display:grid}
+.edit .wgrid-wrap{padding-top:var(--space-4)}
+.wedit{display:none}
+.edit .wedit{display:block;position:absolute;inset:0;z-index:2;appearance:none;border:0;background:transparent;border-radius:inherit;cursor:grab;padding:0}
+.edit .wedit:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+.edit .widget-head{pointer-events:none}
+
+/* tab bar: Today, Apps, Settings, and Search as its own round button; the selected tab is a glass lens */
+.tabbar-wrap{inset-inline:var(--space-4);bottom:calc(var(--safe-bottom) - 6px)}
+.navbar a{color:var(--color-ink);font-weight:var(--font-weight-medium)}
+.navbar a .icon{stroke-width:1.9}
+.navbar a[aria-current="page"]{color:var(--color-accent-ink);background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.45));box-shadow:inset 0 .5px 0 rgba(255,255,255,1),inset 0 -.5px 0 rgba(0,0,0,.05),0 0 0 .5px rgba(0,0,0,.07),0 2px 8px rgba(0,0,0,.08);-webkit-backdrop-filter:blur(10px) saturate(1.8);backdrop-filter:blur(10px) saturate(1.8)}
+.navbar a[aria-current="page"] .icon{stroke-width:2.3}
+.tab-search[aria-current="page"]{color:var(--color-accent-ink)}
+@media (prefers-contrast:more){.navbar a[aria-current="page"]{background:var(--color-raised)}}
+
+.list-head{padding:var(--space-5) var(--space-4) var(--space-2);text-transform:none}
+.content>.list,.content>.card{margin-inline:0}
+.row--app{cursor:default}
+.btn--get{min-width:72px}
+.row-lead{background:linear-gradient(180deg,color-mix(in srgb,var(--color-accent-ink) 80%,#fff),var(--color-accent-ink));color:#FFFFFF;border-radius:8px;width:30px;height:30px}
+.row--me{min-height:76px}
+.avatar--xl{width:56px;height:56px;font-size:var(--type-title-2-size);flex:none}
+.row--sugg{color:var(--color-ink)}
+.row--sugg>.icon{color:var(--color-ink-2)}
+.row-text{min-width:0}
+.row-title{overflow-wrap:anywhere}
+
+/* the spec's tiles (Diet and Water, small): big number, a bar or glass segments, one button */
+.t-big{font:700 calc(1.875rem * var(--text-scale))/1.1333 var(--font-display);letter-spacing:-.03em;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.t-big small{font:500 calc(.9375rem * var(--text-scale))/1.3333 var(--font-sans);letter-spacing:0;color:var(--color-ink-2);margin-left:4px}
+.t-num{font:400 calc(2.5rem * var(--text-scale))/1.1 var(--font-serif);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums;font-variation-settings:"opsz" 48;margin-top:2px;white-space:nowrap}
+.t-num small{font:500 calc(.875rem * var(--text-scale))/1.3571 var(--font-sans);letter-spacing:0;color:var(--color-ink-2);display:block;margin-top:2px;white-space:normal}
+.t-bar{height:6px;border-radius:3px;background:var(--color-track);overflow:hidden;margin:12px 0 10px}
+.t-bar i{display:block;height:100%;border-radius:3px;background:var(--color-graphic);transition:width .5s cubic-bezier(.2,.9,.3,1)}
+.t-segs{display:flex;gap:3px;margin:12px 0 10px}
+.t-segs i{flex:1;height:6px;border-radius:3px;background:var(--color-track);transition:background-color .35s}
+.t-segs i.f{background:var(--color-graphic)}
+[data-look="almanac"] .t-bar,[data-look="almanac"] .t-segs i{height:4px;border-radius:2px}
+[data-look="almanac"] .t-bar,[data-look="almanac"] .t-segs{margin:12px 0 14px}
+.t-meter{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.t-meter svg{width:52px;height:52px;flex:none;transform:rotate(-90deg)}
+.t-meter circle{fill:none;stroke-width:3.85;stroke-linecap:round}
+.t-meter .tr{stroke:var(--color-accent-soft)}
+.t-meter .vl{stroke:var(--color-graphic);transition:stroke-dashoffset .7s cubic-bezier(.2,.9,.3,1)}
+.t-meter .numc{white-space:nowrap;font:700 calc(1.5rem * var(--text-scale))/1.1667 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.t-meter .lbl2{font-size:calc(.875rem * var(--text-scale));line-height:1.3571;color:var(--color-ink-2)}
+.widget--S .wfoot .btn{width:100%}
+.widget--S .widget-body:has(.t-big),.widget--S .widget-body:has(.t-num),.widget--S .widget-body:has(.t-meter){gap:0}
+/* ---------- no scrollbars anywhere: scrolling stays, the bar never shows (nothing looks like a web page) ---------- */
+html,body,*{scrollbar-width:none}
+[data-look="almanac"] .widget{padding:12px 18px 16px}
+[data-look] .widget--S .widget-head .chev{display:none}
+[data-look="almanac"] .widget-head,[data-look="daylight"] .widget-head{margin-bottom:2px}
+.widget--S .t-bar+.wsub,.widget--S .t-segs+.wsub{font-size:calc(.875rem * var(--text-scale));line-height:1.3571;margin-bottom:12px}
+[data-look="almanac"] .wl .v,[data-look="almanac"] .weekstrip b,[data-look="almanac"] .thr .tm{font:400 calc(1.1875rem * var(--text-scale))/1.1579 var(--font-serif);font-variant-numeric:tabular-nums lining-nums;color:var(--color-ink)}
+.bars7{gap:0;justify-content:space-between;height:56px}
+.bars7 span{flex:none;width:10px;border-radius:5px;background:var(--color-graphic);margin:0 auto}
+.bars7 span.off{background:var(--color-track);box-shadow:none}
+.t-big,.t-num,.t-bar,.t-segs,.t-meter,.widget--S .wsub{flex:none}
+.widget-body>*:not(.photo){flex-shrink:0}

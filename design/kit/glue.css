@@ -42,8 +42,7 @@ html[data-sheet="side"] .toast-layer{inset-inline-end:calc(var(--layout-sheet-si
 /* ---------- widgets: laptop sizes Wide 8x4 and Tall 4x8, states, header tools ---------- */
 .widget--W{--w-cols:8;--w-rows:4}
 .widget--T{--w-cols:4;--w-rows:8}
-@container wgrid (max-width:699.98px){.widget--W{--w-cols:4}}
-.widget--T .widget-body{overflow-y:auto;overscroll-behavior:contain}
+/* phone: the grid draws Wide and Tall as Large (grid.js passes size L, so the Large body and class are used) */
 .whrow{display:flex;align-items:center;gap:2px;flex:none;margin-inline-end:-10px}
 .whrow .widget-head{flex:1;min-width:0}
 .whrow .avatar{flex:none}

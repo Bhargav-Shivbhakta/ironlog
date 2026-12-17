@@ -5,17 +5,20 @@ import { SIZES, spanFor, place, rowFit, sizesFor, normalize } from './layout.js'
 test('size table: S 2x2, M 4x2, L 4x4, Wide 8x4, Tall 4x8', () => {
   assert.deepEqual(SIZES, { S: [2, 2], M: [4, 2], L: [4, 4], W: [8, 4], T: [4, 8] });
 });
-test('spanFor clamps to the grid: Wide on 4 columns becomes 4x4, everything else is unchanged', () => {
+test('spanFor: on 4 columns (phone) Wide and Tall are drawn as Large; tablet and laptop keep 8x4 and 4x8', () => {
   assert.deepEqual(spanFor('W', 4), [4, 4]);
   assert.deepEqual(spanFor('W', 8), [8, 4]);
   assert.deepEqual(spanFor('W', 12), [8, 4]);
-  assert.deepEqual(spanFor('T', 4), [4, 8]);
+  assert.deepEqual(spanFor('T', 4), [4, 4]);
+  assert.deepEqual(spanFor('T', 8), [4, 8]);
+  assert.deepEqual(spanFor('T', 12), [4, 8]);
   assert.deepEqual(spanFor('L', 4), [4, 4]);
   assert.deepEqual(spanFor('S', 4), [2, 2]);
   assert.throws(() => spanFor('X', 4));
 });
-test('every size is offered at every column count (phone: one row each)', () => {
-  assert.deepEqual(sizesFor(4), ['S', 'M', 'L', 'W', 'T']);
+test('phone offers S, M, L only; tablet and laptop add Wide and Tall', () => {
+  assert.deepEqual(sizesFor(4), ['S', 'M', 'L']);
+  assert.deepEqual(sizesFor(8), ['S', 'M', 'L', 'W', 'T']);
   assert.deepEqual(sizesFor(12), ['S', 'M', 'L', 'W', 'T']);
 });
 test('place packs like grid-auto-flow: dense, in saved order', () => {

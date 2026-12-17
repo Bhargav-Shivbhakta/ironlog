@@ -8,23 +8,23 @@ Nothing is redrawn: the CSS is lifted verbatim (`tools/design/extract_kit.py`), 
 | File | Content |
 |---|---|
 | `index.css` | One link for a page: tokens (three looks, sizes, Larger text) → components → glue → `../looks.css` skins |
-| `base.css` `controls.css` `surfaces.css` `overlays.css` `widgets.css` `shell.css` | Extracted: type; button (5 kinds, small, block, loading, disabled), icon button, field, select, toggle, segmented, stepper, chip; card, list row, status, tabs, empty, ring, bar, meter, notice, avatar; glass, sheet, dialog, toast, menu; widget frame, S/M/L, grid 4/8/12, container-height rows; app bar, bottom bar, rail, sidebar |
+| `base.css` `controls.css` `surfaces.css` `overlays.css` `widgets.css` `shell.css` `revisions.css` | Extracted (revisions = the final-revision overrides of the shared parts: capsule buttons, `--d`/`--fs` rings, edit badges, widget rows, tiles): type; button (5 kinds, small, block, loading, disabled), icon button, field, select, toggle, segmented, stepper, chip; card, list row, status, tabs, empty, ring, bar, meter, notice, avatar; glass, sheet, dialog, toast, menu; widget frame, S/M/L, grid 4/8/12, container-height rows; app bar, bottom bar, rail, sidebar |
 | `glue.css` | New: sheets and toast on a real viewport (the mockups drew them inside a scaled frame), Wide 8×4 and Tall 4×8, widget states, rows for small cells (`h100`–`h140`), page-scroll shell |
 | `icons.svg` | 130 Lucide icons (union of the mockups, `tools/design/build_sprite.py`), no up/down arrow icons |
 | `kit.html` `kit.js` `kit-widgets.js` `page.css` | The kit page: every component in every state, sheets, dialog, toast, widget grid with five demo widgets and the four states |
 | `../../core/ui/` | `size.js` (shell size classes, grid columns), `toast.js` + `toast-timer.js`, `sheet.js`, `dialog.js`, `icon.js`, `root.js` |
 | `../../core/widgets/` | `layout.js` (sizes, dense placement, row fit), `frame.js` (frame and states), `registry.js`, `grid.js` (lazy loading, retry, resize) |
 
-Decisions: toast is 7 s always (the spec said 4 s / 8 s; the CEO brief says standard 7 s with Undo), pauses on hover, focus and press, and gives back at least 1.5 s.
+Decisions: a toast lasts 7 s with an action (Undo, Retry) and 4 s without; it pauses on hover, focus and press, and gives back at least 1.5 s.
 A toast sits above the bottom bar; with a phone sheet open it sits just above the sheet; with a side sheet open it centres in the space left of it.
-Wide on a 4-column grid becomes 4×4 (one row); Tall stays 4×8 and scrolls inside its card.
+On a 4-column grid (phone) only S, M and L exist, so Wide and Tall are drawn as Large (CEO, 2026-12-17); tablet and laptop keep Wide 8×4 and Tall 4×8.
 `kit.html` loads all widgets at once (so the checks see them); `kit.html?lazy=1` uses the IntersectionObserver path.
 
 ## Run the tests
 
 ```
 export NODE_PATH=$(npm root -g)
-node --test core/ui/*.test.js core/widgets/*.test.js                     # 29 unit tests
+node --test core/ui/*.test.js core/widgets/*.test.js                     # 32+2 unit tests
 node tools/test/ui-check.js design/kit/kit.html --widths 390,820,1440 --larger \
      --jobs tools/test/jobs/kit.json                                      # 3 looks x 3 widths x Larger text
 node tools/test/kit.js                                                    # sheets, toast, grid, lazy load, states, edit (3 widths)

@@ -25,8 +25,8 @@ async function run(W) {
   await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 300) { scrollTo(0, y); await new Promise(r => setTimeout(r, 80)); } }); await p.waitForTimeout(500);
   ok('all widgets load once scrolled to', await p.evaluate(n => document.querySelectorAll('#wg-host .widget[data-state="ready"]').length === n, total));
   const sizes = await p.evaluate(() => [...document.querySelectorAll('#wg-host .widget')].map(w => { const g = document.querySelector('#wg-host .wgrid'), cs = getComputedStyle(g), cell = (g.clientWidth - (cols => 0)(0)) ; const r = w.getBoundingClientRect(), gap = parseFloat(cs.columnGap), cw = (g.clientWidth - gap * (cs.gridTemplateColumns.split(' ').length - 1)) / cs.gridTemplateColumns.split(' ').length; return { s: w.dataset.size, cols: Math.round((r.width + gap) / (cw + gap)), rows: Math.round((r.height + gap) / (cw + gap)) }; }));
-  const want = { S: [2, 2], M: [4, 2], L: [4, 4], W: [cols >= 8 ? 8 : 4, 4], T: [4, 8] };
-  ok('sizes span S 2x2, M 4x2, L 4x4, Wide 8x4 (4x4 on 4 columns), Tall 4x8', sizes.every(x => x.cols === want[x.s][0] && x.rows === want[x.s][1]), JSON.stringify(sizes.filter(x => x.cols !== want[x.s][0] || x.rows !== want[x.s][1])));
+  const want = { S: [2, 2], M: [4, 2], L: [4, 4], W: cols >= 8 ? [8, 4] : [4, 4], T: cols >= 8 ? [4, 8] : [4, 4] };
+  ok('sizes span S 2x2, M 4x2, L 4x4; Wide 8x4 and Tall 4x8 on tablet/laptop, drawn as Large on the phone', sizes.every(x => x.cols === want[x.s][0] && x.rows === want[x.s][1]), JSON.stringify(sizes.filter(x => x.cols !== want[x.s][0] || x.rows !== want[x.s][1])));
   ok('every widget has a header link at least 44 px high', await p.evaluate(() => [...document.querySelectorAll('.widget-head')].every(h => h.getBoundingClientRect().height >= 43.5)));
   ok('nothing in a widget is cut off', await p.evaluate(() => [...document.querySelectorAll('.widget')].every(w => [...w.querySelectorAll('.widget-body>*')].every(c => { if (getComputedStyle(c).display === 'none') return true; const r = c.getBoundingClientRect(), wr = w.getBoundingClientRect(); return r.bottom <= wr.bottom - 15 && r.right <= wr.right + 0.5; }))));
   ok('states drawn: loading, empty, error (Retry), not owned (Get)', await p.evaluate(() => !!document.querySelector('#wg-states [aria-busy=true]') && !!document.querySelector('#wg-states [data-act=retry]') && !!document.querySelector('#wg-states [data-act^="get|"]') && /No meals yet/.test(document.querySelector('#wg-states').textContent)));
@@ -52,6 +52,9 @@ async function run(W) {
   await p.click('[data-act="tog|toast"]'); await p.waitForSelector('.toast'); const t2 = Date.now();
   while (await p.locator('.toast').count() && Date.now() - t2 < 9000) await p.waitForTimeout(150);
   const life = Date.now() - t2; ok('standard toast lasts 7 s (' + (life / 1000).toFixed(2) + ')', life >= 6800 && life <= 7800);
+  await p.click('[data-act="done|toast-plain"]'); await p.waitForSelector('.toast'); const t3 = Date.now();
+  while (await p.locator('.toast').count() && Date.now() - t3 < 6000) await p.waitForTimeout(100);
+  const plain = Date.now() - t3; ok('toast without an action lasts 4 s (' + (plain / 1000).toFixed(2) + ')', plain >= 3800 && plain <= 4600);
   await p.click('[data-act="tog|toast"]'); await p.click('.toast [data-act=undo]'); await p.waitForTimeout(300);
   ok('Undo runs the action and says so', await p.evaluate(() => /Undone/.test(document.querySelector('.toast')?.textContent || '')));
   await p.waitForTimeout(100);

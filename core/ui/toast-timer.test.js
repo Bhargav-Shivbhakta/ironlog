@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createTimer, TOAST_MS, MIN_RESUME_MS } from './toast-timer.js';
+import { createTimer, TOAST_MS, TOAST_PLAIN_MS, MIN_RESUME_MS } from './toast-timer.js';
 
 // a fake clock: setTimeout/clearTimeout/now driven by tick()
 function clock() {
@@ -41,4 +41,9 @@ test('cancel clears the timer; start again restarts the full time', () => {
 test('expire fires once only', () => {
   const c = clock(); let gone = 0; const tm = createTimer({ onExpire: () => gone++, ...c });
   tm.start(); c.tick(7000); tm.resume(); tm.pause(); tm.resume(); c.tick(20000); assert.equal(gone, 1);
+});
+test('a message-only toast lasts 4 s (custom duration)', () => {
+  assert.equal(TOAST_PLAIN_MS, 4000);
+  const c = clock(); let gone = 0; const tm = createTimer({ onExpire: () => gone++, duration: TOAST_PLAIN_MS, ...c });
+  tm.start(); c.tick(3999); assert.equal(gone, 0); c.tick(1); assert.equal(gone, 1);
 });

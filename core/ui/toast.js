@@ -1,7 +1,7 @@
-// Toast (components-surfaces.md): one at a time, bottom centre, 7 s, pauses while hovered / focused / touched,
+// Toast (components-surfaces.md): one at a time, bottom centre, 4 s (7 s when it has an action), pauses while hovered / focused / touched,
 // optional Undo. Placement above the bottom bar and clear of an open sheet is CSS (kit/glue.css) driven by
 // <html data-sheet> and --sheet-offset, which sheet.js sets.
-import { createTimer } from './toast-timer.js';
+import { createTimer, TOAST_MS, TOAST_PLAIN_MS } from './toast-timer.js';
 import { icon } from './icon.js';
 import { overlayRoot } from './root.js';
 
@@ -30,7 +30,7 @@ export function toast({ message, kind = 'ok', action = null, duration }) {
     b.addEventListener('click', () => { end(); action.run && action.run(); });
     el.append(b);
   }
-  const timer = createTimer({ onExpire: end, ...(duration ? { duration } : {}), setTimeout: (f, ms) => setTimeout(f, ms), clearTimeout: i => clearTimeout(i) });
+  const timer = createTimer({ onExpire: end, duration: duration || (action ? TOAST_MS : TOAST_PLAIN_MS), setTimeout: (f, ms) => setTimeout(f, ms), clearTimeout: i => clearTimeout(i) });
   const hold = who => () => timer.pause(who), free = who => () => timer.resume(who);
   el.addEventListener('pointerenter', hold('pointer')); el.addEventListener('pointerleave', free('pointer'));
   el.addEventListener('focusin', hold('focus')); el.addEventListener('focusout', free('focus'));

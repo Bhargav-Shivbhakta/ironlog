@@ -2,7 +2,7 @@
 .kit-sec{display:grid;gap:var(--space-3);margin-block:var(--space-8) 0;min-width:0}
 .kit-sec>header h2{font-size:var(--type-title-2-size);line-height:var(--type-title-2-line);font-weight:var(--font-weight-bold)}
 .kit-sec>header p{color:var(--color-ink-2);max-width:68ch}
-.kit-card{background:var(--color-surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);padding:var(--space-4);display:grid;gap:var(--space-3);min-width:0}
+.kit-card{align-content:start;background:var(--color-surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);padding:var(--space-4);display:grid;gap:var(--space-3);min-width:0}
 .kit-card h3{font-size:var(--type-headline-size);line-height:var(--type-headline-line);font-weight:var(--font-weight-semibold)}
 .states{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-4)}
 .state{display:grid;gap:var(--space-1);justify-items:start}

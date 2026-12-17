@@ -1,6 +1,6 @@
 // Widget sizes and grid placement (architecture 6.7, design-system/layout.md). Pure functions.
-// S 2x2, M 4x2, L 4x4 on every screen; Wide 8x4 and Tall 4x8 are the laptop sizes. On a 4-column grid
-// Wide shrinks to 4x4 (one row, full width) and Tall keeps 4x8 and scrolls inside its card.
+// S 2x2, M 4x2, L 4x4 on every screen; Wide 8x4 and Tall 4x8 are the tablet and laptop sizes. On a 4-column grid (phone)
+// the approved sizes are S, M and L only, so Wide and Tall are drawn as Large (CEO decision 2026-12-17).
 export const SIZES = { S: [2, 2], M: [4, 2], L: [4, 4], W: [8, 4], T: [4, 8] };
 export const SIZE_NAMES = { S: 'small', M: 'medium', L: 'large', W: 'wide', T: 'tall' };
 export const COLUMNS = [4, 8, 12];
@@ -8,10 +8,12 @@ export const COLUMNS = [4, 8, 12];
 export function spanFor(size, cols) {
   const s = SIZES[size];
   if (!s) throw new Error('Unknown widget size: ' + size);
+  if (cols <= 4 && (size === 'W' || size === 'T')) return SIZES.L.slice();
   return [Math.min(s[0], cols), s[1]];
 }
 
-export const sizesFor = () => Object.keys(SIZES);
+// sizes a person can pick: phone S/M/L, tablet and laptop add Wide and Tall
+export const sizesFor = cols => (cols <= 4 ? ['S', 'M', 'L'] : Object.keys(SIZES));
 
 // Where each item lands, in saved order, like CSS grid-auto-flow: dense (each item takes the earliest free spot).
 export function place(items, cols) {
