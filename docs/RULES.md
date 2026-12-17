@@ -76,6 +76,7 @@ What that means in practice (checked by the design critic, U-9, and the verifier
 | U-7 | Show amounts the way people use them (for example grams of cooked food per plate for big-pot recipes). | review |
 | U-8 | Shared things sit side by side for both people (Cook together, shared budget, shared tasks). | review |
 | U-9 | **No slop** (CEO, 2026-12-14). Nothing reaches the CEO until a separate design critic, who did not make it, has reviewed real screenshots at 390, 820 and 1440 against the reference apps (Things 3, Apple's own apps) and found nothing that looks cheap, generic, template-like or unfinished. The critic checks every screen for: overlaps and clipping; misalignment (labels, baselines, icon centres); uneven or empty spacing; type hierarchy and weights; button and control craft; icon consistency; colour used with intent; motion that feels real, not decorative; empty states. "Works and passes contrast" is not enough. A failed critique goes back to the designer, never to the CEO. | design critic |
+| U-10 | **Few words** (CEO, 2026-12-17: "they don't read it"). No paragraphs on any screen. An option shows its name only (plus a number if it is the point); no hint line under every option. A screen gets at most one short line of help (one sentence, about 12 words). Anything longer sits behind an info tap or "Why?". Warnings: one short line on screen, details behind the tap; legally required text may be longer but only behind the tap or on its own confirm sheet. The design critic checks this. | design critic |
 
 ## L: Layout (owner: Design lead)
 
