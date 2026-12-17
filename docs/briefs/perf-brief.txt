@@ -1,0 +1,6 @@
+PERFORMANCE ENGINEER (Home Hub). Read /home/claude/work/core-brief.txt and docs/DONE.md §3 Speed (the targets). Repo /home/claude/ironlog (public).
+1. Build tools/perf/: a Playwright profile (4x CPU throttle, slow 4G) that opens app/index.html and every app/<app>/ door cold and warm and records: bytes per door, time to ready, long tasks, tap-to-feedback for each core job (reuse tools/test/jobs), Firestore reads on open (via the stub log).
+2. A 5-year sample data generator (made-up data) per app; run each engine's hot paths (lists, history, search, charts, insights, plan building) at that size; flag anything over budget; review the code for complexity worse than n log n on hot paths, unbounded loops over all history, repeated full scans, N+1 reads.
+3. Server: check functions/ for cold-start risk (heavy imports at top level, missing minInstances on hot callables), add lazy imports and minInstances config (off until deploy).
+4. Fix what you can in shared code (core/, data/, engines/insights, design/kit) yourself; for app folders that builders are still editing, write the exact fix in tools/perf/REPORT.md with file:line so the builder applies it.
+Don't commit. Reply under 12 lines: measured numbers per door, the worst 10 problems, fixes made.
