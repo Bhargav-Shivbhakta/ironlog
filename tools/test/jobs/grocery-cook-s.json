@@ -1,0 +1,41 @@
+[
+ {
+  "name": "S: see both plates (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Chicken"
+   }
+  ]
+ },
+ {
+  "name": "S: serve to everyone",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"cook\"] [data-act=\"c.serve\"]"
+   },
+   {
+    "expect": "Logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "S: serve only",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"cook\"] [data-act=\"c.serve\"]"
+   },
+   {
+    "expect": "Logged"
+   }
+  ]
+ }
+]

@@ -1,0 +1,102 @@
+[
+ {
+  "name": "T: see both plates (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Alex"
+   }
+  ]
+ },
+ {
+  "name": "T: serve to everyone",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"cook\"] [data-act=\"c.serve\"]"
+   },
+   {
+    "expect": "Logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "T: pick Lunch",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"cook\"] [data-act=\"c.slot|Lunch\"]"
+   },
+   {
+    "expect": "Chicken rice bowl"
+   }
+  ]
+ },
+ {
+  "name": "T: enter the cooked weight (pot line, type, Save)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"cook\"] [data-act=\"c.slot|Dinner\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"cook\"] [data-act=\"c.weight\"]"
+   },
+   {
+    "fill": [
+     ".sheet #cw",
+     "1350"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"c.saveweight\"]"
+   },
+   {
+    "expect": "Cooked weight saved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "T: log only my plate (Start cooking, Log mine)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"cook\"] [data-act=\"c.cook\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"c.log|0\"]"
+   },
+   {
+    "expect": "Logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "T: tick an ingredient in the list",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"cook\"] [data-act=\"c.tick|0\"]"
+   },
+   {
+    "expect": "1 of"
+   }
+  ]
+ }
+]

@@ -1,0 +1,88 @@
+[
+ {
+  "name": "S: see the list and progress (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "to buy"
+   }
+  ]
+ },
+ {
+  "name": "S: tick an item bought",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.tick|\"]"
+   },
+   {
+    "expect": "Bought"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "S: tick, then Undo from the toast",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.tick|\"]"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "S: enter quantity and price (item, Save)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.item|\"]"
+   },
+   {
+    "fill": [
+     ".sheet #gi-p",
+     "2.40"
+    ]
+   },
+   {
+    "click": ".sheet [data-act^=\"g.saveitem|\"]"
+   },
+   {
+    "expect": "bought"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "S: remove an item (item, Remove)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.item|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"g.rm|\"]"
+   },
+   {
+    "expect": "Removed"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

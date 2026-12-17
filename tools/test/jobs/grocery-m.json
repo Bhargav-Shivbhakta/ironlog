@@ -1,0 +1,145 @@
+[
+ {
+  "name": "M: see the list and progress (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "of 4 bought"
+   }
+  ]
+ },
+ {
+  "name": "M: tick an item bought",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.tick|\"]"
+   },
+   {
+    "expect": "Bought"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: tick, then Undo from the toast",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.tick|\"]"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "M: enter quantity and price (item, Save)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.item|\"]"
+   },
+   {
+    "fill": [
+     ".sheet #gi-p",
+     "2.40"
+    ]
+   },
+   {
+    "click": ".sheet [data-act^=\"g.saveitem|\"]"
+   },
+   {
+    "expect": "bought"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: remove an item (item, Remove)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.item|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"g.rm|\"]"
+   },
+   {
+    "expect": "Removed"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: open the whole list (meter)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]"
+   },
+   {
+    "expect": "Coming up"
+   }
+  ]
+ },
+ {
+  "name": "M: add from your products (meter, Add, tap a product)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"g.add\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"g.addc|\"]"
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: finish the trip (meter, Finish, Complete)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"g.finish\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"g.complete\"]"
+   },
+   {
+    "expect": "completed"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

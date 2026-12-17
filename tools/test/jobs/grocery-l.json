@@ -1,0 +1,291 @@
+[
+ {
+  "name": "L: see the list and progress (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "of 4 bought"
+   }
+  ]
+ },
+ {
+  "name": "L: tick an item bought",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.tick|\"]"
+   },
+   {
+    "expect": "Bought"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: tick, then Undo from the toast",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.tick|\"]"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "L: enter quantity and price (item, Save)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.item|\"]"
+   },
+   {
+    "fill": [
+     ".sheet #gi-p",
+     "2.40"
+    ]
+   },
+   {
+    "click": ".sheet [data-act^=\"g.saveitem|\"]"
+   },
+   {
+    "expect": "bought"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: remove an item (item, Remove)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.item|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"g.rm|\"]"
+   },
+   {
+    "expect": "Removed"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: add from your products (Add, tap a product)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"g.addc|\"]"
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: add something new (Add, type, Add)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
+   },
+   {
+    "fill": [
+     ".sheet #ga-q",
+     "Dragon fruit"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"g.addnew\"]"
+   },
+   {
+    "expect": "Added Dragon fruit"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: finish the trip (Finish, Complete)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.finish\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"g.complete\"]"
+   },
+   {
+    "expect": "completed"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: open the whole list (meter)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]"
+   },
+   {
+    "expect": "Coming up"
+   }
+  ]
+ },
+ {
+  "name": "L: filter by category (list sheet chip)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"g.cat|\"]:not([aria-pressed=\"true\"])"
+   },
+   {
+    "expect": "Coming up"
+   }
+  ]
+ },
+ {
+  "name": "L: pantry: set an amount (Pantry, row, Low)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.pantry\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"g.popen|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"g.pst|\"][data-act$=\"~Low\"]"
+   },
+   {
+    "expect": "low"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: scan: a wrong number says so plainly (Add, Scan, Look it up)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"g.scan\"]"
+   },
+   {
+    "fill": [
+     ".sheet #sc-code",
+     "123"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"g.scancode\"]"
+   },
+   {
+    "expect": "not a valid barcode"
+   }
+  ]
+ },
+ {
+  "name": "L: insights (More, Insights)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"g.sheet|insights\"]"
+   },
+   {
+    "expect": "Insights"
+   }
+  ]
+ },
+ {
+  "name": "L: switch services on or off (More, Settings)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"g.sheet|settings\"]"
+   },
+   {
+    "expect": "Barcode scan"
+   }
+  ]
+ },
+ {
+  "name": "L: prices (More, Prices)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"g.sheet|prices\"]"
+   },
+   {
+    "expect": "Prices"
+   }
+  ]
+ },
+ {
+  "name": "L: trips and budget (More, Trips)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"g.sheet|history\"]"
+   },
+   {
+    "expect": "Trips and budget"
+   }
+  ]
+ }
+]

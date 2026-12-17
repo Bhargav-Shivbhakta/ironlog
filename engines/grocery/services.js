@@ -1,0 +1,83 @@
+// The outside services Grocery uses, built COMPLETE on the client against the server adapter interface (functions/adapters/receipts, functions/adapters/ai):
+// barcode lookup (Open Food Facts, called straight from the PWA: it needs no key), receipt photo, AI list from text or voice, helper link.
+// Every call goes through `call(name, payload)` (the callable-function door; rejects with {code}). Every failure gives {ok:false, code, message, fallback}:
+// a plain message and what to do instead. A service whose switch is off, or whose key the server does not have yet, never calls out.
+import { fromOpenFoodFacts } from './allergens.js';
+import { parseItems } from './addtext.js';
+
+export const MESSAGES = {
+  off: ['This is switched off.', 'settings'], nokey: ['This is not available yet.', 'manual'], offline: ['You are offline.', 'queue'], signin: ['Sign in again to use this.', 'signin'],
+  limit: ['You have used today’s allowance.', 'rules'], busy: ['Too many tries. Wait a minute.', 'retry'], timeout: ['That took too long.', 'retry'], unreadable: ['Could not read that.', 'manual'],
+  notfound: ['Not found.', 'manual'], badcode: ['That is not a valid barcode.', 'manual'], server: ['Something went wrong on our side.', 'retry'], denied: ['This needs a paid plan.', 'rules'], toobig: ['That photo is too big.', 'retry'],
+};
+const CODE = { 'unauthenticated': 'signin', 'permission-denied': 'denied', 'resource-exhausted': 'limit', 'unavailable': 'offline', 'deadline-exceeded': 'timeout', 'failed-precondition': 'nokey', 'invalid-argument': 'unreadable', 'not-found': 'notfound', 'internal': 'server', 'aborted': 'busy', 'too-many-requests': 'busy' };
+export const fail = (code, extra = {}) => ({ ok: false, code, message: MESSAGES[code][0], fallback: MESSAGES[code][1], ...extra });
+export const mapError = (e) => { const c = e && (e.code || '').replace(/^functions\//, ''); return fail(CODE[c] || (e && e.status === 429 ? 'busy' : e && e.status >= 500 ? 'server' : e && e.name === 'AbortError' ? 'timeout' : 'server')); };
+
+// EAN-13, EAN-8, UPC-A (12) and the check digit
+export function validBarcode(code) {
+  const c = String(code || '').replace(/\s+/g, ''); if (!/^\d{8}$|^\d{12,14}$/.test(c)) return null;
+  const d = c.split('').map(Number), check = d.pop(); let s = 0; d.reverse().forEach((x, i) => { s += x * (i % 2 === 0 ? 3 : 1); });
+  return (10 - (s % 10)) % 10 === check ? c : null;
+}
+const OFF = (c) => 'https://world.openfoodfacts.org/api/v2/product/' + c + '.json?fields=code,product_name,brands,quantity,product_quantity,product_quantity_unit,categories_tags,allergens_tags,traces_tags,states_tags,nutriments';
+const CATS = [['dairies', 'Dairy'], ['fruits', 'Produce'], ['vegetables', 'Produce'], ['beverages', 'Drinks'], ['meats', 'Meat and fish'], ['fishes', 'Meat and fish'], ['breads', 'Bakery'], ['frozen', 'Frozen']];
+export function productFromOff(code, j) {
+  const o = j.product, tags = fromOpenFoodFacts(o), cat = (o.categories_tags || []).join(' '), n = o.nutriments || {};
+  const q = parseFloat(o.product_quantity) || 1, u = ['g', 'kg', 'ml', 'l', 'oz', 'lb'].includes(String(o.product_quantity_unit || '').toLowerCase()) ? String(o.product_quantity_unit).toLowerCase() : /ml|cl|l\b/i.test(o.quantity || '') ? 'ml' : 'g';
+  return { barcode: code, name: [o.brands && String(o.brands).split(',')[0], o.product_name].filter(Boolean).join(' ').trim() || 'Unnamed product', note: o.quantity || '', category: 'food', section: (CATS.find(([k]) => cat.includes(k)) || [])[1] || null,
+    purchaseUnit: u, purchaseQty: q, servingUnit: u, servingSize: 1, allergens: tags.allergens, mayContain: tags.mayContain, allergenSource: tags.allergenSource,
+    macros: { calories: +(n['energy-kcal_100g'] || 0), protein: +(n.proteins_100g || 0), carbs: +(n.carbohydrates_100g || 0), sugar: +(n.sugars_100g || 0), fat: +(n.fat_100g || 0), satfat: +(n['saturated-fat_100g'] || 0), sodium: +(n.sodium_100g || 0) * 1000 }, macrosPer: '100 ' + u };
+}
+
+export function createServices({ call, fetchJson, kv, online = () => true, flags = {}, now = Date.now, timeoutMs = 12000 } = {}) {
+  const S = { state: { barcode: true, receipts: false, ai: false, helper: false, ...flags } };
+  const key = 'grocery.services', quKey = 'grocery.queue';
+  const withTimeout = (p, ms = timeoutMs) => { let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(Object.assign(new Error('timeout'), { code: 'deadline-exceeded' })), ms); })]).finally(() => clearTimeout(t)); };
+  // ---- switches: the person's own toggle AND the server saying the key is there ----
+  S.toggles = async () => ({ barcode: true, receipts: false, ai: false, helper: false, ...((kv && (await kv.get(key))) || {}) });
+  S.setToggle = async (name, on) => { const t = await S.toggles(); t[name] = !!on; if (kv) await kv.set(key, t); return t; };
+  S.refresh = async () => { if (!call || !online()) return S.state; try { const r = await withTimeout(call('grocery.status', {}), 6000); S.state = { ...S.state, ...r }; } catch { /* keep what we knew */ } return S.state; };
+  S.available = async (name) => { const t = await S.toggles(); return t[name] ? (S.state[name] ? null : fail('nokey')) : fail('off'); };
+  S.settingsRows = async () => { const t = await S.toggles(); return ['barcode', 'receipts', 'ai', 'helper'].map((n) => ({ name: n, on: !!t[n], keyReady: !!S.state[n], enabled: !!t[n] && !!S.state[n] })); };
+
+  // ---- barcode: scan -> check digit -> cache -> Open Food Facts -> a catalogue draft with allergen tags ----
+  S.barcode = async (raw) => {
+    const code = validBarcode(raw); if (!code) return fail('badcode', { code0: 'badcode' });
+    const off = await S.available('barcode'); if (off) return { ...off, barcode: code };
+    const hit = kv && (await kv.get('grocery.off.' + code)); if (hit) return { ok: true, cached: true, product: hit };
+    if (!online()) return { ...fail('offline'), barcode: code };
+    try {
+      const r = await withTimeout(fetchJson(OFF(code))); if (!r || (r.status === 0 && !r.product)) return { ...fail('notfound'), barcode: code };
+      if (!r.product) return { ...fail('unreadable'), barcode: code };
+      const product = productFromOff(code, r); if (kv) await kv.set('grocery.off.' + code, product); return { ok: true, product, source: 'Open Food Facts' };
+    } catch (e) { return { ...mapError(e), barcode: code }; }
+  };
+  // ---- one call through the door, with the queue for when there is no signal ----
+  async function door(name, payload, service, { queue = false } = {}) {
+    const off = await S.available(service); if (off) return off;
+    if (!online()) { if (queue && kv) { const q = (await kv.get(quKey)) || []; q.push({ name, payload, at: now() }); await kv.set(quKey, q.slice(-20)); return { ...fail('offline'), queued: true }; } return fail('offline'); }
+    try { return { ok: true, data: await withTimeout(call(name, payload), 30000) }; } catch (e) { return mapError(e); }
+  }
+  S.queued = async () => (kv && (await kv.get(quKey))) || [];
+  S.drain = async () => { const q = await S.queued(), out = []; if (!q.length || !online()) return out; await kv.set(quKey, []); for (const j of q) out.push({ job: j, result: await door(j.name, j.payload, j.name.startsWith('receipts') ? 'receipts' : 'ai') }); return out; };
+  // ---- receipt photo: image already shrunk on the device (<= 1.5 MB) ----
+  S.receipt = async ({ image, hints = {} }) => {
+    if (!image || !image.base64) return fail('unreadable'); if (image.base64.length * 0.75 > 1.5 * 1024 * 1024) return fail('toobig');
+    const r = await door('receipts.read', { image, hints: { currency: hints.currency || 'USD', stores: (hints.stores || []).slice(0, 10), productNames: (hints.productNames || []).slice(0, 200) } }, 'receipts', { queue: true }); if (!r.ok) return r;
+    const d = r.data || {}; if (!Array.isArray(d.lines) || !d.lines.length) return fail('unreadable');
+    return { ok: true, receipt: { store: d.store || null, date: d.date || null, total: Number.isFinite(+d.total) ? +d.total : null, currency: d.currency || 'USD', confidence: d.confidence ?? null, lines: d.lines.map((l) => ({ text: String(l.text || ''), qty: +l.qty > 0 ? +l.qty : 1, unitPrice: +l.unitPrice || 0, lineTotal: Number.isFinite(+l.lineTotal) ? +l.lineTotal : null })) } };
+  };
+  // ---- AI list from text or voice: rules first (never a network call), the door only when asked or the rules found nothing ----
+  S.listFromText = async (text, { known = [], useAi = false } = {}) => {
+    const rules = parseItems(text).map((i) => ({ name: i.name, qty: i.qty })), phrase = /\b(for|serves?)\s+(\d+|two|three|four|five|six)\b|\b(ingredients|recipe|dinner|lunch)\b/i.test(text);
+    if (rules.length && !useAi && !phrase) return { ok: true, source: 'rules', lines: rules };
+    const r = await door('ai.run', { task: 'grocery.listFromText', input: { text: String(text).slice(0, 2000), known: known.slice(0, 200) } }, 'ai');
+    if (!r.ok) return rules.length ? { ok: true, source: 'rules', lines: rules, note: r.message } : r;
+    const lines = ((r.data.proposal || {}).lines || []).filter((l) => l && l.name).map((l) => ({ name: String(l.name).slice(0, 60), qty: Math.max(1, Math.min(99, +l.qty || 1)), unit: l.unit || '' }));
+    return lines.length ? { ok: true, source: 'ai', lines, usage: r.data.usage || null } : rules.length ? { ok: true, source: 'rules', lines: rules } : fail('unreadable');
+  };
+  // ---- helper link: a person with no account sees the list only, ticks and adds notes; ends after the trip or in 24 h ----
+  S.helperLink = { create: (w) => door('helperLink.create', { week: w }, 'helper'), revoke: (id) => door('helperLink.revoke', { id }, 'helper') };
+  return S;
+}

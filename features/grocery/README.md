@@ -1,0 +1,76 @@
+# features/grocery (Grocery and Cook together)
+
+The real Grocery widget (S, M, L, laptop Wide and Tall), the Cook together widget (same sizes) and their sheets, built from
+`design/widgets/grocery.html` and `design/widgets/cook.html` (both approved), on `engines/grocery`. Made-up sample data only.
+
+## Files
+- `shared.css`, `grocery.css`, `cook.css`: the mockups' CSS (`.wsheet` is `.sheet`). `html.js`: helpers. `fit.js`: rows marked `xr` show only while they fit.
+- `model.js`: the data and every action for the widget and sheets (over the engine; one Undo per change). `widget.js`: registers the `grocery` and `cook` widgets, opens sheets, routes `data-act="g.*"` / `c.*`.
+- `widget-views.js`, `cook-views.js`: the five sizes. `sheets-a.js` (list, item, add, pantry, finish), `sheets-b.js` (scan, receipt, assistant list, prices, more, settings, trips and budget, insights, allergen warning, set up my pantry, helper link, cooking, cooked weight).
+- `camera.js`: barcode reading (BarcodeDetector, else ZXing from jsDelivr only when needed), photo shrinking (longest side 1600 px, 1.4 MB), speech check.
+- `register.js` (the door calls `registerGrocery`; **the lead wires it in `doors/door.js` / `features/today/catalog.js`: this feature does not edit them**), `dev.js` (in-memory store, made-up Diet), `dev.html` + `dev-page.js` (test page: `features/grocery/dev.html?widgets=grocery:L,cook:L`; `&nokey=1` = servers say "no key"; `&hour=12`, `&shared=0`).
+
+## Wiring (for the lead)
+`registerGrocery({ registry, today, model?, cook? })`. With real data pass `model = createModel({ engine, services, automations, people, today })` and `cook = createCook({ diet, kv, today, hour, me, canEditPartner })`.
+- `engine`: `createGrocery({ store, bus, today, now })` (`engines/grocery`). `services`: `createServices({ call, fetchJson, kv, online })` where `call(name, payload)` is the callable-function client (below). `automations`: `createAutomations({ grocery, bus, store, today, io })`, `io` = `{ tasks, budget, schedule, reminders }` adapters (each optional: a rule whose adapter is missing is skipped, not faked).
+- `people()` returns `[{ id, name, allergies: [{ allergen, strength }] }]` for **everyone in the household** (any number): the allergen check is run for all of them.
+- Diet adapter (`diet` in `createCook`): `{ state(), logMine(date, mealId, recipeIds), logPartner?(…), askPartner(…), undoMine?(), saveCookedWeight(recipeId, grams) }`. `state()` returns the Diet state the live `cookSlots`/`renderCook` read (`meals`, `recipes`, `profiles`, `foods`). `engines/diet` has no such adapter yet: **question for the Diet builder below**.
+- Diet reads the pantry and catalogue (with `allergens`, `mayContain`, `allergenSource`) through `engine.dietInventory()` (`{ read(), write(g) }`, the legacy shape), so Diet's own copies can go (DUP-7, DUP-8).
+
+## Server contract (for the builder of `functions/`)
+The client calls `call(name, payload)`; a failure is a callable-function error whose `.code` is `functions/<code>` (`unauthenticated`, `permission-denied`, `resource-exhausted` (allowance used), `unavailable`, `deadline-exceeded`, `failed-precondition` (no key), `invalid-argument` (could not read), `internal`, `aborted`). Every code has a plain message and a fallback in `engines/grocery/services.js` (`MESSAGES`). Switches stay **off** in Settings until `grocery.status` says the key is there AND the person turns them on (Barcode: on by default, no key needed).
+1. `grocery.status {}` → `{ barcode: bool, receipts: bool, ai: bool, helper: bool }` (is the key / service ready). Called when the sheet opens, 6 s timeout, a failure keeps "not available".
+2. `receipts.read { image: { mime: 'image/jpeg', base64, w, h }, hints: { currency, stores: [≤10], productNames: [≤200] } }` → `{ store, date: 'YYYY-MM-DD', total, currency, confidence, lines: [{ text, qty, unitPrice, lineTotal }] }`. Image ≤ 1.5 MB; **delete the photo as soon as it is read**; do not log it. Timeout 30 s. The adapter lives in `functions/adapters/receipts`.
+3. `ai.run { task: 'grocery.listFromText', input: { text: ≤2000 chars, known: [≤200 product names] } }` → `{ proposal: { lines: [{ name, qty, unit }] }, usage: { left } }`. Follows `docs/architecture/10-ai.md`: rules first (the client already did), AI only proposes, the person accepts line by line, daily cap (`resource-exhausted` when used), no personal data in the prompt. Adapter `functions/adapters/ai`.
+4. `helperLink.create { week }` → `{ id, url, expires }` and `helperLink.revoke { id }`. The link sees the **list only**: it may tick items and add a note. It ends after the trip is completed or after 24 h. Firestore rules test needed: the link cannot read pantry, prices, Budget or anything else.
+5. Open Food Facts (barcode) is a plain `GET https://world.openfoodfacts.org/api/v2/product/<code>.json` from the browser, no key, cached per barcode on the device; 12 s timeout.
+Client behaviour you can rely on: offline receipt photos are queued on the device (max 20) and sent when the signal returns; a failed AI call falls back to the rule-based list with the reason shown; nothing is applied until the person confirms.
+
+## Tests
+- Engine: `node --test "engines/grocery/test/*.test.js"` (golden tests against the live `apps/grocery.html` / `apps/diet.html` code, 3 time zones).
+- Taps with real clicks (needs `export NODE_PATH=$(npm root -g)`): `node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440`; also `grocery-s|m|tall|wide.json` (`:S|M|T|W`) and `grocery-cook-s|m|l|tall|wide.json` (`cook:` sizes).
+- Look and contrast: `node tools/test/ui-check.js "features/grocery/dev.html?widgets=grocery:L,cook:L" --widths 390,820,1440 --larger --no-toast`; `WIDTHS=390,1440 node tools/test/buttons.js <same page>`.
+- Repo-wide: `node --test "features/**/*.test.js" "engines/**/*.test.js" …`.
+
+## Generalised (made for the first two owners, now for any household)
+1. Cook together was Alex and Sam, two plates (`A`/`S`): now **any number of people** with a meal in the slot; "Serve to both" reads Serve / both / all; each person's log is kept by person id.
+2. The fixed 8-week cycle is a **setting** (1 to 12 weeks, Settings → Cycle length); the live 8-week schedule is data in `settings/grocery.cycle`, never code.
+3. `$` is a **currency symbol setting**; the weekly budget (150 live default) is a setting; stores are free text (Supermarket / Market / Pharmacy are only the suggested names).
+4. The live catalogue (personal brands and stores) is not copied into the repo; "Set up my pantry" (US and UK starter lists, Plenty / Some / Low / None) replaces it for anyone starting out.
+5. Allergen checks run for **every** household member with their own strength (allergy / intolerance / dislike); nothing is named after a person.
+6. Automations (Do it / Ask me / Off, one Undo each) replace behaviour that was fixed in the live app (auto stock, Budget logging).
+
+## Dropped or changed (P-1: one plain line each for the CEO)
+- Live "merge the whole document" sync (`mergeRemote`) is gone: every product, pantry item, trip and line is its own record, so two phones never overwrite each other.
+- "Refresh products from code" (`migrateCatalog`): the catalogue is data now; only the one-time id fixes and backfill were ported.
+- The second copy of the pantry (`inventory`) and of the catalogue in Diet (DUP-7, DUP-8) are not kept: one model; the old copies are read once by `importLegacy`.
+- Diet's own pantry counters and pack sizes are Diet's to remove (they link by `groceryProductId`).
+- The v1 `migrateOld` format is not ported beyond `importLegacy` (nobody has data older than the current one).
+
+## Needs outside services, keys or the native app
+- Paid or key: receipt photo reading and the assistant list (server adapters above; the client is complete and off until the key exists).
+- Free, no key: Open Food Facts lookup. Browser support: BarcodeDetector (Chrome / Android) else ZXing; Safari iPhone uses ZXing (needs the network once to load it).
+- Server: helper link (+ Firestore rules test), reliable push alerts.
+- Native (`native/ios`, not written here): Siri / Shortcut "add to my list", store-arrival reminder (geofence), lock-screen and Watch list. Not built: retailer hand-off, offers and flyers, loyalty cards, fridge photo to pantry, substitutions, shared lists beyond the household.
+
+## Parity with the mockups
+Grocery (`design/widgets/grocery.html`): S, M, L, Wide, Tall bodies; sheets list, item, add, pantry, finish with every control (`g.tick g.item g.list g.add g.pantry g.finish g.cat g.wk g.plan g.addpred g.addp g.addlow g.addc g.newstore g.addnew g.rm g.saveitem g.popen g.pst g.have g.loc g.exp g.rq g.rto g.rollall g.complete`).
+Cook (`design/widgets/cook.html`): S, M, L, Wide, Tall; sheets cook and weight (`c.slot c.cook c.weight c.serve c.unserve c.log c.unlog c.tick c.step c.saveweight`). Added on top: More menu, Scan, Receipt, Assistant list, Prices, Settings, Trips and budget, Insights, Check before adding, Set up my pantry, Helper link.
+Live app features (GRO-001…193) are covered in `engines/grocery` (golden tests); the control-by-control list is in the engine tests' names.
+
+## Kit changes needed (`design/kit` is not editable here)
+Icons missing from `design/kit/icons.svg`: `receipt`, `share-2`, `download`, `printer`, `upload`, `circle-x`, `store`, `trash`. Used instead: `camera`, `send`, `link`, `trash-2`, `x`. Styles for `.camera`, `.errbox`, `.busy`, `.filebtn`, `.pedit`, `.warn` are in `shared.css` (could move to the kit).
+
+## Not done / not tested
+Native items above; insight card actions (cards show advice and Why only); Cook method steps come from the recipe text split by line; real camera, real microphone and real Open Food Facts were not tested (no device, network blocked); the Diet adapter is a dev fake.
+
+## Questions
+- Diet builder: please provide the `diet` adapter described above (`state()` in the live `S` shape, `logMine`, `logPartner`, `askPartner`, `saveCookedWeight`) from `engines/diet`.
+- Lead: wire `registerGrocery` into the door and catalogue; give the kv (`idbKv`) and `call` (functions client).
+- Budget / To-Do / Schedule / Reminders builders: the `io` adapters for automations (`tasks.add`, `budget.log`, `schedule.show`, `reminders.set`) are injected; tell me the real signatures.
+
+## Results (this build)
+- `node --test` on the whole repo: 803 tests, 801 pass; the 1 failure is `core/structure.test.js` on `engines/todo/engine-more.js` (not this app).
+- Engine: 38 tests (golden suites about 60,000 checks against the live code in UTC, Los Angeles and Auckland; breaking 3 functions made them fail, restored). Feature: 6 tests.
+- Taps (real clicks, 390 / 820 / 1440): Grocery S 5 jobs, M 8, L 16, Tall 16, Wide 16; Cook S 3, M 3, L 6, Tall 6, Wide 7 jobs. Every job passes; daily jobs 0 to 2 taps, weekly 1 to 3. Tall and Wide only exist on laptop and tablet: their Cook job files were run at 820 and 1440. Not on S/M (by design, as in the mockups): Finish trip, Pantry, Scan; reached from L, Wide, Tall or the M list sheet.
+- ui-check (3 looks, 390 / 820 / 1440, Larger text): pass, 0 failures; warnings only in daylight, a 0 px clip of the first store group in the Large list. Long-content pass (very long names, 60 items, huge numbers) and empty list at all widths and Larger text: pass. `buttons.js`: 0 below target, 0 JS errors.

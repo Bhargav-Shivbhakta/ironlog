@@ -1,0 +1,72 @@
+/* Grocery widget. Lifted from design/widgets/grocery.html (approved). */
+.glist{flex:1;display:flex;flex-direction:column;gap:0}
+.glist .wl{flex:none}
+.widget--L .widget-body,.widget--W .widget-body,.widget--T .widget-body{gap:6px}
+.widget--M .widget-body{gap:2px}
+.mfoot{width:100%}
+.mfoot .tap.meter{width:100%}
+.wl-left .wfoot{margin-top:auto}
+.wl .row-lead{width:28px;height:44px;display:grid;place-items:center;color:var(--color-graphic);flex:none;margin-inline-start:-2px}
+.wl .row-lead .icon{width:20px;height:20px;stroke-width:1.6}
+.donebox{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--color-accent-soft);flex:none}
+.donebox>.icon{width:28px;height:28px;color:var(--color-accent-ink);stroke-width:1.8;flex:none}
+.donebox .wsub{color:var(--color-ink-2)}
+.widget--M .donebox{padding:10px 12px}
+.allbought{flex:1;display:flex;align-items:center;gap:12px;color:var(--color-ink)}
+.allbought>.icon{width:28px;height:28px;color:var(--color-accent-ink);flex:none}
+.allbought span{font-weight:var(--font-weight-semibold);font-size:var(--type-subhead-size)}
+.allbought small{display:block;font-weight:400;color:var(--color-ink-2);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}
+.wkbar{display:flex;align-items:center;gap:4px;background:var(--color-fill);border-radius:22px;padding:4px}
+.wk-l{flex:1;text-align:center;display:grid;gap:0}
+.wk-l b{font-size:var(--type-callout-size);line-height:var(--type-callout-line);font-weight:var(--font-weight-semibold)}
+.wk-l span{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2)}
+.wkbar .icon-btn{background:var(--color-surface);box-shadow:0 0 0 1px var(--color-line)}
+.wkbar .icon-btn:disabled{background:transparent;box-shadow:none}
+.addmark{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--color-accent-soft);color:var(--color-accent-ink);flex:none}
+.addmark .icon{width:18px;height:18px;stroke-width:2.25}
+.newcard{display:grid;gap:12px;padding:14px;border-radius:18px;box-shadow:0 0 0 1px var(--color-line);background:var(--color-surface)}
+.wrow2.nowrap{flex-wrap:nowrap}
+.lead-t{font-size:var(--type-callout-size);color:var(--color-ink-2);inset-inline-start:14px!important}
+.input-wrap .lead-t + .input{padding-inline-start:30px}
+.wsheet .input-wrap>.icon.lead{position:absolute;inset-inline-start:14px;color:var(--color-ink-2);pointer-events:none}
+.wsheet .input-wrap>.icon.lead + .input{padding-inline-start:42px}
+.pedit{display:grid;gap:12px;padding:4px 14px 14px;box-shadow:inset 0 1px 0 var(--color-line);padding-top:12px}
+.pedit .chips{gap:6px}
+.pedit .chip{padding:0 14px}
+.list>li+li .pedit{box-shadow:inset 0 1px 0 var(--color-line)}
+.sec-h .btn{min-height:44px;margin-block:-6px;margin-inline-end:-8px}
+.stockh{padding-top:2px}
+.rollrow{flex-wrap:wrap;row-gap:8px;padding-block:10px!important}
+.rollrow .row-text{flex:1 1 160px}
+.rollctl{display:flex;gap:8px;align-items:center;flex:1 1 220px}
+.rollctl .qty{width:76px;flex:none}
+.rollctl .qty .input{text-align:center;padding:0 8px}
+.rollctl .selwrap{flex:1}
+.ga-res{display:grid;gap:18px}
+.wsheet .row .chev{color:var(--color-line-strong)}
+@media (min-width:701px){.lap-host .wsheet{width:min(600px,calc(100vw - 32px))}}
+.sfoot{display:grid;gap:6px;width:100%}
+.sfoot .bar{width:100%}
+.wkbar .icon-btn:disabled{visibility:hidden}
+.sheet-body>.sug{margin-top:-4px}
+.widget--L .sug{margin-bottom:6px}
+
+/* the S count is a 44 px target without moving anything */
+.widget--S .tap{padding-block:7px;margin-block:-7px}
+
+/* S: the spend bar must never be cut at the foot (Daylight has the tightest S) */
+.widget--S .wbig{line-height:1.12}
+.widget--S .sfoot{gap:4px}
+/* L: Add sits beside the trip meter so the list keeps its rows (Daylight's shorter cells too) */
+.madd{display:flex;align-items:center;gap:8px;flex:none}
+.madd .tap.meter{flex:1;min-width:0}
+.madd .icon-btn{flex:none}
+.madd .icon-btn .icon{width:20px;height:20px;stroke-width:2.25}
+/* one-line running-out suggestion */
+.sug--one{min-height:44px;padding-block:0}
+.sug--one .trow{flex-direction:row;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.sug--one .trow small{display:inline;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sug--one .trow small::before{content:"· ";}
+.widget--L .sug--one{margin-bottom:0}
+.widget--L .widget-body{gap:4px}
+

@@ -1,0 +1,79 @@
+/* Cook together widget. Lifted from design/widgets/cook.html (approved). */
+.widget--L .widget-body,.widget--T .widget-body,.widget--W .widget-body{gap:6px}
+.sdish{margin-top:2px}
+.widget--S .wfoot .okline{font-size:var(--type-footnote-size)}
+/* two plates side by side (U-8) */
+.plates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;flex:none}
+.plate{background:var(--color-fill);border-radius:16px;padding:8px 12px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
+[data-look="almanac"] .plate{background:color-mix(in srgb,var(--color-accent) 7%,var(--color-surface));border-radius:18px}
+[data-look="daylight"] .plate{border-radius:18px}
+.plate .ph{display:flex;align-items:center;gap:8px;min-height:28px;margin-bottom:2px}
+.plate .ph b{font-size:var(--type-subhead-size);font-weight:var(--font-weight-semibold);flex:1;min-width:0}
+.plate .wbig{font-size:calc(1.75rem * var(--text-scale));line-height:1.15}
+/* the plate number stays on one line; with Larger text the 28 px hero number keeps its size so the rest can grow */
+.plate .wbig{white-space:nowrap}
+[data-text-size="large"] .plate .wbig{font-size:1.75rem}
+.plate .wbig .about{font:500 var(--type-footnote-size)/1 var(--font-sans);color:var(--color-ink-2);letter-spacing:0;margin-inline-end:2px}
+[data-look="almanac"] .plate .wbig{font-family:var(--font-serif);font-weight:400}
+.plate p:not(.wbig){font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2);overflow-wrap:anywhere}
+.plate .pwhat{color:var(--color-ink)!important;font-weight:var(--font-weight-medium)}
+.plate .pk{color:var(--color-ink)!important;margin-top:4px}
+.plate .prule{display:flex!important;gap:5px;align-items:flex-start;margin-top:2px}
+.plate .prule.xb:not(.xr-on){display:none!important}
+.plate .prule .icon{width:15px;height:15px;flex:none;margin-top:1px;stroke-width:2}
+.plate .prule.ok .icon{color:var(--color-success)}
+.logged{display:inline-flex;align-items:center;gap:3px;font-size:var(--type-footnote-size);font-weight:var(--font-weight-semibold);color:var(--color-success)}
+.logged .icon{width:14px;height:14px;stroke-width:2.5}
+.logged.asked{color:var(--color-ink-2)}
+.pitems{list-style:none;margin:8px 0 0;padding:6px 0 0;box-shadow:inset 0 1px 0 var(--color-line);display:grid;gap:2px}
+.pitems li{display:flex;justify-content:space-between;gap:8px;font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2)}
+.pitems li b{color:var(--color-ink);font-weight:var(--font-weight-semibold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pact{margin-top:10px}
+.pact .btn{width:100%;padding:0 12px}
+/* on the grey plate a neutral button needs its own surface, or it reads as plain text */
+.pact .btn--neutral{background:var(--color-surface);box-shadow:none}
+.pact .btn--neutral:hover{background:color-mix(in srgb,var(--color-ink) 6%,var(--color-surface))}
+.potl{appearance:none;border:0;background:transparent;width:100%;text-align:start;padding:0;cursor:pointer;color:inherit;font:inherit;flex:none}
+.potl .row-lead{width:28px;height:44px;display:grid;place-items:center;color:var(--color-graphic);flex:none;margin-inline-start:-2px}
+.potl .row-lead .icon{width:20px;height:20px;stroke-width:1.6}
+.potl .chev{color:var(--color-line-strong)}
+.sheet .row.potl{padding:4px 12px 4px 14px}
+.sheet .row.potl .t{flex:1;font-size:var(--type-callout-size)}
+.sheet .row.potl .t small{display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+.mplates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.mp{display:flex;align-items:center;gap:8px;background:var(--color-fill);border-radius:14px;padding:8px 10px;min-height:52px;min-width:0}
+[data-look="almanac"] .mp{background:color-mix(in srgb,var(--color-accent) 7%,var(--color-surface))}
+.mp .t{flex:1;min-width:0;display:grid}
+.mp b{font:700 var(--type-headline-size)/1.25 var(--font-display);font-variant-numeric:tabular-nums}
+[data-look="almanac"] .mp b{font-family:var(--font-serif);font-weight:400;font-size:calc(1.1875rem * var(--text-scale))}
+.mp small{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.okic{color:var(--color-success);flex:none}
+.wfoot .okline{flex:1;min-width:0}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.steps .wl{align-items:flex-start}
+.steps .wl .t{padding-top:11px;font-size:var(--type-subhead-size)}
+.steps .sn{width:24px;height:24px;margin-top:10px;border-radius:50%;display:grid;place-items:center;background:var(--color-accent-soft);color:var(--color-accent-ink);font-size:var(--type-footnote-size);font-weight:700;flex:none}
+.cw{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.cw>div{gap:8px}
+.mfill,.tfill{flex:1;min-height:0;display:flex;flex-direction:column}
+.tfill .wl{flex:none}
+.bigin{font:600 calc(1.5rem * var(--text-scale))/1.2 var(--font-display)!important;min-height:60px!important;font-variant-numeric:tabular-nums}
+.wprev{padding:12px 14px;border-radius:16px;background:var(--color-accent-soft);font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);color:var(--color-ink)}
+.sheet .toggle-row{gap:16px}
+.sfoot2{display:flex;align-items:center;gap:8px}
+.sfoot2 .okline{flex:1}
+.steps .wl .t .tt{white-space:normal}
+.wfoot.xb.xr-on{display:flex!important}
+.mp b .about{font:500 var(--type-footnote-size)/1 var(--font-sans);color:var(--color-ink-2)}
+.wfoot.split .btn{flex:0 1 auto;min-width:0}
+.wsub.xb.xr-on{display:block!important}
+/* the plate number never runs into the plate's margin: "about", the number and its unit wrap as units when text is larger */
+.plate .wbig{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px;white-space:normal}
+.plate .wbig>*{white-space:nowrap}
+.plate .wbig small{margin-inline-start:0}
+.plate .wbig .about{margin-inline-end:0}
+
+/* any number of eaters: one fills the row, three or more wrap */
+.plates[data-n="1"]{grid-template-columns:minmax(0,1fr)}
+/* long text wraps instead of cutting off */
+.potl .tt,.wl .tt,.t .tt{white-space:normal;overflow-wrap:anywhere}.potl .t small{white-space:normal}

@@ -1,0 +1,88 @@
+/* Grocery and Cook shared widget and sheet rules. Lifted from design/widgets/grocery.html (approved): the 'widget craft' block and the sheet content rules (.wsheet -> .sheet, the kit's sheet). */
+/* ---------- widget craft (local) ---------- */
+.widget-body.fill,.fill{min-height:0;overflow:hidden}
+.xb{display:none!important}
+.xb.xr-on{display:block!important}
+/* a row's text is a button that opens the item sheet */
+.trow{appearance:none;border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;min-height:44px;display:flex;flex-direction:column;justify-content:center;border-radius:10px}
+.trow:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.trow small{display:block}
+.wl .t.trow{flex:1;min-width:0}
+.wl .t .tt,.wl .t small{overflow-wrap:anywhere;white-space:normal}
+.wl .t .tt{display:block}
+.wl .v{font-size:var(--type-subhead-size)}
+/* a block that is one tap target (meter, plates) */
+.tap{appearance:none;border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;display:block;width:100%;border-radius:12px}
+.tap:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.tap.meter{min-height:44px;display:grid;align-content:center;gap:5px}
+.tap.meter .meter-top span{display:inline-flex;align-items:center;gap:2px}
+.tap.meter .meter-top .icon{width:15px;height:15px;color:var(--color-line-strong);stroke-width:2;margin-inline-end:-3px}
+/* an add field that opens the add sheet (looks like the field, nothing to learn) */
+.fieldbtn{appearance:none;border:1.5px solid transparent;background:var(--color-fill);border-radius:var(--look-field-radius,12px);min-height:44px;width:100%;display:flex;align-items:center;gap:8px;padding:0 14px;cursor:pointer;color:var(--color-ink-2);font:400 calc(0.9375rem * var(--text-scale))/1.3 var(--font-sans);text-align:start;flex:none}
+.fieldbtn .icon{width:18px;height:18px;color:var(--color-accent-ink);stroke-width:2.25}
+.fieldbtn:hover{background:color-mix(in srgb,var(--color-ink) 5%,var(--color-fill))}
+[data-look="almanac"] .fieldbtn{background:transparent;box-shadow:inset 0 0 0 1px var(--color-line-strong)}
+.glabel{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2);font-weight:var(--font-weight-semibold);padding-top:4px;flex:none}
+.glabel span{font-weight:var(--font-weight-medium);font-variant-numeric:tabular-nums}
+/* a calm suggestion line: soft tint, one action */
+.sug{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 4px 4px 12px;border-radius:16px;background:var(--color-accent-soft);flex:none}
+.sug>.icon{width:18px;height:18px;color:var(--color-accent-ink);flex:none}
+.sug .trow{flex:1;min-width:0;font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:var(--font-weight-semibold);color:var(--color-ink)}
+.sug .trow small{font-weight:var(--font-weight-regular,400);color:var(--color-ink-2);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug .btn{flex:none;background:var(--color-surface);color:var(--color-accent-ink);box-shadow:none}
+.sug .btn:hover{background:color-mix(in srgb,var(--color-accent-ink) 6%,var(--color-surface));color:var(--color-accent-ink)}
+[data-look="almanac"] .sug{border-radius:14px}
+.wfoot.split{justify-content:space-between;flex-wrap:nowrap}
+.wfoot .grow{flex:1}
+.widget--S .wfoot .btn{padding:0 12px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 var(--space-5);min-height:0;flex:1}
+.cols>*{min-width:0;min-height:0;display:flex;flex-direction:column;gap:var(--space-1);overflow:hidden}
+.wide{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:var(--space-5);flex:1;min-height:0}
+.wide>*{min-width:0;min-height:0;display:flex;flex-direction:column;gap:var(--space-2);overflow:hidden}
+.wide>.cols{display:grid}
+.hchips{min-height:48px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none;margin-inline:-2px;padding:2px}
+.hchips .chip{flex:none}
+/* a scrolling chip row fades at the edge that has more; the last chip can still scroll fully into view */
+.hchips{padding-inline-end:32px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.hchips.at-end{-webkit-mask-image:none;mask-image:none}
+.okline{display:inline-flex;align-items:center;gap:6px;color:var(--color-success);font-weight:var(--font-weight-semibold);font-size:var(--type-subhead-size)}
+.okline .icon{width:16px;height:16px;stroke-width:2.5}
+
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:var(--font-weight-semibold);color:var(--color-ink);padding:0 4px}
+.sec-h span{color:var(--color-ink-2);font-weight:var(--font-weight-medium);font-size:var(--type-footnote-size)}
+.sec{display:grid;gap:8px}
+.sheet .list{box-shadow:none;background:var(--color-surface);border-radius:18px;box-shadow:0 0 0 1px var(--color-line)}
+[data-look="almanac"] .sheet .list{border-radius:18px}
+.sheet .list .row{padding:4px 12px 4px 14px;gap:10px;cursor:default}
+.sheet .list button.row,.sheet .list .row.tapr{cursor:pointer}
+.sheet .row .tick{margin-inline:-8px -2px}
+.sheet .row-title{font-size:var(--type-callout-size);line-height:var(--type-callout-line)}
+.row .v{color:var(--color-ink-2);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:var(--type-subhead-size)}
+.row.done .row-title{color:var(--color-ink-2);text-decoration:line-through}
+.row .row-text.trow{min-height:44px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--color-fill);border-radius:16px;padding:12px;display:grid;gap:2px;min-width:0}
+.stat b{font:700 calc(1.375rem * var(--text-scale))/1.2 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+[data-look="almanac"] .stat b{font:400 calc(1.5rem * var(--text-scale))/1.2 var(--font-serif)}
+.stat span{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.fgrid .field.full{grid-column:1 / -1}
+.sheet .field-label{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);font-weight:var(--font-weight-semibold)}
+.sheet .input{min-height:48px}
+.sheet select.input{padding-inline-end:36px;cursor:pointer;background-image:none}
+.selwrap{position:relative}
+.selwrap .icon{position:absolute;inset-inline-end:12px;top:50%;margin-top:-8px;width:16px;height:16px;color:var(--color-ink-2);pointer-events:none}
+.inline-actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn--dangerplain{background:transparent;color:var(--color-danger);box-shadow:none;padding:0 12px}
+.btn--dangerplain:hover{background:color-mix(in srgb,var(--color-danger) 8%,transparent)}
+.note{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2)}
+.pill{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:12px;font-size:var(--type-footnote-size);line-height:1;font-weight:var(--font-weight-semibold);background:var(--color-fill);color:var(--color-ink-2);white-space:nowrap}
+.pill--warn{background:color-mix(in srgb,var(--color-danger) 10%,var(--color-surface));color:var(--color-danger)}
+.pill--ok{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.xr{display:none!important}
+.xr.xr-on{display:flex!important}
+/* Scan, Receipt, assistant list, errors (added on top of the mockups) */
+.camera{display:grid;gap:8px}.camera video{width:100%;max-height:240px;border-radius:var(--radius-m,14px);background:#000;object-fit:cover}.camera video[hidden]{display:none}
+.errbox{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:var(--radius-m,14px);background:var(--color-surface-2,#f2f2f7);color:var(--color-ink)}.errbox b{display:block;overflow-wrap:anywhere}
+.busy{display:grid;place-items:center;gap:8px;padding:24px;text-align:center}.filebtn{cursor:pointer}
+.note.warn{color:var(--color-ink);font-weight:600}.sheet-body .note,.sheet-body .row-title,.sheet-body .row-sub,.sheet-body .t-callout{overflow-wrap:anywhere}

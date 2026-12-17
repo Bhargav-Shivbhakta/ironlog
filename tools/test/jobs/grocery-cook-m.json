@@ -1,0 +1,41 @@
+[
+ {
+  "name": "M: see both plates (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Alex"
+   }
+  ]
+ },
+ {
+  "name": "M: serve to everyone",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"cook\"] [data-act=\"c.serve\"]"
+   },
+   {
+    "expect": "Logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: open cooking (tap the plates)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"cook\"] [data-act=\"c.cook\"]"
+   },
+   {
+    "expect": "Cooking"
+   }
+  ]
+ }
+]
