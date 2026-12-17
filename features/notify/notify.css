@@ -1,0 +1,13 @@
+/* Settings sheet for Notifications. Kit tokens only; no new colours. */
+.nt-sheet{display:grid;gap:var(--space-4)}
+.nt-sheet.is-off .frow,.nt-sheet.is-off .nt-app{opacity:.55}
+.nt-help{margin:0}
+.nt-why{margin:var(--space-2) 0 0}
+.nt-times{display:flex;gap:var(--space-3)}
+.nt-time{display:grid;gap:var(--space-1);flex:1 1 0;min-width:0}
+.nt-app>.row{display:flex;align-items:center;gap:var(--space-2)}
+.nt-app>.row .row-text{flex:1 1 auto;min-width:0}
+.nt-kinds{margin:0 0 var(--space-2);box-shadow:none;background:var(--color-fill)}
+.nt-none{margin:0 var(--space-3) var(--space-3)}
+.frow{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.frow>.lab{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:var(--font-weight-semibold);color:var(--color-ink)}
