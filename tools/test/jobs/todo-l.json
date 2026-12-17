@@ -177,7 +177,7 @@
   "daily": true,
   "steps": [
    {
-    "click": ".widget[data-type=\"todo\"] .wl:has-text(\"Call the dentist\") [data-act^=\"td.rowmenu|\"]"
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) [data-act^=\"td.rowmenu|\"]"
    },
    {
     "click": ".menu [data-act^=\"td.snooze|\"]"

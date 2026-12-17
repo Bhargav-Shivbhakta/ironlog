@@ -9,7 +9,7 @@ const mh = (t) => `<p class="mh">${esc(t)}</p>`;
 export function menuHTML(V, m) {
   const E = V.engine; let h = '';
   if (m.type === 'row') { const t = V.byId(m.arg); if (!t) return '';
-    h = mh(t.n) + mi(`td.move|${t.id}|0`, 'Today', 'sun', { small: t.due === 0 ? 'now' : '' }) + mi(`td.move|${t.id}|1`, 'Tomorrow', 'sunrise') + mi(`td.date|${t.id}`, 'Pick a date…', 'calendar-days') + (t.time || t.due === 0 ? mi(`td.snooze|${t.id}`, 'Snooze 1 hour', 'bell-off') : '') + '<hr>'
+    h = mh(t.n) + mi(`td.move|${t.id}|0`, 'Today', 'sun', { small: t.due === 0 ? 'now' : '' }) + mi(`td.move|${t.id}|1`, 'Tomorrow', 'sunrise') + mi(`td.date|${t.id}`, 'Pick a date…', 'calendar-days') + (t.done ? '' : mi(`td.snooze|${t.id}`, 'Snooze 1 hour', 'bell-off')) + '<hr>'
       + (t.who === 'to' ? mi(`td.give|${t.id}`, `Take back from ${esc(t.whoName)}`, 'users') : t.who === 'from' || !V.partner ? '' : mi(`td.give|${t.id}`, `Give to ${esc(V.partnerName)}`, 'users')) + mi(`td.selectrow|${t.id}`, 'Select…', 'square-check-big') + mi(`td.cant|${t.id}`, 'Can’t do it…', 'ban') + mi(`td.task|${t.id}`, 'Details…', 'pencil') + '<hr>' + mi(`td.del|${t.id}`, 'Delete', 'trash-2', { danger: 1 }); }
   else if (m.type === 'views') h = mh('Show') + ['pending', 'all', 'done'].map((v) => mi(`td.view|${m.arg}|${v}`, VIEWN[v], null, { check: (V.ui.view[m.arg] || V.settings.view) === v, small: v === 'pending' ? 'every open task' : v === 'all' ? 'open and done' : '' })).join('');
   else if (m.type === 'filter') { const f = V.ui.filter[m.arg] || {}, counts = Object.fromEntries(E.listCounts().map((l) => [l.id, l.open]));

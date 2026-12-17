@@ -69,7 +69,8 @@ export function makeActs(ctx) {
     'td.focus.pause': async () => { await engine.focusPause(); return refresh(); },
     'td.focus.end': () => run(engine.focusEnd({ finished: false })),
     // the morning card
-    'td.digest': async (c) => { if (c === 'skip') { await engine.skipDigest(); return refresh(); } return run(engine.acceptDigest(c)); },
+    'td.digest': async (c) => { if (c === 'pick') return ctx.show('date', { ids: V().digest.overdue, cur: undefined, time: '', bulk: true });
+      if (c === 'skip') { await engine.skipDigest(); return refresh(); } return run(engine.acceptDigest(c)); },
     // Up next
     'un.do': async (k) => { const r = await upnext.act(k); if (!r) return; await refresh(); if (r.ok) say(r.msg, r.undo); else toastErr(r.message); },
     'un.open': async (k) => { ctx.closeMenu(); const o = await upnext.open(k); if (!o) return; if (o.app === 'todo') return A['td.task'](o.ref); ctx.onOpen(o.app, o.ref); },

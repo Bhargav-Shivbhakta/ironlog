@@ -79,3 +79,63 @@ Events sent on the bus (ids only): `task.added {ref}`, `task.done {ref}`, `task.
 - **Schedule:** `ports.schedule = {blocks(date) -> [{id, label, start, end}], freeSlots(date) -> [{start, end}], moveBlock({blockId, date}, {date, time}), setBlock}`; event `block.ticked {id}`; an Up next source (the engine reads `routines` and `blockDone` itself when none is handed in).
 - **Diet, Training, Water, Chores, Skin, Pledge:** each an Up next source (`items`, `act`, optional `later`, `partnerItems`).
 - **Core:** the events `bill.due`, `occasion.upcoming`, `task.cantDo` added to `core/bus/catalogue.js`; a household circle kind for buddy and group lists (none in `data/kinds.js`; the server `circles.*` calls are used).
+
+## Differences from the live app (P-1: each one plain line)
+
+- The live "Move to my list / Not mine" banner and the whole-array backup are gone: with one record per task there is nothing to move or rewrite; JSON and CSV export replace the backup.
+- The "who is this list for" first-open picker is gone: people come from the household (`people()`), never fixed names.
+- The random cheer toast is now a setting, off by default, no sound (T-29).
+- The live Order map and sticky notes are not in these widgets (Order lives in the task sheet's "Order"; notes belong to the Notes app). Panchang data is retired.
+- Chips carry icons, not emoji; "every other / second Friday" is new; "in N hours" uses wall-clock arithmetic; a task with no day stays "Someday" unless "A task with no day goes to Today" is on.
+- Removed or generalised, first-owner-only: fixed names (the live NAMES table), a fixed two-person limit (buddy 2, group up to 5), hard-coded lists and profiles (sample data is made up, `sample.js`).
+
+## Needs native or paid (built on the client, listed only)
+
+Location reminders (T-27), OS and lock-screen widgets and watch (T-28), Siri and the full iOS share sheet (a Shortcut to `/do?cmd=` works), an alarm that rings reliably with the app closed, Live Activity. Paid or outside, complete on the client behind switches that stay off until the server has the key: push, AI (break down, split a list, odd repeats), voice on the server, maps "leave at", file storage, email-in, circles. Not written (no `native/ios` stubs added).
+
+## Kit changes needed
+
+Icons missing from `design/kit/icons.svg` (nearest existing ones are used): circle-slash, list-plus, lightbulb, wifi-off, file-spreadsheet, upload, download, mail, paperclip, message-circle. A menu component (menus here are `menus.js` + `.tmenu` rules).
+
+## Not tested / known gaps
+
+- Import columns for Todoist, TickTick, Things and Reminders were written from memory, not checked against real exports.
+- Push, AI, voice, maps, storage, email-in and circles ran only against the pretend server in `dev.js`; the real `functions/` did not exist.
+- Titles in the widget rows stay a 2-line clamp with an ellipsis (as in the approved mockup); the full title is in the task sheet. Long list names in the sub-line are cut with an ellipsis. `ui-check` reports these as warnings with `?long=1`.
+- Dark theme, a real phone, a throttled-speed run, Firestore rules for the kinds, and a fresh verifier's pass were not done. `core/structure.test.js` still fails on `engines/schedule/engine-more.js` (not this app).
+- Sync torture runs 3 seeds on the memory server (1,000 edits, offline gaps); the real Firestore backend was not used.
+
+## Done (docs/DONE.md, copied; evidence in brackets)
+
+1. Nothing lost
+- [x] Every feature id has a home and works there (control list below; P-1 lines above).
+- [x] Golden tests against the live code: 10,880 parser cases (4 zones, month ends, leap day, DST), 40,000+ repeat comparisons, 10,000+ score cases; 5 deliberate breaks fail, and breaking 3 real source files failed 8 tests, restored = 58 pass (`engines/todo/test/`).
+- [x] Parity with `design/widgets/todo.html` and `upnext.html`: every mockup `data-act` has a handler (`td.*`, `un.*`), checked by script; the mockup's page chrome (`nav`, `launch`) is not part of the widget; long-press and right-click on a row open its menu; "back" from a task opened in search works.
+2. Does the whole job
+- [x] Core jobs with real clicks: `tools/test/jobs/todo-{s,m,l,wide,tall}.json`, `todo-upnext-{s,m,l}.json`; daily at most 2 taps, weekly at most 3 (all pass at 390/820/1440; typing and Return are not counted by the tool). Hand-over 2 taps; morning move-overdue 1 tap; bulk complete 3 taps.
+- [~] Must and Should features of `todo-ten.md`: built except T-27 and T-28 (native, listed). Not checked by a second person.
+- [x] Automations AUT-005/007/010/011/012/013/017/018/032/050/052/053, digest, repeat, owner: each Do it / Ask me / Off, one Undo (`auto.test.js`, settings sheet).
+- [x] Insight cards from `engines/insights` (O1) and two own cards in the same format, plain words, linted by the engine (`insights.js`).
+- [~] Cross-app links: ports and sources are in; the other apps have to hand theirs in (Needs from other apps).
+- [~] Sharing: roles, invite preview and circle calls built against the contract; no circle task kind exists in `data/kinds.js`, so not tested with real data.
+3. Quality
+- [~] `ui-check` 3 looks x 390/820/1440 x Larger: results in the run below (light only, no dark).
+- [~] No text overflow: see Not tested; long-content pass run with `?long=1`, `?many=1`, `?empty=1`.
+- [~] `buttons.js`: run on the L page only.
+- [ ] Speed, offline on a real phone, rules-check, design critic, security, compliance and privacy reviewers: not done.
+4. Safe and legal: [ ] not done (reviewers).
+5. Built for everyone
+- [x] No fixed names, lists or profiles remain; people come from the household; limits are buddy 2, group 5.
+6. Proven with people: [ ] not done.
+
+To-Do ten-plan must-pass items
+- [x] Per-record model, soft delete, 30-day Undo (`engine.test.js`).
+- [x] Sync torture: 3 devices, 1,000 random edits each, offline gaps, 3 seeds, no task lost, same-person devices equal (`sync.test.js`).
+- [x] Migration count check (`engine.test.js`, `units.test.js`).
+- [x] Parser golden test (~330 phrases) and repeat golden test (40,000+ comparisons), not the 300 / 120 counts only.
+- [x] Tap test, no daily job over 2 taps.
+- [x] Reminders via the push contract (`reminders.js`, `units.test.js`; contract above).
+- [x] Hand-over in 2 taps; [x] morning digest in 1 tap.
+- [x] Up next adds no reads and shows "May be out of date" when a source fails (`upnext.test.js`).
+- [~] 44 px targets and readable text: `ui-check` targets and text13 PASS in every run.
+- [x] Insight cards in plain words.
