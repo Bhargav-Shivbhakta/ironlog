@@ -6,8 +6,7 @@
 const { requireEntitled } = require('../lib/entitled');
 const { fail } = require('../lib/errors');
 const { get } = require('../lib/store');
-const { compute } = require('../billing/entitlements');
-const ent = require('../billing/entitlements');
+const household = require('../sharing/household'); const circles = require('../sharing/circles');
 
 const WAIT_DAYS = 14; const DAY = 86400000; const FRESH_LOGIN_MS = 10 * 60 * 1000;
 // server-only collections that hold a `uid` field
@@ -38,20 +37,9 @@ async function cancelDeletion(ctx, req) {
   return { status: 'cancelled' };       // the queued task still fires and finds nothing to do
 }
 
-async function leaveHousehold(ctx, uid) {
-  const u = await get(ctx.db, `users/${uid}`); const hid = u && u.householdId; if (!hid) return;
-  await ctx.db.doc(`households/${hid}/members/${uid}`).delete();
-  const rest = (await ctx.db.collection(`households/${hid}/members`).get()).docs.map((d) => d.id);
-  if (!rest.length) { await ctx.db.recursiveDelete(ctx.db.doc(`households/${hid}`)); return; }
-  for (const p of rest) {            // the partner keeps the shared records (name removed by the client); a plan we gave them ends
-    const e = await get(ctx.db, `entitlements/${p}`);
-    if (e && e.grants && e.grants.household) { delete e.grants.household; e.effective = compute(e, ctx.now()); e.v = (e.v || 0) + 1; e.updatedAt = ctx.now(); await ctx.db.doc(`entitlements/${p}`).set(e); await ent.publish(ctx, p, e); }
-  }
-  await ctx.db.doc(`households/${hid}`).set({ ent: ctx.fieldDelete }, { merge: true });
-}
-
 async function eraseAll(ctx, uid) {
-  await leaveHousehold(ctx, uid);
+  await circles.detachAll(ctx, uid);       // circles first: what the person added is deleted, an owned shared space is offered or ended
+  await household.detach(ctx, uid);
   await ctx.storage.deletePrefix(`users/${uid}/`); await ctx.storage.deletePrefix(`exports/${uid}/`);
   await ctx.db.recursiveDelete(ctx.db.doc(`users/${uid}`));
   for (const c of BY_UID) { const s = await ctx.db.collection(c).where('uid', '==', uid).get(); for (const d of s.docs) await d.ref.delete(); }

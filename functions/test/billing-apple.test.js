@@ -8,7 +8,7 @@ const apple = require('../billing/apple');
 const E = require('../billing/entitlements');
 const skip = !hasOpenssl() && 'openssl not available';
 const code = async (p) => { try { await p; return null; } catch (e) { return e.code; } };
-const NOW = Math.floor(Date.now() / 1000) * 1000; const TOKEN = '8f1c6b52-0000-4000-8000-000000000001';
+const NOW = Math.floor(Date.now() / 1000) * 1000 + 120000; /* +2 min: openssl stamps notBefore at generation time */ const TOKEN = '8f1c6b52-0000-4000-8000-000000000001';
 
 let chain; const secrets = (o = {}) => ({ APPLE_ROOT_SHA256: chain.rootFp, APPLE_BUNDLE_ID: 'app.example.hub', APPLE_PRODUCT_MAP: JSON.stringify({ 'hub.body.monthly': 'body', 'hub.all.monthly': 'everything' }), ...o });
 const mk = (o) => { const ctx = testCtx({ t: NOW, secrets: secrets(o) }); ctx._.db.seed(`billingLinks/appleAcct_${TOKEN}`, { uid: 'u1' }); return ctx; };

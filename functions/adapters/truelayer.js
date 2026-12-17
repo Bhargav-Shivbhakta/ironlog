@@ -4,7 +4,8 @@
 //   auth link        https://docs.truelayer.com/docs/generate-an-auth-link   (https://auth.truelayer.com/?response_type=code&client_id&redirect_uri&scope&state&providers; PKCE optional)
 //   token exchange   https://docs.truelayer.com/docs/create-a-connection     (POST https://auth.truelayer.com/connect/token, form: grant_type=authorization_code|refresh_token, client_id, client_secret,
 //                                                                              redirect_uri, code | refresh_token; access token 1 h; refresh only with offline_access; code valid 5 min, once)
-//   data             base https://api.truelayer.com/data/v1  (GET /accounts, GET /accounts/{id}/transactions?from&to)
+//   data             base https://api.truelayer.com/data/v1  (GET /accounts, GET /accounts/{id}/transactions?from=YYYY-MM-DD&to=YYYY-MM-DD)  (URL and query confirmed 2026-12-17 at docs.truelayer.com/reference/getaccounttransactions;
+//                    without an X-PSU-IP header a connection may be refreshed only 4 times a day, so background sync stays inside that; the newer Data API v3 (transactions requests, amount_in_minor) exists and is the upgrade path)
 // NOT confirmed from the docs fetched today (pages did not load): the transactions JSON field names and the sandbox hostnames. They follow TrueLayer's public reference
 // as remembered ({results:[{transaction_id,timestamp,description,amount,currency,transaction_type,merchant_name}]}); the live sandbox test confirms them.
 // Status: built, not tested live. Switch on: secrets TL_CLIENT_ID, TL_CLIENT_SECRET, TL_REDIRECT_URI, ENC_KEY_1; flag adapters.truelayer = {enabled:true, env:'sandbox'}.

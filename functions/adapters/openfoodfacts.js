@@ -1,6 +1,7 @@
 'use strict';
 // Open Food Facts (free, no key). Docs (read 2026-12-17): https://openfoodfacts.github.io/openfoodfacts-server/api
-//   product  GET https://world.openfoodfacts.org/api/v2/product/{barcode}.json?fields=...   -> {code, status:1|0, status_verbose, product:{product_name, brands, serving_size, serving_quantity, nutriments{energy-kcal_100g, proteins_100g, ...}}}
+//   (path re-checked 2026-12-17 at openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorial-off-api: GET /api/v2/product/{barcode}?fields=, status 1 when found; the nutriment key names and User-Agent rule are still from the cheat sheet)
+//   product  GET https://world.openfoodfacts.org/api/v2/product/{barcode}?fields=...   -> {code, status:1|0, status_verbose, product:{product_name, brands, serving_size, serving_quantity, nutriments{energy-kcal_100g, proteins_100g, ...}}}
 //   search   GET https://world.openfoodfacts.org/cgi/search.pl?search_terms=&search_simple=1&action=process&json=1&page_size=   (full-text search is legacy-only in v2; the docs point to Search-a-licious for new work)
 //   rules    custom User-Agent "AppName/Version (contact)"; limits 15 requests/min for product reads and 10/min for search PER IP, global 503 when exceeded; do not search-as-you-type;
 //            for more than a few hundred products use the data dumps. Because every call comes from our server, we throttle globally below those limits and cache every answer for 7 days.
@@ -30,7 +31,7 @@ async function barcode(ctx, code) {
   const key = `off_${code}`; const c = await cached(ctx, key); if (c && ctx.now() - c.at < TTL) return c.item ? { ...c.item, cached: true } : fail('food.notFound');
   try {
     await throttled(ctx, 'product');
-    const r = await http.call(ctx, { url: `${HOST}/api/v2/product/${code}.json?fields=${FIELDS}`, headers: { 'user-agent': ua(ctx) }, retries: 1, timeoutMs: 8000 });
+    const r = await http.call(ctx, { url: `${HOST}/api/v2/product/${code}?fields=${FIELDS}`, headers: { 'user-agent': ua(ctx) }, retries: 1, timeoutMs: 8000 });
     if (r.status === 404 || (r.ok && r.json && r.json.status === 0)) { await ctx.db.doc(`caches/${key}`).set({ item: null, at: ctx.now() }); fail('food.notFound'); }
     base.check(ctx, 'food', 'openfoodfacts', r, special); if (!r.json || !r.json.product) fail('food.malformed');
     const item = normalize({ ...r.json.product, code: r.json.code || code }); if (!item) fail('food.notFound');

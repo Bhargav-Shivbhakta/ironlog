@@ -1250,6 +1250,18 @@ needs extra care (weight, body, period, birth year, progress photos: opt-in by n
 | `reports` | `reports/{id}` | Core: safety | functions-only, no client rule | none (denied) | f | R11 | T |
 | `limits` | `limits/{uid}` | Core: safety | functions-only, no client rule | none (denied) | f | R13 | — |
 | `jobs` | `jobs/{id}` | Core: functions | functions-only, no client rule | none (denied) | f | R13 | — |
+| `bankFeed` | `users/{uid}/bankFeed/{id}` | Core: bank | functions write; the person reads, marks imported, deletes | X | f | R8 | M |
+| `healthInbox` | `users/{uid}/healthInbox/{id}` | Core: health | functions write; the person reads, marks imported, deletes | X | f | R8 | H+ |
+| `userSecrets` | `userSecrets/{uid}` | Core: ai | functions-only, no client rule (own AI key, encrypted) | none (denied) | f | R5 | S |
+| `bankItems` | `bankItems/{id}` | Core: bank | functions-only, no client rule (encrypted provider tokens) | none (denied) | f | R5 | S |
+| `bankStates` | `bankStates/{id}` | Core: bank | functions-only, no client rule (one-time link state) | none (denied) | f | R5 | S |
+| `healthTokens` | `healthTokens/{hash}` | Core: health | functions-only, no client rule (Shortcut ingest token hash) | none (denied) | f | R5 | S |
+| `healthLinks` | `healthLinks/{provider}_{ref}` | Core: health | functions-only, no client rule | none (denied) | f | R5 | — |
+| `healthAccounts` | `healthAccounts/{uid}` | Core: health | functions-only, no client rule | none (denied) | f | R5 | H |
+| `caches` | `caches/{id}` | Core: functions | functions-only, no client rule (weather, food lookups) | none (denied) | f | R13 | — |
+| `idem` | `idem/{key}` | Core: functions | functions-only, no client rule (repeat-call guard) | none (denied) | f | R13 | — |
+| `deletions` | `deletions/{uid}` | Core: data rights | functions-only, no client rule (14-day wait, then a tombstone) | none (denied) | f | R13 | — |
+| `config` | `config/flags` | Core: functions | functions-only, no client rule (kill switches, adapter toggles) | none (denied) | f | R13 | — |
 
 ### 5.1 Mismatches found on 2026-12-17 and what was done
 

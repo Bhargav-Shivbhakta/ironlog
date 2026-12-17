@@ -64,7 +64,11 @@ class MemDb {
     this._chk(); if (!this.store.has(path)) { const e = new Error('NOT_FOUND'); e.code = 5; throw e; }
     const cur = clone(this.store.get(path)); for (const [k, v] of Object.entries(data)) setPath(cur, k, v); this.store.set(path, cur);
   }
-  async runTransaction(fn) {
+  async runTransaction(fn) { // serialised like Firestore's retry-on-contention outcome: one transaction at a time
+    const prev = this._tx || Promise.resolve(); let done; this._tx = new Promise((r) => { done = r; }); await prev.catch(() => {});
+    try { return await this._runTx(fn); } finally { done(); }
+  }
+  async _runTx(fn) {
     const writes = [];
     const tx = {
       get: (r) => (r.get ? r.get() : r.get()),

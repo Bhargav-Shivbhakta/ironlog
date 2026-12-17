@@ -80,7 +80,7 @@ service cloud.firestore {
     }
     // Kinds with their own match blocks below (not handled by the generic personal rule).
     // grants/circleRefs/account/busySlots are written by Cloud Functions only; the person reads them (own-tree read rule).
-    function specialKind(k) { return k in ['shares', 'changes', 'inbox', 'grants', 'circleRefs', 'account', 'busySlots']; }
+    function specialKind(k) { return k in ['shares', 'changes', 'inbox', 'grants', 'circleRefs', 'account', 'busySlots', 'bankFeed', 'healthInbox']; }
     // One-record-per-day (or per fixed key) kinds: two offline devices may both "create" the same id.
     function dayKind(k) {
       return k in ['workouts', 'checkins', 'water', 'skinDone', 'skinTracking', 'skinReviews', 'blockDone',
@@ -250,6 +250,21 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ---------- bank feed and health inbox: written by Cloud Functions (bank sync, health ingest); the person reads, marks as imported, clears ----------
+    // Never shared with a partner or a grantee (money and health). The person may only touch the import marks or delete an entry.
+    match /users/{uid}/bankFeed/{id} {
+      allow read: if signedIn() && me() == uid;
+      allow create: if false;
+      allow update: if signedIn() && me() == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['imported', 'importedAt', 'dismissed']);
+      allow delete: if signedIn() && me() == uid;
+    }
+    match /users/{uid}/healthInbox/{id} {
+      allow read: if signedIn() && me() == uid;
+      allow create: if false;
+      allow update: if signedIn() && me() == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['imported', 'importedAt', 'dismissed']);
+      allow delete: if signedIn() && me() == uid;
+    }
+
     // ---------- personal records ----------
     // Self first, so the share lookup is skipped when the reader or writer is the owner.
     match /users/{uid}/{kind}/{id} {
@@ -343,7 +358,8 @@ service cloud.firestore {
       }
     }
 
-    // invites/{codeHash}, blocks, reports, limits, entitlements, billingEvents, billingLinks, jobs: no rule = no client access (Cloud Functions, admin SDK).
+    // invites/{codeHash}, blocks, reports, limits, entitlements, billingEvents, billingLinks, jobs, deletions, userSecrets, bankItems, bankStates, healthTokens,
+    // healthLinks, healthAccounts, caches, idem, config: no rule = no client access (Cloud Functions, admin SDK).
     // Anything not matched above is denied. Do not add a catch-all.
   }
 }

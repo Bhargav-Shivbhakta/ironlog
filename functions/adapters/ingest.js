@@ -5,7 +5,7 @@
 const { fail } = require('../lib/errors');
 const { sha256, randomToken } = require('../lib/crypto');
 const { requireSignedIn } = require('../lib/entitled');
-const limit = require('../lib/limit'); const store = require('../lib/store'); const health = require('./health');
+const limit = require('../lib/limit'); const { bytesOf } = require('../lib/schema'); const store = require('../lib/store'); const health = require('./health');
 
 async function createToken(ctx, req) {
   const uid = await requireSignedIn(ctx, req); await limit.hit(ctx, uid, 'health');
@@ -23,6 +23,8 @@ async function listTokens(ctx, req) { const uid = await requireSignedIn(ctx, req
 async function ingest(ctx, { authorization, body }) {
   const m = /^Bearer (hh_[A-Za-z0-9_-]{43})$/.exec(String(authorization || '')); if (!m) fail('auth.required');
   const ref = ctx.db.doc(`healthTokens/${sha256(m[1])}`); const t = await store.get(ctx.db, `healthTokens/${sha256(m[1])}`); if (!t || t.revoked) fail('auth.required'); // one answer for unknown and revoked
+  await limit.hit(ctx, `tok_${m[1].slice(3, 19)}`, 'ingestBurst');   // strict per-token request rate; keyed by a token fragment, never the token
+  if (bytesOf(body) > 256 * 1024) fail('input.tooLarge');
   if (!body || !Array.isArray(body.samples)) fail('input.invalid'); const n = body.samples.length; if (n === 0 || n > 500) fail('input.invalid');
   const q = await limit.reserve(ctx, t.uid, 'ingest', n, { day: ctx.plans.LIMITS.ingest.limit, month: 1e9, costMicroMonth: 1e12 }); if (!q.ok) fail('quota.exceeded');
   try { const r = await health.write(ctx, t.uid, body.samples); await ref.set({ lastUsedAt: ctx.now() }, { merge: true }); ctx.log.info('ingest', { fn: 'healthIngest', uid: t.uid, count: r.accepted }); return { status: 200, body: { ok: true, ...r } }; }

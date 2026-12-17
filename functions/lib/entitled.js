@@ -33,6 +33,7 @@ async function requireEntitled(ctx, req, o = {}) {
   const uid = await requireSignedIn(ctx, req, { verified, appCheck: o.appCheck !== false });
   if (bytesOf(req.data) > maxBytes) fail('input.tooLarge');
   const flags = (await ctx.flags()) || {};
+  if (o.mfa && !(flags.mfa && flags.mfa[o.mfa] === false)) { const f = (req.auth.token || {}).firebase || {}; if (!f.sign_in_second_factor) fail('auth.mfaRequired'); }   // second factor in THIS sign-in (Firebase token claim); config/flags.mfa.<name>=false relaxes it (sandbox only)
   if (feature && flags.killSwitch && flags.killSwitch[feature]) fail('feature.off');
   const ent = await get(ctx.db, `entitlements/${uid}`);
   const nowMs = ctx.now();

@@ -3,7 +3,7 @@
 'use strict';
 const { test } = require('node:test');
 const { assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
-const { useRules, as, stamp, upd, getEnv } = require('./helpers');
+const { useRules, as, stamp, upd, getEnv, ts } = require('./helpers');
 
 useRules('demo-hub-circles', async (db, by) => {
   const t = new Date(), mem = (c, u, role) => db.doc('circles/' + c + '/members/' + u).set({ uid: u, role, joinedAt: t });
@@ -124,3 +124,14 @@ test('my circles list (circleRefs): the person reads it; only functions write it
   await assertFails(as('E').doc('users/E/circleRefs/c1').update({ role: 'owner' }));
   await assertFails(as('E').doc('users/E/circleRefs/c1').delete());
 });
+test('a closing circle is read-only for everyone but the owner delete; members and ownership are never client-writable', async () => {
+  await getEnv().withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore(), t = new Date();
+    await db.doc('circles/c9').set({ app: 'todo', name: 'End', ownerUid: 'O', maxMembers: 5, state: 'closing', closeAt: Date.now() + 1e9, createdAt: t });
+    await db.doc('circles/c9/members/O').set({ uid: 'O', role: 'owner' }); await db.doc('circles/c9/members/E').set({ uid: 'E', role: 'editor' });
+    await db.doc('circles/c9/tasks/t1').set({ owner: null, title: 'x', createdBy: 'E', createdAt: t, updatedBy: 'E', updatedAt: t });
+  });
+  await assertSucceeds(as('E').doc('circles/c9/tasks/t1').get());
+  await assertFails(as('E').doc('circles/c9/tasks/t1').update({ title: 'no', updatedBy: 'E', updatedAt: ts() }));
+  await assertFails(as('E').doc('circles/c9/members/E').set({ uid: 'E', role: 'owner' })); await assertFails(as('E').doc('circles/c9').update({ ownerUid: 'E' }));
+  });

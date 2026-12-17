@@ -4,7 +4,7 @@
 //   transactions    https://plaid.com/docs/api/products/transactions/   POST /transactions/sync {access_token, cursor, count<=500} -> {added, modified, removed, next_cursor, has_more}
 //                   (restart the whole loop from the first cursor on TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION; positive amount = money out)
 //   webhooks        https://plaid.com/docs/api/webhooks/webhook-verification/   Plaid-Verification JWT (ES256, kid) -> POST /webhook_verification_key/get {key_id} -> JWK; iat <= 5 min; request_body_sha256 == sha256(raw body)
-//   exchange/remove /item/public_token/exchange {public_token} -> {access_token, item_id}; /item/remove {access_token}   (docs page for these was not retrievable: shapes from Plaid's public reference, confirmed by the live sandbox test)
+//   exchange/remove /item/public_token/exchange {public_token} -> {access_token, item_id}; /item/remove {access_token}   (CONFIRMED 2026-12-17 at https://plaid.com/docs/api/items: exchange answers {access_token, item_id, request_id}; remove answers {request_id}; was: shapes from Plaid's public reference, confirmed by the live sandbox test)
 // Base URLs: https://sandbox.plaid.com | https://production.plaid.com. Auth in the JSON body (client_id, secret).
 // Status: built, not tested live. Switch on: secrets PLAID_CLIENT_ID, PLAID_SECRET, ENC_KEY_1; flag adapters.plaid = {enabled:true, env:'sandbox'}; PLAID_WEBHOOK_URL. Live test: adapterSelfTest {adapter:'plaid'} (sandbox: creates a link token).
 const crypto = require('node:crypto');

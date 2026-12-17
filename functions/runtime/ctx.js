@@ -27,13 +27,14 @@ function build({ secrets = {}, region } = {}) {
   const s = sdk(); const db = s.fs.getFirestore(); db.settings({ ignoreUndefinedProperties: true });
   const secret = (name) => { const h = secrets[name]; let v; try { v = h && typeof h.value === 'function' ? h.value() : undefined; } catch (_) { v = undefined; } return !v || v === 'off' ? undefined : v; };
   const bucket = () => s.st.getStorage().bucket();
-  return makeContext({
+  const ctx = makeContext({
     db, secret, log: makeLogger(),
     flags: async () => { const d = await db.doc('config/flags').get(); return d.exists ? d.data() : {}; },
     ts: (ms) => s.fs.Timestamp.fromMillis(ms), fieldDelete: s.fs.FieldValue.delete(),
     auth: {
       setClaims: (uid, claims) => s.auth.getAuth().setCustomUserClaims(uid, claims),
       revokedAfter: async (uid) => { const u = await s.auth.getAuth().getUser(uid); return u.tokensValidAfterTime ? Date.parse(u.tokensValidAfterTime) : 0; },
+      email: async (uid) => { try { return (await s.auth.getAuth().getUser(uid)).email || null; } catch (_) { return null; } },
       deleteUser: async (uid) => { try { await s.auth.getAuth().deleteUser(uid); } catch (e) { if (!(e && e.code === 'auth/user-not-found')) throw e; } },
     },
     tasks: { enqueue: async ({ name, queue, atMs, data }) => {
@@ -46,12 +47,13 @@ function build({ secrets = {}, region } = {}) {
       deletePrefix: (prefix) => bucket().deleteFiles({ prefix, force: true }),
       list: async (prefix) => (await bucket().getFiles({ prefix }))[0].map((f) => f.name),
     },
-    mail: { send: async () => { throw new AppError('server.error'); } },   // no mail provider chosen yet: runExport records mailed:false and keeps the in-app link
+    mail: { send: (m) => require('../adapters/resend').send(ctx, m) },   // Resend; off until RESEND_API_KEY exists (runExport then records mailed:false and keeps the in-app link)
     googleToken,
     oidc: { verify: async (header, { audience, email }) => {
       const m = /^Bearer (.+)$/.exec(String(header || '')); if (!m) return null;
       try { const t = await oidcClient().verifyIdToken({ idToken: m[1], audience }); const p = t.getPayload(); return p && p.email_verified && (!email || p.email === email) ? p : null; } catch (_) { return null; }
     } },
   });
+  return ctx;
 }
 module.exports = { build, camel };

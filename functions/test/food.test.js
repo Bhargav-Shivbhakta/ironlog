@@ -10,7 +10,7 @@ const OFFP = { code: '3017620422003', status: 1, status_verbose: 'product found'
 test('off: barcode lookup request shape (v2 product, fields, custom User-Agent), normalised per-100 g values, cached 7 days', async () => {
   const ctx = mkOff([{ json: OFFP }]); const r = await off.barcode(ctx, '3017620422003');
   assert.equal(r.name, 'Hazelnut spread'); assert.equal(r.brand, 'Sample Brand'); assert.deepEqual(r.per100, { kcal: 539, proteinG: 6.3, carbG: 57.5, fatG: 30.9, fiberG: 0, sugarG: 56.3, sodiumMg: 43 }); assert.deepEqual(r.serving, { g: 15, desc: '15 g' });
-  const c = ctx._.calls[0]; assert.match(c.url, /^https:\/\/world\.openfoodfacts\.org\/api\/v2\/product\/3017620422003\.json\?fields=/); assert.equal(c.init.headers['user-agent'], 'HomeHub/1.0 (ops@example.test)');
+  const c = ctx._.calls[0]; assert.match(c.url, /^https:\/\/world\.openfoodfacts\.org\/api\/v2\/product\/3017620422003\?fields=/); assert.equal(c.init.headers['user-agent'], 'HomeHub/1.0 (ops@example.test)');
   assert.equal((await off.barcode(ctx, '3017620422003')).cached, true); assert.equal(ctx._.calls.length, 1); ctx._.clock.t += 8 * 86400e3; ctx._.queue.push({ json: OFFP }); await off.barcode(ctx, '3017620422003'); assert.equal(ctx._.calls.length, 2, 'after 7 days refetch');
 });
 test('off: not found (status 0 / 404) is cached as not found; bad barcode shape and switched-off adapter refuse without a call', async () => {
@@ -50,8 +50,12 @@ test('fatsecret: expired token (code 13) is refreshed once; bad credentials, mis
   for (const [resp, want] of E) { const c = mkFs(resp); assert.equal(await code(fs.search(c, 'rice')), want, JSON.stringify(resp)); }
   assert.equal(await code(fs.search(mkFs([], {}), 'rice')), 'food.off'); assert.ok(testCtx && true);
 });
-test('fatsecret: barcode finds an id then the food; unknown barcode -> notFound', async () => {
-  const ctx = mkFs([tok, { json: { food_id: { value: '33691' } } }, { json: { food: food1() } }]); const r = await fs.barcode(ctx, '0012345678905'); assert.equal(r.barcode, '0012345678905'); assert.match(ctx._.calls[1].url, /barcode\/find-by-id\/v1\?barcode=0012345678905/); assert.match(ctx._.calls[2].url, /rest\/food\/v3\?food_id=33691/);
+test('fatsecret: barcode v2 answers the whole food in one call; error 211 is notFound', async () => {
+  const ctx = mkFs([tok, { json: { food: food1() } }]); const r = await fs.barcode(ctx, '5012345678900'); assert.equal(r.barcode, '5012345678900'); assert.equal(ctx._.calls.length, 2); assert.match(ctx._.calls[1].url, /find-by-id\/v2\?barcode=5012345678900/);
+  assert.equal(await code(fs.barcode(mkFs([tok, { json: { error: { code: 211, message: 'No food item detected' } } }]), '5012345678900')), 'food.notFound');
+});
+test('fatsecret: barcode in the older shape finds an id then the food; unknown barcode -> notFound', async () => {
+  const ctx = mkFs([tok, { json: { food_id: { value: '33691' } } }, { json: { food: food1() } }]); const r = await fs.barcode(ctx, '0012345678905'); assert.equal(r.barcode, '0012345678905'); assert.match(ctx._.calls[1].url, /barcode\/find-by-id\/v2\?barcode=0012345678905/); assert.match(ctx._.calls[2].url, /rest\/food\/v3\?food_id=33691/);
   assert.equal(await code(fs.barcode(mkFs([tok, { json: { food_id: { value: '0' } } }]), '0012345678905')), 'food.notFound');
 });
 // ---- orchestrator ----

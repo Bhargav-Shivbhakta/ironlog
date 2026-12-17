@@ -36,6 +36,7 @@ const ingest = require('./adapters/ingest'); const food = require('./adapters/fo
 const receipts = require('./adapters/receipts'); const reg = require('./push/register'); const rem = require('./push/reminders');
 const exp = require('./data-rights/export'); const del = require('./data-rights/deletion'); const safety = require('./data-rights/safety'); const { purge } = require('./data-rights/purge');
 const registry = require('./runtime/registry');
+const hh = require('./sharing/household'); const circles = require('./sharing/circles'); const daily = require('./push/daily');
 
 // -- AI ------------------------------------------------------------------------------------------------------------------------
 exports.aiRun = call('ai', 'aiRun', (c, r) => ai.run(c, r));
@@ -66,13 +67,13 @@ const SHARDS = 8;   // queues reminders00..reminders07; REMINDER_SHARDS (secret)
 for (let i = 0; i < SHARDS; i++) exports[`reminders${String(i).padStart(2, '0')}`] = onTaskDispatched({ ...opts('push'), retryConfig: { maxAttempts: 3, minBackoffSeconds: 30 }, rateLimits: { maxConcurrentDispatches: 20 } }, async (req) => { await rem.sendReminder(bound('push')(), req.data); });
 
 // -- bank ----------------------------------------------------------------------------------------------------------------------
-const bank = { bundle: 'h', rate: 'bank' };
-exports.bankLinkToken = withUid('bank', 'bankLinkToken', bank, (c, uid, d) => plaid.createLinkToken(c, uid, d));
-exports.bankExchange = withUid('bank', 'bankExchange', bank, (c, uid, d) => plaid.exchange(c, uid, d.publicToken, d.institution));
+const bank = { bundle: 'h', rate: 'bank' }; const bankLink = { ...bank, mfa: 'bank' };   // linking a bank needs a second factor in this sign-in
+exports.bankLinkToken = withUid('bank', 'bankLinkToken', bankLink, (c, uid, d) => plaid.createLinkToken(c, uid, d));
+exports.bankExchange = withUid('bank', 'bankExchange', bankLink, (c, uid, d) => plaid.exchange(c, uid, d.publicToken, d.institution));
 exports.bankSyncNow = withUid('bank', 'bankSyncNow', bank, (c, uid, d) => registry.bankSync(c, uid, d.itemKey));
 exports.bankUnlink = withUid('bank', 'bankUnlink', bank, (c, uid, d) => registry.bankUnlink(c, uid, d.itemKey));
-exports.bankAuthLink = withUid('bank', 'bankAuthLink', bank, (c, uid, d) => truelayer.authLink(c, uid, d));
-exports.bankAuthExchange = withUid('bank', 'bankAuthExchange', bank, (c, uid, d) => truelayer.exchange(c, uid, d));
+exports.bankAuthLink = withUid('bank', 'bankAuthLink', bankLink, (c, uid, d) => truelayer.authLink(c, uid, d));
+exports.bankAuthExchange = withUid('bank', 'bankAuthExchange', bankLink, (c, uid, d) => truelayer.exchange(c, uid, d));
 exports.plaidWebhook = hook('bank', 'plaidWebhook', (c, r) => plaid.handleWebhook(c, { header: r.headers['plaid-verification'], rawBody: r.rawBody }));
 exports.bankSync = onTaskDispatched({ ...opts('bank'), retryConfig: { maxAttempts: 3, minBackoffSeconds: 60 } }, async (req) => { const c = bound('bank')(); await registry.bankSync(c, req.data.uid, req.data.itemKey); });
 
@@ -83,7 +84,7 @@ exports.healthTokenCreate = call('health', 'healthTokenCreate', (c, r) => ingest
 exports.healthTokenRevoke = call('health', 'healthTokenRevoke', (c, r) => ingest.revokeToken(c, r));
 exports.healthTokenList = call('health', 'healthTokenList', (c, r) => ingest.listTokens(c, r));
 exports.junctionWebhook = hook('health', 'junctionWebhook', (c, r) => junction.handleWebhook(c, { headers: r.headers, rawBody: r.rawBody }));
-exports.terraWebhook = hook('health', 'terraWebhook', (c, r) => terra.handleWebhook(c, { header: r.headers['terra-signature'], rawBody: r.rawBody }));
+exports.terraWebhook = hook('health', 'terraWebhook', (c, r) => terra.handleWebhook(c, { header: r.headers['x-terra-signature'] || r.headers['terra-signature'], rawBody: r.rawBody }));
 exports.healthIngest = hook('health', 'healthIngest', (c, r) => ingest.ingest(c, { authorization: r.headers.authorization, body: r.body }));
 
 // -- lookups -------------------------------------------------------------------------------------------------------------------
@@ -91,6 +92,12 @@ exports.foodSearch = call('lookups', 'foodSearch', (c, r) => food.search(c, r));
 exports.foodBarcode = call('lookups', 'foodBarcode', (c, r) => food.barcode(c, r));
 exports.mapsRoute = call('lookups', 'mapsRoute', (c, r) => mapbox.route(c, r));
 exports.weatherForecast = call('lookups', 'weatherForecast', (c, r) => weather.forecast(c, r));
+
+// -- sharing: household, circles, grants -----------------------------------------------------------------------------------------
+for (const n of ['createHousehold', 'createInvite', 'joinHousehold', 'leaveHousehold', 'removeMember', 'addPerson', 'renamePerson', 'removePerson']) exports[n] = call('core', n, (c, r) => hh[n](c, r));
+for (const n of ['createCircle', 'createCircleInvite', 'previewCircleInvite', 'acceptCircleInvite', 'changeCircleRole', 'leaveCircle', 'removeCircleMember', 'closeCircle', 'transferCircle', 'claimCircle', 'myCircles']) exports[n] = call('core', n, (c, r) => circles[n](c, r));
+exports.onUserCreated = v1.region(REGION).runWith({ memory: '256MB', timeoutSeconds: 30 }).auth.user().onCreate(async (user) => { await hh.onUserCreated(bound('core')(), { uid: user.uid, displayName: user.displayName }); });
+exports.dailyPlan = onTaskDispatched({ ...opts('push'), retryConfig: { maxAttempts: 3, minBackoffSeconds: 60 }, rateLimits: { maxConcurrentDispatches: 20 } }, async (req) => { await daily.dailyPlan(bound('push')(), req.data); });
 
 // -- data rights, safety ------------------------------------------------------------------------------------------------------------
 exports.requestExport = call('rights', 'requestExport', (c, r) => exp.requestExport(c, r));
@@ -102,11 +109,11 @@ exports.unblockUser = call('core', 'unblockUser', (c, r) => safety.unblockUser(c
 exports.dataRights = onTaskDispatched({ ...opts('rights'), retryConfig: { maxAttempts: 5, minBackoffSeconds: 300 } }, async (req) => {
   const c = bound('rights')(); if (req.data.jobId) await exp.runExport(c, req.data); else await del.runDeletion(c, req.data); });
 exports.onAuthUserDeleted = v1.region(REGION).runWith({ memory: '1GB', timeoutSeconds: 540, secrets: [] }).auth.user().onDelete(async (user) => { await del.onUserDeleted(bound('rights')(), { uid: user.uid }); });
-exports.purgeOld = onSchedule({ ...opts('rights'), schedule: 'every day 04:07' }, async () => { await purge(bound('rights')(), { limit: 2000 }); });
+exports.purgeOld = onSchedule({ ...opts('rights'), schedule: 'every day 04:07' }, async () => { const c = bound('rights')(); await purge(c, { limit: 2000 }); await circles.reap(c); });
 
 // -- admin: the one-click live test ------------------------------------------------------------------------------------------------
 // Callable by an account whose token has admin:true (set by hand with the Admin SDK; never from the app). Runs one adapter's selfTest.
-exports.adapterSelfTest = call('lookups', 'adapterSelfTest', async (c, r) => {
+exports.adapterSelfTest = call('admin', 'adapterSelfTest', async (c, r) => {
   if (!(r.auth && r.auth.token && r.auth.token.admin === true) || !(r.app && r.app.appId)) fail('entitlement.required');
   return registry.selfTest(c, String((r.data || {}).adapter || ''));
 });

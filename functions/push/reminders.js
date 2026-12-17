@@ -6,7 +6,7 @@
 // Status: built, not tested live. Needs the Cloud Tasks queue functions deployed (index.js) and FCM switched on (push/fcm.js).
 const { sha256 } = require('../lib/crypto');
 const store = require('../lib/store');
-const fcm = require('./fcm');
+const { deliver } = require('./send');
 const quiet = require('./quiet');
 
 const DAY = 86400e3; const MAX_AHEAD = 30 * DAY; const WAKE_AT = 29 * DAY; const SHARDS = (ctx) => Number(ctx.secret('REMINDER_SHARDS')) || 1;
@@ -42,7 +42,7 @@ async function sendReminder(ctx, { uid, id, fireAt, wake }) {
   const already = new Set(r.sentTo || []); const targets = doorTokens(subs, r.door || 'today').filter((s) => !already.has(s.id));
   let retry = null; let delivered = already.size;
   for (const s of targets) {
-    const res = await fcm.send(ctx, { token: s.token, title: r.title || 'Reminder', body: r.body || '', route: r.link, door: r.door, rid: id, link: r.link });
+    const res = await deliver(ctx, s, { title: r.title || 'Reminder', body: r.body || '', route: r.link, door: r.door, rid: id, link: r.link });
     const sub = ctx.db.doc(`users/${uid}/pushSubscriptions/${s.id}`);
     if (res.ok) { delivered++; already.add(s.id); await sub.set({ failCount: 0, lastUsedAt: now }, { merge: true }); continue; }
     if (res.ours) ctx.log.error('push config problem', { fn: 'sendReminder', code: res.code });
@@ -64,7 +64,7 @@ async function onInboxCreated(ctx, { uid, id, data }) {
   if (!data || data.status !== 'new') return { outcome: 'none' };
   const subs = (await ctx.db.collection(`users/${uid}/pushSubscriptions`).get()).docs.map((d) => ({ id: d.id, ...d.data() }));
   const settings = (await store.get(ctx.db, `users/${uid}/settings/notify`)) || {}; if (quiet.inQuiet(ctx.now(), settings.quiet, settings.tz)) return { outcome: 'quiet' };
-  let n = 0; for (const s of doorTokens(subs, 'today').slice(0, 5)) { const res = await fcm.send(ctx, { token: s.token, title: 'Home Hub', body: 'You have something new', route: 'inbox', door: 'today', rid: id }); if (res.ok) n++; else if (res.drop) await ctx.db.doc(`users/${uid}/pushSubscriptions/${s.id}`).delete(); }
+  let n = 0; for (const s of doorTokens(subs, 'today').slice(0, 5)) { const res = await deliver(ctx, s, { title: 'Home Hub', body: 'You have something new', route: 'inbox', door: 'today', rid: id }); if (res.ok) n++; else if (res.drop) await ctx.db.doc(`users/${uid}/pushSubscriptions/${s.id}`).delete(); }
   return { outcome: 'sent', delivered: n };
 }
 

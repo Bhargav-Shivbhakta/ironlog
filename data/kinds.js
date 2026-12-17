@@ -99,6 +99,18 @@ blocks blocks/{uid} functions
 reports reports/{id} functions
 limits limits/{uid} functions
 jobs jobs/{id} functions
+bankFeed users/{uid}/bankFeed/{id} person
+healthInbox users/{uid}/healthInbox/{id} person
+userSecrets userSecrets/{uid} functions
+bankItems bankItems/{id} functions
+bankStates bankStates/{id} functions
+healthTokens healthTokens/{hash} functions
+healthLinks healthLinks/{provider}_{ref} functions
+healthAccounts healthAccounts/{uid} functions
+caches caches/{id} functions
+idem idem/{key} functions
+deletions deletions/{uid} functions
+config config/flags functions
 `;
 export const SERVER_KINDS = Object.freeze(Object.fromEntries(SERVER_TABLE.trim().split('\n').map((l) => {
   const [kind, path, who] = l.split(' ');

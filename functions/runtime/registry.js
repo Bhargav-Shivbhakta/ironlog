@@ -6,7 +6,7 @@ const plaid = require('../adapters/plaid'); const truelayer = require('../adapte
 const junction = require('../adapters/junction'); const terra = require('../adapters/terra');
 const paddle = require('../billing/paddle'); const off = require('../adapters/openfoodfacts'); const fatsecret = require('../adapters/fatsecret');
 const mapbox = require('../adapters/mapbox'); const weather = require('../adapters/openmeteo');
-const fcm = require('../push/fcm'); const anthropic = require('../ai/anthropic');
+const resend = require('../adapters/resend'); const webpush = require('../push/webpush'); const fcm = require('../push/fcm'); const anthropic = require('../ai/anthropic');
 
 async function itemProvider(ctx, uid, key) { const i = await store.get(ctx.db, `bankItems/${key}`); if (!i || i.uid !== uid) fail('not.found'); return i.provider === 'truelayer' ? truelayer : plaid; }
 const bankSync = async (ctx, uid, key) => (await itemProvider(ctx, uid, key)).sync(ctx, uid, key);
@@ -16,7 +16,7 @@ async function healthWidget(ctx, uid, d) { const f = (((await ctx.flags()) || {}
 const ADAPTERS = {
   plaid: plaid.selfTest, truelayer: truelayer.selfTest, junction: junction.selfTest, terra: terra.selfTest, paddle: paddle.selfTest,
   openfoodfacts: off.selfTest, fatsecret: fatsecret.selfTest, mapbox: mapbox.selfTest, openmeteo: weather.selfTest,
-  fcm: fcm.selfTest, anthropic: anthropic.selfTest,
+  fcm: fcm.selfTest, resend: resend.selfTest, webpush: webpush.selfTest, anthropic: anthropic.selfTest,
 };
 async function selfTest(ctx, name) {
   if (name === 'all') { const out = {}; for (const [k, fn] of Object.entries(ADAPTERS)) if (fn) out[k] = await fn(ctx).catch((e) => ({ ok: false, code: (e && e.code) || 'server.error' })); return out; }

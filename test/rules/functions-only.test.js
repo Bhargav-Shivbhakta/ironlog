@@ -1,8 +1,9 @@
 // Entitlements, and the collections that only Cloud Functions touch: no client rule exists, so every request is denied.
+// Also bankFeed and healthInbox (function-written; the person reads, marks imported, deletes) and the account docs the functions write (functions/README.md contract).
 'use strict';
 const { test } = require('node:test');
 const { assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
-const { useRules, as, stamp, partnerWrite } = require('./helpers');
+const { useRules, as, stamp, partnerWrite, getEnv } = require('./helpers');
 
 useRules('demo-hub-functions', async (db, by) => {
   await db.doc('users/A/account/entitlement').set({ plan: 'household', source: 'owner' });
@@ -13,6 +14,10 @@ useRules('demo-hub-functions', async (db, by) => {
   await db.doc('billingEvents/paddle_e1').set({ type: 'sub.created' });
   await db.doc('billingLinks/paddle_c1').set({ uid: 'A' });
   await db.doc('entitlements/A').set({ effective: {} });
+  for (const c of ['bankFeed', 'healthInbox']) await db.doc(`users/A/${c}/e1`).set({ owner: 'A', amount: 1250, imported: false, receivedAt: new Date() });   // written by bank sync / health ingest
+  for (const [p, d] of Object.entries({ 'userSecrets/A': { k: 'x' }, 'bankItems/i1': { uid: 'A' }, 'bankStates/s1': { uid: 'A' }, 'healthTokens/t1': { uid: 'A' }, 'healthLinks/l1': { uid: 'A' },
+    'healthAccounts/A': { x: 1 }, 'caches/w1': { x: 1 }, 'idem/k1': { x: 1 }, 'deletions/A': { status: 'pending' }, 'config/flags': { adapters: {} } })) await db.doc(p).set(d);
+  for (const id of ['byok', 'export', 'deletion', 'blocks']) await db.doc(`users/A/account/${id}`).set({ status: 'ok' });
 });
 test('account/*: the person reads their entitlement; nobody writes it from the client; nobody else reads it', async () => {
   await assertSucceeds(as('A').doc('users/A/account/entitlement').get());
@@ -37,4 +42,39 @@ test('anything not named is denied: no catch-all, signed-in or not', async () =>
   await assertFails(as('A').doc('anything/x').get());
   await assertFails(as('A').doc('anything/x').set({ a: 1 }));
   await assertFails(as(null).doc('anything/x').get());
+});
+for (const c of ['bankFeed', 'healthInbox']) {
+  test(`${c}: the person reads it, marks it imported and deletes it`, async () => {
+    await assertSucceeds(as('A').doc(`users/A/${c}/e1`).get()); await assertSucceeds(as('A').collection(`users/A/${c}`).get());
+    await assertSucceeds(as('A').doc(`users/A/${c}/e1`).update({ imported: true, importedAt: new Date() }));
+    await assertSucceeds(as('A').doc(`users/A/${c}/e1`).update({ dismissed: true }));
+    await assertSucceeds(as('A').doc(`users/A/${c}/e1`).delete());
+  });
+  test(`${c}: nobody can create it or change its content from the client`, async () => {
+    await assertFails(as('A').doc(`users/A/${c}/new`).set(stamp('A', { owner: 'A', amount: 1 })));
+    await assertFails(as('A').doc(`users/A/${c}/e1`).update({ amount: 999999 }));
+    await assertFails(as('A').doc(`users/A/${c}/e1`).update({ imported: true, amount: 1 }));
+    await assertFails(as('A').doc(`users/A/${c}/e1`).set(stamp('A', { owner: 'A', amount: 1 })));
+  });
+  test(`${c}: partner, grantee, stranger and signed-out cannot read, write or delete`, async () => {
+    await assertFails(as('A').doc('users/A/shares/' + c).set(stamp('A', { owner: 'A', level: 'view' })));        // not a shareable kind
+    for (const u of ['B', 'X', null]) {
+      await assertFails(as(u).doc(`users/A/${c}/e1`).get()); await assertFails(as(u).collection(`users/A/${c}`).get());
+      await assertFails(as(u).doc(`users/A/${c}/e1`).update({ imported: true })); await assertFails(as(u).doc(`users/A/${c}/e1`).delete());
+    }
+    await assertFails(partnerWrite('B', 'A', c, 'e2', 'create', { amount: 1 }));
+  });
+}
+test('function-only collections: every client read and write is denied', async () => {
+  for (const p of ['userSecrets/A', 'bankItems/i1', 'bankStates/s1', 'healthTokens/t1', 'healthLinks/l1', 'healthAccounts/A', 'caches/w1', 'idem/k1', 'deletions/A', 'config/flags', 'invites/abc']) {
+    await assertFails(as('A').doc(p).get()); await assertFails(as('A').doc(p).set({ x: 1 })); await assertFails(as('A').doc(p).delete()); await assertFails(as(null).doc(p).get());
+  }
+  await assertFails(as('A').collection('bankItems').where('uid', '==', 'A').get());          // not even your own rows: tokens never reach the client
+});
+test('account docs the functions write (entitlement, byok, export, deletion, blocks): the person reads, nobody writes or deletes', async () => {
+    for (const id of ['entitlement', 'byok', 'export', 'deletion', 'blocks']) {
+    await assertSucceeds(as('A').doc(`users/A/account/${id}`).get());
+    await assertFails(as('A').doc(`users/A/account/${id}`).set({ status: 'x' })); await assertFails(as('A').doc(`users/A/account/${id}`).delete());
+    await assertFails(as('B').doc(`users/A/account/${id}`).get()); await assertFails(as(null).doc(`users/A/account/${id}`).get());
+  }
 });

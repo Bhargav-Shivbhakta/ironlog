@@ -5,7 +5,9 @@
 //                   -> {status:'success', session_id, url, expires_in:86400}; errors 400 malformed, 401 bad credentials, 403 missing scope, 5xx retry
 //   webhook signing https://hookdeck.com/webhooks/platforms/guide-to-terra-api-webhooks-features-and-best-practices (header terra-signature "t=<unix>,v1=<hex>"; HMAC-SHA256 of "<t>.<raw body>" with the destination's signing secret)
 //   (docs.tryterra.co/docs/secure-your-webhook returned 404 today; the second page is a third-party description of the same header.)
-// Not confirmed: the base URL of /widget/session (config TERRA_BASE, default https://api.tryterra.co/v2) and the data-record field names (read defensively; live test confirms).
+// Confirmed 2026-12-17 at https://docs.tryterra.co/reference/generate_widget_session: POST https://access.tryterra.co/api/v2/widget/session (headers x-api-key, dev-id; answer {session_id, url, status:'success', expires_in});
+//   the older /auth/generateWidgetSession is deprecated (410 for accounts made after 3 Sep 2026). Webhook header is X-Terra-Signature, `t=<unix>,v1=<hex>`, HMAC-SHA256 over `t.rawBody` (docs.tryterra.co/unified-api/integration-setup/setting-up-data-destinations/webhooks).
+// Still not confirmed: the data-record field names (read defensively; live test confirms) and the signature time tolerance (the docs give none: ours is 5 minutes).
 // Status: built, not tested live. Switch on: secrets TERRA_DEV_ID, TERRA_API_KEY, TERRA_SIGNING_SECRET; flag adapters.terra.enabled.
 const { fail } = require('../lib/errors');
 const { hmacHex, safeEqual, randomToken } = require('../lib/crypto');
@@ -19,7 +21,7 @@ async function widgetSession(ctx, uid, { providers, redirect } = {}) {
   if (!ref) { ref = randomToken(18); await ctx.db.doc(`healthLinks/terra_${ref}`).set({ uid, createdAt: ctx.now() }); await ctx.db.doc(`healthAccounts/${uid}`).set({ terraRef: ref }, { merge: true }); }
   const body = { reference_id: ref }; if (Array.isArray(providers)) body.providers = providers.filter((p) => /^[A-Z_]{3,30}$/.test(p)).join(',');
   if (redirect && /^https:\/\//.test(redirect) && redirect.length < 300) { body.auth_success_redirect_url = redirect; body.auth_failure_redirect_url = redirect; }
-  const r = await http.call(ctx, { url: `${ctx.secret('TERRA_BASE') || 'https://api.tryterra.co/v2'}/widget/session`, method: 'POST', headers: { 'dev-id': ctx.secret('TERRA_DEV_ID'), 'x-api-key': ctx.secret('TERRA_API_KEY') }, json: body, retries: 1 });
+  const r = await http.call(ctx, { url: `${ctx.secret('TERRA_BASE') || 'https://access.tryterra.co/api/v2'}/widget/session`, method: 'POST', headers: { 'dev-id': ctx.secret('TERRA_DEV_ID'), 'x-api-key': ctx.secret('TERRA_API_KEY') }, json: body, retries: 1 });
   base.check(ctx, 'health', 'terra', r, (x) => (x.status === 403 ? 'health.badKey' : null)); if (!r.json || !r.json.url) fail('health.malformed'); return { url: r.json.url, expiresInSec: r.json.expires_in || 86400 };
 }
 function verify(ctx, header, raw) {

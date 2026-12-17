@@ -1,7 +1,9 @@
 'use strict';
 // Function groups: memory, time-out, instance caps, and WHICH secrets each group may read (least privilege; docs 08-server §Limits).
 // Create every secret named here before the first deploy (value "off" while a service has no key yet; see README "Switching on").
-const REGION = 'europe-west2';            // decision pending (data residency); change here only
+// The Firestore database's location is not recorded in HUB_SETUP.md or docs/ (checked 2026-12-17), so us-central1 is the default.
+// Functions must sit in the database's region: set this to the real one (Firebase console > Firestore > Data) before the first deploy.
+const REGION = 'us-central1';
 const ENC = ['ENC_KEY_1', 'ENC_KEY_2', 'ENC_CURRENT_KID'];
 const SECRETS = {
   core: [],
@@ -9,11 +11,11 @@ const SECRETS = {
   billing: ['PADDLE_WEBHOOK_SECRET', 'PADDLE_API_KEY', 'PADDLE_ENV', 'PADDLE_PRICE_MAP', 'PADDLE_TOLERANCE_SEC',
     'APPLE_BUNDLE_ID', 'APPLE_ENV', 'APPLE_ISSUER_ID', 'APPLE_KEY_ID', 'APPLE_PRIVATE_KEY', 'APPLE_PRODUCT_MAP', 'APPLE_ROOT_SHA256',
     'GOOGLE_PACKAGE_NAME', 'GOOGLE_PRODUCT_MAP', 'GOOGLE_PUSH_AUDIENCE', 'GOOGLE_PUSH_SA'],
-  push: ['FCM_PROJECT_ID', 'REMINDER_SHARDS'],
+  push: ['FCM_PROJECT_ID', 'REMINDER_SHARDS', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT'],
   bank: ['PLAID_CLIENT_ID', 'PLAID_SECRET', 'PLAID_WEBHOOK_URL', 'TL_CLIENT_ID', 'TL_CLIENT_SECRET', 'TL_REDIRECT_URI', 'TL_PROVIDERS', ...ENC],
   health: ['JUNCTION_API_KEY', 'JUNCTION_WEBHOOK_SECRET', 'TERRA_API_KEY', 'TERRA_DEV_ID', 'TERRA_SIGNING_SECRET', 'TERRA_BASE'],
   lookups: ['FS_CLIENT_ID', 'FS_CLIENT_SECRET', 'FS_SCOPE', 'FS_SEARCH_PATH', 'OFF_CONTACT', 'MAPBOX_TOKEN', 'OPEN_METEO_API_KEY', 'OPEN_METEO_BASE'],
-  rights: [],
+  rights: ['RESEND_API_KEY', 'MAIL_FROM'],
 };
 const OPTIONS = {   // per group: runtime options (instance caps stop a runaway bill: a bug cannot scale without limit)
   core: { memory: '256MiB', timeoutSeconds: 30, concurrency: 80, maxInstances: 20 },
@@ -25,4 +27,6 @@ const OPTIONS = {   // per group: runtime options (instance caps stop a runaway 
   lookups: { memory: '256MiB', timeoutSeconds: 30, concurrency: 80, maxInstances: 10 },
   rights: { memory: '1GiB', timeoutSeconds: 540, concurrency: 1, maxInstances: 5 },
 };
+SECRETS.admin = [...new Set(Object.values(SECRETS).flat())];   // adapterSelfTest may touch every provider
+OPTIONS.admin = { memory: '256MiB', timeoutSeconds: 60, concurrency: 5, maxInstances: 2 };
 module.exports = { REGION, SECRETS, OPTIONS, ENC };

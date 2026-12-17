@@ -42,7 +42,7 @@ test('open-meteo: errors map to plain codes; a stale cached forecast (up to 6 h)
 });
 // ---- Receipts ----
 const PNG = 'iVBORw0KGgoAAAANSUhEUg=='; const JPG = '/9j/4AAQSkZJRg==';
-const rc = (responses) => { const ctx = testCtx({ secrets: { ANTHROPIC_API_KEY: 'sk-ant-api03-PLATFORMKEY-0123456789abcdef' }, responses }); ctx._.db.seed('entitlements/u1', { effective: { h: YEAR }, subs: { s: { status: 'active', expiresAt: YEAR * 1000, bundles: ['h'] } } }); ctx._.db.seed('users/u1/account/consent', { ai: true }); return ctx; };
+const rc = (responses) => { const ctx = testCtx({ secrets: { ANTHROPIC_API_KEY: require('./support/fakes').FAKE_KEY }, responses }); ctx._.db.seed('entitlements/u1', { effective: { h: YEAR }, subs: { s: { status: 'active', expiresAt: YEAR * 1000, bundles: ['h'] } } }); ctx._.db.seed('users/u1/account/consent', { ai: true }); return ctx; };
 test('receipts: vision result becomes minor units, validated date and currency, with a total cross-check', async () => {
   const ctx = rc([ok({ isReceipt: true, merchant: 'Corner Shop', date: '2026-12-16', currency: 'GBP', total: 7.45, lines: [{ name: 'Milk', qty: 2, price: 2.4 }, { name: 'Bread', price: 1.15 }, { name: 'Eggs', price: 3.9 }] })]);
   const r = await receipts.read(ctx, req('u1', { image: { mediaType: 'image/png', data: PNG } })); assert.equal(r.source, 'ai'); assert.equal(r.totalMinor, 745); assert.deepEqual(r.lines[0], { name: 'Milk', qty: 2, priceMinor: 240 }); assert.equal(r.linesSumMinor, 745); assert.equal(r.totalMatches, true); assert.equal(r.currency, 'GBP');

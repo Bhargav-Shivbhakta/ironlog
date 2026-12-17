@@ -45,9 +45,13 @@ const LIMITS = Object.freeze({
   maps: { limit: 30, windowSec: 60 },
   weather: { limit: 30, windowSec: 60 },
   receipt: { limit: 10, windowSec: 3600 },
+  invite: { limit: 5, windowSec: 86400 },
+  circle: { limit: 10, windowSec: 86400 },
+  sharing: { limit: 60, windowSec: 3600 },
   report: { limit: 10, windowSec: 86400 },
   block: { limit: 20, windowSec: 86400 },
   byok: { limit: 20, windowSec: 3600 },
+  ingestBurst: { limit: 12, windowSec: 60 },  // requests per minute per ingest token (the Shortcut sends a few a day)
   ingest: { limit: 1000, windowSec: 86400 }, // samples per day per ingest token
 });
 

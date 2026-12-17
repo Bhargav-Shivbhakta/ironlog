@@ -27,9 +27,11 @@ cd functions && npm install --ignore-scripts && node --test "test/*.test.js"
 | `config/plans.js` | bundles, grace days, AI caps and prices, rate limits, degrade ladder. Model ids and prices live here only |
 | `billing/` | entitlements record + claims mirror, Paddle, Apple (App Store Server Notifications v2), Google Play RTDN |
 | `ai/` | the AI door (13 tasks), prompts, safety, Anthropic client, bring-your-own-key, 14 quality cases in `cases/` (invented data) |
-| `push/` | FCM HTTP v1, quiet hours, reminders (one Cloud Task per reminder), device registration |
+| `push/` | FCM HTTP v1, direct web push (RFC 8291 + VAPID), quiet hours, reminders (one Cloud Task per reminder), `dailyPlan`, device registration |
 | `adapters/` | Plaid, TrueLayer, Junction, Terra, health ingest token, Open Food Facts, FatSecret, Mapbox, Open-Meteo, receipts |
+| `sharing/` | household, circles (shared spaces and grants), invites |
 | `data-rights/` | export, account deletion, purge, report, block |
+| `scripts/` | `make-indexes.js` builds `/firestore.indexes.json` from the code |
 | `runtime/` | production wiring only: `ctx.js` (admin SDK), `groups.js` (memory, instances, secrets per group), `registry.js` |
 
 ## Status of every outside service: built, not tested live
@@ -40,6 +42,8 @@ cd functions && npm install --ignore-scripts && node --test "test/*.test.js"
 | Paddle | none: on when keys exist | `PADDLE_WEBHOOK_SECRET`, `PADDLE_API_KEY`, `PADDLE_ENV`, `PADDLE_PRICE_MAP` | `paddle` (reads event types; no money) |
 | Apple, Google Play | none | `APPLE_*`, `GOOGLE_*` (see `runtime/groups.js`) | none: use the store sandbox (README of each file) |
 | FCM | none | `FCM_PROJECT_ID` (+ service account) | `fcm` (gets a token, sends nothing) |
+| Direct web push | `webpush` | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (`node push/webpush.js --keys`), `VAPID_SUBJECT` | `webpush` (checks the key pair; a real send needs a subscription from the app) |
+| Resend (mail) | `resend` | `RESEND_API_KEY`, `MAIL_FROM` (a verified domain) | `resend` (sends to Resend's test address) |
 | Plaid | `plaid` (`env` sandbox/production) | `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_WEBHOOK_URL`, `ENC_KEY_1` | `plaid` (creates a link token) |
 | TrueLayer | `truelayer` | `TL_CLIENT_ID`, `TL_CLIENT_SECRET`, `TL_REDIRECT_URI`, `ENC_KEY_1` | `truelayer` (builds an auth link; finish the sandbox login by hand once) |
 | Junction / Terra | `junction` / `terra` (Junction wins if both are on) | `JUNCTION_*` / `TERRA_*` | `junction`, `terra` |
@@ -53,16 +57,13 @@ empty count as not set), set the flag in the `config/flags` document, deploy. **
 `admin: true` (set by hand with the Admin SDK, never from the app) and call `adapterSelfTest({adapter:'plaid'})` (or `'all'`).
 It returns `{ok}` or `{ok:false, code}`.
 
-**Not verified against the provider docs** (pages not retrievable while building; each is marked "confirm in live test" in the file header):
-Plaid exchange/remove shapes, TrueLayer data-API shapes beyond the token endpoint, Terra signing page, FatSecret barcode URL,
-Open Food Facts v2 reference, Mapbox error table, Google `subscriptionsv2` get path. Also **re-verify the Apple root fingerprint**
-(`APPLE_ROOT_SHA256`, default Apple Root CA G3) at apple.com/certificateauthority. Paddle's webhook tolerance is the docs' 5 s
-(`PADDLE_TOLERANCE_SEC`); ENTITLEMENTS.md says 5 minutes: decide. Open-Meteo's free API is non-commercial: a paid key is needed at launch.
-FatSecret needs a static egress IP (Cloud NAT). I believe GoCardless closed new sign-ups, so TrueLayer was chosen: unverified.
+**Re-checked against the provider docs on 2026-12-17** (changed or confirmed): Plaid exchange and remove (confirmed); Terra widget session is `POST https://access.tryterra.co/api/v2/widget/session` and the webhook header is `X-Terra-Signature` (both fixed); FatSecret barcode now uses `find-by-id/v2` (one call; v1 shape still handled) and error 211 is "not found"; Open Food Facts product path is `/api/v2/product/{barcode}` (no `.json`); Google `subscriptionsv2.get` path (confirmed); TrueLayer Data API v1 URLs and `from`/`to` query (confirmed; without `X-PSU-IP` a connection refreshes 4 times a day); Resend request and error table (confirmed, cited in the file).
+**Still not verified** (page not reachable or silent): TrueLayer v1 response field names and error body; Terra data-record field names and signature tolerance (docs give none: ours is 5 minutes); Mapbox error table and rate-limit headers; Open Food Facts nutriment key names and rate limits; Google `subscriptionState` value list. The newer TrueLayer Data API v3 (async transactions requests) is the upgrade path. Also **re-verify the Apple root fingerprint** (`APPLE_ROOT_SHA256`, default Apple Root CA G3) at apple.com/certificateauthority.
+Decided: Paddle's webhook tolerance is the docs' 5 seconds (`PADDLE_TOLERANCE_SEC`; ENTITLEMENTS.md updated). Open-Meteo's free API is non-commercial: a paid key is needed at launch. FatSecret needs a static egress IP (Cloud NAT). I believe GoCardless closed new sign-ups, so TrueLayer was chosen: unverified.
 
 ## Server contract for client builders
 
-Callables (App Check enforced, region `europe-west2`, errors arrive as `HttpsError` with `message` = code and
+Callables (App Check enforced, region `us-central1` (database region unknown: set `runtime/groups.js`), errors arrive as `HttpsError` with `message` = code and
 `details = {code, retry, fallback, retryAfterSec}`; the client shows its own text for each code). `*` = needs a bundle.
 
 | Callable | Data in | Out |
@@ -77,6 +78,10 @@ Callables (App Check enforced, region `europe-west2`, errors arrive as `HttpsErr
 | `foodSearch`, `foodBarcode`, `mapsRoute`, `weatherForecast` | `{q}` / `{code}` / `{from, to, mode}` / `{lat, lng}` | normalised items; each has a fallback |
 | `requestExport` | none | `{jobId}`; progress and the 7-day link (`url`, `expiresAt`) appear in `users/{uid}/account/export` |
 | `requestDeletion`, `cancelDeletion` | `{immediate?}` (needs a login in the last 10 min) / none | `{status, runAt, activeSubscription}`: the app tells the person to cancel a store plan first |
+| `registerPush` (web) | `{subscription:{endpoint, keys:{p256dh, auth}}, door}` (a `PushSubscription.toJSON()`) | `{id, doors}`; sent through our own VAPID sender; every register also starts the `dailyPlan` chain |
+| `createHousehold`, `createInvite`, `joinHousehold`, `leaveHousehold`, `removeMember`, `addPerson`, `renamePerson`, `removePerson` | none / none / `{code}` / none / `{uid}` / `{name}` / `{id, name}` / `{id}` | household invite code is 8 characters, 24 h, one use; 5 wrong tries an hour locks for an hour (`invite.locked`); default shares written as `edit` |
+| `createCircle`, `createCircleInvite`, `previewCircleInvite`, `acceptCircleInvite` | `{app, name, age16:true}` / `{cid, role, extra?, mutual?}` / `{code}` / `{code, age16:true}` | apps and roles in `config/sharing.js`; the preview says what the person will see; code is 10 characters, 72 h |
+| `changeCircleRole`, `leaveCircle`, `removeCircleMember`, `closeCircle`, `transferCircle`, `claimCircle`, `myCircles` | `{cid, uid, role}` / `{cid, deleteMine?}` / `{cid, uid}` / `{cid}` / `{cid, uid}` / `{cid}` / none | close = read-only 14 days, then erased; an owner who deletes their account offers a shared space for 14 days (`claimCircle`) |
 | `reportItem`, `blockUser`, `unblockUser` | `{kind:'person'|'item', targetId, reason, note?, itemKind?, householdId?}` / `{targetUid}` | `{id}` / `{blocked}` |
 
 HTTP endpoints (no App Check; each checks its own signature): `paddleWebhook`, `appleNotifications`, `googlePlayRtdn`,
@@ -89,6 +94,12 @@ not.found · blocked · server.error* · ai.capped, unavailable*, busy*, badOutp
 rateLimited*, modelUnavailable (all →rules), ai.tooLarge, consentRequired, noOwnKey · billing.badSignature, stale, unknownLink,
 providerDown*, alreadyUsed · per adapter `bank|health|food|maps|weather|receipt . off, badKey, outOfCredit, rateLimited*, down*,
 malformed, reauth, notReady*, noRoute, notFound, badRequest`. The full table is `lib/errors.js`.
+
+**Task queues** (Cloud Tasks, one function each): `reminders00`..`reminders07`, `bankSync`, `dataRights`, `dailyPlan`. **Scheduled:** `entitlementSweep` 03:17, `purgeOld` 04:07 (also reaps closed circles). **Auth triggers:** `onUserCreated` (makes `users/{uid}`), `onAuthUserDeleted`.
+
+Money and health: linking a bank needs a second factor in the current sign-in (`auth.mfaRequired`; `config/flags.mfa.bank=false` relaxes it for the sandbox only). `healthIngest` has a per-token limit of 12 requests a minute, 256 KB a request, 1,000 samples a day, and every sample is range-checked.
+
+**dailyPlan** queues generic reminders (no names or amounts) for bills due within 3 days, an evening nudge for overdue bills, and a night-before reminder for occasions; it respects `users/{uid}/automations/rules` (master, pause, per-rule off, `ask` = a proposal instead) and runs only for people with a push device used in the last 14 days. Bill status is a golden-tested port of `engines/budget/bills.js`.
 
 **New server-only collections** (no client rules, so denied): `userSecrets, bankItems, bankStates, healthTokens, healthLinks,
 healthAccounts, caches, idem, deletions, config/flags` and `billingLinks/*`. **Written by functions, read by the person**
@@ -106,13 +117,16 @@ Retention clock: soft-deleted records, changes and inbox 30 days (purge runs dai
 - Entitlements are read from our own record on every paid call; the custom claim is a 7-day-capped hint.
 - AI: model-side trouble is a `rules` result, not an error. Safety limits are enforced in code (calorie floor 1200, load jump ≤10%).
 - BYOK key: AES-256-GCM, master key from Secret Manager, uid as AAD.
-- FCM carries web push; direct VAPID is not built. TrueLayer for UK/EU, Junction and Terra both (flag picks).
+- FCM carries phones and most browsers; direct VAPID push (our own RFC 8291 encryption, golden-tested against the RFC's own example) is used for subscriptions registered as `subscription`. TrueLayer for UK/EU, Junction and Terra both (flag picks).
 - Deletion waits 14 days, "Delete now" needs a fresh login; the Auth user is deleted last so a failed run can retry.
-- Export keeps the link in the person's own doc as well as mailing it, because no mail provider is chosen.
+- Export keeps the link in the person's own doc and mails it through Resend (when switched on), so a mail outage never blocks the download.
+- Circles need no bundle (the owner's purchase covers up to 5 people, sharing-model Q1 recommendation); joining needs the person to confirm they are 16 or over.
+- Indexes: every client query is ANDed with `deleted == false`, so `firestore.indexes.json` has 115 composite indexes generated from the code (`node functions/scripts/make-indexes.js --check`).
 
 ## Not done
 
-Household callables (`createHousehold`, invite, join, leave; only `syncHousehold` and `isBlocked` are provided for them to call) ·
-`dailyPlan` scheduled AI · direct VAPID web push · a mail provider (the port is stubbed: `runtime/ctx.js`) · MFA enforcement before
-bank link · `firestore.rules`, `firebase.json`, indexes and the kind registry (outside this folder; rows listed above) · DECISIONS
-entries (ingest endpoint) · emulator-based tests · deployment of anything, and any live call.
+- **Nothing was deployed or called live.** `runtime/ctx.js` (the firebase-admin binding) has no test; `firestore.rules` tests in `test/rules/` are written but **not run** (no emulator here; they run in the GitHub "firestore-rules" job).
+- Region: the Firestore database's location is not written anywhere in the repo, so `runtime/groups.js` says `us-central1`: set the real one before the first deploy (functions must sit next to the database).
+- Rules rows for `users/{uid}/proposals` (written by `dailyPlan` in `ask` mode; the client must be able to accept or decline) and `users/{uid}/bankFeed` field list are the data lead's: `bankFeed`/`healthInbox` rules allow read, `imported`/`dismissed` updates and delete only.
+- Not built: circle comments moderation queue and the support page (report/block write a queue; nobody reads it yet), MFA for other money actions, TrueLayer Data API v3, an EU-region second database.
+- Docs outside `functions/` that this work touched (listed for the coordinator): `firestore.rules`, `firebase.json`, `firestore.indexes.json`, `hosting-placeholder/`, `data/kinds.js` (SERVER_TABLE rows), `docs/DATA-MODEL.md` (12 table rows), `docs/security/ENTITLEMENTS.md` (5 s), `test/rules/functions-only.test.js` and `circles.test.js`. DATA-MODEL R1/R3 still say the purge is "not built": it is now. A DECISIONS entry for the public `healthIngest` endpoint is the coordinator's.

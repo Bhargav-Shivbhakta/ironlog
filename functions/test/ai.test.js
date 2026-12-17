@@ -5,7 +5,7 @@ const { testCtx, req, YEAR } = require('./support/ctx');
 const door = require('../ai/door'); const tasks = require('../ai/tasks'); const prompt = require('../ai/prompt');
 const byok = require('../ai/byok'); const { validate } = require('../lib/schema'); const cases = require('../ai/cases/cases.json');
 const { ok, E } = require('./fixtures/anthropic');
-const KEY = 'sk-ant-api03-PLATFORMKEY-0123456789abcdef'; const OWN = 'sk-ant-api03-OWNERKEY-0123456789abcdefgh';
+const { FAKE_KEY: KEY, FAKE_OWN_KEY: OWN } = require('./support/fakes');
 const ENC = { ENC_KEY_1: Buffer.alloc(32, 7).toString('base64') };
 const code = async (p) => { try { await p; return null; } catch (e) { return e.code; } };
 const ent = (ends, extra = {}) => ({ effective: ends, subs: { paddle_s1: { provider: 'paddle', status: 'active', expiresAt: YEAR * 1000, bundles: Object.keys(ends).filter((k) => ends[k]), eventTime: 1 } }, grants: {}, v: 1, ...extra });

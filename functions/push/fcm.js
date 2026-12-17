@@ -4,7 +4,7 @@
 //   error codes  https://firebase.google.com/docs/cloud-messaging/error-codes
 //     UNREGISTERED 404 -> delete the token, no retry | INVALID_ARGUMENT 400 -> no retry | SENDER_ID_MISMATCH 403 -> no retry, keep |
 //     QUOTA_EXCEEDED 429 -> retry with back-off (>= 1 min) | UNAVAILABLE 503 -> retry, honour Retry-After | INTERNAL 500 -> retry | THIRD_PARTY_AUTH_ERROR 401 -> fix config, no retry
-// Direct VAPID web push (our own RFC 8291 encryption) is NOT built: FCM carries web push for Chrome, Edge, Firefox and Safari 16.4+.
+// Direct VAPID web push is push/webpush.js (RFC 8291); push/send.js picks the sender per subscription.
 // Status: built, not tested live. Switch on: grant the functions service account roles/firebasemessaging.admin, set FCM_PROJECT_ID, flag adapters.fcm.enabled.
 const http = require('../lib/http');
 
