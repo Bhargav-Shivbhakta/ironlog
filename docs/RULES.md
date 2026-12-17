@@ -21,7 +21,7 @@ What that means in practice (checked by the design critic, U-9, and the verifier
 
 | # | Rule | Check |
 |---|---|---|
-| P-1 | Never lose a feature, function, control or link. A feature may move but must not disappear unless the owner decides so (logged in DECISIONS.md). | verifier |
+| P-1 | Never lose a feature, function, control or link. A feature may move but must not disappear unless the owner decides so (logged in DECISIONS.md). If a feature makes no sense any more, do not port it silently and do not drop it silently: explain it to the owner in plain words and ask; he may remove it (CEO, 2026-12-17). | verifier |
 | P-2 | Mockup before any layout or behaviour change; wait for the owner's OK. Bug fixes that restore intended behaviour may ship with before/after screenshots. | review |
 | P-3 | Every task is on BOARD.md with one owner, its rules and a done-checklist. | review |
 | P-4 | Every hand-off is signed in SIGNOFF.md. A task is Done only with all sign-offs and the owner's confirmation. | auditor |

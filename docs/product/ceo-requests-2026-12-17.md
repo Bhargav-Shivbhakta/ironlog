@@ -57,3 +57,10 @@ Recorded from the CEO's messages. These are requirements, not ideas to weigh. Ea
 ## Privacy clean-up (CEO, 2026-12-17: "yes please")
 - Move every remaining personal value out of the public repo into private Firestore data.
 - Then erase the old personal data from the repo history (one approved history rewrite and force push, as an exception to the no-force-push rule).
+
+## Features that make no sense (CEO, 2026-12-17)
+- "Never lose a feature" still holds, but if a feature makes no sense, explain it and ask the CEO; he may remove it (RULES P-1 updated).
+
+## Diet: protein rule and compliance (CEO, 2026-12-17)
+- The person chooses their protein rule in setup (for example 1.6 g/kg standard, 1.8–2.2 g/kg for muscle gain), with a clear warning on each choice.
+- The app must comply with every applicable rule, regulation and required warning for health, diet and fitness apps in each launch country, and show those warnings where they apply.
