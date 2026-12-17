@@ -1,0 +1,14 @@
+INTEGRATION ROUND 3 BRIEF (Home Hub). Repo /home/claude/ironlog (PUBLIC; no personal data). NODE_PATH=$(npm root -g).
+Read: features/integration/README.md, contract.js, hub.js, lazy.js; core-brief at /home/claude/work/core-brief.txt; docs/MEMORY.md sections "Integration round 3 inbox" and "Lead answers to Notes"; data/kinds.js; core/bus catalogue; engines/notify/README.md.
+Do, with tests for each:
+1. Bus catalogue: add invite.changed, occasions.changed, focus.requested, notes.changed, lists.reset, day.shapeChanged.
+2. Kinds: listItems, healthInbox, a circle list-task kind; circles/{cid}/lists/{id} path; firestore.rules and test/rules entries for each (rules tests cannot run here; write them anyway).
+3. Circle port {write, read, watch} used by Notes (features/notes) and Training circles.
+4. Adapters for Skin and Pledge (read their features/*/README.md Provides/Needs).
+5. Every app sends notices through engines/notify (no direct Notification calls); list any app that still does.
+6. Align To-Do adapter names to functions/ names; Notes and To-Do share the notes.*/todo.* AI task names: write the six notes.* AI task schemas from engines/notes/ai.js into functions/README.md as the server contract (server builder implements).
+7. Training: pass sharing, health, dietMenus to createModel; call registerTrainingRules at hub start.
+8. Diet: add water.add to the diet needs list, ports.people to dietPorts().
+9. Water: door wiring (real store, call, members, place).
+10. Fix engines/notify/channels.js toISOString (core/structure.test.js rule) using engines/time.
+Do NOT edit core/router/routes.js or features/integration/lazy.js boot paths (the speed builder owns them now; put asks under Questions). Run journeys.js and the full node test suite at the end. Do not commit. Short honest report with Questions.
