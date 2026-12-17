@@ -1,0 +1,47 @@
+[
+ {
+  "name": "W Wide: readiness line opens the check-in",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .rline"
+   },
+   {
+    "expect": "Check in"
+   }
+  ]
+ },
+ {
+  "name": "W Wide: list on the left, logger on the right",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "expect": ".widget[data-type=\"training\"] .wide-l"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] .wide-r .setrow.cur"
+   },
+   {
+    "click": ".widget[data-type=\"training\"] .wide-r .setrow.cur .tick"
+   },
+   {
+    "expect": "set 1 logged"
+   }
+  ]
+ },
+ {
+  "name": "W Wide: \u22ef is there",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "expect": "Preview the workout"
+   }
+  ]
+ }
+]

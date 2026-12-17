@@ -1,0 +1,164 @@
+// The Water engine on the store and the bus. One `water` record a day (kind water, id = the date: drinks, the day's plan, its goal and total),
+// two fixed `waterPlan` records (`settings`, `template`). A change copies the state, runs a pure function from the sibling files, writes only
+// the records that differ, then emits water.logged. Reads of the partner's day go through the store (its permit decides what is shared).
+import { DEFAULTS, NEUTRAL_GOAL, RULES } from './config.js';
+import { addDays } from '../time/civil.js';
+import { total, goalFor, streak, series, stats, hourPattern, sipsOf } from './totals.js';
+import { fmt } from './units.js';
+import { pace } from './pace.js';
+import * as P from './plan.js';
+import * as S from './sips.js';
+import { due, snoozeNext } from './reminders.js';
+import { shared } from './partner.js';
+import { bonusFor } from './weather-goal.js';
+import { applyImport } from './health-import.js';
+import { modeOf, MODES, AUTOMATIONS, followShape, replanProposal, goalProposal } from './automations.js';
+import { createWeatherClient, createHealthClient, fail } from './adapters.js';
+
+const SETTING_KEYS = ['goal', 'unit', 'ncup', 'cup', 'nbottle', 'bottle', 'nthird', 'third', 'start', 'end', 'rem', 'match', 'notif', 'snooze', 'every', 'repeat', 'pace', 'weatherGoal', 'healthImport', 'auto'];
+const clone = (x) => JSON.parse(JSON.stringify(x));
+
+// deps: {store, bus, today: () => 'YYYY-MM-DD', nowMin: () => minutes since midnight, personalGoal?: () => ml | null, partnerUid?, ids?, call?: (name, payload) => Promise (the server adapters), place?: () => {lat, lon, tz} | null}
+export function createWater({ store, bus, today, nowMin, personalGoal = () => null, partnerUid = null, ids = null, call = null, place = () => null, weatherClient = null, healthClient = null }) {
+  let w = null, seq = 0; const snoozed = {}, status = { weather: null, health: null };
+  const weatherC = weatherClient || createWeatherClient({ call, enabled: () => !!(w && w.weatherGoal) }), healthC = healthClient || createHealthClient({ call, enabled: () => !!(w && w.healthImport) });
+  const newId = ids || (() => 's' + Date.now().toString(36) + (seq++).toString(36));
+  const ctx = () => ({ today: today(), now: nowMin(), id: newId });
+  const emit = (type, data) => bus && bus.emit(type, data);
+  const pend = { weather: null, workoutMin: 0, dismissed: new Set(), applied: [] };
+  if (bus && bus.on) bus.on('workout.finished', (e) => { if (e.data && e.data.date === today()) { pend.workoutMin += Math.round((e.data.durationSec || 0) / 60); pend.dismissed.delete('goal'); } });
+  if (bus && bus.on) bus.on('day.shapeChanged', (e) => { if (e.data && e.data.wake && e.data.sleep) api.followDay(e.data).catch(() => {}); });
+  const mine = () => { if (!w) throw new Error('Water: call load() first'); return w; };
+
+  async function load() {
+    const t = today(), from = addDays(t, -RULES.windowDays);
+    const [set, tpl, days] = await Promise.all([store.get({ kind: 'waterPlan', id: 'settings' }), store.get({ kind: 'waterPlan', id: 'template' }), store.query('water', [['date', '>=', from]])]);
+    const s = set || {}, next = { ...DEFAULTS };
+    for (const k of SETTING_KEYS) if (s[k] !== undefined && s[k] !== null) next[k] = s[k];
+    const pg = personalGoal(); next.goal = Number(s.goal) > 0 ? Number(s.goal) : (Number(pg) > 0 ? Number(pg) : NEUTRAL_GOAL);
+    next.unit = next.unit === 'oz' ? 'oz' : 'ml'; next.bonus = 0; next.bonusDate = null; next.sips = {}; next.log = {}; next.plans = {}; next.goals = {}; next.sync = {};
+    next.template = tpl && Array.isArray(tpl.items) ? tpl.items : [];
+    for (const r of days) { next.sips[r.date] = Array.isArray(r.sips) ? r.sips : []; next.log[r.date] = next.sips[r.date].map((x) => x.ml); if (Array.isArray(r.plan)) next.plans[r.date] = r.plan; if (r.goalMl > 0) next.goals[r.date] = r.goalMl; if (r.date === t && r.bonusMl > 0) { next.bonus = r.bonusMl; next.bonusDate = t; } }
+    w = next; return w;
+  }
+  const dayRecord = (n, d) => ({ date: d, sips: n.sips[d] || [], plan: Array.isArray(n.plans[d]) ? n.plans[d] : null, goalMl: n.goals[d] || null, bonusMl: n.bonusDate === d ? n.bonus : 0, totalMl: total(n, d) });
+  // run fn on a copy; write what differs; keep the copy
+  async function change(fn) {
+    const before = mine(), n = clone(before), res = fn(n, ctx());
+    if (res === false) return null;
+    const dates = new Set([...Object.keys(n.sips), ...Object.keys(n.plans), ...Object.keys(n.goals), ...Object.keys(before.sips), ...Object.keys(before.plans)]);
+    for (const d of dates) { const a = JSON.stringify(dayRecord(before, d)), b = JSON.stringify(dayRecord(n, d)); if (a !== b) await store.create('water', dayRecord(n, d), { id: d }); }
+    if (SETTING_KEYS.some((k) => JSON.stringify(before[k]) !== JSON.stringify(n[k]))) await store.create('waterPlan', Object.fromEntries(SETTING_KEYS.map((k) => [k, n[k]])), { id: 'settings' });
+    if (JSON.stringify(before.template) !== JSON.stringify(n.template)) await store.create('waterPlan', { items: n.template }, { id: 'template' });
+    w = n; return res;
+  }
+  const goalNow = () => { const x = mine(), t = today(); if (!x.weatherGoal && !pend.workoutMin) return null; const hot = pend.weather && pend.weather.date === t ? pend.weather : {};
+    const b = bonusFor({ tempMaxC: hot.tempMaxC, humidityPct: hot.humidityPct, workoutMin: pend.workoutMin }); return goalProposal(x, b, hot.tempMaxC >= 30 ? 'Hot day' : 'You trained'); };
+  const setBonus = (bonus) => change((n, t) => { n.bonus = bonus; n.bonusDate = t.today; n.goals[t.today] = n.goal + bonus; });
+  async function applyAuto(id, text, fn) { const snap = clone(mine()); const r = await change((n, t) => { fn(n, t); }); if (r === false) return null; pend.applied.push({ id, text, snap }); return { id, text }; }
+  const logged = (d) => emit('water.logged', { date: d, ml: 0, totalMl: total(w, d) });
+
+  const api = {
+    load, state: mine, ctx,
+    // reads
+    total: (d = today()) => total(mine(), d), goal: (d = today()) => goalFor(mine(), d, today()),
+    streak: () => streak(mine(), today()), series: (n = 30, end) => series(mine(), today(), n, end), stats,
+    pattern: (days = 7) => hourPattern(mine(), Array.from({ length: days }, (_, i) => addDays(today(), -i))),
+    pace: (o = {}) => { const t = today(), x = mine(); return pace(x, { total: total(x, t), goal: goalFor(x, t, t), now: nowMin(), isToday: true, paceOn: x.pace !== false, ...o }); },
+    plan: (d = today()) => P.planList(mine(), d, ctx()).slice().sort((a, b) => a.time - b.time).map((p) => ({ ...p, ...P.status(mine(), p, d, ctx()) })),
+    next: (d = today()) => P.next(mine(), d, ctx()), sips: (d = today()) => sipsOf(mine(), d),
+    due: () => due(mine(), ctx(), snoozed),
+    // writes
+    async add(ml, o = {}) {
+      const d = o.date || today(), t = ctx(); let r = null;
+      await change((n) => { const before = total(n, d); r = S.addSip(n, d, ml, o.at === undefined ? (d === t.today ? t.now : null) : o.at, o.plan, o.src, t); r.reached = S.reached(n, d, t, before); });
+      logged(d); return r;
+    },
+    async drinkPlanned(id, o = {}) {      // "Drank it": the rest of that planned drink, at the planned time or now
+      const d = today(), t = ctx(); let r = null;
+      await change((n) => { const p = P.planList(n, d, t).find((z) => z.id === id); if (!p || P.status(n, p, d, t).s === 'done') return false;
+        const rest = Math.max(RULES.minDrinkMl, p.ml - P.fill(n, p, d)), before = total(n, d); r = S.addSip(n, d, rest, o.atPlanned ? p.time : t.now, p.id, 'plan', t); r.reached = S.reached(n, d, t, before); });
+      delete snoozed[id]; if (r) logged(d); return r;
+    },
+    async untick(id) {
+      const d = today(); let gone = [];
+      await change((n, t) => { const ids = sipsOf(n, d).filter((s) => s.plan === id).map((s) => s.id); if (!ids.length) return false; gone = S.removeSips(n, d, ids, t); });
+      if (gone.length) logged(d); return gone;
+    },
+    async remove(idList, d = today()) { let gone = []; await change((n, t) => { gone = S.removeSips(n, d, idList, t); }); logged(d); return gone; },
+    async restore(gone, d = today()) { await change((n, t) => { S.restoreSips(n, d, gone, t); }); logged(d); },
+    async undoLast(d = today()) { const l = sipsOf(mine(), d); if (!l.length) return null; return (await api.remove([l[l.length - 1].id], d))[0]; },
+    async setDayTotal(d, ml) { await change((n, t) => { S.setTotal(n, d, ml, t); n.goals[t.today] = n.goal; }); logged(d); },
+    async snooze() { const p = P.next(mine(), today(), ctx()); if (!p) return null; let to = 0; await change((n, t) => { to = snoozeNext(P.planList(n, t.today, t).find((z) => z.id === p.id), n); P.remember(n, t); }); return { id: p.id, time: to }; },
+    async skip(id) {
+      const p = id ? P.planList(mine(), today(), ctx()).find((z) => z.id === id) : P.next(mine(), today(), ctx()); if (!p) return null;
+      await change((n, t) => { const q = P.planList(n, t.today, t).find((z) => z.id === p.id); q.skipped = !q.skipped; P.remember(n, t); }); return { id: p.id, time: p.time, skipped: !p.skipped };
+    },
+    async autoPlan() { const before = clone(P.planList(mine(), today(), ctx())); let r = null; await change((n, t) => { r = P.autoPlan(n, t); if (!r) return false; }); return r ? { ...r, before } : null; },
+    async setPlan(list) { await change((n, t) => { n.plans[t.today] = list; P.remember(n, t); }); },
+    async addPlan(time, ml) { let p = null; await change((n, t) => { p = P.addPlanned(n, time, ml, t); }); return p; },
+    async removePlan(id) { let r = null; await change((n, t) => { r = P.removePlanned(n, id, t); if (!r) return false; }); return r; },
+    async restorePlan(p, i) { await change((n, t) => { P.planList(n, t.today, t); (n.plans[t.today] = n.plans[t.today] || []).splice(i, 0, p); P.remember(n, t); }); },
+    async set(patch) { await change((n) => { for (const k of Object.keys(patch)) if (SETTING_KEYS.includes(k)) n[k] = patch[k]; n.unit = n.unit === 'oz' ? 'oz' : 'ml'; n.goal = Math.max(RULES.goalMin, Math.min(RULES.goalMax, Math.round(Number(n.goal) || NEUTRAL_GOAL))); }); },
+    // undo of any change: the whole state before it, written back (the mockup's Undo restores everything)
+    snapshot: () => clone(mine()),
+    async revert(snap) { await change((n) => { for (const k of ['sips', 'plans', 'goals', 'log', 'template', 'bonus', 'bonusDate', ...SETTING_KEYS]) n[k] = clone(snap[k]); }); emit('water.logged', { date: today(), ml: 0, totalMl: total(w, today()) }); },
+    snoozeReminder: (id, minutes) => { snoozed[id] = ctx().now + minutes; },
+    // the partner's day (read through the store: nothing comes back if it is not shared); null = not shared
+    async partnerDay(d = today()) {
+      if (!partnerUid) return null;
+      const r = await store.get({ kind: 'water', id: d, owner: partnerUid }, { owner: partnerUid, source: 'server' }).catch(() => null);
+      return r ? { ml: Number(r.totalMl) || 0, goal: Number(r.goalMl) || 0 } : null;
+    },
+    async sharedToday() { const t = today(), x = mine(); return shared({ ml: total(x, t), goal: goalFor(x, t, t) }, await api.partnerDay(t)); },
+    // ---- automations (AUT-041, AUT-042): each has a mode; Ask lists a proposal, Do applies it and offers one Undo ----
+    modes: () => Object.fromEntries(Object.keys(AUTOMATIONS).map((k) => [k, modeOf(mine(), k)])),
+    async setMode(rule, mode) { if (!AUTOMATIONS[rule] || !MODES.includes(mode)) return; await change((n) => { n.auto = { ...(n.auto || {}), [rule]: mode }; }); },
+    async followDay(shape) { const m = modeOf(mine(), 'follow'), f = followShape(mine(), shape); if (!f || m === 'off') return null; pend.follow = { ...f, shape };
+      if (m === 'ask') return { proposed: true, text: f.text }; return applyAuto('follow', f.text, (n, t) => { n.start = f.start; n.end = f.end; P.autoPlan(n, t); }); },
+    proposals() {        // what Ask mode shows, computed now: [{id, text}]
+      const x = mine(), c = ctx(), out = [];
+      if (modeOf(x, 'follow') === 'ask' && pend.follow && followShape(x, pend.follow.shape)) out.push({ id: 'follow', text: pend.follow.text });
+      if (modeOf(x, 'replan') === 'ask') { const r = replanProposal(x, c); if (r) out.push({ id: 'replan', text: r.text }); }
+      if (modeOf(x, 'goal') === 'ask') { const g = goalNow(); if (g) out.push({ id: 'goal', text: g.text }); }
+      return out.filter((o) => !pend.dismissed.has(o.id));
+    },
+    async evaluate() {   // run the Do rules now; returns [{id, text}] applied (the caller shows one toast with Undo: engine.undoAuto())
+      const x = mine(), c = ctx(), done = [];
+      if (modeOf(x, 'replan') === 'do') { const r = replanProposal(x, c); if (r) done.push(await applyAuto('replan', r.text, (n, t) => { P.autoPlan(n, t); })); }
+      if (modeOf(x, 'goal') === 'do') { const g = goalNow(); if (g) done.push(await applyAuto('goal', 'Hot day: ' + fmt(x, g.bonus) + ' more water today', (n, t) => { n.bonus = g.bonus; n.bonusDate = t.today; n.goals[t.today] = n.goal + g.bonus; })); }
+      return done.filter(Boolean);
+    },
+    async accept(id) {   // Ask mode: the person said yes
+      const c = ctx(), x = mine();
+      if (id === 'follow' && pend.follow) { const f = followShape(x, pend.follow.shape); if (f) return applyAuto('follow', f.text, (n, t) => { n.start = f.start; n.end = f.end; P.autoPlan(n, t); }); }
+      if (id === 'replan') { const r = replanProposal(x, c); if (r) return applyAuto('replan', r.text, (n, t) => { P.autoPlan(n, t); }); }
+      if (id === 'goal') { const g = goalNow(); if (g) return applyAuto('goal', 'Goal raised by ' + fmt(x, g.bonus), (n, t) => { n.bonus = g.bonus; n.bonusDate = t.today; n.goals[t.today] = n.goal + g.bonus; }); }
+      return null;
+    },
+    dismiss: (id) => { pend.dismissed.add(id); },        // "Not today"
+    async undoAuto() { const a = pend.applied.pop(); if (!a) return false; await api.revert(a.snap); return true; },   // the one Undo of the last automatic change
+    // the two outside services: complete on the client, off until their setting is on and the server has its key (README "Server contract")
+    status: () => ({ ...status }),
+    async applyWeather(o = {}) {         // fetch today's weather; the goal rule (mode Do / Ask / Off) decides what happens; {force: true} = the person asked now, so apply
+      const t = today(), p = o.place || place();
+      if (!w.weatherGoal) return (status.weather = fail('off'));
+      if (pend.weather && pend.weather.date === t && !o.force) return status.weather;
+      const r = await weatherC.forecast({ lat: p && p.lat, lon: p && p.lon, date: t, tz: p && p.tz });
+      if (!r.ok) return (status.weather = r);
+      pend.weather = r; const bonus = bonusFor({ ...r, workoutMin: pend.workoutMin });
+      status.weather = { ok: true, bonus, tempMaxC: r.tempMaxC, humidityPct: r.humidityPct, why: bonus ? `Hot day: +${bonus} ml` : 'No change today' };
+      if (o.force) { await setBonus(bonus); return status.weather; }
+      await api.evaluate(); return status.weather;
+    },
+    async importHealth() {
+      if (!w.healthImport) return (status.health = fail('off'));
+      const r = await healthC.read({ days: RULES.importDays });
+      if (!r.ok) return (status.health = r);
+      const days = []; await change((n, t) => { days.push(...applyImport(n, r.days, t)); if (!days.length) return false; });
+      for (const d of days) logged(d);
+      return (status.health = { ok: true, source: r.source, days: days.length, totalMl: days.reduce((a, d) => a + total(w, d), 0) });
+    },
+  };
+  return api;
+}

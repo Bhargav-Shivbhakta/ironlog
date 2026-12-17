@@ -1,0 +1,302 @@
+[
+ {
+  "name": "Fair share: see the split (More, Fair share)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.fair.open\"]"
+   },
+   {
+    "expect": "Last 4 weeks"
+   },
+   {
+    "expect": "Rotation"
+   }
+  ]
+ },
+ {
+  "name": "Fair share: either person can hide it (More, Fair share, Hide)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.fair.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"c.fair.hide|1\"]"
+   },
+   {
+    "expect": "hidden for you"
+   }
+  ]
+ },
+ {
+  "name": "Fair share: show it again",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.fair.open\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"c.fair.hide|1\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"c.fair.hide|0\"]"
+   },
+   {
+    "expect": "Last 4 weeks"
+   }
+  ]
+ },
+ {
+  "name": "Rotation: suggest fair rotation (needs the others to agree)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.fair.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"c.rot.propose\"]"
+   },
+   {
+    "expect": "It starts when everyone agrees"
+   },
+   {
+    "expect": "Not yet"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Reminders: switch off the reminder before due",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.rem.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"c.rem|before.on~0\"]"
+   },
+   {
+    "expect": "After it is due"
+   }
+  ]
+ },
+ {
+  "name": "Reminders: change to remind 1 h before",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.rem.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"c.rem|before.minutes~60\"]"
+   },
+   {
+    "expect": "Quiet hours"
+   }
+  ]
+ },
+ {
+  "name": "Automations: change a rule to Ask me",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.am.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"c.am|AUT-052~ask\"]"
+   },
+   {
+    "expect": "Rules"
+   }
+  ]
+ },
+ {
+  "name": "Insights: see the three cards and open Why?",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.ins.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"c.why|C1\"]"
+   },
+   {
+    "expect": "Effort by week"
+   }
+  ]
+ },
+ {
+  "name": "Add a chore (More, Add a chore, name, Add chore)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.add.open\"]"
+   },
+   {
+    "type": [
+     "#ad-n",
+     "Sweep the porch"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"c.add.save\"]"
+   },
+   {
+    "expect": "Sweep the porch added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Edit a chore (tap it, Edit, change the name, Save changes)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .rowbtn"
+   },
+   {
+    "click": ".sheet [data-act^=\"c.edit.open|\"]"
+   },
+   {
+    "type": [
+     "#ad-n",
+     "Defrost the big fridge"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"c.add.save\"]"
+   },
+   {
+    "expect": "saved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Delete a chore, then Undo (tap it, Delete, Undo)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .rowbtn"
+   },
+   {
+    "click": ".sheet [data-act^=\"c.del|\"]"
+   },
+   {
+    "expect": "deleted"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Pause chores for a trip (More, Pause, dates, Pause)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.hold.open\"]"
+   },
+   {
+    "fill": [
+     "#hd-f",
+     "2026-12-20"
+    ]
+   },
+   {
+    "fill": [
+     "#hd-t",
+     "2026-12-27"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"c.hold.save\"]"
+   },
+   {
+    "expect": "Chores paused"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Merge the old lists (More, Merge old lists, Merge)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.merge.open\"]"
+   },
+   {
+    "expect": "Your older Schedule list"
+   },
+   {
+    "click": ".sheet [data-act=\"c.merge.go\"]"
+   },
+   {
+    "expect": "Lists merged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

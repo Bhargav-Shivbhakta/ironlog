@@ -1,0 +1,28 @@
+[
+ {
+  "name": "S: see what is left today, with the first thing marked (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "left today"
+   }
+  ]
+ },
+ {
+  "name": "S: tick a task (Done)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) [data-act^=\"td.tick|\"]:not(.blocked)"
+   },
+   {
+    "expect": ".toast:has-text(\"Done\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

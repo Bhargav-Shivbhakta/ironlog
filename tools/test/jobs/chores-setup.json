@@ -1,0 +1,71 @@
+[
+ {
+  "name": "Setup: first run, pick your rooms, tick the kitchen, add the chores",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.setup.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"c.rm|kitchen\"]"
+   },
+   {
+    "expect": "Add "
+   },
+   {
+    "click": ".sheet [data-act=\"c.setup.save\"]"
+   },
+   {
+    "expect": "chores added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Setup: the chores appear as soon as a room is ticked",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.setup.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"c.rm|bathroom\"]"
+   },
+   {
+    "expect": "Clean the toilet"
+   },
+   {
+    "expect": "Bathroom"
+   }
+  ]
+ },
+ {
+  "name": "Setup: add a chore by hand (First run, Add a chore, name, Add chore)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.add.open\"]"
+   },
+   {
+    "type": [
+     "#ad-n",
+     "Sweep the porch"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"c.add.save\"]"
+   },
+   {
+    "expect": "Sweep the porch added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

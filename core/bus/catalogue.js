@@ -89,6 +89,18 @@ ai.failed: task, reason
 command.ran: name, ok
 voice.heard:
 automation.ran: ruleId, ref
+automation.proposed: ruleId, proposalId
+automation.undone: runId
+automation.modeChanged: ruleId, mode
+bill.due: billId
+occasion.upcoming: id
+block.missed: date, blockId
+day.shapeChanged: date, wake, sleep
+mealPlan.changed: from, to
+chore.cantDo: ref, reason
+chore.assigned: choreId, to
+task.cantDo:
+budget.foodLimitChanged: limit
 `;
 
 // Events every late listener receives once with the current value (5.3 rule 7).

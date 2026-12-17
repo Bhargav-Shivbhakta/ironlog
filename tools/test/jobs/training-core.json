@@ -1,0 +1,922 @@
+[
+ {
+  "name": "1 See today's workout and whether it is logged",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] .setrow"
+   }
+  ]
+ },
+ {
+  "name": "2 See readiness and its reasons",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .cichip",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]",
+    "setup": true
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "click": ".widget[data-type=\"training\"] .rchip"
+   },
+   {
+    "expect": "Why"
+   },
+   {
+    "expect": "Sleep"
+   }
+  ]
+ },
+ {
+  "name": "3 Preview the whole workout",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "expect": "Tap an exercise to go to it"
+   },
+   {
+    "expect": "Overhead press"
+   }
+  ]
+ },
+ {
+  "name": "4 Swap today for another day",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|swap\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"t.swap|\"]"
+   },
+   {
+    "expect": "Today is now"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "4 Take a rest day",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|swap\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.restday\"]"
+   },
+   {
+    "expect": "rest day"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "4 Back to the plan after a swap",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|swap\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.restday\"]",
+    "setup": true
+   },
+   {
+    "expect": "rest day"
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.plan\"]"
+   },
+   {
+    "expect": "Back to the plan"
+   }
+  ]
+ },
+ {
+  "name": "5 Daily check-in, filled in from yesterday, then Save",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .cichip"
+   },
+   {
+    "expect": "Filled in from yesterday"
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]"
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "6 See today's goals",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .cichip",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]",
+    "setup": true
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "click": ".widget[data-type=\"training\"] .rchip"
+   },
+   {
+    "expect": "Today's goals"
+   },
+   {
+    "expect": "Protein"
+   }
+  ]
+ },
+ {
+  "name": "7 See own and partner's streak",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .cichip",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]",
+    "setup": true
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "click": ".widget[data-type=\"training\"] .rchip"
+   },
+   {
+    "expect": "Streaks"
+   },
+   {
+    "expect": "Sam"
+   }
+  ]
+ },
+ {
+  "name": "8 Log a set",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .setrow.cur .tick"
+   },
+   {
+    "expect": "set 1 logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "9 Log effort for the set",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .setrow.cur .tick"
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.eff|Good\"]"
+   },
+   {
+    "expect": "good"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "10 See last time and set dots",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": ".widget[data-type=\"training\"] .dots"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] .exname small"
+   }
+  ]
+ },
+ {
+  "name": "11 Add a set, take it away",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.addset\"]"
+   },
+   {
+    "expect": "Set 5 added"
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.rmset\"]"
+   },
+   {
+    "expect": "Set 5 removed"
+   }
+  ]
+ },
+ {
+  "name": "12 Next exercise",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.go|1\"]"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] .exname[aria-label^=\"Overhead press\"]"
+   }
+  ]
+ },
+ {
+  "name": "13 Save with sets missing: warning, Save anyway, finished sheet",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .setrow.cur .tick",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.save\"]"
+   },
+   {
+    "expect": "Save now?"
+   },
+   {
+    "click": ".sheet [data-act=\"t.save.force\"]"
+   },
+   {
+    "expect": "Next time"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "14 Switch an exercise to lb",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "click": ".sheet [data-act=\"t.unit|lb\"]"
+   },
+   {
+    "expect": "in lb"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "15 New best on a set",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     ".widget[data-type=\"training\"] .setrow.cur input[data-chg^=\"w|\"]",
+     "200"
+    ]
+   },
+   {
+    "click": ".widget[data-type=\"training\"] .setrow.cur .tick"
+   },
+   {
+    "expect": "New best"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "15 Start, finish and see the summary with next-time tips",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .setrow.cur .tick",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.save\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.save.force\"]"
+   },
+   {
+    "expect": "Push day done"
+   },
+   {
+    "expect": "Next time"
+   }
+  ]
+ },
+ {
+  "name": "16 Rest timer starts, +15 s",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .setrow.cur .tick"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] .rest [data-rest]"
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.rest.add\"]"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] [data-rest]"
+   }
+  ]
+ },
+ {
+  "name": "16 Rest timer: skip",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .setrow.cur .tick",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.rest.skip\"]"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] [data-act=\"t.addset\"]"
+   }
+  ]
+ },
+ {
+  "name": "17 Plate calculator",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|plates\"]"
+   },
+   {
+    "expect": "Each side"
+   },
+   {
+    "expect": "bar 20 kg"
+   }
+  ]
+ },
+ {
+  "name": "18 Skip an exercise",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.skip\"]"
+   },
+   {
+    "expect": "skipped today"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "18 Remove an exercise for today",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "click": ".sheet [data-act=\"t.remove\"]"
+   },
+   {
+    "expect": "removed for today"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "19 Add a custom exercise for today",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|add\"]"
+   },
+   {
+    "type": [
+     "#ad-n",
+     "Lateral raise"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"t.add.save\"]"
+   },
+   {
+    "expect": "added to today"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "20 Warm-up checklist",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .wl.warm"
+   },
+   {
+    "click": ".sheet [data-act=\"t.warm|0\"]"
+   },
+   {
+    "expect": "Warm-up 1 of"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "31 Change a target (steps)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .cichip",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]",
+    "setup": true
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "click": ".widget[data-type=\"training\"] .rchip"
+   },
+   {
+    "click": ".sheet [data-act=\"t.tg|Steps\"]"
+   },
+   {
+    "type": [
+     "#tg-v",
+     "12000"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"t.tg.save\"]"
+   },
+   {
+    "expect": "Steps target is now 12,000"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "30 Move the programme start date",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|start\"]"
+   },
+   {
+    "fill": [
+     "#st-d",
+     "2026-01-05"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"t.st.save\"]"
+   },
+   {
+    "expect": "Programme starts"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "61 Period plan after the check-in",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|checkin\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.seg|Night\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.period\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]"
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "70 Create a programme day (set-up, once)",
+  "taps": 6,
+  "daily": false,
+  "once": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|programme\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.pg.day|Saturday\"]"
+   },
+   {
+    "type": [
+     "#pd-n",
+     "Full body"
+    ]
+   },
+   {
+    "type": [
+     "#pd-e",
+     "Goblet squat"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"t.pg.exadd\"]"
+   },
+   {
+    "expect": "Goblet squat"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|programme\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.pg.save\"]"
+   },
+   {
+    "expect": "saved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "21 Log cardio, filled in from last time",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|cardio\"]"
+   },
+   {
+    "expect": "About"
+   },
+   {
+    "click": ".sheet [data-act=\"t.cd.save\"]"
+   },
+   {
+    "expect": "saved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "21 Remove a cardio session logged today",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|cardio\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.cd.save\"]",
+    "setup": true
+   },
+   {
+    "expect": "saved"
+   },
+   {
+    "wait": 9000
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|cardio\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.cd.rm|0\"]"
+   },
+   {
+    "expect": "removed"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "22 Guided session opens",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|guided\"]"
+   },
+   {
+    "expect": "Log set 1"
+   },
+   {
+    "expect": "Exercise 1 of 5"
+   }
+  ]
+ },
+ {
+  "name": "22 Log a set in the guided session",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|guided\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.fl.log\"]"
+   },
+   {
+    "expect": "logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "new Set type: warm-up",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .setrow.cur button.n"
+   },
+   {
+    "click": ".sheet [data-act=\"t.settype|warmup\"]"
+   },
+   {
+    "expect": "warm-up"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "new Set effort number (RPE)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .setrow.cur button.n"
+   },
+   {
+    "click": ".sheet [data-act=\"t.rpe|8\"]"
+   },
+   {
+    "expect": "RPE 8"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "new Superset with the next exercise",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "click": ".sheet input[data-act^=\"t.superset\"]"
+   },
+   {
+    "expect": "are a superset"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "new Next weights prefilled, with the reason",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "expect": "Next time"
+   },
+   {
+    "expect": "Keep"
+   }
+  ]
+ },
+ {
+  "name": "new Insights: plain advice",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|insights\"]"
+   },
+   {
+    "expect": "Strength"
+   },
+   {
+    "expect": "Why?"
+   }
+  ]
+ },
+ {
+  "name": "new Insights: numbers behind Why?",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|insights\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.why|strength\"]"
+   },
+   {
+    "expect": "Warm-up sets left out"
+   }
+  ]
+ },
+ {
+  "name": "new History and the merged volume chart, three views",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|history\"]"
+   },
+   {
+    "expect": "Volume"
+   },
+   {
+    "click": ".sheet [data-act=\"t.volview|2\"]"
+   },
+   {
+    "expect": ".sheet [role=radio][data-act=\"t.volview|2\"][aria-checked=\"true\"]"
+   }
+  ]
+ },
+ {
+  "name": "new Delete a past session",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|history\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"t.hist.del|\"]"
+   },
+   {
+    "expect": "deleted"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "new Undo the last set",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .setrow.cur .tick"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ }
+]

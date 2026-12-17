@@ -1,0 +1,110 @@
+[
+ {
+  "name": "M M: Check in, then Save",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|checkin\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]"
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M M: Start guided in one tap (after the check-in)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|checkin\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]",
+    "setup": true
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|guided\"]"
+   },
+   {
+    "expect": "Log set 1"
+   }
+  ]
+ },
+ {
+  "name": "M M: Log set in one tap",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|checkin\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]",
+    "setup": true
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|guided\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.fl.log\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"sheet.close\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.logset\"]"
+   },
+   {
+    "expect": "logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M M: Preview",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|workout\"]"
+   },
+   {
+    "expect": "Tap an exercise to go to it"
+   }
+  ]
+ },
+ {
+  "name": "M M: Goals from the ring",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .ringbtn"
+   },
+   {
+    "expect": "Today's goals"
+   }
+  ]
+ }
+]

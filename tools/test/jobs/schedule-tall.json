@@ -1,0 +1,76 @@
+[
+ {
+  "name": "Tall: 1 See the whole day, its meter, tasks and chores",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Deep work"
+   },
+   {
+    "expect": "Tasks"
+   },
+   {
+    "expect": "Chores"
+   }
+  ]
+ },
+ {
+  "name": "Tall: 2 Tick a block (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wbody-scroll .wl:not(.done):not(.ev) .tick"
+   },
+   {
+    "expect": "done"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: 3 Tick a task (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act^=\"s.lk.tick|tasks\"] >> nth=0"
+   },
+   {
+    "expect": "ticked in"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: 4 Step to tomorrow",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.v|1\"]"
+   },
+   {
+    "expect": "done"
+   }
+  ]
+ },
+ {
+  "name": "Tall: 5 Open Your day",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .sumline"
+   },
+   {
+    "expect": "Focus today"
+   }
+  ]
+ }
+]

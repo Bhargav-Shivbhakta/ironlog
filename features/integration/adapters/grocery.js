@@ -1,0 +1,39 @@
+// What Grocery provides (contract.js PROVIDES.grocery): the list, the pantry, allergen tags, the trip, and what Diet reads as stock.
+import { remaining, itemName } from '../../../engines/grocery/lines.js';
+
+export function createGroceryAdapter(h) {
+  const G = () => h.engine('grocery');
+  const week = async () => (await (await G()).settings()).activeWeek;
+  const norm = (s) => String(s || '').trim().toLowerCase();
+  return {
+    // the stock as Diet reads and writes it (the live `{products, inventory, ...}` shape; what Diet writes back becomes stock moves)
+    async dietInventory() { return (await G()).dietInventory(); },
+    async listed() { const g = await G(), w = await week(), p = await g.products(); return (await g.linesOf(w)).filter((x) => remaining(x) > 0).map((x) => itemName(x, p)); },
+    // add lines by name (Diet's AUT-031/033 "add to list"): matched to a product by name, else a loose item. token = the line ids, to take them off again
+    async addLines(lines) {
+      const g = await G(), p = await g.products(), ids = [];
+      for (const l of lines) { const prod = p.find((x) => norm(x.name) === norm(l.name) || (l.productId && x.id === l.productId)); const r = await g.addLine(prod ? { productId: prod.id, qty: l.qty || 1 } : { name: l.name, qty: l.qty || 1 }); if (r && r.line) ids.push(r.line.id); }
+      return ids;
+    },
+    async removeLines(token) { const g = await G(); for (const id of token || []) await g.removeLine(id); },
+    // the meal plan builds the list: needs [{productId, name, qty, unit}] -> rows to add (stock and what is already listed taken off); apply returns {undo}
+    async fromPlan(needs) { return (await G()).fromPlan(needs); },
+    async addPlan(rows) { const r = await (await G()).addPlan(rows); return { count: rows.length, undo: r.undo, msg: r.msg }; },
+    async pantry() { return (await G()).pantryMap(); },
+    async pantryNames(ids) { const p = await (await G()).products(); return (ids || []).map((id) => (p.find((x) => x.id === id) || {}).name).filter(Boolean); },
+    async products() { return (await G()).products(); },
+    // allergen tags on a product (the household's pantry); Diet reads them through its `groceryProductId` link
+    async tagAllergens(productId, { allergens, mayContain, source = 'label' }) {
+      const g = await G(), prev = await g.product(productId); if (!prev) return { ok: false };
+      await g.saveProduct({ ...prev, allergens: allergens || prev.allergens || [], mayContain: mayContain || prev.mayContain || [], allergenSource: source });
+      return { ok: true, undo: async () => { await g.saveProduct(prev); } };
+    },
+    async taggedProducts() { return (await (await G()).products()).map((p) => ({ id: p.id, name: p.name, allergens: p.allergens || [], mayContain: p.mayContain || [], source: p.allergenSource || null })); },
+    // the week's planned cost (Budget's food limit counts it)
+    async plannedCost() { const g = await G(), w = await week(), p = await g.products(); return Math.round((await g.linesOf(w)).reduce((s, x) => s + remaining(x) * ((p.find((q) => q.id === x.productId) || {}).price || x.price || 0), 0) * 100) / 100; },
+    async trip() { const g = await G(), w = await week(), p = await g.products(), by = {}; for (const x of await g.linesOf(w)) { if (remaining(x) <= 0) continue; const pr = p.find((q) => q.id === x.productId), st = (pr && pr.store) || x.store || 'Other'; (by[st] = by[st] || []).push(itemName(x, p)); } return { id: 'trip:' + w, week: w, stores: Object.entries(by).map(([name, items]) => ({ name, items })), done: false }; },
+    async lowStock() { return (await G()).lowStock(); },
+    async addLow() { const r = await (await G()).addLow(); return { undo: r && r.undo }; },
+    async finishTrip() { const g = await G(), w = await week(); return g.finishTrip(w); },
+  };
+}

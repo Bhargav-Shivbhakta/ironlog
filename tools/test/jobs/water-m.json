@@ -1,0 +1,53 @@
+[
+ {
+  "name": "M: log a drink with a named button",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.add|250|Glass\"]"
+   },
+   {
+    "expect": "logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: log a custom amount (+, then Log)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.custom\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.clog\"]"
+   },
+   {
+    "expect": "logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: mark the planned drink drunk (Drank it)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act^=\"wt.plan|\"]"
+   },
+   {
+    "expect": "drink logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

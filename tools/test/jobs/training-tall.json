@@ -1,0 +1,50 @@
+[
+ {
+  "name": "T Tall: goal rings open the goals",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .goal"
+   },
+   {
+    "expect": "Today's goals"
+   }
+  ]
+ },
+ {
+  "name": "T Tall: logger and up-next list on the page",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "expect": ".widget[data-type=\"training\"] .goals"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] .setrow.cur"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] .streak"
+   },
+   {
+    "click": ".widget[data-type=\"training\"] .setrow.cur .tick"
+   },
+   {
+    "expect": "set 1 logged"
+   }
+  ]
+ },
+ {
+  "name": "T Tall: jump to an exercise in the list",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .jump.xr-on"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] .exname[aria-label^=\"Overhead press\"]"
+   }
+  ]
+ }
+]

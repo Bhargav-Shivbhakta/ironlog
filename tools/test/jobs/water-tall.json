@@ -1,0 +1,152 @@
+[
+ {
+  "name": "Tall: log a drink with a named button",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.add|250|Glass\"]"
+   },
+   {
+    "expect": "logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: log a custom amount (+, then Log)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.custom\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.clog\"]"
+   },
+   {
+    "expect": "logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: mark the planned drink drunk (Drank it)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act^=\"wt.plan|\"]"
+   },
+   {
+    "expect": "drink logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: tick a planned drink in the list",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act^=\"wt.ptick|\"]:not([aria-pressed=\"true\"])"
+   },
+   {
+    "expect": "drink logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: untick a drunk drink",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act^=\"wt.ptick|\"][aria-pressed=\"true\"]"
+   },
+   {
+    "expect": "unticked"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: plan a drink (Plan a drink, Add to plan)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.planopen\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.addplan\"]"
+   },
+   {
+    "expect": "Planned"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: snooze the next drink",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.snooze\"]"
+   },
+   {
+    "expect": "moved to"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: auto-plan",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.auto\"]"
+   },
+   {
+    "expect": "planned"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: reminders (bell)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.bell\"]"
+   },
+   {
+    "expect": "Reminders"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

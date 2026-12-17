@@ -1,0 +1,80 @@
+[
+ {
+  "name": "M: 1 See now and next with the day meter",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Deep work"
+   },
+   {
+    "expect": "done"
+   }
+  ]
+ },
+ {
+  "name": "M: 2 Tick a block (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wl:not(.done) .tick"
+   },
+   {
+    "expect": "done"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: 3 Undo from the toast",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wl:not(.done) .tick",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "M: 4 Open a block and see what is linked",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wl.now .rowbtn"
+   },
+   {
+    "expect": "Tasks"
+   }
+  ]
+ },
+ {
+  "name": "M: 5 Move the block 15 minutes (tap it, tap +15 min)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wl.now .rowbtn"
+   },
+   {
+    "click": ".sheet [data-act^=\"s.mv|\"]"
+   },
+   {
+    "expect": "moved to"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

@@ -1,0 +1,485 @@
+[
+ {
+  "name": "L: see what is left today, with the first thing marked (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Do this first"
+   }
+  ]
+ },
+ {
+  "name": "L: tick a task (Done)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) [data-act^=\"td.tick|\"]:not(.blocked)"
+   },
+   {
+    "expect": ".toast:has-text(\"Done\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: undo a tick from the toast",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) [data-act^=\"td.tick|\"]:not(.blocked)"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "L: add a task by typing a day, time and priority (type, Return)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     ".widget[data-type=\"todo\"] [data-in=\"td.add|L\"]",
+     "Buy rice tomorrow 6pm !\n"
+    ]
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: move a task to tomorrow (menu, Tomorrow)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) [data-act^=\"td.rowmenu|\"]"
+   },
+   {
+    "click": ".menu [data-act^=\"td.move|\"][data-act$=\"|1\"]"
+   },
+   {
+    "expect": "Moved to tomorrow"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: move a task to a chosen day (menu, Pick a date, day)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) [data-act^=\"td.rowmenu|\"]"
+   },
+   {
+    "click": ".menu [data-act^=\"td.date|\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"td.dt.pick|3\"]"
+   },
+   {
+    "expect": "Moved to"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: give a task to the partner (menu, Give to)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) [data-act^=\"td.rowmenu|\"]"
+   },
+   {
+    "click": ".menu [data-act^=\"td.give|\"]"
+   },
+   {
+    "expect": "Given to"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: delete a task, with Undo (menu, Delete)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) [data-act^=\"td.rowmenu|\"]"
+   },
+   {
+    "click": ".menu [data-act^=\"td.del|\"]"
+   },
+   {
+    "expect": "Deleted"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: morning check, move every overdue task to today (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.digest|today\"]"
+   },
+   {
+    "expect": "to today"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: morning check, spread the overdue tasks over the week",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.digest|spread\"]"
+   },
+   {
+    "expect": "across the week"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: snooze a task one hour (menu, Snooze)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:has-text(\"Call the dentist\") [data-act^=\"td.rowmenu|\"]"
+   },
+   {
+    "click": ".menu [data-act^=\"td.snooze|\"]"
+   },
+   {
+    "expect": "Snoozed"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: can't do it, pick a choice (menu, Can't do it, choice)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) [data-act^=\"td.rowmenu|\"]"
+   },
+   {
+    "click": ".menu [data-act^=\"td.cant|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"td.cant.pick|\"]"
+   },
+   {
+    "expect": "Moved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: open a task and mark it done (task, Mark done)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) .tb"
+   },
+   {
+    "click": ".sheet [data-act=\"td.ts.done\"]"
+   },
+   {
+    "expect": ".toast:has-text(\"Done\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: set priority High in the task (task, High)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) .tb"
+   },
+   {
+    "click": ".sheet [data-act=\"td.ts.pri|3\"]"
+   },
+   {
+    "expect": ".sheet [data-act=\"td.ts.pri|3\"][aria-checked=\"true\"]"
+   }
+  ]
+ },
+ {
+  "name": "L: add a step in the task (task, type, Return)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) .tb"
+   },
+   {
+    "type": [
+     ".sheet [data-form=\"td.ts.subadd\"] input",
+     "Call first\n"
+    ]
+   },
+   {
+    "expect": "Call first"
+   }
+  ]
+ },
+ {
+  "name": "L: start a 25 minute focus on a task (task, Focus)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) .tb"
+   },
+   {
+    "click": ".sheet [data-act=\"td.ts.focus\"]"
+   },
+   {
+    "expect": "Focus 25 min"
+   }
+  ]
+ },
+ {
+  "name": "L: add a task with all details (More details, name, Add task)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.new|L\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-in=\"td.ts.n\"]",
+     "Order a cake"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"td.ts.add\"]"
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: switch to Upcoming (tab)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.view|L|upcoming\"]"
+   },
+   {
+    "expect": "Renew the parking permit"
+   }
+  ]
+ },
+ {
+  "name": "L: show only one list (filter, list)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.menu|filter|L\"]"
+   },
+   {
+    "click": ".menu [data-act^=\"td.filter|L|list:\"]"
+   },
+   {
+    "expect": ".fchip"
+   }
+  ]
+ },
+ {
+  "name": "L: search tasks (search, type)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.sheet|search\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-in=\"td.search\"]",
+     "dentist"
+    ]
+   },
+   {
+    "expect": ".sheet .wl:has-text(\"dentist\")"
+   }
+  ]
+ },
+ {
+  "name": "L: add a set of tasks from a template (More, Templates, Add)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.menu|tmore|L\"]"
+   },
+   {
+    "click": ".menu [data-act=\"td.sheet|templates\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"td.tpl|\"]"
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: see the insight cards (More, Insights)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.menu|tmore|L\"]"
+   },
+   {
+    "click": ".menu [data-act=\"td.sheet|insights\"]"
+   },
+   {
+    "expect": "Insights"
+   }
+  ]
+ },
+ {
+  "name": "L: see recently deleted tasks (More, Recently deleted)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.menu|tmore|L\"]"
+   },
+   {
+    "click": ".menu [data-act=\"td.sheet|bin\"]"
+   },
+   {
+    "expect": "Recently deleted"
+   }
+  ]
+ },
+ {
+  "name": "L: turn reminders on (More, Settings, switch)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.menu|tmore|L\"]"
+   },
+   {
+    "click": ".menu [data-act=\"td.sheet|settings\"]"
+   },
+   {
+    "click": ".sheet [data-chg=\"td.set|remind.on\"]"
+   },
+   {
+    "expect": "Reminders show while the app is open"
+   }
+  ]
+ },
+ {
+  "name": "L: set an automation to Ask me (More, Settings, Ask me)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.menu|tmore|L\"]"
+   },
+   {
+    "click": ".menu [data-act=\"td.sheet|settings\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"td.auto|AUT-010|ask\"]"
+   },
+   {
+    "expect": ".sheet [data-act=\"td.auto|AUT-010|ask\"][aria-checked=\"true\"]"
+   }
+  ]
+ },
+ {
+  "name": "L: export a backup (More, Import and export, Save a backup)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.menu|tmore|L\"]"
+   },
+   {
+    "click": ".menu [data-act=\"td.sheet|exchange\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"td.exp|json\"]"
+   },
+   {
+    "expect": "Saved a backup"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: see done today (no tap, then one)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.view|L|done\"]"
+   },
+   {
+    "expect": "Water the plants"
+   }
+  ]
+ }
+]

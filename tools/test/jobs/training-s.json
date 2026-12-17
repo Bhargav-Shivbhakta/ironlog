@@ -1,0 +1,45 @@
+[
+ {
+  "name": "S S: Check in, then Save",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|checkin\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]"
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "S S: Start (after the check-in)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|checkin\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]",
+    "setup": true
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|guided\"]"
+   },
+   {
+    "expect": "Log set 1"
+   }
+  ]
+ }
+]

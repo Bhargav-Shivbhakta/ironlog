@@ -1,0 +1,229 @@
+[
+ {
+  "name": "L: log a drink with a named button",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.add|250|Glass\"]"
+   },
+   {
+    "expect": "logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: log a custom amount (+, then Log)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.custom\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.clog\"]"
+   },
+   {
+    "expect": "logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: mark the planned drink drunk (Drank it)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act^=\"wt.plan|\"]"
+   },
+   {
+    "expect": "drink logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: plan a drink at a time (plan line, Add to plan)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.planopen\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.addplan\"]"
+   },
+   {
+    "expect": "Planned"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: snooze the next drink",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.snooze\"]"
+   },
+   {
+    "expect": "moved to"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: skip the next drink",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.skip\"]"
+   },
+   {
+    "expect": "skipped"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: undo the last drink (Undo button)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.undo\"]"
+   },
+   {
+    "expect": "Last drink removed"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: undo from the toast after a drink",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.add|250|Glass\"]"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "L: auto-plan the rest of the day",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.auto\"]"
+   },
+   {
+    "expect": "planned"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: reminders on or off (bell)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.bell\"]"
+   },
+   {
+    "expect": "Reminders"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: see pace and streak (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "-day streak"
+   }
+  ]
+ },
+ {
+  "name": "L: see the last 30 days (7-day bars)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.days\"]"
+   },
+   {
+    "expect": "Last 30 days"
+   }
+  ]
+ },
+ {
+  "name": "L: change units to oz (plan, settings, oz)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.planopen\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.settings\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.unit|oz\"]"
+   },
+   {
+    "expect": "oz"
+   }
+  ]
+ },
+ {
+  "name": "L: switch on the hot-day goal (plan, settings, switch): says plainly it is not available",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.planopen\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.settings\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.set|weatherGoal\"]"
+   },
+   {
+    "expect": "Not available"
+   }
+  ]
+ }
+]

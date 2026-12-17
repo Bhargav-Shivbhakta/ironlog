@@ -1,0 +1,513 @@
+[
+ {
+  "name": "L: 1 See today with now, done and missed",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Deep work"
+   },
+   {
+    "expect": "Time passed"
+   }
+  ]
+ },
+ {
+  "name": "L: 2 Day summary: tasks, chores, open time, focus",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "chores left"
+   },
+   {
+    "expect": "free"
+   }
+  ]
+ },
+ {
+  "name": "L: 3 Tick a block (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wl:not(.done):not(.ev) .tick"
+   },
+   {
+    "expect": "done"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 4 Undo from the toast",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wl:not(.done):not(.ev) .tick",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "L: 5 Open a block (tasks, chores, skin steps, meals)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wl.now .rowbtn"
+   },
+   {
+    "expect": "Mark block done"
+   },
+   {
+    "expect": "Tasks"
+   }
+  ]
+ },
+ {
+  "name": "L: 6 Tick a task linked to the block (tap block, tap task)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wl.now .rowbtn"
+   },
+   {
+    "click": ".sheet .shl .tick"
+   },
+   {
+    "expect": "ticked in"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 7 Step to tomorrow",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.v|1\"]"
+   },
+   {
+    "expect": "blocks \u00b7"
+   }
+  ]
+ },
+ {
+  "name": "L: 8 Step to the week",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.v|week\"]"
+   },
+   {
+    "expect": "Full week"
+   }
+  ]
+ },
+ {
+  "name": "L: 9 Open a day from the week (two taps)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.v|week\"]"
+   },
+   {
+    "click": ".widget[data-type=\"schedule\"] .wtile:not(.wtile--all) >> nth=2"
+   },
+   {
+    "expect": "blocks \u00b7"
+   }
+  ]
+ },
+ {
+  "name": "L: 10 Add an event by typing a sentence",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.add.open\"]"
+   },
+   {
+    "type": [
+     "#add-say",
+     "Coffee with Jo tomorrow 3pm"
+    ]
+   },
+   {
+    "expect": "Understood"
+   },
+   {
+    "click": ".sheet [data-act=\"s.add.go\"]"
+   },
+   {
+    "expect": "added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 11 Add an event with travel time (sentence with a place)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.add.open\"]"
+   },
+   {
+    "type": [
+     "#add-say",
+     "Dentist Friday 3pm at Smile Dental"
+    ]
+   },
+   {
+    "expect": "Understood"
+   },
+   {
+    "expect": "travel"
+   },
+   {
+    "click": ".sheet [data-act=\"s.add.go\"]"
+   },
+   {
+    "expect": "added"
+   }
+  ]
+ },
+ {
+  "name": "L: 12 Move a block later (tap it, tap +15 min)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wl.now .rowbtn"
+   },
+   {
+    "click": ".sheet [data-act=\"s.mv|2026-12-14~b-0900-deep-work~555\"]"
+   },
+   {
+    "expect": "moved to"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 13 Skip a block for today (tap it, Skip today)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wl.now .rowbtn"
+   },
+   {
+    "click": ".sheet [data-act^=\"s.b.skip|\"]"
+   },
+   {
+    "expect": "Skipped"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 14 Missed blocks: see the plan, move them, Undo (three taps)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.rp.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"s.rp.apply\"]"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "L: 15 Morning review: Yes (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.rv.yes|morning\"]"
+   },
+   {
+    "expect": "Have a good day"
+   }
+  ]
+ },
+ {
+  "name": "L: 16 Find free time and fit a task (three taps)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.ft.open\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"s.ft.fit|\"]"
+   },
+   {
+    "expect": "fitted in"
+   }
+  ]
+ },
+ {
+  "name": "L: 17 Find a time for both (three taps)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.bt.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"s.bt.go\"]"
+   },
+   {
+    "expect": "Times you are both free"
+   }
+  ]
+ },
+ {
+  "name": "L: 18 Show the timeline (two taps)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.tl.open|0\"]"
+   },
+   {
+    "expect": "Hold a block"
+   }
+  ]
+ },
+ {
+  "name": "L: 19 Search (tap, type, tap the result)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.srch.open\"]"
+   },
+   {
+    "type": [
+     "#srch-q",
+     "dentist"
+    ]
+   },
+   {
+    "click": ".sheet #srch-res .rowbtn"
+   },
+   {
+    "expect": "Save changes"
+   }
+  ]
+ },
+ {
+  "name": "L: 20 Hide a category (menu, Categories, switch)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.cat.open\"]"
+   },
+   {
+    "click": ".sheet .toggle >> nth=0"
+   },
+   {
+    "expect": "hidden"
+   }
+  ]
+ },
+ {
+  "name": "L: 21 Show Your day: tasks, chores, open time, focus",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .sumline"
+   },
+   {
+    "expect": "Focus today"
+   }
+  ]
+ },
+ {
+  "name": "L: 22 Insights (menu, Insights)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.ins.open\"]"
+   },
+   {
+    "expect": "Last 7 days"
+   }
+  ]
+ },
+ {
+  "name": "L: 23 Automations: change a rule to Do it (menu, Automations, tap)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.am.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"s.am|AUT-050~do\"]"
+   },
+   {
+    "expect": "Do it"
+   }
+  ]
+ },
+ {
+  "name": "L: 24 Sharing: busy times only (menu, Sharing, Busy)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.sh.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"s.sh.lv|sam~busy\"]"
+   },
+   {
+    "expect": "Busy times only"
+   }
+  ]
+ },
+ {
+  "name": "L: 25 Settings: turn travel times on shows why it is off (menu, Settings)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.set.open\"]"
+   },
+   {
+    "expect": "map service"
+   }
+  ]
+ },
+ {
+  "name": "L: 26 Edit the routine: add a block (menu, Routine, Add, type, Save)",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.rt.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"s.rt.new\"]"
+   },
+   {
+    "type": [
+     "#rt-n",
+     "Read a book"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"s.rt.save\"]"
+   },
+   {
+    "expect": "Read a book"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "L: 27 Start from a template (menu, Routine, template, pick)",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.rt.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"s.rt.starter\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"s.rt.use|student\"]"
+   },
+   {
+    "expect": "Student week"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "L: 28 Export the calendar file (menu, Settings, .ics)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.set.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"s.data.ics\"]"
+   },
+   {
+    "expect": "Saved schedule.ics"
+   }
+  ]
+ }
+]

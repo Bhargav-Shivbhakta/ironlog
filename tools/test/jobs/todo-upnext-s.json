@@ -1,0 +1,25 @@
+[
+ {
+  "name": "S: see the next thing (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Deep work"
+   }
+  ]
+ },
+ {
+  "name": "S: do it in place (button)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"upnext\"] .wfoot [data-act^=\"un.do|\"]"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

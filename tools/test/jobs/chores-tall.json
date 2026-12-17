@@ -1,0 +1,392 @@
+[
+ {
+  "name": "Tall: 1 See what is next and the lists",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Clean the fridge"
+   }
+  ]
+ },
+ {
+  "name": "Tall: 2 See late, due today and done counts",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "due today"
+   }
+  ]
+ },
+ {
+  "name": "Tall: 3 Mark a chore done (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .tick"
+   },
+   {
+    "expect": "done"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: 5 Undo from the toast",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .tick",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Tall: 4 Done with a note (tap the chore, type, Mark done)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .rowbtn"
+   },
+   {
+    "type": [
+     "#c-note",
+     "Used the good cloth"
+    ]
+   },
+   {
+    "click": ".sheet [data-act^=\"c.mark|\"]"
+   },
+   {
+    "expect": "with your note"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: 4 Done yesterday (tap the chore, Yesterday, Mark done)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .rowbtn"
+   },
+   {
+    "click": ".sheet [data-act=\"c.when|yesterday\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"c.mark|\"]"
+   },
+   {
+    "expect": "marked done yesterday"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: 8 Can't do it: unavailable today",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .rowbtn"
+   },
+   {
+    "click": ".sheet [data-act$=\"~away\"]"
+   },
+   {
+    "expect": "unavailable today"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: 8 Can't do it: missing supplies adds them to Grocery",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .rowbtn"
+   },
+   {
+    "click": ".sheet [data-act$=\"~supplies\"]"
+   },
+   {
+    "expect": "added to Grocery"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: 8 Can't do it: needs a repair first",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .rowbtn"
+   },
+   {
+    "click": ".sheet [data-act$=\"~repair\"]"
+   },
+   {
+    "expect": "needs a repair first"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: 8 Can't do it: pass to someone",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .rowbtn"
+   },
+   {
+    "click": ".sheet [data-act*=\"~pass:\"]"
+   },
+   {
+    "expect": "passed to"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: 9 See how-to steps and supplies, tick a step",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .rowbtn"
+   },
+   {
+    "expect": "How to do it"
+   },
+   {
+    "expect": "Supplies"
+   },
+   {
+    "click": ".sheet [data-act^=\"c.step|\"]"
+   },
+   {
+    "expect": "1 of"
+   }
+  ]
+ },
+ {
+  "name": "Tall: 9 Add the supplies to Grocery",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .rowbtn"
+   },
+   {
+    "click": ".sheet [data-act^=\"c.sup|\"]"
+   },
+   {
+    "expect": "added to Grocery"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: 6 Move a chore to tomorrow",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .lk"
+   },
+   {
+    "click": ".cm-menu [data-act$=\"~1\"]"
+   },
+   {
+    "expect": "moved to"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: 6 Move a chore to a date (menu, Pick a date, Move)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .lk"
+   },
+   {
+    "click": ".cm-menu [data-act^=\"c.pick|\"]"
+   },
+   {
+    "fill": [
+     "#c-date",
+     "2026-12-30"
+    ]
+   },
+   {
+    "click": ".sheet [data-act^=\"c.date|\"]"
+   },
+   {
+    "expect": "moved to"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: 6 Bring a moved chore back (undo the move)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .lk",
+    "setup": true
+   },
+   {
+    "click": ".cm-menu [data-act$=\"~1\"]",
+    "setup": true
+   },
+   {
+    "expect": "moved to"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Tall: 10 See the other people's chores (Due for Sam, Done today)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Due for Sam"
+   },
+   {
+    "expect": "Done today"
+   }
+  ]
+ },
+ {
+  "name": "Tall: 10 Open Done and moved (More, Done today and moved)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.lists.open\"]"
+   },
+   {
+    "expect": "Moved to later"
+   }
+  ]
+ },
+ {
+  "name": "Tall: 7 Plan my time (30 min)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.fit|30\"]"
+   },
+   {
+    "expect": "Your plan"
+   }
+  ]
+ },
+ {
+  "name": "Tall: 7 Plan my time: 2 h, then clear it",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.fit|120\"]"
+   },
+   {
+    "click": ".widget[data-type=\"chores\"] .planline [data-act^=\"c.fit|\"]"
+   },
+   {
+    "expect": "I have"
+   }
+  ]
+ },
+ {
+  "name": "Tall: 6 Bring back (Moved to later list)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act^=\"c.back|\"]"
+   },
+   {
+    "expect": "is back for today"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: 11 Find a chore: All chores tab, search, tap it, Do it now",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.tab|all\"]"
+   },
+   {
+    "type": [
+     "#tall-q",
+     "bath"
+    ]
+   },
+   {
+    "click": ".widget[data-type=\"chores\"] #tall-res .rowbtn"
+   },
+   {
+    "click": ".sheet [data-act^=\"c.mark|\"]"
+   },
+   {
+    "expect": "done"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

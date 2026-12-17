@@ -1,0 +1,89 @@
+[
+ {
+  "name": "S: 1 See your next chore and how many are left",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Clean the fridge"
+   },
+   {
+    "expect": "left"
+   }
+  ]
+ },
+ {
+  "name": "S: 3 Mark it done (Done)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wfoot [data-act^=\"c.done|\"]"
+   },
+   {
+    "expect": "done"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "S: 5 Undo from the toast",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wfoot [data-act^=\"c.done|\"]",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "S: 4 Done with a note (tap the chore, type, Mark done)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .nown"
+   },
+   {
+    "type": [
+     "#c-note",
+     "Used the good cloth"
+    ]
+   },
+   {
+    "click": ".sheet [data-act^=\"c.mark|\"]"
+   },
+   {
+    "expect": "with your note"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "S: 9 See how-to steps and supplies",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .nown"
+   },
+   {
+    "expect": "How to do it"
+   },
+   {
+    "expect": "Supplies"
+   }
+  ]
+ }
+]

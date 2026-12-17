@@ -1,0 +1,44 @@
+[
+ {
+  "name": "M: see what is left today, with the first thing marked (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Pay the water bill"
+   }
+  ]
+ },
+ {
+  "name": "M: tick a task (Done)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) [data-act^=\"td.tick|\"]:not(.blocked)"
+   },
+   {
+    "expect": ".toast:has-text(\"Done\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: undo a tick from the toast",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) [data-act^=\"td.tick|\"]:not(.blocked)"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ }
+]

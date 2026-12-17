@@ -1,0 +1,17 @@
+// What Chores provides (contract.js PROVIDES.chores): what is due, ticking, and the link from a chore to a Schedule block.
+// A chore keeps the block it belongs to in `blockId` (the engine's old `links` pointed at the old Schedule's chore list, so a new field carries the new link).
+export function createChoresAdapter(h) {
+  const C = () => h.engine('chores');
+  const dueOn = async (date) => { const c = await C(), b = await c.board(h.me()); return [...b.mine, ...(b.others || [])].filter((x) => x.nd <= date || x.status === 'today' || x.status === 'overdue'); };
+  return {
+    // chores due on or before `date`, mine and the others', not done
+    async due(date) { const c = await C(), s = await c.load(), by = Object.fromEntries(s.chores.map((x) => [x.id, x])); return (await dueOn(date || h.today())).filter((x) => !x.done).map((x) => ({ id: x.id, title: x.name, time: x.dueTime, who: x.who, late: x.daysLate || 0, minutes: x.minutes, blockId: (by[x.id] || {}).blockId || null })); },
+    async forBlock(date, blockId) { const c = await C(), s = await c.load(), due = new Set((await dueOn(date)).map((x) => x.id)), done = new Set(s.history.filter((x) => x.date === date && x.choreId && !x.kind).map((x) => x.choreId)); return s.chores.filter((x) => x.blockId === blockId && (due.has(x.id) || done.has(x.id))).map((x) => ({ id: x.id, title: x.name, done: done.has(x.id) })); },
+    async tick(id, done = true) { const c = await C(); if (done) { const r = await c.done(id, { who: h.me() }); return { ok: !!(r && r.ok), undo: r && r.undo }; } const s = await c.load(), e = s.history.filter((x) => x.choreId === id && x.date === h.today()).pop(); if (!e) return { ok: false }; await c.undo(e.id); return { ok: true }; },
+    async linkToBlock(id, blockId) { const c = await C(); await c.store.update({ kind: 'chores', id, owner: null }, { blockId: blockId || null }); return { ok: true }; },
+    async isDone(id, date) { const s = await (await C()).load(); return s.history.some((x) => x.choreId === id && x.date === (date || h.today())); },
+    // for Schedule's agenda (AUT-022): what falls on each day
+    async agenda(from, to) { return (await C()).day.agenda(from, to); },
+    async lowSupplies() { const s = await (await C()).load(); return s.chores.filter((x) => (x.suppliesList || []).length).length; },
+  };
+}

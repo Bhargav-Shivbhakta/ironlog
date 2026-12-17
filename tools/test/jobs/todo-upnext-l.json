@@ -1,0 +1,137 @@
+[
+ {
+  "name": "L: see the next things from every app (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Lunch with Sam"
+   }
+  ]
+ },
+ {
+  "name": "L: tick a thing in place (Done, Ate it, Drank it)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"upnext\"] .wl.un [data-act^=\"un.do|\"]"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: undo a tick from the toast",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"upnext\"] .wl.un [data-act^=\"un.do|\"]"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "L: later, in 30 minutes (menu, In 30 minutes)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"upnext\"] .wl.un [data-act^=\"un.menu|ulater|\"]"
+   },
+   {
+    "click": ".menu [data-act^=\"un.later|\"][data-act$=\"|30\"]"
+   },
+   {
+    "expect": "Moved to"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: later, tomorrow (menu, Tomorrow)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"upnext\"] .wl.un [data-act^=\"un.menu|ulater|\"]"
+   },
+   {
+    "click": ".menu [data-act^=\"un.later|\"][data-act$=\"|tom\"]"
+   },
+   {
+    "expect": "Moved to tomorrow"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: why is this here (menu, Why)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"upnext\"] .wl.un [data-act^=\"un.menu|ulater|\"]"
+   },
+   {
+    "click": ".menu [data-act^=\"un.why|\"]"
+   },
+   {
+    "expect": "Planned in"
+   }
+  ]
+ },
+ {
+  "name": "L: see tomorrow (Tomorrow button)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"upnext\"] [data-act=\"un.sheet|utom\"]"
+   },
+   {
+    "expect": "Morning run"
+   }
+  ]
+ },
+ {
+  "name": "L: choose what shows (More, Choose what shows)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"upnext\"] [data-act=\"un.menu|umore|L\"]"
+   },
+   {
+    "click": ".menu [data-act=\"un.sheet|usrc\"]"
+   },
+   {
+    "expect": "What Up next shows"
+   }
+  ]
+ },
+ {
+  "name": "L: open the thing in its own app (title)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"upnext\"] .wl.un .tb"
+   },
+   {
+    "wait": 200
+   }
+  ]
+ }
+]

@@ -1,0 +1,165 @@
+// The Training widget on Today: registers into the widget registry (core/widgets), draws S / M / L / Wide / Tall from the model,
+// opens the sheets (core/ui/sheet) and routes every control (data-act="t.<name>|<arg>"). Controls are the mockup's, one for one.
+import { openSheet } from '../../core/ui/sheet.js';
+import { toast } from '../../core/ui/toast.js';
+import { placeToast } from '../toast-place.js';
+import { addDays } from '../../engines/time/civil.js';
+import { widgetBody, headTools } from './widget-views.js';
+import * as A from './sheets-a.js';
+import * as B from './sheets-b.js';
+import * as P from './sheets-d.js';
+import * as Cc from './sheets-c.js';
+import { fit } from './fit.js';
+import { mmss, esc } from './html.js';
+import { insightData, buildCards } from './insights.js';
+
+const SHEETS = { checkin: A.checkin, ready: A.ready, workout: A.workout, more: A.more, swap: A.swap, setopt: A.setopt, plates: B.plates, add: B.add, warm: B.warm, cardio: B.cardio, guided: B.guided, confirm: B.confirm, finished: B.finished, insights: Cc.insights, history: Cc.history, target: B.target, start: B.start, programme: P.programme, pgday: P.pgday };
+const DETENT = { programme: 'large', pgday: 'large', workout: 'large', guided: 'large', insights: 'large', history: 'large', checkin: 'large' };
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const dateLabel = (key) => { const [y, mo, d] = key.split('-').map(Number); return WD[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()] + ' ' + d + ' ' + MON[mo - 1]; };
+const num = (v) => parseFloat(String(v).replace(',', '.')) || 0;
+
+// deps: {model, registry, who: 'Alex', look?: () => 'precision'|..., engine (for history and insights), unitFor?}
+export function installTraining({ model: m, registry, who = 'You', look = () => document.documentElement.dataset.look || 'precision', engine, today }) {
+  let handle = null, name = null, D = {}, started = false, loading = null;
+  const ensure = () => (m.state ? Promise.resolve() : (loading = loading || m.load()));
+  const defCardio = async () => { const l = (await engine.cardio.list({ days: 60 })).sort((a, b) => (a.date < b.date ? 1 : -1))[0]; return { m: (l && l.machine) || 'Treadmill', min: (l && l.duration) || 20, spd: (l && l.speed) || 5.5, inc: (l && l.incline) || 4, splits: [], watch: false, dist: '', hr: '', kcal: '' }; };
+
+  registry.register({ type: 'training', app: 'training', title: 'Training logger', icon: 'dumbbell',
+    async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); return { body: widgetBody(m, size, look()), tools: headTools(m, size) }; } });
+
+  // ---------- drawing ----------
+  async function refresh() {
+    for (const el of document.querySelectorAll('.widget[data-type="training"]')) {
+      const size = el.dataset.size, body = el.querySelector('.widget-body'); if (!body) continue;
+      body.innerHTML = widgetBody(m, size, look());
+      const t = headTools(m, size), row = el.querySelector('.whrow'); let tools = row && row.querySelector('.wtools');
+      if (t && row && !el.querySelector('.wbadge')) { if (!tools) { tools = document.createElement('span'); tools.className = 'wtools'; row.append(tools); } tools.innerHTML = t; }
+    }
+    fit(); redrawSheet();
+  }
+  const say = (r) => { if (!r || !r.msg) return;
+    const show = () => { toast({ message: r.msg, action: r.action || (!r.noUndo && m.canUndo() ? { label: 'Undo', run: () => m.undo().then(done) } : null) }); placeToast(); };
+    const t0 = performance.now(), wait = () => (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 700 ? requestAnimationFrame(wait) : show()); wait(); };
+  const done = async (r) => { if (r && r.confirm) { await show('confirm'); return; } if (r && r.sheet) { await show(r.sheet); } await refresh(); say(r); if (r && r.vibrate) vibrate(); };
+  const vibrate = () => { try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch { /* not every device */ } };
+
+  // ---------- sheets ----------
+  async function prep(n, arg) {
+    if (n === 'checkin') { const off = D.ck ? D.ck.day : 0, d = await m.checkinDraft(off); D.ck = { ...d, seg: D.ck ? D.ck.seg : 'Morning', day: off, showWaist: !!d.waist }; D.dates = [0, 1, 2].map((i) => dateLabel(addDays(m.state.date, -i))); D.who = who; }
+    if (n === 'ready') D.who = who;
+    if (n === 'plates') { const e = m.curEx(), s = e && m.nextSet(e); D.pl = { w: (s || (e && e.sets[0]) || { w: 60 }).w, unit: e ? e.unit : 'kg' }; }
+    if (n === 'add') D.add = D.add || { name: '', sets: 3, rmin: 10, rmax: 12, w: '', rest: 90 };
+    if (n === 'cardio') D.cd = D.cd || await defCardio();
+    if (n === 'swap') D.week = await m.week();
+    if (n === 'setopt') D.so = arg;
+    if (n === 'guided') m.resetGuided();
+    if (n === 'target') { D.tg = arg; D.tgv = null; }
+    if (n !== 'programme' && n !== 'pgday') D.pg = null; else if (!D.pg) D.pg = await m.programme();
+    if (n === 'pgday') { D.pgDay = arg || D.pgDay; D.pgx = { name: '', sets: 3, a: 8, b: 12, rest: 90 }; }
+    if (n === 'start') D.start = await m.startInfo();
+    if (n === 'insights' || n === 'history') { D.ins = await insightData(engine, m.state.date); D.cards = buildCards(D.ins, m); D.open = D.open || new Set(); D.volView = D.volView || 0; D.hist = (await engine.history.rows('lift')).slice(0, 40); D.an = await engine.analytics(); }
+  }
+  const engineProfile = () => m.profile;
+  const setHead = (h3, c) => { h3.innerHTML = esc(c.t) + (c.sub ? `<span class="sub">${esc(c.sub)}</span>` : ''); };
+  async function show(n, arg) {
+    if (n === 'finished' && !m.state.saved && !m.anyDone()) return;
+    await prep(n, arg); name = n; const c = SHEETS[n](m, D);
+    if (handle && handle.el.isConnected) {
+      setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; let f = handle.el.querySelector('.sheet-foot');
+      if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
+      handle.body.scrollTop = 0; handle.el.dataset.sheetName = n; handle.el.dataset.detent = DETENT[n] || 'medium'; handle.el.classList.toggle('sheet--floor', n === 'guided'); return;
+    }
+    handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n] || 'medium', onClose: () => { if (me === handle) { handle = null; name = null; } } });
+    const me = handle;
+    handle.el.dataset.app = 'training'; handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c);
+    if (n === 'guided') handle.el.classList.add('sheet--floor');
+    handle.el.addEventListener('change', onChange); handle.el.addEventListener('input', onInput);
+  }
+  function redrawSheet() {
+    if (!handle || !handle.el.isConnected || !name) return;
+    const c = SHEETS[name](m, D), body = handle.body, y = body.scrollTop, fa = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act, inSheet = handle.el.contains(document.activeElement);
+    setHead(handle.el.querySelector('h3'), c); body.innerHTML = c.b; body.scrollTop = y; const f = handle.el.querySelector('.sheet-foot'); if (f && c.f) f.innerHTML = c.f;
+    if (fa && inSheet) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
+  }
+  const closeSheet = () => { if (!handle) return; const h = handle; handle = null; name = null; h.close(true); };
+
+  // ---------- actions ----------
+  const S = () => m.state;
+  const act = {
+    sheet: async (a) => { const p = a.split('|'); await show(p[0], p[0] === 'setopt' ? [+p[1], +p[2]] : undefined); },
+    close: () => closeSheet(), logset: () => m.act.logNext().then(done), save: () => m.act.save().then(done), 'save.force': () => { closeSheet(); return m.act.save(true).then(done); },
+    plan: () => { closeSheet(); return m.act.backToPlan().then(done); }, restday: () => { closeSheet(); return m.act.swap('__rest').then(done); },
+    swap: (dn) => { closeSheet(); return m.act.swap(dn).then(done); },
+    tick: (a) => m.act.tick(a).then(done),
+    go: (d) => m.act.go(+d).then(done), jump: (i) => { closeSheet(); return m.act.jump(+i).then(done); },
+    addset: () => m.act.addSet().then(done), rmset: () => m.act.rmSet().then(done), same: () => m.act.same().then(done), skip: () => m.act.skip().then(done),
+    'rest.add': () => m.act.restAdd(15).then(done), 'rest.minus': () => m.act.restAdd(-15).then(done), 'rest.skip': () => m.act.restSkip().then(done), eff: (v) => m.act.effort(v).then(done),
+    unit: (u) => m.act.unit(u).then(done), remove: () => { closeSheet(); return m.act.remove().then(done); }, restore: (i) => m.act.restore(+i).then(done),
+    warm: (i) => m.act.warm(+i).then(done), superset: (i) => m.act.superset(+i).then(done),
+    settype: (k) => m.act.setType(D.so[0], D.so[1], k).then(done), rpe: (v) => m.act.setType(D.so[0], D.so[1], undefined, +v || null).then(done),
+    // check-in
+    'ck.seg': (v) => { D.ck.seg = v; redrawSheet(); },
+    'ck.day': async (d) => { D.ck.day = Math.max(0, Math.min(2, D.ck.day + +d)); await show('checkin'); },
+    'ck.step': (a) => { const [k, d] = a.split('|'), st = k === 'sleep' ? 0.5 : 1, mx = k === 'sleep' ? 14 : 10; D.ck[k] = Math.max(0, Math.min(mx, Math.round((D.ck[k] + +d * st) * 2) / 2)); redrawSheet(); },
+    'pg.day': (w) => { show('pgday', w); }, 'pg.phadd': () => { D.pg.phases.push({ name: 'Phase ' + (D.pg.phases.length + 1), weeks: 4 }); redrawSheet(); }, 'pg.phrm': (i) => { D.pg.phases.splice(+i, 1); redrawSheet(); },
+    'pg.exadd': () => { const x = D.pgx; if (!String(x.name).trim()) { toast({ message: 'Type the exercise name first' }); placeToast(); return; } const d = D.pg.days[D.pgDay]; d.exercises.push({ ...x, name: x.name.trim() }); if (!String(d.name).trim()) d.name = D.pgDay + ' workout'; D.pgx = { name: '', sets: x.sets, a: x.a, b: x.b, rest: x.rest }; redrawSheet(); },
+    'pg.exrm': (i) => { D.pg.days[D.pgDay].exercises.splice(+i, 1); redrawSheet(); }, 'pg.save': () => m.act.saveProgramme(D.pg).then((r) => { if (r && /saved$/.test(r.msg)) closeSheet(); return done(r); }),
+    tg: (l) => show('target', l), 'tg.save': () => { const g = m.state.goals.find((x) => x[4] === D.tg); closeSheet(); return m.act.saveTarget(D.tg, D.tgv != null ? D.tgv : g[3]).then(done); },
+    'st.save': () => { const d = D.start.pick || D.start.start; closeSheet(); return m.act.setStart(d).then(done); }, 'st.reset': () => { closeSheet(); return m.act.setStart(null).then(done); },
+    'ck.waist': () => { D.ck.showWaist = true; redrawSheet(); }, 'ck.period': () => { D.ck.period = !D.ck.period; redrawSheet(); },
+    'ck.save': async () => { const c = { ...D.ck }, off = c.day; closeSheet(); const r = await m.act.saveCheckin(c, off); D.ck = null; await done(r); },
+    // plates, add, cardio
+    'pl.unit': (u) => { const p = D.pl; if (p.unit !== u) { p.w = u === 'lb' ? Math.round(p.w * 2.20462 / 5) * 5 : Math.round(p.w / 2.20462 / 2.5) * 2.5; p.unit = u; } redrawSheet(); },
+    'add.pick': (v) => { D.add.name = v; redrawSheet(); }, 'add.step': (a) => { D.add.sets = Math.max(1, Math.min(8, D.add.sets + +a.split('|')[1])); redrawSheet(); }, 'add.rest': (v) => { D.add.rest = +v; redrawSheet(); },
+    'add.save': async () => { const a = D.add; D.add = null; closeSheet(); await done(await m.act.addExercise(a)); },
+    'cd.m': (v) => { D.cd.m = v; redrawSheet(); }, 'cd.split': () => { const d = D.cd; d.splits.push([Math.round(num(d.min) / 2), d.spd, num(d.inc) + 2]); redrawSheet(); }, 'cd.rms': (i) => { D.cd.splits.splice(+i, 1); redrawSheet(); }, 'cd.watch': () => { D.cd.watch = !D.cd.watch; redrawSheet(); },
+    'cd.save': async () => { const d = D.cd; closeSheet(); D.cd = null; await done(await m.act.saveCardio(d)); },
+    // guided session
+    'fl.w': (d) => { const f = m.guided(), st = f.e.unit === 'kg' ? 2.5 : 5; f.w = Math.max(0, Math.round((f.w + +d * st) * 100) / 100); redrawSheet(); }, 'fl.r': (d) => { const f = m.guided(); f.r = Math.max(0, f.r + +d); redrawSheet(); }, 'fl.e': (v) => { m.guided().eff = v; redrawSheet(); },
+    'fl.log': async () => { const f = m.guided(); if (!f.s) return; const r = await m.act.logGuided({ w: f.w, r: f.r, eff: f.eff }); m.resetGuided(); await done(r); },
+    'fl.prev': () => { m.resetGuided(); return m.act.go(-1).then(done); }, 'fl.next': () => { m.resetGuided(); return m.act.go(1).then(done); },
+    // history and insights
+    'cd.rm': async (i) => { const rows = (await engine.history.rows('cardio')).filter((r) => r.date === m.state.date).sort((a, b) => a.idx - b.idx), r = rows[+i]; if (!r) return; await engine.history.deleteRows('cardio', [r.rowId]); closeSheet(); await m.load(); await refresh(); say({ msg: 'Cardio session removed', action: { label: 'Undo', run: async () => { await engine.history.undo(); await m.load(); await refresh(); } } }); },
+    'hist.del': async (id) => { const r = await engine.history.deleteRows('lift', [id]); if (!r) return; D.hist = (await engine.history.rows('lift')).slice(0, 40); await m.load(); await refresh();
+      toast({ message: r.toast, action: { label: 'Undo', run: async () => { await engine.history.undo(); D.hist = (await engine.history.rows('lift')).slice(0, 40); await m.load(); await refresh(); } } }); placeToast(); },
+    volview: (i) => { D.volView = +i; redrawSheet(); },
+    why: (id) => { D.open.has(id) ? D.open.delete(id) : D.open.add(id); redrawSheet(); },
+    tv: (id) => { const b = handle.el.querySelector(`[data-act="t.tv|${id}"]`), t = handle.el.querySelector(`[data-tv="${id}"]`), o = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', !o); t.hidden = o; b.firstElementChild.textContent = o ? 'Show as table' : 'Hide table'; },
+  };
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-act^="t."]'); if (!t) return; if (t.type === 'checkbox' && t.closest('.sheet')) e.preventDefault();
+    const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
+    if (t.tagName === 'A') e.preventDefault(); const f = act[k]; if (!f) return; e.stopPropagation(); Promise.resolve(f(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); });
+  }, true);
+  // typed fields
+  // drag a grip onto another row to reorder (TRN-076); pointer events, so touch and mouse work the same
+  let drag = null;
+  document.addEventListener('pointerdown', (e) => { const g = e.target.closest && e.target.closest('[data-grip]'); if (!g) return; e.preventDefault(); drag = { id: g.dataset.grip, row: g.closest('.dragrow') }; drag.row.classList.add('is-drag'); try { g.setPointerCapture(e.pointerId); } catch { /* fine */ } });
+  const overRow = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY), r = el && el.closest && el.closest('.dragrow'); return r && r !== drag.row ? r : null; };
+  document.addEventListener('pointermove', (e) => { if (!drag) return;
+    const sb = drag.row.closest('.sheet-body'); if (sb) { const b = sb.getBoundingClientRect(); if (e.clientY < b.top + 40) sb.scrollTop -= 14; else if (e.clientY > b.bottom - 40) sb.scrollTop += 14; } document.querySelectorAll('.dragrow.is-over').forEach((x) => x.classList.remove('is-over')); const r = overRow(e); if (r) r.classList.add('is-over'); });
+  document.addEventListener('pointerup', (e) => { if (!drag) return; const r = overRow(e), d = drag; drag = null; d.row.classList.remove('is-drag'); document.querySelectorAll('.dragrow.is-over').forEach((x) => x.classList.remove('is-over'));
+    if (!r) return; const b = r.getBoundingClientRect(); m.act.move(d.id, r.dataset.id, e.clientY < b.top + b.height / 2).then(done).then(redrawSheet); });
+  function onInput(e) { const t = e.target; if (!t.dataset || !t.dataset.chg) return; const p = t.dataset.chg.split('|'); if (p[0] === 'ck') D.ck[p[1]] = p[1] === 'notes' ? t.value : num(t.value); else if (p[0] === 'add') D.add[p[1]] = t.value; else if (p[0] === 'cd') D.cd[p[1]] = t.value; else if (p[0] === 'cd.s') D.cd.splits[+p[1]][+p[2]] = t.value; else if (p[0] === 'pl') D.pl.w = num(t.value); else if (p[0] === 'pg') D.pg[p[1]] = t.value; else if (p[0] === 'pg.ph') D.pg.phases[+p[1]][p[2]] = t.value; else if (p[0] === 'pg.dn') D.pg.days[D.pgDay].name = t.value; else if (p[0] === 'pg.x') D.pgx[p[1]] = t.value;
+    else if (p[0] === 'tg') D.tgv = t.value; else if (p[0] === 'st') D.start.pick = t.value; }
+  function onChange(e) { const p = e.target.dataset && e.target.dataset.chg && e.target.dataset.chg.split('|'); if (!p) return; if (p[0] === 'pl' || (p[0] === 'cd' && /min|spd|inc/.test(p[1]))) redrawSheet(); }
+  document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset || !t.dataset.chg || t.closest('.sheet')) return; const p = t.dataset.chg.split('|'); if (p[0] === 'w' || p[0] === 'r') m.act.field(+p[1], +p[2], p[0], t.value); });   // no redraw: a tap on the tick right after typing must not lose its target
+  document.addEventListener('keydown', (e) => { const t = e.target; if (e.key === 'Enter' && t.dataset && /^[wr]\|/.test(t.dataset.chg || '') && !t.closest('.sheet')) { e.preventDefault(); const w = t.closest('.widget'), ins = [...w.querySelectorAll('input[data-chg^="w|"],input[data-chg^="r|"]')], i = ins.indexOf(t); if (ins[i + 1]) ins[i + 1].focus(); else t.blur(); } });
+
+  // ---------- the rest timer and session clock: once a second, no redraw unless the rest ends ----------
+  let tick = null;
+  function startClock() { if (!tick) tick = setInterval(onTick, 1000); }
+    async function onTick() {
+    const s = m.state; if (!s) return;
+    if (s.rest.on) {
+      const left = m.restLeft();
+      if (left <= 0) { const r = await m.act.restDone(); await done({ ...r, vibrate: true }); return; }
+      document.querySelectorAll('[data-rest]').forEach((x) => { x.textContent = mmss(left); });
+      document.querySelectorAll('[data-restp]').forEach((x) => { x.style.width = ((1 - left / s.rest.total) * 100).toFixed(1) + '%'; });
+    }
+    document.querySelectorAll('[data-el]').forEach((x) => { x.textContent = mmss(s.startedAt ? (Date.now() - s.startedAt) / 1000 : 0); });
+  }
+  startClock(); window.addEventListener('resize', () => fit());
+  return { refresh, show, open: show, acts: Object.keys(act), dispose() { if (tick) clearInterval(tick); } };
+}

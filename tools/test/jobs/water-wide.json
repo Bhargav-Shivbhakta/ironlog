@@ -1,0 +1,111 @@
+[
+ {
+  "name": "Wide: log a drink with a named button",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.add|250|Glass\"]"
+   },
+   {
+    "expect": "logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Wide: log a custom amount (+, then Log)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.custom\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.clog\"]"
+   },
+   {
+    "expect": "logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Wide: mark the planned drink drunk (Drank it)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act^=\"wt.plan|\"]"
+   },
+   {
+    "expect": "drink logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Wide: see the last 30 days (chart is in the widget, no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Goal"
+   }
+  ]
+ },
+ {
+  "name": "Wide: step to the earlier 30 days (chart Back)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.dnav|1\"]"
+   },
+   {
+    "expect": "Goal"
+   }
+  ]
+ },
+ {
+  "name": "Wide: plan a drink",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.planopen\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.addplan\"]"
+   },
+   {
+    "expect": "Planned"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Wide: auto-plan",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.auto\"]"
+   },
+   {
+    "expect": "planned"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

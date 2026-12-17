@@ -1,0 +1,96 @@
+[
+ {
+  "name": "Wide: 1 See the whole week at a glance",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Today"
+   },
+   {
+    "expect": "Deep work"
+   }
+  ]
+ },
+ {
+  "name": "Wide: 2 Open an item from the week (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .witem >> nth=0"
+   },
+   {
+    "expect": "Mark block done"
+   }
+  ]
+ },
+ {
+  "name": "Wide: 3 Open an event from the week (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .witem:has-text(\"Team call\")"
+   },
+   {
+    "expect": "Save changes"
+   }
+  ]
+ },
+ {
+  "name": "Wide: 4 Hide a category with its chip (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .catchips [data-act^=\"s.cat.tog|\"] >> nth=1"
+   },
+   {
+    "expect": "Training"
+   }
+  ]
+ },
+ {
+  "name": "Wide: 5 Add to a day from its column (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wadd >> nth=2"
+   },
+   {
+    "expect": "Add to Schedule"
+   }
+  ]
+ },
+ {
+  "name": "Wide: 6 Show all of a day (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wday >> nth=3"
+   },
+   {
+    "expect": "This week"
+   }
+  ]
+ },
+ {
+  "name": "Wide: 7 Find free time (menu, Find free time)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.ft.open\"]"
+   },
+   {
+    "expect": "open between"
+   }
+  ]
+ }
+]

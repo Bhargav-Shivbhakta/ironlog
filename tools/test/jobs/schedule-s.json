@@ -1,0 +1,61 @@
+[
+ {
+  "name": "S: 1 See the block you are in and the time left",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Now \u00b7"
+   },
+   {
+    "expect": "Deep work"
+   }
+  ]
+ },
+ {
+  "name": "S: 2 Tick the block (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wfoot [data-act^=\"s.b.tick|\"]"
+   },
+   {
+    "expect": "Deep work done"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "S: 3 Undo from the toast",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wfoot [data-act^=\"s.b.tick|\"]",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "S: 4 Open the block (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .nown"
+   },
+   {
+    "expect": "Mark block done"
+   }
+  ]
+ }
+]
