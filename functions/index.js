@@ -9,7 +9,7 @@ const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { onDocumentWritten, onDocumentCreated } = require('firebase-functions/v2/firestore');
 const { defineSecret } = require('firebase-functions/params');
 const v1 = require('firebase-functions/v1');
-const { REGION, SECRETS, OPTIONS } = require('./runtime/groups');
+const { REGION, SECRETS, OPTIONS, warmOf } = require('./runtime/groups');
 const { build } = require('./runtime/ctx');
 const { callable, httpResult } = require('./lib/callable');
 const { requireEntitled } = require('./lib/entitled');
@@ -17,26 +17,28 @@ const { fail } = require('./lib/errors');
 
 const defined = {}; for (const names of Object.values(SECRETS)) for (const n of names) defined[n] = defined[n] || defineSecret(n);
 const secretsOf = (g) => SECRETS[g].map((n) => defined[n]);
-const opts = (g, extra = {}) => ({ region: REGION, ...OPTIONS[g], secrets: secretsOf(g), ...extra });
+const opts = (g, extra = {}, name) => ({ region: REGION, ...OPTIONS[g], secrets: secretsOf(g), ...warmOf(name), ...extra });
 const ctxFor = (g) => build({ secrets: Object.fromEntries(SECRETS[g].map((n) => [n, defined[n]])), region: REGION });
 const bound = (g) => { let c; return () => (c = c || ctxFor(g)); };
 
 // -- helpers -------------------------------------------------------------------------------------------------------------------
-const call = (g, name, fn) => { const c = bound(g); return onCall({ ...opts(g), enforceAppCheck: true, consumeAppCheckToken: false }, (req) => callable(c(), name, HttpsError, (r) => fn(c(), r))(req)); };
+const call = (g, name, fn) => { const c = bound(g); return onCall({ ...opts(g, {}, name), enforceAppCheck: true, consumeAppCheckToken: false }, (req) => callable(c(), name, HttpsError, (r) => fn(c(), r))(req)); };
 // signed-in + bundle + rate group, then `fn(ctx, uid, data)` (for adapter functions that take a uid)
 const withUid = (g, name, o, fn) => call(g, name, async (ctx, req) => { const { uid } = await requireEntitled(ctx, req, o); return fn(ctx, uid, req.data || {}); });
-const hook = (g, name, fn) => { const c = bound(g); return onRequest({ ...opts(g), cors: false }, async (req, res) => {
+const hook = (g, name, fn) => { const c = bound(g); return onRequest({ ...opts(g, {}, name), cors: false }, async (req, res) => {
   if (req.method !== 'POST') { res.status(405).json({ code: 'input.invalid' }); return; }
   const out = await httpResult(c(), name, () => fn(c(), { headers: req.headers, rawBody: req.rawBody ? req.rawBody.toString('utf8') : '', body: req.body })); res.status(out.status).json(out.body); }); };
 
-const ai = require('./ai/door'); const byok = require('./ai/byok');
-const ent = require('./billing/entitlements'); const paddle = require('./billing/paddle'); const apple = require('./billing/apple'); const google = require('./billing/google');
-const plaid = require('./adapters/plaid'); const truelayer = require('./adapters/truelayer'); const junction = require('./adapters/junction'); const terra = require('./adapters/terra');
-const ingest = require('./adapters/ingest'); const food = require('./adapters/food'); const mapbox = require('./adapters/mapbox'); const weather = require('./adapters/openmeteo');
-const receipts = require('./adapters/receipts'); const reg = require('./push/register'); const rem = require('./push/reminders');
-const exp = require('./data-rights/export'); const del = require('./data-rights/deletion'); const safety = require('./data-rights/safety'); const { purge } = require('./data-rights/purge');
-const registry = require('./runtime/registry');
-const hh = require('./sharing/household'); const circles = require('./sharing/circles'); const daily = require('./push/daily');
+// Modules load on first use, not at start-up: an instance only pays for the code its own function runs (each module is required once, then kept).
+const lazy = (path) => { let m; return new Proxy({}, { get: (_, k) => (m = m || require(path))[k] }); };
+const ai = lazy('./ai/door'); const byok = lazy('./ai/byok');
+const ent = lazy('./billing/entitlements'); const paddle = lazy('./billing/paddle'); const apple = lazy('./billing/apple'); const google = lazy('./billing/google');
+const plaid = lazy('./adapters/plaid'); const truelayer = lazy('./adapters/truelayer'); const junction = lazy('./adapters/junction'); const terra = lazy('./adapters/terra');
+const ingest = lazy('./adapters/ingest'); const food = lazy('./adapters/food'); const mapbox = lazy('./adapters/mapbox'); const weather = lazy('./adapters/openmeteo');
+const receipts = lazy('./adapters/receipts'); const reg = lazy('./push/register'); const rem = lazy('./push/reminders');
+const exp = lazy('./data-rights/export'); const del = lazy('./data-rights/deletion'); const safety = lazy('./data-rights/safety'); const purgeMod = lazy('./data-rights/purge');
+const registry = lazy('./runtime/registry');
+const hh = lazy('./sharing/household'); const circles = lazy('./sharing/circles'); const daily = lazy('./push/daily');
 
 // -- AI ------------------------------------------------------------------------------------------------------------------------
 exports.aiRun = call('ai', 'aiRun', (c, r) => ai.run(c, r));
@@ -109,7 +111,7 @@ exports.unblockUser = call('core', 'unblockUser', (c, r) => safety.unblockUser(c
 exports.dataRights = onTaskDispatched({ ...opts('rights'), retryConfig: { maxAttempts: 5, minBackoffSeconds: 300 } }, async (req) => {
   const c = bound('rights')(); if (req.data.jobId) await exp.runExport(c, req.data); else await del.runDeletion(c, req.data); });
 exports.onAuthUserDeleted = v1.region(REGION).runWith({ memory: '1GB', timeoutSeconds: 540, secrets: [] }).auth.user().onDelete(async (user) => { await del.onUserDeleted(bound('rights')(), { uid: user.uid }); });
-exports.purgeOld = onSchedule({ ...opts('rights'), schedule: 'every day 04:07' }, async () => { const c = bound('rights')(); await purge(c, { limit: 2000 }); await circles.reap(c); });
+exports.purgeOld = onSchedule({ ...opts('rights'), schedule: 'every day 04:07' }, async () => { const c = bound('rights')(); await purgeMod.purge(c, { limit: 2000 }); await circles.reap(c); });
 
 // -- admin: the one-click live test ------------------------------------------------------------------------------------------------
 // Callable by an account whose token has admin:true (set by hand with the Admin SDK; never from the app). Runs one adapter's selfTest.

@@ -29,4 +29,13 @@ const OPTIONS = {   // per group: runtime options (instance caps stop a runaway 
 };
 SECRETS.admin = [...new Set(Object.values(SECRETS).flat())];   // adapterSelfTest may touch every provider
 OPTIONS.admin = { memory: '256MiB', timeoutSeconds: 60, concurrency: 5, maxInstances: 2 };
-module.exports = { REGION, SECRETS, OPTIONS, ENC };
+
+// Warm instances. A cold start is the first request after idle: Node boot + firebase-functions (~150 ms here) + firebase-admin and the
+// Firestore connection (first request, ~1 s+ on a real instance); the budget is p95 <= 300 ms (docs/DONE.md section 3, S rules).
+// OFF until deploy: nothing below is applied unless HUB_WARM=on is set when `firebase deploy` runs (put `HUB_WARM=on` in functions/.env.<project>
+// or export it in the shell). Each warm instance is billed while idle, so only the calls a person waits on while using the app are listed;
+// value = minInstances. Webhooks, schedules, queues and slow calls (aiRun, receiptRead, bank, exports) are not here on purpose.
+const WARM = process.env.HUB_WARM === 'on';
+const HOT = { myCircles: 1, createHousehold: 1, joinHousehold: 1, foodSearch: 1, foodBarcode: 1, weatherForecast: 1, healthWidget: 1, registerPush: 1, startTrial: 1 };
+const warmOf = (name) => (WARM && HOT[name] ? { minInstances: HOT[name] } : {});
+module.exports = { REGION, SECRETS, OPTIONS, ENC, HOT, WARM, warmOf };

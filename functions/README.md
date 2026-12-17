@@ -130,3 +130,8 @@ Retention clock: soft-deleted records, changes and inbox 30 days (purge runs dai
 - Rules rows for `users/{uid}/proposals` (written by `dailyPlan` in `ask` mode; the client must be able to accept or decline) and `users/{uid}/bankFeed` field list are the data lead's: `bankFeed`/`healthInbox` rules allow read, `imported`/`dismissed` updates and delete only.
 - Not built: circle comments moderation queue and the support page (report/block write a queue; nobody reads it yet), MFA for other money actions, TrueLayer Data API v3, an EU-region second database.
 - Docs outside `functions/` that this work touched (listed for the coordinator): `firestore.rules`, `firebase.json`, `firestore.indexes.json`, `hosting-placeholder/`, `data/kinds.js` (SERVER_TABLE rows), `docs/DATA-MODEL.md` (12 table rows), `docs/security/ENTITLEMENTS.md` (5 s), `test/rules/functions-only.test.js` and `circles.test.js`. DATA-MODEL R1/R3 still say the purge is "not built": it is now. A DECISIONS entry for the public `healthIngest` endpoint is the coordinator's.
+
+## Warm instances (speed, off until deploy)
+`runtime/groups.js` lists the calls a person waits on (`HOT`: myCircles, createHousehold, joinHousehold, foodSearch, foodBarcode, weatherForecast, healthWidget, registerPush, startTrial) with a `minInstances` of 1.
+It is **off**: nothing changes unless `HUB_WARM=on` is set when you run `firebase deploy` (put `HUB_WARM=on` in `functions/.env.<project>`). Each warm instance is billed while idle, so check the cost first.
+`index.js` loads each module on first use (`lazy(...)`), so an instance only loads the code its own function runs.
