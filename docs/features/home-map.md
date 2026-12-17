@@ -28,25 +28,25 @@ Where each of the 1,226 feature rows lives in the new design (rule P-1: never lo
 | To-Do (TODO) | 60 | 25 | 13 | 11 | 0 | 11 | 0 | 0 |
 | Clock (CLK) | 46 | 22 | 4 | 11 | 0 | 9 | 0 | 0 |
 | Schedule (SCH) | 64 | 12 | 25 | 17 | 0 | 10 | 0 | 0 |
-| Calendar (CAL) | 44 | 19 | 16 | 5 | 0 | 4 | 0 | 0 |
+| Calendar (CAL) | 44 | 16 | 15 | 5 | 0 | 4 | 4 | 0 |
 | Pledge (PLG) | 54 | 14 | 0 | 13 | 0 | 27 | 0 | 0 |
 | Skin (SKN) | 44 | 19 | 3 | 15 | 0 | 7 | 0 | 0 |
 | Chores (CHR) | 45 | 15 | 4 | 21 | 0 | 5 | 0 | 0 |
 | Grocery (GRO) | 59 | 16 | 15 | 19 | 0 | 9 | 0 | 0 |
 | Budget (BUD) | 59 | 17 | 6 | 31 | 0 | 5 | 0 | 0 |
 | Checklists (CHK) | 35 | 9 | 13 | 6 | 0 | 4 | 3 | 0 |
-| **All** | **1226** | **377** | **335** | **274** | **42** | **171** | **22** | **5** |
+| **All** | **1226** | **374** | **334** | **274** | **42** | **171** | **26** | **5** |
 
 ## Totals per home type
 
 | Home | Rows |
 |---|---|
-| Widget | 377 |
-| Sheet | 335 |
+| Widget | 374 |
+| Sheet | 334 |
 | App | 274 |
 | Automation | 42 |
 | Engine-only | 171 |
-| Retired | 22 |
+| Retired | 26 |
 | UNHOMED | 5 |
 
 ## Notes
@@ -61,7 +61,7 @@ Where each of the 1,226 feature rows lives in the new design (rule P-1: never lo
 
 ## Retired rows
 
-Full list: 22 rows.
+Full list: 26 rows.
 
 
 | ID | Feature | Why |
@@ -90,6 +90,15 @@ Full list: 22 rows.
 | ID | Feature | Why |
 |---|---|---|
 | WID-014 | Laptop look (New look / Classic) restyles the board | Laptop New look / Classic switch retired (DECISIONS 2026-12-16) |
+
+## Calendar: 4
+
+| ID | Feature | Why |
+|---|---|---|
+| CAL-090 | Tithi (lunar day) shown per day, computed from dated anchors | Panchang (tithi, festivals, auspicious timing) retired from the public app: personal use (DECISIONS 2026-12-17) |
+| CAL-091 | Festivals and observances per day | Panchang (tithi, festivals, auspicious timing) retired from the public app: personal use (DECISIONS 2026-12-17) |
+| CAL-092 | Auspicious timing per day ("Auspicious all day / until / after …") | Panchang (tithi, festivals, auspicious timing) retired from the public app: personal use (DECISIONS 2026-12-17) |
+| CAL-093 | Toggle Panchang and Auspicious independently of other sources | Panchang (tithi, festivals, auspicious timing) retired from the public app: personal use (DECISIONS 2026-12-17) |
 
 ## Checklists: 3
 

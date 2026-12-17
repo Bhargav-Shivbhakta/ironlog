@@ -120,6 +120,9 @@ setmany('HUB-099, INT-065', 'Engine-only', 'Data and Sync engines')
 setmany('HUB-067, HUB-068', 'Engine-only', 'Doors and the service worker (install, offline)')
 setmany('DIET-190', 'UNHOMED', 'Habits page never existed in repo; rebuild from owner description (T-001)', A, True)
 setmany('PLG-040…059', 'Engine-only', "Goals' goal.proof slot filled by domain engines")
+# Panchang features retired by the CEO (DECISIONS.md 2026-12-17: personal use, not in the public app)
+for i in ('CAL-090','CAL-091','CAL-092','CAL-093'):
+    put(i, 'Retired', 'Panchang (tithi, festivals, auspicious timing) retired from the public app: personal use (DECISIONS 2026-12-17)', 'DECISIONS.md', True)
 # fake phone home screen: retired by owner (DECISIONS.md 'Today direction' 2026-12-14 and the Retire-the-fake-iPhone-home-screen entry)
 for i, r in rows.items():
     if r['pre'] == 'HUB' and r['sec'].startswith('Phone home screen'):
