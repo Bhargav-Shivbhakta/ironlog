@@ -2,6 +2,9 @@
 
 Newest first. Each entry gives the decision, why, and where it lives in the code.
 
+## 2026-12-17 CTO: chore helper ticks
+A helper without an account ticks through a signed, rate-limited callable (`choreHelperTick`, token checked, link not expired or revoked). The tick lands as a pending tick on the household's chore; a household member confirms it with one tap (or it auto-confirms after 24 h if the household turns that on). Helpers can never edit, delete or read anything beyond the page.
+
 ## 2026-12-13
 
 - **Allergies shared for safe shared meals** (CTO, 2026-12-17): in Diet setup each person is asked once, plainly, "Share your allergies with your household so shared meals stay safe?" (default Yes, can be changed any time). If yes, household members (not circles) see the allergy list only (names and strength, no other health data) inside Cook together, meal plans and Grocery. If no, shared meals ask that person to confirm each meal.
