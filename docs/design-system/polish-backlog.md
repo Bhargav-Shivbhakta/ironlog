@@ -12,6 +12,15 @@ CEO decision 2026-12-16: mockups get blocker fixes only; these polish items are 
 - One selected-chip style in both sheets; space under the date on Wide; Medium row text alignment (builder fixed in round 2; confirm in build).
 ## Notes
 - Daylight S/M tiles fit one item (~40px gap) — shared cell-height item.
+## To-Do and Up next
+- With a focus running, To-Do L shows one task row (second row only if it fits; Daylight has no room): a slimmer focus strip would keep two rows.
+## Schedule
+- Wide fits only whole items now (nothing clipped), so Quiet precision shows 3 items in most days with ~20px spare: tighten item height so 4 fit.
+- Wide day header now selects the day and opens This week at that day (to reach hidden items): Bhargav to confirm this behaviour in the mockup OK.
+## Chores
+- No polish items from the lean review (toast fixed as a blocker).
+## Photos
+- Round-2 fixes confirmed; heart sits in the sheet header in View only (not in Frame in widget) — check that is intended.
 ## Shared (all widgets)
 - Daylight sheets 92% white: Today tab bar shows through — make opaque.
 - Daylight S/M cell height leaves ~40px empty in several widgets.
