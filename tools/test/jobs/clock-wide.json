@@ -1,0 +1,25 @@
+[
+ {
+  "name": "See today's focus minutes against the goal (Wide)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Focus today"
+   }
+  ]
+ },
+ {
+  "name": "Next reminder and world times at a glance (Wide)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "World"
+   },
+   {
+    "expect": "Tomorrow 6:30"
+   }
+  ]
+ }
+]

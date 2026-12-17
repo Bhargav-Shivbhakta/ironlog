@@ -1,0 +1,119 @@
+[
+ {
+  "name": "Turn a reminder off and Undo (M)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.al.tog\"]"
+   },
+   {
+    "expect": "Reminder off"
+   },
+   {
+    "toast": true
+   },
+   {
+    "click": "Undo"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Start a focus session from M",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]"
+   },
+   {
+    "expect": "Focus started"
+   }
+  ]
+ },
+ {
+  "name": "Named timer from M: Timer, pick Pasta, Start",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tm.new\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.tm.sug|0\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.tm.start\"]"
+   },
+   {
+    "expect": "Pasta started"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Edit a reminder from M: tap it, Save",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.al.edit\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.save\"]"
+   },
+   {
+    "expect": "Reminder saved"
+   }
+  ]
+ },
+ {
+  "name": "Delete a reminder and Undo (M)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.al.edit\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.del\"]"
+   },
+   {
+    "expect": "Reminder deleted"
+   },
+   {
+    "toast": true
+   },
+   {
+    "click": "Undo"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Pause a timer and delete it (M)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.tm.pause\"]"
+   },
+   {
+    "expect": "Paused"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.tm.del\"]"
+   },
+   {
+    "expect": "Timer removed"
+   }
+  ]
+ }
+]

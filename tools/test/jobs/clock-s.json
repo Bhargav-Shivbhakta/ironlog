@@ -1,0 +1,63 @@
+[
+ {
+  "name": "See the time and the next reminder (S)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Reminder tomorrow 6:30"
+   }
+  ]
+ },
+ {
+  "name": "Start a focus session (S)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]"
+   },
+   {
+    "expect": "Focus started"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Pause and resume focus (S)",
+  "taps": 3,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.pause\"]"
+   },
+   {
+    "expect": "paused"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.resume\"]"
+   },
+   {
+    "expect": "Running"
+   }
+  ]
+ },
+ {
+  "name": "Tap the time: Clock sheet opens (S)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.sheet\"]"
+   },
+   {
+    "expect": ".sheet"
+   }
+  ]
+ }
+]

@@ -1,0 +1,80 @@
+// Every control of the Clock feature: data-act="ck.<name>|<arg>" -> a function here. Names are the mockup's (al.*, tm.*, fo.*, sw.*, ring.*), plus the sheets Clock adds.
+// `X` is the widget's toolbox: {E, auto, UI, D, change, show, closeSheet, redraw, refresh, say, audio, today}. A change returns the engine's {msg, undo}; an {error, message} shows plainly.
+import { parseTime, PRESETS, dur } from '../../engines/clock/time.js';
+import { parseDuration, suggestions } from '../../engines/clock/timers.js';
+import { csv } from '../../engines/clock/focuslog.js';
+import * as AL from '../../engines/clock/alarms.js';
+import { CFG } from '../../engines/clock/config.js';
+
+export function createActions(X) {
+  const { E, auto, UI, D } = X, C = E.C, nm = (a) => String(a).split('|');
+  const sug = () => suggestions(C.s.doc.recents, E.timers());
+  const secsOf = (d) => (+d.min || 0) * 60 + Math.min(59, +d.sec || 0);
+  const act = {
+    sheet: (arg, el) => { const p = String(arg).split(':'); if (p[0] === 'clock') UI.tab.sheet = p[1] || UI.tab.sheet || null; return X.show(p[0], el); },
+    'sheet.close': () => X.closeSheet(),
+    tab: (v) => { const p = v.split(':'); UI.tab[p[0]] = p[1]; return X.refresh(); },
+    undo: () => {},
+    openapp: () => X.openApp(),
+    // alarms (reminders until the phone app exists)
+    'al.new': () => { D.al = { id: null, tstr: '7:00', label: '', days: [1, 2, 3, 4, 5], sound: 'chime', snooze: null }; return X.show('alarm'); },
+    'al.edit': (id) => { const a = C.alarmById(id); if (!a) return; D.al = { id: a.id, tstr: a.time.replace(/^0/, ''), label: a.label || '', days: [...(a.days || [])], sound: a.sound || 'chime', snooze: a.snooze || null }; return X.show('alarm'); },
+    'al.tog': (id) => X.change(() => E.toggleAlarm(id)),
+    'al.time': (v) => { D.al.tstr = v; X.redraw(); }, 'al.label': (v) => { D.al.label = D.al.label === v ? '' : v; X.redraw(); },
+    'al.day': (i) => { const d = D.al.days, k = d.indexOf(+i); if (k >= 0) d.splice(k, 1); else d.push(+i); X.redraw(); },
+    'al.preset': (p) => { D.al.days = [...PRESETS[p]]; X.redraw(); }, 'al.tone': (t) => { D.al.sound = t; X.redraw(); }, 'al.snz': (m) => { D.al.snooze = D.al.snooze === +m ? null : +m; X.redraw(); },
+    'al.play': (t) => { if (!X.audio.preview(t)) X.say('Sound is not available here'); },
+    'al.save': async () => { const d = D.al, t = parseTime(d.tstr); if (!t) return; const r = await E.saveAlarm({ time: t, label: d.label, days: d.days, sound: d.sound, snooze: d.snooze }, d.id); X.closeSheet(); return X.finish(r); },
+    'al.skip': async () => { const a = C.alarmById(D.al.id), n = a && AL.nextOccurrence(a, C.now(), C.zone()); if (!n) return; X.closeSheet(); return X.change(() => E.skipDate(a.id, n.date)); },
+    'al.del': async () => { const d = D.al; X.closeSheet(); return X.change(() => E.removeAlarm(d.id)); },
+    // timers
+    'tm.quick': (m) => X.change(() => E.addTimer({ name: m + ' min timer', total: m * 60 })),
+    'tm.new': () => { D.tm = { name: '', min: 10, sec: 0 }; return X.show('timer'); },
+    'tm.sug': (i) => { const s = sug()[+i]; if (!s) return; D.tm.name = s[0]; D.tm.min = Math.floor(s[1] / 60); D.tm.sec = s[1] % 60; X.redraw(); },
+    'tm.min': (m) => { D.tm.min = +m; D.tm.sec = 0; X.redraw(); },
+    'tm.start': async () => { const d = D.tm, s = secsOf(d); if (!s) return; X.closeSheet(); return X.change(() => E.addTimer({ name: d.name, total: s })); },
+    'tm.go': (i) => { const s = sug()[+i]; if (s) return X.change(() => E.addTimer({ name: s[0], total: s[1] })); },
+    'tm.pause': (id) => X.change(() => E.timerOp(id, 'pause')), 'tm.resume': (id) => X.change(() => E.timerOp(id, 'resume')), 'tm.del': (id) => X.change(() => E.removeTimer(id)),
+    // focus
+    'fo.preset': (i) => { const p = CFG.focus.presets[+i]; return X.change(() => E.setPrefs({ focus: { ...C.prefs().focus, work: p[0], brk: p[1] } }), { quiet: true }); },
+    'fo.start': () => X.change(() => E.startFocus({})), 'fo.pause': () => X.change(() => E.pauseFocus()), 'fo.resume': () => X.change(() => E.resumeFocus()),
+    'fo.add1': () => X.change(() => E.addFocus()), 'fo.skip': () => X.change(() => E.skipFocus()), 'fo.end': () => X.change(() => E.endFocus()),
+    'fo.startlink': async (a) => { const [kind, id] = a.split(':'), L = D.links || { blocks: [], tasks: [] }, o = kind === 'block' ? L.blocks.find((b) => b.id === id) : L.tasks.find((t) => t.id === id); if (!o) return; X.closeSheet(); return X.change(() => E.startFocus({ [kind + 'Id']: id, label: o.activity || o.title || o.name })); },
+    // stopwatch
+    'sw.start': () => X.change(() => E.sw('start')), 'sw.stop': () => X.change(() => E.sw('stop')), 'sw.lap': () => X.change(() => E.sw('lap'), { quiet: true }), 'sw.reset': () => X.change(() => E.sw('reset')),
+    // ringing
+    'ring.stop': async () => { X.audio.stop(); X.closeSheet(true); await E.stopRing(); X.nextRing(); await X.refresh(); },
+    'ring.snooze': async () => { X.audio.stop(); X.closeSheet(true); const r = await E.snooze(); X.nextRing(); await X.finish(r); },
+    'ring.more': async () => { X.audio.stop(); X.closeSheet(true); const r = await E.timerMore(60); X.nextRing(); await X.finish(r); },
+    // world clock
+    'map.add': async () => { const p = D.pick; if (!p) return; D.pick = null; const r = await E.addCity(p.tz, p.label, { lat: p.lat, lon: p.lon }); await X.show('map'); return X.finish(r); },
+    'hist.del': (at) => X.change(async () => { const was = C.s.doc.history; await C.saveDoc({ history: was.filter((h) => String(h.at) !== String(at)) }); return { msg: 'Entry removed', undo: () => C.saveDoc({ history: was }) }; }),
+    'city.add': async (a) => { const [tz, ...l] = nm(a); const r = await E.addCity(tz, l.join('|')); D.cityQ = ''; return X.finish(r); }, 'city.del': (id) => X.change(() => E.removeCity(id)),
+    // settings
+    'set.push': async (v, el) => { const r = el && el.checked === false ? await E.disablePush() : await E.enablePush(); D.pushMsg = r.error ? r.message : null; await X.show('settings'); return X.finish(r, true); },
+    'set.native': async (v, el) => { const r = await E.useNative(!!(el && el.checked), 'alarmkit'); D.pushMsg = r.error ? r.message : null; await X.show('settings'); return X.finish(r, true); },
+    'set.snz': (m) => X.change(() => E.setPrefs({ snooze: +m }), { quiet: true }), 'set.h24': (v, el) => X.change(() => E.setPrefs({ hour24: !!el.checked }), { quiet: true }),
+    'set.amb': (id) => X.change(() => E.setPrefs({ focus: { ...C.prefs().focus, ambient: id } }), { quiet: true }),
+    'set.rounds': (n) => X.change(() => E.setPrefs({ focus: { ...C.prefs().focus, rounds: +n } }), { quiet: true }),
+    'auto.mode': async (a) => { const [id, m] = nm(a); await auto.setMode(id, m); return X.show('settings'); },
+    'auto.yes': async (id) => { const r = await auto.accept(id); await X.show('settings'); if (r.run) X.say('Done: ' + r.run.text, async () => { await auto.undo(r.run.id); await X.refresh(); }); },
+    'auto.no': async (id) => { await auto.dismiss(id); return X.show('settings'); },
+    'auto.undo': async (id) => { await auto.undo(id); await X.show('settings'); X.say('Undone'); },
+    // sleep, goal, history, together
+    'sleep.wake': async () => { const r = await E.wakeAlarm(); return X.finish(r); },
+    'sleep.bed': (v, el) => X.change(() => E.setSleep({ bedOn: !!el.checked, wake: D.sleep.plan && D.sleep.plan.wake || (C.prefs().sleep || {}).wake })),
+    'sleep.goal': (h) => X.change(() => E.setSleep({ goalHours: +h }), { quiet: true }),
+    'sleep.log': (h) => X.change(() => E.logNight(C.today(), { hours: +h })),
+    'goal.set': (m) => X.change(() => E.setGoal(m)), 'goal.export': () => X.download('focus-sessions.csv', csv(C.s.sessions, C.zone())),
+    'hist.clear': () => X.change(() => E.clearHistory()),
+    'tog.host': async () => { const r = await E.together('host'); if (r.room) D.room = r.room; return X.finish(r, true).then(() => X.show('together')); },
+    'tog.leave': async () => { const r = await E.together('leave', D.room && D.room.id); D.room = null; await X.show('together'); return X.finish(r, true); },
+  };
+  const inputs = {
+    'al.t': (v) => { D.al.tstr = v; X.redraw(); }, 'al.l': (v) => { D.al.label = v; X.redraw(true); },
+    'tm.name': (v) => { D.tm.name = v; }, 'tm.m': (v, t) => { D.tm.min = t.value = v.replace(/\D/g, '').slice(0, 3); X.redraw(true); }, 'tm.s': (v, t) => { D.tm.sec = t.value = v.replace(/\D/g, '').slice(0, 2); X.redraw(true); },
+    'tm.say': (v) => { const p = parseDuration(v); if (p) { D.tm.name = p.name; D.tm.min = Math.floor(p.sec / 60); D.tm.sec = p.sec % 60; X.redraw(true, 'tm-say'); } },
+    'fo.label': (v) => { C.s.doc.prefs = { ...(C.s.doc.prefs || {}), focus: { ...C.prefs().focus, label: v.slice(0, CFG.focus.labelMax) } }; }, 'city.q': (v) => { D.cityQ = v; X.redraw(true); },
+  };
+  return { act, inputs, dur };
+}

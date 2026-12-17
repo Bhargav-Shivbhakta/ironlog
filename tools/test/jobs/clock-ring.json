@@ -1,0 +1,37 @@
+[
+ {
+  "name": "Ringing reminder: Stop",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "expect": ".sheet [data-act=\"ck.ring.stop\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.ring.stop\"]"
+   },
+   {
+    "expect": "Clock"
+   }
+  ]
+ },
+ {
+  "name": "Ringing reminder: Snooze (one tap, remembers the length)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "expect": ".sheet [data-act=\"ck.ring.snooze\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.ring.snooze\"]"
+   },
+   {
+    "expect": "Snoozed 9 min"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

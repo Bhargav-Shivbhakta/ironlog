@@ -1,0 +1,141 @@
+[
+ {
+  "name": "Settings: notifications explain themselves when unavailable",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.sheet|clock\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.sheet|settings\"]"
+   },
+   {
+    "expect": "Notifications when the app is closed"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.set.push\"]"
+   },
+   {
+    "expect": "Home Screen"
+   }
+  ]
+ },
+ {
+  "name": "Settings: snooze length 15 min",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.sheet|clock\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.sheet|settings\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.set.snz|15\"]"
+   },
+   {
+    "expect": "15 min"
+   }
+  ]
+ },
+ {
+  "name": "Settings: an automation mode changes to Off",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.sheet|clock\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.sheet|settings\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.auto.mode|CLK-wake|off\"]"
+   },
+   {
+    "expect": "Off"
+   }
+  ]
+ },
+ {
+  "name": "Sleep and wake sheet opens from More",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.sheet|clock\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.sheet|sleep\"]"
+   },
+   {
+    "expect": "Sleep and wake"
+   }
+  ]
+ },
+ {
+  "name": "Focus on a block of the day",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:focus\"]"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sheet|link\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"ck.fo.startlink|block\"]"
+   },
+   {
+    "expect": "Focus started"
+   }
+  ]
+ },
+ {
+  "name": "World map: open from World time, tap to place a pin, add the city",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sheet|world\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.sheet|map\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.map.tap\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.map.add\"]"
+   },
+   {
+    "expect": "Added"
+   }
+  ]
+ },
+ {
+  "name": "Start and end a focus session straight away (nothing to save yet)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:focus\"]"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.end\"]"
+   },
+   {
+    "expect": "Nothing to save yet"
+   }
+  ]
+ }
+]

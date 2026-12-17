@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-look="precision" data-theme="light" data-size="compact">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clock · dev page</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;family=Newsreader:opsz,wght@6..72,400..600&amp;display=swap">
+<link rel="stylesheet" href="../../design/kit/index.css">
+<link rel="stylesheet" href="../today/today.css">
+<style>html,body{height:100%;margin:0}#app-root{min-height:100%;padding:var(--space-4);box-sizing:border-box}</style>
+</head>
+<body>
+<div id="app-root"></div>
+<div id="overlay-root"></div>
+<script type="module">
+// Dev page: ?widgets=clock:L (S, M, L, W, T), ?look=precision|daylight|almanac, ?text=large, ?day=YYYY-MM-DD, ?time=HH:MM (default 07:40; the time is fixed so tests do not drift); ?long=1 long words and names, ?big=1 big numbers, ?empty=1 nothing saved, ?running=0 no timer
+import { createRegistry } from '../../core/widgets/registry.js';
+import { mountGrid } from '../../core/widgets/grid.js';
+import { createBus } from '../../core/bus/bus.js';
+import { memoryKv } from '../../data/sync/kv.js';
+import { setIconBase } from '../../core/ui/icon.js';
+import { watchSize } from '../../core/ui/size.js';
+import { registerClock } from './register.js';
+setIconBase(new URL('../../design/kit/icons.svg', import.meta.url).href); watchSize(document.documentElement, window);
+const q = new URLSearchParams(location.search), list = (q.get('widgets') || 'clock:L').split(',').map((x) => x.split(':')), day = q.get('day') || '2026-12-14', time = q.get('time') || '07:40';
+if (q.get('look')) document.documentElement.dataset.look = q.get('look');
+if (q.get('theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; document.querySelector('meta[name=color-scheme]').content = 'dark'; }
+if (q.get('text') === 'large') document.documentElement.dataset.textSize = 'large';
+const bus = createBus({ strict: false }), registry = createRegistry(), kv = memoryKv();
+window.__clock = await registerClock({ registry, bus, today: () => day, hhmm: () => time, kv, dev: { long: q.get('long') === '1', big: q.get('big') === '1', empty: q.get('empty') === '1', running: q.get('running') !== '0', speed: +(q.get('speed') || 1), ring: q.get('ring') === '1', seed: q.get('seed') !== '0', tickMs: q.get('tick') ? +q.get('tick') : 1000 } });
+mountGrid(document.getElementById('app-root'), { layout: list.map(([type, size], i) => ({ id: 'clock-' + i, type, size })), registry });
+</script>
+</body>
+</html>

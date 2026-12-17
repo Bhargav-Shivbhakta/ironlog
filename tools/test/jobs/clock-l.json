@@ -1,0 +1,191 @@
+[
+ {
+  "name": "New reminder, 7:00 weekdays: + Reminder, Save (L)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.al.new\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.save\"]"
+   },
+   {
+    "expect": "Reminder set 07:00"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Edit a reminder: tap it, change the time chip, Save (L)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.al.edit\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.time|7:30\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.save\"]"
+   },
+   {
+    "expect": "Reminder saved"
+   }
+  ]
+ },
+ {
+  "name": "Quick timer: Timers tab, 10 min (L)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:timers\"]"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tm.quick|10\"]"
+   },
+   {
+    "expect": "10 min timer started"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Focus with a preset: Focus tab, 50 min, Start (L)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:focus\"]"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.preset|1\"]"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]"
+   },
+   {
+    "expect": "Focus started"
+   }
+  ]
+ },
+ {
+  "name": "Focus: pause, +1 min, skip to break, end (L)",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:focus\"]"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.add1\"]"
+   },
+   {
+    "expect": "1 min"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.skip\"]"
+   },
+   {
+    "expect": "Break time"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.end\"]"
+   }
+  ]
+ },
+ {
+  "name": "Stopwatch: tab, Start, Lap, Stop, Reset (L)",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:sw\"]"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sw.start\"]"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sw.lap\"]"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sw.stop\"]"
+   },
+   {
+    "expect": "Stopped"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sw.reset\"]"
+   },
+   {
+    "expect": "Stopwatch reset"
+   }
+  ]
+ },
+ {
+  "name": "World time sheet from the time (L)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sheet|world\"]"
+   },
+   {
+    "expect": "World time"
+   }
+  ]
+ },
+ {
+  "name": "Add a city to World time",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sheet|world\"]"
+   },
+   {
+    "fill": [
+     "#city-q",
+     "Paris"
+    ]
+   },
+   {
+    "click": ".sheet [data-act^=\"ck.city.add\"]"
+   },
+   {
+    "expect": "Added Paris"
+   }
+  ]
+ },
+ {
+  "name": "Remove a city and Undo",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sheet|world\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"ck.city.del\"]"
+   },
+   {
+    "expect": "City removed"
+   },
+   {
+    "click": "Undo"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ }
+]

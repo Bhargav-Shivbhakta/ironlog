@@ -1,0 +1,31 @@
+[
+ {
+  "name": "Today's focus meter and world list (Tall)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Focus today"
+   },
+   {
+    "expect": "London"
+   }
+  ]
+ },
+ {
+  "name": "Switch the Tall panel to Focus and start (Tall)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|T:focus\"]"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]"
+   },
+   {
+    "expect": "Focus started"
+   }
+  ]
+ }
+]
