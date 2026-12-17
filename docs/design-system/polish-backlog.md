@@ -21,7 +21,18 @@ CEO decision 2026-12-16: mockups get blocker fixes only; these polish items are 
 - No polish items from the lean review (toast fixed as a blocker).
 ## Photos
 - Round-2 fixes confirmed; heart sits in the sheet header in View only (not in Frame in widget) — check that is intended.
+## Diet
+- Phone toast raised inside a sheet sits at the top over the status bar (readable, but covers the clock); Habits sheet itself does not say the habits are placeholders (only the job table does). (T-202 Diet lean review, 2026-12-17)
+## Budget
+- Small tile drops the pace line in Almanac and Daylight (pace still on M and L); phone toast raised inside a sheet sits over the status bar. (T-202 Budget lean review, 2026-12-17)
+## Water
+- Plan time field accepts "2pm" but shows times as "9:00" rather than "09:00"; phone toast raised inside a sheet sits over the status bar. (T-202 Water lean review, 2026-12-17)
 ## Shared (all widgets)
-- Daylight sheets 92% white: Today tab bar shows through — make opaque.
+- ~~Daylight sheets 92% white: Today tab bar shows through — make opaque.~~ Done (looks: --look-sheet is the opaque surface in every look).
 - Daylight S/M cell height leaves ~40px empty in several widgets.
 - Toast standard everywhere: 7 s with Undo, pause on hover/touch/focus, never covers sheet buttons, stays where it appears.
+## Today (paged phone, design lead 2026-12-17)
+- Day rings (Precision phone, page 2): "480 / 2,000 kcal" wraps to two lines; shorten to "480 / 2,000" with kcal in the label, or narrow the rings.
+- Up next M on page 2 leaves ~90 px empty under two rows when the stack holds only two items.
+- Precision/Almanac page 1 has ~180 px empty under the day thread at the morning sample; let the thread show Then rows to fill, as on tablet.
+- preview.html: the 60 controls the button check cannot uncover (inside scaled laptop frames behind other frames) are not measured (their signatures are measured elsewhere on the page unless listed by SHOW=1); a full-size section per look would let every one be measured.
