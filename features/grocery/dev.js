@@ -8,6 +8,14 @@ import { createCook } from '../../engines/grocery/cook-engine.js';
 import { createModel } from './model.js';
 import { memoryKv } from '../../data/sync/kv.js';
 
+// A made-up server for the dev page (?fake=1): answers like functions/ will, with made-up data, so every sheet can be tried end to end.
+export const devCall = async (name, p) => {
+  if (name === 'grocery.status') return { barcode: true, receipts: true, ai: true, helper: true, offers: true, vision: true };
+  if (name === 'offers.list') return { offers: [{ store: 'Supermarket', productName: 'Oat milk 1 l', price: 1.5, was: 1.9, to: '2099-01-01' }, { store: 'Market', productName: 'Eggs', price: 3.2, was: 3.9, to: '2099-01-01', cardRequired: true }] };
+  if (name === 'receipts.read') return { store: 'Supermarket', date: '2026-12-17', total: 5.4, currency: 'USD', lines: [{ text: 'OAT MILK 1L', qty: 1, unitPrice: 1.9 }, { text: 'Dragon fruit', qty: 2, unitPrice: 1.75 }] };
+  if (name === 'ai.run') return p.task === 'grocery.pantryFromPhoto' ? { proposal: { items: [{ name: 'Eggs', level: 'plenty' }, { name: 'Basmati rice', level: 'low' }, { name: 'Mystery jar', level: 'some' }] } } : { proposal: { lines: [{ name: 'Flour', qty: 1 }, { name: 'Eggs', qty: 2 }] }, usage: { left: 9 } };
+  if (name === 'helperLink.create') return { id: 'h1', url: 'https://example.test/h/abc', expires: '2099' }; return {};
+};
 // A made-up Diet: two people, lunch and dinner; dinner is one big pot. The real adapter reads engines/diet (README "Diet adapter").
 export function sampleDiet() {
   const foods = [['rice', 'Jasmine rice', 'g'], ['chicken', 'Chicken breast', 'g'], ['broc', 'Broccoli', 'g'], ['lentil', 'Red lentils', 'g'], ['spinach', 'Spinach', 'g'], ['soy', 'Soy sauce', 'ml']].map(([id, name, unit]) => ({ id, name, unit, basis: 100, calories: 120, protein: 9, carbs: 12, fat: 2 }));
@@ -24,6 +32,7 @@ export function sampleDiet() {
 export async function createDevGrocery({ today, hour = () => new Date().getHours(), kv = memoryKv(), shared = true, call = null, fetchJson = null, flags = {}, people = null } = {}) {
   const G = await makeGrocery({ date: today() }); await G.g.saveSettings({ startDate: addDays(today(), -((new Date(today() + 'T12:00:00Z').getUTCDay() + 1) % 7)) });
   const services = createServices({ call, fetchJson: fetchJson || (async (u) => (await fetch(u)).json()), kv, flags, online: () => (typeof navigator === 'undefined' ? true : navigator.onLine) });
+  await G.store.create('products', { name: 'Rice milk', store: 'Supermarket', note: '', price: 1.7, link: '', category: 'food', purchaseUnit: 'l', purchaseQty: 1, servingUnit: 'cup', servingSize: 240, allergens: [], mayContain: [], allergenSource: 'label', macros: {} }, { id: 'p-ricemilk' });   // made up: a safe swap for oat milk
   for (const id of ['p-rice', 'p-milk', 'p-eggs', 'p-bread']) await G.g.assumeFull(id); await G.g.editPantry('p-bread', 'onHand', 0.1);   // made-up pantry: bread is low
   const automations = createAutomations({ grocery: G.g, bus: G.bus, store: G.store, today, newUser: true }); await automations.load();
   const ppl = people || [{ id: 'me', name: 'Alex', allergies: [] }, { id: 'you', name: 'Sam', allergies: [{ allergen: 'peanuts', strength: 'allergy' }] }];

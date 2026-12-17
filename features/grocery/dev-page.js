@@ -5,13 +5,15 @@ import { mountGrid } from '../../core/widgets/grid.js';
 import { setIconBase } from '../../core/ui/icon.js';
 import { watchSize } from '../../core/ui/size.js';
 import { registerGrocery } from './register.js';
+import { devCall } from './dev.js';
 
 setIconBase(new URL('../../design/kit/icons.svg', import.meta.url).href);
 const html = document.documentElement; watchSize(html, window);
 const q = new URLSearchParams(location.search), want = (q.get('widgets') || 'grocery:L,cook:L').split(',').map((x) => x.split(':')).filter((x) => x[0] && x[1]);
 const today = () => q.get('today') || new Date().toLocaleDateString('en-CA');
 const registry = createRegistry(), host = document.getElementById('app-root');
-const w = await registerGrocery({ registry, today, dev: { hour: () => +(q.get('hour') || 18), shared: q.get('shared') !== '0', flags: q.get('nokey') ? {} : { receipts: true, ai: true, helper: true } } });
+const w = await registerGrocery({ registry, today, dev: { hour: () => +(q.get('hour') || 18), shared: q.get('shared') !== '0', call: q.get('fake') ? devCall : null, flags: q.get('nokey') ? {} : { receipts: true, ai: true, helper: true, offers: true, photo: true } } });
+for (const n of (q.get('on') || '').split(',').filter(Boolean)) await w.dev.services.setToggle(n, true);
 window.__grocery = w;
 // ?mode=long (very long names and words, big numbers, 60 items) or ?mode=empty (no items, nothing planned): the long-content pass
 const mode = q.get('mode'), g = w.dev.engine;

@@ -12,7 +12,7 @@ import { statusOf, pantryFull, pantryStatus, round, num } from './units.js';
 import { defaultExpiry } from './expiry.js';
 import { addDays } from '../time/civil.js';
 
-export const DEFAULT_SETTINGS = { activeWeek: 1, weeklyBudget: 150, cycle: {}, everyWeek: [], aisle: {}, country: 'US', catalogVersion: 4, cycleLength: 8, currency: '$' };
+export const DEFAULT_SETTINGS = { activeWeek: 1, weeklyBudget: 150, cycle: {}, everyWeek: [], aisle: {}, country: 'US', catalogVersion: 4, loyalty: [], cycleLength: 8, currency: '$' };
 
 export function createGrocery({ store, bus, today, now = Date.now, rand = Math.random }) {
   const emit = (type, data) => bus && bus.emit(type, data);

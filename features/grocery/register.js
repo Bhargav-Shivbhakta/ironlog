@@ -5,8 +5,8 @@
 import { installGrocery } from './widget.js';
 import { createDevGrocery } from './dev.js';
 
-export async function registerGrocery({ registry, today, dev = {}, model = null, cook = null, look, env }) {
+export async function registerGrocery({ registry, today, dev = {}, model = null, cook = null, look, env, onAction = null }) {
   const d = model ? null : await createDevGrocery({ today, ...dev });
-  const widget = installGrocery({ model: model || d.model, cook: cook || (d && d.cook), registry, today, look, env });
+  const widget = installGrocery({ model: model || d.model, cook: cook || (d && d.cook), registry, today, look, env, onAction });
   return { widget, dev: d };
 }

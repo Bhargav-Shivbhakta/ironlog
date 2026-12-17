@@ -27,7 +27,7 @@ export function itemSheet(m, X) { const D = m.D, x = D.items.find((y) => y.id ==
       `<label class="field full"><span class="field-label">Bought a different brand instead?</span><input class="input" id="gi-a" value="${esc(x.alt)}" placeholder="Brand (optional)" aria-label="Different brand (optional)"></label></div>` +
       `<p class="note" id="gi-tot">Total <b>${money2(q * p)}</b> · ${money2(Math.max(0, D.budget - others - q * p))} of the trip budget left</p>` +
       (cheap ? `<p class="note">${ic('info', 'icon--s')} Usually ${money2(cheap.save)} cheaper at ${esc(cheap.store)}.</p>` : '') +
-      `<div class="inline-actions">${btn('g.rm|' + x.id, 'Remove from ' + esc(D.cur.label.toLowerCase()), 'btn--dangerplain', 'trash-2')}</div>`,
+      `<div class="inline-actions">${x.pid && !x.done ? btn('g.subs|' + x.id, 'Swap for something else', 'btn--neutral', 'replace') : ''}${btn('g.rm|' + x.id, 'Remove from ' + esc(D.cur.label.toLowerCase()), 'btn--dangerplain', 'trash-2')}</div>`,
     f: blockBtn('g.saveitem|' + x.id, 'Save', 'btn--primary') }; }
 
 function crow(m, p) { const on = m.D.items.some((x) => x.pid === p.id), subt = esc(p.store) + ' · ' + (p.purchaseQty ? p.purchaseQty + ' ' + esc(p.purchaseUnit) + ' · ' : '') + money2(p.price);

@@ -31,7 +31,7 @@ export function createModel({ engine: g, services, automations, people = () => [
     const D = { s, active, wk, products, pantry, items, cur: await weekInfo(wk, s, active), weeks, budget: s.weeklyBudget, stores: [...new Set([...STORES_DEFAULT, ...products.map((p) => p.store)])], order,
       predicted: wk === active ? await g.predicted() : [], low: await g.lowStock(), rows: await g.pantryRows(), people: people(), svc: await services.settingsRows(), auto: automations.modes(), proposals: automations.proposals.slice(), log: automations.log.slice(0, 8), nonce: Math.random() };
     D.check = {}; if (D.people.length) for (const x of items) if (x.cat === 'food') D.check[x.id] = x.pid ? checkForPeople(products.find((p) => p.id === x.pid), D.people) : checkForPeople(null, D.people);   // only food is checked: soap and cream carry no allergen tags
-    D.canFinish = wk === active && !D.cur.done; D.shared = D.people.length > 1; D.queued = (await services.queued()).length;
+    D.cards = await g.cards(); D.canFinish = wk === active && !D.cur.done; D.shared = D.people.length > 1; D.queued = (await services.queued()).length;
     m.D = D; return D;
   };
   const after = async (r) => { await m.load(); if (r && r.undo) m.undo = r.undo; return r; };
@@ -74,6 +74,13 @@ export function createModel({ engine: g, services, automations, people = () => [
   A.waste = wrap((pid) => g.logWaste(pid)); A.starter = wrap((country, choices) => g.starter(country, choices));
   A.undoLast = async () => { const msg = await g.undo(); await m.load(); return { msg: msg ? 'Undone' : 'Nothing to undo', noUndo: true }; };
   A.resetWeek = wrap((w) => g.resetWeek(w)); A.deleteRecord = wrap((w) => g.deleteRecord(w)); A.clearHistory = wrap(() => g.clearHistory()); A.refreshRecord = wrap((w) => g.refreshRecord(w));
+  // substitutions, offers and loyalty cards, fridge photo
+  A.subsFor = (id) => g.substitutesFor(id, m.D.people);
+  A.swap = wrap(async (id, pid) => g.swapLine(id, pid));
+  A.loadOffers = async () => { const s = await services.offers({ stores: m.D.stores, productNames: m.D.products.map((p) => p.name), country: m.D.s.country }); m.ui.offers = s.ok ? { list: await g.offersFor(s.offers), empty: !!s.empty } : { error: s }; return m.ui.offers; };
+  A.saveCard = wrap((c) => g.saveCard(c)); A.removeCard = wrap((id) => g.removeCard(id));
+  A.readPantryPhoto = async (image) => { const r = await services.pantryPhoto({ image, known: m.D.products.map((p) => p.name) }); m.ui.photo = r.ok ? { rows: await g.planPantryPhoto(r.items) } : { error: r }; return m.ui.photo; };
+  A.confirmPhoto = wrap(async () => { const p = m.ui.photo; if (!p || !p.rows) return { error: 'No photo to confirm' }; const r = await g.applyPantryPhoto(p.rows); m.ui.photo = null; return r; });
   m.A = A; m.g = g; m.services = services; m.automations = automations; m.today = today; m.matches = (q) => search(m.D.products, q);
   m.PST = PST; m.STATUS_LABEL = STATUS_LABEL; m.statusOf = statusOf;
   return m;

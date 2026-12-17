@@ -11,6 +11,9 @@ import { parseItems, matchItem } from './addtext.js';
 import { toPurchase, round, pantryStatus, pantryFull } from './units.js';
 import * as T from './trips.js';
 import { receiptSteps } from './receipts.js';
+import { substitutes } from './substitutes.js';
+import { matchOffers, newCard, validCard } from './offers.js';
+import { planPantryPhoto, photoSteps } from './pantryphoto.js';
 
 export function createViews(E, { Ln, P, Cy, Cat }) {
   const V = {}, { journal, today, store } = E;
@@ -74,6 +77,26 @@ export function createViews(E, { Ln, P, Cy, Cat }) {
     }
     return { msg: n + ' items from the receipt' + (plan.total != null ? ' · $' + plan.total.toFixed(2) : ''), canUndo: true, count: n };
   });
+  // ---- substitutions: allergen-safe and budget-aware; swapping is one Undo ----
+  V.substitutesFor = async (lineId, people = []) => {
+    const x = await E.line(lineId); if (!x || !x.productId) return []; const products = await E.products(), s = await E.settings(), lines = (await E.ensureWeek(x.week, { preview: true })).lines;
+    const left = s.weeklyBudget - Ln.plannedCost(lines, products), recent = new Set((await E.allLines()).filter((l) => l.productId && l.purchasedQty > 0).map((l) => l.productId));
+    return substitutes({ product: products.find((p) => p.id === x.productId), qty: Ln.openQty(x), products, people, budgetLeft: left, recent, onList: new Set(lines.map((l) => l.productId)) });
+  };
+  V.swapLine = (lineId, productId) => journal.group('Swapped', async () => {
+    const x = await E.line(lineId), p = await E.product(productId); if (!x || !p) return { error: 'That item is gone' }; if ((x.purchasedQty || 0) > 0) return { error: 'Already bought: untick it first' };
+    const was = await E.product(x.productId), qty = Ln.openQty(x); await E.removeLine(lineId); await E.addLine({ productId, qty, week: x.week });
+    return { msg: (was ? was.name : 'Item') + ' swapped for ' + p.name, canUndo: true };
+  });
+  // ---- loyalty cards (typed in by the person, kept in the household settings) and offers matched to the list ----
+  V.cards = async () => (await E.settings()).loyalty || [];
+  V.saveCard = async (card) => { const c = newCard({ id: card.id || 'card-' + E.now().toString(36), ...card }), bad = validCard(c); if (bad) return { error: bad }; const cur = await V.cards(), next = [...cur.filter((x) => x.id !== c.id), c];
+    const t = journal.tx('card'); await t.put('settings', 'grocery', { loyalty: next }); return t.done('Card saved'); };
+  V.removeCard = async (id) => { const t = journal.tx('card'); await t.put('settings', 'grocery', { loyalty: (await V.cards()).filter((x) => x.id !== id) }); return t.done('Card removed'); };
+  V.offersFor = async (offers) => { const s = await E.settings(); return matchOffers(offers, await E.products(), s.loyalty || [], today(), (await E.ensureWeek(s.activeWeek, { preview: true })).lines); };
+  // ---- fridge / pantry photo: proposal in, counted on Confirm (one Undo) ----
+  V.planPantryPhoto = async (items) => planPantryPhoto(items, await E.products());
+  V.applyPantryPhoto = (rows) => journal.group('Pantry counted', async () => { let n = 0; for (const st of photoSteps(rows)) { await E.editPantry(st.productId, 'onHand', st.onHand); n++; } return { msg: n + ' item' + (n === 1 ? '' : 's') + ' counted from the photo', canUndo: true, count: n }; });
   V.undo = () => journal.undo();
   V.canUndo = () => journal.canUndo();
   return V;

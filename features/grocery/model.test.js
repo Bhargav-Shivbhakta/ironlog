@@ -37,3 +37,8 @@ test('the pot with no weight says so instead of 0 g', async () => {
   const r = await cook.weight('1,350', false, 0, p.pot.id); assert.equal(r.grams, 1350); const C2 = await cook.model(); assert.ok(plateBig(C2.people.find((x) => x.has)).big > 0);
   assert.ok((await cook.weight('', false, 0, p.pot.id)).error); assert.match((await cook.weight('500', true, 820, p.pot.id)).error, /less than the empty pot/);
 });
+test('every insight card action is wired: a sheet of this feature, or the door for another app', async () => {
+  const { GROCERY } = await import('../../engines/grocery/insights.js'); const { CARD_SHEETS, CROSS_APP } = await import('./card-actions.js');
+  const ids = new Set(); for (const d of GROCERY) for (const o of d.outcomes) if (o.action) ids.add(o.action.id);
+  assert.ok(ids.size >= 4); for (const id of ids) assert.ok(CARD_SHEETS[id] || CROSS_APP.includes(id), id + ' is not wired');
+});

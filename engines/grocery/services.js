@@ -31,15 +31,15 @@ export function productFromOff(code, j) {
 }
 
 export function createServices({ call, fetchJson, kv, online = () => true, flags = {}, now = Date.now, timeoutMs = 12000 } = {}) {
-  const S = { state: { barcode: true, receipts: false, ai: false, helper: false, ...flags } };
+  const S = { state: { barcode: true, receipts: false, ai: false, helper: false, offers: false, photo: false, ...flags } };
   const key = 'grocery.services', quKey = 'grocery.queue';
   const withTimeout = (p, ms = timeoutMs) => { let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(Object.assign(new Error('timeout'), { code: 'deadline-exceeded' })), ms); })]).finally(() => clearTimeout(t)); };
   // ---- switches: the person's own toggle AND the server saying the key is there ----
-  S.toggles = async () => ({ barcode: true, receipts: false, ai: false, helper: false, ...((kv && (await kv.get(key))) || {}) });
+  S.toggles = async () => ({ barcode: true, receipts: false, ai: false, helper: false, offers: false, photo: false, ...((kv && (await kv.get(key))) || {}) });
   S.setToggle = async (name, on) => { const t = await S.toggles(); t[name] = !!on; if (kv) await kv.set(key, t); return t; };
-  S.refresh = async () => { if (!call || !online()) return S.state; try { const r = await withTimeout(call('grocery.status', {}), 6000); S.state = { ...S.state, ...r }; } catch { /* keep what we knew */ } return S.state; };
+  S.refresh = async () => { if (!call || !online()) return S.state; try { const r = await withTimeout(call('grocery.status', {}), 6000); S.state = { ...S.state, ...r, photo: r.photo != null ? r.photo : r.vision }; } catch { /* keep what we knew */ } return S.state; };
   S.available = async (name) => { const t = await S.toggles(); return t[name] ? (S.state[name] ? null : fail('nokey')) : fail('off'); };
-  S.settingsRows = async () => { const t = await S.toggles(); return ['barcode', 'receipts', 'ai', 'helper'].map((n) => ({ name: n, on: !!t[n], keyReady: !!S.state[n], enabled: !!t[n] && !!S.state[n] })); };
+  S.settingsRows = async () => { const t = await S.toggles(); return ['barcode', 'receipts', 'ai', 'photo', 'offers', 'helper'].map((n) => ({ name: n, on: !!t[n], keyReady: !!S.state[n], enabled: !!t[n] && !!S.state[n] })); };
 
   // ---- barcode: scan -> check digit -> cache -> Open Food Facts -> a catalogue draft with allergen tags ----
   S.barcode = async (raw) => {
@@ -60,7 +60,7 @@ export function createServices({ call, fetchJson, kv, online = () => true, flags
     try { return { ok: true, data: await withTimeout(call(name, payload), 30000) }; } catch (e) { return mapError(e); }
   }
   S.queued = async () => (kv && (await kv.get(quKey))) || [];
-  S.drain = async () => { const q = await S.queued(), out = []; if (!q.length || !online()) return out; await kv.set(quKey, []); for (const j of q) out.push({ job: j, result: await door(j.name, j.payload, j.name.startsWith('receipts') ? 'receipts' : 'ai') }); return out; };
+  S.drain = async () => { const q = await S.queued(), out = []; if (!q.length || !online()) return out; await kv.set(quKey, []); for (const j of q) out.push({ job: j, result: await door(j.name, j.payload, j.name.startsWith('receipts') ? 'receipts' : j.payload && j.payload.task === 'grocery.pantryFromPhoto' ? 'photo' : 'ai') }); return out; };
   // ---- receipt photo: image already shrunk on the device (<= 1.5 MB) ----
   S.receipt = async ({ image, hints = {} }) => {
     if (!image || !image.base64) return fail('unreadable'); if (image.base64.length * 0.75 > 1.5 * 1024 * 1024) return fail('toobig');
@@ -76,6 +76,19 @@ export function createServices({ call, fetchJson, kv, online = () => true, flags
     if (!r.ok) return rules.length ? { ok: true, source: 'rules', lines: rules, note: r.message } : r;
     const lines = ((r.data.proposal || {}).lines || []).filter((l) => l && l.name).map((l) => ({ name: String(l.name).slice(0, 60), qty: Math.max(1, Math.min(99, +l.qty || 1)), unit: l.unit || '' }));
     return lines.length ? { ok: true, source: 'ai', lines, usage: r.data.usage || null } : rules.length ? { ok: true, source: 'rules', lines: rules } : fail('unreadable');
+  };
+  // ---- retailer offers (adapter behind a toggle): this week's offers for the person's stores, matched to their products on the device ----
+  S.offers = async ({ stores = [], productNames = [], country = 'US' } = {}) => {
+    const r = await door('offers.list', { stores: stores.slice(0, 10), productNames: productNames.slice(0, 200), country }, 'offers'); if (!r.ok) return r;
+    const list = (Array.isArray((r.data || {}).offers) ? r.data.offers : []).filter((o) => o && o.productName && Number.isFinite(+o.price)).map((o) => ({ store: String(o.store || '').slice(0, 60), productName: String(o.productName).slice(0, 80), price: +o.price, was: Number.isFinite(+o.was) ? +o.was : null, from: o.from || null, to: o.to || null, cardRequired: !!o.cardRequired, url: typeof o.url === 'string' && /^https:/.test(o.url) ? o.url : null }));
+    return list.length ? { ok: true, offers: list } : { ok: true, offers: [], empty: true };
+  };
+  // ---- fridge / pantry photo (AI door, vision): proposes what is in stock and roughly how much; the person confirms ----
+  S.pantryPhoto = async ({ image, known = [] } = {}) => {
+    if (!image || !image.base64) return fail('unreadable'); if (image.base64.length * 0.75 > 1.5 * 1024 * 1024) return fail('toobig');
+    const r = await door('ai.run', { task: 'grocery.pantryFromPhoto', input: { image, known: known.slice(0, 200) } }, 'photo', { queue: true }); if (!r.ok) return r;
+    const items = (((r.data || {}).proposal || {}).items || []).filter((i) => i && i.name).map((i) => ({ name: String(i.name).slice(0, 60), level: ['plenty', 'some', 'low'].includes(i.level) ? i.level : 'some', confidence: i.confidence ?? null }));
+    return items.length ? { ok: true, items, usage: r.data.usage || null } : fail('unreadable');
   };
   // ---- helper link: a person with no account sees the list only, ticks and adds notes; ends after the trip or in 24 h ----
   S.helperLink = { create: (w) => door('helperLink.create', { week: w }, 'helper'), revoke: (id) => door('helperLink.revoke', { id }, 'helper') };

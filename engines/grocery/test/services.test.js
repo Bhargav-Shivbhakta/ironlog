@@ -37,7 +37,7 @@ test('switches: receipts and AI stay off until the key exists and the person tur
   await s.setToggle('receipts', true); await s.setToggle('ai', true); assert.equal((await s.receipt({ image: { base64: 'AAAA' } })).code, 'nokey'); assert.deepEqual(calls, []);
   await s.refresh(); const r = await s.receipt({ image: { base64: 'AAAA' } }); assert.ok(r.ok); assert.equal(r.receipt.lines.length, 1);
   const nk = await s.listFromText('tacos for four', {}); assert.equal(nk.source, 'rules'); assert.ok(nk.note);
-  assert.deepEqual((await s.settingsRows()).map((x) => [x.name, x.enabled]), [['barcode', true], ['receipts', true], ['ai', false], ['helper', false]]);
+  assert.deepEqual((await s.settingsRows()).map((x) => [x.name, x.enabled]), [['barcode', true], ['receipts', true], ['ai', false], ['photo', false], ['offers', false], ['helper', false]]);
 });
 test('receipt errors: offline queues the photo, limit, bad reply, too big', async () => {
   const kv = memKv(); let on = false, mode = 'ok';

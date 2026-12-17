@@ -1,0 +1,144 @@
+[
+ {
+  "name": "L: swap an item for a safe one (item, Swap for something else, Swap)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.item|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"g.subs|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"g.swap|\"]"
+   },
+   {
+    "expect": "swapped for"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: swap: say plainly when nothing is safe (item, Swap)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.item|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"g.subs|\"]"
+   },
+   {
+    "expect": "Swap"
+   }
+  ]
+ },
+ {
+  "name": "L: this week's offers (More, Offers and cards)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"g.sheet|offers\"]"
+   },
+   {
+    "expect": "Your loyalty cards"
+   }
+  ]
+ },
+ {
+  "name": "L: save a loyalty card (More, Offers, type, Save card)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"g.sheet|offers\"]"
+   },
+   {
+    "fill": [
+     ".sheet #cd-store",
+     "Corner shop"
+    ]
+   },
+   {
+    "fill": [
+     ".sheet #cd-num",
+     "AB123456"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"g.cardsave\"]"
+   },
+   {
+    "expect": "Card saved"
+   }
+  ]
+ },
+ {
+  "name": "L: pantry photo opens (More, Pantry photo)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"g.photo\"]"
+   },
+   {
+    "expect": "Take or choose a photo"
+   }
+  ]
+ },
+ {
+  "name": "L: receipt photo opens (Add, Receipt photo)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"g.receipt\"]"
+   },
+   {
+    "expect": "Take or choose a photo"
+   }
+  ]
+ },
+ {
+  "name": "L: say or type a list (Add, Say a list, Make a list)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"g.voice\"]"
+   },
+   {
+    "fill": [
+     ".sheet #ai-text",
+     "flour, 2 eggs"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"g.aigo\"]"
+   },
+   {
+    "expect": "Add to the list"
+   }
+  ]
+ }
+]
