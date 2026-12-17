@@ -39,11 +39,11 @@ const N = '.board-top ';
 const NEW_SCENES = {
   rest: [],
   quick: ['[data-act="quick.open"]', ['fill', '#qa', 'buy oat milk']],
-  banner: [N + '[data-act="banner.menu"]'],
-  edit: [N + '[data-act="lay.edit"]'],
-  wset: [N + '[data-act="lay.edit"]', '.wedit'],
-  gallery: [N + '[data-act="lay.edit"]', '[data-act="lay.add"]'],
-  gallery2: [N + '[data-act="lay.edit"]', '[data-act="lay.add"]', '[data-act="gal.pick|photos"]'],
+  banner: ['[data-act="nav|settings"]:visible', '.row[data-act="banner.menu"]'],
+  edit: [ '[data-act="nav|settings"]:visible', '.row[data-act="you.edit"]'],
+  wset: [ '[data-act="nav|settings"]:visible', '.row[data-act="you.edit"]', '.wedit'],
+  gallery: [ '[data-act="nav|settings"]:visible', '.row[data-act="you.edit"]', '[data-act="lay.add"]'],
+  gallery2: [ '[data-act="nav|settings"]:visible', '.row[data-act="you.edit"]', '[data-act="lay.add"]', '[data-act="gal.pick|photos"]'],
   paywall: ['[data-act="nav|apps"]', '[data-act^="paywall|"]'],
 };
 const pick = (env, all) => env ? env.split(',') : all;

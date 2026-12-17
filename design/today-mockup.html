@@ -1403,6 +1403,7 @@ dialog.dialog::backdrop{background:var(--color-scrim)}
 .topbar:not(.is-scrolled){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-bottom-color:transparent}
 .topbar.is-scrolled .appbar-small{opacity:1}
 .topbar.is-scrolled .toolbar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+[data-look="daylight"] .shell.on-sky .topbar .toolbar{background:rgba(255,255,255,.9);border-radius:28px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.65);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)} /* the tools sit over the sky above the side panel: own light pill */
 .topbar.is-scrolled::after{content:"";position:absolute;inset-inline:0;top:100%;height:18px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);pointer-events:none}
 .wide-only{display:none!important}
 .appbar-title{flex:1;min-width:0;display:grid}
@@ -3060,7 +3061,7 @@ function tpSync(fid){var box=$('[data-tp="'+fid+'"]');if(!box)return;var cur=Mat
   var sh=box.closest('.shell'),tb=sh&&sh.querySelector('.topbar'),ed=sh&&sh.classList.contains('edit')&&!sh.classList.contains('tp-eb');if(tb)tb.classList.toggle('is-scrolled',!!ed);if(sh){sh.classList.toggle('c-scrolled',!!ed);sh.classList.toggle('tp-later',cur>0)}
   $$('.tpage',box).forEach(function(p,i){p.inert=i!==cur})}
 function tpGo(fid,i,smooth){var box=$('[data-tp="'+fid+'"]');if(!box)return;var n=box.querySelectorAll('.tpage').length;i=Math.max(0,Math.min(n-1,i));UI.page[fid]=i;$$('.tpage',box).forEach(function(p){p.inert=false});box.scrollTo({left:i*box.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});if(!smooth)tpSync(fid)}
-function pageSeg(fid,i){var P=TP[fid]||[[]],cur=P.findIndex(function(p){return p.indexOf(+i)>=0});return '<p class="list-head" style="padding:0">Page</p><div class="seg seg--block" role="radiogroup" aria-label="Page">'+P.map(function(p,k){return '<button role="radio" aria-checked="'+(k===cur)+'" data-act="lay.page|'+k+'">'+(k+1)+'</button>'}).join('')+'<button role="radio" aria-checked="false" data-act="lay.page|'+P.length+'">'+ic('copy-plus','icon--s')+'New</button></div>'}
+function pageSeg(fid,i){var P=TP[fid]||[[]],cur=P.findIndex(function(p){return p.indexOf(+i)>=0});return '<p class="list-head" style="padding:0">Page</p><div class="seg seg--block" role="radiogroup" aria-label="Page" style="flex-wrap:wrap">'+P.map(function(p,k){return '<button role="radio" aria-checked="'+(k===cur)+'" data-act="lay.page|'+k+'" style="min-width:44px">'+(k+1)+'</button>'}).join('')+'<button role="radio" aria-checked="false" data-act="lay.page|'+P.length+'">'+ic('copy-plus','icon--s')+'New</button></div>'}
 function moveToPage(fid,i,n){var L=LAYOUT[lkey(fid)],P=TP[fid]||[];i=+i;n=+n;snapLayout();var w=L.splice(i,1)[0],adj=function(x){return x>i?x-1:x},flat=[];
   P.forEach(function(pg,k){pg.forEach(function(x){if(x!==i)flat.push([adj(x),k])})});
   /* it goes first on page n (as when dropped at the top of that screen); later widgets reflow onto the next pages */

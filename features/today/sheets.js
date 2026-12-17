@@ -24,7 +24,7 @@ export function settingsSheet(api, id) {
   const item0 = api.item(id); if (!item0) return null;
   const body = () => {
     const w = api.item(id), kind = w.type, st = w.settings || {}, P = api.pageMap();
-    const page = api.paged() ? `<p class="list-head" style="padding:0">Page</p><div class="seg seg--block" role="radiogroup" aria-label="Page">${P.map((p, k) => `<button type="button" role="radio" aria-checked="${p.includes(id)}" data-act="lay.page|${k}">${k + 1}</button>`).join('')}<button type="button" role="radio" aria-checked="false" data-act="lay.page|${P.length}">${ic('copy-plus', 'icon--s')}New</button></div>` : '';
+    const page = api.paged() ? `<p class="list-head" style="padding:0">Page</p><div class="seg seg--block" role="radiogroup" aria-label="Page" style="flex-wrap:wrap">${P.map((p, k) => `<button type="button" role="radio" aria-checked="${p.includes(id)}" data-act="lay.page|${k}" style="min-width:44px">${k + 1}</button>`).join('')}<button type="button" role="radio" aria-checked="false" data-act="lay.page|${P.length}">${ic('copy-plus', 'icon--s')}New</button></div>` : '';
     const list = (WIDGET_SETTINGS[kind] || []).map((s) => {
       const lab = s[0];
       if (s[1] && s[1].includes('|')) { const cur = st[lab] ?? s[1].split('|')[0]; return `<li><div class="row" style="flex-wrap:wrap;cursor:default"><span class="row-text"><span class="row-title">${lab}</span></span><div class="seg" role="radiogroup" aria-label="${esc(lab)}">${s[1].split('|').map((o) => `<button type="button" role="radio" aria-checked="${cur === o}" data-act="wset.s|${esc(lab)}~${esc(o)}">${o}</button>`).join('')}</div></div></li>`; }

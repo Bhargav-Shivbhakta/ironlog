@@ -27,8 +27,8 @@ const body = (line) => (size) => size === 'S'
   ? `<p class="widget-big">—</p><p class="widget-sub">${line}</p>`
   : `<p class="widget-sub">${line}: placeholder, the real widget comes with its app</p>${rows(size === 'M' ? 2 : 5)}`;
 
-export function placeholderRegistry() {
+export function placeholderRegistry({ skip = [] } = {}) {      // skip: kinds that register a real widget
   const r = createRegistry();
-  for (const [type, [title, app, icon, line]] of Object.entries(KINDS)) r.register({ type, app, title, icon, placeholder: true, load: async (s) => body(line)(s) });
+  for (const [type, [title, app, icon, line]] of Object.entries(KINDS)) if (!skip.includes(type)) r.register({ type, app, title, icon, placeholder: true, load: async (s) => body(line)(s) });
   return r;
 }
