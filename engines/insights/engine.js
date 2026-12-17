@@ -18,7 +18,7 @@ export function runOne(def, data, ctx) {
   return card;
 }
 
-// ctx: {today, viewer, owner, levelOf}. Insights the viewer may not see are left out completely (not even "needs").
+// ctx: {today, viewer, owner, levelOf, household (viewer is in the owner's household)}. Insights the viewer may not see are left out completely (not even "needs").
 export function createInsights(defs, { bus } = {}) {
   const list = defs.slice();
   return {

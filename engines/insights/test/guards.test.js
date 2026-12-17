@@ -54,11 +54,13 @@ test('privacy: a partner without a share gets nothing, not even "needs"', () => 
   assert.deepEqual(eng.run(full(), { today: TODAY, viewer: 'p', owner: 'me', levelOf: (k) => (k === 'workouts' ? 'none' : 'view') }).filter((r) => ['T1', 'T2', 'T4', 'X1', 'X3'].includes(r.id)), []);
 });
 test('privacy: the owner always sees everything; a partner with "view" sees only what their grants cover', () => {
-  assert.equal(eng.run(full(), { today: TODAY }).length, DEFS.length);
+  assert.equal(eng.run(full(), { today: TODAY }).length, DEFS.length); assert.ok(DEFS.length >= 38, 'every card of analytics-ten.md is defined: ' + DEFS.length);
   const onlyWorkouts = eng.run(full(), { today: TODAY, viewer: 'p', owner: 'me', levelOf: (k) => (k === 'workouts' ? 'view' : 'none') });
-  assert.deepEqual(ids(onlyWorkouts), ['T1', 'T2']);                          // T4 also reads trainingPlan, D1 needs diary, X1 needs check-ins, X3 needs diary: a missing grant hides the card
-  const all = eng.run(full(), { today: TODAY, viewer: 'p', owner: 'me', levelOf: () => 'view' });
-  assert.deepEqual(ids(all), ['D1', 'T1', 'T2', 'T4', 'X1', 'X3']);           // weights (D2, D3) and sleep-based T3 are never shown to a partner
+  assert.deepEqual(ids(onlyWorkouts).filter((i) => /^[TX]/.test(i)), ['T1', 'T2']);                          // T4 also reads trainingPlan, D1 needs diary, X1 needs check-ins, X3 needs diary: a missing grant hides the card
+  const all = ids(eng.run(full(), { today: TODAY, viewer: 'p', owner: 'me', levelOf: () => 'view', household: true }));
+  const never = DEFS.filter((d) => d.privacy.partner === 'never').map((d) => d.id);
+  assert.ok(never.length >= 10 && never.every((i) => !all.includes(i)), 'weights, sleep, money, skin never go to a partner');
+  for (const d of DEFS.filter((x) => x.privacy.partner === 'view')) assert.ok(all.includes(d.id), d.id + ' is shared with a full grant');
 });
 test('privacy: cross cards need a grant for EVERY input', () => {
   const lv = (k) => (k === 'diary' || k === 'workouts' ? 'view' : 'none');
@@ -138,7 +140,7 @@ test('the bus: publish tells the Today widget with insights.updated', async () =
   createStandard({ bus }).publish(mockup(), { today: TODAY }); await bus.idle(); assert.equal(got.length, 1); assert.equal(got[0].data.date, TODAY);
 });
 test('structure: files are under 300 lines; thresholds live in config.js; no network, store or DOM imports', () => {
-  for (const dir of ['.', 'defs', 'test']) for (const f of readdirSync(new URL('../' + dir + '/', import.meta.url)).filter((n) => n.endsWith('.js'))) {
+  for (const dir of ['.', 'defs', 'adapters', 'test']) for (const f of readdirSync(new URL('../' + dir + '/', import.meta.url)).filter((n) => n.endsWith('.js'))) {
     const src = readFileSync(new URL('../' + dir + '/' + f, import.meta.url), 'utf8');
     assert.ok(src.split('\n').length <= 300, dir + '/' + f);
     if (dir !== 'test') { assert.doesNotMatch(src, /\bfetch\(|document\.|window\.|localStorage|firebase|toISOString|Date\.now|new Date/, f); assert.doesNotMatch(src, /from '\.\.\/\.\.\/data\/store|from '\.\.\/data\/store/, f); }

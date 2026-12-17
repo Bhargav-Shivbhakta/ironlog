@@ -20,7 +20,7 @@ export const X1 = {
     if (nGood < S.hintPerSide) return { needs: plural(S.hintPerSide - nGood, 'more night of ' + S.cutH + '+ hours', 'more nights of ' + S.cutH + '+ hours') + ' to compare' };
     if (!(cmp.sig && cmp.pct >= S.minGapPct && cmp.direction === 'higher')) return { needs: 'No clear link yet' };
     const early = nights.length < S.minNights || nShort < S.minPerSide || nGood < S.minPerSide;
-    return { cmp, nShort, nGood, n: pairs.length, nights: nights.length, early, pts: pairs };
+    return { cmp, nShort, nGood, n: pairs.length, nights: nights.length, early, pts: pairs, strength: cmp.share };
   },
   outcomes: [{ id: 'linked', when: () => true, headline: 'Sleep 6+ hours before gym days.', support: 'You lift more when you do.', action: { id: 'schedule.earlyNight', label: 'Plan an early night' } }],
   why(f) {

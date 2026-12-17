@@ -29,3 +29,5 @@ export function lint(card) {
   if (/[\u2191\u2193\u2197\u2198\u25b2\u25bc]/.test(face)) bad.push('arrow on the card');
   return bad;
 }
+// A name the person typed (a category, a chore) goes into a sentence cut short, so a long name never breaks the length rules
+export const nm = (s, max = 14) => { const t = String(s || '').trim(); return t.length > max ? t.slice(0, max - 1).trimEnd() + '\u2026' : t; };
