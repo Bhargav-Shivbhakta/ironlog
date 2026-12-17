@@ -1,0 +1,30 @@
+/* Base, type styles (from design/today-mockup.html "system").
+   Extracted from design/today-mockup.html by tools/design/extract_kit.py; this file is now the source. */
+/* ---------- base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{font-family:var(--font-sans);-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--color-bg)}
+body{margin:0;background:var(--color-bg);color:var(--color-ink);font-size:var(--type-body-size);line-height:var(--type-body-line);letter-spacing:var(--type-body-tracking);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,ul,ol,figure{margin:0}
+h1,h2,h3,h4,.title{overflow-wrap:normal;word-break:normal;hyphens:manual;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+a{color:var(--color-accent-ink)}
+.num{font-variant-numeric:tabular-nums}
+.icon{width:var(--control-icon);height:var(--control-icon);flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.icon--s{width:var(--control-icon-s);height:var(--control-icon-s)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+
+/* type styles */
+.t-display{font-size:var(--type-display-size);line-height:var(--type-display-line);font-weight:var(--type-display-weight);letter-spacing:var(--type-display-tracking)}
+.t-title-l{font-size:var(--type-title-l-size);line-height:var(--type-title-l-line);font-weight:var(--type-title-l-weight);letter-spacing:var(--type-title-l-tracking)}
+.t-title-1{font-size:var(--type-title-1-size);line-height:var(--type-title-1-line);font-weight:var(--type-title-1-weight);letter-spacing:var(--type-title-1-tracking)}
+.t-title-2{font-size:var(--type-title-2-size);line-height:var(--type-title-2-line);font-weight:var(--type-title-2-weight);letter-spacing:var(--type-title-2-tracking)}
+.t-title-3{font-size:var(--type-title-3-size);line-height:var(--type-title-3-line);font-weight:var(--type-title-3-weight);letter-spacing:var(--type-title-3-tracking)}
+.t-headline{font-size:var(--type-headline-size);line-height:var(--type-headline-line);font-weight:var(--type-headline-weight);letter-spacing:var(--type-headline-tracking)}
+.t-body{font-size:var(--type-body-size);line-height:var(--type-body-line);font-weight:var(--type-body-weight);letter-spacing:var(--type-body-tracking)}
+.t-callout{font-size:var(--type-callout-size);line-height:var(--type-callout-line);font-weight:var(--type-callout-weight);letter-spacing:var(--type-callout-tracking)}
+.t-subhead{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:var(--type-subhead-weight);letter-spacing:var(--type-subhead-tracking)}
+.t-footnote{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);font-weight:var(--type-footnote-weight);letter-spacing:var(--type-footnote-tracking)}
+.t-caption{font-size:var(--type-caption-size);line-height:var(--type-caption-line);font-weight:var(--type-caption-weight);letter-spacing:var(--type-caption-tracking)}
+.ink-2{color:var(--color-ink-2)}.ink-3{color:var(--color-ink-3)}.accent-ink{color:var(--color-accent-ink)}
+.semibold{font-weight:var(--font-weight-semibold)}

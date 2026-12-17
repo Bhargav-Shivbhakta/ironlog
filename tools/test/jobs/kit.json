@@ -1,0 +1,5 @@
+[
+ {"name":"show a toast and Undo it","steps":[{"click":"[data-act=\"tog|toast\"]"},{"expect":"Undo"},{"toast":true},{"click":"Undo"},{"expect":"Undone"}]},
+ {"name":"open the sample sheet, save from it, toast clear of the buttons","steps":[{"click":"[data-act=\"sheet|sample\"]"},{"expect":".sheet"},{"click":".sheet [data-act=\"tog|save\"]"},{"expect":"Undo"},{"toast":true},{"click":".sheet [aria-label=Close]"}]},
+ {"name":"open the delete dialog and confirm","steps":[{"click":"[data-act=\"dialog|delete\"]"},{"expect":"Delete this recipe?"},{"click":"dialog[open] .btn--danger"},{"expect":"Recipe deleted"}]}
+]

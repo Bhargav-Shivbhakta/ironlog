@@ -1,0 +1,84 @@
+/* Glue: what the mockups did inside a scaled device frame, done for a real viewport (new code, not extracted).
+   Sheets, scrim, dialog and toast sit on the page; Wide and Tall widget sizes; widget states; page-scroll shell. */
+
+/* ---------- overlays on a real page ---------- */
+.scrim{position:fixed;inset:0;background:var(--color-scrim);z-index:var(--z-sheet);animation:scrim-in var(--motion-base) var(--ease-enter)}
+@keyframes scrim-in{from{opacity:0}}
+.sheet{position:fixed;z-index:calc(var(--z-sheet) + 1);overflow:hidden}
+.sheet--bottom{inset-inline:var(--layout-sheet-inset);bottom:var(--layout-sheet-inset);padding-bottom:max(0px,calc(var(--safe-bottom) - var(--layout-sheet-inset)));
+  max-height:min(55dvh,calc(100dvh - var(--safe-top) - 96px));animation:sheet-up var(--motion-sheet) var(--ease-enter);touch-action:pan-y}
+.sheet--bottom[data-detent="large"]{height:min(85dvh,calc(100dvh - var(--safe-top) - 96px));max-height:none}
+.sheet--bottom.is-dragging{transition:none;animation:none}
+.sheet--bottom .sheet-grab{cursor:grab;touch-action:none;position:relative}
+.sheet--bottom .sheet-grab::before{content:"";position:absolute;inset:-12px -40px}
+.sheet--bottom .sheet-head{touch-action:none}
+.sheet--side{top:var(--layout-sheet-inset);bottom:var(--layout-sheet-inset);inset-inline-end:var(--layout-sheet-inset);width:min(var(--layout-sheet-side),calc(100vw - 2 * var(--layout-sheet-inset)));
+  height:auto;border-radius:var(--radius-sheet);animation:sheet-side var(--motion-sheet) var(--ease-enter)}
+.sheet--side .sheet-grab{display:none}
+.sheet .sheet-body{flex:1;min-height:0}
+.sheet .sheet-foot{flex:none;padding-bottom:max(var(--space-4),var(--safe-bottom))}
+.sheet--bottom .sheet-foot{padding-bottom:var(--space-4)}
+.sheet.is-leaving{animation:sheet-out var(--motion-base) var(--ease-standard) forwards}
+.sheet--side.is-leaving{animation-name:sheet-out-side}
+@keyframes sheet-up{from{transform:translateY(calc(100% + 16px))}}
+@keyframes sheet-side{from{transform:translateX(calc(100% + 16px))}}
+@keyframes sheet-out{to{transform:translateY(calc(100% + 16px))}}
+@keyframes sheet-out-side{to{transform:translateX(calc(100% + 16px))}}
+[data-look="precision"] .sheet--bottom{transform-origin:50% 100%}
+.sheet h3:focus{outline:none}
+dialog.dialog{margin:auto}
+.dialog-card p{color:var(--color-ink-2)}
+
+/* ---------- toast: bottom centre, above the bottom bar; with a sheet open it never covers the sheet ---------- */
+.toast-layer{bottom:calc(var(--space-6) + var(--safe-bottom))}
+.toast-layer .toast{max-width:min(420px,100%)}
+.toast .icon{flex:none}
+.toast-action{flex:none}
+[data-size="compact"] .toast-layer{bottom:calc(var(--layout-bottom-bar) + var(--safe-bottom) + var(--space-8))}
+[data-size="compact"][data-sheet="bottom"] .toast-layer{bottom:calc(var(--sheet-offset,0px) + var(--space-3))}
+html[data-sheet="side"] .toast-layer{inset-inline-end:calc(var(--layout-sheet-side) + 2 * var(--layout-sheet-inset))}
+@media (prefers-reduced-motion:reduce){.scrim,.sheet,.toast-layer .toast{animation:none}}
+
+/* ---------- widgets: laptop sizes Wide 8x4 and Tall 4x8, states, header tools ---------- */
+.widget--W{--w-cols:8;--w-rows:4}
+.widget--T{--w-cols:4;--w-rows:8}
+@container wgrid (max-width:699.98px){.widget--W{--w-cols:4}}
+.widget--T .widget-body{overflow-y:auto;overscroll-behavior:contain}
+.whrow{display:flex;align-items:center;gap:2px;flex:none;margin-inline-end:-10px}
+.whrow .widget-head{flex:1;min-width:0}
+.whrow .avatar{flex:none}
+.wtools{display:flex;align-items:center}
+.wtools .icon-btn{color:var(--color-ink-2)}
+.wtools .icon-btn .icon{width:20px;height:20px}
+.widget-head .cnt{font-style:normal;font-weight:var(--font-weight-regular);font-size:var(--type-footnote-size);color:var(--color-ink-2)}
+.wstate{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:var(--space-2);color:var(--color-ink-2);font-size:var(--type-subhead-size);line-height:var(--type-subhead-line)}
+.wstate b{color:var(--color-ink)}
+.wstate>.icon{color:var(--color-graphic)}
+.wsk{align-content:center;gap:var(--space-3);justify-items:stretch;place-content:center stretch}
+.wsk i{display:block;height:14px;border-radius:var(--radius-full);background:var(--color-accent-soft);animation:wsk 1.4s ease-in-out infinite}
+.wsk i:nth-child(2){width:70%}.wsk i:nth-child(3){width:45%}
+@keyframes wsk{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.wsk i{animation:none}}
+
+/* ---------- page-scroll shell: the document scrolls (iOS-friendly), the bars stay fixed ---------- */
+.shell--page{height:auto;min-height:100dvh;overflow:visible}
+.shell--page .shell-grid{height:auto;min-height:100dvh}
+.shell--page .shell-main{height:auto;overflow:visible}
+.shell--page .content{overflow:visible}
+.shell--page .topbar{position:fixed;inset-inline-end:0;inset-inline-start:0}
+.shell--page .tabbar-wrap{position:fixed}
+@container shell (min-width:600px){.shell--page .topbar{inset-inline-start:calc(var(--layout-rail) + var(--space-2))}.shell--page .nav-side{position:sticky;top:0;height:100dvh;align-self:start}}
+@container shell (min-width:1024px){.shell--page .topbar{inset-inline-start:calc(var(--layout-sidebar) + var(--space-2))}}
+
+/* rows for small cells (the mockups start at 150; a 12-column laptop cell makes a Medium widget 148 px of content) */
+@container (min-height:5.882em){.widget-body>.h100{display:flex}}
+@container (min-height:6.471em){.widget-body>.h110{display:flex}}
+@container (min-height:7.059em){.widget-body>.h120{display:flex}}
+@container (min-height:7.647em){.widget-body>.h130{display:flex}}
+@container (min-height:8.235em){.widget-body>.h140{display:flex}}
+
+/* ---------- small helpers ---------- */
+button.row{width:100%;text-align:start;background:none;border:0;font:inherit;cursor:pointer}
+.stack{display:grid;gap:var(--space-3);flex:1;min-width:180px}
+/* a state in a Medium or smaller widget drops its icon so the text and button fit */
+@container (max-height:10em){.wstate>.icon{display:none}}

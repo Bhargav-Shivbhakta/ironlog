@@ -1,0 +1,12 @@
+/* The shared UI kit, in load order: tokens (three looks, light, sizes, Larger text), extracted components, glue, look skins.
+   One <link rel="stylesheet" href="…/design/kit/index.css"> gives a page everything; a door can load the files one by one. */
+@import url("../tokens.css");
+@import url("base.css");
+@import url("controls.css");
+@import url("surfaces.css");
+@import url("overlays.css");
+@import url("widgets.css");
+@import url("shell.css");
+@import url("glue.css");
+@import url("../looks.css");
+@import url("page.css");

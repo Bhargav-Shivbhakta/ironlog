@@ -1,0 +1,41 @@
+# UI kit (PLAN 4.1 and 4.5)
+
+The shared components and the widget framework, built once from the 16 approved widget mockups and `design/today-mockup.html`.
+Nothing is redrawn: the CSS is lifted verbatim (`tools/design/extract_kit.py`), split by job; the files here are now the source.
+
+## What exists
+
+| File | Content |
+|---|---|
+| `index.css` | One link for a page: tokens (three looks, sizes, Larger text) → components → glue → `../looks.css` skins |
+| `base.css` `controls.css` `surfaces.css` `overlays.css` `widgets.css` `shell.css` | Extracted: type; button (5 kinds, small, block, loading, disabled), icon button, field, select, toggle, segmented, stepper, chip; card, list row, status, tabs, empty, ring, bar, meter, notice, avatar; glass, sheet, dialog, toast, menu; widget frame, S/M/L, grid 4/8/12, container-height rows; app bar, bottom bar, rail, sidebar |
+| `glue.css` | New: sheets and toast on a real viewport (the mockups drew them inside a scaled frame), Wide 8×4 and Tall 4×8, widget states, rows for small cells (`h100`–`h140`), page-scroll shell |
+| `icons.svg` | 130 Lucide icons (union of the mockups, `tools/design/build_sprite.py`), no up/down arrow icons |
+| `kit.html` `kit.js` `kit-widgets.js` `page.css` | The kit page: every component in every state, sheets, dialog, toast, widget grid with five demo widgets and the four states |
+| `../../core/ui/` | `size.js` (shell size classes, grid columns), `toast.js` + `toast-timer.js`, `sheet.js`, `dialog.js`, `icon.js`, `root.js` |
+| `../../core/widgets/` | `layout.js` (sizes, dense placement, row fit), `frame.js` (frame and states), `registry.js`, `grid.js` (lazy loading, retry, resize) |
+
+Decisions: toast is 7 s always (the spec said 4 s / 8 s; the CEO brief says standard 7 s with Undo), pauses on hover, focus and press, and gives back at least 1.5 s.
+A toast sits above the bottom bar; with a phone sheet open it sits just above the sheet; with a side sheet open it centres in the space left of it.
+Wide on a 4-column grid becomes 4×4 (one row); Tall stays 4×8 and scrolls inside its card.
+`kit.html` loads all widgets at once (so the checks see them); `kit.html?lazy=1` uses the IntersectionObserver path.
+
+## Run the tests
+
+```
+export NODE_PATH=$(npm root -g)
+node --test core/ui/*.test.js core/widgets/*.test.js                     # 29 unit tests
+node tools/test/ui-check.js design/kit/kit.html --widths 390,820,1440 --larger \
+     --jobs tools/test/jobs/kit.json                                      # 3 looks x 3 widths x Larger text
+node tools/test/kit.js                                                    # sheets, toast, grid, lazy load, states, edit (3 widths)
+WIDTHS=390,1440 node tools/test/buttons.js design/kit/kit.html           # button colours from real pixels
+```
+
+## Not done / stubbed
+
+- Real widget bodies (Step 5.2), real data (engines), the router and door pages (4.2, 4.6). The kit page uses made-up demo bodies.
+- The right panel (Expanded) and the menu / popover component have CSS but no JS yet.
+- Layout saving per size class (`layouts/{compact,medium,expanded,large}`) waits for the Data engine; `layout.js` already computes placement.
+- Drag-to-move in edit mode: only the Move and Size buttons exist (no keyboard-arrow handler yet).
+- Dark theme not exercised (not shipped).
+- Fonts load from Google Fonts as in the mockups; self-hosting is a later step.

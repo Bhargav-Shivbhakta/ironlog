@@ -1,0 +1,78 @@
+/* Controls: button, icon button, field, select, toggle, segmented, chip, stepper.
+   Extracted from design/today-mockup.html by tools/design/extract_kit.py; this file is now the source. */
+/* ---------- components ---------- */
+.btn{appearance:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--control-height);min-width:var(--touch-min);padding:0 var(--space-5);border-radius:var(--radius-md);font-size:var(--type-label-size);line-height:var(--type-label-line);font-weight:var(--type-label-weight);letter-spacing:var(--type-label-tracking);cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color var(--motion-fast) var(--ease-standard),box-shadow var(--motion-fast) var(--ease-standard),transform var(--motion-fast) var(--ease-standard)}
+.btn--primary{background:var(--color-button);color:var(--color-on-button)}
+.btn--primary:hover,.btn--primary.is-hover{background:var(--color-accent-hover)}
+.btn--primary:active,.btn--primary.is-pressed{background:var(--color-accent-pressed)}
+.btn:active,.btn.is-pressed{transform:scale(calc(1 - 0.02 * var(--motion-distance)))}
+.btn--secondary{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.btn--secondary:hover,.btn--secondary.is-hover{box-shadow:inset 0 0 0 1px var(--color-accent-ink)}
+.btn--neutral{background:var(--color-fill);color:var(--color-ink)}
+.btn--neutral:hover,.btn--neutral.is-hover{box-shadow:inset 0 0 0 1px var(--color-line-strong)}
+.btn--plain{background:transparent;color:var(--color-accent-ink);padding:0 var(--space-3)}
+.btn--plain:hover,.btn--plain.is-hover{background:var(--color-accent-soft)}
+.btn--danger{background:var(--color-danger);color:var(--color-on-danger)}
+.btn--s{min-height:var(--touch-min);padding:0 var(--space-4);font-size:var(--type-label-s-size);line-height:var(--type-label-s-line)}
+.btn--block{width:100%}
+.btn.is-focus{outline:2px solid var(--color-focus);outline-offset:2px}
+.btn:disabled{background:var(--color-fill);color:var(--color-ink-3);cursor:not-allowed;box-shadow:none;transform:none}
+.btn--plain:disabled{background:transparent}
+.spinner{width:18px;height:18px;border-radius:var(--radius-full);border:2px solid currentColor;border-top-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}}
+
+.icon-btn{appearance:none;border:0;width:var(--touch-min);height:var(--touch-min);border-radius:var(--radius-full);display:inline-grid;place-items:center;background:transparent;color:var(--color-ink-2);cursor:pointer;flex:none;transition:background-color var(--motion-fast) var(--ease-standard)}
+.icon-btn:hover,.icon-btn.is-hover{background:var(--color-fill)}
+.icon-btn--tinted{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.icon-btn--filled{background:var(--color-button);color:var(--color-on-button)}
+.icon-btn--filled:hover{background:var(--color-accent-hover)}
+.icon-btn[aria-pressed="true"]{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.icon-btn:disabled{color:var(--color-ink-3);background:transparent;cursor:not-allowed}
+
+.field{display:grid;gap:var(--space-1);min-width:0}
+.field-label{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:var(--type-subhead-weight);color:var(--color-ink-2)}
+.field-help{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-3)}
+.field-error{display:flex;gap:var(--space-1);align-items:center;font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-danger);font-weight:var(--font-weight-medium)}
+.input-wrap{position:relative;display:flex;align-items:center}
+.input{appearance:none;width:100%;min-height:var(--control-height);padding:0 var(--space-3);border:1px solid var(--color-line-strong);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-ink);font-size:var(--type-body-size);line-height:var(--type-body-line);transition:border-color var(--motion-fast) var(--ease-standard),box-shadow var(--motion-fast) var(--ease-standard)}
+.input::placeholder{color:var(--color-ink-3);opacity:1}
+.input:focus,.input.is-focus{outline:none;border-color:var(--color-focus);box-shadow:0 0 0 1px var(--color-focus)}
+.field--error .input{border-color:var(--color-danger);box-shadow:0 0 0 1px var(--color-danger)}
+.input:disabled{background:var(--color-fill);color:var(--color-ink-3);border-color:var(--color-line)}
+.input-wrap .lead{position:absolute;inset-inline-start:var(--space-3);color:var(--color-ink-3);pointer-events:none}
+.input-wrap .lead + .input{padding-inline-start:calc(var(--space-3) * 2 + var(--control-icon-s))}
+.input-wrap .affix{position:absolute;inset-inline-end:var(--space-3);color:var(--color-ink-2);font-size:var(--type-callout-size);pointer-events:none}
+.input-wrap .trail{position:absolute;inset-inline-end:var(--space-1)}
+.select{padding-inline-end:calc(var(--space-3) * 2 + var(--control-icon-s));cursor:pointer}
+.select-wrap .chev{position:absolute;inset-inline-end:var(--space-3);color:var(--color-ink-2);pointer-events:none}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--control-height);cursor:pointer}
+.toggle{appearance:none;margin:0;position:relative;width:52px;height:var(--touch-min);flex:none;cursor:pointer;background:transparent}
+.toggle::before{content:"";position:absolute;inset-inline:0;top:6px;height:32px;border-radius:var(--radius-full);background:var(--color-line-strong);transition:background-color var(--motion-base) var(--ease-standard)}
+.toggle::after{content:"";position:absolute;top:8px;inset-inline-start:2px;width:28px;height:28px;border-radius:var(--radius-full);background:var(--color-neutral-0);box-shadow:var(--shadow-2);transition:transform var(--motion-base) var(--ease-standard)}
+.toggle:checked::before{background:var(--color-accent-ink)}
+.toggle:checked::after{transform:translateX(20px)}
+.toggle:disabled{cursor:not-allowed}
+.toggle:disabled::before{background:var(--color-fill);box-shadow:inset 0 0 0 1px var(--color-line)}
+.toggle:disabled::after{box-shadow:none;background:var(--color-neutral-25)}
+.toggle-row:has(.toggle:disabled){color:var(--color-ink-3);cursor:not-allowed}
+
+.seg{display:inline-flex;background:var(--color-fill);border-radius:var(--radius-md);padding:var(--space-half);gap:var(--space-half);max-width:100%}
+.seg button{appearance:none;border:0;background:transparent;min-height:var(--touch-min);min-width:var(--touch-min);padding:0 var(--space-4);border-radius:var(--radius-sm);color:var(--color-ink-2);font-size:var(--type-label-s-size);line-height:var(--type-label-s-line);font-weight:var(--type-label-s-weight);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);white-space:nowrap}
+.seg button[aria-checked="true"]{background:var(--color-raised);color:var(--color-ink);box-shadow:var(--shadow-1)}
+.seg--block{display:flex}.seg--block button{flex:1}
+
+.chip{appearance:none;display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--touch-min);padding:0 var(--space-4);border-radius:var(--radius-full);background:var(--color-surface);border:1px solid var(--color-line-strong);color:var(--color-ink);font-size:var(--type-label-s-size);line-height:var(--type-label-s-line);font-weight:var(--type-label-s-weight);cursor:pointer;white-space:nowrap}
+.chip:hover,.chip.is-hover{background:var(--color-fill)}
+.chip[aria-pressed="true"]{background:var(--color-accent-soft);color:var(--color-accent-ink);border-color:var(--color-graphic)}
+.chip .muted{color:var(--color-ink-2);font-weight:var(--font-weight-regular)}
+.chip--input{padding-inline-end:0}
+.chip--input .icon-btn{margin-inline-start:calc(var(--space-1) * -1);color:var(--color-ink-2)}
+.chip:disabled{background:var(--color-fill);color:var(--color-ink-3);border-color:var(--color-line);cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.stepper{display:inline-flex;align-items:center;background:var(--color-fill);border-radius:var(--radius-full);padding:var(--space-half)}
+.stepper button{appearance:none;border:0;background:transparent;width:var(--touch-min);height:var(--touch-min);border-radius:var(--radius-full);display:grid;place-items:center;color:var(--color-ink);cursor:pointer}
+.stepper button:hover{background:var(--color-raised)}
+.stepper button:disabled{color:var(--color-ink-3);cursor:not-allowed}
+.stepper output{min-width:56px;text-align:center;font-size:var(--type-headline-size);font-weight:var(--font-weight-semibold);font-variant-numeric:tabular-nums}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-look="precision" data-theme="light" data-size="compact">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home Hub UI kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;family=Newsreader:opsz,wght@6..72,400..600&amp;display=swap">
+<link rel="stylesheet" href="index.css">
+</head>
+<body>
+<div id="app-root">
+<div class="shell shell--page" data-app="today" data-panel="hidden" id="shell">
+ <div class="shell-grid">
+  <nav class="nav-side glass glass-float" aria-label="Home Hub"><div class="side-head"><span class="app-mark"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-house"/></svg></span><b>Home Hub</b></div><span class="app-mark rail-only" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-house"/></svg></span><a href="#today" data-act="nav|today" aria-current="page"><span class="nav-pill"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-house"/></svg></span><span class="nav-label">Today</span></a><a href="#training" data-act="nav|training"><span class="nav-pill"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-dumbbell"/></svg></span><span class="nav-label">Training</span></a><a href="#diet" data-act="nav|diet"><span class="nav-pill"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-apple"/></svg></span><span class="nav-label">Diet</span></a><a href="#todo" data-act="nav|todo"><span class="nav-pill"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-circle-check-big"/></svg></span><span class="nav-label">To-Do</span></a></nav>
+  <div class="shell-main">
+   <div class="topbar glass glass-bar"><div class="statusbar" aria-hidden="true"></div><header class="appbar"><span></span><h2 class="appbar-small">UI kit</h2><div class="trail"><div class="toolbar glass glass-float"><button type="button" class="av-btn" aria-label="Showing Alex. Switch person" aria-haspopup="menu"><span class="avatar" aria-hidden="true">A</span></button><button type="button" class="icon-btn" data-act="sheet|sample" aria-label="Open a sheet"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-panel-right"/></svg></button></div></div></header></div>
+   <main class="content">
+    <div class="kit-head"><span class="eyebrow">Step 4.1 and 4.5</span><h1 class="t-title-l">UI kit</h1><p class="kit-note">Every component of the approved widget mockups, once, from design/kit. Switch look and text size here; every section works in all three looks.</p></div>
+
+    <section class="kit-sec" aria-labelledby="h-look"><header><h2 id="h-look">Look and text</h2></header>
+     <div class="kit-card"><div class="kit-ctl">
+      <div class="seg" role="radiogroup" aria-label="Look" id="c-look"><button type="button" role="radio" aria-checked="true" data-v="precision">Quiet precision</button><button type="button" role="radio" aria-checked="false" data-v="almanac">Almanac</button><button type="button" role="radio" aria-checked="false" data-v="daylight">Daylight</button></div>
+      <label class="toggle-row"><span>Larger text</span><input type="checkbox" class="toggle" role="switch" id="c-large" aria-label="Larger text"></label>
+     </div>
+     <div class="swatches" id="apps-sw" aria-label="App colours"></div></div></section>
+
+    <section class="kit-sec" aria-labelledby="h-type"><header><h2 id="h-type">Type</h2></header>
+     <div class="kit-card"><p class="t-title-1">Title 1, 28 pt</p><p class="t-title-3">Title 3, 20 pt</p><p class="t-headline">Headline, semibold</p><p class="t-body">Body, 17 pt: the size of text on every screen.</p><p class="t-subhead ink-2">Subhead, secondary ink</p><p class="t-footnote ink-2">Footnote and caption never go below 13 px.</p></div></section>
+
+    <section class="kit-sec" aria-labelledby="h-btn"><header><h2 id="h-btn">Buttons</h2><p>Five kinds in every state. One primary per area. 44 px high, a verb for the label, an icon before it when it helps.</p></header>
+<div class="kit-card"><h3>Primary</h3><div class="states"><div class="state"><button type="button" class="btn btn--primary" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"/></svg>Save</button><small>Default</small></div><div class="state"><button type="button" class="btn btn--primary is-hover" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"/></svg>Save</button><small>Hover</small></div><div class="state"><button type="button" class="btn btn--primary is-pressed" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"/></svg>Save</button><small>Pressed</small></div><div class="state"><button type="button" class="btn btn--primary is-focus" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"/></svg>Save</button><small>Focus</small></div><div class="state"><button type="button" class="btn btn--primary" disabled><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"/></svg>Save</button><small>Disabled</small></div></div></div>
+<div class="kit-card"><h3>Secondary</h3><div class="states"><div class="state"><button type="button" class="btn btn--secondary" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg>Add note</button><small>Default</small></div><div class="state"><button type="button" class="btn btn--secondary is-hover" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg>Add note</button><small>Hover</small></div><div class="state"><button type="button" class="btn btn--secondary is-pressed" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg>Add note</button><small>Pressed</small></div><div class="state"><button type="button" class="btn btn--secondary is-focus" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg>Add note</button><small>Focus</small></div><div class="state"><button type="button" class="btn btn--secondary" disabled><svg class="icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg>Add note</button><small>Disabled</small></div></div></div>
+<div class="kit-card"><h3>Neutral</h3><div class="states"><div class="state"><button type="button" class="btn btn--neutral" data-act="noop">Cancel</button><small>Default</small></div><div class="state"><button type="button" class="btn btn--neutral is-hover" data-act="noop">Cancel</button><small>Hover</small></div><div class="state"><button type="button" class="btn btn--neutral is-pressed" data-act="noop">Cancel</button><small>Pressed</small></div><div class="state"><button type="button" class="btn btn--neutral is-focus" data-act="noop">Cancel</button><small>Focus</small></div><div class="state"><button type="button" class="btn btn--neutral" disabled>Cancel</button><small>Disabled</small></div></div></div>
+<div class="kit-card"><h3>Plain</h3><div class="states"><div class="state"><button type="button" class="btn btn--plain" data-act="noop">Learn more</button><small>Default</small></div><div class="state"><button type="button" class="btn btn--plain is-hover" data-act="noop">Learn more</button><small>Hover</small></div><div class="state"><button type="button" class="btn btn--plain is-pressed" data-act="noop">Learn more</button><small>Pressed</small></div><div class="state"><button type="button" class="btn btn--plain is-focus" data-act="noop">Learn more</button><small>Focus</small></div><div class="state"><button type="button" class="btn btn--plain" disabled>Learn more</button><small>Disabled</small></div></div></div>
+<div class="kit-card"><h3>Danger</h3><div class="states"><div class="state"><button type="button" class="btn btn--danger" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg>Delete</button><small>Default</small></div><div class="state"><button type="button" class="btn btn--danger is-hover" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg>Delete</button><small>Hover</small></div><div class="state"><button type="button" class="btn btn--danger is-pressed" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg>Delete</button><small>Pressed</small></div><div class="state"><button type="button" class="btn btn--danger is-focus" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg>Delete</button><small>Focus</small></div><div class="state"><button type="button" class="btn btn--danger" disabled><svg class="icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg>Delete</button><small>Disabled</small></div></div></div>
+
+     <div class="kit-card"><h3>Sizes, loading, block</h3><div class="states">
+      <div class="state"><button type="button" class="btn btn--primary btn--s">Small</button><small>Small</small></div>
+      <div class="state"><button type="button" class="btn btn--primary" aria-busy="true"><span class="spinner" aria-hidden="true"></span>Saving…</button><small>Loading</small></div>
+      <div class="state"><button type="button" class="btn btn--neutral" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"/></svg>Selected</button><small>Selected</small></div></div>
+      <button type="button" class="btn btn--primary btn--block" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg>Block button</button></div>
+     <div class="kit-card"><h3>Icon buttons</h3><div class="states">
+      <div class="state"><button type="button" class="icon-btn" aria-label="More" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-ellipsis"/></svg></button><small>Plain</small></div>
+      <div class="state"><button type="button" class="icon-btn icon-btn--tinted" aria-label="Edit" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-pencil"/></svg></button><small>Tinted</small></div>
+      <div class="state"><button type="button" class="icon-btn icon-btn--filled" aria-label="Add" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg></button><small>Filled</small></div>
+      <div class="state"><button type="button" class="icon-btn" aria-pressed="true" aria-label="Side panel" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-panel-right"/></svg></button><small>On</small></div>
+      <div class="state"><button type="button" class="icon-btn" disabled aria-label="Undo"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-undo-2"/></svg></button><small>Disabled</small></div></div></div>
+    </section>
+
+    <section class="kit-sec" aria-labelledby="h-form"><header><h2 id="h-form">Fields and choices</h2><p>No number spinners: numbers are typed or stepped with minus and plus.</p></header>
+     <div class="kit-two">
+      <div class="kit-card"><h3>Fields</h3>
+       <div class="field"><label class="field-label" for="f1">Name</label><div class="input-wrap"><input class="input" id="f1" placeholder="Oat milk" autocomplete="off"></div><span class="field-help">An example, never the label.</span></div>
+       <div class="field"><label class="field-label" for="f2">Amount</label><div class="input-wrap"><input class="input" id="f2" inputmode="decimal" value="150" autocomplete="off"><span class="affix">g</span></div></div>
+       <div class="field"><label class="field-label" for="f3">Search</label><div class="input-wrap"><svg class="icon icon--s lead" aria-hidden="true"><use href="icons.svg#i-search"/></svg><input class="input" id="f3" placeholder="Meals, tasks, notes" autocomplete="off"></div></div>
+       <div class="field field--error"><label class="field-label" for="f4">Time</label><div class="input-wrap"><input class="input" id="f4" inputmode="numeric" value="25:00" aria-invalid="true" aria-describedby="f4e" autocomplete="off"></div><span class="field-error" id="f4e"><svg class="icon icon--s" aria-hidden="true"><use href="icons.svg#i-circle-alert"/></svg>Use a time like 18:00.</span></div>
+       <div class="field"><label class="field-label" for="f5">Disabled</label><div class="input-wrap"><input class="input" id="f5" value="Locked" disabled></div></div>
+       <div class="field"><label class="field-label" for="f6">List</label><div class="input-wrap select-wrap"><select class="input select" id="f6"><option>Home</option><option>Work</option><option>Errands</option></select><svg class="icon icon--s chev" aria-hidden="true"><use href="icons.svg#i-chevron-down"/></svg></div></div>
+      </div>
+      <div class="kit-card"><h3>Toggle, segmented, stepper, chips</h3>
+       <label class="toggle-row"><span>Remind me</span><input type="checkbox" class="toggle" role="switch" checked aria-label="Remind me"></label>
+       <label class="toggle-row"><span>Share with Sam</span><input type="checkbox" class="toggle" role="switch" aria-label="Share with Sam"></label>
+       <label class="toggle-row"><span>Unavailable</span><input type="checkbox" class="toggle" role="switch" disabled aria-label="Unavailable"></label>
+       <div class="seg seg--block" role="radiogroup" aria-label="View" id="seg-view"><button type="button" role="radio" aria-checked="true">Day</button><button type="button" role="radio" aria-checked="false">Week</button><button type="button" role="radio" aria-checked="false">Month</button></div>
+       <div class="stepper" role="group" aria-label="Servings" id="stp"><button type="button" aria-label="Fewer servings" data-act="stp|-1"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-minus"/></svg></button><output aria-live="polite">2</output><button type="button" aria-label="More servings" data-act="stp|1"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg></button></div>
+       <div class="chips" role="group" aria-label="Filters"><button type="button" class="chip" aria-pressed="true"><svg class="icon icon--s" aria-hidden="true"><use href="icons.svg#i-check"/></svg>Vegetarian</button><button type="button" class="chip" aria-pressed="false">High protein</button><button type="button" class="chip" aria-pressed="false"><svg class="icon icon--s" aria-hidden="true"><use href="icons.svg#i-plus"/></svg>+250 ml</button><span class="chip chip--input">Nuts<button type="button" class="icon-btn" aria-label="Remove Nuts"><svg class="icon icon--s" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></span><button type="button" class="chip" disabled>Disabled</button></div>
+      </div>
+     </div></section>
+
+    <section class="kit-sec" aria-labelledby="h-surf"><header><h2 id="h-surf">Rows, tabs, status, notice, empty state</h2></header>
+     <div class="kit-two">
+      <div><p class="list-head">Today</p><ul class="list">
+       <li><a class="row" href="#r1" data-act="noop"><span class="row-lead"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-utensils"/></svg></span><span class="row-text"><span class="row-title">Breakfast</span><span class="row-sub">Oats, banana, coffee</span></span><span class="row-trail">420 kcal</span><svg class="icon icon--s chev" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></a></li>
+       <li><a class="row" href="#r2" data-act="noop" aria-current="true"><span class="row-lead"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-dumbbell"/></svg></span><span class="row-text"><span class="row-title">Lower body</span><span class="row-sub">Next, 6:30 pm</span></span><span class="status status--next">Next</span></a></li>
+       <li><button type="button" class="row" data-act="tog|row-done"><span class="row-lead row-lead--done"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"/></svg></span><span class="row-text"><span class="row-title">Water</span><span class="row-sub">Tap to mark done</span></span><span class="status status--done"><svg class="icon icon--s" aria-hidden="true"><use href="icons.svg#i-check"/></svg>Done</span></button></li>
+      </ul><p class="list-foot">Sections on the grouped background; 60 px rows; one action per row.</p></div>
+      <div class="kit-card"><h3>Tabs</h3>
+       <div class="tabs" role="tablist" aria-label="Sections" id="tabs"><button type="button" role="tab" aria-selected="true">Daily plan</button><button type="button" role="tab" aria-selected="false">Recipes</button><button type="button" role="tab" aria-selected="false">Ingredients</button></div>
+       <div class="states"><span class="status status--done"><svg class="icon icon--s" aria-hidden="true"><use href="icons.svg#i-check"/></svg>Done</span><span class="status status--next">Next</span><span class="status status--plan">Planned</span><span class="status status--warn"><svg class="icon icon--s" aria-hidden="true"><use href="icons.svg#i-triangle-alert"/></svg>Low</span><span class="status status--danger"><svg class="icon icon--s" aria-hidden="true"><use href="icons.svg#i-circle-alert"/></svg>Over</span><span class="status status--info"><svg class="icon icon--s" aria-hidden="true"><use href="icons.svg#i-info"/></svg>Info</span></div>
+       <div class="notice"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-info"/></svg><div class="notice-text"><p class="notice-title">Basic version</p><p>Some tools need the full app.</p></div></div>
+       <div class="empty"><span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-utensils"/></svg></span><h3 class="t-title-3">No recipes yet</h3><p>Add one to plan meals faster.</p><button type="button" class="btn btn--primary" data-act="noop"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg>Add a recipe</button></div>
+      </div>
+     </div></section>
+
+    <section class="kit-sec" aria-labelledby="h-viz"><header><h2 id="h-viz">Rings and bars</h2><p>Always with the number in text. Ring colour is the app's graphic shade.</p></header>
+     <div class="kit-two"><div class="kit-card"><div class="states">
+      <div class="ring" role="img" aria-label="760 kcal left of 2,000" id="ring1"><svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true"><circle class="track" cx="66" cy="66" r="58" fill="none" stroke-width="12"/><circle class="value" cx="66" cy="66" r="58" fill="none" stroke-width="12" stroke-dasharray="364.4" stroke-dashoffset="226"/></svg><div class="ring-label"><b class="t-title-1">760</b><small>kcal left</small></div></div>
+      <div class="stack">
+       <div class="meter"><div class="meter-top"><b>Protein</b><span>68 of 120 g</span></div><div class="bar"><span style="--v:57%"></span></div></div>
+       <div class="meter"><div class="meter-top"><b>Fibre</b><span>21 of 30 g</span></div><div class="bar"><span style="--v:70%"></span></div></div></div></div></div>
+      <div class="kit-card"><h3>Summary and avatars</h3><div class="summary-head"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-droplet"/></svg><span>Water</span><small>Today</small><svg class="icon icon--s chev" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></div><div class="big">1,250<small>ml</small></div>
+       <div class="states"><span class="avatar" role="img" aria-label="Alex">A</span><span class="avatar avatar--2" role="img" aria-label="Sam">S</span><span class="avatar avatar--l" role="img" aria-label="Alex, large">A</span><span class="app-mark app-mark--s" data-app="diet"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-apple"/></svg></span><span class="app-mark" data-app="training"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-dumbbell"/></svg></span></div></div></div></section>
+
+    <section class="kit-sec" aria-labelledby="h-ov"><header><h2 id="h-ov">Sheets, dialog and toast</h2><p>Sheets slide up on the phone and in from the side on the laptop. The toast lasts 7 seconds, stops while you hold it, and never covers a sheet's buttons or the bars.</p></header>
+     <div class="kit-card"><div class="kit-ctl">
+      <button type="button" class="btn btn--primary" data-act="sheet|sample"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-panel-right"/></svg>Open a sheet</button>
+      <button type="button" class="btn btn--secondary" data-act="sheet|form"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-pencil"/></svg>Sheet with a form</button>
+      <button type="button" class="btn btn--neutral" data-act="dialog|delete"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg>Delete dialog</button>
+      <button type="button" class="btn btn--neutral" data-act="tog|toast"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-circle-check"/></svg>Show a toast</button>
+      <button type="button" class="btn btn--neutral" data-act="done|toast-plain"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"/></svg>Plain toast</button>
+      <button type="button" class="btn btn--neutral" data-act="remove|toast-error"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-circle-alert"/></svg>Error toast</button></div></div></section>
+
+    <section class="kit-sec" aria-labelledby="h-wg"><header><h2 id="h-wg">Widget framework</h2><p>S 2 × 2, M 4 × 2, L 4 × 4, Wide 8 × 4, Tall 4 × 8 on a grid of 4, 8 or 12 columns chosen by the grid's own width. Bodies load when near the screen; each shows more rows as it grows. <span id="wg-info"></span></p></header>
+     <div id="wg-host" aria-label="Widget grid"></div>
+     <div class="kit-ctl"><button type="button" class="chip" data-act="wedit" aria-pressed="false"><svg class="icon icon--s" aria-hidden="true"><use href="icons.svg#i-pencil"/></svg>Edit mode</button><span class="board-note">Below: the four states a widget can be in.</span></div>
+     <div id="wg-states" class="wgrid-wrap"></div></section>
+   </main>
+  </div>
+ </div>
+ <div class="tabbar-wrap"><nav class="navbar glass glass-float" aria-label="Main"><a href="#today" data-act="nav|today" aria-current="page"><span class="nav-pill"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-house"/></svg></span><span class="nav-label">Today</span></a><a href="#training" data-act="nav|training"><span class="nav-pill"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-dumbbell"/></svg></span><span class="nav-label">Training</span></a><a href="#diet" data-act="nav|diet"><span class="nav-pill"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-apple"/></svg></span><span class="nav-label">Diet</span></a><a href="#todo" data-act="nav|todo"><span class="nav-pill"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-circle-check-big"/></svg></span><span class="nav-label">To-Do</span></a><a href="#more" data-act="nav|more"><span class="nav-pill"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-ellipsis"/></svg></span><span class="nav-label">More</span></a></nav></div>
+</div>
+</div>
+<div id="overlay-root"></div>
+<script type="module" src="kit.js"></script>
+</body>
+</html>
