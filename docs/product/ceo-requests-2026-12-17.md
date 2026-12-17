@@ -43,3 +43,7 @@ Recorded from the CEO's messages. These are requirements, not ideas to weigh. Ea
 - We earn from subscriptions only: no ads, and no selling or sharing of anyone's data.
 - A downloaded or modified copy (for example an Android APK from outside the store) must not unlock paid features. Paid features work only for a paid subscription bought through a proper channel (web checkout, App Store, Google Play), checked on our server every time.
 - A copy that is not genuine falls back to the free apps and shows how to get the real one. It never harms the device or the person's data.
+
+## AI pricing (CEO, 2026-12-17)
+- AI stays included in each bundle's fixed price, with the monthly cap. No refunds, discounts or rollover for unused AI ("no concessions").
+- Reason: AI costs about $0.13 a typical user a month (under $1 at the cap); refunds would cost more in fees than they return, and the app stores can't vary the price per person.
