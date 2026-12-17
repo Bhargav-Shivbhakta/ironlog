@@ -35,6 +35,28 @@ Needs Playwright + Chromium + pngjs for the browser checks (see [tools/test/READ
 | `x3-touch.js` | X-3 | Visible controls under 44 px at 390 px | small controls |
 | `s4-reads.js` | S-4 | Firestore reads on open from the stub's `__fsLog` (budget 20), plus KB really fetched | pages over budget |
 
+## rules-check.js: the one command
+
+```
+node tools/check/rules-check.js                 # about a minute, offline; exit 1 on any FAIL
+node tools/check/rules-check.js --base=origin/main --ui --browser --emulator --no-tests --verbose --json=out.json
+node tools/check/rules-check.js --only=P-9,K-1,LEGACY,GATES
+node tools/check/rules-check.js --hash <word>   # sha256 of a word to add to rc-config.json (owner surnames)
+sh tools/check/install-hooks.sh                 # pre-push hook: rules-check + no force push (R-3)
+```
+
+One line per check: `PASS`, `WARN` (allowlisted, known debt, or a review gate to confirm), `SKIP` (could not run here, with the reason; never a pass) or `FAIL`. "New code" means the working tree against the push base (`--base`, else the upstream, else `HEAD~1`). It runs the scripts above (judged against `baseline.json`) plus the checks of [docs/RULES-MAP.md](../../docs/RULES-MAP.md) built for it:
+
+| File | Rule | What it asserts |
+|---|---|---|
+| `rc-privacy.js` | P-9, G-4 | No emails, body-weight or body-fat values, owner surnames (stored as hashes) or personal money amounts in any file; Release-1 seed files and mockup or doc samples are WARN. Values are never printed |
+| `rc-code.js` | A-2, C-1, R-1, gates | A new file over 400 lines, or one that crosses it, fails; no `toISOString()` date in new lines (`// utc-ok` to allow); every file in the `sw.js` precache list exists; names the reviewers a change needs |
+| `rc-docs.js` | P-1, F-3, O-1 | Every feature id in docs/features has a home-map row and none vanished since the base; no broken relative markdown link |
+| `rc-run.js` | Q-1, K-1, U-9 | `node --test` on core, data, engines, features, doors, native; the Firestore rules static guard and, where the emulator exists, `test/rules`; `ui-check.js` on changed design pages (`--ui`) |
+| `rc-scanners.test.js` | | Tests for the scanners: `node --test tools/check/rc-scanners.test.js` |
+
+`rc-config.json` holds the allowlists and gate paths. Plain-text private terms go in the git-ignored `private-terms.local.txt` or the `RULES_CHECK_TERMS` variable (a GitHub secret in CI). GitHub runs it from `.github/workflows/rules-check.yml`, with a second job that runs the rules tests in the Firebase emulator.
+
 ## Configuration
 
 Everything that names a path is in [`config.json`](config.json): the `folders` of the new structure (`core/`,

@@ -1,0 +1,29 @@
+{
+  "_comment": "Settings for tools/check/rules-check.js. No personal data here: surnames are stored only as sha256 hashes. Add more with: node tools/check/rules-check.js --hash <word>. Plain words can also go in the git-ignored tools/check/private-terms.local.txt (one per line) or the RULES_CHECK_TERMS environment variable (comma list; a GitHub secret in CI).",
+  "privacy": {
+    "scan": ["**/*"],
+    "skip": ["node_modules/**", ".git/**", "**/package-lock.json", "**/*.png", "**/*.jpg", "**/*.jpeg", "**/*.webp", "**/*.gif", "**/*.ico", "**/*.woff", "**/*.woff2", "**/*.pdf", "tools/check/rc-config.json", "tools/check/rc-privacy.js", "tools/check/rc-scanners.test.js"],
+    "seedFiles": ["assets/owner-personal.js", "assets/bhargav-plan.js", "assets/skin-plan.js", "assets/phone-home.js", "assets/personal-loader.js", "assets/plan-loader.js", "assets/plan-engine.js"],
+    "seedNote": "Release-1 seed files, pending removal in Release 2 (docs/LEGAL.md LEG-003): reported as WARN",
+    "moneyScan": ["docs/**", "*.md"],
+    "moneyPersonalWords": "\\b(salary|income|paycheck|payslip|rent|mortgage|savings|net worth|balance|my budget|our budget|household budget|we (?:spend|earn|pay)|i (?:earn|spend|pay))\\b",
+    "moneyProductWords": "\\b(price|pricing|cost|costs|plan|per (?:month|user|year)|billed|subscription|tier|free|trial|alert|estimate)\\b|/mo\\b|/yr\\b",
+    "sampleFiles": ["design/**", "docs/**", "tools/design/**", "**/*.test.js", "**/test/**", "**/fixtures/**"],
+    "sampleNote": "mockup or documentation numbers: real or made up cannot be told by a script, so the Privacy reviewer confirms (WARN)",
+    "allowedEmails": ["noreply@anthropic.com", "noreply@github.com"],
+    "allowedEmailDomains": ["example.com", "example.org", "example.net", "users.noreply.github.com", "test", "hub.test"],
+    "surnameHashes": ["48bfb9a2e02215259c5ca739e46285a2996ef639edda19c1991921bb1cbc0de8"],
+    "surnameAllowedContext": "[Bb]hargav-[Ss]hivbhakta(?:/ironlog|\\.github\\.io)",
+    "weightRange": [35, 250]
+  },
+  "size": { "maxLines": 400, "include": ["**/*.js", "**/*.css", "**/*.html"], "exclude": ["node_modules/**", "docs/**", "**/package-lock.json", "design/tokens.json"] },
+  "dates": { "include": ["**/*.js", "**/*.html"], "exclude": ["tools/**", "docs/**", "**/*.test.js", "test/**", "native/**"] },
+  "tests": { "include": ["core/**/*.test.js", "data/**/*.test.js", "engines/**/*.test.js", "features/**/*.test.js", "doors/**/*.test.js", "native/**/*.test.js"], "exclude": ["**/*.emulator.test.js", "node_modules/**"] },
+  "docsLinks": { "include": ["**/*.md"], "exclude": ["node_modules/**", "test/**/node_modules/**", "native/**/node_modules/**"] },
+  "gates": {
+    "security": ["firestore.rules", "tools/data/firestore.rules", "test/rules/**", "core/identity/**", "data/**", "assets/firebase-config.js", "assets/fscache.js", "migrate.html", "app/**", "functions/**"],
+    "compliance": ["apps/diet*.html", "apps/diet*", "design/diet*", "features/diet/**", "engines/diet/**", "assets/diet-core.js", "apps/budget*", "budget.html", "features/budget/**", "design/widgets/diet.html", "design/widgets/budget.html", "design/widgets/cook.html", "native/ios/**"],
+    "design": ["design/**", "apps/*-v2.*", "gym/gym-v2.*", "features/**/*.css", "assets/*.css"],
+    "live": ["index.html", "gym/**", "apps/**", "assets/**", "core/**", "data/**", "engines/**", "features/**", "doors/**", "sw.js", "manifest.json", "firestore.rules"]
+  }
+}

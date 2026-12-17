@@ -1,0 +1,58 @@
+# Rules check (docs/RULES-MAP.md): one command, one PASS/FAIL line per rule id. Runs on every push and pull request.
+# Job "rules" runs tools/check/rules-check.js (personal data, cache bumps, size, dates, unit tests, feature loss, docs links,
+# plus the existing tools/check scripts judged against baseline.json). Job "firestore-rules" runs the security rules tests
+# (test/rules) in the Firebase emulator: GitHub's runners can download the emulator jar, which the build workspace cannot (T-115).
+# Optional secret RULES_CHECK_TERMS: comma-separated plain words (owners' surnames) that must never appear in the repo.
+name: Rules check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Choose what "new code" is compared with
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then echo "base=origin/${{ github.base_ref }}" >> "$GITHUB_OUTPUT";
+          elif [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then echo "base=${{ github.event.before }}" >> "$GITHUB_OUTPUT";
+          else echo "base=HEAD~1" >> "$GITHUB_OUTPUT"; fi
+      - name: Scanner tests
+        run: node --test tools/check/rc-scanners.test.js
+      - name: Rules check
+        env:
+          RULES_CHECK_TERMS: ${{ secrets.RULES_CHECK_TERMS }}
+        run: node tools/check/rules-check.js --base=${{ steps.base.outputs.base }} --json=rules-check.json
+      - name: Keep the result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rules-check
+          path: rules-check.json
+          if-no-files-found: ignore
+  firestore-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install the rules test tools
+        run: npm ci
+        working-directory: test/rules
+      - name: Firestore rules tests (K-1) in the emulator
+        run: node tools/check/rules-check.js --only=K-1 --emulator
