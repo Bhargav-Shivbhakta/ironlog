@@ -15,6 +15,12 @@ move anything decided into DECISIONS.md.
 - **Live app:** `fit-hub-v125`; personal plan and personal values now load from private Firestore (seeded once). Release 2/2b (delete seed files) waits for the CEO's Firebase check; then the approved history rewrite.
 - **Blocked:** CI workflows fail on every push (old-app debt vs a stale baseline). Two fixes were blocked by the safety check (pausing CI; ratchet mode); the CEO must approve one by name. Firestore rules tests never ran (emulator download blocked here; GitHub CI or the CEO's Mac can run them).
 
+### Integration round 3 inbox (relayed by lead)
+- Training: pass `sharing`, `health`, `dietMenus` to `createModel`; call `registerTrainingRules` at hub start; add `healthInbox` kind; native `HHLiveActivity` plugin to the `features/training/live.js` contract.
+- Water: `day.shapeChanged` bus entry; door wiring (real store, `call`, `members`, place).
+- Notes: circle port, `listItems` kind, `notes.changed` / `lists.reset` events.
+- CTO decision: exercise pictures URL-only, off by default, until the free-exercise-db image licence is confirmed.
+
 ### Lead answers to Notes (2026-12-17)
 - Weekly reset runs on open (or day change while open); closed app gets only the reminder. A server-side reset can come with functions deploy.
 - `listItems` kind approved; `circles/{cid}/lists/{id}` path approved; circle port built in integration round 3, with bus events `notes.changed` and `lists.reset`.
