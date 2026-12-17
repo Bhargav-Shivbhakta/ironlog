@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-look="precision" data-theme="light" data-size="compact">
+<head>
+<meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Budget · preview</title>
+<link rel="stylesheet" href="../../design/kit/index.css"><link rel="stylesheet" href="../today/today.css"><link rel="stylesheet" href="budget.css">
+<style>html,body{height:100%;margin:0}#app-root{min-height:100%;padding:var(--space-4);box-sizing:border-box}</style>
+</head>
+<body>
+<div id="app-root"></div><div id="overlay-root"></div>
+<script type="module">
+// ?widgets=budget:L (S, M, L, W, T)  ?look=precision|daylight|almanac  ?day=YYYY-MM-DD  ?empty=1 (no data)  ?long=1 (long names, big numbers)
+import { createRegistry } from '../../core/widgets/registry.js';
+import { mountGrid } from '../../core/widgets/grid.js';
+import { createBus } from '../../core/bus/bus.js';
+import { setIconBase } from '../../core/ui/icon.js';
+import { watchSize } from '../../core/ui/size.js';
+import { registerBudget } from './register.js';
+setIconBase(new URL('../../design/kit/icons.svg', import.meta.url).href); watchSize(document.documentElement, window);
+const q = new URLSearchParams(location.search), [type, size] = (q.get('widgets') || 'budget:L').split(':'), day = q.get('day') || '2026-12-17';
+if (q.get('look')) document.documentElement.dataset.look = q.get('look');
+const bus = createBus({ strict: false }), registry = createRegistry();
+const b = await registerBudget({ registry, bus, today: () => day, seed: q.get('empty') !== '1' });
+if (q.get('long') === '1') await (await import('./long-sample.js')).seedLong(b.engine, day);
+if (q.get('sheet')) setTimeout(() => b.widget.show(q.get('sheet')), 300);
+window.__budget = b;
+mountGrid(document.getElementById('app-root'), { layout: [{ id: 'budget-1', type, size }], registry });
+</script>
+</body>
+</html>

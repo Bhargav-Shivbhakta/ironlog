@@ -1,0 +1,64 @@
+// The sheets. tx / month / needs are the mockup's (design/widgets/budget.html APP.sheets); menu, review, import, autos, services are added
+// (every live control keeps a home; these hold what the mockup left to "the Budget app"). Each returns {t, sub, b, f}.
+import { ic, esc, btn, seg, chips, bar, money, dayName } from './html.js';
+import { catMeter, projLine, sharedHead, sharedRow, billRow } from './views.js';
+import { RULES, SHOW_RULES, MODE_LABEL, modeFor } from '../../engines/budget/automations.js';
+
+const fx = (m) => (v, o) => money(v, o, m.sym);
+export function tx(m, D) {
+  const d = D.tx, edit = !!d.id, inc = d.inc, v = m.state.v, P = m.partnerName;
+  const amt = d.amt ? (String(d.amt).charAt(0) === m.sym ? d.amt : m.sym + d.amt) : '';
+  const b = (edit ? '' : seg('Kind', [['0', 'Spending'], ['1', 'Income']], inc ? '1' : '0', 'd|inc', 'seg--block')) +
+    `<label class="amt-wrap"><span class="lbl">${inc ? 'Amount received' : 'Amount spent'}</span><span class="amt-big"><input class="input" id="tx-amt" inputmode="decimal" autocomplete="off" aria-label="Amount" placeholder="${esc(m.sym)}0" data-bind="amt" value="${esc(amt)}"${edit ? '' : ' autofocus'}></span></label>` +
+    (D.err ? `<p class="ferr" role="alert">${ic('info', 'icon--s')}${esc(D.err)}</p>` : '') +
+    `<div class="field"><label class="field-label" for="tx-n">${inc ? 'From' : 'What for'} <span class="ink-3">(optional)</span></label><input class="input" id="tx-n" autocomplete="off" placeholder="${inc ? 'Salary' : 'Lunch'}" data-bind="n" value="${esc(d.n)}"></div>` +
+    (inc ? '' : `<div class="frow"><span class="lab">Category</span>${chips('Category', v.catNames.map((c) => [c]), d.cat, 'd|cat')}</div>` +
+      `<div class="frow"><span class="lab">Whose</span>${seg('Whose', [['0', 'Mine'], ['1', 'Shared with ' + esc(P)]], d.shared ? '1' : '0', 'd|shared', 'seg--block')}</div>` +
+      (d.shared ? `<div class="frow"><span class="lab">Paid by</span>${seg('Paid by', [['You', 'You'], [P, esc(P)]], d.paid, 'd|paid', 'seg--block')}</div><div class="frow"><span class="lab">Split</span>${seg('Split', [['half', '50 / 50'], ['exact', 'Exact amounts']], d.split, 'd|split', 'seg--block')}` +
+        (d.split === 'exact' ? `<div class="field"><label class="field-label" for="tx-share">Your share</label><div class="input-wrap"><input class="input" id="tx-share" inputmode="decimal" autocomplete="off" placeholder="0" data-bind="share" value="${esc(d.share)}"><span class="affix">${esc(m.sym)}</span></div><p class="field-help" style="color:var(--color-ink-2)">${esc(P)} covers the rest.</p></div>` : '') + '</div>' : '')) +
+    `<div class="frow"><span class="lab">Date</span>${seg('Date', [['Today'], ['Yesterday'], ['Other', 'Pick a date']], /^(Today|Yesterday)$/.test(d.date) ? d.date : 'Other', 'd|date', 'seg--block')}${d.date !== 'Today' && d.date !== 'Yesterday' ? `<input class="input" type="date" aria-label="Date" data-bind="dateOther" value="${esc(d.dateOther || m.today())}">` : ''}</div>` +
+    (edit ? '' : `<div class="frow"><span class="lab">Repeat</span>${seg('Repeat', [['Never'], ['Weekly'], ['Monthly']], d.rep, 'd|rep', 'seg--block')}</div>`) +
+    (edit ? `<div class="wrow2">${btn('again|' + d.scope + '|' + esc(d.id), 'Add again today', 'btn--secondary', 'repeat')}<button type="button" class="btn btn--s btn--danger" data-act="b.del|${d.scope}|${esc(d.id)}">${ic('trash-2', 'icon--s')}Delete</button></div>` : '');
+  return { t: edit ? 'Edit ' + esc(d.n || d.cat || 'transaction') : inc ? 'Add income' : 'Add spending', sub: edit ? '' : 'Saved to this month', b, f: `<button type="button" class="btn btn--primary" data-act="b.save">${ic('check', 'icon--s')}${edit ? 'Save changes' : 'Save'}</button>` };
+}
+export function month(m) {
+  const v = m.state.v, f = v.month, $ = fx(m), p = f.pace, lab = new Date(m.today() + 'T00:00:00Z').toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+  return { t: lab, sub: `Day ${f.day} of ${f.days} · ${f.daysLeft} days to go`, b: (f.hasLimit ? `<div class="meter"><div class="meter-top"><b>${$(f.spent, { round: 1 })} of ${$(f.limit)}</b><span>${p.text} · ${$(p.amount, { round: 1 })} ${p.under ? 'under' : 'over'}</span></div>${bar(f.spent / f.limit, f.spent > f.limit)}</div>` : `<p class="t-subhead">${$(f.spent, { round: 1 })} spent so far. Set a category budget to see your pace.</p>`) +
+    `<p class="wsub">Income ${$(f.income, { round: 1 })} · Spent ${$(f.spent, { round: 1 })} · Saved ${$(f.income - f.spent, { round: 1 })}</p><div class="frow"><span class="lab">Categories</span>${f.closest.length ? f.closest.map((c) => catMeter(m, c)).join('') : '<p class="wsub">No category budgets yet.</p>'}</div><div class="frow"><span class="lab">Projected balance</span><div class="meter">${projLine(m, v)}</div></div>` +
+    `<div class="wrow2">${btn('menu', 'More: review, import, automations', 'btn--secondary', 'ellipsis')}</div>` };
+}
+export function needs(m) {
+  const v = m.state.v, n = v.needs, bills = n.filter((x) => x.kind === 'bill'), $ = fx(m), later = v.coming.filter((c) => c.kind === 'bill' && !c.paid && !bills.some((x) => x.id === c.id));
+  const row = (c, cls) => `<div class="wl"><span class="t">${esc(c.name)}<small>${$(c.amount)} · due ${dayName(c.date)}</small></span>${btn(`bill|${c.scope}|${esc(c.id)}`, 'Pay', cls, null, `Pay ${c.name}, ${$(c.amount)}`)}</div>`;
+  const rev = v.reviewCount;
+  return { t: 'Needs you', sub: n.length ? n.length + ' to do' : 'All clear', b: (n.length ? '' : '<p class="t-subhead">Nothing needs you right now. Bills due this week are paid and shared money is even.</p>') +
+    (bills.length ? `<div class="frow"><span class="lab">Due this week</span><div class="slist">${bills.map((x) => row(x, 'btn--primary')).join('')}</div></div>` : '') +
+    (Math.abs(v.owe.bal) > 0.004 ? `<div class="frow"><span class="lab">Shared with ${esc(m.partnerName)}</span><div class="slist">${sharedHead(m, v)}</div></div>` : '') +
+    (rev ? `<div class="frow"><span class="lab">To review</span><div class="slist"><div class="wl"><span class="t">${rev} new transaction${rev > 1 ? 's' : ''}<small>Check the category and confirm</small></span>${btn('review', 'Review', 'btn--primary')}</div></div></div>` : '') +
+    (later.length ? `<div class="frow"><span class="lab">Later this month</span><div class="slist">${later.slice(0, 8).map((c) => row(c, 'btn--secondary')).join('')}</div></div>` : '') };
+}
+export function menu(m) {
+  const v = m.state.v, rev = v.reviewCount, r = (act, ico, title, sub) => `<button type="button" class="wl rowbtn" data-act="b.${act}">${ic(ico, 'icon--s')}<span class="t"><span>${title}</span><small>${sub}</small></span>${ic('chevron-right', 'icon--s chev')}</button>`;
+  return { t: 'Budget', sub: 'More', b: `<div class="slist">${r('review', 'circle-check', 'Review new transactions', rev ? rev + ' waiting' : 'Nothing waiting')}${r('import', 'inbox', 'Import a bank file (CSV)', 'Skips ones you already have')}${r('export', 'send', 'Export all as CSV', 'Your spending in one file')}${r('autos', 'zap', 'Automations', 'Do it, Ask me or Off, each with Undo')}${r('services', 'link', 'Connections', 'Bank link, receipts, recap')}</div>` };
+}
+export function review(m, D) {
+  const q = D.review || [], v = m.state.v;
+  return { t: 'Review', sub: q.length ? q.length + ' to check' : 'All clear', b: q.length ? q.map((x) => `<div class="frow"><div class="wl"><span class="t">${esc(x.n)}<small>${esc(x.sub)}</small></span><span class="v">${fx(m)(x.amt)}</span></div>${chips('Category', v.catNames.map((c) => [c]), x.pick, `rpick|${esc(x.id)}`)}${btn('rok|' + esc(x.id), 'Confirm', 'btn--primary')}</div>`).join('') : '<p class="t-subhead">Nothing to review. New transactions from a file, receipt or shortcut wait here.</p>',
+    f: q.some((x) => x.sure) ? `<button type="button" class="btn btn--secondary" data-act="b.rall">${ic('check', 'icon--s')}Confirm the ${q.filter((x) => x.sure).length} sure ones</button>` : '' };
+}
+export function importSheet(m, D) {
+  const i = D.imp || { text: '', rows: null };
+  return { t: 'Import a file', sub: 'CSV from your bank', b: `<div class="field"><label class="field-label" for="imp-file">Choose the file</label><input class="input" id="imp-file" type="file" accept=".csv,text/csv" data-bind="impfile"></div><div class="field"><label class="field-label" for="imp-text">Or paste it here</label><textarea class="input" id="imp-text" rows="5" data-bind="imptext" placeholder="Date,Description,Amount">${esc(i.text)}</textarea></div>` +
+    (i.err ? `<p class="ferr" role="alert">${ic('info', 'icon--s')}${esc(i.err)}</p>` : '') + (i.rows ? `<p class="t-subhead"><b>${i.rows.fresh.length}</b> new, ${i.rows.dup.length} already here${i.rows.skipped ? `, ${i.rows.skipped} skipped` : ''}. They wait in Review.</p>` : ''),
+    f: `<button type="button" class="btn btn--secondary" data-act="b.impcheck">Check the file</button> <button type="button" class="btn btn--primary" data-act="b.impgo"${i.rows && i.rows.fresh.length ? '' : ' disabled'}>${ic('check', 'icon--s')}Import</button>` };
+}
+export function autos(m, D) {
+  const s = D.settings || {}, own = !!m.ownerHousehold;
+  return { t: 'Automations', sub: 'You stay in charge', b: RULES.map((r) => { const cur = modeFor(r.id, s, { ownerHousehold: own }); return `<div class="frow"><span class="lab">${esc(r.title)}</span>${seg(r.title, r.modes.map((k) => [k, MODE_LABEL[k]]), cur, `mode|${r.id}`, 'seg--block')}</div>`; }).join('') +
+    SHOW_RULES.map((r) => `<div class="frow"><span class="lab">${esc(r.title)}</span>${seg(r.title, [['on', 'On'], ['off', 'Off']], (s.show && s.show[r.id]) || r.default, `show|${r.id}`, 'seg--block')}</div>`).join('') + '<p class="wsub">Money steps always show the amount and have one Undo.</p>' };
+}
+export function services(m, D) {
+  const t = D.toggles || [];
+  return { t: 'Connections', sub: 'Off until a key is added', b: t.map((x) => `<div class="wl"><span class="t">${esc(x.title)}<small>${esc(x.why || (x.on ? 'On' : 'Off'))}</small></span>${btn('svc|' + x.id, x.on ? 'Turn off' : 'Turn on', 'btn--secondary', null, (x.on ? 'Turn off ' : 'Turn on ') + x.title).replace('<button', x.disabled ? '<button disabled' : '<button')}</div>`).join('') || '<p class="wsub">Loading…</p>' };
+}
+export const SHEETS = { tx, month, needs, menu, review, import: importSheet, autos, services };

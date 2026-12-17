@@ -1,0 +1,254 @@
+[
+ {
+  "name": "See money left against the budget, and the pace",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": ".widget[data-type=\"budget\"] .meterbtn"
+   }
+  ]
+ },
+ {
+  "name": "Quick add: amount and category",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     "#q-amt",
+     "12"
+    ]
+   },
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.qcat|Eating out\"]"
+   },
+   {
+    "click": ".widget[data-type=\"budget\"] form[data-form=\"b.quick\"] button[type=\"submit\"]"
+   },
+   {
+    "expect": "added to Eating out"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Quick add: Mine or Shared, who paid",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     "#q-amt",
+     "20"
+    ]
+   },
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.qwho|sam\"]"
+   },
+   {
+    "click": ".widget[data-type=\"budget\"] form[data-form=\"b.quick\"] button[type=\"submit\"]"
+   },
+   {
+    "expect": "Sam paid"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Undo",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     "#q-amt",
+     "9"
+    ]
+   },
+   {
+    "click": ".widget[data-type=\"budget\"] form[data-form=\"b.quick\"] button[type=\"submit\"]",
+    "setup": true
+   },
+   {
+    "expect": "added to"
+   },
+   {
+    "click": ".toast-action"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Full transaction: income, date, note, split, repeat",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.d|inc|1\"]"
+   },
+   {
+    "type": [
+     "#tx-amt",
+     "500"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.save\"]"
+   },
+   {
+    "expect": "income added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "See recent transactions",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.panel|recent\"]"
+   },
+   {
+    "expect": "Coffee"
+   }
+  ]
+ },
+ {
+  "name": "Filter recent: All, Mine, Shared",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.panel|recent\"]"
+   },
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.filter|Mine\"]"
+   },
+   {
+    "expect": "Coffee"
+   }
+  ]
+ },
+ {
+  "name": "Edit, delete or repeat a transaction",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.panel|recent\"]"
+   },
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act^=\"b.edit|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"b.del|\"]"
+   },
+   {
+    "expect": "Deleted"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "See what is coming up: bills, paydays, debt minimums",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.panel|bills\"]"
+   },
+   {
+    "expect": "Electricity"
+   }
+  ]
+ },
+ {
+  "name": "Things needing action: bills due, unsettled",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": ".widget[data-type=\"budget\"] .needs"
+   }
+  ]
+ },
+ {
+  "name": "Pay or unpay a bill",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.panel|bills\"]"
+   },
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act^=\"b.bill|\"][aria-label^=\"Pay Electricity\"]"
+   },
+   {
+    "expect": "paid"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Who owes whom; settle all or one",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.panel|shared\"]"
+   },
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.settle\"]"
+   },
+   {
+    "expect": "Settled up"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Category budgets progress",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "expect": ".sheet .cm"
+   }
+  ]
+ },
+ {
+  "name": "30-day projected balance",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "expect": ".sheet .spark"
+   }
+  ]
+ }
+]
