@@ -156,3 +156,5 @@ All 13 apps rebuilt on the new core: every current feature, the approved widget 
 | 1 (running) | Training widget, Water, Insights engine, Skin + Pledge mockups, Diet UI, Grocery + Cook, Budget, Chores |
 | 2 (as slots free) | To-Do + Up next, Schedule, Calendar, Notes, Clock, Skin build, Pledge build |
 | 3 | Batched verifiers + critics, wiring into Today, Body B8 check, CEO review tomorrow evening |
+
+**Quality rule for the push (CEO, 2026-12-17):** fast never means cutting corners or lowering accuracy, effectiveness or quality. Every app passes golden tests, a fresh verifier, the design critic, rules-check, and security/compliance reviews where relevant. If the deadline and quality clash, quality wins and the CEO is told exactly what is not ready.
