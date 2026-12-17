@@ -1,8 +1,9 @@
 // The numbers the widget and its sheets show, from the book. Plain data out (no HTML). Shapes follow design/widgets/budget.html.
 import { overviewStats, monthMyShareShared, categorySpend, myShareOf, upcomingEvents, moneySnapshot, scoped, L, catLookup, monthSpend } from './month.js';
 import { status as billStatus, daysAway, dueDate, isMonthly } from './bills.js';
-import { sharedBalance, unsettled } from './shared.js';
+import { sharedBalance, unsettled, memberBalances } from './shared.js';
 import { pace } from './pace.js';
+import { debtsDueSoon, accountsMaturingSoon } from './wealth.js';
 import { monthKey, addDays, datesByDueDay, incomeDates, dim } from './dates.js';
 
 const n = (v) => Number(v) || 0;
@@ -31,11 +32,13 @@ export function coming(book, today, catName) {
   return out.sort((a, b) => a.date.localeCompare(b.date) || (a.kind === 'pay' ? -1 : 1));
 }
 // things that need you right now (the widget's line): bills not paid and due within 7 days (or late), and shared money to settle
-export function needs(book, today, me) {
+export function needs(book, today, me, members = null) {
   const o = [];
   scoped(book, 'bills').forEach((b) => { const st = billStatus(b, today); if (st !== 'paid' && daysAway(b, today) <= 7) o.push({ kind: 'bill', scope: b._scope, id: b.id, name: b.name, amount: n(b.amount), date: dueDate(b, today), status: st }); });
-  const bal = sharedBalance(L(book, 'shared', 'transactions'), me);
-  if (Math.abs(bal) > 0.004) o.push({ kind: 'settle', amount: Math.abs(bal), balance: bal, count: unsettled(L(book, 'shared', 'transactions')).length });
+  const bal = sharedBalance(L(book, 'shared', 'transactions'), me), mb = members && members.length > 2 ? memberBalances(L(book, 'shared', 'transactions'), me, members) : null;
+  if (mb ? mb.some((x) => Math.abs(x.amount) > 0.004) : Math.abs(bal) > 0.004) o.push({ kind: 'settle', amount: mb ? mb.reduce((s, x) => s + Math.abs(x.amount), 0) : Math.abs(bal), balance: mb ? mb.reduce((s, x) => s + x.amount, 0) : bal, count: unsettled(L(book, 'shared', 'transactions')).length });
+  debtsDueSoon(book, 5, today).forEach((d) => o.push({ kind: 'debt', scope: d._scope, id: d.id, name: d.name, amount: n(d.min) }));
+  accountsMaturingSoon(book, 30, today).forEach((a) => o.push({ kind: 'maturity', scope: a._scope, id: a.id, name: a.name, date: a.maturity }));
   const review = L(book, 'personal', 'transactions').concat(L(book, 'shared', 'transactions')).filter((t) => t.status === 'review').length;
   if (review) o.push({ kind: 'review', count: review });
   return o;

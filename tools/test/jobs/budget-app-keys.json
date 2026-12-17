@@ -1,0 +1,70 @@
+[
+ {
+  "name": "Bank: connect, agree, pick accounts, sync",
+  "taps": 9,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.services\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.svc|bank\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|bank\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.bconn\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.bgo\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.bsave\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.bsync|c1\"]"
+   },
+   {
+    "expect": "2 new from your bank"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Recap in words",
+  "taps": 6,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.services\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.svc|aiRecap\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|ai\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.airecap\"]"
+   },
+   {
+    "expect": "Written by AI"
+   }
+  ]
+ }
+]

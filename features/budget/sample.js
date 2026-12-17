@@ -1,16 +1,16 @@
 // Made-up sample data for the dev build and the tests (no real person's data). Shapes as design/widgets/budget.html's sample.
 import { addDays } from '../../engines/time/civil.js';
-export const SAMPLE_PEOPLE = { me: 'alex', partner: 'sam', partnerName: 'Sam' };
+export const SAMPLE_PEOPLE = { me: 'alex', partner: 'sam', members: [{ uid: 'alex', displayName: 'Alex' }, { uid: 'sam', displayName: 'Sam' }, { uid: 'priya', displayName: 'Priya' }] };   // made up
 export async function seedSample({ engine }, today) {
   const E = engine, cat = {}; const d = (n) => addDays(today, n);
   for (const [name, budget, color] of [['Groceries', 600, '#AD7B20'], ['Eating out', 200, '#2A78D6'], ['Transport', 160, '#A8517A'], ['Home', 700, '#2F7C5A'], ['Fun', 200, '#B8493F'], ['Health', 140, '#7A5817']]) {
     cat[name] = (await E.put('categories', 'personal', { name, budget, color })).id; await E.put('categories', 'shared', { name, budget: 0, color });
   }
   const sh = {}; for (const c of (await E.book()).shared.categories) sh[c.name] = c.id;
-  const T = (scope, name, amount, date, o = {}) => E.mk(scope, 'transactions', { amount, type: 'expense', categoryId: (scope === 'shared' ? sh : cat)[name], who: scope === 'shared' ? o.who : null, note: o.note || name, date, createdAt: 1000 + (o.t || 0), splitMethod: scope === 'shared' ? 'half' : null, owedAmount: scope === 'shared' ? Math.round(amount / 2 * 100) / 100 : null, settled: scope === 'shared' ? false : undefined, ...(o.x || {}) });
+  const T = (scope, name, amount, date, o = {}) => E.mk(scope, 'transactions', { amount, type: 'expense', categoryId: (scope === 'shared' ? sh : cat)[name], who: scope === 'shared' ? o.who : null, note: o.note || name, date, createdAt: 1000 + (o.t || 0), splitMethod: scope === 'shared' ? 'shares' : null, owedAmount: scope === 'shared' ? Math.round((amount - amount / 3) * 100) / 100 : null, ...(scope === 'shared' ? { shares: { alex: Math.round(amount / 3 * 100) / 100, sam: Math.round(amount / 3 * 100) / 100, priya: Math.round((amount - 2 * Math.round(amount / 3 * 100) / 100) * 100) / 100 } } : {}), settled: scope === 'shared' ? false : undefined, ...(o.x || {}) });
   await T('personal', 'Groceries', 312, d(-9), { note: 'Market and shops' }); await T('personal', 'Eating out', 150, d(-8)); await T('personal', 'Transport', 96, d(-7)); await T('personal', 'Home', 240, d(-6)); await T('personal', 'Fun', 80, d(-6)); await T('personal', 'Health', 60, d(-5));
   await T('personal', 'Transport', 32, d(-1), { note: 'Bus pass', t: 3 }); await T('personal', 'Eating out', 4.5, d(0), { note: 'Coffee', t: 9 });
-  await T('shared', 'Groceries', 64.4, d(0), { note: 'Weekly shop', who: 'sam', t: 8 }); await T('shared', 'Eating out', 58, d(-5), { note: 'Dinner out', who: 'alex', t: 2 }); await T('shared', 'Transport', 40, d(-5), { note: 'Taxi home', who: 'alex', t: 1 });
+  await T('shared', 'Groceries', 64.4, d(0), { note: 'Weekly shop', who: 'sam', t: 8 }); await T('shared', 'Eating out', 58, d(-5), { note: 'Dinner out', who: 'alex', t: 2, three: true }); await T('shared', 'Transport', 40, d(-5), { note: 'Taxi home', who: 'alex', t: 1 });
   await E.mk('personal', 'transactions', { amount: 2100, type: 'income', categoryId: 'inc-paycheck', who: null, note: 'Salary', date: d(-16), createdAt: 500 });
   await E.put('accounts', 'personal', { name: 'Checking', type: 'Checking', balance: 1840 });
   await E.put('bills', 'personal', { name: 'Internet', amount: 40, categoryId: cat.Home, dueDay: +d(-1).slice(8), freq: 'monthly', nextDue: null, auto: false, lastLoggedMonth: d(0).slice(0, 7) });

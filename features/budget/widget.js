@@ -4,29 +4,33 @@ import { openSheet } from '../../core/ui/sheet.js';
 import { toast } from '../../core/ui/toast.js';
 import { placeToast } from '../toast-place.js';
 import { widgetBody } from './views.js';
-import { SHEETS } from './sheets.js';
+import { SHEETS as BASE } from './sheets.js';
 import { fit } from './fit.js';
 import { parseAmt } from './model.js';
-import { parseCsv, guessMapping, toCandidates, dedupe, toCsv } from '../../engines/budget/csv.js';
-import { queue as reviewQueue, confirm as reviewConfirm } from '../../engines/budget/review.js';
-import { suggest } from '../../engines/budget/rules.js';
 
-const DETENT = { tx: 'large', month: 'large', needs: 'medium', menu: 'medium', review: 'large', import: 'large', autos: 'large', services: 'medium' };
+const DETENT = { sec: 'large', form: 'large', menu: 'large', tx: 'large', month: 'large', needs: 'medium', menu: 'medium', review: 'large', import: 'large', autos: 'large', services: 'medium' };
 // deps: {model, registry, look?, ownerHousehold?, services?}  services = createServices(...) or null (the Connections sheet then shows every service as off)
-export function installBudget({ model: m, registry, look = () => document.documentElement.dataset.look || 'precision', services = null, ownerHousehold = false }) {
+export function installBudget({ model: m, registry, look = () => document.documentElement.dataset.look || 'precision', services = null, ownerHousehold = false, bus = null, addTask = null }) {
   const eng = m.engine; m.ownerHousehold = ownerHousehold;
+  const SHEETS = { ...BASE }; let appActsMap = null, appBox = null, lp = null, autos = null;
+  const lazy = () => (lp = lp || import('./lazy.js'));
+  const APPSHEETS = ['menu', 'hub', 'sec', 'form'];
+  async function ensureApp() { if (appBox) return; const L = await lazy(); appBox = L.createBudgetApp({ m, eng, D, services }); Object.assign(SHEETS, appBox.sheets, { menu: appBox.sheets.hub }); appActsMap = L.appActs({ m, eng, D, app: appBox, services, show, redraw, reload, done }); }
   let handle = null, name = null, ready = null; const D = { tx: null, err: '', imp: null, review: [], settings: {}, toggles: [] };
   if (typeof document !== 'undefined' && !document.querySelector('link[data-budget-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./budget.css', import.meta.url).href; l.dataset.budgetCss = ''; document.head.append(l); }
-  const ensure = () => (ready = ready || m.load());
+  let started = false;
+  const ensure = () => (ready = ready || m.load().then(loadData).then(() => { if (!started) { started = true; setTimeout(() => startAutos().catch(() => {}), 4000); } }));
+  async function loadData() { D.book = await eng.book(); D.set = await eng.settings(); }
+  const reload = async () => { await m.load(); await loadData(); };
   registry.register({ type: 'budget', app: 'budget', title: 'Budget', icon: 'wallet', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); return { body: widgetBody(m, size, look()) }; } });
 
   async function refresh() {
-    await m.load();
+    await reload();
     for (const el of document.querySelectorAll('.widget[data-type="budget"]')) { const body = el.querySelector('.widget-body'); if (body && el.dataset.state !== 'loading') body.innerHTML = widgetBody(m, el.dataset.size, look()); }
     fit(); await redrawSheet();
   }
-  const say = (message, undo, kind) => {
-    const show = () => { toast({ message, kind, action: undo ? { label: 'Undo', run: async () => { await undo(); await refresh(); toast({ message: 'Undone' }); placeToast(); } } : null }); placeToast(); };
+  const say = (message, undo, kind, own) => {
+    const show = () => { toast({ message, kind, action: own || undo ? own || { label: 'Undo', run: async () => { await undo(); await refresh(); toast({ message: 'Undone' }); placeToast(); } } : null }); placeToast(); };
     const t0 = performance.now(), wait = () => (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 700 ? requestAnimationFrame(wait) : show()); wait();
   };
   const done = async (r) => { await refresh(); if (r && r.msg) say(r.msg, r.noUndo ? null : r.undo, r.error ? 'error' : 'ok'); if (r && r.focus) { const e = document.querySelector(r.focus); if (e) e.focus(); } };
@@ -36,11 +40,15 @@ export function installBudget({ model: m, registry, look = () => document.docume
     await ensure();
     if (n === 'tx' && !D.tx) D.tx = m.newDraft();
     if (n === 'review') await loadReview();
+    if (n === 'sec' || n === 'form' || n === 'menu') { await loadData(); if (!D.toggles.length) await loadToggles(); }
     if (n === 'autos') D.settings = await eng.settings();
-    if (n === 'services') { D.toggles = services ? await services.toggles((await eng.settings()).services || {}) : [{ id: 'bank', title: 'Bank connection', ready: false, disabled: true, on: false, why: 'Not set up yet. Add spending by hand, or import a file.' }, { id: 'receipts', title: 'Receipt photos', ready: false, disabled: true, on: false, why: 'Not set up yet. Type the total instead.' }]; }
+    if (n === 'services') await loadToggles();
+    if (false) { D.toggles = services ? await services.toggles((await eng.settings()).services || {}) : [{ id: 'bank', title: 'Bank connection', ready: false, disabled: true, on: false, why: 'Not set up yet. Add spending by hand, or import a file.' }, { id: 'receipts', title: 'Receipt photos', ready: false, disabled: true, on: false, why: 'Not set up yet. Type the total instead.' }]; }
   }
+  async function loadToggles() { D.toggles = services ? await services.toggles((await eng.settings()).services || {}) : [{ id: 'bank', title: 'Bank connection', ready: false, disabled: true, on: false, why: 'Not set up yet. Add spending by hand, or import a file.' }, { id: 'receipts', title: 'Receipt photos', ready: false, disabled: true, on: false, why: 'Not set up yet. Type the total instead.' }, { id: 'aiRecap', title: 'Weekly recap in words', ready: false, disabled: true, on: false, why: 'Not set up yet. The plain recap is shown.' }, { id: 'aiAsk', title: '"Can we afford it?"', ready: false, disabled: true, on: false, why: 'Not set up yet. See the 30-day balance.' }]; }
   const setHead = (h3, c) => { h3.innerHTML = c.t + (c.sub ? `<small>${c.sub}</small>` : ''); };
   async function show(n) {
+    if (APPSHEETS.includes(n)) await ensureApp();
     await prep(n); const c = SHEETS[n](m, D); name = n;
     if (handle && handle.el.isConnected) {
       setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; let f = handle.el.querySelector('.sheet-foot');
@@ -51,30 +59,30 @@ export function installBudget({ model: m, registry, look = () => document.docume
     const me = handle; handle.el.dataset.app = 'budget'; handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c);
     handle.el.addEventListener('input', onInput); handle.el.addEventListener('change', onInput);
   }
-  async function redrawSheet() {
+  async function redrawSheet(force) {
     if (!handle || !handle.el.isConnected || !name) return;
     const c = SHEETS[name](m, D), body = handle.body, y = body.scrollTop, fa = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act, inSheet = handle.el.contains(document.activeElement);
-    if (inSheet && document.activeElement.matches('input[data-bind],textarea[data-bind]')) return;
+    if (!force && inSheet && document.activeElement.matches('input[data-bind],textarea[data-bind]')) return;
     setHead(handle.el.querySelector('h3'), c); body.innerHTML = c.b; body.scrollTop = y; const f = handle.el.querySelector('.sheet-foot'); if (f && c.f !== undefined) f.innerHTML = c.f;
     if (fa && inSheet) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
   }
   const closeSheet = () => { if (!handle) return; const h = handle; handle = null; name = null; D.tx = null; D.err = ''; h.close(true); };
-  const redraw = () => { D.err = ''; return redrawSheet(); };
+  const redraw = (force) => { D.err = ''; return redrawSheet(force === true); };
 
   // ---------- review and import ----------
   async function loadReview() {
     const b = await eng.book(), cats = [...b.personal.categories, ...b.shared.categories], all = b.personal.transactions.map((t) => ({ ...t, _scope: 'personal' })).concat(b.shared.transactions.map((t) => ({ ...t, _scope: 'shared' })));
-    const q = reviewQueue(all, { cats, rules: (await eng.settings()).rules || [], history: all.filter((t) => t.status !== 'review') });
+    const L = await lazy(), q = L.reviewQueue(all, { cats, rules: (await eng.settings()).rules || [], history: all.filter((t) => t.status !== 'review') });
     D.review = q.map((x) => { const t = x.txn, c = cats.find((k) => k.id === (x.suggestion && x.suggestion.categoryId)); return { id: t.id, scope: t._scope, n: t.note || 'Transaction', sub: t.date, amt: Number(t.amount) || 0, pick: c ? c.name : '', sure: x.sure, raw: t, sug: x.suggestion }; });
   }
   async function confirmOne(x) {
     const b = await eng.book(), cats = [...b.personal.categories, ...b.shared.categories], s = await eng.settings();
     const pick = x.pick && cats.find((c) => c.name === x.pick && (x.scope === 'shared' ? b.shared.categories.includes(c) : b.personal.categories.includes(c))); const cid = pick ? pick.id : await m.catId(x.scope, x.pick || 'Misc');
-    const r = reviewConfirm(x.raw, { categoryId: cid, rules: s.rules || [], suggested: x.sug }); const out = { ...r.txn, status: null };
+    const r = (await lazy()).reviewConfirm(x.raw, { categoryId: cid, rules: s.rules || [], suggested: x.sug }); const out = { ...r.txn, status: null };
     const prev = await eng.put('transactions', x.scope, out, x.id); if (r.rules !== (s.rules || [])) await eng.settings({ rules: r.rules }); return prev;
   }
   async function importCheck() {
-    const i = D.imp = D.imp || { text: '' }; i.err = ''; i.rows = null; const rows = parseCsv(i.text);
+    const i = D.imp = D.imp || { text: '' }; i.err = ''; i.rows = null; const L = await lazy(), { parseCsv, guessMapping, toCandidates, dedupe } = L, rows = parseCsv(i.text);
     if (rows.length < 2) { i.err = 'That file has no rows. Check it is the bank CSV.'; return; }
     const map = guessMapping(rows[0]); if (!map.ok) { i.err = 'Could not find the date and amount columns. The first line should name them (Date, Amount).'; return; }
     const c = toCandidates(rows, map), b = await eng.book(), ex = b.personal.transactions.concat(b.shared.transactions), d = dedupe(c.rows, ex);
@@ -88,7 +96,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
   }
   async function exportCsv() {
     const b = await eng.book(), rows = [...b.personal.transactions.map((t) => ({ ...t, _scope: 'personal' })), ...b.shared.transactions.map((t) => ({ ...t, _scope: 'shared' }))];
-    const text = toCsv(rows, (t) => { const c = [...b[t._scope].categories, ...b[t._scope].incomeCats].find((k) => k.id === t.categoryId); return c ? c.name : ''; });
+    const text = (await lazy()).toCsv(rows, (t) => { const c = [...b[t._scope].categories, ...b[t._scope].incomeCats].find((k) => k.id === t.categoryId); return c ? c.name : ''; });
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = 'budget.csv'; document.body.append(a); a.click(); a.remove();
     return { msg: `Exported ${rows.length} transactions`, noUndo: true };
   }
@@ -117,7 +125,9 @@ export function installBudget({ model: m, registry, look = () => document.docume
   };
   function onInput(e) {
     const t = e.target, b = t.dataset && t.dataset.bind; if (!b) return;
-    if (b === 'amt' || b === 'n' || b === 'share' || b === 'dateOther') { D.tx[b] = t.value.replace(/^[^0-9.]*/, (x) => (b === 'amt' ? '' : x)); D.err = ''; const er = handle && handle.el.querySelector('.ferr'); if (er) er.remove(); }
+    { const h = appActsMap && appActsMap.bind(b, t); if (h) { if (h === 'change' && e.type === 'change') redrawSheet(true); return; } }
+    if (b.startsWith('share.')) { D.tx.shares[b.slice(6)] = t.value; D.err = ''; }
+    else if (b === 'amt' || b === 'n' || b === 'dateOther') { D.tx[b] = t.value.replace(/^[^0-9.]*/, (x) => (b === 'amt' ? '' : x)); D.err = ''; const er = handle && handle.el.querySelector('.ferr'); if (er) er.remove(); }
     else if (b === 'imptext') { D.imp = D.imp || {}; D.imp.text = t.value; D.imp.rows = null; }
     else if (b === 'impfile' && t.files && t.files[0]) t.files[0].text().then((x) => { D.imp = { text: x }; return importCheck().then(() => { const i = D.imp; handle.el.querySelector('.sheet-body').innerHTML = SHEETS.import(m, D).b; handle.el.querySelector('.sheet-foot').innerHTML = SHEETS.import(m, D).f; return i; }); });
   }
@@ -125,9 +135,10 @@ export function installBudget({ model: m, registry, look = () => document.docume
   document.addEventListener('submit', (e) => { const f = e.target.closest('[data-form="b.quick"]'); if (!f) return; e.preventDefault(); const i = f.querySelector('input[name=amt]'); if (i) m.state.q.amt = i.value; act.quick(); });
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-act^="b."]'); if (!t || t.disabled) return;
-    const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), f = act[k]; if (!f) return;
+    const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), f = act[k] || (appActsMap && appActsMap[k]); if (!f) return;
     e.stopPropagation(); if (t.tagName === 'A') e.preventDefault();
     Promise.resolve(f(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); placeToast(); });
   }, true);
-  return { refresh, show, open: show, acts: Object.keys(act), model: m };
+  const startAutos = async () => { const L = await lazy(); autos = L.wireAutomations({ bus, engine: eng, ownerHousehold, addTask, notify: ({ message, undo, action }) => { refresh().catch(() => {}); say(message, undo, 'ok', action); } }); await autos.repeats(); };
+  return { refresh, show, open: show, acts: Object.keys(act), model: m, get automations() { return autos; }, section: async (id) => { await ensureApp(); return appActsMap.sec(id); }, ensureApp };
 }

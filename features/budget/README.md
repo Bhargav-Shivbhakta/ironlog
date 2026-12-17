@@ -10,9 +10,9 @@ Register only through `register.js` (`registerBudget({registry, bus, today, engi
 | `views.js`, `sheets.js` | widget bodies and sheets: `tx`, `month`, `needs` (mockup) + `menu`, `review`, `import`, `autos`, `services` (added, see below) |
 | `budget.css` | lifted from the mockup (+ long-content rules); `fit.js` = the mockup's `fill()` |
 | `dev.js`, `sample.js`, `long-sample.js`, `preview.html` | in-memory store with made-up data. `preview.html?widgets=budget:L&look=daylight&long=1&sheet=needs` |
-| `model.test.js` | 5 tests: all sizes × 3 looks draw, quick add, full form, bill pay, settle, empty book, each with Undo |
+| `model.test.js`, `automations-wire.test.js`, `open-link.test.js` | 12 tests: all sizes × 3 looks, quick add, 3-member split and edit, bill pay, settle, empty book, automations in 3 modes, bank link window |
 
-Run: `node --test engines/budget/test/*.test.js features/budget/*.test.js` (49 pass). Proof commands are at the end.
+Run: `node --test engines/budget/test/*.test.js features/budget/*.test.js` (all pass). Proof commands are at the end.
 
 ## Server contract
 
@@ -49,46 +49,55 @@ Codes: `off not-entitled ai-cap ai-key unreadable too-large bad-type rate-limite
 ### Apple Pay Shortcut endpoint (`engines/budget/shortcut.js`, pure handler)
 `POST {token, amount, merchant, card?, currency?}` → `200 {ok, queued}` (record lands in Review), `200 {duplicate}`, `400`, `401` (same for every bad token), `405`, `429`. Server supplies `find(tokenHash)`, `recent`, `dupes`; only the SHA-256 of the token is stored. Not proven on a real iPhone.
 
-## Done (docs/DONE.md)
-Evidence is a command in the last section. **Not every line is ticked: this app is not done.**
-- [ ] §1 Every BUD id has a home and works: 23 Widget/Sheet ids built (gaps below); **31 "App" ids have no screen yet** (engine functions and golden tests exist). 
-- [x] Golden tests: 42,697 comparisons vs `apps/budget.html`, 3 zones; 4 deliberate breaks caught (`engines/budget/test/mutate.sh`).
-- [x] Parity with the mockup: every `bud.*` action has a `b.*` twin (list below).
-- [x] Core jobs, real clicks: 14 jobs × 3 widths pass; daily max 2 taps, weekly max 3.
-- [ ] Must/Should of budget-ten: engine built for rules, CSV, split, food limit, goals, repeats, pace, review, Shortcut, bank, receipts, AI; **UI built for review, CSV import/export, automation modes, connections; not built in UI: food limit, goals, repeats-found, receipt capture, bank connect flow, AI recap/ask, split among >2.**
-- [ ] Automations: rules, modes, ledger in `automations.js`; mode switch in the Automations sheet. The Automations engine does not exist yet, so nothing fires them (not wired).
-- [ ] Insight cards B1–B4 are defined (`engines/budget/insights.js`) but not shown in a sheet yet.
-- [ ] Cross-app links, sharing levels, rules, offline, security, speed, compliance, design critic, people: not run (other roles).
-- [x] ui-check L and S, 3 looks × 390/820/1440 × Larger: PASS (only warnings: "widget clipped 358>358" in Daylight, a one-pixel frame note). Wide, Tall, M with long content: PASS after the ellipsis fix; warnings only for ellipsis. Light theme only; dark not run.
-- [x] No overflow: long-content pass (`?long=1`: German-length names, 6-digit amounts, 40 rows) at 390/820/1440 + Larger: no FAIL; long names end in an ellipsis in widgets and wrap in sheets.
-- [x] `buttons.js` on L (390, 1440): 0 below target. **Sheets were not measured** (they open only through clicks).
-- [ ] 80 KB size, throttled-phone reads: reads on open measured only in engine test (17 of 20).
+## What is in the Budget app (all sheets, opened from the month sheet's "More")
+Overview (money left to spend, accounts counted, what shows), Categories (Mine/Shared, income too, colour, budget), Bills (add, edit, pay), Repeats (pause, resume, delete), Accounts and CDs (interest preview, maturing), Investments, Income, Debt (real payoff plan: highest rate first, smallest first, minimums only, extra a month), Goals (add money, status), Food limit (read by Diet and Grocery from the `budget` settings record: `food.limit`, `food.cats`), Repeats found (subscriptions), Tax estimate (US 2025; other countries say "not available"), Insights and charts (cards with Why?), Shared money (per member, settled list with Not settled), Receipt photo, Bank connection (consent, account picker, sync, sign in again, disconnect), Recap and "Can we afford it?", Review, CSV import and export, Automations, Connections. Every one has Undo where it changes something.
+People: the widget and every sheet use all household members (`core/identity` `household().members`, 2 to 5): Paid by, equal or exact split among everyone, who owes whom per member. `registerBudgetFor({registry, bus, store, today, identity, call})` is the door's call; `open-link.js` is the browser half of the bank link (Plaid Link, or a popup that returns `{type:'bank-return', code, state}` from the door's return page).
+"Left" on S/M follows the live "left to spend" (accounts you count + pay still to come − bills and repeats still to pay); with no account yet it shows the budget left. The month sheet shows both.
+Automations fire from events (`automations-wire.js`): repeats and auto-pay on open, a ticked "Pay…" task (`task.done`), a finished trip (`tripFinished()`), pace after each new expense (`tx.added`), overdue bills at 20:00; each in Do it / Ask me / Off with one Undo (4 tests). AUT-010 needs the door's `addTask`.
+Tax tables: `reference/tax-rules.json` (entry `tax-us-2025`, source, `lastVerified` null until a person reads the IRS page, review every 365 days) and `engines/budget/tax.js` `tablesFor(country, year)`; a test keeps them equal.
+
+## Done (docs/DONE.md): not every line is ticked, so Budget is NOT done
+- [~] §1 Every BUD id has a home: all 31 "App" ids now have a screen (above). Not run: a fresh verifier's id-by-id check. Gaps: BUD-076 category filter and search in Recent, BUD-078 month headers, BUD-072 "every 2 weeks / every year / until" in the form (engine has them), live `Log payment` prefill (replaced by Pay + Undo).
+- [x] Golden tests: 42,697 comparisons vs `apps/budget.html`, 3 zones; 4 deliberate breaks caught (`engines/budget/test/mutate.sh`, run before the shares change; the live-rule paths are unchanged and the golden tests still pass).
+- [x] Parity with the mockup: every `bud.*` action has a `b.*` twin; differences listed below.
+- [x] Core jobs, real clicks: 14 jobs × 3 widths (390/820/1440) pass; daily max 2 taps, weekly max 3. App jobs: 17 real-click jobs pass (max 5 taps; setup screens are "stays in the app" in core-jobs.md).
+- [~] Must/Should of budget-ten: built and reachable: rules, CSV, split among 2 to 5, food limit, goals, repeats found, pace, review, Shortcut handler, bank, receipts, AI, tax, payoff. Not built: what-if sandbox, advisor link, payment-app settle, assistant connector, net-worth history. Shortcut: only the pure handler (no deployed function, no setup screen with the token yet).
+- [~] Automations: wired and tested with modes and Undo; the shared Automations engine does not exist yet, so they run from this widget (only while Budget is open), not in the background.
+- [~] Insight cards: shown from the Insights engine with my B1 to B4 (engines/budget/insights.js). `engines/insights/defs/budget.js` has its own B1 to B4 with other inputs and plainer words: both exist, see Questions.
+- [ ] Cross-app links, sharing levels per `sharing-model.md`, security rules, compliance, privacy and design-critic reviews, "people" lines: not done (other roles).
+- [x] ui-check: S, M, L, Wide, Tall × 3 looks × 390/820/1440 × Larger text: PASS; with `?long=1` also PASS; dark: L and Wide PASS (and the L sheets tx, charts, debt). Warnings only: ellipsis on very long names and a one-pixel "widget clipped" note. The 15 sheets and sections (L, 390/1440, Larger, long content) PASS.
+- [x] No overflow: long-content pass (`?long=1`: German-length names, 6-digit amounts, 40 rows) at 390/820/1440 + Larger. Long names end in an ellipsis in widgets and wrap in sheets; amounts wrap in the month line.
+- [x] `buttons.js` on L plus the tx, debt, charts and menu sheets (390, light, precision, default state): 0 below target. Not run: hover/pressed, dark, 1440, every section.
+- [~] Speed: the widget loads 60 KB gzip of Budget files (engine + widget; the app screens, CSV, review and automations load on first use). Reads on open: 19 of 20 (engine test).
+- [~] Offline: the widget works with the network off (add, recent, hub open: tested in a browser). Real offline needs `sw.js` to cache the lazily loaded files (list below), and the data layer's offline queue, which is not Budget's.
+- [x] `rules-check` FRESH for the new reference file: PASS. The full run was started; see Questions for what it reported.
 
 ## Parity with the mockup (control by control)
-`panel filter qcat qwho quick new more edit month needs d save del again bill settle settle1` = `b.<same>`. All present: S (3 looks), M, L, Wide, Tall; tabs Add/Recent/Bills/Shared; needs line; month meter; projection sparkline; the `tx`, `month`, `needs` sheets with Spending/Income, What for, Category, Whose, Paid by, Split 50/50 or Exact, Date, Repeat, Add again, Delete. Differences: repeat offers Weekly/Monthly (live also had every 2 weeks, every year, "until"); the engine supports all.
+`panel filter qcat qwho quick new more edit month needs d save del again bill settle settle1` = `b.<same>` (`qwho` now lists every member: `m:<uid>`). S (3 looks), M, L, Wide, Tall; tabs Add/Recent/Bills/Shared; needs line; month meter; projection sparkline; `tx`, `month`, `needs` sheets. Differences: the number on S/M is "left to spend" (label "left to spend" on M and Almanac S); repeat offers Weekly/Monthly in the sheet; Paid by lists all members; the month sheet adds the hub button and the income/spent/saved line.
 
 ## Live ids: where they stand
-Built (widget/sheet): BUD-012 013 031 032 051 053 070 071 072 073 074 075 076 (All/Mine/Shared) 078 091 092 094 095 190 191 210 271.
-Partly: 030 (shows budget left and the 30-day balance; the live "left to spend" snapshot is in `moneySnapshot`, used by the projection), 031/032 (maturing accounts and debt-due are in `needsYou`, not in the widget line), 076 (no category filter or text search), 078 (no month headers).
-Engine-only (no screen): BUD-001 011 050 052 054 055 077 090 093 110–113 130–132 150–153 170–173 192 211 230–233 250 (the 11 app tabs: categories, bills editor, accounts, investments, income, debt, tax, charts). Hub/background: 010 014 015 251 270.
+Widget and sheet: BUD-012 013 030 031 032 051 053 070–075 076 (All/Mine/Shared) 078 (no month headers) 091 092 094 095 190 191 210 271.
+App screens (sheets): BUD-001 (people from the household) 011 050 052 054 055 077 090 093 110–113 130–132 150–153 170–173 192 211 (explanation text in the 30-day card) 230–233 250. Background: 010 014 015 251 270 (per-record store replaces the merged save).
+Added: goals, food limit, repeats found, review, CSV, rules, shares among 2 to 5, bank, receipts, AI, payoff plan.
 
 ## Added beyond the mockup (CEO to approve)
-Menu (the "…" in the month sheet), Review queue (confirm, "confirm the sure ones", corrections teach rules), CSV import with duplicates skipped, CSV export, Automations sheet (Do it / Ask me / Off), Connections sheet (toggles off with the reason). No new layout on the widget.
+The hub ("More"), all the app screens above, Review, CSV import/export, Automations and Connections sheets, member chips in the Add panel when there are more than two people (the Whose control becomes wrapping chips). The widget layout is unchanged.
 
 ## P-1 (live things that make no sense, one line each)
-Fixed names Bhargav/Anusha → `me`/partner. Debt "strategy" was only a label and "months at minimum" ignored interest: ported as is, real payoff plan added. Tax tables are US 2025 only. Amounts stay float for parity (`split.js` has minor units). Live `prompt()`/`confirm()` replaced by a choice and Undo. Live "Log payment" prefill replaced by one-tap Pay with Undo. Root `budget.html` near-copy not ported.
+Fixed names Bhargav/Anusha → household members. Debt "strategy" was only a label and "months at minimum" ignored interest: ported as is, real payoff plan added. Tax tables are US 2025 only (now in `reference/`). Amounts stay float for parity (`split.js` has minor units). Live `prompt()`/`confirm()` replaced by a choice and Undo. Live "Log payment" prefill replaced by one-tap Pay with Undo. Root `budget.html` near-copy not ported. The eleven tabs became sheets.
 ## Generalised for any user (CEO 12-17)
-Two fixed people → `me` + partner (names from the household; engine split works for up to 5, **the UI still shows one partner**: two-person limit remains in the widget). Hard-coded category lists → editable defaults. Pace/food limit → settings for anyone. No personal data in `sample.js`.
+Two fixed people → 2 to 5 household members everywhere (shares per member; old two-person records still read the same). Hard-coded category lists → editable defaults. Pace/food limit/goals → settings anyone sets. Tax tables by country and year in `reference/`. No personal data in `sample.js` (made-up Alex, Sam, Priya).
 
 ## Needs native / paid
-Bank link (provider keys + contract + privacy review), receipt reading and AI (key + cap), exchange rates, Shortcut deployment: client done, server adapters missing, toggles off. Native: Face ID lock, bill and pace push, lock-screen/Watch "left today", offline queue.
-Not built: what-if sandbox, advisor link, payment-app settle, assistant connector, net-worth history, group UI.
+Bank link (provider keys + contract + privacy review; Plaid script and a return page for TrueLayer/GoCardless in the door), receipt reading and AI (key + cap), exchange rates, Shortcut deployment: client done, toggles off. The server builder's callables are named `bankExchange`, `receiptRead` …, not the `bank.exchange` names in this contract: the door needs a one-line map from my names to theirs (see Questions). Native: Face ID lock, bill and pace push, lock-screen/Watch "left today".
+Not built: what-if sandbox, advisor link, payment-app settle, assistant connector, net-worth history.
 
 ## Requests for others
-Kit: none needed. Bus catalogue (not added): `tx.removed`, `bill.due`, `budget.paceAlert`, `budget.reviewAdded`, `budget.foodLimitChanged`, `shared.settled`.
-Questions: (1) Which door supplies `openLink` and the household partner list? (2) Is "left" in the widget the budget left (mockup) or the live "left to spend" snapshot? Both exist in the engine. (3) Who builds the Budget app screens for the 31 App ids, in this folder or a new one?
+Kit: none. Bus catalogue (not added; the engine tolerates their absence): `tx.removed`, `bill.due`, `budget.paceAlert`, `budget.reviewAdded`, `budget.foodLimitChanged`, `shared.settled`.
+`sw.js` must cache (lead): `features/budget/{app,app-sections,app-acts,automations-wire,lazy,open-link,dev-server}.js`, `engines/budget/**`, `budget.css`. Core could take over: `registerBudgetFor`, `open-link.js`.
+Questions: (1) Server callables are `bankExchange`, `bankAuthExchange`, `receiptRead`… but this contract says `bank.exchange`, `receipts.read`: which names win? I can add a map in `registerBudgetFor`. (2) Two B1 to B4 sets exist (mine in `engines/budget/insights.js` with numbers in the headline; `engines/insights/defs/budget.js` generic): keep which? (3) Who runs the automations when Budget is closed (the Automations engine)? (4) `lastVerified` for `tax-us-2025` needs someone to read the IRS page. (5) Plaid Link loads a third-party script: security reviewer to allow it.
 
 ## Proof commands
 `node --test engines/budget/test/*.test.js features/budget/*.test.js` · `sh engines/budget/test/mutate.sh` ·
 `node tools/test/training-taps.js tools/test/jobs/budget-core.json --page "features/budget/preview.html?widgets=budget:L" --widths 390,820,1440` ·
-`node tools/test/ui-check.js "features/budget/preview.html?widgets=budget:L&long=1" --widths 390,820,1440 --larger --no-toast` (also `:S :M :W :T`) · `WIDTHS=390,1440 node tools/test/buttons.js "features/budget/preview.html?widgets=budget:L"`
+`node tools/test/ui-check.js "features/budget/preview.html?widgets=budget:L&long=1" --widths 390,820,1440 --larger --no-toast` (also `:S :M :W :T`, `&theme=dark`, `&sec=debt`, `&sheet=tx`) · `node tools/test/training-taps.js tools/test/jobs/budget-app.json --page "features/budget/preview.html?widgets=budget:L" --max-weekly 9` · `WIDTHS=390,1440 node tools/test/buttons.js "features/budget/preview.html?widgets=budget:L"`

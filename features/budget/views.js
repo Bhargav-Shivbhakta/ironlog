@@ -1,11 +1,12 @@
 // The widget bodies S, M, L, Wide, Tall, ported from design/widgets/budget.html (APP.W and its helpers) onto the engine's numbers.
+import { myShareOf } from '../../engines/budget/month.js';
 import { ic, esc, btn, ibtn, seg, chips, bar, tileNum, tileMeter, tbar, xr, money, dayName } from './html.js';
 
 const fx = (m) => (v, o) => money(v, o, m.sym);
-const WHO = (m) => [['mine', 'Mine'], ['you', 'Shared, I paid'], ['sam', `${m.partnerName} paid`]];
+const WHO = (m) => [['mine', 'Mine'], ['you', 'Shared, I paid'], ...m.others().map((o) => ['m:' + o.uid, `${o.name} paid`])];
 const billNeeds = (v) => v.needs.filter((x) => x.kind === 'bill');
 const settleNeed = (v) => v.needs.find((x) => x.kind === 'settle');
-const needText = (m, x) => (x.kind === 'bill' ? 'Pay ' + x.name : x.kind === 'settle' ? `settle ${fx(m)(x.amount)} with ${m.partnerName}` : `review ${x.count} new`);
+const needText = (m, x) => (x.kind === 'bill' ? 'Pay ' + x.name : x.kind === 'debt' ? x.name + ' payment' : x.kind === 'maturity' ? x.name + ' matures' : x.kind === 'settle' ? `settle ${fx(m)(x.amount)}` : `review ${x.count} new`);
 
 export function monthMeter(m, v) {
   const $ = fx(m), f = v.month; if (!f.hasLimit) return `<button type="button" class="meterbtn" data-act="b.month" aria-label="${$(f.spent, { round: 1 })} spent this month. Open the month"><span class="meter-top"><b>${$(f.spent, { round: 1 })} spent</b><span>No monthly budget yet ${ic('chevron-right', 'icon--s chev')}</span></span>${bar(0)}</button>`;
@@ -30,7 +31,7 @@ function panelAdd(m, v) {
   const q = m.state.q, $ = fx(m);
   return `<form data-form="b.quick" class="wrow2 nowrap"><div class="input-wrap flex1"><input class="input mini-input" id="q-amt" name="amt" inputmode="decimal" autocomplete="off" aria-label="Amount in ${m.sym === '$' ? 'dollars' : 'money'}" placeholder="Amount" data-bind="q.amt" value="${esc(q.amt)}"><span class="affix">${esc(m.sym)}</span></div>${ibtn('more', 'ellipsis', 'More details: income, date, note, split, repeat')}<button class="btn btn--primary btn--s" type="submit">${ic('plus', 'icon--s')}Add</button></form>` +
     chips('Category', v.catNames.map((c) => [c]), q.cat, 'qcat').replace('class="chips"', 'class="chips chips--scroll"') +
-    seg('Whose spending', WHO(m), q.who, 'qwho', 'seg--block seg--grow') + xr(`<div class="wrow2">${btn('more', 'More details', 'btn--plain btn--flush', null, 'More details: income, date, note, split, repeat')}</div>`);
+    (WHO(m).length > 3 ? chips('Whose spending', WHO(m), q.who, 'qwho') : seg('Whose spending', WHO(m), q.who, 'qwho', 'seg--block seg--grow')) + xr(`<div class="wrow2">${btn('more', 'More details', 'btn--plain btn--flush', null, 'More details: income, date, note, split, repeat')}</div>`);
 }
 export function txRow(m, r) {
   const $ = fx(m); return `<button type="button" class="wl rowbtn" data-act="b.edit|${r.scope}|${esc(r.id)}" aria-label="${esc(`${r.n}, ${$(r.amt)}, ${r.sub}`)}. Edit"><span class="t"><span>${esc(r.n)}</span><small>${esc(r.sub)}</small></span><span class="v${r.inc ? ' pos' : ''}">${r.inc ? '+' : ''}${$(r.amt)}</span>${ic('chevron-right', 'icon--s chev')}</button>`;
@@ -49,11 +50,11 @@ const comingRows = (m, v) => v.coming.map((c) => billRow(m, c)).slice(0, 12);
 function panelBills(m, v) { const rows = comingRows(m, v); return rows.length ? rows.map((x, i) => (i > 1 ? xr(x.h) : x.h)).join('') : '<p class="wsub">No bills or paydays in the next 30 days.</p>'; }
 export function sharedHead(m, v) {
   const o = v.owe, n = o.unsettled.length;
-  return `<div class="wl"><span class="t"><b>${esc(o.text)}</b><small>${n ? n + ' shared, not settled' : 'Nothing to settle'}</small></span>${Math.abs(o.bal) > 0.004 ? btn('settle', 'Settle all', 'btn--primary', null, `Settle all with ${m.partnerName}`) : ''}</div>`;
+  return `<div class="wl"><span class="t"><b>${esc(o.text)}</b><small>${n ? n + ' shared, not settled' : 'Nothing to settle'}</small></span>${o.members.length ? btn('settle', 'Settle all', 'btn--primary', null, 'Settle all') : ''}</div>`;
 }
 export function sharedRow(m, r) {
-  const $ = fx(m), mine = r.raw.who === m.me ? r.amt - (Number(r.raw.owedAmount) || 0) : Number(r.raw.owedAmount) || 0;
-  return `<div class="wl"><span class="t">${esc(r.n)}<small>${r.paid === 'You' ? `You paid ${$(r.amt)} · ${m.partnerName} owes ${$(r.amt - mine)}` : `${m.partnerName} paid ${$(r.amt)} · you owe ${$(mine)}`}</small></span>${btn('settle1|' + esc(r.id), 'Settle', 'btn--secondary', null, 'Settle ' + r.n)}</div>`;
+  const $ = fx(m), mine = myShareOf(r.raw, m.me);
+  return `<div class="wl"><span class="t">${esc(r.n)}<small>${r.payerId === m.me ? `You paid ${$(r.amt)} · others owe ${$(r.amt - mine)}` : `${esc(r.paid)} paid ${$(r.amt)} · you owe ${$(mine)}`}</small></span>${btn('settle1|' + esc(r.id), 'Settle', 'btn--secondary', null, 'Settle ' + r.n)}</div>`;
 }
 function panelShared(m, v, n) { const u = v.owe.unsettled; return sharedHead(m, v) + (u.length ? u.slice(0, n).map((r, i) => (i ? xr(sharedRow(m, r)) : sharedRow(m, r))).join('') : '<p class="wsub">New shared spending shows here until you settle it.</p>'); }
 const tabs = (m) => seg('Budget panel', [['add', 'Add'], ['recent', 'Recent'], ['bills', 'Bills'], ['shared', 'Shared']], m.state.panel, 'panel', 'seg--block');
@@ -64,18 +65,18 @@ export function widgetBody(m, size, look = 'precision') {
   const $ = fx(m), f = v.month, add = btn('new', 'Add spending', 'btn--secondary'), s = size === 'W' || size === 'T' || size === 'S' || size === 'M' || size === 'L' ? size : 'L';
   if (s === 'S') {
     if (!f.hasLimit) return tileNum($(f.spent, { round: 1 }), 'spent', look) + `<p class="wsub">No budget set</p><div class="wfoot">${add}</div>`;
-    const left = f.left;
+    const left = v.left;
     if (look === 'daylight') return tileMeter(f.spent / f.limit, $(left, { round: 1 }), 'left') + `<div class="wfoot">${add}</div>`;
-    if (look === 'almanac') return tileNum($(left, { round: 1 }), `left of ${$(f.limit)}`, look) + tbar(f.spent / f.limit) + `<div class="wfoot">${add}</div>`;
+    if (look === 'almanac') return tileNum($(left, { round: 1 }), 'left to spend', look) + tbar(f.spent / f.limit) + `<div class="wfoot">${add}</div>`;
     return tileNum($(left, { round: 1 }), 'left', look) + tbar(f.spent / f.limit) + `<p class="wsub">${f.pace.text}</p><div class="wfoot">${add}</div>`;
   }
   if (s === 'M') {
     const sn = settleNeed(v), nb = billNeeds(v)[0], p = f.pace;
-    const act = sn ? `<div class="wl"><span class="t">${esc(v.owe.text)}<small>Shared this month</small></span>${btn('settle', 'Settle all', 'btn--secondary', null, `Settle all with ${m.partnerName}`)}</div>`
+    const act = sn ? `<div class="wl"><span class="t">${esc(v.owe.text)}<small>Shared this month</small></span>${btn('settle', 'Settle all', 'btn--secondary', null, 'Settle all')}</div>`
       : nb ? `<div class="wl"><span class="t">${esc(nb.name)} · ${$(nb.amount)}<small>Due ${dayName(nb.date)}</small></span>${btn(`bill|${nb.scope}|${esc(nb.id)}`, 'Pay', 'btn--secondary', null, 'Pay ' + nb.name)}</div>`
       : '<div class="wl"><span class="t">All settled<small>No bills due this week</small></span></div>';
-    const head = f.hasLimit ? `<b class="wbig" style="font-size:var(--type-title-2-size);line-height:var(--type-title-2-line)">${$(f.left, { round: 1 })}</b> <span class="wsub">left of ${$(f.limit)} · ${p.text.toLowerCase()}</span>` : `<b class="wbig" style="font-size:var(--type-title-2-size);line-height:var(--type-title-2-line)">${$(f.spent, { round: 1 })}</b> <span class="wsub">spent · no budget yet</span>`;
-    return `<div class="wl"><span class="t"><button type="button" class="wbtnline" data-act="b.month" aria-label="${$(f.left, { round: 1 })} left of ${$(f.limit)}. Open the month">${head}</button></span>${ibtn('new', 'plus', 'Add spending', 'icon-btn--filled')}</div>${bar(f.hasLimit ? f.spent / f.limit : 0, f.spent > f.limit)}${act}${f.closest[0] ? xr(catMeter(m, f.closest[0])) : ''}`;
+    const head = f.hasLimit ? `<b class="wbig" style="font-size:var(--type-title-2-size);line-height:var(--type-title-2-line)">${$(v.left, { round: 1 })}</b> <span class="wsub">left to spend · ${p.text.toLowerCase()}</span>` : `<b class="wbig" style="font-size:var(--type-title-2-size);line-height:var(--type-title-2-line)">${$(f.spent, { round: 1 })}</b> <span class="wsub">spent · no budget yet</span>`;
+    return `<div class="wl"><span class="t"><button type="button" class="wbtnline" data-act="b.month" aria-label="${$(v.left, { round: 1 })} left to spend. Open the month">${head}</button></span>${ibtn('new', 'plus', 'Add spending', 'icon-btn--filled')}</div>${bar(f.hasLimit ? f.spent / f.limit : 0, f.spent > f.limit)}${act}${f.closest[0] ? xr(catMeter(m, f.closest[0])) : ''}`;
   }
   if (s === 'L') return monthMeter(m, v) + needsLine(m, v) + tabs(m) + panel(m, v);
   if (s === 'W') return `<div class="wsplit"><div>${monthMeter(m, v)}${needsLine(m, v)}<p class="wsec">Closest to their budget</p>${f.closest.slice(0, 3).map((c, i) => (i > 1 ? xr(catMeter(m, c)) : catMeter(m, c))).join('')}${xr(`<div class="meter"><p class="wsec">Projected balance</p>${projLine(m, v, true)}</div>`)}</div><div>${tabs(m)}${panel(m, v, 4)}${m.state.panel === 'add' ? xr('<p class="wsec">Latest</p>') + v.rows.slice(0, 2).map((r) => xr(txRow(m, r))).join('') : ''}</div></div>`;

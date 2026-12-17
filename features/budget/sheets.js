@@ -6,16 +6,17 @@ import { RULES, SHOW_RULES, MODE_LABEL, modeFor } from '../../engines/budget/aut
 
 const fx = (m) => (v, o) => money(v, o, m.sym);
 export function tx(m, D) {
-  const d = D.tx, edit = !!d.id, inc = d.inc, v = m.state.v, P = m.partnerName;
+  const d = D.tx, edit = !!d.id, inc = d.inc, v = m.state.v, ppl = m.people(), others = m.others(), two = ppl.length === 2;
   const amt = d.amt ? (String(d.amt).charAt(0) === m.sym ? d.amt : m.sym + d.amt) : '';
   const b = (edit ? '' : seg('Kind', [['0', 'Spending'], ['1', 'Income']], inc ? '1' : '0', 'd|inc', 'seg--block')) +
     `<label class="amt-wrap"><span class="lbl">${inc ? 'Amount received' : 'Amount spent'}</span><span class="amt-big"><input class="input" id="tx-amt" inputmode="decimal" autocomplete="off" aria-label="Amount" placeholder="${esc(m.sym)}0" data-bind="amt" value="${esc(amt)}"${edit ? '' : ' autofocus'}></span></label>` +
     (D.err ? `<p class="ferr" role="alert">${ic('info', 'icon--s')}${esc(D.err)}</p>` : '') +
     `<div class="field"><label class="field-label" for="tx-n">${inc ? 'From' : 'What for'} <span class="ink-3">(optional)</span></label><input class="input" id="tx-n" autocomplete="off" placeholder="${inc ? 'Salary' : 'Lunch'}" data-bind="n" value="${esc(d.n)}"></div>` +
     (inc ? '' : `<div class="frow"><span class="lab">Category</span>${chips('Category', v.catNames.map((c) => [c]), d.cat, 'd|cat')}</div>` +
-      `<div class="frow"><span class="lab">Whose</span>${seg('Whose', [['0', 'Mine'], ['1', 'Shared with ' + esc(P)]], d.shared ? '1' : '0', 'd|shared', 'seg--block')}</div>` +
-      (d.shared ? `<div class="frow"><span class="lab">Paid by</span>${seg('Paid by', [['You', 'You'], [P, esc(P)]], d.paid, 'd|paid', 'seg--block')}</div><div class="frow"><span class="lab">Split</span>${seg('Split', [['half', '50 / 50'], ['exact', 'Exact amounts']], d.split, 'd|split', 'seg--block')}` +
-        (d.split === 'exact' ? `<div class="field"><label class="field-label" for="tx-share">Your share</label><div class="input-wrap"><input class="input" id="tx-share" inputmode="decimal" autocomplete="off" placeholder="0" data-bind="share" value="${esc(d.share)}"><span class="affix">${esc(m.sym)}</span></div><p class="field-help" style="color:var(--color-ink-2)">${esc(P)} covers the rest.</p></div>` : '') + '</div>' : '')) +
+      `<div class="frow"><span class="lab">Whose</span>${seg('Whose', [['0', 'Mine'], ['1', 'Shared with ' + (two ? esc(others[0].name) : 'the group')]], d.shared ? '1' : '0', 'd|shared', 'seg--block')}</div>` +
+      (d.shared ? `<div class="frow"><span class="lab">Paid by</span>${ppl.length > 3 ? chips('Paid by', ppl.map((p) => [p.uid, p.name]), d.payer, 'd|payer') : seg('Paid by', ppl.map((p) => [p.uid, esc(p.name)]), d.payer, 'd|payer', 'seg--block')}</div><div class="frow"><span class="lab">Split</span>${seg('Split', [['half', two ? '50 / 50' : 'Equal'], ['exact', 'Exact amounts']], d.split, 'd|split', 'seg--block')}` +
+        (d.split === 'exact' ? (two ? `<div class="field"><label class="field-label" for="tx-share-${esc(m.me)}">Your share</label><div class="input-wrap"><input class="input" id="tx-share-${esc(m.me)}" inputmode="decimal" autocomplete="off" placeholder="0" data-bind="share.${esc(m.me)}" value="${esc(d.shares[m.me] || '')}"><span class="affix">${esc(m.sym)}</span></div><p class="field-help" style="color:var(--color-ink-2)">${esc(others[0].name)} covers the rest.</p></div>`
+          : ppl.map((p) => `<div class="field"><label class="field-label" for="tx-share-${esc(p.uid)}">${esc(p.me ? 'Your share' : p.name + "'s share")}</label><div class="input-wrap"><input class="input" id="tx-share-${esc(p.uid)}" inputmode="decimal" autocomplete="off" placeholder="0" data-bind="share.${esc(p.uid)}" value="${esc(d.shares[p.uid] || '')}"><span class="affix">${esc(m.sym)}</span></div></div>`).join('') + '<p class="field-help" style="color:var(--color-ink-2)">The shares must add up to the amount.</p>') : '') + '</div>' : '')) +
     `<div class="frow"><span class="lab">Date</span>${seg('Date', [['Today'], ['Yesterday'], ['Other', 'Pick a date']], /^(Today|Yesterday)$/.test(d.date) ? d.date : 'Other', 'd|date', 'seg--block')}${d.date !== 'Today' && d.date !== 'Yesterday' ? `<input class="input" type="date" aria-label="Date" data-bind="dateOther" value="${esc(d.dateOther || m.today())}">` : ''}</div>` +
     (edit ? '' : `<div class="frow"><span class="lab">Repeat</span>${seg('Repeat', [['Never'], ['Weekly'], ['Monthly']], d.rep, 'd|rep', 'seg--block')}</div>`) +
     (edit ? `<div class="wrow2">${btn('again|' + d.scope + '|' + esc(d.id), 'Add again today', 'btn--secondary', 'repeat')}<button type="button" class="btn btn--s btn--danger" data-act="b.del|${d.scope}|${esc(d.id)}">${ic('trash-2', 'icon--s')}Delete</button></div>` : '');
@@ -30,10 +31,11 @@ export function month(m) {
 export function needs(m) {
   const v = m.state.v, n = v.needs, bills = n.filter((x) => x.kind === 'bill'), $ = fx(m), later = v.coming.filter((c) => c.kind === 'bill' && !c.paid && !bills.some((x) => x.id === c.id));
   const row = (c, cls) => `<div class="wl"><span class="t">${esc(c.name)}<small>${$(c.amount)} · due ${dayName(c.date)}</small></span>${btn(`bill|${c.scope}|${esc(c.id)}`, 'Pay', cls, null, `Pay ${c.name}, ${$(c.amount)}`)}</div>`;
-  const rev = v.reviewCount;
+  const rev = v.reviewCount, dm = n.filter((x) => x.kind === 'debt' || x.kind === 'maturity');
   return { t: 'Needs you', sub: n.length ? n.length + ' to do' : 'All clear', b: (n.length ? '' : '<p class="t-subhead">Nothing needs you right now. Bills due this week are paid and shared money is even.</p>') +
     (bills.length ? `<div class="frow"><span class="lab">Due this week</span><div class="slist">${bills.map((x) => row(x, 'btn--primary')).join('')}</div></div>` : '') +
-    (Math.abs(v.owe.bal) > 0.004 ? `<div class="frow"><span class="lab">Shared with ${esc(m.partnerName)}</span><div class="slist">${sharedHead(m, v)}</div></div>` : '') +
+    (v.owe.members.length ? `<div class="frow"><span class="lab">Shared money</span><div class="slist">${sharedHead(m, v)}</div></div>` : '') +
+    (dm.length ? `<div class="frow"><span class="lab">Coming up</span><div class="slist">${dm.map((x) => `<div class="wl"><span class="t">${esc(x.name)}<small>${x.kind === 'debt' ? `Payment ${$(x.amount)} due soon` : `Matures ${esc(x.date)}: renew, move it, or fund a goal`}</small></span>${btn('sec|' + (x.kind === 'debt' ? 'debt' : 'accounts'), 'Open', 'btn--secondary')}</div>`).join('')}</div></div>` : '') +
     (rev ? `<div class="frow"><span class="lab">To review</span><div class="slist"><div class="wl"><span class="t">${rev} new transaction${rev > 1 ? 's' : ''}<small>Check the category and confirm</small></span>${btn('review', 'Review', 'btn--primary')}</div></div></div>` : '') +
     (later.length ? `<div class="frow"><span class="lab">Later this month</span><div class="slist">${later.slice(0, 8).map((c) => row(c, 'btn--secondary')).join('')}</div></div>` : '') };
 }
@@ -59,6 +61,6 @@ export function autos(m, D) {
 }
 export function services(m, D) {
   const t = D.toggles || [];
-  return { t: 'Connections', sub: 'Off until a key is added', b: t.map((x) => `<div class="wl"><span class="t">${esc(x.title)}<small>${esc(x.why || (x.on ? 'On' : 'Off'))}</small></span>${btn('svc|' + x.id, x.on ? 'Turn off' : 'Turn on', 'btn--secondary', null, (x.on ? 'Turn off ' : 'Turn on ') + x.title).replace('<button', x.disabled ? '<button disabled' : '<button')}</div>`).join('') || '<p class="wsub">Loading…</p>' };
+  return { t: 'Connections', sub: 'Off until a key is added', b: t.map((x) => `<div class="wl"><span class="t">${esc(x.title)}<small>${esc(x.why || (x.on ? 'On' : 'Off'))}</small></span>${x.on ? btn('sec|' + ({ bank: 'bank', receipts: 'receipts', aiRecap: 'ai', aiAsk: 'ai' }[x.id]), 'Open', 'btn--plain', null, 'Open ' + x.title) : ''}${btn('svc|' + x.id, x.on ? 'Turn off' : 'Turn on', 'btn--secondary', null, (x.on ? 'Turn off ' : 'Turn on ') + x.title).replace('<button', x.disabled ? '<button disabled' : '<button')}</div>`).join('') || '<p class="wsub">Loading…</p>' };
 }
 export const SHEETS = { tx, month, needs, menu, review, import: importSheet, autos, services };

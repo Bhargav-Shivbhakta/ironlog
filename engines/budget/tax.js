@@ -43,3 +43,11 @@ export function computeTaxReturn(f) {
   const taxAfterCredits = Math.max(0, taxBeforeCredits - credits), stateTax = agi * (f.stateRate / 100), totalTax = taxAfterCredits + seTax + stateTax;
   return { totalIncome, seTax, agi, deduction, usedItemized, ordinaryTaxable, ordinaryTax, gainsTax, taxBeforeCredits, ctc, credits, taxAfterCredits, stateTax, totalTax, balance: totalTax - f.withheld };
 }
+
+// Tables by country and year. Today only US 2025 exists (reference/tax-rules.json, entry tax-us-2025, is checked against this by a test).
+// Another country or year returns {supported:false} and the screen says so in plain words instead of guessing.
+export const TABLES_BY = { US: { 2025: { tables: TAX_TABLES, rates: TAX_RATES, id: 'tax-us-2025' } } };
+export function tablesFor(country = 'US', year = TAX_YEAR_OF_TABLES) {
+  const t = TABLES_BY[String(country).toUpperCase()] && TABLES_BY[String(country).toUpperCase()][year];
+  return t ? { supported: true, ...t } : { supported: false, message: 'Tax estimates are not available for this country or year yet.' };
+}

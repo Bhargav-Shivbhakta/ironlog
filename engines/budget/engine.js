@@ -6,17 +6,18 @@ import { markPaid, unmarkPaid, unpayOne, paymentTxn, buildBill } from './bills.j
 import { materialize, newSeries } from './recurring.js';
 import { settle, unsettle } from './shared.js';
 import { monthFigures, coming, needs, projection, recent } from './figures.js';
-import { L, catLookup, categorySpend, overviewStats } from './month.js';
+import { L, catLookup, categorySpend, overviewStats, moneySnapshot } from './month.js';
 import { monthKey } from './dates.js';
 import { RESERVED } from '../../data/store/stamps.js';
 
-const KINDS = { transactions: 'transactions', categories: 'budgetCategories', bills: 'bills', recurring: 'recurring', debts: 'debts', accounts: 'accounts', investments: 'investments', income: 'incomeSources' };
+const KINDS = { transactions: 'transactions', categories: 'budgetCategories', bills: 'bills', recurring: 'recurring', debts: 'debts', accounts: 'accounts', investments: 'investments', income: 'incomeSources', taxReturns: 'taxReturns' };
 const clean = (o) => { const r = {}; for (const [k, v] of Object.entries(o)) if (v !== undefined) r[k] = v; return r; };
 const toRec = (o) => { const r = clean(o); if ('createdAt' in r) { r.madeAt = r.createdAt; delete r.createdAt; } delete r.id; delete r._scope; RESERVED.forEach((k) => delete r[k]); return r; };
 const fromRec = (r) => { const o = { ...r }; if (o.madeAt !== undefined) o.createdAt = o.madeAt; else if (typeof o.createdAt !== 'number') o.createdAt = 0; delete o.madeAt; return o; };
 const own = (scope) => (scope === 'shared' ? { owner: null } : {});
 
-export function createBudget({ store, bus, today, now = Date.now, me, partner = null, names = {}, ids = () => 'b' + Math.random().toString(36).slice(2, 10), currency = 'USD' }) {
+export function createBudget({ store, bus, today, now = Date.now, me, partner = null, members = null, names = {}, ids = () => 'b' + Math.random().toString(36).slice(2, 10), currency = 'USD' }) {
+  const memberList = () => { const l = typeof members === 'function' ? members() : members; return l && l.length ? l : [me, partner].filter(Boolean); };
   const emit = (t, d) => { try { bus && bus.emit(t, d); } catch { /* an event the catalogue lacks never blocks a save */ } };
   const mk = (scope, kind, data, id = ids()) => store.create(kind, toRec(data), { id, ...own(scope) }).then(() => id);
   const ref = (scope, kind, id) => ({ kind, id, ...own(scope) });
@@ -66,6 +67,7 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
     return { ok: true, msg: 'Now repeats', undo: async () => { await del(scope, 'recurring', s.id); await store.update(ref(scope, 'transactions', id), { recurId: null }); } };
   }
   // log everything that has come due: repeats and auto-pay bills (the live "runRecurringCheck"); undo removes what it added and puts the dates back
+  const pendingRepeats = async () => materialize(await book(), { today: today(), who: me, uid: ids, now: now() }).made;
   async function runMaterialize() {
     const b = await book(), t = today(), res = materialize(b, { today: t, who: me, uid: ids, now: now() }), added = [], oldRec = {}, oldBill = {};
     for (const sc of ['personal', 'shared']) {
@@ -96,6 +98,10 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
     return { ok: true, msg: ids_ ? 'Settled' : 'Settled up', count: r.changed.length, undo: async () => { for (const id of r.changed) await store.update(ref('shared', 'transactions', id), { settled: false }); } };
   }
   // generic records: bills, categories, accounts, debts, investments, income, recurring, goals live in settings
+  async function unsettleTxn(ids_) {
+    const b = await book(), done = ids_.filter((i) => find(b, 'shared', 'transactions', i)); for (const i of done) await store.update(ref('shared', 'transactions', i), { settled: false });
+    return { ok: done.length > 0, msg: 'Marked not settled', undo: async () => { for (const i of done) await store.update(ref('shared', 'transactions', i), { settled: true }); } };
+  }
   async function put(kind, scope, data, id) {
     if (id) { const b = await book(), prev = find(b, scope, kind, id); if (!prev) { await mk(scope, KINDS[kind], data, id); return { ok: true, id, msg: 'Saved', undo: async () => { await del(scope, KINDS[kind], id); } }; } await store.update(ref(scope, KINDS[kind], id), toRec(data)); return { ok: true, id, msg: 'Saved', undo: async () => store.update(ref(scope, KINDS[kind], id), toRec(prev || {})) }; }
     const nid = await mk(scope, KINDS[kind], data); return { ok: true, id: nid, msg: 'Saved', undo: async () => { await del(scope, KINDS[kind], nid); } };
@@ -104,7 +110,7 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
   async function saveBill(scope, form, id) { const r = buildBill(form, { id: id || ids() }); if (r.error) return { ok: false, error: r.error }; return id ? put('bills', scope, r.bill, id) : put('bills', scope, r.bill, null); }
   async function derived(opts = {}) {
     const b = await book(), t = today(), cl = catLookup(b);
-    return { book: b, month: monthFigures(b, t, me), needs: needs(b, t, me), coming: coming(b, t, cl.name), proj: projection(b, t, me), recent: recent(b, opts.filter, opts.limit || 5, t), overview: overviewStats(b, t, me) };
+    return { book: b, month: monthFigures(b, t, me), needs: needs(b, t, me, memberList()), snap: moneySnapshot(b, t, cl.name), members: memberList(), coming: coming(b, t, cl.name), proj: projection(b, t, me), recent: recent(b, opts.filter, opts.limit || 5, t), overview: overviewStats(b, t, me) };
   }
-  return { book, settings, today, me, partner, names, currency, derived, addTxn, editTxn, deleteTxn, againTxn, repeatTxn, runMaterialize, payBill, unpayBill, settleUp, put, remove, saveBill, mk, ref, del, toRec, fromRec, emit, ids, now, store };
+  return { book, settings, today, me, partner, members: memberList, names, currency, derived, addTxn, editTxn, deleteTxn, againTxn, repeatTxn, runMaterialize, payBill, unpayBill, settleUp, unsettleTxn, pendingRepeats, put, remove, saveBill, mk, ref, del, toRec, fromRec, emit, ids, now, store };
 }

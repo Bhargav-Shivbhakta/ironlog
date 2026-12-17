@@ -1,67 +1,85 @@
 // The Budget widget's data and actions. Reads: one engine.derived() call. Writes: through the engine; every write returns {msg, undo}.
-// Plain data, no DOM. The widget shows a write's msg in a toast with Undo.
+// People: every member of the household (core/identity household().members), never one fixed partner. Plain data, no DOM.
 import { dayLabel, money } from './html.js';
 import { CATEGORY_COLORS } from '../../engines/budget/core.js';
 import { catLookup } from '../../engines/budget/month.js';
-import { sharedBalance } from '../../engines/budget/shared.js';
+import { sharedBalance, memberBalances, equalShares } from '../../engines/budget/shared.js';
 import { addDays } from '../../engines/time/civil.js';
 
 export const parseAmt = (v) => { v = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0; };
 
-export function createModel({ engine, partnerName = 'Sam', sym = '$' }) {
+// members: () => [{uid, displayName}] (identity.household().members). Others are everyone but me.
+export function createModel({ engine, members = null, sym = '$' }) {
   const me = engine.me, today = () => engine.today();
-  const m = { state: { panel: 'add', filter: 'All', q: { cat: '', who: 'mine', amt: '' }, v: null }, engine, partnerName, sym, me, today };
-  const fm = (v, o) => money(v, o, sym);
-  m.fm = fm;
+  const m = { state: { panel: 'add', filter: 'All', q: { cat: '', who: 'mine', amt: '' }, v: null }, engine, sym, me, today };
+  const fm = (v, o) => money(v, o, sym); m.fm = fm;
+  m.people = () => { const l = (typeof members === 'function' ? members() : members) || []; const ids = engine.members(); return ids.map((id) => { const x = l.find((y) => y.uid === id); return { uid: id, name: id === me ? 'You' : ((x && x.displayName) || 'Member'), me: id === me }; }); };
+  m.others = () => m.people().filter((p) => !p.me);
+  m.nameOf = (uid) => (m.people().find((p) => p.uid === uid) || { name: 'Member' }).name;
+  const lead = () => (m.others().length === 1 ? m.others()[0].name : 'Others');
   function rowOf(t, cl) {
-    const sh = t._scope === 'shared', inc = t.type === 'income', paid = t.who === me ? 'You' : partnerName, cat = cl.name(t._scope, t.categoryId) || 'Other', d = dayLabel(t.date, today());
-    const sub = inc ? `Income · ${d}${t.recurId ? ' · repeats' : ''}` : `${cat} · ${d} · ${sh ? (t.settled ? 'shared, settled' : paid === 'You' ? 'shared, you paid' : `shared, ${partnerName} paid`) : 'mine'}`;
-    return { id: t.id, scope: t._scope, n: t.note || cat, cat, amt: Number(t.amount) || 0, inc, shared: sh, paid, settled: !!t.settled, sub, raw: t };
+    const sh = t._scope === 'shared', inc = t.type === 'income', payer = t.who === me ? 'You' : m.nameOf(t.who), cat = cl.name(t._scope, t.categoryId) || 'Other', d = dayLabel(t.date, today());
+    const sub = inc ? `Income · ${d}${t.recurId ? ' · repeats' : ''}` : `${cat} · ${d} · ${sh ? (t.settled ? 'shared, settled' : t.who === me ? 'shared, you paid' : `shared, ${payer} paid`) : 'mine'}`;
+    return { id: t.id, scope: t._scope, n: t.note || cat, cat, amt: Number(t.amount) || 0, inc, shared: sh, paid: payer, payerId: t.who, settled: !!t.settled, sub, raw: t };
   }
   async function load() {
-    const d = await engine.derived({ filter: m.state.filter, limit: 8 }), b = d.book, cl = catLookup(b);
+    const d = await engine.derived({ filter: m.state.filter, limit: 8 }), b = d.book, cl = catLookup(b), ids = engine.members();
     const sh = b.shared.transactions, unsettled = sh.filter((t) => t.type === 'expense' && t.who && t.owedAmount > 0 && !t.settled);
-    const bal = sharedBalance(sh, me), names = [];
+    const bal = sharedBalance(sh, me), mb = memberBalances(sh, me, ids).filter((x) => Math.abs(x.amount) > 0.004), names = [];
     [...b.personal.categories, ...b.shared.categories].forEach((c) => { if (!names.includes(c.name)) names.push(c.name); });
     const txAll = b.personal.transactions.concat(b.shared.transactions);
-    m.state.v = { ...d, cl, rows: d.recent.map((t) => rowOf(t, cl)),
-      owe: { bal, unsettled: unsettled.map((t) => rowOf({ ...t, _scope: 'shared' }, cl)), text: bal > 0 ? `${partnerName} owes you ${fm(bal)}` : bal < 0 ? `You owe ${partnerName} ${fm(-bal)}` : `All settled with ${partnerName}` },
+    const line = (x) => (x.amount > 0 ? `${m.nameOf(x.member)} owes you ${fm(x.amount)}` : `You owe ${m.nameOf(x.member)} ${fm(-x.amount)}`);
+    const net = mb.reduce((s, x) => s + x.amount, 0);
+    // "left": the live "left to spend" (money in your accounts + pay still to come − bills and repeats still to pay); with no accounts yet, the budget left
+    const useSnap = d.snap.accts.length > 0, left = useSnap ? d.snap.left : d.month.left;
+    m.state.v = { ...d, cl, rows: d.recent.map((t) => rowOf(t, cl)), left, leftBudget: d.month.left, useSnap,
+      owe: { bal: Math.abs(net) > 0.004 ? net : 0, members: mb, lines: mb.map(line), text: mb.length ? mb.map(line).join(' · ') : (ids.length > 1 ? 'All settled' : 'Nothing shared yet'), unsettled: unsettled.map((t) => rowOf({ ...t, _scope: 'shared' }, cl)) },
       catNames: names, reviewCount: txAll.filter((t) => t.status === 'review').length };
     if (!names.includes(m.state.q.cat)) m.state.q.cat = names[0] || '';
     return m.state.v;
   }
-  // a category by name for a scope: the one that exists, else a new one
   async function catId(scope, name) {
     const b = await engine.book(), f = b[scope].categories.find((c) => c.name === name); if (f) return f.id;
     const r = await engine.put('categories', scope, { name, budget: 0, color: CATEGORY_COLORS[b[scope].categories.length % CATEGORY_COLORS.length] }); return r.id;
   }
   const res = (r, msg) => (r && r.ok === false ? { msg: r.error || 'Could not save', noUndo: true, error: true } : { msg: msg || r.msg, undo: r.undo });
   const dateOf = (d) => (d.date === 'Today' ? today() : d.date === 'Yesterday' ? addDays(today(), -1) : d.dateOther || today());
-  m.newDraft = () => { const q = m.state.q; return { id: '', scope: 'personal', amt: q.amt || '', n: '', cat: q.cat, inc: false, shared: q.who !== 'mine', paid: q.who === 'sam' ? partnerName : 'You', split: 'half', share: '', date: 'Today', dateOther: '', rep: 'Never' }; };
-  m.draftFor = (row) => { const t = row.raw, my = Number(t.amount) - (t.owedAmount != null ? Number(t.owedAmount) : Number(t.amount) / 2);
-    return { id: t.id, scope: row.scope, amt: String(row.amt), n: row.n === row.cat ? '' : row.n, cat: row.cat, inc: row.inc, shared: row.shared, paid: row.paid, split: t.splitMethod === 'exact' ? 'exact' : 'half',
-      share: row.shared ? String(Math.round((t.who === me ? my : Number(t.owedAmount)) * 100) / 100) : '', date: t.date === today() ? 'Today' : t.date === addDays(today(), -1) ? 'Yesterday' : 'Other', dateOther: t.date, rep: 'Never' }; };
+  m.newDraft = () => { const q = m.state.q, id = q.who.startsWith('m:') ? q.who.slice(2) : me; return { id: '', scope: 'personal', amt: q.amt || '', n: '', cat: q.cat, inc: false, shared: q.who !== 'mine', payer: id, split: 'half', shares: {}, date: 'Today', dateOther: '', rep: 'Never' }; };
+  m.draftFor = (row) => { const t = row.raw, ids = engine.members(), shares = {}; ids.forEach((u) => { shares[u] = ''; });
+    if (row.shared) { if (t.shares) Object.entries(t.shares).forEach(([k, v]) => { shares[k] = String(v); }); else { const other = ids.find((u) => u !== t.who), o = Number(t.owedAmount) || 0; if (other) shares[other] = String(o); shares[t.who] = String(Math.round((Number(t.amount) - o) * 100) / 100); } }
+    return { id: t.id, scope: row.scope, amt: String(row.amt), n: row.n === row.cat ? '' : row.n, cat: row.cat, inc: row.inc, shared: row.shared, payer: t.who || me, split: t.splitMethod === 'exact' || t.splitMethod === 'shares' ? 'exact' : 'half', shares,
+      date: t.date === today() ? 'Today' : t.date === addDays(today(), -1) ? 'Yesterday' : 'Other', dateOther: t.date, rep: 'Never' }; };
+  // the shares for a draft: equal among every member, or the typed ones (the payer's part is whatever is left if only the others were typed)
+  function sharesOf(d, v) {
+    const ids = engine.members(); if (d.split !== 'exact') return ids.length > 2 ? { shares: equalShares(v, ids) } : {};
+    const typed = {}; let sum = 0; ids.forEach((u) => { typed[u] = parseAmt(d.shares[u]); sum += typed[u]; });
+    if (ids.length === 2) { const mine = typed[me]; if (!mine || mine > v) return { error: `Your share must be between ${sym}0 and ${fm(v)}` }; const o = ids.find((u) => u !== me); return { shares: { [me]: mine, [o]: Math.round((v - mine) * 100) / 100 } }; }
+    if (Math.abs(sum - v) > 0.005) return { error: `The shares add up to ${fm(sum)}; they should add up to ${fm(v)}` };
+    return { shares: typed };
+  }
   m.act = {
     async quick() {
       const q = m.state.q, v = parseAmt(q.amt); if (!v) return { msg: 'Type an amount first, then Add', noUndo: true, focus: '#q-amt' };
-      const scope = q.who === 'mine' ? 'personal' : 'shared', who = q.who === 'sam' ? 'partner' : me;
-      const r = await engine.addTxn({ amount: v, scope, type: 'expense', categoryId: await catId(scope, q.cat), who: scope === 'shared' ? (who === 'partner' ? engine.partner : me) : null, note: q.cat });
-      q.amt = ''; return res(r, `${fm(v)} added to ${q.cat}${scope === 'shared' ? (q.who === 'sam' ? ` · ${partnerName} paid` : ' · shared') : ''}`);
+      const shared = q.who !== 'mine', scope = shared ? 'shared' : 'personal', payer = q.who.startsWith('m:') ? q.who.slice(2) : me, ids = engine.members();
+      const f = { amount: v, scope, type: 'expense', categoryId: await catId(scope, q.cat), who: shared ? payer : null, note: q.cat };
+      if (shared && ids.length > 2) f.shares = equalShares(v, ids);
+      const r = await engine.addTxn(f); q.amt = '';
+      return res(r, `${fm(v)} added to ${q.cat}${shared ? (payer === me ? ' · shared' : ` · ${m.nameOf(payer)} paid`) : ''}`);
     },
     async saveDraft(d) {
       const v = parseAmt(d.amt); if (!v) return { error: 'Enter an amount' };
-      const shared = !d.inc && d.shared, scope = shared ? 'shared' : 'personal', payer = d.paid === 'You' ? me : engine.partner; let owed = '';
-      if (shared && d.split === 'exact') { const sh = parseAmt(d.share); if (!sh || sh > v) return { error: `Your share must be between ${sym}0 and ${fm(v)}` }; owed = Math.round((payer === me ? v - sh : sh) * 100) / 100; }
-      const f = { amount: v, scope, type: d.inc ? 'income' : 'expense', categoryId: d.inc ? 'inc-other' : await catId(scope, d.cat), who: shared ? payer : null, note: d.n || (d.inc ? 'Income' : d.cat), split: d.split, owed, date: dateOf(d), repeat: d.id ? 'none' : ({ Weekly: 'weekly', Monthly: 'monthly' }[d.rep] || 'none') };
+      const shared = !d.inc && d.shared, scope = shared ? 'shared' : 'personal', sp = shared ? sharesOf(d, v) : {}; if (sp.error) return { error: sp.error };
+      const f = { amount: v, scope, type: d.inc ? 'income' : 'expense', categoryId: d.inc ? 'inc-other' : await catId(scope, d.cat), who: shared ? d.payer : null, note: d.n || (d.inc ? 'Income' : d.cat), split: 'half', date: dateOf(d), repeat: d.id ? 'none' : ({ Weekly: 'weekly', Monthly: 'monthly' }[d.rep] || 'none') };
+      if (sp.shares) { f.shares = sp.shares; if (engine.members().length === 2) { f.split = 'exact'; f.owed = Math.round((v - sp.shares[d.payer]) * 100) / 100; delete f.shares; } }
       const r = d.id ? await engine.editTxn(d.scope, d.id, f) : await engine.addTxn(f); if (r.ok === false) return { error: r.error };
       m.state.q.amt = ''; return { ok: true, ...res(r, d.id ? `Saved ${f.note}` : `${fm(v)}${d.inc ? ' income added' : ` added to ${d.cat}`}${f.repeat !== 'none' ? ` · repeats ${f.repeat}` : ''}`) };
     },
     async del(scope, id) { return res(await engine.deleteTxn(scope, id), 'Deleted'); },
     async again(scope, id) { return res(await engine.againTxn(scope, id), 'Added again for today'); },
     async bill(scope, id, unpay) { const r = unpay ? await engine.unpayBill(scope, id) : await engine.payBill(scope, id); return r.ok === false ? res(r) : res(r, unpay ? r.msg : `${r.name} paid · ${fm(r.amount)}`); },
-    async settle() { const r = await engine.settleUp(); return r.ok ? res(r, `Settled up with ${partnerName} · ${fm(Math.abs(m.state.v.owe.bal))}`) : { msg: 'Nothing to settle', noUndo: true }; },
+    async settle() { const r = await engine.settleUp(); return r.ok ? res(r, `Settled up · ${fm(m.state.v.owe.members.reduce((s, x) => s + Math.abs(x.amount), 0))}`) : { msg: 'Nothing to settle', noUndo: true }; },
     async settle1(id) { const r = await engine.settleUp([id]); return r.ok ? res(r, 'Settled') : { msg: 'Nothing to settle', noUndo: true }; },
   };
-  m.catId = catId; m.load = load;
+  m.catId = catId; m.load = load; m.lead = lead;
   return m;
 }

@@ -1,0 +1,98 @@
+{
+ "file": "tax-rules",
+ "about": "Income-tax tables Budget's estimate uses, one entry per country and year. Structures and public facts only; no one's figures (P-9). The estimate is not tax advice.",
+ "entries": [
+  {
+   "id": "tax-us-2025",
+   "value": {
+    "country": "US",
+    "year": 2025,
+    "rates": [
+     0.1,
+     0.12,
+     0.22,
+     0.24,
+     0.32,
+     0.35,
+     0.37
+    ],
+    "filing": {
+     "Single": {
+      "std": 15000,
+      "brackets": [
+       11925,
+       48475,
+       103350,
+       197300,
+       250525,
+       626350
+      ],
+      "ltcg": [
+       48350,
+       533400
+      ],
+      "ctcPhaseoutStart": 200000
+     },
+     "Married filing jointly": {
+      "std": 30000,
+      "brackets": [
+       23850,
+       96950,
+       206700,
+       394600,
+       501050,
+       751600
+      ],
+      "ltcg": [
+       96700,
+       600050
+      ],
+      "ctcPhaseoutStart": 400000
+     },
+     "Married filing separately": {
+      "std": 15000,
+      "brackets": [
+       11925,
+       48475,
+       103350,
+       197300,
+       250525,
+       375800
+      ],
+      "ltcg": [
+       48350,
+       300000
+      ],
+      "ctcPhaseoutStart": 200000
+     },
+     "Head of household": {
+      "std": 22500,
+      "brackets": [
+       17000,
+       64850,
+       103350,
+       197300,
+       250500,
+       626350
+      ],
+      "ltcg": [
+       64750,
+       566700
+      ],
+      "ctcPhaseoutStart": 200000
+     }
+    },
+    "seTaxRate": 0.153,
+    "seBase": 0.9235,
+    "model": "federal estimate: standard or itemized deduction, ordinary brackets, long-term gains thresholds, child tax credit, self-employment tax, a flat state rate typed by the person"
+   },
+   "source": "https://www.irs.gov/ (annual inflation adjustments revenue procedure for tax year 2025); copied from engines/budget/tax.js, which was ported from apps/budget.html",
+   "verified": false,
+   "lastVerified": null,
+   "firstSeen": "2026-12-17",
+   "reviewEvery": 365,
+   "owner": "Legal and compliance lead",
+   "note": "Not read on the IRS page yet. Budget shows it as an estimate, not advice. Review every tax year; the code reads engines/budget/tax.js, and engines/budget/test/tax-reference.test.js fails if this entry and the code differ. Other countries: add an entry id tax-<country>-<year> and a rule file for its model; until then Budget says the country is not supported."
+  }
+ ]
+}

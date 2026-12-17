@@ -18,14 +18,19 @@ test('quick add: amount and category; Undo removes it; no amount is a plain mess
   await model.load(); assert.equal(model.state.v.rows[0].amt, 12 === model.state.v.rows[0].amt ? 12 : model.state.v.rows[0].amt);
   await r.undo(); await model.load(); assert.ok(!model.state.v.rows.some((x) => x.amt === 12));
 });
-test('full form: exact split is checked, income, edit keeps the record, delete and Undo', async () => {
-  const { model } = await mk(); const d = model.newDraft(); d.amt = '50'; d.shared = true; d.split = 'exact'; d.share = '80';
-  assert.match((await model.act.saveDraft(d)).error, /between/);
-  d.share = '20'; const ok = await model.act.saveDraft(d); assert.ok(ok.ok); await model.load();
-  const row = model.state.v.rows.find((x) => x.amt === 50); assert.equal(row.raw.owedAmount, 30, 'I paid 50, my share 20, the partner owes 30');
-  const e = model.draftFor(row); assert.equal(e.share, '20'); e.amt = '60'; e.share = '30'; assert.ok((await model.act.saveDraft(e)).ok);
+test('full form with three members: exact shares are checked, edit keeps the record, delete and Undo; income', async () => {
+  const { model } = await mk(); const d = model.newDraft(); d.amt = '50'; d.shared = true; d.split = 'exact'; d.shares = { alex: '20', sam: '10', priya: '10' };
+  assert.match((await model.act.saveDraft(d)).error, /add up/);
+  d.shares = { alex: '20', sam: '15', priya: '15' }; const ok = await model.act.saveDraft(d); assert.ok(ok.ok); await model.load();
+  const row = model.state.v.rows.find((x) => x.amt === 50); assert.equal(row.raw.owedAmount, 30, 'I paid 50, my part 20, the others owe 30'); assert.deepEqual(row.raw.shares, { alex: 20, sam: 15, priya: 15 });
+  assert.match(model.state.v.owe.text, /Sam owes you/); assert.match(model.state.v.owe.text, /Priya owes you/);
+  const e = model.draftFor(row); assert.equal(e.shares.sam, '15'); e.amt = '60'; e.shares = { alex: '30', sam: '15', priya: '15' }; assert.ok((await model.act.saveDraft(e)).ok);
   const del = await model.act.del(row.scope, row.id); await model.load(); assert.ok(!model.state.v.rows.some((x) => x.id === row.id)); await del.undo(); await model.load(); assert.ok(model.state.v.rows.some((x) => x.id === row.id));
   const inc = model.newDraft(); inc.inc = true; inc.amt = '500'; assert.match((await model.act.saveDraft(inc)).msg, /income added/);
+});
+test('quick add shared splits equally among every member', async () => {
+  const { model } = await mk(); model.state.q = { cat: 'Groceries', who: 'you', amt: '30' }; const r = await model.act.quick(); assert.match(r.msg, /shared/); await model.load();
+  const t = model.state.v.rows.find((x) => x.shared && x.amt === 30); assert.deepEqual(Object.values(t.raw.shares), [10, 10, 10]);
 });
 test('pay a bill, unpay it, settle all, each with Undo', async () => {
   const { model } = await mk(); const b = model.state.v.needs.find((x) => x.kind === 'bill'); assert.ok(b);

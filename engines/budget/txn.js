@@ -13,9 +13,17 @@ export function buildTxn(f, { today, id, now }) {
   const owedAmount = sharedExp ? (splitMethod === 'exact' ? (parseFloat(f.owed) || 0) : round2(amount / 2)) : null;
   const repeat = f.repeat || 'none', repeatEnd = f.repeatEnd || '';
   if (repeat !== 'none' && repeatEnd && repeatEnd < date) return { error: '"Until" is before the start date' };
-  const base = { amount, type, categoryId: f.categoryId, who: scope === 'shared' ? f.who : null, note, splitMethod, owedAmount };
+  let base = { amount, type, categoryId: f.categoryId, who: scope === 'shared' ? f.who : null, note, splitMethod, owedAmount };
+  // more than two people: f.shares = {memberId: amount each bears}; they must add up to the total. owedAmount stays "what the others owe the payer" so the two-person rules still read it.
+  if (sharedExp && f.shares) {
+    const sh = {}, ids = Object.keys(f.shares); let sum = 0; ids.forEach((k) => { const v = Math.round((parseFloat(f.shares[k]) || 0) * 100) / 100; sh[k] = v; sum += v; });
+    if (!ids.length || Math.abs(sum - amount) > 0.005) return { error: 'The shares must add up to the total' };
+    if (!(f.who in sh)) sh[f.who] = 0;
+    base = { ...base, splitMethod: 'shares', shares: sh, owedAmount: Math.round((amount - sh[f.who]) * 100) / 100 };
+  }
   if (repeat !== 'none') return { scope, series: newSeries(base, { id, freq: repeat, startDate: date, endDate: repeatEnd, nextIndex: 0, now }) };
-  return { scope, txn: { id, ...base, date, createdAt: now, settled: sharedExp ? false : undefined } };
+  const extra = {}; ['tripWeek', 'source', 'status', 'importKey', 'lines'].forEach((k) => { if (f[k] !== undefined) extra[k] = f[k]; });
+  return { scope, txn: { id, ...base, date, createdAt: now, settled: sharedExp ? false : undefined, ...extra } };
 }
 // the list on the Transactions tab (and the widget's Recent): filters then newest first
 export function listTxns(book, { scope = 'all', category = '', q = '' } = {}) {
@@ -32,7 +40,7 @@ export function listTxns(book, { scope = 'all', category = '', q = '' } = {}) {
 export function applyEdit(t, f, { today }) {
   const r = buildTxn({ ...f, repeat: 'none' }, { today, id: t.id, now: t.createdAt });
   if (r.error) return r;
-  const out = { ...t, ...r.txn, id: t.id, createdAt: t.createdAt };
+  const out = { ...t, ...r.txn, id: t.id, createdAt: t.createdAt }; if (!r.txn.shares) delete out.shares;
   if (!(r.scope === 'shared' && out.type === 'expense') || t.settled === undefined) delete out.settled; else out.settled = t.settled;
   return { txn: out, scope: r.scope };
 }

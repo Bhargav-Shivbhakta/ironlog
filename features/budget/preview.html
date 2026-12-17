@@ -9,7 +9,7 @@
 <body>
 <div id="app-root"></div><div id="overlay-root"></div>
 <script type="module">
-// ?widgets=budget:L (S, M, L, W, T)  ?look=precision|daylight|almanac  ?day=YYYY-MM-DD  ?empty=1 (no data)  ?long=1 (long names, big numbers)
+// ?widgets=budget:L (S, M, L, W, T)  ?look=precision|daylight|almanac  ?day=YYYY-MM-DD  ?keys=1 (pretend server has keys) ?theme=dark ?sec=debt ?sheet=month ?empty=1 (no data)  ?long=1 (long names, big numbers)
 import { createRegistry } from '../../core/widgets/registry.js';
 import { mountGrid } from '../../core/widgets/grid.js';
 import { createBus } from '../../core/bus/bus.js';
@@ -19,10 +19,12 @@ import { registerBudget } from './register.js';
 setIconBase(new URL('../../design/kit/icons.svg', import.meta.url).href); watchSize(document.documentElement, window);
 const q = new URLSearchParams(location.search), [type, size] = (q.get('widgets') || 'budget:L').split(':'), day = q.get('day') || '2026-12-17';
 if (q.get('look')) document.documentElement.dataset.look = q.get('look');
+if (q.get('theme')) document.documentElement.dataset.theme = q.get('theme');
 const bus = createBus({ strict: false }), registry = createRegistry();
-const b = await registerBudget({ registry, bus, today: () => day, seed: q.get('empty') !== '1' });
+const b = await registerBudget({ registry, bus, today: () => day, seed: q.get('empty') !== '1', keys: q.get('keys') === '1' });
 if (q.get('long') === '1') await (await import('./long-sample.js')).seedLong(b.engine, day);
 if (q.get('sheet')) setTimeout(() => b.widget.show(q.get('sheet')), 300);
+if (q.get('sec')) setTimeout(() => b.widget.section(q.get('sec')), 300);
 window.__budget = b;
 mountGrid(document.getElementById('app-root'), { layout: [{ id: 'budget-1', type, size }], registry });
 </script>

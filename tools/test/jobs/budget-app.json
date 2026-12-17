@@ -1,0 +1,473 @@
+[
+ {
+  "name": "Add a category with a budget",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|categories\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.add|categories\"]"
+   },
+   {
+    "fill": [
+     "#f-name",
+     "Pets"
+    ]
+   },
+   {
+    "fill": [
+     "#f-budget",
+     "80"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.fsave\"]"
+   },
+   {
+    "expect": "Saved Pets"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Add a bill",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|bills\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.add|bills\"]"
+   },
+   {
+    "fill": [
+     "#f-name",
+     "Phone"
+    ]
+   },
+   {
+    "fill": [
+     "#f-amount",
+     "30"
+    ]
+   },
+   {
+    "fill": [
+     "#f-dueDay",
+     "20"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.fsave\"]"
+   },
+   {
+    "expect": "Saved Phone"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Add an account",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|accounts\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.add|accounts\"]"
+   },
+   {
+    "fill": [
+     "#f-name",
+     "Rainy day"
+    ]
+   },
+   {
+    "fill": [
+     "#f-balance",
+     "500"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.fsave\"]"
+   },
+   {
+    "expect": "Saved Rainy day"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Add income",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|income\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.add|income\"]"
+   },
+   {
+    "fill": [
+     "#f-name",
+     "Side job"
+    ]
+   },
+   {
+    "fill": [
+     "#f-amount",
+     "200"
+    ]
+   },
+   {
+    "fill": [
+     "#f-nextDate",
+     "2027-01-05"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.fsave\"]"
+   },
+   {
+    "expect": "Saved Side job"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Debt: change the payoff plan",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|debt\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.plan|snowball\"]"
+   },
+   {
+    "expect": "Debt free in"
+   }
+  ]
+ },
+ {
+  "name": "Add a goal",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|goals\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.gnew\"]"
+   },
+   {
+    "fill": [
+     "#f-name",
+     "Holiday"
+    ]
+   },
+   {
+    "fill": [
+     "#f-target",
+     "1200"
+    ]
+   },
+   {
+    "fill": [
+     "#f-due",
+     "2027-06-01"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.fsave\"]"
+   },
+   {
+    "expect": "Saved Holiday"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Set the food limit (Diet reads it)",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|food\"]"
+   },
+   {
+    "fill": [
+     "#f-flimit",
+     "500"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.fdsave\"]"
+   },
+   {
+    "expect": "Food limit"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tax estimate",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|tax\"]"
+   },
+   {
+    "fill": [
+     "#f-twages",
+     "60000"
+    ]
+   },
+   {
+    "expect": "to pay"
+   }
+  ]
+ },
+ {
+  "name": "Repeats found",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|repeats\"]"
+   },
+   {
+    "expect": "No repeating spending found"
+   }
+  ]
+ },
+ {
+  "name": "Insight cards: Why? shows the numbers",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|charts\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.why|B1\"]"
+   },
+   {
+    "expect": "Spent so far"
+   }
+  ]
+ },
+ {
+  "name": "Shared money: settle all",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|shared\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.settle\"]"
+   },
+   {
+    "expect": "Settled up"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Import a bank file",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.import\"]"
+   },
+   {
+    "fill": [
+     "#imp-text",
+     "Date,Description,Amount\n2026-12-10,CORNER CAFE,-4.50\n2026-12-11,BUS PASS,-32.00"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.impcheck\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.impgo\"]"
+   },
+   {
+    "expect": "imported"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Automations: set a rule to Off",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.autos\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.mode|AUT-011|off\"]"
+   },
+   {
+    "expect": ".sheet [aria-checked=\"true\"]"
+   }
+  ]
+ },
+ {
+  "name": "Connections: off until a key exists",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.services\"]"
+   },
+   {
+    "expect": "Not set up yet"
+   }
+  ]
+ },
+ {
+  "name": "Edit a category",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|categories\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"b.row|categories\"]"
+   },
+   {
+    "fill": [
+     "#f-budget",
+     "650"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.fsave\"]"
+   },
+   {
+    "expect": "Saved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

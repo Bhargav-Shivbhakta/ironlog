@@ -14,6 +14,7 @@ export const monthIncome = (txns, key) => txns.filter((t) => t.type === 'income'
 export const categorySpend = (txns, catId, key) => txns.filter((t) => t.type === 'expense' && t.categoryId === catId && monthKey(t.date) === key).reduce((s, t) => s + Number(t.amount || 0), 0);
 // What `me` really bears of a shared expense: if they paid, the total minus what the other owes back; if the other paid, just the owed part.
 export function myShareOf(t, me) {
+  if (t.shares && t.shares[me] != null) return Number(t.shares[me]) || 0;          // split among several people: your own part
   const amt = Number(t.amount) || 0;
   const owed = (t.owedAmount != null && t.owedAmount !== '') ? Number(t.owedAmount) : Math.round(amt / 2 * 100) / 100;
   return t.who === me ? Math.max(0, amt - owed) : Math.min(amt, owed);
