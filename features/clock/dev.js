@@ -2,7 +2,7 @@
 import { createStore } from '../../data/store/store.js';
 import { createMemoryServer, createMemoryBackend } from '../../data/store/memory-backend.js';
 import { memoryKv } from '../../data/sync/kv.js';
-import { createClock, createClockAutomations } from '../../engines/clock/index.js';
+import { createClock } from '../../engines/clock/engine.js';
 import { seedSample } from './sample.js';
 
 // deps: {bus, today: () => 'YYYY-MM-DD', hhmm: () => 'HH:MM', kv?, deps?, zone?, seed?: true, long?, big?, empty?, running?}
@@ -15,8 +15,9 @@ export async function createDevClock({ bus, today, hhmm, kv = null, deps = {}, z
   for (const k of ['alarms', 'focusSessions', 'reminders', 'settings', 'checkins', 'workouts', 'tasks']) store.watch(k, [], () => {});
   const k = kv || memoryKv(), blocks = [{ id: 'b1', start: '09:00', end: '10:30', activity: 'Deep work', done: false }, { id: 'b2', start: '11:00', end: '11:45', activity: 'Study', done: false }];
   const E = createClock({ store, bus, kv: k, now, zone: () => zone, deps: { schedule: { blocks: async () => blocks, tick: async () => {} }, todo: { openTasks: async () => [{ id: 'k1', title: 'Write the report' }, { id: 'k2', title: 'Book the dentist' }] }, ...deps } });
-  const auto = createClockAutomations(E, { kv: k, bus }); await E.load();
+  const autoLoader = async () => (await import('../../engines/clock/rules.js')).createClockAutomations(E, { kv: k, bus });
+  await E.load();
   if (seed && !empty) await seedSample(E, { long, big, running });
   if (ring) { const t = new Date(now() + 2 * 60000); await E.saveAlarm({ time: String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0'), label: 'Ring test', days: [], sound: 'beep' }); }
-  return { engine: E, auto, store, now };
+  return { engine: E, autoLoader, store, now };
 }

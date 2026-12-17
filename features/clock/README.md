@@ -76,9 +76,16 @@ Copy of `docs/DONE.md` plus Clock's own items. [x] = shown with evidence now; [ 
 - [x] World clock with "night there" (rows, map shading).
 - [x] Sounds through an owned slot (empty licensed slot, tested).
 
-## Warnings left by ui-check (all with the test's 90-character labels or Larger text)
-- Ellipsis on very long reminder, timer and city names (clean, no overlap; full text in the control's label).
-- "Clipped" on Wide/Tall/Large/Medium at Larger text with long content: the bottom of a column is cut by up to 43 px when the fit step has nothing left to hide. Not fixed.
+## Warnings left by ui-check (round 2)
+- Clipping fixed. Two causes: the fit step ran before layout settled (now re-runs on fonts, resize, size/look/text-size change) and a -12px margin on plain footer buttons pushed Wide/Tall footers 12 px out (removed, footer wraps). Full matrix S/M/L/W/T x normal/long/big/empty x 3 looks x 390/820/1440 x Larger: 0 FAIL, 0 "clipped" after the fix (re-checked W, W empty, T, M, L).
+- Remaining WARN: ellipsis on the test's 90-character names (clean, no overlap; the full name is in the control's label and in the sheet one tap away).
+- Flaky harness: ui-check sometimes reports "harness: page closed" or a one-off contrast reading while the ring sheet's scrim is animating; a re-run passes (clock-m 6/6, clock-ring 2/2).
+
+## Round 2 checks
+- Dark (`&theme=dark`): L and W at 390/1440 PASS, 0 warnings; map night shading visible.
+- buttons.js at 390 did measure (the "0" was a progress counter printed before the scene ran): 50 measurements, 0 below target. Not re-run in dark.
+- Speed (4x CPU throttle): ready about 0.7 s; first load 31 files, 56 KB gzip; sheets, audio, automations and the map data load on first use. Long tasks in a quiet run were 55-83 ms, so "no task over 50 ms" is NOT proven.
+- Focus together has a join-code sheet; it needs the `deps.rooms` transport to do anything real. Insights verified with a test (K2 card from sample sessions).
 
 ## Tap counts (real clicks, `tools/test/jobs/clock-*.json`)
 | Job | Taps | Kind |

@@ -62,3 +62,8 @@ test('focus for a calendar event keeps the event id on the saved session', async
   const E = await setup(); await E.startFocus({ work: 10, brk: 0, rounds: 1, eventId: 'ev1', source: 'event', label: 'Planning' }); E.advance(10); await E.tick();
   assert.equal(E.sessions()[0].eventId, 'ev1'); assert.equal(E.sessions()[0].source, 'event');
 });
+test('insight cards for Clock come from engines/insights (K2 needs weeks of sessions, then speaks plainly)', async () => {
+  const E = await setup(); assert.equal((await E.insightCards()).filter((c) => c.id === 'K2').length, 0);
+  for (let d = 0; d < 42; d++) { const day = new Date(Date.UTC(2026, 11, 14) - d * 86400000).toISOString().slice(0, 10); await E.store.create('focusSessions', { startedAt: day + 'T09:00:00', date: day, minutes: d < 7 ? 90 : 40, task: 'x', at: 1, source: 'manual', rounds: 1 }); }
+  const cards = await E.insightCards(); const k2 = cards.find((c) => c.id === 'K2'); assert.ok(k2, JSON.stringify(cards.map((c) => c.id))); assert.ok(k2.headline.length > 5); assert.doesNotMatch(k2.headline + k2.support, /%|because|cause/i);
+});

@@ -7,7 +7,7 @@ import * as AL from '../../engines/clock/alarms.js';
 import { CFG } from '../../engines/clock/config.js';
 
 export function createActions(X) {
-  const { E, auto, UI, D } = X, C = E.C, nm = (a) => String(a).split('|');
+  const { E, UI, D } = X, C = E.C, nm = (a) => String(a).split('|');
   const sug = () => suggestions(C.s.doc.recents, E.timers());
   const secsOf = (d) => (+d.min || 0) * 60 + Math.min(59, +d.sec || 0);
   const act = {
@@ -56,10 +56,10 @@ export function createActions(X) {
     'set.snz': (m) => X.change(() => E.setPrefs({ snooze: +m }), { quiet: true }), 'set.h24': (v, el) => X.change(() => E.setPrefs({ hour24: !!el.checked }), { quiet: true }),
     'set.amb': (id) => X.change(() => E.setPrefs({ focus: { ...C.prefs().focus, ambient: id } }), { quiet: true }),
     'set.rounds': (n) => X.change(() => E.setPrefs({ focus: { ...C.prefs().focus, rounds: +n } }), { quiet: true }),
-    'auto.mode': async (a) => { const [id, m] = nm(a); await auto.setMode(id, m); return X.show('settings'); },
-    'auto.yes': async (id) => { const r = await auto.accept(id); await X.show('settings'); if (r.run) X.say('Done: ' + r.run.text, async () => { await auto.undo(r.run.id); await X.refresh(); }); },
-    'auto.no': async (id) => { await auto.dismiss(id); return X.show('settings'); },
-    'auto.undo': async (id) => { await auto.undo(id); await X.show('settings'); X.say('Undone'); },
+    'auto.mode': async (a) => { const auto = await X.getAuto(), [id, m] = nm(a); await auto.setMode(id, m); return X.show('settings'); },
+    'auto.yes': async (id) => { const auto = await X.getAuto(), r = await auto.accept(id); await X.show('settings'); if (r.run) X.say('Done: ' + r.run.text, async () => { await auto.undo(r.run.id); await X.refresh(); }); },
+    'auto.no': async (id) => { await (await X.getAuto()).dismiss(id); return X.show('settings'); },
+    'auto.undo': async (id) => { await (await X.getAuto()).undo(id); await X.show('settings'); X.say('Undone'); },
     // sleep, goal, history, together
     'sleep.wake': async () => { const r = await E.wakeAlarm(); return X.finish(r); },
     'sleep.bed': (v, el) => X.change(() => E.setSleep({ bedOn: !!el.checked, wake: D.sleep.plan && D.sleep.plan.wake || (C.prefs().sleep || {}).wake })),
@@ -68,13 +68,14 @@ export function createActions(X) {
     'goal.set': (m) => X.change(() => E.setGoal(m)), 'goal.export': () => X.download('focus-sessions.csv', csv(C.s.sessions, C.zone())),
     'hist.clear': () => X.change(() => E.clearHistory()),
     'tog.host': async () => { const r = await E.together('host'); if (r.room) D.room = r.room; return X.finish(r, true).then(() => X.show('together')); },
+    'tog.join': async () => { const r = await E.together('join', (D.togCode || '').trim()); if (r.room) D.room = r.room; await X.show('together'); return X.finish(r, !r.error); },
     'tog.leave': async () => { const r = await E.together('leave', D.room && D.room.id); D.room = null; await X.show('together'); return X.finish(r, true); },
   };
   const inputs = {
     'al.t': (v) => { D.al.tstr = v; X.redraw(); }, 'al.l': (v) => { D.al.label = v; X.redraw(true); },
     'tm.name': (v) => { D.tm.name = v; }, 'tm.m': (v, t) => { D.tm.min = t.value = v.replace(/\D/g, '').slice(0, 3); X.redraw(true); }, 'tm.s': (v, t) => { D.tm.sec = t.value = v.replace(/\D/g, '').slice(0, 2); X.redraw(true); },
     'tm.say': (v) => { const p = parseDuration(v); if (p) { D.tm.name = p.name; D.tm.min = Math.floor(p.sec / 60); D.tm.sec = p.sec % 60; X.redraw(true, 'tm-say'); } },
-    'fo.label': (v) => { C.s.doc.prefs = { ...(C.s.doc.prefs || {}), focus: { ...C.prefs().focus, label: v.slice(0, CFG.focus.labelMax) } }; }, 'city.q': (v) => { D.cityQ = v; X.redraw(true); },
+    'fo.label': (v) => { C.s.doc.prefs = { ...(C.s.doc.prefs || {}), focus: { ...C.prefs().focus, label: v.slice(0, CFG.focus.labelMax) } }; }, 'tog.code': (v) => { D.togCode = v.toUpperCase().replace(/[^A-Z0-9]/g, ''); }, 'city.q': (v) => { D.cityQ = v; X.redraw(true); },
   };
   return { act, inputs, dur };
 }

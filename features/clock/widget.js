@@ -5,36 +5,52 @@ import { toast } from '../../core/ui/toast.js';
 import { placeToast } from '../toast-place.js';
 import { viewOf } from './model.js';
 import { body } from './views.js';
-import * as SH from './sheets.js';
-import * as S2 from './sheets2.js';
 import { fit } from './fit.js';
-import { mapSheet, loadMap, pickAt } from './map.js';
 import { createActions } from './actions.js';
-import { createAudio } from './audio.js';
 import { dur } from '../../engines/clock/time.js';
 
-const SHEETS = { clock: SH.clock, world: SH.world, alarm: SH.alarm, timer: SH.timer, ring: SH.ring, settings: S2.settings, more: S2.more, sleep: S2.sleep, link: S2.link, goal: S2.goal, history: S2.history, insights: S2.insights, together: S2.together, map: mapSheet };
+// sheets load when first opened (first paint needs only the widget): name -> [file, export]
+const SRC = { clock: ['sheets', 'clock'], world: ['sheets', 'world'], alarm: ['sheets', 'alarm'], timer: ['sheets', 'timer'], ring: ['sheets', 'ring'], settings: ['sheets2', 'settings'], more: ['sheets2', 'more'], sleep: ['sheets2', 'sleep'], link: ['sheets2', 'link'], goal: ['sheets2', 'goal'], history: ['sheets2', 'history'], insights: ['sheets2', 'insights'], together: ['sheets2', 'together'], map: ['map', 'mapSheet'] };
+const loaded = {};
+const SHEETS = new Proxy({}, { get: (_, n) => loaded[n] });                  // SHEETS[name] is the function once its file has loaded
+async function loadSheet(n) { if (!loaded[n]) { const [f, fn] = SRC[n]; const m = await import('./' + f + '.js'); loaded[n] = m[fn]; if (f === 'map') { loaded.mapMod = m; } } return loaded[n]; }
 const DETENT = { clock: 'large', world: 'large', alarm: 'large', timer: 'large', ring: 'medium', settings: 'large', more: 'medium', sleep: 'large', link: 'large', goal: 'large', history: 'large', insights: 'large', together: 'medium', map: 'large' };
 // deps: {engine, auto, registry, kv?, audio?, openApp?}
-export function installClock({ engine: E, auto, registry, audio = createAudio(), openApp = () => {}, tickMs = 1000 }) {
+// sound and automations load on first use (they are not needed to draw the widget)
+function lazyAudio(make) {
+  let a = null, p = null; const get = () => a ? Promise.resolve(a) : (p = p || (make ? Promise.resolve(make()) : import('./audio.js').then((m) => m.createAudio())).then((x) => (a = x)));
+  const call = (n, ...x) => { if (a) return a[n](...x); get().then(() => a[n](...x)).catch(() => {}); return true; };
+  return { preview: (...x) => call('preview', ...x), ring: (...x) => call('ring', ...x), ambient: (...x) => call('ambient', ...x), unlock: () => call('unlock'), stop: () => (a ? a.stop() : undefined), stopAmbient: () => (a ? a.stopAmbient() : undefined) };
+}
+export function installClock({ engine: E, auto: autoArg = null, autoLoader = null, registry, audio: audioArg = null, openApp = () => {}, tickMs = 1000 }) {
+  const audio = audioArg || lazyAudio(); let auto = autoArg; const getAuto = async () => auto || (auto = autoLoader ? await autoLoader() : null);
   const UI = { tab: {}, coords: null }, D = {}; let handle = null, name = null, ready = null;
   if (typeof document !== 'undefined' && !document.querySelector('link[data-clock-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./clock.css', import.meta.url).href; l.dataset.clockCss = ''; document.head.append(l); }
-  const ensure = () => (ready = ready || E.load().then(() => { if (auto && auto.wire && E.C.bus) auto.wire(E.C.bus); }));
+  const ensure = () => (ready = ready || E.load().then(() => { setTimeout(() => getAuto().then((a) => { if (a && a.wire && E.C.bus) a.wire(E.C.bus); }).catch(() => {}), 400); }));
   const V = () => viewOf(E, UI);
-  registry.register({ type: 'clock', app: 'clock', title: 'Clock', icon: 'alarm-clock', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); return { body: body(V(), size, size) }; } });
+  // the fit step must run again when anything that changes size settles: fonts, window size, Larger text, a widget moved or resized
+  let fitQ = 0; const refit = () => { if (!fitQ) fitQ = requestAnimationFrame(() => { fitQ = 0; fit(); }); };
+  if (typeof document !== 'undefined') {
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit); addEventListener('resize', refit);
+    new MutationObserver(refit).observe(document.documentElement, { attributes: true, attributeFilter: ['data-text-size', 'data-look'] });
+  }
+  const RO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(refit) : null;
+  const watchSizes = () => { if (RO) for (const el of document.querySelectorAll('.widget[data-type="clock"]')) RO.observe(el); };
+  registry.register({ type: 'clock', app: 'clock', title: 'Clock', icon: 'alarm-clock', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => { fit(); watchSizes(); })); return { body: body(V(), size, size) }; } });
 
   // ---------- drawing ----------
   async function refresh() {
     await ensure(); const v = V();
     for (const el of document.querySelectorAll('.widget[data-type="clock"]')) { const b = el.querySelector('.widget-body'), size = el.dataset.size; if (b && el.dataset.state !== 'loading') b.innerHTML = body(v, size, size); }
-    fit(); redraw(false, null, v); showRing(); syncAmbient(v);
+    fit(); watchSizes(); redraw(false, null, v); showRing(); syncAmbient(v);
   }
-  let amb = '';
+  let amb = ''; const FC_ON = () => E.focus().phase !== 'idle';
   function syncAmbient(v) {                                                // a quiet sound while a focus work phase runs; stops with it
     const want = v.focusOn && !v.f.paused && v.f.phase === 'work' ? v.prefsFocus.ambient || '' : '';
     if (want === amb) return; amb = want; if (want) { if (!audio.ambient(want)) amb = ''; } else audio.stopAmbient();
   }
   function updateLive() {                                                  // text only, every second: no flicker, no lost focus
+    if (!document.querySelector('[data-live]') && !amb && !FC_ON()) return;
     const v = V(); syncAmbient(v); const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
     for (const el of document.querySelectorAll('.widget[data-type="clock"] [data-live], .wsheet [data-live], .sheet [data-live]')) {
       const k = el.dataset.live;
@@ -59,15 +75,15 @@ export function installClock({ engine: E, auto, registry, audio = createAudio(),
   const setHead = (h3, c) => { h3.innerHTML = esc(c.t) + (c.sub ? `<small>${esc(c.sub)}</small>` : ''); };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   async function prepare(n) {
-    if (n === 'settings') { D.auto = { rules: auto.rules, modes: await auto.modes(), props: await auto.proposals(), runs: await auto.runs() }; }
+    if (n === 'settings') { const au = await getAuto(); D.auto = au ? { rules: au.rules, modes: await au.modes(), props: await au.proposals(), runs: await au.runs() } : null; }
     if (n === 'sleep') D.sleep = { plan: await E.sleepPlan().catch(() => null) };
     if (n === 'link') D.links = await E.focusLinks().catch(() => ({ blocks: [], tasks: [] }));
     if (n === 'insights') D.ins = await E.insightCards().catch(() => []);
-    if (n === 'map') D.map = await loadMap().catch(() => null);
+    if (n === 'map') D.map = await loaded.mapMod.loadMap().catch(() => null);
     if (n === 'world' && !UI.coords) { try { UI.coords = (await import('../../engines/clock/geo-data.js')).TZ_COORDS; } catch { UI.coords = null; } }
   }
   async function show(n, opener) {
-    await ensure(); await prepare(n); const c = SHEETS[n](V(), D); if (!c) return;
+    await ensure(); await loadSheet(n); await prepare(n); const c = SHEETS[n](V(), D); if (!c) return;
     if (handle && handle.el.isConnected) {
       setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; let f = handle.el.querySelector('.sheet-foot');
       if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
@@ -93,9 +109,9 @@ export function installClock({ engine: E, auto, registry, audio = createAudio(),
   }
   const nextRing = () => { if (E.ringing()) showRing(); };
 
-  document.addEventListener('click', (e) => { const m = e.target.closest('.wsheet [data-act="ck.map.tap"]'); if (m && D.map) { D.pick = pickAt(e, m.querySelector('svg'), D.map.coords); redraw(); } });
+  document.addEventListener('click', (e) => { const m = e.target.closest('.wsheet [data-act="ck.map.tap"]'); if (m && D.map) { D.pick = loaded.mapMod.pickAt(e, m.querySelector('svg'), D.map.coords); redraw(); } });
   document.addEventListener('pointerdown', () => audio.unlock && audio.unlock(), { once: true, capture: true });     // browsers keep sound off until the first touch (CLK-026)
-  const X = { E, auto, UI, D, audio, change, finish, say, show, closeSheet, redraw, refresh, nextRing, openApp, today: () => E.C.today(),
+  const X = { E, getAuto, UI, D, audio, change, finish, say, show, closeSheet, redraw, refresh, nextRing, openApp, today: () => E.C.today(),
     download: (file, text) => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = file; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } catch { say('Could not export here', null, 'error'); } } };
   const { act, inputs } = createActions(X);
   document.addEventListener('click', (e) => {
