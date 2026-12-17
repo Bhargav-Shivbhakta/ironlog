@@ -39,3 +39,4 @@ CEO decision 2026-12-16: mockups get blocker fixes only; these polish items are 
 - preview.html: the 60 controls the button check cannot uncover (inside scaled laptop frames behind other frames) are not measured (their signatures are measured elsewhere on the page unless listed by SHOW=1); a full-size section per look would let every one be measured.
 - A done tick forced into a disabled state (never used today) shows its check at 1.8:1 on grey; give ticks a disabled style if one is ever needed (buttons.js TODAY=scroll, Precision Grocery).
 - preview.html's live "Show toast" demo toast is fixed to the viewport and can float over a static sheet frame (ui-check Daylight Larger 390 "toast covers Close"); place the demo toast inside its own frame.
+- Daylight phone: To-Do M list cut at the bottom (ui-check warn "Book dentist… 330>330"); part of the shared Daylight S/M cell height item.

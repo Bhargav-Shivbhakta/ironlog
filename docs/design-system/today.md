@@ -308,6 +308,19 @@ scroll** so the two can be compared. Pages is the default.
   **page dots** just above the tab bar: as on the iPhone they are one 44 px tall control (a slider for screen
   readers, "Page 3 of 8"): tap a dot to go there, or slide a finger along the dots to scrub through the pages.
   Arrow keys, Home and End on the dots, and Page Up / Page Down on the page, also work.
+- **One page per swipe** (CEO, 2026-12-17): the page follows the finger; let go past half the page, or flick, and
+  it turns exactly one page (never more, however fast); less, or a slow release, springs back. The first and last
+  page rubber-band. Trackpads turn one page per sideways gesture. With Reduce motion the page changes without the
+  slide or spring.
+- **Layouts** (edit mode, the grid button in the toolbar): four presets that set sizes and order: **Balanced**
+  (To-Do, Schedule and Calendar wide, the rest small; the phone default), **Big picture** (Schedule large),
+  **Compact** (all small), **Focus** (Diet and To-Do wide on top, daily widgets first). With all 17 sample widgets
+  each is **6 pages** at normal text in every look; at Larger text 8 (Big picture 9) in Quiet precision and Almanac,
+  6 in Daylight. A preset keeps every widget (ones it doesn't know go last at their own size), is one Undo step,
+  and everything can still be moved, resized, added or removed. On the phone "Medium" is the wide shape (4 × 2, as
+  iOS), so the presets mix small, wide and large.
+- **Edit mode on the phone** puts its toolbar (Undo, Redo, Add a widget, Add a page, Layouts, Done) where the tab
+  bar is, so every page shows the same widgets as at rest.
 - **Each page fits one screen**, with no vertical scroll. Units are dealt onto pages in order, and anything that
   does not fit moves to the next page: at Larger text the same widgets reflow onto more pages.
   - Page 1: the banner and Now (in Daylight, also the first row of widgets).
@@ -344,8 +357,8 @@ pages there would turn too often. Turning the iPad keeps the same widget order, 
 scrolls with no visible bar.
 
 **Open questions for the CEO:**
-- With all 17 sample widgets, the phone has 7 to 8 pages (11 at Larger text). A smaller default set, with the rest
-  in Smart Stacks, would make it 4 to 5 pages.
+- With all 17 sample widgets the phone now has 6 pages (Balanced; 8 at Larger text). Smart Stacks could bring it to
+  4 to 5.
 - Should the later pages keep the tools in a glass bar? That would cost one row of tiles per page.
 
 ## How it was tested

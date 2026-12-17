@@ -41,10 +41,31 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     // a spot on the current page that is not a control (where a finger would start a swipe)
     const spot = (within) => p.evaluate(([B, within]) => { const pg = document.querySelectorAll(B + ' .tpage')[Math.round(document.querySelector(B + ' .tpages').scrollLeft / document.querySelector(B + ' .tpages').clientWidth)]; const area = within ? pg.querySelector(within) : pg, R = area.getBoundingClientRect();
       for (let fy = .15; fy < .95; fy += .05) for (let fx = .1; fx < .95; fx += .1) { const x = R.left + R.width * fx, y = R.top + R.height * fy, h = document.elementFromPoint(x, y); if (h && pg.contains(h) && (!within || h.closest(within)) && !h.closest('button,a,input,select,label,.stack,.partner')) return [x, y] } return null }, [B, within]);
-    let s0 = await spot(); await p.mouse.move(s0[0], s0[1]); await p.mouse.down(); await p.mouse.move(s0[0] - r.width * .5, s0[1], {steps: 8}); await p.mouse.up(); await p.waitForTimeout(800);
+    let s0 = await spot(); await p.mouse.move(s0[0], s0[1]); await p.mouse.down(); await p.mouse.move(s0[0] - r.width * .6, s0[1], {steps: 8}); await p.mouse.up(); await p.waitForTimeout(800);
     say(await cur() === 3, 'drag sideways with the mouse: page 4 shows');
-    s0 = await spot(); await p.mouse.move(s0[0], s0[1]); await p.mouse.down(); await p.mouse.move(s0[0] + r.width * .5, s0[1], {steps: 8}); await p.mouse.up(); await p.waitForTimeout(800);
+    s0 = await spot(); await p.mouse.move(s0[0], s0[1]); await p.mouse.down(); await p.mouse.move(s0[0] + r.width * .6, s0[1], {steps: 8}); await p.mouse.up(); await p.waitForTimeout(800);
     say(await cur() === 2, 'drag back: page 3 shows');
+    // one page per swipe: a fast fling across most of the screen, and one across two screens' width, each turn exactly one page
+    s0 = await spot(); await p.mouse.move(s0[0], s0[1]); await p.mouse.down(); await p.mouse.move(s0[0] - r.width * .8, s0[1], {steps: 3}); await p.mouse.up(); await p.waitForTimeout(800);
+    say(await cur() === 3, 'fast fling: exactly one page (3 -> 4)');
+    s0 = await spot(); await p.mouse.move(s0[0], s0[1]); await p.mouse.down(); for (let k = 1; k <= 4; k++) await p.mouse.move(s0[0] - r.width * .5 * k, s0[1]); await p.mouse.up(); await p.waitForTimeout(800);
+    say(await cur() === 4, 'fling two screens wide: still one page (4 -> 5), never skips');
+    // a slow drag under half the page springs back; it follows the finger while held
+    s0 = await spot(); await p.mouse.move(s0[0], s0[1]); await p.mouse.down();
+    for (let k = 1; k <= 10; k++) { await p.mouse.move(s0[0] - r.width * .035 * k, s0[1]); await p.waitForTimeout(40) }
+    const live = await p.evaluate(B => { const t = document.querySelector(B + ' .tpages'); return t.scrollLeft / t.clientWidth }, B);
+    await p.waitForTimeout(300); await p.mouse.up(); await p.waitForTimeout(800);
+    say(live > 4.2 && live < 4.5 && await cur() === 4, 'slow drag of 35 %: follows the finger (' + live.toFixed(2) + ' pages) then springs back to page 5');
+    s0 = await spot(); await p.mouse.move(s0[0], s0[1]); await p.mouse.down();
+    for (let k = 1; k <= 12; k++) { await p.mouse.move(s0[0] - r.width * .05 * k, s0[1]); await p.waitForTimeout(40) }
+    await p.waitForTimeout(300); await p.mouse.up(); await p.waitForTimeout(800);
+    say(await cur() === 5, 'slow drag past half (60 %): next page (6)');
+    // rubber band at the first page: pulling right from page 1 stays on page 1
+    await dot(0); await p.waitForTimeout(700); s0 = await spot(); await p.mouse.move(s0[0], s0[1]); await p.mouse.down(); await p.mouse.move(s0[0] + r.width * .6, s0[1], {steps: 6});
+    const band = await p.evaluate(B => getComputedStyle(document.querySelector(B + ' .tpage')).transform, B); await p.mouse.up(); await p.waitForTimeout(700);
+    const after = await p.evaluate(B => getComputedStyle(document.querySelector(B + ' .tpage')).transform, B);
+    say(await cur() === 0 && band !== 'none' && (after === 'none' || /, 0, 0\)$/.test(after)), 'first page: pull right rubber-bands (' + band + ') and settles back on page 1');
+    await dot(2); await p.waitForTimeout(700);
     await p.click('#c-pages [data-v=scroll]'); await p.waitForTimeout(400);
     const ls = await p.evaluate(B => { const c = document.querySelector(B + ' .content'); return {pages: !!document.querySelector(B + ' .tpages'), scroll: c.scrollHeight > c.clientHeight, dots: !!document.querySelector(B + ' .tp-dot')} }, B);
     say(!ls.pages && ls.scroll && !ls.dots, 'Long scroll: one scrolling page, no dots');
@@ -80,6 +101,26 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     await p.mouse.move(er.x + er.width / 2, er.y + er.height * .25, {steps: 4}); await p.mouse.up(); await p.waitForTimeout(500);
     const P4 = await pages();
     say(flipped === ei && P4[ei].w.includes(name), 'drag "' + name + '" from page ' + (src + 1) + ' to the edge: page flips to ' + (flipped + 1) + '; drop: it lives on page ' + (P4.findIndex(x => x.w.includes(name)) + 1) + ' (empty page ' + (ei + 1) + ')');
+    // layout presets: picker in edit mode, page count per preset (normal; Larger reported), switch + Undo
+    const before = JSON.stringify((await pages()).map(x => x.w));
+    const counts = {};
+    for (const id of ['balanced', 'big', 'compact', 'focus']) {
+      await p.locator(B + ' [data-act="lay.presets"]').click(); await p.waitForTimeout(300);
+      await p.locator(B + ' .sheet [data-act="lay.preset|' + id + '"]').click(); await p.waitForTimeout(300);
+      if (await p.locator(B + ' .sheet [data-act="sheet.close"]').count()) { await p.locator(B + ' .sheet [data-act="sheet.close"]').click(); await p.waitForTimeout(300) }
+      const n = await p.evaluate(() => document.querySelectorAll('#sh-board .tpage').length);
+      await p.evaluate(() => document.documentElement.setAttribute('data-text-size', 'large')); await p.waitForTimeout(400);
+      const nl = await p.evaluate(() => document.querySelectorAll('#sh-board .tpage').length);
+      await p.evaluate(() => document.documentElement.removeAttribute('data-text-size')); await p.waitForTimeout(400);
+      const fits = (await pages()).every(x => !x.over);
+      counts[id] = n; say(n >= 5 && n <= 6 && fits, 'preset ' + id + ': ' + n + ' pages at normal text (Larger text: ' + nl + '), every page fits');
+    }
+    await p.locator(B + ' [data-act="lay.undo"]').click(); await p.waitForTimeout(300);
+    const und = await p.evaluate(() => [...document.querySelectorAll('#sh-board .tpage')].map(pg => [...pg.querySelectorAll('.wgrid .widget')].map(w => w.className.match(/widget--(\w)/)[1]).join('')).join('|'));
+    await p.locator(B + ' [data-act="lay.presets"]').click(); await p.waitForTimeout(300);
+    const chk = await p.locator(B + ' .sheet .pr-row[aria-checked="true"]').getAttribute('data-act').catch(() => 'none');
+    await p.locator(B + ' .sheet [data-act="sheet.close"]').click(); await p.waitForTimeout(300);
+    say(chk === 'lay.preset|compact', 'Undo after Focus: back to Compact (' + chk + '; sizes ' + und.slice(0, 40) + ')');
     await p.locator(B + ' [data-act="lay.done"]').click(); await p.waitForTimeout(300);
     // no visible scrollbars
     const sb = await p.evaluate(() => { const out = []; document.querySelectorAll('*').forEach(e => { const s = getComputedStyle(e); if (!/(auto|scroll)/.test(s.overflowX + s.overflowY) && e !== document.documentElement && e !== document.body) return; const v = e.offsetWidth - e.clientWidth - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth), h = e.offsetHeight - e.clientHeight - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth); if ((v > 0.5 && e.scrollHeight > e.clientHeight) || (h > 0.5 && e.scrollWidth > e.clientWidth)) out.push(e.tagName + '.' + e.className) }); return out });

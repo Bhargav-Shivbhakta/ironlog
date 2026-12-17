@@ -2216,7 +2216,18 @@ html,body,*{scrollbar-width:none}
 /* ---------- Today as pages (phone and tablet): one screen each, swipe sideways, dots above the tab bar ---------- */
 .content.content--paged{overflow:hidden;padding-bottom:0}
 .board--paged{display:block;height:100%}
-.tpages{display:flex;height:100%;margin-inline:calc(-1 * var(--tp-pad,0px));overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;outline:0}
+.tpages{display:flex;height:100%;margin-inline:calc(-1 * var(--tp-pad,0px));overflow:hidden;touch-action:pan-y;overscroll-behavior-x:contain;outline:0} /* the swipe is ours (one page per swipe), so no native sideways scroll or snap */
+.pr-list{display:grid;gap:8px}
+.pr-row{appearance:none;border:0;display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 14px;border-radius:16px;background:var(--color-fill);color:var(--color-ink);text-align:left;font:inherit;cursor:pointer}
+.pr-row[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--color-accent-ink)}
+.pr-row>.icon{color:var(--color-accent-ink);flex:none}
+.pr-t{flex:1;min-width:0;display:grid;gap:2px}.pr-t b{font-weight:600}.pr-t small{color:var(--color-ink-2);font-size:calc(0.8125rem * var(--text-scale));line-height:1.35}
+.pr-mini{flex:none;display:grid;grid-template-columns:repeat(2,13px);grid-auto-rows:9px;grid-auto-flow:row dense;gap:3px;width:29px}
+.pr-mini i{border-radius:3px;background:var(--color-accent-ink);opacity:.55}.pr-mini .pr-M{grid-column:span 2}.pr-mini .pr-L{grid-column:span 2;grid-row:span 2}
+.tp-editbar{justify-content:center}
+.shell.tp-eb .tpage:not([data-pg="0"])>*{transform:translateY(10px)} /* room for the remove badges outside the top widgets; a transform, so every page keeps the same widgets as at rest */
+.tp-editbar .toolbar{flex:none}
+.shell.tp-eb.tp-later .topbar .trail{opacity:0;pointer-events:none}
 .tpages.tp-dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
 .tp-src{display:none}
 .tpage{flex:0 0 100%;min-width:0;height:100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;padding:0 var(--tp-pad,0px) var(--tp-bottom,138px);display:flex;flex-direction:column;gap:12px}
@@ -2451,7 +2462,8 @@ function fresh(t){
 var UI={look:'precision',device:'phone',time:'morning',plan:'free',view:{},panel:{},ask:{},askPlan:{},edit:{},scroll:{},pages:true,page:{board2:1,edit:1,editg:1},xpages:{}};
 var S=fresh('morning');
 var LAYOUT={
-  compact:[['diet','S'],['water','S'],['todo','M'],['training','S'],['grocery','S'],['schedule','L'],['chores','S'],['calendar','M'],['notes','M'],['budget','M'],['pledge','S'],['clock','S'],['ticks','M'],['skin','M'],['cook','M'],['photos','S'],['insights','S']],
+  /* phone default = the Balanced preset (6 pages with every sample widget; was 8) */
+  compact:[['diet','S'],['water','S'],['todo','M'],['training','S'],['grocery','S'],['schedule','M'],['chores','S'],['calendar','M'],['notes','S'],['budget','S'],['pledge','S'],['clock','S'],['ticks','S'],['skin','S'],['cook','S'],['photos','S'],['insights','S']],
   medium:[['diet','M'],['schedule','L'],['todo','M'],['water','S'],['training','S'],['calendar','M'],['grocery','S'],['chores','S'],['budget','M'],['notes','M'],['pledge','S'],['clock','S'],['ticks','M'],['skin','M'],['cook','M'],['photos','S'],['insights','S']],
   expanded:[['diet','L'],['schedule','L'],['training','L'],['todo','M'],['water','S'],['grocery','S'],['calendar','M'],['chores','M'],['budget','M'],['notes','M'],['cook','M'],['ticks','M'],['skin','M'],['pledge','S'],['clock','S'],['photos','S'],['insights','S']]
 };
@@ -2822,6 +2834,23 @@ A['lay.wrm']=function(a,fid){snapLayout();LAYOUT[lkey(fid)].splice(UI.sheet[fid]
 A['lay.stack']=function(){toast('Turned into a stack with Water and Up next (sample)');return false};
 A['lay.undo']=function(a){if(!HIST.length)return false;FUT.push(JSON.stringify(LAYOUT));var p=JSON.parse(HIST.pop());Object.keys(p).forEach(function(k){LAYOUT[k]=p[k]});return false};
 A['lay.redo']=function(a){if(!FUT.length)return false;HIST.push(JSON.stringify(LAYOUT));var p=JSON.parse(FUT.pop());Object.keys(p).forEach(function(k){LAYOUT[k]=p[k]});return false};
+/* layout presets: ready-made sizes and order. Applying one keeps every widget the person has (unknown ones go last,
+   at their own size), is one Undo step, and everything can still be moved, resized, added or removed afterwards. */
+var PRESET_ORDER=['diet','water','todo','training','grocery','schedule','chores','calendar','notes','budget','pledge','clock','ticks','skin','cook','photos','insights'];
+var PRESETS=[
+ {id:'balanced',name:'Balanced',d:'To-Do, Schedule and Calendar wide, the rest small.',size:{todo:'M',schedule:'M',calendar:'M'},order:PRESET_ORDER},
+ {id:'big',name:'Big picture',d:'Your day large near the top, everything else small.',size:{schedule:'L'},order:['diet','water','schedule','todo','training','grocery','chores','calendar','notes','budget','pledge','clock','ticks','skin','cook','photos','insights']},
+ {id:'compact',name:'Compact',d:'Every widget small: the most on each page.',size:{},order:PRESET_ORDER},
+ {id:'focus',name:'Focus',d:'Diet and To-Do wide on top, daily widgets first.',size:{diet:'M',todo:'M'},order:['diet','todo','water','training','schedule','grocery','calendar','chores','budget','notes','clock','pledge','skin','cook','ticks','photos','insights']}];
+function presetOf(fid){var L=LAYOUT[lkey(fid)];return (PRESETS.filter(function(P){var o=P.order.filter(function(k){return L.some(function(w){return w[0]===k})});return L.length===o.length&&L.every(function(w,i){return w[0]===o[i]&&w[1]===(P.size[w[0]]||'S')})})[0]||{}).id||''}
+function presetMini(P){return '<span class="pr-mini" aria-hidden="true">'+P.order.slice(0,7).map(function(k){var z=P.size[k]||'S';return '<i class="pr-'+z+'"></i>'}).join('')+'</span>'}
+function presetSheet(fid){var cur=presetOf(fid);return '<div class="sheet-body"><p class="wsub" style="margin:0">Pick a starting layout. You can still move, resize, add and remove widgets after.</p><div class="pr-list" role="radiogroup" aria-label="Layouts">'+PRESETS.map(function(P){return '<button type="button" class="pr-row" role="radio" aria-checked="'+(P.id===cur)+'" data-act="lay.preset|'+P.id+'">'+presetMini(P)+'<span class="pr-t"><b>'+P.name+'</b><small>'+P.d+'</small></span>'+(P.id===cur?ic('check','icon--s'):'')+'</button>'}).join('')+'</div></div>'}
+A['lay.presets']=function(a,fid){UI.sheet[fid]={type:'presets'};return false};
+A['lay.preset']=function(id,fid){var P=PRESETS.filter(function(x){return x.id===id})[0];if(!P)return false;var key=lkey(fid),L=LAYOUT[key];snapLayout();
+  var out=P.order.filter(function(k){return L.some(function(w){return w[0]===k})}).map(function(k){return [k,P.size[k]||'S']});
+  L.forEach(function(w){if(P.order.indexOf(w[0])<0)out.push(w)});LAYOUT[key]=out;UI.page[fid]=0;UI.xpages[fid]=0;
+  setTimeout(function(){var n=$$('[data-tp="'+fid+'"] .tpage').length;toast(P.name+(n?' · '+n+' pages':''),false)},80);return false};
+window.__today={L:LAYOUT,render:function(){render()}}; /* test hook (tools/test/today-pages.js) */
 A['lay.add']=function(a,fid){UI.sheet[fid]={type:'gallery',kind:null,size:'M'};return false};
 A['gal.pick']=function(k,fid){UI.sheet[fid].kind=k;UI.sheet[fid].size='M';return false};
 A['gal.size']=function(s,fid){UI.sheet[fid].size=s;return false};
@@ -2839,15 +2868,17 @@ function shellHTML(fid){var F=FRAMES[fid],view=UI.view[fid]||F.view||'today',edi
   var nav=navItems().map(function(n){return '<a href="#'+n[2]+'" data-act="nav|'+n[2]+'"'+(view===n[2]?' aria-current="page"':'')+'><span class="nav-pill">'+ic(n[0])+'</span><span class="nav-label">'+n[1]+'</span></a>'}).join('');
   var apps=Object.keys(APPS).filter(function(k){return k!=='today'}).map(function(k){return '<a href="#'+k+'" class="side-only" data-app="'+k+'" data-act="'+(APPS[k][2]?'open|':'paywall|')+k+'"><span class="nav-pill" style="color:var(--color-accent-ink)">'+ic(APPS[k][1])+'</span>'+APPS[k][0]+(APPS[k][2]?'':' <span class="wsub" style="margin-inline-start:auto">Get</span>')+'</a>'}).join('');
   var title={today:'Today',apps:'Apps',search:'Search',settings:'Settings'}[view];
-  var tools=view==='today'?(edit?'<div class="toolbar glass glass-float"><button class="icon-btn" data-act="lay.undo" aria-label="Undo layout change"'+(HIST.length?'':' disabled')+'>'+ic('undo-2')+'</button><button class="icon-btn" data-act="lay.redo" aria-label="Redo layout change"'+(FUT.length?'':' disabled')+'>'+ic('redo-2')+'</button><button class="icon-btn" data-act="lay.add" aria-label="Add a widget">'+ic('plus')+'</button>'+(paged(fid)?'<button class="icon-btn" data-act="lay.addpage" aria-label="Add a page">'+ic('copy-plus')+'</button>':'')+'</div><button class="btn btn--primary btn--s" data-act="lay.done">Done</button>'
+  var tools=view==='today'?(edit?'<div class="toolbar glass glass-float"><button class="icon-btn" data-act="lay.undo" aria-label="Undo layout change"'+(HIST.length?'':' disabled')+'>'+ic('undo-2')+'</button><button class="icon-btn" data-act="lay.redo" aria-label="Redo layout change"'+(FUT.length?'':' disabled')+'>'+ic('redo-2')+'</button><button class="icon-btn" data-act="lay.add" aria-label="Add a widget">'+ic('plus')+'</button>'+(paged(fid)?'<button class="icon-btn" data-act="lay.addpage" aria-label="Add a page">'+ic('copy-plus')+'</button><button class="icon-btn" data-act="lay.presets" aria-label="Layouts">'+ic('layout-grid')+'</button>':'')+'</div><button class="btn btn--primary btn--s" data-act="lay.done">Done</button>'
       :'<div class="toolbar glass glass-float"><button class="av-btn" aria-label="Showing Alex. Switch person" aria-haspopup="menu"><span class="avatar" aria-hidden="true">A</span></button><button class="icon-btn" data-act="lay.edit" aria-label="Edit Today">'+ic('pencil')+'</button>'+(view==='today'?'<button class="icon-btn" data-act="banner.menu" aria-label="Banner options">'+ic('ellipsis')+'</button>':'')+(F.size!=='compact'&&F.size!=='medium'?'<button class="icon-btn panel-toggle2" data-act="panel.toggle" aria-pressed="'+panelOn+'" aria-label="'+(panelOn?'Hide':'Show')+' side panel">'+ic('panel-right')+'</button>':'')+'</div>'):'';
   var panel=(F.size==='large'||F.size==='expanded')&&view==='today'?'<aside class="panel" aria-label="Side panel: agenda and notes"><div class="pw" style="height:21em">'+widgetHTML('calendar','L')+'</div><div class="pw" style="height:29.2em">'+widgetHTML('notes','L')+'</div></aside>':'';
   var tabbar='<div class="tabbar-wrap"><nav class="navbar glass glass-float" aria-label="Main" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+navItems().filter(function(n){return n[2]!=='search'}).map(function(n){return '<a href="#'+n[2]+'" aria-label="'+n[1]+'" data-act="nav|'+n[2]+'"'+(view===n[2]?' aria-current="page"':'')+'><span class="nav-pill">'+ic(n[0])+'</span><span class="nav-label">'+n[1]+'</span></a>'}).join('')+'</nav><button class="tab-add" data-act="quick.open" aria-label="Add">'+ic('plus')+'</button><button class="tab-search glass glass-float" data-act="nav|search" aria-label="Search"'+(view==='search'?' aria-current="page"':'')+'>'+ic('search')+'</button></div>';
+  /* phone pages in edit mode: the edit toolbar takes the tab bar's place at the bottom, so every page keeps the same widgets as at rest */
+  var eb=edit&&paged(fid)&&FRAMES[fid].size==='compact';if(eb){tabbar='<div class="tabbar-wrap tp-editbar">'+tools+'</div>';tools=''}
   var sh=UI.sheet[fid],onSky=look()==='daylight'&&view==='today'&&bstyle()==='sky';
   var sky=onSky?skyHTML(skyKey(),false):'',ctop=look()==='daylight'?'<div class="c-topbar" aria-hidden="true"></div>':'';
-  return '<div class="shell'+(edit?' edit c-scrolled':'')+(onSky?' on-sky':'')+(view==='today'?' v-today':'')+'" data-app="today" id="sh-'+fid+'"'+(panelOn?'':' data-panel="hidden"')+(sh?' data-overlay="1"':'')+'>'+sky+'<div class="shell-grid">'+
+  return '<div class="shell'+(edit?' edit'+(eb?' tp-eb':' c-scrolled'):'')+(onSky?' on-sky':'')+(view==='today'?' v-today':'')+'" data-app="today" id="sh-'+fid+'"'+(panelOn?'':' data-panel="hidden"')+(sh?' data-overlay="1"':'')+'>'+sky+'<div class="shell-grid">'+
    '<nav class="nav-side glass glass-float" aria-label="Home Hub"><div class="side-head"><span class="app-mark">'+ic('house')+'</span><b>Home Hub</b></div><span class="app-mark rail-only" aria-hidden="true">'+ic('house')+'</span><button class="btn btn--primary side-add" data-act="quick.open" aria-label="Add">'+ic('plus')+'<span class="side-only">Add</span></button>'+nav+'<p class="side-label">Your apps</p>'+apps+'</nav>'+
-   '<div class="shell-main">'+ctop+'<div class="topbar glass glass-bar'+(edit?' is-scrolled':'')+'"><div class="statusbar"><span class="sb-time">'+TIMES[UI.time].clock+'</span><span class="island" aria-hidden="true"></span><svg class="sb-icons" aria-hidden="true"><use href="#i-status"/></svg></div><header class="appbar"><span></span><h2 class="appbar-small">'+title+'</h2><div class="trail">'+tools+'</div></header></div>'+
+   '<div class="shell-main">'+ctop+'<div class="topbar glass glass-bar'+(edit&&!eb?' is-scrolled':'')+'"><div class="statusbar"><span class="sb-time">'+TIMES[UI.time].clock+'</span><span class="island" aria-hidden="true"></span><svg class="sb-icons" aria-hidden="true"><use href="#i-status"/></svg></div><header class="appbar"><span></span><h2 class="appbar-small">'+title+'</h2><div class="trail">'+tools+'</div></header></div>'+
    '<main class="content'+(paged(fid)?' content--paged':'')+'" data-fid="'+fid+'">'+viewHTML(fid,view)+'</main></div>'+panel+'</div><div class="edge" aria-hidden="true"></div>'+(paged(fid)?'<div class="tp-dots" data-tpd="'+fid+'" role="group" aria-label="Today pages"></div>':'')+tabbar+(sh?sheetHTML(fid,sh):'')+'</div>'}
 function viewHTML(fid,view){var F=FRAMES[fid];if(look()==='daylight'&&view!=='today')return skyHTML('app:today',true)+viewInner(fid,view);return viewInner(fid,view)}
 function viewInner(fid,view){var F=FRAMES[fid];
@@ -2886,11 +2917,12 @@ function sheetHTML(fid,sh){var F=FRAMES[fid],side=F.size!=='compact',head=functi
       var on=setVal(k,lab,true);return '<li><label class="row"><span class="row-text"><span class="row-title">'+lab+'</span></span><input type="checkbox" class="toggle" role="switch" '+(on?'checked ':'')+'data-act="wset.t|'+esc(lab)+'~'+(on?'0':'1')+'"></label></li>'}).join('')+'</ul><div class="wrow2">'+btn('lay.stack','Make it a stack','btn--neutral','layers')+'<button class="btn btn--danger btn--s" data-act="lay.wrm">'+ic('trash-2','icon--s')+'Remove</button></div></div>'}
   else if(sh.type==='gallery'){if(!sh.kind){inner=head('Add a widget')+'<div class="sheet-body"><div class="input-wrap"><svg class="icon icon--s lead" aria-hidden="true"><use href="#i-search"/></svg><input class="input" aria-label="Search widgets" placeholder="Search widgets"></div><p class="list-head" style="padding:0">Suggested now</p><div class="chips">'+STACKS[UI.time].map(function(k){return '<button class="chip" data-act="gal.pick|'+k+'">'+ic(KINDS[k][2],'icon--s')+KINDS[k][0]+'</button>'}).join('')+'</div><p class="list-head" style="padding:0">Widgets by app</p><ul class="list" role="list">'+Object.keys(KINDS).map(function(k){return '<li><button class="row" data-app="'+KINDS[k][1]+'" data-act="gal.pick|'+k+'"><span class="row-lead">'+ic(KINDS[k][2],'icon--s')+'</span><span class="row-text"><span class="row-title">'+KINDS[k][0]+'</span><span class="row-sub">Small, medium and large'+(k==='photos'?' · add several':'')+'</span></span>'+ic('chevron-right','icon--s chev')+'</button></li>'}).join('')+'</ul></div>'}
     else inner=head(KINDS[sh.kind][0])+'<div class="sheet-body"><button class="btn btn--neutral btn--s" data-act="gal.back" style="justify-self:start">'+ic('chevron-left','icon--s')+'All widgets</button><div class="seg seg--block" role="radiogroup" aria-label="Preview size">'+['S','M','L'].map(function(z){return '<button role="radio" aria-checked="'+(sh.size===z)+'" data-act="gal.size|'+z+'">'+{S:'Small',M:'Medium',L:'Large'}[z]+'</button>'}).join('')+'</div><div class="gal-prev" aria-label="Preview">'+widgetHTML(sh.kind,sh.size,{owned:true})+'</div><button class="btn btn--primary btn--block" data-act="gal.add">'+ic('plus','icon--s')+'Add widget</button></div>'}
+  else if(sh.type==='presets')inner=head('Layouts')+presetSheet(fid);
   else if(sh.type==='banner')inner=head('Banner')+'<div class="sheet-body">'+bannerSettings()+'</div>';
   else if(sh.type==='quick'){inner=quickBody(fid,sh)}
   else if(sh.type==='weather')inner=head('Weather')+'<div class="sheet-body">'+weatherSheet()+'</div>';
   else if(sh.type==='paywall'){var a=sh.arg;inner='<div data-app="'+a+'" style="background:var(--color-surface);border-radius:var(--radius-sheet);overflow:hidden"><div class="paywall-hero" style="position:relative"><button class="icon-btn" data-act="sheet.close" aria-label="Close" style="position:absolute;top:var(--space-3);inset-inline-end:var(--space-3)">'+ic('x')+'</button><span class="app-mark app-mark--l">'+ic(APPS[a][1])+'</span><h3 class="t-title-1">'+APPS[a][0]+'</h3><p>'+({skin:'Your routine, timers and progress, step by step.',pledge:'Promises with streaks, rest days and a prize.',budget:'Plan the month together and see where the money goes.'}[a]||'Everything this app does, with its AI included.')+'</p></div><div class="paywall-body"><ul class="ticks" style="list-style:none;padding:0;display:grid;gap:var(--space-2)"><li>'+ic('check','icon--s')+'Its widgets on Today, full size</li><li>'+ic('check','icon--s')+'AI help included</li><li>'+ic('check','icon--s')+'Shared with Sam if you like</li></ul><div class="price"><span class="t-title-2 num">$2.49</span><span class="ink-2">a month · sample price</span></div><button class="btn btn--primary btn--block">Get '+APPS[a][0]+'</button><button class="btn btn--plain btn--block">See the all-apps bundle</button></div></div>'}
-  return '<div class="frame-scrim" data-act="sheet.close"></div><div class="sheet '+(side?'sheet--side':'sheet--bottom')+'" role="dialog" aria-modal="true" aria-label="'+(sh.type==='settings'?'Widget settings':sh.type==='gallery'?'Add a widget':sh.type==='banner'?'Banner':sh.type==='weather'?'Weather':sh.type==='quick'?'Quick add':'Get the app')+'">'+(side?'':'<div class="sheet-grab"></div>')+inner+'</div>'}
+  return '<div class="frame-scrim" data-act="sheet.close"></div><div class="sheet '+(side?'sheet--side':'sheet--bottom')+'" role="dialog" aria-modal="true" aria-label="'+(sh.type==='settings'?'Widget settings':sh.type==='gallery'?'Add a widget':sh.type==='presets'?'Layouts':sh.type==='banner'?'Banner':sh.type==='weather'?'Weather':sh.type==='quick'?'Quick add':'Get the app')+'">'+(side?'':'<div class="sheet-grab"></div>')+inner+'</div>'}
 function weatherSheet(){var wx=TIMES[UI.time].wx,home=WEATHER.cities.filter(function(c){return c[2]})[0]||WEATHER.cities[0];
   var hours=[['Now',wx[0],wx[1]],['+1 h','cloud','10°'],['+2 h','cloud-sun','12°'],['+3 h','sun','13°']];
   return '<div class="wx-now">'+ic(wx[0])+'<div><p class="wx-temp">'+wx[1]+'</p><p class="row-sub">'+wx[2]+' · '+wx[3]+'</p><p class="row-sub">'+(home?home[1]:'')+' · forecast from Open-Meteo</p></div></div><div class="wx-hours" role="list">'+hours.map(function(h){return '<div role="listitem"><span>'+h[0]+'</span>'+ic(h[1],'icon--s')+'<b>'+h[2]+'</b></div>'}).join('')+'</div>'+
@@ -2995,7 +3027,7 @@ function paginate(box){var fid=box.dataset.tp,src=box.querySelector('.tp-src');i
   var c=box.closest('.content'),cs=getComputedStyle(c),pl=cs.paddingLeft;box.style.setProperty('--tp-pad',pl);
   /* pages after the first show only the status bar, like the Home Screen: Today's tools (person, Edit, banner) live on
      page 1. In edit mode the edit toolbar stays on every page, so those pages start below it. */
-  var sh=box.closest('.shell'),tb=sh&&sh.querySelector('.topbar'),ed=sh&&sh.classList.contains('edit');
+  var sh=box.closest('.shell'),tb=sh&&sh.querySelector('.topbar'),ed=sh&&sh.classList.contains('edit')&&!sh.classList.contains('tp-eb');
   var top2=tb&&ed?Math.max(0,Math.ceil((tb.getBoundingClientRect().bottom-box.getBoundingClientRect().top)/((box.getBoundingClientRect().height/box.offsetHeight)||1))+8):0;
   var pages=[],pg=tpNew(box),n=0,map=[[]];pages.push(pg);
   function next(){pg=tpNew(box);if(top2)pg.style.paddingTop=top2+'px';pages.push(pg);n=0;map.push([]);if(pages.length===2&&pri.length){pri.forEach(function(u){tpPlace(pg,u);n++});pri=[]}}
@@ -3003,14 +3035,15 @@ function paginate(box){var fid=box.dataset.tp,src=box.querySelector('.tp-src');i
   if(pri.length){next();pri.forEach(function(u){tpPlace(pg,u)})}
   /* added (empty) pages come after the widget pages; the shared strip and the week close the set */
   var xp=[];for(var x=0;x<(UI.xpages[fid]||0);x++){next();xp.push(pg)}
-  if(tail.length){next();tail.forEach(function(u){tpPlace(pg,u);while(tpOver(pg)&&n){tpUnplace(pg,u);next();tpPlace(pg,u)}n++})}
+  /* the shared strip and the week follow the last widgets on the same page when they fit (after added empty pages, a page of their own) */
+  if(tail.length){if(xp.length||!map[map.length-1].length)next();tail.forEach(function(u){tpPlace(pg,u);while(tpOver(pg)&&n){tpUnplace(pg,u);next();tpPlace(pg,u)}n++})}
   xp.forEach(function(pg){pg.classList.add('tpage--empty');pg.innerHTML='<div class="tp-empty"><p class="t-subhead">Empty page</p><p class="wsub">'+(UI.edit[fid]?'Drag a widget to the edge of the screen, or add one.':'Press and hold a widget to move it here, or add one.')+'</p><div class="wrow2" style="justify-content:center">'+btn('lay.add','Add a widget','btn--secondary','plus')+(UI.edit[fid]?btn('lay.rmpage','Remove page','btn--neutral','trash-2'):'')+'</div></div>'});
   pages.forEach(function(p,i){p.dataset.pg=i;p.setAttribute('aria-label','Page '+(i+1)+' of '+pages.length);if(tpOver(p))p.classList.add('tpage--tight')});
   TP[fid]=map;var cur=UI.page[fid]==='new'&&xp.length?+xp[xp.length-1].dataset.pg:Math.min(+UI.page[fid]||0,pages.length-1);UI.page[fid]=cur;box.scrollLeft=cur*box.clientWidth;
   var d=$('[data-tpd="'+fid+'"]');if(d)d.innerHTML=pages.length>1?'<div class="tp-ind" role="slider" tabindex="0" aria-label="Today pages" aria-valuemin="1" aria-valuemax="'+pages.length+'" aria-valuenow="'+(cur+1)+'" aria-valuetext="Page '+(cur+1)+' of '+pages.length+'">'+pages.map(function(p,i){return '<span class="tp-dot" data-tp-go="'+i+'"'+(i===cur?' aria-current="true"':'')+'><span></span></span>'}).join('')+'</div>':''}
 function tpSync(fid){var box=$('[data-tp="'+fid+'"]');if(!box)return;var cur=Math.round(box.scrollLeft/Math.max(1,box.clientWidth));UI.page[fid]=cur;
   $$('[data-tpd="'+fid+'"] .tp-dot').forEach(function(b,i){if(i===cur)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});var ind=$('[data-tpd="'+fid+'"] .tp-ind');if(ind){ind.setAttribute('aria-valuenow',cur+1);ind.setAttribute('aria-valuetext','Page '+(cur+1)+' of '+ind.getAttribute('aria-valuemax'))}
-  var sh=box.closest('.shell'),tb=sh&&sh.querySelector('.topbar'),ed=sh&&sh.classList.contains('edit');if(tb)tb.classList.toggle('is-scrolled',!!ed);if(sh){sh.classList.toggle('c-scrolled',!!ed);sh.classList.toggle('tp-later',cur>0)}
+  var sh=box.closest('.shell'),tb=sh&&sh.querySelector('.topbar'),ed=sh&&sh.classList.contains('edit')&&!sh.classList.contains('tp-eb');if(tb)tb.classList.toggle('is-scrolled',!!ed);if(sh){sh.classList.toggle('c-scrolled',!!ed);sh.classList.toggle('tp-later',cur>0)}
   $$('.tpage',box).forEach(function(p,i){p.inert=i!==cur})}
 function tpGo(fid,i,smooth){var box=$('[data-tp="'+fid+'"]');if(!box)return;var n=box.querySelectorAll('.tpage').length;i=Math.max(0,Math.min(n-1,i));UI.page[fid]=i;$$('.tpage',box).forEach(function(p){p.inert=false});box.scrollTo({left:i*box.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});if(!smooth)tpSync(fid)}
 function pageSeg(fid,i){var P=TP[fid]||[[]],cur=P.findIndex(function(p){return p.indexOf(+i)>=0});return '<p class="list-head" style="padding:0">Page</p><div class="seg seg--block" role="radiogroup" aria-label="Page">'+P.map(function(p,k){return '<button role="radio" aria-checked="'+(k===cur)+'" data-act="lay.page|'+k+'">'+(k+1)+'</button>'}).join('')+'<button role="radio" aria-checked="false" data-act="lay.page|'+P.length+'">'+ic('copy-plus','icon--s')+'New</button></div>'}
@@ -3036,10 +3069,29 @@ document.addEventListener('keydown',function(e){var ind=e.target.closest&&e.targ
 document.addEventListener('scroll',function(e){var t=e.target;if(t.classList&&t.classList.contains('tpages')){clearTimeout(t._st);t._st=setTimeout(function(){tpSync(t.dataset.tp)},60)}},true);
 document.addEventListener('keydown',function(e){var box=e.target.closest&&e.target.closest('.tpages');if(!box||!/^(PageDown|PageUp)$/.test(e.key))return;e.preventDefault();var fid=box.dataset.tp;tpGo(fid,(UI.page[fid]||0)+(e.key==='PageDown'?1:-1),true)});
 /* mouse: drag the page sideways like a finger (touch and trackpads scroll natively) */
-var tpDrag=null;
-document.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0)return;var box=e.target.closest('.tpages');if(!box||box.closest('.edit')||e.target.closest('button,a,input,select,label,textarea,.stack,.partner,.hscroll'))return;tpDrag={box:box,x:e.clientX,l:box.scrollLeft,moved:false}});
-document.addEventListener('pointermove',function(e){if(!tpDrag)return;var dx=e.clientX-tpDrag.x;if(Math.abs(dx)>6){tpDrag.moved=true;tpDrag.box.classList.add('tp-dragging');tpDrag.box.scrollLeft=tpDrag.l-dx/((tpDrag.box.getBoundingClientRect().width/tpDrag.box.offsetWidth)||1)}});
-document.addEventListener('pointerup',function(e){if(!tpDrag)return;var d=tpDrag;tpDrag=null;d.box.classList.remove('tp-dragging');if(!d.moved)return;var fid=d.box.dataset.tp,dx=e.clientX-d.x,cur=UI.page[fid]||0;tpGo(fid,Math.abs(dx)>40?cur+(dx<0?1:-1):cur,true);var stop=function(ev){ev.stopPropagation();ev.preventDefault()};window.addEventListener('click',stop,{capture:true,once:true});setTimeout(function(){window.removeEventListener('click',stop,true)},50)});
+/* page swipe (all pointers): follows the finger live, moves exactly one page per swipe, never skips.
+   Release past half the page, or a quick flick (>= 0.45 px/ms, >= 16 px), turns one page; anything less springs
+   back. Past the first or last page it rubber-bands (a third of the pull) and springs back. Reduced motion: no
+   spring or slide, the page just changes. Trackpads: one page per horizontal gesture (wheel), momentum ignored. */
+var tpDrag=null,RM=function(){return matchMedia('(prefers-reduced-motion: reduce)').matches};
+function tpScale(box){return (box.getBoundingClientRect().width/box.offsetWidth)||1}
+function tpBand(box,px,anim){$$('.tpage',box).forEach(function(p){p.style.transition=anim&&!RM()?'transform .32s cubic-bezier(.2,.9,.3,1.2)':'none';p.style.transform=px?'translateX('+px+'px)':''})}
+document.addEventListener('pointerdown',function(e){if(e.button!==0)return;var box=e.target.closest('.tpages');if(!box||box.closest('.edit')||e.target.closest('input,select,textarea,.stack,.partner,.hscroll,.tp-ind'))return;
+  var fid=box.dataset.tp;tpDrag={box:box,fid:fid,x:e.clientX,y:e.clientY,p:+UI.page[fid]||0,n:box.querySelectorAll('.tpage').length,w:box.clientWidth,s:tpScale(box),moved:false,dead:false,pts:[[e.timeStamp,e.clientX]]}},true);
+document.addEventListener('pointermove',function(e){var d=tpDrag;if(!d||d.dead)return;var dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.moved){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){d.dead=true;return}if(Math.abs(dx)<8)return;d.moved=true;d.box.classList.add('tp-dragging');if(press&&press.t){clearTimeout(press.t);press.t=null}}
+  d.pts.push([e.timeStamp,e.clientX]);while(d.pts.length>2&&e.timeStamp-d.pts[0][0]>90)d.pts.shift();
+  var off=-dx/d.s,base=d.p*d.w,pos=base+off;
+  /* never further than one page from where the swipe began */
+  pos=Math.max((d.p-1)*d.w,Math.min((d.p+1)*d.w,pos));
+  var over=pos<0?pos:pos>(d.n-1)*d.w?pos-(d.n-1)*d.w:0;d.box.scrollLeft=pos-over;tpBand(d.box,over?-over/3:0,false)},true);
+function tpEnd(e,cancel){var d=tpDrag;tpDrag=null;if(!d||!d.moved)return;d.box.classList.remove('tp-dragging');tpBand(d.box,0,true);
+  var dx=(cancel?0:e.clientX-d.x)/d.s,a=d.pts[0],v=cancel||!a?0:(e.clientX-a[1])/Math.max(1,e.timeStamp-a[0])/d.s,
+      go=d.p;if(Math.abs(dx)>d.w/2)go=d.p+(dx<0?1:-1);else if(Math.abs(v)>=.45&&Math.abs(dx)>=16&&(v<0)===(dx<0))go=d.p+(dx<0?1:-1);
+  tpGo(d.fid,go,true);var stop=function(ev){ev.stopPropagation();ev.preventDefault()};window.addEventListener('click',stop,{capture:true,once:true});setTimeout(function(){window.removeEventListener('click',stop,true)},60)}
+document.addEventListener('pointerup',function(e){tpEnd(e,false)},true);document.addEventListener('pointercancel',function(e){tpEnd(e,true)},true);
+document.addEventListener('wheel',function(e){var box=e.target.closest&&e.target.closest('.tpages');if(!box||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;if(e.target.closest('.partner,.hscroll'))return;e.preventDefault();
+  var g=box._wg||(box._wg={sum:0,done:false});clearTimeout(g.t);g.t=setTimeout(function(){box._wg=null},220);if(g.done)return;g.sum+=e.deltaX;if(Math.abs(g.sum)>40){g.done=true;var fid=box.dataset.tp;tpGo(fid,(+UI.page[fid]||0)+(g.sum>0?1:-1),true)}},{passive:false});
 
 /* long press, drag, stack swipe */
 var press=null;
