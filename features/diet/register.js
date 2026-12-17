@@ -9,8 +9,8 @@ import { installDiet } from './widget.js';
 import { createDevDiet } from './dev.js';
 import { devTransport } from './dev-transport.js';
 
-export async function registerDiet({ registry, bus, today, kv = null, engine = null, grocery = null, ports = null, transport = null, onOpen, prefill, look, setup = true, firstRun = false, long = false, many = false, keys, country = null }) {
-  const dev = engine ? null : await createDevDiet({ today, bus, kv: kv || undefined, setup, long, many });
+export async function registerDiet({ registry, bus, today, kv = null, engine = null, grocery = null, ports = null, transport = null, onOpen, prefill, look, setup = true, firstRun = false, long = false, many = false, train = false, keys, country = null }) {
+  const dev = engine ? null : await createDevDiet({ today, bus, kv: kv || undefined, setup, long, many, train });
   const eng = engine || dev.engine, g = grocery || (dev && dev.grocery), k = kv || (dev && dev.kv);
   const tr = transport || (dev && devTransport({ keys })), P = ports || (dev && { todo: dev.ports.todo, grocery: groceryPort(g) });
   const services = createServices({ transport: tr, kv: k, country });

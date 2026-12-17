@@ -18,7 +18,7 @@ export function stretch(FOODS, RECIPES, MEALS, GROC, many) {
   return { F, R, M, g };
 }
 // opts: {today, setup: true to start with targets saved, allergies: object|null, bus, kv}
-export async function createDevDiet({ today, bus = createBus({ now: () => Date.now() }), kv = memoryKv(), setup = true, long = false, many = false, allergies = { answered: true, none: false, items: [{ key: 'peanuts', strength: 'allergy' }, { key: 'sesame', strength: 'intolerance' }] }, now = Date.now } = {}) {
+export async function createDevDiet({ today, bus = createBus({ now: () => Date.now() }), kv = memoryKv(), setup = true, long = false, many = false, train = false, allergies = { answered: true, none: false, items: [{ key: 'peanuts', strength: 'allergy' }, { key: 'sesame', strength: 'intolerance' }] }, now = Date.now } = {}) {
   const server = createMemoryServer({ clock: now }), backend = createMemoryBackend({ server, clock: now });
   let n = 0; const store = createStore({ backend, bus, ids: () => 'dev' + ++n });
   store.plug({ session: () => ({ uid: 'alex', hid: 'home' }), permit: () => false });
@@ -37,6 +37,7 @@ export async function createDevDiet({ today, bus = createBus({ now: () => Date.n
   // a few foods logged yesterday, so Recent has something to show
   const y = new Date(today() + 'T00:00:00Z'); y.setUTCDate(y.getUTCDate() - 1); const yk = y.toISOString().slice(0, 10);
   for (const f of FOODS.filter((x) => !(x.allergens || []).length && !(x.mayContain || []).length).slice(0, 4)) await engine.diary.logFood(yk, f.id, f.defaultQty || f.basis, f.unit);
+  if (train) await store.create('workouts', { date: today(), sessionDurationSec: 3600, exercises: [] }, { id: 'w-dev' });
   if (allergies) await engine.allergies.set(allergies);
   return { engine, store, server, kv, bus, grocery, ports, todo, groceryState: () => g };
 }

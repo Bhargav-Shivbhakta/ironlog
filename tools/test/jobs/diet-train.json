@@ -1,0 +1,21 @@
+[
+ {
+  "name": "T1 Training day: raise protein with one tap (AUT-040)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   { "expect": ".widget[data-type=\"diet\"] :text(\"Training day\")" },
+   { "click": ".widget[data-type=\"diet\"] [data-act=\"d.train.use\"]" },
+   { "toast": "protein" }
+  ]
+ },
+ {
+  "name": "T2 Training day: Not today dismisses it (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   { "click": ".widget[data-type=\"diet\"] [data-act=\"d.train.no\"]" },
+   { "expect": ".widget[data-type=\"diet\"] .ring" }
+  ]
+ }
+]

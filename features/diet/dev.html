@@ -30,7 +30,7 @@ const q = new URLSearchParams(location.search), [type, size] = (q.get('widgets')
 if (q.get('look')) document.documentElement.dataset.look = q.get('look');
 const bus = createBus({ strict: false }), registry = createRegistry(), kv = memoryKv();
 const keys = q.get('keys') === '1' ? { ai: true, food: true, off: true, fatsecret: false } : undefined;
-const d = await registerDiet({ registry, bus, today: () => day, kv, keys, setup: q.get('setup') !== '0', long: q.get('long') === '1', many: q.get('many') === '1', onOpen: () => {}, firstRun: q.get('setup') === '0' });
+const d = await registerDiet({ registry, bus, today: () => day, kv, keys, setup: q.get('setup') !== '0', long: q.get('long') === '1', many: q.get('many') === '1', train: q.get('train') === '1', onOpen: () => {}, firstRun: q.get('setup') === '0' });
 if (q.get('allergies') === '0') { await d.engine.allergies.set({ answered: false, none: false, items: [] }); }
 window.__diet = d;
 mountGrid(document.getElementById('app-root'), { layout: [{ id: 'diet-1', type, size }], registry });

@@ -94,6 +94,9 @@ export function createSetup({ store, today, kv, emit, appVersion = '', textVersi
   };
   // the allergy answer (required) and the likes profile: fixed records in `goals`
   const allergies = { get: async () => (await rec(ID.allergies)) || null, set: async (a) => { await put(ID.allergies, { answered: !!a.answered, none: !!a.none, items: a.items || [] }); emit('nutrition.goalsChanged', {}); } };
+  // habits (the person's own list and the day ticks) and the one pinned food: records in `goals`, so they sync and follow the person across devices
+  const habits = { get: async () => (await rec(ID.habits)) || { list: [], log: {} }, set: (h) => { const keep = Object.keys(h.log || {}).sort().slice(-120), log = {}; keep.forEach((k) => { log[k] = h.log[k]; }); return put(ID.habits, { list: h.list || [], log }); } };
+  const pin = { get: async () => ((await rec(ID.pin)) || {}).foodId || null, set: (foodId) => put(ID.pin, { foodId: foodId || null }) };
   const prefs = { get: async () => (await rec(ID.prefs)) || null, set: (p) => put(ID.prefs, p) };
-  return { screen, compute, save, targets, weekly, pace, allergies, prefs, mode: getMode, rec, put, restingEnergy, calorieFloor };
+  return { screen, compute, save, targets, weekly, pace, allergies, prefs, habits, pin, mode: getMode, rec, put, restingEnergy, calorieFloor };
 }

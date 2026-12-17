@@ -45,14 +45,14 @@ Before any log (eat, choice, food, saved meal, plate, new food, log all, copy) `
 ## Done (copy of `docs/DONE.md`, with evidence)
 Nothing is claimed that was not run. [x] = run here, [ ] = not done or needs someone else.
 ### 1. Nothing lost
-- [ ] Every Diet feature id has a home and works: the widget, sheets, setup, log, pantry, plan, insights, habits and automations are built. The **Diet app pages** are not (see Not done): recipes and ingredient library, history, progress charts, goals editing, export and import, meal-slot editing, Cook together widget.
+- [ ] Every Diet feature id has a home and works: the widget, sheets, setup, log, pantry, plan, insights, habits and automations are built. The **Diet app pages** are built as sheets from the ··· menu → *Recipes and more* (`sheets-app.js`, `actions-app.js`, engine `engine-library.js`, `cook.js`, `programme.js`): recipes with big pots, ingredients with allergens and a Grocery link, meal slots, history with delete-a-day, progress, goals editing, Cook together, programme menu, save and restore a file.
 - [x] Golden tests (engine): core 5,430 comparisons, page 4,682, phase 593, 3 deliberate breaks fail (engine README). New engine files (`allergen`, `meal-plan`, `automations`, `recents`, `engine-undo`) have hand-computed tests (92 pass). Four deliberate breaks each made a test fail (allergen strength, pantry weight, the AUT-040 lose rule, undo of a delete).
 - [x] Control-by-control parity with `design/widgets/diet.html`: all 52 mockup actions exist (list below). Not covered by the mockup: setup `design/diet-setup.html` (every step, Why? and allergen screens built).
 ### 2. Does the whole job
 - [x] Core jobs by real clicks (`diet-core.json`: 26 jobs, 52 runs at 390 and 1440: **52 of 52 pass**; the run found and fixed a toast sitting over a new sheet's buttons). Daily jobs at most 2 taps, the weekly ones at most 3. `diet-keys.json` (barcode, dish, voice, database search): 4 jobs, **8 of 8 pass**. Adding a new food by scan, dish or voice takes 3 taps (a weekly job, not daily).
 - [ ] Must and Should features in `docs/product/diet-ten.md` and `diet-next.md`: allergen check, energy card, plan from pantry with money, AI logging with fallbacks, automations, insights are built; not every item in those files was checked against the list (no one has ticked them).
 - [x] Outside services are complete client adapters behind toggles that are off until the server has the key. [ ] Not run against the live server (it was never deployed).
-- [x] Automations AUT-031, AUT-033, AUT-034 (rules plan, AI when on), AUT-040 (engine and tests; **no UI yet**), AUT-002 (engine and test; needs a Schedule port). Mode Do it / Ask me / Off in Diet settings, one Undo in the toast.
+- [x] Automations AUT-034 (rules plan, AI when on), AUT-040 (engine, tests and the training-day banner; AUT-031 and AUT-033 moved to the shell), AUT-002 (engine and test; needs a Schedule port). Mode Do it / Ask me / Off in Diet settings, one Undo in the toast.
 - [x] Insight cards D1 (today), D2 (diet working), D3 (goal date) from `engines/insights` with real weigh-ins; plain advice first, numbers behind Why?. D4 protein, D5 water not built (the engine has no definitions yet).
 - [ ] Cross-app links both ways, sharing levels: not done here (Grocery port is a stub, no partner views).
 ### 3. Quality
@@ -66,8 +66,8 @@ Nothing is claimed that was not run. [x] = run here, [ ] = not done or needs som
 - [ ] Not done.
 
 ## Made general (nothing fixed to the first two owners)
-- **Habits.** The live app has a fixed habits list; here habits are the person's own: none at the start, add (with ideas to pick from), tick, streak, remove with Undo. Stored on the device (`diet.hab.*` in the device store): not shared between devices yet.
-- **Protein shake button** (the mockup's "Whey · 24 g"). Now a **pinned food**: the person pins any food in Log food ("Pin to Today") and it becomes the one-tap button. Nothing is pinned at the start.
+- **Habits.** The live app has a fixed habits list; here habits are the person's own: none at the start, add (with ideas to pick from), tick, streak, remove with Undo. Stored as a record (`goals` id `habits`: `{list, log}`, the log is cut to the last 120 days), so they follow the person to another device.
+- **Protein shake button** (the mockup's "Whey · 24 g"). Now a **pinned food**: the person pins any food in Log food ("Pin to Today") and it becomes the one-tap button. Nothing is pinned at the start. Stored as `goals` id `pin`, so it syncs.
 - **No fixed names or profiles.** The sample person ("Alex") exists only in `dev.js` and `sample.js`. The engine works on the signed-in person; the partner is optional (`partnerUid`).
 - **Meal plan and targets** are never fixed: targets come from setup, the plan from the person's own meals and recipes. Foods, cuisines, patterns, allergies and country are asked in setup (stored in `goals` ids `prefs` and `allergies`).
 - **Calendar-style personal data**: none in this feature.
@@ -76,13 +76,18 @@ Nothing is claimed that was not run. [x] = run here, [ ] = not done or needs som
 All 52 action names of the mockup exist as `d.<name>`: `sheet, sheet.close, open, day, wsel, wk, menu, eat, skip, unrow, buy, buyall, whey, logall, wcopy, wplan, habit, m.opt|eat|port|qty|st|tag|rep|replace|remove|addfood|done, l.tab|for|open|amt|log|plate|custom|pclear|psave|plog|planadd|preset|new|lookup|retry|manual|nsave|namt|nrm|nback|back|dish|say|speak|remote, c.safe|anyway, p.open|amt|full|tolist|use, r.tick|dest|add, w.check|keep|accept, s.svc|auto, al.*, su.*, ins.why|do, hb.*, pin`. Four mockup names have a different home: `undo` is the toast's Undo button, `l.found` is the result state of New food, `noop` is nothing, `water` belongs to the Water widget (context only in the mockup). New controls the mockup does not have: Swap ideas, Pin to Today, habits add/remove, service switches, automation modes, the Plan sheet.
 Live app feature ids (`docs/features/diet.md`, 112 ids): the widget and sheets cover DIET-010 to 030 (except 018 star, dropped: CEO), 040 to 044, 056, 057, 103 to 106, 109, 110, 120 to 128, 140 to 142, 190, 202. Engine-only (done in the engine): 014, 128, 143, 187, 188. Not built here: the rest (see below).
 
+## Automations at shell level
+AUT-031 (low stock to list) and AUT-033 (plan to list) now run in `engines/automations` (host rules win): their rows and handlers are gone from `engines/diet/automations.js` and the widget no longer runs them. The *Add to list* button on a plan still adds by hand through `ports.grocery`, with its own Undo. Diet keeps AUT-002 (Schedule tick), AUT-034 (AI plan, off) and AUT-040 (training day).
+
 ## Not done
-- **Diet app pages** (DIET-050 to 054 meal slots, 080 to 087 recipe builder and big pots, 100 to 102 and 108 ingredient library and Grocery links, 160 to 173 progress and history, 180 to 185 goals, export, import, restore, 186 help card, 191, 192 app navigation) and the **Cook together widget** (DIET-060 to 068): outside this brief.
-- AUT-040 has no screen (the engine returns the proposal; workouts never raise a losing person's eating target). AUT-002 needs the Schedule port.
-- Cross-app: Training workouts into the Energy card are read from the store (works with the Training engine's records); the live Hub link to Schedule, Pledge and Water was not wired.
+- **Diet app pages** are sheets, not full pages with their own route: a bigger laptop layout (two columns) for recipes and history was not made. DIET-186 (help card), 191 and 192 (app navigation) are for the Hub door.
+- **Programme menu** (DIET-182, made general): a person builds phases (dates, calories, protein) and uses one; Diet swaps the daily numbers and keeps the old ones. It does not swap recipes or the planned meals of a phase (the original did); a phase only carries numbers. A Training programme attaches its phases with `engine.library.menus.attach({id, name, link: {app: 'training', id}, phases: [{id, name, from, to, kcal, protein, carbs?, fat?}]})`; nothing in Training calls it yet.
+- **Cook together**: the people are you plus guests typed in (name and allergies, kept on this device in `diet.guests`). The partner's allergies are not read (they would need a grant in the rules). Portions follow each person's kcal wish; there is no per-person pot split for big pots.
+- AUT-040 screen is built (banner on a training day: "Use it" / "Not today", Undo). The training-day numbers are kept for that day on the device. AUT-002 needs the Schedule port.
+- **D5 water** card reads the Water app's records (`water`, `waterPlan/settings`) through `engine.library.waterDays`; it has no "Add 250 ml" button because adding water belongs to the Water app (no water port in Diet).
+- Cross-app: Training workouts into the Energy card are read from the store; the live Hub link to Schedule, Pledge and Water was not wired.
 - Plate photo needs a server task. Photo and barcode need the camera on a real phone (below).
-- No dark-mode or reduced-motion run, no throttled-phone speed test, no offline test.
-- D4 protein and D5 water insight cards (not in the engine yet).
+- No throttled-phone speed test and no offline test were possible (see Done 3 for what ran).
 
 ## Needs native or paid
 - **Native (`native/ios` or listed):** live barcode scanning with the camera (the web page has the number field and the photo path; `BarcodeDetector` is not on every phone), steps and workouts from Health, push reminders for meals, offline photo queue.
@@ -91,7 +96,7 @@ Live app feature ids (`docs/features/diet.md`, 112 ids): the widget and sheets c
 ## P-1 list (for the CEO)
 - DIET-015 Quick add vs Log meal mode switch: dropped (one meal sheet does both).
 - DIET-018 Star a meal as one-tap: dropped (the pinned food replaces it).
-- DIET-182 Phase menu (one profile with a fixed plan): not built; the general version is "a plan the person builds" (meals and recipes) which the Diet app pages will edit.
+- DIET-182 Phase menu: made general as the **programme menu** (any person's phases, numbers only; see Not done).
 - DIET-001 Switch between two plans: replaced by Identity (Me or partner).
 - DIET-107 Own AI key in Diet: moved to Settings (`byok*` callables exist).
 - AUT-040 conflicts with C 2.6.5 for people who lose weight: protein goes up on training days, calories only for Keep or Gain; default Ask me.
@@ -100,5 +105,5 @@ Live app feature ids (`docs/features/diet.md`, 112 ids): the widget and sheets c
 None blocking. The kit has no `octagon-alert` or `hand-heart` icon (`circle-alert` and `heart` are used). The widget header needs `extra.css` (title shrinks before the day buttons; negative margin removed on the tools).
 
 ## Questions
-- **Server builder:** (1) a `diet.estimatePlate` vision task (image in, items out) for the plate photo; (2) `allergens` and `mayContain` arrays (the 14 declared names) in `foodSearch` and `foodBarcode` items, from Open Food Facts `allergens_tags` and `traces_tags`; without them every packaged food is "unknown" for people with allergies; (3) a small `dietStatus` callable (or `config/flags` readable by signed-in users) that says which services are on, with `aiKeyPresent`; (4) Firestore rules and tests for `goals/allergies` and `goals/prefs` (health data: owner only, never shared without a grant); (5) the `ai.safePath` answer carries `message`: the client ignores it and shows its own text.
-- **Lead:** which Hub module owns `diet.hab.*` and `diet.pin` (device store now; they should sync); where the Grocery port (`read`, `write`, `listed`, `addLines`, `removeLines`) and Schedule port (`tick`, `untick`) will come from.
+- **Server builder:** (1) a `diet.estimatePlate` vision task (image in, items out) for the plate photo; (2) `allergens` and `mayContain` arrays (the 14 declared names) in `foodSearch` and `foodBarcode` items, from Open Food Facts `allergens_tags` and `traces_tags`; without them every packaged food is "unknown" for people with allergies; (3) a small `dietStatus` callable (or `config/flags` readable by signed-in users) that says which services are on, with `aiKeyPresent`; (4) Firestore rules and tests for `goals/allergies`, `goals/prefs`, `goals/habits`, `goals/pin` and `goals/menus` (health data: owner only, never shared without a grant); (6) the Cook together screen could read a partner's allergies if the rules allowed it with a grant. (5) the `ai.safePath` answer carries `message`: the client ignores it and shows its own text.
+- **Integration builder:** Diet's own port signatures are Grocery `{read(), write(state), listed(), addLines(lines), removeLines(tokens)}` and Schedule `{tick, untick}`; please map the ports in `features/grocery/README.md` ("Needs from other apps") onto these, or tell me the signatures to adopt. **Training builder:** call `engine.library.menus.attach(...)` to offer a programme's phases to Diet.

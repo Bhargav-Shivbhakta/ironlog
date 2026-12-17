@@ -50,3 +50,17 @@
 /* long names wrap instead of running off the sheet */
 .sheet[data-app="diet"] .chip,.widget[data-type="diet"] .chip{max-width:100%;white-space:normal;text-align:start;overflow-wrap:anywhere;height:auto;min-height:var(--touch-min)}
 .sheet[data-app="diet"] .row-title,.sheet[data-app="diet"] .row-sub,.widget[data-type="diet"] .tt,.widget[data-type="diet"] small{overflow-wrap:anywhere}
+
+/* app pages */
+.ap-row { flex-wrap: wrap; align-items: flex-end; gap: var(--space-2, 8px); }
+.ap-row .row-text { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+.ap-row .field { flex: 1 1 8rem; min-width: 0; }
+.ap-row .icon-btn { flex: none; }
+.dw-chart { display: block; height: 7rem; max-width: 100%; }
+.sheet-foot .btn { min-width: 0; }
+.dw-fields .field, .dw-fields .input-wrap { min-width: 0; }
+.dw-fields .input[type="date"], .dw-fields .input[type="time"] { min-width: 0; max-width: 100%; }
+/* reduced motion: nothing of Diet's own moves (sheet slide, pop, scan line) */
+@media (prefers-reduced-motion: reduce) {
+  [data-look] .sheet.d-sheet.in, .d-sheet, .dw-finder .ln, [class*="dpop"], .su-overlay, .su-overlay * { animation: none !important; transition: none !important; }
+}

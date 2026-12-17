@@ -3,14 +3,12 @@
 // The other apps are reached through ports (stubs here): grocery {listed(), addLines(lines) -> token, removeLines(token)}, schedule {tick(block) -> token, untick(token)},
 // ai {planWeek(o)} (paid; absent = the rules plan from meal-plan.js runs instead).
 import { RULES } from './config.js';
-import { planWeek, groceryLines } from './meal-plan.js';
+import { planWeek } from './meal-plan.js';
 
 export const MODES = Object.freeze(['do', 'ask', 'off']);
 export const MODE_LABEL = Object.freeze({ do: 'Do it', ask: 'Ask me', off: 'Off' });
 export const AUTOMATIONS = Object.freeze([
   { id: 'AUT-002', title: 'Meals you log tick their Schedule block', fallback: 'do', needs: 'schedule' },
-  { id: 'AUT-031', title: 'Running low goes on this week’s Grocery list', fallback: 'ask', needs: 'grocery' },
-  { id: 'AUT-033', title: 'Your meal plan builds the Grocery list', fallback: 'ask', needs: 'grocery' },
   { id: 'AUT-034', title: 'A meal plan that uses your pantry and fits your budget', fallback: 'off', needs: null, paid: true },
   { id: 'AUT-040', title: 'Workout days raise your protein', fallback: 'ask', needs: null },
 ]);
@@ -34,8 +32,6 @@ export function createAutomations({ kv, ports = {}, today }) {
   // what each one would do now: {lines, label, apply(), undo(token)}
   const makers = {
     'AUT-002': (c) => ports.schedule && c.blockId ? { label: `Tick the ${c.slot || 'meal'} block`, apply: () => ports.schedule.tick({ blockId: c.blockId, status: c.status, date: c.date }), undo: (t) => ports.schedule.untick(t) } : null,
-    'AUT-031': async (c) => { const lines = (c.low || []).map((p) => ({ name: p.name })), listed = ports.grocery ? await ports.grocery.listed() : []; const want = lines.filter((l) => !listed.map((x) => x.toLowerCase()).includes(l.name.toLowerCase())); return ports.grocery && want.length ? { lines: want, label: `Add ${want.length} to your Grocery list`, apply: () => ports.grocery.addLines(want), undo: (t) => ports.grocery.removeLines(t) } : null; },
-    'AUT-033': async (c) => { if (!ports.grocery || !c.plan) return null; const want = groceryLines(c.plan, await ports.grocery.listed()); return want.length ? { lines: want, label: `Add ${want.length} items from your plan`, apply: () => ports.grocery.addLines(want), undo: (t) => ports.grocery.removeLines(t) } : null; },
     'AUT-034': (c) => { const plan = ports.ai && ports.ai.planWeek ? ports.ai.planWeek(c.options) : planWeek(c.S, c.options); return { label: ports.ai ? 'Review the AI plan' : 'Review the plan', plan, apply: async () => plan, undo: () => null }; },
     'AUT-040': (c) => { const r = trainingDayTargets(c.targets, c); return r.raised ? { label: r.note, targets: r, apply: async () => r, undo: () => null } : null; },
   };

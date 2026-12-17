@@ -16,11 +16,11 @@ export function createModel({ engine, today, kv, grocery, ports = {}, services =
 
   // habits are the person's own (kv 'diet.hab.list'), ticks per day (kv 'diet.hab.<date>'); the streak counts back from the viewed day
   async function loadHabits(d) {
-    if (!kv) return []; const list = (await kv.get('diet.hab.list').catch(() => null)) || [], out = [];
-    for (const h of list) { const on = !!(((await kv.get('diet.hab.' + d).catch(() => null)) || {})[h.id]); let streak = 0; for (let i = on ? 0 : 1; i < 90; i++) { const day = (await kv.get('diet.hab.' + addDays(d, -i)).catch(() => null)) || {}; if (!day[h.id]) break; streak++; } out.push({ id: h.id, name: h.name, on, streak }); }
+    const H = await engine.habits.get(), log = H.log || {}, out = [];
+    for (const h of H.list || []) { const on = !!(log[d] || {})[h.id]; let streak = 0; for (let i = on ? 0 : 1; i < 90; i++) { if (!(log[addDays(d, -i)] || {})[h.id]) break; streak++; } out.push({ id: h.id, name: h.name, on, streak }); }
     return out;
   }
-  const pinned = async () => { const id = kv ? await kv.get('diet.pin').catch(() => null) : null; return id ? food(id) || null : null; };
+  const pinned = async () => { const id = await engine.pin.get(); return id ? food(id) || null : null; };
   async function load() {
     const d = date(); if (d >= today()) await engine.diary.seedPlan(d);
     const { me, S } = await engine.diary.state(); m.S = S; m.me = me;
@@ -37,7 +37,8 @@ export function createModel({ engine, today, kv, grocery, ports = {}, services =
     const start = mondayOf(d), week = []; for (let i = 0; i < 7; i++) { const wd = addDays(start, i); week.push({ date: wd, off: m.off + (i - ((weekday(d) + 6) % 7)), k: wd <= today() ? Math.round((await engine.diary.totals(wd)).calories) : 0, future: wd > today(), day: ['M', 'T', 'W', 'T', 'F', 'S', 'S'][i], num: +wd.slice(8) }); }
     const habits = await loadHabits(d);
     const eatenCt = rows.filter((r) => r.status === 'eaten').length + extras.length;
-    m.v = { date: d, off: m.off, rows: open.concat(eaten), planned: sorted.filter((r) => r.status === 'planned'), t, goals: goals.goals, hasTargets: !!targets, targets, totals: t, left: goals.goals.calories - t.calories, next: sorted.find((r) => r.status === 'planned') || null,
+    const ov = kv && d === today() ? await kv.get('diet.trainday.' + d).catch(() => null) : null; if (ov && !ov.no) { goals.goals = { ...goals.goals, protein: ov.protein, calories: ov.kcal }; }
+    m.v = { trainNote: ov && !ov.no ? ov.note : '', trainOff: !!(ov && ov.no), date: d, off: m.off, rows: open.concat(eaten), planned: sorted.filter((r) => r.status === 'planned'), t, goals: goals.goals, hasTargets: !!targets, targets, totals: t, left: goals.goals.calories - t.calories, next: sorted.find((r) => r.status === 'planned') || null,
       ref: REF, week, weekStart: start, groc, lows, needed, onList, habits, hab: habits.map((h) => h.on), eatenCt, count: rows.length + extras.length, streak: await engine.diary.streak(), mode: await engine.setup.mode(), allergensAnswered: hasAnswered(m.allergies), isToday: m.off === 0 };
     return m.v;
   }
@@ -70,8 +71,8 @@ export function createModel({ engine, today, kv, grocery, ports = {}, services =
     optionsOf(id) { const r = row(id), ch = choices(m.S, r.meal), g = Object.values(ch.groups)[0] || []; return g.map((x) => ({ id: x.id, name: x.name, n: add(ch.fixed.concat([x]).map((y) => recipeServingN(m.S, y, m.me))) })); },
     // the one food the person pinned for a one-tap log from Today (a protein shake, a coffee, a fruit...)
     async whey() { const f = await pinned(); if (!f) return { msg: 'Pin a food in Log food first.' }; return act.logFood(f.id, f.defaultQty || f.basis, { label: f.name }); },
-    async pin(foodId) { if (kv) await kv.set('diet.pin', foodId); const f = food(foodId); return { msg: f ? f.name + ' pinned to Today' : '' }; },
-    async unpin() { if (kv) await kv.set('diet.pin', null); return { msg: 'Pin removed' }; },
+    async pin(foodId) { await engine.pin.set(foodId); const f = food(foodId); return { msg: f ? f.name + ' pinned to Today' : '' }; },
+    async unpin() { await engine.pin.set(null); return { msg: 'Pin removed' }; },
     async logAll() { const n = m.v.planned.length; if (!n) return null; const k = m.v.planned.reduce((s, r) => s + r.kcal, 0), fs = m.v.planned.flatMap((r) => itemsOfEntry(r.id).map((i) => i.f)); return guard(fs, async () => { const res = await engine.diary.logFullDay(m.v.date); return out(`Logged ${n} planned meal${n > 1 ? 's' : ''} · ${k} kcal${lowNote(res)}`, res); }); },
     async copyDay() { const res = await engine.diary.copyDay(m.v.date); return res.changed ? out(`Copied ${res.count} meal${res.count > 1 ? 's' : ''} from the day before`, res) : { msg: 'Nothing new to copy from the day before' }; },
     async planDay() { const res = await engine.diary.planDay(m.v.date); return res.changed ? out(`Plan set for ${m.v.date}`, res) : { msg: 'The plan is already there' }; },
@@ -103,9 +104,9 @@ export function createModel({ engine, today, kv, grocery, ports = {}, services =
     async editItems(id, rows, label) { const res = await engine.diary.editAmounts(id, rows); return res.changed ? out(label || '', res) : null; },
     // add foods to a meal that is already on the list (log with Lunch, add a food)
     mergeInto,
-    async habit(id) { const d = m.v.date, h = m.v.habits.find((x) => x.id === id); if (!h || !kv) return null; const on = !h.on, k = 'diet.hab.' + d, cur = (await kv.get(k).catch(() => null)) || {}; if (on) cur[id] = true; else delete cur[id]; await kv.set(k, cur); return on ? { msg: h.name + ' · done' } : null; },
-    async addHabit(nm) { const t = String(nm || '').trim().slice(0, 60); if (!t || !kv) return null; const list = (await kv.get('diet.hab.list').catch(() => null)) || []; if (list.some((x) => x.name.toLowerCase() === t.toLowerCase())) return { msg: 'You already have that habit' }; list.push({ id: 'h' + Date.now().toString(36) + list.length, name: t }); await kv.set('diet.hab.list', list); return { msg: t + ' added' }; },
-    async removeHabit(id) { if (!kv) return null; const list = (await kv.get('diet.hab.list').catch(() => null)) || []; await kv.set('diet.hab.list', list.filter((x) => x.id !== id)); return { msg: 'Habit removed', action: { label: 'Undo', run: async () => { await kv.set('diet.hab.list', list); } } }; },
+    async habit(id) { const d = m.v.date, h = m.v.habits.find((x) => x.id === id); if (!h) return null; const on = !h.on, H = await engine.habits.get(), log = { ...(H.log || {}) }; const day = { ...(log[d] || {}) }; if (on) day[id] = true; else delete day[id]; log[d] = day; await engine.habits.set({ list: H.list, log }); return on ? { msg: h.name + ' · done' } : null; },
+    async addHabit(nm) { const t = String(nm || '').trim().slice(0, 60); if (!t) return null; const H = await engine.habits.get(), list = (H.list || []).slice(); if (list.some((x) => x.name.toLowerCase() === t.toLowerCase())) return { msg: 'You already have that habit' }; list.push({ id: 'h' + Date.now().toString(36) + list.length, name: t }); await engine.habits.set({ list, log: H.log }); return { msg: t + ' added' }; },
+    async removeHabit(id) { const H = await engine.habits.get(); await engine.habits.set({ list: (H.list || []).filter((x) => x.id !== id), log: H.log }); return { msg: 'Habit removed', action: { label: 'Undo', run: async () => { const c = await engine.habits.get(); await engine.habits.set({ list: H.list, log: c.log }); } } }; },
     async undoWith(res) { if (res && res.undo) await engine.diary.revert(res.undo); },
   };
   async function mergeInto(targetId, adds, o = {}) {

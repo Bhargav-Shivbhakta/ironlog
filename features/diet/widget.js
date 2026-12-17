@@ -16,22 +16,28 @@ import { openSetup } from './setup.js';
 import { REF, TAGS } from './ref.js';
 import { esc } from './html.js';
 import { keyInfo } from './sheets-log.js';
+import * as SA from './sheets-app.js';
+import { appActions } from './actions-app.js';
 
 const SHEETS = { day: SD.day, meal: SD.meal, week: SD.week, habits: SD.habits, menu: SD.menu, log: SL.log, check: SL.check, pantry: SP.pantry, low: SP.low, plan: SP.plan, weekly: SP.weekly, settings: SP.settings, insights: insightsSheet,
-  allergies: (m, D) => allergySheet(D.al) };
-const DETENT = { day: 'large', log: 'large', plan: 'large', insights: 'large', week: 'large', allergies: 'large' };
+  allergies: (m, D) => allergySheet(D.al),
+  library: SA.library, recipes: SA.recipes, recipe: SA.recipe, foods: SA.foods, food: SA.food, slots: SA.slots, history: SA.history, progress: SA.progress, goals: SA.goals, cook: SA.cook, programme: SA.programme, backup: SA.backup };
+const DETENT = { recipes: 'large', foods: 'large', history: 'large', cook: 'large', day: 'large', log: 'large', plan: 'large', insights: 'large', week: 'large', allergies: 'large' };
 const uniq = (a) => [...new Set(a)];
 
 // deps: {model, registry, engine, today, look?, services, kv, onOpen?: () => void, prefill?: {heightCm, weightKg}, ports?: {grocery, schedule, ai}}
 export function installDiet({ model: m, registry, engine, today, look = () => document.documentElement.dataset.look || 'precision', services, kv, onOpen, prefill, ports = {} }) {
-  let handle = null, name = null, D = { log: { tab: 'recent', mode: 'log', slot: 'Extra' }, plate: [], port: 1, tags: [], noteText: '' }, loading = null, setupH = null;
+  let handle = null, name = null, D = { log: { tab: 'recent', mode: 'log', slot: 'Extra' }, plate: [], port: 1, tags: [], noteText: '', app: {} }, loading = null, setupH = null;
   const autos = createAutomations({ kv, today, ports: { grocery: ports.grocery, schedule: ports.schedule, ai: ports.ai } });
   const ensure = () => (m.v ? Promise.resolve() : (loading = loading || reload()));
   async function decorate() {
     const v = m.v; v.ref = REF; const w = await m.pinned(); v.hasWhey = !!w; v.pinName = w ? w.name : ''; v.wheyP = w ? Math.round(w.protein * (w.defaultQty || w.basis) / w.basis) : 0;
     const pace = v.hasTargets ? await engine.pace.today().catch(() => null) : null; v.fasterLine = pace && pace.card ? pace.card.text || pace.card.line || '' : '';
+    v.trainProposal = ''; if (v.isToday && v.hasTargets && !v.trainNote && !v.trainOff) { const en = await engine.energy.forDate(v.date).catch(() => null);
+      if (en && en.workouts > 0) { const a = await autos.run('AUT-040', { targets: v.targets, trainingDay: true, goal: v.targets.goal }).catch(() => null); if (a && a.applied) await trainSet(a.result); else if (a && a.proposal) v.trainProposal = a.proposal.label; } }
     v.openProposal = v.hasTargets ? await engine.weekly.open().catch(() => null) : null;
   }
+  async function trainSet(r) { if (kv && r) { await kv.set('diet.trainday.' + m.v.date, { protein: r.protein, kcal: r.kcal, note: r.note }); m.v.trainNote = r.note; m.v.goals = { ...m.v.goals, protein: r.protein, calories: r.kcal }; } }
   async function reload() { await m.load(); await decorate(); }
   registry.register({ type: 'diet', app: 'diet', title: 'Diet', icon: 'apple', async load(size) { await ensure(); return { body: widgetBody(m.v, size, look()), tools: headTools(m.v, size) }; } });
 
@@ -49,15 +55,9 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   const say = (r) => { if (!r || !r.msg) return;
     const show = () => { toast({ message: r.msg, action: r.action || null }); placeToast(); };
     const t0 = performance.now(), wait = () => ((document.querySelector('.sheet.is-leaving') || performance.now() - closedAt < 600) && performance.now() - t0 < 900 ? requestAnimationFrame(wait) : show()); wait(); };
-  async function autos31(r) {
-    const low = r && r.res && r.res.stock && r.res.stock.low; if (!low || !low.length || !ports.grocery) return;
-    const a = await autos.run('AUT-031', { low });
-    if (a && a.applied) say({ msg: a.label, action: { label: 'Undo', run: async () => { await autos.undo('AUT-031'); await refresh(); } } });
-    else if (a && a.proposal) say({ msg: a.proposal.label + '?', action: { label: 'Add', run: async () => { const x = await autos.accept('AUT-031'); await refresh(); say({ msg: x.label, action: { label: 'Undo', run: async () => { await autos.undo('AUT-031'); await refresh(); } } }); } } });
-  }
   const done = async (r) => {
     if (!r) return; if (r.sheet) { if (r.sheet === 'check') D.check = r.arg; await show(r.sheet, r.arg); return; }
-    if (r.close) closeSheet(); await refresh(); say(r); autos31(r);
+    if (r.close) closeSheet(); await refresh(); say(r);
   };
 
   // ---------- sheets ----------
@@ -74,7 +74,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     if (n === 'settings') { D.settings = await services.settings(); D.autos = await autos.list(); }
     if (n === 'allergies') D.al = JSON.parse(JSON.stringify(m.allergies));
     if (n === 'insights') { const data = await insightData(engine, today(), m.v); D.cards = buildCards(data, today()); D.needs = needsOf(data, today()); D.open = D.open || new Set(); }
-    D.pinned = await m.pinned();
+    await AP.prep(n); D.pinned = await m.pinned();
     D.svc = { photo: await services.flag('photo'), voice: await services.flag('voice'), plan: await services.flag('plan'), search: await services.flag('search'), barcode: await services.flag('barcode') };
     D.aiOn = D.svc.plan; D.canSpeak = typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   }
@@ -125,6 +125,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   const closeSheet = () => { if (!handle) return; closedAt = performance.now(); const h = handle; handle = null; name = null; h.close(true); };
   const ctx = { m, D, services, engine, done: (r) => done(r), reload: () => refresh(), redraw: () => draw(), region, close: closeSheet, say };
   const LG = logActions(ctx);
+  const AP = appActions({ m, D, engine, services, kv, ports, today, show: (n, a) => show(n, a), reload: () => reload(), redraw: () => draw(), say, root: () => (handle && handle.body) || null, name: () => name, render: () => SHEETS[name](m, D).b });
 
   // ---------- actions ----------
   const nextQ = (it, d) => SL.stepFood(it.f, it.qty, +d);
@@ -161,11 +162,9 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     'p.open': (pid) => { D.pantryOpen = D.pantryOpen === pid ? null : pid; draw(); },
     'p.amt': async (a) => { const [pid, d] = a.split('|'); await m.stockAdd(pid, +d); await refresh(); },
     'p.full': async (pid) => { const p = await m.restock(pid); await refresh(); say({ msg: p.name + ' restocked' }); },
-    'p.tolist': async () => { const a = await autos.run('AUT-033', { plan: D.plan.plan }); const l = groceryLines(D.plan.plan, ports.grocery ? await ports.grocery.listed() : []);
-      if (!ports.grocery) return say({ msg: 'Grocery is not connected here.' }); const r = a && a.applied ? a : await (async () => { const t = await ports.grocery.addLines(l); return { label: `${l.length} items added to your list`, token: t }; })();
-      await refresh(); say({ msg: r.label, action: { label: 'Undo', run: async () => { if (a && a.applied) await autos.undo('AUT-033'); else await ports.grocery.removeLines(r.token); await refresh(); } } }); },
-    'p.use': async () => { const P = D.plan.plan, picks = []; P.days.forEach((d) => d.slots.forEach((s) => { if (!s.empty) picks.push({ date: d.date, mealId: s.mealId, recipeIds: [s.recipeId] }); })); const res = await engine.diary.applyPlan(picks); closeSheet(); await refresh(); say({ msg: `Plan set for ${res.count} meals`, action: res.undo ? { label: 'Undo', run: async () => { await engine.diary.revert(res.undo); await refresh(); } } : null });
-      const a = await autos.run('AUT-033', { plan: P }); if (a && a.proposal) say({ msg: a.proposal.label + '?', action: { label: 'Add', run: async () => { const x = await autos.accept('AUT-033'); say({ msg: x.label, action: { label: 'Undo', run: async () => { await autos.undo('AUT-033'); } } }); } } }); },
+    'p.tolist': async () => { if (!ports.grocery) return say({ msg: 'Grocery is not connected here.' }); const l = groceryLines(D.plan.plan, await ports.grocery.listed()), t = await ports.grocery.addLines(l);
+      await refresh(); say({ msg: `${l.length} items added to your list`, action: { label: 'Undo', run: async () => { await ports.grocery.removeLines(t); await refresh(); } } }); },
+    'p.use': async () => { const P = D.plan.plan, picks = []; P.days.forEach((d) => d.slots.forEach((s) => { if (!s.empty) picks.push({ date: d.date, mealId: s.mealId, recipeIds: [s.recipeId] }); })); const res = await engine.diary.applyPlan(picks); closeSheet(); await refresh(); say({ msg: `Plan set for ${res.count} meals`, action: res.undo ? { label: 'Undo', run: async () => { await engine.diary.revert(res.undo); await refresh(); } } : null }); },
     'r.tick': (pid) => { D.ticks[pid] = !D.ticks[pid]; draw(); }, 'r.dest': (v) => { D.dest = v; draw(); },
     'r.add': async () => { const sel = m.v.lows.filter((p) => !p.listed && D.ticks[p.pid]); closeSheet(); let msg;
       if (D.dest === 'todo') { for (const p of sel) await m.todoAdd({ title: 'Buy ' + p.name.toLowerCase(), due: today() }); msg = `${sel.length} added to To-Do`; } else { const a = await m.addToList(sel.map((p) => p.pid)); msg = `${a.length} added to your list`; }
@@ -182,9 +181,11 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     'al.none': async () => { D.al = setNone(D.al, !D.al.none); await saveAl(); }, 'al.done': async () => { closeSheet(); await refresh(); },
     'su.why': (k) => { const c = why(k, {}); if (c) { closeSheet(); show('settings'); } },
     // insights
+    'train.use': async () => { const x = await autos.accept('AUT-040'); await trainSet(x && x.result); await refresh(); say({ msg: (x && x.label) || 'Done', action: { label: 'Undo', run: async () => { await autos.undo('AUT-040'); if (kv) await kv.set('diet.trainday.' + m.v.date, null); await refresh(); } } }); },
+    'train.no': async () => { autos.dismiss('AUT-040'); if (kv) await kv.set('diet.trainday.' + m.v.date, { no: true }); await refresh(); },
     'ins.why': (id) => { D.open.has(id) ? D.open.delete(id) : D.open.add(id); draw(); },
-    'ins.do': (a) => { const [id] = a.split('|'); if (id === 'diet.planMeals') return show('plan'); if (id === 'diet.logMeal') return show('log'); },
-    ...LG.A,
+    'ins.do': (a) => { const [id] = a.split('|'); if (id === 'diet.planMeals') return show('plan'); if (id === 'diet.logMeal' || id === 'diet.addProteinSnack') return show('log'); if (id === 'diet.openMeals') return show('day'); },
+    ...LG.A, ...AP.A,
     'l.new': (mode) => { LG.A['l.new'](mode); if ((mode === 'photo' || mode === 'label') && D.svc && D.svc.photo) { const f = handle && handle.el.querySelector('[data-file]'); if (f) f.click(); } },
     'plan.budget': () => {},
   };
@@ -199,11 +200,11 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   }, true);
   // a row that is a div with role=button also opens on Enter and Space
   document.addEventListener('keydown', (e) => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('div.row[data-act^="d."]')) { e.preventDefault(); t.click(); } });
-  function onInput(e) { const t = e.target; if (t.matches('[data-lq]')) LG.input.lq(t); else if (t.matches('[data-code]')) LG.input.code(t); else if (t.matches('[data-aiq]')) LG.input.aiq(t); else if (t.matches('[data-voice]')) LG.input.voice(t); else if (t.matches('[data-hname]')) D.hname = t.value; else if (t.matches('[data-pname]')) LG.input.pname(t); else if (t.matches('[data-note]')) { LG.input.note(t); clearTimeout(onInput.t); onInput.t = setTimeout(() => m.act.note(D.meal.id, D.tags, D.noteText), 400); } else if (t.matches('[data-pbudget]')) { const R = D.range, val = +t.value; D.budget = val >= R.max ? null : val; const out = handle.el.querySelector('[data-out="bud"]'); if (out) out.textContent = D.budget == null ? 'No limit' : '$' + D.budget; clearTimeout(onInput.p); onInput.p = setTimeout(async () => { await planPrep({ keep: true, budget: D.budget }); draw(); }, 200); } }
+  function onInput(e) { const t = e.target; if (t.matches('[data-ap="rq"],[data-ap="fq"]')) AP.input(t); else if (t.matches('[data-lq]')) LG.input.lq(t); else if (t.matches('[data-code]')) LG.input.code(t); else if (t.matches('[data-aiq]')) LG.input.aiq(t); else if (t.matches('[data-voice]')) LG.input.voice(t); else if (t.matches('[data-hname]')) D.hname = t.value; else if (t.matches('[data-pname]')) LG.input.pname(t); else if (t.matches('[data-note]')) { LG.input.note(t); clearTimeout(onInput.t); onInput.t = setTimeout(() => m.act.note(D.meal.id, D.tags, D.noteText), 400); } else if (t.matches('[data-pbudget]')) { const R = D.range, val = +t.value; D.budget = val >= R.max ? null : val; const out = handle.el.querySelector('[data-out="bud"]'); if (out) out.textContent = D.budget == null ? 'No limit' : '$' + D.budget; clearTimeout(onInput.p); onInput.p = setTimeout(async () => { await planPrep({ keep: true, budget: D.budget }); draw(); }, 200); } }
   // Enter in a field runs its lookup (no extra tap); photo and label open the camera or file chooser straight away
   document.addEventListener('keydown', (e) => { const t = e.target; if (e.key !== 'Enter' || !handle || !t.matches || !handle.el.contains(t)) return;
     const a = t.matches('[data-code]') ? 'l.lookup' : t.matches('[data-aiq]') ? 'l.dish' : t.matches('[data-voice]') ? 'l.say' : null; if (a) { e.preventDefault(); act[a](''); } });
-  function onChange(e) { const t = e.target; if (t.matches('[data-file]')) LG.file(t); else if (t.matches('[data-act="d.s.svc|photo"],[data-act^="d.s.svc"]')) { /* routed by the click handler */ } }
+  function onChange(e) { const t = e.target; if (t.matches('[data-ap-file]')) AP.file(t); else if (t.matches('[data-file]')) LG.file(t); else if (t.matches('[data-act="d.s.svc|photo"],[data-act^="d.s.svc"]')) { /* routed by the click handler */ } }
   function onSubmit(e) { const f = e.target; if (f.matches('[data-form="num"]')) { e.preventDefault(); LG.submitNum(f); } }
   // the numbers form submits on Enter too
   document.addEventListener('submit', (e) => { if (e.target.matches && e.target.matches('[data-form="num"]') && handle && handle.el.contains(e.target)) { e.preventDefault(); LG.submitNum(e.target); } }, true);

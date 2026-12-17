@@ -12,6 +12,13 @@ const VIEWS = [
   ['widget', []], ['day', [`.widget[data-type="diet"] ${q('d.sheet|day')}`]], ['meal', [`.widget[data-type="diet"] .dw-mrow .t`]], ['week', via('week')], ['habits', via('habits')], ['pantry', via('pantry')], ['plan', via('plan')], ['weekly', via('weekly')], ['settings', via('settings')], ['insights', via('insights')],
   ['log', [`.widget[data-type="diet"] ${q('d.sheet|log')}`]], ['log-numbers', [`.widget[data-type="diet"] ${q('d.sheet|log')}`, sh + q('d.l.tab|num')]], ['log-open', [`.widget[data-type="diet"] ${q('d.sheet|log')}`, sh + '[data-act^="d.l.open|f:"]']],
   ['allergy-check', [`.widget[data-type="diet"] ${q('d.sheet|log')}`, '@fill:[data-lq]:peanut', sh + '[data-act^="d.l.log|f:"]']], ['new-food', [`.widget[data-type="diet"] ${q('d.sheet|log')}`, sh + q('d.l.new|scan')]], ['allergies', [...via('settings'), sh + q('d.sheet|allergies')]],
+  ...[['library'], ['recipes', 'd.sheet|recipes'], ['foods', 'd.sheet|foods'], ['slots', 'd.sheet|slots'], ['history', 'd.sheet|history'], ['progress', 'd.sheet|progress'], ['goals', 'd.sheet|goals'], ['cook', 'd.sheet|cook'], ['programme', 'd.sheet|programme'], ['backup', 'd.sheet|backup']].map(([n, a]) => ['app-' + n, a ? [...via('library'), sh + q(a)] : via('library')]),
+  ['app-recipe-new', [...via('library'), sh + q('d.sheet|recipes'), sh + q('d.a.recipe|'), '@fill:[data-ap="rec.name"]:Chili', sh + '[data-act^="d.a.ri.add|"]', sh + q('d.a.pot')]],
+  ['app-recipe-edit', [...via('library'), sh + q('d.sheet|recipes'), sh + '[data-act^="d.a.recipe|r-"]']],
+  ['app-food-new', [...via('library'), sh + q('d.sheet|foods'), sh + q('d.a.food|'), sh + q('d.a.al|allergens|milk')]],
+  ['app-slot', [...via('library'), sh + q('d.sheet|slots'), sh + q('d.a.slot|')]],
+  ['app-cook-result', [...via('library'), sh + q('d.sheet|cook'), sh + q('d.a.cg.new'), '@fill:[data-ap="cook.guest.name"]:Sam', sh + q('d.a.cg|peanuts'), sh + q('d.a.cg.save'), sh + q('d.a.cgo'), sh + '[data-act^="d.a.cr|"]']],
+  ['app-programme-new', [...via('library'), sh + q('d.sheet|programme'), sh + q('d.a.pgnew')]],
   ['low', [`.widget[data-type="diet"] .dw-pan ${q('d.sheet|low')}`]],
 ];
 const overflow = () => { const out = []; const root = document.querySelector('.sheet-body') || document.body;

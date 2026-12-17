@@ -9,19 +9,12 @@ function ports() {
   return { g, s, ports: { grocery: { listed: async () => g.items, addLines: async (l) => { g.items.push(...l.map((x) => x.name)); g.added.push(l); return l.map((x) => x.name); }, removeLines: async (t) => { g.items = g.items.filter((x) => !t.includes(x)); g.removed.push(t); } },
     schedule: { tick: async (b) => { s.ticks.push(b); return 'tk1'; }, untick: async (t) => { s.unticks.push(t); } } } };
 }
-test('five automations, three modes, defaults: Schedule tick Do it, the two Grocery ones Ask me, AI plan Off, workout-day Ask me', async () => {
+test('three automations here (the Grocery ones run at shell level), three modes, defaults: Schedule tick Do it, AI plan Off, workout-day Ask me', async () => {
   const { ports: p } = ports(), a = createAutomations({ kv: memoryKv(), ports: p, today: () => '2026-12-17' });
-  assert.deepEqual(MODES, ['do', 'ask', 'off']); assert.equal(AUTOMATIONS.length, 5);
-  assert.deepEqual((await a.list()).map((x) => x.mode), ['do', 'ask', 'ask', 'off', 'ask']);
+  assert.deepEqual(MODES, ['do', 'ask', 'off']); assert.equal(AUTOMATIONS.length, 3);
+  assert.deepEqual((await a.list()).map((x) => x.mode), ['do', 'off', 'ask']);
   assert.equal((await a.list()).find((x) => x.id === 'AUT-034').paidStub, true, 'AI plan is a paid stub until the AI door exists');
-  assert.equal(await a.setMode('AUT-031', 'bogus'), false);
-});
-test('Ask me: low stock waits for a tap, adds only what is not listed, and one Undo removes exactly those lines', async () => {
-  const { g, ports: p } = ports(), a = createAutomations({ kv: memoryKv(), ports: p });
-  const r = await a.run('AUT-031', { low: [{ name: 'Tofu' }, { name: 'Milk' }] });
-  assert.equal(r.proposal.lines.length, 1); assert.equal(g.added.length, 0, 'nothing happens before accept');
-  await a.accept('AUT-031'); assert.deepEqual(g.items, ['milk', 'Tofu']);
-  assert.equal(await a.undo('AUT-031'), true); assert.deepEqual(g.items, ['milk']); assert.equal(await a.undo('AUT-031'), false, 'only one undo');
+  assert.equal(await a.setMode('AUT-002', 'bogus'), false);
 });
 test('Do it runs at once; Off does nothing; the mode is remembered on the device', async () => {
   const { s, ports: p } = ports(), kv = memoryKv(), a = createAutomations({ kv, ports: p });
@@ -31,14 +24,8 @@ test('Do it runs at once; Off does nothing; the mode is remembered on the device
   assert.equal(await createAutomations({ kv, ports: p }).modeOf('AUT-002'), 'off', 'a new session reads the saved mode');
 });
 test('a missing port means nothing to propose, not an error', async () => {
-  const a = createAutomations({ kv: memoryKv(), ports: {} }); assert.equal(await a.run('AUT-031', { low: [{ name: 'Tofu' }] }), null); assert.equal(await a.run('AUT-002', { blockId: 'b' }), null);
+  const a = createAutomations({ kv: memoryKv(), ports: {} }); assert.equal(await a.run('AUT-002', { blockId: 'b1', slot: 'Lunch', status: 'eaten', date: '2026-12-17' }), null); assert.equal(await a.run('AUT-002', { blockId: 'b' }), null);
   assert.equal((await a.list()).every((x) => x.id === 'AUT-034' || x.id === 'AUT-040' || !x.available), true);
-});
-test('plan to Grocery list (AUT-033): ingredients minus what is already listed', async () => {
-  const { g, ports: p } = ports(), a = createAutomations({ kv: memoryKv(), ports: p });
-  const plan = { shopping: [{ foodId: 'a', name: 'Rice', qty: 500, unit: 'g' }, { foodId: 'b', name: 'milk', qty: 1, unit: 'l' }] };
-  const r = await a.run('AUT-033', { plan }); assert.equal(r.proposal.lines.length, 1); assert.equal(r.proposal.lines[0].name, 'Rice');
-  await a.accept('AUT-033'); assert.ok(g.items.includes('Rice'));
 });
 test('workout day (AUT-040): protein goes up inside the rule; calories go up only for Keep and Gain, never for Lose', () => {
   const t = { kcal: 2161, protein: 112 };

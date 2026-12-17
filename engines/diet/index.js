@@ -20,3 +20,5 @@ export * from './meal-plan.js';
 export { recents, savedMeals } from './recents.js';
 export { revertOps } from './engine-undo.js';
 export * from './automations.js';
+export { cookTogether, checkRecipe, portionsFor, shoppingFor } from './cook.js';
+export * as programme from './programme.js';
