@@ -37,3 +37,9 @@ Recorded from the CEO's messages. These are requirements, not ideas to weigh. Ea
 - Each paid item gets a quote and a switch in the code, so turning it on later is configuration, not a rebuild.
 - The personal app for the two owners keeps running on the current setup until the switch-over.
 - Target stays 10 for every app.
+
+## Security and how we earn (CEO, 2026-12-17)
+- Home Hub must be as secure as any app in the world.
+- We earn from subscriptions only: no ads, and no selling or sharing of anyone's data.
+- A downloaded or modified copy (for example an Android APK from outside the store) must not unlock paid features. Paid features work only for a paid subscription bought through a proper channel (web checkout, App Store, Google Play), checked on our server every time.
+- A copy that is not genuine falls back to the free apps and shows how to get the real one. It never harms the device or the person's data.
