@@ -17,6 +17,8 @@ import { makeActs2 } from './acts2.js';
 import { makeActs3 } from './acts3.js';
 import { installKeys } from './keys.js';
 import { installDrag } from './drag.js';
+import { installGridMove } from './gridmove.js';
+import { saveScroll, restoreScroll } from './grid.js';
 import { addDays } from '../../engines/time/civil.js';
 import { t } from '../../engines/calendar/strings.js';
 
@@ -40,7 +42,7 @@ export function installCalendar(deps) {
     const my = ++seq; await ensure(); const v = await build(); if (my !== seq) return;
     for (const el of document.querySelectorAll('.widget[data-type="calendar"]')) {
       if (el.dataset.state === 'loading') continue; const body = el.querySelector('.widget-body'), size = el.dataset.size;
-      if (body && !(body.contains(document.activeElement) && document.activeElement.matches('input,textarea'))) body.innerHTML = CAL[size](v);
+      if (body && !(body.contains(document.activeElement) && document.activeElement.matches('input,textarea'))) { const sv = saveScroll(body), fid = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.tgid; body.innerHTML = CAL[size](v); restoreScroll(body, v, sv); if (fid) { const el = body.querySelector(`.tg-b[data-tgid="${CSS.escape(fid)}"]`); if (el) el.focus({ preventScroll: true }); } }
       const c = el.querySelector('.widget-head .cnt'); if (c) c.textContent = meta(v); const tl = el.querySelector('.wtools'); if (tl) tl.innerHTML = toolsFor(v, size);
     }
     fit(); if (o.sheet !== false) redrawSheet(v);
@@ -76,7 +78,7 @@ export function installCalendar(deps) {
   function redrawSheet(v) {
     if (!handle || !handle.el.isConnected || !S) return; const ae = document.activeElement, inSheet = handle.el.contains(ae);
     if (inSheet && ae.matches('input[data-in],textarea[data-in]')) return;
-    const c = draw(v), body = handle.body, y = body.scrollTop, fa = inSheet && ae.dataset && ae.dataset.act; setHead(handle.el.querySelector('h3'), c); body.innerHTML = c.b; body.scrollTop = y; footer(c);
+    const c = draw(v), body = handle.body, y = body.scrollTop, fa = inSheet && ae.dataset && ae.dataset.act; setHead(handle.el.querySelector('h3'), c); const sv = saveScroll(body); body.innerHTML = c.b; body.scrollTop = y; restoreScroll(body, v, sv); footer(c);
     if (fa) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
   }
   ctx.redraw = () => redrawSheet(V); ctx.sheet = () => S; ctx.setSheet = (s) => { S = s; };
@@ -97,7 +99,7 @@ export function installCalendar(deps) {
   document.addEventListener('submit', (e) => { const f = e.target.closest && e.target.closest('[data-form^="cal."]'); if (f && !f.closest('.sheet')) onForm(e); }, true);
   document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('.widget') && e.target.dataset.in && e.target.dataset.in.startsWith('cal.')) onForm(e); }, true);
   document.addEventListener('change', (e) => { if (e.target.closest && !e.target.closest('.sheet-body') && e.target.dataset && e.target.dataset.chg && e.target.dataset.chg.startsWith('cal.')) onForm(e); }, true);
-  installKeys(ctx); installDrag(ctx);
+  installKeys(ctx); installDrag(ctx); installGridMove(ctx);
   const timer = setInterval(async () => { if (typeof document !== 'undefined' && document.hidden) return; try { if (loadedFor !== today()) { await ensure(); await refresh(); } } catch { /* next tick */ } }, 30000);
   return { refresh, show: ctx.show, open: ctx.show, acts: Object.keys(acts), engine, ctx, dispose() { clearInterval(timer); } };
 }

@@ -17,7 +17,7 @@ const flat = (L) => Object.fromEntries(Object.entries(L).filter(([k]) => !['outs
 export function createCalendar(d) {
   const { store, bus } = d, today = d.today, nowMin = d.nowMin || (() => 0), nowMs = d.nowMs || Date.now, me = () => (typeof d.me === 'function' ? d.me() : d.me), ports = d.ports || {}, kv = d.kv || null;
   const people = d.people || (() => []), partnerId = d.partnerId || (() => null), emit = (t, x) => { try { return bus && bus.emit(t, x); } catch { return null; } }, tz = () => (typeof d.tz === 'function' ? d.tz() : d.tz) || 'UTC';
-  const S = { events: [], occasions: [], cats: [], settings: mergeSettings(null), loaded: false, partner: [], bin: [] }, c = { S, store, bus, d, today, nowMin, nowMs, me, ports, kv, people, partnerId, emit, tz };
+  const S = { events: [], occasions: [], cats: [], settings: mergeSettings(null), loaded: false, partner: [], bin: [] }, c = { S, store, tryQ: (...a) => tryQ(...a), bus, d, today, nowMin, nowMs, me, ports, kv, people, partnerId, emit, tz };
   const live = () => S.events.filter((e) => !e.deleted), byId = (id) => S.events.find((e) => e.id === id) || S.partner.find((e) => e.id === id) || null;
   const ref = (e) => ({ kind: 'events', id: e.id, owner: e.owner === undefined ? undefined : e.owner });
   Object.assign(c, { live, byId, ref });
@@ -25,10 +25,12 @@ export function createCalendar(d) {
   const tryQ = async (kind, where, o) => { try { return await store.query(kind, where, o); } catch (e) { if (['failed-precondition', 'permission-denied'].includes(e.code)) return []; throw e; } };
   async function load() {
     const gone = [['deleted', '==', true]], cutoff = nowMs() - RULES.binDays * 86400000;
-    const [mine, hh, ob, oc, set, b1, b2] = await Promise.all([tryQ('events', []), tryQ('events', [], { owner: null }), tryQ('occasions', []), tryQ('occasionCategories', []), store.get({ kind: 'settings', id: 'calendar' }).catch(() => null), tryQ('events', gone, { includeDeleted: true }), tryQ('events', gone, { owner: null, includeDeleted: true })]);
+    // only the recent and coming events and every repeating one are read on open; older days load when you page back to them (range)
+    S.since = addDays(today(), -RULES.loadDays); const win = (o) => Promise.all([tryQ('events', [['start.date', '>=', addDays(S.since, -30)]], o), tryQ('events', [['repeat.freq', '>=', '']], o)]).then(([a, b]) => { const seen = new Set(a.map((x) => x.id)); return a.concat(b.filter((x) => !seen.has(x.id))); });
+    const [mine, hh, ob, oc, set, b1, b2] = await Promise.all([win(undefined), win({ owner: null }), tryQ('occasions', []), tryQ('occasionCategories', []), store.get({ kind: 'settings', id: 'calendar' }).catch(() => null), tryQ('events', gone, { includeDeleted: true }), tryQ('events', gone, { owner: null, includeDeleted: true })]);
     S.events = [...mine, ...hh].map(normalize).filter(Boolean); S.bin = [...b1, ...b2].filter((r) => msOf(r.updatedAt) >= cutoff).map(normalize).filter(Boolean);
-    S.occasions = ob.filter((x) => !x.deleted); S.cats = oc.filter((x) => !x.deleted); S.settings = mergeSettings(set); S.loaded = true;
-    S.partner = partnerId() ? (await tryQ('events', [], { owner: partnerId() })).map(normalize).filter(Boolean) : [];
+    S.settings = mergeSettings(set); S.occasions = [...ob.filter((x) => !x.deleted).map((x) => ({ ...x, scope: 'home' })), ...(S.settings.personalDays || []).map((x) => ({ ...x, scope: 'me' }))]; S.cats = oc.filter((x) => !x.deleted); S.settings = mergeSettings(set); S.loaded = true;
+    S.partner = partnerId() ? (await win({ owner: partnerId() })).map(normalize).filter(Boolean) : [];
     return S;
   }
   const need = () => { if (!S.loaded) throw new Error('Calendar: call load() first'); return S; };
@@ -42,19 +44,19 @@ export function createCalendar(d) {
   const withDefaults = (draft) => { if (draft.alert === undefined && draft.alerts === undefined && S.settings.reminders.defaults !== false && !draft.allDay) { const k = DEFAULT_ALERT[draft.kind || 'event']; return { ...draft, alerts: k != null ? [k] : [] }; } return draft; };
   // draft -> a saved event. {ok, id, msg, undo} or {error, message}
   async function add(draft, o = {}) {
-    need(); const r = build(withDefaults(draft), { me: me(), tz: draft.tz || null }); if (r.error) return r;
+    need(); draft = await c.named(draft); const r = build(withDefaults(draft), { me: me(), tz: draft.tz || null }); if (r.error) return r;
     const shared = wantsHousehold(draft, o), data = { ...r.value, ...(shared ? { shared: true } : {}) }, rf = await store.create('events', data, shared ? { owner: null } : {}), rec = normalize({ id: rf.id, owner: shared ? null : me(), createdBy: me(), ...data });
-    S.events.push(rec); emit('event.saved', { ref: rf.id }); emit('agenda.changed', { dates: [rec.start.date] });
+    S.events.push(rec); const sh = await c.shareMilestone(rec); emit('event.saved', { ref: rf.id }); emit('agenda.changed', { dates: [rec.start.date] });
     const undo = async () => { await store.softDelete(ref(rec)); rec.deleted = true; S.events = S.events.filter((x) => x.id !== rec.id); emit('event.removed', { ref: rec.id }); emit('agenda.changed', { dates: [rec.start.date] }); };
-    return { ok: true, id: rec.id, event: rec, msg: 'Added ' + rec.title + ' \u00b7 ' + rec.start.date + (rec.start.time ? ', ' + rec.start.time : ''), undo };
+    return { ok: true, id: rec.id, event: rec, msg: 'Added ' + rec.title + ' \u00b7 ' + rec.start.date + (rec.start.time ? ', ' + rec.start.time : '') + (sh && sh.note ? ' \u00b7 ' + sh.note : ''), undo: async () => { await c.unshareMilestone(rec); await undo(); } };
   }
   // a draft edit of an existing event: fields from the sheet; invitees are told when it moves
   async function update(id, draft) {
-    need(); const e = byId(id); if (!e) return { error: 'gone', message: 'That event is gone.' }; if (e.source && e.source.readOnly) return { error: 'readonly', message: 'This event comes from another calendar and cannot be changed here. Turn on changes in settings first.' };
-    const r = build({ ...e.start, ...draft, date: draft.date || e.start.date, repeat: draft.repeat === undefined ? e.repeat : draft.repeat, invitees: draft.invitees === undefined ? e.invitees : draft.invitees, skip: e.skip, overrides: e.overrides, source: e.source }, { me: me(), tz: draft.tz || e.start.tz }); if (r.error) return r;
+    need(); draft = await c.named(draft); const e = byId(id); if (!e) return { error: 'gone', message: 'That event is gone.' }; if (e.source && e.source.readOnly) return { error: 'readonly', message: 'This event comes from another calendar and cannot be changed here. Turn on changes in settings first.' };
+    const r = build({ ...e.start, ...draft, date: draft.date || e.start.date, repeat: draft.repeat === undefined ? e.repeat : draft.repeat, invitees: draft.invitees === undefined ? e.invitees : draft.invitees, skip: e.skip, overrides: e.overrides, source: e.source, milestone: draft.milestone === undefined ? e.milestone : draft.milestone }, { me: me(), tz: draft.tz || e.start.tz }); if (r.error) return r; if (draft.milestone === null) r.value.milestone = null;
     const f = toFields(e, { ...e, ...r.value }); delete f.who; if (!Object.keys(f).length) return { ok: true, msg: 'No changes', undo: async () => {} };
-    const before = { ...e, start: e.start, end: e.end }, old = await put(e, f); const told = await c.tellMoved(before, e);
-    return { ok: true, id, event: e, msg: 'Saved ' + e.title + (told ? ' \u00b7 invitees told' : ''), undo: undoPut(e, old) };
+    const before = { ...e, start: e.start, end: e.end }, old = await put(e, f); const told = await c.tellMoved(before, e); const sh = f.milestone !== undefined ? await c.shareMilestone(e, before.milestone) : null;
+    return { ok: true, id, event: e, msg: 'Saved ' + e.title + (told ? ' \u00b7 invitees told' : '') + (sh && sh.note ? ' \u00b7 ' + sh.note : ''), undo: async () => { await undoPut(e, old)(); if (f.milestone !== undefined) await c.shareMilestone(e, e.milestone); } };
   }
   async function remove(id) { need(); const e = byId(id); if (!e) return null; if (e.source && e.source.readOnly) return { error: 'readonly', message: 'This event comes from another calendar. Hide it from the filter, or turn on changes to remove it there too.' }; await store.softDelete(ref(e)); e.deleted = true; S.bin.push(e); S.events = S.events.filter((x) => x.id !== id); emit('event.removed', { ref: id }); emit('agenda.changed', { dates: [e.start.date] }); const told = await c.tellCancelled(e); return { ok: true, msg: 'Deleted ' + e.title + (told ? ' \u00b7 invitees told' : ''), undo: async () => { await store.restore(ref(e)); e.deleted = false; S.bin = S.bin.filter((x) => x.id !== id); S.events.push(e); emit('agenda.changed', { dates: [e.start.date] }); } }; }
   // cancel one occurrence of a repeat (CR-74); invitees are told
@@ -65,10 +67,10 @@ export function createCalendar(d) {
     need(); const e = byId(id); if (!e) return null; if (e.source && e.source.readOnly) return { error: 'readonly', message: 'This event comes from another calendar and cannot be moved here.' };
     const cur = e.start, base = occ && e.repeat ? { date: occ, time: cur.time } : cur; let date = to.date || base.date, time = to.time !== undefined ? to.time : base.time;
     if (to.by === 'hour' && time) { const t = toMin(time) + 60; time = fromMin(t); if (t >= 1440) date = addDays(date, 1); } else if (to.by === 'day') date = addDays(date, 1); else if (to.by === 'week') date = addDays(date, 7);
-    const len = minutesOf(e), end = time ? endFor({ date, time }, len) : { date: addDays(date, Math.max(0, (Date.parse(e.end.date) - Date.parse(cur.date)) / 864e5)), time: null }, before = { ...e };
+    const len = to.minutes != null ? Math.max(5, Math.min(1440, Math.round(+to.minutes))) : minutesOf(e), end = time ? endFor({ date, time }, len) : { date: addDays(date, Math.max(0, (Date.parse(e.end.date) - Date.parse(cur.date)) / 864e5)), time: null }, before = { ...e };
     const fields = occ && e.repeat ? { overrides: { ...(e.overrides || {}), [occ]: { ...((e.overrides || {})[occ] || {}), start: { ...cur, date, time }, end } } } : { start: { ...cur, date, time }, end };
     const old = await put(e, fields), told = await c.tellMoved(before, { ...e, start: { ...cur, date, time } });
-    return { ok: true, msg: 'Moved ' + e.title + ' to ' + date + (time ? ', ' + time : '') + (told ? ' \u00b7 invitees told' : ''), date, time, undo: undoPut(e, old) };
+    return { ok: true, msg: (to.minutes != null && date === base.date && time === base.time ? 'Changed length of ' + e.title + ' to ' + len + ' min' : 'Moved ' + e.title + ' to ' + date + (time ? ', ' + time : '')) + (told ? ' \u00b7 invitees told' : ''), date, time, undo: undoPut(e, old) };
   }
   // ---- checks ----
   async function clashesFor(draft) {

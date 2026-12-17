@@ -240,6 +240,75 @@
   ]
  },
  {
+  "name": "L: add a birthday only for me (Add, Only me, Add)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.add\"]"
+   },
+   {
+    "type": [
+     ".sheet #f-quick",
+     "Pat birthday 3 Mar"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"cal.f.set|scope|me\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"cal.f.save\"]"
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: share a milestone with a circle (Add, circle, Add)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.add\"]"
+   },
+   {
+    "type": [
+     ".sheet #f-title",
+     "Project demo"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"cal.f.set|circleId|c1\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"cal.f.save\"]"
+   },
+   {
+    "expect": "Shared with Study group"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: Day view is an hour grid with the now-line (tab)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.view|L|day\"]"
+   },
+   {
+    "expect": ".tg-now"
+   }
+  ]
+ },
+ {
   "name": "L: add a birthday (Add, kind, name, Add)",
   "taps": 3,
   "daily": false,

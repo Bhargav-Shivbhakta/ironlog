@@ -4,11 +4,13 @@ import { items as expandItems, sortItems } from './expand.js';
 import * as SRC from './sources.js';
 import * as V from './views.js';
 import * as O from './occasions.js';
+import * as MS from './milestones.js';
 import * as P from './plan.js';
 import * as F from './findtime.js';
 import { feedItems } from './subs.js';
 import { merge as mergeSettings, RULES } from './config.js';
 import { toMin, fromMin } from './dates.js';
+import { normalize } from './model.js';
 
 export function createMore(c) {
   const { S, store, kv, ports, today, nowMin, me, emit, partnerId } = c;
@@ -16,21 +18,44 @@ export function createMore(c) {
   const kvSet = async (k, v) => { try { if (kv) await kv.set(k, v); } catch { /* the device store is optional */ } };
   Object.assign(c, { kvGet, kvSet });
   const cap = (from, to) => (daysBetween(from, to) > RULES.rangeCap ? addDays(from, RULES.rangeCap) : to);
+  // ---- shared milestones for circles ----
+  const circlesPort = () => ports.circles || null; c.named = async (d) => (d && d.milestone && d.milestone.circleId ? { ...d, milestone: MS.clean(d.milestone, await circles()) } : d);
+  const circles = async () => { const p = circlesPort(); if (!p || !p.list) return []; try { return (await p.list()) || []; } catch { return []; } };
+  c.shareMilestone = async (rec, was) => {
+    const p = circlesPort(), now = MS.milestoneOf(rec), prev = MS.milestoneOf({ milestone: was });
+    try { if (prev && (!now || now.circleId !== prev.circleId) && p && p.unshare) await p.unshare(prev.circleId, { kind: 'events', id: rec.id }); } catch { /* the circle layer will catch up */ }
+    if (!now) return null; if (!p || !p.share) return { note: 'Circles are not set up yet, so it is saved for you only', kept: 'me' };
+    let r; try { r = await p.share(now.circleId, { kind: 'events', id: rec.id }); } catch { r = { error: 'down' }; }
+    if (r && r.error) return { note: MS.failText(r), kept: 'me', error: r.error };
+    emit('milestone.shared', { ref: rec.id, circle: now.circleId }); return { note: 'Shared with ' + (now.name || 'the circle'), kept: 'circle' };
+  };
+  c.unshareMilestone = async (rec) => { const m = MS.milestoneOf(rec), p = circlesPort(); try { if (m && p && p.unshare) await p.unshare(m.circleId, { kind: 'events', id: rec.id }); } catch { /* the circle layer will catch up */ } };
+  const circleItems = async (from, to) => { const p = circlesPort(); if (!p || !p.milestones) return []; try { return MS.items(await p.milestones(from, to), from, to); } catch { return []; } };
   const holidayCache = new Map(); c.holidayCache = holidayCache;
+  // paging back past what was read on open: read the older events once, then they stay
+  let back = null;
+  async function loadBack(from) {
+    const lo = addDays(from, -30); while (back) await back; if (lo >= S.since) return;
+    back = (async () => { const have = new Set([...S.events, ...S.partner].map((x) => x.id)), w = [['start.date', '>=', lo], ['start.date', '<', S.since]], pid = partnerId();
+      const [a, b, p] = await Promise.all([c.tryQ('events', w), c.tryQ('events', w, { owner: null }), pid ? c.tryQ('events', w, { owner: pid }) : []]);
+      const add = (l) => l.map(normalize).filter((x) => x && !have.has(x.id)); S.events.push(...add([...a, ...b])); S.partner.push(...add(p)); S.since = lo; })();
+    try { await back; } finally { back = null; }
+  }
   // the occasions that fall in [from, to] as items
   const occItems = (from, to) => {
     const out = [], y1 = +from.slice(0, 4), y2 = +to.slice(0, 4);
-    for (const o of S.occasions) for (let y = y1; y <= y2; y++) { const date = O.dateIn(o, y); if (date < from || date > to) continue; out.push({ id: 'occ:' + o.id + ':' + date, ref: o.id, src: 'reminder', title: O.titleOf(o, cats()), date, t: null, dur: 0, who: 'both', kind: O.nameOf(cats(), o.categoryId), circle: o.circle === 'close' ? 'Close' : 'Other', repeat: o.year && o.kind === 'once' ? 'Once' : 'Every year', age: o.year ? y - o.year : null, remind: o.remind || 'day', icon: O.nameOf(cats(), o.categoryId) === 'Anniversary' ? 'heart' : O.nameOf(cats(), o.categoryId) === 'Birthday' ? 'cake' : 'bell' }); }
+    for (const o of S.occasions) for (let y = y1; y <= y2; y++) { const date = O.dateIn(o, y); if (date < from || date > to) continue; out.push({ id: 'occ:' + o.id + ':' + date, ref: o.id, src: 'reminder', title: O.titleOf(o, cats()), date, t: null, dur: 0, who: o.scope === 'me' ? 'me' : 'both', scope: o.scope || 'home', kind: O.nameOf(cats(), o.categoryId), circle: o.circle === 'close' ? 'Close' : 'Other', repeat: o.year && o.kind === 'once' ? 'Once' : 'Every year', age: o.year ? y - o.year : null, remind: o.remind || 'day', icon: O.nameOf(cats(), o.categoryId) === 'Anniversary' ? 'heart' : O.nameOf(cats(), o.categoryId) === 'Birthday' ? 'cake' : 'bell' }); }
     return out;
   };
   const cats = () => (S.cats.length ? S.cats : O.DEFAULT_CATEGORIES);
   const calOn = (id) => { const x = S.settings.calendars.find((k) => k.id === id); return !x || x.on !== false; };
   // every item of a window, from every source. {own: true} leaves out the partner and other apps' items (for clashes and busy times)
   async function range(from, to, o = {}) {
-    to = cap(from, to); const tz = c.tz(), out = [], mine = me(), pid = partnerId();
-    for (const e of S.events) if (!e.deleted) out.push(...expandItems(e, from, to, { me: mine, partner: pid, tz }));
-    if (!o.own && pid) for (const e of S.partner) if (!e.deleted) out.push(...expandItems(e, from, to, { me: mine, partner: pid, tz }));
-    out.push(...occItems(from, to));
+    to = cap(from, to); if (from < S.since) await loadBack(from); const tz = c.tz(), out = [], mine = me(), pid = partnerId();
+    const lo = addDays(from, -1), hi = addDays(to, 1), near = (e) => e.repeat || (e.start.date <= hi && ((e.end && e.end.date) || e.start.date) >= lo);     // a cheap test first: most of 5 years of events are nowhere near the window (a zone can shift a day, hence the day either side)
+    for (const e of S.events) if (!e.deleted && near(e)) out.push(...expandItems(e, from, to, { me: mine, partner: pid, tz }));
+    if (!o.own && pid) for (const e of S.partner) if (!e.deleted && near(e)) out.push(...expandItems(e, from, to, { me: mine, partner: pid, tz }));
+    out.push(...occItems(from, to)); if (!o.own) out.push(...await circleItems(from, to));
     if (ports.tasks && ports.tasks.list) out.push(...SRC.taskItems(await ports.tasks.list(), 'me').filter((i) => i.date >= from && i.date <= to));
     if (!o.own && ports.chores && ports.chores.list) out.push(...SRC.choreItems(await ports.chores.list(), today()).filter((i) => i.date >= from && i.date <= to));
     if (ports.routine && ports.routine.blocks) for (let k = from; k <= to; k = addDays(k, 1)) out.push(...SRC.routineItems(await ports.routine.blocks(k), k, 'me'));
@@ -62,9 +87,28 @@ export function createMore(c) {
   async function toggleCalendar(id, on) { const cal = S.settings.calendars.find((k) => k.id === id); if (!cal) return null; const before = cal.on !== false; await saveSettings({ calendars: S.settings.calendars.map((k) => (k.id === id ? { ...k, on } : k)) }); return { ok: true, undo: async () => { await saveSettings({ calendars: S.settings.calendars.map((k) => (k.id === id ? { ...k, on: before } : k)) }); } }; }
   // ---- birthdays and yearly days ----
   const occRef = (o) => ({ kind: 'occasions', id: o.id });
-  async function addOccasion(draft) { const r = O.validate(draft); if (!r.ok) return r; const rf = await store.create('occasions', { ...r.value, ...(draft.kind === 'Once' ? { once: true } : {}) }), rec = { id: rf.id, ...r.value }; S.occasions.push(rec); emit('occasions.changed', { id: rec.id }); return { ok: true, id: rec.id, occasion: rec, msg: 'Added ' + O.titleOf(rec, cats()) + ' \u00b7 ' + rec.day + '/' + rec.month, undo: async () => { await store.softDelete(occRef(rec)); S.occasions = S.occasions.filter((x) => x.id !== rec.id); emit('occasions.changed', { id: rec.id }); } }; }
-  async function updateOccasion(id, draft) { const o = S.occasions.find((x) => x.id === id); if (!o) return null; const r = O.validate({ ...o, ...draft }); if (!r.ok) return r; const old = {}, f = {}; for (const k of Object.keys(r.value)) if (JSON.stringify(o[k]) !== JSON.stringify(r.value[k])) { old[k] = o[k] === undefined ? null : o[k]; f[k] = r.value[k]; } if (!Object.keys(f).length) return { ok: true, msg: 'No changes', undo: async () => {} }; await store.update(occRef(o), f); Object.assign(o, f); emit('occasions.changed', { id }); return { ok: true, msg: 'Saved ' + o.name, undo: async () => { await store.update(occRef(o), old); Object.assign(o, old); emit('occasions.changed', { id }); } }; }
-  async function removeOccasion(id) { const o = S.occasions.find((x) => x.id === id); if (!o) return null; await store.softDelete(occRef(o)); S.occasions = S.occasions.filter((x) => x.id !== id); emit('occasions.changed', { id }); return { ok: true, msg: 'Deleted ' + o.name, undo: async () => { await store.restore(occRef(o)); S.occasions.push(o); emit('occasions.changed', { id }); } }; }
+  // a yearly day is personal (kept in your own settings, only you see it) or for the household (the shared `occasions` kind); the person chooses per day
+  const pdays = () => S.occasions.filter((x) => x.scope === 'me').map(({ scope, ...r }) => r);
+  const savePersonal = () => saveSettings({ personalDays: pdays() });
+  let pseq = 0; const pid = () => 'p' + c.nowMs().toString(36) + (pseq++).toString(36);
+  const storeAdd = async (rec) => { if (rec.scope === 'me') { S.occasions.push(rec); await savePersonal(); } else { const { scope, id, ...rest } = rec; const rf = await store.create('occasions', rest); rec.id = rf.id; S.occasions.push(rec); } };
+  const storeDel = async (rec) => { if (rec.scope === 'me') { S.occasions = S.occasions.filter((x) => x.id !== rec.id); await savePersonal(); } else { await store.softDelete(occRef(rec)); S.occasions = S.occasions.filter((x) => x.id !== rec.id); } };
+  const storeBack = async (rec) => { if (rec.scope === 'me') await storeAdd(rec); else { await store.restore(occRef(rec)); S.occasions.push(rec); } };
+  async function addOccasion(draft) {
+    const r = O.validate(draft); if (!r.ok) return r; const scope = draft.scope === 'me' ? 'me' : 'home', rec = { id: scope === 'me' ? pid() : null, ...r.value, ...(draft.kind === 'Once' ? { once: true } : {}), scope };
+    await storeAdd(rec); emit('occasions.changed', { id: rec.id });
+    return { ok: true, id: rec.id, occasion: rec, msg: 'Added ' + O.titleOf(rec, cats()) + ' \u00b7 ' + rec.day + '/' + rec.month, undo: async () => { await storeDel(rec); emit('occasions.changed', { id: rec.id }); } };
+  }
+  async function updateOccasion(id, draft) {
+    const o = S.occasions.find((x) => x.id === id); if (!o) return null; const r = O.validate({ ...o, ...draft }); if (!r.ok) return r;
+    const scope = draft.scope ? (draft.scope === 'me' ? 'me' : 'home') : o.scope || 'home';
+    if (scope !== (o.scope || 'home')) { const before = { ...o }, a = await addOccasion({ ...o, ...draft, scope }); await storeDel(o); emit('occasions.changed', { id }); return { ok: true, id: a.id, msg: 'Saved ' + o.name, undo: async () => { await storeDel(a.occasion); await storeBack(before); emit('occasions.changed', { id }); } }; }
+    const old = {}, f = {}; for (const k of Object.keys(r.value)) if (JSON.stringify(o[k]) !== JSON.stringify(r.value[k])) { old[k] = o[k] === undefined ? null : o[k]; f[k] = r.value[k]; }
+    if (!Object.keys(f).length) return { ok: true, msg: 'No changes', undo: async () => {} };
+    const put = async (x) => { if (o.scope === 'me') { Object.assign(o, x); await savePersonal(); } else { await store.update(occRef(o), x); Object.assign(o, x); } emit('occasions.changed', { id }); };
+    await put(f); return { ok: true, msg: 'Saved ' + o.name, undo: async () => { await put(old); } };
+  }
+  async function removeOccasion(id) { const o = S.occasions.find((x) => x.id === id); if (!o) return null; const keep = { ...o }; await storeDel(o); emit('occasions.changed', { id }); return { ok: true, msg: 'Deleted ' + o.name, undo: async () => { await storeBack(keep); emit('occasions.changed', { id }); } }; }
   const upcomingOccasions = (days = 30) => O.upcoming(S.occasions, today(), days).map((o) => ({ ...o, title: O.titleOf(o, cats()), kindName: O.nameOf(cats(), o.categoryId), ideas: o.circle === 'close' ? O.giftIdeas(o, { age: o.age }) : [], card: O.cardIdea(o, cats()) }));
   const occasion = (id) => { const o = S.occasions.find((x) => x.id === id); if (!o) return null; const date = O.next(o, today()); return { id: o.id, name: o.name, date, circle: o.circle === 'close' ? 'C' : 'O', kind: O.nameOf(cats(), o.categoryId), ideas: O.giftIdeas(o, { age: O.ageOn(o, date) }), card: O.cardIdea(o, cats()) }; };
   async function addCategory(name) { const n = String(name || '').trim().slice(0, 40); if (!n) return { error: 'name', message: 'Add a name for the kind.' }; if (cats().some((x) => x.name.toLowerCase() === n.toLowerCase())) return { error: 'dup', message: 'That kind already exists.' }; const rf = await store.create('occasionCategories', { name: n, icon: 'bell' }); S.cats = [...cats(), { id: rf.id, name: n, icon: 'bell' }]; return { ok: true, id: rf.id, undo: async () => { await store.softDelete({ kind: 'occasionCategories', id: rf.id }); S.cats = S.cats.filter((x) => x.id !== rf.id); } }; }
@@ -87,5 +131,5 @@ export function createMore(c) {
     if (withPartner && pid) { const pe = S.partner.filter((e) => !e.deleted).flatMap((e) => expandItems(e, first, last, { me: me(), partner: pid, tz: c.tz() })); people.push({ id: 'partner', busyOn: (d) => P.busyOf(pe.filter((i) => i.date === d)), window: S.settings.window }); }
     return { people: people.length, slots: F.find(people, { minutes, from: first, today: today(), nowMin: nowMin(), days }) };
   }
-  return { range, view, saveSettings, setFilter, chips, toggleCalendar, addOccasion, updateOccasion, removeOccasion, upcomingOccasions, occasion, addCategory, removeCategory, categories: cats, tray, dropTask, suggestions, acceptSuggestion, setProgress, breakDown, findTime, holidays: (cc, y) => holidays(cc, y), holidayCache, occItems, kvGet, kvSet, fromMin };
+  return { circles, range, view, saveSettings, setFilter, chips, toggleCalendar, addOccasion, updateOccasion, removeOccasion, upcomingOccasions, occasion, addCategory, removeCategory, categories: cats, tray, dropTask, suggestions, acceptSuggestion, setProgress, breakDown, findTime, holidays: (cc, y) => holidays(cc, y), holidayCache, occItems, kvGet, kvSet, fromMin };
 }

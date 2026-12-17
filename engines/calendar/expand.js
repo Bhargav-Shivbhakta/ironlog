@@ -1,7 +1,7 @@
 // Events -> the items of a day. An event is expanded by its repeat (skipped days, single-day changes, rotation), its time zone is shown in the viewer's zone, and a
 // multi-day event shows on every day it covers. An item is the one shape every view draws:
 //   {id, ref, src, title, date, t (minutes | null), dur, who: 'me'|'partner'|'both', place, link, sub, kind, repeat, ...}
-import { addDays, daysBetween } from '../time/civil.js';
+import { addDays, daysBetween, weekday } from '../time/civil.js';
 import { toMin } from './dates.js';
 import { occursOn, rotationOn, describe } from './repeat.js';
 import { inZone } from '../schedule/zones.js';
@@ -13,7 +13,11 @@ export const whoOf = (e, me, partner) => (e.owner === null || e.shared ? 'both' 
 export function datesOf(e, from, to) {
   const s = e.start.date, spanDays = Math.max(0, daysBetween(s, (e.end && e.end.date) || s)), out = [];
   const lo = addDays(from, -spanDays);
-  for (let k = lo < s ? s : lo; k <= to; k = addDays(k, 1)) {
+  if (!e.repeat) { if (s >= lo && s <= to && !(e.skip || []).includes(s)) out.push(s); }       // one day only: no need to walk the window (5 years of events x a month of days was the slow part)
+  else if (e.repeat.freq === 'weekly') {       // only the days of the week that can match (a weekly event over 240 days: 35 checks, not 240)
+    const days = e.repeat.days && e.repeat.days.length ? e.repeat.days : [weekday(s)], k0 = lo < s ? s : lo, w0 = weekday(k0), n = k0 > to ? -1 : daysBetween(k0, to);
+    for (let i = 0; i <= n; i++) { if (!days.includes((w0 + i) % 7)) continue; const k = addDays(k0, i); if (occursOn(s, e.repeat, k, { skip: e.skip || [] }) && rotationOn(e.rotation, k)) out.push(k); }
+  } else for (let k = lo < s ? s : lo; k <= to; k = addDays(k, 1)) {
     if (e.repeat ? occursOn(s, e.repeat, k, { skip: e.skip || [] }) && rotationOn(e.rotation, k) : k === s && !(e.skip || []).includes(k)) out.push(k);
   }
   for (const [k, ov] of Object.entries(e.overrides || {})) if (!out.includes(k) && ov && ov.start && ov.start.date >= from && ov.start.date <= to && k >= s && !(e.skip || []).includes(k)) out.push(k);
@@ -31,7 +35,7 @@ export function items(e, from, to, o = {}) {
       const t = timed ? toMin(shown.time) : null;
       out.push({ id: e.id + (e.repeat ? '@' + d0 : span ? '@' + date : ''), ref: e.id, occ: d0, src: 'event', kind: e.kind || 'event', title: base.title, date, t, dur: timed ? len : 0, who: whoOf(e, me, partner), place: base.place || '', link: base.url || '',
         repeat: e.repeat ? describe(e.repeat) : '', alerts: base.alerts || [], shared: e.owner === null || !!e.shared, invitees: e.invitees || [], tz: ez, shownIn: timed && ez && vz && ez !== vz ? vz : null, home: timed && ez ? { date: od, time: ot, tz: ez } : null,
-        color: base.color || null, category: base.category || null, note: base.note || '', notes: base.notes || '', travel: base.travel || null, progress: base.progress || null, countdown: !!e.countdown, source: e.source || null, readOnly: !!(e.source && e.source.readOnly), day: span ? i + 1 : 0, days: span ? span + 1 : 0, allDay: !timed, deleted: !!e.deleted });
+        color: base.color || null, category: base.category || null, note: base.note || '', notes: base.notes || '', travel: base.travel || null, progress: base.progress || null, countdown: !!e.countdown, milestone: e.milestone || null, source: e.source || null, readOnly: !!(e.source && e.source.readOnly), day: span ? i + 1 : 0, days: span ? span + 1 : 0, allDay: !timed, deleted: !!e.deleted });
     }
   }
   return out;

@@ -4,12 +4,13 @@ import { ic, esc, ibtn, empty } from './html.js';
 import { WL, WS, MO, MS, APP, hm, dn, mon, dow, shortDay, longDay, dayName, moLabel, subOf, appOf, fromNow, isoWeek } from './model.js';
 import { addDays } from '../../engines/time/civil.js';
 import { t } from '../../engines/calendar/strings.js';
+import { hourGrid } from './grid.js';
 import * as Vw from '../../engines/calendar/views.js';
 
 const dots = (src) => `<span class="dots" aria-hidden="true">${(src || []).map((a) => `<i data-app="${esc(a)}"></i>`).join('')}</span>`;
 const cnt = (n) => (n ? t(n === 1 ? '{n} item' : '{n} items', { n }) : t('nothing'));
 export function strip(V, wk = V.wk, act = 'cal.day') {
-  return `<div class="weekstrip" role="group" aria-label="${esc(t('Week of {d}', { d: dn(wk) + ' ' + MO[mon(wk)] }))}">${V.strip(wk).map((s, i) => `<button type="button" data-act="${act}|${s.date}" aria-pressed="${s.sel}" class="${s.today ? 'is-today' : ''}${V.heavy.heavy[s.date] ? ' heavy' : ''}" aria-label="${esc(longDay(s.date) + (s.today ? ', ' + t('today') : '') + ', ' + cnt(s.n))}">${WL[i]}<b>${dn(s.date)}</b>${dots(s.src)}</button>`).join('')}</div>`;
+  return `<div class="weekstrip" role="group" aria-label="${esc(t('Week of {d}', { d: dn(wk) + ' ' + MO[mon(wk)] }))}">${V.strip(wk).map((s, i) => `<button type="button" data-act="${act}|${s.date}" aria-pressed="${s.sel}" class="${s.today ? 'is-today' : ''}${V.heavy.heavy[s.date] ? ' heavy' : ''}" >${WL[i]} <b>${dn(s.date)}</b><span class="sr-only">, ${esc(longDay(s.date) + (s.today ? ', ' + t('today') : '') + ', ' + cnt(s.n))}</span>${dots(s.src)}</button>`).join('')}</div>`;
 }
 // one row: time, source colour bar, title, quiet line. Important dated things are strong, routines faint (CR-09).
 export function row(V, it, o = {}) {
@@ -50,13 +51,14 @@ const dayBody = (V, size) => `<div class="dayline"><h4>${heading(V)}${V.day(V.se
 const L = (V) => {
   const v = view(V, 'L'), body = v === 'month' ? `<div class="mhead"><h4 class="mtitle">${esc(moLabel(V.mo))}</h4>${ibtn('cal.mo|-1', 'chevron-left', t('Previous month'))}${ibtn('cal.mo|1', 'chevron-right', t('Next month'))}</div>${monthGridHtml(V)}${dayList(V, V.sel, t('Nothing on this day'))}`
     : v === 'week' ? `<div class="wkl">${V.strip().map((s) => `<div class="wkd"><p class="dl-h">${esc(shortDay(s.date))}${s.date === V.today ? ' \u00b7 ' + esc(t('Today')) : ''}</p>${V.day(s.date).slice(0, 4).map((i) => row(V, i)).join('') || `<p class="wsub">${esc(t('Nothing'))}</p>`}</div>`).join('')}</div>`
-      : v === 'day' ? strip(V) + dayBody(V, 'L') : strip(V) + `<div class="dl-list" data-fill-list>${listBody(V, V.sel, 14, { fill: true })}<button type="button" class="ev ev-more" data-act="cal.browse|list|${V.sel}" hidden><span class="ev-tm"></span><span class="ev-bar"></span><span class="ev-t"><span class="tt">0 more</span></span></button></div>`;
+      : v === 'day' ? strip(V) + `<h4 class="tg-title">${heading(V)}</h4>` + hourGrid(V, [V.sel]) : strip(V) + `<div class="dl-list" data-fill-list>${listBody(V, V.sel, 14, { fill: true })}<button type="button" class="ev ev-more" data-act="cal.browse|list|${V.sel}" hidden><span class="ev-tm"></span><span class="ev-bar"></span><span class="ev-t"><span class="tt">0 more</span></span></button></div>`;
   return viewSeg(V, 'L') + body + `<div class="wfoot">${whoSeg(V)}${addBtn()}</div>`;
 };
 const W = (V) => {
-  const cols = V.strip().map((s, i) => `<div class="wcol${V.heavy.heavy[s.date] ? ' heavy' : ''}" data-date="${s.date}"><button type="button" class="wcol-h${s.today ? ' is-today' : ''}" data-act="cal.day|${s.date}" aria-pressed="${s.sel}" aria-label="${esc(longDay(s.date) + (s.today ? ', ' + t('today') : ''))}">${WS[i]}<b>${dn(s.date)}</b></button><div class="wcol-l" data-fillcol>${V.day(s.date).map((it) => { const past = V.settings.filters.show.dim && V.past(it);
+  const cols = V.strip().map((s, i) => `<div class="wcol${V.heavy.heavy[s.date] ? ' heavy' : ''}" data-date="${s.date}"><button type="button" class="wcol-h${s.today ? ' is-today' : ''}" data-act="cal.day|${s.date}" aria-pressed="${s.sel}">${WS[i]} <b>${dn(s.date)}</b><span class="sr-only">, ${esc(longDay(s.date) + (s.today ? ', ' + t('today') : ''))}</span></button><div class="wcol-l" data-fillcol>${V.day(s.date).map((it) => { const past = V.settings.filters.show.dim && V.past(it);
     return `<button type="button" class="wc${past ? ' past' : ''}${it.done ? ' done' : ''}${it.src === 'routine' || it.src === 'chore' ? ' faint' : ''}" data-act="cal.item|${esc(it.id)}" data-app="${esc(appOf(it))}"${it.src === 'event' || it.src === 'routine' || it.src === 'task' ? ` data-drag="${esc(it.id)}"` : ''}><span class="wc-tm">${esc((it.t == null ? (it.sub || t('All day')) : hm(it.t)) + (it.who === 'partner' ? ' \u00b7 ' + V.partnerName : ''))}</span><span class="wc-t">${esc(it.title)}</span></button>`; }).join('')}<button type="button" class="wc-more" data-act="cal.browse|list|${s.date}" hidden>${esc(t('0 more'))}</button></div></div>`).join('');
   const wk = V.wk, e = addDays(wk, 6);
+  if (V.settings.view.grid) return hourGrid(V, V.strip().map((x) => x.date)) + `<p class="wsub lun"><span>${esc(t('Week {n}', { n: isoWeek(wk) }))} \u00b7 ${dn(wk)} \u2013 ${dn(e)} ${MO[mon(e)]}</span></p>`;
   return `<div class="wk">${cols}</div><p class="wsub lun"><span>${esc(t('Week {n}', { n: isoWeek(wk) }))} \u00b7 ${dn(wk)}${mon(wk) !== mon(e) ? ' ' + MS[mon(wk)] : ''} \u2013 ${dn(e)} ${MO[mon(e)]}</span></p>`;
 };
 const T = (V) => {

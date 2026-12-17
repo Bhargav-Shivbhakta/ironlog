@@ -14,7 +14,9 @@ export async function createDevCalendar({ bus, today, nowMin, kv, long = false, 
   store.watch('events', [], () => {}, { owner: null }); store.watch('events', [], () => {}, { owner: 'sam' });
   const samStore = createStore({ backend: createMemoryBackend({ server }), bus: null, ids: () => 'sam' + ++n + Math.random().toString(36).slice(2, 5) }); samStore.plug({ session: () => ({ uid: 'sam', hid: 'home' }), permit: () => true });
   let tasks = TASKS.map((t) => ({ ...t })); const chores = CHORES.map((c) => ({ ...c })), act = [];
+  const shared = new Set();
   const ports = {
+    circles: { list: async () => [{ id: 'c1', name: 'Study group', members: [{ name: 'Jo' }, { name: 'Sam' }] }, { id: 'c2', name: 'Running club', members: [{ name: 'Lee' }] }], share: async (cid, ref) => { shared.add(ref.id); return { ok: true }; }, unshare: async (cid, ref) => { shared.delete(ref.id); }, milestones: async () => [{ id: 'm1', title: 'Group exam day', date: addDays(today(), 5), circleId: 'c1', circleName: 'Study group', by: 'Jo' }] },
     tasks: { list: async () => tasks.map((t) => ({ ...t })), get: async (id) => tasks.find((t) => t.id === id) || null, schedule: async (id, date, time) => { const t = tasks.find((x) => x.id === id); if (t) { t.due = date; t.dueTime = time; } return { ok: true }; },
       setProgress: async (id, p) => { const t = tasks.find((x) => x.id === id); if (!t) return { error: 'gone', message: 'That task is gone.' }; const old = t.progress; t.progress = p; return { ok: true, msg: 'Progress saved', undo: async () => { t.progress = old; } }; },
       addMany: async (list) => { for (const l of list) tasks.push({ id: 'tk' + (tasks.length + 1) + 'x', title: l.title, due: l.due, est: l.est || 30 }); return { ok: true }; } },

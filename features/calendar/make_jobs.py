@@ -26,6 +26,9 @@ L = [see('L', 'Team call'),
   job("L: add an event by the form (Add, title, Add)", 2, True, c(C + '[data-act="cal.add"]'), {"type": ['.sheet #f-title', "Team lunch"]}, c('.sheet [data-act="cal.f.save"]'), {"expect": "Added"}, *tail),
   job("L: see a clash warning while adding (Add, time)", 1, True, c(C + '[data-act="cal.add"]'), {"type": ['.sheet #f-start', "15:30"]}, {"expect": "Clashes with Team call"}),
   job("L: share a new event with the partner (Add, switch, Add)", 3, False, c(C + '[data-act="cal.add"]'), {"type": ['.sheet #f-title', "Movie"]}, c('.sheet [data-chg="cal.f.shared"]'), c('.sheet [data-act="cal.f.save"]'), {"expect": "Added"}, *tail),
+  job("L: add a birthday only for me (Add, Only me, Add)", 3, False, c(C + '[data-act="cal.add"]'), {"type": ['.sheet #f-quick', "Pat birthday 3 Mar"]}, c('.sheet [data-act="cal.f.set|scope|me"]'), c('.sheet [data-act="cal.f.save"]'), {"expect": "Added"}, *tail),
+  job("L: share a milestone with a circle (Add, circle, Add)", 3, False, c(C + '[data-act="cal.add"]'), {"type": ['.sheet #f-title', "Project demo"]}, c('.sheet [data-act="cal.f.set|circleId|c1"]'), c('.sheet [data-act="cal.f.save"]'), {"expect": "Shared with Study group"}, *tail),
+  job("L: Day view is an hour grid with the now-line (tab)", 1, True, c(C + '[data-act="cal.view|L|day"]'), {"expect": ".tg-now"}),
   job("L: add a birthday (Add, kind, name, Add)", 3, False, c(C + '[data-act="cal.add"]'), c('.sheet [data-act="cal.f.set|type|reminder"]'), {"type": ['.sheet #f-title', "Pat"]}, c('.sheet [data-act="cal.f.save"]'), {"expect": "Added"}, *tail),
   job("L: edit an event (open, Edit, Save)", 3, False, ITEM("Team call"), c('.sheet [data-act^="cal.edit|"]'), c('.sheet [data-act="cal.f.save"]'), {"expect": ".toast"}),
   job("L: move an event one hour later (open, +1 hour)", 2, True, ITEM("Team call"), c('.sheet [data-act^="cal.move|"][data-act*="|hour"]'), {"expect": "Moved"}, *tail),
@@ -58,6 +61,7 @@ Wd = [see('Wide', 'Next') if False else see('Wide', 'Week 51'), job("Wide: open 
   job("Wide: see a clash warning when editing (open, Edit, time)", 2, False, c(C + '.wc:has-text("Call with the bank")'), c('.sheet [data-act^="cal.edit|"]'), {"expect": "Clashes with Dentist"}), job("Wide: search (search icon, type)", 1, True, c(C + '[data-act="cal.sheet|search"]'), {"type": ['.sheet #cal-q', "yoga"]}, {"expect": ".sheet .ev:has-text(\"Yoga\")"})]
 Tl = [see('Tall', 'December 2026'), job("Tall: pick a day in the month", 1, True, c(C + '.mgrid button:has-text("15")'), {"expect": "Dentist"}), job("Tall: next month (arrow)", 1, True, c(C + '[data-act="cal.mo|1"]'), {"expect": "January 2027"}), job("Tall: add an event (More, Find)", 2, False, c(C + '[data-act="cal.menu|more|T"]'), c('.menu [data-act="cal.sheet|find"]'), {"expect": "Times that work"}), job("Tall: open an event from Coming up (tap)", 1, True, c(C + '.ev:has-text("Dentist")'), {"expect": "Harbour Dental"})]
 d = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'test', 'jobs')
+Wd.append(job("Wide: show the week as an hour grid (More, switch)", 2, False, MORE('W'), c('[data-act="cal.grid"]'), {"expect": ".tg-b"}))
 out = {'calendar-s': S, 'calendar-m': M, 'calendar-l': L, 'calendar-wide': Wd, 'calendar-tall': Tl}
 for n, j in out.items(): json.dump(j, open(os.path.join(d, n + '.json'), 'w'), indent=1)
 print('jobs written:', {n: len(j) for n, j in out.items()})

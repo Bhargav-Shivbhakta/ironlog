@@ -1,7 +1,5 @@
 /* Lifted from design/widgets/calendar.html (approved); page chrome left out (features/todo/extract_css.py). */
-<style>
 /* ===================== T-202 Calendar widget and sheets (this file only) ===================== */
-html{scrollbar-width:none}
 .whead{display:flex;align-items:center;gap:0;margin-inline-end:-10px;min-width:0}
 .whead .widget-head{flex:1 1 auto;min-width:0}
 .whead .widget-head span{flex:none}
@@ -187,3 +185,48 @@ html{scrollbar-width:none}
 @media (prefers-reduced-motion:reduce){.widget[data-type="calendar"] *{transition:none!important;animation:none!important}}
 [data-contrast="high"] .widget[data-type="calendar"] .ev.faint .tt{color:var(--color-ink)}
 .widget[data-type="calendar"] [hidden],.wsheet [hidden]{display:none!important}
+/* ---- hour grid (Day, Week) ---- */
+.tg{display:flex;flex-direction:column;min-height:0;min-width:0}
+.tg-head,.tg-ad{display:grid;grid-template-columns:3rem repeat(var(--tg-n),minmax(0,1fr));gap:2px}
+.tg-ad{grid-template-columns:repeat(var(--tg-n),minmax(0,1fr));padding-inline-start:3rem}
+.tg:not(.tg-week) .tg-ad{padding-inline-start:3rem}
+.tg-dh{appearance:none;border:0;background:transparent;min-height:44px;border-radius:10px;display:flex;align-items:baseline;justify-content:center;gap:4px;color:var(--color-ink-2);font-size:var(--type-footnote-size);font-weight:600;cursor:pointer;min-width:0}
+.tg-dh b{font-size:calc(1rem * var(--text-scale));color:var(--color-ink)}
+.tg-dh.is-today b{color:var(--color-accent-ink);font-weight:800}
+.tg-dh[aria-pressed="true"]{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.tg-a{appearance:none;border:0;display:block;width:100%;min-height:32px;margin:2px 0;padding:2px 6px;border-radius:8px;text-align:start;font-size:var(--type-footnote-size);color:var(--color-ink);background:color-mix(in srgb,var(--color-accent) 9%,var(--color-surface));box-shadow:inset 3px 0 0 var(--color-graphic);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.tg-scroll{overflow-y:auto;overflow-x:hidden;max-height:min(70vh,36rem);min-height:0;overscroll-behavior:contain;touch-action:pan-y}
+.tg-body{display:grid;grid-template-columns:3rem minmax(0,1fr);height:calc(var(--tg-rows) * 3.4rem * var(--text-scale,1));min-height:12rem;position:relative;padding-block:.5rem}
+.tg-gut,.tg-cols{position:relative}
+.tg-gut .tg-h{position:absolute;inset-inline-start:0;transform:translateY(-.55em);font-size:var(--type-footnote-size);line-height:1;color:var(--color-ink-2);font-variant-numeric:tabular-nums}
+.tg-cols{display:grid;grid-template-columns:repeat(var(--tg-n),minmax(0,1fr));gap:2px;background-image:repeating-linear-gradient(to bottom,var(--color-line,var(--color-fill)) 0 1px,transparent 1px calc(100% / var(--tg-rows)))}
+.tg-col{position:relative;border-inline-start:1px solid var(--color-line,var(--color-fill));min-width:0}
+.tg-col.is-today{background:color-mix(in srgb,var(--color-accent) 5%,transparent)}
+.tg-col.drop{background:var(--color-accent-soft)}
+.tg-b{appearance:none;border:0;position:absolute;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;text-align:start;padding:3px 6px 3px 8px;border-radius:8px;overflow:hidden;cursor:pointer;color:var(--color-ink);min-height:1.5rem;box-sizing:border-box;border:1px solid var(--color-surface);background:color-mix(in srgb,var(--color-accent) 14%,var(--color-surface));box-shadow:inset 3px 0 0 var(--color-graphic);touch-action:pan-y;z-index:1}
+.tg-b[data-app="today"]{background:var(--color-fill);box-shadow:inset 3px 0 0 var(--color-ink-3)}
+.tg-b.faint{background:var(--color-fill)}
+.tg-b.done .tg-t{text-decoration:line-through;color:var(--color-ink-2)}
+.tg-b[data-tgmove]{cursor:grab}
+.tg-b.dragging{opacity:.55;z-index:3}
+.tg-t{font-size:var(--type-footnote-size);line-height:1.2;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere;max-width:100%}
+.tg-s .tg-t{-webkit-line-clamp:1}
+.tg-m{font-size:var(--type-footnote-size);line-height:1.2;color:var(--color-ink-2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tg-rs{position:absolute;height:1.5rem;cursor:ns-resize;touch-action:none;z-index:2;display:block}
+.tg-rs{opacity:0}.tg-b:hover+.tg-rs,.tg-rs:hover,.tg-b:focus-visible+.tg-rs{opacity:1}@media (pointer:coarse){.tg-rs{opacity:1}}
+.tg-rs::after{content:"";position:absolute;inset-inline:30%;bottom:.45rem;height:3px;border-radius:2px;background:var(--color-ink-3);opacity:.7}
+.tg-now{position:absolute;inset-inline:-3px;height:2px;background:var(--color-danger);z-index:2;pointer-events:none}
+.tg-now::before{content:"";position:absolute;inset-inline-start:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--color-danger)}
+.tg-tip{position:fixed;z-index:60;padding:4px 8px;border-radius:8px;background:var(--color-ink);color:var(--color-surface);font-size:var(--type-footnote-size);font-weight:600;pointer-events:none;font-variant-numeric:tabular-nums}
+.tg-none{margin:4px 0 0}
+.tg-week .tg-t{-webkit-line-clamp:2}
+.tg-week .tg-b{padding:2px 4px 2px 6px}
+.tg-week.tg-narrow .tg-b{padding:2px 4px}
+.sheet .tg-week{overflow-x:auto}
+.sheet .tg-week>*{min-width:34rem}
+@media (prefers-reduced-motion:reduce){.tg-b{transition:none}}
+.tg-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.widget[data-type="calendar"] .tg{flex:1 1 auto;min-height:0}
+.widget[data-type="calendar"] .tg-scroll{flex:1 1 auto;max-height:none;min-height:6rem}
+.tg-title{margin:2px 0 4px;font-size:var(--type-subhead-size);font-weight:700}
+.widget[data-type="calendar"] .wc-t{text-overflow:ellipsis}

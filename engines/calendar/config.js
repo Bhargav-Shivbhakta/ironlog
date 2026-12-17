@@ -1,5 +1,5 @@
 // Every number and switch in one place. Settings live in the `settings` record 'calendar' (never shared); switches for outside services are OFF until the server says its key exists.
-export const RULES = { binDays: 30, feedDays: 120, rangeCap: 400, undoMax: 30, searchLimit: 30, tray: 30, feedRefreshMs: 12 * 3600000, responsesMs: 5 * 60000, alertDays: 7, ownBlocksPrivate: true };
+export const RULES = { loadDays: 120, binDays: 30, feedDays: 120, rangeCap: 400, undoMax: 30, searchLimit: 30, tray: 30, feedRefreshMs: 12 * 3600000, responsesMs: 5 * 60000, alertDays: 7, ownBlocksPrivate: true };
 export const SWITCHES = ['holidays', 'feeds', 'sync', 'ai', 'maps', 'weather', 'push', 'invites', 'booking', 'feedlink'];
 export const SWITCH_TEXT = {
   holidays: ['Public holidays', 'A plain calendar of your country\u2019s public holidays.'], feeds: ['Subscribed calendars', 'Add a calendar link (school terms, fixtures). Read only.'],
@@ -11,7 +11,7 @@ export const SWITCH_TEXT = {
 export const DEFAULTS = {
   calendars: [], filters: { who: 'both', show: { event: true, reminder: true, task: true, chore: true, routine: true, deadline: true, holiday: true, sub: true, busy: false, dim: true }, calendars: {} },
   toggles: Object.fromEntries(SWITCHES.map((k) => [k, false])), auto: {}, reminders: { on: false, defaults: true, showTitle: false, join: true }, pauseOnHolidays: false, country: null,
-  accounts: {}, booking: { on: false }, feedlink: { calendars: [], detail: 'busy' }, window: { from: '08:00', to: '21:00' }, cities: [], rotations: [], view: { phone: 'list', laptop: 'week' }, weather: { place: null }, consents: {},
+  accounts: {}, booking: { on: false }, feedlink: { calendars: [], detail: 'busy' }, window: { from: '08:00', to: '21:00' }, cities: [], rotations: [], personalDays: [], view: { phone: 'list', laptop: 'week' }, weather: { place: null }, consents: {},
 };
 const STAMPS = ['id', 'owner', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'deleted', 'v'];
 const plain = (s) => Object.fromEntries(Object.entries(s || {}).filter(([k]) => !STAMPS.includes(k)));

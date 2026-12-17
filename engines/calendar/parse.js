@@ -80,8 +80,13 @@ export function parseEvent(text, ctx = {}) {
   else { const zm = zre.exec(' ' + s + ' ') ; if (zm && /\d\s*(?:am|pm)?\s+(?:in\s+)?[A-Za-z ]+$/i.test(s.slice(0, s.toLowerCase().lastIndexOf(zm[1].toLowerCase()) + zm[1].length)) && zoneOfWord(zm[1], cities) && /\d|noon/.test(s)) { tz = zoneOfWord(zm[1], cities); s = (' ' + s + ' ').replace(zm[0], ' ').replace(/\s+/g, ' ').trim(); } }
   // 3. the To-Do parser: day, time, chips
   const tctx = { today, nowMin: ctx.nowMin || 0, people: ctx.people || [], lists: [], tasks: [], ignore: new Set() };
+  // "Parents evening Monday 6pm": with an explicit time, a part-of-day word that is not a day phrase stays in the title
+  const hasTime = /\d\s*(?:am|pm)\b|\b\d{1,2}:\d{2}\b|\bnoon\b|\bmidnight\b|\b(?:at|@)\s*\d/i.test(s) || !!rg.range;
+  const POD = /(?<!\b(?:this|the|tomorrow|today|every|each|on)\s)\b(morning|afternoon|evening|night)s?\b(?!\s+(?:at|@)\b)/gi;
+  const keep = []; if (hasTime) s = s.replace(POD, (w) => { keep.push(w); return 'zzkeep' + (keep.length - 1) + 'zz'; });
   const p = todoParse(s.replace(/@/g, ''), tctx);
-  let title = p.title, date = p.due, time = p.time;
+  const unkeep = (x) => String(x).replace(/zzkeep(\d+)zz/gi, (_, i) => keep[+i]);
+  let title = unkeep(p.title), date = p.due, time = p.time;
   if (rep.rule && (!date || !p.chips.some((c) => (c.k === 'date' || c.k === 'start') && s.toLowerCase().includes(c.key.replace(/^(on|by|due)\s+/, ''))))) { const dl = rep.rule.days && rep.rule.days.length ? rep.rule.days : rep.wd != null ? [rep.wd] : []; date = dl.length && !rep.rule.nth ? dl.map((w) => nextWd(today, w)).sort()[0] : rep.rule.nth ? nthFrom(today, rep.rule.nth) : date || today; }
   if (p.repeat !== 'none' && !rep.rule && p.freqDays) rep.rule = p.freqDays === 7 ? { freq: 'weekly', every: 1 } : p.freqDays === 14 ? { freq: 'weekly', every: 2 } : p.freqDays === 1 ? { freq: 'daily', every: 1 } : { freq: 'daily', every: p.freqDays };
   else if (p.repeat === 'monthly' && !rep.rule) rep.rule = { freq: 'monthly', every: 1 }; else if (p.repeat === 'weekly' && !rep.rule) rep.rule = { freq: 'weekly', every: 1 }; else if (p.repeat === 'daily' && !rep.rule) rep.rule = { freq: 'daily', every: 1 };

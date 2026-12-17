@@ -10,6 +10,8 @@ drop = r'^(\.pv|\.ctl|\.frame|\.device|\.bhead|\.launch|\.jobs|\.stage|\.ph-stag
 dst = 'features/calendar/calendar.css'
 run('design/widgets/calendar.html', 987, 1213, drop, dst)
 t = open(dst).read()
+t = re.sub(r'(?m)^\s*</?style[^>]*>\s*$\n?', '', t)   # no HTML in a .css file
+# NOTE: this rewrites calendar.css from the mockup; the hand additions at the end (hour grid etc.) must be kept (copy them back) if you run it again.
 t = re.sub(r'\.w-([SMLWT])\b', lambda m: '.widget[data-type="calendar"][data-size="%s"]' % {'S':'S','M':'M','L':'L','W':'W','T':'T'}[m.group(1)], t)
 t = t.replace('.cw ', '.widget[data-type="calendar"] ')
 open(dst, 'w').write(t)

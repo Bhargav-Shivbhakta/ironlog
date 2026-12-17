@@ -139,5 +139,21 @@
     "expect": ".sheet .ev:has-text(\"Yoga\")"
    }
   ]
+ },
+ {
+  "name": "Wide: show the week as an hour grid (More, switch)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.menu|more|W\"]"
+   },
+   {
+    "click": "[data-act=\"cal.grid\"]"
+   },
+   {
+    "expect": ".tg-b"
+   }
+  ]
  }
 ]

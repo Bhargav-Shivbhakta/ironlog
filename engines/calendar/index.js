@@ -27,3 +27,5 @@ export { SWITCH_TEXT } from './config.js';
 export function createCalendarApp(d) {
   const E = createCalendar(d); E.automations = createCalAutomations(E.__c, E, E.links); return E;
 }
+export * as grid from './grid.js';
+export * as milestones from './milestones.js';

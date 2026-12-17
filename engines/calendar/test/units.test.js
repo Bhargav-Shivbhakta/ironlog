@@ -29,7 +29,7 @@ const eq = (a, b, m) => { counts.n++; assert.deepEqual(a, b, m); };
 const ok = (v, m) => { counts.n++; assert.ok(v, m); };
 const ctx = { today: TODAY, nowMin: 600, people: [{ id: 'sam', name: 'Sam' }], cities: {} };
 
-test('parser corpus: at least 98% exact (260 phrases)', () => {
+test('parser corpus: at least 98% exact (280 phrases)', () => {
   assert.ok(CORPUS.length >= 250, 'corpus size ' + CORPUS.length);
   const bad = [];
   for (const c of CORPUS) {

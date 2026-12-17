@@ -50,3 +50,30 @@ test('settings read back from the store (with its stamps) can be saved again', a
   const E = await setup(); await E.saveSettings({ pauseOnHolidays: true }); await E.load(); assert.equal('owner' in E.settings(), false);
   await E.saveSettings({ reminders: { ...E.settings().reminders, on: true } }); await E.load(); assert.equal(E.settings().reminders.on, true); assert.equal(E.settings().pauseOnHolidays, true);
 });
+test('a birthday is personal or household, chosen per birthday; each undoes and survives a reload', async () => {
+  const E = await setup(), snap = () => JSON.stringify(E.state().occasions.map((o) => [o.id, o.name, o.scope, o.month, o.day]).sort());
+  const base = snap();
+  const h = await E.addOccasion({ name: 'Jo', month: 12, day: 19, circle: 'close', categoryId: 'cat-birthday' });
+  const p = await E.addOccasion({ name: 'Sam', month: 3, day: 2, circle: 'other', categoryId: 'cat-birthday', scope: 'me' });
+  assert.equal(E.state().occasions.find((o) => o.id === h.id).scope, 'home'); assert.equal(E.state().occasions.find((o) => o.id === p.id).scope, 'me');
+  assert.deepEqual(E.settings().personalDays.map((x) => x.name), ['Sam']);   // only the personal one is in settings
+  const items = await E.range('2026-03-01', '2026-03-05'); assert.equal(items.find((i) => i.src === 'reminder').who, 'me');
+  const m = await E.updateOccasion(h.id, { scope: 'me' }); assert.ok(m.ok); assert.equal(E.state().occasions.filter((o) => o.scope === 'me').length, 2); await m.undo(); assert.equal(E.state().occasions.filter((o) => o.scope === 'me').length, 1);
+  const u = await E.updateOccasion(p.id, { day: 5 }); assert.equal(E.state().occasions.find((o) => o.id === p.id).day, 5); await u.undo(); assert.equal(E.state().occasions.find((o) => o.id === p.id).day, 2);
+  const d = await E.removeOccasion(p.id); assert.equal(E.settings().personalDays.length, 0); await d.undo(); assert.equal(E.settings().personalDays.length, 1);
+  await p.undo(); await h.undo(); assert.equal(snap(), base);
+});
+test('shared milestones: shared through the circles port, kept for me when the port is missing or fails, undo unshares, circle items come in read-only', async () => {
+  const shared = [], calls = [];
+  const ports = { circles: { list: async () => [{ id: 'c1', name: 'Study group', members: [{ name: 'Jo' }, { name: 'Sam' }] }], share: async (cid, ref) => { calls.push(['share', cid, ref.id]); shared.push(ref.id); return { ok: true }; }, unshare: async (cid, ref) => { calls.push(['unshare', cid, ref.id]); shared.splice(shared.indexOf(ref.id), 1); },
+    milestones: async () => [{ id: 'm9', title: 'Exam day', date: '2026-12-20', circleId: 'c1', circleName: 'Study group', by: 'Jo' }] } };
+  const E = await setup({ ports }); assert.equal((await E.circles()).length, 1);
+  const a = await E.add({ title: 'Project demo', date: '2026-12-18', allDay: true, countdown: true, milestone: { circleId: 'c1' } }); assert.ok(a.ok); assert.match(a.msg, /Shared with Study group/); assert.deepEqual(shared, [a.id]);
+  assert.deepEqual(E.byId(a.id).milestone, { circleId: 'c1', name: 'Study group' });
+  const items = await E.range('2026-12-14', '2026-12-21'); const ex = items.find((i) => i.kind === 'milestone'); assert.ok(ex && ex.readOnly && ex.title === 'Exam day' && /Jo/.test(ex.sub)); assert.equal(items.find((i) => i.ref === a.id).milestone.circleId, 'c1');
+  const u = await E.update(a.id, { title: 'Project demo', date: '2026-12-18', milestone: null }); assert.ok(u.ok); assert.deepEqual(shared, []); assert.equal(E.byId(a.id).milestone, null); await u.undo(); assert.deepEqual(shared, [a.id]);
+  await a.undo(); assert.deepEqual(shared, []);
+  const down = await setup({ ports: { circles: { list: async () => [], share: async () => ({ error: 'down', message: 'The circle is not reachable. Try again later.' }) } } });
+  const b = await down.add({ title: 'Race', date: '2026-12-18', allDay: true, milestone: { circleId: 'c9' } }); assert.ok(b.ok); assert.match(b.msg, /not reachable/); assert.ok(down.byId(b.id));
+  const none = await setup(); const c = await none.add({ title: 'Race', date: '2026-12-18', allDay: true, milestone: { circleId: 'c9' } }); assert.match(c.msg, /not set up yet/); assert.ok(none.byId(c.id));
+});

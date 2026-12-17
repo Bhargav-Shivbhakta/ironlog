@@ -39,6 +39,7 @@ export function build(d, { me = null, tz = null } = {}) {
     repeat: d.repeat && d.repeat.freq ? d.repeat : null, skip: d.skip || [], overrides: d.overrides || {}, rotation: d.rotation || null, alerts, invitees: normInvitees(d.invitees), travel: d.travel || null,
     progress: d.progress || null, countdown: !!d.countdown, mapPlace: d.mapPlace || null, who: d.who || me,
   };
+  if (d.milestone && d.milestone.circleId) out.milestone = { circleId: str(d.milestone.circleId, 80), name: str(d.milestone.name || '', 80) };
   if (d.source) out.source = d.source; if (d.private) out.private = true; if (d.endTz) out.end.tz = d.endTz;
   return { ok: true, value: out };
 }
