@@ -147,3 +147,12 @@ Order (each stage: builder → independent verifier → CEO only where a layout 
 | B8 | Body slice check: every core job ≤2 taps, golden tests, accessibility, speed budget, both owners try it | all | **CEO OK** |
 
 Efficiency: Sonnet builds, Opus verifies, 3–4 agents at a time, mockups become the UI, old logic is ported with golden tests, one check command (ui-check), small files.
+
+## 36-hour push (CEO, 2026-12-17 11:05, deadline 2026-12-18 night)
+All 13 apps rebuilt on the new core: every current feature, the approved widget and sheets, key automations, plain-words insights; Body bundle with its full 10-plan features. Reviewed by fresh verifiers in batches. Remaining 10-plan features follow next week. 8 builders at once; brief: one per app (engines/<app>, features/<app>), registered via features/<app>/register.js and wired by the lead.
+
+| Wave | Apps |
+|---|---|
+| 1 (running) | Training widget, Water, Insights engine, Skin + Pledge mockups, Diet UI, Grocery + Cook, Budget, Chores |
+| 2 (as slots free) | To-Do + Up next, Schedule, Calendar, Notes, Clock, Skin build, Pledge build |
+| 3 | Batched verifiers + critics, wiring into Today, Body B8 check, CEO review tomorrow evening |
