@@ -96,9 +96,11 @@ for (const tz of ['UTC', 'America/Chicago']) test(`golden medals + shelf text + 
     const lifts = makeHistory(seed, { sessions: 5 + seed * 4, endDate: '2026-06-15', allowSameDay: seed % 3 === 0 }).map((w) => ({ ...w, exercises: w.exercises.map((e) => ({ ...e, sets: e.sets.map((s) => ({ ...s, weight: s.weight == null ? s.weight : s.weight + 40 })) })) }));
     for (const w of lifts) if (r() < .6) w.sessionDurationSec = [1800, 3600, 5400, 7 * 3600, 0][Math.floor(r() * 5)];
     const daily = mkDaily(r, '2026-06-15', 10 + seed * 4), cardio = mkCardio(r, '2026-06-15', seed), unitFor = (id) => (id.length % 2 ? 'kg' : 'lb'), startWeight = [undefined, 0, 85][seed % 3];
-    const store = {}, L = liveMedals({ unitFor, startWeight }, store);
+    const store = {}, L = liveMedals({ unitFor, startWeight: undefined }, store)   // live "Weight down" medal switched off (dropped by the CEO);
     if (seed % 2) store[L.MEDAL_SEEN_KEY] = JSON.stringify({ workouts: 'bronze', sets: 'gold', streak: 'bronze' });
-    const lm = L.computeMedals(daily, lifts, cardio), mm = M.computeMedals(daily, lifts, cardio, { unitFor, startWeight });
+    const lm = L.computeMedals(daily, lifts, cardio), mm = M.computeMedals(daily, lifts, cardio, { unitFor });
+    // the live "Weight down" medal is dropped (CEO): compare against the live list without it
+    lm.cats = lm.cats.filter((c) => c.key !== 'weightDown'); assert.ok(!mm.cats.some((c) => c.key === 'weightDown'));
     same(mm.cats.map(({ fmtKey, ...c }) => c), lm.cats.map(({ fmt, icon, ...c }) => c), 'cats ' + seed);
     same(mm.perEx, lm.perEx);
     for (let i = 0; i < mm.cats.length; i++) for (const v of [0, 7, 12.5, 1234.5, 80]) same(M.fmtValue(mm.cats[i], v), lm.cats[i].fmt(v));

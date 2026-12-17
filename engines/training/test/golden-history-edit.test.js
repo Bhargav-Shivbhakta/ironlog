@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { loadLive, haveLive } from './live.js';
 import * as V from '../histview.js';
 import * as X from '../csv.js';
+import { parseCsv } from '../csv.js';
 import * as H from '../history-edit.js';
-import { adherence } from '../checkin.js';
 import { rng, keyOf, NAME_LIST } from './fixtures.js';
 
 const opt = { skip: !haveLive };
@@ -72,7 +72,8 @@ test('golden CSV: cell escaping and the three exports (text, row count, file nam
     L.histExportCsv(table);
     const mine = X.exportCsv(table, data, f, { unitFor, startWeight: 80, profileId: 'p1', today: '2026-06-15' });
     if (!mine) { same(cap.toasts[0], 'Nothing to export with the current filters.'); assert.equal(cap.csv, undefined); continue; }
-    assert.equal(mine.csv, cap.csv, `${table} ${seed}`); same(mine.filename, el.download); same('Exported ' + V.histPlural(mine.count, 'row') + ' ✓', cap.toasts[0]);
+    const liveCsv = table === 'daily' ? X.toCsv(X.HEADERS.daily, parseCsv(cap.csv).slice(1).map((r) => r.filter((_, i) => i !== 9))) : cap.csv;   // adherence % column is dropped (CEO)
+    assert.equal(mine.csv, liveCsv, `${table} ${seed}`); same(mine.filename, el.download); same('Exported ' + V.histPlural(mine.count, 'row') + ' ✓', cap.toasts[0]);
   }
   console.log('golden history/csv comparisons so far:', n);
 });
@@ -153,10 +154,11 @@ test('golden edits: daily, workout and cardio edit forms give the same ops and e
     const data = makeData(seed), form = { weight: ['', '71.5', '0'][seed % 3], waist: '80.2', steps: '7000.9', sleep: '', water: ['', '2.4'][seed % 2], notes: ['', 'ok'][seed % 2] };
     // daily
     for (const doc of data.daily.slice(0, 5)) {
-      let onSave; const L = liveCtx(data, V.defaultFilters(), { histOpenModal: (t, s, b, f) => { onSave = f; }, histOp: undefined, calcAdherence: (d, h, w) => adherence(d, h, w, { habits: [{ key: 'workout' }], waterTarget: 3 }), document: { getElementById: (id) => ({ value: form[id.slice(3)] ?? '' }) } });
+      let onSave; const L = liveCtx(data, V.defaultFilters(), { histOpenModal: (t, s, b, f) => { onSave = f; }, histOp: undefined, calcAdherence: () => 0, document: { getElementById: (id) => ({ value: form[id.slice(3)] ?? '' }) } });
       loadInto(L, ['histOp']); L.histEditDaily(doc.id);
-      const res = onSave(), mine = H.editDaily(doc.id, doc.data, form, (d, h, w) => adherence(d, h, w, { habits: [{ key: 'workout' }], waterTarget: 3 }));
-      same(mine.ops, res.ops.map((o) => ({ table: 'daily', id: o.ref.id, before: o.before, after: o.after }))); same(mine.toast, res.toast);
+      const noAdh = (o) => { const { adherence: _a, ...rest } = o.after || {}; return o.after ? rest : o.after; };   // adherence recompute dropped (CEO)
+      const res = onSave(), mine = H.editDaily(doc.id, doc.data, form);   // adherence recompute dropped (CEO)
+      same(mine.ops.map((o) => ({ ...o, after: noAdh(o) })), res.ops.map((o) => ({ table: 'daily', id: o.ref.id, before: o.before, after: noAdh(o) }))); same(mine.toast, res.toast);
     }
     // workout: random row edits, blank rows, half-blank rows, everything removed
     for (const doc of data.lift.slice(0, 6)) {

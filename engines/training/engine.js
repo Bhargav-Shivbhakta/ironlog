@@ -11,6 +11,7 @@ import { nextSession, stallCount } from './progression.js';
 import { trainedDates, workoutStreak, compare } from './streak.js';
 import { createTools } from './engine-tools.js';
 import { addSession } from './session.js';
+import { createMeta } from './meta-tools.js';
 
 export const workoutId = (date, mode, day) => `${date}:${mode}:${day}`;
 
@@ -125,9 +126,10 @@ export function createTraining({ store, bus, today, now = Date.now, unit = 'kg',
   }
   // partner view: partner records are read through the store, which checks the share level (none = permission-denied)
   async function comparePartner({ partnerUid, myProf, partnerProf, myName = 'me', partnerName = 'partner', weekStart = 'mon' }) {
-    const [md, ml, pd, pl] = await Promise.all([store.query('checkins', []), lifts({ days: 120 }), store.query('checkins', [], { owner: partnerUid }), lifts({ days: 120, owner: partnerUid })]);
+    const [md, ml, pd, pl] = await Promise.all([store.query('checkins', []), lifts({ days: 120 }), store.query('checkins', [], owner({ owner: partnerUid })), lifts({ days: 120, owner: partnerUid })]);
     return compare({ name: myName, lifts: ml, daily: md, prof: myProf, unitFor: uf }, { name: partnerName, lifts: pl, daily: pd, prof: partnerProf, unitFor: uf }, today(), weekStart);
   }
+  const meta = createMeta({ store, bus, today, unit });
   const tools = kv ? createTools({ store, bus, today, now, unitFor: uf, kv, profileId, startWeight, historyDays }) : {};
-  return { ...tools, lifts, workout, plan, dayFor, saveWorkout, saveSet, finishWorkout, cardio, saveCheckin, checkin, swapDay, customExercise, lastTime, records, pr, strength, progression, readiness, recovery, overlap, streak, comparePartner };
+  return { ...tools, ...meta, lifts, workout, plan, dayFor, saveWorkout, saveSet, finishWorkout, cardio, saveCheckin, checkin, swapDay, customExercise, lastTime, records, pr, strength, progression, readiness, recovery, overlap, streak, comparePartner };
 }

@@ -204,7 +204,7 @@ service cloud.firestore {
         && shareableKind(request.resource.data.get('kind', ''))
         && request.resource.data.get('docId', '') is string
         && request.resource.data.get('docId', '').size() > 0
-        && request.resource.data.get('op', '') in ['create', 'update', 'softDelete', 'undo']
+        && request.resource.data.get('op', '') in ['create', 'update', 'softDelete', 'restored', 'undo']
         && (request.resource.data.get('before', null) == null
             || (request.resource.data.before is map && request.resource.data.before.keys().size() <= 60))
         && request.resource.data.get('docId', '').size() < 200
@@ -328,7 +328,7 @@ service cloud.firestore {
           && request.resource.data.get('kind', '') is string && circleKind(request.resource.data.get('kind', ''))
           && request.resource.data.get('docId', '') is string && request.resource.data.get('docId', '').size() > 0
           && request.resource.data.get('docId', '').size() < 200
-          && request.resource.data.get('op', '') in ['create', 'update', 'softDelete', 'undo']
+          && request.resource.data.get('op', '') in ['create', 'update', 'softDelete', 'restored', 'undo']
           && stampedNew() && smallDoc();
         allow update: if false;
       }
@@ -343,7 +343,7 @@ service cloud.firestore {
       }
     }
 
-    // invites/{codeHash}, blocks, reports, limits, billing, jobs: no rule = no client access (Cloud Functions, admin SDK).
+    // invites/{codeHash}, blocks, reports, limits, entitlements, billingEvents, billingLinks, jobs: no rule = no client access (Cloud Functions, admin SDK).
     // Anything not matched above is denied. Do not add a catch-all.
   }
 }

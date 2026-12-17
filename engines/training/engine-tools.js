@@ -6,11 +6,11 @@ import { addDays } from '../time/civil.js';
 import { computeMedals, medalShelf, heatmap, sessionTrend, MEDAL_SEEN_KEY } from './medals.js';
 import { energyRing, energyWeight, bodyStats } from './energy.js';
 import { stepsBreakdown, buildCardioEntry } from './cardio.js';
-import { adherence } from './checkin.js';
 import * as V from './histview.js';
 import * as X from './csv.js';
 import * as H from './history-edit.js';
 import * as B from './backup.js';
+import { progressTotals, weightTrend, cardioTotals, cardioWeekly } from './analytics.js';
 import { createLiveStore, createDraftStore, createRestStore, isoInstant } from './session.js';
 
 const META = ['id', 'owner', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'deleted', 'v', 'lastChangeId'];
@@ -29,11 +29,18 @@ export function createTools({ store, bus, today, now = Date.now, unitFor = () =>
   // ---- progress extras ----
   async function progress() {
     const { daily, lifts, cardio } = await logs(), t = today();
-    const cats = computeMedals(daily, lifts, cardio, { unitFor, startWeight });
+    const cats = computeMedals(daily, lifts, cardio, { unitFor });
     const seen = (await kv.get(MEDAL_SEEN_KEY)) || {}, shelf = medalShelf(cats, seen);
     await kv.set(MEDAL_SEEN_KEY, shelf.seenNow);     // a new tier is flagged once, then remembered
     return { medals: cats, shelf, heatmap: heatmap(daily, lifts, cardio, t), sessions: sessionTrend(lifts) };
   }
+  // Progress numbers (TRN-162/168/169): totals, weight trend, cardio totals + weekly minutes/kcal. Nutrition averages are the Diet engine's (TRN-170).
+  async function analytics() {
+    const { daily, lifts, cardio } = await logs(36500);
+    return { totals: progressTotals(daily, lifts), weightTrend: weightTrend(daily), cardio: { ...cardioTotals(cardio, startWeight), weekly: cardioWeekly(cardio, startWeight) } };
+  }
+  // what the Today target bars need besides the diary totals: today's check-in and the last 8 days of lifts and cardio days
+  async function targetInputs() { const { daily, lifts, cardio } = await logs(8); return { log: daily.find((d) => d.date === today()) || null, lifts, cardioDays: cardio }; }
   const bodyRec = () => store.get({ kind: 'body', id: 'stats' });
   const getBodyStats = async () => bodyStats((await bodyRec()) || {});
   async function saveBodyStats(stats) { await store.create('body', stats, { id: 'stats' }); emit('body.statsChanged', {}); }
@@ -66,8 +73,8 @@ export function createTools({ store, bus, today, now = Date.now, unitFor = () =>
     return { format: res.format, workouts: res.records.length };
   }
 
-  // The store has no "undelete" call, so a soft-deleted record is written back under its own id (create with an id merges and resets `deleted`).
-  async function undelete(kind, id, extra = {}) { const rec = await store.get({ kind, id }); return store.create(kind, { ...(rec ? strip(rec) : {}), ...extra }, { id }); }
+  // restore = the store's own `restore` op (keeps createdAt/createdBy/v, clears `deleted`, logs "restored"); `extra` fields are applied after it.
+  async function undelete(kind, id, extra = {}) { const ref = { kind, id }; await store.restore(ref); if (Object.keys(extra).length) await store.update(ref, extra); return ref; }
   // an op's documents -> writes on records. dir 'revert' swaps before and after.
   async function applyOp(op, dir = 'apply') {
     const from = dir === 'revert' ? op.after : op.before, to = dir === 'revert' ? op.before : op.after, kind = KIND[op.table];
@@ -96,7 +103,7 @@ export function createTools({ store, bus, today, now = Date.now, unitFor = () =>
     return ops.length ? { ...(await apply(ops, words.toast)), msg: words.msg } : false;
   }
   async function deleteWeek(wk) { const d = await load(), w = H.deleteWeek(wk, d); return w.ops.length ? apply(w.ops, 'Week of ' + wk + ' deleted (' + V.histPlural(w.ops.length, 'record') + ')') : false; }
-  async function editDaily(id, form, profile) { const d = (await load()).daily.find((x) => x.id === id); return d ? apply(H.editDaily(id, d.data, form, (dt, h, w) => adherence(dt, h, w, profile)).ops, 'Daily log updated') : false; }
+  async function editDaily(id, form) { const d = (await load()).daily.find((x) => x.id === id); return d ? apply(H.editDaily(id, d.data, form).ops, 'Daily log updated') : false; }
   async function editLift(id, rowsByExercise) { const d = (await load()).lift.find((x) => x.id === id); if (!d) return false; const res = H.editLift(id, d.data, rowsByExercise); return typeof res === 'string' ? res : apply(res.ops, res.toast); }
   async function editCardio(rowId, form) {
     const d = await load(), docId = rowId.slice(0, rowId.lastIndexOf('|')), doc = d.cardio.find((x) => x.id === docId); if (!doc) return false;
@@ -121,13 +128,7 @@ export function createTools({ store, bus, today, now = Date.now, unitFor = () =>
   async function purge(trashId) { const [kind, ...rest] = trashId.split('/'); await store.hardDelete({ kind, id: rest.join('/') }); }
   async function purgeAll() { for (const it of await trashItems()) await store.hardDelete({ kind: it.kind, id: it.rid }); }
 
-  // ---- backup (old file format) ----
-  async function exportBackup() {
-    const { daily, lifts, cardioRecs } = await logs(36500), plan = await store.query('trainingPlan', []);
-    const built = B.buildBackup({ [profileId]: B.fromRecords({ checkins: daily, workouts: lifts, cardio: cardioRecs, trainingPlan: plan }) }, isoInstant(now()));
-    emit('backup.exported', { counts: { records: built.count } });
-    return { text: JSON.stringify(built.payload, null, 2), count: built.count, filename: B.backupFileName(today()) };
-  }
+  // ---- backup: the old file format is only READ (one-time import); the data export is CSV ----
   // text of a backup file. confirm(message) -> bool; entries for any profile id in the file are restored into this person's records.
   async function importBackup(text, confirm = () => true, ids = [profileId]) {
     const entries = B.readBackup(text, ids), plan = B.restorePlan(entries, Object.fromEntries(ids.map((i) => [i, i])));
@@ -136,6 +137,6 @@ export function createTools({ store, bus, today, now = Date.now, unitFor = () =>
     emit('backup.imported', { counts: { records: entries.length } });
     return entries.length;
   }
-  return { progress, getBodyStats, saveBodyStats, energy, steps, history: { load, rows, exportCsv, importCsv, deleteRows, deleteWeek, undo: undoLast, editDaily, editLift, editCardio, trash, restore, purge, purgeAll }, exportBackup, importBackup,
+  return { progress, analytics, targetInputs, getBodyStats, saveBodyStats, energy, steps, history: { load, rows, exportCsv, importCsv, deleteRows, deleteWeek, undo: undoLast, editDaily, editLift, editCardio, trash, restore, purge, purgeAll }, importBackup,
     live: createLiveStore(kv), drafts: createDraftStore(kv), rests: createRestStore(kv), buildCardioEntry };
 }

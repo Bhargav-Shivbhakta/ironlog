@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadLive, haveLive, extract } from './live.js';
-import { readinessFor, adherence, estimateLiftKcal, buildCheckin } from '../checkin.js';
+import { readinessFor, estimateLiftKcal, buildCheckin } from '../checkin.js';
 import { suggestedRestFor, fmtSec } from '../rest.js';
 import { platesPerSide } from '../plates.js';
 import { workoutStreak } from '../streak.js';
@@ -23,15 +23,12 @@ test('golden readiness: 4 inputs, every combination incl. missing values', opt, 
   same(readinessFor({}), L.readinessFor({}));
   console.log('readiness cases', n);
 });
-test('golden adherence, kcal, check-in record', opt, () => {
+test('golden lift kcal, check-in record (adherence and habits dropped)', opt, () => {
   const profiles = [{ habits: [{ key: 'workout' }, { key: 'cardio' }, { key: 'sleep' }, { key: 'steps' }], waterTarget: 3 }, { habits: [], waterTarget: 2 }, { habits: [{ key: 'a' }], waterTarget: 2.5 }];
   const r = rng(3);
   for (const prof of profiles) {
     const L = loadLive(['DAY_NAMES', 'dayNameFor', 'calcAdherence', 'estimateLiftKcal'], { activeProfile: prof });
     for (let i = 0; i < 400; i++) {
-      const date = addDays('2026-01-01', Math.floor(r() * 700)), habits = {}; for (const h of prof.habits) habits[h.key] = r() > .5;
-      const water = [undefined, 0, 1, 2, 2.5, 3, 4, null][Math.floor(r() * 8)];
-      same(adherence(date, habits, water, prof), L.calcAdherence(date, habits, water), date);
       const d = [0, null, 600, 3600, 5400][Math.floor(r() * 5)], w = [0, null, 55, 80.5][Math.floor(r() * 4)];
       same(estimateLiftKcal(d, w), L.estimateLiftKcal(d, w));
     }
@@ -40,8 +37,9 @@ test('golden adherence, kcal, check-in record', opt, () => {
   const prof = profiles[0], L = loadLive(['DAY_NAMES', 'dayNameFor', 'calcAdherence'], { activeProfile: prof });
   const form = { weight: '80.5', sleep: '', knee: '2', energy: 'abc', hunger: '0', waist: '', steps: '8000.7', period: 'no', water: '1.5', notes: 'ok', habits: { workout: true } };
   const date = '2026-03-04', habits = form.habits, water = parseFloat(form.water) || 0;
-  const liveObj = { date, day: L.dayNameFor(date), weight: parseFloat(form.weight) || null, sleep: parseFloat(form.sleep) || null, knee: parseFloat(form.knee) || null, energy: parseFloat(form.energy) || null, hunger: parseFloat(form.hunger) || null, waist: parseFloat(form.waist) || null, steps: parseInt(form.steps) || null, period: form.period, water, notes: form.notes || '', habits, adherence: L.calcAdherence(date, habits, water) };
-  same(buildCheckin(date, form, prof), liveObj);
+  const liveObj = { date, day: L.dayNameFor(date), weight: parseFloat(form.weight) || null, sleep: parseFloat(form.sleep) || null, knee: parseFloat(form.knee) || null, energy: parseFloat(form.energy) || null, hunger: parseFloat(form.hunger) || null, waist: parseFloat(form.waist) || null, steps: parseInt(form.steps) || null, period: form.period, water, notes: form.notes || '', habits };
+  const { habits: _h, adherence: _a, ...liveKept } = liveObj;   // the habit tick-list and its adherence % are dropped (CEO)
+  same(buildCheckin(date, form), liveKept);
   // the live parse source line still reads the same way (guards against the live form changing under this port)
   const src = fs.readFileSync(new URL('../../../gym/index.html', import.meta.url), 'utf8');
   assert.ok(src.includes("weight: parseFloat(document.getElementById('f-weight').value) || null"));

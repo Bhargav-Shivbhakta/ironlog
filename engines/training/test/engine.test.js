@@ -69,7 +69,7 @@ test('check-in: saved as one record per date, readiness reads it, event emitted'
   const prof = { habits: [{ key: 'workout' }], waterTarget: 3 };
   const rec = await t.saveCheckin('2026-09-30', { sleep: '5', energy: '4', knee: '', water: '3', habits: { workout: true } }, prof);
   await settle(); await bus.idle();
-  assert.equal(rec.adherence, 100); assert.equal(server.read('users/ann/checkins/2026-09-30').sleep, 5);
+  assert.equal(server.read('users/ann/checkins/2026-09-30').sleep, 5);
   const r = await t.readiness('2026-09-30');
   assert.deepEqual([r.score, r.label], [37, 'Recovery focus']);      // 100 - 35 (sleep<6) - 28 (energy<5)
   assert.deepEqual(events.at(-1), ['checkin.saved', { date: '2026-09-30' }]);

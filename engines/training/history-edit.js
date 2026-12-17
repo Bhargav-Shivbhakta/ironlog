@@ -98,11 +98,10 @@ export function createUndoSlot() {
 }
 
 // ---- edits: each returns {ops, toast}, or a message string when the input is not valid ----
-// d: the stored daily doc, form: {weight, waist, steps, sleep, water, notes} strings; adherenceFn(date, habits, water) recomputes the score
-export function editDaily(id, d, form, adherenceFn) {
+// d: the stored daily doc, form: {weight, waist, steps, sleep, water, notes} strings
+export function editDaily(id, d, form) {
   const water = parseFloat(form.water) || 0;
   const next = { ...d, weight: parseFloat(form.weight) || null, waist: parseFloat(form.waist) || null, steps: parseInt(form.steps) || null, sleep: parseFloat(form.sleep) || null, water, notes: form.notes || '' };
-  if (d.habits && typeof d.habits === 'object') next.adherence = adherenceFn(id, d.habits, water);
   return { ops: [op('daily', id, d, next)], toast: 'Daily log updated' };
 }
 // rows: per exercise (in order), a list of {set: original index, w, r} strings. Both blank drops the set; one blank is an error.

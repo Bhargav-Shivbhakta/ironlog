@@ -14,14 +14,14 @@ export function csvCell(v) {
 export const toCsv = (header, rows) => '﻿' + [header].concat(rows).map((r) => r.map(csvCell).join(',')).join('\r\n');
 
 export const HEADERS = {
-  daily: ['date', 'day', 'weight_kg', 'waist_cm', 'steps', 'sleep_h', 'water_l', 'energy', 'hunger', 'adherence_pct', 'notes'],
+  daily: ['date', 'day', 'weight_kg', 'waist_cm', 'steps', 'sleep_h', 'water_l', 'energy', 'hunger', 'notes'],
   lift: ['date', 'day', 'mode', 'exercise', 'set', 'weight', 'unit', 'reps', 'effort', 'session_min'],
   cardio: ['date', 'machine', 'duration_min', 'speed_mph', 'incline_pct', 'distance_mi', 'elevation_ft', 'avg_hr', 'avg_pace', 'effort', 'kcal_gross', 'kcal_active', 'notes'],
 };
 // data: {daily, lift, cardio} documents; f: filters (histview.defaultFilters); ctx: {unitFor(exId), startWeight}
 export function exportRows(table, data, f, ctx = {}) {
   const unitFor = ctx.unitFor || (() => 'kg');
-  if (table === 'daily') return dailyRows(data, f).map((r) => { const d = r.doc.data; return [r.date, d.day || dayName(r.date), d.weight, d.waist, d.steps, d.sleep, d.water, d.energy, d.hunger, d.adherence, d.notes || '']; });
+  if (table === 'daily') return dailyRows(data, f).map((r) => { const d = r.doc.data; return [r.date, d.day || dayName(r.date), d.weight, d.waist, d.steps, d.sleep, d.water, d.energy, d.hunger, d.notes || '']; });
   if (table === 'lift') {
     const rows = [];
     for (const r of liftRows(data, f)) {

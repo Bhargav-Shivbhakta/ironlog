@@ -17,3 +17,7 @@ export * from './csv.js';
 export * from './history-edit.js';
 export * from './backup.js';
 export { createTools } from './engine-tools.js';
+export * from './planmeta.js';
+export * from './dashboard.js';
+export * from './analytics.js';
+export { createMeta } from './meta-tools.js';

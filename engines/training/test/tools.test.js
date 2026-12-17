@@ -81,7 +81,7 @@ test('edits: workout set changed, blank row dropped, half row refused; daily and
   assert.match(await t.history.editLift('2026-06-10:regular:Monday', [[{ set: 0, w: '100', r: '' }]]), /needs both weight and reps/);
   assert.match(await t.history.editLift('2026-06-10:regular:Monday', [[{ set: 0, w: '', r: '' }]]), /no sets/);
   await t.history.editDaily('2026-06-10', { weight: '79', waist: '', steps: '', sleep: '', water: '2.5', notes: 'x' }, { habits: [{ key: 'workout' }], waterTarget: 2 });
-  const d = await t.checkin('2026-06-10'); assert.deepEqual([d.weight, d.water, d.notes, d.adherence], [79, 2.5, 'x', 50]);
+  const d = await t.checkin('2026-06-10'); assert.deepEqual([d.weight, d.water, d.notes, d.adherence], [79, 2.5, 'x', undefined]);
   await t.cardio.save({ date: '2026-06-10', machine: 'Bike', duration: 20 });
   const row = (await t.history.rows('cardio'))[0];
   assert.match(await t.history.editCardio(row.rowId, { machine: '  ' }), /Machine name is required/);
@@ -103,20 +103,20 @@ test('CSV: export then import round trip; Strong and Hevy files; hostile cells',
   assert.deepEqual(importWorkouts('a,b\n1,2'), { error: 'unknown format' }); assert.deepEqual(importWorkouts(''), { error: 'empty' });
   assert.deepEqual(parseCsv('a,"b ""q"", c"\r\n\'=1+1,x\r\n'), [['a', 'b "q", c'], ['=1+1', 'x']]);
   assert.equal(csvCell('=HYPERLINK("x")'), '"\'=HYPERLINK(""x"")"'); assert.equal(detectFormat(['Foo']), null);
-  await bus.idle(); assert.ok(events.some((e) => e[0] === 'backup.exported'));
 });
-test('backup: export then restore into a fresh person (old file format), bad files, cancel', async () => {
-  const a = setup();
-  await save(a.t, '2026-06-10'); await a.t.saveCheckin('2026-06-10', { weight: '80' }, { habits: [], waterTarget: 2 }); await a.t.cardio.save({ date: '2026-06-10', machine: 'Bike', duration: 20 });
-  await a.t.customExercise.save('Monday', { id: 'c1', name: 'Face Pull' }); await a.t.swapDay('2026-06-20', 'Friday');
-  const file = await a.t.exportBackup(); const payload = JSON.parse(file.text);
-  assert.equal(payload.app, 'IronLog Gym'); assert.deepEqual(Object.keys(payload.profiles.me), ['dailyLogs', 'workoutLogs', 'cardioLogs', 'meta']); assert.equal(file.count, 5); assert.deepEqual(payload.profiles.me.meta, { customExercises: { byDay: { Monday: [{ id: 'c1', name: 'Face Pull' }] } }, workoutOverrides: { map: { '2026-06-20': 'Friday' } } }); assert.equal(file.filename, 'gym-backup-2026-06-15.json');
-  assert.deepEqual(payload.profiles.me.cardioLogs['2026-06-10'].entries.map((e) => e.machine), ['Bike']);
-  const b = setup(); let asked;
-  assert.equal(await b.t.importBackup(file.text, (m) => { asked = m; return true; }), 5); assert.match(asked, /Restore 5 records \(me: 5\)/); assert.equal(await b.t.dayFor('2026-06-20'), 'Friday');
+// A made-up file in the OLD backup format, built by hand (the module only reads it now).
+const oldFile = () => JSON.stringify({ app: 'IronLog Gym', version: '2.0-firestore', profiles: { me: {
+  dailyLogs: { '2026-06-10': { date: '2026-06-10', weight: 80, adherence: 70, habits: { workout: true } } },
+  workoutLogs: { '2026-06-10:regular:Monday': { date: '2026-06-10', mode: 'regular', day: 'Monday', exercises: [{ id: 'sq', name: 'Squat', sets: [{ weight: 100, reps: 5 }] }] } },
+  cardioLogs: { '2026-06-10': { date: '2026-06-10', entries: [{ machine: 'Bike', duration: 20 }] } },
+  meta: { customExercises: { byDay: { Monday: [{ id: 'c1', name: 'Face Pull' }] } }, workoutOverrides: { map: { '2026-06-20': 'Friday' } } } } } });
+test('backup: the old file format is only read (one-time import); there is no backup writer; bad files, cancel', async () => {
+  const b = setup(); let asked; const file = oldFile();
+  assert.equal(b.t.exportBackup, undefined);
+  assert.equal(await b.t.importBackup(file, (m) => { asked = m; return true; }), 5); assert.match(asked, /Restore 5 records \(me: 5\)/); assert.equal(await b.t.dayFor('2026-06-20'), 'Friday');
   assert.equal((await b.t.workout('2026-06-10', 'regular', 'Monday')).exercises[0].sets[0].weight, 100); assert.equal((await b.t.history.rows('cardio')).length, 1);
   assert.equal((await b.t.customExercise.list('Monday')).length, 1);
-  const c = setup(); assert.equal(await c.t.importBackup(file.text, () => false), 0);
+  const c = setup(); assert.equal(await c.t.importBackup(file, () => false), 0);
   await assert.rejects(c.t.importBackup('nope'), /invalid/); await assert.rejects(c.t.importBackup(JSON.stringify({ app: 'IronLog Gym', profiles: {} })), /empty/);
 });
 test('drafts, live session and rest timers are on the tools through the device store', async () => {

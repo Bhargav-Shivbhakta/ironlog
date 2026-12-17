@@ -32,7 +32,8 @@ export function nextSession(lifts, ex, opts = {}) {
   const top = Math.max(...prev.sets.map((s) => s.weight));
   const atTop = prev.sets.filter((s) => s.weight >= top * 0.999);
   const hold = (reason, reps) => ({ weight: top, reps, sets: fill(nSets, top, reps), action: 'hold', reason });
-  const up = (w, reason) => { const nw = Math.max(top, Math.min(roundTo(w, step / 2), roundTo(top * (1 + MAX_JUMP), step / 2))); return nw > top ? { weight: nw, reps: lo, sets: fill(nSets, nw, lo), action: 'increase', reason } : hold(reason + ' (capped at +10%)', lo); };
+  // the +10% cap rounds DOWN to the step (never up); if that leaves no room the weight holds and the tip says add reps first
+  const up = (w, reason) => { const h = step / 2, cap = Math.floor(top * (1 + MAX_JUMP) / step + 1e-9) * step, nw = Math.min(roundTo(w, h), cap); return nw > top ? { weight: nw, reps: lo, sets: fill(nSets, nw, lo), action: 'increase', reason } : hold(reason + ' A +10% cap leaves no room at this weight: add reps first.', lo); };
 
   if (readiness != null && readiness < 60) {
     const dw = roundTo(top * 0.9, step / 2);

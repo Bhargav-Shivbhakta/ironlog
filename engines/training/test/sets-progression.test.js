@@ -85,7 +85,10 @@ test('auto progression: readiness, stalls, linear, %1RM, RPE, +10% cap', () => {
   assert.deepEqual([rpe(10).action, rpe(10).weight], ['deload', 97.5]);
   assert.equal(P.nextSession(l, sq, { mode: 'rpe' }).action, 'hold');   // nothing rated
   const tiny = { ...sq }; const light = P.nextSession([sess('2026-09-01', x(3, 20, 10))], tiny, { unit: 'kg' });
-  assert.equal(light.weight, 22.5);
+  assert.deepEqual([light.weight, light.action], [20, 'hold']);   // +10% of 20 is 22, rounded DOWN to the 2.5 step = 20: no room
+  assert.match(light.reason, /add reps first/);
+  const mid = P.nextSession([sess('2026-09-01', x(3, 30, 10))], tiny, { unit: 'kg' });
+  assert.deepEqual([mid.weight, mid.action], [32.5, 'increase']);   // +10% = 33, rounded DOWN to 32.5
 });
 test('stall count: sessions without a better estimated max', () => {
   const s = (d, w, r) => sess(d, [{ weight: w, reps: r }]);

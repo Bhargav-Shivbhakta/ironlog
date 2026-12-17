@@ -1,19 +1,10 @@
-// Backup file: build, read and restore plan. Port of gym/index.html (exportBackup payload, isSafeDocId, parseBackup, importBackup summary and batches).
-// The file keeps the old format ({app:'IronLog Gym', profiles:{id:{dailyLogs|workoutLogs|cardioLogs|meta:{docId:data}}}}) so an old backup restores here
-// and a new one restores in the old app. toRecords maps an old document to the new kinds.
+// Backup file: READ and restore plan only (the old format is never written again; export is CSV). Port of gym/index.html (exportBackup payload, isSafeDocId, parseBackup, importBackup summary and batches).
+// The old format ({app:'IronLog Gym', profiles:{id:{dailyLogs|workoutLogs|cardioLogs|meta:{docId:data}}}}) is read for the one-time import.
+// toRecords maps an old document to the new kinds. Old check-ins keep their stored fields (the old `habits.workout` tick still counts toward a trained day).
 export const BACKUP_COLS = ['dailyLogs', 'workoutLogs', 'cardioLogs', 'meta'];
 export const BACKUP_APP = 'IronLog Gym', BACKUP_VERSION = '2.0-firestore', RESTORE_BATCH = 400;
 
 export const isSafeDocId = (id) => typeof id === 'string' && id.length > 0 && id.length < 200 && !id.includes('/') && id !== '.' && id !== '..';
-
-// profilesData: {profileId: {dailyLogs:{id:data}, ...}}; counts every record
-export function buildBackup(profilesData, exportedAt) {
-  const payload = { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt, profiles: {} };
-  for (const pid of Object.keys(profilesData)) { payload.profiles[pid] = {}; for (const col of BACKUP_COLS) payload.profiles[pid][col] = profilesData[pid][col] || {}; }
-  let n = 0; for (const p of Object.values(payload.profiles)) for (const c of Object.values(p)) n += Object.keys(c).length;
-  return { payload, count: n };
-}
-export const backupFileName = (today) => 'gym-backup-' + today + '.json';
 
 // Accepts this format and the older on-device backup ({records:{key: json}}). profileIds: the profiles that exist. Throws Error('invalid').
 export function parseBackup(payload, profileIds) {
@@ -55,18 +46,4 @@ export function toRecords(entry) {
   if (id === 'customExercises') return [{ kind: 'trainingPlan', id: 'custom', data: { byDay: Object.fromEntries(Object.entries(data.byDay || {}).map(([d, list]) => [d, Object.fromEntries((list || []).map((e) => [e.id, e]))])) } }];
   if (id === 'workoutOverrides') return [{ kind: 'trainingPlan', id: 'overrides', data: { byDate: { ...(data.map || {}) } } }];
   return [{ kind: 'trainingPlan', id: 'meta-' + id, data: { ...data } }];
-}
-// and back, for export: groups new records into the old document shapes
-export function fromRecords({ checkins = [], workouts = [], cardio = [], trainingPlan = [] }) {
-  const out = { dailyLogs: {}, workoutLogs: {}, cardioLogs: {}, meta: {} };
-  const clean = ({ id, owner, createdBy, createdAt, updatedBy, updatedAt, deleted, v, lastChangeId, ...rest }) => rest;
-  for (const c of checkins) out.dailyLogs[c.id] = clean(c);
-  for (const w of workouts) out.workoutLogs[w.id] = clean(w);
-  for (const c of cardio.slice().sort((a, b) => (a.id < b.id ? -1 : 1))) { const { date, ...e } = clean(c); (out.cardioLogs[date] = out.cardioLogs[date] || { date, entries: [] }).entries.push(e); }
-  for (const t of trainingPlan) {
-    if (t.id.startsWith('meta-')) out.meta[t.id.slice(5)] = clean(t);
-    else if (t.id === 'custom') out.meta.customExercises = { byDay: Object.fromEntries(Object.entries(t.byDay || {}).map(([d, m]) => [d, Object.values(m || {}).filter(Boolean)])) };
-    else if (t.id === 'overrides') out.meta.workoutOverrides = { map: Object.fromEntries(Object.entries(t.byDate || {}).filter(([, v]) => v)) };
-  }
-  return out;
 }

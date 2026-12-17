@@ -39,12 +39,8 @@ test('golden backup: isSafeDocId, parseBackup (new and old format, bad entries),
     let le, me; try { await loadLive(['isSafeDocId', 'parseBackup', 'importBackup'], { PROFILES, confirm: () => false, BACKUP_COLS: B.BACKUP_COLS }).importBackup({ text: async () => text }); } catch (e) { le = e; } try { B.readBackup(text, ids); } catch (e) { me = e; }
     same(!!me, !!le); if (me) same(B.backupError(me), (e => (e && (e.message === 'invalid' || e.name === 'SyntaxError')) ? 'That file is not a valid Gym backup.' : (e && e.message === 'empty') ? 'That backup has no records in it.' : 'Could not restore — check your connection and try again.')(le));
   }
-  // export payload: what exportBackup would download
-  const data = { a1: { dailyLogs: { d1: { x: 1 } }, workoutLogs: {}, cardioLogs: { c: { y: 2 } }, meta: {} }, b2: { dailyLogs: {}, workoutLogs: { w: { z: 3 } }, cardioLogs: {}, meta: { m: { q: 1 } } } };
-  let blobText, anchor = {}; const L3 = loadLive(['BACKUP_COLS', 'exportBackup', 'todayStr', 'fmtDate', 'pad2'], { PROFILES, Date: FixedDate, profileCol: (pid, col) => ({ get: async () => ({ forEach: (cb) => Object.entries(data[pid][col]).forEach(([id, d]) => cb({ id, data: () => d })) }) }), Blob: class { constructor(p) { blobText = p[0]; } }, URL: { createObjectURL: () => 'u', revokeObjectURL() {} }, setTimeout() {}, document: { createElement: () => anchor, body: { appendChild() {} } } });
-  anchor.click = () => {}; anchor.remove = () => {};
-  const count = await L3.exportBackup(), mine = B.buildBackup(data, new FixedDate().toISOString());
-  same(mine.payload, JSON.parse(blobText)); same(mine.count, count); same(B.backupFileName('2026-06-15'), anchor.download);
+  // the old backup format is no longer written (CEO): the writers are gone from the module
+  for (const n of ['buildBackup', 'backupFileName', 'fromRecords']) assert.equal(B[n], undefined, n);
 });
 
 test('golden live session: open/resume/replace state, kv round trip, memory fallback', opt, async () => {

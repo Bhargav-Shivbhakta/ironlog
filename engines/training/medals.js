@@ -18,7 +18,7 @@ export function firstDatesForSteps(points, steps) {
 }
 const asc = (a, b) => (a.date < b.date ? -1 : 1);   // same comparator as the live code (ties keep its behaviour)
 
-// daily: check-ins; lifts: workout records; cardio: [{date, entries}] (day shape). opts: {unitFor(exId), startWeight}
+// daily: check-ins; lifts: workout records; cardio: [{date, entries}] (day shape). opts: {unitFor(exId)}
 export function computeMedals(daily, lifts, cardio, opts) {
   const unitFor = opts.unitFor || (() => 'kg'), liftsAsc = lifts.filter((w) => (w.exercises || []).some((e) => (e.sets || []).length)).sort(asc);
   const cats = [];
@@ -51,10 +51,6 @@ export function computeMedals(daily, lifts, cardio, opts) {
   addCat('cardioMinutes', 'Cardio minutes', mPts, [250, 1000, 2500, 5000]);
   const dates = [...new Set(daily.map((d) => d.date))].sort(); let run = 0, prev = null, best = 0;
   addCat('streak', 'Check-in streak (best)', dates.map((ds) => { run = prev && addDays(prev, 1) === ds ? run + 1 : 1; prev = ds; best = Math.max(best, run); return { date: ds, cum: best }; }), [7, 30, 60, 100], 'd');
-  if (opts.startWeight) {
-    let bestDown = 0;
-    addCat('weightDown', 'Weight down', daily.filter((d) => d.weight).sort(asc).map((d) => { bestDown = Math.max(bestDown, opts.startWeight - d.weight); return { date: d.date, cum: bestDown }; }), [2.5, 5, 10, 20], 'kg');
-  }
   return { cats, perEx };
 }
 // What the shelf shows per medal, and what to remember as "seen". lastSeen: {key: tier} from the device store.

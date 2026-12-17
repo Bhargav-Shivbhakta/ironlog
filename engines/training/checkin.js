@@ -18,30 +18,19 @@ export function readinessFor(log) {
   return { score, label: 'Recovery focus', copy: 'Reduce load or volume today. Main flags: ' + (reasons.join(' and ') || 'recovery') + '.', tone: '#F4A29A' };
 }
 
-// profile: {habits:[{key}], waterTarget}; restDay/recoveryDay are weekday names that drop workout (and cardio) from the score.
-export function adherence(date, habits, water, profile, { restDay = 'Tuesday', recoveryDay = 'Saturday' } = {}) {
-  const dn = dayName(date);
-  let applicable = profile.habits.map((h) => h.key);
-  if (dn === restDay) applicable = applicable.filter((k) => k !== 'workout' && k !== 'cardio');
-  if (dn === recoveryDay) applicable = applicable.filter((k) => k !== 'workout');
-  let hit = applicable.filter((k) => habits[k]).length;
-  applicable = [...applicable, 'water'];
-  if ((water || 0) >= profile.waterTarget - 0.5) hit++;
-  return applicable.length ? Math.round(100 * hit / applicable.length) : 0;
-}
 export function estimateLiftKcal(durationSec, weightKg) {
   if (!durationSec || !weightKg) return 0;
   return Math.round((5 - 1) * weightKg * (durationSec / 3600));
 }
 
 const num = (v) => parseFloat(v) || null;
-// Raw form values (strings or numbers) -> the stored check-in record, exactly as the live Save Day built it.
-export function buildCheckin(date, f, profile, opts) {
-  const habits = f.habits || {}, water = parseFloat(f.water) || 0;
+// Raw form values (strings or numbers) -> the stored check-in record, as the live Save Day built it, minus the dropped habit tick-list and adherence %.
+// (profile and opts are accepted and ignored so older callers keep working.)
+export function buildCheckin(date, f) {
+  const water = parseFloat(f.water) || 0;
   return {
     date, day: dayName(date),
     weight: num(f.weight), sleep: num(f.sleep), knee: num(f.knee), energy: num(f.energy), hunger: num(f.hunger), waist: num(f.waist),
-    steps: parseInt(f.steps) || null, period: f.period ?? '', water, notes: f.notes || '', habits,
-    adherence: adherence(date, habits, water, profile, opts),
+    steps: parseInt(f.steps) || null, period: f.period ?? '', water, notes: f.notes || '',
   };
 }
