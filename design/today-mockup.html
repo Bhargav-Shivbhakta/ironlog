@@ -1859,6 +1859,7 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
 .hero-c .wxline{margin:2px 0 0;color:#fff}
 .hero-c .wxline b{color:#fff}
 .hero-c .bmenu2{color:#fff}
+.sky-card .bmenu2{margin-right:-6px}
 .c-rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 18px}
 .c-rings .rg{display:flex;align-items:center;gap:8px;min-width:0}
 .c-rings .rg>div{flex:1;min-width:0;white-space:nowrap}
@@ -2227,10 +2228,12 @@ html,body,*{scrollbar-width:none}
 /* the dots sit just above the tab bar (bar top = 844 - 82); pages end above the dots */
 .tp-dots{position:absolute;left:0;right:0;bottom:84px;z-index:var(--z-nav);display:flex;justify-content:center;pointer-events:none}
 .device:not([data-size="compact"]) .tp-dots{bottom:12px}
-.tp-dot{pointer-events:auto;appearance:none;border:0;background:transparent;width:28px;height:44px;padding:0;display:grid;place-items:center;cursor:pointer}
+.tp-ind{pointer-events:auto;display:flex;align-items:center;min-width:44px;height:44px;padding:0 10px;box-sizing:border-box;border-radius:22px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.tp-ind:active,.tp-ind.is-scrub{background:color-mix(in srgb,var(--color-ink) 9%,transparent)}
+.tp-ind:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
+.tp-dot{width:16px;height:44px;display:grid;place-items:center;pointer-events:none}
 .tp-dot span{width:8px;height:8px;border-radius:50%;background:var(--color-ink);opacity:.32;transition:opacity .2s,width .2s}
 .tp-dot[aria-current="true"] span{opacity:1}
-.tp-dot:focus-visible{outline:2px solid var(--color-focus);outline-offset:-6px;border-radius:12px}
 .shell.on-sky .tp-dot span{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
 /* Daylight: blocks below the widgets sit on the page colour, as the long page's lower sheet does */
 [data-look="daylight"] .shell.on-sky .tpage>.tp-rest{background:var(--color-bg);border-radius:24px;padding:14px}
@@ -2834,7 +2837,7 @@ function shellHTML(fid){var F=FRAMES[fid],view=UI.view[fid]||F.view||'today',edi
   var panel=(F.size==='large'||F.size==='expanded')&&view==='today'?'<aside class="panel" aria-label="Side panel: agenda and notes"><div class="pw" style="height:21em">'+widgetHTML('calendar','L')+'</div><div class="pw" style="height:29.2em">'+widgetHTML('notes','L')+'</div></aside>':'';
   var tabbar='<div class="tabbar-wrap"><nav class="navbar glass glass-float" aria-label="Main" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+navItems().filter(function(n){return n[2]!=='search'}).map(function(n){return '<a href="#'+n[2]+'" aria-label="'+n[1]+'" data-act="nav|'+n[2]+'"'+(view===n[2]?' aria-current="page"':'')+'><span class="nav-pill">'+ic(n[0])+'</span><span class="nav-label">'+n[1]+'</span></a>'}).join('')+'</nav><button class="tab-add" data-act="quick.open" aria-label="Add">'+ic('plus')+'</button><button class="tab-search glass glass-float" data-act="nav|search" aria-label="Search"'+(view==='search'?' aria-current="page"':'')+'>'+ic('search')+'</button></div>';
   var sh=UI.sheet[fid],onSky=look()==='daylight'&&view==='today'&&bstyle()==='sky';
-  var sky=onSky?skyHTML(skyKey(),false):'',ctop=look()==='daylight'?'<div class="c-topbar" aria-hidden="true">'+title+'</div>':'';
+  var sky=onSky?skyHTML(skyKey(),false):'',ctop=look()==='daylight'?'<div class="c-topbar" aria-hidden="true"></div>':'';
   return '<div class="shell'+(edit?' edit c-scrolled':'')+(onSky?' on-sky':'')+(view==='today'?' v-today':'')+'" data-app="today" id="sh-'+fid+'"'+(panelOn?'':' data-panel="hidden"')+(sh?' data-overlay="1"':'')+'>'+sky+'<div class="shell-grid">'+
    '<nav class="nav-side glass glass-float" aria-label="Home Hub"><div class="side-head"><span class="app-mark">'+ic('house')+'</span><b>Home Hub</b></div><span class="app-mark rail-only" aria-hidden="true">'+ic('house')+'</span><button class="btn btn--primary side-add" data-act="quick.open" aria-label="Add">'+ic('plus')+'<span class="side-only">Add</span></button>'+nav+'<p class="side-label">Your apps</p>'+apps+'</nav>'+
    '<div class="shell-main">'+ctop+'<div class="topbar glass glass-bar'+(edit?' is-scrolled':'')+'"><div class="statusbar"><span class="sb-time">'+TIMES[UI.time].clock+'</span><span class="island" aria-hidden="true"></span><svg class="sb-icons" aria-hidden="true"><use href="#i-status"/></svg></div><header class="appbar"><span></span><h2 class="appbar-small">'+title+'</h2><div class="trail">'+tools+'</div></header></div>'+
@@ -2997,9 +3000,9 @@ function paginate(box){var fid=box.dataset.tp,src=box.querySelector('.tp-src');i
   xp.forEach(function(pg){pg.classList.add('tpage--empty');pg.innerHTML='<div class="tp-empty"><p class="t-subhead">Empty page</p><p class="wsub">'+(UI.edit[fid]?'Drag a widget to the edge of the screen, or add one.':'Press and hold a widget to move it here, or add one.')+'</p><div class="wrow2" style="justify-content:center">'+btn('lay.add','Add a widget','btn--secondary','plus')+(UI.edit[fid]?btn('lay.rmpage','Remove page','btn--neutral','trash-2'):'')+'</div></div>'});
   pages.forEach(function(p,i){p.dataset.pg=i;p.setAttribute('aria-label','Page '+(i+1)+' of '+pages.length);if(tpOver(p))p.classList.add('tpage--tight')});
   TP[fid]=map;var cur=UI.page[fid]==='new'&&xp.length?+xp[xp.length-1].dataset.pg:Math.min(+UI.page[fid]||0,pages.length-1);UI.page[fid]=cur;box.scrollLeft=cur*box.clientWidth;
-  var d=$('[data-tpd="'+fid+'"]');if(d)d.innerHTML=pages.length>1?pages.map(function(p,i){return '<button type="button" class="tp-dot" data-tp-go="'+i+'" aria-label="Page '+(i+1)+' of '+pages.length+'"'+(i===cur?' aria-current="true"':'')+'><span></span></button>'}).join(''):''}
+  var d=$('[data-tpd="'+fid+'"]');if(d)d.innerHTML=pages.length>1?'<div class="tp-ind" role="slider" tabindex="0" aria-label="Today pages" aria-valuemin="1" aria-valuemax="'+pages.length+'" aria-valuenow="'+(cur+1)+'" aria-valuetext="Page '+(cur+1)+' of '+pages.length+'">'+pages.map(function(p,i){return '<span class="tp-dot" data-tp-go="'+i+'"'+(i===cur?' aria-current="true"':'')+'><span></span></span>'}).join('')+'</div>':''}
 function tpSync(fid){var box=$('[data-tp="'+fid+'"]');if(!box)return;var cur=Math.round(box.scrollLeft/Math.max(1,box.clientWidth));UI.page[fid]=cur;
-  $$('[data-tpd="'+fid+'"] .tp-dot').forEach(function(b,i){if(i===cur)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+  $$('[data-tpd="'+fid+'"] .tp-dot').forEach(function(b,i){if(i===cur)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});var ind=$('[data-tpd="'+fid+'"] .tp-ind');if(ind){ind.setAttribute('aria-valuenow',cur+1);ind.setAttribute('aria-valuetext','Page '+(cur+1)+' of '+ind.getAttribute('aria-valuemax'))}
   var sh=box.closest('.shell'),tb=sh&&sh.querySelector('.topbar'),ed=sh&&sh.classList.contains('edit');if(tb)tb.classList.toggle('is-scrolled',!!ed);if(sh){sh.classList.toggle('c-scrolled',!!ed);sh.classList.toggle('tp-later',cur>0)}
   $$('.tpage',box).forEach(function(p,i){p.inert=i!==cur})}
 function tpGo(fid,i,smooth){var box=$('[data-tp="'+fid+'"]');if(!box)return;var n=box.querySelectorAll('.tpage').length;i=Math.max(0,Math.min(n-1,i));UI.page[fid]=i;$$('.tpage',box).forEach(function(p){p.inert=false});box.scrollTo({left:i*box.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});if(!smooth)tpSync(fid)}
@@ -3015,7 +3018,14 @@ function moveToPage(fid,i,n){var L=LAYOUT[lkey(fid)],P=TP[fid]||[];i=+i;n=+n;sna
 A['lay.page']=function(n,fid){var sh=UI.sheet[fid];if(!sh)return false;var pos=moveToPage(fid,sh.arg,n);sh.arg=pos;toast('Moved to page '+(+n+1),false);return false};
 A['lay.addpage']=function(a,fid){UI.xpages[fid]=(UI.xpages[fid]||0)+1;UI.page[fid]='new';toast('Page added',false);return false};
 A['lay.rmpage']=function(a,fid){if(UI.xpages[fid])UI.xpages[fid]--;UI.page[fid]=Math.max(0,(UI.page[fid]||1)-1);return false};
-document.addEventListener('click',function(e){var b=e.target.closest('[data-tp-go]');if(!b)return;var fid=b.closest('[data-tpd]').dataset.tpd;tpGo(fid,+b.dataset.tpGo,true)},true);
+/* page dots: one 44 px control (like the iPhone's): tap a dot to go there, slide along it to scrub, arrow keys step */
+function tpNear(ind,x){var ds=ind.querySelectorAll('.tp-dot'),best=0,bd=1e9;ds.forEach(function(d,i){var r=d.getBoundingClientRect(),dd=Math.abs(r.left+r.width/2-x);if(dd<bd){bd=dd;best=i}});return best}
+var tpScrub=null;
+document.addEventListener('pointerdown',function(e){var ind=e.target.closest&&e.target.closest('.tp-ind');if(!ind)return;tpScrub={ind:ind,fid:ind.closest('[data-tpd]').dataset.tpd};ind.classList.add('is-scrub')},true);
+document.addEventListener('pointermove',function(e){if(!tpScrub)return;var i=tpNear(tpScrub.ind,e.clientX);if(i!==(UI.page[tpScrub.fid]||0))tpGo(tpScrub.fid,i,false)},true);
+document.addEventListener('pointerup',function(e){if(!tpScrub)return;var s=tpScrub;tpScrub=null;s.ind.classList.remove('is-scrub');tpGo(s.fid,tpNear(s.ind,e.clientX),true)},true);
+document.addEventListener('pointercancel',function(){if(tpScrub){tpScrub.ind.classList.remove('is-scrub');tpScrub=null}},true);
+document.addEventListener('keydown',function(e){var ind=e.target.closest&&e.target.closest('.tp-ind');if(!ind||!/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key))return;e.preventDefault();var fid=ind.closest('[data-tpd]').dataset.tpd,n=+ind.getAttribute('aria-valuemax'),c=UI.page[fid]||0;tpGo(fid,e.key==='Home'?0:e.key==='End'?n-1:c+(e.key==='ArrowRight'?1:-1),true)});
 document.addEventListener('scroll',function(e){var t=e.target;if(t.classList&&t.classList.contains('tpages')){clearTimeout(t._st);t._st=setTimeout(function(){tpSync(t.dataset.tp)},60)}},true);
 document.addEventListener('keydown',function(e){var box=e.target.closest&&e.target.closest('.tpages');if(!box||!/^(PageDown|PageUp)$/.test(e.key))return;e.preventDefault();var fid=box.dataset.tp;tpGo(fid,(UI.page[fid]||0)+(e.key==='PageDown'?1:-1),true)});
 /* mouse: drag the page sideways like a finger (touch and trackpads scroll natively) */

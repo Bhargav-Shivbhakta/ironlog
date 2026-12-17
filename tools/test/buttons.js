@@ -145,6 +145,15 @@ async function measureBatch(p, cdp, items, state, ctx, out) {
   await setState(p, cdp, state, sids, true); await p.waitForTimeout(30);
   // positions can move in a state (e.g. pressed scale); re-read rects
   const rects = await p.evaluate(ids => ids.map(i => { const e = document.querySelector('[data-bt="' + i + '"]'); if (!e) return [0, 0, 0, 0]; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height] }), sids);
+  // controls drawn inside a scaled-down preview frame (preview.html shows devices at 28-60 %): their 4-8 px text and
+  // icons are sub-pixel blends, so the mark colour is read from CSS (opaque colours only) and the fill from pixels.
+  const marks = await p.evaluate(ids => ids.map(i => { const e = document.querySelector('[data-bt="' + i + '"]'); if (!e || !e.offsetWidth) return null;
+    const sc = e.getBoundingClientRect().width / e.offsetWidth; if (sc > .9) return null;
+    let op = 1; for (let a = e; a; a = a.parentElement) op *= +getComputedStyle(a).opacity;
+    const rgb = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(',').map(Number); return v.length > 3 && v[3] < 1 ? null : v.slice(0, 3) };
+    const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n, t = null; while ((n = tw.nextNode())) if (n.textContent.trim() && !n.parentElement.closest('svg')) { t = getComputedStyle(n.parentElement); break }
+    const sv = e.querySelector('svg'); const ok = x => x && op > .99 && x.visibility !== 'hidden';
+    return {sc, t: ok(t) ? rgb(t.color) : null, i: sv && ok(getComputedStyle(sv)) ? rgb(getComputedStyle(sv).color) : null} }), sids);
   // one clip around the whole batch (screenshots are the slow part)
   const vw = await p.evaluate(() => [innerWidth, innerHeight]);
   const x0 = Math.max(0, Math.floor(Math.min(...rects.map(r => r[0])))), y0 = Math.max(0, Math.floor(Math.min(...rects.map(r => r[1]))));
@@ -185,10 +194,11 @@ async function measureBatch(p, cdp, items, state, ctx, out) {
       s.sort((x, y) => y[0] - x[0]); const top = s.slice(0, Math.max(4, s.length >> 1));
       const bg = [0, 1, 2].map(i => med(top.map(v => v[2]), i));
       const byR = top.map(v => [ratio(v[1], bg), v[1]]).sort((x, y) => x[0] - y[0]);
-      const fg = byR[Math.min(byR.length - 1, Math.floor(byR.length * .8))][1];
+      const css = marks[k] && marks[k][kind];
+      const fg = css || byR[Math.min(byR.length - 1, Math.floor(byR.length * .8))][1];
       const r = ratio(fg, bg);
       const whiteOnLight = lum(fg) > .8 && lum(bg) > .3;
-      res[key] = {fg: hex(fg), bg: hex(bg), r: +r.toFixed(2), ok: r >= need && !whiteOnLight, whiteOnLight};
+      res[key] = {fg: hex(fg), bg: hex(bg), r: +r.toFixed(2), ok: r >= need && !whiteOnLight, whiteOnLight, css: !!css};
     }
     if (buckets[k].fill.length) res.fill = hex([0, 1, 2].map(i => med(buckets[k].fill, i)));
     out.push(res);

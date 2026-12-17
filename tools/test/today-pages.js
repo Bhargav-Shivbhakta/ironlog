@@ -13,6 +13,8 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     console.log(look);
     const {b, p, errs} = await srv({root: process.env.ROOT, page: process.env.PAGE || 'design/today-mockup.html', look, wait: 1500});
     const B = '#sh-board';
+    // the dots are one 44 px control: tap where a dot is drawn (a real pointer click at its centre)
+    const dot = async k => { await p.locator(B + ' .tp-ind').scrollIntoViewIfNeeded(); const bb = await p.locator(B + ' .tp-dot').nth(k).boundingBox(); await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2) };
     const pages = () => p.evaluate(B => [...document.querySelectorAll(B + ' .tpage')].map(pg => ({w: [...pg.querySelectorAll('.wgrid .widget')].map(w => w.getAttribute('aria-label').split(' widget')[0]), over: pg.scrollHeight > pg.clientHeight + 1})), B);
     const cur = () => p.evaluate(B => { const t = document.querySelector(B + ' .tpages'); return Math.round(t.scrollLeft / t.clientWidth) }, B);
     for (const big of [false, true]) {
@@ -24,8 +26,16 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     const P = await pages(), dots = await p.locator(B + ' .tp-dot').count();
     say(dots === P.length && P.length > 1, 'dots ' + dots + ' = pages ' + P.length + ' · page 1: banner' + (P[0].w.length ? ' + ' + P[0].w.join(', ') : ''));
     const box = p.locator(B + ' .tpages'); await box.scrollIntoViewIfNeeded();
-    await p.locator(B + ' .tp-dot').nth(2).click(); await p.waitForTimeout(700);
+    await dot(2); await p.waitForTimeout(700);
     say(await cur() === 2, 'tap the third dot: page 3 shows');
+    { const ind = await p.locator(B + ' .tp-ind').boundingBox(), d0 = await p.locator(B + ' .tp-dot').nth(0).boundingBox(), d4 = await p.locator(B + ' .tp-dot').nth(4).boundingBox();
+      say(ind.height >= 44 && ind.width >= 44, 'dots are one control ' + Math.round(ind.width) + 'x' + Math.round(ind.height));
+      await p.mouse.move(d0.x + 8, d0.y + 22); await p.mouse.down(); await p.mouse.move(d4.x + 8, d4.y + 22, {steps: 6}); await p.mouse.up(); await p.waitForTimeout(700);
+      say(await cur() === 4, 'slide along the dots: page 5 shows');
+      await p.locator(B + ' .tp-ind').focus(); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(700);
+      const vn = await p.locator(B + ' .tp-ind').getAttribute('aria-valuenow');
+      say(await cur() === 3 && vn === '4', 'arrow key on the dots: page 4 shows, aria-valuenow ' + vn);
+      await dot(2); await p.waitForTimeout(700) }
     await p.evaluate(B => document.querySelector(B).closest('.frame').scrollIntoView({block: 'center'}), B); await p.waitForTimeout(200);
     const r = await box.boundingBox();
     // a spot on the current page that is not a control (where a finger would start a swipe)
@@ -41,11 +51,11 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     await p.click('#c-pages [data-v=pages]'); await p.waitForTimeout(400);
     say(await p.locator(B + ' .tpages').count() === 1, 'Pages again');
     // edit by long press on a widget (not on a control)
-    await p.locator(B + ' .tp-dot').nth(1).click(); await p.waitForTimeout(700);
+    await dot(1); await p.waitForTimeout(700);
     const s1 = await spot('.wgrid .widget'); await p.mouse.move(s1[0], s1[1]); await p.mouse.down(); await p.waitForTimeout(800); await p.mouse.up(); await p.waitForTimeout(400);
     say(await p.evaluate(B => document.querySelector(B).classList.contains('edit'), B), 'press and hold a widget: edit mode');
     const P2 = await pages(), k = P2.findIndex(x => x.w.length), moving = P2[k].w[0], to = k + 2;
-    await p.locator(B + ' .tp-dot').nth(k).click(); await p.waitForTimeout(700);
+    await dot(k); await p.waitForTimeout(700);
     await p.locator(B + ' .tpage[data-pg="' + k + '"] .wedit').first().click(); await p.waitForTimeout(300);
     const segN = await p.locator(B + ' .sheet [data-act^="lay.page|"]').count();
     await p.locator(B + ' .sheet [data-act="lay.page|' + to + '"]').click(); await p.waitForTimeout(300);
@@ -60,7 +70,7 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     say(n1 === n0 + 1 && last === ei && await p.locator(B + ' .tpage--empty [data-act="lay.add"]').count() === 1, 'Add a page: empty page ' + (ei + 1) + ' of ' + n1 + ' shows, with Add a widget');
     // drag a widget from the previous page onto the empty page: hold at the right edge to flip
     const PW = await pages(), src = PW.map((x, i) => x.w.length ? i : -1).filter(i => i >= 0).pop();
-    await p.locator(B + ' .tp-dot').nth(src).click(); await p.waitForTimeout(700);
+    await dot(src); await p.waitForTimeout(700);
     await p.evaluate(B => document.querySelector(B).closest('.frame').scrollIntoView({block: 'center'}), B); await p.waitForTimeout(200);
     const r2 = await box.boundingBox();
     const dw = p.locator(B + ' .tpage[data-pg="' + src + '"] .wgrid .widget').first(); const name = (await dw.getAttribute('aria-label')).split(' widget')[0]; const db = await dw.boundingBox();
