@@ -13,4 +13,6 @@ export const DEFAULTS = {
   toggles: Object.fromEntries(SWITCHES.map((k) => [k, false])), auto: {}, reminders: { on: false, defaults: true, showTitle: false, join: true }, pauseOnHolidays: false, country: null,
   accounts: {}, booking: { on: false }, feedlink: { calendars: [], detail: 'busy' }, window: { from: '08:00', to: '21:00' }, cities: [], rotations: [], view: { phone: 'list', laptop: 'week' }, weather: { place: null }, consents: {},
 };
-export const merge = (s) => ({ ...DEFAULTS, ...(s || {}), filters: { ...DEFAULTS.filters, ...((s && s.filters) || {}), show: { ...DEFAULTS.filters.show, ...((s && s.filters && s.filters.show) || {}) } }, toggles: { ...DEFAULTS.toggles, ...((s && s.toggles) || {}) }, reminders: { ...DEFAULTS.reminders, ...((s && s.reminders) || {}) } });
+const STAMPS = ['id', 'owner', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'deleted', 'v'];
+const plain = (s) => Object.fromEntries(Object.entries(s || {}).filter(([k]) => !STAMPS.includes(k)));
+export const merge = (s0) => { const s = plain(s0); return ({ ...DEFAULTS, ...(s || {}), filters: { ...DEFAULTS.filters, ...((s && s.filters) || {}), show: { ...DEFAULTS.filters.show, ...((s && s.filters && s.filters.show) || {}) } }, toggles: { ...DEFAULTS.toggles, ...((s && s.toggles) || {}) }, reminders: { ...DEFAULTS.reminders, ...((s && s.reminders) || {}) } }); };

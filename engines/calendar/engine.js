@@ -13,6 +13,7 @@ import { createLinks } from './engine-links.js';
 const STAMPS = new Set(['id', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'v', 'owner', 'deleted', 'lastChangeId', 'before']);
 const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
 export const msOf = (x) => (x == null ? 0 : typeof x === 'number' ? x : x instanceof Date ? x.getTime() : typeof x.toMillis === 'function' ? x.toMillis() : x.seconds != null ? x.seconds * 1000 : Date.parse(x) || 0);
+const flat = (L) => Object.fromEntries(Object.entries(L).filter(([k]) => !['outside'].includes(k)));
 export function createCalendar(d) {
   const { store, bus } = d, today = d.today, nowMin = d.nowMin || (() => 0), nowMs = d.nowMs || Date.now, me = () => (typeof d.me === 'function' ? d.me() : d.me), ports = d.ports || {}, kv = d.kv || null;
   const people = d.people || (() => []), partnerId = d.partnerId || (() => null), emit = (t, x) => { try { return bus && bus.emit(t, x); } catch { return null; } }, tz = () => (typeof d.tz === 'function' ? d.tz() : d.tz) || 'UTC';
@@ -82,6 +83,6 @@ export function createCalendar(d) {
   async function addQuick(preview) { if (!preview || preview.empty) return { error: 'empty', message: 'Type what you want to add.' }; if (preview.type === 'reminder') return c.addOccasion(preview.draft); return add(preview.draft); }
   Object.assign(c, { put, undoPut, toFields, add, update, remove, restore, move, cancelOne, clashesFor, quick, addQuick, parseCtx, withDefaults });
   const E = { load, watch, state: () => S, settings: () => S.settings, ctx: () => ({ today: today(), nowMin: nowMin(), me: me(), people: people() }), events: () => live().slice(), partnerEvents: () => S.partner.slice(), bin: () => S.bin.slice(), byId, add, update, remove, restore, move, cancelOne, clashes: clashesFor, quick, addQuick };
-  Object.assign(E, createMore(c)); Object.assign(E, createLinks(c, E));
+  Object.assign(E, createMore(c)); Object.assign(c, { range: E.range, addOccasion: E.addOccasion }); const links = createLinks(c, E); Object.assign(E, { links }, flat(links)); E.__c = c;
   return E;
 }

@@ -66,7 +66,8 @@ export function parse(text, { tz = null, max = LIMITS.events } = {}) {
   return { events: out.filter((x) => !x.cancelled), name: nameP ? unesc(nameP.value) : null, errors };
 }
 // ---- writing ----
-const fold = (l) => { const out = []; let s = l; while (Buffer.byteLength(s) > 74 && s.length > 40) { let n = 74; while (Buffer.byteLength(s.slice(0, n)) > 74) n--; out.push(s.slice(0, n)); s = ' ' + s.slice(n); } out.push(s); return out.join('\r\n'); };
+const byteLen = (s) => new TextEncoder().encode(s).length;
+const fold = (l) => { const out = []; let s = l; while (byteLen(s) > 74 && s.length > 40) { let n = 74; while (byteLen(s.slice(0, n)) > 74) n--; out.push(s.slice(0, n)); s = ' ' + s.slice(n); } out.push(s); return out.join('\r\n'); };
 const ymd = (d) => d.replace(/-/g, ''), stampOf = (ms) => { const z = toZone(ms, 'UTC'); return ymd(z.date) + 'T' + z.time.replace(':', '') + '00Z'; };
 const utc = (date, time, tz) => stampOf(zonedToEpoch(date, time, tz || 'UTC'));
 const RR = { daily: 'DAILY', weekly: 'WEEKLY', monthly: 'MONTHLY', yearly: 'YEARLY', weekdays: 'WEEKLY' };

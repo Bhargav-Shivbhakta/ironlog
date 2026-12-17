@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-look="precision" data-theme="light" data-size="compact">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendar · dev page</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;family=Newsreader:opsz,wght@6..72,400..600&amp;display=swap">
+<link rel="stylesheet" href="../../design/kit/index.css">
+<link rel="stylesheet" href="../today/today.css">
+<link rel="stylesheet" href="calendar.css">
+<style>html,body{height:100%;margin:0}#app-root{min-height:100%;padding:var(--space-4);box-sizing:border-box}</style>
+</head>
+<body>
+<div id="app-root"></div>
+<div id="overlay-root"></div>
+<script type="module">
+// Dev page: ?widgets=calendar:L (S, M, L, W, T), ?look=precision|daylight|almanac, ?keys=1 (the pretend server has its keys), ?long=1 (long words, big numbers),
+// ?many=1 (a long list), ?empty=1 (no tasks), ?now=1130 (minutes after midnight, default 580 = 9:40), ?offline=1 (no server at all)
+import { createRegistry } from '../../core/widgets/registry.js';
+import { mountGrid } from '../../core/widgets/grid.js';
+import { createBus } from '../../core/bus/bus.js';
+import { memoryKv } from '../../data/sync/kv.js';
+import { setIconBase } from '../../core/ui/icon.js';
+import { watchSize } from '../../core/ui/size.js';
+import { registerCalendar } from './register.js';
+setIconBase(new URL('../../design/kit/icons.svg', import.meta.url).href); watchSize(document.documentElement, window);
+const q = new URLSearchParams(location.search), [type, size] = (q.get('widgets') || 'calendar:L').split(':'), day = q.get('day') || '2026-12-14', now = +(q.get('now') || 580);
+if (q.get('look')) document.documentElement.dataset.look = q.get('look');
+const bus = createBus({ strict: false }), registry = createRegistry(), kv = memoryKv();
+const keys = q.get('keys') === '1' ? { ai: true, sync: true, maps: true, weather: true, push: true, invites: true, booking: true } : null;
+const d = await registerCalendar({ registry, bus, today: () => day, nowMin: () => now, kv, dev: { long: q.get('long') === '1', many: q.get('many') === '1', empty: q.get('empty') === '1', keys, offline: q.get('offline') === '1' } });
+window.__calendar = d;
+mountGrid(document.getElementById('app-root'), { layout: [{ id: type + '-1', type, size }], registry });
+</script>
+</body>
+</html>

@@ -10,8 +10,8 @@ export function freeGaps(busy, lo, hi, buffer = 0) { const m = merge(busy.map((b
 // people: [{id, name?, busyOn(date) -> [{start,end}], window?: {from,to}}]; minutes: length; -> up to `count` slots [{date, start, end, score, why}]
 export function find(people, { minutes = 60, from, today, nowMin = 0, ...o } = {}) {
   const c = { ...DEFAULTS, ...o }, out = [], first = from || today;
-  for (let i = 0; i < c.days * 3 && out.length < c.count * 6; i++) {
-    const date = addDays(first, i); if (i >= c.days * 2 && out.length) break;
+  for (let i = 0; i < c.days * 3; i++) {
+    const date = addDays(first, i); if (i >= c.days && out.length) break;
     const wd = new Date(date + 'T12:00:00Z').getUTCDay(); if (c.weekdaysOnly && (wd === 0 || wd === 6)) continue;
     const lo = Math.max(...people.map((p) => toMin((p.window && p.window.from) || c.from)), date === today ? Math.ceil((nowMin + 15) / c.step) * c.step : 0), hi = Math.min(...people.map((p) => toMin((p.window && p.window.to) || c.to)));
     if (hi - lo < minutes) continue;

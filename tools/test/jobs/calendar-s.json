@@ -1,0 +1,25 @@
+[
+ {
+  "name": "S: see today's next things (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Team call"
+   }
+  ]
+ },
+ {
+  "name": "S: open the next event (tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] .s-next"
+   },
+   {
+    "expect": ".sheet .src-line"
+   }
+  ]
+ }
+]

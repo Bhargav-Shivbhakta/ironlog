@@ -1,0 +1,63 @@
+[
+ {
+  "name": "M: see today's next things (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Team call"
+   }
+  ]
+ },
+ {
+  "name": "M: pick another day (week strip)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] .weekstrip button:nth-child(2)"
+   },
+   {
+    "expect": "Dentist"
+   }
+  ]
+ },
+ {
+  "name": "M: add an event in plain words (+, type, Add)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.add\"]"
+   },
+   {
+    "type": [
+     ".sheet #f-quick",
+     "Coffee tomorrow 10am"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"cal.f.save\"]"
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: open an event (tap the row)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] .ev:has-text(\"Team call\")"
+   },
+   {
+    "expect": "Video call"
+   }
+  ]
+ }
+]

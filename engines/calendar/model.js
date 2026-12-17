@@ -44,7 +44,7 @@ export function build(d, { me = null, tz = null } = {}) {
 }
 export function normInvitees(list) {
   const seen = new Set(), out = [];
-  for (const x of list || []) { const email = str(x && (x.email || x), 160).toLowerCase(), uid = x && x.uid ? String(x.uid) : null; if (!uid && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue; const key = uid || email; if (seen.has(key)) continue; seen.add(key); out.push({ ...(uid ? { uid } : { email }), name: str(x && x.name, 80) || undefined, status: ['yes', 'maybe', 'no'].includes(x && x.status) ? x.status : 'pending' }); }
+  for (const x of list || []) { const email = str(x && (x.email || x), 160).toLowerCase(), uid = x && x.uid ? String(x.uid) : null; if (!uid && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue; const key = uid || email; if (seen.has(key)) continue; seen.add(key); out.push({ ...(uid ? { uid } : { email }), ...(str(x && x.name, 80) ? { name: str(x && x.name, 80) } : {}), status: ['yes', 'maybe', 'no'].includes(x && x.status) ? x.status : 'pending' }); }
   return out.slice(0, LIMITS.invitees);
 }
 // an old Schedule/Calendar event -> the new shape (read only; the old record is never changed)

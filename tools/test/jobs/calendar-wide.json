@@ -1,0 +1,143 @@
+[
+ {
+  "name": "Wide: see today's next things (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Week 51"
+   }
+  ]
+ },
+ {
+  "name": "Wide: open an event from the week (tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] .wc:has-text(\"Dentist\")"
+   },
+   {
+    "expect": "Harbour Dental"
+   }
+  ]
+ },
+ {
+  "name": "Wide: pick a day (day header)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] .wcol-h:has-text(\"Wed\")"
+   },
+   {
+    "expect": "Pottery class"
+   }
+  ]
+ },
+ {
+  "name": "Wide: next week (arrow)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.wk|1\"]"
+   },
+   {
+    "expect": "Week 52"
+   }
+  ]
+ },
+ {
+  "name": "Wide: delete an event, then undo (open, Delete, Undo)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] .wc:has-text(\"Dentist\")"
+   },
+   {
+    "click": ".sheet [data-act^=\"cal.del|\"]"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Wide: move an event one hour later (open, +1 hour)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] .wc:has-text(\"Dentist\")"
+   },
+   {
+    "click": ".sheet [data-act^=\"cal.move|\"][data-act*=\"|hour\"]"
+   },
+   {
+    "expect": "Moved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Wide: edit an event (open, Edit, Save)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] .wc:has-text(\"Dentist\")"
+   },
+   {
+    "click": ".sheet [data-act^=\"cal.edit|\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"cal.f.save\"]"
+   },
+   {
+    "expect": ".toast"
+   }
+  ]
+ },
+ {
+  "name": "Wide: see a clash warning when editing (open, Edit, time)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] .wc:has-text(\"Call with the bank\")"
+   },
+   {
+    "click": ".sheet [data-act^=\"cal.edit|\"]"
+   },
+   {
+    "expect": "Clashes with Dentist"
+   }
+  ]
+ },
+ {
+  "name": "Wide: search (search icon, type)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.sheet|search\"]"
+   },
+   {
+    "type": [
+     ".sheet #cal-q",
+     "yoga"
+    ]
+   },
+   {
+    "expect": ".sheet .ev:has-text(\"Yoga\")"
+   }
+  ]
+ }
+]

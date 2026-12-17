@@ -1,0 +1,67 @@
+[
+ {
+  "name": "Tall: see today's next things (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "December 2026"
+   }
+  ]
+ },
+ {
+  "name": "Tall: pick a day in the month",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] .mgrid button:has-text(\"15\")"
+   },
+   {
+    "expect": "Dentist"
+   }
+  ]
+ },
+ {
+  "name": "Tall: next month (arrow)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.mo|1\"]"
+   },
+   {
+    "expect": "January 2027"
+   }
+  ]
+ },
+ {
+  "name": "Tall: add an event (More, Find)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.menu|more|T\"]"
+   },
+   {
+    "click": ".menu [data-act=\"cal.sheet|find\"]"
+   },
+   {
+    "expect": "Times that work"
+   }
+  ]
+ },
+ {
+  "name": "Tall: open an event from Coming up (tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] .ev:has-text(\"Dentist\")"
+   },
+   {
+    "expect": "Harbour Dental"
+   }
+  ]
+ }
+]

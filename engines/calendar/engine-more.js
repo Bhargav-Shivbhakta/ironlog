@@ -16,7 +16,7 @@ export function createMore(c) {
   const kvSet = async (k, v) => { try { if (kv) await kv.set(k, v); } catch { /* the device store is optional */ } };
   Object.assign(c, { kvGet, kvSet });
   const cap = (from, to) => (daysBetween(from, to) > RULES.rangeCap ? addDays(from, RULES.rangeCap) : to);
-  const holidayCache = new Map();
+  const holidayCache = new Map(); c.holidayCache = holidayCache;
   // the occasions that fall in [from, to] as items
   const occItems = (from, to) => {
     const out = [], y1 = +from.slice(0, 4), y2 = +to.slice(0, 4);
