@@ -22,6 +22,16 @@ export function createToday(deps) {
   let swipe = null, unbindEdit = null, sheet = null, saving = Promise.resolve(), redo = false, fillGen = 0;
   const defer = !deps.waitBodies;      // the app draws the frames and returns; bodies arrive one task each (frames.js). Tests pass waitBodies to wait for them.
   // the Smart Stack's visible widget: shown from the last body if there is one, then refreshed
+  // widgets outside the screen: one IntersectionObserver; each fills (alone, in its own task) when it is within a screen of the viewport
+  let io = null;
+  function watchRest(root, rest, opts, gen) {
+    if (io) io.disconnect(); io = null; if (!rest.length) return;
+    const byId = new Map(rest.map((it) => [it.id, it]));
+    const go = (it) => fillBodies(root, [it], opts);
+    if (typeof IntersectionObserver !== 'function') { rest.forEach(go); return; }
+    io = new IntersectionObserver((es) => { for (const e of es) { if (!e.isIntersecting) continue; const it = byId.get(e.target.dataset.id); io && io.unobserve(e.target); if (it && gen === fillGen) go(it); } }, { root: null, rootMargin: '100% 60% 100% 60%' });
+    for (const it of rest) { const el = root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`); if (el) io.observe(el); }
+  }
   async function fillStack(root, c, current) {
     const list = SUGGESTED[c.band], type = list[((c.stackIdx % list.length) + list.length) % list.length];
     try {
@@ -110,6 +120,7 @@ export function createToday(deps) {
         S.map = r.map; S.auto = r.auto; S.count = r.count; S.page = r.current;
         swipe = bindSwipe(root, { onPage: (i) => { S.page = i; }, isEdit: () => S.edit }); swipe.sync();
       } else { S.map = []; S.count = 1; }
+      await yieldToMain();                        // pages are dealt; wiring and bodies are the next task
       unbindEdit = bindEdit(root, { isEdit: () => S.edit, enter: () => { acts['lay.edit'](); notify('Edit mode: drag, resize or remove'); }, paged: isPaged,
         drop: (id, to) => commit(M.moveOnto(S.layout, id, to)), dropOnPage: (id, n) => api.toPage(id, n), turnPage: (d) => swipe?.go(S.page + d, true), stackStep: (d) => { S.stack = (S.stack + d + 3) % 3; render(); }, pageOf: (id) => S.map.findIndex((p) => p.includes(id)) });
       const real = root.querySelector('.wgrid'), cols = real ? gridColumns(real.clientWidth) : c.cols; S.cols = cols;
@@ -118,14 +129,15 @@ export function createToday(deps) {
       const items = S.layout.map((it) => ({ ...it, size: drawnSize(it, cols) }));
       const extra = c.big && S.panel ? [{ id: 'panel-calendar', type: 'calendar', size: 'L' }, { id: 'panel-notes', type: 'notes', size: 'L' }] : [];
       const gen = ++fillGen, current = () => gen === fillGen, all = [...items, ...extra];
-      // first screen first: widgets in view fill now (their app code loads now); the rest fill when the main thread is idle, so a swipe or scroll finds them ready
+      // first screen first: widgets in view fill now (their app code loads now). The others fill when they come into view (a scroll or a swipe brings them within
+      // one screen), not when the phone is idle: a first visit does not download every app's code.
       const inView = (it) => { const el = root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`); if (!el) return true; const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth; };
       const first = all.filter(inView), rest = all.filter((it) => !first.includes(it)), opts = { registry, owned, edit: S.edit, current };
       const stack = fillStack(root, c, current), now = fillBodies(root, first, opts);
-      const later = now.then(() => stack).then(() => (rest.length ? idle(() => current() && fillBodies(root, rest, opts)) : null));
-      if (!defer) await Promise.all([stack, now, later]);                  // tests ask for the old behaviour (draw returns when every body is in); the app does not wait
+      watchRest(root, rest, opts, gen);
+      if (!defer) await Promise.all([stack, now, ...rest.map((it) => fillBodies(root, [it], opts))]);       // tests ask for the old behaviour (every body in when draw returns); the app does not wait
     },
     swipeGo: (i, smooth) => swipe?.go(i, smooth),
-    destroy() { swipe?.unbind(); unbindEdit?.(); },
+    destroy() { swipe?.unbind(); unbindEdit?.(); io && io.disconnect(); },
   };
 }

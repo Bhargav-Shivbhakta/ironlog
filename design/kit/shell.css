@@ -78,3 +78,5 @@
 .side-head,.side-label{display:none}
 @container shell (min-width:1024px){.side-head{display:flex}.side-label{display:block}}
 /* system:end */
+/* the last screen painted from the device before the shell has booted (doors/snap.js) does not take taps until the live screen replaces it */
+#app-root[data-snapshot]{pointer-events:none}

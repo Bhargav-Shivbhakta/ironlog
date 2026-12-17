@@ -10,13 +10,14 @@ import { createTime } from '../engines/time/api.js';
 import { idbKv } from '../core/kv/idb-kv.js';
 import { createRouter, browserHash } from '../core/router/router.js';
 import { ROUTES } from '../core/router/routes.js';
-import { setIconBase } from '../core/ui/icon.js';
+import { setIconBase, setIconMap } from '../core/ui/icon.js';
 import { watchSize } from '../core/ui/size.js';
 import { closeTopSheet, sheetCount } from '../core/ui/sheet.js';
 import { createApp } from '../features/app.js';
 import { createTodayStore } from '../features/today/store.js';
 import { createLazyRegistry } from '../features/integration/lazy.js';
 import { idle, yieldToMain } from '../core/ui/yield.js';
+import { saveSnapshot, clearSnapshots, snapshotWriter } from '../core/kv/snapshot.js';
 import { installPress } from '../core/ui/press.js';
 import { registerSw } from './register-sw.js';
 import { layoutKey } from '../features/today/layout-model.js';
@@ -25,12 +26,15 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   if (/[?&]own=all/.test(win.location.search)) owned = () => true;          // development hook: every app unlocked
   const door = DOORS[doorId]; if (!door) throw new Error('Unknown door ' + doorId);
   const siteRoot = new URL('../', import.meta.url), appRoot = new URL('app/', siteRoot);
-  setIconBase(new URL('design/kit/icons.svg', siteRoot).href);
+  setIconBase(new URL((win.__assets && win.__assets['design/kit/icons.svg']) || 'design/kit/icons.svg', siteRoot).href); setIconMap(win.__icons, siteRoot);       // built pages: hashed sprite, rarely used icons in a second file
   installPress(win.document);
   const html = win.document.documentElement; html.dataset.door = door.id; if (!html.dataset.look) html.dataset.look = 'precision';
   watchSize(html, win);
+  // a look other than the page's own: its tokens are a separate small file (release build), loaded when the look is set or changes
+  const ensureLook = () => new Promise((ok) => { const k = 'look:' + html.dataset.look, rel = win.__assets && win.__assets[k]; if (!rel) return ok(); const href = new URL(rel, siteRoot).href; if ([...win.document.querySelectorAll('link[rel=stylesheet]')].some((x) => x.href === href)) return ok(); const l = win.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = () => ok(); win.document.head.append(l); });
+  await ensureLook(); new win.MutationObserver(() => ensureLook()).observe(html, { attributes: true, attributeFilter: ['data-look'] });
 
-  const hubMod = import('../features/integration/hub.js');       // starts loading now, in parallel; the first paint does not wait for it
+  const hubMod = import('../features/integration/hub-core.js');       // starts loading now, in parallel; the first paint does not wait for it
   const bus = createBus({ strict: false }), time = createTime({ bus }); time.start();
   const bk = await createBackends({ win, bus }), identity = createIdentity({ ...bk.identityParts, bus }); bk.plug(identity); await identity.ready;
   if (bk.mode === 'firebase' && !identity.me()) { await signInScreen({ root: win.document.getElementById('app-root'), identity }); for (let i = 0; i < 100 && !identity.me(); i++) await new Promise((r) => setTimeout(r, 100)); }
@@ -41,7 +45,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const todayKey = () => time.toZone(time.now()).date, nowMin = () => { const t = time.toZone(time.now()); return t.hour * 60 + t.minute; };
   const hhmm = () => { const t = time.toZone(time.now()); return String(t.hour).padStart(2, '0') + ':' + String(t.minute).padStart(2, '0'); };
   const real = bk.mode === 'firebase', mem = real ? (identity.household() || { members: [] }).members : [], ids = real ? (mem.length ? mem.map((m) => m.uid) : [identity.me().uid]) : undefined;
-  const hubP = hubMod.then(({ createHub }) => createHub({ bus, store: bk.dataStore, kv, ...(real ? { me: identity.me().uid, people: ids, names: Object.fromEntries(mem.map((m) => [m.uid, m.displayName])) } : {}), today: todayKey, nowMin, hhmm, now: () => time.now(), owns: owned }));
+  const hubP = hubMod.then(({ createHubCore }) => createHubCore({ bus, store: bk.dataStore, kv, ...(real ? { me: identity.me().uid, people: ids, names: Object.fromEntries(mem.map((m) => [m.uid, m.displayName])) } : {}), today: todayKey, nowMin, hhmm, now: () => time.now(), owns: owned, call: bk.call }));
   if (bk.devSeed && !/[?&]seed=0/.test(win.location.search)) await (await import('../features/integration/seed.js')).seedHub(await hubP, { training: true });     // development only: made-up sample data, until the real store is wired
   const link = (rel) => { const href = new URL((win.__assets && win.__assets[rel]) || rel, siteRoot).href; if (!win.document.querySelector(`link[href="${href}"]`)) { const l = win.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; win.document.head.append(l); } };
   const routerRef = { go: (...a) => router.go(...a), current: () => router.current(), on: (...a) => router.on(...a) };       // the router is made below; apps get it through this
@@ -50,7 +54,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   hubP.then((h) => { hub = h; win.__hub = h; });
   const check = () => (hub ? hub.automations.checkNow().catch(() => {}) : null);            // time-based rules: each minute, when the page shows again, and at midnight
   const startRules = async () => {             // the rules listen at the shell, apps closed or open; they start after the first screen is drawn, not before
-    const h = await hubP; stopAuto = h.start();       // listening costs nothing; the first time-rule pass (it loads the apps' adapters) waits until the thread is idle
+    const [h, { attachAutomations }] = await Promise.all([hubP, import('../features/integration/hub-rules.js')]); attachAutomations(h, { bus, store: bk.dataStore, kv, today: todayKey, now: () => time.now(), owns: owned }); stopAuto = h.start();       // listening costs nothing; the first time-rule pass (it loads the apps' adapters) waits until the thread is idle
     await idle(() => {}, 3000); tick = win.setInterval(check, 60000); win.document.addEventListener('visibilitychange', () => { if (!win.document.hidden) check(); }); check();
   };
   let redraw = 0; for (const t of ['automation.ran', 'automation.undone']) bus.on(t, () => { clearTimeout(redraw); redraw = setTimeout(() => registry.refreshAll(), 120); });     // a card shows what a rule just did
@@ -58,6 +62,13 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const router = createRouter({ table: ROUTES, landing: door.landing, loc, win: hw, closeSheet: () => sheetCount() > 0 && (closeTopSheet(), true), onRoute: (r) => bus.emit('route.changed', { door: door.id, screen: r.name }) });
   const app = createApp({ root: win.document.getElementById('app-root'), door, router, registry, owned, store, time, identity, doorUrl: (a) => { const p = doorPath(a); return p ? new URL(p, appRoot).href : null; } });
   await yieldToMain(); router.on((r) => registry.routed(r)); router.start(); await app.render(); win.setTimeout(() => startRules().catch(() => {}), 0);
+  win.document.getElementById('app-root').removeAttribute('data-snapshot');       // the live screen has replaced the one painted from the device (doors/snap.js)
+  // keep the first screen for the next visit: saved after the page has been quiet (and every widget in view has its body), and when the page is hidden
+  const root = win.document.getElementById('app-root'), version = win.__snapV || 'dev';
+  const loadingInView = () => [...root.querySelectorAll('.widget[data-state="loading"]')].some((w) => { const r = w.getBoundingClientRect(); return r.bottom > 0 && r.top < win.innerHeight && r.right > 0 && r.left < win.innerWidth; });
+  const writer = snapshotWriter({ win, save: async () => { if (loadingInView()) return writer.touch(); await saveSnapshot({ kv, root, door: door.id, width: win.innerWidth, look: html.dataset.look, version }); } });
+  new win.MutationObserver(() => { if (!root.dataset.snapshot) writer.touch(); }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state'] }); writer.touch();
+  bus.on('session.changed', (env) => { const uid = env && env.data && env.data.uid; if (!uid) { writer.stop(); clearSnapshots(kv).catch(() => {}); } });       // signed out: the kept screen holds that person's data
   time.onDayChange(() => { check(); app.render(); });
   for (const t of ['profile.changed', 'household.changed']) bus.on(t, () => app.render());
   registerSw({ win, onUpdate: (apply) => { win.__applyUpdate = apply; win.dispatchEvent(new win.CustomEvent('hub:update-ready')); } });

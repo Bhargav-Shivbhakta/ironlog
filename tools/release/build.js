@@ -12,7 +12,7 @@
      dist/app/sw.js                                 the service worker with PRECACHE = every shell file (names carry the hash, so VERSION = hash of the list).
      dist/manifest.json                             source path -> dist path, sizes (raw / gzip).
    Files that find a neighbour with new URL('./x', import.meta.url) (app CSS, exercises.json) get a copy next to the chunks (dist/assets/). */
-const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), { purge, splitLooks, makeUsed } = require('./css.js');
 const ROOT = path.resolve(__dirname, '../..'), argv = process.argv.slice(2), arg = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv[i + 1]; };
 const OUT = path.resolve(ROOT, arg('out', 'dist')), MIN = !argv.includes('--no-minify'), LENIENT = argv.includes('--lenient');   // --lenient: a missing import becomes an empty module with a warning (a measuring build while someone else is mid-edit); never for release
 function loadEsbuild() { for (const p of ['esbuild', '/opt/npm-tools/node_modules/esbuild', path.join(ROOT, 'node_modules/esbuild'), ...(process.env.NODE_PATH || '').split(path.delimiter).filter(Boolean).map((d) => path.join(d, 'esbuild'))]) { try { return require(p); } catch {} }
@@ -35,27 +35,48 @@ const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { rec
   walkStatic(entry);
   // the boot import()s the hub and Today's code at once (parallel with the first paint): they belong to the shell, so they are preloaded and precached too
   const part = (ep) => { const set = new Set(); const o = outs.find((x) => x.m.entryPoint === ep); if (o) { const save = new Set(eager); set.add(o.file); eager.add(o.file); walkStatic(o.file); for (const f of eager) if (!save.has(f)) set.add(f); for (const f of set) eager.delete(f); } return set; };
-  const hubSet = part('features/integration/hub.js'), todaySet = part('features/today/today.js');          // another door's page does not preload Today's code (loaded when needed)
+  const hubSet = part('features/integration/hub-core.js'), todaySet = part('features/today/today.js'), rulesSet = part('features/integration/hub-rules.js');
+  const eagerAll = () => [...eager, ...hubSet, ...todaySet];          // another door's page does not preload Today's code (loaded when needed)
   // 2. CSS: the kit, Today's and every feature's (each its own file, minified, hashed)
   const cssIn = ['design/kit/index.css', 'features/today/today.css', ...walk(path.join(ROOT, 'features')).filter((f) => f.endsWith('.css')).map(rel).filter((f) => f !== 'features/today/today.css')];
   const css = await esbuild.build({ ...common, entryPoints: cssIn, outdir: OUT, outbase: ROOT, entryNames: '[dir]/[name]-[hash]', external: ['*.svg', '*.png', '*.woff2', '*.webp'] });
   const assets = {}; for (const [f, m] of Object.entries(css.metafile.outputs)) if (m.entryPoint) assets[m.entryPoint] = rel(path.resolve(ROOT, f)).replace(/^.*?(?=(design|features)\/)/, '');
+  // 2b. purge: drop class selectors nothing built uses (JS chunks, door pages); the kit's per-look custom properties go to one small file per look
+  const pagesSrc = walk(path.join(ROOT, 'app')).filter((f) => f.endsWith('.html')), htmlText = pagesSrc.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+  const jsFiles = walk(path.join(OUT, 'assets')).filter((f) => f.endsWith('.js')), jsText = jsFiles.map((f) => fs.readFileSync(f, 'utf8')).join('\n'), corpus = jsText + '\n' + htmlText;
+  const hash8 = (t) => crypto.createHash('sha1').update(t).digest('hex').slice(0, 8).toUpperCase(), purged = { before: 0, after: 0 };
+  for (const [src, out] of Object.entries(assets)) {
+    const f = path.join(OUT, out), r = process.env.NO_PURGE ? { css: fs.readFileSync(f, 'utf8'), before: 0, after: 0 } : purge(fs.readFileSync(f, 'utf8'), corpus); purged.before += r.before; purged.after += r.after; let css = r.css;
+    if (src === 'design/kit/index.css' && !process.env.NO_SPLIT) { const sp = splitLooks(css); css = sp.common; for (const [look, t] of Object.entries(sp.looks)) { const to = `design/kit/look-${look}-${hash8(t)}.css`; put(to, t); assets['look:' + look] = to; } }
+    fs.writeFileSync(f, css);
+  }
+  // 2c. the icon sprite in two files: what the shell's own code and pages draw, and the rest (fetched only when one of those is drawn). Icons nothing uses are dropped.
+  const sprite = fs.readFileSync(path.join(ROOT, 'design/kit/icons.svg'), 'utf8'), syms = [...sprite.matchAll(/<symbol[^>]*id="i-([^"]+)"[\s\S]*?<\/symbol>/g)].map((m) => ({ name: m[1], xml: m[0] }));
+  const shellText = [...eagerAll()].map((f) => fs.readFileSync(path.join(OUT, f), 'utf8')).join('\n') + '\n' + htmlText + '\n' + fs.readFileSync(path.join(OUT, assets['features/today/today.css']), 'utf8');
+  const word = (t, n) => new RegExp('(?<![\\w-])' + n.replace(/-/g, '\\-') + '(?![\\w-])').test(t), anyUse = makeUsed(corpus);
+  const inShell = syms.filter((x) => word(shellText, x.name)), more = syms.filter((x) => !inShell.includes(x) && (word(corpus, x.name) || anyUse(x.name)));
+  const svg = (a) => `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>${a.map((x) => x.xml).join('')}</defs></svg>`;
+  const shellSvg = svg(inShell), moreSvg = svg(more); assets['design/kit/icons.svg'] = `design/kit/icons-${hash8(shellSvg)}.svg`; put(assets['design/kit/icons.svg'], shellSvg);
+  const iconMap = { file: `design/kit/icons-more-${hash8(moreSvg)}.svg`, names: more.map((x) => x.name) }; put(iconMap.file, moreSvg);
   const cssFlat = {}; for (const f of cssIn.filter((x) => x.startsWith('features/'))) { const b = path.basename(f); if (cssFlat[b]) throw new Error('two feature CSS files named ' + b + ' (the flat copy in dist/assets/ would clash)'); cssFlat[b] = assets[f]; fs.copyFileSync(path.join(OUT, assets[f]), path.join(OUT, 'assets', b)); }
   // 3. files that chunks reach by new URL('./x', import.meta.url), and the icon sprite
+  put('reference/skin-clash.json', fs.readFileSync(path.join(ROOT, 'reference/skin-clash.json'))); assets['reference/skin-clash.json'] = 'reference/skin-clash.json';
   const ex = 'features/training/library/exercises.json'; if (fs.existsSync(path.join(ROOT, ex))) put('assets/library/exercises.json', fs.readFileSync(path.join(ROOT, ex)));
-  put('design/kit/icons.svg', fs.readFileSync(path.join(ROOT, 'design/kit/icons.svg')));
   // 4. door pages
   const pages = walk(path.join(ROOT, 'app')).filter((f) => f.endsWith('.html')), mapJson = JSON.stringify(assets);
+  const shell = [...new Set([...pages.map((f) => rel(f)), ...eager, ...hubSet, ...todaySet, ...rulesSet, assets['design/kit/index.css'], assets['features/today/today.css'], ...(assets['look:precision'] ? [assets['look:precision']] : []), assets['design/kit/icons.svg'], iconMap.file])];
+  const version = 'r' + crypto.createHash('sha1').update(shell.join('|') + [...eager, ...Object.values(assets)].sort().join('|')).digest('hex').slice(0, 8);
+  const snapJs = esbuild.transformSync(fs.readFileSync(path.join(ROOT, 'doors/snap.js'), 'utf8').replace(/'__SNAP_V__'/, JSON.stringify(version)), { minify: MIN }).code.trim();       // the snapshot reader, inlined in every page
+  const lookTag = (up) => `<link rel="stylesheet" href="${up(assets['look:precision'])}">`;
   for (const f of pages) {
     const dir = path.dirname(f); let h = fs.readFileSync(f, 'utf8');
     const up = (t) => path.relative(dir, path.join(ROOT, t)).split(path.sep).join('/') || '.';
-    h = h.replace(/<link rel="stylesheet" href="([^"]+\.css)">/g, (all, href) => { if (/^https?:/.test(href)) return all; const k = rel(path.resolve(dir, href)); return assets[k] ? `<link rel="stylesheet" href="${up(assets[k])}">` : all; });
-    h = h.replace(/<script type="module" src="[^"]*doors\/boot\.js"><\/script>/, `<script>window.__assets=${mapJson}</script>\n` + [...eager, ...hubSet, ...(rel(f) === 'app/index.html' ? todaySet : [])].filter((e) => e !== entry).map((e) => `<link rel="modulepreload" href="${up(e)}">`).join('\n') + `\n<script type="module" src="${up(entry)}"></script>`);
+    h = h.replace(/<script src="[^"]*doors\/snap\.js"><\/script>/, () => `<script>${snapJs}</script>`);
+    h = h.replace(/<link rel="stylesheet" href="([^"]+\.css)">/g, (all, href) => { if (/^https?:/.test(href)) return all; const k = rel(path.resolve(dir, href)); return assets[k] ? `<link rel="stylesheet" href="${up(assets[k])}">` + (k === 'design/kit/index.css' && assets['look:precision'] ? lookTag(up) : '') : all; });
+    h = h.replace(/<script type="module" src="[^"]*doors\/boot\.js"><\/script>/, `<script>window.__assets=${mapJson};window.__icons=${JSON.stringify(iconMap)}</script>\n` + [...eager, ...hubSet, ...(rel(f) === 'app/index.html' ? todaySet : [])].filter((e) => e !== entry).map((e) => `<link rel="modulepreload" href="${up(e)}">`).join('\n') + `\n<script type="module" src="${up(entry)}"></script>`);
     put(rel(f), h);
   }
   // 5. service worker: precache the shell (door pages, eager JS, kit + Today CSS, icons); everything else is cached when first used
-  const shell = [...pages.map((f) => rel(f)), ...eager, ...hubSet, ...todaySet, assets['design/kit/index.css'], assets['features/today/today.css'], 'design/kit/icons.svg'];
-  const version = 'r' + crypto.createHash('sha1').update(shell.join('|') + [...eager, ...Object.values(assets)].sort().join('|')).digest('hex').slice(0, 8);
   let sw = fs.readFileSync(path.join(ROOT, 'app/sw.js'), 'utf8');
   if (!/const PRECACHE = null;/.test(sw) || !/const VERSION = '[^']*';/.test(sw)) throw new Error('app/sw.js lacks the PRECACHE / VERSION lines the build replaces');
   put('app/sw.js', sw.replace(/const PRECACHE = null;/, `const PRECACHE = ${JSON.stringify(shell)};`).replace(/const VERSION = '[^']*';/, `const VERSION = '${version}';`));
@@ -63,7 +84,7 @@ const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { rec
   const files = walk(OUT).filter((f) => !f.endsWith('manifest.json')).map((f) => ({ f: path.relative(OUT, f).split(path.sep).join('/'), raw: fs.statSync(f).size, gz: gz(fs.readFileSync(f)) }));
   put('manifest.json', JSON.stringify({ version, entry, eager: [...eager], hub: [...hubSet], today: [...todaySet], assets, shell, files }, null, 1));
   const sum = (a, k) => a.reduce((s, x) => s + x[k], 0), pick = (set) => files.filter((x) => set.some((p) => x.f === p));
-  const first = pick([...eager, ...hubSet, assets['design/kit/index.css'], assets['features/today/today.css'], 'design/kit/icons.svg']);
+  const first = pick([...eager, ...hubSet, assets['design/kit/index.css'], assets['features/today/today.css'], ...(assets['look:precision'] ? [assets['look:precision']] : []), assets['design/kit/icons.svg']]);
   console.log(`dist: ${files.length} files, ${(sum(files, 'raw') / 1024).toFixed(0)} KB raw / ${(sum(files, 'gz') / 1024).toFixed(0)} KB gzip; version ${version}`);
   console.log(`shell (a door's JS ${eager.size + hubSet.size} files + kit CSS + Today CSS + icons; Today's code, ${todaySet.size} files, loads on the Today door): ${(sum(first, 'raw') / 1024).toFixed(0)} KB raw / ${(sum(first, 'gz') / 1024).toFixed(0)} KB gzip, ${first.length} files + the page`);
 })().catch((e) => { console.error(e.message || e); process.exit(1); });

@@ -24,7 +24,7 @@ test('the import reader finds static imports and exports, not dynamic ones', () 
 });
 test('install precaches the shell: door pages, boot, every statically imported module and the CSS; none of it is missing', async () => {
   const sw = loadSw(), caches = memCaches(), { f } = site(), files = await sw.precache(caches, f);
-  for (const need of ['app/index.html', 'app/budget/index.html', 'doors/boot.js', 'doors/door.js', 'core/bus/bus.js', 'features/integration/hub.js', 'features/integration/lazy.js', 'design/kit/index.css', 'features/today/today.css']) assert.ok(files.includes(BASE + need), need);
+  for (const need of ['app/index.html', 'app/budget/index.html', 'doors/boot.js', 'doors/door.js', 'core/bus/bus.js', 'features/integration/hub-core.js', 'features/integration/hub-rules.js', 'features/integration/lazy.js', 'design/kit/index.css', 'features/today/today.css']) assert.ok(files.includes(BASE + need), need);
   assert.ok(!files.some((x) => /features\/(budget|diet|grocery)\/widget\.js/.test(x)), 'feature files are lazy, not in the shell');
   assert.ok(caches.stores.has('hub-app-shell-' + sw.VERSION));
 });

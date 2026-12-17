@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const { purge, splitLooks, nodes, classesOf } = createRequire(import.meta.url)('./css.js');
+
+test('nodes reads rules, at-rules with nested blocks, and strings that hold braces', () => {
+  const n = nodes('a{color:red}@media (min-width:1px){.b{x:y}.c{z:w}}.d::after{content:"}{"}');
+  assert.deepEqual(n.map((x) => x.pre.trim()), ['a', '@media (min-width:1px)', '.d::after']); assert.equal(n[2].body, 'content:"}{"');
+});
+test('classesOf ignores attribute values and strings', () => assert.deepEqual(classesOf('.a .b[data-x=".c"]:hover>.d'), ['a', 'b', 'd']));
+test('purge drops a selector whose class nothing uses, keeps the rest of a list, and drops empty rules and at-rules', () => {
+  const css = '.used{a:b}.gone{c:d}.used,.gone2{e:f}@media (x){.gone3{g:h}}@media (y){.used{i:j}}body{k:l}:root{--m:n}@keyframes k{from{o:p}}';
+  const out = purge(css, 'class="used"').css;
+  assert.equal(out, '.used{a:b}.used{e:f}@media (y){.used{i:j}}body{k:l}:root{--m:n}@keyframes k{from{o:p}}');
+});
+test('purge keeps a class built from a prefix in code (\'btn--\' + kind, `chip-${x}`), and attribute-only selectors', () => {
+  const corpus = "const a = 'btn--' + kind; const b = `chip-${x}`;";
+  const out = purge('.btn--primary{a:b}.chip-on{c:d}.other-one{e:f}[data-x]{g:h}', corpus).css;
+  assert.equal(out, '.btn--primary{a:b}.chip-on{c:d}[data-x]{g:h}');
+});
+test('splitLooks moves only custom-property rules of one look; :not, mixed looks and real declarations stay', () => {
+  const css = '[data-look=almanac]{--a:1;--b:2}[data-look=daylight] .x{--c:3}[data-look=almanac] .y{color:red}[data-look=precision]:not([data-look=daylight]){--d:4}[data-look=almanac],[data-look=daylight]{--e:5}@media (prefers-contrast:more){[data-look=almanac]{--f:6}}.z{--g:7}';
+  const { common, looks } = splitLooks(css);
+  assert.equal(looks.almanac, '[data-look=almanac]{--a:1;--b:2}@media (prefers-contrast:more){[data-look=almanac]{--f:6}}'); assert.equal(looks.daylight, '[data-look=daylight] .x{--c:3}');
+  assert.equal(common, '[data-look=almanac] .y{color:red}[data-look=precision]:not([data-look=daylight]){--d:4}[data-look=almanac],[data-look=daylight]{--e:5}.z{--g:7}');
+});

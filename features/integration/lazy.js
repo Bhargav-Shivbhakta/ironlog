@@ -16,7 +16,7 @@ export const LOADERS = {
   async training(h, registry, c) {
     const [{ registerTraining }, { createModel }, { sampleProfile }] = await Promise.all([import('../training/register.js'), import('../training/model.js'), import('../training/sample.js')]);
     const engine = await h.engine('training'), profile = sampleProfile(h.today());
-    const model = createModel({ engine, store: h.store, today: h.today, now: h.now, kv: h.kv, profile, units: {}, profileId: h.me(), diet: h.shims.trainingDiet, partnerStreak: async () => null });
+    const model = createModel({ engine, store: h.store, today: h.today, now: h.now, kv: h.kv, profile, units: {}, profileId: h.me(), diet: h.shims.trainingDiet, partnerStreak: async () => null, ...h.ports.training, circles: h.circles() });
     return registerTraining({ model, registry, who: c.who(), engine, today: h.today });
   },
   async diet(h, registry, c) { const { registerDiet } = await import('../diet/register.js'); return registerDiet({ router: c.router, registry, bus: h.bus, today: h.today, kv: h.kv, engine: await h.engine('diet'), grocery: { read: h.shims.dietInventory().read, write: h.shims.dietInventory().write }, ports: h.shims.dietPorts(), transport: c.transport, look: c.look }); },

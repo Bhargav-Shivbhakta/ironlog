@@ -11,7 +11,7 @@ const SHELL_CACHE = 'hub-app-shell-' + VERSION, LAZY_CACHE = 'hub-app-lazy-' + V
 const ROOT = new URL('../', self.location.href);
 const url = (p) => new URL(p, ROOT).href;
 const ENTRIES = ['app/index.html', 'app/training/index.html', 'app/diet/index.html', 'app/todo/index.html', 'app/schedule/index.html', 'app/grocery/index.html', 'app/budget/index.html', 'app/chores/index.html', 'app/skin/index.html', 'app/pledge/index.html',
-  'doors/boot.js', 'features/integration/hub.js', 'features/today/today.js', 'design/kit/index.css', 'design/kit/icons.svg', 'features/today/today.css'];       // hub.js and today.js are import()ed by the boot (loaded in parallel with the first paint), so they are part of the shell
+  'doors/boot.js', 'features/integration/hub-core.js', 'features/integration/hub-rules.js', 'features/today/today.js', 'design/kit/index.css', 'design/kit/icons.svg', 'features/today/today.css'];       // hub.js and today.js are import()ed by the boot (loaded in parallel with the first paint), so they are part of the shell
 
 // "import x from './y.js'", "export … from './y.js'", "import './y.js'" (static, so the shell needs them); dynamic import('./y.js') is lazy
 const staticImports = (src) => [...src.matchAll(/(?:^|[;\n}])\s*(?:import|export)\s*(?:[^'"()]*?\bfrom\s*)?['"]([^'"]+)['"]/g)].map((m) => m[1]).filter((s) => /^\.{1,2}\//.test(s));

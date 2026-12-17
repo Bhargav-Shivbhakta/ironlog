@@ -3,7 +3,7 @@
 import { frameHTML } from '../../core/widgets/frame.js';
 import { icon } from '../../core/ui/icon.js';
 import { SHORT, SHORT_S } from './catalog.js';
-import { yieldToMain } from '../../core/ui/yield.js';
+import { yieldFrame } from '../../core/ui/yield.js';
 
 const SIZE_WORDS = { S: 'small', M: 'medium', L: 'large', W: 'wide', T: 'tall' };
 
@@ -28,7 +28,7 @@ export async function fillBodies(root, items, { registry, owned, edit, partner =
     let html;
     try { const r = await registry.load(item.type, sz); const o = typeof r === 'string' ? { body: r } : r || {}; html = widgetHTML(item, { registry, owned, edit, state: o.empty ? 'empty' : 'ready', body: o.body, tools: o.tools, partner, size: sz }); }
     catch { html = widgetHTML(item, { registry, owned, edit, state: 'error', size: sz }); }
-    await yieldToMain(); if (!current()) return;
+    await yieldFrame(); if (!current()) return;
     const live = root.querySelector(`.widget[data-id="${CSS.escape(item.id)}"]`); if (!live) return;
     const t = document.createElement('template'); t.innerHTML = html; live.replaceWith(t.content.firstElementChild);
   }));

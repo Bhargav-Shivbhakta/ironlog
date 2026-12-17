@@ -6,3 +6,5 @@ export async function inSlices(items, fn, { budget = 12, now = () => performance
 }
 // Run `fn` when the main thread is idle (requestIdleCallback; a timer where it does not exist), at the latest after `timeout` ms. Returns a promise of fn's result.
 export const idle = (fn, timeout = 1500) => new Promise((ok, no) => { const run = () => { try { ok(fn()); } catch (e) { no(e); } }; if (typeof globalThis.requestIdleCallback === 'function') globalThis.requestIdleCallback(run, { timeout }); else setTimeout(run, 50); });
+// Wait for the next frame to be painted, then continue in a new task: each widget lands in its own frame (scheduler.yield() resumes at once, so fills would batch into one long frame).
+export const yieldFrame = () => new Promise((r) => { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => setTimeout(r, 0)); else setTimeout(r, 0); });

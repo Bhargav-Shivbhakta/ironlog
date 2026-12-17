@@ -10,6 +10,7 @@ import { openSheet, sheetCount } from '../core/ui/sheet.js';
 import { icon as ic } from '../core/ui/icon.js';
 import { escapeHTML as esc } from '../core/widgets/frame.js';
 import { placeToast } from './toast-place.js';
+import { yieldToMain } from '../core/ui/yield.js';
 
 export function createApp({ root, door, router, registry, owned, store, time, identity, doorUrl }) {
   let busy = false, dirty = false, search = '', today = null, todayP = null;
@@ -43,8 +44,11 @@ export function createApp({ root, door, router, registry, owned, store, time, id
       const band = (document.documentElement.dataset.look === 'daylight') ? '<div class="sky sky--band" aria-hidden="true"><canvas data-sky="app:today"></canvas><div class="noise"></div></div>' : '';
       html = shellHTML({ ...base, main: band + main });
     }
+    const kept = root.dataset.snapshot ? new Map([...root.querySelectorAll('.widget[data-id][data-state="ready"]')].map((w) => [w.dataset.id + '|' + w.dataset.size, w.outerHTML])) : null;      // the snapshot's filled widgets
     root.innerHTML = html;
+    if (kept) for (const w of root.querySelectorAll('.widget[data-id][data-state="loading"]')) { const old = kept.get(w.dataset.id + '|' + w.dataset.size); if (old) { const t = document.createElement('template'); t.innerHTML = old; w.replaceWith(t.content.firstElementChild); } }     // shown until the fresh body arrives: no flash back to a skeleton
     document.title = (name === 'today' ? 'Today' : base.title) + ' · Home Hub';
+    await yieldToMain();                         // the shell is in the page: let it paint before the board is dealt (no 500 ms first task)
     if (v) await today.after(root, v.ctx);
     else if (registry.get(name)) import('./today/frames.js').then(({ fillBodies }) => fillBodies(root, [{ id: 'landing-' + name, type: name, size: 'L' }], { registry, owned, edit: false })).catch(() => {});
     paintSkies(root);

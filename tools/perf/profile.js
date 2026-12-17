@@ -20,8 +20,9 @@ const gz = (b) => zlib.gzipSync(b, { level: 6 }).length, med = (a) => { a = a.fi
 const DOORS = ['today', 'training', 'diet', 'todo', 'schedule', 'grocery', 'budget', 'skin', 'chores', 'pledge'];
 const QUERY = arg('query', ''), pageOf = (d) => (d === 'today' ? 'app/index.html' : `app/${d}/index.html`) + (QUERY ? '?' + QUERY : '');   // --query seed=0: no sample data written (what a shipped door does)
 // Outside scripts (ESTIMATED bytes): Google Fonts stylesheet only, the doors load no other outside code.
-const INIT = `(()=>{window.__lt=[];window.__ev=[];window.__ready=0;window.__content=0;window.__paint={};
+const INIT = `(()=>{window.__lt=[];window.__ev=[];window.__loaf=[];window.__snap=0;window.__ready=0;window.__content=0;window.__paint={};
  try{const mo=new MutationObserver(()=>{if(!__content&&document.querySelector('.widget[data-state="ready"]')){__content=Math.round(performance.now());mo.disconnect()}});document.addEventListener('DOMContentLoaded',()=>mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-state']}))}catch(e){}
+ try{new PerformanceObserver(l=>l.getEntries().forEach(e=>__loaf.push({t:Math.round(e.startTime),d:Math.round(e.duration),blk:Math.round(e.blockingDuration||0),s:(e.scripts||[]).map(x=>[Math.round(x.duration),x.invoker,x.sourceFunctionName,(x.sourceURL||'').split('/').pop(),x.sourceCharPosition].join(' '))}))).observe({type:'long-animation-frame',buffered:true})}catch(e){}
  try{new PerformanceObserver(l=>l.getEntries().forEach(e=>__lt.push([Math.round(e.startTime),Math.round(e.duration)]))).observe({type:'longtask',buffered:true})}catch(e){}
  try{new PerformanceObserver(l=>l.getEntries().forEach(e=>{__paint[e.name]=Math.round(e.startTime)})).observe({type:'paint',buffered:true})}catch(e){}
  try{new PerformanceObserver(l=>l.getEntries().forEach(e=>__ev.push([e.name,Math.round(e.startTime),Math.round(e.duration),Math.round(e.processingStart-e.startTime)]))).observe({type:'event',durationThreshold:16,buffered:true})}catch(e){}
@@ -53,11 +54,11 @@ async function visit(ctx, url, reqs) {
   const n0 = reqs.length, tNav = Date.now(); let navErr = null;
   try { await p.goto('http://hub.test/' + url, { waitUntil: 'load', timeout: 90000 }); } catch (e) { navErr = e.message.slice(0, 100); }
   await p.waitForFunction(() => window.__ready > 0, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(800);
-  const d = await p.evaluate(() => ({ fcp: __paint['first-contentful-paint'] || null, ready: __ready || null, content: __content || null, lt: __lt.slice(), fs: (window.__fsLog || []).slice(), nodes: document.getElementsByTagName('*').length })).catch(() => ({ lt: [], fs: [] }));
+  const d = await p.evaluate(() => ({ fcp: __paint['first-contentful-paint'] || null, ready: __ready || null, content: __content || null, snap: window.__snap || null, lt: __lt.slice(), fs: (window.__fsLog || []).slice(), nodes: document.getElementsByTagName('*').length, loaf: __loaf.filter(x=>x.d>=50).sort((a,b)=>b.d-a.d).slice(0,4) })).catch(() => ({ lt: [], fs: [] }));
   const rs = reqs.slice(n0), own = rs.filter((r) => r.local && r.status === 200), out = rs.filter((r) => !r.local);
   const sum = (a, k) => a.reduce((s, r) => s + r[k], 0), lt = d.lt || [];
-  return { p, errs: errs.concat(navErr ? [navErr] : []), m: { readyMs: d.ready, contentMs: d.content, fcp: d.fcp, bytesRaw: sum(own, 'raw'), bytesGz: sum(own, 'gz'), bytesAtContent: d.content ? sum(own.filter((r) => r.t - tNav <= d.content), 'gz') : null, outGz: sum(out, 'gz'), files: own.length, req: rs.length, missing: rs.filter((r) => r.status === 404).map((r) => r.url),
-    longTasks: lt.length, longMs: lt.reduce((s, x) => s + x[1], 0), longMax: lt.reduce((s, x) => Math.max(s, x[0] ? x[1] : 0), 0), reads: (d.fs || []).filter((x) => x[0] === 'R').length, nodes: d.nodes, errs: errs.length } };
+  return { p, errs: errs.concat(navErr ? [navErr] : []), m: { readyMs: d.ready, contentMs: d.content, snapMs: d.snap, fcp: d.fcp, bytesRaw: sum(own, 'raw'), bytesGz: sum(own, 'gz'), bytesAtContent: d.content ? sum(own.filter((r) => r.t - tNav <= d.content), 'gz') : null, outGz: sum(out, 'gz'), files: own.length, req: rs.length, missing: rs.filter((r) => r.status === 404).map((r) => r.url),
+    longTasks: lt.length, longMs: lt.reduce((s, x) => s + x[1], 0), longMax: lt.reduce((s, x) => Math.max(s, x[0] ? x[1] : 0), 0), loaf: d.loaf || [], reads: (d.fs || []).filter((x) => x[0] === 'R').length, nodes: d.nodes, errs: errs.length } };
 }
 async function door(b, d, vp) {
   const cold = [], warm = []; let errs = [];
@@ -66,7 +67,7 @@ async function door(b, d, vp) {
     const a = await visit(ctx, pageOf(d), reqs); cold.push(a.m); errs = errs.concat(a.errs); await a.p.close();
     const w = await visit(ctx, pageOf(d), reqs); warm.push(w.m); errs = errs.concat(w.errs); await w.p.close(); await ctx.close();
   }
-  const pick = (a) => { const o = Object.assign({}, a[0]); for (const k of ['readyMs', 'contentMs', 'fcp', 'longTasks', 'longMs', 'longMax']) o[k] = med(a.map((x) => x[k])); return o; };
+  const pick = (a) => { const o = Object.assign({}, a[0]); for (const k of ['readyMs', 'contentMs', 'snapMs', 'fcp', 'longTasks', 'longMs', 'longMax']) o[k] = med(a.map((x) => x[k])); return o; };
   return { door: d, vp, cold: pick(cold), warm: pick(warm), errs: [...new Set(errs)].slice(0, 3) };
 }
 // Core jobs -> the page each file is run on (see features/<app>/README.md). First sheet-open etc. measured by Event Timing.
@@ -114,11 +115,12 @@ const sec = (n) => (n == null ? '-' : (n / 1000).toFixed(2)), kb = (n) => (n / 1
   if (OUT) fs.writeFileSync(OUT, JSON.stringify({ when: new Date().toISOString(), net: NET, runs: RUNS, res, tap }, null, 1));
   console.log(`Net ${NET} (${LINK.bps / 1e6} Mbps, ${RTT} ms RTT), CPU 4x, median of ${RUNS}. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.`);
   for (const vp of VPS) {
-    console.log(`\n### ${vp}\n\n| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |\n|---|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|`);
+    console.log(`\n### ${vp}\n\n| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |\n|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|`);
     for (const r of res.filter((x) => x.vp === vp)) { const c = r.cold, w = r.warm, flags = [];
       if (c.bytesGz / 1024 > (r.door === 'today' ? 150 : 80)) flags.push('BYTES'); if (c.readyMs > 1500) flags.push('COLD>1.5s'); if (w.readyMs > 500) flags.push('WARM>0.5s'); if (c.longMax > 50) flags.push('LONGTASK'); if (c.missing.length) flags.push('404:' + c.missing.length);
-      console.log(`| ${r.door} | ${kb(c.bytesRaw)} | ${kb(c.bytesGz)} | ${c.files} | ${sec(c.readyMs)} | ${sec(w.readyMs)} | ${sec(c.contentMs)} | ${c.bytesAtContent == null ? '-' : kb(c.bytesAtContent)} | ${sec(c.fcp)} | ${c.longTasks} / ${c.longMax} | ${w.longTasks} / ${w.longMax} | ${c.reads} | ${c.errs} | ${flags.join(' ')} |`); }
+      console.log(`| ${r.door} | ${kb(c.bytesRaw)} | ${kb(c.bytesGz)} | ${c.files} | ${sec(c.readyMs)} | ${sec(w.readyMs)} | ${sec(w.snapMs || w.contentMs)} | ${sec(c.contentMs)} | ${c.bytesAtContent == null ? '-' : kb(c.bytesAtContent)} | ${sec(c.fcp)} | ${c.longTasks} / ${c.longMax} | ${w.longTasks} / ${w.longMax} | ${c.reads} | ${c.errs} | ${flags.join(' ')} |`); }
   }
+  if (argv.includes('--loaf')) for (const r of res) { console.log(`\nWorst frames, ${r.door} ${r.vp} cold (t ms, duration, scripts: ms invoker function file@pos):`); for (const x of r.cold.loaf || []) console.log(`  ${x.t} ${x.d}ms  ${x.s.slice(0, 3).join(' || ')}`); }
   if (tap.length) { console.log('\n### Tap to feedback (phone, 4x CPU; Event Timing = pointer down to next paint; budget <= 100 ms)\n\n| Jobs file | Jobs | Failed | Worst tap ms | Jobs over 100 ms |\n|---|--:|--:|--:|--:|');
     for (const f of [...new Set(tap.map((x) => x.file))]) { const t = tap.filter((x) => x.file === f); console.log(`| ${f} | ${t.length} | ${t.filter((x) => x.err).length} | ${Math.max(0, ...t.map((x) => x.worstMs || 0))} | ${t.filter((x) => x.worstMs > 100).length} |`); } }
 })().catch((e) => { console.error(e); process.exit(1); });
