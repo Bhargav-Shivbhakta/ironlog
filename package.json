@@ -1,0 +1,7 @@
+{
+  "name": "home-hub",
+  "private": true,
+  "description": "Home Hub. No build step to develop; `npm run build` is the release step (A-6): bundles and minifies per door into dist/.",
+  "scripts": { "build": "node tools/release/build.js", "perf": "node tools/perf/profile.js" },
+  "devDependencies": { "esbuild": "^0.28.2" }
+}

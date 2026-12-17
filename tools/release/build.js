@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+/* Release build (A-6): bundles and minifies the new app into dist/ with esbuild. No build step is needed to develop; this is the CI release step.
+     node tools/release/build.js [--out dist] [--no-minify] [--lenient]
+   esbuild is an npm dev dependency (`npm i -D esbuild`); if it is not in node_modules the global install is tried.
+   What it makes (the dev tree is not touched):
+     dist/assets/boot-<hash>.js + chunk-<hash>.js   ONE entry (doors/boot.js) with code splitting: every import() in the source (seed, apps, engines,
+                                                    sheets, app pages) becomes its own chunk, loaded on demand. Every door shares the shell chunks
+                                                    (cached once), so the second door opens from cache.
+     dist/design/kit/index-<hash>.css, dist/features CSS   minified and hashed; the kit and Today CSS are in the page, each app's CSS is linked
+                                                    by lazy.js when its widget first draws (through window.__assets, written into every page).
+     dist/app/(all)index.html                        the door pages, rewritten to the hashed files, with <link rel=modulepreload> for the shell chunks.
+     dist/app/sw.js                                 the service worker with PRECACHE = every shell file (names carry the hash, so VERSION = hash of the list).
+     dist/manifest.json                             source path -> dist path, sizes (raw / gzip).
+   Files that find a neighbour with new URL('./x', import.meta.url) (app CSS, exercises.json) get a copy next to the chunks (dist/assets/). */
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
+const ROOT = path.resolve(__dirname, '../..'), argv = process.argv.slice(2), arg = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv[i + 1]; };
+const OUT = path.resolve(ROOT, arg('out', 'dist')), MIN = !argv.includes('--no-minify'), LENIENT = argv.includes('--lenient');   // --lenient: a missing import becomes an empty module with a warning (a measuring build while someone else is mid-edit); never for release
+function loadEsbuild() { for (const p of ['esbuild', '/opt/npm-tools/node_modules/esbuild', path.join(ROOT, 'node_modules/esbuild'), ...(process.env.NODE_PATH || '').split(path.delimiter).filter(Boolean).map((d) => path.join(d, 'esbuild'))]) { try { return require(p); } catch {} }
+  try { const g = require('child_process').execSync('npm root -g', { encoding: 'utf8' }).trim(); return require(path.join(g, 'esbuild')); } catch {} throw new Error('esbuild not found: run `npm i -D esbuild`'); }
+const esbuild = loadEsbuild();
+const rel = (f) => path.relative(ROOT, f).split(path.sep).join('/'), gz = (b) => zlib.gzipSync(b, { level: 9 }).length;
+const walk = (d, o = []) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); e.isDirectory() ? walk(f, o) : o.push(f); } return o; };
+const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { recursive: true }); fs.writeFileSync(path.join(OUT, to), data); };
+
+(async () => {
+  fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+  const noTests = { name: 'no-tests', setup(b) { b.onLoad({ filter: /\.test\.js$/ }, () => ({ contents: 'export {}', loader: 'js' })); } };   // import('./' + name + '.js') makes esbuild glob the folder, tests included
+  const lenient = { name: 'lenient', setup(b) { b.onResolve({ filter: /^\.\.?\// }, (a) => { if (a.namespace !== 'file' || fs.existsSync(path.resolve(a.resolveDir, a.path)) || fs.existsSync(path.resolve(a.resolveDir, a.path.replace(/\.js$/, '') + '.js'))) return null; console.warn('MISSING (lenient): ' + path.relative(ROOT, a.resolveDir) + ' -> ' + a.path); return { path: a.path, namespace: 'missing' }; }); b.onLoad({ filter: /.*/, namespace: 'missing' }, () => ({ contents: 'export {}', loader: 'js' })); } };
+  const common = { plugins: LENIENT ? [noTests, lenient] : [noTests], absWorkingDir: ROOT, bundle: true, minify: MIN, write: true, metafile: true, logLevel: 'warning', legalComments: 'none' };
+  // 1. JavaScript: one entry, code splitting
+  const js = await esbuild.build({ ...common, entryPoints: { boot: 'doors/boot.js' }, format: 'esm', splitting: true, target: 'es2022', outdir: path.join(OUT, 'assets'), entryNames: '[name]-[hash]', chunkNames: 'chunk-[hash]' });
+  const outs = Object.entries(js.metafile.outputs).map(([f, m]) => ({ file: rel(path.resolve(ROOT, f)).replace(/^.*?(?=assets\/)/, ''), m }));
+  const entry = outs.find((o) => o.m.entryPoint === 'doors/boot.js' && /\/boot-/.test('/' + o.file)).file, eager = new Set([entry]);
+  const walkStatic = (f) => { const m = outs.find((o) => o.file === f).m; for (const i of m.imports) if (i.kind === 'import-statement') { const n = i.path.replace(/^.*?(?=assets\/)/, ''); if (!eager.has(n)) { eager.add(n); walkStatic(n); } } };
+  walkStatic(entry);
+  // the boot import()s the hub and Today's code at once (parallel with the first paint): they belong to the shell, so they are preloaded and precached too
+  const part = (ep) => { const set = new Set(); const o = outs.find((x) => x.m.entryPoint === ep); if (o) { const save = new Set(eager); set.add(o.file); eager.add(o.file); walkStatic(o.file); for (const f of eager) if (!save.has(f)) set.add(f); for (const f of set) eager.delete(f); } return set; };
+  const hubSet = part('features/integration/hub.js'), todaySet = part('features/today/today.js');          // another door's page does not preload Today's code (loaded when needed)
+  // 2. CSS: the kit, Today's and every feature's (each its own file, minified, hashed)
+  const cssIn = ['design/kit/index.css', 'features/today/today.css', ...walk(path.join(ROOT, 'features')).filter((f) => f.endsWith('.css')).map(rel).filter((f) => f !== 'features/today/today.css')];
+  const css = await esbuild.build({ ...common, entryPoints: cssIn, outdir: OUT, outbase: ROOT, entryNames: '[dir]/[name]-[hash]', external: ['*.svg', '*.png', '*.woff2', '*.webp'] });
+  const assets = {}; for (const [f, m] of Object.entries(css.metafile.outputs)) if (m.entryPoint) assets[m.entryPoint] = rel(path.resolve(ROOT, f)).replace(/^.*?(?=(design|features)\/)/, '');
+  const cssFlat = {}; for (const f of cssIn.filter((x) => x.startsWith('features/'))) { const b = path.basename(f); if (cssFlat[b]) throw new Error('two feature CSS files named ' + b + ' (the flat copy in dist/assets/ would clash)'); cssFlat[b] = assets[f]; fs.copyFileSync(path.join(OUT, assets[f]), path.join(OUT, 'assets', b)); }
+  // 3. files that chunks reach by new URL('./x', import.meta.url), and the icon sprite
+  const ex = 'features/training/library/exercises.json'; if (fs.existsSync(path.join(ROOT, ex))) put('assets/library/exercises.json', fs.readFileSync(path.join(ROOT, ex)));
+  put('design/kit/icons.svg', fs.readFileSync(path.join(ROOT, 'design/kit/icons.svg')));
+  // 4. door pages
+  const pages = walk(path.join(ROOT, 'app')).filter((f) => f.endsWith('.html')), mapJson = JSON.stringify(assets);
+  for (const f of pages) {
+    const dir = path.dirname(f); let h = fs.readFileSync(f, 'utf8');
+    const up = (t) => path.relative(dir, path.join(ROOT, t)).split(path.sep).join('/') || '.';
+    h = h.replace(/<link rel="stylesheet" href="([^"]+\.css)">/g, (all, href) => { if (/^https?:/.test(href)) return all; const k = rel(path.resolve(dir, href)); return assets[k] ? `<link rel="stylesheet" href="${up(assets[k])}">` : all; });
+    h = h.replace(/<script type="module" src="[^"]*doors\/boot\.js"><\/script>/, `<script>window.__assets=${mapJson}</script>\n` + [...eager, ...hubSet, ...(rel(f) === 'app/index.html' ? todaySet : [])].filter((e) => e !== entry).map((e) => `<link rel="modulepreload" href="${up(e)}">`).join('\n') + `\n<script type="module" src="${up(entry)}"></script>`);
+    put(rel(f), h);
+  }
+  // 5. service worker: precache the shell (door pages, eager JS, kit + Today CSS, icons); everything else is cached when first used
+  const shell = [...pages.map((f) => rel(f)), ...eager, ...hubSet, ...todaySet, assets['design/kit/index.css'], assets['features/today/today.css'], 'design/kit/icons.svg'];
+  const version = 'r' + crypto.createHash('sha1').update(shell.join('|') + [...eager, ...Object.values(assets)].sort().join('|')).digest('hex').slice(0, 8);
+  let sw = fs.readFileSync(path.join(ROOT, 'app/sw.js'), 'utf8');
+  if (!/const PRECACHE = null;/.test(sw) || !/const VERSION = '[^']*';/.test(sw)) throw new Error('app/sw.js lacks the PRECACHE / VERSION lines the build replaces');
+  put('app/sw.js', sw.replace(/const PRECACHE = null;/, `const PRECACHE = ${JSON.stringify(shell)};`).replace(/const VERSION = '[^']*';/, `const VERSION = '${version}';`));
+  // 6. manifest and report
+  const files = walk(OUT).filter((f) => !f.endsWith('manifest.json')).map((f) => ({ f: path.relative(OUT, f).split(path.sep).join('/'), raw: fs.statSync(f).size, gz: gz(fs.readFileSync(f)) }));
+  put('manifest.json', JSON.stringify({ version, entry, eager: [...eager], hub: [...hubSet], today: [...todaySet], assets, shell, files }, null, 1));
+  const sum = (a, k) => a.reduce((s, x) => s + x[k], 0), pick = (set) => files.filter((x) => set.some((p) => x.f === p));
+  const first = pick([...eager, ...hubSet, assets['design/kit/index.css'], assets['features/today/today.css'], 'design/kit/icons.svg']);
+  console.log(`dist: ${files.length} files, ${(sum(files, 'raw') / 1024).toFixed(0)} KB raw / ${(sum(files, 'gz') / 1024).toFixed(0)} KB gzip; version ${version}`);
+  console.log(`shell (a door's JS ${eager.size + hubSet.size} files + kit CSS + Today CSS + icons; Today's code, ${todaySet.size} files, loads on the Today door): ${(sum(first, 'raw') / 1024).toFixed(0)} KB raw / ${(sum(first, 'gz') / 1024).toFixed(0)} KB gzip, ${first.length} files + the page`);
+})().catch((e) => { console.error(e.message || e); process.exit(1); });

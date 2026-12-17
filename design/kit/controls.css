@@ -76,3 +76,7 @@
 .stepper button:hover{background:var(--color-raised)}
 .stepper button:disabled{color:var(--color-ink-3);cursor:not-allowed}
 .stepper output{min-width:56px;text-align:center;font-size:var(--type-headline-size);font-weight:var(--font-weight-semibold);font-variant-numeric:tabular-nums}
+/* Tap feedback (core/ui/press.js adds .is-pressed on pointer down): every control shows it in the next frame. .btn keeps its own look above. */
+.is-pressed:not(.btn){opacity:.68;transition:none}
+.widget.is-pressed,.row.is-pressed{opacity:1;transform:scale(.985);transition:none}
+@media (prefers-reduced-motion:reduce){.widget.is-pressed,.row.is-pressed{transform:none;opacity:.72}}

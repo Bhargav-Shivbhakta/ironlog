@@ -161,7 +161,7 @@ Intelligence:
 | `automation.undone` | `{runId}` | Automations | UI |
 | `automation.modeChanged` | `{ruleId, mode}` | Automations | UI |
 | `bill.due` | `{billId}` | Budget (time check) | Automations |
-| `occasion.upcoming` | `{id}` | Calendar | Automations |
+| `occasion.upcoming` | `{id, date}` | Calendar | Automations |
 | `block.missed` | `{date, blockId}` | Schedule | Automations, Insights |
 | `day.shapeChanged` | `{date, wake, sleep}` | Schedule | Water, Automations |
 | `mealPlan.changed` | `{from, to}` | Diet | Grocery, Automations |

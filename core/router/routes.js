@@ -19,3 +19,6 @@ export const ROUTES = {
   chores: { door: 'chores', title: 'Chores', needs: [] },
   pledge: { door: 'pledge', title: 'Pledge', needs: [] },
 };
+// Diet's app pages (features/diet/pages.js PAGE_VIEWS): routed pages of the Diet door, same names as Diet's own `routeOf`.
+const DIET_PAGES = { library: 'Recipes and more', recipes: 'Recipes', foods: 'Ingredients', slots: 'Meals of the day', history: 'History', progress: 'Progress', goals: 'Daily goals', cook: 'Cook together', programme: 'Programme menu', backup: 'Save or restore' };
+for (const [n, title] of Object.entries(DIET_PAGES)) ROUTES['diet-' + n] = { door: 'diet', title, needs: [] };

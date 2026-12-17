@@ -9,6 +9,7 @@ import { bindEdit } from './edit-drag.js';
 import { fillBodies } from './frames.js';
 import { bandOf, skyHTML, skyKeyOf } from './units.js';
 import { timeBand, SUGGESTED } from './catalog.js';
+import { yieldToMain, idle } from '../../core/ui/yield.js';
 import { sizeClass, gridColumns } from '../../core/ui/size.js';
 import { estimateGridWidth } from './grid-cols.js';
 import { sizesFor } from '../../core/widgets/layout.js';
@@ -16,9 +17,19 @@ import { settingsSheet, gallerySheet, presetsSheet, bannerSheet } from './sheets
 
 export function createToday(deps) {
   const { store, registry, owned, time, identity, notify, render } = deps;
-  const S = { key: 'compact', layout: [], xpages: 0, page: 0, edit: false, pages: true, panel: true, stack: 0, map: [], auto: 0, count: 1, loaded: false };
+  const S = { key: 'compact', layout: [], xpages: 0, page: 0, edit: false, pages: true, panel: true, stack: 0, stackCache: {}, map: [], auto: 0, count: 1, loaded: false };
   const hist = M.createHistory(50);
-  let swipe = null, unbindEdit = null, sheet = null, saving = Promise.resolve(), redo = false;
+  let swipe = null, unbindEdit = null, sheet = null, saving = Promise.resolve(), redo = false, fillGen = 0;
+  const defer = !deps.waitBodies;      // the app draws the frames and returns; bodies arrive one task each (frames.js). Tests pass waitBodies to wait for them.
+  // the Smart Stack's visible widget: shown from the last body if there is one, then refreshed
+  async function fillStack(root, c, current) {
+    const list = SUGGESTED[c.band], type = list[((c.stackIdx % list.length) + list.length) % list.length];
+    try {
+      const r = await registry.load(type, 'M'), body = typeof r === 'string' ? r : r.body; S.stackCache[type] = body; await yieldToMain(); if (!current()) return;
+      const el = root.querySelector(`.widget[data-id="stack-${type}"]`); if (!el) return;
+      el.querySelector('.widget-body').innerHTML = body; el.dataset.state = 'ready'; el.removeAttribute('aria-busy');
+    } catch { /* the stack keeps its loading look; the widget's own screen shows the error */ }
+  }
   const snap = () => ({ layout: S.layout, xpages: S.xpages });
   const cls = () => sizeClass(window.innerWidth);
   const isPaged = () => S.pages && (cls() === 'compact' || cls() === 'medium');
@@ -84,7 +95,7 @@ export function createToday(deps) {
     state: S, api, acts, load, phoneBar, isPaged, saved: () => saving, title: 'Today',
     async view() {
       if (!S.loaded || M.layoutKey(cls()) !== S.key) await load();
-      const c = ctx(); for (const k of SUGGESTED[c.band]) { const r = await registry.load(k, 'M'); c.stackBodies[k] = typeof r === 'string' ? r : r.body; }
+      const c = ctx(); c.stackBodies = { ...S.stackCache };            // the Smart Stack shows what it already has and fills the rest after the first paint (after())
       const big = c.big;
       return { main: boardHTML(c), sky: skyHTML(skyKeyOf(bandOf(c.minutes).scene)), paged: c.paged, panel: big && S.panel ? panelHTML(c) : '', ctx: c,
         tools: { edit: S.edit, paged: c.paged, big, panelOn: S.panel, canUndo: hist.canUndo(), canRedo: hist.canRedo(), name: c.name }, phoneEditBar: phoneBar() };
@@ -106,7 +117,13 @@ export function createToday(deps) {
       redo = false;
       const items = S.layout.map((it) => ({ ...it, size: drawnSize(it, cols) }));
       const extra = c.big && S.panel ? [{ id: 'panel-calendar', type: 'calendar', size: 'L' }, { id: 'panel-notes', type: 'notes', size: 'L' }] : [];
-      await fillBodies(root, [...items, ...extra], { registry, owned, edit: S.edit });
+      const gen = ++fillGen, current = () => gen === fillGen, all = [...items, ...extra];
+      // first screen first: widgets in view fill now (their app code loads now); the rest fill when the main thread is idle, so a swipe or scroll finds them ready
+      const inView = (it) => { const el = root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`); if (!el) return true; const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth; };
+      const first = all.filter(inView), rest = all.filter((it) => !first.includes(it)), opts = { registry, owned, edit: S.edit, current };
+      const stack = fillStack(root, c, current), now = fillBodies(root, first, opts);
+      const later = now.then(() => stack).then(() => (rest.length ? idle(() => current() && fillBodies(root, rest, opts)) : null));
+      if (!defer) await Promise.all([stack, now, later]);                  // tests ask for the old behaviour (draw returns when every body is in); the app does not wait
     },
     swipeGo: (i, smooth) => swipe?.go(i, smooth),
     destroy() { swipe?.unbind(); unbindEdit?.(); },

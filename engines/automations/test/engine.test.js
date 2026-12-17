@@ -70,3 +70,14 @@ test('modes: the app\'s own setting wins, setMode writes both', async () => {
   assert.equal(A.mode('R1'), 'ask'); await A.setMode('R1', 'off'); assert.equal(legacy, 'off'); assert.equal(A.mode('R1'), 'off');
   assert.equal((await A.setMode('R1', 'bogus')).error, 'unknown-mode');
 });
+
+test('with a store, proposals and runs are records of the kinds proposals and automationRuns (one per item), and survive a restart', async () => {
+  const { createDevStore } = await import('../../../features/integration/dev-store.js');
+  const bus = createBus({ strict: false }), { store } = createDevStore({ bus }), mk = () => createAutomations({ bus, store, today: () => '2026-12-17', now: () => 1e12, newId: (() => { let n = 0; return (p) => p + (++n); })() });
+  const rule = { id: 'T-1', app: 'x', kind: 'ask', title: 'T', when: ['workout.finished'], default: 'ask', input: () => ({}), plan: () => ({ ref: 'r1', text: 'Do it?', data: { a: 1 } }), apply: () => 'tok', undo: () => {} }, a = mk(); a.register([rule]); a.start();
+  bus.emit('workout.finished', { date: '2026-12-17', durationSec: 60 }); await a.idle(); await new Promise((r) => setTimeout(r, 20)); await a.idle();
+  const docs = await store.query('proposals', []); assert.equal(docs.length, 1); assert.equal(docs[0].ruleId, 'T-1');
+  const b = mk(); b.register([rule]); assert.equal((await b.proposals()).length, 1, 'a new engine on the same store sees the open proposal');
+  await b.accept((await b.proposals())[0].id); assert.equal((await store.query('automationRuns', [])).filter((r) => !r.deleted).length >= 1, true, 'the run is a record');
+  assert.equal((await b.proposals()).length, 0); a.stop();
+});

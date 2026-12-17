@@ -22,6 +22,7 @@ function sync() {
 }
 
 export function closeTopSheet() { const t = stack[stack.length - 1]; return t ? t.close() : Promise.resolve(false); }
+const BIG_BODY = 8000;
 export const sheetCount = () => stack.length;
 
 function bindKeys() {
@@ -50,7 +51,11 @@ export function openSheet({ title, body = '', footer = '', detent = 'medium', di
   el.innerHTML = `<div class="sheet-grab" aria-hidden="true"></div><div class="sheet-head"><h3 id="${id}" tabindex="-1">${escapeHTML(title)}</h3>` +
     `<button type="button" class="icon-btn" data-act="sheet.close" aria-label="Close">${icon('x')}</button></div><div class="sheet-body"></div>${footer ? '<div class="sheet-foot"></div>' : ''}`;
   const put = (host, v) => host && (typeof v === 'string' ? (host.innerHTML = v) : host.replaceChildren(v));
-  put(el.querySelector('.sheet-body'), body); put(el.querySelector('.sheet-foot'), footer);
+  // A big body (a long list, a form with many rows) is parsed and inserted in its own task AFTER the sheet is on screen, so opening is never one long task
+  // (S rule: no task over 50 ms). The sheet shows a busy body until then; `ready` resolves when the body is in. Small bodies are put in at once, as before.
+  const bodyHost = el.querySelector('.sheet-body'), later = typeof body === 'string' && body.length > BIG_BODY;
+  if (later) { bodyHost.setAttribute('aria-busy', 'true'); bodyHost.innerHTML = '<div class="wstate wsk" aria-hidden="true"><i></i><i></i><i></i></div>'; } else put(bodyHost, body);
+  put(el.querySelector('.sheet-foot'), footer);
   s.drag();
 
   let closing = false;
@@ -74,8 +79,10 @@ export function openSheet({ title, body = '', footer = '', detent = 'medium', di
 
   const host = overlayRoot(); host.append(scrim, el); stack.push(s); sync();
   new ResizeObserver(sync).observe(el);
-  const f = initialFocus && el.querySelector(initialFocus); (f || el.querySelector('h3')).focus({ preventScroll: true });
-  return { el, close: s.close, body: el.querySelector('.sheet-body') };
+  const focusIn = () => { const f = initialFocus && el.querySelector(initialFocus); (f || el.querySelector('h3')).focus({ preventScroll: true }); };
+  focusIn();
+  const ready = later ? new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))).then(() => { if (!el.isConnected) return; bodyHost.removeAttribute('aria-busy'); put(bodyHost, body); if (initialFocus) focusIn(); }) : Promise.resolve();
+  return { el, close: s.close, body: bodyHost, ready };
 }
 
 // drag the grabber or the head: down closes (or steps medium -> closed), up opens to large; a tap on the grabber toggles

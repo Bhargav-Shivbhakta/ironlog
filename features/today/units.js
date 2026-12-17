@@ -67,7 +67,7 @@ export function ringsHTML(size = 132) {
 // Smart Stack: the three kinds suggested for this time of day, one at a time, dots under it
 export function stackHTML({ band, idx = 0, registry, bodies = {} }) {
   const list = SUGGESTED[band], i = ((idx % list.length) + list.length) % list.length, type = list[i], def = registry.get(type);
-  const f = frameHTML({ id: 'stack-' + type, type, app: def.app, title: def.title, icon: def.icon, size: 'M', state: 'ready', body: bodies[type] || '' });
+  const f = frameHTML({ id: 'stack-' + type, type, app: def.app, title: def.title, icon: def.icon, size: 'M', state: bodies[type] == null ? 'loading' : 'ready', body: bodies[type] || '' });
   return `<div class="sstack" data-stack="${band}" aria-roledescription="widget stack" aria-label="Smart Stack, ${i + 1} of ${list.length}">${f}<div class="stack-dots" role="group" aria-label="Choose widget in stack">${list.map((k, n) => `<button type="button" data-act="stack.go|${n}" aria-current="${n === i}" aria-label="${esc(KINDS[k][0])}"><span></span></button>`).join('')}</div></div>`;
 }
 

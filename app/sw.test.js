@@ -61,3 +61,12 @@ test('the worker waits for the page: no skipWaiting at install, and it answers S
   const src = fs.readFileSync(path.join(REPO, 'app/sw.js'), 'utf8');
   assert.ok(!/addEventListener\('install'.*self\.skipWaiting\(\)/.test(src.replace(/\/\/.*$/gm, ''))); assert.match(src, /SKIP_WAITING/); assert.match(src, /type: 'VERSION'/);
 });
+
+test('a built service worker (PRECACHE written by tools/release/build.js) caches exactly that list and nothing is read for imports', async () => {
+  const src = fs.readFileSync(path.join(REPO, 'app/sw.js'), 'utf8').replace('const PRECACHE = null;', `const PRECACHE = ${JSON.stringify(['app/index.html', 'assets/boot-AAAA.js', 'design/kit/icons.svg'])};`);
+  const self = { location: { href: BASE + 'app/sw.js' } }; vm.runInNewContext(src, { self, URL, Response, Request, console, fetch: () => { throw new Error('no network'); }, caches: {} });
+  const got = [], f = async (u) => { got.push(typeof u === 'string' ? u : u.url); return new Response('x', { status: 200 }); }, caches = memCaches();
+  const files = await self.__sw.precache(caches, f);
+  const want = [BASE + 'app/index.html', BASE + 'assets/boot-AAAA.js', BASE + 'design/kit/icons.svg']; assert.deepEqual([...files], want); assert.deepEqual([...got], want);
+  await assert.rejects(self.__sw.precache(caches, async () => new Response('', { status: 404 })), /shell file missing/);
+});

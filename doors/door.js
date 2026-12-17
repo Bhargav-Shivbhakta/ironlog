@@ -15,9 +15,9 @@ import { watchSize } from '../core/ui/size.js';
 import { closeTopSheet, sheetCount } from '../core/ui/sheet.js';
 import { createApp } from '../features/app.js';
 import { createTodayStore } from '../features/today/store.js';
-import { createHub } from '../features/integration/hub.js';
 import { createLazyRegistry } from '../features/integration/lazy.js';
-import { seedHub } from '../features/integration/seed.js';
+import { idle, yieldToMain } from '../core/ui/yield.js';
+import { installPress } from '../core/ui/press.js';
 import { registerSw } from './register-sw.js';
 import { layoutKey } from '../features/today/layout-model.js';
 
@@ -26,34 +26,42 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const door = DOORS[doorId]; if (!door) throw new Error('Unknown door ' + doorId);
   const siteRoot = new URL('../', import.meta.url), appRoot = new URL('app/', siteRoot);
   setIconBase(new URL('design/kit/icons.svg', siteRoot).href);
+  installPress(win.document);
   const html = win.document.documentElement; html.dataset.door = door.id; if (!html.dataset.look) html.dataset.look = 'precision';
   watchSize(html, win);
 
+  const hubMod = import('../features/integration/hub.js');       // starts loading now, in parallel; the first paint does not wait for it
   const bus = createBus({ strict: false }), time = createTime({ bus }); time.start();
   const bk = await createBackends({ win, bus }), identity = createIdentity({ ...bk.identityParts, bus }); bk.plug(identity); await identity.ready;
   if (bk.mode === 'firebase' && !identity.me()) { await signInScreen({ root: win.document.getElementById('app-root'), identity }); for (let i = 0; i < 100 && !identity.me(); i++) await new Promise((r) => setTimeout(r, 100)); }
+  await yieldToMain();               // let the page paint and take a tap between the setup steps (no long task)
   const store = createTodayStore(kv);
   await seedLayout(store, win);          // development only: ?widgets=training:L puts that widget first, at that size
   // One household on one store and one bus; every app's engine is made lazily by the hub, its rules listen here at the shell (apps closed or open).
   const todayKey = () => time.toZone(time.now()).date, nowMin = () => { const t = time.toZone(time.now()); return t.hour * 60 + t.minute; };
   const hhmm = () => { const t = time.toZone(time.now()); return String(t.hour).padStart(2, '0') + ':' + String(t.minute).padStart(2, '0'); };
   const real = bk.mode === 'firebase', mem = real ? (identity.household() || { members: [] }).members : [], ids = real ? (mem.length ? mem.map((m) => m.uid) : [identity.me().uid]) : undefined;
-  const hub = createHub({ bus, store: bk.dataStore, kv, ...(real ? { me: identity.me().uid, people: ids, names: Object.fromEntries(mem.map((m) => [m.uid, m.displayName])) } : {}), today: todayKey, nowMin, hhmm, now: () => time.now(), owns: owned });
-  if (bk.devSeed && !/[?&]seed=0/.test(win.location.search)) await seedHub(hub, { training: true });     // development only: made-up sample data, until the real store is wired
-  const link = (rel) => { const href = new URL(rel, siteRoot).href; if (!win.document.querySelector(`link[href="${href}"]`)) { const l = win.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; win.document.head.append(l); } };
-  const registry = createLazyRegistry(hub, { link, who: () => identity.me()?.displayName || 'You', call: bk.call });
-  const stopAuto = hub.start(); win.__hub = hub;
-  const check = () => hub.automations.checkNow().catch(() => {});            // time-based rules: each minute, when the page shows again, and at midnight
-  const tick = win.setInterval(check, 60000); win.document.addEventListener('visibilitychange', () => { if (!win.document.hidden) check(); }); check();
+  const hubP = hubMod.then(({ createHub }) => createHub({ bus, store: bk.dataStore, kv, ...(real ? { me: identity.me().uid, people: ids, names: Object.fromEntries(mem.map((m) => [m.uid, m.displayName])) } : {}), today: todayKey, nowMin, hhmm, now: () => time.now(), owns: owned }));
+  if (bk.devSeed && !/[?&]seed=0/.test(win.location.search)) await (await import('../features/integration/seed.js')).seedHub(await hubP, { training: true });     // development only: made-up sample data, until the real store is wired
+  const link = (rel) => { const href = new URL((win.__assets && win.__assets[rel]) || rel, siteRoot).href; if (!win.document.querySelector(`link[href="${href}"]`)) { const l = win.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; win.document.head.append(l); } };
+  const routerRef = { go: (...a) => router.go(...a), current: () => router.current(), on: (...a) => router.on(...a) };       // the router is made below; apps get it through this
+  const registry = createLazyRegistry(hubP, { router: routerRef, link, who: () => identity.me()?.displayName || 'You', call: bk.call });
+  let hub = null, stopAuto = () => {}, tick = 0;
+  hubP.then((h) => { hub = h; win.__hub = h; });
+  const check = () => (hub ? hub.automations.checkNow().catch(() => {}) : null);            // time-based rules: each minute, when the page shows again, and at midnight
+  const startRules = async () => {             // the rules listen at the shell, apps closed or open; they start after the first screen is drawn, not before
+    const h = await hubP; stopAuto = h.start();       // listening costs nothing; the first time-rule pass (it loads the apps' adapters) waits until the thread is idle
+    await idle(() => {}, 3000); tick = win.setInterval(check, 60000); win.document.addEventListener('visibilitychange', () => { if (!win.document.hidden) check(); }); check();
+  };
   let redraw = 0; for (const t of ['automation.ran', 'automation.undone']) bus.on(t, () => { clearTimeout(redraw); redraw = setTimeout(() => registry.refreshAll(), 120); });     // a card shows what a rule just did
   const { loc, win: hw } = browserHash(win);
   const router = createRouter({ table: ROUTES, landing: door.landing, loc, win: hw, closeSheet: () => sheetCount() > 0 && (closeTopSheet(), true), onRoute: (r) => bus.emit('route.changed', { door: door.id, screen: r.name }) });
   const app = createApp({ root: win.document.getElementById('app-root'), door, router, registry, owned, store, time, identity, doorUrl: (a) => { const p = doorPath(a); return p ? new URL(p, appRoot).href : null; } });
-  router.start(); await app.render();
+  await yieldToMain(); router.on((r) => registry.routed(r)); router.start(); await app.render(); win.setTimeout(() => startRules().catch(() => {}), 0);
   time.onDayChange(() => { check(); app.render(); });
   for (const t of ['profile.changed', 'household.changed']) bus.on(t, () => app.render());
   registerSw({ win, onUpdate: (apply) => { win.__applyUpdate = apply; win.dispatchEvent(new win.CustomEvent('hub:update-ready')); } });
-  win.__today = { app, router, store, kv, bus, hub, stop: () => { stopAuto(); win.clearInterval(tick); } };          // development hook for tools/test
+  win.__today = { app, router, store, kv, bus, get hub() { return hub; }, stop: () => { stopAuto(); win.clearInterval(tick); } };          // development hook for tools/test
   return { app, router, identity, time, bus, kv };
 }
 

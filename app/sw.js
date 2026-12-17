@@ -6,18 +6,20 @@
 //   update    a new VERSION installs beside the old worker and WAITS; the page shows "Update ready" and posts {type:'SKIP_WAITING'}; activate removes old caches.
 // Bump VERSION in the same commit as any change to a cached file (cache names are versioned: hub-app-<VERSION>).
 const VERSION = 'a1';
+const PRECACHE = null;       // tools/release/build.js writes the exact shell file list here (dist/app/sw.js); null = the dev tree: the list is found by reading the imports
 const SHELL_CACHE = 'hub-app-shell-' + VERSION, LAZY_CACHE = 'hub-app-lazy-' + VERSION, PREFIX = 'hub-app-';
 const ROOT = new URL('../', self.location.href);
 const url = (p) => new URL(p, ROOT).href;
 const ENTRIES = ['app/index.html', 'app/training/index.html', 'app/diet/index.html', 'app/todo/index.html', 'app/schedule/index.html', 'app/grocery/index.html', 'app/budget/index.html', 'app/chores/index.html', 'app/skin/index.html', 'app/pledge/index.html',
-  'doors/boot.js', 'design/kit/index.css', 'design/kit/icons.svg', 'features/today/today.css'];
+  'doors/boot.js', 'features/integration/hub.js', 'features/today/today.js', 'design/kit/index.css', 'design/kit/icons.svg', 'features/today/today.css'];       // hub.js and today.js are import()ed by the boot (loaded in parallel with the first paint), so they are part of the shell
 
 // "import x from './y.js'", "export … from './y.js'", "import './y.js'" (static, so the shell needs them); dynamic import('./y.js') is lazy
 const staticImports = (src) => [...src.matchAll(/(?:^|[;\n}])\s*(?:import|export)\s*(?:[^'"()]*?\bfrom\s*)?['"]([^'"]+)['"]/g)].map((m) => m[1]).filter((s) => /^\.{1,2}\//.test(s));
 const cssLinks = (html) => [...html.matchAll(/<link[^>]+rel=["']stylesheet["'][^>]*href=["']([^"']+)["']/g)].map((m) => m[1]).filter((h) => !/^https?:/.test(h));
 
 async function shellFiles(fetchFn) {
-  const seen = new Set(), got = new Map(), queue = ENTRIES.map(url);
+  const seen = new Set(), got = new Map(), queue = (PRECACHE || ENTRIES).map(url);
+  if (PRECACHE) { for (const u of queue) { const res = await fetchFn(u, { cache: 'reload' }); if (!res.ok) throw new Error('shell file missing: ' + u); got.set(u, res); } return got; }
   while (queue.length) {
     const u = queue.shift(); if (seen.has(u)) continue; seen.add(u);
     const res = await fetchFn(u, { cache: 'reload' }); if (!res.ok) throw new Error('shell file missing: ' + u);

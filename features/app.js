@@ -4,7 +4,6 @@ import { shellHTML, APPS } from './chrome.js';
 import { paintSkies } from './today/sky.js';
 import { appsView, searchView, settingsView, landingView } from './views.js';
 import { widgetHTML } from './today/frames.js';
-import { createToday } from './today/today.js';
 import { quickDest, DESTS } from './today/quick.js';
 import { toast } from '../core/ui/toast.js';
 import { openSheet, sheetCount } from '../core/ui/sheet.js';
@@ -13,14 +12,15 @@ import { escapeHTML as esc } from '../core/widgets/frame.js';
 import { placeToast } from './toast-place.js';
 
 export function createApp({ root, door, router, registry, owned, store, time, identity, doorUrl }) {
-  let busy = false, dirty = false, search = '', today = null;
+  let busy = false, dirty = false, search = '', today = null, todayP = null;
+  // Today's own behaviour (board, edit, swipe, sheets: ~45 KB) loads when Today is drawn or when one of its actions is needed; another door's landing screen does not carry it
+  const ensureToday = () => todayP || (todayP = import('./today/today.js').then(({ createToday }) => (today = createToday({ store, registry, owned, time, identity, notify, render: () => render() }))));
   // a toast waits until a sheet that is closing has left the screen, so it never sits on top of the sheet's buttons
   const notify = (message, { undo = false } = {}) => {
-    const show = () => { toast({ message, action: undo ? { label: 'Undo', run: () => today.acts['lay.undo']() } : null }); placeToast(); };
+    const show = () => { toast({ message, action: undo ? { label: 'Undo', run: () => today && today.acts['lay.undo']() } : null }); placeToast(); };
     const t0 = performance.now(), wait = () => (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 700 ? requestAnimationFrame(wait) : show());
     wait();
   };
-  today = createToday({ store, registry, owned, time, identity, notify, render: () => render() });
   const nameOf = () => identity.me()?.displayName || 'there';
 
   async function render() {
@@ -34,7 +34,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     const base = { route: name, app: name === 'today' || ['apps', 'search', 'settings'].includes(name) ? 'today' : name, title: router.current()?.title || 'Today', owned, name: nameOf(), big: false, panelOn: true };
     let v = null, html;
     if (name === 'today') {
-      v = await today.view();
+      v = await (await ensureToday()).view();
       html = shellHTML({ ...base, ...v.tools, main: v.main, sky: v.sky, panel: v.panel, paged: v.paged, phoneEditBar: v.phoneEditBar, edit: v.tools.edit });
     } else {
       const partner = identity.partner()?.displayName || '';
@@ -46,7 +46,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     root.innerHTML = html;
     document.title = (name === 'today' ? 'Today' : base.title) + ' · Home Hub';
     if (v) await today.after(root, v.ctx);
-    else if (registry.get(name)) await import('./today/frames.js').then(({ fillBodies }) => fillBodies(root, [{ id: 'landing-' + name, type: name, size: 'L' }], { registry, owned, edit: false }));
+    else if (registry.get(name)) import('./today/frames.js').then(({ fillBodies }) => fillBodies(root, [{ id: 'landing-' + name, type: name, size: 'L' }], { registry, owned, edit: false })).catch(() => {});
     paintSkies(root);
     const c2 = root.querySelector('.content'); if (c2 && !(v && v.paged) && scroll) c2.scrollTop = scroll;
     if (keep) { try { root.querySelector(`[data-act="${CSS.escape(keep)}"]`)?.focus({ preventScroll: true }); } catch {} }
@@ -74,19 +74,26 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   }
 
   // ----- clicks -----
+  // A tap is answered by the kit's pressed state (core/ui/press.js, on pointer down). The work itself runs one frame later, so the press is painted first.
   root.addEventListener('click', (e) => {
     const a = e.target.closest('[data-act]'); if (!a) return;
     const [k, v] = a.dataset.act.split('|'); const link = a.tagName === 'A';
-    if (k === 'nav') { if (link) e.preventDefault(); router.go(v); }
-    else if (k === 'open') { if (link) e.preventDefault(); const d = doorUrl(v); if (door.id === 'today' || !d) router.go(v); else location.href = d; }
-    else if (k === 'you.edit') { router.go('today'); setTimeout(() => today.acts['lay.edit'](), 0); }
+    if (link && (k === 'nav' || k === 'open' || (today && today.acts[k]))) e.preventDefault();
+    deferWork(() => act(k, v, a, link));
+  });
+  const deferWork = (fn) => requestAnimationFrame(() => setTimeout(fn, 0));
+  function act(k, v, a, link) {
+    if (k === 'nav') router.go(v);
+    else if (k === 'open') { const d = doorUrl(v); if (door.id === 'today' || !d) router.go(v); else location.href = d; }
+    else if (k === 'you.edit') { router.go('today'); ensureToday().then((t) => setTimeout(() => t.acts['lay.edit'](), 0)); }
     else if (k === 'paywall') paywall(v);
     else if (k === 'quick.open') quickSheet();
     else if (k === 'search.try') { search = v; render().then(() => { const i = root.querySelector('#search-q'); i?.focus(); i?.setSelectionRange(v.length, v.length); }); }
     else if (k === 'retry' || k === 'get') { if (k === 'get') paywall(v); }
     else if (k === 'settings.todo') notify('Comes with Settings in a later build');
-    else if (today.acts[k]) { if (link) e.preventDefault(); today.acts[k](v, a); }
-  });
+    else if (today) { if (today.acts[k]) today.acts[k](v, a); }
+    else if (!link) ensureToday().then((t) => t.acts[k] && t.acts[k](v, a));       // an action of Today's (sheets, edit, gallery) clicked before Today's code was needed: load it, then run it
+  }
   root.addEventListener('input', (e) => { if (e.target.id === 'search-q') { search = e.target.value; const pos = e.target.selectionStart; render().then(() => { const i = root.querySelector('#search-q'); i?.focus(); i?.setSelectionRange(pos, pos); }); } });
 
   // the top bar takes the title and the tools once the page has scrolled (long scroll, laptop board, Apps, Settings); the bottom tabs lose their labels while scrolling down
@@ -99,11 +106,11 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     c.dataset.last = y;
   }, true);
   document.addEventListener('keydown', (e) => {                                         // Ctrl / Cmd + Z undoes a layout change in edit mode
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && today.state.edit && !sheetCount() && !e.target.closest?.('input,textarea')) { e.preventDefault(); today.acts[e.shiftKey ? 'lay.redo' : 'lay.undo'](); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && today && today.state.edit && !sheetCount() && !e.target.closest?.('input,textarea')) { e.preventDefault(); today.acts[e.shiftKey ? 'lay.redo' : 'lay.undo'](); }
   });
   const rerender = () => render();
-  router.on(() => { today.state.page = 0; rerender(); });
+  router.on(() => { if (today) today.state.page = 0; rerender(); });
   const mo = new MutationObserver(() => rerender()); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-text-size', 'data-look', 'data-size'] });
   let w = window.innerWidth; window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - w) > 0) { w = window.innerWidth; rerender(); } });
-  return { render, today, notify, destroy() { mo.disconnect(); today.destroy(); } };
+  return { render, get today() { return today; }, ensureToday, notify, destroy() { mo.disconnect(); today && today.destroy(); } };
 }
