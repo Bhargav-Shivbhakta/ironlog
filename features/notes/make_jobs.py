@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Writes tools/test/jobs/notes-{s,m,l,wide,tall}.json: the Notes core jobs (design/widgets/notes.html job table, 19 jobs), real clicks and tap counts.
+Run (from the repo root): python3 features/notes/make_jobs.py
+Check: node tools/test/training-taps.js tools/test/jobs/notes-l.json --page "features/notes/dev.html?widgets=notes:L" --widths 390,820,1440
+Typing and the Return key are not counted as taps (the tool's rule); focusing the field is not counted either."""
+import json, os
+W = '.widget[data-type="notes"] '
+def c(sel, setup=False): return {"click": sel, **({"setup": True} if setup else {})}
+def job(name, taps, daily, *steps): return {"name": name, "taps": taps, "daily": daily, "steps": list(steps)}
+tail = [{"toast": True}]
+ITEM = lambda: c(W + '.wl:not(.done) [data-act^="nt.item|"]')
+def common(s):
+    J = [job(f"{s}: tick an item", 1, True, c(W + '.wl:not(.done) [data-act^="nt.tick|"]'), {"expect": ".toast:has-text(\"Ticked\")"}, *tail),
+         job(f"{s}: undo a tick from the toast", 2, True, c(W + '.wl:not(.done) [data-act^="nt.tick|"]'), c('.toast [data-act="undo"]'), {"expect": "Undone"})]
+    return J
+L = common('L') + [
+  job("L: jot a note (note chip, type, Return)", 1, True, c(W + '.chip:has-text("Ideas"):not(:has-text("Gift"))'), {"type": [W + '[data-key^="jot-"]', "Call the plumber\n"]}, {"expect": "Added"}, *tail),
+  job("L: start a checklist (type [ ] name, Return)", 0, True, {"type": [W + '[data-key^="jot-"]', "[ ] Camping trip\n"]}, {"expect": "New checklist"}, *tail),
+  job("L: open another list (chip)", 1, True, c(W + '.chip:has-text("Gift ideas")'), {"expect": 'input[placeholder^="Add to Gift ideas"]'}),
+  job("L: add an item (type, Return)", 0, True, {"type": [W + '[data-key^="jot-"]', "Sun hat\n"]}, {"expect": "Added"}, *tail),
+  job("L: clear ticked", 1, True, c(W + '[data-act^="nt.clear|"]'), {"expect": "Cleared"}, *tail),
+  job("L: untick all (item, Untick all)", 2, False, ITEM(), c('.sheet [data-act^="nt.untick|"]'), {"expect": "Unticked everything"}, *tail),
+  job("L: edit an item's text (item, type)", 1, True, ITEM(), {"type": ['.sheet [data-in^="nt.item|"]', " SPF50"]}, {"expect": "SPF50"}),
+  job("L: delete an item, with Undo (item, delete)", 2, True, ITEM(), c('.sheet [data-act^="nt.idel|"]'), {"expect": "Deleted"}, *tail),
+  job("L: indent an item (item, Indent)", 2, False, c(W + '.wl:not(.done) [data-act^="nt.item|"]:has-text("Sunscreen")'), c('.sheet [data-act^="nt.indent|"]'), {"expect": "Made a sub-item"}, *tail),
+  job("L: move an item later (item, Move later)", 2, False, ITEM(), c('.sheet [data-act^="nt.move|"][data-act$="|1"]'), {"expect": "Moved down"}, *tail),
+  job("L: give an item to a person (item, Sam)", 2, False, ITEM(), c('.sheet [data-act^="nt.whoset|"]:has-text("Sam")'), {"expect": "is for"}, *tail),
+  job("L: make a list private (item, Only me)", 2, False, ITEM(), c('.sheet [data-act^="nt.shareset|"][data-act$="|me"]'), {"expect": "Now only you"}, *tail),
+  job("L: set a due date and a reminder (item, Tomorrow, 9:00 on the day)", 3, False, ITEM(), c('.sheet [data-act^="nt.due|"]:has-text("Tomorrow")'), c('.sheet [data-act^="nt.rem|"]:has-text("on the day")'), {"expect": "Reminder at 9:00"}, *tail),
+  job("L: rename a list (item, type in the title)", 1, False, ITEM(), {"fill": ['.sheet [data-in^="nt.title|"]', "Trip packing"]}, {"expect": "Trip packing"}),
+  job("L: write a rich note (note chip, open it)", 2, False, c(W + '.chip:has-text("Ideas"):not(:has-text("Gift"))'), c(W + '.nw-note'), {"expect": ".sheet .nt-tools"}),
+  job("L: archive a list (item, Archive)", 2, False, ITEM(), c('.sheet [data-act^="nt.archive|"]'), {"expect": "Archived"}, *tail),
+  job("L: delete a list, with Undo (item, Delete)", 2, False, ITEM(), c('.sheet [data-act^="nt.del|"]'), {"expect": "deleted"}, *tail),
+  job("L: restore a deleted list (search, Deleted, Restore)", 3, False, c(W + '[data-act="nt.search"]'), c('.sheet [data-act="nt.tab|deleted"]'), c('.sheet [data-act^="nt.restore|"]'), {"expect": "is back"}, *tail),
+  job("L: start from a starter (plus, Use)", 2, False, c(W + '.nw-new'), c('.sheet [data-act^="nt.tpl|s|"]'), {"expect": "New checklist"}, *tail),
+  job("L: make a task from the list (Make a task)", 1, True, c(W + '[data-act^="nt.task|"]'), {"expect": "Made a task"}, *tail),
+  job("L: search notes, lists and tasks (search, type)", 1, True, c(W + '[data-act="nt.search"]'), {"type": ['.sheet [data-in="nt.q"]', "pasta"]}, {"expect": ".sheet .row:has-text(\"Ideas\")"}),
+  job("L: add a tag (item, type, Return)", 1, False, ITEM(), {"type": ['.sheet [data-form^="nt.tag|"] input', "travel\n"]}, {"expect": "Tagged"}, *tail),
+  job("L: open the lock sheet (more, Locked notes)", 2, False, c(W + '[data-act="nt.menu|more|L"]'), c('.menu [data-act="nt.sheet|lock|"]'), {"expect": "Lock notes"}),
+  job("L: open settings and automations (more, Notes settings)", 2, False, c(W + '[data-act="nt.menu|more|L"]'), c('.menu [data-act="nt.settings"]'), {"expect": "Automations"}),
+]
+M = common('M') + [job("M: add to the list (plus button)", 1, True, c(W + '[data-act^="nt.add|"]'), {"expect": ".sheet [data-key=\"add\"]"}), job("M: see what is left (no tap)", 0, True, {"expect": "left"})]
+S = [job("S: see the list and what is left (no tap)", 0, True, {"expect": "left"}), job("S: tick the first item", 1, True, c(W + '.wl:not(.done) [data-act^="nt.tick|"]'), {"expect": ".toast:has-text(\"Ticked\")"}, *tail), job("S: open the list (title)", 1, True, c(W + '.nw-title'), {"expect": ".sheet"})]
+Tl = common('Tall') + [job("Tall: see the other lists (no tap)", 0, True, {"expect": "Other lists"}), job("Tall: open another list (its name)", 1, True, c(W + '.nw-orow .nw-title'), {"expect": ".sheet"})]
+Wd = common('Wide') + [job("Wide: see the other lists (no tap)", 0, True, {"expect": "Other lists"}), job("Wide: See all", 1, True, c(W + '[data-act="nt.all"]'), {"expect": '.sheet input[placeholder^="Search notes"]'}), job("Wide: add an item (type, Return)", 0, True, {"type": [W + '[data-key^="jot-"]', "Sun hat\n"]}, {"expect": "Added"}, *tail)]
+d = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'test', 'jobs')
+out = {'notes-s': S, 'notes-m': M, 'notes-l': L, 'notes-wide': Wd, 'notes-tall': Tl}
+for n, j in out.items(): json.dump(j, open(os.path.join(d, n + '.json'), 'w'), indent=1)
+print('jobs written:', {n: len(j) for n, j in out.items()})

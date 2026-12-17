@@ -1,0 +1,57 @@
+[
+ {
+  "name": "M: tick an item",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.tick|\"]"
+   },
+   {
+    "expect": ".toast:has-text(\"Ticked\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: undo a tick from the toast",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.tick|\"]"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "M: add to the list (plus button)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] [data-act^=\"nt.add|\"]"
+   },
+   {
+    "expect": ".sheet [data-key=\"add\"]"
+   }
+  ]
+ },
+ {
+  "name": "M: see what is left (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "left"
+   }
+  ]
+ }
+]

@@ -1,0 +1,30 @@
+// The dev build of the Notes engine: the memory store, made-up people and lists, made-up ports and a pretend server. Real data uses the real store (register.js).
+import { createStore } from '../../data/store/store.js';
+import { createMemoryServer, createMemoryBackend } from '../../data/store/memory-backend.js';
+import { createNotes } from '../../engines/notes/index.js';
+import { addDays } from '../../engines/notes/dates.js';
+import { PEOPLE, LISTS, longen, manyItems } from './sample.js';
+
+export async function createDevNotes({ bus, today, nowMin, long = false, many = false, empty = false, keys = null }) {
+  const server = createMemoryServer({}), backend = createMemoryBackend({ server }); let n = 0;
+  const store = createStore({ backend, bus, ids: () => 'dev' + ++n + Math.random().toString(36).slice(2, 5) });
+  store.plug({ session: () => ({ uid: 'alex', hid: 'home' }), permit: () => false });
+  const k = keys || {}, call = async (name, p) => { await new Promise((r) => setTimeout(r, 30));
+    if (name === 'aiRun' && k.ai) return { source: 'ai', result: p.task === 'notes.readImage' ? { kind: 'list', title: 'From a photo', items: [{ t: 'Eggs' }, { t: 'Rice' }, { t: 'Tea' }], confidence: 0.9 } : { assign: [] } };
+    if (name === 'adapters.storage.upload' && k.storage) return { path: 'files/' + (p.name || 'f') }; if (name === 'adapters.storage.get' && k.storage) return { url: 'about:blank' }; if (name === 'push.schedule' && k.push) return { scheduled: p.reminders.length };
+    const e = new Error('off'); e.code = 'feature.off'; throw e; };
+  const ports = { todo: { add: async ({ title }) => ({ id: 'task-' + title, undo: async () => {} }) }, grocery: { stockIn: async (lines) => ({ undo: async () => { void lines; } }) }, schedule: { addBlock: async () => ({ undo: async () => {} }) }, diet: { recipeLines: async () => ['Rice', 'Chicken thighs', 'Spinach'] } };
+  const engine = createNotes({ store, bus, today, nowMin, nowMs: () => Date.parse(today() + 'T09:40:00Z'), me: 'alex', people: () => PEOPLE, ports, call, tz: 'UTC', iter: 1000, enabled: {} });
+  await engine.load(); engine.store = store;
+  if (!empty) {
+    for (const [i, [title0, kind, o]] of LISTS.entries()) {
+      const title = long ? longen(title0, i) : title0, items = many && i === 0 ? manyItems(many > 1 ? many : 120).map(([t]) => ({ t })) : (o.items || []).map(([t, d, p, a]) => ({ t: long ? longen(t, i) : t, done: !!d, parent: p != null ? p : null, a }));
+      const r = await engine.newList({ title, type: kind === 'note' ? 'note' : 'list', html: o.html, space: o.space, shopping: o.shopping, items: items.map((x) => ({ t: x.t })), due: o.due != null ? addDays(today(), o.due) : null, remind: o.remind, color: o.color, tags: o.tags, reset: o.reset }), id = r.ids.find((x) => engine.headOf(x));
+      const its = engine.itemsOf(id); for (const [j, x] of items.entries()) { if (x.parent != null && its[x.parent]) await engine.indent(id, its[j].id); if (x.a && o.space !== 'me') await engine.assign(id, its[j].id, x.a); }
+      for (const [j, x] of items.entries()) if (x.done) await engine.tick(id, engine.itemsOf(id)[j].id);
+      if (o.pin) await engine.setPin(id, true); if (o.archived) await engine.archive(id, true); if (o.deleted) await engine.remove(id);
+    }
+    const first = engine.ordered('edit')[0]; if (first && !long) void first;
+  }
+  return { engine, store, call, server };
+}

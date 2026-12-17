@@ -1,0 +1,41 @@
+[
+ {
+  "name": "S: see the list and what is left (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "left"
+   }
+  ]
+ },
+ {
+  "name": "S: tick the first item",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.tick|\"]"
+   },
+   {
+    "expect": ".toast:has-text(\"Ticked\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "S: open the list (title)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .nw-title"
+   },
+   {
+    "expect": ".sheet"
+   }
+  ]
+ }
+]

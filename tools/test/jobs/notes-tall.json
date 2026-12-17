@@ -1,0 +1,57 @@
+[
+ {
+  "name": "Tall: tick an item",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.tick|\"]"
+   },
+   {
+    "expect": ".toast:has-text(\"Ticked\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: undo a tick from the toast",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.tick|\"]"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Tall: see the other lists (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Other lists"
+   }
+  ]
+ },
+ {
+  "name": "Tall: open another list (its name)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .nw-orow .nw-title"
+   },
+   {
+    "expect": ".sheet"
+   }
+  ]
+ }
+]

@@ -1,0 +1,481 @@
+[
+ {
+  "name": "L: tick an item",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.tick|\"]"
+   },
+   {
+    "expect": ".toast:has-text(\"Ticked\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: undo a tick from the toast",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.tick|\"]"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "L: jot a note (note chip, type, Return)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .chip:has-text(\"Ideas\"):not(:has-text(\"Gift\"))"
+   },
+   {
+    "type": [
+     ".widget[data-type=\"notes\"] [data-key^=\"jot-\"]",
+     "Call the plumber\n"
+    ]
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: start a checklist (type [ ] name, Return)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     ".widget[data-type=\"notes\"] [data-key^=\"jot-\"]",
+     "[ ] Camping trip\n"
+    ]
+   },
+   {
+    "expect": "New checklist"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: open another list (chip)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .chip:has-text(\"Gift ideas\")"
+   },
+   {
+    "expect": "input[placeholder^=\"Add to Gift ideas\"]"
+   }
+  ]
+ },
+ {
+  "name": "L: add an item (type, Return)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     ".widget[data-type=\"notes\"] [data-key^=\"jot-\"]",
+     "Sun hat\n"
+    ]
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: clear ticked",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] [data-act^=\"nt.clear|\"]"
+   },
+   {
+    "expect": "Cleared"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: untick all (item, Untick all)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.item|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"nt.untick|\"]"
+   },
+   {
+    "expect": "Unticked everything"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: edit an item's text (item, type)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.item|\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-in^=\"nt.item|\"]",
+     " SPF50"
+    ]
+   },
+   {
+    "expect": "SPF50"
+   }
+  ]
+ },
+ {
+  "name": "L: delete an item, with Undo (item, delete)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.item|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"nt.idel|\"]"
+   },
+   {
+    "expect": "Deleted"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: indent an item (item, Indent)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.item|\"]:has-text(\"Sunscreen\")"
+   },
+   {
+    "click": ".sheet [data-act^=\"nt.indent|\"]"
+   },
+   {
+    "expect": "Made a sub-item"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: move an item later (item, Move later)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.item|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"nt.move|\"][data-act$=\"|1\"]"
+   },
+   {
+    "expect": "Moved down"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: give an item to a person (item, Sam)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.item|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"nt.whoset|\"]:has-text(\"Sam\")"
+   },
+   {
+    "expect": "is for"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: make a list private (item, Only me)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.item|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"nt.shareset|\"][data-act$=\"|me\"]"
+   },
+   {
+    "expect": "Now only you"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: set a due date and a reminder (item, Tomorrow, 9:00 on the day)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.item|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"nt.due|\"]:has-text(\"Tomorrow\")"
+   },
+   {
+    "click": ".sheet [data-act^=\"nt.rem|\"]:has-text(\"on the day\")"
+   },
+   {
+    "expect": "Reminder at 9:00"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: rename a list (item, type in the title)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.item|\"]"
+   },
+   {
+    "fill": [
+     ".sheet [data-in^=\"nt.title|\"]",
+     "Trip packing"
+    ]
+   },
+   {
+    "expect": "Trip packing"
+   }
+  ]
+ },
+ {
+  "name": "L: write a rich note (note chip, open it)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .chip:has-text(\"Ideas\"):not(:has-text(\"Gift\"))"
+   },
+   {
+    "click": ".widget[data-type=\"notes\"] .nw-note"
+   },
+   {
+    "expect": ".sheet .nt-tools"
+   }
+  ]
+ },
+ {
+  "name": "L: archive a list (item, Archive)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.item|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"nt.archive|\"]"
+   },
+   {
+    "expect": "Archived"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: delete a list, with Undo (item, Delete)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.item|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"nt.del|\"]"
+   },
+   {
+    "expect": "deleted"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: restore a deleted list (search, Deleted, Restore)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] [data-act=\"nt.search\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"nt.tab|deleted\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"nt.restore|\"]"
+   },
+   {
+    "expect": "is back"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: start from a starter (plus, Use)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .nw-new"
+   },
+   {
+    "click": ".sheet [data-act^=\"nt.tpl|s|\"]"
+   },
+   {
+    "expect": "New checklist"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: make a task from the list (Make a task)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] [data-act^=\"nt.task|\"]"
+   },
+   {
+    "expect": "Made a task"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: search notes, lists and tasks (search, type)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] [data-act=\"nt.search\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-in=\"nt.q\"]",
+     "pasta"
+    ]
+   },
+   {
+    "expect": ".sheet .row:has-text(\"Ideas\")"
+   }
+  ]
+ },
+ {
+  "name": "L: add a tag (item, type, Return)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.item|\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-form^=\"nt.tag|\"] input",
+     "travel\n"
+    ]
+   },
+   {
+    "expect": "Tagged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: open the lock sheet (more, Locked notes)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] [data-act=\"nt.menu|more|L\"]"
+   },
+   {
+    "click": ".menu [data-act=\"nt.sheet|lock|\"]"
+   },
+   {
+    "expect": "Lock notes"
+   }
+  ]
+ },
+ {
+  "name": "L: open settings and automations (more, Notes settings)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] [data-act=\"nt.menu|more|L\"]"
+   },
+   {
+    "click": ".menu [data-act=\"nt.settings\"]"
+   },
+   {
+    "expect": "Automations"
+   }
+  ]
+ }
+]

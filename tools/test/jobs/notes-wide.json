@@ -1,0 +1,76 @@
+[
+ {
+  "name": "Wide: tick an item",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.tick|\"]"
+   },
+   {
+    "expect": ".toast:has-text(\"Ticked\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Wide: undo a tick from the toast",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .wl:not(.done) [data-act^=\"nt.tick|\"]"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Wide: see the other lists (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Other lists"
+   }
+  ]
+ },
+ {
+  "name": "Wide: See all",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] [data-act=\"nt.all\"]"
+   },
+   {
+    "expect": ".sheet input[placeholder^=\"Search notes\"]"
+   }
+  ]
+ },
+ {
+  "name": "Wide: add an item (type, Return)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     ".widget[data-type=\"notes\"] [data-key^=\"jot-\"]",
+     "Sun hat\n"
+    ]
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]
