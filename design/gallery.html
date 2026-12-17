@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Hub widgets</title>
+<meta name="claude:search" content="A gallery of the sixteen redesigned Home Hub widgets, each a working mockup with its sizes and sheets in three themes. Pick a widget from the list to open it in the viewer and try every job with real taps.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#111214);--ink:light-dark(#16171a,#eceae6);--mut:light-dark(#5a5d64,#a3a6ad);--line:light-dark(#dedbd3,#2a2c30);--card:light-dark(#fff,#1b1c1f);--acc:light-dark(#1c65e0,#5b9bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;display:grid;grid-template-columns:280px minmax(0,1fr)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+nav{border-right:1px solid var(--line);overflow:auto;padding:20px 12px 24px}
+h1{font-size:24px;line-height:1.1;margin:0 8px 4px}p.sub{margin:0 8px 16px;color:var(--mut);font-size:14px}
+nav a{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 10px;border-radius:12px;color:inherit;text-decoration:none}
+nav a:hover{background:var(--card)}nav a[aria-current=page]{background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}.nm{font-weight:600}.jb{margin-left:auto;font-size:13px;color:var(--mut);white-space:nowrap}
+main{position:relative}iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
+@media (max-width:760px){body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:10px}nav h1,nav p{display:none}nav a{flex:none}.jb{display:none}}
+</style></head><body>
+<nav id="nav"><h1>Home Hub widgets</h1><p class="sub">16 widgets, each doing all its app's core jobs. Every one passed an independent review. Sample data only.</p></nav>
+<main><iframe id="v" title="Widget mockup"></iframe></main>
+<script>
+{
+const W=[["training","Training","#5DB800",22],["diet","Diet","#FF8D28",21],["cook","Cook together","#E06900",9],["water","Water","#00C0E8",10],["todo","To-Do","#FF383C",18],["upnext","Up next","#0088FF",5],["schedule","Schedule","#6155F5",16],["calendar","Calendar","#6155F5",18],["chores","Chores","#CB30E0",11],["grocery","Grocery","#34C759",13],["budget","Budget","#A98800",14],["skin","Skin","#F2389A",16],["pledge","Pledge","#00C8B3",8],["notes","Notes and lists","#0088FF",19],["photos","Photos","#0088FF",9],["clock","Clock","#00C0E8",13]];
+const nav=document.getElementById('nav'),v=document.getElementById('v');
+nav.insertAdjacentHTML('beforeend',W.map(([k,n,c,j])=>`<a href="#${k}" data-k="${k}"><span class="dot" style="background:${c}"></span><span class="nm">${n}</span><span class="jb">${j} jobs</span></a>`).join(''));
+const show=()=>{const k=(location.hash.slice(1))||'training';const ok=W.some(w=>w[0]===k)?k:'training';v.src='widgets/'+ok+'.html';nav.querySelectorAll('a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.k===ok)&&a.setAttribute('aria-current','page'))};
+addEventListener('hashchange',show);show();
+}
+</script></body></html>

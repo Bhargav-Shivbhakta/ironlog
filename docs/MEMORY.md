@@ -85,3 +85,9 @@ Step 3 (Design). Every agent stopped; everything committed. To resume, re-start 
 - Then: one page that gathers all widgets for the CEO; integrate widgets into today-mockup.html; Step 3 remaining: onboarding mockup (theme pick), push-reminder design.
 - Sources and test scripts saved in tools/design/widget-src/. Coverage page: docs/design-system/widget-coverage.html.
 - Open CEO questions: prices per app/bundle, Firebase console steps, Diet Habits tab contents, F-3 simplifications in today.md, Almanac Edit button.
+
+## Resumed 2026-12-16 (efficiency plan)
+- All 16 widget mockups ship-ready (lean reviews done); gallery: design/gallery.html (artifact "Home Hub widgets").
+- ui-check.js is the one check command; polish goes to docs/design-system/polish-backlog.md.
+- Automation map (docs/architecture/17-automations*.md, 46 automations) and feature placements verified; home map leaves 5 unhomed (appearance rows, waiting on CEO glass decision).
+- Running: new design lead (buttons + paged phone Today). Waiting on CEO: glass setting, 11 keep/drop calls, own-key-in-unbought-apps, Schedule wide day-header behaviour.
