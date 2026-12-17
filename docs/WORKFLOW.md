@@ -56,3 +56,16 @@ Order still to do: Schedule → Chores → Grocery → Budget → Skin → Calen
 `tools/test/` serves the repo at `http://hub.test/` inside Playwright, with Firebase, Chart.js and Lucide replaced by
 small stand-ins, so every page runs offline, signed in as a test user with an empty database. See
 [tools/test/README.md](../tools/test/README.md).
+
+## Build method: fast, reuse what we have, no corners cut (CEO, 2026-12-16)
+
+1. **Mockups become the real UI.** The 16 widget pages and the Today mockup are working HTML, CSS and JS. Their components are lifted into the shared kit (`ui/`), split into small files, and wired to the engines; sample data is swapped for real data. Nothing is redrawn from scratch.
+2. **Old logic is ported, not rewritten.** The maths and rules already in the repo (`assets/*-core.js`, Training's programme and progression code, Diet's calories and macros, repeat rules, chores) move into the engines. **Golden tests** run the old function and the new one on the same inputs and must give the same answer, unless a decision changed it.
+3. **Tests first, from what already exists.** Each engine's API (docs/architecture) gets its tests before the code. The real-click job scripts the reviewers wrote for every widget, and `ui-check.js`, become acceptance tests in CI.
+4. **The feature home map is the checklist.** Every feature ID must have a passing test or check before its app ships (P-1).
+5. **One thin slice first.** Core, then Training end to end (data, engine, widget, app, sharing, offline), to prove the pipeline. Then the other apps run 3 or 4 at a time.
+6. **CI on every push.** Unit tests, golden tests, `ui-check.js`, real-click jobs, and the Firestore rules tests in the emulator (GitHub's runners can download it, which closes T-115).
+7. **Review the change, not the file.** Gates run automatically; reviewers read the diff and the failing checks only.
+8. **Context packs.** Each task gets a short brief that lists exactly the docs and sections to read, so no agent reads the whole repo. Files stay at 400 lines or fewer.
+9. **Models and pacing** as in TEAM.md "Efficiency rules": Sonnet builds, Opus reviews, Haiku runs checks; 3 or 4 agents at a time.
+10. **Decisions batched.** Questions for the CEO are collected and asked together at the end of each wave, so no one waits.
