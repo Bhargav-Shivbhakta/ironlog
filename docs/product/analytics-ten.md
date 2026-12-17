@@ -25,7 +25,7 @@ Common faults, in order of harm: (1) no sentence, so the person must interpret; 
 
 1. **Question first.** Every card starts from a question a person would say out loud ("Am I getting stronger?"). No question, no card.
 2. **One finding is the headline.** One plain sentence, written by rules, with the number inside it. The chart is the proof, not the message.
-3. **One chart per card.** Chosen by the dataviz method (form follows the job): change over time = line; compare amounts = bars; single number = a number with a delta; a share = a bar, not a pie. Never dual axis (two measures = two small charts). Never a radar.
+3. **A chart only where words cannot explain.** The default visual is one number, a trend word with its size, a progress line toward a goal, or a short two-number comparison. When a chart is needed it follows the dataviz method (trend among noise = line with raw dots; two things = scatter). Never dual axis, never a radar, never a bar wall.
 4. **One action.** Each card ends in one button that changes something (move a day, raise a target, open the log). "View more" is not an action.
 5. **Honest uncertainty.** Every card states its basis ("from 6 sessions in 4 weeks"). Under the minimum data it says what is missing and shows no verdict. Trends show a band or the word "early", never a decimal place the data cannot carry. Round: kg to 0.5, kcal to 10, money to the unit, percentages to whole numbers.
 6. **No fake precision, no false cause.** Cross-app cards say "may be linked", show both series, and need minimum days (section 4). They never say "causes" or "because".
@@ -35,83 +35,75 @@ Common faults, in order of harm: (1) no sentence, so the person must interpret; 
 10. **Privacy by sharing level** (`sharing-model.md`). Insights are computed on the device or by the person's own account. A card never shows a partner's data unless a circle grant exists for that kind and level; a cross-app card needs grants for **every** input, else it shows only what is yours. Skin and Budget insights are never shared at all (sharing-model rows). Partner comparison shows streaks and counts only, never weights, money or photos. Copying a card out (share image) strips numbers until the person adds them.
 11. **Works offline, no library.** Own SVG, drawn from the engine's rows; the same rows feed the table view.
 
-## 3. Per app: the questions, the cards, what they replace
+## 3. Per app: the few insights that matter (rewritten after CEO feedback, 2026-12-17)
 
-Card format: **Question**, headline sentence (example, made up), chart form, data source, update, the one action. "Min data" is the least needed before a verdict. All cards update when the source record is saved (on the event bus) unless stated.
+CEO: "the insights I did not like; they should make sense, not just a bunch of bars." So every insight is built in this order, and a card that cannot fill all five is not built:
 
-### 3.1 Training (green)
+1. **Question** in plain words. 2. **Answer** as one sentence with the number. 3. **Reason** ("because you trained legs twice and slept 7 h or more"), taken from the person's own data, worded "may be linked" unless it is a plain count. 4. **Visual**, chosen by what words cannot say: a single number, a trend word (Up, Steady, Down) with its size, a progress line toward a goal, or a short two-number comparison. A chart is used only for shape that a sentence loses (a trend among noisy weigh-ins; a scatter of two things). **No bar walls, no radar, no doughnut.** 5. **One action.**
 
-CEO decision applied: **Weekly tonnage, Training split and the muscle radar merge into one chart with three views** (card T2). The 7-day muscle recovery bars stay as the "Recovery" view because they drive a decision.
+Cross-app numbers follow the CEO colour-by-source rule (DECISIONS, 2026-12-17): a number from another app wears that app's colour and icon, and the label is always written, so colour is never the only cue. Energy card decisions (same file) apply wherever energy appears: deficit first in plain words, no BMR or TDEE on screen, estimates labelled.
 
-| # | Question | Headline (example) | Chart | Data | Min data | Action |
+Update rule for all cards: recomputed when the source record saves (event bus), and once at app open; each shows its basis ("from 22 weigh-ins in 4 weeks") and an "Early" tag until it passes its minimum.
+
+### 3.1 Training (green): 4 insights
+
+| # | Question | Answer (example) | Reason (example) | Visual | Action | Min data |
 |---|---|---|---|---|---|---|
-| T1 | Am I getting stronger? | "Squat estimated max is up 7 kg in 8 weeks." | Line of estimated 1RM per week for the top exercise, with a faint line for the others in grey; the biggest mover is picked automatically (no Day and Exercise dropdowns; a chip row lets you switch) | `workouts` sets, `sets.js` e1RM, warm-ups excluded | 4 sessions of the lift across 3 weeks | "Add 2.5 kg next time" (accepts the progression engine's suggestion) |
-| T2 | Am I doing enough, and where? | "Volume is 12% above your 8-week average; legs are 20% of sets." | **One chart, three views** in a segmented control: **Week** (bars of weekly tonnage, last 8 weeks, current week as pace dashed), **Split** (horizontal bars of share of sets by muscle, last 30 days), **Muscles** (horizontal bars of 7-day volume per muscle with a target band; replaces the radar and the old recovery list). Same colour, same data, one table. | `muscles.js` weekly tonnage, split, 7-day volume | 2 weeks (Week), 8 sessions (Split), 1 week (Muscles) | "Add a back day" (offers the plan swap) or "Skip heavy legs today" |
-| T3 | Am I consistent? | "4 of 5 planned sessions this week; 17 of the last 20 weeks." | Dot strip: one dot per planned session, filled if done (replaces the adherence chart and the heatmap's role in the app) | `plan.js`, `workouts`, `streak.js` | 2 weeks | "Reschedule Thursday" (Schedule link) |
-| T4 | Am I recovering? | "Sleep was under 6 h before two of your last three heavy days." | See cross-app X1 | check-in readiness, sleep | see X1 | "Make today lighter" |
-| T5 | Is my body changing? | "Weight trend: 70.5 kg, down 0.3 kg a week." (sample) | 7-day trend line with the raw points as faint dots and a band; goal date as text, not a precision claim ("around March") | Diet engine weight, check-ins | 10 weigh-ins over 3 weeks | "Review calories" (opens Diet card D1) |
-| T6 | Is cardio enough? | "Cardio: 95 of 150 minutes this week." | Bar toward the weekly target (replaces two cardio charts) | `cardio.js` | 1 week | "Add a 20-minute walk" (Schedule block) |
+| T1 | Am I getting stronger? | "Yes. Your squat estimated max is up 7 kg in 8 weeks." | "You trained it twice a week and added weight in 5 of 7 weeks." | Big number (+7 kg), word "Up", 8-point line only for shape | "Add 2.5 kg next time" | 4 sessions of the lift over 3 weeks |
+| T2 | Am I training the right things? | "Back is behind: 40% of your usual this week. Legs are ahead." | "Two leg days, no pull day yet." | Two rows (this week vs your usual) for the muscles that are off; nothing for muscles that are fine. The CEO's merged tonnage, split and muscles chart (three views) stays one tap away under "Details" | "Add a back day" (plan swap) | 2 weeks |
+| T3 | Should I push or ease off today? | "Ease off today: legs worked yesterday and you slept 5.4 h." | Sleep (from Clock or Health, in Clock cyan) and last 48 h of volume (Training green) | One word (Go, Moderate, Ease off) with its two reasons as icon + number rows | "Swap to upper body" or "Start as planned" | 14 nights of sleep or check-ins; else the card says what it needs |
+| T4 | Am I on plan? | "17 of the 19 sessions planned so far; one missed this week." | "The missed one was Thursday, your usual weak day." | Progress line of pips (done, missed, to come: shape plus word) | "Reschedule the missed one" | 2 weeks |
 
-Replaced and removed: weekly tonnage, split, radar, muscle recovery list (all into T2); strength chart with two dropdowns (T1); adherence chart (T3); weight trend (T5); two cardio charts (T6). **Session length chart is dropped from the main screen** and lives behind "Show all" (nobody asked the question). Nothing is lost: every old series is a view or a table row (control-by-control proof is required at build, per the CEO rule).
+Dropped from the main screen (kept under Details and in the table view, nothing lost): ten old charts, the session-length chart, the adherence chart, two cardio charts. Cardio minutes become a sentence inside T4 ("95 of 150 cardio minutes").
 
-### 3.2 Diet and Water (orange)
+### 3.2 Diet and Water (orange): 5 insights
 
-One Diet insight set, used by the Diet app **and** Training's Diet tab (one engine, one render; kills the duplicate).
-
-| # | Question | Headline | Chart | Data | Min data | Action |
+| # | Question | Answer | Reason | Visual | Action | Min data |
 |---|---|---|---|---|---|---|
-| D1 | Is my weight going the way I want? | "Weight is trending down 0.3 kg a week; goal in about 10 weeks." | Trend line plus raw dots, goal as a thin line; **one** line is bold (the trend), dots grey | weigh-ins, goal | 10 weigh-ins over 3 weeks, else "Keep logging: 4 more weigh-ins" | "Keep calories at 2,100" or "Raise to 2,200" (applies the adaptive target) |
-| D2 | Am I eating about right? | "You hit your calorie range on 5 of 7 days." | Seven day-bars against a shaded target range; smoothed 7-day average as a line. Week, not raw daily alarm | diary | 4 logged days | "Log yesterday" if a gap exists |
-| D3 | Am I getting enough protein? | "Protein averaged 96 g against 120 g; short on 5 of 7 days." | One bar of the 7-day average against target, plus the 7 days as a mini strip | diary | 4 logged days | "Add a protein snack" (opens Grocery or recipe suggestions) |
-| D4 | Where do my calories go? | "Most calories come at dinner (42%)." | Single horizontal stacked bar by meal (not a pie, not three-line macros); macros as a table | diary meals | 5 days | "Move 100 kcal to lunch" (plan edit) |
-| D5 | Did I drink enough? | "Water on target 4 of 7 days." | Seven dots (filled = target hit) | water log | 3 days | "+250 ml" (logs it) |
-| D6 | What does my food do to my week? | See cross-app X2, X5 | | | | |
+| D1 | Am I on track today? (Energy card) | "On track: 711 kcal under today." Goal line: "Your goal is 500 to 750 under." | The sum in words: "1,650 at rest + 420 moving + 380 workouts = 2,450 used; 1,739 eaten." | The Energy card as decided: two bars on one scale, Energy used in three shades of Training green, Food eaten in Diet orange, the deficit as a dashed gap labelled with its number. Shown in Training and Diet | "Log dinner" | 1 logged meal; says "estimate" |
+| D2 | Is my diet working? | "Yes. Your weight trend is down about 0.2 kg a week." | "You ate 2,060 kcal a day on average and hit your range on 5 of 7 days." | Trend line over the noisy weigh-ins (the one chart that earns its place: it separates signal from noise), trend word "Down" | "Keep 2,100 kcal a day" | 10 weigh-ins over 3 weeks |
+| D3 | Will I reach my goal by June? | "Yes, likely: 68 kg around March." Range shown, never a single date ("between February and April") | "At the pace of the last 4 weeks." | Progress line: start, now, goal, with a lighter range segment | "Raise calories 100" or "Keep going" | 3 weeks of trend; "Early" until 6 weeks |
+| D4 | Am I eating enough protein? | "Short: 96 g a day against 120 g." | "Short on 5 of 7 days, mostly at lunch." | One number and a two-number comparison (you vs target) | "Add a protein snack" | 4 logged days |
+| D5 | Did I drink enough? | "Water was on target 4 of 6 days." | "The missed days were Wednesday and Saturday." | Seven pips (shape plus word) | "Add 250 ml" | 3 days |
 
-Removed: macro split doughnut, calorie, protein, water daily line charts (D2, D3, D5), water-by-time chart (moved to "Show all"), three-line weight chart (D1), 14-day net chart (inside D2 as the target band). Table view carries every number.
+Removed: macro doughnut, calorie and protein daily lines, water-by-time chart, the three-line weight chart (its three lines become D2 and D3), the 14-day net chart (replaced by D1). One engine feeds both the Diet app and Training's Diet tab.
 
-### 3.3 Budget (yellow)
+### 3.3 Budget (yellow): 4 insights
 
-| # | Question | Headline | Chart | Data | Min data | Action |
+| # | Question | Answer | Reason | Visual | Action | Min data |
 |---|---|---|---|---|---|---|
-| B1 | Am I on plan this month? | "You are 90 under your plan, with 12 days left." | **Pace chart**: cumulative spend line against the plan line across the month; the gap is labelled. Replaces the month bars | transactions, budget plan | 7 days into the month | "Move 40 from Eating out to Groceries" |
-| B2 | Where is the money going? | "Eating out is 31% of spend, 55 over its limit." | Horizontal bars per category with a limit tick; sorted by overspend; one accent colour, over-limit rows get the "Over" status chip (icon plus word) | transactions | 10 transactions | "Raise the limit" or "Set a weekly cap" |
-| B3 | Is this month normal? | "Spending is 6% above your 3-month average." | Last 6 full months as bars, this month as pace-adjusted, with the average line | transactions | 3 full months | None needed: ends with "Review subscriptions" if the cause is recurring |
-| B4 | What is coming up? | "Rent and two subscriptions (310) are due before payday." | A short dated list, not a chart | recurring, bills | 1 recurring item | "Mark paid" |
-| B5 | Are we saving what we planned? | "Savings are 2 months ahead of the goal." | Progress bar and date estimate in words ("around June") | goals | 2 months | "Add 50 this month" |
+| B1 | Am I on plan this month? | "You are 90 under plan, with 12 days left." | "Eating out is 55 over its limit; Groceries is 145 under." | Pace line (spend so far against plan so far); it is the one chart that answers "ahead or behind" | "Move 40 from Groceries to Eating out" | 7 days into the month |
+| B2 | Will I make rent and bills before payday? | "Yes. 310 of bills are due before payday; 540 is free." | Dated list | A short list, not a chart | "Mark paid" | 1 recurring item |
+| B3 | Is this month normal? | "6% above your 3-month usual; mostly eating out." | Category with the biggest change | One number and the word "Up" | "Review subscriptions" | 3 full months |
+| B4 | Am I saving what I planned? | "2 months ahead of the savings goal; around June." | Monthly amount | Progress line | "Add 50 this month" | 2 months |
 
-Money is never rounded to hide: amounts show exactly; only estimates (dates) are rounded. Budget cards are private to the person; household totals only inside a household space.
+### 3.4 Chores (purple): 3 insights
 
-### 3.4 Chores (purple)
-
-| # | Question | Headline | Chart | Data | Min data | Action |
+| # | Question | Answer | Reason | Visual | Action | Min data |
 |---|---|---|---|---|---|---|
-| C1 | Is the load fair? | "This month: you did 54% of the effort, your partner 46%." | One split bar, weighted by effort minutes | chore log | 2 weeks | "Swap two chores" (proposes a swap, partner confirms) |
-| C2 | What keeps slipping? | "Bathroom is late 3 weeks in a row." | Short ranked list of chores by days late, with a dot per week | chore log | 3 weeks | "Move it to Saturday" or "Do it now" |
-| C3 | Is the home on top of things? | "9 of 11 chores done this week." | Number and a 4-week small bar strip | chore log | 2 weeks | "Do the next one" |
-| C4 | Are chores crowding my week? | See cross-app X8 | | | | |
+| C1 | Is the load fair? | "This month: 54% you, 46% your partner, by effort." | Counts effort, not number of chores | One split line | "Swap two chores" (partner confirms) | 2 weeks |
+| C2 | What keeps slipping? | "Bathroom is late 3 weeks running." | "It falls on your leg day." (cross-app, if on) | One row | "Move it to Saturday" | 3 weeks |
+| C3 | Is the home on top of things? | "9 of 11 chores done this week." | Which two are open | Progress line | "Do the next one" | 2 weeks |
 
-### 3.5 Pledge (teal)
+### 3.5 Pledge (teal): 3 insights
 
-| # | Question | Headline | Chart | Data | Min data | Action |
+| # | Question | Answer | Reason | Visual | Action | Min data |
 |---|---|---|---|---|---|---|
-| P1 | How am I really doing? | "You kept this 21 of the last 28 days (75%)." | 28-day dot grid (a day = one dot) plus the rate as a number; streak shown small, never as the headline | check-ins | 7 days | "Check in today" |
-| P2 | Which days fail? | "Thursdays are your weak day: 1 of 6 kept." | Seven bars by weekday, weakest one labelled | check-ins | 4 weeks | "Add a reminder for Thursday" |
-| P3 | Is it getting easier? | "Your rate is 62% then 75% over two months." | Two-point comparison, not a line | check-ins | 8 weeks | "Raise the goal" (only if above 85%) |
+| P1 | How am I really doing? | "You kept it 21 of the last 28 days (75%)." | Longer view, never just a broken streak | Progress line of 28 pips | "Check in today" | 7 days |
+| P2 | Which day fails? | "Thursday: 1 of 6 kept." | "Thursdays are also your heaviest task day." (cross-app, if on) | One row | "Add a Thursday reminder" | 4 weeks |
+| P3 | Is it getting easier? | "75% now, 62% two months ago." | Two numbers | Two-number comparison | "Raise the goal" (only above 85%) | 8 weeks |
 
-### 3.6 Skin (pink)
+### 3.6 Skin (pink): 3 insights (private, never shared)
 
-Private. No card is ever shared; the clinician link (skin-ten) is a separate, chosen export.
-
-| # | Question | Headline | Chart | Data | Min data | Action |
+| # | Question | Answer | Reason | Visual | Action | Min data |
 |---|---|---|---|---|---|---|
-| S1 | Is my skin improving? | "Your score is better in 5 of the last 6 weeks." | Weekly line (not daily), with product starts as labelled marks on the line | check-ins | 3 weeks | "Compare photos" |
-| S2 | Is the routine working? | "Since starting the new serum 4 weeks ago: slightly calmer." | Before and after as two numbers with a note, never a claim of cure | check-ins, product dates | 4 weeks after a change | "Keep it" or "Pause it" |
-| S3 | Do I keep to it? | "Evening routine done 9 of 14 nights." | 14-dot strip | routine log | 7 days | "Set a reminder" |
-| S4 | What sets it off? | See cross-app X4 | | | | |
+| S1 | Is my skin improving? | "Better in 5 of the last 6 weeks." | Weekly, not daily | Trend word and a weekly line with product starts marked | "Compare photos" | 3 weeks |
+| S2 | Is the new product working? | "Slightly calmer since the new serum, 4 weeks ago." | Before and after as two numbers; never claims a cure | Two-number comparison | "Keep it" or "Pause it" | 4 weeks after a change |
+| S3 | Do I keep to the routine? | "Evening routine done 9 of 14 nights." | Which nights were missed | Progress line | "Set a reminder" | 7 days |
 
-### 3.7 Others (one card each)
+### 3.7 Others (one insight each)
 
-To-Do: "You finish most tasks on Tuesdays; plan heavy ones then" (weekday bars; min 4 weeks; action: move a task). Schedule: "Your day is 70% full tomorrow" (a day fullness bar; action: move one). Clock: "Focus time was 6 h this week, 1 h more than last" (weekly bars; action: set a block). Grocery: "Dairy is where most of the budget goes" (feeds B2; action: swap to a cheaper pick). Calendar: none.
+To-Do: "You finish most tasks on Tuesdays; plan heavy ones then." Schedule: "Tomorrow is 70% full; move one." Clock: "6 h of focus this week, 1 h more than last." Grocery: "Dairy is where most of the money goes." Calendar: none.
 
 ## 4. Cross-app insights (the moat)
 
@@ -162,6 +154,7 @@ Every insight is reachable in two taps from Today (widget, then card). Today's w
 |---|---|
 | `card.js` | The card record: `{id, app, question, headline, basis{n, days, from, to}, confidence('early'\|'ok'), chart{form, series[], target?}, table[], action{id, label, params}, updated}` and the wording rules |
 | `rules/<app>.js` | One function per card (T1 to S4): inputs are rows, output is a card or `{needs:'4 more weigh-ins'}` |
+| `custom.js` | Custom insights (section 9): pairs any two tracked series by day or week, median split, minimum 6 periods and 3 per side, "Early" under 8 weeks, "no clear link" inside normal ups and downs, wording "may be linked" only |
 | `cross.js` | X1 to X10: pairs two series by date, median split, effect size, minimum days and pairs, grants check |
 | `wording.js` | Sentence templates. Rounding rules (kg to 0.5, kcal to 10, money exact, % whole). Banned words: "causes", "because", "proves". Required phrase "may be linked" on every cross card |
 | `recap.js` | The three weekly bundles, skips thin bundles |
@@ -181,7 +174,51 @@ Every insight is reachable in two taps from Today (widget, then card). Today's w
 
 Open for the CEO: (1) Is a small AI model allowed to reword headlines (rules decide numbers)? Advice: no at launch. (2) Sleep source: Health bridge only, or also Clock's bedtime log? Advice: both, bridge wins. (3) Turn X-cards on by default? Advice: on, one a day, always switchable.
 
-## 8. Build order
+## 8. Market research: what the best apps show, and why it works
+
+Sources were read on 2026-12-17 (links in the last column). Where a page could not be read, the row says "not verified" and is from general knowledge: treat those as leads, not facts.
+
+| App | Insight | Question it answers | Why it works | What we take, and how cross-app data makes it better | Source |
+|---|---|---|---|---|---|
+| Whoop | Recovery zones (green 67-99, yellow 34-66, red 1-33) from HRV, resting heart rate, sleep vs sleep needed, plus a daily strain target | "How hard should I go today?" | One word and one number turn into a decision; strain is judged against recovery | T3 "push or ease off" as one word with its reasons. We add what Whoop cannot see: yesterday's real lifting volume and chores load | [Whoop](https://www.whoop.com/us/fr/thelocker/how-does-whoop-recovery-work-101/) |
+| Oura | Tags (habits and context you log) with Trends showing a tag's effect on sleep, HRV or readiness; Smart tags suggest a tag when the score is unusually high or low | "What do my habits do to my sleep and readiness?" | The person picks the thing and sees its effect over time; suggestions appear only when something unusual happened | The **custom insight builder** (section 9) and "Why was this off?" prompts. Ours can pair any two things across apps (protein and squat, spending and eating out), not only habits against sleep | [Oura](https://ouraring.com/blog/custom-smart-tags/) |
+| Garmin | Training status words (Productive, Maintaining, Strained, Unproductive, Overreaching, Recovery, Detraining) from VO2 max change, recent load and HRV, each with advice | "Is my training working?" | A single word plus what to do about it; Unproductive points to sleep, nutrition and stress | T1 and T3 use a status word with a reason. We can name the likely cause from other apps (short sleep, low protein) rather than a generic tip | [Garmin](https://www.garmin.com/en-CA/blog/fitness/garmin-training-status-and-how-to-use-it/) |
+| Strava | Fitness, Fatigue and Form (fitness minus fatigue) from daily effort; the page says trends matter more than single numbers and shows the 7-day change | "Am I fit and fresh enough to perform?" | One line of accumulated work, a shorter line for tiredness, and the gap between them | Not copied (needs heart rate or power). We take "the 7-day change beside the number" for T1 | [Strava](https://support.strava.com/hc/en-us/articles/216918477-Fitness-Freshness-Summit-) |
+| Hevy | Muscle distribution (volume by muscle, week by week), personal records per exercise (heaviest, projected 1RM, best set), monthly report vs prior months, strength level vs similar lifters | "Am I progressing, and am I balanced?" | Makes progress visible, tells you when to add weight, easy to share | T1 (1RM and records), T2 (balance told as a finding, not a polygon), a monthly recap. We add why: sleep and protein | [Hevy](https://www.hevyapp.com/features/gym-progress/) |
+| MacroFactor | Weight trend that smooths daily noise and drives the calorie target; expenditure estimated from intake and weight change, needing steady logging (about 3 weigh-ins a week, 6 of 7 food days) and 2 to 3 weeks to settle | "Is my diet working, and what should I eat?" | Shows the signal, not the noise; says plainly how much data it needs | D2 and D3 (trend and goal date with a range). We borrow its minimum-data honesty. We add steps and workouts from Training as the "burned" side of the Energy card | [Weight trend](https://help.macrofactorapp.com/dashboard/weight_trend/), [Expenditure](https://help.macrofactorapp.com/en/articles/26-how-should-i-interpret-changes-to-my-energy-expenditure) |
+| Copilot | Recurring bills and subscriptions with what is due next, cash flow over time, flags for unusual charges and spikes (beta) | "What is coming, and what changed?" | The app finds recurring items and unusual ones so the person does not have to | B2 (before payday) and B3 (is this normal). We can tie a spike to an event in Calendar or Diet ("three dinners out") | [Copilot](https://www.copilot.money/compare/ynab) |
+| Monarch | Weekly recap, goals marked On track, Ahead or At risk, flags on unusual spending (per our own rating file) | "Am I on track, and what happened this week?" | Guidance, not records | B1, B4 and the Home recap. See `docs/ratings/budget.md` row 24 | [ratings/budget.md](../ratings/budget.md) |
+| YNAB | Age of money, spending reports | "How far ahead of my bills am I?" | Not verified in this research (page not read) | Candidate for B2; not yet specified | not verified |
+| Apple Health | Trends against a long-term baseline, Highlights | "Is this unusual for me?" | Not verified (page could not be fetched) | Idea only: compare with your own usual, not a population norm | not verified |
+| Todoist | Karma points and streaks for completed tasks | "Am I keeping up?" | Not verified (page could not be fetched) | We avoid points; to-do shows "which day I finish most" | not verified |
+| Sunsama | Weekly review ritual (plan and review); the public page did not show planned-vs-done numbers | "Did my week go as planned?" | Partly verified: the ritual exists, the numbers were not described | Day recap: planned vs done as one sentence | [Sunsama](https://www.sunsama.com/features/guided-planning-and-reviews) |
+| Cronometer | Nutrition trends | "Which nutrients am I missing?" | Not researched | Not used | not verified |
+
+What the leaders share, and what we copy: (1) one word or one number first, then the evidence; (2) a recommendation tied to the reading; (3) the person's own baseline, not a population norm; (4) saying how much data a reading needs (MacroFactor); (5) the person choosing what to compare (Oura tags). What we add that none of them can: pairing apps that never see each other (sleep, food, lifting, money, chores) with an honest "may be linked".
+
+## 9. Custom insights: people make their own
+
+**Idea.** Anyone can pick two things they already track, and the app says whether they move together, in plain words. Oura does this for tags against sleep; we let any two tracked things be compared, across apps.
+
+**Builder, 3 taps** (opens as a sheet on phone, a side sheet on laptop; reached from "New insight" on any Insights tab, so 2 taps from Today):
+
+1. **Pick the first thing.** A list of everything tracked, grouped by app with its colour and icon (Diet: protein, calories, water; Training: squat max, weekly volume, sessions; Clock: sleep, focus; Budget: eating out, total spend; Skin: routine kept). Search box at the top.
+2. **Pick the second thing.** Same list; things that cannot be paired (no overlap in days) are greyed with the reason ("no sleep records in the last 8 weeks").
+3. **Show me.** The period is already set (default last 8 weeks; 4, 8 or 12 weeks in one tap if the person wants). The sheet shows the data check ("You have 7 weeks of both: enough to look, not to be sure"), then the result card. The insight is saved on the Insights tab as soon as it is shown; remove or pin it from the card menu. No separate save step.
+
+**How it is worked out.** Both things are put on the same days (or weeks, for slow ones). The first thing is split into "higher than usual" and "lower than usual" periods at the person's own median. The second thing is averaged on each side, and the gap is compared with its normal ups and downs. No fitted model.
+
+**Honest limits (all tested in the engine):**
+- Minimum **6 periods** with both values, and **at least 3 on each side**; under that it says "Not enough yet: 4 more weeks of protein records" and shows no result.
+- **Early** label under 8 weeks; "no clear link" when the gap is within normal ups and downs (under 10% of the usual range); never "causes", "because", "proves". Wording is always "may be linked".
+- Shows every period as a dot so the person can see small numbers (a scatter or strip, not a bar).
+- Timing: the second thing may be compared with the same period or the next one (sleep and next-day lifting); the card says which.
+- Partner or Skin data is never used without a grant (section 2, principle 10). Skin pairs stay private.
+- A custom insight is the person's own: nothing is sent to a circle.
+
+**Saved card.** Title in the person's words ("Protein and squat"), one sentence with both numbers, the strip of dots, the data note, and one action chosen by rule from the first thing ("Add a protein snack", "Plan heavy lifts after good sleep"). Numbers wear their source app's colour and icon. Card menu: Edit, Change period, Pin to Today, Remove.
+
+## 10. Build order
 
 1. Engine skeleton and `card.js` plus T1, D1, B1 (the three most-asked questions) with tests.
 2. Insights tab and the shared chart parts (line with band, bars with target, dot strip, split bar, table view) in the kit.
@@ -189,4 +226,4 @@ Open for the CEO: (1) Is a small AI model allowed to reword headlines (rules dec
 4. Cross-app X1 to X10 once Health bridge sleep exists; start with X2 and X3 which need only Diet and Training.
 5. Weekly recap.
 
-Mockup: `design/analytics-mockup.html` (Training and Diet insight screens, one cross-app card). Needs the CEO's OK before any build.
+Mockup: `design/analytics-mockup.html` (Training and Diet insight screens, one cross-app card, one custom insight and its builder). Needs the CEO's OK before any build.
