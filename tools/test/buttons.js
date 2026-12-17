@@ -34,6 +34,18 @@ const SCENES = {
   wset: [B + '[data-act="lay.edit"]', B + '.wgrid [data-act="lay.set|0"]'],
   gallery: [B + '[data-act="lay.edit"]', B + '[data-act="lay.add"]'],
 };
+// the new shell (app/index.html): the same sheets and edit mode on the real page (sheets live outside #shell)
+const N = '.board-top ';
+const NEW_SCENES = {
+  rest: [],
+  quick: ['[data-act="quick.open"]', ['fill', '#qa', 'buy oat milk']],
+  banner: [N + '[data-act="banner.menu"]'],
+  edit: [N + '[data-act="lay.edit"]'],
+  wset: [N + '[data-act="lay.edit"]', '.wedit'],
+  gallery: [N + '[data-act="lay.edit"]', '[data-act="lay.add"]'],
+  gallery2: [N + '[data-act="lay.edit"]', '[data-act="lay.add"]', '[data-act="gal.pick|photos"]'],
+  paywall: ['[data-act="nav|apps"]', '[data-act^="paywall|"]'],
+};
 const pick = (env, all) => env ? env.split(',') : all;
 
 const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4) }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]) };
@@ -238,9 +250,9 @@ async function runScene(p, cdp, ctx, out, notShown) {
 (async () => {
   const out = [], notShown = [], optOut = [], errsAll = [], sceneFail = [];
   for (const page of PAGES) for (const w of WIDTHS) for (const look of LOOKS) for (const theme of THEMES) {
-    const mock = /today-mockup/.test(page);
+    const mock = /today-mockup/.test(page), fresh = /^app\//.test(page);
     const devs = mock ? (w > 700 ? pick(process.env.DEVS, ['phone', 'tablet', 'laptop']) : ['phone']) : [null];
-    const scenes = mock ? pick(process.env.SCENES, Object.keys(SCENES)) : ['rest'];
+    const scenes = mock ? pick(process.env.SCENES, Object.keys(SCENES)) : fresh ? pick(process.env.SCENES, Object.keys(NEW_SCENES)) : ['rest'];
     // tablet and laptop: the sheets open at the side with the same controls, so they take the scenes that differ
     for (const dev of devs) for (const scene of (dev === 'tablet' || dev === 'laptop') && !process.env.SCENES ? ['rest', 'quick', 'wset'] : scenes) {
       const {chromium} = require('playwright');
@@ -257,7 +269,7 @@ async function runScene(p, cdp, ctx, out, notShown) {
         if (!o.meta || !/only/.test(o.meta) || !/only/.test(o.css)) optOut.push(page + ' ' + look + ' ' + theme + ': meta=' + o.meta + ' css=' + o.css);
       }
       let okScene = true;
-      for (const st of SCENES[scene] || []) {
+      for (const st of (fresh ? NEW_SCENES : SCENES)[scene] || []) {
         try {
           if (Array.isArray(st)) { await pg.fill(st[1], st[2]) } else await pg.locator(st + ' >> visible=true').first().click({timeout: 4000});
           await pg.waitForTimeout(200);

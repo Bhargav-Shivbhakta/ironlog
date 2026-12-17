@@ -1,0 +1,32 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { bandOf, dateWords, bannerHTML, ringsHTML, partnerHTML, nowHTML, stackHTML } from './units.js';
+import { placeholderRegistry, SUGGESTED } from './catalog.js';
+
+test('one time band gives the greeting (05:00 morning, 12:00 afternoon, 18:00 evening, 22:00 night)', () => {
+  const g = (h, m = 0) => bandOf(h * 60 + m).greet;
+  assert.equal(g(7, 40), 'Good morning'); assert.equal(g(12), 'Good afternoon'); assert.equal(g(17, 50), 'Good afternoon');
+  assert.equal(g(18), 'Good evening'); assert.equal(g(19, 10), 'Good evening'); assert.equal(g(22, 15), 'Good night'); assert.equal(g(2), 'Good night'); assert.equal(g(5), 'Good morning'); assert.equal(g(4, 59), 'Good night');
+});
+test('date words come from the date key and the weekday the Time engine gives', () => {
+  assert.deepEqual(dateWords('2026-12-17', 4), { day: 'Thursday', dm: '17 December' });
+  assert.deepEqual(dateWords('2026-01-05', 1), { day: 'Monday', dm: '5 January' });
+});
+test('the banner is set per look, shows the greeting with the name, and escapes it', () => {
+  const o = { name: 'Alex', minutes: 460, date: '2026-12-17', weekday: 4, big: false, panelOn: true };
+  assert.match(bannerHTML({ ...o, look: 'precision' }), /class="p-top".*Good morning, Alex/s);
+  assert.match(bannerHTML({ ...o, look: 'almanac' }), /class="mast grain banner-slot".*Thursday/s);
+  assert.match(bannerHTML({ ...o, look: 'daylight' }), /p-col banner-slot card/);
+  const evil = bannerHTML({ ...o, look: 'precision', name: '<img onerror=x>' }); assert.ok(!evil.includes('<img'));
+  assert.match(bannerHTML({ ...o, look: 'precision', big: true }), /panel\.toggle/); assert.ok(!bannerHTML({ ...o, look: 'precision' }).includes('panel.toggle'));
+  for (const a of ['lay.edit', 'banner.menu', 'person.menu']) assert.ok(bannerHTML({ ...o, look: 'precision' }).includes(a), a);
+});
+test('Now, day rings, shared strip: no invented personal data, partner name escaped', () => {
+  assert.match(nowHTML({ minutes: 460 }), /Now · 7:40/); assert.equal((ringsHTML().match(/<circle/g) || []).length, 4);
+  assert.ok(partnerHTML('<b>Sam</b>').includes('&lt;b&gt;Sam')); assert.match(partnerHTML(''), /your partner/);
+});
+test('the Smart Stack shows the three kinds suggested for the time of day, one at a time', () => {
+  const registry = placeholderRegistry();
+  for (const band of Object.keys(SUGGESTED)) for (let i = 0; i < 4; i++) { const h = stackHTML({ band, idx: i, registry }); assert.equal((h.match(/stack\.go\|/g) || []).length, 3); assert.ok(h.includes(`data-type="${SUGGESTED[band][i % 3]}"`)); }
+  assert.ok(stackHTML({ band: 'morning', idx: -1, registry }).includes(`data-type="${SUGGESTED.morning[2]}"`));
+});

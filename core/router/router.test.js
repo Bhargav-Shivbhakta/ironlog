@@ -1,0 +1,49 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRouter, parseHash, buildHash } from './router.js';
+import { ROUTES } from './routes.js';
+
+function fake(initial = '') {
+  let hash = initial; const fns = new Set();
+  return { loc: { get: () => hash, set: (h) => { hash = h; }, replace: (h) => { hash = h; } }, win: { on: (f) => { fns.add(f); return () => fns.delete(f); } }, fire: () => fns.forEach((f) => f()), get hash() { return hash; }, put(h) { hash = h; } };
+}
+const mk = (o = {}, f = fake()) => ({ f, r: createRouter({ table: ROUTES, loc: f.loc, win: f.win, ...o }) });
+
+test('parse and build plain #name hashes with params', () => {
+  assert.deepEqual(parseHash('#diet?date=2026-12-17'), { name: 'diet', params: { date: '2026-12-17' } });
+  assert.deepEqual(parseHash('#/today'), { name: 'today', params: {} });
+  assert.equal(buildHash('diet', { date: '2026-12-17' }), '#diet?date=2026-12-17');
+  assert.equal(buildHash('today'), '#today');
+});
+test('empty hash lands on the landing; unknown names go to the landing and the address is corrected', () => {
+  const { r, f } = mk(); assert.equal(r.start().name, 'today');
+  f.put('#nonsense'); f.fire(); assert.equal(r.current().name, 'today'); assert.equal(f.hash, '#today');
+});
+test('go changes the hash and notifies once; the same route twice does not notify twice', () => {
+  const { r, f } = mk(); r.start(); let n = 0; r.on(() => n++);
+  r.go('diet'); assert.equal(f.hash, '#diet'); assert.equal(r.current().door, 'diet'); assert.equal(n, 1);
+  r.go('diet'); assert.equal(n, 1);
+});
+test('hashchange from the system (back gesture, link) is followed', () => {
+  const { r, f } = mk(); r.start(); f.put('#schedule'); f.fire(); assert.equal(r.current().name, 'schedule');
+});
+test('guard: a route whose needs are not met goes to the landing', () => {
+  const table = { ...ROUTES, budget: { door: 'budget', title: 'Budget', needs: ['plan.budget'] } };
+  const f = fake('#budget'); const r = createRouter({ table, loc: f.loc, win: f.win, can: (n) => !n.includes('plan.budget') });
+  assert.equal(r.start().name, 'today');
+});
+test('back closes the top sheet first, then goes one screen back, then to the landing', () => {
+  let sheets = 1; const { r, f } = mk({ closeSheet: () => (sheets ? (sheets--, true) : false) });
+  r.start(); r.go('diet'); r.go('training');
+  assert.equal(r.back(), 'sheet'); assert.equal(r.current().name, 'training');
+  assert.equal(r.back(), 'screen'); assert.equal(r.current().name, 'diet'); assert.equal(f.hash, '#diet');
+  assert.equal(r.back(), 'screen'); assert.equal(r.current().name, 'today');
+  assert.equal(r.back(), 'none');
+});
+test('back from a first screen that is not the landing goes to the landing', () => {
+  const { r } = mk({}, fake('#skin')); r.start(); assert.equal(r.back(), 'landing'); assert.equal(r.current().name, 'today');
+});
+test('every route has a door and a title; the nine apps and Today are doors', () => {
+  for (const [k, v] of Object.entries(ROUTES)) assert.ok(v.door && v.title, k);
+  assert.deepEqual([...new Set(Object.values(ROUTES).map((v) => v.door))].sort(), ['budget', 'chores', 'diet', 'grocery', 'pledge', 'schedule', 'skin', 'today', 'todo', 'training']);
+});

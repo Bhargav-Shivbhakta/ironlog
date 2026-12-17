@@ -1,0 +1,32 @@
+// Widget frames for the Today board: the kit's frame (core/widgets/frame.js) plus the mockup's edit design (a remove badge
+// outside the top-left corner, and the whole widget is one button that opens its sheet), then bodies loaded through the registry.
+import { frameHTML } from '../../core/widgets/frame.js';
+import { icon } from '../../core/ui/icon.js';
+import { SHORT } from './catalog.js';
+
+const SIZE_WORDS = { S: 'small', M: 'medium', L: 'large', W: 'wide', T: 'tall' };
+
+export function widgetHTML(item, { registry, owned, edit, state = 'loading', body = '', partner = null, size = item.size }) {
+  const def = registry.get(item.type) || { app: item.type, title: item.type, icon: 'layout-grid' };
+  const locked = !owned(def.app);
+  let html = frameHTML({ id: item.id, type: item.type, app: def.app, title: SHORT[item.type] && size !== 'S' ? def.title : (SHORT[item.type] || def.title), icon: def.icon, size,
+    state: locked ? 'locked' : state, body, partner });
+  html = html.replace(/ aria-label="[^"]*"/, ` aria-label="${def.title} widget, size ${size}"`).replace('<section class="widget', `<section data-title="${def.title.replace(/"/g, '')}" class="widget`);
+  if (item.br) html = html.replace('<section ', '<section data-br="1" ');
+  if (edit) html = html.replace(/(<section [^>]*>)/, `$1<button type="button" class="wedit" data-act="lay.set|${item.id}" aria-label="Edit ${def.title} widget: size ${SIZE_WORDS[item.size]}, settings"></button><button type="button" class="wbadge rm" data-act="lay.rm|${item.id}" aria-label="Remove ${def.title}"><span>${icon('minus', 'icon--s')}</span></button>`);
+  return html;
+}
+
+// Loads every body after the frames are in place (their size does not depend on the body, so pages are dealt first).
+export async function fillBodies(root, items, { registry, owned, edit, partner = null, size = (it) => it.size }) {
+  await Promise.all(items.map(async (item) => {
+    const def = registry.get(item.type); if (!def || !owned(def.app)) return;
+    const el = root.querySelector(`.widget[data-id="${CSS.escape(item.id)}"]`); if (!el) return;
+    const sz = size(item);
+    let html;
+    try { const r = await registry.load(item.type, sz); const o = typeof r === 'string' ? { body: r } : r || {}; html = widgetHTML(item, { registry, owned, edit, state: o.empty ? 'empty' : 'ready', body: o.body, partner, size: sz }); }
+    catch { html = widgetHTML(item, { registry, owned, edit, state: 'error', size: sz }); }
+    const live = root.querySelector(`.widget[data-id="${CSS.escape(item.id)}"]`); if (!live) return;
+    const t = document.createElement('template'); t.innerHTML = html; live.replaceWith(t.content.firstElementChild);
+  }));
+}

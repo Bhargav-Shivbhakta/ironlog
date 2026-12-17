@@ -1,0 +1,114 @@
+// The Today screen: state (saved layout per size class, edit mode, page), rendering and every edit action.
+// createToday(deps) -> {view(), after(), act(name, arg, el), ...}. The shell (features/app.js) draws it and routes clicks here.
+// deps: {store, registry, owned, time, identity, notify(msg, {undo}), render(), openers}  (all injected, so tests can fake them)
+import * as M from './layout-model.js';
+import { boardHTML, panelHTML, drawnSize } from './board.js';
+import { paginate } from './paginate.js';
+import { bindSwipe } from './swipe.js';
+import { bindEdit } from './edit-drag.js';
+import { fillBodies } from './frames.js';
+import { bandOf, } from './units.js';
+import { timeBand, SUGGESTED } from './catalog.js';
+import { sizeClass } from '../../core/ui/size.js';
+import { gridCols, estimateGridWidth } from './grid-cols.js';
+import { sizesFor } from '../../core/widgets/layout.js';
+import { settingsSheet, gallerySheet, presetsSheet, bannerSheet } from './sheets.js';
+
+export function createToday(deps) {
+  const { store, registry, owned, time, identity, notify, render } = deps;
+  const S = { key: 'compact', layout: [], xpages: 0, page: 0, edit: false, pages: true, panel: true, stack: 0, map: [], auto: 0, count: 1, loaded: false };
+  const hist = M.createHistory(50);
+  let swipe = null, unbindEdit = null, sheet = null, saving = Promise.resolve(), redo = false;
+  const snap = () => ({ layout: S.layout, xpages: S.xpages });
+  const cls = () => sizeClass(window.innerWidth);
+  const isPaged = () => S.pages && (cls() === 'compact' || cls() === 'medium');
+  const phoneBar = () => S.edit && isPaged() && cls() === 'compact';
+  const find = (id) => S.layout.find((w) => w.id === id);
+  const save = () => { saving = store.save(S.key, snap()); return saving; };
+
+  async function load() {
+    S.key = M.layoutKey(cls());
+    const [l, pages, panel] = await Promise.all([store.load(S.key), store.pref('pages', true), store.pref('panel', true)]);
+    Object.assign(S, { layout: l.layout, xpages: l.xpages, pages, panel, loaded: true, page: 0 }); hist.clear();
+  }
+  // a layout change: one undo step, saved on the device, redrawn
+  function commit(layout, { xpages = S.xpages, msg = '', page } = {}) {
+    hist.push(snap()); S.layout = layout; S.xpages = xpages; if (page != null) S.page = page; save();
+    if (msg) notify(msg, { undo: true }); render();
+  }
+  const restore = (s) => { if (!s) return; S.layout = s.layout; S.xpages = s.xpages; save(); render(); };
+
+  const api = {
+    registry, item: find, layout: () => S.layout, paged: isPaged, band: () => timeBand(clock().hour), pageMap: () => S.map.slice(0, Math.max(S.map.length, 1)),
+    sizes: () => sizesFor(S.cols || 4),
+    notify,
+    resize: (id, size) => commit(M.resize(S.layout, id, size)),
+    move: (id, d) => commit(M.move(S.layout, id, d)),
+    remove(id) { const w = find(id); commit(M.remove(S.layout, id), { msg: 'Widget removed' }); return w; },
+    add(type, size) { const r = M.add(S.layout, type, size); commit(r.layout, { msg: `${registry.get(type)?.title || type} widget added`, page: 0 }); },
+    setting: (id, label, v) => commit(M.setSettings(S.layout, id, { [label]: v })),
+    preset(id) { commit(M.applyPreset(S.layout, id), { xpages: 0, page: 0 }); setTimeout(() => notify(`${M.PRESETS.find((p) => p.id === id).name}${S.count ? ` · ${S.count} pages` : ''}`), 80); },
+    toPage(id, n) {
+      const r = M.moveToPage(S.layout, id, n, S.map); if (r.pos < 0) return;
+      let xp = S.xpages; if (n >= S.auto && xp) xp--;
+      commit(r.layout, { xpages: xp, page: n }); notify(`Moved to page ${n + 1}`);
+    },
+    pagesPref: () => S.pages, setPages(on) { S.pages = on; store.setPref('pages', on); S.page = 0; render(); },
+  };
+  const clock = () => { const t = time.toZone(time.now()); return { hour: t.hour, minutes: t.hour * 60 + t.minute, date: t.date, weekday: t.weekday }; };
+
+  const acts = {
+    'lay.edit'() { S.edit = true; render(); },
+    'lay.done'() { S.edit = false; sheet?.close(true); render(); },
+    'lay.undo'() { restore(hist.undo(snap())); }, 'lay.redo'() { restore(hist.redo(snap())); },
+    'lay.rm'(id) { api.remove(id); },
+    'lay.set'(id) { sheet = settingsSheet(api, id); },
+    'lay.add'() { sheet = gallerySheet(api); },
+    'lay.presets'() { sheet = presetsSheet(api); },
+    'lay.addpage'() { commit(S.layout, { xpages: S.xpages + 1, page: 'new', msg: 'Page added' }); },
+    'lay.rmpage'() { commit(S.layout, { xpages: Math.max(0, S.xpages - 1), page: Math.max(0, S.page - 1) }); },
+    'panel.toggle'() { S.panel = !S.panel; store.setPref('panel', S.panel); render(); },
+    'banner.menu'() { sheet = bannerSheet(api); },
+    'stack.go'(i) { S.stack = +i; render(); },
+    'person.menu'() { notify('Switching person comes with Sharing'); },
+  };
+
+  function ctx() {
+    const t = clock(), me = identity.me(), p = identity.partner(), band = timeBand(t.hour);
+    const cols = gridCols(estimateGridWidth(window.innerWidth, { panelOn: S.panel }));
+    return { look: document.documentElement.dataset.look || 'precision', name: me?.displayName || 'there', partnerName: p?.displayName || '', minutes: t.minutes, date: t.date, weekday: t.weekday,
+      band, big: cls() === 'large' || cls() === 'expanded', panelOn: S.panel, edit: S.edit, paged: isPaged(), cols, layout: S.layout, registry, owned, stackIdx: S.stack, stackBodies: {} };
+  }
+
+  return {
+    state: S, api, acts, load, phoneBar, isPaged, saved: () => saving, title: 'Today',
+    async view() {
+      if (!S.loaded || M.layoutKey(cls()) !== S.key) await load();
+      const c = ctx(); for (const k of SUGGESTED[c.band]) { const r = await registry.load(k, 'M'); c.stackBodies[k] = typeof r === 'string' ? r : r.body; }
+      const big = c.big;
+      return { main: boardHTML(c), paged: c.paged, panel: big && S.panel ? panelHTML(c) : '', ctx: c,
+        tools: { edit: S.edit, paged: c.paged, big, panelOn: S.panel, canUndo: hist.canUndo(), canRedo: hist.canRedo(), name: c.name }, phoneEditBar: phoneBar() };
+    },
+    // after the shell is in the page: deal the pages, wire swipe and drag, load the widget bodies
+    async after(root, c) {
+      swipe?.unbind(); unbindEdit?.(); swipe = null; unbindEdit = null;
+      if (c.paged) {
+        const box = root.querySelector('.tpages');
+        const empty = () => `<div class="tp-empty"><p class="t-subhead">Empty page</p><p class="wsub">${S.edit ? 'Drag a widget to the edge of the screen, or add one.' : 'Press and hold a widget to move it here, or add one.'}</p><div class="wrow2" style="justify-content:center"><button type="button" class="btn btn--secondary btn--s" data-act="lay.add">Add a widget</button>${S.edit ? '<button type="button" class="btn btn--neutral btn--s" data-act="lay.rmpage">Remove page</button>' : ''}</div></div>`;
+        const r = paginate(box, { xpages: S.xpages, page: S.page, tabletEditBar: S.edit && !phoneBar(), emptyHTML: empty });
+        S.map = r.map; S.auto = r.auto; S.count = r.count; S.page = r.current;
+        swipe = bindSwipe(root, { onPage: (i) => { S.page = i; }, isEdit: () => S.edit }); swipe.sync();
+      } else { S.map = []; S.count = 1; }
+      unbindEdit = bindEdit(root, { isEdit: () => S.edit, enter: () => { acts['lay.edit'](); notify('Edit mode: drag, resize or remove'); }, paged: isPaged,
+        drop: (id, to) => commit(M.moveOnto(S.layout, id, to)), dropOnPage: (id, n) => api.toPage(id, n), turnPage: (d) => swipe?.go(S.page + d, true), stackStep: (d) => { S.stack = (S.stack + d + 3) % 3; render(); }, pageOf: (id) => S.map.findIndex((p) => p.includes(id)) });
+      const real = root.querySelector('.wgrid'), cols = real ? gridCols(real.clientWidth) : c.cols; S.cols = cols;
+      if (cols !== c.cols && !redo) { redo = true; render(); return; }                // the estimate was wrong: draw once more with the real width
+      redo = false;
+      const items = S.layout.map((it) => ({ ...it, size: drawnSize(it, cols) }));
+      const extra = c.big && S.panel ? [{ id: 'panel-calendar', type: 'calendar', size: 'L' }, { id: 'panel-notes', type: 'notes', size: 'L' }] : [];
+      await fillBodies(root, [...items, ...extra], { registry, owned, edit: S.edit });
+    },
+    swipeGo: (i, smooth) => swipe?.go(i, smooth),
+    destroy() { swipe?.unbind(); unbindEdit?.(); },
+  };
+}

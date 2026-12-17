@@ -1,0 +1,45 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { DOORS, doorPath } from './doors.config.js';
+import { ROUTES } from '../core/router/routes.js';
+import { devIdentityBackends, devOwned } from './dev-backends.js';
+import { createIdentity } from '../core/identity/identity.js';
+import { createFakeAuthService } from '../core/identity/fakes.js';
+import { createBus } from '../core/bus/bus.js';
+import { createTime } from '../engines/time/api.js';
+
+const root = new URL('../', import.meta.url).pathname;
+const pageOf = (d) => path.join(root, 'app', DOORS[d].path, 'index.html');
+
+test('ten doors: Today and the nine apps, each with an entry page of at most 60 lines', () => {
+  assert.deepEqual(Object.keys(DOORS).sort(), ['budget', 'chores', 'diet', 'grocery', 'pledge', 'schedule', 'skin', 'today', 'todo', 'training']);
+  for (const d of Object.keys(DOORS)) { const f = pageOf(d); assert.ok(fs.existsSync(f), f); const t = fs.readFileSync(f, 'utf8'); assert.ok(t.split('\n').length <= 60, d);
+    assert.ok(t.includes(`data-door="${d}"`), d + ' data-door'); assert.ok(!/\son[a-z]+="/.test(t), d + ' has an inline handler'); assert.equal((t.match(/<script/g) || []).length, 1, d + ' has one script'); }
+});
+test('every href and src of a door page resolves to a file (paths are relative, so the site works from any folder)', () => {
+  for (const d of Object.keys(DOORS)) { const f = pageOf(d); const t = fs.readFileSync(f, 'utf8');
+    for (const m of t.matchAll(/(?:href|src)="([^"]+)"/g)) { if (/^(https?:|#|data:)/.test(m[1])) continue; assert.ok(!m[1].startsWith('/'), d + ' absolute path ' + m[1]); assert.ok(fs.existsSync(path.resolve(path.dirname(f), m[1])), `${d}: ${m[1]}`); } }
+});
+test('every route belongs to a door, and the door landing is a route of that door', () => {
+  for (const v of Object.values(ROUTES)) assert.ok(DOORS[v.door]);
+  for (const d of Object.values(DOORS)) assert.equal(ROUTES[d.landing].door, d.id);
+  assert.equal(doorPath('training'), 'training/'); assert.equal(doorPath('calendar'), null); assert.equal(doorPath('today'), null);
+});
+test('purchases: two sample apps are not owned so the locked state shows', () => { assert.equal(devOwned('diet'), true); assert.equal(devOwned('budget'), false); assert.equal(devOwned('pledge'), false); });
+test('the real Identity engine runs on the dev backends: me and partner are the made-up Alex and Sam', async () => {
+  const bus = createBus({ strict: false }); const id = createIdentity({ ...devIdentityBackends(), bus }); await id.ready; await new Promise((r) => setTimeout(r, 5));
+  assert.equal(id.me().displayName, 'Alex'); assert.equal(id.partner().displayName, 'Sam'); assert.equal(id.household().members.length, 2);
+});
+test('the real Identity engine also runs on the node fake Auth service (the same engine, another backend)', async () => {
+  const svc = createFakeAuthService(), auth = svc.client(); const bus = createBus({ strict: false });
+  const id = createIdentity({ ...devIdentityBackends(), auth, bus, allowSignUp: true }); await id.ready; assert.equal(id.session(), null);
+  await id.signUp({ email: 'a@example.test', password: 'longenough1' }); await new Promise((r) => setTimeout(r, 5)); assert.ok(id.session().uid);
+});
+test('the Time engine gives the banner its hour, minute, date and weekday in the device zone', () => {
+  const t = createTime({ clock: () => Date.UTC(2026, 11, 17, 7, 40), zone: 'UTC' }); const p = t.toZone(t.now()); assert.deepEqual([p.hour, p.minute, p.date, p.weekday], [7, 40, '2026-12-17', 4]);
+});
+test('the door boot module graph loads (every import resolves)', async () => {
+  globalThis.document = globalThis.document || undefined; const m = await import('./door.js'); assert.equal(typeof m.boot, 'function');
+});

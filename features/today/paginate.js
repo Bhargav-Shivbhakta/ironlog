@@ -1,0 +1,56 @@
+// Today as pages (phone and tablet): units are dealt onto screens in order and anything that does not fit moves to the next page,
+// so no page scrolls. Ported from design/today-mockup.html paginate(); the unit order is the mockup's:
+//   page 1 the banner and Now; page 2 the day rings and Smart Stack (data-u="pri"); then the widgets; added empty pages;
+//   last the shared strip and the week (data-u="rest").
+// `src` is the staging element (.tp-src) that holds every unit; the result is the dealt pages inside `box`.
+const over = (pg) => pg.scrollHeight > pg.clientHeight + 1;
+const newPage = (box) => { const pg = document.createElement('div'); pg.className = 'tpage'; pg.setAttribute('role', 'group'); box.appendChild(pg); return pg; };
+function place(pg, u) {
+  if (u.classList.contains('widget')) {
+    let g = pg.lastElementChild;
+    if (!g || !g.classList.contains('wgrid-wrap')) { g = document.createElement('div'); g.className = 'wgrid-wrap'; g.innerHTML = '<div class="wgrid"></div>'; pg.appendChild(g); }
+    g.firstChild.appendChild(u);
+  } else pg.appendChild(u);
+}
+function unplace(u) { const g = u.parentNode; u.remove(); if (g && g.classList.contains('wgrid') && !g.children.length) g.parentNode.remove(); }
+
+// opts: {xpages, page, tabletEditBar, emptyHTML()}  returns {count, map: [[widget ids per page]], current, auto: pages that hold widgets}
+export function paginate(box, { xpages = 0, page = 0, tabletEditBar = false, emptyHTML = () => '' } = {}) {
+  const src = box.querySelector('.tp-src'); if (!src) return { count: 0, map: [], current: 0 };
+  let units = [...src.children];
+  let pri = units.filter((u) => u.dataset.u === 'pri');
+  const tail = units.filter((u) => u.dataset.u === 'rest');
+  units = units.filter((u) => u.dataset.u !== 'pri' && u.dataset.u !== 'rest');
+  src.remove();
+  const c = box.closest('.content'), pl = getComputedStyle(c).paddingLeft; box.style.setProperty('--tp-pad', pl);
+  // pages after the first show only the status bar; on a tablet in edit mode the toolbar stays on top, so those pages start below it
+  const tb = box.closest('.shell')?.querySelector('.topbar');
+  const scale = box.getBoundingClientRect().height / (box.offsetHeight || 1) || 1;
+  const top2 = tb && tabletEditBar ? Math.max(0, Math.ceil((tb.getBoundingClientRect().bottom - box.getBoundingClientRect().top) / scale) + 8) : 0;
+
+  const pages = []; let pg = newPage(box), n = 0; const map = [[]]; pages.push(pg);
+  const next = () => {
+    pg = newPage(box); if (top2) pg.style.paddingTop = top2 + 'px'; pages.push(pg); n = 0; map.push([]);
+    if (pages.length === 2 && pri.length) { pri.forEach((u) => { place(pg, u); n++; }); pri = []; }
+  };
+  for (const u of units) {
+    if (u.dataset.br && n) next();
+    place(pg, u);
+    while (over(pg) && n) { unplace(u); next(); place(pg, u); }
+    n++;
+    if (u.classList.contains('widget') && u.dataset.id) map[map.length - 1].push(u.dataset.id);
+  }
+  if (pri.length) { next(); pri.forEach((u) => place(pg, u)); }
+  const xp = []; for (let x = 0; x < xpages; x++) { next(); xp.push(pg); }
+  if (tail.length) {
+    if (xp.length || !map[map.length - 1].length) next();
+    for (const u of tail) { place(pg, u); while (over(pg) && n) { unplace(u); next(); place(pg, u); } n++; }
+  }
+  xp.forEach((p) => { p.classList.add('tpage--empty'); p.innerHTML = emptyHTML(p); });
+  pages.forEach((p, i) => { p.dataset.pg = i; p.setAttribute('aria-label', `Page ${i + 1} of ${pages.length}`); if (over(p)) p.classList.add('tpage--tight'); });
+  const current = page === 'new' && xp.length ? +xp[xp.length - 1].dataset.pg : Math.min(+page || 0, pages.length - 1);
+  box.scrollLeft = current * box.clientWidth;
+  const dots = box.closest('.shell')?.querySelector('[data-tpd]');
+  if (dots) dots.innerHTML = pages.length > 1 ? `<div class="tp-ind" role="slider" tabindex="0" aria-label="Today pages" aria-valuemin="1" aria-valuemax="${pages.length}" aria-valuenow="${current + 1}" aria-valuetext="Page ${current + 1} of ${pages.length}">${pages.map((p, i) => `<span class="tp-dot" data-tp-go="${i}"${i === current ? ' aria-current="true"' : ''}><span></span></span>`).join('')}</div>` : '';
+  return { count: pages.length, map, current, auto: map.length - xp.length };
+}
