@@ -17,15 +17,15 @@ server, so the copy gets the free tier and nothing more.
 ## 2. Bundles
 
 The CEO named four bundles: Body, Home, Day, Everything. Today stays free (DECISIONS 2026-12-13).
-**The app list per bundle below is a proposal** (no repo page defines it yet). It lives in one server config file,
+**The app list per bundle below matches the CEO cost model (10 million users sheet, 2026-12-17); still to be confirmed by the CEO.** Checklists is retired (DECISIONS). It lives in one server config file,
 so changing it is configuration, not a release.
 
 | Bundle | Apps (proposal) | Paid server features it unlocks |
 |---|---|---|
-| Free | Today, plus the "basic version" of each cross-app link (DECISIONS: a simple list inside Diet, and so on) | Sign-in, sync of free kinds, export, delete. No AI |
-| **Body** | Training, Diet, Skin, Pledge | Their sync, their AI tasks, health import (Shortcut bridge, cloud sign-ins, health aggregator) |
-| **Day** | To-Do, Schedule, Calendar, Clock, Notes, Checklists | Their sync, their AI tasks, calendar import |
-| **Home** | Chores, Grocery, Budget | Their sync, their AI tasks, bank link, receipt reading |
+| Free | Today, Clock, Calendar (DECISIONS: Clock and Calendar are free), plus the "basic version" of each cross-app link (DECISIONS: a simple list inside Diet, and so on) | Sign-in, sync of free kinds, export, delete. No AI |
+| **Body** | Training, Diet, Water, Skin, Pledge | Their sync, their AI tasks, health import (Shortcut bridge, cloud sign-ins, health aggregator) |
+| **Day** | To-Do (with Up next), Schedule, Clock focus extras | Their sync, their AI tasks, calendar import |
+| **Home** | Grocery (with Cook), Budget, Chores, Notes and lists | Their sync, their AI tasks, bank link, receipt reading |
 | **Everything** | All of the above | All of the above, plus sharing the plan with the household (section 7) |
 
 Each data kind is one of three classes. The class list is generated from one catalogue (`functions/lib/catalog.js`,
