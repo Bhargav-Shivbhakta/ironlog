@@ -18,6 +18,7 @@ and the CEO has tried it. Nothing is "almost done". Anything not met is listed, 
 
 ## 3. Quality
 - [ ] `ui-check`: 3 looks × 390/820/1440 × Larger text, light and dark: PASS.
+- [ ] No text overflow or clipping anywhere: every label, button, title and number fits or wraps cleanly at 390/820/1440, Larger text, and with long content (30% longer words as in German, very long names, 6-digit numbers, empty and huge lists); tested with a long-text pass.
 - [ ] `buttons.js`: 0 below target; no control left unmeasured without a reason.
 - [ ] Accessibility (X rules): contrast, 44 px targets, text ≥ 13 px, screen-reader labels, keyboard, reduced motion.
 - [ ] Speed (S rules): app ≤ 80 KB (Today ≤ 150 KB), reads on open within budget, measured on a throttled phone profile.
@@ -30,7 +31,11 @@ and the CEO has tried it. Nothing is "almost done". Anything not met is listed, 
 - [ ] Compliance reviewer (health, food, allergens, money, minors): required warnings in place (`docs/legal/health-compliance.md`), no medical or financial claims.
 - [ ] Privacy reviewer: no personal data in the repo; health and money data never shared without a grant.
 
-## 5. Proven with people
+## 5. Built for everyone, best in class
+- [ ] Nothing built only for the first two owners remains as a fixed thing: personal-only items (like the Kalnirnay calendar data, fixed names and profiles, a hard-coded plan or routine, two-person limits) are removed, or turned into a general feature any user can set up, if the feature itself makes sense (for example the five-phase plan becomes a programme any user can create).
+- [ ] Every app gets the same care: no app is "smaller"; each targets 10 on every measure with all its 10-plan features.
+
+## 6. Proven with people
 - [ ] Both owners use it for real and say yes to "Would I pay $20 for this alone?".
 - [ ] Re-rated by a fresh rater on `docs/ratings/METRICS.md`: the app meets its 10-plan acceptance numbers, or the gap is listed.
 
