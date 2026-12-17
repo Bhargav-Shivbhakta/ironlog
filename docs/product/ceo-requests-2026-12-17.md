@@ -29,3 +29,11 @@ Recorded from the CEO's messages. These are requirements, not ideas to weigh. Ea
 
 ## Every app
 - For each app: what is missing, and what we do differently from the market. Be honest.
+
+## Money and timing (CEO, 2026-12-17)
+- Build everything now in the background using free or near-free options. Pay for services, and deploy publicly, only once the seed money arrives.
+- Means: build and test against the Firebase emulator (free), free data first (USDA FoodData Central, Open Food Facts, free-exercise-db, free holiday data), AI behind the AI door with a stub and rule-based fallbacks, health through the Apple Shortcut and free cloud sign-ins.
+- Paid items wait for seed money: health aggregator, paid food and price data, bank link, expert reviews, own exercise art and sounds, Apple developer account, Firebase Blaze for production, live AI.
+- Each paid item gets a quote and a switch in the code, so turning it on later is configuration, not a rebuild.
+- The personal app for the two owners keeps running on the current setup until the switch-over.
+- Target stays 10 for every app.
