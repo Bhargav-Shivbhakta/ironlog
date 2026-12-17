@@ -4,6 +4,7 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
 
 ## 2026-12-13
 
+- **Training clean-up** (CEO, 2026-12-17, rule P-1): dropped: the Tuesday/Saturday rest score, the old floor mode (Guided mode has all its features), the Water and Diet tabs inside Training (they live in their own apps; links stay), the 'Weight down' medal, and the old on-device backup format (old backups are imported once at migration; only the new format is written). The weekly tonnage, split and muscle radar charts merge into one chart with three views. Kept: the energy ring's Eaten / Deficit, and hand-typed watch cardio fields for people who cannot sync (remove once the App Store iPhone app syncs Apple Health). CEO also: in-app analytics are weak in every app today and must be rebuilt.
 - **Retired: Panchang features in Calendar** (CEO, 2026-12-17, "they were for personal use"): tithi per day (CAL-090), festivals (CAL-091), auspicious timing (CAL-092) and their filter toggles (CAL-093) are not part of the public app. The 2027 festival data work is stopped. The current personal app keeps them until the new Calendar replaces it.
 - **Training uses the same colour scheme as every other app** (CEO, 2026-12-16). This replaces "only Training dark": Training follows the chosen theme (Quiet precision, Almanac or Daylight) like the other apps, with its own green accent (light: #5DB800, text-safe #397E00, graphics #509E00). No forced dark theme anywhere. (A dark mode for all apps, if ever wanted, would be a separate decision.)
 - **Automation answers** (CEO, 2026-12-16): **bring your own AI**: users can enter their own Claude API key in the app (stored encrypted server-side only); every error is handled with a clear message (invalid key, out of credit, rate-limited, model unavailable); when their key's limits are used up, the app keeps working without AI, or offers our AI subscription. Money automations (bill ticked = paid, trip = spending): automatic for the two of us, **ask first** for new users. Fair chore rotation: either person can turn it on, **both must agree**. Appearance controls (glass colour/blur, wallpapers, night mode): CEO asked what exists now; pending.
@@ -165,3 +166,11 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
 - Release 1 seeds the document once from the old file (now a seed-only data blob); Release 2 deletes the file and the seed path.
 - Pages must work with no plan (other profiles, offline first start) and redraw on the `plan-ready` event.
 - Not solved by this: the data stays in git history, and one shared login means the rules cannot hide the document from the second person.
+
+## 2026-12-17 · Every other personal value moves the same way (CEO)
+
+- Weight and nutrition goals, the Training profile values, the daily routine, water goals and the weather fallback place moved to a second private document,
+  `users/{uid}/apps/hub/data/personal` (shape in [PLAN-DATA.md](PLAN-DATA.md)), loaded by `assets/personal-loader.js`.
+- Same rules as the plan: seeded once from a seed file in Release 1 (`assets/owner-personal.js`, either profile of the shared login may seed it), deleted in Release 2 (`release2b`);
+  pages work with no values and redraw on `personal-ready`.
+- Left in the code on purpose: workout and meal-plan content, the skin routine and its product names, the repo owner's name in the GitHub address (inherent to a public repo). Listed in SECURITY.md SEC-019.
