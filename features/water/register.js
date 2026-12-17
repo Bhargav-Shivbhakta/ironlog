@@ -5,8 +5,8 @@
 import { installWater } from './widget.js';
 import { createDevWater } from './dev.js';
 
-export async function registerWater({ registry, bus, today, nowMin, kv = null, engine = null, call = null, look }) {
+export async function registerWater({ registry, bus, today, nowMin, kv = null, engine = null, store = null, call = null, look }) {
   const dev = engine ? null : await createDevWater({ bus, today, nowMin, call });
-  const widget = installWater({ engine: engine || dev.engine, registry, today, kv, look });
+  const widget = installWater({ store: store || (dev && dev.store), engine: engine || dev.engine, registry, today, kv, look });
   return { widget, engine: engine || dev.engine, dev };
 }

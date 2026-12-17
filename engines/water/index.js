@@ -10,4 +10,5 @@ export { applyImport } from './health-import.js';
 export { createWeatherClient, createHealthClient, MESSAGES, codeOf } from './adapters.js';
 export { shared } from './partner.js';
 export { createWater } from './engine.js';
-export { AUTOMATIONS, MODES, modeOf, followShape, replanProposal, goalProposal } from './automations.js';
+export { AUTOMATIONS, MODES, modeOf, followShape, replanProposal, goalProposal, eveningNudge } from './automations.js';
+export { pantryDelta } from './pantry.js';

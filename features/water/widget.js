@@ -8,14 +8,15 @@ import { widgetBody } from './views.js';
 import * as SH from './sheets.js';
 import { viewOf } from './model.js';
 import { fit } from './fit.js';
+import { insightData, buildCards, needsOf, insightsSheet } from './insights.js';
 import { parseTime, nextFreeSlot } from './time-parse.js';
 import { fmt, clock, hhmm, fromUnit, RULES, planList } from '../../engines/water/index.js';
 
-const SHEETS = { custom: SH.custom, plan: SH.plan, days: SH.days, settings: SH.settings };
-const DETENT = { custom: 'medium', plan: 'large', days: 'medium', settings: 'large' };
+const SHEETS = { custom: SH.custom, plan: SH.plan, days: SH.days, settings: SH.settings, insights: (v, D) => insightsSheet(D.ins || {}) };
+const DETENT = { custom: 'medium', plan: 'large', days: 'medium', settings: 'large', insights: 'large' };
 // deps: {engine (engines/water), registry, look?, kv?, today, notify?: (title, body) => void}
-export function installWater({ engine, registry, look = () => document.documentElement.dataset.look || 'precision', kv = null, today, notify = defaultNotify }) {
-  const UI = { off: 0, sel: -1 }, D = { ml: 150, plan: { t: '', ml: '250' } }; let handle = null, name = null, ready = null, loadedFor = null; const notified = new Set();
+export function installWater({ store = null, engine, registry, look = () => document.documentElement.dataset.look || 'precision', kv = null, today, notify = defaultNotify }) {
+  const UI = { off: 0, sel: -1 }, D = { ml: 150, plan: { t: '', ml: '250' } }; let hhAt = 0, handle = null, name = null, ready = null, loadedFor = null; const notified = new Set();
   if (typeof document !== 'undefined' && !document.querySelector('link[data-water-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./water.css', import.meta.url).href; l.dataset.waterCss = ''; document.head.append(l); }
   const ensure = async () => { if (loadedFor === today() && ready) return ready; loadedFor = today(); ready = engine.load(); await ready; if (kv) D.ml = (await kv.get('water.lastCustom')) || D.ml; engine.applyWeather().then(() => engine.importHealth()).then(() => autos()).then(() => refresh()).catch(() => {}); return ready; };
   const autos = async () => { for (const a of await engine.evaluate()) UI.notice = a.text; };      // shown as a line in the widget with one Undo, not a toast over the buttons
@@ -25,7 +26,7 @@ export function installWater({ engine, registry, look = () => document.documentE
 
   // ---------- drawing ----------
   async function refresh() {
-    await ensure(); const v = V();
+    await ensure(); if (Date.now() - hhAt > 60000) { hhAt = Date.now(); await engine.household().catch(() => {}); } const v = V();
     for (const el of document.querySelectorAll('.widget[data-type="water"]')) { const body = el.querySelector('.widget-body'); if (body && el.dataset.state !== 'loading') body.innerHTML = widgetBody(v, el.dataset.size, look()); }
     fit(); redrawSheet(v);
   }
@@ -43,7 +44,7 @@ export function installWater({ engine, registry, look = () => document.documentE
   const draftFor = (n) => { if (n === 'custom') D.cu = D.ml; if (n === 'plan' && !D.plan.t) D.plan = { t: nextFreeSlot(engine.ctx().now, engine.plan().map((p) => p.time)), ml: '250' }; };
   const setHead = (h3, c) => { h3.innerHTML = c.t + (c.sub ? `<small>${c.sub}</small>` : ''); };
   async function show(n) {
-    await ensure(); if (n === 'days') { UI.off = 0; UI.sel = -1; } if (n === 'custom') D.cu = D.ml; if (n === 'plan' && !D.plan.t) draftFor('plan');
+    await ensure(); if (n === 'insights') { const t = today(), data = await insightData(store, t).catch(() => null); D.ins = { cards: data ? buildCards(data, t) : [], needs: data ? needsOf(data, t) : [], open: D.ins ? D.ins.open : new Set() }; } if (n === 'days') { UI.off = 0; UI.sel = -1; } if (n === 'custom') D.cu = D.ml; if (n === 'plan' && !D.plan.t) draftFor('plan');
     const c = SHEETS[n](V(), n === 'custom' ? { ml: D.cu } : D);
     if (handle && handle.el.isConnected) {
       setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; let f = handle.el.querySelector('.sheet-foot');
@@ -83,7 +84,9 @@ export function installWater({ engine, registry, look = () => document.documentE
     addplan: () => { const t = parseTime(D.plan.t); if (Number.isNaN(t)) { toast({ message: 'Type a time like 14:00', kind: 'error' }); placeToast(); return; }
       return change(async () => { const ml = +D.plan.ml || 250; await engine.addPlan(t, ml); D.plan = { t: '', ml: String(ml) }; draftFor('plan'); return `Planned ${fmt(engine.state(), ml)} at ${clock(t)}`; }); },
     rm: (id) => change(async () => { const p = engine.plan().find((x) => x.id === id); await engine.removePlan(id); return p ? `${clock(p.time)} removed from the plan` : false; }),
-    days: () => show('days'),
+    days: () => show('days'), insights: () => show('insights'),
+    'ins.why': (id) => { const o = D.ins.open; o.has(id) ? o.delete(id) : o.add(id); redrawSheet(); },
+    'ins.do': (a) => { const [id] = a.split('|'); if (id === 'water.add') return act.custom(); if (id === 'water.addReminder') return act.settings(); toast({ message: 'Opens in its app' }); placeToast(); },
     dnav: (d) => { const v = V(), step = +d; if (step > 0 && !viewHasEarlier(v)) return; UI.off = Math.max(0, UI.off + step); UI.sel = -1; refresh(); },
     settings: () => show('settings'),
     accept: async (id) => { const r = await engine.accept(id); await refresh(); if (r) say(r.text, () => engine.undoAuto()); },
@@ -122,6 +125,7 @@ export function installWater({ engine, registry, look = () => document.documentE
     const t = e.target, b = t.dataset && t.dataset.bind; if (!b || !b.startsWith('set.')) return; const key = b.slice(4), w = engine.state(), val = t.value.trim();
     if (key === 'start' || key === 'end') { const m = parseTime(val); if (Number.isNaN(m)) { toast({ message: 'Type a time like 7:00', kind: 'error' }); placeToast(); return redrawSheet(); } await engine.set({ [key]: hhmm(m) }); }
     else if (key === 'ncup' || key === 'nbottle' || key === 'nthird') await engine.set({ [key]: val.slice(0, 12) || w[key] });
+    else if (key === 'pantryProduct') { await engine.set({ pantryProduct: val || null }); await engine.syncPantryNow(); }
     else if (['cup', 'bottle', 'third'].includes(key)) { const n = parseFloat(val.replace(',', '.')); await engine.set({ [key]: Number.isFinite(n) && n >= 0 ? fromUnit(w, n) : w[key] }); }
     await refresh();
   }

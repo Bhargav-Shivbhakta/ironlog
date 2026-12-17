@@ -43,7 +43,10 @@ function planRow(v) {
     (n ? ibtn('wt.snooze', 'clock', `Snooze the next drink ${v.w.snooze} minutes`) + ibtn('wt.skip', 'x', 'Skip the next drink') : '') + bell(v) + '</div>';
 }
 // one line at the top when an automation (Ask mode) has a proposal: "Hot day: +250 ml?"  [accept] [not today]
-const needs = (v) => { if (v.notice) return `<div class="wl needs"><span class="t">${esc(v.notice)}</span>${ibtn('wt.undoauto', 'undo-2', 'Undo: ' + v.notice)}${ibtn('wt.dismiss|notice', 'x', 'Dismiss')}</div>`; const p = v.proposals && v.proposals[0]; return p ? `<div class="wl needs"><span class="t">${esc(p.text)}</span>${ibtn('wt.accept|' + p.id, 'check', 'Accept: ' + p.text)}${ibtn('wt.dismiss|' + p.id, 'x', 'Not today')}</div>` : ''; };
+const nudgeRow = (v) => `<div class="wl needs"><span class="t">${esc(v.nudge.text)}</span>${ibtn('wt.planopen', 'chevron-right', 'Open today\'s plan')}</div>`;
+const needs = (v) => { if (v.notice) return `<div class="wl needs"><span class="t">${esc(v.notice)}</span>${ibtn('wt.undoauto', 'undo-2', 'Undo: ' + v.notice)}${ibtn('wt.dismiss|notice', 'x', 'Dismiss')}</div>` + (v.nudge ? nudgeRow(v) : ''); const p = v.proposals && v.proposals[0]; if (!p && v.nudge) return `<div class="wl needs"><span class="t">${esc(v.nudge.text)}</span>${ibtn('wt.planopen', 'chevron-right', 'Open today\'s plan')}</div>`; return p ? `<div class="wl needs"><span class="t">${esc(p.text)}</span>${ibtn('wt.accept|' + p.id, 'check', 'Accept: ' + p.text)}${ibtn('wt.dismiss|' + p.id, 'x', 'Not today')}</div>` : ''; };
+const hhText = (v) => { const h = v.household; return `Together ${big(v, h.together)} · ${h.others.map((o) => esc(o.name) + ' ' + big(v, o.ml)).join(', ')}`; };
+const hhRow = (v) => (v.household && v.household.count > 1 ? xr(`<p class="wsub">${hhText(v)}</p>`) : '');
 const bell = (v) => ibtn('wt.bell', v.w.rem ? 'bell' : 'bell-off', v.w.rem ? 'Reminders on' : 'Reminders off', '', v.w.rem);
 function bars7(v) {
   const a = v.days.slice(-7), L = a.map((r) => 'SMTWTFS'[parts(r.date).wd]);
@@ -90,12 +93,12 @@ export function bodyS(v, look) {
 }
 export const bodyM = (v) => needs(v) + topRow(v) + btnRow(v);
 export const bodyL = (v) => needs(v) + topRow(v) + btnRow(v) + paceLine(v) + planRow(v) + bars7(v) + footRow(v);
-export const bodyW = (v) => `<div class="wsplit"><div>${needs(v)}${topRow(v)}${btnRow(v)}${paceLine(v)}${planRow(v)}${footRow(v)}${upcoming(v)}</div><div>${chart30(v, true)}</div></div>`;
+export const bodyW = (v) => `<div class="wsplit"><div>${needs(v)}${topRow(v)}${btnRow(v)}${paceLine(v)}${planRow(v)}${footRow(v)}${upcoming(v)}${hhRow(v)}</div><div>${chart30(v, true)}</div></div>`;
 export function bodyT(v) {
   const n = v.next;
   return needs(v) + topRow(v) + btnRow(v) + paceLine(v) + '<p class="wsec">Today\'s plan</p>' + planList(v) +
     `<div class="wl">${n ? ibtn('wt.snooze', 'clock', `Snooze the next drink ${v.w.snooze} minutes`) + ibtn('wt.skip', 'x', 'Skip the next drink') : ''}${bell(v)}<span class="t"></span>${btn('wt.planopen', 'Plan a drink', 'btn--plain', 'plus')}</div>` +
-    '<p class="wsec">This week</p>' + bars7(v) + footRow(v) + xr(`<div class="stats3">${statsInner(v)}</div>`);
+    '<p class="wsec">This week</p>' + bars7(v) + footRow(v) + hhRow(v) + xr(`<div class="stats3">${statsInner(v)}</div>`);
 }
 export const widgetBody = (v, size, look) => ({ S: bodyS, M: bodyM, L: bodyL, W: bodyW, T: bodyT }[size] || bodyL)(v, look);
 export { planItem, statusWord, partial, amt };

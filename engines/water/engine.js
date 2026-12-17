@@ -12,19 +12,22 @@ import { due, snoozeNext } from './reminders.js';
 import { shared } from './partner.js';
 import { bonusFor } from './weather-goal.js';
 import { applyImport } from './health-import.js';
-import { modeOf, MODES, AUTOMATIONS, followShape, replanProposal, goalProposal } from './automations.js';
-import { createWeatherClient, createHealthClient, fail } from './adapters.js';
+import { modeOf, MODES, AUTOMATIONS, followShape, replanProposal, goalProposal, eveningNudge } from './automations.js';
+import { pantryDelta, trimLedger } from './pantry.js';
+import { createWeatherClient, createHealthClient, fail, codeOf } from './adapters.js';
 
-const SETTING_KEYS = ['goal', 'unit', 'ncup', 'cup', 'nbottle', 'bottle', 'nthird', 'third', 'start', 'end', 'rem', 'match', 'notif', 'snooze', 'every', 'repeat', 'pace', 'weatherGoal', 'healthImport', 'auto'];
+const SETTING_KEYS = ['goal', 'unit', 'ncup', 'cup', 'nbottle', 'bottle', 'nthird', 'third', 'start', 'end', 'rem', 'match', 'notif', 'snooze', 'every', 'repeat', 'pace', 'weatherGoal', 'healthImport', 'auto', 'pantryProduct'];
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 // deps: {store, bus, today: () => 'YYYY-MM-DD', nowMin: () => minutes since midnight, personalGoal?: () => ml | null, partnerUid?, ids?, call?: (name, payload) => Promise (the server adapters), place?: () => {lat, lon, tz} | null}
-export function createWater({ store, bus, today, nowMin, personalGoal = () => null, partnerUid = null, ids = null, call = null, place = () => null, weatherClient = null, healthClient = null }) {
+export function createWater({ store, bus, today, nowMin, personalGoal = () => null, partnerUid = null, members = null, pantry = null, ids = null, call = null, place = () => null, weatherClient = null, healthClient = null }) {
   let w = null, seq = 0; const snoozed = {}, status = { weather: null, health: null };
   const weatherC = weatherClient || createWeatherClient({ call, enabled: () => !!(w && w.weatherGoal) }), healthC = healthClient || createHealthClient({ call, enabled: () => !!(w && w.healthImport) });
   const newId = ids || (() => 's' + Date.now().toString(36) + (seq++).toString(36));
   const ctx = () => ({ today: today(), now: nowMin(), id: newId });
   const emit = (type, data) => bus && bus.emit(type, data);
+  const others = () => (members ? members() : partnerUid ? [{ uid: partnerUid, name: 'Partner' }] : []);
+  let ledger = {}, hh = [], pantryChain = Promise.resolve();
   const pend = { weather: null, workoutMin: 0, dismissed: new Set(), applied: [] };
   if (bus && bus.on) bus.on('workout.finished', (e) => { if (e.data && e.data.date === today()) { pend.workoutMin += Math.round((e.data.durationSec || 0) / 60); pend.dismissed.delete('goal'); } });
   if (bus && bus.on) bus.on('day.shapeChanged', (e) => { if (e.data && e.data.wake && e.data.sleep) api.followDay(e.data).catch(() => {}); });
@@ -32,7 +35,8 @@ export function createWater({ store, bus, today, nowMin, personalGoal = () => nu
 
   async function load() {
     const t = today(), from = addDays(t, -RULES.windowDays);
-    const [set, tpl, days] = await Promise.all([store.get({ kind: 'waterPlan', id: 'settings' }), store.get({ kind: 'waterPlan', id: 'template' }), store.query('water', [['date', '>=', from]])]);
+    const [set, tpl, days, led] = await Promise.all([store.get({ kind: 'waterPlan', id: 'settings' }), store.get({ kind: 'waterPlan', id: 'template' }), store.query('water', [['date', '>=', from]]), store.get({ kind: 'waterPlan', id: 'pantryLedger' })]);
+    ledger = (led && led.map) || {};
     const s = set || {}, next = { ...DEFAULTS };
     for (const k of SETTING_KEYS) if (s[k] !== undefined && s[k] !== null) next[k] = s[k];
     const pg = personalGoal(); next.goal = Number(s.goal) > 0 ? Number(s.goal) : (Number(pg) > 0 ? Number(pg) : NEUTRAL_GOAL);
@@ -56,7 +60,15 @@ export function createWater({ store, bus, today, nowMin, personalGoal = () => nu
     const b = bonusFor({ tempMaxC: hot.tempMaxC, humidityPct: hot.humidityPct, workoutMin: pend.workoutMin }); return goalProposal(x, b, hot.tempMaxC >= 30 ? 'Hot day' : 'You trained'); };
   const setBonus = (bonus) => change((n, t) => { n.bonus = bonus; n.bonusDate = t.today; n.goals[t.today] = n.goal + bonus; });
   async function applyAuto(id, text, fn) { const snap = clone(mine()); const r = await change((n, t) => { fn(n, t); }); if (r === false) return null; pend.applied.push({ id, text, snap }); return { id, text }; }
-  const logged = (d) => emit('water.logged', { date: d, ml: 0, totalMl: total(w, d) });
+  const logged = (d) => { emit('water.logged', { date: d, ml: 0, totalMl: total(w, d) }); syncPantry(d); };
+  // pantry: take the difference out of the linked product, one at a time; a failure keeps the ledger so the next change retries
+  function syncPantry(d) {
+    if (!pantry || !w.pantryProduct || d < addDays(today(), -RULES.pantryDays)) return pantryChain;
+    pantryChain = pantryChain.then(async () => { const ml = total(w, d), delta = pantryDelta(ledger, d, ml); if (!delta) return;
+      try { await pantry.apply(w.pantryProduct, delta, d); ledger = trimLedger({ ...ledger, [d]: ml }); await store.create('waterPlan', { map: ledger }, { id: 'pantryLedger' }); status.pantry = { ok: true }; }
+      catch (e) { status.pantry = fail(codeOf(e) === 'unknown' ? 'unavailable' : codeOf(e)); } });
+    return pantryChain;
+  }
 
   const api = {
     load, state: mine, ctx,
@@ -102,15 +114,24 @@ export function createWater({ store, bus, today, nowMin, personalGoal = () => nu
     async set(patch) { await change((n) => { for (const k of Object.keys(patch)) if (SETTING_KEYS.includes(k)) n[k] = patch[k]; n.unit = n.unit === 'oz' ? 'oz' : 'ml'; n.goal = Math.max(RULES.goalMin, Math.min(RULES.goalMax, Math.round(Number(n.goal) || NEUTRAL_GOAL))); }); },
     // undo of any change: the whole state before it, written back (the mockup's Undo restores everything)
     snapshot: () => clone(mine()),
-    async revert(snap) { await change((n) => { for (const k of ['sips', 'plans', 'goals', 'log', 'template', 'bonus', 'bonusDate', ...SETTING_KEYS]) n[k] = clone(snap[k]); }); emit('water.logged', { date: today(), ml: 0, totalMl: total(w, today()) }); },
+    async revert(snap) { await change((n) => { for (const k of ['sips', 'plans', 'goals', 'log', 'template', 'bonus', 'bonusDate', ...SETTING_KEYS]) n[k] = clone(snap[k]); }); logged(today()); },
     snoozeReminder: (id, minutes) => { snoozed[id] = ctx().now + minutes; },
     // the partner's day (read through the store: nothing comes back if it is not shared); null = not shared
-    async partnerDay(d = today()) {
-      if (!partnerUid) return null;
-      const r = await store.get({ kind: 'water', id: d, owner: partnerUid }, { owner: partnerUid, source: 'server' }).catch(() => null);
+    // household: every other member's day through the store (its permit decides; nothing comes back for a member who has not shared water)
+    async partnerDay(d = today(), uid) {
+      const m = uid ? { uid } : others()[0]; if (!m) return null;
+      const r = await store.get({ kind: 'water', id: d, owner: m.uid }, { owner: m.uid, source: 'server' }).catch(() => null);
       return r ? { ml: Number(r.totalMl) || 0, goal: Number(r.goalMl) || 0 } : null;
     },
+    async household(d = today()) {
+      const rows = await Promise.all(others().map(async (m) => { const r = await api.partnerDay(d, m.uid); return r ? { uid: m.uid, name: m.name || 'Member', ml: r.ml, goal: r.goal } : null; }));
+      hh = rows.filter(Boolean); return api.householdNow();
+    },
+    householdNow() { const t = today(), x = mine(), me = { ml: total(x, t), goal: goalFor(x, t, t) }; return { mine: me, others: hh, together: me.ml + hh.reduce((a, o) => a + o.ml, 0), count: hh.length + 1 }; },
     async sharedToday() { const t = today(), x = mine(); return shared({ ml: total(x, t), goal: goalFor(x, t, t) }, await api.partnerDay(t)); },
+    nudge: () => eveningNudge(mine(), ctx()),
+    pantryProducts: () => (pantry && pantry.products ? pantry.products() : []),
+    async syncPantryNow() { for (let i = 0; i <= RULES.pantryDays; i++) syncPantry(addDays(today(), -i)); await pantryChain; return status.pantry; },
     // ---- automations (AUT-041, AUT-042): each has a mode; Ask lists a proposal, Do applies it and offers one Undo ----
     modes: () => Object.fromEntries(Object.keys(AUTOMATIONS).map((k) => [k, modeOf(mine(), k)])),
     async setMode(rule, mode) { if (!AUTOMATIONS[rule] || !MODES.includes(mode)) return; await change((n) => { n.auto = { ...(n.auto || {}), [rule]: mode }; }); },

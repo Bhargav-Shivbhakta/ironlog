@@ -56,14 +56,15 @@ The only network call is `call(name, payload) -> Promise<response>` injected int
 2. Does the whole job
 - [x] Core jobs with real clicks: see Results.
 - [~] Must and Should features: there is no `docs/product/water-ten.md`; built from the core jobs, WID-147..171 and AUT-041/042/017. Weather and health adapters complete on the client.
-- [x] Automations: AUT-041 follow my day (Do), AUT-042a re-plan when behind (Do), AUT-042b higher goal (Ask); each Do / Ask me / Off, one Undo (`engine.undoAuto`). [ ] AUT-017 (missed drinks in the evening nudge) belongs to the Nudges engine: the data is there (`engine.plan()` status `missed`), not wired.
-- [ ] Insight cards (analytics-ten): not built; `engine.pattern()` (when you drink) and `series/stats` are ready for the Insights engine.
-- [ ] Cross-app links, [ ] Sharing UI: `engine.partnerDay/sharedToday` work through the store permit (tested); no UI for the partner total (the mockup has none; Today's shared strip can use it).
+- [x] Automations: AUT-041 follow my day (Do), AUT-042a re-plan when behind (Do), AUT-042b higher goal (Ask); each Do / Ask me / Off, one Undo (`engine.undoAuto`). [x] AUT-017 evening nudge: from 20:00 the widget shows "N planned drinks missed" (`engine.nudge()`, tested; shown beside an automation notice too).
+- [x] Insight cards: `features/water/insights.js` builds D5 and X5 from `engines/insights` (`createStandard`); 30-day sheet, Insights button (L: 2 taps; job in water-l.json).
+- [x] Household total: `engine.household(d)` over `members()` (any number of people); each is read through the store permit, so only what each person shares shows. Widget W and T show "Together 4.25 L · Sam 1.8 L, Kim 1.2 L" (made-up members in dev). [~] Cross-app links: bus entry and door wiring are with the integration builder.
 3. Quality
-- [~] ui-check: see Results (light only; the kit has no dark theme for it). [~] long-content pass: Results. [~] buttons.js: Results. [ ] Speed, offline, design critic, rules-check on the app's files (`node tools/check/all.js --static`: no water file listed except the duplicate-helper hit, fixed).
+- [x] ui-check light and dark (L, T dark 390/1440), long-content pass, size (36 KB gzip of 80), reads on open, offline logging: see Results. [~] buttons.js: Results (rest scene only). [ ] design critic.
+- [x] Rules check `node tools/check/all.js --static`: no water hit (one duplicate helper fixed).
 4. Safe and legal: [ ] not reviewed (no security/compliance/privacy reviewer yet). The hot-day numbers and "more water" need the health compliance read. No Firestore rules tests (kinds `water`, `waterPlan` already exist in `data/kinds.js`).
 5. Built for everyone
-- [x] Nothing fixed to the two owners: no names, profiles or personal goal (default 2,000 ml, a private value from `personalGoal()` wins); button names and sizes are settings; the pantry link to one named product was not ported.
+- [x] Nothing fixed to the two owners: no names, profiles or personal goal (default 2,000 ml, a private value from `personalGoal()` wins); button names and sizes are settings; the pantry deduction works for any product the person links in Water settings.
 - [x] Generalised: see "Generalised".
 6. Proven with people: [ ] not done.
 
@@ -108,9 +109,9 @@ Changed from the mockup: auto-plan spaces drinks by the "every N hours" setting 
 1. **Reconcile with Training** (`reconcileWater`, `pushWaterToGym`, `w.sync`): two copies needed a go-between; there is one record now.
 2. **Old plain-list `log` per day** and the pass that turns it into untimed drinks: a one-time migration job, not engine logic. `log` and `sync` stay only inside the pure functions so the golden tests match; they are not stored.
 3. **Fixed personal goals** (`wDefGoal` reading a private value per named person): replaced by a neutral 2,000 ml default and a private value passed in.
-4. **Water out of one named pantry product** (`waterpantry.js`, product id `costco-water`, hard-coded for the first owners' shop): does not make sense for others. General version: Inventory listens to `water.logged` and takes it from any product the person marks as "drinking water". Not built (belongs to Inventory).
+4. **Water out of one named pantry product** (`waterpantry.js`, product id `costco-water`, hard-coded for the first owners' shop): does not make sense for others. General version: Inventory listens to `water.logged` and takes it from any product the person marks as "drinking water". Built (see Generalised). (was: belongs to Inventory). 
 5. **Logging on a past day from the 30-day bars** (`waterView`): the engine takes a date; the approved mockup is today only. Not in the UI: tell me if you want it.
-6. **Missed-drink line in the evening nudge** (app.js 1431): belongs to Nudges (AUT-017); data ready.
+6. **Missed-drink line in the evening nudge** (app.js 1431): built as AUT-017 in the widget; no longer dropped.
 7. **Drinking animation** (pour, goal splash): decoration; not built. The Today `Drinking animation` setting row is ignored.
 8. **Snooze that hides the reminder** (live `waterSnooze`): replaced by the mockup's "move the drink later".
 
@@ -119,22 +120,28 @@ Changed from the mockup: auto-plan spaces drinks by the "every N hours" setting 
 - Button names and sizes: the defaults Glass / Bottle / Mug are settings, third one can be turned off with 0.
 - Day window, snooze minutes, auto-plan hours: settings.
 - The wake and sleep rule (AUT-041) works for any person's Schedule.
-- Pantry link: a general "drinking water product" idea (P-1 #4), not built.
+- Pantry link: any product the person picks (`set.pantryProduct`); a ledger of ml already taken out keeps it idempotent when a drink is edited or undone.
+- Household: any number of members, no names or two-person limit; sharing levels come from the store permit.
+- Weather place: from the person's settings (typed city, or device location only if allowed, never required), a prefs record via data/; the client never asks for it.
 
 ## Results (a machine shared with other builders; timeouts under load were re-run)
-- Unit and golden: 42 passed (46,943 golden comparisons).
-- Taps (real clicks, 3 looks): L 126/126 (390, 820, 1440), M 27/27, S 9/9, Wide 42/42 (820, 1440), Tall 54/54 (820, 1440; at 390 Tall is drawn as Large). Daily jobs max 2 taps (custom amount = plus, Log; undo from the toast = 2), weekly max 3 (units to oz, hot-day switch = plan, settings, switch).
-- ui-check `app/index.html?widgets=water:S|M|L|W|T`, 3 looks x 390/820/1440 x Larger: PASS for all five (12 warnings each, all "clipped Today pages" from the Today pager, same as Training).
+- Unit and golden: 45 passed (46,943 golden comparisons).
+- Taps (real clicks, 3 looks, page `features/water/dev.html?widgets=water:X`, X = S M L W T): S 3/3, M 9/9, L 45/45 (390, 820, 1440), Wide 14/14, Tall 20/20 (820, 1440). Daily max 2 taps, weekly max 3. New: L Insights 2 taps, Tall household 0 taps.
+- ui-check on dev.html, 3 looks x 390/820/1440 x Larger: PASS for S, M, L, W, T. Dark (`&theme=dark`, verified data-theme=dark): L and T PASS, 0 warnings.
 - Long-content pass `tools/test/water-long.js` (13-letter names, 6000 ml, 24 planned drinks, 120 drinks, 4 sheets, 5 sizes x 3 looks x 3 widths x Larger): 90/90 PASS. It found and I fixed: vertical letters in the settings rows, names cut with "...", sheet sub-title on the title line.
 - `buttons.js`: NOT completed; its scenes are Today-wide and it kept crashing ("browser closed") while other builders ran tests. Not re-run.
-- Not run: dark theme (the kit has none), speed, offline, the Swift build.
+- Long-content pass re-run on dev.html: 90/90 PASS (0 FAIL).
+- `buttons.js` run alone (`WIDTHS=390,1440 LOOK=precision`, light): 80 measurements (54 labels, 48 icons), 0 below target, no JS errors. Only the rest scene (no open sheets) and the precision look; dark and the other looks not run.
+- Speed (REPORT.md §4 has no Water item; `hotpaths.js` has no Water section, so I timed the engine at 5 years / 1,824 day records on the in-memory store): load 1 ms, add a drink 1 ms, streak/series/stats/pattern <1 ms on a 4x phone estimate; reads are bounded to the 120-day window. Insights compute only when the sheet opens, not at first paint. Whole-door profile (`profile.js`) not run: Water has no door of its own.
+- `tools/test/water-extra.js`: PASS (size 36.1 KB gzip, nudge, household, pantry select, offline logging, no JS errors). Not run: the Swift build.
 
 ## Not done
-Insight cards; AUT-017; Today display toggles for the widget; partner total UI; past-day logging; the dark theme; speed/offline measurements; Firestore rules tests; the Swift change is not compiled; no `water-ten.md` exists to check Must/Should against; notifications are in-page only (the server `reminders` queue in architecture 8.3 is the real way, not wired).
+Today display toggles for the widget; past-day logging; Firestore rules tests; the Swift change is not compiled (Health permission text does not yet mention water); no `water-ten.md` to check Must/Should against; notifications are in-page only; design critic and people testing.
 
 ## Questions
 - Lead: `day.shapeChanged {wake, sleep}` is not in `core/bus/catalogue.js`; AUT-041 listens for it. Add it?
-- Lead: `doors/door.js` carries my 3 test lines; please wire `registerWater` the way you want (pass the real engine and `call`).
+- Integration builder (via lead): door wiring of `registerWater` (real store, `call`, `members`, place) and the `day.shapeChanged` bus entry. door.js no longer carries my lines.
 - Training builder: `[long]` JS error "Cannot access 'long' before initialization" showed once in my tap run (daylight 390, `app/index.html`) from `doors/door.js`/Training dev; not mine.
 - Diet/Training builders: call `water.add` / read `water.total()` instead of keeping their own water numbers (TRN-049, DIET-160).
-- Weather/place owner: the place for `createWater({place})`.
+- Weather place: answered, it comes from a prefs record via data/ (settings); the settings row for it is Settings' to add.
+- Test page: `features/water/dev.html?widgets=water:L` (`?look`, `?text=large`, `?theme=dark`, `?time=HH:MM`).

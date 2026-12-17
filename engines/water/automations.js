@@ -28,3 +28,9 @@ export function replanProposal(w, ctx) {
 }
 // goal: the proposal text for a bonus (ml) that is higher than today's
 export const goalProposal = (w, bonus, why) => (bonus > (w.bonusDate ? Number(w.bonus) || 0 : 0) ? { bonus, text: `${why}: +${fmt(w, bonus)}?` } : null);
+// AUT-017 (read only, Nudges engine shows it with the other still-needs-you items): planned drinks that were missed, from 20:00 on
+export function eveningNudge(w, ctx) {
+  if (ctx.now < RULES.nudgeFrom) return null;
+  const n = planList(w, ctx.today, ctx).filter((p) => status(w, p, ctx.today, ctx).s === 'missed').length; if (!n) return null;
+  return { count: n, text: n + ' planned drink' + (n === 1 ? '' : 's') + ' missed' };
+}

@@ -16,7 +16,7 @@ const over = () => { const bad = [];
   return bad; };
 (async () => { let fails = 0;
   for (const size of sizes) for (const look of looks) for (const W of widths) for (const larger of [false, true]) {
-    const r = await open({ page: `app/index.html?widgets=water:${size}`, look, W, larger }), p = r.p;
+    const r = await open({ page: `features/water/dev.html?widgets=water:${size}`, look, W, larger }), p = r.p;
     await p.evaluate(async () => { const e = window.__water.engine, today = e.ctx().today;
       await e.set({ ncup: 'Wasserflasche', nbottle: 'Trinkflasche', nthird: 'Kaffeebecher', goal: 6000 });
       for (let i = 0; i < 24; i++) await e.addPlan(420 + i * 40, 250 + (i % 5) * 50);

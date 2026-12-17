@@ -189,6 +189,22 @@
   ]
  },
  {
+  "name": "L: open the water insights (30 days, Insights)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.days\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.insights\"]"
+   },
+   {
+    "expect": "Did I drink enough?"
+   }
+  ]
+ },
+ {
   "name": "L: change units to oz (plan, settings, oz)",
   "taps": 3,
   "daily": false,
