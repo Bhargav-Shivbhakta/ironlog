@@ -37,6 +37,18 @@ Common faults, in order of harm: (1) no sentence, so the person must interpret; 
 
 ## 3. Per app: the few insights that matter (rewritten after CEO feedback, 2026-12-17)
 
+**Wording rules (CEO round 3, 2026-12-17, rule U-10): an insight is a way of talking to the person, not a report.** Write for someone with zero background.
+
+1. **Headline = the advice or the plain verdict.** One idea, everyday words, at most about 8 words, no percentages, no units, no jargon, no words like trend, volume, deficit, estimated max. Examples: "Sleep 6+ hours before gym days." "Strong week." "Good day. You ate less than you burned." "Your diet is working."
+2. **One short supporting line** (one sentence, about 12 words) in plain words: "You lift more when you do."
+3. **Numbers, charts and the table only behind "Why?".** The card shows: topic label, headline, supporting line, at most one small visual, and the action row. Tapping "Why?" opens the panel with the numbers, the chart, the data note and "Show as table". A small visual stays on the card only where it reads instantly with no label: one progress line (goal, this week's sessions) or a plain word chip ("Weight: going down"). Otherwise none. No arrows.
+4. **The action is one button with a verb**: "Plan an early night", "Add a protein snack", "Add a back day". A second button is only "Why?".
+5. **Honesty in plain words**: a weak finding wears the badge "Just a hint" and says "may be linked" behind Why?; the data note says what is missing ("Only 3 short nights so far"). Never "causes".
+6. **The question is a small topic label** ("Strength", "Today", "Sleep and training"), not a headline. In the custom builder the headline is the question itself in plain words ("Does protein change your squat?").
+7. **Tone**: like a friend. Present tense, "you". Positive first when the news is good; never alarming; a miss is a prompt, not a score.
+
+The five-part order below (question, answer, reason, visual, action) is the **data model** of a card; on screen it is shown as: headline (answer as advice), support line (reason in one phrase), the small visual, the action; the rest is behind Why?. The tables in 3.1 to 3.7 give the data model; the "Answer" column examples show the numbers that live behind Why?, and each card's on-screen headline is rewritten by rule 1 (for example Training T1 reads "You are getting stronger.", Diet D3 reads "You should reach your goal around March.").
+
 CEO: "the insights I did not like; they should make sense, not just a bunch of bars." So every insight is built in this order, and a card that cannot fill all five is not built:
 
 1. **Question** in plain words. 2. **Answer** as one sentence with the number. 3. **Reason** ("because you trained legs twice and slept 7 h or more"), taken from the person's own data, worded "may be linked" unless it is a plain count. 4. **Visual**, chosen by what words cannot say: a single number, a trend word (Up, Steady, Down) with its size, a progress line toward a goal, or a short two-number comparison. A chart is used only for shape that a sentence loses (a trend among noisy weigh-ins; a scatter of two things). **No bar walls, no radar, no doughnut.** 5. **One action.**
