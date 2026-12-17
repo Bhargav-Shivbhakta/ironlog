@@ -57,10 +57,11 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     let fields;
     if (op.op === 'update') { checkFields(op.fields, { allowDotted: true }); fields = op.fields; }
     else if (op.op === 'softDelete') fields = { deleted: true };
+    else if (op.op === 'restore') fields = { deleted: false };   // keeps createdAt/createdBy/v; only `deleted` and the update stamps change
     else if (op.op === 'increment') fields = { [op.field]: fv.increment(op.n) };
     else throw err('invalid-argument', `unknown operation ${op.op}`);
     const before = loc.scope === 'partner' ? await beforeOf(loc.path, fields) : null;
-    return finish(op, loc, r.id, { op: 'update', data: { ...fields, ...updateStamps(me) } }, s, { op: op.op === 'softDelete' ? 'softDelete' : 'update', before });
+    return finish(op, loc, r.id, { op: 'update', data: { ...fields, ...updateStamps(me) } }, s, { op: op.op === 'softDelete' ? 'softDelete' : op.op === 'restore' ? 'restored' : 'update', before });
   }
   async function beforeOf(path, fields) {
     const cur = (await backend.get(path)).data || {}; const out = {};
@@ -184,6 +185,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     create: (kind, data, o = {}) => one({ op: 'create', kind, data, id: o.id, owner: o.owner }),
     update: (r, fields) => one({ op: 'update', ref: refOf(r), fields }),
     softDelete: (r) => one({ op: 'softDelete', ref: refOf(r) }),
+    restore: (r) => one({ op: 'restore', ref: refOf(r) }),
     hardDelete: (r) => one({ op: 'hardDelete', ref: refOf(r) }),
     increment: (r, field, n = 1) => one({ op: 'increment', ref: refOf(r), field, n }),
     batch: (ops) => run(ops.map((o) => (o.op === 'create' ? o : { ...o, ref: refOf(o.ref) }))),

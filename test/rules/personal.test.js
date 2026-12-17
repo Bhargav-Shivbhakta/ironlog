@@ -167,3 +167,20 @@ test('fixed-id never-shareable docs: late create for the owner only', async () =
   await assertFails(as('A').doc('users/A/private/aiKey').set(stamp('A', { owner: 'A', key: 'z' }), { merge: true })); // not fixed-id list
 });
 
+
+// ================= restore (a soft-deleted record comes back) =================
+test('restore: the owner clears `deleted` on her own record (a plain stamped update; cardio is not one-per-day)', async () => {
+  await assertSucceeds(as('A').doc('users/A/cardio/k1').set(stamp('A', { owner: 'A', date: '2027-01-01', deleted: false })));
+  await assertSucceeds(as('A').doc('users/A/cardio/k1').update(upd('A', { deleted: true })));
+  await assertSucceeds(as('A').doc('users/A/cardio/k1').update(upd('A', { deleted: false })));
+  await assertFails(as('A').doc('users/A/cardio/k1').update({ deleted: true }));                 // unstamped update still denied
+});
+test('restore: an edit-level partner needs the "restored" history entry in the same batch', async () => {
+  await assertSucceeds(partnerWrite('B', 'A', 'workouts', 'w1', 'softDelete', { deleted: true }));
+  await assertFails(partnerWrite('B', 'A', 'workouts', 'w1', 'restored', { deleted: false }, { noLog: true }));   // no entry
+  await assertSucceeds(partnerWrite('B', 'A', 'workouts', 'w1', 'restored', { deleted: false }));
+});
+test('restore: a view-level partner and a stranger cannot restore', async () => {
+  await assertFails(partnerWrite('B', 'A', 'body', 'main', 'restored', { deleted: false }));       // body is shared at view level
+  await assertFails(partnerWrite('X', 'A', 'workouts', 'w1', 'restored', { deleted: false }));     // X is not a household member
+});

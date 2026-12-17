@@ -10,7 +10,9 @@ useRules('demo-hub-functions', async (db, by) => {
   await db.doc('reports/r1').set({ about: 'X' });
   await db.doc('limits/A').set({ n: 1 });
   await db.doc('jobs/j1').set({ type: 'export' });
-  await db.doc('billing/c1').set({ id: 'cus' });
+  await db.doc('billingEvents/paddle_e1').set({ type: 'sub.created' });
+  await db.doc('billingLinks/paddle_c1').set({ uid: 'A' });
+  await db.doc('entitlements/A').set({ effective: {} });
 });
 test('account/*: the person reads their entitlement; nobody writes it from the client; nobody else reads it', async () => {
   await assertSucceeds(as('A').doc('users/A/account/entitlement').get());
@@ -21,8 +23,8 @@ test('account/*: the person reads their entitlement; nobody writes it from the c
   await assertFails(partnerWrite('B', 'A', 'account', 'entitlement', 'update', { plan: 'plus' }));
   await assertFails(as('A').doc('users/A/shares/account').set(stamp('A', { owner: 'A', level: 'view' })));
 });
-test('admin-only collections (blocks, reports, limits, jobs, billing, invites): no client access at all', async () => {
-  for (const p of ['blocks/A', 'reports/r1', 'limits/A', 'jobs/j1', 'billing/c1', 'invites/abc']) {
+test('admin-only collections (blocks, reports, limits, jobs, billingEvents, billingLinks, entitlements, invites): no client access at all', async () => {
+  for (const p of ['blocks/A', 'reports/r1', 'limits/A', 'jobs/j1', 'billingEvents/paddle_e1', 'billingLinks/paddle_c1', 'entitlements/A', 'invites/abc']) {
     await assertFails(as('A').doc(p).get());
     await assertFails(as('A').doc(p).set({ x: 1 }));
     await assertFails(as(null).doc(p).get());

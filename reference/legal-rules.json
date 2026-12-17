@@ -1,0 +1,312 @@
+{
+ "file": "legal-rules",
+ "about": "Country-by-country legal rules Home Hub depends on (health-compliance.md). Not legal advice; a lawyer reads the policies before launch. Statuses follow the doc: verified = tag V (read on a primary page); everything read only through a secondary source or from general knowledge is unverified.",
+ "entries": [
+  {
+   "id": "device-us",
+   "value": "FDA general wellness policy: no device enforcement for products intended only for general wellness and low risk; revised guidance 6 Jan 2026; weight management, fitness and sleep are wellness claims. Naming diseases, abnormal or diagnostic results, treatment guidance or clinical accuracy loses wellness status.",
+   "source": "https://www.cooley.com/news/insight/2026/2026-01-20-fda-opens-aperture-for-wearables-in-latest-general-wellness-guidance",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read via law-firm summaries; the FDA guidance text itself and FDA stance on diet apps are not read (section 9, item 1)."
+  },
+  {
+   "id": "device-eu",
+   "value": "MDR (EU) 2017/745 Rule 11: software giving information used for diagnosis or therapy decisions is at least class IIa; software with no medical intended purpose is not a device (MDCG 2019-11).",
+   "source": "docs/legal/health-compliance.md (1.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "General knowledge for the Rule 11 wording; not re-read."
+  },
+  {
+   "id": "device-uk",
+   "value": "UK MDR 2002; MHRA guidance on stand-alone software including apps: a medical purpose in the claims makes it a device.",
+   "source": "docs/legal/health-compliance.md (1.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Page exists (secondary); criteria are in a PDF not read."
+  },
+  {
+   "id": "device-ca",
+   "value": "Health Canada: apps that track calorie intake and energy expenditure for weight self-management, and general wellness apps, are listed as not medical devices.",
+   "source": "https://www.canada.ca/en/health-canada/services/drugs-health-products/medical-devices/application-information/guidance-documents/software-medical-device-guidance-document.html",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": true
+  },
+  {
+   "id": "device-au",
+   "value": "TGA excludes general health or wellness software (item 14B) that non-invasively monitors a physical parameter; not excluded if for diagnosis, screening, monitoring or treatment of a serious disease; every feature must meet the exclusion.",
+   "source": "https://www.tga.gov.au/resources/guidance/understanding-general-health-or-wellness-software-exclusion",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": true
+  },
+  {
+   "id": "device-in",
+   "value": "CDSCO regulates medical devices under the Medical Devices Rules 2017 with software notified in stages; no clear wellness-app rule found. Treat as high caution.",
+   "source": "docs/legal/health-compliance.md (1.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Ask Indian counsel."
+  },
+  {
+   "id": "privacy-eu",
+   "value": "GDPR: health data is special-category (Art. 9); explicit consent (Art. 9(2)(a)); DPIA for large-scale health data (Art. 35); processor contracts (Art. 28); transfers (Chapter V); 72-hour breach notice (Art. 33); EU representative if no EU base.",
+   "source": "docs/legal/health-compliance.md (5)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Article numbers and the EU-US Data Privacy Framework status for our processors were not verified (section 9, item 3)."
+  },
+  {
+   "id": "privacy-uk",
+   "value": "UK GDPR and Data Protection Act 2018, same shape as the EU; ICO Children's Code for services likely used by under-18s; possible UK representative and ICO fee.",
+   "source": "docs/legal/health-compliance.md (5)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17"
+  },
+  {
+   "id": "privacy-us-ftc-hbnr",
+   "value": "FTC Health Breach Notification Rule: likely covers an app drawing data from several sources; unauthorised disclosure (for example to an ad platform) is a breach; notify individuals within 60 days, the FTC at the same time if 500 or more people; up to $53,088 per violation.",
+   "source": "https://www.ftc.gov/business-guidance/resources/complying-ftcs-health-breach-notification-rule-0",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 365,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "The penalty figure is inflation-adjusted every year: re-check it."
+  },
+  {
+   "id": "privacy-us-washington-mhmda",
+   "value": "Washington My Health My Data Act: separate consumer health data privacy policy, consent to collect and share, separate signed authorisation to sell, deletion including backups, private right of action; in force since 2024. Nevada and Connecticut have similar rules (general knowledge).",
+   "source": "https://atg.wa.gov/protecting-washingtonians-personal-health-data-and-privacy",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Read through a secondary source."
+  },
+  {
+   "id": "privacy-us-states-general",
+   "value": "California CCPA/CPRA and other state laws treat health data as sensitive: notice at collection, rights to know, delete and correct, limit use of sensitive data, no sale or sharing.",
+   "source": "docs/legal/health-compliance.md (5)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "General knowledge."
+  },
+  {
+   "id": "privacy-us-children",
+   "value": "COPPA (under 13). Texas app-store age law SB2420 enjoined Dec 2025; Utah and Louisiana laws start in 2026.",
+   "source": "https://developer.apple.com/news/?id=8jzbigf4",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "The 18+ gate keeps us out of COPPA. Re-check the three state laws."
+  },
+  {
+   "id": "privacy-ca",
+   "value": "PIPEDA and provincial laws: express consent for sensitive health information, breach reporting for real risk of significant harm; Quebec Law 25 adds a privacy impact assessment; CASL for marketing; Quebec language law for consumer contracts.",
+   "source": "docs/legal/health-compliance.md (5)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17"
+  },
+  {
+   "id": "privacy-au",
+   "value": "Privacy Act 1988 and the Australian Privacy Principles: health information is sensitive; the small-business exemption (about A$3m turnover) does not apply to health services or trading in personal information; Notifiable Data Breaches scheme; children's privacy code due about end of 2026.",
+   "source": "docs/legal/health-compliance.md (5)",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Check the exemption with counsel."
+  },
+  {
+   "id": "privacy-in",
+   "value": "DPDP Act 2023 and DPDP Rules 2025 (finalised 13 Nov 2025): main duties start about 18 months later (about May 2027, calculated, not stated by the source); no separate special category for health data; penalties up to Rs 250 crore (general knowledge).",
+   "source": "https://iapp.org/news/a/with-rules-finalized-india-s-dpdpa-takes-force",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Read through a secondary source; date is the doc's own calculation."
+  },
+  {
+   "id": "ai-eu-ai-act-art50",
+   "value": "EU AI Act Article 50 transparency in force since 2 Aug 2026: chatbots must say they are AI; legacy generative systems had until 2 Dec 2026 to mark output; fines up to EUR 15m or 3%.",
+   "source": "https://www.goodwinlaw.com/en/insights/publications/2026/08/alerts-technology-dpc-eu-ai-act-transparency-obligations-now-in-force",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Read through a law-firm alert (V-sec). The 2 Dec 2026 date has now passed: confirm what applies to our own AI features."
+  },
+  {
+   "id": "subscriptions-us-federal",
+   "value": "ROSCA: clear disclosure of material terms, express informed consent, simple cancellation (general knowledge). The FTC click-to-cancel rule was vacated by the Eighth Circuit in July 2025; enforcement continues under ROSCA and the FTC Act.",
+   "source": "docs/legal/health-compliance.md (5.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Vacatur read via titles of law-firm alerts only."
+  },
+  {
+   "id": "subscriptions-us-california",
+   "value": "California ARL amended 1 July 2025: express consent; renewal notice 15-45 days before for plans of a year or more; trial-end notice 3-21 days before for trials over 31 days; price-change notice 7-30 days before; yearly reminder; cancel online if enrolled online. Build to this everywhere in the US.",
+   "source": "https://oag.ca.gov/news/press-releases/attorney-general-bonta-issues-consumer-alert-california%E2%80%99s-automatic-renewal-law",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Other states (New York, Illinois, Colorado, Minnesota) from general knowledge."
+  },
+  {
+   "id": "subscriptions-eu",
+   "value": "Consumer Rights Directive: 14-day withdrawal, waivable for immediately started digital services only with express agreement. Directive (EU) 2023/2673: a mandatory online withdrawal function applicable from 19 June 2026; Germany has had a cancel-button rule since 2022.",
+   "source": "https://www.osborneclarke.com/insights/new-eu-rules-bring-mandatory-withdrawal-button-online-trade",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Applicability date and non-EU seller scope not verified (section 9, item 8). What Paddle takes on is unchecked."
+  },
+  {
+   "id": "subscriptions-uk",
+   "value": "Consumer Contracts Regulations 2013 (14-day cancellation). The DMCC Act subscription regime (reminders, 14-day cooling-off after renewal, easy exit) was delayed again to spring 2027; the CMA can fine up to 10% of global turnover.",
+   "source": "https://www.lewissilkin.com/en/insights/2026/04/02/consumer-law-update-subscriptions-regime-delayed-again-to-spring-2027-102mops",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Delay read via a law-firm update (V-sec)."
+  },
+  {
+   "id": "subscriptions-ca",
+   "value": "Provincial consumer protection acts with cancel and disclosure duties; Competition Act drip-pricing rule (advertised price includes mandatory fees); Quebec requires French.",
+   "source": "docs/legal/health-compliance.md (5.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17"
+  },
+  {
+   "id": "subscriptions-au",
+   "value": "Australian Consumer Law: consumer guarantees, unfair contract terms with large penalties, misleading pricing, no waiver of refund rights for a major failure; a subscription-trap reform has been discussed.",
+   "source": "docs/legal/health-compliance.md (5.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17"
+  },
+  {
+   "id": "subscriptions-in",
+   "value": "Consumer Protection Act 2019 and Dark Patterns Guidelines 2023 (subscription trap); RBI recurring card payment rules: first payment authenticated, pre-debit notification, easy cancellation.",
+   "source": "docs/legal/health-compliance.md (5.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17"
+  },
+  {
+   "id": "pace-advertising-us",
+   "value": "No federal or state rule found that sets a maximum weight-loss pace for a self-directed app. Exposure: FTC Act deception, product liability or negligence, and the wellness line (a pace \"for obesity\" or any condition would not be wellness).",
+   "source": "docs/legal/health-compliance.md (2.6.1)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Absence of a rule is not verified; no regulator was searched one by one."
+  },
+  {
+   "id": "pace-advertising-eu",
+   "value": "No pace rule found. Unfair Commercial Practices, limits on disclaimers (terms cannot waive liability for personal injury), product-safety thinking.",
+   "source": "docs/legal/health-compliance.md (2.6.1)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Absence of a rule is not verified; no regulator was searched one by one."
+  },
+  {
+   "id": "pace-advertising-uk",
+   "value": "ASA/CAP Code weight-loss advertising rules (no encouraging very fast loss, no ads to under-18s); Online Safety Act treats eating-disorder-encouraging content as priority harm to children.",
+   "source": "docs/legal/health-compliance.md (2.6.1)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Absence of a rule is not verified; no regulator was searched one by one."
+  },
+  {
+   "id": "pace-advertising-ca",
+   "value": "No pace rule found. Competition Act misleading-advertising rules apply to claims.",
+   "source": "docs/legal/health-compliance.md (2.6.1)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Absence of a rule is not verified; no regulator was searched one by one."
+  },
+  {
+   "id": "pace-advertising-au",
+   "value": "No pace rule found. ACL consumer guarantees and misleading conduct rules.",
+   "source": "docs/legal/health-compliance.md (2.6.1)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Absence of a rule is not verified; no regulator was searched one by one."
+  },
+  {
+   "id": "pace-advertising-in",
+   "value": "No pace rule found. ASCI guidelines on health and weight-loss advertising; Consumer Protection Act 2019 misleading-ad rules.",
+   "source": "docs/legal/health-compliance.md (2.6.1)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Absence of a rule is not verified; no regulator was searched one by one."
+  }
+ ]
+}

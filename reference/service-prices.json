@@ -1,0 +1,1187 @@
+{
+ "file": "service-prices",
+ "about": "Prices and fees of outside services (vendor list prices as noted in the 2026-12-17 cost model, /home/claude/work/costs/items.csv outside the repo). Only the one-off cost and the list-price note are copied; per-scale monthly projections stay in the cost model because they depend on our own assumptions. Where `source` is not a URL it is the document the cost model cited.",
+ "entries": [
+  {
+   "id": "price-apple-developer-program-organisation-account-99-",
+   "value": {
+    "item": "Apple Developer Program (organisation account, $99 a year)",
+    "category": "Platform",
+    "oneOffUsd": "0",
+    "forApps": "all (iPhone app, widgets, HealthKit, IAP)",
+    "status": "seed",
+    "listPrice": "$99 a year shown as $8.25 a month. Needs a legal entity, a D-U-N-S number (free) and a public website on the company domain"
+   },
+   "source": "https://developer.apple.com/support/enrollment/",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-google-play-developer-account",
+   "value": {
+    "item": "Google Play developer account",
+    "category": "Platform",
+    "oneOffUsd": "25",
+    "forApps": "all (Android / Trusted Web Activity)",
+    "status": "seed",
+    "listPrice": "One-off $25; organisation verification details were not on the page"
+   },
+   "source": "https://support.google.com/googleplay/android-developer/answer/6112435",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-firebase-firestore-reads-writes-storage-egress",
+   "value": {
+    "item": "Firebase Firestore (reads, writes, storage, egress)",
+    "category": "Platform",
+    "oneOffUsd": "0",
+    "forApps": "all",
+    "status": "seed (emulator is free until then)",
+    "listPrice": "Reads $0.03, writes $0.09 per 100k; storage ~$0.15 per GiB-month; free daily quota 50k reads, 20k writes on the one default database. Formula: assumptions rows. 3x multiplier on 09-scale baseline; per-app docs quote 10-50x higher"
+   },
+   "source": "https://cloud.google.com/firestore/pricing",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-firebase-cloud-storage-for-photos-and-attachment",
+   "value": {
+    "item": "Firebase Cloud Storage for photos and attachments (incl. downloads)",
+    "category": "Platform",
+    "oneOffUsd": "0",
+    "forApps": "Skin, Training, Todo, Notes, Pledge, Budget (receipts)",
+    "status": "seed",
+    "listPrice": "5 GB stored and 100 GB downloads free on new buckets; $0.026 per GB-month used (legacy bucket rate); download rate $0.12 per GB is an estimate"
+   },
+   "source": "https://firebase.google.com/pricing/?hl=en",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-firebase-hosting-transfer",
+   "value": {
+    "item": "Firebase Hosting transfer",
+    "category": "Platform",
+    "oneOffUsd": "0",
+    "forApps": "all",
+    "status": "now-free (GitHub Pages) / seed",
+    "listPrice": "360 MB a day free, then $0.15 per GB. GitHub Pages hosts the app today at $0"
+   },
+   "source": "https://firebase.google.com/pricing/?hl=en",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-cloud-functions-invocations-and-compute",
+   "value": {
+    "item": "Cloud Functions (invocations and compute)",
+    "category": "Platform",
+    "oneOffUsd": "0",
+    "forApps": "all",
+    "status": "seed",
+    "listPrice": "2M invocations free, then $0.40 per million; compute $0.0003 per user once above 10k users (from 09-scale.md, not re-verified)"
+   },
+   "source": "https://firebase.google.com/pricing/?hl=en",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-cloud-tasks-and-scheduler-reminders-daily-plan",
+   "value": {
+    "item": "Cloud Tasks and Scheduler (reminders, daily plan)",
+    "category": "Platform",
+    "oneOffUsd": "0",
+    "forApps": "Today, Todo, Clock, Chores, Pledge, Calendar",
+    "status": "seed",
+    "listPrice": "Scheduler jobs about $1 a month assumed once above 1k users"
+   },
+   "source": "architecture/08-server.md 8.8 (Cloud Tasks $0.40 per million after 1M free, checked by verifier 2026-12-14)",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-identity-platform-sign-in-above-50k-mau",
+   "value": {
+    "item": "Identity Platform sign-in (above 50k MAU)",
+    "category": "Platform",
+    "oneOffUsd": "0",
+    "forApps": "all",
+    "status": "seed",
+    "listPrice": "Free to 50,000 MAU, then $0.0055 per MAU to 100k. Page copy dated 2026-10-27. 09-scale.md assumed a blended $0.0033 from the first user; today the first 50k are free. SMS sign-in not used"
+   },
+   "source": "https://cloud.google.com/identity-platform/pricing",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-app-check-with-recaptcha-enterprise",
+   "value": {
+    "item": "App Check with reCAPTCHA Enterprise",
+    "category": "Platform",
+    "oneOffUsd": "0",
+    "forApps": "all",
+    "status": "seed",
+    "listPrice": "Tier prices copied from 09-scale.md (\"10k free, $8 up to 100k, then $1 per 1,000\"); not re-read today. Long token life keeps refreshes near 6.5 a month. Decision OD-7 may remove it"
+   },
+   "source": "architecture/09-scale.md 9.2",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-firebase-cloud-messaging-and-apns-push",
+   "value": {
+    "item": "Firebase Cloud Messaging and APNs push",
+    "category": "Platform",
+    "oneOffUsd": "0",
+    "forApps": "Todo, Clock, Chores, Pledge, Today, Calendar, Schedule",
+    "status": "now-free",
+    "listPrice": "FCM is no-cost; APNs comes with the Apple account"
+   },
+   "source": "https://firebase.google.com/pricing/?hl=en",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-cloud-logging-monitoring-and-firestore-backups-d",
+   "value": {
+    "item": "Cloud Logging, monitoring and Firestore backups (daily export copies)",
+    "category": "Platform",
+    "oneOffUsd": "0",
+    "forApps": "all",
+    "status": "seed",
+    "listPrice": "Backups = data x 8 copies x $0.026 per GB. Logging above the 50 GB free is a $100 allowance at 100k users (estimate)"
+   },
+   "source": "architecture/08-server.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-firebase-crashlytics-and-performance-monitoring",
+   "value": {
+    "item": "Firebase Crashlytics and Performance Monitoring",
+    "category": "Platform",
+    "oneOffUsd": "0",
+    "forApps": "all",
+    "status": "seed",
+    "listPrice": "Listed as free by Firebase; not fetched on its own page"
+   },
+   "source": "https://firebase.google.com/pricing",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-firebase-emulator-dev-and-staging-projects",
+   "value": {
+    "item": "Firebase emulator, dev and staging projects",
+    "category": "Platform",
+    "oneOffUsd": "0",
+    "forApps": "all",
+    "status": "now-free",
+    "listPrice": "Emulator is free; staging stays inside free quota. Demo household nightly reset is negligible"
+   },
+   "source": "https://firebase.google.com/pricing/?hl=en",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-domain-name-com-about-10-12-a-year",
+   "value": {
+    "item": "Domain name (.com, about $10-12 a year)",
+    "category": "Domain and email",
+    "oneOffUsd": "0",
+    "forApps": "all",
+    "status": "seed",
+    "listPrice": "Cloudflare sells at registry cost with no markup, but the page shows no figure; range from a registrar comparison. Needed for the Apple organisation account, privacy policy and sender domain"
+   },
+   "source": "https://www.cloudflare.com/application-services/products/registrar/buy-com-domains",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-company-mailboxes-google-workspace-type-2-3-10-s",
+   "value": {
+    "item": "Company mailboxes (Google Workspace-type, 2 / 3 / 10 seats)",
+    "category": "Domain and email",
+    "oneOffUsd": "0",
+    "forApps": "Support, legal, store accounts",
+    "status": "seed",
+    "listPrice": "$7-8.40 per seat a month assumed; free mail routing is possible at 3 users"
+   },
+   "source": "not fetched",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-transactional-email-resend-or-postmark",
+   "value": {
+    "item": "Transactional email (Resend or Postmark)",
+    "category": "Domain and email",
+    "oneOffUsd": "0",
+    "forApps": "Calendar invites, Chores helper links, account emails",
+    "status": "seed",
+    "listPrice": "Resend free 3,000 a month (100 a day); Pro $20 for 50k, $35 for 100k, $0.90 per 1,000 over. 1,000-user range covers a free-plan daily-cap breach"
+   },
+   "source": "https://resend.com/pricing.md",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-cloudflare-email-worker-email-in-to-task-or-even",
+   "value": {
+    "item": "Cloudflare Email Worker (email-in to task or event)",
+    "category": "Domain and email",
+    "oneOffUsd": "0",
+    "forApps": "Todo, Calendar, Today",
+    "status": "seed",
+    "listPrice": "Free tier covers small use; paid Workers plan about $5 a month at scale"
+   },
+   "source": "architecture/ (todo-ten.md, calendar-ten.md)",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-claude-haiku-5-5-text-vision-and-sonnet-5-5-plan",
+   "value": {
+    "item": "Claude Haiku 5.5 text, vision and Sonnet 5.5 plans (the AI door)",
+    "category": "AI",
+    "oneOffUsd": "0",
+    "forApps": "Diet, Training, Schedule, Todo, Budget, Grocery, Skin, Chores, Notes, Pledge, Today",
+    "status": "seed (live AI)",
+    "listPrice": "Per AI user per month $0.133. Haiku 5.5 $0.10 in / $0.50 out per million; Sonnet 5.5 $2 / $10. Optional US-only processing costs 1.1x. Batch API halves planned jobs (not applied). Cap per plan in 10-ai.md"
+   },
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-speech-to-text-in-the-cloud-whisper-type",
+   "value": {
+    "item": "Speech to text in the cloud (Whisper-type)",
+    "category": "AI",
+    "oneOffUsd": "0",
+    "forApps": "Todo, Notes, Clock",
+    "status": "later",
+    "listPrice": "$0.006 a minute from the doc, not checked; device speech is used first"
+   },
+   "source": "notes-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-paddle-fee-5-0-50-per-transaction-web-sales",
+   "value": {
+    "item": "Paddle fee (5% + $0.50 per transaction, web sales)",
+    "category": "Payments",
+    "oneOffUsd": "0",
+    "forApps": "Billing for all paid apps",
+    "status": "seed",
+    "listPrice": "60% of payers on the web at $7.99 a month. Includes tax, fraud and chargebacks. Products under $10 may need bespoke pricing (open in T-506). Revenue-linked, not infrastructure"
+   },
+   "source": "https://paddle.com/pricing",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-apple-google-commission-on-in-app-purchases-15",
+   "value": {
+    "item": "Apple/Google commission on in-app purchases (15%)",
+    "category": "Payments",
+    "oneOffUsd": "0",
+    "forApps": "Billing in the native apps",
+    "status": "later",
+    "listPrice": "40% of payers; small-business 15% rate (30% otherwise), not re-read this session; US link-out fee case still moving"
+   },
+   "source": "architecture/ app-store-readiness.md section 6",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-apple-health-through-the-apple-shortcuts-bridge",
+   "value": {
+    "item": "Apple Health through the Apple Shortcuts bridge",
+    "category": "Health",
+    "oneOffUsd": "0",
+    "forApps": "Training, Today, Clock, Pledge",
+    "status": "now-free",
+    "listPrice": "CEO-decided; free. Build a test shortcut and prove it on a real iPhone first"
+   },
+   "source": "docs/product/ceo-requests-2026-12-17.md",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-direct-oauth-to-strava-withings-oura-polar-fitbi",
+   "value": {
+    "item": "Direct OAuth to Strava, Withings, Oura, Polar, Fitbit",
+    "category": "Health",
+    "oneOffUsd": "0",
+    "forApps": "Training, Pledge, Today",
+    "status": "now-free",
+    "listPrice": "Free APIs; each needs registration and a commercial-terms check; Strava data is private-only; Fitbit needs a security review"
+   },
+   "source": "docs/product/today-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-health-aggregator-cheapest-published-plan-juncti",
+   "value": {
+    "item": "Health aggregator, cheapest published plan (Junction Launch, then Terra list price)",
+    "category": "Health",
+    "oneOffUsd": "0",
+    "forApps": "Training, Pledge, Today (Garmin and others)",
+    "status": "seed",
+    "listPrice": "Junction Launch is $300 a month flat to 500 connected users; above that it is Enterprise (quote needed). 100k column uses Terra list price (200 credits per connection, $0.005 per credit above 100k included): 19,500 connections; volume discounts likely. Rook: quote needed (no public price found)"
+   },
+   "source": "https://www.junction.com/pricing ; https://tryterra.co/pricing",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-alt-terra-quick-start",
+   "value": {
+    "item": "[ALT] Terra Quick Start",
+    "category": "Health",
+    "oneOffUsd": "0",
+    "forApps": "same",
+    "status": "seed",
+    "listPrice": "$499 a month ($399 on annual billing), 100,000 credits included; 30-day trial"
+   },
+   "source": "https://tryterra.co/pricing",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-alt-junction-launch-enterprise",
+   "value": {
+    "item": "[ALT] Junction Launch / Enterprise",
+    "category": "Health",
+    "oneOffUsd": "0",
+    "forApps": "same",
+    "status": "seed",
+    "listPrice": "No startup discount per the page; Enterprise annual contract"
+   },
+   "source": "https://www.junction.com/pricing",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-alt-rook-connect",
+   "value": {
+    "item": "[ALT] Rook Connect",
+    "category": "Health",
+    "oneOffUsd": "0",
+    "forApps": "same",
+    "status": "seed",
+    "listPrice": "Tiered by active users; no public numbers found"
+   },
+   "source": "https://openwearables.io/compare/rook.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-alt-open-wearables-self-hosted-mit-core",
+   "value": {
+    "item": "[ALT] Open Wearables (self-hosted, MIT core)",
+    "category": "Health",
+    "oneOffUsd": "0",
+    "forApps": "same",
+    "status": "later",
+    "listPrice": "Software free; you pay your own cloud and upkeep time; figures are my estimate"
+   },
+   "source": "https://openwearables.io/compare/rook.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-google-health-api-app-verification-casa-security",
+   "value": {
+    "item": "Google Health API app verification: CASA security assessment (yearly)",
+    "category": "Health",
+    "oneOffUsd": "0",
+    "forApps": "Training, Today (only if the Google Health API or other restricted scopes are used)",
+    "status": "seed",
+    "listPrice": "Assessor fee $500-4,500 a year; first assessment is also due before public launch (counted monthly here). Unverified apps are capped at 100 users. Gmail scopes avoided by design (today-ten.md)"
+   },
+   "source": "https://developers.google.com/health/app-verification",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-usda-fooddata-central-open-food-facts-open-beaut",
+   "value": {
+    "item": "USDA FoodData Central, Open Food Facts, Open Beauty Facts, CosIng, Nager.Date, GeoNames, ECB rates, free-exercise-db",
+    "category": "Food data",
+    "oneOffUsd": "0",
+    "forApps": "Diet, Grocery, Skin, Calendar, Clock, Budget, Training",
+    "status": "now-free",
+    "listPrice": "Free; credit, share-alike and licence checks (ODbL, CC-BY) needed; not re-fetched. Cache to stay under rate limits"
+   },
+   "source": "docs/product/diet-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-fatsecret-premier-brands-restaurants-non-us-mark",
+   "value": {
+    "item": "FatSecret Premier (brands, restaurants, non-US markets)",
+    "category": "Food data",
+    "oneOffUsd": "0",
+    "forApps": "Diet, Grocery",
+    "status": "seed",
+    "listPrice": "Premier Free (US data only) is free for startups under $1M revenue and under $1M funding; Premier is quote-only, priced per market. Ranges are the docs guess (estimate); quote needed"
+   },
+   "source": "https://platform.fatsecret.com/api-editions",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-alt-edamam-nutrition-analysis-basic-29-core-299",
+   "value": {
+    "item": "[ALT] Edamam Nutrition Analysis (Basic $29 / Core $299)",
+    "category": "Food data",
+    "oneOffUsd": "0",
+    "forApps": "Diet",
+    "status": "later",
+    "listPrice": "Plans allow human-initiated requests only; automated use may be cut off. Unlimited plan: contact sales"
+   },
+   "source": "https://developer.edamam.com/edamam-nutrition-api",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-alt-nutritionix-api",
+   "value": {
+    "item": "[ALT] Nutritionix API",
+    "category": "Food data",
+    "oneOffUsd": "0",
+    "forApps": "Diet",
+    "status": "later",
+    "listPrice": "No public price found; enterprise contact only"
+   },
+   "source": "https://docx.syndigo.com/developers/docs/nutritionix-api-guide",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-country-price-data-and-retailer-apis",
+   "value": {
+    "item": "Country price data and retailer APIs",
+    "category": "Food data",
+    "oneOffUsd": "0",
+    "forApps": "Diet, Grocery, Budget",
+    "status": "later",
+    "listPrice": "Own receipts, Open Prices and government statistics first (free); one retailer API per country is quote only"
+   },
+   "source": "docs/product/diet-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-receipt-reading-by-vision-ai-inside-the-ai-door",
+   "value": {
+    "item": "Receipt reading by vision AI (inside the AI door)",
+    "category": "Receipts",
+    "oneOffUsd": "0",
+    "forApps": "Grocery, Budget",
+    "status": "seed",
+    "listPrice": "Counted in the AI row (40 vision calls per AI user)"
+   },
+   "source": "docs/product/grocery-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-alt-mindee-receipt-ocr-starter-44-for-6-000-cred",
+   "value": {
+    "item": "[ALT] Mindee receipt OCR (Starter $44 for 6,000 credits)",
+    "category": "Receipts",
+    "oneOffUsd": "0",
+    "forApps": "Grocery, Budget",
+    "status": "later",
+    "listPrice": "12 receipts per AI user a month; 1 credit per page; 100k figure uses $0.044 per credit (estimate), overage surcharge ignored"
+   },
+   "source": "https://www.mindee.com/pricing",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-plaid-transactions-us-and-canada",
+   "value": {
+    "item": "Plaid Transactions (US and Canada)",
+    "category": "Bank link",
+    "oneOffUsd": "0",
+    "forApps": "Budget",
+    "status": "later",
+    "listPrice": "Pay as you go, no minimum; Free Trial limited to 10 Production Items. $0.25 per account per month comes from a third-party blog; Plaid shows prices only in its Dashboard. Growth plan needs an annual commitment"
+   },
+   "source": "https://plaid.com/pricing",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-bank-link-in-uk-eu-and-india-truelayer-gocardles",
+   "value": {
+    "item": "Bank link in UK, EU and India (TrueLayer, GoCardless Bank Account Data, Account Aggregator provider)",
+    "category": "Bank link",
+    "oneOffUsd": "0",
+    "forApps": "Budget",
+    "status": "later",
+    "listPrice": "TrueLayer and GoCardless are quote only (no public price found). Range uses $0.25-$1.00 per account per month, the docs guess; quote needed"
+   },
+   "source": "https://toolradar.com/tools/truelayer/pricing",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-travel-time-mapbox-directions-counted-choice",
+   "value": {
+    "item": "Travel time: Mapbox Directions (counted choice)",
+    "category": "Maps and weather",
+    "oneOffUsd": "0",
+    "forApps": "Schedule, Calendar, Todo (leave now)",
+    "status": "seed",
+    "listPrice": "First 100,000 requests a month free, then $2 per 1,000 (to 500k), $1.60 to 1M. Uses lookups x (1-cache hit rate)"
+   },
+   "source": "https://www.mapbox.com/pricing/",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-alt-travel-time-google-routes-essentials-pro",
+   "value": {
+    "item": "[ALT] Travel time: Google Routes Essentials / Pro",
+    "category": "Maps and weather",
+    "oneOffUsd": "0",
+    "forApps": "same",
+    "status": "seed",
+    "listPrice": "Essentials $5 per 1,000, 10k free; Pro $10 per 1,000, 5k free; traffic-aware needs Pro. Tiered down at volume"
+   },
+   "source": "https://developers.google.com/maps/billing-and-pricing/pricing?hl=de",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-weather-open-meteo-commercial-plan",
+   "value": {
+    "item": "Weather: Open-Meteo commercial plan",
+    "category": "Maps and weather",
+    "oneOffUsd": "0",
+    "forApps": "Today, Diet (water), Skin (UV), Chores, Calendar",
+    "status": "seed",
+    "listPrice": "Free tier is non-commercial only (10,000 calls a day). Commercial Standard 1M calls a month, Professional 5M. Dollar prices ($29 and $99) come from a 2023-era announcement; the live page lists no amounts. Apple WeatherKit (500k calls free with the developer account) is the native alternative"
+   },
+   "source": "https://open-meteo.com/en/pricing",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-error-monitoring-sentry-team-then-business",
+   "value": {
+    "item": "Error monitoring (Sentry Team, then Business)",
+    "category": "Monitoring",
+    "oneOffUsd": "0",
+    "forApps": "all",
+    "status": "seed",
+    "listPrice": "Developer free (5k errors); Team $26 a month on annual billing ($29 monthly), Business $80 ($89). 100k range includes unknown overage"
+   },
+   "source": "https://sentry.io/pricing",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-lawyer-privacy-policy-terms-gdpr-consent-for-hea",
+   "value": {
+    "item": "Lawyer: privacy policy, terms, GDPR consent for health data, processor agreements, Paddle terms",
+    "category": "Legal",
+    "oneOffUsd": "1500-5000",
+    "forApps": "all",
+    "status": "seed",
+    "listPrice": "Range is my estimate; the repo has no figure. Required before public launch; not legal advice"
+   },
+   "source": "docs/product/app-store-readiness.md section 14",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-company-set-up-legal-entity-for-the-apple-organi",
+   "value": {
+    "item": "Company set-up (legal entity for the Apple organisation account)",
+    "category": "Legal",
+    "oneOffUsd": "500-1500",
+    "forApps": "all",
+    "status": "seed",
+    "listPrice": "Apple needs a legal entity, not an individual (5.1.1(ix) for health fields). Cost varies by country"
+   },
+   "source": "https://developer.apple.com/support/enrollment/",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-company-yearly-fees-registered-agent-state-fees-",
+   "value": {
+    "item": "Company yearly fees (registered agent, state fees, filing)",
+    "category": "Legal",
+    "oneOffUsd": "0",
+    "forApps": "all",
+    "status": "seed",
+    "listPrice": "$100-500 a year, varies by country"
+   },
+   "source": "not fetched",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-trademark-filing-one-class",
+   "value": {
+    "item": "Trademark filing (one class)",
+    "category": "Legal",
+    "oneOffUsd": "350-1500",
+    "forApps": "all",
+    "status": "later",
+    "listPrice": "Optional; fee plus attorney time varies"
+   },
+   "source": "not fetched",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-eu-uk-representative-and-data-protection-support",
+   "value": {
+    "item": "EU/UK representative and data-protection support (GDPR Art. 27)",
+    "category": "Legal",
+    "oneOffUsd": "0",
+    "forApps": "all",
+    "status": "later",
+    "listPrice": "$1,200-3,000 a year if EU users are served; \"possibly\" per readiness doc"
+   },
+   "source": "docs/product/app-store-readiness.md section 14",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-accountant-yearly-tax-and-holiday-table-review-p",
+   "value": {
+    "item": "Accountant: yearly tax and holiday-table review (per country)",
+    "category": "Legal",
+    "oneOffUsd": "0",
+    "forApps": "Budget, Calendar",
+    "status": "later",
+    "listPrice": "$500-2,000 a year per country (docs guess); 1 country at 1k, 3 at 100k"
+   },
+   "source": "docs/product/budget-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-business-insurance-cyber-and-professional-liabil",
+   "value": {
+    "item": "Business insurance (cyber and professional liability)",
+    "category": "Legal",
+    "oneOffUsd": "0",
+    "forApps": "all",
+    "status": "later",
+    "listPrice": "My estimate; optional"
+   },
+   "source": "not fetched",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-registered-dietitian-review-of-macro-rules-floor",
+   "value": {
+    "item": "Registered dietitian: review of macro rules, floors, plan text",
+    "category": "Expert review",
+    "oneOffUsd": "1500-5000",
+    "forApps": "Diet",
+    "status": "seed",
+    "listPrice": "Required before launch (T-503); docs guess"
+   },
+   "source": "docs/product/diet-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-dietitian-yearly-re-review-30-of-first-review",
+   "value": {
+    "item": "Dietitian yearly re-review (30% of first review)",
+    "category": "Expert review",
+    "oneOffUsd": "0",
+    "forApps": "Diet",
+    "status": "later",
+    "listPrice": "\"then yearly\"; 30% of the first cost assumed"
+   },
+   "source": "docs/product/diet-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-dermatologist-or-pharmacist-clash-table-review",
+   "value": {
+    "item": "Dermatologist or pharmacist: clash table review",
+    "category": "Expert review",
+    "oneOffUsd": "500-2000",
+    "forApps": "Skin",
+    "status": "seed",
+    "listPrice": "Docs guess; yearly check at 30%"
+   },
+   "source": "docs/product/skin-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-dermatologist-or-pharmacist-yearly-re-check",
+   "value": {
+    "item": "Dermatologist or pharmacist yearly re-check",
+    "category": "Expert review",
+    "oneOffUsd": "0",
+    "forApps": "Skin",
+    "status": "later",
+    "listPrice": "30% of first review assumed"
+   },
+   "source": "docs/product/skin-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-certified-trainer-or-physio-review-of-progressio",
+   "value": {
+    "item": "Certified trainer or physio: review of progression and safety rules",
+    "category": "Expert review",
+    "oneOffUsd": "500-2000",
+    "forApps": "Training",
+    "status": "seed",
+    "listPrice": "My addition; the repo asks for expert review only for Diet and Skin"
+   },
+   "source": "not in docs",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-exercise-line-art-first-150-moves",
+   "value": {
+    "item": "Exercise line art, first 150 moves",
+    "category": "Content",
+    "oneOffUsd": "4000-10000",
+    "forApps": "Training",
+    "status": "later",
+    "listPrice": "Work-for-hire; docs guess. free-exercise-db is the free stopgap (legal must confirm photo origin)"
+   },
+   "source": "docs/product/training-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-exercise-line-art-expansion-to-300-moves",
+   "value": {
+    "item": "Exercise line art, expansion to 300 moves",
+    "category": "Content",
+    "oneOffUsd": "5000-20000",
+    "forApps": "Training",
+    "status": "later",
+    "listPrice": "Docs guess"
+   },
+   "source": "docs/product/training-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-alt-exercise-video-licence-musclewiki-type-api",
+   "value": {
+    "item": "[ALT] Exercise video licence (MuscleWiki-type API)",
+    "category": "Content",
+    "oneOffUsd": "0",
+    "forApps": "Training",
+    "status": "later",
+    "listPrice": "Docs guess $50-300 at 1k and $1k-5k at 100k; needs a written licence for in-app and offline use"
+   },
+   "source": "docs/product/training-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-sounds-commissioned-or-licensed-alarms-and-cheer",
+   "value": {
+    "item": "Sounds: commissioned or licensed alarms and cheers",
+    "category": "Content",
+    "oneOffUsd": "200-1500",
+    "forApps": "Clock, Todo",
+    "status": "later",
+    "listPrice": "Docs guess; keep a contract per file"
+   },
+   "source": "docs/product/clock-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-chore-templates-and-how-to-text-editing-and-revi",
+   "value": {
+    "item": "Chore templates and how-to text (editing and review)",
+    "category": "Content",
+    "oneOffUsd": "500-2000",
+    "forApps": "Chores",
+    "status": "later",
+    "listPrice": "Docs guess; AI drafts, a person edits"
+   },
+   "source": "docs/product/chores-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-licensed-or-own-images-to-replace-film-tv-and-ca",
+   "value": {
+    "item": "Licensed or own images to replace film, TV and car banners (LEG-001, LEG-002)",
+    "category": "Content",
+    "oneOffUsd": "100-1000",
+    "forApps": "Today, all",
+    "status": "seed",
+    "listPrice": "My estimate for stock licences or commissioned images"
+   },
+   "source": "docs/product/app-store-readiness.md section 14",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-app-store-and-play-assets-icon-screenshots-with-",
+   "value": {
+    "item": "App Store and Play assets (icon, screenshots with fictional data)",
+    "category": "Content",
+    "oneOffUsd": "0-1000",
+    "forApps": "all (store listings)",
+    "status": "seed",
+    "listPrice": "Can be made in-house; my estimate"
+   },
+   "source": "docs/product/app-store-readiness.md section 11",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-mac-for-ios-builds-mac-mini-if-none-owned",
+   "value": {
+    "item": "Mac for iOS builds, Mac mini (if none owned)",
+    "category": "Hardware",
+    "oneOffUsd": "799-899",
+    "forApps": "all (iPhone app)",
+    "status": "seed",
+    "listPrice": "Starting price $899 per MacRumors 2 May 2026 (Seeking Alpha report said $799); $0 if a Mac is already owned. Also needs real iPhone and Apple Watch for tests (not counted)"
+   },
+   "source": "https://www.macrumors.com/2026/05/02/apple-just-raised-mac-mini-starting-price/",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-alt-cloud-mac-builds-codemagic-macos-m4-0-114-a-",
+   "value": {
+    "item": "[ALT] Cloud Mac builds (Codemagic macOS M4, $0.114 a minute)",
+    "category": "Hardware",
+    "oneOffUsd": "0",
+    "forApps": "all (iPhone app)",
+    "status": "seed",
+    "listPrice": "Instead of buying a Mac: 20 builds x 15 minutes; individual accounts get 250 free M2 minutes a month"
+   },
+   "source": "https://docs.codemagic.io/billing/pricing.md",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": true,
+   "note": "Price read 2026-12-17 (cost model pricing date)."
+  },
+  {
+   "id": "price-accessibility-audit-wcag-2-2-aa-screen-reader-co",
+   "value": {
+    "item": "Accessibility audit (WCAG 2.2 AA, screen reader, contrast, one-off, with fixes retest)",
+    "category": "Audit",
+    "oneOffUsd": "2000-8000",
+    "forApps": "all",
+    "status": "seed",
+    "listPrice": "My estimate; the repo gives no price"
+   },
+   "source": "docs/architecture/11-billing-locale-a11y.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-security-review-and-penetration-test-rules-funct",
+   "value": {
+    "item": "Security review and penetration test (rules, Functions, AI door)",
+    "category": "Audit",
+    "oneOffUsd": "3000-15000",
+    "forApps": "all",
+    "status": "seed",
+    "listPrice": "My estimate; yearly retest costs 25-50% of this and is not counted below 100k"
+   },
+   "source": "docs/architecture/08-server.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-yearly-security-re-test",
+   "value": {
+    "item": "Yearly security re-test",
+    "category": "Audit",
+    "oneOffUsd": "0",
+    "forApps": "all",
+    "status": "later",
+    "listPrice": "Counted at 100k only"
+   },
+   "source": "docs/architecture/08-server.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  },
+  {
+   "id": "price-google-oauth-app-verification-sensitive-scopes-c",
+   "value": {
+    "item": "Google OAuth app verification (sensitive scopes: Calendar) and Microsoft publisher verification",
+    "category": "Audit",
+    "oneOffUsd": "0",
+    "forApps": "Calendar, Schedule, Today",
+    "status": "seed",
+    "listPrice": "Review is free; needs privacy page and domain. Whether a paid assessment applies to Calendar scopes is unconfirmed (calendar-ten.md)"
+   },
+   "source": "docs/product/calendar-ten.md",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Program lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Estimate or not fetched in the cost model; confirm the vendor price."
+  }
+ ]
+}

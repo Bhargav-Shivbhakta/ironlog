@@ -1,4 +1,4 @@
-> **Status: revision 7 (2026-12-13).** Revision 6 rules passed; two failure-handling points fixed: household batches capped at 10 product pairs with a max-writes-per-batch table, and resend vs refusal decided by reading back first, with deterministic pantry-move and inbox ids (§3.3 Diet, §3.5). §1–2 unchanged. **Awaiting verification; emulator tests (27) not yet run.**
+> **Status: revision 7 (2026-12-13).** Revision 6 rules passed; two failure-handling points fixed: household batches capped at 10 product pairs with a max-writes-per-batch table, and resend vs refusal decided by reading back first, with deterministic pantry-move and inbox ids (§3.3 Diet, §3.5). §1–2 unchanged. **Awaiting verification; emulator tests not yet run.** *Update 2026-12-17: the rules now also hold grants, circles, `personalPlan`, `account` and `busySlots`; 57 rules tests are written (`test/rules/README.md`) plus one registry-driven test per kind; section 5 lists every kind and its checks.*
 
 # Data model
 
@@ -20,6 +20,7 @@ Contents
 3. [Proposed new model](#3-proposed-new-data-model)
 4. [Migration plan](#4-migration-plan)
    - Sharing spec: [3.4](#34-sharing-spec-t-107); rules and tests: [3.5](#35-security-rules-and-tests-t-108); decisions: [3.9](#39-decisions)
+5. [Kinds, rules and engines, checked 2026-12-17](#5-kinds-rules-and-engines-checked-2026-12-17) (every kind, checked by `rules-check --only=DATA`)
 
 ---
 
@@ -1127,3 +1128,154 @@ only by an amount explained in the run log. The report shows **counts and pass/f
 | `tools/data/audit-export.js` | Reads an export JSON; prints document sizes, % of 1 MiB, items inside, totals per store (steps 3–4; works on new-model exports too) |
 | `tools/data/firestore.rules` | Draft rules for the new model (3.5) |
 | `tools/data/rules.test.js` | 27 emulator tests for those rules; run command at the top of the file. **Not yet run** (see 3.5) |
+
+---
+
+## 5. Kinds, rules and engines, checked 2026-12-17
+
+Data lead, 2026-12-17. CEO request: "check the database and keep it always updated with what we need". This is the one table of
+every data kind: where it lives, which engine owns it, how it is shared, which rules and tests cover it, how long it is kept
+and how sensitive it is. **`node tools/check/rules-check.js --only=DATA`** (`tools/check/rc-data.js`) fails when a kind is in
+`data/kinds.js` but not in this table (or the other way round), when `firestore.rules` does not list it in the class its
+registry row says, or when no rules test covers it. Add the row here **in the same change** as the kind. Structures only: no values (P-9).
+
+Compared: this file (rev 7 and the later notes), `data/kinds.js`, `firestore.rules`, `test/rules/`, `docs/security/ENTITLEMENTS.md`,
+`docs/product/sharing-model.md`, `docs/PLAN-DATA.md`, `engines/training` and `engines/diet`. Not measured: the live database
+(still not readable from here, see the top of this file); the rules tests have **not been run** (no emulator here; they run in the GitHub job `firestore-rules`).
+
+**Legend.** *Sharing*: `S` follows the person's share level; `never` never shareable; `hh` household (both members, no levels);
+`S+hh` / `never+hh` = a personal copy and a household copy. *Rules lists it in* (functions of `firestore.rules`): `S` shareableKind,
+`N` neverShareable, `X` specialKind (own match block), `D` dayKind (late create of a one-per-day record), `F` ownerFixedKind,
+`Hh` householdKind, `HD` householdDayKind, `C` circleKind. *Tests*: `G` = `test/rules/kinds.test.js`, which reads the registry and
+checks one allow and one deny per kind (**not run**); letters = a test file that also names the kind: `p` personal, `g` grants,
+`h` household, `c` circles, `f` functions-only. *Owner engine*: `(planned)` = no `engines/<name>/` yet; the engine owns the writes
+when it is built. *Sensitivity*: `H` health or fitness data (special-category under GDPR Art. 9, Washington MHMDA), `H+` health that
+needs extra care (weight, body, period, birth year, progress photos: opt-in by name when sharing, `sharing-model.md`),
+`M` money, `M+` money plus tax identity, `M-low` prices or subscription status (no card data), `T` free text (can hold anything),
+`P` habits, places or other people's data, `D` device identifier, `S` secret, `inherits` = copies old values of the kind it records.
+
+**Retention (R-codes).** Soft delete means `deleted: true`; the app never hard-deletes someone else's record.
+
+| Code | What happens |
+|---|---|
+| R1 | Personal record. Owner soft-deletes; the purge removes soft-deleted records after 30 days (§3.1 point 8; **purge function not built**); owner may hard-delete. The whole `users/{uid}` tree is removed at account deletion (app-store-readiness §5; **`deleteAccount` not built**); backups clear in about 35 days (SECURITY-PLAN §4.10) |
+| R2 | Household record. As R1, but at account deletion the partner keeps shared records with the name removed unless the person picks "delete them too" (**CEO decision still open**, app-store-readiness §17 question 1) |
+| R3 | Edit history and inbox. Purged after 30 days by a scheduled function (§3.4; **not built**); the owner can delete earlier |
+| R4 | Household stock move, kept 60 days (§3.3), then R2 |
+| R5 | Device or secret. Deleted when the person signs out that device, switches the feature off, or deletes the account; never in logs |
+| R6 | Image file in Firebase Storage. Goes with its record and at account deletion |
+| R7 | Share setting. The client can't delete it (a missing doc would be re-created at the default); removed at account deletion |
+| R8 | Written by functions inside `users/{uid}`; removed at account deletion |
+| R9 | Household shell and member lists, written by functions; the last member out deletes the household (`core/identity`) |
+| R10 | Circle space. A closed circle is read-only; content a person created in a shared space is deleted at account deletion (sharing-model §5); circle history 30 days |
+| R11 | Entitlement, billing link, block list: kept while the account exists. Anything the law makes us keep (invoices, tax) is **not decided**; the lawyer sets it (health-compliance §5) |
+| R12 | Billing event: 400 days, then TTL (ENTITLEMENTS §3.1) |
+| R13 | Abuse reports and limit counters: **no retention figure written yet** (open for the Security lead) |
+| R14 | Invite: one use, 72 hours, stored as a hash (sharing-model) |
+
+| Kind | Path | Owner engine | Sharing | Rules lists it in | Tests | Retention | Sensitivity |
+|---|---|---|---|---|---|---|---|
+| `workouts` | `users/{uid}/workouts/{id}` | Training | S | S D | G g h p | R1 | H |
+| `cardio` | `users/{uid}/cardio/{id}` | Training | S | S | G p | R1 | H |
+| `checkins` | `users/{uid}/checkins/{id}` | Training | S | S D | G g p | R1 | H+ |
+| `water` | `users/{uid}/water/{id}` | Water (planned) | S | S D | G g p | R1 | H |
+| `trainingPlan` | `users/{uid}/trainingPlan/{id}` | Training | S | S D | G g p | R1 | H |
+| `body` | `users/{uid}/body/{id}` | Training | S | S D | G c g p | R1 | H+ |
+| `waterPlan` | `users/{uid}/waterPlan/{id}` | Water (planned) | S | S D | G | R1 | H |
+| `foods` | `households/{hid}/foods/{id}` | Diet | hh | Hh | G h | R2 | — |
+| `recipes` | `users/{uid}/recipes/{id} or households/{hid}/recipes/{id}` | Diet | S+hh | S Hh | G | R2 | — |
+| `meals` | `users/{uid}/meals/{id}` | Diet | S | S | G | R1 | H |
+| `diary` | `users/{uid}/diary/{id}` | Diet | S | S | G g h p | R1 | H |
+| `goals` | `users/{uid}/goals/{id}` | Diet | S | S D | G g | R1 | H+ |
+| `products` | `households/{hid}/products/{id}` | Grocery (planned) | hh | Hh C | G | R2 | M-low |
+| `pantry` | `households/{hid}/pantry/{id}` | Grocery (planned) | hh | Hh HD C | G h | R2 | — |
+| `pantryMoves` | `households/{hid}/pantryMoves/{id}` | Grocery (planned) | hh | Hh | G h | R4 | — |
+| `shopWeeks` | `households/{hid}/shopWeeks/{id}` | Grocery (planned) | hh | Hh HD C | G | R2 | M-low |
+| `shopLines` | `households/{hid}/shopLines/{id}` | Grocery (planned) | hh | Hh C | G | R2 | M-low |
+| `chores` | `households/{hid}/chores/{id}` | Chores (planned) | hh | Hh C | G h | R2 | — |
+| `choreLog` | `households/{hid}/choreLog/{id}` | Chores (planned) | hh | Hh C | G | R2 | — |
+| `routines` | `users/{uid}/routines/{id}` | Schedule (planned) | S | S D | G | R1 | P |
+| `blockDone` | `users/{uid}/blockDone/{id}` | Schedule (planned) | S | S D | G | R1 | P |
+| `scheduleCategories` | `users/{uid}/scheduleCategories/{id}` | Schedule (planned) | S | S D | G | R1 | — |
+| `events` | `users/{uid}/events/{id} or households/{hid}/events/{id}` | Calendar (planned) | S+hh | S Hh C | G g | R2 | P |
+| `occasions` | `households/{hid}/occasions/{id}` | Calendar (planned) | hh | Hh | G | R2 | P |
+| `occasionCategories` | `households/{hid}/occasionCategories/{id}` | Calendar (planned) | hh | Hh | G | R2 | — |
+| `tasks` | `users/{uid}/tasks/{id} or households/{hid}/tasks/{id}` | To-Do (planned) | S+hh | S Hh C | G c g h p | R2 | T |
+| `taskLists` | `users/{uid}/taskLists/{id} or households/{hid}/taskLists/{id}` | To-Do (planned) | S+hh | S Hh C | G | R2 | — |
+| `taskTemplates` | `users/{uid}/taskTemplates/{id}` | To-Do (planned) | never | N | G p | R1 | T |
+| `notes` | `users/{uid}/notes/{id}` | Notes (planned) | S | S C | G | R1 | T |
+| `lists` | `users/{uid}/lists/{id} or households/{hid}/lists/{id}` | Notes (planned) | S+hh | S Hh C | G | R2 | T |
+| `skinDone` | `users/{uid}/skinDone/{id}` | Skin (planned) | S | S D | G | R1 | H |
+| `skinProducts` | `users/{uid}/skinProducts/{id}` | Skin (planned) | S | S | G | R1 | H |
+| `skinCheckins` | `users/{uid}/skinCheckins/{id}` | Skin (planned) | S | S | G | R1 | H+ |
+| `skinTracking` | `users/{uid}/skinTracking/{id}` | Skin (planned) | S | S D | G | R1 | H |
+| `skinReviews` | `users/{uid}/skinReviews/{id}` | Skin (planned) | S | S D | G p | R1 | H |
+| `skinPlan` | `users/{uid}/skinPlan/{id}` | Skin (planned) | S | S D | G | R1 | H |
+| `pledges` | `users/{uid}/pledges/{id}` | Pledge (planned) | S | S | G | R1 | T |
+| `alarms` | `users/{uid}/alarms/{id}` | Clock (planned) | S | S | G | R1 | — |
+| `focusSessions` | `users/{uid}/focusSessions/{id}` | Clock (planned) | S | S | G | R1 | P |
+| `dailyScores` | `users/{uid}/dailyScores/{id}` | Hub (planned) | S | S D | G | R1 | H |
+| `transactions` | `users/{uid}/transactions/{id} or households/{hid}/transactions/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |
+| `budgetCategories` | `users/{uid}/budgetCategories/{id} or households/{hid}/budgetCategories/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |
+| `bills` | `users/{uid}/bills/{id} or households/{hid}/bills/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |
+| `recurring` | `users/{uid}/recurring/{id} or households/{hid}/recurring/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |
+| `debts` | `users/{uid}/debts/{id} or households/{hid}/debts/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |
+| `accounts` | `users/{uid}/accounts/{id} or households/{hid}/accounts/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |
+| `investments` | `users/{uid}/investments/{id} or households/{hid}/investments/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |
+| `incomeSources` | `users/{uid}/incomeSources/{id} or households/{hid}/incomeSources/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |
+| `taxReturns` | `users/{uid}/taxReturns/{id} or households/{hid}/taxReturns/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M+ |
+| `settings` | `users/{uid}/settings/{id} or households/{hid}/settings/{id}` | Core: settings | never+hh | N F Hh HD | G c p | R2 | P |
+| `layouts` | `users/{uid}/layouts/{id}` | Hub (planned) | never | N F | G p | R1 | — |
+| `photos` | `users/{uid}/photos/{id}` | Hub (planned) | never | N | G c | R6 | T |
+| `automations` | `users/{uid}/automations/{id}` | Hub (planned) | never | N F | G | R1 | — |
+| `reminders` | `users/{uid}/reminders/{id}` | Hub (planned) | never | N | G | R5 | T |
+| `pushSubscriptions` | `users/{uid}/pushSubscriptions/{id}` | Core: notifications | never | N | G p | R5 | D |
+| `changes` | `users/{uid}/changes/{id}` | Core: sharing | never | X | G c g h p | R3 | inherits |
+| `inbox` | `users/{uid}/inbox/{id}` | Core: sharing | never | X | G g h p | R3 | inherits |
+| `shares` | `users/{uid}/shares/{id}` | Core: sharing | never | X | G f g p | R7 | — |
+| `private` | `users/{uid}/private/{id}` | Core: AI | never | N | G p | R5 | S |
+| `personalPlan` | `users/{uid}/personalPlan/{id}` | Core: plan loader | never | N F | G g | R1 | H+ |
+| `account` | `users/{uid}/account/{id}` | Core: billing | functions-only | X | f | R8 | M-low |
+| `grants` | `users/{uid}/grants/{grantee}__{kind}` | Core: sharing | functions-only (owner may lower edit→view) | X | g | R8 | — |
+| `circleRefs` | `users/{uid}/circleRefs/{cid}` | Core: sharing | functions-only | X | c | R8 | — |
+| `busySlots` | `users/{uid}/busySlots/{id}` | Core: sharing | functions-only; grantee reads (view) | X | g | R8 | P |
+| `households` | `households/{hid}, members/{uid}, people/{pid}` | Core: identity | functions-only | own match | h | R9 | — |
+| `circles` | `circles/{cid}, members/{uid}, changes/{id}` | Core: sharing | functions-only; members read; roles write | own match | c | R10 | — |
+| `comments` | `circles/{cid}/comments/{id}` | Core: sharing | circle members by role | C | c | R10 | T |
+| `entitlements` | `entitlements/{uid}` | Core: billing | functions-only, no client rule | none (denied) | f | R11 | M-low |
+| `billingEvents` | `billingEvents/{provider}_{eventId}` | Core: billing | functions-only, no client rule | none (denied) | f | R12 | M-low |
+| `billingLinks` | `billingLinks/{provider}_{linkId}` | Core: billing | functions-only, no client rule | none (denied) | f | R11 | M-low |
+| `invites` | `invites/{codeHash}` | Core: identity | functions-only, no client rule | none (denied) | f h | R14 | S |
+| `blocks` | `blocks/{uid}` | Core: safety | functions-only, no client rule | none (denied) | f | R11 | P |
+| `reports` | `reports/{id}` | Core: safety | functions-only, no client rule | none (denied) | f | R11 | T |
+| `limits` | `limits/{uid}` | Core: safety | functions-only, no client rule | none (denied) | f | R13 | — |
+| `jobs` | `jobs/{id}` | Core: functions | functions-only, no client rule | none (denied) | f | R13 | — |
+
+### 5.1 Mismatches found on 2026-12-17 and what was done
+
+| # | Mismatch | Fix |
+|---|---|---|
+| 1 | Registry had `debts`, `accounts`, `investments`, `incomeSources`, `taxReturns` as personal only (`U`); §3.3 Budget and `householdKind` in the rules make all nine budget kinds household or personal | Registry: all nine are `UH` (`data/kinds.js`) |
+| 2 | Registry had `settings` as personal only; §3.3 Grocery stores household `settings/grocery` and `settings/theme`, and the rules list `settings` in `householdKind` | Registry: `UH never`; registry test relaxed from "never kinds are personal" to "never kinds are not household-only" |
+| 3 | `private` (AI key) and `personalPlan` (phased plan, `PLAN-DATA.md`) are in the rules and the tests but not in the registry, so the store could not open them and the sharing defaults did not know them | Both added to the registry (`U never fixed single`); count 58 → 60 (`core/README.md`) |
+| 4 | Function-only collections (`account`, `grants`, `circleRefs`, `busySlots`, `entitlements`, billing, `invites`, `blocks`, `reports`, `limits`, `jobs`, `households`, `circles`, `comments`) were in no list | New `SERVER_KINDS` in `data/kinds.js` (not kinds: the store never opens them); all in the table above |
+| 5 | The nine budget kinds and `shares` had no row in §3.3 (one prose line) | Rows in the table above |
+| 6 | ENTITLEMENTS and architecture page 11 wrote `billing/events/{id}` and `billing/links/{id}`: three path segments, which is a collection, not a document | Renamed `billingEvents/{provider}_{eventId}` and `billingLinks/{provider}_{linkId}` in both docs, the registry and the functions-only test |
+| 7 | `docs/PLAN-DATA.md` puts the plan and personal values at `users/{uid}/apps/hub/data/plan` and `…/personal`: old-model paths, **read-only** under the new rules (no write rule reaches them) | Note added to `PLAN-DATA.md`: plan moves to `personalPlan/main`; the personal values document has **no kind yet** (proposal there) |
+| 8 | Status line of this file said 27 emulator tests; there are 57 written tests (`test/rules/README.md`) plus the new per-kind test | Status line updated |
+| 9 | 35 of 60 kinds had no test that names them; the rules are class-based, so a typo in one kind list would go unseen | `test/rules/kinds.test.js` (one allow and one deny per registry kind) and the `DATA` check |
+| 10 | `health-compliance.md` cites Google Play's health policy as answer 13996367 once and 13996823 twice | Both kept in `reference/app-store-rules.json` and flagged for the next review |
+| 11 | `engines/training/README.md` omitted the `body` kind the engine reads (`energy.js`); §3.3 says Diet's energy maths use `body`, but the Diet manifest does not read it (Diet takes the answers from its setup record) | Training README fixed; the table lists `body` under Training. Decide whether Diet should read `body` (open, Data lead and Diet) |
+
+### 5.2 Rule changes needed (not made; `firestore.rules` semantics untouched)
+
+| # | Change | Why | Owner |
+|---|---|---|---|
+| 1 | Add `private` to `ownerFixedKind` | Fixed id (`aiKey`): a second offline device's first write is a "late create" and is denied today (works only as a plain update) | Security engineer |
+| 2 | Add `taxReturns` to `dayKind` and `householdDayKind` | Registry says fixed id (one per year); same offline double-create as the other fixed kinds | Security engineer |
+| 3 | Decide on `pantryMoves` | Fixed (deterministic) ids but not in `householdDayKind`: deliberate (resend is denied harmlessly, household.test.js); keep, and say so in the rules comment | Data lead |
+| 4 | Entitlement checks (`ent` claim, class `free` / `basic` / `paid`) are not in the rules | Designed in ENTITLEMENTS §4 to §5.1; needs `catalog.js` first | Security lead |
+| 5 | `grantableKind` = every shareable kind, money and body included | `sharing-model.md`: body, check-ins, photos and money are opt-in **by name**; the rules can't tell, so the grant function must refuse them in a default role | Security lead |
+| 6 | Functions the rules and docs rely on do not exist yet: purge (30 days), `deleteAccount`, `reportItem`, `blockUser`, join/leave | Retention codes R1, R3, R8 to R13 are promises until they are built | Core engineer |
+
+Not a rule change but open: **no kind holds the personal values document** (`HUB_PERSONAL`, `PLAN-DATA.md`); proposal there.

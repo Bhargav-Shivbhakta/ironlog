@@ -2,7 +2,7 @@
 // One command for every automatic rule check that can run offline in this repo (docs/RULES-MAP.md).
 //   node tools/check/rules-check.js [--base=<rev>] [--no-tests] [--ui] [--browser] [--emulator] [--only=P-9,K-2]
 //        [--verbose] [--json=<file>] [--hash <word>]
-//   --only=P-9,K-1,LEGACY,GATES  run just those (ids: P-9 A-2 C-1 R-1 P-1 O-1 K-1 Q-1 U-9 LEGACY GATES)
+//   --only=P-9,K-1,LEGACY,GATES  run just those (ids: P-9 A-2 C-1 R-1 P-1 O-1 K-1 Q-1 U-9 DATA FRESH LEGACY GATES)
 // One line per check: PASS / WARN / SKIP / FAIL with the rule id. Exit 1 on any FAIL, 2 if the runner itself crashes.
 // WARN = allowlisted or known debt or a review gate to confirm; SKIP = could not run here (and says why), never counted as a pass.
 const fs = require('fs'), path = require('path');
@@ -14,7 +14,7 @@ if (flag('hash')) {   // node tools/check/rules-check.js --hash surname  -> prin
   console.log(require('./rc-privacy').sha(argv[argv.indexOf('--hash') + 1] || ''));
   process.exit(0);
 }
-const L = require('./lib'), G = require('./rc-git'), P = require('./rc-privacy'), K = require('./rc-code'), D = require('./rc-docs'), R = require('./rc-run');
+const L = require('./lib'), G = require('./rc-git'), P = require('./rc-privacy'), K = require('./rc-code'), D = require('./rc-docs'), R = require('./rc-run'), DA = require('./rc-data'), FR = require('./rc-fresh');
 
 (async () => {
   const t0 = Date.now(), only = (val('only') || '').split(',').filter(Boolean);
@@ -33,6 +33,8 @@ const L = require('./lib'), G = require('./rc-git'), P = require('./rc-privacy')
   await add('R-1', () => K.runPrecache());
   await add('P-1', () => D.runFeatures(ctx));
   await add('O-1', () => D.runLinks());
+  await add('DATA', () => DA.run());     // kind registry <-> DATA-MODEL.md section 5 <-> firestore.rules <-> test/rules
+  await add('FRESH', () => FR.run());    // reference/*.json: facts that change in the world are reviewed on time
   await add('K-1', () => R.runRules({ force: flag('emulator') || !!process.env.CI_RULES }));
   await add('LEGACY', () => R.runLegacy({ base, browser: flag('browser') }));
   if (!flag('no-tests')) await add('Q-1', () => R.runUnitTests());

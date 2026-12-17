@@ -1,0 +1,93 @@
+{
+ "file": "allergens",
+ "about": "Allergens the app must know. US 9 and EU/UK 14 are label-law lists; the extras are CEO additions.",
+ "entries": [
+  {
+   "id": "allergens-us-9",
+   "value": [
+    "milk",
+    "eggs",
+    "fish",
+    "crustacean shellfish",
+    "tree nuts",
+    "peanuts",
+    "wheat",
+    "soy",
+    "sesame"
+   ],
+   "source": "docs/product/ceo-requests-2026-12-17.md (Allergies)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Copied from the CEO request; the official list has not been read yet. Add the official URL at the first review. US labelling list."
+  },
+  {
+   "id": "allergens-eu-uk-14",
+   "value": [
+    "cereals containing gluten",
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "milk",
+    "tree nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "source": "docs/product/ceo-requests-2026-12-17.md (Allergies)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "The CEO text says the EU/UK list of 14 adds celery, mustard, lupin, molluscs, sulphites and cereals with gluten to the US 9. Wheat is covered by cereals containing gluten, so the list here has 14. Check against the official annex."
+  },
+  {
+   "id": "allergens-extra-animal",
+   "value": [
+    "red meat from mammals (alpha-gal)",
+    "poultry",
+    "specific fish"
+   ],
+   "source": "docs/product/ceo-requests-2026-12-17.md (Allergies)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Extras the CEO asked for beyond label law."
+  },
+  {
+   "id": "allergens-extra-tree-nuts",
+   "value": [],
+   "source": "docs/product/ceo-requests-2026-12-17.md (Allergies)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "The CEO asks for \"specific tree nuts\". The docs name none, so the list is empty until Diet and the compliance reviewer define it."
+  },
+  {
+   "id": "allergens-strengths",
+   "value": [
+    "allergy (never planned, includes may contain)",
+    "intolerance (avoided, small amounts flagged)",
+    "dislike (avoided when possible)"
+   ],
+   "source": "docs/product/ceo-requests-2026-12-17.md (Allergies)",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 365,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "A CEO decision of 2026-12-17, not an outside fact; listed here so Diet reads one place."
+  }
+ ]
+}

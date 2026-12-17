@@ -12,7 +12,8 @@ roles, `account`, `personalPlan`, `busySlots`, proposals).
 | `household.test.js` | the other 8 old tests: user doc, invites, household records, old-model paths | 8 |
 | `grants.test.js` | Shape A: viewer, editor, coach, mismatched role, forged grant, no client create/delete/raise, revocation, busy-only, personal plan, household + grant, coach proposals, grantee history | 15 |
 | `circles.test.js` | Shape B: roles, stamps, hard delete, comments, closing, members/circle written by functions only, history, leave/role change, `circleRefs` | 12 |
-| `functions-only.test.js` | `account/*`, `blocks`, `reports`, `limits`, `jobs`, `billing`, `invites`, no catch-all | 3 |
+| `kinds.test.js` | **every** kind in `data/kinds.js` (reads the registry, so a new kind is tested at once): owner or member writes, stranger and signed-out denied, partner follows none / view / edit, never-kinds closed; 57 subtests | 1 |
+| `functions-only.test.js` | `account/*`, `blocks`, `reports`, `limits`, `jobs`, `billingEvents`, `billingLinks`, `entitlements`, `invites`, no catch-all | 3 |
 
 Run (needs the Firestore emulator JAR, ~60 MB from `storage.googleapis.com`, and Java):
 ```

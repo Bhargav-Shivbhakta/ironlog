@@ -17,7 +17,7 @@ provider → billingWebhook (signature checked) → account/entitlement + plan c
 | Who is the customer | Checkout is opened with our `uid` as custom data. The webhook maps it back; `billing/customers/{providerCustomerId}` (admin only) keeps the link. |
 | Source of truth | The provider. Our `account/entitlement` is a copy written **only** by the webhook and the daily sweep. |
 | The client is never trusted | The app can't write `account/*` (rules). Paid server features (the AI door) read the entitlement on the server. The `plan` claim is a convenience for showing things, not a gate. |
-| Idempotent webhook | Each provider event id is stored in `billing/events/{id}`; a repeat is acknowledged and ignored. Events are applied by their own timestamp, so late or out-of-order events can't undo newer state. |
+| Idempotent webhook | Each provider event id is stored in `billingEvents/{id}`; a repeat is acknowledged and ignored. Events are applied by their own timestamp, so late or out-of-order events can't undo newer state. |
 | Failure | If the webhook can't write, it answers with an error so the provider retries. `entitlementSweep` reconciles daily. |
 
 ## 11.2 The entitlement record

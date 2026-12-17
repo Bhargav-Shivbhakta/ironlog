@@ -49,12 +49,12 @@ transactions UH S random window
 budgetCategories UH S random all
 bills UH S random all
 recurring UH S random all
-debts U S random all
-accounts U S random all
-investments U S random all
-incomeSources U S random all
-taxReturns U S fixed all
-settings U never fixed single
+debts UH S random all
+accounts UH S random all
+investments UH S random all
+incomeSources UH S random all
+taxReturns UH S fixed all
+settings UH never fixed single
 layouts U never fixed single
 photos U never random all
 automations U never fixed single
@@ -63,7 +63,13 @@ pushSubscriptions U never random all
 changes U never random window
 inbox U never random all
 shares U never fixed single
+private U never fixed single
+personalPlan U never fixed single
 `;
+
+// Settings: personal (`clock`, `appearance`, ...) and household (`grocery`, `theme`), so UH (DATA-MODEL §3.3 Grocery, Pledge/clock/hub).
+// Budget kinds are UH: household budget in `households/{hid}`, personal budget in `users/{uid}` (DATA-MODEL §3.3 Budget).
+// private = the AI key (never shared); personalPlan = the phased plan and personal values (docs/PLAN-DATA.md; owner only).
 
 export const KINDS = Object.freeze(Object.fromEntries(TABLE.trim().split('\n').map((l) => {
   const [kind, scope, share, id, sync] = l.split(' ');
@@ -74,3 +80,27 @@ export const kindInfo = (kind) => KINDS[kind] || null;
 
 // Kinds a person can share with their partner, with their level (DATA-MODEL §3.4).
 export const SHAREABLE = Object.freeze(Object.values(KINDS).filter((k) => k.share === 'S').map((k) => k.kind));
+
+// Collections that only Cloud Functions write (or that no client may touch). Not kinds: the store never opens them.
+// path: where; who: who reads. Checked against firestore.rules, the tests and DATA-MODEL §5 by tools/check/rc-data.js.
+export const SERVER_TABLE = `
+account users/{uid}/account/{id} person
+grants users/{uid}/grants/{grantee}__{kind} owner+grantee
+circleRefs users/{uid}/circleRefs/{cid} person
+busySlots users/{uid}/busySlots/{id} owner+grantee
+households households/{hid}(/members,/people) members
+circles circles/{cid}(/members,/changes) members
+comments circles/{cid}/comments/{id} members
+entitlements entitlements/{uid} functions
+billingEvents billingEvents/{provider}_{eventId} functions
+billingLinks billingLinks/{provider}_{linkId} functions
+invites invites/{codeHash} functions
+blocks blocks/{uid} functions
+reports reports/{id} functions
+limits limits/{uid} functions
+jobs jobs/{id} functions
+`;
+export const SERVER_KINDS = Object.freeze(Object.fromEntries(SERVER_TABLE.trim().split('\n').map((l) => {
+  const [kind, path, who] = l.split(' ');
+  return [kind, Object.freeze({ kind, path, who })];
+})));

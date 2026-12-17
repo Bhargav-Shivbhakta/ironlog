@@ -1,0 +1,413 @@
+{
+ "file": "app-store-rules",
+ "about": "Store rules Home Hub depends on (app-store-readiness.md). Apple changes them often: re-read on the day of every submission.",
+ "entries": [
+  {
+   "id": "apple-1.4.1",
+   "value": "Health information apps: disclose the data and method behind accuracy claims and remind users to check with a doctor.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-1.4.5",
+   "value": "Apps should not urge people into activities (bets, challenges) that risk physical harm. Pledge and the faster pace must respect it.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-1.5",
+   "value": "The app and its Support URL need an easy way to contact the developer.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-2.1a",
+   "value": "Include demo account info and turn on the back end; a built-in demo mode needs Apple approval; no placeholders.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-2.3.1a",
+   "value": "Describe all features specifically in the Notes for Review.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-2.5.2",
+   "value": "No code that introduces or changes features after install; ship the web build inside the app.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-3.1.1",
+   "value": "Unlocking features or subscriptions in the app must use in-app purchase; a restore mechanism is needed.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-3.1.1a-non-us",
+   "value": "Outside the US storefront no buttons, links or calls to action to other purchase methods (except External Purchase Link entitlements in some regions). In the US storefront links are allowed.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-3.1.2",
+   "value": "Subscriptions: ongoing value, at least 7 days, work on all the person's devices, state what the person gets for the price.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-3.1.3b",
+   "value": "People may use items bought elsewhere if the items are also available as in-app purchases.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-3.1.3d",
+   "value": "Real-time one-to-one person services may use other payment methods; one-to-few and one-to-many must use in-app purchase.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-3.2.1viii",
+   "value": "Money-management and investing apps should be submitted by the financial institution performing such services.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-4.2",
+   "value": "The app must be more than a repackaged website; add native value (widgets, Health, alarms).",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-4.5.4",
+   "value": "Push notifications must not carry sensitive or confidential data; lock-screen text stays generic.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-4.8",
+   "value": "A third-party or social login for the primary account requires an equivalent privacy-limiting login (Sign in with Apple). Email and password alone is exempt.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-5.1.1i",
+   "value": "Privacy policy link in App Store Connect and inside the app, easy to find.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-5.1.1ii-iv",
+   "value": "Consent and permission rules: withdraw consent in one place, respect permission choices, ask only for relevant data.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-5.1.1ix",
+   "value": "Highly regulated fields (health, money) should be submitted by a legal entity, not an individual.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-5.1.2i",
+   "value": "Disclose where personal data is shared with third parties, including third-party AI, and get explicit permission. Do not require system permissions to use the app.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-5.1.2vi",
+   "value": "HealthKit data may not be used for marketing, advertising or use-based mining.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-5.1.3i",
+   "value": "No use or disclosure of health and fitness data to third parties for advertising, marketing or data mining.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-5.1.3ii",
+   "value": "Do not write false data into HealthKit; do not store personal health information in iCloud.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-5.1.1v-account-deletion",
+   "value": "Apps with account creation must let people start full deletion inside the app; temporary deactivation is not enough.",
+   "source": "https://developer.apple.com/support/offering-account-deletion-in-your-app",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "apple-guidelines-unread-part",
+   "value": "Guidelines from 5.1.5 onward did not load, and 5.2 (intellectual property) was not read. Read them before submission.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Re-read the whole guidelines on the day of submission."
+  },
+  {
+   "id": "apple-small-business-commission",
+   "value": {
+    "smallBusinessProgram": "15%",
+    "otherwise": "30%"
+   },
+   "source": "docs/product/app-store-readiness.md (7)",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Not re-read; the doc says so."
+  },
+  {
+   "id": "apple-us-link-out-fee",
+   "value": "Moving: one report (16 Nov 2026) says Apple proposed a 15% fee on US link-out purchases (10% / 5% for some programmes), pending before the district judge. Check the current state before pricing.",
+   "source": "docs/product/app-store-readiness.md (7)",
+   "lastVerified": null,
+   "reviewEvery": 30,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Single secondary report; do not rely on it."
+  },
+  {
+   "id": "apple-age-ratings",
+   "value": "Age ratings 4+, 9+, 13+, 16+, 18+ since July 2025; the questionnaire has new questions including health or wellness topics; Declared Age Range API for age signals.",
+   "source": "https://developer.apple.com/help/app-store-connect/reference/age-ratings",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Read only through a secondary source (health-compliance); the questionnaire was not re-read."
+  },
+  {
+   "id": "apple-privacy-labels",
+   "value": "The App Privacy label must accurately reflect the app and be kept up to date.",
+   "source": "https://developer.apple.com/app-store/app-privacy-details/",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "From general knowledge; not re-read."
+  },
+  {
+   "id": "apple-privacy-manifest",
+   "value": "Each SDK in the native shell needs a privacy manifest.",
+   "source": "https://developer.apple.com/documentation/bundleresources/privacy-manifest-files",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "From general knowledge; not re-read."
+  },
+  {
+   "id": "apple-encryption-export",
+   "value": "Standard HTTPS use is the exempt case: set ITSAppUsesNonExemptEncryption to false. Own cryptography (for example end-to-end encrypted notes) changes the answer.",
+   "source": "https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "From general knowledge; not re-read."
+  },
+  {
+   "id": "play-health-claims-disclaimer",
+   "value": "Apps not regulated as medical devices must carry, in the app description, that the app is not a medical device and does not diagnose, treat, cure or prevent any medical condition; health claims must disclose basis, risks and disclaimers such as consult a doctor.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/13996823",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "health-compliance.md cites answer 13996823 twice and 13996367 once for the same policy. Confirm which page is the health apps policy at the next review."
+  },
+  {
+   "id": "play-health-apps-policy-alt-url",
+   "value": "Same policy, other answer number cited once in health-compliance (section 9 list).",
+   "source": "https://support.google.com/googleplay/android-developer/answer/13996367",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Duplicate citation; resolve and delete one of the two entries."
+  },
+  {
+   "id": "play-payments-us",
+   "value": "Since 29 Oct 2025 Google does not require Play Billing for US users on phone and tablet and allows links to outside purchase; alternative billing and external-links programmes continue; reporting and fees start 1 Oct 2026, external-links report extended to 1 Feb 2027; a March 2026 settlement with Epic is pending court entry.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/15582165?hl=en",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 30,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Read 2026-12-16/17 (app-store-readiness)."
+  },
+  {
+   "id": "play-account-deletion",
+   "value": "Play requires an in-app deletion path and a web link declared in the Data safety form.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/13327111",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Check; not re-read."
+  },
+  {
+   "id": "play-data-safety",
+   "value": "The Data safety form declares what is collected and shared and must match the privacy policy.",
+   "source": "https://play.google.com/about/developer-content-policy/",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Check; not re-read."
+  },
+  {
+   "id": "play-billing-acknowledge",
+   "value": "Acknowledge each new purchase from the server after verifying it; Play refunds unacknowledged purchases after 3 days.",
+   "source": "docs/security/ENTITLEMENTS.md (3.2)",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "The doc itself says check."
+  },
+  {
+   "id": "play-new-developer-closed-testing",
+   "value": "New personal developer accounts need closed testing with a minimum number of testers for a minimum time before production.",
+   "source": "docs/product/app-store-readiness.md (15)",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Check the current numbers."
+  },
+  {
+   "id": "play-target-api-level",
+   "value": "New apps and updates must target a recent Android API level.",
+   "source": "docs/product/app-store-readiness.md (15)",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Check when the wrapper is built."
+  },
+  {
+   "id": "play-twa-allowed",
+   "value": "A Trusted Web Activity is allowed for PWAs but Play also rejects thin web wrappers; add real value.",
+   "source": "docs/product/app-store-readiness.md (15)",
+   "lastVerified": null,
+   "reviewEvery": 90,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Check."
+  }
+ ]
+}

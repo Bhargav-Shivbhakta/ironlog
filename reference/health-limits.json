@@ -1,0 +1,406 @@
+{
+ "file": "health-limits",
+ "about": "Limits and constants behind Diet targets (calorie floors, pace limits, protein bands, minimum age). Copied from engines/diet/config.js and health-compliance.md. LATER: engines/diet/config.js must read these from reference/health-limits.json (each entry names its configKey) so a change here is one edit; until then config.js is the code copy and the two must match.",
+ "entries": [
+  {
+   "id": "min-age-years",
+   "value": 18,
+   "source": "docs/product/ceo-requests-2026-12-17.md (Pace, eligibility, age); docs/legal/health-compliance.md (6)",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 365,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "CEO decision: minimum age for Home Hub is 18. Not an outside fact; the age laws behind it are in legal-rules.json.",
+   "configKey": "minAge"
+  },
+  {
+   "id": "calorie-floor-female",
+   "value": 1200,
+   "source": "docs/legal/health-compliance.md (2.3, 2.6.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Common practice, not a standard. Applies to the eating target; never lowered for exercise.",
+   "configKey": "floor.female"
+  },
+  {
+   "id": "calorie-floor-male",
+   "value": 1500,
+   "source": "docs/legal/health-compliance.md (2.3, 2.6.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Common practice, not a standard. Applies to the eating target; never lowered for exercise.",
+   "configKey": "floor.male"
+  },
+  {
+   "id": "calorie-floor-other",
+   "value": 1350,
+   "source": "docs/legal/health-compliance.md (2.3, 2.6.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Common practice, not a standard. Applies to the eating target; never lowered for exercise.",
+   "configKey": "floor.other"
+  },
+  {
+   "id": "calorie-floor-never-below-bmr",
+   "value": true,
+   "source": "docs/legal/health-compliance.md (2.3)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). ",
+   "configKey": "floorNeverBelowBmr"
+  },
+  {
+   "id": "pace-recommended-pct-per-week",
+   "value": 0.75,
+   "source": "docs/product/ceo-requests-2026-12-17.md (Pace, eligibility, age)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). CEO decision: recommended up to 0.75% of body weight a week.",
+   "configKey": "pace.recommendedPctPerWeek"
+  },
+  {
+   "id": "pace-faster-pct-per-week",
+   "value": 1.0,
+   "source": "docs/product/ceo-requests-2026-12-17.md (Pace, eligibility, age)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). CEO decision: a faster zone up to 1% a week.",
+   "configKey": "pace.fasterPctPerWeek"
+  },
+  {
+   "id": "pace-faster-abs-kg-per-week",
+   "value": 1.0,
+   "source": "docs/legal/health-compliance.md (2.6.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). The lower of 1% and 1.0 kg a week; open point O-1 (the CEO has not changed this part).",
+   "configKey": "pace.fasterAbsoluteKgPerWeek"
+  },
+  {
+   "id": "pace-faster-min-bmi",
+   "value": 25,
+   "source": "docs/product/ceo-requests-2026-12-17.md (Pace, eligibility, age); docs/legal/health-compliance.md (2.6.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Faster pace offered only at BMI 25 or more.",
+   "configKey": "pace.fasterMinBmi"
+  },
+  {
+   "id": "pace-faster-back-within-kg",
+   "value": 3,
+   "source": "docs/legal/health-compliance.md (2.6.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Proposal: faster pace drops back within 3 kg of goal.",
+   "configKey": "pace.fasterBackWithinKg"
+  },
+  {
+   "id": "pace-faster-expiry-weeks",
+   "value": 4,
+   "source": "docs/legal/health-compliance.md (2.6.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Proposal; estimate.",
+   "configKey": "pace.fasterExpiryWeeks"
+  },
+  {
+   "id": "pace-faster-max-weeks-in-row",
+   "value": 12,
+   "source": "docs/legal/health-compliance.md (2.6.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Proposal; estimate.",
+   "configKey": "pace.fasterMaxWeeksInRow"
+  },
+  {
+   "id": "pace-faster-rest-weeks",
+   "value": 2,
+   "source": "docs/legal/health-compliance.md (2.6.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Proposal; estimate.",
+   "configKey": "pace.fasterRestWeeks"
+  },
+  {
+   "id": "pace-too-fast-weeks-in-row",
+   "value": 2,
+   "source": "docs/legal/health-compliance.md (2.6.2, 2.3)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). ",
+   "configKey": "pace.tooFastWeeksInRow"
+  },
+  {
+   "id": "pace-gain-max-kg-per-week",
+   "value": 0.5,
+   "source": "docs/legal/health-compliance.md (2.3)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Estimate.",
+   "configKey": "pace.gainMaxKgPerWeek"
+  },
+  {
+   "id": "pace-min-kg-per-week",
+   "value": 0.1,
+   "source": "engines/diet/config.js",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Design choice (the slider never reaches zero), not a regulatory number.",
+   "configKey": "pace.minKgPerWeek"
+  },
+  {
+   "id": "bmi-underweight-line",
+   "value": 18.5,
+   "source": "docs/legal/health-compliance.md (2.3, 2.6.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). WHO underweight line, from general knowledge, not re-read. Goal weight never below this BMI.",
+   "configKey": "bmi.underweight"
+  },
+  {
+   "id": "bmi-severe-underweight",
+   "value": 17,
+   "source": "docs/legal/health-compliance.md (2.3)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Under this BMI the support lines also show.",
+   "configKey": "bmi.severeUnderweight"
+  },
+  {
+   "id": "kcal-per-kg",
+   "value": 7700,
+   "source": "docs/product/diet-next.md (2.1 step 3)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Energy of 1 kg of body weight.",
+   "configKey": "kcalPerKg"
+  },
+  {
+   "id": "bmr-mifflin-st-jeor",
+   "value": {
+    "perKg": 10,
+    "perCm": 6.25,
+    "perYear": 5,
+    "sexTerm": {
+     "male": 5,
+     "female": -161,
+     "other": -78
+    }
+   },
+   "source": "docs/product/diet-next.md (2.1 step 1)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Mifflin-St Jeor; \"other\" is the midpoint of both.",
+   "configKey": "bmr + sexTerm"
+  },
+  {
+   "id": "activity-factors",
+   "value": {
+    "sitting": 1.2,
+    "feet": 1.375,
+    "active": 1.55,
+    "veryActive": 1.725
+   },
+   "source": "docs/product/diet-next.md (2.1 step 2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). ",
+   "configKey": "activityFactor"
+  },
+  {
+   "id": "protein-baseline-g-per-kg",
+   "value": {
+    "min": 0.8,
+    "max": 0.8,
+    "default": 0.8
+   },
+   "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2117006",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 365,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "RDA for healthy adults, quoted in the ISSN 2007 position stand (read via a summary of its figures, tag V).",
+   "configKey": "protein.baseline"
+  },
+  {
+   "id": "protein-active-g-per-kg",
+   "value": {
+    "min": 1.2,
+    "max": 1.6,
+    "default": 1.4
+   },
+   "source": "docs/legal/health-compliance.md (3)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Default 1.4 from the approved mockup. ISSN 2017 update and other figures were named from memory.",
+   "configKey": "protein.active"
+  },
+  {
+   "id": "protein-muscle-g-per-kg",
+   "value": {
+    "min": 1.6,
+    "max": 2.2,
+    "default": 1.9
+   },
+   "source": "docs/legal/health-compliance.md (3)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). ",
+   "configKey": "protein.muscle"
+  },
+  {
+   "id": "protein-custom-g-per-kg",
+   "value": {
+    "min": 0.8,
+    "max": 2.2,
+    "default": 2.0
+   },
+   "source": "docs/legal/health-compliance.md (3)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Hard cap 2.2; none below 0.8.",
+   "configKey": "protein.custom"
+  },
+  {
+   "id": "protein-ack-above-g-per-kg",
+   "value": 1.6,
+   "source": "engines/diet/config.js (mockup W8)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). The \"higher protein\" confirmation shows above this.",
+   "configKey": "protein.ackAbove"
+  },
+  {
+   "id": "fat-share-of-kcal",
+   "value": 0.25,
+   "source": "docs/product/diet-next.md (2.1 step 5)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). ",
+   "configKey": "fatShare"
+  },
+  {
+   "id": "water-cap-litres-per-day",
+   "value": 4,
+   "source": "docs/legal/health-compliance.md (2.4)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). Estimate; never present \"more is better\".",
+   "configKey": "(not in config.js yet)"
+  },
+  {
+   "id": "adaptive-max-step-kcal",
+   "value": 150,
+   "source": "docs/product/diet-next.md (2.2 step 4)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). ",
+   "configKey": "adaptive.maxStepKcal"
+  },
+  {
+   "id": "adaptive-min-weigh-ins",
+   "value": 3,
+   "source": "docs/product/diet-next.md (2.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). ",
+   "configKey": "adaptive.minWeighIns"
+  },
+  {
+   "id": "adaptive-min-logged-days",
+   "value": 5,
+   "source": "docs/product/diet-next.md (2.2)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft: the dietitian must sign it (health-compliance section 8). ",
+   "configKey": "adaptive.minLoggedDays"
+  }
+ ]
+}

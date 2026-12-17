@@ -239,3 +239,29 @@ test('share.changed to none closes that partner kind listeners quietly', async (
   bus.emit('share.changed', { owner: 'alice', kind: 'cardio', level: 'none' }); await bus.idle();
   assert.equal(store.stats().listeners, 0); assert.deepEqual(ended, ['share-removed']);
 });
+
+test('restore: clears deleted, keeps createdAt/createdBy/v and the fields, bumps updatedAt, comes back in queries', async () => {
+  let t = 1000; const server = createMemoryServer({ clock: () => t }), { store } = setup({ server });
+  const ref = await store.create('cardio', { date: 'd', machine: 'bike' }); await settle();
+  const made = server.read(ref.path); t = 5000; await store.softDelete(ref); await settle();
+  assert.equal((await store.query('cardio', [])).length, 0);
+  t = 9000; await store.restore(ref); await settle();
+  const d = server.read(ref.path);
+  assert.deepEqual([d.deleted, d.createdAt, d.createdBy, d.v, d.machine, d.owner], [false, made.createdAt, 'alice', 1, 'bike', 'alice']);
+  assert.ok(d.updatedAt > made.updatedAt && d.updatedAt >= 9000);
+  assert.equal((await store.query('cardio', [])).length, 1);
+  await store.restore(ref); await settle(); assert.equal(server.read(ref.path).deleted, false);        // restoring a live record is harmless
+  await assert.rejects(store.restore({ kind: 'cardio', id: 'nope' }), /./);
+});
+test('restore: a partner restore needs permit(write) and writes a "restored" history entry in the same batch', async () => {
+  const edit = partnerSetup({ level: 'edit' });
+  const ref = await edit.store.create('cardio', { date: 'd' }, { owner: 'alice' }); await settle();
+  await edit.store.softDelete(ref); await settle();
+  edit.entries.length = 0; await edit.store.restore(ref); await settle();
+  assert.deepEqual([edit.entries[0].op, edit.entries[0].before], ['restored', { deleted: true }]);
+  assert.equal(edit.server.read(ref.path).deleted, false); assert.equal(edit.server.read(ref.path).createdBy, 'bob');
+  const view = partnerSetup({ level: 'view' });
+  await assert.rejects(view.store.restore({ kind: 'cardio', id: 'c1', owner: 'alice' }), /permission/);
+  const nohist = partnerSetup({ level: 'edit', plug: { historyEntry: undefined } });
+  await assert.rejects(nohist.store.restore({ kind: 'cardio', id: 'c1', owner: 'alice' }), /history/);
+});

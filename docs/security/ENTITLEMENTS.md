@@ -59,8 +59,8 @@ Daily reconcile sweep ──┘          ├──► users/{uid}/account/entitl
 | Path | Who reads | Who writes | Holds |
 |---|---|---|---|
 | `entitlements/{uid}` | Cloud Functions; Firestore rules through `get()` (rules may read a document the client can't) | billing functions only | Per bundle: `status`, `expiresAt`, `graceUntil`, `source` (`paddle`, `apple`, `google`, `household`, `owner`, `trial`), `store`, `productId`, a link id, `eventTime`. Plus `effective` (the computed bundles and their end times), `v`, `updatedAt` |
-| `billing/events/{provider}_{eventId}` | functions | functions | Event id, type, event time, outcome. **No card data, no names, no emails.** Kept 400 days, then TTL |
-| `billing/links/{provider}_{linkId}` | functions | functions | Maps a Paddle customer, an Apple `originalTransactionId` or a Google `purchaseToken` to exactly one uid |
+| `billingEvents/{provider}_{eventId}` | functions | functions | Event id, type, event time, outcome. **No card data, no names, no emails.** Kept 400 days, then TTL |
+| `billingLinks/{provider}_{linkId}` | functions | functions | Maps a Paddle customer, an Apple `originalTransactionId` or a Google `purchaseToken` to exactly one uid |
 | `users/{uid}/account/entitlement` | the person | functions | A copy for showing ("Body, renews 3 Feb"). **Never a gate.** Already read-only in the draft rules (`account` is a special kind) |
 
 Link ids sent to stores are **random per account**, not the uid: Apple `appAccountToken` (a UUID we create), Google

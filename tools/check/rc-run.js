@@ -73,6 +73,7 @@ function runRules({ force }) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rules-'));
   for (const f of fs.readdirSync(dir)) if (/\.js$|package\.json$/.test(f)) fs.copyFileSync(path.join(dir, f), path.join(tmp, f));
   fs.copyFileSync(path.join(L.ROOT, 'firestore.rules'), path.join(tmp, 'firestore.rules'));
+  fs.copyFileSync(path.join(L.ROOT, 'data/kinds.js'), path.join(tmp, 'kinds.registry.mjs'));   // test/rules/kinds.test.js reads the registry
   fs.writeFileSync(path.join(tmp, 'firebase.json'), JSON.stringify({ firestore: { rules: 'firestore.rules' }, emulators: { firestore: { host: '127.0.0.1', port: 8080 }, ui: { enabled: false } } }));
   fs.symlinkSync(path.join(dir, 'node_modules'), path.join(tmp, 'node_modules'));
   const tests = fs.readdirSync(tmp).filter(f => /\.test\.js$/.test(f));

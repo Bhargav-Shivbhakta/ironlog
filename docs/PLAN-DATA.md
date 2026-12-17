@@ -54,3 +54,14 @@ After that the document is created outside the app. With no document the code sh
 
 Check after any change to the engine: `node` parity script compared the old file and engine+data on 66,900 outputs (dates, warm-ups, diet apply/restore);
 `BASE=<checkout before the move> node tools/test/plan-move.js` covers the pages (Training, Diet, Pledge, Schedule, Hub) at 390 and 1440, owner and other profile, empty database, late and offline.
+
+## Where these documents live in the new data model (data lead, 2026-12-17)
+
+The paths above (`users/{uid}/apps/hub/data/plan` and `.../personal`) are old-model paths. The rules in `firestore.rules` make every
+old-model path **read-only**: no write rule reaches it. So after the new rules are published, nothing could update either document there.
+
+- **Plan:** moves to the kind `personalPlan`, id `main`, at `users/{uid}/personalPlan/main` (owner only, never shared, never granted; `docs/DATA-MODEL.md` section 5).
+  Fields stay `{json, v, updatedAt}` plus the five stamps. Sensitivity H+ (it holds body targets).
+- **Personal values (`HUB_PERSONAL`):** no kind exists for it. **Proposal, needs the Data lead and the owner:** a second `personalPlan` record, id `personal`
+  (same class, same rules, no new rule needed). The alternative, a `settings` record, would be wrong: `settings` also exists at household level and holds only app preferences.
+- The loaders (`assets/plan-loader.js`, `assets/personal-loader.js`) must read the new path and fall back to the old one until the migration (DATA-MODEL section 4) has copied the documents. That change needs a mockup-free migration plan (D-5) and is not made here.

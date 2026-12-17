@@ -1,0 +1,137 @@
+{
+ "file": "helplines",
+ "about": "Eating-disorder support lines and emergency numbers, per country (health-compliance 2.5). Re-check every 6 months.",
+ "entries": [
+  {
+   "id": "helpline-us",
+   "value": {
+    "name": "National Alliance for Eating Disorders helpline",
+    "number": "(866) 662-1235",
+    "hours": "Mon-Fri 9am-7pm Eastern",
+    "crisis": "call or text 988",
+    "emergency": "911",
+    "notCrisisService": true
+   },
+   "source": "https://allianceforeatingdisorders.com/helpline-acquisition/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Section 2.5. Not a crisis service."
+  },
+  {
+   "id": "helpline-us-neda-note",
+   "value": {
+    "note": "NEDA closed its helpline in May 2023; calls to its old number redirect to the Alliance. Do not list NEDA as the primary line; link its website only.",
+    "oldNumber": "800-931-2237"
+   },
+   "source": "https://allianceforeatingdisorders.com/helpline-acquisition/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "The NEDA website status is still unchecked (health-compliance section 9, item 7)."
+  },
+  {
+   "id": "helpline-uk",
+   "value": {
+    "name": "Beat helpline",
+    "numbers": {
+     "England": "0808 801 0677",
+     "Scotland": "0808 801 0432",
+     "Wales": "0808 801 0433",
+     "Northern Ireland": "0808 801 0434"
+    },
+    "hours": "Mon-Fri 3pm-8pm",
+    "free": true,
+    "also": {
+     "Samaritans": "116 123",
+     "NHS": "111"
+    },
+    "emergency": "999"
+   },
+   "source": "https://beateatingdisorders.org.uk/support-services/helplines",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": true
+  },
+  {
+   "id": "helpline-ca",
+   "value": {
+    "name": "NEDIC",
+    "number": "1-866-633-4220",
+    "toronto": "416-340-4156",
+    "hours": "Mon-Thu 10am-6pm, Fri 10am-5pm Eastern (the page contradicts itself on Friday; show: see nedic.ca for chat hours)",
+    "emergency": "911",
+    "crisis": "988"
+   },
+   "source": "https://nedic.ca/blog/what-can-the-helpline-do-for-me/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "Hours inconsistent on the source page. The crisis line 988 is from general knowledge, not read."
+  },
+  {
+   "id": "helpline-au",
+   "value": {
+    "name": "Butterfly National Helpline",
+    "number": "1800 33 4673 (1800 ED HOPE)",
+    "hours": "7 days, 8am-midnight AEST/AEDT",
+    "emergency": "000"
+   },
+   "source": "https://butterfly.org.au/get-support/helpline-email/",
+   "lastVerified": "2026-12-16",
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": true
+  },
+  {
+   "id": "helpline-in",
+   "value": {
+    "name": "No dedicated eating-disorder line found; general mental-health lines",
+    "numbers": {
+     "Tele-MANAS": "14416 (24/7)",
+     "Jeevan Aastha": "1800 233 3330 (24/7)"
+    },
+    "emergency": "112"
+   },
+   "source": "https://findahelpline.com/in/topics/eating-body-image",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Read only through a listing page, not the government pages (tag V-sec)."
+  },
+  {
+   "id": "helpline-eu",
+   "value": {
+    "name": "No EU-wide line. Until a line is verified per launch country, show: talk to your doctor or call 112, and link the country health-service page.",
+    "examples (unverified)": [
+     "Ireland: Bodywhys"
+    ]
+   },
+   "source": "docs/legal/health-compliance.md (2.5)",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "From memory in the doc; none verified. Add each launch country before launch."
+  },
+  {
+   "id": "helpline-rule-country-setting",
+   "value": {
+    "rule": "Show the line for the country the person chose in settings (never guessed from location), at W5, W7, Settings and Terms, next to a short script. Re-check numbers and hours every 6 months and put the check date in code."
+   },
+   "source": "docs/legal/health-compliance.md (2.5)",
+   "lastVerified": "2026-12-17",
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": true,
+   "note": "A design rule from the doc, kept with the data it governs."
+  }
+ ]
+}
