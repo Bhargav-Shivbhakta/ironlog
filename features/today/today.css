@@ -342,3 +342,5 @@ html[data-look="almanac"]:not([data-size="compact"]) .shell.v-today .topbar .tra
 [data-look] .side-add{margin:var(--space-2) 0}
 /* Daylight on the sky: the top bar's tools sit over the sky above the side panel, so they get their own light pill (the mockup has dark icons straight on the sky there, 1.07:1) */
 html[data-look="daylight"] .shell.on-sky .topbar .toolbar{background:rgba(255,255,255,.9);border-radius:28px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.65);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
+/* Daylight: the ring labels are white on the sky, which is light near the horizon; a soft dark scrim keeps them at 4.5:1 or better */
+html[data-look="daylight"] .hero-c .c-rings{background:rgba(10,30,60,.34);border-radius:22px;padding:0 10px}
