@@ -35,3 +35,14 @@ export async function assignedFor(store, date) {
   return d && d.exercises && d.exercises.length ? d : null;
 }
 export const asPlanEntries = (a, date) => a.exercises.map((e, i) => ({ id: 'as-' + date + '-' + i, name: e.name, sets: e.sets, repMin: e.a, repMax: e.b, rest: e.rest, custom: true }));
+
+// ---- trainer comments (coach to client). A comment is one small record per day under the client's `comments` plan record, keyed by time so two writers never overwrite each other. ----
+export async function addComment({ store, toUid, date, by, text, now = Date.now }) {
+  const t = String(text || '').trim().slice(0, 300); if (!t || !/^\d{4}-\d\d-\d\d$/.test(date)) return { ok: false, why: 'empty' };
+  await store.create('trainingPlan', { byDate: { [date]: { ['c' + String(now()).padStart(14, '0')]: { by: String(by || 'Coach').slice(0, 40), text: t } } } }, { id: 'comments', owner: toUid });
+  return { ok: true };
+}
+export async function commentsFor(store, date) {
+  const r = await store.get({ kind: 'trainingPlan', id: 'comments' }).catch(() => null), d = (r && r.byDate && r.byDate[date]) || {};
+  return Object.keys(d).sort().map((k) => d[k]).filter(Boolean);
+}

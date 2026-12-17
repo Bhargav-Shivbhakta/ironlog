@@ -10,6 +10,9 @@ import * as B from './sheets-b.js';
 import * as P from './sheets-d.js';
 import * as E from './sheets-e.js';
 import * as F from './sheets-f.js';
+import * as G from './sheets-g.js';
+import { addComment } from './circle.js';
+import { parseVoice } from './extras.js';
 import { assignWorkout } from './circle.js';
 import { createLive, nativeLive } from './live.js';
 import { loadLibrary, peekLibrary, PRESETS } from './library.js';
@@ -18,8 +21,8 @@ import { fit } from './fit.js';
 import { mmss, esc } from './html.js';
 import { insightData, buildCards } from './insights.js';
 
-const SHEETS = { checkin: A.checkin, ready: A.ready, workout: A.workout, more: A.more, swap: A.swap, setopt: A.setopt, plates: B.plates, add: B.add, warm: B.warm, cardio: B.cardio, guided: B.guided, confirm: B.confirm, finished: B.finished, insights: Cc.insights, history: Cc.history, target: B.target, start: B.start, programme: P.programme, pgday: P.pgday, pick: E.pick, library: E.library, exinfo: E.exinfo, equipment: E.equipment, circle: F.circle, assign: F.assign };
-const DETENT = { assign: 'large', circle: 'large', library: 'large', exinfo: 'large', programme: 'large', pgday: 'large', workout: 'large', guided: 'large', insights: 'large', history: 'large', checkin: 'large' };
+const SHEETS = { quick: G.quick, voice: G.voice, csv: G.csv, connect: G.connect, photos: G.photos, comment: G.comment, checkin: A.checkin, ready: A.ready, workout: A.workout, more: A.more, swap: A.swap, setopt: A.setopt, plates: B.plates, add: B.add, warm: B.warm, cardio: B.cardio, guided: B.guided, confirm: B.confirm, finished: B.finished, insights: Cc.insights, history: Cc.history, target: B.target, start: B.start, programme: P.programme, pgday: P.pgday, pick: E.pick, library: E.library, exinfo: E.exinfo, equipment: E.equipment, circle: F.circle, assign: F.assign };
+const DETENT = { photos: 'large', csv: 'medium', comment: 'large', voice: 'medium', assign: 'large', circle: 'large', library: 'large', exinfo: 'large', programme: 'large', pgday: 'large', workout: 'large', guided: 'large', insights: 'large', history: 'large', checkin: 'large' };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const dateLabel = (key) => { const [y, mo, d] = key.split('-').map(Number); return WD[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()] + ' ' + d + ' ' + MON[mo - 1]; };
 const num = (v) => parseFloat(String(v).replace(',', '.')) || 0;
@@ -66,6 +69,11 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     if (n === 'pgday') { D.pgDay = arg || D.pgDay; D.pgx = { name: '', sets: 3, a: 8, b: 12, rest: 90 }; }
     if (n === 'workout') { D.lib = peekLibrary(); D.eq = await m.equipment(); if (!D.lib) loadLibrary().then((l) => { D.lib = l; if (name === 'workout') redrawSheet(); }).catch(() => {}); }
     if (['pick', 'library', 'exinfo', 'equipment'].includes(n)) { D.lib = await loadLibrary(); D.eq = await m.equipment(); D.media = await m.media(); if (n === 'exinfo') D.lsel = arg || D.lsel; }
+    if (n === 'voice') { D.vc = D.vc || { text: '' }; D.vcHit = null; D.mic = !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+    if (n === 'csv') D.csvRes = D.csvRes || '';
+    if (n === 'connect') D.prov = await m.providers();
+    if (n === 'photos') await loadPhotos();
+    if (n === 'comment') { D.clients = await m.canCoach(); D.cm = D.cm || { uid: (D.clients[0] || {}).uid, text: '' }; }
     if (n === 'circle' || n === 'assign') { D.circle = await m.circle(); D.clients = await m.canCoach(); }
     if (n === 'assign' && !D.as) D.as = { uid: (D.clients[0] || {}).uid, date: m.state.date, name: '', exercises: [], x: { name: '', sets: 3, a: 8, b: 12 } };
     if (n !== 'assign') D.as = null;
@@ -74,6 +82,12 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
       if (!insCache || insCache.key !== key) { const [ins, hist, an] = await Promise.all([insightData(engine, m.state.date), engine.history.rows('lift'), engine.analytics()]); insCache = { key, ins, hist: hist.slice(0, 40), an }; }   // read once per change (REPORT 4.5)
       D.ins = insCache.ins; D.cards = buildCards(D.ins, m); D.open = D.open || new Set(); D.volView = D.volView || 0; D.hist = insCache.hist; D.an = insCache.an; }
   }
+  async function loadPhotos() {
+    const on = await m.photos.on(), list = on ? await m.photos.list() : [], pair = on ? await m.photos.pair().catch(() => null) : null; D.ph = { on, list, pair }; D.phUrls = D.phUrls || {};
+    for (const p of pair ? [pair.before, pair.after] : []) if (!D.phUrls[p.id]) { try { const b = await m.photos.image(p.id); D.phUrls[p.id] = URL.createObjectURL(new Blob([b], { type: p.mime || 'image/jpeg' })); } catch { D.phErr = 'The photo vault is locked. Unlock it in Skin first.'; } }
+  }
+  async function thumbOf(file) { try { const bmp = await createImageBitmap(file), k = Math.min(1, 320 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.8)); return new Uint8Array(await b.arrayBuffer()); } catch { return null; } }
+  const download = (text, filename) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = filename; document.body.append(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 500); };
   let insCache = null;
   const engineProfile = () => m.profile, engineStore = () => m.store;
   const setHead = (h3, c) => { h3.innerHTML = esc(c.t) + (c.sub ? `<span class="sub">${esc(c.sub)}</span>` : ''); };
@@ -148,6 +162,15 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     'cd.rm': async (i) => { const rows = (await engine.history.rows('cardio')).filter((r) => r.date === m.state.date).sort((a, b) => a.idx - b.idx), r = rows[+i]; if (!r) return; await engine.history.deleteRows('cardio', [r.rowId]); closeSheet(); await m.load(); await refresh(); say({ msg: 'Cardio session removed', action: { label: 'Undo', run: async () => { await engine.history.undo(); await m.load(); await refresh(); } } }); },
     'hist.del': async (id) => { const r = await engine.history.deleteRows('lift', [id]); if (!r) return; D.hist = (await engine.history.rows('lift')).slice(0, 40); await m.load(); await refresh();
       toast({ message: r.toast, action: { label: 'Undo', run: async () => { await engine.history.undo(); D.hist = (await engine.history.rows('lift')).slice(0, 40); await m.load(); await refresh(); } } }); placeToast(); },
+    quick: (n) => m.act.quick(+n).then((r) => { closeSheet(); return done(r); }),
+    'vc.mic': () => { const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return; const r = new R(); r.lang = document.documentElement.lang || 'en-US'; r.onresult = (e) => { D.vc.text = e.results[0][0].transcript; D.vcHit = parseVoice(D.vc.text, m.live()); redrawSheet(); }; try { r.start(); } catch { /* already listening */ } },
+    'vc.go': async () => { const t = (D.vc && D.vc.text) || ''; D.vcHit = parseVoice(t, m.live()); const r = await m.act.voice(t); if (D.vcHit) { D.vc.text = ''; closeSheet(); } await done(r); },
+    'csv.x': async (t) => { const out = await engine.history.exportCsv(t); if (!out) { D.csvRes = 'Nothing to export yet.'; return redrawSheet(); } download(out.csv, out.filename); D.csvRes = out.count + ' rows saved as ' + out.filename; redrawSheet(); },
+    provider: (v) => { const [id, on] = v.split('|'); return m.act.provider(id, on === '1').then(async (r) => { D.prov = await m.providers(); redrawSheet(); say(r); }); },
+    'connect.go': (id) => { const c = m.deps.connect; if (c && c.start) c.start(id); },
+    photosOn: (v) => m.act.photosOn(v === '1').then(async (r) => { await loadPhotos(); redrawSheet(); say(r); }),
+    'cm.who': (uid) => { D.cm.uid = uid; redrawSheet(); },
+    'cm.send': async () => { const c = D.cm; if (!c || !c.uid || !c.text.trim()) { say({ msg: 'Write a comment first', noUndo: true }); return; } const r = await addComment({ store: engineStore(), toUid: c.uid, date: m.state.date, by: who, text: c.text }); c.text = ''; closeSheet(); say({ msg: r.ok ? 'Comment sent' : 'Could not send', noUndo: true }); },
     volview: (i) => { D.volView = +i; redrawSheet(); },
     why: (id) => { D.open.has(id) ? D.open.delete(id) : D.open.add(id); redrawSheet(); },
     tv: (id) => { const b = handle.el.querySelector(`[data-act="t.tv|${id}"]`), t = handle.el.querySelector(`[data-tv="${id}"]`), o = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', !o); t.hidden = o; b.firstElementChild.textContent = o ? 'Show as table' : 'Hide table'; },
@@ -159,6 +182,9 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     t.classList.add('is-press');   // pressed state paints first; the work starts after it (tap feedback under 100 ms)
     setTimeout(() => { t.classList.remove('is-press'); Promise.resolve().then(() => f(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); }); }, 0);
   }, true);
+  document.addEventListener('change', async (e) => { const t = e.target, k = t.dataset && t.dataset.chg; if (k !== 'csv.file' && k !== 'ph.file') return; const f = t.files && t.files[0]; if (!f) return;
+    if (k === 'csv.file') { const res = await engine.history.importCsv(await f.text(), (w) => engine.saveWorkout(w)); D.csvRes = res.error ? 'That file was not understood: ' + res.error : res.workouts + ' workouts added from ' + res.format; await m.load(); await refresh(); return; }
+    try { await m.photos.add({ bytes: new Uint8Array(await f.arrayBuffer()), thumb: await thumbOf(f), mime: f.type || 'image/jpeg' }); D.phErr = ''; D.phUrls = {}; } catch (x) { D.phErr = x && x.code === 'locked' ? 'The photo vault is locked. Unlock it in Skin first.' : 'Could not save the photo.'; } await loadPhotos(); redrawSheet(); }, true);
   // typed fields
   // drag a grip onto another row to reorder (TRN-076); pointer events, so touch and mouse work the same
   let drag = null;
@@ -169,7 +195,7 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
   document.addEventListener('pointerup', (e) => { if (!drag) return; const r = overRow(e), d = drag; drag = null; d.row.classList.remove('is-drag'); document.querySelectorAll('.dragrow.is-over').forEach((x) => x.classList.remove('is-over'));
     if (!r) return; const b = r.getBoundingClientRect(); m.act.move(d.id, r.dataset.id, e.clientY < b.top + b.height / 2).then(done).then(redrawSheet); });
   function onInput(e) { const t = e.target; if (!t.dataset || !t.dataset.chg) return; const p = t.dataset.chg.split('|'); if (p[0] === 'ck') D.ck[p[1]] = p[1] === 'notes' ? t.value : num(t.value); else if (p[0] === 'add') D.add[p[1]] = t.value; else if (p[0] === 'cd') D.cd[p[1]] = t.value; else if (p[0] === 'cd.s') D.cd.splits[+p[1]][+p[2]] = t.value; else if (p[0] === 'pl') D.pl.w = num(t.value); else if (p[0] === 'pg') D.pg[p[1]] = t.value; else if (p[0] === 'pg.ph') D.pg.phases[+p[1]][p[2]] = t.value; else if (p[0] === 'pg.dl') D.pg.deload.every = t.value; else if (p[0] === 'pg.dn') D.pg.days[D.pgDay].name = t.value; else if (p[0] === 'pg.x') D.pgx[p[1]] = t.value;
-    else if (p[0] === 'as') D.as[p[1]] = t.value; else if (p[0] === 'as.x') D.as.x[p[1]] = t.value; else if (p[0] === 'lib') D.lq = t.value; else if (p[0] === 'tg') D.tgv = t.value; else if (p[0] === 'st') D.start.pick = t.value; }
+    else if (p[0] === 'as') D.as[p[1]] = t.value; else if (p[0] === 'as.x') D.as.x[p[1]] = t.value; else if (p[0] === 'lib') D.lq = t.value; else if (p[0] === 'vc') (D.vc = D.vc || {}).text = t.value; else if (p[0] === 'cm') D.cm.text = t.value; else if (p[0] === 'tg') D.tgv = t.value; else if (p[0] === 'st') D.start.pick = t.value; }
   function onChange(e) { const p = e.target.dataset && e.target.dataset.chg && e.target.dataset.chg.split('|'); if (!p) return; if (p[0] === 'pl' || (p[0] === 'cd' && /min|spd|inc/.test(p[1]))) redrawSheet(); }
   document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset || !t.dataset.chg || t.closest('.sheet')) return; const p = t.dataset.chg.split('|'); if (p[0] === 'w' || p[0] === 'r') m.act.field(+p[1], +p[2], p[0], t.value); });   // no redraw: a tap on the tick right after typing must not lose its target
   document.addEventListener('keydown', (e) => { const t = e.target; if (e.key === 'Enter' && t.dataset && /^[wr]\|/.test(t.dataset.chg || '') && !t.closest('.sheet')) { e.preventDefault(); const w = t.closest('.widget'), ins = [...w.querySelectorAll('input[data-chg^="w|"],input[data-chg^="r|"]')], i = ins.indexOf(t); if (ins[i + 1]) ins[i + 1].focus(); else t.blur(); } });

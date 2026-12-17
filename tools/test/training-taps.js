@@ -16,7 +16,7 @@ const any = (p, s) => (css(s) ? p.locator(s).first() : p.getByText(s).first());
   for (const look of looks) for (const W of widths) {
     const r = await open({ page, look, W, larger: false }); const p = r.p; let n = 0;
     for (const j of jobs) {
-      await p.evaluate(async () => { try { localStorage.clear(); sessionStorage.clear(); for (const d of (indexedDB.databases ? await indexedDB.databases() : [])) indexedDB.deleteDatabase(d.name); } catch (e) { /* none */ } }).catch(() => {}); await r.reload(); let taps = 0, err = null;
+      await p.evaluate(async () => { try { localStorage.clear(); sessionStorage.clear(); for (const d of (indexedDB.databases ? await indexedDB.databases() : [])) indexedDB.deleteDatabase(d.name); } catch (e) { /* none */ } }).catch(() => {}); await r.reload(); await p.locator('.widget[data-type="training"]').first().scrollIntoViewIfNeeded().catch(() => {}); await p.waitForFunction(() => window.__training && window.__training.model.state, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(300); let taps = 0, err = null;
       try {
         for (const s of j.steps) {
           if (s.click != null) { const l = loc(p, s.click); await l.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {}); await l.click({ timeout: 3000 }); await p.waitForTimeout(250); if (!s.setup) taps++; }

@@ -16,7 +16,21 @@ import { createMeta } from './meta-tools.js';
 export const workoutId = (date, mode, day) => `${date}:${mode}:${day}`;
 
 // deps: {store, bus, today: () => 'YYYY-MM-DD', now: () => ms, unit: 'kg'|'lb', unitFor?: (exerciseId) => unit, historyDays: 400}
-export function createTraining({ store, bus, today, now = Date.now, unit = 'kg', unitFor = null, historyDays = 400, kv = null, profileId = 'me', startWeight = null }) {
+export function createTraining({ store: rawStore, bus, today, now = Date.now, unit = 'kg', unitFor = null, historyDays = 400, kv = null, profileId = 'me', startWeight = null }) {
+  // One read per question (speed, REPORT 4.5/4.6): identical queries within 5 s share one answer, and any write through this engine clears them.
+  // So lastTime() for 10 exercises is one read of the workouts, and Progress does not re-read all history on every open.
+  const qcache = new Map(), TTL = 5000; let memo = null;
+  const over = {
+    query(kind, filters, opts) {
+      const key = kind + '|' + JSON.stringify([filters, opts]), hit = qcache.get(key), t = now();
+      if (hit && t - hit.t < TTL) return hit.p.then((r) => r.slice());
+      const p = Promise.resolve(rawStore.query(kind, filters, opts)); qcache.set(key, { t, p }); p.catch(() => qcache.delete(key));
+      return p.then((r) => r.slice());
+    },
+  };
+  // a proxy, so every other method (class methods too) still runs on the real store
+  const store = new Proxy(over, { get: (o, k) => (k in o ? o[k] : typeof rawStore[k] === 'function' ? rawStore[k].bind(rawStore) : rawStore[k]), set: (o, k, v) => { o[k] = v; return true; } });
+  for (const w of ['create', 'update', 'softDelete', 'hardDelete', 'restore']) if (typeof rawStore[w] === 'function') store[w] = (...a) => { qcache.clear(); memo = null; return rawStore[w](...a); };
   const uf = unitFor || (() => unit);
   let planCache = null, planKey = null;
   const emit = (type, data) => bus && bus.emit(type, data);
@@ -121,7 +135,7 @@ export function createTraining({ store, bus, today, now = Date.now, unit = 'kg',
   }
   async function overlap(date, planned, o) { return recoveryOverlap(date, planned, await lifts(o)); }
   async function streak(prof, o) {
-    const [daily, l] = await Promise.all([store.query('checkins', [], owner(o)), lifts({ ...o, days: 500 })]);
+    const [daily, l] = await Promise.all([store.query('checkins', [['date', '>=', addDays((o && o.today) || today(), -500)]], owner(o)), lifts({ ...o, days: 500 })]);   // bounded: the streak looks back 500 days at most
     return workoutStreak(prof, trainedDates(daily, l).trained, o && o.today || today());
   }
   // partner view: partner records are read through the store, which checks the share level (none = permission-denied)

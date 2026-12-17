@@ -54,6 +54,18 @@ Check-in habits and adherence % (CEO, engine). Floor mode as a separate full-scr
 - My programme writes deload weeks (on by default, every 2 to 12 weeks) and can add a Diet menu per phase through `engine.library.menus.attach`.
 - Speed: tap feedback paints before the work starts; Progress/History data is read once per change, side by side; workout exercises load in parallel. Engine items (windowed `analytics()`, batched `lastTime`, `streak()` query window, REPORT 4.5 and 4.6) are in `engines/training` and not mine.
 
+## Round 2 (extras and speed)
+- Speed (`engines/training/engine.js`): identical store queries within 5 s share one read and any write clears them, so `lastTime()` for 10 exercises is one read of the workouts and re-opening Progress does not re-read history; `streak()` reads only the last 500 days of check-ins. Golden tests green (82). In `tools/perf/hotpaths.js` repeated calls now show analytics 5 ms (was 35), progress 4 (was 23), lastTime x6 0.2 (was 135 phone-ms class): these are WARM numbers. The first cold open still reads all history for `analytics()` (all-time totals); a stored totals record is not built. `profile.js --jobs` (tap feedback) was NOT re-measured; tap feedback now paints a pressed state first.
+- Quick workout (`extras.js quickChoose`, sheet `quick`): 10/20/30/45 min keeps the exercises that fit, 3 sets at most, rest left out for today, Undo restores.
+- Voice logging (`extras.parseVoice`, sheet `voice`): local parser ("bench 60 for 8", number words, kilos/reps); the screen is on only when AI is on (`deps.ai.enabled`). Speak button uses the browser's speech recognition when it exists. No AI call is made.
+- Progress photos (`photos.js`, sheet `photos`): behind the `training.photos` toggle, off by default; uses the Skin vault (`deps.photos`, same interface as `engines/skin/photos.js`, encrypted on the device, never shared); compare = oldest vs newest of one angle. Needs integration to pass `photos`; until then the sheet says the vault is not available. Not tested with a real vault.
+- Trainer comments (`circle.addComment/commentsFor`, sheet `comment`): written to the client's `comments` plan record, one key per comment; the client sees them in `S.comments`. Not yet drawn on the client's circle sheet (to do).
+- CSV (`sheet csv`): export check-ins, workouts, cardio as a file; import own export, Strong or Hevy through `engine.history.importCsv`.
+- Strava and Garmin (`extras.PROVIDERS`, sheet `connect`): toggles off by default; "Waiting for keys" until `deps.connect.status(id)` says ready; imports private. Provider sign-in itself is `deps.connect.start` (not built; needs keys and the aggregator).
+- Watch app stays native (not built here).
+- Tests: 61 in features/training (extras 7), 82 engine. Jobs: 48 core at 390 pass (3 new: quick, export, Strava toggle). Long-content pass with the 6 new sheets: 390, 820, 1440 all 0 problems. ui-check L/M/S/Wide/Tall 3 looks x 390/820/1440 + Larger: PASS (warnings only). A-2: no Training file over 400 lines.
+- Test harness note: after the shell moved to lazy loading, the page takes about 2.3 s before the Training widget is ready, so `training-taps.js` now waits for it.
+
 ## Done (docs/DONE.md; ticked only with evidence; the app is NOT done)
 1. Nothing lost
 - [x] Parity with `design/widgets/training.html`: list above (ck.habit dropped by CEO).

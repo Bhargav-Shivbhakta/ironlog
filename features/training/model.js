@@ -3,7 +3,9 @@
 // {msg, icon?} for the toast, or null when nothing needs saying. The state is plain data, so Undo is a snapshot put back and re-saved.
 import { longify } from './sample.js';
 import { e1rm as est1rm } from '../../engines/training/sets.js';
-import { assignedFor, asPlanEntries, circleViews } from './circle.js';
+import { assignedFor, asPlanEntries, circleViews, commentsFor } from './circle.js';
+import { quickChoose, parseVoice, PROVIDERS, providerState } from './extras.js';
+import { createProgressPhotos } from './photos.js';
 import { loadLibrary, PRESETS } from './library.js';
 import { buildProgramme, draftFromPlan, validate, dietProgramme } from './programme.js';
 import { addDays, weekday, daysBetween } from '../../engines/time/civil.js';
@@ -84,6 +86,7 @@ const hhmm = (iso) => { const d = new Date(iso); return String(d.getUTCHours()).
   }
   async function readExtras() {
     const date = S.date, st = await engine.streak(profile, { today: date }).catch(() => 0), pa = deps.partnerStreak ? await deps.partnerStreak().catch(() => null) : null;
+    S.comments = deps.store ? await commentsFor(deps.store, date).catch(() => []) : [];
     S.streak = [st, pa ? pa.days : null]; S.partner = pa ? pa.name : '';
     const people = deps.sharing ? await deps.sharing.people().catch(() => []) : [], views = people.length ? await circleViews({ engine, people: people.filter((x) => x.role !== 'coach'), today: date }) : [];
     S.streaks = views.filter((v) => v.state === 'ok').map((v) => ({ name: v.name, days: v.streak, role: v.role })); if (!S.streaks.length && pa) S.streaks = [{ name: pa.name, days: pa.days, role: 'partner' }];
@@ -175,6 +178,11 @@ const hhmm = (iso) => { const d = new Date(iso); return String(d.getUTCHours()).
     await persist(); return msg;
   }
   const act = {
+    quick: (min) => run(async () => { const { keep, minutes } = quickChoose(S.ex, min); snap(); let off = 0;
+      for (const e of S.ex) { if (e.removed || e.skip) continue; if (!(e.id in keep)) { if (e.sets.some((s) => !s.d)) { e.removed = true; off++; } continue; } while (e.sets.filter((s) => !s.d).length > keep[e.id]) { const k = e.sets.map((s) => s.d).lastIndexOf(false); e.sets.splice(k, 1); } }
+      await saveMeta(); const L = live(); S.cur = L.length ? S.ex.indexOf(L[0]) : 0; await persist(); S.quick = minutes; return { msg: 'Quick workout: about ' + minutes + ' min' + (off ? ', ' + off + ' left out today' : '') }; }),
+    voice: (text) => run(async () => { const hit = parseVoice(text, live()); if (!hit) return { msg: 'Did not catch that. Say the exercise, weight and reps.', noUndo: true };
+      const e = S.ex.find((x) => x.id === hit.id), s = e.sets.find((q) => !q.d); if (!s) return { msg: e.name + ' is already done', noUndo: true }; snap(); S.cur = S.ex.indexOf(e); return logSet(e, e.sets.indexOf(s), hit.w, hit.r); }),
     tick: (a) => run(async () => { const [x, i] = a.split('|').map(Number), e = S.ex[x], s = e.sets[i]; snap();
       if (s.d) { s.d = false; s.pr = false; if (S.rest.on && S.rest.ex === x && S.rest.set === i) S.rest = { on: false }; await persist(); return { msg: 'Set ' + (i + 1) + ' unticked' }; }
       return logSet(e, i); }),
@@ -246,6 +254,11 @@ const hhmm = (iso) => { const d = new Date(iso); return String(d.getUTCHours()).
   };
   const guided = () => { const e = curEx(), s = e && nextSet(e); if (!e) return {}; if (!gdraft || gdraft.s !== s || gdraft.e !== e) { const i = s ? e.sets.indexOf(s) : 0; gdraft = { e, s, w: s ? s.w : 0, r: s ? (s.r || (e.last[i] || [0, e.prog.reps || e.rr[1]])[1]) : 0, eff: '' }; } return gdraft; };
   const resetGuided = () => { gdraft = null; };
-  return { rev: () => rev, load, profile, now, get state() { return S; }, act, undo, canUndo, live, curEx, nextSet, setsDone, anyDone, vol, prs, restLeft, readiness, lastTxt, week, cardioEst, tips, checkinDraft, guided, resetGuided, units, startInfo, store: deps.store, circle: async () => (deps.sharing ? circleViews({ engine, people: await deps.sharing.people().catch(() => []), today: today() }) : []), canCoach: async () => (deps.sharing ? (await deps.sharing.people().catch(() => [])).filter((x) => x.role === 'client') : []), equipment: async () => (await kv.get('training.equipment')) || PRESETS.gym, media: async () => !!(await kv.get('training.media')), makeLong, programme: async () => { const r = await deps.store.get({ kind: 'trainingPlan', id: 'plan' }).catch(() => null); return draftFromPlan(r && r.json ? (typeof r.json === 'string' ? JSON.parse(r.json) : r.json) : null, today()); },
+  const photos = createProgressPhotos({ photos: deps.photos || null, kv, today: () => S ? S.date : today() });
+  const aiOn = () => !!(deps.ai && (typeof deps.ai.enabled === 'function' ? deps.ai.enabled() : deps.ai.enabled));
+  async function providers() { const out = []; for (const p of PROVIDERS) { const on = !!(await kv.get('training.adapter.' + p.id)), st = deps.connect && deps.connect.status ? await deps.connect.status(p.id).catch(() => null) : null; out.push({ ...p, on, state: providerState(p, on, st) }); } return out; }
+  act.provider = (id, on) => run(async () => { await kv.set('training.adapter.' + id, !!on); const p = PROVIDERS.find((x) => x.id === id); return { msg: p.name + (on ? ' import on' : ' import off'), noUndo: true }; });
+  act.photosOn = (on) => run(async () => { await photos.setOn(on); return { msg: on ? 'Progress photos on' : 'Progress photos off', noUndo: true }; });
+  return { rev: () => rev, photos, providers, aiOn, voiceSupported: () => true, deps, load, profile, now, get state() { return S; }, act, undo, canUndo, live, curEx, nextSet, setsDone, anyDone, vol, prs, restLeft, readiness, lastTxt, week, cardioEst, tips, checkinDraft, guided, resetGuided, units, startInfo, store: deps.store, circle: async () => (deps.sharing ? circleViews({ engine, people: await deps.sharing.people().catch(() => []), today: today() }) : []), canCoach: async () => (deps.sharing ? (await deps.sharing.people().catch(() => [])).filter((x) => x.role === 'client') : []), equipment: async () => (await kv.get('training.equipment')) || PRESETS.gym, media: async () => !!(await kv.get('training.media')), makeLong, programme: async () => { const r = await deps.store.get({ kind: 'trainingPlan', id: 'plan' }).catch(() => null); return draftFromPlan(r && r.json ? (typeof r.json === 'string' ? JSON.parse(r.json) : r.json) : null, today()); },
     on: (fn) => { listeners.add(fn); return () => listeners.delete(fn); }, emit: () => listeners.forEach((f) => f()) };
 }
