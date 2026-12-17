@@ -47,3 +47,13 @@ Recorded from the CEO's messages. These are requirements, not ideas to weigh. Ea
 ## AI pricing (CEO, 2026-12-17)
 - AI stays included in each bundle's fixed price, with the monthly cap. No refunds, discounts or rollover for unused AI ("no concessions").
 - Reason: AI costs about $0.13 a typical user a month (under $1 at the cap); refunds would cost more in fees than they return, and the app stores can't vary the price per person.
+
+## Security choices (CEO, 2026-12-17: "choose the options with the most security")
+- Locked notes and skin photos: end-to-end encrypted by default, with a recovery key the person saves at setup. We can never read them.
+- Rooted or failed-integrity Android phones: paid features only in the web app there; the Android app gives the free tier and says why.
+- Sign-in: passkeys first, plus Sign in with Apple; email and password stays as a fallback with two-factor. RULES.md K-8 to be amended.
+- Bundles: as in docs/security/ENTITLEMENTS.md section 2.
+
+## Privacy clean-up (CEO, 2026-12-17: "yes please")
+- Move every remaining personal value out of the public repo into private Firestore data.
+- Then erase the old personal data from the repo history (one approved history rewrite and force push, as an exception to the no-force-push rule).
