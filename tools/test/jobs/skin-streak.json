@@ -1,0 +1,25 @@
+[
+ {
+  "name": "S streak: 16 See streak and days complete",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "day streak"
+   }
+  ]
+ },
+ {
+  "name": "S streak: open the Routine sheet",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin-streak\"] [data-act=\"k.sheet|routine\"]"
+   },
+   {
+    "expect": "Last 28 days"
+   }
+  ]
+ }
+]

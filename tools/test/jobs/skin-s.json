@@ -1,0 +1,45 @@
+[
+ {
+  "name": "S: 1 Tick the next step (Done)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act^=\"k.tick|\"]"
+   },
+   {
+    "expect": "done"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "S: 1 Undo from the toast",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act^=\"k.tick|\"]",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "S: 16 See the next step",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "of 3 night"
+   }
+  ]
+ }
+]

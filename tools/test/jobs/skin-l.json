@@ -1,0 +1,322 @@
+[
+ {
+  "name": "L: 1 Tick a step (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] .wl:not(.done):not(.off) .tick"
+   },
+   {
+    "expect": "done"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 1 Undo from the toast",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] .wl:not(.done):not(.off) .tick",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "L: 2 See product and amount under a step",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Pea size"
+   }
+  ]
+ },
+ {
+  "name": "L: 3 Read a step's instructions (tap the name)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] .wl:not(.done):not(.off) .tn"
+   },
+   {
+    "expect": "How often"
+   }
+  ]
+ },
+ {
+  "name": "L: 6 Wait timer starts by itself on the tick",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] .wl:has-text(\"Retinol\") .tick"
+   },
+   {
+    "expect": "wait 2 min"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 13 See product stock (low, out)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "% left"
+   }
+  ]
+ },
+ {
+  "name": "L: 14 Mark a product refilled (step, Refilled)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] .wl:not(.done):not(.off) .tn:has-text(\"Retinol\")"
+   },
+   {
+    "click": ".sheet [data-act^=\"k.refill|\"]"
+   },
+   {
+    "expect": "marked refilled"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 16 See streak",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Skin"
+   }
+  ]
+ },
+ {
+  "name": "L: 4 Due note for a step that is not due today (Shower section)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.sec|shower\"]"
+   },
+   {
+    "expect": "next Wednesday"
+   }
+  ]
+ },
+ {
+  "name": "L: 5 Tick all (menu, Tick all)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.pop|skin\"]"
+   },
+   {
+    "click": ".sk-menu [data-act^=\"k.all|\"]"
+   },
+   {
+    "expect": "Routine complete"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 7 How it feels: Better (saves on the tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.feel|better\"]"
+   },
+   {
+    "expect": "better"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 8 Reaction (Details, a reaction)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.sheet|tonight\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"k.react|Mild dryness\"]"
+   },
+   {
+    "expect": ".toast:has-text(\"mild dryness\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 8 One observation (Details, type)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.sheet|tonight\"]"
+   },
+   {
+    "type": [
+     "#sk-note",
+     "Less tight tonight"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"k.close\"]"
+   },
+   {
+    "expect": "Skin"
+   }
+  ]
+ },
+ {
+  "name": "L: 9 Look at another day (menu, All steps, day arrow)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.pop|skin\"]"
+   },
+   {
+    "click": ".sk-menu [data-act=\"k.sheet|routine\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"k.day|-1\"]"
+   },
+   {
+    "expect": "Saturday"
+   }
+  ]
+ },
+ {
+  "name": "L: 10 Weekly check-in (prompt, Save)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.sheet|weekly\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"k.wsave\"]"
+   },
+   {
+    "expect": "Weekly check-in saved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 11 Weekly review notes (type, Save)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.sheet|weekly\"]"
+   },
+   {
+    "type": [
+     "#sk-imp",
+     "Texture is smoother"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"k.wsave\"]"
+   },
+   {
+    "expect": "Weekly check-in saved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 12 Face photos taken today (Details, toggle)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.sheet|tonight\"]"
+   },
+   {
+    "click": ".sheet [data-chg=\"photos\"]"
+   },
+   {
+    "expect": "Face photos marked as taken"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 15 Send a running-low product to Grocery (basket)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] .icon-btn[data-act^=\"k.send|\"]"
+   },
+   {
+    "expect": "added to Grocery"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 15 Send all running-low products (menu, Products, Send all)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.pop|skin\"]"
+   },
+   {
+    "click": ".sk-menu [data-act=\"k.sheet|products\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"k.sendall\"]"
+   },
+   {
+    "expect": "added to Grocery"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

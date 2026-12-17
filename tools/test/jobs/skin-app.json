@@ -1,0 +1,124 @@
+[
+ {
+  "name": "App 1 Accept a change to tonight (Accept)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": "[data-act^=\"k.accept|\"]"
+   },
+   {
+    "expect": "added to today"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "App 2 Why? opens the numbers",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": "[data-act^=\"k.why|\"]"
+   },
+   {
+    "expect": ".d-whyp"
+   }
+  ]
+ },
+ {
+  "name": "App 3 Start the routine player and go to the next step",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": "[data-act^=\"k.play|\"]"
+   },
+   {
+    "expect": "Now"
+   },
+   {
+    "click": "[data-act=\"k.next\"]"
+   },
+   {
+    "expect": "Next"
+   }
+  ]
+ },
+ {
+  "name": "App 4 Shelf: Add to Grocery for a low product",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": "[data-act=\"k.tab|shelf\"]"
+   },
+   {
+    "click": ".d-adapt [data-act^=\"k.send|\"]"
+   },
+   {
+    "expect": "added to Grocery"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "App 5 Shelf: filter to ending soon",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": "[data-act=\"k.tab|shelf\"]"
+   },
+   {
+    "click": "[data-act=\"k.filter|soon\"]"
+   },
+   {
+    "expect": "Expired"
+   }
+  ]
+ },
+ {
+  "name": "App 6 Photos tab shows the vault",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": "[data-act=\"k.tab|photos\"]"
+   },
+   {
+    "expect": "Photos"
+   }
+  ]
+ },
+ {
+  "name": "App 7 Insights tab: a card and Why?",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": "[data-act=\"k.tab|insights\"]"
+   },
+   {
+    "expect": "Insights"
+   }
+  ]
+ },
+ {
+  "name": "App 8 Settings: outside services are listed",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": "[data-act=\"k.sheet|settings\"]"
+   },
+   {
+    "expect": "Outside services"
+   }
+  ]
+ }
+]

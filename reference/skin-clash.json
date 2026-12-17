@@ -1,0 +1,330 @@
+{
+ "file": "skin-clash",
+ "about": "Our own table of skin-product pairs for the clash check (Skin). General guidance only, never medical advice, never a drug-interaction claim. DRAFT: written by us from common cosmetic guidance; a dermatologist or pharmacist must review every pair and every sentence before launch (skin-ten.md section 5; health-compliance W10). Wording is in the app's plain style (U-10). No brands.",
+ "entries": [
+  {
+   "id": "skin-clash-classes",
+   "value": {
+    "retinoid": {
+     "label": "Retinol or retinoid",
+     "words": [
+      "retinol",
+      "retinal",
+      "retinaldehyde",
+      "retinyl",
+      "retinoic",
+      "adapalene",
+      "tretinoin",
+      "tazarotene",
+      "trifarotene"
+     ],
+     "prescription": false
+    },
+    "aha": {
+     "label": "Exfoliating acid (AHA)",
+     "words": [
+      "glycolic",
+      "lactic acid",
+      "mandelic",
+      "aha"
+     ],
+     "prescription": false
+    },
+    "bha": {
+     "label": "Salicylic acid (BHA)",
+     "words": [
+      "salicylic",
+      "bha",
+      "betaine salicylate"
+     ],
+     "prescription": false
+    },
+    "pha": {
+     "label": "Gentle acid (PHA)",
+     "words": [
+      "gluconolactone",
+      "lactobionic",
+      "pha"
+     ],
+     "prescription": false
+    },
+    "vitc": {
+     "label": "Vitamin C",
+     "words": [
+      "ascorbic",
+      "ascorbyl",
+      "vitamin c",
+      "l-ascorbic",
+      "tetrahexyldecyl"
+     ],
+     "prescription": false
+    },
+    "bp": {
+     "label": "Benzoyl peroxide",
+     "words": [
+      "benzoyl peroxide"
+     ],
+     "prescription": false
+    },
+    "niacinamide": {
+     "label": "Niacinamide",
+     "words": [
+      "niacinamide",
+      "nicotinamide"
+     ],
+     "prescription": false
+    },
+    "azelaic": {
+     "label": "Azelaic acid",
+     "words": [
+      "azelaic"
+     ],
+     "prescription": false
+    },
+    "copper": {
+     "label": "Copper peptides",
+     "words": [
+      "copper peptide",
+      "ghk-cu",
+      "copper tripeptide"
+     ],
+     "prescription": false
+    },
+    "scrub": {
+     "label": "Physical scrub",
+     "words": [
+      "scrub",
+      "microbead",
+      "exfoliating brush"
+     ],
+     "prescription": false
+    },
+    "sulfur": {
+     "label": "Sulfur",
+     "words": [
+      "sulfur",
+      "sulphur"
+     ],
+     "prescription": false
+    },
+    "clay": {
+     "label": "Clay or enzyme mask",
+     "words": [
+      "clay mask",
+      "kaolin",
+      "bentonite",
+      "enzyme mask",
+      "papain"
+     ],
+     "prescription": false
+    },
+    "rx": {
+     "label": "Prescription product",
+     "words": [
+      "prescription",
+      "hydroquinone",
+      "clindamycin",
+      "isotretinoin",
+      "minocycline",
+      "tazorac"
+     ],
+     "prescription": true
+    }
+   },
+   "source": "Our own list, written for Home Hub from common cosmetic-ingredient names (no outside table copied).",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft until a dermatologist or pharmacist signs it. Words are matched in ingredient lists and product names, lower case."
+  },
+  {
+   "id": "skin-clash-pairs",
+   "value": [
+    {
+     "a": "retinoid",
+     "b": "aha",
+     "level": "separate",
+     "say": "Not the same night as an exfoliating acid.",
+     "why": "Both can dry and sting the skin. Use them on different nights."
+    },
+    {
+     "a": "retinoid",
+     "b": "bha",
+     "level": "separate",
+     "say": "Not the same night as salicylic acid.",
+     "why": "Both can dry and sting the skin. Use them on different nights."
+    },
+    {
+     "a": "retinoid",
+     "b": "pha",
+     "level": "caution",
+     "say": "Go slowly if you use these together.",
+     "why": "A gentle acid with a retinoid can still sting. Try on separate nights first."
+    },
+    {
+     "a": "retinoid",
+     "b": "vitc",
+     "level": "separate",
+     "say": "Use these at different times of day.",
+     "why": "Many people use vitamin C in the morning and a retinoid at night. Together they can sting."
+    },
+    {
+     "a": "retinoid",
+     "b": "bp",
+     "level": "separate",
+     "say": "Not the same night as benzoyl peroxide.",
+     "why": "Together they can dry and irritate the skin. Use them on different nights."
+    },
+    {
+     "a": "retinoid",
+     "b": "scrub",
+     "level": "separate",
+     "say": "Skip the scrub on retinoid nights.",
+     "why": "A scrub on top of a retinoid can scrape and sting. Use them on different nights."
+    },
+    {
+     "a": "retinoid",
+     "b": "clay",
+     "level": "separate",
+     "say": "Not the same night as a clay or enzyme mask.",
+     "why": "A mask can dry skin that a retinoid already dries. Use them on different nights."
+    },
+    {
+     "a": "retinoid",
+     "b": "sulfur",
+     "level": "caution",
+     "say": "Go slowly if you use these together.",
+     "why": "Both can dry the skin. Try them on separate nights first."
+    },
+    {
+     "a": "retinoid",
+     "b": "azelaic",
+     "level": "caution",
+     "say": "These can work together. Start slowly.",
+     "why": "Both can sting a little at first. Add one at a time."
+    },
+    {
+     "a": "retinoid",
+     "b": "copper",
+     "level": "caution",
+     "say": "Keep these apart if you can.",
+     "why": "Some people use them at different times of day. Check what the label says."
+    },
+    {
+     "a": "aha",
+     "b": "bha",
+     "level": "separate",
+     "say": "Not the same night as another acid.",
+     "why": "Two exfoliating acids together can over-dry the skin. Use one at a time."
+    },
+    {
+     "a": "aha",
+     "b": "pha",
+     "level": "caution",
+     "say": "Two acids at once can sting.",
+     "why": "Use one acid at a time while your skin gets used to it."
+    },
+    {
+     "a": "aha",
+     "b": "vitc",
+     "level": "caution",
+     "say": "Go slowly if you use these together.",
+     "why": "Both are acidic. If it stings, use them at different times of day."
+    },
+    {
+     "a": "bha",
+     "b": "vitc",
+     "level": "caution",
+     "say": "Go slowly if you use these together.",
+     "why": "Both are acidic. If it stings, use them at different times of day."
+    },
+    {
+     "a": "aha",
+     "b": "bp",
+     "level": "separate",
+     "say": "Not the same night as benzoyl peroxide.",
+     "why": "Together they can dry and irritate the skin. Use them on different nights."
+    },
+    {
+     "a": "bha",
+     "b": "bp",
+     "level": "caution",
+     "say": "Go slowly if you use these together.",
+     "why": "Both dry the skin. Start with one, then add the other."
+    },
+    {
+     "a": "vitc",
+     "b": "bp",
+     "level": "separate",
+     "say": "Not at the same time as benzoyl peroxide.",
+     "why": "Benzoyl peroxide can break vitamin C down. Use them at different times of day."
+    },
+    {
+     "a": "aha",
+     "b": "scrub",
+     "level": "separate",
+     "say": "Skip the scrub on acid nights.",
+     "why": "An acid and a scrub together can scrape and sting. Use one at a time."
+    },
+    {
+     "a": "bha",
+     "b": "scrub",
+     "level": "separate",
+     "say": "Skip the scrub on acid nights.",
+     "why": "An acid and a scrub together can scrape and sting. Use one at a time."
+    },
+    {
+     "a": "aha",
+     "b": "azelaic",
+     "level": "caution",
+     "say": "Go slowly if you use these together.",
+     "why": "Both can sting. Add one at a time."
+    },
+    {
+     "a": "bha",
+     "b": "azelaic",
+     "level": "caution",
+     "say": "Go slowly if you use these together.",
+     "why": "Both can sting. Add one at a time."
+    },
+    {
+     "a": "aha",
+     "b": "clay",
+     "level": "caution",
+     "say": "Go slowly if you use these together.",
+     "why": "A mask on top of an acid can over-dry the skin."
+    },
+    {
+     "a": "vitc",
+     "b": "copper",
+     "level": "separate",
+     "say": "Use these at different times of day.",
+     "why": "Copper and vitamin C can cancel each other out. Use one in the morning and one at night."
+    },
+    {
+     "a": "vitc",
+     "b": "niacinamide",
+     "level": "fine",
+     "say": "These are fine together for most people.",
+     "why": "This is an old worry. If your skin turns red or stings, use them at different times."
+    },
+    {
+     "a": "bp",
+     "b": "azelaic",
+     "level": "fine",
+     "say": "These are fine together for most people.",
+     "why": "If your skin feels dry, use them at different times."
+    }
+   ],
+   "source": "Our own table, written for Home Hub (no outside table copied).",
+   "lastVerified": null,
+   "reviewEvery": 180,
+   "owner": "Legal and compliance lead",
+   "verified": false,
+   "firstSeen": "2026-12-17",
+   "note": "Draft until a dermatologist or pharmacist signs it. level: separate = different night or time of day; caution = go slowly; fine = no change needed. The app shows 'Draft' on the clash note while verified is false."
+  }
+ ]
+}

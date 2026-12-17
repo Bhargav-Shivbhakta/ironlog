@@ -1,0 +1,126 @@
+// The Skin widget on Today: registers into the widget registry (core/widgets), draws S / M / L / Wide / Tall from the model, opens the sheets (core/ui/sheet) and the menu,
+// mounts the app screens, and routes every control (data-act="k.<name>|<arg>"). Controls are the mockups', one for one.
+import { openSheet } from '../../core/ui/sheet.js';
+import { toast } from '../../core/ui/toast.js';
+import { confirmDialog } from '../../core/ui/dialog.js';
+import { placeToast } from '../toast-place.js';
+import { widgetBody, headTools } from './widget-views.js';
+import * as A from './sheets-a.js';
+import * as B from './sheets-b.js';
+import { screen } from './pages.js';
+import { fit } from './fit.js';
+import { ic, esc, mmss } from './html.js';
+
+const DETENT = { routine: 'large', weekly: 'large', tonight: 'large', products: 'large', add: 'large', compare: 'large', vault: 'medium', newkey: 'medium', key: 'medium', start: 'large', settings: 'large', step: 'medium', photo: 'medium', product: 'medium' };
+
+// deps: {model, app, registry, look?, services?, kv?}
+export function installSkin({ model: m, app, registry, look = () => document.documentElement.dataset.look || 'precision', services = null }) {
+  let handle = null, name = null, D = {}, loading = null, menu = null, appEl = null;
+  if (typeof document !== 'undefined' && !document.querySelector('link[data-skin-css]')) for (const f of ['skin.css', 'skin-app.css']) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./' + f, import.meta.url).href; l.dataset.skinCss = f; document.head.append(l); }
+  const ensure = () => (m.S.ready ? Promise.resolve() : (loading = loading || m.load().then(() => app.load())));
+  const SHEETS = { step: A.step, routine: A.routine, tonight: A.tonight, weekly: A.weekly, products: A.products, start: A.start, add: (a, b) => B.add(a, b, app), product: B.product, compare: (a, b) => B.compare(a, b, app), vault: (a, b) => B.vault(a, b, app), key: (a, b) => B.key(a, b, app), newkey: (a, b) => B.key(a, b, app), photo: (a, b) => B.photo(a, b, app), settings: (a, b) => B.settings(a, b, app) };
+
+  registry.register({ type: 'skin', app: 'skin', title: 'Skin', icon: 'sparkles', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); return { body: widgetBody(m, size, look()), tools: headTools(m, size) }; } });
+  registry.register({ type: 'skin-streak', app: 'skin', title: 'Skin streak', icon: 'flame', sizes: ['S'], async load(size) { await ensure(); return { body: widgetBody(m, 'S', look(), 'streak'), tools: '' }; } });
+
+  async function refresh() {
+    for (const el of document.querySelectorAll('.widget[data-type="skin"],.widget[data-type="skin-streak"]')) {
+      const size = el.dataset.size, body = el.querySelector('.widget-body'); if (!body || el.dataset.state === 'loading') continue;
+      const fa = body.contains(document.activeElement) ? document.activeElement.dataset.act : null;
+      body.innerHTML = widgetBody(m, size, look(), el.dataset.type === 'skin-streak' ? 'streak' : 'next');
+      const row = el.querySelector('.whrow'); let tools = row && row.querySelector('.wtools'); const t = headTools(m, size);
+      if (t && row && el.dataset.type === 'skin') { if (!tools) { tools = document.createElement('span'); tools.className = 'wtools'; row.append(tools); } tools.innerHTML = t; }
+      if (fa) { const f = [...body.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (f) try { f.focus({ preventScroll: true }); } catch { /* gone */ } }
+    }
+    fit(); redrawSheet(); drawApp();
+  }
+  function drawApp() { if (!appEl || !appEl.isConnected) return; const y = appEl.scrollTop, fa = document.activeElement && appEl.contains(document.activeElement) ? document.activeElement.dataset.act : null; appEl.innerHTML = screen(m, app.A); appEl.scrollTop = y; if (fa) { const f = [...appEl.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (f) try { f.focus({ preventScroll: true }); } catch { /* gone */ } } }
+  function mountApp(el) { appEl = el; return ensure().then(() => app.load()).then(drawApp); }
+  window.addEventListener('resize', () => fit());
+
+  const say = (r) => { if (!r || !r.msg) return;
+    const show = () => { toast({ message: r.msg, action: r.undo && !r.noUndo ? { label: 'Undo', run: async () => { await r.undo(); await refresh(); toast({ message: 'Undone' }); placeToast(); } } : null }); placeToast(); };
+    const t0 = performance.now(), wait = () => (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 700 ? requestAnimationFrame(wait) : show()); wait(); };
+  async function done(r) { if (r && r.close) closeSheet(); await refresh(); say(r); }
+
+  // ---------- sheets ----------
+  const setHead = (h3, c) => { h3.innerHTML = esc(c.t) + (c.sub ? `<span class="sub">${c.sub}</span>` : ''); };
+  async function prep(n, arg) {
+    if (n === 'step') D.step = arg; if (n === 'product') D.product = arg; if (n === 'photo') D.photo = arg;
+    if (n === 'routine') { await m.loadDay(m.S.off); }
+    if (n === 'add' && !app.A.draft) app.act.draft();
+    if (n === 'compare') await app.load(); if (n === 'settings') D.svc = services ? await services.settings() : [];
+    if (n === 'weekly' || n === 'tonight') { m.S.wtext = n === 'weekly' ? m.S.wtext : null; }
+  }
+  async function show(n, arg) {
+    await prep(n, arg); name = n; const c = SHEETS[n](m, D);
+    if (handle && handle.el.isConnected) { setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; let f = handle.el.querySelector('.sheet-foot'); if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove(); handle.body.scrollTop = 0; handle.el.dataset.sheetName = n; handle.el.dataset.detent = DETENT[n] || 'medium'; return; }
+    handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n] || 'medium', onClose: () => { if (me === handle) { handle = null; name = null; } } }); const me = handle;
+    handle.el.dataset.app = 'skin'; handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c);
+    handle.el.addEventListener('change', onChange); handle.el.addEventListener('input', onInput);
+  }
+  function redrawSheet(force) {
+    if (!handle || !handle.el.isConnected || !name) return; const c = SHEETS[name](m, D), body = handle.body, y = body.scrollTop, fa = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act, inSheet = handle.el.contains(document.activeElement), typing = inSheet && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (typing && !force) return; const caret = typing ? [document.activeElement.id, document.activeElement.selectionStart] : null; setHead(handle.el.querySelector('h3'), c); body.innerHTML = c.b; body.scrollTop = y; const f = handle.el.querySelector('.sheet-foot'); if (f && c.f) f.innerHTML = c.f;
+    if (caret) { const el = handle.el.querySelector('#' + caret[0]); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(caret[1], caret[1]); } catch { /* not text */ } } } else if (fa && inSheet) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
+  }
+  const closeSheet = () => { if (!handle) return; const h = handle; handle = null; name = null; h.close(true); };
+
+  // ---------- the menu (the L widget's ellipsis) ----------
+  function openMenu(btn) {
+    closeMenu(); const r = btn.getBoundingClientRect(), sec = m.section(m.S.sec), low = m.low().length, due = m.weeklyDue() && m.S.wdraft;
+    const items = [['list-checks', (sec ? sec.name : 'Routine') + ': tick all', 'all|' + (sec ? sec.key : '') + '~0'], ['calendar-days', 'All steps and other days', 'sheet|routine'], ['moon', 'Tonight’s check-in', 'sheet|tonight'], ['calendar-check', 'Weekly check-in', 'sheet|weekly', due ? 'Due today' : 'Done'], ['package', 'Products and stock', 'sheet|products', low ? low + ' low' : ''], ['settings', 'Skin settings', 'sheet|settings']];
+    menu = document.createElement('div'); menu.className = 'cm-menu sk-menu'; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', 'Skin');
+    menu.innerHTML = items.map((i) => `<button type="button" role="menuitem" data-act="k.${i[2]}">${ic(i[0])}<span>${i[1]}</span>${i[3] ? `<small class="mv">${i[3]}</small>` : ''}</button>`).join('');
+    document.body.append(menu); const w = menu.offsetWidth, h = menu.offsetHeight; menu.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px'; menu.style.top = (r.bottom + 4 + h > innerHeight - 8 ? Math.max(8, r.top - h - 4) : r.bottom + 4) + 'px'; menu.querySelector('button').focus();
+  }
+  const closeMenu = () => { if (menu) { menu.remove(); menu = null; } };
+
+  // ---------- routing ----------
+  const fileOf = (t) => t.files && t.files[0];
+  const U = {
+    sheet: async (a) => { closeMenu(); const i = a.indexOf('~'); await show(i < 0 ? a : a.slice(0, i), i < 0 ? undefined : a.slice(i + 1)); return null; },
+    close: () => { closeSheet(); return null; }, pop: (a, t) => { openMenu(t); return null; },
+    vcreate: async () => { const r = await app.act.vcreate(); if (app.A.key) await show('key'); return r; },
+    draft: async () => { await app.act.draft(); await show('add'); return null; },
+    dset: (a) => { const i = a.indexOf('|'); return app.act.dset(a.slice(0, i), a.slice(i + 1)); },
+    cardact: () => null, scan: async () => { const r = services ? await services.settings() : []; const on = r.find((f) => f.key === 'barcode' && f.on); return { msg: on ? 'Point the camera at the barcode' : 'Barcode scanning is off. Type the name instead.', noUndo: true }; },
+    kcopy: async () => { try { await navigator.clipboard.writeText(app.A.key.text); return { msg: 'Key copied', noUndo: true }; } catch { return { msg: 'Copy did not work. Select the key and copy it.', noUndo: true }; } },
+    kprint: () => { window.print(); return null; },
+    export: async () => { const j = await m.E.exportBackup(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(j)], { type: 'application/json' })); a.download = 'skin-backup.json'; a.click(); return { msg: 'Backup saved to your downloads', noUndo: true }; },
+  };
+  const all = () => ({ ...m.act, ...app.act, ...U });
+  const NEEDS_OK = new Set(['pdelall', 'remove']);
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-act^="k."]'); if (!t) return; const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
+    if (t.tagName === 'A') e.preventDefault(); const f = all()[k]; if (!f) return; e.stopPropagation(); if (k !== 'pop') closeMenu();
+    t.classList.add('is-press');
+    setTimeout(() => { t.classList.remove('is-press'); (async () => { if (NEEDS_OK.has(k) && t.dataset.confirm && !(await confirmDialog({ title: t.dataset.confirm === '1' ? 'Remove this?' : t.dataset.confirm, confirm: 'Yes, do it' }))) return; const r = await f(v, t); if (k === 'sheet' || k === 'close' || k === 'pop' || k === 'cardact') return k === 'close' ? refresh() : undefined; await done(r); })().catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); }); }, 0);
+  }, true);
+  document.addEventListener('pointerdown', (e) => { if (menu && !e.target.closest('.sk-menu') && !e.target.closest('[data-act="k.pop|skin"]')) closeMenu(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+  // typed fields: a change saves (and shows a toast with Undo); typing alone does not redraw
+  const chgOf = (t) => { const p = (t.dataset.chg || '').split('|'); return { k: p[0], a: p.slice(1).join('|') }; };
+  const val = (t) => (t.type === 'checkbox' ? (t.checked ? '1' : '0') : t.value);
+  const CHG = {
+    note: (a, v) => m.act.note(v), photos: (a, v) => m.act.photos(v), wtext: (a, v) => m.act.wtext(a, v), dset: (a, v) => app.act.dset(a, v), cpick: (a, v) => app.act.cpick(a, v), cslide: (a, v) => app.act.cslide(v), device: (a, v) => app.act.device(v),
+    svc: async (a, v) => { const r = await services.setFlag(a, v === '1'); D.svc = await services.settings(); return { msg: r.ok ? (v === '1' ? 'Turned on' : 'Turned off') : r.say, noUndo: true }; },
+    cycle: (a, v) => app.act.cycle(v),
+    vkey: (a, v) => { app.A.keyText = v; return null; },
+  };
+  function onInput(e) { const t = e.target; if (!t.dataset || !t.dataset.chg) return; const { k, a } = chgOf(t); if (k === 'cslide') { const c = t.closest('.cmp2'); if (c) c.style.setProperty('--p', t.value + '%'); } if (k === 'wtext') m.act.wtext(a, t.value); if (k === 'vkey') app.A.keyText = t.value; if (k === 'dset' && a === 'name') { clearTimeout(onInput.t); onInput.t = setTimeout(() => app.act.dset('name', t.value).then(redrawAll), 250); } }
+  async function onChange(e) { const t = e.target, { k, a } = chgOf(t); const h = CHG[k]; if (!h) return; const r = await h(a, val(t)); if (r == null) return; await done(r); }
+  const redrawAll = () => redrawSheet(true);
+  document.addEventListener('change', async (e) => { const t = e.target; if (!t.dataset || !t.dataset.chg || t.closest('.sheet')) { return; } const { k } = chgOf(t); if (k === 'pfile' && fileOf(t)) await done(await app.act.padd(fileOf(t))); if (k === 'import' && fileOf(t)) { const r = await m.E.importBackup(await fileOf(t).text()); await m.load(); await done({ msg: r.ok ? 'Backup restored' : r.say, noUndo: true }); } if (k === 'vkey') app.A.keyText = t.value; });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-act="k.vunlock"]'); if (b) { const v = document.getElementById('sk-key'); if (v) app.A.keyText = v.value; } }, true);
+  U.vunlock = async () => app.act.vunlock(app.A.keyText || '');
+
+  // ---------- a clock: the wait timer chips and the player count down in place; when they end, the next step is named ----------
+  let tick = null;
+  const onTick = async () => {
+    const t = m.S.timer; if (t && t.run) { const s = m.tleft(); document.querySelectorAll('[data-tleft]').forEach((x) => { x.textContent = mmss(s); }); if (s <= 0) { const nx = m.find(t.id); m.S.timer = null; await refresh(); toast({ message: 'Wait over · next: ' + (nx ? nx.step.name : 'the next step') }); placeToast(); } }
+    const P = app.A.player; if (P && P.run) { const s = app.left(); document.querySelectorAll('[data-pleft]').forEach((x) => { x.textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }); if (s <= 0) { const r = await app.onTick(); await done(r); } }
+  };
+  tick = setInterval(onTick, 1000);
+  return { refresh, show, open: show, mountApp, acts: Object.keys(all()), dispose() { if (tick) clearInterval(tick); closeMenu(); } };
+}

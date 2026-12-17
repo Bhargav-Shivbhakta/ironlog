@@ -1,0 +1,84 @@
+[
+ {
+  "name": "M: 1 Tick one of the next two steps (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] .wl:not(.done) .tick"
+   },
+   {
+    "expect": "done"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: 1 Undo from the toast",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] .wl:not(.done) .tick",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "M: 2 See product and amount under a step",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Pea size"
+   }
+  ]
+ },
+ {
+  "name": "M: 3 Read a step's instructions",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] .wl:not(.done) .tn"
+   },
+   {
+    "expect": "How often"
+   }
+  ]
+ },
+ {
+  "name": "M: 16 See streak and night progress",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "of 3 done"
+   }
+  ]
+ },
+ {
+  "name": "M: 6 Wait timer starts on the tick",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] .wl:has-text(\"Retinol\") .tick"
+   },
+   {
+    "expect": "wait 2 min"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]
