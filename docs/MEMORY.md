@@ -15,6 +15,13 @@ move anything decided into DECISIONS.md.
 - **Live app:** `fit-hub-v125`; personal plan and personal values now load from private Firestore (seeded once). Release 2/2b (delete seed files) waits for the CEO's Firebase check; then the approved history rewrite.
 - **Blocked:** CI workflows fail on every push (old-app debt vs a stale baseline). Two fixes were blocked by the safety check (pausing CI; ratchet mode); the CEO must approve one by name. Firestore rules tests never ran (emulator download blocked here; GitHub CI or the CEO's Mac can run them).
 
+### Lead answers to Notes (2026-12-17)
+- Weekly reset runs on open (or day change while open); closed app gets only the reminder. A server-side reset can come with functions deploy.
+- `listItems` kind approved; `circles/{cid}/lists/{id}` path approved; circle port built in integration round 3, with bus events `notes.changed` and `lists.reset`.
+- Insights K5 reads via `engine.insightsInput()` bridge: approved.
+- Six `notes.*` AI tasks plus storage/voice callables go to the server builder (shared names with To-Do).
+- `engines/notify/channels.js` toISOString failure goes to the notify owner.
+
 ## Answers given (2026-12-13, see DECISIONS.md)
 
 - Convert existing data once. Real push reminders (Blaze plan + Cloud Function). No side-by-side: replace the old app directly. Sharing must be comfortable and live; household-space proposal coming in T-007.

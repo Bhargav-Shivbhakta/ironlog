@@ -83,15 +83,16 @@ page current; update it at the end of every session (P-8).
 |---|---|---|---|---|
 | T-301 | Training | ✅ | App builder (Sonnet) | Doing (B2 engine done, B3 widget in progress) |
 | T-302 | Diet | ✅ | App builder (Sonnet) | Doing (B4 setup approved, B5 engine in progress) |
-| T-303 | To-Do | ✅ | App builder (Sonnet) | To do |
-| T-304 | Schedule | ✅ | App builder (Sonnet) | To do |
-| T-305 | Grocery | ✅ | App builder (Sonnet) | To do |
-| T-306 | Budget | ✅ | App builder (Sonnet) | To do |
-| T-307 | Skin | ✅ | App builder (Sonnet) | To do |
-| T-308 | Chores | ✅ | App builder (Sonnet) | To do |
-| T-309 | Pledge | ✅ | App builder (Sonnet) | To do |
-| T-310 | Calendar (inside Schedule/Today, laptop) | — | App builder (Sonnet) | To do |
-| T-311 | Clock (laptop) | — | App builder (Sonnet) | To do |
+| T-303 | To-Do | ✅ | App builder (Sonnet) | Doing (engine, widget, Up next built; re-check, dark, icons, import left) |
+| T-304 | Schedule | ✅ | App builder (Sonnet) | Doing (engine, widget built; focus pill, any date, category editor, URL, banner left) |
+| T-305 | Grocery | ✅ | App builder (Sonnet) | Doing (Grocery + Cook built; perf fixes left) |
+| T-306 | Budget | ✅ | App builder (Sonnet) | Doing (31 screens; filters, repeats, what-if, net worth, reviews left) |
+| T-307 | Skin | ✅ | App builder (Sonnet) | Doing (B9 build running) |
+| T-308 | Chores | ✅ | App builder (Sonnet) | Doing (engine built; app screens, points, seasonal, photo proof left) |
+| T-309 | Pledge | ✅ | App builder (Sonnet) | Doing (B10 build running) |
+| T-310 | Calendar (inside Schedule/Today, laptop) | — | App builder (Sonnet) | Doing (finish round running: hour grid, birthdays, milestones) |
+| T-311 | Clock (laptop) | — | App builder (Sonnet) | Doing (finish round running) |
+| T-313 | Notes and lists | — | App builder (Sonnet) | Doing (engine, widget, 16 sheets, 94 tests; lazy load, speed, tag/backlink screens, Wide clip left) |
 | T-312 | Retire Checklists and the fake phone home screen (after their features are confirmed elsewhere) | — | Build lead (Opus) | To do |
 
 Every Phase 3 task follows the full pipeline in TEAM.md: plan, mockup, owner OK, build, reviews (design,
