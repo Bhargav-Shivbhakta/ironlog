@@ -13,13 +13,14 @@ import { watchSize } from '../core/ui/size.js';
 import { closeTopSheet, sheetCount } from '../core/ui/sheet.js';
 import { createApp } from '../features/app.js';
 import { createTodayStore } from '../features/today/store.js';
-import { placeholderRegistry } from '../features/today/catalog.js';
-import { createDevTraining } from '../features/training/dev.js';
-import { registerTraining } from '../features/training/register.js';
-import { registerWater } from '../features/water/register.js';
+import { createDevStore } from '../features/integration/dev-store.js';
+import { createHub } from '../features/integration/hub.js';
+import { createLazyRegistry } from '../features/integration/lazy.js';
+import { seedHub } from '../features/integration/seed.js';
 import { layoutKey } from '../features/today/layout-model.js';
 
 export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwned } = {}) {
+  if (/[?&]own=all/.test(win.location.search)) owned = () => true;          // development hook: every app unlocked
   const door = DOORS[doorId]; if (!door) throw new Error('Unknown door ' + doorId);
   const siteRoot = new URL('../', import.meta.url), appRoot = new URL('app/', siteRoot);
   setIconBase(new URL('design/kit/icons.svg', siteRoot).href);
@@ -28,19 +29,26 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
 
   const bus = createBus({ strict: false }), time = createTime({ bus }); time.start();
   const identity = createIdentity({ ...devIdentityBackends(), bus }); await identity.ready;
-  const store = createTodayStore(kv), registry = placeholderRegistry({ skip: ['training', 'water'] });
+  const store = createTodayStore(kv);
   await seedLayout(store, win);          // development only: ?widgets=training:L puts that widget first, at that size
-  const todayKey = () => time.toZone(time.now()).date, dev = await createDevTraining({ bus, today: todayKey, now: () => time.now(), long: /[?&]long=1/.test(win.location.search) });
-  dev.widget = registerTraining({ model: dev.model, registry, who: /[?&]long=1/.test(win.location.search) ? 'Alexandrina-Maximiliane Featherstonehaugh-Brandenburg' : identity.me()?.displayName || 'You', engine: dev.engine, today: todayKey }); win.__training = dev;
-  const nowMin = () => { const t = time.toZone(time.now()); return t.hour * 60 + t.minute; };
-  win.__water = await registerWater({ registry, bus, today: todayKey, nowMin });
+  // One household on one store and one bus; every app's engine is made lazily by the hub, its rules listen here at the shell (apps closed or open).
+  const todayKey = () => time.toZone(time.now()).date, nowMin = () => { const t = time.toZone(time.now()); return t.hour * 60 + t.minute; };
+  const hhmm = () => { const t = time.toZone(time.now()); return String(t.hour).padStart(2, '0') + ':' + String(t.minute).padStart(2, '0'); };
+  const data = createDevStore({ bus }), hub = createHub({ bus, store: data.store, kv, today: todayKey, nowMin, hhmm, now: () => time.now(), owns: owned });
+  if (!/[?&]seed=0/.test(win.location.search)) await seedHub(hub, { training: true });     // development only: made-up sample data, until the real store is wired
+  const link = (rel) => { const href = new URL(rel, siteRoot).href; if (!win.document.querySelector(`link[href="${href}"]`)) { const l = win.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; win.document.head.append(l); } };
+  const registry = createLazyRegistry(hub, { link, who: () => identity.me()?.displayName || 'You' });
+  const stopAuto = hub.start(); win.__hub = hub;
+  const check = () => hub.automations.checkNow().catch(() => {});            // time-based rules: each minute, when the page shows again, and at midnight
+  const tick = win.setInterval(check, 60000); win.document.addEventListener('visibilitychange', () => { if (!win.document.hidden) check(); }); check();
+  let redraw = 0; for (const t of ['automation.ran', 'automation.undone']) bus.on(t, () => { clearTimeout(redraw); redraw = setTimeout(() => win.__today && win.__today.app.render(), 120); });     // a card shows what a rule just did
   const { loc, win: hw } = browserHash(win);
   const router = createRouter({ table: ROUTES, landing: door.landing, loc, win: hw, closeSheet: () => sheetCount() > 0 && (closeTopSheet(), true), onRoute: (r) => bus.emit('route.changed', { door: door.id, screen: r.name }) });
   const app = createApp({ root: win.document.getElementById('app-root'), door, router, registry, owned, store, time, identity, doorUrl: (a) => { const p = doorPath(a); return p ? new URL(p, appRoot).href : null; } });
   router.start(); await app.render();
-  time.onDayChange(() => app.render());
+  time.onDayChange(() => { check(); app.render(); });
   for (const t of ['profile.changed', 'household.changed']) bus.on(t, () => app.render());
-  win.__today = { app, router, store, kv, bus };          // development hook for tools/test
+  win.__today = { app, router, store, kv, bus, hub, stop: () => { stopAuto(); win.clearInterval(tick); } };          // development hook for tools/test
   return { app, router, identity, time, bus, kv };
 }
 

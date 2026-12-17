@@ -121,8 +121,13 @@ Changed from the mockup: auto-plan spaces drinks by the "every N hours" setting 
 - The wake and sleep rule (AUT-041) works for any person's Schedule.
 - Pantry link: a general "drinking water product" idea (P-1 #4), not built.
 
-## Results (this build, on a machine shared with other builders: timeouts under load were re-run)
-See the reply that came with this README; numbers are not copied here so they cannot go stale.
+## Results (a machine shared with other builders; timeouts under load were re-run)
+- Unit and golden: 42 passed (46,943 golden comparisons).
+- Taps (real clicks, 3 looks): L 126/126 (390, 820, 1440), M 27/27, S 9/9, Wide 42/42 (820, 1440), Tall 54/54 (820, 1440; at 390 Tall is drawn as Large). Daily jobs max 2 taps (custom amount = plus, Log; undo from the toast = 2), weekly max 3 (units to oz, hot-day switch = plan, settings, switch).
+- ui-check `app/index.html?widgets=water:S|M|L|W|T`, 3 looks x 390/820/1440 x Larger: PASS for all five (12 warnings each, all "clipped Today pages" from the Today pager, same as Training).
+- Long-content pass `tools/test/water-long.js` (13-letter names, 6000 ml, 24 planned drinks, 120 drinks, 4 sheets, 5 sizes x 3 looks x 3 widths x Larger): 90/90 PASS. It found and I fixed: vertical letters in the settings rows, names cut with "...", sheet sub-title on the title line.
+- `buttons.js`: NOT completed; its scenes are Today-wide and it kept crashing ("browser closed") while other builders ran tests. Not re-run.
+- Not run: dark theme (the kit has none), speed, offline, the Swift build.
 
 ## Not done
 Insight cards; AUT-017; Today display toggles for the widget; partner total UI; past-day logging; the dark theme; speed/offline measurements; Firestore rules tests; the Swift change is not compiled; no `water-ten.md` exists to check Must/Should against; notifications are in-page only (the server `reminders` queue in architecture 8.3 is the real way, not wired).

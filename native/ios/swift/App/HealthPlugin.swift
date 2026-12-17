@@ -13,6 +13,7 @@ public class HHHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "isAvailable", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestAccess", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "query", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "waterByDay", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setSummary", returnType: CAPPluginReturnPromise),
     ]
 
@@ -66,6 +67,16 @@ public class HHHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             } catch {
                 call.reject("Health query failed: \(error.localizedDescription)")
             }
+        }
+    }
+
+    /// Water per local day in ml for the last `days` days: {days: [{date, ml}]}. Read only.
+    @objc func waterByDay(_ call: CAPPluginCall) {
+        guard HealthReader.available else { call.reject("Health data is not available on this device"); return }
+        let days = min(max(call.getInt("days") ?? 7, 1), 60)
+        Task {
+            do { call.resolve(["days": try await HealthReader.water(since: HealthReader.startOfWindow(days: days))]) }
+            catch { call.reject("Water query failed: \(error.localizedDescription)") }
         }
     }
 

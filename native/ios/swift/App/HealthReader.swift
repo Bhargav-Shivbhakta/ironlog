@@ -10,7 +10,7 @@ enum HealthReader {
     static var readTypes: Set<HKObjectType> {
         var s: Set<HKObjectType> = [HKObjectType.workoutType()]
         for id: HKQuantityTypeIdentifier in [.stepCount, .bodyMass, .bodyFatPercentage, .restingHeartRate,
-                                             .activeEnergyBurned, .distanceWalkingRunning, .distanceCycling, .distanceSwimming] {
+                                             .activeEnergyBurned, .distanceWalkingRunning, .distanceCycling, .distanceSwimming, .dietaryWater] {
             s.insert(HKQuantityType(id))
         }
         s.insert(HKCategoryType(.sleepAnalysis))
@@ -41,6 +41,24 @@ enum HealthReader {
         col.enumerateStatistics(from: start, to: Date()) { stat, _ in
             let n = stat.sumQuantity()?.doubleValue(for: .count()) ?? 0
             out.append(["date": TodayCache.todayKey(stat.startDate), "count": n])
+        }
+        return out
+    }
+
+    // MARK: water (per local day, millilitres; the Water engine imports it, see engines/water/adapters.js)
+    static func water(since start: Date) async throws -> [[String: Any]] {
+        let type = HKQuantityType(.dietaryWater)
+        let pred = HKQuery.predicateForSamples(withStart: start, end: nil, options: [])
+        let q = HKStatisticsCollectionQueryDescriptor(
+            predicate: HKSamplePredicate.quantitySample(type: type, predicate: pred),
+            options: .cumulativeSum,
+            anchorDate: Calendar.current.startOfDay(for: Date()),
+            intervalComponents: DateComponents(day: 1))
+        let col = try await q.result(for: store)
+        var out: [[String: Any]] = []
+        col.enumerateStatistics(from: start, to: Date()) { stat, _ in
+            let ml = stat.sumQuantity()?.doubleValue(for: .literUnit(with: .milli)) ?? 0
+            out.append(["date": TodayCache.todayKey(stat.startDate), "ml": ml.rounded()])
         }
         return out
     }
