@@ -76,7 +76,7 @@ service cloud.firestore {
     // Sign-in, device and personal-app settings: never visible to anyone else.
     function neverShareable(k) {
       return k in ['private', 'pushSubscriptions', 'reminders', 'settings', 'layouts', 'photos',
-                   'automations', 'taskTemplates', 'personalPlan'];
+                   'automations', 'proposals', 'automationRuns', 'taskTemplates', 'personalPlan'];
     }
     // Kinds with their own match blocks below (not handled by the generic personal rule).
     // grants/circleRefs/account/busySlots are written by Cloud Functions only; the person reads them (own-tree read rule).

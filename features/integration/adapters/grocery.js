@@ -25,8 +25,9 @@ export function createGroceryAdapter(h) {
     // allergen tags on a product (the household's pantry); Diet reads them through its `groceryProductId` link
     async tagAllergens(productId, { allergens, mayContain, source = 'label' }) {
       const g = await G(), prev = await g.product(productId); if (!prev) return { ok: false };
-      await g.saveProduct({ ...prev, allergens: allergens || prev.allergens || [], mayContain: mayContain || prev.mayContain || [], allergenSource: source });
-      return { ok: true, undo: async () => { await g.saveProduct(prev); } };
+      const put = (d) => g.store.create('products', d, { id: productId }), old = { allergens: prev.allergens || [], mayContain: prev.mayContain || [], allergenSource: prev.allergenSource || null };
+      await put({ allergens: allergens || old.allergens, mayContain: mayContain || old.mayContain, allergenSource: source }); g.emit('product.saved', { productId });
+      return { ok: true, undo: async () => { await put(old); g.emit('product.saved', { productId }); } };
     },
     async taggedProducts() { return (await (await G()).products()).map((p) => ({ id: p.id, name: p.name, allergens: p.allergens || [], mayContain: p.mayContain || [], source: p.allergenSource || null })); },
     // the week's planned cost (Budget's food limit counts it)

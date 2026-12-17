@@ -11,7 +11,7 @@ import { goalStatus, reachDate } from '../../engines/budget/goals.js';
 import { allowance, defaultFoodCats, foodSpent, limitFromPerDay } from '../../engines/budget/food.js';
 import { myShareOf } from '../../engines/budget/month.js';
 import { readTaxForm, computeTaxReturn, tablesFor, TAX_TABLES } from '../../engines/budget/tax.js';
-import { createBudgetInsights } from '../../engines/budget/insights.js';
+import { createBudgetInsights, dataFromBook } from '../../engines/budget/insights.js';
 import { newSeries } from '../../engines/budget/recurring.js';
 import { buildBill } from '../../engines/budget/bills.js';
 import { CONSENT_TEXT, providerFor } from '../../engines/budget/services/bank.js';
@@ -111,7 +111,7 @@ export function createBudgetApp({ m, eng, D, services = null, openSheetName, ref
   }
   const ACTIONS = { 'budget.month': 'month', 'budget.bills': 'sec|bills', 'budget.goal': 'sec|goals' };
   function charts() {
-    const d = insightData(), cards = createBudgetInsights().run(d, { today: today(), viewer: m.me, owner: m.me }), tr = d.tr;
+    const d = insightData(), cards = createBudgetInsights().run(dataFromBook(book(), today()), { today: today(), viewer: m.me, owner: m.me }), tr = d.tr;
     const pts = tr.map((x) => x.total), mx = Math.max(1, ...pts), spark = pts.length > 1 ? `<svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Spending by month, last six months: ${tr.map((x) => `${x.key.slice(5)}: ${$(x.total, { round: 1 })}`).join(', ')}"><path class="ln" d="${pts.map((v, i) => (i ? 'L' : 'M') + (4 + i * 58.4).toFixed(0) + ' ' + (52 - 48 * v / mx).toFixed(1)).join(' ')}" vector-effect="non-scaling-stroke"/></svg>` : '';
     const card = (c) => c.needs ? `<article class="insight"><p class="q">${esc(c.question || c.topic)}</p><p class="wsub">Needs: ${esc(c.needs)}.</p></article>` : `<article class="insight" data-card="${esc(c.id)}"><p class="q">${esc(c.question)}</p><h3 class="hl">${esc(c.headline)}</h3><p>${esc(c.support || '')}</p><p class="basis">${ic('info', 'icon--s')}${esc((c.basis && c.basis.text) || '')}</p>` +
       `<button type="button" class="btn btn--s btn--plain" data-act="b.why|${esc(c.id)}" aria-expanded="${!!A.fresh['why' + c.id]}">Why?</button>${A.fresh['why' + c.id] ? `<div class="tv"><p class="wsub">${esc(c.why.summary || '')}</p>${(c.why.numbers || []).map((x) => `<div class="wl"><span class="t">${esc(x.label)}</span><span class="v">${esc(x.value)}</span></div>`).join('')}${(c.why.tables || []).map((t) => `<table><caption class="wsub">${esc(t.title)}</caption><thead><tr>${t.cols.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((x, i) => (i ? `<td>${esc(x)}</td>` : `<th scope="row">${esc(x)}</th>`)).join('')}</tr>`).join('')}</tbody></table>`).join('')}</div>` : ''}` +

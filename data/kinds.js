@@ -58,6 +58,8 @@ settings UH never fixed single
 layouts U never fixed single
 photos U never random all
 automations U never fixed single
+proposals U never random window
+automationRuns U never random window
 reminders U never random all
 pushSubscriptions U never random all
 changes U never random window

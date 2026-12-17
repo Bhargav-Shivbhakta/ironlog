@@ -135,3 +135,13 @@ test('a closing circle is read-only for everyone but the owner delete; members a
   await assertFails(as('E').doc('circles/c9/tasks/t1').update({ title: 'no', updatedBy: 'E', updatedAt: ts() }));
   await assertFails(as('E').doc('circles/c9/members/E').set({ uid: 'E', role: 'owner' })); await assertFails(as('E').doc('circles/c9').update({ ownerUid: 'E' }));
   });
+
+// To-Do shared lists in a circle (buddy or group): the list and its tasks are circle records; an editor writes, a viewer reads, a stranger neither (written, NOT RUN here: no emulator)
+test('circle task lists: an editor adds a list and a task with its list id; a viewer reads but cannot write; a stranger neither', async () => {
+  const t = () => new Date(), st = (u, x) => Object.assign({ owner: null }, x, { createdBy: u, createdAt: t(), updatedBy: u, updatedAt: t() });
+  await assertSucceeds(as('E').doc('circles/c1/taskLists/l1').set(st('E', { name: 'Trip', color: 'blue' })));
+  await assertSucceeds(as('E').doc('circles/c1/tasks/t9').set(st('E', { title: 'Book hotel', listId: 'l1', assignees: ['E'] })));
+  await assertSucceeds(as('V').doc('circles/c1/taskLists/l1').get());
+  await assertFails(as('V').doc('circles/c1/tasks/t10').set(st('V', { title: 'x', listId: 'l1' })));
+  await assertFails(as('X').doc('circles/c1/taskLists/l1').get());
+});

@@ -1,0 +1,58 @@
+// The lazy widget registry of the shell. Every Today kind starts as a light stand-in (the frame, sizes, edit, add and move all work). The first time a
+// kind is drawn, its app's feature file is imported, its engine is made by the hub, its CSS is linked, and the real widget takes the stand-in's place.
+// Nothing of an app is loaded before then; its engine and rules still run at the shell (hub.start), so automations work with the app closed.
+import { createRegistry } from '../../core/widgets/registry.js';
+import { KINDS } from '../today/catalog.js';
+
+// which feature file draws which kinds, and the CSS it needs (paths from the site root)
+export const APP_OF = { training: 'training', diet: 'diet', water: 'water', grocery: 'grocery', cook: 'grocery', budget: 'budget', chores: 'chores', todo: 'todo', upnext: 'todo', schedule: 'schedule' };
+export const CSS = { training: ['training', 'insights'], diet: ['diet', 'extra', 'setup'], water: ['water'], grocery: ['grocery', 'shared', 'cook'], budget: ['budget'], chores: ['chores'], todo: ['todo'], schedule: ['schedule'] };
+
+const rows = (n) => Array.from({ length: n }, (_, i) => `<div class="wrow h${100 + i * 30}"><span class="t">Sample row ${i + 1}</span><span class="tm">—</span></div>`).join('');
+const stand = (line) => (size) => (size === 'S' ? `<p class="widget-big">—</p><p class="widget-sub">${line}</p>` : `<p class="widget-sub">${line}</p>${rows(size === 'M' ? 2 : 5)}`);
+
+// loaders: app -> async (hub, registry, ctx) that calls the app's register with the hub's engine
+export const LOADERS = {
+  async training(h, registry, c) {
+    const [{ registerTraining }, { createModel }, { sampleProfile }] = await Promise.all([import('../training/register.js'), import('../training/model.js'), import('../training/sample.js')]);
+    const engine = await h.engine('training'), profile = sampleProfile(h.today());
+    const model = createModel({ engine, store: h.store, today: h.today, now: h.now, kv: h.kv, profile, units: {}, profileId: h.me(), diet: h.shims.trainingDiet, partnerStreak: async () => null });
+    return registerTraining({ model, registry, who: c.who(), engine, today: h.today });
+  },
+  async diet(h, registry, c) { const { registerDiet } = await import('../diet/register.js'); return registerDiet({ registry, bus: h.bus, today: h.today, kv: h.kv, engine: await h.engine('diet'), grocery: { read: h.shims.dietInventory().read, write: h.shims.dietInventory().write }, ports: h.shims.dietPorts(), transport: c.transport, look: c.look }); },
+  async water(h, registry, c) { const { registerWater } = await import('../water/register.js'); return registerWater({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('water'), call: c.call, look: c.look }); },
+  async grocery(h, registry, c) {
+    const [{ registerGrocery }, { createModel }, { createServices }, { createCook }, { createAutomations }] = await Promise.all([import('../grocery/register.js'), import('../grocery/model.js'), import('../../engines/grocery/services.js'), import('../../engines/grocery/cook-engine.js'), import('../../engines/grocery/automations.js')]);
+    const engine = await h.engine('grocery'), services = createServices({ call: c.call, fetchJson: async (u) => (await fetch(u)).json(), kv: h.kv, flags: {}, online: () => (typeof navigator === 'undefined' ? true : navigator.onLine) });
+    const automations = createAutomations({ grocery: engine, bus: h.bus, store: h.store, today: h.today }); await automations.load();     // no io: the shell's Automations engine runs the cross-app rules
+    const people = () => h.people().map((id) => ({ id, name: h.nameOf(id), allergies: [] }));
+    const model = createModel({ engine, services, automations, people, today: h.today }); await services.refresh();
+    const cook = createCook({ diet: h.shims.cookDiet(), kv: h.kv, today: h.today, hour: () => Math.floor(h.nowMin() / 60), me: h.me(), canEditPartner: () => true });
+    return registerGrocery({ registry, today: h.today, model, cook, look: c.look });
+  },
+  async budget(h, registry, c) { const { registerBudget } = await import('../budget/register.js'); const t = await h.adapter('todo'); return registerBudget({ registry, bus: h.bus, today: h.today, engine: await h.engine('budget'), members: () => h.people().map((id) => ({ uid: id, displayName: h.nameOf(id) })), call: c.call, addTask: (x) => t.add(x), look: c.look }); },
+  async chores(h, registry, c) { const { registerChores } = await import('../chores/register.js'); const g = h.shims.chores().grocery; return registerChores({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('chores'), who: h.me, people: h.people, nameOf: h.nameOf, grocery: g, schedule: { freeSlots: h.shims.chores().freeSlots }, look: c.look }); },
+  async todo(h, registry, c) { const { registerTodo } = await import('../todo/register.js'); return registerTodo({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('todo'), store: h.store, sources: undefined, call: c.call, look: c.look }); },
+  async schedule(h, registry, c) { const { registerSchedule } = await import('../schedule/register.js'); return registerSchedule({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('schedule'), deps: h.shims.schedule(), nameOf: h.nameOf, look: c.look }); },
+};
+
+// ctx: {who: () => name, look?, call?, transport?, link?: (cssHref) => void, loaders?}  link adds a stylesheet (browser); tests leave it out.
+export function createLazyRegistry(h, ctx = {}) {
+  const base = createRegistry(), handles = new Map(), real = new Map(), loading = new Map(), loaders = ctx.loaders || LOADERS, c = { who: () => 'You', ...ctx };
+  const capture = { register(d) { real.set(d.type, { ...d, sizes: d.sizes || base.get(d.type).sizes }); }, get: (t) => real.get(t) || base.get(t), list: () => base.list(), supports: (t, s) => base.supports(t, s) };
+  const ensure = (app) => {
+    if (!loading.has(app)) {
+      for (const f of CSS[app] || []) c.link && c.link(`features/${app}/${f}.css`);
+      loading.set(app, loaders[app](h, capture, c).then((x) => { handles.set(app, x); return x; }).catch((e) => { loading.delete(app); throw e; }));
+    }
+    return loading.get(app);
+  };
+  for (const [type, [title, app, icon, line]] of Object.entries(KINDS)) {
+    const owner = APP_OF[type];
+    if (!owner) { base.register({ type, app, title, icon, placeholder: true, load: async (s) => stand(line)(s) }); continue; }
+    base.register({ type, app, title, icon, lazy: true, async load(size) { await ensure(owner); const d = real.get(type); if (!d) throw new Error(`${owner} did not register ${type}`); return d.load(size); } });
+  }
+  return { ...base, get: (t) => { const r = real.get(t); return r ? { ...base.get(t), ...r } : base.get(t); }, load: (t, s) => base.load(t, s), ensure, loaded: () => [...real.keys()],
+    // redraw every opened app's widgets (after a rule changed something, or an Undo): each widget re-reads its data
+    refreshAll: () => Promise.all([...handles.values()].map((x) => { const w = (x && x.widget) || x; return w && w.refresh ? Promise.resolve(w.refresh()).catch(() => {}) : null; })) };
+}

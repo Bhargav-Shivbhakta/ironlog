@@ -121,8 +121,10 @@ export function specFor(type) {
 }
 
 // Returns an error string, or null when the payload fits the contract.
+// `settings` is both a kind (Data emits the generic {refs, source} for every write) and an event of its own ({area, keys}); either shape is valid.
 export function check(type, data) {
-  const spec = specFor(type);
+  let spec = specFor(type);
+  if (type === 'settings.changed' && data && typeof data === 'object' && 'refs' in data) spec = KIND_CHANGED;
   if (!spec) return `unknown event type "${type}" (add it to core/bus/catalogue.js and page 5)`;
   if (data === null || typeof data !== 'object') return 'data must be an object';
   for (const k of Object.keys(data)) if (!spec.keys.includes(k)) return `field "${k}" is not in the contract of ${type}`;

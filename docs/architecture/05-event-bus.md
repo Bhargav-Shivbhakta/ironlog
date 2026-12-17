@@ -73,7 +73,7 @@ Foundation and system:
 | `share.changed` | `{owner, kind, level}` | Sharing | Data, UI, Widgets |
 | `viewing.changed` | `{uid}` | Sharing | domain engines, Widgets |
 | `inbox.received` | `{id, type}` | Sharing | Nutrition, Tasks, UI |
-| `settings.changed` | `{area, keys}` | Settings | Locale, Weather, UI |
+| `settings.changed` | `{area, keys}`, or Data's generic `{refs, source}` (settings is also a kind; both shapes are valid) | Settings, Data | Locale, Weather, UI |
 | `locale.changed` | `{language, units, currency, weekStart}` | Locale | Time, UI |
 | `entitlement.changed` | `{plan, status}` | Entitlements | AI, Media, UI |
 | `flags.changed` | `{names}` | Flags | UI, AI |
@@ -137,6 +137,8 @@ Domains:
 | `task.handedOver` | `{ref, to}` | Tasks | UI |
 | `note.saved` / `checklist.changed` | `{ref}` | Tasks | Widgets |
 | `chore.done` / `chore.undone` | `{choreId, date}` | Chores | Goals, Automations |
+| `chore.cantDo` | `{ref, reason}` | Chores | Automations, To-Do, Schedule |
+| `chore.assigned` | `{choreId, to}` | Chores | Widgets, Automations |
 | `chore.passed` / `chore.snoozed` | `{choreId}` | Chores | Widgets |
 | `tx.added` | `{scope}` | Money | Automations |
 | `bill.paid` / `bill.unpaid` | `{billId}` | Money | Automations |
@@ -155,6 +157,16 @@ Intelligence:
 | `command.ran` | `{name, ok}` | Command | Telemetry |
 | `voice.heard` | `{}` (text stays inside Command) | Command | UI |
 | `automation.ran` | `{ruleId, ref}` | Automations | UI ("Recent activity") |
+| `automation.proposed` | `{ruleId, proposalId}` | Automations | UI |
+| `automation.undone` | `{runId}` | Automations | UI |
+| `automation.modeChanged` | `{ruleId, mode}` | Automations | UI |
+| `bill.due` | `{billId}` | Budget (time check) | Automations |
+| `occasion.upcoming` | `{id}` | Calendar | Automations |
+| `block.missed` | `{date, blockId}` | Schedule | Automations, Insights |
+| `day.shapeChanged` | `{date, wake, sleep}` | Schedule | Water, Automations |
+| `mealPlan.changed` | `{from, to}` | Diet | Grocery, Automations |
+| `task.cantDo` | `{}` | To-Do | Automations |
+| `budget.foodLimitChanged` | `{limit}` | Budget | Diet, Grocery |
 
 `tx.added` deliberately carries no amount, and `voice.heard` no text (privacy, 5.2).
 

@@ -1,0 +1,63 @@
+// Tests of app/sw.js: the real file runs in a vm with a fake `self`, `caches` and `fetch` (an in-memory site served from the repo).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const REPO = path.resolve(new URL('..', import.meta.url).pathname), BASE = 'http://hub.test/';
+function memCaches() {
+  const stores = new Map(), keyOf = (r, o) => { const u = new URL(typeof r === 'string' ? r : r.url); if (o && o.ignoreSearch) u.search = ''; return u.href; };
+  const open = async (n) => { if (!stores.has(n)) stores.set(n, new Map()); const m = stores.get(n); return { put: async (r, res) => { m.set(keyOf(r), res); }, match: async (r, o) => [...m].find(([k]) => k === keyOf(r, o) || (o && o.ignoreSearch && keyOf(k, o) === keyOf(r, o)))?.[1] }; };
+  return { stores, open, keys: async () => [...stores.keys()], delete: async (n) => stores.delete(n), match: async (r, o) => { for (const n of stores.keys()) { const x = await (await open(n)).match(r, o); if (x) return x; } } };
+}
+const site = (down = () => false) => { const log = []; const f = async (r) => { const u = typeof r === 'string' ? r : r.url; log.push(u); if (down()) throw new TypeError('offline'); const p = path.join(REPO, new URL(u).pathname); if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) return new Response('', { status: 404 }); return new Response(fs.readFileSync(p), { status: 200 }); }; return { f, log }; };
+function loadSw(version) {
+  let src = fs.readFileSync(path.join(REPO, 'app/sw.js'), 'utf8'); if (version) src = src.replace(/const VERSION = '[^']+'/, `const VERSION = '${version}'`);
+  const self = { location: { href: BASE + 'app/sw.js' } }; vm.runInNewContext(src, { self, URL, Response, Request, console, fetch: () => { throw new Error('no network'); } }); return self.__sw;
+}
+const nav = (p) => ({ url: BASE + p, method: 'GET', mode: 'navigate' }), get = (p) => ({ url: BASE + p, method: 'GET', mode: 'cors' });
+
+test('the import reader finds static imports and exports, not dynamic ones', () => {
+  const sw = loadSw();
+  assert.deepEqual([...sw.staticImports("import { a } from './a.js';\nimport b from '../b.js'; export * from './c.js'; export { d } from './d.js';\nconst x = await import('./lazy.js');\nimport './e.js';")], ['./a.js', '../b.js', './c.js', './d.js', './e.js']);
+});
+test('install precaches the shell: door pages, boot, every statically imported module and the CSS; none of it is missing', async () => {
+  const sw = loadSw(), caches = memCaches(), { f } = site(), files = await sw.precache(caches, f);
+  for (const need of ['app/index.html', 'app/budget/index.html', 'doors/boot.js', 'doors/door.js', 'core/bus/bus.js', 'features/integration/hub.js', 'features/integration/lazy.js', 'design/kit/index.css', 'features/today/today.css']) assert.ok(files.includes(BASE + need), need);
+  assert.ok(!files.some((x) => /features\/(budget|diet|grocery)\/widget\.js/.test(x)), 'feature files are lazy, not in the shell');
+  assert.ok(caches.stores.has('hub-app-shell-' + sw.VERSION));
+});
+test('a missing shell file fails the install', async () => {
+  const sw = loadSw(), caches = memCaches(), real = site().f; await assert.rejects(sw.precache(caches, async (u, o) => (/boot\.js$/.test(u) ? new Response('', { status: 404 }) : real(u, o))), /shell file missing/);
+});
+test('offline: the door page opens from the cache, and a precached module is served without the network', async () => {
+  const sw = loadSw(), caches = memCaches(), up = site(); await sw.precache(caches, up.f);
+  let down = true; const off = site(() => down);
+  const page = await sw.handle(nav('app/index.html'), caches, off.f); assert.equal(page.status, 200); assert.match(await page.text(), /app-root/);
+  const other = await sw.handle(nav('app/budget/index.html?x=1'), caches, off.f); assert.equal(other.status, 200, 'any door page, with a query');
+  const boot = await sw.handle(get('doors/boot.js'), caches, off.f); assert.equal(boot.status, 200); assert.equal(off.log.filter((u) => /boot\.js/.test(u)).length, 0, 'no network used');
+});
+test('feature files are cached the first time an app opens, then work offline', async () => {
+  const sw = loadSw(), caches = memCaches(), on = site(); await sw.precache(caches, on.f);
+  const file = 'features/budget/widget.js'; assert.equal(await caches.match(get(file)), undefined);
+  assert.equal((await sw.handle(get(file), caches, on.f)).status, 200); assert.ok(caches.stores.has('hub-app-lazy-' + sw.VERSION));
+  const off = site(() => true); assert.equal((await sw.handle(get(file), caches, off.f)).status, 200); assert.equal(off.log.length, 0);
+  await assert.rejects(sw.handle(get('features/diet/widget.js'), caches, off.f), /offline/, 'never opened and offline: nothing to serve');
+});
+test('other origins, non-GET and failed answers are not cached', async () => {
+  const sw = loadSw(), caches = memCaches(), on = site();
+  await sw.handle({ url: 'https://fonts.googleapis.com/x.css', method: 'GET', mode: 'cors' }, caches, async () => new Response('x'));
+  await sw.handle({ url: BASE + 'features/x.js', method: 'POST', mode: 'cors' }, caches, async () => new Response('x'));
+  await sw.handle(get('features/missing.js'), caches, on.f); assert.equal((await caches.keys()).length, 0);
+});
+test('update: a new version installs beside the old one; activating removes the old caches only', async () => {
+  const caches = memCaches(), on = site(), v1 = loadSw('t1'), v2 = loadSw('t2');
+  await v1.precache(caches, on.f); await v1.handle(get('features/todo/widget.js'), caches, on.f); caches.stores.set('fit-hub-v125', new Map());           // the live app's own cache is not ours
+  await v2.precache(caches, on.f); assert.ok(caches.stores.has('hub-app-shell-t1') && caches.stores.has('hub-app-shell-t2'), 'both while waiting');
+  await v2.activate(caches); assert.deepEqual([...caches.stores.keys()].sort(), ['fit-hub-v125', 'hub-app-shell-t2'], 'old app caches gone, live app cache kept');
+});
+test('the worker waits for the page: no skipWaiting at install, and it answers SKIP_WAITING and VERSION', () => {
+  const src = fs.readFileSync(path.join(REPO, 'app/sw.js'), 'utf8');
+  assert.ok(!/addEventListener\('install'.*self\.skipWaiting\(\)/.test(src.replace(/\/\/.*$/gm, ''))); assert.match(src, /SKIP_WAITING/); assert.match(src, /type: 'VERSION'/);
+});

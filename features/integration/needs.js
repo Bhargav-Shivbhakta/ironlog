@@ -1,0 +1,35 @@
+// The consumer shims: each engine asks for other apps in the shape ITS README says; here every one of those calls is answered by a provider adapter (contract.js).
+// Nothing here has logic of its own: a shim only renames, and every call it makes is listed in contract.js NEEDS (needs.contract.test.js checks that).
+export function shimsFor(h) {
+  const A = (app) => h.adapter(app);
+  const call = (app, m) => async (...a) => (await A(app))[m](...a);
+  return {
+    // Diet reads and writes Grocery's stock in the live `{products, inventory, ...}` shape
+    dietInventory: () => ({ read: async () => (await (await A('grocery')).dietInventory()).read(), write: async (g) => (await (await A('grocery')).dietInventory()).write(g) }),
+    // Chores: its grocery port, free slots and the heavy-day question. (Its own AUT-004 needs `routines`: left out, the Automations engine runs it through Schedule.)
+    chores: () => ({ grocery: { add: call('grocery', 'addLines'), remove: call('grocery', 'removeLines'), onList: call('grocery', 'listed') }, freeSlots: call('schedule', 'freeSlots'), training: { isHeavyDay: call('training', 'isHeavyDay') } }),
+    // To-Do: reads only. Paying a bill (AUT-011) and ticking a block (AUT-005) are rules of the Automations engine, so `pay`, `unpay` and `setBlock` are not handed over.
+    todo: () => ({
+      budget: { bill: call('budget', 'bill'), overdue: call('budget', 'overdue') },
+      schedule: { blocks: call('schedule', 'blocks'), freeSlots: async (d) => (await (await A('schedule')).freeSlots(d)).map((s) => ({ date: d, ...s })), moveBlock: call('schedule', 'moveBlock') },
+      grocery: { trip: async () => { const t = await (await A('grocery')).trip(); return { week: t.week, date: h.today(), lines: t.stores.flatMap((s) => s.items.map((name) => ({ name, store: s.name }))) }; } },
+      pantry: { names: call('grocery', 'pantryNames') },
+    }),
+    // Schedule: the apps whose items sit under a block, and the training pattern
+    schedule: () => ({ apps: {
+      tasks: { forBlock: call('todo', 'forBlock'), tick: call('todo', 'tick'), timed: call('todo', 'timed'), unplaced: call('todo', 'unplaced') },
+      chores: { forBlock: call('chores', 'forBlock'), tick: call('chores', 'tick') },
+      diet: { forBlock: call('diet', 'forBlock'), tick: call('diet', 'tick') },
+    }, sources: [{ id: 'chores', app: 'chores', label: 'Chores', items: call('chores', 'sourceItems') }] }),
+    // To-Do's Up next: other apps' items and how to act on one
+    upNextSources: () => ({ chores: { items: call('chores', 'upNext'), act: async (it) => { const r = await (await A('chores')).tick(it.ref, true); return { ok: r.ok, undo: r.undo }; } }, budget: { items: call('budget', 'upNext'), act: async (it) => { const r = await (await A('budget')).pay(it.ref); return { ok: r.ok, message: r.message, undo: r.undo }; } } }),
+    // Training's Diet numbers: [eaten, target]
+    trainingDiet: async () => { const d = await A('diet'), t = await d.totals(h.today()), g = await d.targetsFor(h.today()); return g ? { kcal: [Math.round(t.calories || 0), g.kcal], protein: [Math.round(t.protein || 0), g.protein] } : null; },
+    // Grocery's Cook: Diet as Cook reads it
+    cookDiet: () => ({ state: call('diet', 'state'), logMine: call('diet', 'logMine'), logPartner: call('diet', 'logPartner'), askPartner: call('diet', 'askPartner'), undoMine: call('diet', 'undoMine'), saveCookedWeight: call('diet', 'saveCookedWeight') }),
+    // Grocery's automations: Budget, To-Do and Schedule as `io`
+    groceryIo: () => ({ budget: { addExpense: async (x) => (await (await A('budget')).addExpense(x)).id, removeExpense: call('budget', 'removeExpense') }, tasks: { add: async (x) => (await (await A('todo')).add(x)).id, remove: call('todo', 'remove') }, schedule: { show: call('schedule', 'show'), remove: call('schedule', 'unshow') } }),
+    // Diet widget ports
+    dietPorts: () => ({ grocery: { listed: call('grocery', 'listed'), addLines: call('grocery', 'addLines'), removeLines: call('grocery', 'removeLines') }, todo: { add: async (t) => (await A('todo')).add(typeof t === 'string' ? { title: t } : t), remove: call('todo', 'remove') } }),
+  };
+}

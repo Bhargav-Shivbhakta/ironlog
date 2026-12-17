@@ -14,7 +14,7 @@ export const LIMITS = { chain: 3, perDay: 50, proposalDays: 7 };
 const LEVELS = { none: 0, view: 1, edit: 2 };
 
 export function createAutomations({ bus, store = null, kv = null, today, now = Date.now, owns = () => true, levelOf = () => 'edit', adapter = async () => null, newId = null }) {
-  const st = createState({ store, kv, now }), rules = new Map(), chains = new Map(), watchers = [];
+  const st = createState({ store, kv, now }), rules = new Map(), chains = new Map(), watchers = [], legacy = new Map();
   let seq = 0, active = null, queue = Promise.resolve(), started = false, restoreEmit = null;
   const id = newId || ((p) => p + (++seq).toString(36) + now().toString(36).slice(-4));
   const A = { rules: () => [...rules.values()].map(describe) };
@@ -26,8 +26,8 @@ export function createAutomations({ bus, store = null, kv = null, today, now = D
   }
   // the app's own setting wins (its screen writes there), then the person's choice here, then the default
   function modeSync(r) {
-    const legacy = r.legacyMode ? r.legacyMode() : null, own = st.modeOf(r.id);
-    return [legacy, own, r.default || (r.kind === 'show' ? 'on' : 'do')].find((m) => m && okModes(r).includes(m));
+    const lg = r.legacyMode ? r.legacyMode() : legacy.get(r.id) || null, own = st.modeOf(r.id);
+    return [lg, own, r.default || (r.kind === 'show' ? 'on' : 'do')].find((m) => m && okModes(r).includes(m));
   }
   A.register = (list) => {
     for (const r of [].concat(list)) {
@@ -37,10 +37,13 @@ export function createAutomations({ bus, store = null, kv = null, today, now = D
     }
     return A;
   };
+  // an app whose own screen keeps the mode (async: `loadMode`) is read before each run and by `refresh()` for the settings list
+  const refreshOne = async (r) => { if (r.loadMode) { try { legacy.set(r.id, await r.loadMode()); } catch { /* keep the last */ } } };
+  A.refresh = async () => { for (const r of rules.values()) await refreshOne(r); return A.rules(); };
   A.mode = (rid) => { const r = rules.get(rid); return r ? modeSync(r) : 'off'; };
   A.setMode = async (rid, mode) => {
     const r = rules.get(rid); if (!r) return { error: 'unknown-rule' }; if (!okModes(r).includes(mode)) return { error: 'unknown-mode' };
-    await st.setMode(rid, mode); if (r.legacySet) await r.legacySet(mode); if (bus) bus.emit('automation.modeChanged', { ruleId: rid, mode }); return { ok: true, mode };
+    await st.setMode(rid, mode); legacy.set(rid, mode); if (r.legacySet) await r.legacySet(mode); if (bus) bus.emit('automation.modeChanged', { ruleId: rid, mode }); return { ok: true, mode };
   };
   A.setMaster = (on) => st.setMaster(on); A.pauseToday = (on = true) => st.pause(on ? today() : null);
   A.master = () => st.get().master !== false; A.paused = () => st.get().pausedOn === today();
@@ -68,7 +71,7 @@ export function createAutomations({ bus, store = null, kv = null, today, now = D
     chains.set(cid, chain); if (chains.size > 100) chains.delete(chains.keys().next().value); return chain;
   }
   async function runOne(r, env, results) {
-    const chain = chainFor(env), why = await gate(r, env, chain); if (why) { results.push({ ruleId: r.id, status: 'skipped', why }); return; }
+    await refreshOne(r); const chain = chainFor(env), why = await gate(r, env, chain); if (why) { results.push({ ruleId: r.id, status: 'skipped', why }); return; }
     let input; try { input = r.input ? r.input(env) : env.data || {}; } catch { input = null; }
     if (input === null || input === undefined) { results.push({ ruleId: r.id, status: 'skipped', why: 'no-input' }); return; }
     if (r.kind === 'show') return;
@@ -105,7 +108,7 @@ export function createAutomations({ bus, store = null, kv = null, today, now = D
   A.handle = handle;                                 // by hand (tests, the door's "Check now"): resolves with what every matching rule did
   A.checkNow = () => {                               // the time rules: on a new day, when the app is opened again, and every minute (the door calls `minute`)
     const out = [];
-    return enqueue(async () => { await st.load(); for (const r of [...rules.values()].filter((x) => x.when && x.when.time)) await runOne(r, { type: 'time.check', data: { date: today() }, source: 'local', actionId: null }, out); }).then(() => out);
+    return enqueue(async () => { await st.load(); for (const r of [...rules.values()].filter((x) => x.time || (x.when && x.when.time))) await runOne(r, { type: 'time.check', data: { date: today() }, source: 'local', actionId: null }, out); }).then(() => out);
   };
   A.idle = async () => { while (pending.size) { await Promise.all([...pending]); await new Promise((r) => setTimeout(r, 0)); } };
 

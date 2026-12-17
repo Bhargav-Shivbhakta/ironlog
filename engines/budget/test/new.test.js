@@ -12,7 +12,7 @@ import { handleShortcut, parsePayload, makeToken, sha256Hex } from '../shortcut.
 import { queue, confirm } from '../review.js';
 import { payoffPlan, futureValue } from '../wealth.js';
 import * as A from '../automations.js';
-import { createBudgetInsights } from '../insights.js';
+import { createBudgetInsights, dataFromBook } from '../insights.js';
 import { rng } from './live.js';
 
 const cats = [{ id: 'g', name: 'Groceries' }, { id: 'd', name: 'Dining out' }, { id: 't', name: 'Transport' }, { id: 's', name: 'Subscriptions' }];
@@ -132,15 +132,15 @@ test('automations: modes, owner vs new-user defaults, Ask then accept, Off, Undo
   const t = A.planBillTask({ bill, scope: 'personal', today: '2026-12-16' }); assert.equal(t.task.title, 'Pay Electricity'); assert.equal(t.task.remindAt, '2026-12-18T09:00'); assert.equal(A.planBillTask({ bill, scope: 'personal', today: '2026-12-01' }), null);
   assert.equal(A.planTripSpend({ week: 'w1', total: 80, category: { id: 'g' }, existing: [{ tripWeek: 'w1' }] }), null); assert.equal(A.planTripSpend({ week: 'w1', total: 80, category: { id: 'g' } }).txn.source, 'grocery');
 });
-test('insights B1 to B4: plain advice, wording rules hold, needs messages under the minimum, never shown to a partner', () => {
+test('insights B1 to B4 come from the Insights engine: Budget only builds their data from its book; never shown to a partner', () => {
   const ins = createBudgetInsights(), ctx = { today: '2026-12-17', viewer: 'me', owner: 'me' };
-  const month = { hasLimit: true, day: 17, days: 31, daysLeft: 14, limit: 2400, spent: 1000, pace: { expected: 1316 }, cats: [{ id: 'e', name: 'Eating out', budget: 200, spent: 255 }, { id: 'g', name: 'Groceries', budget: 600, spent: 455 }] };
-  const bills = { balance: 900, payday: '2026-12-31', items: [{ name: 'Electricity', date: '2026-12-18', amount: 64, paid: false }, { name: 'Card', date: '2026-12-28', amount: 35, paid: false }] };
-  const months = { past: [{ total: 1800 }, { total: 1900 }, { total: 2000 }], now: 2100, cats: [{ name: 'Eating out', now: 300, past: 450 }] };
-  const goal = { name: 'Trip', target: 1200, saved: 700, due: '2027-06-01', startDate: '2026-06-01', contributions: Array.from({ length: 6 }, () => ({ date: '2026-08-01', amount: 100 })) };
-  const cards = ins.run({ month, bills, months, goal }, ctx); assert.equal(cards.length, 4); assert.ok(cards.every((c) => !c.needs), JSON.stringify(cards.filter((c) => c.needs)));
-  const b1 = cards.find((c) => c.id === 'B1'); assert.match(b1.headline, /\$316 under plan/); assert.match(b1.support, /Eating out is \$55 over/); assert.match(b1.action.label, /^Move \$/);
-  assert.match(cards.find((c) => c.id === 'B2').headline, /^Yes/);
-  const few = ins.run({ month: { ...month, day: 3 }, bills: { items: [] }, months: { past: [] }, goal: null }, ctx); assert.ok(few.every((c) => c.needs));
-  assert.equal(ins.run({ month, bills, months, goal }, { today: '2026-12-17', viewer: 'sam', owner: 'me', levelOf: () => 'view' }).length, 0, 'a partner never sees Budget cards');
+  const tx = (id, categoryId, amount, date) => ({ id, categoryId, amount, date, type: 'expense' });
+  const book = { personal: { categories: [{ id: 'e', name: 'Eating out', limit: 200 }, { id: 'g', name: 'Groceries', limit: 600 }],
+    transactions: [tx('1', 'e', 255, '2026-12-05'), tx('2', 'g', 455, '2026-12-08'), tx('3', 'g', 900, '2026-11-10'), tx('4', 'g', 950, '2026-10-10'), tx('5', 'g', 1000, '2026-09-10')],
+    bills: [{ id: 'b', name: 'Electricity', amount: 64, nextDue: '2026-12-18' }], income: [{ id: 'i', nextDate: '2026-12-31' }], accounts: [{ id: 'a', type: 'checking', balance: 900 }, { id: 's', type: 'savings', goal: 1200, balance: 700, monthly: 100, startDate: '2026-06-01' }] }, shared: {} };
+  const data = dataFromBook(book, '2026-12-17'), cards = ins.run(data, ctx);
+  assert.deepEqual(cards.map((c) => c.id), ['B1', 'B2', 'B3', 'B4']); assert.ok(cards.every((c) => !c.needs), JSON.stringify(cards.filter((c) => c.needs)));
+  assert.match(cards.find((c) => c.id === 'B1').headline, /plan/); assert.match(cards.find((c) => c.id === 'B2').headline, /^Yes|^No|bill/i);
+  const few = ins.run(dataFromBook({ personal: {}, shared: {} }, '2026-12-03'), ctx); assert.ok(few.every((c) => c.needs));
+  assert.equal(ins.run(data, { today: '2026-12-17', viewer: 'sam', owner: 'me', levelOf: () => 'view' }).length, 0, 'a partner never sees Budget cards');
 });

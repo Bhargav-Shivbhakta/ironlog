@@ -11,6 +11,8 @@ export function createBudgetAdapter(h) {
   const find = async (id) => (await all()).find((b) => b.id === id) || null;
   return {
     async bill(id) { const b = await find(id); return b ? shape(b) : null; },
+    // To-Do's Up next source: bills due today or late, paid in one tap
+    async upNext({ day }) { return (await all()).map(shape).filter((b) => !b.paid && b.due <= day).map((b) => ({ ref: b.id, title: 'Pay ' + b.name, sub: String(b.amount), min: 540, act: 'pay' })); },
     async pay(id) { const b = await find(id); if (!b) return { ok: false, message: 'Bill not found' }; const r = await (await E()).payBill(b.scope, id); return { ok: !!r.ok, message: r.msg, undo: r.undo, amount: r.amount }; },
     async unpay(id) { const b = await find(id); if (!b) return { ok: false }; const r = await (await E()).unpayBill(b.scope, id); return { ok: !!r.ok, undo: r.undo }; },
     async overdue() { return (await all()).map(shape).filter((b) => b.status === 'overdue'); },

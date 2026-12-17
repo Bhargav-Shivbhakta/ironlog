@@ -22,7 +22,8 @@ export function createDietAdapter(h) {
     async totals(date) { return (await D()).diary.totals(date || h.today()); },
     async energy(date) { return (await D()).energy.forDate(date || h.today()); },
     // the day's targets; on a training day the protein rises (and kcal for Keep and Gain), inside the limits (AUT-040). `raise: false` = the person said "use normal targets today".
-    async targetsFor(date, { raise = true } = {}) {
+    async targetsFor(date, { raise } = {}) {
+      if (raise === undefined) raise = (await h.kv.get('diet.td.' + (date || h.today()))) === 'on';
       const eng = await D(), tg = await eng.setup.rec('targets'), su = await eng.setup.rec('setup'); if (!tg) return null;
       const trained = await (await h.adapter('training')).isTrainingDay(date || h.today());
       const r = trainingDayTargets({ kcal: tg.kcal, protein: tg.protein }, { trainingDay: raise && trained, goal: su && su.goal, proteinMax: tg.proteinMax });
@@ -30,9 +31,12 @@ export function createDietAdapter(h) {
     },
     // what the plan for these dates needs from the shops: [{productId, name, qty, unit, foodId}] (only foods linked to a Grocery product carry a productId)
     async planNeeds(from, to) {
-      const { me, S } = await state(), eng = await D(), rows = (await eng.diary.week(from, {})).days || [], need = {};
-      for (const day of rows) { if (day.date > to) continue; for (const e of day.entries || []) if (e.status === 'planned') for (const it of e.items || []) { const f = S.foods.find((x) => x.id === it.foodId); if (f) { const k = f.id; need[k] = { foodId: f.id, productId: f.groceryProductId || null, name: f.name, unit: it.unit || f.unit, qty: (need[k] ? need[k].qty : 0) + (Number(it.qty) || 0) }; } } }
-      void me; return Object.values(need);
+      const { me, S } = await state(), need = {};
+      for (const e of S.diary || []) {
+        if (e.status !== 'planned' || e.profileId !== me || e.date < from || e.date > to) continue;
+        for (const c of e.consumption || []) { const f = S.foods.find((x) => x.id === c.foodId); if (!f) continue; const n = need[f.id] || (need[f.id] = { foodId: f.id, productId: f.groceryProductId || null, name: f.name, unit: f.unit, qty: 0 }); n.qty += Number(c.qty) || 0; }
+      }
+      return Object.values(need);
     },
     // a week plan from the person's own recipes, the pantry and the money, with the household's allergen tags on every food
     async plan({ from, days = 7, budget = null } = {}) {

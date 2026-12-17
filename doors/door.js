@@ -17,6 +17,7 @@ import { createDevStore } from '../features/integration/dev-store.js';
 import { createHub } from '../features/integration/hub.js';
 import { createLazyRegistry } from '../features/integration/lazy.js';
 import { seedHub } from '../features/integration/seed.js';
+import { registerSw } from './register-sw.js';
 import { layoutKey } from '../features/today/layout-model.js';
 
 export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwned } = {}) {
@@ -41,13 +42,14 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const stopAuto = hub.start(); win.__hub = hub;
   const check = () => hub.automations.checkNow().catch(() => {});            // time-based rules: each minute, when the page shows again, and at midnight
   const tick = win.setInterval(check, 60000); win.document.addEventListener('visibilitychange', () => { if (!win.document.hidden) check(); }); check();
-  let redraw = 0; for (const t of ['automation.ran', 'automation.undone']) bus.on(t, () => { clearTimeout(redraw); redraw = setTimeout(() => win.__today && win.__today.app.render(), 120); });     // a card shows what a rule just did
+  let redraw = 0; for (const t of ['automation.ran', 'automation.undone']) bus.on(t, () => { clearTimeout(redraw); redraw = setTimeout(() => registry.refreshAll(), 120); });     // a card shows what a rule just did
   const { loc, win: hw } = browserHash(win);
   const router = createRouter({ table: ROUTES, landing: door.landing, loc, win: hw, closeSheet: () => sheetCount() > 0 && (closeTopSheet(), true), onRoute: (r) => bus.emit('route.changed', { door: door.id, screen: r.name }) });
   const app = createApp({ root: win.document.getElementById('app-root'), door, router, registry, owned, store, time, identity, doorUrl: (a) => { const p = doorPath(a); return p ? new URL(p, appRoot).href : null; } });
   router.start(); await app.render();
   time.onDayChange(() => { check(); app.render(); });
   for (const t of ['profile.changed', 'household.changed']) bus.on(t, () => app.render());
+  registerSw({ win, onUpdate: (apply) => { win.__applyUpdate = apply; win.dispatchEvent(new win.CustomEvent('hub:update-ready')); } });
   win.__today = { app, router, store, kv, bus, hub, stop: () => { stopAuto(); win.clearInterval(tick); } };          // development hook for tools/test
   return { app, router, identity, time, bus, kv };
 }

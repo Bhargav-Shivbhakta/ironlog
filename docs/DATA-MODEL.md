@@ -590,7 +590,7 @@ done by reading `choreLog`.
 | Kind | Where | Share | Id | Fields | Replaces |
 |---|---|---|---|---|---|
 | `routines` | U | S | `{weekday}` | `weekday, blocks:[{id, start, end, activity, categoryId, link?:{app, url}}], variants?:{rule:'weekParity', a:[…], b:[…]}` | `dayTemplates` |
-| `blockDone` | U | S | `{date}_{blockId}` | `date, blockId, done, source:'manual'/'auto:gym'/'auto:meals'/…, at` | `templateLog` |
+| `blockDone` | U | S | `{date}_{blockId}` | `date, blockId, done, source:'manual'/'auto:gym'/'auto:meals'/…, at, moveTo?, moveStart?, moveEnd?, moves?, skipped?` (moved today to another start/end; `moves` counts moves; `skipped` set when the block is skipped for the day) | `templateLog` |
 | `scheduleCategories` | U | S | `main` | categories and colours | `categories` |
 | `events` (personal) | U | S | random | `title, start:{date, time}, end:{date, time}, repeat:{freq, interval, weekdays[], until}, location, notes, color, remindMinutes[], link, source` | personal `events` |
 | `events` (shared) | H | — | random | same + `attendees:[uid]` | shared `events` (one record, no mirror copies) |
@@ -645,6 +645,8 @@ Budget preferences: `U/settings/budget` (never shared).
 | `layouts` | never | `compact`/`medium`/`expanded`/`large` | `widgets:[{id, type, size:'S'/'M'/'L', col, row, settings}]` | `apps/hub/data/widgets` |
 | `photos` | never | random | `widgetId, imagePath, order, caption` (image in Firebase Storage) | `photos` (data URLs) |
 | `automations` | never | `rules` | `rules{id:{on, …params}}` | `linkState.rules` |
+| `proposals` | never | random | `ruleId, proposalId, ref, text, data, at, state:'open'/'accepted'/'dismissed'/'expired', chain?` (an Ask me rule's suggestion waiting for a tap; engines/automations) | — |
+| `automationRuns` | never | random | `ruleId, runId, chain, at, text, token, undone?` (one row per automatic action; the Undo token and the daily cap read it; engines/automations) | — |
 | `reminders` | never | random | see 3.7 | Hub `reminders` |
 | `pushSubscriptions` | never | random | see 3.7 | — |
 | `changes` | never (owner only) | random | `kind, docId, op:'create'/'update'/'softDelete'/'undo', before:{field: old value} (≤ 60 fields), after?, note?` (who/when = stamps) | — (new, T-112) |
@@ -1228,6 +1230,8 @@ needs extra care (weight, body, period, birth year, progress photos: opt-in by n
 | `layouts` | `users/{uid}/layouts/{id}` | Hub (planned) | never | N F | G p | R1 | — |
 | `photos` | `users/{uid}/photos/{id}` | Hub (planned) | never | N | G c | R6 | T |
 | `automations` | `users/{uid}/automations/{id}` | Hub (planned) | never | N F | G | R1 | — |
+| `proposals` | `users/{uid}/proposals/{id}` | Automations | never | N | G | R1 | T |
+| `automationRuns` | `users/{uid}/automationRuns/{id}` | Automations | never | N | G | R1 | P |
 | `reminders` | `users/{uid}/reminders/{id}` | Hub (planned) | never | N | G | R5 | T |
 | `pushSubscriptions` | `users/{uid}/pushSubscriptions/{id}` | Core: notifications | never | N | G p | R5 | D |
 | `changes` | `users/{uid}/changes/{id}` | Core: sharing | never | X | G c g h p | R3 | inherits |
@@ -1270,7 +1274,7 @@ needs extra care (weight, body, period, birth year, progress photos: opt-in by n
 | 1 | Registry had `debts`, `accounts`, `investments`, `incomeSources`, `taxReturns` as personal only (`U`); §3.3 Budget and `householdKind` in the rules make all nine budget kinds household or personal | Registry: all nine are `UH` (`data/kinds.js`) |
 | 2 | Registry had `settings` as personal only; §3.3 Grocery stores household `settings/grocery` and `settings/theme`, and the rules list `settings` in `householdKind` | Registry: `UH never`; registry test relaxed from "never kinds are personal" to "never kinds are not household-only" |
 | 3 | `private` (AI key) and `personalPlan` (phased plan, `PLAN-DATA.md`) are in the rules and the tests but not in the registry, so the store could not open them and the sharing defaults did not know them | Both added to the registry (`U never fixed single`); count 58 → 60 (`core/README.md`) |
-| 4 | Function-only collections (`account`, `grants`, `circleRefs`, `busySlots`, `entitlements`, billing, `invites`, `blocks`, `reports`, `limits`, `jobs`, `households`, `circles`, `comments`) were in no list | New `SERVER_KINDS` in `data/kinds.js` (not kinds: the store never opens them); all in the table above |
+| 4 | Function-only collections (`account`, `grants`, `circleRefs`, `busySlots`, `entitlements`, billing, `invites`, `blocks`, `reports`, `limits`, `jobs`, `households`, `circles`, `comments`) were in no list | New `SERVER_KINDS` in `data/kinds.js` (not kinds: the store never opens them); all in the table above `busySlots` shape (confirmed with Schedule, `engines/schedule/busy.js`): one doc per merged busy interval, `{date:'YYYY-MM-DD', start:'HH:MM', end:'HH:MM'}` (end `24:00` = midnight), no title, flexible blocks and sleep left out. |
 | 5 | The nine budget kinds and `shares` had no row in §3.3 (one prose line) | Rows in the table above |
 | 6 | ENTITLEMENTS and architecture page 11 wrote `billing/events/{id}` and `billing/links/{id}`: three path segments, which is a collection, not a document | Renamed `billingEvents/{provider}_{eventId}` and `billingLinks/{provider}_{linkId}` in both docs, the registry and the functions-only test |
 | 7 | `docs/PLAN-DATA.md` puts the plan and personal values at `users/{uid}/apps/hub/data/plan` and `…/personal`: old-model paths, **read-only** under the new rules (no write rule reaches them) | Note added to `PLAN-DATA.md`: plan moves to `personalPlan/main`; the personal values document has **no kind yet** (proposal there) |

@@ -1,0 +1,55 @@
+// The new app's own service worker (NOT the live /sw.js: that one keeps serving the old app). Scope /app/.
+//   install   precaches the shell: the door pages, the boot module and every module it imports statically (found by reading the files, so the list
+//             can't go stale), the kit CSS, icons. A failed file fails the install, so a half-cached shell never goes live.
+//   fetch     navigations: network first, the cached door page when offline. Everything else same-origin GET: cache first; a miss is fetched and kept
+//             (feature files, engines and CSS are cached the first time an app opens: "lazy"). Other origins and non-GET go straight to the network.
+//   update    a new VERSION installs beside the old worker and WAITS; the page shows "Update ready" and posts {type:'SKIP_WAITING'}; activate removes old caches.
+// Bump VERSION in the same commit as any change to a cached file (cache names are versioned: hub-app-<VERSION>).
+const VERSION = 'a1';
+const SHELL_CACHE = 'hub-app-shell-' + VERSION, LAZY_CACHE = 'hub-app-lazy-' + VERSION, PREFIX = 'hub-app-';
+const ROOT = new URL('../', self.location.href);
+const url = (p) => new URL(p, ROOT).href;
+const ENTRIES = ['app/index.html', 'app/training/index.html', 'app/diet/index.html', 'app/todo/index.html', 'app/schedule/index.html', 'app/grocery/index.html', 'app/budget/index.html', 'app/chores/index.html', 'app/skin/index.html', 'app/pledge/index.html',
+  'doors/boot.js', 'design/kit/index.css', 'design/kit/icons.svg', 'features/today/today.css'];
+
+// "import x from './y.js'", "export … from './y.js'", "import './y.js'" (static, so the shell needs them); dynamic import('./y.js') is lazy
+const staticImports = (src) => [...src.matchAll(/(?:^|[;\n}])\s*(?:import|export)\s*(?:[^'"()]*?\bfrom\s*)?['"]([^'"]+)['"]/g)].map((m) => m[1]).filter((s) => /^\.{1,2}\//.test(s));
+const cssLinks = (html) => [...html.matchAll(/<link[^>]+rel=["']stylesheet["'][^>]*href=["']([^"']+)["']/g)].map((m) => m[1]).filter((h) => !/^https?:/.test(h));
+
+async function shellFiles(fetchFn) {
+  const seen = new Set(), got = new Map(), queue = ENTRIES.map(url);
+  while (queue.length) {
+    const u = queue.shift(); if (seen.has(u)) continue; seen.add(u);
+    const res = await fetchFn(u, { cache: 'reload' }); if (!res.ok) throw new Error('shell file missing: ' + u);
+    const copy = res.clone();
+    if (/\.js$/.test(u)) for (const s of staticImports(await copy.text())) queue.push(new URL(s, u).href);
+    else if (/\.html$/.test(u)) for (const h of cssLinks(await copy.text())) queue.push(new URL(h, u).href);
+    got.set(u, res);
+  }
+  return got;
+}
+async function precache(caches, fetchFn) {
+  const files = await shellFiles(fetchFn), c = await caches.open(SHELL_CACHE);
+  for (const [u, res] of files) await c.put(u, res);
+  return [...files.keys()];
+}
+async function handle(req, caches, fetchFn) {
+  const u = new URL(req.url), same = u.origin === new URL(ROOT).origin;
+  if (req.method !== 'GET' || !same) return fetchFn(req);
+  if (req.mode === 'navigate') {
+    try { const res = await fetchFn(req); if (res.ok) (await caches.open(SHELL_CACHE)).put(req, res.clone()); return res; }
+    catch { return (await caches.match(req, { ignoreSearch: true })) || (await caches.match(url('app/index.html'))) || Response.error(); }
+  }
+  const hit = await caches.match(req); if (hit) return hit;
+  const res = await fetchFn(req); if (res.ok && res.type !== 'opaque') (await caches.open(LAZY_CACHE)).put(req, res.clone());
+  return res;
+}
+async function activate(caches) { for (const k of await caches.keys()) if (k.startsWith(PREFIX) && k !== SHELL_CACHE && k !== LAZY_CACHE) await caches.delete(k); }
+
+self.__sw = { VERSION, SHELL_CACHE, LAZY_CACHE, ENTRIES, staticImports, cssLinks, precache, handle, activate };      // for the tests (app/sw.test.js)
+if (typeof self.addEventListener === 'function' && typeof self.skipWaiting === 'function') {
+  self.addEventListener('install', (e) => e.waitUntil(precache(caches, (u, o) => fetch(u, o))));      // no skipWaiting here: the page decides when to update
+  self.addEventListener('activate', (e) => e.waitUntil(activate(caches).then(() => self.clients.claim())));
+  self.addEventListener('fetch', (e) => e.respondWith(handle(e.request, caches, (r) => fetch(r))));
+  self.addEventListener('message', (e) => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); if (e.data && e.data.type === 'VERSION') e.source && e.source.postMessage({ type: 'VERSION', version: VERSION }); });
+}

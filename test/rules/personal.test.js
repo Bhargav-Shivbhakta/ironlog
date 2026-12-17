@@ -184,3 +184,19 @@ test('restore: a view-level partner and a stranger cannot restore', async () => 
   await assertFails(partnerWrite('B', 'A', 'body', 'main', 'restored', { deleted: false }));       // body is shared at view level
   await assertFails(partnerWrite('X', 'A', 'workouts', 'w1', 'restored', { deleted: false }));     // X is not a household member
 });
+
+// Automations: proposals and runs are the owner's own, never shared, even at edit level (written, NOT RUN here: no emulator)
+test('proposals and automationRuns: the owner writes; the partner (even at edit) and strangers can neither read nor write', async () => {
+  for (const kind of ['proposals', 'automationRuns']) {
+    const p = `users/A/${kind}/r1`;
+    await assertSucceeds(as('A').doc(p).set(stamp('A', { owner: 'A', ruleId: 'AUT-001' })));
+    await assertSucceeds(as('A').doc(p).get());
+    await assertFails(as('B').doc(p).get());
+    await assertFails(partnerWrite('B', 'A', kind, 'r2', 'create', { ruleId: 'AUT-001' }));
+    await assertFails(as('X').doc(p).get());
+  }
+});
+// blockDone carries a move (moveTo, moveStart, moveEnd, moves) and skipped: no field list in the rules, so the owner may write them
+test('blockDone: moveTo, moveStart, moveEnd, moves and skipped are accepted from the owner', async () => {
+  await assertSucceeds(as('A').doc('users/A/blockDone/2027-01-03_b1').set(stamp('A', { owner: 'A', date: '2027-01-03', blockId: 'b1', done: false, moveTo: '2027-01-04', moveStart: '09:00', moveEnd: '10:00', moves: 1, skipped: false })));
+});
