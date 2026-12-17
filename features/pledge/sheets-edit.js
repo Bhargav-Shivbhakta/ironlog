@@ -1,0 +1,73 @@
+// The new / change pledge sheet: templates and suggestions first (one tap), then the plain form. Loaded when first opened.
+import { ic, esc, btn, bigBtn, chip, seg, group, field, toggle } from './html.js';
+import { TEMPLATES, GOALS, SRC, srcText, sourceDefaults, fromTemplate } from '../../engines/pledge/index.js';
+import { WEEK } from './model.js';
+import { MESSAGES } from '../../engines/pledge/index.js';
+const INLINE_MAX = 60000;
+
+const DAYS7 = [1, 2, 3, 4, 5, 6, 0];                           // Monday first, the engine's 0 = Sunday
+const PARAM = { steps: ['min', 'Steps a day', 'number'], daypct: ['pct', 'Share of the day done (%)', 'number'], morning: ['before', 'Done before', 'time'], todon: ['n', 'Tasks finished', 'number'], watern: ['litres', 'Litres', 'number'], sleep: ['hours', 'Hours of sleep', 'number'], focus: ['minutes', 'Minutes of focus', 'number'], overall: ['pct', 'Day score (%)', 'number'], schedule: ['name', 'Name of the block', 'text'], chore: ['name', 'Name of the chore', 'text'], weightgoal: ['target', 'Target weight (kg)', 'number'] };
+export const blank = (today) => ({ title: '', why: '', kind: 'own', mode: 'days', days: [0, 1, 2, 3, 4, 5, 6], perWeek: 3, length: 21, start: today, misses: 2, src: null, quit: false, target: null, prize: { name: '', url: '', amount: '' }, remind: { on: true, onlyIfNotDone: true, early: true } });
+export function fromRow(p) { return { ...JSON.parse(JSON.stringify({ title: p.title, why: p.why || '', kind: p.kind, mode: p.mode, days: p.days, perWeek: p.perWeek, length: p.length, start: p.start, misses: p.misses, src: p.src, quit: !!p.quit, target: p.target || null, prize: { name: '', url: '', amount: '', ...(p.prize || {}) }, remind: p.remind || { on: true } })) }; }
+
+function pick(D, m) {
+  const g = {}; for (const t of TEMPLATES) (g[t.goal] = g[t.goal] || []).push(t); const f = D.goal || 'move', props = D.goals || [];
+  return { t: 'New pledge', sub: 'Pick one, or write your own', label: 'New pledge',
+    b: (props.length ? `<div class="sgroup"><h4>From your goals <small>· one tap</small></h4><div class="sbox">${props.map((p, i) => `<button type="button" class="wl rowlink" data-act="p.use|g~${i}">${ic('sparkles')}<span class="grow"><b>${esc(p.title)}</b><small>${esc(p.why || '')}</small></span>${ic('chevron-right', 'icon--s chev')}</button>`).join('')}</div></div>` : '') +
+      `<div class="sgroup"><h4>Ideas</h4><div class="chips" role="group" aria-label="Kinds of pledge">${Object.entries(GOALS).map(([k, l]) => chip('goal|' + k, l, k === f)).join('')}</div><div class="sbox">${(g[f] || []).map((t) => `<button type="button" class="wl rowlink" data-act="p.use|t~${t.id}"><span class="grow"><b>${esc(t.title)}</b><small>${t.kind === 'linked' ? 'Ticks itself from ' + esc(SRC[t.src.type].g) : 'I tick it'} · ${t.len} days</small></span>${ic('chevron-right', 'icon--s chev')}</button>`).join('')}</div></div>` +
+      bigBtn('use|own', 'Write my own', 'btn--secondary', 'pencil') };
+}
+function form(D, m) {
+  const f = D.form, e = D.err ? `<p class="err" role="alert">${esc(D.err)}</p>` : '', lk = f.kind === 'linked', ids = Object.keys(SRC);
+  const grp = {}; for (const k of ids) (grp[SRC[k].g] = grp[SRC[k].g] || []).push(k);
+  const par = lk && PARAM[f.src && f.src.type] ? PARAM[f.src.type] : null;
+  const sug = D.sug ? `<div class="notice-row">${ic('sparkles')}<span class="grow">${D.sug.src ? 'This could tick itself from <b>' + esc(srcText(D.sug.src)) + '</b>.' : esc(D.sug.message || '')}</span>${D.sug.src ? btn('sug.use', 'Use it', 'btn--secondary') : ''}</div>` : '';
+  const rw = D.rw ? `<div class="notice-row">${ic('wand-sparkles')}<span class="grow">Easier to keep: <b>${esc(D.rw.title)}</b></span>${btn('rw.use', 'Use it', 'btn--secondary')}</div>` : '';
+  return { t: D.edit ? 'Change pledge' : 'New pledge', sub: D.edit ? esc(m.row(D.edit) ? m.row(D.edit).p.title : '') : 'Make it small and clear', label: 'Pledge form',
+    b: e + field('What is the promise?', `<input class="input" data-in="p.f.title" maxlength="120" value="${esc(f.title)}" placeholder="For example: Read 20 minutes">`) + rw + sug +
+      field('Why does it matter? (optional)', `<input class="input" data-in="p.f.why" maxlength="300" value="${esc(f.why)}">`) +
+      `<div class="sgroup"><h4>Who ticks it</h4>${seg('f.kind', [['own', 'I tick it'], ['linked', 'It ticks itself']], f.kind, 'Who ticks it', true)}</div>` +
+      (lk ? `<div class="sgroup"><h4>Ticks itself from</h4>${Object.entries(grp).map(([g, l]) => `<div class="chips" role="group" aria-label="${esc(g)}"><span class="chiplabel">${esc(g)}</span>${l.map((k) => chip('f.src|' + k, esc(SRC[k].label), f.src && f.src.type === k)).join('')}</div>`).join('')}${f.src && SRC[f.src.type] ? `<p class="prose-2">${esc(SRC[f.src.type].sub)}</p>` : ''}${par ? field(par[1], `<input class="input" data-in="p.s.${par[0]}" ${par[2] === 'number' ? 'inputmode="decimal"' : ''} value="${esc(f.src[par[0]] == null ? '' : f.src[par[0]])}">`) : ''}</div>` : '') +
+      `<div class="sgroup"><h4>How often</h4>${seg('f.mode', [['days', 'Some days'], ['perweek', 'Times a week']], f.mode === 'perweek' ? 'perweek' : 'days', 'How often', true)}` +
+      (f.mode === 'perweek' ? `<div class="chips" role="group" aria-label="Times a week">${[1, 2, 3, 4, 5, 6, 7].map((n) => chip('f.pw|' + n, n, f.perWeek === n)).join('')}</div>` : `<div class="chips" role="group" aria-label="Days">${DAYS7.map((d, i) => chip('f.day|' + d, WEEK[i], f.days.includes(d))).join('')}</div>`) + '</div>' +
+      `<div class="sgroup"><h4>How long</h4><div class="chips" role="group" aria-label="Days in the pledge">${[7, 14, 21, 30, 60, 90].map((n) => chip('f.len|' + n, n + ' days', f.length === n)).join('')}</div>${field('Or type the days', `<input class="input" inputmode="numeric" data-in="p.f.length" value="${esc(f.length)}">`)}</div>` +
+      `<div class="sgroup"><h4>Misses allowed <small>· days you can skip and still win</small></h4><div class="chips" role="group" aria-label="Misses allowed">${[0, 1, 2, 3, 5, 7].map((n) => chip('f.miss|' + n, n, f.misses === n)).join('')}</div></div>` +
+      `<div class="sgroup"><h4>Prize</h4>${field('What do you win?', `<input class="input" data-in="p.f.prize.name" maxlength="80" value="${esc(f.prize.name)}" placeholder="For example: A new book">`)}${field('A link to it (optional)', `<input class="input" data-in="p.f.prize.url" inputmode="url" value="${esc(f.prize.url || '')}">`)}${field('Cost, to set aside in Budget (optional)', `<input class="input" data-in="p.f.prize.amount" inputmode="decimal" value="${esc(f.prize.amount || '')}">`)}<label class="btn btn--secondary btn--s filebtn">${ic('camera', 'icon--s')}<span>${f.prize.image ? 'Change photo' : 'Add a photo'}</span><input type="file" accept="image/*" data-chg="p.photo" hidden></label></div>` +
+      `<div class="sgroup"><h4>More</h4>${field('Start on', `<input class="input" type="date" data-in="p.f.start" value="${esc(f.start)}">`)}${toggle('f.quit', f.quit, 'A pledge to not do something', 'Kept every day unless you tell it you slipped.')}${toggle('f.num', !!f.target, 'Count a number', 'Ticks when you reach it, like pages or minutes.')}${f.target ? `<div class="numrow">${field('Unit', `<input class="input" data-in="p.t.unit" value="${esc(f.target.unit || '')}" maxlength="12">`)}${field('Amount', `<input class="input" inputmode="decimal" data-in="p.t.value" value="${esc(f.target.value)}">`)}${seg('f.dir', [['up', 'At least'], ['down', 'At most']], f.target.dir || 'up', 'Direction')}</div>` : ''}</div>`,
+    f: `<div class="btnrow">${bigBtn('f.save', D.edit ? 'Save changes' : 'Start pledge', 'btn--primary', 'check')}</div>` };
+}
+export const SHEETS = { new: (m, D) => (D.form ? form(D, m) : pick(D, m)), edit: (m, D) => form(D, m) };
+
+// actions for this sheet; ctx = {m, D, redraw, say, run, closeSheet, show, refresh, eng, today}
+export function acts(ctx) {
+  const { m, eng } = ctx, F = () => ctx.D.form;
+  const set = (patch) => { Object.assign(F(), patch); ctx.redraw(); };
+  const toNum = (v, d) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : d; };
+  const draft = (x) => { const f = { ...blank(m.T()), ...x }; f.prize = { name: '', url: '', amount: '', ...(x.prize || {}) }; f.title = x.title || ''; return f; };
+  return {
+    goal: (k) => { ctx.D.goal = k; ctx.redraw(); },
+    use: async (a) => { const [k, id] = a.split('~'); let x; if (k === 't') x = fromTemplate(TEMPLATES.find((t) => t.id === id), m.T()); else if (k === 'g') x = ctx.D.goals[+id]; else x = blank(m.T());
+      ctx.D.form = draft({ ...x, start: m.T() }); ctx.D.err = ''; ctx.redraw(); },
+    'f.kind': (v) => { const f = F(); f.kind = v; if (v === 'linked' && !f.src) f.src = sourceDefaults('steps'); if (v === 'own') f.src = null; ctx.redraw(); },
+    'f.src': (t) => { const f = F(); f.src = sourceDefaults(t); if (!f.title.trim()) f.title = eng.templates.find((x) => x.src && x.src.type === t)?.title || ''; ctx.redraw(); },
+    'f.mode': (v) => set({ mode: v }), 'f.pw': (v) => set({ perWeek: +v }), 'f.len': (v) => set({ length: +v }), 'f.miss': (v) => set({ misses: +v }),
+    'f.day': (v) => { const f = F(), n = +v; set({ days: f.days.includes(n) ? f.days.filter((x) => x !== n) : [...f.days, n].sort() }); },
+    'f.quit': () => set({ quit: !F().quit }), 'f.num': () => set({ target: F().target ? null : { value: 10, unit: 'min', dir: 'up' } }), 'f.dir': (v) => { F().target.dir = v; ctx.redraw(); },
+    'sug.use': () => { const s = ctx.D.sug; if (s && s.src) { const f = F(); f.kind = 'linked'; f.src = s.src; ctx.D.sug = null; ctx.redraw(); } },
+    'rw.use': () => { const r = ctx.D.rw; if (r) { const f = F(); Object.assign(f, { title: r.title, ...(r.src ? { kind: 'linked', src: r.src } : {}), ...(r.target ? { target: r.target } : {}), ...(r.mode ? { mode: r.mode, perWeek: r.perWeek || f.perWeek } : {}) }); ctx.D.rw = null; ctx.redraw(); } },
+    photo: async (v, el) => { const file = el.files && el.files[0]; if (!file) return; const url = await shrink(file); if (url.length > INLINE_MAX && !ctx.D.photoOn) { ctx.D.err = MESSAGES['too-big']; ctx.redraw(); return; } F().prize.image = url; ctx.redraw(); },
+    'f.save': async () => {
+      const f = JSON.parse(JSON.stringify(F())); f.title = f.title.trim(); f.length = Math.max(1, Math.round(toNum(f.length, 21))); const a = toNum(f.prize.amount, 0); if (a > 0) f.prize.amount = a; else delete f.prize.amount;
+      if (f.target) f.target.value = toNum(f.target.value, 1); if (f.src) for (const [k, v] of Object.entries(f.src)) if (['min', 'pct', 'n', 'litres', 'hours', 'minutes', 'target'].includes(k)) f.src[k] = toNum(v, 0);
+      const r = ctx.D.edit ? await eng.edit(ctx.D.edit, f) : await eng.add(f);
+      if (r.error) { ctx.D.err = r.message || 'Check the form'; ctx.redraw(); return; }
+      if (!ctx.D.edit && r.id && /^data:/.test(f.prize.image || '') && ctx.D.photoOn) await eng.photo(r.id, f.prize.image);
+      ctx.closeSheet(); await m.load(); await ctx.refresh(); ctx.say({ msg: f.title + (ctx.D.edit ? ' saved' : ' started'), undo: async () => { await r.undo(); await m.load(); } });
+    },
+    suggest: async () => { const f = F(); if (f.kind === 'own' && f.title.trim().length > 3) { const r = await eng.suggestSource(f.title); const sug = r.src ? r : null, w = await eng.rewrite(f.title), rw = w.proposal && w.proposal.title !== f.title ? w.proposal : null; if (JSON.stringify([sug, rw]) !== JSON.stringify([ctx.D.sug, ctx.D.rw])) { ctx.D.sug = sug; ctx.D.rw = rw; ctx.redraw(); } } },
+  };
+}
+// a picture is shrunk on the device before it is kept (small enough to live in the record)
+async function shrink(file) {
+  const bmp = await createImageBitmap(file), s = Math.min(1, 480 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.7);
+}

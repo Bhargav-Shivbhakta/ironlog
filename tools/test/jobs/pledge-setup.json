@@ -1,0 +1,355 @@
+[
+ {
+  "name": "Setup: new pledge from an idea (plus, idea, start)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] [data-act=\"p.new\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"p.use|t~\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.f.save\"]"
+   },
+   {
+    "expect": "started"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Setup: write my own pledge",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] [data-act=\"p.new\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.use|own\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-in=\"p.f.title\"]",
+     "Floss every night"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"p.f.save\"]"
+   },
+   {
+    "expect": "Floss every night started"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Setup: an empty name says so in plain words",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] [data-act=\"p.new\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.use|own\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.f.save\"]"
+   },
+   {
+    "expect": "Give the pledge a name"
+   }
+  ]
+ },
+ {
+  "name": "Setup: change a pledge",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.off) .tn"
+   },
+   {
+    "click": ".sheet [data-act^=\"p.sheet|edit~\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.f.miss|3\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.f.save\"]"
+   },
+   {
+    "expect": "saved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Setup: reminders and rest days",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.off) .tn"
+   },
+   {
+    "click": ".sheet [data-act^=\"p.sheet|set~\"]"
+   },
+   {
+    "expect": "Remind me"
+   },
+   {
+    "expect": "Rest days"
+   }
+  ]
+ },
+ {
+  "name": "Setup: a rest day and its Undo",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.off) .tn"
+   },
+   {
+    "click": ".sheet [data-act^=\"p.sheet|set~\"]"
+   },
+   {
+    "click": ".sheet [data-act$=\"~today\"]"
+   },
+   {
+    "expect": "Rest day set"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Setup: partner (ask Sam to cheer me on)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.off) .tn"
+   },
+   {
+    "click": ".sheet [data-act^=\"p.sheet|partner~\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"p.inv|\"][data-act$=\"supporter\"]"
+   },
+   {
+    "expect": "They have to say yes"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Setup: If I miss (pick a small job)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.off) .tn"
+   },
+   {
+    "click": ".sheet [data-act^=\"p.sheet|miss~\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.fo.app|chores\"]"
+   },
+   {
+    "expect": "Home Hub never takes money"
+   }
+  ]
+ },
+ {
+  "name": "Setup: how it is going (numbers behind Why?)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.off) .tn"
+   },
+   {
+    "click": ".sheet [data-act^=\"p.sheet|why~\"]"
+   },
+   {
+    "expect": "How it is going"
+   }
+  ]
+ },
+ {
+  "name": "Setup: weekly recap",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] [data-act=\"p.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.sheet|recap\"]"
+   },
+   {
+    "expect": "Weekly recap"
+   },
+   {
+    "expect": "Each pledge"
+   }
+  ]
+ },
+ {
+  "name": "Setup: automations (mode and Undo)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] [data-act=\"p.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.sheet|auto\"]"
+   },
+   {
+    "expect": "Do it"
+   },
+   {
+    "expect": "Ask me"
+   },
+   {
+    "expect": "Off"
+   },
+   {
+    "click": ".sheet [data-act=\"p.am|PLG-AUT-8~off\"]"
+   },
+   {
+    "expect": "Off"
+   }
+  ]
+ },
+ {
+  "name": "Setup: pause everything",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] [data-act=\"p.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.sheet|rest~all\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.pauseall\"]"
+   },
+   {
+    "expect": "paused"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Setup: delete and bring back",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.off) .tn"
+   },
+   {
+    "click": ".sheet [data-act^=\"p.del|\"]"
+   },
+   {
+    "expect": "deleted"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Setup: recently deleted",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] [data-act=\"p.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.sheet|bin\"]"
+   },
+   {
+    "expect": "Recently deleted"
+   }
+  ]
+ },
+ {
+  "name": "Setup: save a backup",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] [data-act=\"p.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.sheet|backup\"]"
+   },
+   {
+    "expect": "Save a backup"
+   },
+   {
+    "expect": "Restore from a file"
+   }
+  ]
+ },
+ {
+  "name": "Setup: settings (AI and photos stay off until there is a key)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] [data-act=\"p.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.sheet|app\"]"
+   },
+   {
+    "expect": "Not switched on yet. It needs a key on the server."
+   }
+  ]
+ },
+ {
+  "name": "Setup: people and cheers",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] [data-act=\"p.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.sheet|squad\"]"
+   },
+   {
+    "expect": "Only who ticked, never what"
+   }
+  ]
+ }
+]

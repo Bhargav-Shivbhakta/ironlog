@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-look="precision" data-theme="light" data-size="compact">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pledge · app screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;family=Newsreader:opsz,wght@6..72,400..600&amp;display=swap">
+<link rel="stylesheet" href="../../design/kit/index.css">
+<link rel="stylesheet" href="../today/today.css">
+<link rel="stylesheet" href="pledge.css">
+<style>html,body{height:100%;margin:0}#app-root{min-height:100%;padding:var(--space-4);box-sizing:border-box}</style>
+</head>
+<body>
+<div id="app-root"></div>
+<div id="overlay-root"></div>
+<script type="module">
+// App screen: ?tab=today|pledges|recap|partner, ?look=, ?text=large, ?long=1, ?many=40, ?empty=1, ?day=, ?time=
+import { createRegistry } from '../../core/widgets/registry.js';
+import { createBus } from '../../core/bus/bus.js';
+import { setIconBase } from '../../core/ui/icon.js';
+import { watchSize } from '../../core/ui/size.js';
+import { registerPledge } from './register.js';
+import { mountApp } from './app.js';
+setIconBase(new URL('../../design/kit/icons.svg', import.meta.url).href); watchSize(document.documentElement, window);
+const q = new URLSearchParams(location.search), day = q.get('day') || '2026-12-13', time = q.get('time') || '09:40', [hh, mm] = time.split(':').map(Number);
+if (q.get('look')) document.documentElement.dataset.look = q.get('look');
+if (q.get('text') === 'large') document.documentElement.dataset.textSize = 'large';
+const bus = createBus({ strict: false }), registry = createRegistry();
+const w = await registerPledge({ registry, bus, today: () => day, nowMin: () => hh * 60 + mm, dev: { long: q.get('long') === '1', many: +(q.get('many') || 0), empty: q.get('empty') === '1' } });
+const root = document.getElementById('app-root'); root.dataset.app = 'pledge'; root.classList.add('papp');
+window.__pledge = w; await mountApp(root, { model: w.model, widget: w.widget, tab: q.get('tab') || 'today' });
+</script>
+</body>
+</html>

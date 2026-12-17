@@ -1,0 +1,132 @@
+[
+ {
+  "name": "T: 1 See every active pledge and what is kept today",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "kept today"
+   },
+   {
+    "expect": "No sugar after 8 pm"
+   }
+  ]
+ },
+ {
+  "name": "T: 2 Check in today (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.done-ok):not(.off) .tick:not(:disabled)"
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "T: 2 Undo a check-in from the toast",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.done-ok):not(.off) .tick:not(:disabled)",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "T: 3 Tick or untick a past day (one tap on the stamp)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .stamp.miss:not(:disabled)"
+   },
+   {
+    "expect": "ticked"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "T: 4 See progress (streak, days left)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "-day streak"
+   },
+   {
+    "expect": "days left"
+   }
+  ]
+ },
+ {
+  "name": "T: 5 Linked pledges tick themselves",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Ticked itself from Skin"
+   }
+  ]
+ },
+ {
+  "name": "T: 6 See the prize (tap a pledge)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .tn"
+   },
+   {
+    "expect": "Movie night"
+   }
+  ]
+ },
+ {
+  "name": "T: 7 Claim the prize",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .moment [data-act^=\"p.claim|\"]"
+   },
+   {
+    "expect": "Claimed"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "T: 8 Start over",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .moment [data-act^=\"p.restart|\"]"
+   },
+   {
+    "expect": "Started again"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

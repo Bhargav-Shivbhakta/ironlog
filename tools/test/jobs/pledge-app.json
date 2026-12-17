@@ -1,0 +1,133 @@
+[
+ {
+  "name": "App: Today tab shows the ring and every pledge",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "kept today"
+   },
+   {
+    "expect": "Today's pledges"
+   }
+  ]
+ },
+ {
+  "name": "App: check in from the Today tab (one tap) and Undo",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".pc-main .wl:not(.done-ok):not(.off) .tick:not(:disabled)"
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "toast": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "App: a stamp ticks a past day (one tap)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".pc-main .stamp.miss:not(:disabled)"
+   },
+   {
+    "expect": "ticked"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "App: Pledges tab lists active pledges and New pledge opens the form",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-app-tab=\"pledges\"]"
+   },
+   {
+    "expect": "Active"
+   },
+   {
+    "click": ".pc-main [data-act=\"p.new\"]"
+   },
+   {
+    "expect": "Pick one, or write your own"
+   }
+  ]
+ },
+ {
+  "name": "App: Recap tab opens the weekly recap",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-app-tab=\"recap\"]"
+   },
+   {
+    "click": ".pc-main [data-act=\"p.sheet|recap\"]"
+   },
+   {
+    "expect": "Weekly recap"
+   }
+  ]
+ },
+ {
+  "name": "App: Partner tab and People",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-app-tab=\"partner\"]"
+   },
+   {
+    "click": ".pc-main [data-act=\"p.sheet|squad\"]"
+   },
+   {
+    "expect": "Only who ticked, never what"
+   }
+  ]
+ },
+ {
+  "name": "App: Settings from the header",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".pc-head [data-act=\"p.sheet|app\"]"
+   },
+   {
+    "expect": "Not switched on yet. It needs a key on the server."
+   }
+  ]
+ },
+ {
+  "name": "App: Claim a kept pledge from the Today tab",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".pc-main .moment [data-act^=\"p.claim|\"]"
+   },
+   {
+    "expect": "Claimed"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

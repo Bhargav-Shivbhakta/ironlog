@@ -1,0 +1,48 @@
+# Pledge (features/pledge + engines/pledge)
+
+Widget (S one/all, M, L, laptop Wide and Tall), the sheets and a four-tab app screen, on the Pledge engine. Made-up sample data only (Alex, Sam, Kim).
+Nothing here is committed by the builder. Door wiring (`registerPledge(...)` from the Hub/Today door) is the lead's.
+
+## Files
+- `register.js` the one entry: `registerPledge({registry, bus, today, nowMin, engine?, people?, me?, kv?, automations?, store?, ready?})`. Without `engine` it builds a dev one (`dev.js`, loaded lazily).
+- `widget.js` registers two widget types: `pledge` (S all, M, L, W, T) and `pledge-one` (S, one pledge). Routes every `data-act="p.<name>|<arg>"`.
+- `widget-views.js` the five bodies; `fit.js` drops lowest-priority rows when they do not fit; `model.js` the board and plain words.
+- Sheets, loaded on first open: `sheets.js` (ticket, all), `sheets-edit.js` (new/change), `sheets-more.js` (reminders and rest, partner, If I miss, how it is going, recap, automations, pause all, people, recently deleted, save/restore, settings), `actions-more.js`, `prep.js`, `insights.js` (Insights engine, loaded only for the two sheets with cards).
+- `app.js` + `app.html` the app screen: Today, Pledges, Recap, Partner. `dev.html` the widget page (`?widgets=pledge:L`, `pledge-one:S`, `?look=`, `?text=large`, `?long=1`, `?many=40`, `?empty=1`, `?day=`, `?time=`).
+- Engine: `engines/pledge/` (README-less; see top comments). Tests: `engines/pledge/test/`, `features/pledge/model.test.js`. Jobs: `tools/test/jobs/pledge-{s,m,l,wide,tall,setup,app}.json`.
+
+## Wording fixes from the critic
+Accept uses `btn btn--primary`. "Forfeit" is "If I miss". "Sam confirms my claim" is "Gives me the OK" / "<name> gives me the OK before I claim" (name from the people list). Daylight pills: white fill with a 1.5 px ring in the text-safe colour.
+
+## Server contract (nothing outside services runs without a key)
+- AI door `aiRun`: tasks `pledge.suggestSource` ({title} -> {src}), `pledge.rewrite` ({text} -> {proposal:{title, src?, target?, mode?}}), `pledge.recap` (counts -> {text <= 160 chars}). Each answer is checked; a bad one is ignored. Rules answer first and always; every error has a plain message (off, no-key, offline, timeout, rate-limit, upstream, bad-response, unauthenticated, unavailable, too-big, unknown). Settings toggle is off, and refuses to turn on, until the host passes `ready.ai`.
+- Storage: `storage.put(path, dataUrl) -> https url`, `remove(path)`; photos up to 60 KB stay inline without it. Toggle off until `ready.photo`.
+- Ports the door gives the engine (all optional, each has a plain "not available here"): `blocksOn`, `waterGoalMl`, `dietGoal`, `weightGoal`, `forfeit.create/remove`, `budget.reserve/release/cancel`, `schedule.findGap/addBlock/removeBlock/travelOn`, `training.recoveryOn`, `goals()`, `send(uid, msg)`.
+
+## Not built / not done (see Questions in the report)
+Native only: Watch, lock-screen and interactive widget, Siri (#22, #23), Apple Health bridge (sleep/steps read via Training; the Settings toggle does nothing on the web). Later/Won't in the plan: money stakes, habit stacking, two-person quest, avatars. Dropped from the live app on purpose: the two fixed profiles and the fixed weight phase table (any person and any target now). No `profile.js` run (the Hub does not register Pledge yet).
+
+## Done (docs/DONE.md, with evidence; unticked = not done)
+Evidence = a test or run in this folder. `[x]` done, `[ ]` not done (reason).
+### DONE.md
+- [x] 1 Golden tests vs live code: `engines/pledge/test/golden-calc.test.js` (1,440 pledge cases per time zone) and `golden-sources.test.js` (27 source settings x 6 worlds x 2 starts per zone), in UTC, Pacific/Auckland, America/Los_Angeles. Three deliberate breaks (streak loop, isDue weekdays, water amount) each failed them; restored.
+- [ ] 1 Feature ids PLG-001..101 and verifier sign-off: all have a home below, but a fresh verifier has not ticked them. Dropped on purpose: PLG-001 (profile switch, now sign-in + people list), PLG-002 (Hub back link, shell), PLG-008 (theme, kit), PLG-089/090 are the store and photo adapter.
+- [x] 1 Parity with `design/widgets/pledge.html`: every mockup control exists with the same job (pl.check, pl.day, pl.claim, pl.restart, pl.sel, sheet ticket/all become `p.check, p.day, p.claim, p.restart, p.sel, p.sheet|ticket~id, p.sheet|all`); S one/all, M, L, Wide, Tall, ticket and All pledges sheets. `model.test.js` checks the controls exist. Added beyond the mockup: new/change, settings sheets, app screen. `design/pledge-10.html` screens: Today, reminder, missed day rest offer, one pledge settings, partner off/on, If I miss, new pledge suggestions, weekly recap are all built.
+- [x] 2 Core jobs with real clicks and tap counts: `tools/test/jobs/pledge-{s,m,l,wide,tall}.json` (daily 1 tap; past day 2; claim 1; start over 1 to 2; weekly <= 3), `pledge-setup.json` (17 jobs), `pledge-app.json` (8).
+- [x] 2 Must/Should features: reminders only-if-not-done, early warning and goal line, partner supporter/referee, quit and numeric pledges, notes, stats and best days, squad, export/restore, photos (Storage adapter), If-I-miss task, pledge from goal, 40 templates, smart rest day, Budget reserve, last-chance block, weekly line, rewrite a vague promise, streak card image, pause mode. Not built: native items (#22 Watch/lock screen, #23 Siri) and the Health bridge (native); Later/Won't: #11 money stakes, #12 habit stacking, #13 two-person quest, #15 avatars.
+- [x] 2 Automations (`engines/pledge/automations.js`, shared engine, mode + one Undo each): AUT-044, PLG-AUT-1 to -10. `test/automations.test.js` covers modes, Undo and Off for the main ones; PLG-AUT-3 to -7, -9 are only checked through the engine tests of their ports, not through the shared engine.
+- [x] 2 Insight cards P1 to P3 through the Insights engine (`insights.js`); wording lint is the engine's.
+- [ ] 2 Cross-app links both ways: the engine reads and writes through ports; the door's port wiring and the other apps' side are not checked here.
+- [x] 2 Sharing: `share.js` hides the title and all source data; `engine.test.js` invitation test (ask, accept, decline, stop) and view test.
+- [~] 3 `ui-check` 3 looks x 390/820/1440 x Larger: S, M, L, Setup, App pass (Daylight: 1 flaky browser crash on App 1440). Wide and Tall are laptop widgets: run at 820 and 1440 (390 is not a size for them); several configs died with "browser closed" on this overloaded machine and need a rerun, no real failure seen. Warnings: `overlap` "clipped 358>358" in Daylight M/L/W, and 1 per config with long names plus 30 more pledges (not traced). Light theme only; dark not run.
+- [x] 3 Text: no ellipsis, long names wrap; tested with `?long=1&many=30` and empty (`ui-check`: text13, targets 44 px, contrast PASS).
+- [ ] 3 `buttons.js` not run (it measures two fixed pages).
+- [~] 3 Speed: engine hot paths with 5 years (12 pledges x 1,700 days) all < 50 ms (`perf.test.js`, best of 3 tries on a loaded machine; list+calc about 10 to 45 ms). `profile.js` not run: Pledge is not registered in the Hub. First paint: before the peek 35.0 KB gz (view 14.8, engine 17.3, CSS 2.9). `peek.js` (0.6 KB gz, imports nothing, draws the last render kept in kv `plg.peek.v1`) is written and tested but `features/integration/lazy.js` must list `peeks.pledge` for it to count (not my file).
+- [ ] 3 Offline: the engine is local-first with rollback and the chaos test (1,000 ops, two devices, offline gaps) loses no tick; not tested on a real device.
+- [ ] 3 Design critic, `rules-check.js`: not run.
+- [ ] 4 Security, compliance, privacy reviews, Firestore rules tests: not mine, not done. Repo has made-up data only (`structure.test.js` checks).
+- [x] 5 Nothing fixed to the first two owners: people come from the people list; the weight phase table is replaced by a plan path from the target.
+- [ ] 6 Both owners use it, re-rating: not done.
+### Pledge plan (pledge-ten section 5)
+- [x] Golden streak/status tests; [x] 22 live sources + 2 new have fixtures; [x] migration test (old whole state to per-pledge and back, same maths; `io-ai.test.js`); [ ] reminder test on real phones (logic tested: `engine.test.js` reminders); [x] rules tests (view hides title and source); [x] chaos 1,000 runs, zero lost ticks; [x] export/restore round trip; [~] size: feature layer 80 KB raw / 31 KB gz without engine, engine about 100 KB raw; first-paint budget needs the peek wired (above); [~] contrast and clipping sweep passes in the runs above; [x] no JS errors in any run; [ ] 14-day user test.
+

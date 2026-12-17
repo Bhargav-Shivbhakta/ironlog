@@ -1,0 +1,150 @@
+[
+ {
+  "name": "M: 1 See every active pledge and what is kept today",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "kept today"
+   }
+  ]
+ },
+ {
+  "name": "M: 2 Check in today (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.done-ok):not(.off) .tick:not(:disabled)"
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: 2 Undo a check-in from the toast",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.done-ok):not(.off) .tick:not(:disabled)",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "M: 3 Tick a past day (summary, pledge, day)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .sumbtn"
+   },
+   {
+    "click": ".sheet .wl:not(.off) .tn"
+   },
+   {
+    "click": ".sheet .cday.miss:not(:disabled)"
+   },
+   {
+    "expect": "ticked"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: 4 See progress (summary opens All pledges)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .sumbtn"
+   },
+   {
+    "expect": "Due today"
+   },
+   {
+    "expect": "best streak"
+   }
+  ]
+ },
+ {
+  "name": "M: 5 Linked pledges tick themselves",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .sumbtn"
+   },
+   {
+    "expect": "Ticked itself from Skin"
+   }
+  ]
+ },
+ {
+  "name": "M: 6 See the prize",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .sumbtn"
+   },
+   {
+    "click": ".sheet .wl:not(.off) .tn"
+   },
+   {
+    "expect": "Movie night"
+   }
+  ]
+ },
+ {
+  "name": "M: 7 Claim the prize (All pledges)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .sumbtn"
+   },
+   {
+    "click": ".sheet .moment [data-act^=\"p.claim|\"]"
+   },
+   {
+    "expect": "Claimed"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "M: 8 Start over (All pledges)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .sumbtn"
+   },
+   {
+    "click": ".sheet .moment [data-act^=\"p.restart|\"]"
+   },
+   {
+    "expect": "Started again"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

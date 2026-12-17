@@ -1,0 +1,148 @@
+[
+ {
+  "name": "W: 1 See every active pledge and what is kept today",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "kept today"
+   },
+   {
+    "expect": "No sugar after 8 pm"
+   }
+  ]
+ },
+ {
+  "name": "W: 2 Check in today (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.done-ok):not(.off) .tick:not(:disabled)"
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "W: 2 Undo a check-in from the toast",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.done-ok):not(.off) .tick:not(:disabled)",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "W: 3 Tick or untick a past day (pick the pledge, tap the stamp)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wcol:not(.wcol--side) .wl:nth-of-type(2) .tn"
+   },
+   {
+    "click": ".widget[data-type=\"pledge\"] .wcol--side .stamp.miss:not(:disabled)"
+   },
+   {
+    "expect": "ticked"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "W: 4 See progress in the ticket on the right",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Streak"
+   },
+   {
+    "expect": "Missed"
+   },
+   {
+    "expect": "Days left"
+   }
+  ]
+ },
+ {
+  "name": "W: 5 Linked pledges tick themselves",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Ticked itself from Skin"
+   }
+  ]
+ },
+ {
+  "name": "W: 6 See the prize in the ticket",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "more ticks"
+   }
+  ]
+ },
+ {
+  "name": "W: 7 Claim the prize",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .moment [data-act^=\"p.claim|\"]"
+   },
+   {
+    "expect": "Claimed"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "W: 8 Start over",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .moment [data-act^=\"p.restart|\"]"
+   },
+   {
+    "expect": "Started again"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "W: 4 Pick another pledge for the ticket",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wcol .tn >> nth=1"
+   },
+   {
+    "expect": "Yoga class with Sam"
+   }
+  ]
+ }
+]

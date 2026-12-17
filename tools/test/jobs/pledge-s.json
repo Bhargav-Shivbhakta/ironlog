@@ -1,0 +1,55 @@
+[
+ {
+  "name": "S: 1 See how many are kept today",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "kept"
+   }
+  ]
+ },
+ {
+  "name": "S: 2 Check in the next pledge (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wfoot [data-act^=\"p.check|\"]"
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "S: 2 Undo from the toast",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wfoot [data-act^=\"p.check|\"]",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "S: 4 See progress (the tile: how many are kept)",
+  "taps": 0,
+  "daily": false,
+  "steps": [
+   {
+    "expect": ".widget[data-type=\"pledge\"] .t-big"
+   }
+  ]
+ }
+]

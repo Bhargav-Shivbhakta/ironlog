@@ -1,0 +1,141 @@
+[
+ {
+  "name": "L: 1 See every active pledge and what is kept today",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "kept today"
+   },
+   {
+    "expect": "No sugar after 8 pm"
+   }
+  ]
+ },
+ {
+  "name": "L: 2 Check in today (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.done-ok):not(.off) .tick:not(:disabled)"
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 2 Undo a check-in from the toast",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.done-ok):not(.off) .tick:not(:disabled)",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "L: 3 Tick a past day (tap the pledge, tap the day)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.off) .tn"
+   },
+   {
+    "click": ".sheet .cday.miss:not(:disabled)"
+   },
+   {
+    "expect": "ticked"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 4 See progress: streak, misses, days left, ticks needed",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "expect": "-day streak"
+   },
+   {
+    "click": ".widget[data-type=\"pledge\"] .wl:not(.off) .tn"
+   },
+   {
+    "expect": ".sheet .kv"
+   },
+   {
+    "expect": ".sheet .prize"
+   }
+  ]
+ },
+ {
+  "name": "L: 5 Linked pledges tick themselves",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Ticked itself from Skin"
+   }
+  ]
+ },
+ {
+  "name": "L: 6 See the prize",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Your prize: Spa afternoon"
+   }
+  ]
+ },
+ {
+  "name": "L: 7 Claim the prize when earned",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .moment [data-act^=\"p.claim|\"]"
+   },
+   {
+    "expect": "Claimed"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: 8 Start over after a failure",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"pledge\"] .sumbtn"
+   },
+   {
+    "click": ".sheet .moment [data-act^=\"p.restart|\"]"
+   },
+   {
+    "expect": "Started again"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]
