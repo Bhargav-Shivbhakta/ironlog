@@ -102,7 +102,7 @@ const visibleNow = (p, ids) => p.evaluate(ids => {
     const theme = (e.closest('[data-theme]') || document.documentElement).getAttribute('data-theme') || 'light';
     const app = (e.closest('[data-app]') || {}).getAttribute ? e.closest('[data-app]').getAttribute('data-app') : '';
     const sig = window.__btSig(e);
-    res.push({sig, i, x: L, y: T, w: R - L, h: Bm - T, area: (R - L) * (Bm - T), name, cls: e.tagName.toLowerCase() + '.' + [...e.classList].join('.'), theme, app, fs: parseFloat(cs.fontSize), fw: parseInt(cs.fontWeight)});
+    res.push({sig, i, x: L, y: T, bw: R - L, bh: Bm - T, area: (R - L) * (Bm - T), name, cls: e.tagName.toLowerCase() + '.' + [...e.classList].join('.'), theme, app, fs: parseFloat(cs.fontSize), fw: parseInt(cs.fontWeight)});
   }
   } finally { document.documentElement.classList.remove('bt-hit') }
   return res;
@@ -178,8 +178,14 @@ async function measureBatch(p, cdp, items, state, ctx, out) {
     const res = {page: ctx.page, look: ctx.look, theme: ctx.theme, scene: ctx.scene, w: ctx.w, state, ...t};
     for (const [kind, need, key] of [['t', 4.5, 'lab'], ['i', 3, 'ico']]) {
       const s = buckets[k][kind]; if (s.length < 4) continue;
-      s.sort((x, y) => y[0] - x[0]); const top = s.slice(0, Math.max(4, s.length >> 2));
-      const fg = [0, 1, 2].map(i => med(top.map(v => v[1]), i)), bg = [0, 1, 2].map(i => med(top.map(v => v[2]), i));
+      // fill = median of the strongest-differing half (what is under the mark); mark colour = the pixel at the 80th
+      // percentile of contrast against that fill, i.e. the stroke's core, not its anti-aliased edge (thin 1.6 px icon
+      // strokes and text edges blend with the fill and read 15-25 % low with a plain median). Faded or translucent
+      // marks have no strong core pixels, so they still fail.
+      s.sort((x, y) => y[0] - x[0]); const top = s.slice(0, Math.max(4, s.length >> 1));
+      const bg = [0, 1, 2].map(i => med(top.map(v => v[2]), i));
+      const byR = top.map(v => [ratio(v[1], bg), v[1]]).sort((x, y) => x[0] - y[0]);
+      const fg = byR[Math.min(byR.length - 1, Math.floor(byR.length * .8))][1];
       const r = ratio(fg, bg);
       const whiteOnLight = lum(fg) > .8 && lum(bg) > .3;
       res[key] = {fg: hex(fg), bg: hex(bg), r: +r.toFixed(2), ok: r >= need && !whiteOnLight, whiteOnLight};

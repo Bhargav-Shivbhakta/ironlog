@@ -1343,8 +1343,15 @@ function onScroll(){var tb=$('.device .topbar');if(tb)tb.classList.toggle('is-sc
 function layoutFrame(){var box=$('#f-main .frame-box'),dv=$('#f-main .device');if(!box||!dv)return;var fs=frameSize(),avail=$('#f-main').clientWidth;var s=window.innerWidth<=430&&UI.dev==='phone'?1:Math.min(1,avail/fs[0]);
   box.style.width=Math.floor(fs[0]*s)+'px';box.style.height=Math.floor(fs[1]*s)+'px';dv.style.transformOrigin='0 0';dv.style.transform=s<1?'scale('+s+')':'';box.parentNode.style.width=Math.floor(fs[0]*s)+'px'}
 var toastT;
-function toast(msg,undo){var L=$('.wtoasts');if(!L)return;var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=ic('circle-check','icon--s')+'<span>'+msg+'</span>'+(undo?'<button class="toast-action" type="button">Undo</button>':'');L.innerHTML='';L.appendChild(t);
-  if(undo)t.querySelector('.toast-action').addEventListener('click',function(e){e.stopPropagation();undo();t.remove();toast('Undone')});clearTimeout(toastT);toastT=setTimeout(function(){t.remove()},5200)}
+function toast(msg,undo){var L=$('.wtoasts');if(!L)return;var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=ic('circle-check','icon--s')+'<span>'+msg+'</span>'+(undo?'<button class="toast-action" type="button">Undo</button>':'');L.innerHTML='';
+  /* the toast stays where it appears: at the top of the phone while a sheet stays open, so it never covers the sheet's buttons */
+  L.classList.toggle('top',!!UI.sheet&&UI.dev==='phone');L.appendChild(t);
+  if(undo)t.querySelector('.toast-action').addEventListener('click',function(e){e.stopPropagation();undo();t.remove();toast('Undone')});
+  /* long enough to read and reach Undo (5 s, 7 s with Undo); paused while pointed at, touched or focused */
+  clearTimeout(toastT);var ms=undo?7000:5000,end=Date.now()+ms,held=0;
+  function go(d){clearTimeout(toastT);toastT=setTimeout(function(){if(held)return;t.remove()},d)}
+  function hold(){held++;clearTimeout(toastT)}function free(){held=Math.max(0,held-1);if(!held)go(Math.max(2500,end-Date.now()))}
+  t.addEventListener('pointerenter',hold);t.addEventListener('pointerleave',free);t.addEventListener('focusin',hold);t.addEventListener('focusout',free);go(ms)}
 function openSheet(type,arg){UI.sheet={type:type,arg:arg};UI.fresh=true;UI.err='';if(APP.draft&&APP.draft[type])UI.draft=APP.draft[type](arg)||{};}
 function closeSheet(){var sh=$('.wsheet'),sc=$('.device .frame-scrim');if(!sh){UI.sheet=null;render();return}
   sh.classList.remove('still');sh.style.transition='';sh.style.transform='';void sh.offsetWidth;sh.classList.add('closing');if(sc){sc.style.transition='opacity .26s';sc.style.opacity='0'}

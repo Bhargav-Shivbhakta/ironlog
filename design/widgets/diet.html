@@ -1649,7 +1649,8 @@ function renderLayer(anim){var L=$('#layer');if(!L)return;var body=L.querySelect
   var ae=document.activeElement;if(ae&&L.contains(ae)){fs=ae.getAttribute('data-act')||(ae.hasAttribute('data-lq')?'[data-lq]':null)}
   L.innerHTML=sheetHTML(anim)+(UI.pop?popHTML():'');var b2=L.querySelector('.sheet-body');if(b2&&!anim)b2.scrollTop=st;
   var shell=$('#shell');if(shell){if(UI.sheet)shell.setAttribute('data-overlay','1');else shell.removeAttribute('data-overlay')}
-  $('#toasts').classList.toggle('top',!!UI.sheet);
+  /* a sheet opening lifts a showing toast clear of its buttons; closing it leaves the toast where it is */
+  if(UI.sheet)$('#toasts').classList.add('top');
   if(anim){var d=L.querySelector('.d-sheet');if(d)setTimeout(function(){try{d.focus({preventScroll:true})}catch(e){}},30)}
   else if(fs){var el=fs==='[data-lq]'?L.querySelector('[data-lq]'):L.querySelector('[data-act="'+fs+'"]');if(el)try{el.focus({preventScroll:true});if(el.setSelectionRange&&el.value)el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}
 function render(){renderGrid();renderLayer(false)}
@@ -1663,7 +1664,12 @@ window.addEventListener('resize',function(){if(UI.dev==='laptop')fit()});
 /* ---------- toast and undo ---------- */
 var HIST=[];
 function snap(){HIST.push(JSON.stringify(S));if(HIST.length>40)HIST.shift()}
-function toast(msg,undo){var L=$('#toasts');if(!L)return;L.innerHTML='<div class="toast" role="status">'+ic('circle-check','icon--s')+'<span>'+msg+'</span>'+(undo?'<button type="button" class="toast-action" data-act="undo">Undo</button>':'')+'</div>';clearTimeout(toast.t);toast.t=setTimeout(function(){L.innerHTML=''},4500)}
+function toast(msg,undo){var L=$('#toasts');if(!L)return;L.classList.toggle('top',!!UI.sheet);L.innerHTML='<div class="toast" role="status">'+ic('circle-check','icon--s')+'<span>'+msg+'</span>'+(undo?'<button type="button" class="toast-action" data-act="undo">Undo</button>':'')+'</div>';
+  /* long enough to read and reach Undo (5 s, 7 s with Undo); paused while pointed at, touched or focused; it stays where it appears */
+  var t=L.firstChild;clearTimeout(toast.t);var ms=undo?7000:5000,end=Date.now()+ms,held=0;
+  function go(d){clearTimeout(toast.t);toast.t=setTimeout(function(){if(held)return;if(t.parentNode)t.remove()},d)}
+  function hold(){held++;clearTimeout(toast.t)}function free(){held=Math.max(0,held-1);if(!held)go(Math.max(2500,end-Date.now()))}
+  t.addEventListener('pointerenter',hold);t.addEventListener('pointerleave',free);t.addEventListener('focusin',hold);t.addEventListener('focusout',free);go(ms)}
 
 /* ---------- actions ---------- */
 var A={};
@@ -1763,7 +1769,7 @@ function closeSheet(quiet){var s=UI.sheet;if(!s){UI.pop=null;return}
   if(!quiet&&s.dirty&&s.snap){var nm=s.type==='pantry'?'Pantry':(entry(s.id)?(entry(s.id).slot):'Meal');HIST.push(s.snap);toast(nm+' updated',true)}
   var L=$('#layer'),d=L&&L.querySelector('.d-sheet'),sc=L&&L.querySelector('.frame-scrim');UI.sheet=null;UI.pop=null;
   if(d&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.remove('in','drag');d.classList.add('out');if(sc)sc.classList.add('out');setTimeout(function(){if(!UI.sheet)renderLayer(false)},240)}else renderLayer(false);
-  var shell=$('#shell');if(shell)shell.removeAttribute('data-overlay');$('#toasts').classList.remove('top');
+  var shell=$('#shell');if(shell)shell.removeAttribute('data-overlay');if(!$('#toasts .toast'))$('#toasts').classList.remove('top');
   renderGrid();var op=closeSheet.opener;if(op){var el=$('#stage [data-act="'+op+'"]');if(el)try{el.focus({preventScroll:true})}catch(e){}}}
 
 function run(name,arg,el){var f=A[name];if(!f)return;var wasOpen=!!UI.sheet,opener=el&&el.closest('#grid')?el.getAttribute('data-act'):null;

@@ -868,7 +868,10 @@ var A={},IN={},CH={};
 
 /* every change goes through commit: snapshot, change, render, toast with Undo */
 function commit(msg,fn,keepSheet){var snap=JSON.stringify(S);fn();renderAll();if(msg)toast(msg,snap)}
-function toast(msg,snap){var L=$('#toasts');UI.undo=snap||null;L.innerHTML='<div class="toast" role="status">'+ic('circle-check','icon--s')+'<span>'+esc(msg)+'</span>'+(snap?'<button type="button" class="toast-action" data-act="undo">Undo</button>':'')+'</div>';clearTimeout(toast.t);toast.t=setTimeout(function(){L.innerHTML=''},5200)}
+function toast(msg,snap){var L=$('#toasts');UI.undo=snap||null;L.innerHTML='<div class="toast" role="status">'+ic('circle-check','icon--s')+'<span>'+esc(msg)+'</span>'+(snap?'<button type="button" class="toast-action" data-act="undo">Undo</button>':'')+'</div>';toastTimer(function(){L.innerHTML=''})}
+function toastTimer(clear){clearTimeout(toast.t);toast.clear=clear;toast.held=0;toast.rem=7000;toast.go=Date.now();toast.t=setTimeout(clear,7000)}
+(function(){var hold=function(e){if(!e.target.closest||!e.target.closest('.toast')||toast.held||!toast.clear)return;toast.held=1;clearTimeout(toast.t);toast.rem=Math.max(1500,toast.rem-(Date.now()-toast.go))};var rel=function(e){if(!toast.held)return;var to=e.relatedTarget;if(to&&to.closest&&to.closest('.toast'))return;toast.held=0;toast.go=Date.now();toast.t=setTimeout(toast.clear,toast.rem)};document.addEventListener('pointerover',hold,true);document.addEventListener('focusin',hold,true);document.addEventListener('pointerout',rel,true);document.addEventListener('focusout',rel,true)})();
+
 A.undo=function(){if(!UI.undo)return;S=JSON.parse(UI.undo);UI.undo=null;if(APP.afterUndo)APP.afterUndo();renderAll();toast('Undone')};
 A.openapp=function(){toast('Opens the '+APP.name+' app')};
 
