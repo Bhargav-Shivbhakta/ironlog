@@ -141,6 +141,9 @@ Order (each stage: builder → independent verifier → CEO only where a layout 
 | B5 | Diet engine + widget and sheets (log, plan from pantry, money slider later) | B1, B4 | verifier |
 | B6 | Water engine + widget | B1 | verifier |
 | B7 | Health import (iPhone app → engines), entitlements and App Check in the emulator | B2, B5 | verifier + security tests |
+| B9 | Skin: 10-plan features, widget and sheets (mockup first, built after) | kit | CEO sees mockup (no waiting) |
+| B10 | Pledge: 10-plan features, widget and sheets (mockup first, built after) | kit | CEO sees mockup (no waiting) |
+| B11 | Insights engine (approved analytics design) | B2, B5 | verifier |
 | B8 | Body slice check: every core job ≤2 taps, golden tests, accessibility, speed budget, both owners try it | all | **CEO OK** |
 
 Efficiency: Sonnet builds, Opus verifies, 3–4 agents at a time, mockups become the UI, old logic is ported with golden tests, one check command (ui-check), small files.
