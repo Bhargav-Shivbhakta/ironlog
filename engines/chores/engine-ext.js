@@ -1,0 +1,109 @@
+// The Must features that sit beside the core: points and leaderboard, seasonal chores and projects, weather-aware chores, photo proof, helper links, the services switches.
+// Same store and bus as the rest (settings/chores holds the switches; chores and choreLog carry the new fields). Every action returns what is needed to undo it.
+import { addDays } from '../time/civil.js';
+import { createServices } from './services.js';
+import { pointsSettings, standings, balanceOf, newReward, canRedeem, streakOf } from './points.js';
+import { inSeason, spreadProject, seasonLabel, backOn, validSeason } from './season.js';
+import { suggest } from './weather.js';
+import { newRecord, liveLinks, checkTick } from './helper.js';
+import { statusFor } from './rules.js';
+
+export function createExt(c) {
+  const { store, d, kv } = c, today = () => d.today(), me = () => d.me(), people = () => d.people();
+  const hhRef = { kind: 'settings', id: 'chores', owner: null }, myRef = { kind: 'settings', id: 'chores' };
+  const ensure = async (r, data) => { if (!(await store.get(r))) await store.create('settings', data, { id: 'chores', owner: r.owner }); };
+  const setHH = async (fields) => { await ensure(hhRef, fields); await store.update(hhRef, c.clean(fields)); };
+  const setMine = async (fields) => { await ensure(myRef, fields); await store.update(myRef, c.clean(fields)); };
+  let svcOn = {};
+  const svc = d.services || createServices({ call: d.call || (async () => { const e = new Error('not.found'); throw e; }), kv, flags: d.flags || {}, on: () => svcOn, now: c.now, online: d.online });
+  const syncOn = async () => { svcOn = (await c.hh()).services || {}; return svcOn; };
+  const uid = (p) => p + '-' + c.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+
+  // ---- the switches for the outside services (off until the server has the key) ----
+  const services = {
+    async status() { await syncOn(); return Object.fromEntries(['weather', 'proof', 'helper'].map((k) => [k, svc.status(k)])); },
+    async set(k, on) { if (!svc.have(k)) return { error: 'nokey', message: svc.status(k).text }; await syncOn(); await setHH({ services: { ...svcOn, [k]: !!on } }); svcOn = { ...svcOn, [k]: !!on }; return { ok: true, on: !!on }; },
+    raw: svc,
+  };
+
+  // ---- points, rewards, leaderboard: off by default ----
+  const pts = {
+    get: async () => pointsSettings((await c.hh()).points),
+    async set(patch) { const cur = await pts.get(), nw = { ...cur, ...patch, ...(patch.on === false ? { leaderboard: false } : {}) }; await setHH({ points: nw }); return { ok: true, settings: nw, before: cur }; },
+    async standings(period) { const s = await pts.get(); if (!s.on) return { off: true }; const S = await c.load({ days: 400 }); return { ...standings(S.history, S.chores, people(), today(), period || s.period), board: s.leaderboard && !(await c.mine()).hideBoard }; },
+    async balance(person) { const s = await pts.get(), S = await c.load({ days: 400 }), p = person || me(); return { ...balanceOf(S.history, S.chores, p, s.redeemed, today()), streak: streakOf(S.history, p, today()) }; },
+    async hideBoard(on = true) { await setMine({ hideBoard: on }); return { ok: true, hidden: on }; },
+    async addReward(name, cost) { const s = await pts.get(), r = newReward(name, cost, uid('rw')); if (r.error) return { error: r.error, message: r.error === 'name' ? 'Give the reward a name' : 'Cost: 1 point or more' }; await setHH({ points: { ...s, rewards: [...s.rewards, r.reward] } }); return { ok: true, reward: r.reward }; },
+    async removeReward(id) { const s = await pts.get(), gone = s.rewards.find((r) => r.id === id); await setHH({ points: { ...s, rewards: s.rewards.filter((r) => r.id !== id) } }); return { ok: true, reward: gone }; },
+    async restoreReward(r) { const s = await pts.get(); await setHH({ points: { ...s, rewards: [...s.rewards.filter((x) => x.id !== r.id), r] } }); return { ok: true }; },
+    async redeem(rewardId, person) {
+      const s = await pts.get(), p = person || me(), r = s.rewards.find((x) => x.id === rewardId), b = await pts.balance(p), bad = canRedeem(r, b);
+      if (bad) return { error: bad, message: bad === 'short' ? 'Not enough points yet: ' + (r.cost - b.left) + ' to go' : 'That reward is gone' };
+      const rec = { id: uid('rd'), rewardId, name: r.name, cost: r.cost, by: p, date: today(), undone: false }; await setHH({ points: { ...s, redeemed: [...s.redeemed, rec] } }); return { ok: true, record: rec };
+    },
+    async undoRedeem(id) { const s = await pts.get(); await setHH({ points: { ...s, redeemed: s.redeemed.map((x) => (x.id === id ? { ...x, undone: true } : x)) } }); return { ok: true }; },
+  };
+
+  // ---- seasonal chores and projects ----
+  const season = {
+    async set(choreId, s) { const ch = await c.chore(choreId); if (!ch) return { error: 'missing' }; if (s && !validSeason(s)) return { error: 'season', message: 'Pick a start and an end day' };
+      await c.store.update(c.ref(choreId), { season: s || null }); return { ok: true, before: ch.season || null }; },
+    async resting() { const S = await c.load(), t = today(); return S.chores.filter((x) => !inSeason(x, t)).map((x) => ({ id: x.id, name: x.name, room: x.room || x.category, label: seasonLabel(x.season), back: backOn(x, t) })); },
+    preview: (spec) => spreadProject({ ...spec, who: spec.who && spec.who.length ? spec.who : people() }),
+    async addProject(spec) {
+      const p = season.preview(spec); if (p.error) return p; const stamp = c.now().toString(36);
+      const ids = p.chores.map((x, i) => 'proj-' + stamp + '-' + i);
+      await store.batch(p.chores.map((x, i) => ({ op: 'create', kind: 'chores', id: ids[i], data: c.clean({ ...x, lastCompleted: null }) }))); return { ok: true, ids, weeks: p.weeks, count: ids.length };
+    },
+    async undoProject(ids) { await store.batch(ids.map((id) => ({ op: 'softDelete', ref: c.ref(id) }))); return { ok: true }; },
+  };
+
+  // ---- weather-aware chores ----
+  const weather = {
+    place: async () => { const p = (await c.mine()).place || null; return p && Number.isFinite(p.lat) && Number.isFinite(p.lng) ? p : null; },
+    async setPlace(lat, lng) { lat = Number(lat); lng = Number(lng); if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180) || Number.isNaN(lat + lng)) return { error: 'place', message: 'Latitude is -90 to 90, longitude -180 to 180' }; await setMine({ place: { lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100 } }); return { ok: true }; },
+    async need(choreId, need) { const ch = await c.chore(choreId); if (!ch) return { error: 'missing' }; await store.update(c.ref(choreId), { weather: need || null }); return { ok: true, before: ch.weather || null }; },
+    // {state: 'off'|'nokey'|'place'|'error'|'ok', items[], stale?, message?}
+    async suggest() {
+      await syncOn(); const st = svc.status('weather'); if (st.state !== 'on') return { state: st.state, message: st.text, items: [] };
+      const p = await weather.place(); if (!p) return { state: 'place', message: 'Set your place to see the forecast.', items: [] };
+      const f = await svc.weather.forecast(p); if (f.error) return { state: 'error', message: f.message, retry: !!f.retry, items: [] };
+      const S = await c.load(), act = S.chores.filter((x) => inSeason(x, today()));
+      return { state: 'ok', stale: !!f.stale, items: suggest(act, f, today(), { sync: S.sync }) };
+    },
+    async move(items) { const prev = []; for (const it of items.filter((x) => x.kind === 'move')) { const ch = await c.chore(it.choreId); if (!ch) continue; prev.push({ choreId: it.choreId, snoozedUntil: ch.snoozedUntil || null }); await c.later(it.choreId, { date: it.to }); } return { ok: true, token: prev }; },
+    async undoMove(token) { for (const p of token) await store.update(c.ref(p.choreId), { snoozedUntil: p.snoozedUntil }); return { ok: true }; },
+  };
+  const rule = { id: 'CHR-A07', title: 'Outdoor chores follow the weather', mode: 'off', modes: ['ask', 'off'], async plan() { const w = await weather.suggest(); const mv = w.items.filter((x) => x.kind === 'move'); return w.state === 'ok' && mv.length ? { ref: 'wx', text: mv.length === 1 ? mv[0].text : 'Move ' + mv.length + ' outdoor chores to better days?', data: { items: mv } } : null; },
+    async apply(x) { return (await weather.move(x.items)).token; }, async undo(t) { await weather.undoMove(t); }, lockedOff: async () => (await syncOn()).weather === true && svc.have('weather'), lockText: 'Needs the weather switch' };
+
+  // ---- photo proof (optional) ----
+  const proof = {
+    async put(entryId, { image, mime }) {
+      const e = await store.get({ kind: 'choreLog', id: entryId, owner: null }); if (!e || e.deleted) return { error: 'missing', message: 'That record is gone' }; await syncOn();
+      const r = await svc.proof.put({ choreId: e.choreId, entryId, image, mime }); if (r.error) return r;
+      await store.update({ kind: 'choreLog', id: entryId, owner: null }, { proof: { path: r.path, at: c.now() } }); return { ok: true, path: r.path };
+    },
+    async remove(entryId) { const e = await store.get({ kind: 'choreLog', id: entryId, owner: null }); if (!e || !e.proof) return { error: 'missing' }; await syncOn(); const r = await svc.proof.drop(e.proof.path); if (r.error && r.error !== 'nokey' && r.error !== 'off') return r;
+      await store.update({ kind: 'choreLog', id: entryId, owner: null }, { proof: null }); return { ok: true, before: e.proof }; },
+    async want(choreId, on) { const ch = await c.chore(choreId); if (!ch) return { error: 'missing' }; await store.update(c.ref(choreId), { proof: on ? true : null }); return { ok: true, before: !!ch.proof }; },
+  };
+
+  // ---- helper links ----
+  const helper = {
+    async list() { const l = (await c.hh()).helpers || []; return { all: l, live: liveLinks(l, c.now()) }; },
+    async create({ label, choreIds, days }) {
+      await syncOn(); const r = await svc.helper.create({ label, choreIds, days }); if (r.error) return r;
+      const cur = (await c.hh()).helpers || [], rec = newRecord({ id: r.link.id, label, choreIds, expiresAt: r.link.expiresAt || c.now() + days * 86400000 }); await setHH({ helpers: [...cur, rec] }); return { ok: true, record: rec, url: r.link.url };
+    },
+    async revoke(id) { await syncOn(); const r = await svc.helper.revoke(id); if (r.error && r.error !== 'nokey' && r.error !== 'off') return r;
+      const cur = (await c.hh()).helpers || []; await setHH({ helpers: cur.map((x) => (x.id === id ? { ...x, revoked: true } : x)) }); return { ok: true }; },
+    // a tick from a helper link (the server hands it over): counts as done, with the link's label as who did it
+    async accept({ linkId, choreId, at }) {
+      const cur = (await c.hh()).helpers || [], link = cur.find((x) => x.id === linkId), chk = checkTick(link, choreId, at || c.now()); if (chk.error) return chk;
+      const r = await c.done(choreId, { who: me(), doneBy: [link.label], note: undefined, via: 'helper' }); return r.error ? r : { ...r, helper: link.label };
+    },
+  };
+  void statusFor; void addDays;
+  return { points: pts, season, weather, proof, helper, services, rules: [rule] };
+}

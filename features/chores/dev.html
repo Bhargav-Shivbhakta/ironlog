@@ -31,9 +31,17 @@ if (q.get('text') === 'large') document.documentElement.dataset.textSize = 'larg
 const bus = createBus({ strict: false }), registry = createRegistry(), kv = memoryKv();
 // a made-up older list, as Schedule kept it: one list per person
 const schedule = q.get('merge') === '1' ? { alex: { chores: [{ id: 'old1', title: 'Take out the bins', weekdays: [2, 5] }, { id: 'old2', title: 'Clean the fridge', weekdays: [6] }] }, sam: { chores: [{ id: 'old3', title: 'Water the plants', weekdays: [1, 4] }] } } : null;
-const w = await registerChores({ registry, bus, today: () => day, hhmm: () => time, kv, schedule, dev: { people: +(q.get('people') || 2), long: q.get('long') === '1', big: q.get('big') === '1', empty: q.get('empty') === '1', history: q.get('history') === '1' } });
+// ?svc=1 pretends the server has its keys for weather, photo proof and helper links (a fake server answers); ?page=history opens an app page (hub people history link backup points season weather helpers services)
+const svc = q.get('svc') === '1', fakeCall = async (name, d) => { if (name === 'weatherForecast') return { current: {}, days: [0, 1, 2, 3, 4].map((i) => ({ date: new Date(Date.parse(day + 'T12:00:00Z') + i * 864e5).toISOString().slice(0, 10), code: i === 0 || i === 1 ? 61 : 1, rainPct: i < 2 ? 90 : 10, maxC: 18, minC: 9 })) };  // utc-ok: made-up dev dates
+  if (name === 'choreProofPut') return { path: 'proof/' + d.entryId }; if (name === 'choreHelperCreate') return { id: 'hl' + Date.now(), url: 'https://example.test/h/made-up-token', expiresAt: Date.now() + d.days * 864e5 }; return {}; };
+const blocks = () => [{ profile: 'Alex', id: 'b1', name: 'Tidy up' }, { profile: 'Alex', id: 'b2', name: 'Evening reset' }, { profile: 'Sam', id: 'b3', name: 'Laundry hour' }];
+const identity = { invite: async () => ({ code: 'MADE-UP-1' }) };
+const w = await registerChores({ registry, bus, today: () => day, hhmm: () => time, kv, schedule, blocks, identity, dev: { people: +(q.get('people') || 2), long: q.get('long') === '1', big: q.get('big') === '1', empty: q.get('empty') === '1', history: q.get('history') === '1', ...(svc ? { call: fakeCall, flags: { weather: true, proof: true, helper: true } } : {}) } });
 window.__chores = w;
 mountGrid(document.getElementById('app-root'), { layout: [{ id: 'chores-1', type, size }], registry });
+if (q.get('svcon') === '1') for (const k of ['weather', 'proof', 'helper']) await w.engine.services.set(k, true);
+if (q.get('svcon') === '1') { await w.engine.points.set({ on: true, leaderboard: true }); await w.model.load(); }
+if (q.get('page')) w.widget.open(q.get('page'), q.get('arg') || undefined);
 </script>
 </body>
 </html>

@@ -9,13 +9,13 @@ import { planDay, dueNowReminders, withDefaults, toMin } from './remind.js';
 import { fitIntoFreeTime, applyPlanned, clearPlanned, cantDoChoices, morningList } from './fit.js';
 import { validHold, holdFromTrips, roomMeter, learnedMinutes, heavyDayShift, groceryLines } from './extras.js';
 import { createAutomations } from './automations.js';
-import { filterLog, heatmap, editEntry, afterEdit, reassignFrom, buildExport, exportName } from './history.js';
+import { filterLog, heatmap, weeklyCounts, editEntry, afterEdit, reassignFrom, buildExport, exportName } from './history.js';
 import { validateBackup, confirmIssue } from './actions.js';
 import { statusFor, nextDueFor, isCompletion } from './rules.js';
 import { createInsights } from '../insights/engine.js';
 import { CHORES_DEFS, insightData } from './insights.js';
 
-export function createMore(c) {
+export function createMore(c, extraRules = []) {
   const { store, d, kv, ext } = c, today = () => d.today(), me = () => d.me(), people = () => d.people();
   const hhRef = { kind: 'settings', id: 'chores', owner: null }, myRef = { kind: 'settings', id: 'chores' };
   const ensure = async (r, data) => { if (!(await store.get(r))) await store.create('settings', data, { id: 'chores', owner: r.owner }); };
@@ -102,12 +102,12 @@ export function createMore(c) {
     async plan(date) {
       const S = await c.load(), modes = await auto.modes(), p = await reminders.prefs();
       const s = { ...p, before: { ...p.before, on: p.before.on && modes['CHR-A01'] !== 'off' }, after: { ...p.after, on: p.after.on && modes['CHR-A02'] !== 'off' } };
-      const t = date || today(), tomorrow = S.chores.filter((x) => statusFor(x, addDays(t, 1), S.sync) === 'today'); tomorrow.date = addDays(t, 1);
-      return planDay(S.chores, { who: me(), today: t, settings: s, sync: S.sync, tomorrow, nameOf: d.nameOf });
+      const t = date || today(), tomorrow = S.active.filter((x) => statusFor(x, addDays(t, 1), S.sync) === 'today'); tomorrow.date = addDays(t, 1);
+      return planDay(S.active, { who: me(), today: t, settings: s, sync: S.sync, tomorrow, nameOf: d.nameOf });
     },
     async fire() {   // the ones to send right now; each is marked sent (so a second device or a second check sends nothing)
       const S = await c.load(), plan = await reminders.plan(), key = 'chores.sent.' + today(), sent = (await kv.get(key)) || [];
-      const go = dueNowReminders(plan, S.chores, { who: me(), today: today(), nowMin: nowMin(), sync: S.sync, sent });
+      const go = dueNowReminders(plan, S.active, { who: me(), today: today(), nowMin: nowMin(), sync: S.sync, sent });
       if (go.length) await kv.set(key, sent.concat(go.map((r) => r.key)));
       return go;
     },
@@ -115,18 +115,18 @@ export function createMore(c) {
   // ---- the day: morning list, fit, can't-do choices, agenda, room meter, insights ----
   async function slots() { return ext.freeSlots ? ext.freeSlots(today()) : null; }
   const day = {
-    async morning(who) { const S = await c.load(); return morningList(S.chores, { who: who || me(), people: people(), today: today(), sync: S.sync, fairOn: isFair(S.rotation), load: share(S.history, S.chores, people(), today()).rows.reduce((a, r) => ({ ...a, [r.id]: r }), {}), freeSlots: await slots(), nowMin: nowMin() }); },
-    async fit(who) { const S = await c.load(); const s = await slots(); return s ? fitIntoFreeTime(S.chores, { who: who || me(), today: today(), nowMin: nowMin(), freeSlots: s, sync: S.sync }) : { placed: [], left: [], minutes: 0, line: '' }; },
+    async morning(who) { const S = await c.load(); return morningList(S.active, { who: who || me(), people: people(), today: today(), sync: S.sync, fairOn: isFair(S.rotation), load: share(S.history, S.chores, people(), today()).rows.reduce((a, r) => ({ ...a, [r.id]: r }), {}), freeSlots: await slots(), nowMin: nowMin() }); },
+    async fit(who) { const S = await c.load(); const s = await slots(); return s ? fitIntoFreeTime(S.active, { who: who || me(), today: today(), nowMin: nowMin(), freeSlots: s, sync: S.sync }) : { placed: [], left: [], minutes: 0, line: '' }; },
     async choices(id) { const S = await c.load(), ch = S.chores.find((x) => x.id === id), t = today(), b = await c.board(me()), wl = Object.fromEntries(b.workload.map((w) => [w.name, w.minutes])), p = people().filter((x) => x !== me()).sort((x, y) => (wl[d.nameOf(x)] || 0) - (wl[d.nameOf(y)] || 0))[0];   // the lightest other member (any household size)
      
       return ch ? cantDoChoices(ch, { who: me(), partner: p, partnerName: d.nameOf(p), today: t, nowMin: nowMin(), freeSlots: await slots(), minutesLeft: Object.fromEntries(b.workload.map((w) => [w.name, w.minutes])) }) : []; },
     async agenda(from, to) {      // what the Calendar and Schedule show (AUT-022): the chores that fall on each day, none during a hold
       const S = await c.load(), out = [], t0 = today(), on = (await auto.modes())['AUT-022'] !== 'off'; if (!on) return out;
-      for (const t of dates(from, to)) for (const x of S.chores) if (occursOn(x, t, t0, S.hold)) out.push({ kind: 'chore', id: x.id, date: t, title: x.name, time: (x.plannedAt && x.plannedAt.date === t ? x.plannedAt.start : x.dueTime) || null, minutes: x.estimatedMinutes, who: x.assignedTo });
+      for (const t of dates(from, to)) for (const x of S.active) if (occursOn(x, t, t0, S.hold)) out.push({ kind: 'chore', id: x.id, date: t, title: x.name, time: (x.plannedAt && x.plannedAt.date === t ? x.plannedAt.start : x.dueTime) || null, minutes: x.estimatedMinutes, who: x.assignedTo });
       return out;
     },
     async rooms() { const S = await c.load(); return roomMeter(S.chores, today()); },
-    async cards(who) { const S = await c.load(), eng = createInsights(CHORES_DEFS); return eng.cards(insightData({ chores: S.chores, history: S.history, people: people(), me: who || me(), today: today(), sync: S.sync, nameOf: d.nameOf }), { today: today(), viewer: who || me(), owner: who || me() }); },
+    async cards(who) { const S = await c.load(), eng = createInsights(CHORES_DEFS); return eng.cards(insightData({ chores: S.active, history: S.history, people: people(), me: who || me(), today: today(), sync: S.sync, nameOf: d.nameOf }), { today: today(), viewer: who || me(), owner: who || me() }); },
     async learn(id) { const S = await c.load(), ch = S.chores.find((x) => x.id === id); return ch ? learnedMinutes(ch, S.history) : null; },
   };
   // ---- the automations ----
@@ -159,6 +159,7 @@ export function createMore(c) {
       async undo(lines) { if (ext.grocery && ext.grocery.remove) await ext.grocery.remove(lines); else await kv.set('chores.groceryOutbox', ((await kv.get('chores.groceryOutbox')) || []).filter((l) => !lines.includes(l))); } },
     { id: 'CHR-A06', title: 'Cleaner visit cost goes to Budget', mode: 'off', stub: 'Needs Budget', lockedOff: async () => !!ext.budget, lockText: 'Needs Budget', plan: async () => null, apply: async () => null, undo: async () => {} },
   ];
+  rules.push(...extraRules);
   const auto = createAutomations({ rules, kv, now: c.now, emit: (t, x) => c.emit(t, x),
     loadModes: async () => ((await c.mine()).automationModes || null),
     saveMode: async (id, mode) => { await ensure(myRef, { automationModes: {} }); await store.update(myRef, { ['automationModes.' + id]: mode }); } });
@@ -168,9 +169,10 @@ export function createMore(c) {
   // ---- the completion log (deep history) and the backup ----
   const log = {
     async list(f = {}) { const S = await c.load({ days: f.days || 400 }); return filterLog(S.history, f); },
+    async weekly(weeks = 8) { return weeklyCounts((await c.load({ days: weeks * 7 + 7 })).history, people(), today(), weeks); },
     async heatmap() { return heatmap((await c.load({ days: 80 })).history, today()); },
     async edit(id, f) { const S = await c.load({ days: 400 }), r = editEntry(S.history, id, f); if (!r) return { error: 'missing' }; const ch = afterEdit(S.chores, r.history, r.entry);
-      const { id: _x, ...data } = r.entry; await store.batch([{ op: 'update', ref: { kind: 'choreLog', id, owner: null }, fields: c.clean({ date: data.date, notes: data.notes, rating: data.rating, by: data.by, doers: data.doers }) }, ...(ch ? [{ op: 'update', ref: c.ref(ch.id), fields: { lastCompleted: ch.lastCompleted } }] : [])]); return { ok: true }; },
+      const { id: _x, ...data } = r.entry; await store.batch([{ op: 'update', ref: { kind: 'choreLog', id, owner: null }, fields: c.clean({ date: data.date, at: data.at === undefined ? null : data.at, notes: data.notes, rating: data.rating, by: data.by, doers: data.doers }) }, ...(ch ? [{ op: 'update', ref: c.ref(ch.id), fields: { lastCompleted: ch.lastCompleted } }] : [])]); return { ok: true }; },
     async remove(ids) { const S = await c.load({ days: 400 }); let rest = S.history.filter((h) => !ids.includes(h.id)); const ops = ids.map((id) => ({ op: 'softDelete', ref: { kind: 'choreLog', id, owner: null } })), seen = new Set();
       for (const id of ids) { const h = S.history.find((x) => x.id === id); const ch = h && !h.kind && S.chores.find((x) => (h.choreId ? x.id === h.choreId : x.name === h.task)); if (ch && !seen.has(ch.id)) { seen.add(ch.id); const dts = rest.filter((x) => !x.kind && x.choreId === ch.id).map((x) => x.date).sort(); ops.push({ op: 'update', ref: c.ref(ch.id), fields: { lastCompleted: dts.length ? dts[dts.length - 1] : null } }); } }
       await store.batch(ops); return { ok: true, removed: ids.length }; },

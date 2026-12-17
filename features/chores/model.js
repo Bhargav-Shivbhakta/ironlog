@@ -12,14 +12,19 @@ export const longDate = (key) => { const p = dateParts(key); return WD[p.wd] + '
 export const dayName = (key, today) => { const d = Math.round((Date.parse(key) - Date.parse(today)) / 86400000); if (d === 0) return 'today'; if (d === 1) return 'tomorrow'; if (d > 1 && d < 7) return WD[dateParts(key).wd]; return fmtShort(key); };
 
 // deps: {engine, who: () => id, people: () => ids, nameOf, today, kv, grocery?: {add(lines), remove(lines), onList?()}}
-export function createModel({ engine, who, people, nameOf, today, kv, grocery = null, schedule = null }) {
+// who, people and nameOf may each be a function, a plain value, or missing (then the engine's own are used): "who is not a function" came from a door passing a string or nothing.
+export const asFn = (v, fallback) => (typeof v === 'function' ? v : v != null ? () => v : fallback);
+// blocks: () => [{profile, id, name}] the Schedule's blocks (Link to Schedule); identity: {invite?(), household?()} for People; both optional
+export function createModel({ engine, who, people, nameOf, today, kv, grocery = null, schedule = null, blocks = null, identity = null }) {
+  const E = engine.d || {};
+  who = asFn(who, asFn(E.me, () => null)); people = asFn(people, asFn(E.people, () => [])); nameOf = typeof nameOf === 'function' ? nameOf : (engine.nameOf || ((x) => x)); today = asFn(today, asFn(E.today, () => new Date().toISOString().slice(0, 10))); // utc-ok: only when nobody gives a day
   const S = { b: null, fair: null, setup: true, fit: 0, tab: 'today', filt: 'all', q: '', steps: {}, groc: new Set() };
   const me = () => who();
   const name = (id) => (id === me() ? 'You' : nameOf(id) || 'Someone');
   const real = (id) => nameOf(id) || 'Someone';
   const others = () => people().filter((p) => p !== me());
   const idx = (id) => Math.max(0, people().indexOf(id));
-  async function load() { S.b = await engine.board(me(), { fit: S.fit }); S.fair = await engine.fair.view(); S.setup = await engine.setup.done(); return S; }
+  async function load() { S.b = await engine.board(me(), { fit: S.fit }); S.fair = await engine.fair.view(); S.setup = await engine.setup.done(); S.pts = await engine.points.get(); return S; }
   const live = () => S.b;
 
   // ---- how a row reads (the mockup's status(), from the engine's own pill) ----
@@ -58,7 +63,8 @@ export function createModel({ engine, who, people, nameOf, today, kv, grocery = 
     if (r.confirm) return { confirm: 'duplicate', id, o };
     await load();
     const when = o.when === 'yesterday' ? ' marked done yesterday' : o.when === 'earlier' ? ' marked done earlier today' : ' done';
-    return { msg: r.chore.name + when + (o.note ? ', with your note' : ''), undo: undoer(() => engine.undo(r.entry.id)) };
+    const pts = S.pts && S.pts.on && r.entry.points ? ' · +' + r.entry.points + ' points' : '';
+    return { msg: r.chore.name + when + (o.note ? ', with your note' : '') + pts, undo: undoer(() => engine.undo(r.entry.id)), entryId: r.entry.id };
   }
   async function untick(id) {
     const e = doneEntry(id); if (!e) return null; const c = await engine.chore(id); await engine.undo(e.id); await load();
@@ -104,6 +110,6 @@ export function createModel({ engine, who, people, nameOf, today, kv, grocery = 
   const stepOn = (id, i) => !!(S.steps[id] && S.steps[id][i]);
   const toggleStep = (id, i) => { S.steps[id] = S.steps[id] || {}; S.steps[id][i] = !S.steps[id][i]; };
 
-  return { S, kv, schedule, load, live, name, real, others, idx, me, people, nameOf, today, sub, doneBy, doneTxt, mine, forPerson, doneRows, counts, rowOf, doneEntry, allList, done, untick, tick, later, laterDate, back, sup, issue, take, setFit, stepOn, toggleStep, suppliesOf, engine,
+  return { S, kv, schedule, blocks, identity, load, live, name, real, others, idx, me, people, nameOf, today, sub, doneBy, doneTxt, mine, forPerson, doneRows, counts, rowOf, doneEntry, allList, done, untick, tick, later, laterDate, back, sup, issue, take, setFit, stepOn, toggleStep, suppliesOf, engine,
     get b() { return S.b; }, get ui() { return S; } };
 }

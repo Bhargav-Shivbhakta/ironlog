@@ -26,6 +26,7 @@ export function editEntry(history, id, f) {
   const h = history.find((x) => x.id === id); if (!h) return null;
   const e = { ...h };
   if (f.date) e.date = f.date;
+  if ('at' in f && !e.kind) e.at = /^\d\d:\d\d$/.test(f.at || '') ? f.at : null;
   if ('notes' in f) e.notes = (f.notes || '').trim() || null;
   if (!e.kind && 'rating' in f) e.rating = f.rating || null;
   if (f.by && !e.kind) { e.doers = Array.isArray(f.by) ? f.by.slice() : [f.by]; e.by = e.doers.join(' & '); }
@@ -46,3 +47,12 @@ export function reassignFrom(chores, name, fallback) {
 export const buildExport = (chores, history, people, today) => ({ app: 'Household Chores', version: 4, exportedAt: today, chores, history, people });
 export const exportName = (today) => 'household-chores-backup-' + today + '.json';
 export const personCount = (history, name) => history.filter((h) => isCompletion(h) && byList(h).indexOf(name) !== -1).length;
+
+// completions per person per week, oldest first, for the consistency chart (CHR-090); weeks start Monday; a job done by two counts once for each
+export function weeklyCounts(history, people, today, weeks = 8) {
+  const mon = addDays(today, -((weekday(today) + 6) % 7)), out = [];
+  for (let w = weeks - 1; w >= 0; w--) { const from = addDays(mon, -7 * w), to = addDays(from, 6), counts = Object.fromEntries(people.map((p) => [p, 0]));
+    history.forEach((h) => { if (isCompletion(h) && h.date >= from && h.date <= to) byList(h).forEach((n) => { if (n in counts) counts[n]++; }); });
+    out.push({ from, to, counts, total: Object.values(counts).reduce((a, b) => a + b, 0) }); }
+  return out;
+}

@@ -19,6 +19,7 @@ Plain ES modules, no build. Data goes only through `data/store` (kinds `chores`,
 | `automations.js`, `engine-more.js` | the rule frame and the rules AUT-004/022/052/053/054, CHR-A01..A06 |
 | `history.js` | completion log filter, heat map, edit, export |
 | `insights.js` | cards C1 (is the load fair), C2 (what keeps slipping), C3 (home on top of things) for `engines/insights` |
+| `points.js`, `season.js`, `weather.js`, `helper.js`, `services.js`, `engine-ext.js` | points, rewards and leaderboard (off by default); seasonal chores and projects; weather-aware chores (rule CHR-A07); helper links; the client side of the outside services with a switch each, off until the server has the key; the store glue (`engine.points`, `season`, `weather`, `proof`, `helper`, `services`) |
 | `engine.js`, `engine-more.js`, `index.js` | `createChores({store, bus, today, hhmm, me, people, nameOf, kv, sync, deps})` |
 
 ## Tests

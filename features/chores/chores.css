@@ -60,7 +60,7 @@
 [data-app="chores"] .fld>label,[data-app="chores"] .fld>.fl{font-size:var(--type-footnote-size);font-weight:600;color:var(--color-ink-2);padding:0 4px}
 [data-app="chores"] .fld2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 [data-app="chores"] .empty-s{font-size:var(--type-subhead-size);color:var(--color-ink-2);padding:6px 2px}
-.cm-menu{position:fixed;z-index:43;min-width:232px;max-width:280px;border-radius:22px;padding:6px;background:var(--color-surface);box-shadow:0 0 0 1px var(--color-line),var(--shadow-3);display:grid;animation:cm-in .18s cubic-bezier(.2,.9,.3,1);transform-origin:top right}
+.cm-menu{max-height:calc(100dvh - 24px);overflow:auto;position:fixed;z-index:43;min-width:232px;max-width:280px;border-radius:22px;padding:6px;background:var(--color-surface);box-shadow:0 0 0 1px var(--color-line),var(--shadow-3);display:grid;animation:cm-in .18s cubic-bezier(.2,.9,.3,1);transform-origin:top right}
 .cm-menu button{appearance:none;border:0;background:transparent;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:14px;color:var(--color-ink);font:500 var(--type-callout-size)/1.3 var(--font-sans);text-align:start;cursor:pointer}
 .cm-menu button:hover{background:var(--color-fill)}
 .cm-menu button .icon{width:19px;height:19px;color:var(--color-ink-2);margin-inline-start:auto}

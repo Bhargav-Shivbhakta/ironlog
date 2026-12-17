@@ -8,7 +8,7 @@ import { createChores } from '../engine.js';
 export const tick = () => new Promise((r) => setTimeout(r, 0));
 export const settle = async () => { for (let i = 0; i < 5; i++) await tick(); };
 export const NAMES = { alex: 'Alex', sam: 'Sam' };
-export function setup({ uid = 'alex', server = createMemoryServer({ clock: () => 1000 }), today = '2026-12-14', hhmm = '09:40', deps = {}, kv = memoryKv(), strict = false } = {}) {
+export function setup({ uid = 'alex', server = createMemoryServer({ clock: () => 1000 }), today = '2026-12-14', hhmm = '09:40', deps = {}, kv = memoryKv(), strict = false, extra = {} } = {}) {
   const bus = createBus({ now: () => 1, strict }), backend = createMemoryBackend({ server, clock: () => 900 });
   let n = 0; const store = createStore({ backend, bus, ids: () => `id${uid}${++n}` });
   store.plug({ session: () => ({ uid, hid: 'h1' }), permit: () => false });
@@ -16,7 +16,7 @@ export function setup({ uid = 'alex', server = createMemoryServer({ clock: () =>
   store.watch('settings', [], () => {}, { owner: null });
   const events = []; for (const t of ['chore.done', 'chore.undone', 'chore.passed', 'chore.snoozed', 'automation.ran']) bus.on(t, (e) => events.push([e.type, e.data]));
   const state = { today, hhmm, ms: 5000 };
-  const chores = createChores({ store, bus, today: () => state.today, hhmm: () => state.hhmm, now: () => state.ms++, me: () => uid, people: () => ['alex', 'sam'], nameOf: (x) => NAMES[x] || x, kv, deps });
+  const chores = createChores({ store, bus, today: () => state.today, hhmm: () => state.hhmm, now: () => state.ms++, me: () => uid, people: () => ['alex', 'sam'], nameOf: (x) => NAMES[x] || x, kv, deps, ...extra });
   return { chores, store, bus, events, server, kv, state };
 }
 export const chore = (id, o = {}) => ({ name: id, freqType: 'daily', assignedTo: ['alex'], lastCompleted: null, notes: null, estimatedMinutes: 10, ...o });

@@ -1,0 +1,615 @@
+[
+ {
+  "name": "History: performance, consistency and the heat map (More, History)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|history\"]"
+   },
+   {
+    "expect": "Consistency"
+   },
+   {
+    "expect": "Activity"
+   },
+   {
+    "expect": "Best day"
+   }
+  ]
+ },
+ {
+  "name": "History: household pulse and room health (More, History)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|history\"]"
+   },
+   {
+    "expect": "Household pulse and room health"
+   }
+  ]
+ },
+ {
+  "name": "History: weeks of consistency (8 to 12)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|history\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hist.weeks|12\"]"
+   },
+   {
+    "expect": "12 weeks"
+   }
+  ]
+ },
+ {
+  "name": "History: the completion log (More, History, Log)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|history\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hist.tab|log\"]"
+   },
+   {
+    "expect": "Completion log"
+   },
+   {
+    "expect": "Everyone"
+   }
+  ]
+ },
+ {
+  "name": "History: search the log (More, History, Log, type)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|history\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hist.tab|log\"]"
+   },
+   {
+    "fill": [
+     "#hl-q",
+     "fridge"
+    ]
+   },
+   {
+    "expect": "Clean the fridge"
+   }
+  ]
+ },
+ {
+  "name": "History: search by a person's name",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|history\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hist.tab|log\"]"
+   },
+   {
+    "fill": [
+     "#hl-q",
+     "Sam"
+    ]
+   },
+   {
+    "expect": "Sam"
+   }
+  ]
+ },
+ {
+  "name": "History: filter by person (Sam)",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|history\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hist.tab|log\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hist.person|sam\"]"
+   },
+   {
+    "expect": "Completion log"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "History: filter by From and To dates",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|history\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hist.tab|log\"]"
+   },
+   {
+    "fill": [
+     "#hl-f",
+     "2026-12-01"
+    ]
+   },
+   {
+    "fill": [
+     "#hl-t",
+     "2026-12-10"
+    ]
+   },
+   {
+    "expect": "Completion log"
+   }
+  ]
+ },
+ {
+  "name": "History: edit a record (Log, pencil, change the note, Save)",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|history\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hist.tab|log\"]"
+   },
+   {
+    "click": ".c-page [data-act^=\"c.hist.edit|\"]"
+   },
+   {
+    "expect": "Edit this record"
+   },
+   {
+    "fill": [
+     "#he-n",
+     "Checked twice"
+    ]
+   },
+   {
+    "click": ".c-page [data-act=\"c.hist.esave\"]"
+   },
+   {
+    "expect": "Record saved"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "History: delete one record, then Undo",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|history\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hist.tab|log\"]"
+   },
+   {
+    "click": ".c-page [data-act^=\"c.hist.del|\"]"
+   },
+   {
+    "expect": "Record deleted"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "History: select several and delete them, then Undo",
+  "taps": 7,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|history\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hist.tab|log\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hist.select\"]"
+   },
+   {
+    "click": ".c-page [data-act^=\"c.hist.pick|\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hist.delsel\"]"
+   },
+   {
+    "expect": "deleted"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "People: who I am, the look, everyone in the home (More, tools, People)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|hub\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.page|people\"]"
+   },
+   {
+    "expect": "You are Alex"
+   },
+   {
+    "expect": "Follows the Hub"
+   },
+   {
+    "expect": "People in this home"
+   }
+  ]
+ },
+ {
+  "name": "People: hand over Sam's chores, then Undo",
+  "taps": 6,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|hub\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.page|people\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hand.pick|sam\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hand.go|sam~alex\"]"
+   },
+   {
+    "expect": "handed to"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "People: invite someone",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|hub\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.page|people\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.invite\"]"
+   },
+   {
+    "expect": "Invite code"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "Backup: save a copy (More, tools, Backup)",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|hub\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.page|backup\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.backup.save\"]"
+   },
+   {
+    "expect": "Backup saved"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "Backup: nothing to undo until a restore",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|hub\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.page|backup\"]"
+   },
+   {
+    "expect": "Nothing to undo"
+   }
+  ]
+ },
+ {
+  "name": "Points: switch on, see them, switch the leaderboard on",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|hub\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.page|points\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.pts.on|1\"]"
+   },
+   {
+    "expect": "Leaderboard"
+   },
+   {
+    "click": ".c-page [data-act=\"c.pts.board|1\"]"
+   },
+   {
+    "expect": "This week"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "Seasons: give a chore a season, then Undo",
+  "taps": 7,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|hub\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.page|season\"]"
+   },
+   {
+    "fill": [
+     "#ss\\.pick-q",
+     "fridge"
+    ]
+   },
+   {
+    "click": ".c-page [data-act=\"c.ss.pick|c1\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.ss.preset|summer\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.ss.save\"]"
+   },
+   {
+    "expect": "rests out of season"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "Seasons: add a project spread over weeks",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|hub\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.page|season\"]"
+   },
+   {
+    "fill": [
+     "#pj-n",
+     "Autumn clean-up"
+    ]
+   },
+   {
+    "fill": [
+     "#pj-j",
+     "Gutters"
+    ]
+   },
+   {
+    "fill": [
+     "#pj-f",
+     "2027-01-04"
+    ]
+   },
+   {
+    "fill": [
+     "#pj-t",
+     "2027-02-20"
+    ]
+   },
+   {
+    "expect": "1 job over"
+   },
+   {
+    "click": ".c-page [data-act=\"c.pj.add\"]"
+   },
+   {
+    "expect": "added over"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "Weather: Connections off, switch it on (More, tools, Connections)",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.page|hub\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.page|services\"]"
+   },
+   {
+    "expect": "Weather"
+   },
+   {
+    "click": ".c-page [data-act=\"c.svc.weather|1\"]"
+   },
+   {
+    "expect": "Switched on"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "Link to Schedule: open from the chore (tap it, Link to Schedule)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .rowbtn"
+   },
+   {
+    "click": ".sheet [data-act^=\"c.link.open|\"]"
+   },
+   {
+    "expect": "Blocks (tick every one that applies)"
+   },
+   {
+    "expect": "Tidy up"
+   }
+  ]
+ },
+ {
+  "name": "Link to Schedule: tick a block and save, then Undo",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .rowbtn"
+   },
+   {
+    "click": ".sheet [data-act^=\"c.link.open|\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.link.tog|Alex~b1\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.link.save\"]"
+   },
+   {
+    "expect": "Link saved"
+   },
+   {
+    "toast": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ],
+  "once": true
+ }
+]
