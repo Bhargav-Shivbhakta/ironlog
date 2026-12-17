@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build docs/features/home-map*.md: the home of every feature row in the new design.
-Sources: docs/features/*.md (rows), design-system/core-jobs(-2).md, today-parity-1/2.md,
+Sources: docs/features/*.md (rows), design-system/core-jobs(-2).md, today-parity-1/2.md, features/home-map-placements.md,
 architecture/14-app-mapping.md (section 14.2, encoded in OVERRIDES below), DECISIONS.md.
 Rule: where no source says where a row lives, it is UNHOMED (never guessed).
 Run: python3 tools/docs/build_home_map.py"""
@@ -124,6 +124,17 @@ setmany('PLG-040…059', 'Engine-only', "Goals' goal.proof slot filled by domain
 for i, r in rows.items():
     if r['pre'] == 'HUB' and r['sec'].startswith('Phone home screen'):
         put(i, 'Retired', 'Fake iPhone home screen retired (DECISIONS: Today direction 2026-12-14); 14.2 still wants moved-to per row', 'DECISIONS.md')
+# feature placements (product designer, 2026-12-17): homes for the UNHOMED rows outside HUB and INT.
+# Read before 17 §5 so the automation map still wins for the rows it lists.
+PL = 'features/home-map-placements'
+sec = False
+for line in open(f'{D}/features/home-map-placements.md', encoding='utf-8'):
+    if line.startswith('## '): sec = line.startswith('## Placements')
+    if not sec or not re.match(r'\| [A-Z]+-\d+ \|', line): continue
+    c = cells(line)
+    if len(c) >= 7 and c[2] in HOMES:
+        w = c[3] + (f' [taps {c[4]}]' if c[4] not in ('-', '') else '') + (f' [CEO? {c[6]}]' if c[6] else '')
+        put(c[0], c[2], w, PL, True)
 # architecture 17 (automation map, T-015): its "Homes for the home map" table places INT and HUB rows
 # (automations, engine behaviour or a screen) and applies the CEO decisions of 2026-12-16. Listed rows win.
 AUT = 'architecture/17-automations-2 §5'
@@ -159,7 +170,7 @@ tot = collections.Counter(h[0] for h in home.values())
 L = ['# Feature home map: totals', '', HDR,
  'Where each of the 1,226 feature rows lives in the new design (rule P-1: never lose a feature). "Where" is taken from '
  '[core-jobs](../design-system/core-jobs.md) / [-2](../design-system/core-jobs-2.md), the [Today parity tables](../design-system/today-parity-1.md), '
- '[architecture 14.2](../architecture/14-app-mapping.md) and the [automation map 17 §5](../architecture/17-automations-2.md). Anything those pages do not place is UNHOMED, not guessed. '
+ '[architecture 14.2](../architecture/14-app-mapping.md), the [placements table](home-map-placements.md) and the [automation map 17 §5](../architecture/17-automations-2.md). Anything those pages do not place is UNHOMED, not guessed. '
  '"[mockup: Yes/Missing/Sheet designed]" is the core-jobs mark, i.e. whether the design is drawn yet.', '',
  '## Files', '']
 for name, pres in OUT: L.append(f'- [home-map-{name}.md](home-map-{name}.md): {", ".join(pres)}')
@@ -174,7 +185,8 @@ L += ['', '## Notes', '',
  '- Core-jobs cites a few ids that look mistyped (e.g. "TRN-049 (WID)"); those are ignored, not mapped.',
  '- Retired = rows DECISIONS.md retires: the fake iPhone home screen (2026-12-14) and, through 17 §5, the Classic look switch and phone-home settings. Parity-table "Retired" proposals without a DECISIONS entry are UNHOMED here.',
  '- Automation = the row is carried by an automation in the catalogue (architecture/17-automations-2.md), shown in Settings > Automations.',
- '- Checklists (CHK): DECISIONS.md says "to be retired", Notes replaced it; no explicit removal of its features, so unmapped rows are UNHOMED.', '']
+ '- Checklists (CHK): retired by the CEO (DECISIONS 2026-12-16); its jobs live in Notes and lists, placed row by row in home-map-placements.md.',
+ '- Placements rows carry their tap count from Today and any open CEO question ("[CEO? ...]").', '']
 def listing(h):
     R = [f'# Feature home map: all {h} rows', '', HDR]
     for p in FILES:

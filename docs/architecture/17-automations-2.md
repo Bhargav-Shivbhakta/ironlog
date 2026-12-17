@@ -30,7 +30,7 @@ ticks the items; the no-op stop (G-2) ends it after one step.
 | ID | Automation | When | If | Then | Engines · kinds | Shown | Undo | Default | Plan | Covers |
 |---|---|---|---|---|---|---|---|---|---|---|
 | AUT-010 | Bill due → "Pay …" task + reminder (parity `bills`) | *`bill.due`* (device; `dailyPlan` when closed) | Unpaid; due within N days (3); reminder time (09:00) | `tasks.add` with amount and category; reminder; ticks itself on `bill.paid` | Money, Tasks, Reminders | Task tag "from Budget" | Delete the task | Do | R | INT-057, HUB-063, HUB-065 |
-| AUT-011 | Bill task ticked → paid in Budget, expense logged (parity `billpay`) | `task.done` (bill task) | Bill still unpaid | `bills.pay` + `tx.add` as one action | Tasks, Money | Toast with the amount | Undo: unpay + remove expense | Do (you two); Ask for new users (Q-3) | R | INT-011, HUB-063 |
+| AUT-011 | Bill task ticked → paid in Budget, expense logged (parity `billpay`) | `task.done` (bill task) | Bill still unpaid; your own bill or a household bill (never the partner's personal bill, AU-6) | `bills.pay` + `tx.add` as one action | Tasks, Money | Toast with the amount | Undo: unpay + remove expense | Do (you two); Ask for new users (Q-3) | R | INT-011, HUB-063 |
 | AUT-012 | Grocery trip → task with items left, by store (parity `grocery`) | Time: N days (1) before the trip, at 18:00 | Trip has open lines | Task with items grouped by store; ticks itself on `shop.weekCompleted` | Shopping, Tasks, Reminders | Task tag "from Grocery" | Delete the task | Do | R | HUB-063 |
 | AUT-013 | Birthdays and anniversaries (parity `birthdays`) | *`occasion.upcoming`* | Close circle: gift task N days (7) ahead; everyone: night-before reminder (21:00), wish task on the day | Tasks + reminders | Agenda (occasions), Tasks, Reminders | Task tag "from Calendar" | Delete | Do | R | HUB-063 |
 | AUT-014 | Meal reminders (parity `mealrem`) | Time: N min (15) before each planned meal; nudge after N min (45) | Today only; meal not eaten or skipped | Reminder; stops on `meal.logged` / `meal.skipped` | Nutrition, Reminders | Push / in-app alert | Snooze or switch off | Do | R | HUB-063 |
@@ -53,7 +53,7 @@ ticks the items; the no-op stop (G-2) ends it after one step.
 | AUT-032 | Running low → one "Restock" task (parity `restock`) | `stock.low` | Low or finished pantry items | One task listing them | Inventory, Tasks | Task tag "from Pantry" | Delete | Do (you two); Off for new users if AUT-031 on (Q-4) | R | HUB-063 |
 | AUT-033 | The meal plan builds the Grocery list | *`mealPlan.changed`*; time: 2 days before the trip | Ingredients − stock − already listed (`diet.groceryFromPlan`, pure rules) | Proposal of lines, grouped by store | Nutrition, Inventory, Shopping | Grocery: "From your meal plan: 12 items · Review" | Remove the added lines | Ask | R | INT-027, INT-030 |
 | AUT-034 | AI meal plan that uses the pantry and fits the budget | Person asks, or weekly (setting) | Paid Diet; AI cap left | `diet.mealPlan` proposal | AI, Nutrition, Inventory | Review sheet | Not applied until accepted | Off | AI | — (new) |
-| AUT-035 | Bought groceries go into stock (pantry and skin) | `shop.lineBought`, `shop.weekCompleted` | Product tracked (per product "Track stock") | `inventory.move(+qty, 'bought')`; a skin refill resets that product to full | Shopping, Inventory, Skin | Trip summary: "Put away 14 items, 1 skin refill" | Untick bought reverses; Undo the trip | Do | R | INT-028, INT-054, INT-055, INT-056 |
+| AUT-035 | Bought groceries go into stock (pantry and skin) | `shop.lineBought`, `shop.weekCompleted` | Product tracked (per product "Track stock") | `inventory.move(+qty, 'bought')`; a skin refill resets that product to full (your own products only; a partner's product gets an inbox note, AU-6) | Shopping, Inventory, Skin | Trip summary: "Put away 14 items, 1 skin refill" | Untick bought reverses; Undo the trip | Do | R | INT-028, INT-054, INT-055, INT-056 |
 | AUT-036 | Finishing a trip logs spending in Budget (parity `tripexp`) | `shop.weekCompleted` | Trips finished after turning on; scope setting (shared, split half / mine) | `tx.add` with category Groceries | Shopping, Money | Toast with the amount; Budget row "from Grocery" | Undo removes the expense | Do (you two); Ask for new users (Q-3) | R | HUB-063 |
 | AUT-037 | Skin product low → Grocery | `skin.productLow` (≤ 15 %) | Not on the list already | Proposal: `skin.sendToGrocery` | Skin, Shopping | Skin widget: "Cleanser low · Add to Grocery" | Remove the line | Ask | R | INT-014, INT-053 |
 | AUT-038 | Skin product low reminder (parity `skinstock`) | `skin.productLow` | Remind time (09:00) | Reminder | Skin, Reminders | Push | Snooze | Do | R | HUB-063 |
@@ -71,7 +71,7 @@ ticks the items; the no-op stop (G-2) ends it after one step.
 | AUT-051 | AI reschedule across the week | Person asks after a missed block | Paid Schedule; cap left | `schedule.reschedule` proposal | AI, Routines, Agenda | Review sheet with reasons | Not applied until accepted | Off | AI | — (new) |
 | AUT-052 | Chores fitted into free time | `time.dayChanged` (morning), `chore.passed`, `chore.snoozed` | Due today, no block, length known (15 min default), free slot in waking hours | Proposal: a time for each; accepted → `plannedAt`, shown in Schedule | Chores, Agenda | Today: "Fit 3 chores into free time · Review" | Remove the times | Ask | R | — (new) |
 | AUT-053 | "Can't do it" → reschedule or pass | *`chore.cantDo`*, *`task.cantDo`* | — | Three ready choices, best first: next free slot; pass to partner (inbox request they accept); skip this time | Chores, Tasks, Agenda, Sharing | Chore or task sheet | Toast Undo; partner can decline | Ask | R | — (new) |
-| AUT-054 | Chores rotate fairly between the two people | `chore.done`, `chore.passed`, weekly | Rotation on; "fair" household setting | Next turn to the person with less effort-weighted load over 4 weeks (ties alternate; a pass counts for the passer) | Chores · `settings/chores` (H) | "Next: Sam (fair share)"; weekly line in Chores | "Swap turn" | Turns: Do (as today); fair: Off (Q-5) | R | — (new) |
+| AUT-054 | Chores rotate fairly between the two people | `chore.done`, `chore.passed`, weekly | Rotation on; "fair" household setting | Next turn to the person with less effort-weighted load over 4 weeks (ties alternate; a pass counts for the passer) | Chores · `settings/chores` (H) | "Next: Sam (fair share)"; weekly line in Chores | "Swap turn" | Turns: Do (as today); fair: Off until one person turns it on and both agree (Q-5, answered) | R | — (new) |
 
 ## 4b. Notifications, catch-up and later triggers
 
@@ -99,7 +99,7 @@ or screen that uses them is already homed by its own WID or app row.
 | INT-011 | Automation | AUT-011 bill task → paid; widget Pay/Unpay through Money API |
 | INT-012, INT-026, INT-033, INT-058 | Automation | AUT-044 Pledge ticks from linked habits (Goals, Tick, goal.proof) |
 | INT-014, INT-053 | Automation | AUT-037 skin product low → Grocery; skin.sendToGrocery |
-| INT-020 | Engine-only | AI door uses the account's own key server-side (CEO account only, DECISIONS 2026-12-16; 17.10) |
+| INT-020 | Engine-only | AI door uses the person's own key server-side when one is saved (CEO now; any user, DECISIONS 2026-12-16 Automation answers; 17.10 B) |
 | INT-004, INT-021, INT-024 | Automation | AUT-040 workout day targets; Diet/Training read through Nutrition and Body APIs |
 | INT-022 | Engine-only | Training's Diet tab saves meal order through the Nutrition API |
 | INT-005, INT-025, INT-062 | Automation | AUT-001 workout logged → Gym block (Settings > Automations) |
@@ -152,8 +152,11 @@ or screen that uses them is already homed by its own WID or app row.
 | HUB-102 | Engine-only | Weather engine (Open-Meteo), AI door (Claude); GitHub app list retired (DECISIONS 2026-12-16) |
 | HUB-103 | Engine-only | Training templates; the CEO's own plan becomes his data (A-12) |
 | WID-014 | Retired | Laptop New look / Classic switch retired (DECISIONS 2026-12-16) |
-| DIET-107 | App | Settings > AI: own key saved server-side, CEO account only (DECISIONS 2026-12-16; 17.10) |
+| DIET-107 | App | Settings > AI: own Claude key saved server-side, with error messages and fallback (any user, DECISIONS 2026-12-16; 17.10 B) |
 | HUB-052, HUB-054, HUB-055, HUB-056, HUB-058 | UNHOMED | Appearance row waiting for the CEO (17 Q-7): proposed retire (glass, wallpaper) or keep (mode) |
+
+The other 10 INT rows (INT-002, 003, 015, 018, 019, 023, 059, 061, 065, 066) are homed by architecture 14.2 in the
+builder (Body, Tick, Timers, UI, Sync, Command engines; INT-059 Settings > Appearance). Every INT row is homed once.
 
 Still UNHOMED on purpose (CEO question Q-7): HUB-052 (light/night/auto), HUB-054, 055, 056 (glass colours, opacity
 and blur, reset), HUB-058 (wallpapers).

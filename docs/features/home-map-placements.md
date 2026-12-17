@@ -201,7 +201,7 @@ Not tested or decided: these are proposals; no mockups were drawn (P-2). Rows ma
 | GRO-190 | Diet pantry: "running low" popup adds items to this week's list | Widget | Diet L: Running low line with Add | 1 | Core job 19 |  |
 | GRO-191 | Skin sends items to the Grocery list, syncs refills | Widget | Skin L: basket button when low | 1 | Core job 15 |  |
 | GRO-192 | Hub Grocery widget lists and ticks items | Widget | Grocery widget itself | 1 | This is the widget |  |
-| GRO-193 | Schedule auto "Grocery run" block links here | Engine-only | Automations (Do rule); switch in Schedule app | - | Setup is SCH-100 |  |
+| GRO-193 | Schedule auto "Grocery run" block links here | Engine-only | Automations Show rule AUT-020 (trip block); switch in Settings > Automations | - | Setup is SCH-100 |  |
 | BUD-010 | Back to the Hub | Engine-only | UI shell: back | - | Router |  |
 | BUD-011 | Eleven tabs (Today to Tax calculator) | App | Budget app navigation; Today and Bills and Shared are widget panels | 3 | Setup and review screens |  |
 | BUD-014 | Money formatting and month labels | Engine-only | Locale: currency and date formats | - | Shared formatting |  |

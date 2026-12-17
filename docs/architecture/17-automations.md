@@ -126,7 +126,7 @@ many people is a signal to change its default.
 | `automations` (U) | Automations | One doc per person: `{master, pausedUntil, rules: {id: {mode, params}}, ledger: {...}}` | Today's `hub-profiles/{P}/data/linkState` converts into it (`enabled` → master, `rules` → modes, `off` → ledger) |
 | `automationRuns` (U) | Automations | `{runId, ruleId, at, refs[], note, undone}` | Recent activity; TTL 30 days. Never shared; the partner sees household changes through History, stamped `via` |
 | `proposals` (U) | Automations | `{id, ruleId, plan, expiresAt, state}` | Ask mode; also written by the server's `dailyPlan` (not shareable data, so F8 holds); TTL 7 days |
-| Household rule settings | Chores | `settings/chores.rotation` (H) | Fair rotation is a household choice: either person can change it, the other is told |
+| Household rule settings | Chores | `settings/chores.rotation` (H) | Fair rotation is a household choice: either person can propose it (an inbox request), it starts only when **both agree** (Q-5); either can switch it back to turns |
 
 ## 17.8 Requests to other owners (not edited here)
 
@@ -165,14 +165,15 @@ Engine APIs:
 
 | # | Question | Recommendation |
 |---|---|---|
-| Q-1 | **Bring your own AI** (see 17.10): offer users their own Claude API key, the Claude connector, both, or neither? | Keep your key server-side on your account now. Add the **Claude connector** after the core apps ship; offer **own API key** only to paid users, as "higher AI limits", not as a way to get AI without buying the app |
+| Q-1 | **Bring your own AI** (see 17.10): offer users their own Claude API key, the Claude connector, both, or neither? | **Answered (CEO, 2026-12-16):** users can enter their own Claude API key (encrypted, server-side only), with a clear message for every error (invalid key, out of credit, rate-limited, model unavailable); when their key's limits run out the app keeps working without AI, or offers our AI subscription. Option B in 17.10 is now in scope. Still open: does a user's key give AI in apps they have not bought (Q-9)? Connector (C) stays a later option |
 | Q-2 | Default mode for **new** rules that move time or add many items (missed block, chores into free time, meal plan → list) | Ask me. After 2 weeks of always accepting, offer "Do this automatically from now on?" once |
-| Q-3 | Money rules (bill task → paid, trip → spending) are **on** today. Keep Do for you two, Ask for new users? | Yes |
+| Q-3 | Money rules (bill task → paid, trip → spending) are **on** today. Keep Do for you two, Ask for new users? | **Answered (CEO, 2026-12-16): yes**, automatic for the two of you, ask first for new users (AUT-011, AUT-036) |
 | Q-4 | Low stock: keep today's single "Restock" task **and** the new "add to this week's Grocery list", or let the list replace the task? | Replace for new users (one place to look); you two keep both until you switch one off |
-| Q-5 | Fair chore rotation (by effort over 4 weeks) instead of strict turns: on for the household? Both must agree? | Offer it; either person can turn it on, the other is told and can undo |
+| Q-5 | Fair chore rotation (by effort over 4 weeks) instead of strict turns: on for the household? Both must agree? | **Answered (CEO, 2026-12-16):** either person can turn it on, and **both must agree** before it starts (AUT-054, 17.7) |
 | Q-6 | Lock-screen Done/Snooze needs a small server exception (a person's own tap may write one tick). OK? | Yes, limited to Done and Snooze |
-| Q-7 | Appearance rows still unplaced: light/night/auto mode, glass colours, opacity and blur, reset glass, wallpapers (HUB-052, 054…056, 058) | Retire glass and wallpaper controls (the three themes replace them); keep mode only if a night variant of the themes is wanted |
+| Q-7 | Appearance rows still unplaced: light/night/auto mode, glass colours, opacity and blur, reset glass, wallpapers (HUB-052, 054…056, 058) | Retire glass and wallpaper controls (the three themes replace them); keep mode only if a night variant of the themes is wanted. **Pending:** the CEO asked what exists now (2026-12-16) |
 | Q-8 | Siri and location triggers through iOS Shortcuts (we store no location): a later phase after launch? | Yes, later; build the `/do` deep links with the core so they are ready |
+| Q-9 | With their own API key, does a user get AI in apps they have not bought? | No: a key raises limits in owned apps only, so per-app pricing holds; Today-only users get the "offer our subscription" path |
 
 ## 17.10 Bring your own AI: recommendation
 
@@ -182,12 +183,12 @@ calls Claude (Haiku) with the project's key, capped per paid app.
 | Option | How it works | Security | Cost to us | Pricing |
 |---|---|---|---|---|
 | **A. CEO's own key** | Saved once through a callable `aiKeySave`, encrypted with Cloud KMS into a server-only doc (`secrets/{uid}`, rules deny every client read). The AI door uses it for his account | The browser never stores or receives the key; the screen shows only "saved, ending …a1b2" and Remove. Logs never hold it (F6) | None for his AI use | Not a product feature; an account flag |
-| **B. User's own Claude API key** | Same path as A for any paid user. Same fixed tasks, plan check, privacy filter and health limits; caps become "fair use" instead of our monthly cap | Same as A, plus a test call on save, rate limits per key, delete on account deletion, and a clear note that their data goes to Anthropic under their own API terms | Function time only; their tokens are billed to them | Keep app prices the same and raise AI limits; do **not** let a key unlock AI in apps not bought (it would undercut per-app pricing and every paid app already includes AI) |
+| **B. User's own Claude API key** | Same path as A for any user (CEO, 2026-12-16). Same fixed tasks, plan check, privacy filter and health limits; caps become "fair use" instead of our monthly cap. Every error has a clear message: invalid key (test call on save), out of credit, rate-limited, model unavailable. When the key fails or runs out, AI features fall back to no AI (plain rules; the app keeps working) and offer our AI subscription | Same as A, plus a test call on save, rate limits per key, delete on account deletion, and a clear note that their data goes to Anthropic under their own API terms | Function time only; their tokens are billed to them | Keep app prices the same and raise AI limits; do **not** let a key unlock AI in apps not bought (it would undercut per-app pricing and every paid app already includes AI) |
 | **C. Claude connector** | Home Hub runs a remote MCP server; the person adds it in Claude with OAuth and talks to Home Hub from the Claude apps on their own subscription | OAuth with scopes per kind; every call checks share levels and runs the same engine rules on the server; writes need a new F8 exception ("acting on your behalf through the connector"); start read-mostly plus a few safe adds (task, water, grocery item, tick) | Small: function calls and reads; no AI tokens on our side | A feature of paid apps (it reads and writes their data); Today-only users get read-only Today |
 
-**Recommendation:** A now (with the AI door build). C as the first "bring your own AI" option after the core apps
-ship: it needs no key handling at all, puts voice and free-form requests on the user's own Claude plan, and fits "the
-app does the work". B later and only if paid users ask for higher limits. Model cost is small either way: Haiku 5.5
+**Decided (CEO, 2026-12-16):** A and **B** (own Claude API key for users, full error handling, fallback to no AI or
+our subscription), built with the AI door. C (connector) stays a later option: it needs no key handling, puts voice
+and free-form requests on the user's own Claude plan, and fits "the app does the work". Model cost is small either way: Haiku 5.5
 lists **$0.10 input / $0.50 output per million tokens** (prompts up to 100k), so our own AI cost per paid user stays
 cents a month at page 10's caps; BYO does not change prices much, it mainly helps heavy users.
 
