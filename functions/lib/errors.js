@@ -1,0 +1,67 @@
+'use strict';
+// Every failure the client can see is one code from this table. The client shows its own text for the code (`server.<code>`
+// in locales); the server never sends prose. `grpc` is the callable status, `http` the status for HTTP endpoints.
+// retry: true = the client may retry later; fallback: what the app should do instead ('rules' = use the on-device rules version).
+const TABLE = {
+  // core
+  'auth.required': { grpc: 'unauthenticated', http: 401 },
+  'auth.emailUnverified': { grpc: 'failed-precondition', http: 403 },
+  'auth.revoked': { grpc: 'unauthenticated', http: 401 },
+  'auth.recentLogin': { grpc: 'failed-precondition', http: 403 },
+  'appcheck.required': { grpc: 'unauthenticated', http: 401 },
+  'entitlement.required': { grpc: 'permission-denied', http: 403 },
+  'feature.off': { grpc: 'unavailable', http: 503, fallback: 'rules' },
+  'quota.exceeded': { grpc: 'resource-exhausted', http: 429, retry: true },
+  'rate.limited': { grpc: 'resource-exhausted', http: 429, retry: true },
+  'call.inFlight': { grpc: 'aborted', http: 409, retry: true },
+  'input.invalid': { grpc: 'invalid-argument', http: 400 },
+  'input.tooLarge': { grpc: 'invalid-argument', http: 413 },
+  'not.found': { grpc: 'not-found', http: 404 },
+  'blocked': { grpc: 'permission-denied', http: 403 },
+  'server.error': { grpc: 'internal', http: 500, retry: true },
+  // ai
+  'ai.capped': { grpc: 'resource-exhausted', http: 429, fallback: 'rules' },
+  'ai.unavailable': { grpc: 'unavailable', http: 503, retry: true, fallback: 'rules' },
+  'ai.busy': { grpc: 'unavailable', http: 503, retry: true, fallback: 'rules' },
+  'ai.badOutput': { grpc: 'internal', http: 502, fallback: 'rules' },
+  'ai.safePath': { grpc: 'ok', http: 200, fallback: 'rules' },
+  'ai.keyInvalid': { grpc: 'failed-precondition', http: 400, fallback: 'rules' },
+  'ai.keyNoAccess': { grpc: 'failed-precondition', http: 400, fallback: 'rules' },
+  'ai.outOfCredit': { grpc: 'failed-precondition', http: 402, fallback: 'rules' },
+  'ai.rateLimited': { grpc: 'resource-exhausted', http: 429, retry: true, fallback: 'rules' },
+  'ai.modelUnavailable': { grpc: 'unavailable', http: 503, fallback: 'rules' },
+  'ai.tooLarge': { grpc: 'invalid-argument', http: 413 },
+  'ai.consentRequired': { grpc: 'failed-precondition', http: 403 },
+  'ai.noOwnKey': { grpc: 'failed-precondition', http: 400 },
+  // billing
+  'billing.badSignature': { grpc: 'unauthenticated', http: 401 },
+  'billing.stale': { grpc: 'unauthenticated', http: 401 },
+  'billing.unknownLink': { grpc: 'not-found', http: 202 },
+  'billing.providerDown': { grpc: 'unavailable', http: 503, retry: true },
+  'billing.alreadyUsed': { grpc: 'already-exists', http: 409 },
+  // adapters (generic; each adapter prefixes: bank., health., food., receipt., maps., weather.)
+  '*.off': { grpc: 'unavailable', http: 503 },
+  '*.badKey': { grpc: 'internal', http: 502 },
+  '*.outOfCredit': { grpc: 'unavailable', http: 503 },
+  '*.rateLimited': { grpc: 'resource-exhausted', http: 429, retry: true },
+  '*.down': { grpc: 'unavailable', http: 503, retry: true },
+  '*.malformed': { grpc: 'internal', http: 502 },
+  '*.reauth': { grpc: 'failed-precondition', http: 409 },
+  '*.notReady': { grpc: 'unavailable', http: 503, retry: true },
+  '*.noRoute': { grpc: 'not-found', http: 404 },
+  '*.notFound': { grpc: 'not-found', http: 404 },
+  '*.badRequest': { grpc: 'invalid-argument', http: 400 },
+};
+class AppError extends Error {
+  constructor(code, extra = {}) {
+    super(code);
+    this.code = code; this.extra = extra;
+    const row = TABLE[code] || TABLE[`*.${code.split('.').slice(1).join('.')}`] || TABLE['server.error'];
+    this.grpc = row.grpc; this.http = row.http; this.retry = !!row.retry; this.fallback = row.fallback || null;
+    this.retryAfterSec = extra.retryAfterSec || null;
+  }
+  toJSON() { return { code: this.code, retry: this.retry, fallback: this.fallback, retryAfterSec: this.retryAfterSec }; }
+}
+const fail = (code, extra) => { throw new AppError(code, extra); };
+const isApp = (e) => e instanceof AppError;
+module.exports = { AppError, fail, isApp, TABLE };

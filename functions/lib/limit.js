@@ -1,0 +1,56 @@
+'use strict';
+const { fail } = require('./errors');
+// Per-person counters in limits/{uid} (admin only), changed in a transaction:
+//   rate:  a fixed window per function group (docs/architecture/08-server.md 8.4)
+//   quota: day and month counters per key (AI calls and cost units; mirrored to account/usage so the app can show "12 of 20 left")
+const dayKey = (ms) => new Date(ms).toISOString().slice(0, 10);
+const monthKey = (ms) => new Date(ms).toISOString().slice(0, 7);
+
+async function hit(ctx, uid, group, { limit, windowSec } = ctx.plans.LIMITS[group]) {
+  const ref = ctx.db.doc(`limits/${uid}`);
+  const now = ctx.now();
+  const res = await ctx.db.runTransaction(async (tx) => {
+    const s = await tx.get(ref); const d = s.exists ? s.data() : {};
+    const w = (d.rate && d.rate[group]) || { start: 0, count: 0 };
+    const fresh = now - w.start >= windowSec * 1000;
+    const nw = fresh ? { start: now, count: 1 } : { start: w.start, count: w.count + 1 };
+    if (nw.count > limit) return { ok: false, retryAfterSec: Math.ceil((w.start + windowSec * 1000 - now) / 1000) };
+    tx.set(ref, { rate: { [group]: nw } }, { merge: true });
+    return { ok: true };
+  });
+  if (!res.ok) fail('rate.limited', { retryAfterSec: res.retryAfterSec });
+}
+
+// Reserve `units` from a quota, or fail with quota.exceeded. cost is added later by addCost (real token counts).
+async function reserve(ctx, uid, key, units, caps) {
+  const ref = ctx.db.doc(`limits/${uid}`); const now = ctx.now(); const dk = dayKey(now); const mk = monthKey(now);
+  return ctx.db.runTransaction(async (tx) => {
+    const s = await tx.get(ref); const d = s.exists ? s.data() : {};
+    const q = (d.quota && d.quota[key]) || {};
+    const day = q.day === dk ? q.dayUsed || 0 : 0; const mon = q.month === mk ? q.monthUsed || 0 : 0; const cost = q.month === mk ? q.monthCostMicro || 0 : 0;
+    if (day + units > caps.day || mon + units > caps.month || cost >= caps.costMicroMonth) return { ok: false, day, mon, cost };
+    const nq = { day: dk, dayUsed: day + units, month: mk, monthUsed: mon + units, monthCostMicro: cost };
+    tx.set(ref, { quota: { [key]: nq } }, { merge: true });
+    return { ok: true, left: { day: caps.day - nq.dayUsed, month: caps.month - nq.monthUsed } };
+  });
+}
+async function release(ctx, uid, key, units) { // give units back when the call produced nothing (provider error): the person is not charged
+  const ref = ctx.db.doc(`limits/${uid}`);
+  await ctx.db.runTransaction(async (tx) => {
+    const s = await tx.get(ref); if (!s.exists) return; const q = (s.data().quota || {})[key]; if (!q) return;
+    tx.set(ref, { quota: { [key]: { ...q, dayUsed: Math.max(0, (q.dayUsed || 0) - units), monthUsed: Math.max(0, (q.monthUsed || 0) - units) } } }, { merge: true });
+  });
+}
+async function addCost(ctx, uid, key, micro) {
+  const ref = ctx.db.doc(`limits/${uid}`);
+  await ctx.db.runTransaction(async (tx) => {
+    const s = await tx.get(ref); const q = ((s.exists ? s.data() : {}).quota || {})[key]; if (!q) return;
+    tx.set(ref, { quota: { [key]: { ...q, monthCostMicro: (q.monthCostMicro || 0) + micro } } }, { merge: true });
+  });
+}
+async function usage(ctx, uid, key, caps) {
+  const s = await ctx.db.doc(`limits/${uid}`).get(); const q = (s.exists && (s.data().quota || {})[key]) || {}; const now = ctx.now();
+  const day = q.day === dayKey(now) ? q.dayUsed || 0 : 0; const mon = q.month === monthKey(now) ? q.monthUsed || 0 : 0;
+  return { leftToday: Math.max(0, caps.day - day), leftMonth: Math.max(0, caps.month - mon) };
+}
+module.exports = { hit, reserve, release, addCost, usage, dayKey, monthKey };

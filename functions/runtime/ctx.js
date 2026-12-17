@@ -1,0 +1,57 @@
+'use strict';
+// Production wiring: binds firebase-admin, Secret Manager (via defineSecret values), Cloud Tasks, FCM auth, Storage and OIDC to
+// the ports every module expects (lib/context.js). Only this folder and index.js import firebase-*; it cannot run in the unit tests
+// (no emulator here) and is NOT tested live. Secrets: a value of "" or "off" counts as not set, so an adapter whose key does not
+// exist yet stays off while the function still deploys.
+const { makeContext } = require('../lib/context');
+const { makeLogger } = require('../lib/log');
+const { AppError } = require('../lib/errors');
+
+let admin = null;
+function sdk() {
+  if (admin) return admin;
+  const app = require('firebase-admin/app'); if (!app.getApps().length) app.initializeApp();
+  admin = { app, fs: require('firebase-admin/firestore'), auth: require('firebase-admin/auth'), fn: require('firebase-admin/functions'), st: require('firebase-admin/storage') };
+  return admin;
+}
+const camel = (q) => q.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());      // 'reminders-03' -> 'reminders03', 'bank-sync' -> 'bankSync'
+const authClients = new Map();
+async function googleToken(scope) {
+  const { GoogleAuth } = require('google-auth-library');
+  if (!authClients.has(scope)) authClients.set(scope, new GoogleAuth({ scopes: [scope] }));
+  return authClients.get(scope).getAccessToken();
+}
+const oidcClient = () => new (require('google-auth-library').OAuth2Client)();
+
+function build({ secrets = {}, region } = {}) {
+  const s = sdk(); const db = s.fs.getFirestore(); db.settings({ ignoreUndefinedProperties: true });
+  const secret = (name) => { const h = secrets[name]; let v; try { v = h && typeof h.value === 'function' ? h.value() : undefined; } catch (_) { v = undefined; } return !v || v === 'off' ? undefined : v; };
+  const bucket = () => s.st.getStorage().bucket();
+  return makeContext({
+    db, secret, log: makeLogger(),
+    flags: async () => { const d = await db.doc('config/flags').get(); return d.exists ? d.data() : {}; },
+    ts: (ms) => s.fs.Timestamp.fromMillis(ms), fieldDelete: s.fs.FieldValue.delete(),
+    auth: {
+      setClaims: (uid, claims) => s.auth.getAuth().setCustomUserClaims(uid, claims),
+      revokedAfter: async (uid) => { const u = await s.auth.getAuth().getUser(uid); return u.tokensValidAfterTime ? Date.parse(u.tokensValidAfterTime) : 0; },
+      deleteUser: async (uid) => { try { await s.auth.getAuth().deleteUser(uid); } catch (e) { if (!(e && e.code === 'auth/user-not-found')) throw e; } },
+    },
+    tasks: { enqueue: async ({ name, queue, atMs, data }) => {
+      try { await s.fn.getFunctions().taskQueue(`locations/${region}/functions/${camel(queue)}`).enqueue(data, { id: name, scheduleTime: new Date(atMs) }); }
+      catch (e) { if (e && (e.code === 'functions/task-already-exists' || /ALREADY_EXISTS/.test(String(e.message)))) { const x = new Error('ALREADY_EXISTS'); x.code = 6; throw x; } throw e; }
+    } },
+    storage: {
+      put: (path, body, type) => bucket().file(path).save(body, { contentType: type, resumable: false }),
+      signedUrl: async (path, ttlSec) => (await bucket().file(path).getSignedUrl({ action: 'read', expires: Date.now() + ttlSec * 1000 }))[0],
+      deletePrefix: (prefix) => bucket().deleteFiles({ prefix, force: true }),
+      list: async (prefix) => (await bucket().getFiles({ prefix }))[0].map((f) => f.name),
+    },
+    mail: { send: async () => { throw new AppError('server.error'); } },   // no mail provider chosen yet: runExport records mailed:false and keeps the in-app link
+    googleToken,
+    oidc: { verify: async (header, { audience, email }) => {
+      const m = /^Bearer (.+)$/.exec(String(header || '')); if (!m) return null;
+      try { const t = await oidcClient().verifyIdToken({ idToken: m[1], audience }); const p = t.getPayload(); return p && p.email_verified && (!email || p.email === email) ? p : null; } catch (_) { return null; }
+    } },
+  });
+}
+module.exports = { build, camel };

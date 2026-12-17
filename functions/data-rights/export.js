@@ -1,0 +1,57 @@
+'use strict';
+// Data export (GDPR access/portability; docs/architecture/08-server.md data-rights row).
+// requestExport (callable, 2 per week) -> job doc + task -> runExport (task): walks the whole users/{uid} tree, writes ONE JSON
+// file to private storage, signs a 7-day link, sends it through ctx.mail (the mail port resolves the address; no address is read,
+// logged or stored here). Images are not copied into the file: their storage paths are listed so the client can offer them.
+const { requireEntitled } = require('../lib/entitled');
+const { fail } = require('../lib/errors');
+const { get } = require('../lib/store');
+
+const LINK_TTL_SEC = 7 * 86400;
+const SKIP = new Set(['pushSubscriptions']);       // device tokens are not the person's content
+const MAX_DOCS = 200000;
+
+async function walk(ref, out, budget, prefix) {
+  const cols = await ref.listCollections();
+  for (const c of cols) {
+    if (SKIP.has(c.id)) continue;
+    const snap = await c.get();
+    for (const d of snap.docs) {
+      if (--budget.left < 0) fail('server.error');
+      out[`${prefix}${c.id}/${d.id}`] = d.data();
+      await walk(d.ref, out, budget, `${prefix}${c.id}/${d.id}/`);
+    }
+  }
+}
+
+async function requestExport(ctx, req) {
+  const { uid, flags } = await requireEntitled(ctx, req, { allowFree: true, rate: 'export', feature: 'export' });
+  const jobId = `export_${ctx.id()}`;
+  await ctx.db.doc(`jobs/${jobId}`).set({ uid, kind: 'export', status: 'queued', createdAt: ctx.now(), expireAt: ctx.ts(ctx.now() + 30 * 86400) });
+  await ctx.db.doc(`users/${uid}/account/export`).set({ status: 'queued', jobId, requestedAt: ctx.now() });
+  await ctx.tasks.enqueue({ name: jobId, queue: 'data-rights', atMs: ctx.now(), data: { jobId } });
+  ctx.log.info('export.requested', { uid, outcome: 'queued', degraded: (flags.degradeStep || 0) >= 3 });
+  return { jobId, status: 'queued' };
+}
+
+async function runExport(ctx, { jobId }) {
+  const job = await get(ctx.db, `jobs/${jobId}`);
+  if (!job || job.kind !== 'export' || job.status === 'done') return { skipped: true };
+  const flags = (await ctx.flags()) || {};
+  if ((flags.degradeStep || 0) >= 3) return { deferred: true };       // ladder step 3: exports queued, not run (retried by the queue)
+  const uid = job.uid; const data = {};
+  const userDoc = await get(ctx.db, `users/${uid}`); if (userDoc) data[`users/${uid}`] = userDoc;
+  await walk(ctx.db.doc(`users/${uid}`), data, { left: MAX_DOCS }, `users/${uid}/`);
+  const ent = await get(ctx.db, `entitlements/${uid}`);
+  if (ent) data[`entitlements/${uid}`] = { effective: ent.effective, grants: ent.grants };   // plan facts only, no provider ids
+  const images = ctx.storage.list ? await ctx.storage.list(`users/${uid}/`) : [];
+  const path = `exports/${uid}/${jobId}.json`;
+  await ctx.storage.put(path, JSON.stringify({ exportedAt: ctx.now(), format: 1, documents: data, images }), 'application/json');
+  const url = await ctx.storage.signedUrl(path, LINK_TTL_SEC);
+  let mailed = true; try { await ctx.mail.send({ uid, template: 'export', url, expiresAt: ctx.now() + LINK_TTL_SEC * 1000 }); } catch (e) { mailed = false; ctx.log.warn('export.mailFailed', { uid, outcome: 'error' }); }
+  await ctx.db.doc(`jobs/${jobId}`).set({ status: 'done', doneAt: ctx.now(), path }, { merge: true });
+  await ctx.db.doc(`users/${uid}/account/export`).set({ status: 'ready', jobId, mailed, url, readyAt: ctx.now(), expiresAt: ctx.now() + LINK_TTL_SEC * 1000 });
+  ctx.log.info('export.done', { uid, count: Object.keys(data).length, outcome: 'ok' });
+  return { done: true, count: Object.keys(data).length };
+}
+module.exports = { requestExport, runExport, LINK_TTL_SEC };
