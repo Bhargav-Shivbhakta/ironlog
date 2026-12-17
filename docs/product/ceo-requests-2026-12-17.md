@@ -64,3 +64,7 @@ Recorded from the CEO's messages. These are requirements, not ideas to weigh. Ea
 ## Diet: protein rule and compliance (CEO, 2026-12-17)
 - The person chooses their protein rule in setup (for example 1.6 g/kg standard, 1.8–2.2 g/kg for muscle gain), with a clear warning on each choice.
 - The app must comply with every applicable rule, regulation and required warning for health, diet and fitness apps in each launch country, and show those warnings where they apply.
+
+## Faster weight loss (CEO, 2026-12-17)
+- People may choose a pace faster than the recommended 0.8 kg a week. When they do, a clear warning shows on every setup step after the choice and on every day the faster pace is active (Today and Diet), with a one-tap way back to the safe pace.
+- Still never allowed, whatever is chosen (team recommendation, to confirm with the dietitian and compliance review): calories below the safe floor, an underweight goal, or a pace above an upper hard limit (about 1% of body weight a week). Eating-disorder help shows where relevant.
