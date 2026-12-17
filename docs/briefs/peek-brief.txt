@@ -1,0 +1,5 @@
+PEEK BRIEF (first-paint budget, DONE §3). Each app's first paint on Today must be <= 8 KB gzip.
+How: export a `peek` (small view + small read model) that draws the widget's first screen; the shell (features/integration/lazy.js `peeks` map) shows it, then loads the full engine on idle or first tap and calls upgraded(app).
+Rules for the peek chunk: no sheets*.js, no engines/insights/defs/*, no parser (engines/todo/parse.js), no sample/dev data, no full engine. Read only what the first screen shows (windowed/indexed query).
+Measure: node tools/release/build.js (prints the budget table with heaviest modules; fails on any app over its debt). After your fix run `node tools/release/build.js --write-budget` only if your number went DOWN.
+Per-app heaviest first-paint modules (round 4 table) are in the speed builder's report, copied in docs/PERFORMANCE.md "First-paint budget".

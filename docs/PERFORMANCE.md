@@ -142,3 +142,22 @@ Also worth fixing (smaller): `voice.js` (52 KB) and the seven widget/core files 
 ## Raw data
 
 `node tools/perf/measure.js --json out.json` writes every number above (including per-file sizes, read paths, and after-profile-pick figures) for each page and viewport.
+
+## First-paint budget (2026-12-17, round 4 baseline; target 8 KB gz per app)
+
+| App | Total KB | View | Engine | Heaviest |
+|---|--:|--:|--:|---|
+| calendar | 132.9 | 128.5 | 0.5 | sheets.js 19.8, sheets3.js 15.5, strings-ui.js 18.4, engine-links.js 14.9 |
+| todo | 109.1 | 104.8 | 0.7 | sheets.js 12.2, sheets2.js 10.0, engine.js 9.9, widget.js 9.4, parse.js 17.4 |
+| training | 100.8 | 93.8 | 2.6 | model.js 21.6, widget.js 17.5, sheets-a 11.7, sheets-b 11.1, sample.js (dev) |
+| schedule | 87.4 | 83.0 | 0.4 | widget.js 28.3, sheets2 21.7, sheets 14.6, engine-more 15.2 |
+| grocery | 85.4 | 79.8 | 1.0 | sheets-b 18.4, widget 14.1, sheets-a 11.1 |
+| skin | 79.6 | 74.9 | 0.4 | engine-more 12.7, pages 10.8, sheets-b 10.3 |
+| water | 62.8 | 60.3 | 0.5 | engine 9.3, widget 9.4, views 8.1 |
+| diet | 49.1 | 42.8 | 1.6 | widget 18.0, model 10.4, widget-views 9.6 |
+| chores | 47.1 | 10.6 | 33.6 | engine in first paint |
+| notes | 42.8 | 9.6 | 30.3 | engine in first paint |
+| pledge | 34.8 | 14.7 | 17.3 | engine in first paint |
+| budget | 34.6 | 31.7 | 0.2 | widget 11.2, sheets 9.8, views 8.8, engine 8.6 |
+
+Shared: view code imports engines/insights/defs/home.js (10.8) and training.js (7.6); move to tap.
