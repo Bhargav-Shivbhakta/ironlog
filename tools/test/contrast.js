@@ -28,7 +28,7 @@ const collect=()=>p.evaluate(()=>{const seen=window.__cseen||(window.__cseen=new
  out.push({t:own.slice(0,40),fg,a:o,fs:parseFloat(cs.fontSize),fw:parseInt(cs.fontWeight),x:L,y:T,w:R-L,h:B-T})});return out});
 const bad=[];let total=0;
 const measure=(items,img)=>{const px=(x,y)=>{const i=(img.width*y+x)<<2;return [img.data[i],img.data[i+1],img.data[i+2]]};
- for(const it of items){let fg;if(it.fg.startsWith('#'))fg=hex(it.fg);else{const m=it.fg.match(/[\d.]+/g).map(Number);fg=m.slice(0,3);it.a*=m[3]==null?1:m[3]}
+ for(const it of items){let fg;if(it.fg.startsWith('#'))fg=hex(it.fg);else{const srgb=/^color\(srgb/.test(it.fg);const m=it.fg.replace(/^color\(srgb/,'').match(/[\d.]+/g).map(Number);fg=m.slice(0,3).map(v=>srgb?Math.round(v*255):v);it.a*=m[3]==null?1:m[3]}
  const s=[];for(let x=Math.max(0,it.x|0);x<Math.min(img.width,it.x+it.w);x+=Math.max(1,it.w/24|0))for(let y=Math.max(0,it.y|0);y<Math.min(img.height,it.y+it.h);y+=Math.max(1,it.h/8|0))s.push(px(x|0,y|0));
  if(!s.length)continue;total++;s.sort((A,B)=>B.reduce((q,v,i)=>q+(v-fg[i])**2,0)-A.reduce((q,v,i)=>q+(v-fg[i])**2,0));const half=s.slice(0,Math.max(1,s.length>>1));const bg=[0,1,2].map(i=>half.map(c=>c[i]).sort((a,b)=>a-b)[half.length>>1]);
  const f2=fg.map((v,i)=>v*it.a+bg[i]*(1-it.a));const L1=lum(f2),L2=lum(bg),r=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05);const need=(it.fs>=24||(it.fs>=18.66&&it.fw>=700))?3:4.5;if(r<need)bad.push(r.toFixed(2)+' '+it.fs+'px "'+it.t+'"')}};

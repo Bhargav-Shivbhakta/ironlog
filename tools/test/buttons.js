@@ -42,7 +42,8 @@ const med = (arr, i) => { const v = arr.map(c => c[i]).sort((a, b) => a - b); re
 
 async function setup(p, look, theme) {
   if (await p.$('#c-look')) await p.click('#c-look [data-v=' + look + ']'); else await p.evaluate(l => document.documentElement.setAttribute('data-look', l), look);
-  await p.addStyleTag({content: '*,*::before,*::after{transition:none!important;animation-play-state:paused!important;caret-color:transparent!important}' +
+  // animations jump to their end state (a paused entrance animation left re-rendered sheets and frames half faded in)
+  await p.addStyleTag({content: '*,*::before,*::after{transition:none!important;animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;caret-color:transparent!important}' +
     '[data-bt-t],[data-bt-t] *:not(svg):not(svg *){color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}' +
     '[data-bt-t]::before,[data-bt-t]::after,[data-bt-t] *::before,[data-bt-t] *::after{color:transparent!important}' +
     '[data-bt-t] svg{color:var(--bt-ic)!important}[data-bt-i] svg,[data-bt-i] img.icon{visibility:hidden!important}' +

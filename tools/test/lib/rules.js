@@ -16,7 +16,7 @@ R.overlap=p=>p.evaluate(()=>{const U=window.__uc,f=[],w=[];const items=[];const 
   const rc=n=>{const g=document.createRange();g.selectNodeContents(n);return [...g.getClientRects()].filter(r=>r.width>2&&r.height>2)};
   A.el.scrollIntoView({block:'center',inline:'center'});let ok=false;
   const inn=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
-  const vis=(el,r,o)=>{const ys=r.top+r.height/2;const pts=[r.left+2,r.left+r.width/2,r.right-2].filter(x=>x>0&&x<innerWidth&&ys>0&&ys<innerHeight&&!inn(o,x,ys));return !pts.length||pts.some(x=>U.hits(el,x,ys))};
+  const vis=(el,r,o)=>{const ys=r.top+r.height/2;const pts=[r.left+2,r.left+r.width/2,r.right-2].filter(x=>x>0&&x<innerWidth&&ys>0&&ys<innerHeight&&!inn(o,x,ys));if(!pts.length){/* every probe point lies inside the other text: covered only if an open sheet or dialog that does not hold this text is on top here */const h=document.elementFromPoint(r.left+r.width/2,ys),d=h&&!el.contains(h)&&h.closest('.sheet,[role=dialog]');return !(d&&!d.contains(el))}return pts.some(x=>U.hits(el,x,ys))};
   for(const a of rc(A.n))for(const b of rc(B.n)){const ow=Math.min(a.right,b.right)-Math.max(a.left,b.left),oh=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(ow>2&&oh>1&&vis(A.el,a,b)&&vis(B.el,b,a))ok=true}
   if(!ok)continue;
   const k=A.t+'|'+B.t;if(!seen.has(k)){seen.add(k);f.push('"'+A.t+'" over "'+B.t+'"')}}

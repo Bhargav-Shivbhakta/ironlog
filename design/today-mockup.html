@@ -2717,7 +2717,10 @@ function setVal(k,l,def){WSET[k]=WSET[k]||{};return WSET[k][l]==null?def:WSET[k]
 
 /* ---------- actions ---------- */
 var A={};
-function toast(msg,undo){var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=ic('circle-check','icon--s')+'<span>'+msg+'</span>'+(undo?'<button class="toast-action" data-act="undo">Undo</button>':'');var L=$('#toasts');L.innerHTML='';L.appendChild(t);clearTimeout(toast.t);toast.t=setTimeout(function(){t.remove()},4200)}
+function toast(msg,undo){var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=ic('circle-check','icon--s')+'<span>'+msg+'</span>'+(undo?'<button class="toast-action" data-act="undo">Undo</button>':'');var L=$('#toasts');L.innerHTML='';L.appendChild(t);toastTimer(function(){t.remove()})}
+/* toast standard (same as the widget pages' kit): 7 s, paused while a pointer or focus is on it, then the rest of the time */
+function toastTimer(clear){clearTimeout(toast.t);toast.clear=clear;toast.held=0;toast.rem=7000;toast.go=Date.now();toast.t=setTimeout(clear,7000)}
+(function(){var hold=function(e){if(!e.target.closest||!e.target.closest('.toast')||toast.held||!toast.clear)return;toast.held=1;clearTimeout(toast.t);toast.rem=Math.max(1500,toast.rem-(Date.now()-toast.go))};var rel=function(e){if(!toast.held)return;var to=e.relatedTarget;if(to&&to.closest&&to.closest('.toast'))return;toast.held=0;toast.go=Date.now();toast.t=setTimeout(toast.clear,toast.rem)};document.addEventListener('pointerover',hold,true);document.addEventListener('focusin',hold,true);document.addEventListener('pointerout',rel,true);document.addEventListener('focusout',rel,true)})();
 A.open=function(a){toast('Opens '+(APPS[a]?APPS[a][0]:a));return false};
 A.paywall=function(a,fid){UI.sheet[fid]={type:'paywall',arg:a}};
 A['sched.tick']=function(i){var b=S.sched[i];b.done=!b.done;if(b.done)tick('You',b.n,'schedule');return b.done?b.n+' marked done':0};

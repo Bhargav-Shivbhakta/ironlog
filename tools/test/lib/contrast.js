@@ -8,7 +8,7 @@ module.exports=async function(p){const bad=[];let total=0;const H=await p.evalua
  await p.evaluate(()=>{window.__cseen=new WeakSet()});
  for(let y=0;y<60000;y+=Math.floor(vh*.8)){await p.evaluate(v=>window.scrollTo(0,v),y);await p.waitForTimeout(120);const items=await collect(p);
   if(items.length){const img=PNG.sync.read(await p.screenshot());const px=(x,y)=>{const i=(img.width*y+x)<<2;return [img.data[i],img.data[i+1],img.data[i+2]]};
-   for(const it of items){let fg,a=it.a;if(it.fg.startsWith('#'))fg=hex(it.fg);else{const m=it.fg.match(/[\d.]+/g).map(Number);fg=m.slice(0,3);a*=m[3]==null?1:m[3]}
+   for(const it of items){let fg,a=it.a;if(it.fg.startsWith('#'))fg=hex(it.fg);else{const srgb=/^color\(srgb/.test(it.fg);const m=it.fg.replace(/^color\(srgb/,'').match(/[\d.]+/g).map(Number);fg=m.slice(0,3).map(v=>srgb?Math.round(v*255):v);a*=m[3]==null?1:m[3]}/* color-mix() values come back as color(srgb r g b [/ a]) in 0..1 */
     const s=[];for(let x=Math.max(0,it.x|0);x<Math.min(img.width,it.x+it.w);x+=Math.max(1,it.w/24|0))for(let yy=Math.max(0,it.y|0);yy<Math.min(img.height,it.y+it.h);yy+=Math.max(1,it.h/8|0))s.push(px(x|0,yy|0));
     if(!s.length)continue;total++;s.sort((A,B)=>B.reduce((q,v,i)=>q+(v-fg[i])**2,0)-A.reduce((q,v,i)=>q+(v-fg[i])**2,0));const half=s.slice(0,Math.max(1,s.length>>1));const bg=[0,1,2].map(i=>half.map(c=>c[i]).sort((a,b)=>a-b)[half.length>>1]);
     const f2=fg.map((v,i)=>v*a+bg[i]*(1-a));const L1=lum(f2),L2=lum(bg),r=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05);const need=(it.fs>=24||(it.fs>=18.66&&it.fw>=700))?3:4.5;

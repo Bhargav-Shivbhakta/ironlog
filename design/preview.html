@@ -1100,6 +1100,7 @@ a{color:var(--color-accent-ink)}
 .btn--s{min-height:var(--touch-min);padding:0 var(--space-4);font-size:var(--type-label-s-size);line-height:var(--type-label-s-line)}
 .btn--block{width:100%}
 .btn.is-focus{outline:2px solid var(--color-focus);outline-offset:2px}
+.pv-state .btn.is-pressed{transform:none} /* static sample: the fill shows pressed; the 0.96 press scale is motion and would shrink the target below 44 px at rest */
 .btn:disabled{background:var(--color-fill);color:var(--color-ink-3);cursor:not-allowed;box-shadow:none;transform:none}
 .btn--plain:disabled{background:transparent}
 .spinner{width:18px;height:18px;border-radius:var(--radius-full);border:2px solid currentColor;border-top-color:transparent;animation:spin .8s linear infinite}
