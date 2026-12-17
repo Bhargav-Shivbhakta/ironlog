@@ -15,10 +15,10 @@ export function portionsFor(S, r, people) {
 }
 export function checkRecipe(S, r, people) {
   const items = foodsOf(S, r), per = people.map((p) => {
-    const c = hasAnswered(p.allergies) ? allergenCheck(p.allergies, items) : { level: 'unanswered', lines: [] };
-    return { id: p.id, name: p.name, level: c.level, lines: c.lines.map((l) => l.bold + ' ' + l.rest) };
+    const c = p.confirm ? { level: 'confirm', lines: [] } : hasAnswered(p.allergies) ? allergenCheck(p.allergies, items) : { level: 'unanswered', lines: [] };
+    return { id: p.id, name: p.name, level: c.level, lines: p.confirm ? ['Ask ' + p.name + ' to confirm this meal.'] : c.lines.map((l) => l.bold + ' ' + l.rest) };
   });
-  const worst = per.some((x) => x.level === 'red') ? 'red' : per.some((x) => x.level === 'amber' || x.level === 'unanswered') ? 'amber' : 'none';
+  const worst = per.some((x) => x.level === 'red') ? 'red' : per.some((x) => x.level === 'amber' || x.level === 'unanswered' || x.level === 'confirm') ? 'amber' : 'none';
   return { recipeId: r.id, name: r.name, per, worst, ok: worst === 'none' };
 }
 // What to buy for the pot: the per-serving need of the recipe times all the servings, per food.

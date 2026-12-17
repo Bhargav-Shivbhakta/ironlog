@@ -5,7 +5,7 @@
 const { open } = require('../../tools/test/lib/open'); const R = require('../../tools/test/lib/rules'); const contrast = require('../../tools/test/lib/contrast');
 const argv = process.argv.slice(2), val = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; }, flag = (n) => argv.includes('--' + n);
 const only = val('only', ''), widths = val('widths', '390,820,1440').split(',').map(Number), looks = val('looks', 'precision,almanac,daylight').split(','), long = flag('long');
-const q = (s) => `[data-act="${s}"]`, sh = '.sheet ';
+const q = (s) => `[data-act="${s}"]`, sh = ':is(.sheet, .d-page) ';
 const menu = [`.widget[data-type="diet"] ${q('d.menu')}`];
 const via = (name) => [...menu, sh + q('d.sheet|' + name)];
 const VIEWS = [
@@ -21,19 +21,27 @@ const VIEWS = [
   ['app-programme-new', [...via('library'), sh + q('d.sheet|programme'), sh + q('d.a.pgnew')]],
   ['low', [`.widget[data-type="diet"] .dw-pan ${q('d.sheet|low')}`]],
 ];
+// the first-run setup (opens on its own with ?setup=0): before we start, steps 1 to 6, the protein rule, pace zones, the allergy question, Why? sheets
+const P = '.su-overlay .su-foot .btn--primary', ahead = (n) => (n <= 4 ? Array(n).fill(P) : [P, P, P, P, so('d.sheet|allergies'), sh + q('d.al.none'), sh + q('d.al.done'), ...Array(n - 4).fill(P)]);
+const so = (a) => '.su-overlay ' + q(a);
+const SETUP = [['setup-before', []], ['setup-why-ask', [so('d.su.why|ask')]], ['setup-1', ahead(1)], ['setup-2', ahead(2)], ['setup-pace-faster', [...ahead(2), '@range:.su-overlay [data-pace]:1']], ['setup-3', ahead(3)], ['setup-4', ahead(4)],
+  ['setup-allergy', [...ahead(4), so('d.sheet|allergies')]], ['setup-allergy-picked', [...ahead(4), so('d.sheet|allergies'), sh + q('d.al.tog|peanuts')]], ['setup-5', ahead(5)], ['setup-6', ahead(6)], ['setup-protein-rule', [...ahead(2), '.su-overlay .su-rule:last-of-type']], ['setup-why-protein', [...ahead(2), so('d.su.why|protein')]]];
 const overflow = () => { const out = []; const root = document.querySelector('.sheet-body') || document.body;
-  for (const el of document.querySelectorAll('.sheet *, .widget *, .su-overlay *')) { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || el.closest('svg')) continue; const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
-    const host = el.closest('.sheet,.widget,.su-overlay'); if (host) { const h = host.getBoundingClientRect(); if (r.right > h.right + 1 && !el.closest('[class*="scroll"]') && cs.position !== 'fixed') out.push('past the right edge: ' + (el.className || el.tagName) + ' "' + (el.textContent || '').trim().slice(0, 30) + '"'); }
+  for (const el of document.querySelectorAll('.sheet *, .d-page *, .widget *, .su-overlay *')) { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || el.closest('svg')) continue; const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+    const host = el.closest('.sheet,.d-page,.widget,.su-overlay'); if (host) { const h = host.getBoundingClientRect(); if (r.right > h.right + 1 && !el.closest('[class*="scroll"]') && cs.position !== 'fixed') out.push('past the right edge: ' + (el.className || el.tagName) + ' "' + (el.textContent || '').trim().slice(0, 30) + '"'); }
     if (el.children.length === 0 && (el.textContent || '').trim()) { if (el.scrollWidth > el.clientWidth + 2 && cs.overflowX !== 'visible' && cs.display !== 'inline') out.push('clipped sideways: ' + (el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 30) + '"'); if (cs.textOverflow === 'ellipsis') out.push('ellipsis hides text: ' + (el.className || el.tagName)); if (cs.overflowY === 'hidden' && el.scrollHeight > el.clientHeight + 2) out.push('clipped height: ' + (el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 30) + '"'); } }
   return out.slice(0, 8); };
 (async () => {
   let fails = 0; const page = 'features/diet/dev.html?widgets=diet:L' + (long ? '&long=1&many=1' : '') + (flag('keys') ? '&keys=1' : '');
   for (const look of looks) for (const W of widths) for (const larger of flag('larger') ? [false, true] : [false]) {
-    const label = look + ' ' + W + (larger ? ' +Larger' : '') + (long ? ' long' : ''), r = await open({ page, look, W, larger }), p = r.p, res = [];
-    for (const [name, steps] of VIEWS) { if (only && !only.split(',').includes(name)) continue;
+   for (const group of [{ page, views: VIEWS }, { page: page + '&setup=0', views: SETUP }]) {
+    const label = look + ' ' + W + (larger ? ' +Larger' : '') + (long ? ' long' : '') + (group.views === SETUP ? ' setup' : ''), r = await open({ page: group.page, look, W, larger }), p = r.p, res = [];
+    for (const [name, steps] of group.views) { if (only && !only.split(',').includes(name)) continue;
+      await p.evaluate(() => history.replaceState(null, '', location.pathname + location.search)).catch(() => {});   // a page route stays in the address: clear it so the reload starts clean
       await r.reload(); let ok = true;
-      for (const s of steps) { try { if (s.startsWith('@fill:')) { const [, sel, v] = s.split(':'); await p.locator(sel).first().fill(v); } else await p.locator(s).first().click({ timeout: 3000 }); await p.waitForTimeout(450); } catch (e) { res.push(`${name}: could not open (${s.slice(0, 50)})`); ok = false; break; } }
+      for (const s of steps) { try { if (s.startsWith('@range:')) { const i = s.lastIndexOf(':'), sel = s.slice(7, i), v = s.slice(i + 1); await p.locator(sel).first().evaluate((el, x) => { el.value = x; el.dispatchEvent(new Event('input', { bubbles: true })); }, v); } else if (s.startsWith('@fill:')) { const i = s.lastIndexOf(':'), sel = s.slice(6, i), v = s.slice(i + 1); await p.locator(sel).first().fill(v); } else await p.locator(s).first().click({ timeout: 3000 }); await p.waitForTimeout(450); } catch (e) { res.push(`${name}: could not open (${s.slice(0, 50)})`); ok = false; break; } }
       if (!ok) { fails++; continue; }
+      if (group.views === SETUP || await p.locator('.d-page').count()) await p.addStyleTag({ content: '.widget{visibility:hidden}' });   // the widget is under the full-screen setup: not part of what is seen
       const bad = [];
       for (const [n, f] of [['overlap', () => R.overlap(p)], ['text13', () => R.text13(p)], ['targets', () => R.targets(p)], ['contrast', () => contrast(p)]]) { try { const x = await f(); (x.fails || []).slice(0, 3).forEach((m) => bad.push(n + ': ' + m)); } catch (e) { bad.push(n + ' harness: ' + e.message.split('\n')[0]); } }
       (await p.evaluate(overflow)).forEach((m) => bad.push('overflow: ' + m));
@@ -41,6 +49,7 @@ const overflow = () => { const out = []; const root = document.querySelector('.s
     }
     if (r.errs.length) { fails++; res.push('JS errors: ' + r.errs.join(' | ')); }
     console.log(label + '\n' + res.map((x) => '  ' + x).join('\n')); await r.b.close();
+   }
   }
   console.log(fails ? `RESULT: FAIL (${fails})` : 'RESULT: PASS'); process.exit(fails ? 1 : 0);
 })();

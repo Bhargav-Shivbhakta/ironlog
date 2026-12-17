@@ -93,7 +93,9 @@ export function createSetup({ store, today, kv, emit, appVersion = '', textVersi
     async cardShown() { const st = (await rec(ID.pace)) || emptyPace(); await put(ID.pace, cardShown(st, today())); },
   };
   // the allergy answer (required) and the likes profile: fixed records in `goals`
-  const allergies = { get: async () => (await rec(ID.allergies)) || null, set: async (a) => { await put(ID.allergies, { answered: !!a.answered, none: !!a.none, items: a.items || [] }); emit('nutrition.goalsChanged', {}); } };
+  // `share` (default yes): household members may read this list, and only this list. `of(uid)` reads another person's list for Cook together: {hidden: true} when they keep it private or the rules refuse.
+  const allergies = { get: async () => (await rec(ID.allergies)) || null, set: async (a) => { await put(ID.allergies, { answered: !!a.answered, none: !!a.none, items: a.items || [], share: a.share !== false }); emit('nutrition.goalsChanged', {}); },
+    async of(uid) { try { const r = await rec(ID.allergies, { owner: uid }); if (!r || r.share === false) return { hidden: true }; return { answered: !!r.answered, none: !!r.none, items: (r.items || []).map((i) => ({ key: i.key, strength: i.strength })), share: true }; } catch { return { hidden: true }; } } };
   // habits (the person's own list and the day ticks) and the one pinned food: records in `goals`, so they sync and follow the person across devices
   const habits = { get: async () => (await rec(ID.habits)) || { list: [], log: {} }, set: (h) => { const keep = Object.keys(h.log || {}).sort().slice(-120), log = {}; keep.forEach((k) => { log[k] = h.log[k]; }); return put(ID.habits, { list: h.list || [], log }); } };
   const pin = { get: async () => ((await rec(ID.pin)) || {}).foodId || null, set: (foodId) => put(ID.pin, { foodId: foodId || null }) };

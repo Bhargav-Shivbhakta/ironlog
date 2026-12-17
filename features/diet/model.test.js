@@ -96,3 +96,10 @@ test('insights: advice first, numbers behind Why?, built by the Insights engine 
 test('grocery port: listed names, add lines, remove lines', async () => {
   const { dev } = await make(); const p = groceryPort(dev.grocery), t = await p.addLines([{ name: 'Tofu' }, { name: 'Dates' }]); assert.ok((await p.listed()).includes('Dates')); await p.removeLines(t); assert.ok(!(await p.listed()).includes('Dates'));
 });
+
+test('Cook together household: shared list is used, private or unreadable means ask to confirm', async () => {
+  const { householdPeople } = await import('./actions-app.js');
+  const eng = { household: () => ['b', 'c', 'd'], allergies: { of: async (id) => (id === 'b' ? { answered: true, none: false, items: [{ key: 'milk', strength: 'allergy' }], share: true } : id === 'c' ? { hidden: true } : { answered: true, none: true, items: [], share: true }) } };
+  const p = await householdPeople(eng, { people: () => [{ id: 'b', name: 'Bo' }, { id: 'c', name: 'Cy' }] });
+  assert.equal(p[0].name, 'Bo'); assert.equal(p[0].allergies.items[0].key, 'milk'); assert.equal(p[1].confirm, true); assert.equal(p[1].allergies, null); assert.equal(p[2].name, 'Household member'); assert.equal(p[2].allergies.none, true);
+});

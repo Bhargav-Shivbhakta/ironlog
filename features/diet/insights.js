@@ -1,7 +1,6 @@
 // Diet insight cards (design/analytics-mockup.html): plain advice first, numbers behind "Why?". The rules live in engines/insights (D1 today, D2 diet working, D3 goal date);
 // this file only gathers the inputs from the Diet engine and draws the card. A card the engine cannot build yet says what it still needs.
 import { createStandard } from '../../engines/insights/index.js';
-import { addDays } from '../../engines/time/civil.js';
 import { ic, esc } from './html.js';
 
 const eng = createStandard();
@@ -10,13 +9,13 @@ export async function insightData(engine, today, v) {
   const meals = v ? v.rows.filter((r) => r.status === 'eaten').length + 0 : 0, nx = v && v.next ? String(v.next.slot).toLowerCase() : '';
   const energy = en && !en.hidden ? { ...en, meals, nextMeal: nx, band: tg && tg.goal === 'lose' && tg.offset > 0 ? { min: Math.round(tg.offset * 0.7), max: Math.round(tg.offset * 1.5) } : null } : null;
   const start = w.length ? w[0].weight : su && su.startWeightKg || null;
-  const days = []; for (let i = 6; i >= 0; i--) { const d = addDays(today, -i), t = await engine.diary.totals(d); if (t && t.calories > 0) days.push({ date: d, g: Math.round(t.protein || 0) }); }
+  const days = (await engine.diary.week(today)).filter((x) => x.kcal > 0).map((x) => ({ date: x.date, g: Math.round(x.protein || 0) }));   // one read of the diary for the 7 days
   const water = { days: await engine.library.waterDays(7).catch(() => []) };
   return { water, protein: { target: tg && tg.protein || (await engine.diary.goals()).goals.protein, days }, energy, weighIns: w, weightGoal: tg && tg.goalWeightKg ? { goalKg: tg.goalWeightKg, startKg: start } : null };
 }
-export function buildCards(data, today) {
+export function buildCards(data, today, o = {}) {
   const all = eng.run(data, { today, viewer: 'me', owner: 'me', levelOf: () => 'view' }).filter((c) => /^D[1-5]$/.test(c.id) && !c.needs);
-  return all.map((c) => (c.id === 'D5' ? { ...c, action: null } : c));   // adding water belongs to the Water app: no button here until Diet has a water port
+  return all.map((c) => (c.id === 'D5' ? { ...c, action: o.water ? c.action : null } : c));   // "Add water" only with a water port (the Water adapter); the Water app does the adding
 }
 const F = (n) => Math.round(n * 10) / 10, W = 340;
 function line(c) {

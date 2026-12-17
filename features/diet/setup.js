@@ -13,7 +13,10 @@ const SAFE = [['heart', 'Pregnant or breastfeeding', 'pregnant'], ['activity', '
 const dec = (v, d) => Number(v).toFixed(d);
 
 // deps: {engine, today, year (this year), foods: () => [names], prefill: {heightCm, weightKg}, onDone(result), lookup (sliderRange fn, optional)}
+// setup.css is loaded the first time setup opens (not with the widget); a page that already links it is left alone
+function needCss() { if (typeof document === 'undefined') return; const href = new URL('./setup.css', import.meta.url).href; if ([...document.querySelectorAll('link[rel="stylesheet"]')].some((l) => /\/diet\/setup\.css/.test(l.getAttribute('href') || '') || l.href === href)) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); }
 export function openSetup(deps) {
+  needCss();
   const { engine } = deps, year = +deps.today().slice(0, 4);
   const S = { step: 0, birth: year - 30, flags: {}, height: (deps.prefill || {}).heightCm || 175, weight: (deps.prefill || {}).weightKg || 80, sex: 'male', goalKind: 'lose', goal: 74, pace: 0.5, confirmed: null, rule: 'active', custom: 2.0, ack: false, pendingRule: null, activity: 'active',
     cuisines: ['Indian', 'Italian'], pattern: 'none', like: [], avoid: [], country: 'United States', usePantry: true, budget: null, noAllergyWarn: false, allergies: emptyAllergies(), saving: false };
@@ -82,7 +85,7 @@ export function openSetup(deps) {
       root.remove(); deps.onDone && deps.onDone({ mode: 'targets', result: r.result }); },
   };
   // the allergy picker is shared with Diet settings: setup keeps its own copy of the answer here, the widget saves through the model
-  const al = { tog: (k) => { const cur = S.allergies.items.find((x) => x.key === k); S.allergies = setAllergy(S.allergies, k, cur ? null : 'allergy'); sheet.redraw(); }, str: (a) => { const [k, v] = a.split('|'); S.allergies = setAllergy(S.allergies, k, v); sheet.redraw(); }, none: () => { S.allergies = setNone(S.allergies, !S.allergies.none); sheet.redraw(); }, done: () => { closeWhy(); } };
+  const al = { tog: (k) => { const cur = S.allergies.items.find((x) => x.key === k); S.allergies = setAllergy(S.allergies, k, cur ? null : 'allergy'); sheet.redraw(); }, str: (a) => { const [k, v] = a.split('|'); S.allergies = setAllergy(S.allergies, k, v); sheet.redraw(); }, none: () => { S.allergies = setNone(S.allergies, !S.allergies.none); sheet.redraw(); }, share: (v) => { S.allergies = { ...S.allergies, share: v === '1' }; sheet.redraw(); }, done: () => { closeWhy(); } };
   root.addEventListener('click', (e) => { const t = e.target.closest('[data-act]'); if (!t) return; const a = t.dataset.act; if (!a.startsWith('d.su.') && a !== 'd.sheet|allergies') return; e.preventDefault(); e.stopPropagation(); if (a === 'd.sheet|allergies') return allergySheetOpen(); const s = a.slice(5), i = s.indexOf('|'), k = i < 0 ? s : s.slice(0, i); if (act[k]) act[k](i < 0 ? '' : s.slice(i + 1)); });
   document.addEventListener('click', (e) => { if (!sheet) return; const t = e.target.closest('[data-act^="d.su."],[data-act^="d.al."]'); if (!t || !sheet.el.contains(t)) return; e.preventDefault(); e.stopPropagation(); const a = t.dataset.act; if (a.startsWith('d.al.')) { const s = a.slice(5), i = s.indexOf('|'), k = i < 0 ? s : s.slice(0, i); if (al[k]) al[k](i < 0 ? '' : s.slice(i + 1)); return; } const s = a.slice(5), i = s.indexOf('|'), k = i < 0 ? s : s.slice(0, i); if (act[k]) act[k](i < 0 ? '' : s.slice(i + 1)); }, true);
   root.addEventListener('input', (e) => { const r = e.target; if (r.matches('[data-pace]')) { S.pace = +r.value; if (S.confirmed != null && S.confirmed !== S.pace) S.confirmed = null; render(); } else if (r.matches('[data-budget]')) { S.budget = +r.value >= +r.max ? null : +r.value; render(); } });

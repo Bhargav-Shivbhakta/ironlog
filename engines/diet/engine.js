@@ -87,6 +87,6 @@ export function createDiet(deps) {
   const foods = { list: async () => (await view()).S.foods, save: async (f) => { const { id, ...data } = f; return store.create('foods', data, id ? { id } : {}); } };
 
   const setup = createSetup(base()), energy = createEnergy({ ...base(), estimators: deps.estimators || {}, setup, totals: (d) => reads.totals(d) });
-  const library = createLibrary({ store, today, emit, setup });
-  return { library, diary, recipes, foods, setup, energy, allergies: setup.allergies, prefs: setup.prefs, habits: setup.habits, pin: setup.pin, weekly: setup.weekly, pace: setup.pace, targets: setup.targets, handOff };
+  const library = createLibrary({ store, today, emit, setup }), household = () => (deps.partnerUid ? [deps.partnerUid] : []);
+  return { household, library, diary, recipes, foods, setup, energy, allergies: setup.allergies, prefs: setup.prefs, habits: setup.habits, pin: setup.pin, weekly: setup.weekly, pace: setup.pace, targets: setup.targets, handOff };
 }

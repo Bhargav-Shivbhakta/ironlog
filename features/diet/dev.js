@@ -23,7 +23,7 @@ export async function createDevDiet({ today, bus = createBus({ now: () => Date.n
   let n = 0; const store = createStore({ backend, bus, ids: () => 'dev' + ++n });
   store.plug({ session: () => ({ uid: 'alex', hid: 'home' }), permit: () => false });
   const st = long || many ? stretch(FOODS, RECIPES, MEALS('alex'), GROCERY, many) : null; let g = st ? st.g : GROCERY(); const grocery = { read: async () => JSON.parse(JSON.stringify(g)), write: async (x) => { g = JSON.parse(JSON.stringify(x)); } };
-  const todo = []; const ports = { todo: { add: async (t) => { todo.push(t); return t; }, remove: async (t) => { const i = todo.indexOf(t); if (i >= 0) todo.splice(i, 1); } } };
+  let drank = 0; const todo = []; const ports = { water: { add: async (ml) => { drank += ml; return { ok: true, total: drank }; } }, todo: { add: async (t) => { todo.push(t); return t; }, remove: async (t) => { const i = todo.indexOf(t); if (i >= 0) todo.splice(i, 1); } } };
   const engine = createDiet({ store, bus, today, now, kv, inventory: grocery, appVersion: 'dev', textVersion: 'draft-1' });
   for (const f of (st ? st.F : FOODS)) { const { id, ...d } = clean(f); await store.create('foods', d, { id }); }
   for (const r of (st ? st.R : RECIPES)) { const { id, ...d } = clean(r); await store.create('recipes', d, { id }); }

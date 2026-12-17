@@ -10,6 +10,13 @@ function setPath(o, path, val) { const p = path.split('.'); let t = o; for (let 
 const to24 = (t) => { const x = tmin(t); return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
 const to12 = (h) => { const [a, b] = h.split(':').map(Number); return ((a + 11) % 12 + 1) + ':' + String(b).padStart(2, '0') + (a >= 12 ? ' PM' : ' AM'); };
 export const GUEST_KEY = 'diet.guests';
+// Household members for Cook together: the list they chose to share (names and strength only). A member who keeps it private, or whose list cannot be read, is still in the meal: `confirm` means "ask them to confirm this meal".
+export async function householdPeople(engine, ports = {}) {
+  const ids = engine.household ? engine.household() : [], names = ports.people ? await Promise.resolve(ports.people()).catch(() => []) : [], out = [];
+  for (const id of ids) { const r = await engine.allergies.of(id), name = ((names || []).find((x) => x.id === id) || {}).name || 'Household member';
+    out.push(r.hidden || !r.answered ? { id, name, household: true, confirm: true, allergies: null } : { id, name, household: true, allergies: { answered: true, none: !!r.none, items: r.items } }); }
+  return out;
+}
 export function appActions(c) {
   const { m, D, engine, services } = c, L = engine.library, ap = () => D.app;
   const collect = () => { const r = c.root(); if (!r) return; for (const el of r.querySelectorAll('[data-ap]')) setPath(D.app, el.dataset.ap, el.value); };
@@ -17,8 +24,8 @@ export function appActions(c) {
   const toast = (msg, undo) => c.say({ msg, action: undo ? { label: 'Undo', run: async () => { await undo(); await c.reload(); } } : null });
   const reloadTo = async (sheet) => { await c.reload(); await c.show(sheet); };
   const blankRec = () => ({ name: '', servings: 1, items: [], batch: null, method: '' });
-  const people = async () => { const g = c.kv ? (await c.kv.get(GUEST_KEY).catch(() => null)) || [] : []; return [{ id: 'me', name: 'You', me: true, allergies: m.allergies }, ...g]; };
-  const saveGuests = async (P) => { if (c.kv) await c.kv.set(GUEST_KEY, P.filter((p) => !p.me).map(({ id, name, allergies }) => ({ id, name, allergies }))); };
+  const people = async () => { const g = c.kv ? (await c.kv.get(GUEST_KEY).catch(() => null)) || [] : []; return [{ id: 'me', name: 'You', me: true, allergies: m.allergies }, ...(await householdPeople(engine, c.ports)), ...g]; };
+  const saveGuests = async (P) => { if (c.kv) await c.kv.set(GUEST_KEY, P.filter((p) => !p.me && !p.household).map(({ id, name, allergies }) => ({ id, name, allergies }))); };
   const A = {
     // ---- recipes
     'a.recipe': async (id) => { const r = id && m.S.recipes.find((x) => x.id === id); D.app.rec = r ? { id: r.id, name: r.name, servings: r.servings, items: clone(r.items || []), batch: r.batch && r.batch.on ? { ...r.batch } : null, method: r.method || '' } : blankRec(); D.app.fq = ''; await c.show('recipe'); },
@@ -65,6 +72,7 @@ export function appActions(c) {
       let al = { answered: true, none: g.none, items: [] }; for (const k of g.keys) al = setAllergy(al, k, 'allergy');
       C.people.push({ id: 'g' + Date.now().toString(36) + C.people.length, name: g.name.trim().slice(0, 40), allergies: al }); C.guest = null; C.res = null; await saveGuests(C.people); c.redraw();
     },
+    'a.cc': async (id) => { const C = D.app.cook, k = C.sel + '|' + id; C.confirmed = { ...(C.confirmed || {}), [k]: !(C.confirmed || {})[k] }; c.redraw(); },
     'a.cp.del': async (i) => { collect(); const C = D.app.cook; C.people.splice(+i, 1); C.res = null; C.sel = null; await saveGuests(C.people); c.redraw(); },
     'a.cgo': async () => { collect(); const C = D.app.cook; C.res = cookTogether(m.S, C.people.map((p) => ({ ...p, kcal: num(p.kcal) || 0 }))); C.sel = null; c.redraw(); },
     'a.cr': async (id) => { const C = D.app.cook, r = m.S.recipes.find((x) => x.id === id), ps = C.people.map((p) => ({ ...p, kcal: num(p.kcal) || 0 })); C.sel = id; C.portions = portionsFor(m.S, r, ps); C.shop = shoppingFor(m.S, r, C.portions); c.redraw(); },

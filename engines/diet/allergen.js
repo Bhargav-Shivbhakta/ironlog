@@ -19,12 +19,13 @@ const label = (k) => { const a = ALLERGENS.find((x) => x.key === k); return a ? 
 const lower = (k) => label(k).toLowerCase();
 
 // profile = {answered: bool, items: [{key, strength}]}. The question is required: until it is answered nothing is planned or logged as "safe".
-export const emptyAllergies = () => ({ answered: false, none: false, items: [] });
+export const emptyAllergies = () => ({ answered: false, none: false, items: [], share: true });   // share: household members may see this list (decision 2026-12-17), default yes
+export const sharesAllergies = (a) => !a || a.share !== false;
 export function setAllergy(a, key, strength) {
   const items = a.items.filter((x) => x.key !== key); if (strength) items.push({ key, strength });
-  return { answered: items.length > 0 || a.none, none: items.length ? false : a.none, items };
+  return { ...a, answered: items.length > 0 || a.none, none: items.length ? false : a.none, items };
 }
-export const setNone = (a, on) => ({ answered: !!on || a.items.length > 0, none: !!on, items: on ? [] : a.items });
+export const setNone = (a, on) => ({ ...a, answered: !!on || a.items.length > 0, none: !!on, items: on ? [] : a.items });
 export const hasAnswered = (a) => !!(a && (a.none || (a.items && a.items.length)));
 export const strengthOf = (a, key) => { const x = ((a && a.items) || []).find((i) => i.key === key); return x ? x.strength : null; };
 export const countDeclared = (a) => ((a && a.items) || []).length;

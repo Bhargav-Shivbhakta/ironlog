@@ -83,6 +83,7 @@ test('Cook together: everyone is checked, any number of people, the first red wi
   const unans = checkRecipe(S, S.recipes[1], [{ id: 9, name: 'Z', allergies: null }]); assert.equal(unans.ok, false, 'a person who has not answered is not treated as safe');
   const pt = portionsFor(S, S.recipes[1], [{ id: 1, name: 'A', kcal: 600 }, { id: 2, name: 'B' }, { id: 3, name: 'C', kcal: 10 }]); assert.equal(pt[1].servings, 1); assert.equal(pt[2].servings, 0.5); assert.ok(pt[0].servings > 1 && pt[0].servings <= 3);
   const sh = shoppingFor(S, S.recipes[1], [{ servings: 2 }, { servings: 1.5 }]); assert.equal(sh.servings, 3.5); assert.equal(sh.lines[0].qty, 525);
+  const conf = checkRecipe(S, S.recipes[1], [{ id: 1, name: 'A', allergies: none }, { id: 7, name: 'Bo', confirm: true, allergies: null }]); assert.equal(conf.ok, false, 'a household member who keeps the list private must confirm'); assert.equal(conf.per[1].level, 'confirm'); assert.match(conf.per[1].lines[0], /Ask Bo to confirm/);
   assert.equal(cookTogether(S, [], S.recipes).people, 0);
 });
 test('water days: read from the Water app records, with the goal it had', async () => {
@@ -94,4 +95,19 @@ test('habits and the pinned food are records in the store, so another device of 
   const a = await make(); await a.diet.habits.set({ list: [{ id: 'h1', name: 'Walk' }], log: { [T]: { h1: true } } }); await a.diet.pin.set({ foodId: 'oats' });
   assert.deepEqual((await a.diet.habits.get()).list, [{ id: 'h1', name: 'Walk' }]); assert.equal((await a.diet.pin.get()).foodId, 'oats');
   const raw = await a.store.get({ kind: 'goals', id: 'habits' }); assert.ok(raw && raw.list.length === 1, 'it is in goals/habits, not on the device');
+});
+test('household allergies: shared list only, default yes, private or refused means hidden', async () => {
+  const a = await make('ann'); await a.diet.allergies.set({ answered: true, none: false, items: [{ key: 'peanuts', strength: 'allergy' }] });
+  assert.equal((await a.diet.allergies.get()).share, true, 'default yes');
+  await a.diet.allergies.set({ answered: true, none: false, items: [{ key: 'peanuts', strength: 'allergy' }], share: false }); assert.equal((await a.diet.allergies.get()).share, false);
+  const { setAllergy, setNone, emptyAllergies, sharesAllergies } = await import('../allergen.js'); const x = setAllergy({ ...emptyAllergies(), share: false }, 'milk', 'allergy'); assert.equal(x.share, false, 'changing the list keeps the choice'); assert.equal(setNone(x, true).share, false); assert.equal(sharesAllergies(null), true);
+  assert.deepEqual(await a.diet.allergies.of('nobody'), { hidden: true }, 'no record or no access: hidden, never guessed');
+});
+test('household allergies: a member who shares is readable by the other, one who does not stays hidden', async () => {
+  const server = createMemoryServer({ clock: () => 1000 }); const mk = (uid, permit) => { const bus = createBus({ now: () => 1 }), backend = createMemoryBackend({ server, clock: () => 900 }); let n = 0, t = 5000;
+    const store = createStore({ backend, bus, ids: () => uid + ++n }); store.plug({ session: () => ({ uid, hid: 'h' }), permit }); return createDiet({ store, bus, today: () => T, now: () => ++t, rand: () => 0.5, kv: memoryKv(), partnerUid: uid === 'ann' ? 'bob' : 'ann' }); };
+  const bob = mk('bob', () => false), ann = mk('ann', () => true);
+  await bob.allergies.set({ answered: true, none: false, items: [{ key: 'milk', strength: 'intolerance' }], share: true });
+  const r = await ann.allergies.of('bob'); assert.deepEqual(r.items, [{ key: 'milk', strength: 'intolerance' }]); assert.deepEqual(ann.household(), ['bob']);
+  await bob.allergies.set({ answered: true, none: false, items: [{ key: 'milk', strength: 'intolerance' }], share: false }); assert.deepEqual(await ann.allergies.of('bob'), { hidden: true });
 });

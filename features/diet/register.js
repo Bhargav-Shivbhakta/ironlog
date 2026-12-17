@@ -3,19 +3,18 @@
 // With no `engine` (the dev build) it makes an in-memory one with made-up data and a Grocery stub. With real data the door passes its own engine
 // (createDiet({store, bus, today, now, kv, inventory, ...})), the Grocery `grocery` port ({read, write}) and `transport(path, body)` that calls the server (README "Server contract").
 // Setup opens on its own the first time (`firstRun: true`). Outside services stay off until the server reports its keys and the person turns them on in Diet settings.
-import { createServices } from './services.js';
 import { createModel } from './model.js';
 import { installDiet } from './widget.js';
-import { createDevDiet } from './dev.js';
-import { devTransport } from './dev-transport.js';
+export { PAGE_ROUTES } from './pages.js';
 
-export async function registerDiet({ registry, bus, today, kv = null, engine = null, grocery = null, ports = null, transport = null, onOpen, prefill, look, setup = true, firstRun = false, long = false, many = false, train = false, keys, country = null }) {
-  const dev = engine ? null : await createDevDiet({ today, bus, kv: kv || undefined, setup, long, many, train });
+export async function registerDiet({ registry, bus, today, kv = null, engine = null, grocery = null, ports = null, transport = null, onOpen, prefill, look, setup = true, firstRun = false, long = false, many = false, train = false, keys, country = null, router = null }) {
+  const dev = engine ? null : await (await import('./dev.js')).createDevDiet({ today, bus, kv: kv || undefined, setup, long, many, train });
   const eng = engine || dev.engine, g = grocery || (dev && dev.grocery), k = kv || (dev && dev.kv);
-  const tr = transport || (dev && devTransport({ keys })), P = ports || (dev && { todo: dev.ports.todo, grocery: groceryPort(g) });
-  const services = createServices({ transport: tr, kv: k, country });
+  const tr = transport || (dev && (await import('./dev-transport.js')).devTransport({ keys })), P = ports || (dev && { todo: dev.ports.todo, water: dev.ports.water, grocery: groceryPort(g) });
+  let real = null; const load = () => (real = real || import('./services.js').then((x) => x.createServices({ transport: tr, kv: k, country })));
+  const services = new Proxy({}, { get: (_, key) => (key === 'then' ? undefined : async (...a) => (await load())[key](...a)) });   // services.js loads the first time a sheet needs it
   const model = createModel({ engine: eng, today, kv: k, grocery: g, ports: P || {}, services });
-  const widget = installDiet({ model, registry, engine: eng, today, look, services, kv: k, onOpen, prefill, ports: P || {} });
+  const widget = installDiet({ model, registry, engine: eng, today, look, services, kv: k, onOpen, prefill, ports: P || {}, router });
   if (firstRun) widget.maybeSetup();
   return { widget, model, engine: eng, services, dev, transport: tr };
 }
