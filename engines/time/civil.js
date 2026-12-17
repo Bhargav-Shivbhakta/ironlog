@@ -1,0 +1,74 @@
+// Pure calendar maths on date keys ("YYYY-MM-DD") and time zones.
+// A date key is a calendar day with no time and no zone. Local dates always come from the zone's wall clock
+// (Intl), never from toISOString (which is UTC and gives the wrong day in the evening west of Greenwich).
+const KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
+const pad = (n, w = 2) => String(n).padStart(w, '0');
+const WEEKDAYS = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+
+export function parseKey(key) {
+  const m = KEY.exec(key);
+  if (!m) throw new Error(`bad date key "${key}"`);
+  const [y, mo, d] = [+m[1], +m[2], +m[3]];
+  const t = new Date(Date.UTC(y, mo - 1, d));
+  if (t.getUTCFullYear() !== y || t.getUTCMonth() !== mo - 1 || t.getUTCDate() !== d) throw new Error(`bad date key "${key}"`);
+  return { y, m: mo, d };
+}
+export const isKey = (key) => { try { parseKey(key); return typeof key === 'string'; } catch { return false; } };
+const days = (key) => { const { y, m, d } = parseKey(key); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
+const fromDays = (n) => { const t = new Date(n * 86400000); return `${pad(t.getUTCFullYear(), 4)}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`; };
+
+export const addDays = (key, n) => fromDays(days(key) + n);
+export const daysBetween = (a, b) => days(b) - days(a);
+export const weekday = (key) => (((days(key) + 4) % 7) + 7) % 7; // 0 = Sunday (1970-01-01 was a Thursday)
+
+export function normaliseWeekStart(ws) {
+  if (typeof ws === 'number' && ws >= 0 && ws <= 6) return ws;
+  if (typeof ws === 'string' && ws.slice(0, 3).toLowerCase() in WEEKDAYS) return WEEKDAYS[ws.slice(0, 3).toLowerCase()];
+  throw new Error(`bad week start "${ws}"`);
+}
+export function weekStartOf(key, weekStart = 'mon') {
+  const ws = normaliseWeekStart(weekStart);
+  return addDays(key, -((weekday(key) - ws + 7) % 7));
+}
+export function weekOf(key, weekStart = 'mon') {
+  const start = weekStartOf(key, weekStart);
+  return { start, end: addDays(start, 6), days: Array.from({ length: 7 }, (_, i) => addDays(start, i)) };
+}
+
+// ---- zones -------------------------------------------------------------------------------------------------
+const fmtCache = new Map();
+function fmt(tz) {
+  let f = fmtCache.get(tz);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    fmtCache.set(tz, f);
+  }
+  return f;
+}
+export function isZone(tz) { try { fmt(tz); return typeof tz === 'string' && tz.length > 0; } catch { return false; } }
+export const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
+export function toZone(t, tz) {
+  const ms = t instanceof Date ? t.getTime() : t;
+  const p = {};
+  for (const { type, value } of fmt(tz).formatToParts(ms)) p[type] = value;
+  const hour = +p.hour % 24;
+  const date = `${p.year}-${p.month}-${p.day}`;
+  return { date, hour, minute: +p.minute, second: +p.second, time: `${pad(hour)}:${p.minute}`, weekday: weekday(date) };
+}
+export const dateKey = (t, tz = deviceZone()) => toZone(t, tz).date;
+
+const offsetAt = (ms, tz) => { const p = toZone(ms, tz); const { y, m, d } = parseKey(p.date); return Date.UTC(y, m - 1, d, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000; };
+
+// Wall-clock time in a zone -> the instant. A time inside a spring-forward gap moves forward by the gap;
+// a time that happens twice (autumn) resolves to the earlier one.
+export function zonedToEpoch(key, time, tz) {
+  const { y, m, d } = parseKey(key);
+  const [hh, mm] = time.split(':').map(Number);
+  const wall = Date.UTC(y, m - 1, d, hh, mm);
+  const o1 = offsetAt(wall - offsetAt(wall, tz), tz);      // offset in force near the guess
+  const candidates = new Set([wall - offsetAt(wall - 86400000, tz), wall - offsetAt(wall + 86400000, tz), wall - o1]);
+  const valid = [...candidates].filter((ms) => offsetAt(ms, tz) === wall - ms).sort((a, b) => a - b);
+  if (valid.length) return valid[0];
+  return wall - offsetAt(wall - 86400000, tz); // gap: interpret with the offset from before the change
+}

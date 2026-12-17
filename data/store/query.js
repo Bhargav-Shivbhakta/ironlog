@@ -1,0 +1,19 @@
+import { getPath } from './fieldops.js';
+// Query = { where: [[field, op, value]], orderBy: [[field, 'asc'|'desc']], limit, after }
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const ops = {
+  '==': (a, b) => JSON.stringify(a) === JSON.stringify(b), '!=': (a, b) => JSON.stringify(a) !== JSON.stringify(b),
+  '>': (a, b) => a != null && a > b, '>=': (a, b) => a != null && a >= b, '<': (a, b) => a != null && a < b, '<=': (a, b) => a != null && a <= b,
+  in: (a, b) => b.some((x) => JSON.stringify(x) === JSON.stringify(a)), 'array-contains': (a, b) => Array.isArray(a) && a.some((x) => JSON.stringify(x) === JSON.stringify(b)),
+};
+export function matches(doc, where = []) {
+  return where.every(([f, op, v]) => { const fn = ops[op]; if (!fn) throw new Error(`unsupported operator ${op}`); return fn(getPath(doc, f), v); });
+}
+// docs: [{id, data}] -> filtered, ordered, limited (id breaks ties so paging by cursor is stable)
+export function run(docs, q = {}) {
+  let out = docs.filter((d) => matches(d.data, q.where));
+  const order = q.orderBy?.length ? q.orderBy : [];
+  out.sort((a, b) => { for (const [f, dir] of order) { const c = cmp(getPath(a.data, f), getPath(b.data, f)); if (c) return dir === 'desc' ? -c : c; } return cmp(a.id, b.id); });
+  if (q.after) { const i = out.findIndex((d) => d.id === q.after); if (i >= 0) out = out.slice(i + 1); }
+  return q.limit ? out.slice(0, q.limit) : out;
+}

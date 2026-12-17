@@ -1,0 +1,201 @@
+// data/store: the one place the database is called (A-11, D-2). Architecture 07, DATA-MODEL §3.
+// Imports only the bus and the kind registry; session, permission, history entry and denied-write handling
+// are plugged in once at start-up (architecture 02 §2.4a), so Data stays at the bottom of the layers.
+import { fv } from './fieldops.js';
+import { splitBatches } from './batch.js';
+import { newId } from './ids.js';
+import { createBudget } from './budget.js';
+import { locate } from './paths.js';
+import { checkFields, createStamps, updateStamps, err } from './stamps.js';
+
+const MAX_LISTENERS = 20;
+const HISTORY_FIELDS = 60;
+const SYSTEM_DOC = /^(users\/[^/]+|households\/[^/]+|households\/[^/]+\/members\/[^/]+)$/;
+const rec = (d) => ({ id: d.id, ...d.data });
+const ref = (kind, id, owner) => ({ kind, id, owner });
+
+export function createStore({ backend, bus, ids = newId, telemetry = () => {} }) {
+  let plugs = null, lastUid = null, pending = 0;
+  const pendingCbs = new Set();
+  const setPending = (n) => { pending = n; for (const cb of [...pendingCbs]) cb(n); };
+  const watches = new Map();       // key -> {off, cbs:Set, kind, owner, coll}
+  const failureCbs = new Set();
+  const stats = () => ({ ...backend.stats(), listeners: watches.size, pending });
+  const budget = createBudget({ backend, listeners: () => watches.size, report: telemetry });
+
+  function session() {
+    const s = plugs?.session?.();
+    if (!s?.uid) throw err('unauthenticated', 'no signed-in session (plug a session first)');
+    return s;
+  }
+  // Is this person allowed to touch that space? Own and household are open; the partner's goes through `permit`.
+  function allow(action, loc, kind) {
+    if (loc.scope !== 'partner') return;
+    if (loc.k.share !== 'S') throw err('permission-denied', `${kind} is never shared`);
+    if (!plugs.permit || plugs.permit(action, kind, loc.owner) !== true) throw err('permission-denied', `no ${action} access to ${kind} of ${loc.owner}`);
+  }
+
+  // ---- writes: build units, split into batches, send --------------------------------------------------------
+  async function unitFor(op, s) {
+    const me = s.uid;
+    if (op.op === 'create') {
+      const loc0 = locate(op.kind, op.id ?? 'x', op.owner, s);
+      checkFields(op.data);
+      const explicit = op.id != null;
+      if (loc0.k.id === 'fixed' && !explicit) throw err('invalid-argument', `${op.kind} needs an id (one record per day or plan)`);
+      const id = explicit ? op.id : ids();
+      const loc = locate(op.kind, id, op.owner, s); allow('write', loc, op.kind);
+      const data = { ...op.data, ...createStamps(me, loc.owner) };
+      return finish(op, loc, id, { op: 'set', data, merge: loc.k.id === 'fixed' || explicit }, s, { op: 'create', before: null });
+    }
+    const r = op.ref; const loc = locate(r.kind, r.id, r.owner, s);
+    if (op.op === 'hardDelete') {
+      if (loc.scope === 'partner') throw err('permission-denied', 'only your own records can be deleted for good');
+      return { loc, ref: { ...ref(r.kind, r.id, loc.owner), path: loc.path }, units: [{ op: 'delete', path: loc.path }], lookups: loc.scope === 'household' ? 1 : 0, docs: 1 };
+    }
+    allow('write', loc, r.kind);
+    let fields;
+    if (op.op === 'update') { checkFields(op.fields, { allowDotted: true }); fields = op.fields; }
+    else if (op.op === 'softDelete') fields = { deleted: true };
+    else if (op.op === 'increment') fields = { [op.field]: fv.increment(op.n) };
+    else throw err('invalid-argument', `unknown operation ${op.op}`);
+    const before = loc.scope === 'partner' ? await beforeOf(loc.path, fields) : null;
+    return finish(op, loc, r.id, { op: 'update', data: { ...fields, ...updateStamps(me) } }, s, { op: op.op === 'softDelete' ? 'softDelete' : 'update', before });
+  }
+  async function beforeOf(path, fields) {
+    const cur = (await backend.get(path)).data || {}; const out = {};
+    for (const k of Object.keys(fields).slice(0, HISTORY_FIELDS)) {
+      let v = k.split('.').reduce((o, p) => (o == null ? undefined : o[p]), cur);
+      if (typeof v === 'string' && v.length > 500) v = 'changed';
+      out[k] = v === undefined ? null : v;
+    }
+    return out;
+  }
+  function finish(op, loc, id, main, s, meta) {
+    const u = { loc, ref: { ...ref(op.kind ?? op.ref.kind, id, loc.owner), path: `${loc.coll}/${id}` }, units: [{ ...main, path: loc.path.replace(/\/[^/]*$/, `/${id}`) }], lookups: loc.scope === 'household' ? 1 : 0, docs: 1 };
+    if (op.lookups != null) u.lookups = op.lookups;
+    if (loc.scope === 'partner') {                    // the record and its history entry are one batch, alone (3.4)
+      if (!plugs.historyEntry) throw err('permission-denied', 'partner writes need the history plug');
+      const entryId = ids(); const kind = u.ref.kind;
+      const entry = plugs.historyEntry({ op: meta.op, kind, docId: id, owner: loc.owner, by: s.uid, before: meta.before });
+      main.data.lastChangeId = entryId;
+      u.units.push({ op: 'set', merge: false, path: `users/${loc.owner}/changes/${entryId}`, data: { ...entry, kind, docId: id, op: meta.op, before: meta.before, ...createStamps(s.uid, loc.owner) } });
+      Object.assign(u, { lookups: 11, docs: 2, alone: true });
+    }
+    return u;
+  }
+
+  async function run(opList) {
+    const s = session(); const units = [];
+    for (const op of opList) units.push(await unitFor(op, s));
+    const refs = units.map((u) => u.ref);   // {kind, id, owner, path}
+    for (const group of splitBatches(units)) {
+      const ops = group.flatMap((u) => u.units);
+      setPending(pending + 1);
+      const res = backend.commit(ops);
+      res.acked.then(() => setPending(pending - 1), (e) => { setPending(pending - 1); failed(e, group, ops); });
+      await res.accepted;
+    }
+    emitLocal(refs);
+    return refs;
+  }
+  function failed(e, group, ops) {
+    const w = { code: e.code, kind: group[0].ref.kind, refs: group.map((u) => u.ref), ops };
+    telemetry({ kind: 'writeFailed', code: e.code });
+    for (const cb of failureCbs) cb({ ...w, error: e });
+    try { plugs?.onDenied?.(w, e); } catch (x) { telemetry({ kind: 'onDeniedError', error: x }); }
+  }
+  function emitLocal(refs) {
+    const byKind = new Map();
+    for (const r of refs) (byKind.get(r.kind) || byKind.set(r.kind, []).get(r.kind)).push(r);
+    for (const [kind, list] of byKind) for (let i = 0; i < list.length; i += 10) bus?.emit(`${kind}.changed`, { refs: list.slice(i, i + 10).map(({ kind: k, id, owner }) => ({ kind: k, id, owner })), source: 'local' }, { source: 'local' });
+  }
+
+  const one = async (op) => (await run([op]))[0];
+  const refOf = (r) => ({ kind: r.kind, id: r.id, owner: r.owner });
+
+  // ---- reads ---------------------------------------------------------------------------------------------------
+  const toQuery = (where, o) => ({ where: o.includeDeleted ? where : [...where, ['deleted', '==', false]], orderBy: o.orderBy, limit: o.limit, after: o.after });
+  async function get(r, o = {}) {
+    const s = session(); const loc = locate(r.kind, r.id, r.owner, s); allow('read', loc, r.kind);
+    const d = await backend.get(loc.path, { source: o.source });
+    return d.exists ? rec(d) : null;
+  }
+  async function query(kind, where = [], o = {}) {
+    const s = session(); const loc = locate(kind, null, o.owner, s); allow('read', loc, kind);
+    return (await backend.query(loc.coll, toQuery(where, o), { source: o.source })).map(rec);
+  }
+  function watch(kind, where, cb, o = {}) {
+    const s = session(); const loc = locate(kind, null, o.owner, s); allow('read', loc, kind);
+    const q = toQuery(where || [], o); const key = `${loc.coll}|${JSON.stringify(q)}`;
+    let w = watches.get(key);
+    if (!w) {
+      if (watches.size >= MAX_LISTENERS) { telemetry({ kind: 'listenerCap', coll: loc.coll }); throw err('resource-exhausted', `a page may hold ${MAX_LISTENERS} listeners; refusing the next one`); }
+      w = { cbs: new Set(), kind, owner: loc.owner, key };
+      w.off = backend.watch(loc.coll, q, (snap) => fan(w, snap), (e) => end(w, e.code || 'error'));
+      watches.set(key, w); budget.noteListeners();
+    }
+    w.cbs.add(cb);
+    return () => { w.cbs.delete(cb); if (!w.cbs.size && watches.get(key) === w) { w.off(); watches.delete(key); } };
+  }
+  function fan(w, snap) {
+    const remote = snap.changes.filter((c) => c.origin === 'server').map((c) => ref(w.kind, c.id, w.owner));
+    if (remote.length) for (let i = 0; i < remote.length; i += 10) bus?.emit(`${w.kind}.changed`, { refs: remote.slice(i, i + 10), source: 'remote' }, { source: 'remote' });
+    const out = { records: snap.docs.map(rec), changes: snap.changes.map((c) => ({ type: c.type, record: rec(c), origin: c.origin })), fromCache: snap.fromCache };
+    for (const cb of [...w.cbs]) { try { cb(out); } catch (error) { telemetry({ kind: 'watchCallbackError', error }); } }
+  }
+  function end(w, reason) {
+    if (watches.get(w.key) !== w) return;
+    w.off(); watches.delete(w.key);
+    for (const cb of [...w.cbs]) { try { cb({ ended: true, reason, records: [], changes: [] }); } catch { /* ignore */ } }
+  }
+  const closeAll = (reason) => { for (const w of [...watches.values()]) end(w, reason); };
+
+  // ---- plugs and bus ---------------------------------------------------------------------------------------------
+  function plug(p) {
+    if (plugs) throw new Error('store.plug() may be called once');
+    plugs = Object.freeze({ ...p });
+    lastUid = p.session?.()?.uid ?? null;
+    bus?.on('share.changed', (e) => { if (e.data.level === 'none') for (const w of [...watches.values()]) if (w.owner === e.data.owner && w.kind === e.data.kind) end(w, 'share-removed'); }, { order: 1 });
+    bus?.on('session.changed', async (e) => {
+      const uid = e.data.uid ?? null;
+      if (uid === lastUid) return;
+      const had = lastUid; lastUid = uid;
+      if (had) { closeAll('signed-out'); await backend.clearCache?.(); }
+    }, { order: 1 });
+  }
+
+  // Read-only access to the admin-written docs Identity needs (users/{uid}, households/{hid}, members).
+  const system = {
+    async getDoc(path) { session(); if (!SYSTEM_DOC.test(path)) throw err('permission-denied', 'not a system document'); const d = await backend.get(path); return d.exists ? { id: d.id, ...d.data } : null; },
+    watchDoc(path, cb) { session(); if (!SYSTEM_DOC.test(path)) throw err('permission-denied', 'not a system document'); return backend.watchDoc(path, (d) => cb(d.exists ? { id: d.id, ...d.data } : null)); },
+    watchMembers(hid, cb) { session(); return backend.watch(`households/${hid}/members`, {}, (snap) => cb(snap.docs.map(rec))); },
+    async listMembers(hid) { session(); return (await backend.query(`households/${hid}/members`, {}, { source: 'server' })).map(rec); },
+    async setProfile(fields) {                       // the person edits only name and colour of their own users/{uid}
+      const s = session(); const bad = Object.keys(fields).filter((k) => !['displayName', 'color'].includes(k));
+      if (bad.length) throw err('permission-denied', `cannot change ${bad.join(', ')}`);
+      const r = backend.commit([{ op: 'update', path: `users/${s.uid}`, data: fields }]); await r.accepted; return r.acked;
+    },
+  };
+
+  return {
+    plug, fv, budget, stats, system,
+    me: () => session().uid,
+    create: (kind, data, o = {}) => one({ op: 'create', kind, data, id: o.id, owner: o.owner }),
+    update: (r, fields) => one({ op: 'update', ref: refOf(r), fields }),
+    softDelete: (r) => one({ op: 'softDelete', ref: refOf(r) }),
+    hardDelete: (r) => one({ op: 'hardDelete', ref: refOf(r) }),
+    increment: (r, field, n = 1) => one({ op: 'increment', ref: refOf(r), field, n }),
+    batch: (ops) => run(ops.map((o) => (o.op === 'create' ? o : { ...o, ref: refOf(o.ref) }))),
+    get, query, watch,
+    onPending: (cb) => { pendingCbs.add(cb); return () => pendingCbs.delete(cb); },
+    online: () => backend.online(), onOnline: (cb) => backend.onOnline(cb),
+    // Send already-built backend writes again (Sync's "Retry" after a refusal). Same stamps, same ids.
+    async resend(ops, meta = {}) {
+      session(); setPending(pending + 1); const r = backend.commit(ops); await r.accepted;
+      r.acked.then(() => setPending(pending - 1), (e) => { setPending(pending - 1); failed(e, [{ ref: meta.ref || { kind: meta.kind || 'unknown' } }], ops); });
+    },
+    onFailure: (cb) => { failureCbs.add(cb); return () => failureCbs.delete(cb); },
+    _backend: backend,
+  };
+}
