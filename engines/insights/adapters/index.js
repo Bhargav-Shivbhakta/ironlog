@@ -9,16 +9,27 @@ import { addDays, by, sum, zeroFill } from './util.js';
 export const READS = ['workouts', 'checkins', 'trainingPlan', 'diary', 'goals', 'water', 'transactions', 'budgetCategories', 'bills', 'incomeSources', 'accounts', 'chores', 'choreLog',
   'shopLines', 'products', 'pledges', 'skinCheckins', 'skinProducts', 'skinDone', 'tasks', 'routines', 'events', 'focusSessions', 'notes'];
 const DATED = new Set(['workouts', 'checkins', 'diary', 'water', 'choreLog', 'skinCheckins', 'skinDone']);
+// Kinds that grow for ever but have no `date` field are windowed on the field the adapters read (a 5-year user would otherwise read 30,000+ records on every run).
+// Each entry returns a list of queries (merged by id): [[where...], ...]. Parity with the unbounded read is tested in test/windows.test.js.
+const WINDOWED = {
+  transactions: (from) => [[['date', '>=', addDays(from, -31)]]],                                  // monthInput reads the three whole months before this one
+  shopLines: (from) => [[['boughtAt', '>=', from]]],                                               // only bought lines are read, by boughtAt
+  focusSessions: (from) => [[['startedAt', '>=', from]]],
+  tasks: (from) => [[['doneAt', '>=', from]], [['doneAt', '>=', Date.parse(from)]], [['done', '==', false]]],   // done in the window (ISO or ms), plus every open task
+  events: (_from, today) => [[['start.date', '>=', today]]],                                        // tomorrow and the next 7 days
+};
 
 // owner: another person's uid reads their personal kinds (the store's permit decides); household kinds are always the household's
 export async function loadRecords(store, today, { owner, days = 120, kinds = READS } = {}) {
   const from = addDays(today, -days), out = {};
   await Promise.all(kinds.map(async (kind) => {
-    const info = kindInfo(kind), where = DATED.has(kind) ? [['date', '>=', from]] : [], rows = [], tries = [];
-    if (info.scope === 'U' || info.scope === 'UH') tries.push(() => store.query(kind, where, owner ? { owner } : {}));
-    if (info.scope === 'H' || (info.scope === 'UH' && !owner)) tries.push(() => store.query(kind, where, { owner: null }));
+    const info = kindInfo(kind), wheres = DATED.has(kind) ? [[['date', '>=', from]]] : WINDOWED[kind] ? WINDOWED[kind](from, today) : [[]], rows = [], tries = [];
+    for (const where of wheres) {
+      if (info.scope === 'U' || info.scope === 'UH') tries.push(() => store.query(kind, where, owner ? { owner } : {}));
+      if (info.scope === 'H' || (info.scope === 'UH' && !owner)) tries.push(() => store.query(kind, where, { owner: null }));
+    }
     for (const t of tries) { try { rows.push(...(await t())); } catch (e) { if (!['failed-precondition', 'permission-denied'].includes(e.code)) throw e; } }   // no household yet / no grant: that kind is simply empty
-    out[kind] = rows;
+    out[kind] = wheres.length > 1 ? [...new Map(rows.map((r) => [r.owner + '|' + r.id, r])).values()] : rows;
   }));
   return out;
 }

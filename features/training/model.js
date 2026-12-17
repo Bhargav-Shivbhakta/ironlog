@@ -1,6 +1,7 @@
 // Training model: today's workout as the widget and its sheets see it, built from engines/training (plan, history, progression,
 // readiness, streak) and written back through it (sets, finish, check-in, swap, cardio). No DOM. All actions are async and return
 // {msg, icon?} for the toast, or null when nothing needs saying. The state is plain data, so Undo is a snapshot put back and re-saved.
+import { longify } from './sample.js';
 import { buildProgramme, draftFromPlan, validate } from './programme.js';
 import { addDays, weekday, daysBetween } from '../../engines/time/civil.js';
 import { dayName, readinessFor, supersetBlocks, suggestedRestFor, startRest, remainingSec, addRest, fmtSec, nextTimeTip, buildCardioEntry, estimateCardioKcal, estimateCardioSteps, startState, isWarmup } from '../../engines/training/index.js';
@@ -103,6 +104,8 @@ const hhmm = (iso) => { const d = new Date(iso); return String(d.getUTCHours()).
     await deps.store.create('trainingPlan', { json: JSON.stringify(json) }, { id: 'plan' }); await engine.startOverride.save(date || null);
     return engine.startOverride.shift({ program: { startDate: o.effective, endDate: o.end } }, json.effective, { name: profile.name });
   }
+  // test hook (?long=1): the plan with very long names and 12 extra exercises per day, for the long-content pass
+  const makeLong = async () => { await deps.store.create('trainingPlan', { json: JSON.stringify(longify(await planDoc())) }, { id: 'plan' }); await load(); };
   const startInfo = async () => { const o = await origPlan(), cur = await planDoc(), ov = await engine.startOverride.get(); return { start: cur.effective, end: cur.end, orig: o.effective, edited: !!ov && ov !== o.effective }; };
 
   // ---------- reads ----------
@@ -220,6 +223,6 @@ const hhmm = (iso) => { const d = new Date(iso); return String(d.getUTCHours()).
   };
   const guided = () => { const e = curEx(), s = e && nextSet(e); if (!e) return {}; if (!gdraft || gdraft.s !== s || gdraft.e !== e) { const i = s ? e.sets.indexOf(s) : 0; gdraft = { e, s, w: s ? s.w : 0, r: s ? (s.r || (e.last[i] || [0, e.prog.reps || e.rr[1]])[1]) : 0, eff: '' }; } return gdraft; };
   const resetGuided = () => { gdraft = null; };
-  return { load, profile, now, get state() { return S; }, act, undo, canUndo, live, curEx, nextSet, setsDone, anyDone, vol, prs, restLeft, readiness, lastTxt, week, cardioEst, tips, checkinDraft, guided, resetGuided, units, startInfo, programme: async () => { const r = await deps.store.get({ kind: 'trainingPlan', id: 'plan' }).catch(() => null); return draftFromPlan(r && r.json ? (typeof r.json === 'string' ? JSON.parse(r.json) : r.json) : null, today()); },
+  return { load, profile, now, get state() { return S; }, act, undo, canUndo, live, curEx, nextSet, setsDone, anyDone, vol, prs, restLeft, readiness, lastTxt, week, cardioEst, tips, checkinDraft, guided, resetGuided, units, startInfo, makeLong, programme: async () => { const r = await deps.store.get({ kind: 'trainingPlan', id: 'plan' }).catch(() => null); return draftFromPlan(r && r.json ? (typeof r.json === 'string' ? JSON.parse(r.json) : r.json) : null, today()); },
     on: (fn) => { listeners.add(fn); return () => listeners.delete(fn); }, emit: () => listeners.forEach((f) => f()) };
 }

@@ -93,7 +93,7 @@ automation.proposed: ruleId, proposalId
 automation.undone: runId
 automation.modeChanged: ruleId, mode
 bill.due: billId
-occasion.upcoming: id
+occasion.upcoming: id, date
 block.missed: date, blockId
 day.shapeChanged: date, wake, sleep
 mealPlan.changed: from, to

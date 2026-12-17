@@ -15,6 +15,7 @@ export function createTodoAdapter(h) {
     // tasks with a time on a day (Schedule draws them as blocks) and the ones tied to a block (AUT-005 / AUT-007)
     async timed(date) { return (await T()).tasks().filter((t) => !t.done && t.due === date && t.dueTime).map((t) => ({ id: t.id, title: t.title, start: t.dueTime, minutes: t.est || 30 })); },
     async forBlock(date, blockId) { return (await T()).tasks().filter((t) => (t.blockRefs || []).some((b) => b.blockId === blockId)).map((t) => ({ id: t.id, title: t.title, done: !!t.done })); },
+    async list() { return (await T()).tasks().filter((t) => !t.deleted); },
     async fit() { return (await T()).fitProposal(); },
     async unplaced() { return (await T()).tasks().filter((t) => !t.done && !(t.blockRefs || []).length && t.est).map((t) => ({ id: t.id, title: t.title, minutes: t.est })); },
     async openToday() { const t = await T(); return t.todayOpen().map((x) => ({ id: x.id, title: x.title, from: x.from || null })); },

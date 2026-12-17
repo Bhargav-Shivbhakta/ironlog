@@ -8,8 +8,9 @@ export const PROVIDES = {
   water: { total: 1, goal: 1, add: 2, status: 1 },
   grocery: { dietInventory: 0, listed: 0, addLines: 1, removeLines: 1, fromPlan: 1, addPlan: 1, pantry: 0, pantryNames: 1, products: 0, tagAllergens: 2, taggedProducts: 0, plannedCost: 0, trip: 0, lowStock: 0, addLow: 0, finishTrip: 0 },
   budget: { upNext: 1, bill: 1, pay: 1, unpay: 1, overdue: 0, billsDue: 1, addExpense: 1, removeExpense: 2, foodAllowance: 1, setFoodLimit: 1 },
-  chores: { due: 1, forBlock: 2, tick: 2, linkToBlock: 2, isDone: 2, agenda: 2, sourceItems: 1, upNext: 1, lowSupplies: 0 },
-  todo: { add: 1, remove: 1, find: 2, tick: 2, timed: 1, forBlock: 2, unplaced: 0, fit: 0, openToday: 0 },
+  chores: { list: 0, due: 1, forBlock: 2, tick: 2, linkToBlock: 2, isDone: 2, agenda: 2, sourceItems: 1, upNext: 1, lowSupplies: 0 },
+  calendar: { occasion: 1, upcoming: 1, range: 2 },
+  todo: { list: 0, add: 1, remove: 1, find: 2, tick: 2, timed: 1, forBlock: 2, unplaced: 0, fit: 0, openToday: 0 },
 };
 // consumer -> [provider.method]: every cross-app call a consumer makes (its README "Needs" section, as wired in needs.js)
 export const NEEDS = {
@@ -17,8 +18,9 @@ export const NEEDS = {
   diet: ['grocery.dietInventory', 'grocery.listed', 'grocery.addLines', 'grocery.removeLines', 'grocery.taggedProducts', 'training.isTrainingDay', 'budget.foodAllowance', 'todo.add', 'todo.remove', 'schedule.tick', 'schedule.untick'],
   grocery: ['diet.state', 'diet.logMine', 'diet.logPartner', 'diet.askPartner', 'diet.undoMine', 'diet.saveCookedWeight', 'diet.people', 'budget.addExpense', 'budget.removeExpense', 'todo.add', 'todo.remove', 'schedule.show', 'schedule.unshow'],
   budget: ['todo.add'],
+  calendar: ['todo.list', 'chores.list', 'schedule.blocks', 'budget.billsDue', 'todo.add'],
   chores: ['grocery.addLines', 'grocery.removeLines', 'grocery.listed', 'schedule.freeSlots', 'training.isHeavyDay'],
-  todo: ['chores.upNext', 'chores.tick', 'budget.upNext', 'budget.pay', 'budget.bill', 'budget.overdue', 'schedule.blocks', 'schedule.freeSlots', 'schedule.moveBlock', 'grocery.trip', 'grocery.pantryNames'],
+  todo: ['calendar.occasion', 'calendar.upcoming', 'chores.upNext', 'chores.tick', 'budget.upNext', 'budget.pay', 'budget.bill', 'budget.overdue', 'schedule.blocks', 'schedule.freeSlots', 'schedule.moveBlock', 'grocery.trip', 'grocery.pantryNames'],
   schedule: ['chores.sourceItems', 'todo.timed', 'todo.forBlock', 'todo.tick', 'todo.unplaced', 'todo.fit', 'chores.forBlock', 'chores.tick', 'diet.forBlock', 'diet.tick', 'chores.agenda'],
   water: [],
 };

@@ -139,3 +139,15 @@ test('10. with no app open: master off and Pause stop every rule; a chain stops 
   assert.equal((await sc.blocks(T)).find((x) => x.id === gym.id).done, false, 'a block you undid is not ticked again today');
   h.stop();
 });
+
+test('11. a close friend\'s birthday is a few days away: To-Do gets a gift task (AUT-013), one Undo removes it, and it is not made twice', async () => {
+  const h = await makeHousehold({ strict: true }), cal = await h.engine('calendar'), ca = await h.adapter('calendar'), td = await h.adapter('todo');
+  const d = new Date(Date.parse(T + 'T12:00:00Z') + 4 * 864e5); const r = await cal.addOccasion({ name: 'Priya', month: d.getUTCMonth() + 1, day: d.getUTCDate(), circle: 'close' }); assert.ok(r.id || r.ok !== false, JSON.stringify(r));
+  assert.equal((await ca.upcoming(8)).length, 1); assert.equal((await ca.upcoming(8))[0].name, 'Priya');
+  await h.automations.checkNow(); await h.settle();
+  const gift = await td.find('calendar', 'gift:' + (await ca.upcoming(8))[0].id + ':' + (await ca.upcoming(8))[0].date); assert.ok(gift && /Gift for Priya/.test(gift.title), 'gift task');
+  await h.automations.checkNow(); await h.settle(); assert.equal((await td.list()).filter((x) => /Gift for Priya/.test(x.title)).length, 1, 'once');
+  const run = (await h.automations.recent()).find((x) => x.ruleId === 'AUT-013'); assert.ok(run); await h.automations.undo(run.chainId);
+  assert.equal((await td.list()).filter((x) => /Gift for Priya/.test(x.title) && !x.deleted).length, 0, 'undone');
+  h.stop();
+});

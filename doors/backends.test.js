@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createBus } from '../core/bus/bus.js';
+import { createBackends, pickMode, loadSdk, SDK_FILES } from './backends.js';
+
+const CFG = { mode: 'firebase', firebase: { projectId: 'demo-x', apiKey: 'k' }, sdkBase: 'https://sdk.test/', region: 'europe-west1', appCheck: { siteKey: 'site-key', debugToken: true } };
+function fakeSdk() {
+  const log = [], mods = {
+    'firebase-app.js': { initializeApp: (c) => (log.push(['initializeApp', c.projectId]), { name: 'app' }) },
+    'firebase-app-check.js': { ReCaptchaEnterpriseProvider: class { constructor(k) { this.k = k; } }, initializeAppCheck: (a, o) => log.push(['appCheck', o.provider.k, o.isTokenAutoRefreshEnabled]) },
+    'firebase-auth.js': { getAuth: () => (log.push(['getAuth']), { currentUser: null }), onIdTokenChanged() { return () => {}; }, signInWithEmailAndPassword: async () => ({ user: { uid: 'u1' } }), createUserWithEmailAndPassword: async () => ({ user: { uid: 'u1' } }), signOut: async () => {} },
+    'firebase-firestore.js': { initializeFirestore: (a, o) => (log.push(['firestore']), { app: a, o }), persistentLocalCache: (x) => x, persistentMultipleTabManager: () => ({}), serverTimestamp: () => ({}), increment: () => ({}), arrayUnion: () => ({}), arrayRemove: () => ({}), deleteField: () => ({}), doc() {}, collection() {} },
+    'firebase-functions.js': { getFunctions: (a, r) => (log.push(['getFunctions', r]), { r }), httpsCallable: (f, n) => async (d) => (log.push(['call', n, d]), { data: { ok: n } }) },
+  };
+  return { log, importer: async (u) => { const m = mods[u.replace('https://sdk.test/', '')]; if (!m) throw new Error('unexpected module ' + u); return m; } };
+}
+
+test('mode: dev unless the config says firebase with a project; ?backend=dev forces dev', () => {
+  assert.equal(pickMode('', {}), 'dev'); assert.equal(pickMode('', { mode: 'firebase' }), 'dev', 'no project: dev'); assert.equal(pickMode('', CFG), 'firebase'); assert.equal(pickMode('?backend=dev', CFG), 'dev');
+});
+test('dev: a memory store and the made-up household, no SDK loaded', async () => {
+  const win = { location: { search: '' } }, bk = await createBackends({ win, bus: createBus({ strict: false }), importer: async () => { throw new Error('no SDK in dev'); } });
+  assert.equal(bk.mode, 'dev'); assert.equal(bk.devSeed, true); assert.ok(bk.dataStore.create && bk.identityParts.auth && bk.identityParts.store.system); assert.equal(bk.call, undefined);
+});
+test('firebase: loads every SDK module, starts App Check BEFORE the other services, uses the config region, and sets the debug token only when asked', async () => {
+  const f = fakeSdk(), win = { location: { search: '' } }, bk = await createBackends({ win, config: CFG, bus: createBus({ strict: false }), importer: f.importer });
+  assert.equal(bk.mode, 'firebase'); assert.equal(bk.devSeed, false); assert.equal(win.FIREBASE_APPCHECK_DEBUG_TOKEN, true);
+  const names = f.log.map((x) => x[0]); assert.ok(names.indexOf('appCheck') < names.indexOf('getAuth') && names.indexOf('appCheck') < names.indexOf('firestore') && names.indexOf('appCheck') < names.indexOf('getFunctions'), names.join());
+  assert.deepEqual(f.log.find((x) => x[0] === 'appCheck'), ['appCheck', 'site-key', true]); assert.deepEqual(f.log.find((x) => x[0] === 'getFunctions'), ['getFunctions', 'europe-west1']);
+  assert.equal(f.log.filter((x) => x[0] === 'initializeApp').length, 1, 'one app');
+  const w2 = { location: { search: '' } }; await createBackends({ win: w2, config: { ...CFG, appCheck: { siteKey: 's' } }, bus: createBus({ strict: false }), importer: fakeSdk().importer }); assert.equal(w2.FIREBASE_APPCHECK_DEBUG_TOKEN, undefined, 'no debug token in production');
+});
+test('firebase: call() goes through the server names; the Data store is the real store over the Firestore backend; plug gives it the session', async () => {
+  const f = fakeSdk(), bk = await createBackends({ win: { location: { search: '' } }, config: CFG, bus: createBus({ strict: false }), importer: f.importer });
+  assert.deepEqual(await bk.call('bank.exchange', { publicToken: 't' }), { ok: 'bankExchange' }); assert.deepEqual(f.log.find((x) => x[0] === 'call'), ['call', 'bankExchange', { publicToken: 't' }]);
+  await assert.rejects(bk.call('push.schedule', {}), { code: 'unavailable' });
+  assert.deepEqual(await bk.identityParts.functions.call('createInvite', {}), { ok: 'createInvite' });
+  assert.equal(typeof bk.dataStore.system.getDoc, 'function'); assert.equal(typeof bk.dataStore.watch, 'function');
+  bk.plug({ session: () => ({ uid: 'u1', hid: 'h1' }), me: () => ({ uid: 'u1' }), partner: () => null }); assert.equal(bk.dataStore.me(), 'u1');
+  assert.throws(() => bk.plug({ session: () => null, me: () => null, partner: () => null }), /once/);
+});
+test('a missing SDK base or module is a clear error', async () => {
+  await assert.rejects(loadSdk({}), /sdkBase/); await assert.rejects(loadSdk({ sdkBase: 'https://sdk.test/' }, async () => { throw new Error('404'); }), /404/); assert.equal(Object.keys(SDK_FILES).length, 5);
+});

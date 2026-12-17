@@ -5,8 +5,8 @@ import { createRegistry } from '../../core/widgets/registry.js';
 import { KINDS } from '../today/catalog.js';
 
 // which feature file draws which kinds, and the CSS it needs (paths from the site root)
-export const APP_OF = { training: 'training', diet: 'diet', water: 'water', grocery: 'grocery', cook: 'grocery', budget: 'budget', chores: 'chores', todo: 'todo', upnext: 'todo', schedule: 'schedule' };
-export const CSS = { training: ['training', 'insights'], diet: ['diet', 'extra', 'setup'], water: ['water'], grocery: ['grocery', 'shared', 'cook'], budget: ['budget'], chores: ['chores'], todo: ['todo'], schedule: ['schedule'] };
+export const APP_OF = { training: 'training', diet: 'diet', water: 'water', grocery: 'grocery', cook: 'grocery', budget: 'budget', chores: 'chores', todo: 'todo', upnext: 'todo', schedule: 'schedule', calendar: 'calendar' };
+export const CSS = { training: ['training', 'insights'], diet: ['diet', 'extra', 'setup'], water: ['water'], grocery: ['grocery', 'shared', 'cook'], budget: ['budget'], chores: ['chores'], todo: ['todo'], schedule: ['schedule'], calendar: ['calendar'] };
 
 const rows = (n) => Array.from({ length: n }, (_, i) => `<div class="wrow h${100 + i * 30}"><span class="t">Sample row ${i + 1}</span><span class="tm">—</span></div>`).join('');
 const stand = (line) => (size) => (size === 'S' ? `<p class="widget-big">—</p><p class="widget-sub">${line}</p>` : `<p class="widget-sub">${line}</p>${rows(size === 'M' ? 2 : 5)}`);
@@ -33,6 +33,7 @@ export const LOADERS = {
   async budget(h, registry, c) { const { registerBudget } = await import('../budget/register.js'); const t = await h.adapter('todo'); return registerBudget({ registry, bus: h.bus, today: h.today, engine: await h.engine('budget'), members: () => h.people().map((id) => ({ uid: id, displayName: h.nameOf(id) })), call: c.call, addTask: (x) => t.add(x), look: c.look }); },
   async chores(h, registry, c) { const { registerChores } = await import('../chores/register.js'); const g = h.shims.chores().grocery; return registerChores({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('chores'), who: h.me, people: h.people, nameOf: h.nameOf, grocery: g, schedule: { freeSlots: h.shims.chores().freeSlots }, look: c.look }); },
   async todo(h, registry, c) { const { registerTodo } = await import('../todo/register.js'); return registerTodo({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('todo'), store: h.store, sources: undefined, call: c.call, look: c.look }); },
+  async calendar(h, registry, c) { const { registerCalendar } = await import('../calendar/register.js'); return registerCalendar({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('calendar'), call: c.call, onOpen: () => {} }); },
   async schedule(h, registry, c) { const { registerSchedule } = await import('../schedule/register.js'); return registerSchedule({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('schedule'), deps: h.shims.schedule(), nameOf: h.nameOf, look: c.look }); },
 };
 

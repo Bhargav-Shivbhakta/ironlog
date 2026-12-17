@@ -1,8 +1,10 @@
 import { getPath } from './fieldops.js';
 // Query = { where: [[field, op, value]], orderBy: [[field, 'asc'|'desc']], limit, after }
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+// primitives compare directly; only objects and arrays pay for JSON.stringify (every query carries ['deleted','==',false], so this ran once per document per query)
+const prim = (a, b) => a === null || b === null || typeof a !== 'object' || typeof b !== 'object';
 const ops = {
-  '==': (a, b) => JSON.stringify(a) === JSON.stringify(b), '!=': (a, b) => JSON.stringify(a) !== JSON.stringify(b),
+  '==': (a, b) => (prim(a, b) ? a === b : JSON.stringify(a) === JSON.stringify(b)), '!=': (a, b) => (prim(a, b) ? a !== b : JSON.stringify(a) !== JSON.stringify(b)),
   '>': (a, b) => a != null && a > b, '>=': (a, b) => a != null && a >= b, '<': (a, b) => a != null && a < b, '<=': (a, b) => a != null && a <= b,
   in: (a, b) => b.some((x) => JSON.stringify(x) === JSON.stringify(a)), 'array-contains': (a, b) => Array.isArray(a) && a.some((x) => JSON.stringify(x) === JSON.stringify(b)),
 };

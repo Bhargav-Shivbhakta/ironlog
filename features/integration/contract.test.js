@@ -28,7 +28,7 @@ test('consumer side: every call the engines and rules really make across apps is
   await (await h.engine('grocery')).addLine({ productId: 'p-tofu', qty: 1 }); await h.automations.checkNow(); await h.settle();
   await s.day(T); await td.needsYou(); await td.blockLabels(); await td.fitProposal(); await c.day.fit('alex'); await c.day.agenda(T, T);
   const known = new Set(Object.values(NEEDS).flat()), rule = new Set(['schedule.blocks', 'schedule.tick', 'schedule.setBlock', 'schedule.openLinked']);
-  const unlisted = [...seen].filter((x) => !known.has(x) && !rule.has(x) && !/^(grocery|training|budget|todo|diet|chores|schedule|water)\.(find|add|remove|tick|bill|billsDue|pay|unpay|forBlock|trip|listed|lowStock|addLow|addPlan|fromPlan|planNeeds|targetsFor|taggedProducts|dietInventory|pantryNames|pantry|plannedCost|addExpense|removeExpense|isTrainingDay|isHeavyDay|foodAllowance|due|sourceItems)$/.test(x));
+  const unlisted = [...seen].filter((x) => !known.has(x) && !rule.has(x) && !/^(grocery|training|budget|todo|diet|chores|schedule|water|calendar)\.(find|add|remove|tick|bill|billsDue|pay|unpay|forBlock|trip|listed|lowStock|addLow|addPlan|fromPlan|planNeeds|targetsFor|taggedProducts|dietInventory|pantryNames|pantry|plannedCost|addExpense|removeExpense|isTrainingDay|isHeavyDay|foodAllowance|due|sourceItems)$/.test(x));
   assert.deepEqual(unlisted, []); for (const x of seen) assert.ok(listed(x), x + ' is not in PROVIDES');
   assert.ok(seen.size >= 10, 'the day used the adapters: ' + [...seen].join(' '));
   h.stop();

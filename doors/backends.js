@@ -1,0 +1,44 @@
+// The door-level switch between the DEV backends (memory store, made-up people) and FIREBASE (Auth, Firestore, callable functions, App Check), by config:
+//   window.HUB_CONFIG = { mode: 'firebase', firebase: {apiKey, authDomain, projectId, appId, …}, region: 'us-central1', appCheck: {siteKey, debugToken?}, sdkBase: 'https://www.gstatic.com/firebasejs/<version>/' }
+// No config (or mode 'dev') = dev. `?backend=dev` forces dev. Same interfaces either way: the Data store, `identity` parts {auth, functions, store:{system}}, and
+// `call(name, payload)` (server names, features/integration/server.js). The SDK modules are loaded by `importer` so tests pass fakes.
+// NOT RUN against real Firebase (no network or emulator here): the tests use fake SDK modules and check the translation, the order and the switch.
+import { createStore } from '../data/store/store.js';
+import { createFirestoreBackend } from '../data/store/firestore-backend.js';
+import { createPermit } from '../data/sharing-levels.js';
+import { createFirebaseAuth, createFirebaseFunctions } from '../core/identity/firebase-adapters.js';
+import { createDevStore } from '../features/integration/dev-store.js';
+import { devIdentityBackends } from './dev-backends.js';
+import { serverCall } from '../features/integration/server.js';
+
+export const SDK_FILES = { app: 'firebase-app.js', appCheck: 'firebase-app-check.js', auth: 'firebase-auth.js', firestore: 'firebase-firestore.js', functions: 'firebase-functions.js' };
+export function pickMode(search = '', config = {}) {
+  if (/[?&]backend=dev\b/.test(search)) return 'dev';
+  return config.mode === 'firebase' && config.firebase && config.firebase.projectId ? 'firebase' : 'dev';
+}
+export async function loadSdk(config, importer = (u) => import(u)) {
+  const base = config.sdkBase || ''; if (!base) throw new Error('HUB_CONFIG.sdkBase is missing');
+  const out = {}; await Promise.all(Object.entries(SDK_FILES).map(async ([k, f]) => { out[k] = await importer(base + f); })); return out;
+}
+
+export async function createBackends({ win, bus, config = win.HUB_CONFIG || {}, importer }) {
+  const mode = pickMode(win.location.search, config);
+  if (mode === 'dev') {
+    const { store } = createDevStore({ bus }), parts = devIdentityBackends();
+    return { mode, identityParts: parts, dataStore: store, call: undefined, plug: () => {}, devSeed: true };
+  }
+  const sdk = await loadSdk(config, importer);
+  if (config.appCheck) {                                                    // App Check first: every later call carries its token
+    if (config.appCheck.debugToken) win.FIREBASE_APPCHECK_DEBUG_TOKEN = config.appCheck.debugToken === true ? true : config.appCheck.debugToken;
+    sdk.appCheck.initializeAppCheck(app0(sdk, config), { provider: new sdk.appCheck.ReCaptchaEnterpriseProvider(config.appCheck.siteKey), isTokenAutoRefreshEnabled: true });
+  }
+  const app = app0(sdk, config), auth = sdk.auth.getAuth(app), fns = sdk.functions.getFunctions(app, config.region || 'us-central1');
+  const dataStore = createStore({ backend: createFirestoreBackend({ sdk: sdk.firestore, app }), bus });
+  const functions = createFirebaseFunctions({ sdk: sdk.functions, functions: fns });
+  const identityParts = { auth: createFirebaseAuth({ sdk: sdk.auth, auth}), functions, store: dataStore };
+  // once Identity exists: the Data store learns who is signed in and what a partner may do (sharing levels default to edit, written at setup)
+  const plug = (identity, { levelOf = () => 'edit', circleLevelOf } = {}) => dataStore.plug({ session: () => identity.session(), permit: createPermit({ me: () => identity.me() && identity.me().uid, partnerOf: () => (identity.partner() || {}).uid || null, levelOf, circleLevelOf }) });
+  return { mode, identityParts, dataStore, call: serverCall((n, p) => functions.call(n, p)), plug, devSeed: false };
+}
+let cached = new WeakMap();
+function app0(sdk, config) { if (!cached.has(sdk)) cached.set(sdk, sdk.app.initializeApp(config.firebase)); return cached.get(sdk); }

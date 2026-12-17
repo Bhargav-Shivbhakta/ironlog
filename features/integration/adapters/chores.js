@@ -16,6 +16,7 @@ export function createChoresAdapter(h) {
     async sourceItems(date) { return (await this.due(date)).filter((x) => x.time).map((x) => ({ id: x.id, title: x.title, start: x.time, end: undefined })); },
     // To-Do's Up next source: what is due, ticked in one tap
     async upNext({ day }) { return (await this.due(day)).map((x) => ({ ref: x.id, title: x.title, sub: x.late ? x.late + ' days late' : 'Chore', min: x.time ? +x.time.slice(0, 2) * 60 + +x.time.slice(3) : 1020, act: 'tick' })); },
+    async list() { return (await (await C()).load()).chores; },
     async lowSupplies() { const s = await (await C()).load(); return s.chores.filter((x) => (x.suppliesList || []).length).length; },
   };
 }

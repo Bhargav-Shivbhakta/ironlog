@@ -31,7 +31,8 @@ export function muscleInput(lifts, today, weeks = 8) {
   return { weeks: have, days, list };
 }
 export function legsInput(lifts, today, weeks = 8) {
-  const uf = unitFor(lifts), legs = (d) => { let t = 0; for (const w of lifts) if (w.date === d) for (const e of w.exercises) if (muscleGroupFor(e) === 'Legs') t += sum(e.sets.map((s) => setVolumeKg(uf, e.id, s))); return t; };
+  const uf = unitFor(lifts), byDate = new Map(); for (const w of lifts) (byDate.get(w.date) || byDate.set(w.date, []).get(w.date)).push(w);   // index by day: one pass, not one pass per day
+  const legs = (d) => { let t = 0; for (const w of byDate.get(d) || []) for (const e of w.exercises) if (muscleGroupFor(e) === 'Legs') t += sum(e.sets.map((s) => setVolumeKg(uf, e.id, s))); return t; };
   const days = Array.from({ length: weeks * 7 }, (_, i) => legs(addDays(today, -1 - i)));
   return { last48: Math.round(days[0] + days[1]), usual: Math.round(sum(days) / (days.length / 2)), weeks };
 }
@@ -51,7 +52,7 @@ export function planInput(plan, workouts, today, weeks = 4) {
 }
 export const sleepInput = (checkins) => ({ nights: by(checkins).filter((c) => num(c.sleep) != null).map((c) => ({ date: c.date, hours: +c.sleep })) });
 export const weighInsInput = (checkins) => by(checkins).filter((c) => num(c.weightKg != null ? c.weightKg : c.weight) > 0).map((c) => ({ date: c.date, weight: +(c.weightKg != null ? c.weightKg : c.weight) }));
-export const sessionsInput = (lifts) => lifts.map((w) => ({ date: w.date, volume: Math.round(sum(w.exercises.flatMap((e) => e.sets.map((s) => setVolumeKg(unitFor(lifts), e.id, s))))) })).filter((s) => s.volume > 0);
+export const sessionsInput = (lifts) => { const uf = unitFor(lifts); return lifts.map((w) => ({ date: w.date, volume: Math.round(sum(w.exercises.flatMap((e) => e.sets.map((s) => setVolumeKg(uf, e.id, s))))) })).filter((s) => s.volume > 0); };   // unitFor once, not per set (was n squared)
 
 // ---- Diet and water -----------------------------------------------------------------------------------------------------
 const eaten = (e) => (e.status || 'eaten') === 'eaten';

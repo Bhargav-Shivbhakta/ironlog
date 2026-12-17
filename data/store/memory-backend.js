@@ -42,12 +42,12 @@ export function createMemoryServer({ clock = Date.now } = {}) {
 }
 
 export function createMemoryBackend({ server, clock = Date.now, online = true } = {}) {
-  const cache = new Map(); const queue = []; const watchers = new Set(); const onlineCbs = new Set();
+  const cache = new Map(); const byColl = new Map(); /* coll -> Map(path -> data): queries read one collection, not the whole cache */ const queue = []; const watchers = new Set(); const onlineCbs = new Set();
   const stats = { reads: 0, writes: 0 }; let isOnline = online; let flushing = false;
   const pending = new Set();                      // paths with local writes not yet acknowledged
 
   function snapshotFor(w, origin, fromCache, force = false) {
-    const docs = run([...cache].filter(([p, d]) => parent(p) === w.coll && d).map(([p, d]) => ({ id: idOf(p), path: p, data: clone(d) })), w.q);
+    const docs = inColl(w.coll, w.q);
     const prev = w.last; const changes = [];
     for (const d of docs) {
       const o = prev.get(d.id);
@@ -60,9 +60,13 @@ export function createMemoryBackend({ server, clock = Date.now, online = true } 
   }
   const notify = (colls, origin) => { for (const w of [...watchers]) if (colls.has(w.coll)) snapshotFor(w, origin, !isOnline); };
 
+  // one collection's documents, filtered and ordered on the stored data, and only the answer is copied (was: copy every document, then filter)
+  function inColl(coll, q) { const m = byColl.get(coll); return m ? run([...m].map(([p, d]) => ({ id: idOf(p), path: p, data: d })), q).map((r) => ({ ...r, data: clone(r.data) })) : []; }
+  function cset(p, d) { cache.set(p, d); const c = parent(p); let m = byColl.get(c); if (!m) byColl.set(c, (m = new Map())); m.set(p, d); }
+  function cdel(p) { cache.delete(p); const m = byColl.get(parent(p)); if (m) m.delete(p); }
   function cachePut(entries, origin) {
     const colls = new Set();
-    for (const [p, d] of entries) { if (d === null) cache.delete(p); else cache.set(p, d); colls.add(parent(p)); }
+    for (const [p, d] of entries) { if (d === null) cdel(p); else cset(p, d); colls.add(parent(p)); }
     notify(colls, origin);
   }
 
@@ -107,16 +111,16 @@ export function createMemoryBackend({ server, clock = Date.now, online = true } 
     retry: flush,
 
     async get(path, { source = 'cache' } = {}) {
-      if (source === 'server' && isOnline) { const d = server.read(path); stats.reads++; if (d) cache.set(path, d); return { exists: !!d, id: idOf(path), path, data: clone(d), fromCache: false }; }
+      if (source === 'server' && isOnline) { const d = server.read(path); stats.reads++; if (d) cset(path, d); return { exists: !!d, id: idOf(path), path, data: clone(d), fromCache: false }; }
       if (cache.has(path)) return { exists: true, id: idOf(path), path, data: clone(cache.get(path)), fromCache: true };
       if (!isOnline) return { exists: false, id: idOf(path), path, data: undefined, fromCache: true };
       const d = server.read(path); stats.reads++;
-      if (d) cache.set(path, d);
+      if (d) cset(path, d);
       return { exists: !!d, id: idOf(path), path, data: clone(d), fromCache: false };
     },
     async query(coll, q = {}, { source = 'cache' } = {}) {
-      if (source === 'server' && isOnline) { const rows = run(server.list(coll), q); stats.reads += Math.max(1, rows.length); for (const r of rows) cache.set(r.path, clone(r.data)); return rows; }
-      return run([...cache].filter(([p]) => parent(p) === coll).map(([p, d]) => ({ id: idOf(p), path: p, data: clone(d) })), q);
+      if (source === 'server' && isOnline) { const rows = run(server.list(coll), q); stats.reads += Math.max(1, rows.length); for (const r of rows) cset(r.path, clone(r.data)); return rows; }
+      return inColl(coll, q);
     },
     watch(coll, q, cb) {
       const w = { coll, q: q || {}, cb, last: new Map(), first: true }; watchers.add(w);

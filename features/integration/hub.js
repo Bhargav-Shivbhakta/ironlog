@@ -22,6 +22,7 @@ export function createHub({ bus, store, kv, today, nowMin, hhmm, me = 'alex', pe
     async budget() { const { createBudget } = await import('../../engines/budget/engine.js'); return createBudget({ store, bus, today, now, me, partner: people.find((x) => x !== me) || null, members: () => people.slice() }); },
     async chores() { const { createChores } = await import('../../engines/chores/index.js'); return createChores({ store, bus, today, hhmm, now, me: () => me, people: () => people.slice(), nameOf: h.nameOf, kv, deps: h.shims.chores() }); },
     async todo() { const { createTodo } = await import('../../engines/todo/index.js'); const t = createTodo({ store, bus, today, nowMin, nowMs: now, me, people: () => people.map((id) => ({ id, name: h.nameOf(id) })), partnerId: () => people.find((x) => x !== me) || null, tz, kv, ports: h.shims.todo() }); await t.load(); return t; },
+    async calendar() { const { createCalendarApp } = await import('../../engines/calendar/index.js'); return createCalendarApp({ store, bus, today, nowMin, me, people: people.map((id) => ({ id, name: names[id] || id })), partnerId: people.find((x) => x !== me) || null, hasHousehold: people.length > 1, ports: h.shims.calendar(), kv, tz }); },
     async schedule() { const { createScheduleApp } = await import('../../engines/schedule/index.js'); return createScheduleApp({ store, bus, today, hhmm, now, me: () => me, kv, wire: false, deps: h.shims.schedule() }); },
   };
   async function build(app) { if (!MAKE[app]) throw new Error('No engine for ' + app); return MAKE[app](); }

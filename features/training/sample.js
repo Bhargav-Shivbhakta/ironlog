@@ -48,11 +48,11 @@ export const sampleProfile = (today) => ({
 // Long-content variant for the overflow pass: very long exercise names (German-style compound words, ~30% longer), 12 extra exercises
 // on every training day, 6-digit weights and cardio minutes.
 export function longify(plan) {
-  const cat = {}, L = 'Einarmiges Schrägbankdrücken-Hantelvariante mit kontrollierter Exzentrik und Pausenatmung: ';
-  Object.entries(CAT).forEach(([k, v]) => { cat[k] = [L + v[0], v[1], v[2]]; });
+  const L = 'Einarmiges Schrägbankdrücken-Hantelvariante mit kontrollierter Exzentrik und Pausenatmung: ';
+  const cat = Object.fromEntries(Object.entries(plan.cat || {}).map(([k, v]) => [k, [L + v[0], v[1], v[2]]]));
   const extra = Array.from({ length: 12 }, (_, i) => { cat['z' + i] = ['Zusatzübung Nummer ' + (i + 1) + ' Überlangername', 'machine', 'cue']; return { key: 'z' + i, sets: 3, a: 8, b: 12, rest: 60 }; });
-  const wk = Object.fromEntries(Object.entries(plan.workouts[1]).map(([d, l]) => [d, l.length ? l.concat(extra) : l]));
-  return { ...plan, cat, workouts: { 1: wk }, week: Object.fromEntries(Object.entries(plan.week).map(([d, w]) => [d, { ...w, main: w.status === 'Rest' ? w.main : 'Oberkörper-Kraftausdauertraining Schwerpunkt Schultergürtel' }])) };
+  const workouts = Object.fromEntries(Object.entries(plan.workouts || {}).map(([n, days]) => [n, Object.fromEntries(Object.entries(days).map(([d, l]) => [d, l.length ? l.concat(extra) : l]))]));
+  return { ...plan, cat, workouts, week: Object.fromEntries(Object.entries(plan.week || {}).map(([d, w]) => [d, { ...w, main: w.status === 'Rest' ? w.main : 'Oberkörper-Kraftausdauertraining Schwerpunkt Schultergürtel' }])) };
 }
 export async function seedSample({ engine, store }, today, { long = false } = {}) {
   const plan = long ? longify(samplePlan(today)) : samplePlan(today); let missed = 0;

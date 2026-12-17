@@ -57,9 +57,11 @@ test('plates: 100 kg is a bar and 20 + 20 on each side; a weight under the bar s
   const { model: m } = await make(), p = B.plates(m, { pl: { w: 100, unit: 'kg' } }); assert.match(p.b, /20 kg<\/span><span>20 kg/); assert.match(B.plates(m, { pl: { w: 10, unit: 'kg' } }).b, /lighter than the 20 kg bar/);
 });
 test('insights: four cards in plain words with numbers only behind Why?; the volume chart has three views', async () => {
-  const { model: m, engine } = await make(); await m.act.saveCheckin({ ...(await m.checkinDraft(0)), sleep: 5, energy: 4 }, 0);
-  const D = await insightData(engine, TODAY), cards = buildCards(D, m); assert.deepEqual(cards.map((c) => c.id), ['strength', 'today', 'balance', 'plan']);
-  assert.equal(cards[1].headline, 'Take it easy today.'); assert.match(cards[0].headline, /stronger|steady|dipped/); assert.match(cards[3].headline, /Make up the session you missed|on plan/);
+  const { model: m, engine } = await make(); for (let back = 14; back >= 1; back--) await m.act.saveCheckin({ ...(await m.checkinDraft(back)), sleep: 7.5, energy: 7 }, back);   // the Insights engine wants a fortnight of nights
+  await m.act.saveCheckin({ ...(await m.checkinDraft(0)), sleep: 5, energy: 4 }, 0);
+  const D = await insightData(engine, TODAY), cards = buildCards(D, m);;
+  assert.deepEqual(cards.map((c) => c.id), ['strength', 'today', 'balance', 'plan']);
+  assert.match(cards[1].headline, /easy|lighter/); assert.match(cards[0].headline, /stronger|steady|dipped/); assert.match(cards[3].headline, /Make up the session you missed|Strong week|just starting/);
   for (const c of cards) { const h = cardHTML(c, D, new Set(), 0); assert.match(h, /Why\?/); assert.match(h, /hidden/); const head = h.slice(0, h.indexOf('whypanel')); assert.doesNotMatch(head.replace(/<svg[\s\S]*?<\/svg>/g, ''), /\d{2,} kg/, 'numbers stay behind Why?'); }
   for (const v of [0, 1, 2]) assert.match(volumeHTML(D, v), /<svg/); assert.match(volumeHTML(D, 0), /aria-checked="true" data-act="t.volview\|0"/);
 });

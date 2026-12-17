@@ -1,4 +1,10 @@
-// The one entry point the Today door uses: registers the Training widget (S/M/L, Wide, Tall) and its sheets in the widget registry.
+// The one entry point the shell uses: registers the Training widget (S/M/L, Wide, Tall) and its sheets in the widget registry.
 // deps: {model, registry, who, look?, engine, today}. Returns {refresh, show, acts, dispose}.
+// In a browser it also sets window.__training = {widget, model, engine} (test hook), and ?long=1 swaps in the long-content plan.
 import { installTraining } from './widget.js';
-export const registerTraining = (deps) => installTraining(deps);
+export async function registerTraining(deps) {
+  if (typeof location !== 'undefined' && /[?&]long=1/.test(location.search) && deps.model.makeLong) await deps.model.makeLong();
+  const widget = installTraining(deps);
+  if (typeof window !== 'undefined') window.__training = { widget, model: deps.model, engine: deps.engine };
+  return widget;
+}
