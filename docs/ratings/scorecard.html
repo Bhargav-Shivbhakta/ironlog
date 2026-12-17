@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Hub app scorecard</title>
+<meta name="claude:search" content="A scorecard rating each Home Hub app out of 10, old app against the new design, on nine weighted metrics such as features compared with the whole market, automation and ease of use. Each app shows its score bars, the top features it is missing and standout ideas from other apps. Like a product review league table.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--sky:light-dark(#4fb3e8,#173a5c);--soft:light-dark(#eef6fc,#12253b);--line:light-dark(#d5e4f0,#24405e);--mut:light-dark(#3d5470,#a9bdd3);--old:light-dark(#9fb3c8,#5d7896);--new:light-dark(#10223a,#7cc8f2);--acc:#ff7a1a;--acc-ink:light-dark(#b34700,#ffa060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.08;margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--sky);color:light-dark(#10223a,#e8f1fa);padding:36px 0 30px}
+.top h1{font-size:clamp(30px,4.6vw,48px);max-width:22ch}
+.top p{max-width:68ch;margin:14px 0 0;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:24px}
+.fig{background:light-dark(#ffffffd9,#0b1726cc);border-radius:14px;padding:14px 16px}
+.fig b{display:block;font:600 34px/1 Outfit,sans-serif}
+.fig span{font-size:14px;color:var(--mut)}
+</style>
+<header class="top"><div class="w">
+<h1>Not one app is good enough to sell today</h1>
+<p>14 parts of Home Hub, scored out of 10 against the whole market. No old app scores above 6.5, which is a passable home project but not something people would pay for. The new design lifts every score, but it is still on paper. For five apps, what the mockups actually draw today scores <b>lower</b> than the old app. Even on the full plan, Training, Diet and Budget stay under 7. The same three gaps hold back nearly every app: no phone or health sync, no AI capture, and no reminders when the app is closed.</p>
+<div class="figs" id="figs"></div>
+</div></header>
+
+<style>
+.sec{padding:34px 0}
+.sec h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-bottom:12px;color:var(--mut)}
+.key i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.6em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.row:hover .nm{text-decoration:underline}
+.nm{font-weight:600}
+.trk{position:relative;height:30px}
+.b{position:absolute;left:0;height:12px;border-radius:4px}
+.b.o{top:2px;background:var(--old)}.b.n{top:16px;background:var(--new)}
+.b.d{top:16px;background:none;border:2px dashed var(--acc);height:12px}
+.sc{text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
+.sc b{font-size:18px}
+.ax{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.6em;gap:12px;font-size:13px;color:var(--mut)}
+.ax div{display:flex;justify-content:space-between}
+@media(max-width:600px){.row,.ax{grid-template-columns:6.5em minmax(0,1fr) 4.6em;gap:8px}.nm{font-size:14px}}
+</style>
+<section class="sec"><div class="w">
+<h2>The league table</h2>
+<p class="sub">Grey is the old app, dark is the new design. For six apps the orange dashed line is what the mockups already draw today; the solid bar is the full plan once every old feature has its place.</p>
+<div class="key"><span><i style="background:var(--old)"></i>Old app</span><span><i style="background:var(--new)"></i>New design</span><span><i style="border:2px dashed var(--acc)"></i>Drawn so far</span></div>
+<div id="tbl"></div>
+<div class="ax"><span></span><div><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span></div><span></span></div>
+</div></section>
+
+<style>
+.band{background:var(--soft)}
+.mx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.mi{background:var(--bg);border-radius:12px;padding:12px 14px}
+.mi b{font:600 22px/1 Outfit,sans-serif;color:var(--acc-ink)}
+.mi p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.mi h3{font-size:17px;margin-top:6px}
+</style>
+<section class="sec band"><div class="w">
+<h2>What the score measures</h2>
+<p class="sub">Nine measures, weighted by how much they change daily life. Each score is backed by evidence in the app’s rating file in the repo (docs/ratings).</p>
+<div class="mx" id="mx"></div>
+</div></section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;scroll-margin-top:16px}
+.card h3{font-size:24px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h3 small{font:400 15px Inter,sans-serif;color:var(--mut);white-space:nowrap}
+.card h3 small b{color:var(--ink);font-size:20px}
+.mrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.mrow .trk{height:16px}.mrow .b{height:6px}.mrow .b.o{top:1px}.mrow .b.n{top:9px}
+.mrow span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.card h4{margin:14px 0 4px;font-size:14px}
+.card h4.m{color:var(--acc-ink)}
+.card ul{margin:0;padding-left:1.1em;font-size:15px}
+.card li{margin:2px 0}
+.verdict{margin:12px 0 0;font-size:15px;border-left:3px solid var(--acc);padding-left:10px}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+</style>
+<section class="sec"><div class="w">
+<h2>App by app</h2>
+<p class="sub">For each app: its nine measures, the three most important features other apps have and we don’t, and three standout ideas found across the wider market, including smaller and newer apps.</p>
+<div class="cards" id="cards"></div>
+</div></section>
+
+<style>
+.hon{background:var(--soft)}
+.hon ul{max-width:75ch;margin:0;padding-left:1.1em}
+.hon li{margin:6px 0}
+</style>
+<section class="sec hon"><div class="w">
+<h2>How far to trust these numbers</h2>
+<ul>
+<li><b>New scores rate designs, not built code.</b> Speed and accessibility for the new design are targets until it is built and measured.</li>
+<li><b>Two scoring styles.</b> To-Do, Up next, Schedule, Calendar, Notes and Clock were scored on the full plan (every old feature placed). The others were scored on the design as specified. The first group may read up to about half a point high next to the second.</li>
+<li><b>Tap counts are estimates</b> from the designs, not timed on a phone.</li>
+<li><b>Some apps were seen only through reviews or roundups,</b> not their own pages (for example Copilot, Things 3, Fantastical, Google Calendar). A few were not opened at all (Liftosaur, Alpha Progression, Bear, Listonic). Their features may be missing from the lists.</li>
+<li><b>Old offline behaviour and contrast</b> were measured on five pages only (Hub, Training, Diet, To-Do, Clock); the other old scores lean on the code.</li>
+</ul>
+</div></section>
+
+<script>
+{
+const A=[{"k": "schedule", "n": "Schedule", "old": 6.1, "drawn": 5.9, "new": 8.3, "m": [[5.6, 7.5], [8.0, 9.0], [6.5, 8.5], [8.0, 9.0], [4.0, 8.5], [5.5, 7.5], [4.0, 8.0], [5.0, 8.5], [4.5, 8.5]], "miss": ["Drag to move and resize blocks", "A real visual timeline", "Missed blocks replanned for you"], "st": ["Structured: drag timeline, Replan missed tasks", "Sunsama: morning planning, evening shutdown", "Morgen: planner suggests, you approve"], "plan": true, "v": "Strongest plan (8.3), but drawn it is 5.9, below the old app. A planner you can't drag is a form, not a planner."}, {"k": "upnext", "n": "Up next", "old": 5.3, "drawn": 5.9, "new": 8.3, "m": null, "miss": ["Tick or “Ate it” right on the item", "Move an item to later", "Tomorrow’s first items"], "st": ["Structured: the day on the lock screen (Live Activity)", "Tiimo: timed subtasks and travel time", "Sunsama: end-of-day shutdown"], "plan": true, "v": "Shows what's next but you can't act on it in place. Seeing an item without ticking it there is half a feature."}, {"k": "todo", "n": "To-Do", "old": 6.1, "drawn": 5.0, "new": 8.2, "m": [[6.5, 7.5], [7.0, 8.5], [6.5, 8.5], [6.5, 9.0], [4.0, 8.5], [6.0, 7.5], [4.5, 8.0], [4.5, 8.5], [5.5, 8.5]], "miss": ["Saved filters and smart lists", "Reminders that ring with the app closed", "Capture from outside the app (share sheet, voice)"], "st": ["Todoist Ramble: speak a brain dump, get tasks", "TickTick: focus timer beside the task", "Things 3: headings inside a list"], "plan": true, "v": "The drawn widget (5.0) is worse than the old app (6.1). The 8.2 is a promise. Reminders that don't ring when the app is closed is a deal-breaker for a to-do app."}, {"k": "calendar", "n": "Calendar", "old": 5.9, "drawn": 5.9, "new": 7.9, "m": [[4.8, 6.0], [7.7, 8.5], [6.5, 8.5], [7.0, 9.0], [4.0, 8.5], [6.0, 7.5], [4.5, 8.0], [6.0, 8.5], [5.5, 8.5]], "miss": ["Type “lunch with Anu Fri 1pm” to add", "Time zones", "Subscribed calendars and public holidays"], "st": ["Fantastical: plain-language event entry", "Outlook: finds a time both people are free", "Apple: events found in screenshots and mail"], "plan": true, "v": "Features 4.8 old and 6.0 even on the plan: the weakest in its market. No sync with Google or Outlook means work meetings get typed twice. Most people won't."}, {"k": "chores", "n": "Chores", "old": 6.5, "drawn": null, "new": 7.9, "m": [[6.6, 7.5], [7.2, 8.4], [8.0, 9.1], [5.5, 7.7], [5.5, 7.5], [6.0, 6.0], [4.5, 8.0], [7.0, 8.0], [5.0, 7.5]], "miss": ["Reminders before and after due", "Starter chore library and cleaning presets", "A visible fair-share view"], "st": ["Tody: dirtiness bar and seasonal pause", "Sweepy: plans the day’s chores for you", "Flatastic: effort points feed fairness"], "plan": false, "v": "The best old app (6.5) and close to good on the plan (7.9). Missing reminders is still a basic failure."}, {"k": "clock", "n": "Clock", "old": 5.5, "drawn": 5.2, "new": 7.7, "m": [[5.0, 5.3], [9.0, 9.5], [6.0, 8.5], [4.5, 8.5], [3.0, 8.0], [4.5, 7.5], [3.5, 8.0], [3.5, 6.0], [5.5, 8.5]], "miss": ["Alarms that ring with the app closed, plus snooze", "Quick timer presets, lock-screen countdown", "A sleep and wake schedule"], "st": ["Forest: co-plant a focus tree together", "Flow: commitment mode for focus", "Apple Clock: alarms tied to sleep schedule"], "plan": true, "v": "Drawn 5.2, below the old 5.5. An alarm that may not ring when the app is closed fails the one job an alarm has."}, {"k": "today", "n": "Today", "old": 5.1, "drawn": null, "new": 7.6, "m": [[4.8, 7.2], [5.6, 8.1], [5.8, 8.8], [6.2, 9.3], [5.5, 7.5], [2.0, 2.0], [4.5, 8.0], [5.0, 7.5], [5.0, 8.0]], "miss": ["A morning “pick what matters” step (My Day)", "A “too much for today” capacity warning", "Phone home-screen and lock-screen widgets"], "st": ["Any.do: My Day asks each morning what belongs today", "Motion: warns when the day is over-full", "Microsoft To Do: unfinished items return at midnight"], "plan": false, "v": "The biggest jump (5.1 → 7.6), but it is a dashboard, not a daily ritual yet. Nothing asks you each morning what matters."}, {"k": "notes", "n": "Notes and lists", "old": 6.3, "drawn": 6.0, "new": 7.6, "m": [[6.2, 6.7], [6.3, 7.0], [6.5, 8.0], [5.5, 8.5], [7.0, 8.5], [8.5, 7.5], [4.0, 8.0], [7.5, 8.5], [5.0, 8.5]], "miss": ["Search across all notes and lists", "Photo and scan attachments", "List items sorted into sections for you"], "st": ["AnyList: items sort into store sections", "Google Keep: text read from photos", "Apple Notes: lock a note by PIN"], "plan": true, "v": "Drawn below the old app. No search means it breaks after about 30 notes. Google Keep is free and does more."}, {"k": "grocery", "n": "Grocery", "old": 5.9, "drawn": null, "new": 7.6, "m": [[5.1, 6.2], [7.6, 8.6], [5.8, 8.6], [7.7, 9.1], [4.5, 7.5], [6.5, 6.5], [4.5, 8.0], [6.0, 7.0], [4.0, 7.5]], "miss": ["Barcode scanning", "Recipe ingredients merged into the list", "List sorted by store aisle"], "st": ["Pantry Check: lists write themselves from use", "Apple Reminders: auto-sorts into ~20 sections", "Bring!: tap-an-icon catalogue"], "plan": false, "v": "One of the better ones on paper (7.6), but the mockup draws only 4 of its 13 core jobs, so the score is mostly a promise. No barcode scan, no aisle order."}, {"k": "skin", "n": "Skin", "old": 6.1, "drawn": null, "new": 7.2, "m": [[5.9, 6.1], [6.5, 7.5], [6.5, 8.0], [7.0, 8.5], [6.0, 7.0], [7.0, 7.0], [4.5, 7.0], [6.0, 7.0], [4.5, 7.5]], "miss": ["Progress photos side by side", "Ingredient clash check and product scan", "Expiry and “use within” tracking"], "st": ["TroveSkin: finds triggers from sleep, stress, diet", "Skin Bliss: ingredient compatibility checker", "Vela: routine adapts to weather and UV"], "plan": false, "v": "A good niche idea let down by basics. No progress photos, which every skin app has."}, {"k": "pledge", "n": "Pledge", "old": 6.3, "drawn": null, "new": 7.1, "m": [[5.0, 5.0], [7.5, 8.0], [6.5, 8.0], [8.5, 9.0], [5.5, 7.0], [8.0, 8.0], [5.0, 7.0], [4.5, 6.5], [6.0, 7.5]], "miss": ["Reminders only when the pledge isn’t done yet", "Your partner as referee, shared progress", "An early warning before you fall behind"], "st": ["Beeminder: a red line and warning days", "stickK: a referee checks you", "Streaks: reminders only if not done"], "plan": false, "v": "Features score 5.0 old and new: the redesign added nothing to what Pledge can do. It is a tick box with streaks."}, {"k": "diet", "n": "Diet", "old": 5.6, "drawn": null, "new": 6.9, "m": [[6.0, 6.4], [6.0, 7.0], [5.0, 7.0], [7.0, 8.5], [5.0, 7.0], [3.5, 5.0], [4.5, 7.0], [7.0, 8.0], [5.0, 7.5]], "miss": ["Log a meal from a photo or by voice (AI)", "A bigger checked food database with full nutrients", "Health sync and targets that adjust weekly"], "st": ["MacroFactor: targets adjust weekly from food and weight", "Cronometer: 95 nutrients, fasting timer, recipe import", "MyFitnessPal: log a plate photo later"], "plan": false, "v": "Typing every food is why people quit diet apps, and we still mostly type. No photo logging and a hand-built food list. Not sellable alone."}, {"k": "budget", "n": "Budget", "old": 5.4, "drawn": null, "new": 6.9, "m": [[5.1, 5.7], [5.5, 5.9], [5.5, 9.0], [7.7, 8.3], [5.0, 7.5], [5.5, 5.5], [4.5, 8.0], [6.0, 7.0], [4.0, 7.5]], "miss": ["Bank import with automatic categories", "Savings goals with “on track” status", "Receipt photo becomes a transaction"], "st": ["YNAB Card Mode: review one transaction per swipe", "Monarch: goals with On track / At risk", "Honeydue: couples choose what to share"], "plan": false, "v": "Weak. Typing every purchase is the number one reason budget apps are abandoned, and that is exactly what ours needs. Needs bank import or receipt photos to be worth paying for."}, {"k": "training", "n": "Training", "old": 5.5, "drawn": null, "new": 6.8, "m": [[6.0, 6.4], [5.5, 6.0], [4.5, 7.5], [6.5, 8.0], [7.0, 7.5], [3.0, 5.0], [4.5, 7.0], [6.0, 7.5], [5.5, 7.5]], "miss": ["Apple Health, Watch and scale sync", "Next session’s weights filled in for you", "Supersets, set types and effort (RPE)"], "st": ["Hevy Trainer: suggests weights and reps", "Fitbod: builds each session from recovery", "Strong: 1RM estimates"], "plan": false, "v": "The lowest new score. A modern lifting app fills in your next weights and syncs your watch; ours does neither. Until it does, serious lifters will leave."}];
+const M=[["Features vs the whole market",25],["Automation",20],["Ease of use",15],["Links between apps",10],["Reliability and data safety",10],["Speed",5],["Accessibility",5],["Sharing at home",5],["Design quality",5]];
+const MS=["Features","Automation","Ease","Links","Reliability","Speed","Access","Sharing","Design"];
+const MD=["How many of the features found across the category we have","How much happens without typing","Taps and effort for daily and weekly jobs","How well it feeds and reads the other apps","No lost data, undo, offline, backup","Load time and size","Readable text, contrast, touch targets","What two people can share, and how safely","Polish and consistency"];
+const f=x=>x.toFixed(1);
+const avg=k=>A.reduce((s,a)=>s+a[k],0)/A.length;
+const best=A[0],low=A[A.length-1];
+document.getElementById('figs').innerHTML=[[f(avg('old')),'average, old apps'],[f(avg('new')),'average, new design'],[A.filter(a=>a.new>=8).length+' of '+A.length,'reach 8 or more'],[best.n+' '+f(best.new),'highest new score'],[low.n+' '+f(low.new),'lowest new score']].map(([b,s])=>`<div class="fig"><b>${b}</b><span>${s}</span></div>`).join('');
+document.getElementById('tbl').innerHTML=A.map(a=>`<a class="row" href="#${a.k}"><span class="nm">${a.n}</span><div class="trk"><div class="b o" style="width:${a.old*10}%"></div><div class="b n" style="width:${a.new*10}%"></div>${a.drawn!=null?`<div class="b d" style="width:${a.drawn*10}%"></div>`:''}</div><span class="sc">${f(a.old)} → <b>${f(a.new)}</b></span></a>`).join('');
+document.getElementById('mx').innerHTML=M.map(([n,w],i)=>`<div class="mi"><b>${w}%</b><h3>${n}</h3><p>${MD[i]}</p></div>`).join('');
+document.getElementById('cards').innerHTML=A.map(a=>`<article class="card" id="${a.k}"><h3>${a.n}<small>${f(a.old)} → <b>${f(a.new)}</b></small></h3>
+${a.m?a.m.map((m,i)=>`<div class="mrow"><span>${MS[i]}</span><div class="trk"><div class="b o" style="width:${m[0]*10}%"></div><div class="b n" style="width:${m[1]*10}%"></div></div><span>${f(m[0])} → ${f(m[1])}</span></div>`).join(''):'<p class="note">Rated as a section of To-Do; totals only.</p>'}
+<p class="verdict">${a.v}</p>
+<h4 class="m">Most important missing</h4><ul>${a.miss.map(x=>`<li>${x}</li>`).join('')}</ul>
+<h4>Standout ideas from the market</h4><ul>${a.st.map(x=>`<li>${x}</li>`).join('')}</ul>
+${a.drawn!=null?`<p class="note">Scored on the full plan. What the mockups draw today: ${f(a.drawn)}.</p>`:''}</article>`).join('');
+}
+</script>
+</body></html>
