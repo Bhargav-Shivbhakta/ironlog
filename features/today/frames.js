@@ -11,7 +11,7 @@ export function widgetHTML(item, { registry, owned, edit, state = 'loading', bod
   const def = registry.get(item.type) || { app: item.type, title: item.type, icon: 'layout-grid' };
   const locked = !owned(def.app);
   let html = frameHTML({ id: item.id, type: item.type, app: def.app, title: (size === 'S' && SHORT_S[item.type]) || SHORT[item.type] || def.title, icon: def.icon, size,
-    state: locked ? 'locked' : state, body, tools: edit ? '' : tools, partner });
+    state: locked ? 'locked' : state, private: !!def.private, body, tools: edit ? '' : tools, partner });
   html = html.replace(/ aria-label="[^"]*"/, ` aria-label="${def.title} widget, size ${size}"`).replace('<section class="widget', `<section data-title="${def.title.replace(/"/g, '')}" class="widget`);
   if (item.br) html = html.replace('<section ', '<section data-br="1" ');
   if (edit) html = html.replace(/(<section [^>]*>)/, `$1<button type="button" class="wedit" data-act="lay.set|${item.id}" aria-label="Edit ${def.title} widget: size ${SIZE_WORDS[item.size]}, settings"></button><button type="button" class="wbadge rm" data-act="lay.rm|${item.id}" aria-label="Remove ${def.title}"><span>${icon('minus', 'icon--s')}</span></button>`);
@@ -27,7 +27,7 @@ export async function fillBodies(root, items, { registry, owned, edit, partner =
     const sz = size(item);
     let html;
     try { const r = await registry.load(item.type, sz); const o = typeof r === 'string' ? { body: r } : r || {}; html = widgetHTML(item, { registry, owned, edit, state: o.empty ? 'empty' : 'ready', body: o.body, tools: o.tools, partner, size: sz }); }
-    catch { html = widgetHTML(item, { registry, owned, edit, state: 'error', size: sz }); }
+    catch (e) { if (globalThis.__hubDebug) console.error('widget ' + item.type + ': ' + (e && e.stack || e)); html = widgetHTML(item, { registry, owned, edit, state: 'error', size: sz }); }
     await yieldFrame(); if (!current()) return;
     const live = root.querySelector(`.widget[data-id="${CSS.escape(item.id)}"]`); if (!live) return;
     const t = document.createElement('template'); t.innerHTML = html; live.replaceWith(t.content.firstElementChild);

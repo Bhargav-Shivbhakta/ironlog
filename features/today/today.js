@@ -135,6 +135,7 @@ export function createToday(deps) {
       const first = all.filter(inView), rest = all.filter((it) => !first.includes(it)), opts = { registry, owned, edit: S.edit, current };
       const stack = fillStack(root, c, current), now = fillBodies(root, first, opts);
       watchRest(root, rest, opts, gen);
+      Promise.all([now, stack]).then(() => { if (current()) root.setAttribute('data-ready', '1'); });       // "ready": every widget in view has its body; the others fill when scrolled into view
       if (!defer) await Promise.all([stack, now, ...rest.map((it) => fillBodies(root, [it], opts))]);       // tests ask for the old behaviour (every body in when draw returns); the app does not wait
     },
     swipeGo: (i, smooth) => swipe?.go(i, smooth),

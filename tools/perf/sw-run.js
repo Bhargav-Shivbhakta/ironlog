@@ -31,6 +31,7 @@ const INIT = `(()=>{window.__lt=[];window.__ready=0;window.__content=0;window.__
       const t0 = Date.now(); await p.goto(base + pageOf(d) + '?' + QUERY, { waitUntil: 'load', timeout: 90000 });
       await p.waitForFunction(() => window.__ready > 0, null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(cold ? 4000 : 1500);
       const m = await p.evaluate(() => ({ ready: __ready, content: __content, snap: __snap, lt: __lt.slice(), ctl: !!navigator.serviceWorker.controller }));
+      if (!cold && argv.includes('--list')) console.log(`  ${d} visit 2 reached the server for: ` + hits.map((x) => x[0].split('/').pop() + '(' + x[1] + ')').join(' '));
       const out = { ready: m.ready, shown: m.snap || m.content, snapshot: !!m.snap, worst: m.lt.reduce((s, x) => Math.max(s, x[1]), 0), longTasks: m.lt.length, ctl: m.ctl, reqs: hits.length, kb: Math.round(hits.reduce((s, x) => s + x[1], 0) / 1024), shell: hits.filter((x) => /boot-|chunk-|index-.*css|\.html/.test(x[0])).length };
       if (cold) { await p.evaluate(async () => { await navigator.serviceWorker.ready; }); await p.waitForTimeout(2500); } await p.close(); return out;
     };

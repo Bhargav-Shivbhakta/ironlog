@@ -16,9 +16,11 @@ function sync() {
   const root = document.documentElement, top = stack[stack.length - 1];
   const app = appRoot(); if (app) app.inert = stack.length > 0;
   stack.forEach((s, i) => { s.scrim.inert = i < stack.length - 1; s.el.inert = i < stack.length - 1; });
-  if (!top) { delete root.dataset.sheet; root.style.removeProperty('--sheet-offset'); return; }
+  // the offset is set on #overlay-root (where the toast lives), not on <html>: a custom property changed on the root restyles the whole page (60-80 ms at 4x CPU)
+  const ov = overlayRoot();
+  if (!top) { delete root.dataset.sheet; ov.style.removeProperty('--sheet-offset'); return; }
   root.dataset.sheet = top.mode;
-  root.style.setProperty('--sheet-offset', top.mode === 'bottom' ? top.el.offsetHeight + 8 + 'px' : '0px');
+  ov.style.setProperty('--sheet-offset', top.mode === 'bottom' ? top.el.offsetHeight + 8 + 'px' : '0px');
 }
 
 export function closeTopSheet() { const t = stack[stack.length - 1]; return t ? t.close() : Promise.resolve(false); }
@@ -77,8 +79,9 @@ export function openSheet({ title, body = '', footer = '', detent = 'medium', di
   scrim.addEventListener('click', () => s.close());
   grabber(s);
 
-  const host = overlayRoot(); host.append(scrim, el); stack.push(s); sync();
-  new ResizeObserver(sync).observe(el);
+  // the frame goes in first; measuring it (sync reads layout) and watching its size happen in the next frame, so opening is two short tasks, not one
+  const host = overlayRoot(); host.append(scrim, el); stack.push(s);
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(sync) : null; requestAnimationFrame(() => { if (!el.isConnected) return; sync(); ro && ro.observe(el); });
   const focusIn = () => { const f = initialFocus && el.querySelector(initialFocus); (f || el.querySelector('h3')).focus({ preventScroll: true }); };
   focusIn();
   const ready = later ? new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))).then(() => { if (!el.isConnected) return; bodyHost.removeAttribute('aria-busy'); put(bodyHost, body); if (initialFocus) focusIn(); }) : Promise.resolve();

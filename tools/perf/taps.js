@@ -6,7 +6,7 @@
    network delay (this measures the CPU side of a tap, not loading). Today door: bottom tabs, Add sheet, widget header. Diet door: the first Diet control (a big sheet). */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const argv = process.argv.slice(2), arg = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv[i + 1]; };
-const REPO = path.resolve(__dirname, '../..'), ROOT = path.resolve(arg('root', REPO)), QUERY = arg('query', 'seed=0'), OUT = arg('json', null);
+const RUNS = +arg('runs', 1), REPO = path.resolve(__dirname, '../..'), ROOT = path.resolve(arg('root', REPO)), QUERY = arg('query', 'seed=0'), OUT = arg('json', null);
 const STUB = fs.readFileSync(path.join(REPO, 'tools/test/fbstub.js'), 'utf8'), MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const INIT = `(()=>{window.__lt=[];window.__ev=[];window.__press=[];
  try{new PerformanceObserver(l=>l.getEntries().forEach(e=>__lt.push([e.startTime,e.duration]))).observe({type:'longtask',buffered:true})}catch(e){}
@@ -17,7 +17,8 @@ const PLAN = [
   ['diet', 'app/diet/index.html', [['Diet: first control (sheet)', '.widget [data-act^="d."]:visible']]],
 ];
 (async () => {
-  const b = await chromium.launch(), rows = [];
+  const b = await chromium.launch(), all = [];
+  for (let run = 0; run < RUNS; run++) { const rows = []; all.push(rows);
   for (const [door, page, taps] of PLAN) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); await ctx.addInitScript(INIT);
     await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host !== 'hub.test') return r.fulfill({ status: 200, contentType: 'text/css', body: /app-compat/.test(u.href) ? STUB : '' });
@@ -33,8 +34,10 @@ const PLAN = [
       rows.push({ door, name, press: d.press.length ? Math.round(Math.max(...d.press.map((x) => x[1]))) : null, pressed: d.press.some((x) => x[2]), event: d.ev.length ? Math.round(Math.max(...d.ev)) : '<16', task: d.lt.length ? Math.round(Math.max(...d.lt)) : '<50' });
     }
     await ctx.close();
-  }
+  } }
+  const num = (v) => (typeof v === 'number' ? v : v === '<16' ? 8 : v === '<50' ? 25 : null), medOf = (a) => { a = a.filter((x) => x != null).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : null; };
+  const rows = all[0].map((r, i) => (r.err ? r : { ...r, press: medOf(all.map((a) => a[i].press)), event: medOf(all.map((a) => num(a[i].event))), task: medOf(all.map((a) => num(a[i].task))), pressed: all.every((a) => a[i].pressed) }));      // median of the runs ('<16' and '<50' count as 8 and 25)
   await b.close(); if (OUT) fs.writeFileSync(OUT, JSON.stringify(rows, null, 1));
-  console.log(`Tap latency, phone, CPU 4x, ${path.relative(REPO, ROOT) || 'dev tree'}\n\n| Door | Tap | Press shown ms (target <= 100) | Event Timing ms | Longest task after ms (target <= 50) |\n|---|---|--:|--:|--:|`);
+  console.log(`Tap latency, median of ${RUNS}, phone, CPU 4x, ${path.relative(REPO, ROOT) || 'dev tree'}\n\n| Door | Tap | Press shown ms (target <= 100) | Event Timing ms | Longest task after ms (target <= 50) |\n|---|---|--:|--:|--:|`);
   for (const r of rows) console.log(r.err ? `| ${r.door} | ${r.name} | ${r.err} | | |` : `| ${r.door} | ${r.name} | ${r.press}${r.pressed ? '' : ' (no .is-pressed)'} | ${r.event} | ${r.task} |`);
 })().catch((e) => { console.error(e); process.exit(1); });

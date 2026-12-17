@@ -5,8 +5,8 @@ import { createRegistry } from '../../core/widgets/registry.js';
 import { KINDS } from '../today/catalog.js';
 
 // which feature file draws which kinds, and the CSS it needs (paths from the site root)
-export const APP_OF = { training: 'training', diet: 'diet', water: 'water', grocery: 'grocery', cook: 'grocery', budget: 'budget', chores: 'chores', todo: 'todo', upnext: 'todo', schedule: 'schedule', calendar: 'calendar' };
-export const CSS = { training: ['training', 'insights'], diet: ['diet', 'extra'], water: ['water'], grocery: ['grocery', 'shared', 'cook'], budget: ['budget'], chores: ['chores'], todo: ['todo'], schedule: ['schedule'], calendar: ['calendar'] };
+export const APP_OF = { training: 'training', diet: 'diet', water: 'water', grocery: 'grocery', cook: 'grocery', budget: 'budget', chores: 'chores', todo: 'todo', upnext: 'todo', schedule: 'schedule', calendar: 'calendar', skin: 'skin', pledge: 'pledge', notes: 'notes' };
+export const CSS = { training: ['training', 'insights'], diet: ['diet', 'extra'], water: ['water'], grocery: ['grocery', 'shared', 'cook'], budget: ['budget'], chores: ['chores'], todo: ['todo'], schedule: ['schedule'], calendar: ['calendar'], skin: ['skin', 'skin-app'], pledge: ['pledge'], notes: ['notes'] };
 
 const rows = (n) => Array.from({ length: n }, (_, i) => `<div class="wrow h${100 + i * 30}"><span class="t">Sample row ${i + 1}</span><span class="tm">—</span></div>`).join('');
 const stand = (line) => (size) => (size === 'S' ? `<p class="widget-big">—</p><p class="widget-sub">${line}</p>` : `<p class="widget-sub">${line}</p>${rows(size === 'M' ? 2 : 5)}`);
@@ -34,13 +34,16 @@ export const LOADERS = {
   async chores(h, registry, c) { const { registerChores } = await import('../chores/register.js'); const g = h.shims.chores().grocery; return registerChores({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('chores'), who: h.me, people: h.people, nameOf: h.nameOf, grocery: g, schedule: { freeSlots: h.shims.chores().freeSlots }, look: c.look }); },
   async todo(h, registry, c) { const { registerTodo } = await import('../todo/register.js'); return registerTodo({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('todo'), store: h.store, sources: undefined, call: c.call, look: c.look }); },
   async calendar(h, registry, c) { const { registerCalendar } = await import('../calendar/register.js'); return registerCalendar({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('calendar'), call: c.call, onOpen: () => {} }); },
+  async skin(h, registry, c) { const { registerSkin } = await import('../skin/register.js'); return registerSkin({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('skin'), look: c.look }); },
+  async pledge(h, registry, c) { const { registerPledge } = await import('../pledge/register.js'); return registerPledge({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('pledge'), people: () => h.people().map((uid) => ({ uid, name: h.nameOf(uid) })), me: h.me, automations: h.automations || null, store: h.store, look: c.look }); },
+  async notes(h, registry, c) { const { registerNotes } = await import('../notes/register.js'); return registerNotes({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, engine: await h.engine('notes'), look: c.look }); },
   async schedule(h, registry, c) { const { registerSchedule } = await import('../schedule/register.js'); return registerSchedule({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('schedule'), deps: h.shims.schedule(), nameOf: h.nameOf, look: c.look }); },
 };
 
 // h: the hub, or a promise of it (the shell loads the hub while it draws the first screen). ctx: {who: () => name, look?, call?, transport?, link?: (cssHref) => void, loaders?}  link adds a stylesheet (browser); tests leave it out.
 export function createLazyRegistry(h, ctx = {}) {
   const base = createRegistry(), handles = new Map(), real = new Map(), loading = new Map(), loaders = ctx.loaders || LOADERS, c = { who: () => 'You', ...ctx };
-  const capture = { register(d) { real.set(d.type, { ...d, sizes: d.sizes || base.get(d.type).sizes }); }, get: (t) => real.get(t) || base.get(t), list: () => base.list(), supports: (t, s) => base.supports(t, s) };
+  const capture = { register(d) { real.set(d.type, { ...d, sizes: d.sizes || (base.get(d.type) || {}).sizes }); }, get: (t) => real.get(t) || base.get(t), list: () => base.list(), supports: (t, s) => base.supports(t, s) };
   const ensure = (app) => {
     if (!loading.has(app)) {
       for (const f of CSS[app] || []) c.link && c.link(`features/${app}/${f}.css`);

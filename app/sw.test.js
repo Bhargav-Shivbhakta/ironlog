@@ -70,3 +70,10 @@ test('a built service worker (PRECACHE written by tools/release/build.js) caches
   const want = [BASE + 'app/index.html', BASE + 'assets/boot-AAAA.js', BASE + 'design/kit/icons.svg']; assert.deepEqual([...files], want); assert.deepEqual([...got], want);
   await assert.rejects(self.__sw.precache(caches, async () => new Response('', { status: 404 })), /shell file missing/);
 });
+
+test('CACHE_URLS: what the page loaded before the worker controlled it is cached once; other origins and already cached files are skipped', async () => {
+  const sw = loadSw(), caches = memCaches(), got = [], f = async (u) => { got.push(u); return new Response('x', { status: 200 }); };
+  await (await caches.open(sw.LAZY_CACHE)).put(BASE + 'assets/have.js', new Response('y'));
+  await sw.keepUrls(caches, f, [BASE + 'assets/a.js', BASE + 'assets/have.js', 'https://other.example/x.js', BASE + 'assets/a.css']);
+  assert.deepEqual([...got], [BASE + 'assets/a.js', BASE + 'assets/a.css']); assert.ok(await caches.match(BASE + 'assets/a.js'));
+});

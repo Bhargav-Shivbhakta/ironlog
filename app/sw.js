@@ -46,12 +46,17 @@ async function handle(req, caches, fetchFn) {
   const res = await fetchFn(req); if (res.ok && res.type !== 'opaque') (await caches.open(LAZY_CACHE)).put(req, res.clone());
   return res;
 }
+// the page lists what it loaded before this worker controlled it; keep what is not cached yet (same origin only)
+async function keepUrls(caches, fetchFn, urls) {
+  const c = await caches.open(LAZY_CACHE), origin = new URL(ROOT).origin;
+  for (const u of urls) { try { if (new URL(u).origin !== origin || await caches.match(u)) continue; const res = await fetchFn(u); if (res.ok) await c.put(u, res); } catch { /* offline or gone: skipped */ } }
+}
 async function activate(caches) { for (const k of await caches.keys()) if (k.startsWith(PREFIX) && k !== SHELL_CACHE && k !== LAZY_CACHE) await caches.delete(k); }
 
-self.__sw = { VERSION, SHELL_CACHE, LAZY_CACHE, ENTRIES, staticImports, cssLinks, precache, handle, activate };      // for the tests (app/sw.test.js)
+self.__sw = { keepUrls, VERSION, SHELL_CACHE, LAZY_CACHE, ENTRIES, staticImports, cssLinks, precache, handle, activate };      // for the tests (app/sw.test.js)
 if (typeof self.addEventListener === 'function' && typeof self.skipWaiting === 'function') {
   self.addEventListener('install', (e) => e.waitUntil(precache(caches, (u, o) => fetch(u, o))));      // no skipWaiting here: the page decides when to update
   self.addEventListener('activate', (e) => e.waitUntil(activate(caches).then(() => self.clients.claim())));
   self.addEventListener('fetch', (e) => e.respondWith(handle(e.request, caches, (r) => fetch(r))));
-  self.addEventListener('message', (e) => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); if (e.data && e.data.type === 'VERSION') e.source && e.source.postMessage({ type: 'VERSION', version: VERSION }); });
+  self.addEventListener('message', (e) => { if (e.data && e.data.type === 'CACHE_URLS' && Array.isArray(e.data.urls)) e.waitUntil(keepUrls(caches, (u) => fetch(u), e.data.urls.slice(0, 400))); if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); if (e.data && e.data.type === 'VERSION') e.source && e.source.postMessage({ type: 'VERSION', version: VERSION }); });
 }

@@ -4,7 +4,6 @@
 // `call(name, payload)` (server names, features/integration/server.js). The SDK modules are loaded by `importer` so tests pass fakes.
 // NOT RUN against real Firebase (no network or emulator here): the tests use fake SDK modules and check the translation, the order and the switch.
 import { createStore } from '../data/store/store.js';
-import { createFirestoreBackend } from '../data/store/firestore-backend.js';
 import { createPermit } from '../data/sharing-levels.js';
 import { createFirebaseAuth, createFirebaseFunctions } from '../core/identity/firebase-adapters.js';
 import { createDevStore } from '../features/integration/dev-store.js';
@@ -33,6 +32,7 @@ export async function createBackends({ win, bus, config = win.HUB_CONFIG || {}, 
     sdk.appCheck.initializeAppCheck(app0(sdk, config), { provider: new sdk.appCheck.ReCaptchaEnterpriseProvider(config.appCheck.siteKey), isTokenAutoRefreshEnabled: true });
   }
   const app = app0(sdk, config), auth = sdk.auth.getAuth(app), fns = sdk.functions.getFunctions(app, config.region || 'us-central1');
+  const { createFirestoreBackend } = await import('../data/store/firestore-backend.js');       // only the Firebase build needs it
   const dataStore = createStore({ backend: createFirestoreBackend({ sdk: sdk.firestore, app }), bus });
   const functions = createFirebaseFunctions({ sdk: sdk.functions, functions: fns });
   const identityParts = { auth: createFirebaseAuth({ sdk: sdk.auth, auth}), functions, store: dataStore };

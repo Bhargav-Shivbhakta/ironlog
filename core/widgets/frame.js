@@ -3,6 +3,9 @@
 import { icon } from '../ui/icon.js';
 import { SIZE_NAMES } from './layout.js';
 
+// Widgets whose body must never be kept on the device as a picture of the screen (the first-screen snapshot, core/kv/snapshot.js): locked notes, Skin's end-to-end data.
+// A widget can also say `private: true` when it registers. The frame marks it data-private.
+export const PRIVATE_TYPES = new Set(['notes', 'skin']);
 export const escapeHTML = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function stateBody(o) {
@@ -25,7 +28,7 @@ export function frameHTML(o) {
   const edit = o.edit ? `<span class="wtools"><button type="button" class="icon-btn" data-act="w.move|${escapeHTML(o.id || o.type)}" aria-label="Move ${title} widget">${icon('move')}</button><button type="button" class="icon-btn" data-act="w.size|${escapeHTML(o.id || o.type)}" aria-label="Resize ${title} widget">${icon('maximize-2')}</button></span>` : '';
   const tools = o.edit ? edit : (o.tools ? `<span class="wtools">${o.tools}</span>` : '');
   const meta = o.meta && size !== 'S' ? `<em class="cnt">${escapeHTML(o.meta)}</em>` : '';
-  return `<section class="widget widget--${size}${st === 'locked' ? ' widget--locked' : ''}" data-app="${app}" data-size="${size}" data-type="${escapeHTML(o.type)}"` +
+  return `<section class="widget widget--${size}${st === 'locked' ? ' widget--locked' : ''}" data-app="${app}" data-size="${size}" data-type="${escapeHTML(o.type)}"${o.private || PRIVATE_TYPES.has(o.type) ? ' data-private="1"' : ''}` +
     `${o.id ? ` data-id="${escapeHTML(o.id)}"` : ''} data-state="${st}" aria-label="${escapeHTML(spoken)}"${st === 'loading' ? ' aria-busy="true"' : ''}>` +
     `<div class="whrow"><a class="widget-head" href="#${app}" data-act="open|${app}">${icon(o.icon, 'icon--s')}<span>${title}</span>${meta}${o.edit ? '' : icon('chevron-right', 'icon--s chev')}</a>${partner}${tools}</div>` +
     `<div class="widget-body">${stateBody(o)}</div></section>`;

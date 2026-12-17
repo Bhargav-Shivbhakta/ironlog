@@ -16,7 +16,8 @@
         g.onsuccess = function () {
           try {
             var o = g.result ? JSON.parse(g.result) : null; db.close();
-            if (!o || o.v !== v || !o.html || !root || root.firstChild || window.__today) return;
+            var own = null; try { own = localStorage.getItem('hub.owner'); } catch (e) {}
+            if (!o || o.v !== v || (o.u || null) !== (own || null) || !o.html || !root || root.firstChild || window.__today) return;       // another account's screen is never shown
             root.innerHTML = o.html; root.setAttribute('data-snapshot', '1'); window.__snap = Math.round(performance.now());
           } catch (e) {}
         };

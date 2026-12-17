@@ -6,7 +6,13 @@ const srv = require('./srv');
 const A = require('assert/strict');
 const W = 'training:L,diet:L,water:S,budget:L,grocery:L,chores:L,todo:L,schedule:L,cook:M,upnext:M';
 const wait = (p, ms = 400) => p.waitForTimeout(ms);
-const ready = (p) => p.waitForFunction(() => ['diet', 'schedule', 'chores', 'budget', 'grocery', 'todo'].every((t) => ((document.querySelector(`[data-type="${t}"]`) || {}).innerText || '').length > 40), null, { timeout: 30000 }).then(() => wait(p, 500));
+// Ready = the shell says the widgets in view are filled (#app-root[data-ready]); widgets outside the screen fill when scrolled into view, so each one the journeys read is scrolled to first.
+const TYPES = ['diet', 'schedule', 'chores', 'budget', 'grocery', 'todo'];
+const ready = async (p) => {
+  await p.waitForSelector('#app-root[data-ready]', { timeout: 30000 });
+  for (const t of TYPES) { await p.evaluate((x) => { const e = document.querySelector(`[data-type="${x}"]`); if (e) e.scrollIntoView({ block: 'center' }); }, t); await p.waitForFunction((x) => (((document.querySelector(`[data-type="${x}"]`) || {}).innerText) || '').length > 40, t, { timeout: 20000 }); }
+  await p.evaluate(() => { const c = document.querySelector('.content'); if (c) c.scrollTop = 0; window.scrollTo(0, 0); });
+};
 const hub = (p, fn, arg) => p.evaluate(`(async () => { const h = window.__hub, A = h.automations; ${fn} })()`);
 const settle = async (p) => { await hub(p, 'for (let i = 0; i < 5; i++) { await new Promise(r => setTimeout(r, 30)); await A.idle(); }'); await wait(p, 300); };
 const text = (p, type) => p.evaluate((t) => (document.querySelector(`[data-type="${t}"]`) || {}).innerText || '', type);
@@ -14,9 +20,9 @@ const click = async (p, sel) => { const el = await p.$(sel); A.ok(el, 'no contro
 const act = (p, a) => click(p, `[data-act="${a}"]`);
 const run = async (n, name, fn) => {
   // the clock stands at 2026-12-17 17:40 (UTC) when the page starts, then runs: the same day as the seeds, and gym time
-  const r = await srv({ page: `app/index.html?own=all&widgets=${W}`, viewport: { width: 1440, height: 900 }, wait: 1500, init: (t0) => { const D = Date, off = t0 - D.now(); class F extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + off); } static now() { return D.now() + off; } } window.Date = F; }, initArg: Date.UTC(2026, 11, 17, 17, 40) }); r.errs = r.errs || []; await ready(r.p);
+  const r = await srv({ page: `app/index.html?own=all&widgets=${W}`, viewport: { width: 1440, height: 900 }, wait: 1500, init: (t0) => { const D = Date, off = t0 - D.now(); class F extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + off); } static now() { return D.now() + off; } } window.Date = F; }, initArg: Date.UTC(2026, 11, 17, 17, 40) }); r.errs = r.errs || [];
   let ok = true, note = '';
-  try { note = (await fn(r.p)) || ''; A.deepEqual(r.errs, [], 'JS errors on the page'); } catch (e) { ok = false; note = String(e.message).split('\n')[0]; if (process.env.DEBUG) for (const t of ['diet', 'schedule', 'todo', 'chores']) console.log('  [' + t + '] ' + (await text(r.p, t)).replace(/\n+/g, ' | ').slice(0, 500)); }
+  try { await ready(r.p); note = (await fn(r.p)) || ''; A.deepEqual(r.errs, [], 'JS errors on the page'); } catch (e) { ok = false; note = String(e.message).split('\n')[0]; if (process.env.DEBUG) for (const t of ['diet', 'schedule', 'todo', 'chores']) console.log('  [' + t + '] ' + (await text(r.p, t)).replace(/\n+/g, ' | ').slice(0, 500)); }
   console.log(`${ok ? 'PASS' : 'FAIL'}  J${n}  ${name}${note ? '  (' + note + ')' : ''}`); await r.b.close(); return ok;
 };
 const saveWorkout = async (p) => { for (const i of [0, 1, 2]) await act(p, `t.tick|0|${i}`); await act(p, 't.save'); const b = await p.$('text=Save anyway'); if (b) { await b.click(); await wait(p, 500); } await settle(p); };
