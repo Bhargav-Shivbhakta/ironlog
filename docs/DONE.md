@@ -21,7 +21,13 @@ and the CEO has tried it. Nothing is "almost done". Anything not met is listed, 
 - [ ] No text overflow or clipping anywhere: every label, button, title and number fits or wraps cleanly at 390/820/1440, Larger text, and with long content (30% longer words as in German, very long names, 6-digit numbers, empty and huge lists); tested with a long-text pass.
 - [ ] `buttons.js`: 0 below target; no control left unmeasured without a reason.
 - [ ] Accessibility (X rules): contrast, 44 px targets, text ≥ 13 px, screen-reader labels, keyboard, reduced motion.
-- [ ] Speed (S rules): app ≤ 80 KB (Today ≤ 150 KB), reads on open within budget, measured on a throttled phone profile.
+- [ ] Speed (S rules): app ≤ 80 KB (Today ≤ 150 KB), 3–5 reads on open, measured on a throttled mid-range phone profile (4x CPU slowdown, slow 4G):
+  - ready to use ≤ 1.5 s (cold) and ≤ 0.5 s (warm, from the device copy);
+  - every tap gives visible feedback ≤ 100 ms; no main-thread task > 50 ms;
+  - search results update while typing (≤ 100 ms per keystroke at 5 years of data);
+  - with 5 years of sample data: lists virtualised or paged, charts and insights computed ≤ 100 ms, no work that grows worse than n log n on a hot path;
+  - slow calls (AI, bank, receipts) never block the screen: optimistic UI, a clear 'working' state, cancel and retry;
+  - server: hot functions kept warm (minimum instances) so p95 latency ≤ 300 ms.
 - [ ] Offline: opens and works offline; changes sync when back online; no data lost on conflict.
 - [ ] Design critic (U-9, U-10): matches the approved look, few words, no slop.
 - [ ] `node tools/check/rules-check.js`: PASS for the app's files.
