@@ -94,7 +94,7 @@ another place) · Retired (gone, needs the CEO's OK). "Settings sheet" is the wi
 |---|---|---|---|
 | WID-055 | See calendar events, reminders, tasks and chores across the week | Calendar M and L (and laptop right panel): week strip and day list | Kept |
 | WID-056 | Choose whose calendar to see and add an event | Calendar L: Whose calendar (Both / Me / Sam) and Add event | Kept |
-| WID-057 | Tithi and festival line | Calendar S and L: festival and lunar-day line ("Full moon on Thursday") | Upgraded: from regional data packs, worldwide |
+| WID-057 | Tithi and festival line | Not in the public app | Retired (CEO 2026-12-17, DECISIONS: Panchang retired) |
 | WID-058 | 'Next up' bar | Calendar L: "Next up" line | Simplified: a line instead of a bar |
 | WID-059 | Week strip with day selection | Calendar M and L: week strip, tap a day (scrolls inside itself) | Kept |
 | WID-060 | Selected day list | Calendar M: one event of the chosen day; L: two | Kept |
@@ -102,7 +102,7 @@ another place) · Retired (gone, needs the CEO's OK). "Settings sheet" is the wi
 | WID-062 | Calendar setting: Events and reminders | Settings sheet (Calendar) | Kept |
 | WID-063 | Calendar setting: Tasks on the day they are due | Settings sheet (Calendar) | Kept |
 | WID-064 | Calendar setting: Chores | Settings sheet (Calendar) | Kept |
-| WID-065 | Calendar setting: Festival and tithi line | Settings sheet (Calendar) | Kept |
+| WID-065 | Calendar setting: Festival and tithi line | Not in the public app | Retired (CEO 2026-12-17) |
 | WID-066 | Calendar setting: 'Next up' bar | Settings sheet (Calendar) | Kept |
 | WID-067 | Calendar setting: Week strip | Settings sheet (Calendar) | Kept |
 | WID-068 | Calendar setting: Dim events that have passed | Settings sheet (Calendar) | Kept |

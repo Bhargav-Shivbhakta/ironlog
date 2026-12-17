@@ -1334,7 +1334,6 @@ body{overflow-x:hidden}
       <button class="chip" data-act="browse|month">Month</button>
       <button class="chip" data-act="browse|agenda">Agenda</button>
       <button class="chip" data-act="showsheet">Show</button>
-      <button class="chip" data-act="lunar">Lunar days and good times</button>
     </div>
   </section>
 
@@ -1387,31 +1386,23 @@ function sample(){return [
  {id:'t2',src:'task',title:'Book flights for March',date:'2026-12-15',t:null,who:'me'},
  {id:'e4',src:'event',title:'Pottery class',date:'2026-12-16',t:1110,dur:90,who:'sam',place:'Clay Studio',repeat:'Every week'},
  {id:'c2',src:'chore',title:'Water the plants',date:'2026-12-16',t:null,who:'me'},
- {id:'l1',src:'lunar',title:'Full moon',date:'2026-12-17',t:null,who:'both',kind:'Lunar day'},
  {id:'e5',src:'event',title:'Yoga',date:'2026-12-17',t:1080,dur:60,who:'me',place:'Riverside studio',repeat:'Every week'},
  {id:'e6',src:'event',title:'Movie night',date:'2026-12-18',t:1200,dur:150,who:'both'},
  {id:'e7',src:'event',title:'Farmers market',date:'2026-12-19',t:540,dur:90,who:'both',place:'Old Square'},
  {id:'b1',src:'reminder',title:'Jo\'s birthday',date:'2026-12-19',t:null,who:'both',kind:'Birthday',circle:'Friends',remind:'1 day before',repeat:'Every year'},
  {id:'r2',src:'routine',title:'Plan the week',date:'2026-12-20',t:1080,dur:30,who:'both',repeat:'Every Sunday'},
- {id:'l2',src:'lunar',title:'Winter solstice',date:'2026-12-21',t:null,who:'both',kind:'Festival'},
  {id:'e8',src:'event',title:'Haircut',date:'2026-12-10',t:1020,dur:45,who:'me',place:'Cut & Co'},
  {id:'e9',src:'event',title:'Book club',date:'2026-12-11',t:1140,dur:90,who:'sam',place:'Library café'},
  {id:'e10',src:'event',title:'Train to the coast',date:'2026-12-23',t:495,dur:150,who:'both',place:'Central Station'},
- {id:'l3',src:'lunar',title:'Last quarter moon',date:'2026-12-24',t:null,who:'both',kind:'Lunar day'},
- {id:'l4',src:'lunar',title:'Christmas Day',date:'2026-12-25',t:null,who:'both',kind:'Festival'},
  {id:'b2',src:'reminder',title:'Robin\'s birthday',date:'2026-12-29',t:null,who:'both',kind:'Birthday',circle:'Family',remind:'1 week before',repeat:'Every year'},
- {id:'l5',src:'lunar',title:'New Year\'s Eve',date:'2026-12-31',t:null,who:'both',kind:'Festival'},
  {id:'e11',src:'event',title:'Team planning',date:'2027-01-05',t:600,dur:90,who:'me',link:'meet.example.com/plan'},
- {id:'b3',src:'reminder',title:'Our anniversary',date:'2027-01-09',t:null,who:'both',kind:'Anniversary',circle:'Family',remind:'1 week before',repeat:'Every year'},
- {id:'l6',src:'lunar',title:'New moon',date:'2026-12-02',t:null,who:'both',kind:'Lunar day'},
- {id:'l7',src:'lunar',title:'First quarter moon',date:'2026-12-09',t:null,who:'both',kind:'Lunar day'},
- {id:'l8',src:'lunar',title:'New moon',date:'2026-12-31',t:null,who:'both',kind:'Lunar day'}
+ {id:'b3',src:'reminder',title:'Our anniversary',date:'2027-01-09',t:null,who:'both',kind:'Anniversary',circle:'Family',remind:'1 week before',repeat:'Every year'}
 ]}
 var APP={event:'calendar',reminder:'calendar',task:'todo',chore:'chores',routine:'schedule',lunar:'today'};
 var SRC={event:['Event','Calendar'],reminder:['Reminder','Calendar'],task:['Task','To-Do'],chore:['Chore','Chores'],routine:['Routine','Schedule'],lunar:['Lunar day','Calendar']};
-var SHOWS=[['event','Events and meetings','calendar'],['reminder','Birthdays and reminders','calendar'],['task','Tasks from To-Do','todo'],['chore','Chores','chores'],['routine','Routine blocks from Schedule','schedule'],['lunar','Lunar days and festivals','today'],['aus','Good times (auspicious hours)','today'],['dim','Dim what has passed','today']];
+var SHOWS=[['event','Events and meetings','calendar'],['reminder','Birthdays and reminders','calendar'],['task','Tasks from To-Do','todo'],['chore','Chores','chores'],['routine','Routine blocks from Schedule','schedule'],['dim','Dim what has passed','today']];
 var S;
-function fresh(){return {sel:TODAY,wk:monday(TODAY),mo:TODAY.slice(0,7),who:'both',show:{event:true,reminder:true,task:true,chore:true,routine:true,lunar:true,aus:true,dim:true},items:sample(),seq:1}}
+function fresh(){return {sel:TODAY,wk:monday(TODAY),mo:TODAY.slice(0,7),who:'both',show:{event:true,reminder:true,task:true,chore:true,routine:true,dim:true},items:sample(),seq:1}}
 S=fresh();
 var UI={dev:'phone',sheet:null,stack:[],undo:null};
 try{var q=new URLSearchParams(location.search);UI.dev=q.get('dev')||localStorage.getItem('cw-dev')||'phone';var lk=q.get('look')||localStorage.getItem('cw-look');if(lk)document.documentElement.setAttribute('data-look',lk)}catch(e){}
@@ -1433,10 +1424,8 @@ function coming(n){var o=S.items.filter(function(i){return i.date>TODAY&&vis(i)&
 function aus(date){var o=(dn(date)*7)%40,s=11*60+12+o;return [hm(s),hm(s+48)]}
 function avoid(date){var o=(dn(date)*11)%30,s=13*60+20+o;return [hm(s),hm(s+90)]}
 function lunarIn(a,b){return S.items.filter(function(i){return i.src==='lunar'&&i.date>=a&&i.date<=b}).sort(function(x,y){return x.date<y.date?-1:1})}
-function lunarLine(from,to,sel,lead){if(!S.show.lunar&&!S.show.aus)return '';var p=[];if(lead)p.push(lead);
-  if(S.show.lunar)lunarIn(from,to).filter(function(l){return l.date>=(sel<TODAY?from:sel)}).concat(lunarIn(from,to)).slice(0,1).forEach(function(l){p.push(l.title+' '+(l.date===TODAY?'today':shortDay(l.date)))});
-  if(S.show.aus){var a=aus(sel);p.push('Good time '+a[0]+'–'+a[1])}
-  return p.length?'<p class="wsub lun">'+ic('moon')+'<span>'+esc(p.join(' · '))+'</span></p>':''}
+/* the lunar and good-time line is retired (CEO 2026-12-17, Panchang not in the public app); only the week label stays */
+function lunarLine(from,to,sel,lead){return lead?'<p class="wsub lun"><span>'+esc(lead)+'</span></p>':''}
 function subOf(it,o){o=o||{};var p=[];
   if(it.src==='event'){if(it.link)p.push('Video call');else if(it.place)p.push(it.place)}
   else if(it.src==='reminder')p.push(it.kind+(it.circle?' · '+it.circle:''));
@@ -1472,7 +1461,7 @@ function widget(size,o){o=o||{};var who=o.who==='sam'?'samonly':(o.who||S.who),b
   var names={S:'small',M:'medium',L:'large',W:'wide',T:'tall'};
   if(size==='S'){var n=nextUp(who);
     body=n?'<button type="button" class="s-next" data-act="item|'+n.id+'"><span class="wsub">'+(o.who==='sam'?PARTNER+' · ':'Next · ')+(n.date===TODAY?'':dayName(n.date,'short')+' ')+hm(n.t)+'</span><span class="s-title">'+esc(n.title)+'</span><span class="wsub">'+esc(fromNow(n)||subOf(n).replace(/ · (Sam|Shared)$/,'')||'')+'</span></button>'+thenLine(n,who):'<p class="empty">Nothing coming up</p>';
-    var l=S.show.lunar?lunarIn(TODAY,add(TODAY,6))[0]:null;if(l)body+='<p class="wsub lun">'+ic('moon')+'<span>'+esc(l.title+' '+(l.date===TODAY?'today':WS[dow(l.date)]))+'</span></p>'}
+}
   else if(size==='M'){tools='<button type="button" class="btn btn--plain btn--s dl-more" data-act="browse|agenda|'+S.sel+'" hidden>0 more</button>'+ibtn('add','plus','Add event');
     body=strip(S.wk,S.sel)+dayList(S.sel,who,S.sel===TODAY?'Nothing else today':null).replace('<div class="dl" data-fill>','<div class="dl" data-fill data-nomore>')+'<p class="wsub mline" hidden></p>'}
   else if(size==='L'){tools=ibtn('showsheet','settings','Show: whose calendar and what it shows')+ibtn('wk|-1','chevron-left','Previous week')+ibtn('wk|1','chevron-right','Next week');
@@ -1699,7 +1688,7 @@ var JOBS=[
  ['Month view','Large: Month → Month sheet. Laptop: Tall shows it',1,'Tall: 0'],
  ['Agenda of coming items','Large: Coming up → Agenda sheet (30 days). Tall: Coming up list',1,'Tall: 0'],
  ['Whose calendar','Large, Wide and Tall: Both · Me · Sam in the footer or header; also in the Show sheet. A Small can be set to Sam (second Small)',1],
- ['Show or hide sources (meetings, tasks, chores, routine, lunar, reminders)','Show (sliders) in the Large, Wide or Tall header → Show sheet toggles',2],
+ ['Show or hide sources (meetings, tasks, chores, routine, reminders)','Show (sliders) in the Large, Wide or Tall header → Show sheet toggles',2],
  ['Open an item: title, time, source, place, link; open in its app','Tap any row, chip or the Small → item sheet; Join, or Open in To-Do / Chores / Schedule',1,'open in its app: 2; a row the widget has no room for: 2, through Agenda'],
  ['Schedule a meeting (title, day, time, length, repeat, alert, place or link)','+ (Medium) or Add (Large, Wide, Tall) → New event sheet, day and next free hour filled in → Add',2,'plus typing the title'],
  ['Make it shared with the partner','New event sheet: Share with Sam',3],
@@ -1709,8 +1698,6 @@ var JOBS=[
  ['Add a birthday or yearly reminder','Add → Birthday or reminder → name, month, day, circle, remind me → Add',3,'plus typing the name'],
  ['Edit or delete a reminder','Tap the reminder → item sheet → Edit or Delete',3,'delete: 2'],
  ['See upcoming reminders (30 days)','Large: Coming up row and Agenda sheet (Birthdays and reminders first). Tall: Coming up list',1,'Tall: 0'],
- ['See lunar day and festivals','Small, Large, Wide and Tall: the moon line; lunar days are rows on their day; Lunar sheet from the item',0],
- ['See auspicious timing','The moon line shows today\'s good time; the Lunar sheet adds the time to avoid',0],
  ['Undo any change','Every change ends with a toast: Undo',1]];
 function renderJobs(){$('#jobs').innerHTML=JOBS.map(function(j,i){return '<tr><td>'+(i<18?i+1:'+')+'</td><td>'+esc(j[0])+'</td><td>'+esc(j[1])+'</td><td><span class="taps">'+j[2]+'</span>'+(j[3]?'<small>'+esc(j[3])+'</small>':'')+'</td></tr>'}).join('')}
 

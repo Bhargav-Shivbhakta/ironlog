@@ -2709,7 +2709,7 @@ var TF=['Time format','12 h|24 h'];
 var SET={
  schedule:[['Show','Routine blocks and events|Events only'],['Countdown on the current block'],['"Up next" line'],['Missed dot'],['Progress bar'],['Events and tasks under their block'],['Skin steps under their block'],['Diet meals under their block'],['"Anytime today" tasks'],['Calendar events'],['Tasks due today'],['Blocks whose time has passed'],['Ticked blocks'],TF,['Scroll to the current block']],
  upnext:[['From Schedule'],['From Calendar'],['From To-Do'],['From Training'],['Tap opens the item']],
- calendar:[['Whose calendar','Both|Me|Sam'],['Events and reminders'],['Tasks on the day they are due'],['Chores'],['Festival and lunar-day line'],['"Next up" bar'],['Week strip'],['Dim events that have passed'],['Hide ticked items'],['Days ahead','3|7|14'],TF,['Add button']],
+ calendar:[['Whose calendar','Both|Me|Sam'],['Events and reminders'],['Tasks on the day they are due'],['Chores'],['"Next up" bar'],['Week strip'],['Dim events that have passed'],['Hide ticked items'],['Days ahead','3|7|14'],TF,['Add button']],
  todo:[['Show','Due today|All open tasks'],['A task with no day goes to','Today|Someday'],['Usual-task quick buttons'],['Order','Smart|Time|Priority'],['"Do this first" suggestion'],['Tasks with no date'],['Coming up'],['Waiting on something else'],['Given to the other person'],['Done today'],['Week load strip'],['Rows before "Show all"','3|5|8']],
  chores:[['How many to list','3|6|All'],['Summary chips'],['"I have" minutes picker'],['Move-to-later button'],['Room, minutes and status line'],['"Open Chores" link']],
  training:[['"This week" strip'],['"Open Training" link']],
@@ -2732,7 +2732,21 @@ function setVal(k,l,def){WSET[k]=WSET[k]||{};return WSET[k][l]==null?def:WSET[k]
 
 /* ---------- actions ---------- */
 var A={};
-function toast(msg,undo){var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=ic('circle-check','icon--s')+'<span>'+msg+'</span>'+(undo?'<button class="toast-action" data-act="undo">Undo</button>':'');var L=$('#toasts');L.innerHTML='';L.appendChild(t);toastTimer(function(){t.remove()})}
+function toast(msg,undo){var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=ic('circle-check','icon--s')+'<span>'+msg+'</span>'+(undo?'<button class="toast-action" data-act="undo">Undo</button>':'');var L=$('#toasts');L.innerHTML='';L.appendChild(t);toastPos();toastTimer(function(){t.remove()})}
+/* toast placement: the toast belongs to the screen that raised it and sits just above its bottom controls (tab bar,
+   phone edit bar, page dots) and clear of every control of an open sheet: it moves up until nothing it would cover
+   is under it. Re-placed after every render, scroll and resize. */
+var TS={id:null};
+document.addEventListener('pointerdown',function(e){var s=e.target.closest&&e.target.closest('.shell');if(s)TS.id=s.id},true);
+document.addEventListener('focusin',function(e){var s=e.target.closest&&e.target.closest('.shell');if(s)TS.id=s.id},true);
+function toastPos(){var L=$('#toasts');if(!L)return;var t=L.firstElementChild,sh=TS.id&&document.getElementById(TS.id);if(!t||!sh){L.removeAttribute('style');return}
+  var R=sh.getBoundingClientRect();L.style.left=R.left+'px';L.style.right='auto';L.style.width=R.width+'px';
+  var h=t.offsetHeight||52,ctl=[].slice.call(sh.querySelectorAll('.tabbar-wrap,.tp-ind,.sheet button,.sheet input,.sheet select,.sheet textarea,.sheet a,.sheet [role=radio],.sheet [role=switch],.sheet [role=checkbox]')).map(function(e){return e.getBoundingClientRect()}).filter(function(r){return r.width>0&&r.height>0&&r.bottom>R.top&&r.top<R.bottom});
+  var y=R.bottom-12;for(;y-h>R.top+50;y-=4){if(!ctl.some(function(r){return r.top<y+4&&r.bottom>y-h-4}))break}
+  L.style.bottom=Math.round(innerHeight-y)+'px'}
+var tpRaf=0;function toastPosSoon(){if(tpRaf)return;tpRaf=requestAnimationFrame(function(){tpRaf=0;toastPos()})}
+document.addEventListener('scroll',toastPosSoon,true);window.addEventListener('resize',toastPosSoon);document.addEventListener('animationend',toastPosSoon,true);document.addEventListener('transitionend',toastPosSoon,true);
+var renderBase=render;render=function(){renderBase();toastPos()};
 /* toast standard (same as the widget pages' kit): 7 s, paused while a pointer or focus is on it, then the rest of the time */
 function toastTimer(clear){clearTimeout(toast.t);toast.clear=clear;toast.held=0;toast.rem=7000;toast.go=Date.now();toast.t=setTimeout(clear,7000)}
 (function(){var hold=function(e){if(!e.target.closest||!e.target.closest('.toast')||toast.held||!toast.clear)return;toast.held=1;clearTimeout(toast.t);toast.rem=Math.max(1500,toast.rem-(Date.now()-toast.go))};var rel=function(e){if(!toast.held)return;var to=e.relatedTarget;if(to&&to.closest&&to.closest('.toast'))return;toast.held=0;toast.go=Date.now();toast.t=setTimeout(toast.clear,toast.rem)};document.addEventListener('pointerover',hold,true);document.addEventListener('focusin',hold,true);document.addEventListener('pointerout',rel,true);document.addEventListener('focusout',rel,true)})();
