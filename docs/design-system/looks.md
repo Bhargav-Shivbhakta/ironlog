@@ -14,7 +14,7 @@ looks must match it; any change to how a look looks needs the CEO's OK.
 
 | File | What |
 |---|---|
-| [`design/tokens.json`](../../design/tokens.json) `look` | **Source of truth** for each look: neutrals (light, and Training dark), the twelve app colours, fonts, shape, card shadow, button, tab bar and tick values, and Daylight's sky. |
+| [`design/tokens.json`](../../design/tokens.json) `look` | **Source of truth** for each look: neutrals (light; plus dark values that are not shipped), the twelve app colours, fonts, shape, card shadow, button, tab bar and tick values, and Daylight's sky. |
 | [`tools/design/build_tokens.py`](../../tools/design/build_tokens.py) | Derives what the spec doesn't name (text-safe `ink`, `graphic` for rings and bars, `soft` tint, button states), writes the look blocks into `tokens.css`, **measures every pair per look** and fails the build if one is short. |
 | [`design/looks.css`](../../design/looks.css) | Hand-written component skins per look (buttons, cards, widget header, ticks, toast, fields, chips, tab bar with the add button, sheets, app tiles). The build copies it into `preview.html` and `today-mockup.html`. |
 | [`design/preview.html`](../../design/preview.html) | Every component; the **Look** switch at the top reloads the page in that look. |
@@ -59,7 +59,7 @@ where the spec doesn't name them; the full measured table is in [colour.md](colo
 | Chores | #A848D0 | #8D47B3 | #B03BDB |
 | Pledge | #0F8F7F | #1F8F84 | #0C9C89 |
 | Clock | #1A8CC0 | #2A80A6 | #0E8FC4 |
-| Training | #4A8500, dark lime #B9F04B | #5E7F12, dark #C2E35A | #4A8500, dark #B6F23E |
+| Training | #5DB800 (text #397E00, graphic #4D9800) | #5DB800 (text #377900, graphic #4A9100: deepened to pass on cream) | #5DB800 (text #397E00, graphic #4D9800) |
 
 The earlier Apple-style values (system blue tiles, the vivid palette of T-009 revision 2) stay in `tokens.json` only
 as the base the looks override; nothing on screen uses them when a look is set.
@@ -96,7 +96,18 @@ Values that differ from the spec so they pass: the selected tab's tint is the ap
 `#8E949D` stays for ticks on white, where it passes), Almanac's done-tick outline is `#8E8576` (the spec's
 `#B9AD98` was 2.2:1), and app icons use each app's `graphic` colour (Daylight's Budget `#C99400` was 2.7:1 on white).
 
-## Training dark and the app colour in every scope
+## Training in the normal look; dark kept for later
+
+**CEO, 2026-12-17:** Training follows the same themes as every app. No screen is dark: Training uses each look's
+surfaces with its green (main #5DB800, text-safe #397E00, graphic #509E00, which the build deepens to #4D9800 to pass 3:1 on the grey page and track; it keeps a given ink or graphic
+when it passes on the look's surfaces and deepens it when it does not, as in Almanac's cream). The dark values below
+(`[data-theme="dark"]`, `training-dark` in tokens.json) are **not shipped**: no page sets `data-theme="dark"`.
+They stay as the base for a later dark mode for all apps: turning it on would mean setting `data-theme="dark"` on
+`<html>` and giving every app (not only Training) a dark accent in `tokens.json`; the component scopes already
+follow it. `buttons.js` checks the dark scope only with `THEME=light,dark`.
+
+What follows describes how the reserved dark scope works.
+
 
 The look's component values (primary button, tab pill, selected tab, `--navc`, ticks, sheet, chips) are declared on
 every `[data-app]` and `[data-theme]` scope, not only on `<html>`, so they follow the open app and Training's dark
@@ -173,4 +184,4 @@ No class names were renamed. What changed:
 - Phone Today in each look, side by side with `directions.html` (screenshots in the T-201 sign-off).
 - Tablet and laptop, which the spec doesn't show: the banner beside the Now card (Almanac, Daylight), the day rings
   beside the thread (Quiet precision), the sidebar with an Add button, the right panel.
-- Apps, Search and Settings, the 19 widgets, edit mode, sheets, the paywall, Training dark.
+- Apps, Search and Settings, the 19 widgets, edit mode, sheets, the paywall, Training (now in the normal look).

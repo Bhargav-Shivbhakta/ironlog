@@ -4,6 +4,7 @@ CEO decision 2026-12-16: mockups get blocker fixes only; these polish items are 
 
 ## Training
 - Large set rows ~2px apart; Tall goal numbers ~4px apart; Wide evening lists exercises in both columns; toast over a full-height phone sheet; re-test Medium "Floor mode" with Larger text.
+- (Lean review after the move to normal looks, 2026-12-17) Rest strip's progress line sits on the strip's bottom edge and reads detached from the rounded box on phone; laptop L/Tall "Last 57.5 × 8, 8, 7, 6" ends in an ellipsis (ui-check warn); with Larger text at 390 the phone frame's "Tuesday, 15 December" line is clipped by the frame (ui-check warn); the laptop demo control bar is sticky and sits over the top of the board when scrolled (demo chrome only).
 ## Calendar
 - Always show "N more" when rows are hidden; Daylight Medium ~40px gap; Wide shows "2 more" with free space; clash sample should open showing the clash.
 ## Grocery and Cook together

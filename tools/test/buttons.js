@@ -1,6 +1,6 @@
 // Button colour check: every button and link-styled control, measured from real pixels.
 // node tools/test/buttons.js [page ...]          (default: design/preview.html design/today-mockup.html)
-// env: LOOK=precision|almanac|daylight (default all), THEME=light|dark (default both), STATES=default,hover,...,
+// env: LOOK=precision|almanac|daylight (default all), THEME=light|dark (default light), STATES=default,hover,...,
 //      WIDTHS=390,1440, SCENES=rest,quick,... (mockup only), SHOW=1 lists every measured control.
 // For each look x theme (light as designed; dark = the whole page in Training dark) x scene (mockup: rest, sheets, edit,
 // toast; per device) x state (default, hover, pressed, disabled, selected) it renders the page three times:
@@ -16,7 +16,8 @@ const {PNG} = require('pngjs');
 const pages = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const PAGES = pages.length ? pages : ['design/preview.html', 'design/today-mockup.html'];
 const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
-const THEMES = (process.env.THEME || 'light,dark').split(',');
+// dark (data-theme=dark on the whole page) is not shipped since 2026-12-17; THEME=light,dark checks the reserved dark scope
+const THEMES = (process.env.THEME || 'light').split(',');
 const STATES = (process.env.STATES || 'default,hover,pressed,disabled,selected').split(',');
 const WIDTHS = (process.env.WIDTHS || '390,1440').split(',').map(Number);
 const DPR = 2;

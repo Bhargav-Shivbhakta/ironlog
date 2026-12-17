@@ -25,6 +25,18 @@ a{color:var(--color-accent-ink)}
 html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
 .btn{appearance:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 20px;border-radius:22px;cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn--block{width:100%}
+.btn{font-size:var(--type-label-size);line-height:var(--type-label-line);font-weight:var(--font-weight-semibold);letter-spacing:-.01em}
+.btn--primary{background:var(--color-accent-ink);color:#FFFFFF}
+.btn--primary:hover{background:color-mix(in srgb,var(--color-accent-ink),#000 8%)}
+.btn--primary:active{background:color-mix(in srgb,var(--color-accent-ink),#000 15%)}
+.btn--secondary{background:color-mix(in srgb,var(--color-accent) 15%,var(--color-surface));color:color-mix(in srgb,var(--color-accent-ink),#000 20%)}
+.btn--neutral{background:var(--color-fill);color:var(--color-ink)}
+.btn--neutral:hover{box-shadow:inset 0 0 0 1px var(--color-line-strong)}
+.btn--plain{background:transparent;color:var(--color-accent-ink);padding:0 12px}
+.btn--plain:hover{background:var(--color-accent-soft)}
+.btn--ok{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.btn--danger{background:var(--color-danger);color:#FFFFFF}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .icon-btn{appearance:none;border:0;width:44px;height:44px;border-radius:22px;display:inline-grid;place-items:center;background:transparent;color:var(--color-ink-2);cursor:pointer;flex:none;transition:background-color .15s}
 .icon-btn:hover{background:var(--color-fill)}
 .icon-btn:disabled{cursor:not-allowed}
@@ -106,7 +118,7 @@ button.row:hover{background:color-mix(in srgb,var(--color-ink) 5%,transparent)}
 .widget--S .wfoot .btn{width:100%}
 .widget--S .t-bar+.wsub{font-size:calc(.875rem * var(--text-scale));line-height:1.3571;margin-bottom:12px}
 .xr,.xb{display:none!important}.xr.xr-on{display:flex!important}.setrow.xr.xr-on,.setrow.xb.xr-on{display:grid!important}
-.avatar{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;font-size:13px;font-weight:700;background:var(--color-person-1);color:#0E0F10;flex:none}
+.avatar{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;font-size:13px;font-weight:700;background:var(--color-person-1);color:var(--color-on-person);flex:none}
 .avatar--2{background:var(--color-person-2)}
 .toast{display:flex;align-items:center;gap:12px;max-width:440px}
 .toast span{flex:1}
@@ -126,7 +138,7 @@ button.row:hover{background:color-mix(in srgb,var(--color-ink) 5%,transparent)}
 .ctl{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 16px;margin:0 -16px;background:color-mix(in srgb,var(--color-bg) 90%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
 @media (min-width:701px){.ctl{margin:0 -32px;padding:10px 32px}}
 @media (max-width:700px){.ctl{position:static}}
-.ctl .grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl .grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:none;border-radius:0;overflow:visible}
 .ctl .grp>span{font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600;min-width:58px}
 .ctl .seg button{padding:0 12px}
 .sec{padding:36px 0 12px;border-top:1px solid var(--color-line);display:grid;gap:18px}
@@ -180,10 +192,9 @@ button.row:hover{background:color-mix(in srgb,var(--color-ink) 5%,transparent)}
 .lb-top h2{font:700 calc(2rem * var(--text-scale))/1.19 var(--font-display);letter-spacing:-.028em}
 .lb-top span{font-size:var(--type-subhead-size);color:var(--color-ink-2)}
 
-/* ---------- Training widget: dark in every look ---------- */
+/* ---------- Training widget: same themes as every other app ---------- */
 .trn.widget{color:var(--color-ink)}
-[data-look="daylight"] .trn.widget,[data-look="daylight"] .trn.sheet{background:radial-gradient(120% 140% at 100% 0,#1E3B12,#0B1209 62%)}
-[data-look="precision"] .trn.widget{border-color:var(--color-surface)}
+
 .trn .widget-head>.icon:first-child{color:var(--color-graphic)}
 .trn-head{display:flex;align-items:center;gap:0;flex:none;margin-inline-end:-10px}
 .trn-head .widget-head{flex:1;min-width:0}
@@ -459,7 +470,7 @@ body.has-sheet .toast-layer .toast{pointer-events:none}body.has-sheet .toast-lay
   <header class="pg-head">
     <span class="eyebrow">Home Hub · widget T-202</span>
     <h1>Training widget</h1>
-    <p>Every Training core job from Today: check in, see readiness and goals, log each set, rest, save, cardio and floor mode, in the widget or in a sheet that slides up over it. It stays dark in every look. Everything below works with real clicks and sample data (Alex trains, Sam is the partner).</p>
+    <p>Every Training core job from Today: check in, see readiness and goals, log each set, rest, save, cardio and floor mode, in the widget or in a sheet that slides up over it. Everything below works with real clicks and sample data (Alex trains, Sam is the partner).</p>
   </header>
   <div class="ctl" id="ctl">
     <div class="grp"><span>Look</span><div class="seg" id="c-look" role="radiogroup" aria-label="Look"><button role="radio" data-v="precision">Quiet precision</button><button role="radio" data-v="almanac">Almanac</button><button role="radio" data-v="daylight">Daylight</button></div></div>
@@ -553,7 +564,7 @@ function head(size){var rd=readiness(),chip='';
   return '<div class="trn-head"><a class="widget-head" href="#training" data-act="open">'+ic('dumbbell','icon--s')+'<span>Training</span>'+ic('chevron-right','icon--s chev')+'</a>'+chip+'</div>'}
 function widget(size,style){var body=size==='S'?bodyS():size==='M'?bodyM():size==='L'?bodyL():size==='W'?bodyW():bodyT();
   var nm={S:'small',M:'medium',L:'large',W:'wide',T:'tall'}[size];
-  return '<section class="widget trn widget--'+size+'" data-app="training" data-theme="dark" style="'+(style||'')+'" aria-label="Training widget, '+nm+'">'+head(size)+'<div class="widget-body">'+body+'</div></section>'}
+  return '<section class="widget trn widget--'+size+'" data-app="training" style="'+(style||'')+'" aria-label="Training widget, '+nm+'">'+head(size)+'<div class="widget-body">'+body+'</div></section>'}
 function tile(p,big,small){var lk=UI.look,c=119.4;
   if(lk==='daylight')return '<div class="t-meter"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" class="tr"/><circle cx="23" cy="23" r="19" class="vl" stroke-dasharray="'+c+'" stroke-dashoffset="'+(c*(1-Math.min(1,p))).toFixed(1)+'"/></svg><div><div class="numc">'+big+'</div><div class="lbl2">'+small+'</div></div></div>';
   var bar='<div class="t-bar"><i style="width:'+Math.round(Math.min(1,p)*100)+'%"></i></div>';
@@ -619,7 +630,7 @@ function stageHTML(){if(UI.dev==='phone')return '<div class="fbox" data-w="390">
 /* ---------- sheets ---------- */
 var SHEETS={checkin:'Check-in',ready:'Readiness, goals and streaks',workout:'Workout',more:'More',swap:'Swap today or rest',plates:'Plate calculator',add:'Add an exercise',warm:'Warm-up',cardio:'Cardio',floor:'Floor mode',confirm:'Save with sets missing',finished:'Workout finished'};
 function sh(type,demo){var c=sheetContent(type);var side=!demo&&UI.dev==='laptop'&&type!=='floor';
-  return '<div class="sheet trn '+(side?'sheet--side':'sheet--bottom')+(type==='floor'?' sheet--floor':'')+'" data-app="training" data-theme="dark" role="dialog" aria-modal="'+(!demo)+'" aria-label="'+SHEETS[type]+'" data-sheet="'+type+'">'+
+  return '<div class="sheet trn '+(side?'sheet--side':'sheet--bottom')+(type==='floor'?' sheet--floor':'')+'" data-app="training" role="dialog" aria-modal="'+(!demo)+'" aria-label="'+SHEETS[type]+'" data-sheet="'+type+'">'+
    '<div class="grabzone">'+(side?'':'<div class="sheet-grab" aria-hidden="true"></div>')+'<div class="sheet-head"><h3>'+c.t+(c.sub?'<span class="sub">'+c.sub+'</span>':'')+'</h3>'+(c.hb||'')+'<button type="button" class="icon-btn" data-act="close" aria-label="Close">'+ic('x','icon--s')+'</button></div></div><div class="sheet-body">'+c.b+'</div>'+(c.f?'<div class="sheet-foot">'+c.f+'</div>':'')+'</div>'}
 function stepRow(label,sub,act,val,unit){return '<div class="row"><span class="row-text"><span class="row-title">'+label+'</span>'+(sub?'<span class="row-sub">'+sub+'</span>':'')+'</span><div class="stepper" role="group" aria-label="'+label+'"><button type="button" data-act="'+act+'|-1" aria-label="Less '+label.toLowerCase()+'">'+ic('minus','icon--s')+'</button><output>'+val+(unit?' '+unit:'')+'</output><button type="button" data-act="'+act+'|1" aria-label="More '+label.toLowerCase()+'">'+ic('plus','icon--s')+'</button></div></div>'}
 function sheetContent(type){var e=curEx(),D=DRAFT,rd=readiness();

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- buttons.js regression fixture: must report exactly 4 FAIL lines in default state (LOOK=precision THEME=light STATES=default WIDTHS=390):
+     the CEO's "Start" (white label on a pale cream fill, full size and inside a 40 % preview frame), a faint icon, and a 4.3:1 grey label.
+     The two good buttons must pass. -->
+<html lang="en" data-look="precision"><head><meta charset="utf-8"><meta name="color-scheme" content="only light">
+<style>:root{color-scheme:only light}body{margin:0;padding:24px;background:#fff;font:600 15px/20px system-ui}
+.b{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 20px;border:0;border-radius:22px;margin:8px;font:inherit}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.mini{transform:scale(.4);transform-origin:0 0;width:390px}</style></head><body>
+<button class="b" style="background:#F6EEDC;color:#fff">Start</button>
+<button class="b" style="background:#1F5FD6;color:#fff">Good primary</button>
+<button class="b" style="background:#EEF2FB;color:#1A4DB0"><svg class="icon" style="color:#C9D3E6" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>Faint icon</button>
+<button class="b" style="background:#fff;color:#7A7A7A">Grey 4.3</button>
+<button class="b" style="background:#E9EEF6;color:#1B1D21">Good neutral</button>
+<div class="mini"><button class="b" style="background:#F2E8D2;color:#fff">Start small</button></div>
+</body></html>

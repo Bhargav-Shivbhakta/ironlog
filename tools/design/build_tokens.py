@@ -161,7 +161,7 @@ def glass_measure():
     return out, fails
 
 
-TITLES = {'light': 'Light theme (every app except Training)', 'dark': 'Dark theme (Training)',
+TITLES = {'light': 'Light theme (every app except Training)', 'dark': 'Dark theme (not shipped; base for a later dark mode for all apps)',
           'light-more': 'Light, Increase contrast', 'dark-more': 'Dark, Increase contrast'}
 
 
@@ -230,8 +230,8 @@ def look_app(lk, key, th):
     surfaces = [c['bg'], c['surface'], c['raised']]
     if th == 'light':
         soft = mix(c['surface'], acc, 0.10)
-        ink = spec.get('ink') or toward(acc, '#000000', 4.8, surfaces + [c['fill'], soft])  # 4.8: margin for anti-aliasing on screen
-        graphic = toward(acc, '#000000', 3.0, surfaces + [c['track']])
+        ink = toward(spec['ink'], '#000000', 4.5, surfaces + [c['fill'], soft]) if spec.get('ink') else toward(acc, '#000000', 4.8, surfaces + [c['fill'], soft])  # a given ink is kept if it passes on the look's surfaces, else deepened  # 4.8: margin for anti-aliasing on screen
+        graphic = toward(spec.get('graphic', acc), '#000000', 3.0, surfaces + [c['track']])  # a given graphic is kept if it passes, else deepened
         on_acc = '#FFFFFF' if ratio('#FFFFFF', acc) >= 3 else '#000000'
         a = {'accent': acc, 'graphic': graphic, 'on-accent': on_acc, 'ink': ink, 'soft': soft,
              'button': ink, 'on-button': '#FFFFFF'}
@@ -371,7 +371,7 @@ def btn_set(lk, th, bt):
 
 def looks_css():
     fam = lambda xs: ', '.join(f'"{x}"' if ' ' in x else x for x in xs)
-    L = ['/* looks: Quiet precision (default), Almanac, Daylight. data-look on <html>; Training dark inside each. */']
+    L = ['/* looks: Quiet precision (default), Almanac, Daylight. data-look on <html>; Training in the same look; the dark scopes are not shipped (base for a later dark mode). */']
     for lk in LOOKS:
         f = get(f'look.{lk}.font')
         sh, sp, bt, tb, tk = (get(f'look.{lk}.{x}') for x in ('shape', 'shadow', 'button', 'tabbar', 'tick'))

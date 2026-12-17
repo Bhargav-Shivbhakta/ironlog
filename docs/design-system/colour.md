@@ -145,7 +145,7 @@ Light theme (every app except Training): app colours
 | Calendar | #6155F5 | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 9.32 | 5.10 | 5.09 | 4.56 | 5.09 | 5.09 | 4.33 |
 | Clock | #00C0E8 | #0076A4 | #00C0E8 / #000000 | #E0F7FC | 9.71 | 10.31 | 10.87 | 4.56 | 5.09 | 5.09 | 4.57 | 18.88 | 9.84 | 5.38 | 9.71 | 3.04 | 3.40 | 3.40 | 3.05 |
 
-### Dark theme (Training): semantic pairs
+### Dark theme (not shipped; base for a later dark mode for all apps): semantic pairs
 
 | Foreground | Background | Colours | Ratio | Target | Used for |
 |---|---|---|--:|--:|---|
@@ -177,7 +177,7 @@ Light theme (every app except Training): app colours
 | `on-person` | `person-1` | #000000 on #7FB0D6 | **9.08** | 4.5 | avatar initial |
 | `on-person` | `person-2` | #000000 on #E29BBE | **9.67** | 4.5 | avatar initial |
 
-Dark theme (Training): app colours
+Dark theme (not shipped; base for a later dark mode for all apps): app colours
 
 | App | accent | ink | button / label | soft | button label | label / hover | label / pressed | ink / bg | ink / surface | ink / raised | ink / soft | text / soft | text-2 / soft | text-3 / soft | glyph / accent (3:1) | graphic / bg (3:1) | graphic / surface (3:1) | graphic / raised (3:1) | graphic / track (3:1) |
 |---|---|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -243,7 +243,7 @@ Text on glass (`ink`, `ink-2`) measured over pure black and pure white behind th
 | Theme | Tint used | Smallest tint that passes | Worst ratio | Where |
 |---|--:|--:|--:|---|
 | Light theme (every app except Training) | 80 % | 66 % | **6.81** | ink-2 over #000000 |
-| Dark theme (Training) | 80 % | 73 % | **5.90** | ink-2 over #FFFFFF |
+| Dark theme (not shipped; base for a later dark mode for all apps) | 80 % | 73 % | **5.90** | ink-2 over #FFFFFF |
 | Light, Increase contrast | 95 % | 52 % | **15.20** | ink-2 over #000000 |
 | Dark, Increase contrast | 95 % | 64 % | **13.36** | ink-2 over #FFFFFF |
 
@@ -267,7 +267,7 @@ Quiet precision (default), Almanac and Daylight, measured from `design/tokens.js
 | App | accent | ink (text, primary button) | graphic (rings, bars) | soft |
 |---|---|---|---|---|
 | Today | #2E6BE6 | #245BD0 | #2E6BE6 | #EAF0FC |
-| Training | #4A8500 | #417500 | #4A8500 | #EDF3E6 |
+| Training | #5DB800 | #397E00 | #4D9800 | #EFF8E6 |
 | Diet | #C85E00 | #A95000 | #C85E00 | #FAEFE6 |
 | To-Do | #E5383B | #C8202A | #E5383B | #FCEBEB |
 | Schedule | #5B50E8 | #5B50E8 | #5B50E8 | #EFEEFD |
@@ -289,15 +289,15 @@ Training dark: background #0E0F10, accent #B9F04B, label on it #000000.
 |---|---|--:|--:|
 | dark budget ink / soft | #B5933D on #392F18 | **4.52** | 4.5 |
 | dark grocery ink / soft | #66A473 on #283221 | **4.54** | 4.5 |
+| light training ink / bg | #377900 on #F1EBE0 | **4.54** | 4.5 |
 | dark pledge ink / soft | #4CA59D on #23332A | **4.55** | 4.5 |
 | dark schedule glyph / accent (3:1) | #000000 on #5446C2 | **3.03** | 3.0 |
 | dark calendar glyph / accent (3:1) | #000000 on #5446C2 | **3.03** | 3.0 |
-| light budget graphic / track (3:1) | #A57B12 on #ECE3D4 | **3.03** | 3.0 |
 
 | App | accent | ink (text, primary button) | graphic (rings, bars) | soft |
 |---|---|---|---|---|
 | Today | #2F5DB0 | #2F5DB0 | #2F5DB0 | #EAECEF |
-| Training | #5E7F12 | #516D0F | #5E7F12 | #EFF0DF |
+| Training | #5DB800 | #377900 | #4A9100 | #EFF5DD |
 | Diet | #C86612 | #9A4C0A | #C86612 | #FAEDDF |
 | To-Do | #C23A3A | #B63737 | #C23A3A | #F9E9E3 |
 | Schedule | #5446C2 | #5446C2 | #5446C2 | #EEEAF1 |
@@ -327,7 +327,7 @@ Training dark: background #1A1815, accent #C2E35A, label on it #000000.
 | App | accent | ink (text, primary button) | graphic (rings, bars) | soft |
 |---|---|---|---|---|
 | Today | #2A7BFF | #1F62D6 | #2A7BFF | #EAF2FF |
-| Training | #4A8500 | #417500 | #4A8500 | #EDF3E6 |
+| Training | #5DB800 | #397E00 | #4D9800 | #EFF8E6 |
 | Diet | #E06900 | #B04E00 | #D76500 | #FCF0E6 |
 | To-Do | #E8304B | #D11939 | #E8304B | #FDEAED |
 | Schedule | #5B4FE6 | #5444E0 | #5B4FE6 | #EFEDFC |

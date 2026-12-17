@@ -179,5 +179,5 @@
 
 @media (prefers-reduced-motion:reduce){[data-look] *,[data-look] *::before,[data-look] *::after{animation:none!important;transition-duration:.01ms!important}}
 
-/* Training dark inside every look: labels follow the dark app colours */
+/* dark scope (not shipped; kept for a later dark mode for all apps): labels follow the dark app colours */
 [data-look] [data-theme="dark"] .eyebrow,[data-look][data-theme="dark"] .eyebrow{color:var(--color-accent-ink)}
