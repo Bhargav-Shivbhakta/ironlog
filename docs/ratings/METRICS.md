@@ -18,5 +18,5 @@ is the weighted average out of 10. Every score cites its evidence (feature IDs, 
 
 **Rules:** be honest and specific; never round up; a feature only counts if it works today (old) or is in an
 approved, reviewed design (new). Competitor features come from their own sites or current reviews (2025–2026),
-cited with links. "Category leaders" are named per app (e.g. Training: Strong, Hevy, Fitbod; Diet: MyFitnessPal,
+cited with links. The category is the **whole market**, not just the current top apps (CEO, 2026-12-17): established leaders, fast-growing newcomers, niche and indie apps; each rating lists "standout features from the wider market". Leaders are named per app as a starting point (e.g. Training: Strong, Hevy, Fitbod; Diet: MyFitnessPal,
 Cronometer, MacroFactor; To-Do: Things 3, Todoist, Apple Reminders).
