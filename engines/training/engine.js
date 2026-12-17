@@ -9,11 +9,13 @@ import { muscleVolume, backToBack, recoveryOverlap, trainingSplit, weeklyTonnage
 import { normalizeSet, bestE1rm, countedSets } from './sets.js';
 import { nextSession, stallCount } from './progression.js';
 import { trainedDates, workoutStreak, compare } from './streak.js';
+import { createTools } from './engine-tools.js';
+import { addSession } from './session.js';
 
 export const workoutId = (date, mode, day) => `${date}:${mode}:${day}`;
 
 // deps: {store, bus, today: () => 'YYYY-MM-DD', now: () => ms, unit: 'kg'|'lb', unitFor?: (exerciseId) => unit, historyDays: 400}
-export function createTraining({ store, bus, today, now = Date.now, unit = 'kg', unitFor = null, historyDays = 400 }) {
+export function createTraining({ store, bus, today, now = Date.now, unit = 'kg', unitFor = null, historyDays = 400, kv = null, profileId = 'me', startWeight = null }) {
   const uf = unitFor || (() => unit);
   let planCache = null, planKey = null;
   const emit = (type, data) => bus && bus.emit(type, data);
@@ -38,10 +40,9 @@ export function createTraining({ store, bus, today, now = Date.now, unit = 'kg',
   async function dayFor(date, o) { const ov = (await overrides(o))[date]; return ov || dayName(date); }
 
   // ---- writes ----
-  async function saveWorkout({ date, mode = 'regular', day, exercises, durationSec }) {
+  async function saveWorkout({ date, mode = 'regular', day, exercises }) {
     const clean = exercises.map((e) => ({ ...e, sets: (e.sets || []).map(normalizeSet) }));
     const data = { date, day, mode, exercises: clean };
-    if (durationSec != null) data.durationSec = durationSec;
     const ref = await store.create('workouts', data, { id: workoutId(date, mode, day) });
     emit('workout.saved', { date, dayKey: day });
     return ref;
@@ -54,12 +55,15 @@ export function createTraining({ store, bus, today, now = Date.now, unit = 'kg',
     if (!ex) { ex = { id: exercise.id, name: exercise.name, sets: [] }; if (exercise.supersetId != null) ex.supersetId = exercise.supersetId; exs.push(ex); }
     const s = normalizeSet(set);
     if (index == null || index >= ex.sets.length) ex.sets.push(s); else ex.sets[index] = s;
-    const ref = await saveWorkout({ date, mode, day, exercises: exs, durationSec: cur && cur.durationSec });
+    const ref = await saveWorkout({ date, mode, day, exercises: exs });
     return { ref, set: s };
   }
-  async function finishWorkout({ date, mode = 'regular', day, durationSec }) {
-    await store.update({ kind: 'workouts', id: workoutId(date, mode, day) }, { durationSec, finishedAt: now() });
-    emit('workout.finished', { date, durationSec });
+  // Same record the old app wrote: sessions[] plus sessionDurationSec (the sum), which the session-length chart and the energy ring read.
+  async function finishWorkout({ date, mode = 'regular', day, startedAt, endedAt = now() }) {
+    const cur = await workout(date, mode, day), a = addSession(cur, { startedAt }, endedAt);
+    await store.update({ kind: 'workouts', id: workoutId(date, mode, day) }, { sessions: a.sessions, sessionDurationSec: a.sessionDurationSec });
+    emit('workout.finished', { date, durationSec: a.durationSec });
+    return a.durationSec;
   }
   const cardio = {
     async save(entry) { const ref = await store.create('cardio', entry); emit('cardio.saved', { id: ref.id, date: entry.date }); return ref; },
@@ -124,5 +128,6 @@ export function createTraining({ store, bus, today, now = Date.now, unit = 'kg',
     const [md, ml, pd, pl] = await Promise.all([store.query('checkins', []), lifts({ days: 120 }), store.query('checkins', [], { owner: partnerUid }), lifts({ days: 120, owner: partnerUid })]);
     return compare({ name: myName, lifts: ml, daily: md, prof: myProf, unitFor: uf }, { name: partnerName, lifts: pl, daily: pd, prof: partnerProf, unitFor: uf }, today(), weekStart);
   }
-  return { lifts, workout, plan, dayFor, saveWorkout, saveSet, finishWorkout, cardio, saveCheckin, checkin, swapDay, customExercise, lastTime, records, pr, strength, progression, readiness, recovery, overlap, streak, comparePartner };
+  const tools = kv ? createTools({ store, bus, today, now, unitFor: uf, kv, profileId, startWeight, historyDays }) : {};
+  return { ...tools, lifts, workout, plan, dayFor, saveWorkout, saveSet, finishWorkout, cardio, saveCheckin, checkin, swapDay, customExercise, lastTime, records, pr, strength, progression, readiness, recovery, overlap, streak, comparePartner };
 }

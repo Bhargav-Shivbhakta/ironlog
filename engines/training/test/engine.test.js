@@ -32,12 +32,12 @@ test('saveSet: one tap adds a set to the session record (fixed id), emits workou
   assert.deepEqual(events.filter((e) => e[0] === 'workout.saved').map((e) => e[1]), Array(3).fill({ date: '2026-09-30', dayKey: 'Wednesday' }));
   assert.equal(server.list('users/ann/workouts').length, 1, 'one record for the session');
 });
-test('finishWorkout stores the duration and emits workout.finished', async () => {
+test('finishWorkout appends a session, sums sessionDurationSec (as the old app) and emits workout.finished', async () => {
   const { t, events, server, bus } = setup();
   await t.saveSet({ date: '2026-09-30', day: 'Monday', exercise: sq, set: { weight: 50, reps: 5 } });
-  await t.finishWorkout({ date: '2026-09-30', day: 'Monday', durationSec: 2400 }); await settle(); await bus.idle();
+  await t.finishWorkout({ date: '2026-09-30', day: 'Monday', startedAt: 5000 - 2400000 }); await settle(); await bus.idle();
   const d = server.read('users/ann/workouts/2026-09-30:regular:Monday');
-  assert.deepEqual([d.durationSec, d.finishedAt], [2400, 5000]);
+  assert.deepEqual([d.sessionDurationSec, d.sessions.length, d.sessions[0].durationSec], [2400, 1, 2400]);
   assert.deepEqual(events.at(-1), ['workout.finished', { date: '2026-09-30', durationSec: 2400 }]);
 });
 test('last time, PR, records, strength series and next session from stored history', async () => {

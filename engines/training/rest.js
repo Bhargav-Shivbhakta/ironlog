@@ -19,3 +19,9 @@ export function restoreRests(map, now) {
   const out = {}; for (const [id, t] of Object.entries(map || {})) if (t && t.endAt > now) out[id] = t;
   return out;
 }
+
+// What a running timer shows at `now`: "m:ss", then "Rest done ✓" (the live display text) when it reaches 0.
+export function restTick(t, now) {
+  const remaining = remainingSec(t, now);
+  return { remaining, text: remaining > 0 ? Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0') : 'Rest done ✓', done: remaining <= 0 };
+}
