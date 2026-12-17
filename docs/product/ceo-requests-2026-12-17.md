@@ -82,3 +82,8 @@ Recorded from the CEO's messages. These are requirements, not ideas to weigh. Ea
 - Food data must carry allergen and "may contain" tags; where a source has none, the food is shown as "allergens unknown" and never planned for someone with an allergy.
 - The allergy step in setup is required (cannot be skipped); "None" is a valid one-tap answer. (CEO, 2026-12-17)
 - The allergen check runs before food is logged or planned, every time: barcode (label allergens and "may contain"), food search (allergen tags), restaurant/hotel/takeaway dishes ("Allergens unknown. Ask the staff before you eat." plus likely-ingredient hints), AI plate photos ("We can't see allergens in a photo"), recipes, meal plans, Grocery lists, and Cook together (every household member's allergies count). A match shows a clear red warning before logging with "Log anyway" and "Find something else". Unknown is never treated as safe. The source of the allergen data is always shown. "We are the people who keep them safe." (CEO)
+
+## iPhone notifications and Dynamic Island (CEO, 2026-12-17)
+- Banner notifications on iPhone: web push for the home-screen web app; time-sensitive notifications in the native app (alarms, allergen warnings).
+- Native iPhone app: Live Activities on the lock screen and Dynamic Island for the kitchen timer, the gym rest timer (with the next set), focus sessions, and a live workout; timers keep running after the app is swiped away. Alarms that ring on silent via AlarmKit (iOS 26+, confirm in Apple docs).
+- Web app: timers end on time through a server push, but no live countdown in the background (iPhone limit); say so plainly in the app.
