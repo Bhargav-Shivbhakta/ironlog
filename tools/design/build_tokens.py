@@ -362,8 +362,9 @@ def btn_set(lk, th, bt):
     elif lk == 'daylight':
         out += [f'--chip-on-bg: {acc_bg};', f'--chip-on-fg: {acc_fg};', '--chip-on-ring: none;']
     else:
-        out += ['--chip-on-bg: color-mix(in srgb, var(--color-accent-ink) ' + ('16' if dark else '11') + '%, var(--color-surface));',
-                '--chip-on-fg: ' + ('var(--color-accent-ink)' if dark else 'color-mix(in srgb, var(--color-accent-ink), #000 18%)') + ';',
+        # dark: the accent ink alone reads 4.3-4.5:1 on its own tint, so the label is lifted toward white (5.5:1 and up)
+        out += ['--chip-on-bg: color-mix(in srgb, var(--color-accent-ink) ' + ('14' if dark else '11') + '%, var(--color-surface));',
+                '--chip-on-fg: ' + ('color-mix(in srgb, var(--color-accent-ink), #FFFFFF 28%)' if dark else 'color-mix(in srgb, var(--color-accent-ink), #000 18%)') + ';',
                 '--chip-on-ring: inset 0 0 0 1.5px var(--color-accent-ink);']
     return out
 

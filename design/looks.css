@@ -82,6 +82,7 @@
 [data-look] .chip{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--color-fill);color:var(--color-ink);font-size:calc(0.9375rem * var(--text-scale));font-weight:500;box-shadow:none}
 [data-look] .chip:hover{background:color-mix(in srgb,var(--color-ink) 6%,var(--color-fill))}
 [data-look] .chip[aria-pressed="true"],[data-look] .chip[aria-checked="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg);box-shadow:var(--chip-on-ring)}
+[data-look] .chip[aria-pressed="true"] .icon-btn,[data-look] .chip[aria-checked="true"] .icon-btn{color:inherit}
 [data-look] .seg{background:color-mix(in srgb,var(--color-ink) 6%,transparent);border-radius:26px;padding:4px;gap:4px}
 [data-look] .seg button{border-radius:22px;font-weight:600;font-size:calc(0.875rem * var(--text-scale));color:color-mix(in srgb,var(--color-ink) 82%,var(--color-surface))}
 [data-look] .seg button[aria-checked="true"],[data-look] .seg button[aria-pressed="true"]{background:var(--color-surface);color:var(--color-ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}

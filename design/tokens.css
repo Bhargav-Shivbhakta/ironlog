@@ -560,8 +560,8 @@
   --btn-dis-bg: var(--color-fill);
   --btn-dis-fg: var(--color-ink-2);
   --chip-ring: none;
-  --chip-on-bg: color-mix(in srgb, var(--color-accent-ink) 16%, var(--color-surface));
-  --chip-on-fg: var(--color-accent-ink);
+  --chip-on-bg: color-mix(in srgb, var(--color-accent-ink) 14%, var(--color-surface));
+  --chip-on-fg: color-mix(in srgb, var(--color-accent-ink), #FFFFFF 28%);
   --chip-on-ring: inset 0 0 0 1.5px var(--color-accent-ink);
 }
 @media (prefers-contrast: more) {

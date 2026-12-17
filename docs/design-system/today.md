@@ -304,8 +304,10 @@ People don't like long scrolls, and a visible scrollbar makes Today look like a 
 tablet, Today becomes **screens**, as on the iPhone Home Screen. The mockup's control bar has **Today: Pages / Long
 scroll** so the two can be compared. Pages is the default.
 
-- **Swipe sideways** between pages (touch and trackpads scroll natively; with a mouse, drag the page). Or tap the
-  **page dots** just above the tab bar (each dot is a 28 × 44 target). Page Up and Page Down also work.
+- **Swipe sideways** between pages (touch and trackpads scroll natively; with a mouse, drag the page). Or use the
+  **page dots** just above the tab bar: as on the iPhone they are one 44 px tall control (a slider for screen
+  readers, "Page 3 of 8"): tap a dot to go there, or slide a finger along the dots to scrub through the pages.
+  Arrow keys, Home and End on the dots, and Page Up / Page Down on the page, also work.
 - **Each page fits one screen**, with no vertical scroll. Units are dealt onto pages in order, and anything that
   does not fit moves to the next page: at Larger text the same widgets reflow onto more pages.
   - Page 1: the banner and Now (in Daylight, also the first row of widgets).
@@ -332,6 +334,11 @@ scroll** so the two can be compared. Pages is the default.
 **Tablet:** pages as well, with the same rules. A portrait tablet shows the banner and three or four widgets on
 page 1, then twelve widgets a page, so Today is three to five screens. One long screen would still need a
 scroll, and pages keep the phone and tablet the same.
+
+**Suggested tablet rule (for the CEO):** decide by width class (L-1), not by device. Compact and Medium (phone, iPad
+portrait, iPad split view): pages. Expanded and up (iPad landscape, 1024 px and wider, with the side rail): one
+board like the laptop, scrolling with no visible bar, because a landscape screen already shows most widgets and
+pages there would turn too often. Turning the iPad keeps the same widget order, so nothing moves unexpectedly.
 
 **Laptop:** one screen, no pages. There's a mouse or trackpad, the sidebar and the right panel, and the board
 scrolls with no visible bar.
