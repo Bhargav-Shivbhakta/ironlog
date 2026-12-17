@@ -1,0 +1,19 @@
+{
+  "name": "home-hub-ios",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Capacitor iPhone shell for Home Hub (owners only). Loads the live web app; adds HealthKit read, a Today widget and local reminders.",
+  "engines": { "node": ">=24.0.0" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "prepare-ios": "node scripts/setup.mjs",
+    "sync": "cap sync ios && node scripts/setup.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

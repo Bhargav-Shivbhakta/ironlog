@@ -1,0 +1,19 @@
+{
+  "appId": "app.homehub.personal",
+  "appName": "Home Hub",
+  "webDir": "www",
+  "server": {
+    "url": "https://bhargav-shivbhakta.github.io/ironlog/",
+    "cleartext": false,
+    "allowNavigation": [
+      "bhargav-shivbhakta.github.io",
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "*.gstatic.com"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}
