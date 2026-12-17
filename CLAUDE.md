@@ -24,6 +24,7 @@ The full handbook is in [`docs/`](docs/README.md). Start with:
 - **Start:** read MEMORY.md, BOARD.md and STATUS.md, and `git pull`.
 - **Work:** follow the pipeline in TEAM.md, cite rule numbers from RULES.md, and log every hand-off in SIGNOFF.md.
   The builder never verifies their own work; use a fresh agent as verifier.
+- **Agent briefs** used by the program lead are kept in `docs/briefs/` so a new session can relaunch the same work.
 - **End:** update MEMORY.md ("Where we are", "Next", session log), BOARD.md and STATUS.md; log any decision in DECISIONS.md; push.
 
 ## Standing rules from Bhargav (do not break these)

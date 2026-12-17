@@ -1,0 +1,20 @@
+MARKET RATING BRIEF (Home Hub). You are a market analyst. Be brutal and honest; no sugar-coating, in either direction.
+
+Repo: /home/claude/ironlog (public repo: no personal data in anything you write). Read first:
+- docs/ratings/METRICS.md (the 9 metrics, weights, scoring rules)
+- docs/ratings/<app>.md for each of your apps (our Old and New scores, the whole-market feature list, standouts, sources)
+
+TASK: for each of your apps, pick the 3 strongest competitors from across the WHOLE market (not only the famous ones; a smaller or newer app that is genuinely better counts). Score each competitor on the same M1–M9, 0–10, weighted total rounded DOWN to one decimal, with the same rules used for our app. Base every score on evidence: the app's own pages, App Store / Play listings, help docs, and reputable reviews (WebSearch / WebFetch). You cannot install apps: say so, and give each competitor a confidence of high / medium / low.
+
+For each competitor write:
+- Scores table M1–M9 + total, with a one-line reason per metric.
+- "Better than Home Hub because": 2–4 bullets, specific (against our NEW design, and say if it also beats the OLD app).
+- "Worse than Home Hub because": 2–4 bullets, specific.
+- Verdict: one blunt sentence.
+- Price (free tier / paid, as of now, with source).
+
+Write ONE file per app: docs/ratings/market/<app>.md (keys: training diet skin pledge todo upnext schedule calendar notes clock grocery budget chores today). Plain short sentences. End each file with exactly one fenced ```json block in this shape (used to build the scorecard):
+{"app":"<key>","competitors":[{"name":"","price":"","confidence":"high|medium|low","m":[m1,m2,m3,m4,m5,m6,m7,m8,m9],"total":0.0,"better":["..."],"worse":["..."],"verdict":"..."}]}
+Bullets in json: under 110 characters each.
+
+Rules: do not edit any other file; do not commit. Use WebSearch "standard" mode first; "extended" only if thin. Keep your context lean: read files in parts. When done, reply with a 5-line summary per app: competitor totals vs our Old/New, plus what you could not verify.

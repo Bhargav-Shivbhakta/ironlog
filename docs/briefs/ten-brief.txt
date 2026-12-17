@@ -1,0 +1,15 @@
+TEN SPEC BRIEF (Home Hub). CEO direction 2026-12-17: "the competition is with ourselves; we want to reach 10. Everything pre-planned and optimised. Paying more is not a problem; solving the problem is the goal. If people pay $20 per app, the quality must be that level; even if 3 users use it, they should be fully satisfied."
+
+So: beating rivals is not the goal. Each app must score 10 on every metric in docs/ratings/METRICS.md. Paid data sources, paid services and a native iPhone/Android wrapper are all allowed if they are the best way to solve the problem (say so and give cost).
+
+Repo /home/claude/ironlog (PUBLIC: no personal data). Read in parts, lean: docs/ratings/METRICS.md, docs/ratings/<app>.md, docs/ratings/market/<app>.md, docs/product/<app>-next.md, docs/product/ceo-requests-2026-12-17.md, docs/product/sharing-model.md (skim).
+
+For EACH app write docs/product/<app>-ten.md:
+1. "What a 10 feels like": a short day-in-the-life of a user for whom this app is perfect (5–8 lines, concrete, no typing where avoidable).
+2. Per metric M1–M9: what exactly must be true to score 10 (testable acceptance criteria, with numbers: taps, seconds, load KB, contrast, % of jobs with no typing), the gap from today's plan, and the work to close it.
+3. The complete feature list for a 10: everything in <app>-next.md plus whatever else a 10 needs, each with home (widget/sheet/app), automation, data source, effort S/M/L. Mark anything that needs the native app.
+4. Best-in-world choices: the best data source / service / library for each hard part (paid allowed), cost per month at 3, 1,000 and 100,000 users, licensing.
+5. Quality bar and tests: how we prove it is a 10 before launch (golden tests, real-device checks, user test with the two owners).
+6. Risks that could stop a 10, and how we remove them.
+7. Max 3 CEO questions.
+Plain short sentences. Don't edit other files; don't commit. Reply with under 10 lines per app.

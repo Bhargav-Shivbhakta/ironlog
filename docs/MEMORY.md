@@ -5,18 +5,15 @@ open, and how Bhargav likes to work. Agents don't remember anything between sess
 Update it at the end of every session (rule P-8): change "Where we are" and "Next", add to the session log, and
 move anything decided into DECISIONS.md.
 
-## Where we are (2026-12-17)
+## Where we are (2026-12-17, 11:30 PT): 36-hour push
 
-- **Live app:** the current Home Hub (`fit-hub-v125`) still runs the two owners. Nothing public is deployed. We build free now and pay only after the seed money (CEO).
-- **Product work done:** ratings and market ratings for all 14 apps. 13 "next" plans and 13 "ten" plans (one-page summary in `docs/product/ten-plan.html`). Cost model and a 10M-user sheet. Compliance doc for health apps (`docs/legal/health-compliance.md`). Analytics spec, and the insights mockup is approved. Diet setup mockup is approved (6 screens, pace by body weight, BMI 25+, age 18+).
-- **Security:** security plan and server-side entitlements written (`docs/security/`). The CEO chose the most secure option on every question. Nothing in them has run yet.
-- **Build (Body slice, PLAN.md):** core engines and the UI kit are done. B1 Today shell is built; the verifier passed function and failed visual parity, fixes are in, and the parity re-check is running. B2 Training engine is done (about 43k golden comparisons equal to the live app). B3 Training widget and B5 Diet engine are in progress. B4 Diet setup is approved. B6, B7 and B8 have not started.
-- **Quality gate:** rules map (87 rules, each with a checker), `tools/check/rules-check.js`, a pre-push hook and CI. The CEO approved it and the bar is not lowered. It still FAILs on old-app debt: A-2, C-1, D-2, K-5, K-6, U-2 above the baseline; R-1 (the service worker lacks the `apps/*-v2.css` files); and K-1 (rules tests never run).
-- **Firestore rules** (circles, entitlements) are written with 57 tests. **The tests have never run**, because the emulator download is blocked in this workspace (T-115).
-- **Native iOS personal app** (Capacitor, HealthKit, Today widget, reminders): code written, 17 JS tests pass, Swift not built. It needs the CEO's Mac.
-- **Privacy move:** the plan is now private Firestore data. Release 1 is live. The "personal values" release is waiting for a push. Release 2 and 2b (delete the seed files) wait for the CEO's Firebase check. The CEO approved one history rewrite and force push after that.
-- **Retired:** Panchang in Calendar (CEO). Training clean-up (P-1 list in DECISIONS.md).
-- **Big decision (2026-12-13):** one app with many doors, small feature files, a shared core. Phone apps: Today, Training, Diet, To-Do, Schedule, Grocery, Budget, Skin, Chores, Pledge.
+- **CEO plan (PLAN.md "36-hour push"):** all 13 apps rebuilt on the new core by 2026-12-18 night, 8 builders at once, each passing docs/DONE.md (Definition of Done). Quality wins over the deadline. Never wait on the CEO; collect his questions.
+- **CEO direction:** everything built; outside services (bank, health, food, receipts, AI, maps, weather, payments) as full adapters behind toggles (DECISIONS). Every app equally important, target 10. Generalise or remove anything made only for the first two owners.
+- **Done and reviewed:** core engines, UI kit, B1 Today (matches the mockup), B2 Training engine (re-verify PASS), B5 Diet engine, B11 Insights engine (38 cards, all apps), data audit + reference/ store, rules map + rules-check, security and compliance docs, Diet setup mockup (approved; allergen check frames), insights mockup (approved).
+- **Building now (agent briefs in docs/briefs/):** B3 Training widget (finishing meta-tool UI + Wide fix), B6 Water, Diet UI, Grocery + Cook, Budget, Chores, To-Do + Up next, server functions/ (AI door, entitlements, push, adapters). Each app builder works only in engines/<app> and features/<app>; the lead wires features/<app>/register.js into Today.
+- **Next in the queue:** Schedule, Calendar, Notes, Clock, Skin build, Pledge build; design critic on design/skin-10.html and design/pledge-10.html (water should use Today's colour, not Diet's); batched fresh verifiers; wiring; Body B8 check; CEO review on 2026-12-18 evening.
+- **Live app:** `fit-hub-v125`; personal plan and personal values now load from private Firestore (seeded once). Release 2/2b (delete seed files) waits for the CEO's Firebase check; then the approved history rewrite.
+- **Blocked:** CI workflows fail on every push (old-app debt vs a stale baseline). Two fixes were blocked by the safety check (pausing CI; ratchet mode); the CEO must approve one by name. Firestore rules tests never ran (emulator download blocked here; GitHub CI or the CEO's Mac can run them).
 
 ## Answers given (2026-12-13, see DECISIONS.md)
 

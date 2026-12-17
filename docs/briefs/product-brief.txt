@@ -1,0 +1,17 @@
+PRODUCT BRIEF (Home Hub). You are a senior product manager. Be brutal and honest. Goal above all: make people's lives simple; "confirm, don't enter"; widgets plus their sheets do 100% of each app's core jobs (daily jobs ≤2 taps from Today, weekly ≤3).
+
+Repo /home/claude/ironlog (PUBLIC: no personal data, no emails, weights, health or money details of real people). Read in parts, keep context lean:
+- docs/product/ceo-requests-2026-12-17.md (CEO requirements: these are musts)
+- docs/ratings/<app>.md and docs/ratings/market/<app>.md (our scores, gaps, rivals, standouts)
+- docs/design-system/core-jobs.md / core-jobs-2.md (what each app must do), docs/architecture/17-automations*.md (automations; skim)
+- docs/features/home-map.md only by grep for your app's prefix
+
+For EACH of your apps write docs/product/<app>-next.md with:
+1. Verdict (3 lines): where it stands today vs the best rival, brutally.
+2. Missing, ranked: every feature we must add to beat the best rival, each with: what it is in one line, why it matters, where it lives (widget / sheet / app screen), automation (what happens with no typing), effort S/M/L, priority Must / Should / Later. Include every CEO request for this app.
+3. What we do differently: 3–6 things no rival does, built on links between our apps and the two-person household. Be concrete ("diet plan that uses what's already in Grocery's pantry and keeps under Budget's food limit").
+4. Sharing inside this app: who can share what (buddy, group, trainer/coach or other roles where it fits), on top of household sharing levels.
+5. AI: what AI does here (included in the paid app), with a fallback when there is no AI.
+6. Risks and limits (PWA limits, licensing of photos/videos/food data, medical or financial claims, privacy).
+7. Open questions for the CEO (max 3).
+Plain short sentences. Don't edit other files, don't commit. Reply with a summary under 12 lines per app.

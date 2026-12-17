@@ -1,0 +1,11 @@
+CORE BUILD BRIEF (Home Hub, Step 4 of docs/PLAN.md). Repo /home/claude/ironlog (PUBLIC: no personal data in code, docs or test fixtures; use made-up sample data).
+
+Read first, in parts, lean: CLAUDE.md, docs/MEMORY.md (top), docs/PLAN.md Step 4, docs/WORKFLOW.md "Build method", docs/TEAM.md "Efficiency rules", docs/product/ceo-requests-2026-12-17.md (esp. "Money and timing"), docs/architecture/README.md then only the architecture pages your task names.
+
+Rules for this build:
+- The new app is built beside the live one. Never edit the live app (index.html, apps/, gym/, assets/, sw.js): another builder is working there. Put new code where docs/architecture/06-structure.md says; if it is unclear, use src/ for code and test/ for tests, and say so.
+- Free only: Firebase emulator suite (npm firebase-tools; Java is installed) for Auth/Firestore/Functions, no live Firebase project, no paid APIs. Paid or external services go behind an interface with a stub and a config switch.
+- Plain JS modules, no build step (A-6: a CI release step minifies later). Small files (under ~300 lines). Tests first: write the test, then the code. Every module gets unit tests runnable with node (node:test) and, for UI, Playwright via tools/test.
+- Golden tests: where you port logic from the live app (e.g. assets/*-core.js), copy behaviour, not code style, and prove equal outputs on the same inputs.
+- Do not commit. Write a short README in your folder: what exists, how to run tests, what is stubbed, what is not done.
+Reply in under 15 lines: files, test results (counts), what is stubbed, what is not done, any decision you had to make.
