@@ -20,6 +20,7 @@
 <script src="../assets/fscache.js"></script>
 <script src="../assets/plan-engine.js?v=1"></script>
 <script src="../assets/plan-loader.js?v=1"></script>
+<script src="../assets/personal-loader.js?v=2"></script>
 <link rel="stylesheet" href="../assets/motion.css">
 <script src="../assets/motion.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -437,10 +438,14 @@ const FR=[
  ['a-dsalad','anusha','Dinner salad',[I('salad',100,'g')],'Eat straight with the built-in dressing — no lemon, salt, or chili added.']
 ].map(x=>({id:x[0],profileId:x[1],name:x[2],servings:1,items:x[3],method:x[4],group:x[5]||null}));
 const FM=[
- ['b-after','bhargav','After gym','After-gym whey','After training','🏋️',['b-whey'],''],['b-breakfast','bhargav','Breakfast','Protein oat bowl + eggs','8:00 AM','🥣',['b-oats','b-eggs'],''],['b-lunch','bhargav','Lunch','Creamy bowl + salad','1:00 PM','🥗',['b-riceyog','b-lsalad'],''],['b-snack','bhargav','Snack','Whey + fruit (pick one)','4:00 PM','🍊',['b-snackwhey','b-mandarin','b-fruit','b-apple'],'Whey is fixed. Pick exactly one fruit option when logging — mandarin, TJ fresh-cut fruit, or an apple.'],['b-dinner','bhargav','Dinner','Paneer + dal + salad','7:30 PM','🍲',['b-paneer','b-dal','b-dsalad'],'Bhargav’s 1,700-calorie dinner contains no rice.'],
+ ['b-after','bhargav','After gym','After-gym whey','After training','🏋️',['b-whey'],''],['b-breakfast','bhargav','Breakfast','Protein oat bowl + eggs','8:00 AM','🥣',['b-oats','b-eggs'],''],['b-lunch','bhargav','Lunch','Creamy bowl + salad','1:00 PM','🥗',['b-riceyog','b-lsalad'],''],['b-snack','bhargav','Snack','Whey + fruit (pick one)','4:00 PM','🍊',['b-snackwhey','b-mandarin','b-fruit','b-apple'],'Whey is fixed. Pick exactly one fruit option when logging — mandarin, TJ fresh-cut fruit, or an apple.'],['b-dinner','bhargav','Dinner','Paneer + dal + salad','7:30 PM','🍲',['b-paneer','b-dal','b-dsalad'],'This dinner contains no rice.'],
  ['a-after','anusha','After gym','After-gym whey','After training','🏋️',['a-whey'],'If this whey is moved into breakfast, exclude this recipe.'],['a-breakfast','anusha','Breakfast','Oat bowl + eggs','8:00 AM','🥣',['a-oats','a-eggs'],'Whey may be moved here only as a replacement for the after-gym serving.'],['a-lunch','anusha','Lunch','Rice-yogurt bowl + salad','1:00 PM','🥗',['a-riceyog','a-lsalad'],''],['a-snack','anusha','Snack','Whey + fruit (pick one)','4:00 PM','🍉',['a-snackwhey','a-fruit','a-mandarin','a-apple'],'Whey is fixed. Pick exactly one fruit option when logging — TJ fresh-cut fruit, mandarin, or an apple.'],['a-dinner','anusha','Dinner','Paneer + rice-dal + salad','7:30 PM','🍲',['a-paneer','a-dalrice','a-dsalad'],'']
 ].map(x=>({id:x[0],profileId:x[1],slot:x[2],name:x[3],time:x[4],icon:x[5],recipeIds:x[6],rule:x[7]}));
-function makeFinalState(){return{version:5,activeProfile:'bhargav',profiles:{bhargav:{name:'Bhargav',goals:{calories:1720,protein:154,carbs:175,fat:60}},anusha:{name:'Anusha',goals:{calories:1450,protein:103,carbs:165,fat:50}}},foods:clone(finalFoods),recipes:clone(FR),meals:clone(FM),diary:[]}}
+/* Daily calorie and macro goals per person are private data (assets/personal-loader.js); without them the generic defaults below apply. */
+function nutritionGoals(id){var n=window.HubPersonal&&HubPersonal.get('nutrition'),g=n&&n[id];return g?JSON.parse(JSON.stringify(g)):{calories:2000,protein:120,carbs:220,fat:65}}
+function goalProfile(id,name){var p={name:name,goals:nutritionGoals(id)},n=window.HubPersonal&&HubPersonal.get('nutrition');if(!(n&&n[id]))p.goalsPending=true;return p}   /* goalsPending: made before the private values arrived; replaced when they do, unless the person set goals first */
+function adoptPersonalGoals(){var n=window.HubPersonal&&HubPersonal.get('nutrition'),ch=false;if(!n||!state||!state.profiles)return false;Object.keys(state.profiles).forEach(function(id){var p=state.profiles[id];if(p&&p.goalsPending&&n[id]){p.goals=JSON.parse(JSON.stringify(n[id]));delete p.goalsPending;ch=true}});return ch}
+function makeFinalState(){return{version:5,activeProfile:'bhargav',profiles:{bhargav:goalProfile('bhargav','Bhargav'),anusha:goalProfile('anusha','Anusha')},foods:clone(finalFoods),recipes:clone(FR),meals:clone(FM),diary:[]}}
 function migratePlanV5(){
  if(!state.profiles||!state.recipes||!state.meals){state=makeFinalState();persist();return;}
  const paneer=state.foods&&state.foods.find(f=>f.id==='paneer');
@@ -511,7 +516,7 @@ function bundleStep(pi,ii,d){let it=bundleDraft.parts[pi].recipe.items[ii],step=
 function bundleRemove(pi,ii){bundleDraft.parts[pi].recipe.items.splice(ii,1);renderBundle()}
 function bundleAdd(pi){let f=food($(`bf-${pi}`).value),q=+$(`bq-${pi}`).value;if(!f||q<=0)return toast('Enter a valid amount');bundleDraft.parts[pi].recipe.items.push(I(f.id,q,$(`bu-${pi}`).value));renderBundle()}
 function loadGoalInputs(){let g=active().goals;$('goalCalories').value=g.calories;$('goalProtein').value=g.protein;$('goalCarbs').value=g.carbs;$('goalFat').value=g.fat;try{renderPhaseMenuCard()}catch(e){}}
-saveGoals=function(){let g={calories:num('goalCalories'),protein:num('goalProtein'),carbs:num('goalCarbs'),fat:num('goalFat')};if(Object.values(g).some(v=>v<=0))return toast('All goals must be greater than zero');active().goals=g;persist();renderDashboard();toast(`${active().name}’s goals updated`)}
+saveGoals=function(){let g={calories:num('goalCalories'),protein:num('goalProtein'),carbs:num('goalCarbs'),fat:num('goalFat')};if(Object.values(g).some(v=>v<=0))return toast('All goals must be greater than zero');active().goals=g;delete active().goalsPending;persist();renderDashboard();toast(`${active().name}’s goals updated`)}
 draft=clone(state.recipes.find(r=>r.profileId===state.activeProfile));fillFoodSelect();
 </script>
 <script>
@@ -625,7 +630,7 @@ function copyPreviousDay(){let src=addDaysISO(state.selectedDate,-1),old=state.d
 function phaseSeed(){
   const ids=['b-oats','b-eggs','b-riceyog','b-lsalad','b-paneer','b-dal','b-dsalad'];
   const dn=FM.find(m=>m.id==='b-dinner');
-  return{recipes:clone(FR.filter(r=>ids.includes(r.id))),goals:{calories:1720,protein:154,carbs:175,fat:60},dinnerRule:dn?dn.rule:''};
+  return{recipes:clone(FR.filter(r=>ids.includes(r.id))),goals:nutritionGoals('bhargav'),dinnerRule:dn?dn.rule:''};
 }
 function renderPhaseMenuCard(){
   const el=$('phaseMenuCard');if(!el)return;
@@ -1195,7 +1200,8 @@ async function saveAmounts(){
   // their own copy of "the plan" (Diet has its own calorie/protein goals,
   // Gym has the workout program) rather than one file reaching into the
   // other's source, so this follows the same pattern.
-  const WEIGHT_GOALS={bhargav:{start:94.885,target:76,startDate:'2026-10-26',endDate:'2027-04-15'},anusha:{start:66,target:53,startDate:'2026-09-02',endDate:'2026-12-22'}};
+  const WEIGHT_GOALS={};   // private data, keyed by lower-case profile id; kept filled by HubPersonal (assets/personal-loader.js)
+  if(window.HubPersonal)HubPersonal.fill(WEIGHT_GOALS,'goals',function(k){return k.toLowerCase()});
   const ACTIVITY_MULTIPLIERS={desk:1.2,onfeet:1.35,active:1.5};
   const ACTIVITY_LABELS={desk:'Mostly desk / sitting',onfeet:'On your feet sometimes',active:'On your feet most of the day'};
   // Age from a stored birthdate (not a typed-in number) so it never goes
@@ -1259,6 +1265,7 @@ async function saveAmounts(){
     $('progressionSummary').innerHTML='';
     $('progressionPace').innerHTML='';
     if(!appUser)return;
+    if(!goal){$('progressionBalance').innerHTML='<div class="empty">No weight goal is set for this profile.</div>';$('progressionTrend').innerHTML='';return}   /* goals are private data (assets/personal-loader.js); redrawn when they arrive */
     try{
       const today=localToday();
       const base=db.collection('users').doc(appUser.uid).collection('profiles').doc(pid);
@@ -1440,6 +1447,7 @@ async function saveAmounts(){
 
   /* the plan may arrive after Diet has drawn (or never): redraw the Phase menu card when it does */
   window.addEventListener('plan-ready',function(){try{if(cloudReady&&state&&state.activeProfile)renderPhaseMenuCard()}catch(e){}});
+  window.addEventListener('personal-ready',function(){try{if(cloudReady&&state&&state.activeProfile){if(adoptPersonalGoals()){persist();loadGoalInputs();renderAll()}renderPhaseMenuCard();var pg=document.getElementById('progress');if(pg&&pg.classList.contains('active')&&typeof renderProgression==='function')renderProgression()}}catch(e){}});
   auth.onAuthStateChanged(async function(user){
     if(!user){if(window.self!==window.top)return;window.location.href='../index.html?open=apps/diet.html';return;}
     appUser=user;gateText.textContent='Loading your saved Nourish plan…';
@@ -1449,7 +1457,9 @@ async function saveAmounts(){
         const loaded=JSON.parse(doc.data().json);
         if(loaded&&loaded.foods&&loaded.recipes&&loaded.profiles)state=loaded;
       }
+      if(window.HubPersonal)await HubPersonal.settled(2000);
       if(!state.profiles||!state.recipes||!state.meals)state=makeFinalState();
+      if(adoptPersonalGoals())persist();
       if(state.version!==5)migratePlanV5();
       if(state.featureVersion!==1)migrateFeatures();
       if(state.featureVersion2!==1)migrateFeatures2();

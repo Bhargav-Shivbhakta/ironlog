@@ -386,15 +386,21 @@ Categories only (no values here). For the owner's decision with the privacy revi
 
 | Category | Files |
 |---|---|
-| Body-weight targets per phase, calorie and macro targets, training plan with dates | `assets/bhargav-plan.js`, `gym/index.html` (`PROFILES`) |
-| Health notes, condition flags, supplement list | `gym/index.html` (`PROFILES`: caution note, supplements, condition flags) |
+| Body-weight targets per phase, calorie and macro targets, training plan with dates | moved to Firestore (see Status below); the seed files stay only for Release 1 |
+| Health notes, condition flags (e.g. the knee-comfort field, `showKnee`), supplement list | moved to Firestore (the Training profile values); the code keeps only neutral defaults (`showKnee:false`) |
 | Skin treatment products and routine | `assets/skin-plan.js`, `apps/skin.html`, `apps/schedule.html` |
-| Home city (weather fallback) | `assets/app.js` (`WEATHER_FALLBACK`) |
+| Home city (weather fallback) | moved to Firestore; the code keeps a neutral place |
+| Daily routine (the day's blocks) | moved to Firestore (`assets/day-blocks.js`, `apps/schedule.html` keep only logic) |
 | Preferred stores and product links | `apps/grocery.html`, `assets/waterpantry.js`, `apps/diet.html` |
 | First names, account owner's GitHub name, a local folder path with a user name | many files; `HUB_SETUP.md`, `docs/MEMORY.md`, `docs/STATUS.md` |
 
 No email addresses or phone numbers were found in the current tree. Removing what is already public needs a history
 rewrite, which conflicts with R-3; the realistic option is to move personal plans into Firestore in the rebuild.
+
+**Status (2026-12-17):** the plan (`users/{uid}/apps/hub/data/plan`) and every other personal value in the table above
+(`users/{uid}/apps/hub/data/personal`) now load from Firestore after sign-in; shapes only in [PLAN-DATA.md](PLAN-DATA.md).
+Still in the code: the skin routine and its product names, the account owner's GitHub name in the repo address, workout and
+meal-plan content. Still in git history: everything that was public before the move.
 
 ### SEC-020 · Low · K-2 — Secret scan: current tree clean, history not fully scanned
 

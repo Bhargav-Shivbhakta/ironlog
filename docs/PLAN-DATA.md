@@ -32,5 +32,25 @@ Callers: Training (`gym/index.html`), Diet (`apps/diet.html`), Pledge (`apps/ple
 | `prep` | preparation-set notes: `taper`, `deload`, `byPhase`, `windows[]`, `dflt` |
 | `diet` | `{profileId, profileName, dinnerMealId, plannedIdPrefix, dinnerRule, recipeFor, recipeText, totalKeys, totalExtras}` |
 
+## Personal values (second private document)
+
+Everything else that is personal lives in a second document next to the plan: `users/{uid}/apps/hub/data/personal` as `{json, v, seeded?, updatedAt}`.
+Loaded after sign-in by `assets/personal-loader.js` (device copy first, key `hub-personal-cache`, tied to the uid), published as `window.HUB_PERSONAL`,
+event `personal-ready`, `HubPersonal.settled(ms)`, `HubPersonal.get(key, default)`, `HubPersonal.fill(object, key, rename)`.
+**This file describes the shape; it holds no values.** Every reader copes with `HUB_PERSONAL` being undefined and redraws on `personal-ready`.
+
+| Key | Meaning | Read by |
+|---|---|---|
+| `goals` | person name -> `{start, target, startDate, endDate, band?}` (weight goal and dates) | Hub Insights, Pledge, Diet progression |
+| `nutrition` | profile id -> `{calories, protein, carbs, fat}` (daily goals) | Diet (new and reset state, phase menu) |
+| `water` | person name -> default daily water goal in ml | Hub water, Pledge |
+| `gym.profiles` | profile id -> `{tagline, brandB2, heroText, heroEyebrow?, program{startDate,endDate,startWeight,targetWeight}, phases?, plateauRules?, trainingRules, dietTargets, dietRules?, supplements?, waterTarget, habitSubs{key: text}}` | Training |
+| `gym.plan` | text and targets that go with the phased plan: `heroText, steps{phase: text}, lifting, cardio, sleep, hydration, phaseChanges, trainingRules` | Training |
+| `routine` | person -> weekday -> `[[start, end, activity, category?]]`; `saturday{laundry, deepclean}` (the two alternating Saturday versions) | Schedule, Hub, Pledge (`assets/day-blocks.js`) |
+| `weather` | `{lat, lon, label}` fallback place when location is denied | Hub weather |
+
+Release 1 seeds the document once from `assets/owner-personal.js` (either profile of the shared login may seed it); Release 2 (`release2b`) deletes that file and the seed code.
+After that the document is created outside the app. With no document the code shows neutral stand-ins (no dates or weights, generic calorie goals, no routine blocks, a neutral weather place).
+
 Check after any change to the engine: `node` parity script compared the old file and engine+data on 66,900 outputs (dates, warm-ups, diet apply/restore);
-`node tools/test/plan-move.js` (needs `BASE` = a checkout that still bundles the plan) covers the pages.
+`BASE=<checkout before the move> node tools/test/plan-move.js` covers the pages (Training, Diet, Pledge, Schedule, Hub) at 390 and 1440, owner and other profile, empty database, late and offline.

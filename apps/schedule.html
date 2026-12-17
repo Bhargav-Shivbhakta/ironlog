@@ -10,6 +10,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="../assets/firebase-config.js"></script>
+<script src="../assets/personal-loader.js?v=2"></script>
 <script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/motion.css">
 <script src="../assets/motion.js" defer></script>
@@ -1198,6 +1199,11 @@ auth.onAuthStateChanged(user=>{
   else showProfilePicker();
 });
 
+/* the private values may arrive after the page has drawn (or never): reload the routine and redraw when they do */
+window.addEventListener('personal-ready', function(){
+  if(!activeProfile || !window.HUB_PERSONAL) return;
+  loadDayTemplates().then(function(){ showView(activeView); }).catch(function(){});
+});
 async function enterProfile(profileId){
   activeProfile = profileId;
   document.body.dataset.profile = profileId.toLowerCase();
@@ -1218,6 +1224,7 @@ async function enterProfile(profileId){
   // round trips back to back before the page could show anything. None
   // of them depend on each other, so running them together cuts the
   // wait down to whichever single one is slowest.
+  if(window.HubPersonal) await HubPersonal.settled(2500);   // the routine blocks come from private data
   await Promise.all([
     loadEvents(), loadChores(), loadChoreLog(), loadAutoConfig(), loadCategories(),
     loadDayTemplates(), loadTemplateLog(), loadTodoTasks(),
@@ -1246,293 +1253,33 @@ const WORKOUT_PATTERN = {
 // Each profile gets its own 7-day set of blocks (one per weekday, not
 // paired) since two people's real schedules don't line up the same way.
 function tRange(start, end, activity, category){ return {start, end, activity, category: category || null}; }
-const BHARGAV_MWF = [
-  tRange('04:30','05:00','Get ready and food preparation'),
-  tRange('05:00','05:20','Home workout'),
-  tRange('05:20','05:30','Travel to gym'),
-  tRange('05:30','07:00','Gym'),
-  tRange('07:00','07:10','Travel home'),
-  tRange('07:10','07:30','Bath and get ready'),
-  tRange('07:30','07:55','Breakfast'),
-  tRange('07:55','09:55','LeetCode'),
-  tRange('09:55','10:00','Quick study review'),
-  tRange('10:00','12:00','Prepare teaching materials'),
-  tRange('12:00','12:30','Study'),
-  tRange('12:30','13:25','Lunch and social break'),
-  tRange('13:25','16:30','Study'),
-  tRange('16:30','16:45','Snack'),
-  tRange('16:45','19:00','Study'),
-  tRange('19:00','19:25','Dinner'),
-  tRange('19:25','19:55','Dishwashing'),
-  tRange('19:55','21:00','Study'),
-  tRange('21:00','21:10','GitHub/LinkedIn update'),
-  tRange('21:10','21:20','Plan the next day'),
-  tRange('21:20','21:30','Final review + Skin routine'),
-  tRange('21:30','04:30','Sleep'),
-];
-const BHARGAV_FRI = [
-  tRange('04:30','05:00','Get ready and food preparation'),
-  tRange('05:00','05:20','Home workout'),
-  tRange('05:20','05:30','Travel to gym'),
-  tRange('05:30','07:00','Gym'),
-  tRange('07:00','07:10','Travel home'),
-  tRange('07:10','07:30','Bath and get ready'),
-  tRange('07:30','07:55','Breakfast'),
-  tRange('07:55','09:55','LeetCode'),
-  tRange('09:55','10:00','Quick study review'),
-  tRange('10:00','12:00','Prepare/finalize teaching materials'),
-  tRange('12:00','12:30','Study'),
-  tRange('12:30','13:25','Lunch and social break'),
-  tRange('13:25','13:30','Quick review'),
-  tRange('13:30','14:30','Costco order and organize groceries'),
-  tRange('14:30','16:30','Study'),
-  tRange('16:30','16:45','Snack'),
-  tRange('16:45','19:00','Study'),
-  tRange('19:00','19:25','Dinner'),
-  tRange('19:25','19:55','Dishwashing'),
-  tRange('19:55','21:00','Study'),
-  tRange('21:00','21:10','GitHub/LinkedIn update'),
-  tRange('21:10','21:20','Plan the next day'),
-  tRange('21:20','21:30','Final review + Skin routine'),
-  tRange('21:30','04:30','Sleep'),
-];
-const BHARGAV_TUETHU = [
-  tRange('04:30','05:00','Get ready and food preparation'),
-  tRange('05:00','05:20','Home workout'),
-  tRange('05:20','05:30','Travel to gym'),
-  tRange('05:30','07:00','Gym'),
-  tRange('07:00','07:10','Travel home'),
-  tRange('07:10','07:30','Bath and get ready'),
-  tRange('07:30','07:55','Breakfast'),
-  tRange('07:55','09:55','LeetCode'),
-  tRange('09:55','10:50','Study'),
-  tRange('10:50','13:55','CS 635 and MATH 110X, including transitions'),
-  tRange('13:55','14:50','Lunch and social break'),
-  tRange('14:50','15:20','Study'),
-  tRange('15:20','16:55','CS 677, including transition'),
-  tRange('16:55','17:00','Quick review'),
-  tRange('17:00','17:15','Snack'),
-  tRange('17:15','17:20','Quick review'),
-  tRange('17:20','20:25','CS 160 and CS 654, including transitions'),
-  tRange('20:25','20:30','Quick review'),
-  tRange('20:30','20:55','Dinner'),
-  tRange('20:55','21:00','Check assignments'),
-  tRange('21:00','21:10','GitHub/LinkedIn update'),
-  tRange('21:10','21:20','Plan the next day'),
-  tRange('21:20','21:25','Final review + Skin routine'),
-  tRange('21:25','21:30','Prepare for sleep'),
-  tRange('21:30','04:30','Sleep'),
-];
+/* The routine blocks themselves are private data (assets/personal-loader.js, key "routine"): rows of [start, end, activity, category?]
+   for each person and weekday, plus the two Saturday versions. Without them (other accounts, offline first start) a profile
+   simply starts with no template blocks; whatever is saved in Firestore is used as before. */
+function routineData(){ return (window.HubPersonal && HubPersonal.get('routine')) || {}; }
+function routineBlocks(rows){ return (Array.isArray(rows) ? rows : []).map(function(r){ return tRange(r[0], r[1], r[2], r[3]); }); }
+function routineSeedFor(profileKey){
+  const src = routineData()[profileKey] || {}, out = {};
+  Object.keys(src).forEach(function(d){ out[d] = routineBlocks(src[d]); });
+  return out;
+}
 // Saturday's laundry slot alternates with a deep-clean slot every other
-// week — the time block itself stays fixed (10:30–12:30, same as
-// before), only what fills it changes. Reference date matches the same
-// pattern already used for rotating shared chores between people.
+// week — the time block itself stays fixed, only what fills it changes.
+// Reference date matches the same pattern already used for rotating shared chores between people.
 function weekParity(dateStr){
   const ref = dateObj('2026-01-03'); // a Saturday, so parity flips cleanly on Saturdays
   const weeksSince = Math.floor(Math.round((dateObj(dateStr) - ref) / 86400000) / 7);
   return ((weeksSince % 2)+2)%2; // 0 = laundry week, 1 = deep-clean week
 }
 function buildBhargavSaturday(variant){
-  const middleBlocks = variant === 'laundry' ? [
-    tRange('10:30','10:45','Take laundry and trash down; start washer'),
-    tRange('10:45','10:55','GitHub/LinkedIn update'),
-    tRange('10:55','11:15','Study while laundry runs'),
-    tRange('11:15','11:25','Transfer clothes to dryer'),
-    tRange('11:25','12:00','Study while clothes dry'),
-    tRange('12:00','12:30','Collect, fold and organize clothes'),
-  ] : [
-    tRange('10:30','10:45','Deep clean — kitchen and common areas'),
-    tRange('10:45','10:55','GitHub/LinkedIn update'),
-    tRange('10:55','11:30','Deep clean — bedroom and closet'),
-    tRange('11:30','12:00','Organize and declutter'),
-    tRange('12:00','12:30','Wipe down surfaces and final reset'),
-  ];
-  return [
-    tRange('04:30','05:00','Get ready and food preparation'),
-    tRange('05:00','07:00','LeetCode'),
-    tRange('07:00','07:20','Home workout'),
-    tRange('07:20','07:50','Study'),
-    tRange('07:50','08:00','Travel to gym'),
-    tRange('08:00','09:30','Gym'),
-    tRange('09:30','09:40','Travel home'),
-    tRange('09:40','10:00','Bath and get ready'),
-    tRange('10:00','10:25','Breakfast'),
-    tRange('10:25','10:30','Quick review'),
-  ].concat(middleBlocks).concat([
-    tRange('12:30','13:25','Lunch and social break'),
-    tRange('13:25','16:30','Study'),
-    tRange('16:30','16:45','Snack'),
-    tRange('16:45','19:00','Study'),
-    tRange('19:00','19:25','Dinner'),
-    tRange('19:25','19:55','Dishwashing'),
-    tRange('19:55','20:45','Study'),
-    tRange('20:45','21:10','Open/reset time'),
-    tRange('21:10','21:20','Plan the next day'),
-    tRange('21:20','21:30','Prepare for sleep'),
-    tRange('21:30','04:30','Sleep'),
-  ]);
+  const sat = routineData().saturday;
+  return routineBlocks(sat && sat[variant]);
 }
-const DAY_TEMPLATE_SEED_BHARGAV = {
-  Monday: BHARGAV_MWF,
-  Wednesday: BHARGAV_MWF,
-  Tuesday: BHARGAV_TUETHU,
-  Thursday: BHARGAV_TUETHU,
-  Friday: BHARGAV_FRI,
-  Saturday: buildBhargavSaturday('laundry'), // resolved dynamically at render time — see resolveBhargavSaturday()
-  Sunday:[
-    tRange('04:30','05:00','Get ready and food preparation'),
-    tRange('05:00','07:00','LeetCode'),
-    tRange('07:00','07:20','Home workout'),
-    tRange('07:20','07:50','Study'),
-    tRange('07:50','08:00','Travel to gym'),
-    tRange('08:00','09:30','Gym'),
-    tRange('09:30','09:40','Travel home'),
-    tRange('09:40','10:00','Bath and get ready'),
-    tRange('10:00','10:25','Breakfast'),
-    tRange('10:25','12:30','Study'),
-    tRange('12:30','13:25','Lunch and social break'),
-    tRange('13:25','13:30','Quick review'),
-    tRange('13:30','15:00',"Trader Joe's trip, including travel"),
-    tRange('15:00','16:30','Study'),
-    tRange('16:30','16:45','Snack'),
-    tRange('16:45','19:00','Study'),
-    tRange('19:00','19:25','Dinner'),
-    tRange('19:25','19:55','Dishwashing'),
-    tRange('19:55','21:00','Study'),
-    tRange('21:00','21:10','GitHub/LinkedIn update'),
-    tRange('21:10','21:20','Plan the next day'),
-    tRange('21:20','21:30','Final review + Skin routine'),
-    tRange('21:30','04:30','Sleep'),
-  ]
-};
-
-/* Anusha's real weekly schedule. */
-const ANUSHA_MWF = [
-  tRange('05:00','05:20','Get Ready'),
-  tRange('05:20','05:30','Travel to Gym'),
-  tRange('05:30','07:00','Gym'),
-  tRange('07:00','07:10','Travel Home'),
-  tRange('07:10','07:30','Bath + Ready'),
-  tRange('07:30','08:00','Breakfast'),
-  tRange('08:00','09:30','LeetCode'),
-  tRange('09:30','10:00','Free / flexible time'),
-  tRange('10:00','10:50','TA Teaching'),
-  tRange('10:50','11:00','Free / flexible time'),
-  tRange('11:00','12:20','Study'),
-  tRange('12:20','12:30','Free / flexible time'),
-  tRange('12:30','13:00','Lunch'),
-  tRange('13:00','13:15','Study'),
-  tRange('13:15','16:30','Free / flexible time'),
-  tRange('16:30','16:45','Snack'),
-  tRange('16:45','17:00','Study'),
-  tRange('17:00','18:00','Free / flexible time'),
-  tRange('18:00','18:15','Daily Break'),
-  tRange('18:15','19:00','Free / flexible time'),
-  tRange('19:00','19:30','Dinner'),
-  tRange('19:30','20:15','Dishwashing'),
-  tRange('20:15','22:00','Free / flexible time'),
-];
-const DAY_TEMPLATE_SEED_ANUSHA = {
-  Monday: ANUSHA_MWF,
-  Wednesday: ANUSHA_MWF,
-  Friday: ANUSHA_MWF,
-  Tuesday:[
-    tRange('05:00','05:30','Free / flexible time'),
-    tRange('05:30','07:00','Gym Rest Day'),
-    tRange('07:00','07:10','Free / flexible time'),
-    tRange('07:10','07:30','Bath + Ready'),
-    tRange('07:30','08:00','Breakfast'),
-    tRange('08:00','09:30','LeetCode'),
-    tRange('09:30','10:00','Study'),
-    tRange('10:00','12:30','Free / flexible time'),
-    tRange('12:30','13:00','Lunch'),
-    tRange('13:00','14:00','Free / flexible time'),
-    tRange('14:00','15:00','COMP 797 - Research'),
-    tRange('15:00','15:30','Free / flexible time'),
-    tRange('15:30','16:30','CS 677 - Data Quality Assurance'),
-    tRange('16:30','17:00','Free / flexible time'),
-    tRange('17:00','17:15','Snack'),
-    tRange('17:15','17:45','Daily Break'),
-    tRange('17:45','19:00','Free / flexible time'),
-    tRange('19:00','19:30','CS 654 - Reinforcement Learning'),
-    tRange('19:30','20:30','Free / flexible time'),
-    tRange('20:30','21:00','Dinner'),
-    tRange('21:00','22:00','Dishwashing'),
-  ],
-  Thursday:[
-    tRange('05:00','05:20','Get Ready'),
-    tRange('05:20','05:30','Travel to Gym'),
-    tRange('05:30','07:00','Gym'),
-    tRange('07:00','07:10','Travel Home'),
-    tRange('07:10','07:30','Bath + Ready'),
-    tRange('07:30','08:00','Breakfast'),
-    tRange('08:00','09:30','LeetCode'),
-    tRange('09:30','10:00','Study'),
-    tRange('10:00','12:30','Free / flexible time'),
-    tRange('12:30','13:00','Lunch'),
-    tRange('13:00','13:15','Free / flexible time'),
-    tRange('13:15','14:00','Study'),
-    tRange('14:00','15:30','Free / flexible time'),
-    tRange('15:30','16:30','CS 677 - Data Quality Assurance'),
-    tRange('16:30','17:00','Free / flexible time'),
-    tRange('17:00','17:15','Snack'),
-    tRange('17:15','17:45','Daily Break'),
-    tRange('17:45','19:00','Free / flexible time'),
-    tRange('19:00','19:30','CS 654 - Reinforcement Learning'),
-    tRange('19:30','20:30','Free / flexible time'),
-    tRange('20:30','21:00','Dinner'),
-    tRange('21:00','22:00','Dishwashing'),
-  ],
-  Saturday:[
-    tRange('05:00','05:20','Get Ready'),
-    tRange('05:20','05:30','Travel to Gym'),
-    tRange('05:30','07:00','Gym'),
-    tRange('07:00','07:10','Travel Home'),
-    tRange('07:10','07:30','Bath + Ready'),
-    tRange('07:30','08:00','Breakfast'),
-    tRange('08:00','09:30','LeetCode'),
-    tRange('09:30','10:00','Study'),
-    tRange('10:00','12:30','Free / flexible time'),
-    tRange('12:30','13:00','Lunch'),
-    tRange('13:00','13:15','Study'),
-    tRange('13:15','16:30','Free / flexible time'),
-    tRange('16:30','16:45','Snack'),
-    tRange('16:45','17:00','Daily Break'),
-    tRange('17:00','19:00','Free / flexible time'),
-    tRange('19:00','19:30','Dinner'),
-    tRange('19:30','20:15','Dishwashing'),
-    tRange('20:15','22:00','Free / flexible time'),
-  ],
-  Sunday:[
-    tRange('05:00','05:20','Get Ready'),
-    tRange('05:20','05:30','Travel to Gym'),
-    tRange('05:30','07:00','Gym'),
-    tRange('07:00','07:10','Travel Home'),
-    tRange('07:10','07:30','Bath + Ready'),
-    tRange('07:30','08:00','Breakfast'),
-    tRange('08:00','09:30','LeetCode'),
-    tRange('09:30','10:00','Study'),
-    tRange('10:00','12:30','Free / flexible time'),
-    tRange('12:30','13:00','Lunch'),
-    tRange('13:00','13:15','Study'),
-    tRange('13:15','16:30','Free / flexible time'),
-    tRange('16:30','16:45','Snack'),
-    tRange('16:45','17:00','Daily Break'),
-    tRange('17:00','17:45','Free / flexible time'),
-    tRange('17:45','17:55','House Cleaning'),
-    tRange('17:55','19:00','Free / flexible time'),
-    tRange('19:00','19:30','Dinner'),
-    tRange('19:30','20:15','Dishwashing'),
-    tRange('20:15','22:00','Free / flexible time'),
-  ]
-};
-
 const TEMPLATE_KEYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const TEMPLATE_LABELS = { Monday:'Monday', Tuesday:'Tuesday', Wednesday:'Wednesday', Thursday:'Thursday', Friday:'Friday', Saturday:'Saturday', Sunday:'Sunday' };
 function templateKeyForWeekday(wd){ return DAY_NAMES[wd]; }
 function templateSeedForProfile(){
-  if(activeProfile === 'Bhargav') return DAY_TEMPLATE_SEED_BHARGAV;
-  if(activeProfile === 'Anusha') return DAY_TEMPLATE_SEED_ANUSHA;
+  if(activeProfile === 'Bhargav' || activeProfile === 'Anusha') return routineSeedFor(activeProfile);
   return null;
 }
 // Categories are defined (and editable) in assets/schedcats.js, shared with the Calendar app.
@@ -1699,6 +1446,7 @@ function resolveDayBlocks(profileKey, templateKey, dateStr){
   if(profileKey === 'Bhargav' && templateKey === 'Saturday'){
     const laundryVariant = buildBhargavSaturday('laundry');
     const deepCleanVariant = buildBhargavSaturday('deepclean');
+    if(!laundryVariant.length || !deepCleanVariant.length) return stored;
     const matchesVariant = function(variant){
       return stored.length === variant.length && stored.every(function(b,i){ return b.activity === variant[i].activity; });
     };

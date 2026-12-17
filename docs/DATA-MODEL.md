@@ -67,8 +67,8 @@ Legend: **Scope** = whose data it is. **Writers / readers** = which app's code t
 | `…/meta/startOverride` | `{date}` | per person | Training | Training | fixed |
 | `profiles/{p}/trash/{auto}` | deleted record + `deletedAt` (undo bin) | per person | Training | Training | trimmed |
 
-Not data but worth knowing: each person's **programme** (dates, phases, habits, units) is written in code
-(`PROFILES` in `gym/index.html`, `assets/bhargav-plan.js`), as is the skin plan (`assets/skin-plan.js`).
+Not data but worth knowing: each person's **programme** structure (habits, units, exercise lists) is written in code
+(`PROFILES` in `gym/index.html`), as is the skin plan (`assets/skin-plan.js`); the personal values in them load from `apps/hub/data/plan` and `apps/hub/data/personal`.
 
 #### Diet: one whole-state document
 
@@ -215,6 +215,7 @@ There is also an older copy of the Budget app at the repo root (`budget.html`); 
 | `apps/hub/data/widgets` | `{json:{Bhargav:[widget], Anusha:[widget]}}` one document, one key per person; widget = `{id, type, colSpan, rowSpan, …settings}` | both people in one doc |
 | `apps/hub/data/{order, hidden, categories}` | App tile order, hidden tiles, Planner/Health/Home grouping | shared |
 | `apps/hub/data/plan` | `{json, v, seeded?, updatedAt}` the owner's phased plan (data only; shape in [PLAN-DATA.md](PLAN-DATA.md)). Read after sign-in by `assets/plan-loader.js`, which sets `window.BHARGAV_PLAN`. Missing for everyone else | the owner's login |
+| `apps/hub/data/personal` | `{json, v, seeded?, updatedAt}` the owners' private values: weight and nutrition goals, Training profile values, daily routine, weather place (shape in [PLAN-DATA.md](PLAN-DATA.md)). Read after sign-in by `assets/personal-loader.js` | the login (both people) |
 | `apps/hub/data/theme-accents` | `{accents}` per-app colours | shared |
 | `apps/hub/data/{theme, icons, photos}` | Older shared copies, read once as a fallback | legacy |
 | `hub-profiles/{P}/data/appearance` | `{mode, wallpaper:{id, css}, glass}`; a custom wallpaper is a **data URL** inside `css` | per person |

@@ -9,26 +9,12 @@
    apps/schedule.html.
 --------------------------------------------------------------------- */
 (function(){
-  const tR=(start,end,activity)=>({start,end,activity,category:null});
+  /* The Saturday blocks are private data (assets/personal-loader.js, key "routine.saturday"): [start, end, activity, category?] rows.
+     With none (other accounts, offline first start) the saved day is used as it is, like every other day. */
+  const tR=(start,end,activity,category)=>({start,end,activity,category:category||null});
   function saturday(variant){
-    const mid=variant==='laundry'?[
-      tR('10:30','10:45','Take laundry and trash down; start washer'),tR('10:45','10:55','GitHub/LinkedIn update'),
-      tR('10:55','11:15','Study while laundry runs'),tR('11:15','11:25','Transfer clothes to dryer'),
-      tR('11:25','12:00','Study while clothes dry'),tR('12:00','12:30','Collect, fold and organize clothes')
-    ]:[
-      tR('10:30','10:45','Deep clean — kitchen and common areas'),tR('10:45','10:55','GitHub/LinkedIn update'),
-      tR('10:55','11:30','Deep clean — bedroom and closet'),tR('11:30','12:00','Organize and declutter'),
-      tR('12:00','12:30','Wipe down surfaces and final reset')
-    ];
-    return [
-      tR('04:30','05:00','Get ready and food preparation'),tR('05:00','07:00','LeetCode'),tR('07:00','07:20','Home workout'),
-      tR('07:20','07:50','Study'),tR('07:50','08:00','Travel to gym'),tR('08:00','09:30','Gym'),tR('09:30','09:40','Travel home'),
-      tR('09:40','10:00','Bath and get ready'),tR('10:00','10:25','Breakfast'),tR('10:25','10:30','Quick review')
-    ].concat(mid).concat([
-      tR('12:30','13:25','Lunch and social break'),tR('13:25','16:30','Study'),tR('16:30','16:45','Snack'),tR('16:45','19:00','Study'),
-      tR('19:00','19:25','Dinner'),tR('19:25','19:55','Dishwashing'),tR('19:55','20:45','Study'),tR('20:45','21:10','Open/reset time'),
-      tR('21:10','21:20','Plan the next day'),tR('21:20','21:30','Prepare for sleep'),tR('21:30','04:30','Sleep')
-    ]);
+    const R=window.HubPersonal&&HubPersonal.get('routine'),rows=R&&R.saturday&&R.saturday[variant];
+    return Array.isArray(rows)?rows.map(r=>tR(r[0],r[1],r[2],r[3])):[];
   }
   function parity(dateStr){
     const ref=new Date('2026-01-03T12:00:00'),d=new Date(dateStr+'T12:00:00');
@@ -39,6 +25,7 @@
     const stored=(templates&&templates[dayName])||[];
     if(profile==='Bhargav'&&dayName==='Saturday'&&dateStr){
       const L=saturday('laundry'),D=saturday('deepclean');
+      if(!L.length||!D.length)return stored;
       const same=v=>stored.length===v.length&&stored.every((b,i)=>b.activity===v[i].activity);
       if(same(L)||same(D))return parity(dateStr)===0?L:D;
     }

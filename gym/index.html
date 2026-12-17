@@ -30,6 +30,7 @@ if(typeof Chart==='undefined'){ window.Chart=function(){ this.destroy=function()
 <script src="../assets/fscache.js"></script>
 <script src="../assets/plan-engine.js?v=1"></script>
 <script src="../assets/plan-loader.js?v=1"></script>
+<script src="../assets/personal-loader.js?v=2"></script>
 <style>
   /* Hub design tokens — identical to assets/app.css / schedule.html's
      :root, so Gym reads as part of the same suite. Anusha's profile gets
@@ -1257,29 +1258,20 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}}</styl
 /* =====================================================================
    PROFILES — Bhargav's Iron Log and Anusha's Glow Log, merged.
 ===================================================================== */
+/* The personal values (programme dates, weights, targets, rules text) are NOT in this file: they load from the private
+   Firestore document (assets/personal-loader.js) and are applied by applyPersonalGym() below. These are neutral stand-ins. */
+function neutralProgram(){ const a = todayStrEarly(); return { startDate:a, endDate:addDaysStr(a,84), startWeight:0, targetWeight:0 }; }
 const PROFILES = {
 
   bhargav: {
-    id:'bhargav', name:'Bhargav', tagline:'9-Month Build', avatarClass:'av-iron', themeClass:'theme-iron',
+    id:'bhargav', name:'Bhargav', tagline:'', avatarClass:'av-iron', themeClass:'theme-iron',
     liftUnit:'lbs',
-    brand:{ b1html:'Iron <span>Log</span>', b2:'Bhargav · 9-Month Build' },
+    brand:{ b1html:'Iron <span>Log</span>', b2:'Bhargav' },
     heroEyebrow:'', heroTitle:'Visible abs. Built shoulders. No shortcuts.',
-    heroText:'Fat loss with muscle retention, 2 Sep 2026 → 21 May 2027. Start 98.3 kg → Central target 77 kg. Weekly consistency beats a perfect day.',
-    program:{ startDate:'2026-09-02', endDate:'2027-05-21', startWeight:98.3, targetWeight:77 },
-    phases:[
-      {n:1,name:'Foundation',start:'2026-09-02',end:'2026-10-13',target:'94–95 kg',bf:'25–27%',nutrition:'2,000 ±100 kcal; 155+ g protein',training:'Technique + progressive overload',decision:'Continue if losing 0.5–0.8 kg/week'},
-      {n:2,name:'Momentum',start:'2026-10-14',end:'2026-12-01',target:'90–92 kg',bf:'22–25%',nutrition:'Keep Phase 1 menu unless plateau',training:'Add reps/load; retain recovery',decision:'Apply one plateau change only if required'},
-      {n:3,name:'Retention',start:'2026-12-02',end:'2027-01-19',target:'86–89 kg',bf:'19–22%',nutrition:'Protein fixed; calories data-driven',training:'Preserve strength; optional deload',decision:'Consider 7-day maintenance only if fatigued'},
-      {n:4,name:'Definition',start:'2027-01-20',end:'2027-03-16',target:'82–85 kg',bf:'15–18%',nutrition:'Use latest effective calories',training:'Shoulders, arms, back and legs remain priority',decision:'Waist + photos become more important'},
-      {n:5,name:'Lean Cut',start:'2027-03-17',end:'2027-04-27',target:'78–81 kg',bf:'11–14%',nutrition:'Do not crash diet; protect performance',training:'Maintain loads; manage fatigue',decision:'Reduce volume before reducing intensity'},
-      {n:6,name:'Finish',start:'2027-04-28',end:'2027-05-21',target:'75–78 kg',bf:'8–11% stretch',nutrition:'No dehydration or extreme restriction',training:'Maintain muscle; arrive recovered',decision:'Stop cut when look and recovery are achieved'}
-    ],
-    plateauRules:[
-      {step:'0 — Confirm',def:'14-day average changes <0.2 kg, waist unchanged, adherence ≥85%',cal:'No change',hold:'14 days',reason:'A few flat days are not a plateau'},
-      {step:'1 — Food adjustment',def:'Lunch rice 200→150 g; dinner rice 100→75 g',cal:'About −100/day',hold:'14 days',reason:'Smallest useful change'},
-      {step:'2 — Activity adjustment',def:'If still flat, add 10 min cardio on 3 days',cal:'Unchanged',hold:'14 days',reason:'Do not cut food and add cardio together'},
-      {step:'Reverse adjustment',def:'If loss >1%/week for 2 weeks or strength/recovery drops',cal:'+100–150/day',hold:'7–14 days',reason:'Muscle retention comes first'}
-    ],
+    heroText:'',
+    program:neutralProgram(),
+    phases:null,
+    plateauRules:null,
     weekSchedule:{
       Monday:{main:'Push + Core',cardio:'Incline treadmill · 30 min',purpose:'Chest, shoulders, triceps, core',status:'Train'},
       Tuesday:{main:'Rest',cardio:'No compulsory cardio',purpose:'Adapt and recover',status:'Holiday'},
@@ -1344,7 +1336,7 @@ const PROFILES = {
     },
     restDayNotes:{ Tuesday:'Complete rest day', Saturday:'Active recovery day' },
     periodWorkouts:null, periodCardio:null,
-    trainingRules:'• Choose a weight that leaves about 2 clean repetitions in reserve. When every set reaches Rep Max twice, add the smallest plate.<br>• Knee discomfort above 2/10: shorten range or stop. Swelling, instability or persistent pain requires professional assessment.<br>• No leg press.',
+    trainingRules:'',
     dietMeals:[
       {meal:'Post-gym',time:'After gym',items:[{name:'ON whey with water',qty:'1 scoop',cal:120,protein:24,note:'Water only'}]},
       {meal:'Breakfast',time:'8:00 AM',items:[
@@ -1374,35 +1366,26 @@ const PROFILES = {
         {name:'Salad or vegetables',qty:'125 g',cal:35,protein:2,note:'Lemon and spices'}
       ]}
     ],
-    dietTargets:[
-      {label:'Calories',val:'2,000 ±100 kcal'},{label:'Protein',val:'Minimum 155 g'},
-      {label:'Lifting',val:'5 sessions/week'},{label:'Cardio',val:'5 × 30-min sessions'},
-      {label:'Steps',val:'14,000–15,000/day'},{label:'Sleep',val:'7–8 h/night'}
-    ],
-    dietRules:[
-      {t:'Cooking',b:'Batch-boil eggs and batch-cook dal. Keep added oil untracked at zero.'},
-      {t:'Hydration',b:'3–3.5 L water daily. Kirkland bottled water is acceptable.'},
-      {t:'Substitutions',b:'Record every substitution. Keep calories and protein equivalent.'},
-      {t:'Future phases',b:'Continue this menu until data confirms a plateau; follow the Phase Roadmap adjustment ladder.'}
-    ],
+    dietTargets:[],
+    dietRules:null,
     cautionNote:null, supplements:null,
     habits:[
       {key:'breakfast',name:'Breakfast',sub:'Per Phase 1 plan'},{key:'lunch',name:'Lunch',sub:'Per Phase 1 plan'},
       {key:'snack',name:'Snack',sub:'Per Phase 1 plan'},{key:'dinner',name:'Dinner',sub:'Per Phase 1 plan'},
-      {key:'protein',name:'Protein target hit',sub:'155+ g / day'},{key:'workout',name:'Workout done',sub:'As scheduled'},
-      {key:'cardio',name:'30-min cardio',sub:'After lifting'},{key:'morning',name:'Morning routine',sub:'5:00–5:30 AM low-impact'},
+      {key:'protein',name:'Protein target hit',sub:''},{key:'workout',name:'Workout done',sub:'As scheduled'},
+      {key:'cardio',name:'30-min cardio',sub:'After lifting'},{key:'morning',name:'Morning routine',sub:''},
       {key:'nosugar',name:'No sugar / alcohol',sub:'Daily rule'}
     ],
-    waterTarget:3.5, showKnee:true, showStepsPeriod:false
+    waterTarget:3.0, showKnee:false, showStepsPeriod:false
   },
 
   anusha: {
-    id:'anusha', name:'Anusha', tagline:'Sep–Dec 2026', avatarClass:'av-glow', themeClass:'theme-glow',
+    id:'anusha', name:'Anusha', tagline:'', avatarClass:'av-glow', themeClass:'theme-glow',
     liftUnit:'kg',
-    brand:{ b1html:'Glow <span>Log</span>', b2:'Anusha · Sep–Dec 2026' },
-    heroEyebrow:'Sep 2 → Dec 22, 2026', heroTitle:'Slim, lean, and lightly toned — at your pace.',
+    brand:{ b1html:'Glow <span>Log</span>', b2:'Anusha' },
+    heroEyebrow:'', heroTitle:'Slim, lean, and lightly toned — at your pace.',
     heroText:'Fat loss with muscle retention. Weekly averages matter far more than any single weigh-in — let the trend line do the talking.',
-    program:{ startDate:'2026-09-02', endDate:'2026-12-22', startWeight:66, targetWeight:53 },
+    program:neutralProgram(),
     phases:null, plateauRules:null,
     weekSchedule:{
       Monday:{main:'Push + Core',cardio:'30 min incline walk',status:'Train'},
@@ -1502,24 +1485,14 @@ const PROFILES = {
       {meal:'Snack',time:'4:00 PM',items:[{name:'1 fruit + ½ scoop whey with water',qty:'',cal:135,protein:12,note:'Choose apple / orange / berries / banana based on preference'}]},
       {meal:'Dinner',time:'7:30 PM',items:[{name:'Paneer 75–80 g + cooked rice 75 g + cooked dal 125 g + vegetables/salad 150–200 g + ghee 5 g',qty:'',cal:525,protein:32,note:'Same dinner components as the Iron Log plan, smaller portions'}]}
     ],
-    dietTargets:[
-      {label:'Calories',val:'1,450–1,550 kcal'},{label:'Protein',val:'95–110 g'},{label:'Fat',val:'45–55 g'},
-      {label:'Carbs',val:'~130–160 g'},{label:'Water',val:'2.5–3.0 L'},{label:'Steps',val:'~8,000–10,000+'}
-    ],
+    dietTargets:[],
     dietRules:null,
     cautionNote:'Do not push calories lower just to speed up the scale. If persistent fatigue, dizziness, menstrual changes, worsening hair shedding, or major strength loss occurs, increase intake and consider medical guidance.',
-    supplements:[
-      {time:'Morning after breakfast',sup:'Multivitamin',amount:'1 tablet',freq:'Daily',note:'Follow label; avoid stacking another B-complex/multivitamin'},
-      {time:'Morning after breakfast',sup:'Fish oil',amount:'1,000 mg product dose',freq:'Daily',note:'Check label for EPA+DHA content; take with food'},
-      {time:'Any main meal',sup:'Calcium',amount:'500 mg',freq:'Only if diet is low in calcium / clinician recommends',note:'Avoid unnecessary supplementation if dairy intake already covers needs'},
-      {time:'Any time',sup:'Biotin OR collagen',amount:'Use product label dose',freq:'Optional',note:'Biotin mainly useful if deficient; collagen optional for skin/joints'},
-      {time:'Before bed',sup:'Magnesium glycinate',amount:'200–240 mg elemental target',freq:'Daily if tolerated',note:'Check label for elemental magnesium; reduce/stop if GI upset'},
-      {time:'Conditional',sup:'Iron',amount:'Do not self-dose',freq:'Only with confirmed deficiency / clinician advice',note:'Especially important not to take blindly'}
-    ],
+    supplements:null,
     habits:[
       {key:'breakfast',name:'Breakfast',sub:'Per plan'},{key:'lunch',name:'Lunch',sub:'Per plan'},
       {key:'snack',name:'Snack',sub:'Per plan'},{key:'dinner',name:'Dinner',sub:'Per plan'},
-      {key:'protein',name:'Protein target hit',sub:'95–110 g / day'},{key:'steps',name:'Steps target hit',sub:'8,000–10,000+'},
+      {key:'protein',name:'Protein target hit',sub:''},{key:'steps',name:'Steps target hit',sub:''},
       {key:'workout',name:'Workout done',sub:'As scheduled'},{key:'cardio',name:'Cardio done',sub:'Per schedule'}
     ],
     waterTarget:3.0, showKnee:false, showStepsPeriod:true
@@ -1533,41 +1506,56 @@ let currentLiftDay = null;
 
 /* =====================================================================
    BHARGAV'S FIVE-PHASE PLAN (assets/bhargav-plan.js)
-   Dates before 26 Oct 2026 keep the original plan exactly as it was (p.workouts / p.weekSchedule below);
+   Dates before the plan starts keep the original plan exactly as it was (p.workouts / p.weekSchedule below);
    planAt(date) hands every plan-reading screen the right version for the date it is showing.
 ===================================================================== */
+/* The private values for both profiles (programme dates, weights, phase table, targets, rules text, supplements, water target)
+   come from HubPersonal (Firestore, after sign-in). With none (other accounts, offline first start) the neutral stand-ins above stay. */
+function applyPersonalGym(){
+  const G = window.HubPersonal && HubPersonal.get('gym');
+  if(!G || !G.profiles) return;
+  Object.keys(G.profiles).forEach(function(id){
+    const p = PROFILES[id], d = JSON.parse(JSON.stringify(G.profiles[id]));
+    if(!p) return;
+    ['tagline','heroText','heroEyebrow','program','phases','plateauRules','trainingRules','dietTargets','dietRules','supplements','waterTarget','showKnee'].forEach(function(k){ if(d[k] !== undefined) p[k] = d[k]; });
+    if(d.brandB2 != null) p.brand.b2 = d.brandB2;
+    if(d.habitSubs) p.habits.forEach(function(h){ if(d.habitSubs[h.key] !== undefined) h.sub = d.habitSubs[h.key]; });
+  });
+}
+function applyGymPrivate(){ applyPersonalGym(); applyBhargavPlan(); }
 function applyBhargavPlan(){
   const BP = window.BHARGAV_PLAN, p = PROFILES.bhargav;
   if(!BP || !p) return;
+  const PT = (window.HubPersonal && HubPersonal.get('gym') || {}).plan || {};   // text and targets of the plan: private data
   p.fixedPlan = true;
   p.program = { startDate:BP.effective, endDate:BP.end, startWeight:BP.startWeight, targetWeight:BP.targetCentral };
   p.tagline = '5-Phase Plan';
   p.brand.b2 = 'Bhargav · 5-Phase Plan';
-  p.heroText = 'Fat loss with muscle retention, 26 Oct 2026 → 15 Apr 2027. Start 94.9 kg → target 75–77 kg. Weekly consistency beats a perfect day.';
+  if(PT.heroText != null) p.heroText = PT.heroText;
   p.phases = BP.phases.map(function(ph){
     return { n:ph.n, name:ph.name, start:ph.start, end:ph.end, target:ph.weight, bf:ph.cal.toLocaleString('en-US')+' kcal · '+ph.protein+' g protein',
       nutrition:ph.carbs+' g carbs · '+ph.fat+' g fat', training:ph.training+' · cardio '+ph.cardio, decision:ph.purpose };
   });
   p.plateauRules = BP.rules;
-  const STEPS = {1:'9,000–12,000/day',2:'11,000–13,000/day',3:'12,000–14,000/day',4:'12,000–15,000/day',5:'12,000–15,000/day'};
+  const STEPS = PT.steps || {};
   p.dietTargetsFor = function(date){
     const ph = BP.phaseFor(date) || BP.phases[0];
     return [
       {label:'Calories',val:ph.cal.toLocaleString('en-US')+' kcal'},{label:'Protein',val:ph.protein+' g'},
       {label:'Carbs',val:ph.carbs+' g'},{label:'Fat',val:ph.fat+' g'},
-      {label:'Lifting',val:'5 sessions/week'},{label:'Cardio',val:'5 sessions/week'},
-      {label:'Steps',val:STEPS[ph.n]},{label:'Sleep',val:'7–8 h/night'}
-    ];
+      {label:'Lifting',val:PT.lifting},{label:'Cardio',val:PT.cardio},
+      {label:'Steps',val:STEPS[ph.n]},{label:'Sleep',val:PT.sleep}
+    ].filter(function(t){ return t.val != null; });
   };
   p.dietTargets = p.dietTargetsFor(todayStrEarly());
   p.dietRules = [
     {t:'Cooking',b:'Batch-boil eggs and batch-cook dal. Keep added oil untracked at zero. Rice, dal and yogurt are weighed as eaten (cooked weights).'},
     {t:'Daily meal split',b:BP.mealSplit.map(function(m){ return m.slot+' '+m.kcal+' kcal, '+m.protein+' protein'; }).join(' · ')},
-    {t:'Hydration',b:'3–3.5 L water daily. No dehydration, ever. Avoid crash dieting: with mild fatty liver, gradual loss is the safe kind.'},
+    {t:'Hydration',b:PT.hydration},
     {t:'Substitutions',b:'Record every substitution. Keep calories and protein equivalent.'},
-    {t:'Phase changes',b:'The menu and daily targets switch automatically on Nov 23, Jan 4, Feb 15 and Mar 22. Change calories only by the Sunday weight-trend rule in the Phase Roadmap; never below about 1,600 kcal without a physician or dietitian.'}
-  ];
-  p.trainingRules = '• Effort follows the phase: about 3 reps in reserve in Phase 1 (2 by week 4), 1–2 from Phase 2. No set goes to failure.<br>• Add reps first. When every set reaches the top of the rep range on two sessions, add the smallest plate next time.<br>• Phases 3–5: one controlled top set on chest press, lat pulldown and leg press, then back-off sets with the weight reduced 5–10% (leg press 10–15%). Never test a one-rep max.<br>• Deload weeks (Dec 28–Jan 3, Feb 8–14, Mar 15–21) and the final taper (Apr 12–15): half the sets, weights 10–15% lighter, at least 4 reps in reserve, no top sets.<br>• Leg press: pain-free depth only, and only when the knee feels comfortable. Discomfort above 2/10: shorten the range or stop. Swelling, instability or persistent pain needs professional assessment.<br>• Dizziness or persistent exhaustion: stop cutting and contact a clinician.';
+    {t:'Phase changes',b:PT.phaseChanges}
+  ].filter(function(r){ return r.b != null; });
+  if(PT.trainingRules != null) p.trainingRules = PT.trainingRules;
   const ph0 = BP.phaseFor(todayStrEarly()) || BP.phases[0];
   p.habits.forEach(function(h){
     if(h.key==='protein') h.sub = ph0.protein+' g / day';
@@ -1575,7 +1563,7 @@ function applyBhargavPlan(){
     ['breakfast','lunch','snack','dinner'].forEach(function(k){ if(h.key===k) h.sub = 'Per Phase '+ph0.n+' plan'; });
   });
 }
-applyBhargavPlan();
+applyGymPrivate();
 function todayStrEarly(){ const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 /* The plan a date follows: Bhargav from 26 Oct 2026 uses the phase plan, everything else the profile's own plan. */
 const _planCache = {};
@@ -1621,9 +1609,17 @@ Object.keys(PROFILES).forEach(snapshotOriginalProgram);
 window.addEventListener('plan-ready', function(){
   try{
     if(!window.BHARGAV_PLAN) return;
-    applyBhargavPlan(); snapshotOriginalProgram('bhargav');
+    applyGymPrivate(); snapshotOriginalProgram('bhargav');
     if(typeof activeProfile !== 'undefined' && activeProfile && activeProfile.id==='bhargav' && currentUser) enterProfile('bhargav');
   }catch(e){ console.warn('plan-ready', e); }
+});
+/* the private values (assets/personal-loader.js) arrive the same way: apply to both profiles and redraw the open one */
+window.addEventListener('personal-ready', function(){
+  try{
+    if(!window.HUB_PERSONAL) return;
+    applyGymPrivate(); Object.keys(PROFILES).forEach(snapshotOriginalProgram);
+    if(typeof activeProfile !== 'undefined' && activeProfile && currentUser) enterProfile(activeProfile.id);
+  }catch(e){ console.warn('personal-ready', e); }
 });
 function addDaysStr(dateStr, n){
   const d = new Date(dateStr+'T00:00:00');
@@ -1749,7 +1745,10 @@ if(firebaseReady){
     }
     if(hubProfileId && PROFILES[hubProfileId]){
       const go = function(){ if(currentUser===user) enterProfile(hubProfileId); };
-      if(hubProfileId==='bhargav' && window.HubPlan) HubPlan.settled(2500).then(go); else go();
+      const waits = [];
+      if(window.HubPersonal) waits.push(HubPersonal.settled(2500));
+      if(hubProfileId==='bhargav' && window.HubPlan) waits.push(HubPlan.settled(2500));
+      if(waits.length) Promise.all(waits).then(go); else go();
     }
     else{ showProfilePicker(); }
   });

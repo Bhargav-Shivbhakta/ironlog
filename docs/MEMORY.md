@@ -5,21 +5,18 @@ open, and how Bhargav likes to work. Agents don't remember anything between sess
 Update it at the end of every session (rule P-8): change "Where we are" and "Next", add to the session log, and
 move anything decided into DECISIONS.md.
 
-## Where we are (2026-12-13)
+## Where we are (2026-12-17)
 
-- **Live app:** the current Home Hub (`fit-hub-v120`) works. Training, To-Do, Clock and Diet were redesigned with
-  v2 layers. Diet still waits for Bhargav's final OK.
-- **Big decision:** rebuild as **one app with many doors**, with small feature files (≤ 400 lines) loaded on demand,
-  a shared core, one data model (each data type stored once) and one design system. Nothing is built yet.
-  We're in **Phase 0: Foundation** (see BOARD.md).
-- **Phone apps decided (10 icons):** Today, Training, Diet, To-Do, Schedule, Grocery, Budget, Skin, Chores, Pledge.
-  No phone icon: Calendar (inside Schedule/Today), Clock (laptop), Checklists (retire).
-- **Two-icon test passed** (Diet and Training): each icon needs its own sign-in on the iPhone.
-- **Layout proposal shown and liked in principle:** Compact < 600 (bottom bar), Medium 600–1023 (side rail),
-  Expanded 1024–1439 (sidebar + right panel), Large ≥ 1440 (capped). Today is a widget grid of 4/8/12 columns with
-  S/M/L widgets, and each app's landing page is its widget.
-- **Team structure written** (TEAM.md), including the security and legal teams, plus the rules (RULES.md),
-  the board (BOARD.md) and the sign-off log (SIGNOFF.md).
+- **Live app:** the current Home Hub (`fit-hub-v125`) still runs the two owners. Nothing public is deployed. We build free now and pay only after the seed money (CEO).
+- **Product work done:** ratings and market ratings for all 14 apps. 13 "next" plans and 13 "ten" plans (one-page summary in `docs/product/ten-plan.html`). Cost model and a 10M-user sheet. Compliance doc for health apps (`docs/legal/health-compliance.md`). Analytics spec, and the insights mockup is approved. Diet setup mockup is approved (6 screens, pace by body weight, BMI 25+, age 18+).
+- **Security:** security plan and server-side entitlements written (`docs/security/`). The CEO chose the most secure option on every question. Nothing in them has run yet.
+- **Build (Body slice, PLAN.md):** core engines and the UI kit are done. B1 Today shell is built; the verifier passed function and failed visual parity, fixes are in, and the parity re-check is running. B2 Training engine is done (about 43k golden comparisons equal to the live app). B3 Training widget and B5 Diet engine are in progress. B4 Diet setup is approved. B6, B7 and B8 have not started.
+- **Quality gate:** rules map (87 rules, each with a checker), `tools/check/rules-check.js`, a pre-push hook and CI. The CEO approved it and the bar is not lowered. It still FAILs on old-app debt: A-2, C-1, D-2, K-5, K-6, U-2 above the baseline; R-1 (the service worker lacks the `apps/*-v2.css` files); and K-1 (rules tests never run).
+- **Firestore rules** (circles, entitlements) are written with 57 tests. **The tests have never run**, because the emulator download is blocked in this workspace (T-115).
+- **Native iOS personal app** (Capacitor, HealthKit, Today widget, reminders): code written, 17 JS tests pass, Swift not built. It needs the CEO's Mac.
+- **Privacy move:** the plan is now private Firestore data. Release 1 is live. The "personal values" release is waiting for a push. Release 2 and 2b (delete the seed files) wait for the CEO's Firebase check. The CEO approved one history rewrite and force push after that.
+- **Retired:** Panchang in Calendar (CEO). Training clean-up (P-1 list in DECISIONS.md).
+- **Big decision (2026-12-13):** one app with many doors, small feature files, a shared core. Phone apps: Today, Training, Diet, To-Do, Schedule, Grocery, Budget, Skin, Chores, Pledge.
 
 ## Answers given (2026-12-13, see DECISIONS.md)
 
@@ -29,20 +26,28 @@ move anything decided into DECISIONS.md.
 
 ## Next
 
-1. Bhargav: push `apps/diet-habits.js` and `assets/ink.js` (T-001). Answer the open questions (T-002).
-2. **Phase 0 started 2026-12-13**, in parallel: FEATURES.md (T-004), automatic checks (T-005), data audit (T-006), performance baseline (T-010),
-   security review (T-011), legal review (T-012).
-3. Then, for Bhargav's approval: the new data model + migration plan (T-007), the structure plan (T-008) and the
-   design-system preview (T-009).
+1. Finish the B1 parity re-check (fresh verifier), then B3 Training widget and B5 Diet engine, each with its own verifier.
+2. Then B6 Water, B7 Health import with entitlements and App Check, B8 Body slice check (CEO tries it and gives the OK).
+3. Run `rules-check` before every push. Fix the R-1 FAIL (add the `apps/*-v2.css` files to `sw.js`) first, it is small.
+4. CEO: check Firebase (plan doc loads). Then push the personal values release, then Release 2 and 2b, then the history rewrite.
+5. Run the 57 rules tests on a machine with internet (T-115), then fix any failure.
+6. Build the native iPhone app on the CEO's Mac (Swift compile, HealthKit, widget). The Apple developer account waits for seed money.
+7. Regenerate the system map after code changes.
 
 ## Open questions for Bhargav
 
-- Widget sizes shared across screens or set per screen? (W-OPEN-1; undecided, revisit after the Today mockup)
-- Logins: own login each + shared household space, or one login? (proposal coming in DATA-MODEL.md)
-- Work list in BOARD.md or GitHub Issues? (P-OPEN-1)
-- Automatic checks on GitHub after every push? (Q-OPEN-1)
-- Banners with film/TV characters and brand cars: keep, replace, or move off the public repo? (G-OPEN-1)
-- Is Diet signed off?
+Answered on 2026-12-17: the security choices (most secure), the privacy clean-up, AI pricing, rules gate, insights, Diet setup, Training clean-up.
+
+- Firebase check: does the plan document load for you, so Release 2 can go? (blocks the history rewrite)
+- Skin routine and product names are still in the public code (SEC-019). Move them to private data too?
+- Prices per app and for the bundles, trials, household pricing.
+- Sharing circles: must an invited person own the app? Trainer in Training only, or across apps? Is 5 people and 10 circles right? (`product/sharing-model.md` section 10)
+- App Store: what happens to shared records when one person deletes their account? Which company owns the Apple and Google developer accounts? (`product/app-store-readiness.md` section 17)
+- Today: the morning pick, fast-open first, and calendar import versus the Apple Health shortcut. (`product/today-next.md` section 7)
+- Faster pace: may the phone widget show the neutral line "Check your pace"? Lawyer and dietitian review of the limits before launch.
+- Glass colour and blur setting, and the Schedule wide day-header behaviour.
+- Diet Habits tab contents. Your calendar app's feature list (promised, to rate Calendar against it).
+- A Mac for the native build.
 
 ## How Bhargav works (preferences)
 
@@ -58,7 +63,7 @@ move anything decided into DECISIONS.md.
 
 - Repo `Bhargav-Shivbhakta/ironlog` (public, GitHub Pages: `https://bhargav-shivbhakta.github.io/ironlog/`).
   Firebase project `iron-log-bfc55`, email/password sign-in.
-- Bhargav's local clone: `C:\Users\Bharg\ironlog` (Windows; watch for phantom line-ending changes).
+- Bhargav's local clone is on Windows (watch for phantom line-ending changes).
 - Test harness: `tools/test/` (offline, Firebase stubbed). System map generator: `tools/docs/`.
 - Profiles: Bhargav and Anusha. Both use the app.
 
@@ -91,3 +96,12 @@ Step 3 (Design). Every agent stopped; everything committed. To resume, re-start 
 - ui-check.js is the one check command; polish goes to docs/design-system/polish-backlog.md.
 - Automation map (docs/architecture/17-automations*.md, 46 automations) and feature placements verified; home map leaves 5 unhomed (appearance rows, waiting on CEO glass decision).
 - Running: new design lead (buttons + paged phone Today). Waiting on CEO: glass setting, 11 keep/drop calls, own-key-in-unbought-apps, Schedule wide day-header behaviour.
+
+## 2026-12-17 session (CTO, all-day)
+
+- Ratings (old app, new design, market) for 14 apps; 13 next-plans and 13 ten-plans; cost model and 10M sheet.
+- Security plan, entitlements, compliance doc, analytics spec. CEO answered the security choices (most secure), AI pricing, privacy clean-up with history rewrite, free-first build.
+- Body slice started with "full go": core engines and kit, B1 shell (verifier asked for visual parity, fixed, re-check running), B2 Training engine, B4 Diet setup approved. B3 and B5 in progress.
+- Rules map, rules-check, pre-push hook and CI added. Native iOS code and Firestore rules written but not built or run.
+- Personal plan and personal values moved to private Firestore (release 1 live). Panchang retired.
+- Not done: nothing ran in the emulator, nothing was tested on a real iPhone, Swift not compiled.

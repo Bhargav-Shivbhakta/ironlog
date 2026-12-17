@@ -719,7 +719,7 @@ const wNow=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 const wHm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const wT=m=>m==null?'earlier':time12(wHm(m));
 let wSeq=0;const wId=()=>'s'+Date.now().toString(36)+(wSeq++).toString(36)+Math.random().toString(36).slice(2,5);
-const wDefGoal=()=>/anusha/i.test(state.profile||'')?3000:3500;
+const wDefGoal=()=>{const w=window.HubPersonal&&HubPersonal.get('water')||{};return w[/anusha/i.test(state.profile||'')?'Anusha':'Bhargav']||2500};
 const wObj=v=>(v&&typeof v==='object'&&!Array.isArray(v))?v:{};
 async function ensureWater(){
   if(state.water && state.waterProfile===state.profile) return;
@@ -4217,7 +4217,8 @@ async function completeTask(id){
    profile. Nothing here is ever written back to any app — it only reads.
 ===================================================================== */
 const SKIN_TEMPLATE_START='2026-10-01';
-const INSIGHT_WEIGHT_GOALS={Bhargav:{start:94.885,target:76,startDate:'2026-10-26',endDate:'2027-04-15'},Anusha:{start:66,target:53,startDate:'2026-09-02',endDate:'2026-12-22',band:1}};
+const INSIGHT_WEIGHT_GOALS={};   // private data (start/target weight, dates), kept filled by HubPersonal (assets/personal-loader.js)
+if(window.HubPersonal)HubPersonal.fill(INSIGHT_WEIGHT_GOALS,'goals');
 const INS_TRAIN_DOWS=[0,1,3,4,5]; // Sun, Mon, Wed, Thu, Fri: both plans lift on these days (Tue rest, Sat recovery)
 const WS_MODS=[
   {id:'schedule',name:'Schedule',code:'SCHED',color:'#74b9cf',link:'apps/schedule.html',what:'routine blocks ticked'},
@@ -5032,7 +5033,12 @@ function startHubClock(){
 ===================================================================== */
 const WEATHER_CACHE_KEY='hub-weather-cache-v2';
 const WEATHER_TTL_MS=20*60*1000;
-const WEATHER_FALLBACK={lat:32.7157,lon:-117.1611,label:'San Diego, CA'}; // used only if geolocation is denied/unavailable
+const WEATHER_FALLBACK={   // the owners' fallback place is private data (assets/personal-loader.js); a neutral place until it is known
+  get lat(){const w=window.HubPersonal&&HubPersonal.get('weather');return w&&w.lat!=null?w.lat:39.83},
+  get lon(){const w=window.HubPersonal&&HubPersonal.get('weather');return w&&w.lon!=null?w.lon:-98.58},
+  get label(){const w=window.HubPersonal&&HubPersonal.get('weather');return w&&w.label?w.label:'Location not set'}
+}; // used only if geolocation is denied/unavailable
+function loadWeatherFallback(manual,slot){ const go=()=>loadWeatherFor(WEATHER_FALLBACK.lat,WEATHER_FALLBACK.lon,WEATHER_FALLBACK.label,manual,slot); return window.HubPersonal?HubPersonal.settled(2500).then(go):go(); }
 const WEATHER_GEOCODE_URL='https://geocoding-api.open-meteo.com/v1/search';
 // Two independent "slots" — slot 0 is the main widget (defaults to
 // wherever you are, same as before), slot 1 is an optional second city.
@@ -5185,7 +5191,7 @@ function useGpsForSlot(slot){
       loadWeatherFor(la,lo,'Your location',true,slot);
       closeWeatherLocationEditor();
     },
-    ()=>{ loadWeatherFor(WEATHER_FALLBACK.lat,WEATHER_FALLBACK.lon,WEATHER_FALLBACK.label,true,slot); closeWeatherLocationEditor(); },
+    ()=>{ loadWeatherFallback(true,slot); closeWeatherLocationEditor(); },
     {timeout:8000,maximumAge:0}
   );
 }
@@ -5265,11 +5271,11 @@ async function initHubWeather(){
   if(weatherSlots[0]){
     loadWeatherFor(weatherSlots[0].lat,weatherSlots[0].lon,weatherSlots[0].label,false,0);
   }else if(!navigator.geolocation){
-    loadWeatherFor(WEATHER_FALLBACK.lat,WEATHER_FALLBACK.lon,WEATHER_FALLBACK.label,false,0);
+    loadWeatherFallback(false,0);
   }else{
     navigator.geolocation.getCurrentPosition(
       pos=>loadWeatherFor(Number(pos.coords.latitude.toFixed(3)),Number(pos.coords.longitude.toFixed(3)),'Your location',false,0),
-      ()=>loadWeatherFor(WEATHER_FALLBACK.lat,WEATHER_FALLBACK.lon,WEATHER_FALLBACK.label,false,0),
+      ()=>loadWeatherFallback(false,0),
       {timeout:8000,maximumAge:600000}
     );
   }
@@ -5613,12 +5619,12 @@ $('auth-form').addEventListener('submit',async e=>{e.preventDefault();$('auth-er
 auth.onAuthStateChanged(user=>{state.user=user;if(!user){setGate('auth');return}const saved=localStorage.getItem(PROFILE_KEY);if(saved==='Bhargav'||saved==='Anusha'){if(hubOpenNext(saved))return;setProfile(saved);loadDashboard().then(linksStart,linksStart)}else setGate('profile')});
 /* The owner's plan arrives from Firestore after sign-in (assets/plan-loader.js). It may come late or never (other people,
    offline first start); the Hub works without it, and redraws what reads it when it lands. */
-window.addEventListener('plan-ready',()=>{try{
+['plan-ready','personal-ready'].forEach(ev=>window.addEventListener(ev,()=>{try{
   if(!state.user||!state.profile)return;
   insightsLoadedAt=0;renderDashboard();
   const act=document.querySelector('[data-page].active');
   if(act&&act.dataset.page==='insights')renderInsightsPage().catch(()=>{});
-}catch(e){}});
+}catch(e){}}));
 lucide.createIcons();
 
 /* ---- Install as an app (PWA) ---- */

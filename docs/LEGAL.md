@@ -138,9 +138,9 @@ repeated here.
 | First names of both users | Low | throughout (`gym/index.html` `PROFILES`, `apps/pledge.html`, `assets/app.js`, banner greetings, file name `assets/bhargav-plan.js`) |
 | First name of a **third household member** (not a user of the app) | Medium (someone who has not agreed) | `apps/chores.html` (`DEFAULT_PEOPLE`) |
 | Owner's full name, via the GitHub account in the repo URL | Low (inherent to GitHub) | `assets/app.js`, `apps/app.js` (`GITHUB_REPO`) |
-| **Body weight**: start weight, target weight, programme dates, for **both** people | High (health) | `assets/app.js` (`INSIGHT_WEIGHT_GOALS`), `apps/pledge.html` (`PLAN_GOALS`), `gym/index.html` (`PROFILES` programme, hero text) |
-| **Body-fat targets** and phase weight ranges | High (health) | `gym/index.html` (phase table), `assets/bhargav-plan.js` (`PHASES`) |
-| **Diet targets**: daily calories and macros per phase; meal plans and recipes | Medium-high (health) | `assets/bhargav-plan.js` (`PHASES`, `DEFAULT_RECIPES`); `apps/diet.html` defaults look generic |
+| **Body weight**: start weight, target weight, programme dates, for **both** people | High (health) | Private Firestore data since 2026-12-17 (`apps/hub/data/personal`, read by `assets/app.js`, `apps/pledge.html`, `apps/diet.html`, `gym/index.html`); seed file `assets/owner-personal.js` until Release 2 |
+| **Body-fat targets** and phase weight ranges | High (health) | Private Firestore data (`apps/hub/data/plan`, `apps/hub/data/personal`); seed files until Release 2 |
+| **Diet targets**: daily calories and macros per phase; meal plans and recipes | Medium-high (health) | Goals and phase targets: private Firestore data; meal plans and recipes still in `apps/diet.html` and `gym/index.html` |
 | **Training programme** (weekly split, exercises, sets, loads) | Medium | `assets/bhargav-plan.js`, `assets/phone-home.js` (`TRA_SCHED`, `TRA_W`), `gym/index.html` |
 | **Skin routine and treatments**, including medicated products that reveal skin conditions | High (health) | `assets/skin-plan.js`, `apps/skin.html`, `apps/schedule.html` |
 | Shopping habits (specific grocery and skincare products, stores) | Low | `apps/grocery.html`, `apps/skin.html` |

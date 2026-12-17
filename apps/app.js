@@ -1967,7 +1967,12 @@ function startHubClock(){
 ===================================================================== */
 const WEATHER_CACHE_KEY='hub-weather-cache-v1';
 const WEATHER_TTL_MS=20*60*1000;
-const WEATHER_FALLBACK={lat:32.7157,lon:-117.1611,label:'San Diego, CA'}; // used only if geolocation is denied/unavailable
+const WEATHER_FALLBACK={   // the owners' fallback place is private data (assets/personal-loader.js); a neutral place until it is known
+  get lat(){const w=window.HubPersonal&&HubPersonal.get('weather');return w&&w.lat!=null?w.lat:39.83},
+  get lon(){const w=window.HubPersonal&&HubPersonal.get('weather');return w&&w.lon!=null?w.lon:-98.58},
+  get label(){const w=window.HubPersonal&&HubPersonal.get('weather');return w&&w.label?w.label:'Location not set'}
+}; // used only if geolocation is denied/unavailable
+function loadWeatherFallback(manual,slot){ const go=()=>loadWeatherFor(WEATHER_FALLBACK.lat,WEATHER_FALLBACK.lon,WEATHER_FALLBACK.label,manual,slot); return window.HubPersonal?HubPersonal.settled(2500).then(go):go(); }
 const WEATHER_GEOCODE_URL='https://geocoding-api.open-meteo.com/v1/search';
 // Two independent "slots" — slot 0 is the main widget (defaults to
 // wherever you are, same as before), slot 1 is an optional second city.
@@ -2096,7 +2101,7 @@ function useGpsForSlot(slot){
       loadWeatherFor(Number(pos.coords.latitude.toFixed(3)),Number(pos.coords.longitude.toFixed(3)),'Your location',true,slot);
       closeWeatherLocationEditor();
     },
-    ()=>{ loadWeatherFor(WEATHER_FALLBACK.lat,WEATHER_FALLBACK.lon,WEATHER_FALLBACK.label,true,slot); closeWeatherLocationEditor(); },
+    ()=>{ loadWeatherFallback(true,slot); closeWeatherLocationEditor(); },
     {timeout:8000,maximumAge:0}
   );
 }
@@ -2173,11 +2178,11 @@ async function initHubWeather(){
   if(weatherSlots[0]){
     loadWeatherFor(weatherSlots[0].lat,weatherSlots[0].lon,weatherSlots[0].label,false,0);
   }else if(!navigator.geolocation){
-    loadWeatherFor(WEATHER_FALLBACK.lat,WEATHER_FALLBACK.lon,WEATHER_FALLBACK.label,false,0);
+    loadWeatherFallback(false,0);
   }else{
     navigator.geolocation.getCurrentPosition(
       pos=>loadWeatherFor(Number(pos.coords.latitude.toFixed(3)),Number(pos.coords.longitude.toFixed(3)),'Your location',false,0),
-      ()=>loadWeatherFor(WEATHER_FALLBACK.lat,WEATHER_FALLBACK.lon,WEATHER_FALLBACK.label,false,0),
+      ()=>loadWeatherFallback(false,0),
       {timeout:8000,maximumAge:600000}
     );
   }

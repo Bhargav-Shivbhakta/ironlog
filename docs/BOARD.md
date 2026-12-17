@@ -4,13 +4,39 @@ Every task, its owner, its rules and its state. States: **To do · Doing · Revi
 A task reaches Done only with every sign-off in [SIGNOFF.md](SIGNOFF.md) (rule P-4). The program lead keeps this
 page current; update it at the end of every session (P-8).
 
+## Body slice (CEO "go", 2026-12-17; order in PLAN.md)
+
+| ID | Task | Owner (model) | State |
+|---|---|---|---|
+| B1 | App shell, doors, IndexedDB store, Today from the kit | Builder (Sonnet) → Verifier (Opus) | Review: function PASS, visual parity FAIL, fixes in (82cc95a), parity re-check running |
+| B2 | Training engine, ported with golden tests (~43k equal) | Builder (Sonnet) → Verifier (Opus) | Done |
+| B3 | Training widget and sheets on the engine | Widget builder (Sonnet) | Doing |
+| B4 | Diet setup (mockup) | Design lead (Opus) → CEO | Done (CEO approved) |
+| B5 | Diet engine, widget and sheets | Builder (Sonnet) | Doing |
+| B6 | Water engine and widget | Builder (Sonnet) | To do (needs B1) |
+| B7 | Health import, entitlements, App Check in the emulator | Builder (Sonnet) + Security engineer (Opus) | To do (needs B2, B5; emulator blocked here) |
+| B8 | Body slice check: core jobs ≤ 2 taps, accessibility, speed, both owners try it | Quality lead (Opus) → CEO | To do |
+
+## Quality, privacy and native
+
+| ID | Task | Owner (model) | State |
+|---|---|---|---|
+| Q-G1 | Rules gate: rules map (87 rules), `rules-check`, pre-push hook, CI | Quality lead (Opus) | Done (CEO approved). Fails on A-2, C-1, D-2, K-5, K-6, U-2 debt and R-1; the old-app debt is retired as each app is rebuilt |
+| Q-G2 | Fix R-1: add `apps/*-v2.css` files to `sw.js` | Build lead (Opus) | To do |
+| P-R1 | Privacy release 1: plan to private Firestore | Build lead → Verifier | Done (live, verifier PASS) |
+| P-R1b | Privacy: personal values to private Firestore (verifier PASS with notes) | Build lead | Waiting for push |
+| P-R2 | Privacy releases 2 and 2b: delete the seed files and the seed code | Build lead | Blocked: CEO's Firebase check |
+| P-HR | History rewrite and force push (approved by the CEO, one exception) | Build lead + CEO | Blocked: after releases 2 and 2b |
+| N-1 | Native iOS personal app: Swift build, HealthKit, widget, reminders (JS code done, 17 tests pass) | Native engineer (Opus) + CEO | Blocked: needs the CEO's Mac; Swift never compiled |
+| T-115 | Run the Firestore rules tests (57 now) in the emulator | Security engineer (Opus) | Blocked: emulator download blocked here; needs a machine with internet |
+
 ## Phase 0: Foundation (before any rebuild)
 
 | ID | Task | Owner (model) | Rules | State | Done when |
 |---|---|---|---|---|---|
 | T-001 | `apps/diet-habits.js` and `assets/ink.js` never existed (Bhargav confirmed): remove the dead links; rebuild Diet's Habits page in the Diet phase (T-30x) | Build lead | P-1 | Done (links removed, v121) | Diet and Clock load with 0 errors; Habits page goes on the Diet rebuild list |
 | T-002 | Decide the open questions in RULES.md (L-OPEN-1..3, U-OPEN-1, W-OPEN-1, P-OPEN-1, Q-OPEN-1, G-OPEN-1) | Bhargav | — | To do | Each answer logged in DECISIONS.md and rule updated |
-| T-014 | Move personal data out of the code (LEG-003): defaults become each person's private settings in the new data model; decide on cleaning git history (needs owner OK, R-3) | Data lead + Legal lead | G-4, P-9 | To do (with T-006) | No names of non-users, weights, body-fat, diet targets, skin treatments or home city in any tracked file |
+| T-014 | Move personal data out of the code (LEG-003): defaults become each person's private settings in the new data model; decide on cleaning git history (needs owner OK, R-3) | Data lead + Legal lead | G-4, P-9 | Doing (plan and values moved, releases P-R1 to P-HR above; history rewrite approved) | No names of non-users, weights, body-fat, diet targets, skin treatments or home city in any tracked file |
 | T-003 | Team, rules, board, sign-off log, memory | Program lead (Opus) | P, O | Done | Files in docs/, linked from CLAUDE.md |
 | T-004 | **FEATURES.md**: full inventory of every feature, control and cross-app link, with IDs | Feature-list keeper (Sonnet) + Build lead (Opus) | F-1 | Verified, waiting for owner | Every control in docs/system-map/ maps to a feature ID; verifier spot-checks 10% |
 | T-005 | **Automatic checks** `tools/check/`: line cap, duplicates, tokens, data paths, resize sweep, contrast, clipping, JS errors, budgets, secret scan, docs regenerated | Quality lead (Opus) + Test runner (Haiku) | Q-1, A-2, C-1, U-2, D-2, L-3, X-1, S-1..5, K-2 | Verified, waiting for owner | `node tools/check/all.js` runs on the current code and reports a baseline |
@@ -40,7 +66,7 @@ page current; update it at the end of every session (P-8).
 | T-112 | Edit history: every change by the other person shows who and when; undo the last change | Core engineer (Opus) + builder (Sonnet) | D-4 | To do |
 | T-113 | App behaviour when access changes: hide or grey out edit buttons for "Can view", hide partner data for "Not shared", no errors, live update without reload — checked in every app | Quality lead (Opus) + test runner (Haiku) | Q-1, Q-2 | To do |
 | T-114 | Cook together direct logging into the partner's diary under "edit"; falls back to a "served to you" prompt when edit is off | Builder (Sonnet), Diet phase | P-1 | To do |
-| T-115 | Run the 27 Firestore rules tests (`tools/data/rules.test.js`) in the emulator, on a machine with internet (blocked in the cloud workspace); fix any failure | Security engineer (Opus) | K-1 | To do |
+| T-115 | Run the 27 Firestore rules tests (`tools/data/rules.test.js`) in the emulator, on a machine with internet (blocked in the cloud workspace); fix any failure | Security engineer (Opus) | K-1 | Blocked (see T-115 above) |
 | T-106 | Data migration dry run on a copy, with counts | Migration engineer (Opus) + Data checker (Haiku) | D-5 | To do |
 
 ## Phase 2: Today and widgets
@@ -55,8 +81,8 @@ page current; update it at the end of every session (P-8).
 
 | ID | App | Phone icon | Builder (model) | State |
 |---|---|---|---|---|
-| T-301 | Training | ✅ | App builder (Sonnet) | To do |
-| T-302 | Diet | ✅ | App builder (Sonnet) | To do |
+| T-301 | Training | ✅ | App builder (Sonnet) | Doing (B2 engine done, B3 widget in progress) |
+| T-302 | Diet | ✅ | App builder (Sonnet) | Doing (B4 setup approved, B5 engine in progress) |
 | T-303 | To-Do | ✅ | App builder (Sonnet) | To do |
 | T-304 | Schedule | ✅ | App builder (Sonnet) | To do |
 | T-305 | Grocery | ✅ | App builder (Sonnet) | To do |
@@ -82,7 +108,7 @@ accessibility, security, legal), checks, verifier, docs, release, owner confirms
 | T-505 | Production hosting and release: Firebase Hosting or CDN, staging + production projects, deploy pipeline, rollback, monitoring, error reports, cost alerts per service | Release manager + Build lead | To do |
 | T-506 | Payments: subscriptions (web checkout; App Store in-app purchase if we ship there), plan limits enforced on the server | Build lead (Opus) + Legal lead | To do |
 | T-507 | Legal for launch: privacy policy, terms, health-data and age rules, US and EU privacy, data export and deletion, original art only (LEG-001/002) | Legal lead (Opus) | To do |
-| T-509 | Per-app entitlements: Entitlements engine and rules per app (not per plan), bundle, Paddle products, the basic cross-app fallbacks (list each one), Today always free; update architecture page 11 and PRODUCT.md | Architecture lead + Build lead | To do |
+| T-509 | Per-app entitlements: Entitlements engine and rules per app (not per plan), bundle, Paddle products, the basic cross-app fallbacks (list each one), Today always free; update architecture page 11 and PRODUCT.md | Architecture lead + Build lead | Design written (docs/security/ENTITLEMENTS.md); build is B7 |
 | T-508 | Multi-user clean-up: remove every hard-coded person, goal and plan from the code (supersedes T-014) | Build lead + Data lead | To do |
 
 ## Phase 4: Switch-over

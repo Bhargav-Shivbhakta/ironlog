@@ -1,25 +1,24 @@
 # Status
 
-Last updated: 2026-12-13. Live version: `fit-hub-v118`.
+Last updated: 2026-12-17. Live version: `fit-hub-v125`.
+
+## Done (2026-12-16 and 2026-12-17)
+
+- Ratings and market ratings for 14 apps; 13 next-plans and 13 ten-plans; cost model and 10M sheet.
+- Security plan, entitlements design, compliance doc, analytics spec (approved), Diet setup (approved).
+- Core engines and UI kit; B1 Today shell; B2 Training engine (golden tests equal).
+- Rules map (87 rules), `rules-check`, pre-push hook and CI.
+- Personal plan moved to private Firestore (release 1 live). Panchang retired.
+- Native iOS personal app code written (JS tests pass; Swift not built).
 
 ## Do these first
 
-0. **Next: the new structure plan and a design-system preview**, for Bhargav's OK before anything is rebuilt.
-   Phone apps are final: Today, Training, Diet, To-Do, Schedule, Grocery, Budget, Skin, Chores, Pledge (DECISIONS.md, 2026-12-13).
-   The two-icon test passed; each icon needs its own sign-in.
-1. **Push two missing files from Bhargav's laptop.** `apps/diet.html` loads `apps/diet-habits.js` (the Habits page)
-   and `../assets/ink.js`, and `apps/clock.html` also loads `ink.js`. Neither file is in the repo: they were copied
-   into the local folder on Nov 12 but never committed (`git status` showed them as `??`). On the live site, Diet has
-   no Habits page. From `C:\Users\Bharg\ironlog`:
-   ```
-   git pull
-   git add apps/diet-habits.js assets/ink.js
-   git commit -m "Add Diet habits page and ink.js"
-   git push
-   ```
-   If they are gone from the laptop too, they must be rebuilt (Habits page: weekly habit ticks, streaks and dots,
-   styled by `#habits` rules in `apps/diet-v2.css`).
-2. **Confirm Diet** as finished (especially big-pot recipes with a real khichdi recipe), so Schedule can start.
+1. Finish the B1 visual parity re-check, then B3 Training widget and B5 Diet engine (B6 to B8 follow).
+2. CEO: check Firebase so Release 2 and 2b can go, then the history rewrite. Push the personal values release.
+3. Fix R-1 (add `apps/*-v2.css` to `sw.js`).
+4. Run the Firestore rules tests (K-1) on a machine with internet.
+5. Build the native iPhone app on the CEO's Mac.
+6. The two missing files `apps/diet-habits.js` and `assets/ink.js` never existed (T-001): the dead links are removed. Diet's Habits page is rebuilt in the Diet phase.
 
 ## Redesign progress
 
@@ -41,6 +40,11 @@ Expected pace: about one or two sessions per app (mockup, phone build, laptop bu
 
 ## Open issues
 
+- **rules-check FAILs:** A-2, C-1, D-2, K-5, K-6 and U-2 are above the 2026-12-13 baseline (old-app debt, retired as each app is rebuilt; the bar is not lowered). R-1 fails: `apps/*-v2.css` files are missing from `sw.js`. K-1 fails: the Firestore rules tests have never run (emulator blocked here).
+- Swift for the native app has never been compiled. Nothing is tested on a real iPhone.
+- Release 2 and 2b wait for the CEO's Firebase check. Git history still holds the old personal data until the approved rewrite.
+- The skin routine and product names are still in the public code (SEC-019); the CEO has not yet decided.
+- B1 Today shell passed function but failed visual parity; the re-check is running.
 - The Hub's Cook together widget still uses the old green and gold colours, not Diet's tomato.
 - Anusha's avatar and the "H" logo sit just under the contrast target (about 4.3–4.5:1).
 - The world map in Clock shows small line artefacts (old).
@@ -65,6 +69,6 @@ Expected pace: about one or two sessions per app (mockup, phone build, laptop bu
 
 ## Privacy note
 
-The repo is public and served on GitHub Pages. The code already contains some personal plan data (for example
-weight goals in `assets/app.js` and the plans in `assets/bhargav-plan.js`). Making the repo private would need a paid
+The repo is public and served on GitHub Pages. The plan and the other personal values now load from private Firestore
+data after sign-in (see PLAN-DATA.md); until Release 2 two seed files still carry them, and git history keeps what was public before. Making the repo private would need a paid
 GitHub plan (Pages from a private repo) or another host; that is Bhargav's call.

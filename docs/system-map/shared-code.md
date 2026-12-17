@@ -1,6 +1,6 @@
 # Shared code
 
-_Generated on 2026-12-13._
+_Generated on 2026-12-17._
 
 Logic shared between apps and Hub widgets.
 
@@ -42,9 +42,8 @@ Logic shared between apps and Hub widgets.
 
 ## `assets/bhargav-plan.js`
 
-- Size: 31 KB
-- Loaded by: Hub (Today, Planner, Health, Home, Insights, Settings), Training, Diet, Pledge
-- Functions: `active`, `addDays`, `allWorkouts`, `applyDietPhase`, `buildExercise`, `cardioText`, `clone`, `deloadFor`, `menuTotals`, `pad`, `parity`, `phaseFor`, `prepNote`, `rebuildPlanned`, `resolve`, `restoreDietMenu`, `saturday`, `suryaFor`, `TOP`, `warmupFor`, `weekSchedule`
+- Size: 24 KB
+- Loaded by: Training, Diet
 
 ## `assets/skin-plan.js`
 
