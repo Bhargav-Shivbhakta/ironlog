@@ -168,9 +168,6 @@
 [data-app="schedule"] [data-look] .catchips .chip[aria-pressed="true"]{background:var(--color-fill);color:var(--color-ink);box-shadow:none}
 [data-app="schedule"] [data-look] .catchips .chip[aria-pressed="false"]{background:transparent;box-shadow:inset 0 0 0 1px var(--color-line)}
 [data-app="schedule"] .whrow:has(.wtools) .widget-head .chev{display:none}
-[data-app="schedule"] </style>
-[data-app="schedule"] </head>
-[data-app="schedule"] <body>
 
 /* ---------- added for the brief (not in the mockup): review and replan cards, the timeline, the add preview, notes, sparkline ---------- */
 [data-app="schedule"] .scard{display:flex;flex-direction:column;gap:6px;background:var(--color-accent-soft);border-radius:16px;padding:10px 12px;flex:none;min-width:0}
