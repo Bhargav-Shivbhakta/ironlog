@@ -8,13 +8,18 @@ import { widgetBody, headTools } from './widget-views.js';
 import * as A from './sheets-a.js';
 import * as B from './sheets-b.js';
 import * as P from './sheets-d.js';
+import * as E from './sheets-e.js';
+import * as F from './sheets-f.js';
+import { assignWorkout } from './circle.js';
+import { createLive, nativeLive } from './live.js';
+import { loadLibrary, peekLibrary, PRESETS } from './library.js';
 import * as Cc from './sheets-c.js';
 import { fit } from './fit.js';
 import { mmss, esc } from './html.js';
 import { insightData, buildCards } from './insights.js';
 
-const SHEETS = { checkin: A.checkin, ready: A.ready, workout: A.workout, more: A.more, swap: A.swap, setopt: A.setopt, plates: B.plates, add: B.add, warm: B.warm, cardio: B.cardio, guided: B.guided, confirm: B.confirm, finished: B.finished, insights: Cc.insights, history: Cc.history, target: B.target, start: B.start, programme: P.programme, pgday: P.pgday };
-const DETENT = { programme: 'large', pgday: 'large', workout: 'large', guided: 'large', insights: 'large', history: 'large', checkin: 'large' };
+const SHEETS = { checkin: A.checkin, ready: A.ready, workout: A.workout, more: A.more, swap: A.swap, setopt: A.setopt, plates: B.plates, add: B.add, warm: B.warm, cardio: B.cardio, guided: B.guided, confirm: B.confirm, finished: B.finished, insights: Cc.insights, history: Cc.history, target: B.target, start: B.start, programme: P.programme, pgday: P.pgday, pick: E.pick, library: E.library, exinfo: E.exinfo, equipment: E.equipment, circle: F.circle, assign: F.assign };
+const DETENT = { assign: 'large', circle: 'large', library: 'large', exinfo: 'large', programme: 'large', pgday: 'large', workout: 'large', guided: 'large', insights: 'large', history: 'large', checkin: 'large' };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const dateLabel = (key) => { const [y, mo, d] = key.split('-').map(Number); return WD[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()] + ' ' + d + ' ' + MON[mo - 1]; };
 const num = (v) => parseFloat(String(v).replace(',', '.')) || 0;
@@ -29,7 +34,9 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); return { body: widgetBody(m, size, look()), tools: headTools(m, size) }; } });
 
   // ---------- drawing ----------
+  const live = createLive({ native: nativeLive() });     // lock screen / Dynamic Island rest timer, only inside the iPhone app
   async function refresh() {
+    live.sync(m.state);
     for (const el of document.querySelectorAll('.widget[data-type="training"]')) {
       const size = el.dataset.size, body = el.querySelector('.widget-body'); if (!body) continue;
       body.innerHTML = widgetBody(m, size, look());
@@ -57,10 +64,18 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     if (n === 'target') { D.tg = arg; D.tgv = null; }
     if (n !== 'programme' && n !== 'pgday') D.pg = null; else if (!D.pg) D.pg = await m.programme();
     if (n === 'pgday') { D.pgDay = arg || D.pgDay; D.pgx = { name: '', sets: 3, a: 8, b: 12, rest: 90 }; }
+    if (n === 'workout') { D.lib = peekLibrary(); D.eq = await m.equipment(); if (!D.lib) loadLibrary().then((l) => { D.lib = l; if (name === 'workout') redrawSheet(); }).catch(() => {}); }
+    if (['pick', 'library', 'exinfo', 'equipment'].includes(n)) { D.lib = await loadLibrary(); D.eq = await m.equipment(); D.media = await m.media(); if (n === 'exinfo') D.lsel = arg || D.lsel; }
+    if (n === 'circle' || n === 'assign') { D.circle = await m.circle(); D.clients = await m.canCoach(); }
+    if (n === 'assign' && !D.as) D.as = { uid: (D.clients[0] || {}).uid, date: m.state.date, name: '', exercises: [], x: { name: '', sets: 3, a: 8, b: 12 } };
+    if (n !== 'assign') D.as = null;
     if (n === 'start') D.start = await m.startInfo();
-    if (n === 'insights' || n === 'history') { D.ins = await insightData(engine, m.state.date); D.cards = buildCards(D.ins, m); D.open = D.open || new Set(); D.volView = D.volView || 0; D.hist = (await engine.history.rows('lift')).slice(0, 40); D.an = await engine.analytics(); }
+    if (n === 'insights' || n === 'history') { const key = m.state.date + '|' + m.rev();
+      if (!insCache || insCache.key !== key) { const [ins, hist, an] = await Promise.all([insightData(engine, m.state.date), engine.history.rows('lift'), engine.analytics()]); insCache = { key, ins, hist: hist.slice(0, 40), an }; }   // read once per change (REPORT 4.5)
+      D.ins = insCache.ins; D.cards = buildCards(D.ins, m); D.open = D.open || new Set(); D.volView = D.volView || 0; D.hist = insCache.hist; D.an = insCache.an; }
   }
-  const engineProfile = () => m.profile;
+  let insCache = null;
+  const engineProfile = () => m.profile, engineStore = () => m.store;
   const setHead = (h3, c) => { h3.innerHTML = esc(c.t) + (c.sub ? `<span class="sub">${esc(c.sub)}</span>` : ''); };
   async function show(n, arg) {
     if (n === 'finished' && !m.state.saved && !m.anyDone()) return;
@@ -103,8 +118,18 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     'ck.day': async (d) => { D.ck.day = Math.max(0, Math.min(2, D.ck.day + +d)); await show('checkin'); },
     'ck.step': (a) => { const [k, d] = a.split('|'), st = k === 'sleep' ? 0.5 : 1, mx = k === 'sleep' ? 14 : 10; D.ck[k] = Math.max(0, Math.min(mx, Math.round((D.ck[k] + +d * st) * 2) / 2)); redrawSheet(); },
     'pg.day': (w) => { show('pgday', w); }, 'pg.phadd': () => { D.pg.phases.push({ name: 'Phase ' + (D.pg.phases.length + 1), weeks: 4 }); redrawSheet(); }, 'pg.phrm': (i) => { D.pg.phases.splice(+i, 1); redrawSheet(); },
+    'pg.deload': () => { D.pg.deload = { on: !(D.pg.deload && D.pg.deload.on), every: (D.pg.deload && D.pg.deload.every) || 4 }; redrawSheet(); },
+    'pg.diet': () => { D.pg.diet = { on: !(D.pg.diet && D.pg.diet.on) }; redrawSheet(); },
     'pg.exadd': () => { const x = D.pgx; if (!String(x.name).trim()) { toast({ message: 'Type the exercise name first' }); placeToast(); return; } const d = D.pg.days[D.pgDay]; d.exercises.push({ ...x, name: x.name.trim() }); if (!String(d.name).trim()) d.name = D.pgDay + ' workout'; D.pgx = { name: '', sets: x.sets, a: x.a, b: x.b, rest: x.rest }; redrawSheet(); },
     'pg.exrm': (i) => { D.pg.days[D.pgDay].exercises.splice(+i, 1); redrawSheet(); }, 'pg.save': () => m.act.saveProgramme(D.pg).then((r) => { if (r && /saved$/.test(r.msg)) closeSheet(); return done(r); }),
+    assigned: (v) => { closeSheet(); return m.act.useAssigned(v === '1').then(done); }, 'as.who': (u) => { D.as.uid = u; redrawSheet(); }, 'as.rm': (i) => { D.as.exercises.splice(+i, 1); redrawSheet(); },
+    'as.add': () => { const x = D.as.x; if (!String(x.name).trim()) return; D.as.exercises.push({ ...x, name: x.name.trim(), rest: 90 }); D.as.x = { name: '', sets: x.sets, a: x.a, b: x.b }; redrawSheet(); },
+    'as.send': async () => { const a = D.as, c = D.clients.find((q) => q.uid === a.uid); if (!c || !a.exercises.length) { say({ msg: 'Pick a client and add an exercise', noUndo: true }); return; }
+      const r = await assignWorkout({ store: engineStore(), toUid: a.uid, date: a.date, by: who, name: a.name || 'Workout', exercises: a.exercises }); closeSheet(); say({ msg: r.ok ? 'Sent to ' + c.name : 'Could not send. Check the day and exercises', noUndo: true }); },
+    'pick.go': (id) => { closeSheet(); return m.act.swapEx(id).then(done); }, 'lib.go': () => redrawSheet(), 'lib.mu': (x) => { D.lmu = D.lmu === x ? null : x; redrawSheet(); }, 'lib.mine': () => { D.lmine = !D.lmine; redrawSheet(); }, 'lib.open': (id) => show('exinfo', id),
+    'lib.add': (id) => { const x = D.lib.get(id); closeSheet(); return m.act.addExercise({ name: x.name, sets: 3, rmin: 8, rmax: 12, w: '', rest: 90 }).then(done); },
+    media: (v) => m.act.setMedia(v === '1').then(async (r) => { D.media = v === '1'; redrawSheet(); say(r); }),
+    'eq.p': (k) => { D.eq = PRESETS[k].slice(); m.act.setEquipment(D.eq); redrawSheet(); }, 'eq.t': (k) => { D.eq = D.eq.includes(k) ? D.eq.filter((x) => x !== k) : [...D.eq, k]; m.act.setEquipment(D.eq); },
     tg: (l) => show('target', l), 'tg.save': () => { const g = m.state.goals.find((x) => x[4] === D.tg); closeSheet(); return m.act.saveTarget(D.tg, D.tgv != null ? D.tgv : g[3]).then(done); },
     'st.save': () => { const d = D.start.pick || D.start.start; closeSheet(); return m.act.setStart(d).then(done); }, 'st.reset': () => { closeSheet(); return m.act.setStart(null).then(done); },
     'ck.waist': () => { D.ck.showWaist = true; redrawSheet(); }, 'ck.period': () => { D.ck.period = !D.ck.period; redrawSheet(); },
@@ -130,7 +155,9 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-act^="t."]'); if (!t) return; if (t.type === 'checkbox' && t.closest('.sheet')) e.preventDefault();
     const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
-    if (t.tagName === 'A') e.preventDefault(); const f = act[k]; if (!f) return; e.stopPropagation(); Promise.resolve(f(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); });
+    if (t.tagName === 'A') e.preventDefault(); const f = act[k]; if (!f) return; e.stopPropagation();
+    t.classList.add('is-press');   // pressed state paints first; the work starts after it (tap feedback under 100 ms)
+    setTimeout(() => { t.classList.remove('is-press'); Promise.resolve().then(() => f(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); }); }, 0);
   }, true);
   // typed fields
   // drag a grip onto another row to reorder (TRN-076); pointer events, so touch and mouse work the same
@@ -141,8 +168,8 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     const sb = drag.row.closest('.sheet-body'); if (sb) { const b = sb.getBoundingClientRect(); if (e.clientY < b.top + 40) sb.scrollTop -= 14; else if (e.clientY > b.bottom - 40) sb.scrollTop += 14; } document.querySelectorAll('.dragrow.is-over').forEach((x) => x.classList.remove('is-over')); const r = overRow(e); if (r) r.classList.add('is-over'); });
   document.addEventListener('pointerup', (e) => { if (!drag) return; const r = overRow(e), d = drag; drag = null; d.row.classList.remove('is-drag'); document.querySelectorAll('.dragrow.is-over').forEach((x) => x.classList.remove('is-over'));
     if (!r) return; const b = r.getBoundingClientRect(); m.act.move(d.id, r.dataset.id, e.clientY < b.top + b.height / 2).then(done).then(redrawSheet); });
-  function onInput(e) { const t = e.target; if (!t.dataset || !t.dataset.chg) return; const p = t.dataset.chg.split('|'); if (p[0] === 'ck') D.ck[p[1]] = p[1] === 'notes' ? t.value : num(t.value); else if (p[0] === 'add') D.add[p[1]] = t.value; else if (p[0] === 'cd') D.cd[p[1]] = t.value; else if (p[0] === 'cd.s') D.cd.splits[+p[1]][+p[2]] = t.value; else if (p[0] === 'pl') D.pl.w = num(t.value); else if (p[0] === 'pg') D.pg[p[1]] = t.value; else if (p[0] === 'pg.ph') D.pg.phases[+p[1]][p[2]] = t.value; else if (p[0] === 'pg.dn') D.pg.days[D.pgDay].name = t.value; else if (p[0] === 'pg.x') D.pgx[p[1]] = t.value;
-    else if (p[0] === 'tg') D.tgv = t.value; else if (p[0] === 'st') D.start.pick = t.value; }
+  function onInput(e) { const t = e.target; if (!t.dataset || !t.dataset.chg) return; const p = t.dataset.chg.split('|'); if (p[0] === 'ck') D.ck[p[1]] = p[1] === 'notes' ? t.value : num(t.value); else if (p[0] === 'add') D.add[p[1]] = t.value; else if (p[0] === 'cd') D.cd[p[1]] = t.value; else if (p[0] === 'cd.s') D.cd.splits[+p[1]][+p[2]] = t.value; else if (p[0] === 'pl') D.pl.w = num(t.value); else if (p[0] === 'pg') D.pg[p[1]] = t.value; else if (p[0] === 'pg.ph') D.pg.phases[+p[1]][p[2]] = t.value; else if (p[0] === 'pg.dl') D.pg.deload.every = t.value; else if (p[0] === 'pg.dn') D.pg.days[D.pgDay].name = t.value; else if (p[0] === 'pg.x') D.pgx[p[1]] = t.value;
+    else if (p[0] === 'as') D.as[p[1]] = t.value; else if (p[0] === 'as.x') D.as.x[p[1]] = t.value; else if (p[0] === 'lib') D.lq = t.value; else if (p[0] === 'tg') D.tgv = t.value; else if (p[0] === 'st') D.start.pick = t.value; }
   function onChange(e) { const p = e.target.dataset && e.target.dataset.chg && e.target.dataset.chg.split('|'); if (!p) return; if (p[0] === 'pl' || (p[0] === 'cd' && /min|spd|inc/.test(p[1]))) redrawSheet(); }
   document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset || !t.dataset.chg || t.closest('.sheet')) return; const p = t.dataset.chg.split('|'); if (p[0] === 'w' || p[0] === 'r') m.act.field(+p[1], +p[2], p[0], t.value); });   // no redraw: a tap on the tick right after typing must not lose its target
   document.addEventListener('keydown', (e) => { const t = e.target; if (e.key === 'Enter' && t.dataset && /^[wr]\|/.test(t.dataset.chg || '') && !t.closest('.sheet')) { e.preventDefault(); const w = t.closest('.widget'), ins = [...w.querySelectorAll('input[data-chg^="w|"],input[data-chg^="r|"]')], i = ins.indexOf(t); if (ins[i + 1]) ins[i + 1].focus(); else t.blur(); } });

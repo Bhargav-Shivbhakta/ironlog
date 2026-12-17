@@ -20,3 +20,21 @@ test('the engine reads a user-made programme: today, the right exercises, sets i
   await x.model.act.saveProgramme(draft()); const S = x.model.state; assert.equal(S.day, 'Monday'); assert.deepEqual(S.ex.map((e) => e.name), ['Bench press', 'Row']); assert.equal(S.ex[0].sets.length, 3);
   assert.equal(S.planName, 'Upper'); assert.equal((await x.model.programme()).phases.length, 2);
 });
+
+test('a Diet menu per phase: needs calories and protein, goes to Diet with the phase dates', async () => {
+  const { dietProgramme } = await import('./programme.js'); const d = draft(); d.diet = { on: true }; assert.match(validate(d), /Diet menu/);
+  d.phases[0].kcal = 2200; d.phases[0].protein = 140; d.phases[1].kcal = 2000; d.phases[1].protein = 150; assert.equal(validate(d), null);
+  const p = dietProgramme(buildProgramme(d), d.name); assert.deepEqual(p.phases.map((x) => [x.from, x.to, x.kcal]), [['2026-12-14', '2027-01-10', 2200], ['2027-01-11', '2027-01-31', 2000]]); assert.equal(p.link.app, 'training');
+  const x = await createDevTraining({ bus: createBus({ strict: false }), today: () => '2026-12-14', now: () => Date.parse('2026-12-14T09:00:00Z'), seed: false }), got = [];
+  const r = await x.model.act.saveProgramme(d); assert.match(r.msg, /Diet is not available/);
+  const y = await createDevTraining({ bus: createBus({ strict: false }), today: () => '2026-12-14', now: () => Date.parse('2026-12-14T09:00:00Z'), seed: false, dietMenus: { attach: async (p) => { got.push(p); } } }); const r2 = await y.model.act.saveProgramme(d); assert.match(r2.msg, /Diet menu for each phase/); assert.equal(got[0].phases.length, 2);
+  assert.equal(draftFromPlan(buildProgramme(d), '2026-12-14').diet.on, true);
+});
+
+test('deload weeks: the last week of each block, off when the person turns them off, and the engine sees them', async () => {
+  const d = draft(); d.deload = { on: true, every: 3 }; const p = buildProgramme(d);
+  assert.deepEqual(p.deloads.map((x) => [x.start, x.end]), [['2026-12-28', '2027-01-03'], ['2027-01-25', '2027-01-31']]);   // week 3 of 'Build' (4 wk) and week 3 of 'Push' (3 wk)
+  d.deload.on = false; assert.equal(buildProgramme(d).deloads.length, 0); d.deload = { on: true, every: 1 }; assert.match(validate(d), /Deload/);
+  const x = await createDevTraining({ bus: createBus({ strict: false }), today: () => '2026-12-29', now: () => Date.parse('2026-12-29T09:00:00Z'), seed: false }); const d2 = draft(); d2.deload = { on: true, every: 3 }; await x.model.act.saveProgramme(d2);
+  assert.ok((await x.engine.plan('2026-12-29')).deload);
+});

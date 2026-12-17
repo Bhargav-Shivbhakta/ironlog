@@ -136,3 +136,11 @@ test('target edit, start date move and reset, reorder, period plan', async () =>
   const n0 = S().ex[0].sets.length; await x.model.act.saveCheckin({ weight: 78, sleep: 7, energy: 6, knee: 2, hunger: 5, steps: 0, period: true }, 0);
   assert.equal(S().mode, 'period'); assert.equal(S().ex[2].sets.length, x.model.state.ex[2].sets.length); assert.ok(S().periodNote); assert.ok(S().ex[0].sets.length <= n0);
 });
+
+test('swap an exercise for a like-for-like library entry: sets and reps kept, weight carried, old one hidden and kept after reload', async () => {
+  const { openLibrary, PRESETS } = await import('./library.js'); const { readFileSync } = await import('node:fs'); const lib = openLibrary(JSON.parse(readFileSync(new URL('./library/exercises.json', import.meta.url), 'utf8')));
+  const { loadLibrary } = await import('./library.js'); await loadLibrary(async () => JSON.parse(readFileSync(new URL('./library/exercises.json', import.meta.url), 'utf8')));
+  const x = await make(); await x.model.load(); const old = x.model.state.ex[0], alt = lib.alternatives(lib.match(old.name), PRESETS.home)[0];
+  await x.model.act.swapEx(alt.id); const S = x.model.state; assert.equal(S.ex[0].removed, true); assert.equal(S.ex[1].name, alt.name); assert.equal(S.ex[1].sets.length, old.sets.length);
+  await x.model.load(); assert.ok(x.model.state.ex.some((e) => e.name === alt.name && !e.removed)); assert.equal(x.model.state.ex.find((e) => e.id === old.id).removed, true);
+});

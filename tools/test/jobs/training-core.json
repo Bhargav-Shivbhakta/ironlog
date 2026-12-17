@@ -651,6 +651,66 @@
   ]
  },
  {
+  "name": "6 Swap an exercise for a like-for-like one",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "click": ".sheet [data-act^=\"t.pick.go|\"]"
+   },
+   {
+    "expect": "swapped for"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "71 Find an exercise in the library and read how",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|library\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"t.lib.open|\"]"
+   },
+   {
+    "expect": "How to"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "72 See my circle",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|circle\"]"
+   },
+   {
+    "expect": "My circle"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
   "name": "21 Log cardio, filled in from last time",
   "taps": 2,
   "daily": true,

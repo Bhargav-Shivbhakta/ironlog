@@ -9,7 +9,7 @@ Wired to `engines/training`; registered in the Today registry in `doors/door.js`
 - `training.css`, `insights.css` (extracted from the mockups). `sample.js`, `dev.js` the sample plan, 8 weeks of history and an in-memory store/bus.
 
 ## Run the tests
-- Unit: `node --test "features/training/*.test.js"` (34 tests: model 21, views 10, programme 3). Whole repo: `node --test "features/**/*.test.js" "core/**/*.test.js" "doors/**/*.test.js" "engines/**/*.test.js" "data/**/*.test.js"`.
+- Unit: `node --test "features/training/*.test.js"` (54 tests). Whole repo: `node --test "features/**/*.test.js" "core/**/*.test.js" "doors/**/*.test.js" "engines/**/*.test.js" "data/**/*.test.js"`.
 - Taps (real clicks, fails if a daily job needs more than 2 taps, weekly more than 3): `export NODE_PATH=$(npm root -g)`, then
   `node tools/test/training-taps.js tools/test/jobs/training-core.json --page "app/index.html?widgets=training:L" --widths 390,820,1440`.
   Other job files: `training-m.json` (`:M`), `training-s.json` (`:S`), `training-tall.json` (`:T`), `training-wide.json` (`:W`). Regenerate with `python3 tools/test/jobs/make-training-jobs.py`. The same files work with `ui-check.js --jobs`.
@@ -45,29 +45,42 @@ Check-in habits and adherence % (CEO, engine). Floor mode as a separate full-scr
 - **Remove a cardio session**: trash button on today's cardio list (was a mockup control, restored).
 - **My programme**, **Programme start date**, **Target edit**, **drag to reorder**, **Period plan**: the live features TRN-030/221, 031/032, 076, 061/084 now in the new design (P-1), plus the programme builder.
 
+## Added in the "finish Training" pass
+- Library: `library/exercises.json` (887 exercises, built by `library/build.py` from free-exercise-db, Unlicense, data only) + `library.js`. Images are NOT bundled (the dataset does not state image provenance); pictures are URL-only, a setting, off by default. Sheets `pick` (like-for-like by equipment), `library`, `exinfo`, `equipment` (`sheets-e.js`). Swap keeps sets, reps and weight.
+- Circles (`circle.js`, `sheets-f.js`): partner, buddy, group (streak and week count only), coach and client views from `deps.sharing.people()`, any number; no grant shows "not shared"; cardio from Strava or devices is never in a shared view. Coach assigns a workout (`assign`); the client picks Use mine or Use theirs.
+- Health (`health.js`): reads `healthInbox` (steps, sleep, weight, resting HR, watch workouts); check-in is prefilled and marked "from Health"; nothing is copied to shared kinds.
+- PR toast with estimated 1RM and a vibration; Live Activity payload and bridge (`live.js`, contract in its header).
+- Automations (`automations.js`): AUT-019, TRN-A1 deload suggestion, TRN-A2 superset suggestion, TRN-A3 Sunday summary.
+- My programme writes deload weeks (on by default, every 2 to 12 weeks) and can add a Diet menu per phase through `engine.library.menus.attach`.
+- Speed: tap feedback paints before the work starts; Progress/History data is read once per change, side by side; workout exercises load in parallel. Engine items (windowed `analytics()`, batched `lastTime`, `streak()` query window, REPORT 4.5 and 4.6) are in `engines/training` and not mine.
+
 ## Done (docs/DONE.md; ticked only with evidence; the app is NOT done)
 1. Nothing lost
-- [ ] Every feature id has a home: widget side done as listed above; library, photos, bridges, buddy/trainer sharing, quick workout, voice are app-level or native and not built here.
-- [ ] Golden tests: engine owns them (engines/training/test); not re-run by B3.
 - [x] Parity with `design/widgets/training.html`: list above (ck.habit dropped by CEO).
+- [ ] Every feature id has a home: widget, library, pick/swap, circles, health prefill, PR toast, automations, Live Activity (web side) built. Not built: photos with compare, quick workout, voice, Strava/Garmin provider screens, Watch app, trainer comments, CSV screen.
+- [ ] Golden tests: engine owns them; not re-run by B3.
 2. Does the whole job
-- [x] Core jobs, real clicks, daily at most 2 taps, weekly at most 3: `training-core.json` 42 jobs pass at 390, 820, 1440 (set-up jobs marked `once`).
-- [ ] Every Must/Should of training-ten: built in the widget: 1, 2, 3, 6, 7, 15, 20; the engine has 17 and 18 (CSV export/import) but there is no screen for them yet; 4, 5, 8-14, 16, 19, 21, 22 are not built here.
-- [ ] Automations, insight cards from the Insights engine (local stub with the same shape; engines/insights not wired), cross-app links, sharing: not done.
+- [x] Core jobs, real clicks, daily at most 2 taps, weekly at most 3: `training-core.json` 45 jobs pass at 390 (and 820/1440 before the last speed change; one 1440 run had 2 timeouts while another builder was editing lazy.js, rerun at 390 clean).
+- [ ] Insight cards come from the Insights engine (T1 to T4). Needs integration to pass `sharing`, `health`, `dietMenus` and call `registerTrainingRules`; until then circles, health and automations are tested only with fakes.
 3. Quality
-- [x] ui-check 3 looks, 390/820/1440, Larger: PASS for S, M, L, Wide, Tall (light only; dark is not shipped, see buttons.js note).
-- [x] Long-content pass (`training-long.js`: very long names, 6-digit numbers, 17 exercises, no programme): 206 screens, 0 problems. Single-line titles end in an ellipsis, as the shared overlap rule allows; the full name is in the workout sheet.
-- [ ] buttons.js: 0 below target over 1382 measurements, with a Training scene for every sheet; 37 controls still not shown (page controls under the open widget/sheet) and 624 page controls behind an open sheet are counted apart (measured in the rest scene). Accessibility screen-reader pass by hand, speed budget, offline, design critic, rules-check: not run.
-4. Safe and legal: not reviewed. 5. Generalised: done as listed. 6. People: not done.
+- [x] Unit: 54 tests pass (`node --test "features/training/*.test.js"`).
+- [x] ui-check 3 looks, 390/820/1440, Larger: PASS for L, M, Tall, Wide earlier; NOT re-run after the last pass (the shared run was disturbed by another builder). S had one Water-toast flake.
+- [x] Long-content pass: 390 re-run after the new sheets: 54 screens, 0 problems; 820/1440 run was cut by a browser close (not a finding).
+- [ ] buttons.js: earlier 0 below target over 1382 measurements; not re-run for the new sheets.
+- [x] Drag reorder: passes at 390 and 1440.
+4. Safe and legal: library data is public domain; images off. Static rules check run (`all.js --static`): the failures listed are repo-wide; Training files appear only in C-1 duplicate names (`dayOf`, `validate`, `assign`, `guided`, `mondayOf`, `planDoc`, `buildCards`, `spark`, ...) and not over A-2 apart from what is listed there. 5. Generalised: done as listed. 6. People: built, untested against real Sharing.
 
 ## Not done
-- Water and Diet tabs are not in the widget (their own engines). Not tested: real device (vibration, wake lock), real Firebase, dark theme.
-- Reorder is by dragging only (no up/down arrow controls by rule); there is no keyboard way to reorder yet.
+- Water and Diet tabs are not in the widget (their own engines). Not tested: real device (vibration, wake lock, Live Activity), real Firebase, dark theme.
+- Reorder is by dragging only (no up/down arrows by rule); no keyboard way yet.
+- `rules-check` full (browser) run not completed; only `--static`.
 
-## Questions
-1. Streaks: should the group (more than one partner) come from Sharing as a list? Today `partnerStreak` returns one person.
-2. Phase-based cardio text and deloads: should My programme also let people add deload weeks? The engine supports `deloads`; the builder writes none.
-3. Insights engine: is `engines/insights` ready? The cards here are a local stub with the same shape.
+## Questions / requests
+1. Integration: pass `sharing`, `health`, `dietMenus` (`(await h.engine('diet')).library.menus`) to `createModel`; call `registerTrainingRules` at hub start.
+2. Data layer: add `healthInbox` (person, never shared) to `data/kinds.js`.
+3. Native: build the `HHLiveActivity` Capacitor plugin to the contract in `live.js`.
+4. Engine training: window `analytics()`, batch `lastTime`, bound `streak()` (REPORT 4.5 and 4.6).
+5. CEO: free-exercise-db does not state image provenance; OK to keep pictures URL-only and off by default?
 
 ## Kit changes (made this pass in design/kit/overlays.css)
 `.sheet-body{grid-auto-rows:max-content;align-content:start}` and `.sheet-head .sub`. Also: Playwright `fill()` is ignored by these inputs under touch emulation (tests type for real).

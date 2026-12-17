@@ -177,3 +177,8 @@
 [data-app="training"] [data-act^="t.rpe"]{min-width:44px}
 .widget .wl .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .exrow,.widget .wl,.widget .setrow,.widget .rest{flex:none}
+[data-app="training"] .exfig{display:flex;gap:8px;overflow-x:auto}
+[data-app="training"] .exfig img{flex:none;width:160px;height:160px;object-fit:cover;border-radius:var(--radius-md);background:var(--color-fill)}
+[data-app="training"] .how{font-size:var(--type-subhead-size);line-height:1.45;overflow-wrap:anywhere}
+[data-app="training"] .fh{font-weight:500;color:var(--color-ink-2)}
+.widget .is-press,.sheet .is-press{filter:brightness(.92);transform:scale(.98)}
