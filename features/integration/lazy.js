@@ -31,7 +31,7 @@ export const LOADERS = {
     return registerGrocery({ registry, today: h.today, model, cook, look: c.look });
   },
   async budget(h, registry, c) { const { registerBudget } = await import('../budget/register.js'); const t = await h.adapter('todo'); return registerBudget({ registry, bus: h.bus, today: h.today, engine: await h.engine('budget'), members: () => h.people().map((id) => ({ uid: id, displayName: h.nameOf(id) })), call: c.call, addTask: (x) => t.add(x), look: c.look }); },
-  async chores(h, registry, c) { const { registerChores } = await import('../chores/register.js'); const g = h.shims.chores().grocery; return registerChores({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('chores'), who: h.me, people: h.people, nameOf: h.nameOf, grocery: g, schedule: { freeSlots: h.shims.chores().freeSlots }, look: c.look }); },
+  async chores(h, registry, c) { const { registerChores } = await import('../chores/register.js'); const g = h.shims.chores().grocery; return registerChores({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('chores'), who: h.me, people: h.people, nameOf: h.nameOf, grocery: g, schedule: { freeSlots: h.shims.chores().freeSlots }, router: c.router, look: c.look }); },
   async todo(h, registry, c) { const { registerTodo } = await import('../todo/register.js'); return registerTodo({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('todo'), store: h.store, sources: undefined, call: c.call, look: c.look }); },
   async calendar(h, registry, c) { const { registerCalendar } = await import('../calendar/register.js'); return registerCalendar({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('calendar'), call: c.call, onOpen: () => {} }); },
   async skin(h, registry, c) { const { registerSkin } = await import('../skin/register.js'); return registerSkin({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('skin'), look: c.look }); },
@@ -44,6 +44,11 @@ export const LOADERS = {
 export function createLazyRegistry(h, ctx = {}) {
   const base = createRegistry(), handles = new Map(), real = new Map(), loading = new Map(), loaders = ctx.loaders || LOADERS, c = { who: () => 'You', ...ctx };
   const capture = { register(d) { real.set(d.type, { ...d, sizes: d.sizes || (base.get(d.type) || {}).sizes }); }, get: (t) => real.get(t) || base.get(t), list: () => base.list(), supports: (t, s) => base.supports(t, s) };
+  const peeks = ctx.peeks || {}, peekDefs = new Map(), peeking = new Map(), afterIdle = ctx.idle || ((f) => setTimeout(f, 1500));
+  const peeked = async (app, type) => {
+    if (!peeking.has(app)) peeking.set(app, Promise.resolve(h).then((hh) => peeks[app](hh, { register: (d) => peekDefs.set(d.type, d) }, c)).catch(() => {}));
+    await peeking.get(app); return peekDefs.get(type);
+  };
   const ensure = (app) => {
     if (!loading.has(app)) {
       for (const f of CSS[app] || []) c.link && c.link(`features/${app}/${f}.css`);
@@ -54,7 +59,10 @@ export function createLazyRegistry(h, ctx = {}) {
   for (const [type, [title, app, icon, line]] of Object.entries(KINDS)) {
     const owner = APP_OF[type];
     if (!owner) { base.register({ type, app, title, icon, placeholder: true, load: async (s) => stand(line)(s) }); continue; }
-    base.register({ type, app, title, icon, lazy: true, async load(size) { await ensure(owner); const d = real.get(type); if (!d) throw new Error(`${owner} did not register ${type}`); return d.load(size); } });
+    base.register({ type, app, title, icon, lazy: true, async load(size) {
+      // peek: an app that ships a small view + read model (ctx.peeks[app]) draws its first screen from that; its engine, sheets and automations load on idle (or the first tap, which calls ensure)
+      if (peeks[owner] && !handles.has(owner)) { const d = await peeked(owner, type); if (d) { afterIdle(() => ensure(owner).then(() => c.upgraded && c.upgraded(owner))); return d.load(size); } }
+      await ensure(owner); const d = real.get(type); if (!d) throw new Error(`${owner} did not register ${type}`); return d.load(size); } });
   }
   // the shell router tells every opened app that has a `route` (Diet's pages) where we are now
   const routed = (r) => Promise.all([...handles.values()].map((x) => { const w = (x && x.widget) || x; return w && typeof w.route === 'function' ? Promise.resolve(w.route(r)).catch(() => {}) : null; }));

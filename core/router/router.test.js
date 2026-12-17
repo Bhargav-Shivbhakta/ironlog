@@ -47,3 +47,8 @@ test('every route has a door and a title; the nine apps and Today are doors', ()
   for (const [k, v] of Object.entries(ROUTES)) assert.ok(v.door && v.title, k);
   assert.deepEqual([...new Set(Object.values(ROUTES).map((v) => v.door))].sort(), ['budget', 'chores', 'diet', 'grocery', 'pledge', 'schedule', 'skin', 'today', 'todo', 'training']);
 });
+
+test('every Chores page is a route of the chores door, same names as the app', async () => {
+  const { ROUTES } = await import('./routes.js'), { PAGE_ROUTES } = await import('../../features/chores/pages.js');
+  for (const [k, v] of Object.entries(PAGE_ROUTES)) assert.deepEqual(ROUTES[k], v, k);
+});

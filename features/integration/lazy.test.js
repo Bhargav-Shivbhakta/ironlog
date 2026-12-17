@@ -24,3 +24,12 @@ test('a loader that fails can be tried again, and a kind its app does not regist
   await assert.rejects(r.load('water', 'S'), /offline/); await assert.rejects(r.load('water', 'S'), /did not register water/); assert.equal(n, 2);
 });
 test('every app that has kinds has a loader and CSS list', () => { for (const app of new Set(Object.values(APP_OF))) assert.equal(typeof LOADERS[app], 'function', app); });
+test('an app with a peek draws from its small view first; the full app loads on idle and the shell is told', async () => {
+  const seen = [], idle = []; let upgraded = null;
+  const loaders = { water: async (h, reg) => { seen.push('full'); reg.register({ type: 'water', app: 'water', title: 'w', icon: 'x', load: async () => ({ body: 'full' }) }); } };
+  const peeks = { water: async (h, reg) => { seen.push('peek'); reg.register({ type: 'water', load: async () => ({ body: 'peek' }) }); } };
+  const r = createLazyRegistry({}, { loaders, peeks, idle: (f) => idle.push(f), upgraded: (a) => { upgraded = a; } });
+  assert.deepEqual(await r.load('water', 'S'), { body: 'peek' }); assert.deepEqual(seen, ['peek']);
+  await idle[0](); assert.deepEqual(seen, ['peek', 'full']); assert.equal(upgraded, 'water');
+  assert.deepEqual(await r.load('water', 'S'), { body: 'full' });
+});

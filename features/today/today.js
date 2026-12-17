@@ -27,10 +27,13 @@ export function createToday(deps) {
   function watchRest(root, rest, opts, gen) {
     if (io) io.disconnect(); io = null; if (!rest.length) return;
     const byId = new Map(rest.map((it) => [it.id, it]));
-    const go = (it) => fillBodies(root, [it], opts);
+    const done = new Set(), go = (it) => { if (done.has(it.id)) return Promise.resolve(); done.add(it.id); io && io.unobserve(root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`) || document.body); return fillBodies(root, [it], opts); };
     if (typeof IntersectionObserver !== 'function') { rest.forEach(go); return; }
     io = new IntersectionObserver((es) => { for (const e of es) { if (!e.isIntersecting) continue; const it = byId.get(e.target.dataset.id); io && io.unobserve(e.target); if (it && gen === fillGen) go(it); } }, { root: null, rootMargin: '100% 60% 100% 60%' });
     for (const it of rest) { const el = root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`); if (el) io.observe(el); }
+    // the page after this one fills when the phone is idle, one widget at a time: a swipe finds it drawn (its app code is already loaded), the pages beyond wait for the swipe
+    const next = rest.filter((it) => { const el = root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`), pg = el && el.closest('.tpage'); return pg && +pg.dataset.pg === S.page + 1; });
+    idle(async () => { for (const it of next) { if (gen !== fillGen) return; await go(it); await yieldToMain(); } }).catch(() => {});
   }
   async function fillStack(root, c, current) {
     const list = SUGGESTED[c.band], type = list[((c.stackIdx % list.length) + list.length) % list.length];
@@ -133,6 +136,7 @@ export function createToday(deps) {
       // one screen), not when the phone is idle: a first visit does not download every app's code.
       const inView = (it) => { const el = root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`); if (!el) return true; const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth; };
       const first = all.filter(inView), rest = all.filter((it) => !first.includes(it)), opts = { registry, owned, edit: S.edit, current };
+      const tp = root.querySelector('.tpages'); if (tp) tp.classList.toggle('tp-dealt', !S.edit);   // off-screen pages skip style/layout until swiped to (not while editing: drags measure them)
       const stack = fillStack(root, c, current), now = fillBodies(root, first, opts);
       watchRest(root, rest, opts, gen);
       Promise.all([now, stack]).then(() => { if (current()) root.setAttribute('data-ready', '1'); });       // "ready": every widget in view has its body; the others fill when scrolled into view

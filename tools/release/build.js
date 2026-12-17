@@ -12,7 +12,7 @@
      dist/app/sw.js                                 the service worker with PRECACHE = every shell file (names carry the hash, so VERSION = hash of the list).
      dist/manifest.json                             source path -> dist path, sizes (raw / gzip).
    Files that find a neighbour with new URL('./x', import.meta.url) (app CSS, exercises.json) get a copy next to the chunks (dist/assets/). */
-const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), { purge, splitLooks, makeUsed } = require('./css.js');
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), { purge, splitLooks, makeUsed } = require('./css.js'), budget = require('./budget.js');
 const ROOT = path.resolve(__dirname, '../..'), argv = process.argv.slice(2), arg = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv[i + 1]; };
 const OUT = path.resolve(ROOT, arg('out', 'dist')), MIN = !argv.includes('--no-minify'), LENIENT = argv.includes('--lenient');   // --lenient: a missing import becomes an empty module with a warning (a measuring build while someone else is mid-edit); never for release
 function loadEsbuild() { for (const p of ['esbuild', '/opt/npm-tools/node_modules/esbuild', path.join(ROOT, 'node_modules/esbuild'), ...(process.env.NODE_PATH || '').split(path.delimiter).filter(Boolean).map((d) => path.join(d, 'esbuild'))]) { try { return require(p); } catch {} }
@@ -80,6 +80,12 @@ const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { rec
   let sw = fs.readFileSync(path.join(ROOT, 'app/sw.js'), 'utf8');
   if (!/const PRECACHE = null;/.test(sw) || !/const VERSION = '[^']*';/.test(sw)) throw new Error('app/sw.js lacks the PRECACHE / VERSION lines the build replaces');
   put('app/sw.js', sw.replace(/const PRECACHE = null;/, `const PRECACHE = ${JSON.stringify(shell)};`).replace(/const VERSION = '[^']*';/, `const VERSION = '${version}';`));
+  // 5b. per-widget first-paint budget (tools/release/budget.js, widget-budget.json): fails the build when an app exceeds the budget or its recorded debt
+  const lazyMod = await import(require('url').pathToFileURL(path.join(ROOT, 'features/integration/lazy.js')).href), specFile = path.join(ROOT, 'tools/release/widget-budget.json');
+  const spec = fs.existsSync(specFile) ? JSON.parse(fs.readFileSync(specFile, 'utf8')) : { budgetKB: 8, debt: {} };
+  const rows = budget.measure({ root: ROOT, outs, outDir: OUT, shell: new Set([...eager, ...hubSet]), assets, appOf: lazyMod.APP_OF, css: lazyMod.CSS });
+  if (argv.includes('--write-budget')) { spec.debt = Object.fromEntries(rows.filter((r) => r.total > (spec.budgetKB || 8) * 1024).map((r) => [r.app, Math.ceil(r.total / 102.4) / 10])); fs.writeFileSync(specFile, JSON.stringify(spec, null, 2) + '\n'); }
+  const verdict = budget.check(rows, spec); var budgetFail = verdict.fail.length > 0; console.log(budget.report(rows, verdict)); put('widget-budget.json', JSON.stringify(rows, null, 1));
   // 6. manifest and report
   const files = walk(OUT).filter((f) => !f.endsWith('manifest.json')).map((f) => ({ f: path.relative(OUT, f).split(path.sep).join('/'), raw: fs.statSync(f).size, gz: gz(fs.readFileSync(f)) }));
   put('manifest.json', JSON.stringify({ version, entry, eager: [...eager], hub: [...hubSet], today: [...todaySet], assets, shell, files }, null, 1));
@@ -87,4 +93,5 @@ const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { rec
   const first = pick([...eager, ...hubSet, assets['design/kit/index.css'], assets['features/today/today.css'], ...(assets['look:precision'] ? [assets['look:precision']] : []), assets['design/kit/icons.svg']]);
   console.log(`dist: ${files.length} files, ${(sum(files, 'raw') / 1024).toFixed(0)} KB raw / ${(sum(files, 'gz') / 1024).toFixed(0)} KB gzip; version ${version}`);
   console.log(`shell (a door's JS ${eager.size + hubSet.size} files + kit CSS + Today CSS + icons; Today's code, ${todaySet.size} files, loads on the Today door): ${(sum(first, 'raw') / 1024).toFixed(0)} KB raw / ${(sum(first, 'gz') / 1024).toFixed(0)} KB gzip, ${first.length} files + the page`);
+  if (budgetFail && !argv.includes('--no-budget')) { console.error('\nBuild failed: a widget is over its first-paint budget (see the list above). Fix it, or record the debt with --write-budget (debts only go down).'); process.exit(1); }
 })().catch((e) => { console.error(e.message || e); process.exit(1); });
