@@ -3,6 +3,8 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 // opt: {root, page, viewport, touch, wait, look}. Returns {b, p, errs}.
 module.exports=async function(opt){const root=opt.root||require('path').resolve(__dirname,'../..');const b=await chromium.launch();const ctx=await b.newContext({viewport:opt.viewport||{width:1440,height:900},deviceScaleFactor:1,hasTouch:!!opt.touch,isMobile:!!opt.touch});
 const stub=fs.readFileSync(__dirname+'/fbstub.js','utf8');
+// opt.init(arg) runs in every page before its scripts (e.g. set window.__fsData / __fsOffline / localStorage); opt.initArg is passed to it.
+if(opt.init)await ctx.addInitScript(opt.init,opt.initArg);
 await ctx.route('**/*',async r=>{const u=new URL(r.request().url());
  if(/gstatic\.com\/firebasejs/.test(u.href))return r.fulfill({status:200,contentType:'application/javascript',body:/app-compat/.test(u.href)?stub:''});
  if(/lucide/.test(u.href))return r.fulfill({status:200,contentType:'application/javascript',body:'window.lucide={createIcons(){},icons:{}};'});
@@ -14,4 +16,4 @@ const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.messag
 const look=opt.look||process.env.LOOK;if(look){if(await p.$('#c-look'))await p.click('#c-look [data-v='+look+']');else await p.evaluate(l=>document.documentElement.setAttribute('data-look',l),look);await p.waitForTimeout(400)}
 // TODAY=scroll|pages: the Today mockup's phone/tablet layout (pages is the default)
 const td=opt.today||process.env.TODAY;if(td&&await p.$('#c-pages')){await p.click('#c-pages [data-v='+td+']');await p.waitForTimeout(300)}
-return {b,p,errs}}
+return {b,p,errs,ctx}}

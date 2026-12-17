@@ -7,7 +7,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="../assets/firebase-config.js"></script>
-<script src="../assets/bhargav-plan.js"></script>
+<script src="../assets/day-blocks.js?v=1"></script>
+<script src="../assets/plan-engine.js?v=1"></script>
+<script src="../assets/plan-loader.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -663,10 +665,12 @@ function submitForm(){
   toast(i>=0?'Saved':'Pledge made');
 }
 
+/* the plan may arrive after Pledge has drawn (or never): redraw the weight line and the plan-based pledges when it does */
+window.addEventListener('plan-ready',()=>{const redo=n=>{try{if(!user||$('app').style.visibility!=='visible')return;if(syncing&&n<20)return void setTimeout(()=>redo(n+1),400);render();syncLinked().then(render)}catch(e){}};redo(0)});
 auth.onAuthStateChanged(async u=>{
   if(!u){if(window.self!==window.top)return;location.href='../index.html';return}
   user=u;
-  try{await load();paintWho();render();$('app').style.visibility='visible';$('load').style.display='none';$('sync').textContent='';syncLinked().then(render)}
+  try{await load();if(window.HubPlan)await HubPlan.settled(2000);paintWho();render();$('app').style.visibility='visible';$('load').style.display='none';$('sync').textContent='';syncLinked().then(render)}
   catch(e){$('loadText').textContent='Could not open Pledge: '+e.message}
 });
 window.quick=quick;window.pickPhoto=pickPhoto;window.clearPhoto=clearPhoto;window.setProfile=setProfile;window.openForm=openForm;window.closeForm=closeForm;window.setKind=setKind;window.pickSrc=pickSrc;window.pickBlock=pickBlock;window.pickChore=pickChore;window.toggleDay=toggleDay;window.submitForm=submitForm;window.tick=tick;window.claim=claim;window.restart=restart;window.remove=remove;

@@ -28,7 +28,8 @@ if(typeof Chart==='undefined'){ window.Chart=function(){ this.destroy=function()
 <script src="../assets/motion.js" defer></script>
 <script src="../assets/waterpantry.js"></script>
 <script src="../assets/fscache.js"></script>
-<script src="../assets/bhargav-plan.js"></script>
+<script src="../assets/plan-engine.js?v=1"></script>
+<script src="../assets/plan-loader.js?v=1"></script>
 <style>
   /* Hub design tokens — identical to assets/app.css / schedule.html's
      :root, so Gym reads as part of the same suite. Anusha's profile gets
@@ -1535,7 +1536,7 @@ let currentLiftDay = null;
    Dates before 26 Oct 2026 keep the original plan exactly as it was (p.workouts / p.weekSchedule below);
    planAt(date) hands every plan-reading screen the right version for the date it is showing.
 ===================================================================== */
-(function applyBhargavPlan(){
+function applyBhargavPlan(){
   const BP = window.BHARGAV_PLAN, p = PROFILES.bhargav;
   if(!BP || !p) return;
   p.fixedPlan = true;
@@ -1573,7 +1574,8 @@ let currentLiftDay = null;
     if(h.key==='cardio'){ h.name = ph0.cardio+' cardio'; h.sub = 'After lifting'; }
     ['breakfast','lunch','snack','dinner'].forEach(function(k){ if(h.key===k) h.sub = 'Per Phase '+ph0.n+' plan'; });
   });
-})();
+}
+applyBhargavPlan();
 function todayStrEarly(){ const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 /* The plan a date follows: Bhargav from 26 Oct 2026 uses the phase plan, everything else the profile's own plan. */
 const _planCache = {};
@@ -1604,7 +1606,7 @@ function mergedWorkouts(){
    keeps repeated edits accurate instead of compounding errors.
 ===================================================================== */
 const ORIGINAL_PROGRAM = {};
-Object.keys(PROFILES).forEach(function(id){
+function snapshotOriginalProgram(id){
   const prof = PROFILES[id];
   ORIGINAL_PROGRAM[id] = {
     program: JSON.parse(JSON.stringify(prof.program)),
@@ -1612,6 +1614,16 @@ Object.keys(PROFILES).forEach(function(id){
     heroText: prof.heroText, heroEyebrow: prof.heroEyebrow || null,
     tagline: prof.tagline, brandB2: prof.brand.b2
   };
+}
+Object.keys(PROFILES).forEach(snapshotOriginalProgram);
+/* The plan comes from Firestore after sign-in and may arrive after this page has drawn (or never, for other people).
+   When it lands, apply it to the Bhargav profile and, if that profile is open, redraw the whole app. */
+window.addEventListener('plan-ready', function(){
+  try{
+    if(!window.BHARGAV_PLAN) return;
+    applyBhargavPlan(); snapshotOriginalProgram('bhargav');
+    if(typeof activeProfile !== 'undefined' && activeProfile && activeProfile.id==='bhargav' && currentUser) enterProfile('bhargav');
+  }catch(e){ console.warn('plan-ready', e); }
 });
 function addDaysStr(dateStr, n){
   const d = new Date(dateStr+'T00:00:00');
@@ -1735,7 +1747,10 @@ if(firebaseReady){
     if(!hubProfileId){
       try{ const last = localStorage.getItem(HUB_PROFILE_KEY); hubProfileId = last==='Bhargav' ? 'bhargav' : last==='Anusha' ? 'anusha' : null; }catch(e){}
     }
-    if(hubProfileId && PROFILES[hubProfileId]){ enterProfile(hubProfileId); }
+    if(hubProfileId && PROFILES[hubProfileId]){
+      const go = function(){ if(currentUser===user) enterProfile(hubProfileId); };
+      if(hubProfileId==='bhargav' && window.HubPlan) HubPlan.settled(2500).then(go); else go();
+    }
     else{ showProfilePicker(); }
   });
 } else {

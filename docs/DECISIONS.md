@@ -156,3 +156,12 @@ Newest first. Each entry gives the decision, why, and where it lives in the code
 - **Bhargav's diet phase is not auto-applied** (2026-10-26): phase menus are applied by hand.
 - **Food deletion checks dependencies** (2026-10-26): an ingredient used by a recipe can't be deleted silently.
 - **Schedule is the hub of the day** (September): chores, meals, skin steps, tasks and alarms can all attach to Schedule blocks.
+
+## 2026-12-17 · The owner's plan moves out of the public repo into Firestore (CEO)
+
+- The phased plan (targets, menus, workouts) was a public file, `assets/bhargav-plan.js`. It is now data at
+  `users/{uid}/apps/hub/data/plan` (see [PLAN-DATA.md](PLAN-DATA.md)); the repo holds only generic logic
+  (`assets/plan-engine.js`) and the loader (`assets/plan-loader.js`).
+- Release 1 seeds the document once from the old file (now a seed-only data blob); Release 2 deletes the file and the seed path.
+- Pages must work with no plan (other profiles, offline first start) and redraw on the `plan-ready` event.
+- Not solved by this: the data stays in git history, and one shared login means the rules cannot hide the document from the second person.

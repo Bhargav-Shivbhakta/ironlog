@@ -18,7 +18,8 @@
 <script src="../assets/firebase-config.js"></script>
 <script src="../assets/theme.js"></script>
 <script src="../assets/fscache.js"></script>
-<script src="../assets/bhargav-plan.js"></script>
+<script src="../assets/plan-engine.js?v=1"></script>
+<script src="../assets/plan-loader.js?v=1"></script>
 <link rel="stylesheet" href="../assets/motion.css">
 <script src="../assets/motion.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1437,6 +1438,8 @@ async function saveAmounts(){
     }
   }
 
+  /* the plan may arrive after Diet has drawn (or never): redraw the Phase menu card when it does */
+  window.addEventListener('plan-ready',function(){try{if(cloudReady&&state&&state.activeProfile)renderPhaseMenuCard()}catch(e){}});
   auth.onAuthStateChanged(async function(user){
     if(!user){if(window.self!==window.top)return;window.location.href='../index.html?open=apps/diet.html';return;}
     appUser=user;gateText.textContent='Loading your saved Nourish plan…';
@@ -1453,6 +1456,7 @@ async function saveAmounts(){
       ensurePantry();
       if(typeof ensurePurchases==='function')ensurePurchases();
       linkBuiltInGroceryProducts();
+      if(window.HubPlan)await HubPlan.settled(2000);
       const requested=(new URLSearchParams(location.search).get('profile')||'').toLowerCase();
       if(requested==='bhargav'||requested==='anusha')state.activeProfile=requested;
       // Always open on today's real local date, not whatever date was last

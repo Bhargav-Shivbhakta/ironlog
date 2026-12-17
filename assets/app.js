@@ -5611,6 +5611,14 @@ $('profile-switch').addEventListener('click',chooseProfile);$('mobile-profile').
 $('auth-form').addEventListener('submit',async e=>{e.preventDefault();$('auth-error').textContent='';$('auth-submit').disabled=true;try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword($('auth-email').value.trim(),$('auth-password').value)}catch(err){$('auth-error').textContent=(err.message||'Sign in failed').replace('Firebase: ','')}finally{$('auth-submit').disabled=false}});
 
 auth.onAuthStateChanged(user=>{state.user=user;if(!user){setGate('auth');return}const saved=localStorage.getItem(PROFILE_KEY);if(saved==='Bhargav'||saved==='Anusha'){if(hubOpenNext(saved))return;setProfile(saved);loadDashboard().then(linksStart,linksStart)}else setGate('profile')});
+/* The owner's plan arrives from Firestore after sign-in (assets/plan-loader.js). It may come late or never (other people,
+   offline first start); the Hub works without it, and redraws what reads it when it lands. */
+window.addEventListener('plan-ready',()=>{try{
+  if(!state.user||!state.profile)return;
+  insightsLoadedAt=0;renderDashboard();
+  const act=document.querySelector('[data-page].active');
+  if(act&&act.dataset.page==='insights')renderInsightsPage().catch(()=>{});
+}catch(e){}});
 lucide.createIcons();
 
 /* ---- Install as an app (PWA) ---- */
