@@ -1,0 +1,31 @@
+# CEO requests, 2026-12-17
+
+Recorded from the CEO's messages. These are requirements, not ideas to weigh. Each one needs a home (widget, sheet or app screen), and any layout change gets a mockup before it is built.
+
+## Health and device data (decided: add to plan)
+- Apple Health and Watch data through an Apple Shortcuts bridge: a ready-made shortcut, added once, run daily, sending steps, sleep, weight and workouts to our server. Build a test shortcut and prove it on a real iPhone before we promise it.
+- Cloud sign-in for Garmin, Fitbit, Oura, Withings, Polar and Strava, where their programmes allow it.
+- A native iPhone app (widgets, live Health sync, reliable alarms) comes later. Build the core so it can be wrapped.
+
+## App Store readiness
+- List everything a legitimate App Store app needs (store rules, privacy, account deletion, health data, payments, legal), and what must be built now so the later iPhone app passes review.
+
+## Sharing inside one app
+- Sharing can be limited to one app. Examples for Training: work out with a gym buddy; a group of up to about 5 people; assign a trainer who can see and set workouts.
+- Apply the same idea to every app where it makes sense, on top of the household sharing levels.
+
+## Training
+- Exercise library and equipment library, with photos or demos and how-to steps, and a way to pick and swap exercises.
+
+## Diet
+- Onboarding asks weight, goal weight and the rest needed to calculate targets.
+- Make a diet from what is at home (pantry) and from what the person can afford: a budget slider such as "$50 a day".
+- Plans consider what they like to eat, their cuisine and culture, and where they live (foods and prices available locally).
+- AI builds and adjusts the plan.
+- CEO's verdict on today's Diet: "nothing is there".
+
+## Calendar
+- The CEO has a calendar app he prefers and will send its feature list. Rate Calendar against it when it arrives.
+
+## Every app
+- For each app: what is missing, and what we do differently from the market. Be honest.
