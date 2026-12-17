@@ -13,8 +13,13 @@ for f in files:
         sym.setdefault(i, s)
 # icons the component spec names that no mockup draws yet (Lucide 0.460.0, ISC)
 sym.setdefault('i-circle-alert', '<symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>')
+# food and diet icons from Tabler Icons (MIT), kept in design/kit/icons-tabler.svg; the Lucide ids win on a clash
+tab = pathlib.Path('design/kit/icons-tabler.svg').read_text()
+for m in re.finditer(r'<symbol id="(i-[a-z0-9-]+)".*?</symbol>', tab, re.S):
+    sym.setdefault(m.group(1), m.group(0))
 out = ['<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">',
-       '<!-- Icons: Lucide 0.460.0 (https://lucide.dev), ISC License. Copyright (c) Lucide Contributors 2022; portions (c) Cole Bemis 2013-2022 (Feather, MIT). Union of the symbols in the approved mockups; tools/design/build_sprite.py. -->', '<defs>']
+       '<!-- Icons: Lucide 0.460.0 (https://lucide.dev), ISC License. Copyright (c) Lucide Contributors 2022; portions (c) Cole Bemis 2013-2022 (Feather, MIT). Union of the symbols in the approved mockups; tools/design/build_sprite.py. -->',
+       '<!-- Food and diet icons: Tabler Icons 3.59.0 (https://tabler.io/icons), MIT License, Copyright (c) 2020-2026 Paweł Kuna; source in design/kit/icons-tabler.svg. -->', '<defs>']
 out += [sym[k] for k in sorted(sym)] + ['</defs>', '</svg>', '']
 pathlib.Path('design/kit/icons.svg').write_text('\n'.join(out))
 print(len(sym), 'icons;', 'differing duplicates:', sorted(diff))
