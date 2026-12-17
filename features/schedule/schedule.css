@@ -227,3 +227,13 @@
 [data-app="schedule"] textarea.input{min-height:120px;padding-top:10px;resize:vertical}
 [data-app="schedule"] .btnrow{flex-wrap:wrap}
 [data-app="schedule"] .btnrow .btn{flex:1 1 auto;min-width:0;white-space:nowrap}
+/* focus pill is above; go to a day, category editor, banner */
+[data-app="schedule"] .gt-row{display:flex;align-items:center;gap:6px}
+[data-app="schedule"] .gt-row .input{flex:1;min-width:0}
+[data-app="schedule"] .gt-list{display:grid;gap:2px}
+[data-app="schedule"] .hint{display:block;margin-top:4px;font-size:var(--type-footnote-size);color:var(--color-ink-2)}
+[data-app="schedule"] .swatches{display:flex;flex-wrap:wrap;gap:6px}
+[data-app="schedule"] .swatches .chip{min-height:44px}
+[data-app="schedule"] .scard.banner{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;background:var(--color-warning-soft,var(--color-accent-soft))}
+[data-app="schedule"] .scard.banner .t{flex:1 1 10rem}
+[data-app="schedule"] .scard.banner .sc-b{display:flex;gap:6px;align-items:center;flex-wrap:wrap}

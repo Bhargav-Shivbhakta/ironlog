@@ -22,29 +22,57 @@ export const toFields = (old, nw) => { const out = {}; for (const k of new Set([
 export function createTodo(d) {
   const { store, bus } = d, today = d.today, nowMin = d.nowMin || (() => 0), nowMs = d.nowMs || Date.now, me = () => (typeof d.me === 'function' ? d.me() : d.me);
   const people = d.people || (() => []), partnerId = d.partnerId || (() => null), emit = (t, x) => { try { return bus && bus.emit(t, x); } catch { return null; } };
-  const S = { tasks: [], lists: [], templates: [], settings: null, loaded: false, partner: [] }, c = { S, store, bus, d, today, nowMin, nowMs, me, people, partnerId, emit };
+  const S = { lists: [], templates: [], settings: null, loaded: false, partner: [], full: false, from: null }, M = new Map(); let allC = null, liveC = null;
+  // tasks live in a Map by id (one lookup, one change); `S.tasks` and `live()` are arrays cached until something is added, removed, deleted or restored
+  const bump = () => { allC = null; liveC = null; };
+  Object.defineProperty(S, 'tasks', { get: () => allC || (allC = [...M.values()]), set: (a) => { M.clear(); for (const t of a) M.set(t.id, t); bump(); }, enumerable: true });
+  const c = { S, store, bus, d, today, nowMin, nowMs, me, people, partnerId, emit };
   const nowIso = () => isoOf(nowMs());
   const ctx = () => ({ today: today(), nowMin: nowMin(), me: me(), people: people(), lists: S.lists.map((l) => ({ id: l.id, name: l.name })), tasks: live().filter((t) => !t.done) });
-  const live = () => S.tasks.filter((t) => !t.deleted);
+  const live = () => liveC || (liveC = S.tasks.filter((t) => !t.deleted));
   const ref = (t) => ({ kind: 'tasks', id: t.id, owner: t.owner === undefined ? undefined : t.owner });
-  const byId = (id) => S.tasks.find((t) => t.id === id) || null;
-  Object.assign(c, { nowIso, ctx, live, ref, byId });
+  const byId = (id) => M.get(id) || null;
+  Object.assign(c, { nowIso, ctx, live, ref, byId, bump });
 
   // ---- load ----
   const tryQ = async (kind, where, o) => { try { return await store.query(kind, where, o); } catch (e) { if (['failed-precondition', 'permission-denied'].includes(e.code)) return []; throw e; } };
+  // Open tasks plus tasks done in the last `RULES.doneDays` days: the rest of the history is read on demand (`loadOlder`), so opening never reads every task ever made.
+  // If the store has no index for the date query it reads everything (the old behaviour) rather than showing nothing.
+  const fromDate = () => addDays(today(), -RULES.doneDays);
+  async function recentRead(opts) {
+    const from = fromDate();
+    try { const [open, recent] = await Promise.all([store.query('tasks', [['done', '==', false]], opts), store.query('tasks', [['completedOn', '>=', from]], opts)]); return [...open, ...recent]; }
+    catch (e) { if (e.code === 'permission-denied') return []; if (e.code === 'failed-precondition') { S.full = true; return tryQ('tasks', [], opts); } throw e; }
+  }
   async function load() {
-    const gone = [['deleted', '==', true]], [mineT, hhT, mineL, hhL, tpl, set, binA, binB] = await Promise.all([tryQ('tasks', []), tryQ('tasks', [], { owner: null }), tryQ('taskLists', []), tryQ('taskLists', [], { owner: null }), tryQ('taskTemplates', []), store.get({ kind: 'settings', id: 'todo' }).catch(() => null),
+    const gone = [['deleted', '==', true]], [mineT, hhT, mineL, hhL, tpl, set, binA, binB] = await Promise.all([recentRead({}), recentRead({ owner: null }), tryQ('taskLists', []), tryQ('taskLists', [], { owner: null }), tryQ('taskTemplates', []), store.get({ kind: 'settings', id: 'todo' }).catch(() => null),
       tryQ('tasks', gone, { includeDeleted: true }), tryQ('tasks', gone, { owner: null, includeDeleted: true })]);
-    const cutoff = nowMs() - RULES.binDays * 86400000;
-    S.tasks = [...mineT, ...hhT, ...[...binA, ...binB].filter((r) => msOf(r.updatedAt) >= cutoff)].map(normalize); S.lists = [...mineL, ...hhL].filter((l) => !l.deleted); S.templates = tpl.filter((t) => !t.deleted);
+    const cutoff = nowMs() - RULES.binDays * 86400000; S.from = fromDate();
+    S.tasks = [...new Map([...mineT, ...hhT].map((r) => [r.id, r])).values(), ...[...binA, ...binB].filter((r) => msOf(r.updatedAt) >= cutoff)].map(normalize); S.lists = [...mineL, ...hhL].filter((l) => !l.deleted); S.templates = tpl.filter((t) => !t.deleted);
     S.settings = { ...DEFAULTS, ...(set || {}) }; S.loaded = true;
-    if (partnerId()) S.partner = (await tryQ('tasks', [], { owner: partnerId() })).map(normalize); else S.partner = [];
+    if (partnerId()) S.partner = [...new Map((await recentRead({ owner: partnerId() })).map((r) => [r.id, r])).values()].map(normalize); else S.partner = [];
     return S;
+  }
+  // older finished tasks (the Done screen, search with "older", all-time totals): one read, once; `from` = a date to read back to (default: everything)
+  let olderBusy = null;
+  async function loadOlder(from = null) {
+    if (S.full || (from && S.from && from >= S.from)) return 0; if (olderBusy) return olderBusy;
+    olderBusy = (async () => {
+      const where = from ? [['completedOn', '>=', from], ['completedOn', '<', S.from]] : [['completedOn', '<', S.from || '9999']], got = [];
+      for (const opts of [{}, { owner: null }]) { try { got.push(...await store.query('tasks', where, opts)); } catch (e) { if (e.code === 'failed-precondition') { got.push(...await tryQ('tasks', [], opts)); } else if (e.code !== 'permission-denied') throw e; } }
+      let n = 0; for (const r of got) if (!M.has(r.id)) { M.set(r.id, normalize(r)); n++; } bump(); if (!from) S.full = true; else S.from = from; return n;
+    })();
+    try { return await olderBusy; } finally { olderBusy = null; }
+  }
+  // the streak can run past the window: read one more month at a time while the oldest day in the window still has a done task (a few small reads, only for long streaks)
+  async function settleStreak() {
+    for (let i = 0, step = 30; i < 12 && !S.full; i++, step *= 2) { const first = S.from; const st = statsOf(live(), today()); if (!st.streak || addDays(today(), -st.streak) > first) return st.streak; await loadOlder(addDays(first, -step)); if (S.from === first) return st.streak; }
+    return statsOf(live(), today()).streak;
   }
   const mine = () => { if (!S.loaded) throw new Error('To-Do: call load() first'); return S; };
   // keep the copy fresh when another device changes a record (the store tells us which)
   function watch(cb) {
-    const offs = []; const apply = (res) => { if (res.ended) return; for (const ch of res.changes || []) { const r = normalize(ch.record), i = S.tasks.findIndex((x) => x.id === r.id); if (ch.type === 'removed') { if (i >= 0) S.tasks[i] = { ...S.tasks[i], ...(ch.record && ch.record.id ? r : {}), deleted: true, deletedAt: S.tasks[i].deletedAt || nowIso() }; } else if (i >= 0) S.tasks[i] = r; else S.tasks.push(r); } cb && cb(); };
+    const offs = []; const apply = (res) => { if (res.ended) return; for (const ch of res.changes || []) { const r = normalize(ch.record), old = M.get(r.id); if (ch.type === 'removed') { if (old) M.set(r.id, { ...old, ...(ch.record && ch.record.id ? r : {}), deleted: true, deletedAt: old.deletedAt || nowIso() }); } else { if (!old && !S.full && r.done && r.completedOn && S.from && r.completedOn < S.from) continue; M.set(r.id, r); } } bump(); cb && cb(); };
     try { offs.push(store.watch('tasks', [], apply)); } catch { /* no session yet */ }
     try { offs.push(store.watch('tasks', [], apply, { owner: null })); } catch { /* no household */ }
     return () => offs.forEach((f) => f && f());
@@ -61,10 +89,10 @@ export function createTodo(d) {
     const id = o.id || (d.ids ? d.ids() : newTaskId(nowMs())), owner = o.owner !== undefined ? o.owner : await spaceOf({ household: data.shared || o.household, listId: data.listId }), rec = clean(data);
     delete rec.shared; if (data.shared) rec.shared = true;
     try { await store.create('tasks', rec, { id, owner }); } catch (e) { if (owner === null) { await store.create('tasks', rec, { id }); } else throw e; }
-    const t = normalize({ ...rec, id, owner: owner === undefined ? me() : owner, deleted: false }); { const i = S.tasks.findIndex((x) => x.id === id); if (i >= 0) S.tasks[i] = t; else S.tasks.push(t); } J.push({ op: 'create', id }); return t;
+    const t = normalize({ ...rec, id, owner: owner === undefined ? me() : owner, deleted: false }); M.set(id, t); bump(); J.push({ op: 'create', id }); return t;
   }
-  async function del(t) { await store.softDelete(ref(t)); t.deleted = true; J.push({ op: 'delete', id: t.id }); }
-  async function undelete(t) { await store.restore(ref(t)); t.deleted = false; J.push({ op: 'restore', id: t.id }); }
+  async function del(t) { await store.softDelete(ref(t)); t.deleted = true; bump(); J.push({ op: 'delete', id: t.id }); }
+  async function undelete(t) { await store.restore(ref(t)); t.deleted = false; bump(); J.push({ op: 'restore', id: t.id }); }
   async function replay(entries) {
     for (const e of entries.slice().reverse()) {
       const t = byId(e.id); if (!t) continue;
@@ -73,6 +101,7 @@ export function createTodo(d) {
       else if (e.op === 'delete') { await store.restore(ref(t)); t.deleted = false; }
       else if (e.op === 'restore') { await store.softDelete(ref(t)); t.deleted = true; }
     }
+    bump();
   }
   // run fn, return {msg, undo}; fn returns the message (or false for "nothing happened")
   async function change(fn) {
@@ -89,7 +118,7 @@ export function createTodo(d) {
   // ---- reads ----
   const filterOf = (f) => (f && f.saved ? (S.settings.filters.find((x) => x.id === f.saved) || {}).q : null);
   const api = {
-    load, watch, state: mine, ctx, settings: () => mine().settings, byId, tasks: () => live().slice(), lists: () => S.lists.slice(), templates: () => S.templates.slice(), partnerTasks: () => S.partner.slice(),
+    load, loadOlder, settleStreak, full: () => S.full, olderThan: () => S.from, watch, state: mine, ctx, settings: () => mine().settings, byId, tasks: () => live().slice(), lists: () => S.lists.slice(), templates: () => S.templates.slice(), partnerTasks: () => S.partner.slice(),
     parse: (text, o = {}) => parseText(text, { ...ctx(), ...o }),
     view: (name, f) => V.viewTasks(live(), name || S.settings.view, today(), f), todayOpen: (f) => V.todayOpen(live(), today(), f), doneToday: (f) => V.doneToday(live(), today(), f),
     grouped: (f) => V.grouped(live(), today(), f), upcoming: (f, n) => V.upcomingDays(live(), today(), f, n), counts: () => V.counts(live(), today()),

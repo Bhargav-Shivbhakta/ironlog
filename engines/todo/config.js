@@ -1,5 +1,5 @@
 // Settings and limits for To-Do. One personal `settings/todo` record holds the person's choices; nothing here is tied to named people or fixed lists.
-export const RULES = { binDays: 30, binMax: 200, recents: 6, autoCapPerDay: 3, historyMax: 20, undoSeconds: 10, minTitle: 1, defaultListName: 'Tasks', maxLists: 30, maxTemplates: 30, maxFilters: 20, maxTags: 60 };
+export const RULES = { binDays: 30, binMax: 200, recents: 6, autoCapPerDay: 3, doneDays: 90, historyMax: 20, undoSeconds: 10, minTitle: 1, defaultListName: 'Tasks', maxLists: 30, maxTemplates: 30, maxFilters: 20, maxTags: 60 };
 export const DEFAULTS = {
   view: 'today', sort: 'plan', showUndated: false, showDoneToday: true, cheer: false,                  // cheer (TODO-005): off by default, no sound
   defaultToday: false,                                                                                // a task typed with no day stays undated ("Someday") unless the person turns this on

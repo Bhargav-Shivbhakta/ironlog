@@ -30,5 +30,22 @@ async function route(ctx, req) {
     return { distanceM: Math.round(x.distance), durationSec: Math.round(x.duration), estimate: false, source: 'mapbox', mode };
   } catch (e) { if (!isApp(e) || e.code === 'input.invalid') throw e; if (e.code === 'maps.noRoute') throw e; return { ...fb, reason: e.code }; } // any provider trouble -> the estimate, with the reason code
 }
+// Geocoding (Schedule travel: a typed place -> a point). Docs (read 2026-12-17): https://docs.mapbox.com/api/search/geocoding/
+//   GET https://api.mapbox.com/search/geocode/v6/forward?q=&access_token=&limit=&proximity=lng,lat -> GeoJSON {features:[{geometry:{coordinates:[lng,lat]}, properties:{name, full_address, place_formatted, coordinates:{longitude, latitude}}}]}
+//   q at most 256 characters and 20 words, no semicolons; errors 401/403 token, 404 no text, 422 invalid parameter, 429 (1,000 a minute default).
+//   TERMS: results of a normal (temporary) request must not be cached or stored, so nothing is cached here and no request sets permanent=true. The app keeps only a place the person saves as theirs.
+// mapsGeocode {q, near?: {lat, lng}, limit?: 1..5} -> {results: [{name, address, lat, lng}], lat, lng, source:'mapbox'} (lat and lng are the first result's, or null). There is no estimate fallback: off or down means the person sets the minutes.
+async function geocode(ctx, req) {
+  const uid = await requireSignedIn(ctx, req, { verified: false }); await limit.hit(ctx, uid, 'maps'); const d = req.data || {};
+  const q = typeof d.q === 'string' ? d.q.replace(/[;\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim() : ''; if (q.length < 2 || q.length > 200 || q.split(' ').length > 20) fail('input.invalid');
+  const n = d.limit === undefined ? 3 : d.limit; if (!Number.isInteger(n) || n < 1 || n > 5) fail('input.invalid'); if (d.near !== undefined && !okPoint(d.near)) fail('input.invalid');
+  await base.requireOn(ctx, 'mapbox', 'maps', ['MAPBOX_TOKEN']);
+  const p = { q, limit: String(n), access_token: ctx.secret('MAPBOX_TOKEN') }; if (d.near) p.proximity = `${Math.round(d.near.lng * 100) / 100},${Math.round(d.near.lat * 100) / 100}`;   // about 1 km: enough to rank nearby places first
+  const r = await http.call(ctx, { url: `https://api.mapbox.com/search/geocode/v6/forward?${new URLSearchParams(p)}`, retries: 1, timeoutMs: 8000 });
+  base.check(ctx, 'maps', 'mapbox', r, (x) => (x.status === 422 ? 'maps.badRequest' : null)); if (!r.json || !Array.isArray(r.json.features)) fail('maps.malformed');
+  const results = r.json.features.map((f) => { const c = f.properties && f.properties.coordinates; const lng = c ? c.longitude : f.geometry && f.geometry.coordinates && f.geometry.coordinates[0]; const lat = c ? c.latitude : f.geometry && f.geometry.coordinates && f.geometry.coordinates[1];
+    return Number.isFinite(lat) && Number.isFinite(lng) ? { name: String((f.properties && (f.properties.name_preferred || f.properties.name)) || q).slice(0, 80), address: String((f.properties && (f.properties.full_address || f.properties.place_formatted)) || '').slice(0, 160), lat: r5(lat), lng: r5(lng) } : null; }).filter(Boolean).slice(0, n);
+  return { results, lat: results.length ? results[0].lat : null, lng: results.length ? results[0].lng : null, source: 'mapbox' };
+}
 async function selfTest(ctx) { try { const r = await route(ctx, { auth: { uid: 'selftest', token: { iat: 1 } }, app: { appId: 'x' }, data: { from: { lat: 51.5, lng: -0.12 }, to: { lat: 51.51, lng: -0.1 }, mode: 'walking' } }); return { ok: r.source === 'mapbox', code: r.reason }; } catch (e) { return { ok: false, code: e.code }; } }
-module.exports = { route, estimate, selfTest };
+module.exports = { route, geocode, estimate, selfTest };

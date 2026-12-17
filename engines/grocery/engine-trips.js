@@ -13,7 +13,7 @@ export function createTrips(E, { Ln, P, Cy, Cat }) {
     const x = await E.line(id); if (!x) return { error: 'That item is gone' };
     const v = Ln.toggleBought(x), r = await E.editLine(id, 'purchasedQty', v, { ts: E.now() });
     if (v > 0 && x.productId && x.actualPrice == null) {                       // fill in the last price paid (price book), unless the person already set one
-      const p = await E.product(x.productId), book = priceBook(await E.allLines(), await E.products()), last = prefillPrice(book, p);
+      const p = await E.product(x.productId), book = priceBook(await E.linesOfProduct(x.productId), await E.products()), last = prefillPrice(book, p);
       if (last && last !== (r.line.actualPrice ?? r.line.unitPrice)) await E.editLine(id, 'actualPrice', last);
     }
     const name = Ln.itemName(x, await E.products()).toLowerCase();
@@ -93,7 +93,7 @@ export function createTrips(E, { Ln, P, Cy, Cat }) {
   X.setStart = async (v) => { if (!v) return { error: 'Pick a date' }; const t = journal.tx('start'); await t.put('settings', 'grocery', { startDate: v, activeWeek: Cy.shoppingWeek(v, today(), () => false) }); return t.done('Cycle start changed'); };
   X.setBudget = async (v) => { const t = journal.tx('budget'); await t.put('settings', 'grocery', { weeklyBudget: T.setBudget(v) }); return t.done('Budget saved'); };
   X.budget = async () => {
-    const s = await E.settings(), products = await E.products(), all = await E.allLines(), cur = Cy.currentWeek(s.startDate, today());
+    const s = await E.settings(), products = await E.products(), cur = Cy.currentWeek(s.startDate, today()), all = await E.linesFrom(Math.max(1, cur - 8));
     const linesOf = (w) => { const have = all.filter((x) => x.week === w); return have.length ? have : Ln.weekFromCycle(w, s.cycle, s.everyWeek, products); };
     return { ...T.budgetSummary({ today: today(), startDate: s.startDate, weeklyBudget: s.weeklyBudget, currentWeek: cur, linesOf, products }), recent: T.recentPurchases(all, products) };
   };

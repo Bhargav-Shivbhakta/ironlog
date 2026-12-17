@@ -1,4 +1,4 @@
-// The view model: everything the views read, in one object per draw. Built from the engine (never from the DOM). Locked lists come through engine.view (sealed when locked).
+// The view model: everything the views read, in one object per draw. Built from the engine (never from the DO
 import * as LST from '../../engines/notes/list.js';
 import { dueShort } from '../../engines/notes/dates.js';
 import { COLORS } from '../../engines/notes/config.js';

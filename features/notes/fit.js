@@ -1,4 +1,4 @@
-// The mockup's fill(): rows marked .xr show one by one while they fit, so no widget is half empty and none overflows.
+// The mockup's fill(): rows marked .xr show one by one while they fit, so no widget is half empty and none ov
 export function fit(root = document) {
   root.querySelectorAll('.widget[data-type="notes"] .widget-body').forEach((b) => { if (!b.querySelector('.nw-wide')) b.classList.add('fillbox'); });
   root.querySelectorAll('.widget[data-type="notes"] .fillbox').forEach((b) => {

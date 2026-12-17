@@ -10,9 +10,17 @@ Register only through `register.js` (`registerBudget({registry, bus, today, engi
 | `views.js`, `sheets.js` | widget bodies and sheets: `tx`, `month`, `needs` (mockup) + `menu`, `review`, `import`, `autos`, `services` (added, see below) |
 | `budget.css` | lifted from the mockup (+ long-content rules); `fit.js` = the mockup's `fill()` |
 | `dev.js`, `sample.js`, `long-sample.js`, `preview.html` | in-memory store with made-up data. `preview.html?widgets=budget:L&look=daylight&long=1&sheet=needs` |
+| `extras.js` | finish round sheets (lazy): `history`, `reviews`, `networth`, `whatif`, `settleup`, `advisor`, `assistant` (opened from the hub; History also from the Recent tab's Search chip) |
 | `model.test.js`, `automations-wire.test.js`, `open-link.test.js` | 12 tests: all sizes × 3 looks, quick add, 3-member split and edit, bill pay, settle, empty book, automations in 3 modes, bank link window |
 
 Run: `node --test engines/budget/test/*.test.js features/budget/*.test.js` (all pass). Proof commands are at the end.
+
+## Finish round (2026-12-17)
+Engine (pure, 13 tests in `engines/budget/test/finish.test.js`, 7 deliberate breaks caught by `engines/budget/test/mutate-finish.sh`):
+`find.js` filters and search (one pass, paged, month headers), `whatif.js` (changes: for good / months / one-off, never saved to the book), `settleup.js` (your payments, Venmo / PayPal.me / Cash App links, copy text, per-person "I paid"), `networth.js` + `engine.recordNetWorth()` (one snapshot a month in the settings record), `reviews.js` (advice first, numbers behind Why?, `.cmpt` tables, shared counts only your part), `advisor.js` (snapshot of chosen categories only, token hash, 7 days default, 30 max, revoke, escaped page), `assistant.js` (read-only scopes, no write tool, sync copy), `services/links.js`, `cache.js`.
+Server contract added (adapters `advisor`, `assistant`, off until they answer `enabled`): `advisor.config {}` -> `{enabled}`; `advisor.publish {linkId, tokenHash, expiresAt, snapshot}` -> `{url}` (we append `#token` on the device, the server never sees it; it serves `advisor.viewHtml(snapshot)` and checks `advisor.check`); `advisor.revoke {linkId}`; `assistant.config {}`; `assistant.publish {grantId, tokenHash, scopes, expiresAt}` -> `{endpoint}`; `assistant.sync {grantId, payload}` (server answers the assistant from this copy, deletes it on revoke or expiry); `assistant.revoke {grantId}`. The assistant switch needs an AI feature (`aiRecap` or `aiAsk`) turned on first.
+Settings record additions (no new kind): `netWorth`, `whatif`, `payHandles` (how to pay each person, typed by you), `advisorLinks`, `assistantGrants`.
+Widget change to approve: a "Search" chip in the Recent tab; hub rows for History, Reviews, What if, Net worth, Settle up, Advisor link, Assistant connector; Repeat on the form is chips (Never, Weekly, Every 2 weeks, Monthly, Every year) plus Until.
 
 ## Server contract
 
@@ -57,18 +65,18 @@ Automations fire from events (`automations-wire.js`): repeats and auto-pay on op
 Tax tables: `reference/tax-rules.json` (entry `tax-us-2025`, source, `lastVerified` null until a person reads the IRS page, review every 365 days) and `engines/budget/tax.js` `tablesFor(country, year)`; a test keeps them equal.
 
 ## Done (docs/DONE.md): not every line is ticked, so Budget is NOT done
-- [~] §1 Every BUD id has a home: all 31 "App" ids now have a screen (above). Not run: a fresh verifier's id-by-id check. Gaps: BUD-076 category filter and search in Recent, BUD-078 month headers, BUD-072 "every 2 weeks / every year / until" in the form (engine has them), live `Log payment` prefill (replaced by Pay + Undo).
+- [~] §1 Every BUD id has a home: all 31 "App" ids now have a screen (above). Not run: a fresh verifier's id-by-id check. Finish round closed BUD-076 (History: search, category, dates, amount, who, settled), BUD-078 (month headers) and BUD-072 (every 2 weeks / every year / until). Still different: live `Log payment` prefill (replaced by Pay + Undo).
 - [x] Golden tests: 42,697 comparisons vs `apps/budget.html`, 3 zones; 4 deliberate breaks caught (`engines/budget/test/mutate.sh`, run before the shares change; the live-rule paths are unchanged and the golden tests still pass).
 - [x] Parity with the mockup: every `bud.*` action has a `b.*` twin; differences listed below.
 - [x] Core jobs, real clicks: 14 jobs × 3 widths (390/820/1440) pass; daily max 2 taps, weekly max 3. App jobs: 17 real-click jobs pass (max 5 taps; setup screens are "stays in the app" in core-jobs.md).
-- [~] Must/Should of budget-ten: built and reachable: rules, CSV, split among 2 to 5, food limit, goals, repeats found, pace, review, Shortcut handler, bank, receipts, AI, tax, payoff. Not built: what-if sandbox, advisor link, payment-app settle, assistant connector, net-worth history. Shortcut: only the pure handler (no deployed function, no setup screen with the token yet).
+- [~] Must/Should of budget-ten: all built client side: rules, CSV, split among 2 to 5, food limit, goals, repeats found, pace, review, Shortcut handler, bank, receipts, AI, tax, payoff, and (finish round) filters and search, repeat every 2 weeks / every year / until, what-if, advisor link, settle-up links, assistant connector, net-worth history, month and year reviews. Still open: Shortcut has only the pure handler (no deployed function, no token setup screen); advisor, assistant and bank need the server adapters and keys (toggles off).
 - [~] Automations: wired and tested with modes and Undo; the shared Automations engine does not exist yet, so they run from this widget (only while Budget is open), not in the background.
 - [~] Insight cards: shown from the Insights engine with my B1 to B4 (engines/budget/insights.js). `engines/insights/defs/budget.js` has its own B1 to B4 with other inputs and plainer words: both exist, see Questions.
 - [ ] Cross-app links, sharing levels per `sharing-model.md`, security rules, compliance, privacy and design-critic reviews, "people" lines: not done (other roles).
 - [x] ui-check: S, M, L, Wide, Tall × 3 looks × 390/820/1440 × Larger text: PASS; with `?long=1` also PASS; dark: L and Wide PASS (and the L sheets tx, charts, debt). Warnings only: ellipsis on very long names and a one-pixel "widget clipped" note. The 15 sheets and sections (L, 390/1440, Larger, long content) PASS.
 - [x] No overflow: long-content pass (`?long=1`: German-length names, 6-digit amounts, 40 rows) at 390/820/1440 + Larger. Long names end in an ellipsis in widgets and wrap in sheets; amounts wrap in the month line.
 - [x] `buttons.js` on L plus the tx, debt, charts and menu sheets (390, light, precision, default state): 0 below target. Not run: hover/pressed, dark, 1440, every section.
-- [~] Speed: the widget loads 60 KB gzip of Budget files (engine + widget; the app screens, CSV, review and automations load on first use). Reads on open: 19 of 20 (engine test).
+- [~] Speed (REPORT §4 Budget items 3 and 4 applied): the book is cached and patched one record per write (`engines/budget/cache.js`); the widget reads only this and last month plus unsettled and review rows (166 rows for 5 years instead of 5,619); History, Reviews and the app sections read the rest once. Eager files from `register.js`: 63.7 KB gzip, 37 files (was 87.7 KB; dev store and the outside-service clients now load lazily). `node engines/budget/test/perf.bench.js` at 5 years: derived() warm 3 ms phone, add 2 ms, search per keystroke 10 to 27 ms, reviews 19 ms, all under budget; the cold first screen is 210 ms phone in node, spread over async reads. Not measured: browser long tasks with `profile.js` (sandbox shared and slow), real device, real Firestore reads.
 - [~] Offline: the widget works with the network off (add, recent, hub open: tested in a browser). Real offline needs `sw.js` to cache the lazily loaded files (list below), and the data layer's offline queue, which is not Budget's.
 - [x] `rules-check` FRESH for the new reference file: PASS. The full run was started; see Questions for what it reported.
 
@@ -90,7 +98,6 @@ Two fixed people → 2 to 5 household members everywhere (shares per member; old
 
 ## Needs native / paid
 Bank link (provider keys + contract + privacy review; Plaid script and a return page for TrueLayer/GoCardless in the door), receipt reading and AI (key + cap), exchange rates, Shortcut deployment: client done, toggles off. The server builder's callables are named `bankExchange`, `receiptRead` …, not the `bank.exchange` names in this contract: the door needs a one-line map from my names to theirs (see Questions). Native: Face ID lock, bill and pace push, lock-screen/Watch "left today".
-Not built: what-if sandbox, advisor link, payment-app settle, assistant connector, net-worth history.
 
 ## Requests for others
 Kit: none. Bus catalogue (not added; the engine tolerates their absence): `tx.removed`, `bill.due`, `budget.paceAlert`, `budget.reviewAdded`, `budget.foodLimitChanged`, `shared.settled`.

@@ -4,6 +4,7 @@ import { plural } from '../insights/wording.js';
 import { sectionOf } from './aisle.js';
 import { itemCategory, itemName } from './lines.js';
 import { round } from './units.js';
+import { cheaperElsewhere } from './pricebook.js';
 
 export const RULES = { spend: { minTrips: 2, share: 0.3, weeks: 4 }, budget: { minTrips: 2 }, waste: { days: 28 }, useFirst: { days: 3 } };
 const KINDS = [{ key: 'spend', kinds: ['shopLines', 'products'] }];
@@ -51,11 +52,11 @@ export const GROCERY = [G1, G2, G3, G4, G5];
 
 // the data the cards read, from the engine
 export async function insightData(g) {
-  const products = await g.products(), all = await g.allLines(), weeks = await g.weeks(), s = await g.settings(), from = (await import('../time/civil.js')).addDays(g.today(), -7 * RULES.spend.weeks);
+  const products = await g.products(), weeks = await g.weeks(), s = await g.settings(), from = (await import('../time/civil.js')).addDays(g.today(), -7 * RULES.spend.weeks), all = await g.boughtSince((await import('../time/civil.js')).addDays(from, -7));
   const done = weeks.filter((w) => w.completed && w.record).sort((a, b) => a.week - b.week), recent = done.filter((w) => (w.completedAt || w.record.date) >= from), byGroup = {};
   for (const x of all.filter((l) => recent.some((w) => w.week === l.week) && (l.purchasedQty || 0) > 0)) { const grp = sectionOf(itemCategory(x, products)); byGroup[grp] = (byGroup[grp] || 0) + x.purchasedQty * (x.actualPrice ?? x.unitPrice ?? 0); }
   const book = await g.priceBook(), cheaper = [];
-  for (const p of products) { const c = await g.cheaper(p.id, p.store); if (c) cheaper.push({ name: p.name, ...c }); }
+  for (const p of products) { const c = cheaperElsewhere(book, p.id, p.store); if (c) cheaper.push({ name: p.name, ...c }); }
   return { spend: { trips: recent.length, byGroup }, trips: { budget: s.weeklyBudget, list: done.slice(-4).map((w) => ({ week: w.week, actual: w.record.actual })) },
     useFirst: (await g.useFirst(RULES.useFirst.days)).map((x) => ({ name: x.product.name, daysLeft: x.daysLeft })), cheaper, waste: { total: await g.wasteTotal(RULES.waste.days), items: (await g.moves()).filter((m) => m.reason === 'waste').map((m) => ({ name: (products.find((p) => p.id === m.productId) || {}).name || 'Item', value: m.value || 0 })) }, book };
 }

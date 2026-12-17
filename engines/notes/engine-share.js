@@ -40,6 +40,8 @@ export function createShare(c, api) {
     circleRemove: async (cid, uid) => { const cl = cc(); return cl ? cl.remove({ cid, uid }) : { ok: false, message: 'Sharing with others needs a connection.' }; },
     circleRole: async (cid, uid, role) => { const cl = cc(); return cl ? cl.role({ cid, uid, role }) : { ok: false, message: 'Sharing with others needs a connection.' }; },
     circleClose: async (cid) => { const cl = cc(); if (!cl) return { ok: false, message: 'Sharing with others needs a connection.' }; const r = await cl.close({ cid }); if (r.ok) { await A.circlesRefresh(); await c.load(); } return r; },
+    // who wrote a list in a group, so the screen can offer Report and Block (never for your own, or a list that is not in a group)
+    sharedBy: (id) => { const h = head(id), r = h && S.recs.get(id); if (!h || !circleOf(h.space)) return null; const by = r.createdBy || r._by || null; if (!by || by === c.me()) return null; const p = c.people().find((x) => x.id === by); return { circle: label(h.space), by, name: p ? p.name : 'the person who made it' }; },
     report: async (id, reason, note) => { const cl = cc(); return cl ? cl.report({ targetId: id, reason, note }) : { ok: false, message: 'Reporting needs a connection.' }; },
     block: async (uid) => { const cl = cc(); return cl ? cl.block({ uid }) : { ok: false, message: 'Blocking needs a connection.' }; },
     unblock: async (uid) => { const cl = cc(); return cl ? cl.unblock({ uid }) : { ok: false, message: 'Blocking needs a connection.' }; },

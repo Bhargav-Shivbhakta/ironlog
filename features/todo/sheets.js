@@ -41,9 +41,9 @@ export function task(V, S) {
   const link = sg('Link', `<div class="input-wrap">${ic('link', 'icon--s lead')}<input class="input" type="url" data-in="td.ts.link" value="${esc(t.link)}" placeholder="Paste a link" aria-label="Link" maxlength="500"></div>`);
   const notes = sg('Notes', `<textarea class="input" data-in="td.ts.notes" placeholder="Add notes" aria-label="Notes" maxlength="4000">${esc(t.notes)}</textarea>`);
   const comments = isNew || !(t.shared || t.who) ? '' : sg('Comments', (t.comments.length ? `<div class="inlist">${t.comments.map((c) => `<div class="wl"><span class="t"><span class="tt">${esc(c.text)}</span><small style="display:block;color:var(--color-ink-2);font-size:13px">${esc(c.by === V.me ? 'You' : (V.people.find((x) => x.id === c.by) || {}).name || 'Someone')}</small></span></div>`).join('')}</div>` : '')
-    + `<form class="input-wrap" data-form="td.ts.comment">${ic('message-square', 'icon--s lead')}<input class="input" name="q" placeholder="Add a comment" aria-label="Add a comment" maxlength="500"></form>`, t.comments.length ? String(t.comments.length) : '');
+    + `<form class="input-wrap" data-form="td.ts.comment">${ic('message-circle', 'icon--s lead')}<input class="input" name="q" placeholder="Add a comment" aria-label="Add a comment" maxlength="500"></form>`, t.comments.length ? String(t.comments.length) : '');
   const files = isNew ? '' : sg('Photos and files', (t.attachments.length ? `<div class="inlist">${t.attachments.map((a) => `<div class="wl"><span class="umk">${ic('link')}</span><span class="t"><span class="tt">${esc(a.name || 'File')}</span></span><button type="button" class="icon-btn" data-act="td.ts.detach|${esc(a.path)}" aria-label="Remove ${esc(a.name || 'file')}">${ic('x')}</button></div>`).join('')}</div>` : '')
-    + (V.status.storage ? `<label class="btn btn--secondary btn--s filebtn">${ic('camera')}Add a photo or file<input type="file" class="visually-hidden" data-chg="td.ts.file" aria-label="Add a photo or file"></label>` : '<p class="pv-note" style="font-size:14px">Photos and files are switched off in To-Do settings.</p>'), t.attachments.length ? t.attachments.length + ' of 5' : '');
+    + (V.status.storage ? `<label class="btn btn--secondary btn--s filebtn">${ic('paperclip')}Add a photo or file<input type="file" class="visually-hidden" data-chg="td.ts.file" aria-label="Add a photo or file"></label>` : '<p class="pv-note" style="font-size:14px">Photos and files are switched off in To-Do settings.</p>'), t.attachments.length ? t.attachments.length + ' of 5' : '');
   const blockedNote = b && !t.done ? `<div class="notice">${ic('lock')}<div class="notice-text"><p class="notice-title">Waiting on “${esc(b.n)}”</p><p>Finish that first, or unlink it below.</p></div></div>` : '';
   const foot = isNew ? `<button type="button" class="btn btn--neutral" data-act="td.sheet.close">Cancel</button><button type="button" class="btn btn--primary" data-act="td.ts.add">${ic('plus')}Add task</button>`
     : `<button type="button" class="btn btn--del" data-act="td.del|${esc(t.id)}">${ic('trash-2')}Delete</button><span style="flex:1"></span><button type="button" class="btn btn--neutral" data-act="td.sheet.close" style="flex:none">Done</button>`;
@@ -64,7 +64,8 @@ export function date(V, S) {
 export function searchResults(V, q) {
   const r = V.engine.search(q || ''), R = (L) => L.map((t) => V.byId(t.id)).filter(Boolean), open = R(r.open), done = R(r.done);
   const grp = (n, L) => (L.length ? sg(n, `<div class="inlist">${L.map((t) => trow(V, t, { view: 'all', open: 'stask' })).join('')}</div>`, String(L.length)) : '');
-  return open.length || done.length ? grp(q ? 'Open' : 'Open tasks', open) + grp('Done', done) : empty('search', `No tasks match “${q}”`);
+  const older = V.engine.full && !V.engine.full() ? `<div class="chips">${btn('td.older', 'Search older tasks too', 'btn--secondary btn--s', 'history')}</div>` : '';
+  return (open.length || done.length ? grp(q ? 'Open' : 'Open tasks', open) + grp('Done', done) : empty('search', `No tasks match “${q}”`)) + older;
 }
 export function search(V, S) {
   const rec = V.engine.recents(), q = S.q || '';

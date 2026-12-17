@@ -16,7 +16,7 @@ export const msOf = (x) => (x == null ? 0 : typeof x === 'number' ? x : x instan
 const flat = (L) => Object.fromEntries(Object.entries(L).filter(([k]) => !['outside'].includes(k)));
 export function createCalendar(d) {
   const { store, bus } = d, today = d.today, nowMin = d.nowMin || (() => 0), nowMs = d.nowMs || Date.now, me = () => (typeof d.me === 'function' ? d.me() : d.me), ports = d.ports || {}, kv = d.kv || null;
-  const people = d.people || (() => []), partnerId = d.partnerId || (() => null), emit = (t, x) => { try { return bus && bus.emit(t, x); } catch { return null; } }, tz = () => (typeof d.tz === 'function' ? d.tz() : d.tz) || 'UTC';
+  const people = typeof d.people === 'function' ? d.people : () => (Array.isArray(d.people) ? d.people : []), partnerId = typeof d.partnerId === 'function' ? d.partnerId : () => (typeof d.partnerId === 'string' && d.partnerId) || null, emit = (t, x) => { try { return bus && bus.emit(t, x); } catch { return null; } }, tz = () => (typeof d.tz === 'function' ? d.tz() : d.tz) || 'UTC';
   const S = { events: [], occasions: [], cats: [], settings: mergeSettings(null), loaded: false, partner: [], bin: [] }, c = { S, store, tryQ: (...a) => tryQ(...a), bus, d, today, nowMin, nowMs, me, ports, kv, people, partnerId, emit, tz };
   const live = () => S.events.filter((e) => !e.deleted), byId = (id) => S.events.find((e) => e.id === id) || S.partner.find((e) => e.id === id) || null;
   const ref = (e) => ({ kind: 'events', id: e.id, owner: e.owner === undefined ? undefined : e.owner });

@@ -10,6 +10,7 @@ import * as Aisle from './aisle.js';
 import { parseItems, matchItem } from './addtext.js';
 import { toPurchase, round, pantryStatus, pantryFull } from './units.js';
 import * as T from './trips.js';
+import { addDays } from '../time/civil.js';
 import { receiptSteps } from './receipts.js';
 import { substitutes } from './substitutes.js';
 import { matchOffers, newCard, validCard } from './offers.js';
@@ -24,8 +25,9 @@ export function createViews(E, { Ln, P, Cy, Cat }) {
     return { week: w, range: Cy.weekRange(s.startDate, w), label: Cy.weekLabel(w), ...T.overview({ lines, products, today: today(), nextWeeks }), hasRecord: hist, budget: s.weeklyBudget, lines, products };
   };
   V.pantryRows = async (filter) => { const s = await E.settings(); return P.rows({ products: await E.products(), pantry: await E.pantryMap(), moves: await E.moves(), boundary: Cy.cycleBoundaryDate(s.startDate, s.activeWeek), today: today(), filter }); };
-  V.priceBook = async () => priceBook(await E.allLines(), await E.products());
-  V.cheaper = async (productId, store) => cheaperElsewhere(await V.priceBook(), productId, store);
+  const BOOK_DAYS = 400;   // the price book looks back about a year
+  V.priceBook = async () => priceBook(await E.boughtSince(addDays(today(), -BOOK_DAYS)), await E.products());
+  V.cheaper = async (productId, store) => cheaperElsewhere(priceBook(await E.linesOfProduct(productId), await E.products()), productId, store);
   V.useFirst = async (days = 3) => useFirst({ products: await E.products(), pantry: await E.pantryMap(), today: today(), days });
   V.wasteCandidates = async () => expiredStock({ products: await E.products(), pantry: await E.pantryMap(), today: today(), wasteLogged: new Set((await E.moves()).filter((m) => m.reason === 'waste').map((m) => m.productId + '@' + m.expiry)) });
   // throw out expired stock: a waste move (in money in the weekly card) and the stock goes to zero
@@ -48,7 +50,7 @@ export function createViews(E, { Ln, P, Cy, Cat }) {
   V.addText = async (text) => { const products = await E.products(), t = journal.tx('add text'); const items = parseItems(text).map((i) => matchItem(i, products)); const out = [];
     for (const it of items) out.push(await E.addLine(it.product ? { productId: it.product.id, qty: it.qty } : { name: it.name, qty: it.qty }));
     return { msg: 'Added ' + out.length + (out.length === 1 ? ' item' : ' items'), canUndo: false, lines: out.map((o) => o.line).filter(Boolean) }; };
-  V.recents = async (limit = 6) => { const products = await E.products(), all = await E.allLines(), n = {}; for (const x of all) if (x.productId) n[x.productId] = (n[x.productId] || 0) + 1; return products.filter((p) => n[p.id]).sort((a, b) => n[b.id] - n[a.id]).slice(0, limit); };
+  V.recents = async (limit = 6) => { const products = await E.products(), all = await E.linesFrom(Math.max(1, Cy.currentWeek((await E.settings()).startDate, today()) - 12)), n = {}; for (const x of all) if (x.productId) n[x.productId] = (n[x.productId] || 0) + 1; return products.filter((p) => n[p.id]).sort((a, b) => n[b.id] - n[a.id]).slice(0, limit); };
   V.exportLines = async () => { const products = await E.products(); return linesCsv(await E.allLines(), (x) => Ln.itemName(x, products), (x) => Ln.itemStore(x, products)); };
   V.exportPantry = async () => { const products = await E.products(), pantry = await E.pantryMap(); return pantryCsv(products.filter((p) => pantry[p.id]).map((p) => ({ product: p.name, on_hand: pantry[p.id].onHand, unit: p.purchaseUnit, location: pantry[p.id].location, use_by: pantry[p.id].expiry || '' }))); };
   V.exportJson = async () => ({ products: await E.products(), pantry: await E.pantryMap(), weeks: await E.weeks(), lines: await E.allLines(), settings: await E.settings() });
@@ -80,7 +82,7 @@ export function createViews(E, { Ln, P, Cy, Cat }) {
   // ---- substitutions: allergen-safe and budget-aware; swapping is one Undo ----
   V.substitutesFor = async (lineId, people = []) => {
     const x = await E.line(lineId); if (!x || !x.productId) return []; const products = await E.products(), s = await E.settings(), lines = (await E.ensureWeek(x.week, { preview: true })).lines;
-    const left = s.weeklyBudget - Ln.plannedCost(lines, products), recent = new Set((await E.allLines()).filter((l) => l.productId && l.purchasedQty > 0).map((l) => l.productId));
+    const left = s.weeklyBudget - Ln.plannedCost(lines, products), recent = new Set((await E.boughtSince(addDays(today(), -BOOK_DAYS))).filter((l) => l.productId && l.purchasedQty > 0).map((l) => l.productId));
     return substitutes({ product: products.find((p) => p.id === x.productId), qty: Ln.openQty(x), products, people, budgetLeft: left, recent, onList: new Set(lines.map((l) => l.productId)) });
   };
   V.swapLine = (lineId, productId) => journal.group('Swapped', async () => {

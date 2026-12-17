@@ -63,6 +63,8 @@ export function makeActs(ctx) {
     'td.tpl': (id) => { ctx.closeSheet(); return run(engine.applyTemplate(id)); },
     // search
     'td.search.in': async (_, input) => { const s = ctx.sheet(); s.q = input.value; const el = ctx.sheetEl().querySelector('#sres'); const { searchResults } = await import('./sheets.js'); if (el) el.innerHTML = searchResults(V(), s.q); if (s.q.trim().length > 2) engine.rememberSearch(s.q.trim()); },
+    // done tasks older than 90 days are read only when asked for (opening reads open tasks and the last 90 days)
+    'td.older': async () => { await engine.loadOlder(); await ctx.refresh(); const s = ctx.sheet(), el = ctx.sheetEl() && ctx.sheetEl().querySelector('#sres'); if (el && s) { const { searchResults } = await import('./sheets.js'); el.innerHTML = searchResults(V(), s.q || ''); } },
     'td.recent': (q) => { const s = ctx.sheet(); s.q = q; ctx.redraw(); },
     'td.recent.clear': async () => { await engine.clearRecents(); ctx.redraw(); },
     // focus

@@ -17,9 +17,12 @@ import * as B from './sheets2.js';
 import { ic, esc, hmOf } from './html.js';
 import { longDate, DAY_SHORT } from './model.js';
 import { fit } from './fit.js';
+import * as X from './extras.js';
+import { urlOk } from '../../engines/schedule/extras.js';
 
 const SHEETS = { block: A.block, event: A.event, day: A.day, week: A.week, free: A.free, search: A.search, cats: A.cats, add: A.add, timeline: B.timeline, replan: B.replan, review: B.review, both: B.both, routine: B.routine, starters: B.starters, copyday: B.copyday, suggest: B.suggest, paste: B.paste, automations: B.automations, sharing: B.sharing, insights: B.insights, settings: B.settings };
 const DETENT = { block: 'medium', event: 'large', day: 'large', week: 'large', free: 'medium', search: 'large', cats: 'medium', add: 'large', timeline: 'large', replan: 'medium', review: 'medium', both: 'large', routine: 'large', starters: 'large', copyday: 'medium', suggest: 'large', paste: 'large', automations: 'large', sharing: 'large', insights: 'large', settings: 'large' };
+Object.assign(SHEETS, X.SHEETS); Object.assign(DETENT, X.DETENT);
 const parseRef = (a) => ({ date: a.slice(0, 10), id: a.slice(11) });
 
 export function installSchedule({ model: m, registry, today, look, deps = {} }) {
@@ -67,6 +70,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
   // ---------- sheets ----------
   async function prep(n, arg) {
     const b = m.b;
+    if (X.SHEETS[n]) { D = await X.prep(n, { m, S, arg, D }); return; }
     if (n === 'block') { const r = parseRef(arg); D = { id: r.id, date: r.date }; }
     if (n === 'event') { const r = parseRef(arg), x = m.find(r.id, r.date), raw = (x && x.raw) || {}; D = { id: r.id, date: r.date, dirty: false, d: x ? { title: x.title, date: raw.recurring ? raw.startDate || x.date : raw.date || x.date, start: x.startHM, end: x.endHM, repeat: x.repeat || 'once', location: x.where || '', notes: x.notes || '', url: (x.link && x.link.url) || raw.url || '' } : {}, travel: raw.travel && raw.travel.minutes ? raw.travel.minutes + ' min of travel is blocked before it.' : '' }; }
     if (n === 'week') D = { mode: D.mode || 'list' };
@@ -119,7 +123,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
   // ---------- menus ----------
   function closeMenu() { if (!menu) return; menu.scrim.remove(); menu.el.remove(); const o = menu.opener; menu = null; if (o && o.isConnected) try { o.focus({ preventScroll: true }); } catch { /* fine */ } }
   const mi = (a, l, i) => `<button type="button" role="menuitem" data-act="s.${a}">${l}${ic(i)}</button>`;
-  const MENUS = { more: () => `<p class="mh">Schedule</p>${mi('week.open', 'This week', 'calendar-days')}${mi('tl.open|0', 'Timeline', 'calendar-clock')}${mi('ft.open', 'Find free time', 'clock')}${mi('day.open', 'Your day: tasks and chores', 'list-checks')}${mi('bt.open', 'Find a time for both', 'users')}<hr>${mi('rt.open', 'Your routine', 'pencil')}${mi('cat.open', 'Categories', 'tag')}${mi('past.tog', m.ui.hidePast ? 'Show past blocks' : 'Hide past blocks', 'history')}<hr>${mi('am.open', 'Automations', 'zap')}${mi('sh.open', 'Sharing', 'lock')}${mi('ins.open', 'Insights', 'chart-column')}${mi('set.open', 'Settings', 'settings')}${m.deps_open ? '<hr>' + mi('open', 'Open Schedule', 'external-link') : ''}` };
+  const MENUS = { more: () => `<p class="mh">Schedule</p>${mi('week.open', 'This week', 'calendar-days')}${mi('tl.open|0', 'Timeline', 'calendar-clock')}${mi('ft.open', 'Find free time', 'clock')}${mi('day.open', 'Your day: tasks and chores', 'list-checks')}${mi('bt.open', 'Find a time for both', 'users')}<hr>${mi('gt.open', 'Go to a day', 'calendar-search')}${mi('rt.open', 'Your routine', 'pencil')}${mi('cat.open', 'Categories', 'tag')}${mi('past.tog', m.ui.hidePast ? 'Show past blocks' : 'Hide past blocks', 'history')}<hr>${mi('am.open', 'Automations', 'zap')}${mi('sh.open', 'Sharing', 'lock')}${mi('ins.open', 'Insights', 'chart-column')}${mi('set.open', 'Settings', 'settings')}${m.deps_open ? '<hr>' + mi('open', 'Open Schedule', 'external-link') : ''}` };
   function openMenu(k, arg, anchor) {
     closeMenu(); const scrim = document.createElement('div'); scrim.style.cssText = 'position:fixed;inset:0;z-index:42;background:transparent'; scrim.addEventListener('click', closeMenu);
     const el = document.createElement('div'); el.className = 'cm-menu'; el.setAttribute('role', 'menu'); el.dataset.app = 'schedule'; el.innerHTML = MENUS[k](arg);
@@ -243,11 +247,12 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     // routine
     'rt.open': () => show('routine'),
     'rt.day': async (v) => { D.day = v; D.alt = 0; D.edit = null; await redrawSheet(); },
-    'rt.new': async () => { D.edit = { id: '', activity: '', start: '09:00', end: '10:00', link: '' }; D.err = ''; await redrawSheet(); },
-    'rt.edit': async (id) => { const dd = D.week[D.day], list = D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks, b = list.find((x) => x.id === id); if (b) { D.edit = { id, activity: b.activity, start: b.start, end: b.end, link: (b.link && b.link.app) || '' }; D.err = ''; await redrawSheet(); } },
+    'rt.new': async () => { D.edit = { id: '', activity: '', start: '09:00', end: '10:00', link: '', url: '' }; D.err = ''; await redrawSheet(); },
+    'rt.edit': async (id) => { const dd = D.week[D.day], list = D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks, b = list.find((x) => x.id === id); if (b) { D.edit = { id, activity: b.activity, start: b.start, end: b.end, link: (b.link && b.link.app !== 'url' && b.link.app) || '', url: (b.link && b.link.url) || '' }; D.err = ''; await redrawSheet(); } },
     'rt.link': async (v) => { D.edit.link = v; await redrawSheet(); }, 'rt.cancel': async () => { D.edit = null; await redrawSheet(); },
     'rt.save': async () => { const e = D.edit, ok = /^\d{1,2}:\d{2}$/; if (!e.activity.trim() || !ok.test(e.start) || !ok.test(e.end)) { D.err = 'Type a name and times like 09:00.'; return redrawSheet(); }
-      const dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).slice(), nb = { ...(list.find((x) => x.id === e.id) || {}), start: e.start.padStart(5, '0'), end: e.end.padStart(5, '0'), activity: e.activity.trim(), link: e.link ? { app: e.link } : null }; if (!e.id) delete nb.id;
+      const u = urlOk(e.url); if (u.error) { D.err = u.message; return redrawSheet(); }
+      const dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).slice(), nb = { ...(list.find((x) => x.id === e.id) || {}), start: e.start.padStart(5, '0'), end: e.end.padStart(5, '0'), activity: e.activity.trim(), link: e.url && e.url.trim() ? { app: 'url', url: u.url, label: 'Link' } : e.link ? { app: e.link } : null }; if (!e.id) delete nb.id;
       const next = e.id ? list.map((x) => (x.id === e.id ? nb : x)) : list.concat(nb); return saveRoutine(next, e.id ? e.activity.trim() + ' saved' : e.activity.trim() + ' added'); },
     'rt.del': async () => { const e = D.edit, dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).filter((x) => x.id !== e.id); return saveRoutine(list, e.activity + ' removed'); },
     'rt.alt': async (v) => { const dd = D.week[D.day], prev = JSON.parse(JSON.stringify(dd)); const variants = v === '1' ? { ref: m.b.today.slice(0, 8) + '01', every: 2, alts: [dd.blocks.map((b) => ({ ...b }))] } : null; await S.saveDay(D.day, dd.blocks, variants); D.week = await S.week(); D.alt = 0; await refresh(); say({ msg: v === '1' ? D.day + ' now alternates weeks' : D.day + ' is the same every week', undo: async () => { await S.saveDay(D.day, prev.blocks, prev.variants); } }); },
@@ -285,6 +290,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     open: () => { closeMenu(); if (deps.open) return deps.open('schedule'); say({ msg: 'Schedule opens here', noUndo: true }); },
     menu: (a, el) => { const [k, arg] = a.split('~'); openMenu(k, arg, el); }, 'menu.close': () => closeMenu(), 'sheet.close': () => closeSheet(),
   };
+  Object.assign(act, X.acts({ m, S, deps, say, show, refresh, redraw: () => redrawSheet(), D: () => D, setD: (x) => { D = x; }, parseRef, run, close: () => closeSheet() }));
   async function saveRoutine(list, msg) { const dd = D.week[D.day], prev = JSON.parse(JSON.stringify(dd)); let variants = dd.variants, blocks = dd.blocks; if (D.alt && variants) { const alts = variants.alts.map((x, i) => (i === D.alt - 1 ? list : x)); variants = { ...variants, alts }; } else blocks = list;
     await S.saveDay(D.day, blocks, variants); D.week = await S.week(); D.edit = null; await refresh(); say({ msg, undo: async () => { await S.saveDay(D.day, prev.blocks, prev.variants); D.week = await S.week(); } }); }
   function download(file, type, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = file; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
@@ -302,10 +308,14 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     const it = e.target.closest && e.target.closest('.tl-it'); if (it && (e.key === 'Enter' || e.key === ' ') && name === 'timeline') { e.preventDefault(); D.sel = D.sel === it.dataset.ref.slice(11) ? null : it.dataset.ref.slice(11); redrawSheet(); }
     if (e.key === 'Enter' && e.target.dataset && /^(add\.title|add\.say)$/.test(e.target.dataset.in)) { e.preventDefault(); addGo(); } }, true);
   document.addEventListener('input', (e) => { const t = e.target, k = t.dataset && t.dataset.in; if (!k) return;
+    if (k === 'gt.date') { if (/^\d{4}-\d{2}-\d{2}$/.test(t.value)) act['gt.set'](t.value); return; }
+    if (X.input(k, t.value, D)) return;
     if (k === 'srch') { D.q = t.value; clearTimeout(pvTimer); pvTimer = setTimeout(async () => { D.res = await S.search(D.q); const r = document.getElementById('srch-res'); if (r) r.innerHTML = A.searchRes(D); }, 80); }
     else if (k === 'add.title') D.form.title = t.value; else if (k === 'add.trm') D.form.trm = t.value;
     else if (k === 'add.say') { D.form.say = t.value; clearTimeout(pvTimer); pvTimer = setTimeout(updatePreview, 120); }
     else if (k.startsWith('ev.')) { D.d[k.slice(3)] = t.value; D.dirty = true; const b = sel('#ev-save'); if (b) b.disabled = false; }
     else if (k.startsWith('rt.')) D.edit[k.slice(3)] = t.value; else if (k === 'bt.title') D.f.title = t.value; else if (k === 'pt.text') D.text = t.value; else if (k === 'pl.name') D.plName = t.value; });
+  // the focus pill counts down on its own: only the number changes
+  setInterval(() => { const f = S.focusState(); document.querySelectorAll('[data-focus-left]').forEach((e) => { if (f) e.textContent = X.focusLeftText(f); }); if (!f && m.b && m.b.fs) refresh(); }, 1000);
   return { refresh, show, closeSheet, act, say };
 }

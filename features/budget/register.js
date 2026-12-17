@@ -2,16 +2,21 @@
 //   const b = await registerBudget({ registry, bus, today, look?, engine?, members? (() => identity household members), services? (createServices) or call + openLink (the door's server calls and the provider window), ownerHousehold?, keys? (dev: pretend the server has its keys) })
 // With no `engine` (the dev build) it makes an in-memory one with made-up data; with real data the door passes createBudget({store, bus, today, me, partner, ...}).
 import { installBudget } from './widget.js';
-import { createDevBudget } from './dev.js';
 import { createModel } from './model.js';
 import { createBudget } from '../../engines/budget/engine.js';
 import { makeOpenLink } from './open-link.js';
-import { createServices } from '../../engines/budget/services/index.js';
-import { fakeCall, fakeOpenLink } from './dev-server.js';
+// The outside-service clients (bank, receipts, AI, links) are only needed when a Connections screen opens, so they are fetched then, not with the widget.
+// A call on this object waits for the real one; the dev page's pretend server is fetched only when no real `call` was given.
+async function lazyServices({ call, keys, today, openLink, eng }) {
+  let real = null; const get = () => (real = real || (async () => { const [{ createServices }, dev] = await Promise.all([import('../../engines/budget/services/index.js'), call ? null : import('./dev-server.js')]);
+    return createServices({ call: call || dev.fakeCall({ keys, today }), openLink: openLink || (dev ? dev.fakeOpenLink : async () => ({ failed: true })), today, now: eng.now, ids: eng.ids }); })());
+  const ns = (name) => new Proxy({}, { get: (_, fn) => (...a) => get().then((s) => s[name][fn](...a)) });
+  return { toggles: (...a) => get().then((s) => s.toggles(...a)), rates: (...a) => get().then((s) => s.rates(...a)), bank: ns('bank'), receipts: ns('receipts'), ai: ns('ai'), links: ns('links') };
+}
 export async function registerBudget({ registry, bus, today, look, engine = null, members = null, sym = '$', services = null, ownerHousehold = false, seed = true, keys = false, call = null, openLink = null, addTask = null }) {
-  const dev = engine ? null : await createDevBudget({ bus, today, seed }), eng = engine || dev.engine;
+  const dev = engine ? null : await (await import('./dev.js')).createDevBudget({ bus, today, seed }), eng = engine || dev.engine;
   const model = dev ? dev.model : createModel({ engine: eng, members, sym });
-  const sv = services || createServices({ call: call || fakeCall({ keys, today }), openLink: openLink || fakeOpenLink, today, now: eng.now, ids: eng.ids });
+  const sv = services || await lazyServices({ call, keys, today, openLink, eng });
   const widget = installBudget({ model, registry, look, services: sv, ownerHousehold, bus, addTask });
   return { widget, engine: eng, model, dev };
 }

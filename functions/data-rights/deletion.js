@@ -10,7 +10,7 @@ const household = require('../sharing/household'); const circles = require('../s
 
 const WAIT_DAYS = 14; const DAY = 86400000; const FRESH_LOGIN_MS = 10 * 60 * 1000;
 // server-only collections that hold a `uid` field
-const BY_UID = ['bankItems', 'bankStates', 'healthTokens', 'healthLinks', 'healthAccounts', 'billingLinks', 'jobs'];
+const BY_UID = ['bankItems', 'bankStates', 'healthTokens', 'healthLinks', 'healthAccounts', 'billingLinks', 'jobs', 'skinShares', 'choreHelpers'];
 const BY_DOC = ['userSecrets', 'limits', 'entitlements', 'blocks'];
 
 async function requestDeletion(ctx, req) {
@@ -38,9 +38,11 @@ async function cancelDeletion(ctx, req) {
 }
 
 async function eraseAll(ctx, uid) {
+  const hid = ((await ctx.db.doc(`users/${uid}`).get()).data() || {}).householdId || '';      // read before detach clears it: the person's files in the household folder go too
   await circles.detachAll(ctx, uid);       // circles first: what the person added is deleted, an owned shared space is offered or ended
   await household.detach(ctx, uid);
-  await ctx.storage.deletePrefix(`users/${uid}/`); await ctx.storage.deletePrefix(`exports/${uid}/`);
+  await ctx.storage.deletePrefix(`users/${uid}/`); await ctx.storage.deletePrefix(`exports/${uid}/`); await ctx.storage.deletePrefix(`skinPhotos/${uid}/`);   // sealed skin photos (client-written, storage.rules)
+  if (hid) await ctx.storage.deletePrefix(`households/${hid}/files/${uid}/`);
   await ctx.db.recursiveDelete(ctx.db.doc(`users/${uid}`));
   for (const c of BY_UID) { const s = await ctx.db.collection(c).where('uid', '==', uid).get(); for (const d of s.docs) await d.ref.delete(); }
   for (const c of BY_DOC) await ctx.db.doc(`${c}/${uid}`).delete();

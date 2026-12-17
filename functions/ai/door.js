@@ -35,13 +35,14 @@ function allowed(task, ent, nowMs) { return task.bundle === 'any' ? bundlesActiv
 async function run(ctx, req) {
   const d = req.data || {}; const task = typeof d.task === 'string' ? tasks.get(d.task) : null; if (!task) fail('input.invalid');
   const uid = await requireSignedIn(ctx, req, { verified: true });
-  const maxBytes = task.vision ? Math.ceil(ctx.plans.IMAGE_MAX_BYTES * 1.4) + 8192 : ctx.plans.LIMITS_PAYLOAD_BYTES; if (bytesOf(d) > maxBytes) fail('input.tooLarge');
+  const maxBytes = task.vision ? (Math.ceil(ctx.plans.IMAGE_MAX_BYTES * 1.4) + 8192) * (task.images || 1) : task.maxBytes || ctx.plans.LIMITS_PAYLOAD_BYTES; if (bytesOf(d) > maxBytes) fail('input.tooLarge');
   const flags = (await ctx.flags()) || {}; const ks = flags.killSwitch || {};
   if (ks.ai || ks[`ai.${task.name}`] || (flags.degradeStep || 0) >= 3) return rules('feature.off');
+  if (task.flag && flags[task.flag] !== true) return rules('feature.off');                      // a task behind its own switch (skinAi): off until the flag is true
   const consent = await store.get(ctx.db, `users/${uid}/account/consent`); if (!consent || consent.ai !== true) fail('ai.consentRequired');
-  const user = (await store.get(ctx.db, `users/${uid}`)) || {}; if (user.ageBand === 'under18' && /^(diet|training)\./.test(task.name)) fail('blocked');
+  const user = (await store.get(ctx.db, `users/${uid}`)) || {}; if (user.ageBand === 'under18' && /^(diet|training|skin)\./.test(task.name)) fail('blocked');
   const v = validate(task.input, d.input, { strip: true }); if (!v.ok) fail('input.invalid');
-  const input = safety.sanitize(v.value);
+  const input = safety.sanitize(v.value, task.input);
 
   const own = await byok.settings(ctx, uid); const useOwn = !!(own.has && own.enabled);
   let ent = null; let plan = 'own';
@@ -92,10 +93,11 @@ async function execute(ctx, { uid, task, input, useOwn, plan, flags }) {
   if (usage.cost) { await limit.addCost(ctx, uid, 'ai', useOwn ? 0 : usage.cost); }
   const cacheHit = usage.cached > 0;
   if (problems.length) { log('bad-output', { repaired, tokensIn: usage.in, tokensOut: usage.out, costMicro: usage.cost, latencyMs: ctx.now() - t0 }); await giveBack(); return rules('ai.badOutput'); }
+  if (task.finish) out = task.finish(out, input);                                                  // server-set fields the model must not decide (estimate flags, allergens unverified)
   const left = useOwn ? null : await limit.usage(ctx, uid, 'ai', caps);
   if (left) await ctx.db.doc(`users/${uid}/account/usage`).set({ ai: left, at: ctx.now() }, { merge: true }); // mirror for "12 of 20 left today"
   log(repaired ? 'repaired' : 'ok', { model: model.id, tokensIn: usage.in, tokensCached: usage.cached, tokensOut: usage.out, costMicro: usage.cost, cacheHit, latencyMs: ctx.now() - t0, repaired });
-  return { ok: true, source: 'ai', task: task.name, proposal: out, usage: left, ...(repaired ? { repaired: true } : {}) };
+  return { ok: true, source: 'ai', task: task.name, proposal: out, result: out, usage: left, ...(repaired ? { repaired: true } : {}) };
 }
 
 async function onProviderError(ctx, uid, useOwn, r, task, log) {

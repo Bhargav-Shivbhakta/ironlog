@@ -1,5 +1,5 @@
 // Export a day, a week or everything as an .ics file (S-29) and the whole plan as JSON (S-30). Times stay "floating" (the wall clock where you are) unless an item has a zone.
-import { toMin } from './clock.js';
+import { toMin, isoOf } from './clock.js';
 import { addDays } from '../time/civil.js';
 const esc = (s) => String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 const fold = (l) => { const out = []; let s = l; while (s.length > 74) { out.push(s.slice(0, 74)); s = ' ' + s.slice(74); } out.push(s); return out.join('\r\n'); };
@@ -7,7 +7,7 @@ const stamp = (date, m) => date.replace(/-/g, '') + 'T' + String(Math.floor(m / 
 const RR = { daily: 'DAILY', weekly: 'WEEKLY', monthly: 'MONTHLY', yearly: 'YEARLY' };
 // items: [{id, date, title, start:'HH:MM', end, location, notes, repeat:{type, until}, tz}] (all-day when no start)
 export function toIcs(items, { name = 'Schedule', now = new Date('2026-01-01T00:00:00Z') } = {}) {
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Home Hub//Schedule//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + esc(name)], st = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Home Hub//Schedule//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + esc(name)], st = isoOf(now.getTime()).replace(/[-:]/g, '').replace(/\.\d+/, '');
   for (const it of items) {
     L.push('BEGIN:VEVENT', 'UID:' + esc(it.id || it.date + it.title) + '@homehub', 'DTSTAMP:' + st);
     if (it.start) { const s = toMin(it.start), e = it.end ? toMin(it.end) : s + 30, z = it.tz ? ';TZID=' + it.tz : ''; L.push('DTSTART' + z + ':' + stamp(it.date, s), 'DTEND' + z + ':' + (e > s ? stamp(it.date, e) : stamp(addDays(it.date, 1), e))); }

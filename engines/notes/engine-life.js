@@ -10,11 +10,11 @@ import { htmlToText, noteLines, esc } from './text.js';
 import { resetDue, resetFields } from './reset.js';
 import { fireDate } from './reminders.js';
 import { msOf } from './dates.js';
-import { sectionOf } from './sections.js';
+import { SEC } from './lazies.js';
 
 export function createLife(c, api) {
   const { S, change, put, putMany, addMany, delMany, undelMany, why, ids, me, head, itemsOf, today, nowMin, nowMs, liveHeads } = c;
-  const mk = () => ids('i'), secOf = (t) => { const r = sectionOf(t, S.settings.learnedSections || {}); return r.how === 'unknown' || r.how === 'none' ? null : r.section; };
+  const mk = () => ids('i'), secOf = (t) => { const r = SEC.sync().sectionOf(t, S.settings.learnedSections || {}); return r.how === 'unknown' || r.how === 'none' ? null : r.section; };
   const guard = (id) => { const h = head(id); return c.guard(h) ? h : null; };
   const edit = (id, fields, msg, k = 'edit') => change(async () => { const h = guard(id); if (!h) return false; if (h.locked && !['pin', 'color', 'archived'].some((f) => f in fields) && !c.vaultOpen()) return why('Unlock it first.'); await put(h, fields); return typeof msg === 'function' ? msg(h) : msg; }, { log: { listId: id, k } });
   const A = {
@@ -23,7 +23,7 @@ export function createLife(c, api) {
       const type = o.type === 'note' ? 'note' : 'list', sortOn = o.autoSort != null ? !!o.autoSort : !!o.shopping, space = o.space || (S.settings.defaultSpace || 'me'), title = String(o.title || '').trim().slice(0, LIM.title) || (type === 'note' ? 'Untitled' : 'New checklist');
       if (liveHeads().filter((h) => !h.template).length >= LIM.lists) return why('You have the most lists allowed (' + LIM.lists + '). Delete or archive some first.');
       const h = M.newHead({ type, title, html: type === 'note' ? o.html || '' : null, space, shopping: !!o.shopping, autoSort: sortOn, from: o.from || null, tags: o.tags || [], due: o.due || null, remind: o.remind || (o.due ? DEFAULTS.remind : 'off'), reset: o.reset || null, hide: o.hide, template: !!o.template, color: o.color || '', tpl: o.tpl || [] }, nowMs());
-      h.id = ids(type === 'note' ? 'nt' : 'cl'); h.space = space; if (h.reset) h.reset = { ...h.reset, since: today() };
+      if (sortOn) await SEC.get(); h.id = ids(type === 'note' ? 'nt' : 'cl'); h.space = space; if (h.reset) h.reset = { ...h.reset, since: today() };
       await c.addMany([h]); const lines = (o.items || []).map((x) => (typeof x === 'string' ? { t: x } : x)).filter((x) => x.t && String(x.t).trim()).slice(0, LIM.items);
       if (type === 'list' && lines.length && !o.template) { const arr = lines.map((x, i) => ({ id: x.id || mk(), t: String(x.t).trim().slice(0, LIM.item), done: !!x.done, parent: x.parent || null, assignee: null, section: x.section || (sortOn && c.auto.mode('NOTES-SORT') !== 'off' ? secOf(x.t) : null), order: (i + 1) * STEP, doneAt: null, doneBy: null, listId: h.id })); await addMany(arr.map((x) => ({ ...M.normalizeItem(x), id: x.id, space }))); }
       emit_('note.saved', h.id); S.settings.recents = [h.id, ...(S.settings.recents || []).filter((x) => x !== h.id)].slice(0, LIM.recents); return (type === 'note' ? 'New note ' : 'New checklist ') + '"' + h.title + '"';
@@ -45,7 +45,7 @@ export function createLife(c, api) {
     setReset: (id, rule) => edit(id, { reset: rule ? { ...rule, since: today() } : null, lastReset: null }, rule ? 'This list will untick itself' : 'This list no longer resets', 'reset'),
     addTag: (id, tag) => { const h = head(id); const t = h && addTag(h.tags, tag); return t ? edit(id, { tags: t }, 'Tagged #' + t[t.length - 1], 'tag').then(async (r) => { if (r) await c.settingsSave({ tagPrefs: learnTag(S.settings.tagPrefs || {}, h.title, t[t.length - 1]) }); return r; }) : Promise.resolve(null); },
     removeTag: (id, tag) => { const h = head(id), t = h && removeTag(h.tags, tag); return t ? edit(id, { tags: t }, 'Removed #' + tag, 'tag') : Promise.resolve(null); },
-    suggestTags: (id) => { const h = head(id); if (!h || h.locked) return []; const text = h.type === 'note' ? htmlToText(h.html) : itemsOf(id).map((i) => i.t).join(' '); return suggestTags({ title: h.title, text, tags: h.tags }, { known: [...new Set(liveHeads().flatMap((x) => x.tags))], prefs: S.settings.tagPrefs || {} }); },
+    suggestTags: (id) => { const h = head(id); if (!h || h.locked || (c.auto && c.auto.mode('NOTES-TAG') === 'off')) return []; const text = h.type === 'note' ? htmlToText(h.html) : itemsOf(id).map((i) => i.t).join(' '); return suggestTags({ title: h.title, text, tags: h.tags }, { known: [...new Set(liveHeads().flatMap((x) => x.tags))], prefs: S.settings.tagPrefs || {} }); },
     archive: (id, on = true) => change(async () => { const h = guard(id); if (!h) return false; await put(h, { archived: !!on }); return on ? 'Archived "' + h.title + '"' : 'Restored "' + h.title + '"'; }, { log: { listId: id, k: on ? 'archive' : 'restore' } }),
     // the other kind: a checklist becomes a note (its items as lines) and a note becomes a checklist (its lines as items). Nothing is lost: the old text stays in the Bin of the record's history through Undo.
     setKind: (id, kind) => change(async () => {
@@ -61,13 +61,13 @@ export function createLife(c, api) {
     // weekly reset and its catch-up: every list with a repeat whose time has passed is unticked (once), and gets its next due date
     applyResets: () => change(async () => {
       let n = 0; for (const h of liveHeads()) { const f = resetFields(h, today(), nowMin()); if (!f || h.locked) continue; const its = itemsOf(h.id).filter((x) => x.done);
-        await putMany([[h, f], ...its.map((x) => [x, { done: false, doneAt: null, doneBy: null }])]); n++; c.emitOnce('notes.reset', h.id); }
+        await putMany([[h, f], ...its.map((x) => [x, { done: false, doneAt: null, doneBy: null }])]); n++; c.emitOnce('notes.reset', h.id, its.length); }
       return n ? 'Reset ' + n + (n === 1 ? ' list' : ' lists') : false; }, { log: null }),
     resetsDue: () => liveHeads().filter((h) => resetDue(h, today(), nowMin())).map((h) => h.id),
     fireDate,
   };
   const emit_ = (t, id) => c.emit(t, { ref: id });
-  c.emitOnce = (t, id) => { try { c.emit('automation.ran', { ruleId: 'NOTES-RESET', ref: String(id) }); } catch { /* not in the catalogue yet */ } void t; };
+  c.emitOnce = (t, id, count) => { try { c.emit('lists.reset', { ref: String(id), count }); c.emit('automation.ran', { ruleId: 'NOTES-RESET', ref: String(id) }); } catch { /* a listener failed; the reset itself is done */ } void t; };
   c.itemsForEdit = (h) => (h.locked ? c.lockedItemsOf(h) : itemsOf(h.id).slice());
   c.idxRemoveIf = (h, gone) => { if (gone) c.idx.remove(h.id); };
   c.lastEdit = (h) => { let at = h._at || 0, by = h._by; for (const i of itemsOf(h.id)) if ((i._at || 0) > at) { at = i._at; by = i._by; } return { at, by }; };

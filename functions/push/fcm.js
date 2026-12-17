@@ -23,8 +23,10 @@ function classify(r) {
   return { ok: false, drop: false, retry: false, code: 'UNKNOWN' };
 }
 // Lock-screen text stays generic (SECURITY 4.4): the caller passes a generic title/body and a route, never health or money values.
-function buildMessage({ token, title, body, route, door, rid, link }) {
-  return { message: { token, notification: { title, body }, data: { route: String(route || ''), door: String(door || 'today'), rid: String(rid || '') },
+// Buttons (AUT-060): `actions` ('stop', 'snooze', ...) and `snoozeMin` ride in `data` (FCM data values are strings) with the ids the service worker needs to act (`sourceKind`, `sourceId`); only present when the reminder has them.
+const extras = (m) => ({ ...(m.actions && m.actions.length ? { actions: m.actions.join(',') } : {}), ...(m.snoozeMin ? { snoozeMin: String(m.snoozeMin) } : {}), ...(m.sourceKind ? { sourceKind: m.sourceKind } : {}), ...(m.sourceId ? { sourceId: m.sourceId } : {}) });
+function buildMessage({ token, title, body, route, door, rid, link, actions, snoozeMin, sourceKind, sourceId }) {
+  return { message: { token, notification: { title, body }, data: { route: String(route || ''), door: String(door || 'today'), rid: String(rid || ''), ...extras({ actions, snoozeMin, sourceKind, sourceId }) },
     android: { priority: 'HIGH', notification: { channel_id: 'reminders' } }, apns: { headers: { 'apns-priority': '10' }, payload: { aps: { sound: 'default' } } },
     webpush: { headers: { Urgency: 'high', TTL: '3600' }, fcm_options: link ? { link } : undefined } } };
 }

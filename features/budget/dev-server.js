@@ -17,6 +17,9 @@ export function fakeCall({ keys = false, today = () => '2026-12-17' } = {}) {
       case 'ai.config': return { ok: true, recap: true, ask: true };
       case 'ai.recap': return { ok: true, text: `You spent ${b.facts.spent} so far.` };
       case 'ai.ask': return { ok: true, text: `In 30 days you will have about ${b.facts.in30}.` };
+      case 'advisor.config': case 'assistant.config': return { ok: true, enabled: true };
+      case 'advisor.publish': return { ok: true, url: 'https://budget.example/a/' + b.linkId }; case 'advisor.revoke': return { ok: true };
+      case 'assistant.publish': return { ok: true, endpoint: 'https://budget.example/assistant/' + b.grantId }; case 'assistant.sync': case 'assistant.revoke': return { ok: true };
       default: return { ok: false, error: { code: 'unknown' } };
     }
   };

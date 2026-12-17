@@ -63,6 +63,7 @@ const TASKS = {
     instruction: 'Read the receipt in the image: merchant, date, currency and the line items with prices as printed, and the total. If it is not a receipt, set isReceipt false.',
     input: O({ image: IMAGE }), output: O({ isReceipt: { type: 'boolean' }, merchant: S(80), date: S(10), currency: S(3), total: N(0, 1000000), lines: A(O({ name: S(80), qty: N(0, 1000), price: N(0, 1000000) }, ['name', 'price']), 60) }, ['isReceipt']) },
 };
+Object.assign(TASKS, require('./tasks-more')({ S, N, I, A, O, HM, IMAGE }));
 for (const [name, t] of Object.entries(TASKS)) { t.name = name; t.tool = { name: 'answer', description: `Return the answer for ${name}.`, input_schema: t.output }; }
 const get = (name) => (Object.prototype.hasOwnProperty.call(TASKS, name) ? TASKS[name] : null);
 module.exports = { TASKS, get };

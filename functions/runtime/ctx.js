@@ -43,6 +43,8 @@ function build({ secrets = {}, region } = {}) {
     } },
     storage: {
       put: (path, body, type) => bucket().file(path).save(body, { contentType: type, resumable: false }),
+      get: async (path) => { try { return (await bucket().file(path).download())[0]; } catch (e) { if (e && e.code === 404) return null; throw e; } },
+      remove: (path) => bucket().file(path).delete({ ignoreNotFound: true }),
       signedUrl: async (path, ttlSec) => (await bucket().file(path).getSignedUrl({ action: 'read', expires: Date.now() + ttlSec * 1000 }))[0],
       deletePrefix: (prefix) => bucket().deleteFiles({ prefix, force: true }),
       list: async (prefix) => (await bucket().getFiles({ prefix }))[0].map((f) => f.name),

@@ -36,7 +36,9 @@ export function createModel({ engine: S, today, hhmm, kv, deps = {}, names = {},
     if (settings.review.morning && dueNow('morning', noon, wd) && !(await kv.get('sch.rev.morning.' + t))) { const c = await S.morning(t); if (c) cards.push({ ...c, kind: 'morning' }); }
     if (settings.review.evening && dueNow('evening', noon, wd) && !(await kv.get('sch.rev.evening.' + t))) { const c = await S.evening(t); if (c && (c.move.length || c.letGo.length || !c.yes)) cards.push({ ...c, kind: 'evening' }); }
     const proposals = await S.automations.proposals(), runs = await S.automations.runs();
-    m.b = { today: t, now: r.minutes, days, linked, settings, modes, free, replan: rp, cards, proposals, runs, focus: await S.focusToday().catch(() => ({ minutes: 0 })), lastDay };
+    const fs = S.focusState(); let banner = null; try { await S.noticeSync(t); banner = await S.banner(); } catch { banner = null; }
+    for (const d of Object.keys(m.extra || {})) { const r = await S.dayOn(d); if (r.day) m.extra[d] = r.day; }
+    m.b = { fs, banner, today: t, now: r.minutes, days, linked, settings, modes, free, replan: rp, cards, proposals, runs, focus: { minutes: await S.focusToday().catch(() => 0) }, lastDay };
     return m.b;
   };
 
@@ -46,7 +48,9 @@ export function createModel({ engine: S, today, hhmm, kv, deps = {}, names = {},
   m.catMeta = (k) => { const c = m.b.days[0].cats.find((x) => x.key === k); return c || { key: k, label: k, color: 'var(--color-graphic)' }; };
   m.catColor = (k) => m.catMeta(k).color;
   m.items = (i, all) => { const d = m.b.days[i], h = m.hidden(); return d.items.filter((x) => x.type !== 'source' || true).filter((x) => all || !h.has(x.cat)).filter((x) => !(i === 0 && m.ui.hidePast && !all && ['done', 'missed', 'past'].includes(x.state))); };
-  m.find = (id, date) => { for (const d of m.b.days) { if (date && d.date !== date) continue; const x = d.items.find((q) => q.id === id); if (x) return { ...x, dayIndex: m.b.days.indexOf(d) }; } return null; };
+  m.extra = {};
+  m.focus = () => { const f = m.b && m.b.fs; return f ? { left: String(Math.floor(f.left / 60)).padStart(2, '0') + ':' + String(f.left % 60).padStart(2, '0'), paused: f.paused, label: f.label } : null; };
+  m.find = (id, date) => { for (const d of [...m.b.days, ...Object.values(m.extra)]) { if (date && d.date !== date) continue; const x = d.items.find((q) => q.id === id); if (x) return { ...x, dayIndex: m.b.days.indexOf(d) }; } return null; };
   m.current = () => m.b.days[0].blocks.find((x) => x.state === 'now') || null;
   m.nextUp = () => m.b.days[0].items.filter((x) => x.type !== 'travel' && x.start > m.b.now && x.cat !== 'sleep')[0] || null;
   m.linkedOf = (date, id) => m.b.linked[date + '|' + id] || {};

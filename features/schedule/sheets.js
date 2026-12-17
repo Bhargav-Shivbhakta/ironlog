@@ -1,6 +1,6 @@
 // The sheets of the approved mockup: block, event, Your day, week (list and grid), free time, search, categories, add. Each returns {t, sub, b, f, label}.
 // widget.js opens them in core/ui/sheet; D is the sheet's own draft state.
-import { ic, esc, btn, tk, chip, seg, bar, dur, hmOf, toggle } from './html.js';
+import { ic, esc, btn, ibtn, tk, chip, seg, bar, dur, hmOf, toggle } from './html.js';
 import { DAY_SHORT, DAY_LONG, LINK_LABEL, LINK_ICON, LINK_HEAD, dom, longDate } from './model.js';
 import { ref } from './widget-views.js';
 import { weekday, addDays } from '../../engines/time/civil.js';
@@ -16,13 +16,13 @@ export const pill = (m, x) => {
   return `<span class="status status--plan">${x.date === m.b.today ? 'Starts in ' + dur(x.start - m.b.now) : esc(m.dayName(x.date))}</span>`;
 };
 const sec = (icn, title, meta, list) => `<div class="shs"><h4>${ic(icn)}${title}${meta ? `<small>${meta}</small>` : ''}</h4><ul class="shl" role="list">${list}</ul></div>`;
-const linkRow = (app, q, date) => `<li class="${q.done ? 'done' : ''}">${tk('lk.tick|' + app + '~' + q.id + '~' + (q.done ? 0 : 1), q.done, (q.done ? 'Untick ' : 'Tick ') + q.title)}<span class="t"><span>${esc(q.title)}</span><small>${esc(q.detail || (app === 'diet' && q.kcal ? q.kcal + ' kcal' : '') || '')}${q.late ? ' · <span class="late">late</span>' : ''}</small></span></li>`;
+const linkRow = (app, q, date) => `<li class="${q.done ? 'done' : ''}">${tk('lk.tick|' + app + '~' + q.id + '~' + (q.done ? 0 : 1), q.done, (q.done ? 'Untick ' : 'Tick ') + q.title)}<span class="t"><span>${esc(q.title)}</span><small>${esc(q.detail || (app === 'diet' && q.kcal ? q.kcal + ' kcal' : '') || '')}${q.late ? ' · <span class="late">late</span>' : ''}</small></span>${app === 'tasks' && !q.done ? ibtn('t.focus|' + q.id, 'timer', 'Focus on ' + q.title) : ''}</li>`;
 
 export function block(m, D) {
   const x = m.find(D.id, D.date); if (!x) return { t: 'Gone', b: '<p class="empty-s">This block was removed.</p>' };
   const L = m.linkedList(x.date, x.id), cat = m.catMeta(x.cat), s = x.state;
   let b = `<div class="status-line">${pill(m, x)}<span class="lead-dot" style="--c:${cat.color}"></span>${esc(cat.label)}${x.moves && x.movedAt ? ' · moved' : ''}</div>` + (s === 'now' ? bar((m.b.now - x.start) / Math.max(1, x.end - x.start)) : '');
-  b += `<div class="btnrow">${x.done ? btn('b.tick|' + ref(x), 'Mark not done', 'btn--secondary', 'rotate-ccw') : btn('b.tick|' + ref(x), 'Mark block done', 'btn--primary', 'check')}${x.link && x.link.app !== 'url' ? btn('b.link|' + ref(x), 'Open ' + esc(LINK_LABEL[x.link.app] || x.link.label || ''), 'btn--secondary', 'external-link') : ''}${x.type === 'block' && s !== 'done' ? btn('b.skip|' + ref(x), 'Skip today', 'btn--secondary', 'x') : ''}</div>`;
+  b += `<div class="btnrow">${x.done ? btn('b.tick|' + ref(x), 'Mark not done', 'btn--secondary', 'rotate-ccw') : btn('b.tick|' + ref(x), 'Mark block done', 'btn--primary', 'check')}${x.link && x.link.app !== 'url' ? btn('b.link|' + ref(x), 'Open ' + esc(LINK_LABEL[x.link.app] || x.link.label || ''), 'btn--secondary', 'external-link') : x.link && x.type === 'block' ? btn('b.link|' + ref(x), 'Open link', 'btn--secondary', 'external-link') : ''}${x.type === 'block' && s !== 'done' ? btn('b.focus|' + ref(x), 'Focus', 'btn--secondary', 'timer') : ''}${x.type === 'block' && s !== 'done' ? btn('b.skip|' + ref(x), 'Skip today', 'btn--secondary', 'x') : ''}</div>`;
   if (x.type === 'block') b += `<div class="shs"><h4>${ic('clock')}Time<small>${x.startHM} – ${x.endHM}</small></h4><div class="chips" role="group" aria-label="Move this block">${chipChoices(x.start, x.end).filter((c) => [-30, -15, 15, 30].includes(c.delta)).map((c) => chip('mv|' + ref(x) + '~' + c.start, (c.delta > 0 ? '+' : '−') + Math.abs(c.delta) + ' min', false)).join('')}${btn('tl.open|' + (x.date === m.b.today ? 0 : m.b.days.findIndex((d) => d.date === x.date)), 'Show on timeline', 'btn--secondary', 'calendar-clock')}</div></div>`;
   for (const [app, items] of L) b += sec(LINK_ICON[app] || 'list-checks', LINK_HEAD[app] || app, items.filter((q) => !q.done).length + ' left', items.map((q) => linkRow(app, q, x.date)).join(''));
   if (x.steps && x.steps.length) b += sec('list-checks', 'Steps', x.steps.length, x.steps.map((st) => `<li><span class="t"><span>${esc(st.title || st.name || String(st))}</span>${st.minutes ? `<small>${st.minutes} min</small>` : ''}</span></li>`).join(''));
@@ -85,7 +85,7 @@ export const search = (m, D) => ({ t: 'Search Schedule', b: `<div class="input-w
 export function cats(m, D) {
   const hid = m.hidden(), all = D.cats || [];
   const b = `<ul class="shl" role="list">${all.map((c) => `<li><span class="lead-dot" style="--c:${c.color}"></span><span class="t"><span>${esc(c.label)}</span><small>${c.n || 0} this week</small></span><button type="button" class="lnk" data-act="s.cat.only|${c.key}" aria-label="Show only ${esc(c.label)}">Only</button>${toggle('cat.tog|' + c.key, !hid.has(c.key), 'Show ' + c.label)}</li>`).join('')}</ul>`;
-  return { t: 'Categories', sub: 'Show or hide them in every view', b, f: btn('cat.all', 'Show all', 'btn--secondary') + btn('past.tog', m.ui.hidePast ? 'Show past blocks' : 'Hide past blocks', 'btn--secondary') };
+  return { t: 'Categories', sub: 'Show or hide them in every view', b, f: btn('ce.open', 'Edit categories', 'btn--secondary', 'pencil') + btn('cat.all', 'Show all', 'btn--secondary') + btn('past.tog', m.ui.hidePast ? 'Show past blocks' : 'Hide past blocks', 'btn--secondary') };
 }
 
 export function add(m, D) {

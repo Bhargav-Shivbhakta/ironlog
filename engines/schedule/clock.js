@@ -1,7 +1,7 @@
 // Minutes, "HH:MM", 5-minute snapping and the routine day (the day turns over at 04:30, not at midnight).
 // Ported from apps/schedule.html: toMinutes, minutesToTime, sortKey, dayMinutes, durLabel, formatMinutesCompact, todayStr, nowMinutesOfRoutineDay.
 // Everything works on plain numbers and date keys, never on the device zone, so the same inputs give the same output anywhere.
-import { addDays } from '../time/civil.js';
+import { addDays, toZone } from '../time/civil.js';
 
 export const DAY_TURN = 270;                      // 04:30: before this the routine day is still "yesterday" (live todayStr)
 export const STEP = 5;                            // drag and the time chips snap to 5 minutes
@@ -25,3 +25,6 @@ export function routineNow(wall) {
 // minutes (possibly past 1440) -> a block range {start,end} in minutes where an overnight block ends after midnight
 export const span = (b) => { const s = toMin(b.start), e = toMin(b.end); return { s, e: e > s ? e : e < s ? e + 1440 : s }; };
 export const overlaps = (a, b) => a.s < b.e && a.e > b.s;
+// an instant as an ISO-8601 UTC string, from engines/time (no Date string helpers)
+export const isoOf = (ms) => { const z = toZone(ms, 'UTC'), s = Math.floor((((ms % 60000) + 60000) % 60000) / 1000), f = ((ms % 1000) + 1000) % 1000; return `${z.date}T${z.time}:${String(s).padStart(2, '0')}.${String(f).padStart(3, '0')}Z`; };
+export const utcDay = (ms) => toZone(ms, 'UTC').date;

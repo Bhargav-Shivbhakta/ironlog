@@ -53,6 +53,25 @@ export function createPushClient({ call, enabled = () => true, opts = {} } = {})
   };
 }
 // ---- AI: break a task down, split a spoken or pasted dump, read an odd date or repeat. Always shown for review; names are not sent ----
+// The server answers {rules: [{freq: daily|weekly|monthly|yearly, interval, byDay?: ['mo'..'su'], dayOfMonth?, until?}]} (functions/ai/tasks.js 'schedule.parseRepeat'); the first rule is used.
+// The older flat shape {freq, every, weekday?} is still read. Returns {freq, every, weekday?, until?} for the engine, or null when it does not fit one of our five.
+const DAYIDX = { su: 0, mo: 1, tu: 2, we: 3, th: 4, fr: 5, sa: 6 };
+export function ruleFromAnswer(data) {
+  const d = data && Array.isArray(data.rules) ? data.rules[0] : data; if (!d || typeof d !== 'object') return null;
+  const every = Number.isInteger(d.interval) ? d.interval : Number.isInteger(d.every) ? d.every : 1, until = /^\d{4}-\d{2}-\d{2}$/.test(d.until || '') ? { until: d.until } : {};
+  if (!(every >= 1 && every <= 366)) return null;
+  const by = Array.isArray(d.byDay) ? d.byDay.filter((x) => x in DAYIDX) : [];
+  if (['daily', 'days', 'weekdays'].includes(d.freq) && !(d.freq === 'daily' && every > 1)) return { freq: d.freq === 'days' ? 'days' : d.freq, every, ...until };
+  if (d.freq === 'daily') return { freq: 'days', every, ...until };
+  if (d.freq === 'weekly') {
+    const set = new Set(by); if (set.size === 5 && ['mo', 'tu', 'we', 'th', 'fr'].every((x) => set.has(x)) && every === 1) return { freq: 'weekdays', every: 1, ...until };
+    if (set.size > 1) return null;                                    // "Tuesday and Thursday" is two repeats; the person picks one (the sheet says so)
+    const w = d.weekday >= 0 && d.weekday <= 6 ? d.weekday : by.length ? DAYIDX[by[0]] : undefined; return { freq: 'weekly', every, ...(w != null ? { weekday: w } : {}), ...until };
+  }
+  if (d.freq === 'monthly') return { freq: 'monthly', every, ...until };
+  if (d.freq === 'yearly') return every * 12 <= 366 ? { freq: 'monthly', every: every * 12, ...until } : null;
+  return null;
+}
 export function createAiClient({ call, enabled = () => true, opts = {} } = {}) {
   const gate = () => (enabled() ? null : fail('off', FALLBACKS.ai));
   return {
@@ -69,8 +88,7 @@ export function createAiClient({ call, enabled = () => true, opts = {} } = {}) {
     },
     async parseRepeat(text) {
       const g = gate(); if (g) return g; const r = await ask(call, 'adapters.ai.parseRepeat', { text: strip(text).slice(0, 120) }, opts); if (!r.ok) return r;
-      const d = r.data || {}, ok = ['daily', 'days', 'weekly', 'weekdays', 'monthly'].includes(d.freq) && Number.isInteger(d.every) && d.every >= 1 && d.every <= 366;
-      return ok ? { ok: true, rule: { freq: d.freq, every: d.every, ...(d.weekday >= 0 && d.weekday <= 6 ? { weekday: d.weekday } : {}) } } : fail('bad-response');
+      const rule = ruleFromAnswer(r.data); return rule ? { ok: true, rule } : fail('bad-response');
     },
   };
 }

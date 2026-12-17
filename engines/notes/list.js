@@ -2,24 +2,27 @@
 // Every function is pure: it returns a new array (or a number or a list) and never changes its input. The engine turns the difference into per-item writes.
 import { LIM } from './config.js';
 
-export const tops = (items) => items.filter((i) => !i.parent || !items.some((x) => x.id === i.parent));
+export const tops = (items) => { const ids = new Set(items.map((x) => x.id)); return items.filter((i) => !i.parent || !ids.has(i.parent)); };
 export const kids = (items, id) => items.filter((i) => i.parent === id);
+// sub-items by parent, built once (the functions below ask for many parents: this keeps a 500-item list fast)
+const kidMap = (items) => { const m = new Map(); for (const i of items) if (i.parent) { const a = m.get(i.parent); if (a) a.push(i); else m.set(i.parent, [i]); } return m; };
+const NONE = [];
 // the things that can be ticked: a top item with sub-items counts through its sub-items
-export function units(items) { const u = []; tops(items).forEach((t) => { const k = kids(items, t.id); if (k.length) k.forEach((x) => u.push(x)); else u.push(t); }); return u; }
+export function units(items) { const u = [], km = kidMap(items); tops(items).forEach((t) => { const k = km.get(t.id) || NONE; if (k.length) k.forEach((x) => u.push(x)); else u.push(t); }); return u; }
 export function prog(items) { const u = units(items), d = u.filter((x) => x.done).length; return { d, n: u.length, pct: u.length ? Math.round((d / u.length) * 100) : 0 }; }
 // a parent is done when all its sub-items are done
 export function resync(items) {
-  const done = {}; tops(items).forEach((t) => { const k = kids(items, t.id); if (k.length) done[t.id] = k.every((x) => x.done); });
+  const done = {}, km = kidMap(items); tops(items).forEach((t) => { const k = km.get(t.id) || NONE; if (k.length) done[t.id] = k.every((x) => x.done); });
   return items.map((i) => (i.id in done && !!i.done !== done[i.id] ? { ...i, done: done[i.id] } : i));
 }
 // parents first, each followed by its sub-items
-export function regroup(items) { const out = []; tops(items).forEach((t) => { out.push(t); items.filter((c) => c.parent === t.id).forEach((c) => out.push(c)); }); return out; }
+export function regroup(items) { const out = [], km = kidMap(items); tops(items).forEach((t) => { out.push(t); (km.get(t.id) || NONE).forEach((c) => out.push(c)); }); return out; }
 // the rows the widget shows: keep (as they are), sink (ticked to the bottom), hide (ticked hidden)
 export function rows(items, mode = 'keep') {
-  const out = [], order = (a) => (mode === 'sink' ? a.map((x, i) => [x, i]).sort((p, q) => (p[0].done ? 1 : 0) - (q[0].done ? 1 : 0) || p[1] - q[1]).map((p) => p[0]) : a);
+  const out = [], km = kidMap(items), order = (a) => (mode === 'sink' ? a.map((x, i) => [x, i]).sort((p, q) => (p[0].done ? 1 : 0) - (q[0].done ? 1 : 0) || p[1] - q[1]).map((p) => p[0]) : a);
   order(tops(items)).forEach((t) => {
     if (mode === 'hide' && t.done) return; out.push({ it: t, sub: false });
-    order(kids(items, t.id)).forEach((c) => { if (mode === 'hide' && c.done) return; out.push({ it: c, sub: true }); });
+    order(km.get(t.id) || NONE).forEach((c) => { if (mode === 'hide' && c.done) return; out.push({ it: c, sub: true }); });
   });
   return out;
 }

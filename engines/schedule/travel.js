@@ -3,7 +3,7 @@
 // The feature is off until the server says the adapter is on (config/flags `adapters.mapbox.enabled`) and the person has the toggle on.
 // Places: the person's saved places (Home, Work ...) with a point on the map. A typed place that matches a saved one is used; for any other the optional `geocode`
 // function is asked (the server has no geocoder yet: see README Questions); with none, the person sets the minutes.
-import { toMin, hm } from './clock.js';
+import { toMin, hm, utcDay } from './clock.js';
 
 export const MODES = [['driving', 'Drive'], ['walking', 'Walk'], ['cycling', 'Cycle']];
 export const DEFAULT_MINUTES = 15, BUFFER = 5, DAY_CAP = 8;
@@ -39,7 +39,7 @@ export function matchPlace(text, places) {
 }
 // deps: {call(name, payload), flags?: () => Promise<{adapters:{mapbox:{enabled}}}>, kv, now, geocode?: (text) => Promise<{lat,lng}|null>, enabled?: () => boolean (the person's toggle)}
 export function createTravel({ call = null, flags = async () => null, kv, now = Date.now, geocode = null, enabled = () => true, dayCap = DAY_CAP, ttlMs = 12 * 3600e3 } = {}) {
-  const day = () => new Date(now()).toISOString().slice(0, 10);
+  const day = () => utcDay(now());
   async function available() {
     if (!enabled()) return { on: false, why: 'off-by-you' };
     if (!call) return { on: false, why: 'no-server' };

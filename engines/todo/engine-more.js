@@ -53,6 +53,12 @@ export function createMore(c) {
       if (t) await put(t, { focusMin: (t.focusMin || 0) + min }); emit('focus.ended', { minutes: min, source: 'todo' }); return o.finished ? 'Focus done: ' + (t ? t.title : '') : 'Focus ended after ' + min + ' min' + (t ? ': ' + t.title : '');
     }),
     focusDone: () => F.finished(focus, nowMs()),
+    // the provider Clock calls (`todo.focusMinutes(id, min)`): its finished focus session counts against the task. Adds to `focusMin`; one Undo; {ok, total} for the caller. No event (Clock already sent its own).
+    focusMinutes: async (id, min) => {
+      const m = Math.round(Number(min)), t = byId(id); if (!t || !(m > 0) || m > 1440) return { ok: false, total: t ? t.focusMin || 0 : 0 };
+      const r = await change(async () => { await put(t, { focusMin: (t.focusMin || 0) + m }); return 'Added ' + m + ' min of focus to "' + t.title + '"'; });
+      return r ? { ok: true, total: t.focusMin || 0, ...r } : { ok: false, total: t.focusMin || 0 };
+    },
     // comments on a shared task (T-16) and attachments (T-17; the file goes through the storage client)
     comment: (id, text) => change(async () => { const t = byId(id); if (!t || !String(text).trim()) return false; await put(t, { comments: addComment(t.comments, { by: me(), text, at: isoOf(nowMs()) }, newId('c')) }); return 'Comment added'; }),
     attach: (id, file, client) => change(async () => { const t = byId(id); if (!t) return false; if ((t.attachments || []).length >= 5) { c.api._why = 'A task can hold 5 files.'; return false; } const r = await client.upload({ taskId: id, file }); if (!r.ok) { c.api._why = r.message; return false; }
@@ -70,9 +76,9 @@ export function createMore(c) {
     importCSV: (text, o = {}) => change(async () => {
       const r = X.importCSV(text, o); if (!r.ok) { c.api._why = r.message; return false; }
       const ids = {}; for (const n of r.lists) { let l = S.lists.find((x) => x.name.toLowerCase() === n.toLowerCase()); if (!l) { const id = newId('l'); await store.create('taskLists', { name: n.slice(0, 40), color: null }, { id }); l = { id, name: n.slice(0, 40), color: null, owner: me() }; S.lists.push(l); } ids[n] = l.id; }
-      let n = 0; for (const x of r.tasks) { const p = { title: x.title, due: x.due, time: x.dueTime, pri: x.priority, tags: x.tags, repeat: x.repeat ? 'x' : 'none' }; const t = newTask(p, { today: today(), me: me(), listId: x.listName ? ids[x.listName] : null }); t.notes = x.notes || ''; if (x.repeat) t.repeat = x.repeat; if (x.subtasks) t.subtasks = x.subtasks; if (x.done) { t.done = true; t.completedOn = today(); t.doneAt = isoOf(nowMs()); }
+      let n = 0; for (const x of r.tasks) { const p = { title: x.title, due: x.due, time: x.dueTime, pri: x.priority, tags: x.tags, repeat: x.repeat ? 'x' : 'none' }; const t = newTask(p, { today: today(), me: me(), listId: x.listName ? ids[x.listName] : null }); t.notes = x.notes || ''; if (x.est) t.est = x.est; if (x.link) t.link = x.link; if (x.repeat) t.repeat = x.repeat; if (x.subtasks) t.subtasks = x.subtasks; if (x.done) { t.done = true; t.completedOn = today(); t.doneAt = isoOf(nowMs()); }
         await add(t); n++; }
-      c.api._import = { format: r.format, count: n, skipped: r.skipped }; return n ? 'Imported ' + n + ' task' + (n === 1 ? '' : 's') + ' from ' + r.format + (r.skipped ? ' (' + r.skipped + ' skipped)' : '') : false;
+      c.api._import = { format: r.format, count: n, skipped: r.skipped }; return n ? 'Imported ' + n + ' task' + (n === 1 ? '' : 's') + ' from ' + (r.label || r.format) + (r.skipped ? ' (' + r.skipped + ' skipped)' : '') : false;
     }),
     restoreBackup: (text) => change(async () => {
       const r = X.readJSON(text); if (!r.ok) { c.api._why = r.message; return false; }

@@ -1,5 +1,5 @@
 // The three approved sheets: the note sheet (checklist and note), All notes and lists, and New. Markup follows design/widgets/notes.html; every control carries data-act="nt.<name>|…".
-import { ic, esc, btn, seg, chip } from './html.js';
+import { ic, esc, btn, seg, chip } from './html2.js';
 import { colOf, COLS, counts, kidsOf, summary } from './model.js';
 import { dueShort } from '../../engines/notes/dates.js';
 import { STARTERS, describeStarter } from '../../engines/notes/starters.js';
@@ -9,7 +9,7 @@ import { tick } from './views.js';
 const close = '<button type="button" class="icon-btn" data-act="nt.close" aria-label="Close">' + ic('x') + '</button>';
 const shareLine = (V, L) => (L.locked ? ic('lock') + 'Locked, only you' : L.share === 'both' ? ic('users') + (L.space === 'household' ? (V.partner ? 'Shared with ' + esc(V.partner.name) : 'Shared with your household') : 'Shared in a group') : ic('lock') + 'Only you');
 function item(V, L, x, S) {
-  const ed = S.edit === x.id, hasK = kidsOf(L, x.id).length, sh = L.share === 'both', i = L.items.indexOf(x), w = L.canWrite;
+  const ed = S.edit === x.id, hasK = L.kidSet ? L.kidSet.has(x.id) : kidsOf(L, x.id).length, sh = L.share === 'both', i = x._i != null ? x._i : L.items.indexOf(x), w = L.canWrite;
   const who = sh && x.assignee && !ed ? `<button type="button" class="nt-who" data-act="nt.who|${L.id}|${x.id}" aria-label="${esc(x.t)} is for ${esc(V.nameOf(x.assignee))}. Change"><span class="avatar ${V.people[1] && x.assignee === V.people[1].id ? 'avatar--2' : ''}">${esc(V.initial(x.assignee))}</span></button>` : '';
   const txt = ed ? `<div class="nt-edit-wrap"><input class="input nt-edit" data-in="nt.item|${L.id}|${x.id}" data-key="edit" value="${esc(x.t)}" aria-label="Edit item" autocomplete="off" enterkeyhint="done" maxlength="400"></div><button type="button" class="icon-btn icon-btn--filled nt-ok" data-act="nt.idone" aria-label="Done editing">${ic('check')}</button>` : `<button type="button" class="nt-txt" data-act="nt.edit|${L.id}|${x.id}" aria-label="Edit ${esc(x.t)}"><span class="tt">${esc(x.t)}</span></button>`;
   const bar = ed ? `<div class="nt-bar">${sh ? `<div class="nt-for" role="radiogroup" aria-label="Who it is for">${[{ id: '', name: 'No one' }, ...V.people].map((p) => chip(`whoset|${L.id}|${x.id}|${p.id}`, (p.id ? `<span class="avatar nw-av ${V.people[1] && p.id === V.people[1].id ? 'avatar--2' : ''}">${esc(V.initial(p.id))}</span>` : '') + esc(p.name), (x.assignee || '') === p.id)).join('')}</div>` : ''}<div class="wrow2">${x.parent ? btn(`outdent|${L.id}|${x.id}`, 'Outdent', 'btn--neutral', 'outdent') : btn(`indent|${L.id}|${x.id}`, 'Indent', 'btn--neutral', 'indent', i === 0 || hasK ? ' disabled' : '')}${btn(`move|${L.id}|${x.id}|-1`, 'Move earlier', 'btn--neutral', '', i === 0 ? ' disabled' : '')}${btn(`move|${L.id}|${x.id}|1`, 'Move later', 'btn--neutral', '', i === L.items.length - 1 ? ' disabled' : '')}${btn(`itask|${L.id}|${x.id}`, 'Make a task', 'btn--neutral', 'square-check-big')}${L.shopping || L.autoSort ? btn(`section|${L.id}|${x.id}`, esc(x.section || 'Section'), 'btn--neutral', 'layers') : ''}<button type="button" class="icon-btn nt-delb" data-act="nt.idel|${L.id}|${x.id}" aria-label="Delete ${esc(x.t)}">${ic('trash-2')}</button></div></div>` : '';
@@ -24,10 +24,12 @@ export function noteSheet(V, S) {
   h += seg('Kind', [['check', 'Checklist', 'list-checks'], ['note', 'Note', 'notebook-pen']], L.kind, 'kind|' + L.id);
   if (isC) {
     h += c.n ? `<div class="nt-prog"><div class="bar"><span style="--v:${c.pct}%"></span></div><span>${c.d} of ${c.n} ticked</span></div>` : '';
-    const cap = S.limit || 100, shown = L.items.slice(0, Math.max(cap, S.edit ? L.items.findIndex((x) => x.id === S.edit) + 1 : 0));
+    if (!L.kidSet) L.kidSet = new Set(L.items.filter((y) => y.parent).map((y) => y.parent)); L.items.forEach((y, k) => { y._i = k; });
+    const cap = S.limit || 30, shown = L.items.slice(0, Math.max(cap, S.edit ? L.items.findIndex((x) => x.id === S.edit) + 1 : 0));
     h += L.items.length ? `<ul class="nt-items" role="list">${shown.map((x) => item(V, L, x, S)).join('')}</ul>${shown.length < L.items.length ? `<div class="wrow2">${btn('moreitems|' + (cap + 200), 'Show ' + Math.min(200, L.items.length - shown.length) + ' more of ' + (L.items.length - shown.length), 'btn--neutral')}</div>` : ''}` : '<p class="nt-empty">No items yet. Add the first one below.</p>';
     h += `<form class="nt-add" data-form="nt.additem|${L.id}"><div class="input-wrap"><input class="input" name="q" data-key="add" autocomplete="off" enterkeyhint="done" placeholder="Add an item, or paste a list" aria-label="Add an item; paste a list to add many"${ro ? ' disabled' : ''}></div><button class="icon-btn icon-btn--filled" type="submit" aria-label="Add"${ro ? ' disabled' : ''}>${ic('plus')}</button></form>`;
     if (S.who) h += `<p class="nt-foot">${esc(S.who)}</p>`;
+    if (S.whoSug) h += `<div class="chips" role="group" aria-label="Who does this?"><button type="button" class="chip" data-act="nt.whogive|${S.whoSug.list}|${S.whoSug.item}|${S.whoSug.who}">${ic('user', 'icon--s')}Give it to ${esc(S.whoSug.name)}</button><button type="button" class="chip" data-act="nt.whono">No</button></div>`;
     h += `<div class="wrow2">${btn('untick|' + L.id, 'Untick all', 'btn--neutral', 'refresh-cw', c.ticked ? '' : ' disabled')}${btn('clear|' + L.id, 'Clear ticked', 'btn--neutral', '', c.ticked ? '' : ' disabled')}${btn('sort|' + L.id, 'Sort by shelf', 'btn--neutral', 'layers')}</div>`;
     h += `<p class="sh-sub">Ticked items</p>${seg('Ticked items', [['keep', 'Stay'], ['sink', 'Sink'], ['hide', 'Hide']], L.hide || 'sink', 'hide|' + L.id)}`;
   } else {

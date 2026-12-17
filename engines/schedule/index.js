@@ -23,3 +23,4 @@ export function createScheduleApp(d) {
   S.off = d.wire === false || !d.bus ? () => {} : S.automations.wire(d.bus);
   return S;
 }
+export * as extras from './extras.js';

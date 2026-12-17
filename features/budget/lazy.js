@@ -5,3 +5,4 @@ export { appActs } from './app-acts.js';
 export { wireAutomations } from './automations-wire.js';
 export { parseCsv, guessMapping, toCandidates, dedupe, toCsv } from '../../engines/budget/csv.js';
 export { queue as reviewQueue, confirm as reviewConfirm } from '../../engines/budget/review.js';
+export { createExtras, EXTRA_SHEETS } from './extras.js';

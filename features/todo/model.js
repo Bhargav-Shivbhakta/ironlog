@@ -1,7 +1,7 @@
 // The view model: the engine's tasks in the shape the mockup's views use (day offsets from today, short field names), plus the labels
 // that need the real calendar. Nothing here writes; views and sheets read it.
 import { daysBetween, addDays, weekday, MON3, toMin, fromMin } from '../../engines/todo/dates.js';
-import { describeRepeat } from '../../engines/todo/index.js';
+import { describe as describeRepeat } from '../../engines/todo/repeat.js';
 
 const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const DAYN = WD;

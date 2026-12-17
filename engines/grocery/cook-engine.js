@@ -3,7 +3,7 @@
 //        kv, today, hour, me: pid, canEditPartner: () => bool}
 import { cookModel, cookedWeight } from './cook.js';
 
-export function createCook({ diet, kv, today, hour = () => new Date().getHours(), me, canEditPartner = () => false }) {
+export function createCook({ bus = null, diet, kv, today, hour = () => new Date().getHours(), me, canEditPartner = () => false }) {
   const key = (d, slot) => 'cook.' + d + '.' + slot;
   const load = async (slot) => (kv && (await kv.get(key(today(), slot)))) || { ticks: {}, steps: {}, served: null };
   const save = (slot, v) => kv && kv.set(key(today(), slot), v);
@@ -12,7 +12,13 @@ export function createCook({ diet, kv, today, hour = () => new Date().getHours()
     async model() { const S = await diet.state(), m = cookModel(S, slotNow, hour()); slotNow = m.slot; return { ...m, method: m.method.flatMap((s) => String(s).split(/\n+/).map((x) => x.trim()).filter(Boolean)), ...(await load(m.slot)), shared: canEditPartner(), me }; },
     pick(slot) { slotNow = slot; },
     async tick(i) { const v = await load(slotNow); v.ticks[i] = !v.ticks[i]; await save(slotNow, v); return v.ticks[i]; },
-    async step(i) { const v = await load(slotNow); v.steps[i] = !v.steps[i]; await save(slotNow, v); return v.steps[i]; },
+    async step(i) {
+      const v = await load(slotNow); v.steps[i] = !v.steps[i]; await save(slotNow, v);
+      if (v.steps[i] && bus) {   // a step that is done tells the Clock (a timer for the step can start); the text carries no names
+        try { const m = await C.model(), text = m.method[i]; if (text) { const S = await diet.state(), r = (S.recipes || []).find((x) => String(x.method || '').split(/\n+/).some((t) => t.trim() === text)); bus.emit('cook.step', { text, recipeId: r ? r.id : undefined }); } } catch { /* the tick stays */ }
+      }
+      return v.steps[i];
+    },
     async weight(typed, inPot, emptyPotG, recipeId) { const r = cookedWeight(typed, inPot, emptyPotG); if (r.error) return r; await diet.saveCookedWeight(recipeId, r.grams); return r; },
     // Serve to everyone with a meal in this slot (any number of people): my plate goes into my diary; each other person's goes straight in
     // when their diary is shared at "edit", else they get a request. served = {t, by: {pid: true | 'asked'}}

@@ -47,7 +47,7 @@ async function send(ctx, sub, m) {
   const f = (((await ctx.flags()) || {}).adapters || {}).webpush; const pub = ctx.secret('VAPID_PUBLIC_KEY'); const priv = ctx.secret('VAPID_PRIVATE_KEY'); const subject = ctx.secret('VAPID_SUBJECT');
   if (!f || f.enabled !== true || !pub || !priv || !subject) return { ok: false, retry: false, drop: false, code: 'push.off' };
   if (!P256_ENDPOINT_OK.test(String(sub.endpoint || ''))) return { ok: false, retry: false, drop: true, code: 'BAD_ENDPOINT' };
-  let body; try { body = encrypt({ p256dh: sub.p256dh, auth: sub.auth, payload: JSON.stringify({ title: m.title, body: m.body, route: m.route || '', door: m.door || 'today', rid: m.rid || '', link: m.link || '' }) }); }
+  let body; try { body = encrypt({ p256dh: sub.p256dh, auth: sub.auth, payload: JSON.stringify({ title: m.title, body: m.body, route: m.route || '', door: m.door || 'today', rid: m.rid || '', link: m.link || '', ...(m.actions && m.actions.length ? { actions: m.actions } : {}), ...(m.snoozeMin ? { snoozeMin: m.snoozeMin } : {}), ...(m.sourceKind ? { sourceKind: m.sourceKind } : {}), ...(m.sourceId ? { sourceId: m.sourceId } : {}) }) }); }
   catch (_) { return { ok: false, retry: false, drop: true, code: 'BAD_KEYS' }; }
   const r = await http.call(ctx, { url: sub.endpoint, method: 'POST', timeoutMs: 10000, body,
     headers: { authorization: vapidHeader({ endpoint: sub.endpoint, subject, publicKey: pub, privateKey: priv, nowMs: ctx.now() }), 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '3600', urgency: 'high' } });

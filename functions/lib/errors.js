@@ -31,6 +31,13 @@ const TABLE = {
   'circle.closing': { grpc: 'failed-precondition', http: 409 },
   'circle.ownerMustTransfer': { grpc: 'failed-precondition', http: 409 },
   'circle.ageRequired': { grpc: 'failed-precondition', http: 403 },
+  // links shared outside the app (helper link, clinician link)
+  'helper.ended': { grpc: 'failed-precondition', http: 410 },
+  'helper.stopped': { grpc: 'failed-precondition', http: 410 },
+  'helper.limit': { grpc: 'resource-exhausted', http: 429 },
+  'share.ended': { grpc: 'failed-precondition', http: 410 },
+  'share.stopped': { grpc: 'failed-precondition', http: 410 },
+  'share.limit': { grpc: 'resource-exhausted', http: 429 },
   // ai
   'ai.capped': { grpc: 'resource-exhausted', http: 429, fallback: 'rules' },
   'ai.unavailable': { grpc: 'unavailable', http: 503, retry: true, fallback: 'rules' },

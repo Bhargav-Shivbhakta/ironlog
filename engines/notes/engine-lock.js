@@ -1,6 +1,6 @@
 // Locked notes (N-18): real end-to-end encryption. Everything private about a note or list (title, text, items, tags, due, photos) is sealed on this device with a key only you hold
 // (crypto.js). The database keeps the sealed blob and nothing else: not the title, not one word. Search and AI never see a locked note. A locked note cannot be shared.
-import * as K from './crypto.js';
+import { K } from './lazies.js';
 import { STEP } from './rank.js';
 import * as M from './model.js';
 import { htmlToText } from './text.js';
@@ -28,7 +28,7 @@ export function createLock(c, api) {
     // first time: choose a passcode; the recovery key is returned ONCE and must be confirmed before any note can be locked
     lockSetup: async (passcode) => { if (S.vault) return { ok: false, code: 'exists', message: 'Locking is already set up.' }; try { const r = await K.createVault({ passcode, iter }); await start(await K.unlockRaw(r.vault, 'passcode', passcode)); await writeVault({ ...r.vault, createdAtMs: nowMs() }); S.pendingRecovery = r.recoveryKey; return { ok: true, recoveryKey: r.recoveryKey }; } catch (e) { return { ok: false, code: e.code, message: e.message }; } },
     // they type the key back: proves they wrote it down. Until then no note can be locked.
-    confirmRecovery: async (typed) => { if (!S.vault || !S.pendingRecovery) return { ok: false, code: 'none', message: 'There is no recovery key to confirm.' }; if (K.normalizeRecovery(typed) !== K.normalizeRecovery(S.pendingRecovery)) return { ok: false, code: 'mismatch', message: 'That does not match the key shown. Check it and try again.' }; await writeVault({ ...S.vault, recoveryConfirmed: true }); S.pendingRecovery = null; return { ok: true }; },
+    confirmRecovery: async (typed) => { if (!S.vault || !S.pendingRecovery) return { ok: false, code: 'none', message: 'There is no recovery key to confirm.' }; if ((await K.normalizeRecovery(typed)) !== (await K.normalizeRecovery(S.pendingRecovery))) return { ok: false, code: 'mismatch', message: 'That does not match the key shown. Check it and try again.' }; await writeVault({ ...S.vault, recoveryConfirmed: true }); S.pendingRecovery = null; return { ok: true }; },
     showRecovery: () => S.pendingRecovery || null,
     unlock: async (passcode) => { if (!S.vault) return { ok: false, code: 'none', message: 'Locking is not set up yet.' }; try { await start(await K.unlockRaw(S.vault, 'passcode', passcode)); return { ok: true }; } catch (e) { return { ok: false, code: e.code || 'wrong', message: e.code === 'wrong' ? 'That passcode did not unlock your notes.' : e.message }; } },
     unlockRecovery: async (key) => { if (!S.vault) return { ok: false, code: 'none', message: 'Locking is not set up yet.' }; try { await start(await K.unlockRaw(S.vault, 'recovery', key)); return { ok: true }; } catch (e) { return { ok: false, code: e.code || 'wrong', message: e.code === 'wrong' ? 'That recovery key did not unlock your notes.' : e.message }; } },

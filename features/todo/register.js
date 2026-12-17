@@ -2,14 +2,12 @@
 //   const d = await registerTodo({ registry, bus, today, nowMin, kv, engine?, store?, sources?, call?, onOpen? })
 // With no `engine` (the dev build) it makes an in-memory one with made-up data. With real data the door passes the engine
 // (createTodo({store, bus, today, nowMin, me, people, partnerId, ports, kv, tz})), the other apps' Up next sources and `call` = the server adapters (README "Server contract").
+// The Today view (widget.js, views, model) is the only code loaded up front. The outside services, the pretend dev engine, the sheets, menus and controls load when first needed.
 import { installTodo } from './widget.js';
-import { createDevTodo } from './dev.js';
-import { createServices } from './services.js';
-import { createUpNext } from '../../engines/todo/upnext.js';
-import { taskSource, scheduleSource, calendarSource } from '../../engines/todo/sources.js';
 
 export async function registerTodo({ registry, bus, today, nowMin, kv = null, engine = null, store = null, sources = null, call = null, onOpen = () => {}, blocks = null, device = {}, dev = {}, look, here = null }) {
-  const d = engine ? null : await createDevTodo({ bus, today, nowMin, kv, ...dev });
+  const [{ createServices }, { taskSource, scheduleSource, calendarSource }, { createUpNext }, devMod] = await Promise.all([import('./services.js'), import('../../engines/todo/sources.js'), import('../../engines/todo/upnext.js'), engine ? null : import('./dev.js')]);
+  const d = engine ? null : await devMod.createDevTodo({ bus, today, nowMin, kv, ...dev });
   const eng = engine || d.engine, st = store || (d && d.store), callFn = call || (d && d.call) || null;
   const services = createServices({ engine: eng, call: callFn, device });
   const own = { todo: taskSource(eng, { nameOf: (id) => id, me: eng.ctx().me }), ...(st ? { schedule: scheduleSource({ store: st }), calendar: calendarSource({ store: st }) } : {}) };

@@ -2,6 +2,7 @@
 // (remembered, so the second time it is right), then the AI for what is still unknown (a proposal, never silent). Every miss is fixable in one tap.
 import { DEFAULT_SECTIONS } from './config.js';
 import { PHRASES, wordSection } from './aisles.js';
+import { groupBy } from './sectiongroup.js';
 
 const UNITS = /\b(\d+([.,]\d+)?\s?(kg|g|gm|mg|l|lt|ltr|ml|oz|lb|lbs|pcs?|pack|packs|pkt|bottle|bottles|box|boxes|tin|tins|can|cans|dozen|doz|bunch|bunches|bag|bags|x))\b|\bx\s?\d+\b|^\d+\s|\b\d+\b/gi;
 const FRESH = new Set(['thyme', 'rosemary', 'oregano', 'sage', 'basil', 'parsley', 'mint', 'dill', 'chive', 'chives', 'tarragon', 'coriander', 'cilantro', 'bay']);
@@ -24,12 +25,7 @@ export function sectionOf(text, learned = {}) {
 }
 export const learnFrom = (learned, text, section) => { const c = clean(text); if (!c) return learned; const out = { ...learned, [c]: section }; const last = c.split(' ').pop(); if (c.split(' ').length > 1 && last.length > 2 && !wordSection(singular(last))) out['~' + last] = section; return out; };
 // sort the items of a list by section; returns [{section, items[]}] in the list's store order; items keep their own order inside a section
-export function group(items, order = DEFAULT_SECTIONS, learned = {}) {
-  const ord = [...new Set([...order, 'Other'])], by = new Map();
-  for (const it of items) { const s = it.section || sectionOf(it.t, learned).section; if (!by.has(s)) by.set(s, []); by.get(s).push(it); }
-  const keys = [...by.keys()].sort((a, b) => { const ia = ord.indexOf(a), ib = ord.indexOf(b); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.localeCompare(b); });
-  return keys.map((section) => ({ section, items: by.get(section) }));
-}
+export const group = (items, order = DEFAULT_SECTIONS, learned = {}) => groupBy(items, order, learned, sectionOf);
 // which items would change section if we ran the rules now (for the "Sort" button and the new-item write)
 export const assignSections = (items, learned = {}) => items.filter((i) => !i.section).map((i) => ({ id: i.id, ...sectionOf(i.t, learned) }));
 // the order you walk the shop: from the order of first ticks on past trips (average position), as Grocery does

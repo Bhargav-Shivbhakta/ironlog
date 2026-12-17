@@ -10,7 +10,7 @@ export async function createDevNotes({ bus, today, nowMin, long = false, many = 
   const store = createStore({ backend, bus, ids: () => 'dev' + ++n + Math.random().toString(36).slice(2, 5) });
   store.plug({ session: () => ({ uid: 'alex', hid: 'home' }), permit: () => false });
   const k = keys || {}, call = async (name, p) => { await new Promise((r) => setTimeout(r, 30));
-    if (name === 'aiRun' && k.ai) return { source: 'ai', result: p.task === 'notes.readImage' ? { kind: 'list', title: 'From a photo', items: [{ t: 'Eggs' }, { t: 'Rice' }, { t: 'Tea' }], confidence: 0.9 } : { assign: [] } };
+    if (name === 'aiRun' && k.ai) return { source: 'ai', result: p.task === 'notes.readImage' ? { kind: 'list', title: 'From a photo', items: [{ t: 'Eggs' }, { t: 'Rice' }, { t: 'Tea' }], confidence: 0.9 } : p.task === 'notes.summarise' ? { summary: 'Two things to do before Friday.', bullets: ['Book the venue', 'Send the invite list'] } : p.task === 'notes.structure' ? { title: 'Friday plan', items: [{ t: 'Book the venue' }, { t: 'Send the invite list' }], tags: ['plans'] } : { assign: [] } };
     if (name === 'adapters.storage.upload' && k.storage) return { path: 'files/' + (p.name || 'f') }; if (name === 'adapters.storage.get' && k.storage) return { url: 'about:blank' }; if (name === 'push.schedule' && k.push) return { scheduled: p.reminders.length };
     const e = new Error('off'); e.code = 'feature.off'; throw e; };
   const ports = { todo: { add: async ({ title }) => ({ id: 'task-' + title, undo: async () => {} }) }, grocery: { stockIn: async (lines) => ({ undo: async () => { void lines; } }) }, schedule: { addBlock: async () => ({ undo: async () => {} }) }, diet: { recipeLines: async () => ['Rice', 'Chicken thighs', 'Spinach'] } };

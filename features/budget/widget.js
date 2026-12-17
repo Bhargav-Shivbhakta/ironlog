@@ -8,20 +8,22 @@ import { SHEETS as BASE } from './sheets.js';
 import { fit } from './fit.js';
 import { parseAmt } from './model.js';
 
-const DETENT = { sec: 'large', form: 'large', menu: 'large', tx: 'large', month: 'large', needs: 'medium', menu: 'medium', review: 'large', import: 'large', autos: 'large', services: 'medium' };
+const DETENT = { history: 'large', reviews: 'large', networth: 'large', whatif: 'large', settleup: 'large', advisor: 'large', assistant: 'large', sec: 'large', form: 'large', menu: 'large', tx: 'large', month: 'large', needs: 'medium', menu: 'medium', review: 'large', import: 'large', autos: 'large', services: 'medium' };
 // deps: {model, registry, look?, ownerHousehold?, services?}  services = createServices(...) or null (the Connections sheet then shows every service as off)
 export function installBudget({ model: m, registry, look = () => document.documentElement.dataset.look || 'precision', services = null, ownerHousehold = false, bus = null, addTask = null }) {
   const eng = m.engine; m.ownerHousehold = ownerHousehold;
-  const SHEETS = { ...BASE }; let appActsMap = null, appBox = null, lp = null, autos = null;
+  const SHEETS = { ...BASE }; let appActsMap = null, appBox = null, lp = null, autos = null, extra = null;
+  const EXTRA = ['history', 'reviews', 'networth', 'whatif', 'settleup', 'advisor', 'assistant'];
   const lazy = () => (lp = lp || import('./lazy.js'));
-  const APPSHEETS = ['menu', 'hub', 'sec', 'form'];
-  async function ensureApp() { if (appBox) return; const L = await lazy(); appBox = L.createBudgetApp({ m, eng, D, services }); Object.assign(SHEETS, appBox.sheets, { menu: appBox.sheets.hub }); appActsMap = L.appActs({ m, eng, D, app: appBox, services, show, redraw, reload, done }); }
+  const APPSHEETS = ['menu', 'hub', 'sec', 'form', ...EXTRA];
+  async function ensureApp() { if (appBox) return; const L = await lazy(); appBox = L.createBudgetApp({ m, eng, D, services }); Object.assign(SHEETS, appBox.sheets, { menu: appBox.sheets.hub }); appActsMap = L.appActs({ m, eng, D, app: appBox, services, show, redraw, reload, done }); extra = L.createExtras({ m, eng, D, services, done, show, redraw, reload }); Object.assign(SHEETS, extra.sheets); }
   let handle = null, name = null, ready = null; const D = { tx: null, err: '', imp: null, review: [], settings: {}, toggles: [] };
   if (typeof document !== 'undefined' && !document.querySelector('link[data-budget-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./budget.css', import.meta.url).href; l.dataset.budgetCss = ''; document.head.append(l); }
   let started = false;
-  const ensure = () => (ready = ready || m.load().then(loadData).then(() => { if (!started) { started = true; setTimeout(() => startAutos().catch(() => {}), 4000); } }));
+  const ensure = () => (ready = ready || m.load().then(async () => { D.set = await eng.settings(); }).then(() => { if (!started) { started = true; setTimeout(() => startAutos().catch(() => {}), 4000); } }));
+  // the whole history is read only when a screen needs it (History, Reviews, the app sections); the widget runs on this and last month
   async function loadData() { D.book = await eng.book(); D.set = await eng.settings(); }
-  const reload = async () => { await m.load(); await loadData(); };
+  const reload = async () => { await m.load(); if (D.book) await loadData(); else D.set = await eng.settings(); };
   registry.register({ type: 'budget', app: 'budget', title: 'Budget', icon: 'wallet', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); return { body: widgetBody(m, size, look()) }; } });
 
   async function refresh() {
@@ -40,12 +42,12 @@ export function installBudget({ model: m, registry, look = () => document.docume
     await ensure();
     if (n === 'tx' && !D.tx) D.tx = m.newDraft();
     if (n === 'review') await loadReview();
-    if (n === 'sec' || n === 'form' || n === 'menu') { await loadData(); if (!D.toggles.length) await loadToggles(); }
+    if (n === 'sec' || n === 'form' || n === 'menu' || EXTRA.includes(n)) { await loadData(); if (!D.toggles.length) await loadToggles(); }
     if (n === 'autos') D.settings = await eng.settings();
     if (n === 'services') await loadToggles();
     if (false) { D.toggles = services ? await services.toggles((await eng.settings()).services || {}) : [{ id: 'bank', title: 'Bank connection', ready: false, disabled: true, on: false, why: 'Not set up yet. Add spending by hand, or import a file.' }, { id: 'receipts', title: 'Receipt photos', ready: false, disabled: true, on: false, why: 'Not set up yet. Type the total instead.' }]; }
   }
-  async function loadToggles() { D.toggles = services ? await services.toggles((await eng.settings()).services || {}) : [{ id: 'bank', title: 'Bank connection', ready: false, disabled: true, on: false, why: 'Not set up yet. Add spending by hand, or import a file.' }, { id: 'receipts', title: 'Receipt photos', ready: false, disabled: true, on: false, why: 'Not set up yet. Type the total instead.' }, { id: 'aiRecap', title: 'Weekly recap in words', ready: false, disabled: true, on: false, why: 'Not set up yet. The plain recap is shown.' }, { id: 'aiAsk', title: '"Can we afford it?"', ready: false, disabled: true, on: false, why: 'Not set up yet. See the 30-day balance.' }]; }
+  async function loadToggles() { D.toggles = services ? await services.toggles((await eng.settings()).services || {}) : [{ id: 'bank', title: 'Bank connection', ready: false, disabled: true, on: false, why: 'Not set up yet. Add spending by hand, or import a file.' }, { id: 'receipts', title: 'Receipt photos', ready: false, disabled: true, on: false, why: 'Not set up yet. Type the total instead.' }, { id: 'advisor', title: 'Advisor link', ready: false, disabled: true, on: false, why: 'Not set up yet. Export a file to share instead.' }, { id: 'assistant', title: 'Assistant connector', ready: false, disabled: true, on: false, why: 'Needs the AI switch. Not set up yet.' }, { id: 'aiRecap', title: 'Weekly recap in words', ready: false, disabled: true, on: false, why: 'Not set up yet. The plain recap is shown.' }, { id: 'aiAsk', title: '"Can we afford it?"', ready: false, disabled: true, on: false, why: 'Not set up yet. See the 30-day balance.' }]; }
   const setHead = (h3, c) => { h3.innerHTML = c.t + (c.sub ? `<small>${c.sub}</small>` : ''); };
   async function show(n) {
     if (APPSHEETS.includes(n)) await ensureApp();
@@ -119,15 +121,16 @@ export function installBudget({ model: m, registry, look = () => document.docume
     rall: async () => { const sure = D.review.filter((r) => r.sure), us = []; for (const x of sure) us.push((await confirmOne(x)).undo); await loadReview(); await done({ msg: `${sure.length} confirmed`, undo: async () => { for (const u of us) await u(); } }); },
     impcheck: async () => { await importCheck(); return redrawSheet(); }, impgo: async () => { const r = await importGo(); await done(r); },
     export: async () => done(await exportCsv()),
+    ...Object.fromEntries(EXTRA.map((k) => [k, async (v) => { await ensureApp(); return extra.acts[k](v); }])),
     mode: async (a) => { const [id, v] = a.split('|'), s = await eng.settings(); await eng.settings({ modes: { ...(s.modes || {}), [id]: v } }); D.settings = await eng.settings(); return redrawSheet(); },
     show: async (a) => { const [id, v] = a.split('|'), s = await eng.settings(); await eng.settings({ show: { ...(s.show || {}), [id]: v } }); D.settings = await eng.settings(); return redrawSheet(); },
     svc: async (id) => { const s = await eng.settings(), on = !((s.services || {})[id]); await eng.settings({ services: { ...(s.services || {}), [id]: on } }); await prep('services'); return redrawSheet(); },
   };
   function onInput(e) {
     const t = e.target, b = t.dataset && t.dataset.bind; if (!b) return;
-    { const h = appActsMap && appActsMap.bind(b, t); if (h) { if (h === 'change' && e.type === 'change') redrawSheet(true); return; } }
+    { const h = (extra && extra.bind(b, t)) || (appActsMap && appActsMap.bind(b, t)); if (h) { if (h === 'change' && e.type === 'change') redrawSheet(true); return; } }
     if (b.startsWith('share.')) { D.tx.shares[b.slice(6)] = t.value; D.err = ''; }
-    else if (b === 'amt' || b === 'n' || b === 'dateOther') { D.tx[b] = t.value.replace(/^[^0-9.]*/, (x) => (b === 'amt' ? '' : x)); D.err = ''; const er = handle && handle.el.querySelector('.ferr'); if (er) er.remove(); }
+    else if (b === 'amt' || b === 'n' || b === 'dateOther' || b === 'until') { D.tx[b] = t.value.replace(/^[^0-9.]*/, (x) => (b === 'amt' ? '' : x)); D.err = ''; const er = handle && handle.el.querySelector('.ferr'); if (er) er.remove(); }
     else if (b === 'imptext') { D.imp = D.imp || {}; D.imp.text = t.value; D.imp.rows = null; }
     else if (b === 'impfile' && t.files && t.files[0]) t.files[0].text().then((x) => { D.imp = { text: x }; return importCheck().then(() => { const i = D.imp; handle.el.querySelector('.sheet-body').innerHTML = SHEETS.import(m, D).b; handle.el.querySelector('.sheet-foot').innerHTML = SHEETS.import(m, D).f; return i; }); });
   }
@@ -135,10 +138,10 @@ export function installBudget({ model: m, registry, look = () => document.docume
   document.addEventListener('submit', (e) => { const f = e.target.closest('[data-form="b.quick"]'); if (!f) return; e.preventDefault(); const i = f.querySelector('input[name=amt]'); if (i) m.state.q.amt = i.value; act.quick(); });
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-act^="b."]'); if (!t || t.disabled) return;
-    const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), f = act[k] || (appActsMap && appActsMap[k]); if (!f) return;
+    const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), f = act[k] || (appActsMap && appActsMap[k]) || (extra && extra.acts[k]); if (!f) return;
     e.stopPropagation(); if (t.tagName === 'A') e.preventDefault();
     Promise.resolve(f(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); placeToast(); });
   }, true);
-  const startAutos = async () => { const L = await lazy(); autos = L.wireAutomations({ bus, engine: eng, ownerHousehold, addTask, notify: ({ message, undo, action }) => { refresh().catch(() => {}); say(message, undo, 'ok', action); } }); await autos.repeats(); };
+  const startAutos = async () => { const L = await lazy(); autos = L.wireAutomations({ bus, engine: eng, ownerHousehold, addTask, notify: ({ message, undo, action }) => { refresh().catch(() => {}); say(message, undo, 'ok', action); } }); await autos.repeats(); const nw = await eng.recordNetWorth().catch(() => null); if (nw && nw.changed) D.set = await eng.settings(); };
   return { refresh, show, open: show, acts: Object.keys(act), model: m, get automations() { return autos; }, section: async (id) => { await ensureApp(); return appActsMap.sec(id); }, ensureApp };
 }

@@ -14,6 +14,7 @@ import { createInsights } from '../../engines/insights/index.js';
 import { GROCERY, insightData } from '../../engines/grocery/insights.js';
 import { CARD_SHEETS } from './card-actions.js';
 import { setCycleLength } from '../../engines/grocery/cycle.js';
+import { openPage, PAGE_VIEWS, routeOf, viewOf } from './pages.js';
 
 const SHEETS = { list: A.listSheet, item: A.itemSheet, add: A.addSheet, pantry: A.pantrySheet, finish: A.finishSheet, scan: B.scanSheet, receipt: B.receiptSheet, ai: B.aiSheet, prices: B.pricesSheet, more: B.moreSheet, settings: B.settingsSheet, history: B.historySheet, insights: B.insightsSheet, warn: B.warnSheet, starter: B.starterSheet, helper: B.helperSheet, cook: B.cookSheet, weight: B.weightSheet, subs: B.subsSheet, offers: B.offersSheet, photo: B.photoSheet };
 const DETENT = { list: 'large', pantry: 'large', finish: 'large', settings: 'large', history: 'large', insights: 'large', offers: 'large', photo: 'large', subs: 'large', starter: 'large', cook: 'large', add: 'large' };
@@ -21,8 +22,8 @@ const APP = { cook: 'diet' };
 const num = (v) => parseFloat(String(v).replace(',', '.'));
 
 // deps: {model, cook (createCook), registry, today, people?}
-export function installGrocery({ model: m, cook, registry, today, onAction = null, look = () => document.documentElement.dataset.look || 'precision', env = {} }) {
-  let handle = null, name = null, X = {}, C = null, loaded = false, stopCam = null, rec = null;
+export function installGrocery({ model: m, cook, registry, today, onAction = null, look = () => document.documentElement.dataset.look || 'precision', env = {}, router = null }) {
+  let forcePage = false, leaving = false, routing = false, handle = null, name = null, X = {}, C = null, loaded = false, stopCam = null, rec = null;
   const reload = async () => { await m.load(); setCurrency(m.D.s.currency); C = cook ? await cook.model() : null; loaded = true; };
   const ensure = () => (loaded ? Promise.resolve() : reload());
   const tools = (size) => headTools(m.D, size);
@@ -65,11 +66,16 @@ export function installGrocery({ model: m, cook, registry, today, onAction = nul
   async function show(n, arg) {
     if (name === 'scan' && n !== 'scan') stopAll();
     await prep(n, arg); name = n; const c = SHEETS[n](m, X);
+    const asPage = PAGE_VIEWS.includes(n) && (forcePage || (typeof window !== 'undefined' && window.innerWidth > 700));   // laptop and tablet: the app views are pages; a phone keeps the sheets
+    if (handle && handle.el.isConnected && !!handle.isPage !== asPage) { const old = handle; handle = null; leaving = true; old.close(true); leaving = false; }
     if (handle && handle.el.isConnected) { setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; let f = handle.el.querySelector('.sheet-foot');
       if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
+      if (asPage && router && !routing) router.go(routeOf(n));
       handle.body.scrollTop = 0; handle.el.dataset.sheetName = n; handle.el.dataset.detent = DETENT[n] || 'medium'; }
-    else { handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n] || 'medium', onClose: () => { stopAll(); if (me === handle) { handle = null; name = null; } } }); const me = handle;
-      handle.el.dataset.app = n === 'cook' || n === 'weight' ? 'diet' : 'grocery'; handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c); handle.el.addEventListener('change', onChange); handle.el.addEventListener('input', onInput); }
+    else { const close = () => { stopAll(); if (me === handle) { handle = null; name = null; } };
+      handle = asPage ? openPage({ title: c.t, onClose: () => { close(); if (router && !leaving) router.go('grocery'); } }) : openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n] || 'medium', onClose: close }); const me = handle;
+      if (asPage) { handle.body.innerHTML = c.b; if (c.f) { const f = document.createElement('div'); f.className = 'sheet-foot'; f.innerHTML = c.f; handle.el.append(f); } if (router && !routing) router.go(routeOf(n)); }
+      handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c); handle.el.addEventListener('change', onChange); handle.el.addEventListener('input', onInput); }
     handle.el.dataset.app = n === 'cook' || n === 'weight' ? 'diet' : 'grocery';
     if (n === 'scan' && !(m.ui.scan && m.ui.scan.ok)) beginScan();
     if (n === 'weight') onInput({ target: { id: 'cw' } });
@@ -80,6 +86,9 @@ export function installGrocery({ model: m, cook, registry, today, onAction = nul
     setHead(handle.el.querySelector('h3'), c); body.innerHTML = c.b; body.scrollTop = y; let f = handle.el.querySelector('.sheet-foot'); if (f && c.f) f.innerHTML = c.f; else if (f && !c.f) f.remove(); else if (!f && c.f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); f.innerHTML = c.f; }
     if (fa && inSheet) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } } }
   const closeSheet = () => { if (!handle) return; const h = handle; handle = null; name = null; stopAll(); h.close(true); };
+  // the shell router calls this for every route: #grocery-list and the other app pages open as pages; any other route closes an open page
+  async function route(r) { const v = viewOf(r && r.name); routing = true;
+    try { if (v) { if (handle && handle.isPage && name === v) return; forcePage = true; await ensure(); await show(v); } else if (handle && handle.isPage) { leaving = true; closeSheet(); leaving = false; } } finally { routing = false; forcePage = false; } }
   function beginScan() { const v = handle.el.querySelector('#sc-video'), msg = handle.el.querySelector('#sc-msg'); if (!v) return; stopAll();
     stopCam = startScan(v, async (code) => { stopAll(); await act.scancode(code); }, (st) => { if (msg) msg.textContent = CAM_MESSAGES[st] || ''; if (st !== 'ready' && v) v.hidden = true; }, env); }
 
@@ -88,7 +97,7 @@ export function installGrocery({ model: m, cook, registry, today, onAction = nul
   const act = {
     // grocery
     'g.tick': (id) => R(G.tick(id)), 'g.cat': (c) => R(G.cat(c)), 'g.wk': (w) => R(G.wk(w)), 'g.plan': () => R(G.plan()),
-    'g.list': () => show('list'), 'g.add': () => { m.ui.q = ''; return show('add'); }, 'g.pantry': () => show('pantry'), 'g.more': () => show('more'), 'g.sheet': (n) => show(n),
+    'g.list': () => show('list'), 'g.add': () => { m.ui.q = ''; return show('add'); }, 'g.pantry': () => show('pantry'), 'g.more': () => show('more'), 'g.sheet': (n) => show(n), 'g.close': () => closeSheet(),
     'g.item': (id) => show('item', id), 'g.item0': () => show('list'), 'g.prices': () => show('prices'),
     'g.finish': async () => { const r = await G.finish(); await done(r && r.sheet ? r : r); if (r && r.sheet) { } },
     'g.addpred': () => R(G.addPredicted()), 'g.addlow': () => R(G.addLow()), 'g.addp': (id) => R(G.addPredicted([id])),
@@ -142,10 +151,10 @@ export function installGrocery({ model: m, cook, registry, today, onAction = nul
   function redrawSheetForce(n) { if (handle && name === n) { const c = SHEETS[n](m, X); handle.body.innerHTML = c.b; let f = handle.el.querySelector('.sheet-foot'); if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove(); setHead(handle.el.querySelector('h3'), c); } }
   function download(file, text, type) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = file; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
 
-  const route = (e) => { const t = e.target.closest('[data-act^="g."],[data-act^="c."],[data-act^="sheet."]'); if (!t || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button')) return;
-    const a = t.dataset.act; if (a === 'sheet.close') return; const i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), f = act[k]; if (!f) return; if (t.tagName === 'A') e.preventDefault(); e.stopPropagation();
+  const onClick = (e) => { const t = e.target.closest('[data-act^="g."],[data-act^="c."],[data-act^="sheet."]'); if (!t || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button')) return;
+    const a = t.dataset.act; if (a === 'sheet.close') { if (handle && handle.isPage && handle.el.contains(t)) { e.stopPropagation(); closeSheet(); } return; } const i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), f = act[k]; if (!f) return; if (t.tagName === 'A') e.preventDefault(); e.stopPropagation();
     Promise.resolve(f(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); placeToast(); }); };
-  document.addEventListener('click', route, true);
+  document.addEventListener('click', onClick, true);
   document.addEventListener('submit', (e) => { const f = e.target.closest && e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); const q = new FormData(f);
     if (f.dataset.form === 'g.addq') { const t = String(q.get('q') || '').trim(); if (!t) return; m.ui.q = t; const hit = m.matches(t)[0]; if (hit && !m.D.items.some((x) => x.pid === hit.id)) act['g.addc'](hit.id); else act['g.addnew'](); }
     if (f.dataset.form === 'g.scancode') act['g.scancode'](String(q.get('code') || '')); });
@@ -163,5 +172,5 @@ export function installGrocery({ model: m, cook, registry, today, onAction = nul
   async function photoFile(file) { if (!file) return; X.busy = true; redrawSheetForce('photo'); try { await G.readPantryPhoto(await shrinkImage(file)); } catch { m.ui.photo = { error: { ok: false, message: 'Could not open that photo.', fallback: 'retry' } }; } X.busy = false; await show('photo'); }
   document.addEventListener('change', (e) => { if (e.target.closest && e.target.closest('.sheet')) return; });
   window.addEventListener('resize', () => fit());
-  return { refresh, show, open: show, acts: Object.keys(act), todayLine: () => todayLine(m.D), dispose() { document.removeEventListener('click', route, true); stopAll(); } };
+  return { refresh, show, route, open: show, acts: Object.keys(act), todayLine: () => todayLine(m.D), dispose() { document.removeEventListener('click', onClick, true); stopAll(); } };
 }

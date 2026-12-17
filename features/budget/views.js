@@ -40,7 +40,7 @@ function recentList(m, v, n) {
   const f = m.state.filter, rows = v.rows.slice(0, n);
   return rows.length ? rows.map((r, i) => (i ? xr(txRow(m, r)) : txRow(m, r))).join('') : `<p class="wsub" style="padding:12px 0">Nothing ${f === 'Mine' ? 'of your own' : f === 'Shared' ? 'shared' : ''} yet.</p>`;
 }
-const panelRecent = (m, v, n) => chips('Show', [['All'], ['Mine'], ['Shared']], m.state.filter, 'filter') + recentList(m, v, n);
+const panelRecent = (m, v, n) => chips('Show', [['All'], ['Mine'], ['Shared']], m.state.filter, 'filter').replace(/<\/div>$/, `<button type="button" class="chip" aria-pressed="false" data-act="b.history" aria-label="Search all transactions">${ic('search', 'icon--s')}Search</button></div>`) + recentList(m, v, n);
 export function billRow(m, c) {
   const $ = fx(m), due = c.paid ? 'paid' : 'due ' + dayName(c.date);
   if (c.kind === 'pay') return { d: c.date, h: `<div class="wl"><span class="t">${esc(c.name)}<small>${dayName(c.date)} · into your account</small></span><span class="v pos">+${$(c.amount)}</span></div>` };

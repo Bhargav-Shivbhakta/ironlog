@@ -3,6 +3,10 @@ import { ic, esc, btn, tk, ibtn, chip, seg, bar, dur } from './html.js';
 import { DAY_SHORT, DAY_LONG, LINK_LABEL, dom, longDate } from './model.js';
 import { addDays, weekday } from '../../engines/time/civil.js';
 
+export const bannerHTML = (m) => {
+  const b = m.b && m.b.banner; if (!b) return '';
+  return `<div class="scard banner" role="group" aria-label="Reminder"><span class="t"><b>${esc(b.title)}</b><small>Reminder</small></span><span class="sc-b">${b.canDone ? btn('bn.done', 'Done', 'btn--primary') : ''}${btn('bn.snooze', '10 min', 'btn--secondary')}${ibtn('bn.x', 'x', 'Dismiss this reminder')}</span></div>`;
+};
 export const ref = (x) => x.date + '~' + x.id;
 const urlOf = (x) => x.link && x.link.app === 'url';
 const linkName = (x) => (urlOf(x) ? 'the video call' : x.link ? LINK_LABEL[x.link.app] || x.link.label || '' : '');
@@ -56,7 +60,7 @@ export function cardsHTML(m, size) {
   const rp = b.replan && b.replan.card;
   if (rp && b.replan.moves.length) out.push(`<div class="scard" role="group" aria-label="Missed blocks"><span class="t"><b>${esc(rp.title)}</b><small>${esc(rp.ask)}</small></span><span class="sc-b">${btn('rp.open', 'See', 'btn--secondary')}</span></div>`);
   for (const c of b.cards.slice(0, 2 - out.length)) out.push(`<div class="scard" role="group" aria-label="${esc(c.title)}"><span class="t"><b>${esc(c.title)}</b><small>${esc(c.text)}</small></span><span class="sc-b">${c.yes ? btn('rv.yes|' + c.kind, esc(c.yes), 'btn--primary') : ''}${btn('rv.open|' + c.kind, c.no ? esc(c.no) : 'Open', 'btn--secondary')}</span></div>`);
-  return size === 'S' || size === 'M' ? '' : out.join('');
+  return size === 'S' || size === 'M' ? '' : bannerHTML(m) + out.join('');
 }
 
 export function wS(m) {

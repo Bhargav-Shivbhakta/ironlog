@@ -4,9 +4,11 @@ import { createMemoryServer, createMemoryBackend } from '../../data/store/memory
 import { createScheduleApp } from '../../engines/schedule/index.js';
 import { memoryKv } from '../../data/sync/kv.js';
 import { addDays } from '../../engines/time/civil.js';
+import { createNotify, createDelivery, memoryChannel } from '../../engines/notify/index.js';
+import { zonedToEpoch } from '../../engines/time/civil.js';
 import { weekdayBlocks, weekendBlocks, EVENTS, PEOPLE, NAMES } from './sample.js';
 
-export async function createDevSchedule({ bus, today, hhmm = () => '09:40', now = Date.now, kv = memoryKv(), long = false, big = false, empty = false, uid = 'alex', travel = false, partner = true } = {}) {
+export async function createDevSchedule({ bus, today, hhmm = () => '09:40', now = Date.now, kv = memoryKv(), long = false, big = false, empty = false, uid = 'alex', travel = false, partner = true, banner = false } = {}) {
   const server = createMemoryServer({ clock: now }), backend = createMemoryBackend({ server, clock: now });
   let n = 0; const store = createStore({ backend, bus, ids: () => 'ds' + ++n });
   store.plug({ session: () => ({ uid, hid: 'home' }), permit: () => false });
@@ -22,7 +24,11 @@ export async function createDevSchedule({ bus, today, hhmm = () => '09:40', now 
   const people = async () => [{ id: 'sam', name: NAMES.sam }];
   const sources = [{ id: 'bills', app: 'budget', label: 'Budget', items: async (date) => (date === today() ? [{ id: 'b1', title: 'Internet bill due', start: '21:00', end: '21:15' }] : []) }];
   const busyFor = async (from, to) => { const out = {}; if (!partner) return null; for (let d = from; d <= to; d = addDays(d, 1)) out[d] = [{ start: 540, end: 1020 }, { start: 1080, end: 1140 }]; return out; };
-  S = createScheduleApp({ store, bus, today, hhmm, now: () => Date.now(), me: () => uid, kv, deps: { apps, sources, partner: { busy: busyFor }, flags: async () => ({ adapters: { mapbox: { enabled: !!travel } } }), call: null } });
+  // a pretend Clock (the real one is engines/clock) and the real notification engine on the dev clock
+  const clockNow = () => zonedToEpoch(today(), hhmm(), 'UTC'); let fl = { phase: 'idle' };
+  const clock = { focus: () => fl, leftSec: () => (fl.phase === 'idle' ? 0 : fl.paused ? fl.left : Math.max(0, Math.ceil((fl.endAt - clockNow()) / 1000))), startFocus: async (o) => { fl = { phase: 'work', paused: false, endAt: clockNow() + o.work * 60000, label: o.label, left: 0 }; return { msg: 'Focus started', undo: async () => { fl = { phase: 'idle' }; } }; }, pauseFocus: async () => { fl = { ...fl, paused: true, left: Math.max(0, Math.ceil((fl.endAt - clockNow()) / 1000)) }; }, resumeFocus: async () => { fl = { ...fl, paused: false, endAt: clockNow() + fl.left * 1000 }; }, endFocus: async () => { const r = { msg: 'Focus ended' }; fl = { phase: 'idle' }; return r; } };
+  const notify = createNotify({ now: clockNow, tz: 'UTC', delivery: createDelivery([memoryChannel([])]) });
+  S = createScheduleApp({ store, bus, today, hhmm, now: clockNow, me: () => uid, kv, deps: { clock, notify, tz: 'UTC', apps, sources, partner: { busy: busyFor }, flags: async () => ({ adapters: { mapbox: { enabled: !!travel } } }), call: null } });
   S.useDev = true;
   if (!empty) {
     const wk = weekdayBlocks({ long, big }), we = weekendBlocks();
@@ -35,5 +41,6 @@ export async function createDevSchedule({ bus, today, hhmm = () => '09:40', now 
     items.skin.push(...[['Cleanser', '1 pump', wk[2].activity], ['Vitamin C serum', '3 drops', wk[2].activity], ['Sunscreen', '2 finger lengths', wk[2].activity], ['Night serum', '3 drops', wk[8].activity], ['Moisturiser', 'Pea size', wk[8].activity]].map((x, i) => ({ id: 'k' + i, title: x[0], detail: x[1], block: x[2], done: i === 0 })));
     items.diet.push({ id: 'm1', title: 'Oats, milk and berries', kcal: 480, block: wk[1].activity, done: true }, { id: 'm2', title: 'Lentil soup, rice and salad', kcal: 620, block: wk[4].activity, done: false }, { id: 'm3', title: 'Tofu stir-fry and rice', kcal: 560, block: wk[7].activity, done: false });
   }
-  return { engine: S, store, server, kv, deps: { apps, sources, people, geocode: null, open: null }, items };
+  if (banner && !empty) { const t = today(), lunch = (await S.day(t)).blocks.find((b) => b.title.startsWith('Lunch')); if (lunch) { await notify.submit({ app: 'schedule', kind: 'block', priority: 'due', title: 'Lunch with Sam at ' + lunch.startHM, at: clockNow() - 60000, deadline: clockNow() + 3600000, ref: { id: lunch.id, date: t }, key: 'dev_banner', actions: ['done', 'snooze'] }); await notify.tick(); } }
+  return { engine: S, store, server, kv, notify, clock, deps: { apps, sources, people, geocode: null, open: null }, items };
 }

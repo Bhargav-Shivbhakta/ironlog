@@ -1,6 +1,6 @@
 // The rest of the engine: moving and resizing, events, replan, the reviews, "find a time for both", sharing, travel, exports, search, copy and the one-time import.
 import { addDays, weekday } from '../time/civil.js';
-import { toMin, hm, okTime } from './clock.js';
+import { toMin, hm, okTime, isoOf } from './clock.js';
 import { WEEK_ORDER, dayName, migrateOld, withIds, legacyTicks, resolveDay } from './blocks.js';
 import { conflicts } from './agenda.js';
 import { overlapping, warning } from './timeline.js';
@@ -186,7 +186,7 @@ export function createMore(S) {
   M.importLegacy = async (L) => {
     const tpl = migrateOld(L.dayTemplates || {}), week = {}; for (const d of WEEK_ORDER) week[d] = { blocks: withIds((tpl[d] || []).map((b) => ({ start: b.start, end: b.end, activity: b.activity, category: b.category || null, link: b.link && b.link.url ? { app: 'url', url: b.link.url, label: b.link.label } : null }))) };
     await S.saveWeek(week);
-    const blocksFor = (date) => week[dayName(date)].blocks, lt = legacyTicks(L.templateLog || {}, blocksFor); for (const t of lt.ticks) await put('blockDone', tickIdOf(t), { ...t, at: new Date(S.now()).toISOString() });
+    const blocksFor = (date) => week[dayName(date)].blocks, lt = legacyTicks(L.templateLog || {}, blocksFor); for (const t of lt.ticks) await put('blockDone', tickIdOf(t), { ...t, at: isoOf(S.now()) });
     let n = 0; for (const e of L.events || []) { if (e.kind === 'task') continue; const { id, ...rest } = e; await put('events', 'imp-' + (id || ++n), { kind: 'event', ...rest }); }
     if (L.autoConfig) await S.saveSettings({ auto: { workoutsOn: !!L.autoConfig.workoutsOn, groceryOn: !!L.autoConfig.groceryOn, groceryWeekday: L.autoConfig.groceryWeekday == null ? 6 : L.autoConfig.groceryWeekday } });
     return { blocks: WEEK_ORDER.reduce((s, d) => s + week[d].blocks.length, 0), ticks: lt.ticks.length, unmapped: lt.unmapped.length, events: (L.events || []).filter((e) => e.kind !== 'task').length };

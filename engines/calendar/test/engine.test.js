@@ -77,3 +77,15 @@ test('shared milestones: shared through the circles port, kept for me when the p
   const b = await down.add({ title: 'Race', date: '2026-12-18', allDay: true, milestone: { circleId: 'c9' } }); assert.ok(b.ok); assert.match(b.msg, /not reachable/); assert.ok(down.byId(b.id));
   const none = await setup(); const c = await none.add({ title: 'Race', date: '2026-12-18', allDay: true, milestone: { circleId: 'c9' } }); assert.match(c.msg, /not set up yet/); assert.ok(none.byId(c.id));
 });
+test('partnerId and people accept a plain value or nothing (not only a function)', async () => {
+  const { createStore } = await import('../../../data/store/store.js'), { createMemoryBackend } = await import('../../../data/store/memory-backend.js'), { createBus } = await import('../../../core/bus/bus.js'), { memoryKv } = await import('../../../data/sync/kv.js'), { createCalendarApp } = await import('../index.js');
+  for (const extra of [{ partnerId: 'sam', people: [{ id: 'sam', name: 'Sam' }] }, { partnerId: null }, {}, { partnerId: undefined, people: undefined }]) {
+    const bus = createBus({ now: () => 1, strict: false }), store = createStore({ backend: createMemoryBackend({ server: createMemoryServer({ clock: () => 1000 }), clock: () => 900 }), bus, ids: () => 'x' + Math.random() });
+    store.plug({ session: () => ({ uid: 'alex', hid: 'h1' }), permit: () => true });
+    for (const k of ['events', 'occasions', 'occasionCategories', 'settings']) store.watch(k, [], () => {});
+    store.watch('events', [], () => {}, { owner: null });
+    const E = createCalendarApp({ store, bus, today: () => '2026-12-14', nowMin: () => 580, me: 'alex', hasHousehold: () => true, ports: {}, call: null, kv: memoryKv, nowMs: () => 5000, tz: 'UTC', locale: 'en-GB', ...extra });
+    await E.load(); const a = await E.add(draft()); assert.ok(a.ok); assert.ok(Array.isArray(E.events()));
+    await E.range('2026-12-14', '2026-12-21'); E.chips && E.chips();
+  }
+});

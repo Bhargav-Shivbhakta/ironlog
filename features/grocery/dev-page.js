@@ -12,7 +12,9 @@ const html = document.documentElement; watchSize(html, window);
 const q = new URLSearchParams(location.search), want = (q.get('widgets') || 'grocery:L,cook:L').split(',').map((x) => x.split(':')).filter((x) => x[0] && x[1]);
 const today = () => q.get('today') || new Date().toLocaleDateString('en-CA');
 const registry = createRegistry(), host = document.getElementById('app-root');
-const w = await registerGrocery({ registry, today, dev: { hour: () => +(q.get('hour') || 18), shared: q.get('shared') !== '0', call: q.get('fake') ? devCall : null, flags: q.get('nokey') ? {} : { receipts: true, ai: true, helper: true, offers: true, photo: true } } });
+const router = { go: (n) => { try { history.replaceState(null, '', '#' + n); } catch { /* file: pages */ } } };   // a stand-in for the shell router: the address shows the page
+if (q.get('theme') === 'dark') html.dataset.theme = 'dark';
+const w = await registerGrocery({ registry, today, router, dev: { hour: () => +(q.get('hour') || 18), shared: q.get('shared') !== '0', call: q.get('fake') ? devCall : null, flags: q.get('nokey') ? {} : { receipts: true, ai: true, helper: true, offers: true, photo: true } } });
 for (const n of (q.get('on') || '').split(',').filter(Boolean)) await w.dev.services.setToggle(n, true);
 window.__grocery = w;
 // ?mode=long (very long names and words, big numbers, 60 items) or ?mode=empty (no items, nothing planned): the long-content pass
@@ -25,3 +27,5 @@ if (mode === 'long') {
 if (mode === 'empty') { for (const x of await g.linesOf(await g.activeWeek())) await g.removeLine(x.id); }
 if (mode) await w.widget.refresh();
 mountGrid(host, { layout: want.map(([type, size]) => ({ id: type + '-1', type, size })), registry, observe: false });
+if (location.hash.length > 1) await w.widget.route({ name: location.hash.slice(1) });
+window.addEventListener('hashchange', () => w.widget.route({ name: location.hash.slice(1) }));

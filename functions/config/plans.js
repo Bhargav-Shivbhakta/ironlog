@@ -2,6 +2,7 @@
 // Server configuration that is NOT secret. Changing a plan, cap, model or price is a config edit, not a release logic change.
 // Bundles: b = Body, d = Day, h = Home. "Everything" = all three. Today is free. (docs/security/ENTITLEMENTS.md §2)
 
+const IMAGE_MAX_BYTES_C = 1.5 * 1024 * 1024;
 const BUNDLES = Object.freeze(['b', 'd', 'h']);
 
 // Which bundles a store/Paddle product grants. Product ids come from env (PRODUCT_MAP JSON) in production; these are the
@@ -20,6 +21,13 @@ const AI_CAPS = Object.freeze({
   trial: { day: 10, month: 60, costUsdMonth: 1 },
   paid: { day: 20, month: 200, costUsdMonth: 2 },
 });
+// Voice: a unit is about one minute of speech (256 KB of compressed audio), so a long clip costs more than a short one. Provider docs read 2026-12-17: https://developers.openai.com/api/docs/api-reference/audio/createTranscription
+const VOICE_CAPS = Object.freeze({ free: { day: 0, month: 0 }, trial: { day: 15, month: 90 }, paid: { day: 30, month: 300 } });
+const VOICE = Object.freeze({ url: 'https://api.openai.com/v1/audio/transcriptions', model: 'gpt-transcribe', maxBytes: 5 * 1024 * 1024, unitBytes: 256 * 1024, timeoutMs: 45000 });
+// Files: attachments (Notes, To-Do) and chore photos live in the bucket under users/{uid}/ or households/{hid}/; the server signs every upload and download.
+const FILES = Object.freeze({ attachMaxBytes: 4 * 1024 * 1024, proofMaxBytes: IMAGE_MAX_BYTES_C, quotaBytes: 250 * 1024 * 1024, urlTtlSec: 600 });
+// Links: a clinician link or a helper link lasts at most this long, and a clinician bundle is at most this big (sealed bytes, base64 on the wire).
+const LINKS = Object.freeze({ skinMaxDays: 30, skinDefaultDays: 7, skinMaxBytes: 6 * 1024 * 1024, skinMaxOpens: 100, helperMaxDays: 90, helperMaxChores: 60, helperMaxLive: 10 });
 const BURST = Object.freeze({ perMinute: 5, duplicateWindowSec: 10 });
 
 // Models and prices (USD per million tokens). Verified 2026-12-17 against platform.claude.com/docs/en/models/overview
@@ -53,10 +61,15 @@ const LIMITS = Object.freeze({
   byok: { limit: 20, windowSec: 3600 },
   ingestBurst: { limit: 12, windowSec: 60 },  // requests per minute per ingest token (the Shortcut sends a few a day)
   ingest: { limit: 1000, windowSec: 86400 }, // samples per day per ingest token
+  files: { limit: 60, windowSec: 3600 },       // uploads, downloads and removals of attachments and chore photos
+  voice: { limit: 20, windowSec: 3600 },       // transcriptions an hour
+  share: { limit: 10, windowSec: 86400 },      // clinician links created a day
+  helper: { limit: 20, windowSec: 86400 },     // helper links created or stopped a day
+  public: { limit: 30, windowSec: 60 },        // reads of a public link page (per link): helper page, clinician page
 });
 
 const DEGRADE = Object.freeze({ alert: 1.5, pauseSignups: 2, aiOff: 3, readOnly: 5 }); // x expected daily spend (8.7)
 const LIMITS_PAYLOAD_BYTES = 32 * 1024;
-const IMAGE_MAX_BYTES = 1.5 * 1024 * 1024;
+const IMAGE_MAX_BYTES = IMAGE_MAX_BYTES_C;
 
-module.exports = { BUNDLES, PRODUCT_BUNDLES, GRACE_DAYS, CLAIM_MAX_AHEAD_SEC, TRIAL, AI_CAPS, BURST, MODELS, ANTHROPIC, LIMITS, DEGRADE, LIMITS_PAYLOAD_BYTES, IMAGE_MAX_BYTES };
+module.exports = { BUNDLES, PRODUCT_BUNDLES, GRACE_DAYS, CLAIM_MAX_AHEAD_SEC, TRIAL, AI_CAPS, VOICE_CAPS, VOICE, FILES, LINKS, BURST, MODELS, ANTHROPIC, LIMITS, DEGRADE, LIMITS_PAYLOAD_BYTES, IMAGE_MAX_BYTES };

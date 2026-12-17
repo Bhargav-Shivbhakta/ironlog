@@ -1,7 +1,7 @@
-// The widget bodies for S, M, L, Wide and Tall, drawn the way design/widgets/notes.html draws them (same classes), from the view model.
+// The widget bodies for S, M, L, Wide and Tall, drawn the way design/widgets/notes.html draws them (same clas
 import { ic, esc, btn } from './html.js';
 import { noteLines } from '../../engines/notes/text.js';
-import { colOf, counts, mixed, summary, nextUndone, kidsOf } from './model.js';
+import { colOf, counts, mixed, summary, nextUndone } from './model.js';
 
 const av = (V, id, cls) => `<span class="avatar ${V.people[1] && id === V.people[1].id ? 'avatar--2 ' : ''}${cls || ''}" role="img" aria-label="${esc(V.nameOf(id))}">${esc(V.initial(id))}</span>`;
 export const tick = (V, L, x) => { const mx = mixed(L, x); return `<button type="button" class="tick" data-act="nt.tick|${L.id}|${x.id}" aria-pressed="${mx ? 'mixed' : !!x.done}" aria-label="${x.done ? 'Untick ' : 'Tick '}${esc(x.t)}"${L.canWrite ? '' : ' disabled'}><span>${ic(mx ? 'minus' : 'check')}</span></button>`; };
@@ -27,10 +27,9 @@ function listBody(V, L, size) {
   const foot = `<div class="wfoot">${c && c.ticked && c.left ? btn('clear|' + L.id, 'Clear ticked', 'btn--neutral') : ''}${L.sealed ? '' : btn('task|' + L.id, 'Make a task', 'btn--neutral', 'square-check-big')}</div>`;
   return { body: h, foot };
 }
-// the items as the list wants them: sections when it is sorted by shelf, ticked ones sunk/hidden by its setting
 export function rowsHTML(V, L) {
   const rows = V.engine.rowsOf(L.id); let n = 0, h = '';
-  for (const r of rows) { if (r.kind === 'section') h += `<p class="nw-sec xr${n < 3 ? ' xr-on' : ''}">${esc(r.name)}</p>`; else { const x = r.item || r.it; h += wrow(V, L, x, { indent: 1, xr: n >= 3 }); n++; } }
+  for (const r of rows.slice(0, 60)) { if (r.kind === 'section') h += `<p class="nw-sec xr${n < 3 ? ' xr-on' : ''}">${esc(r.name)}</p>`; else { const x = r.item || r.it; h += wrow(V, L, x, { indent: 1, xr: n >= 3 }); n++; } }
   const hid = V.engine.hiddenCount(L.id); return h + (hid ? `<p class="nw-empty">${hid} ticked ${hid === 1 ? 'item is' : 'items are'} hidden.</p>` : '');
 }
 const empty = () => `<p class="nw-empty">No notes or lists yet.</p><div class="wfoot">${btn('new', 'New list', 'btn--secondary', 'plus')}</div>`;
@@ -48,4 +47,4 @@ export const NW = {
 };
 export const toolsFor = (size) => (size === 'S' || size === 'M' ? '' : `<button type="button" class="icon-btn" data-act="nt.search" aria-label="Search notes, lists and tasks">${ic('search')}</button><button type="button" class="icon-btn" data-act="nt.menu|more|${size}" aria-label="More Notes actions" aria-haspopup="menu">${ic('ellipsis')}</button>`);
 export const metaFor = (V) => { const n = V.due.length; return n ? n + ' due' : ''; };
-void kidsOf;
+

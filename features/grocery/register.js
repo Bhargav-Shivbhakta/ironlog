@@ -4,9 +4,10 @@
 //   {model: createModel({engine, services, automations, people, today}), cook: createCook({diet, kv, today, hour, me, canEditPartner})}  (README "Wiring")
 import { installGrocery } from './widget.js';
 import { createDevGrocery } from './dev.js';
+export { PAGE_ROUTES } from './pages.js';
 
-export async function registerGrocery({ registry, today, dev = {}, model = null, cook = null, look, env, onAction = null }) {
+export async function registerGrocery({ registry, today, dev = {}, model = null, cook = null, look, env, onAction = null, router = null }) {
   const d = model ? null : await createDevGrocery({ today, ...dev });
-  const widget = installGrocery({ model: model || d.model, cook: cook || (d && d.cook), registry, today, look, env, onAction });
+  const widget = installGrocery({ model: model || d.model, cook: cook || (d && d.cook), registry, today, look, env, onAction, router });
   return { widget, dev: d };
 }

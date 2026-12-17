@@ -77,3 +77,10 @@ test('the Jot field: a note takes the line on top (the message is plain text); "
 test('ids: 200,000 made in the same millisecond are all different', async () => {
   const { newId } = await import('../model.js'); const s = new Set(); for (let i = 0; i < 200000; i++) s.add(newId('i', 1700000000000)); assert.equal(s.size, 200000);
 });
+test('the bus hears lists.reset {ref, count} and notes.changed {refs, source}; items are stored as kind listItems', async () => {
+  const { notes: n, clock, bus, store } = await device({ today: '2026-12-13' }); const seen = []; bus.on('lists.reset', (e) => seen.push(['reset', e.data])); bus.on('notes.changed', (e) => seen.push(['changed', e.data])); const flush = () => new Promise((r) => setTimeout(r, 20));
+  const id = idOf(await n.newList({ title: 'Weekly', items: ['a', 'b', 'c'] }), n); await flush(); assert.ok(seen.some(([t, x]) => t === 'changed' && x.source === 'local' && x.refs.includes(id)));
+  await n.setReset(id, { freq: 'weekly', weekday: 1, time: '07:00' }); const [a, b] = n.itemsOf(id); await n.tick(id, a.id); await n.tick(id, b.id);
+  clock.today = '2026-12-14'; clock.nowMin = 8 * 60; await n.applyResets(); await flush(); const r = seen.find(([t]) => t === 'reset'); assert.deepEqual(r[1], { ref: id, count: 2 });
+  assert.equal((await store.query('listItems', [])).length, 3); assert.equal((await store.query('lists', [])).filter((x) => x.type === 'item').length, 0);
+});

@@ -4,6 +4,7 @@
 import { createJournal, strip } from './tx.js';
 import { createTrips } from './engine-trips.js';
 import { createViews } from './engine-views.js';
+import { createApi } from './engine-api.js';
 import * as Ln from './lines.js';
 import * as P from './pantry.js';
 import * as Cat from './catalogue.js';
@@ -31,7 +32,12 @@ export function createGrocery({ store, bus, today, now = Date.now, rand = Math.r
   E.pantryMap = async () => Object.fromEntries((await store.query('pantry', [])).map((r) => [r.id, strip(r)]));
   E.moves = async () => (await store.query('pantryMoves', [])).map((r) => ({ id: r.id, ...strip(r) }));
   E.linesOf = async (w) => (await store.query('shopLines', wh(w))).map((r) => ({ id: r.id, ...strip(r) })).sort((a, b) => (a.ord ?? 1e6) - (b.ord ?? 1e6) || a.id.localeCompare(b.id));
-  E.allLines = async () => (await store.query('shopLines', [])).map((r) => ({ id: r.id, ...strip(r) }));
+  E.allLines = async () => (await store.query('shopLines', [])).map((r) => ({ id: r.id, ...strip(r) }));   // every line ever: only for export and backup (hot paths use the windowed reads below)
+  // windowed reads (perf report 4.7): the price book, recents and spend never read the whole history
+  const rows = (q) => q.map((r) => ({ id: r.id, ...strip(r) }));
+  E.linesFrom = async (week) => rows(await store.query('shopLines', [['week', '>=', week]]));
+  E.boughtSince = async (date) => rows(await store.query('shopLines', [['boughtAt', '>=', date]]));
+  E.linesOfProduct = async (pid) => rows(await store.query('shopLines', [['productId', '==', pid]]));
   E.weeks = async () => (await store.query('shopWeeks', [])).map((r) => ({ id: r.id, ...strip(r) }));
   E.line = async (id) => { const r = await store.get({ kind: 'shopLines', id }); return r && !r.deleted ? { id, ...strip(r) } : null; };
 
@@ -54,7 +60,7 @@ export function createGrocery({ store, bus, today, now = Date.now, rand = Math.r
   };
   E.removeProduct = async (id) => {
     const t = journal.tx('delete product'), p = await E.product(id); if (!p) return { error: 'No such product' };
-    for (const x of await E.allLines()) if (x.productId === id) { const { id: lid, ...d } = Ln.detachLine(x, p); await t.put('shopLines', lid, d); }
+    for (const x of await E.linesOfProduct(id)) { const { id: lid, ...d } = Ln.detachLine(x, p); await t.put('shopLines', lid, d); }
     await t.del('pantry', id); await t.del('products', id); return t.done('Product deleted');
   };
 
@@ -115,6 +121,6 @@ export function createGrocery({ store, bus, today, now = Date.now, rand = Math.r
     }
     return t.done('Saved', { line: { ...line, id } });
   };
-  Object.assign(E, createTrips(E, { Ln, P, Cy, Cat }), createViews(E, { Ln, P, Cy, Cat }));
+  Object.assign(E, createTrips(E, { Ln, P, Cy, Cat }), createViews(E, { Ln, P, Cy, Cat }), createApi(E, { Ln }));
   return E;
 }

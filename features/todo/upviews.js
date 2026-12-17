@@ -14,7 +14,7 @@ export function urow(x, o = {}) {
   return `<div class="wl un" data-ukey="${esc(x.k)}">${lead}<button type="button" class="tb t" data-act="un.open|${esc(x.k)}" aria-label="${esc(x.title)}, ${esc(l)}. Open in ${esc(appName(x.app))}"><span class="tl"><span class="tt">${esc(x.title)}</span></span><small>${sub}</small></button>${o.more !== false ? `<button type="button" class="icon-btn more" data-act="un.menu|ulater|${esc(x.k)}" aria-label="Later or open: ${esc(x.title)}">${ic('ellipsis')}</button>` : ''}</div>`;
 }
 const none = () => empty('circle-check', 'Nothing left today');
-const stale = (U) => (U.stale && U.stale.length ? `<p class="wsub stale xr" role="status">${ic('circle-off', 'icon--s')}May be out of date: ${esc(U.stale.map(appName).join(', '))} did not answer</p>` : '');
+const stale = (U) => (U.stale && U.stale.length ? `<p class="wsub stale xr" role="status">${ic('wifi-off', 'icon--s')}May be out of date: ${esc(U.stale.map(appName).join(', '))} did not answer</p>` : '');
 const S = (V) => { const U = V.up, x = U.first; if (!x) return none();
   return `<p class="s-lab">${esc(lab(x) || 'Today')}</p><button type="button" class="s-ttl" data-act="un.open|${esc(x.k)}">${esc(x.title)}</button><p class="wsub s-app xr" data-app="${esc(x.app)}">${ic(appIcon(x.app))}${esc(appName(x.app))}</p><div class="wfoot"><button type="button" class="btn btn--secondary btn--s" data-app="${esc(x.app)}" data-act="un.${x.act ? 'do' : 'open'}|${esc(x.k)}">${x.act ? ACTIONS[x.act] : 'Open'}</button></div>`; };
 const M = (V) => { const U = V.up, L = U.today; return (L.length ? xr(L, 2, (x) => urow(x, { short: true })) : none()) + stale(U); };
