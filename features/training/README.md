@@ -16,7 +16,7 @@ Wired to `engines/training`; registered in the Today registry in `doors/door.js`
 - Look and contrast: `node tools/test/ui-check.js "app/index.html?widgets=training:L" --widths 390,820,1440 --larger --no-toast`; buttons: `WIDTHS=390,1440 node tools/test/buttons.js "app/index.html?widgets=training:L"`.
 
 ## Entry point
-`register.js` (`registerTraining`) is the only thing the Today door calls. `training-long.js` is the long-content pass; `training-drag.js` proves reorder by dragging.
+`register.js` (`registerTraining`) is the only thing the Today door calls. `training-long.js` is the long-content pass (`?long=1`, set up in `register.js`); `training-drag.js` proves reorder by dragging.
 
 ## Engine use
 Plan, saves, check-in, progression, records, PR, history (rows, delete, undo), analytics (totals and weight trend in History) and every meta tool: `units`, `removals`, `warmups`, `startOverride` (More > Programme start date, TRN-030/221), `targets` (pencil on each goal in Ready, TRN-031/032), `order` (drag the grip in the workout list, TRN-076), `period` (On period in the night check-in swaps in the lighter plan and cardio note, TRN-061/084). Check-in no longer stores habits (dropped by the CEO).
@@ -57,7 +57,7 @@ Check-in habits and adherence % (CEO, engine). Floor mode as a separate full-scr
 3. Quality
 - [x] ui-check 3 looks, 390/820/1440, Larger: PASS for S, M, L, Wide, Tall (light only; dark is not shipped, see buttons.js note).
 - [x] Long-content pass (`training-long.js`: very long names, 6-digit numbers, 17 exercises, no programme): 206 screens, 0 problems. Single-line titles end in an ellipsis, as the shared overlap rule allows; the full name is in the workout sheet.
-- [ ] buttons.js: 0 below target; see run notes in the reply. Accessibility screen-reader pass by hand, speed budget, offline, design critic, rules-check: not run.
+- [ ] buttons.js: 0 below target over 1382 measurements, with a Training scene for every sheet; 37 controls still not shown (page controls under the open widget/sheet) and 624 page controls behind an open sheet are counted apart (measured in the rest scene). Accessibility screen-reader pass by hand, speed budget, offline, design critic, rules-check: not run.
 4. Safe and legal: not reviewed. 5. Generalised: done as listed. 6. People: not done.
 
 ## Not done
