@@ -74,3 +74,9 @@ Recorded from the CEO's messages. These are requirements, not ideas to weigh. Ea
 - The faster zone is offered only at BMI 25 or more and with no health flags (pregnant, under 18, eating-disorder history, medical condition flagged).
 - Minimum age for Home Hub: 18.
 - The daily faster-pace warning shows inside the app only (Today and Diet); lock-screen notifications stay generic.
+
+## Allergies (CEO, 2026-12-17: "a very big issue nowadays")
+- Cover every allergen that labels must declare (US 9: milk, eggs, fish, crustacean shellfish, tree nuts, peanuts, wheat, soy, sesame; EU/UK 14 adds celery, mustard, lupin, molluscs, sulphites, cereals with gluten), plus specific animal allergies (red meat from mammals / alpha-gal, poultry, specific fish), and specific tree nuts.
+- Each item has a strength: allergy (never planned, includes "may contain"), intolerance (avoided, small amounts flagged), dislike (avoided when possible).
+- Applies everywhere food appears: foods, recipes, meal plans, AI suggestions, photo logging, Grocery lists. The app never claims a food is allergen-free and always says to check the label.
+- Food data must carry allergen and "may contain" tags; where a source has none, the food is shown as "allergens unknown" and never planned for someone with an allergy.
