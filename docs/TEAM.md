@@ -116,3 +116,12 @@ That keeps them fast, cheap and focused.
 ## Parallel widget team (2026-12-15)
 
 CEO asked for a bigger team to cut time to about one eighth. Ten widget builders (Opus) work at once, one per app or pair, each in its own file `design/widgets/<app>.html` from one shared brief, so nobody edits the same file. The design lead keeps the shared files (tokens, looks.css, Today mockup). Each file then goes through the design critic and the verifier; critics also run in parallel.
+
+
+## Efficiency rules (CEO, 2026-12-16)
+
+- Builders: Sonnet. Reviewers, critics, leads making design calls: Opus. Mechanical checks and test runs: Haiku.
+- At most 3–4 agents at once; plan each wave to fit the 5-hour usage window.
+- Builders run `tools/test/ui-check.js` and must pass it before handover; reviewers reuse it instead of writing new scripts.
+- Shared parts live once in the kit; no agent re-implements a shared component.
+- Read big files in parts; keep new files small.
