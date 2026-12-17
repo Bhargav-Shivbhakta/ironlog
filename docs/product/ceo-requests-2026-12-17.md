@@ -68,3 +68,9 @@ Recorded from the CEO's messages. These are requirements, not ideas to weigh. Ea
 ## Faster weight loss (CEO, 2026-12-17)
 - People may choose a pace faster than the recommended 0.8 kg a week. When they do, a clear warning shows on every setup step after the choice and on every day the faster pace is active (Today and Diet), with a one-tap way back to the safe pace.
 - Still never allowed, whatever is chosen (team recommendation, to confirm with the dietitian and compliance review): calories below the safe floor, an underweight goal, or a pace above an upper hard limit (about 1% of body weight a week). Eating-disorder help shows where relevant.
+
+## Pace, eligibility, age (CEO, 2026-12-17)
+- Pace scales with body weight: recommended up to 0.75% of body weight a week; a faster zone up to 1% a week, with warnings on every following setup step and every day in the app.
+- The faster zone is offered only at BMI 25 or more and with no health flags (pregnant, under 18, eating-disorder history, medical condition flagged).
+- Minimum age for Home Hub: 18.
+- The daily faster-pace warning shows inside the app only (Today and Diet); lock-screen notifications stay generic.
