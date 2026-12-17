@@ -1,0 +1,4 @@
+[
+ {"name":"switch an alarm off and Undo","steps":[{"click":"[data-act^=\"al.tog\"]"},{"expect":"Undo"},{"toast":true},{"click":"Undo"},{"expect":"Undone"}]},
+ {"name":"open a timer sheet","steps":[{"click":"[data-act^=\"tm.new\"]"},{"expect":"[role=dialog], .sheet"}]}
+]
