@@ -1,0 +1,17 @@
+export { RULES } from './config.js';
+export * from './nutrition.js';
+export * from './recipes.js';
+export * from './diary.js';
+export * from './log.js';
+export * from './grocery.js';
+export { createDietPhase } from './phase.js';
+export { computeTargets, ageOf, restingEnergy, activityFactor } from './targets.js';
+export * from './limits.js';
+export * from './goal-date.js';
+export * from './trend.js';
+export { weeklyCheck } from './adaptive.js';
+export * from './pace-state.js';
+export { energyCard } from './energy-card.js';
+export { COPY, say } from './copy.js';
+export { createDiet } from './engine.js';
+export { manifest } from './manifest.js';

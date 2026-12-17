@@ -1,0 +1,78 @@
+// The Diet engine: reads and writes through data/store, announces on the bus, uses the pure modules for every rule.
+// createDiet({store, bus, today, now, rand, kv, inventory, estimators, partnerUid, appVersion, textVersion})
+//   today(): 'YYYY-MM-DD'.  kv: device store {get,set,del} (the safety-screen result lives only here).
+//   inventory: {read(): Promise<groceryState|null>, write(g): Promise<void>} (Grocery's stock; default none = hand-off skipped).
+//   estimators: {cardio(entry, kg) -> {active}|null, cardioSteps(entry) -> n} from the Training engine; without them only the saved watch values count.
+// Writes go to the signed-in person only; reading the partner uses {owner} and the store's permit decides.
+import { loadState, snapshot, diffOps } from './engine-state.js';
+import { statusOf, dayRows, totals, goals as goalsOf, week, streak, flex } from './diary.js';
+import * as L from './log.js';
+import { applyJobs, unlinkedFoods } from './grocery.js';
+import { createSetup } from './engine-setup.js';
+import { createEnergy } from './engine-energy.js';
+
+export function createDiet(deps) {
+  const { store, bus, today, now = Date.now, rand = Math.random, inventory = null } = deps;
+  const emit = (type, data) => bus && bus.emit(type, data);
+  const ctx = () => ({ today: today(), now, rand });
+  const base = () => ({ store, bus, today, now, kv: deps.kv || null, emit, appVersion: deps.appVersion, textVersion: deps.textVersion });
+
+  // one change: load a copy of the state, run the pure function on it, write only the difference, hand stock to Grocery, announce.
+  async function act(fn, { events } = {}) {
+    const { me, S } = await loadState(store, { today: today(), partnerUid: deps.partnerUid }), before = snapshot(S);
+    const res = (await fn(S, me, ctx())) || {};
+    if (res.changed === false && !res.force) return res;
+    const ops = diffOps(before, S); if (ops.length) await store.batch(ops);
+    const out = { ...res, ops: ops.length };
+    if (res.jobs && res.jobs.length && inventory) out.stock = await handOff(S, res.jobs);
+    if (events) for (const e of events(S, res, me)) emit(e[0], e[1]);
+    return out;
+  }
+  async function handOff(S, jobs) {
+    const g = await inventory.read(), r = applyJobs(S, jobs, g, today(), { skipOnList: true });
+    if (r.g && !r.skipped && r.g !== g) await inventory.write(r.g);
+    return { low: r.low, skipped: !!r.skipped, unlinked: unlinkedFoods(S, jobs).map((f) => f.id) };
+  }
+  const entry = (S, id) => (S.diary || []).find((x) => x.id === id);
+  const logged = (S, res) => { const e = res.id && entry(S, res.id); return e && statusOf(e) === 'eaten' ? [['meal.logged', { diaryId: e.id, date: e.date, mealId: e.mealId || '' }]] : []; };
+
+  // ---- reads (own or the partner's) ----
+  async function view(o = {}) { const { me, S } = await loadState(store, { owner: o.owner, today: today(), partnerUid: deps.partnerUid }); return { me, S }; }
+  const reads = {
+    rows: async (date, o) => { const { me, S } = await view(o); return dayRows(S, me, date, today()); },
+    totals: async (date, o) => { const { me, S } = await view(o); return totals(S, me, date, today()); },
+    goals: async (o) => { const { me, S } = await view(o); return goalsOf(S, me); },
+    week: async (date, o) => { const { me, S } = await view(o); return week(S, me, date, today()); },
+    streak: async (o) => { const { me, S } = await view(o); return streak(S, me, today()); },
+    flex: async (o) => { const { me, S } = await view(o); return flex(S, me, today()); },
+  };
+
+  // ---- the diary ----
+  const diary = {
+    ...reads,
+    setStatus: (date, rowKey, val) => act((S, me, c) => L.setStatus(S, me, date, rowKey, val, c), {
+      events: (S, r) => (!r.changed ? [] : val === 'eaten' ? logged(S, r) : val === 'skipped' ? [['meal.skipped', { diaryId: r.id, date, mealId: (entry(S, r.id) || {}).mealId || '' }]] : []) }),
+    logMeal: (date, mealId, recipeIds) => act((S, me, c) => L.logMealWith(S, me, date, mealId, recipeIds.map((id) => S.recipes.find((r) => r.id === id)).filter(Boolean), c), { events: logged }),
+    undoLogMeal: (date, mealId, id) => act((S, me) => { L.undoLogMealWith(S, me, date, mealId, id); return { changed: true }; }),
+    quickAdd: (date, o) => act((S, me, c) => L.quickAdd(S, me, date, o, c), { events: logged }),
+    logFood: (date, foodId, qty, unit, o = {}) => act((S, me, c) => { if (o.replaceId) L.replaceEntry(S, o.replaceId); return L.logFoodPage(S, me, date, foodId, qty, unit, c); }, { events: logged }),
+    logSaved: (date, recipeId, o = {}) => act((S, me, c) => { if (o.replaceId) L.replaceEntry(S, o.replaceId); return L.logSavedRecipe(S, me, date, recipeId, c); }, { events: logged }),
+    logRecipe: (date, draft, o) => act((S, me, c) => L.logRecipe(S, me, date, draft, o, c), { events: logged }),
+    logPlate: (date, plate, o) => act((S, me, c) => L.logPlate(S, me, date, plate, o, c), { events: logged }),
+    logFullDay: (date) => act((S, me, c) => L.logFullDay(S, me, date, c)),
+    copyDay: (date) => act((S, me, c) => L.copyDay(S, me, date, c)),
+    planDay: (date) => act((S, me, c) => L.logPlanForDay(S, me, date, c)),
+    seedPlan: (date) => act((S, me, c) => ({ changed: L.seedPlan(S, me, date, c) })),
+    remove: (id) => act((S) => ({ changed: L.removeEntry(S, id) })),
+    setNote: (id, note) => act((S) => ({ changed: L.setNote(S, id, note) })),
+    editAmounts: (id, rows) => act((S) => L.editAmounts(S, id, rows)),
+  };
+  const recipes = {
+    list: async () => (await view()).S.recipes,
+    async save(r) { const { id, ...data } = r; const ref = await store.create('recipes', data, id ? { id } : {}); emit('recipe.saved', { recipeId: ref.id }); return ref; },
+  };
+  const foods = { list: async () => (await view()).S.foods, save: async (f) => { const { id, ...data } = f; return store.create('foods', data, id ? { id } : {}); } };
+
+  const setup = createSetup(base()), energy = createEnergy({ ...base(), estimators: deps.estimators || {}, setup, totals: (d) => reads.totals(d) });
+  return { diary, recipes, foods, setup, energy, weekly: setup.weekly, pace: setup.pace, targets: setup.targets, handOff };
+}
