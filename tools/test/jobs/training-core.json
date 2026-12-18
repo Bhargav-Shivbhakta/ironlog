@@ -692,6 +692,72 @@
   ]
  },
  {
+  "name": "73 Quick workout for 20 minutes",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|quick\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.quick|20\"]"
+   },
+   {
+    "expect": "Quick workout: about"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "74 Export my workouts as a file",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|csv\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.csv.x|lift\"]"
+   },
+   {
+    "expect": "rows saved as"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "75 Turn on Strava import (off until keys)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|connect\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"t.provider|strava\"]"
+   },
+   {
+    "expect": "Waiting for keys"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
   "name": "72 See my circle",
   "taps": 2,
   "daily": false,

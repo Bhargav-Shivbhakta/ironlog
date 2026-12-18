@@ -4,6 +4,18 @@ export const CAM_MESSAGES = {
   insecure: 'The camera needs a secure page. Type the number instead.', nocamera: 'No camera found. Type the number instead.', denied: 'Camera is blocked. Allow it in your browser settings, or type the number.',
   unsupported: 'This browser cannot read barcodes. Type the number instead.', busy: 'The camera is in use by another app. Close it, or type the number.', ready: 'Point the camera at a barcode.',
 };
+// ZXing (Apache-2.0) is served from our own origin, pinned to one version and checked by its hash before it runs (review M7; RULES K-6): no CDN at run time.
+export const ZXING = { file: 'vendor/zxing/zxing-library-0.21.3.min.js', integrity: 'sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB' };
+let zxingP = null;
+export function loadZxing(win = window, doc = win.document) {
+  if (win.ZXing && win.ZXing.BrowserMultiFormatReader) return Promise.resolve(win.ZXing);
+  return zxingP || (zxingP = new Promise((ok, no) => {
+    const built = win.__assets && win.__assets[ZXING.file], src = built ? new URL(built, new URL('../', import.meta.url)).href : new URL('../../' + ZXING.file, import.meta.url).href;     // built pages: chunks sit in assets/
+    const s = doc.createElement('script'); s.src = src; s.integrity = ZXING.integrity; s.crossOrigin = 'anonymous'; s.async = true;
+    s.onload = () => (win.ZXing && win.ZXing.BrowserMultiFormatReader ? ok(win.ZXing) : no(new Error('zxing missing')));
+    s.onerror = () => { zxingP = null; no(new Error('zxing failed')); }; doc.head.append(s);
+  }));
+}
 export function startScan(video, onCode, onState = () => {}, env = {}) {
   const nav = env.navigator || (typeof navigator !== 'undefined' ? navigator : {}), win = env.window || (typeof window !== 'undefined' ? window : {});
   let stream = null, stopped = false, timer = null, zx = null;
@@ -19,7 +31,7 @@ export function startScan(video, onCode, onState = () => {}, env = {}) {
       const tick = async () => { if (stopped) return; try { const r = await det.detect(video); if (r && r[0] && r[0].rawValue) { onCode(r[0].rawValue); return; } } catch { /* a bad frame */ } timer = setTimeout(tick, 250); };
       tick();
     } else {
-      try { const Z = await import('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/+esm'); zx = new Z.BrowserMultiFormatReader(); zx.decodeFromVideoElement(video, (res) => { if (res && !stopped) onCode(res.getText()); }); }
+      try { const Z = await (env.loadZxing || loadZxing)(win); zx = new Z.BrowserMultiFormatReader(); zx.decodeFromVideoElement(video, (res) => { if (res && !stopped) onCode(res.getText()); }); }
       catch { stop(); onState('unsupported'); }
     }
   })();

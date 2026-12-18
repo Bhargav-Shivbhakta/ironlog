@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 // Serves the repo at http://hub.test/ with Firebase, Chart.js and Lucide stubbed, so pages run offline.
 // opt: {root, page, viewport, touch, wait, look}. Returns {b, p, errs}.
-module.exports=async function(opt){const root=opt.root||require('path').resolve(__dirname,'../..');const b=await chromium.launch();const ctx=await b.newContext({viewport:opt.viewport||{width:1440,height:900},deviceScaleFactor:1,hasTouch:!!opt.touch,isMobile:!!opt.touch});
+module.exports=async function(opt){const root=opt.root||require('path').resolve(__dirname,'../..');const b=await chromium.launch();const ctx=await b.newContext({bypassCSP:true,viewport:opt.viewport||{width:1440,height:900},deviceScaleFactor:1,hasTouch:!!opt.touch,isMobile:!!opt.touch});
 const stub=fs.readFileSync(__dirname+'/fbstub.js','utf8');
 // opt.init(arg) runs in every page before its scripts (e.g. set window.__fsData / __fsOffline / localStorage); opt.initArg is passed to it.
 if(opt.init)await ctx.addInitScript(opt.init,opt.initArg);

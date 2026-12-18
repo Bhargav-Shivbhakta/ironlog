@@ -43,7 +43,7 @@ export const LOADERS = {
 // first-paint peeks (docs/briefs/peek-brief.txt): app -> async (h, registry, c) from features/<app>/peek.js. Each is a dynamic import, so nothing loads before that app's widget is first drawn.
 const via = (file, name) => async (h, registry, c) => (await import(file))[name](h, registry, c);
 export const PEEKS = { budget: via('../budget/peek.js', 'peekBudget'), calendar: via('../calendar/peek.js', 'peek'), grocery: via('../grocery/peek.js', 'peekGrocery'), notes: via('../notes/peek.js', 'peek'),
-  chores: via('../chores/peek.js', 'peek'), pledge: via('../pledge/peek.js', 'peek'), schedule: via('../schedule/peek.js', 'peek'), todo: via('../todo/peek.js', 'peek'), water: via('../water/peek.js', 'peekWater') };
+  chores: via('../chores/peek.js', 'peek'), diet: via('../diet/peek.js', 'peek'), pledge: via('../pledge/peek.js', 'peek'), schedule: via('../schedule/peek.js', 'peek'), todo: via('../todo/peek.js', 'peek'), water: via('../water/peek.js', 'peekWater') };
 
 // h: the hub, or a promise of it (the shell loads the hub while it draws the first screen). ctx: {who: () => name, look?, call?, transport?, link?: (cssHref) => void, loaders?}  link adds a stylesheet (browser); tests leave it out.
 export function createLazyRegistry(h, ctx = {}) {
