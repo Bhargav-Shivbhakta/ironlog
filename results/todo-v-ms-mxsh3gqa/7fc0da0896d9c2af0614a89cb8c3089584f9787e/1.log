@@ -1,0 +1,30 @@
+$ node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:W' --widths 820,1440 --larger --jobs tools/test/jobs/todo-wide.json --max 30
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(37) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 4 today. 1 is overdue. Move  367>365
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(37) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 4 today. 1 is overdue. Move  367>365
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 4 today. 1 is overdue. Move  440>438
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 4 today. 1 is overdue. Move  440>438
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(37) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 4 today. 1 is overdue. Move  365>363
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(37) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 4 today. 1 is overdue. Move  365>363
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 4 today. 1 is overdue. Move  438>436
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 4 today. 1 is overdue. Move  438>436
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(37) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 4 today. 1 is overdue. Move  366>364
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(37) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 4 today. 1 is overdue. Move  366>364
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 4 today. 1 is overdue. Move  439>437
+  warn overlap: clipped Next 7 days 7TomorrowRenew t 437>437
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 4 today. 1 is overdue. Move  439>437
+  warn overlap: clipped Next 7 days 7TomorrowRenew t 437>437
+RESULT: PASS (12 warnings)
+
+
