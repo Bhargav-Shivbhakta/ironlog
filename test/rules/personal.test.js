@@ -185,7 +185,7 @@ test('restore: a view-level partner and a stranger cannot restore', async () => 
   await assertFails(partnerWrite('X', 'A', 'workouts', 'w1', 'restored', { deleted: false }));     // X is not a household member
 });
 
-// Automations: proposals and runs are the owner's own, never shared, even at edit level (written, NOT RUN here: no emulator)
+// Automations: proposals and runs are the owner's own, never shared, even at edit level (run on the emulator 2026-12-18)
 test('proposals and automationRuns: the owner writes; the partner (even at edit) and strangers can neither read nor write', async () => {
   for (const kind of ['proposals', 'automationRuns']) {
     const p = `users/A/${kind}/r1`;

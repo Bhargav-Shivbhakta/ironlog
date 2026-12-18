@@ -1,6 +1,6 @@
 // One allow and one deny check for EVERY kind in the registry (data/kinds.js), so a kind can't be added without a rules test.
 // tools/check/rc-data.js fails when this file stops reading the registry. The named tests in the other files go deeper per kind.
-// STATUS: written, NOT RUN (no emulator here; runs in the GitHub "firestore-rules" job like the others).
+// STATUS: runs on the emulator via `node tools/ci/submit.js --name rules --preset rules` (first run 2026-12-18).
 'use strict';
 const { test } = require('node:test');
 const { assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');

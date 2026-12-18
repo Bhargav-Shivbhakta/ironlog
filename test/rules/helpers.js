@@ -82,4 +82,4 @@ beforeEach(async () => {
   });
 });
 }
-module.exports = { useRules, as, stamp, upd, partnerWrite, H, TS, firebase, getEnv };
+module.exports = { useRules, as, stamp, upd, partnerWrite, H, TS, ts, firebase, getEnv };

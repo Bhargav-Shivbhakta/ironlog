@@ -9,7 +9,9 @@ service firebase.storage {
     function paidBody() { return request.auth.token.get('ent', {}).get('b', 0) * 1000 > request.time.toMillis(); }
     match /skinPhotos/{uid}/{file} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
-      allow create: if signedIn() && request.auth.uid == uid && paidBody()
+      // resource == null: the object must not exist yet. The Storage emulator evaluated an overwrite of an existing photo as `create`
+      // (first emulator run 2026-12-18), so `allow update: if false` alone did not stop it; this makes "never updated" hold either way.
+      allow create: if signedIn() && request.auth.uid == uid && paidBody() && resource == null
         && request.resource.size > 0 && request.resource.size <= 3 * 1024 * 1024
         && request.resource.contentType == 'application/octet-stream';
       allow update: if false;

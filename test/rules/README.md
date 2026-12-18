@@ -11,25 +11,40 @@ roles, `account`, `personalPlan`, `busySlots`, proposals).
 | `personal.test.js` | the 19 household-partner, history, inbox and day-record tests from `tools/data/rules.test.js` (T-108) | 19 |
 | `household.test.js` | the other 8 old tests: user doc, invites, household records, old-model paths | 8 |
 | `grants.test.js` | Shape A: viewer, editor, coach, mismatched role, forged grant, no client create/delete/raise, revocation, busy-only, personal plan, household + grant, coach proposals, grantee history | 15 |
-| `circles.test.js` | Shape B: roles, stamps, hard delete, comments, closing, members/circle written by functions only, history, leave/role change, `circleRefs` | 12 |
+| `circles.test.js` | Shape B: roles, stamps, hard delete, comments, closing, members/circle written by functions only, history, leave/role change, `circleRefs`, circle task lists, circle shared lists | 15 |
 | `kinds.test.js` | **every** kind in `data/kinds.js` (reads the registry, so a new kind is tested at once): owner or member writes, stranger and signed-out denied, partner follows none / view / edit, never-kinds closed; 57 subtests | 1 |
+| `diet.test.js` | Diet health documents (allergies, prefs, habits, pin, menus): owner only; allergy list readable by a partner while shared | 5 |
+| `storage.test.js` | `storage.rules`: sealed skin photos (owner, create once, 3 MB, opaque, Body bundle), everything else denied | 3 |
 | `functions-only.test.js` | `account/*`, `blocks`, `reports`, `limits`, `jobs`, `billingEvents`, `billingLinks`, `entitlements`, `invites`, no catch-all | 3 |
 
 Run (needs the Firestore emulator JAR, ~60 MB from `storage.googleapis.com`, and Java):
 ```
-cd test/rules && npm i && npm test        # = firebase emulators:exec --only firestore ... node --test rules tests
+cd test/rules && npm i && npm test        # = firebase emulators:exec --only firestore,storage ... node --test rules tests
 ```
 Each file uses its own emulator project id, so run files one at a time if you call `node --test` by hand
 (`--test-concurrency=1`).
 
-**STATUS: written, NOT RUN.** The emulator could not be downloaded in the build workspace (HTTP 403 for
-`storage.googleapis.com`; npm packages install fine). T-115 stays open. GitHub's runners can download it (WORKFLOW 6).
-Points the first emulator run must confirm, because they are written from the documentation, not observed:
-1. The language features used: `exists(...) ? get(...)... : 'none'`, `$(me() + '__' + kind)` inside a path, `getAfter`.
-2. Rule-call budget: a grantee write is about 5 calls per record plus entry (limit 10 per document, 20 per batch);
-   the household path is unchanged. The "largest batch" tests in `personal.test.js` check the household side only.
-3. That `grantRead || partnerCan` order never lets an error in one branch hide a true in the other (every lookup is
-   `exists`-guarded so none should).
+**STATUS (T-115, 2026-12-18): RUN on the emulator, 155 of 155 pass** (`node tools/ci/submit.js --name rules --preset rules`,
+GitHub runner; the emulator still cannot be downloaded in the build workspace). The first run had 151 of 155; the 4 fixes:
+- circles #13 (closing circle): test bug, `ts` was imported from `helpers.js` but never exported. Exported it. No rule change.
+- circles #14 (task lists), #15 (shared lists): test bug, the records were stamped with a client `new Date()`; `stampedNew()`
+  requires `createdAt == updatedAt == request.time`, so the rule was right to deny. The tests now use server timestamps.
+  (Their "viewer cannot write" checks had been passing for the wrong reason; now the stamps are valid, they test the role.)
+- storage #89 (sealed skin photo): RULE bug. Overwriting an existing photo succeeded. Only `create` could allow it
+  (`update` is `false`), so the emulator evaluates an overwrite as `create`. `create` now also needs `resource == null`.
+  Tighter, not looser.
+
+Points the first emulator run had to confirm:
+1. Language features: confirmed. `exists(...) ? get(...)... : 'none'`, `$(me() + '__' + kind)` inside a path and `getAfter`
+   all compile and behave as the passing grant, partner-history and share-level tests expect.
+2. Rule-call budget: no limit errors in the log. What is covered: one grantee record + its history entry per batch
+   (grants tests), one partner record + entry (personal "largest batch") and 10 household pairs (household "largest batch").
+   NOT covered: a grantee batch larger than one record; the app must keep to one partner/grantee record per batch.
+3. `grantRead || partnerCan` order: confirmed for the tested combinations (household edit + view grant writes; view grant +
+   household none is denied; edit grant with no household writes). Correction to the old note: not every lookup is
+   `exists`-guarded. `isPartnerOf` does a plain `get(users/{uid})`, and `changeOk`/`entryMatchesRecord` read `getAfter(...).data`
+   (an error there is the intended deny). The log shows evaluation errors only on requests that the tests expect to be denied;
+   the rules language treats `error || true` as true, so an error in one branch cannot hide a true in the other.
 
 Decisions I had to make (security lead to confirm):
 - A Coach on Diet proposes `goals`; the coach therefore holds a `view` grant on `goals` and can read the targets.

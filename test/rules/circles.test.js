@@ -136,9 +136,9 @@ test('a closing circle is read-only for everyone but the owner delete; members a
   await assertFails(as('E').doc('circles/c9/members/E').set({ uid: 'E', role: 'owner' })); await assertFails(as('E').doc('circles/c9').update({ ownerUid: 'E' }));
   });
 
-// To-Do shared lists in a circle (buddy or group): the list and its tasks are circle records; an editor writes, a viewer reads, a stranger neither (written, NOT RUN here: no emulator)
+// To-Do shared lists in a circle (buddy or group): the list and its tasks are circle records; an editor writes, a viewer reads, a stranger neither (run on the emulator 2026-12-18)
 test('circle task lists: an editor adds a list and a task with its list id; a viewer reads but cannot write; a stranger neither', async () => {
-  const t = () => new Date(), st = (u, x) => Object.assign({ owner: null }, x, { createdBy: u, createdAt: t(), updatedBy: u, updatedAt: t() });
+  const st = (u, x) => Object.assign({ owner: null }, x, { createdBy: u, createdAt: ts(), updatedBy: u, updatedAt: ts() });   // server time, as stampedNew() requires (a client Date is denied)
   await assertSucceeds(as('E').doc('circles/c1/taskLists/l1').set(st('E', { name: 'Trip', color: 'blue' })));
   await assertSucceeds(as('E').doc('circles/c1/tasks/t9').set(st('E', { title: 'Book hotel', listId: 'l1', assignees: ['E'] })));
   await assertSucceeds(as('V').doc('circles/c1/taskLists/l1').get());
@@ -147,9 +147,9 @@ test('circle task lists: an editor adds a list and a task with its list id; a vi
 });
 
 // Shared Notes lists in a circle (circles/{cid}/lists/{id}): the list head is kind `lists`, each item is its own `listItems` record (one record per item, so two phones never overwrite each other).
-// An editor writes both, a viewer reads, a stranger neither. (written, NOT RUN here: no emulator)
+// An editor writes both, a viewer reads, a stranger neither. (run on the emulator 2026-12-18)
 test('circle shared lists: an editor adds a list and its items as separate records; a viewer reads but cannot write; a stranger neither', async () => {
-  const t = () => new Date(), st = (u, x) => Object.assign({ owner: null }, x, { createdBy: u, createdAt: t(), updatedBy: u, updatedAt: t() });
+  const st = (u, x) => Object.assign({ owner: null }, x, { createdBy: u, createdAt: ts(), updatedBy: u, updatedAt: ts() });   // server time, as stampedNew() requires (a client Date is denied)
   await assertSucceeds(as('E').doc('circles/c1/lists/n1').set(st('E', { type: 'list', title: 'Trip', space: 'circle:c1' })));
   await assertSucceeds(as('E').doc('circles/c1/listItems/i1').set(st('E', { type: 'item', listId: 'n1', t: 'Passport', done: false, order: 1000 })));
   await assertSucceeds(as('V').doc('circles/c1/lists/n1').get());

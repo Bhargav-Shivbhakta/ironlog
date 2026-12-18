@@ -1,5 +1,5 @@
 // Cloud Storage rules (storage.rules): only the owner's sealed skin photos are reachable from the app; everything else is denied (Cloud Functions use the Admin SDK).
-// Needs the Storage emulator (firebase emulators:exec --only firestore,storage). WRITTEN, NOT RUN: no emulator in the build workspace.
+// Needs the Storage emulator (firebase emulators:exec --only firestore,storage). Run on the GitHub emulator (tools/ci, preset rules) since 2026-12-18.
 'use strict';
 const { test, before, after } = require('node:test');
 const fs = require('fs'), path = require('path');
