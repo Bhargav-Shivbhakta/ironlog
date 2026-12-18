@@ -1,0 +1,3 @@
+request: chv-wt-mxsh4b0b by builder
+PASS 901s #1 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:W' --widths 820,1440 --larger --jobs tools/test/jobs/chores-wide.json
+PASS 940s #2 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:T' --widths 820,1440 --larger --jobs tools/test/jobs/chores-tall.json
