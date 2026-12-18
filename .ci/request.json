@@ -1,0 +1,31 @@
+{
+ "name": "pledge-fix3-mxsfx7nw",
+ "by": "builder",
+ "commands": [
+  {
+   "name": "firestore + storage rules (emulator)",
+   "minutes": 20,
+   "run": "cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{\"firestore\":{\"rules\":\"firestore.rules\"},\"storage\":{\"rules\":\"storage.rules\"},\"emulators\":{\"firestore\":{\"host\":\"127.0.0.1\",\"port\":8080},\"storage\":{\"host\":\"127.0.0.1\",\"port\":9199},\"ui\":{\"enabled\":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub \"node --test --test-concurrency=1 *.test.js\""
+  },
+  {
+   "run": "node tools/test/ui-check.js features/pledge/app.html --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-app.json --no-toast",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:W' --widths 820,1440 --larger --jobs tools/test/jobs/pledge-wide.json --no-toast",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L' --widths 390,1440 --jobs tools/test/jobs/pledge-setup.json --no-toast",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/pledge/app.html?theme=dark' --looks precision --widths 390,1440 --jobs tools/test/jobs/pledge-app.json --no-toast",
+   "minutes": 25
+  },
+  {
+   "run": "node --test engines/pledge/test/ features/pledge/",
+   "minutes": 25
+  }
+ ]
+}

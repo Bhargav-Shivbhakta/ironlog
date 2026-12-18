@@ -110,8 +110,8 @@ service cloud.firestore {
     // catalog:begin
     function bundleOf(k) {
       return k in ['workouts', 'cardio', 'checkins', 'water', 'waterPlan', 'diary', 'goals', 'recipes', 'meals', 'trainingPlan', 'body', 'skinPlan', 'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews', 'skinPhotos', 'skinVault', 'pledges', 'pledgeShares', 'foods'] ? 'b'
-           : k in ['routines', 'blockDone', 'scheduleCategories', 'events', 'focusSessions', 'alarms', 'notes', 'occasions', 'occasionCategories', 'taskLists', 'taskTemplates', 'lists', 'listItems'] ? 'd'
-           : k in ['transactions', 'budgetCategories', 'bills', 'recurring', 'debts', 'accounts', 'investments', 'incomeSources', 'taxReturns', 'chores', 'choreLog', 'products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines'] ? 'h' : '';
+           : k in ['routines', 'blockDone', 'scheduleCategories', 'taskLists', 'taskTemplates'] ? 'd'
+           : k in ['transactions', 'budgetCategories', 'bills', 'recurring', 'debts', 'accounts', 'investments', 'incomeSources', 'taxReturns', 'chores', 'choreLog', 'products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines', 'notes', 'lists', 'listItems'] ? 'h' : '';
     }
     function paidFieldsUsed(k) { return (k == 'tasks' && (request.resource.data.get('repeat', null) != null || request.resource.data.get('reminderRule', null) != null)); }
     function paidFieldsBundle(k) { return k == 'tasks' ? 'd' : ''; }
@@ -128,6 +128,8 @@ service cloud.firestore {
     function householdHas(hid, b) {
       return b == '' || untilOk(get(/databases/$(database)/documents/households/$(hid)).data.get('ent', {}).get(b, 0));
     }
+    // A circle write follows the WRITER's own bundle for that kind (CEO 2026-12-18): the claim only, no extra read.
+    function circlePaidOk(kind) { return iHave(bundleOf(kind)) && (!paidFieldsUsed(kind) || iHave(paidFieldsBundle(kind))); }
     function householdPaidOk(hid, kind) {
       return householdHas(hid, bundleOf(kind)) && (!paidFieldsUsed(kind) || householdHas(hid, paidFieldsBundle(kind)));
     }
@@ -416,9 +418,9 @@ service cloud.firestore {
       match /{kind}/{id} {
         allow read: if circleMember(cid) && circleKind(kind);
         allow create: if circleWriter(cid) && circleKind(kind)
-          && newOwner() == null && stampedNew() && smallDoc();
+          && newOwner() == null && stampedNew() && smallDoc() && circlePaidOk(kind);
         allow update: if circleWriter(cid) && circleKind(kind)
-          && oldOwner() == null && newOwner() == null && stampedUpdate() && smallDoc();
+          && oldOwner() == null && newOwner() == null && stampedUpdate() && smallDoc() && circlePaidOk(kind);
         // Hard delete: the circle owner only; everyone else soft-deletes (an update).
         allow delete: if circleOwner(cid) && circleKind(kind);
       }

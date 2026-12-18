@@ -114,3 +114,6 @@ None. (`[hidden]{display:none!important}` is repeated in `calendar.css` because 
 
 ## Also fixed
 `partnerId` and `people` accept a plain value or nothing (test in `engines/calendar/test/engine.test.js`). `parseRepeat` sends `shape:'calendar'` and understands `{none:true}` (test in `units.test.js`).
+
+## Checks round (2026-12-18, run on GitHub)
+ui-check (3 looks x 390/820/1440 x Larger) PASS: L, Wide, Tall with default, `?long=1`, `?many=1`, `?empty=1`; S and M default, long, empty. One real failure fixed: S `?long=1` Next title clipped (`.s-title` now ellipsises). `buttons.js` L and Wide, light and dark: PASS. axe + keyboard (`node features/schedule/a11y-check.js <page>`) on L: PASS. Budget: Calendar 4.3 KB gz of 8 (peek wired). `.ccard` placeholder (peek) is now styled. rules-check: nothing from Calendar fails (emails in tests are made-up samples).

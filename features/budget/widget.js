@@ -24,8 +24,8 @@ export function installBudget({ model: m, registry, look = () => document.docume
   // the whole history is read only when a screen needs it (History, Reviews, the app sections); the widget runs on this and last month
   async function loadData() { D.book = await eng.book(); D.set = await eng.settings(); }
   const reload = async () => { await m.load(); if (D.book) await loadData(); else D.set = await eng.settings(); };
-  // the body is kept on this device (per person, size and look) so the next first paint can show it before any Budget code loads (peek.js)
-  const keep = (size, html) => { try { localStorage.setItem(`budget.peek.${m.me}.${size}.${look()}`, html); } catch { /* full or private mode */ } };
+  // Budget is a private widget (CEO 2026-12-18): its body (money) is never kept on the device for the next first paint; an older kept copy is removed.
+  const keep = (size) => { try { localStorage.removeItem(`budget.peek.${m.me}.${size}.${look()}`); } catch { /* no storage */ } };
   registry.register({ type: 'budget', app: 'budget', title: 'Budget', icon: 'wallet', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); const body = widgetBody(m, size, look()); keep(size, body); return { body }; } });
 
   async function refresh() {

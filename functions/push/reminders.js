@@ -17,12 +17,17 @@ const taskName = (uid, id, fireAt, tag = '') => sha256(`${uid}|${id}|${fireAt}|$
 
 async function enqueue(ctx, t) { try { await ctx.tasks.enqueue(t); return true; } catch (e) { if (e && (e.code === 6 || /ALREADY_EXISTS/.test(String(e.message)))) return false; throw e; } }
 
-// Repeat reminders are a Day-bundle feature (ENTITLEMENTS §5.2); read from entitlements/{uid}, never the claim or the record.
-async function dayActive(ctx, uid) { const e = await store.get(ctx.db, `entitlements/${uid}`); return !!(e && e.effective && e.effective.d * 1000 > ctx.now()); }
+// A repeating reminder needs the bundle of its door's app (ENTITLEMENTS §5.2, lib/catalog.js DOOR_BUNDLE): Today, Clock alarms and Calendar are free.
+// Read from entitlements/{uid}, never the claim or the record. An unknown door is treated as paid (Day) and fails closed.
+const { DOOR_BUNDLE } = require('../lib/catalog');
+async function repeatAllowed(ctx, uid, door) {
+  const b = Object.prototype.hasOwnProperty.call(DOOR_BUNDLE, door || 'today') ? DOOR_BUNDLE[door || 'today'] : 'd'; if (b === '') return true;
+  const e = await store.get(ctx.db, `entitlements/${uid}`); return !!(e && e.effective && e.effective[b] * 1000 > ctx.now());
+}
 async function onReminderWritten(ctx, { uid, id, after, before }) {
   if (!after || after.state !== 'pending' || !toMs(after.fireAt)) return { outcome: 'none' }; // deleting or cancelling needs no call: the queued task finds a mismatch
-  // The client writes reminders (rules: never-shareable kind), so the server decides what it queues (review M2): repeats need Day; a NEW pending reminder past the cap is not queued.
-  if (after.repeat && after.repeat.freq && !(await dayActive(ctx, uid))) { ctx.log.info('refused', { fn: 'onReminderWritten', uid, reason: 'plan', outcome: 'refused' }); return { outcome: 'refused', reason: 'plan' }; }
+  // The client writes reminders (rules: never-shareable kind), so the server decides what it queues (review M2): repeats need their door's bundle; a NEW pending reminder past the cap is not queued.
+  if (after.repeat && after.repeat.freq && !(await repeatAllowed(ctx, uid, after.door))) { ctx.log.info('refused', { fn: 'onReminderWritten', uid, reason: 'plan', outcome: 'refused' }); return { outcome: 'refused', reason: 'plan' }; }
   if (!before || before.state !== 'pending') {
     const n = (await ctx.db.collection(`users/${uid}/reminders`).where('state', '==', 'pending').limit(MAX_PENDING + 1).get()).size;
     if (n > MAX_PENDING) { ctx.log.info('refused', { fn: 'onReminderWritten', uid, reason: 'limit', outcome: 'refused' }); return { outcome: 'refused', reason: 'limit' }; }
