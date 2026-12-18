@@ -1,17 +1,16 @@
 // The Chores engine: stores through data/ (one record per chore in `chores`, one per completion in `choreLog`, both household) and announces on the bus.
 // Pure logic is in the sibling modules; this file reads, writes and announces. Settings: household `settings/chores` (rotation, hold, setup), personal `settings/chores` (reminders, hidden fair view).
 // A person is an opaque id (Identity's member id); `nameOf` gives the words. Dates are 'YYYY-MM-DD' from `today()`; `hhmm()` is the time of day on the device.
-import { addDays, weekStartOf, dateKey } from '../time/civil.js';
+import { addDays, dateKey } from '../time/civil.js';
 import { CFG } from './config.js';
 import { normalizeChore } from './infer.js';
-import { statusFor, nextDueFor, doneToday, isSnoozed, statusPillInfo, dueSorter, freqLabel, isCompletion, fmtShort } from './rules.js';
-import { buildSmartPlan, roomHealthData, computeStats, personStats, workload, dueNow, byList } from './plan.js';
+import { buildSmartPlan, roomHealthData, computeStats, personStats, workload } from './plan.js';
 import { completeChore, undoCompletion, snoozeChore, snoozeToDate, unsnoozeChore, confirmIssue, takeOver, declinePass, recalcLastCompleted, validateChoreInput } from './actions.js';
 import { weightOf, loads, nextTurn, isFair, newRotation } from './fair.js';
 import { applySkip } from './fit.js';
 import { createMore } from './engine-more.js';
 import { createExt } from './engine-ext.js';
-import { inSeason, backOn } from './season.js';
+import { stateFrom, rowMaker, boardCore } from './board.js';
 
 const STAMPS = new Set(['id', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'v', 'owner', 'deleted', 'before']);
 const clean = (o) => JSON.parse(JSON.stringify(o));
@@ -40,10 +39,7 @@ export function createChores(d0) {
   async function load(o = {}) {
     const days = o.days || 90, from = addDays(d.today(), -days);
     const [rows, history, h, my] = await Promise.all([store.query('chores', []), store.query('choreLog', [['date', '>=', from]]), hh(), mine()]);
-    const chores = rows.map(normalizeChore).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
-    const sync = { ...syncOf(), hold: h.hold || null };
-    const act = chores.filter((c) => inSeason(c, d.today()));   // a seasonal chore out of season rests: not due, not late, not counted (S.chores keeps it for lookups)
-    return { chores, active: act, history: history.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id)), rotation: h.rotation || newRotation(), hold: h.hold || null, hh: h, my, sync };
+    return stateFrom({ rows, history, h, my, syncOf, today: d.today(), newRotation });
   }
   const chore = async (id) => { const c = await store.get(ref(id)); return c && !c.deleted ? normalizeChore(c) : null; };
   async function writeChore(old, nw, extra = []) {
@@ -55,19 +51,10 @@ export function createChores(d0) {
 
   // ---- the board: what the widget draws ----
   async function board(who, o = {}) {
-    const S = await load(), today = d.today(), people = d.people(), sync = S.sync, nowHM = hhmm();
-    const sorter = dueSorter(today, sync), st = (c) => statusFor(c, today, sync);
-    const row = (c) => { const rest = !inSeason(c, today), status = rest ? 'resting' : st(c), nd = rest ? null : nextDueFor(c, today); return { id: c.id, name: c.name, room: c.room || c.category, minutes: c.estimatedMinutes, effort: c.effort || 2, who: (c.assignedTo || [])[0] || null, assignedTo: c.assignedTo || [], status, nd, daysLate: status === 'overdue' ? Math.round((Date.parse(today) - Date.parse(nd)) / 86400000) : 0,
-      dueTime: c.dueTime || null, plannedAt: c.plannedAt && c.plannedAt.date === today ? c.plannedAt.start : null, pill: rest ? { text: 'Resting until ' + fmtShort(backOn(c, today)), cls: 'plan' } : statusPillInfo(c, status, today, nowHM), season: c.season || null, weather: c.weather || null, proof: !!c.proof, links: c.links || [], sync: c.scheduleSync || null, passedBy: c.passedBy || null, moved: isSnoozed(c, today) ? c.snoozedUntil : null, freq: freqLabel(c), done: doneToday(c, today), steps: c.steps || (c.instructions ? c.instructions.split(' \u2192 ') : []), supplies: c.suppliesList || (c.supplies ? [c.supplies] : []), note: c.notes || null }; };
-    const due = dueNow(S.active, today, sync).sort(sorter), own = (c, p) => (c.assignedTo || []).indexOf(p) !== -1;
-    const doneList = S.history.filter((h) => isCompletion(h) && h.date === today).map((h) => ({ ...h, chore: S.chores.find((c) => c.id === h.choreId) || null }));
-    const moved = S.active.filter((c) => isSnoozed(c, today) && !doneToday(c, today));
-    const mineList = due.filter((c) => own(c, who)), others = due.filter((c) => !own(c, who));
+    const S = await load(), today = d.today(), people = d.people(), sync = S.sync, ctx = { who, today, people, nowHM: hhmm() }, row = rowMaker(S, ctx);
     const stats = computeStats(S.active, S.history, who, today, sync), plan = o.fit ? buildSmartPlan(S.active, o.fit, who, today, sync) : null;
-    const wk0 = weekStartOf(today, 'mon'), week = Object.fromEntries(people.map((p) => [p, S.history.filter((h) => isCompletion(h) && h.date >= wk0 && byList(h).indexOf(p) !== -1).length]));
-    return { today, who, people, mine: mineList.map(row), others: others.map(row), done: doneList, moved: moved.map(row), plan: plan && { rows: plan.tasks.map(row), used: plan.used, minutes: o.fit },
-      counts: { late: mineList.filter((c) => st(c) === 'overdue').length, today: mineList.filter((c) => st(c) === 'today').length, done: doneList.length, left: mineList.length }, stats, week, workload: workload(S.active, people, today, sync), rooms: roomHealthData(S.active, today, sync),
-      all: S.chores.map(row), rotation: S.rotation, hold: S.hold, people_stats: Object.fromEntries(people.map((p) => [p, personStats(p, S.chores, S.history, today)])) };
+    return { ...boardCore(S, ctx, row), plan: plan && { rows: plan.tasks.map(row), used: plan.used, minutes: o.fit }, stats, workload: workload(S.active, people, today, sync), rooms: roomHealthData(S.active, today, sync),
+      people_stats: Object.fromEntries(people.map((p) => [p, personStats(p, S.chores, S.history, today)])) };
   }
 
   // ---- doing things ----

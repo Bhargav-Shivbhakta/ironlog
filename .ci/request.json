@@ -1,0 +1,22 @@
+{
+ "name": "peek-after-mxseatnd",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/water-l.json --page 'app/index.html?widgets=water:L' --widths 390,1440",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/water-m.json --page 'app/index.html?widgets=water:M' --widths 390",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/water-tall.json --page 'app/index.html?widgets=water:T' --widths 1440",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/chores-l.json --page 'features/chores/dev.html?widgets=chores:L' --widths 390,1440",
+   "minutes": 25
+  }
+ ]
+}
