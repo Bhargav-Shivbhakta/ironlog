@@ -53,3 +53,12 @@ test('the report marks an app that has a peek', () => {
   const rows = [{ ...row('a', 3), peek: true }], out = report(rows, check(rows, { budgetKB: 8, debt: {} }));
   assert.match(out, /\| a \(peek\) \|/);
 });
+test('an app whose peek needs only part of its stylesheets is charged for that part (PEEK_CSS); without a peek the whole list counts', { skip: !hasEsbuild }, () => {
+  const root = fakeRepo({ peek: true }), out = path.join(root, 'out'); fs.mkdirSync(out, { recursive: true });
+  const css = (n) => 'a{' + Array.from({ length: n }, (_, i) => 'p' + i + ':' + (i * 7919) % 997).join(';') + '}', w = (f, t) => fs.writeFileSync(path.join(out, f), t); w('core.css', css(300)); w('sheets.css', css(900));
+  const args = { root, outs: [], outDir: out, shell: new Set(), assets: { 'features/foo/core.css': 'core.css', 'features/foo/sheets.css': 'sheets.css' }, appOf: { foo: 'foo' }, css: { foo: ['core', 'sheets'] } };
+  const gz = (f) => zlib.gzipSync(fs.readFileSync(path.join(out, f)), { level: 9 }).length;
+  assert.equal(measure(args)[0].css, gz('core.css') + gz('sheets.css'), 'the whole list while nothing says otherwise');
+  assert.equal(measure({ ...args, peekCss: { foo: ['core'] } })[0].css, gz('core.css'), 'only the peek\'s part');
+  const plain = fakeRepo({ peek: false }); assert.equal(measure({ ...args, root: plain, peekCss: { foo: ['core'] } })[0].css, gz('core.css') + gz('sheets.css'), 'an app without a peek is charged for all of it');
+});

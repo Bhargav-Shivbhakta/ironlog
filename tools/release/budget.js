@@ -2,7 +2,7 @@
 // never its whole engine. This measures what the shell actually downloads to draw a widget's first body, from the esbuild metafile:
 //   view   = features/<app>/register.js (and anything the loader in features/integration/lazy.js imports with it) and its static imports, minus the shell
 //   engine = the app's engine entry in hub-core.js (h.engine(app)) and its static imports, minus the shell
-//   css    = the app's own stylesheets (lazy.js CSS)
+//   css    = the app's own stylesheets (lazy.js CSS); an app whose peek needs only part of them lists that part in lazy.js PEEK_CSS (the rest links with the full app)
 // An app that ships a peek (features/<app>/peek.js: a small view + a small read model, drawn first; the full widget and engine load on idle or the first tap)
 // is measured by its peek alone: view = the peek and its static imports, engine = 0 (the engine is not part of the first paint). While nothing imports the peek
 // yet (lazy.js `peeks` not wired), the peek is bundled on its own by esbuild with everything the shell already carries left out, which is what the chunk would weigh.
@@ -30,7 +30,7 @@ function bundlePeek(root, app, skip, esbuild) {
   walk(entry);                                       // the entry and the chunks it imports at once; a dynamic import() (the laptop-only part) is a later chunk and not counted
   return { bytes: [...seen].reduce((t, f) => t + gz(Buffer.from(files.get(f).contents)), 0), mods };
 }
-function measure({ root, outs, outDir, shell, assets, appOf, css, top = 6 }) {
+function measure({ root, outs, outDir, shell, assets, appOf, css, peekCss = {}, top = 6 }) {
   const byFile = new Map(outs.map((o) => [o.file, o])), sizeOf = (f) => gz(fs.readFileSync(path.join(outDir, f)));
   const norm = (p) => p.replace(/^.*?(?=assets\/)/, '');
   const entryOf = (spec, from) => { const abs = path.relative(root, path.resolve(path.dirname(path.join(root, from)), spec)).split(path.sep).join('/'); return outs.find((o) => o.m.entryPoint === abs) || null; };
@@ -46,7 +46,7 @@ function measure({ root, outs, outDir, shell, assets, appOf, css, top = 6 }) {
     let alone = null;
     if (hasPeek) { vset.clear(); eset.clear(); if (peekChunk) closure(peekChunk, vset); else if (esbuild) alone = bundlePeek(root, app, shellInputs, esbuild); }   // a peek replaces the full view and the engine
     for (const f of vset) eset.delete(f);                                                 // a chunk both need is counted once, under view
-    const cssKB = (css[app] || []).reduce((t, f) => { const a = assets[`features/${app}/${f}.css`]; return t + (a ? sizeOf(a) : 0); }, 0);
+    const cssKB = ((hasPeek && peekCss[app]) || css[app] || []).reduce((t, f) => { const a = assets[`features/${app}/${f}.css`]; return t + (a ? sizeOf(a) : 0); }, 0);
     const sum = (set) => [...set].reduce((t, f) => t + sizeOf(f), 0), v = alone ? alone.bytes : sum(vset), e = sum(eset);
     const mods = alone ? { ...alone.mods } : {}; for (const f of [...vset, ...eset]) for (const [inp, m] of Object.entries(byFile.get(f).m.inputs)) if (/^(features|engines|data|core)\//.test(inp)) mods[inp] = (mods[inp] || 0) + m.bytesInOutput;
     for (const k of Object.keys(mods)) if (!/^(features|engines|data|core)\//.test(k)) delete mods[k];

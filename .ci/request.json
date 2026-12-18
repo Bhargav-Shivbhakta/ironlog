@@ -1,0 +1,10 @@
+{
+ "name": "snap-baseline-mxsfjsul",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "git checkout HEAD^ -- . && git status --short | head -3; node tools/test/snapshot-privacy.js",
+   "minutes": 8
+  }
+ ]
+}

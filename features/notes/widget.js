@@ -1,9 +1,11 @@
-// The Notes widget on Today: registers it in core/widgets, draws S / M / L / Wide / Tall, opens the sheets an
+// The Notes widget on Today: registers it in core/widgets, draws S / 
 import { buildModel } from './model.js';
 import { NW, toolsFor, metaFor } from './views.js';
 import { fit } from './fit.js';
-import { PEEK_KEY } from './peek.js';
 
+// let the browser paint and answer taps between the steps of a redraw
+const chan = typeof MessageChannel !== 'undefined' ? new MessageChannel() : null;
+export const pause = () => (chan ? new Promise((r) => { chan.port1.onmessage = () => r(); chan.port2.postMessage(0); }) : Promise.resolve());
 export function installNotes(deps) {
   const { engine, registry, today, onOpen = () => {}, saveFile = saveDownload } = deps;
   const UI = { cur: null }, ctx = { deps, engine, UI, saveFile, onOpen };
@@ -17,21 +19,20 @@ export function installNotes(deps) {
   }
   async function build() { await ensure(); const v = await buildModel(engine, UI); v.insights = ctx.ins || []; return v; }
   Object.assign(ctx, { V: () => V, ensure, rebuild: async () => (V = await build()), sheet: () => null, sheetEl: () => null, say: (...a) => live().then((l) => l.say(...a)) });
-  // the last drawing is kept on this device so the next first paint can show it before any Notes code loads (peek.js); never kept while an unlocked locked note is on screen
-  let snap = null; const remember = async (size, out) => { const kv = deps.kv; if (!kv || !kv.set) return; try { const open = V.lists.some((x) => x.locked && !x.sealed); snap = snap && snap.date === today() ? snap : { date: today(), sizes: {} }; if (open) delete snap.sizes[size]; else snap.sizes[size] = out; await kv.set(PEEK_KEY, snap); } catch { /* the peek is optional */ } };
+  let snap = null; const remember = (size, out) => import('./snap.js').then((m) => m.remember(deps.kv, today, V, size, out, snap, (x) => { snap = x; })).catch(() => {});
   registry.register({ type: 'notes', app: 'notes', title: 'Notes', icon: 'notebook-pen', async load(size) { V = await build(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); setTimeout(live, 1200); const out = { body: NW[size](V), tools: toolsFor(size), meta: metaFor(V) }; remember(size, out); return out; } });
   // one refresh at a time: a change that arrives while one runs makes it run once more (so a tick is never drawn twice in parallel)
   let running = null, dirty = null;
   const refresh = (o = {}) => { if (running) { dirty = { sheet: (dirty ? dirty.sheet : false) || o.sheet !== false }; return running; }
     running = (async () => { try { await once(o); while (dirty) { const d = dirty; dirty = null; await once(d.sheet ? {} : { sheet: false }); } } finally { running = null; } })(); return running; };
   async function once(o) {
-    await ensure(); const v = await build(); V = v;
+    await ensure(); const v = await build(); V = v; await pause();
     for (const el of document.querySelectorAll('.widget[data-type="notes"]')) {
       if (el.dataset.state === 'loading') continue; const body = el.querySelector('.widget-body'), size = el.dataset.size;
       const html = NW[size](v); if (body && !(body.contains(document.activeElement) && document.activeElement.matches('input,textarea') && document.activeElement.value)) body.innerHTML = html;
       const c = el.querySelector('.widget-head .cnt'); if (c) c.textContent = metaFor(v); remember(size, { body: html, tools: toolsFor(size), meta: metaFor(v) });
     }
-    fit(); if (o.sheet !== false && L) L.redrawSheet(v);
+    await pause(); fit(); if (o.sheet !== false && L) { await pause(); L.redrawSheet(v); }
   }
   ctx.refresh = refresh; ctx.softRefresh = () => refresh({ sheet: false });
   document.addEventListener('click', (e) => { const t = e.target.closest('[data-act^="nt."]'); if (!t) return; e.stopPropagation(); if (t.tagName === 'A') e.preventDefault(); live().then((l) => l.click(t, e)); }, true);
