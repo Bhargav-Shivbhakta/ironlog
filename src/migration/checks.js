@@ -19,8 +19,8 @@ function runChecks(exp, out, cfg, reported) {
   add('Workout sets', sum(wl, p => setsIn(d[p])), sum(kindIn('workouts'), p => sum(Object.values(o[p].exercises), e => e.sets.length)));
   add('Cardio sessions', sum(under(d, /\/cardioLogs\//), p => (d[p].entries || []).length), kindIn('cardio').length);
   add('Check-ins', count(d, /\/dailyLogs\//), kindIn('checkins').length);
-  const hubDays = sum(under(d, /^hub-profiles\/[^/]+\/water$/), p => Object.keys((payload(d[p]) || {}).sips || {}).length);
-  const hub = name => { const k = Object.keys(d).find(p => p.toLowerCase() === 'hub-profiles/' + name + '/water'); return k ? ((payload(d[k]) || {}).sips || {}) : {}; };
+  const hubDays = sum(under(d, /^hub-profiles\/[^/]+\/(?:data\/)?water$/), p => Object.keys((payload(d[p]) || {}).sips || {}).length);
+  const hub = name => { const k = Object.keys(d).find(p => (p.toLowerCase() === 'hub-profiles/' + name + '/water' || p.toLowerCase() === 'hub-profiles/' + name + '/data/water')); return k ? ((payload(d[k]) || {}).sips || {}) : {}; };
   const gymOnly = under(d, /\/dailyLogs\//).filter(p => d[p].water && !hub(p.split('/')[1])[d[p].date]).length;
   add('Water days (Hub days + Training-only days)', hubDays + gymOnly, kindIn('water').length);
   add('Diary entries', (st.diary || []).length, kindIn('diary').length);

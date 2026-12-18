@@ -1,0 +1,6 @@
+{
+  "name": "home-hub-release-tools",
+  "private": true,
+  "description": "Release tools (docs/RELEASE.md). `npm ci --prefix tools/release` once: the web SDK that migrate-app.js signs in with. owner-setup.js uses functions/node_modules (firebase-admin).",
+  "dependencies": { "firebase": "10.14.1" }
+}

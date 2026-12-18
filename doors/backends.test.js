@@ -6,7 +6,7 @@ import { createBackends, pickMode, loadSdk, SDK_FILES } from './backends.js';
 const CFG = { mode: 'firebase', firebase: { projectId: 'demo-x', apiKey: 'k' }, sdkBase: 'https://sdk.test/', region: 'europe-west1', appCheck: { siteKey: 'site-key', debugToken: true } };
 function fakeSdk() {
   const log = [], mods = {
-    'firebase-app.js': { initializeApp: (c) => (log.push(['initializeApp', c.projectId]), { name: 'app' }) },
+    'firebase-app.js': { initializeApp: (c, n) => (log.push(['initializeApp', c.projectId, n]), { name: n || 'app' }) },
     'firebase-app-check.js': { ReCaptchaEnterpriseProvider: class { constructor(k) { this.k = k; } }, initializeAppCheck: (a, o) => log.push(['appCheck', o.provider.k, o.isTokenAutoRefreshEnabled]) },
     'firebase-auth.js': { getAuth: () => (log.push(['getAuth']), { currentUser: null }), onIdTokenChanged() { return () => {}; }, signInWithEmailAndPassword: async () => ({ user: { uid: 'u1' } }), createUserWithEmailAndPassword: async () => ({ user: { uid: 'u1' } }), signOut: async () => {} },
     'firebase-firestore.js': { initializeFirestore: (a, o) => (log.push(['firestore']), { app: a, o }), persistentLocalCache: (x) => x, persistentMultipleTabManager: () => ({}), serverTimestamp: () => ({}), increment: () => ({}), arrayUnion: () => ({}), arrayRemove: () => ({}), deleteField: () => ({}), doc() {}, collection() {} },
@@ -49,4 +49,12 @@ test('the Firebase SDK is our own pinned copy: the default base is vendor/fireba
   await verifySdk('x/', ok);
   const bad = async (u) => (u.endsWith('firebase-auth.js') ? { ok: true, arrayBuffer: async () => Buffer.from('tampered') } : ok(u)); await assert.rejects(verifySdk('x/', bad), /changed: firebase-auth\.js/);
   let imported = 0; await assert.rejects(loadSdk({}, null, { base: 'x/', verify: (b) => verifySdk(b, bad) }), /changed/); assert.equal(imported, 0);
+});
+test('firebase: the release config (app/config.js) names its own app, so the new app keeps its own sign-in apart from the old Hub; it waits for HUB_CONFIG_READY', async () => {
+  const f = fakeSdk(), win = { location: { search: '' }, HUB_CONFIG: { mode: 'firebase', pending: true }, HUB_CONFIG_READY: Promise.resolve({ ...CFG, appCheck: undefined, appName: 'home-hub' }) };
+  const bk = await createBackends({ win, bus: createBus({ strict: false }), importer: f.importer });
+  assert.equal(bk.mode, 'firebase'); assert.deepEqual(f.log.find((x) => x[0] === 'initializeApp'), ['initializeApp', 'demo-x', 'home-hub']);
+  const f2 = fakeSdk(); await createBackends({ win: { location: { search: '' } }, config: { ...CFG, appCheck: undefined }, bus: createBus({ strict: false }), importer: f2.importer });
+  assert.deepEqual(f2.log.find((x) => x[0] === 'initializeApp'), ['initializeApp', 'demo-x', undefined], 'no name: the default app');
+  await assert.rejects(createBackends({ win: { location: { search: '' }, HUB_CONFIG_READY: Promise.reject(new Error('Firebase settings missing (404)')) }, bus: createBus({ strict: false }), importer: fakeSdk().importer }), /settings missing/);
 });

@@ -20,8 +20,10 @@
 //   invites/{codeHash}              one-time invite codes; Cloud Functions only. No client access at all.
 // "Partner" = another uid that is a member of the same household as the data's owner (from users/{owner}.householdId).
 // Stamps (D-4) on every record except exceptions 1-2: the writer and server time. `owner` never changes.
-// Old-model paths (users/{uid}/apps/..., profiles/..., *-profiles/..., todo-shared, budget-shared) are READ-ONLY:
-// no write rule reaches them. There is deliberately no {document=**} write rule anywhere.
+// Old-model paths (users/{uid}/apps/..., profiles/..., *-profiles/..., todo-shared, budget-shared): the OLD Home Hub keeps
+// reading AND writing them, owner only, exactly as today's live rule, until all 13 new apps are in (CEO 2026-12-18, "release
+// each app as it passes"; see `legacyTop` below and test/rules/legacy.test.js). The only {document=**} write rule is that one,
+// limited to the ten old top-level collection names, none of which is a new kind.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -222,9 +224,22 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['displayName', 'color', 'householdId']);
     }
 
-    // Old-model data and everything else in your own tree: read-only for you.
+    // Everything in your own tree: readable by you.
     match /users/{uid}/{document=**} {
       allow read: if signedIn() && me() == uid;
+    }
+
+    // ---------- the OLD Home Hub (fallback while the new apps are released one by one; CEO 2026-12-18) ----------
+    // Today's live rule is `users/{uid}/{document=**}: read, write if uid == me`. The old app (index.html, apps/*.html, gym/,
+    // assets/*.js) writes ONLY under these ten top-level collections of the person's own tree, so this keeps every old read
+    // and write working, at any depth, for the owner only. No old name is a new kind (test/rules/legacy.test.js checks it).
+    // Remove this block when the last old app is retired (docs/RELEASE.md "Retire the old Hub").
+    function legacyTop(c) {
+      return c in ['apps', 'profiles', 'hub-profiles', 'schedule-profiles', 'skin-profiles', 'todo-profiles',
+                   'clock-profiles', 'budget-profiles', 'todo-shared', 'budget-shared'];
+    }
+    match /users/{uid}/{top}/{rest=**} {
+      allow read, write: if signedIn() && me() == uid && legacyTop(top);
     }
 
     // ---------- share settings ----------

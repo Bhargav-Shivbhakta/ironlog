@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+'use strict';
+// The CEO's release commands end to end, on the Auth + Firestore emulators with the REAL firestore.rules (run by
+// `firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node ../../tools/release/e2e-emulator.js"`, see docs/RELEASE.md
+// "How this was tested"). Made-up accounts and data only. Steps: two accounts, the old tree seeded under the first; owner-setup dry run
+// (writes nothing) then --apply; for every ready app migrate-app dry run (writes nothing), --run, --verify; the old tree is unchanged;
+// an app without a converter is refused.
+const { spawnSync } = require('child_process');
+const path = require('path');
+const assert = require('assert');
+if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) { console.error('run inside firebase emulators:exec (auth, firestore)'); process.exit(2); }
+const ROOT = path.join(__dirname, '..', '..'), FN = path.join(ROOT, 'functions'), PROJECT = 'demo-hub-e2e';
+process.env.GOOGLE_CLOUD_PROJECT = process.env.GCLOUD_PROJECT = PROJECT;
+const need = (m) => require(require.resolve(m, { paths: [FN] }));
+const admin = need('firebase-admin/app'); admin.initializeApp({ projectId: PROJECT });
+const db = need('firebase-admin/firestore').getFirestore(), auth = need('firebase-admin/auth').getAuth();
+const { APPS } = require('./apps');
+const { releaseSample } = require('../../test/migration/release-sample');
+
+const PEOPLE = { alex: { email: 'alex@example.test', pw: 'example-pw-alex' }, sam: { email: 'sam@example.test', pw: 'example-pw-sam' } };
+const results = []; const ok = (c, m) => { results.push([c, m]); console.log((c ? 'PASS ' : 'FAIL ') + m); };
+function cli(script, args, stdin) {
+  const r = spawnSync(process.execPath, [path.join(__dirname, script), ...args], { input: stdin, encoding: 'utf8', env: process.env, timeout: 180000 });
+  return { code: r.status, out: (r.stdout || '') + (r.stderr || '') };
+}
+async function oldTree(uid) {
+  const out = []; for (const p of Object.keys(releaseSample()).sort()) { const s = await db.doc(`users/${uid}/${p}`).get(); out.push(p + '=' + JSON.stringify(s.data())); } return out.join('\n');
+}
+// sum of the "To copy" column of the dry-run table (| Kind | Space | To copy | Already | ...)
+const toCopy = (out) => out.split('\n').map((l) => l.split('|').map((c) => c.trim())).filter((c) => c.length >= 10 && /^\d+$/.test(c[3])).reduce((n, c) => n + Number(c[3]), 0);
+const count = async (col) => (await db.collection(col).get()).size;
+
+(async () => {
+  const uid = {}; for (const n of Object.keys(PEOPLE)) uid[n] = (await auth.createUser({ email: PEOPLE[n].email, password: PEOPLE[n].pw, displayName: n })).uid;
+  for (const [p, v] of Object.entries(releaseSample())) await db.doc(`users/${uid.alex}/${p}`).set(v);
+  const before = await oldTree(uid.alex);
+  const people = `alex=${uid.alex},sam=${uid.sam}`, login = (...ns) => ns.map((n) => PEOPLE[n].email + '\n' + PEOPLE[n].pw + '\n').join('');
+
+  // owner setup
+  let r = cli('owner-setup.js', ['--owner', uid.alex, '--partner', uid.sam, '--person', 'Jo', '--project', PROJECT, '--mark-verified'], '');
+  ok(r.code === 0 && /DRY RUN/.test(r.out), 'owner-setup dry run');
+  ok(!(await db.doc(`users/${uid.alex}`).get()).exists, 'owner-setup dry run wrote nothing');
+  r = cli('owner-setup.js', ['--owner', uid.alex, '--partner', uid.sam, '--person', 'Jo', '--project', PROJECT, '--mark-verified', '--apply'], 'APPLY\n');
+  ok(r.code === 0 && /OWNER SETUP COMPLETE/.test(r.out), 'owner-setup --apply' + (r.code ? '\n' + r.out : ''));
+  const hid = (await db.doc(`users/${uid.alex}`).get()).data().householdId;
+  ok(hid && (await db.doc(`users/${uid.sam}`).get()).data().householdId === hid, 'both owners in one household');
+  ok((await count(`households/${hid}/people`)) === 1, 'the person without a login added once');
+  r = cli('owner-setup.js', ['--owner', uid.alex, '--partner', uid.sam, '--person', 'Jo', '--project', PROJECT, '--apply'], 'APPLY\n');
+  ok(r.code === 0 && (await count(`households/${hid}/people`)) === 1, 'owner-setup again: nothing new');
+  const emu = ['--people', people, '--emulator', process.env.FIRESTORE_EMULATOR_HOST, '--project', PROJECT];
+
+  // per app
+  for (const app of Object.keys(APPS)) {
+    r = cli('migrate-app.js', [app, ...emu], login('alex'));
+    ok(r.code === 0 && /DRY RUN/.test(r.out), `${app}: dry run` + (r.code ? '\n' + r.out : ''));
+    r = cli('migrate-app.js', [app, ...emu, '--run'], login('alex', 'sam') + 'COPY\n');
+    ok(r.code === 1 && /gaps/.test(r.out), `${app}: --run without --accept-gaps stops`);
+    r = cli('migrate-app.js', [app, ...emu, '--run', '--accept-gaps'], login('alex', 'sam') + 'COPY\n');
+    ok(r.code === 0 && /VERIFY PASS/.test(r.out), `${app}: --run copies and verifies` + (r.code ? '\n' + r.out.slice(-1500) : ''));
+    r = cli('migrate-app.js', [app, ...emu, '--verify'], login('alex', 'sam'));
+    ok(r.code === 0 && /VERIFY PASS/.test(r.out), `${app}: --verify again`);
+    r = cli('migrate-app.js', [app, ...emu], login('alex'));
+    ok(r.code === 0 && toCopy(r.out) === 0 && /\| \d+ \| [1-9]/.test(r.out), `${app}: a second dry run has nothing left to copy (all "already copied")`);
+  }
+  ok((await oldTree(uid.alex)) === before, 'the old tree is exactly as before');
+  r = cli('migrate-app.js', ['grocery', ...emu], login('alex')); ok(r.code === 2 && /not ready/.test(r.out), 'an app without a converter is refused before sign-in');
+  r = cli('migrate-app.js', ['schedule', ...emu], login('sam')); ok(r.code === 2 && /different account/.test(r.out), 'signing in as the wrong person stops');
+  const fails = results.filter((x) => !x[0]).length;
+  console.log(fails ? `\n${fails} FAILED` : '\nALL PASS'); process.exit(fails ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });
+void assert;

@@ -1,5 +1,5 @@
 'use strict';
-// Training and Hub water: profiles/{p}/{workoutLogs,cardioLogs,dailyLogs}, profiles/{p} root, hub-profiles/{P}/water.
+// Training and Hub water: profiles/{p}/{workoutLogs,cardioLogs,dailyLogs}, profiles/{p} root, hub-profiles/{P}/data/water (the real path; the bare /water of the first sample is also read).
 const { derivedId, bestTime, payload } = require('./util');
 
 function convertTraining(docs, ctx, s) {
@@ -31,7 +31,7 @@ function convertTraining(docs, ctx, s) {
   // Hub water wins; Training's day total fills days the Hub has none (4.4, "Water mismatch").
   const hubDays = {};
   for (const path of Object.keys(docs)) {
-    const m = path.match(/^hub-profiles\/([^/]+)\/water$/); if (!m) continue;
+    const m = path.match(/^hub-profiles\/([^/]+)\/(?:data\/)?water$/); if (!m) continue;
     const uid = ctx.uidOf(m[1].toLowerCase()); if (!uid) continue;
     const p = payload(docs[path]) || {}, sips = p.sips || {}, plans = p.plans || {};
     Object.keys(sips).forEach(date => {

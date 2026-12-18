@@ -5,15 +5,16 @@
 //             (feature files, engines and CSS are cached the first time an app opens: "lazy"). Other origins and non-GET go straight to the network.
 //   update    a new VERSION installs beside the old worker and WAITS; the page shows "Update ready" and posts {type:'SKIP_WAITING'}; activate removes old caches.
 // Bump VERSION in the same commit as any change to a cached file (cache names are versioned: hub-app-<VERSION>).
-const VERSION = 'a4';
+const VERSION = 'a5';
 const PRECACHE = null;       // tools/release/build.js writes the exact shell file list here (dist/app/sw.js); null = the dev tree: the list is found by reading the imports
 const SHELL_CACHE = 'hub-app-shell-' + VERSION, LAZY_CACHE = 'hub-app-lazy-' + VERSION, PREFIX = 'hub-app-';
 const ROOT = new URL('../', self.location.href);
 const url = (p) => new URL(p, ROOT).href;
 const ENTRIES = ['app/index.html', 'app/training/index.html', 'app/diet/index.html', 'app/todo/index.html', 'app/schedule/index.html', 'app/grocery/index.html', 'app/budget/index.html', 'app/chores/index.html', 'app/skin/index.html', 'app/pledge/index.html',
-  'doors/boot.js', 'features/integration/hub-core.js', 'features/integration/hub-rules.js', 'features/today/today.js', 'design/kit/index.css', 'design/kit/icons.svg', 'features/today/today.css'];       // hub.js and today.js are import()ed by the boot (loaded in parallel with the first paint), so they are part of the shell
+  'app/config.js', 'assets/firebase-config.js', 'doors/boot.js', 'features/integration/hub-core.js', 'features/integration/hub-rules.js', 'features/today/today.js', 'design/kit/index.css', 'design/kit/icons.svg', 'features/today/today.css'];       // hub.js and today.js are import()ed by the boot (loaded in parallel with the first paint), so they are part of the shell
 
 // "import x from './y.js'", "export … from './y.js'", "import './y.js'" (static, so the shell needs them); dynamic import('./y.js') is lazy
+const FRESH = ['/app/config.js', '/assets/firebase-config.js'];      // never served stale (see handle)
 const staticImports = (src) => [...src.matchAll(/(?:^|[;\n}])\s*(?:import|export)\s*(?:[^'"()]*?\bfrom\s*)?['"]([^'"]+)['"]/g)].map((m) => m[1]).filter((s) => /^\.{1,2}\//.test(s));
 const cssLinks = (html) => [...html.matchAll(/<link[^>]+rel=["']stylesheet["'][^>]*href=["']([^"']+)["']/g)].map((m) => m[1]).filter((h) => !/^https?:/.test(h));
 
@@ -42,6 +43,12 @@ async function handle(req, caches, fetchFn) {
     try { const res = await fetchFn(req); if (res.ok) (await caches.open(SHELL_CACHE)).put(req, res.clone()); return res; }
     catch { return (await caches.match(req, { ignoreSearch: true })) || (await caches.match(url('app/index.html'))) || Response.error(); }
   }
+  // the release switch (app/config.js) and the Firebase settings it reads: network first, so taking an app off the list (roll back) applies
+  // at the next online open; the last copy is kept for offline use
+  if (FRESH.some((p) => u.pathname.endsWith(p))) {
+    try { const res = await fetchFn(req); if (res.ok) (await caches.open(LAZY_CACHE)).put(req, res.clone()); return res; }
+    catch { return (await caches.match(req, { ignoreSearch: true })) || Response.error(); }
+  }
   const hit = await caches.match(req); if (hit) return hit;
   const res = await fetchFn(req); if (res.ok && res.type !== 'opaque') (await caches.open(LAZY_CACHE)).put(req, res.clone());
   return res;
@@ -53,7 +60,7 @@ async function keepUrls(caches, fetchFn, urls) {
 }
 async function activate(caches) { for (const k of await caches.keys()) if (k.startsWith(PREFIX) && k !== SHELL_CACHE && k !== LAZY_CACHE) await caches.delete(k); }
 
-self.__sw = { keepUrls, VERSION, SHELL_CACHE, LAZY_CACHE, ENTRIES, staticImports, cssLinks, precache, handle, activate };      // for the tests (app/sw.test.js)
+self.__sw = { keepUrls, FRESH, VERSION, SHELL_CACHE, LAZY_CACHE, ENTRIES, staticImports, cssLinks, precache, handle, activate };      // for the tests (app/sw.test.js)
 if (typeof self.addEventListener === 'function' && typeof self.skipWaiting === 'function') {
   self.addEventListener('install', (e) => e.waitUntil(precache(caches, (u, o) => fetch(u, o))));      // no skipWaiting here: the page decides when to update
   self.addEventListener('activate', (e) => e.waitUntil(activate(caches).then(() => self.clients.claim())));

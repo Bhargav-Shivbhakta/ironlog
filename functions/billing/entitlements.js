@@ -67,6 +67,8 @@ async function syncHousehold(ctx, uid) {
   const ent = await get(ctx.db, `entitlements/${uid}`); if (!ent) return;
   const nowMs = ctx.now(); const own = { b: 0, d: 0, h: 0 };
   for (const s of Object.values(ent.subs || {})) if ((s.bundles || []).length === 3) { const e = subEnd(s, nowMs); for (const b of ['b', 'd', 'h']) if (e > own[b]) own[b] = e; }
+  // the founders' owner grant (setOwnerGrant) counts as their own Everything, so their household's shared records stay writable (release 2026-12-18)
+  const og = (ent.grants || {}).owner; if (og) for (const b of ['b', 'd', 'h']) if ((og[b] || 0) > own[b]) own[b] = og[b];
   await ctx.db.doc(`households/${hid}`).set({ ent: { b: Math.floor(own.b / 1000), d: Math.floor(own.d / 1000), h: Math.floor(own.h / 1000) } }, { merge: true });
   const members = (await ctx.db.collection(`households/${hid}/members`).get()).docs.map((d) => d.id).filter((m) => m !== uid);
   const anyOwn = own.b || own.d || own.h;
@@ -96,7 +98,7 @@ async function startTrial(ctx, uid) {
 }
 async function setOwnerGrant(ctx, uid, untilMs) { // admin script / console only: the two current users get Everything (page 11)
   const ref = ctx.db.doc(`entitlements/${uid}`); const s = await ref.get(); const cur = s.exists ? s.data() : { subs: {}, grants: {}, v: 0 };
-  cur.grants.owner = { b: untilMs, d: untilMs, h: untilMs }; cur.effective = compute(cur, ctx.now()); cur.v = (cur.v || 0) + 1; cur.updatedAt = ctx.now(); await ref.set(cur); await publish(ctx, uid, cur); return cur;
+  cur.grants.owner = { b: untilMs, d: untilMs, h: untilMs }; cur.effective = compute(cur, ctx.now()); cur.v = (cur.v || 0) + 1; cur.updatedAt = ctx.now(); await ref.set(cur); await publish(ctx, uid, cur); await syncHousehold(ctx, uid); return cur;
 }
 
 // Event bookkeeping shared by the three webhook handlers: store the event id first; a repeat is acknowledged and ignored.

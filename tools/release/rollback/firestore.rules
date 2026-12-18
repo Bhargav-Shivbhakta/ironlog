@@ -1,0 +1,10 @@
+// EMERGENCY ROLLBACK ONLY (docs/RELEASE.md "Roll back the rules"): the rule that was live before the new app (HUB_SETUP.md).
+// It keeps the OLD Home Hub fully working and switches the new app off (households, shares and functions-written paths become unreachable).
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

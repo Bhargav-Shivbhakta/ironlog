@@ -67,9 +67,11 @@ const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { rec
   { const ver = /export const SDK_VERSION = '([\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'doors/backends.js'), 'utf8'))[1];       // the pinned Firebase SDK (doors/backends.js loadSdk), same path in dist
     const d = 'vendor/firebase/' + ver; for (const f of fs.readdirSync(path.join(ROOT, d))) put(d + '/' + f, fs.readFileSync(path.join(ROOT, d, f))); }
   const ex = 'features/training/library/exercises.json'; if (fs.existsSync(path.join(ROOT, ex))) put('assets/library/exercises.json', fs.readFileSync(path.join(ROOT, ex)));
+  // 3b. the release switch (app/config.js) and the public Firebase web settings it reads, same paths as the source tree (docs/RELEASE.md)
+  for (const f of ['app/config.js', 'assets/firebase-config.js']) { put(f, fs.readFileSync(path.join(ROOT, f))); assets[f] = f; }
   // 4. door pages
   const pages = walk(path.join(ROOT, 'app')).filter((f) => f.endsWith('.html')), mapJson = JSON.stringify(assets);
-  const shell = [...new Set([...pages.map((f) => rel(f)), ...eager, ...hubSet, ...todaySet, ...rulesSet, assets['design/kit/index.css'], assets['features/today/today.css'], ...(assets['look:precision'] ? [assets['look:precision']] : []), assets['design/kit/icons.svg'], iconMap.file])];
+  const shell = [...new Set([...pages.map((f) => rel(f)), 'app/config.js', 'assets/firebase-config.js', ...eager, ...hubSet, ...todaySet, ...rulesSet, assets['design/kit/index.css'], assets['features/today/today.css'], ...(assets['look:precision'] ? [assets['look:precision']] : []), assets['design/kit/icons.svg'], iconMap.file])];
   const version = 'r' + crypto.createHash('sha1').update(shell.join('|') + [...eager, ...Object.values(assets)].sort().join('|')).digest('hex').slice(0, 8);
   const snapJs = esbuild.transformSync(fs.readFileSync(path.join(ROOT, 'doors/snap.js'), 'utf8').replace(/'__SNAP_V__'/, JSON.stringify(version)), { minify: MIN }).code.trim();       // the snapshot reader, inlined in every page
   const lookTag = (up) => `<link rel="stylesheet" href="${up(assets['look:precision'])}">`;

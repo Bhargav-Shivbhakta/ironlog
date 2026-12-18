@@ -33,7 +33,15 @@ export async function loadSdk(config, importer = null, { base = vendorBase(), ve
   const out = {}; await Promise.all(Object.entries(SDK_FILES).map(async ([k, f]) => { out[k] = await importer(base + f); })); return out;
 }
 
-export async function createBackends({ win, bus, config = win.HUB_CONFIG || {}, importer }) {
+// app/config.js (the release switch) sets HUB_CONFIG at once and, on a released door, HUB_CONFIG_READY: the Firebase web settings read from
+// assets/firebase-config.js. A released door waits for them; if they cannot be read the boot fails with the reason (never the demo in its place).
+export async function resolveConfig(win) {
+  const ready = win.HUB_CONFIG_READY;
+  if (ready && typeof ready.then === 'function') return (await ready) || {};
+  return win.HUB_CONFIG || {};
+}
+export async function createBackends({ win, bus, config, importer }) {
+  if (!config) config = await resolveConfig(win);
   const mode = pickMode(win.location.search, config);
   if (mode === 'dev') {
     const { store } = createDevStore({ bus }), parts = devIdentityBackends();
@@ -54,4 +62,6 @@ export async function createBackends({ win, bus, config = win.HUB_CONFIG || {}, 
   return { mode, identityParts, dataStore, call: serverCall((n, p) => functions.call(n, p)), plug, devSeed: false };
 }
 let cached = new WeakMap();
-function app0(sdk, config) { if (!cached.has(sdk)) cached.set(sdk, sdk.app.initializeApp(config.firebase)); return cached.get(sdk); }
+// config.appName (app/config.js): the new app's sign-in is kept apart from the old Hub's on the same site (its own saved session), so a
+// person can be signed in to the old Hub with the shared old login and to the new app with their own account at the same time.
+function app0(sdk, config) { if (!cached.has(sdk)) cached.set(sdk, config.appName ? sdk.app.initializeApp(config.firebase, config.appName) : sdk.app.initializeApp(config.firebase)); return cached.get(sdk); }

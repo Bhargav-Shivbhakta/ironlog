@@ -77,3 +77,11 @@ test('CACHE_URLS: what the page loaded before the worker controlled it is cached
   await sw.keepUrls(caches, f, [BASE + 'assets/a.js', BASE + 'assets/have.js', 'https://other.example/x.js', BASE + 'assets/a.css']);
   assert.deepEqual([...got], [BASE + 'assets/a.js', BASE + 'assets/a.css']); assert.ok(await caches.match(BASE + 'assets/a.js'));
 });
+test('the release switch is never stale: app/config.js and the Firebase settings are network first, the kept copy only when offline', async () => {
+  let down = false; const sw = loadSw(), caches = memCaches(), s = site(() => down);
+  await sw.precache(caches, s.f);
+  for (const p of ['app/config.js', 'assets/firebase-config.js']) {
+    const before = s.log.length; const r = await sw.handle(get(p), caches, s.f); assert.equal(r.status, 200); assert.ok(s.log.length > before, p + ' fetched from the network although cached');
+  }
+  down = true; const off = await sw.handle(get('app/config.js'), caches, s.f); assert.equal(off.status, 200, 'offline: the kept copy');
+});

@@ -11,3 +11,17 @@
 - Measure: `node tools/perf/profile.js --vp phone --query seed=0 --root dist` (and without `--root` for the dev tree). `--query seed=0` skips the dev sample data, as a shipped door does.
 - `--lenient` turns a missing import into an empty module with a warning. For measuring while another builder is mid-edit only; never for release.
 - Known: `features/calendar/calendar.css`, `schedule.css` and `notes.css` contain stray `<style>` tags (esbuild warns). Their owners should remove them.
+
+## Releasing apps one by one (docs/RELEASE.md)
+
+| File | What |
+|---|---|
+| `owner-setup.js` (+ `owner-setup-core.js`) | once: users docs, household, shares, partner edit, owner grant, people without a login. Admin SDK with your own Google login (ADC). Dry run unless `--apply` |
+| `migrate-app.js` (+ `migrate-core.js`, `apps.js`) | per app: copy old -> new as the signed-in owners (web SDK, the rules check every write); dry run, `--run`, `--verify` |
+| `legacy-paths.js` | every old Home Hub path (the rules replay and its static check) |
+| `secrets-check.js` | which function secrets are missing (names only) |
+| `hub-link-check.js` | browser check of the old Hub's "Try the new …" entry, 390 and 1440 |
+| `e2e-emulator.js` | the runbook end to end on the Auth + Firestore emulators |
+| `rollback/` | the rule that was live before, for an emergency rules rollback |
+
+`npm ci --prefix tools/release` installs the web SDK for `migrate-app.js`. Tests: `node --test tools/release/*.test.js test/migration/*.test.js`.

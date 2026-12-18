@@ -9,7 +9,9 @@ roles, `account`, `personalPlan`, `busySlots`, proposals).
 | File | Covers | Tests |
 |---|---|--:|
 | `personal.test.js` | the 19 household-partner, history, inbox and day-record tests from `tools/data/rules.test.js` (T-108) | 19 |
-| `household.test.js` | the other 8 old tests: user doc, invites, household records, old-model paths | 8 |
+| `household.test.js` | the other 8 old tests: user doc, invites, household records, old-model paths (owner reads AND writes them, CEO 2026-12-18) | 8 |
+| `legacy.test.js` | **the OLD Home Hub keeps working**: every old path and shape (tools/release/legacy-paths.js, checked against the old code by `tools/release/legacy-paths.test.js`): owner reads, writes, merges, deletes, batches, transactions, documentId range queries, listeners, big and many-field docs; partner, stranger, signed-out denied; the old block opens no new kind | 5 |
+| `migrate.test.js` | the per-app release migration (`tools/release/migrate-core.js`) under the real rules: each ready app copied by the owners, verified, repeated, old tree unchanged; the partner's records cannot be written from the old account; a record already in the new app is kept | 9 |
 | `grants.test.js` | Shape A: viewer, editor, coach, mismatched role, forged grant, no client create/delete/raise, revocation, busy-only, personal plan, household + grant, coach proposals, grantee history | 15 |
 | `circles.test.js` | Shape B: roles, stamps, hard delete, comments, closing, members/circle written by functions only, history, leave/role change, `circleRefs`, circle task lists, circle shared lists | 15 |
 | `kinds.test.js` | **every** kind in `data/kinds.js` (reads the registry, so a new kind is tested at once): owner or member writes, stranger and signed-out denied, partner follows none / view / edit, never-kinds closed; 57 subtests | 1 |
@@ -24,6 +26,10 @@ cd test/rules && npm i && npm test        # = firebase emulators:exec --only fir
 ```
 Each file uses its own emulator project id, so run files one at a time if you call `node --test` by hand
 (`--test-concurrency=1`).
+
+**RELEASE (2026-12-18): 180 of 180 pass** (`node tools/ci/submit.js --name rel-rules --preset rules`). Rules change: the old Hub's ten
+top-level collections (`legacyTop`) are read AND write for their owner, as today's live rule, so the old app stays the fallback while
+the new apps are released one by one (docs/RELEASE.md). Before, the file made them read-only, which would have stopped every old save.
 
 **STATUS (T-115, 2026-12-18): RUN on the emulator, 155 of 155 pass** (`node tools/ci/submit.js --name rules --preset rules`,
 GitHub runner; the emulator still cannot be downloaded in the build workspace). The first run had 151 of 155; the 4 fixes:

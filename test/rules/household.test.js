@@ -81,9 +81,12 @@ test('resending a served-to-you message (deterministic id) is denied harmlessly'
 });
 
 // ================= old-model data =================
-test('old-model paths are readable by their owner only, and not writable', async () => {
+// CEO 2026-12-18: the old Hub stays the fallback while apps are released one by one, so its paths stay writable for their
+// owner (as today's live rule). Was "readable, not writable" before that decision. Full replay: legacy.test.js.
+test('old-model paths are read and written by their owner only', async () => {
   await assertSucceeds(as('A').doc('users/A/apps/hub/data/theme').get());
-  await assertFails(as('A').doc('users/A/apps/hub/data/theme').set({ json: '{"x":1}' }));
-  await assertFails(as('A').doc('users/A/profiles/bhargav').set({ x: 1 }));
+  await assertSucceeds(as('A').doc('users/A/apps/hub/data/theme').set({ json: '{"x":1}' }));
+  await assertSucceeds(as('A').doc('users/A/profiles/alex').set({ x: 1 }));
   await assertFails(as('B').doc('users/A/apps/hub/data/theme').get());
+  await assertFails(as('B').doc('users/A/apps/hub/data/theme').set({ json: '{}' }));
 });
