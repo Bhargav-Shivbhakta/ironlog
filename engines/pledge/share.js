@@ -4,13 +4,21 @@
 import { calc, dueToday } from './core.js';
 
 export const ROLES = ['supporter', 'referee'];
-export function view(p, T, { level = 'view' } = {}) {
-  if (!p || p.deleted) return null; const c = calc(p, T);
-  return { id: p.id, title: p.hideTitle ? 'A pledge' : p.title, status: c.status, streak: c.streak, daysLeft: c.daysLeft, missed: c.missed, allowed: c.allowed, prize: p.hideTitle ? '' : (p.prize && p.prize.name) || '', tickedToday: !!(p.log && p.log[T]), dueToday: dueToday(p, T), claim: p.claim ? p.claim.state : null, level };
+// `titles` is the owner's switch "Show pledge names to my partners" (default off): off, or `hideTitle` on the pledge, shows "A pledge" and no prize name.
+export function view(p, T, { level = 'view', titles = false } = {}) {
+  if (!p || p.deleted) return null; const c = calc(p, T), open = titles && !p.hideTitle;
+  return { id: p.id, title: open ? p.title : 'A pledge', status: c.status, streak: c.streak, daysLeft: c.daysLeft, missed: c.missed, allowed: c.allowed, prize: open ? (p.prize && p.prize.name) || '' : '', tickedToday: !!(p.log && p.log[T]), dueToday: dueToday(p, T), claim: p.claim ? p.claim.state : null, level };
 }
-// squad: who ticked today, nothing else (a source-ticked pledge shows only as ticked)
-export function squadRow(members, pledgesByUid, T) {
-  return members.map((m) => { const list = (pledgesByUid[m.uid] || []).filter((p) => !p.deleted && p.squad && calc(p, T).status === 'active'), due = list.filter((p) => dueToday(p, T)); return { uid: m.uid, name: m.name, due: due.length, ticked: due.filter((p) => p.log && p.log[T]).length, best: list.reduce((s, p) => Math.max(s, calc(p, T).streak), 0) }; });
+// The ONE record a partner may read (kind `pledgeShares`, id = the pledge id). Built here from what the owner chose; the pledge itself stays owner-only.
+// It never holds notes, numbers, source data, the why, the photo or the link. `reply` and `claimReply` are written by the partner, never by this function.
+export function shareRecord(p, T, { titles = false } = {}) {
+  const v = view(p, T, { titles }), s = p && p.supporter;
+  if (!v || !(s || p.squad)) return { active: false, title: '', prize: '', status: 'stopped', streak: 0, daysLeft: 0, missed: 0, allowed: 0, tickedToday: false, dueToday: false, claim: null, supporter: null, squad: false, day: T };
+  return { active: true, title: v.title, prize: v.prize, status: v.status, streak: v.streak, daysLeft: v.daysLeft, missed: v.missed, allowed: v.allowed, tickedToday: v.tickedToday, dueToday: v.dueToday, claim: v.claim, supporter: s ? { uid: s.uid, role: s.role, state: s.state } : null, squad: !!p.squad, day: T };
+}
+// squad: who ticked today, nothing else. `items` are share records (own ones built with shareRecord, others read from `pledgeShares`)
+export function squadRow(members, itemsByUid, T) {
+  return members.map((m) => { const list = (itemsByUid[m.uid] || []).filter((r) => r && r.active && r.squad && r.status === 'active'), due = list.filter((r) => r.dueToday); return { uid: m.uid, name: m.name, due: due.length, ticked: due.filter((r) => r.day === T && r.tickedToday).length, best: list.reduce((s, r) => Math.max(s, r.streak || 0), 0) }; });
 }
 // choosing a supporter: any member of the household or a circle, never yourself; both must agree (the other person accepts)
 export function invite(p, uid, role = 'supporter', me) { if (!uid || uid === me) return { error: 'self' }; if (!ROLES.includes(role)) return { error: 'role' }; return { supporter: { uid, role, state: 'invited', cheer: true, nudge: true, confirm: role === 'referee', since: null } }; }

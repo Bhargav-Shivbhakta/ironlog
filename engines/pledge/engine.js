@@ -1,6 +1,7 @@
 // The Pledge engine on the store and the bus: one `pledges` record per pledge (the old whole-state document is gone), ticks written key by key
 // (`log.<date>`), so two devices never overwrite each other's ticks. Pure maths is in core.js, sources in sources.js; this file reads, writes and emits.
-// Events: pledge.dayMarked {pledgeId, date}, pledge.completed {pledgeId, date} (when a pledge becomes kept). Everything undoable returns an `undo` closure
+// Events: pledge.dayMarked {pledgeId, date}, pledge.completed {pledgeId, date} (when a pledge becomes kept), pledge.failed {pledgeId, date} (the day it was lost, once),
+// pledge.claimed {pledgeId, date} (the prize was taken), pledge.restDay {pledgeId, date} (a rest day was used). Everything undoable returns an `undo` closure
 // for the toast, and a deleted pledge stays 30 days in "recently deleted".
 import { calc, dueToday, isDue, addDays, pend, plen } from './core.js';
 import { evaluate, checkSource } from './sources.js';
@@ -30,13 +31,13 @@ export function createPledge(deps) {
   }
   const CALC = new WeakMap();   // a record is replaced (never changed in place) on every write, so its answer can wait for the next write
   const calcOf = (p) => { if (!p || typeof p !== 'object') return calc(view(p), T()); const key = T() + (p.quit ? (nowMin() >= S.nightFrom ? 'n' : 'd') : ''), hit = CALC.get(p); if (hit && hit.key === key) return hit.v; const v = calc(view(p), T()); CALC.set(p, { key, v }); return v; };
-  async function load() { const rs = await store.query('pledges', [], { source: 'server' }).catch(() => store.query('pledges', [])); S.rows = new Map(rs.filter((r) => !r.deleted).map((r) => [r.id, r])); S.loaded = true; return list(); }
+  async function load() { const rs = await store.query('pledges', [], { source: 'server' }).catch(() => store.query('pledges', [])); S.rows = new Map(rs.filter((r) => !r.deleted).map((r) => [r.id, r])); S.loaded = true; await more.api.checkFailed().catch(() => {}); await more.api.syncShares().catch(() => {}); return list(); }
   const list = () => [...S.rows.values()].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || (a.id < b.id ? -1 : 1));
   const set = (id, patch) => { const p = S.rows.get(id); if (!p) return null; const q = clone(p); for (const [k, v] of Object.entries(patch)) { if (v === undefined || (v && v.__fv === 'delete')) { const [a, b] = k.split('.'); if (b) delete (q[a] || {})[b]; else delete q[k]; } else if (k.includes('.')) { const [a, b] = k.split('.'); q[a] = q[a] || {}; q[a][b] = v; } else q[k] = v; } S.rows.set(id, q); return q; };
   // write: local copy first (the screen can draw at once), then the store; a refusal puts the old copy back
   async function write(id, patch) {
     const before = S.rows.get(id); if (!before) return { error: 'missing' }; const snap = clone(before); set(id, patch);
-    try { await store.update(ref(id), Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, v === undefined ? store.fv.del() : v]))); return { ok: true }; }
+    try { await store.update(ref(id), Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, v === undefined ? store.fv.del() : v]))); await more.api.publish(id); return { ok: true }; }
     catch (e) { S.rows.set(id, snap); return { error: 'refused', message: 'Could not save that. Try again.' }; }
   }
   const back = (id, keys) => { const p = row(id); const o = {}; for (const k of keys) o[k] = p && p[k] !== undefined ? clone(p[k]) : undefined; return o; };
@@ -58,7 +59,7 @@ export function createPledge(deps) {
     const p = clean({ start: T(), ...fields }); const bad = check(p); if (bad) return { error: 'invalid', message: bad };
     const r = await store.create('pledges', p, deps.ids ? { id: deps.ids() } : {}); S.rows.set(r.id, { id: r.id, ...p, createdAt: now() });
     if (p.kind === 'linked') await more.syncLinked();
-    const made = row(r.id); return { id: r.id, pledge: made, undo: () => remove(r.id, { silent: true }) };
+    await more.api.publish(r.id); const made = row(r.id); return { id: r.id, pledge: made, undo: () => remove(r.id, { silent: true }) };
   }
   async function edit(id, fields) {
     const old = row(id); if (!old) return { error: 'missing' }; const p = clean(fields, old); const bad = check(p, true); if (bad) return { error: 'invalid', message: bad };
@@ -67,7 +68,7 @@ export function createPledge(deps) {
     const r = await write(id, patch); if (r.error) return r; if (p.kind === 'linked') await more.syncLinked();
     return { id, undo: () => write(id, snap) };
   }
-  async function remove(id, o = {}) { const p = row(id); if (!p) return { error: 'missing' }; const snap = clone(p); S.rows.delete(id); await store.softDelete(ref(id)); if (p.forfeit && p.forfeit.ref && ports.forfeit) await ports.forfeit.remove(p.forfeit.ref).catch(() => {}); return { ok: true, undo: async () => { await store.restore(ref(id)); S.rows.set(id, snap); } }; }
+  async function remove(id, o = {}) { const p = row(id); if (!p) return { error: 'missing' }; const snap = clone(p); S.rows.delete(id); await store.softDelete(ref(id)); await more.api.publish(id); if (p.forfeit && p.forfeit.ref && ports.forfeit) await ports.forfeit.remove(p.forfeit.ref).catch(() => {}); return { ok: true, undo: async () => { await store.restore(ref(id)); S.rows.set(id, snap); } }; }
   async function bin() { const from = now() - BIN_DAYS * 864e5; return (await store.query('pledges', [['deleted', '==', true]], { includeDeleted: true })).filter((r) => (r.updatedAt ? (r.updatedAt.toMillis ? r.updatedAt.toMillis() : +r.updatedAt) : now()) >= from); }
   async function recover(id) { await store.restore(ref(id)); await load(); return { ok: true }; }
 
@@ -96,13 +97,17 @@ export function createPledge(deps) {
   async function claim(id) {
     const p = row(id); if (!p) return { error: 'missing' }; const c = calcOf(p); if (c.status !== 'earned') return { error: 'not-earned', message: 'Not kept yet.' };
     const s = claimStep(p, now()), snap = back(id, ['claimed', 'claim']), r = await write(id, { claimed: s.claimed || undefined, claim: s.claim || undefined }); if (r.error) return r;
-    if (!s.waiting) await more.release(id);
+    if (!s.waiting) { await more.release(id); emit('pledge.claimed', { pledgeId: id, date: T() }); }
     return { claimed: !s.waiting, waiting: s.waiting, undo: () => write(id, snap) };
   }
-  async function confirm(id, ok, owner) { const p = row(id) || (owner ? (await store.get({ kind: 'pledges', id, owner })) : null); if (!p || !p.claim || p.claim.state !== 'awaiting') return { error: 'nothing' }; const step = ok ? confirmStep(p, now()) : rejectStep(p, now()); await store.update({ kind: 'pledges', id, ...(owner ? { owner } : {}) }, { claim: step.claim, claimed: step.claimed }); if (S.rows.has(id)) set(id, { claim: step.claim, claimed: step.claimed }); return { ok: true }; }
+  // the owner confirms (or turns down) their own claim; a referee answers through the share record and the owner's app applies it on its next load
+  async function confirm(id, ok, owner) {
+    if (owner && owner !== (deps.me ? deps.me() : store.me && store.me())) { const r = await store.get({ kind: 'pledgeShares', id, owner }).catch(() => null); if (!r || !r.active || !r.claim || r.claim !== 'awaiting' || !r.supporter || r.supporter.uid !== me()) return { error: 'nothing' }; await store.update({ kind: 'pledgeShares', id, owner }, { claimReply: ok ? 'ok' : 'no' }); return { ok: true, undo: () => store.update({ kind: 'pledgeShares', id, owner }, { claimReply: null }) }; }
+    const p = row(id); if (!p || !p.claim || p.claim.state !== 'awaiting') return { error: 'nothing' }; const step = ok ? confirmStep(p, now()) : rejectStep(p, now()), r = await write(id, { claim: step.claim, claimed: step.claimed || undefined }); if (r.error) return r; if (ok) { await more.release(id); emit('pledge.claimed', { pledgeId: id, date: T() }); } return { ok: true };
+  }
   async function restart(id) {
-    const p = row(id); if (!p) return { error: 'missing' }; const snap = back(id, ['start', 'log', 'notes', 'vals', 'at', 'rest', 'slips', 'pauses', 'claimed', 'claim']);
-    const r = await write(id, { start: T(), log: {}, notes: {}, vals: {}, at: {}, rest: {}, slips: {}, pauses: [], claimed: null, claim: null }); if (r.error) return r; if (p.kind === 'linked') await more.syncLinked();
+    const p = row(id); if (!p) return { error: 'missing' }; const snap = back(id, ['start', 'log', 'notes', 'vals', 'at', 'rest', 'slips', 'pauses', 'claimed', 'claim', 'failedAt']);
+    const r = await write(id, { start: T(), log: {}, notes: {}, vals: {}, at: {}, rest: {}, slips: {}, pauses: [], claimed: null, claim: null, failedAt: undefined }); if (r.error) return r; if (p.kind === 'linked') await more.syncLinked();
     return { calc: calcOf(row(id)), undo: () => write(id, snap) };
   }
   const more = createMore({ deps, S, T, nowMin, now, ports, row, view, calcOf, write, set, back, emit, clone, load, list, loadFacts, needsOf, earliest, evaluate, tickBase: tick });

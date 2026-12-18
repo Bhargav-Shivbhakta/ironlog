@@ -2,7 +2,7 @@
 'use strict';
 const { test } = require('node:test');
 const { assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
-const { useRules, as, stamp, upd, partnerWrite, H, firebase } = require('./helpers');
+const { useRules, as, stamp, upd, partnerWrite, H, firebase, getEnv } = require('./helpers');
 useRules('demo-hub-personal');
 
 // ================= share levels =================
@@ -226,4 +226,24 @@ for (const kind of ['skinPhotos', 'skinVault']) test(`${kind}: the owner writes 
   await assertSucceeds(as('A').doc(`users/A/${kind}/p1`).get());
   await assertFails(as('B').doc(`users/A/${kind}/p1`).get()); await assertFails(as('X').doc(`users/A/${kind}/p1`).get());
   await assertFails(as('B').doc(`users/A/${kind}/p2`).set(stamp('B', { owner: 'A', sealed: 'y' })));
+});
+
+// Pledge privacy: `pledges` (notes, numbers, sources, prize photo) is owner only even if an old share doc says 'edit'; a partner reads only `pledgeShares`, the redacted record, and can answer in it.
+const shareDoc = (kind, level) => getEnv().withSecurityRulesDisabled(async ctx => { const t = new Date(); await ctx.firestore().doc('users/A/shares/' + kind).set({ owner: 'A', level, createdBy: 'A', createdAt: t, updatedBy: 'A', updatedAt: t }); });
+test('pledges: owner only, closed to the partner even with an old share doc at edit', async () => {
+  await shareDoc('pledges', 'edit');
+  await assertSucceeds(as('A').doc('users/A/pledges/p1').set(stamp('A', { owner: 'A', title: 'Weigh in', notes: { d: 'private' } })));
+  await assertSucceeds(as('A').doc('users/A/pledges/p1').get());
+  await assertFails(as('B').doc('users/A/pledges/p1').get());
+  await assertFails(as('B').collection('users/A/pledges').get());
+  await assertFails(partnerWrite('B', 'A', 'pledges', 'p1', 'update', { title: 'x' }));
+  await assertFails(as('X').doc('users/A/pledges/p1').get());
+});
+test('pledgeShares: the partner reads the redacted record at view, answers at edit, a stranger gets nothing', async () => {
+  await assertSucceeds(as('A').doc('users/A/pledgeShares/p1').set(stamp('A', { owner: 'A', active: true, title: 'A pledge', status: 'active', streak: 3, supporter: { uid: 'B', role: 'supporter', state: 'invited' } })));
+  await shareDoc('pledgeShares', 'none'); await assertFails(as('B').doc('users/A/pledgeShares/p1').get());
+  await shareDoc('pledgeShares', 'view'); await assertSucceeds(as('B').doc('users/A/pledgeShares/p1').get());
+  await assertFails(partnerWrite('B', 'A', 'pledgeShares', 'p1', 'update', { reply: 'yes' }));
+  await shareDoc('pledgeShares', 'edit'); await assertSucceeds(partnerWrite('B', 'A', 'pledgeShares', 'p1', 'update', { reply: 'yes' }));
+  await assertFails(as('X').doc('users/A/pledgeShares/p1').get());
 });

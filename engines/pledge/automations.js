@@ -46,7 +46,7 @@ export function rules(e, { notify = null } = {}) {
       plan() { if (!notify) return null; const n = e.notices(); return n.length ? { ref: 'remind:' + e.today(), text: n.length + (n.length === 1 ? ' reminder' : ' reminders') + ' set for today', data: {} } : null; },
       async apply() { const sent = e.notices(); for (const x of sent) await notify.submit(x); return sent.map((x) => x.ref); }, async undo(refs) { for (const r of refs || []) if (notify && notify.resolve) await notify.resolve('pledge', r); } },
     { id: 'PLG-AUT-9', app: 'pledge', kind: 'ask', title: 'A pledge from a goal', does: 'Suggests a pledge for a goal you set in Training, Diet, Water or Skin.', undoText: 'Deletes the pledge', ...TIME, default: 'ask', input: () => ({}),
-      plan() { const g = e.goalProposals()[0]; return g ? { ref: 'goal:' + (g.src ? g.src.type : g.title), text: 'Make "' + g.title + '" a pledge?', data: { g } } : null; },
+      async plan() { const g = (await e.goalProposals())[0]; return g ? { ref: 'goal:' + (g.src ? g.src.type : g.title), text: 'Make "' + g.title + '" a pledge?', data: { g } } : null; },
       async apply(d) { const r = await e.add({ ...d.g, start: e.today() }); if (r.error) throw new Error(r.message); return r.undo; }, undo: (u) => u() },
     { id: 'PLG-AUT-10', app: 'pledge', kind: 'show', title: 'The weekly "what worked" line', does: 'Shows one friendly line on Sunday.', undoText: 'Turn it off', default: 'on' },
   ];

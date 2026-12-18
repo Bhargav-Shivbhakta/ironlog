@@ -1,5 +1,5 @@
 // The rest of the Pledge engine: linked pledges ticking themselves, rest days, pauses, reminders and offers (pledge-ten #1 to #3, #16, #24).
-import { calc, dueToday, isDue, addDays } from './core.js';
+import { calc, dueToday, isDue, addDays, between as daysBetween } from './core.js';
 import * as R from './remind.js';
 import * as ST from './stats.js';
 import { createExtra } from './engine-extra.js';
@@ -29,7 +29,7 @@ export function createMore(c) {
   // ---- rest days and pauses (nothing is missed on them; the streak runs through) ----
   async function rest(id, date) {
     const p = row(id); if (!p) return { error: 'missing' }; const d = date || addDays(T(), -1); if (!R.canRest(view(p), d)) return { error: 'no-rest', message: R.restsLeft(p, d) ? 'That day cannot be a rest day.' : 'No rest days left this month.' };
-    const snap = back(id, ['rest']), r = await write(id, { ['rest.' + d]: 1 }); return r.error ? r : { date: d, left: R.restsLeft(row(id), d), calc: calcOf(row(id)), undo: () => write(id, snap) };
+    const snap = back(id, ['rest']), r = await write(id, { ['rest.' + d]: 1 }); if (!r.error) emit('pledge.restDay', { pledgeId: id, date: d }); return r.error ? r : { date: d, left: R.restsLeft(row(id), d), calc: calcOf(row(id)), undo: () => write(id, snap) };
   }
   async function unrest(id, date) { const snap = back(id, ['rest']), r = await write(id, { ['rest.' + date]: undefined }); return r.error ? r : { undo: () => write(id, snap) }; }
   async function pause(id, from, to, reason = '') {
@@ -61,7 +61,15 @@ export function createMore(c) {
     for (const p of mine().map(view)) if (p.kind === 'own' && !p.quit && p.mode === 'days' && !p.claimed && R.canRest(p, date) && date >= p.start) out.push({ id: p.id, title: p.title, date, why });
     return out;
   }
-  const base = { syncLinked, rest, unrest, pause, unpause, pauseAll, setRemind, notices, submitReminders: submit, isDone, offers, smartRest };
+  // a pledge that has just been lost: the event goes out once, with the day it was lost (the first day the misses passed the allowance); a pledge that comes back (a rest day, start over) can fail again
+  async function checkFailed() {
+    for (const p of mine()) {
+      const st = calcOf(p).status;
+      if (st === 'failed' && !p.failedAt) { const v = view(p); let lo = 0, hi = daysBetween(p.start, T()); while (lo < hi) { const mid = (lo + hi) >> 1; if (calc(v, addDays(p.start, mid)).status === 'failed') hi = mid; else lo = mid + 1; } const d = addDays(p.start, lo); const lost = d > p.start ? addDays(d, -1) : d; await write(p.id, { failedAt: lost }); emit('pledge.failed', { pledgeId: p.id, date: lost }); }
+      else if (st !== 'failed' && p.failedAt) await write(p.id, { failedAt: undefined });
+    }
+  }
+  const base = { checkFailed, syncLinked, rest, unrest, pause, unpause, pauseAll, setRemind, notices, submitReminders: submit, isDone, offers, smartRest };
   const x = createExtra({ ...c, syncLinked, mine, rest });
   return { syncLinked, release: x.release, api: { ...base, ...x.api } };
 }

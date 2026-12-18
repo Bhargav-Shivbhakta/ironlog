@@ -321,7 +321,7 @@
   ]
  },
  {
-  "name": "Setup: settings (AI and photos stay off until there is a key)",
+  "name": "Setup: settings (options that need a key or the phone app are not shown)",
   "taps": 2,
   "daily": false,
   "steps": [
@@ -332,7 +332,7 @@
     "click": ".sheet [data-act=\"p.sheet|app\"]"
    },
    {
-    "expect": "Not switched on yet. It needs a key on the server."
+    "expect": "Show pledge names to my partners"
    }
   ]
  },

@@ -1,8 +1,9 @@
 // The new / change pledge sheet: templates and suggestions first (one tap), then the plain form. Loaded when first opened.
 import { ic, esc, btn, bigBtn, chip, seg, group, field, toggle } from './html.js';
-import { TEMPLATES, GOALS, SRC, srcText, sourceDefaults, fromTemplate } from '../../engines/pledge/index.js';
+import { SRC, srcText, sourceDefaults } from '../../engines/pledge/index.js';
+import { TEMPLATES, GOALS, fromTemplate } from '../../engines/pledge/more.js';
 import { WEEK } from './model.js';
-import { MESSAGES } from '../../engines/pledge/index.js';
+import { MESSAGES } from '../../engines/pledge/more.js';
 const INLINE_MAX = 60000;
 
 const DAYS7 = [1, 2, 3, 4, 5, 6, 0];                           // Monday first, the engine's 0 = Sunday
@@ -49,7 +50,7 @@ export function acts(ctx) {
     use: async (a) => { const [k, id] = a.split('~'); let x; if (k === 't') x = fromTemplate(TEMPLATES.find((t) => t.id === id), m.T()); else if (k === 'g') x = ctx.D.goals[+id]; else x = blank(m.T());
       ctx.D.form = draft({ ...x, start: m.T() }); ctx.D.err = ''; ctx.redraw(); },
     'f.kind': (v) => { const f = F(); f.kind = v; if (v === 'linked' && !f.src) f.src = sourceDefaults('steps'); if (v === 'own') f.src = null; ctx.redraw(); },
-    'f.src': (t) => { const f = F(); f.src = sourceDefaults(t); if (!f.title.trim()) f.title = eng.templates.find((x) => x.src && x.src.type === t)?.title || ''; ctx.redraw(); },
+    'f.src': (t) => { const f = F(); f.src = sourceDefaults(t); if (!f.title.trim()) f.title = TEMPLATES.find((x) => x.src && x.src.type === t)?.title || ''; ctx.redraw(); },
     'f.mode': (v) => set({ mode: v }), 'f.pw': (v) => set({ perWeek: +v }), 'f.len': (v) => set({ length: +v }), 'f.miss': (v) => set({ misses: +v }),
     'f.day': (v) => { const f = F(), n = +v; set({ days: f.days.includes(n) ? f.days.filter((x) => x !== n) : [...f.days, n].sort() }); },
     'f.quit': () => set({ quit: !F().quit }), 'f.num': () => set({ target: F().target ? null : { value: 10, unit: 'min', dir: 'up' } }), 'f.dir': (v) => { F().target.dir = v; ctx.redraw(); },

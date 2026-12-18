@@ -8,7 +8,7 @@
     "expect": "kept today"
    },
    {
-    "expect": "Today's pledges"
+    "expect": ".pc-list .wl"
    }
   ]
  },
@@ -35,12 +35,15 @@
   ]
  },
  {
-  "name": "App: a stamp ticks a past day (one tap)",
-  "taps": 1,
+  "name": "App: a past day ticks from the pledge's sheet (two taps)",
+  "taps": 2,
   "daily": false,
   "steps": [
    {
-    "click": ".pc-main .stamp.miss:not(:disabled)"
+    "click": ".pc-main .pc-list .wl:has(.tick:not(:disabled)) .tn"
+   },
+   {
+    "click": ".cday.miss:not(:disabled)"
    },
    {
     "expect": "ticked"
@@ -51,12 +54,25 @@
   ]
  },
  {
+  "name": "App: New pledge from the Today tab (one tap)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".pc-main [data-act=\"p.new\"]"
+   },
+   {
+    "expect": "Pick one, or write your own"
+   }
+  ]
+ },
+ {
   "name": "App: Pledges tab lists active pledges and New pledge opens the form",
   "taps": 2,
   "daily": false,
   "steps": [
    {
-    "click": "[data-app-tab=\"pledges\"]"
+    "click": "[data-app-tab=\"pledges\"]:visible"
    },
    {
     "expect": "Active"
@@ -75,7 +91,7 @@
   "daily": false,
   "steps": [
    {
-    "click": "[data-app-tab=\"recap\"]"
+    "click": "[data-app-tab=\"recap\"]:visible"
    },
    {
     "click": ".pc-main [data-act=\"p.sheet|recap\"]"
@@ -91,7 +107,7 @@
   "daily": false,
   "steps": [
    {
-    "click": "[data-app-tab=\"partner\"]"
+    "click": "[data-app-tab=\"partner\"]:visible"
    },
    {
     "click": ".pc-main [data-act=\"p.sheet|squad\"]"
@@ -110,7 +126,7 @@
     "click": ".pc-head [data-act=\"p.sheet|app\"]"
    },
    {
-    "expect": "Not switched on yet. It needs a key on the server."
+    "expect": "Show pledge names to my partners"
    }
   ]
  },

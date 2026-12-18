@@ -44,7 +44,8 @@ skinReviews U S fixed all
 skinPlan U S fixed single
 skinPhotos U never fixed all
 skinVault U never fixed single
-pledges U S random all
+pledges U never random all
+pledgeShares U S fixed all
 alarms U S random all
 clockLog U never random window
 focusSessions U S random window
@@ -79,6 +80,7 @@ personalPlan U never fixed single
 // listItems = one record per item of a Notes list (kind `lists` holds the head); healthInbox = what the health ingest function wrote (functions write, the person reads, marks imported, deletes; never shared).
 // clockLog = Clock's history of alarms, timers and snoozes beyond the 200 kept on the device (personal, never shared).
 // skinPhotos = sealed progress photos (the image bytes are in Storage `skinPhotos/{uid}/`); skinVault = the wrapped photo key and its recovery data (end-to-end: the server never holds the key). Both owner only, never shared.
+// pledges = the owner's whole pledge records (notes, numbers, sources, prize photo): owner only. pledgeShares = one redacted record per shared pledge (id = the pledge id: status, streak, "A pledge" unless the owner shows names), the only Pledge data a partner reads; the partner's reply fields are written into it.
 // private = the AI key (never shared); personalPlan = the phased plan and personal values (docs/PLAN-DATA.md; owner only).
 
 export const KINDS = Object.freeze(Object.fromEntries(TABLE.trim().split('\n').map((l) => {

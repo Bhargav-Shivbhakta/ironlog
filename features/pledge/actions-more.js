@@ -37,10 +37,10 @@ export function makeActs(ctx) {
     'am.ok': async (id) => { const r = await ctx.automations.accept(id); await m.load(); ctx.D.auto = await autoData(ctx.automations); await ctx.refresh(); if (r && r.text) ctx.say({ msg: r.text, undo: () => ctx.automations.undo(r.chainId) }); },
     'am.no': async (id) => { await ctx.automations.dismiss(id); ctx.D.auto = await autoData(ctx.automations); ctx.redraw(); },
     'am.undo': async (id) => { await ctx.automations.undo(id); await m.load(); ctx.D.auto = await autoData(ctx.automations); await ctx.refresh(); ctx.say({ msg: 'Undone', noUndo: true }); },
-    export: (k) => { if (k === 'csv') download('pledges.csv', eng.exportCsv(), 'text/csv'); else download('pledges.json', eng.exportJson(), 'application/json'); ctx.D.msg = 'Saved to your downloads.'; ctx.redraw(); },
+    export: async (k) => { if (k === 'csv') download('pledges.csv', await eng.exportCsv(), 'text/csv'); else download('pledges.json', await eng.exportJson(), 'application/json'); ctx.D.msg = 'Saved to your downloads.'; ctx.redraw(); },
     restore: async (v, el) => { const f = el.files && el.files[0]; if (!f) return; const r = await eng.restore(await f.text()); await m.load(); ctx.D.msg = r.error ? r.message : `Added ${r.created} and updated ${r.merged}.` + (r.errors && r.errors.length ? ' ' + r.errors.length + ' were skipped.' : ''); await ctx.refresh(); if (!r.error) ctx.say({ msg: ctx.D.msg, undo: r.undo }); },
     recover: async (id) => { await eng.recover(id); await m.load(); ctx.D.bin = await eng.bin(); await ctx.refresh(); ctx.say({ msg: 'Brought back', noUndo: true }); },
-    cfg: async (k) => { const cur = await eng.settings(), r = await eng.setSettings({ [k]: !(k === 'remind' || k === 'health' ? cur[k] !== false : cur[k]) }); ctx.D.cfg = await eng.settings(); if (k === 'ai' && !ctx.ready.ai && ctx.D.cfg.ai) { await eng.setSettings({ ai: false }); ctx.D.cfg = await eng.settings(); toast({ message: 'Not switched on yet. It needs a key on the server.' }); } ctx.redraw(); },
+    cfg: async (k) => { const cur = await eng.settings(), r = await eng.setSettings({ [k]: !(k === 'remind' ? cur[k] !== false : cur[k]) }); ctx.D.cfg = await eng.settings(); if (k === 'ai' && !ctx.ready.ai && ctx.D.cfg.ai) { await eng.setSettings({ ai: false }); ctx.D.cfg = await eng.settings(); toast({ message: 'Not available yet.' }); } ctx.redraw(); },
     'cfg.rest': async (v) => { await eng.setSettings({ restPerMonth: +v }); ctx.D.cfg = await eng.settings(); ctx.redraw(); },
   };
 }

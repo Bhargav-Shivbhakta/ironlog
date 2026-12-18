@@ -20,7 +20,7 @@ test('migration: the old whole-state document becomes one record per pledge, sam
 test('fromLive/toLive round trip keeps every field the maths reads', () => { for (const p of OLD.pledges.slice(0, 2)) { const q = IO.toLive(IO.fromLive(p), 'o', p.id); for (const k of ['days', 'mode', 'length', 'start', 'misses', 'log']) assert.deepEqual(q[k], p[k] ?? q[k]); assert.deepEqual(calc(q, '2026-12-14'), calc(p, '2026-12-14')); } });
 test('export, then restore on a fresh device: same pledges and ticks; restore twice adds nothing; CSV has a row each', async () => {
   const a = device(); await a.engine.load(); const x = await a.engine.add(mk({ title: 'Stretch, "daily"' })); await a.engine.tick(x.id); await a.engine.tick(x.id, '2026-12-13');
-  const json = a.engine.exportJson(), csv = a.engine.exportCsv(); assert.equal(csv.split('\n').length, 2); assert.match(csv, /"Stretch, ""daily"""/);
+  const json = await a.engine.exportJson(), csv = await a.engine.exportCsv(); assert.equal(csv.split('\n').length, 2); assert.match(csv, /"Stretch, ""daily"""/);
   const b = device(); await b.engine.load(); const r = await b.engine.restore(json); assert.equal(r.created, 1); assert.deepEqual(Object.keys(b.engine.list()[0].log).sort(), ['2026-12-13', '2026-12-14']);
   const r2 = await b.engine.restore(json); assert.equal(r2.created, 0); assert.equal(b.engine.list().length, 1); await r.undo?.();
   for (const bad of ['', 'nope', '{"pledges":[{"title":1}]}', '[]']) { const z = await b.engine.restore(bad); assert.equal(z.error, 'empty'); assert.ok(z.message); }

@@ -4,20 +4,40 @@
 import { calc, addDays, isDue, pend } from './core.js';
 import * as SH from './share.js';
 import * as ST from './stats.js';
-import * as IO from './portio.js';
-import * as TP from './templates.js';
-import { createAiClient, createPhotoStore } from './adapters.js';
 import { restsLeft } from './remind.js';
 
 export const FORFEIT_APPS = { chores: 'Chores', schedule: 'Schedule', todo: 'To-Do' };
-export const DEFAULTS = { ai: false, photoStorage: false, health: true, remind: true, restPerMonth: 2, shareTitles: false };
+export const DEFAULTS = { ai: false, photoStorage: false, health: false, remind: true, restPerMonth: 2, shareTitles: false };
 
 export function createExtra(c) {
   const { deps, S, T, nowMin, now, ports, row, view, calcOf, write, back, emit, clone, load, list, mine, syncLinked, rest } = c;
   const store = deps.store, me = () => (deps.me ? deps.me() : store.me && store.me()), others = () => (deps.people ? deps.people() : []).filter((x) => x.uid !== me());
-  let cfg = { ...DEFAULTS }; const ai = createAiClient({ call: deps.call, enabled: () => cfg.ai }), photos = createPhotoStore({ storage: deps.storage, enabled: () => cfg.photoStorage });
+  let cfg = { ...DEFAULTS };
+  // the AI client, the photo store, the templates and the backup code are loaded when first used, not when the door opens
+  let adP = null; const ad = () => adP || (adP = import('./adapters.js').then((A) => ({ ai: A.createAiClient({ call: deps.call, enabled: () => cfg.ai }), photos: A.createPhotoStore({ storage: deps.storage, enabled: () => cfg.photoStorage }) })));
+  const IOm = () => import('./portio.js'), TPm = () => import('./templates.js');
   async function settings() { const r = await store.get({ kind: 'settings', id: 'pledge' }).catch(() => null); cfg = { ...DEFAULTS, ...(r || {}) }; for (const k of ['id', 'owner', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'lastChangeId', 'deleted', 'v']) delete cfg[k]; return { ...cfg }; }
-  async function setSettings(patch) { const old = { ...cfg }; cfg = { ...cfg, ...patch }; await store.create('settings', patch, { id: 'pledge' }); return { undo: async () => { cfg = old; await store.create('settings', Object.fromEntries(Object.keys(patch).map((k) => [k, old[k]])), { id: 'pledge' }); } }; }
+  async function setSettings(patch) { const old = { ...cfg }; cfg = { ...cfg, ...patch }; await store.create('settings', patch, { id: 'pledge' }); if ('shareTitles' in patch) await publishAll(); return { undo: async () => { cfg = old; await store.create('settings', Object.fromEntries(Object.keys(patch).map((k) => [k, old[k]])), { id: 'pledge' }); if ('shareTitles' in patch) await publishAll(); } }; }
+  // ---- what partners may read: one redacted `pledgeShares` record per shared pledge (the pledge itself is owner-only) ----
+  const pub = { last: new Map(), known: new Set(), cfg: null };
+  const cfgReady = () => pub.cfg || (pub.cfg = settings().catch(() => cfg));
+  async function publish(id) {
+    await cfgReady(); const p = row(id), want = !!(p && !p.deleted && (p.supporter || p.squad)); if (!want && !pub.known.has(id)) return;
+    const rec = SH.shareRecord(want ? view(p) : null, T(), { titles: !!cfg.shareTitles }), key = JSON.stringify(rec); if (pub.last.get(id) === key) return;
+    try { await store.create('pledgeShares', rec, { id }); pub.last.set(id, key); if (want) pub.known.add(id); else pub.known.delete(id); } catch { /* offline or refused: tried again at the next change or load */ }
+  }
+  async function publishAll() { await cfgReady(); const ids = new Set([...list().filter((p) => p.supporter || p.squad).map((p) => p.id), ...pub.known]); for (const id of ids) await publish(id); }
+  // the partner's answers (written into the share record) come back into the pledge; this is also how a pledge that was shared before this record existed gets its record
+  async function syncShares() {
+    await cfgReady(); const rs = await store.query('pledgeShares', []).catch(() => []); pub.known = new Set(rs.filter((r) => r.active).map((r) => r.id));
+    for (const r of rs) {
+      const p = row(r.id); if (!p || !r.active) continue; let did = false;
+      if (r.reply && p.supporter && p.supporter.state === 'invited') { await write(r.id, { supporter: r.reply === 'yes' ? SH.accept(p.supporter, now()) : undefined }); did = true; }
+      if (r.claimReply && p.claim && p.claim.state === 'awaiting') { const st = r.claimReply === 'ok' ? SH.confirmStep(p, now()) : SH.rejectStep(p, now()); await write(r.id, { claim: st.claim, claimed: st.claimed || undefined }); if (r.claimReply === 'ok') { await release(r.id); emit('pledge.claimed', { pledgeId: r.id, date: T() }); } did = true; }
+      if (did || r.reply || r.claimReply) { try { await store.create('pledgeShares', { reply: null, claimReply: null }, { id: r.id }); } catch { /* next load */ } pub.last.delete(r.id); }
+    }
+    await publishAll();
+  }
   const ok = (r) => r && !r.error;
   // ---- forfeit: a small task instead of money, due the next day, in the app the person picked ----
   async function setForfeit(id, f) { const p = row(id); if (!p) return { error: 'missing' }; const snap = back(id, ['forfeit']), v = f && f.title && FORFEIT_APPS[f.app] ? { app: f.app, title: String(f.title).slice(0, 80), ref: null } : undefined; const r = await write(id, { forfeit: v }); return r.error ? r : { undo: () => write(id, snap) }; }
@@ -51,15 +71,16 @@ export function createExtra(c) {
   async function stopSupport(id) { const p = row(id), snap = back(id, ['supporter']); if (p && p.supporter) await send(p.supporter.uid, { type: 'pledge.invite.cancel', pledgeId: id }); await write(id, { supporter: undefined }); return { undo: () => write(id, snap) }; }
   async function cheer(id, owner, text = SH.CHEERS[0]) { if (!SH.CHEERS.includes(text)) return { error: 'text' }; await send(owner, { type: 'pledge.cheer', pledgeId: id, text }); return { ok: true }; }
   async function nudge(id) { const p = row(id); if (!p || !p.supporter) return { error: 'nothing' }; await send(p.supporter.uid, { type: 'pledge.nudge', pledgeId: id, misses: 2 }); return { ok: true }; }
-  // pledges where the person is the supporter, as the owner allows them to be seen
-  async function supporting() { const out = []; for (const m of others()) { const rs = await store.query('pledges', [], { owner: m.uid, source: 'server' }).catch(() => store.query('pledges', [], { owner: m.uid })).catch(() => []); for (const p of rs) if (p.supporter && p.supporter.uid === me() && p.supporter.state === 'agreed') out.push({ owner: m, view: SH.view(p, T(), { level: p.supporter.role }) }); } return out; }
+  // pledges where the person is the supporter: only the redacted record the owner chose to share
+  const theirs = async (uid) => (await store.query('pledgeShares', [], { owner: uid, source: 'server' }).catch(() => store.query('pledgeShares', [], { owner: uid })).catch(() => [])).filter((r) => r.active && r.supporter && r.supporter.uid === me());
+  async function supporting() { const out = []; for (const m of others()) for (const r of await theirs(m.uid)) if (r.supporter.state === 'agreed' || (r.reply === 'yes')) out.push({ owner: m, view: { id: r.id, title: r.title, status: r.status, streak: r.streak, daysLeft: r.daysLeft, missed: r.missed, allowed: r.allowed, prize: r.prize, tickedToday: r.day === T() && !!r.tickedToday, dueToday: !!r.dueToday, claim: r.claim, level: r.supporter.role } }); return out; }
   // invitations to me (someone asked me to cheer them on or give the OK) and my answer; either side can stop at any time
-  async function invites() { const out = []; for (const m of others()) { const rs = await store.query('pledges', [], { owner: m.uid, source: 'server' }).catch(() => store.query('pledges', [], { owner: m.uid })).catch(() => []); for (const p of rs) if (p.supporter && p.supporter.uid === me() && p.supporter.state !== 'agreed') out.push({ id: p.id, owner: m, role: p.supporter.role, title: p.hideTitle ? 'A pledge' : p.title }); } return out; }
+  async function invites() { const out = []; for (const m of others()) for (const r of await theirs(m.uid)) if (r.supporter.state !== 'agreed' && !r.reply) out.push({ id: r.id, owner: m, role: r.supporter.role, title: r.title }); return out; }
   async function answer(id, owner, yes) {
-    const p = await store.get({ kind: 'pledges', id, owner }).catch(() => null); if (!p || !p.supporter || p.supporter.uid !== me()) return { error: 'nothing' }; const before = p.supporter;
-    await store.update({ kind: 'pledges', id, owner }, { supporter: yes ? SH.accept(before, now()) : store.fv.del() }); return { undo: () => store.update({ kind: 'pledges', id, owner }, { supporter: before }) };
+    const r = (await store.get({ kind: 'pledgeShares', id, owner }).catch(() => null)); if (!r || !r.active || !r.supporter || r.supporter.uid !== me()) return { error: 'nothing' };
+    await store.update({ kind: 'pledgeShares', id, owner }, { reply: yes ? 'yes' : 'no' }); return { undo: () => store.update({ kind: 'pledgeShares', id, owner }, { reply: null }) };
   }
-  async function squad() { const members = [{ uid: me(), name: 'You' }, ...others()], by = { [me()]: list().filter((p) => p.squad).map(view) }; for (const m of others()) by[m.uid] = (await store.query('pledges', [], { owner: m.uid, source: 'server' }).catch(() => store.query('pledges', [], { owner: m.uid })).catch(() => [])).map(view); return SH.squadRow(members, by, T()); }
+  async function squad() { const members = [{ uid: me(), name: 'You' }, ...others()]; await cfgReady(); const by = { [me()]: list().map((p) => SH.shareRecord(view(p), T(), { titles: !!cfg.shareTitles })) }; for (const m of others()) by[m.uid] = (await store.query('pledgeShares', [], { owner: m.uid, source: 'server' }).catch(() => store.query('pledgeShares', [], { owner: m.uid })).catch(() => [])); return SH.squadRow(members, by, T()); }
   // ---- numbers and words ----
   const statsOf = (id) => { const p = view(row(id)); return p ? ST.stats(p, T()) : null; };
   const recap = (week) => ST.recap(list().map(view), T(), week);
@@ -72,9 +93,9 @@ export function createExtra(c) {
     return { changed: done };
   }
   // ---- export, restore, move ----
-  const exportJson = () => IO.exportJson(list(), now()), exportCsv = () => IO.exportCsv(list(), T(), (p) => calcOf(p));
+  const exportJson = async () => (await IOm()).exportJson(list(), now()), exportCsv = async () => (await IOm()).exportCsv(list(), T(), (p) => calcOf(p));
   async function restore(text) {
-    const r = IO.parseBackup(text); if (!r.pledges.length) return { error: 'empty', message: r.errors[0] || 'Nothing to restore in that file.', errors: r.errors };
+    const IO = await IOm(), r = IO.parseBackup(text); if (!r.pledges.length) return { error: 'empty', message: r.errors[0] || 'Nothing to restore in that file.', errors: r.errors };
     const plan = IO.restorePlan(list(), r.pledges), made = [], merged = [];
     for (const rec of plan.create) { const { id, ...data } = rec; const x = await store.create('pledges', { ...TP_CLEAN(data), ...{} }, id ? { id } : {}); made.push(x.id); }
     for (const m of plan.merge) { const snap = back(m.id, ['log']); await write(m.id, { log: m.log }); merged.push(snap); }
@@ -82,15 +103,15 @@ export function createExtra(c) {
   }
   const TP_CLEAN = (d) => { const o = { ...d }; for (const k of ['owner', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'lastChangeId', 'deleted', 'v', 'legacyId']) delete o[k]; return o; };
   async function migrateOld(state) {
-    const m = IO.migrate(state, [...(deps.people ? deps.people() : []), { uid: me(), name: deps.myName || '' }].filter((x) => x.name)), mineRecs = m.records.filter((r) => r.uid === me()), made = [];
+    const IO = await IOm(), m = IO.migrate(state, [...(deps.people ? deps.people() : []), { uid: me(), name: deps.myName || '' }].filter((x) => x.name)), mineRecs = m.records.filter((r) => r.uid === me()), made = [];
     for (const r of mineRecs) { const x = await store.create('pledges', TP_CLEAN(r.data), { id: r.id }); made.push(x.id); if (r.deleted) await store.softDelete({ kind: 'pledges', id: x.id }); }
     await load(); return { moved: made.length, forOthers: m.records.length - mineRecs.length, unmatched: m.unmatched, skipped: m.skipped, undo: async () => { for (const id of made) await store.softDelete({ kind: 'pledges', id }); await load(); } };
   }
   async function photo(id, dataUrl) {
-    const p = row(id); if (!p) return { error: 'missing' }; const r = await photos.save({ uid: me(), id, dataUrl }); if (!r.ok) return { error: 'photo', message: r.message, code: r.code };
-    const snap = back(id, ['prize']); await write(id, { prize: { ...(p.prize || {}), image: r.image, imageRef: r.imageRef } }); return { undo: async () => { await write(id, snap); if (r.imageRef && r.imageRef !== (p.prize || {}).imageRef) await photos.remove(r.imageRef); } };
+    const p = row(id); if (!p) return { error: 'missing' }; const r = await (await ad()).photos.save({ uid: me(), id, dataUrl }); if (!r.ok) return { error: 'photo', message: r.message, code: r.code };
+    const snap = back(id, ['prize']); await write(id, { prize: { ...(p.prize || {}), image: r.image, imageRef: r.imageRef } }); return { undo: async () => { await write(id, snap); if (r.imageRef && r.imageRef !== (p.prize || {}).imageRef) await (await ad()).photos.remove(r.imageRef); } };
   }
   async function clearPhoto(id) { const p = row(id), snap = back(id, ['prize']); if (!p) return { error: 'missing' }; await write(id, { prize: { ...(p.prize || {}), image: '', imageRef: null } }); return { undo: () => write(id, snap) }; }
-  const goalProposals = () => TP.fromGoals(ports.goals ? ports.goals() : {}, list());
-  return { release, api: { settings, setSettings, setForfeit, runForfeit, reserve, release, lastChanceBlock, invite, agreed, setSupport, stopSupport, cheer, nudge, supporting, invites, answer, squad, stats: statsOf, recap, insightInput, todayInfo, nightTick, exportJson, exportCsv, restore, migrateOld, photo, clearPhoto, suggestSource: (t) => ai.suggestSource(t), rewrite: (t) => ai.rewrite(t), aiRecap: (f) => ai.recap(f), templates: TP.TEMPLATES, goalProposals, restsLeft: (id, d = T()) => restsLeft(row(id), d) } };
+  const goalProposals = async () => (await TPm()).fromGoals(ports.goals ? ports.goals() : {}, list());
+  return { release, api: { publish, publishAll, syncShares, settings, setSettings, setForfeit, runForfeit, reserve, release, lastChanceBlock, invite, agreed, setSupport, stopSupport, cheer, nudge, supporting, invites, answer, squad, stats: statsOf, recap, insightInput, todayInfo, nightTick, exportJson, exportCsv, restore, migrateOld, photo, clearPhoto, suggestSource: async (t) => (await ad()).ai.suggestSource(t), rewrite: async (t) => (await ad()).ai.rewrite(t), aiRecap: async (f) => (await ad()).ai.recap(f), goalProposals, restsLeft: (id, d = T()) => restsLeft(row(id), d) } };
 }

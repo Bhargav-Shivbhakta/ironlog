@@ -69,7 +69,7 @@ service cloud.firestore {
                    'trainingPlan', 'body', 'waterPlan', 'skinPlan',
                    'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews',
                    'routines', 'blockDone', 'scheduleCategories', 'events',
-                   'focusSessions', 'alarms', 'tasks', 'taskLists', 'notes', 'lists', 'listItems', 'pledges',
+                   'focusSessions', 'alarms', 'tasks', 'taskLists', 'notes', 'lists', 'listItems', 'pledgeShares',
                    'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
                    'accounts', 'investments', 'incomeSources', 'taxReturns', 'dailyScores'];
     }
@@ -79,7 +79,7 @@ service cloud.firestore {
     // Sign-in, device and personal-app settings: never visible to anyone else.
     function neverShareable(k) {
       return k in ['private', 'pushSubscriptions', 'reminders', 'settings', 'layouts', 'photos',
-                   'automations', 'proposals', 'automationRuns', 'taskTemplates', 'personalPlan', 'clockLog', 'skinPhotos', 'skinVault'];
+                   'automations', 'proposals', 'automationRuns', 'taskTemplates', 'personalPlan', 'clockLog', 'skinPhotos', 'skinVault', 'pledges'];
     }
     // Kinds with their own match blocks below (not handled by the generic personal rule).
     // grants/circleRefs/account/busySlots are written by Cloud Functions only; the person reads them (own-tree read rule).
@@ -88,7 +88,7 @@ service cloud.firestore {
     function dayKind(k) {
       return k in ['workouts', 'checkins', 'water', 'skinDone', 'skinTracking', 'skinReviews', 'blockDone',
                    'dailyScores', 'goals', 'trainingPlan', 'body', 'waterPlan', 'skinPlan', 'routines',
-                   'scheduleCategories'];
+                   'scheduleCategories', 'pledgeShares'];
     }
     // Fixed-id never-shareable docs (settings/clock, layouts/compact, automations/rules): late create, owner only.
     function ownerFixedKind(k) { return k in ['settings', 'layouts', 'automations', 'personalPlan']; }

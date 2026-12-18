@@ -1,7 +1,8 @@
 // The other sheets, loaded when first opened: reminders and rest, partner, "If I miss", how it is going, weekly recap, automations, backup, bin, settings.
 import { ic, esc, btn, bigBtn, chip, seg, group, field, toggle } from './html.js';
-import { remind, stats, share, FORFEIT_APPS } from '../../engines/pledge/index.js';
-import { cardHtml } from './insights.js';
+import { remind, stats, share } from '../../engines/pledge/more.js';
+import { FORFEIT_APPS } from '../../engines/pledge/index.js';
+import { cardHtml } from './cards.js';
 import { plural, dayName } from './model.js';
 
 const MODE = { do: 'Do it', ask: 'Ask me', off: 'Off' };
@@ -38,10 +39,13 @@ export function miss(m, D) {
       (f.app ? field('The job', `<input class="input" data-in="p.fo.t" maxlength="80" value="${esc(D.fo != null ? D.fo : f.title || '')}" placeholder="For example: Do the dishes for a week">`) + bigBtn('fo.save|' + r.id, 'Save', 'btn--primary', 'check') : '') +
       (r.p.prize && r.p.prize.amount > 0 ? group('Prize money', toggle('bud|' + r.id, !!(r.p.budget && r.p.budget.ref), 'Set the prize money aside in Budget', 'Gives it back when you claim.')) : '') };
 }
+// U-10: one plain sentence; the cards' advice lines and every number sit behind Why?
 export function why(m, D) {
-  const r = rowOf(m, D); if (!r) return { t: 'How it is going', b: '' }; const s = D.stats; const open = D.open || new Set(); const cards = (D.cards || []).map((c) => cardHtml(c, open.has(c.id))).join('');
-  const line = s ? [`<li><span>Kept in the last 4 weeks</span><b>${s.rate ? s.rate.kept + ' of ' + s.rate.n : '–'}</b></li>`, s.hardDay ? `<li><span>Hardest day</span><b>${esc(s.hardDay.name || '')}</b></li>` : '', `<li><span>Best streak</span><b>${s.best == null ? r.c.streak : s.best}</b></li>`].join('') : '';
-  return { t: 'How it is going', sub: esc(r.p.title), b: `<p class="wq">${esc(s && s.sentence ? s.sentence : 'Keep going. One day at a time.')}</p><div class="ic-list">${cards}</div>${group('The numbers', `<ul class="ic-nums">${line}</ul>`)}` };
+  const r = rowOf(m, D); if (!r) return { t: 'How it is going', b: '' }; const s = D.stats, cards = D.cards || [], open = (D.open || new Set()).has('why');
+  const head = (cards[0] && cards[0].headline) || (s && s.sentence) || 'Keep going. One day at a time.';
+  const nums = s ? [`<li><span>Kept in the last 4 weeks</span><b>${s.rate ? s.rate.kept + ' of ' + s.rate.n : '–'}</b></li>`, s.hardDay ? `<li><span>Hardest day</span><b>${esc(s.hardDay.name || '')}</b></li>` : '', `<li><span>Best streak</span><b>${s.best == null ? r.c.streak : s.best}</b></li>`].join('') : '';
+  const more = cards.map((c) => `${c.support ? `<p class="prose-2">${esc(c.support)}</p>` : ''}${((c.why || {}).numbers || []).length ? `<ul class="ic-nums">${c.why.numbers.map((n) => `<li><span>${esc(n.label)}</span><b>${esc(n.value)}</b>${n.note ? `<small>${esc(n.note)}</small>` : ''}</li>`).join('')}</ul>` : ''}`).join('');
+  return { t: 'How it is going', sub: esc(r.p.title), b: `<p class="wq">${esc(head)}</p><div class="ic-act"><button type="button" class="btn btn--plain btn--s" data-act="p.ins.why|why" aria-expanded="${open}" aria-controls="why-more">Why?</button></div><div class="ic-why" id="why-more"${open ? '' : ' hidden'}>${s && s.sentence && s.sentence !== head ? `<p class="prose-2">${esc(s.sentence)}</p>` : ''}${more}<ul class="ic-nums">${nums}</ul></div>` };
 }
 export function recap(m, D) {
   const r = D.recap; if (!r) return { t: 'Weekly recap', b: '<p class="prose-2">Nothing to show yet.</p>' };
@@ -72,12 +76,12 @@ export function bin(m, D) {
 export function backup(m, D) {
   return { t: 'Save and restore', sub: 'Your pledges, in a file you keep', b: `<div class="btnrow">${btn('export|json', 'Save a backup', 'btn--secondary', 'download')}${btn('export|csv', 'Save as a table', 'btn--secondary', 'download')}</div><label class="btn btn--secondary btn--s filebtn">${ic('upload', 'icon--s')}<span>Restore from a file</span><input type="file" accept=".json,application/json" data-chg="p.restore" hidden></label><p class="prose-2">Restoring adds what is missing. It never takes ticks away.</p>${D.msg ? `<p class="prose-2" role="status">${esc(D.msg)}</p>` : ''}${D.old ? '' : ''}` };
 }
+// U-10: names only, no line under an option. An option that needs a server key or a phone app is not shown until it can work.
 export function app(m, D) {
-  const s = D.cfg || {}, off = (why) => `<small>${esc(why)}</small>`;
+  const s = D.cfg || {};
   return { t: 'Settings', sub: 'Pledge', label: 'Pledge settings',
-    b: toggle('cfg|remind', s.remind !== false, 'Pledge reminders') + toggle('cfg|shareTitles', !!s.shareTitles, 'Show pledge names to my partners', 'Off: they only see "A pledge".') +
-      toggle('cfg|ai', !!s.ai, 'Friendly help from AI', D.aiReady ? 'Suggests a source and makes a vague promise clear. You always decide.' : 'Not switched on yet. It needs a key on the server.') +
-      toggle('cfg|photoStorage', !!s.photoStorage, 'Keep prize photos online', D.photoReady ? 'Photos are kept safely and not inside the pledge.' : 'Not switched on yet. It needs a key on the server.') +
-      toggle('cfg|health', s.health !== false, 'Use steps and sleep from Health', 'Only on a phone app. Here it does nothing yet.') + field('Rest days a month', `<div class="chips" role="group" aria-label="Rest days a month">${[0, 1, 2, 3, 4].map((n) => chip('cfg.rest|' + n, n, (s.restPerMonth == null ? 2 : s.restPerMonth) === n)).join('')}</div>`) };
+    b: toggle('cfg|remind', s.remind !== false, 'Pledge reminders') + toggle('cfg|shareTitles', !!s.shareTitles, 'Show pledge names to my partners') +
+      (D.aiReady ? toggle('cfg|ai', !!s.ai, 'Friendly help from AI') : '') + (D.photoReady ? toggle('cfg|photoStorage', !!s.photoStorage, 'Keep prize photos online') : '') +
+      (D.healthReady ? toggle('cfg|health', s.health === true, 'Use steps and sleep from Health') : '') + field('Rest days a month', `<div class="chips" role="group" aria-label="Rest days a month">${[0, 1, 2, 3, 4].map((n) => chip('cfg.rest|' + n, n, (s.restPerMonth == null ? 2 : s.restPerMonth) === n)).join('')}</div>`) };
 }
 export const SHEETS = { more, set, partner, miss, why, recap, auto, rest, squad, bin, backup, app };

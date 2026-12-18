@@ -26,8 +26,8 @@ test('a doc row removed fails', async () => {
   assert.ok(problems(i).some(x => x.startsWith('bills: in data/kinds.js but not in the DATA-MODEL.md table')));
 });
 test('a kind the rules do not list in its class fails (registry S, rules never)', async () => {
-  const i = await base(); i.rulesText = i.rulesText.replace(/'pledges',\s*/, '');
-  assert.ok(problems(i).some(x => x.startsWith('pledges: registry says S but firestore.rules shareableKind does not list it')));
+  const i = await base(); i.rulesText = i.rulesText.replace(/'pledgeShares',\s*/, '');
+  assert.ok(problems(i).some(x => x.startsWith('pledgeShares: registry says S but firestore.rules shareableKind does not list it')));
 });
 test('a never kind that the rules made shareable fails', async () => {
   const i = await base(); i.rulesText = i.rulesText.replace("'transactions', 'budgetCategories'", "'transactions', 'photos', 'budgetCategories'");

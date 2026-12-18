@@ -2,6 +2,16 @@
 // Same markup and controls; the pledges come from the engine, so any number of pledges and people work.
 import { ic, esc, btn, tk, ibtn, meter } from './html.js';
 import { plural } from './model.js';
+import { SRC } from '../../engines/pledge/sources.js';
+import { clock } from '../../engines/pledge/stats.js';
+
+// the source of a self-ticking pledge as a coloured tag: its app's icon and name (Water wears Today's colour, as in design/pledge-10.html)
+const APPS = { schedule: ['Schedule', 'schedule'], training: ['Training', 'training'], diet: ['Diet', 'diet'], skin: ['Skin', 'skin'], chores: ['Chores', 'chores'], todo: ['To-Do', 'todo'], water: ['Water', 'today'], clock: ['Clock', 'clock'], today: ['Today', 'today'] };
+export function srcLine(m, r, short) {
+  const d = r.linked && r.dueToday && r.p.src && SRC[r.p.src.type]; if (!d) return esc(m.sub(r, short));
+  const [name, col] = APPS[d.app] || [d.g, 'pledge'], at = r.p.at && r.p.at[m.b.today];
+  return `<span class="d-src" data-app="${col}">${ic(d.icon, 'icon--s')}${esc(name)}</span><span class="d-srct">${r.today ? 'Ticked itself' + (at != null ? ' at ' + clock(at) : '') : 'Ticks itself'}</span>`;
+}
 
 const tileNum = (big, small) => `<div class="t-big">${big}<small>${small}</small></div>`;
 const checkBtn = (r, cls) => r.today
@@ -19,7 +29,7 @@ export function prow(m, r, o = {}) {
   const lead = r.linked || r.quit
     ? `<span class="ico-auto" role="img" aria-label="${r.today ? 'Kept today' : r.linked ? 'Ticks itself' : 'Kept unless you slip'}">${ic(r.linked ? (r.today ? 'circle-check' : 'zap') : 'shield-check')}</span>`
     : tk('check|' + r.id, r.today, (r.today ? 'Undo check-in: ' : 'Check in: ') + r.p.title, !r.dueToday);
-  return `<div class="wl${r.today ? ' done-ok' : ''}${r.dueToday ? '' : ' off'}"${o.drop ? ` data-drop="${o.drop}"` : ''}>${lead}<button type="button" class="tn" data-act="${o.sel ? 'p.sel|' : 'p.sheet|ticket~'}${r.id}"${o.sel && m.ui.sel === r.id ? ' aria-current="true"' : ''}><span class="tt" title="${esc(r.p.title)}">${esc(r.p.title)}</span><small>${esc(m.sub(r, o.short))}</small></button>${o.stamps ? '' : o.chev ? ic('chevron-right', 'icon--s chev') : ''}</div>${o.stamps ? stamps(m, r, o.drop) : ''}`;
+  return `<div class="wl${r.today ? ' done-ok' : ''}${r.dueToday ? '' : ' off'}"${o.drop ? ` data-drop="${o.drop}"` : ''}>${lead}<button type="button" class="tn" data-act="${o.sel ? 'p.sel|' : 'p.sheet|ticket~'}${r.id}"${o.sel && m.ui.sel === r.id ? ' aria-current="true"' : ''}><span class="tt" title="${esc(r.p.title)}">${esc(r.p.title)}</span><small>${o.tag ? srcLine(m, r, o.short) : esc(m.sub(r, o.short))}</small></button>${o.stamps ? '' : o.chev ? ic('chevron-right', 'icon--s chev') : ''}</div>${o.stamps ? stamps(m, r, o.drop) : ''}`;
 }
 export function prize(m, r) {
   const pz = m.prizeOf(r), c = r.c; if (!pz) return '';

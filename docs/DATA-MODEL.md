@@ -637,7 +637,7 @@ Budget preferences: `U/settings/budget` (never shared).
 
 | Kind | Share | Id | Fields | Replaces |
 |---|---|---|---|---|
-| `pledges` | S | random | `title, why, kind, mode, src:{type, refKind, refId, min, target}, days[], start, perWeek, misses, prize:{name, url, imagePath}, log{date:1/0}, claimed` | `apps/pledge-v3/data/state` |
+| `pledges` | never | random | `title, why, kind, mode, src:{type, refKind, refId, min, target}, days[], start, perWeek, misses, prize:{name, url, imagePath}, log{date:1/0}, claimed` | `apps/pledge-v3/data/state` |
 | `alarms` | S | random | `time, label, days[], sound, on, tz` | Clock `alarms` |
 | `focusSessions` | S | random | `startedAt, minutes, task, source:'clock'/'schedule'` | `focusSessions` |
 | `dailyScores` | S | `{date}` | Insights score cache, recomputable | `overallLog` |
@@ -698,7 +698,7 @@ the partner can read them.
 | `notes`, `lists` (personal) | See their sticky notes and lists | Edit, tick items, delete |
 | `skinDone`, `skinProducts`, `skinCheckins`, `skinTracking`, `skinReviews` | See their routine progress and products | Tick a step, update a product, add a check-in |
 | `focusSessions`, `alarms` | See their focus time and alarms | Add a session, switch an alarm on/off |
-| `pledges` | See their pledges and progress | Edit a pledge, mark a day, claim a prize |
+| `pledgeShares` | See what the owner chose to share of a pledge (status, streak, "A pledge" unless names are on) | Answer an invitation or a claim (the reply fields only; the owner's app applies them) |
 | Budget kinds (personal) | See their personal spending, bills, accounts | Add or fix a transaction or bill for them |
 | `dailyScores` | See their Insights score | (recomputed by the app; editing it has no lasting effect) |
 
@@ -1216,7 +1216,8 @@ needs extra care (weight, body, period, birth year, progress photos: opt-in by n
 | `skinPlan` | `users/{uid}/skinPlan/{id}` | Skin (planned) | S | S D | G | R1 | H |
 | `skinPhotos` | `users/{uid}/skinPhotos/{id}` | Skin (planned) | never | N | G p | R1 | H+ |
 | `skinVault` | `users/{uid}/skinVault/{id}` | Skin (planned) | never | N | G p | R1 | S |
-| `pledges` | `users/{uid}/pledges/{id}` | Pledge (planned) | S | S | G | R1 | T |
+| `pledges` | `users/{uid}/pledges/{id}` | Pledge (planned) | never | N | G p | R1 | T |
+| `pledgeShares` | `users/{uid}/pledgeShares/{id}` | Pledge (planned) | S | S D | G p | R1 | T |
 | `alarms` | `users/{uid}/alarms/{id}` | Clock (planned) | S | S | G | R1 | — |
 | `focusSessions` | `users/{uid}/focusSessions/{id}` | Clock (planned) | S | S | G | R1 | P |
 | `dailyScores` | `users/{uid}/dailyScores/{id}` | Hub (planned) | S | S D | G | R1 | H |

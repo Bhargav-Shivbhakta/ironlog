@@ -108,3 +108,11 @@ test('an invitation reaches the other person, who says yes (or no) and either ca
   assert.equal((await bo.engine.supporting()).length, 1); await ann.engine.stopSupport(a.id); await ann.engine.load(); assert.equal(ann.engine.raw(a.id).supporter, undefined);
   await ann.engine.invite(a.id, 'bo', 'supporter'); assert.equal((await bo.engine.answer(a.id, 'ann', false)).error, undefined); await ann.engine.load(); assert.equal(ann.engine.raw(a.id).supporter, undefined);
 });
+test('events: pledge.failed (once, with the day it was lost), pledge.claimed and pledge.restDay', async () => {
+  const d = device(), e = d.engine, seen = []; for (const t of ['pledge.failed', 'pledge.claimed', 'pledge.restDay']) d.bus.on(t, (x) => seen.push([t, x.data]));
+  await e.load(); const a = await e.add(mk({ title: 'Walk', start: '2026-12-08', length: 14, misses: 1 }));
+  await e.load(); const f = seen.filter((x) => x[0] === 'pledge.failed'); assert.equal(f.length, 1); assert.equal(f[0][1].pledgeId, a.id); assert.equal(f[0][1].date, '2026-12-09');   // 1 miss allowed: lost on the 2nd missed day
+  await e.load(); assert.equal(seen.filter((x) => x[0] === 'pledge.failed').length, 1);     // not again
+  const b = await e.add(mk({ title: 'Stretch', start: '2026-12-13', length: 3, misses: 2 })); const r = await e.rest(b.id, '2026-12-13'); assert.ok(!r.error); assert.deepEqual(seen.filter((x) => x[0] === 'pledge.restDay').map((x) => x[1]), [{ pledgeId: b.id, date: '2026-12-13' }]);
+  const c = await e.add(mk({ title: 'Read', length: 1, start: '2026-12-14', misses: 0 })); await e.tick(c.id, '2026-12-14'); await e.claim(c.id); assert.deepEqual(seen.filter((x) => x[0] === 'pledge.claimed').map((x) => x[1]), [{ pledgeId: c.id, date: '2026-12-14' }]);
+});
