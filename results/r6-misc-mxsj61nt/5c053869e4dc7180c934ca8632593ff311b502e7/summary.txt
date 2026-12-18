@@ -1,0 +1,8 @@
+request: r6-misc-mxsj61nt by builder
+PASS 22s #1 npm i axe-core --no-save >/dev/null 2>&1; node features/schedule/a11y-check.js 'features/schedule/dev.html?widgets=schedule:L'
+PASS 56s #2 for i in 1 2 3; do node features/schedule/drag-check.js; done
+PASS 3s #3 node --test engines/schedule/test/*.test.js features/schedule/peek.test.js
+PASS 459s #4 node tools/test/training-taps.js tools/test/jobs/schedule-wide.json --page 'features/schedule/dev.html?widgets=schedule:W' --widths 820,1440
+FAIL 331s #5 node tools/test/training-taps.js tools/test/jobs/schedule-tall.json --page 'features/schedule/dev.html?widgets=schedule:T' --widths 820,1440
+    FAIL precision 820 | daily  0 taps | Tall: 1 See the whole day, its meter, tasks and chores | locator.waitFor: Timeout 2500ms exceeded.
+PASS 135s #6 node tools/test/training-taps.js tools/test/jobs/schedule-banner.json --page 'features/schedule/dev.html?widgets=schedule:L&banner=1' --widths 390,1440
