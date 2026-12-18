@@ -1,0 +1,4 @@
+request: pledge-fix4-mxsgnmdn by builder
+PASS 400s #1 node tools/test/ui-check.js features/pledge/app.html --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-app.json --no-toast
+PASS 45s #2 node tools/test/ui-check.js 'features/pledge/app.html?theme=dark' --looks precision --widths 390,1440 --jobs tools/test/jobs/pledge-app.json --no-toast
+PASS 2s #3 node --test engines/pledge/test/*.test.js features/pledge/*.test.js
