@@ -53,3 +53,15 @@ test('banner: the notification engine gets the coming blocks, the banner shows t
   const d = await S.bannerAct(b, 'done'); assert.equal(d.msg, 'Done'); assert.equal((await S.day('2026-12-14')).blocks.find((x) => x.id === b.ref.id).done, true); await d.undo();
   assert.equal(await S.banner(), null);                                                // answered once: gone
 });
+
+test('banner stays until it is dismissed or the block ends (no 90-minute limit)', async () => {
+  const sent = [], delivery = createDelivery([memoryChannel(sent)]); let now = Date.parse('2026-12-14T09:00:00Z');
+  const notify = createNotify({ now: () => now, tz: 'UTC', delivery });
+  const S = setup({ deps: { notify, tz: 'UTC' }, hhmm: '09:00' }); await S.useRoutine(); S.state.ms = now;
+  await S.noticeSync('2026-12-14'); now = Date.parse('2026-12-14T12:20:00Z'); S.state.hhmm = '12:20'; await notify.tick();
+  const b = await S.banner(); assert.ok(b, 'rings');
+  S.state.hhmm = '13:10'; assert.ok(await S.banner(), 'still there 50 minutes later, while the block runs');
+  const end = (await S.day('2026-12-14')).items.find((i) => i.id === b.ref.id).end;
+  S.state.hhmm = String(Math.floor(end / 60)).padStart(2, '0') + ':' + String(end % 60).padStart(2, '0'); assert.equal(await S.banner(), null, 'gone when the block ends');
+  S.state.hhmm = '12:30'; assert.ok(await S.banner(), 'back while it runs'); await S.bannerAct(b, 'dismiss'); assert.equal(await S.banner(), null, 'dismissed stays dismissed');
+});
