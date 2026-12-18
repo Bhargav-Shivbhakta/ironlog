@@ -74,7 +74,7 @@ test('share docs: one per shareable kind per person at edit, and the list equals
   const o = get().docs;
   assert.strictEqual(Object.keys(o).filter(p => /\/shares\//.test(p)).length, 2 * SHAREABLE.length);
   const rules = fs.readFileSync(path.join(__dirname, '..', '..', 'firestore.rules'), 'utf8');
-  const body = rules.slice(rules.indexOf('function shareableKind'), rules.indexOf('// Sign-in, device'));
+  const start = rules.indexOf('function shareableKind'), body = rules.slice(start, rules.indexOf('];', start));
   const inRules = [...body.matchAll(/'([A-Za-z]+)'/g)].map(m => m[1]).sort();
   assert.deepStrictEqual(inRules, SHAREABLE.slice().sort());
 });

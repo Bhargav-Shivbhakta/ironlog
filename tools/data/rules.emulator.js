@@ -1,7 +1,7 @@
 // Emulator tests for the DRAFT rules in tools/data/firestore.rules (docs/DATA-MODEL.md §3.5, revision 7; K-1).
 // Setup (once, outside the repo is fine):  npm i -D @firebase/rules-unit-testing firebase firebase-tools
-// Run from the repo root:
-//   npx firebase emulators:exec --only firestore --project demo-hub "node --test tools/data/rules.test.js"
+// EMULATOR-ONLY: not named *.test.js so a plain `node --test` skips it. Run from the repo root:
+//   npx firebase emulators:exec --only firestore --project demo-hub "node tools/data/rules.emulator.js"
 // "demo-" projects never touch a real Firebase project.
 // A, B = the two household members. X = a signed-in stranger who even claims the same householdId.
 'use strict';

@@ -83,7 +83,7 @@
 .xr.xr-on{display:flex!important}
 /* Scan, Receipt, assistant list, errors (added on top of the mockups) */
 .camera{display:grid;gap:8px}.camera video{width:100%;max-height:240px;border-radius:var(--radius-m,14px);background:#000;object-fit:cover}.camera video[hidden]{display:none}
-.errbox{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:var(--radius-m,14px);background:var(--color-surface-2,#f2f2f7);color:var(--color-ink)}.errbox b{display:block;overflow-wrap:anywhere}
+.errbox{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:var(--radius-m,14px);background:var(--color-fill);color:var(--color-ink)}.errbox b{display:block;overflow-wrap:anywhere}
 .busy{display:grid;place-items:center;gap:8px;padding:24px;text-align:center}.filebtn{cursor:pointer}
 .note.warn{color:var(--color-ink);font-weight:600}.sheet-body .note,.sheet-body .row-title,.sheet-body .row-sub,.sheet-body .t-callout{overflow-wrap:anywhere}
 /* app pages (laptop and #grocery-<name> routes): the sheet views drawn full height, one column */
