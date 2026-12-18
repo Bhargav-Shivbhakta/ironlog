@@ -1,0 +1,41 @@
+$ node tools/test/tmp-todo-verify.js 1440
+L text: To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week More Pay the water bill Do this first · Yesterday Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam 2 done today 13 open in all
+  picker elements: 0 engine people: {"partner":null}
+RESULT TODO-001 no picker, people from household PASS
+  rows: ["Pay the water bill Do this first · Yesterday","Call the dentist By 12:00 · Home","Reply to Sam about Saturday S From Sam","Pick up the dry cleaningErrands","Water the plantsDone at 4:28","Send the weekly reportDone at 4:28"]
+  no blocked tick visible on L; trying Upcoming tab
+RESULT TODO-026 blocked tasks marked, refuse with blocker named, order ERROR elementHandle.click: Timeout 30000ms exceeded.
+  sheet: Task Mark done Focus 25 min When Today Tomorrow Sun 13 Someday Steps Order Do this after… Call the dentist Pick up the dry cleaning Book flights for March Pack for the trip Return the library books Renew the parking permit Fix the squeaky hall door Plan the spring garden Send the weekly report Prepa
+  steps after add: ["Verifier step one"]
+  done steps: ["Verifier step one"]
+  steps after delete: []
+RESULT TODO-045 subtasks add/tick/delete PASS
+  toast: Focus 25 min: Pay the water bill
+  focus bar: 25:00 Focus · Pay the water bill
+  after pause: 24:59 Paused · Pay the water bill
+  after end: bar present? false toast: Focus ended after 1 min: Pay the water bill Undo
+RESULT TODO-049 focus 25 start/pause/end PASS
+  menu (right-click): Pay the water bill Today Tomorrow Pick a date… Snooze 1 hour Give to Sam Select… Can’t do it… Details… Delete
+  toast: Given to Sam: Pay the water bill Undo | row now: (none: .widget .wl[data-tid="tkmxshnr2u30ki"])
+  record: undefined
+  used Undo on toast
+  after take back: [] toast: Undone
+RESULT TODO-063 give to partner and take back PASS
+  visible toasts: ["Done: Call the dentist Undo"]
+RESULT TODO-102 toasts one at a time PASS
+JS errors (L page): []
+  today has future? false today has start-today? true | widget shows future? false widget shows today? false
+RESULT TODO-027 hidden before start date PASS
+  plan: [{"id":"task:a:due","kind":"due","date":"2026-12-14","time":"17:50","tz":"Europe/London","taskId":"a","ref":{"kind":"tasks","id":"a"},"priority":0},{"id":"task:a:overdue","kind":"overdue","date":"2026-12-14","time":"18:30","tz":"Europe/London","taskId":"a","ref":{"kind":"tasks","id":"a"},"priority":0},{"id":"digest:2026-12-15","kind":"digest","date":"2026-12-15","time":"07:30","tz":"Europe/London","taskId":null,"ref":null,"priority":1}]
+RESULT TODO-101 reminders due + overdue PASS
+  light: rgb(255, 255, 255) / rgb(23, 25, 29) | dark: rgb(23, 24, 26) / rgb(242, 242, 242)
+RESULT TODO-003 theme follows the Hub PASS
+  notes widget: Notes Packing Shopping Gift ideas Ideas Weekly reset Charger S Sunscreen Toiletries Razor Toothbrush Book A Clear ticked Make a task
+  notes engine keys: ["load","watch","state","settings","lastWhy","head","itemsOf","search","taskDocs","addItems","tick","untickAll","clearTicked","editItem","deleteItem","indent","outdent","moveItem","dropOn","assign","setSection","sortNow","jot","addToNote","newList","fromStarter","saveTemplate","templates","useTemplate","deleteTemplate","rename","setHtml","setColor","setPin","setDue","setRemind","setHide","setShopping","setAutoSort","setReset"]
+  delete control on widget? false
+  sheet: (none: .sheet)
+  no delete found
+RESULT TODO-093 notes delete + restore FAIL
+DONE
+
+
