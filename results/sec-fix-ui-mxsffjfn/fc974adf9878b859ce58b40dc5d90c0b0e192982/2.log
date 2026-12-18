@@ -1,0 +1,43 @@
+$ node tools/test/csp-check.js
+ ok  app/index.html: boots and draws the shell under its CSP
+ ok  app/index.html: no CSP violation
+ ok  app/index.html: no page error
+ ok  app/index.html: no font or CDN request to another site
+ ok  app/budget/index.html: boots and draws the shell under its CSP
+ ok  app/budget/index.html: no CSP violation
+ ok  app/budget/index.html: no page error
+ ok  app/budget/index.html: no font or CDN request to another site
+ ok  app/chores/index.html: boots and draws the shell under its CSP
+ ok  app/chores/index.html: no CSP violation
+ ok  app/chores/index.html: no page error
+ ok  app/chores/index.html: no font or CDN request to another site
+ ok  app/diet/index.html: boots and draws the shell under its CSP
+ ok  app/diet/index.html: no CSP violation
+ ok  app/diet/index.html: no page error
+ ok  app/diet/index.html: no font or CDN request to another site
+ ok  app/grocery/index.html: boots and draws the shell under its CSP
+ ok  app/grocery/index.html: no CSP violation
+ ok  app/grocery/index.html: no page error
+ ok  app/grocery/index.html: no font or CDN request to another site
+ ok  app/pledge/index.html: boots and draws the shell under its CSP
+ ok  app/pledge/index.html: no CSP violation
+ ok  app/pledge/index.html: no page error
+ ok  app/pledge/index.html: no font or CDN request to another site
+ ok  app/schedule/index.html: boots and draws the shell under its CSP
+ ok  app/schedule/index.html: no CSP violation
+ ok  app/schedule/index.html: no page error
+ ok  app/schedule/index.html: no font or CDN request to another site
+ ok  app/skin/index.html: boots and draws the shell under its CSP
+ ok  app/skin/index.html: no CSP violation
+ ok  app/skin/index.html: no page error
+ ok  app/skin/index.html: no font or CDN request to another site
+ ok  app/todo/index.html: boots and draws the shell under its CSP
+ ok  app/todo/index.html: no CSP violation
+ ok  app/todo/index.html: no page error
+ ok  app/todo/index.html: no font or CDN request to another site
+ ok  app/training/index.html: boots and draws the shell under its CSP
+ ok  app/training/index.html: no CSP violation
+ ok  app/training/index.html: no page error
+ ok  app/training/index.html: no font or CDN request to another site
+
+

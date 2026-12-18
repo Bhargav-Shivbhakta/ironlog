@@ -1,0 +1,6 @@
+request: sec-fix-ui-mxsffjfn by builder
+FAIL 7s #1 node tools/test/snapshot-privacy.js
+    FAIL an ordinary widget is kept (the snapshot works)
+PASS 7s #2 node tools/test/csp-check.js
+PASS 15s #3 node tools/release/build.js && node tools/test/csp-check.js dist && node tools/test/snapshot-privacy.js dist
+PASS 85s #4 node tools/test/journeys.js

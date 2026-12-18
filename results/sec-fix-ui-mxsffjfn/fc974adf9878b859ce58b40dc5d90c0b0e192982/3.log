@@ -1,0 +1,72 @@
+$ node tools/release/build.js && node tools/test/csp-check.js dist && node tools/test/snapshot-privacy.js dist
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| App | Widgets | View KB | Engine KB | CSS KB | Total KB | Over by |
+|---|---|--:|--:|--:|--:|--:|
+| training | training | 93.9 | 2.6 | 4.3 | 100.9 | 92.9 |
+| skin | skin | 75.0 | 0.4 | 4.3 | 79.7 | 71.7 |
+| diet (peek) | diet | 13.0 | 0.0 | 4.7 | 17.7 | 9.7 |
+| chores (peek) | chores | 7.9 | 0.0 | 2.8 | 10.7 | 2.7 |
+| water (peek) | water | 6.1 | 0.0 | 1.9 | 8.0 | - |
+| grocery (peek) | grocery, cook | 0.6 | 0.0 | 4.7 | 5.3 | - |
+| todo (peek) | todo, upnext | 1.1 | 0.0 | 3.7 | 4.8 | - |
+| schedule (peek) | schedule | 0.3 | 0.0 | 4.0 | 4.4 | - |
+| calendar (peek) | calendar | 0.3 | 0.0 | 4.0 | 4.3 | - |
+| notes (peek) | notes | 0.7 | 0.0 | 2.9 | 3.5 | - |
+| pledge (peek) | pledge | 0.4 | 0.0 | 2.9 | 3.3 | - |
+| budget (peek) | budget | 0.5 | 0.0 | 2.7 | 3.2 | - |
+4 of 12 apps are over the budget; 0 are over their recorded debt (the build fails for those).
+dist: 352 files, 4653 KB raw / 1775 KB gzip; version r69850659
+shell (a door's JS 21 files + kit CSS + Today CSS + icons; Today's code, 1 files, loads on the Today door): 309 KB raw / 83 KB gzip, 25 files + the page
+ ok  app/index.html: boots and draws the shell under its CSP
+ ok  app/index.html: no CSP violation
+ ok  app/index.html: no page error
+ ok  app/index.html: no font or CDN request to another site
+ ok  app/budget/index.html: boots and draws the shell under its CSP
+ ok  app/budget/index.html: no CSP violation
+ ok  app/budget/index.html: no page error
+ ok  app/budget/index.html: no font or CDN request to another site
+ ok  app/chores/index.html: boots and draws the shell under its CSP
+ ok  app/chores/index.html: no CSP violation
+ ok  app/chores/index.html: no page error
+ ok  app/chores/index.html: no font or CDN request to another site
+ ok  app/diet/index.html: boots and draws the shell under its CSP
+ ok  app/diet/index.html: no CSP violation
+ ok  app/diet/index.html: no page error
+ ok  app/diet/index.html: no font or CDN request to another site
+ ok  app/grocery/index.html: boots and draws the shell under its CSP
+ ok  app/grocery/index.html: no CSP violation
+ ok  app/grocery/index.html: no page error
+ ok  app/grocery/index.html: no font or CDN request to another site
+ ok  app/pledge/index.html: boots and draws the shell under its CSP
+ ok  app/pledge/index.html: no CSP violation
+ ok  app/pledge/index.html: no page error
+ ok  app/pledge/index.html: no font or CDN request to another site
+ ok  app/schedule/index.html: boots and draws the shell under its CSP
+ ok  app/schedule/index.html: no CSP violation
+ ok  app/schedule/index.html: no page error
+ ok  app/schedule/index.html: no font or CDN request to another site
+ ok  app/skin/index.html: boots and draws the shell under its CSP
+ ok  app/skin/index.html: no CSP violation
+ ok  app/skin/index.html: no page error
+ ok  app/skin/index.html: no font or CDN request to another site
+ ok  app/todo/index.html: boots and draws the shell under its CSP
+ ok  app/todo/index.html: no CSP violation
+ ok  app/todo/index.html: no page error
+ ok  app/todo/index.html: no font or CDN request to another site
+ ok  app/training/index.html: boots and draws the shell under its CSP
+ ok  app/training/index.html: no CSP violation
+ ok  app/training/index.html: no page error
+ ok  app/training/index.html: no font or CDN request to another site
+ ok  secrets written into 4 private widget bodies
+ ok  a snapshot was saved (39452 chars)
+ ok  no secret from a private widget is in the snapshot
+ ok  private widgets are marked in what was kept (or absent)
+ ok  an ordinary widget is kept (the snapshot works)
+ ok  a different account does not get the kept screen painted
+ ok  the other account's boot deleted the old snapshots (0 left, the new one at most)
+(node:4111) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
