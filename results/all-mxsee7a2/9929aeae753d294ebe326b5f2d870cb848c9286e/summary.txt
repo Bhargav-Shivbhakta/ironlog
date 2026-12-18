@@ -1,0 +1,48 @@
+request: all-mxsee7a2 by builder
+FAIL 74s #1 all node tests
+    not ok 1514 - the repo as it is passes
+    error: |-
+PASS 1s #2 functions tests
+FAIL 31s #3 firestore + storage rules (emulator)
+    not ok 16 - the owner reads, writes and deletes all five Diet documents
+    error: |-
+    not ok 17 - a partner with edit share on goals still cannot read prefs, habits, pin or menus (or the rest of goals other than the allowed ones)
+    error: |-
+    not ok 20 - grants: a viewer or editor grant on goals opens targets but none of the five Diet documents, for reading or writing
+    error: |-
+    not ok 37 - editor: writes with a history entry; without one, with a wrong kind or for an ungranted kind it is denied
+    error: |-
+    not ok 38 - coach: sets the plan (plan kinds) with a history entry; cannot write other kinds, even granted
+    error: |-
+    not ok 42 - lowering a grant takes effect at once; the editor is now read-only
+    error: |-
+    not ok 47 - household and grant together: the higher access wins, a lower grant never reduces household edit
+    error: |-
+    not ok 49 - grantee history entries: a lone entry or a viewer entry is denied; the owner reads and purges them
+    error: |-
+    not ok 53 - household: owner is null or a household person, present, and never changes
+    error: |-
+    not ok 54 - household: stamps, size and late create for keyed records
+    error: |-
+    not ok 55 - largest allowed household batch: 10 product pairs (stock change + pantry move); 11+ is split by the app
+    error: |-
+    not ok 1 - workouts
+    error: |-
+    not ok 2 - cardio
+    error: |-
+    not ok 3 - checkins
+    error: |-
+    not ok 4 - water
+    error: |-
+    not ok 5 - trainingPlan
+    error: |-
+    not ok 6 - body
+    error: |-
+    not ok 7 - waterPlan
+    error: |-
+    not ok 8 - foods
+    error: |-
+    not ok 9 - recipes
+    error: |-
+PASS 2s #4 release build + budget
+PASS 82s #5 journeys
