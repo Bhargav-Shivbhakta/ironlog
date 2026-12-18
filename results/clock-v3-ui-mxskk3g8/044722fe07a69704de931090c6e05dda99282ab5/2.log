@@ -1,0 +1,94 @@
+$ node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-l.json
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(3/9) js:PASS
+  FAIL jobs: Focus: pause, +1 min, skip to break, end (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Stopwatch: tab, Start, Lap, Stop, Reset (L): weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Remove a city and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 9 jobs
+RESULT: FAIL (18 failing checks, 0 warnings)
+
+

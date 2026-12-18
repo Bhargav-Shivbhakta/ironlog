@@ -1,0 +1,58 @@
+$ node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:S' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-s.json
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a jobs:FAIL(1/4) js:PASS
+  FAIL jobs: Pause and resume focus (S): daily job needs 3 taps (max 2) [real taps 3, declared 3]
+  taps: real max daily 3 (limit 2), weekly 0 (limit 3), 4 jobs
+RESULT: FAIL (18 failing checks, 0 warnings)
+
+

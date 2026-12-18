@@ -1,0 +1,58 @@
+$ node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-sheets.json
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(1/7) js:PASS
+  FAIL jobs: World map: open from World time, tap to place a pin, add the city: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 7 jobs
+RESULT: FAIL (18 failing checks, 0 warnings)
+
+
