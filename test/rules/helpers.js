@@ -10,7 +10,11 @@ require('firebase/compat/firestore');
 const TS = () => firebase.firestore.FieldValue.serverTimestamp();
 const H = 'households/h1';
 let env, seq = 0;
-const as = uid => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
+// Paid plans (firestore.rules paidWriteOk, review M5): every test person carries all three bundles in the `ent` claim unless a test passes its own
+// claims (entitlements.test.js covers free and lapsed). A: entitlements/A and households/h1.ent are seeded with all three, so partner, grantee and household writes pass.
+const FAR = Math.floor(Date.now() / 1000) + 30 * 86400;
+const PAID = { ent: { b: FAR, d: FAR, h: FAR } };
+const as = (uid, claims) => (uid ? env.authenticatedContext(uid, claims || PAID) : env.unauthenticatedContext()).firestore();
 const stamp = (uid, extra) => Object.assign({ createdBy: uid, createdAt: TS(), updatedBy: uid, updatedAt: TS() }, extra);
 const upd = (uid, extra) => Object.assign({ updatedBy: uid, updatedAt: TS() }, extra);
 
@@ -45,7 +49,8 @@ beforeEach(async () => {
     const db = ctx.firestore(), t = new Date();
     const by = u => ({ createdBy: u, createdAt: t, updatedBy: u, updatedAt: t });
     const share = (lvl) => Object.assign({ owner: 'A', level: lvl }, by('A'));
-    await db.doc(H).set({ name: 'Home' });
+    await db.doc(H).set({ name: 'Home', ent: { b: FAR, d: FAR, h: FAR } });
+    await db.doc('entitlements/A').set({ effective: { b: FAR, d: FAR, h: FAR } });
     await db.doc(H + '/members/A').set({ uid: 'A' });
     await db.doc(H + '/members/B').set({ uid: 'B' });
     await db.doc(H + '/people/p3').set({ name: 'Third person' });
@@ -82,4 +87,4 @@ beforeEach(async () => {
   });
 });
 }
-module.exports = { useRules, as, stamp, upd, partnerWrite, H, TS, ts, firebase, getEnv };
+module.exports = { useRules, as, FAR, PAID, stamp, upd, partnerWrite, H, TS, ts, firebase, getEnv };

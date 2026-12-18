@@ -4,6 +4,6 @@
 const SHAREABLE = ['workouts', 'cardio', 'checkins', 'water', 'diary', 'goals', 'recipes', 'meals',
   'trainingPlan', 'body', 'waterPlan', 'skinPlan', 'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking',
   'skinReviews', 'routines', 'blockDone', 'scheduleCategories', 'events', 'focusSessions', 'alarms', 'tasks',
-  'taskLists', 'notes', 'lists', 'listItems', 'pledges', 'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
+  'taskLists', 'notes', 'lists', 'listItems', 'pledgeShares', 'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
   'accounts', 'investments', 'incomeSources', 'taxReturns', 'dailyScores'];
 module.exports = { SHAREABLE };

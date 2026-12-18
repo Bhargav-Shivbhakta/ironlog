@@ -3,6 +3,7 @@
 const srv = require('../../../tools/test/srv'); const fs = require('fs');
 const run = async (rate, many) => {
   const { b, p } = await srv({ page: `features/notes/dev.html?widgets=notes:L&many=${many}`, viewport: { width: 390, height: 844 }, touch: true, wait: 0 });
+  if (process.env.NOPAUSE) await p.evaluate(() => { globalThis.__nopause = true; });
   const c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate });
   const seen = []; p.on('response', (r) => { const u = r.url(); if (/\/(features\/notes|engines\/notes)\/.*\.js/.test(u)) seen.push([u, Date.now()]); });
   await p.evaluate(() => { window.__lt = []; try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__lt.push(Math.round(e.duration)))).observe({ type: 'longtask', buffered: true }); } catch (e) { /* no longtask */ } });
