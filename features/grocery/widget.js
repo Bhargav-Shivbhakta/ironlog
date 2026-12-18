@@ -6,6 +6,7 @@ import { cookBody } from './cook-views.js';
 import { fit } from './fit.js';
 import { setCurrency } from './html.js';
 import { savePeek } from './peek.js';
+import { viewOf } from './pages.js';
 
 // deps: {model, cook (createCook), registry, today, uid?, router?, ...}
 export function installGrocery(opts) {
@@ -21,8 +22,11 @@ export function installGrocery(opts) {
   const first = (e) => { const t = e.target.closest && e.target.closest('[data-act^="g."],[data-act^="c."]'); if (!t || ctl) return;
     e.stopPropagation(); e.preventDefault(); wake().then(() => setTimeout(() => t.click(), 0)); };
   document.addEventListener('click', first, true);
-  if (typeof requestIdleCallback === 'function') requestIdleCallback(() => wake().catch(() => {}), { timeout: 4000 });
+  // the controller loads once the first screen is drawn and the shell is quiet (not while the apps wake up together)
+  if (typeof setTimeout === 'function') setTimeout(() => { if (typeof requestIdleCallback === 'function') requestIdleCallback(() => wake().catch(() => {}), { timeout: 4000 }); else wake().catch(() => {}); }, 3000);
   const call = (k) => async (...a) => { const c = await wake(); return c[k](...a); };
-  return { refresh: async () => { const c = await wake(); return c.refresh(); }, show: call('show'), open: call('show'), route: call('route'), todayLine: () => todayLine(m.D),
+  return { refresh: async () => { if (ctl) return (await ctl).refresh(); loaded = false; await ensure();   // not loaded yet: redraw the bodies here, the sheets are not needed
+      for (const el of document.querySelectorAll('.widget[data-type="grocery"],.widget[data-type="cook"]')) { const size = el.dataset.size, body = el.querySelector('.widget-body'); if (!body) continue; if (el.dataset.type === 'grocery') body.innerHTML = keep('grocery', size, groceryBody(m.D, size, m.ui)); else if (C && C.people.some((p) => p.has)) body.innerHTML = keep('cook', size, cookBody(C, size)); }
+      fit(); }, show: call('show'), open: call('show'), route: async (r) => { if (viewOf(r && r.name) || ctl) { const c = await wake(); return c.route(r); } },   // any other route needs nothing loaded todayLine: () => todayLine(m.D),
     get acts() { return []; }, dispose() { off = true; document.removeEventListener('click', first, true); if (ctl) ctl.then((c) => c.dispose()); void off; } };
 }
