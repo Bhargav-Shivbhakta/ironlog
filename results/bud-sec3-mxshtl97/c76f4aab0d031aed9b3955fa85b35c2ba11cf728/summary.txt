@@ -1,0 +1,8 @@
+request: bud-sec3-mxshtl97 by builder
+PASS 28s #1 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=charts' --widths 390,1440 --larger --no-toast
+PASS 29s #2 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=shared' --widths 390,1440 --larger --no-toast
+PASS 27s #3 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=receipts' --widths 390,1440 --larger --no-toast
+PASS 27s #4 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=bank' --widths 390,1440 --larger --no-toast
+PASS 27s #5 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=ai' --widths 390,1440 --larger --no-toast
+PASS 27s #6 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&theme=dark&sec=overview' --widths 390,1440 --larger --no-toast
+PASS 27s #7 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&theme=dark&sec=debt' --widths 390,1440 --larger --no-toast

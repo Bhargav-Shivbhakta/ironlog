@@ -1,0 +1,32 @@
+$ node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=ai' --widths 390,1440 --larger --no-toast
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>246
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>246
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.qcat|Außergewöhnliche Belastungen und Versicherungen] 419>273
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>349
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>349
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>242
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>242
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.qcat|Außergewöhnliche Belastungen und Versicherungen] 419>273
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>345
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>345
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: clipped Budget widget, large 358>358
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>244
+daylight 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>244
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.qcat|Außergewöhnliche Belastungen und Versicherungen] 419>273
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>347
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>347
+RESULT: PASS (12 warnings)
+
+
