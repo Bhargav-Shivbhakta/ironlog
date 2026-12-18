@@ -6,9 +6,10 @@
 // Status: built, not tested live. Needs the Cloud Tasks queue functions deployed (index.js) and FCM switched on (push/fcm.js).
 const { sha256 } = require('../lib/crypto');
 const store = require('../lib/store');
-const { deliver } = require('./send');
+const { deliver } = require('./send'); const sharePaused = require('../lib/sharepaused');
 const quiet = require('./quiet'); const { localDay, localHm, wallToUtc, okTz } = require('./tz');
 
+const MAX_PENDING = 250;   // pending reminders per person (review M2: each one is a queued task and a push per device)
 const DAY = 86400e3; const MAX_AHEAD = 30 * DAY; const WAKE_AT = 29 * DAY; const SHARDS = (ctx) => Number(ctx.secret('REMINDER_SHARDS')) || 1;
 const toMs = (v) => (v && typeof v.toMillis === 'function' ? v.toMillis() : typeof v === 'number' ? v : v ? Date.parse(v) : 0);
 const shardOf = (ctx, uid) => parseInt(sha256(uid).slice(0, 8), 16) % SHARDS(ctx);
@@ -16,8 +17,16 @@ const taskName = (uid, id, fireAt, tag = '') => sha256(`${uid}|${id}|${fireAt}|$
 
 async function enqueue(ctx, t) { try { await ctx.tasks.enqueue(t); return true; } catch (e) { if (e && (e.code === 6 || /ALREADY_EXISTS/.test(String(e.message)))) return false; throw e; } }
 
-async function onReminderWritten(ctx, { uid, id, after }) {
+// Repeat reminders are a Day-bundle feature (ENTITLEMENTS §5.2); read from entitlements/{uid}, never the claim or the record.
+async function dayActive(ctx, uid) { const e = await store.get(ctx.db, `entitlements/${uid}`); return !!(e && e.effective && e.effective.d * 1000 > ctx.now()); }
+async function onReminderWritten(ctx, { uid, id, after, before }) {
   if (!after || after.state !== 'pending' || !toMs(after.fireAt)) return { outcome: 'none' }; // deleting or cancelling needs no call: the queued task finds a mismatch
+  // The client writes reminders (rules: never-shareable kind), so the server decides what it queues (review M2): repeats need Day; a NEW pending reminder past the cap is not queued.
+  if (after.repeat && after.repeat.freq && !(await dayActive(ctx, uid))) { ctx.log.info('refused', { fn: 'onReminderWritten', uid, reason: 'plan', outcome: 'refused' }); return { outcome: 'refused', reason: 'plan' }; }
+  if (!before || before.state !== 'pending') {
+    const n = (await ctx.db.collection(`users/${uid}/reminders`).where('state', '==', 'pending').limit(MAX_PENDING + 1).get()).size;
+    if (n > MAX_PENDING) { ctx.log.info('refused', { fn: 'onReminderWritten', uid, reason: 'limit', outcome: 'refused' }); return { outcome: 'refused', reason: 'limit' }; }
+  }
   const fireAt = toMs(after.fireAt); const now = ctx.now(); const far = fireAt - now > MAX_AHEAD;
   const atMs = far ? now + WAKE_AT : Math.max(fireAt, now);
   const queued = await enqueue(ctx, { queue: `reminders-${String(shardOf(ctx, uid)).padStart(2, '0')}`, name: taskName(uid, id, fireAt, far ? 'wake' : ''), atMs, data: { uid, id, fireAt, wake: far } });
@@ -45,7 +54,7 @@ async function sendReminder(ctx, { uid, id, fireAt, wake }) {
   const ref = ctx.db.doc(`users/${uid}/reminders/${id}`); const r = await store.get(ctx.db, `users/${uid}/reminders/${id}`);
   if (!r || r.state !== 'pending' || toMs(r.fireAt) !== fireAt) return { outcome: 'stale' }; // moved, cancelled, done or deleted since the task was made
   const now = ctx.now();
-  if (wake || fireAt - now > MAX_AHEAD) { await onReminderWritten(ctx, { uid, id, after: r }); return { outcome: 'requeued' }; }
+  if (wake || fireAt - now > MAX_AHEAD) { await onReminderWritten(ctx, { uid, id, after: r, before: r }); return { outcome: 'requeued' }; }
   const settings = (await store.get(ctx.db, `users/${uid}/settings/notify`)) || {}; const tz = r.tz || settings.tz;
   if (!r.urgent && quiet.inQuiet(now, settings.quiet, tz)) { const end = quiet.quietEnd(now, settings.quiet, tz); await enqueue(ctx, { queue: `reminders-${String(shardOf(ctx, uid)).padStart(2, '0')}`, name: taskName(uid, id, fireAt, `q${end}`), atMs: end, data: { uid, id, fireAt } }); ctx.log.info('deferred', { fn: 'sendReminder', uid, reason: 'quiet', outcome: 'deferred' }); return { outcome: 'deferred', until: end }; }
   const snap = await ctx.db.collection(`users/${uid}/pushSubscriptions`).get(); const subs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -72,10 +81,12 @@ async function sendReminder(ctx, { uid, id, fireAt, wake }) {
 // "Served to you", hand-overs, proposals: a generic push, no content.
 async function onInboxCreated(ctx, { uid, id, data }) {
   if (!data || data.status !== 'new') return { outcome: 'none' };
+  // A hand-over or note about a task on a list whose sharing the owner paused tells the recipient nothing (To-Do sharePaused; the owner always hears).
+  if (data.listId && !(await sharePaused.mayTell(ctx, { owner: data.owner || data.from, recipient: uid, listId: data.listId, circleId: data.circleId }))) return { outcome: 'paused' };
   const subs = (await ctx.db.collection(`users/${uid}/pushSubscriptions`).get()).docs.map((d) => ({ id: d.id, ...d.data() }));
   const settings = (await store.get(ctx.db, `users/${uid}/settings/notify`)) || {}; if (quiet.inQuiet(ctx.now(), settings.quiet, settings.tz)) return { outcome: 'quiet' };
   let n = 0; for (const s of doorTokens(subs, 'today').slice(0, 5)) { const res = await deliver(ctx, s, { title: 'Home Hub', body: 'You have something new', route: 'inbox', door: 'today', rid: id }); if (res.ok) n++; else if (res.drop) await ctx.db.doc(`users/${uid}/pushSubscriptions/${s.id}`).delete(); }
   return { outcome: 'sent', delivered: n };
 }
 
-module.exports = { onReminderWritten, sendReminder, onInboxCreated, nextFire, taskName, doorTokens, actionsOf, snoozeOf };
+module.exports = { MAX_PENDING, onReminderWritten, sendReminder, onInboxCreated, nextFire, taskName, doorTokens, actionsOf, snoozeOf };
