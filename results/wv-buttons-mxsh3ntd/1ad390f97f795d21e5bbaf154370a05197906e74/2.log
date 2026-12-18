@@ -1,0 +1,16 @@
+$ WIDTHS=390,1440 THEME=light node tools/test/buttons.js 'features/water/dev.html?widgets=water:L'
+buttons.js: 240 control-state measurements (162 labels, 144 icons) over features/water/dev.html?widgets=water:L · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/water/dev.html?widgets=water:L 390 precision light  rest 0s 0
+features/water/dev.html?widgets=water:L 390 almanac light  rest 3s 40
+features/water/dev.html?widgets=water:L 390 daylight light  rest 3s 80
+features/water/dev.html?widgets=water:L 1440 precision light  rest 3s 120
+features/water/dev.html?widgets=water:L 1440 almanac light  rest 4s 160
+features/water/dev.html?widgets=water:L 1440 daylight light  rest 3s 200
+
+
