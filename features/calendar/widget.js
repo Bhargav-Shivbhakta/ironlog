@@ -1,5 +1,6 @@
 // The Calendar widget on Today: registers it in core/widgets, draws S / M / L / Wide / Tall, opens the menus and sheets, and routes every control
 // (data-act="cal.<name>|<arg>"; the frame owns w.move and w.size). Every change goes through the engine, which hands back an Undo; this file shows the toast.
+import { PEEK_KEY } from './peek.js';
 import { openSheet } from '../../core/ui/sheet.js';
 import { toast } from '../../core/ui/toast.js';
 import { overlayRoot } from '../../core/ui/root.js';
@@ -36,7 +37,10 @@ export function installCalendar(deps) {
   ctx.V = () => V; ctx.build = build;
 
   const meta = (v) => { const n = v.day(v.today).filter((i) => i.t != null && !v.past(i)).length; return n ? t('{n} left', { n }) : ''; };
-  registry.register({ type: 'calendar', app: 'calendar', title: t('Calendar'), icon: 'calendar-days', async load(size) { const v = await build(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); return { body: CAL[size](v), tools: toolsFor(v, size), meta: meta(v) }; } });
+  registry.register({ type: 'calendar', app: 'calendar', title: t('Calendar'), icon: 'calendar-days', async load(size) { const v = await build(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); const out = { body: CAL[size](v), tools: toolsFor(v, size), meta: meta(v) }; remember(size, out, engine.ctx().today); return out; } });
+  // the peek (peek.js) draws the first screen from this copy next time, before the engine loads
+  let snap = null;
+  const remember = (size, out, day) => { snap = snap && snap.date === day ? snap : { date: day, sizes: {} }; snap.sizes[size] = out; engine.kvSet(PEEK_KEY, snap); };
 
   async function refresh(o = {}) {
     const my = ++seq; await ensure(); const v = await build(); if (my !== seq) return;

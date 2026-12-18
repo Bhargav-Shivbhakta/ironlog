@@ -45,8 +45,8 @@ export function createAiClient({ call, enabled = () => true, opts = {} } = {}) {
       const r = await ask(call, 'adapters.ai.eventFromText', { text: t, today, tz }, opts); if (!r.ok) return { ...r, fallback: FALLBACKS.ai }; const ev = events(r, today); return ev.length ? { ok: true, events: ev, review: true } : { ...fail('bad-response', FALLBACKS.ai) };
     },
     async parseRepeat(text) {
-      const g = gate(enabled, FALLBACKS.ai); if (g) return g; const r = await ask(call, 'adapters.ai.parseRepeat', { text: strip(text).slice(0, 200) }, opts); if (!r.ok) return { ...r, fallback: FALLBACKS.ai };
-      const d = r.data || {}; if (!['daily', 'weekdays', 'weekly', 'monthly', 'yearly'].includes(d.freq)) return fail('bad-response', FALLBACKS.ai);
+      const g = gate(enabled, FALLBACKS.ai); if (g) return g; const r = await ask(call, 'adapters.ai.parseRepeat', { text: strip(text).slice(0, 200), shape: 'calendar' }, opts); if (!r.ok) return { ...r, fallback: FALLBACKS.ai };
+      const d = r.data || {}; if (d.none === true) return { ok: true, none: true }; if (!['daily', 'weekdays', 'weekly', 'monthly', 'yearly'].includes(d.freq)) return fail('bad-response', FALLBACKS.ai);
       return { ok: true, rule: { freq: d.freq, every: Math.max(1, Math.min(52, Math.floor(+d.every) || 1)), ...(Array.isArray(d.days) ? { days: d.days.filter((x) => x >= 0 && x <= 6) } : {}) } };
     },
     async week(summary) { const g = gate(enabled, FALLBACKS.ai); if (g) return g; const r = await ask(call, 'adapters.ai.weekSummary', { days: summary }, opts); if (!r.ok) return { ...r, fallback: FALLBACKS.ai }; const t = strip(r.data && r.data.text).slice(0, 600); return t ? { ok: true, text: t } : fail('bad-response', FALLBACKS.ai); },

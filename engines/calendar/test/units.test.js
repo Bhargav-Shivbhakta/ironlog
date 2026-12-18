@@ -166,3 +166,10 @@ test('server calls: every failure has a plain message; no call when off or offli
   ok(A.mapLink('Park Place').includes('Park%20Place')); eq(A.mapLink(' '), null);
 });
 test('strings: every word comes from one place; unknown keys show themselves; slots fill', () => { eq(t('who.partner', { name: 'Sam' }), 'Sam'); eq(t('nope'), 'nope'); eq(t('more', { n: 3 }), '3 more'); ok(Object.keys(STRINGS).length > 150); void addDays; });
+test('parseRepeat asks for the calendar shape and understands {freq,every,days} and "no repeat"', async () => {
+  const seen = []; const mk = (data) => A.createAiClient({ call: async (name, p) => { seen.push([name, p]); return data; } });
+  const a = await mk({ freq: 'weekly', every: 2, days: [1, 3] }).parseRepeat('every other Tuesday and Thursday');
+  eq(seen[0][0], 'adapters.ai.parseRepeat'); eq(seen[0][1].shape, 'calendar'); ok(a.ok); eq(a.rule.freq, 'weekly'); eq(a.rule.every, 2);
+  const n = await mk({ none: true }).parseRepeat('just once'); eq(n.ok, true); eq(n.none, true);
+  eq((await mk({ freq: 'sometimes' }).parseRepeat('x')).ok, false);
+});

@@ -1,0 +1,31 @@
+[
+ {
+  "name": "Banner: answer the reminder with Done (1 tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "expect": ".banner"
+   },
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.bn.done\"]"
+   },
+   {
+    "expect": "Done"
+   }
+  ]
+ },
+ {
+  "name": "Banner: snooze the reminder (1 tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.bn.snooze\"]"
+   },
+   {
+    "expect": "10 minutes"
+   }
+  ]
+ }
+]

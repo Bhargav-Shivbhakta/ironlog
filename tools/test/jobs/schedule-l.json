@@ -509,5 +509,145 @@
     "expect": "Saved schedule.ics"
    }
   ]
+ },
+ {
+  "name": "L: 29 Focus on a block (open the block, Focus)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act^=\"s.b.open\"]:has-text(\"Study session\")"
+   },
+   {
+    "click": ".sheet [data-act^=\"s.b.focus\"]"
+   },
+   {
+    "expect": ".fpill"
+   }
+  ]
+ },
+ {
+  "name": "L: 30 Pause the focus session (block, Focus, Pause)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act^=\"s.b.open\"]:has-text(\"Study session\")"
+   },
+   {
+    "click": ".sheet [data-act^=\"s.b.focus\"]"
+   },
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.f.pause\"]"
+   },
+   {
+    "expect": "[data-act=\"s.f.pause\"][aria-label=\"Resume focus\"]"
+   }
+  ]
+ },
+ {
+  "name": "L: 31 Go to any day (menu, Go to a day, Next day)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.gt.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"s.gt.step|1\"]"
+   },
+   {
+    "expect": "Tuesday 15 December"
+   }
+  ]
+ },
+ {
+  "name": "L: 32 Go to any day, then tick a block there (menu, day, tick)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.gt.open\"]"
+   },
+   {
+    "type": [
+     "#gt-d",
+     "01182027"
+    ]
+   },
+   {
+    "click": ".sheet .gt-list [data-act^=\"s.b.tick\"] >> nth=0"
+   },
+   {
+    "expect": "done"
+   }
+  ]
+ },
+ {
+  "name": "L: 33 Add my own category (menu, Categories, Edit, New, name, Save)",
+  "taps": 5,
+  "daily": false,
+  "once": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.cat.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"s.ce.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"s.ce.new\"]"
+   },
+   {
+    "type": [
+     "#ce-n",
+     "Reading"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"s.ce.save\"]"
+   },
+   {
+    "expect": "Reading added"
+   }
+  ]
+ },
+ {
+  "name": "L: 34 Put a link on a routine block (menu, Routine, block, type, Save)",
+  "taps": 4,
+  "daily": false,
+  "once": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.rt.open\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"s.rt.edit|\"] >> nth=0"
+   },
+   {
+    "type": [
+     "#rt-u",
+     "meet.example.com/room"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"s.rt.save\"]"
+   },
+   {
+    "expect": "saved"
+   }
+  ]
  }
 ]

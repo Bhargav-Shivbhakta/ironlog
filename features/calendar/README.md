@@ -48,7 +48,7 @@ All calls go through one injected `call(name, payload)`. Client: 12 s timeout, 1
 | `calendar.feedlink` | `{action:'create', scope:{calendars, detail:'busy'|'full', past}}` / `{action:'revoke'}` / `{action:'status'}` | `{url, active}`; revoke makes the old link stop; the link is private and unguessable |
 | `calendar.booking.publish` / `unpublish` / `requests` / `decide` | config / `{}` / `{}` / `{id, accept}` | `{url}` (https) / `{ok}` / `{requests:[{id,name,email,date,time}]}` / `{ok}` |
 | `adapters.ai.eventFromImage` | `{image: base64, mime, today, tz}` (consent asked every time, 5 MB max) | `{events:[{title,date,time,minutes,place,confidence}]}` (nothing is saved without the person checking) |
-| `adapters.ai.eventFromText` / `parseRepeat` / `weekSummary` | `{text,today,tz}` / `{text}` / `{days}` | `{events}` / `{freq,every,days}` / `{text}` |
+| `adapters.ai.eventFromText` / `parseRepeat` / `weekSummary` | `{text,today,tz}` / `{text, shape:'calendar'}` / `{days}` | `{events}` / `{freq,every,days}` or `{none:true}` / `{text}` |
 | `adapters.maps.route` | `{from, to, mode, depart}` | `{minutes, distance}` |
 | `adapters.weather.day` | `{place, lat?, lon?}` (rounded) | `{summary, high, low, rain}`; only for outdoor events |
 | `push.status` / `subscribe` / `schedule` / `cancel` | `{}` / `{endpoint, keys}` / `{reminders:[{id, at, title, body, ref}]}` / `{ids}` | `{enabled, vapidPublicKey}` / `{ok}`; the lock-screen text has no title unless the person turned it on |
@@ -108,3 +108,9 @@ Real-account sync, real phone push, the 40-screenshot picture test, speed on a r
 
 ## Kit changes needed
 None. (`[hidden]{display:none!important}` is repeated in `calendar.css` because the kit does not hold it for widgets.)
+
+## Peek (first paint)
+`peek.js` (imports nothing) draws the first screen from a copy `widget.js` keeps in kv (`cal.peek.v1`, today only); with no copy it shows a short placeholder until the full app loads. Not yet in the budget number: the shell owner must wire `peek` from `features/calendar/peek.js` into `lazy.js` `peeks`. Test: `features/calendar/peek.test.js`.
+
+## Also fixed
+`partnerId` and `people` accept a plain value or nothing (test in `engines/calendar/test/engine.test.js`). `parseRepeat` sends `shape:'calendar'` and understands `{none:true}` (test in `units.test.js`).

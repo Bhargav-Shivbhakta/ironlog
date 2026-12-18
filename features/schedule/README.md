@@ -9,7 +9,7 @@ Controls use `data-act="s.<name>|<arg>"`. Run: `node features/schedule/drag-chec
 ### 1 Nothing lost
 - [~] Every SCH id has a home: ported or listed under "Not ported (P-1)" below; not yet verified by a fresh verifier.
 - [x] Golden tests vs live code, 3 zones (~102,000 comparisons; engines/schedule/test/golden-*.test.js); 3 deliberate breaks failed, restored.
-- [~] Control parity with the mockup: every mockup action (b.tick/open/link, v, v.day, wk.day, week.open/mode, ft.open/fit, srch.open, cat.open/tog/only/all, past.tog, add.*, ev.*, day.open, menu more) exists in widget.js. Mockup focus pill and task Focus buttons (f.pause, f.end, t.focus) are NOT wired (needs the Clock hook). Not diffed by a second person.
+- [~] Control parity with the mockup: every mockup action (b.tick/open/link, v, v.day, wk.day, week.open/mode, ft.open/fit, srch.open, cat.open/tog/only/all, past.tog, add.*, ev.*, day.open, menu more) exists in widget.js. Focus pill and task Focus buttons (f.pause, f.end, t.focus, b.focus) are now wired through the Clock port `deps.clock`; also new: gt.* (any day), ce.* (category editor), bn.* (banner). Not diffed by a second person.
 ### 2 Does the whole job
 - [x] Core jobs with real clicks: `tools/test/jobs/schedule-{s,m,l,wide,tall}.json`: S 8/8, M 10/10, L 84/84 (390/820/1440), Wide 7/7, Tall 5/5; daily max 2 taps, weekly max 3 (routine edits marked once).
 - [~] Must/Should of schedule-ten: built: timeline drag/resize, overlap warning, links ticking via bus, replan (tap + Undo), plain-language add with travel, reviews, find a time for both, busy-only sharing, routines (templates, copy, suggestions, alternate weeks, timetable paste), backup/ics. Not built: see "Not done".
@@ -41,9 +41,19 @@ Controls use `data-act="s.<name>|<arg>"`. Run: `node features/schedule/drag-chec
 - Panel collapse memory (SCH-024); focus session engine (Clock owns); notification loop (replaced by reminder plan, no alarm).
 - Owners' Saturday swap -> alternate weeks on any day; seeded routines -> starter templates.
 
+## Added in this round (all with tests)
+- Focus pill and Focus buttons on blocks and tasks, through the Clock port: `deps.clock = {focus(), leftSec()?, startFocus(o), pauseFocus(), resumeFocus(), endFocus()}`. Without a Clock the buttons say so plainly. New bus event `focus.requested`.
+- Go to a day: More menu, any date, step by day, ticking works on that day; more than 2 years away gives a plain message.
+- Category editor: add, rename, recolour, own words, reset or remove; limits 12 own, 30 characters, 30 words; every change has one Undo.
+- Link on a routine block: https only (`javascript:` and bare words refused); "Open link" on the block sheet.
+- Notification banner through `deps.notify` (a `createNotify` instance): Schedule submits its reminder plan; banner has Done / 10 min / dismiss. Dev: `?banner=1`.
+- No `toISOString` left in engines/schedule (uses `engines/time`). Day reads are windowed (REPORT §4): `day(today)` 86 to 61 phone ms, 926 to 13 rows read. `eventsAll()` stays for search, export and suggest (913 rows by design).
+- Peek (peek-brief): `peek.js` (imports nothing, about 0.5 KB gz) draws the first screen from a copy that `widget.js` keeps in kv (`sch.peek.v1`, today only); no copy yet shows a short placeholder until the full app loads on idle. NOT yet in the budget number: `features/integration/lazy.js` (the `peeks` map and the loader the budget tool counts) is outside this task; the shell owner must wire `peek` from `features/schedule/peek.js`. Test: `features/schedule/peek.test.js`.
+- Tests: engines/schedule 81/81 (5 new in `extras.test.js`). Jobs: `schedule-l.json` jobs 29-34 and `schedule-banner.json`.
+
 ## Not done
-- Focus pill / task Focus buttons; pick any date (only the next 7 days); category editor (only show/hide); URL link on a block; notification banner; Insights "stats" are basic.
-- Needs outside service (built client-side, toggle off): Mapbox travel (`mapsRoute`), AI replan/week plan, photo timetable. Needs native/server: push reminders, OS widgets/Live Activity, Google/Outlook calendars, .ics feed URL, nightly backup.
+- Insights "stats" are basic. Any other checks not run are ticked [ ] above.
+- Needs outside service (built client-side, toggle off): Mapbox travel (`mapsRoute`), AI replan/week plan, photo timetable. Needs native/server: push reminders and OS-level banners, OS widgets/Live Activity, Google/Outlook calendars, .ics feed URL, nightly backup, a real Clock app for focus (here a pretend one in dev).
 
 ## Questions
-Data: allow `moveTo,moveStart,moveEnd,moves,skipped` on `blockDone`; `busySlots` shape. Core: add `day.shapeChanged`, `block.missed` to the bus catalogue. Server: `mapsGeocode` callable, `schedule.readTimetable` AI task. Other apps: implement `forBlock/tick`, `tasks.unplaced/fit`.
+Data: allow `moveTo,moveStart,moveEnd,moves,skipped` on `blockDone`; `busySlots` shape. Core: add `day.shapeChanged`, `block.missed` to the bus catalogue. Server: `mapsGeocode` callable, `schedule.readTimetable` AI task. Other apps: implement `forBlock/tick`, `tasks.unplaced/fit`; Clock app to provide the `deps.clock` port. Core: add `focus.requested` to the bus catalogue. Open: should the banner stay 90 minutes, or until dismissed?

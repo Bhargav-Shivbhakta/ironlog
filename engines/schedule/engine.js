@@ -3,13 +3,14 @@
 // expanded), and the sources other apps show in the day (workout, trip, bills, chores, timed tasks, external calendars).
 // Dates are 'YYYY-MM-DD' from `today()`; `hhmm()` is the wall clock. Minutes are minutes since midnight of the routine day (an overnight block ends after 1440).
 import { addDays, weekday } from '../time/civil.js';
-import { toMin, hm, routineNow, span } from './clock.js';
+import { toMin, hm, routineNow, span, isoOf } from './clock.js';
 import { WEEK_ORDER, dayName, resolveDay, withIds, sorted, progress } from './blocks.js';
 import { eventsForDate, freeWindows, freeSlots as freeSlotsOf, isFlexible, nextFree } from './agenda.js';
 import { allOf, categorize, CAN_MOVE, metaOf } from './categories.js';
 import { linkOf } from './links.js';
 import { dayShape, dayBounds } from './routines.js';
 import { createMore } from './engine-more.js';
+import { createExtras } from './extras.js';
 
 const clean = (o) => JSON.parse(JSON.stringify(o));
 export const tickId = (date, blockId) => `${date}_${blockId}`;
@@ -47,8 +48,10 @@ export function createSchedule(d) {
   S.ticks = async (date) => { const rows = await store.query('blockDone', [['date', '==', date]]).catch(() => []); const m = new Map(); rows.forEach((r) => { if (!r.deleted) m.set(r.blockId, r); }); return m; };
   S.movedIn = async (date) => (await store.query('blockDone', [['moveTo', '==', date]]).catch(() => [])).filter((r) => !r.deleted);
   S.eventsAll = async () => (await store.query('events', [])).filter((e) => !e.deleted);
+  // one day reads only that day's events and the repeating ones (a few), never every event ever (tools/perf/REPORT.md §4 item 8)
+  S.eventsFor = async (date) => { const [a, b] = await Promise.all([store.query('events', [['date', '==', date]]), store.query('events', [['recurring', '==', true]])]); const seen = new Set(); return [...a, ...b].filter((e) => !e.deleted && !seen.has(e.id) && seen.add(e.id)); };
   async function dayData(date) {
-    const [st, week, ticks, events, cc, moved] = await Promise.all([S.settings(), S.week(), S.ticks(date), S.eventsAll(), S.categories(), S.movedIn(date)]);
+    const [st, week, ticks, events, cc, moved] = await Promise.all([S.settings(), S.week(), S.ticks(date), S.eventsFor(date), S.categories(), S.movedIn(date)]);
     return { st, week, ticks, events, cats: cc.cats, pins: cc.pins, moved, date };
   }
   S.dayData = dayData;
@@ -101,17 +104,17 @@ export function createSchedule(d) {
   S.tick = async (date, blockId, done, opts = {}) => {
     const source = opts.source || 'manual', id = tickId(date, blockId), prev = (await store.get({ kind: 'blockDone', id })) || null, was = !!(prev && prev.done);
     if (was === !!done && !opts.force) return { was, same: true };
-    await put('blockDone', id, { date, blockId, done: !!done, source, at: new Date(now()).toISOString() });
+    await put('blockDone', id, { date, blockId, done: !!done, source, at: isoOf(now()) });
     if (!done && source === 'manual') await kv.set(`sch.unticked.${date}.${blockId}`, 1);                       // AUT-001: not ticked again by a rule today
-    emit('block.ticked', { date, blockId, done: !!done, source });
-    const undo = async () => { await put('blockDone', id, { date, blockId, done: was, source: 'manual', at: new Date(now()).toISOString() }); emit('block.ticked', { date, blockId, done: was, source: 'manual' }); };
+    emit('block.ticked', { date, blockId, done: !!done, source }); if (done && S.noticeDone) await S.noticeDone(blockId);
+    const undo = async () => { await put('blockDone', id, { date, blockId, done: was, source: 'manual', at: isoOf(now()) }); emit('block.ticked', { date, blockId, done: was, source: 'manual' }); };
     return { was, undo };
   };
   S.progress = (blocks, done) => progress(blocks, done);
   S.metaOf = async (k) => metaOf((await S.categories()).cats, k);
   S.linkedOf = async (date, blockId) => { const out = {}; for (const [k, a] of Object.entries(apps)) if (a && a.forBlock) { try { out[k] = (await a.forBlock(date, blockId)) || []; } catch { out[k] = []; } } return out; };
 
-  Object.assign(S, createMore(S));
+  Object.assign(S, createMore(S), createExtras(S));
   S.WEEK_ORDER = WEEK_ORDER; S.weekday = weekday;
   return S;
 }
