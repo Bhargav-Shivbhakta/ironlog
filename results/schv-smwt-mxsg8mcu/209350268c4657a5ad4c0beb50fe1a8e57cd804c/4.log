@@ -1,0 +1,74 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-tall.json
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(16) toast:n/a jobs:FAIL(4/5) js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  338>328
+  FAIL jobs: Tall: 1 See the whole day, its meter, tasks and chores: locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Tall: 2 Tick a block (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Tall: 3 Tick a task (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Tall: 4 Step to tomorrow: locator.waitFor: Timeout 2500ms exceeded. 
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(16) toast:n/a jobs:FAIL(4/5) js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  338>328
+  FAIL jobs: Tall: 1 See the whole day, its meter, tasks and chores: locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Tall: 2 Tick a block (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Tall: 3 Tick a task (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Tall: 4 Step to tomorrow: locator.waitFor: Timeout 2500ms exceeded. 
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(48) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Schedule widget, tall 386>386
+  warn overlap: clipped Study session missedMove to  364>358
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(48) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Schedule widget, tall 386>386
+  warn overlap: clipped Study session missedMove to  364>358
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(56) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Study session missedMove to  437>431
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(55) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Study session missedMove to  437>431
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a jobs:FAIL(4/5) js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  334>324
+  FAIL jobs: Tall: 1 See the whole day, its meter, tasks and chores: locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Tall: 2 Tick a block (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Tall: 3 Tick a task (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Tall: 4 Step to tomorrow: locator.waitFor: Timeout 2500ms exceeded. 
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a jobs:FAIL(4/5) js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  334>324
+  FAIL jobs: Tall: 1 See the whole day, its meter, tasks and chores: locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Tall: 2 Tick a block (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Tall: 3 Tick a task (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Tall: 4 Step to tomorrow: locator.waitFor: Timeout 2500ms exceeded. 
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Study session missedMove to  360>354
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Study session missedMove to  360>354
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(57) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Study session missedMove to  433>427
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(57) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Study session missedMove to  433>427
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(13) toast:n/a jobs:FAIL(4/5) js:PASS
+  warn overlap: clipped Schedule widget, large 358>358
+  warn overlap: clipped Study session missedMove to  336>326
+  FAIL jobs: Tall: 1 See the whole day, its meter, tasks and chores: locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Tall: 2 Tick a block (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Tall: 3 Tick a task (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Tall: 4 Step to tomorrow: locator.waitFor: Timeout 2500ms exceeded. 
+daylight 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(14) toast:n/a jobs:FAIL(4/5) js:PASS
+  warn overlap: clipped Schedule widget, large 358>358
+  warn overlap: clipped Study session missedMove to  336>326
+  FAIL jobs: Tall: 1 See the whole day, its meter, tasks and chores: locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Tall: 2 Tick a block (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Tall: 3 Tick a task (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Tall: 4 Step to tomorrow: locator.waitFor: Timeout 2500ms exceeded. 
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Schedule widget, tall 388>388
+  warn overlap: clipped Study session missedMove to  362>356
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(42) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Schedule widget, tall 388>388
+  warn overlap: clipped Study session missedMove to  362>356
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Study session missedMove to  435>429
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(49) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Study session missedMove to  435>429
+RESULT: FAIL (6 failing checks, 18 warnings)
+
+

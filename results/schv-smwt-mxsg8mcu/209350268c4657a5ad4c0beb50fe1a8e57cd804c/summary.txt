@@ -1,0 +1,60 @@
+request: schv-smwt-mxsg8mcu by builder
+PASS 193s #1 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:S' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-s.json
+PASS 235s #2 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:M' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-m.json
+FAIL 386s #3 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-wide.json
+    FAIL jobs: Wide: 2 Open an item from the week (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 3 Open an event from the week (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 4 Hide a category with its chip (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 5 Add to a day from its column (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 6 Show all of a day (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 2 Open an item from the week (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 3 Open an event from the week (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 4 Hide a category with its chip (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 5 Add to a day from its column (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 6 Show all of a day (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 2 Open an item from the week (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 3 Open an event from the week (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 4 Hide a category with its chip (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 5 Add to a day from its column (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 6 Show all of a day (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 2 Open an item from the week (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 3 Open an event from the week (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 4 Hide a category with its chip (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 5 Add to a day from its column (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 6 Show all of a day (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 2 Open an item from the week (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 3 Open an event from the week (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 4 Hide a category with its chip (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 5 Add to a day from its column (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 6 Show all of a day (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 2 Open an item from the week (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 3 Open an event from the week (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 4 Hide a category with its chip (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 5 Add to a day from its column (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Wide: 6 Show all of a day (one tap): Timeout 3000ms exceeded.
+FAIL 365s #4 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-tall.json
+    FAIL jobs: Tall: 1 See the whole day, its meter, tasks and chores: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Tall: 2 Tick a block (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Tall: 3 Tick a task (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Tall: 4 Step to tomorrow: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Tall: 1 See the whole day, its meter, tasks and chores: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Tall: 2 Tick a block (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Tall: 3 Tick a task (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Tall: 4 Step to tomorrow: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Tall: 1 See the whole day, its meter, tasks and chores: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Tall: 2 Tick a block (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Tall: 3 Tick a task (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Tall: 4 Step to tomorrow: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Tall: 1 See the whole day, its meter, tasks and chores: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Tall: 2 Tick a block (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Tall: 3 Tick a task (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Tall: 4 Step to tomorrow: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Tall: 1 See the whole day, its meter, tasks and chores: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Tall: 2 Tick a block (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Tall: 3 Tick a task (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Tall: 4 Step to tomorrow: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Tall: 1 See the whole day, its meter, tasks and chores: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Tall: 2 Tick a block (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Tall: 3 Tick a task (one tap): Timeout 3000ms exceeded.
+    FAIL jobs: Tall: 4 Step to tomorrow: locator.waitFor: Timeout 2500ms exceeded.
+PASS 40s #5 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&banner=1' --widths 390,1440 --jobs tools/test/jobs/schedule-banner.json --no-toast

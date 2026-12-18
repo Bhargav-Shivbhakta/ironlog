@@ -1,0 +1,148 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-wide.json
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(16) toast:n/a jobs:FAIL(5/7) js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  338>328
+  FAIL jobs: Wide: 2 Open an item from the week (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 3 Open an event from the week (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 4 Hide a category with its chip (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 5 Add to a day from its column (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 6 Show all of a day (one tap): Timeout 3000ms exceeded. 
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(16) toast:n/a jobs:FAIL(5/7) js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  338>328
+  FAIL jobs: Wide: 2 Open an item from the week (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 3 Open an event from the week (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 4 Hide a category with its chip (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 5 Add to a day from its column (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 6 Show all of a day (one tap): Timeout 3000ms exceeded. 
+precision 820 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(48) toast:PASS jobs:PASS(7) js:PASS
+  warn overlap: clipped Today14 items09:00Deep work1 103>103
+  warn overlap: clipped Tue 1512 items06:30Morning r 103>103
+  warn overlap: clipped Wed 1612 items06:30Morning r 103>103
+  warn overlap: clipped Thu 1712 items06:30Morning r 103>103
+  warn overlap: clipped Fri 1812 items06:30Morning r 103>103
+  warn overlap: clipped Sat 196 items08:30Slow break 103>103
+  warn overlap: clipped Sun 206 items08:30Slow break 103>103
+precision 820 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:PASS jobs:PASS(7) js:PASS
+  warn overlap: clipped Today14 items09:00Deep work1 103>103
+  warn overlap: clipped Tue 1512 items06:30Morning r 103>103
+  warn overlap: clipped Wed 1612 items06:30Morning r 103>103
+  warn overlap: clipped Thu 1712 items06:30Morning r 103>103
+  warn overlap: clipped Fri 1812 items06:30Morning r 103>103
+  warn overlap: clipped Sat 196 items08:30Slow break 103>103
+  warn overlap: clipped Sun 206 items08:30Slow break 103>103
+precision 1440 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:PASS jobs:PASS(7) js:PASS
+  warn overlap: clipped Today14 items09:00Deep work1 124>124
+  warn overlap: clipped Tue 1512 items06:30Morning r 124>124
+  warn overlap: clipped Wed 1612 items06:30Morning r 124>124
+  warn overlap: clipped Thu 1712 items06:30Morning r 124>124
+  warn overlap: clipped Fri 1812 items06:30Morning r 124>124
+  warn overlap: clipped Sat 196 items08:30Slow break 124>124
+  warn overlap: clipped Sun 206 items08:30Slow break 124>124
+precision 1440 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:PASS jobs:PASS(7) js:PASS
+  warn overlap: clipped Today14 items09:00Deep work1 124>124
+  warn overlap: clipped Tue 1512 items06:30Morning r 124>124
+  warn overlap: clipped Wed 1612 items06:30Morning r 124>124
+  warn overlap: clipped Thu 1712 items06:30Morning r 124>124
+  warn overlap: clipped Fri 1812 items06:30Morning r 124>124
+  warn overlap: clipped Sat 196 items08:30Slow break 124>124
+  warn overlap: clipped Sun 206 items08:30Slow break 124>124
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a jobs:FAIL(5/7) js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  334>324
+  FAIL jobs: Wide: 2 Open an item from the week (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 3 Open an event from the week (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 4 Hide a category with its chip (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 5 Add to a day from its column (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 6 Show all of a day (one tap): Timeout 3000ms exceeded. 
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a jobs:FAIL(5/7) js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  334>324
+  FAIL jobs: Wide: 2 Open an item from the week (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 3 Open an event from the week (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 4 Hide a category with its chip (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 5 Add to a day from its column (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 6 Show all of a day (one tap): Timeout 3000ms exceeded. 
+almanac 820 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS jobs:PASS(7) js:PASS
+  warn overlap: clipped Today14 items09:00Deep work1 103>103
+  warn overlap: clipped Tue 1512 items06:30Morning r 103>103
+  warn overlap: clipped Wed 1612 items06:30Morning r 103>103
+  warn overlap: clipped Thu 1712 items06:30Morning r 103>103
+  warn overlap: clipped Fri 1812 items06:30Morning r 103>103
+  warn overlap: clipped Sat 196 items08:30Slow break 103>103
+  warn overlap: clipped Sun 206 items08:30Slow break 103>103
+almanac 820 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS jobs:PASS(7) js:PASS
+  warn overlap: clipped Today14 items09:00Deep work1 103>103
+  warn overlap: clipped Tue 1512 items06:30Morning r 103>103
+  warn overlap: clipped Wed 1612 items06:30Morning r 103>103
+  warn overlap: clipped Thu 1712 items06:30Morning r 103>103
+  warn overlap: clipped Fri 1812 items06:30Morning r 103>103
+  warn overlap: clipped Sat 196 items08:30Slow break 103>103
+  warn overlap: clipped Sun 206 items08:30Slow break 103>103
+almanac 1440 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:PASS jobs:PASS(7) js:PASS
+  warn overlap: clipped Today14 items09:00Deep work1 124>124
+  warn overlap: clipped Tue 1512 items06:30Morning r 124>124
+  warn overlap: clipped Wed 1612 items06:30Morning r 124>124
+  warn overlap: clipped Thu 1712 items06:30Morning r 124>124
+  warn overlap: clipped Fri 1812 items06:30Morning r 124>124
+  warn overlap: clipped Sat 196 items08:30Slow break 124>124
+  warn overlap: clipped Sun 206 items08:30Slow break 124>124
+almanac 1440 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:PASS jobs:PASS(7) js:PASS
+  warn overlap: clipped Today14 items09:00Deep work1 124>124
+  warn overlap: clipped Tue 1512 items06:30Morning r 124>124
+  warn overlap: clipped Wed 1612 items06:30Morning r 124>124
+  warn overlap: clipped Thu 1712 items06:30Morning r 124>124
+  warn overlap: clipped Fri 1812 items06:30Morning r 124>124
+  warn overlap: clipped Sat 196 items08:30Slow break 124>124
+  warn overlap: clipped Sun 206 items08:30Slow break 124>124
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(13) toast:n/a jobs:FAIL(5/7) js:PASS
+  warn overlap: clipped Schedule widget, large 358>358
+  warn overlap: clipped Study session missedMove to  336>326
+  FAIL jobs: Wide: 2 Open an item from the week (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 3 Open an event from the week (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 4 Hide a category with its chip (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 5 Add to a day from its column (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 6 Show all of a day (one tap): Timeout 3000ms exceeded. 
+daylight 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(14) toast:n/a jobs:FAIL(5/7) js:PASS
+  warn overlap: clipped Schedule widget, large 358>358
+  warn overlap: clipped Study session missedMove to  336>326
+  FAIL jobs: Wide: 2 Open an item from the week (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 3 Open an event from the week (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 4 Hide a category with its chip (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 5 Add to a day from its column (one tap): Timeout 3000ms exceeded. 
+  FAIL jobs: Wide: 6 Show all of a day (one tap): Timeout 3000ms exceeded. 
+daylight 820 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:PASS jobs:PASS(7) js:PASS
+  warn overlap: clipped Today14 items09:00Deep work1 103>103
+  warn overlap: clipped Tue 1512 items06:30Morning r 103>103
+  warn overlap: clipped Wed 1612 items06:30Morning r 103>103
+  warn overlap: clipped Thu 1712 items06:30Morning r 103>103
+  warn overlap: clipped Fri 1812 items06:30Morning r 103>103
+  warn overlap: clipped Sat 196 items08:30Slow break 103>103
+  warn overlap: clipped Sun 206 items08:30Slow break 103>103
+daylight 820 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(36) toast:PASS jobs:PASS(7) js:PASS
+  warn overlap: clipped Today14 items09:00Deep work1 103>103
+  warn overlap: clipped Tue 1512 items06:30Morning r 103>103
+  warn overlap: clipped Wed 1612 items06:30Morning r 103>103
+  warn overlap: clipped Thu 1712 items06:30Morning r 103>103
+  warn overlap: clipped Fri 1812 items06:30Morning r 103>103
+  warn overlap: clipped Sat 196 items08:30Slow break 103>103
+  warn overlap: clipped Sun 206 items08:30Slow break 103>103
+daylight 1440 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS jobs:PASS(7) js:PASS
+  warn overlap: clipped Today14 items09:00Deep work1 124>124
+  warn overlap: clipped Tue 1512 items06:30Morning r 124>124
+  warn overlap: clipped Wed 1612 items06:30Morning r 124>124
+  warn overlap: clipped Thu 1712 items06:30Morning r 124>124
+  warn overlap: clipped Fri 1812 items06:30Morning r 124>124
+  warn overlap: clipped Sat 196 items08:30Slow break 124>124
+  warn overlap: clipped Sun 206 items08:30Slow break 124>124
+daylight 1440 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS jobs:PASS(7) js:PASS
+  warn overlap: clipped Today14 items09:00Deep work1 124>124
+  warn overlap: clipped Tue 1512 items06:30Morning r 124>124
+  warn overlap: clipped Wed 1612 items06:30Morning r 124>124
+  warn overlap: clipped Thu 1712 items06:30Morning r 124>124
+  warn overlap: clipped Fri 1812 items06:30Morning r 124>124
+  warn overlap: clipped Sat 196 items08:30Slow break 124>124
+  warn overlap: clipped Sun 206 items08:30Slow break 124>124
+RESULT: FAIL (6 failing checks, 18 warnings)
+
+
