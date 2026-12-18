@@ -1,0 +1,61 @@
+$ node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:L&long=1&big=1' --widths 390,820,1440 --larger --no-toast
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 635>242
+  warn overlap: ellipsis Kitchen with the extra long  339>242
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 654>242
+  warn overlap: ellipsis Kitchen with the extra long  354>242
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 635>272
+  warn overlap: ellipsis Kitchen with the extra long  339>272
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 654>272
+  warn overlap: ellipsis Kitchen with the extra long  354>272
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 635>345
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 654>345
+  warn overlap: ellipsis Kitchen with the extra long  354>345
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 635>238
+  warn overlap: ellipsis Kitchen with the extra long  339>238
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 654>238
+  warn overlap: ellipsis Kitchen with the extra long  354>238
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 635>268
+  warn overlap: ellipsis Kitchen with the extra long  339>268
+almanac 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 654>268
+  warn overlap: ellipsis Kitchen with the extra long  354>268
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 635>341
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 654>341
+  warn overlap: ellipsis Kitchen with the extra long  354>341
+daylight 390 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: clipped 55 late · 2 due today · 2 do 326>326
+  warn overlap: ellipsis Clean the fridge and then th 635>240
+  warn overlap: ellipsis Kitchen with the extra long  339>240
+daylight 390 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: clipped 55 late · 2 due today · 2 do 326>326
+  warn overlap: ellipsis Clean the fridge and then th 654>240
+  warn overlap: ellipsis Kitchen with the extra long  354>240
+daylight 820 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: clipped 55 late · 2 due today · 2 do 356>356
+  warn overlap: ellipsis Clean the fridge and then th 635>270
+  warn overlap: ellipsis Kitchen with the extra long  339>270
+daylight 820 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: clipped 55 late · 2 due today · 2 do 356>356
+  warn overlap: ellipsis Clean the fridge and then th 654>270
+  warn overlap: ellipsis Kitchen with the extra long  354>270
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) js:PASS
+  warn overlap: clipped 55 late · 2 due today · 2 do 429>429
+  warn overlap: ellipsis Clean the fridge and then th 635>343
+daylight 1440 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) js:PASS
+  warn overlap: clipped 55 late · 2 due today · 2 do 429>429
+  warn overlap: ellipsis Clean the fridge and then th 654>343
+  warn overlap: ellipsis Kitchen with the extra long  354>343
+RESULT: PASS (18 warnings)
+
+

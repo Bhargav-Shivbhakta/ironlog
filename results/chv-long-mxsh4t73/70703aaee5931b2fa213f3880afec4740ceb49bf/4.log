@@ -1,0 +1,150 @@
+$ node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:W&long=1&big=1' --widths 390,820,1440 --larger --no-toast
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 635>242
+  warn overlap: ellipsis Kitchen with the extra long  339>242
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 654>242
+  warn overlap: ellipsis Kitchen with the extra long  354>242
+precision 820 | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(49) js:PASS
+  warn overlap: clipped AYou57 left · 1 this weekCle 369>369
+  warn overlap: ellipsis Clean the fridge and then th 635>283
+  warn overlap: ellipsis Kitchen with the extra long  339>283
+  warn overlap: ellipsis Laundry and then the very lo 577>283
+  warn overlap: ellipsis Utility with the extra long  333>283
+  warn overlap: ellipsis Wohnzimmerteppichstaubsauger 371>283
+  warn overlap: ellipsis Living room with the extra l 288>283
+  warn overlap: ellipsis Wipe the kitchen counters an 709>331
+  warn overlap: clipped SSam28 left · 1 this weekTak 369>369
+  warn overlap: ellipsis Take out recycling and then  652>331
+precision 820 +Larger | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(49) js:PASS
+  warn overlap: clipped AYou57 left · 1 this weekCle 369>369
+  warn overlap: ellipsis Clean the fridge and then th 654>283
+  warn overlap: ellipsis Kitchen with the extra long  354>283
+  warn overlap: ellipsis Laundry and then the very lo 596>283
+  warn overlap: ellipsis Utility with the extra long  350>283
+  warn overlap: ellipsis Wohnzimmerteppichstaubsauger 385>283
+  warn overlap: ellipsis Living room with the extra l 299>283
+  warn overlap: ellipsis Wipe the kitchen counters an 727>331
+  warn overlap: clipped SSam28 left · 1 this weekTak 369>369
+  warn overlap: ellipsis Take out recycling and then  671>331
+precision 1440 | overlap:WARN(9) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(57) js:PASS
+  warn overlap: clipped AYou57 left · 1 this weekCle 442>442
+  warn overlap: ellipsis Clean the fridge and then th 635>356
+  warn overlap: ellipsis Laundry and then the very lo 577>356
+  warn overlap: ellipsis Wohnzimmerteppichstaubsauger 371>356
+  warn overlap: ellipsis Wipe the kitchen counters an 709>404
+  warn overlap: clipped SSam28 left · 1 this weekTak 442>442
+  warn overlap: ellipsis Take out recycling and then  652>404
+  warn overlap: ellipsis Mop the kitchen floor and th 674>404
+  warn overlap: ellipsis Water the plants and then th 636>404
+precision 1440 +Larger | overlap:WARN(9) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(57) js:PASS
+  warn overlap: clipped AYou57 left · 1 this weekCle 442>442
+  warn overlap: ellipsis Clean the fridge and then th 654>356
+  warn overlap: ellipsis Laundry and then the very lo 596>356
+  warn overlap: ellipsis Wohnzimmerteppichstaubsauger 385>356
+  warn overlap: ellipsis Wipe the kitchen counters an 727>404
+  warn overlap: clipped SSam28 left · 1 this weekTak 442>442
+  warn overlap: ellipsis Take out recycling and then  671>404
+  warn overlap: ellipsis Mop the kitchen floor and th 691>404
+  warn overlap: ellipsis Water the plants and then th 655>404
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 635>238
+  warn overlap: ellipsis Kitchen with the extra long  339>238
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 654>238
+  warn overlap: ellipsis Kitchen with the extra long  354>238
+almanac 820 | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(51) js:PASS
+  warn overlap: clipped AYou57 left · 1 this weekCle 367>367
+  warn overlap: ellipsis Clean the fridge and then th 635>281
+  warn overlap: ellipsis Kitchen with the extra long  339>281
+  warn overlap: ellipsis Laundry and then the very lo 577>281
+  warn overlap: ellipsis Utility with the extra long  333>281
+  warn overlap: ellipsis Wohnzimmerteppichstaubsauger 371>281
+  warn overlap: ellipsis Living room with the extra l 288>281
+  warn overlap: ellipsis Wipe the kitchen counters an 709>329
+  warn overlap: clipped SSam28 left · 1 this weekTak 367>367
+  warn overlap: ellipsis Take out recycling and then  652>329
+almanac 820 +Larger | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(51) js:PASS
+  warn overlap: clipped AYou57 left · 1 this weekCle 367>367
+  warn overlap: ellipsis Clean the fridge and then th 654>281
+  warn overlap: ellipsis Kitchen with the extra long  354>281
+  warn overlap: ellipsis Laundry and then the very lo 596>281
+  warn overlap: ellipsis Utility with the extra long  350>281
+  warn overlap: ellipsis Wohnzimmerteppichstaubsauger 385>281
+  warn overlap: ellipsis Living room with the extra l 299>281
+  warn overlap: ellipsis Wipe the kitchen counters an 727>329
+  warn overlap: clipped SSam28 left · 1 this weekTak 367>367
+  warn overlap: ellipsis Take out recycling and then  671>329
+almanac 1440 | overlap:WARN(9) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(60) js:PASS
+  warn overlap: clipped AYou57 left · 1 this weekCle 440>440
+  warn overlap: ellipsis Clean the fridge and then th 635>354
+  warn overlap: ellipsis Laundry and then the very lo 577>354
+  warn overlap: ellipsis Wohnzimmerteppichstaubsauger 371>354
+  warn overlap: ellipsis Wipe the kitchen counters an 709>402
+  warn overlap: clipped SSam28 left · 1 this weekTak 440>440
+  warn overlap: ellipsis Take out recycling and then  652>402
+  warn overlap: ellipsis Mop the kitchen floor and th 674>402
+  warn overlap: ellipsis Water the plants and then th 636>402
+almanac 1440 +Larger | overlap:WARN(9) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(60) js:PASS
+  warn overlap: clipped AYou57 left · 1 this weekCle 440>440
+  warn overlap: ellipsis Clean the fridge and then th 654>354
+  warn overlap: ellipsis Laundry and then the very lo 596>354
+  warn overlap: ellipsis Wohnzimmerteppichstaubsauger 385>354
+  warn overlap: ellipsis Wipe the kitchen counters an 727>402
+  warn overlap: clipped SSam28 left · 1 this weekTak 440>440
+  warn overlap: ellipsis Take out recycling and then  671>402
+  warn overlap: ellipsis Mop the kitchen floor and th 691>402
+  warn overlap: ellipsis Water the plants and then th 655>402
+daylight 390 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: clipped 55 late · 2 due today · 2 do 326>326
+  warn overlap: ellipsis Clean the fridge and then th 635>240
+  warn overlap: ellipsis Kitchen with the extra long  339>240
+daylight 390 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: clipped 55 late · 2 due today · 2 do 326>326
+  warn overlap: ellipsis Clean the fridge and then th 654>240
+  warn overlap: ellipsis Kitchen with the extra long  354>240
+daylight 820 | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(44) js:PASS
+  warn overlap: clipped AYou57 left · 1 this weekCle 368>368
+  warn overlap: ellipsis Clean the fridge and then th 635>282
+  warn overlap: ellipsis Kitchen with the extra long  339>282
+  warn overlap: ellipsis Laundry and then the very lo 577>282
+  warn overlap: ellipsis Utility with the extra long  333>282
+  warn overlap: ellipsis Wohnzimmerteppichstaubsauger 371>282
+  warn overlap: ellipsis Living room with the extra l 288>282
+  warn overlap: ellipsis Wipe the kitchen counters an 709>330
+  warn overlap: clipped SSam28 left · 1 this weekTak 368>368
+  warn overlap: ellipsis Take out recycling and then  652>330
+daylight 820 +Larger | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(44) js:PASS
+  warn overlap: clipped AYou57 left · 1 this weekCle 368>368
+  warn overlap: ellipsis Clean the fridge and then th 654>282
+  warn overlap: ellipsis Kitchen with the extra long  354>282
+  warn overlap: ellipsis Laundry and then the very lo 596>282
+  warn overlap: ellipsis Utility with the extra long  350>282
+  warn overlap: ellipsis Wohnzimmerteppichstaubsauger 385>282
+  warn overlap: ellipsis Living room with the extra l 299>282
+  warn overlap: ellipsis Wipe the kitchen counters an 727>330
+  warn overlap: clipped SSam28 left · 1 this weekTak 368>368
+  warn overlap: ellipsis Take out recycling and then  671>330
+daylight 1440 | overlap:WARN(9) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) js:PASS
+  warn overlap: clipped AYou57 left · 1 this weekCle 441>441
+  warn overlap: ellipsis Clean the fridge and then th 635>355
+  warn overlap: ellipsis Laundry and then the very lo 577>355
+  warn overlap: ellipsis Wohnzimmerteppichstaubsauger 371>355
+  warn overlap: ellipsis Wipe the kitchen counters an 709>403
+  warn overlap: clipped SSam28 left · 1 this weekTak 441>441
+  warn overlap: ellipsis Take out recycling and then  652>403
+  warn overlap: ellipsis Mop the kitchen floor and th 674>403
+  warn overlap: ellipsis Water the plants and then th 636>403
+daylight 1440 +Larger | overlap:WARN(9) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(52) js:PASS
+  warn overlap: clipped AYou57 left · 1 this weekCle 441>441
+  warn overlap: ellipsis Clean the fridge and then th 654>355
+  warn overlap: ellipsis Laundry and then the very lo 596>355
+  warn overlap: ellipsis Wohnzimmerteppichstaubsauger 385>355
+  warn overlap: ellipsis Wipe the kitchen counters an 727>403
+  warn overlap: clipped SSam28 left · 1 this weekTak 441>441
+  warn overlap: ellipsis Take out recycling and then  671>403
+  warn overlap: ellipsis Mop the kitchen floor and th 691>403
+  warn overlap: ellipsis Water the plants and then th 655>403
+RESULT: PASS (18 warnings)
+
+

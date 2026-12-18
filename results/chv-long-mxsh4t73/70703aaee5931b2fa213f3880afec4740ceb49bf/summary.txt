@@ -1,0 +1,6 @@
+request: chv-long-mxsh4t73 by builder
+PASS 41s #1 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:L&long=1&big=1' --widths 390,820,1440 --larger --no-toast
+PASS 40s #2 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:M&long=1&big=1' --widths 390,820,1440 --larger --no-toast
+PASS 40s #3 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:S&long=1&big=1' --widths 390,820,1440 --larger --no-toast
+PASS 54s #4 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:W&long=1&big=1' --widths 390,820,1440 --larger --no-toast
+PASS 56s #5 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:T&long=1&big=1' --widths 390,820,1440 --larger --no-toast
