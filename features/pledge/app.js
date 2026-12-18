@@ -2,7 +2,7 @@
 // Every control is the widget's own (data-act="p.<name>"); nothing here changes data by itself.
 import { ic, esc, btn, bigBtn, group } from './html.js';
 import { prow, stamps, moments } from './widget-views.js';
-import { plural } from './model.js';
+import { plural, dayName } from './model.js';
 
 const TABS = [['today', 'Today', 'flag'], ['pledges', 'Pledges', 'list-checks'], ['recap', 'Recap', 'chart-column'], ['partner', 'Partner', 'users']];
 const ring = (k, d) => { const R = 44, C = 2 * Math.PI * R, v = d ? k / d : 0; return `<svg class="pring" viewBox="0 0 100 100" role="img" aria-label="${k} of ${d} done today"><circle cx="50" cy="50" r="${R}" class="pr-t"/><circle cx="50" cy="50" r="${R}" class="pr-v" stroke-dasharray="${(C * v).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg><div class="pr-n"><b>${k}</b><small>of ${d}</small></div>`; };
@@ -14,6 +14,14 @@ function notices(m, o, hidden) {
   for (const r of o.nudge.filter((x) => !hidden.has('n' + x.id))) out.push(`<div class="moment moment--plain">${ic('heart-handshake')}<div class="mt"><b>${esc(m.row(r.id) ? m.row(r.id).p.title : 'A pledge')} has slipped twice</b><small>Let ${esc(m.name(r.to))} know so they can cheer you on?</small></div>${btn('nudgeNow|' + r.id, 'Tell ' + esc(m.name(r.to)), 'btn--secondary')}${btn('hide|n' + r.id, 'Not now', 'btn--neutral')}</div>`);
   return out.join('');
 }
+// The week's recap as the mockup draws it: the question, one headline, Why? with the numbers (kept of due, one row per pledge)
+function recapCard(m, S, { full }) {
+  const r = m.engine.recap(); if (!r) return '<p class="prose-2">Nothing to show yet.</p>'; const open = S.why;
+  const rows = r.per.map((x) => `<li class="d-rw"><span class="d-rn">${esc(x.title)}</span><span class="d-week" role="img" aria-label="${esc(x.title)}, ${x.kept} of ${x.total}">${Array.from({ length: Math.min(x.total, 7) }, (_, i) => `<i class="${i < Math.round(x.kept * Math.min(x.total, 7) / Math.max(1, x.total)) ? 'k' : ''}"></i>`).join('')}</span><span class="d-rc">${x.kept} of ${x.total}</span></li>`).join('');
+  return `<article class="card pc-card" aria-label="Your week"><div class="d-q">${ic('trophy', 'icon--s')}<span>Your week</span></div><h3 class="t-title-2">${esc(r.headline)}</h3>${r.line ? `<p class="wsub">${esc(r.line)}</p>` : ''}` +
+    `<div class="btnrow">${full ? '' : btn('sheet|recap', 'Open this week’s recap', 'btn--primary', 'chart-column')}<button type="button" class="btn btn--plain btn--s" data-app-why aria-expanded="${!!open}" aria-controls="rc-why"><span>Why?</span></button></div>` +
+    `<div class="d-whyp" id="rc-why"${open ? '' : ' hidden'}><div class="d-big"><b>${r.kept} of ${r.total}</b><span>ticks kept</span></div>${rows ? `<ul class="d-rws">${rows}</ul>` : ''}${full ? `<div class="btnrow">${btn('sheet|recap', 'More about this week', 'btn--secondary', 'chart-column')}</div>` : ''}</div></article>`;
+}
 // Each tab is one or two columns: on a phone they stack (first column first), at 701 px and wider they sit side by side (design/pledge-10.html, Laptop · Today).
 const cols = (a, b) => `<div class="pc-cols"><div class="pc-col">${a}</div>${b ? `<div class="pc-col">${b}</div>` : ''}</div>`;
 export const tabHTML = {
@@ -21,7 +29,7 @@ export const tabHTML = {
     const d = m.due(), k = m.kept(), rows = m.order(), note = notices(m, S.offers, S.hidden), done = k.length === d.length && d.length;
     const top = `<div class="pc-top"><div class="pring-w">${ring(k.length, d.length)}</div><div class="pc-sum"><h1 class="t-title-1">Today</h1><span class="d-src" data-app="pledge">${ic('flame', 'icon--s')}${m.best()}-day streak</span><p class="wsub">${done ? 'Every pledge kept today' : `${k.length} of ${d.length} kept today`}</p></div></div>`;
     const list = `<div class="pc-listw"><ul class="pc-list sbox" aria-label="Today's pledges">${rows.map((r) => `<li class="tp">${prow(m, r, { short: true, tag: true })}</li>`).join('') || '<li><p class="prose-2">No pledges yet.</p></li>'}</ul><div class="btnrow">${btn('new', 'New pledge', 'btn--secondary', 'plus')}</div></div>`;
-    const week = `<div class="pc-week"><p class="list-head">Last week</p><article class="card pc-card"><h3 class="t-headline">Your week</h3><p class="wsub">See how it went and what to try next.</p><div class="btnrow">${btn('sheet|recap', 'Open this week’s recap', 'btn--primary', 'chart-column')}</div></article></div>`;
+    const week = `<div class="pc-week"><p class="list-head">Last week</p>${recapCard(m, S, { full: false })}</div>`;
     return cols(top + list + `<div class="wfoot--col pc-moments">${moments(m, 0)}</div>`, (note ? `<div class="pc-notes">${note}</div>` : '') + week);
   },
   pledges(m) {
@@ -32,7 +40,7 @@ export const tabHTML = {
       (cl.length ? group('Earned', `<div class="sbox">${cl.map((r) => `<div class="wl"><span class="ico-auto">${ic('gift')}</span><button type="button" class="tn" data-act="p.sheet|ticket~${r.id}"><span class="tt">${esc(r.p.title)}</span><small>Claimed${m.prizeOf(r) ? ': ' + esc(m.prizeOf(r)) : ''}</small></button>${ic('chevron-right', 'icon--s chev')}</div>`).join('')}</div>`) : '');
     return cols(left, right);
   },
-  recap: () => cols(`<div class="btnrow">${bigBtn('sheet|recap', 'Open this week’s recap', 'btn--primary', 'chart-column')}</div>`),
+  recap(m, S) { const r = m.engine.recap(); return cols(`<div class="wh"><h1 class="t-title-1">Recap</h1>${r ? `<span class="wsub">${esc(dayName(r.week.from))} to ${esc(dayName(r.week.to))}</span>` : ''}</div>` + recapCard(m, S, { full: true })); },
   partner(m) {
     const w = m.rows().filter((r) => r.p.supporter);
     return cols(group('Helping me', w.length ? `<div class="sbox">${w.map((r) => `<button type="button" class="wl rowlink" data-act="p.sheet|partner~${r.id}">${ic('users')}<span class="grow"><b>${esc(r.p.title)}</b><small>${esc(m.name(r.p.supporter.uid))} · ${r.p.supporter.state === 'agreed' ? (r.p.supporter.role === 'referee' ? 'Gives me the OK' : 'Cheers me on') : 'Waiting for a yes'}</small></span>${ic('chevron-right', 'icon--s chev')}</button>`).join('')}</div>` : '<p class="prose-2">Nobody helps with a pledge yet. Pick a pledge, then Partner. It is always your choice and you can stop any time.</p>') +
@@ -41,7 +49,7 @@ export const tabHTML = {
 };
 // mount(root, {model, widget}) draws the app and keeps it fresh: the widget's refresh() calls host.refresh()
 export function mountApp(root, { model: m, widget, tab = 'today' }) {
-  const S = { tab, offers: { rest: [], last: [], nudge: [] }, hidden: new Set() };
+  const S = { tab, why: false, offers: { rest: [], last: [], nudge: [] }, hidden: new Set() };
   async function draw() {
     S.offers = m.engine.offers(); const t = S.tab, body = tabHTML[t](m, S);
     const label = TABS.find((x) => x[0] === t)[1];
@@ -49,6 +57,6 @@ export function mountApp(root, { model: m, widget, tab = 'today' }) {
       `<div class="pc-body"><header class="pc-head"><span class="app-mark app-mark--s pc-mark" data-app="pledge">${ic('flag')}</span><b class="pc-title">Pledge</b><button type="button" class="icon-btn" data-act="p.sheet|app" aria-label="Pledge settings">${ic('settings')}</button></header><main class="pc-main" aria-label="${esc(label)}">${body}</main></div>` +
       `<nav class="pc-tabs" aria-label="App sections">${TABS.map(([k, l, i]) => `<button type="button" class="pc-tab" data-app-tab="${k}"${k === t ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span></button>`).join('')}</nav></div>`;
   }
-  root.addEventListener('click', (e) => { const b = e.target.closest('[data-app-tab]'); if (b) { S.tab = b.dataset.appTab; draw(); } const h = e.target.closest('[data-act^="p.hide|"]'); if (h) { S.hidden.add(h.dataset.act.slice(7)); draw(); } });
+  root.addEventListener('click', (e) => { const b = e.target.closest('[data-app-tab]'); if (b) { S.tab = b.dataset.appTab; draw(); } if (e.target.closest('[data-app-why]')) { S.why = !S.why; draw(); } const h = e.target.closest('[data-act^="p.hide|"]'); if (h) { S.hidden.add(h.dataset.act.slice(7)); draw(); } });
   widget.setHost({ refresh: draw }); return draw().then(() => ({ draw, S }));
 }

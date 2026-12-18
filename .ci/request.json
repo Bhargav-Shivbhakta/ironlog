@@ -1,0 +1,26 @@
+{
+ "name": "schv-perf-mxsgib0e",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/perf/profile.js --only schedule --runs 3 --vp phone,laptop",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/perf/profile.js --only schedule --runs 3 --vp phone --root dist",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/perf/taps.js --json /tmp/t.json; cat /tmp/t.json | head -c 3000",
+   "minutes": 25
+  },
+  {
+   "run": "node features/schedule/a11y-check.js 'features/schedule/dev.html?widgets=schedule:L' --widths 390,1440",
+   "minutes": 25
+  },
+  {
+   "run": "node features/schedule/drag-check.js",
+   "minutes": 25
+  }
+ ]
+}
