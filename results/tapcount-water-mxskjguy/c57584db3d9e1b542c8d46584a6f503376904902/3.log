@@ -1,0 +1,5 @@
+$ node tools/test/training-taps.js tools/test/jobs/water-s.json --page "app/index.html?widgets=water:S" --widths 390,1440; true
+FAIL precision 390 | daily  0 taps | S: log a drink with a named button | locator.click: Timeout 3000ms exceeded.
+water-s.json: 2 job runs, 1 passed, 1 failed; 1 jobs (1 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
