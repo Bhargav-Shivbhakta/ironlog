@@ -1,0 +1,5 @@
+request: pledge-v3-wtw-mxshgjin by builder
+PASS 258s #1 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:T' --widths 820,1440 --larger --jobs tools/test/jobs/pledge-tall.json
+PASS 283s #2 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:W' --widths 820,1440 --larger --jobs tools/test/jobs/pledge-wide.json
+PASS 239s #3 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:T&theme=dark' --widths 820,1440 --larger --jobs tools/test/jobs/pledge-tall.json --no-toast
+PASS 263s #4 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:W&theme=dark' --widths 820,1440 --larger --jobs tools/test/jobs/pledge-wide.json --no-toast
