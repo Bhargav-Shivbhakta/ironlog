@@ -1,0 +1,6 @@
+$ DEBUG=1 node tools/test/journeys.js 2 5
+PASS  J2  meal plan: Grocery gets the items minus the pantry, Budget shows the planned cost  (plan+accept via engine)
+PASS  J5  shopping trip: Finish trip in Grocery closes the To-Do trip task and asks to log the spend
+all journeys passed
+
+
