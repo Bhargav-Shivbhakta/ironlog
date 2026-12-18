@@ -11,7 +11,7 @@ const APPS = {
   training: { shape: 'A', kinds: ['workouts', 'cardio'], plan: ['trainingPlan'], sensitive: SENSITIVE, coach: 'Trainer' },
   diet: { shape: 'A', kinds: ['diary'], summaryOnly: ['diary'], propose: ['goals'], sensitive: [], coach: 'Coach' },
   schedule: { shape: 'A', kinds: ['routines', 'blockDone'], plan: ['routines'], sensitive: [], coach: 'Coach' },
-  pledge: { shape: 'A', kinds: ['pledges'], sensitive: [], coach: 'Coach' },
+  pledge: { shape: 'A', kinds: ['pledgeShares'], sensitive: [], coach: 'Coach' },
   clock: { shape: 'A', kinds: ['focusSessions'], sensitive: [] },
   todo: { shape: 'B', kinds: ['tasks'] }, notes: { shape: 'B', kinds: ['lists', 'listItems', 'notes'] }, calendar: { shape: 'B', kinds: ['events'], coach: 'Coach' },
   chores: { shape: 'B', kinds: ['choreLog'] }, grocery: { shape: 'B', kinds: ['shopLines'] },
@@ -71,7 +71,7 @@ export function grantsFor(name, role, { optIn = [] } = {}) {
 }
 export function preview(name, role, { name: who = 'They' } = {}) {
   const a = app(name); const g = grantsFor(name, role);
-  const LABEL = { workouts: 'workouts', cardio: 'workouts', diary: 'daily food summary', routines: 'day plan', blockDone: 'day plan', pledges: 'pledges', focusSessions: 'focus time' };
+  const LABEL = { workouts: 'workouts', cardio: 'workouts', diary: 'daily food summary', routines: 'day plan', blockDone: 'day plan', pledgeShares: 'pledges', focusSessions: 'focus time' };
   const see = [...new Set(a.kinds.map((k) => LABEL[k] || k))];
   const plan = role === 'coach' && (a.plan || []).length ? ' and set your plan' : '';
   return { can: `${who} can see your ${see.join(' and ')}${plan}.`, cannot: `${who} cannot see your ${[...(a.sensitive?.length ? ['weight', 'photos'] : ['photos'])].join(' or ')}.`, grants: g };

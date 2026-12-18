@@ -49,6 +49,7 @@ export function actsC(ctx) {
     'wx.move': async (a) => { const [choreId, to] = a.split('~'), r = await eng.weather.move([{ kind: 'move', choreId, to }]), name = m.rowOf(choreId).name; await ctx.reprep('weather'); await reload(); say({ msg: name + ' moved', undo: async () => { await eng.weather.undoMove(r.token); await ctx.reprep('weather'); await reload(); } }); },
     'wx.all': async () => { const items = D().w.items.filter((x) => x.kind === 'move'), r = await eng.weather.move(items); await ctx.reprep('weather'); await reload(); say({ msg: items.length + ' chores moved', undo: async () => { await eng.weather.undoMove(r.token); await ctx.reprep('weather'); await reload(); } }); },
     // ---- helper links ----
+    'hl.auto': async (v) => { const on = v === '1', r = await eng.helper.setAutoConfirm(on); if (r.error) { D().err = r.message; return redraw(); } await ctx.reprep('helpers'); say({ msg: on ? 'Helper ticks confirm after 24 hours' : 'Helper ticks wait for you', undo: async () => { await eng.helper.setAutoConfirm(!on); await ctx.reprep('helpers'); } }); },
     'hl.days': (v) => { D().f.days = +v; redraw(); },
     'hl.tog': (id) => { const f = D().f; f.ids.has(id) ? f.ids.delete(id) : f.ids.add(id); redraw(); },
     'hl.create': async () => { const d = D(), f = d.f, r = await eng.helper.create({ label: f.label, choreIds: [...f.ids], days: f.days }); if (r.error) { d.err = r.message; return redraw(); }

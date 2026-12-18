@@ -7,7 +7,7 @@ const { assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
 const { useRules, as, stamp, partnerWrite, H, getEnv } = require('./helpers');
 useRules('demo-hub-kinds');
 
-const SPECIAL = ['shares', 'changes', 'inbox', 'healthInbox'];  // own match blocks, tested in personal.test.js (healthInbox: functions-only.test.js)
+const SPECIAL = ['shares', 'changes', 'inbox', 'healthInbox', 'pushSubscriptions'];  // own match blocks, tested in personal.test.js (healthInbox, pushSubscriptions: functions-only.test.js)
 const SEEDED = ['workouts', 'diary', 'trainingPlan', 'body', 'checkins', 'water'];   // helpers.js already gives A's share docs for these
 const setShare = (kind, level) => getEnv().withSecurityRulesDisabled(async ctx => {
   const t = new Date(), by = { createdBy: 'A', createdAt: t, updatedBy: 'A', updatedAt: t };

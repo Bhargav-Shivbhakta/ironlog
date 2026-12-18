@@ -17,6 +17,7 @@ useRules('demo-hub-functions', async (db, by) => {
   for (const c of ['bankFeed', 'healthInbox']) await db.doc(`users/A/${c}/e1`).set({ owner: 'A', amount: 1250, imported: false, receivedAt: new Date() });   // written by bank sync / health ingest
   for (const [p, d] of Object.entries({ 'userSecrets/A': { k: 'x' }, 'bankItems/i1': { uid: 'A' }, 'bankStates/s1': { uid: 'A' }, 'healthTokens/t1': { uid: 'A' }, 'healthLinks/l1': { uid: 'A' },
     'healthAccounts/A': { x: 1 }, 'caches/w1': { x: 1 }, 'idem/k1': { x: 1 }, 'deletions/A': { status: 'pending' }, 'choreHelpers/h1': { uid: 'A', hid: 'h1' }, 'helperTicks/t1': { hid: 'h1', linkId: 'l1', choreId: 'c1', label: 'Cleaner', state: 'pending', at: 1 }, 'helperTicks/t2': { hid: 'h1', state: 'confirmed', at: 1 }, 'helperTicks/t3': { hid: 'other', state: 'pending', at: 1 }, 'skinShares/s1': { uid: 'A' }, 'config/flags': { adapters: {} } })) await db.doc(p).set(d);
+  await db.doc('users/A/pushSubscriptions/s1').set({ owner: 'A', kind: 'webpush', endpoint: 'https://fcm.googleapis.com/fcm/send/x', doors: ['today'] });   // written by registerPush
   for (const id of ['byok', 'export', 'deletion', 'blocks']) await db.doc(`users/A/account/${id}`).set({ status: 'ok' });
 });
 test('account/*: the person reads their entitlement; nobody writes it from the client; nobody else reads it', async () => {
@@ -95,4 +96,11 @@ test('helperTicks: nobody creates or deletes one; a decision cannot change anyth
 test('helperTicks: not readable or decidable by another household, a non-member or a signed-out visitor', async () => {
   for (const u of ['X', null]) { await assertFails(as(u).doc('helperTicks/t1').get()); await assertFails(as(u).doc('helperTicks/t1').update({ state: 'confirmed', decidedBy: u || 'x', decidedAt: FS() })); }
   await assertFails(as('A').doc('helperTicks/t3').get()); await assertFails(as('A').collection('helperTicks').get());
+});
+test('pushSubscriptions (review M2): only registerPush writes them; the person reads their own; nobody else reads; no client create, update or delete', async () => {
+  await assertSucceeds(as('A').doc('users/A/pushSubscriptions/s1').get());
+  await assertFails(as('A').doc('users/A/pushSubscriptions/s2').set(stamp('A', { owner: 'A', kind: 'webpush', endpoint: 'https://attacker.example/x', doors: ['today'] })));
+  await assertFails(as('A').doc('users/A/pushSubscriptions/s1').update({ endpoint: 'https://attacker.example/x', updatedBy: 'A', updatedAt: require('./helpers').ts() }));
+  await assertFails(as('A').doc('users/A/pushSubscriptions/s1').delete());
+  await assertFails(as('B').doc('users/A/pushSubscriptions/s1').get()); await assertFails(partnerWrite('B', 'A', 'pushSubscriptions', 's3', 'create', {}));
 });

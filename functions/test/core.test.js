@@ -81,6 +81,17 @@ test('schema: type, range, enum, required, strip unknown, reject __proto__', () 
   assert.equal(validate(s, { a: 1, z: 1 }).ok, false); assert.deepEqual(validate(s, { a: 1, z: 1 }, { strip: true }).value, { a: 1 });
   assert.equal(validate(s, JSON.parse('{"a":1,"__proto__":{"x":1}}')).ok, false);
 });
+test('schema (review L5): command.interpret args are closed: at most 6 fields, each a string of at most 60 characters, also in strip mode', () => {
+  const args = require('../ai/tasks').TASKS['command.interpret'].output.properties.args;
+  assert.equal(args.additionalProperties.type, 'string'); assert.equal(args.maxProperties, 6);
+  const s = { type: 'object', additionalProperties: false, properties: { command: { type: ['string', 'null'] }, args } };
+  for (const strip of [false, true]) {
+    assert.deepEqual(validate(s, { command: 'todo.add', args: { title: 'Milk' } }, { strip }).value, { command: 'todo.add', args: { title: 'Milk' } });
+    assert.equal(validate(s, { command: 'x', args: { title: { nested: 'object' } } }, { strip }).ok, false);
+    assert.equal(validate(s, { command: 'x', args: { title: 'y'.repeat(61) } }, { strip }).ok, false);
+    assert.equal(validate(s, { command: 'x', args: Object.fromEntries([...Array(7).keys()].map((i) => ['k' + i, 'v'])) }, { strip }).ok, false);
+  }
+});
 test('http helper: parses json, maps timeout/network, retries on 503 then succeeds, generic code table', async () => {
   const ctx = testCtx({ responses: [{ status: 503 }, { status: 200, json: { a: 1 } }] });
   const r = await call(ctx, { url: 'https://x.test/a', retries: 1 }); assert.equal(r.status, 200); assert.deepEqual(r.json, { a: 1 });
@@ -104,4 +115,11 @@ test('catalog: every kind in data/kinds.js is classified (free or a bundle), no 
   const { KINDS } = await import('../../data/kinds.js'); const missing = Object.keys(KINDS).filter((k) => bundleOf(k) === null);
   assert.deepEqual(missing, []);
   const all = Object.values(lists).flat(); assert.equal(new Set(all).size, all.length, 'a kind sits in two bundles');
+});
+test('catalog: firestore.rules carries the bundle lists exactly as rulesFragment() prints them (review M5: rules and functions cannot drift)', () => {
+  const rules = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../firestore.rules'), 'utf8');
+  const m = /\/\/ catalog:begin\n([\s\S]*?)\n\s*\/\/ catalog:end/.exec(rules); assert.ok(m, 'catalog markers in firestore.rules');
+  const norm = (t) => t.split('\n').map((l) => l.trim()).join('\n');
+  assert.equal(norm(m[1]), norm(require('../lib/catalog').rulesFragment()));
+  for (const fn of ['paidWriteOk(uid, kind);', 'householdPaidOk(hid, kind);']) assert.ok(rules.includes(fn), fn);
 });

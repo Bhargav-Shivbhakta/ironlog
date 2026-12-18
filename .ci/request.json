@@ -1,0 +1,14 @@
+{
+ "name": "dark-build-mxsesu6d",
+ "by": "builder",
+ "commands": [
+  {
+   "name": "release build + budget",
+   "run": "node tools/release/build.js"
+  },
+  {
+   "run": "node --test tools/release/*.test.js",
+   "minutes": 10
+  }
+ ]
+}
