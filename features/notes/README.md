@@ -12,7 +12,7 @@ One widget with two kinds, **Checklist** and **Note** (the old Checklists app an
 | `dev.html`, `dev.js`, `sample.js` | Dev page with made-up people (Alex, Sam) and lists. `?widgets=notes:L` (S M L W T), `?look=`, `?long=1`, `?many=1` (120 items), `?empty=1`, `?keys=1` (the pretend server has its keys). |
 | `make_jobs.py` → `tools/test/jobs/notes-*.json` | Real-click jobs with tap counts. |
 
-Run: `node --test "engines/notes/test/*.test.js"`; `node engines/notes/test/bite.mjs` (breaks 3 functions, shows the golden tests fail, restores); `NODE_PATH=$(npm root -g) node features/notes/test/dom.golden.mjs` (browser golden for the note editor's HTML rules);
+Run: `node --test "engines/notes/test/*.test.js"`; `node tools/mutation/notes-bite.mjs` (breaks 3 functions, shows the golden tests fail, restores); `NODE_PATH=$(npm root -g) node features/notes/test/dom.golden.mjs` (browser golden for the note editor's HTML rules);
 `node tools/test/training-taps.js tools/test/jobs/notes-l.json --page "features/notes/dev.html?widgets=notes:L" --widths 390,820,1440`; `node tools/test/ui-check.js "features/notes/dev.html?widgets=notes:L" --widths 390,820,1440 --larger`.
 
 ## Data model (one record per thing, so two phones never overwrite each other)
@@ -66,7 +66,7 @@ Photo/scan reading (needs the `notes.readImage` AI task and a key); file storage
 | Engine unit and golden tests `node --test engines/notes/test/*.test.js` | **102 pass, 0 fail** (Round 2 added: bus events and kind `listItems`, screens (summarise, tag suggestions, who, backlinks, report), blind shelf set). |
 | Golden vs the live code (`assets/notes-core.js`, `apps/checklist.html`), seeded: 300 random lists through 20 list functions (tops, kids, units, progress, rows in 3 modes, resync, regroup, toggle, edit, delete, clear, reset, indent, outdent, drop, move, add-after, paste, merge), `dueInfo` for 401 days × 4 reference days × 4 time zones (UTC, Auckland, Los Angeles, Kolkata) = 6,416, `ago` in the same zones, sort 200 seeds × 3 modes × pinned, bin at 29/30/31 days, the three starters word for word | roughly 20,000 comparisons, 0 differences |
 | DOM rules of the note editor (`dom.js` vs live `N.sanitize/display/plain`, in Chromium): `features/notes/test/dom.golden.mjs` | 1,200 comparisons, 0 differences |
-| **The tests bite**: `node engines/notes/test/bite.mjs` breaks `toggle` (sub-items not ticked), `dueInfo` (overdue off by one), `parseLines` (first line dropped); each makes the golden tests fail; files restored, tests pass again | 3 of 3 caught |
+| **The tests bite**: `node tools/mutation/notes-bite.mjs` breaks `toggle` (sub-items not ticked), `dueInfo` (overdue off by one), `parseLines` (first line dropped); each makes the golden tests fail; files restored, tests pass again | 3 of 3 caught |
 | Sync torture (`sync.test.js`): 3 devices, 1,000 random edits each (add, tick, edit, move, indent, delete, untick all) with devices going offline and back, 5 seeds | 0 items lost, all three agree on every item, order and text |
 | Locked notes (`lock.test.js`, `flows.js`): wrong passcode fails, right one and the recovery key work, a second device opens it, a scan of the whole database finds none of the words, search and AI skip it, it cannot be shared, relocks after the idle time | pass |
 | Sharing (`share.test.js`): both people edit a household list, a private list stays private, undo of sharing, circle editor vs viewer through the circle port | pass (circle port is a stub: the real one is a Question) |
@@ -113,7 +113,7 @@ Photo/scan reading (needs the `notes.readImage` AI task and a key); file storage
 ## Done (copy of docs/DONE.md, plus the Notes must-pass items). `[x]` = shown with evidence above; `[ ]` = not done or not proven. **The app is NOT done: unticked lines are listed.**
 ### 1. Nothing lost
 - [x] Every feature id has a home or was dropped under P-1 (parity table). Templates can be saved, used and deleted (Delete beside Use in the New sheet).
-- [x] Golden tests, 3 time zones where dates matter (4 used); 3 deliberate breaks fail the tests (bite.mjs).
+- [x] Golden tests, 3 time zones where dates matter (4 used); 3 deliberate breaks fail the tests (notes-bite.mjs).
 - [x] Parity with the mockup, control by control (above). [ ] A fresh verifier has not repeated it.
 ### 2. Does the whole job
 - [x] Core jobs with real clicks: daily ≤ 2 taps, weekly ≤ 3 (L 78 runs, S, M, Wide, Tall).

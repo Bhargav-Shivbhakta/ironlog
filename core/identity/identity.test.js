@@ -61,7 +61,7 @@ test('sign out everywhere ends the session on every device', async () => {
   assert.equal(a.id.session(), null); assert.equal(other.id.session(), null);
 });
 
-test('household: create, invite, partner joins; both see each other; default shares written at edit', async () => {
+test('household: create, invite, partner joins; both see each other; default shares written at view (R-9, 2026-12-18)', async () => {
   const w = world(); const a = await signedUp(w, 'sam@example.test'); const b = await signedUp(w, 'alex@example.test');
   await a.id.createHousehold('Home'); await settle();
   assert.ok(a.id.household().hid); assert.equal(a.id.partner(), null); assert.equal(a.id.session().claims.hid, a.id.household().hid);
@@ -70,7 +70,7 @@ test('household: create, invite, partner joins; both see each other; default sha
   await b.id.join(code); await settle(); await a.bus.idle(); await b.bus.idle();
   assert.equal(b.id.partner().uid, 'uid1'); assert.equal(a.id.partner().uid, 'uid2'); assert.equal(b.id.household().members.length, 2);
   assert.equal(a.events.filter(([t]) => t === 'household.changed').at(-1)[1].partnerUid, 'uid2');
-  const shares = w.server.list('users/uid2/shares'); assert.equal(shares.length, SHAREABLE.length); assert.ok(shares.every((s) => s.data.level === 'edit' && s.data.owner === 'uid2'));
+  const shares = w.server.list('users/uid2/shares'); assert.equal(shares.length, SHAREABLE.length); assert.ok(shares.every((s) => s.data.level === 'view' && s.data.owner === 'uid2'));
 });
 
 test('invite rules: single use, expiry, household full, 5 invites a day, lock after 5 wrong tries', async () => {

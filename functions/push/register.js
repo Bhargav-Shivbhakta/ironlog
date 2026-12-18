@@ -2,7 +2,7 @@
 const { fail } = require('../lib/errors');
 const { sha256 } = require('../lib/crypto');
 const { requireSignedIn } = require('../lib/entitled');
-const limit = require('../lib/limit'); const daily = require('./daily');
+const limit = require('../lib/limit'); const daily = require('./daily'); const { endpointOk } = require('./hosts');
 // registerPush / unregisterPush (callables). One record per device token; `doors` lists every door that registered on it (shared browser
 // subscription on Android/desktop), so the same token never rings twice. The token is a bearer address: never logged or returned.
 const DOORS = ['today', 'training', 'diet', 'todo', 'schedule', 'calendar', 'grocery', 'budget', 'skin', 'chores', 'pledge', 'clock', 'water', 'notes'];
@@ -24,7 +24,7 @@ async function kick(ctx, uid) { // each app start refreshes lastUsedAt, so the d
 // Direct web push (RFC 8291): {endpoint, keys:{p256dh, auth}} exactly as PushSubscription.toJSON() gives it. The endpoint is the address: never logged.
 async function registerWeb(ctx, uid, door, sub) {
   const endpoint = sub && sub.endpoint; const p256dh = sub && sub.keys && sub.keys.p256dh; const auth = sub && sub.keys && sub.keys.auth;
-  if (!DOORS.includes(door) || typeof endpoint !== 'string' || !/^https:\/\/[^\s]{8,1000}$/.test(endpoint)) fail('input.invalid');
+  if (!DOORS.includes(door) || !endpointOk(endpoint)) fail('input.invalid');   // known push services only (review M2)
   if (typeof p256dh !== 'string' || Buffer.from(p256dh, 'base64url').length !== 65 || typeof auth !== 'string' || Buffer.from(auth, 'base64url').length !== 16) fail('input.invalid');
   const id = sha256(endpoint).slice(0, 32); const ref = ctx.db.doc(`users/${uid}/pushSubscriptions/${id}`); const cur = await ref.get();
   if (!cur.exists) { const all = await ctx.db.collection(`users/${uid}/pushSubscriptions`).get(); if (all.size >= MAX_DEVICES) fail('quota.exceeded'); }

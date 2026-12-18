@@ -29,7 +29,7 @@ test('VAPID header: ES256 token with the push service origin, 12 h expiry, verif
   const pub = B(k.VAPID_PUBLIC_KEY); const key = crypto.createPublicKey({ key: { kty: 'EC', crv: 'P-256', x: pub.subarray(1, 33).toString('base64url'), y: pub.subarray(33).toString('base64url') }, format: 'jwk' });
   assert.ok(crypto.verify('sha256', Buffer.from(`${m[1]}.${m[2]}`), { key, dsaEncoding: 'ieee-p1363' }, B(m[3])));
 });
-function subscription() { const ua = crypto.createECDH('prime256v1'); ua.generateKeys(); return { endpoint: 'https://push.example.test/send/device-1', keys: { p256dh: ua.getPublicKey().toString('base64url'), auth: crypto.randomBytes(16).toString('base64url') } }; }
+function subscription() { const ua = crypto.createECDH('prime256v1'); ua.generateKeys(); return { endpoint: 'https://fcm.googleapis.com/fcm/send/device-1', keys: { p256dh: ua.getPublicKey().toString('base64url'), auth: crypto.randomBytes(16).toString('base64url') } }; }
 const keys = wp.newKeys(); const SEC = { VAPID_PUBLIC_KEY: keys.VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY: keys.VAPID_PRIVATE_KEY, VAPID_SUBJECT: 'mailto:ops@example.test' }; const ON = { adapters: { webpush: { enabled: true } } };
 test('register web subscription: validated, stored once per endpoint, endpoint never logged; send picks webpush for it', async () => {
   const sub = subscription(); const c = testCtx({ secrets: SEC, flags: ON, responses: [{ status: 201 }] });
@@ -42,7 +42,7 @@ test('register web subscription: validated, stored once per endpoint, endpoint n
   await reg.unregister(c, req('u1', { endpoint: sub.endpoint })); assert.equal(c._.db.paths('users/u1/pushSubscriptions').length, 0);
 });
 test('web push delivery results: gone drops the subscription, 429 and 5xx retry, bad VAPID is ours, off without keys', async () => {
-  const raw = subscription(); const sub = { id: 's', endpoint: 'https://push.example.test/x-long-enough', p256dh: raw.keys.p256dh, auth: raw.keys.auth, kind: 'webpush' };
+  const raw = subscription(); const sub = { id: 's', endpoint: 'https://updates.push.services.mozilla.com/wpush/v2/x-long-enough', p256dh: raw.keys.p256dh, auth: raw.keys.auth, kind: 'webpush' };
   const run = async (resp, o = {}) => wp.send(testCtx({ secrets: SEC, flags: ON, responses: Array(3).fill(resp), ...o }), sub, { title: 'T', body: 'B' });
   assert.deepEqual(await run({ status: 201 }), { ok: true }); assert.equal((await run({ status: 410 })).drop, true); assert.equal((await run({ status: 404 })).drop, true);
   const ours = await run({ status: 403 }); assert.equal(ours.ours, true); assert.equal(ours.drop, false);
@@ -52,4 +52,15 @@ test('web push delivery results: gone drops the subscription, 429 and 5xx retry,
   assert.equal((await wp.send(testCtx({ flags: ON }), sub, {})).code, 'push.off'); assert.equal((await wp.send(testCtx({ secrets: SEC }), sub, {})).code, 'push.off');
   assert.equal((await wp.send(testCtx({ secrets: SEC, flags: ON }), { ...sub, p256dh: 'AAAA' }, { title: 'x' })).drop, true);
   assert.deepEqual(await wp.selfTest(testCtx({ secrets: SEC })), { ok: true, note: 'key pair valid; send a test through a real subscription from the app' });
+});
+test('web push endpoints (review M2): only the browsers\' push services are accepted at registration and before a send', async () => {
+  const { endpointOk } = require('../push/hosts'); const sub = subscription(); const c = testCtx({ secrets: SEC, flags: ON, responses: [] });
+  for (const ok of ['https://fcm.googleapis.com/fcm/send/abc', 'https://updates.push.services.mozilla.com/wpush/v2/abc', 'https://wns2-by3p.notify.windows.com/w/?token=abc', 'https://web.push.apple.com/QGx-abc']) assert.equal(endpointOk(ok), true, ok);
+  for (const bad of ['https://attacker.example/x-long-enough', 'https://fcm.googleapis.com.attacker.example/x', 'https://evilfcm.googleapis.com/x', 'https://fcm.googleapis.com:8443/fcm/send/x', 'https://u:p@fcm.googleapis.com/fcm/send/x',
+    'http://fcm.googleapis.com/fcm/send/x', 'https://169.254.169.254/computeMetadata/v1', 'https://metadata.google.internal/x', 'https://push.services.mozilla.com.evil/x', 'https://a.b.notify.windows.com/x', null, 42]) {
+    assert.equal(endpointOk(bad), false, String(bad));
+    if (typeof bad === 'string') await assert.rejects(reg.register(c, req('u1', { subscription: { ...sub, endpoint: bad }, door: 'today' })), (e) => e.code === 'input.invalid', bad);
+  }
+  const raw = subscription(); const r = await wp.send(c, { id: 's', endpoint: 'https://attacker.example/stored-before-the-fix', p256dh: raw.keys.p256dh, auth: raw.keys.auth, kind: 'webpush' }, { title: 'T', body: 'B' });
+  assert.equal(r.code, 'BAD_ENDPOINT'); assert.equal(r.drop, true); assert.equal(c._.calls.length, 0, 'nothing is sent to a host off the list');
 });
