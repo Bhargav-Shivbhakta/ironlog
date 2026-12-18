@@ -1,0 +1,79 @@
+request: clock-fix3-mxsgs6m5 by builder
+PASS 358s #1 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-m.json
+FAIL 415s #2 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&running=1' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-m.json
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+    FAIL jobs: Named timer from M: Timer, pick Pasta, Start: Timeout 3000ms exceeded.
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded.
+FAIL 575s #3 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&h12=1' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-l.json
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+    FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded.
+PASS 417s #4 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-sheets.json
+PASS 132s #5 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:S' --widths 390,1440 --larger --jobs tools/test/jobs/clock-s.json
+PASS 49s #6 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:W,clock:T&h12=1' --widths 820,1440 --larger

@@ -1,0 +1,58 @@
+$ node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&h12=1' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-l.json
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(16) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:FAIL(2/9) js:PASS
+  FAIL jobs: New reminder, 7:00 weekdays: + Reminder, Save (L): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: Edit a reminder: tap it, change the time chip, Save (L): Timeout 3000ms exceeded. 
+RESULT: FAIL (18 failing checks, 0 warnings)
+
+
