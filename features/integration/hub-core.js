@@ -5,6 +5,7 @@ import { adaptersFor } from './adapters/index.js';
 import { shimsFor } from './needs.js';
 import { circlesFor, createPlacePort, createAiPort, createStoragePort, trainingPorts, pledgePorts, skinIo, notesPorts } from './ports.js';
 import { createNotifyHost } from './notify-host.js';
+import { accountKv } from '../../core/kv/snapshot.js';
 
 // the clash table of Skin (reference/skin-clash.json), fetched by the shell; tests pass `skinRef`
 const NODE_SCHEME = 'node:';       // a variable, so the bundler does not try to resolve node:fs for the browser
@@ -12,7 +13,7 @@ async function defaultSkinRef() { const built = globalThis.__assets && globalThi
   if (typeof fetch === 'function' && u.protocol !== 'file:') return (await fetch(u)).json(); const fs = await import(/* @vite-ignore */ NODE_SCHEME + 'fs'); return JSON.parse(fs.readFileSync(u, 'utf8')); }
 
 export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex', people = ['alex', 'sam'], names = { alex: 'Alex', sam: 'Sam' }, now = Date.now, owns = () => true, levelOf = () => 'edit', tz = 'UTC', call = null, circleRole = null, circleMembers = null, notifyChannels = null, skinRef = null, storage = null }) {
-  const made = new Map(), adapters = new Map();
+  const made = new Map(), adapters = new Map(); kv = accountKv(kv, me);       // peeks on the device store are keyed by account (review M4)
   storage = storage || createStoragePort(call);       // sealed photos go to the server's file calls unless the shell brought its own file store
   // h.uid() is the one way an app asks who is signed in (h.me() is the same value; peeks and per-account keys use h.uid)
   const h = { bus, store, kv, today, nowMin, hhmm, now, tz, uid: () => me, me: () => me, people: () => people.slice(), nameOf: (id) => names[id] || id, owns };

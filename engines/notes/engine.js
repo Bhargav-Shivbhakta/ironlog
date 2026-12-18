@@ -57,7 +57,7 @@ export function createNotes(d) {
   function watch(cb) {
     const offs = [], apply = (space) => (res) => {
       if (res.ended) return; let any = false;
-      for (const ch of res.changes || []) { const r = ch.record; if (ch.type === 'removed') { const o = S.recs.get(r.id); if (o) { S.recs.set(r.id, { ...o, deleted: true }); any = true; } } else { take(space, r); any = true; } }
+      for (const ch of res.changes || []) { const r = ch.record; if ((ch.origin === 'local' || ch.origin === 'ack') && S.recs.has(r.id)) continue; /* our own write: the engine already has it */ if (ch.type === 'removed') { const o = S.recs.get(r.id); if (o) { S.recs.set(r.id, { ...o, deleted: true }); any = true; } } else { take(space, r); any = true; } }
       if (any) { reindexIf(res.changes.map((ch) => S.recs.get(ch.record.id)).filter(Boolean)); cb && cb(); emit('notes.changed', { refs: refsOf(res.changes.map((ch) => ch.record.id)), source: 'remote' }); }
     };
     for (const sp of ['me', 'household', ...S.circles.map((x) => 'circle:' + x.cid)]) { try { const o = io.watch(sp, apply(sp)); if (o) offs.push(o); } catch { /* no session or no household yet */ } }
