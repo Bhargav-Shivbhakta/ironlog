@@ -1,0 +1,5 @@
+request: pledge-v3-wl-mxshgle8 by builder
+PASS 398s #1 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L' --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-l.json
+PASS 296s #2 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L' --widths 390,1440 --jobs tools/test/jobs/pledge-setup.json --no-toast
+PASS 251s #3 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L&theme=dark' --widths 390,1440 --larger --jobs tools/test/jobs/pledge-l.json --no-toast
+PASS 46s #4 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L&long=1&many=30' --widths 390,1440 --larger
