@@ -1,0 +1,58 @@
+$ node tools/test/tmp-todo-words.js 1440
+== templates @1440 | title: Templates | long lines 0 | hint smalls 3 | clipped 0 | <13px 0 | overflow no | js []
+  text: To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week More Pay the water bill Do this first · Yesterday Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam 2 done today 13 open in all Templates Add a set of tasks in one go. Weekly reset 4 tasks · Home Add Tidy the desk Plan meals for the week Check the calendar together Back up photos Trip prep 5 tasks · Travel Add Check passports Pack chargers Hold the post Ask a neighbour to water the plants Print the tickets Guests this weekend 3 tasks · Home Add Make up the guest room Buy fresh flowers Plan Saturday dinner
+  SMALL 4 tasks · Home
+  SMALL 5 tasks · Travel
+  SMALL 3 tasks · Home
+== search @1440 | title: Search To-Do | long lines 0 | hint smalls 0 | clipped 0 | <13px 0 | overflow no | js []
+  text: To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week More Pay the water bill Do this first · Yesterday Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam 2 done today 13 open in all Search To-Do Open tasks 13 Pay the water bill Yesterday · Home Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam Pick up the dry cleaning Errands Renew the parking permit Tomorrow · Home Book flights for March Wednesday · 1 of 3 steps Prepare the team update Thursday 14:00 · Work Return the library books Friday · Errands Pack for the trip Friday · Waiting on Book flights for March Buy a card for Jo’s birthday Saturday · S Given to Sam Send the weekly report Mon 21 Dec · Work Fix the squeaky hall door Someday · Home Plan the spring garden Someday · Home Search older tasks too
+== capture @1440 | title: Paste or say a list | long lines 1 | hint smalls 0 | clipped 0 | <13px 0 | overflow no | js []
+  text: To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week More Pay the water bill Do this first · Yesterday Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam 2 done today 13 open in all Paste or say a list Each line, bullet or spoken task becomes a task. You check them before they are added. Check them
+  LONG 16w: Each line, bullet or spoken task becomes a task. You check them before they are added.
+== board @1440 | title: Board | long lines 0 | hint smalls 0 | clipped 0 | <13px 0 | overflow no | js []
+  text: To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week More Pay the water bill Do this first · Yesterday Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam 2 done today 13 open in all Board By list By urgency Home 6 Pay the water bill Yesterday · Home Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam Renew the parking permit Tomorrow · Home Fix the squeaky hall door Someday · Home Plan the spring garden Someday · Home Errands 3 Pick up the dry cleaning Errands Return the library books Friday · Errands Buy a card for Jo’s birthday Saturday · S Given to Sam Work 2 Prepare the team update Thursday 14:00 · Work Send the weekly report Mon 21 Dec · Work Travel 2 Book flights for March Wednesday · 1 of 3 steps Pack for the trip Friday · Waiting on Book flights for March
+== insights @1440 | title: Insights | long lines 0 | hint smalls 0 | clipped 0 | <13px 0 | overflow no | js []
+  text: To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week More Pay the water bill Do this first · Yesterday Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam 2 done today 13 open in all Insights Is my list growing? You add more than you finish. A short pass to drop or move a few helps. Open To-DoWhy? Is a day too full? Your days look balanced. No day is crowded. Open To-DoWhy? O1 Needs 13 more tasks.
+== share @1440 | title: Share a list | long lines 2 | hint smalls 0 | clipped 0 | <13px 0 | overflow no | js []
+  text: To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week More Pay the water bill Do this first · Yesterday Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam 2 done today 13 open in all Share a list A buddy list is for one friend. A group list holds up to 5 people. The server keeps who can do what. List Home Errands Work Travel What they can do Editor Viewer They will see "this list" and everything in it. They can add, change, tick and delete tasks and give tasks to anyone in the list. They will not see your other lists, your weight, your money or anything else in the app. You can see who changed what, and undo it for 30 days. Make an invite code Join a list Join
+  LONG 22w: A buddy list is for one friend. A group list holds up to 5 people. The server keeps who can do what.
+  LONG 54w: They will see "this list" and everything in it. They can add, change, tick and delete tasks and give tasks to anyone in the list. They will not see your other l
+== bin @1440 | title: Recently deleted | long lines 0 | hint smalls 12 | clipped 0 | <13px 0 | overflow no | js []
+  text: To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week More Pay the water bill Do this first · Yesterday Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam 2 done today 13 open in all Recently deleted Deleted tasks stay here for 30 days. Plan Saturday dinner No day Restore Buy fresh flowers No day Restore Make up the guest room No day Restore Print the tickets No day Restore Ask a neighbour to water the plants No day Restore Hold the post No day Restore Pack chargers No day Restore Check passports No day Restore Back up photos No day Restore Check the calendar together No day Restore Plan meals for the week No day Restore Tidy the desk No day Restore Empty for good
+  SMALL No day
+  SMALL No day
+  SMALL No day
+  SMALL No day
+  SMALL No day
+  SMALL No day
+  SMALL No day
+  SMALL No day
+  SMALL No day
+  SMALL No day
+  SMALL No day
+  SMALL No day
+== exchange @1440 | title: Import and export | long lines 2 | hint smalls 0 | clipped 0 | <13px 0 | overflow no | js []
+  text: To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week More Pay the water bill Do this first · Yesterday Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam 2 done today 13 open in all Import and export Back up A file with every task, list and template. Keep it somewhere safe. Save a backup (JSON) Save as a spreadsheet (CSV) Nightly copy Saved 2026-12-14, 15 tasks (open tasks and the last 90 days). Bring back from the nightly copy Bring tasks in From a backup, or a CSV from Todoist, TickTick, Things or Apple Reminders. Choose a file Add from other places Android: share a page to Home Hub. iPhone: a Shortcut can open /do?cmd=add buy milk tomorrow. Email-in is off. Turn it on in To-Do settings.
+  LONG 13w: From a backup, or a CSV from Todoist, TickTick, Things or Apple Reminders.
+  LONG 13w: Android: share a page to Home Hub. iPhone: a Shortcut can open  .
+== settings @1440 | title: To-Do settings | long lines 3 | hint smalls 6 | clipped 0 | <13px 0 | overflow no | js []
+  text: To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week More Pay the water bill Do this first · Yesterday Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam 2 done today 13 open in all To-Do settings How it works A task with no day goes to Today Show what I finished today A small cheer when I finish (no sound) Keep a copy of my tasks every night Opens on Today Upcoming Week Reminders Remind me when a task is due Show the task title on the lock screen Quiet hours 22:00 to 07:00 Morning summary at 07:30 Things that happen by themselves A bill is due Makes a "Pay" task with a reminder; it ticks itself when the bill is paid. Do it Ask me Off Bill task ticked Marks the bill paid and logs the expense. Do it Ask me Off Grocery trip One task with the items left, by store; it ticks itself when the trip is done. Do it Ask me Off Birth
+  LONG 15w: Makes a "Pay" task with a reminder; it ticks itself when the bill is paid.
+  LONG 16w: One task with the items left, by store; it ticks itself when the trip is done.
+  LONG 13w: A gift task a week ahead and a wish task on the day.
+  SMALL Not switched on yet. It needs a key on the server.
+  SMALL Not switched on yet. It needs a key on the server.
+  SMALL Not switched on yet. It needs a key on the server.
+  SMALL Not switched on yet. It needs a key on the server.
+  SMALL Not switched on yet. It needs a key on the server.
+  SMALL Not switched on yet. It needs a key on the server.
+== filters ERROR page.click: Timeout 30000ms exceeded.
+== task @1440 | title: Task | long lines 0 | hint smalls 1 | clipped 0 | <13px 0 | overflow no | js []
+  text: Task Mark done Focus 25 min When Today Tomorrow Sun 13 Someday Steps Order Do this after… Call the dentist Pick up the dry cleaning Book flights for March Pack for the trip Return the library books Renew the parking permit Fix the squeaky hall door Plan the spring garden Send the weekly report Prepare the team update Reply to Sam about Saturday Buy a card for Jo’s birthday Do it during Schedule, today Breakfast Deep work Lunch with Sam Team call Gym, legs Priority None Low Medium High Time it takes None 15 min 30 min 1 hour 2 hours Repeat Never Daily Weekly Monthly List None Home Errands Work Travel Tags @outside @quick @call Remind me Usual At the time 10 min before 30 min before 1 hour before 1 day before A reminder needs a time. Shared S Only you Give it to Sam to share the load Give to Sam Link Notes Photos and files Photos and files are switched off in To-Do settings. Delete Done
+  SMALL Give it to Sam to share the load
+== rowmenu @1440 | title: undefined | long lines 0 | hint smalls 0 | clipped 0 | <13px 0 | overflow no | js []
+  text: Pay the water bill Today Tomorrow Pick a date… Snooze 1 hour Give to Sam Select… Can’t do it… Details… Delete
+== new @1440 | title: New task | long lines 0 | hint smalls 0 | clipped 0 | <13px 0 | overflow no | js []
+  text: New task When Today Tomorrow Pick a date Someday Steps Do it during Schedule, today Breakfast Deep work Lunch with Sam Team call Gym, legs Priority None Low Medium High Time it takes None 15 min 30 min 1 hour 2 hours Repeat Never Daily Weekly Monthly List None Home Errands Work Travel Tags @outside @quick @call Remind me Usual At the time 10 min before 30 min before 1 hour before 1 day before A reminder needs a time. Link Notes Cancel Add task
+
+
