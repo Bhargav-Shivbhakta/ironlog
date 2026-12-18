@@ -14,6 +14,8 @@ Structures and public facts only: no personal data, no values from anyone's acco
 | `app-store-rules.json` | Apple and Google rules we build against | Legal and compliance lead | 39 |
 | `service-prices.json` | Vendor prices and fees from the cost model | Program lead | 67 |
 | `legal-rules.json` | Device, privacy, subscription and advertising rules per country | Legal and compliance lead | 29 |
+| `skin-clash.json` | Skin clash check: ingredient classes and 25 pairs, our own words (DRAFT until a dermatologist or pharmacist signs) | Legal and compliance lead | 2 |
+| `tax-rules.json` | Income-tax tables for Budget's estimate, per country and year (US 2025 so far) | Legal and compliance lead | 1 |
 
 ## One entry
 
