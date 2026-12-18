@@ -1,0 +1,26 @@
+$ echo W3sibmFtZSI6ICJIaXN0b3J5OiBzZWFyY2ggdGhlIGxvZyAoTW9yZSwgSGlzdG9yeSwgTG9nLCB0eXBlKSBbdmVyaWZpZXI6IGV4cGVjdCBzY29wZWQgdG8gLmMtcGFnZV0iLCAidGFwcyI6IDMsICJkYWlseSI6IGZhbHNlLCAic3RlcHMiOiBbeyJjbGljayI6ICIud2lkZ2V0W2RhdGEtdHlwZT1cImNob3Jlc1wiXSBbZGF0YS1hY3Q9XCJjLm1lbnV8bW9yZVwiXSJ9LCB7ImNsaWNrIjogIi5jbS1tZW51IFtkYXRhLWFjdD1cImMucGFnZXxoaXN0b3J5XCJdIn0sIHsiY2xpY2siOiAiLmMtcGFnZSBbZGF0YS1hY3Q9XCJjLmhpc3QudGFifGxvZ1wiXSJ9LCB7ImZpbGwiOiBbIiNobC1xIiwgImZyaWRnZSJdfSwgeyJleHBlY3QiOiAiLmMtcGFnZSAuYy1wYWdlLWJvZHkgPj4gdGV4dD1DbGVhbiB0aGUgZnJpZGdlIn1dfSwgeyJuYW1lIjogIkhpc3Rvcnk6IHNlYXJjaCBieSBhIHBlcnNvbidzIG5hbWUgW3ZlcmlmaWVyOiBleHBlY3Qgc2NvcGVkIHRvIC5jLXBhZ2VdIiwgInRhcHMiOiAzLCAiZGFpbHkiOiBmYWxzZSwgInN0ZXBzIjogW3siY2xpY2siOiAiLndpZGdldFtkYXRhLXR5cGU9XCJjaG9yZXNcIl0gW2RhdGEtYWN0PVwiYy5tZW51fG1vcmVcIl0ifSwgeyJjbGljayI6ICIuY20tbWVudSBbZGF0YS1hY3Q9XCJjLnBhZ2V8aGlzdG9yeVwiXSJ9LCB7ImNsaWNrIjogIi5jLXBhZ2UgW2RhdGEtYWN0PVwiYy5oaXN0LnRhYnxsb2dcIl0ifSwgeyJmaWxsIjogWyIjaGwtcSIsICJTYW0iXX0sIHsiZXhwZWN0IjogIi5jLXBhZ2UgLmMtcGFnZS1ib2R5ID4+IHRleHQ9U2FtIn1dfV0= | base64 -d > /tmp/hj.json && node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1' --widths 390,820,1440 --larger --no-toast --jobs /tmp/hj.json
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) jobs:PASS(2) js:PASS
+  warn overlap: clipped 1 late · 2 due today · 2 don 326>326
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+  warn overlap: clipped 1 late · 2 due today · 2 don 326>326
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+  warn overlap: clipped 1 late · 2 due today · 2 don 356>356
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+  warn overlap: clipped 1 late · 2 due today · 2 don 356>356
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+RESULT: PASS (4 warnings)
+
+
