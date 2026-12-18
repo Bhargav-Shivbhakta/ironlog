@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/water-l.json --page 'features/water/dev.html?widgets=water:L' --widths 1440 --looks precision
+water-l.json: 15 job runs, 15 passed, 0 failed; 15 jobs (8 daily, max 2 taps; 7 weekly, max 3 taps)
+
+
