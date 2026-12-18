@@ -1,0 +1,3 @@
+request: g3-tw-mxsk55s0 by builder
+PASS 1057s #1 node tools/test/training-taps.js tools/test/jobs/grocery-tall.json --page 'features/grocery/dev.html?widgets=grocery:T' --widths 820,1440
+PASS 1057s #2 node tools/test/training-taps.js tools/test/jobs/grocery-wide.json --page 'features/grocery/dev.html?widgets=grocery:W' --widths 820,1440
