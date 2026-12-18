@@ -1,0 +1,19 @@
+request: clock-v2-dark-long-mxsfxcc5 by builder
+PASS 333s #1 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&theme=dark' --widths 390,1440 --larger --jobs tools/test/jobs/clock-l.json
+PASS 244s #2 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&theme=dark' --widths 390,1440 --larger --jobs tools/test/jobs/clock-m.json
+PASS 46s #3 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&long=1&big=1' --widths 390,1440 --larger
+PASS 46s #4 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&long=1&big=1&running=1' --widths 390,1440 --larger
+PASS 26s #5 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:S&long=1&big=1' --widths 390,1440 --larger
+FAIL 272s #6 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&running=1' --widths 390,820 --larger --jobs tools/test/jobs/clock-m.json
+    FAIL jobs: Turn a reminder off and Undo (M): Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Edit a reminder from M: tap it, Save: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Delete a reminder and Undo (M): Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Turn a reminder off and Undo (M): Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Edit a reminder from M: tap it, Save: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Delete a reminder and Undo (M): Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Turn a reminder off and Undo (M): Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Edit a reminder from M: tap it, Save: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Delete a reminder and Undo (M): Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Turn a reminder off and Undo (M): Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Edit a reminder from M: tap it, Save: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Delete a reminder and Undo (M): Timeout 3000ms exceeded. - element is not visible

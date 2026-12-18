@@ -1,0 +1,62 @@
+$ node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&long=1&big=1' --widths 390,1440 --larger
+precision 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 446>238
+  warn overlap: ellipsis Gym gym and then some more w 384>238
+  warn overlap: ellipsis Lie-in lie-in and then some  407>238
+  warn overlap: ellipsis Pick up Sam pick up sam and  441>238
+precision 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 462>238
+  warn overlap: ellipsis Gym gym and then some more w 399>238
+  warn overlap: ellipsis Lie-in lie-in and then some  417>238
+  warn overlap: ellipsis Pick up Sam pick up sam and  460>238
+precision 1440 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 446>341
+  warn overlap: ellipsis Gym gym and then some more w 384>341
+  warn overlap: ellipsis Lie-in lie-in and then some  407>341
+  warn overlap: ellipsis Pick up Sam pick up sam and  441>341
+precision 1440 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 462>341
+  warn overlap: ellipsis Gym gym and then some more w 399>341
+  warn overlap: ellipsis Lie-in lie-in and then some  417>341
+  warn overlap: ellipsis Pick up Sam pick up sam and  460>341
+almanac 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 446>234
+  warn overlap: ellipsis Gym gym and then some more w 384>234
+  warn overlap: ellipsis Lie-in lie-in and then some  407>234
+  warn overlap: ellipsis Pick up Sam pick up sam and  441>234
+almanac 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 462>234
+  warn overlap: ellipsis Gym gym and then some more w 399>234
+  warn overlap: ellipsis Lie-in lie-in and then some  417>234
+  warn overlap: ellipsis Pick up Sam pick up sam and  460>234
+almanac 1440 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 446>337
+  warn overlap: ellipsis Gym gym and then some more w 384>337
+  warn overlap: ellipsis Lie-in lie-in and then some  407>337
+  warn overlap: ellipsis Pick up Sam pick up sam and  441>337
+almanac 1440 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 462>337
+  warn overlap: ellipsis Gym gym and then some more w 399>337
+  warn overlap: ellipsis Lie-in lie-in and then some  417>337
+  warn overlap: ellipsis Pick up Sam pick up sam and  460>337
+daylight 390 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 446>236
+  warn overlap: ellipsis Gym gym and then some more w 384>236
+  warn overlap: ellipsis Lie-in lie-in and then some  407>236
+daylight 390 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 462>236
+  warn overlap: ellipsis Gym gym and then some more w 399>236
+  warn overlap: ellipsis Lie-in lie-in and then some  417>236
+daylight 1440 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 446>339
+  warn overlap: ellipsis Gym gym and then some more w 384>339
+  warn overlap: ellipsis Lie-in lie-in and then some  407>339
+  warn overlap: ellipsis Pick up Sam pick up sam and  441>339
+daylight 1440 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 462>339
+  warn overlap: ellipsis Gym gym and then some more w 399>339
+  warn overlap: ellipsis Lie-in lie-in and then some  417>339
+  warn overlap: ellipsis Pick up Sam pick up sam and  460>339
+RESULT: PASS (12 warnings)
+
+

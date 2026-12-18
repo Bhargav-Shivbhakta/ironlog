@@ -1,0 +1,42 @@
+$ node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&long=1&big=1&running=1' --widths 390,1440 --larger
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:PASS js:PASS
+  warn overlap: ellipsis Laundry laundry and then som 353>202
+  warn overlap: ellipsis Wake up wake up and then som 446>238
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:PASS js:PASS
+  warn overlap: ellipsis Laundry laundry and then som 366>202
+  warn overlap: ellipsis Wake up wake up and then som 462>238
+precision 1440 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS js:PASS
+  warn overlap: ellipsis Laundry laundry and then som 353>305
+  warn overlap: ellipsis Wake up wake up and then som 446>341
+  warn overlap: ellipsis Gym gym and then some more w 384>341
+precision 1440 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS js:PASS
+  warn overlap: ellipsis Laundry laundry and then som 366>305
+  warn overlap: ellipsis Wake up wake up and then som 462>341
+  warn overlap: ellipsis Gym gym and then some more w 399>341
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:PASS js:PASS
+  warn overlap: ellipsis Laundry laundry and then som 353>198
+  warn overlap: ellipsis Wake up wake up and then som 446>234
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:PASS js:PASS
+  warn overlap: ellipsis Laundry laundry and then som 366>198
+  warn overlap: ellipsis Wake up wake up and then som 462>234
+almanac 1440 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS js:PASS
+  warn overlap: ellipsis Laundry laundry and then som 353>301
+  warn overlap: ellipsis Wake up wake up and then som 446>337
+  warn overlap: ellipsis Gym gym and then some more w 384>337
+almanac 1440 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS js:PASS
+  warn overlap: ellipsis Laundry laundry and then som 366>301
+  warn overlap: ellipsis Wake up wake up and then som 462>337
+  warn overlap: ellipsis Gym gym and then some more w 399>337
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:PASS js:PASS
+  warn overlap: ellipsis Laundry laundry and then som 353>200
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:PASS js:PASS
+  warn overlap: ellipsis Laundry laundry and then som 366>200
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:PASS js:PASS
+  warn overlap: ellipsis Laundry laundry and then som 353>303
+  warn overlap: ellipsis Wake up wake up and then som 446>339
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:PASS js:PASS
+  warn overlap: ellipsis Laundry laundry and then som 366>303
+  warn overlap: ellipsis Wake up wake up and then som 462>339
+RESULT: PASS (12 warnings)
+
+
