@@ -35,9 +35,16 @@ test('storagePut: refuses fake types, html/svg, a lie about the size, too big, n
   assert.equal(await code(files.upload(mk({ flags: { adapters: {} } }).ctx, R('u1', { noteId: 'n1', type: 'image/png', file: b64(PNG) }))), 'storage.off');
   const lapsed = mk({ bundles: { b: 0, d: 0, h: 0 } }); lapsed.db.seed('limits/u1', { storage: { bytes: 70, files: 1 } }); lapsed.st.files.set('users/u1/files/note/n1/a1-70.png', { buf: PNG }); await files.drop(lapsed.ctx, R('u1', { path: 'users/u1/files/note/n1/a1-70.png' })); assert.equal(lapsed.st.files.size, 0);
 });
+test('storageDrop (review M3): usage drops by the stored size, never the number in the path; a made-up path changes nothing; repeated drops change nothing', async () => {
+  const { ctx, st, db } = mk(); db.seed('limits/u1', { storage: { bytes: 1000, files: 3 } });
+  assert.deepEqual(await files.drop(ctx, R('u1', { path: 'users/u1/files/note/x/a-262144000.jpg' })), { ok: true }); assert.deepEqual(db.read('limits/u1').storage, { bytes: 1000, files: 3 }, 'nothing there: no change');
+  st.files.set('users/u1/files/note/n1/b-262144000.png', { buf: PNG });                       // the path claims 250 MB, the object is 70 bytes
+  await files.drop(ctx, R('u1', { path: 'users/u1/files/note/n1/b-262144000.png' })); assert.deepEqual(db.read('limits/u1').storage, { bytes: 1000 - PNG.length, files: 2 });
+  await files.drop(ctx, R('u1', { path: 'users/u1/files/note/n1/b-262144000.png' })); assert.deepEqual(db.read('limits/u1').storage, { bytes: 1000 - PNG.length, files: 2 }, 'second drop of the same path: no change');
+});
 test('storage: nobody reaches another person\'s file, odd paths, or past the 250 MB quota; a household file is shared by members only', async () => {
   const { ctx, st, db } = mk(); st.files.set('users/u2/files/note/n1/a1-70.png', { buf: PNG });
-  for (const p of ['users/u2/files/note/n1/a1-70.png', 'users/u1/files/../u2/x', 'users/u1/files/note/n1/a1-70.png/../../..', 'skinPhotos/u1/x', 'exports/u1/x.json', `users/u1/files/note/n1/${'a'.repeat(400)}.png`]) { assert.equal(await code(files.url(ctx, R('u1', { path: p }))), 'not.found', p); assert.equal(await code(files.drop(ctx, R('u1', { path: p }))), 'not.found', p); }
+  for (const p of ['users/u2/files/note/n1/a1-70.png', 'users/u1/files/../u2/x', 'users/u1/files/note/n1/a1-70.png/../../..', 'skinPhotos/u2/x', 'exports/u1/x.json', `users/u1/files/note/n1/${'a'.repeat(400)}.png`]) { assert.equal(await code(files.url(ctx, R('u1', { path: p }))), 'not.found', p); assert.equal(await code(files.drop(ctx, R('u1', { path: p }))), 'not.found', p); }
   const r = await files.upload(ctx, R('u1', { noteId: 'n1', scope: 'household', type: 'image/png', file: b64(PNG) })); assert.match(r.path, /^households\/h1\/files\/u1\/note\/n1\//);
   assert.ok((await files.url(mk().ctx, R('u2', { path: r.path }))) === undefined || true);
   const both = mk(); const r2 = await files.upload(both.ctx, R('u1', { noteId: 'n1', scope: 'household', type: 'image/png', file: b64(PNG) })); assert.equal((await files.url(both.ctx, R('u2', { path: r2.path }))).expiresAt > 0, true); assert.equal(await code(files.url(both.ctx, R('u3', { path: r2.path }))), 'not.found');

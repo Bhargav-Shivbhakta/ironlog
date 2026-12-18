@@ -40,7 +40,7 @@ export function panel(v, key, big, col, nom) {
     if (!v.focusOn) {
       o += `<div class="seg seg--block" role="radiogroup" aria-label="Focus length">${v.presets.map((p, i) => `<button type="button" role="radio" aria-checked="${v.prefsFocus.work === p[0]}" data-act="${A('fo.preset', i)}">${p[0]} min</button>`).join('')}</div>` +
         `<input class="input mini-input" id="fo-label-${key}" data-in="fo.label" data-enter="fo.start" value="${esc(v.prefsFocus.label)}" maxlength="80" placeholder="What are you focusing on?" aria-label="What are you focusing on?">` +
-        `<div class="pfoot">${btn(A('fo.start'), 'Start focus', 'btn--primary', 'play')}<span class="wsub ell">${v.prefsFocus.brk} min breaks \u00b7 ${v.prefsFocus.rounds} rounds</span></div>` + `<div class="pfoot"${big ? '' : fitA(6)}>${btn(A('sheet', 'link'), 'Focus on a block or task', 'btn--plain', 'link')}</div>` + (nom ? '' : todayMeter(v, big ? 0 : 5));
+        `<div class="pfoot">${btn(A('fo.start'), 'Start focus', 'btn--primary', 'play')}${btn(A('sheet', 'link'), 'Block or task', 'btn--plain', 'link')}</div>` + (nom ? '' : todayMeter(v, big ? 0 : 5));
     } else {
       o += `<div class="frun"><p class="t-big" data-live="focus">${dur(v.fLeft)}</p><p class="wsub ell">${f.phase === 'work' ? 'Focus \u00b7 ' + esc(f.label || 'Focus') : 'Break'} \u00b7 round ${f.round} of ${f.rounds}${f.paused ? ' \u00b7 paused' : ''}</p></div><div class="t-bar" role="img" aria-label="Session progress"><i data-live="fbar" style="width:${v.fProg}%"></i></div>` +
         `<div class="bgrid">${f.paused ? btn(A('fo.resume'), 'Resume', 'btn--primary', 'play') : btn(A('fo.pause'), 'Pause', 'btn--primary', 'pause')}${btn(A('fo.end'), 'End', 'btn--secondary', 'square')}</div><div class="bgrid">${btn(A('fo.add1'), '1 min more', 'btn--secondary', 'plus')}${btn(A('fo.skip'), f.phase === 'work' ? 'Skip to break' : 'Skip break', 'btn--secondary', 'skip-forward')}</div>` + (nom ? '' : todayMeter(v, big ? 0 : 5));
@@ -69,13 +69,13 @@ export function body(v, size, key) {
     if (v.focusOn) return `<button type="button" class="tap" data-act="${A('sheet', 'clock:focus')}" aria-label="Focus, open Clock"><p class="t-big" data-live="focus">${dur(v.fLeft)}</p><p class="wsub">${f.phase === 'work' ? esc(f.label || 'Focus') : 'Break'}${f.paused ? ' \u00b7 paused' : ''}</p></button><div class="t-bar"><i data-live="fbar" style="width:${v.fProg}%"></i></div><div class="wfoot">${f.paused ? btn(A('fo.resume'), 'Resume', 'btn--secondary', 'play') : btn(A('fo.pause'), 'Pause', 'btn--secondary', 'pause')}</div>`;
     const t = v.run[0] || v.timers[0];
     if (t) return `<button type="button" class="tap" data-act="${A('sheet', 'clock:timers')}" aria-label="${esc(t.name)} timer, open Clock"><p class="t-big" data-live="t:${t.id}">${dur(v.tLeft(t))}</p><p class="wsub">${esc(t.name)}${t.run ? ' \u00b7 ends ' + v.tEnds(t) : ' \u00b7 paused'}</p></button><div class="t-bar"><i data-live="tbar:${t.id}" style="width:${v.tProg(t)}%"></i></div><div class="wfoot">${t.run ? btn(A('tm.pause', t.id), 'Pause', 'btn--secondary', 'pause') : btn(A('tm.resume', t.id), 'Resume', 'btn--secondary', 'play')}</div>`;
-    return `<button type="button" class="tap" data-act="${A('sheet', 'clock:alarms')}" aria-label="Time and next ${v.H.noun.toLowerCase()}, open Clock"><p class="t-big" data-live="clock">${v.clock}</p><p class="wsub">${v.nextText}</p></button><div class="wfoot">${btn(A('fo.start'), 'Focus ' + v.prefsFocus.work, 'btn--secondary', 'play')}</div>`;
+    return `<button type="button" class="tap" data-act="${A('sheet', 'clock:alarms')}" aria-label="Time and next ${v.H.noun.toLowerCase()}, open Clock"><p class="t-big" data-live="clock">${v.clock}</p><p class="wsub">${v.dateS}</p><p class="wsub">${ic('bell', 'icon--s')} ${v.nextShort}</p></button><div class="wfoot">${btn(A('fo.start'), 'Focus ' + v.prefsFocus.work, 'btn--secondary', 'play')}</div>`;
   }
   if (size === 'M') {
     let o = ''; if (v.focusOn) o += focusRow(v); v.timers.forEach((t, i) => { o += timerRow(v, t, i ? 6 : 0); });
     const top = v.alarms.slice(0, 2); top.forEach((a, i) => { o += alarmRow(v, a, i ? 9 : 7); });
     if (!o) o = `<p class="empty-line">${ic('bell')}Nothing running. Start a timer or a focus.</p>`;
-    return `<div class="rows">${o}</div><div class="wfoot" data-fit="8">${btn(A('tm.new'), 'Timer', 'btn--secondary', 'timer')}${v.focusOn ? '' : btn(A('fo.start'), 'Focus ' + v.prefsFocus.work, 'btn--secondary', 'play')}</div>`;
+    return `<p class="wsub ell" data-fit="20"><span data-live="clock">${v.clock}</span> \u00b7 ${v.dateS}</p><div class="rows">${o}</div><div class="wfoot" data-fit="1">${btn(A('tm.new'), 'Timer', 'btn--secondary', 'timer')}${v.focusOn ? '' : btn(A('fo.start'), 'Focus ' + v.prefsFocus.work, 'btn--secondary', 'play')}</div>`;
   }
   if (size === 'L') return lhead(v) + panel(v, key);
   if (size === 'W') return wcol(v) + panel(v, key, false, true, true);

@@ -138,3 +138,11 @@ test('"who is not a function": the engine and the model take a plain value or no
   await seed(base.store, [['a', chore('Dishes')]]); const b = await e.board('alex'); assert.equal(b.today, '2026-12-17'); assert.deepEqual(b.people, ['alex', 'sam']); assert.equal((await e.done('a')).ok, true, 'me given as a string');
   const none = createChores({ store: base.store, bus: base.bus, hhmm: () => '09:00', now: () => 1, kv: base.kv }); assert.doesNotThrow(() => none.d.me()); assert.deepEqual(none.d.people(), []);
 });
+
+test('helperAutoConfirm: off by default, written to the household settings/chores record (what the server sweep reads), and back off', async () => {
+  const { chores, store } = setup({ today: '2026-12-16' });
+  assert.equal(await chores.helper.autoConfirm(), false);
+  assert.deepEqual(await chores.helper.setAutoConfirm(true), { ok: true, on: true }); assert.equal(await chores.helper.autoConfirm(), true);
+  assert.equal((await store.get({ kind: 'settings', id: 'chores', owner: null })).helperAutoConfirm, true);
+  await chores.helper.setAutoConfirm('yes'); assert.equal(await chores.helper.autoConfirm(), false, 'only a real true turns it on');
+});

@@ -5,7 +5,7 @@ import * as TM from './timers.js';
 import * as RG from './ring.js';
 import * as PU from './push.js';
 import { CFG } from './config.js';
-import { snoozeLen } from './time.js';
+import { snoozeLen, label as timeLabel } from './time.js';
 import { addMore } from './engine-more.js';
 
 export function createClock(d) {
@@ -30,7 +30,7 @@ export function createClock(d) {
     if (!old && s.alarms.length >= CFG.alarm.maxAlarms) return { error: 'limit', message: 'That is the most reminders Clock keeps (' + CFG.alarm.maxAlarms + '). Delete one first.' };
     const r = AL.normalise({ ...form, id: old ? old.id : C.id('a') }, old || {}); if (r.error) return r;
     const was = old ? { ...old } : null; await C.putAlarm(r.alarm); await E.arm();
-    return C.res(old ? noun() + ' saved' : noun() + ' set ' + r.alarm.time, async () => { if (was) await C.putAlarm(was); else await C.dropAlarm(r.alarm.id); await E.arm(); }, { alarm: r.alarm });
+    return C.res(old ? noun() + ' saved' : noun() + ' set ' + timeLabel(r.alarm.time, prefs().hour24 !== false), async () => { if (was) await C.putAlarm(was); else await C.dropAlarm(r.alarm.id); await E.arm(); }, { alarm: r.alarm });
   };
   E.toggleAlarm = async (id) => {
     const a = C.alarmById(id); if (!a) return null; const was = { ...a };
