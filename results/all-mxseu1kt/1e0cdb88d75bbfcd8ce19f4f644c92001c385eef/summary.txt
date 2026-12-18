@@ -1,0 +1,10 @@
+request: all-mxseu1kt by builder
+PASS 107s #1 all node tests
+PASS 2s #2 functions tests
+FAIL 56s #3 firestore + storage rules (emulator)
+    not ok 41 - pledgeShares
+    error: |-
+    not ok 60 - every registry kind: the owner (or a household member) writes; a stranger and signed-out do not; partner follows the share level
+    error: '1 subtest failed'
+PASS 3s #4 release build + budget
+PASS 89s #5 journeys
