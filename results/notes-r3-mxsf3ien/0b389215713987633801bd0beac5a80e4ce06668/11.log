@@ -1,0 +1,18 @@
+$ node features/notes/test/flows.js
+ok   recovery key is shown once
+ok   a wrong recovery key is refused with a plain line
+ok   the locked list shows no words from inside it
+ok   search finds nothing in the locked list
+ok   the database has no plain words of the locked list
+ok   a locked list offers Unlock, not its text
+ok   a wrong passcode says so
+ok   the right passcode opens it
+ok   a note edit is saved (cleaned of unsafe HTML)
+ok   History lists the change with Undo
+ok   Undo from History takes the change back
+ok   an automation can be set to Ask me
+ok   the AI helper switch is off until turned on
+no JS errors
+all flow checks passed
+
+

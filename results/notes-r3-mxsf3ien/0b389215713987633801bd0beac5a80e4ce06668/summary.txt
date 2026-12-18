@@ -1,0 +1,63 @@
+request: notes-r3-mxsf3ien by builder
+TIMEOUT 1500s #1 node tools/test/training-taps.js tools/test/jobs/notes-l.json --page 'features/notes/dev.html?widgets=notes:L' --widths 390,820,1440 --looks precision
+    FAIL precision 390 | daily  1 tap  | L: tick an item | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  1 tap  | L: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | L: jot a note (note chip, type, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: start a checklist (type [ ] name, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: add an item (type, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  1 tap  | L: clear ticked | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 2 taps | L: untick all (item, Untick all) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  2 taps | L: delete an item, with Undo (item, delete) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 2 taps | L: indent an item (item, Indent) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 2 taps | L: move an item later (item, Move later) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 3 taps | L: set a due date and a reminder (item, Tomorrow, 9:00 on the day) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 2 taps | L: start from a starter (plus, Use) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | L: add a tag (item, type, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | daily  1 tap  | L: tick an item | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | daily  1 tap  | L: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | daily  1 tap  | L: jot a note (note chip, type, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | daily  0 taps | L: start a checklist (type [ ] name, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | daily  0 taps | L: add an item (type, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | daily  1 tap  | L: clear ticked | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | weekly 2 taps | L: untick all (item, Untick all) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | daily  2 taps | L: delete an item, with Undo (item, delete) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | weekly 2 taps | L: indent an item (item, Indent) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | weekly 2 taps | L: move an item later (item, Move later) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | weekly 3 taps | L: set a due date and a reminder (item, Tomorrow, 9:00 on the day) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL 280s #2 node tools/test/training-taps.js tools/test/jobs/notes-m.json --page 'features/notes/dev.html?widgets=notes:M' --widths 390,1440 --looks precision
+    FAIL precision 390 | daily  1 tap  | M: tick an item | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  1 tap  | M: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | M: tick an item | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | M: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+FAIL 203s #3 node tools/test/training-taps.js tools/test/jobs/notes-s.json --page 'features/notes/dev.html?widgets=notes:S' --widths 390,1440 --looks precision
+    FAIL precision 390 | daily  1 tap  | S: tick the first item | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | S: tick the first item | locator.waitFor: Timeout 2500ms exceeded.
+FAIL 141s #4 node tools/test/training-taps.js tools/test/jobs/notes-tall.json --page 'features/notes/dev.html?widgets=notes:T' --widths 1440 --looks precision
+    FAIL precision 1440 | daily  1 tap  | Tall: tick an item | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | Tall: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+FAIL 176s #5 node tools/test/training-taps.js tools/test/jobs/notes-wide.json --page 'features/notes/dev.html?widgets=notes:W' --widths 1440 --looks precision
+    FAIL precision 1440 | daily  1 tap  | Wide: tick an item | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | Wide: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Wide: add an item (type, Return) | locator.waitFor: Timeout 2500ms exceeded.
+PASS 40s #6 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L&empty=1' --widths 390,820,1440 --larger
+PASS 61s #7 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L' --widths 390,820,1440 --larger
+PASS 24s #8 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:W' --widths 1440 --larger
+PASS 27s #9 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:M' --widths 390,1440 --larger
+FAIL 41s #10 node features/notes/test/screens.js
+    FAIL 390: a shared list suggests who does the item
+PASS 13s #11 node features/notes/test/flows.js
+PASS 36s #12 node features/notes/test/long.js
+PASS 1s #13 node features/notes/test/dom.golden.mjs
+FAIL 320s #14 node tools/check/rules-check.js
+    FAIL  P-9   Personal data scan: 30 findings, 154 allowlisted warnings (37 files/kinds), in 1878 files
+    FAIL  A-2   New or grown files over the line cap: 47 over the 400-line cap (new or crossed), 0 already-over files grew; 1431 changed code files
+    FAIL  C-1   No toISOString for local dates in new code: 11 new lines build a date from toISOString (use engines/time dateKey; add // utc-ok if UTC is meant)
+    FAIL  R-1   sw.js precache list has no missing files: 85 entries, 8 missing
+    FAIL  A-2   Line cap (existing a2-line-cap): 47 of 1434 files over 400 lines (77912 lines in them) [baseline 21, WORSE]
+    FAIL  C-1   Duplicate helpers (existing c1-duplicates): 1713 function names defined in 2+ files outside core/ (281 look like shared helpers) [baseline 502, WORSE]
+    FAIL  U-2   Design tokens (existing u2-tokens): 6913 hand-written values in 97 files (hex 3813, rgb/hsl 617, px font sizes 2483) [baseline 6670, WORSE]
+    FAIL  D-2   Firestore access outside data/ (existing d2-firestore): 1468 Firestore path calls in 77 files outside data/ [baseline 721, WORSE]
+    FAIL  K-2   Secret scan (existing k2-secrets): 6 possible secrets in 1884 text files
+    FAIL  K-5   Unsafe patterns (existing k5-unsafe): 375 flagged (eval/new Function 3, unescaped HTML writes 372); 1135 innerHTML-style writes in all [baseline 273, WORSE]
+    FAIL  K-6   Outside scripts pinned (existing k6-pinned): 7 of 15 outside URLs have problems; 64 of 76 pages have no content security policy [baseline 28, WORSE]
+    FAIL  Q-1   Unit tests (core, data, engines, features): 1492 of 1493 tests pass, 1 fail, in 206 files (93s)
