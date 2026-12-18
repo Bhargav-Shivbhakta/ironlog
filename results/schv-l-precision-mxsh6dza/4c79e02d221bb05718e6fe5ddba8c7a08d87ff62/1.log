@@ -1,0 +1,20 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --looks precision --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-l.json
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(16) toast:n/a jobs:PASS(34) js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  338>328
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(16) toast:n/a jobs:PASS(34) js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  338>328
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a jobs:PASS(34) js:PASS
+  warn overlap: clipped Schedule widget, large 386>386
+  warn overlap: clipped Study session missedMove to  368>358
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a jobs:PASS(34) js:PASS
+  warn overlap: clipped Schedule widget, large 386>386
+  warn overlap: clipped Study session missedMove to  368>358
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a jobs:PASS(34) js:PASS
+  warn overlap: clipped Study session missedMove to  441>431
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a jobs:PASS(34) js:PASS
+  warn overlap: clipped Study session missedMove to  441>431
+RESULT: PASS (6 warnings)
+
+
