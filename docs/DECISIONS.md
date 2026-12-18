@@ -2,6 +2,9 @@
 
 Newest first. Each entry gives the decision, why, and where it lives in the code.
 
+## 2026-12-18 CEO: household partners are view-only by default (replaces DATA-MODEL R-9 default)
+Asked 19:00 PT, CEO: "I agree!". Joining a household gives the partner **view** on shareable kinds by default; **edit** is granted per app by the owner (one switch per app in sharing settings), and can be taken back. Money and body data follow the same rule (and body data stays owner-only where the security review says so). Existing two-owner households keep what they have today, migrated as explicit per-app edit grants, so nothing changes for them.
+
 ## 2026-12-18 CTO: Clock CLK-001..003 and 008 move to the shell
 Sign-in, "who is this", the Hub nav bar and the theme switch are not dropped: the new shell owns them for every app (core/identity, features/app.js, looks). Clock no longer draws its own. Nothing is lost (P-1).
 
