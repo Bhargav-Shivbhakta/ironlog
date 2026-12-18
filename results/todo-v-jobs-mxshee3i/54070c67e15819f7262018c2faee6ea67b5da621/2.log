@@ -1,0 +1,27 @@
+$ node tools/test/tmp-todo-jobs.js 1440
+   To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week More Pay the water bill Yesterday · Home Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam 2 done today 13 open in all
+JOB week view | PASS | taps 1 | js []
+  pending: To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week Pending Pay the water bill Yesterday · Ho
+   all: To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week All Pay the water bill Yesterday · Home C
+   done: To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week Done Send the weekly report Done at 4:35 
+JOB pending all done views | PASS | taps 6 | js []
+  toast (none)
+JOB edit title | PASS | taps 1 | js []
+  menu Show tasks from Every list Home 6 Errands 3 Work 2 Travel 2 Tags @outside @quick @call Smart lists Overdue 1 High priority 1 No date 2 Waiting on others 1 This week 9 Save or edit lists…
+  tag td.filter|L|tag:outside rows 1 To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week More Showing @outside Pick up the dry cleaning Errands 2 done today 13 open in all
+JOB tag filter | PASS | taps 2 | js []
+JOB dependency see and unlink | ERROR page.click: Timeout 30000ms exceeded. | taps 1 | js []
+  chip td.ts.block|Breakfast state true
+JOB attach to schedule block | PASS | taps 2 | js []
+  menu Pay the water bill Today Tomorrow Pick a date… Snooze 1 hour Give to Sam Select… Can’t do it… Details… Delete
+  toast Moved to today: Pay the water bill Undo
+JOB reschedule overdue to a date | PASS | taps 2 | js []
+   null
+  done view To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week Done Send the weekly report Done at 4:36 Water the plants Done at 4:36 2 done today 13 open in all
+JOB see who ticked it | no "who ticked it" text visible in Done | taps 1 | js []
+  move menu Move 1 tasks to Today Tomorrow Pick a date… Someday
+  toast Moved 1 task to tomorrow Undo
+  toast2 Deleted 1 task Undo open before 13 after 12 delete taps 4
+JOB bulk move and delete (Tall) | PASS | taps 9 | js []
+
+
