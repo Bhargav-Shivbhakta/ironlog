@@ -17,3 +17,4 @@ CEO 2026-12-17 (applies to every app, each equally important): target 10 on ever
 Shared machine: never run pkill/killall or kill browsers or processes you did not start; run one browser check at a time; retry a crashed run once.
 Checks: run heavy browser checks and the rules emulator on GitHub with `node tools/ci/submit.js` (tools/ci/README.md; each request gets its own machine, results come back in a few minutes). Wrap any local Playwright run as `bash tools/ci/lock.sh <command>` so only one browser runs here at a time.
 Before you report: check your work yourself against docs/briefs/app-verifier-brief.txt (a fresh verifier will check it again after you).
+Fonts: the workspace cannot load the real fonts, so local layout checks use a fallback font and can miss overflow. Layout checks (ui-check, long-content, jobs at 820/1440) count only when run on GitHub with submit.js (real Inter/Newsreader).
