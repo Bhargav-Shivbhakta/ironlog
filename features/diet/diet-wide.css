@@ -1,0 +1,16 @@
+/* The Wide and Tall bodies' rules (laptop only): the week strip, the two columns, the habit list. features/diet/peek.js links this file only when one of those sizes is drawn; the full app links it with the rest. Same order as when they were in diet-widget.css. */
+.dw-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;flex:1;min-height:0}
+.dw-col{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.dw-col>*{flex-shrink:0}
+.dw-col2{border-inline-start:1px solid var(--color-line);padding-inline-start:28px;margin-inline-start:-1px}
+.dw-sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:600 calc(.9375rem * var(--text-scale))/1.3333 var(--font-sans);margin-top:2px}
+.dw-sec span{font-weight:500;color:var(--color-ink-2);font-size:calc(.8125rem * var(--text-scale))}
+[data-look="almanac"] .dw-sec b{font:400 calc(1.25rem * var(--text-scale))/1.2 var(--font-serif)}
+.dw-week{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:0!important}
+.dw-week button{min-height:58px!important;align-content:center;gap:3px}
+.dw-week .wb{display:block;width:20px;height:4px;border-radius:2px;background:var(--color-track);overflow:hidden;margin:2px auto 0}
+.dw-week .wb i{display:block;height:100%;background:var(--color-graphic);border-radius:2px}
+.dw-week .wb.plan i{background:var(--color-line-strong)}
+.dw-macs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-3) var(--space-5)}
+.dw-hab .t{font-size:calc(.9375rem * var(--text-scale))}
+.dw-hab .t small{font-size:calc(.8125rem * var(--text-scale))}
