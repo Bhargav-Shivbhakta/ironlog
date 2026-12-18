@@ -10,6 +10,10 @@ test('config kind lists equal the lists in firestore.rules (shareable, circle, p
   for (const t of Object.values(cfg.TEMPLATES)) for (const role of Object.values(t)) for (const k of Object.keys(role)) assert.ok(cfg.SHAREABLE.includes(k) || k === 'busySlots', k);
   for (const [app, t] of Object.entries(cfg.TEMPLATES)) for (const [role, kinds] of Object.entries(t)) for (const [k, lvl] of Object.entries(kinds)) if (lvl === 'edit' && role === 'coach') assert.ok(cfg.PLAN_KINDS.includes(k), `${app} coach edit ${k} must be a plan kind (rules: grantWrite)`);
 });
+test('templates (review H2, M1): no template grants goals, body, checkins, water or money; pledge roles get pledgeShares and never pledges', () => {
+  for (const [app, t] of Object.entries(cfg.TEMPLATES)) for (const [role, kinds] of Object.entries(t)) for (const k of Object.keys(kinds)) assert.ok(!cfg.OPT_IN.includes(k) && k !== 'pledges', `${app} ${role} ${k}`);
+  assert.deepEqual(cfg.TEMPLATES.pledge, { viewer: { pledgeShares: 'view' }, coach: { pledgeShares: 'view' } }); assert.ok(!cfg.SHAREABLE.includes('pledges'));
+});
 const people = (c, ...uids) => uids.forEach((u, i) => c._.db.seed(`users/${u}`, { displayName: `Person ${i}`, color: 'blue', householdId: '' }));
 const A = { age16: true };
 

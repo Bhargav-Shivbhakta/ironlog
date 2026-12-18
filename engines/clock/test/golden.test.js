@@ -106,7 +106,9 @@ test('stopwatch display equals live fmtStopwatch', { skip }, () => {
 test('timers restored after a reload equal live loadTimers', { skip }, async () => {
   let n = 0; const r = rng(4);
   for (let i = 0; i < 300; i++) {
-    const now = 1.8e12, total = int(r, 5, 7200), running = r() < 0.6, elapsed = int(r, 0, total + 600), rec = { id: 't' + i, name: 'x', total, remaining: int(r, 1, total), running, startedAt: running ? now - elapsed * 1000 : 0, remainingAtStart: running ? int(r, 1, total) : null };
+    // half the cases sit on the edge (time left within -5..+3 s of zero) and carry sub-second start times, so floor/ceil and the "<= 0" test both matter
+    const now = 1.8e12, total = int(r, 5, 7200), running = r() < 0.7, rs = int(r, 1, total), edge = i % 2 === 0, elapsed = edge ? Math.max(0, rs + int(r, -3, 5)) : int(r, 0, total + 600), ms = i % 3 === 0 ? 0 : int(r, 1, 999);
+    const rec = { id: 't' + i, name: 'x', total, remaining: int(r, 1, total), running, startedAt: running ? now - elapsed * 1000 - ms : 0, remainingAtStart: running ? rs : null };
     const ctx = clockState(['loadTimers'], { timers: [] }, { Date: fakeDate(now), profileDoc: () => ({ get: async () => ({ exists: true, data: () => ({ json: JSON.stringify([rec]) }) }) }) });
     await ctx.loadTimers(); const lt = vm_run(ctx, 'timers[0]'), mine = TM.fromLive(rec, now);
     assert.equal(TM.left(mine, now), lt.remaining, JSON.stringify(rec)); assert.equal(mine.run, !!lt.running); n++;

@@ -4,7 +4,7 @@
 // by the app straight to `skinPhotos/{uid}/` under storage.rules (the server never holds that key).
 //   storagePut   {noteId | taskId, name, type, size?, file(base64), scope?:'me'|'household'} -> {path, name, type, size}        (client name adapters.storage.upload)
 //   storageGet   {path} -> {url, expiresAt}   a signed link that lasts 10 minutes                                               (adapters.storage.get)
-//   storageDrop  {path} -> {ok:true}                                                                                            (adapters.storage.remove)
+//   storageDrop  {path} -> {ok:true}   usage drops by the stored object's size; a path with nothing behind it changes nothing   (adapters.storage.remove)
 //   choreProofPut {choreId, entryId, image(base64), mime} -> {path}    choreProofDrop {path} -> {ok:true}                       (Chores, flag adapters.storage)
 // Paths:   users/{uid}/files/{area}/{ref}/{id}-{bytes}.{ext}        the person's own (deleted with the account: data-rights/deletion deletes the prefix)
 //          households/{hid}/files/{uid}/{area}/{ref}/{id}-{bytes}.{ext}   shared with the household: any member may read or remove; the bytes count against the uploader
@@ -58,7 +58,9 @@ async function url(ctx, req) {
 }
 async function drop(ctx, req, { area } = {}) {   // removing never needs a bundle: a lapsed account can always delete its own files
   const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'files' }); const a = await authorise(ctx, uid, (req.data || {}).path, { area }); if (!a) fail('not.found');
-  await ctx.storage.remove(req.data.path); await addUsage(ctx, a.owner, -a.size, -1); ctx.log.info('removed', { fn: 'storageDrop', uid, kind: a.area, outcome: 'ok' }); return { ok: true };
+  // The size subtracted is the stored object's own (its metadata), never the number in the path; a path with no object behind it changes nothing (review M3).
+  const size = await ctx.storage.removeSized(req.data.path); if (size == null) return { ok: true };
+  await addUsage(ctx, a.owner, -size, -1); ctx.log.info('removed', { fn: 'storageDrop', uid, kind: a.area, outcome: 'ok' }); return { ok: true };
 }
 async function proofPut(ctx, req) {
   const d = req.data || {}; if (typeof d.choreId !== 'string' || !ID.test(d.choreId) || typeof d.entryId !== 'string' || !ID.test(d.entryId)) fail('input.invalid');

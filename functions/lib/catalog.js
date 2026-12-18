@@ -2,7 +2,7 @@
 // Kind -> bundle. One list, used by the guard here and printed into firestore.rules by `node lib/catalog.js` so they can't drift
 // (docs/security/ENTITLEMENTS.md §2, §5.1). '' = free. The test checks that every kind in data/kinds.js is classified.
 const BODY = ['workouts', 'cardio', 'checkins', 'water', 'waterPlan', 'diary', 'goals', 'recipes', 'meals', 'trainingPlan', 'body',
-  'skinPlan', 'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews', 'skinPhotos', 'skinVault', 'pledges', 'foods'];
+  'skinPlan', 'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews', 'skinPhotos', 'skinVault', 'pledges', 'pledgeShares', 'foods'];
 const DAY = ['routines', 'blockDone', 'scheduleCategories', 'events', 'focusSessions', 'alarms', 'notes', 'occasions', 'occasionCategories',
   'tasks', 'taskLists', 'taskTemplates', 'lists', 'listItems'];
 const HOME = ['transactions', 'budgetCategories', 'bills', 'recurring', 'debts', 'accounts', 'investments', 'incomeSources', 'taxReturns',
