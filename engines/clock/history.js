@@ -14,7 +14,8 @@ export function groups(list, zone = deviceZone(), use24 = true) {
   for (const h of list || []) {
     const ms = typeof h.at === 'number' ? h.at : Date.parse(h.at), z = toZone(Number.isFinite(ms) ? ms : 0, zone), [y, m, d] = z.date.split('-').map(Number);
     const day = DAYL[z.weekday] + ', ' + MONL[m - 1].slice(0, 3) + ' ' + d; if (!idx[day]) { idx[day] = { day, items: [] }; out.push(idx[day]); }
-    idx[day].items.push({ ...h, time: timeLabel(z.time, use24) });
+    const tl = /^\d{1,2}:\d{2}$/, title = tl.test(h.title) ? timeLabel(h.title.padStart(5, '0'), use24) : h.title, meta = !h.meta || tl.test(h.meta) || h.meta === h.title ? '' : h.meta;   // a time as the name or the note is not repeated beside the time
+    idx[day].items.push({ ...h, title, meta, time: timeLabel(z.time, use24) });
   }
   return out;
 }
