@@ -115,6 +115,9 @@ test('catalog: every kind in data/kinds.js is classified (free or a bundle), no 
   const { KINDS } = await import('../../data/kinds.js'); const missing = Object.keys(KINDS).filter((k) => bundleOf(k) === null);
   assert.deepEqual(missing, []);
   const all = Object.values(lists).flat(); assert.equal(new Set(all).size, all.length, 'a kind sits in two bundles');
+  for (const k of ['events', 'occasions', 'occasionCategories', 'alarms', 'focusSessions', 'dailyScores']) assert.equal(bundleOf(k), '', `${k} is free (CEO bundles 2026-12-18)`);
+  for (const k of ['notes', 'lists', 'listItems']) assert.equal(bundleOf(k), 'h', `${k} is Home`);
+  assert.equal(require('../lib/catalog').APP_BUNDLE.notes, 'h'); assert.equal(require('../lib/catalog').DOOR_BUNDLE.clock, '');
 });
 test('catalog: firestore.rules carries the bundle lists exactly as rulesFragment() prints them (review M5: rules and functions cannot drift)', () => {
   const rules = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../firestore.rules'), 'utf8');

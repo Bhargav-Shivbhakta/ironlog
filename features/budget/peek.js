@@ -7,9 +7,7 @@ export async function peekBudget(h, registry, c = {}) {
   // until the real widget is in, the first tap on a Budget control wakes it and then repeats that tap
   let woke = false; if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('[data-act^="b."]'); if (!t || woke || !c.ensure) return; woke = true; e.stopPropagation(); e.preventDefault(); c.ensure('budget').then(() => setTimeout(() => t.click(), 0)); }, true);
   registry.register({ type: 'budget', app: 'budget', title: 'Budget', icon: 'wallet', async load(size) {
-    const uid = uidOf(h, c), look = (typeof document !== 'undefined' && document.documentElement.dataset.look) || 'precision'; let html = null;
-    try { html = uid && localStorage.getItem(peekKey(uid, size, look)); } catch { /* no storage */ }
-    const body = html || '<div class="wl"><span class="t">Budget<small>Opening…</small></span></div>';
-    return { body };
+    void uidOf; void size;
+    return { body: '<div class="wl"><span class="t">Budget<small>Opening…</small></span></div>' };
   } });
 }
