@@ -1,0 +1,9 @@
+request: bud-sheets-mxshtl9m by builder
+PASS 28s #1 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&keys=1&svc=advisor,assistant,aiRecap&sheet=tx' --widths 390,1440 --larger --no-toast
+PASS 28s #2 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&keys=1&svc=advisor,assistant,aiRecap&sheet=month' --widths 390,1440 --larger --no-toast
+PASS 27s #3 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&keys=1&svc=advisor,assistant,aiRecap&sheet=needs' --widths 390,1440 --larger --no-toast
+PASS 27s #4 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&keys=1&svc=advisor,assistant,aiRecap&sheet=history' --widths 390,1440 --larger --no-toast
+PASS 27s #5 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&keys=1&svc=advisor,assistant,aiRecap&sheet=reviews' --widths 390,1440 --larger --no-toast
+PASS 27s #6 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&keys=1&svc=advisor,assistant,aiRecap&sheet=networth' --widths 390,1440 --larger --no-toast
+PASS 27s #7 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&keys=1&svc=advisor,assistant,aiRecap&sheet=whatif' --widths 390,1440 --larger --no-toast
+PASS 28s #8 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&keys=1&svc=advisor,assistant,aiRecap&sheet=settleup' --widths 390,1440 --larger --no-toast
