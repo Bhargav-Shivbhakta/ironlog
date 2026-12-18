@@ -1,0 +1,29 @@
+$ node tools/test/tmp-todo-verify2.js
+W 390 blocked ticks [{"lab":"Waiting, explain: Pack for the trip","act":"td.tick|tkmxsidpge5h0a","x":0,"y":0,"w":0,"h":0,"top":false}]
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+locator.scrollIntoViewIfNeeded: Timeout 29994.204999999998ms exceeded.
+Call log:
+  - attempting scroll into view action
+    2 × waiting for element to be stable
+      - element is not visible
+    - retrying scroll into view action
+    - waiting 20ms
+    2 × waiting for element to be stable
+      - element is not visible
+    - retrying scroll into view action
+      - waiting 100ms
+    58 × waiting for element to be stable
+       - element is not visible
+     - retrying scroll into view action
+       - waiting 500ms
+
+    at /home/runner/work/ironlog/ironlog/tools/test/tmp-todo-verify2.js:11:92 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5
+
+
