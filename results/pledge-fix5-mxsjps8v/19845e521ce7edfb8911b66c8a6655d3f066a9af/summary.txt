@@ -1,0 +1,10 @@
+request: pledge-fix5-mxsjps8v by builder
+PASS 52s #1 firestore + storage rules (emulator)
+PASS 197s #2 node tools/test/pledge-form-tap.js
+PASS 448s #3 node tools/test/ui-check.js features/pledge/app.html --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-app.json --no-toast
+PASS 296s #4 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L' --widths 390,1440 --jobs tools/test/jobs/pledge-setup.json --no-toast
+FAIL 2s #5 node --test engines/pledge/test/*.test.js features/pledge/*.test.js engines/automations/ features/integration/
+    not ok 1 - engines/automations
+    error: 'test failed'
+    not ok 11 - features/integration
+    error: 'test failed'
