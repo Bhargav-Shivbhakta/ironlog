@@ -1,0 +1,279 @@
+[
+ {
+  "name": "Search every transaction",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.panel|recent\"]"
+   },
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.history\"]"
+   },
+   {
+    "fill": [
+     "#h-q",
+     "coffee"
+    ]
+   },
+   {
+    "expect": ".sheet #h-res .wl"
+   },
+   {
+    "expect": "1 found"
+   }
+  ]
+ },
+ {
+  "name": "Filter by category and month",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.panel|recent\"]"
+   },
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.history\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.hopen\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.hcat|Groceries\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.hwhen|last\"]"
+   },
+   {
+    "expect": "Last month"
+   },
+   {
+    "expect": "found"
+   }
+  ]
+ },
+ {
+  "name": "Repeat every 2 weeks until a date",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.more\"]"
+   },
+   {
+    "fill": [
+     "#tx-amt",
+     "25"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.d|rep|Every 2 weeks\"]"
+   },
+   {
+    "fill": [
+     "#tx-until",
+     "2027-06-30"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.save\"]"
+   },
+   {
+    "expect": "repeats every 2 weeks"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "What if I spend less",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.whatif\"]"
+   },
+   {
+    "fill": [
+     "#wi-a",
+     "80"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.wiadd\"]"
+   },
+   {
+    "expect": "better off"
+   }
+  ]
+ },
+ {
+  "name": "Month review with Why?",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.reviews\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"b.rwhy\"]"
+   },
+   {
+    "expect": ".sheet .whypanel"
+   },
+   {
+    "expect": "November"
+   }
+  ]
+ },
+ {
+  "name": "Year review",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.reviews\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.rmode|year\"]"
+   },
+   {
+    "expect": ".sheet .cmpt"
+   }
+  ]
+ },
+ {
+  "name": "Net worth line and save",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.networth\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.nwsave\"]"
+   },
+   {
+    "expect": "Net worth saved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Settle up with a payment link",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.settleup\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"b.supaid\"]"
+   },
+   {
+    "expect": "Settled"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Advisor link",
+  "taps": 6,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.advisor\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.adnew\"]"
+   },
+   {
+    "fill": [
+     "#ad-l",
+     "Tax advisor"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.adcat|Groceries\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.adgo\"]"
+   },
+   {
+    "expect": "Link ready"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Connect an assistant",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.assistant\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.asnew\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.asgo\"]"
+   },
+   {
+    "expect": "Connected"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

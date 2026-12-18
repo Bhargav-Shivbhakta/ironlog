@@ -90,7 +90,7 @@ test('golden the transaction the Add form makes (single, shared split, repeat se
     const L = withDom(book, today, 'Bhargav', ['pad2', 'todayStr', 'submitTxnForm', 'txnsFor', 'recurFor', 'recurNext', 'recurDate', 'currentTxnScope', 'currentTxnType', 'currentTxnSplit'], dom,
       { editingTxnId: null, editingTxnScope: null, editingRecurId: null, editingRecurScope: null, pendingBillPay: null, saveTxns: async () => {}, saveRecurring: async () => {}, materializeRecurring: async () => 0, markBillPaid: async () => {}, resetTxnForm() {}, renderRecurring() {}, renderOverview() {}, renderTransactions() {}, toast: (m) => toasts.push(m), uid: () => 'ID' });
     return_run(L, () => L.submitTxnForm()).then(() => {});
-    const mineR = TX.buildTxn(f, { today, id: 'ID', now: Date.parse(new Date(...[...today.split('-').map(Number)].map((v, j) => (j === 1 ? v - 1 : v)), 12).toISOString()) });
+    const mineR = TX.buildTxn(f, { today, id: 'ID', now: new Date(...[...today.split('-').map(Number)].map((v, j) => (j === 1 ? v - 1 : v)), 12).getTime() });
     ran++; pending.push({ L, toasts, mineR, scope, f, today });
   }
   assert.equal(ran, 400);

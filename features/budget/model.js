@@ -6,6 +6,8 @@ import { catLookup } from '../../engines/budget/month.js';
 import { sharedBalance, memberBalances, equalShares } from '../../engines/budget/shared.js';
 import { addDays } from '../../engines/time/civil.js';
 
+// the Repeat choices on the form (the engine has always known these four; the form now offers them all, with an end date)
+export const REPEATS = { Weekly: 'weekly', 'Every 2 weeks': 'biweekly', Monthly: 'monthly', 'Every year': 'yearly' };
 export const parseAmt = (v) => { v = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0; };
 
 // members: () => [{uid, displayName}] (identity.household().members). Others are everyone but me.
@@ -22,6 +24,7 @@ export function createModel({ engine, members = null, sym = '$' }) {
     const sub = inc ? `Income · ${d}${t.recurId ? ' · repeats' : ''}` : `${cat} · ${d} · ${sh ? (t.settled ? 'shared, settled' : t.who === me ? 'shared, you paid' : `shared, ${payer} paid`) : 'mine'}`;
     return { id: t.id, scope: t._scope, n: t.note || cat, cat, amt: Number(t.amount) || 0, inc, shared: sh, paid: payer, payerId: t.who, settled: !!t.settled, sub, raw: t };
   }
+  m.rowOf = rowOf;
   async function load() {
     const d = await engine.derived({ filter: m.state.filter, limit: 8 }), b = d.book, cl = catLookup(b), ids = engine.members();
     const sh = b.shared.transactions, unsettled = sh.filter((t) => t.type === 'expense' && t.who && t.owedAmount > 0 && !t.settled);
@@ -44,7 +47,7 @@ export function createModel({ engine, members = null, sym = '$' }) {
   }
   const res = (r, msg) => (r && r.ok === false ? { msg: r.error || 'Could not save', noUndo: true, error: true } : { msg: msg || r.msg, undo: r.undo });
   const dateOf = (d) => (d.date === 'Today' ? today() : d.date === 'Yesterday' ? addDays(today(), -1) : d.dateOther || today());
-  m.newDraft = () => { const q = m.state.q, id = q.who.startsWith('m:') ? q.who.slice(2) : me; return { id: '', scope: 'personal', amt: q.amt || '', n: '', cat: q.cat, inc: false, shared: q.who !== 'mine', payer: id, split: 'half', shares: {}, date: 'Today', dateOther: '', rep: 'Never' }; };
+  m.newDraft = () => { const q = m.state.q, id = q.who.startsWith('m:') ? q.who.slice(2) : me; return { id: '', scope: 'personal', amt: q.amt || '', n: '', cat: q.cat, inc: false, shared: q.who !== 'mine', payer: id, split: 'half', shares: {}, date: 'Today', dateOther: '', rep: 'Never', until: '' }; };
   m.draftFor = (row) => { const t = row.raw, ids = engine.members(), shares = {}; ids.forEach((u) => { shares[u] = ''; });
     if (row.shared) { if (t.shares) Object.entries(t.shares).forEach(([k, v]) => { shares[k] = String(v); }); else { const other = ids.find((u) => u !== t.who), o = Number(t.owedAmount) || 0; if (other) shares[other] = String(o); shares[t.who] = String(Math.round((Number(t.amount) - o) * 100) / 100); } }
     return { id: t.id, scope: row.scope, amt: String(row.amt), n: row.n === row.cat ? '' : row.n, cat: row.cat, inc: row.inc, shared: row.shared, payer: t.who || me, split: t.splitMethod === 'exact' || t.splitMethod === 'shares' ? 'exact' : 'half', shares,
@@ -69,10 +72,10 @@ export function createModel({ engine, members = null, sym = '$' }) {
     async saveDraft(d) {
       const v = parseAmt(d.amt); if (!v) return { error: 'Enter an amount' };
       const shared = !d.inc && d.shared, scope = shared ? 'shared' : 'personal', sp = shared ? sharesOf(d, v) : {}; if (sp.error) return { error: sp.error };
-      const f = { amount: v, scope, type: d.inc ? 'income' : 'expense', categoryId: d.inc ? 'inc-other' : await catId(scope, d.cat), who: shared ? d.payer : null, note: d.n || (d.inc ? 'Income' : d.cat), split: 'half', date: dateOf(d), repeat: d.id ? 'none' : ({ Weekly: 'weekly', Monthly: 'monthly' }[d.rep] || 'none') };
+      const f = { amount: v, scope, type: d.inc ? 'income' : 'expense', categoryId: d.inc ? 'inc-other' : await catId(scope, d.cat), who: shared ? d.payer : null, note: d.n || (d.inc ? 'Income' : d.cat), split: 'half', date: dateOf(d), repeat: d.id ? 'none' : (REPEATS[d.rep] || 'none'), repeatEnd: d.id ? '' : (d.until || '') };
       if (sp.shares) { f.shares = sp.shares; if (engine.members().length === 2) { f.split = 'exact'; f.owed = Math.round((v - sp.shares[d.payer]) * 100) / 100; delete f.shares; } }
       const r = d.id ? await engine.editTxn(d.scope, d.id, f) : await engine.addTxn(f); if (r.ok === false) return { error: r.error };
-      m.state.q.amt = ''; return { ok: true, ...res(r, d.id ? `Saved ${f.note}` : `${fm(v)}${d.inc ? ' income added' : ` added to ${d.cat}`}${f.repeat !== 'none' ? ` · repeats ${f.repeat}` : ''}`) };
+      m.state.q.amt = ''; return { ok: true, ...res(r, d.id ? `Saved ${f.note}` : `${fm(v)}${d.inc ? ' income added' : ` added to ${d.cat}`}${f.repeat !== 'none' ? ` · repeats ${f.repeat === 'biweekly' ? 'every 2 weeks' : f.repeat === 'yearly' ? 'every year' : f.repeat}` : ''}`) };
     },
     async del(scope, id) { return res(await engine.deleteTxn(scope, id), 'Deleted'); },
     async again(scope, id) { return res(await engine.againTxn(scope, id), 'Added again for today'); },

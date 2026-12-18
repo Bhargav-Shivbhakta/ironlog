@@ -7,8 +7,8 @@ export function fakeCall({ keys = false, today = () => '2026-12-17' } = {}) {
     switch (name) {
       case 'bank.config': return { ok: true, enabled: true, providers: ['plaid', 'truelayer'], regions: ['US', 'GB'], connections: conns };
       case 'bank.linkToken': return { ok: true, linkToken: 'link-sandbox', state: 's1' };
-      case 'bank.exchange': return { ok: true, connectionId: 'c' + (conns.length + 1), institution: 'Sample Bank', accounts: [{ id: 'a1', name: 'Everyday', mask: '0001', type: 'checking' }, { id: 'a2', name: 'Savings', mask: '0002', type: 'savings' }], consentExpiresAt: new Date(Date.UTC(2027, 2, 1)).toISOString() };
-      case 'bank.setAccounts': conns.push({ id: 'c' + (conns.length + 1), provider: b.provider || 'plaid', institution: 'Sample Bank', consentExpiresAt: new Date(Date.UTC(2027, 2, 1)).toISOString() }); return { ok: true };
+      case 'bank.exchange': return { ok: true, connectionId: 'c' + (conns.length + 1), institution: 'Sample Bank', accounts: [{ id: 'a1', name: 'Everyday', mask: '0001', type: 'checking' }, { id: 'a2', name: 'Savings', mask: '0002', type: 'savings' }], consentExpiresAt: '2027-03-01T00:00:00.000Z' };
+      case 'bank.setAccounts': conns.push({ id: 'c' + (conns.length + 1), provider: b.provider || 'plaid', institution: 'Sample Bank', consentExpiresAt: '2027-03-01T00:00:00.000Z' }); return { ok: true };
       case 'bank.sync': return { ok: true, added: [{ id: 'bk1', accountId: 'a1', date: today(), amount: -12.5, name: 'CORNER CAFE 123', pending: false }, { id: 'bk2', accountId: 'a1', date: today(), amount: -48, name: 'CITY POWER', pending: true }], modified: [], removed: [], cursor: 'k1', balances: [] };
       case 'bank.reauthToken': return { ok: true, linkToken: 'link-update' };
       case 'bank.reauthDone': case 'bank.disconnect': if (name === 'bank.disconnect') conns.length = 0; return { ok: true };
@@ -17,6 +17,9 @@ export function fakeCall({ keys = false, today = () => '2026-12-17' } = {}) {
       case 'ai.config': return { ok: true, recap: true, ask: true };
       case 'ai.recap': return { ok: true, text: `You spent ${b.facts.spent} so far.` };
       case 'ai.ask': return { ok: true, text: `In 30 days you will have about ${b.facts.in30}.` };
+      case 'advisor.config': case 'assistant.config': return { ok: true, enabled: true };
+      case 'advisor.publish': return { ok: true, url: 'https://budget.example/a/' + b.linkId }; case 'advisor.revoke': return { ok: true };
+      case 'assistant.publish': return { ok: true, endpoint: 'https://budget.example/assistant/' + b.grantId }; case 'assistant.sync': case 'assistant.revoke': return { ok: true };
       default: return { ok: false, error: { code: 'unknown' } };
     }
   };

@@ -134,3 +134,16 @@ p.xr.xr-on{display:block!important}
 .insight{padding:var(--space-3);border:1px solid var(--color-line);border-radius:var(--radius-lg);background:var(--color-surface)}
 .insight p{margin:0}.insight .tv{display:block}
 .tv table{width:100%}.tv caption{text-align:left}
+
+/* finish round: History, Reviews, Net worth, What if, Settle up */
+.mh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px var(--space-3);margin:var(--space-4) 0 var(--space-2);font-size:var(--type-callout-size);font-weight:600;color:var(--color-ink);overflow-wrap:anywhere}
+.mh small{font-weight:400;color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+@media (max-width:360px){.two{grid-template-columns:1fr}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.spark .ln.faint{stroke:var(--color-ink-3);stroke-dasharray:4 4;opacity:.8}
+.spark.nw{height:96px}
+[data-app="budget"] .cmpt th,[data-app="budget"] .cmpt td{overflow-wrap:anywhere;word-break:break-word}
+[data-app="budget"] .cmpt th:first-child{max-width:40%}
+[data-app="budget"] .insight .act a.btn{text-decoration:none}
+[data-app="budget"] a.btn{display:inline-flex;align-items:center;justify-content:center}
