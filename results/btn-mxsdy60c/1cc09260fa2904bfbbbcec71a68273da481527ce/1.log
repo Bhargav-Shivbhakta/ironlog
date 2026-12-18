@@ -1,0 +1,58 @@
+$ THEME=light,dark node tools/test/buttons.js 'features/schedule/dev.html?widgets=schedule:L' 'features/schedule/dev.html?widgets=schedule:W' 'features/calendar/dev.html?widgets=calendar:L' 'features/calendar/dev.html?widgets=calendar:W'
+buttons.js: 1992 control-state measurements (1680 labels, 600 icons) over features/schedule/dev.html?widgets=schedule:L, features/schedule/dev.html?widgets=schedule:W, features/calendar/dev.html?widgets=calendar:L, features/calendar/dev.html?widgets=calendar:W · looks precision/almanac/daylight · light/dark · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 36
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/schedule/dev.html?widgets=schedule:L 390 precision light  rest 0s 0
+features/schedule/dev.html?widgets=schedule:L 390 precision dark  rest 4s 37
+features/schedule/dev.html?widgets=schedule:L 390 almanac light  rest 4s 74
+features/schedule/dev.html?widgets=schedule:L 390 almanac dark  rest 4s 111
+features/schedule/dev.html?widgets=schedule:L 390 daylight light  rest 4s 148
+features/schedule/dev.html?widgets=schedule:L 390 daylight dark  rest 4s 185
+features/schedule/dev.html?widgets=schedule:L 1440 precision light  rest 4s 222
+features/schedule/dev.html?widgets=schedule:L 1440 precision dark  rest 4s 259
+features/schedule/dev.html?widgets=schedule:L 1440 almanac light  rest 4s 296
+features/schedule/dev.html?widgets=schedule:L 1440 almanac dark  rest 4s 333
+features/schedule/dev.html?widgets=schedule:L 1440 daylight light  rest 4s 370
+features/schedule/dev.html?widgets=schedule:L 1440 daylight dark  rest 4s 407
+features/schedule/dev.html?widgets=schedule:W 390 precision light  rest 4s 444
+features/schedule/dev.html?widgets=schedule:W 390 precision dark  rest 4s 481
+features/schedule/dev.html?widgets=schedule:W 390 almanac light  rest 4s 518
+features/schedule/dev.html?widgets=schedule:W 390 almanac dark  rest 4s 555
+features/schedule/dev.html?widgets=schedule:W 390 daylight light  rest 4s 592
+features/schedule/dev.html?widgets=schedule:W 390 daylight dark  rest 4s 629
+features/schedule/dev.html?widgets=schedule:W 1440 precision light  rest 4s 666
+features/schedule/dev.html?widgets=schedule:W 1440 precision dark  rest 4s 710
+features/schedule/dev.html?widgets=schedule:W 1440 almanac light  rest 4s 754
+features/schedule/dev.html?widgets=schedule:W 1440 almanac dark  rest 4s 798
+features/schedule/dev.html?widgets=schedule:W 1440 daylight light  rest 4s 842
+features/schedule/dev.html?widgets=schedule:W 1440 daylight dark  rest 4s 886
+features/calendar/dev.html?widgets=calendar:L 390 precision light  rest 4s 930
+features/calendar/dev.html?widgets=calendar:L 390 precision dark  rest 3s 974
+features/calendar/dev.html?widgets=calendar:L 390 almanac light  rest 3s 1018
+features/calendar/dev.html?widgets=calendar:L 390 almanac dark  rest 3s 1062
+features/calendar/dev.html?widgets=calendar:L 390 daylight light  rest 3s 1106
+features/calendar/dev.html?widgets=calendar:L 390 daylight dark  rest 3s 1150
+features/calendar/dev.html?widgets=calendar:L 1440 precision light  rest 3s 1194
+features/calendar/dev.html?widgets=calendar:L 1440 precision dark  rest 3s 1246
+features/calendar/dev.html?widgets=calendar:L 1440 almanac light  rest 3s 1298
+features/calendar/dev.html?widgets=calendar:L 1440 almanac dark  rest 3s 1350
+features/calendar/dev.html?widgets=calendar:L 1440 daylight light  rest 3s 1402
+features/calendar/dev.html?widgets=calendar:L 1440 daylight dark  rest 4s 1454
+features/calendar/dev.html?widgets=calendar:W 390 precision light  rest 4s 1506
+features/calendar/dev.html?widgets=calendar:W 390 precision dark  rest 3s 1550
+features/calendar/dev.html?widgets=calendar:W 390 almanac light  rest 3s 1594
+features/calendar/dev.html?widgets=calendar:W 390 almanac dark  rest 3s 1638
+features/calendar/dev.html?widgets=calendar:W 390 daylight light  rest 3s 1682
+features/calendar/dev.html?widgets=calendar:W 390 daylight dark  rest 3s 1726
+features/calendar/dev.html?widgets=calendar:W 1440 precision light  rest 3s 1770
+features/calendar/dev.html?widgets=calendar:W 1440 precision dark  rest 3s 1807
+features/calendar/dev.html?widgets=calendar:W 1440 almanac light  rest 3s 1844
+features/calendar/dev.html?widgets=calendar:W 1440 almanac dark  rest 3s 1881
+features/calendar/dev.html?widgets=calendar:W 1440 daylight light  rest 3s 1918
+features/calendar/dev.html?widgets=calendar:W 1440 daylight dark  rest 3s 1955
+
+
