@@ -1,0 +1,11 @@
+$ node tools/test/tmp-todo-xss.js
+XSS {"x":0,"pwn":false,"imgs":0} PASS js []
+UNDO tick changed/restored msg=Done: Call the dentist
+UNDO move changed/restored msg=Moved to 2026-12-20: Call the dentist
+UNDO snooze NOCHANGE/restored msg=Snoozed until 10:40
+UNDO give changed/restored msg=Given to Sam: Call the dentist
+UNDO remove changed/restored msg=Deleted "Call the dentist"
+UNDO add changed/restored msg=Added "Undo probe" · 2026-12-15
+UNDO bulk changed/restored msg=Completed 3 tasks
+
+
