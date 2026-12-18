@@ -1,0 +1,11 @@
+$ node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:L' 390 && node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:L' 1440 && node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:L&theme=dark' 390 && node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:L&theme=dark' 1440
+features/budget/preview.html?widgets=budget:L 390 checked: 18 low-contrast: 0
+JS errors: none
+features/budget/preview.html?widgets=budget:L 1440 checked: 20 low-contrast: 0
+JS errors: none
+features/budget/preview.html?widgets=budget:L&theme=dark 390 checked: 18 low-contrast: 0
+JS errors: none
+features/budget/preview.html?widgets=budget:L&theme=dark 1440 checked: 20 low-contrast: 0
+JS errors: none
+
+

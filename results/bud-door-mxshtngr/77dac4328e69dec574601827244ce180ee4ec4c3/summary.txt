@@ -1,0 +1,5 @@
+request: bud-door-mxshtngr by builder
+PASS 40s #1 node tools/test/ui-check.js 'app/budget/index.html' --widths 390,820,1440 --larger
+PASS 22s #2 node tools/release/build.js && node tools/perf/profile.js --only budget --root dist --query seed=0 --runs 3
+PASS 16s #3 node tools/perf/profile.js --only budget --runs 2
+PASS 21s #4 node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:L' 390 && node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:L' 1440 && node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:L&theme=dark' 390 && node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:L&theme=dark' 1440
