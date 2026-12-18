@@ -1,0 +1,26 @@
+{
+ "name": "schv-dark-rest-mxsg8waz",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "sed -i 's/data-theme=\"light\"/data-theme=\"dark\"/' features/schedule/dev.html && grep -c 'data-theme=\"dark\"' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:S' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-s.json",
+   "minutes": 25
+  },
+  {
+   "run": "sed -i 's/data-theme=\"light\"/data-theme=\"dark\"/' features/schedule/dev.html && grep -c 'data-theme=\"dark\"' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:M' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-m.json",
+   "minutes": 25
+  },
+  {
+   "run": "sed -i 's/data-theme=\"light\"/data-theme=\"dark\"/' features/schedule/dev.html && grep -c 'data-theme=\"dark\"' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-wide.json",
+   "minutes": 25
+  },
+  {
+   "run": "sed -i 's/data-theme=\"light\"/data-theme=\"dark\"/' features/schedule/dev.html && grep -c 'data-theme=\"dark\"' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-tall.json",
+   "minutes": 25
+  },
+  {
+   "run": "sed -i 's/data-theme=\"light\"/data-theme=\"dark\"/' features/schedule/dev.html && grep -c 'data-theme=\"dark\"' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&long=1&big=1' --widths 390,820,1440 --larger --no-toast",
+   "minutes": 25
+  }
+ ]
+}
