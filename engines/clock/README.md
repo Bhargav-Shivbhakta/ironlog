@@ -26,7 +26,7 @@ Every mutator returns `{msg, undo}` (or `{error, message}` in plain words): the 
 
 ## Golden tests against the live code (`test/golden.test.js`, 10 tests, 6,111 cases)
 Next alarm vs `nextUpcomingAlarm` (1,200 cases, 3 zones UTC / Asia/Kolkata / America/Los_Angeles, incl. days around clock changes); watcher vs `hubCheckAlarms` (360 runs of 6 hours, 142 rings, 3 zones: same alarm, same order); focus minutes and phases vs `advanceFocus`/`endFocusSession` (600); focus minutes today vs `todayFocusMinutes` (600, 3 zones); stopwatch text vs `fmtStopwatch` (2,000); timers after a reload vs `loadTimers` (300); haversine, nearest zone, projection, land outline and the whole coordinate table vs live (601); world rows vs `tickOneCity` (450, 3 zones).
-`node engines/clock/test/break-proof.mjs` breaks three real functions (next-alarm scan, watcher look-back, focus minute rounding) one at a time, shows the goldens fail, and restores each file. (It edits files while it runs: do not run it during the full suite.)
+`node tools/mutation/clock-break-proof.mjs` breaks three real functions (next-alarm scan, watcher look-back, focus minute rounding) one at a time, shows the goldens fail, and restores each file. (It edits files while it runs: do not run it during the full suite.)
 Deliberate, documented differences from live (each a live bug): "in 0h 60m" is "in 1h 0m"; a negative offset shows its minus sign ("-5h", live "5h"); "Tomorrow/Yesterday" is right at month ends (live compares day numbers). Focus rounds: live behaves as 1 round; new default is 4 (golden runs at 1).
 
 ## P-1 list: live features and where they went

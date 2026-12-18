@@ -45,6 +45,13 @@ function build({ secrets = {}, region } = {}) {
       put: (path, body, type) => bucket().file(path).save(body, { contentType: type, resumable: false }),
       get: async (path) => { try { return (await bucket().file(path).download())[0]; } catch (e) { if (e && e.code === 404) return null; throw e; } },
       remove: (path) => bucket().file(path).delete({ ignoreNotFound: true }),
+      // Deletes and reports the stored object's real size from its metadata, or null when nothing was there (security review M3: usage is never lowered by a path name).
+      removeSized: async (path) => {
+        const f = bucket().file(path); const nf = (e) => e && (e.code === 404 || e.code === '404');
+        let size; try { size = Number((await f.getMetadata())[0].size); } catch (e) { if (nf(e)) return null; throw e; }
+        try { await f.delete(); } catch (e) { if (nf(e)) return null; throw e; }
+        return Number.isFinite(size) && size >= 0 ? size : 0;
+      },
       signedUrl: async (path, ttlSec) => (await bucket().file(path).getSignedUrl({ action: 'read', expires: Date.now() + ttlSec * 1000 }))[0],
       deletePrefix: (prefix) => bucket().deleteFiles({ prefix, force: true }),
       list: async (prefix) => (await bucket().getFiles({ prefix }))[0].map((f) => f.name),
