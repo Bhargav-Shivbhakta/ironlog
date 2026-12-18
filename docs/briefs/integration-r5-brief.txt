@@ -9,3 +9,4 @@ INTEGRATION ROUND 5. Read features/integration/README.md, lazy.js, hub-core.js, 
 8 Pledge send to a supporter who is not me: client side via a server callable notifyMember (write the contract into functions/README.md; the server builder implements).
 9 Chores: a household setting settings/chores.helperAutoConfirm (off) surfaced in Chores settings via its port.
 Run node tools/release/build.js and the full node suite and journeys.js at the end. Never pkill. Do not commit. Short report.
+10 To-Do: peeks.todo + ensure in context; tasks index deleted ASC, completedOn ASC in firestore.indexes.json; merge features/todo/pages.js PAGE_ROUTES into routes.js and pass router to registerTodo (router test like Chores); adapters/todo.js focusMinutes should call the engine's; server honours a list's sharePaused flag (note in functions/README.md).
