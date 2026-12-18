@@ -1,0 +1,8 @@
+PLEDGE FIX ROUND (from docs/reviews/pledge-verify-2026-12-18.md, verdict FAIL). Builder of Pledge; follow /home/claude/work/app-brief.txt rules.
+1-2. Match design/pledge-10.html: laptop side list + two columns (no stretched phone tab bar); phone Today rows with the coloured source tag, no 7-stamp strip unless the mockup has it, "New pledge" button, app tile header.
+3-4. Privacy (most important): supporters only ever receive what the owner chose. Make `pledges` owner-only; write a separate redacted share record (kind `pledgeShares`: status, streak, "A pledge" unless names are on) that partners read; the "Show pledge names" switch drives it. You may edit data/kinds.js, firestore.rules and test/rules for these two kinds only; tests; migration for already-shared pledges.
+5. Door speed within DONE §3 (was 284 KB / 3.69 s cold / 1.13 s warm / 192 ms task): lazy app screen, sheets, automations.
+6. U-10 settings: no lines under options; hide options that need a server key until they work; Health switch off and hidden on web.
+7. Note placeholder clipped at 390: shorter words.
+8. "How it is going": one plain sentence, numbers behind Why?.
+Also emit pledge.failed / pledge.claimed / pledge.restDay. Re-run checks for what changes. Do not commit. Short report.

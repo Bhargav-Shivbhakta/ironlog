@@ -16,6 +16,7 @@ move anything decided into DECISIONS.md.
 - **Blocked:** CI workflows fail on every push (old-app debt vs a stale baseline). Two fixes were blocked by the safety check (pausing CI; ratchet mode); the CEO must approve one by name. Firestore rules tests never ran (emulator download blocked here; GitHub CI or the CEO's Mac can run them).
 
 ### Queue (lead, 2026-12-18 00:30 UTC)
+- Pledge fix round: docs/briefs/pledge-fix-brief.txt (resume builder aa46d2e179aa097ea; new agent if it will not resume).
 - Schedule + Calendar checks round (ui-check all looks/widths/Larger/dark, buttons, axe, keyboard, rules-check, L jobs 1-28, budget lines; style Calendar ccard). Banner decision: stays until dismissed or block ends.
 - Verifiers (docs/briefs/app-verifier-brief.txt) for every app after its round: Clock and Pledge running.
 - Chores: write settings/chores.helperAutoConfirm toggle (server sweep reads it).
