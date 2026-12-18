@@ -26,6 +26,11 @@ export function weekBlocks(p) {
   for (let s = p.start; s <= end; s = addDays(s, 7)) { const e = addDays(s, 6) > end ? end : addDays(s, 6); out.push({ s, e, n: between(s, e) + 1 }); }
   return out;
 }
+// this week of a "times a week" pledge: ticks so far and the target (the same numbers calc uses); null when T is outside the pledge
+export function weekNow(p, T) {
+  if (p.mode !== 'perweek') return null; const w = weekBlocks(p).find((x) => T >= x.s && T <= x.e); if (!w) return null;
+  const q = Math.min(Math.max(1, p.perWeek || 1), w.n - offIn(p, w)), t = weekTicks(p, w); return { t, q, met: t >= q, left: between(T, w.e) + 1 };
+}
 export function weekTicks(p, w) { let t = 0; const log = p.log || {}, e = dn(w.e); for (let n = dn(w.s); n <= e; n++) if (log[keyOf(n)]) t++; return t; }
 const offIn = (p, w) => { let c = 0; const log = p.log || {}, e = dn(w.e); for (let n = dn(w.s); n <= e; n++) { const d = keyOf(n); if (isOff(p, d) && !log[d]) c++; } return c; };
 

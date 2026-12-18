@@ -1,0 +1,26 @@
+{
+ "name": "calv-misc-mxsg6t36",
+ "by": "builder",
+ "commands": [
+  {
+   "name": "release build + budget",
+   "run": "node tools/release/build.js"
+  },
+  {
+   "run": "THEME=light,dark WIDTHS=390,1440 node tools/test/buttons.js 'features/calendar/dev.html?widgets=calendar:L' 'features/calendar/dev.html?widgets=calendar:W'",
+   "minutes": 25
+  },
+  {
+   "run": "sed -e 's/data-theme=\"light\"/data-theme=\"dark\"/' -e 's/content=\"only light\"/content=\"dark\"/' features/calendar/dev.html > features/calendar/dev-dark.html && WIDTHS=390,1440 node tools/test/buttons.js 'features/calendar/dev-dark.html?widgets=calendar:L' 'features/calendar/dev-dark.html?widgets=calendar:T'",
+   "minutes": 25
+  },
+  {
+   "run": "sed -e 's/data-theme=\"light\"/data-theme=\"dark\"/' -e 's/content=\"only light\"/content=\"dark\"/' features/calendar/dev.html > features/calendar/dev-dark.html && for pg in 'features/calendar/dev.html?widgets=calendar:L' 'features/calendar/dev.html?widgets=calendar:W' 'features/calendar/dev.html?widgets=calendar:T' 'features/calendar/dev-dark.html?widgets=calendar:L' 'features/calendar/dev-dark.html?widgets=calendar:W' 'features/calendar/dev-dark.html?widgets=calendar:T' 'features/calendar/dev-dark.html?widgets=calendar:M'; do for w in 390 1440; do echo \"== $pg $w\"; node tools/test/contrast.js \"$pg\" $w; done; done",
+   "minutes": 25
+  },
+  {
+   "run": "(mkdir -p /tmp/axe && cd /tmp/axe && npm i axe-core@4.10.2 --no-save --ignore-scripts >/dev/null 2>&1) && node features/schedule/a11y-check.js 'features/calendar/dev.html?widgets=calendar:L' --widths 390,1440 --axe /tmp/axe/node_modules/axe-core/axe.min.js && node features/schedule/a11y-check.js 'features/calendar/dev.html?widgets=calendar:W' --widths 1440 --axe /tmp/axe/node_modules/axe-core/axe.min.js",
+   "minutes": 25
+  }
+ ]
+}
