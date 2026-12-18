@@ -50,8 +50,8 @@
 .lun .icon{width:15px;height:15px;color:var(--color-ink-2);flex:none}
 .lun span{overflow:hidden;text-overflow:ellipsis}
 .empty{color:var(--color-ink-2);font-size:var(--type-subhead-size);padding:10px 0;flex:none}
-.s-next{appearance:none;border:0;background:transparent;padding:4px 0;margin:0;display:grid;gap:2px;text-align:start;color:var(--color-ink);cursor:pointer;min-height:44px;border-radius:12px;flex:none}
-.s-title{font:700 calc(1.25rem * var(--text-scale))/1.25 var(--font-display);letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s-next{appearance:none;border:0;background:transparent;padding:4px 0;margin:0;display:block;text-align:start;color:var(--color-ink);cursor:pointer;min-height:44px;border-radius:12px;flex:none}
+.s-title{font:700 calc(1.25rem * var(--text-scale))/1.25 var(--font-display);letter-spacing:-.015em;display:-webkit-box;line-clamp:2;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-overflow:ellipsis}
 .widget[data-type="calendar"][data-size="S"] .lun{margin-top:auto}
 .s-then{appearance:none;border:0;background:transparent;padding:4px 0;display:grid;text-align:start;color:var(--color-ink);cursor:pointer;min-height:44px;border-radius:12px;flex:none;font-size:var(--type-subhead-size);line-height:1.3333;margin-top:2px}
 .s-then .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
@@ -230,3 +230,7 @@
 .widget[data-type="calendar"] .tg-scroll{flex:1 1 auto;max-height:none;min-height:6rem}
 .tg-title{margin:2px 0 4px;font-size:var(--type-subhead-size);font-weight:700}
 .widget[data-type="calendar"] .wc-t{text-overflow:ellipsis}
+/* first-paint placeholder (peek.js, before the first real render) */
+.ccard{display:flex;flex-direction:column;gap:2px;background:var(--color-accent-soft);border-radius:16px;padding:12px 14px;min-width:0}
+.ccard .cc-t{font-size:var(--type-subhead-size);font-weight:600;color:var(--color-ink);overflow-wrap:anywhere}
+.ccard .cc-s{font-size:var(--type-footnote-size);line-height:1.38;color:var(--color-ink-2);overflow-wrap:anywhere}
