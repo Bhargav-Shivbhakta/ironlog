@@ -1,0 +1,10 @@
+request: peek-after-mxseatnd by builder
+FAIL 97s #1 node tools/test/training-taps.js tools/test/jobs/water-l.json --page 'app/index.html?widgets=water:L' --widths 390,1440
+    FAIL precision 390 | weekly 3 taps | L: switch on the hot-day goal (plan, settings, switch): says plainly it is not available | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 3 taps | L: switch on the hot-day goal (plan, settings, switch): says plainly it is not available | locator.waitFor: Timeout 2500ms exceeded.
+FAIL 27s #2 node tools/test/training-taps.js tools/test/jobs/water-m.json --page 'app/index.html?widgets=water:M' --widths 390
+    FAIL precision 390 | daily  0 taps | M: log a drink with a named button | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | M: log a custom amount (+, then Log) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | M: mark the planned drink drunk (Drank it) | locator.click: Timeout 3000ms exceeded.
+PASS 32s #3 node tools/test/training-taps.js tools/test/jobs/water-tall.json --page 'app/index.html?widgets=water:T' --widths 1440
+TIMEOUT 1500s #4 node tools/test/training-taps.js tools/test/jobs/chores-l.json --page 'features/chores/dev.html?widgets=chores:L' --widths 390,1440

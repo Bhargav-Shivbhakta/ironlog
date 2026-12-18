@@ -1,0 +1,6 @@
+$ node tools/test/training-taps.js tools/test/jobs/water-l.json --page 'app/index.html?widgets=water:L' --widths 390,1440
+FAIL precision 390 | weekly 3 taps | L: switch on the hot-day goal (plan, settings, switch): says plainly it is not available | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | weekly 3 taps | L: switch on the hot-day goal (plan, settings, switch): says plainly it is not available | locator.waitFor: Timeout 2500ms exceeded.
+water-l.json: 30 job runs, 28 passed, 2 failed; 15 jobs (8 daily, max 2 taps; 7 weekly, max 3 taps)
+
+
