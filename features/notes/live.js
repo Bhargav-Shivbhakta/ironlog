@@ -42,10 +42,14 @@ export function makeLive(ctx) {
     for (const ev of ['input', 'change', 'submit']) handle.el.addEventListener(ev, onForm);
     handle.el.addEventListener('click', onFmt);
   };
+  // change only what is different (a tick patches one row; the rest of the sheet is not rebuilt or laid out again)
+  const same = (x, y) => (x.nodeType === 3 ? x.nodeType === y.nodeType && x.data === y.data : x.nodeType === y.nodeType && x.cloneNode(false).outerHTML === y.cloneNode(false).outerHTML);
+  function patch(a, b) { const x = a.childNodes, y = b.childNodes; if (x.length !== y.length) { a.replaceChildren(...b.childNodes); return; }
+    for (let i = 0; i < x.length; i++) { const p = x[i], q = y[i]; if (p.nodeType === 1 && q.nodeType === 1 && p.outerHTML === q.outerHTML) continue; if (same(p, q) && p.nodeType === 1) patch(p, q); else if (p.nodeType === 3 && q.nodeType === 3) p.data = q.data; else p.replaceWith(q); } }
   function redrawSheet(v) {
     if (!handle || !handle.el.isConnected || !S) return; const ae = document.activeElement, inSheet = handle.el.contains(ae);
     if (inSheet && ae.matches('input[data-in],textarea[data-in],input[type="password"],.nt-ed,[data-key="add"]')) return; if (S.type === 'note' && !v.by.get(S.id)) return ctx.closeSheet();
-    const c = draw(v), body = handle.body, y = body.scrollTop, fa = inSheet && ae.dataset && ae.dataset.act; handle.el.querySelector('h3').textContent = c.t; body.innerHTML = c.b; body.scrollTop = y;
+    const c = draw(v), body = handle.body, y = body.scrollTop, fa = inSheet && ae.dataset && ae.dataset.act; handle.el.querySelector('h3').textContent = c.t; const tpl = document.createElement('template'); tpl.innerHTML = c.b; patch(body, tpl.content); body.scrollTop = y;
     if (fa) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
   }
   ctx.closeSheet = () => { if (!handle) return; const h = handle; handle = null; S = null; h.close(true); };

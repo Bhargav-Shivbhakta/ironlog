@@ -49,9 +49,9 @@ export function skip(f, now) {
   if (f.phase === 'break') return f.round >= f.rounds ? { ...f, phase: 'idle', endAt: now, left: 0, len: 0 } : phase({ ...f, round: f.round + 1 }, 'work', now);
   return f;
 }
-// the finished session as a record, or null when under half a minute of work was done (live: Math.round(worked / 60) > 0)
+// the finished session as a record, or null when under half a minute of work was done (live: Math.floor(worked / 60) > 0)
 export function record(f, now, zone = deviceZone()) {
-  const worked = f.phase === 'idle' ? f.worked : elapsedWork(f, now), minutes = Math.round(worked / 60); if (minutes < 1) return null;
+  const worked = f.phase === 'idle' ? f.worked : elapsedWork(f, now), minutes = Math.floor(worked / 60); if (minutes < 1) return null;
   const at = f.startedAt || now, z = toZone(at, zone), r = { startedAt: z.date + 'T' + z.time + ':' + String(z.second).padStart(2, '0'), date: z.date, minutes, task: f.label || '', at, source: f.source || 'manual', rounds: f.round };
   for (const k of ['blockId', 'taskId', 'eventId', 'room']) if (f[k]) r[k] = f[k];
   return r;

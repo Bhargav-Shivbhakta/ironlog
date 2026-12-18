@@ -1,0 +1,14 @@
+{
+ "name": "dark-kit-baseline-mxsemtbn",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "sed -i '/dark.css\\|dark-auto.css/d' design/kit/index.css && grep -c dark design/kit/index.css; node tools/test/ui-check.js design/kit/kit.html --widths 390,1440 --jobs tools/test/jobs/kit.json --no-toast",
+   "minutes": 10
+  },
+  {
+   "run": "sed -i '/dark.css\\|dark-auto.css/d' design/kit/index.css && node tools/test/kit.js",
+   "minutes": 10
+  }
+ ]
+}
