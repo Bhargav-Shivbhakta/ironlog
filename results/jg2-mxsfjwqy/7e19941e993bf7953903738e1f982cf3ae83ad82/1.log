@@ -1,0 +1,14 @@
+$ node tools/test/journeys.js
+PASS  J1  workout logged: Training saves, Diet offers training-day protein, accepting raises it, calories stay (losing)  (accept via engine)
+PASS  J2  meal plan: Grocery gets the items minus the pantry, Budget shows the planned cost  (plan+accept via engine)
+PASS  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (link via engine)
+PASS  J4  allergen in a pantry item: the Diet plan swaps the recipe  (tag via engine)
+FAIL  J5  shopping trip: Finish trip in Grocery closes the To-Do trip task and asks to log the spend  (no control [data-act="g.finish"])
+PASS  J6  pantry runs low: Grocery lists it and To-Do gets a Restock task
+PASS  J7  bill due: a Pay task appears in To-Do (Upcoming); ticking it asks, then Budget marks it paid; Undo reverses  (tick+accept via engine)
+PASS  J8  workout done: the Gym block in Schedule is ticked automatically, in one chain with an Undo
+PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+PASS  J10  apps closed: rules run with the Today page only; master off stops them; one Undo per chain
+1 journey(s) FAILED
+
+
