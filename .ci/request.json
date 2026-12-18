@@ -1,0 +1,62 @@
+{
+ "name": "notes-r3-mxsf3ien",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/notes-l.json --page 'features/notes/dev.html?widgets=notes:L' --widths 390,820,1440 --looks precision",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/notes-m.json --page 'features/notes/dev.html?widgets=notes:M' --widths 390,1440 --looks precision",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/notes-s.json --page 'features/notes/dev.html?widgets=notes:S' --widths 390,1440 --looks precision",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/notes-tall.json --page 'features/notes/dev.html?widgets=notes:T' --widths 1440 --looks precision",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/notes-wide.json --page 'features/notes/dev.html?widgets=notes:W' --widths 1440 --looks precision",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L&empty=1' --widths 390,820,1440 --larger",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L' --widths 390,820,1440 --larger",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:W' --widths 1440 --larger",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:M' --widths 390,1440 --larger",
+   "minutes": 25
+  },
+  {
+   "run": "node features/notes/test/screens.js",
+   "minutes": 25
+  },
+  {
+   "run": "node features/notes/test/flows.js",
+   "minutes": 25
+  },
+  {
+   "run": "node features/notes/test/long.js",
+   "minutes": 25
+  },
+  {
+   "run": "node features/notes/test/dom.golden.mjs",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/check/rules-check.js",
+   "minutes": 25
+  }
+ ]
+}
