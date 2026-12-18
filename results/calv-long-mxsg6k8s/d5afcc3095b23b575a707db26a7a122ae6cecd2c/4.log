@@ -1,0 +1,56 @@
+$ node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:S&long=1' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 143>143
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 143>143
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 158>158
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 474>158
+precision 820 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: clipped Next · 15:00Team call Rearra 158>158
+  warn overlap: ellipsis Team call Rearrangement of t 158>158
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 491>158
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 195>195
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 474>195
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 195>195
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 491>195
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 139>139
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 139>139
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 154>154
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 474>154
+almanac 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 154>154
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 491>154
+almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 191>191
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 474>191
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 191>191
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 491>191
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 141>141
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 141>141
+daylight 820 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a js:PASS
+  warn overlap: clipped Next · 15:00Team call Rearra 156>156
+  warn overlap: ellipsis Team call Rearrangement of t 156>156
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 474>156
+daylight 820 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a js:PASS
+  warn overlap: clipped Next · 15:00Team call Rearra 156>156
+  warn overlap: ellipsis Team call Rearrangement of t 156>156
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 491>156
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 193>193
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 474>193
+daylight 1440 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: clipped Next · 15:00Team call Rearra 193>193
+  warn overlap: ellipsis Team call Rearrangement of t 193>193
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 491>193
+RESULT: PASS (18 warnings)
+
+
