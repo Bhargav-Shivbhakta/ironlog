@@ -27,6 +27,7 @@ import { registerTodo } from './register.js';
 setIconBase(new URL('../../design/kit/icons.svg', import.meta.url).href); watchSize(document.documentElement, window);
 const q = new URLSearchParams(location.search), [type, size] = (q.get('widgets') || 'todo:L').split(':'), day = q.get('day') || '2026-12-14', now = +(q.get('now') || 580);
 if (q.get('look')) document.documentElement.dataset.look = q.get('look');
+if (q.get('theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; document.querySelector('meta[name=color-scheme]').content = 'only dark'; }   // ?theme=dark
 const bus = createBus({ strict: false }), registry = createRegistry(), kv = memoryKv();
 const keys = q.get('keys') === '1' ? { ai: true, voice: true, maps: true, storage: true, emailin: true, push: true } : null;
 const d = await registerTodo({ registry, bus, today: () => day, nowMin: () => now, kv, dev: { long: q.get('long') === '1', many: q.get('many') === '1', empty: q.get('empty') === '1', keys, offlineSource: q.get('offline') } });

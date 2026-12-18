@@ -60,7 +60,7 @@ test('backup and import: JSON restore skips what exists; CSV import maps lists a
   const { todo } = await device(); await todo.add('One today'); await todo.add('Two tomorrow !2');
   const json = todo.exportJSON(), a = await device(); const r = await a.todo.restoreBackup(json); assert.equal(r.msg, 'Restored 2 tasks'); assert.equal(a.todo.tasks().length, 2); assert.equal(await a.todo.restoreBackup('{"nope"'), null); assert.match(a.todo.lastWhy(), /not a To-Do backup/);
   const csv = 'TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE\ntask,"Buy milk, eggs",,1,1,,,2026-12-18 09:30\ntask,Call mum,,4,1,,,\n';
-  const i = await a.todo.importCSV(csv); assert.match(i.msg, /^Imported 2 tasks from todoist/); const m = a.todo.tasks().find((t) => t.title === 'Buy milk, eggs'); assert.deepEqual([m.priority, m.due, m.dueTime], [3, '2026-12-18', '09:30']);
+  const i = await a.todo.importCSV(csv); assert.match(i.msg, /^Imported 2 tasks from Todoist/); const m = a.todo.tasks().find((t) => t.title === 'Buy milk, eggs'); assert.deepEqual([m.priority, m.due, m.dueTime], [3, '2026-12-18', '09:30']);
   assert.match(todo.exportCSV(), /^title,list,due,time,priority/); assert.equal(exportCSV([{ title: '=SUM(A1)' }]).split('\n')[1].startsWith('"\'='), true);
 });
 test('settings are kept; focus keeps minutes on the task', async () => {

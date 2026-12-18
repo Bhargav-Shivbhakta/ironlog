@@ -58,11 +58,13 @@ export function makeActs(ctx) {
     'td.bulk.dateopen': () => { const ids = ctx.sheet().sel; return ctx.show('date', { ids, cur: undefined, time: '', bulk: true }); },
     'td.ss': (id) => { const s = ctx.sheet(); s.sel = s.sel.includes(id) ? s.sel.filter((x) => x !== id) : [...s.sel, id]; ctx.redraw(); },
     'td.ss.all': () => { const s = ctx.sheet(), all = V().rows.filter((t) => !t.done).map((t) => t.id); s.sel = s.sel.length === all.length ? [] : all; ctx.redraw(); },
-    'td.sheet': (n) => { ctx.closeMenu(); const st = n === 'capture' ? { text: '', preview: [] } : n === 'share' ? { role: 'editor' } : n === 'board' ? { mode: 'board' } : n === 'filters' ? { current: UI.filter.L || UI.filter.T || {} } : {}; return ctx.show(n, st); },
+    'td.sheet': async (n) => { ctx.closeMenu(); const st = n === 'exchange' ? { saved: await engine.savedBackup() } : n === 'capture' ? { text: '', preview: [] } : n === 'share' ? { role: 'editor' } : n === 'board' ? { mode: 'board' } : n === 'filters' ? { current: UI.filter.L || UI.filter.T || {} } : {}; return ctx.show(n, st); },
     'td.sheet.close': () => ctx.closeSheet(),
     'td.tpl': (id) => { ctx.closeSheet(); return run(engine.applyTemplate(id)); },
     // search
     'td.search.in': async (_, input) => { const s = ctx.sheet(); s.q = input.value; const el = ctx.sheetEl().querySelector('#sres'); const { searchResults } = await import('./sheets.js'); if (el) el.innerHTML = searchResults(V(), s.q); if (s.q.trim().length > 2) engine.rememberSearch(s.q.trim()); },
+    // done tasks older than 90 days are read only when asked for (opening reads open tasks and the last 90 days)
+    'td.older': async () => { await engine.loadOlder(); await ctx.refresh(); const s = ctx.sheet(), el = ctx.sheetEl() && ctx.sheetEl().querySelector('#sres'); if (el && s) { const { searchResults } = await import('./sheets.js'); el.innerHTML = searchResults(V(), s.q || ''); } },
     'td.recent': (q) => { const s = ctx.sheet(); s.q = q; ctx.redraw(); },
     'td.recent.clear': async () => { await engine.clearRecents(); ctx.redraw(); },
     // focus

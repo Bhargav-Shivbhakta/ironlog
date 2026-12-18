@@ -91,7 +91,7 @@
     "click": ".menu [data-act^=\"td.date|\"]"
    },
    {
-    "click": ".sheet [data-act=\"td.dt.pick|3\"]"
+    "click": "css=:is(.sheet,.t-page) [data-act=\"td.dt.pick|3\"]"
    },
    {
     "expect": "Moved to"
@@ -202,7 +202,7 @@
     "click": ".menu [data-act^=\"td.cant|\"]"
    },
    {
-    "click": ".sheet [data-act^=\"td.cant.pick|\"]"
+    "click": "css=:is(.sheet,.t-page) [data-act^=\"td.cant.pick|\"]"
    },
    {
     "expect": "Moved"
@@ -221,7 +221,7 @@
     "click": ".widget[data-type=\"todo\"] .wl:not(.done) .tb"
    },
    {
-    "click": ".sheet [data-act=\"td.ts.done\"]"
+    "click": "css=:is(.sheet,.t-page) [data-act=\"td.ts.done\"]"
    },
    {
     "expect": ".toast:has-text(\"Done\")"
@@ -240,10 +240,10 @@
     "click": ".widget[data-type=\"todo\"] .wl:not(.done) .tb"
    },
    {
-    "click": ".sheet [data-act=\"td.ts.pri|3\"]"
+    "click": "css=:is(.sheet,.t-page) [data-act=\"td.ts.pri|3\"]"
    },
    {
-    "expect": ".sheet [data-act=\"td.ts.pri|3\"][aria-checked=\"true\"]"
+    "expect": "css=:is(.sheet,.t-page) [data-act=\"td.ts.pri|3\"][aria-checked=\"true\"]"
    }
   ]
  },
@@ -257,7 +257,7 @@
    },
    {
     "type": [
-     ".sheet [data-form=\"td.ts.subadd\"] input",
+     "css=:is(.sheet,.t-page) [data-form=\"td.ts.subadd\"] input",
      "Call first\n"
     ]
    },
@@ -275,7 +275,7 @@
     "click": ".widget[data-type=\"todo\"] .wl:not(.done) .tb"
    },
    {
-    "click": ".sheet [data-act=\"td.ts.focus\"]"
+    "click": "css=:is(.sheet,.t-page) [data-act=\"td.ts.focus\"]"
    },
    {
     "expect": "Focus 25 min"
@@ -292,12 +292,12 @@
    },
    {
     "type": [
-     ".sheet [data-in=\"td.ts.n\"]",
+     "css=:is(.sheet,.t-page) [data-in=\"td.ts.n\"]",
      "Order a cake"
     ]
    },
    {
-    "click": ".sheet [data-act=\"td.ts.add\"]"
+    "click": "css=:is(.sheet,.t-page) [data-act=\"td.ts.add\"]"
    },
    {
     "expect": "Added"
@@ -346,12 +346,12 @@
    },
    {
     "type": [
-     ".sheet [data-in=\"td.search\"]",
+     "css=:is(.sheet,.t-page) [data-in=\"td.search\"]",
      "dentist"
     ]
    },
    {
-    "expect": ".sheet .wl:has-text(\"dentist\")"
+    "expect": "css=:is(.sheet,.t-page) .wl:has-text(\"dentist\")"
    }
   ]
  },
@@ -367,7 +367,7 @@
     "click": ".menu [data-act=\"td.sheet|templates\"]"
    },
    {
-    "click": ".sheet [data-act^=\"td.tpl|\"]"
+    "click": "css=:is(.sheet,.t-page) [data-act^=\"td.tpl|\"]"
    },
    {
     "expect": "Added"
@@ -421,7 +421,7 @@
     "click": ".menu [data-act=\"td.sheet|settings\"]"
    },
    {
-    "click": ".sheet [data-chg=\"td.set|remind.on\"]"
+    "click": "css=:is(.sheet,.t-page) [data-chg=\"td.set|remind.on\"]"
    },
    {
     "expect": "Reminders show while the app is open"
@@ -440,10 +440,10 @@
     "click": ".menu [data-act=\"td.sheet|settings\"]"
    },
    {
-    "click": ".sheet [data-act=\"td.auto|AUT-010|ask\"]"
+    "click": "css=:is(.sheet,.t-page) [data-act=\"td.auto|AUT-010|ask\"]"
    },
    {
-    "expect": ".sheet [data-act=\"td.auto|AUT-010|ask\"][aria-checked=\"true\"]"
+    "expect": "css=:is(.sheet,.t-page) [data-act=\"td.auto|AUT-010|ask\"][aria-checked=\"true\"]"
    }
   ]
  },
@@ -459,7 +459,7 @@
     "click": ".menu [data-act=\"td.sheet|exchange\"]"
    },
    {
-    "click": ".sheet [data-act=\"td.exp|json\"]"
+    "click": "css=:is(.sheet,.t-page) [data-act=\"td.exp|json\"]"
    },
    {
     "expect": "Saved a backup"
@@ -478,7 +478,7 @@
     "click": ".widget[data-type=\"todo\"] [data-act=\"td.view|L|done\"]"
    },
    {
-    "expect": "Water the plants"
+    "expect": "Send the weekly report"
    }
   ]
  }

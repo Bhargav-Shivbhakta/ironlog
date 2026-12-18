@@ -10,7 +10,7 @@ export async function createDevTodo({ bus, today, nowMin, kv, long = false, many
   const server = createMemoryServer({}), backend = createMemoryBackend({ server }); let n = 0;
   const store = createStore({ backend, bus, ids: () => 'dev' + ++n + Math.random().toString(36).slice(2, 5) });
   store.plug({ session: () => ({ uid: 'alex', hid: 'home' }), permit: () => false });
-  const todo = createTodo({ store, bus, today, nowMin, nowMs: () => Date.now(), me: 'alex', people: () => PEOPLE, partnerId: () => 'sam', tz: 'UTC', kv, ports: { schedule: { blocks: async () => BLOCKS.map((label) => ({ label })) } } });
+  const todo = createTodo({ store, bus, today, nowMin, nowMs: (() => { let last = 0; return () => (last = Math.max(Date.now(), last + 1)); })(), me: 'alex', people: () => PEOPLE, partnerId: () => 'sam', tz: 'UTC', kv, ports: { schedule: { blocks: async () => BLOCKS.map((label) => ({ label })) } } });
   await todo.load(); todo.store = store;
   if (!empty) {
     const day = (o) => (o == null ? null : addDays(today(), o)), made = {}, items = many ? manyTasks(120) : TASKS;

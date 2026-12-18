@@ -48,7 +48,7 @@ export async function insightCards({ store, tasks, today, me = 'me' }) {
 const table = (t) => `<table class="ic-table"><caption>${esc(t.title)}</caption><thead><tr>${t.cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((x, i) => (i ? `<td>${esc(String(x))}</td>` : `<th scope="row">${esc(String(x))}</th>`)).join('')}</tr>`).join('')}</tbody></table>`;
 export function cardHtml(c, open) {
   const w = c.why || {}, id = 'ic-' + c.id;
-  return `<article class="card insight ic" aria-labelledby="${id}-h"><div class="q"><span class="qi">${ic('sparkles', 'icon--s')}</span><span>${esc(c.question)}</span></div><h3 class="t-title-2" id="${id}-h">${esc(c.headline)}</h3><p class="ic-sup">${esc(c.support)}</p>`
+  return `<article class="card insight ic" aria-labelledby="${id}-h"><div class="q"><span class="qi">${ic('lightbulb', 'icon--s')}</span><span>${esc(c.question)}</span></div><h3 class="t-title-2" id="${id}-h">${esc(c.headline)}</h3><p class="ic-sup">${esc(c.support)}</p>`
     + `<div class="ic-act">${c.action && c.action.id ? `<button type="button" class="btn btn--primary btn--s" data-act="td.ins.do|${esc(c.action.id)}">${esc(c.action.label)}</button>` : ''}<button type="button" class="btn btn--plain btn--s" data-act="td.ins.why|${esc(c.id)}" aria-expanded="${!!open}" aria-controls="${id}-w">Why?</button></div>`
     + `<div class="ic-why" id="${id}-w"${open ? '' : ' hidden'}>${(w.numbers || []).length ? `<ul class="ic-nums">${w.numbers.map((n) => `<li><span>${esc(n.label)}</span><b>${esc(n.value)}</b></li>`).join('')}</ul>` : ''}${(w.tables || []).map(table).join('')}<p class="ic-basis">${esc(c.dataNote || (c.basis && c.basis.text) || '')}</p></div></article>`;
 }

@@ -71,7 +71,7 @@ export function makeActs2(ctx) {
     'td.board.mode': (m) => { sh().mode = m; ctx.redraw(); },
     // sharing: the server owns circles; this asks it and says plainly what came back
     'td.share.list': (id) => { sh().listId = id; sh().code = null; ctx.redraw(); }, 'td.share.role': (r) => { sh().role = r; ctx.redraw(); },
-    'td.share.make': async () => { const s = sh(), r = await services.clients.circle.create({ name: engine.listName(s.listId), listId: s.listId }); if (!r.ok) { s.msg = r.message; return ctx.redraw(); } const inv = await services.clients.circle.invite({ circleId: r.circleId, role: s.role }); s.msg = inv.ok ? '' : inv.message; s.code = inv.ok ? inv.code : null; ctx.redraw(); },
+    'td.share.make': async () => { const s = sh(), r = await services.clients.circle.create({ name: engine.listName(s.listId), listId: s.listId }); if (!r.ok) { s.msg = r.message; return ctx.redraw(); } if (r.circleId) await engine.setListShare(s.listId, { circleId: r.circleId }); const inv = await services.clients.circle.invite({ circleId: r.circleId, role: s.role }); s.msg = inv.ok ? '' : inv.message; s.code = inv.ok ? inv.code : null; ctx.redraw(); },
     'td.share.join': async (_, f) => { const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; const r = await services.clients.circle.accept({ code: v }); const s = sh(); s.msg = r.ok ? 'You joined the list.' : r.message; ctx.redraw(); },
     // insights
     'td.ins.why': (id) => { const s = sh(); s.open = s.open || new Set(); s.open.has(id) ? s.open.delete(id) : s.open.add(id); ctx.redraw(); },
@@ -80,6 +80,8 @@ export function makeActs2(ctx) {
     'td.set.chg': async (a, t) => { const [k, k2, k3] = a.split('.'); const st = engine.settings(); let patch;
       if (k === 'remind') { const r = { ...(st.remind || {}) }; if (k3) r[k2] = { ...(r[k2] || {}), [k3]: t.checked }; else r[k2] = t.checked; patch = { remind: r }; } else patch = { [k]: t.checked };
       await engine.setSettings(patch); if (k === 'remind' || k === 'pushOn') await syncReminders(); await refresh(); },
+    'td.share.pause.chg': async (id, t) => { const r = await engine.setListShare(id, { sharePaused: t.checked }); if (r) ctx.say(r.msg, r.undo); await refresh(); },
+    'td.restore.saved': async () => { const s = sh(); const r = await engine.restoreSaved(); await refresh(); s.msg = r ? r.msg : engine.lastWhy() || 'Nothing was restored.'; ctx.redraw(); },
     'td.setv': async (a) => { const [k, v] = a.split('|'); await engine.setSettings({ [k]: v }); UI.view = {}; await refresh(); },
     'td.auto': async (a) => { const [id, m] = a.split('|'); await engine.setAutoMode(id, m); await refresh(); },
     'td.auto.yes': async (key) => { const r = await engine.accept(key); await refresh(); if (r) say(r.msg || 'Done', r.undo); }, 'td.auto.no': async (key) => { engine.dismiss(key); await refresh(); },

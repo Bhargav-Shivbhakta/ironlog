@@ -195,3 +195,10 @@
 .wsheet .wl .t,.wsheet .tt,.wl .tt{overflow-wrap:anywhere;min-width:0}
 .dcard .chips{flex-wrap:nowrap;gap:6px}.dcard .btn{padding-inline:12px}
 .wcol .wl .more{margin-inline-end:0}
+
+/* routed pages on a laptop (pages.js): the sheets' content drawn full height */
+.t-page { position: fixed; inset: 0; z-index: var(--z-sheet); display: flex; flex-direction: column; background: var(--color-surface, #fff); color: var(--color-ink); }
+.t-page-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-line); }
+.t-page-head h3 { margin: 0; font-size: 1.25rem; min-width: 0; overflow-wrap: anywhere; }
+.t-page-body { flex: 1 1 auto; overflow: auto; padding: var(--space-4); width: 100%; max-width: 46rem; margin: 0 auto; box-sizing: border-box; }
+.t-page .sheet-foot { flex: 0 0 auto; display: flex; gap: var(--space-2); justify-content: flex-end; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-line); }

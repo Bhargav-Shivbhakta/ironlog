@@ -201,7 +201,7 @@ function cleanChip(c) { return { ...c, icon: ICONS[c.k] || null, label: String(c
     // ---- title: drop filler words
     s=s.replace(/\s(?:it'?s|it\s+is|this\s+is|that'?s)\s*(?=\s|$)/ig,' ');
     var w=s.replace(/[.,;:!?\-–—()]+(?=\s|$)|(?:^|\s)[.,;:\-–—]+/g,' ').split(/\s+/).filter(Boolean);
-    var STOP={or:1,and:1,to:1,be:1,it:1,is:1,the:1,at:1,by:1,on:1,till:1,until:1,til:1,before:1,after:1,that:1,then:1,please:1,pls:1,plz:1,dont:1,"don't":1,forget:1,in:1,also:1,just:1,so:1,of:1,for:1,from:1,with:1,with:1,thanks:1,thank:1,you:1,i:1,my:1,a:1,an:1,as:1,due:1,done:1,should:1,will:1,remember:1,need:1,needs:1,have:1,has:1,got:1,gotta:1,want:1,must:1,this:1,these:1,time:0};
+    var STOP={or:1,and:1,to:1,be:1,it:1,is:1,the:1,at:1,by:1,on:1,till:1,until:1,til:1,before:1,after:1,that:1,then:1,please:1,pls:1,plz:1,dont:1,"don't":1,forget:1,in:1,also:1,just:1,so:1,of:1,for:1,from:1,with:1,thanks:1,thank:1,you:1,i:1,my:1,a:1,an:1,as:1,due:1,done:1,should:1,will:1,remember:1,need:1,needs:1,have:1,has:1,got:1,gotta:1,want:1,must:1,this:1,these:1,time:0};
     var LEAD={please:1,pls:1,plz:1,remember:1,to:1,and:1,or:1,then:1,also:1,just:1,need:1,needs:1,have:1,got:1,gotta:1,want:1,i:1,we:1,must:1,should:1,todo:1,task:1,add:1,create:1,new:1,remind:1,me:1,the:0};
     // leading phrases like "remember to", "i need to", "remind me to", "don't forget to"
     var lead=/^(?:(?:please|pls|plz|kindly)\s+)?(?:(?:remember|remind\s+me|don'?t\s+forget|i\s+(?:need|have|want|must|should|gotta|got)|we\s+(?:need|have|must|should)|need|needs|have|got|gotta|want|must|should|todo|task|add|create|new\s+task|note\s+to\s+self)\s*(?:to|:)?\s+)+/i;

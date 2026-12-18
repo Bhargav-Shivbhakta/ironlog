@@ -16,8 +16,9 @@ Do not edit `features/today/catalog.js`: the Today door calls `registerTodo`.
 | File | Job |
 |---|---|
 | `engines/todo/` | `parse` (the live parser, ported), `repeat`, `logic` (order, dependencies, score), `views`, `digest`, `reminders`, `automations`, `capture`, `exchange`, `share`, `focus`, `stats`, `adapters` (the outside services), `upnext`, `sources`, `engine*.js` (one record per task on `data/store`, Undo for every write) |
-| `register.js`, `dev.js`, `sample.js` | the entry point; the dev engine with made-up people, tasks and Up next items; a pretend server |
-| `widget.js`, `acts.js`, `acts2.js` | registers `todo` and `upnext`; every control (`data-act="td.<name>"` / `"un.<name>"`); toast with Undo |
+| `register.js`, `peek.js`, `dev.js`, `sample.js` | the entry point (loads the pretend dev engine, services and Up next only when needed); `peek` = the first-paint chunk for `lazy.js` `peeks.todo` (1.8 KB gz, one open-tasks read, no engine); the dev engine with made-up people, tasks and Up next items; a pretend server |
+| `widget.js` | the Today view shell: registers `todo` and `upnext`, redraws, toast with Undo, press and hold, one click router that loads `ui.js` on first use |
+| `ui.js`, `acts.js`, `acts2.js`, `pages.js` | load on first use: menus, sheets, every control (`data-act="td.<name>"` / `"un.<name>"`); `pages.js` = the bigger screens as routed laptop pages (`PAGE_ROUTES`, `todo-search` ...) |
 | `model.js`, `views.js`, `upviews.js`, `menus.js`, `sheets.js`, `sheets2.js`, `insights.js`, `services.js`, `fit.js`, `html.js` | view model, widget bodies, menus, sheets, insight cards, the outside services as the page uses them |
 | `todo.css` | lifted from the mockups by `extract_css.py` (kit tokens only), plus the few rules the mockups do not draw |
 | `make_jobs.py` | writes `tools/test/jobs/todo*.json` (real clicks, tap counts) |
@@ -64,6 +65,7 @@ All through the engine the door creates (`createTodo(...)`, so `todo` below) and
 | Find a task made by your app | `todo.tasks().find(t => t.from && t.from.app === 'budget' && t.from.ref === billId)` |
 | Give to the partner / take back | `await todo.give(id)` (to the partner) / `await todo.give(id, uid)` / `await todo.give(id, null)` (take back) |
 | Move / snooze | `await todo.move(id, 'YYYY-MM-DD'\|null, 'HH:MM'?)`, `await todo.snooze(id, minutes)`, `await todo.later(id, {date, time})` |
+| Focus minutes from Clock | `await todo.focusMinutes(id, min) -> {ok, total, msg?, undo?}` (adds to the task's `focusMin`; no event) |
 | Delete / restore (30 days) | `await todo.remove(id)`, `await todo.restore(id)` |
 | Read | `todo.tasks()`, `todo.view('today'\|'upcoming'\|'week'\|'pending'\|'all'\|'done')`, `todo.todayOpen()`, `todo.stats()`, `todo.partnerTasks()` |
 | Up next | `registerTodo({sources: {yourApp: portSource('yourApp', {items, act, later?, partnerItems?})}})`; see Ports above |
@@ -95,14 +97,14 @@ Location reminders (T-27), OS and lock-screen widgets and watch (T-28), Siri and
 
 ## Kit changes needed
 
-Icons missing from `design/kit/icons.svg` (nearest existing ones are used): circle-slash, list-plus, lightbulb, wifi-off, file-spreadsheet, upload, download, mail, paperclip, message-circle. A menu component (menus here are `menus.js` + `.tmenu` rules).
+Done: the 8 icons that were missing (circle-slash, list-plus, lightbulb, wifi-off, file-spreadsheet, mail, paperclip, message-circle; upload and download already existed) are in `design/kit/icons.svg`, drawn from Tabler (MIT) through `design/kit/icons-tabler.svg` and `tools/design/build_sprite.py`, and used by To-Do. Still needed: a menu component (menus here are `menus.js` + `.menu` rules).
 
 ## Not tested / known gaps
 
-- Import columns for Todoist, TickTick, Things and Reminders were written from memory, not checked against real exports.
+- Import columns (Todoist: TYPE, CONTENT, DESCRIPTION, PRIORITY, INDENT, DATE, DURATION; TickTick backup: preamble lines, List Name, Title, Content, Due Date + Timezone, Repeat as RRULE, Priority 0/1/3/5, Status 0/1/2, taskId/parentId; Things and Apple Reminders: the usual Shortcut / community export columns, neither product has an official CSV) follow the documented formats but were NOT checked against real exports; the unit tests use made-up files in those shapes (`engines/todo/test/exchange.test.js`).
 - Push, AI, voice, maps, storage, email-in and circles ran only against the pretend server in `dev.js`; the real `functions/` did not exist.
 - Titles in the widget rows stay a 2-line clamp with an ellipsis (as in the approved mockup); the full title is in the task sheet. Long list names in the sub-line are cut with an ellipsis. `ui-check` reports these as warnings with `?long=1`.
-- Dark theme, a real phone, a throttled-speed run, Firestore rules for the kinds, and a fresh verifier's pass were not done. `core/structure.test.js` still fails on `engines/schedule/engine-more.js` (not this app).
+- A real phone, a throttled-speed run, Firestore rules for the kinds, and a fresh verifier's pass were not done. `core/structure.test.js` still fails on `engines/schedule/engine-more.js` (not this app).
 - Sync torture runs 3 seeds on the memory server (1,000 edits, offline gaps); the real Firestore backend was not used.
 
 ## Done (docs/DONE.md, copied; evidence in brackets)
@@ -113,16 +115,17 @@ Icons missing from `design/kit/icons.svg` (nearest existing ones are used): circ
 - [x] Parity with `design/widgets/todo.html` and `upnext.html`: every mockup `data-act` has a handler (`td.*`, `un.*`), checked by script; the mockup's page chrome (`nav`, `launch`) is not part of the widget; long-press and right-click on a row open its menu; "back" from a task opened in search works.
 2. Does the whole job
 - [x] Core jobs with real clicks: `tools/test/jobs/todo-{s,m,l,wide,tall}.json`, `todo-upnext-{s,m,l}.json`; daily at most 2 taps, weekly at most 3 (all pass at 390/820/1440; typing and Return are not counted by the tool). Hand-over 2 taps; morning move-overdue 1 tap; bulk complete 3 taps.
-- [~] Must and Should features of `todo-ten.md`: built except T-27 and T-28 (native, listed). Not checked by a second person.
+- [~] Must and Should features of `todo-ten.md`: built except T-27 and T-28 (native, listed). This round added the nightly copy (T-31), pause sharing (M8), the Clock provider `focusMinutes`, import readers for four products. Not checked by a second person. Not built: a per-person assignee without a login (M8 "Chores person without a login"), because the household has no such person record yet.
 - [x] Automations AUT-005/007/010/011/012/013/017/018/032/050/052/053, digest, repeat, owner: each Do it / Ask me / Off, one Undo (`auto.test.js`, settings sheet).
-- [x] Insight cards from `engines/insights` (O1) and two own cards in the same format, plain words, linted by the engine (`insights.js`).
+- [x] Insight cards (lightbulb icon) from `engines/insights` (O1) and two own cards in the same format, plain words, linted by the engine (`insights.js`).
 - [~] Cross-app links: ports and sources are in; the other apps have to hand theirs in (Needs from other apps).
 - [~] Sharing: roles, invite preview and circle calls built against the contract; no circle task kind exists in `data/kinds.js`, so not tested with real data.
 3. Quality
-- [~] `ui-check` 3 looks x 390/820/1440 x Larger: results in the run below (light only, no dark).
-- [~] No text overflow: see Not tested; long-content pass run with `?long=1`, `?many=1`, `?empty=1`.
-- [~] `buttons.js`: run on the L page only.
-- [ ] Speed, offline on a real phone, rules-check, design critic, security, compliance and privacy reviewers: not done.
+- [x] `ui-check`, 3 looks x 390/820/1440 x Larger text, light: To-Do L, S, M, Up next L, M, S all PASS; Wide and Tall PASS at 820/1440 (they are laptop sizes; at 390 their jobs fail, not a supported layout). Dark (`dev.html?theme=dark`): L, S, M, Up next M PASS at 390/820/1440 in the looks run (list in the finish-round notes). Only remaining non-PASS lines: `harness: browser closed` (the shared sandbox killed Chromium mid-run; each rerun passed) and 1px "clipped 388>388" overlap warnings in Daylight.
+- [~] No text overflow: `?long=1`, `?many=1`, `?empty=1` run earlier; not re-run this round at every size. 
+- [~] `buttons.js` (L page, Precision, light, default state, 390): 13 measurements, 0 below target, no JS errors. Other looks, dark and states not run.
+- [~] Speed: open reads 14,608 to about 730 rows; `load()` 40 to 115 ms phone-scaled (was 635); view code 6.4 KB gz (11.5 KB with shell); first paint via `peek.js` 1.8 KB gz once wired (not yet wired, so `node tools/release/build.js` still says 54.8 KB for To-Do, down from the 109.1 KB debt); no throttled-phone run of tap latency finished.
+- [ ] Offline on a real phone, rules-check (the static checks flag nothing in To-Do files; the full run was not finished), design critic, security, compliance and privacy reviewers: not done.
 4. Safe and legal: [ ] not done (reviewers).
 5. Built for everyone
 - [x] No fixed names, lists or profiles remain; people come from the household; limits are buddy 2, group 5.
@@ -139,3 +142,20 @@ To-Do ten-plan must-pass items
 - [x] Up next adds no reads and shows "May be out of date" when a source fails (`upnext.test.js`).
 - [~] 44 px targets and readable text: `ui-check` targets and text13 PASS in every run.
 - [x] Insight cards in plain words.
+
+## Finish round (2026-12-18)
+
+- **Open reads**: `load()` reads open tasks plus tasks done in the last 90 days (`RULES.doneDays`), not every task ever (14,608 rows became about 730 on 5 years of sample data; 635 ms became 40 to 115 ms phone-scaled, `node tools/perf/hotpaths.js --only todo`). Older done tasks come on demand (`engine.loadOlder()`, "Search older tasks too" in search); the streak reads back a month at a time only while it runs past the window (`settleStreak`). Tasks sit in a Map by id and the `live()` list is cached. Needs a Firestore index `tasks: deleted ASC, completedOn ASC` (without it the engine falls back to reading everything; **Question 2**). "Done in total" counts only what is loaded.
+- **Code**: the Today view (views, model, html, fit) is 6.4 KB gz; with the shell and register 11.5 KB static, `node /tmp`-style closure count; the engine, sheets, menus, acts, services, dev data and Up next views load on first use. First paint through `peek.js` is 1.8 KB gz once `lazy.js` wires it (**Question 1**).
+- **Laptop pages**: on a laptop (over 700 px) Search, Board, Insights, Settings, Lists and filters, Templates, Import and export, Share, Recently deleted and Paste a list open as routed pages (`#todo-<name>`), as sheets on a phone.
+- **Nightly copy** (T-31): once a day while the app is open, open tasks and the last 90 days are saved to `settings/todoBackup` (off switch in settings; restore in Import and export). **Pause sharing** (M8): one switch per shared list.
+- **Dark**: `dev.html?theme=dark` uses the kit's dark tokens; see the run results below.
+
+## Questions (for the lead and other builders)
+
+1. **Peek wiring** (`features/integration/lazy.js`, not mine): add `peeks.todo = async (h, reg, c) => (await import('../todo/peek.js')).peek(h, reg, c)`. The peek calls `c.ensure('todo')` on a tap before the upgrade; pass `ensure` in the lazy context if it should work. Let the door pass `engine` through `h.engine('todo')` as now (already a lazy import).
+2. **Firestore index** (`firestore.indexes.json`, not mine): `tasks` collection, `deleted ASC, completedOn ASC` (and the same for the collection group). Without it the engine reads every task, as before.
+3. **Routes merge** (`core/router/routes.js`): `import { PAGE_ROUTES } from '../../features/todo/pages.js'` and add its entries (`todo-search`, `todo-board`, `todo-insights`, `todo-settings`, `todo-filters`, `todo-templates`, `todo-exchange`, `todo-share`, `todo-bin`, `todo-capture`; door `todo`), plus a test like the Chores one; pass `router` to `registerTodo` and the widget handle's `route(r)` is called by the shell as for Diet.
+4. **Server**: `adapters.ai.parseRepeat` now reads `{rules: [{freq daily|weekly|monthly|yearly, interval, byDay, dayOfMonth, until}]}` and uses the first rule; `functions/ai/tasks.js` names the task `schedule.parseRepeat`. Is the callable `adapters.ai.parseRepeat` a thin route to it? Also: the server should honour a list's `sharePaused` flag (a paused list sends and receives nothing).
+5. **Clock**: `features/integration/adapters/todo.js` already has its own `focusMinutes`; the engine now has `todo.focusMinutes(id, min)` too. One of them should call the other so there is one place.
+6. **Insights**: the engine's O1 card counts the last 4 months (speed report decision); To-Do's "total done" now counts only what is loaded (90 days unless "older" was asked for).
