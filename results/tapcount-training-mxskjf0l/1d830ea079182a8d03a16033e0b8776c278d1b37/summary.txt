@@ -1,0 +1,9 @@
+request: tapcount-training-mxskjf0l by builder
+PASS 353s #1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page "app/index.html?widgets=training:L" --widths 390,1440; true
+    FAIL precision 390 | daily  2 taps | 13 Save with sets missing: warning, Save anyway, finished sheet | toast covers Close [sheet.close]
+    FAIL precision 390 | weekly 0 taps | 17 Plate calculator | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | 2 See readiness and its reasons | locator.waitFor: Timeout 2500ms exceeded.
+PASS 39s #2 node tools/test/training-taps.js tools/test/jobs/training-m.json --page "app/index.html?widgets=training:M" --widths 390,1440; true
+PASS 18s #3 node tools/test/training-taps.js tools/test/jobs/training-s.json --page "app/index.html?widgets=training:S" --widths 390,1440; true
+PASS 20s #4 node tools/test/training-taps.js tools/test/jobs/training-tall.json --page "app/index.html?widgets=training:T" --widths 820,1440; true
+PASS 19s #5 node tools/test/training-taps.js tools/test/jobs/training-wide.json --page "app/index.html?widgets=training:W" --widths 820,1440; true

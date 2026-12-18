@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/training-s.json --page "app/index.html?widgets=training:S" --widths 390,1440; true
+training-s.json: 4 job runs, 4 passed, 0 failed; 2 jobs (2 daily, max 2 taps; 0 weekly, max 0 taps)
+
+
