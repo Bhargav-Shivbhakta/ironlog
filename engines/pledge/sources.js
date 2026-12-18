@@ -61,7 +61,7 @@ export const DEFAULT_TITLES = { daypct: 'Finish the day\'s blocks', morning: 'Ow
 export function checkSource(s) {
   if (!s || !s.type || !SRC[s.type]) return 'Choose what it tracks';
   if (s.type === 'schedule' && !s.name) return 'Choose a Schedule block';
-  if (s.type === 'chore' && !s.id) return 'Choose a chore';
+  if (s.type === 'chore' && !s.id && !s.name) return 'Choose a chore';
   if (s.type === 'steps' && !(s.min > 0)) return 'Enter a step count';
   if (s.type === 'weightgoal' && !(Number(s.target) > 0)) return 'Enter your target weight';
   if (s.type === 'sleep' && !(Number(s.hours) > 0)) return 'Enter the hours of sleep';

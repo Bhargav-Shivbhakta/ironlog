@@ -64,6 +64,8 @@ const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { rec
   // self-hosted fonts (design/kit/fonts.css, review M7) sit beside the built kit CSS; the pinned barcode reader (features/grocery/camera.js ZXING) keeps its path
   for (const f of fs.readdirSync(path.join(ROOT, 'design/kit/fonts')).filter((x) => x.endsWith('.woff2'))) put('design/kit/fonts/' + f, fs.readFileSync(path.join(ROOT, 'design/kit/fonts', f)));
   for (const f of ['vendor/zxing/zxing-library-0.21.3.min.js']) { put(f, fs.readFileSync(path.join(ROOT, f))); assets[f] = f; }
+  { const ver = /export const SDK_VERSION = '([\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'doors/backends.js'), 'utf8'))[1];       // the pinned Firebase SDK (doors/backends.js loadSdk), same path in dist
+    const d = 'vendor/firebase/' + ver; for (const f of fs.readdirSync(path.join(ROOT, d))) put(d + '/' + f, fs.readFileSync(path.join(ROOT, d, f))); }
   const ex = 'features/training/library/exercises.json'; if (fs.existsSync(path.join(ROOT, ex))) put('assets/library/exercises.json', fs.readFileSync(path.join(ROOT, ex)));
   // 4. door pages
   const pages = walk(path.join(ROOT, 'app')).filter((f) => f.endsWith('.html')), mapJson = JSON.stringify(assets);

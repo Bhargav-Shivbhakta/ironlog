@@ -1,5 +1,5 @@
-// Door pages (review M7): one Content-Security-Policy on every page, scripts from our own origin (plus the pinned Firebase SDK path, Google sign-in,
-// reCAPTCHA for App Check, and Plaid Link, which Plaid serves only from its CDN), no inline scripts, no plugins; no Google Fonts (self-hosted in design/kit/fonts).
+// Door pages (review M7): one Content-Security-Policy on every page, scripts from our own origin (the Firebase SDK is vendored; plus Google sign-in,
+// reCAPTCHA for App Check, and Plaid Link, which Google and Plaid serve only from their own hosts), no inline scripts, no plugins; no Google Fonts (self-hosted in design/kit/fonts).
 // The grocery barcode reader is a pinned local file whose hash matches the integrity the page checks.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,6 +15,7 @@ test('every door page carries the same CSP: self-only scripts, no unsafe-inline 
   for (const p of pages) {
     const t = fs.readFileSync(path.join(ROOT, p), 'utf8'), c = cspOf(t); assert.ok(c, p); assert.equal(c, first, p);
     const script = /script-src ([^;]+)/.exec(c)[1]; assert.match(script, /^'self'/); assert.doesNotMatch(script, /unsafe-inline|unsafe-eval|\*|data:/);
+    assert.doesNotMatch(c, /firebasejs|jsdelivr|unpkg|cdnjs/, 'the Firebase SDK and the barcode reader are served from this site');
     assert.match(c, /object-src 'none'/); assert.match(c, /base-uri 'self'/); assert.match(c, /font-src 'self'/);
     assert.doesNotMatch(t, /fonts\.googleapis|fonts\.gstatic|jsdelivr|unpkg|cdnjs/, p);
     assert.doesNotMatch(t.replace(/<script src="[^"]+"><\/script>|<script type="module" src="[^"]+"><\/script>/g, ''), /<script/, `${p}: no inline script in the source page (the build adds hashes for its own)`);

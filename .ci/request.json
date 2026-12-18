@@ -1,0 +1,44 @@
+{
+ "name": "diet-peek-mxsg4fnz",
+ "by": "builder",
+ "commands": [
+  {
+   "name": "all node tests",
+   "minutes": 20,
+   "run": "node --test --test-concurrency=2 $(git ls-files \"*.test.js\" \"*.test.mjs\" | grep -v \"^test/rules/\" | grep -v \"^functions/\" | grep -v \"^tools/mutation/\")"
+  },
+  {
+   "name": "functions tests",
+   "run": "cd functions && npm test"
+  },
+  {
+   "name": "release build + budget",
+   "run": "node tools/release/build.js"
+  },
+  {
+   "name": "journeys",
+   "minutes": 20,
+   "run": "node tools/test/journeys.js"
+  },
+  {
+   "run": "node tools/test/peek-compare.js diet --widths 390",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/peek-compare.js diet --widths 1440",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/peek-compare.js diet --taps",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/diet-core.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L' --widths 390,820,1440 --larger --no-toast",
+   "minutes": 25
+  }
+ ]
+}
