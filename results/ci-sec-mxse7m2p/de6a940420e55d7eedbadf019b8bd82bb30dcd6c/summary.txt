@@ -1,0 +1,5 @@
+request: ci-sec-mxse7m2p by builder
+PASS 32s #1 firestore + storage rules (emulator)
+PASS 4s #2 release build + budget
+FAIL 85s #3 journeys
+    FAIL  J2  meal plan: Grocery gets the items minus the pantry, Budget shows the planned cost  (proposal)
