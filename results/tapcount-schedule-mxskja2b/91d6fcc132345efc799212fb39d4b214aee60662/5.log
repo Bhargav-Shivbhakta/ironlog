@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/schedule-s.json --page "features/schedule/dev.html?widgets=schedule:S" --widths 390,1440; true
+schedule-s.json: 8 job runs, 8 passed, 0 failed; 4 jobs (4 daily, max 1 taps; 0 weekly, max 0 taps)
+
+

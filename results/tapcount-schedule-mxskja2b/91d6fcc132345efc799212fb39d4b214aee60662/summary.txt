@@ -1,0 +1,14 @@
+request: tapcount-schedule-mxskja2b by builder
+PASS 151s #1 node tools/test/training-taps.js tools/test/jobs/schedule-banner.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390,1440; true
+    FAIL precision 390 | daily  0 taps | Banner: answer the reminder with Done (1 tap) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | Banner: snooze the reminder (1 tap) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Banner: answer the reminder with Done (1 tap) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Banner: snooze the reminder (1 tap) | locator.click: Timeout 3000ms exceeded.
+TIMEOUT 1500s #2 node tools/test/training-taps.js tools/test/jobs/schedule-l.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390,1440; true
+PASS 331s #3 node tools/test/training-taps.js tools/test/jobs/schedule-m.json --page "features/schedule/dev.html?widgets=schedule:M" --widths 390,1440; true
+PASS 81s #4 node tools/test/training-taps.js tools/test/jobs/schedule-review.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390,1440; true
+    FAIL precision 390 | daily  0 taps | L: 15 Morning review: Yes (one tap) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | L: 15 Morning review: Yes (one tap) | locator.click: Timeout 3000ms exceeded.
+PASS 265s #5 node tools/test/training-taps.js tools/test/jobs/schedule-s.json --page "features/schedule/dev.html?widgets=schedule:S" --widths 390,1440; true
+PASS 329s #6 node tools/test/training-taps.js tools/test/jobs/schedule-tall.json --page "features/schedule/dev.html?widgets=schedule:T" --widths 820,1440; true
+PASS 460s #7 node tools/test/training-taps.js tools/test/jobs/schedule-wide.json --page "features/schedule/dev.html?widgets=schedule:W" --widths 820,1440; true
