@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryKv } from '../../data/sync/kv.js';
-import { snapshotKey, saveSnapshot, clearSnapshots, clearPeeks, snapshotWriter, scrub, SKELETON } from './snapshot.js';
+import { snapshotKey, saveSnapshot, clearSnapshots, clearPeeks, snapshotWriter, scrub, SKELETON, accountKv, accountPeekKey } from './snapshot.js';
 import { frameHTML, PRIVATE_TYPES } from '../widgets/frame.js';
 
 const root = (html) => ({ innerHTML: html, querySelector: (s) => (s === '.shell' && /class="shell/.test(html) ? {} : null), cloneNode() { return { innerHTML: html, querySelectorAll: () => [] }; } });
@@ -55,4 +55,12 @@ test('clearPeeks removes every *.peek.* key (device store and localStorage) and 
   const ls = { get length() { return m.size; }, key: (i) => [...m.keys()][i], removeItem: (k) => m.delete(k) };
   await clearPeeks(kv, ls); assert.deepEqual((await kv.keys('')).sort(), ['snap.a', 'today.layout.compact']); assert.deepEqual([...m.keys()], ['hub.owner']);
   await clearPeeks(kv, null);
+});
+
+test('review M4: kv peeks are keyed by account; one person never reads another\'s; keys that already carry a uid pass through; the clear still finds them', async () => {
+  const kv = memoryKv(), a = accountKv(kv, 'uidA'), b = accountKv(kv, () => 'uidB');
+  for (const k of ['cal.peek.v1', 'plg.peek.v1', 'sch.peek.v1', 'notes.peek.v1']) { await a.set(k, { body: 'A-' + k }); assert.equal(await b.get(k), undefined, k); assert.deepEqual(await a.get(k), { body: 'A-' + k }); }
+  assert.equal(accountPeekKey('cal.peek.v1', 'uidA'), 'cal.peek.uidA.v1'); assert.equal(accountPeekKey('budget.peek.uidA.M.precision', 'uidB'), 'budget.peek.uidA.M.precision'); assert.equal(accountPeekKey('water.lastCustom', 'u'), 'water.lastCustom');
+  await a.set('water.lastCustom', 250); assert.equal(await b.get('water.lastCustom'), 250, 'other keys are not touched');
+  await clearPeeks(kv); assert.equal((await kv.keys()).filter((k) => k.includes('.peek.')).length, 0);
 });

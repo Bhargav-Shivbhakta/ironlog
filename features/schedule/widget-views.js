@@ -33,7 +33,7 @@ export function row(m, x, o = {}) {
   const s = x.state, ev = isEv(x), when = x.startHM;
   const lead = ev ? `<span class="mk" aria-hidden="true">${ic(x.type === 'travel' ? 'footprints' : x.type === 'source' ? 'link' : 'calendar-days')}</span>` : tk('b.tick|' + ref(x), x.done, (x.done ? 'Untick ' : 'Tick ') + x.title);
   const lk = o.link && ((urlOf(x) && s !== 'past') || (s === 'now' && x.link && x.link.app !== 'url'));
-  return `<div class="wl ${({ done: 'done', now: 'now', missed: 'missed', past: 'past' })[s] || ''}${ev ? ' ev' : ''}${o.fit ? ' fitrow' : ''}">${lead}<button type="button" class="rowbtn" data-act="s.b.open|${ref(x)}" aria-label="${esc(x.title + ', ' + when + (ev ? ', event' : ''))}. Open"><span class="t"><span class="tt">${esc(x.title)}</span>${o.bare ? '' : sub(m, x)}</span><span class="v">${when}</span></button>` +
+  return `<div class="wl ${({ done: 'done', now: 'now', missed: 'missed', past: 'past' })[s] || ''}${ev ? ' ev' : ''}${o.fit ? ' fitrow' : ''}">${lead}<button type="button" class="rowbtn" data-act="s.b.open|${ref(x)}" ><span class="t"><span class="tt">${esc(x.title)}</span>${o.bare ? '' : sub(m, x)}</span><span class="v">${when}</span><span class="sr-only">${ev ? ', event. ' : '. '}Open</span></button>` +
     (lk ? `<button type="button" class="icon-btn lk" data-act="s.b.link|${ref(x)}" aria-label="Open ${esc(linkName(x))}">${ic(urlOf(x) ? 'video' : 'external-link')}</button>` : o.link ? '<span class="lk-sp" aria-hidden="true"></span>' : '') + '</div>';
 }
 export const focusPill = (m) => { const f = m.focus && m.focus(); if (!f) return ''; return `<div class="fpill" role="group" aria-label="Focus session">${ic('timer', 'icon--s')}<span class="ft"><b data-focus-left>${f.left}</b><small>${esc(f.label)}</small></span>${ibtn('f.pause', f.paused ? 'play' : 'pause', f.paused ? 'Resume focus' : 'Pause focus')}${ibtn('f.end', 'x', 'End focus')}</div>`; };
@@ -43,7 +43,7 @@ export function meterLine(m, i) {
 }
 export function sumLine(m) {
   const k = m.counts(0), o = m.openMin(), f = m.b.focus.minutes || 0;
-  return `<button type="button" class="sumline" data-act="s.day.open" aria-label="Your day: ${k.tasks} tasks and ${k.chores} chores left, ${dur(o)} free, ${f} minutes of focus"><span><span class="sl1"><b>${k.tasks}</b> tasks · <b>${k.chores}</b> chores left</span><span class="sl2">${dur(o)} free · ${f} min focus</span></span>${ic('chevron-right')}</button>`;
+  return `<button type="button" class="sumline" data-act="s.day.open"><span><span class="sl1"><b>${k.tasks}</b> tasks · <b>${k.chores}</b> chores left</span><span class="sl2">${dur(o)} free · ${f} min focus</span></span>${ic('chevron-right')}</button>`;
 }
 export const viewSeg = (m) => seg('v', [['0', 'Today'], ['1', 'Tomorrow'], ['week', 'Week']], String(m.ui.view > 1 ? m.ui.view : m.ui.view), 'Day', true);
 export function dayHead(m) { const v = m.ui.view; if (v === 'week' || v < 2) return ''; return `<div class="dayback"><span>${esc(longDate(m.b.days[v].date))}</span><button type="button" class="lnk" data-act="s.v|0">Back to today</button></div>`; }
