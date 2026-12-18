@@ -1,8 +1,10 @@
 // The Chores model: state the widget and the sheets draw (the engine's board for me, plus the few UI choices: plan-my-time minutes, tab, filter),
 // and every action. An action returns {msg, undo?}; the widget shows msg in a toast with Undo, which runs undo(). All data goes through the engine.
-import { fmtTime12, fmtShort } from '../../engines/chores/rules.js';
+import { fmtShort } from '../../engines/chores/rules.js';
 import { addDays } from '../../engines/time/civil.js';
 import { LATER } from '../../engines/chores/config.js';
+import { createRead, asFn } from './model-read.js';
+export { asFn };
 
 export const LATER_OPTS = LATER;
 const REASON = { pass: 'Passing to someone else', away: 'Unavailable today', supplies: 'Missing supplies', repair: 'Needs repair first' };
@@ -11,50 +13,11 @@ export const dateParts = (key) => { const [y, m, d] = key.split('-').map(Number)
 export const longDate = (key) => { const p = dateParts(key); return WD[p.wd] + ', ' + p.d + ' ' + MON[p.m - 1]; };
 export const dayName = (key, today) => { const d = Math.round((Date.parse(key) - Date.parse(today)) / 86400000); if (d === 0) return 'today'; if (d === 1) return 'tomorrow'; if (d > 1 && d < 7) return WD[dateParts(key).wd]; return fmtShort(key); };
 
+
 // deps: {engine, who: () => id, people: () => ids, nameOf, today, kv, grocery?: {add(lines), remove(lines), onList?()}}
-// who, people and nameOf may each be a function, a plain value, or missing (then the engine's own are used): "who is not a function" came from a door passing a string or nothing.
-export const asFn = (v, fallback) => (typeof v === 'function' ? v : v != null ? () => v : fallback);
 // blocks: () => [{profile, id, name}] the Schedule's blocks (Link to Schedule); identity: {invite?(), household?()} for People; both optional
 export function createModel({ engine, who, people, nameOf, today, kv, grocery = null, schedule = null, blocks = null, identity = null }) {
-  const E = engine.d || {};
-  who = asFn(who, asFn(E.me, () => null)); people = asFn(people, asFn(E.people, () => [])); nameOf = typeof nameOf === 'function' ? nameOf : (engine.nameOf || ((x) => x)); today = asFn(today, asFn(E.today, () => new Date().toISOString().slice(0, 10))); // utc-ok: only when nobody gives a day
-  const S = { b: null, fair: null, setup: true, fit: 0, tab: 'today', filt: 'all', q: '', steps: {}, groc: new Set() };
-  const me = () => who();
-  const name = (id) => (id === me() ? 'You' : nameOf(id) || 'Someone');
-  const real = (id) => nameOf(id) || 'Someone';
-  const others = () => people().filter((p) => p !== me());
-  const idx = (id) => Math.max(0, people().indexOf(id));
-  async function load() { S.b = await engine.board(me(), { fit: S.fit }); S.fair = await engine.fair.view(); S.setup = await engine.setup.done(); S.pts = await engine.points.get(); return S; }
-  const live = () => S.b;
-
-  // ---- how a row reads (the mockup's status(), from the engine's own pill) ----
-  const sub = (r, o = {}) => {
-    const parts = [r.room, r.minutes + ' min']; if (o.who && r.who && r.who !== me()) parts.push(name(r.who));
-    const d = r.done, early = S.fit && r.status !== 'today' && r.status !== 'overdue';
-    if (d) parts.push('Done today'); else if (r.moved) parts.push(r.pill.text);
-    else if (r.status === 'overdue') parts.push(`<span class="late">${r.pill.text}</span>`);
-    else if (r.status === 'today') { if (r.dueTime) parts.push(r.pill.cls === 'overdue' ? `<span class="late">${r.pill.text}</span>` : 'by ' + fmtTime12(r.dueTime)); }
-    else parts.push(early ? 'Early, ' + r.pill.text.toLowerCase() : r.pill.text);
-    if (r.plannedAt && !d) parts.push('planned ' + fmtTime12(r.plannedAt));
-    if (r.passedBy && r.passedBy.by) parts.push('passed on by ' + (r.passedBy.by === me() ? 'you' : name(r.passedBy.by)));
-    return parts;
-  };
-  const doneBy = (h) => { const l = Array.isArray(h.doers) && h.doers.length ? h.doers : [h.by]; return l.filter(Boolean); };
-  const doneTxt = (h) => { const w = doneBy(h).map((p) => (p === me() ? 'You' : name(p))).join(' & '); return w + (h.at ? ' · ' + fmtTime12(h.at) : ''); };
-
-  // ---- lists ----
-  const mine = () => (S.fit && S.b.plan ? S.b.plan.rows : S.b.mine);
-  const forPerson = (p) => S.b.others.filter((r) => r.assignedTo.indexOf(p) !== -1);
-  const doneRows = () => S.b.done.filter((h) => !h.kind);
-  const counts = () => ({ ...S.b.counts, done: doneRows().length });
-  const rowOf = (id) => S.b.all.find((r) => r.id === id) || null;
-  const doneEntry = (id) => doneRows().find((h) => h.choreId === id) || null;
-  function allList(q = S.q, f = S.filt) {
-    q = (q || '').trim().toLowerCase();
-    return S.b.all.filter((r) => (!q || (r.name + ' ' + r.room).toLowerCase().indexOf(q) >= 0) && (f === 'all' || (f === 'mine' ? r.assignedTo.indexOf(me()) !== -1 : r.assignedTo.indexOf(f) !== -1)))
-      .sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.status === 'asneeded' ? 1 : 0) - (b.status === 'asneeded' ? 1 : 0) || String(a.nd || '9').localeCompare(String(b.nd || '9')));
-  }
-
+  const R = createRead({ engine, who, people, nameOf, today, kv }), { S, E, load, live, name, real, others, idx, me, sub, doneBy, doneTxt, mine, forPerson, doneRows, counts, rowOf, doneEntry, allList } = R;
   // ---- actions ----
   const undoer = (fn) => async () => { await fn(); await load(); };
   const patchBack = (id, before) => engine.patchChore(id, () => before);
@@ -110,6 +73,5 @@ export function createModel({ engine, who, people, nameOf, today, kv, grocery = 
   const stepOn = (id, i) => !!(S.steps[id] && S.steps[id][i]);
   const toggleStep = (id, i) => { S.steps[id] = S.steps[id] || {}; S.steps[id][i] = !S.steps[id][i]; };
 
-  return { S, kv, schedule, blocks, identity, load, live, name, real, others, idx, me, people, nameOf, today, sub, doneBy, doneTxt, mine, forPerson, doneRows, counts, rowOf, doneEntry, allList, done, untick, tick, later, laterDate, back, sup, issue, take, setFit, stepOn, toggleStep, suppliesOf, engine,
-    get b() { return S.b; }, get ui() { return S; } };
+  return Object.defineProperties({ schedule, blocks, identity, done, untick, tick, later, laterDate, back, sup, issue, take, setFit, stepOn, toggleStep, suppliesOf, engine }, Object.getOwnPropertyDescriptors(R));      // the read side keeps its live `b` and `ui`
 }
