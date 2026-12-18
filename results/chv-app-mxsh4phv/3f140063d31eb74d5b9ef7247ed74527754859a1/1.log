@@ -1,0 +1,62 @@
+$ node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1' --widths 390,820,1440 --larger --no-toast --jobs tools/test/jobs/chores-app.json
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) jobs:FAIL(2/22) js:PASS
+  warn overlap: clipped 1 late · 2 due today · 2 don 326>326
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  warn overlap: clipped 1 late · 2 due today · 2 don 326>326
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  warn overlap: clipped 1 late · 2 due today · 2 don 356>356
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  warn overlap: clipped 1 late · 2 due today · 2 don 356>356
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(2/22) js:PASS
+  FAIL jobs: History: search the log (More, History, Log, type): locator.waitFor: Timeout 2500ms exceeded. 
+  FAIL jobs: History: search by a person's name: locator.waitFor: Timeout 2500ms exceeded. 
+RESULT: FAIL (18 failing checks, 4 warnings)
+
+
