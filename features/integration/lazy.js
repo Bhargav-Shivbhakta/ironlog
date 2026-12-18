@@ -6,7 +6,7 @@ import { KINDS } from '../today/catalog.js';
 
 // which feature file draws which kinds, and the CSS it needs (paths from the site root)
 export const APP_OF = { training: 'training', diet: 'diet', water: 'water', grocery: 'grocery', cook: 'grocery', budget: 'budget', chores: 'chores', todo: 'todo', upnext: 'todo', schedule: 'schedule', calendar: 'calendar', skin: 'skin', pledge: 'pledge', notes: 'notes' };
-export const CSS = { training: ['training', 'insights'], diet: ['diet-widget', 'diet', 'extra'], water: ['water'], grocery: ['grocery', 'shared', 'cook'], budget: ['budget'], chores: ['chores'], todo: ['todo'], schedule: ['schedule'], calendar: ['calendar'], skin: ['skin', 'skin-app'], pledge: ['pledge'], notes: ['notes'] };
+export const CSS = { training: ['training-widget', 'training-wide', 'training', 'insights'], diet: ['diet-widget', 'diet-wide', 'diet', 'extra'], water: ['water'], grocery: ['grocery', 'shared', 'cook'], budget: ['budget'], chores: ['chores'], todo: ['todo'], schedule: ['schedule'], calendar: ['calendar'], skin: ['skin-widget', 'skin-wide', 'skin', 'skin-app'], pledge: ['pledge'], notes: ['notes'] };
 
 const rows = (n) => Array.from({ length: n }, (_, i) => `<div class="wrow h${100 + i * 30}"><span class="t">Sample row ${i + 1}</span><span class="tm">—</span></div>`).join('');
 const stand = (line) => (size) => (size === 'S' ? `<p class="widget-big">—</p><p class="widget-sub">${line}</p>` : `<p class="widget-sub">${line}</p>${rows(size === 'M' ? 2 : 5)}`);
@@ -14,8 +14,8 @@ const stand = (line) => (size) => (size === 'S' ? `<p class="widget-big">—</p>
 // loaders: app -> async (hub, registry, ctx) that calls the app's register with the hub's engine
 export const LOADERS = {
   async training(h, registry, c) {
-    const [{ registerTraining }, { createModel }, { sampleProfile }] = await Promise.all([import('../training/register.js'), import('../training/model.js'), import('../training/sample.js')]);
-    const engine = await h.engine('training'), profile = sampleProfile(h.today());
+    const [{ registerTraining }, { createModel }, { baseProfile }] = await Promise.all([import('../training/register.js'), import('../training/model.js'), import('../training/profile.js')]);
+    const engine = await h.engine('training'), profile = baseProfile(h.today());
     const model = createModel({ engine, store: h.store, today: h.today, now: h.now, kv: h.kv, profile, units: {}, profileId: h.me(), diet: h.shims.trainingDiet, partnerStreak: async () => null, ...h.ports.training, circles: h.circles() });
     return registerTraining({ model, registry, who: c.who(), engine, today: h.today });
   },
@@ -41,12 +41,17 @@ export const LOADERS = {
 };
 
 // the part of an app's stylesheets its peek needs (the rest links with the full app); the first-paint budget charges the peek for this part only (tools/release/budget.js)
-export const PEEK_CSS = { diet: ['diet-widget'] };
+export const PEEK_CSS = { diet: ['diet-widget'], skin: ['skin-widget'], training: ['training-widget'] };
 
 // first-paint peeks (docs/briefs/peek-brief.txt): app -> async (h, registry, c) from features/<app>/peek.js. Each is a dynamic import, so nothing loads before that app's widget is first drawn.
-const via = (file, name) => async (h, registry, c) => (await import(file))[name](h, registry, c);
-export const PEEKS = { budget: via('../budget/peek.js', 'peekBudget'), calendar: via('../calendar/peek.js', 'peek'), grocery: via('../grocery/peek.js', 'peekGrocery'), notes: via('../notes/peek.js', 'peek'),
-  chores: via('../chores/peek.js', 'peek'), diet: via('../diet/peek.js', 'peek'), pledge: via('../pledge/peek.js', 'peek'), schedule: via('../schedule/peek.js', 'peek'), todo: via('../todo/peek.js', 'peek'), water: via('../water/peek.js', 'peekWater') };
+// literal import() paths: the release build (esbuild) can only split and ship a file whose path it can read; a path built at run time (a `via(file)` helper) became a 404 in dist/
+export const PEEKS = {
+  budget: async (h, r, c) => (await import('../budget/peek.js')).peekBudget(h, r, c), calendar: async (h, r, c) => (await import('../calendar/peek.js')).peek(h, r, c),
+  chores: async (h, r, c) => (await import('../chores/peek.js')).peek(h, r, c), grocery: async (h, r, c) => (await import('../grocery/peek.js')).peekGrocery(h, r, c),
+  notes: async (h, r, c) => (await import('../notes/peek.js')).peek(h, r, c), pledge: async (h, r, c) => (await import('../pledge/peek.js')).peek(h, r, c),
+  schedule: async (h, r, c) => (await import('../schedule/peek.js')).peek(h, r, c), todo: async (h, r, c) => (await import('../todo/peek.js')).peek(h, r, c),
+  water: async (h, r, c) => (await import('../water/peek.js')).peekWater(h, r, c),
+};
 
 // h: the hub, or a promise of it (the shell loads the hub while it draws the first screen). ctx: {who: () => name, look?, call?, transport?, link?: (cssHref) => void, loaders?}  link adds a stylesheet (browser); tests leave it out.
 export function createLazyRegistry(h, ctx = {}) {
@@ -54,6 +59,29 @@ export function createLazyRegistry(h, ctx = {}) {
   const capture = { register(d) { real.set(d.type, { ...d, sizes: d.sizes || (base.get(d.type) || {}).sizes }); }, get: (t) => real.get(t) || base.get(t), list: () => base.list(), supports: (t, s) => base.supports(t, s) };
   // a peek asks for its real app with c.ensure(app) (a tap before the upgrade); the shell redraws when it is in
   if (!ctx.ensure) c.ensure = (app) => ensure(app).then((x) => { if (c.upgraded) c.upgraded(app); return x; });
+  // helpers every peek shares (kept here so the peeks stay small): styled(rel) resolves when a stylesheet is in (link() adds it; 2 s at most), and hold(app, {widget, ctl, kind}) holds taps
+  // on a peek's controls until the full app is in, then replays each once on the same control (found by kind(act) and its place among controls of that kind); returns {done}
+  c.styled = c.styled || ((rel) => new Promise((ok) => { if (typeof document === 'undefined') return ok(); if (c.link) c.link(rel); const f = '/' + rel.split('/').pop(), l = [...document.querySelectorAll('link[rel="stylesheet"]')].find((x) => x.href.includes(f)) || document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../../' + rel, import.meta.url).href }));
+    if (l.sheet) ok(); else { l.onload = l.onerror = ok; setTimeout(ok, 2000); } }));
+  c.hold = c.hold || ((app, { widget, ctl, kind = (a) => a, chg = null }) => {
+    let full = false, up = null; const queued = new WeakSet(), same = (w, k) => [...w.querySelectorAll(ctl)].filter((x) => kind(x.dataset.act) === k);
+    const done = () => { full = true; document.removeEventListener('change', heldChange, true); document.removeEventListener('click', held, true); document.removeEventListener('hub:upgraded', gone); }, gone = (u) => { if (u.detail === app) done(); };
+    const upgrade = () => (up = up || Promise.resolve(c.ensure && c.ensure(app)).then(async (x) => { const w = (x && x.widget) || x; if (w && w.refresh) await w.refresh(); done(); }).catch((e) => { up = null; throw e; }));
+    function held(e) {
+      const t = !full && e.target.closest(ctl), w = t && t.closest(widget); if (!w) return;
+      e.stopPropagation(); e.preventDefault(); if (queued.has(t)) return; queued.add(t);          // the same control tapped again before the app is in: one tap, done once
+      const k = kind(t.dataset.act), n = same(w, k).indexOf(t), id = w.dataset.id, at = { clientX: e.clientX, clientY: e.clientY };
+      upgrade().then(() => { const w2 = document.querySelector(`.widget[data-id="${globalThis.CSS.escape(id || '')}"]`) || document.querySelector(widget), el = same(w2, k)[Math.max(0, n)]; if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...at })); }).catch(() => {});
+    }
+    // typed fields (chg: a selector): a change before the app is in is held the same way and put back in the field, with its change event, once the app has redrawn
+    function heldChange(e) {
+      const t = !full && chg && e.target.closest(chg), w = t && t.closest(widget); if (!w) return;
+      e.stopPropagation(); const k = t.dataset.chg, v = t.value, id = w.dataset.id;
+      upgrade().then(() => { const w2 = document.querySelector(`.widget[data-id="${globalThis.CSS.escape(id || '')}"]`) || document.querySelector(widget), el = w2 && [...w2.querySelectorAll(chg)].find((x) => x.dataset.chg === k); if (el) { el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); } }).catch(() => {});
+    }
+    if (chg) document.addEventListener('change', heldChange, true);
+    document.addEventListener('click', held, true); document.addEventListener('hub:upgraded', gone); return { done };
+  });
   const peeks = ctx.peeks || {}, peekDefs = new Map(), peeking = new Map(), afterIdle = ctx.idle || ((f) => setTimeout(f, 1500));
   const peeked = async (app, type) => {
     if (!peeking.has(app)) peeking.set(app, Promise.resolve(h).then((hh) => peeks[app](hh, { register: (d) => peekDefs.set(d.type, d) }, c)).catch(() => {}));
