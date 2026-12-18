@@ -1,0 +1,7 @@
+request: schv-perf2-mxsgqjlq by builder
+PASS 43s #1 node tools/release/build.js >/dev/null && node tools/perf/profile.js --only schedule,pledge --runs 3 --vp phone,laptop --root dist --query seed=0
+PASS 13s #2 node tools/release/build.js >/dev/null && node tools/perf/profile.js --only schedule --runs 3 --vp phone --root dist
+PASS 5s #3 node tools/perf/profile.js --only schedule --runs 1 --vp phone --query seed=0
+PASS 17s #4 node features/schedule/drag-check.js
+FAIL 17s #5 node features/schedule/drag-check.js
+    FAIL press and hold, then drag, lifts and moves the block (09:00–11:00)
