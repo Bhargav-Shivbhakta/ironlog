@@ -18,7 +18,6 @@ function bestStreak(by, min) { const days = Object.keys(by).filter((d) => by[d] 
 // the tree that grows with the day's minutes against the goal (a picture of progress, never a penalty)
 export const STAGES = ['seed', 'sprout', 'sapling', 'tree'];
 export const tree = (minutes, goal) => { const p = minutes / Math.max(1, goal); return { stage: p >= 1 ? 'tree' : p >= 0.5 ? 'sapling' : minutes >= 5 ? 'sprout' : 'seed', pct: Math.min(100, Math.round(p * 100)) }; };
-export const grove = (sessions, today, days = 30, minLen = 25) => (sessions || []).filter((s) => !s.deleted && (+s.minutes || 0) >= minLen && dayOf(s) >= addDays(today, -days + 1)).length;
 // where the minutes went this week: by label (what you focused on)
 export function byLabel(sessions, from, to, zone) { const m = {}; for (const s of sessions || []) { const d = dayOf(s, zone); if (s.deleted || !d || d < from || d > to) continue; const k = (s.task || 'Focus').trim() || 'Focus'; m[k] = (m[k] || 0) + (+s.minutes || 0); } return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([label, minutes]) => ({ label, minutes })); }
 // export of the history (CSV, clock-ten #23): date, start, minutes, what, source

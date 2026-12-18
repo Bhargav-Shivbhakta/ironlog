@@ -5,14 +5,14 @@ import { addDays } from '../time/civil.js';
 
 export const DEFAULT_MODES = { 'CLK-focusTick': 'do', 'CLK-pledge': 'do', 'CLK-wake': 'ask', 'CLK-bed': 'do', 'CLK-lock': 'do', 'CLK-timerStep': 'ask', 'CLK-travel': 'ask', 'CLK-skip': 'ask', 'CLK-label': 'do' };
 export const RULE_TEXT = {
-  'CLK-focusTick': ['Focus ticks the block', 'When a focus session ends, the Schedule block it was started from is ticked (the row of AUT-006 that Clock owns).'],
+  'CLK-focusTick': ['Focus ticks the block', 'When a focus session ends, the Schedule block it was started from is ticked.'],
   'CLK-pledge': ['Focus minutes count for Pledge', 'Minutes you focus count towards a Pledge that tracks focus.'],
-  'CLK-wake': ['Wake alarm from tomorrow\u2019s first block', 'In the evening, suggests a wake time from your first block and sets the alarm when you say yes.'],
+  'CLK-wake': ['Wake reminder from tomorrow\u2019s first block', 'In the evening, suggests a wake time from your first block and sets the reminder when you say yes.'],
   'CLK-bed': ['Bedtime reminder', 'A nudge before the bedtime that fits your wake time and your sleep goal.'],
-  'CLK-lock': ['Stop and Snooze on the lock screen', 'A notification for an alarm or timer shows Stop and Snooze buttons.'],
+  'CLK-lock': ['Stop and Snooze on the lock screen', 'A notification for a reminder or timer shows Stop and Snooze buttons.'],
   'CLK-timerStep': ['Timer for a step that names a time', 'A recipe step or a block that says \u201csimmer 12 minutes\u201d offers a timer with that name.'],
-  'CLK-travel': ['Alarms follow your trip', 'While a trip changes your time zone, offers to move alarms to the local time there.'],
-  'CLK-skip': ['Skip alarms on days off', 'On a holiday or sick day marked in Schedule, offers to skip that day\u2019s alarms.'],
+  'CLK-travel': ['Reminders follow your trip', 'While a trip changes your time zone, offers to move reminders to the local time there.'],
+  'CLK-skip': ['Skip reminders on days off', 'On a holiday or sick day marked in Schedule, offers to skip that day\u2019s reminders.'],
   'CLK-label': ['Focus label from your block', 'A new focus session gets the name of the block that is on now.'],
 };
 // E: the Clock engine. Returns the automations object (modes, run, accept, dismiss, undo, wire).
@@ -38,10 +38,10 @@ export function createClockAutomations(E, { kv, bus } = {}) {
       async plan({ text, ref }) { const { parseDuration } = await import('./timers.js'), p = parseDuration(text); return p ? { ref: ref || text, text: 'Start a ' + p.name.toLowerCase() + ' timer for ' + Math.round(p.sec / 60) + ' min?', data: p } : null; },
       async apply(p) { const r = await E.addTimer({ name: p.name, total: p.sec, from: 'step' }); return { id: r && r.timer ? r.timer.id : null }; }, async undo(t) { if (t && t.id) await E.removeTimer(t.id); } },
     { id: 'CLK-travel', mode: DEFAULT_MODES['CLK-travel'],
-      async plan({ date }) { const trips = ext.trips ? await ext.trips() : [], { tripZone } = await import('./cities.js'), t = tripZone(trips, date, C.zone()); const mine = E.C.s.alarms.filter((a) => a.on && !a.tz && a.link !== 'wake:' + date); return t && mine.length ? { ref: t.tz + date, text: 'Move ' + mine.length + ' alarm' + (mine.length > 1 ? 's' : '') + ' to ' + (t.label || t.tz) + ' time?', data: { tz: t.tz, ids: mine.map((a) => a.id) } } : null; },
+      async plan({ date }) { const trips = ext.trips ? await ext.trips() : [], { tripZone } = await import('./cities.js'), t = tripZone(trips, date, C.zone()); const mine = E.C.s.alarms.filter((a) => a.on && !a.tz && a.link !== 'wake:' + date); return t && mine.length ? { ref: t.tz + date, text: 'Move ' + mine.length + ' reminder' + (mine.length > 1 ? 's' : '') + ' to ' + (t.label || t.tz) + ' time?', data: { tz: t.tz, ids: mine.map((a) => a.id) } } : null; },
       async apply({ tz, ids }) { for (const id of ids) await E.saveAlarm({ tz }, id); return { ids }; }, async undo(t) { for (const id of t.ids) await E.saveAlarm({ tz: null }, id); } },
     { id: 'CLK-skip', mode: DEFAULT_MODES['CLK-skip'],
-      async plan({ date }) { const off = ext.schedule && ext.schedule.offDays ? await ext.schedule.offDays(date) : null; const hit = off && C.s.alarms.filter((a) => a.on && !(a.skip || []).includes(date) && (!a.days || !a.days.length ? false : a.days.includes(new Date(date + 'T12:00:00Z').getUTCDay()))); return hit && hit.length ? { ref: date, text: 'Skip ' + hit.length + ' alarm' + (hit.length > 1 ? 's' : '') + ' on ' + date + ' (' + (off.why || 'day off') + ')?', data: { date, ids: hit.map((a) => a.id) } } : null; },
+      async plan({ date }) { const off = ext.schedule && ext.schedule.offDays ? await ext.schedule.offDays(date) : null; const hit = off && C.s.alarms.filter((a) => a.on && !(a.skip || []).includes(date) && (!a.days || !a.days.length ? false : a.days.includes(new Date(date + 'T12:00:00Z').getUTCDay()))); return hit && hit.length ? { ref: date, text: 'Skip ' + hit.length + ' reminder' + (hit.length > 1 ? 's' : '') + ' on ' + date + ' (' + (off.why || 'day off') + ')?', data: { date, ids: hit.map((a) => a.id) } } : null; },
       async apply({ date, ids }) { for (const id of ids) await E.skipDate(id, date); return { date, ids }; }, async undo(t) { for (const id of t.ids) { const a = C.alarmById(id); if (a) await C.putAlarm({ ...a, skip: (a.skip || []).filter((d) => d !== t.date) }); } await E.arm(); } },
   ].map((r) => ({ title: RULE_TEXT[r.id][0], about: RULE_TEXT[r.id][1], ...r }));
   const auto = createAutomations({ rules, kv: kv || C.kv, now: C.now, emit: C.emit, ns: 'clock', loadModes: async () => C.prefs().autoModes || {},

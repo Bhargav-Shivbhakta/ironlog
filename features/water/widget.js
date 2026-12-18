@@ -14,8 +14,8 @@ import { fmt, clock, hhmm, fromUnit, RULES, planList } from '../../engines/water
 
 const SHEETS = { custom: SH.custom, plan: SH.plan, days: SH.days, settings: SH.settings, insights: (v, D) => insightsSheet(D.ins || {}) };
 const DETENT = { custom: 'medium', plan: 'large', days: 'medium', settings: 'large', insights: 'large' };
-// deps: {engine (engines/water), registry, look?, kv?, today, notify?: (title, body) => void}
-export function installWater({ store = null, engine, registry, look = () => document.documentElement.dataset.look || 'precision', kv = null, today, notify = defaultNotify }) {
+// deps: {engine (engines/water), registry, look?, kv?, today, notify?: (title, body, {kind, at?, key?}) => void (the hub's h.notifier('water'): the one Notifications engine rings it; the widget never uses the browser's Notification itself)}
+export function installWater({ store = null, engine, registry, look = () => document.documentElement.dataset.look || 'precision', kv = null, today, notify = null }) {
   const UI = { off: 0, sel: -1 }, D = { ml: 150, plan: { t: '', ml: '250' } }; let hhAt = 0, handle = null, name = null, ready = null, loadedFor = null; const notified = new Set();
   if (typeof document !== 'undefined' && !document.querySelector('link[data-water-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./water.css', import.meta.url).href; l.dataset.waterCss = ''; document.head.append(l); }
   const ensure = async () => { if (loadedFor === today() && ready) return ready; loadedFor = today(); ready = engine.load(); await ready; if (kv) D.ml = (await kv.get('water.lastCustom')) || D.ml; engine.applyWeather().then(() => engine.importHealth()).then(() => autos()).then(() => refresh()).catch(() => {}); return ready; };
@@ -95,7 +95,6 @@ export function installWater({ store = null, engine, registry, look = () => docu
     mode: (a) => { const [rule, m] = a.split('|'); return engine.setMode(rule, m).then(refresh); },
     weather: () => runService('weather'), import: () => runService('health'),
     set: async (key, t) => { let on = !!t.checked;
-      if (key === 'notif' && on) { on = await askNotify(); if (!on) { toast({ message: 'Notifications are blocked in this browser', kind: 'error' }); placeToast(); } }
       await ensure(); await engine.set({ [key]: on }); await refresh();
       if (on && key === 'weatherGoal') await runService('weather'); if (on && key === 'healthImport') await runService('health'); },
     gstep: (d) => change(async () => { await engine.set({ goal: engine.state().goal + +d }); return false; }),
@@ -129,15 +128,13 @@ export function installWater({ store = null, engine, registry, look = () => docu
     else if (['cup', 'bottle', 'third'].includes(key)) { const n = parseFloat(val.replace(',', '.')); await engine.set({ [key]: Number.isFinite(n) && n >= 0 ? fromUnit(w, n) : w[key] }); }
     await refresh();
   }
-  const askNotify = async () => { try { if (!window.Notification) return false; if (Notification.permission === 'granted') return true; return (await Notification.requestPermission()) === 'granted'; } catch { return false; } };
 
   // ---------- the clock: every 30 s the pace line moves; a due drink may notify; a new day reloads ----------
   const timer = setInterval(async () => {
     if (typeof document !== 'undefined' && document.hidden) return;
     try { if (loadedFor !== today()) await ensure(); else await autos(); const p = engine.state() && engine.due();
-      if (p && engine.state().notif && !notified.has(p.id) && window.Notification && Notification.permission === 'granted') { notified.add(p.id); notify('Time to drink water', fmt(engine.state(), p.ml) + ' planned for ' + clock(p.time)); }
+      if (p && engine.state().notif && notify && !notified.has(p.id)) { notified.add(p.id); await notify('Time to drink water', fmt(engine.state(), p.ml) + ' planned for ' + clock(p.time), { kind: 'drink', key: 'water:' + today() + ':' + p.id }); }
       if (document.querySelector('.widget[data-type="water"]') && !(handle && handle.el.contains(document.activeElement))) await refresh(); } catch { /* next tick */ }
   }, 30000);
   return { refresh, show, open: show, acts: Object.keys(act), engine, dispose() { clearInterval(timer); } };
 }
-function defaultNotify(title, body) { try { new Notification(title, { body }); } catch { /* not allowed */ } }

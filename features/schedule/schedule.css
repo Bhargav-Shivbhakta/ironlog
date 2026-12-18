@@ -237,3 +237,6 @@
 [data-app="schedule"] .scard.banner{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;background:var(--color-warning-soft,var(--color-accent-soft))}
 [data-app="schedule"] .scard.banner .t{flex:1 1 10rem}
 [data-app="schedule"] .scard.banner .sc-b{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+/* first-paint placeholder (peek.js, before the first real render) */
+[data-app="schedule"] .scard .sc-t{font-size:var(--type-subhead-size);font-weight:600;color:var(--color-ink);overflow-wrap:anywhere}
+[data-app="schedule"] .scard .sc-s{font-size:var(--type-footnote-size);line-height:1.38;color:var(--color-ink-2);overflow-wrap:anywhere}
