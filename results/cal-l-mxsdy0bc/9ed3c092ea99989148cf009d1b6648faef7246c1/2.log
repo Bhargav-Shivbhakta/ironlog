@@ -1,0 +1,100 @@
+$ node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L&long=1' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 332>328
+  warn overlap: ellipsis Team call Rearrangement of t 915>253
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>253
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 517>253
+precision 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 332>328
+  warn overlap: ellipsis Team call Rearrangement of t 968>253
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>253
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 547>253
+precision 820 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 362>358
+  warn overlap: ellipsis Team call Rearrangement of t 915>283
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>283
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 517>283
+precision 820 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 362>358
+  warn overlap: ellipsis Team call Rearrangement of t 968>283
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>283
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 547>283
+precision 1440 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(39) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 435>431
+  warn overlap: ellipsis Team call Rearrangement of t 915>356
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>356
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 517>356
+precision 1440 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(39) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 435>431
+  warn overlap: clipped Today, 14 December15:00Team  431>431
+  warn overlap: ellipsis Team call Rearrangement of t 968>356
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>356
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 547>356
+almanac 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 328>324
+  warn overlap: ellipsis Team call Rearrangement of t 915>249
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>249
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 517>249
+almanac 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 328>324
+  warn overlap: ellipsis Team call Rearrangement of t 968>249
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>249
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 547>249
+almanac 820 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 358>354
+  warn overlap: ellipsis Team call Rearrangement of t 915>279
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>279
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 517>279
+almanac 820 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 358>354
+  warn overlap: ellipsis Team call Rearrangement of t 968>279
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>279
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 547>279
+almanac 1440 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(39) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 431>427
+  warn overlap: ellipsis Team call Rearrangement of t 915>352
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>352
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 517>352
+almanac 1440 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(39) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 431>427
+  warn overlap: ellipsis Team call Rearrangement of t 968>352
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>352
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 547>352
+daylight 390 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 330>326
+  warn overlap: clipped Today, 14 December15:00Team  326>326
+  warn overlap: ellipsis Team call Rearrangement of t 915>251
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>251
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 517>251
+daylight 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 330>326
+  warn overlap: ellipsis Team call Rearrangement of t 968>251
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>251
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 547>251
+daylight 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(34) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 360>356
+  warn overlap: clipped Today, 14 December15:00Team  356>356
+  warn overlap: ellipsis Team call Rearrangement of t 915>281
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>281
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 517>281
+daylight 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(34) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 360>356
+  warn overlap: clipped Today, 14 December15:00Team  356>356
+  warn overlap: ellipsis Team call Rearrangement of t 968>281
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>281
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 547>281
+daylight 1440 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 433>429
+  warn overlap: clipped Today, 14 December15:00Team  429>429
+  warn overlap: ellipsis Team call Rearrangement of t 915>354
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>354
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 517>354
+daylight 1440 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 433>429
+  warn overlap: clipped Today, 14 December15:00Team  429>429
+  warn overlap: ellipsis Team call Rearrangement of t 968>354
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>354
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 547>354
+RESULT: PASS (18 warnings)
+
+
