@@ -15,6 +15,12 @@ move anything decided into DECISIONS.md.
 - **Live app:** `fit-hub-v125`; personal plan and personal values now load from private Firestore (seeded once). Release 2/2b (delete seed files) waits for the CEO's Firebase check; then the approved history rewrite.
 - **Blocked:** CI workflows fail on every push (old-app debt vs a stale baseline). Two fixes were blocked by the safety check (pausing CI; ratchet mode); the CEO must approve one by name. Firestore rules tests never ran (emulator download blocked here; GitHub CI or the CEO's Mac can run them).
 
+### Queue (lead, 2026-12-18 00:30 UTC)
+- Schedule + Calendar checks round (ui-check all looks/widths/Larger/dark, buttons, axe, keyboard, rules-check, L jobs 1-28, budget lines; style Calendar ccard). Banner decision: stays until dismissed or block ends.
+- Verifiers (docs/briefs/app-verifier-brief.txt) for every app after its round: Clock and Pledge running.
+- Chores: write settings/chores.helperAutoConfirm toggle (server sweep reads it).
+- Deploy notes: Firestore TTL on helperTicks/choreHelpers/skinShares expireAt; flags.publicBaseUrl; secrets VOICE_API_KEY, HELPER_SIGNING_KEY; confirm functions region / gen-2 URL.
+
 ### Integration round 3 inbox (relayed by lead)
 - Training: pass `sharing`, `health`, `dietMenus` to `createModel`; call `registerTrainingRules` at hub start; add `healthInbox` kind; native `HHLiveActivity` plugin to the `features/training/live.js` contract.
 - Water: `day.shapeChanged` bus entry; door wiring (real store, `call`, `members`, place).
