@@ -1,0 +1,11 @@
+$ node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L' --widths 390,1440 --no-toast
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) js:PASS
+  warn overlap: clipped Supermarket3 leftOat milk2 × 358>358
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+RESULT: PASS (1 warnings)
+
+
