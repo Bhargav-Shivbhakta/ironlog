@@ -1,0 +1,121 @@
+$ node --test tools/release/*.test.js
+TAP version 13
+# (node:3723) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/tools/release/budget.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: an app at or under the budget passes; over it fails unless it has a recorded debt
+ok 1 - an app at or under the budget passes; over it fails unless it has a recorded debt
+  ---
+  duration_ms: 1.619279
+  type: 'test'
+  ...
+# Subtest: the report lists every app that is over, with the amount
+ok 2 - the report lists every app that is over, with the amount
+  ---
+  duration_ms: 0.333595
+  type: 'test'
+  ...
+# Subtest: an app with a peek counts the peek alone: no engine, nothing the shell already has, no dynamic import
+ok 3 - an app with a peek counts the peek alone: no engine, nothing the shell already has, no dynamic import
+  ---
+  duration_ms: 67.122995
+  type: 'test'
+  ...
+# Subtest: an app without a peek is measured as before (its view and its engine)
+ok 4 - an app without a peek is measured as before (its view and its engine)
+  ---
+  duration_ms: 0.935144
+  type: 'test'
+  ...
+# Subtest: the report marks an app that has a peek
+ok 5 - the report marks an app that has a peek
+  ---
+  duration_ms: 0.223909
+  type: 'test'
+  ...
+# (node:3724) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/tools/release/build.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every door page points at hashed files that exist, with one module entry
+ok 6 - every door page points at hashed files that exist, with one module entry
+  ---
+  duration_ms: 4.944899
+  type: 'test'
+  ...
+# Subtest: the shell carries no app engine: an app opens only when its widget is drawn
+ok 7 - the shell carries no app engine: an app opens only when its widget is drawn
+  ---
+  duration_ms: 0.657134
+  type: 'test'
+  ...
+# Subtest: the shell stays inside the door budget: eager JS + kit CSS + Today CSS <= 80 KB gzip; with the hub, the precision look and the icon sprite <= 85 KB (a guard: the budget of 80 KB including a door and its first widget is not met yet)
+ok 8 - the shell stays inside the door budget: eager JS + kit CSS + Today CSS <= 80 KB gzip; with the hub, the precision look and the icon sprite <= 85 KB (a guard: the budget of 80 KB including a door and its first widget is not met yet)
+  ---
+  duration_ms: 0.777886
+  type: 'test'
+  ...
+# Subtest: the map written into each page names every feature stylesheet by its hashed file; the flat copies for new URL(import.meta.url) exist
+ok 9 - the map written into each page names every feature stylesheet by its hashed file; the flat copies for new URL(import.meta.url) exist
+  ---
+  duration_ms: 0.32436
+  type: 'test'
+  ...
+# Subtest: the service worker lists the shell exactly and its version follows the files
+ok 10 - the service worker lists the shell exactly and its version follows the files
+  ---
+  duration_ms: 1.067134
+  type: 'test'
+  ...
+# Subtest: names carry a content hash and the bundle is minified (gzip of the entry under 50 KB)
+ok 11 - names carry a content hash and the bundle is minified (gzip of the entry under 50 KB)
+  ---
+  duration_ms: 1.622033
+  type: 'test'
+  ...
+# (node:3730) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/tools/release/css.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: nodes reads rules, at-rules with nested blocks, and strings that hold braces
+ok 12 - nodes reads rules, at-rules with nested blocks, and strings that hold braces
+  ---
+  duration_ms: 1.63937
+  type: 'test'
+  ...
+# Subtest: classesOf ignores attribute values and strings
+ok 13 - classesOf ignores attribute values and strings
+  ---
+  duration_ms: 2.334431
+  type: 'test'
+  ...
+# Subtest: purge drops a selector whose class nothing uses, keeps the rest of a list, and drops empty rules and at-rules
+ok 14 - purge drops a selector whose class nothing uses, keeps the rest of a list, and drops empty rules and at-rules
+  ---
+  duration_ms: 0.784517
+  type: 'test'
+  ...
+# Subtest: purge keeps a class built from a prefix in code ('btn--' + kind, `chip-${x}`), and attribute-only selectors
+ok 15 - purge keeps a class built from a prefix in code ('btn--' + kind, `chip-${x}`), and attribute-only selectors
+  ---
+  duration_ms: 0.438443
+  type: 'test'
+  ...
+# Subtest: splitLooks moves only custom-property rules of one look; :not, mixed looks and real declarations stay
+ok 16 - splitLooks moves only custom-property rules of one look; :not, mixed looks and real declarations stay
+  ---
+  duration_ms: 0.698786
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2573.342214
+
+
