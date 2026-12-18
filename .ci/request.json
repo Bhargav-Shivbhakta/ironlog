@@ -1,0 +1,10 @@
+{
+ "name": "jy-mxsfsa78",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "for i in 1 2 3; do DEBUG=1 node tools/test/journeys.js 2>&1 | grep -E 'FAIL|GROCERY'; done; echo done",
+   "minutes": 25
+  }
+ ]
+}
