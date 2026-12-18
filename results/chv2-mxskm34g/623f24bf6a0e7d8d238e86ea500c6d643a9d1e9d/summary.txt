@@ -1,0 +1,29 @@
+request: chv2-mxskm34g by builder
+FAIL 90s #1 all node tests
+    not ok 222 - tools/release/build.test.js
+    error: 'test failed'
+PASS 2s #2 functions tests
+PASS 60s #3 node features/chores/css-check.js
+PASS 59s #4 SAME=1 node features/chores/css-check.js
+PASS 59s #5 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:S' --widths 390,820,1440 --larger
+PASS 619s #6 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:L&history=1' --widths 390,1440 --larger --jobs tools/test/jobs/chores-l.json
+PASS 805s #7 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:L&history=1&merge=1' --widths 390,820,1440 --larger --jobs tools/test/jobs/chores-extra.json
+FAIL 1252s #8 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:L&history=1' --widths 390,820,1440 --larger --jobs tools/test/jobs/chores-app.json
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
+    FAIL jobs: Weather: Connections off, switch it on (More, tools, Connections): Timeout 3000ms exceeded.  [real taps 3, declared 4]
