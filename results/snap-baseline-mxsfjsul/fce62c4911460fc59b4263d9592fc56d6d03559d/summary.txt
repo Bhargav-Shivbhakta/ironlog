@@ -1,0 +1,3 @@
+request: snap-baseline-mxsfjsul by builder
+FAIL 7s #1 git checkout HEAD^ -- . && git status --short | head -3; node tools/test/snapshot-privacy.js
+    FAIL an ordinary widget is kept (the snapshot works)
