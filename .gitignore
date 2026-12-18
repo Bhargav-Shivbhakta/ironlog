@@ -3,3 +3,7 @@ tools/check/private-terms.local.txt
 node_modules/
 dist/
 .ci/
+
+# Firebase local secrets (emulator): never commit
+.secret.local
+**/.secret.local
