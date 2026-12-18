@@ -1,0 +1,10 @@
+{
+ "name": "j2-nopeek-mxseqygq",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "rm -f features/water/peek.js features/chores/peek.js && node tools/test/journeys.js",
+   "minutes": 20
+  }
+ ]
+}

@@ -37,8 +37,9 @@ async function opens(ctx, req) {
 }
 // Public. Unknown ids look like any other miss (404); a real link that ended or was stopped says so (410).
 async function data(ctx, { body }) {
-  const id = body && body.id; if (typeof id !== 'string' || !ID.test(id)) fail('not.found'); await flagOn(ctx); await links.publicHit(ctx, id);
-  const r = await store.get(ctx.db, `skinShares/${id}`); if (!r) fail('not.found'); if (r.revoked) fail('share.stopped'); if (r.expiresAt <= ctx.now()) fail('share.ended');
+  const id = body && body.id; if (typeof id !== 'string' || !ID.test(id)) fail('not.found'); await flagOn(ctx);
+  // The link must exist before its rate-limit document is written, so an unknown id creates nothing (review L2).
+  const r = await store.get(ctx.db, `skinShares/${id}`); if (!r) fail('not.found'); await links.publicHit(ctx, id); if (r.revoked) fail('share.stopped'); if (r.expiresAt <= ctx.now()) fail('share.ended');
   const buf = await ctx.storage.get(pathOf(r.uid, id)); if (!buf) fail('share.ended');
   const last = (r.opens || [])[(r.opens || []).length - 1]; if (!last || ctx.now() - last > 60000) await ctx.db.doc(`skinShares/${id}`).set({ opens: [...(r.opens || []), ctx.now()].slice(-ctx.plans.LINKS.skinMaxOpens) }, { merge: true });   // one open per minute is enough to tell the owner
   ctx.log.info('skin link read', { fn: 'skinShareData', size: buf.length, outcome: 'ok' }); return { body: { ciphertext: buf.toString('base64'), iv: r.iv, expiresAt: r.expiresAt } };
