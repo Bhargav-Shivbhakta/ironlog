@@ -15,6 +15,10 @@ move anything decided into DECISIONS.md.
 - **Live app:** `fit-hub-v125`; personal plan and personal values now load from private Firestore (seeded once). Release 2/2b (delete seed files) waits for the CEO's Firebase check; then the approved history rewrite.
 - **Blocked:** CI workflows fail on every push (old-app debt vs a stale baseline). Two fixes were blocked by the safety check (pausing CI; ratchet mode); the CEO must approve one by name. Firestore rules tests never ran (emulator download blocked here; GitHub CI or the CEO's Mac can run them).
 
+### Remote checks live (2026-12-17 19:00 PT, CEO approved by name)
+- `node tools/ci/submit.js --name X --cmd "..." | --preset rules|node|build|journeys` sends a working-tree snapshot to `ci/*`; `.github/workflows/app-checks.yml` runs it on GitHub, results on branch `ci-results`, copied to /tmp/ci/. Always green (no emails). Local browser runs: `bash tools/ci/lock.sh <cmd>`.
+- First rules emulator run ever (T-115): 151/155 pass; 4 fails being fixed. Journeys remote: 8/10 (J3 Schedule tick id, J7 To-Do view id) sent to builders.
+
 ### Queue (lead, 2026-12-18 00:30 UTC)
 - Pledge fix round: docs/briefs/pledge-fix-brief.txt (resume builder aa46d2e179aa097ea; new agent if it will not resume).
 - Schedule + Calendar checks round (ui-check all looks/widths/Larger/dark, buttons, axe, keyboard, rules-check, L jobs 1-28, budget lines; style Calendar ccard). Banner decision: stays until dismissed or block ends.
