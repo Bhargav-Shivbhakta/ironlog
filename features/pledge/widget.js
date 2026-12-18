@@ -20,7 +20,8 @@ export function installPledge({ model: m, registry, today, look = () => document
   const bodyFor = (el) => (el.dataset.type === 'pledge-one' ? bodyOne(m) : body(m, el.dataset.size));
 
   // the last real render is kept so the next first paint can draw from it without the engine (peek.js)
-  let snap = null; const remember = async (key, out) => { if (!kv || !kv.set) return; try { snap = snap && snap.date === today() ? snap : { date: today(), sizes: {} }; snap.sizes[key] = out; await kv.set(PEEK_KEY, snap); } catch { /* the peek is optional */ } };
+  // Pledge is a private widget (CEO 2026-12-18): no body is kept for the next first paint; an older kept copy is removed once.
+  let cleared = false; const remember = async () => { if (cleared || !kv || !kv.del) return; cleared = true; try { await kv.del(PEEK_KEY); } catch { /* nothing kept */ } };
   const reg = (type, title, one) => registry.register({ type, app: 'pledge', title, icon: 'flag',
     async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => { decorate(); fit(); })); const out = { body: one ? bodyOne(m) : body(m, size), tools: headTools(m, size), meta: size === 'M' ? headMeta(m, size) : '' }; remember(type + ':' + size, out); return out; } });
   reg('pledge', 'Pledge', false); reg('pledge-one', 'One pledge', true);
@@ -85,7 +86,8 @@ export function installPledge({ model: m, registry, today, look = () => document
     Promise.resolve(dispatch(k, v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); });
   }, true);
   // typed fields update the sheet's draft; the title also looks for a source and a clearer wording once you leave the box
-  document.addEventListener('input', (e) => { const t = e.target, k = t.dataset && t.dataset.in; if (!k || !k.startsWith('p.')) return; const path = k.slice(2).split('.'), F = D.form;
+  let sugT = 0;   // the suggestion is worked out while typing (a pause), so the form does not move under a tap on blur
+  document.addEventListener('input', (e) => { const t = e.target, k = t.dataset && t.dataset.in; if (!k || !k.startsWith('p.')) return; if (k === 'p.f.title') { clearTimeout(sugT); sugT = setTimeout(() => dispatch('suggest', '', t), 350); } const path = k.slice(2).split('.'), F = D.form;
     if (path[0] === 'f' && F) { let o = F; for (const x of path.slice(1, -1)) o = o[x]; o[path[path.length - 1]] = t.value; } else if (path[0] === 's' && F && F.src) F.src[path[1]] = t.value; else if (path[0] === 't' && F && F.target) F.target[path[1]] = t.value;
     else if (k === 'p.val') D.val = t.value; else if (k === 'p.note') D.note = t.value; else if (k === 'p.pf') D.pf = t.value; else if (k === 'p.pt') D.pt = t.value; else if (k === 'p.pr') D.pr = t.value; else if (k === 'p.fo.t') D.fo = t.value; });
   document.addEventListener('change', (e) => { const t = e.target; if (t.dataset && t.dataset.in === 'p.f.title') { dispatch('suggest', '', t); return; } const c = t.dataset && t.dataset.chg; if (!c || !c.startsWith('p.')) return; const a = c.slice(2), i = a.indexOf('|'); Promise.resolve(dispatch(i < 0 ? a : a.slice(0, i), i < 0 ? t.value : a.slice(i + 1), t)).catch((x) => console.error(x)); });
