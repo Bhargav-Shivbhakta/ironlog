@@ -25,6 +25,15 @@ export async function clearSnapshots(kv) { for (const k of await kv.keys(SNAP_PR
 // First-paint peeks (docs/briefs/peek-brief.txt) keep the last drawing of a widget on the device under a key with `.peek.` in it (kv: `sch.peek.v1`, `notes.peek.v1` ...; localStorage: `budget.peek.<uid>.<size>.<look>`).
 // They are one account's: signing out, or another account signing in on this device, deletes every one of them (the same moments as clearSnapshots). Private widgets (Notes while a locked note is open, Skin) never store body text.
 export const PEEK_MARK = '.peek.';
+// Every kv peek is one account's (review M4): a fixed peek key (`cal.peek.v1`, `plg.peek.v1`, `sch.peek.v1`, `notes.peek.v1`) is stored as `<app>.peek.<uid>.v1`,
+// so a peek written by one person is never read for another, even before the clear runs. The hub wraps its device store with this once (hub-core.js); keys that
+// already carry a uid (Budget, Grocery: `<type>.peek.<uid>.<size>.<look>`) do not match and pass through.
+const FIXED_PEEK = /^([a-z][\w-]*)\.peek\.(v\d+)$/;
+export const accountPeekKey = (key, uid) => { const m = FIXED_PEEK.exec(String(key)); return m ? `${m[1]}.peek.${uid || '-'}.${m[2]}` : key; };
+export function accountKv(kv, uid) {
+  if (!kv) return kv; const k = (x) => accountPeekKey(x, typeof uid === 'function' ? uid() : uid);
+  return { ...kv, get: (x, ...r) => kv.get(k(x), ...r), set: (x, ...r) => kv.set(k(x), ...r), del: (x, ...r) => (kv.del ? kv.del(k(x), ...r) : undefined), keys: (...r) => kv.keys(...r) };
+}
 export async function clearPeeks(kv, ls = null) {
   if (kv) for (const k of await kv.keys()) if (k.includes(PEEK_MARK)) await kv.del(k);
   if (ls) { const gone = []; try { for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.includes(PEEK_MARK)) gone.push(k); } gone.forEach((k) => ls.removeItem(k)); } catch { /* no storage */ } }

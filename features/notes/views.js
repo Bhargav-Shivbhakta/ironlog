@@ -1,4 +1,4 @@
-// The widget bodies for S, M, L, Wide and Tall, drawn the way design/widgets/notes.html draws them (same clas
+// The widget bodies for S, M, L, Wide and Tall, drawn the way design/
 import { ic, esc, btn } from './html.js';
 import { noteLines } from '../../engines/notes/text.js';
 import { colOf, counts, mixed, summary, nextUndone } from './model.js';
