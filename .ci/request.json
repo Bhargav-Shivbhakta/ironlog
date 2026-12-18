@@ -1,0 +1,34 @@
+{
+ "name": "schv-long-mxsg8xqm",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&long=1' --widths 390,820,1440 --larger --no-toast",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&big=1' --widths 390,820,1440 --larger --no-toast",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&empty=1' --widths 390,820,1440 --larger --no-toast",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W&long=1&big=1' --widths 820,1440 --larger --no-toast",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T&long=1&big=1' --widths 820,1440 --larger --no-toast",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:S&long=1' --widths 390,820,1440 --larger --no-toast",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:M&long=1' --widths 390,820,1440 --larger --no-toast",
+   "minutes": 25
+  }
+ ]
+}

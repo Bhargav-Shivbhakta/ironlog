@@ -2,7 +2,9 @@
 // Actions return {msg, action?: {label, run}, sheet?, arg?} (widget.js shows the toast and opens sheets). Undo is the engine's snapshot revert.
 import { addDays, weekday } from '../../engines/time/civil.js';
 import { REF } from './ref.js';
-import { choices, recipesForMeal, recipeServingN, add, findFood, toBasisQty, sum, pantryCheck, pantryStock, allergenCheck, hasAnswered, isSafe, stockStatus, fullQty, hasChoice } from '../../engines/diet/index.js';
+import { dayView } from '../../engines/diet/read.js';
+import { pantryView } from '../../engines/diet/read-pantry.js';
+import { choices, streak, recipesForMeal, recipeServingN, add, findFood, toBasisQty, sum, pantryCheck, pantryStock, allergenCheck, hasAnswered, isSafe, stockStatus, fullQty, hasChoice } from '../../engines/diet/index.js';
 
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const MIN = -7, MAX = 6;
@@ -14,32 +16,16 @@ export function createModel({ engine, today, kv, grocery, ports = {}, services =
   const date = () => addDays(today(), m.off), mondayOf = (d) => addDays(d, -((weekday(d) + 6) % 7));
   const food = (id) => findFood(m.S, id);
 
-  // habits are the person's own (kv 'diet.hab.list'), ticks per day (kv 'diet.hab.<date>'); the streak counts back from the viewed day
-  async function loadHabits(d) {
-    const H = await engine.habits.get(), log = H.log || {}, out = [];
-    for (const h of H.list || []) { const on = !!(log[d] || {})[h.id]; let streak = 0; for (let i = on ? 0 : 1; i < 90; i++) { if (!(log[addDays(d, -i)] || {})[h.id]) break; streak++; } out.push({ id: h.id, name: h.name, on, streak }); }
-    return out;
-  }
   const pinned = async () => { const id = await engine.pin.get(); return id ? food(id) || null : null; };
+  // the day: the plan is written first (the engine's seedPlan: the one write of a load), then everything is read by the pure read model (engines/diet/read.js dayView, the same
+  // function the Today peek draws from) on one loaded state; Grocery's stock adds the pantry lines (read-pantry.js)
   async function load() {
     const d = date(); if (d >= today()) await engine.diary.seedPlan(d);
     const { me, S } = await engine.diary.state(); m.S = S; m.me = me;
-    const [dr, t, g, goals, targets, allergies, groc] = [await engine.diary.rows(d), await engine.diary.totals(d), null, await engine.diary.goals(), await engine.targets(), await engine.allergies.get(), grocery ? await grocery.read() : null];
+    const [targets, allergies, groc, H, ov] = [await engine.targets(), await engine.allergies.get(), grocery ? await grocery.read() : null, await engine.habits.get(), kv && d === today() ? await kv.get('diet.trainday.' + d).catch(() => null) : null];
     m.allergies = allergies || { answered: false, none: false, items: [] };
-    const entry = (id) => (S.diary || []).find((x) => x.id === id);
-    const rows = dr.rows.map((r) => ({ key: r.key, id: r.id, name: r.name, slot: r.slot, time: r.time, t: r.t, status: r.status, kcal: kcalOf(r.n), protein: Math.round(r.n.protein || 0), n: r.n, choice: r.choice, nChoices: r.choice ? choices(S, r.meal).groups[Object.keys(choices(S, r.meal).groups)[0]].length : 0, detail: r.detail, meal: r.meal, mealId: r.meal && r.meal.id, note: (entry(r.id) || {}).note || '' }));
-    const extras = dr.extras.map((r) => ({ key: r.key, id: r.id, name: r.name, slot: 'Extra', time: '', t: 1e9, status: 'eaten', kcal: kcalOf(r.n), protein: Math.round(r.n.protein || 0), n: r.n, extra: true, detail: r.detail, quick: r.quick }));
-    const sorted = rows.slice().sort((a, b) => (a.t || 0) - (b.t || 0));
-    const open = sorted.filter((r) => r.status !== 'eaten'), eaten = sorted.filter((r) => r.status === 'eaten').concat(extras).reverse();
-    const pc = groc ? pantryCheck(S, rows.map((r) => ({ ...r, key: r.key })), groc) : {}, onList = (pid) => { const w = groc && groc.weeks && groc.weeks[groc.activeWeek]; return !!(w && w.items.some((i) => i.productId === pid && (i.purchasedQty || 0) < (i.plannedQty || 1))); };
-    const needed = []; for (const r of sorted) for (const b of pc[r.key] || []) { const p = (groc.products || []).find((x) => x.name === b.name); if (p && !needed.some((x) => x.pid === p.id)) needed.push({ pid: p.id, name: p.name, status: b.status, slot: r.slot, listed: onList(p.id) }); }
-    const lows = groc ? (groc.products || []).filter((p) => groc.inventory[p.id] && ['finished', 'low'].includes(groc.inventory[p.id].status)).map((p) => ({ pid: p.id, name: p.name, status: groc.inventory[p.id].status, onHand: groc.inventory[p.id].onHand, unit: p.purchaseUnit, listed: onList(p.id), need: needed.find((x) => x.pid === p.id) })) : [];
-    const start = mondayOf(d), week = []; for (let i = 0; i < 7; i++) { const wd = addDays(start, i); week.push({ date: wd, off: m.off + (i - ((weekday(d) + 6) % 7)), k: wd <= today() ? Math.round((await engine.diary.totals(wd)).calories) : 0, future: wd > today(), day: ['M', 'T', 'W', 'T', 'F', 'S', 'S'][i], num: +wd.slice(8) }); }
-    const habits = await loadHabits(d);
-    const eatenCt = rows.filter((r) => r.status === 'eaten').length + extras.length;
-    const ov = kv && d === today() ? await kv.get('diet.trainday.' + d).catch(() => null) : null; if (ov && !ov.no) { goals.goals = { ...goals.goals, protein: ov.protein, calories: ov.kcal }; }
-    m.v = { trainNote: ov && !ov.no ? ov.note : '', trainOff: !!(ov && ov.no), date: d, off: m.off, rows: open.concat(eaten), planned: sorted.filter((r) => r.status === 'planned'), t, goals: goals.goals, hasTargets: !!targets, targets, totals: t, left: goals.goals.calories - t.calories, next: sorted.find((r) => r.status === 'planned') || null,
-      ref: REF, week, weekStart: start, groc, lows, needed, onList, habits, hab: habits.map((h) => h.on), eatenCt, count: rows.length + extras.length, streak: await engine.diary.streak(), mode: await engine.setup.mode(), allergensAnswered: hasAnswered(m.allergies), isToday: m.off === 0 };
+    const v = dayView(S, me, { today: today(), off: m.off, targets, habits: H, trainday: ov });
+    m.v = { ...v, ...pantryView(S, v, groc), ref: REF, streak: streak(S, me, today()), mode: await engine.setup.mode(), allergensAnswered: hasAnswered(m.allergies) };
     return m.v;
   }
   const entryOf = (id) => (m.S.diary || []).find((x) => x.id === id);

@@ -2,7 +2,7 @@
 // Status words here are the person's: 'active', 'kept' (every tick you need; prize waiting), 'failed' (too many misses), 'claimed' (prize taken).
 import { addDays, weekday as dow, daysBetween } from '../../engines/time/civil.js';
 import { SRC } from '../../engines/pledge/sources.js';
-import { isDue } from '../../engines/pledge/core.js';
+import { isDue, weekNow } from '../../engines/pledge/core.js';
 import { clock } from '../../engines/pledge/stats.js';
 
 const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], WDL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -32,7 +32,9 @@ export function createModel({ engine, today, people = () => [], me = () => '', k
   const srcName = (p) => (p.src && SRC[p.src.type] ? SRC[p.src.type].g : 'another app');
   // the short line under a pledge name
   function sub(r, short) {
-    const { p, c } = r, left = plural(c.daysLeft, 'day') + ' left', pz = prizeOf(r);
+    const { p, c } = r, left = plural(c.daysLeft, 'day') + ' left', pz = prizeOf(r), wk = r.st === 'active' && weekNow(r.v, b().today);
+    if (wk && !r.linked) return (wk.met ? 'This week’s target is met' : wk.t + ' of ' + wk.q + ' this week') + ' · ' + left;
+    if (wk && r.linked) return (wk.met ? 'This week’s target is met' : wk.t + ' of ' + wk.q + ' this week') + ' · ' + left;
     if (r.linked && r.dueToday) { const at = p.at && p.at[b().today]; return r.today ? 'Ticked itself from ' + srcName(p) + (at != null ? ' at ' + clock(at) : '') : 'Ticks itself from ' + srcName(p); }
     if (r.quit && r.dueToday) return 'Kept unless you slip · ' + c.streak + '-day streak';
     if (!r.dueToday && r.st === 'active') return 'Rest day · ' + c.streak + '-day streak';
@@ -62,11 +64,12 @@ export function createModel({ engine, today, people = () => [], me = () => '', k
     const r = row(id); if (!r) return null; const res = await engine.tick(id, date); await load();
     if (res.error === 'linked') return { msg: res.message, noUndo: true };
     if (res.short) return { msg: 'Not quite there yet · ' + res.value + ' of ' + res.need, undo: res.undo };
-    const n = row(id), all = due().length && kept().length === due().length;
-    return note(res, (date && date !== b().today ? dayName(date).replace(/ \d.*/, '') + ' ticked' : 'Checked in') + ' · ' + (n ? n.c.streak : 0) + '-day streak' + (!date && all ? ' · every pledge kept today' : ''), (date && date !== b().today ? dayName(date).replace(/ \d.*/, '') + ' unticked' : 'Check-in undone') + ' · ' + r.p.title);
+    const n = row(id), wkn = n && n.st === 'active' && weekNow(n.v, b().today), all = due().length && kept().length === due().length;
+    return note(res, (date && date !== b().today ? dayName(date).replace(/ \d.*/, '') + ' ticked' : 'Checked in') + ' · ' + (wkn ? (wkn.met ? 'this week’s target is met' : wkn.t + ' of ' + wkn.q + ' this week') : (n ? n.c.streak : 0) + '-day streak') + (!date && all ? ' · every pledge kept today' : ''), (date && date !== b().today ? dayName(date).replace(/ \d.*/, '') + ' unticked' : 'Check-in undone') + ' · ' + r.p.title);
   }
   async function claim(id) { const r = row(id), res = await engine.claim(id); await load(); return res.error ? { msg: res.message, noUndo: true } : res.waiting ? { msg: 'Sent to ' + (r && r.p.referee ? 'your referee' : 'your partner') + ' to confirm', undo: res.undo } : { msg: 'Claimed. You earned it' + (r && prizeOf(r) ? ': ' + prizeOf(r) : ''), undo: res.undo }; }
   async function restart(id) { const res = await engine.restart(id); await load(); return res.error ? { msg: res.message, noUndo: true } : { msg: 'Started again today · day 1 of ' + row(id).c.totalDue, undo: res.undo }; }
-  Object.assign(m, { load, rows, row, active, due, kept, nextSelf, best, order, finished, claimed, prizeOf, srcName, sub, week, calendar, check, claim, restart, T, people, me, name: (u) => (people().find((x) => x.uid === u) || {}).name || 'Someone' });
+  const weekOf = (r) => (r && r.st === 'active' ? weekNow(r.v, b().today) : null);
+  Object.assign(m, { weekOf, load, rows, row, active, due, kept, nextSelf, best, order, finished, claimed, prizeOf, srcName, sub, week, calendar, check, claim, restart, T, people, me, name: (u) => (people().find((x) => x.uid === u) || {}).name || 'Someone' });
   return m;
 }
