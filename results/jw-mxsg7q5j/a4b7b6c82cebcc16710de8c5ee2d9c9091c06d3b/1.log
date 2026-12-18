@@ -1,0 +1,8 @@
+$ for i in 1 2 3 4; do DEBUG=1 node tools/test/journeys.js 2>&1 | grep -E 'FAIL|GROCERY|passed'; done; echo done
+all journeys passed
+all journeys passed
+all journeys passed
+all journeys passed
+done
+
+
