@@ -1,0 +1,26 @@
+request: water-css-mxskvdu1 by builder
+FAIL 107s #1 all node tests
+    not ok 223 - tools/release/build.test.js
+    error: 'test failed'
+PASS 2s #2 functions tests
+FAIL 113s #3 node tools/test/peek-compare.js water --widths 390
+    FAIL  water M 390px precision light  pixels {"px":163,"box":[214,24,349,181]}
+    FAIL  water M 390px precision dark  pixels {"px":163,"box":[214,24,349,181]}
+    FAIL  water M 390px almanac light  pixels {"px":187,"box":[217,26,357,184]}
+    FAIL  water L 390px precision light  pixels {"px":414,"box":[52,24,349,398]}
+    FAIL  water L 390px precision dark  pixels {"px":413,"box":[52,24,349,398]}
+    FAIL  water L 390px almanac light  pixels {"px":419,"box":[18,25,357,404]}
+    FAIL  water W 390px precision light  pixels {"px":414,"box":[52,24,349,398]}
+    FAIL  water W 390px precision dark  pixels {"px":413,"box":[52,24,349,398]}
+    FAIL  water W 390px almanac light  pixels {"px":419,"box":[18,25,357,404]}
+    FAIL  water T 390px precision light  pixels {"px":414,"box":[52,24,349,398]}
+    FAIL  water T 390px precision dark  pixels {"px":413,"box":[52,24,349,398]}
+    FAIL  water T 390px almanac light  pixels {"px":419,"box":[18,25,357,404]}
+PASS 162s #4 node tools/test/peek-compare.js water --widths 1440
+FAIL 0s #5 node tools/test/training-taps.js tools/test/jobs/water-core.json --page 'app/index.html?widgets=water:L' --widths 390,1440
+FAIL 44s #6 node tools/test/ui-check.js 'app/index.html?widgets=water:L' --widths 390,820,1440 --larger --no-toast
+    FAIL contrast: 1.00:1 16px "Ate it"
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.39:1 13px "Set 1"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.39:1 14px "Set 1"

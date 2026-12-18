@@ -1,0 +1,34 @@
+$ node tools/test/peek-compare.js water --widths 390
+PASS  water S 390px precision light
+PASS  water S 390px precision dark
+PASS  water S 390px almanac light
+PASS  water S 390px almanac dark
+PASS  water S 390px daylight light
+PASS  water S 390px daylight dark
+FAIL  water M 390px precision light  pixels {"px":163,"box":[214,24,349,181]}
+FAIL  water M 390px precision dark  pixels {"px":163,"box":[214,24,349,181]}
+FAIL  water M 390px almanac light  pixels {"px":187,"box":[217,26,357,184]}
+PASS  water M 390px almanac dark
+PASS  water M 390px daylight light
+PASS  water M 390px daylight dark
+FAIL  water L 390px precision light  pixels {"px":414,"box":[52,24,349,398]}
+FAIL  water L 390px precision dark  pixels {"px":413,"box":[52,24,349,398]}
+FAIL  water L 390px almanac light  pixels {"px":419,"box":[18,25,357,404]}
+PASS  water L 390px almanac dark
+PASS  water L 390px daylight light
+PASS  water L 390px daylight dark
+FAIL  water W 390px precision light  pixels {"px":414,"box":[52,24,349,398]}
+FAIL  water W 390px precision dark  pixels {"px":413,"box":[52,24,349,398]}
+FAIL  water W 390px almanac light  pixels {"px":419,"box":[18,25,357,404]}
+PASS  water W 390px almanac dark
+PASS  water W 390px daylight light
+PASS  water W 390px daylight dark
+FAIL  water T 390px precision light  pixels {"px":414,"box":[52,24,349,398]}
+FAIL  water T 390px precision dark  pixels {"px":413,"box":[52,24,349,398]}
+FAIL  water T 390px almanac light  pixels {"px":419,"box":[18,25,357,404]}
+PASS  water T 390px almanac dark
+PASS  water T 390px daylight light
+PASS  water T 390px daylight dark
+18 of 30 pass
+
+
