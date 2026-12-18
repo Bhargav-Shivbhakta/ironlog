@@ -1,0 +1,13 @@
+$ node tools/test/ui-check.js 'app/index.html?widgets=training:L' --widths 390,1440 --no-toast
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(21) js:PASS
+  warn overlap: clipped Today pages 2730>390
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(83) js:PASS
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(15) js:PASS
+  warn overlap: clipped Today pages 2730>390
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(73) js:PASS
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) js:PASS
+  warn overlap: clipped Today pages 2730>390
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(77) js:PASS
+RESULT: PASS (3 warnings)
+
+
