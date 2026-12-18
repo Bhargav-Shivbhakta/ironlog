@@ -1,0 +1,3 @@
+request: bud-ja-390-mxsjqfjc by builder
+FAIL 965s #1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390 --max-weekly 9
+    FAIL precision 390 | weekly 3 taps | Insight cards: Why? shows the numbers | locator.click: Timeout 3000ms exceeded.
