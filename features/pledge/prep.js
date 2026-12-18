@@ -7,8 +7,8 @@ export async function prep({ m, eng, n, arg, D, automations, store, ready = {}, 
   const t = m.T(), id = arg || D.id; store0 = store; today0 = t; eng0 = eng;
   if (n === 'ticket') return { id: arg, val: '' };
   if (n === 'all') return {};
-  if (n === 'new') { const cfg = await eng.settings(); return { goal: D.goal || 'move', goals: await eng.goalProposals(), form: null, photoOn: !!cfg.photoStorage, err: '' }; }
-  if (n === 'edit') { const r = m.row(arg), cfg = await eng.settings(); return { edit: arg, form: { ...blank(t), ...fromRow(r.p) }, photoOn: !!cfg.photoStorage, err: '' }; }
+  if (n === 'new') { const cfg = await eng.settings(); return { goal: D.goal || 'move', goals: await eng.goalProposals(), chores: await eng.chores().catch(() => []), form: null, photoOn: !!cfg.photoStorage, err: '' }; }
+  if (n === 'edit') { const r = m.row(arg), cfg = await eng.settings(); return { edit: arg, form: { ...blank(t), ...fromRow(r.p) }, chores: await eng.chores().catch(() => []), photoOn: !!cfg.photoStorage, err: '' }; }
   if (n === 'set') return { id, rests: eng.restsLeft(id), pf: D.pf, pt: D.pt, pr: D.pr, err: '' };
   if (n === 'partner') return { id, titles: !!(await eng.settings()).shareTitles };
   if (n === 'miss') return { id, fo: null };

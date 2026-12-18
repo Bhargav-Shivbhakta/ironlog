@@ -1,0 +1,66 @@
+{
+ "name": "gro-all-mxsgge0j",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/grocery-s.json --page 'features/grocery/dev.html?widgets=grocery:S' --widths 390,820,1440",
+   "minutes": 40
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page 'features/grocery/dev.html?widgets=grocery:M' --widths 390,820,1440",
+   "minutes": 40
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page 'features/grocery/dev.html?widgets=grocery:L' --widths 390,820,1440",
+   "minutes": 40
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/grocery-tall.json --page 'features/grocery/dev.html?widgets=grocery:T' --widths 820,1440",
+   "minutes": 40
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/grocery-wide.json --page 'features/grocery/dev.html?widgets=grocery:W' --widths 820,1440",
+   "minutes": 40
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/grocery-extras.json --page 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1' --widths 390,1440",
+   "minutes": 40
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/grocery-cook-s.json --page 'features/grocery/dev.html?widgets=cook:S' --widths 390,820,1440",
+   "minutes": 40
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/grocery-cook-m.json --page 'features/grocery/dev.html?widgets=cook:M' --widths 390,820,1440",
+   "minutes": 40
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/grocery-cook-l.json --page 'features/grocery/dev.html?widgets=cook:L' --widths 390,820,1440",
+   "minutes": 40
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/grocery-cook-tall.json --page 'features/grocery/dev.html?widgets=cook:T' --widths 820,1440",
+   "minutes": 40
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/grocery-cook-wide.json --page 'features/grocery/dev.html?widgets=cook:W' --widths 820,1440",
+   "minutes": 40
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L' --widths 390,820,1440 --larger --no-toast",
+   "minutes": 40
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&mode=long' --widths 390,820,1440 --larger --no-toast",
+   "minutes": 40
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&mode=empty' --widths 390,820,1440 --larger --no-toast",
+   "minutes": 40
+  },
+  {
+   "run": "WIDTHS=390,1440 THEME=light,dark node tools/test/buttons.js 'features/grocery/dev.html?widgets=grocery:L,cook:L'",
+   "minutes": 40
+  }
+ ]
+}
