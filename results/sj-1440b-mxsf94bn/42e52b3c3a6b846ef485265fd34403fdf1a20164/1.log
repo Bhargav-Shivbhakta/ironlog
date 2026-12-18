@@ -1,0 +1,4 @@
+$ python3 -c "import json;j=json.load(open('tools/test/jobs/schedule-l.json'));h=len(j)//2;json.dump(j[:h] if 'b'=='a' else j[h:],open('/tmp/j.json','w'))" && node tools/test/training-taps.js /tmp/j.json --page 'features/schedule/dev.html?widgets=schedule:L' --widths 1440
+j.json: 17 job runs, 17 passed, 0 failed; 17 jobs (3 daily, max 2 taps; 14 weekly, max 3 taps)
+
+
