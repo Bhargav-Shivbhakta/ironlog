@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Send the current working tree to GitHub's machines for checks and wait for the results (tools/ci/README.md).
 //   node tools/ci/submit.js --name grocery-ui --cmd "node tools/test/ui-check.js ..." [--cmd ...] [--minutes 15] [--preset rules] [--no-wait]
-// Snapshot = HEAD + every tracked and untracked file that .gitignore allows (a temporary index; your git state is untouched).
+// Snapshot = HEAD + tracked changes + untracked files under code folders, scanned for private terms and keys first (a temporary index; your git state is untouched).
 // Results land on branch ci-results under results/<name>/<sha>/ (summary.txt, n.log, shots/) and are copied to /tmp/ci/<name>/.
 const { execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const root = execFileSync('git', ['rev-parse', '--show-toplevel']).toString().trim();
@@ -11,7 +11,7 @@ const name = (get('--name') || 'check').replace(/[^a-z0-9-]/gi, '-').toLowerCase
 const minutes = +(get('--minutes') || 15);
 const PRESETS = {
   rules: [{ name: 'firestore + storage rules (emulator)', minutes: 20, run: 'cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf \'{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}\' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 *.test.js"' }],
-  node: [{ name: 'all node tests', minutes: 20, run: 'node --test --test-concurrency=2 $(git ls-files "*.test.js" "*.test.mjs" | grep -v "^test/rules/" | grep -v "^functions/")' }, { name: 'functions tests', run: 'cd functions && npm test' }],
+  node: [{ name: 'all node tests', minutes: 20, run: 'node --test --test-concurrency=2 $(git ls-files "*.test.js" "*.test.mjs" | grep -v "^test/rules/" | grep -v "^functions/" | grep -v "^tools/mutation/")' }, { name: 'functions tests', run: 'cd functions && npm test' }],
   build: [{ name: 'release build + budget', run: 'node tools/release/build.js' }],
   journeys: [{ name: 'journeys', minutes: 20, run: 'node tools/test/journeys.js' }],
 };
@@ -22,7 +22,21 @@ const idx = path.join(os.tmpdir(), 'ci-index-' + name);
 fs.mkdirSync(path.join(root, '.ci'), { recursive: true });
 fs.writeFileSync(path.join(root, '.ci', 'request.json'), JSON.stringify({ name, by: process.env.USER || 'builder', commands }, null, 1));
 const env = { GIT_INDEX_FILE: idx };
-git(['read-tree', 'HEAD'], env); git(['add', '-A'], env); git(['add', '-f', '.ci/request.json'], env);
+git(['read-tree', 'HEAD'], env);
+// Security (review 2026-12-18 M6): the snapshot is public. Take tracked changes, plus untracked files only under code
+// folders, and refuse to send if any file holds a private term (tools/check/private-terms.local.txt) or a key-like string.
+const CODE = ['app/', 'core/', 'data/', 'design/', 'docs/', 'doors/', 'engines/', 'features/', 'functions/', 'helper/', 'native/', 'reference/', 'skin/', 'src/', 'test/', 'tools/'];
+git(['add', '-u'], env);
+const untracked = git(['ls-files', '--others', '--exclude-standard']).split('\n').filter((f) => f && CODE.some((d) => f.startsWith(d)) && !/\.(patch|env|pem|key|p12)$/i.test(f));
+for (let i = 0; i < untracked.length; i += 200) git(['add', '--', ...untracked.slice(i, i + 200)], env);
+git(['add', '-f', '.ci/request.json'], env);
+const changed = git(['diff', '--cached', '--name-only', 'HEAD'], env).split('\n').filter(Boolean);
+const termsFile = path.join(root, 'tools/check/private-terms.local.txt');
+const terms = fs.existsSync(termsFile) ? fs.readFileSync(termsFile, 'utf8').split('\n').map((t) => t.trim().toLowerCase()).filter((t) => t && !t.startsWith('#')) : [];
+const KEYLIKE = /(sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{30,})/;
+const bad = [];
+for (const f of changed) { let t; try { t = fs.readFileSync(path.join(root, f), 'utf8'); } catch { continue; } const lo = t.toLowerCase(); if (KEYLIKE.test(t) || terms.some((w) => lo.includes(w))) bad.push(f); }
+if (bad.length) { fs.rmSync(idx, { force: true }); console.error('not sent: private term or key-like text in ' + bad.join(', ')); process.exit(3); }
 const tree = git(['write-tree'], env);
 const sha = git(['commit-tree', tree, '-p', 'HEAD', '-m', 'ci snapshot ' + name]);
 fs.rmSync(idx, { force: true });
