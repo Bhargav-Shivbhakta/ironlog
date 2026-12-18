@@ -54,7 +54,7 @@ const TASKS = {
   'command.interpret': { bundle: 'any', model: 'haiku', maxOut: 300, units: 1,
     instruction: 'Pick exactly one command id from the list that matches the sentence, with its arguments as strings. If none fits, return null as the command.',
     input: O({ text: S(200), commands: A(O({ id: S(40), args: A(S(30), 6) }), 60) }),
-    output: { type: 'object', required: ['command'], additionalProperties: false, properties: { command: { type: ['string', 'null'], maxLength: 40 }, args: { type: 'object', additionalProperties: true } } } },
+    output: { type: 'object', required: ['command'], additionalProperties: false, properties: { command: { type: ['string', 'null'], maxLength: 40 }, args: { type: 'object', maxProperties: 6, additionalProperties: { type: 'string', maxLength: 60 } } } } },   // closed: at most 6 short strings (review L5)
   'onboarding.starter': { bundle: 'any', model: 'sonnet', maxOut: 1500, units: 1,
     instruction: 'From the short answers given, propose one coherent starting set: a daily schedule outline, a diet energy target range, and a training days-per-week. Explain in two sentences.',
     input: O({ wake: HM, sleep: HM, goal: S(60), daysPerWeek: I(0, 7), ageBand: { type: 'string', enum: ['18-29', '30-44', '45-59', '60+'] }, workHours: S(30) }, ['wake', 'sleep']),

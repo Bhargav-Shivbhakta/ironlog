@@ -24,7 +24,7 @@ export function createItems(c, api) {
       const f = {}; for (const k of ['t', 'done', 'doneAt', 'doneBy', 'parent', 'assignee', 'section', 'stocked']) if ((x[k] === undefined ? null : x[k]) !== (was[k] === undefined ? null : was[k]) && !(x[k] == null && was[k] == null)) f[k] = x[k] === undefined ? null : x[k];
       if (ord.has(x.id) && ord.get(x.id) !== was.order) f.order = ord.get(x.id); if (Object.keys(f).length) ups.push([was, f]);
     }
-    const gone = old.filter((x) => !items.some((y) => y.id === x.id)); if (creates.length) await addMany(creates); if (ups.length) await putMany(ups); if (gone.length) await c.delMany(gone); if (o.touch !== false && h.type === 'list') await c.touchHead(h);
+    const keep = new Set(items.map((y) => y.id)), gone = old.filter((x) => !keep.has(x.id)); if (creates.length) await addMany(creates); if (ups.length) await putMany(ups); if (gone.length) await c.delMany(gone); if (o.touch !== false && h.type === 'list') await c.touchHead(h);
     return true;
   }
   const newOne = (h, t, o = {}) => ({ id: ids('i'), t: String(t).trim().slice(0, LIM.item), done: false, parent: o.parent || null, assignee: o.assignee || null, section: o.section || null, doneAt: null, doneBy: null, listId: h.id });
