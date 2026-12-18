@@ -11,6 +11,7 @@ import { notesMenuHTML } from './menus.js';
 import { makeActs } from './acts.js';
 import { makeActs2 } from './acts2.js';
 import { sanitize } from './dom.js';
+import { pause } from './widget.js';
 
 const ALL = { note: noteSheet, all: allSheet, new: newSheet, ...SHEETS2, ...SHEETS3 };
 const DETENT = { note: 'large', all: 'large', new: 'large', share: 'large', lock: 'large', settings: 'large', history: 'medium', io: 'medium', attach: 'large', more: 'medium', reset: 'medium', tags: 'medium', insights: 'medium', section: 'medium', folders: 'large', links: 'medium', ai: 'medium', report: 'large' };
@@ -24,7 +25,7 @@ export function makeLive(ctx) {
   ctx.say = say;
   ctx.run = async (p, o = {}) => { await ctx.ensure(); let r; const rf = () => refresh(o.noSheet ? { sheet: false } : {});
     try { r = await p; } catch (e) { console.error(e); await rf(); say(e && e.code === 'locked' ? 'Unlock your locked notes first.' : 'Something went wrong. Nothing was changed.', null, { kind: 'error' }); return null; }
-    await rf(); if (!r) { const w = engine.lastWhy(); if (w && !o.quiet) say(w, null, { kind: 'error' }); return null; } if (r.msg && !o.silent) say(r.msg, r.undo); for (const x of engine.takeAutoResults()) if (x && x.msg) say(x.msg, x.undo); return r; };
+    await pause(); await rf(); if (!r) { const w = engine.lastWhy(); if (w && !o.quiet) say(w, null, { kind: 'error' }); return null; } if (r.msg && !o.silent) say(r.msg, r.undo); for (const x of engine.takeAutoResults()) if (x && x.msg) say(x.msg, x.undo); return r; };
   // ---- menus ----
   const mroot = () => { let r = document.getElementById('notes-menu-root'); if (!r) { r = document.createElement('div'); r.id = 'notes-menu-root'; overlayRoot().append(r); } return r; };
   ctx.openMenu = (type, arg, trigger) => { const r = trigger.getBoundingClientRect(), w = Math.min(300, window.innerWidth - 16); menu = { type, arg, x: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)), y: r.bottom + 4, opener: trigger };
@@ -42,10 +43,14 @@ export function makeLive(ctx) {
     for (const ev of ['input', 'change', 'submit']) handle.el.addEventListener(ev, onForm);
     handle.el.addEventListener('click', onFmt);
   };
+  // change only what is different (a tick patches one row; the rest of the sheet is not rebuilt or laid out again)
+  const same = (x, y) => (x.nodeType === 3 ? x.nodeType === y.nodeType && x.data === y.data : x.nodeType === y.nodeType && x.cloneNode(false).outerHTML === y.cloneNode(false).outerHTML);
+  function patch(a, b) { const x = [...a.childNodes], y = [...b.childNodes]; if (x.length !== y.length) { a.replaceChildren(...y); return; }
+    for (let i = 0; i < x.length; i++) { const p = x[i], q = y[i]; if (p.nodeType === 1 && q.nodeType === 1 && p.outerHTML === q.outerHTML) continue; if (same(p, q) && p.nodeType === 1) patch(p, q); else if (p.nodeType === 3 && q.nodeType === 3) p.data = q.data; else p.replaceWith(q); } }
   function redrawSheet(v) {
     if (!handle || !handle.el.isConnected || !S) return; const ae = document.activeElement, inSheet = handle.el.contains(ae);
     if (inSheet && ae.matches('input[data-in],textarea[data-in],input[type="password"],.nt-ed,[data-key="add"]')) return; if (S.type === 'note' && !v.by.get(S.id)) return ctx.closeSheet();
-    const c = draw(v), body = handle.body, y = body.scrollTop, fa = inSheet && ae.dataset && ae.dataset.act; handle.el.querySelector('h3').textContent = c.t; body.innerHTML = c.b; body.scrollTop = y;
+    const c = draw(v), body = handle.body, y = body.scrollTop, fa = inSheet && ae.dataset && ae.dataset.act; handle.el.querySelector('h3').textContent = c.t; const tpl = document.createElement('template'); tpl.innerHTML = c.b; patch(body, tpl.content); body.scrollTop = y;
     if (fa) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
   }
   ctx.closeSheet = () => { if (!handle) return; const h = handle; handle = null; S = null; h.close(true); };

@@ -15,7 +15,7 @@ function milestone(r) {
   const t = Number(s.target), span = Math.abs(mt.first - t) || 1, v = s.dir === 'up' ? (mt.now - mt.first) / span : (mt.first - mt.now) / span;
   return `<div class="prize">${ic('target')}<div class="grow"><div class="meter-top"><b>Now ${esc(mt.now)} kg</b><span>Target ${esc(t)} kg</span></div>${meter(v)}</div></div>`;
 }
-const how = (m, r) => (r.linked ? `Ticks itself from ${m.srcName(r.p)}` : r.quit ? 'Kept unless you slip' : r.p.mode === 'perweek' ? `I tick it · ${r.p.perWeek} times a week` : r.p.days.length === 7 ? 'I tick it · every day' : 'I tick it · ' + r.p.days.map((d) => WEEK[(d + 6) % 7]).join(', '));
+const how = (m, r) => (r.linked ? `Ticks itself from ${m.srcName(r.p)}` : r.quit ? 'Kept unless you slip' : r.p.mode === 'perweek' ? `I tick it · ${r.p.perWeek} times a week` + (m.weekOf(r) ? ` · ${m.weekOf(r).met ? 'this week’s target is met' : m.weekOf(r).t + ' of ' + m.weekOf(r).q + ' this week'}` : '') : r.p.days.length === 7 ? 'I tick it · every day' : 'I tick it · ' + r.p.days.map((d) => WEEK[(d + 6) % 7]).join(', '));
 export function ticket(m, D) {
   const r = m.row(D.id); if (!r) return { t: 'Pledge', b: '<p class="prose-2">This pledge is gone.</p>' };
   const c = r.c, pz = m.prizeOf(r), tgt = r.p.target;
@@ -32,7 +32,7 @@ export function ticket(m, D) {
     b: `<div class="wrow">${pillFor(r, m)}${r.p.why ? `<p class="why grow">“${esc(r.p.why)}”</p>` : ''}</div>` +
       `<div class="kv"><div><small>Streak</small><b>${c.streak}</b><small>days</small></div><div><small>Kept</small><b>${c.done}</b><small>of ${Math.max(1, c.totalDue - c.allowed)} needed</small></div><div><small>Missed</small><b>${c.missed}</b><small>${c.allowed} allowed</small></div><div><small>Left</small><b>${c.daysLeft}</b><small>of ${r.p.length} days</small></div></div>` +
       prize(m, r) + milestone(r) + num + noteBox +
-      `<div class="sgroup"><h4>Every day <small>· ${r.linked ? 'filled in by ' + esc(m.srcName(r.p)) : r.quit ? 'tap a day to mark a slip' : 'tap a past day to tick or untick it'}</small></h4>${bigCal(m, r)}</div>` +
+      `<div class="sgroup"><h4>${r.p.mode === 'perweek' ? 'This week and before' : 'Every day'} <small>· ${r.linked ? 'filled in by ' + esc(m.srcName(r.p)) : r.quit ? 'tap a day to mark a slip' : 'tap a past day to tick or untick it'}</small></h4>${bigCal(m, r)}</div>` +
       recent + (r.st === 'kept' ? '<p class="prose-2">Kept: you have every tick you need. Claim the prize, then start a new round whenever you like.</p>' : '') +
       (r.st === 'active' && !r.dueToday ? '<p class="prose-2">Nothing due today: this pledge is resting.</p>' : '') +
       `<div class="sgroup"><h4>This pledge</h4><div class="sbox">${[['edit', 'Change it', 'pencil'], ['set', 'Reminders and rest days', 'bell'], ['partner', 'Partner', 'users'], ['miss', 'If I miss', 'target'], ['why', 'How it is going', 'chart-column']].map(([k, l, i]) => `<button type="button" class="wl rowlink" data-act="p.sheet|${k}~${r.id}">${ic(i)}<span class="grow">${l}</span>${ic('chevron-right', 'icon--s chev')}</button>`).join('')}</div></div>` +
