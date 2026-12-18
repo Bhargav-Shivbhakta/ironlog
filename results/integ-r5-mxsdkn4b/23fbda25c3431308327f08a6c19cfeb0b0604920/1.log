@@ -1,0 +1,402 @@
+$ node --test --test-concurrency=2 $(git ls-files "*.test.js" "*.test.mjs" | grep -v "^test/rules/" | grep -v "^functions/")
+    27: 'recipes'
+    28: 'recurring'
+    29: 'routines'
+    30: 'scheduleCategories'
+    31: 'skinCheckins'
+    32: 'skinDone'
+    33: 'skinPlan'
+    34: 'skinProducts'
+    35: 'skinReviews'
+    36: 'skinTracking'
+    37: 'taskLists'
+    38: 'tasks'
+    39: 'taxReturns'
+    40: 'trainingPlan'
+    41: 'transactions'
+    42: 'water'
+    43: 'waterPlan'
+    44: 'workouts'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/ironlog/ironlog/test/migration/dryrun.test.js:79:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a broken converter is caught (negative check): dropping a set fails the sets count
+ok 1511 - a broken converter is caught (negative check): dropping a set fails the sets count
+  ---
+  duration_ms: 4.446947
+  type: 'test'
+  ...
+# Subtest: the sample holds no real personal data (made-up names only)
+ok 1512 - the sample holds no real personal data (made-up names only)
+  ---
+  duration_ms: 0.404897
+  type: 'test'
+  ...
+# Subtest: the repo as it is passes
+ok 1513 - the repo as it is passes
+  ---
+  duration_ms: 15.328344
+  type: 'test'
+  ...
+# Subtest: a kind in the registry but not in the doc table fails
+ok 1514 - a kind in the registry but not in the doc table fails
+  ---
+  duration_ms: 7.576928
+  type: 'test'
+  ...
+# Subtest: a doc row whose kind is gone from the registry fails
+ok 1515 - a doc row whose kind is gone from the registry fails
+  ---
+  duration_ms: 8.731923
+  type: 'test'
+  ...
+# Subtest: a doc row removed fails
+ok 1516 - a doc row removed fails
+  ---
+  duration_ms: 7.007888
+  type: 'test'
+  ...
+# Subtest: a kind the rules do not list in its class fails (registry S, rules never)
+ok 1517 - a kind the rules do not list in its class fails (registry S, rules never)
+  ---
+  duration_ms: 8.391791
+  type: 'test'
+  ...
+# Subtest: a never kind that the rules made shareable fails
+ok 1518 - a never kind that the rules made shareable fails
+  ---
+  duration_ms: 6.314374
+  type: 'test'
+  ...
+# Subtest: a kind only the rules know fails
+ok 1519 - a kind only the rules know fails
+  ---
+  duration_ms: 6.904535
+  type: 'test'
+  ...
+# Subtest: doc columns that drifted from the rules or registry fail
+ok 1520 - doc columns that drifted from the rules or registry fail
+  ---
+  duration_ms: 6.662048
+  type: 'test'
+  ...
+# Subtest: no registry-driven rules test, or one that lost its deny, fails
+ok 1521 - no registry-driven rules test, or one that lost its deny, fails
+  ---
+  duration_ms: 13.515818
+  type: 'test'
+  ...
+# Subtest: a Tests column that claims a file which does not name the kind fails
+ok 1522 - a Tests column that claims a file which does not name the kind fails
+  ---
+  duration_ms: 6.902542
+  type: 'test'
+  ...
+# Subtest: a function-only collection needs a doc row and a test that names it
+ok 1523 - a function-only collection needs a doc row and a test that names it
+  ---
+  duration_ms: 6.945857
+  type: 'test'
+  ...
+# Subtest: an invalid retention code or sensitivity fails
+ok 1524 - an invalid retention code or sensitivity fails
+  ---
+  duration_ms: 7.238899
+  type: 'test'
+  ...
+# Subtest: no section in the doc fails once
+ok 1525 - no section in the doc fails once
+  ---
+  duration_ms: 0.95529
+  type: 'test'
+  ...
+# Subtest: inside the interval: nothing
+ok 1526 - inside the interval: nothing
+  ---
+  duration_ms: 1.725368
+  type: 'test'
+  ...
+# Subtest: exactly on the due day is still fine; the day after is a WARN
+ok 1527 - exactly on the due day is still fine; the day after is a WARN
+  ---
+  duration_ms: 0.428272
+  type: 'test'
+  ...
+# Subtest: past 2x the interval is a FAIL (the WARN is replaced, not doubled)
+ok 1528 - past 2x the interval is a FAIL (the WARN is replaced, not doubled)
+  ---
+  duration_ms: 0.328786
+  type: 'test'
+  ...
+# Subtest: unverified: WARN always, clock runs from firstSeen, no lastVerified
+ok 1529 - unverified: WARN always, clock runs from firstSeen, no lastVerified
+  ---
+  duration_ms: 0.30475
+  type: 'test'
+  ...
+# Subtest: schema problems FAIL: missing source, owner, bad interval, bad date, future date, duplicate id, unverified with a date
+ok 1530 - schema problems FAIL: missing source, owner, bad interval, bad date, future date, duplicate id, unverified with a date
+  ---
+  duration_ms: 1.338206
+  type: 'test'
+  ...
+# Subtest: a file without entries fails
+ok 1531 - a file without entries fails
+  ---
+  duration_ms: 0.159806
+  type: 'test'
+  ...
+# Subtest: the real reference/ files have no schema problem today
+ok 1532 - the real reference/ files have no schema problem today
+  ---
+  duration_ms: 1.994345
+  type: 'test'
+  ...
+# Subtest: P-9 email: flags a real-looking address, allows the documented ones
+ok 1533 - P-9 email: flags a real-looking address, allows the documented ones
+  ---
+  duration_ms: 2.441886
+  type: 'test'
+  ...
+# Subtest: P-9 never returns the value, only kind, line and length
+ok 1534 - P-9 never returns the value, only kind, line and length
+  ---
+  duration_ms: 0.266404
+  type: 'test'
+  ...
+# Subtest: P-9 weights: body-weight range counts, loads and small numbers do not
+ok 1535 - P-9 weights: body-weight range counts, loads and small numbers do not
+  ---
+  duration_ms: 0.618573
+  type: 'test'
+  ...
+# Subtest: P-9 weight keys and seed shape; zero is a neutral default
+ok 1536 - P-9 weight keys and seed shape; zero is a neutral default
+  ---
+  duration_ms: 0.151895
+  type: 'test'
+  ...
+# Subtest: P-9 body fat percent
+ok 1537 - P-9 body fat percent
+  ---
+  duration_ms: 0.178344
+  type: 'test'
+  ...
+# Subtest: P-9 money only counts with personal words and no price words
+ok 1538 - P-9 money only counts with personal words and no price words
+  ---
+  duration_ms: 0.910394
+  type: 'test'
+  ...
+# Subtest: P-9 surname: hashed list, allowed inside the repo URL only
+ok 1539 - P-9 surname: hashed list, allowed inside the repo URL only
+  ---
+  duration_ms: 0.871026
+  type: 'test'
+  ...
+# Subtest: P-9 seed and sample files are WARN, emails and surnames never are
+ok 1540 - P-9 seed and sample files are WARN, emails and surnames never are
+  ---
+  duration_ms: 0.457596
+  type: 'test'
+  ...
+# Subtest: git: parseAdded reads line numbers of added lines only
+ok 1541 - git: parseAdded reads line numbers of added lines only
+  ---
+  duration_ms: 0.440751
+  type: 'test'
+  ...
+# Subtest: A-2 sizeVerdict: new or crossing = FAIL, already-over growing = WARN, shrinking = fine
+ok 1542 - A-2 sizeVerdict: new or crossing = FAIL, already-over growing = WARN, shrinking = fine
+  ---
+  duration_ms: 0.357078
+  type: 'test'
+  ...
+# Subtest: C-1 dates: toISOString used as a date is flagged; utc-ok and plain stamps are not
+ok 1543 - C-1 dates: toISOString used as a date is flagged; utc-ok and plain stamps are not
+  ---
+  duration_ms: 0.323047
+  type: 'test'
+  ...
+# Subtest: R-1 assetList reads the sw.js ASSETS array
+ok 1544 - R-1 assetList reads the sw.js ASSETS array
+  ---
+  duration_ms: 0.23044
+  type: 'test'
+  ...
+# Subtest: gates: security, compliance and design files are routed to their reviewer
+ok 1545 - gates: security, compliance and design files are routed to their reviewer
+  ---
+  duration_ms: 0.733483
+  type: 'test'
+  ...
+# Subtest: O-1 links: broken, fine, external, anchors, code and fences
+ok 1546 - O-1 links: broken, fine, external, anchors, code and fences
+  ---
+  duration_ms: 0.568339
+  type: 'test'
+  ...
+# Subtest: P-1 feature ids, home rows and verdict
+ok 1547 - P-1 feature ids, home rows and verdict
+  ---
+  duration_ms: 0.361373
+  type: 'test'
+  ...
+# node:internal/modules/cjs/loader:1433
+#   throw err;
+#   ^
+# Error: Cannot find module '@firebase/rules-unit-testing'
+# Require stack:
+# - /home/runner/work/ironlog/ironlog/tools/data/rules.test.js
+#     at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+#     at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+#     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+#     at Function._load (node:internal/modules/cjs/loader:1216:25)
+#     at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+#     at Module.require (node:internal/modules/cjs/loader:1527:12)
+#     at require (node:internal/modules/helpers:147:16)
+#     at Object.<anonymous> (/home/runner/work/ironlog/ironlog/tools/data/rules.test.js:10:68)
+#     at Module._compile (node:internal/modules/cjs/loader:1781:14)
+#     at Object..js (node:internal/modules/cjs/loader:1913:10) {
+#   code: 'MODULE_NOT_FOUND',
+#   requireStack: [ '/home/runner/work/ironlog/ironlog/tools/data/rules.test.js' ]
+# }
+# Node.js v22.23.5
+# Subtest: tools/data/rules.test.js
+not ok 213 - tools/data/rules.test.js
+  ---
+  duration_ms: 30.036232
+  type: 'test'
+  location: '/home/runner/work/ironlog/ironlog/tools/data/rules.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# (node:4909) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/tools/release/budget.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: an app at or under the budget passes; over it fails unless it has a recorded debt
+ok 1549 - an app at or under the budget passes; over it fails unless it has a recorded debt
+  ---
+  duration_ms: 1.870402
+  type: 'test'
+  ...
+# Subtest: the report lists every app that is over, with the amount
+ok 1550 - the report lists every app that is over, with the amount
+  ---
+  duration_ms: 0.27109
+  type: 'test'
+  ...
+# Subtest: an app with a peek counts the peek alone: no engine, nothing the shell already has, no dynamic import
+ok 1551 - an app with a peek counts the peek alone: no engine, nothing the shell already has, no dynamic import
+  ---
+  duration_ms: 52.597406
+  type: 'test'
+  ...
+# Subtest: an app without a peek is measured as before (its view and its engine)
+ok 1552 - an app without a peek is measured as before (its view and its engine)
+  ---
+  duration_ms: 0.972416
+  type: 'test'
+  ...
+# Subtest: the report marks an app that has a peek
+ok 1553 - the report marks an app that has a peek
+  ---
+  duration_ms: 0.32493
+  type: 'test'
+  ...
+# (node:4923) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/tools/release/build.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every door page points at hashed files that exist, with one module entry
+ok 1554 - every door page points at hashed files that exist, with one module entry
+  ---
+  duration_ms: 4.520655
+  type: 'test'
+  ...
+# Subtest: the shell carries no app engine: an app opens only when its widget is drawn
+ok 1555 - the shell carries no app engine: an app opens only when its widget is drawn
+  ---
+  duration_ms: 0.691771
+  type: 'test'
+  ...
+# Subtest: the shell stays inside the door budget: eager JS + kit CSS + Today CSS <= 80 KB gzip; with the hub, the precision look and the icon sprite <= 85 KB (a guard: the budget of 80 KB including a door and its first widget is not met yet)
+ok 1556 - the shell stays inside the door budget: eager JS + kit CSS + Today CSS <= 80 KB gzip; with the hub, the precision look and the icon sprite <= 85 KB (a guard: the budget of 80 KB including a door and its first widget is not met yet)
+  ---
+  duration_ms: 0.784348
+  type: 'test'
+  ...
+# Subtest: the map written into each page names every feature stylesheet by its hashed file; the flat copies for new URL(import.meta.url) exist
+ok 1557 - the map written into each page names every feature stylesheet by its hashed file; the flat copies for new URL(import.meta.url) exist
+  ---
+  duration_ms: 0.383796
+  type: 'test'
+  ...
+# Subtest: the service worker lists the shell exactly and its version follows the files
+ok 1558 - the service worker lists the shell exactly and its version follows the files
+  ---
+  duration_ms: 0.939267
+  type: 'test'
+  ...
+# Subtest: names carry a content hash and the bundle is minified (gzip of the entry under 50 KB)
+ok 1559 - names carry a content hash and the bundle is minified (gzip of the entry under 50 KB)
+  ---
+  duration_ms: 1.731717
+  type: 'test'
+  ...
+# (node:4955) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/tools/release/css.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: nodes reads rules, at-rules with nested blocks, and strings that hold braces
+ok 1560 - nodes reads rules, at-rules with nested blocks, and strings that hold braces
+  ---
+  duration_ms: 1.153724
+  type: 'test'
+  ...
+# Subtest: classesOf ignores attribute values and strings
+ok 1561 - classesOf ignores attribute values and strings
+  ---
+  duration_ms: 1.02237
+  type: 'test'
+  ...
+# Subtest: purge drops a selector whose class nothing uses, keeps the rest of a list, and drops empty rules and at-rules
+ok 1562 - purge drops a selector whose class nothing uses, keeps the rest of a list, and drops empty rules and at-rules
+  ---
+  duration_ms: 0.532136
+  type: 'test'
+  ...
+# Subtest: purge keeps a class built from a prefix in code ('btn--' + kind, `chip-${x}`), and attribute-only selectors
+ok 1563 - purge keeps a class built from a prefix in code ('btn--' + kind, `chip-${x}`), and attribute-only selectors
+  ---
+  duration_ms: 0.27741
+  type: 'test'
+  ...
+# Subtest: splitLooks moves only custom-property rules of one look; :not, mixed looks and real declarations stay
+ok 1564 - splitLooks moves only custom-property rules of one look; :not, mixed looks and real declarations stay
+  ---
+  duration_ms: 0.505426
+  type: 'test'
+  ...
+1..1564
+# tests 1564
+# suites 0
+# pass 1561
+# fail 2
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 89247.279898
+
+
