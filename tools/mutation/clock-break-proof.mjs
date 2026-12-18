@@ -8,6 +8,8 @@ const BREAKS = [
   ['ring.js', 'watcher looks back 10 minutes', (s) => s.replace('now - CFG.ring.catchUpMin * CFG.ring.minuteMs', 'now - 1 * CFG.ring.minuteMs')],
   ['timers.js', 'timer restore floors the seconds', (s) => s.replace('Math.floor((now - l.startedAt) / 1000)', 'Math.ceil((now - l.startedAt) / 1000)')],
   ['timers.js', 'timer restore: done at 0 or less', (s) => s.replace('if (r <= 0) remaining = 0', 'if (r < -5) remaining = 0')],
+  ['timers.js', 'timer display rounds up', (s) => s.replace('Math.max(0, Math.ceil((t.endAt - now) / 1000))', 'Math.max(0, Math.floor((t.endAt - now) / 1000))')],
+  ['cities.js', 'a trip counts from its first day', (s) => s.replace('date >= x.from', 'date > x.from')],
   ['focus.js', 'minutes = round(seconds / 60)', (s) => s.replaceAll('Math.round(worked / 60)', 'Math.floor(worked / 60)')],
 ];
 let bad = 0;

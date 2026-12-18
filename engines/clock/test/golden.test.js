@@ -154,3 +154,12 @@ test('three deliberate breaks would be caught (the goldens bite)', () => {
   // the proof run is in README (break-proof.test.js flips the real functions); here: the golden inputs reach every branch
   assert.ok(counts.nextAlarm > 0 || skip);
 });
+
+// edges of the timer display and of the travel automation: a part of a second left still shows as a whole second, and a trip counts on its first and last day
+test('timer left rounds up and a trip counts from its first day to its last', () => {
+  const now = 1.8e12, run = { run: true, endAt: now + 1500, left: 0 };
+  assert.equal(TM.left(run, now), 2); assert.equal(TM.left({ ...run, endAt: now + 1 }, now), 1); assert.equal(TM.left({ ...run, endAt: now + 1000 }, now), 1); assert.equal(TM.left({ ...run, endAt: now }, now), 0); assert.equal(TM.left({ ...run, endAt: now - 500 }, now), 0);
+  const trips = [{ tz: 'Asia/Tokyo', from: '2026-12-10', to: '2026-12-14', label: 'Tokyo' }];
+  assert.ok(CT.tripZone(trips, '2026-12-10', 'UTC'), 'first day'); assert.ok(CT.tripZone(trips, '2026-12-14', 'UTC'), 'last day');
+  assert.equal(CT.tripZone(trips, '2026-12-09', 'UTC'), null); assert.equal(CT.tripZone(trips, '2026-12-15', 'UTC'), null); assert.equal(CT.tripZone(trips, '2026-12-12', 'Asia/Tokyo'), null);
+});

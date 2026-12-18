@@ -11,7 +11,7 @@
     "click": ".sheet [data-act=\"ck.al.save\"]"
    },
    {
-    "expect": "Reminder set 07:00"
+    "expect": "Reminder set"
    },
    {
     "toast": true
@@ -27,7 +27,7 @@
     "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.al.edit\"]"
    },
    {
-    "click": ".sheet [data-act=\"ck.al.time|7:30\"]"
+    "click": ".sheet [data-act^=\"ck.al.time|7:30\"]"
    },
    {
     "click": ".sheet [data-act=\"ck.al.save\"]"

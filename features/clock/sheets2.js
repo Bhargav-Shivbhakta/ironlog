@@ -19,7 +19,7 @@ export function settings(v, D) {
     `<p class="wsec">Time</p>${sw(A('set.h24'), v.use24, '24-hour clock')}` +
     `<p class="wsec">Focus</p>${seg('Rounds', [2, 3, 4, 6].map((m) => [m, m + ' rounds']), v.prefsFocus.rounds, A('set.rounds'))}` +
     `<p class="wsec">Sound while you focus</p>${seg('Focus sound', [['', 'Off'], ['rain', 'Rain'], ['brown', 'Brown'], ['pink', 'Pink'], ['fan', 'Fan']], v.prefsFocus.ambient || '', A('set.amb'))}` +
-    `<p class="wsec">Automations</p><ul class="wlist">${au.rules.map((r) => `<li class="rowstack"><span class="t"><span class="rh"><b class="ell">${esc(r.title)}</b>${ibtn(A('auto.info', r.id), 'info', 'About ' + r.title)}</span>${D.info === r.id ? `<small>${esc(r.about)}</small>` : ''}${seg(r.title, (r.modes || ['do', 'ask', 'off']).map((m) => [m, MODE_LABEL[m]]), au.modes[r.id], A('auto.mode', r.id), 'seg--block')}</span></li>`).join('')}</ul>` +
+    `<p class="wsec">Automations</p><ul class="wlist">${au.rules.map((r) => `<li class="rowstack"><span class="t"><span class="rh"><b class="ttl">${esc(r.title)}</b>${ibtn(A('auto.info', r.id), 'info', 'About ' + r.title)}</span>${D.info === r.id ? `<small>${esc(r.about)}</small>` : ''}${seg(r.title, (r.modes || ['do', 'ask', 'off']).map((m) => [m, MODE_LABEL[m]]), au.modes[r.id], A('auto.mode', r.id), 'seg--block')}</span></li>`).join('')}</ul>` +
     (au.props.length ? `<p class="wsec">Waiting for you</p>${au.props.map((x) => `<div class="wl"><span class="t"><span class="ell">${esc(x.text)}</span></span>${btn(A('auto.yes', x.id), 'Yes', 'btn--primary')}${ibtn(A('auto.no', x.id), 'x', 'Not now')}</div>`).join('')}` : '') +
     (au.runs.length ? `<p class="wsec">Recent</p>${au.runs.filter((r) => !r.undone).slice(0, 3).map((r) => `<div class="wl"><span class="t"><span class="ell">${esc(r.text)}</span></span>${btn(A('auto.undo', r.id), 'Undo', 'btn--plain')}</div>`).join('')}` : ''),
     f: btn(A('sheet', 'clock'), 'Back', 'btn--neutral') + btn(A('sheet.close'), 'Done', 'btn--primary') };
@@ -47,7 +47,7 @@ export function goal(v) {
 }
 export function history(v) {
   const g = groups(v.history, v.zone, v.use24), t = totals(v.history, FL.total(v.E.C.s.sessions)), icn = { alarm: 'bell', timer: 'timer', focus: 'target', snooze: 'clock', sleep: 'moon' };
-  const tiles = `<div class="tiles3">${[['focusMin', 'focus min'], ['timers', 'timers'], ['alarms', v.H.plural.toLowerCase()]].map(([k, l]) => `<div><b>${t[k]}</b><span>${l}</span></div>`).join('')}</div>`;
+  const tiles = `<div class="tiles3">${[['focusMin', 'focus min', 'focus min'], ['timers', 'timers', 'timer'], ['alarms', v.H.plural.toLowerCase(), v.H.noun.toLowerCase()]].map(([k, l, one]) => `<div><b>${t[k]}</b><span>${t[k] === 1 ? one : l}</span></div>`).join('')}</div>`;
   const row = (h) => `<div class="wl"><span class="lead">${ic(icn[h.type] || 'history')}</span><span class="t"><span class="ell">${esc(h.title)}</span><small class="ell">${esc(h.meta ? h.meta + ' \u00b7 ' + h.time : h.time)}</small></span>${ibtn(A('hist.del', h.at), 'x', 'Remove ' + h.title)}</div>`;
   return { t: 'History', sub: v.history.length + (v.history.length === 1 ? ' thing' : ' things'), b: tiles + (g.length ? g.map((d) => `<p class="wsec">${esc(d.day)}</p><div class="rows">${d.items.map(row).join('')}</div>`).join('') : `<p class="empty-line">${ic('history')}Nothing yet. ${v.H.plural}, timers and focus show here.</p>`),
     f: btn(A('sheet', 'more'), 'Back', 'btn--neutral') + (v.history.length ? btn(A('hist.clear'), 'Clear', 'btn--neutral btn--del', 'trash-2') : '') };
