@@ -1,0 +1,7 @@
+request: bud-node-mxshtngu by builder
+FAIL 89s #1 all node tests
+    not ok 1371 - peek privacy: every *.peek.* key of the device store and localStorage goes at sign-out and account switch; private widgets keep no body text
+    error: 'Skin (private) has no peek'
+PASS 2s #2 functions tests
+PASS 3s #3 release build + budget
+PASS 52s #4 firestore + storage rules (emulator)
