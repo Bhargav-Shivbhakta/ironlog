@@ -2,6 +2,9 @@
 
 Newest first. Each entry gives the decision, why, and where it lives in the code.
 
+## 2026-12-18 CEO: release each app as soon as it passes; Firestore is nam5
+Asked 20:40 PT. Each app goes live for the owners as soon as it passes its fresh verifier; the old Home Hub stays as the fallback until all 13 are in. Firestore database: nam5 (US multi-region); functions run in us-central1.
+
 ## 2026-12-18 CEO: household partners are view-only by default (replaces DATA-MODEL R-9 default)
 Asked 19:00 PT, CEO: "I agree!". Joining a household gives the partner **view** on shareable kinds by default; **edit** is granted per app by the owner (one switch per app in sharing settings), and can be taken back. Money and body data follow the same rule (and body data stays owner-only where the security review says so). Existing two-owner households keep what they have today, migrated as explicit per-app edit grants, so nothing changes for them.
 

@@ -1,7 +1,7 @@
 'use strict';
 // Function groups: memory, time-out, instance caps, and WHICH secrets each group may read (least privilege; docs 08-server §Limits).
 // Create every secret named here before the first deploy (value "off" while a service has no key yet; see README "Switching on").
-// The Firestore database's location is not recorded in HUB_SETUP.md or docs/ (checked 2026-12-17), so us-central1 is the default.
+// Firestore database location: nam5 (US multi-region), confirmed by the CEO 2026-12-17. Functions run in us-central1, the region inside nam5.
 // Functions must sit in the database's region: set this to the real one (Firebase console > Firestore > Data) before the first deploy.
 const REGION = 'us-central1';
 const ENC = ['ENC_KEY_1', 'ENC_KEY_2', 'ENC_CURRENT_KID'];
