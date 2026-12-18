@@ -1,0 +1,18 @@
+$ DEBUG=1 node tools/test/journeys.js
+PASS  J1  workout logged: Training saves, Diet offers training-day protein, accepting raises it, calories stay (losing)  (accept via engine)
+PASS  J2  meal plan: Grocery gets the items minus the pantry, Budget shows the planned cost  (plan+accept via engine)
+PASS  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (link via engine)
+PASS  J4  allergen in a pantry item: the Diet plan swaps the recipe  (tag via engine)
+  [diet] Diet | Today | 2,161 | kcal left | Protein | 0 / 112 g | Habits | Add one | Breakfast · 8:00 AM | 437 kcal · 2 choices | Ate it | Skip | Lunch · 12:30 PM | 640 kcal | Ate it | Skip | Something else
+  [schedule] Schedule | 3 blocks missed | Move them to the next free times? | See | Today | Tomorrow | Week | Lunch with Sam | Time passed, not ticked | 12:30 | Gym, push day | Now · 50 min left | 17:30 | Laundry | chores | 18:00 | Tidy up | 18:45 | Dinner | 19:30 | Take out recycling | chores | 20:00 | 0 tasks · 0 chores left | 1 h 15 min free · 0 min focus
+  [todo] To-Do | Today | Upcoming | Week | More | All done for today | 0 done today | 1 open in all
+  [chores] Chores | 1 late · 2 due today · 2 done | I have | 15 min | 30 min | 1 h | 2 h | Clean the fridge | Kitchen · 15 min · 2 days late | Laundry | Utility · 20 min · by 6:00 PM | Vacuum the living room | Living room · 25 min | Take out recycling | Hall · 5 min · by 8:00 PM | S | 2 done today · Sam: Water the plants · 1 moved
+FAIL  J5  shopping trip: Finish trip in Grocery closes the To-Do trip task and asks to log the spend  (no control [data-act="g.finish"])
+PASS  J6  pantry runs low: Grocery lists it and To-Do gets a Restock task
+PASS  J7  bill due: a Pay task appears in To-Do (Upcoming); ticking it asks, then Budget marks it paid; Undo reverses  (tick+accept via engine)
+PASS  J8  workout done: the Gym block in Schedule is ticked automatically, in one chain with an Undo
+PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+PASS  J10  apps closed: rules run with the Today page only; master off stops them; one Undo per chain
+1 journey(s) FAILED
+
+
