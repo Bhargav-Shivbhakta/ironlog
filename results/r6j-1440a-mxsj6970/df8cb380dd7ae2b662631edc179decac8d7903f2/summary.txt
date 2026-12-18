@@ -1,0 +1,3 @@
+request: r6j-1440a-mxsj6970 by builder
+FAIL 602s #1 python3 -c "import json;j=json.load(open('tools/test/jobs/schedule-l.json'));h=len(j)//2;json.dump(j[:h] if 'a'=='a' else j[h:],open('/tmp/j.json','w'))" && node tools/test/training-taps.js /tmp/j.json --page 'features/schedule/dev.html?widgets=schedule:L' --widths 1440
+    FAIL precision 1440 | daily  0 taps | L: 15 Morning review: Yes (one tap) | locator.click: Timeout 3000ms exceeded.
