@@ -77,7 +77,7 @@ test('Pledge: a message to a supporter goes through notifyMember (three fixed ty
   assert.deepEqual(sent, [['notifyMember', { toUid: 'sam', type: 'pledge.cheer', pledgeId: 'p1', name: 'Alex' }]]);
   await p.send('sam', { type: 'made.up', pledgeId: 'p1' }); assert.equal(sent.length, 1, 'only the three known types');
   await p.send(h.me(), { type: 'pledge.nudge', pledgeId: 'p1' }); assert.equal(sent.length, 1, 'to me: no server call'); assert.ok((await h.notify()).pending().some((x) => x.app === 'pledge'));
-  const real = serverCall(async () => ({})); await assert.rejects(real('notifyMember', {}), { code: 'unavailable' }); assert.ok(MISSING.includes('notifyMember'));
+  const real = serverCall(async (n, p) => ({ n, p })); assert.deepEqual(await real('notifyMember', { toUid: 'sam' }), { n: 'notifyMember', p: { toUid: 'sam' } }); assert.ok(!MISSING.includes('notifyMember'), 'the server has it now');
   const h2 = await makeHousehold({ seed: false, hub: { call: real } }); await h2.ports.pledge.send('sam', { type: 'pledge.nudge', pledgeId: 'p' }); h2.stop();
   assert.match(src('functions/README.md'), /`notifyMember`[\s\S]*toUid[\s\S]*pledge\.cheer/, 'the contract is written for the server builder'); assert.match(src('functions/README.md'), /sharePaused/);
   h.stop();
