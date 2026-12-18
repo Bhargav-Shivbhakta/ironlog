@@ -1,0 +1,4 @@
+request: rel-ui-mxsjx7sa by builder
+PASS 16s #1 node tools/release/hub-link-check.js
+PASS 33s #2 node tools/test/ui-check.js 'app/index.html' --widths 390,1440
+PASS 1s #3 node --test app/config.test.js app/sw.test.js doors/backends.test.js test/migration/release-migrate.test.js tools/release/release-tools.test.js tools/release/owner-setup.test.js tools/release/legacy-paths.test.js

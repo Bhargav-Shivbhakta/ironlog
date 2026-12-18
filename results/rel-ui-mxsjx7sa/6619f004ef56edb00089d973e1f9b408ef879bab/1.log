@@ -1,0 +1,30 @@
+$ node tools/release/hub-link-check.js
+PASS 390: nothing drawn while no app is released
+PASS 390: no JS errors ()
+PASS 390: every old control still there (361 -> 361)
+PASS 390: one entry per released app, in list order
+PASS 390: entries open the new door pages
+PASS 390: tap targets >= 44 px (44,44)
+PASS 390: text >= 13 px and not clipped
+PASS 390: text contrast >= 4.5:1 (16.2,16.2)
+PASS 390: icon in the app colour >= 3:1 on its surface (6.1,5.4)
+PASS 390: no sideways scroll
+PASS 390: hidden when signed out
+PASS 390: hidden before a profile is picked
+PASS 1440: nothing drawn while no app is released
+PASS 1440: no JS errors ()
+PASS 1440: every old control still there (353 -> 353)
+PASS 1440: one entry per released app, in list order
+PASS 1440: entries open the new door pages
+PASS 1440: tap targets >= 44 px (44,44)
+PASS 1440: text >= 13 px and not clipped
+PASS 1440: text contrast >= 4.5:1 (13.9,13.9)
+PASS 1440: icon in the app colour >= 3:1 on its surface (6.5,6.5)
+PASS 1440: no sideways scroll
+PASS 1440: hidden when signed out
+PASS 1440: hidden before a profile is picked
+
+ALL PASS 
+shots: /home/runner/work/ironlog/ironlog/out/shots
+
+
