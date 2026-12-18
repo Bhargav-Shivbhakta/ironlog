@@ -16,9 +16,23 @@
         g.onsuccess = function () {
           try {
             var o = g.result ? JSON.parse(g.result) : null; db.close();
-            var own = null; try { own = localStorage.getItem('hub.owner'); } catch (e) {}
+            var own = null, mode = null; try { own = localStorage.getItem('hub.owner'); mode = localStorage.getItem('hub.auth'); } catch (e) {}
             if (!o || o.v !== v || (o.u || null) !== (own || null) || !o.html || !root || root.firstChild || window.__today) return;       // another account's screen is never shown
-            root.innerHTML = o.html; root.setAttribute('data-snapshot', '1'); window.__snap = Math.round(performance.now());
+            var paint = function () { if (root.firstChild || window.__today) return; root.innerHTML = o.html; root.setAttribute('data-snapshot', '1'); window.__snap = Math.round(performance.now()); };
+            if (mode !== 'firebase') return paint();
+            // Signed-in pages (review M4): `hub.owner` can outlive the session (expired, signed out on another device). Paint only while Firebase still keeps
+            // a saved sign-in for that same account on this device (its own store, firebaseLocalStorageDb); no saved sign-in, or another one, paints nothing.
+            var fo = indexedDB.open('firebaseLocalStorageDb');
+            fo.onupgradeneeded = function () { fo.transaction.abort(); };
+            fo.onsuccess = function () {
+              try {
+                var fdb = fo.result; if (!fdb.objectStoreNames.contains('firebaseLocalStorage')) return fdb.close();
+                var all = fdb.transaction('firebaseLocalStorage', 'readonly').objectStore('firebaseLocalStorage').getAll();
+                all.onsuccess = function () {
+                  try { fdb.close(); var hit = (all.result || []).some(function (r) { return r && /^firebase:authUser:/.test(r.fbase_key || '') && r.value && r.value.uid === own; }); if (hit && own) paint(); } catch (e) {}
+                };
+              } catch (e) {}
+            };
           } catch (e) {}
         };
       } catch (e) {}

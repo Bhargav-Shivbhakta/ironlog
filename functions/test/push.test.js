@@ -22,6 +22,17 @@ test('reminders: writing a pending reminder queues one task named from uid+id+fi
   assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after: { ...after, state: 'cancelled' } })).outcome, 'none'); assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after: null })).outcome, 'none');
   ctx.tasks.enqueue = async () => { const e = new Error('ALREADY_EXISTS'); e.code = 6; throw e; }; assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after })).outcome, 'duplicate');
 });
+test('reminders (review M2): a repeating reminder needs the Day bundle; a new pending reminder past the cap is not queued; moving one already pending is not counted again', async () => {
+  const rep = { repeat: { freq: 'daily', interval: 1 } };
+  let { ctx } = mk({ reminder: rep }); let after = ctx._.db.read('users/u1/reminders/r1');
+  assert.deepEqual(await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after }), { outcome: 'refused', reason: 'plan' }); assert.equal(ctx._.enq.length, 0, 'no entitlement record = free');
+  ctx._.db.seed('entitlements/u1', { effective: { b: 0, d: Math.floor(ctx.now() / 1000) - 60, h: 0 } }); assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after })).outcome, 'refused', 'lapsed Day');
+  ctx._.db.seed('entitlements/u1', { effective: { b: 0, d: Math.floor(ctx.now() / 1000) + 86400, h: 0 } }); assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after })).outcome, 'queued');
+  ({ ctx } = mk()); after = ctx._.db.read('users/u1/reminders/r1'); assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after })).outcome, 'queued', 'a one-off reminder is free');
+  for (let i = 0; i < R.MAX_PENDING; i++) ctx._.db.seed(`users/u1/reminders/x${i}`, { owner: 'u1', state: 'pending', fireAt: ctx.now() + H });
+  assert.deepEqual(await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after }), { outcome: 'refused', reason: 'limit' });
+  assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after: { ...after, fireAt: after.fireAt + H }, before: after })).outcome, 'queued', 'already pending: a move is not a new reminder');
+});
 test('reminders: more than 30 days ahead gets a wake-up task at 29 days that re-queues it', async () => {
   const { ctx } = mk({ reminder: { fireAt: Date.UTC(2026, 11, 17, 12) + 40 * D } }); const after = ctx._.db.read('users/u1/reminders/r1');
   assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after })).outcome, 'wake-queued'); assert.equal(ctx._.enq[0].atMs, ctx.now() + 29 * D); assert.equal(ctx._.enq[0].data.wake, true);

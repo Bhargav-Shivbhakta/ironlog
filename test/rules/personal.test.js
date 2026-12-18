@@ -99,7 +99,7 @@ test('never-shareable kinds stay closed (device and sign-in settings, keys, push
   await assertFails(as('A').doc('users/A/shares/private').set(stamp('A', { owner: 'A', level: 'edit' })));
   await assertFails(as('B').doc('users/A/settings/appearance').get());
   await assertFails(as('B').doc('users/A/private/aiKey').get());
-  await assertSucceeds(as('A').doc('users/A/pushSubscriptions/s1').set(stamp('A', { owner: 'A', door: 'diet' })));
+  await assertFails(as('A').doc('users/A/pushSubscriptions/s1').set(stamp('A', { owner: 'A', door: 'diet' })));   // registerPush only (review M2)
   await assertFails(as('B').doc('users/A/pushSubscriptions/s1').get());
   await assertFails(partnerWrite('B', 'A', 'taskTemplates', 'tt1', 'create', {}));
 });

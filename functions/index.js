@@ -39,7 +39,7 @@ const receipts = lazy('./adapters/receipts'); const reg = lazy('./push/register'
 const exp = lazy('./data-rights/export'); const del = lazy('./data-rights/deletion'); const safety = lazy('./data-rights/safety'); const purgeMod = lazy('./data-rights/purge');
 const registry = lazy('./runtime/registry');
 const files = lazy('./adapters/files'); const voice = lazy('./adapters/voice'); const helper = lazy('./chores/helper'); const skinShare = lazy('./skin/share'); const dietStatus = lazy('./diet/status');
-const hh = lazy('./sharing/household'); const circles = lazy('./sharing/circles'); const daily = lazy('./push/daily');
+const hh = lazy('./sharing/household'); const circles = lazy('./sharing/circles'); const daily = lazy('./push/daily'); const notify = lazy('./push/notify');
 
 // -- AI ------------------------------------------------------------------------------------------------------------------------
 exports.aiRun = call('ai', 'aiRun', (c, r) => ai.run(c, r));
@@ -64,7 +64,8 @@ exports.entitlementSweep = onSchedule({ ...opts('billing'), schedule: 'every day
 exports.registerPush = call('push', 'registerPush', (c, r) => reg.register(c, r));
 exports.unregisterPush = call('push', 'unregisterPush', (c, r) => reg.unregister(c, r));
 exports.onReminderWrite = onDocumentWritten({ ...opts('push'), document: 'users/{uid}/reminders/{id}' }, async (e) => {
-  const after = e.data && e.data.after && e.data.after.exists ? e.data.after.data() : null; await rem.onReminderWritten(bound('push')(), { uid: e.params.uid, id: e.params.id, after }); });
+  const after = e.data && e.data.after && e.data.after.exists ? e.data.after.data() : null; const before = e.data && e.data.before && e.data.before.exists ? e.data.before.data() : null;
+  await rem.onReminderWritten(bound('push')(), { uid: e.params.uid, id: e.params.id, after, before }); });
 exports.onInboxCreate = onDocumentCreated({ ...opts('push'), document: 'users/{uid}/inbox/{id}' }, async (e) => { await rem.onInboxCreated(bound('push')(), { uid: e.params.uid, id: e.params.id, data: e.data.data() }); });
 const SHARDS = 8;   // queues reminders00..reminders07; REMINDER_SHARDS (secret) may use fewer
 for (let i = 0; i < SHARDS; i++) exports[`reminders${String(i).padStart(2, '0')}`] = onTaskDispatched({ ...opts('push'), retryConfig: { maxAttempts: 3, minBackoffSeconds: 30 }, rateLimits: { maxConcurrentDispatches: 20 } }, async (req) => { await rem.sendReminder(bound('push')(), req.data); });
@@ -99,7 +100,7 @@ exports.dietStatus = call('ai', 'dietStatus', (c, r) => dietStatus.dietStatus(c,
 exports.weatherForecast = call('lookups', 'weatherForecast', (c, r) => weather.forecast(c, r));
 
 // -- sharing: household, circles, grants -----------------------------------------------------------------------------------------
-for (const n of ['createHousehold', 'createInvite', 'joinHousehold', 'leaveHousehold', 'removeMember', 'addPerson', 'renamePerson', 'removePerson']) exports[n] = call('core', n, (c, r) => hh[n](c, r));
+for (const n of ['createHousehold', 'createInvite', 'joinHousehold', 'leaveHousehold', 'removeMember', 'addPerson', 'renamePerson', 'removePerson', 'setPartnerEdit']) exports[n] = call('core', n, (c, r) => hh[n](c, r));
 for (const n of ['createCircle', 'createCircleInvite', 'previewCircleInvite', 'acceptCircleInvite', 'changeCircleRole', 'leaveCircle', 'removeCircleMember', 'closeCircle', 'transferCircle', 'claimCircle', 'myCircles']) exports[n] = call('core', n, (c, r) => circles[n](c, r));
 exports.onUserCreated = v1.region(REGION).runWith({ memory: '256MB', timeoutSeconds: 30 }).auth.user().onCreate(async (user) => { await hh.onUserCreated(bound('core')(), { uid: user.uid, displayName: user.displayName }); });
 exports.dailyPlan = onTaskDispatched({ ...opts('push'), retryConfig: { maxAttempts: 3, minBackoffSeconds: 60 }, rateLimits: { maxConcurrentDispatches: 20 } }, async (req) => { await daily.dailyPlan(bound('push')(), req.data); });
@@ -123,7 +124,14 @@ exports.adapterSelfTest = call('admin', 'adapterSelfTest', async (c, r) => {
   return registry.selfTest(c, String((r.data || {}).adapter || ''));
 });
 
+// One-off R-9 migration (CEO 2026-12-18): admin token only; dryRun unless {apply:true}. See sharing/migrate-r9.js.
+exports.migrateR9 = call('admin', 'migrateR9', async (c, r) => {
+  if (!(r.auth && r.auth.token && r.auth.token.admin === true) || !(r.app && r.app.appId)) fail('entitlement.required');
+  return require('./sharing/migrate-r9').migrate(c, { apply: (r.data || {}).apply === true });
+});
+
 // -- files, voice, chores helper, skin link ----------------------------------------------------------------------------------------
+exports.notifyMember = call('push', 'notifyMember', (c, r) => notify.notifyMember(c, r));
 exports.storagePut = call('files', 'storagePut', (c, r) => files.upload(c, r));
 exports.storageGet = call('files', 'storageGet', (c, r) => files.url(c, r));
 exports.storageDrop = call('files', 'storageDrop', (c, r) => files.drop(c, r));

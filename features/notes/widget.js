@@ -4,6 +4,9 @@ import { NW, toolsFor, metaFor } from './views.js';
 import { fit } from './fit.js';
 import { PEEK_KEY } from './peek.js';
 
+// let the browser paint and answer taps between the steps of a redraw (no one task runs long)
+const chan = typeof MessageChannel !== 'undefined' ? new MessageChannel() : null;
+export const pause = () => (chan && !globalThis.__nopause ? new Promise((r) => { chan.port1.onmessage = () => r(); chan.port2.postMessage(0); }) : Promise.resolve());
 export function installNotes(deps) {
   const { engine, registry, today, onOpen = () => {}, saveFile = saveDownload } = deps;
   const UI = { cur: null }, ctx = { deps, engine, UI, saveFile, onOpen };
@@ -25,13 +28,13 @@ export function installNotes(deps) {
   const refresh = (o = {}) => { if (running) { dirty = { sheet: (dirty ? dirty.sheet : false) || o.sheet !== false }; return running; }
     running = (async () => { try { await once(o); while (dirty) { const d = dirty; dirty = null; await once(d.sheet ? {} : { sheet: false }); } } finally { running = null; } })(); return running; };
   async function once(o) {
-    await ensure(); const v = await build(); V = v;
+    await ensure(); const v = await build(); V = v; await pause();
     for (const el of document.querySelectorAll('.widget[data-type="notes"]')) {
       if (el.dataset.state === 'loading') continue; const body = el.querySelector('.widget-body'), size = el.dataset.size;
       const html = NW[size](v); if (body && !(body.contains(document.activeElement) && document.activeElement.matches('input,textarea') && document.activeElement.value)) body.innerHTML = html;
       const c = el.querySelector('.widget-head .cnt'); if (c) c.textContent = metaFor(v); remember(size, { body: html, tools: toolsFor(size), meta: metaFor(v) });
     }
-    fit(); if (o.sheet !== false && L) L.redrawSheet(v);
+    await pause(); fit(); if (o.sheet !== false && L) { await pause(); L.redrawSheet(v); }
   }
   ctx.refresh = refresh; ctx.softRefresh = () => refresh({ sheet: false });
   document.addEventListener('click', (e) => { const t = e.target.closest('[data-act^="nt."]'); if (!t) return; e.stopPropagation(); if (t.tagName === 'A') e.preventDefault(); live().then((l) => l.click(t, e)); }, true);

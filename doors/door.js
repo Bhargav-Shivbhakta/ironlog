@@ -36,7 +36,21 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const hubMod = import('../features/integration/hub-core.js');       // starts loading now, in parallel; the first paint does not wait for it
   const bus = createBus({ strict: false }), time = createTime({ bus }); time.start();
   const bk = await createBackends({ win, bus }), identity = createIdentity({ ...bk.identityParts, bus }); bk.plug(identity); await identity.ready;
-  if (bk.mode === 'firebase' && !identity.me()) { await (await import('./signin.js')).signInScreen({ root: win.document.getElementById('app-root'), identity }); for (let i = 0; i < 100 && !identity.me(); i++) await new Promise((r) => setTimeout(r, 100)); }
+  // The kept screen and every peek belong to one account (review M4). This runs BEFORE the sign-in screen and before the first live paint: when nobody is
+  // signed in (signed out, session expired, signed out everywhere) or someone else is, the painted snapshot is taken off the screen and the device copies are deleted.
+  const OWNER = 'hub.owner', ls = (() => { try { return win.localStorage; } catch { return null; } })(), ownerNow = () => (ls && ls.getItem(OWNER)) || null;
+  const setOwner = (uid) => { if (ls) { try { uid ? ls.setItem(OWNER, uid) : ls.removeItem(OWNER); } catch {} } };
+  if (ls) { try { ls.setItem('hub.auth', bk.mode); } catch {} }            // doors/snap.js: in firebase mode it also needs the saved sign-in to name the owner
+  let writer = null; const rootEl = win.document.getElementById('app-root');
+  const switched = (uid) => {
+    if ((uid || null) === ownerNow()) return;
+    if (writer) writer.flush();
+    if (rootEl && rootEl.dataset.snapshot) { rootEl.replaceChildren(); rootEl.removeAttribute('data-snapshot'); }
+    clearSnapshots(kv).catch(() => {}); clearPeeks(kv, ls).catch(() => {}); setOwner(uid);
+  };
+  const uidNow = () => (identity.me() ? identity.me().uid : null);
+  switched(uidNow());
+  if (bk.mode === 'firebase' && !identity.me()) { await (await import('./signin.js')).signInScreen({ root: win.document.getElementById('app-root'), identity }); for (let i = 0; i < 100 && !identity.me(); i++) await new Promise((r) => setTimeout(r, 100)); switched(uidNow()); }
   await yieldToMain();               // let the page paint and take a tap between the setup steps (no long task)
   const store = createTodayStore(kv);
   await seedLayout(store, win);          // development only: ?widgets=training:L puts that widget first, at that size
@@ -65,13 +79,10 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   // keep the first screen for the next visit: saved after the page has been quiet (and every widget in view has its body), and when the page is hidden
   const root = win.document.getElementById('app-root'), version = win.__snapV || 'dev';
   const loadingInView = () => [...root.querySelectorAll('.widget[data-state="loading"]')].some((w) => { const r = w.getBoundingClientRect(); return r.bottom > 0 && r.top < win.innerHeight && r.right > 0 && r.left < win.innerWidth; });
-  const writer = snapshotWriter({ win, save: async () => { if (loadingInView()) return writer.touch(); await saveSnapshot({ kv, root, door: door.id, width: win.innerWidth, look: html.dataset.look, version, owner: ownerNow() }); } });
+  writer = snapshotWriter({ win, save: async () => { if (loadingInView()) return writer.touch(); await saveSnapshot({ kv, root, door: door.id, width: win.innerWidth, look: html.dataset.look, version, owner: ownerNow() }); } });
   new win.MutationObserver(() => { if (!root.dataset.snapshot) writer.touch(); }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state'] }); writer.touch();
-  // the kept screen belongs to one account: signing out, or a different account signing in on this device, deletes it (doors/snap.js also checks the owner before painting)
-  const OWNER = 'hub.owner', ls = (() => { try { return win.localStorage; } catch { return null; } })(), ownerNow = () => (ls && ls.getItem(OWNER)) || null;
-  const setOwner = (uid) => { if (ls) { try { uid ? ls.setItem(OWNER, uid) : ls.removeItem(OWNER); } catch {} } };
-  const switched = (uid) => { if ((uid || null) !== ownerNow()) { writer.flush(); clearSnapshots(kv).catch(() => {}); clearPeeks(kv, ls).catch(() => {}); setOwner(uid); } };
-  switched(identity.me() ? identity.me().uid : null);
+  // the kept screen belongs to one account: signing out, or a different account signing in on this device, deletes it (checked above before the first paint too; doors/snap.js checks the owner before painting)
+  switched(uidNow());
   bus.on('session.changed', (env) => { const uid = env && env.data && env.data.uid; switched(uid || null); if (!uid) writer.stop(); });
   time.onDayChange(() => { check(); app.render(); });
   for (const t of ['profile.changed', 'household.changed']) bus.on(t, () => app.render());
