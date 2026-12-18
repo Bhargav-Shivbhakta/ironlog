@@ -1,0 +1,34 @@
+$ node tools/test/peek-compare.js training --widths 1440
+PASS  training S 1440px precision light
+PASS  training S 1440px precision dark
+PASS  training S 1440px almanac light
+PASS  training S 1440px almanac dark
+PASS  training S 1440px daylight light
+PASS  training S 1440px daylight dark
+PASS  training M 1440px precision light
+PASS  training M 1440px precision dark
+PASS  training M 1440px almanac light
+PASS  training M 1440px almanac dark
+PASS  training M 1440px daylight light
+PASS  training M 1440px daylight dark
+FAIL  training L 1440px precision light  pixels {"px":3394,"box":[15,162,66,283]}
+FAIL  training L 1440px precision dark  pixels {"px":3400,"box":[15,162,66,283]}
+FAIL  training L 1440px almanac light  pixels {"px":3399,"box":[17,164,68,285]}
+FAIL  training L 1440px almanac dark  pixels {"px":3400,"box":[16,163,67,284]}
+FAIL  training L 1440px daylight light  pixels {"px":2266,"box":[16,167,67,238]}
+FAIL  training L 1440px daylight dark  pixels {"px":2268,"box":[16,167,67,238]}
+FAIL  training W 1440px precision light  pixels {"px":12845,"box":[15,170,410,352]}
+FAIL  training W 1440px precision dark  pixels {"px":12783,"box":[15,170,410,352]}
+FAIL  training W 1440px almanac light  pixels {"px":14185,"box":[17,172,410,354]}
+FAIL  training W 1440px almanac dark  pixels {"px":14093,"box":[16,171,410,353]}
+FAIL  training W 1440px daylight light  pixels {"px":10062,"box":[16,175,410,307]}
+FAIL  training W 1440px daylight dark  pixels {"px":10025,"box":[16,175,410,307]}
+FAIL  training T 1440px precision light  pixels {"px":11200,"box":[7,375,352,783]}
+FAIL  training T 1440px precision dark  pixels {"px":11176,"box":[7,375,352,783]}
+FAIL  training T 1440px almanac light  pixels {"px":14314,"box":[9,377,350,832]}
+FAIL  training T 1440px almanac dark  pixels {"px":14562,"box":[8,376,351,832]}
+FAIL  training T 1440px daylight light  pixels {"px":4530,"box":[16,380,67,545]}
+FAIL  training T 1440px daylight dark  pixels {"px":4538,"box":[16,380,67,545]}
+12 of 30 pass
+
+

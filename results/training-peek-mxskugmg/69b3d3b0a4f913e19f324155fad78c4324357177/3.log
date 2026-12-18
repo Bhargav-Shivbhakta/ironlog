@@ -1,0 +1,24 @@
+$ node tools/release/build.js
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| App | Widgets | View KB | Engine KB | CSS KB | Total KB | Over by |
+|---|---|--:|--:|--:|--:|--:|
+| training (peek) | training | 14.4 | 0.0 | 1.7 | 16.1 | 8.1 |
+| chores (peek) | chores | 6.1 | 0.0 | 2.8 | 8.9 | 0.9 |
+| water (peek) | water | 7.0 | 0.0 | 1.9 | 8.9 | 0.9 |
+| diet (peek) | diet | 7.4 | 0.0 | 1.1 | 8.5 | 0.5 |
+| skin (peek) | skin | 7.3 | 0.0 | 1.2 | 8.5 | 0.5 |
+| grocery (peek) | grocery, cook | 0.7 | 0.0 | 4.7 | 5.4 | - |
+| todo (peek) | todo, upnext | 1.2 | 0.0 | 3.7 | 4.9 | - |
+| schedule (peek) | schedule | 0.4 | 0.0 | 4.2 | 4.6 | - |
+| calendar (peek) | calendar | 0.4 | 0.0 | 4.0 | 4.5 | - |
+| notes (peek) | notes | 0.8 | 0.0 | 2.9 | 3.6 | - |
+| pledge (peek) | pledge | 0.4 | 0.0 | 3.0 | 3.3 | - |
+| budget (peek) | budget | 0.5 | 0.0 | 2.7 | 3.2 | - |
+5 of 12 apps are over the budget; 1 are over their recorded debt (the build fails for those).
+  FAIL water: 8.9 KB (heaviest modules: features/water/views-core.js (5.1 KB min); features/water/peek.js (1.6 KB min); engines/water/read.js (1.4 KB min); features/water/html.js (1.4 KB min); engines/water/totals.js (1.0 KB min); engines/water/config.js (0.8 KB min))
+dist: 434 files, 5442 KB raw / 2000 KB gzip; version rb623fed7
+shell (a door's JS 21 files + kit CSS + Today CSS + icons; Today's code, 1 files, loads on the Today door): 312 KB raw / 84 KB gzip, 25 files + the page
+
+Build failed: a widget is over its first-paint budget (see the list above). Fix it, or record the debt with --write-budget (debts only go down).
+
+

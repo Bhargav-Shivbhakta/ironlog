@@ -1,0 +1,72 @@
+request: training-peek-mxskugmg by builder
+FAIL 77s #1 all node tests
+    not ok 223 - tools/release/build.test.js
+    error: 'test failed'
+PASS 1s #2 functions tests
+FAIL 2s #3 release build + budget
+    FAIL water: 8.9 KB (heaviest modules: features/water/views-core.js (5.1 KB min); features/water/peek.js (1.6 KB min); engines/water/read.js (1.4 KB min); features/water/html.js (1.4 KB min); engines/water/totals.js (1.0 KB min); engines/water/config.js (0.8 KB min))
+FAIL 110s #4 node tools/test/peek-compare.js training --widths 390
+    FAIL  training M 390px precision light  pixels {"px":175,"box":[211,24,349,181]}
+    FAIL  training M 390px precision dark  pixels {"px":174,"box":[211,24,349,181]}
+    FAIL  training M 390px almanac light  pixels {"px":163,"box":[143,26,357,184]}
+    FAIL  training L 390px precision light  pixels {"px":3773,"box":[15,24,349,406]}
+    FAIL  training L 390px precision dark  pixels {"px":3779,"box":[15,24,349,406]}
+    FAIL  training L 390px almanac light  pixels {"px":3817,"box":[17,25,357,414]}
+    FAIL  training L 390px almanac dark  pixels {"px":3428,"box":[16,162,224,415]}
+    FAIL  training L 390px daylight light  pixels {"px":2268,"box":[16,0,337,391]}
+    FAIL  training L 390px daylight dark  pixels {"px":2269,"box":[16,166,225,367]}
+    FAIL  training W 390px precision light  pixels {"px":3773,"box":[15,24,349,406]}
+    FAIL  training W 390px precision dark  pixels {"px":3779,"box":[15,24,349,406]}
+    FAIL  training W 390px almanac light  pixels {"px":3817,"box":[17,25,357,414]}
+    FAIL  training W 390px almanac dark  pixels {"px":3428,"box":[16,162,224,415]}
+    FAIL  training W 390px daylight light  pixels {"px":2271,"box":[16,0,361,391]}
+    FAIL  training W 390px daylight dark  pixels {"px":2269,"box":[16,166,225,367]}
+    FAIL  training T 390px precision light  pixels {"px":3773,"box":[15,24,349,406]}
+    FAIL  training T 390px precision dark  pixels {"px":3779,"box":[15,24,349,406]}
+    FAIL  training T 390px almanac light  pixels {"px":3817,"box":[17,25,357,414]}
+    FAIL  training T 390px almanac dark  pixels {"px":3428,"box":[16,162,224,415]}
+    FAIL  training T 390px daylight light  pixels {"px":2267,"box":[16,166,337,391]}
+    FAIL  training T 390px daylight dark  pixels {"px":2269,"box":[16,166,225,367]}
+FAIL 153s #5 node tools/test/peek-compare.js training --widths 1440
+    FAIL  training L 1440px precision light  pixels {"px":3394,"box":[15,162,66,283]}
+    FAIL  training L 1440px precision dark  pixels {"px":3400,"box":[15,162,66,283]}
+    FAIL  training L 1440px almanac light  pixels {"px":3399,"box":[17,164,68,285]}
+    FAIL  training L 1440px almanac dark  pixels {"px":3400,"box":[16,163,67,284]}
+    FAIL  training L 1440px daylight light  pixels {"px":2266,"box":[16,167,67,238]}
+    FAIL  training L 1440px daylight dark  pixels {"px":2268,"box":[16,167,67,238]}
+    FAIL  training W 1440px precision light  pixels {"px":12845,"box":[15,170,410,352]}
+    FAIL  training W 1440px precision dark  pixels {"px":12783,"box":[15,170,410,352]}
+    FAIL  training W 1440px almanac light  pixels {"px":14185,"box":[17,172,410,354]}
+    FAIL  training W 1440px almanac dark  pixels {"px":14093,"box":[16,171,410,353]}
+    FAIL  training W 1440px daylight light  pixels {"px":10062,"box":[16,175,410,307]}
+    FAIL  training W 1440px daylight dark  pixels {"px":10025,"box":[16,175,410,307]}
+    FAIL  training T 1440px precision light  pixels {"px":11200,"box":[7,375,352,783]}
+    FAIL  training T 1440px precision dark  pixels {"px":11176,"box":[7,375,352,783]}
+    FAIL  training T 1440px almanac light  pixels {"px":14314,"box":[9,377,350,832]}
+    FAIL  training T 1440px almanac dark  pixels {"px":14562,"box":[8,376,351,832]}
+    FAIL  training T 1440px daylight light  pixels {"px":4530,"box":[16,380,67,545]}
+    FAIL  training T 1440px daylight dark  pixels {"px":4538,"box":[16,380,67,545]}
+FAIL 25s #6 node tools/test/peek-compare.js training --taps
+    FAIL  training tap 390px  pressed 0 ms, sets logged 0, 0 toast  sets logged 0 times; 0 toasts:
+    FAIL  training tap 390px double  pressed -, sets logged 0, 0 toast  sets logged 0 times; 0 toasts:
+    FAIL  training tap 1440px  pressed 0 ms, sets logged 0, 0 toast  sets logged 0 times; 0 toasts:
+FAIL 666s #7 node tools/test/training-taps.js tools/test/jobs/training-core.json --page 'app/index.html?widgets=training:L' --widths 390,820,1440
+    FAIL precision 390 | daily  2 taps | 13 Save with sets missing: warning, Save anyway, finished sheet | toast covers Close [sheet.close]
+    FAIL precision 390 | weekly 0 taps | 17 Plate calculator | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | 2 See readiness and its reasons | locator.waitFor: Timeout 2500ms exceeded.
+PASS 42s #8 node tools/test/training-taps.js tools/test/jobs/training-m.json --page 'app/index.html?widgets=training:M' --widths 390,1440
+PASS 20s #9 node tools/test/training-taps.js tools/test/jobs/training-s.json --page 'app/index.html?widgets=training:S' --widths 390,1440
+FAIL 34s #10 node tools/test/training-taps.js tools/test/jobs/training-wide.json --page 'app/index.html?widgets=training:W' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | W Wide: readiness line opens the check-in | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | W Wide: list on the left, logger on the right | locator.waitFor: Timeout 2500ms exceeded.
+FAIL 40s #11 node tools/test/training-taps.js tools/test/jobs/training-tall.json --page 'app/index.html?widgets=training:T' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | T Tall: goal rings open the goals | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | T Tall: logger and up-next list on the page | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | T Tall: jump to an exercise in the list | locator.click: Timeout 3000ms exceeded.
+FAIL 40s #12 node tools/test/ui-check.js 'app/index.html?widgets=training:L' --widths 390,820,1440 --larger --no-toast
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2

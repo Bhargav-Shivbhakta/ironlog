@@ -1,0 +1,6 @@
+$ node tools/test/training-taps.js tools/test/jobs/training-wide.json --page 'app/index.html?widgets=training:W' --widths 390,1440
+FAIL precision 390 | daily  0 taps | W Wide: readiness line opens the check-in | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | W Wide: list on the left, logger on the right | locator.waitFor: Timeout 2500ms exceeded.
+training-wide.json: 6 job runs, 4 passed, 2 failed; 3 jobs (3 daily, max 1 taps; 0 weekly, max 0 taps)
+
+

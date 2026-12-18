@@ -1,0 +1,34 @@
+$ node tools/test/peek-compare.js training --widths 390
+PASS  training S 390px precision light
+PASS  training S 390px precision dark
+PASS  training S 390px almanac light
+PASS  training S 390px almanac dark
+PASS  training S 390px daylight light
+PASS  training S 390px daylight dark
+FAIL  training M 390px precision light  pixels {"px":175,"box":[211,24,349,181]}
+FAIL  training M 390px precision dark  pixels {"px":174,"box":[211,24,349,181]}
+FAIL  training M 390px almanac light  pixels {"px":163,"box":[143,26,357,184]}
+PASS  training M 390px almanac dark
+PASS  training M 390px daylight light
+PASS  training M 390px daylight dark
+FAIL  training L 390px precision light  pixels {"px":3773,"box":[15,24,349,406]}
+FAIL  training L 390px precision dark  pixels {"px":3779,"box":[15,24,349,406]}
+FAIL  training L 390px almanac light  pixels {"px":3817,"box":[17,25,357,414]}
+FAIL  training L 390px almanac dark  pixels {"px":3428,"box":[16,162,224,415]}
+FAIL  training L 390px daylight light  pixels {"px":2268,"box":[16,0,337,391]}
+FAIL  training L 390px daylight dark  pixels {"px":2269,"box":[16,166,225,367]}
+FAIL  training W 390px precision light  pixels {"px":3773,"box":[15,24,349,406]}
+FAIL  training W 390px precision dark  pixels {"px":3779,"box":[15,24,349,406]}
+FAIL  training W 390px almanac light  pixels {"px":3817,"box":[17,25,357,414]}
+FAIL  training W 390px almanac dark  pixels {"px":3428,"box":[16,162,224,415]}
+FAIL  training W 390px daylight light  pixels {"px":2271,"box":[16,0,361,391]}
+FAIL  training W 390px daylight dark  pixels {"px":2269,"box":[16,166,225,367]}
+FAIL  training T 390px precision light  pixels {"px":3773,"box":[15,24,349,406]}
+FAIL  training T 390px precision dark  pixels {"px":3779,"box":[15,24,349,406]}
+FAIL  training T 390px almanac light  pixels {"px":3817,"box":[17,25,357,414]}
+FAIL  training T 390px almanac dark  pixels {"px":3428,"box":[16,162,224,415]}
+FAIL  training T 390px daylight light  pixels {"px":2267,"box":[16,166,337,391]}
+FAIL  training T 390px daylight dark  pixels {"px":2269,"box":[16,166,225,367]}
+9 of 30 pass
+
+
