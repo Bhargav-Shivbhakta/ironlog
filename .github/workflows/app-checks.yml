@@ -1,0 +1,54 @@
+# Remote checks for builders (CEO approved 2026-12-17 18:31 PT): browser checks and the Firestore/Storage rules emulator
+# run on GitHub's machines instead of the shared 2-core workspace. A builder pushes a snapshot to a `ci/<name>` branch
+# with tools/ci/submit.js; this job runs the commands in .ci/request.json, writes the results to the `ci-results`
+# branch (results/<name>/<sha>/), deletes the ci/ branch, and always ends green (results are data, so no failure emails).
+name: App checks (remote)
+on:
+  push:
+    branches: ['ci/**']
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Install tools
+        continue-on-error: true
+        run: |
+          npm i -g playwright@1 pngjs@7 esbuild@0.28 axe-core@4 firebase-tools@13
+          npx playwright install --with-deps chromium
+          npm i --no-audit --no-fund || true
+          (cd test/rules && npm i --no-audit --no-fund) || true
+          (cd functions && npm i --no-audit --no-fund) || true
+      - name: Run requested commands
+        continue-on-error: true
+        env:
+          NODE_PATH: /usr/local/lib/node_modules
+        run: |
+          export NODE_PATH=$(npm root -g)
+          node tools/ci/run.js .ci/request.json out
+      - name: Save results and clean up
+        if: always()
+        run: |
+          NAME="${GITHUB_REF_NAME#ci/}"; SHA="${GITHUB_SHA}"
+          mkdir -p /tmp/res && cp -r out /tmp/res/out 2>/dev/null || mkdir -p /tmp/res/out
+          [ -f /tmp/res/out/summary.txt ] || echo "RUNNER: no summary (setup failed)" > /tmp/res/out/summary.txt
+          git config user.name "hub-ci"; git config user.email "hub-ci@users.noreply.github.com"
+          for i in 1 2 3 4 5 6; do
+            rm -rf /tmp/rb && git clone -q --depth 1 --branch ci-results "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/rb 2>/dev/null \
+              || { git init -q /tmp/rb && git -C /tmp/rb checkout -q -b ci-results && git -C /tmp/rb remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"; }
+            mkdir -p "/tmp/rb/results/$NAME/$SHA" && cp -r /tmp/res/out/. "/tmp/rb/results/$NAME/$SHA/"
+            git -C /tmp/rb config user.name "hub-ci"; git -C /tmp/rb config user.email "hub-ci@users.noreply.github.com"
+            git -C /tmp/rb add -A && git -C /tmp/rb commit -qm "results $NAME ${SHA:0:7}" && git -C /tmp/rb push -q origin ci-results && break
+            sleep $((i*5))
+          done
+          git push -q origin --delete "$GITHUB_REF_NAME" || true
