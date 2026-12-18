@@ -1,0 +1,11 @@
+$ for W in 390 1440; do node tools/test/contrast.js 'features/chores/dev.html?widgets=chores:L' $W; node tools/test/contrast.js 'features/chores/dev.html?widgets=chores:L&history=1&page=history' $W; done
+features/chores/dev.html?widgets=chores:L 390 checked: 27 low-contrast: 0
+JS errors: none
+features/chores/dev.html?widgets=chores:L&history=1&page=history 390 checked: 46 low-contrast: 0
+JS errors: none
+features/chores/dev.html?widgets=chores:L 1440 checked: 27 low-contrast: 0
+JS errors: none
+features/chores/dev.html?widgets=chores:L&history=1&page=history 1440 checked: 48 low-contrast: 0
+JS errors: none
+
+

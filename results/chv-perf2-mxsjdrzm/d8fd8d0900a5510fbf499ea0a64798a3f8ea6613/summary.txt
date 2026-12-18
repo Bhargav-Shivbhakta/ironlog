@@ -1,0 +1,3 @@
+request: chv-perf2-mxsjdrzm by builder
+PASS 21s #1 node tools/release/build.js >/dev/null && node tools/perf/profile.js --only chores --root dist --query seed=0 --runs 3
+PASS 20s #2 for W in 390 1440; do node tools/test/contrast.js 'features/chores/dev.html?widgets=chores:L' $W; node tools/test/contrast.js 'features/chores/dev.html?widgets=chores:L&history=1&page=history' $W; done
