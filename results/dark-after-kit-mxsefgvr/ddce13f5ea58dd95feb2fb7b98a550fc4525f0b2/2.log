@@ -1,0 +1,106 @@
+$ node tools/test/kit.js
+width 390
+  PASS grid columns follow the grid width (4)
+  PASS columns are 4, 8 or 12
+  PASS widgets near the screen loaded (lazy)
+  PASS all widgets load once scrolled to
+  PASS sizes span S 2x2, M 4x2, L 4x4; Wide 8x4 and Tall 4x8 on tablet/laptop, drawn as Large on the phone
+  PASS every widget has a header link at least 44 px high
+  PASS nothing in a widget is cut off
+  PASS states drawn: loading, empty, error (Retry), not owned (Get)
+  PASS a widget for an app that is not owned shows Not in your apps yet
+  PASS edit mode: Move and Size buttons on every widget, no dragging needed
+  PASS Size button changes the first widget's size
+  PASS toast is above the bottom bar
+  PASS toast is a live region with Undo (44 px)
+  PASS toast stays while hovered (past 7 s)
+  PASS after release it goes (6.7 s, at least 1.5 s left)
+  PASS standard toast lasts 7 s (7.13)
+  PASS toast without an action lasts 4 s (4.06)
+  PASS Undo runs the action and says so
+  FAIL phone: sheet rises from the bottom, 8 px inset {"l":8,"t":367,"r":389,"b":807,"w":381,"h":440}
+  PASS role dialog, modal, labelled
+  PASS focus moved into the sheet; the page behind is inert
+  PASS toast covers no button of the open sheet
+  PASS toast does not cover the sheet at all
+  PASS toast stays on screen
+  PASS Escape closes the sheet and focus returns to the opener
+  PASS closing a sheet with typed text asks "Discard changes?"
+  PASS Escape on the question keeps the sheet
+  PASS Discard closes it
+  PASS tap on the scrim closes the sheet
+  PASS no number inputs (no spinners) and no up/down arrow controls
+  PASS every icon points at a symbol in the sprite
+  PASS navigation takes the open app's colour
+  PASS no uncaught JS errors
+width 820
+  PASS grid columns follow the grid width (8)
+  PASS columns are 4, 8 or 12
+  PASS widgets near the screen loaded (lazy)
+  PASS all widgets load once scrolled to
+  PASS sizes span S 2x2, M 4x2, L 4x4; Wide 8x4 and Tall 4x8 on tablet/laptop, drawn as Large on the phone
+  PASS every widget has a header link at least 44 px high
+  FAIL nothing in a widget is cut off 
+  PASS states drawn: loading, empty, error (Retry), not owned (Get)
+  PASS a widget for an app that is not owned shows Not in your apps yet
+  PASS edit mode: Move and Size buttons on every widget, no dragging needed
+  PASS Size button changes the first widget's size
+  PASS toast is above the bottom bar
+  PASS toast is a live region with Undo (44 px)
+  PASS toast stays while hovered (past 7 s)
+  PASS after release it goes (6.7 s, at least 1.5 s left)
+  PASS standard toast lasts 7 s (7.13)
+  PASS toast without an action lasts 4 s (4.07)
+  PASS Undo runs the action and says so
+  PASS laptop: side sheet 420 px, right, 8 px inset
+  PASS role dialog, modal, labelled
+  PASS focus moved into the sheet; the page behind is inert
+  PASS toast covers no button of the open sheet
+  PASS toast does not cover the sheet at all
+  PASS toast stays on screen
+  PASS Escape closes the sheet and focus returns to the opener
+  PASS closing a sheet with typed text asks "Discard changes?"
+  PASS Escape on the question keeps the sheet
+  PASS Discard closes it
+  PASS tap on the scrim closes the sheet
+  PASS no number inputs (no spinners) and no up/down arrow controls
+  PASS every icon points at a symbol in the sprite
+  PASS navigation takes the open app's colour
+  PASS no uncaught JS errors
+width 1440
+  PASS grid columns follow the grid width (12)
+  PASS columns are 4, 8 or 12
+  PASS widgets near the screen loaded (lazy)
+  PASS all widgets load once scrolled to
+  PASS sizes span S 2x2, M 4x2, L 4x4; Wide 8x4 and Tall 4x8 on tablet/laptop, drawn as Large on the phone
+  PASS every widget has a header link at least 44 px high
+  PASS nothing in a widget is cut off
+  PASS states drawn: loading, empty, error (Retry), not owned (Get)
+  PASS a widget for an app that is not owned shows Not in your apps yet
+  PASS edit mode: Move and Size buttons on every widget, no dragging needed
+  PASS Size button changes the first widget's size
+  PASS toast is above the bottom bar
+  PASS toast is a live region with Undo (44 px)
+  PASS toast stays while hovered (past 7 s)
+  PASS after release it goes (6.7 s, at least 1.5 s left)
+  PASS standard toast lasts 7 s (7.12)
+  PASS toast without an action lasts 4 s (4.05)
+  PASS Undo runs the action and says so
+  PASS laptop: side sheet 420 px, right, 8 px inset
+  PASS role dialog, modal, labelled
+  PASS focus moved into the sheet; the page behind is inert
+  PASS toast covers no button of the open sheet
+  PASS toast does not cover the sheet at all
+  PASS toast stays on screen
+  PASS Escape closes the sheet and focus returns to the opener
+  PASS closing a sheet with typed text asks "Discard changes?"
+  PASS Escape on the question keeps the sheet
+  PASS Discard closes it
+  PASS tap on the scrim closes the sheet
+  PASS no number inputs (no spinners) and no up/down arrow controls
+  PASS every icon points at a symbol in the sprite
+  PASS navigation takes the open app's colour
+  PASS no uncaught JS errors
+RESULT: FAIL (2)
+
+

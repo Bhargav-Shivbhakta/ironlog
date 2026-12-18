@@ -1,0 +1,8 @@
+request: dark-after-kit-mxsefgvr by builder
+FAIL 72s #1 node tools/test/ui-check.js design/kit/kit.html --widths 390,1440 --jobs tools/test/jobs/kit.json --no-toast
+    FAIL scroll: page is 7px wider than the screen
+    FAIL scroll: page is 7px wider than the screen
+    FAIL scroll: page is 7px wider than the screen
+FAIL 112s #2 node tools/test/kit.js
+    FAIL phone: sheet rises from the bottom, 8 px inset {"l":8,"t":367,"r":389,"b":807,"w":381,"h":440}
+    FAIL nothing in a widget is cut off

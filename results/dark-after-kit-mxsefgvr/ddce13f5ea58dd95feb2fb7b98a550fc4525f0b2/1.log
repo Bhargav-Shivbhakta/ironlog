@@ -1,0 +1,13 @@
+$ node tools/test/ui-check.js design/kit/kit.html --widths 390,1440 --jobs tools/test/jobs/kit.json --no-toast
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:FAIL(1) tabbar:PASS contrast:PASS(253) jobs:PASS(3) js:PASS
+  FAIL scroll: page is 7px wider than the screen
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(279) jobs:PASS(3) js:PASS
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:FAIL(1) tabbar:PASS contrast:PASS(253) jobs:PASS(3) js:PASS
+  FAIL scroll: page is 7px wider than the screen
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(279) jobs:PASS(3) js:PASS
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:FAIL(1) tabbar:PASS contrast:PASS(253) jobs:PASS(3) js:PASS
+  FAIL scroll: page is 7px wider than the screen
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(279) jobs:PASS(3) js:PASS
+RESULT: FAIL (3 failing checks, 0 warnings)
+
+
