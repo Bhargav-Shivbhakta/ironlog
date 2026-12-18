@@ -223,7 +223,26 @@
   .papp .pc-head{justify-content:flex-end;padding:var(--space-5) var(--space-8) 0}
   .papp .pc-mark,.papp .pc-title{display:none}
   .papp .pc-main{padding:var(--space-2) var(--space-8) var(--space-8);gap:var(--space-5)}
+  .pc-tabs{display:none}
+}
+
+.papp .wh{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap}
+.papp .wh h1{margin:0}
+.papp .d-q{display:flex;align-items:center;gap:var(--space-2);color:var(--color-ink-2);font-size:var(--type-footnote-size);font-weight:var(--font-weight-semibold)}
+.papp .d-whyp{display:grid;gap:var(--space-3);border-top:1px solid var(--color-line);padding-top:var(--space-3)}
+.papp .d-whyp[hidden]{display:none}
+.papp .d-big{display:flex;align-items:baseline;gap:var(--space-2)}
+.papp .d-big b{font:700 calc(1.75rem * var(--text-scale))/1 var(--font-display)}
+.papp .d-rws{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.papp .d-rw{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:var(--space-3);align-items:center}
+.papp .d-rn{min-width:0;overflow-wrap:anywhere}
+.papp .d-week{display:inline-flex;gap:3px}
+.papp .d-week i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--color-ink-2);box-sizing:border-box}
+.papp .d-week i.k{background:var(--color-graphic);border-color:var(--color-graphic)}
+.papp .d-rc{color:var(--color-ink-2);font-size:var(--type-footnote-size);white-space:nowrap}
+
+/* two columns only where there is room (at 820 px the main area is about 570 px wide: one column, the second column's cards follow) */
+@media (min-width:1100px){
   .papp .pc-cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--space-6);align-items:start}
   .papp .pc-col{display:grid;gap:var(--space-4);min-width:0;align-content:start}
-  .pc-tabs{display:none}
 }
