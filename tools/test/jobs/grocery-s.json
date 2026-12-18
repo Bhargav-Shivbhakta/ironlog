@@ -51,12 +51,12 @@
    },
    {
     "fill": [
-     ".sheet #gi-p",
+     "css=:is(.sheet,.g-page) #gi-p",
      "2.40"
     ]
    },
    {
-    "click": ".sheet [data-act^=\"g.saveitem|\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.saveitem|\"]"
    },
    {
     "expect": "bought"
@@ -75,7 +75,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.item|\"]"
    },
    {
-    "click": ".sheet [data-act^=\"g.rm|\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.rm|\"]"
    },
    {
     "expect": "Removed"

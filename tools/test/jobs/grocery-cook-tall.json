@@ -52,12 +52,12 @@
    },
    {
     "fill": [
-     ".sheet #cw",
+     "css=:is(.sheet,.g-page) #cw",
      "1350"
     ]
    },
    {
-    "click": ".sheet [data-act=\"c.saveweight\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"c.saveweight\"]"
    },
    {
     "expect": "Cooked weight saved"
@@ -76,7 +76,7 @@
     "click": ".widget[data-type=\"cook\"] [data-act=\"c.cook\"]"
    },
    {
-    "click": ".sheet [data-act=\"c.log|0\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"c.log|0\"]"
    },
    {
     "expect": "Logged"

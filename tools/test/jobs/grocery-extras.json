@@ -8,10 +8,10 @@
     "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.item|\"]"
    },
    {
-    "click": ".sheet [data-act^=\"g.subs|\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.subs|\"]"
    },
    {
-    "click": ".sheet [data-act^=\"g.swap|\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.swap|\"]"
    },
    {
     "expect": "swapped for"
@@ -30,7 +30,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.item|\"]"
    },
    {
-    "click": ".sheet [data-act^=\"g.subs|\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.subs|\"]"
    },
    {
     "expect": "Swap"
@@ -46,7 +46,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": ".sheet [data-act=\"g.sheet|offers\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|offers\"]"
    },
    {
     "expect": "Your loyalty cards"
@@ -62,22 +62,22 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": ".sheet [data-act=\"g.sheet|offers\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|offers\"]"
    },
    {
     "fill": [
-     ".sheet #cd-store",
+     "css=:is(.sheet,.g-page) #cd-store",
      "Corner shop"
     ]
    },
    {
     "fill": [
-     ".sheet #cd-num",
+     "css=:is(.sheet,.g-page) #cd-num",
      "AB123456"
     ]
    },
    {
-    "click": ".sheet [data-act=\"g.cardsave\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.cardsave\"]"
    },
    {
     "expect": "Card saved"
@@ -93,7 +93,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": ".sheet [data-act=\"g.photo\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.photo\"]"
    },
    {
     "expect": "Take or choose a photo"
@@ -109,7 +109,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
    },
    {
-    "click": ".sheet [data-act=\"g.receipt\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.receipt\"]"
    },
    {
     "expect": "Take or choose a photo"
@@ -125,16 +125,16 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
    },
    {
-    "click": ".sheet [data-act=\"g.voice\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.voice\"]"
    },
    {
     "fill": [
-     ".sheet #ai-text",
+     "css=:is(.sheet,.g-page) #ai-text",
      "flour, 2 eggs"
     ]
    },
    {
-    "click": ".sheet [data-act=\"g.aigo\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.aigo\"]"
    },
    {
     "expect": "Add to the list"

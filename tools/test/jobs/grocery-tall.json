@@ -51,12 +51,12 @@
    },
    {
     "fill": [
-     ".sheet #gi-p",
+     "css=:is(.sheet,.g-page) #gi-p",
      "2.40"
     ]
    },
    {
-    "click": ".sheet [data-act^=\"g.saveitem|\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.saveitem|\"]"
    },
    {
     "expect": "bought"
@@ -75,7 +75,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.item|\"]"
    },
    {
-    "click": ".sheet [data-act^=\"g.rm|\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.rm|\"]"
    },
    {
     "expect": "Removed"
@@ -94,7 +94,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
    },
    {
-    "click": ".sheet [data-act^=\"g.addc|\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.addc|\"]"
    },
    {
     "expect": "Added"
@@ -114,12 +114,12 @@
    },
    {
     "fill": [
-     ".sheet #ga-q",
+     "css=:is(.sheet,.g-page) #ga-q",
      "Dragon fruit"
     ]
    },
    {
-    "click": ".sheet [data-act=\"g.addnew\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.addnew\"]"
    },
    {
     "expect": "Added Dragon fruit"
@@ -138,7 +138,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.finish\"]"
    },
    {
-    "click": ".sheet [data-act=\"g.complete\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.complete\"]"
    },
    {
     "expect": "completed"
@@ -170,7 +170,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]"
    },
    {
-    "click": ".sheet [data-act^=\"g.cat|\"]:not([aria-pressed=\"true\"])"
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.cat|\"]:not([aria-pressed=\"true\"])"
    },
    {
     "expect": "Coming up"
@@ -186,10 +186,10 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.pantry\"]"
    },
    {
-    "click": ".sheet [data-act^=\"g.popen|\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.popen|\"]"
    },
    {
-    "click": ".sheet [data-act^=\"g.pst|\"][data-act$=\"~Low\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.pst|\"][data-act$=\"~Low\"]"
    },
    {
     "expect": "low"
@@ -208,16 +208,16 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
    },
    {
-    "click": ".sheet [data-act=\"g.scan\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.scan\"]"
    },
    {
     "fill": [
-     ".sheet #sc-code",
+     "css=:is(.sheet,.g-page) #sc-code",
      "123"
     ]
    },
    {
-    "click": ".sheet [data-act=\"g.scancode\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.scancode\"]"
    },
    {
     "expect": "not a valid barcode"
@@ -233,7 +233,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": ".sheet [data-act=\"g.sheet|insights\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|insights\"]"
    },
    {
     "expect": "Insights"
@@ -249,7 +249,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": ".sheet [data-act=\"g.sheet|settings\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|settings\"]"
    },
    {
     "expect": "Barcode scan"
@@ -265,7 +265,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": ".sheet [data-act=\"g.sheet|prices\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|prices\"]"
    },
    {
     "expect": "Prices"
@@ -281,7 +281,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": ".sheet [data-act=\"g.sheet|history\"]"
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|history\"]"
    },
    {
     "expect": "Trips and budget"
