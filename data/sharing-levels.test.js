@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rank, effective, allows, defaultShares, missingShares, createPermit } from './sharing-levels.js';
+import { rank, effective, allows, defaultShares, missingShares, createPermit, PARTNER_APPS, PARTNER_DEFAULT, appEditShares, appEditOn } from './sharing-levels.js';
 import { SHAREABLE } from './kinds.js';
 
 test('levels: order, effective = the higher of household and circles (rules are OR)', () => {
@@ -12,9 +12,9 @@ test('allows: read needs view, write needs edit; missing = none (fails closed)',
   assert.equal(allows('read', 'view'), true); assert.equal(allows('write', 'view'), false);
   assert.equal(allows('write', 'edit'), true); assert.equal(allows('read', undefined), false);
 });
-test('defaultShares: one doc per shareable kind at edit; none after "stop sharing everything"', () => {
-  const d = defaultShares('alice'); assert.equal(d.length, SHAREABLE.length);
-  assert.ok(d.every((s) => s.level === 'edit' && s.owner === 'alice')); assert.ok(!d.some((s) => s.kind === 'photos'));
+test('defaultShares: one doc per shareable kind at VIEW (CEO 2026-12-18, R-9); none after "stop sharing everything"', () => {
+  const d = defaultShares('alice'); assert.equal(d.length, SHAREABLE.length); assert.equal(PARTNER_DEFAULT, 'view');
+  assert.ok(d.every((s) => s.level === 'view' && s.owner === 'alice')); assert.ok(!d.some((s) => s.kind === 'photos'));
   assert.ok(defaultShares('alice', 'none').every((s) => s.level === 'none'));
 });
 test('missingShares creates only the kinds without a doc, at the person new-kinds default', () => {
@@ -32,4 +32,12 @@ test('permit: partner must be in my household and the level must allow the actio
 test('permit: a circle grant adds to the household level (higher wins), and never reaches never-kinds', () => {
   const permit = createPermit({ me: () => 'bob', partnerOf: () => null, levelOf: () => 'none', circleLevelOf: (o, k) => (o === 'carol' && k === 'workouts' ? 'view' : 'none') });
   assert.equal(permit('read', 'workouts', 'carol'), true); assert.equal(permit('write', 'workouts', 'carol'), false); assert.equal(permit('read', 'diary', 'carol'), false);
+});
+test('per-app edit switch (R-9): every shareable kind is in exactly one app; on = edit for that app only; off = view, a kind set to none stays none', () => {
+  const all = Object.values(PARTNER_APPS).flat(); assert.deepEqual([...all].sort(), [...SHAREABLE].sort()); assert.equal(new Set(all).size, all.length);
+  const on = appEditShares('alice', 'training', true); assert.deepEqual(on.map((s) => s.kind), PARTNER_APPS.training); assert.ok(on.every((s) => s.level === 'edit'));
+  const off = appEditShares('alice', 'training', false, [{ kind: 'body', level: 'none' }, { kind: 'workouts', level: 'edit' }]);
+  assert.equal(off.find((s) => s.kind === 'body').level, 'none'); assert.equal(off.find((s) => s.kind === 'workouts').level, 'view');
+  assert.equal(appEditOn('training', on), true); assert.equal(appEditOn('training', off), false); assert.equal(appEditOn('diet', on), false);
+  assert.throws(() => appEditShares('alice', 'nope', true));
 });

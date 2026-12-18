@@ -4,7 +4,7 @@
 const { requireEntitled } = require('../lib/entitled');
 const { fail } = require('../lib/errors');
 const store = require('../lib/store');
-const { SHAREABLE, LIMITS } = require('../config/sharing');
+const { SHAREABLE, LIMITS, PARTNER_DEFAULT, PARTNER_APPS } = require('../config/sharing');
 const invites = require('./invites');
 const ent = require('../billing/entitlements');
 const { compute } = ent;
@@ -17,8 +17,21 @@ async function onUserCreated(ctx, { uid, displayName }) {
   return { created: true };
 }
 const stamps = (ctx, uid) => ({ createdBy: uid, createdAt: ctx.ts(ctx.now()), updatedBy: uid, updatedAt: ctx.ts(ctx.now()) });
-async function writeShares(ctx, uid) {      // default 'edit' for every shareable kind, never over a choice the person already made
-  for (const kind of SHAREABLE) await store.createOnce(ctx.db, `users/${uid}/shares/${kind}`, { owner: uid, kind, level: 'edit', ...stamps(ctx, uid) });
+async function writeShares(ctx, uid) {      // default VIEW for every shareable kind (CEO 2026-12-18, R-9), never over a choice the person already made
+  for (const kind of SHAREABLE) await store.createOnce(ctx.db, `users/${uid}/shares/${kind}`, { owner: uid, kind, level: PARTNER_DEFAULT, ...stamps(ctx, uid) });
+}
+// The per-app edit switch (R-9): {app, on}. on = the partner may change this app's records (edit on each of its kinds); off = back to view.
+// A kind the owner set to 'none' stays 'none' when the switch goes off. The owner may also write their share docs directly (rules allow it); this is the one the app uses.
+async function setPartnerEdit(ctx, req) {
+  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'sharing' }); const d = req.data || {};
+  const kinds = Object.prototype.hasOwnProperty.call(PARTNER_APPS, d.app) ? PARTNER_APPS[d.app] : null; if (!kinds || typeof d.on !== 'boolean') fail('input.invalid');
+  const now = ctx.ts(ctx.now());
+  for (const kind of kinds) {
+    const ref = ctx.db.doc(`users/${uid}/shares/${kind}`); const cur = await store.get(ctx.db, `users/${uid}/shares/${kind}`);
+    const level = d.on ? 'edit' : cur && cur.level === 'none' ? 'none' : 'view';
+    if (cur) await ref.set({ level, app: d.app, updatedBy: uid, updatedAt: now }, { merge: true }); else await ref.set({ owner: uid, kind, level, app: d.app, ...stamps(ctx, uid) });
+  }
+  ctx.log.info('household.editSwitch', { uid, kind: d.app, outcome: d.on ? 'edit' : 'view' }); return { app: d.app, edit: d.on };
 }
 async function me(ctx, uid) { const u = await store.get(ctx.db, `users/${uid}`); if (!u) fail('not.found'); return u; }
 const member = (ctx, u) => ({ uid: u.uid, displayName: u.displayName || 'Me', color: u.color || 'blue', joinedAt: ctx.ts(ctx.now()) });
@@ -58,6 +71,8 @@ async function joinHousehold(ctx, req) {
 async function detach(ctx, uid) {
   const u = await store.get(ctx.db, `users/${uid}`); const hid = u && u.householdId; if (!hid) return { left: false };
   await ctx.db.doc(`households/${hid}/members/${uid}`).delete(); await ctx.db.doc(`users/${uid}`).set({ householdId: '' }, { merge: true });
+  // Helper links the leaver made for this household stop working at once (review L10); the partner can make new ones.
+  for (const d of (await ctx.db.collection('choreHelpers').where('uid', '==', uid).get()).docs) if (d.data().hid === hid && !d.data().revoked) await d.ref.set({ revoked: true, revokedAt: ctx.now(), revokedBy: 'left' }, { merge: true });
   const rest = (await ctx.db.collection(`households/${hid}/members`).get()).docs.map((d) => d.id);
   if (!rest.length) { await ctx.db.recursiveDelete(ctx.db.doc(`households/${hid}`)); return { left: true, closed: true }; }
   for (const p of rest) {            // a plan we gave the partner through the household ends
@@ -89,5 +104,5 @@ async function people(ctx, req, op) {
   if (op === 'rename') await ctx.db.doc(`${base}/${d.id}`).set({ name }, { merge: true }); else await ctx.db.doc(`${base}/${d.id}`).delete();
   return { id: d.id };
 }
-module.exports = { onUserCreated, createHousehold, createInvite, joinHousehold, leaveHousehold, removeMember, detach,
+module.exports = { onUserCreated, setPartnerEdit, writeShares, createHousehold, createInvite, joinHousehold, leaveHousehold, removeMember, detach,
   addPerson: (c, r) => people(c, r, 'add'), renamePerson: (c, r) => people(c, r, 'rename'), removePerson: (c, r) => people(c, r, 'remove') };
