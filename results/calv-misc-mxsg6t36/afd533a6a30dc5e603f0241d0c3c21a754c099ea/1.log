@@ -1,0 +1,25 @@
+$ node tools/release/build.js
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| App | Widgets | View KB | Engine KB | CSS KB | Total KB | Over by |
+|---|---|--:|--:|--:|--:|--:|
+| training | training | 93.8 | 2.6 | 4.3 | 100.8 | 92.8 |
+| skin | skin | 74.9 | 0.4 | 4.3 | 79.6 | 71.6 |
+| chores (peek) | chores | 7.9 | 0.0 | 2.8 | 10.7 | 2.7 |
+| diet (peek) | diet | 8.1 | 0.0 | 1.1 | 9.2 | 1.2 |
+| water (peek) | water | 6.1 | 0.0 | 1.9 | 8.0 | - |
+| grocery (peek) | grocery, cook | 0.6 | 0.0 | 4.7 | 5.3 | - |
+| todo (peek) | todo, upnext | 1.1 | 0.0 | 3.7 | 4.8 | - |
+| schedule (peek) | schedule | 0.3 | 0.0 | 4.0 | 4.4 | - |
+| calendar (peek) | calendar | 0.3 | 0.0 | 4.0 | 4.3 | - |
+| notes (peek) | notes | 0.7 | 0.0 | 2.9 | 3.5 | - |
+| pledge (peek) | pledge | 0.3 | 0.0 | 2.9 | 3.2 | - |
+| budget (peek) | budget | 0.4 | 0.0 | 2.7 | 3.2 | - |
+4 of 12 apps are over the budget; 0 are over their recorded debt (the build fails for those).
+dist: 366 files, 5377 KB raw / 1962 KB gzip; version rf4e717c6
+shell (a door's JS 21 files + kit CSS + Today CSS + icons; Today's code, 1 files, loads on the Today door): 310 KB raw / 83 KB gzip, 25 files + the page
+(node:3110) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+

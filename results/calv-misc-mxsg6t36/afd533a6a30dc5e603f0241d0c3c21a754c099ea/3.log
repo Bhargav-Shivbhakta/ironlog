@@ -1,0 +1,22 @@
+$ sed -e 's/data-theme="light"/data-theme="dark"/' -e 's/content="only light"/content="dark"/' features/calendar/dev.html > features/calendar/dev-dark.html && WIDTHS=390,1440 node tools/test/buttons.js 'features/calendar/dev-dark.html?widgets=calendar:L' 'features/calendar/dev-dark.html?widgets=calendar:T'
+buttons.js: 579 control-state measurements (531 labels, 132 icons) over features/calendar/dev-dark.html?widgets=calendar:L, features/calendar/dev-dark.html?widgets=calendar:T · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: MISSING features/calendar/dev-dark.html?widgets=calendar:L precision light: meta=dark css=dark only; features/calendar/dev-dark.html?widgets=calendar:L almanac light: meta=dark css=dark only; features/calendar/dev-dark.html?widgets=calendar:L daylight light: meta=dark css=dark only; features/calendar/dev-dark.html?widgets=calendar:L precision light: meta=dark css=dark only; features/calendar/dev-dark.html?widgets=calendar:L almanac light: meta=dark css=dark only; features/calendar/dev-dark.html?widgets=calendar:L daylight light: meta=dark css=dark only; features/calendar/dev-dark.html?widgets=calendar:T precision light: meta=dark css=dark only; features/calendar/dev-dark.html?widgets=calendar:T almanac light: meta=dark css=dark only; features/calendar/dev-dark.html?widgets=calendar:T daylight light: meta=dark css=dark only; features/calendar/dev-dark.html?widgets=calendar:T precision light: meta=dark css=dark only; features/calendar/dev-dark.html?widgets=calendar:T almanac light: meta=dark css=dark only; features/calendar/dev-dark.html?widgets=calendar:T daylight light: meta=dark css=dark only
+not shown (could not be brought into view uncovered): 12
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/calendar/dev-dark.html?widgets=calendar:L 390 precision light  rest 0s 0
+features/calendar/dev-dark.html?widgets=calendar:L 390 almanac light  rest 4s 44
+features/calendar/dev-dark.html?widgets=calendar:L 390 daylight light  rest 4s 88
+features/calendar/dev-dark.html?widgets=calendar:L 1440 precision light  rest 4s 132
+features/calendar/dev-dark.html?widgets=calendar:L 1440 almanac light  rest 4s 184
+features/calendar/dev-dark.html?widgets=calendar:L 1440 daylight light  rest 4s 236
+features/calendar/dev-dark.html?widgets=calendar:T 390 precision light  rest 4s 288
+features/calendar/dev-dark.html?widgets=calendar:T 390 almanac light  rest 3s 332
+features/calendar/dev-dark.html?widgets=calendar:T 390 daylight light  rest 3s 376
+features/calendar/dev-dark.html?widgets=calendar:T 1440 precision light  rest 4s 420
+features/calendar/dev-dark.html?widgets=calendar:T 1440 almanac light  rest 6s 473
+features/calendar/dev-dark.html?widgets=calendar:T 1440 daylight light  rest 6s 526
+
+

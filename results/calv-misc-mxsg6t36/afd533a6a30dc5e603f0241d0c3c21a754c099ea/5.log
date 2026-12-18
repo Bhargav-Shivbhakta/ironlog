@@ -1,0 +1,12 @@
+$ (mkdir -p /tmp/axe && cd /tmp/axe && npm i axe-core@4.10.2 --no-save --ignore-scripts >/dev/null 2>&1) && node features/schedule/a11y-check.js 'features/calendar/dev.html?widgets=calendar:L' --widths 390,1440 --axe /tmp/axe/node_modules/axe-core/axe.min.js && node features/schedule/a11y-check.js 'features/calendar/dev.html?widgets=calendar:W' --widths 1440 --axe /tmp/axe/node_modules/axe-core/axe.min.js
+PASS  390px precision: axe 0 violations; 22 tab stops, 0 unnamed, 0 without focus ring; sheet: n/a
+PASS  390px almanac: axe 0 violations; 23 tab stops, 0 unnamed, 0 without focus ring; sheet: n/a
+PASS  390px daylight: axe 0 violations; 21 tab stops, 0 unnamed, 0 without focus ring; sheet: n/a
+PASS  1440px precision: axe 0 violations; 24 tab stops, 0 unnamed, 0 without focus ring; sheet: n/a
+PASS  1440px almanac: axe 0 violations; 24 tab stops, 0 unnamed, 0 without focus ring; sheet: n/a
+PASS  1440px daylight: axe 0 violations; 23 tab stops, 0 unnamed, 0 without focus ring; sheet: n/a
+PASS  1440px precision: axe 0 violations; 34 tab stops, 0 unnamed, 0 without focus ring; sheet: n/a
+PASS  1440px almanac: axe 0 violations; 34 tab stops, 0 unnamed, 0 without focus ring; sheet: n/a
+PASS  1440px daylight: axe 0 violations; 34 tab stops, 0 unnamed, 0 without focus ring; sheet: n/a
+
+
