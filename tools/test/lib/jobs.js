@@ -1,4 +1,4 @@
-// Jobs: [{name, steps:[{click:sel|text},{fill:[sel,text]},{expect:sel|text},{wait:ms},{toast:true}]}], run with REAL pointer clicks.
+// Jobs: [{name, steps:[{click:sel|text},{fill:[sel,text]},{type:[sel,text]},{expect:sel|text},{wait:ms},{toast:true}]}], run with REAL pointer clicks.
 const cssLike=s=>/^(css=|text=|xpath=|[.#\[]|[a-z][\w-]*[.#\[:>])/i.test(s)||/\s>\s/.test(s);
 const loc=(p,s)=>cssLike(s)?p.locator(s).first():p.locator('button,a,[role=button],[role=radio],[role=tab],[role=switch],[data-act],label,summary').filter({hasText:s}).first();
 const any=(p,s)=>cssLike(s)?p.locator(s).first():p.getByText(s).first();
@@ -7,6 +7,7 @@ module.exports=async function(p,jobs,reload,toastCover){const res=[];
   try{for(const s of j.steps){
     if(s.click!=null){await loc(p,s.click).click({timeout:3000});await p.waitForTimeout(250)}
     else if(s.fill){await loc(p,s.fill[0]).fill(s.fill[1],{timeout:3000});await p.waitForTimeout(100)}
+    else if(s.type){const l=loc(p,s.type[0]);await l.click({timeout:3000});await p.keyboard.press('Control+A');await p.keyboard.type(s.type[1],{delay:20});await p.waitForTimeout(100)}   // real keystrokes (fill's insertText is ignored in touch emulation)
     else if(s.expect!=null){await any(p,s.expect).waitFor({state:'visible',timeout:2500})}
     else if(s.wait){await p.waitForTimeout(s.wait)}
     else if(s.toast){const c=await toastCover(p);if(c.length)throw new Error(c[0])}

@@ -486,7 +486,7 @@ These are binding for T-007 (data model), T-008 (structure) and T-101 (core). Th
 
 *Updated 2026-12-13 to match the agreed data model (DATA-MODEL.md §3.2–3.6, revision 6) and the owner's sharing
 answers (DECISIONS 2026-12-13, "Household and sharing"). The earlier inline sketch is replaced by the draft rules file
-**`tools/data/firestore.rules`** and its emulator tests **`tools/data/rules.test.js`**, so there is one copy to review.*
+**`tools/data/firestore.rules`** and its emulator tests **`tools/data/rules.emulator.js`**, so there is one copy to review.*
 
 **K-1 change (copied into RULES.md K-1, 2026-12-13; membership wording and history updated in revision 4):**
 
@@ -536,7 +536,7 @@ What the rules enforce:
   **replaced**, not added to (Firestore grants access if any rule allows it). It is deleted after the 30-day fallback.
 - Per-kind field rules (types, allowed values) are added per data module in T-102, each with tests.
 
-**Emulator tests** (27, in `tools/data/rules.test.js`, in addition to SEC-002's; list in DATA-MODEL §3.5): share
+**Emulator tests** (27, in `tools/data/rules.emulator.js`, in addition to SEC-002's; list in DATA-MODEL §3.5): share
 levels none / view / edit; partner writes need a matching history entry; partner can't hard-delete; Cook together and
 inbox messages; plan data shareable; never-shareable kinds closed; share docs and kinds added later; history
 append-only; inbox owner-only; offline late create for day records only; user doc; no client access to invites or

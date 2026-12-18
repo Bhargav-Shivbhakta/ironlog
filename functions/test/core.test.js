@@ -105,3 +105,10 @@ test('catalog: every kind in data/kinds.js is classified (free or a bundle), no 
   assert.deepEqual(missing, []);
   const all = Object.values(lists).flat(); assert.equal(new Set(all).size, all.length, 'a kind sits in two bundles');
 });
+test('catalog: firestore.rules carries the bundle lists exactly as rulesFragment() prints them (review M5: rules and functions cannot drift)', () => {
+  const rules = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../firestore.rules'), 'utf8');
+  const m = /\/\/ catalog:begin\n([\s\S]*?)\n\s*\/\/ catalog:end/.exec(rules); assert.ok(m, 'catalog markers in firestore.rules');
+  const norm = (t) => t.split('\n').map((l) => l.trim()).join('\n');
+  assert.equal(norm(m[1]), norm(require('../lib/catalog').rulesFragment()));
+  for (const fn of ['paidWriteOk(uid, kind);', 'householdPaidOk(hid, kind);']) assert.ok(rules.includes(fn), fn);
+});

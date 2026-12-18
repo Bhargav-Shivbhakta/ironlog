@@ -82,6 +82,45 @@ out['extra'] = [
   job('Pause chores for a trip (More, Pause, dates, Pause)', False, MORE(), SHEET('c.hold.open'), {"fill": ['#hd-f', '2026-12-20']}, {"fill": ['#hd-t', '2026-12-27']}, c('.sheet [data-act="c.hold.save"]'), e('Chores paused'), T),
   job('Merge the old lists (More, Merge old lists, Merge)', False, MORE(), SHEET('c.merge.open'), e('Your older Schedule list'), c('.sheet [data-act="c.merge.go"]'), e('Lists merged'), T),
 ]
+# the app pages (History, People, Points, Seasons, Weather, Helper links, Link to Schedule, Connections), reached from More; run with ?history=1&svc=1&merge=1
+PG = '.c-page '
+def pc(a, setup=False): return c(PG + '[data-act="' + a + '"]', setup)
+def once(j): j['once'] = True; return j
+HIST = lambda: [MORE(), SHEET('c.page|history')]
+HUB = lambda p: [MORE(), SHEET('c.page|hub'), pc('c.page|' + p)]
+LOG = lambda: HIST() + [pc('c.hist.tab|log')]
+PG_ = None
+def ff(sel, t): return {"fill": [sel, t]}
+out['app'] = [
+  job('History: performance, consistency and the heat map (More, History)', False, *HIST(), e('Consistency'), e('Activity'), e('Best day')),
+  job('History: household pulse and room health (More, History)', False, *HIST(), e('Household pulse and room health')),
+  job('History: weeks of consistency (8 to 12)', False, *HIST(), pc('c.hist.weeks|12'), e('12 weeks')),
+  job('History: the completion log (More, History, Log)', False, *LOG(), e('Completion log'), e('Everyone')),
+  job('History: search the log (More, History, Log, type)', False, *LOG(), ff('#hl-q', 'fridge'), e('Clean the fridge')),
+  job('History: search by a person\'s name', False, *LOG(), ff('#hl-q', 'Sam'), e('Sam')),
+  once(job('History: filter by person (Sam)', False, *LOG(), pc('c.hist.person|sam'), e('Completion log'))),
+  job('History: filter by From and To dates', False, *LOG(), {"fill": ['#hl-f', '2026-12-01']}, {"fill": ['#hl-t', '2026-12-10']}, e('Completion log')),
+  once(job('History: edit a record (Log, pencil, change the note, Save)', False, *LOG(), c(PG + '[data-act^="c.hist.edit|"]'), e('Edit this record'), ff('#he-n', 'Checked twice'), pc('c.hist.esave'), e('Record saved'), T)),
+  once(job('History: delete one record, then Undo', False, *LOG(), c(PG + '[data-act^="c.hist.del|"]'), e('Record deleted'), c('.toast [data-act="undo"]'), e('Undone'))),
+  once(job('History: select several and delete them, then Undo', False, *LOG(), pc('c.hist.select'), c(PG + '[data-act^="c.hist.pick|"]'), pc('c.hist.delsel'), e('deleted'), c('.toast [data-act="undo"]'), e('Undone'))),
+  job('People: who I am, the look, everyone in the home (More, tools, People)', False, *HUB('people'), e('You are Alex'), e('Follows the Hub'), e('People in this home')),
+  once(job('People: hand over Sam\'s chores, then Undo', False, *HUB('people'), pc('c.hand.pick|sam'), pc('c.hand.go|sam~alex'), e('handed to'), c('.toast [data-act="undo"]'), e('Undone'))),
+  once(job('People: invite someone', False, *HUB('people'), pc('c.invite'), e('Invite code'))),
+  once(job('Backup: save a copy (More, tools, Backup)', False, *HUB('backup'), pc('c.backup.save'), e('Backup saved'), T)),
+  job('Backup: nothing to undo until a restore', False, *HUB('backup'), e('Nothing to undo')),
+  once(job('Points: switch on, see them, switch the leaderboard on', False, *HUB('points'), pc('c.pts.on|1'), e('Leaderboard'), pc('c.pts.board|1'), e('This week'))),
+  once(job('Seasons: give a chore a season, then Undo', False, *HUB('season'), ff('#ss\\.pick-q', 'fridge'), pc('c.ss.pick|c1'), pc('c.ss.preset|summer'), pc('c.ss.save'), e('rests out of season'), c('.toast [data-act="undo"]'), e('Undone'))),
+  once(job('Seasons: add a project spread over weeks', False, *HUB('season'), ff('#pj-n', 'Autumn clean-up'), ff('#pj-j', 'Gutters'), {"fill": ['#pj-f', '2027-01-04']}, {"fill": ['#pj-t', '2027-02-20']}, e('1 job over'), pc('c.pj.add'), e('added over'), T)),
+  once(job('Weather: Connections off, switch it on (More, tools, Connections)', False, *HUB('services'), e('Weather'), pc('c.svc.weather|1'), e('Switched on'), T)),
+  job('Link to Schedule: open from the chore (tap it, Link to Schedule)', False, c(W + '.wl:not(.done) .rowbtn'), c('.sheet [data-act^="c.link.open|"]'), e('Blocks (tick every one that applies)'), e('Tidy up')),
+  once(job('Link to Schedule: tick a block and save, then Undo', False, c(W + '.wl:not(.done) .rowbtn'), c('.sheet [data-act^="c.link.open|"]'), pc('c.link.tog|Alex~b1'), pc('c.link.save'), e('Link saved'), T, c('.toast [data-act="undo"]'), e('Undone'))),
+]
+out['appon'] = [
+  once(job('Points: add a reward', False, *HUB('points'), ff('#rw-n', 'Movie night'), ff('#rw-c', '5'), pc('c.rw.add'), e('Movie night added'), T)),
+  once(job('Weather: set the place, see what to move', False, *HUB('weather'), ff('#wx-a', '51.5'), ff('#wx-o', '-0.12'), pc('c.wx.place'), e('Outdoor chores'))),
+  job('Helper links: the list (More, tools, Helper links)', False, *HUB('helpers'), e('Live links')),
+  once(job('Helper links: make a link', False, *HUB('helpers'), ff('#hl-n', 'Cleaner'), c(PG + '[data-act^="c.hl.tog|"]'), pc('c.hl.create'), e('Link ready'), T)),
+]
 here = os.path.dirname(os.path.abspath(__file__))
 for k, v in out.items():
     json.dump(v, open(os.path.join(here, f'chores-{k}.json'), 'w'), indent=1)
