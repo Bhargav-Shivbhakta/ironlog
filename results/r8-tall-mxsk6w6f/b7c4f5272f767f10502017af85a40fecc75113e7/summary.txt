@@ -1,0 +1,5 @@
+request: r8-tall-mxsk6w6f by builder
+PASS 328s #1 node tools/test/training-taps.js tools/test/jobs/schedule-tall.json --page 'features/schedule/dev.html?widgets=schedule:T' --widths 820,1440
+PASS 56s #2 node features/schedule/clip-check.js
+PASS 42s #3 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T' --widths 390,820,1440 --larger
+PASS 43s #4 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T&big=1' --widths 390,820,1440 --larger
