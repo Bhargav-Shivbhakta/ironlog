@@ -73,17 +73,18 @@ service cloud.firestore {
                    'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
                    'accounts', 'investments', 'incomeSources', 'taxReturns', 'dailyScores'];
     }
-    // Diet's health documents live in the `goals` kind under fixed ids. They are never reachable through a share level or a grant (even when `goals` itself is shared):
+    // Diet's health documents live in the `goals` kind under fixed ids (setup: birth year, height, sex, start and goal weight, pace; pace: the faster-pace record; proposal: the 7-day weight figure; review H2). They are never reachable through a share level or a grant (even when `goals` itself is shared):
     // only the owner reads or writes them. The ONE exception is the allergy list, which a household partner may read (get only, never list) while the owner's own `share` field is true (see its own match below).
-    function dietPrivateDoc(kind, id) { return kind == 'goals' && id in ['allergies', 'prefs', 'habits', 'pin', 'menus']; }
+    function dietPrivateDoc(kind, id) { return kind == 'goals' && id in ['allergies', 'prefs', 'habits', 'pin', 'menus', 'setup', 'pace', 'proposal']; }
     // Sign-in, device and personal-app settings: never visible to anyone else.
     function neverShareable(k) {
-      return k in ['private', 'pushSubscriptions', 'reminders', 'settings', 'layouts', 'photos',
+      return k in ['private', 'reminders', 'settings', 'layouts', 'photos',
                    'automations', 'proposals', 'automationRuns', 'taskTemplates', 'personalPlan', 'clockLog', 'skinPhotos', 'skinVault', 'pledges'];
     }
     // Kinds with their own match blocks below (not handled by the generic personal rule).
     // grants/circleRefs/account/busySlots are written by Cloud Functions only; the person reads them (own-tree read rule).
-    function specialKind(k) { return k in ['shares', 'changes', 'inbox', 'grants', 'circleRefs', 'account', 'busySlots', 'bankFeed', 'healthInbox']; }
+    // pushSubscriptions: written only by registerPush/unregisterPush (format checks, 10-device cap, push-service hosts only; review M2), read by the person.
+    function specialKind(k) { return k in ['shares', 'changes', 'inbox', 'grants', 'circleRefs', 'account', 'busySlots', 'bankFeed', 'healthInbox', 'pushSubscriptions']; }
     // One-record-per-day (or per fixed key) kinds: two offline devices may both "create" the same id.
     function dayKind(k) {
       return k in ['workouts', 'checkins', 'water', 'skinDone', 'skinTracking', 'skinReviews', 'blockDone',
@@ -100,6 +101,44 @@ service cloud.firestore {
                    'accounts', 'investments', 'incomeSources', 'taxReturns', 'settings'];
     }
     function householdDayKind(k) { return k in ['pantry', 'shopWeeks', 'settings']; }
+
+    // ---------- paid plans (docs/security/ENTITLEMENTS.md §4, §5.1; review M5) ----------
+    // A write of a paid kind needs that bundle: your own from the `ent` claim (end time in seconds, set by the billing functions),
+    // someone else's space from the DATA OWNER's entitlements/{uid}.effective, a household's from households/{hid}.ent.
+    // Reading and deleting are never gated. The lists between catalog:begin and catalog:end are printed by `node functions/lib/catalog.js`.
+    // catalog:begin
+    function bundleOf(k) {
+      return k in ['workouts', 'cardio', 'checkins', 'water', 'waterPlan', 'diary', 'goals', 'recipes', 'meals', 'trainingPlan', 'body', 'skinPlan', 'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews', 'skinPhotos', 'skinVault', 'pledges', 'pledgeShares', 'foods'] ? 'b'
+           : k in ['routines', 'blockDone', 'scheduleCategories', 'events', 'focusSessions', 'alarms', 'notes', 'occasions', 'occasionCategories', 'taskLists', 'taskTemplates', 'lists', 'listItems'] ? 'd'
+           : k in ['transactions', 'budgetCategories', 'bills', 'recurring', 'debts', 'accounts', 'investments', 'incomeSources', 'taxReturns', 'chores', 'choreLog', 'products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines'] ? 'h' : '';
+    }
+    function paidFieldsUsed(k) { return (k == 'tasks' && (request.resource.data.get('repeat', null) != null || request.resource.data.get('reminderRule', null) != null)); }
+    function paidFieldsBundle(k) { return k == 'tasks' ? 'd' : ''; }
+    // catalog:end
+    function untilOk(sec) { return sec is number && sec * 1000 > request.time.toMillis(); }
+    function iHave(b) { return b == '' || untilOk(request.auth.token.get('ent', {}).get(b, 0)); }
+    function ownerHas(uid, b) {
+      return b == '' || untilOk(get(/databases/$(database)/documents/entitlements/$(uid)).data.get('effective', {}).get(b, 0));
+    }
+    function hasBundle(uid, b) { return me() == uid ? iHave(b) : ownerHas(uid, b); }
+    function paidWriteOk(uid, kind) {
+      return hasBundle(uid, bundleOf(kind)) && (!paidFieldsUsed(kind) || hasBundle(uid, paidFieldsBundle(kind)));
+    }
+    function householdHas(hid, b) {
+      return b == '' || untilOk(get(/databases/$(database)/documents/households/$(hid)).data.get('ent', {}).get(b, 0));
+    }
+    function householdPaidOk(hid, kind) {
+      return householdHas(hid, bundleOf(kind)) && (!paidFieldsUsed(kind) || householdHas(hid, paidFieldsBundle(kind)));
+    }
+
+    // ---------- Pledge: a partner writes only their answer into a shared record (review L9) ----------
+    function partnerCreateOk(kind) { return kind != 'pledgeShares'; }
+    function partnerUpdateOk(kind) {
+      return kind != 'pledgeShares'
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'claimReply', 'updatedBy', 'updatedAt', 'lastChangeId'])
+            && request.resource.data.get('reply', null) in [null, 'yes', 'no']
+            && request.resource.data.get('claimReply', null) in [null, 'ok', 'no']);
+    }
 
     // ---------- share levels ----------
     // One lookup; a missing share doc is 'none' (explicit, so it never raises an error that could poison an `||`).
@@ -283,14 +322,16 @@ service cloud.firestore {
       allow create: if signedIn() && !specialKind(kind)
         && (shareableKind(kind) || neverShareable(kind))
         && newOwner() == uid && stampedNew() && smallDoc()
-        && (me() == uid || (!dietPrivateDoc(kind, id) && canWrite(uid, kind) && partnerLoggedNew(uid, kind, id)));
+        && (me() == uid || (!dietPrivateDoc(kind, id) && partnerCreateOk(kind) && canWrite(uid, kind) && partnerLoggedNew(uid, kind, id)))
+        && paidWriteOk(uid, kind);
       allow update: if signedIn() && !specialKind(kind)
         && (shareableKind(kind) || neverShareable(kind))
         && oldOwner() == uid && newOwner() == uid && smallDoc()
         && (stampedUpdate()                                            // normal update
             || (dayKind(kind) && stampedNew())                         // late create of a day record (offline)
             || (me() == uid && ownerFixedKind(kind) && stampedNew()))  // late create of an owner-only fixed doc
-        && (me() == uid || (!dietPrivateDoc(kind, id) && canWrite(uid, kind) && partnerLoggedUpdate(uid, kind, id)));
+        && (me() == uid || (!dietPrivateDoc(kind, id) && partnerUpdateOk(kind) && canWrite(uid, kind) && partnerLoggedUpdate(uid, kind, id)))
+        && paidWriteOk(uid, kind);
       // Hard delete: the owner only (the app soft-deletes; the purge removes). A partner "delete" is a soft delete.
       allow delete: if signedIn() && me() == uid && !specialKind(kind);
     }
@@ -313,11 +354,11 @@ service cloud.firestore {
         allow read: if isMember(hid) && householdKind(kind);
         allow create: if isMember(hid) && householdKind(kind)
           && newOwner() != 'MISSING' && householdOwnerOk(hid, newOwner())
-          && stampedNew() && smallDoc();
+          && stampedNew() && smallDoc() && householdPaidOk(hid, kind);
         allow update: if isMember(hid) && householdKind(kind)
           && oldOwner() != 'MISSING' && newOwner() == oldOwner() && householdOwnerOk(hid, oldOwner())
           && (stampedUpdate() || (householdDayKind(kind) && stampedNew()))
-          && smallDoc();
+          && smallDoc() && householdPaidOk(hid, kind);
         allow delete: if isMember(hid) && householdKind(kind)
           && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner());
       }
