@@ -116,3 +116,10 @@ test('events: pledge.failed (once, with the day it was lost), pledge.claimed and
   const b = await e.add(mk({ title: 'Stretch', start: '2026-12-13', length: 3, misses: 2 })); const r = await e.rest(b.id, '2026-12-13'); assert.ok(!r.error); assert.deepEqual(seen.filter((x) => x[0] === 'pledge.restDay').map((x) => x[1]), [{ pledgeId: b.id, date: '2026-12-13' }]);
   const c = await e.add(mk({ title: 'Read', length: 1, start: '2026-12-14', misses: 0 })); await e.tick(c.id, '2026-12-14'); await e.claim(c.id); assert.deepEqual(seen.filter((x) => x[0] === 'pledge.claimed').map((x) => x[1]), [{ pledgeId: c.id, date: '2026-12-14' }]);
 });
+test('weekly pledge: ticks this week against the target, and a chore pledge can be saved from the chores list', async () => {
+  const { weekNow } = await import('../core.js'); const d = device(), e = d.engine; await e.load();
+  const a = await e.add(mk({ title: 'Train', mode: 'perweek', perWeek: 3, start: '2026-12-14', length: 14 })); await e.tick(a.id, '2026-12-14');
+  assert.deepEqual(weekNow(e.view(e.raw(a.id)), '2026-12-14'), { t: 1, q: 3, met: false, left: 7 }); await e.tick(a.id, '2026-12-13').catch(() => {});
+  await d.store.create('chores', { name: 'Dishes', active: true }, { id: 'c1' }); assert.deepEqual(await e.chores(), [{ id: 'c1', name: 'Dishes' }]);
+  const c = await e.add(mk({ title: 'Dishes daily', kind: 'linked', src: { type: 'chore', id: 'c1', name: 'Dishes' } })); assert.ok(!c.error, c.message);
+});

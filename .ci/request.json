@@ -1,0 +1,18 @@
+{
+ "name": "pledge-fix4-mxsgnmdn",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/ui-check.js features/pledge/app.html --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-app.json --no-toast",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/pledge/app.html?theme=dark' --looks precision --widths 390,1440 --jobs tools/test/jobs/pledge-app.json --no-toast",
+   "minutes": 25
+  },
+  {
+   "run": "node --test engines/pledge/test/*.test.js features/pledge/*.test.js",
+   "minutes": 25
+  }
+ ]
+}
