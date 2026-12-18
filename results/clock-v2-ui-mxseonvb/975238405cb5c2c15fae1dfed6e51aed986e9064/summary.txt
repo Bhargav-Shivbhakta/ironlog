@@ -1,0 +1,8 @@
+request: clock-v2-ui-mxseonvb by builder
+PASS 361s #1 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-m.json
+PASS 494s #2 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-l.json
+PASS 198s #3 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:S' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-s.json
+PASS 420s #4 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-sheets.json
+PASS 91s #5 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:W' --widths 820,1440 --larger --jobs tools/test/jobs/clock-wide.json
+PASS 99s #6 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:T' --widths 820,1440 --larger --jobs tools/test/jobs/clock-tall.json
+PASS 66s #7 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&ring=1&speed=60' --widths 390,1440 --jobs tools/test/jobs/clock-ring.json
