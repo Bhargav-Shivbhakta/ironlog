@@ -1,0 +1,20 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --widths 390,1440 --no-toast
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(16) js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  338>328
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) js:PASS
+  warn overlap: clipped Study session missedMove to  441>431
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  334>324
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) js:PASS
+  warn overlap: clipped Study session missedMove to  437>427
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(13) js:PASS
+  warn overlap: clipped Schedule widget, large 358>358
+  warn overlap: clipped Study session missedMove to  336>326
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) js:PASS
+  warn overlap: clipped Schedule widget, large 461>461
+  warn overlap: clipped Study session missedMove to  439>429
+RESULT: PASS (6 warnings)
+
+
