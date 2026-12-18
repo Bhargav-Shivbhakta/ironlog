@@ -1,4 +1,4 @@
-// Small HTML helpers (the mockup's ic, esc, btn). Every control has data-act="nt.<name>|<arg>|<arg>".
+// Small HTML helpers (the mockup's ic, esc, btn). Every control has d
 import { icon } from '../../core/ui/icon.js';
 import { escapeHTML } from '../../core/widgets/frame.js';
 export const ic = icon;
