@@ -1,0 +1,15 @@
+$ node tools/perf/profile.js --root dist --query seed=0 --only todo,pledge,chores --runs 3 --vp phone
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| todo | 461 | 186 | 39 | 1.00 | 0.14 | 0.27 | 1.60 | 185 | 1.07 | 1 / 53 | 0 / 0 | 0 | 0 | BYTES LONGTASK |
+| chores | 482 | 196 | 47 | 1.00 | 0.15 | 0.30 | - | - | 1.07 | 1 / 51 | 1 / 52 | 0 | 0 | BYTES LONGTASK |
+| pledge | 459 | 185 | 38 | 1.00 | 0.14 | - | - | - | 1.07 | 1 / 52 | 0 / 0 | 0 | 0 | BYTES LONGTASK |
+todo phone cold ready 1.00 warm 0.14
+chores phone cold ready 1.00 warm 0.15
+pledge phone cold ready 1.00 warm 0.14
+
+

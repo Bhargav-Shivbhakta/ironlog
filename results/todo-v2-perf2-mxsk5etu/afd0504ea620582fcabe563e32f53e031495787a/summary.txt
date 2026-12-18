@@ -1,0 +1,6 @@
+request: todo-v2-perf2-mxsk5etu by builder
+FAIL 3s #1 release build + budget
+    FAIL water: 14.4 KB (heaviest modules: engines/water/engine.js (8.6 KB min); features/water/views-core.js (5.1 KB min); engines/water/adapters.js (3.6 KB min); engines/water/plan.js (1.7 KB min); features/water/peek.js (1.6 KB min); engines/water/read.js (1.4 KB min))
+    FAIL chores: 13.6 KB (heaviest modules: features/chores/widget-views-core.js (3.7 KB min); engines/chores/rules.js (3.1 KB min); engines/chores/infer.js (2.2 KB min); features/chores/model-read.js (2.2 KB min); features/chores/peek.js (2.1 KB min); engines/chores/plan.js (2.1 KB min))
+PASS 28s #2 node tools/perf/profile.js --root dist --query seed=0 --only todo,pledge,chores --runs 3 --vp phone
+PASS 24s #3 node tools/perf/profile.js --only todo,pledge --runs 3 --vp phone
