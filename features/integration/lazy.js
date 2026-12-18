@@ -6,7 +6,7 @@ import { KINDS } from '../today/catalog.js';
 
 // which feature file draws which kinds, and the CSS it needs (paths from the site root)
 export const APP_OF = { training: 'training', diet: 'diet', water: 'water', grocery: 'grocery', cook: 'grocery', budget: 'budget', chores: 'chores', todo: 'todo', upnext: 'todo', schedule: 'schedule', calendar: 'calendar', skin: 'skin', pledge: 'pledge', notes: 'notes' };
-export const CSS = { training: ['training', 'insights'], diet: ['diet', 'extra'], water: ['water'], grocery: ['grocery', 'shared', 'cook'], budget: ['budget'], chores: ['chores'], todo: ['todo'], schedule: ['schedule'], calendar: ['calendar'], skin: ['skin', 'skin-app'], pledge: ['pledge'], notes: ['notes'] };
+export const CSS = { training: ['training', 'insights'], diet: ['diet-widget', 'diet', 'extra'], water: ['water'], grocery: ['grocery', 'shared', 'cook'], budget: ['budget'], chores: ['chores'], todo: ['todo'], schedule: ['schedule'], calendar: ['calendar'], skin: ['skin', 'skin-app'], pledge: ['pledge'], notes: ['notes'] };
 
 const rows = (n) => Array.from({ length: n }, (_, i) => `<div class="wrow h${100 + i * 30}"><span class="t">Sample row ${i + 1}</span><span class="tm">—</span></div>`).join('');
 const stand = (line) => (size) => (size === 'S' ? `<p class="widget-big">—</p><p class="widget-sub">${line}</p>` : `<p class="widget-sub">${line}</p>${rows(size === 'M' ? 2 : 5)}`);
@@ -40,10 +40,13 @@ export const LOADERS = {
   async schedule(h, registry, c) { const { registerSchedule } = await import('../schedule/register.js'); return registerSchedule({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('schedule'), deps: h.shims.schedule(), nameOf: h.nameOf, look: c.look }); },
 };
 
+// the part of an app's stylesheets its peek needs (the rest links with the full app); the first-paint budget charges the peek for this part only (tools/release/budget.js)
+export const PEEK_CSS = { diet: ['diet-widget'] };
+
 // first-paint peeks (docs/briefs/peek-brief.txt): app -> async (h, registry, c) from features/<app>/peek.js. Each is a dynamic import, so nothing loads before that app's widget is first drawn.
 const via = (file, name) => async (h, registry, c) => (await import(file))[name](h, registry, c);
 export const PEEKS = { budget: via('../budget/peek.js', 'peekBudget'), calendar: via('../calendar/peek.js', 'peek'), grocery: via('../grocery/peek.js', 'peekGrocery'), notes: via('../notes/peek.js', 'peek'),
-  chores: via('../chores/peek.js', 'peek'), pledge: via('../pledge/peek.js', 'peek'), schedule: via('../schedule/peek.js', 'peek'), todo: via('../todo/peek.js', 'peek'), water: via('../water/peek.js', 'peekWater') };
+  chores: via('../chores/peek.js', 'peek'), diet: via('../diet/peek.js', 'peek'), pledge: via('../pledge/peek.js', 'peek'), schedule: via('../schedule/peek.js', 'peek'), todo: via('../todo/peek.js', 'peek'), water: via('../water/peek.js', 'peekWater') };
 
 // h: the hub, or a promise of it (the shell loads the hub while it draws the first screen). ctx: {who: () => name, look?, call?, transport?, link?: (cssHref) => void, loaders?}  link adds a stylesheet (browser); tests leave it out.
 export function createLazyRegistry(h, ctx = {}) {

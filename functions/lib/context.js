@@ -16,7 +16,7 @@ function makeContext(o = {}) {
     auth: o.auth || { setClaims: async () => {}, revokedAfter: async () => 0, deleteUser: async () => {}, email: async () => null },
     tasks: o.tasks || { enqueue: async () => {} },         // enqueue({name, queue, atMs, data})
     fcm: o.fcm || { send: async () => ({ ok: true }) },    // send({token, notification, data, webpush}) -> {ok} | {ok:false, code}
-    storage: o.storage || { put: async () => {}, get: async () => null, remove: async () => {}, signedUrl: async () => '', deletePrefix: async () => {} },
+    storage: o.storage || { put: async () => {}, get: async () => null, remove: async () => {}, removeSized: async () => null, signedUrl: async () => '', deletePrefix: async () => {} },
     mail: o.mail || { send: async () => {} },
     oidc: o.oidc || { verify: async () => null },          // verify(authHeader, {audience, email}) -> claims | null
     googleToken: o.googleToken || (async () => null),     // OAuth access token for Google APIs (service account)
