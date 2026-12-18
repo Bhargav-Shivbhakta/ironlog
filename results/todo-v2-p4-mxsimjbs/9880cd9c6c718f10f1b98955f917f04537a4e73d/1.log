@@ -1,0 +1,32 @@
+$ node tools/test/tmp-todo-verify4.js
+W 390 blocked ticks [{"lab":"Waiting, explain: Pack for the trip","act":"td.tick|tkmxsio60r5zlo","x":0,"y":0,"w":0,"h":0,"top":false}]
+  visible blocked ticks 0
+  blocked tick in search true
+  after click (search): toast Waiting on “Book flights for March”. Finish it first, or unlink it in the task. | sheet Search To-Do Open tasks 13 Pay the water bill Yesterday · Home Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam Pick up the dry cleaning Errands Renew the parking permit Tomorrow · Home Book flights for March Wednesday · 1 of 3
+  order ["Pay the water bill","Call the dentist","Reply to Sam about Saturday","Pick up the dry cleaning","Water the plants","Send the weekly report"]
+  banner buttons [{"t":"To today","x":65,"r":152,"w":87,"h":50,"ml":"-12px","mr":"0px","pad":"12px","bg":"rgb(200, 32, 42)","minw":"44px"},{"t":"Spread","x":146,"r":222,"w":76,"h":50,"ml":"-12px","mr":"0px","pad":"12px","bg":"rgb(238, 240, 244)","minw":"44px"},{"t":"Pick day","x":216,"r":303,"w":87,"h":50,"ml":"-12px","mr":"0px","pad":"12px","bg":"rgb(238, 240, 244)","minw":"44px"},{"t":"Not now","x":309,"r":353,"w":44,"h":44,"ml":"0px","mr":"0px","pad":"6px","bg":"rgba(0, 0, 0, 0)","minw":"auto"}]
+  chips 6px / flex / nowrap w=276
+  L rows shown 6 | head (none)
+  gap {"lastRowBottom":null,"footTop":387,"widgetH":432}
+  mockup dots 2
+  mockup L text To-Do 4 left Today Upcoming Week More Pay the water bill Do this first · Yesterday Call the dentist By 12:00 · Home 2 done today 12 open in all
+W 1440 blocked ticks [{"lab":"Waiting, explain: Pack for the trip","act":"td.tick|tkmxsiogdk5zao","x":21,"y":864.203125,"w":44,"h":44,"top":true}]
+  visible blocked ticks 1
+  after click: toast Waiting on “Book flights for March”. Finish it first, or unlink it in the task. | sheet (none)
+  still open? true
+  order ["Pay the water bill","Call the dentist","Reply to Sam about Saturday","Pick up the dry cleaning","Renew the parking permit","Book flights for March","Prepare the team update","Return the library books","Pack for the trip","Buy a card for Jo’s birthday","Send the weekly report","Fix the squeaky hall door","Plan the spring garden"]
+  banner buttons [{"t":"To today","x":65,"r":152,"w":87,"h":50,"ml":"-12px","mr":"0px","pad":"12px","bg":"rgb(200, 32, 42)","minw":"44px"},{"t":"Spread","x":146,"r":222,"w":76,"h":50,"ml":"-12px","mr":"0px","pad":"12px","bg":"rgb(238, 240, 244)","minw":"44px"},{"t":"Pick day","x":216,"r":303,"w":87,"h":50,"ml":"-12px","mr":"0px","pad":"12px","bg":"rgb(238, 240, 244)","minw":"44px"},{"t":"Not now","x":309,"r":353,"w":44,"h":44,"ml":"0px","mr":"0px","pad":"6px","bg":"rgba(0, 0, 0, 0)","minw":"auto"}]
+  chips 6px / flex / nowrap w=373.328125
+  L rows shown 6 | head (none)
+  gap {"lastRowBottom":null,"footTop":478,"widgetH":523}
+  mockup dots 0
+  mockup L text To-Do 4 left Today Upcoming Week More Pay the water bill Do this first · Yesterday Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam 2 done today 12 open in all
+WORDS parse preview To today Spread Pick day
+WORDS add toast Added "Call Sam" · 2026-12-18 18:00 Undo
+WORDS date sheet Move “Pay the water bill” Tap a day to move it. You can undo. Time optional No time 9:00 12:00 18:00 20:00 Day M T W T F S S 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 Jan 1 2 3 Someday
+  date acts ["sheet.close","td.dt.time|","td.dt.time|9:00","td.dt.time|12:00","td.dt.time|18:00","td.dt.time|20:00","td.dt.pick|0","td.dt.pick|1","td.dt.pick|2","td.dt.pick|3","td.dt.pick|4","td.dt.pick|5","td.dt.pick|6","td.dt.pick|7","td.dt.pick|8","td.dt.pick|9","td.dt.pick|10","td.dt.pick|11","td.dt.pick|12","td.dt.pick|13","td.dt.pick|14","td.dt.pick|15","td.dt.pick|16","td.dt.pick|17","td.dt.pick|18","td.dt.pick|19","td.dt.pick|20","td.dt.pick|null"]
+WORDS date toast Added "Call Sam" · 2026-12-18 18:00 Undo
+notes open control false
+notes js []
+
+
