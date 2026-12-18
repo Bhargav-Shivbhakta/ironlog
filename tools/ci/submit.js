@@ -10,7 +10,7 @@ const all = (k) => a.flatMap((x, i) => (x === k ? [a[i + 1]] : []));
 const name = (get('--name') || 'check').replace(/[^a-z0-9-]/gi, '-').toLowerCase() + '-' + Date.now().toString(36);
 const minutes = +(get('--minutes') || 15);
 const PRESETS = {
-  rules: [{ name: 'firestore + storage rules (emulator)', minutes: 20, run: 'cd test/rules && firebase emulators:exec --only firestore,storage --project demo-hub "node --test --test-concurrency=1 *.test.js"' }],
+  rules: [{ name: 'firestore + storage rules (emulator)', minutes: 20, run: 'cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf \'{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}\' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 *.test.js"' }],
   node: [{ name: 'all node tests', minutes: 20, run: 'node --test --test-concurrency=2 $(git ls-files "*.test.js" "*.test.mjs" | grep -v "^test/rules/" | grep -v "^functions/")' }, { name: 'functions tests', run: 'cd functions && npm test' }],
   build: [{ name: 'release build + budget', run: 'node tools/release/build.js' }],
   journeys: [{ name: 'journeys', minutes: 20, run: 'node tools/test/journeys.js' }],
