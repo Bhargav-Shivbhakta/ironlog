@@ -1,0 +1,9 @@
+request: pledge-v3-app-mxshgf5v by builder
+PASS 425s #1 node tools/test/ui-check.js 'features/pledge/app.html' --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-app.json
+PASS 404s #2 node tools/test/ui-check.js 'features/pledge/app.html?theme=dark' --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-app.json --no-toast
+PASS 73s #3 node tools/test/ui-check.js 'features/pledge/app.html?long=1&many=30' --widths 390,820,1440 --larger
+PASS 34s #4 node tools/test/ui-check.js 'features/pledge/app.html?long=1&many=30&theme=dark' --widths 390,1440 --larger --no-toast
+PASS 61s #5 node tools/test/ui-check.js 'features/pledge/app.html?tab=pledges' --widths 390,820,1440 --larger
+PASS 40s #6 node tools/test/ui-check.js 'features/pledge/app.html?tab=recap' --widths 390,820,1440 --larger
+PASS 40s #7 node tools/test/ui-check.js 'features/pledge/app.html?tab=partner' --widths 390,820,1440 --larger
+PASS 14s #8 node tools/test/ui-check.js 'features/pledge/app.html?empty=1' --widths 390,1440
