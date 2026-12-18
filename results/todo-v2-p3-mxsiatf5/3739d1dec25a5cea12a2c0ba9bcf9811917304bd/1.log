@@ -1,0 +1,19 @@
+$ node tools/test/tmp-todo-verify3.js
+390 dependent tkmxsiin5d581p|Pack for the trip
+  on Upcoming visible? false rows visible Renew the parking permit Tomorrow · Home
+  sheet Task Back to search Waiting on “Book flights for March” Finish that first, or unlink it below. Mark done Focus 25 min When Today Tomorrow Fri 18 Someday Steps Order Book flights for March Do this first Unlink Do this after… Call the dentist Pick up the dry cleaning Pay the water bill Return the library books Renew the parking permit Fix the squeaky hall door Plan the spring garden Send the weekly 
+  unlink control true
+  RESULT dependency unlink PASS taps 3 toast (none)
+  partner ticked Call the dentist
+  widget mentions "ticked it"? false null
+  Done view "ticked it"? false To-Do 4 left 4 today. 1 is overdue. Move it to today? To today Spread Pick day Today Upcoming Week More Pay the water bill Do this first · Yesterday 2 done today 13 open in all
+  js []
+1440 dependent tkmxsijgbx5npn|Pack for the trip
+  sheet Task Waiting on “Book flights for March” Finish that first, or unlink it below. Mark done Focus 25 min When Today Tomorrow Fri 18 Someday Steps Order Book flights for March Do this first Unlink Do this after… Call the dentist Pick up the dry cleaning Pay the water bill Return the library books Renew the parking permit Fix the squeaky hall door Plan the spring garden Send the weekly report Prepare 
+  unlink control true
+  RESULT dependency unlink PASS taps 2 toast (none)
+  partner ticked Call the dentist
+  widget mentions "ticked it"? false null
+  js []
+
+
