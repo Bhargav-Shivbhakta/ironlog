@@ -1271,6 +1271,7 @@ needs extra care (weight, body, period, birth year, progress photos: opt-in by n
 | `deletions` | `deletions/{uid}` | Core: data rights | functions-only, no client rule (14-day wait, then a tombstone) | none (denied) | f | R13 | — |
 | `choreHelpers` | `choreHelpers/{id}` | Chores: functions | functions-only, no client rule (helper links: label, chore ids, expiry, stopped flag; no names or notes; TTL on `expireAt`) | none (denied) | f | R13 | — |
 | `skinShares` | `skinShares/{id}` | Skin: functions | functions-only, no client rule (clinician links: owner, expiry, open times, sealed-bytes size; the bytes are in storage and cannot be read by the server; TTL on `expireAt`) | none (denied) | f | R13 | — |
+| `helperTicks` | `helperTicks/{id}` | Chores: functions | functions write (a helper's tick, pending); household members read, confirm or dismiss, mark applied (rules); TTL on `expireAt` | own match | f | R13 | — |
 | `config` | `config/flags` | Core: functions | functions-only, no client rule (kill switches, adapter toggles) | none (denied) | f | R13 | — |
 
 ### 5.1 Mismatches found on 2026-12-17 and what was done

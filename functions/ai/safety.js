@@ -54,6 +54,8 @@ function post(task, input, out) {
   if (task === 'schedule.readTimetable') for (const b of out.blocks || []) if (b.end <= b.start) bad.push(`${b.day} ends before it starts`);
   if (task === 'notes.sections') { const names = new Set([...(input.sections || []), 'Other']); const items = new Set(input.items || []); for (const a of out.assign || []) { if (!items.has(a.t)) bad.push('unknown item'); else if (!names.has(a.section)) bad.push('unknown section'); } }
   if (task === 'notes.readImage') (out.items || []).forEach((x, i) => { if (x.parent !== undefined && (x.parent >= out.items.length || x.parent === i)) bad.push('bad parent index'); });
+  if (task === 'pledge.rewrite' && !/\d/.test((out.proposal || {}).title || '')) bad.push('title has no number');
+  if (task === 'pledge.recap') eachString(out, (t) => { if (/\d{2,}\s?%|\bpercent\b/i.test(t)) bad.push('percentage'); });
   if (task === 'diet.mealPlan') for (const d of out.days || []) { const k = (d.meals || []).reduce((a, m) => a + (m.kcal || 0), 0); if (k < FLOOR_KCAL) bad.push(`day ${d.day} below calorie floor`); }
   if (task === 'diet.estimateFood' && out.isEstimate !== true) bad.push('estimate not labelled');
   if (task === 'training.progression') for (const c of out.changes || []) {

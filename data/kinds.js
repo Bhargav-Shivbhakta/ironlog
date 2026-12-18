@@ -122,6 +122,7 @@ deletions deletions/{uid} functions
 config config/flags functions
 choreHelpers choreHelpers/{id} functions
 skinShares skinShares/{id} functions
+helperTicks helperTicks/{id} members
 `;
 export const SERVER_KINDS = Object.freeze(Object.fromEntries(SERVER_TABLE.trim().split('\n').map((l) => {
   const [kind, path, who] = l.split(' ');

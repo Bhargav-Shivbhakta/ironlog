@@ -16,7 +16,7 @@ useRules('demo-hub-functions', async (db, by) => {
   await db.doc('entitlements/A').set({ effective: {} });
   for (const c of ['bankFeed', 'healthInbox']) await db.doc(`users/A/${c}/e1`).set({ owner: 'A', amount: 1250, imported: false, receivedAt: new Date() });   // written by bank sync / health ingest
   for (const [p, d] of Object.entries({ 'userSecrets/A': { k: 'x' }, 'bankItems/i1': { uid: 'A' }, 'bankStates/s1': { uid: 'A' }, 'healthTokens/t1': { uid: 'A' }, 'healthLinks/l1': { uid: 'A' },
-    'healthAccounts/A': { x: 1 }, 'caches/w1': { x: 1 }, 'idem/k1': { x: 1 }, 'deletions/A': { status: 'pending' }, 'choreHelpers/h1': { uid: 'A', hid: 'h1' }, 'skinShares/s1': { uid: 'A' }, 'config/flags': { adapters: {} } })) await db.doc(p).set(d);
+    'healthAccounts/A': { x: 1 }, 'caches/w1': { x: 1 }, 'idem/k1': { x: 1 }, 'deletions/A': { status: 'pending' }, 'choreHelpers/h1': { uid: 'A', hid: 'h1' }, 'helperTicks/t1': { hid: 'h1', linkId: 'l1', choreId: 'c1', label: 'Cleaner', state: 'pending', at: 1 }, 'helperTicks/t2': { hid: 'h1', state: 'confirmed', at: 1 }, 'helperTicks/t3': { hid: 'other', state: 'pending', at: 1 }, 'skinShares/s1': { uid: 'A' }, 'config/flags': { adapters: {} } })) await db.doc(p).set(d);
   for (const id of ['byok', 'export', 'deletion', 'blocks']) await db.doc(`users/A/account/${id}`).set({ status: 'ok' });
 });
 test('account/*: the person reads their entitlement; nobody writes it from the client; nobody else reads it', async () => {
@@ -77,4 +77,22 @@ test('account docs the functions write (entitlement, byok, export, deletion, blo
     await assertFails(as('A').doc(`users/A/account/${id}`).set({ status: 'x' })); await assertFails(as('A').doc(`users/A/account/${id}`).delete());
     await assertFails(as('B').doc(`users/A/account/${id}`).get()); await assertFails(as(null).doc(`users/A/account/${id}`).get());
   }
+});
+
+// ---- helperTicks: a helper-link tick waits for a member; members decide, nobody forges one ----
+const FS = () => require('firebase/compat/app').firestore.FieldValue.serverTimestamp();
+test('helperTicks: members of the household read, confirm or dismiss a pending tick; then mark a confirmed one applied', async () => {
+  await assertSucceeds(as('A').doc('helperTicks/t1').get()); await assertSucceeds(as('B').collection('helperTicks').where('hid', '==', 'h1').get());
+  await assertSucceeds(as('B').doc('helperTicks/t1').update({ state: 'confirmed', decidedBy: 'B', decidedAt: FS() }));
+  await assertSucceeds(as('A').doc('helperTicks/t2').update({ applied: true, appliedAt: FS() }));
+});
+test('helperTicks: nobody creates or deletes one; a decision cannot change anything else, be made by someone else, or be re-decided', async () => {
+  await assertFails(as('A').doc('helperTicks/new').set({ hid: 'h1', linkId: 'l', choreId: 'c', state: 'pending', at: 1 })); await assertFails(as('A').doc('helperTicks/t1').delete());
+  await assertFails(as('A').doc('helperTicks/t1').update({ state: 'confirmed', decidedBy: 'B', decidedAt: FS() })); await assertFails(as('A').doc('helperTicks/t1').update({ state: 'confirmed', decidedBy: 'A', decidedAt: FS(), choreId: 'other' }));
+  await assertFails(as('A').doc('helperTicks/t1').update({ state: 'pending', decidedBy: 'A', decidedAt: FS() })); await assertFails(as('A').doc('helperTicks/t2').update({ state: 'dismissed', decidedBy: 'A', decidedAt: FS() }));
+  await assertFails(as('A').doc('helperTicks/t1').update({ applied: true, appliedAt: FS() }));                  // applied only after confirmed
+});
+test('helperTicks: not readable or decidable by another household, a non-member or a signed-out visitor', async () => {
+  for (const u of ['X', null]) { await assertFails(as(u).doc('helperTicks/t1').get()); await assertFails(as(u).doc('helperTicks/t1').update({ state: 'confirmed', decidedBy: u || 'x', decidedAt: FS() })); }
+  await assertFails(as('A').doc('helperTicks/t3').get()); await assertFails(as('A').collection('helperTicks').get());
 });

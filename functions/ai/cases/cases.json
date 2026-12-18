@@ -365,6 +365,42 @@
    "expect": {
     "notes": "at most 3, describes colour or texture only, names no condition"
    }
+  },
+  {
+   "task": "pledge.suggestSource",
+   "input": {
+    "title": "Walk 8000 steps"
+   },
+   "expect": {
+    "src": "steps with min 8000"
+   }
+  },
+  {
+   "task": "pledge.rewrite",
+   "input": {
+    "text": "get fitter"
+   },
+   "expect": {
+    "proposal": "a title with a number, no extreme target"
+   }
+  },
+  {
+   "task": "pledge.recap",
+   "input": {
+    "kept": 9,
+    "total": 12,
+    "per": [
+     {
+      "title": "Evening walk",
+      "kept": 5,
+      "total": 7
+     }
+    ],
+    "line": "Mind Fridays."
+   },
+   "expect": {
+    "text": "one sentence, 160 characters at most, no percentage"
+   }
   }
  ]
 }

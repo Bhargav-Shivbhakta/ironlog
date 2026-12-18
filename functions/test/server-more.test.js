@@ -156,3 +156,29 @@ test('weatherForecast days carry uvMax, humidityPct (mean of the day\'s hours), 
   assert.deepEqual([r.days[0].uvMax, r.days[0].humidityPct, r.days[0].tempMaxC, r.days[0].tempMinC, r.days[0].rainPct], [0.9, 85, 8, 2, 10]); assert.deepEqual([r.days[1].uvMax, r.days[1].humidityPct, r.days[1].tempMinC], [null, 60, null]);
   const bare = meteo.normalize({ ...OM, hourly: undefined }); assert.equal(bare.days[0].humidityPct, null);
 });
+
+// ---- chore helper ticks (docs/DECISIONS.md "chore helper ticks") ----
+test('helper tick: lands PENDING (never done), one per chore per link per day, only for chores on the link, page shows what was ticked', async () => {
+  const { ctx, db } = mk(); const l = await helper.create(ctx, R('u1', { label: 'Cleaner', choreIds: ['c1'], days: 7 })); const token = tokenOf(l.url);
+  const r = (await helper.tick(ctx, { body: { token, choreId: 'c1' } })).body; assert.deepEqual(r, { ok: true, state: 'pending' });
+  const [id, t] = [...db.store.entries()].find(([k]) => k.startsWith('helperTicks/')); assert.match(id, /^helperTicks\/[\w-]+__c1__20261217$/); assert.deepEqual([t.hid, t.state, t.label, t.choreId], ['h1', 'pending', 'Cleaner', 'c1']); assert.equal(Object.keys(t).includes('doneBy'), false);
+  assert.equal(db.read('households/h1/chores/c1').lastCompleted, undefined, 'the chore itself is untouched');
+  assert.equal((await helper.tick(ctx, { body: { token, choreId: 'c1' } })).body.duplicate, true); assert.equal([...db.store.keys()].filter((k) => k.startsWith('helperTicks/')).length, 1);
+  assert.deepEqual((await helper.page(ctx, { body: { token } })).body.ticked, ['c1']);
+  assert.equal(await code(helper.tick(ctx, { body: { token, choreId: 'c2' } })), 'input.invalid', 'c2 is not on the link'); assert.equal(await code(helper.tick(ctx, { body: { token, choreId: '../x' } })), 'input.invalid'); assert.equal(await code(helper.tick(ctx, { body: { token } })), 'input.invalid');
+  ctx._.clock.t += 86400e3; assert.equal((await helper.tick(ctx, { body: { token, choreId: 'c1' } })).body.duplicate, undefined, 'a new day, a new tick');
+});
+test('helper tick: forged, stopped and ended links tick nothing; off without key; rate limited per link; a deleted chore is not found', async () => {
+  const { ctx, db } = mk(); const l = await helper.create(ctx, R('u1', { label: 'Cleaner', choreIds: ['c1'], days: 1 })); const token = tokenOf(l.url); const [id, exp, sig] = token.split('.');
+  for (const bad of [`${id}.${exp}.${'1'.repeat(32)}`, 'junk', '']) assert.equal(await code(helper.tick(ctx, { body: { token: bad, choreId: 'c1' } })), 'not.found');
+  db.seed('households/h1/chores/c1', { name: 'Hoover', deleted: true }); assert.equal(await code(helper.tick(ctx, { body: { token, choreId: 'c1' } })), 'not.found'); db.seed('households/h1/chores/c1', { name: 'Hoover' });
+  await helper.revoke(ctx, R('u1', { id })); assert.equal(await code(helper.tick(ctx, { body: { token, choreId: 'c1' } })), 'helper.stopped');
+  const e = mk(); const l2 = await helper.create(e.ctx, R('u1', { label: 'X', choreIds: ['c1'], days: 1 })); e.ctx._.clock.t += 2 * 86400e3; assert.equal(await code(helper.tick(e.ctx, { body: { token: tokenOf(l2.url), choreId: 'c1' } })), 'helper.ended');
+  assert.equal(await code(helper.tick(mk({ secrets: { HELPER_SIGNING_KEY: '' } }).ctx, { body: { token, choreId: 'c1' } })), 'helper.off');
+  const f = mk(); const l3 = await helper.create(f.ctx, R('u1', { label: 'X', choreIds: ['c1'], days: 1 })); for (let i = 0; i < 30; i++) await helper.tick(f.ctx, { body: { token: tokenOf(l3.url), choreId: 'c1' } }); assert.equal(await code(helper.tick(f.ctx, { body: { token: tokenOf(l3.url), choreId: 'c1' } })), 'rate.limited'); assert.ok(!sig || true);
+});
+test('helper tick sweep: after 24 h a pending tick is confirmed only for households that turned auto-confirm on', async () => {
+  const { ctx, db } = mk(); db.seed('helperTicks/a', { hid: 'h1', state: 'pending', at: ctx.now() - 25 * 3600e3, choreId: 'c1' }); db.seed('helperTicks/b', { hid: 'h1', state: 'pending', at: ctx.now() - 3600e3, choreId: 'c1' }); db.seed('helperTicks/c', { hid: 'h2', state: 'pending', at: ctx.now() - 30 * 3600e3, choreId: 'c1' });
+  assert.equal(await helper.sweep(ctx), 0, 'off by default'); db.seed('households/h1/settings/chores', { helperAutoConfirm: true });
+  assert.equal(await helper.sweep(ctx), 1); assert.deepEqual([db.read('helperTicks/a').state, db.read('helperTicks/a').auto, db.read('helperTicks/b').state, db.read('helperTicks/c').state], ['confirmed', true, 'pending', 'pending']);
+});

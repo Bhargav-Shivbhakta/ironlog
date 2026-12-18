@@ -323,6 +323,20 @@ service cloud.firestore {
       }
     }
 
+    // ---------- helper ticks: a cleaner's tick on a chore, written by the helper-link function only; household members read, confirm or dismiss, then mark applied (docs/DECISIONS.md "chore helper ticks") ----------
+    match /helperTicks/{id} {
+      allow read: if signedIn() && isMember(resource.data.get('hid', ''));
+      allow create, delete: if false;
+      allow update: if signedIn() && isMember(resource.data.get('hid', ''))
+        && ((resource.data.get('state', '') == 'pending'
+             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'decidedBy', 'decidedAt'])
+             && request.resource.data.get('state', '') in ['confirmed', 'dismissed']
+             && request.resource.data.get('decidedBy', '') == me() && request.resource.data.get('decidedAt', null) == request.time)
+         || (resource.data.get('state', '') == 'confirmed'
+             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['applied', 'appliedAt'])
+             && request.resource.data.get('applied', false) == true && request.resource.data.get('appliedAt', null) == request.time));
+    }
+
     // ---------- circles (Shape B): a shared space with members and roles; membership is written by functions only ----------
     function circleMember(cid) {
       return signedIn() && exists(/databases/$(database)/documents/circles/$(cid)/members/$(me()));

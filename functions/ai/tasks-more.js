@@ -5,6 +5,8 @@
 //   task.images  how many photos the task takes (the payload cap scales with it); task.maxBytes the cap for a text-heavy task
 //   task.finish  server-set fields added after the checks pass (the model never decides them)
 const ALLERGENS = ['milk', 'eggs', 'fish', 'crustaceans', 'molluscs', 'treenuts', 'peanuts', 'wheat', 'soy', 'sesame', 'celery', 'mustard', 'lupin', 'sulphites'];   // the 14 declared names (engines/diet/allergen.js)
+// Pledge's source ids: engines/pledge/sources.js TYPES (test/ai-pledge.test.js fails if the two lists differ).
+const PLEDGE_SOURCES = ['schedule', 'daypct', 'morning', 'gym', 'cardio', 'volume', 'weigh', 'pace', 'weightgoal', 'steps', 'diet', 'protein', 'calories', 'skin', 'skinfull', 'chore', 'chores_all', 'todo', 'todon', 'water', 'watern', 'sleep', 'focus', 'overall'];
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 module.exports = ({ S, N, I, A, O, HM, IMAGE }) => {
@@ -57,6 +59,19 @@ module.exports = ({ S, N, I, A, O, HM, IMAGE }) => {
       instruction: 'Summarise the note in at most two sentences, then list up to 8 short bullet points of the key facts, decisions or to-dos. Use only what the note says.',
       input: O({ text: S(20000) }), output: O({ summary: S(600), bullets: A(S(200), 8) }) },
 
+    // ---- Pledge (client: engines/pledge/adapters.js; shapes in features/pledge/README.md; Body bundle). Rules answer first on the device; the AI only proposes and the app re-checks every field. ----
+    'pledge.suggestSource': { bundle: 'b', model: 'haiku', maxOut: 200, units: 1,
+      instruction: 'Pick the one source id from the allowed list that could tick this pledge by itself (for example "Run 3 times a week" -> cardio). Add the parameter that source needs only when the title states it (steps: min; sleep: hours; focus: minutes; water amount: litres; whole day: pct). If nothing fits, return src null. Never invent a source id.',
+      input: O({ title: S(80) }), output: O({ src: { type: ['object', 'null'], properties: { type: { type: 'string', enum: PLEDGE_SOURCES }, name: S(60), min: N(0, 100000), pct: N(1, 100), before: HM, n: I(1, 50), litres: N(0.5, 10), hours: N(1, 14), minutes: N(1, 600), target: N(1, 500), dir: { type: 'string', enum: ['up', 'down'] } }, required: ['type'], additionalProperties: false } }) },
+    'pledge.rewrite': { bundle: 'b', model: 'haiku', maxOut: 300, units: 1,
+      instruction: 'Rewrite a vague promise as one measurable pledge title with a number in it (at most 80 characters), for example "get fitter" -> "Train 3 times a week". Keep what the person wants; do not make it harder than they asked, never set an extreme target, and never suggest eating less or losing weight faster. Add "mode": "perweek" with "perWeek" (1 to 7) only for a weekly count. Add "src" only when one allowed source id clearly fits.',
+      input: O({ text: S(120) }),
+      output: O({ proposal: O({ title: S(80), src: O({ type: { type: 'string', enum: PLEDGE_SOURCES } }, ['type']), target: N(1, 100000), mode: { type: 'string', enum: ['perweek'] }, perWeek: I(1, 7) }, ['title']) }) },
+    'pledge.recap': { bundle: 'b', model: 'haiku', maxOut: 120, units: 1,
+      instruction: 'Write ONE friendly sentence (at most 160 characters) about last week from the counts given. Kind and plain; no percentages, no shaming, no advice about food or weight, no personal names. Use a pledge title only when one is given.',
+      input: O({ kept: I(0, 1000), total: I(0, 1000), per: A(O({ title: S(60), kept: I(0, 100), total: I(0, 100) }, ['kept', 'total']), 12), line: S(160) }, ['kept', 'total']),
+      output: O({ text: S(160) }) },
+
     // ---- Skin (behind config/flags.skinAi; describe what changed, never diagnose) -----------------------------------------------
     'skin.readLabel': { bundle: 'b', model: 'haiku', maxOut: 1200, units: 3, vision: true, flag: 'skinAi',
       instruction: 'Read the product label in the image: the product name and the ingredient list in the order printed (INCI names), one per entry. If the image is not a product label, return no ingredients and confidence 0.',
@@ -67,4 +82,4 @@ module.exports = ({ S, N, I, A, O, HM, IMAGE }) => {
       output: O({ notes: A(S(240), 3) }) },
   };
 };
-module.exports.ALLERGENS = ALLERGENS;
+module.exports.ALLERGENS = ALLERGENS; module.exports.PLEDGE_SOURCES = PLEDGE_SOURCES;

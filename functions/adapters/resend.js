@@ -14,8 +14,8 @@ const SECRETS = ['RESEND_API_KEY', 'MAIL_FROM'];
 const URL_OK = /^https:\/\/[^\s<>"']{10,2000}$/;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TEMPLATES = {
-  export: ({ url, expiresAt }) => {
-    const days = Math.max(1, Math.round((expiresAt - Date.now()) / 86400000)) || 7;
+  export: ({ url, expiresAt, now }) => {
+    const days = Math.max(1, Math.round((expiresAt - now) / 86400000)) || 7;
     return { subject: 'Your Home Hub data export is ready',
       text: `Your export is ready. Download it here (the link works for ${days} days):\n\n${url}\n\nIf you did not ask for this, change your password and ignore this email.`,
       html: `<p>Your export is ready. The link works for ${days} days.</p><p><a href="${esc(url)}">Download your data</a></p><p>If you did not ask for this, change your password and ignore this email.</p>` };
@@ -36,7 +36,7 @@ async function send(ctx, { uid, template, url, expiresAt }) {
   await base.requireOn(ctx, 'resend', 'mail', SECRETS);
   const tpl = TEMPLATES[template]; if (!tpl || !URL_OK.test(String(url || ''))) fail('input.invalid');
   const to = await ctx.auth.email(uid); if (!to) fail('mail.badRequest');                         // no address on the account: nothing to send to
-  const m = tpl({ url, expiresAt: expiresAt || ctx.now() + 7 * 86400000 });
+  const m = tpl({ now: ctx.now(), url, expiresAt: expiresAt || ctx.now() + 7 * 86400000 });
   const r = await http.call(ctx, { url: 'https://api.resend.com/emails', method: 'POST', timeoutMs: 15000, retries: 1, retryOn: [500, 503],
     headers: { authorization: `Bearer ${ctx.secret('RESEND_API_KEY')}`, 'idempotency-key': `${template}-${sha256(`${uid}|${url}`).slice(0, 40)}` },
     json: { from: ctx.secret('MAIL_FROM'), to, subject: m.subject, text: m.text, html: m.html } });

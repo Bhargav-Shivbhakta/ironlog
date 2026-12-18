@@ -137,4 +137,6 @@ exports.skinShareRevoke = call('files', 'skinShareRevoke', (c, r) => skinShare.r
 exports.skinShareOpens = call('files', 'skinShareOpens', (c, r) => skinShare.opens(c, r));
 // Public pages (no App Check possible: the reader has no app); each checks its own signed token or unguessable id, and answers any origin (no cookies are involved).
 exports.choreHelperPage = hook('files', 'choreHelperPage', (c, r) => helper.page(c, { body: r.body }), { cors: true });
+exports.choreHelperTick = hook('files', 'choreHelperTick', (c, r) => helper.tick(c, { body: r.body }), { cors: true });
+exports.helperTickSweep = onSchedule({ ...opts('files'), schedule: 'every 60 minutes', timeoutSeconds: 120 }, async () => { await helper.sweep(bound('files')()); });
 exports.skinShareData = hook('files', 'skinShareData', (c, r) => skinShare.data(c, { body: r.body }), { cors: true });
