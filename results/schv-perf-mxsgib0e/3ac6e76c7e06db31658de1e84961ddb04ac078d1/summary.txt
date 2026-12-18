@@ -1,0 +1,7 @@
+request: schv-perf-mxsgib0e by builder
+PASS 24s #1 node tools/perf/profile.js --only schedule --runs 3 --vp phone,laptop
+PASS 1s #2 node tools/perf/profile.js --only schedule --runs 3 --vp phone --root dist
+PASS 13s #3 node tools/perf/taps.js --json /tmp/t.json; cat /tmp/t.json | head -c 3000
+PASS 17s #4 node features/schedule/a11y-check.js 'features/schedule/dev.html?widgets=schedule:L' --widths 390,1440
+FAIL 17s #5 node features/schedule/drag-check.js
+    FAIL press and hold, then drag, lifts and moves the block (09:00–11:00)

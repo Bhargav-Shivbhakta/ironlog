@@ -1,0 +1,71 @@
+$ node tools/perf/taps.js --json /tmp/t.json; cat /tmp/t.json | head -c 3000
+Tap latency, median of 1, phone, CPU 4x, dev tree
+
+| Door | Tap | Press shown ms (target <= 100) | Event Timing ms | Longest task after ms (target <= 50) |
+|---|---|--:|--:|--:|
+| today | tab: Apps | 13 | 16 | 25 |
+| today | tab: Search | 12 | 16 | 25 |
+| today | tab: Today | 13 | 16 | 98 |
+| today | Add sheet opens | 15 | 16 | 25 |
+| today | Add sheet closes | 23 | 32 | 25 |
+| today | widget header (opens app) | 13 | 16 | 25 |
+| diet | Diet: first control (sheet) | 18 | 16 | 25 |
+[
+ {
+  "door": "today",
+  "name": "tab: Apps",
+  "press": 13,
+  "pressed": true,
+  "event": 16,
+  "task": 25
+ },
+ {
+  "door": "today",
+  "name": "tab: Search",
+  "press": 12,
+  "pressed": true,
+  "event": 16,
+  "task": 25
+ },
+ {
+  "door": "today",
+  "name": "tab: Today",
+  "press": 13,
+  "pressed": true,
+  "event": 16,
+  "task": 98
+ },
+ {
+  "door": "today",
+  "name": "Add sheet opens",
+  "press": 15,
+  "pressed": true,
+  "event": 16,
+  "task": 25
+ },
+ {
+  "door": "today",
+  "name": "Add sheet closes",
+  "press": 23,
+  "pressed": true,
+  "event": 32,
+  "task": 25
+ },
+ {
+  "door": "today",
+  "name": "widget header (opens app)",
+  "press": 13,
+  "pressed": true,
+  "event": 16,
+  "task": 25
+ },
+ {
+  "door": "diet",
+  "name": "Diet: first control (sheet)",
+  "press": 18,
+  "pressed": true,
+  "event": 16,
+  "task": 25
+ }
+]
+

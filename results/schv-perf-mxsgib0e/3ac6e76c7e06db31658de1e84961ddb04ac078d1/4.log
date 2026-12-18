@@ -1,0 +1,9 @@
+$ node features/schedule/a11y-check.js 'features/schedule/dev.html?widgets=schedule:L' --widths 390,1440
+PASS  390px precision: axe 0 violations; 18 tab stops, 0 unnamed, 0 without focus ring; sheet: opens=true focusStaysInside=true closes=true focusBack=true
+PASS  390px almanac: axe 0 violations; 18 tab stops, 0 unnamed, 0 without focus ring; sheet: opens=true focusStaysInside=true closes=true focusBack=true
+PASS  390px daylight: axe 0 violations; 18 tab stops, 0 unnamed, 0 without focus ring; sheet: opens=true focusStaysInside=true closes=true focusBack=true
+PASS  1440px precision: axe 0 violations; 18 tab stops, 0 unnamed, 0 without focus ring; sheet: opens=true focusStaysInside=true closes=true focusBack=true
+PASS  1440px almanac: axe 0 violations; 18 tab stops, 0 unnamed, 0 without focus ring; sheet: opens=true focusStaysInside=true closes=true focusBack=true
+PASS  1440px daylight: axe 0 violations; 18 tab stops, 0 unnamed, 0 without focus ring; sheet: opens=true focusStaysInside=true closes=true focusBack=true
+
+
