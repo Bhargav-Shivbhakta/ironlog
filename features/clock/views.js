@@ -75,8 +75,8 @@ export function body(v, size, key) {
     let o = ''; if (v.focusOn) o += focusRow(v); const t0 = v.timers[0]; v.timers.slice(1).forEach((t) => { o += timerRow(v, t, 6); });
     const top = v.alarms.slice(0, 2); top.forEach((a, i) => { o += alarmRow(v, a, i ? 9 : 7); });
     if (!o && !t0) o = `<p class="empty-line">${ic('bell')}Nothing running. Start a timer or a focus.</p>`;
-    const tf = t0 ? `<span class="tfold" role="group" aria-label="${esc(t0.name)} timer">${t0.run ? ibtn(A('tm.pause', t0.id), 'pause', 'Pause ' + t0.name + ' timer', 'icon-btn--tinted') : ibtn(A('tm.resume', t0.id), 'play', 'Resume ' + t0.name + ' timer', 'icon-btn--tinted')}<span class="cd" data-live="t:${t0.id}">${dur(v.tLeft(t0))}</span>${ibtn(A('tm.del', t0.id), 'x', 'Delete ' + t0.name + ' timer')}</span>` : btn(A('tm.new'), 'Timer', 'btn--secondary', 'timer');
-    return `<p class="wsub ell" data-fit="20"><span data-live="clock">${v.clock}</span> \u00b7 ${v.dateS}</p><div class="rows">${o}</div><div class="wfoot" data-fit="1">${tf}${v.focusOn ? '' : btn(A('fo.start'), 'Focus ' + v.prefsFocus.work, 'btn--secondary', 'play')}</div>`;
+    const tf = t0 ? `<span class="tfold" role="group" aria-label="${esc(t0.name)} timer">${t0.run ? ibtn(A('tm.pause', t0.id), 'pause', 'Pause ' + t0.name + ' timer', 'icon-btn--tinted') : ibtn(A('tm.resume', t0.id), 'play', 'Resume ' + t0.name + ' timer', 'icon-btn--tinted')}<span class="cd" data-live="t:${t0.id}">${dur(v.tLeft(t0))}</span>${ibtn(A('tm.del', t0.id), 'x', 'Delete ' + t0.name + ' timer')}${ibtn(A('tm.new'), 'plus', 'New timer', 'icon-btn--tinted')}</span>` : btn(A('tm.new'), 'Timer', 'btn--secondary', 'timer');
+    return `<p class="wsub ell" data-fit="8"><span data-live="clock">${v.clock}</span> \u00b7 ${v.dateS}</p><div class="rows">${o}</div><div class="wfoot" data-fit="1">${tf}${v.focusOn ? '' : btn(A('fo.start'), 'Focus ' + v.prefsFocus.work, 'btn--secondary', 'play')}</div>`;
   }
   if (size === 'L') return lhead(v) + panel(v, key);
   if (size === 'W') return wcol(v) + panel(v, key, false, true, true);

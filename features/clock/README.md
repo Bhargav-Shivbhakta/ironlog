@@ -24,7 +24,7 @@ Until the phone app's alarm is on, every word says "reminder". Settings has one 
 ## Not done (and why)
 - **Nothing was tried on a real phone or in a real browser with push.** The alarm ringing with the app closed needs the server's `reminders` sender and `registerPush` live (not in this build) and the native app built in Xcode (written, not compiled).
 - Sounds: five tones and four ambient sounds are made by code; the licensed-sound slot is built and empty (needs a commissioned or licensed set and its contract). Settings shows no Sounds section until licensed audio exists.
-- M folds its first running timer into the footer (pause or resume, time, delete) beside Focus, so Daylight M (190 px) keeps one reminder row; a new timer while one runs starts from the Clock sheet's Timers tab. Dev option `h12=1` shows the 12-hour clock.
+- M folds its first running timer into the footer (pause or resume, time, delete) beside Focus, so Daylight M (190 px) keeps one reminder row; a "+" (New timer) beside it starts another. The date line hides only after the second reminder row. Dev option `h12=1` shows the 12-hour clock.
 - Focus together: the sheet and the engine side work against `deps.rooms`; no room transport exists yet, so there is no join-by-code screen.
 - Lock-screen countdown, wake missions, smart wake window, app blocking, Watch, HealthKit sleep: native only, not started.
 - Automations that need other apps' events (`cook.step`, `trip.changed`, `day.offChanged`) are built and tested with plain inputs; those events do not exist yet.
