@@ -1,0 +1,7 @@
+request: sec-fix-mxsf2bab by builder
+PASS 52s #1 firestore + storage rules (emulator)
+PASS 88s #2 all node tests
+PASS 2s #3 functions tests
+FAIL 7s #4 node tools/test/snapshot-privacy.js
+    FAIL an ordinary widget is kept (the snapshot works)
+PASS 1s #5 node tools/test/viewer-pages.js
