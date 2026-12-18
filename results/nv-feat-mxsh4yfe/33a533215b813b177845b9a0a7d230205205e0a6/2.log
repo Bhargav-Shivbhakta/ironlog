@@ -1,0 +1,26 @@
+$ node features/notes/test/screens.js
+ok   390: folders lists every tag as a folder
+ok   390: no sideways overflow in folders
+ok   390: one folder opens at a time
+ok   390: a note in a folder opens
+ok   390: backlinks name the note that links here
+ok   390: a link to a missing note offers to make it
+ok   390: no sideways overflow in links
+ok   390: the missing note is made
+ok   390: no Summarise row while the AI helper is off
+ok   390: Summarise shows when the helper is on
+ok   390: the summary is shown
+ok   390: no sideways overflow in summary
+ok   390: Add to the top of the note writes it
+ok   390: Tidy up lists what it found to tick or untick
+ok   390: only the kept line becomes an item in a new checklist
+ok   390: Ask me: tag suggestion chips show on a note (1)
+ok   390: a suggested tag is added with one tap
+FAIL 390: a shared list suggests who does the item
+ok   390: no sideways overflow in the who chip
+ERR page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.sheet [data-act^="nt.whogive|"]')
+
+
+
