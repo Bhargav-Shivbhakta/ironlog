@@ -1,0 +1,5 @@
+request: bud-long-mxshtiw6 by builder
+PASS 41s #1 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1' --widths 390,820,1440 --larger --no-toast
+PASS 39s #2 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:M&long=1' --widths 390,820,1440 --larger --no-toast
+PASS 40s #3 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:W&long=1' --widths 390,820,1440 --larger --no-toast
+PASS 40s #4 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&empty=1' --widths 390,820,1440 --larger --no-toast
