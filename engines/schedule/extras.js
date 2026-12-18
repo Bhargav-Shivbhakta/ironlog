@@ -92,10 +92,10 @@ export function createExtras(S) {
     if (n.tick) { try { await n.tick(); } catch { /* the host ticks too */ } }
     return { sent };
   };
-  // the banner: the newest message from Schedule that the person has not answered and that is still about now
+  // the banner: the newest message from Schedule that the person has not answered, until they dismiss it or the block (or event) ends
   E.banner = async () => {
     const n = deps.notify; if (!n || !n.inbox) return null;
-    for (const msg of n.inbox()) { if (S.now() - msg.at > 90 * 60000) break; for (const it of msg.items || []) { if (it.app !== 'schedule' || !it.ref) continue; if (await S.kv.get('sch.banner.' + it.id)) continue; const d = await S.day(it.ref.date), x = d.items.find((q) => q.id === it.ref.id); if (!x || x.done) continue; return { id: it.id, msgId: msg.id, title: it.title, ref: it.ref, canDone: x.type === 'block', start: x.startHM }; } }
+    const rn = S.rnow(); for (const msg of n.inbox()) { for (const it of msg.items || []) { if (it.app !== 'schedule' || !it.ref) continue; if (await S.kv.get('sch.banner.' + it.id)) continue; const d = await S.day(it.ref.date), x = d.items.find((q) => q.id === it.ref.id); if (!x || x.done) continue; if (it.ref.date < rn.date || (it.ref.date === rn.date && x.end <= rn.minutes)) continue; return { id: it.id, msgId: msg.id, title: it.title, ref: it.ref, canDone: x.type === 'block', start: x.startHM }; } }
     return null;
   };
   E.bannerAct = async (b, action) => {

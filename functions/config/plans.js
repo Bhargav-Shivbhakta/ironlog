@@ -25,7 +25,7 @@ const AI_CAPS = Object.freeze({
 const VOICE_CAPS = Object.freeze({ free: { day: 0, month: 0 }, trial: { day: 15, month: 90 }, paid: { day: 30, month: 300 } });
 const VOICE = Object.freeze({ url: 'https://api.openai.com/v1/audio/transcriptions', model: 'gpt-transcribe', maxBytes: 5 * 1024 * 1024, unitBytes: 256 * 1024, timeoutMs: 45000 });
 // Files: attachments (Notes, To-Do) and chore photos live in the bucket under users/{uid}/ or households/{hid}/; the server signs every upload and download.
-const FILES = Object.freeze({ attachMaxBytes: 4 * 1024 * 1024, proofMaxBytes: IMAGE_MAX_BYTES_C, quotaBytes: 250 * 1024 * 1024, urlTtlSec: 600 });
+const FILES = Object.freeze({ attachMaxBytes: 4 * 1024 * 1024, proofMaxBytes: IMAGE_MAX_BYTES_C, sealedMaxBytes: 3 * 1024 * 1024, quotaBytes: 250 * 1024 * 1024, urlTtlSec: 600 });
 // Links: a clinician link or a helper link lasts at most this long, and a clinician bundle is at most this big (sealed bytes, base64 on the wire).
 const LINKS = Object.freeze({ skinMaxDays: 30, skinDefaultDays: 7, skinMaxBytes: 6 * 1024 * 1024, skinMaxOpens: 100, helperMaxDays: 90, helperMaxChores: 60, helperMaxLive: 10 });
 const BURST = Object.freeze({ perMinute: 5, duplicateWindowSec: 10 });
@@ -58,6 +58,7 @@ const LIMITS = Object.freeze({
   sharing: { limit: 60, windowSec: 3600 },
   report: { limit: 10, windowSec: 86400 },
   block: { limit: 20, windowSec: 86400 },
+  notify: { limit: 30, windowSec: 3600 },       // notifyMember sends an hour per sender
   byok: { limit: 20, windowSec: 3600 },
   ingestBurst: { limit: 12, windowSec: 60 },  // requests per minute per ingest token (the Shortcut sends a few a day)
   ingest: { limit: 1000, windowSec: 86400 }, // samples per day per ingest token
