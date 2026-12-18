@@ -1,0 +1,30 @@
+{
+ "name": "clock-v2-dark-long-mxsfxcc5",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&theme=dark' --widths 390,1440 --larger --jobs tools/test/jobs/clock-l.json",
+   "minutes": 20
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&theme=dark' --widths 390,1440 --larger --jobs tools/test/jobs/clock-m.json",
+   "minutes": 20
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&long=1&big=1' --widths 390,1440 --larger",
+   "minutes": 20
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&long=1&big=1&running=1' --widths 390,1440 --larger",
+   "minutes": 20
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:S&long=1&big=1' --widths 390,1440 --larger",
+   "minutes": 20
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&running=1' --widths 390,820 --larger --jobs tools/test/jobs/clock-m.json",
+   "minutes": 20
+  }
+ ]
+}

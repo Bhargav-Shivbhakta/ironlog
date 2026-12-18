@@ -1,5 +1,5 @@
 // The door-level switch between the DEV backends (memory store, made-up people) and FIREBASE (Auth, Firestore, callable functions, App Check), by config:
-//   window.HUB_CONFIG = { mode: 'firebase', firebase: {apiKey, authDomain, projectId, appId, …}, region: 'us-central1', appCheck: {siteKey, debugToken?}, sdkBase: 'https://www.gstatic.com/firebasejs/<version>/' }
+//   window.HUB_CONFIG = { mode: 'firebase', firebase: {apiKey, authDomain, projectId, appId, …}, region: 'us-central1', appCheck: {siteKey, debugToken?} }   (the SDK itself: vendor/firebase, see loadSdk)
 // No config (or mode 'dev') = dev. `?backend=dev` forces dev. Same interfaces either way: the Data store, `identity` parts {auth, functions, store:{system}}, and
 // `call(name, payload)` (server names, features/integration/server.js). The SDK modules are loaded by `importer` so tests pass fakes.
 // NOT RUN against real Firebase (no network or emulator here): the tests use fake SDK modules and check the translation, the order and the switch.
@@ -15,8 +15,21 @@ export function pickMode(search = '', config = {}) {
   if (/[?&]backend=dev\b/.test(search)) return 'dev';
   return config.mode === 'firebase' && config.firebase && config.firebase.projectId ? 'firebase' : 'dev';
 }
-export async function loadSdk(config, importer = (u) => import(u)) {
-  const base = config.sdkBase || ''; if (!base) throw new Error('HUB_CONFIG.sdkBase is missing');
+// The SDK is served from our own origin (vendor/firebase/<version>/, review M7): pinned files, so the page's CSP needs no third-party script host.
+// Each file is fetched and its SHA-384 compared with SDK_HASHES before it is imported; a changed file stops the sign-in with a clear error.
+// HUB_CONFIG.sdkBase is no longer used (the CSP would refuse a CDN anyway).
+export const SDK_VERSION = '10.12.2';
+export const SDK_HASHES = {  "firebase-app.js": "sha384-eUWAOO+xeliY45HGUYtYeCYtZ2AuPpGmprwPu+2FVYB4gvq/qOkUb9H2B+pqSrAt",  "firebase-app-check.js": "sha384-WCWRtXtYXUNMx7uouvrAV2rlBoN+aM+ozatNgfuCfLO9Klb7k4GvBaiMcd5RoYm+",  "firebase-auth.js": "sha384-lpAq6pQ/yrDupodZau7aqZOM8ZCMTeg/PWwOMnCPcjPh2so8L7bazDqMwMiU9qFL",  "firebase-firestore.js": "sha384-bxxk/M8zl8fjDgiRWGrd8jDMVtSq5T0Z6BB6ZBzDp392HQDWko6TQglV8Ds0dkx3",  "firebase-functions.js": "sha384-+a2iYBiN8uClb+uvtKFygfatdVZ/k2hVqym5GPTb//aPQeObmcJUHUvJcCb+JcgI" };
+const vendorBase = () => new URL(`../vendor/firebase/${SDK_VERSION}/`, import.meta.url).href;     // source: doors/ -> /vendor; built: assets/ -> /vendor
+async function sha384(buf) { const d = await globalThis.crypto.subtle.digest('SHA-384', buf); let b = ''; for (const x of new Uint8Array(d)) b += String.fromCharCode(x); return 'sha384-' + btoa(b); }
+export async function verifySdk(base, fetcher = globalThis.fetch) {
+  await Promise.all(Object.values(SDK_FILES).map(async (f) => {
+    const r = await fetcher(base + f, { cache: 'no-cache' }); if (!r.ok) throw new Error('Firebase SDK file missing: ' + f);
+    if ((await sha384(await r.arrayBuffer())) !== SDK_HASHES[f]) throw new Error('Firebase SDK file changed: ' + f);
+  }));
+}
+export async function loadSdk(config, importer = null, { base = vendorBase(), verify = verifySdk } = {}) {
+  if (!importer) { await verify(base); importer = (u) => import(/* @vite-ignore */ u); }        // a test passes its own importer (fake modules): nothing to verify
   const out = {}; await Promise.all(Object.entries(SDK_FILES).map(async ([k, f]) => { out[k] = await importer(base + f); })); return out;
 }
 

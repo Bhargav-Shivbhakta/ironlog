@@ -12,7 +12,7 @@ function fakeSdk() {
     'firebase-firestore.js': { initializeFirestore: (a, o) => (log.push(['firestore']), { app: a, o }), persistentLocalCache: (x) => x, persistentMultipleTabManager: () => ({}), serverTimestamp: () => ({}), increment: () => ({}), arrayUnion: () => ({}), arrayRemove: () => ({}), deleteField: () => ({}), doc() {}, collection() {} },
     'firebase-functions.js': { getFunctions: (a, r) => (log.push(['getFunctions', r]), { r }), httpsCallable: (f, n) => async (d) => (log.push(['call', n, d]), { data: { ok: n } }) },
   };
-  return { log, importer: async (u) => { const m = mods[u.replace('https://sdk.test/', '')]; if (!m) throw new Error('unexpected module ' + u); return m; } };
+  return { log, importer: async (u) => { const m = mods[u.replace(/^.*\//, '')]; if (!m) throw new Error('unexpected module ' + u); return m; } };
 }
 
 test('mode: dev unless the config says firebase with a project; ?backend=dev forces dev', () => {
@@ -40,5 +40,13 @@ test('firebase: call() goes through the server names; the Data store is the real
   assert.throws(() => bk.plug({ session: () => null, me: () => null, partner: () => null }), /once/);
 });
 test('a missing SDK base or module is a clear error', async () => {
-  await assert.rejects(loadSdk({}), /sdkBase/); await assert.rejects(loadSdk({ sdkBase: 'https://sdk.test/' }, async () => { throw new Error('404'); }), /404/); assert.equal(Object.keys(SDK_FILES).length, 5);
+  await assert.rejects(loadSdk({}, async () => { throw new Error('404'); }), /404/); assert.equal(Object.keys(SDK_FILES).length, 5);
+});
+test('the Firebase SDK is our own pinned copy: the default base is vendor/firebase/<version>/, every file matches SDK_HASHES, a changed file is refused before import', async () => {
+  const { SDK_HASHES, SDK_VERSION, verifySdk } = await import('./backends.js'); const fs = await import('node:fs'), crypto = await import('node:crypto');
+  for (const f of Object.values(SDK_FILES)) { const b = fs.readFileSync(new URL(`../vendor/firebase/${SDK_VERSION}/${f}`, import.meta.url)); assert.equal('sha384-' + crypto.createHash('sha384').update(b).digest('base64'), SDK_HASHES[f], f); assert.doesNotMatch(b.toString(), /from\s*"https:/, f + ' imports nothing from another site'); }
+  const ok = async (u) => ({ ok: true, arrayBuffer: async () => fs.readFileSync(new URL(`../vendor/firebase/${SDK_VERSION}/${u.replace(/^.*\//, '')}`, import.meta.url)) });
+  await verifySdk('x/', ok);
+  const bad = async (u) => (u.endsWith('firebase-auth.js') ? { ok: true, arrayBuffer: async () => Buffer.from('tampered') } : ok(u)); await assert.rejects(verifySdk('x/', bad), /changed: firebase-auth\.js/);
+  let imported = 0; await assert.rejects(loadSdk({}, null, { base: 'x/', verify: (b) => verifySdk(b, bad) }), /changed/); assert.equal(imported, 0);
 });

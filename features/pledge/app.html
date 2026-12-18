@@ -25,6 +25,7 @@ import { mountApp } from './app.js';
 setIconBase(new URL('../../design/kit/icons.svg', import.meta.url).href); watchSize(document.documentElement, window);
 const q = new URLSearchParams(location.search), day = q.get('day') || '2026-12-13', time = q.get('time') || '09:40', [hh, mm] = time.split(':').map(Number);
 if (q.get('look')) document.documentElement.dataset.look = q.get('look');
+if (q.get('theme')) document.documentElement.dataset.theme = q.get('theme');
 if (q.get('text') === 'large') document.documentElement.dataset.textSize = 'large';
 const bus = createBus({ strict: false }), registry = createRegistry();
 const w = await registerPledge({ registry, bus, today: () => day, nowMin: () => hh * 60 + mm, dev: { long: q.get('long') === '1', many: +(q.get('many') || 0), empty: q.get('empty') === '1' } });
