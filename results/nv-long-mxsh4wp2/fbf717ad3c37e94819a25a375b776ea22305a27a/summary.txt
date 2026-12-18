@@ -1,0 +1,5 @@
+request: nv-long-mxsh4wp2 by builder
+PASS 57s #1 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L&long=1' --widths 390,820,1440 --larger --no-toast
+PASS 14s #2 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L&many=120' --widths 390,1440 --no-toast
+PASS 14s #3 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L&empty=1' --widths 390,1440 --no-toast
+PASS 22s #4 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:W&long=1' --widths 1440 --larger --no-toast
