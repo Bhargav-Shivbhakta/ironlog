@@ -1,0 +1,22 @@
+{
+ "name": "sec-fix-ui-mxsffjfn",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/snapshot-privacy.js",
+   "minutes": 15
+  },
+  {
+   "run": "node tools/test/csp-check.js",
+   "minutes": 15
+  },
+  {
+   "run": "node tools/release/build.js && node tools/test/csp-check.js dist && node tools/test/snapshot-privacy.js dist",
+   "minutes": 15
+  },
+  {
+   "run": "node tools/test/journeys.js",
+   "minutes": 15
+  }
+ ]
+}
