@@ -1,0 +1,92 @@
+$ node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:W&long=1&many=1' --widths 820,1440 --larger --max 40
+precision 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:n/a js:PASS
+  warn overlap: clipped 32 today. 14 are overdue. Mo 367>365
+  warn overlap: ellipsis Task number 1 with a few mor 255>255
+  warn overlap: ellipsis Task number 7 with a few mor 255>255
+  warn overlap: ellipsis Task number 67 with a few mo 255>255
+  warn overlap: ellipsis Task number 97 with a few mo 255>255
+precision 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:n/a js:PASS
+  warn overlap: clipped 32 today. 14 are overdue. Mo 367>365
+  warn overlap: ellipsis Task number 1 with a few mor 255>255
+  warn overlap: ellipsis Task number 7 with a few mor 255>255
+  warn overlap: ellipsis Task number 67 with a few mo 255>255
+  warn overlap: ellipsis Task number 97 with a few mo 255>255
+precision 1440 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) toast:n/a js:PASS
+  warn overlap: clipped 32 today. 14 are overdue. Mo 440>438
+  warn overlap: ellipsis Task number 1 with a few mor 328>328
+  warn overlap: ellipsis Task number 19 with a few mo 328>328
+  warn overlap: ellipsis Task number 37 with a few mo 328>328
+  warn overlap: ellipsis Task number 7 with a few mor 328>328
+  warn overlap: ellipsis Task number 67 with a few mo 328>328
+  warn overlap: ellipsis Task number 97 with a few mo 328>328
+precision 1440 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) toast:n/a js:PASS
+  warn overlap: clipped 32 today. 14 are overdue. Mo 440>438
+  warn overlap: ellipsis Task number 1 with a few mor 328>328
+  warn overlap: ellipsis Task number 19 with a few mo 328>328
+  warn overlap: ellipsis Task number 37 with a few mo 328>328
+  warn overlap: ellipsis Task number 7 with a few mor 328>328
+  warn overlap: ellipsis Task number 67 with a few mo 328>328
+  warn overlap: ellipsis Task number 97 with a few mo 328>328
+almanac 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:n/a js:PASS
+  warn overlap: clipped 32 today. 14 are overdue. Mo 365>363
+  warn overlap: ellipsis Task number 1 with a few mor 253>253
+  warn overlap: ellipsis Task number 7 with a few mor 253>253
+  warn overlap: ellipsis Task number 67 with a few mo 253>253
+  warn overlap: ellipsis Task number 97 with a few mo 253>253
+almanac 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:n/a js:PASS
+  warn overlap: clipped 32 today. 14 are overdue. Mo 365>363
+  warn overlap: ellipsis Task number 1 with a few mor 253>253
+  warn overlap: ellipsis Task number 7 with a few mor 253>253
+  warn overlap: ellipsis Task number 67 with a few mo 253>253
+  warn overlap: ellipsis Task number 97 with a few mo 253>253
+almanac 1440 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) toast:n/a js:PASS
+  warn overlap: clipped 32 today. 14 are overdue. Mo 438>436
+  warn overlap: ellipsis Task number 1 with a few mor 326>326
+  warn overlap: ellipsis Task number 19 with a few mo 326>326
+  warn overlap: ellipsis Task number 37 with a few mo 326>326
+  warn overlap: ellipsis Task number 7 with a few mor 326>326
+  warn overlap: ellipsis Task number 67 with a few mo 326>326
+  warn overlap: ellipsis Task number 97 with a few mo 326>326
+almanac 1440 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) toast:n/a js:PASS
+  warn overlap: clipped 32 today. 14 are overdue. Mo 438>436
+  warn overlap: ellipsis Task number 1 with a few mor 326>326
+  warn overlap: ellipsis Task number 19 with a few mo 326>326
+  warn overlap: ellipsis Task number 37 with a few mo 326>326
+  warn overlap: ellipsis Task number 7 with a few mor 326>326
+  warn overlap: ellipsis Task number 67 with a few mo 326>326
+  warn overlap: ellipsis Task number 97 with a few mo 326>326
+daylight 820 | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:n/a js:PASS
+  warn overlap: clipped 32 today. 14 are overdue. Mo 366>364
+  warn overlap: ellipsis Task number 1 with a few mor 254>254
+  warn overlap: clipped Next 7 days 72TomorrowTask n 364>364
+  warn overlap: ellipsis Task number 7 with a few mor 254>254
+  warn overlap: ellipsis Task number 67 with a few mo 254>254
+  warn overlap: ellipsis Task number 97 with a few mo 254>254
+daylight 820 +Larger | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:n/a js:PASS
+  warn overlap: clipped 32 today. 14 are overdue. Mo 366>364
+  warn overlap: ellipsis Task number 1 with a few mor 254>254
+  warn overlap: clipped Next 7 days 72TomorrowTask n 364>364
+  warn overlap: ellipsis Task number 7 with a few mor 254>254
+  warn overlap: ellipsis Task number 67 with a few mo 254>254
+  warn overlap: ellipsis Task number 97 with a few mo 254>254
+daylight 1440 | overlap:WARN(8) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) toast:n/a js:PASS
+  warn overlap: clipped 32 today. 14 are overdue. Mo 439>437
+  warn overlap: ellipsis Task number 1 with a few mor 327>327
+  warn overlap: ellipsis Task number 19 with a few mo 327>327
+  warn overlap: ellipsis Task number 37 with a few mo 327>327
+  warn overlap: clipped Next 7 days 72TomorrowTask n 437>437
+  warn overlap: ellipsis Task number 7 with a few mor 327>327
+  warn overlap: ellipsis Task number 67 with a few mo 327>327
+  warn overlap: ellipsis Task number 97 with a few mo 327>327
+daylight 1440 +Larger | overlap:WARN(8) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) toast:n/a js:PASS
+  warn overlap: clipped 32 today. 14 are overdue. Mo 439>437
+  warn overlap: ellipsis Task number 1 with a few mor 327>327
+  warn overlap: ellipsis Task number 19 with a few mo 327>327
+  warn overlap: ellipsis Task number 37 with a few mo 327>327
+  warn overlap: clipped Next 7 days 72TomorrowTask n 437>437
+  warn overlap: ellipsis Task number 7 with a few mor 327>327
+  warn overlap: ellipsis Task number 67 with a few mo 327>327
+  warn overlap: ellipsis Task number 97 with a few mo 327>327
+RESULT: PASS (12 warnings)
+
+

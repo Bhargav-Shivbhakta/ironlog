@@ -1,0 +1,43 @@
+$ node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:S&long=1' --widths 390,820,1440 --larger --max 40
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 105>105
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 105>105
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 120>120
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 120>120
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 157>157
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 157>157
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 101>101
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 101>101
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 116>116
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 116>116
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 153>153
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 153>153
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, small 173>173
+  warn overlap: ellipsis Pay the water bill Rearrange 103>103
+daylight 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, small 173>173
+  warn overlap: ellipsis Pay the water bill Rearrange 103>103
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 118>118
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, small 188>188
+  warn overlap: ellipsis Pay the water bill Rearrange 118>118
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 155>155
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 155>155
+RESULT: PASS (18 warnings)
+
+

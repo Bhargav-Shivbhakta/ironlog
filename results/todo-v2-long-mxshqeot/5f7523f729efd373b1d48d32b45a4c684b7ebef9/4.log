@@ -1,0 +1,106 @@
+$ node tools/test/ui-check.js 'features/todo/dev.html?widgets=upnext:L&long=1&many=1' --widths 390,820,1440 --larger --max 40
+precision 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 695>356
+  warn overlap: ellipsis Deep work Rearrangement of t 248>248
+  warn overlap: ellipsis Glass of water Rearrangement 248>248
+  warn overlap: ellipsis Lunch with Sam Rearrangement 248>248
+precision 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 720>356
+  warn overlap: ellipsis Deep work Rearrangement of t 248>248
+  warn overlap: ellipsis Glass of water Rearrangement 248>248
+  warn overlap: ellipsis Lunch with Sam Rearrangement 248>248
+precision 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 710>386
+  warn overlap: ellipsis Deep work Rearrangement of t 278>278
+  warn overlap: ellipsis Glass of water Rearrangement 278>278
+  warn overlap: ellipsis Lunch with Sam Rearrangement 278>278
+  warn overlap: ellipsis Team call Rearrangement of t 278>278
+precision 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 735>386
+  warn overlap: ellipsis Deep work Rearrangement of t 278>278
+  warn overlap: ellipsis Glass of water Rearrangement 278>278
+  warn overlap: ellipsis Lunch with Sam Rearrangement 278>278
+  warn overlap: ellipsis Team call Rearrangement of t 278>278
+precision 1440 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 747>459
+  warn overlap: ellipsis Deep work Rearrangement of t 351>351
+  warn overlap: ellipsis Glass of water Rearrangement 351>351
+  warn overlap: ellipsis Lunch with Sam Rearrangement 351>351
+  warn overlap: ellipsis Team call Rearrangement of t 351>351
+precision 1440 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 771>459
+  warn overlap: ellipsis Deep work Rearrangement of t 351>351
+  warn overlap: ellipsis Glass of water Rearrangement 351>351
+  warn overlap: ellipsis Lunch with Sam Rearrangement 351>351
+  warn overlap: ellipsis Team call Rearrangement of t 351>351
+almanac 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 695>356
+  warn overlap: ellipsis Deep work Rearrangement of t 244>244
+  warn overlap: ellipsis Glass of water Rearrangement 244>244
+  warn overlap: ellipsis Lunch with Sam Rearrangement 244>244
+almanac 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 720>356
+  warn overlap: ellipsis Deep work Rearrangement of t 244>244
+  warn overlap: ellipsis Glass of water Rearrangement 244>244
+  warn overlap: ellipsis Lunch with Sam Rearrangement 244>244
+almanac 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 710>386
+  warn overlap: ellipsis Deep work Rearrangement of t 274>274
+  warn overlap: ellipsis Glass of water Rearrangement 274>274
+  warn overlap: ellipsis Lunch with Sam Rearrangement 274>274
+  warn overlap: ellipsis Team call Rearrangement of t 274>274
+almanac 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 735>386
+  warn overlap: ellipsis Deep work Rearrangement of t 274>274
+  warn overlap: ellipsis Glass of water Rearrangement 274>274
+  warn overlap: ellipsis Lunch with Sam Rearrangement 274>274
+  warn overlap: ellipsis Team call Rearrangement of t 274>274
+almanac 1440 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 747>459
+  warn overlap: ellipsis Deep work Rearrangement of t 347>347
+  warn overlap: ellipsis Glass of water Rearrangement 347>347
+  warn overlap: ellipsis Lunch with Sam Rearrangement 347>347
+  warn overlap: ellipsis Team call Rearrangement of t 347>347
+almanac 1440 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 771>459
+  warn overlap: ellipsis Deep work Rearrangement of t 347>347
+  warn overlap: ellipsis Glass of water Rearrangement 347>347
+  warn overlap: ellipsis Lunch with Sam Rearrangement 347>347
+  warn overlap: ellipsis Team call Rearrangement of t 347>347
+daylight 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 696>358
+  warn overlap: ellipsis Deep work Rearrangement of t 246>246
+  warn overlap: ellipsis Glass of water Rearrangement 246>246
+  warn overlap: ellipsis Lunch with Sam Rearrangement 246>246
+daylight 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 721>358
+  warn overlap: ellipsis Deep work Rearrangement of t 246>246
+  warn overlap: ellipsis Glass of water Rearrangement 246>246
+  warn overlap: ellipsis Lunch with Sam Rearrangement 246>246
+daylight 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 711>388
+  warn overlap: ellipsis Deep work Rearrangement of t 276>276
+  warn overlap: ellipsis Glass of water Rearrangement 276>276
+  warn overlap: ellipsis Lunch with Sam Rearrangement 276>276
+  warn overlap: ellipsis Team call Rearrangement of t 276>276
+daylight 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 736>388
+  warn overlap: ellipsis Deep work Rearrangement of t 276>276
+  warn overlap: ellipsis Glass of water Rearrangement 276>276
+  warn overlap: ellipsis Lunch with Sam Rearrangement 276>276
+  warn overlap: ellipsis Team call Rearrangement of t 276>276
+daylight 1440 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 748>461
+  warn overlap: ellipsis Deep work Rearrangement of t 349>349
+  warn overlap: ellipsis Glass of water Rearrangement 349>349
+  warn overlap: ellipsis Lunch with Sam Rearrangement 349>349
+  warn overlap: ellipsis Team call Rearrangement of t 349>349
+daylight 1440 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Up next widget, large 772>461
+  warn overlap: ellipsis Deep work Rearrangement of t 349>349
+  warn overlap: ellipsis Glass of water Rearrangement 349>349
+  warn overlap: ellipsis Lunch with Sam Rearrangement 349>349
+  warn overlap: ellipsis Team call Rearrangement of t 349>349
+RESULT: PASS (18 warnings)
+
+

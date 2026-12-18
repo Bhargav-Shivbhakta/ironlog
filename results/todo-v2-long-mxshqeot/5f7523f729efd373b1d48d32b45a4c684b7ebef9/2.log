@@ -1,0 +1,69 @@
+$ node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:M&long=1' --widths 390,820,1440 --larger --max 40
+precision 390 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, medium 356>356
+  warn overlap: ellipsis Pay the water bill Rearrange 290>290
+  warn overlap: ellipsis Call the dentist Rearrangeme 270>270
+precision 390 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, medium 356>356
+  warn overlap: ellipsis Pay the water bill Rearrange 290>290
+  warn overlap: ellipsis Call the dentist Rearrangeme 270>270
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 320>320
+  warn overlap: ellipsis Call the dentist Rearrangeme 300>300
+precision 820 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, medium 386>386
+  warn overlap: ellipsis Pay the water bill Rearrange 320>320
+  warn overlap: ellipsis Call the dentist Rearrangeme 300>300
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 393>393
+  warn overlap: ellipsis Call the dentist Rearrangeme 373>373
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 393>393
+  warn overlap: ellipsis Call the dentist Rearrangeme 373>373
+almanac 390 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, medium 356>356
+  warn overlap: ellipsis Pay the water bill Rearrange 286>286
+  warn overlap: ellipsis Call the dentist Rearrangeme 266>266
+almanac 390 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, medium 356>356
+  warn overlap: ellipsis Pay the water bill Rearrange 286>286
+  warn overlap: ellipsis Call the dentist Rearrangeme 266>266
+almanac 820 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, medium 386>386
+  warn overlap: ellipsis Pay the water bill Rearrange 316>316
+  warn overlap: ellipsis Call the dentist Rearrangeme 296>296
+almanac 820 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, medium 386>386
+  warn overlap: ellipsis Pay the water bill Rearrange 316>316
+  warn overlap: ellipsis Call the dentist Rearrangeme 296>296
+almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 389>389
+  warn overlap: ellipsis Call the dentist Rearrangeme 369>369
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 389>389
+  warn overlap: ellipsis Call the dentist Rearrangeme 369>369
+daylight 390 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, medium 358>358
+  warn overlap: ellipsis Pay the water bill Rearrange 288>288
+  warn overlap: ellipsis Call the dentist Rearrangeme 268>268
+daylight 390 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, medium 358>358
+  warn overlap: ellipsis Pay the water bill Rearrange 288>288
+  warn overlap: ellipsis Call the dentist Rearrangeme 268>268
+daylight 820 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, medium 388>388
+  warn overlap: ellipsis Pay the water bill Rearrange 318>318
+  warn overlap: ellipsis Call the dentist Rearrangeme 298>298
+daylight 820 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, medium 388>388
+  warn overlap: ellipsis Pay the water bill Rearrange 318>318
+  warn overlap: ellipsis Call the dentist Rearrangeme 298>298
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 391>391
+  warn overlap: ellipsis Call the dentist Rearrangeme 371>371
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a js:PASS
+  warn overlap: ellipsis Pay the water bill Rearrange 391>391
+  warn overlap: ellipsis Call the dentist Rearrangeme 371>371
+RESULT: PASS (18 warnings)
+
+

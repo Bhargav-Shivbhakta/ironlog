@@ -1,0 +1,7 @@
+request: todo-v2-long-mxshqeot by builder
+PASS 48s #1 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:L&long=1&many=1' --widths 390,820,1440 --larger --max 40
+PASS 37s #2 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:M&long=1' --widths 390,820,1440 --larger --max 40
+PASS 37s #3 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:S&long=1' --widths 390,820,1440 --larger --max 40
+PASS 38s #4 node tools/test/ui-check.js 'features/todo/dev.html?widgets=upnext:L&long=1&many=1' --widths 390,820,1440 --larger --max 40
+PASS 43s #5 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:L&empty=1' --widths 390,820,1440 --larger --max 40
+PASS 30s #6 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:W&long=1&many=1' --widths 820,1440 --larger --max 40
