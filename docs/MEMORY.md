@@ -20,6 +20,7 @@ move anything decided into DECISIONS.md.
 - First rules emulator run ever (T-115): 151/155 pass; 4 fails being fixed. Journeys remote: 8/10 (J3 Schedule tick id, J7 To-Do view id) sent to builders.
 
 ### Queue (lead, 2026-12-18 00:30 UTC)
+- UNCOMMITTED: server round 3 (notifyMember, sealed photos, sharePaused) is in functions/ mixed with the security fixer's work: commit together when the fixer reports. tools/test/srv.js bypassCSP: add a separate CSP test so the harness still checks the policy.
 - Shell: a Settings control for theme (Light / Dark / Auto) writing data-theme (kit dark mode is in, 34d04e3); per-app sharing switches (view default, edit per app, CEO 2026-12-18).
 - Verify: Training, Water, Diet, Skin, Chores after the peek round; Budget, To-Do, Grocery, Notes, Schedule, Calendar after their rounds.
 - Pledge fix round: docs/briefs/pledge-fix-brief.txt (resume builder aa46d2e179aa097ea; new agent if it will not resume).
