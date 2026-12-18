@@ -1,4 +1,5 @@
-/* The shared UI kit, in load order: tokens (three looks, light, sizes, Larger text), extracted components, glue, look skins.
+/* The shared UI kit, in load order: tokens (three looks, light and dark, sizes, Larger text), extracted components, glue, look skins,
+   dark mode (dark.css; dark-auto.css for data-theme="auto").
    One <link rel="stylesheet" href="…/design/kit/index.css"> gives a page everything; a door can load the files one by one. */
 @import url("../tokens.css");
 @import url("base.css");
@@ -10,4 +11,6 @@
 @import url("revisions.css");
 @import url("glue.css");
 @import url("../looks.css");
+@import url("dark.css");
+@import url("dark-auto.css");
 @import url("page.css");

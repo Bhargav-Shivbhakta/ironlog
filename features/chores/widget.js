@@ -6,6 +6,7 @@ import { confirmDialog } from '../../core/ui/dialog.js';
 import { placeToast } from '../toast-place.js';
 import { widgetBody, headTools, headMeta, allListHTML } from './widget-views.js';
 import { fit } from './fit.js';
+import { decorate as decorateFor } from './decorate.js';
 
 
 // deps: {model, registry, today, look?, kv?, router?}
@@ -14,20 +15,11 @@ export function installChores({ model: m, registry, today, look = () => document
   const eng = m.engine;
   if (typeof document !== 'undefined' && !document.querySelector('link[data-chores-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./chores.css', import.meta.url).href; l.dataset.choresCss = '1'; document.head.append(l); }
   const ensure = () => (m.b ? Promise.resolve() : (loading = loading || m.load()));
-  const metaText = (size) => headMeta(m, size);
+  const metaText = (size) => headMeta(m, size), decorate = () => decorateFor(m);
 
   registry.register({ type: 'chores', app: 'chores', title: 'Chores', icon: 'spray-can',
     async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => { decorate(); fit(); })); return { body: widgetBody(m, size), tools: headTools(m, size), meta: size === 'M' ? metaText('M') : '' }; } });
 
-  // the header of the Wide widget names the home; M shows its late and due-today count with the late part in red (the frame escapes meta, so it is set here)
-  function decorate() {
-    document.querySelectorAll('.widget[data-type="chores"]').forEach((el) => {
-      const size = el.dataset.size, cnt = el.querySelector('.cnt');
-      if (size === 'M' && cnt && m.b) { const k = m.counts(); cnt.className = 'cnt wmeta'; cnt.innerHTML = (k.late ? `<span class="late">${k.late} late</span> · ` : '') + `${k.today} due today`; }
-      if (size === 'W') { const s = el.querySelector('.widget-head > span'); if (s) s.textContent = 'Chores for the home'; }
-      if (size === 'S' && cnt) cnt.remove();
-    });
-  }
   async function refresh() {
     for (const el of document.querySelectorAll('.widget[data-type="chores"]')) {
       const size = el.dataset.size, body = el.querySelector('.widget-body'); if (!body || el.dataset.state === 'loading') continue;

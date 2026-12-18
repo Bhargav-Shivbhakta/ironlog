@@ -1,0 +1,10 @@
+{
+ "name": "j2-base-mxsenjad",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "git checkout HEAD~1 -- engines/water/engine.js engines/chores/engine.js features/water/views.js features/chores/model.js features/chores/widget-views.js features/chores/widget.js features/chores/chores.css features/training/model.js && rm -f engines/water/read.js engines/chores/board.js features/water/peek.js features/water/views-core.js features/water/views-wide.js features/chores/peek.js features/chores/decorate.js features/chores/model-read.js features/chores/widget-views-core.js features/chores/widget-views-wide.js features/training/profile.js && node tools/test/journeys.js",
+   "minutes": 20
+  }
+ ]
+}
