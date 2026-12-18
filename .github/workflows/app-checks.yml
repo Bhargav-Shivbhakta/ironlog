@@ -70,4 +70,4 @@ jobs:
             git -C rb add -A && git -C rb commit -qm "results $NAME ${SHA:0:7}" && git -C rb push -q origin ci-results && break
             sleep $((i*5))
           done
-          git ls-remote --exit-code "$URL" "refs/heads/$REF" >/dev/null && git push -q "$URL" --delete "$REF" || true
+          git -C rb push -q origin --delete "$REF" || true
