@@ -1,0 +1,9 @@
+request: r6-uiwt-mxsj603r by builder
+PASS 49s #1 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W' --widths 390,820,1440 --larger
+PASS 48s #2 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W&long=1' --widths 390,820,1440 --larger
+PASS 50s #3 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W&big=1' --widths 390,820,1440 --larger
+PASS 59s #4 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T' --widths 390,820,1440 --larger
+PASS 59s #5 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T&long=1' --widths 390,820,1440 --larger
+PASS 61s #6 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T&big=1' --widths 390,820,1440 --larger
+PASS 43s #7 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:S' --widths 390,820,1440 --larger
+PASS 44s #8 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:M' --widths 390,820,1440 --larger
