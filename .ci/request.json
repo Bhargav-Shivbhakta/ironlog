@@ -1,0 +1,34 @@
+{
+ "name": "clock-v2-ui-mxseonvb",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-m.json",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-l.json",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:S' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-s.json",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-sheets.json",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:W' --widths 820,1440 --larger --jobs tools/test/jobs/clock-wide.json",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:T' --widths 820,1440 --larger --jobs tools/test/jobs/clock-tall.json",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&ring=1&speed=60' --widths 390,1440 --jobs tools/test/jobs/clock-ring.json",
+   "minutes": 25
+  }
+ ]
+}

@@ -23,7 +23,7 @@ async function listTokens(ctx, req) { const uid = await requireSignedIn(ctx, req
 async function ingest(ctx, { authorization, body }) {
   const m = /^Bearer (hh_[A-Za-z0-9_-]{43})$/.exec(String(authorization || '')); if (!m) fail('auth.required');
   const ref = ctx.db.doc(`healthTokens/${sha256(m[1])}`); const t = await store.get(ctx.db, `healthTokens/${sha256(m[1])}`); if (!t || t.revoked) fail('auth.required'); // one answer for unknown and revoked
-  await limit.hit(ctx, `tok_${m[1].slice(3, 19)}`, 'ingestBurst');   // strict per-token request rate; keyed by a token fragment, never the token
+  await limit.hit(ctx, `tok_${sha256(m[1]).slice(0, 16)}`, 'ingestBurst');   // strict per-token request rate; keyed by a hash of the token, never any part of it (review L3)
   if (bytesOf(body) > 256 * 1024) fail('input.tooLarge');
   if (!body || !Array.isArray(body.samples)) fail('input.invalid'); const n = body.samples.length; if (n === 0 || n > 500) fail('input.invalid');
   const q = await limit.reserve(ctx, t.uid, 'ingest', n, { day: ctx.plans.LIMITS.ingest.limit, month: 1e9, costMicroMonth: 1e12 }); if (!q.ok) fail('quota.exceeded');
