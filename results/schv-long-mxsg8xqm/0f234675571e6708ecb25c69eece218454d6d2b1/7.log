@@ -1,0 +1,58 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:M&long=1' --widths 390,820,1440 --larger --no-toast
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 442>238
+  warn overlap: ellipsis Lunch with Sam with a very l 468>238
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 466>238
+  warn overlap: ellipsis Lunch with Sam with a very l 488>238
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 442>268
+  warn overlap: ellipsis Lunch with Sam with a very l 468>268
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 466>268
+  warn overlap: ellipsis Lunch with Sam with a very l 488>268
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 442>341
+  warn overlap: ellipsis Lunch with Sam with a very l 468>341
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 466>341
+  warn overlap: ellipsis Lunch with Sam with a very l 488>341
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 442>229
+  warn overlap: ellipsis Lunch with Sam with a very l 468>233
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 466>225
+  warn overlap: ellipsis Lunch with Sam with a very l 488>229
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 442>259
+  warn overlap: ellipsis Lunch with Sam with a very l 468>263
+almanac 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 466>255
+  warn overlap: ellipsis Lunch with Sam with a very l 488>259
+almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 442>332
+  warn overlap: ellipsis Lunch with Sam with a very l 468>336
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 466>328
+  warn overlap: ellipsis Lunch with Sam with a very l 488>332
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: clipped Deep work with a very long n 326>326
+  warn overlap: ellipsis Lunch with Sam with a very l 468>236
+daylight 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 466>236
+  warn overlap: ellipsis Lunch with Sam with a very l 488>236
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: clipped Deep work with a very long n 356>356
+  warn overlap: ellipsis Lunch with Sam with a very l 468>266
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 466>266
+  warn overlap: ellipsis Lunch with Sam with a very l 488>266
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 442>339
+  warn overlap: ellipsis Lunch with Sam with a very l 468>339
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 466>339
+  warn overlap: ellipsis Lunch with Sam with a very l 488>339
+RESULT: PASS (18 warnings)
+
+

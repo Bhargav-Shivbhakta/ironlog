@@ -1,0 +1,100 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W&long=1&big=1' --widths 820,1440 --larger --no-toast
+precision 820 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) js:PASS
+  warn overlap: clipped Today28 items09:00Deep work  103>103
+  warn overlap: clipped Tue 1526 items06:30Morning r 103>103
+  warn overlap: clipped Wed 1626 items06:30Morning r 103>103
+  warn overlap: clipped Thu 1726 items06:30Morning r 103>103
+  warn overlap: clipped Fri 1826 items06:30Morning r 103>103
+  warn overlap: clipped Sat 196 items08:30Slow break 103>103
+  warn overlap: clipped Sun 206 items08:30Slow break 103>103
+precision 820 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) js:PASS
+  warn overlap: clipped Today28 items09:00Deep work  103>103
+  warn overlap: clipped Tue 1526 items06:30Morning r 103>103
+  warn overlap: clipped Wed 1626 items06:30Morning r 103>103
+  warn overlap: clipped Thu 1726 items06:30Morning r 103>103
+  warn overlap: clipped Fri 1826 items06:30Morning r 103>103
+  warn overlap: clipped Sat 196 items08:30Slow break 103>103
+  warn overlap: clipped Sun 206 items08:30Slow break 103>103
+precision 1440 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(61) js:PASS
+  warn overlap: clipped Today28 items09:00Deep work  124>124
+  warn overlap: clipped Tue 1526 items06:30Morning r 124>124
+  warn overlap: clipped Wed 1626 items06:30Morning r 124>124
+  warn overlap: clipped Thu 1726 items06:30Morning r 124>124
+  warn overlap: clipped Fri 1826 items06:30Morning r 124>124
+  warn overlap: clipped Sat 196 items08:30Slow break 124>124
+  warn overlap: clipped Sun 206 items08:30Slow break 124>124
+precision 1440 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(56) js:PASS
+  warn overlap: clipped Today28 items09:00Deep work  124>124
+  warn overlap: clipped Tue 1526 items06:30Morning r 124>124
+  warn overlap: clipped Wed 1626 items06:30Morning r 124>124
+  warn overlap: clipped Thu 1726 items06:30Morning r 124>124
+  warn overlap: clipped Fri 1826 items06:30Morning r 124>124
+  warn overlap: clipped Sat 196 items08:30Slow break 124>124
+  warn overlap: clipped Sun 206 items08:30Slow break 124>124
+almanac 820 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) js:PASS
+  warn overlap: clipped Today28 items09:00Deep work  103>103
+  warn overlap: clipped Tue 1526 items06:30Morning r 103>103
+  warn overlap: clipped Wed 1626 items06:30Morning r 103>103
+  warn overlap: clipped Thu 1726 items06:30Morning r 103>103
+  warn overlap: clipped Fri 1826 items06:30Morning r 103>103
+  warn overlap: clipped Sat 196 items08:30Slow break 103>103
+  warn overlap: clipped Sun 206 items08:30Slow break 103>103
+almanac 820 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) js:PASS
+  warn overlap: clipped Today28 items09:00Deep work  103>103
+  warn overlap: clipped Tue 1526 items06:30Morning r 103>103
+  warn overlap: clipped Wed 1626 items06:30Morning r 103>103
+  warn overlap: clipped Thu 1726 items06:30Morning r 103>103
+  warn overlap: clipped Fri 1826 items06:30Morning r 103>103
+  warn overlap: clipped Sat 196 items08:30Slow break 103>103
+  warn overlap: clipped Sun 206 items08:30Slow break 103>103
+almanac 1440 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(61) js:PASS
+  warn overlap: clipped Today28 items09:00Deep work  124>124
+  warn overlap: clipped Tue 1526 items06:30Morning r 124>124
+  warn overlap: clipped Wed 1626 items06:30Morning r 124>124
+  warn overlap: clipped Thu 1726 items06:30Morning r 124>124
+  warn overlap: clipped Fri 1826 items06:30Morning r 124>124
+  warn overlap: clipped Sat 196 items08:30Slow break 124>124
+  warn overlap: clipped Sun 206 items08:30Slow break 124>124
+almanac 1440 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(61) js:PASS
+  warn overlap: clipped Today28 items09:00Deep work  124>124
+  warn overlap: clipped Tue 1526 items06:30Morning r 124>124
+  warn overlap: clipped Wed 1626 items06:30Morning r 124>124
+  warn overlap: clipped Thu 1726 items06:30Morning r 124>124
+  warn overlap: clipped Fri 1826 items06:30Morning r 124>124
+  warn overlap: clipped Sat 196 items08:30Slow break 124>124
+  warn overlap: clipped Sun 206 items08:30Slow break 124>124
+daylight 820 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) js:PASS
+  warn overlap: clipped Today28 items09:00Deep work  103>103
+  warn overlap: clipped Tue 1526 items06:30Morning r 103>103
+  warn overlap: clipped Wed 1626 items06:30Morning r 103>103
+  warn overlap: clipped Thu 1726 items06:30Morning r 103>103
+  warn overlap: clipped Fri 1826 items06:30Morning r 103>103
+  warn overlap: clipped Sat 196 items08:30Slow break 103>103
+  warn overlap: clipped Sun 206 items08:30Slow break 103>103
+daylight 820 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) js:PASS
+  warn overlap: clipped Today28 items09:00Deep work  103>103
+  warn overlap: clipped Tue 1526 items06:30Morning r 103>103
+  warn overlap: clipped Wed 1626 items06:30Morning r 103>103
+  warn overlap: clipped Thu 1726 items06:30Morning r 103>103
+  warn overlap: clipped Fri 1826 items06:30Morning r 103>103
+  warn overlap: clipped Sat 196 items08:30Slow break 103>103
+  warn overlap: clipped Sun 206 items08:30Slow break 103>103
+daylight 1440 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(45) js:PASS
+  warn overlap: clipped Today28 items09:00Deep work  124>124
+  warn overlap: clipped Tue 1526 items06:30Morning r 124>124
+  warn overlap: clipped Wed 1626 items06:30Morning r 124>124
+  warn overlap: clipped Thu 1726 items06:30Morning r 124>124
+  warn overlap: clipped Fri 1826 items06:30Morning r 124>124
+  warn overlap: clipped Sat 196 items08:30Slow break 124>124
+  warn overlap: clipped Sun 206 items08:30Slow break 124>124
+daylight 1440 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(45) js:PASS
+  warn overlap: clipped Today28 items09:00Deep work  124>124
+  warn overlap: clipped Tue 1526 items06:30Morning r 124>124
+  warn overlap: clipped Wed 1626 items06:30Morning r 124>124
+  warn overlap: clipped Thu 1726 items06:30Morning r 124>124
+  warn overlap: clipped Fri 1826 items06:30Morning r 124>124
+  warn overlap: clipped Sat 196 items08:30Slow break 124>124
+  warn overlap: clipped Sun 206 items08:30Slow break 124>124
+RESULT: PASS (12 warnings)
+
+

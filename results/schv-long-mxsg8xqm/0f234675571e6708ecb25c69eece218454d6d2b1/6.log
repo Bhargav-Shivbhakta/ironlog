@@ -1,0 +1,40 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:S&long=1' --widths 390,820,1440 --larger --no-toast
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 556>143
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 591>143
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 556>158
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 591>158
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 556>195
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 591>195
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 566>139
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 608>139
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 566>154
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 608>154
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 566>191
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 608>191
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 556>141
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 591>141
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 556>156
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 591>156
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 556>193
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 591>193
+RESULT: PASS (18 warnings)
+
+

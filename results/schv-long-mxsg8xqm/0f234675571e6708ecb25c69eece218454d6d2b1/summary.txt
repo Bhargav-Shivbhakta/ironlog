@@ -1,0 +1,8 @@
+request: schv-long-mxsg8xqm by builder
+PASS 40s #1 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&long=1' --widths 390,820,1440 --larger --no-toast
+PASS 41s #2 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&big=1' --widths 390,820,1440 --larger --no-toast
+PASS 39s #3 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&empty=1' --widths 390,820,1440 --larger --no-toast
+PASS 28s #4 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W&long=1&big=1' --widths 820,1440 --larger --no-toast
+PASS 43s #5 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T&long=1&big=1' --widths 820,1440 --larger --no-toast
+PASS 40s #6 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:S&long=1' --widths 390,820,1440 --larger --no-toast
+PASS 40s #7 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:M&long=1' --widths 390,820,1440 --larger --no-toast

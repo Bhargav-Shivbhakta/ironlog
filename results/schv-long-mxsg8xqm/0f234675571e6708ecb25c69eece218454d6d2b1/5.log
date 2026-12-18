@@ -1,0 +1,136 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T&long=1&big=1' --widths 820,1440 --larger --no-toast
+precision 820 | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) js:PASS
+  warn overlap: clipped Schedule widget, tall 386>386
+  warn overlap: clipped Study session with a very lo 364>358
+  warn overlap: ellipsis Morning run with a very long 443>234
+  warn overlap: ellipsis Breakfast with a very long n 423>234
+  warn overlap: ellipsis Morning skin with a very lon 448>234
+  warn overlap: ellipsis Deep work with a very long n 442>234
+  warn overlap: ellipsis Lunch with Sam with a very l 468>234
+  warn overlap: ellipsis Gym, push day with a very lo 459>234
+  warn overlap: ellipsis Tidy up with a very long nam 408>234
+  warn overlap: ellipsis Dinner with a very long name 403>234
+precision 820 +Larger | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) js:PASS
+  warn overlap: clipped Schedule widget, tall 386>386
+  warn overlap: clipped Study session with a very lo 364>358
+  warn overlap: ellipsis Morning run with a very long 460>234
+  warn overlap: ellipsis Breakfast with a very long n 442>234
+  warn overlap: ellipsis Morning skin with a very lon 466>234
+  warn overlap: ellipsis Deep work with a very long n 466>234
+  warn overlap: ellipsis Lunch with Sam with a very l 488>234
+  warn overlap: ellipsis Gym, push day with a very lo 482>234
+  warn overlap: ellipsis Tidy up with a very long nam 427>234
+  warn overlap: ellipsis Dinner with a very long name 419>234
+precision 1440 | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(49) js:PASS
+  warn overlap: clipped Schedule widget, tall 459>459
+  warn overlap: clipped Study session with a very lo 437>431
+  warn overlap: ellipsis Morning run with a very long 443>307
+  warn overlap: ellipsis Breakfast with a very long n 423>307
+  warn overlap: ellipsis Morning skin with a very lon 448>307
+  warn overlap: ellipsis Deep work with a very long n 442>307
+  warn overlap: ellipsis Lunch with Sam with a very l 468>307
+  warn overlap: ellipsis Gym, push day with a very lo 459>307
+  warn overlap: ellipsis Tidy up with a very long nam 408>307
+  warn overlap: ellipsis Dinner with a very long name 403>307
+precision 1440 +Larger | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(47) js:PASS
+  warn overlap: clipped Schedule widget, tall 459>459
+  warn overlap: clipped Study session with a very lo 437>431
+  warn overlap: ellipsis Morning run with a very long 460>307
+  warn overlap: ellipsis Breakfast with a very long n 442>307
+  warn overlap: ellipsis Morning skin with a very lon 466>307
+  warn overlap: ellipsis Deep work with a very long n 466>307
+  warn overlap: ellipsis Lunch with Sam with a very l 488>307
+  warn overlap: ellipsis Gym, push day with a very lo 482>307
+  warn overlap: ellipsis Tidy up with a very long nam 427>307
+  warn overlap: ellipsis Dinner with a very long name 419>307
+almanac 820 | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) js:PASS
+  warn overlap: clipped Schedule widget, tall 386>386
+  warn overlap: clipped Study session with a very lo 360>354
+  warn overlap: ellipsis Morning run with a very long 443>229
+  warn overlap: ellipsis Breakfast with a very long n 423>229
+  warn overlap: ellipsis Morning skin with a very lon 448>229
+  warn overlap: ellipsis Deep work with a very long n 442>225
+  warn overlap: ellipsis Lunch with Sam with a very l 468>229
+  warn overlap: ellipsis Gym, push day with a very lo 459>229
+  warn overlap: ellipsis Tidy up with a very long nam 408>229
+  warn overlap: ellipsis Dinner with a very long name 403>229
+almanac 820 +Larger | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) js:PASS
+  warn overlap: clipped Schedule widget, tall 386>386
+  warn overlap: clipped Study session with a very lo 360>354
+  warn overlap: ellipsis Morning run with a very long 460>225
+  warn overlap: ellipsis Breakfast with a very long n 442>225
+  warn overlap: ellipsis Morning skin with a very lon 466>225
+  warn overlap: ellipsis Deep work with a very long n 466>221
+  warn overlap: ellipsis Lunch with Sam with a very l 488>225
+  warn overlap: ellipsis Gym, push day with a very lo 482>225
+  warn overlap: ellipsis Tidy up with a very long nam 427>225
+  warn overlap: ellipsis Dinner with a very long name 419>225
+almanac 1440 | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(49) js:PASS
+  warn overlap: clipped Schedule widget, tall 459>459
+  warn overlap: clipped Study session with a very lo 433>427
+  warn overlap: ellipsis Morning run with a very long 443>302
+  warn overlap: ellipsis Breakfast with a very long n 423>302
+  warn overlap: ellipsis Morning skin with a very lon 448>302
+  warn overlap: ellipsis Deep work with a very long n 442>298
+  warn overlap: ellipsis Lunch with Sam with a very l 468>302
+  warn overlap: ellipsis Gym, push day with a very lo 459>302
+  warn overlap: ellipsis Tidy up with a very long nam 408>302
+  warn overlap: ellipsis Dinner with a very long name 403>302
+almanac 1440 +Larger | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(49) js:PASS
+  warn overlap: clipped Schedule widget, tall 459>459
+  warn overlap: clipped Study session with a very lo 433>427
+  warn overlap: ellipsis Morning run with a very long 460>298
+  warn overlap: ellipsis Breakfast with a very long n 442>298
+  warn overlap: ellipsis Morning skin with a very lon 466>298
+  warn overlap: ellipsis Deep work with a very long n 466>294
+  warn overlap: ellipsis Lunch with Sam with a very l 488>298
+  warn overlap: ellipsis Gym, push day with a very lo 482>298
+  warn overlap: ellipsis Tidy up with a very long nam 427>298
+  warn overlap: ellipsis Dinner with a very long name 419>298
+daylight 820 | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(37) js:PASS
+  warn overlap: clipped Schedule widget, tall 388>388
+  warn overlap: clipped Study session with a very lo 362>356
+  warn overlap: ellipsis Morning run with a very long 443>232
+  warn overlap: ellipsis Breakfast with a very long n 423>232
+  warn overlap: ellipsis Morning skin with a very lon 448>232
+  warn overlap: ellipsis Deep work with a very long n 442>232
+  warn overlap: ellipsis Lunch with Sam with a very l 468>232
+  warn overlap: ellipsis Gym, push day with a very lo 459>232
+  warn overlap: ellipsis Tidy up with a very long nam 408>232
+  warn overlap: ellipsis Dinner with a very long name 403>232
+daylight 820 +Larger | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(37) js:PASS
+  warn overlap: clipped Schedule widget, tall 388>388
+  warn overlap: clipped Study session with a very lo 362>356
+  warn overlap: ellipsis Morning run with a very long 460>232
+  warn overlap: ellipsis Breakfast with a very long n 442>232
+  warn overlap: ellipsis Morning skin with a very lon 466>232
+  warn overlap: ellipsis Deep work with a very long n 466>232
+  warn overlap: ellipsis Lunch with Sam with a very l 488>232
+  warn overlap: ellipsis Gym, push day with a very lo 482>232
+  warn overlap: ellipsis Tidy up with a very long nam 427>232
+  warn overlap: ellipsis Dinner with a very long name 419>232
+daylight 1440 | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) js:PASS
+  warn overlap: clipped Schedule widget, tall 461>461
+  warn overlap: clipped Study session with a very lo 435>429
+  warn overlap: ellipsis Morning run with a very long 443>305
+  warn overlap: ellipsis Breakfast with a very long n 423>305
+  warn overlap: ellipsis Morning skin with a very lon 448>305
+  warn overlap: ellipsis Deep work with a very long n 442>305
+  warn overlap: ellipsis Lunch with Sam with a very l 468>305
+  warn overlap: ellipsis Gym, push day with a very lo 459>305
+  warn overlap: ellipsis Tidy up with a very long nam 408>305
+  warn overlap: ellipsis Dinner with a very long name 403>305
+daylight 1440 +Larger | overlap:WARN(12) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) js:PASS
+  warn overlap: clipped Schedule widget, tall 461>461
+  warn overlap: clipped Study session with a very lo 435>429
+  warn overlap: ellipsis Morning run with a very long 460>305
+  warn overlap: ellipsis Breakfast with a very long n 442>305
+  warn overlap: ellipsis Morning skin with a very lon 466>305
+  warn overlap: ellipsis Deep work with a very long n 466>305
+  warn overlap: ellipsis Lunch with Sam with a very l 488>305
+  warn overlap: ellipsis Gym, push day with a very lo 482>305
+  warn overlap: ellipsis Tidy up with a very long nam 427>305
+  warn overlap: ellipsis Dinner with a very long name 419>305
+RESULT: PASS (12 warnings)
+
+
