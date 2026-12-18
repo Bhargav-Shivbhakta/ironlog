@@ -1,0 +1,2 @@
+request: schv-404-mxsh0rgn by builder
+PASS 7s #1 node tools/release/build.js >/dev/null && node tools/perf/profile.js --only schedule --runs 1 --vp phone --root dist --query seed=0 --json /tmp/p.json >/dev/null; node -e "const j=require('/tmp/p.json');console.log(JSON.stringify(j,(k,v)=>k==='missing'||Array.isArray(v)&&k==='missing'?v:v).match(/.missing.:\[[^\]]*\]/g))"
