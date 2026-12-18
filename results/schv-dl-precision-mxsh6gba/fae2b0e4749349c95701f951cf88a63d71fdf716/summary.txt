@@ -1,0 +1,2 @@
+request: schv-dl-precision-mxsh6gba by builder
+PASS 586s #1 sed -i 's/data-theme="light"/data-theme="dark"/' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --looks precision --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-l.json
