@@ -1,0 +1,3 @@
+request: ckq-other-mxsk3ola by builder
+PASS 136s #1 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:S' --widths 390,1440 --larger --jobs tools/test/jobs/clock-s.json
+PASS 290s #2 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L' --widths 390,1440 --larger --jobs tools/test/jobs/clock-sheets.json
