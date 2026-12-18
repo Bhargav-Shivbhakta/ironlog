@@ -1,0 +1,6 @@
+request: wv-dark-mxsh3hla by builder
+PASS 29s #1 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:S&theme=dark' --widths 390,1440 --larger
+PASS 29s #2 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:M&theme=dark' --widths 390,1440 --larger
+PASS 64s #3 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:L&theme=dark' --widths 390,820,1440 --larger
+PASS 49s #4 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:W&theme=dark' --widths 820,1440 --larger
+PASS 52s #5 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:T&theme=dark' --widths 820,1440 --larger
