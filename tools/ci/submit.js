@@ -19,8 +19,6 @@ const commands = [...(all('--preset').flatMap((p) => PRESETS[p] || [])), ...all(
 if (!commands.length) { console.error('nothing to run: give --cmd or --preset (' + Object.keys(PRESETS).join(', ') + ')'); process.exit(2); }
 const git = (args, env) => execFileSync('git', args, { cwd: root, env: { ...process.env, ...env } }).toString().trim();
 const idx = path.join(os.tmpdir(), 'ci-index-' + name);
-fs.mkdirSync(path.join(root, '.ci'), { recursive: true });
-fs.writeFileSync(path.join(root, '.ci', 'request.json'), JSON.stringify({ name, by: process.env.USER || 'builder', commands }, null, 1));
 const env = { GIT_INDEX_FILE: idx };
 git(['read-tree', 'HEAD'], env);
 // Security (review 2026-12-18 M6): the snapshot is public. Take tracked changes, plus untracked files only under code
@@ -29,7 +27,9 @@ const CODE = ['app/', 'core/', 'data/', 'design/', 'docs/', 'doors/', 'engines/'
 git(['add', '-u'], env);
 const untracked = git(['ls-files', '--others', '--exclude-standard']).split('\n').filter((f) => f && CODE.some((d) => f.startsWith(d)) && !/\.(patch|env|pem|key|p12)$/i.test(f));
 for (let i = 0; i < untracked.length; i += 200) git(['add', '--', ...untracked.slice(i, i + 200)], env);
-git(['add', '-f', '.ci/request.json'], env);
+// the request goes straight into this snapshot's own index (no shared file: parallel submits never mix)
+const reqBlob = execFileSync('git', ['hash-object', '-w', '--stdin'], { cwd: root, input: JSON.stringify({ name, by: process.env.USER || 'builder', commands }, null, 1) }).toString().trim();
+git(['update-index', '--add', '--cacheinfo', `100644,${reqBlob},.ci/request.json`], env);
 const changed = git(['diff', '--cached', '--name-only', 'HEAD'], env).split('\n').filter(Boolean);
 const termsFile = path.join(root, 'tools/check/private-terms.local.txt');
 const terms = fs.existsSync(termsFile) ? fs.readFileSync(termsFile, 'utf8').split('\n').map((t) => t.trim().toLowerCase()).filter((t) => t && !t.startsWith('#')) : [];
