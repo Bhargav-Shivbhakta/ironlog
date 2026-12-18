@@ -2,6 +2,9 @@
 
 Newest first. Each entry gives the decision, why, and where it lives in the code.
 
+## 2026-12-18 CTO: Clock CLK-001..003 and 008 move to the shell
+Sign-in, "who is this", the Hub nav bar and the theme switch are not dropped: the new shell owns them for every app (core/identity, features/app.js, looks). Clock no longer draws its own. Nothing is lost (P-1).
+
 ## 2026-12-17 CTO: chore helper ticks
 A helper without an account ticks through a signed, rate-limited callable (`choreHelperTick`, token checked, link not expired or revoked). The tick lands as a pending tick on the household's chore; a household member confirms it with one tap (or it auto-confirms after 24 h if the household turns that on). Helpers can never edit, delete or read anything beyond the page.
 

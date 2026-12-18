@@ -1,0 +1,10 @@
+CLOCK FIX ROUND (docs/reviews/clock-verify-2026-12-18.md, FAIL). Builder of Clock; follow docs/briefs/app-brief.txt.
+1 Daylight M at 390/820 hides Timer/Focus 25; L hides "Focus on a block or task": fix hide priority (features/clock/views.js:78) so core-job buttons never hide before a reminder row.
+2 U-10: no "(the row of AUT-006 ...)" text; no hint lines under automations/More rows; no paragraphs in Settings; hide sounds until licensed audio exists.
+3 Say "Reminders" everywhere, never "Alarms".
+4 Clipped: tabs at 390 Larger, S "Reminder tomorrow 6:30", More subtitle.
+5 "1 thing"; no repeated time in History; toast follows the 12-hour setting.
+6 Timer tests must catch the two breaks the verifier made.
+7 Jobs pass in the default state (no &running=0 needed); Wide/Tall jobs at 820/1440 only.
+8 CLK-006 date on S and M; drop unused grove() or make it <= 50 ms at 5 years.
+CLK-001..003/008: moved to the shell (DECISIONS 2026-12-18). Do not commit. Short report.

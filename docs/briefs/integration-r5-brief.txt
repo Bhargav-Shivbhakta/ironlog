@@ -1,0 +1,11 @@
+INTEGRATION ROUND 5. Read features/integration/README.md, lazy.js, hub-core.js, doors/door.js. Do, with tests:
+1 Grocery: merge PAGE_ROUTES (features/grocery/pages.js via register.js) into core/router/routes.js; pass router, uid and widget.route through the door; pass bus to createCook so cook.step reaches Clock; confirm Cook maps to the grocery engine.
+2 Notes: pass kv to registerNotes so its peek has data; ports.grocery.stockIn -> engine.stockIn; fix round3.test.js to read AND watch {kind:'listItems'}.
+3 Chores: add its peek line to PEEKS if features/chores/peek.js exists (test requires it).
+4 Peek privacy: every app's peek keys (*.peek.*) are per account and cleared on sign-out and account switch, like core/kv/snapshot.js; private widgets (Notes locked, Skin) never store body text. Test.
+5 Budget peek identity: give apps one way to get the signed-in uid (h.uid()) and document it.
+6 One shared "AI is on" setting (settings/ai {on}) read by every app (replace kv ai.on); the server still checks entitlement every call.
+7 Storage port for Skin and Training photos backed by functions storagePut/Get/Drop (adapters in features/integration/server.js already mapped).
+8 Pledge send to a supporter who is not me: client side via a server callable notifyMember (write the contract into functions/README.md; the server builder implements).
+9 Chores: a household setting settings/chores.helperAutoConfirm (off) surfaced in Chores settings via its port.
+Run node tools/release/build.js and the full node suite and journeys.js at the end. Never pkill. Do not commit. Short report.
