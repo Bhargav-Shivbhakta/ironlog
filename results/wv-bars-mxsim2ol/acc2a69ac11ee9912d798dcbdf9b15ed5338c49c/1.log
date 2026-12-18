@@ -1,0 +1,13 @@
+$ node tools/test/_wv-bars.js
+features/water/dev.html?widgets=water:L 390 t0 {"btn":[328,"flex","flex-start"],"bars7":[84,"flex","space-between","auto","84px"],"bars":[0,12,24,36,48,60,72],"lbls":[0,20,40,60,80,100,120],"sheets":"css2?family=Inter:opsz,wght@14..32,400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap,index.css,today.css,inline,water.css"}
+features/water/dev.html?widgets=water:L 390 t4 {"btn":[328,"flex","flex-start"],"bars7":[84,"flex","space-between","auto","84px"],"bars":[0,12,24,36,48,60,72],"lbls":[0,20,40,60,80,100,120],"sheets":"css2?family=Inter:opsz,wght@14..32,400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap,index.css,today.css,inline,water.css"}
+features/water/dev.html?widgets=water:T 1440 t0 {"btn":[431,"flex","flex-start"],"bars7":[84,"flex","space-between","auto","84px"],"bars":[0,12,24,36,48,60,72],"lbls":[0,20,40,60,80,100,120],"sheets":"css2?family=Inter:opsz,wght@14..32,400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap,index.css,today.css,inline,water.css"}
+features/water/dev.html?widgets=water:T 1440 t4 {"btn":[431,"flex","flex-start"],"bars7":[84,"flex","space-between","auto","84px"],"bars":[0,12,24,36,48,60,72],"lbls":[0,20,40,60,80,100,120],"sheets":"css2?family=Inter:opsz,wght@14..32,400..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap,index.css,today.css,inline,water.css"}
+CRASH page.evaluate: TypeError: Cannot read properties of null (reading 'querySelector')
+    at eval (eval at evaluate (:234:30), <anonymous>:1:81)
+    at UtilityScript.evaluate (<anonymous>:236:17)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at m (/home/runner/work/ironlog/ironlog/tools/test/_wv-bars.js:3:16)
+    at /home/runner/work/ironlog/ironlog/tools/test/_wv-bars.js:6:44
+
+ERROR spawnSync bash ETIMEDOUT
