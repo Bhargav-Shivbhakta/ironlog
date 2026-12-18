@@ -1,0 +1,10 @@
+request: sch-sm-mxsdxyf6 by builder
+PASS 40s #1 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:S' --widths 390,820,1440 --larger
+PASS 39s #2 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:S&long=1' --widths 390,820,1440 --larger
+PASS 38s #3 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:S&empty=1' --widths 390,820,1440 --larger
+PASS 39s #4 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:M' --widths 390,820,1440 --larger
+PASS 39s #5 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:M&long=1' --widths 390,820,1440 --larger
+PASS 39s #6 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:M&empty=1' --widths 390,820,1440 --larger
+PASS 132s #7 node tools/test/training-taps.js tools/test/jobs/schedule-s.json --page 'features/schedule/dev.html?widgets=schedule:S' --widths 390
+PASS 165s #8 node tools/test/training-taps.js tools/test/jobs/schedule-m.json --page 'features/schedule/dev.html?widgets=schedule:M' --widths 390
+PASS 134s #9 node tools/test/training-taps.js tools/test/jobs/schedule-banner.json --page 'features/schedule/dev.html?widgets=schedule:L&banner=1' --widths 390,1440
