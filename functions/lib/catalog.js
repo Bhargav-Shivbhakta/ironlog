@@ -2,7 +2,7 @@
 // Kind -> bundle. One list, used by the guard here and printed into firestore.rules by `node lib/catalog.js` so they can't drift
 // (docs/security/ENTITLEMENTS.md §2, §5.1). '' = free. The test checks that every kind in data/kinds.js is classified.
 const BODY = ['workouts', 'cardio', 'checkins', 'water', 'waterPlan', 'diary', 'goals', 'recipes', 'meals', 'trainingPlan', 'body',
-  'skinPlan', 'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews', 'skinPhotos', 'skinVault', 'pledges', 'foods'];
+  'skinPlan', 'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews', 'skinPhotos', 'skinVault', 'pledges', 'pledgeShares', 'foods'];
 const DAY = ['routines', 'blockDone', 'scheduleCategories', 'events', 'focusSessions', 'alarms', 'notes', 'occasions', 'occasionCategories',
   'tasks', 'taskLists', 'taskTemplates', 'lists', 'listItems'];
 const HOME = ['transactions', 'budgetCategories', 'bills', 'recurring', 'debts', 'accounts', 'investments', 'incomeSources', 'taxReturns',
@@ -20,9 +20,16 @@ const bundleOf = (kind) => (kind in BUNDLE_OF ? BUNDLE_OF[kind] : null); // null
 const APP_BUNDLE = { training: 'b', diet: 'b', water: 'b', skin: 'b', pledge: 'b', todo: 'd', schedule: 'd', calendar: 'd',
   grocery: 'h', budget: 'h', chores: 'h', notes: 'h' };
 
+// The rules copy (firestore.rules, between the `catalog:begin` and `catalog:end` lines; test/core.test.js checks it is identical).
+// A `basic` kind (PAID_FIELDS) is free to write, so it is left out of the bundle lists; its paid fields are checked by value
+// (a task always carries `repeat: null`, so "the field is present" would block everyone).
 function rulesFragment() {
-  const q = (l) => l.map((k) => `'${k}'`).join(', ');
-  return `function bundleOf(k) {\n  return k in [${q(BODY)}] ? 'b'\n       : k in [${q(DAY)}] ? 'd'\n       : k in [${q(HOME)}] ? 'h' : '';\n}`;
+  const basic = Object.keys(PAID_FIELDS); const q = (l) => l.filter((k) => !basic.includes(k)).map((k) => `'${k}'`).join(', ');
+  const used = basic.map((k) => `(k == '${k}' && (${PAID_FIELDS[k].fields.map((f) => `request.resource.data.get('${f}', null) != null`).join(' || ')}))`).join(' || ') || 'false';
+  const pb = basic.map((k) => `k == '${k}' ? '${PAID_FIELDS[k].bundle}'`).join(' : ');
+  return `function bundleOf(k) {\n  return k in [${q(BODY)}] ? 'b'\n       : k in [${q(DAY)}] ? 'd'\n       : k in [${q(HOME)}] ? 'h' : '';\n}\n`
+    + `function paidFieldsUsed(k) { return ${used}; }\n`
+    + `function paidFieldsBundle(k) { return ${pb ? pb + " : ''" : "''"}; }`;
 }
 module.exports = { bundleOf, PAID_FIELDS, APP_BUNDLE, rulesFragment, lists: { BODY, DAY, HOME, FREE } };
 if (require.main === module) console.log(rulesFragment());

@@ -40,6 +40,6 @@ test('dailyPlan respects the person: rule off, master off, ask mode makes propos
 });
 test('registering a push device starts the daily chain once per day', async () => {
   const reg = require('../push/register'); const { req } = require('./support/ctx'); const c = testCtx(); const ua = require('node:crypto').createECDH('prime256v1'); ua.generateKeys();
-  const sub = { endpoint: 'https://push.example.test/send/zzz-long', keys: { p256dh: ua.getPublicKey().toString('base64url'), auth: require('node:crypto').randomBytes(16).toString('base64url') } };
+  const sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/zzz-long', keys: { p256dh: ua.getPublicKey().toString('base64url'), auth: require('node:crypto').randomBytes(16).toString('base64url') } };
   await reg.register(c, req('u1', { subscription: sub, door: 'today' })); assert.equal(c._.enq.filter((t) => t.queue === 'daily-plan').length, 1); await reg.register(c, req('u1', { subscription: sub, door: 'diet' })); assert.equal(c._.enq.filter((t) => t.queue === 'daily-plan').length, 2);
 });

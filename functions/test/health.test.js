@@ -15,6 +15,7 @@ test('ingest: token shown once, stored only as a hash; samples are validated, wr
   const raw = JSON.stringify(ctx._.db.paths('healthTokens/').map((p) => [p, ctx._.db.read(p)])); assert.ok(!raw.includes(token)); assert.ok(ctx._.db.read(`healthTokens/${sha256(token)}`));
   const samples = [S(ctx), S(ctx, { type: 'weightKg', value: 70.25 }), S(ctx, { type: 'steps', value: -4 }), S(ctx, { type: 'bogus' }), S(ctx, { value: 'abc' }), S(ctx, { start: '2090-01-01' })];
   const r = await ingest.ingest(ctx, { authorization: `Bearer ${token}`, body: { samples } }); assert.deepEqual(r.body, { ok: true, accepted: 2, rejected: 4, duplicates: 0 });
+  assert.ok(!JSON.stringify(ctx._.db.paths('')).includes(token.slice(3, 19)), 'no part of the bearer token is stored in a document id (review L3)');
   const again = await ingest.ingest(ctx, { authorization: `Bearer ${token}`, body: { samples } }); assert.equal(again.body.accepted, 0); assert.equal(again.body.duplicates, 2); assert.equal(ctx._.db.paths('users/u1/healthInbox/').length, 2);
   assert.ok(!JSON.stringify(ctx._.logs).includes(token), 'token never logged');
 });

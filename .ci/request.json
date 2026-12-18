@@ -1,0 +1,10 @@
+{
+ "name": "cj-390a-mxsf95rs",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "python3 -c \"import json;j=json.load(open('tools/test/jobs/calendar-l.json'));h=len(j)//2;json.dump(j[:h] if 'a'=='a' else j[h:],open('/tmp/j.json','w'))\" && node tools/test/training-taps.js /tmp/j.json --page 'features/calendar/dev.html?widgets=calendar:L' --widths 390",
+   "minutes": 40
+  }
+ ]
+}
