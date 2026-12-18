@@ -1,0 +1,9 @@
+request: sch-l-mxsdxur2 by builder
+PASS 39s #1 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --widths 390,820,1440 --larger
+PASS 39s #2 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&long=1' --widths 390,820,1440 --larger
+PASS 40s #3 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&big=1' --widths 390,820,1440 --larger
+PASS 38s #4 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&empty=1' --widths 390,820,1440 --larger
+TIMEOUT 1800s #5 node tools/test/training-taps.js tools/test/jobs/schedule-l.json --page 'features/schedule/dev.html?widgets=schedule:L' --widths 390,820,1440
+FAIL 17s #6 npm i axe-core --no-save >/dev/null 2>&1; node features/schedule/a11y-check.js 'features/schedule/dev.html?widgets=schedule:L'
+    FAIL  1440px precision: axe 1 violations; 18 tab stops, 0 unnamed, 0 without focus ring; sheet: opens=true focusStaysInside=true closes=true focusBack=true
+    FAIL  1440px almanac: axe 1 violations; 18 tab stops, 0 unnamed, 0 without focus ring; sheet: opens=true focusStaysInside=true closes=true focusBack=true

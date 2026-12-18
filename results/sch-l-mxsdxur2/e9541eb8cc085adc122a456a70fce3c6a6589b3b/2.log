@@ -1,0 +1,90 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&long=1' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(12) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session with a very lo 338>328
+  warn overlap: ellipsis Deep work with a very long n 522>200
+  warn overlap: ellipsis Lunch with Sam with a very l 503>205
+precision 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(12) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session with a very lo 338>328
+  warn overlap: ellipsis Deep work with a very long n 552>197
+  warn overlap: ellipsis Lunch with Sam with a very l 532>202
+precision 820 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(14) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 386>386
+  warn overlap: clipped Study session with a very lo 368>358
+  warn overlap: ellipsis Deep work with a very long n 522>230
+  warn overlap: ellipsis Lunch with Sam with a very l 503>235
+precision 820 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(14) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 386>386
+  warn overlap: clipped Study session with a very lo 368>358
+  warn overlap: ellipsis Deep work with a very long n 552>227
+  warn overlap: ellipsis Lunch with Sam with a very l 532>232
+precision 1440 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Study session with a very lo 441>431
+  warn overlap: ellipsis Deep work with a very long n 522>304
+  warn overlap: ellipsis Lunch with Sam with a very l 503>308
+precision 1440 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Study session with a very lo 441>431
+  warn overlap: ellipsis Deep work with a very long n 552>301
+  warn overlap: ellipsis Lunch with Sam with a very l 532>306
+almanac 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(13) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session with a very lo 334>324
+  warn overlap: ellipsis Deep work with a very long n 522>200
+  warn overlap: ellipsis Lunch with Sam with a very l 503>201
+almanac 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(13) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session with a very lo 334>324
+  warn overlap: ellipsis Deep work with a very long n 552>197
+  warn overlap: ellipsis Lunch with Sam with a very l 532>198
+almanac 820 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 386>386
+  warn overlap: clipped Study session with a very lo 364>354
+  warn overlap: ellipsis Deep work with a very long n 522>230
+  warn overlap: ellipsis Lunch with Sam with a very l 503>231
+almanac 820 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 386>386
+  warn overlap: clipped Study session with a very lo 364>354
+  warn overlap: ellipsis Deep work with a very long n 552>227
+  warn overlap: ellipsis Lunch with Sam with a very l 532>228
+almanac 1440 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Study session with a very lo 437>427
+  warn overlap: ellipsis Deep work with a very long n 522>303
+  warn overlap: ellipsis Lunch with Sam with a very l 503>304
+almanac 1440 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Study session with a very lo 437>427
+  warn overlap: ellipsis Deep work with a very long n 552>300
+  warn overlap: ellipsis Lunch with Sam with a very l 532>302
+daylight 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 358>358
+  warn overlap: clipped Study session with a very lo 336>326
+  warn overlap: ellipsis Deep work with a very long n 522>198
+  warn overlap: ellipsis Lunch with Sam with a very l 503>203
+daylight 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 358>358
+  warn overlap: clipped Study session with a very lo 336>326
+  warn overlap: ellipsis Deep work with a very long n 552>195
+  warn overlap: ellipsis Lunch with Sam with a very l 532>200
+daylight 820 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 388>388
+  warn overlap: clipped Study session with a very lo 366>356
+  warn overlap: ellipsis Deep work with a very long n 522>228
+  warn overlap: ellipsis Lunch with Sam with a very l 503>233
+daylight 820 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 388>388
+  warn overlap: clipped Study session with a very lo 366>356
+  warn overlap: ellipsis Deep work with a very long n 552>225
+  warn overlap: ellipsis Lunch with Sam with a very l 532>230
+daylight 1440 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 461>461
+  warn overlap: clipped Study session with a very lo 439>429
+  warn overlap: ellipsis Deep work with a very long n 522>302
+  warn overlap: ellipsis Lunch with Sam with a very l 503>306
+daylight 1440 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(14) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 461>461
+  warn overlap: clipped Study session with a very lo 439>429
+  warn overlap: ellipsis Deep work with a very long n 552>299
+  warn overlap: ellipsis Lunch with Sam with a very l 532>304
+RESULT: PASS (18 warnings)
+
+
