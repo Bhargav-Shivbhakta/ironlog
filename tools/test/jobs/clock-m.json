@@ -98,10 +98,22 @@
   ]
  },
  {
-  "name": "Pause a timer and delete it (M)",
+  "name": "Pause a timer and delete it (M; a timer is started first, not counted)",
   "taps": 2,
   "daily": true,
   "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tm.new\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.tm.sug|0\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.tm.start\"]"
+   },
+   {
+    "expect": "Pasta started"
+   },
    {
     "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.tm.pause\"]"
    },
