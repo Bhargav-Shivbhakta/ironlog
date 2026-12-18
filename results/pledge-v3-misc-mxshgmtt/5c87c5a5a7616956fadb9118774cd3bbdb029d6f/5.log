@@ -1,0 +1,11 @@
+$ node tools/test/contrast.js features/pledge/app.html 390 && node tools/test/contrast.js features/pledge/app.html 1440 && node tools/test/contrast.js 'features/pledge/app.html?theme=dark' 390 && node tools/test/contrast.js 'features/pledge/app.html?theme=dark' 1440
+features/pledge/app.html 390 checked: 32 low-contrast: 0
+JS errors: none
+features/pledge/app.html 1440 checked: 32 low-contrast: 0
+JS errors: none
+features/pledge/app.html?theme=dark 390 checked: 32 low-contrast: 0
+JS errors: none
+features/pledge/app.html?theme=dark 1440 checked: 32 low-contrast: 0
+JS errors: none
+
+

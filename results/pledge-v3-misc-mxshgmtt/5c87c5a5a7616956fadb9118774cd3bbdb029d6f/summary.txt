@@ -1,0 +1,9 @@
+request: pledge-v3-misc-mxshgmtt by builder
+PASS 46s #1 firestore + storage rules (emulator)
+PASS 2s #2 node --test engines/pledge/test/*.test.js features/pledge/*.test.js
+PASS 292s #3 node tools/test/zz-verifier3-shift.js
+PASS 169s #4 node tools/test/zz-verifier3-dark.js
+PASS 21s #5 node tools/test/contrast.js features/pledge/app.html 390 && node tools/test/contrast.js features/pledge/app.html 1440 && node tools/test/contrast.js 'features/pledge/app.html?theme=dark' 390 && node tools/test/contrast.js 'features/pledge/app.html?theme=dark' 1440
+PASS 50s #6 WIDTHS=390,1440 THEME=light,dark node tools/test/buttons.js 'features/pledge/app.html'
+PASS 3s #7 node tools/release/build.js | grep -i -E 'pledge|budget|total'
+PASS 22s #8 node tools/release/build.js > /dev/null && node tools/perf/profile.js --only pledge --vp phone,laptop --runs 3 --root dist --query seed=0
