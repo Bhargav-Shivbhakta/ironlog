@@ -1,7 +1,7 @@
 // The Water engine on the store and the bus. One `water` record a day (kind water, id = the date: drinks, the day's plan, its goal and total),
 // two fixed `waterPlan` records (`settings`, `template`). A change copies the state, runs a pure function from the sibling files, writes only
 // the records that differ, then emits water.logged. Reads of the partner's day go through the store (its permit decides what is shared).
-import { DEFAULTS, NEUTRAL_GOAL, RULES } from './config.js';
+import { RULES } from './config.js';
 import { addDays } from '../time/civil.js';
 import { total, goalFor, streak, series, stats, hourPattern, sipsOf } from './totals.js';
 import { fmt } from './units.js';
@@ -16,7 +16,7 @@ import { modeOf, MODES, AUTOMATIONS, followShape, replanProposal, goalProposal, 
 import { pantryDelta, trimLedger } from './pantry.js';
 import { createWeatherClient, createHealthClient, fail, codeOf } from './adapters.js';
 
-const SETTING_KEYS = ['goal', 'unit', 'ncup', 'cup', 'nbottle', 'bottle', 'nthird', 'third', 'start', 'end', 'rem', 'match', 'notif', 'snooze', 'every', 'repeat', 'pace', 'weatherGoal', 'healthImport', 'auto', 'pantryProduct'];
+import { SETTING_KEYS, stateFrom } from './read.js';
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 // deps: {store, bus, today: () => 'YYYY-MM-DD', nowMin: () => minutes since midnight, personalGoal?: () => ml | null, partnerUid?, ids?, call?: (name, payload) => Promise (the server adapters), place?: () => {lat, lon, tz} | null}
@@ -37,13 +37,7 @@ export function createWater({ store, bus, today, nowMin, personalGoal = () => nu
     const t = today(), from = addDays(t, -RULES.windowDays);
     const [set, tpl, days, led] = await Promise.all([store.get({ kind: 'waterPlan', id: 'settings' }), store.get({ kind: 'waterPlan', id: 'template' }), store.query('water', [['date', '>=', from]]), store.get({ kind: 'waterPlan', id: 'pantryLedger' })]);
     ledger = (led && led.map) || {};
-    const s = set || {}, next = { ...DEFAULTS };
-    for (const k of SETTING_KEYS) if (s[k] !== undefined && s[k] !== null) next[k] = s[k];
-    const pg = personalGoal(); next.goal = Number(s.goal) > 0 ? Number(s.goal) : (Number(pg) > 0 ? Number(pg) : NEUTRAL_GOAL);
-    next.unit = next.unit === 'oz' ? 'oz' : 'ml'; next.bonus = 0; next.bonusDate = null; next.sips = {}; next.log = {}; next.plans = {}; next.goals = {}; next.sync = {};
-    next.template = tpl && Array.isArray(tpl.items) ? tpl.items : [];
-    for (const r of days) { next.sips[r.date] = Array.isArray(r.sips) ? r.sips : []; next.log[r.date] = next.sips[r.date].map((x) => x.ml); if (Array.isArray(r.plan)) next.plans[r.date] = r.plan; if (r.goalMl > 0) next.goals[r.date] = r.goalMl; if (r.date === t && r.bonusMl > 0) { next.bonus = r.bonusMl; next.bonusDate = t; } }
-    w = next; return w;
+    w = stateFrom({ set, tpl, days, today: t, personalGoal }); return w;
   }
   const dayRecord = (n, d) => ({ date: d, sips: n.sips[d] || [], plan: Array.isArray(n.plans[d]) ? n.plans[d] : null, goalMl: n.goals[d] || null, bonusMl: n.bonusDate === d ? n.bonus : 0, totalMl: total(n, d) });
   // run fn on a copy; write what differs; keep the copy

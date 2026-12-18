@@ -741,7 +741,7 @@ Messages older than 30 days are purged. Push for new messages goes through the r
 ### 3.5 Security rules and tests (T-108)
 
 Full text: **[`tools/data/firestore.rules`](../tools/data/firestore.rules)** (draft, not deployed). Tests:
-**[`tools/data/rules.test.js`](../tools/data/rules.test.js)**. The K-1 change is written into
+**[`tools/data/rules.emulator.js`](../tools/data/rules.emulator.js)**. The K-1 change is written into
 [SECURITY.md §4.3](SECURITY.md) and the same text is in [RULES.md](RULES.md) K-1 (amended 2026-12-13).
 
 | Area | Read | Create | Update | Delete |
@@ -836,7 +836,7 @@ How it works:
   Random-id records never hit this case: a resend of a random-id create is not possible, because the id is
   generated once and stored with the pending action.
 
-**Emulator tests** (`tools/data/rules.test.js`, 27 tests):
+**Emulator tests** (`tools/data/rules.emulator.js`, 27 tests):
 
 | Test | Checks |
 |---|---|
@@ -929,7 +929,7 @@ the per-minute query, inside the free quota; budget alert and `maxInstances` cap
 |---|---|---|
 | Who did it (D-4) | Proven by Firebase, enforced by the rules, including partner edits | Only what the device's profile setting says |
 | Profile picker | Gone; sign in = you | Needed in every icon; easy to log as the wrong person |
-| Privacy | Per kind, per person: none / view / edit; default edit | None: both see and change everything |
+| Privacy | Per kind, per person: none / view / edit; default view, edit per app (CEO 2026-12-18) | None: both see and change everything |
 | Push reminders | Per person, per icon | Both people's reminders on one account |
 | Password | Each has their own | Shared |
 | Rules | More complex; draft + 27 tests (K-1 amended) | One simple rule |
@@ -943,14 +943,14 @@ The owner chose **two logins, one household** (DECISIONS 2026-12-13).
 | # | Topic | Earlier draft | SECURITY.md | Now |
 |---|---|---|---|---|
 | R-1 | Membership | `members: [uid]` array | `members/{uid}` subcollection | **Subcollection**, admin-written |
-| R-2 | Personal data | In the household, both read | Private space + listed shared kinds | **Personal space + per-kind share level** (owner's answer: default edit) |
+| R-2 | Personal data | In the household, both read | Private space + listed shared kinds | **Personal space + per-kind share level** (default view since 2026-12-18; edit per app, see R-9) |
 | R-3 | Push subscriptions | `pushSubs` | `pushSubscriptions` | **`pushSubscriptions`**, never shareable |
 | R-4 | Stamps | createdAt checked | not checked | **Both checked**, server time |
 | R-5 | Delete in household | owner or shared only | any member | **Members**, records with `owner` null / person only |
 | R-6 | Document size | no check | ≤ 60 fields | **≤ 60 fields** |
 | R-7 | Reminders | household | not specified | **Personal**, never shareable; partner reminders written by the function |
 | R-8 | `owner` field | missing on some kinds | not used | **On every record** except the named exceptions; read with `get('owner', …)` |
-| R-9 | Default sharing | — | — | Owner wants "edit" by default; **rules fail closed** (missing share doc = none) and setup writes the `edit` docs explicitly |
+| R-9 | Default sharing | — | — | **Changed 2026-12-18 (CEO, DECISIONS):** joining a household writes **`view`** share docs for every shareable kind (`functions/sharing/household.js` `writeShares`, `data/sharing-levels.js` `PARTNER_DEFAULT`). **Edit is per app**: the owner's switch (`setPartnerEdit {app, on}`, apps and kinds in `PARTNER_APPS`, same list in `functions/config/sharing.js`) sets that app's kinds to `edit`, and back to `view` (a kind set to `none` stays `none`). Rules unchanged in shape: a partner write needs the owner's share level `edit`; **rules fail closed** (missing share doc = none). Existing two-member households: `migrateR9` (admin) keeps every level and marks all-edit apps as explicit per-app grants (`app`, `grantedVia`); untouched default `edit` docs of people without a partner go to `view`. Tests: `test/rules/security.test.js` (R-9), `functions/test/sharing.test.js`. The per-app switch screen is still to build (integration/shell) |
 | R-10 | Who can be a share reader | a `readers` list | — | **Only a member of the owner's household** (both memberships checked); no free-form reader list |
 | R-12 | Settings vs plan data | all `settings` never shareable | — | **Split**: `settings` = sign-in/device/app preferences only (never shared); plan data (`trainingPlan`, `body`, `waterPlan`, `skinPlan`) is shareable |
 | R-13 | Invite / join / leave | admin script | admin only | **Callable Cloud Functions** with one-time hashed codes (24 h, single use, rate-limited); rules still deny all client membership writes |
@@ -969,7 +969,7 @@ The owner chose **two logins, one household** (DECISIONS 2026-12-13).
 
 | # | Question | Answer |
 |---|---|---|
-| D-OWN-1 | Which kinds each person shares | **Answered:** per kind, by each person, 3 levels; default edit for everything shareable |
+| D-OWN-1 | Which kinds each person shares | **Answered:** per kind, by each person, 3 levels; default view for everything shareable, edit per app (R-9, 2026-12-18) |
 | D-OWN-2 | Cook together into the partner's diary | **Answered:** yes, directly, when their diary (and meals) are at edit; otherwise a "served to you" prompt |
 | D-OWN-3 | Personal budget | **Answered:** each person's choice, same mechanism |
 | D-OWN-4 | Routines and block ticks | **Answered:** personal, same mechanism (default edit) |
@@ -1000,7 +1000,7 @@ it directly. Backups still come first, and the old data stays available **read-o
 | 3 | **Measure** | `node tools/data/audit-export.js export.json` | Sizes recorded **privately**; confirms or corrects 2.2 |
 | 4 | **Before counts** | Converter in "count" mode prints the checks in 4.3 | Count report A |
 | 5 | **Accounts and household** | Bhargav keeps his login (uid unchanged). The owner creates Anusha's login in the console (sign-up stays off); `onUserCreated` makes her user doc. The admin script (same code as `createHousehold` / `joinHousehold`, 3.2.1) creates `households/{hid}`, `members/{uidB}`, `members/{uidA}`, `people/{personId}` for the Chores member, sets `users/{uid}` (`displayName, color, householdId`), and writes a **share doc at `edit` for every shareable kind** for both people (the owner's default, 3.4) | Both can sign in; each sees the other's data |
-| 6 | **Rules tests** | `tools/data/rules.test.js` (27 tests) passes in the emulator; security lead signs | Signed in SIGNOFF.md |
+| 6 | **Rules tests** | `tools/data/rules.emulator.js` (27 tests) passes in the emulator; security lead signs | Signed in SIGNOFF.md |
 | 7 | **Dry run** | Converter reads the JSON and writes into the **emulator** (or a throwaway project), never production | Count report B equals A, with expected differences explained; the new app pointed at the emulator shows the owner's data (owner spot-checks 10 items per app) |
 | 8 | **Owner review** | Owner reads the reports and the list in 4.4 and approves | Signed in SIGNOFF.md |
 | 9 | **Switch the rules** | Publish `tools/data/firestore.rules` **in place of** today's rule (a full replacement, not an added block; see below) | Rules Playground: old paths read OK, write denied |
@@ -1129,7 +1129,7 @@ only by an amount explained in the run log. The report shows **counts and pass/f
 |---|---|
 | `tools/data/audit-export.js` | Reads an export JSON; prints document sizes, % of 1 MiB, items inside, totals per store (steps 3–4; works on new-model exports too) |
 | `tools/data/firestore.rules` | Draft rules for the new model (3.5) |
-| `tools/data/rules.test.js` | 27 emulator tests for those rules; run command at the top of the file. **Not yet run** (see 3.5) |
+| `tools/data/rules.emulator.js` | 27 emulator tests for those rules; run command at the top of the file. **Not yet run** (see 3.5) |
 
 ---
 
@@ -1238,7 +1238,7 @@ needs extra care (weight, body, period, birth year, progress photos: opt-in by n
 | `proposals` | `users/{uid}/proposals/{id}` | Automations | never | N | G p | R1 | T |
 | `automationRuns` | `users/{uid}/automationRuns/{id}` | Automations | never | N | G p | R1 | P |
 | `reminders` | `users/{uid}/reminders/{id}` | Hub (planned) | never | N | G | R5 | T |
-| `pushSubscriptions` | `users/{uid}/pushSubscriptions/{id}` | Core: notifications | never | N | G p | R5 | D |
+| `pushSubscriptions` | `users/{uid}/pushSubscriptions/{id}` | Core: notifications | never | X | G f p | R5 | D |
 | `changes` | `users/{uid}/changes/{id}` | Core: sharing | never | X | G c g h p | R3 | inherits |
 | `inbox` | `users/{uid}/inbox/{id}` | Core: sharing | never | X | G g h p | R3 | inherits |
 | `shares` | `users/{uid}/shares/{id}` | Core: sharing | never | X | G f g p | R7 | — |
