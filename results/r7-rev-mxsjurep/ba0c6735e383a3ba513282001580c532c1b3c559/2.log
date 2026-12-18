@@ -1,0 +1,22 @@
+$ node features/schedule/clip-check.js --widths 390,1440
+PASS  L 390px 
+PASS  L&long=1 390px 
+PASS  L&big=1 390px 
+PASS  L&empty=1 390px 
+PASS  L&banner=1 390px 
+PASS  L 1440px 
+PASS  L&long=1 1440px 
+PASS  L&big=1 1440px 
+PASS  L&empty=1 1440px 
+PASS  L&banner=1 1440px 
+PASS  W 1440px 
+PASS  W&long=1 1440px 
+PASS  W&big=1 1440px 
+PASS  W&banner=1 1440px 
+PASS  T 1440px 
+PASS  T&long=1 1440px 
+PASS  T&big=1 1440px 
+PASS  T&banner=1 1440px 
+PASS  T&empty=1 1440px 
+
+
