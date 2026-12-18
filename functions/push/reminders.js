@@ -6,7 +6,7 @@
 // Status: built, not tested live. Needs the Cloud Tasks queue functions deployed (index.js) and FCM switched on (push/fcm.js).
 const { sha256 } = require('../lib/crypto');
 const store = require('../lib/store');
-const { deliver } = require('./send');
+const { deliver } = require('./send'); const sharePaused = require('../lib/sharepaused');
 const quiet = require('./quiet'); const { localDay, localHm, wallToUtc, okTz } = require('./tz');
 
 const DAY = 86400e3; const MAX_AHEAD = 30 * DAY; const WAKE_AT = 29 * DAY; const SHARDS = (ctx) => Number(ctx.secret('REMINDER_SHARDS')) || 1;
@@ -72,6 +72,8 @@ async function sendReminder(ctx, { uid, id, fireAt, wake }) {
 // "Served to you", hand-overs, proposals: a generic push, no content.
 async function onInboxCreated(ctx, { uid, id, data }) {
   if (!data || data.status !== 'new') return { outcome: 'none' };
+  // A hand-over or note about a task on a list whose sharing the owner paused tells the recipient nothing (To-Do sharePaused; the owner always hears).
+  if (data.listId && !(await sharePaused.mayTell(ctx, { owner: data.owner || data.from, recipient: uid, listId: data.listId, circleId: data.circleId }))) return { outcome: 'paused' };
   const subs = (await ctx.db.collection(`users/${uid}/pushSubscriptions`).get()).docs.map((d) => ({ id: d.id, ...d.data() }));
   const settings = (await store.get(ctx.db, `users/${uid}/settings/notify`)) || {}; if (quiet.inQuiet(ctx.now(), settings.quiet, settings.tz)) return { outcome: 'quiet' };
   let n = 0; for (const s of doorTokens(subs, 'today').slice(0, 5)) { const res = await deliver(ctx, s, { title: 'Home Hub', body: 'You have something new', route: 'inbox', door: 'today', rid: id }); if (res.ok) n++; else if (res.drop) await ctx.db.doc(`users/${uid}/pushSubscriptions/${s.id}`).delete(); }

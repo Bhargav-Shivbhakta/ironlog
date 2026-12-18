@@ -46,6 +46,27 @@ const NEW_SCENES = {
   gallery2: [ '[data-act="nav|settings"]:visible', '.row[data-act="you.edit"]', '[data-act="lay.add"]', '[data-act="gal.pick|photos"]'],
   paywall: ['[data-act="nav|apps"]', '[data-act^="paywall|"]'],
 };
+// Training widget (page app/index.html?widgets=training:L): every sheet, the logging state with the rest timer, the done state
+const TW = '.widget[data-type="training"] ', TS = '.sheet ', TMORE = TW + '[data-act="t.sheet|more"]', TCK = [TW + '[data-act="t.sheet|checkin"]', TS + '[data-act="t.ck.save"]'];
+const TRN_SCENES = {
+  'trn-checkin': [TW + '[data-act="t.sheet|checkin"]'],
+  'trn-checkin-night': [TW + '[data-act="t.sheet|checkin"]', TS + '[data-act="t.ck.seg|Night"]'],
+  'trn-more': [TMORE],
+  'trn-workout': [TMORE, TS + '[data-act="t.sheet|workout"]'],
+  'trn-swap': [TMORE, TS + '[data-act="t.sheet|swap"]'],
+  'trn-warm': [TMORE, TS + '[data-act="t.sheet|warm"]'],
+  'trn-guided': [TMORE, TS + '[data-act="t.sheet|guided"]'],
+  'trn-cardio': [TMORE, TS + '[data-act="t.sheet|cardio"]'],
+  'trn-plates': [TMORE, TS + '[data-act="t.sheet|plates"]'],
+  'trn-add': [TMORE, TS + '[data-act="t.sheet|add"]'],
+  'trn-insights': [TMORE, TS + '[data-act="t.sheet|insights"]'],
+  'trn-history': [TMORE, TS + '[data-act="t.sheet|history"]'],
+  'trn-start': [TMORE, TS + '[data-act="t.sheet|start"]'],
+  'trn-ready': [...TCK, TW + '.rchip'],
+  'trn-target': [...TCK, TW + '.rchip', TS + '[data-act="t.tg|Steps"]'],
+  'trn-logging': [...TCK, TW + '[data-act="t.sheet|guided"]', TS + '[data-act="t.fl.log"]', TS + '[data-act="sheet.close"]'],
+};
+Object.assign(NEW_SCENES, TRN_SCENES);
 const pick = (env, all) => env ? env.split(',') : all;
 
 const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4) }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]) };
@@ -225,6 +246,7 @@ async function measureBatch(p, cdp, items, state, ctx, out) {
 }
 
 const SEEN = new Map();
+const behindSheet = [];   // page controls under an open sheet: not measurable there, measured in the 'rest' scene
 async function runScene(p, cdp, ctx, out, notShown) {
   const sigs = await tag(p);
   { const {root} = await cdp.send('DOM.getDocument', {depth: 0}); cdp.nodes = (await cdp.send('DOM.querySelectorAll', {nodeId: root.nodeId, selector: '[data-bt]'})).nodeIds }
@@ -238,7 +260,7 @@ async function runScene(p, cdp, ctx, out, notShown) {
     await p.evaluate(i => { const e = document.querySelector('[data-bt="' + i + '"]'); e && e.scrollIntoView({block: 'center', inline: 'center'}) }, left[0]);
     await p.waitForTimeout(40);
     let vis = await visibleNow(p, left);
-    if (!vis.some(v => v.i === left[0])) { const why = await p.evaluate(i => { const e = document.querySelector('[data-bt="' + i + '"]'); if (!e) return 'removed by a re-render'; const r = e.getBoundingClientRect(); document.documentElement.classList.add('bt-hit'); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); document.documentElement.classList.remove('bt-hit'); const f = e.closest('figure,section,[id]'); return e.tagName.toLowerCase() + '.' + [...e.classList].join('.') + ' "' + (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30) + '" in ' + (f ? (f.id || f.className) : '') + ' under ' + (h ? h.tagName.toLowerCase() + '.' + [...h.classList].join('.') : 'nothing') }, left[0]); const g = groups.get(sigOf(left[0])); if (g && g.length) left.push(g.shift()); else notShown.push(ctx.page + ' ' + ctx.look + ' ' + ctx.theme + ' ' + ctx.scene + ' ' + ctx.w + ' ' + why); left.shift(); if (!vis.length) continue }
+    if (!vis.some(v => v.i === left[0])) { const why = await p.evaluate(i => { const e = document.querySelector('[data-bt="' + i + '"]'); if (!e) return 'removed by a re-render'; const r = e.getBoundingClientRect(); document.documentElement.classList.add('bt-hit'); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); document.documentElement.classList.remove('bt-hit'); const f = e.closest('figure,section,[id]'); return (document.querySelector('.sheet') && !e.closest('.sheet') ? '@behind ' : '') + e.tagName.toLowerCase() + '.' + [...e.classList].join('.') + ' "' + (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30) + '" in ' + (f ? (f.id || f.className) : '') + ' under ' + (h ? h.tagName.toLowerCase() + '.' + [...h.classList].join('.') : 'nothing') }, left[0]); const g = groups.get(sigOf(left[0])); if (g && g.length) left.push(g.shift()); else (why.startsWith('@behind ') ? behindSheet : notShown).push(ctx.page + ' ' + ctx.look + ' ' + ctx.theme + ' ' + ctx.scene + ' ' + ctx.w + ' ' + why); left.shift(); if (!vis.length) continue }
     left = left.filter(i => !vis.some(v => v.i === i));
     // controls that render identically (same signature) are measured once per page, look, theme and width
     vis = vis.filter(v => { if (seenSig.has(v.sig)) return false; seenSig.add(v.sig); return true });
@@ -252,7 +274,7 @@ async function runScene(p, cdp, ctx, out, notShown) {
   for (const page of PAGES) for (const w of WIDTHS) for (const look of LOOKS) for (const theme of THEMES) {
     const mock = /today-mockup/.test(page), fresh = /^app\//.test(page);
     const devs = mock ? (w > 700 ? pick(process.env.DEVS, ['phone', 'tablet', 'laptop']) : ['phone']) : [null];
-    const scenes = mock ? pick(process.env.SCENES, Object.keys(SCENES)) : fresh ? pick(process.env.SCENES, Object.keys(NEW_SCENES)) : ['rest'];
+    const scenes = mock ? pick(process.env.SCENES, Object.keys(SCENES)) : fresh ? pick(process.env.SCENES, Object.keys(NEW_SCENES).filter(k => /widgets=training/.test(page) ? k === 'rest' || k.startsWith('trn-') : !k.startsWith('trn-'))) : ['rest'];
     // tablet and laptop: the sheets open at the side with the same controls, so they take the scenes that differ
     for (const dev of devs) for (const scene of (dev === 'tablet' || dev === 'laptop') && !process.env.SCENES ? ['rest', 'quick', 'wset'] : scenes) {
       const {chromium} = require('playwright');
@@ -292,6 +314,7 @@ async function runScene(p, cdp, ctx, out, notShown) {
   if (process.env.SHOW) for (const r of measured) console.log('  ok ' + key(r) + ' ' + (r.lab ? r.lab.r : '') + ' ' + (r.ico ? r.ico.r : ''));
   console.log('auto-dark opt-out: ' + (optOut.length ? 'MISSING ' + optOut.join('; ') : 'ok (meta color-scheme only light, root color-scheme only)'));
   console.log('not shown (could not be brought into view uncovered): ' + notShown.length);
+  console.log('behind an open sheet (measured in the rest scene instead): ' + behindSheet.length);
   if (process.env.SHOW) notShown.slice(0, 50).forEach(x => console.log('  ' + x));
   console.log('scenes that could not run (browser closed 3 times): ' + (sceneFail.length ? sceneFail.join('; ') : 'none'));
   console.log('JS errors: ' + (errsAll.length ? [...new Set(errsAll)].join('; ') : 'none'));

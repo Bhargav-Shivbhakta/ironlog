@@ -39,7 +39,7 @@ const receipts = lazy('./adapters/receipts'); const reg = lazy('./push/register'
 const exp = lazy('./data-rights/export'); const del = lazy('./data-rights/deletion'); const safety = lazy('./data-rights/safety'); const purgeMod = lazy('./data-rights/purge');
 const registry = lazy('./runtime/registry');
 const files = lazy('./adapters/files'); const voice = lazy('./adapters/voice'); const helper = lazy('./chores/helper'); const skinShare = lazy('./skin/share'); const dietStatus = lazy('./diet/status');
-const hh = lazy('./sharing/household'); const circles = lazy('./sharing/circles'); const daily = lazy('./push/daily');
+const hh = lazy('./sharing/household'); const circles = lazy('./sharing/circles'); const daily = lazy('./push/daily'); const notify = lazy('./push/notify');
 
 // -- AI ------------------------------------------------------------------------------------------------------------------------
 exports.aiRun = call('ai', 'aiRun', (c, r) => ai.run(c, r));
@@ -124,6 +124,7 @@ exports.adapterSelfTest = call('admin', 'adapterSelfTest', async (c, r) => {
 });
 
 // -- files, voice, chores helper, skin link ----------------------------------------------------------------------------------------
+exports.notifyMember = call('push', 'notifyMember', (c, r) => notify.notifyMember(c, r));
 exports.storagePut = call('files', 'storagePut', (c, r) => files.upload(c, r));
 exports.storageGet = call('files', 'storageGet', (c, r) => files.url(c, r));
 exports.storageDrop = call('files', 'storageDrop', (c, r) => files.drop(c, r));
