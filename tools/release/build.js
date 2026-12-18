@@ -61,6 +61,9 @@ const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { rec
   const cssFlat = {}; for (const f of cssIn.filter((x) => x.startsWith('features/'))) { const b = path.basename(f); if (cssFlat[b]) throw new Error('two feature CSS files named ' + b + ' (the flat copy in dist/assets/ would clash)'); cssFlat[b] = assets[f]; fs.copyFileSync(path.join(OUT, assets[f]), path.join(OUT, 'assets', b)); }
   // 3. files that chunks reach by new URL('./x', import.meta.url), and the icon sprite
   put('reference/skin-clash.json', fs.readFileSync(path.join(ROOT, 'reference/skin-clash.json'))); assets['reference/skin-clash.json'] = 'reference/skin-clash.json';
+  // self-hosted fonts (design/kit/fonts.css, review M7) sit beside the built kit CSS; the pinned barcode reader (features/grocery/camera.js ZXING) keeps its path
+  for (const f of fs.readdirSync(path.join(ROOT, 'design/kit/fonts')).filter((x) => x.endsWith('.woff2'))) put('design/kit/fonts/' + f, fs.readFileSync(path.join(ROOT, 'design/kit/fonts', f)));
+  for (const f of ['vendor/zxing/zxing-library-0.21.3.min.js']) { put(f, fs.readFileSync(path.join(ROOT, f))); assets[f] = f; }
   const ex = 'features/training/library/exercises.json'; if (fs.existsSync(path.join(ROOT, ex))) put('assets/library/exercises.json', fs.readFileSync(path.join(ROOT, ex)));
   // 4. door pages
   const pages = walk(path.join(ROOT, 'app')).filter((f) => f.endsWith('.html')), mapJson = JSON.stringify(assets);
@@ -74,6 +77,9 @@ const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { rec
     h = h.replace(/<script src="[^"]*doors\/snap\.js"><\/script>/, () => `<script>${snapJs}</script>`);
     h = h.replace(/<link rel="stylesheet" href="([^"]+\.css)">/g, (all, href) => { if (/^https?:/.test(href)) return all; const k = rel(path.resolve(dir, href)); return assets[k] ? `<link rel="stylesheet" href="${up(assets[k])}">` + (k === 'design/kit/index.css' && assets['look:precision'] ? lookTag(up) : '') : all; });
     h = h.replace(/<script type="module" src="[^"]*doors\/boot\.js"><\/script>/, `<script>window.__assets=${mapJson};window.__icons=${JSON.stringify(iconMap)}</script>\n` + [...eager, ...hubSet, ...(rel(f) === 'app/index.html' ? todaySet : [])].filter((e) => e !== entry).map((e) => `<link rel="modulepreload" href="${up(e)}">`).join('\n') + `\n<script type="module" src="${up(entry)}"></script>`);
+    // the page's CSP (review M7) allows scripts from 'self' only: the scripts the build inlines (snapshot reader, asset map) are added by their sha256
+    const inl = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
+    h = h.replace(/(<meta http-equiv="Content-Security-Policy" content="[^"]*script-src 'self')/, (m) => m + (inl.length ? ' ' + inl.join(' ') : ''));
     put(rel(f), h);
   }
   // 5. service worker: precache the shell (door pages, eager JS, kit + Today CSS, icons); everything else is cached when first used
@@ -83,7 +89,7 @@ const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { rec
   // 5b. per-widget first-paint budget (tools/release/budget.js, widget-budget.json): fails the build when an app exceeds the budget or its recorded debt
   const lazyMod = await import(require('url').pathToFileURL(path.join(ROOT, 'features/integration/lazy.js')).href), specFile = path.join(ROOT, 'tools/release/widget-budget.json');
   const spec = fs.existsSync(specFile) ? JSON.parse(fs.readFileSync(specFile, 'utf8')) : { budgetKB: 8, debt: {} };
-  const rows = budget.measure({ root: ROOT, outs, outDir: OUT, shell: new Set([...eager, ...hubSet]), assets, appOf: lazyMod.APP_OF, css: lazyMod.CSS });
+  const rows = budget.measure({ root: ROOT, outs, outDir: OUT, shell: new Set([...eager, ...hubSet]), assets, appOf: lazyMod.APP_OF, css: lazyMod.CSS, peekCss: lazyMod.PEEK_CSS });
   if (argv.includes('--write-budget')) { spec.debt = Object.fromEntries(rows.filter((r) => r.total > (spec.budgetKB || 8) * 1024).map((r) => [r.app, Math.ceil(r.total / 102.4) / 10])); fs.writeFileSync(specFile, JSON.stringify(spec, null, 2) + '\n'); }
   const verdict = budget.check(rows, spec); var budgetFail = verdict.fail.length > 0; console.log(budget.report(rows, verdict)); put('widget-budget.json', JSON.stringify(rows, null, 1));
   // 6. manifest and report

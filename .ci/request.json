@@ -1,0 +1,10 @@
+{
+ "name": "snap-baseline2-mxsflwuq",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "git fetch -q --depth=2 origin $(git rev-parse HEAD) && git checkout HEAD^ -- . && git log --oneline -1 HEAD^ && node tools/test/snapshot-privacy.js",
+   "minutes": 8
+  }
+ ]
+}

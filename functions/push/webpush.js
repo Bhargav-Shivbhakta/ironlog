@@ -11,7 +11,7 @@ const http = require('../lib/http');
 const b64u = (b) => Buffer.from(b).toString('base64url');
 const unb64u = (s) => Buffer.from(String(s), 'base64url');
 const hkdf = (salt, ikm, info, len) => Buffer.from(crypto.hkdfSync('sha256', ikm, salt, info, len));
-const P256_ENDPOINT_OK = /^https:\/\/[^\s]{8,1000}$/;
+const { endpointOk } = require('./hosts');   // known push-service hosts only (review M2)
 
 function ecdhKey(priv, pub) { // raw 32-byte private + raw 65-byte uncompressed public -> KeyObject
   return crypto.createPrivateKey({ key: { kty: 'EC', crv: 'P-256', d: b64u(priv), x: b64u(pub.subarray(1, 33)), y: b64u(pub.subarray(33, 65)) }, format: 'jwk' });
@@ -46,7 +46,7 @@ function vapidHeader({ endpoint, subject, publicKey, privateKey, nowMs }) {
 async function send(ctx, sub, m) {
   const f = (((await ctx.flags()) || {}).adapters || {}).webpush; const pub = ctx.secret('VAPID_PUBLIC_KEY'); const priv = ctx.secret('VAPID_PRIVATE_KEY'); const subject = ctx.secret('VAPID_SUBJECT');
   if (!f || f.enabled !== true || !pub || !priv || !subject) return { ok: false, retry: false, drop: false, code: 'push.off' };
-  if (!P256_ENDPOINT_OK.test(String(sub.endpoint || ''))) return { ok: false, retry: false, drop: true, code: 'BAD_ENDPOINT' };
+  if (!endpointOk(sub.endpoint)) return { ok: false, retry: false, drop: true, code: 'BAD_ENDPOINT' };
   let body; try { body = encrypt({ p256dh: sub.p256dh, auth: sub.auth, payload: JSON.stringify({ title: m.title, body: m.body, route: m.route || '', door: m.door || 'today', rid: m.rid || '', link: m.link || '', ...(m.actions && m.actions.length ? { actions: m.actions } : {}), ...(m.snoozeMin ? { snoozeMin: m.snoozeMin } : {}), ...(m.sourceKind ? { sourceKind: m.sourceKind } : {}), ...(m.sourceId ? { sourceId: m.sourceId } : {}) }) }); }
   catch (_) { return { ok: false, retry: false, drop: true, code: 'BAD_KEYS' }; }
   const r = await http.call(ctx, { url: sub.endpoint, method: 'POST', timeoutMs: 10000, body,

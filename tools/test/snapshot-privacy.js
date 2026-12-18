@@ -5,7 +5,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '../..')), STUB = fs.readFileSync(path.join(__dirname, 'fbstub.js'), 'utf8');
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 (async () => {
-  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); let bad = 0; const say = (ok, m) => { if (!ok) bad++; console.log((ok ? ' ok  ' : ' FAIL ') + m); };
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, bypassCSP: true }); let bad = 0; const say = (ok, m) => { if (!ok) bad++; console.log((ok ? ' ok  ' : ' FAIL ') + m); };
   await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host !== 'hub.test') return r.fulfill({ status: 200, contentType: 'text/css', body: /app-compat/.test(u.href) ? STUB : '' });
     const f = path.join(ROOT, decodeURIComponent(u.pathname)); if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, contentType: MIME[path.extname(f)] || 'text/plain', body: fs.readFileSync(f) }); });
   const p = await ctx.newPage(); await p.goto('http://hub.test/app/index.html?seed=0&widgets=notes:L,skin:L,water:M'); await p.waitForFunction(() => window.__today, null, { timeout: 30000 });

@@ -19,10 +19,10 @@ Controls use `data-act="s.<name>|<arg>"`. Run: `node features/schedule/drag-chec
 - [~] Sharing: levels none/busy/view/edit + pause + preview built; server-side enforcement not tested here.
 ### 3 Quality
 - [x] ui-check L and Wide: 3 looks × 390/820/1440 × Larger: PASS (18 warnings each: sub-pixel 1px on Wide column tiles; fixed one L card clip).
-- [~] Long-text pass: `?long=1`, `?big=1`, `?empty=1` pages built; only the default data run through ui-check. NOT run with the long/big/empty variants.
-- [ ] `buttons.js`: not run (it only scans preview.html and today-mockup.html).
-- [~] Accessibility: contrast, 44px, 13px pass in ui-check; screen reader and keyboard on the timeline (Enter selects, time buttons) not tested with a real reader.
-- [ ] Speed, offline, design critic, rules-check, security/compliance/privacy reviewers, owner test, re-rating: not done.
+- [x] Long-text pass: ui-check (3 looks × 390/820/1440 × Larger) PASS on L, Wide, Tall with default, `?long=1`, `?big=1`, `?empty=1`, and S, M with default, long, empty (run on GitHub, 2026-12-18).
+- [x] `buttons.js` on the L and Wide dev pages, light and dark, all 3 looks, 390/1440: PASS (run on GitHub).
+- [~] Accessibility: contrast, 44px, 13px pass in ui-check. `node features/schedule/a11y-check.js <page>` (axe wcag2a/aa/21/best-practice, Tab pass: every stop named with a focus ring, Enter opens the sheet, Tab stays inside, Escape closes and focus returns) PASS on L at 390 and 1440 × 3 looks after fixing 2 real findings (row and "Your day" accessible names did not contain their visible text). Screen reader not tested.
+- [x] rules-check ran: nothing from Schedule fails (R-1 lists `apps/schedule-v2.css` in sw.js: integration). Budget: peek wired, Schedule 4.4 KB gz of 8 (`node tools/release/build.js`). [ ] Speed, offline, design critic, security/compliance/privacy reviewers, owner test, re-rating: not done.
 ### 4 Everyone, not two owners
 - [x] Fixed routine generalised (see P-1). No names, profiles or Kalnirnay data in code or sample.
 ### Schedule must-pass (schedule-ten §5)
@@ -46,7 +46,7 @@ Controls use `data-act="s.<name>|<arg>"`. Run: `node features/schedule/drag-chec
 - Go to a day: More menu, any date, step by day, ticking works on that day; more than 2 years away gives a plain message.
 - Category editor: add, rename, recolour, own words, reset or remove; limits 12 own, 30 characters, 30 words; every change has one Undo.
 - Link on a routine block: https only (`javascript:` and bare words refused); "Open link" on the block sheet.
-- Notification banner through `deps.notify` (a `createNotify` instance): Schedule submits its reminder plan; banner has Done / 10 min / dismiss. Dev: `?banner=1`.
+- Notification banner (stays until dismissed or the block ends) through `deps.notify` (a `createNotify` instance): Schedule submits its reminder plan; banner has Done / 10 min / dismiss. Dev: `?banner=1`.
 - No `toISOString` left in engines/schedule (uses `engines/time`). Day reads are windowed (REPORT §4): `day(today)` 86 to 61 phone ms, 926 to 13 rows read. `eventsAll()` stays for search, export and suggest (913 rows by design).
 - Peek (peek-brief): `peek.js` (imports nothing, about 0.5 KB gz) draws the first screen from a copy that `widget.js` keeps in kv (`sch.peek.v1`, today only); no copy yet shows a short placeholder until the full app loads on idle. NOT yet in the budget number: `features/integration/lazy.js` (the `peeks` map and the loader the budget tool counts) is outside this task; the shell owner must wire `peek` from `features/schedule/peek.js`. Test: `features/schedule/peek.test.js`.
 - Tests: engines/schedule 81/81 (5 new in `extras.test.js`). Jobs: `schedule-l.json` jobs 29-34 and `schedule-banner.json`.
@@ -56,4 +56,4 @@ Controls use `data-act="s.<name>|<arg>"`. Run: `node features/schedule/drag-chec
 - Needs outside service (built client-side, toggle off): Mapbox travel (`mapsRoute`), AI replan/week plan, photo timetable. Needs native/server: push reminders and OS-level banners, OS widgets/Live Activity, Google/Outlook calendars, .ics feed URL, nightly backup, a real Clock app for focus (here a pretend one in dev).
 
 ## Questions
-Data: allow `moveTo,moveStart,moveEnd,moves,skipped` on `blockDone`; `busySlots` shape. Core: add `day.shapeChanged`, `block.missed` to the bus catalogue. Server: `mapsGeocode` callable, `schedule.readTimetable` AI task. Other apps: implement `forBlock/tick`, `tasks.unplaced/fit`; Clock app to provide the `deps.clock` port. Core: add `focus.requested` to the bus catalogue. Open: should the banner stay 90 minutes, or until dismissed?
+Data: allow `moveTo,moveStart,moveEnd,moves,skipped` on `blockDone`; `busySlots` shape. Core: add `day.shapeChanged`, `block.missed` to the bus catalogue. Server: `mapsGeocode` callable, `schedule.readTimetable` AI task. Other apps: implement `forBlock/tick`, `tasks.unplaced/fit`; Clock app to provide the `deps.clock` port. Core: add `focus.requested` to the bus catalogue. Banner decided: it stays until dismissed or the block (event) ends; no 90-minute limit (`extras.test.js`).

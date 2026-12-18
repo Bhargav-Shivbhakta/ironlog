@@ -7,7 +7,8 @@ const calls = []; const files = new Map(); let docData = { exists: false }; let 
 const rec = (n, ...a) => { calls.push([n, ...a]); };
 const fakeBucket = { file: (p) => ({
   save: async (b, o) => { rec('save', p, o); files.set(p, b); }, download: async () => { if (!files.has(p)) { const e = new Error('nf'); e.code = 404; throw e; } return [files.get(p)]; },
-  delete: async (o) => { rec('delete', p, o); files.delete(p); }, getSignedUrl: async (o) => { rec('sign', p, o); return ['https://signed.test/' + p]; } }),
+  delete: async (o) => { rec('delete', p, o); if (!files.has(p) && !(o && o.ignoreNotFound)) { const e = new Error('nf'); e.code = 404; throw e; } files.delete(p); },
+  getMetadata: async () => { if (!files.has(p)) { const e = new Error('nf'); e.code = 404; throw e; } return [{ size: String(Buffer.from(files.get(p)).length) }]; }, getSignedUrl: async (o) => { rec('sign', p, o); return ['https://signed.test/' + p]; } }),
   deleteFiles: async (o) => { rec('deleteFiles', o); }, getFiles: async ({ prefix }) => [[...files.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name }))] };
 const fakes = {
   'firebase-admin/app': { getApps: () => [1], initializeApp: () => rec('init') },
@@ -38,6 +39,7 @@ test('storage: put/get/remove/signedUrl/deletePrefix/list; a missing file is nul
   assert.deepEqual(await ctx.storage.list('a/'), ['a/b.txt']);
   const t0 = Date.now(); assert.equal(await ctx.storage.signedUrl('a/b.txt', 60), 'https://signed.test/a/b.txt'); const s = calls.find((c) => c[0] === 'sign')[2]; assert.equal(s.action, 'read'); assert.ok(s.expires >= t0 + 60000 && s.expires <= Date.now() + 60000);
   await ctx.storage.remove('a/b.txt'); assert.deepEqual(calls.find((c) => c[0] === 'delete')[2], { ignoreNotFound: true }); assert.equal(await ctx.storage.get('a/b.txt'), null);
+  await ctx.storage.put('a/c.txt', Buffer.from('hello'), 'text/plain'); assert.equal(await ctx.storage.removeSized('a/c.txt'), 5, 'size from metadata'); assert.equal(await ctx.storage.removeSized('a/c.txt'), null, 'nothing there');
   await ctx.storage.deletePrefix('users/u1/'); assert.deepEqual(calls.find((c) => c[0] === 'deleteFiles')[1], { prefix: 'users/u1/', force: true });
 });
 test('storage.get rethrows anything that is not a 404', async () => {
