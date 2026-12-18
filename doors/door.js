@@ -14,7 +14,7 @@ import { watchSize } from '../core/ui/size.js';
 import { closeTopSheet, sheetCount } from '../core/ui/sheet.js';
 import { createApp } from '../features/app.js';
 import { createTodayStore } from '../features/today/store.js';
-import { createLazyRegistry } from '../features/integration/lazy.js';
+import { createLazyRegistry, PEEKS } from '../features/integration/lazy.js';
 import { idle, yieldToMain } from '../core/ui/yield.js';
 import { saveSnapshot, clearSnapshots, snapshotWriter } from '../core/kv/snapshot.js';
 import { installPress } from '../core/ui/press.js';
@@ -48,8 +48,8 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   if (bk.devSeed && !/[?&]seed=0/.test(win.location.search)) await (await import('../features/integration/seed.js')).seedHub(await hubP, { training: true });     // development only: made-up sample data, until the real store is wired
   const link = (rel) => { const href = new URL((win.__assets && win.__assets[rel]) || rel, siteRoot).href; if (!win.document.querySelector(`link[href="${href}"]`)) { const l = win.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; win.document.head.append(l); } };
   const routerRef = { go: (...a) => router.go(...a), current: () => router.current(), on: (...a) => router.on(...a) };       // the router is made below; apps get it through this
-  const registry = createLazyRegistry(hubP, { router: routerRef, link, who: () => identity.me()?.displayName || 'You', call: bk.call });
-  let hub = null, stopAuto = () => {}, tick = 0;
+  const registry = createLazyRegistry(hubP, { router: routerRef, link, who: () => identity.me()?.displayName || 'You', call: bk.call, peeks: PEEKS, upgraded: (a) => { win.document.dispatchEvent(new win.CustomEvent('hub:upgraded', { detail: a })); clearTimeout(upg); upg = setTimeout(() => app.render(), 200); } });
+  let upg = 0, hub = null, stopAuto = () => {}, tick = 0;
   hubP.then((h) => { hub = h; win.__hub = h; });
   const check = () => (hub ? hub.automations.checkNow().catch(() => {}) : null);            // time-based rules: each minute, when the page shows again, and at midnight
   const startRules = async () => {             // the rules listen at the shell, apps closed or open; they start after the first screen is drawn, not before

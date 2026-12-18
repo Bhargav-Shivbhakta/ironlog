@@ -11,7 +11,7 @@ const NODE_SCHEME = 'node:';       // a variable, so the bundler does not try to
 async function defaultSkinRef() { const built = globalThis.__assets && globalThis.__assets['reference/skin-clash.json'], u = built ? new URL(built, new URL('../', import.meta.url)) : new URL('../../reference/skin-clash.json', import.meta.url);       // built pages: the file the release build copied (tools/release/build.js)
   if (typeof fetch === 'function' && u.protocol !== 'file:') return (await fetch(u)).json(); const fs = await import(/* @vite-ignore */ NODE_SCHEME + 'fs'); return JSON.parse(fs.readFileSync(u, 'utf8')); }
 
-export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex', people = ['alex', 'sam'], names = { alex: 'Alex', sam: 'Sam' }, now = Date.now, owns = () => true, levelOf = () => 'edit', tz = 'UTC', call = null, circleRole = null, circleMembers = null, notifyChannels = null, skinRef = null }) {
+export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex', people = ['alex', 'sam'], names = { alex: 'Alex', sam: 'Sam' }, now = Date.now, owns = () => true, levelOf = () => 'edit', tz = 'UTC', call = null, circleRole = null, circleMembers = null, notifyChannels = null, skinRef = null, storage = null }) {
   const made = new Map(), adapters = new Map();
   const h = { bus, store, kv, today, nowMin, hhmm, now, tz, me: () => me, people: () => people.slice(), nameOf: (id) => names[id] || id, owns };
   h.engine = (app) => { if (!made.has(app)) made.set(app, build(app)); return made.get(app); };
@@ -19,7 +19,7 @@ export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex'
   // outside the apps: the server callables, the one circle port, the person's place, the one Notifications engine (every app's notices go there)
   h.call = call; h.circles = circlesFor(h, { roleOf: circleRole }); h.place = createPlacePort(store);
   Object.assign(h, createNotifyHost(h, { channels: notifyChannels }));
-  h.ports = { training: trainingPorts(h, { circleMembers }), pledge: pledgePorts(h), skin: skinIo(h), notes: notesPorts(h) };
+  h.ports = { training: trainingPorts(h, { circleMembers, storage }), pledge: pledgePorts(h), skin: skinIo(h), notes: notesPorts(h) };
   h.shims = shimsFor(h);
   h.engines = () => [...made.keys()];
 
@@ -37,7 +37,7 @@ export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex'
     async calendar() { const { createCalendarApp } = await import('../../engines/calendar/index.js'); return createCalendarApp({ store, bus, today, nowMin, me, people: people.map((id) => ({ id, name: names[id] || id })), partnerId: people.find((x) => x !== me) || null, hasHousehold: people.length > 1, ports: h.shims.calendar(), kv, tz }); },
     async skin() {
       const [{ createSkin, tableFrom }, ref] = await Promise.all([import('../../engines/skin/index.js'), (skinRef || defaultSkinRef)()]);
-      return createSkin({ store, bus, today, now, kv, uid: () => me, table: tableFrom(ref), io: h.ports.skin });
+      return createSkin({ store, bus, today, now, kv, uid: () => me, table: tableFrom(ref), io: h.ports.skin, storage });
     },
     async pledge() {
       const { createPledge } = await import('../../engines/pledge/index.js');

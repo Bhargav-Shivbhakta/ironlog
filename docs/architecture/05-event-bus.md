@@ -144,6 +144,9 @@ Domains:
 | `bill.paid` / `bill.unpaid` | `{billId}` | Money | Automations |
 | `budget.exceeded` | `{categoryId}` | Money | Insights |
 | `pledge.dayMarked` / `pledge.completed` | `{pledgeId, date}` | Goals | Widgets |
+| `pledge.failed` | `{pledgeId, date}` (the day the pledge was lost) | Pledge engine | Automations (forfeit job), Widgets |
+| `pledge.claimed` | `{pledgeId, date?}` (the prize was taken) | Pledge engine | Budget release, Widgets |
+| `pledge.restDay` | `{pledgeId, date}` (a rest day was used) | Pledge engine | Widgets |
 | `streak.changed` | `{kind, days}` | Goals | Widgets |
 
 Intelligence:

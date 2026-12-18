@@ -81,6 +81,9 @@ bill.unpaid: billId
 budget.exceeded: categoryId
 pledge.dayMarked: pledgeId, date
 pledge.completed: pledgeId, date
+pledge.failed: pledgeId, date
+pledge.claimed: pledgeId, date?
+pledge.restDay: pledgeId, date
 streak.changed: kind, days
 insights.updated: date
 ai.proposed: task, source

@@ -155,3 +155,9 @@ test('Clock events: alarm.snoozed, focus.started, cook.step, trip.changed, day.o
 test('Skin events: skin.planChanged and skin.nightSaved', async () => {
   const { check } = await import('./catalogue.js'); assert.equal(check('skin.planChanged', {}), null); assert.equal(check('skin.nightSaved', { date: '2026-12-17' }), null); assert.match(check('skin.nightSaved', {}), /missing field "date"/);
 });
+
+test('Pledge events: pledge.failed, pledge.claimed, pledge.restDay', async () => {
+  const { check } = await import('./catalogue.js');
+  assert.equal(check('pledge.failed', { pledgeId: 'p1', date: '2026-12-17' }), null); assert.match(check('pledge.failed', { pledgeId: 'p1' }), /missing field "date"/);
+  assert.equal(check('pledge.claimed', { pledgeId: 'p1' }), null); assert.equal(check('pledge.restDay', { pledgeId: 'p1', date: '2026-12-17' }), null); assert.match(check('pledge.restDay', { date: 'x' }), /missing field "pledgeId"/);
+});

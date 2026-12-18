@@ -44,9 +44,9 @@ test('circle port: Notes writes a shared list to circles/{cid}/lists/{id} throug
   const r = await n.newList({ title: 'Reading', items: ['one', 'two'] }), id = (r && (r.id || (r.ids && r.ids[0]))) || n.heads()[0].id;
   assert.ok(await n.share(id, 'circle:c1'));
   const port = h.circles(), rows = await port.read('c1'); assert.ok(rows.some((x) => x.id === id && x.title === 'Reading'), 'the list head is in the circle');
-  assert.equal(rows.filter((x) => x.type === 'item').length, 2, 'one record per item');
-  const seen = []; const off = port.watch('c1', (x) => seen.push(x)); await new Promise((ok) => setTimeout(ok, 10)); await n.addItems(id, 'three'); await new Promise((ok) => setTimeout(ok, 10)); off();
-  assert.ok(seen.length && seen[seen.length - 1].records.filter((x) => x.type === 'item').length === 3, 'watch sees the new item');
+  const items = await port.read('c1', [], { kind: 'listItems' }); assert.equal(items.length, 2, 'one listItems record per item');
+  const seen = []; const off = port.watch('c1', (x) => seen.push(x), { kind: 'listItems' }); await new Promise((ok) => setTimeout(ok, 10)); await n.addItems(id, 'three'); await new Promise((ok) => setTimeout(ok, 10)); off();
+  assert.ok(seen.length && seen[seen.length - 1].records.length === 3, 'watch sees the new item');
   await assert.rejects(port.write('c2', [{ op: 'create', data: { t: 'x' } }]), /permission-denied/);
   await port.write('c1', [{ op: 'create', kind: 'comments', data: { on: '2026-12-17', text: 'Good session' } }]);
   assert.equal((await port.read('c1', [], { kind: 'comments' })).length, 1, 'Training\'s trainer comments use the same port');
@@ -116,7 +116,7 @@ test('no app calls the browser\'s Notification directly (the list of the ones th
   const found = [];
   (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (!['node_modules', 'test'].includes(e.name)) walk(p); } else if (e.name.endsWith('.js') && !/\.test\.js$/.test(e.name) && /new Notification\(|Notification\.requestPermission|showNotification\(/.test(fs.readFileSync(p, 'utf8').replace(/\/\/.*$/gm, ''))) found.push(path.relative(root, p)); } })(root);
   const dirs = ['features', 'engines', 'doors', 'core', 'data'], mine = found.filter((f) => dirs.includes(f.split('/')[0]));
-  assert.deepEqual(mine, ['features/water/widget.js'], 'Water\'s widget still asks for permission and rings by itself (its builder); every other app is clean');
+  assert.deepEqual(mine, [], 'no app asks for permission or rings by itself: the one Notifications engine does');
 });
 
 test('To-Do and Notes AI names: every client name maps to the server\'s aiRun task or is listed as having no callable yet', () => {
@@ -124,7 +124,8 @@ test('To-Do and Notes AI names: every client name maps to the server\'s aiRun ta
   return (async () => { for (const [client, task] of [['adapters.ai.breakDown', 'todo.breakDown'], ['adapters.ai.splitDump', 'todo.splitDump'], ['adapters.ai.parseRepeat', 'schedule.parseRepeat']]) {
     await call(client, { title: 'x', text: 'y' }); const s = seen.pop(); assert.equal(s[0], 'aiRun'); assert.equal(s[1].task, task); } })().then(async () => {
     for (const t of ['notes.readImage', 'notes.structure', 'notes.sections', 'notes.splitItems', 'notes.tags', 'notes.summarise']) { await call('aiRun', { task: t, input: {} }); assert.equal(seen.pop()[1].task, t); }
-    for (const k of ['adapters.voice.transcribe', 'adapters.storage.upload', 'adapters.storage.get', 'adapters.storage.remove', 'adapters.emailin.address']) { assert.ok(MISSING.includes(k), k); await assert.rejects(call(k, {}), { code: 'unavailable' }); }
+    for (const [k, real] of [['adapters.voice.transcribe', 'voiceTranscribe'], ['adapters.storage.upload', 'storagePut'], ['adapters.storage.get', 'storageGet'], ['adapters.storage.remove', 'storageDrop'], ['helperLink.create', 'choreHelperCreate'], ['skin/share/create', 'skinShareCreate']]) { assert.ok(!MISSING.includes(k), k); await call(k, { x: 1 }); assert.equal(seen.pop()[0], real); }
+    assert.ok(MISSING.includes('adapters.emailin.address')); await assert.rejects(call('adapters.emailin.address', {}), { code: 'unavailable' });
     assert.equal(typeof MAP['adapters.maps.route'], 'string');
   });
 });

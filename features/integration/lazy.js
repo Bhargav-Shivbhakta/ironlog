@@ -20,7 +20,7 @@ export const LOADERS = {
     return registerTraining({ model, registry, who: c.who(), engine, today: h.today });
   },
   async diet(h, registry, c) { const { registerDiet } = await import('../diet/register.js'); return registerDiet({ router: c.router, registry, bus: h.bus, today: h.today, kv: h.kv, engine: await h.engine('diet'), grocery: { read: h.shims.dietInventory().read, write: h.shims.dietInventory().write }, ports: h.shims.dietPorts(), transport: c.transport, look: c.look }); },
-  async water(h, registry, c) { const { registerWater } = await import('../water/register.js'); return registerWater({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('water'), call: c.call, look: c.look }); },
+  async water(h, registry, c) { const { registerWater } = await import('../water/register.js'); return registerWater({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('water'), call: c.call, look: c.look, notify: h.notifier('water') }); },
   async grocery(h, registry, c) {
     const [{ registerGrocery }, { createModel }, { createServices }, { createCook }, { createAutomations }] = await Promise.all([import('../grocery/register.js'), import('../grocery/model.js'), import('../../engines/grocery/services.js'), import('../../engines/grocery/cook-engine.js'), import('../../engines/grocery/automations.js')]);
     const engine = await h.engine('grocery'), services = createServices({ call: c.call, fetchJson: async (u) => (await fetch(u)).json(), kv: h.kv, flags: {}, online: () => (typeof navigator === 'undefined' ? true : navigator.onLine) });
@@ -39,6 +39,11 @@ export const LOADERS = {
   async notes(h, registry, c) { const { registerNotes } = await import('../notes/register.js'); return registerNotes({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, engine: await h.engine('notes'), look: c.look }); },
   async schedule(h, registry, c) { const { registerSchedule } = await import('../schedule/register.js'); return registerSchedule({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('schedule'), deps: h.shims.schedule(), nameOf: h.nameOf, look: c.look }); },
 };
+
+// first-paint peeks (docs/briefs/peek-brief.txt): app -> async (h, registry, c) from features/<app>/peek.js. Each is a dynamic import, so nothing loads before that app's widget is first drawn.
+const via = (file, name) => async (h, registry, c) => (await import(file))[name](h, registry, c);
+export const PEEKS = { budget: via('../budget/peek.js', 'peekBudget'), calendar: via('../calendar/peek.js', 'peek'), grocery: via('../grocery/peek.js', 'peekGrocery'), notes: via('../notes/peek.js', 'peek'),
+  pledge: via('../pledge/peek.js', 'peek'), schedule: via('../schedule/peek.js', 'peek'), todo: via('../todo/peek.js', 'peek'), water: via('../water/peek.js', 'peekWater') };
 
 // h: the hub, or a promise of it (the shell loads the hub while it draws the first screen). ctx: {who: () => name, look?, call?, transport?, link?: (cssHref) => void, loaders?}  link adds a stylesheet (browser); tests leave it out.
 export function createLazyRegistry(h, ctx = {}) {
