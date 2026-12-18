@@ -1,0 +1,26 @@
+{
+ "name": "calv-jobs-mxsg6rmj",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/calendar-l.json --page 'features/calendar/dev.html?widgets=calendar:L' --looks precision,almanac,daylight --widths 390,820,1440",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/calendar-m.json --page 'features/calendar/dev.html?widgets=calendar:M' --looks precision,almanac,daylight --widths 390,820,1440",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/calendar-s.json --page 'features/calendar/dev.html?widgets=calendar:S' --looks precision,almanac,daylight --widths 390,820,1440",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/calendar-wide.json --page 'features/calendar/dev.html?widgets=calendar:W' --looks precision,almanac,daylight --widths 390,820,1440",
+   "minutes": 25
+  },
+  {
+   "run": "node tools/test/training-taps.js tools/test/jobs/calendar-tall.json --page 'features/calendar/dev.html?widgets=calendar:T' --looks precision,almanac,daylight --widths 390,820,1440",
+   "minutes": 25
+  }
+ ]
+}
