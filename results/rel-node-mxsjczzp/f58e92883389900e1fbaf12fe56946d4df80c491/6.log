@@ -1,0 +1,12 @@
+$ node tools/test/ui-check.js 'index.html' --widths 390,1440
+page 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(3/7) toast:WARN(1) js:PASS
+  FAIL contrast: 3.73:1 16px "H"
+  FAIL contrast: 3.73:1 16px "B"
+  FAIL contrast: 4.47:1 16px "A"
+  warn toast: toast has no Undo: timing not checked
+page 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(2/7) toast:PASS js:PASS
+  FAIL contrast: 3.73:1 16px "B"
+  FAIL contrast: 4.47:1 16px "A"
+RESULT: FAIL (2 failing checks, 1 warnings)
+
+

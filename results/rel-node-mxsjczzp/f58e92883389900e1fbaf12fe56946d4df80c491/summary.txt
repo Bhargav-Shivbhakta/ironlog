@@ -1,0 +1,15 @@
+request: rel-node-mxsjczzp by builder
+FAIL 89s #1 all node tests
+    not ok 1386 - peek privacy: every *.peek.* key of the device store and localStorage goes at sign-out and account switch; private widgets keep no body text
+    error: 'Skin (private) has no peek'
+PASS 2s #2 functions tests
+PASS 3s #3 release build + budget
+FAIL 8s #4 node tools/release/hub-link-check.js
+    FAIL 390: one entry per released app, in list order
+PASS 15s #5 node tools/test/ui-check.js 'app/schedule/index.html' --widths 390,1440
+FAIL 5s #6 node tools/test/ui-check.js 'index.html' --widths 390,1440
+    FAIL contrast: 3.73:1 16px "H"
+    FAIL contrast: 3.73:1 16px "B"
+    FAIL contrast: 4.47:1 16px "A"
+    FAIL contrast: 3.73:1 16px "B"
+    FAIL contrast: 4.47:1 16px "A"
