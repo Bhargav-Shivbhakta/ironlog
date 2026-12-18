@@ -1,0 +1,41 @@
+$ node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=food' --widths 390,1440 --larger --no-toast
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>246
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.ftog|bd52] 411>273
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>246
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.ftog|bd52] 419>273
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>349
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.ftog|bd52] 411>380
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>349
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.ftog|bd52] 419>380
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>242
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.ftog|bd52] 411>273
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>242
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.ftog|bd52] 419>273
+almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>345
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.ftog|bd52] 411>380
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>345
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.ftog|bd52] 419>380
+daylight 390 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) js:PASS
+  warn overlap: clipped Budget widget, large 358>358
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>244
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.ftog|bd52] 411>273
+daylight 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>244
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.ftog|bd52] 419>273
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>347
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.ftog|bd52] 411>380
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>347
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.ftog|bd52] 419>380
+RESULT: PASS (12 warnings)
+
+

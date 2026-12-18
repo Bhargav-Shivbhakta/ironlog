@@ -1,0 +1,7 @@
+request: bud-sec2-mxshtl9a by builder
+PASS 27s #1 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=income' --widths 390,1440 --larger --no-toast
+PASS 26s #2 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=debt' --widths 390,1440 --larger --no-toast
+PASS 26s #3 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=goals' --widths 390,1440 --larger --no-toast
+PASS 26s #4 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=food' --widths 390,1440 --larger --no-toast
+PASS 26s #5 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=repeats' --widths 390,1440 --larger --no-toast
+PASS 26s #6 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=tax' --widths 390,1440 --larger --no-toast
