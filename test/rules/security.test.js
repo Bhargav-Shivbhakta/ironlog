@@ -15,6 +15,8 @@ useRules('demo-hub-security', async (db, by) => {
   await db.doc('users/A/pledges/p1').set(Object.assign({ owner: 'A', title: 'Private title', notes: 'private' }, by('A')));
   await g('K', 'pledgeShares', 'coach'); await g('V', 'pledgeShares', 'viewer'); await g('K', 'pledges', 'coach');   // the last one should never exist: it must still open nothing
   for (const u of ['F', 'L', 'Y', 'K', 'V']) await db.doc('users/' + u).set({ displayName: u });
+  await db.doc('circles/c1').set({ app: 'todo', name: 'Trip', ownerUid: 'Y', maxMembers: 5, state: 'active', createdAt: t });
+  for (const u of ['F', 'Y']) await db.doc(`circles/c1/members/${u}`).set({ uid: u, role: 'editor', joinedAt: t });
   await db.doc('users/F/workouts/w1').set(Object.assign({ owner: 'F', date: '2027-01-01' }, by('F')));
 });
 
@@ -36,8 +38,13 @@ test('M5 one bundle opens its own kinds only', async () => {
   await assertSucceeds(as('Y', BODY).doc('users/Y/workouts/w1').set(stamp('Y', { owner: 'Y' })));
   await assertSucceeds(as('Y', BODY).doc('users/Y/goals/targets').set(stamp('Y', { owner: 'Y', kcal: 2000 })));
   await assertFails(as('Y', BODY).doc('users/Y/transactions/t1').set(stamp('Y', { owner: 'Y' })));
-  await assertFails(as('Y', BODY).doc('users/Y/events/e1').set(stamp('Y', { owner: 'Y' })));
-  await assertSucceeds(as('Y', DAY).doc('users/Y/events/e1').set(stamp('Y', { owner: 'Y' })));
+  await assertFails(as('Y', BODY).doc('users/Y/routines/r1').set(stamp('Y', { owner: 'Y' })));
+  await assertSucceeds(as('Y', DAY).doc('users/Y/routines/r1').set(stamp('Y', { owner: 'Y' })));
+  await assertFails(as('Y', DAY).doc('users/Y/notes/n1').set(stamp('Y', { owner: 'Y' })));                     // Notes and lists are Home
+});
+test('CEO bundles: Calendar (events, occasions) and Clock (alarms, focus sessions) are free; Notes and lists need Home', async () => {
+  for (const k of ['events', 'alarms', 'focusSessions', 'dailyScores']) await assertSucceeds(as('F', FREE).doc(`users/F/${k}/x1`).set(stamp('F', { owner: 'F' })));
+  for (const k of ['notes', 'lists', 'listItems']) { await assertFails(as('F', FREE).doc(`users/F/${k}/x1`).set(stamp('F', { owner: 'F' }))); await assertSucceeds(as('Y', { ent: { h: FAR } }).doc(`users/Y/${k}/x1`).set(stamp('Y', { owner: 'Y' }))); }
 });
 test('M5 tasks are basic: free without paid fields; repeat or reminderRule needs Day', async () => {
   await assertSucceeds(as('F', FREE).doc('users/F/tasks/t1').set(stamp('F', { owner: 'F', title: 'x', repeat: null })));
@@ -98,4 +105,18 @@ test('R-9 the default view share lets the partner read but not write; the owner\
   await assertFails(partnerWrite('B', 'A', 'workouts', 'w1', 'update', { date: 'z' }));
   await assertSucceeds(as('B').doc('users/A/workouts/w1').get());                                              // still view
   await assertFails(as('B').doc('users/A/shares/workouts').update(upd('B', { level: 'edit' })));             // the partner can never give themselves edit
+});
+
+// ---------- circles: a write follows the WRITER's own bundle (CEO 2026-12-18) ----------
+test('circles: an editor writes a paid kind only with their own bundle; free kinds and basic tasks need none; reading is never gated', async () => {
+  const C = 'circles/c1/';
+  await assertFails(as('F', FREE).doc(C + 'chores/x1').set(stamp('F', { owner: null, name: 'Bins' })));           // Home, writer has none
+  await assertFails(as('F', FREE).doc(C + 'notes/x1').set(stamp('F', { owner: null })));
+  await assertSucceeds(as('Y', { ent: { h: FAR } }).doc(C + 'chores/x1').set(stamp('Y', { owner: null, name: 'Bins' })));
+  await assertFails(as('F', FREE).doc(C + 'chores/x1').update(upd('F', { name: 'Bins out' })));
+  await assertSucceeds(as('F', FREE).doc(C + 'events/e1').set(stamp('F', { owner: null, title: 'Dinner' })));      // Calendar is free
+  await assertSucceeds(as('F', FREE).doc(C + 'tasks/t1').set(stamp('F', { owner: null, title: 'x', repeat: null })));
+  await assertFails(as('F', FREE).doc(C + 'tasks/t2').set(stamp('F', { owner: null, title: 'x', repeat: { freq: 'daily' } })));
+  await assertSucceeds(as('Y', DAY).doc(C + 'tasks/t2').set(stamp('Y', { owner: null, title: 'x', repeat: { freq: 'daily' } })));
+  await assertSucceeds(as('F', FREE).doc(C + 'chores/x1').get());
 });

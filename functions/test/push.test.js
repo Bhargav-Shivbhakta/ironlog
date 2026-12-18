@@ -22,12 +22,15 @@ test('reminders: writing a pending reminder queues one task named from uid+id+fi
   assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after: { ...after, state: 'cancelled' } })).outcome, 'none'); assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after: null })).outcome, 'none');
   ctx.tasks.enqueue = async () => { const e = new Error('ALREADY_EXISTS'); e.code = 6; throw e; }; assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after })).outcome, 'duplicate');
 });
-test('reminders (review M2): a repeating reminder needs the Day bundle; a new pending reminder past the cap is not queued; moving one already pending is not counted again', async () => {
-  const rep = { repeat: { freq: 'daily', interval: 1 } };
-  let { ctx } = mk({ reminder: rep }); let after = ctx._.db.read('users/u1/reminders/r1');
+test('reminders (review M2, CEO bundles): a repeating reminder needs its door\'s bundle (Clock, Calendar, Today free); a new pending reminder past the cap is not queued; moving one already pending is not counted again', async () => {
+  const rep = (door) => ({ repeat: { freq: 'daily', interval: 1 }, door }); const sec = (c, d) => Math.floor(c.now() / 1000) + d;
+  let { ctx } = mk({ reminder: rep('todo') }); let after = ctx._.db.read('users/u1/reminders/r1');
   assert.deepEqual(await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after }), { outcome: 'refused', reason: 'plan' }); assert.equal(ctx._.enq.length, 0, 'no entitlement record = free');
-  ctx._.db.seed('entitlements/u1', { effective: { b: 0, d: Math.floor(ctx.now() / 1000) - 60, h: 0 } }); assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after })).outcome, 'refused', 'lapsed Day');
-  ctx._.db.seed('entitlements/u1', { effective: { b: 0, d: Math.floor(ctx.now() / 1000) + 86400, h: 0 } }); assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after })).outcome, 'queued');
+  ctx._.db.seed('entitlements/u1', { effective: { b: 0, d: sec(ctx, -60), h: 0 } }); assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after })).outcome, 'refused', 'lapsed Day');
+  ctx._.db.seed('entitlements/u1', { effective: { b: 0, d: sec(ctx, 86400), h: 0 } }); assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after })).outcome, 'queued');
+  assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after: { ...after, door: 'diet', fireAt: after.fireAt + 1 } })).outcome, 'refused', 'a Diet repeat needs Body, not Day');
+  for (const door of ['clock', 'calendar', 'today']) { const m = mk({ reminder: rep(door) }); assert.equal((await R.onReminderWritten(m.ctx, { uid: 'u1', id: 'r1', after: m.ctx._.db.read('users/u1/reminders/r1') })).outcome, 'queued', `${door} repeats are free`); }
+  assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after: { ...after, door: 'nope', fireAt: after.fireAt + 2 } })).outcome, 'queued', 'unknown door falls back to Day (held here)');
   ({ ctx } = mk()); after = ctx._.db.read('users/u1/reminders/r1'); assert.equal((await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after })).outcome, 'queued', 'a one-off reminder is free');
   for (let i = 0; i < R.MAX_PENDING; i++) ctx._.db.seed(`users/u1/reminders/x${i}`, { owner: 'u1', state: 'pending', fireAt: ctx.now() + H });
   assert.deepEqual(await R.onReminderWritten(ctx, { uid: 'u1', id: 'r1', after }), { outcome: 'refused', reason: 'limit' });

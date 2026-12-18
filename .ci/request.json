@@ -1,0 +1,30 @@
+{
+ "name": "calv-dark-mxsg6in5",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "sed -e 's/data-theme=\"light\"/data-theme=\"dark\"/' -e 's/content=\"only light\"/content=\"dark\"/' features/calendar/dev.html > features/calendar/dev-dark.html && grep -c 'data-theme=\"dark\"' features/calendar/dev-dark.html && node tools/test/ui-check.js 'features/calendar/dev-dark.html?widgets=calendar:L' --widths 390,820,1440 --larger",
+   "minutes": 15
+  },
+  {
+   "run": "sed -e 's/data-theme=\"light\"/data-theme=\"dark\"/' -e 's/content=\"only light\"/content=\"dark\"/' features/calendar/dev.html > features/calendar/dev-dark.html && node tools/test/ui-check.js 'features/calendar/dev-dark.html?widgets=calendar:W' --widths 390,820,1440 --larger",
+   "minutes": 15
+  },
+  {
+   "run": "sed -e 's/data-theme=\"light\"/data-theme=\"dark\"/' -e 's/content=\"only light\"/content=\"dark\"/' features/calendar/dev.html > features/calendar/dev-dark.html && node tools/test/ui-check.js 'features/calendar/dev-dark.html?widgets=calendar:T' --widths 390,820,1440 --larger",
+   "minutes": 15
+  },
+  {
+   "run": "sed -e 's/data-theme=\"light\"/data-theme=\"dark\"/' -e 's/content=\"only light\"/content=\"dark\"/' features/calendar/dev.html > features/calendar/dev-dark.html && node tools/test/ui-check.js 'features/calendar/dev-dark.html?widgets=calendar:M' --widths 390,820,1440 --larger",
+   "minutes": 15
+  },
+  {
+   "run": "sed -e 's/data-theme=\"light\"/data-theme=\"dark\"/' -e 's/content=\"only light\"/content=\"dark\"/' features/calendar/dev.html > features/calendar/dev-dark.html && node tools/test/ui-check.js 'features/calendar/dev-dark.html?widgets=calendar:S' --widths 390,820,1440 --larger",
+   "minutes": 15
+  },
+  {
+   "run": "sed -e 's/data-theme=\"light\"/data-theme=\"dark\"/' -e 's/content=\"only light\"/content=\"dark\"/' features/calendar/dev.html > features/calendar/dev-dark.html && node tools/test/ui-check.js 'features/calendar/dev-dark.html?widgets=calendar:L&long=1' --widths 390,820,1440 --larger",
+   "minutes": 15
+  }
+ ]
+}

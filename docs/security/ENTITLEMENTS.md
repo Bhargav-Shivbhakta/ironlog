@@ -119,36 +119,17 @@ ev:  42                                         // entitlement version, for logs
 
 ### 5.1 Firestore rules (sync)
 
-Proposed additions to the draft [`firestore.rules`](../../firestore.rules), for review. Not applied to that file.
+**Applied** (security review 2026-12-18 M5) in [`firestore.rules`](../../firestore.rules), section "paid plans". The bundle lists sit between
+`// catalog:begin` and `// catalog:end`, printed by `node functions/lib/catalog.js`; `functions/test/core.test.js` fails if the two differ.
 
-```
-// The bundle a kind belongs to; '' = free. Generated from functions/lib/catalog.js.
-function bundleOf(k) {
-  return k in ['workouts','cardio','checkins','water','waterPlan','diary','goals','recipes','meals','trainingPlan',
-               'body','skinPlan','skinDone','skinProducts','skinCheckins','skinTracking','skinReviews','pledges'] ? 'b'
-       : k in ['routines','blockDone','scheduleCategories','events','focusSessions','alarms','notes'] ? 'd'
-       : k in ['transactions','budgetCategories','bills','recurring','debts','accounts','investments',
-               'incomeSources','taxReturns','chores','choreLog','products','pantry','pantryMoves',
-               'shopWeeks','shopLines'] ? 'h' : '';
-}
-function claimUntil(b) { return request.auth.token.get('ent', {}).get(b, 0); }
-function iHave(b)      { return b == '' || claimUntil(b) * 1000 > request.time.toMillis(); }
-// Writes into someone else's space follow the DATA OWNER's plan (a coach or buddy needs no plan of their own).
-function ownerHas(uid, b) {
-  return b == '' || get(/databases/$(database)/documents/entitlements/$(uid)).data.get('effective', {}).get(b, 0) * 1000 > request.time.toMillis();
-}
-function paidWriteOk(uid, kind) { return me() == uid ? iHave(bundleOf(kind)) : ownerHas(uid, bundleOf(kind)); }
-```
-
-- Added to `create` and `update` of `users/{uid}/{kind}/{id}`: `&& paidWriteOk(uid, kind)`.
-- **Not** added to `read` or `delete`. Own data can always be read, exported and deleted.
-- `basic` kinds add a field check, for example on `tasks`:
-  `(!request.resource.data.keys().hasAny(['repeat','reminderRule']) || iHave('d'))`.
-- Household records: the household functions copy the payer's bundle end times into `households/{hid}.ent`. Rule:
-  `get(households/$(hid)).data.get('ent',{}).get(bundleOf(kind),0) * 1000 > request.time.toMillis()`. One `get`
-  (the membership check already reads the member doc).
-- Circles: `circles/{cid}.ent` holds the circle owner's bundle end times; `circleWriter` already reads the circle doc,
-  so the check is free.
+- `create` and `update` of `users/{uid}/{kind}/{id}`: `&& paidWriteOk(uid, kind)`. Your own write uses your `ent` claim; a partner's
+  or grantee's write uses the DATA OWNER's `entitlements/{uid}.effective` (a coach or buddy needs no plan of their own).
+- **Not** on `read` or `delete`. Own data can always be read, exported and deleted.
+- `basic` kinds (`PAID_FIELDS`, today `tasks`) are free unless a paid field holds a value (`repeat`, `reminderRule` need Day). Tasks always
+  carry `repeat: null`, so the check is by value, not by key.
+- Household records: `householdPaidOk(hid, kind)` reads `households/{hid}.ent` (the payer's end times, written by `syncHousehold`).
+- Circles: a circle write follows the WRITER's own claim for that kind (CEO 2026-12-18), `circlePaidOk(kind)`; no extra read.
+- Free (CEO bundles 2026-12-18): Today, Clock (alarms, basic focus sessions) and Calendar (events, occasions). Notes and lists are Home.
 - Rule-call budget: one more `get` per partner or grantee write (about 6 of 10 per document). The emulator run (T-115)
   must confirm.
 - `entitlements/*` and `billing/*` have no rule, so no client can read or write them. A test proves it.
@@ -175,7 +156,9 @@ requireEntitled(req, bundle):
 | Apple Shortcut health bridge (HTTPS) | Body | Per-person ingest token (SECURITY-PLAN 3.6) |
 | Bank link (token exchange, refresh) | Home | Link paused on lapse (aggregators charge per linked account) |
 | Receipt reading | Home | Size and count caps |
-| Calendar import, push of repeat reminders | Day | — |
+| Calendar import | Day | — |
+| Push of repeat reminders | The bundle of the reminder's door (`functions/lib/catalog.js` `DOOR_BUNDLE`) | Today, Clock (alarms, including repeat alarm pushes) and Calendar are free (CEO bundles 2026-12-18) |
+| Clock focus extras | Day | Checked in the app and by the server that serves them; basic `focusSessions` sync is free |
 | Export, deletion, sign-out everywhere, support | none | Always free; never blocked by a lapsed plan |
 
 ## 6. Life of a subscription

@@ -33,7 +33,7 @@ export function createExtra(c) {
     for (const r of rs) {
       const p = row(r.id); if (!p || !r.active) continue; let did = false;
       if (r.reply && p.supporter && p.supporter.state === 'invited') { await write(r.id, { supporter: r.reply === 'yes' ? SH.accept(p.supporter, now()) : undefined }); did = true; }
-      if (r.claimReply && p.claim && p.claim.state === 'awaiting') { const st = r.claimReply === 'ok' ? SH.confirmStep(p, now()) : SH.rejectStep(p, now()); await write(r.id, { claim: st.claim, claimed: st.claimed || undefined }); if (r.claimReply === 'ok') { await release(r.id); emit('pledge.claimed', { pledgeId: r.id, date: T() }); } did = true; }
+      if (r.claimReply && p.claim && p.claim.state === 'awaiting' && p.supporter && p.supporter.role === 'referee' && p.supporter.state === 'agreed') { const st = r.claimReply === 'ok' ? SH.confirmStep(p, now()) : SH.rejectStep(p, now()); await write(r.id, { claim: st.claim, claimed: st.claimed || undefined }); if (r.claimReply === 'ok') { await release(r.id); emit('pledge.claimed', { pledgeId: r.id, date: T() }); } did = true; }
       if (did || r.reply || r.claimReply) { try { await store.create('pledgeShares', { reply: null, claimReply: null }, { id: r.id }); } catch { /* next load */ } pub.last.delete(r.id); }
     }
     await publishAll();
@@ -112,6 +112,8 @@ export function createExtra(c) {
     const snap = back(id, ['prize']); await write(id, { prize: { ...(p.prize || {}), image: r.image, imageRef: r.imageRef } }); return { undo: async () => { await write(id, snap); if (r.imageRef && r.imageRef !== (p.prize || {}).imageRef) await (await ad()).photos.remove(r.imageRef); } };
   }
   async function clearPhoto(id) { const p = row(id), snap = back(id, ['prize']); if (!p) return { error: 'missing' }; await write(id, { prize: { ...(p.prize || {}), image: '', imageRef: null } }); return { undo: () => write(id, snap) }; }
+  // the chores a pledge can follow (the household's list, as the reader sees it)
+  const chores = async () => (await store.query('chores', []).catch(() => [])).filter((c) => !c.deleted && c.active !== false && c.name).map((c) => ({ id: c.id, name: c.name }));
   const goalProposals = async () => (await TPm()).fromGoals(ports.goals ? ports.goals() : {}, list());
-  return { release, api: { publish, publishAll, syncShares, settings, setSettings, setForfeit, runForfeit, reserve, release, lastChanceBlock, invite, agreed, setSupport, stopSupport, cheer, nudge, supporting, invites, answer, squad, stats: statsOf, recap, insightInput, todayInfo, nightTick, exportJson, exportCsv, restore, migrateOld, photo, clearPhoto, suggestSource: async (t) => (await ad()).ai.suggestSource(t), rewrite: async (t) => (await ad()).ai.rewrite(t), aiRecap: async (f) => (await ad()).ai.recap(f), goalProposals, restsLeft: (id, d = T()) => restsLeft(row(id), d) } };
+  return { release, api: { publish, publishAll, syncShares, settings, setSettings, setForfeit, runForfeit, reserve, release, lastChanceBlock, invite, agreed, setSupport, stopSupport, cheer, nudge, supporting, invites, answer, squad, stats: statsOf, recap, insightInput, todayInfo, nightTick, exportJson, exportCsv, restore, migrateOld, photo, clearPhoto, suggestSource: async (t) => (await ad()).ai.suggestSource(t), rewrite: async (t) => (await ad()).ai.rewrite(t), aiRecap: async (f) => (await ad()).ai.recap(f), goalProposals, chores, restsLeft: (id, d = T()) => restsLeft(row(id), d) } };
 }

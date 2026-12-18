@@ -50,7 +50,8 @@ function measure({ root, outs, outDir, shell, assets, appOf, css, peekCss = {}, 
     const sum = (set) => [...set].reduce((t, f) => t + sizeOf(f), 0), v = alone ? alone.bytes : sum(vset), e = sum(eset);
     const mods = alone ? { ...alone.mods } : {}; for (const f of [...vset, ...eset]) for (const [inp, m] of Object.entries(byFile.get(f).m.inputs)) if (/^(features|engines|data|core)\//.test(inp)) mods[inp] = (mods[inp] || 0) + m.bytesInOutput;
     for (const k of Object.keys(mods)) if (!/^(features|engines|data|core)\//.test(k)) delete mods[k];
-    rows.push({ app, peek: hasPeek, widgets: Object.keys(appOf).filter((t) => appOf[t] === app), view: v, engine: e, css: cssKB, total: v + e + cssKB, files: vset.size + eset.size, top: Object.entries(mods).sort((a, b) => b[1] - a[1]).slice(0, top).map(([k, b]) => `${k} (${(b / 1024).toFixed(1)} KB min)`) });
+    const chunks = [...vset, ...eset].map((f) => ({ file: f, gz: sizeOf(f), modules: Object.entries(byFile.get(f).m.inputs).filter(([k]) => /^(features|engines|data|core)\//.test(k)).map(([k, m]) => k + ' ' + m.bytesInOutput).sort((a, b) => b.split(' ')[1] - a.split(' ')[1]) }));       // dist/widget-budget.json: what each chunk of the first paint holds
+    rows.push({ app, peek: hasPeek, chunks, widgets: Object.keys(appOf).filter((t) => appOf[t] === app), view: v, engine: e, css: cssKB, total: v + e + cssKB, files: vset.size + eset.size, top: Object.entries(mods).sort((a, b) => b[1] - a[1]).slice(0, top).map(([k, b]) => `${k} (${(b / 1024).toFixed(1)} KB min)`) });
   }
   return rows.sort((a, b) => b.total - a.total);
 }

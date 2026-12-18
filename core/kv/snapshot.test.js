@@ -36,7 +36,7 @@ test('scrub: a private widget loses its body and is drawn as loading; others are
   assert.ok(!/LOCKED NOTE|1234|SKIN VAULT/.test(html)); assert.ok(html.includes('Water 1.2 L')); assert.equal((html.match(/wsk/g) || []).length, 2); assert.equal((html.match(/data-state=loading/g) || []).length, 2);
 });
 test('the frame marks Notes and Skin (and any widget that says private) as data-private, and nothing else', () => {
-  assert.ok(PRIVATE_TYPES.has('notes') && PRIVATE_TYPES.has('skin'));
+  assert.ok(PRIVATE_TYPES.has('notes') && PRIVATE_TYPES.has('skin')); for (const t of ['budget', 'pledge', 'pledge-one']) assert.ok(PRIVATE_TYPES.has(t), t);
   const f = (type, extra = {}) => frameHTML({ type, app: type, title: type, icon: 'x', size: 'M', ...extra });
   assert.match(f('notes'), /data-private="1"/); assert.match(f('skin'), /data-private="1"/); assert.match(f('water', { private: true }), /data-private="1"/); assert.ok(!/data-private/.test(f('water')));
 });
