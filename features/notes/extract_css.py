@@ -46,6 +46,7 @@ open('features/notes/notes.css','a').write("""/* ours: the menu, the tag form, l
 .nw-title{min-width:0}
 .nw-chips{overflow-x:auto}
 .nw-chips .chip{max-width:min(70%,16em);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+.nw-others .nw-sec .btn{margin-inline-end:0}
 .row-title,.row-sub{min-width:0}
 .sheet[data-app="notes"] .row{min-width:0}
 .sheet[data-app="notes"] .sheet-body{display:grid;gap:14px;align-content:start;padding:2px 20px 24px}

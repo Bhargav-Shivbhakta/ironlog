@@ -4,7 +4,8 @@ import * as M from './model.js';
 import { dueShort, dueInfo, dueLong, ago, duePresets } from './dates.js';
 import { sortNotes, countTags, folders, backlinks, linksIn, resolveLink } from './tags.js';
 import { search } from './search.js';
-import { group } from './sections.js';
+import { groupBy } from './sectiongroup.js';
+import { SEC } from './lazies.js';
 import { DEFAULT_SECTIONS, LIM } from './config.js';
 import { htmlToText, noteLines, firstLine } from './text.js';
 import { describeRule } from './reset.js';
@@ -27,7 +28,7 @@ export function createReads(c, api) {
     // rows of a list as the screen draws them: [{kind:'section', name} | {kind:'item', item, kids}] with hidden/sunk ticks per the list's setting, and sections when autoSort is on
     rowsOf: (id) => { const h = head(id); if (!h || h.type !== 'list') return []; const items = h.locked ? c.lockedItemsOf(h) : itemsOf(id), mode = h.hide || 'sink';
       if (!h.autoSort) return LST.rows(items, mode).map((r) => ({ kind: 'item', ...r })); const open = items.filter((i) => !i.done), done = items.filter((i) => i.done); const out = [];
-      for (const g of group(open, h.sections && h.sections.length ? h.sections : DEFAULT_SECTIONS, S.settings.learnedSections || {})) { out.push({ kind: 'section', name: g.section, n: g.items.length }); for (const it of g.items) out.push({ kind: 'item', item: it }); }
+      for (const g of groupBy(open, h.sections && h.sections.length ? h.sections : DEFAULT_SECTIONS, S.settings.learnedSections || {}, SEC.sync() && SEC.sync().sectionOf)) { out.push({ kind: 'section', name: g.section, n: g.items.length }); for (const it of g.items) out.push({ kind: 'item', item: it }); }
       if (mode !== 'hide') for (const it of done) out.push({ kind: 'item', item: it }); return out; },
     hiddenCount: (id) => { const h = head(id); return h ? LST.hiddenCount(itemsOf(id), h.hide) : 0; },
     allTicked: (id) => { const p = LST.prog(itemsOf(id)); return p.n > 0 && p.d === p.n; },
@@ -37,7 +38,7 @@ export function createReads(c, api) {
     // ---- search across notes, lists and tasks (locked notes are never in the index) ----
     search: (q, o = {}) => (String(q || '').trim() ? search(c.idx, q, { limit: o.limit || 30, kinds: o.kinds || null, titleOf: Object.fromEntries(liveHeads().map((h) => [h.id, h.title])) }) : []),
     tags: () => countTags(visible()), folders: () => folders(visible()), byTag: (tag) => visible().filter((h) => h.tags.includes(tag)),
-    backlinks: (id) => { const h = head(id); return h ? backlinks(visible(), h.title) : []; }, links: (id) => { const h = head(id); return h && !h.locked ? linksIn(h.html).map((t) => ({ title: t, to: (resolveLink(visible(), t) || {}).id || null })) : []; },
+    backlinks: (id) => { const h = head(id); return h && !h.locked ? backlinks(visible(), h) : []; }, links: (id) => { const h = head(id); return h && !h.locked ? linksIn(h.html).map((t) => ({ title: t, to: (resolveLink(visible(), t) || {}).id || null })) : []; },
     counts: () => { const v = visible(); return { lists: v.filter((h) => h.type === 'list').length, notes: v.filter((h) => h.type === 'note').length, archived: liveHeads().filter((h) => h.archived && !h.template).length, bin: api.bin().length, locked: v.filter((h) => h.locked).length }; },
     // input for the Insights engine (engines/insights K5 reads kind `notes`, so heads are handed in that shape)
     insightsInput: () => ({ notes: visible().filter((h) => h.type === 'note').map((h) => ({ id: h.id, pin: !!h.pin, deleted: false })) }),

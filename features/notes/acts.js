@@ -28,7 +28,7 @@ export function makeActs(ctx) {
     'nt.tpldel': async (v) => { await ctx.run(E.deleteTemplate(v), { noSheet: true }); await show('new', { ...sh() }); },
     'nt.tpl.save': (v) => ctx.run(E.saveTemplate(v)),
     'nt.jot': async (v, t) => { const q = t.querySelector('[name="q"]'), text = q.value; if (!text.trim()) return; q.value = ''; const r = await ctx.run(E.jot(v, text)); if (r) { const id = r.ids.find((x) => E.headOf(x) && E.headOf(x).title && E.search); if (/^New checklist/.test(r.msg) && id) UI.cur = id; await ctx.refresh(); } else q.value = text; },
-    'nt.additem': async (v, t) => { const q = t.querySelector('[name="q"]'), text = q.value; if (!text.trim()) return; const r = await ctx.run(E.addItems(v, text), { quiet: false }); if (r) q.value = ''; const el = ctx.sheetEl() && ctx.sheetEl().querySelector('[data-key="add"]'); if (el) el.focus(); },
+    'nt.additem': async (v, t) => { const q = t.querySelector('[name="q"]'), text = q.value; if (!text.trim()) return; const r = await ctx.run(E.addItems(v, text), { quiet: false }); if (r) { q.value = ''; await show('note', { ...sh(), whoSug: ctx.whoAfterAdd(v, text) }); } const el = ctx.sheetEl() && ctx.sheetEl().querySelector('[data-key="add"]'); if (el) el.focus(); },
     'nt.item.in': (v, t) => { const [l, i] = P(v); return E.editItem(l, i, t.value).then(() => ctx.softRefresh()); },
     // note sheet
     'nt.kind': (v) => { const [k] = P(v); return null || ctx.run(E.setKind(sh().id, k === 'note' ? 'note' : 'list')); },

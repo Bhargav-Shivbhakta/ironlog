@@ -24,3 +24,8 @@ test('61 more items written after the table was first fixed (the table was then 
   const miss = HELD.filter(([t, w]) => sectionOf(t).section !== w).map(([t, w]) => t + ' -> ' + sectionOf(t).section + ' (wanted ' + w + ')'), pct = 1 - miss.length / HELD.length;
   console.log('held-out: ' + (HELD.length - miss.length) + ' of ' + HELD.length + ' right (' + Math.round(pct * 1000) / 10 + '%). Misses: ' + miss.join('; ')); assert.ok(pct >= 0.8);
 });
+import { BLIND } from './eval-blind.js';
+test('blind set 2 (200 items written once, never tuned on): at least 90% land on the expected shelf', () => {
+  const ok = BLIND.filter(([t, s]) => { const r = sectionOf(t, {}); return (r.how === 'unknown' || r.how === 'none' ? 'Other' : r.section) === s; }).length;
+  assert.ok(ok / BLIND.length >= 0.9, 'blind score ' + ok + '/' + BLIND.length);
+});

@@ -4,7 +4,7 @@ import * as M from './model.js';
 import { place } from './rank.js';
 import { parseLines, jotChecklist, esc } from './text.js';
 import { LIM } from './config.js';
-import { sectionOf, learnFrom } from './sections.js';
+import { SEC } from './lazies.js';
 import { nextAssignee } from './list.js';
 import { parseCommand } from './capture.js';
 
@@ -28,7 +28,7 @@ export function createItems(c, api) {
     return true;
   }
   const newOne = (h, t, o = {}) => ({ id: ids('i'), t: String(t).trim().slice(0, LIM.item), done: false, parent: o.parent || null, assignee: o.assignee || null, section: o.section || null, doneAt: null, doneBy: null, listId: h.id });
-  const sectionFor = (h, t) => { if (!h.autoSort || c.auto.mode('NOTES-SORT') === 'off') return null; const r = sectionOf(t, S.settings.learnedSections || {}); return r.how === 'unknown' || r.how === 'none' ? null : r.section; };
+  const sectionFor = (h, t) => { if (!h.autoSort || c.auto.mode('NOTES-SORT') === 'off') return null; const m = SEC.sync(); if (!m) return null; const r = m.sectionOf(t, S.settings.learnedSections || {}); return r.how === 'unknown' || r.how === 'none' ? null : r.section; };
   const run = (id, log, fn) => change(async () => { const h = head(id); if (!guard(h)) return false; const old = c.itemsForEdit(h), r = await fn(h, old); if (r === false || r == null) return false; return r; }, { log: { listId: id, k: log } });
   const oneItem = (old, id) => old.find((x) => x.id === id);
   const noteAdd = async (h, text) => { const lines = String(text).split(/\r?\n/).map((s) => s.replace(/^\s*([-*•]|\d+[.)]|\[ ?\])\s*/, '').trim()).filter(Boolean); if (!lines.length) return false;
@@ -36,10 +36,11 @@ export function createItems(c, api) {
   const A = {
     // add typed or pasted text: several lines become several items; after = an item id to insert below; text may start with "[ ]" in jot()
     addItems: (id, text, o = {}) => run(id, 'add', async (h, old) => {
-      if (h.type === 'note') return noteAdd(h, text);
+      if (h.type === 'note') return noteAdd(h, text); if (h.autoSort) await SEC.get();
       const pasted = String(text).includes('\n') ? parseLines(text, () => ids('i'), LIM.item) : [{ ...newOne(h, String(text).replace(/^\s*(?:[-*•▪◦☐☑✔✓]|\d+[.)]|\[[ xX]?\])\s*/, ''), o), parent: o.parent || null }];
       const room = Math.max(0, LIM.items - old.length); const add = pasted.filter((x) => x.t).slice(0, room); if (!add.length) return why(room ? 'There was nothing to add.' : 'This list is full (' + LIM.items + ' items).');
-      const made = add.map((x) => ({ ...newOne(h, x.t, { assignee: o.assignee, section: sectionFor(h, x.t) }), id: x.id || ids('i'), parent: x.parent || o.parent || null }));
+      const who = !o.assignee && add.length === 1 && h.space !== 'me' && c.auto.mode('NOTES-WHO') === 'do' ? (api.suggestWho(id, add[0].t) || {}).who : null;
+      const made = add.map((x) => ({ ...newOne(h, x.t, { assignee: o.assignee || who, section: sectionFor(h, x.t) }), id: x.id || ids('i'), parent: x.parent || o.parent || null }));
       let next; if (o.after) { next = old.slice(); const at = next.findIndex((x) => x.id === o.after); let first = LST.insertAfter(old, o.after, made[0]); if (!first) first = old.concat(made[0]); next = first; for (const m of made.slice(1)) { const prev = next.findIndex((x) => x.id === made[made.indexOf(m) - 1].id); next.splice(prev + 1, 0, m); } void at; } else next = LST.regroup(old.concat(made));
       await persist(h, old, next); return add.length > 1 ? 'Added ' + add.length + ' items to ' + h.title : 'Added ' + quote(made[0].t) + ' to ' + h.title;
     }),
@@ -60,9 +61,9 @@ export function createItems(c, api) {
     assign: (id, itemId, who) => run(id, 'assign', async (h, old) => { const it = oneItem(old, itemId); if (!it) return false; if (h.space === 'me') return why('Only a shared list can give items to someone.'); const w = who === undefined ? nextAssignee(it.assignee, c.people().map((p) => p.id)) : who; await persist(h, old, old.map((x) => (x.id === itemId ? { ...x, assignee: w || null } : x)), { touch: false }); return w ? quote(it.t) + ' is for ' + ((c.people().find((p) => p.id === w) || {}).name || 'them') : 'No one is assigned to ' + quote(it.t); }),
     // a person fixes an item's section; it is remembered, so next time it is right
     setSection: (id, itemId, section) => run(id, 'section', async (h, old) => { const it = oneItem(old, itemId); if (!it) return false; await persist(h, old, old.map((x) => (x.id === itemId ? { ...x, section: section || null } : x)), { touch: false });
-      if (S.settings.learn && section) await c.settingsSave({ learnedSections: learnFrom(S.settings.learnedSections || {}, it.t, section) }); return quote(it.t) + ' goes in ' + (section || 'Other'); }),
+      if (S.settings.learn && section) await c.settingsSave({ learnedSections: (await SEC.get()).learnFrom(S.settings.learnedSections || {}, it.t, section) }); return quote(it.t) + ' goes in ' + (section || 'Other'); }),
     // put every item with no section into its section by the word table (and the learned fixes); returns what stays unknown
-    sortNow: (id) => run(id, 'sort', async (h, old) => { const next = old.map((x) => { if (x.section) return x; const r = sectionOf(x.t, S.settings.learnedSections || {}); return r.how === 'unknown' || r.how === 'none' ? x : { ...x, section: r.section }; }); const n = next.filter((x, i) => x.section !== old[i].section).length; if (!n) return why('Everything already has a section.'); await persist(h, old, next, { touch: false }); return 'Sorted ' + n + ' ' + (n === 1 ? 'item' : 'items') + ' into sections'; }),
+    sortNow: (id) => run(id, 'sort', async (h, old) => { const SM = await SEC.get(), next = old.map((x) => { if (x.section) return x; const r = SM.sectionOf(x.t, S.settings.learnedSections || {}); return r.how === 'unknown' || r.how === 'none' ? x : { ...x, section: r.section }; }); const n = next.filter((x, i) => x.section !== old[i].section).length; if (!n) return why('Everything already has a section.'); await persist(h, old, next, { touch: false }); return 'Sorted ' + n + ' ' + (n === 1 ? 'item' : 'items') + ' into sections'; }),
     // the one field under every widget: "[ ] name" makes a checklist, several lines become several items, a sentence like "add milk to the shopping list" is understood
     jot: async (id, text) => {
       const t = String(text || '').trim(); if (!t) return null; const j = jotChecklist(t); if (j) return api.newList({ title: j.title, items: j.items });

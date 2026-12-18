@@ -29,7 +29,7 @@ if (q.get('look')) document.documentElement.dataset.look = q.get('look');
 const bus = createBus({ strict: false }), registry = createRegistry();
 const keys = q.get('keys') === '1' ? { ai: true, voice: true, maps: true, storage: true, emailin: true, push: true } : null;
 const d = await registerNotes({ registry, bus, today: () => day, nowMin: () => now, dev: { long: q.get('long') === '1', many: +q.get('many') || 0, empty: q.get('empty') === '1', keys } });
-window.__notes = d;
+window.__notes = d; window.__training = { model: { state: true } }; // the shared taps runner waits for this
 mountGrid(document.getElementById('app-root'), { layout: [{ id: type + '-1', type, size }], registry });
 </script>
 </body>

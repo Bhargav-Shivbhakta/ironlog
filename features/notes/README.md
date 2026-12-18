@@ -7,7 +7,8 @@ One widget with two kinds, **Checklist** and **Note** (the old Checklists app an
 |---|---|
 | `engines/notes/` | The engine. Pure modules (list, rank, dates, reset, reminders, sections, aisles, search, tags, bin, text, starters, capture, exchange, pdf, crypto, automations, legacy, model, merge) and the store-facing parts (`engine.js` core + journal, `engine-items/-life/-share/-lock/-auto/-extras/-reads.js`). `createNotes(deps)` is the one entry. |
 | `features/notes/register.js` | `registerNotes({registry, bus, today, nowMin, engine?, onOpen, saveFile, events, dev})`. The Today door calls this only. `features/today/catalog.js` is untouched. |
-| `widget.js`, `views.js`, `sheets.js`, `sheets2.js`, `acts.js`, `menus.js`, `model.js`, `html.js`, `fit.js`, `dom.js`, `insights.js` | The widget (S, M, L, Wide, Tall), the sheets and every control (`data-act="nt.<name>|…"`). |
+| First paint (about 17 KB raw): `register.js`, `widget.js` (shell), `views.js`, `model.js`, `html.js`, `fit.js`, `peek.js` | The widget (S, M, L, Wide, Tall) drawn from the engine; `peek.js` draws the last saved screen from kv before any of it loads (the shell maps `peeks.notes`). |
+| Loaded after the first paint (idle or first tap): `live.js`, `sheets.js`, `sheets2.js`, `sheets3.js`, `acts.js`, `acts2.js`, `menus.js`, `html2.js`, `dom.js`, `insights.js` | The sheets (folders, links, helper, report), menus and every control (`data-act="nt.<name>|…"`). |
 | `dev.html`, `dev.js`, `sample.js` | Dev page with made-up people (Alex, Sam) and lists. `?widgets=notes:L` (S M L W T), `?look=`, `?long=1`, `?many=1` (120 items), `?empty=1`, `?keys=1` (the pretend server has its keys). |
 | `make_jobs.py` → `tools/test/jobs/notes-*.json` | Real-click jobs with tap counts. |
 
@@ -19,7 +20,7 @@ Everything is kind `lists` (personal, household, or a circle). Head `{type:'list
 
 ## Provides to other apps
 - **Widget** type `notes` (app `notes`), via `registerNotes`.
-- **Bus** (ids only): `note.saved {ref}` when a list or note is made; `checklist.changed {ref}` when a list is finished; `automation.ran {ruleId, ref}` when a weekly reset runs. `notes.changed` is also emitted but is not in the catalogue yet (see Questions).
+- **Bus** (ids only): `note.saved {ref}` when a list or note is made; `checklist.changed {ref}` when a list is finished; `automation.ran {ruleId, ref}` when a weekly reset runs. `notes.changed {refs, source}` after every change (refs = list ids; source local, remote or undo); `lists.reset {ref, count}` when a weekly reset unticks a list (count = items unticked).
 - **Engine calls** the integration builder can wire: `upNext()` → `[{ref, listId, title, sub, min:5, act:'tick'}]` (items assigned to the viewer, for Up next); `reminders()` (AUT-016 plan for push); `dueNow()`; `search(q)` and `taskDocs(tasks)` (To-Do feeds its tasks so one search covers notes, lists and tasks); `newList({title, items, type, shopping, due, from:{app,ref}, tags})` and `addItems(id, text)` for apps that make lists (Diet recipe to shopping list, Chores lines, Calendar trip); `insightsInput()`; `activity(id)` / `undoActivity(id)`.
 - **Deep links**: `onOpen('notes')` from the header; `acts['nt.open|<id>']` opens a list or note. The retired Checklists `?list=` link opens the note sheet.
 
@@ -52,17 +53,17 @@ Photo/scan reading (needs the `notes.readImage` AI task and a key); file storage
 
 ## Questions (for the lead and other builders)
 1. Server: please add the six `notes.*` AI tasks (schemas above) and the storage/voice callables (they are not in `functions/README.md`; To-Do invented the same names).
-2. Store has no circle scope: Notes uses a `circles` port `{write(cid, ops), read(cid, where, o), watch(cid, cb)}`. Who builds it, and may `lists` records live at `circles/{cid}/lists/{id}`?
-3. Kind registry: items are kind `lists` with `type:'item'`. A dedicated `listItems` kind would be cleaner and cheaper to query. OK to add?
+2. (answered) Circles go through the hub port `h.circles()` (`data/store/circles.js`): heads and history are kind `lists`, items are kind `listItems`, each op carries its `kind`. Pass `circles: h.circles` (the function) to `createNotes`; a ready port also works. `features/integration/round3.test.js` reads items with the default kind `lists`: it should read `{kind:'listItems'}` (and watch with `{kind:'listItems'}`) now. I checked that both pass with that change.
+3. (done) Items are kind `listItems`; the 700,000-character cap is gone.
 4. Insights: K5 reads kind `notes`, but Notes data is in `lists` (notes can be shared with the household). `engine.insightsInput()` hands K5 the data it needs; confirm.
-5. Bus catalogue lacks `notes.changed` and a reset event (we emit `automation.ran`).
+5. (done) `notes.changed` and `lists.reset` are emitted as the catalogue says (`automation.ran` too).
 6. A weekly reset runs when the app is opened (and when the day turns while open); with the app closed only the reminder arrives, at the set time (needs push).
 7. Keep, Evernote and Apple Notes import readers were written from memory of those formats and tested on made-up samples, **not on real exports**.
 
 ## Proof (run 2026-12-17; what was and was not tested)
 | Check | Result |
 |---|---|
-| Engine unit and golden tests `node --test engines/notes/test/*.test.js` | **94 pass, 0 fail.** |
+| Engine unit and golden tests `node --test engines/notes/test/*.test.js` | **102 pass, 0 fail** (Round 2 added: bus events and kind `listItems`, screens (summarise, tag suggestions, who, backlinks, report), blind shelf set). |
 | Golden vs the live code (`assets/notes-core.js`, `apps/checklist.html`), seeded: 300 random lists through 20 list functions (tops, kids, units, progress, rows in 3 modes, resync, regroup, toggle, edit, delete, clear, reset, indent, outdent, drop, move, add-after, paste, merge), `dueInfo` for 401 days × 4 reference days × 4 time zones (UTC, Auckland, Los Angeles, Kolkata) = 6,416, `ago` in the same zones, sort 200 seeds × 3 modes × pinned, bin at 29/30/31 days, the three starters word for word | roughly 20,000 comparisons, 0 differences |
 | DOM rules of the note editor (`dom.js` vs live `N.sanitize/display/plain`, in Chromium): `features/notes/test/dom.golden.mjs` | 1,200 comparisons, 0 differences |
 | **The tests bite**: `node engines/notes/test/bite.mjs` breaks `toggle` (sub-items not ticked), `dueInfo` (overdue off by one), `parseLines` (first line dropped); each makes the golden tests fail; files restored, tests pass again | 3 of 3 caught |
@@ -70,16 +71,17 @@ Photo/scan reading (needs the `notes.readImage` AI task and a key); file storage
 | Locked notes (`lock.test.js`, `flows.js`): wrong passcode fails, right one and the recovery key work, a second device opens it, a scan of the whole database finds none of the words, search and AI skip it, it cannot be shared, relocks after the idle time | pass |
 | Sharing (`share.test.js`): both people edit a household list, a private list stays private, undo of sharing, circle editor vs viewer through the circle port | pass (circle port is a stub: the real one is a Question) |
 | Scale: 5,000-item list (add 5,000 lines in one paste ≈ 0.4 s; one tick writes one record); 300,000-character note; 5,000 notes and lists (12,920 search documents): 100 queries all in the top 3, mean 0.36 ms, worst 18.7 ms | pass (target 50 ms) |
-| Section auto-sort (`sections.test.js`) | 300/300 and 61/61, **but both sets were used to tune the word table: not blind scores.** The first blind runs scored 92.1% on the 300 and 57.4% on the 61 before tuning. A truly fresh set is still needed. |
-| Tap jobs `tools/test/jobs/notes-{s,m,l,wide,tall}.json`, real clicks | L: 26 jobs × 390/820/1440 = 78 runs pass (11 daily jobs max 2 taps, 15 weekly max 3 taps); S, M at 390 and 1440 pass; Wide and Tall at 1440 pass |
-| `ui-check` 3 looks × 390/820/1440 × Larger, widgets S, M, L, Wide, Tall | **PASS** for all five. Warnings only: sub-pixel "clipped 173>173" on S/M/L/Tall (equal sizes), the horizontally scrolling chip row (by design, it scrolls and fades), and one 12 px clip in the Wide widget's right column at 1440 that I could not reproduce outside the tool |
-| `buttons.js` on the L widget, 3 looks, 390 and 1440, 5 states | 0 below target, 0 not shown. Sheets are not measured by this tool (see ui-check and `long.js`) |
-| Long-content pass `features/notes/test/long.js`: 16 sheet views × 390/1440 × normal/Larger with long names, huge words, 6-digit numbers | 0 problems. Widget with `?long=1`, `?many=500`, `?empty=1` looked at and ui-checked (empty) |
-| Real-click flows `features/notes/test/flows.js` (lock, recovery key, rich note save, History undo, automation mode, service switch off) | 13 of 13 |
+| Section auto-sort (`sections.test.js`) | **Blind set 2 (`eval-blind.js`, 200 items written once, scored once before any change this round): 199/200 = 99.5%** (miss: "digestive biscuits" went to Bakery, not Pantry). Same author as the table, so a real shopper's list may score lower. 300/300 and 61/61 were used to tune the word table: not blind scores. The first blind runs scored 92.1% on the 300 and 57.4% on the 61 before tuning. A truly fresh set is still needed. |
+| Tap jobs `tools/test/jobs/notes-{s,m,l,wide,tall}.json`, real clicks (Round 2 rerun, one browser at a time on a busy shared machine, look precision) | L at 390: 26/26 (11 daily ≤ 2 taps, 15 weekly ≤ 3); S at 390: 3/3; Wide at 1440: 5/5; **Not rerun after the Round 2 changes:** L at 820 and 1440 (a run was still going when I stopped), M, Tall, S at 1440 (the browsers were closed repeatedly by other builders' processes; they passed in Round 1 and the first-paint code has changed since). |
+| `ui-check` (Round 2 rerun, Larger text, looks precision/almanac/daylight as the tool runs them) | **PASS, 0 warnings**: L at 390/820/1440, Wide at 1440 (the 12 px clip is fixed: the "See all" button had a −12 px margin that stuck out of the right column), S at 390/1440, Tall at 1440. M at 390/1440 PASS with one equal-size "358>358" rounding warning. Empty widget not rerun. |
+| `buttons.js` on the L widget, 3 looks, 390 and 1440, 5 states | 0 below target, 0 not shown, no JS errors. Sheets are not measured by this tool (see ui-check and `long.js`) |
+| Long-content pass `features/notes/test/long.js`: sheet views × 390/1440 × normal/Larger with long names, huge words, 6-digit numbers (now 64 views incl. the new sheets) | 0 problems |
+| Real-click flows `features/notes/test/flows.js` (lock, recovery key, rich note save, History undo, automation mode, service switch off) | all pass |
+| Real-click screens `features/notes/test/screens.js`: folders, links and backlinks (and make a missing note), Summarise, Tidy into a checklist, Add summary to the note, tag chips (Ask me), who chip, Report and Block; 390 and 1440 | ALL PASS (also: no sideways overflow on each, no JS errors) |
 | Static rules (`tools/check/all.js --static`): C-1 duplicate function names | my duplicates renamed; none of mine remain |
 | `core/structure.test.js` (dates not from `toISOString`) | `engines/notes` fixed (now `engines/time`); the one remaining failure is `engines/notify/channels.js` (not mine) |
-| Speed on this machine, no throttle: sheet of a 500-item list opens in ~175 ms (100 rows drawn, "Show more" for the rest); one tick plus redraw 120-290 ms | **Not met** (target 150 ms and no task over 50 ms). **Not measured** on the 4x CPU / slow-4G profile. The widget draws only the rows that fit. |
-| Size | **Not met**: about 96 KB of feature code and 192 KB of engine code, raw (target: Notes adds at most 18 KB). Rarely used modules (exchange, pdf, crypto, ai, the word table) should be lazy-loaded: not done |
+| Speed (`features/notes/test/perf.js`, dev page, 500-item list; this machine is shared and busy, so numbers move a lot between runs) | No throttle: opening the list sheet 36–93 ms (30 rows drawn, "Show more" for the rest), one tick plus redraw 65–330 ms. **4x CPU (a mid phone)**: open 164–254 ms, tick 370–900 ms with tasks over 50 ms. **Target met unthrottled for opening; not met on the throttled phone, and "no task over 50 ms" is not met.** Fixes made this round: list rules were O(n²) (now one pass), refreshes no longer pile up, the widget draws at most 60 rows. Still to do: redraw only the changed row in the open sheet. |
+| Size | **First-paint widget code 17.4 KB raw (target 18): met.** Everything else loads after the first paint: `live.js` (menus, sheets, controls), sheets, acts, insights (only the K5 card, only when that sheet opens), and in the engine the word table, encryption, AI and server clients, PDF, import/export and old-data move (loaded on first use). The engine core is still about 148 KB raw (not part of the 18 KB; `release/build.js` counts it as "engine"). `peek.js` (2 KB, no imports) draws the last saved screen before any of it loads; `node tools/release/build.js` still shows Notes at 42.9 KB gzip until the shell maps `peeks.notes` (not mine to edit). `tools/perf/profile.js` opens whole app doors, Notes has none yet, so I measured with `perf.js`. |
 | Not tested | Real Firebase and the emulator (Firestore rules for `lists` were not exercised by me); real phone, real keyboard and screen readers; throttled phone profile; dark mode beyond what `ui-check` covers; the real circle, storage, push, voice and AI servers; Keep, Evernote and Apple import on real exports; two real people |
 
 ## Parity
@@ -115,7 +117,7 @@ Photo/scan reading (needs the `notes.readImage` AI task and a key); file storage
 - [x] Parity with the mockup, control by control (above). [ ] A fresh verifier has not repeated it.
 ### 2. Does the whole job
 - [x] Core jobs with real clicks: daily ≤ 2 taps, weekly ≤ 3 (L 78 runs, S, M, Wide, Tall).
-- [ ] Every Must and Should feature in notes-ten built: built = search (notes, lists, tasks), tags and folders, links and backlinks (engine), photo/scan attachments with the OCR adapter, one record per item, auto-sort by shelf with learning, household and circle sharing (circle port stubbed), weekly reset, packing list from a trip, locked notes with recovery key, undo/restore, import (Keep, Evernote, Apple), export (md, text, PDF), voice and commands. **Not built / not proven:** pointer drag and swipe (P-1 note), location reminders N-22, handwriting N-23, native widget/Siri/share sheet N-21, backups to a server, summarise and structure buttons (adapters done, no button), tag folders view (engine `folders()` has no screen), backlinks screen, circle report/block buttons (engine calls exist), the nightly backup schedule (`backup()` exists).
+- [ ] Every Must and Should feature in notes-ten built: built = search (notes, lists, tasks), tags and folders, links and backlinks (engine), photo/scan attachments with the OCR adapter, one record per item, auto-sort by shelf with learning, household and circle sharing (circle port stubbed), weekly reset, packing list from a trip, locked notes with recovery key, undo/restore, import (Keep, Evernote, Apple), export (md, text, PDF), voice and commands. **Round 2 added screens:** tag folders, links and backlinks, Summarise and Tidy into a checklist (behind the AI toggle), Report and Block, suggestion chips for NOTES-TAG and NOTES-WHO (`test/screens.js`). **Not built / not proven:** pointer drag and swipe (P-1 note), location reminders N-22, handwriting N-23, native widget/Siri/share sheet N-21, backups to a server, the nightly backup schedule (`backup()` exists), NOTES-TAG "Do it" has no UI test, the report call is only tried against a stub (no real server).
 - [x] Automations AUT-016, AUT-035N, NOTES-TRIP, NOTES-RESET, NOTES-SORT, NOTES-TAG, NOTES-WHO, NOTES-UPNEXT: each with Do it / Ask me / Off (Settings) and Undo; tested in `automations.test.js` and the engine tests. [ ] NOTES-TAG and NOTES-WHO are engine-only: no suggestion chip draws "Ask me" proposals for them yet (tags are suggested from More › Suggest tags).
 - [x] Insight card K5 (pinned notes) from `engines/insights`, in the Insights sheet. [ ] It is the only Notes card in analytics-ten.md; "with real data" was checked on made-up data only.
 - [ ] Cross-app links both ways: the engine side is built (ports above); not wired or tried by me (integration builder).
@@ -125,7 +127,7 @@ Photo/scan reading (needs the `notes.readImage` AI task and a key); file storage
 - [x] No overflow with long content (long.js and `?long=1`). 
 - [x] buttons.js: 0 below target (widget only).
 - [x] Accessibility: contrast, targets, 13 px checked by ui-check; labels on every control. [ ] Screen reader and keyboard walk-through not done; reduced motion not tested.
-- [ ] Speed: not met (see Proof).
+- [ ] Speed: opening a 500-item list is met unthrottled (36–93 ms), not on a throttled phone (164–254 ms); a task over 50 ms still happens when a tick redraws a big open list.
 - [x] Offline: sync torture with offline gaps. [ ] Not tried in a real browser offline.
 - [ ] Design critic. [ ] `rules-check` full run for my files (static C-1 passed; the full run was not completed).
 ### 4. Safe and legal
@@ -139,13 +141,13 @@ Photo/scan reading (needs the `notes.readImage` AI task and a key); file storage
 - [x] Search across notes, lists and tasks, ≤ 50 ms on 5,000 notes (worst 18.7 ms).
 - [x] Tags. [x] Attachments and OCR **client side complete** [ ] but off until the server has `notes.readImage` and storage.
 - [x] List items one record each; the 700,000-character cap is gone.
-- [x] Auto-sort to store sections (word table with learning; [ ] not blind-tested).
+- [x] Auto-sort to store sections (word table with learning; blind set 99.5%).
 - [x] Shared lists live for the household [ ] and circles (stub port).
 - [x] Weekly reset lists. [x] Packing list from a Calendar trip (engine and automation; [ ] the Calendar port not wired).
 - [x] Locked notes: real end-to-end encryption, recovery key; search and AI skip locked notes (tests).
 - [x] Undo and restore for deleted notes and lists (Bin 30 days, History 30 days).
 - [x] Insight card through `engines/insights`.
-- [ ] Open a 500-item list in under 150 ms: ~175 ms unthrottled (not met).
+- [x] Open a 500-item list in under 150 ms: 36–93 ms unthrottled. [ ] Not met at 4x CPU (164–254 ms).
 
 ## Not done (short list)
-Pointer drag and swipe-to-delete; screens for tag folders, backlinks, summarise/structure buttons, circle report/block; NOTES-TAG/WHO proposals as chips; lazy loading to meet the size target; virtual list; throttled-phone speed run; real circle port; Firestore emulator tests; screen-reader pass; `rules-check` full run; blind test set for shelf sorting; `native/ios` items.
+Pointer drag and swipe-to-delete; speed on a throttled phone is not met (below); NOTES-TAG "Do it" is tested in the UI only for Ask me; the peek is built and tested alone but the shell does not map it yet; Firestore emulator tests; screen-reader pass; `rules-check` full run; blind test set for shelf sorting; `native/ios` items.

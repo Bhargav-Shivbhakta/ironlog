@@ -14,6 +14,7 @@ import { createShare } from './engine-share.js';
 import { createLock } from './engine-lock.js';
 import { createAuto } from './engine-auto.js';
 import { createExtras } from './engine-extras.js';
+import { SEC } from './lazies.js';
 
 const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
 // deps: {store, bus, today, nowMin?, nowMs?, me, people?: () => [{id,name}], partnerId?, hasHousehold?, ports?, call?, circles?, tz?, ids?, iter?, enabled?: {ai,storage,voice,push}, device?: {resize, listen}}
@@ -50,18 +51,20 @@ export function createNotes(d) {
     S.recs = new Map(); const all = await Promise.all(spaces.flatMap((sp) => [tryQ(sp, []).then((a) => [sp, a]), tryQ(sp, gone, { includeDeleted: true }).then((a) => [sp, a.filter((r) => msOf(r.updatedAt) >= cutoff())])]));
     for (const [sp, a] of all) for (const r of a) take(sp, r);
     const set = await store.get({ kind: 'settings', id: 'notes' }).catch(() => null), vault = await store.get({ kind: 'settings', id: 'notesVault' }).catch(() => null);
-    S.settings = { ...DEFAULTS, ...(set || {}) }; S.vault = vault && vault.ver ? vault : null; reindex(); rebuildSearch(); S.loaded = true; return S;
+    S.settings = { ...DEFAULTS, ...(set || {}) }; S.vault = vault && vault.ver ? vault : null; if ([...S.recs.values()].some((r) => r.autoSort && !r.deleted)) await SEC.get(); reindex(); rebuildSearch(); S.loaded = true; return S;
   }
   // keep the copy fresh when another device changes a record (the store says which)
   function watch(cb) {
     const offs = [], apply = (space) => (res) => {
       if (res.ended) return; let any = false;
       for (const ch of res.changes || []) { const r = ch.record; if (ch.type === 'removed') { const o = S.recs.get(r.id); if (o) { S.recs.set(r.id, { ...o, deleted: true }); any = true; } } else { take(space, r); any = true; } }
-      if (any) { reindexIf(res.changes.map((ch) => S.recs.get(ch.record.id)).filter(Boolean)); cb && cb(); emit('notes.changed', { refs: [], source: 'remote' }); }
+      if (any) { reindexIf(res.changes.map((ch) => S.recs.get(ch.record.id)).filter(Boolean)); cb && cb(); emit('notes.changed', { refs: refsOf(res.changes.map((ch) => ch.record.id)), source: 'remote' }); }
     };
     for (const sp of ['me', 'household', ...S.circles.map((x) => 'circle:' + x.cid)]) { try { const o = io.watch(sp, apply(sp)); if (o) offs.push(o); } catch { /* no session or no household yet */ } }
     return () => offs.forEach((f) => f && f());
   }
+  // the lists a set of record ids belong to (an item counts for its list); announced as notes.changed {refs, source}
+  const refsOf = (ids) => { const out = new Set(); for (const i of ids) { const r = S.recs.get(i); if (r && r.type !== 'hist') out.add(r.type === 'item' ? r.listId : r.id); } return [...out]; };
   const mine = () => { if (!S.loaded) throw new Error('Notes: call load() first'); return S; };
 
   // ---- the journal: every write records how to take it back ----
@@ -104,7 +107,8 @@ export function createNotes(d) {
     mine(); const save = J; J = []; let msg; S.why = '';
     try { msg = await fn(); } finally { var made = J; J = save; }
     if (msg === false || msg == null) return null;
-    const entries = made.slice(), r = { msg, undo: async () => { await replay(entries); emit('notes.changed', { refs: [], source: 'undo' }); }, ids: [...new Set(entries.map((e) => e.id))] };
+    const entries = made.slice(), r = { msg, undo: async () => { await replay(entries); emit('notes.changed', { refs: refsOf(entries.map((e) => e.id)), source: 'undo' }); }, ids: [...new Set(entries.map((e) => e.id))] };
+    if (entries.length) emit('notes.changed', { refs: refsOf(entries.map((e) => e.id)), source: 'local' });
     if (o.log && S.settings.history !== false && entries.length) c.logHist(o.log.listId, o.log.k, o.log.t || msg, entries).catch(() => {});
     return r;
   }
