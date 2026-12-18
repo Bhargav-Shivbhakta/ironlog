@@ -1,0 +1,14 @@
+$ node tools/perf/taps.js
+Tap latency, median of 1, phone, CPU 4x, dev tree
+
+| Door | Tap | Press shown ms (target <= 100) | Event Timing ms | Longest task after ms (target <= 50) |
+|---|---|--:|--:|--:|
+| today | tab: Apps | 13 | 16 | 120 |
+| today | tab: Search | 14 | 16 | 25 |
+| today | tab: Today | 13 | 16 | 135 |
+| today | Add sheet opens | 14 | 16 | 25 |
+| today | Add sheet closes | 31 | 32 | 25 |
+| today | widget header (opens app) | 12 | 16 | 25 |
+| diet | Diet: first control (sheet) | 14 | 16 | 25 |
+
+

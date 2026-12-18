@@ -1,0 +1,10 @@
+request: todo-v2-misc-mxshqgda by builder
+PASS 4s #1 release build + budget
+PASS 6s #2 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:L' 390
+PASS 6s #3 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:L' 1440
+PASS 5s #4 node tools/test/contrast.js 'features/todo/dev.html?widgets=upnext:L' 390
+PASS 5s #5 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:L&theme=dark' 390
+PASS 6s #6 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:W&theme=dark' 1440
+PASS 24s #7 node tools/perf/profile.js --only todo --runs 3 --vp phone,laptop
+PASS 10s #8 node tools/perf/profile.js --root dist --only todo --runs 3 --vp phone
+PASS 14s #9 node tools/perf/taps.js
