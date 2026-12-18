@@ -10,6 +10,10 @@ test('config kind lists equal the lists in firestore.rules (shareable, circle, p
   for (const t of Object.values(cfg.TEMPLATES)) for (const role of Object.values(t)) for (const k of Object.keys(role)) assert.ok(cfg.SHAREABLE.includes(k) || k === 'busySlots', k);
   for (const [app, t] of Object.entries(cfg.TEMPLATES)) for (const [role, kinds] of Object.entries(t)) for (const [k, lvl] of Object.entries(kinds)) if (lvl === 'edit' && role === 'coach') assert.ok(cfg.PLAN_KINDS.includes(k), `${app} coach edit ${k} must be a plan kind (rules: grantWrite)`);
 });
+test('templates (review H2, M1): no template grants goals, body, checkins, water or money; pledge roles get pledgeShares and never pledges', () => {
+  for (const [app, t] of Object.entries(cfg.TEMPLATES)) for (const [role, kinds] of Object.entries(t)) for (const k of Object.keys(kinds)) assert.ok(!cfg.OPT_IN.includes(k) && k !== 'pledges', `${app} ${role} ${k}`);
+  assert.deepEqual(cfg.TEMPLATES.pledge, { viewer: { pledgeShares: 'view' }, coach: { pledgeShares: 'view' } }); assert.ok(!cfg.SHAREABLE.includes('pledges'));
+});
 const people = (c, ...uids) => uids.forEach((u, i) => c._.db.seed(`users/${u}`, { displayName: `Person ${i}`, color: 'blue', householdId: '' }));
 const A = { age16: true };
 
@@ -69,8 +73,9 @@ test('circle (Shape A, Training): the coach gets view + plan edit grants only; w
   await C.removeCircleMember(c, req('o', { cid, uid: 'f' })); assert.equal(c._.db.paths('users/o/grants/f__').length, 0); assert.equal(c._.db.paths('users/f/grants/').length, 0);
   await C.leaveCircle(c, req('k', { cid })); assert.equal(c._.db.paths('users/o/grants/').length, 0);
 });
-test('circle: Diet coach can propose (goals grant), Schedule viewer is busy-only; limits per app and in total; blocked person cannot accept; preview shows what they will see', async () => {
-  const c = testCtx(); people(c, 'o', 'k', 'x'); const d = await mkCircle(c, 'o', 'diet'); await join(c, d, 'o', 'k', 'coach'); assert.equal(c._.db.read('users/o/grants/k__goals').role, 'coach'); assert.equal(c._.db.read('users/o/grants/k__goals').level, 'view');
+test('circle: Diet coach gets no goals by default and can propose only when the owner names goals; Schedule viewer is busy-only; limits per app and in total; blocked person cannot accept; preview shows what they will see', async () => {
+  const c = testCtx(); people(c, 'o', 'k', 'x', 'k2'); const d = await mkCircle(c, 'o', 'diet'); await join(c, d, 'o', 'k', 'coach'); assert.equal(c._.db.read('users/o/grants/k__goals'), undefined, 'goals is never in a template (review H2)');
+  await join(c, d, 'o', 'k2', 'coach', { extra: ['goals'] }); assert.equal(c._.db.read('users/o/grants/k2__goals').role, 'coach'); assert.equal(c._.db.read('users/o/grants/k2__goals').level, 'view');
   const s = await mkCircle(c, 'o', 'schedule'); const inv = await C.createCircleInvite(c, req('o', { cid: s, role: 'viewer' }));
   const pv = await C.previewCircleInvite(c, req('x', { code: inv.code })); assert.deepEqual(pv.sees, ['busySlots']); assert.equal(pv.role, 'viewer'); assert.equal(c._.db.read(`circles/${s}/members/x`), undefined);
   await C.acceptCircleInvite(c, req('x', { code: inv.code, ...A })); assert.equal(c._.db.read('users/o/grants/x__busySlots').level, 'view'); assert.equal(c._.db.read('users/o/grants/x__events'), undefined);

@@ -178,7 +178,7 @@
 .now-c .pb{height:6px;border-radius:3px;background:var(--color-accent-soft);margin-top:14px;overflow:hidden}
 .now-c .pb i{display:block;height:100%;border-radius:3px;background:var(--color-graphic)}
 .now-c .then{border-top-color:var(--color-line)}
-.c-topbar{position:absolute;z-index:3;left:0;right:0;top:0;height:calc(var(--safe-top) + 53px);padding-top:calc(var(--safe-top) + 15px);text-align:center;font:600 calc(1.0625rem * var(--text-scale))/1.2941 var(--font-sans);color:var(--color-ink);background:rgba(248,248,250,.76);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 1px 0 rgba(0,0,0,.06);opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s;pointer-events:none}
+.c-topbar{position:absolute;z-index:3;left:0;right:0;top:0;height:calc(var(--safe-top) + 53px);padding-top:calc(var(--safe-top) + 15px);text-align:center;font:600 calc(1.0625rem * var(--text-scale))/1.2941 var(--font-sans);color:var(--color-ink);background:var(--glass-bar);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 1px 0 rgba(0,0,0,.06);opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s;pointer-events:none}
 [data-look="daylight"] .shell.on-sky:not(.c-scrolled) .statusbar{color:#fff}
 [data-look="daylight"] .shell.c-scrolled .c-topbar{opacity:1;transform:none}
 [data-look="daylight"] .c-topbar{color:transparent}
@@ -206,7 +206,7 @@
 html:not([data-size="compact"]) .shell.v-today .content{padding-top:var(--space-6)}
 .hero-c .bmenu2{color:#fff}
 .mast .top-tools .bmenu2{color:var(--color-ink-2)}
-[data-look="daylight"] .shell.on-sky .sec-title{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border-radius:22px;padding:0 6px 0 16px;min-height:44px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.65)}
+[data-look="daylight"] .shell.on-sky .sec-title{background:var(--glass-pill);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border-radius:22px;padding:0 6px 0 16px;min-height:44px;box-shadow:var(--glass-pill-ring)}
 @container shell (min-width:1024px){.board-top--sky,.board-top--arc{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:stretch}
 .board-top--sky .banner-slot,.board-top--arc .banner-slot{grid-column:auto}
 .board-top--thread{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
@@ -218,8 +218,8 @@ html:not([data-size="compact"]) .shell.v-today .content{padding-top:var(--space-
 .top-aside .rings{flex-direction:column;align-items:stretch;gap:12px}
 .top-aside .rings svg{align-self:center}
 .top-aside .card{height:100%}
-.shell.on-sky .panel-toggle2{background:rgba(255,255,255,.84);color:var(--color-ink)}
-.shell.on-sky .panel-toggle2:disabled{background:rgba(255,255,255,.84)}
+.shell.on-sky .panel-toggle2{background:var(--glass-pill-2);color:var(--color-ink)}
+.shell.on-sky .panel-toggle2:disabled{background:var(--glass-pill-2)}
 @container shell (min-width:600px) and (max-width:1023px){.board-top .card.now{grid-column:1/-1}}
 html[data-size="compact"] .shell.v-today .content{padding-top:58px}
 html[data-look="almanac"][data-size="compact"] .shell.v-today .content{padding-top:56px}
@@ -334,14 +334,14 @@ html[data-look="almanac"]:not([data-size="compact"]) .shell.v-today .content{pad
 html[data-size="medium"] .side-add{width:52px;padding:0}
 html[data-size="medium"] .side-add .side-only{display:none}
 html[data-size="large"] .side-add .side-only,html[data-size="expanded"] .side-add .side-only{display:inline}
-[data-look="daylight"] .nav-side{background:rgba(255,255,255,.84)}
-[data-look="daylight"] .nav-side.glass{background:rgba(255,255,255,.84)}
-[data-look="daylight"] .nav-side .side-label,[data-look="daylight"] .nav-side .wsub{color:#2A2E38}
+[data-look="daylight"] .nav-side{background:var(--glass-pill-2)}
+[data-look="daylight"] .nav-side.glass{background:var(--glass-pill-2)}
+[data-look="daylight"] .nav-side .side-label,[data-look="daylight"] .nav-side .wsub{color:var(--side-label)}
 html[data-look="almanac"]:not([data-size="compact"]) .shell.v-today .topbar .trail{visibility:visible}
 html[data-look="almanac"]:not([data-size="compact"]) .shell.v-today .topbar .trail{pointer-events:auto}
 [data-look] .side-add{margin:var(--space-2) 0}
 /* Daylight on the sky: the top bar's tools sit over the sky above the side panel, so they get their own light pill (the mockup has dark icons straight on the sky there, 1.07:1) */
-html[data-look="daylight"] .shell.on-sky .topbar .toolbar{background:rgba(255,255,255,.9);border-radius:28px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.65);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
+html[data-look="daylight"] .shell.on-sky .topbar .toolbar{background:var(--glass-pill);border-radius:28px;box-shadow:var(--glass-pill-ring);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
 /* Daylight: the ring labels are white on the sky, which is light near the horizon; a soft dark scrim keeps them at 4.5:1 or better */
 html[data-look="daylight"] .hero-c .c-rings{background:rgba(10,30,60,.34);border-radius:22px;padding:0 10px}
 
