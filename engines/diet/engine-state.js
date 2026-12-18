@@ -1,25 +1,21 @@
 // Loads the Diet state the pure modules work on from the store, and writes back only what changed (by record id).
 // Kinds: foods (household), recipes, meals, diary (window), goals (fixed ids 'targets', 'setup', 'pace', 'proposal').
 import { RESERVED_FIELDS } from './keys.js';
+import { readBase, goalsFromTargets, WINDOW_DAYS } from './read.js';
 import { fv } from '../../data/store/fieldops.js';
-import { addDays } from '../time/civil.js';
 
 export const plain = (r) => { const o = {}; for (const k of Object.keys(r)) if (k !== 'id' && !RESERVED_FIELDS.includes(k)) o[k] = r[k]; return o; };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-export const goalsOf = (t) => (t ? { calories: t.kcal, protein: t.protein, carbs: t.carbs, fat: t.fat } : { calories: 2000, protein: 120, carbs: 220, fat: 65 });
+export const goalsOf = goalsFromTargets;
 
-// Loads {foods, recipes, meals, diary, profiles, pantry} for one person. `owner` reads the partner (server, cold cache; the store's permit decides).
-export async function loadState(store, { owner = null, today, days = 14, partnerUid = null } = {}) {
-  const me = owner || store.me(), o = owner ? { owner, source: 'server' } : {}, from = addDays(today, -days);
-  const [foods, recipes, meals, diary, targets] = await Promise.all([
-    store.query('foods'), store.query('recipes'), store.query('meals', [], o), store.query('diary', [['date', '>=', from]], o), store.get({ kind: 'goals', id: 'targets', owner: owner || undefined }, o),
-  ]);
-  const profiles = { [me]: { goals: goalsOf(targets) } };
+// Loads {foods, recipes, meals, diary, profiles, pantry} for one person (the reads are read.js readBase, shared with the Today peek). `owner` reads the partner (server, cold cache; the store's permit decides).
+export async function loadState(store, { owner = null, today, days = WINDOW_DAYS, partnerUid = null } = {}) {
+  const { me, S, targets } = await readBase(store, { owner, today, days }), profiles = S.profiles;
   if (partnerUid && partnerUid !== me) {
     try { const t = await store.get({ kind: 'goals', id: 'targets', owner: partnerUid }, { source: 'server' }); profiles[partnerUid] = { goals: goalsOf(t) }; } catch { /* not shared: the pot split falls back to one person */ }
   }
-  return { me, S: { foods, recipes, meals, diary, profiles, pantry: [] }, targets };
+  return { me, S, targets };
 }
 export const snapshot = (S) => JSON.parse(JSON.stringify({ diary: S.diary, recipes: S.recipes, meals: S.meals }));
 

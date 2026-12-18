@@ -1,4 +1,4 @@
-// The one entry point the Today door calls: registers the real Notes widget in the registry (replacing the pl
+// The one entry point the Today door calls: registers the real Notes 
 import { installNotes } from './widget.js';
 
 export async function registerNotes({ registry, bus, today, nowMin, engine = null, onOpen = () => {}, saveFile, events = null, dev = {}, look, kv = null }) {

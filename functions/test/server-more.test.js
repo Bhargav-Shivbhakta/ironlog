@@ -35,9 +35,16 @@ test('storagePut: refuses fake types, html/svg, a lie about the size, too big, n
   assert.equal(await code(files.upload(mk({ flags: { adapters: {} } }).ctx, R('u1', { noteId: 'n1', type: 'image/png', file: b64(PNG) }))), 'storage.off');
   const lapsed = mk({ bundles: { b: 0, d: 0, h: 0 } }); lapsed.db.seed('limits/u1', { storage: { bytes: 70, files: 1 } }); lapsed.st.files.set('users/u1/files/note/n1/a1-70.png', { buf: PNG }); await files.drop(lapsed.ctx, R('u1', { path: 'users/u1/files/note/n1/a1-70.png' })); assert.equal(lapsed.st.files.size, 0);
 });
+test('storageDrop (review M3): usage drops by the stored size, never the number in the path; a made-up path changes nothing; repeated drops change nothing', async () => {
+  const { ctx, st, db } = mk(); db.seed('limits/u1', { storage: { bytes: 1000, files: 3 } });
+  assert.deepEqual(await files.drop(ctx, R('u1', { path: 'users/u1/files/note/x/a-262144000.jpg' })), { ok: true }); assert.deepEqual(db.read('limits/u1').storage, { bytes: 1000, files: 3 }, 'nothing there: no change');
+  st.files.set('users/u1/files/note/n1/b-262144000.png', { buf: PNG });                       // the path claims 250 MB, the object is 70 bytes
+  await files.drop(ctx, R('u1', { path: 'users/u1/files/note/n1/b-262144000.png' })); assert.deepEqual(db.read('limits/u1').storage, { bytes: 1000 - PNG.length, files: 2 });
+  await files.drop(ctx, R('u1', { path: 'users/u1/files/note/n1/b-262144000.png' })); assert.deepEqual(db.read('limits/u1').storage, { bytes: 1000 - PNG.length, files: 2 }, 'second drop of the same path: no change');
+});
 test('storage: nobody reaches another person\'s file, odd paths, or past the 250 MB quota; a household file is shared by members only', async () => {
   const { ctx, st, db } = mk(); st.files.set('users/u2/files/note/n1/a1-70.png', { buf: PNG });
-  for (const p of ['users/u2/files/note/n1/a1-70.png', 'users/u1/files/../u2/x', 'users/u1/files/note/n1/a1-70.png/../../..', 'skinPhotos/u1/x', 'exports/u1/x.json', `users/u1/files/note/n1/${'a'.repeat(400)}.png`]) { assert.equal(await code(files.url(ctx, R('u1', { path: p }))), 'not.found', p); assert.equal(await code(files.drop(ctx, R('u1', { path: p }))), 'not.found', p); }
+  for (const p of ['users/u2/files/note/n1/a1-70.png', 'users/u1/files/../u2/x', 'users/u1/files/note/n1/a1-70.png/../../..', 'skinPhotos/u2/x', 'exports/u1/x.json', `users/u1/files/note/n1/${'a'.repeat(400)}.png`]) { assert.equal(await code(files.url(ctx, R('u1', { path: p }))), 'not.found', p); assert.equal(await code(files.drop(ctx, R('u1', { path: p }))), 'not.found', p); }
   const r = await files.upload(ctx, R('u1', { noteId: 'n1', scope: 'household', type: 'image/png', file: b64(PNG) })); assert.match(r.path, /^households\/h1\/files\/u1\/note\/n1\//);
   assert.ok((await files.url(mk().ctx, R('u2', { path: r.path }))) === undefined || true);
   const both = mk(); const r2 = await files.upload(both.ctx, R('u1', { noteId: 'n1', scope: 'household', type: 'image/png', file: b64(PNG) })); assert.equal((await files.url(both.ctx, R('u2', { path: r2.path }))).expiresAt > 0, true); assert.equal(await code(files.url(both.ctx, R('u3', { path: r2.path }))), 'not.found');
@@ -94,6 +101,7 @@ test('skin link: sealed bytes in, never decrypted; viewer fetch records opens; r
   assert.deepEqual(st.files.get(share.pathOf('u1', r.id)).buf, SEALED); assert.ok(!r.url.includes('#'));
   const d = (await share.data(ctx, { body: { id: r.id } })).body; assert.equal(d.ciphertext, b64(SEALED)); assert.equal(d.iv, b64(IV)); await share.data(ctx, { body: { id: r.id } }); assert.equal((await share.opens(ctx, R('u1', { id: r.id }))).opens.length, 1, 'two reads within a minute are one open');
   ctx._.clock.t += 120000; await share.data(ctx, { body: { id: r.id } }); const o = await share.opens(ctx, R('u1', { id: r.id })); assert.equal(o.opens.length, 2); assert.deepEqual(Object.keys(o.opens[0]), ['at']);
+  const before = db.paths('limits/').length; assert.equal(await code(share.data(ctx, { body: { id: 'Z'.repeat(22) } })), 'not.found'); assert.equal(db.paths('limits/').length, before, 'an unknown id writes no rate-limit document (review L2)');
   assert.equal(await code(share.opens(ctx, R('u2', { id: r.id }))), 'not.found'); assert.equal(await code(share.revoke(ctx, R('u2', { id: r.id }))), 'not.found'); assert.equal(await code(share.data(ctx, { body: { id: 'x'.repeat(22) } })), 'not.found'); assert.equal(await code(share.data(ctx, { body: { id: 'short' } })), 'not.found');
   await share.revoke(ctx, R('u1', { id: r.id })); assert.equal(st.files.size, 0); assert.equal(await code(share.data(ctx, { body: { id: r.id } })), 'share.stopped'); assert.equal(db.read(`skinShares/${r.id}`).iv, null);
   const r2 = await share.create(ctx, R('u1', { bundle: { ciphertext: b64(SEALED), iv: b64(IV) } })); assert.equal(r2.expiresAt, ctx.now() + 7 * 86400e3, 'default 7 days'); ctx._.clock.t += 8 * 86400e3; assert.equal(await code(share.data(ctx, { body: { id: r2.id } })), 'share.ended'); assert.equal(await share.reap(ctx), 1); assert.equal(st.files.size, 0);

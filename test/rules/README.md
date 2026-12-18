@@ -13,7 +13,8 @@ roles, `account`, `personalPlan`, `busySlots`, proposals).
 | `grants.test.js` | Shape A: viewer, editor, coach, mismatched role, forged grant, no client create/delete/raise, revocation, busy-only, personal plan, household + grant, coach proposals, grantee history | 15 |
 | `circles.test.js` | Shape B: roles, stamps, hard delete, comments, closing, members/circle written by functions only, history, leave/role change, `circleRefs`, circle task lists, circle shared lists | 15 |
 | `kinds.test.js` | **every** kind in `data/kinds.js` (reads the registry, so a new kind is tested at once): owner or member writes, stranger and signed-out denied, partner follows none / view / edit, never-kinds closed; 57 subtests | 1 |
-| `diet.test.js` | Diet health documents (allergies, prefs, habits, pin, menus): owner only; allergy list readable by a partner while shared | 5 |
+| `diet.test.js` | Diet health documents (allergies, prefs, habits, pin, menus, setup, pace, proposal): owner only; allergy list readable by a partner while shared | 6 |
+| `security.test.js` | review 2026-12-18 fixes: paid bundles in the rules (own claim, data owner's entitlement, household `ent`, basic `tasks` fields), pledge grants read `pledgeShares` never `pledges`, partner answer fields on `pledgeShares`, R-9 view default / per-app edit / revoke | 8 |
 | `storage.test.js` | `storage.rules`: sealed skin photos (owner, create once, 3 MB, opaque, Body bundle), everything else denied | 3 |
 | `functions-only.test.js` | `account/*`, `blocks`, `reports`, `limits`, `jobs`, `billingEvents`, `billingLinks`, `entitlements`, `invites`, no catch-all | 3 |
 
