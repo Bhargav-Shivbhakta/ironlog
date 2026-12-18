@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/budget-finish.json --page 'features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap' --widths 820 --max-weekly 9
+budget-finish.json: 10 job runs, 10 passed, 0 failed; 10 jobs (0 daily, max -Infinity taps; 10 weekly, max 6 taps)
+
+
