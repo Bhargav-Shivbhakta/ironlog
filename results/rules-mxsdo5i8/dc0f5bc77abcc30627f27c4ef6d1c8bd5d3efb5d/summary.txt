@@ -1,0 +1,10 @@
+request: rules-mxsdo5i8 by builder
+FAIL 37s #1 firestore + storage rules (emulator)
+    not ok 13 - a closing circle is read-only for everyone but the owner delete; members and ownership are never client-writable
+    error: 'ts is not a function'
+    not ok 14 - circle task lists: an editor adds a list and a task with its list id; a viewer reads but cannot write; a stranger neither
+    error: |-
+    not ok 15 - circle shared lists: an editor adds a list and its items as separate records; a viewer reads but cannot write; a stranger neither
+    error: |-
+    not ok 89 - owner with the Body bundle writes a sealed photo, reads and deletes it; nobody else reads it; it is never updated
+    error: 'Expected request to fail, but it succeeded.'
