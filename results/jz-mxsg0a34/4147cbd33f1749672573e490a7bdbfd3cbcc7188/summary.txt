@@ -1,0 +1,5 @@
+request: jz-mxsg0a34 by builder
+PASS 243s #1 for i in 1 2 3; do DEBUG=1 node tools/test/journeys.js 2>&1 | grep -E 'FAIL|GROCERY'; done; echo done
+    FAIL  J2  meal plan: Grocery gets the items minus the pantry, Budget shows the planned cost  (proposal)
+    FAIL  J5  shopping trip: Finish trip in Grocery closes the To-Do trip task and asks to log the spend  (no control [data-act="g.finish"])
+    FAIL  J2  meal plan: Grocery gets the items minus the pantry, Budget shows the planned cost  (proposal)

@@ -1,0 +1,12 @@
+$ for i in 1 2 3; do DEBUG=1 node tools/test/journeys.js 2>&1 | grep -E 'FAIL|GROCERY'; done; echo done
+  [GROCERY HTML] open|grocery g.more g.list g.add g.pantry g.finish TEXT Grocery 0 of 0 bought $0 of $90 Everything is bought $0.00 of $90. Finish the trip when you are done. Pantry Finish trip || LS cook.peek.alex.M.precision,budget.peek.alex.L.precision,grocery.peek.alex.L.precision
+FAIL  J2  meal plan: Grocery gets the items minus the pantry, Budget shows the planned cost  (proposal)
+  [GROCERY HTML] open|grocery TEXT Grocery || LS cook.peek.alex.M.precision,budget.peek.alex.L.precision,grocery.peek.alex.L.precision
+FAIL  J5  shopping trip: Finish trip in Grocery closes the To-Do trip task and asks to log the spend  (no control [data-act="g.finish"])
+2 journey(s) FAILED
+  [GROCERY HTML] open|grocery g.more g.list g.add g.pantry g.finish TEXT Grocery 0 of 0 bought $0 of $90 Everything is bought $0.00 of $90. Finish the trip when you are done. Pantry Finish trip || LS grocery.peek.alex.L.precision,cook.peek.alex.M.precision,budget.peek.alex.L.precision
+FAIL  J2  meal plan: Grocery gets the items minus the pantry, Budget shows the planned cost  (proposal)
+1 journey(s) FAILED
+done
+
+
