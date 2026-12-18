@@ -1,0 +1,6 @@
+request: todo-v-dark2-mxsh3tz1 by builder
+PASS 107s #1 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:S&theme=dark' --widths 390,820,1440 --larger --jobs tools/test/jobs/todo-s.json --max 30
+PASS 390s #2 node tools/test/ui-check.js 'features/todo/dev.html?widgets=upnext:L&theme=dark' --widths 390,820,1440 --larger --jobs tools/test/jobs/todo-upnext-l.json --max 30
+PASS 107s #3 node tools/test/ui-check.js 'features/todo/dev.html?widgets=upnext:M&theme=dark' --widths 390,820,1440 --larger --jobs tools/test/jobs/todo-upnext-m.json --max 30
+PASS 134s #4 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:W&theme=dark' --widths 820,1440 --larger --jobs tools/test/jobs/todo-wide.json
+PASS 253s #5 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:T&theme=dark' --widths 820,1440 --larger --jobs tools/test/jobs/todo-tall.json
