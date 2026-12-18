@@ -1,0 +1,10 @@
+request: ckp-mrun-mxsjgzgp by builder
+FAIL 378s #1 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&running=1' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-m.json
+    FAIL jobs: Turn a reminder off and Undo (M): Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Edit a reminder from M: tap it, Save: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Delete a reminder and Undo (M): Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Turn a reminder off and Undo (M): Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Edit a reminder from M: tap it, Save: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Delete a reminder and Undo (M): Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded. - element is not visible

@@ -1,0 +1,30 @@
+$ node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&running=1' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-m.json
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:PASS jobs:PASS(6) js:PASS
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:PASS jobs:PASS(6) js:PASS
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:PASS jobs:PASS(6) js:PASS
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:PASS jobs:PASS(6) js:PASS
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(6) js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(6) js:PASS
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:PASS jobs:PASS(6) js:PASS
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:PASS jobs:PASS(6) js:PASS
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(6) js:PASS
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:PASS jobs:PASS(6) js:PASS
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(6) js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(6) js:PASS
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(3) toast:PASS jobs:FAIL(4/6) js:PASS
+  FAIL jobs: Turn a reminder off and Undo (M): Timeout 3000ms exceeded. - element is not visible
+  FAIL jobs: Edit a reminder from M: tap it, Save: Timeout 3000ms exceeded. - element is not visible
+  FAIL jobs: Delete a reminder and Undo (M): Timeout 3000ms exceeded. - element is not visible
+  FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded. - element is not visible
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(3) toast:PASS jobs:FAIL(4/6) js:PASS
+  FAIL jobs: Turn a reminder off and Undo (M): Timeout 3000ms exceeded. - element is not visible
+  FAIL jobs: Edit a reminder from M: tap it, Save: Timeout 3000ms exceeded. - element is not visible
+  FAIL jobs: Delete a reminder and Undo (M): Timeout 3000ms exceeded. - element is not visible
+  FAIL jobs: Pause a timer and delete it (M; a timer is started first, not counted): Timeout 3000ms exceeded. - element is not visible
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:PASS jobs:PASS(6) js:PASS
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:PASS jobs:PASS(6) js:PASS
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:PASS jobs:PASS(6) js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:PASS jobs:PASS(6) js:PASS
+RESULT: FAIL (2 failing checks, 0 warnings)
+
+
