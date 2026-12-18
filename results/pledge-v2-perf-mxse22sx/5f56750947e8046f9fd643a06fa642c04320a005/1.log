@@ -1,0 +1,19 @@
+$ node tools/release/build.js > /dev/null && node tools/perf/profile.js --only pledge,skin,chores --vp phone --runs 3 --root dist --query seed=0
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| skin | 568 | 181 | 49 | 0.83 | 0.16 | 0.51 | - | - | 0.88 | 0 / 0 | 1 / 51 | 0 | 0 | BYTES |
+| chores | 397 | 123 | 45 | 0.82 | 0.13 | 0.77 | - | - | 0.87 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES 404:1 |
+| pledge | 357 | 109 | 38 | 0.82 | 0.13 | - | - | - | 0.87 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+(node:3036) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+skin phone cold ready 0.83 warm 0.16
+chores phone cold ready 0.82 warm 0.13
+pledge phone cold ready 0.82 warm 0.13
+
+

@@ -1,0 +1,4 @@
+request: pledge-v2-perf-mxse22sx by builder
+PASS 29s #1 node tools/release/build.js > /dev/null && node tools/perf/profile.js --only pledge,skin,chores --vp phone --runs 3 --root dist --query seed=0
+PASS 34s #2 node tools/release/build.js > /dev/null && node tools/perf/profile.js --only pledge --vp phone,laptop --runs 3 --root dist
+PASS 22s #3 node tools/perf/profile.js --only pledge --vp phone --runs 3
