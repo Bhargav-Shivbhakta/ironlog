@@ -1,0 +1,28 @@
+$ node tools/test/ui-check.js 'features/pledge/app.html' --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-app.json
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:FAIL(1) tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+  FAIL scroll: page is 22px wider than the screen
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:FAIL(1) tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+  FAIL scroll: page is 33px wider than the screen
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:FAIL(1) tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+  FAIL scroll: page is 22px wider than the screen
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:FAIL(1) tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+  FAIL scroll: page is 33px wider than the screen
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:FAIL(1) tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+  FAIL scroll: page is 21px wider than the screen
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:FAIL(1) tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+  FAIL scroll: page is 32px wider than the screen
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS jobs:PASS(9) js:PASS
+RESULT: FAIL (6 failing checks, 0 warnings)
+
+

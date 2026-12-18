@@ -1,0 +1,32 @@
+request: pledge-v2-ui-mxsdwuf2 by builder
+FAIL 412s #1 node tools/test/ui-check.js 'features/pledge/app.html' --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-app.json
+    FAIL scroll: page is 22px wider than the screen
+    FAIL scroll: page is 33px wider than the screen
+    FAIL scroll: page is 22px wider than the screen
+    FAIL scroll: page is 33px wider than the screen
+    FAIL scroll: page is 21px wider than the screen
+    FAIL scroll: page is 32px wider than the screen
+PASS 52s #2 node tools/test/ui-check.js 'features/pledge/app.html?long=1&many=30' --widths 390,1440 --larger
+PASS 32s #3 node tools/test/ui-check.js 'features/pledge/app.html?tab=pledges' --widths 390,1440
+PASS 13s #4 node tools/test/ui-check.js 'features/pledge/app.html?tab=partner' --widths 390,1440
+PASS 396s #5 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L' --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-l.json
+PASS 316s #6 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L' --widths 390,1440 --jobs tools/test/jobs/pledge-setup.json
+PASS 431s #7 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:M' --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-m.json
+PASS 202s #8 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:S' --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-s.json
+FAIL 312s #9 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:W' --widths 820,1440 --larger --jobs tools/test/jobs/pledge-wide.json
+    FAIL jobs: W: 4 See progress in the ticket on the right: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: W: 8 Start over: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: W: 4 See progress in the ticket on the right: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: W: 8 Start over: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: W: 4 See progress in the ticket on the right: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: W: 8 Start over: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: W: 4 See progress in the ticket on the right: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: W: 8 Start over: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: W: 4 See progress in the ticket on the right: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: W: 8 Start over: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: W: 4 See progress in the ticket on the right: locator.waitFor: Timeout 2500ms exceeded.
+    FAIL jobs: W: 8 Start over: Timeout 3000ms exceeded. - element is not visible
+PASS 258s #10 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:T' --widths 820,1440 --larger --jobs tools/test/jobs/pledge-tall.json
+PASS 46s #11 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L&long=1&many=30' --widths 390,1440 --larger
+PASS 11s #12 node tools/test/contrast.js features/pledge/app.html 390 && node tools/test/contrast.js features/pledge/app.html 1440
+PASS 3s #13 node tools/release/build.js
