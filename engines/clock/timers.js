@@ -4,7 +4,7 @@
 import { CFG } from './config.js';
 import { dur } from './time.js';
 
-export const left = (t, now) => (t.run ? Math.max(0, Math.ceil((t.endAt - now) / 1000)) : Math.max(0, t.left));
+export const left = (t, now) => (t.run ? Math.max(0, Math.floor((t.endAt - now) / 1000)) : Math.max(0, t.left));
 export const progress = (t, now) => (t.total ? Math.max(0, Math.min(1, 1 - left(t, now) / t.total)) : 0);
 export const endsAt = (t, now) => (t.run ? t.endAt : now + left(t, now) * 1000);
 export const nameFor = (sec) => dur(sec) + ' timer';

@@ -9,6 +9,7 @@ Nothing is redrawn: the CSS is lifted verbatim (`tools/design/extract_kit.py`), 
 |---|---|
 | `index.css` | One link for a page: tokens (three looks, sizes, Larger text) → components → glue → `../looks.css` skins |
 | `base.css` `controls.css` `surfaces.css` `overlays.css` `widgets.css` `shell.css` `revisions.css` | Extracted (revisions = the final-revision overrides of the shared parts: capsule buttons, `--d`/`--fs` rings, edit badges, widget rows, tiles): type; button (5 kinds, small, block, loading, disabled), icon button, field, select, toggle, segmented, stepper, chip; card, list row, status, tabs, empty, ring, bar, meter, notice, avatar; glass, sheet, dialog, toast, menu; widget frame, S/M/L, grid 4/8/12, container-height rows; app bar, bottom bar, rail, sidebar |
+| `dark.css` `dark-auto.css` `build_dark_auto.py` | Dark mode for every app and look: `data-theme` on `<html>`: `light`, `dark` or `auto` (auto follows the system). Tokens only; Daylight gets navy night neutrals and a dimmed sky. `dark-auto.css` is generated: `python3 design/kit/build_dark_auto.py` after changing tokens.css, looks.css or dark.css |
 | `glue.css` | New: sheets and toast on a real viewport (the mockups drew them inside a scaled frame), Wide 8×4 and Tall 4×8, widget states, rows for small cells (`h100`–`h140`), page-scroll shell |
 | `icons.svg` | 167 icons: 130 Lucide (ISC) + 37 food and diet icons from Tabler Icons 3.59.0 (MIT, Copyright (c) 2020-2026 Paweł Kuna, source `icons-tabler.svg`), built by `tools/design/build_sprite.py`, no up/down arrow icons |
 | `kit.html` `kit.js` `kit-widgets.js` `page.css` | The kit page: every component in every state, sheets, dialog, toast, widget grid with five demo widgets and the four states |
@@ -37,5 +38,5 @@ WIDTHS=390,1440 node tools/test/buttons.js design/kit/kit.html           # butto
 - The right panel (Expanded) and the menu / popover component have CSS but no JS yet.
 - Layout saving per size class (`layouts/{compact,medium,expanded,large}`) waits for the Data engine; `layout.js` already computes placement.
 - Drag-to-move in edit mode: only the Move and Size buttons exist (no keyboard-arrow handler yet).
-- Dark theme not exercised (not shipped).
+- Dark mode: built (`dark.css`, `dark-auto.css`), but no Settings control sets `data-theme` yet; the shell still writes `light`.
 - Fonts load from Google Fonts as in the mockups; self-hosting is a later step.

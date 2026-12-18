@@ -1,8 +1,8 @@
-// "Do the golden tests bite?" Run by hand: node engines/notes/test/bite.mjs. It breaks three functions one at a time, runs the golden tests against the live code,
+// "Do the golden tests bite?" Run by hand: node tools/mutation/notes-bite.mjs. It breaks three functions one at a time, runs the golden tests against the live code,
 // and checks that they FAIL; then restores each file (also if interrupted). Not a *.test.js file on purpose: it edits sources, so it must not run beside other tests.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-const dir = new URL('../', import.meta.url).pathname, root = new URL('../../../', import.meta.url).pathname;
+const dir = new URL('../../engines/notes/', import.meta.url).pathname, root = new URL('../../', import.meta.url).pathname;
 const BREAKS = [
   ['list.js', 'toggle: ticking a parent no longer ticks its sub-items', 'x.id === id || kidIds.has(x.id) ? { ...x, done: v }', 'x.id === id ? { ...x, done: v }'],
   ['dates.js', 'dueInfo: "Due tomorrow" becomes "Due today", overdue off by one', "'Overdue ' + -n + 'd'", "'Overdue ' + (-n + 1) + 'd'"],

@@ -1,7 +1,6 @@
 // Training model: today's workout as the widget and its sheets see it, built from engines/training (plan, history, progression,
 // readiness, streak) and written back through it (sets, finish, check-in, swap, cardio). No DOM. All actions are async and return
 // {msg, icon?} for the toast, or null when nothing needs saying. The state is plain data, so Undo is a snapshot put back and re-saved.
-import { longify } from './sample.js';
 import { e1rm as est1rm } from '../../engines/training/sets.js';
 import { assignedFor, asPlanEntries, circleViews, commentsFor } from './circle.js';
 import { quickChoose, parseVoice, PROVIDERS, providerState } from './extras.js';
@@ -116,7 +115,7 @@ const hhmm = (iso) => { const d = new Date(iso); return String(d.getUTCHours()).
     return engine.startOverride.shift({ program: { startDate: o.effective, endDate: o.end } }, json.effective, { name: profile.name });
   }
   // test hook (?long=1): the plan with very long names and 12 extra exercises per day, for the long-content pass
-  const makeLong = async () => { await deps.store.create('trainingPlan', { json: JSON.stringify(longify(await planDoc())) }, { id: 'plan' }); await load(); };
+  const makeLong = async () => { const { longify } = await import('./sample.js'); await deps.store.create('trainingPlan', { json: JSON.stringify(longify(await planDoc())) }, { id: 'plan' }); await load(); };
   const startInfo = async () => { const o = await origPlan(), cur = await planDoc(), ov = await engine.startOverride.get(); return { start: cur.effective, end: cur.end, orig: o.effective, edited: !!ov && ov !== o.effective }; };
 
   // ---------- reads ----------
