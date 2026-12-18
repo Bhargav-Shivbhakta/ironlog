@@ -1,0 +1,6 @@
+request: calv-ui-mxsg6gwa by builder
+PASS 43s #1 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:S' --widths 390,820,1440 --larger
+PASS 41s #2 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:M' --widths 390,820,1440 --larger
+PASS 42s #3 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L' --widths 390,820,1440 --larger
+PASS 42s #4 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W' --widths 390,820,1440 --larger
+PASS 44s #5 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:T' --widths 390,820,1440 --larger
