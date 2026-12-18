@@ -1,0 +1,2 @@
+request: cj-390b-mxsf9762 by builder
+PASS 1267s #1 python3 -c "import json;j=json.load(open('tools/test/jobs/calendar-l.json'));h=len(j)//2;json.dump(j[:h] if 'b'=='a' else j[h:],open('/tmp/j.json','w'))" && node tools/test/training-taps.js /tmp/j.json --page 'features/calendar/dev.html?widgets=calendar:L' --widths 390
