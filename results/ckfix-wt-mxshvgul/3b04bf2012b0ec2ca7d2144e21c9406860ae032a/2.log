@@ -1,0 +1,16 @@
+$ node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:T&h12=1' --widths 820,1440 --larger --jobs tools/test/jobs/clock-tall.json
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:PASS jobs:PASS(2) js:PASS
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) toast:PASS jobs:PASS(2) js:PASS
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(47) toast:PASS jobs:PASS(2) js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(47) toast:PASS jobs:PASS(2) js:PASS
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:PASS jobs:PASS(2) js:PASS
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:PASS jobs:PASS(2) js:PASS
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(47) toast:PASS jobs:PASS(2) js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(47) toast:PASS jobs:PASS(2) js:PASS
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:PASS jobs:PASS(2) js:PASS
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:PASS jobs:PASS(2) js:PASS
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:PASS jobs:PASS(2) js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:PASS jobs:PASS(2) js:PASS
+RESULT: PASS (0 warnings)
+
+
