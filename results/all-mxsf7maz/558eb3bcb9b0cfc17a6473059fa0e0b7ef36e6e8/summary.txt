@@ -1,0 +1,8 @@
+request: all-mxsf7maz by builder
+FAIL 110s #1 all node tests
+    not ok 1359 - peek privacy: every *.peek.* key of the device store and localStorage goes at sign-out and account switch; private widgets keep no body text
+    error: |-
+PASS 2s #2 functions tests
+PASS 58s #3 firestore + storage rules (emulator)
+PASS 3s #4 release build + budget
+PASS 88s #5 journeys
