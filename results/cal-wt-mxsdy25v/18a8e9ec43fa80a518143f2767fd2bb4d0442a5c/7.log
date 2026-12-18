@@ -1,0 +1,89 @@
+$ node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:T&many=1' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 332>328
+  warn overlap: ellipsis Meeting number 22 with a few 323>253
+  warn overlap: ellipsis Meeting number 43 with a few 323>253
+precision 390 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 332>328
+  warn overlap: ellipsis Meeting number 22 with a few 342>253
+  warn overlap: ellipsis Meeting number 43 with a few 342>253
+precision 820 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(74) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 370>358
+  warn overlap: ellipsis Meeting number 22 with a few 323>283
+  warn overlap: ellipsis Meeting number 43 with a few 323>283
+  warn overlap: ellipsis Meeting number 64 with a few 323>283
+  warn overlap: ellipsis Meeting number 51 with a few 323>283
+  warn overlap: ellipsis Meeting number 2 with a few  313>283
+  warn overlap: ellipsis Meeting number 23 with a few 323>283
+precision 820 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(74) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 370>358
+  warn overlap: ellipsis Meeting number 22 with a few 342>283
+  warn overlap: ellipsis Meeting number 43 with a few 342>283
+  warn overlap: ellipsis Meeting number 64 with a few 342>283
+  warn overlap: ellipsis Meeting number 51 with a few 342>283
+  warn overlap: ellipsis Meeting number 2 with a few  332>283
+  warn overlap: ellipsis Meeting number 23 with a few 342>283
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(84) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 443>431
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(84) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 443>431
+almanac 390 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 328>324
+  warn overlap: ellipsis Meeting number 22 with a few 323>249
+  warn overlap: ellipsis Meeting number 43 with a few 323>249
+almanac 390 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 328>324
+  warn overlap: ellipsis Meeting number 22 with a few 342>249
+  warn overlap: ellipsis Meeting number 43 with a few 342>249
+almanac 820 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(74) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 366>354
+  warn overlap: ellipsis Meeting number 22 with a few 323>279
+  warn overlap: ellipsis Meeting number 43 with a few 323>279
+  warn overlap: ellipsis Meeting number 64 with a few 323>279
+  warn overlap: ellipsis Meeting number 51 with a few 323>279
+  warn overlap: ellipsis Meeting number 2 with a few  313>279
+  warn overlap: ellipsis Meeting number 23 with a few 323>279
+almanac 820 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(74) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 366>354
+  warn overlap: ellipsis Meeting number 22 with a few 342>279
+  warn overlap: ellipsis Meeting number 43 with a few 342>279
+  warn overlap: ellipsis Meeting number 64 with a few 342>279
+  warn overlap: ellipsis Meeting number 51 with a few 342>279
+  warn overlap: ellipsis Meeting number 2 with a few  332>279
+  warn overlap: ellipsis Meeting number 23 with a few 342>279
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(84) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 439>427
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(84) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 439>427
+daylight 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 330>326
+  warn overlap: clipped Today, 14 December9:30Meetin 326>326
+  warn overlap: ellipsis Meeting number 22 with a few 323>251
+  warn overlap: ellipsis Meeting number 43 with a few 323>251
+daylight 390 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 330>326
+  warn overlap: ellipsis Meeting number 22 with a few 342>251
+  warn overlap: ellipsis Meeting number 43 with a few 342>251
+daylight 820 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 368>356
+  warn overlap: ellipsis Meeting number 22 with a few 323>281
+  warn overlap: ellipsis Meeting number 43 with a few 323>281
+  warn overlap: ellipsis Meeting number 64 with a few 323>281
+  warn overlap: ellipsis Meeting number 51 with a few 323>281
+  warn overlap: ellipsis Meeting number 2 with a few  313>281
+  warn overlap: ellipsis Meeting number 23 with a few 323>281
+daylight 820 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 368>356
+  warn overlap: ellipsis Meeting number 22 with a few 342>281
+  warn overlap: ellipsis Meeting number 43 with a few 342>281
+  warn overlap: ellipsis Meeting number 64 with a few 342>281
+  warn overlap: ellipsis Meeting number 51 with a few 342>281
+  warn overlap: ellipsis Meeting number 2 with a few  332>281
+  warn overlap: ellipsis Meeting number 23 with a few 342>281
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(80) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 441>429
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(80) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 441>429
+RESULT: PASS (18 warnings)
+
+

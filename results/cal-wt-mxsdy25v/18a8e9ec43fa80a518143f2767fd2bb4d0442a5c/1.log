@@ -1,0 +1,40 @@
+$ node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 332>328
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 332>328
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:n/a js:PASS
+  warn overlap: ellipsis Study group · Jo 104>83
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:n/a js:PASS
+  warn overlap: ellipsis Study group · Jo 110>83
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:n/a js:PASS
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:n/a js:PASS
+  warn overlap: ellipsis Study group · Jo 110>104
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 328>324
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 328>324
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:n/a js:PASS
+  warn overlap: ellipsis Study group · Jo 104>83
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:n/a js:PASS
+  warn overlap: ellipsis Study group · Jo 110>83
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:n/a js:PASS
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:n/a js:PASS
+  warn overlap: ellipsis Study group · Jo 110>104
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 330>326
+  warn overlap: clipped Today, 14 December15:00Team  326>326
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 330>326
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:n/a js:PASS
+  warn overlap: clipped 7:00Morning run10:00Dentist1 101>101
+  warn overlap: ellipsis Study group · Jo 104>83
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:n/a js:PASS
+  warn overlap: clipped 7:00Morning run10:00Dentist1 101>101
+  warn overlap: ellipsis Study group · Jo 110>83
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:n/a js:PASS
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:n/a js:PASS
+  warn overlap: ellipsis Study group · Jo 110>104
+RESULT: PASS (15 warnings)
+
+

@@ -1,0 +1,161 @@
+$ node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W&many=1' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 332>328
+  warn overlap: ellipsis Meeting number 22 with a few 323>253
+  warn overlap: ellipsis Meeting number 43 with a few 323>253
+precision 390 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 332>328
+  warn overlap: ellipsis Meeting number 22 with a few 342>253
+  warn overlap: ellipsis Meeting number 43 with a few 342>253
+precision 820 | overlap:WARN(21) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a js:PASS
+  warn overlap: ellipsis Meeting number 22 with a few 83>83
+  warn overlap: ellipsis Meeting number 43 with a few 83>83
+  warn overlap: ellipsis Meeting number 64 with a few 83>83
+  warn overlap: ellipsis Meeting number 51 with a few 83>83
+  warn overlap: ellipsis Meeting number 2 with a few  83>83
+  warn overlap: ellipsis Meeting number 23 with a few 83>83
+  warn overlap: ellipsis Meeting number 31 with a few 83>83
+  warn overlap: ellipsis Meeting number 52 with a few 83>83
+  warn overlap: ellipsis Meeting number 3 with a few  83>83
+  warn overlap: ellipsis Meeting number 11 with a few 83>83
+precision 820 +Larger | overlap:WARN(28) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a js:PASS
+  warn overlap: clipped 9:30Meeting number 22 with a 101>101
+  warn overlap: ellipsis Meeting number 22 with a few 83>83
+  warn overlap: ellipsis Meeting number 43 with a few 83>83
+  warn overlap: ellipsis Meeting number 64 with a few 83>83
+  warn overlap: clipped 8:00Meeting number 51 with a 101>101
+  warn overlap: ellipsis Meeting number 51 with a few 83>83
+  warn overlap: ellipsis Meeting number 2 with a few  83>83
+  warn overlap: ellipsis Meeting number 23 with a few 83>83
+  warn overlap: clipped 8:00Meeting number 31 with a 101>101
+  warn overlap: ellipsis Meeting number 31 with a few 83>83
+precision 1440 | overlap:WARN(21) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a js:PASS
+  warn overlap: ellipsis Meeting number 22 with a few 104>104
+  warn overlap: ellipsis Meeting number 43 with a few 104>104
+  warn overlap: ellipsis Meeting number 64 with a few 104>104
+  warn overlap: ellipsis Meeting number 51 with a few 104>104
+  warn overlap: ellipsis Meeting number 2 with a few  104>104
+  warn overlap: ellipsis Meeting number 23 with a few 104>104
+  warn overlap: ellipsis Meeting number 31 with a few 104>104
+  warn overlap: ellipsis Meeting number 52 with a few 104>104
+  warn overlap: ellipsis Meeting number 3 with a few  104>104
+  warn overlap: ellipsis Meeting number 11 with a few 104>104
+precision 1440 +Larger | overlap:WARN(21) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a js:PASS
+  warn overlap: ellipsis Meeting number 22 with a few 104>104
+  warn overlap: ellipsis Meeting number 43 with a few 104>104
+  warn overlap: ellipsis Meeting number 64 with a few 104>104
+  warn overlap: ellipsis Meeting number 51 with a few 104>104
+  warn overlap: ellipsis Meeting number 2 with a few  104>104
+  warn overlap: ellipsis Meeting number 23 with a few 104>104
+  warn overlap: ellipsis Meeting number 31 with a few 104>104
+  warn overlap: ellipsis Meeting number 52 with a few 104>104
+  warn overlap: ellipsis Meeting number 3 with a few  104>104
+  warn overlap: ellipsis Meeting number 11 with a few 104>104
+almanac 390 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 328>324
+  warn overlap: ellipsis Meeting number 22 with a few 323>249
+  warn overlap: ellipsis Meeting number 43 with a few 323>249
+almanac 390 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 328>324
+  warn overlap: ellipsis Meeting number 22 with a few 342>249
+  warn overlap: ellipsis Meeting number 43 with a few 342>249
+almanac 820 | overlap:WARN(21) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a js:PASS
+  warn overlap: ellipsis Meeting number 22 with a few 83>83
+  warn overlap: ellipsis Meeting number 43 with a few 83>83
+  warn overlap: ellipsis Meeting number 64 with a few 83>83
+  warn overlap: ellipsis Meeting number 51 with a few 83>83
+  warn overlap: ellipsis Meeting number 2 with a few  83>83
+  warn overlap: ellipsis Meeting number 23 with a few 83>83
+  warn overlap: ellipsis Meeting number 31 with a few 83>83
+  warn overlap: ellipsis Meeting number 52 with a few 83>83
+  warn overlap: ellipsis Meeting number 3 with a few  83>83
+  warn overlap: ellipsis Meeting number 11 with a few 83>83
+almanac 820 +Larger | overlap:WARN(21) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a js:PASS
+  warn overlap: ellipsis Meeting number 22 with a few 83>83
+  warn overlap: ellipsis Meeting number 43 with a few 83>83
+  warn overlap: ellipsis Meeting number 64 with a few 83>83
+  warn overlap: ellipsis Meeting number 51 with a few 83>83
+  warn overlap: ellipsis Meeting number 2 with a few  83>83
+  warn overlap: ellipsis Meeting number 23 with a few 83>83
+  warn overlap: ellipsis Meeting number 31 with a few 83>83
+  warn overlap: ellipsis Meeting number 52 with a few 83>83
+  warn overlap: ellipsis Meeting number 3 with a few  83>83
+  warn overlap: ellipsis Meeting number 11 with a few 83>83
+almanac 1440 | overlap:WARN(21) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a js:PASS
+  warn overlap: ellipsis Meeting number 22 with a few 104>104
+  warn overlap: ellipsis Meeting number 43 with a few 104>104
+  warn overlap: ellipsis Meeting number 64 with a few 104>104
+  warn overlap: ellipsis Meeting number 51 with a few 104>104
+  warn overlap: ellipsis Meeting number 2 with a few  104>104
+  warn overlap: ellipsis Meeting number 23 with a few 104>104
+  warn overlap: ellipsis Meeting number 31 with a few 104>104
+  warn overlap: ellipsis Meeting number 52 with a few 104>104
+  warn overlap: ellipsis Meeting number 3 with a few  104>104
+  warn overlap: ellipsis Meeting number 11 with a few 104>104
+almanac 1440 +Larger | overlap:WARN(21) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a js:PASS
+  warn overlap: ellipsis Meeting number 22 with a few 104>104
+  warn overlap: ellipsis Meeting number 43 with a few 104>104
+  warn overlap: ellipsis Meeting number 64 with a few 104>104
+  warn overlap: ellipsis Meeting number 51 with a few 104>104
+  warn overlap: ellipsis Meeting number 2 with a few  104>104
+  warn overlap: ellipsis Meeting number 23 with a few 104>104
+  warn overlap: ellipsis Meeting number 31 with a few 104>104
+  warn overlap: ellipsis Meeting number 52 with a few 104>104
+  warn overlap: ellipsis Meeting number 3 with a few  104>104
+  warn overlap: ellipsis Meeting number 11 with a few 104>104
+daylight 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 330>326
+  warn overlap: clipped Today, 14 December9:30Meetin 326>326
+  warn overlap: ellipsis Meeting number 22 with a few 323>251
+  warn overlap: ellipsis Meeting number 43 with a few 323>251
+daylight 390 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 330>326
+  warn overlap: ellipsis Meeting number 22 with a few 342>251
+  warn overlap: ellipsis Meeting number 43 with a few 342>251
+daylight 820 | overlap:WARN(28) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:n/a js:PASS
+  warn overlap: clipped 9:30Meeting number 22 with a 101>101
+  warn overlap: ellipsis Meeting number 22 with a few 83>83
+  warn overlap: ellipsis Meeting number 43 with a few 83>83
+  warn overlap: ellipsis Meeting number 64 with a few 83>83
+  warn overlap: clipped 8:00Meeting number 51 with a 101>101
+  warn overlap: ellipsis Meeting number 51 with a few 83>83
+  warn overlap: ellipsis Meeting number 2 with a few  83>83
+  warn overlap: ellipsis Meeting number 23 with a few 83>83
+  warn overlap: clipped 8:00Meeting number 31 with a 101>101
+  warn overlap: ellipsis Meeting number 31 with a few 83>83
+daylight 820 +Larger | overlap:WARN(28) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:n/a js:PASS
+  warn overlap: clipped 9:30Meeting number 22 with a 101>101
+  warn overlap: ellipsis Meeting number 22 with a few 83>83
+  warn overlap: ellipsis Meeting number 43 with a few 83>83
+  warn overlap: ellipsis Meeting number 64 with a few 83>83
+  warn overlap: clipped 8:00Meeting number 51 with a 101>101
+  warn overlap: ellipsis Meeting number 51 with a few 83>83
+  warn overlap: ellipsis Meeting number 2 with a few  83>83
+  warn overlap: ellipsis Meeting number 23 with a few 83>83
+  warn overlap: clipped 8:00Meeting number 31 with a 101>101
+  warn overlap: ellipsis Meeting number 31 with a few 83>83
+daylight 1440 | overlap:WARN(21) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a js:PASS
+  warn overlap: ellipsis Meeting number 22 with a few 104>104
+  warn overlap: ellipsis Meeting number 43 with a few 104>104
+  warn overlap: ellipsis Meeting number 64 with a few 104>104
+  warn overlap: ellipsis Meeting number 51 with a few 104>104
+  warn overlap: ellipsis Meeting number 2 with a few  104>104
+  warn overlap: ellipsis Meeting number 23 with a few 104>104
+  warn overlap: ellipsis Meeting number 31 with a few 104>104
+  warn overlap: ellipsis Meeting number 52 with a few 104>104
+  warn overlap: ellipsis Meeting number 3 with a few  104>104
+  warn overlap: ellipsis Meeting number 11 with a few 104>104
+daylight 1440 +Larger | overlap:WARN(21) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a js:PASS
+  warn overlap: ellipsis Meeting number 22 with a few 104>104
+  warn overlap: ellipsis Meeting number 43 with a few 104>104
+  warn overlap: ellipsis Meeting number 64 with a few 104>104
+  warn overlap: ellipsis Meeting number 51 with a few 104>104
+  warn overlap: ellipsis Meeting number 2 with a few  104>104
+  warn overlap: ellipsis Meeting number 23 with a few 104>104
+  warn overlap: ellipsis Meeting number 31 with a few 104>104
+  warn overlap: ellipsis Meeting number 52 with a few 104>104
+  warn overlap: ellipsis Meeting number 3 with a few  104>104
+  warn overlap: ellipsis Meeting number 11 with a few 104>104
+RESULT: PASS (18 warnings)
+
+

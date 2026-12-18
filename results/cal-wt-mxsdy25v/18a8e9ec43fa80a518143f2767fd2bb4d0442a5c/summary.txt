@@ -1,0 +1,11 @@
+request: cal-wt-mxsdy25v by builder
+PASS 42s #1 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W' --widths 390,820,1440 --larger
+PASS 42s #2 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W&long=1' --widths 390,820,1440 --larger
+PASS 43s #3 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W&many=1' --widths 390,820,1440 --larger
+PASS 42s #4 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W&empty=1' --widths 390,820,1440 --larger
+PASS 44s #5 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:T' --widths 390,820,1440 --larger
+PASS 44s #6 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:T&long=1' --widths 390,820,1440 --larger
+PASS 45s #7 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:T&many=1' --widths 390,820,1440 --larger
+PASS 43s #8 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:T&empty=1' --widths 390,820,1440 --larger
+PASS 632s #9 node tools/test/training-taps.js tools/test/jobs/calendar-wide.json --page 'features/calendar/dev.html?widgets=calendar:W' --widths 1440
+PASS 315s #10 node tools/test/training-taps.js tools/test/jobs/calendar-tall.json --page 'features/calendar/dev.html?widgets=calendar:T' --widths 1440
