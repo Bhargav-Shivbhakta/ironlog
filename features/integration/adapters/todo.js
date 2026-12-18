@@ -10,7 +10,7 @@ export function createTodoAdapter(h) {
       if (!r) throw new Error('Task not added'); const made = r.ids && r.ids[0]; return { id: made, undo: r.undo };
     },
     // Clock's focus session counted against a task: its focus minutes go up by `min`
-    async focusMinutes(id, min) { const t = await T(), cur = t.byId(id), m = Math.round(+min); if (!cur || !(m > 0)) return { ok: false }; const r = await t.update(id, { focusMin: (cur.focusMin || 0) + m }, 'Focus time added'); return { ok: !!r, total: (t.byId(id) || cur).focusMin || 0 }; },
+    async focusMinutes(id, min) { return (await T()).focusMinutes(id, min); },       // the engine's own: {ok, total, undo?}; one Undo, no event (Clock sent its own)
     async remove(id) { const r = await (await T()).remove(id); return { ok: !!r }; },
     find,
     async tick(id, done = true) { const t = await T(), cur = t.byId(id); if (!cur) return { ok: false }; if (!!cur.done === !!done) return { ok: true, same: true }; const r = await t.tick(id); return { ok: !!r, undo: r && r.undo }; },

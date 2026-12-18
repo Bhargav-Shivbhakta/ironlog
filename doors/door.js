@@ -16,7 +16,7 @@ import { createApp } from '../features/app.js';
 import { createTodayStore } from '../features/today/store.js';
 import { createLazyRegistry, PEEKS } from '../features/integration/lazy.js';
 import { idle, yieldToMain } from '../core/ui/yield.js';
-import { saveSnapshot, clearSnapshots, snapshotWriter } from '../core/kv/snapshot.js';
+import { saveSnapshot, clearSnapshots, clearPeeks, snapshotWriter } from '../core/kv/snapshot.js';
 import { installPress } from '../core/ui/press.js';
 import { registerSw } from './register-sw.js';
 import { layoutKey } from '../features/today/layout-model.js';
@@ -70,13 +70,13 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   // the kept screen belongs to one account: signing out, or a different account signing in on this device, deletes it (doors/snap.js also checks the owner before painting)
   const OWNER = 'hub.owner', ls = (() => { try { return win.localStorage; } catch { return null; } })(), ownerNow = () => (ls && ls.getItem(OWNER)) || null;
   const setOwner = (uid) => { if (ls) { try { uid ? ls.setItem(OWNER, uid) : ls.removeItem(OWNER); } catch {} } };
-  const switched = (uid) => { if ((uid || null) !== ownerNow()) { writer.flush(); clearSnapshots(kv).catch(() => {}); setOwner(uid); } };
+  const switched = (uid) => { if ((uid || null) !== ownerNow()) { writer.flush(); clearSnapshots(kv).catch(() => {}); clearPeeks(kv, ls).catch(() => {}); setOwner(uid); } };
   switched(identity.me() ? identity.me().uid : null);
   bus.on('session.changed', (env) => { const uid = env && env.data && env.data.uid; switched(uid || null); if (!uid) writer.stop(); });
   time.onDayChange(() => { check(); app.render(); });
   for (const t of ['profile.changed', 'household.changed']) bus.on(t, () => app.render());
   registerSw({ win, onUpdate: (apply) => { win.__applyUpdate = apply; win.dispatchEvent(new win.CustomEvent('hub:update-ready')); } });
-  win.__today = { app, router, store, kv, bus, get hub() { return hub; }, stop: () => { stopAuto(); win.clearInterval(tick); } };          // development hook for tools/test
+  win.__today = { app, router, store, kv, bus, registry, get hub() { return hub; }, stop: () => { stopAuto(); win.clearInterval(tick); } };          // development hook for tools/test
   return { app, router, identity, time, bus, kv };
 }
 

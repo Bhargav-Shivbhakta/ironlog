@@ -18,6 +18,8 @@ export function createGroceryAdapter(h) {
     async removeLines(token) { const g = await G(); for (const id of token || []) await g.removeLine(id); },
     // one line for another app (Skin sends a bottle that ran low and learns when it was bought): add by name -> a token; remove(token); line(id) -> what was bought
     async add({ name, qty = 1 }) { const ids = await api.addLines([{ name, qty }]); return ids[0] == null ? null : ids[0]; },
+    // the person already bought these (a Notes list): into the pantry -> {count, undo}
+    async stockIn(lines) { return (await G()).stockIn(lines); },
     async remove(token) { if (token != null) await api.removeLines([token]); },
     async line(id) { const g = await G(), l = await g.store.get({ kind: 'shopLines', id, owner: null }).catch(() => null); if (!l || l.deleted) return null; const p = await g.products(); return { name: itemName({ id, ...l }, p), qty: Math.max(1, l.bought || l.qty || 1), date: h.today(), key: id }; },
     // the meal plan builds the list: needs [{productId, name, qty, unit}] -> rows to add (stock and what is already listed taken off); apply returns {undo}

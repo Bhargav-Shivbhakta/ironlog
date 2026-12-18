@@ -20,13 +20,37 @@ export function createPlacePort(store) {
   };
 }
 
+// ---- the one "AI is on" setting: `settings/ai {on}` (the person's own record). Every app reads it here (h.ai.on() at once with the last answer, h.ai.load() for a fresh one);
+// it only says the person wants AI. The server still checks the entitlement, the consent and the caps on every call, so on = true never gives access by itself. ----
+export function createAiPort(store, bus = null) {
+  let on = false, loaded = null;
+  const read = () => store.get({ kind: 'settings', id: 'ai' }).catch(() => null).then((r) => { on = !!(r && r.on === true); return on; });
+  return {
+    on: () => on,
+    load: (fresh = false) => (fresh || !loaded ? (loaded = read()) : loaded),
+    async set(v) { on = v === true; await store.create('settings', { on }, { id: 'ai' }); loaded = Promise.resolve(on); if (bus) bus.emit('ai.changed', { on }); return { ok: true, on }; },
+  };
+}
+
+// ---- the file store for sealed photos (Skin vault, Training progress photos): {put, get, remove, list} over the server's storagePut/storageGet/storageDrop (contract: functions/README.md round 5) ----
+const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+export function createStoragePort(call, { fetchBytes = async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer()) } = {}) {
+  if (!call) return null;
+  return {
+    put: async (path, bytes) => { await call('storagePut', { skinPath: String(path), type: 'application/octet-stream', file: b64(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)) }); return true; },
+    get: async (path) => { const r = await call('storageGet', { path: String(path) }); if (!r || !r.url) throw Object.assign(new Error('not found'), { code: 'not_found' }); return fetchBytes(r.url); },
+    remove: async (path) => { await call('storageDrop', { path: String(path) }); return true; },
+    list: async () => [],                                   // no callable for it: Skin only uses the count to say how much room is left
+  };
+}
+
 // minutes east of UTC at an instant in a zone (the Time engine knows the zone; no Date local methods)
 export const offsetMin = (ms, tz) => { const t = toZone(ms, tz), [y, m, d] = t.date.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d, t.hour, t.minute) - Math.floor(ms / 60000) * 60000) / 60000); };
 
 // ---- Training: who the circle views may show (the partner, plus the circle members the door knows), the Health reader, Diet's menus ----
 export function trainingPorts(h, { circleMembers = null, storage = null } = {}) {
   const others = () => h.people().filter((id) => id !== h.me());
-  let reader = null, aiOn = false; const kvOn = async () => { aiOn = !!(await h.kv.get('ai.on')); };
+  let reader = null;
   const health = async () => reader || (reader = (await import('../training/health.js')).createHealthReader({ store: h.store, offMin: () => offsetMin(h.now(), h.tz) }));
   return {
     sharing: { people: async () => [...others().map((uid) => ({ uid, name: h.nameOf(uid), role: 'partner' })), ...(circleMembers ? await circleMembers().catch(() => []) : [])] },
@@ -34,8 +58,8 @@ export function trainingPorts(h, { circleMembers = null, storage = null } = {}) 
     dietMenus: { attach: async (prog) => (await h.engine('diet')).library.menus.attach(prog) },
     // progress photos are the Skin vault's (encrypted on the device, never shared). Only there when the shell has a file store for the ciphertext (`storage`: {put,get,remove,list}); else Training says the vault is not available.
     photos: storage ? ['list', 'add', 'image', 'thumbnail', 'remove'].reduce((o, k) => { o[k] = async (...a) => { const p = (await h.engine('skin')).photos; if (!p) throw Object.assign(new Error('The photo vault is not available.'), { code: 'unavailable' }); return p[k](...a); }; return o; }, {}) : null,
-    // AI is on when the person turned it on (kv `ai.on`) and the server can be called; the voice screen is the only place Training asks
-    ai: { enabled: () => { kvOn().catch(() => {}); return !!(h.call && aiOn); } },
+    // AI is on when the person turned it on (the one setting `settings/ai`, h.ai) and the server can be called; the voice screen is the only place Training asks
+    ai: { enabled: () => { h.ai.load().catch(() => {}); return !!(h.call && h.ai.on()); } },
     // Strava/Garmin: no sign-in service yet, so every provider reads "Waiting for keys"
     connect: { status: async () => null },
   };
@@ -69,8 +93,13 @@ export function pledgePorts(h) {
       },
       remove: async (r) => { const [app, id] = parse(r); if (app === 'todo') await (await A('todo')).remove(id); else if (app === 'schedule') await (await A('schedule')).removeBlock(id); },
     },
-    // a message to a person: to me it goes through the one Notifications engine; to someone else it needs a server callable that does not exist yet (functions/README.md), so nothing is sent
-    send: async (uid, msg = {}) => { if (uid !== h.me()) return; const text = PLEDGE_TEXT[msg.type]; if (text) await h.notifier('pledge')(text[0], text[1], { kind: 'reminder', ref: msg.pledgeId, key: 'pledge:' + msg.type + ':' + msg.pledgeId }); },
+    // a message to a person: to me it goes through the one Notifications engine; to someone else (a supporter) the server callable notifyMember sends it (functions/README.md round 5).
+    // Until the server has it the call answers `unavailable`: nothing is sent and Pledge carries on. Only the three fixed message types go, never free text.
+    send: async (uid, msg = {}) => {
+      if (uid === h.me()) { const text = PLEDGE_TEXT[msg.type]; if (text) await h.notifier('pledge')(text[0], text[1], { kind: 'reminder', ref: msg.pledgeId, key: 'pledge:' + msg.type + ':' + msg.pledgeId }); return; }
+      if (!uid || !h.call || !PLEDGE_TEXT[msg.type]) return;
+      try { await h.call('notifyMember', { toUid: uid, type: msg.type, pledgeId: msg.pledgeId, name: String(h.nameOf(h.me()) || '').slice(0, 40) }); } catch { /* not available or refused: the message is a nicety, never an error for the person */ }
+    },
     // the goals Pledge may offer as pledges: the last known answer comes at once, a fresh read starts (same way as the water and diet goals above)
     goals: () => { gRead().catch(() => {}); return goals; },
     // no `budget` port: the Budget engine has no way to set money aside yet, so Pledge says "Budget is not available here" (add budget.reserve/cancel/release to the Budget adapter when it has one)
@@ -80,11 +109,12 @@ export function pledgePorts(h) {
 // ---- Skin: what its engine asks (Grocery for a bottle that ran low) ----
 export function skinIo(h) { const G = () => h.adapter('grocery'); return { grocery: { add: async (l) => (await G()).add(l), remove: async (t) => (await G()).remove(t) } }; }
 
-// ---- Notes: To-Do for "make a task", Schedule for "put this list in my day". Calendar trips, Grocery stock-in and Diet recipe lines have no adapter method yet: those ports stay out and Notes says "not connected". ----
+// ---- Notes: To-Do for "make a task", Schedule for "put this list in my day". Grocery stock-in goes to the Grocery engine's stockIn; Calendar trips and Diet recipe lines have no adapter method yet: those ports stay out and Notes says "not connected". ----
 export function notesPorts(h) {
   const A = (app) => h.adapter(app);
   return {
     todo: { add: async ({ title, notes, from }) => { const r = await (await A('todo')).add({ title, notes, from }); return { id: r.id, undo: r.undo }; } },
+    grocery: { stockIn: async (lines) => (await A('grocery')).stockIn(lines) },
     schedule: { addBlock: async ({ label, steps }) => { const s = await A('schedule'), id = await s.addBlock({ label, steps }); return { id, undo: async () => s.removeBlock(id) }; } },
   };
 }

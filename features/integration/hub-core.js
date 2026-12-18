@@ -3,7 +3,7 @@
 // that is closed. `deps` of each engine are the consumer shims of needs.js, built from the other apps' adapters.
 import { adaptersFor } from './adapters/index.js';
 import { shimsFor } from './needs.js';
-import { circlesFor, createPlacePort, trainingPorts, pledgePorts, skinIo, notesPorts } from './ports.js';
+import { circlesFor, createPlacePort, createAiPort, createStoragePort, trainingPorts, pledgePorts, skinIo, notesPorts } from './ports.js';
 import { createNotifyHost } from './notify-host.js';
 
 // the clash table of Skin (reference/skin-clash.json), fetched by the shell; tests pass `skinRef`
@@ -13,11 +13,13 @@ async function defaultSkinRef() { const built = globalThis.__assets && globalThi
 
 export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex', people = ['alex', 'sam'], names = { alex: 'Alex', sam: 'Sam' }, now = Date.now, owns = () => true, levelOf = () => 'edit', tz = 'UTC', call = null, circleRole = null, circleMembers = null, notifyChannels = null, skinRef = null, storage = null }) {
   const made = new Map(), adapters = new Map();
-  const h = { bus, store, kv, today, nowMin, hhmm, now, tz, me: () => me, people: () => people.slice(), nameOf: (id) => names[id] || id, owns };
+  storage = storage || createStoragePort(call);       // sealed photos go to the server's file calls unless the shell brought its own file store
+  // h.uid() is the one way an app asks who is signed in (h.me() is the same value; peeks and per-account keys use h.uid)
+  const h = { bus, store, kv, today, nowMin, hhmm, now, tz, uid: () => me, me: () => me, people: () => people.slice(), nameOf: (id) => names[id] || id, owns };
   h.engine = (app) => { if (!made.has(app)) made.set(app, build(app)); return made.get(app); };
   h.adapter = async (app) => { if (!adapters.has(app)) adapters.set(app, adaptersFor(app, h)); return adapters.get(app); };
   // outside the apps: the server callables, the one circle port, the person's place, the one Notifications engine (every app's notices go there)
-  h.call = call; h.circles = circlesFor(h, { roleOf: circleRole }); h.place = createPlacePort(store);
+  h.call = call; h.circles = circlesFor(h, { roleOf: circleRole }); h.place = createPlacePort(store); h.ai = createAiPort(store, bus);
   Object.assign(h, createNotifyHost(h, { channels: notifyChannels }));
   h.ports = { training: trainingPorts(h, { circleMembers, storage }), pledge: pledgePorts(h), skin: skinIo(h), notes: notesPorts(h) };
   h.shims = shimsFor(h);

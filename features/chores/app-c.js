@@ -56,7 +56,8 @@ function helpers(m, D) {
   const live = D.live.map((l) => li(`${t2(l.label, `${l.choreIds.length} ${l.choreIds.length === 1 ? 'chore' : 'chores'} · ${leftText(l, D.now)}`)}<button type="button" class="lnk lnk--quiet" data-act="c.hl.stop|${esc(l.id)}" aria-label="Stop the link for ${esc(l.label)}">Stop link</button>`));
   const q = (F.q || '').toLowerCase(), shown = D.all.filter((r) => !q || (r.name + ' ' + r.room).toLowerCase().includes(q));
   const made = D.made ? sec('check', 'Link ready', '', `<p class="cline">Send this to <b>${esc(D.made.label)}</b>. It is shown once.</p><div class="urlbox" id="hl-url" tabindex="0">${esc(D.made.url)}</div><div class="btnrow">${btn('hl.copy', 'Copy link', 'btn--primary', 'link')}</div>`) : '';
-  return made + sec('link', 'Live links', live.length, live.length ? list(live) : empty('No links yet. A helper sees only the chores you pick, with no account.')) +
+  const auto = sec('check', 'Helper ticks', '', note('A tick from a helper waits for one tap from you. Turn this on and a tick nobody answered in 24 hours counts as done.') + onOff('hl.auto', D.auto, 'Confirm ticks after 24 hours'));
+  return made + auto + sec('link', 'Live links', live.length, live.length ? list(live) : empty('No links yet. A helper sees only the chores you pick, with no account.')) +
     sec('plus', 'New link', '', field('hl-n', 'Name (like Cleaner)', input('hl-n', 'hl.label', F.label, 'Cleaner', ' maxlength="40"')) + `<div class="chips" role="radiogroup" aria-label="How long">${HELPER_DAYS.map(([n, t]) => chip('hl.days|' + n, t, F.days === n, 'radio')).join('')}</div>` +
       `<div class="input-wrap">${ic('search', 'icon--s lead')}<input class="input" id="hl-q" data-in="hl.q" value="${esc(F.q)}" placeholder="Find a chore" autocomplete="off" aria-label="Find a chore"></div>` +
       (shown.length ? list(shown.slice(0, 40).map((r) => checkRow('hl.tog|' + esc(r.id), F.ids.has(r.id), r.name, r.room))) : empty('No chore matches.')) + `<p class="note">${ic('info', 'icon--s')}${F.ids.size} picked. The link holds only a name and these chores.</p>${err(D.err)}<div class="btnrow">${btn('hl.create', 'Make the link', 'btn--primary', 'check')}</div>`);
@@ -71,6 +72,6 @@ export function prepare({ m, eng }) {
     season: async (arg, D) => { await m.load(); const proj = D.proj || { name: '', jobs: '', from: '', to: '', day: 6, who: m.people().slice(), touched: false };
       return { resting: await eng.season.resting(), seasonal: m.b.all.filter((r) => r.season), all: allRows(), hemi: D.hemi || 'north', ssq: '', ss: { id: '', from: '', to: '', fromDate: '', toDate: '' }, proj, pv: null, errS: '', errP: '' }; },
     weather: async (arg, D) => { await m.load(); return { w: await eng.weather.suggest(), place: await eng.weather.place(), lat: '', lng: '', all: allRows(), needs: m.b.all.filter((r) => r.weather), pick: '', wxq: '', need: 'dry', err: '' }; },
-    helpers: async () => { const [status, h] = await Promise.all([eng.services.status(), eng.helper.list()]); return { status: status.helper, live: h.live, now: eng.now(), all: allRows(), f: { label: '', days: 7, ids: new Set(), q: '' }, made: null, err: '' }; },
+    helpers: async () => { const [status, h, auto] = await Promise.all([eng.services.status(), eng.helper.list(), eng.helper.autoConfirm()]); return { auto, status: status.helper, live: h.live, now: eng.now(), all: allRows(), f: { label: '', days: 7, ids: new Set(), q: '' }, made: null, err: '' }; },
   };
 }

@@ -11,6 +11,9 @@ const TYPES = ['diet', 'schedule', 'chores', 'budget', 'grocery', 'todo'];
 const ready = async (p) => {
   await p.waitForSelector('#app-root[data-ready]', { timeout: 30000 });
   for (const t of TYPES) { await p.evaluate((x) => { const e = document.querySelector(`[data-type="${x}"]`); if (e) e.scrollIntoView({ block: 'center' }); }, t); await p.waitForFunction((x) => (((document.querySelector(`[data-type="${x}"]`) || {}).innerText) || '').length > 40, t, { timeout: 20000 }); }
+  // the first screen is drawn from the peeks; the journeys use the real widgets, so ask for every one now and let the shell redraw
+  await p.evaluate(async (apps) => { const r = window.__today && window.__today.registry; if (r && r.upgrade) await Promise.all(apps.map((a) => r.upgrade(a).catch(() => {}))); }, ['budget', 'chores', 'grocery', 'schedule', 'todo', 'notes', 'pledge', 'calendar', 'water']);
+  await wait(p, 900);
   await p.evaluate(() => { const c = document.querySelector('.content'); if (c) c.scrollTop = 0; window.scrollTo(0, 0); });
 };
 const hub = (p, fn, arg) => p.evaluate(`(async () => { const h = window.__hub, A = h.automations; ${fn} })()`);
@@ -26,7 +29,7 @@ const run = async (n, name, fn) => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  J${n}  ${name}${note ? '  (' + note + ')' : ''}`); await r.b.close(); return ok;
 };
 const saveWorkout = async (p) => { for (const i of [0, 1, 2]) await act(p, `t.tick|0|${i}`); await act(p, 't.save'); const b = await p.$('text=Save anyway'); if (b) { await b.click(); await wait(p, 500); } await settle(p); };
-const T = () => new Date().toISOString().slice(0, 10);
+const T = () => new Date(Date.UTC(2026, 11, 17, 17, 40)).toISOString().slice(0, 10); // the page's clock is faked to this instant (initArg below), so the host's real date must not be used
 
 const J = [
   ['workout logged: Training saves, Diet offers training-day protein, accepting raises it, calories stay (losing)', async (p) => {

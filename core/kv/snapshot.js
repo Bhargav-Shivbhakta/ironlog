@@ -22,6 +22,14 @@ export async function saveSnapshot({ kv, root, door, width, look, version, owner
 }
 export async function clearSnapshots(kv) { for (const k of await kv.keys(SNAP_PREFIX)) await kv.del(k); }
 
+// First-paint peeks (docs/briefs/peek-brief.txt) keep the last drawing of a widget on the device under a key with `.peek.` in it (kv: `sch.peek.v1`, `notes.peek.v1` ...; localStorage: `budget.peek.<uid>.<size>.<look>`).
+// They are one account's: signing out, or another account signing in on this device, deletes every one of them (the same moments as clearSnapshots). Private widgets (Notes while a locked note is open, Skin) never store body text.
+export const PEEK_MARK = '.peek.';
+export async function clearPeeks(kv, ls = null) {
+  if (kv) for (const k of await kv.keys()) if (k.includes(PEEK_MARK)) await kv.del(k);
+  if (ls) { const gone = []; try { for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.includes(PEEK_MARK)) gone.push(k); } gone.forEach((k) => ls.removeItem(k)); } catch { /* no storage */ } }
+}
+
 // debounced writer: call `touch()` whenever the screen changed; it saves once the page has been quiet for `wait` ms, and when the page is hidden
 // `maxWait`: a screen that never goes quiet (a widget that keeps updating) is still saved this long after the first change
 export function snapshotWriter({ save, wait = 1500, maxWait = 6000, win = globalThis, setT = setTimeout, clearT = clearTimeout }) {

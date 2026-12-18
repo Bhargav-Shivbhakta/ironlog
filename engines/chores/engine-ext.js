@@ -92,6 +92,9 @@ export function createExt(c) {
   // ---- helper links ----
   const helper = {
     async list() { const l = (await c.hh()).helpers || []; return { all: l, live: liveLinks(l, c.now()) }; },
+    // household setting `settings/chores.helperAutoConfirm` (off by default): the server's hourly sweep confirms a helper tick left pending for 24 h only when it is exactly true (functions/chores/helper.js)
+    async autoConfirm() { return (await c.hh()).helperAutoConfirm === true; },
+    async setAutoConfirm(on) { await setHH({ helperAutoConfirm: on === true }); return { ok: true, on: on === true }; },
     async create({ label, choreIds, days }) {
       await syncOn(); const r = await svc.helper.create({ label, choreIds, days }); if (r.error) return r;
       const cur = (await c.hh()).helpers || [], rec = newRecord({ id: r.link.id, label, choreIds, expiresAt: r.link.expiresAt || c.now() + days * 86400000 }); await setHH({ helpers: [...cur, rec] }); return { ok: true, record: rec, url: r.link.url };

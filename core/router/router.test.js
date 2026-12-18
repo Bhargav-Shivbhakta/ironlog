@@ -52,3 +52,7 @@ test('every Chores page is a route of the chores door, same names as the app', a
   const { ROUTES } = await import('./routes.js'), { PAGE_ROUTES } = await import('../../features/chores/pages.js');
   for (const [k, v] of Object.entries(PAGE_ROUTES)) assert.deepEqual(ROUTES[k], v, k);
 });
+test('every Grocery and To-Do page is a route of its door, same names as the app (register.js re-exports Grocery\'s)', async () => {
+  const { ROUTES } = await import('./routes.js'), g = await import('../../features/grocery/pages.js'), t = await import('../../features/todo/pages.js');
+  for (const P of [g.PAGE_ROUTES, t.PAGE_ROUTES]) for (const [k, v] of Object.entries(P)) assert.deepEqual(ROUTES[k], v, k);
+});

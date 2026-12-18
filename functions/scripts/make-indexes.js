@@ -3,6 +3,7 @@
 // Why these (every client query is ANDed with deleted == false by data/store/store.js `toQuery`, so a range filter needs a composite index):
 //   1. (deleted, updatedAt)   collection scope  every kind that syncs (data/sync/sync.js watches `updatedAt > mark`)
 //   2. (deleted, date)        collection scope  engines that read a date range: diary, checkins, workouts, cardio, water, choreLog, reminders, skinCheckins, skinDone
+//   2b. (deleted, completedOn) collection scope tasks: To-Do reads the tasks finished since a date (engines/todo/engine.js `completedOn >=`)
 //   3. (deleted, updatedAt)   collection GROUP  the purge (functions/data-rights/purge.js), one per kind it clears
 //   4. circles (state, closeAt)                 the reaper (functions/sharing/circles.js reap)
 // Single-field collection-group overrides for the purge of changes/inbox/jobs, and TTL policies on `expireAt`.
@@ -18,6 +19,7 @@ async function build() {
   const indexes = [];
   for (const k of synced) indexes.push(idx(k, [['deleted', 'ASCENDING'], ['updatedAt', 'ASCENDING']], 'COLLECTION'));
   for (const k of DATE_KINDS) indexes.push(idx(k, [['deleted', 'ASCENDING'], ['date', 'ASCENDING']], 'COLLECTION'));
+  indexes.push(idx('tasks', [['deleted', 'ASCENDING'], ['completedOn', 'ASCENDING']], 'COLLECTION'));
   const skip = new Set(RULES.map((r) => r.group)); const all = [...new Set([...catalog.lists.BODY, ...catalog.lists.DAY, ...catalog.lists.HOME, ...catalog.lists.FREE])].filter((k) => !skip.has(k)).sort();
   for (const k of all) indexes.push(idx(k, [['deleted', 'ASCENDING'], ['updatedAt', 'ASCENDING']], 'COLLECTION_GROUP'));
   indexes.push(idx('circles', [['state', 'ASCENDING'], ['closeAt', 'ASCENDING']], 'COLLECTION'));

@@ -34,6 +34,7 @@ export const MAP = {
   'adapters.ai.breakDown': ai('todo.breakDown'), 'adapters.ai.splitDump': ai('todo.splitDump'), 'adapters.ai.parseRepeat': ai('schedule.parseRepeat', (p) => ({ text: p.text, ...(p.today ? { today: p.today } : {}) }), (p) => (r) => repeatFor(p.shape === 'calendar' ? 'calendar' : 'todo', r)),   // Calendar passes shape:'calendar'
   // no server callable for these (the server has no status call; reminders are written as `reminders` records and sent by onReminderWrite)
   'adapters.status': null, 'adapters.emailin.address': null, 'push.status': null, 'push.schedule': null, 'push.cancel': null, 'grocery.status': null, 'offers.list': null,
+  'notifyMember': null,         // Pledge: a message to a supporter who is not me (contract in functions/README.md, round 5); the server builder adds it to SERVER_NAMES and removes this line
   // Files, voice, geocode, helper and clinician links (functions/adapters/files.js, voice.js, chores/helper.js, skin/share.js)
   'adapters.voice.transcribe': 'voiceTranscribe', 'adapters.storage.upload': 'storagePut', 'adapters.storage.get': 'storageGet', 'adapters.storage.remove': 'storageDrop', 'maps.geocode': 'mapsGeocode', 'adapters.maps.geocode': 'mapsGeocode',
   'helperLink.create': 'choreHelperCreate', 'helperLink.revoke': 'choreHelperRevoke', 'chore.proof.put': 'choreProofPut', 'chore.proof.drop': 'choreProofDrop', 'diet.status': 'dietStatus',

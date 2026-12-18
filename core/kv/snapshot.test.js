@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryKv } from '../../data/sync/kv.js';
-import { snapshotKey, saveSnapshot, clearSnapshots, snapshotWriter, scrub, SKELETON } from './snapshot.js';
+import { snapshotKey, saveSnapshot, clearSnapshots, clearPeeks, snapshotWriter, scrub, SKELETON } from './snapshot.js';
 import { frameHTML, PRIVATE_TYPES } from '../widgets/frame.js';
 
 const root = (html) => ({ innerHTML: html, querySelector: (s) => (s === '.shell' && /class="shell/.test(html) ? {} : null), cloneNode() { return { innerHTML: html, querySelectorAll: () => [] }; } });
@@ -48,4 +48,11 @@ test('the writer also saves a screen that never goes quiet, after maxWait', () =
   const timers = []; let saved = 0; const w = snapshotWriter({ save: async () => { saved++; }, win: {}, setT: (f, ms) => timers.push({ f, ms }) - 1, clearT: (i) => { if (timers[i]) timers[i].f = null; }, wait: 1500, maxWait: 6000 });
   for (let i = 0; i < 5; i++) w.touch(); const cap = timers.find((x) => x.ms === 6000); assert.ok(cap, 'a max-wait timer was set once'); assert.equal(timers.filter((x) => x.ms === 6000).length, 1);
   cap.f(); assert.equal(saved, 1);
+});
+test('clearPeeks removes every *.peek.* key (device store and localStorage) and nothing else', async () => {
+  const kv = memoryKv(); for (const k of ['sch.peek.v1', 'notes.peek.v1', 'cal.peek.v1', 'plg.peek.v1', 'today.layout.compact', 'snap.a']) await kv.set(k, 1);
+  const m = new Map([['budget.peek.u1.M.precision', '<p>x</p>'], ['grocery.peek.u1.S.precision', '<p>y</p>'], ['hub.owner', 'u1']]);
+  const ls = { get length() { return m.size; }, key: (i) => [...m.keys()][i], removeItem: (k) => m.delete(k) };
+  await clearPeeks(kv, ls); assert.deepEqual((await kv.keys('')).sort(), ['snap.a', 'today.layout.compact']); assert.deepEqual([...m.keys()], ['hub.owner']);
+  await clearPeeks(kv, null);
 });

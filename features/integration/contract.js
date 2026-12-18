@@ -6,7 +6,7 @@ export const PROVIDES = {
   training: { isTrainingDay: 1, isHeavyDay: 1, workouts: 1, minutes: 1, todayPlanName: 1, day: 1 },
   diet: { state: 0, people: 0, logMine: 3, logPartner: 0, askPartner: 0, undoMine: 0, saveCookedWeight: 2, totals: 1, energy: 1, targetsFor: 2, planNeeds: 2, plan: 1, planToList: 1, forBlock: 2, tick: 2 },
   water: { total: 1, goal: 1, add: 2, status: 1 },
-  grocery: { dietInventory: 0, listed: 0, addLines: 1, removeLines: 1, fromPlan: 1, addPlan: 1, pantry: 0, pantryNames: 1, products: 0, tagAllergens: 2, taggedProducts: 0, plannedCost: 0, trip: 0, lowStock: 0, addLow: 0, finishTrip: 0, line: 1, add: 1, remove: 1 },
+  grocery: { dietInventory: 0, listed: 0, addLines: 1, removeLines: 1, fromPlan: 1, addPlan: 1, pantry: 0, pantryNames: 1, products: 0, tagAllergens: 2, taggedProducts: 0, plannedCost: 0, trip: 0, lowStock: 0, addLow: 0, finishTrip: 0, line: 1, add: 1, remove: 1, stockIn: 1 },
   budget: { upNext: 1, bill: 1, pay: 1, unpay: 1, overdue: 0, billsDue: 1, addExpense: 1, removeExpense: 2, foodAllowance: 1, setFoodLimit: 1 },
   chores: { list: 0, due: 1, forBlock: 2, tick: 2, linkToBlock: 2, isDone: 2, agenda: 2, sourceItems: 1, upNext: 1, lowSupplies: 0 },
   calendar: { occasion: 1, upcoming: 1, range: 2 },
@@ -29,7 +29,7 @@ export const NEEDS = {
   skin: ['schedule.addBlock', 'schedule.removeBlock', 'reminders.schedule', 'reminders.cancel', 'grocery.line', 'grocery.add', 'grocery.remove', 'training.day'],
   pledge: ['schedule.blocks', 'schedule.freeSlots', 'schedule.addBlock', 'schedule.removeBlock', 'water.goal', 'diet.targetsFor', 'training.day', 'todo.add', 'todo.remove'],
   clock: ['pledge.focus', 'todo.focusMinutes', 'schedule.blocks'],
-  notes: ['todo.add', 'schedule.addBlock', 'schedule.removeBlock'],
+  notes: ['todo.add', 'schedule.addBlock', 'schedule.removeBlock', 'grocery.stockIn'],
 };
 export function missing(app, adapter) { return Object.keys(PROVIDES[app]).filter((m) => typeof adapter[m] !== 'function'); }
 export function extra(app, adapter) { return Object.keys(adapter).filter((m) => typeof adapter[m] === 'function' && !(m in PROVIDES[app]) && m[0] !== '_'); }

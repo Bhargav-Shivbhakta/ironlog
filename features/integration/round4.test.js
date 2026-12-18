@@ -23,7 +23,7 @@ test('Pledge ports: schedule, forfeit, goals and send are wired; Budget is hones
 test('Training ports: ai, connect and (with a file store) the Skin vault photos reach createModel', async () => {
   const h = await makeHousehold({ seed: false }), t = h.ports.training;
   assert.equal(t.photos, null, 'no file store, no photos: Training says the vault is not available'); assert.equal(await t.connect.status('strava'), null);
-  assert.equal(t.ai.enabled(), false); await h.kv.set('ai.on', true); t.ai.enabled(); await new Promise((ok) => setTimeout(ok, 10)); assert.equal(t.ai.enabled(), !!h.call);
+  assert.equal(t.ai.enabled(), false); await h.ai.set(true); t.ai.enabled(); await new Promise((ok) => setTimeout(ok, 10)); assert.equal(t.ai.enabled(), !!h.call);
   const g = await makeHousehold({ seed: false, hub: { storage: { put: async () => true, get: async () => new Uint8Array(), remove: async () => true, list: async () => [] } } });
   assert.deepEqual(Object.keys(g.ports.training.photos).sort(), ['add', 'image', 'list', 'remove', 'thumbnail']);
   h.stop(); g.stop();
