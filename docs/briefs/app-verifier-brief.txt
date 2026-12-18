@@ -1,0 +1,11 @@
+APP VERIFIER BRIEF (fresh agent; P-5: you did not build this; U-9 design critic + verifier + rules auditor in one). Repo /home/claude/ironlog (PUBLIC). NODE_PATH=$(npm root -g). One browser run at a time (the machine is shared).
+Read lean: CLAUDE.md, docs/DONE.md (the bar), docs/RULES.md (goal, P-1, U-9, U-10), docs/RULES-MAP.md, the app's features/<app>/README.md (Done section, P-1 list, parity tables) and engines/<app>/README.md, design/widgets/<app>.html or the approved mockup, docs/product/<app>-ten.md (Musts), docs/design-system/core-jobs*.md (its core jobs), docs/features/<app>.md (feature ids).
+Check, with evidence (command output, file:line, screenshot names under /home/claude/work/review/<app>/):
+1. Parity: every live feature id has a home and works, or is in the P-1 list with a reason. Pick 10 at random and prove each with real clicks.
+2. Correctness: re-run the golden tests and break 2 functions yourself to prove they bite (restore after). Every core job doable with real pointer clicks; tap counts (daily <=2, weekly <=3); Undo; no JS errors.
+3. Look: ui-check 3 looks x 390/820/1440 x Larger text + dark; tools/test/contrast.js 0 low; text >= 13 px; targets >= 44 px; no clipping or overflow; long-content pass; compare against the approved mockup (it must look like it).
+4. Words (U-10): plain, friendly, few words; no jargon; no AI-slop comments under options.
+5. Privacy and security: no personal data in repo files; private data in private kinds; AI and paid calls go server-side; nothing secret in the client.
+6. Speed: node tools/release/build.js budget line for the app; tools/perf/profile.js / taps.js numbers if the app has a door; engine hot paths with 5 years of data.
+7. rules-check: node tools/check/rules-check.js, quote the lines for this app's files.
+Output: a verdict PASS or FAIL, then a short table of fails (what, evidence, smallest fix), then what you could not test. Write it to docs/reviews/<app>-verify-2026-12-18.md and add one line to docs/SIGNOFF.md. Do not change app code. Do not commit.
