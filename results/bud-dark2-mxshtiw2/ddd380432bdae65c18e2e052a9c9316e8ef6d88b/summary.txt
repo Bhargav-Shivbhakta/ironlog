@@ -1,0 +1,4 @@
+request: bud-dark2-mxshtiw2 by builder
+PASS 40s #1 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:S&theme=dark' --widths 390,820,1440 --larger --no-toast
+PASS 40s #2 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:W&theme=dark' --widths 390,820,1440 --larger --no-toast
+PASS 41s #3 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:T&theme=dark' --widths 390,820,1440 --larger --no-toast
