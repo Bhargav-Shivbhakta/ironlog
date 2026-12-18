@@ -1,0 +1,38 @@
+{
+ "name": "calv-long-mxsg6k8s",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L&long=1' --widths 390,820,1440 --larger",
+   "minutes": 15
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W&long=1' --widths 390,820,1440 --larger",
+   "minutes": 15
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:T&long=1' --widths 390,820,1440 --larger",
+   "minutes": 15
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:S&long=1' --widths 390,820,1440 --larger",
+   "minutes": 15
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:M&long=1' --widths 390,820,1440 --larger",
+   "minutes": 15
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L&many=1' --widths 390,820,1440 --larger",
+   "minutes": 15
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L&empty=1' --widths 390,820,1440 --larger",
+   "minutes": 15
+  },
+  {
+   "run": "node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W&many=1' --widths 390,820,1440 --larger",
+   "minutes": 15
+  }
+ ]
+}

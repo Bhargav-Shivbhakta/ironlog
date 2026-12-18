@@ -5,7 +5,7 @@ import { SIZE_NAMES } from './layout.js';
 
 // Widgets whose body must never be kept on the device as a picture of the screen (the first-screen snapshot, core/kv/snapshot.js): locked notes, Skin's end-to-end data.
 // A widget can also say `private: true` when it registers. The frame marks it data-private.
-export const PRIVATE_TYPES = new Set(['notes', 'skin']);
+export const PRIVATE_TYPES = new Set(['notes', 'skin', 'budget', 'pledge', 'pledge-one']);   // money and pledges too (CEO 2026-12-18, review M4): no body in the saved screen
 export const escapeHTML = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function stateBody(o) {

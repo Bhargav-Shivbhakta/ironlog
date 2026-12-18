@@ -8,6 +8,7 @@ import { addDays } from '../time/civil.js';
 import { add, findFood, round, sum, toBasisQty, zero } from './nutrition.js';
 import { applyConsumption, consumptionFor, consumptionOfRecipes, isPot, mealNutrition, potPlateG, recipeNutrients, recipeServingN, recipesForMeal } from './recipes.js';
 import { statusOf } from './diary.js';
+import { planRows } from './plan-rows.js';
 
 const r36 = (ctx, a, b) => ctx.rand().toString(36).slice(a, b);
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -20,10 +21,8 @@ export function seedPlan(S, pid, date, ctx) {
   const k = pid + '|' + date; if (S.planSeeded[k]) return false;
   S.planSeeded[k] = true;
   const old = addDays(ctx.today, -14); Object.keys(S.planSeeded).forEach((x) => { if (x.split('|')[1] < old) delete S.planSeeded[x]; });
-  const names = {}; mine(S, pid, date).forEach((x) => { names[x.name] = 1; });
-  S.meals.filter((m) => m.profileId === pid && !names[m.name]).forEach((m, i) => {
-    const rs = recipesForMeal(S, m); if (!rs.length) return;
-    S.diary.push({ id: 'd-plan-' + ctx.now() + '-' + i + '-' + r36(ctx, 2, 6), date, profileId: pid, mealId: m.id, name: m.name, detail: rs.map((r) => r.name).join(' + '), icon: m.icon, servings: 1, recipeServings: 1, nutrition: mealNutrition(S, m), status: 'planned', note: '', consumption: consumptionOfRecipes(S, rs, pid), quick: true });
+  planRows(S, pid, date).forEach((p) => {
+    S.diary.push({ id: 'd-plan-' + ctx.now() + '-' + p.i + '-' + r36(ctx, 2, 6), date, profileId: pid, mealId: p.m.id, name: p.name, detail: p.detail, icon: p.icon, servings: 1, recipeServings: 1, nutrition: p.nutrition, status: 'planned', note: '', consumption: consumptionOfRecipes(S, p.rs, pid), quick: true });
   });
   return true;
 }
