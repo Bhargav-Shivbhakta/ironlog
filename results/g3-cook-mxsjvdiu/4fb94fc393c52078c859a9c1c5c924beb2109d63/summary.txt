@@ -1,0 +1,6 @@
+request: g3-cook-mxsjvdiu by builder
+PASS 297s #1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-s.json --page 'features/grocery/dev.html?widgets=cook:S&hour=12' --widths 390,820,1440
+PASS 297s #2 node tools/test/training-taps.js tools/test/jobs/grocery-cook-m.json --page 'features/grocery/dev.html?widgets=cook:M&hour=12' --widths 390,820,1440
+FAIL 599s #3 node tools/test/training-taps.js tools/test/jobs/grocery-cook-l.json --page 'features/grocery/dev.html?widgets=cook:L&hour=12' --widths 390,820,1440
+    FAIL precision 820 | weekly 2 taps | L: log only my plate (Start cooking, Log mine) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 2 taps | L: log only my plate (Start cooking, Log mine) | locator.waitFor: Timeout 2500ms exceeded.
