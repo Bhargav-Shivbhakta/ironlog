@@ -2,7 +2,6 @@
 import { ic, esc, btn, ibtn, seg } from './html.js';
 import { dur, DAYN } from './model.js';
 import { CFG } from '../../engines/clock/config.js';
-import { slotStatus } from '../../engines/clock/sounds.js';
 import { groups, totals } from '../../engines/clock/history.js';
 import { MODE_LABEL } from '../../engines/schedule/automations.js';
 import * as FL from '../../engines/clock/focuslog.js';
@@ -12,22 +11,20 @@ import * as TG from '../../engines/clock/together.js';
 const A = (n, a) => 'ck.' + n + (a != null ? '|' + a : '');
 const sw = (act, on, label) => `<label class="wl srow"><span class="t"><span class="ell">${label}</span></span><input type="checkbox" class="toggle" role="switch"${on ? ' checked' : ''} data-act="${act}" aria-label="${esc(label)}"></label>`;
 export function settings(v, D) {
-  const p = v.p, N = v.E.native(), au = D.auto || { rules: [], modes: {}, props: [], runs: [] }, st = slotStatus();
-  const push = p.push.on ? 'On. Reminders reach you when the app is closed.' : 'Off. Reminders ring while Home Hub is open.';
+  const p = v.p, N = v.E.native(), au = D.auto || { rules: [], modes: {}, props: [], runs: [] };
   return { t: 'Settings', sub: v.H.note, b:
-    `<p class="wsec">How ${v.H.plural.toLowerCase()} ring</p>${sw(A('set.push'), p.push.on, 'Notifications when the app is closed')}<p class="foot-note">${esc(D.pushMsg || push)}</p>` +
-    (N.available ? sw(A('set.native'), N.on, 'Use the phone\u2019s own alarm') + '<p class="foot-note">Rings through silent mode and Focus, with a countdown on the lock screen.</p>' : `<p class="foot-note">${ic('info', 'icon--s')} A phone alarm that rings through silent mode needs the Home Hub app for iPhone. Until then these are ${v.H.plural.toLowerCase()}: use your phone\u2019s alarm for anything important.</p>`) +
+    `<p class="wsec">How ${v.H.plural.toLowerCase()} ring</p>${sw(A('set.push'), p.push.on, 'Notifications when the app is closed')}${D.pushMsg ? `<p class="foot-note">${esc(D.pushMsg)}</p>` : ''}` +
+    (N.available ? sw(A('set.native'), N.on, 'Use the phone\u2019s own alarm') : '') +
     `<p class="wsec">Snooze</p>${seg('Snooze length', CFG.snooze.options.map((m) => [m, m + ' min']), p.snooze, A('set.snz'))}` +
     `<p class="wsec">Time</p>${sw(A('set.h24'), v.use24, '24-hour clock')}` +
     `<p class="wsec">Focus</p>${seg('Rounds', [2, 3, 4, 6].map((m) => [m, m + ' rounds']), v.prefsFocus.rounds, A('set.rounds'))}` +
     `<p class="wsec">Sound while you focus</p>${seg('Focus sound', [['', 'Off'], ['rain', 'Rain'], ['brown', 'Brown'], ['pink', 'Pink'], ['fan', 'Fan']], v.prefsFocus.ambient || '', A('set.amb'))}` +
-    `<p class="wsec">Automations</p><ul class="wlist">${au.rules.map((r) => `<li class="rowstack"><span class="t"><b>${esc(r.title)}</b><small>${esc(r.about)}</small>${seg(r.title, (r.modes || ['do', 'ask', 'off']).map((m) => [m, MODE_LABEL[m]]), au.modes[r.id], A('auto.mode', r.id), 'seg--block')}</span></li>`).join('')}</ul>` +
+    `<p class="wsec">Automations</p><ul class="wlist">${au.rules.map((r) => `<li class="rowstack"><span class="t"><span class="rh"><b class="ell">${esc(r.title)}</b>${ibtn(A('auto.info', r.id), 'info', 'About ' + r.title)}</span>${D.info === r.id ? `<small>${esc(r.about)}</small>` : ''}${seg(r.title, (r.modes || ['do', 'ask', 'off']).map((m) => [m, MODE_LABEL[m]]), au.modes[r.id], A('auto.mode', r.id), 'seg--block')}</span></li>`).join('')}</ul>` +
     (au.props.length ? `<p class="wsec">Waiting for you</p>${au.props.map((x) => `<div class="wl"><span class="t"><span class="ell">${esc(x.text)}</span></span>${btn(A('auto.yes', x.id), 'Yes', 'btn--primary')}${ibtn(A('auto.no', x.id), 'x', 'Not now')}</div>`).join('')}` : '') +
-    (au.runs.length ? `<p class="wsec">Recent</p>${au.runs.filter((r) => !r.undone).slice(0, 3).map((r) => `<div class="wl"><span class="t"><span class="ell">${esc(r.text)}</span></span>${btn(A('auto.undo', r.id), 'Undo', 'btn--plain')}</div>`).join('')}` : '') +
-    `<p class="wsec">Sounds</p><p class="foot-note">${esc(st.note || st.own + ' sounds made by the app, ' + st.licensed + ' licensed.')}</p>`,
+    (au.runs.length ? `<p class="wsec">Recent</p>${au.runs.filter((r) => !r.undone).slice(0, 3).map((r) => `<div class="wl"><span class="t"><span class="ell">${esc(r.text)}</span></span>${btn(A('auto.undo', r.id), 'Undo', 'btn--plain')}</div>`).join('')}` : ''),
     f: btn(A('sheet', 'clock'), 'Back', 'btn--neutral') + btn(A('sheet.close'), 'Done', 'btn--primary') };
 }
-export const more = (v) => ({ t: 'More', b: `<div class="rows">${[['sleep', 'bed', 'Sleep and wake', 'Wake from tomorrow\u2019s first block, bedtime reminder'], ['history', 'history', 'History', 'Alarms, timers and focus that happened'], ['insights', 'activity', 'Insights', 'Am I focusing more?'], ['goal', 'target', 'Focus goal', v.goal + ' min a day'], ['together', 'users', 'Focus together', 'With people in your household'], ['link', 'link', 'Focus on\u2026', 'A block of your day or a task']].map((r) => `<button type="button" class="wl rowbtn" data-act="${A('sheet', r[0])}"><span class="lead">${ic(r[1])}</span><span class="t"><span class="ell">${r[2]}</span><small class="ell">${r[3]}</small></span>${ic('chevron-right', 'icon--s chev')}</button>`).join('')}</div>`, f: btn(A('sheet', 'clock'), 'Back', 'btn--neutral') });
+export const more = (v) => ({ t: 'More', b: `<div class="rows">${[['sleep', 'bed', 'Sleep and wake'], ['history', 'history', 'History'], ['insights', 'activity', 'Insights'], ['goal', 'target', 'Focus goal', v.goal + ' min'], ['together', 'users', 'Focus together'], ['link', 'link', 'Focus on\u2026']].map((r) => `<button type="button" class="wl rowbtn" data-act="${A('sheet', r[0])}"><span class="lead">${ic(r[1])}</span><span class="t"><span class="ell">${r[2]}</span></span>${r[3] ? `<span class="v">${r[3]}</span>` : ''}${ic('chevron-right', 'icon--s chev')}</button>`).join('')}</div>`, f: btn(A('sheet', 'clock'), 'Back', 'btn--neutral') });
 export function sleep(v, D) {
   const s = D.sleep || {}, pl = s.plan, sl = SL.clampSleep(v.p.sleep), bt = pl && pl.wake ? SL.bedtimeFor(pl.wake, sl) : null, log = SL.recent(v.E.C.s.doc.sleepLog, v.E.C.today(), 7), avg = SL.average(v.E.C.s.doc.sleepLog, v.E.C.today(), 7);
   return { t: 'Sleep and wake', sub: pl && pl.wake ? 'Tomorrow: first block at ' + v.disp(pl.first.start) + ', wake at ' + v.disp(pl.wake) : 'Tomorrow has no first block yet', b:
@@ -51,8 +48,8 @@ export function goal(v) {
 export function history(v) {
   const g = groups(v.history, v.zone, v.use24), t = totals(v.history, FL.total(v.E.C.s.sessions)), icn = { alarm: 'bell', timer: 'timer', focus: 'target', snooze: 'clock', sleep: 'moon' };
   const tiles = `<div class="tiles3">${[['focusMin', 'focus min'], ['timers', 'timers'], ['alarms', v.H.plural.toLowerCase()]].map(([k, l]) => `<div><b>${t[k]}</b><span>${l}</span></div>`).join('')}</div>`;
-  const row = (h) => `<div class="wl"><span class="lead">${ic(icn[h.type] || 'history')}</span><span class="t"><span class="ell">${esc(h.title)}</span><small class="ell">${esc(h.meta)} \u00b7 ${esc(h.time)}</small></span>${ibtn(A('hist.del', h.at), 'x', 'Remove ' + h.title)}</div>`;
-  return { t: 'History', sub: v.history.length + ' things', b: tiles + (g.length ? g.map((d) => `<p class="wsec">${esc(d.day)}</p><div class="rows">${d.items.map(row).join('')}</div>`).join('') : `<p class="empty-line">${ic('history')}Nothing yet. Alarms, timers and focus show here.</p>`),
+  const row = (h) => `<div class="wl"><span class="lead">${ic(icn[h.type] || 'history')}</span><span class="t"><span class="ell">${esc(h.title)}</span><small class="ell">${esc(h.meta ? h.meta + ' \u00b7 ' + h.time : h.time)}</small></span>${ibtn(A('hist.del', h.at), 'x', 'Remove ' + h.title)}</div>`;
+  return { t: 'History', sub: v.history.length + (v.history.length === 1 ? ' thing' : ' things'), b: tiles + (g.length ? g.map((d) => `<p class="wsec">${esc(d.day)}</p><div class="rows">${d.items.map(row).join('')}</div>`).join('') : `<p class="empty-line">${ic('history')}Nothing yet. ${v.H.plural}, timers and focus show here.</p>`),
     f: btn(A('sheet', 'more'), 'Back', 'btn--neutral') + (v.history.length ? btn(A('hist.clear'), 'Clear', 'btn--neutral btn--del', 'trash-2') : '') };
 }
 export function insights(v, D) {

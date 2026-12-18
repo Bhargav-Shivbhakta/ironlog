@@ -73,7 +73,7 @@ export function addMore(E, C) {
   E.setSleep = async (patch) => { const was = C.prefs().sleep || {}; await C.setPrefs({ sleep: { ...was, ...patch } }); await E.arm(); return C.res('Sleep saved', async () => { await C.setPrefs({ sleep: was }); await E.arm(); }); };
   E.wakeAlarm = async (date = addDays(today(), 1)) => {               // one alarm for the day after, from its first block (the "Ask me" proposal's Yes)
     const p = await E.sleepPlan(date); if (!p || !p.wake) return { error: 'none', message: 'Tomorrow has no first block yet. Add one in Schedule or pick a time.' };
-    const old = s.alarms.find((a) => a.link === 'wake:' + date); if (old) return C.res('Wake alarm is already set for ' + old.time, null);
+    const old = s.alarms.find((a) => a.link === 'wake:' + date); if (old) return C.res('Wake reminder is already set for ' + old.time, null);
     return E.saveAlarm({ time: p.wake, label: 'Wake up', days: [], sound: 'dawn', link: 'wake:' + date, ramp: true });
   };
   E.logNight = async (date, o) => { const n = SL.night(date, o); if (!n) return { error: 'hours', message: 'Sleep of 1 to 16 hours, please.' }; const was = s.doc.sleepLog; await C.saveDoc({ sleepLog: SL.mergeNight(was, n) }); await C.log('sleep', date, n.hours + ' h'); return C.res(n.hours + ' h saved', async () => C.saveDoc({ sleepLog: was })); };
@@ -98,10 +98,10 @@ export function addMore(E, C) {
   E.native = () => ({ available: !!(ext.native && ext.native.available), on: !!C.prefs().native.on, mode: C.prefs().native.mode });
   E.useNative = async (on, mode) => {
     if (on && !(ext.native && ext.native.available)) return { error: 'nonative', message: 'The Home Hub app for iPhone is not installed on this device. Reminders keep working through notifications.' };
-    if (on) { const ok = await ext.native.requestPermission(); if (!ok) return { error: 'denied', message: 'Alarms are not allowed. Turn them on for Home Hub in iPhone Settings.' }; }
-    await C.setPrefs({ native: { on: !!on, mode: mode || C.prefs().native.mode } }); await E.arm(); return C.res(on ? 'Alarms use your phone' : 'Back to reminders', null);
+    if (on) { const ok = await ext.native.requestPermission(); if (!ok) return { error: 'denied', message: 'Reminders are not allowed. Turn them on for Home Hub in iPhone Settings.' }; }
+    await C.setPrefs({ native: { on: !!on, mode: mode || C.prefs().native.mode } }); await E.arm(); return C.res(on ? 'Reminders use your phone' : 'Back to reminders', null);
   };
-  E.honest = () => (E.native().on ? { noun: 'Alarm', plural: 'Alarms', note: 'Rings through silent mode and Focus on this phone.' } : { noun: 'Reminder', plural: 'Reminders', note: 'Rings while Home Hub is open, otherwise as a notification. For anything important, also use your phone\u2019s own alarm.' });
+  E.honest = () => (E.native().on ? { noun: 'Alarm', plural: 'Alarms', note: 'Rings through silent mode and Focus.' } : { noun: 'Reminder', plural: 'Reminders', note: 'Rings while Home Hub is open or as a notification.' });
   // ---- together (the room itself lives in Home Hub rooms; Clock only sends its own state)
   E.together = async (action, arg) => {
     const R = ext.rooms; if (!R) return { error: 'none', message: 'Focus together needs a household. Join or create one first.' };

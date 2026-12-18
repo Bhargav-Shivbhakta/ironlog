@@ -3,8 +3,8 @@
 Widget S / M / L / Wide / Tall and the sheets, from the approved mockup `design/widgets/clock.html` (CSS lifted into `clock.css`, markup in `views.js` / `sheets.js`), wired to `engines/clock`. Register only through `register.js`; `features/today/catalog.js` is not touched.
 
 ## Run it
-- Dev page: `features/clock/dev.html?widgets=clock:L` (S, M, L, W, T; `clock:S,clock:M` for several). Options: `look=`, `text=large`, `time=HH:MM` (default 07:40, fixed), `long=1` (30% longer words, very long labels), `big=1` (99:59:59 timer, goal 999), `empty=1`, `running=0`, `ring=1&speed=60` (a reminder rings in about 2 simulated minutes).
-- Tests: `node --test "engines/clock/test/*.test.js"`; UI: `node tools/test/ui-check.js "features/clock/dev.html?widgets=clock:L" --widths 390,820,1440 --larger [--jobs tools/test/jobs/clock-l.json]`.
+- Dev page: `features/clock/dev.html?widgets=clock:L` (S, M, L, W, T; `clock:S,clock:M` for several). Options: `running=1|0` (a timer already running; default 1 for W and T pages, 0 for S, M and L, so every jobs file passes on its own page with no extra option), `look=`, `text=large`, `time=HH:MM` (default 07:40, fixed), `long=1` (30% longer words, very long labels), `big=1` (99:59:59 timer, goal 999), `empty=1`, `running=0`, `ring=1&speed=60` (a reminder rings in about 2 simulated minutes).
+- Tests: `node --test "engines/clock/test/*.test.js"`; UI: `node tools/test/ui-check.js "features/clock/dev.html?widgets=clock:L" --widths 390,820,1440 --larger [--jobs tools/test/jobs/clock-l.json]`. Wide and Tall draw as L on a phone, so run `clock-wide.json` and `clock-tall.json` at `--widths 820,1440` only; their "0 taps" meters are laptop and tablet jobs.
 
 ## Provides to other apps
 - `registerClock({registry, bus, today, hhmm, kv, engine?, auto?, deps?, look?, openApp?, audio?})` returns `{onOpen, widget, engine, auto}`.
@@ -15,7 +15,7 @@ Widget S / M / L / Wide / Tall and the sheets, from the approved mockup `design/
 
 ## Control-by-control parity with the mockup
 Every action name of the mockup exists as `ck.<name>` (checked by script: 36 of 36): `al.tog/new/edit/time/label/day/preset/tone/play/save/del`, `tm.quick/new/sug/min/start/go/pause/resume/del`, `fo.preset/start/pause/resume/add1/skip/end`, `sw.start/stop/lap/reset`, `tab`, `sheet`, `sheet.close`, `ring.stop/snooze/more`, `openapp` (the frame's own `open|clock`). Undo is the toast's. Sizes: S (focus, else running timer, else time + next reminder + "Focus 25"), M (focus row, timers, 2 next reminders, Timer / Focus), L (header with next-reminder pill, 4 tabs, opens on the running thing), Wide and Tall (hero time, next reminder, World, Focus today, panel). Sheets: Clock, World time, Alarm, Timer, Ringing (all five of the mockup).
-Differences from the mockup, on purpose: the word "Alarm" is "Reminder" until the phone app's alarm is on (clock-ten: clear honest name); the alarm sheet gains Snooze length and "Skip the next one"; the world sheet can add and remove cities (the mockup said "in the Clock app"); the Focus tab gains "Focus on a block or task".
+Settings and More show names and modes only; an automation's explanation is behind its info button. Differences from the mockup, on purpose: the word "Alarm" is "Reminder" until the phone app's alarm is on (clock-ten: clear honest name); the alarm sheet gains Snooze length and "Skip the next one"; the world sheet can add and remove cities (the mockup said "in the Clock app"); the Focus tab gains "Focus on a block or task".
 Parity against the live feature ids (`docs/features/clock.md`): CLK-004/005 tabs and More: the L tabs and the Clock sheet's More; CLK-007 notifications: Settings; CLK-010/011 time and 12/24 h: widget and Settings; CLK-012..014 next alarm, timer, focus on the widgets; CLK-015/081..084 world list, search, map with pins and day and night, remove: World time and World map sheets; CLK-016 status strip: the sheet's subtitle; CLK-020..027 alarms, presets, four tones (plus a fifth), switch, ring overlay with loop, audio unlock on first tap, rings with Today closed (push, native); CLK-040..042 timers; CLK-060..066 focus (rounds, presets, pause, skip, goal, record, survives reload because end times are stored, break notification); CLK-100/101 stopwatch; CLK-110..113 history with totals, delete one, clear; CLK-120/121 Schedule and Insights links. Not carried: CLK-001..003, 008 (sign-in, who's-this, Hub nav bar, theme: the shell and Identity own these now).
 
 ## Honest naming and the two paths
@@ -23,7 +23,8 @@ Until the phone app's alarm is on, every word says "reminder". Settings has one 
 
 ## Not done (and why)
 - **Nothing was tried on a real phone or in a real browser with push.** The alarm ringing with the app closed needs the server's `reminders` sender and `registerPush` live (not in this build) and the native app built in Xcode (written, not compiled).
-- Sounds: five tones and four ambient sounds are made by code; the licensed-sound slot is built and empty (needs a commissioned or licensed set and its contract).
+- Sounds: five tones and four ambient sounds are made by code; the licensed-sound slot is built and empty (needs a commissioned or licensed set and its contract). Settings shows no Sounds section until licensed audio exists.
+- Daylight M is 190 px tall (set by the kit) and fits two of: a running timer, a reminder row, the Timer / Focus buttons. Reminder rows hide first and the buttons last, so with a timer running Daylight M shows the timer and the buttons but no reminder row (Precision and Almanac show one).
 - Focus together: the sheet and the engine side work against `deps.rooms`; no room transport exists yet, so there is no join-by-code screen.
 - Lock-screen countdown, wake missions, smart wake window, app blocking, Watch, HealthKit sleep: native only, not started.
 - Automations that need other apps' events (`cook.step`, `trip.changed`, `day.offChanged`) are built and tested with plain inputs; those events do not exist yet.
@@ -36,7 +37,7 @@ Copy of `docs/DONE.md` plus Clock's own items. [x] = shown with evidence now; [ 
 
 ### 1. Nothing lost
 - [x] Every live feature id has a home or is dropped by the new shell (list above; `engines/clock/README.md` P-1). Not yet checked by a second person: [ ] CEO sign-off on the dropped CLK-001..003, 008.
-- [x] Golden tests against the live code, 3 zones, 6,111 cases; `node engines/clock/test/break-proof.mjs` shows 3 deliberate breaks caught and restored.
+- [x] Golden tests against the live code, 3 zones, 6,111 cases; `node tools/mutation/clock-break-proof.mjs` shows 3 deliberate breaks caught and restored.
 - [x] Parity with the approved mockup: 36 of 36 actions, 5 of 5 sheets, 5 of 5 sizes (above).
 
 ### 2. Does the whole job
