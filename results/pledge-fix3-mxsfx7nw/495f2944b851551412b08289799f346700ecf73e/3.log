@@ -1,0 +1,18 @@
+$ node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:W' --widths 820,1440 --larger --jobs tools/test/jobs/pledge-wide.json --no-toast
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) jobs:PASS(10) js:PASS
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) jobs:PASS(10) js:PASS
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) jobs:PASS(10) js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) jobs:PASS(10) js:PASS
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) jobs:PASS(10) js:PASS
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) jobs:PASS(10) js:PASS
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) jobs:PASS(10) js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) jobs:PASS(10) js:PASS
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) jobs:PASS(10) js:PASS
+  warn overlap: clipped Pledge widget, wide 788>788
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) jobs:PASS(10) js:PASS
+  warn overlap: clipped Pledge widget, wide 788>788
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) jobs:PASS(10) js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) jobs:PASS(10) js:PASS
+RESULT: PASS (2 warnings)
+
+

@@ -1,0 +1,8 @@
+$ node tools/test/ui-check.js 'features/pledge/app.html?theme=dark' --looks precision --widths 390,1440 --jobs tools/test/jobs/pledge-app.json --no-toast
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/9) js:PASS
+  FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/9) js:PASS
+  FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+RESULT: FAIL (2 failing checks, 0 warnings)
+
+

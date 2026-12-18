@@ -1,0 +1,31 @@
+request: pledge-fix3-mxsfx7nw by builder
+PASS 41s #1 firestore + storage rules (emulator)
+FAIL 442s #2 node tools/test/ui-check.js features/pledge/app.html --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-app.json --no-toast
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+PASS 263s #3 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:W' --widths 820,1440 --larger --jobs tools/test/jobs/pledge-wide.json --no-toast
+PASS 295s #4 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L' --widths 390,1440 --jobs tools/test/jobs/pledge-setup.json --no-toast
+FAIL 49s #5 node tools/test/ui-check.js 'features/pledge/app.html?theme=dark' --looks precision --widths 390,1440 --jobs tools/test/jobs/pledge-app.json --no-toast
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+    FAIL jobs: App: Recap tab opens the weekly recap: Timeout 3000ms exceeded. - element is not visible
+FAIL 0s #6 node --test engines/pledge/test/ features/pledge/
+    not ok 1 - engines/pledge/test
+    error: 'test failed'
+    not ok 2 - features/pledge
+    error: 'test failed'
