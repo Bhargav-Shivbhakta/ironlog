@@ -1,0 +1,27 @@
+request: cal-sm-mxsdy44b by builder
+PASS 39s #1 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:S' --widths 390,820,1440 --larger
+FAIL 39s #2 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:S&long=1' --widths 390,820,1440 --larger
+    FAIL overlap: clipped Team call Rearrangement of t 172>143
+    FAIL overlap: clipped Team call Rearrangement of t 182>143
+    FAIL overlap: clipped Team call Rearrangement of t 172>158
+    FAIL overlap: clipped Team call Rearrangement of t 182>158
+    FAIL overlap: clipped Team call Rearrangement of t 195>195
+    FAIL overlap: clipped Team call Rearrangement of t 195>195
+    FAIL overlap: clipped Team call Rearrangement of t 139>139
+    FAIL overlap: clipped Team call Rearrangement of t 139>139
+    FAIL overlap: clipped Team call Rearrangement of t 154>154
+    FAIL overlap: clipped Team call Rearrangement of t 154>154
+    FAIL overlap: clipped Team call Rearrangement of t 191>191
+    FAIL overlap: clipped Team call Rearrangement of t 191>191
+    FAIL overlap: clipped Team call Rearrangement of t 172>141
+    FAIL overlap: clipped Team call Rearrangement of t 182>141
+    FAIL overlap: clipped Team call Rearrangement of t 172>156
+    FAIL overlap: clipped Team call Rearrangement of t 182>156
+    FAIL overlap: clipped Team call Rearrangement of t 193>193
+    FAIL overlap: clipped Team call Rearrangement of t 193>193
+PASS 39s #3 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:S&empty=1' --widths 390,820,1440 --larger
+PASS 39s #4 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:M' --widths 390,820,1440 --larger
+PASS 39s #5 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:M&long=1' --widths 390,820,1440 --larger
+PASS 39s #6 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:M&empty=1' --widths 390,820,1440 --larger
+PASS 127s #7 node tools/test/training-taps.js tools/test/jobs/calendar-s.json --page 'features/calendar/dev.html?widgets=calendar:S' --widths 390
+PASS 253s #8 node tools/test/training-taps.js tools/test/jobs/calendar-m.json --page 'features/calendar/dev.html?widgets=calendar:M' --widths 390

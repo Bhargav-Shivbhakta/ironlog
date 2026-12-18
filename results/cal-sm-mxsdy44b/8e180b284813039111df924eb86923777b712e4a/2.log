@@ -1,0 +1,55 @@
+$ node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:S&long=1' --widths 390,820,1440 --larger
+precision 390 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 172>143
+precision 390 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 182>143
+precision 820 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 172>158
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>158
+precision 820 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 182>158
+  warn overlap: clipped Next · 15:00Team call Rearra 158>158
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>158
+precision 1440 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 195>195
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>195
+precision 1440 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 195>195
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>195
+almanac 390 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 139>139
+almanac 390 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 139>139
+almanac 820 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 154>154
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>154
+almanac 820 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 154>154
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>154
+almanac 1440 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 191>191
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>191
+almanac 1440 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 191>191
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>191
+daylight 390 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 172>141
+daylight 390 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 182>141
+daylight 820 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 172>156
+  warn overlap: clipped Next · 15:00Team call Rearra 156>156
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>156
+daylight 820 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 182>156
+  warn overlap: clipped Next · 15:00Team call Rearra 156>156
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>156
+daylight 1440 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 193>193
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 489>193
+daylight 1440 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  FAIL overlap: clipped Team call Rearrangement of t 193>193
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 518>193
+RESULT: FAIL (18 failing checks, 12 warnings)
+
+
