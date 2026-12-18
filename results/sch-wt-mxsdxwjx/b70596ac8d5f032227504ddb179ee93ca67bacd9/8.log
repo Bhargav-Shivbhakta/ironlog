@@ -1,0 +1,40 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T&empty=1' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeekInternet bi 328>328
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeekInternet bi 328>328
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeek0 of 0 done 364>358
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeek0 of 0 done 364>358
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeek0 of 0 done 437>431
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeek0 of 0 done 437>431
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeekInternet bi 324>324
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeekInternet bi 324>324
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeek0 of 0 done 360>354
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeek0 of 0 done 360>354
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeek0 of 0 done 433>427
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeek0 of 0 done 433>427
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeekInternet bi 326>326
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeekInternet bi 326>326
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeek0 of 0 done 362>356
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeek0 of 0 done 362>356
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeek0 of 0 done 435>429
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped TodayTomorrowWeek0 of 0 done 435>429
+RESULT: PASS (18 warnings)
+
+

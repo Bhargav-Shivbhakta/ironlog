@@ -1,0 +1,11 @@
+request: sch-wt-mxsdxwjx by builder
+PASS 46s #1 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W' --widths 390,820,1440 --larger
+PASS 46s #2 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W&long=1' --widths 390,820,1440 --larger
+PASS 48s #3 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W&big=1' --widths 390,820,1440 --larger
+PASS 44s #4 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W&empty=1' --widths 390,820,1440 --larger
+PASS 57s #5 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T' --widths 390,820,1440 --larger
+PASS 58s #6 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T&long=1' --widths 390,820,1440 --larger
+PASS 59s #7 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T&big=1' --widths 390,820,1440 --larger
+PASS 42s #8 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T&empty=1' --widths 390,820,1440 --larger
+PASS 230s #9 node tools/test/training-taps.js tools/test/jobs/schedule-wide.json --page 'features/schedule/dev.html?widgets=schedule:W' --widths 1440
+PASS 165s #10 node tools/test/training-taps.js tools/test/jobs/schedule-tall.json --page 'features/schedule/dev.html?widgets=schedule:T' --widths 1440

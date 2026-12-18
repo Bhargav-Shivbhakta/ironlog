@@ -1,0 +1,58 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T&big=1' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(16) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  338>328
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(16) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  338>328
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, tall 386>386
+  warn overlap: clipped Study session missedMove to  364>358
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, tall 386>386
+  warn overlap: clipped Study session missedMove to  364>358
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(49) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, tall 459>459
+  warn overlap: clipped Study session missedMove to  437>431
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(49) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, tall 459>459
+  warn overlap: clipped Study session missedMove to  437>431
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  334>324
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedMove to  334>324
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(45) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, tall 386>386
+  warn overlap: clipped Study session missedMove to  360>354
+almanac 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(45) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, tall 386>386
+  warn overlap: clipped Study session missedMove to  360>354
+almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(51) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, tall 459>459
+  warn overlap: clipped Study session missedMove to  433>427
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(51) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, tall 459>459
+  warn overlap: clipped Study session missedMove to  433>427
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(13) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 358>358
+  warn overlap: clipped Study session missedMove to  336>326
+daylight 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(14) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 358>358
+  warn overlap: clipped Study session missedMove to  336>326
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(39) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, tall 388>388
+  warn overlap: clipped Study session missedMove to  362>356
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(39) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, tall 388>388
+  warn overlap: clipped Study session missedMove to  362>356
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(45) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, tall 461>461
+  warn overlap: clipped Study session missedMove to  435>429
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, tall 461>461
+  warn overlap: clipped Study session missedMove to  435>429
+RESULT: PASS (18 warnings)
+
+
