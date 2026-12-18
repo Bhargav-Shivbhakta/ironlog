@@ -1,0 +1,6 @@
+$ node tools/test/training-taps.js tools/test/jobs/notes-s.json --page "features/notes/dev.html?widgets=notes:S" --widths 390,1440; true
+FAIL precision 390 | daily  1 tap  | S: tick the first item | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | daily  1 tap  | S: tick the first item | locator.waitFor: Timeout 2500ms exceeded.
+notes-s.json: 6 job runs, 4 passed, 2 failed; 3 jobs (3 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
