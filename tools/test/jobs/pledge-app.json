@@ -86,12 +86,18 @@
   ]
  },
  {
-  "name": "App: Recap tab opens the weekly recap",
-  "taps": 2,
+  "name": "App: Recap tab shows the recap and Why? opens the full recap",
+  "taps": 3,
   "daily": false,
   "steps": [
    {
     "click": "[data-app-tab=\"recap\"]:visible"
+   },
+   {
+    "expect": "Your week"
+   },
+   {
+    "click": "[data-app-why]"
    },
    {
     "click": ".pc-main [data-act=\"p.sheet|recap\"]"
