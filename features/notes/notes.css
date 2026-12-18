@@ -75,7 +75,7 @@
 .nt-del .icon{width:20px;height:20px}
 .nt-it.swiping .nt-del{visibility:visible}
 .nt-row{position:relative;z-index:1;display:flex;align-items:center;gap:2px;min-height:52px;padding:0 12px 0 0;background:var(--color-surface);touch-action:pan-y;transition:transform .22s cubic-bezier(.2,.9,.3,1)}
-[data-look="daylight"] .nt-row,[data-look="daylight"] .nt-bar{background:#fff}
+[data-look="daylight"] .nt-row,[data-look="daylight"] .nt-bar{background:var(--color-surface)}
 .nt-it.sub .nt-row{padding-inline-start:34px}
 .nt-grip{appearance:none;border:0;background:none;width:44px;height:44px;display:grid;place-items:center;color:var(--color-ink-2);cursor:grab;touch-action:none;flex:none;border-radius:10px;padding:0}
 .nt-grip .icon{width:18px;height:18px}

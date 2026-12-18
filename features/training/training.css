@@ -183,6 +183,6 @@
 [data-app="training"] .fh{font-weight:500;color:var(--color-ink-2)}
 .widget .is-press,.sheet .is-press{filter:brightness(.92);transform:scale(.98)}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2,8px)}
-.cmp .exfig{margin:0}.cmp img{width:100%;height:auto;border-radius:12px;display:block;background:var(--surface-2,#eee);min-height:120px}
+.cmp .exfig{margin:0}.cmp img{width:100%;height:auto;border-radius:12px;display:block;background:var(--color-fill);min-height:120px}
 .cmp figcaption{font-size:var(--type-footnote-size,13px);overflow-wrap:anywhere}
 .sr-only:focus-visible+*{outline:2px solid currentColor}

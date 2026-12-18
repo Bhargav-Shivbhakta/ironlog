@@ -22,6 +22,7 @@ export function viewOf(E, ui) {
   return { E, now, zone, p, H, use24, disp, alarms, byTime: AL.byTime(alarms), next, timers, run, f, focusOn, meter, cities, sw, z, clock: disp(hhmm(z.hour, z.minute)),
     dateS: DAYN[z.weekday] + ' ' + +z.date.slice(8) + ' ' + MON[+z.date.slice(5, 7) - 1], dateL: DAYL[z.weekday] + ' ' + +z.date.slice(8) + ' ' + MONL[+z.date.slice(5, 7) - 1],
     autoTab, tabOf: (key) => (ui.tab && ui.tab[key]) || autoTab(), when,
+    nextShort: next ? (({ today: 'Today', tomorrow: 'Tmrw' })[when(next)] || when(next)) + ' ' + disp(next.alarm.time) : 'None on',
     nextText: next ? H.noun + ' ' + when(next) + ' ' + disp(next.alarm.time) : 'No ' + H.plural.toLowerCase() + ' on',
     tLeft: (t) => TM.left(t, now), tProg: (t) => TM.progress(t, now) * 100, tEnds: (t) => disp(hhmm(toZone(TM.endsAt(t, now), zone).hour, toZone(TM.endsAt(t, now), zone).minute)),
     fLeft: FC.leftSec(f, now), fProg: FC.progress(f, now) * 100, swMs: SW.elapsed(sw, now), swFmt: (ms) => SW.fmt(ms, 1), splits: SW.splits(sw.laps),
