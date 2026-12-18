@@ -741,7 +741,7 @@ Messages older than 30 days are purged. Push for new messages goes through the r
 ### 3.5 Security rules and tests (T-108)
 
 Full text: **[`tools/data/firestore.rules`](../tools/data/firestore.rules)** (draft, not deployed). Tests:
-**[`tools/data/rules.test.js`](../tools/data/rules.test.js)**. The K-1 change is written into
+**[`tools/data/rules.emulator.js`](../tools/data/rules.emulator.js)**. The K-1 change is written into
 [SECURITY.md §4.3](SECURITY.md) and the same text is in [RULES.md](RULES.md) K-1 (amended 2026-12-13).
 
 | Area | Read | Create | Update | Delete |
@@ -836,7 +836,7 @@ How it works:
   Random-id records never hit this case: a resend of a random-id create is not possible, because the id is
   generated once and stored with the pending action.
 
-**Emulator tests** (`tools/data/rules.test.js`, 27 tests):
+**Emulator tests** (`tools/data/rules.emulator.js`, 27 tests):
 
 | Test | Checks |
 |---|---|
@@ -1000,7 +1000,7 @@ it directly. Backups still come first, and the old data stays available **read-o
 | 3 | **Measure** | `node tools/data/audit-export.js export.json` | Sizes recorded **privately**; confirms or corrects 2.2 |
 | 4 | **Before counts** | Converter in "count" mode prints the checks in 4.3 | Count report A |
 | 5 | **Accounts and household** | Bhargav keeps his login (uid unchanged). The owner creates Anusha's login in the console (sign-up stays off); `onUserCreated` makes her user doc. The admin script (same code as `createHousehold` / `joinHousehold`, 3.2.1) creates `households/{hid}`, `members/{uidB}`, `members/{uidA}`, `people/{personId}` for the Chores member, sets `users/{uid}` (`displayName, color, householdId`), and writes a **share doc at `edit` for every shareable kind** for both people (the owner's default, 3.4) | Both can sign in; each sees the other's data |
-| 6 | **Rules tests** | `tools/data/rules.test.js` (27 tests) passes in the emulator; security lead signs | Signed in SIGNOFF.md |
+| 6 | **Rules tests** | `tools/data/rules.emulator.js` (27 tests) passes in the emulator; security lead signs | Signed in SIGNOFF.md |
 | 7 | **Dry run** | Converter reads the JSON and writes into the **emulator** (or a throwaway project), never production | Count report B equals A, with expected differences explained; the new app pointed at the emulator shows the owner's data (owner spot-checks 10 items per app) |
 | 8 | **Owner review** | Owner reads the reports and the list in 4.4 and approves | Signed in SIGNOFF.md |
 | 9 | **Switch the rules** | Publish `tools/data/firestore.rules` **in place of** today's rule (a full replacement, not an added block; see below) | Rules Playground: old paths read OK, write denied |
@@ -1129,7 +1129,7 @@ only by an amount explained in the run log. The report shows **counts and pass/f
 |---|---|
 | `tools/data/audit-export.js` | Reads an export JSON; prints document sizes, % of 1 MiB, items inside, totals per store (steps 3–4; works on new-model exports too) |
 | `tools/data/firestore.rules` | Draft rules for the new model (3.5) |
-| `tools/data/rules.test.js` | 27 emulator tests for those rules; run command at the top of the file. **Not yet run** (see 3.5) |
+| `tools/data/rules.emulator.js` | 27 emulator tests for those rules; run command at the top of the file. **Not yet run** (see 3.5) |
 
 ---
 
@@ -1238,7 +1238,7 @@ needs extra care (weight, body, period, birth year, progress photos: opt-in by n
 | `proposals` | `users/{uid}/proposals/{id}` | Automations | never | N | G p | R1 | T |
 | `automationRuns` | `users/{uid}/automationRuns/{id}` | Automations | never | N | G p | R1 | P |
 | `reminders` | `users/{uid}/reminders/{id}` | Hub (planned) | never | N | G | R5 | T |
-| `pushSubscriptions` | `users/{uid}/pushSubscriptions/{id}` | Core: notifications | never | N | G p | R5 | D |
+| `pushSubscriptions` | `users/{uid}/pushSubscriptions/{id}` | Core: notifications | never | X | G f p | R5 | D |
 | `changes` | `users/{uid}/changes/{id}` | Core: sharing | never | X | G c g h p | R3 | inherits |
 | `inbox` | `users/{uid}/inbox/{id}` | Core: sharing | never | X | G g h p | R3 | inherits |
 | `shares` | `users/{uid}/shares/{id}` | Core: sharing | never | X | G f g p | R7 | — |

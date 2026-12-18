@@ -56,6 +56,7 @@ export function createActions(X) {
     'set.snz': (m) => X.change(() => E.setPrefs({ snooze: +m }), { quiet: true }), 'set.h24': (v, el) => X.change(() => E.setPrefs({ hour24: !!el.checked }), { quiet: true }),
     'set.amb': (id) => X.change(() => E.setPrefs({ focus: { ...C.prefs().focus, ambient: id } }), { quiet: true }),
     'set.rounds': (n) => X.change(() => E.setPrefs({ focus: { ...C.prefs().focus, rounds: +n } }), { quiet: true }),
+    'auto.info': (id) => { D.info = D.info === id ? null : id; X.redraw(); },
     'auto.mode': async (a) => { const auto = await X.getAuto(), [id, m] = nm(a); await auto.setMode(id, m); return X.show('settings'); },
     'auto.yes': async (id) => { const auto = await X.getAuto(), r = await auto.accept(id); await X.show('settings'); if (r.run) X.say('Done: ' + r.run.text, async () => { await auto.undo(r.run.id); await X.refresh(); }); },
     'auto.no': async (id) => { await (await X.getAuto()).dismiss(id); return X.show('settings'); },

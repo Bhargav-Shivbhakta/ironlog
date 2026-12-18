@@ -14,7 +14,7 @@ const first = (a, dow, now, tz) => { const today = toZone(now, tz).date; for (le
 // -> records for one alarm
 export function forAlarm(a, now, zone = deviceZone(), o = {}) {
   if (!a.on || a.deleted) return [];
-  const tz = a.tz || zone, title = a.label || 'Alarm', body = 'It is ' + a.time + '.', extra = { tz, snoozeMin: o.snoozeMin || CFG.snooze.fallback, ...(o.actions === false ? {} : { actions: ['stop', 'snooze'] }) };
+  const tz = a.tz || zone, title = a.label || 'Reminder', body = 'It is ' + a.time + '.', extra = { tz, snoozeMin: o.snoozeMin || CFG.snooze.fallback, ...(o.actions === false ? {} : { actions: ['stop', 'snooze'] }) };
   const horizon = Array.from({ length: CFG.reminders.horizonDays }, (_, k) => addDays(toZone(now, tz).date, k));
   const simple = tz === zone && !dstSoon(now, tz) && !horizon.some((d) => (a.skip || []).includes(d));
   if (!simple) return horizon.filter((d) => occursOn(a, d) && zonedToEpoch(d, a.time, tz) > now).map((d) => rec(`alm-${a.id}-${d}`, 'alarms', a.id, zonedToEpoch(d, a.time, tz), title, body, extra));
@@ -23,7 +23,7 @@ export function forAlarm(a, now, zone = deviceZone(), o = {}) {
 }
 export function planReminders({ alarms = [], timers = [], focus = null, bed = null, now, zone = deviceZone(), snoozeMin, actions = true }) {
   const out = [];
-  for (const a of alarms) { out.push(...forAlarm(a, now, zone, { snoozeMin, actions })); if (a.on && !a.deleted && a.snoozedUntil > now) out.push(rec(`snz-${a.id}`, 'alarms', a.id, a.snoozedUntil, a.label || 'Alarm', 'Snoozed alarm.', { snoozeMin })); }
+  for (const a of alarms) { out.push(...forAlarm(a, now, zone, { snoozeMin, actions })); if (a.on && !a.deleted && a.snoozedUntil > now) out.push(rec(`snz-${a.id}`, 'alarms', a.id, a.snoozedUntil, a.label || 'Reminder', 'Snoozed alarm.', { snoozeMin })); }
   for (const t of timers) if (t.run && t.endAt > now) out.push(rec(`tmr-${t.id}`, 'timers', t.id, t.endAt, t.name + ' is done', ''));
   if (focus && focus.phase !== 'idle' && !focus.paused && focus.endAt > now) out.push(rec('foc-live', 'focus', 'live', focus.endAt, focus.phase === 'work' ? 'Focus session done' : 'Break over', focus.phase === 'work' ? (focus.brk ? 'Time for a ' + focus.brk + '-minute break.' : 'Nice work.') : 'Ready for another round?'));
   if (bed && bed.on) { const n = (() => { const tz = zone, today = toZone(now, tz).date; for (let k = 0; k < 2; k++) { const ms = zonedToEpoch(addDays(today, k), bed.nudge, tz); if (ms > now) return ms; } return null; })(); if (n) out.push(rec('bed-d', 'sleep', 'bed', n, 'Bedtime soon', 'Time to wind down.', { repeat: { freq: 'daily', interval: 1 }, urgent: false })); }
