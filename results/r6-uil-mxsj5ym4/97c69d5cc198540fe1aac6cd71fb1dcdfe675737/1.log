@@ -1,0 +1,40 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 338>328
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 338>328
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 368>358
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 368>358
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 441>431
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 441>431
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 334>324
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 334>324
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 364>354
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 364>354
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 437>427
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 437>427
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 336>326
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 336>326
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 366>356
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 366>356
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 439>429
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) toast:n/a js:PASS
+  warn overlap: clipped Study session missedSeeToday 439>429
+RESULT: PASS (18 warnings)
+
+

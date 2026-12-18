@@ -1,0 +1,52 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&banner=1' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 338>328
+  warn overlap: ellipsis Lunch with Sam at 12:30 177>116
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 338>328
+  warn overlap: ellipsis Lunch with Sam at 12:30 187>111
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 368>358
+  warn overlap: ellipsis Lunch with Sam at 12:30 177>146
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 368>358
+  warn overlap: ellipsis Lunch with Sam at 12:30 187>141
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 441>431
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 441>431
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 334>324
+  warn overlap: ellipsis Lunch with Sam at 12:30 177>112
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 334>324
+  warn overlap: ellipsis Lunch with Sam at 12:30 187>107
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 364>354
+  warn overlap: ellipsis Lunch with Sam at 12:30 177>142
+almanac 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 364>354
+  warn overlap: ellipsis Lunch with Sam at 12:30 187>137
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 437>427
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 437>427
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 336>326
+  warn overlap: ellipsis Lunch with Sam at 12:30 177>114
+daylight 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 336>326
+  warn overlap: ellipsis Lunch with Sam at 12:30 187>109
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 366>356
+  warn overlap: ellipsis Lunch with Sam at 12:30 177>144
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 366>356
+  warn overlap: ellipsis Lunch with Sam at 12:30 187>139
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 439>429
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:PASS js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 439>429
+RESULT: PASS (18 warnings)
+
+
