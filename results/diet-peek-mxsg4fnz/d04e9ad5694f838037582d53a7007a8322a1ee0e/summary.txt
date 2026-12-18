@@ -1,0 +1,72 @@
+request: diet-peek-mxsg4fnz by builder
+FAIL 75s #1 all node tests
+    not ok 1366 - peek privacy: every *.peek.* key of the device store and localStorage goes at sign-out and account switch; private widgets keep no body text
+    error: |-
+PASS 1s #2 functions tests
+PASS 2s #3 release build + budget
+PASS 85s #4 journeys
+FAIL 109s #5 node tools/test/peek-compare.js diet --widths 390
+    FAIL  diet S 390px precision light  HTML differs
+    FAIL  diet S 390px precision dark  HTML differs
+    FAIL  diet S 390px almanac light  HTML differs
+    FAIL  diet S 390px almanac dark  HTML differs
+    FAIL  diet S 390px daylight light  HTML differs
+    FAIL  diet S 390px daylight dark  HTML differs
+    FAIL  diet M 390px precision light  HTML differs; pixels {"px":177,"box":[349,14,349,190]}
+    FAIL  diet M 390px precision dark  HTML differs; pixels {"px":177,"box":[349,14,349,190]}
+    FAIL  diet M 390px almanac light  HTML differs; pixels {"px":182,"box":[356,25,357,208]}
+    FAIL  diet M 390px almanac dark  HTML differs
+    FAIL  diet M 390px daylight light  HTML differs
+    FAIL  diet M 390px daylight dark  HTML differs
+    FAIL  diet L 390px precision light  HTML differs; pixels {"px":458,"box":[233,14,349,415]}
+    FAIL  diet L 390px precision dark  HTML differs; pixels {"px":454,"box":[233,14,349,415]}
+    FAIL  diet L 390px almanac light  HTML differs; pixels {"px":403,"box":[356,25,357,429]}
+    FAIL  diet L 390px almanac dark  HTML differs
+    FAIL  diet L 390px daylight light  HTML differs; pixels {"px":277,"box":[0,0,361,391]}
+    FAIL  diet L 390px daylight dark  HTML differs; pixels {"px":257,"box":[0,0,361,391]}
+    FAIL  diet W 390px precision light  HTML differs; pixels {"px":458,"box":[233,14,349,415]}
+    FAIL  diet W 390px precision dark  HTML differs; pixels {"px":454,"box":[233,14,349,415]}
+    FAIL  diet W 390px almanac light  HTML differs; pixels {"px":403,"box":[356,25,357,429]}
+    FAIL  diet W 390px almanac dark  HTML differs
+    FAIL  diet W 390px daylight light  HTML differs; pixels {"px":306,"box":[0,0,361,391]}
+    FAIL  diet W 390px daylight dark  HTML differs; pixels {"px":254,"box":[0,0,361,391]}
+    FAIL  diet T 390px precision light  HTML differs; pixels {"px":458,"box":[233,14,349,415]}
+    FAIL  diet T 390px precision dark  HTML differs; pixels {"px":454,"box":[233,14,349,415]}
+    FAIL  diet T 390px almanac light  HTML differs; pixels {"px":403,"box":[356,25,357,429]}
+    FAIL  diet T 390px almanac dark  HTML differs
+    FAIL  diet T 390px daylight light  HTML differs; pixels {"px":309,"box":[0,0,361,391]}
+    FAIL  diet T 390px daylight dark  HTML differs; pixels {"px":279,"box":[0,0,361,391]}
+FAIL 109s #6 node tools/test/peek-compare.js diet --widths 1440
+    FAIL  diet S 1440px precision light  HTML differs
+    FAIL  diet S 1440px precision dark  HTML differs
+    FAIL  diet S 1440px almanac light  HTML differs
+    FAIL  diet S 1440px almanac dark  HTML differs
+    FAIL  diet S 1440px daylight light  HTML differs
+    FAIL  diet S 1440px daylight dark  HTML differs
+    FAIL  diet M 1440px precision light  HTML differs
+    FAIL  diet M 1440px precision dark  HTML differs
+    FAIL  diet M 1440px almanac light  HTML differs
+    FAIL  diet M 1440px almanac dark  HTML differs
+    FAIL  diet M 1440px daylight light  HTML differs
+    FAIL  diet M 1440px daylight dark  HTML differs
+    FAIL  diet L 1440px precision light  HTML differs
+    FAIL  diet L 1440px precision dark  HTML differs
+    FAIL  diet L 1440px almanac light  HTML differs
+    FAIL  diet L 1440px almanac dark  HTML differs
+    FAIL  diet L 1440px daylight light  HTML differs
+    FAIL  diet L 1440px daylight dark  HTML differs
+    FAIL  diet W 1440px precision light  HTML differs
+    FAIL  diet W 1440px precision dark  HTML differs
+    FAIL  diet W 1440px almanac light  HTML differs
+    FAIL  diet W 1440px almanac dark  HTML differs
+    FAIL  diet W 1440px daylight light  HTML differs
+    FAIL  diet W 1440px daylight dark  HTML differs
+    FAIL  diet T 1440px precision light  HTML differs
+    FAIL  diet T 1440px precision dark  HTML differs
+    FAIL  diet T 1440px almanac light  HTML differs
+    FAIL  diet T 1440px almanac dark  HTML differs
+    FAIL  diet T 1440px daylight light  HTML differs
+    FAIL  diet T 1440px daylight dark  HTML differs
+PASS 26s #7 node tools/test/peek-compare.js diet --taps
+TIMEOUT 1500s #8 node tools/test/training-taps.js tools/test/jobs/diet-core.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+PASS 38s #9 node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L' --widths 390,820,1440 --larger --no-toast
