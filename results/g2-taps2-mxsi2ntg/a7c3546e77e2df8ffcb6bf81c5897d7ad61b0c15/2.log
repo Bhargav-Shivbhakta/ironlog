@@ -1,0 +1,6 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-wide.json --page 'features/grocery/dev.html?widgets=grocery:W' --widths 820,1440
+FAIL precision 820 | weekly 3 taps | W: pantry: set an amount (Pantry, row, Low) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | weekly 3 taps | W: pantry: set an amount (Pantry, row, Low) | locator.waitFor: Timeout 2500ms exceeded.
+grocery-wide.json: 32 job runs, 30 passed, 2 failed; 16 jobs (5 daily, max 2 taps; 11 weekly, max 3 taps)
+
+
