@@ -1,0 +1,5 @@
+$ node tools/test/shot.js 'features/diet/dev.html?widgets=diet:L' 390 $CI_SHOTS/diet-phone.png; node tools/test/shot.js 'features/diet/dev.html?widgets=diet:W' 1440 $CI_SHOTS/diet-laptop.png
+saved /home/runner/work/ironlog/ironlog/out/shots/diet-phone.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/diet-laptop.png errors: none
+
+

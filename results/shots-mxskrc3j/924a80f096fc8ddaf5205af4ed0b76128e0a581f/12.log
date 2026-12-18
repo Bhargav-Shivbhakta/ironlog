@@ -1,0 +1,5 @@
+$ node tools/test/shot.js 'features/clock/dev.html?widgets=clock:L' 390 $CI_SHOTS/clock-phone.png; node tools/test/shot.js 'features/clock/dev.html?widgets=clock:W' 1440 $CI_SHOTS/clock-laptop.png
+saved /home/runner/work/ironlog/ironlog/out/shots/clock-phone.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/clock-laptop.png errors: none
+
+

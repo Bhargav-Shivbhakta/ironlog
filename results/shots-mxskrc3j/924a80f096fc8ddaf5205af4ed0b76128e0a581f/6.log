@@ -1,0 +1,5 @@
+$ node tools/test/shot.js 'features/grocery/dev.html?widgets=grocery:L' 390 $CI_SHOTS/grocery-phone.png; node tools/test/shot.js 'features/grocery/dev.html?widgets=grocery:W' 1440 $CI_SHOTS/grocery-laptop.png
+saved /home/runner/work/ironlog/ironlog/out/shots/grocery-phone.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/grocery-laptop.png errors: none
+
+

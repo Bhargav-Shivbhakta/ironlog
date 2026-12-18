@@ -1,0 +1,5 @@
+$ node tools/test/shot.js 'features/budget/preview.html?widgets=budget:L' 390 $CI_SHOTS/budget-phone.png; node tools/test/shot.js 'features/budget/preview.html?widgets=budget:W' 1440 $CI_SHOTS/budget-laptop.png
+saved /home/runner/work/ironlog/ironlog/out/shots/budget-phone.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/budget-laptop.png errors: none
+
+

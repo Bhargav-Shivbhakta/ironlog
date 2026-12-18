@@ -1,0 +1,5 @@
+$ node tools/test/shot.js 'features/notes/dev.html?widgets=notes:L' 390 $CI_SHOTS/notes-phone.png; node tools/test/shot.js 'features/notes/dev.html?widgets=notes:W' 1440 $CI_SHOTS/notes-laptop.png
+saved /home/runner/work/ironlog/ironlog/out/shots/notes-phone.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/notes-laptop.png errors: none
+
+
