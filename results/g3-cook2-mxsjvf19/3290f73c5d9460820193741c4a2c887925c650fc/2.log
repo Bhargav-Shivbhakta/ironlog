@@ -1,0 +1,6 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-cook-wide.json --page 'features/grocery/dev.html?widgets=cook:W&hour=12' --widths 820,1440
+FAIL precision 820 | weekly 2 taps | W: log only my plate (Start cooking, Log mine) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | weekly 2 taps | W: log only my plate (Start cooking, Log mine) | locator.waitFor: Timeout 2500ms exceeded.
+grocery-cook-wide.json: 14 job runs, 12 passed, 2 failed; 7 jobs (4 daily, max 1 taps; 3 weekly, max 2 taps)
+
+
