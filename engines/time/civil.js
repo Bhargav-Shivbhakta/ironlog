@@ -72,3 +72,5 @@ export function zonedToEpoch(key, time, tz) {
   if (valid.length) return valid[0];
   return wall - offsetAt(wall - 86400000, tz); // gap: interpret with the offset from before the change
 }
+// An instant as an ISO-8601 UTC string (for "saved at" stamps; never for a local day: use dateKey)
+export const instant = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}.${pad(d.getUTCMilliseconds(), 3)}Z`; };

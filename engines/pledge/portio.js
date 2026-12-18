@@ -4,10 +4,10 @@
 //  - the new export is a JSON file (the whole record of each pledge) and a CSV for a spreadsheet; `restorePlan` says what a file would create or change
 import { calc, plen } from './core.js';
 import { srcText } from './sources.js';
+import { instant as iso } from '../time/civil.js';
 
 export const FORMAT = 4;
 const ps = (x) => (Array.isArray(x) ? x : []);
-const iso = (ms) => new Date(ms).toISOString();
 // a live pledge -> a record (fields the store keeps itself are dropped: owner, createdAt, u, deleted)
 export function fromLive(p) {
   const r = { title: String(p.title || '').slice(0, 120), why: String(p.why || '').slice(0, 300), kind: p.kind === 'linked' ? 'linked' : 'own', mode: p.mode || 'days', days: ps(p.days).length ? p.days.slice() : [0, 1, 2, 3, 4, 5, 6], perWeek: p.perWeek || 3, length: plen(p), start: p.start, misses: p.misses || 0, log: { ...(p.log || {}) }, claimed: p.claimed || null, legacyId: p.id };

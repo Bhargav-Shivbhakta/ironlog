@@ -1,7 +1,7 @@
 // The Chores engine: stores through data/ (one record per chore in `chores`, one per completion in `choreLog`, both household) and announces on the bus.
 // Pure logic is in the sibling modules; this file reads, writes and announces. Settings: household `settings/chores` (rotation, hold, setup), personal `settings/chores` (reminders, hidden fair view).
 // A person is an opaque id (Identity's member id); `nameOf` gives the words. Dates are 'YYYY-MM-DD' from `today()`; `hhmm()` is the time of day on the device.
-import { addDays, weekStartOf } from '../time/civil.js';
+import { addDays, weekStartOf, dateKey } from '../time/civil.js';
 import { CFG } from './config.js';
 import { normalizeChore } from './infer.js';
 import { statusFor, nextDueFor, doneToday, isSnoozed, statusPillInfo, dueSorter, freqLabel, isCompletion, fmtShort } from './rules.js';
@@ -28,7 +28,7 @@ export const logId = (choreId, date, taken) => { let id = `${choreId}_${date}`, 
 export function createChores(d0) {
   // me, people and today may be given as a plain value or a function (a door passed a string: "who is not a function")
   const fn = (v, fb) => (typeof v === 'function' ? v : v != null ? () => v : fb);
-  const d = { ...d0, me: fn(d0.me, () => null), people: fn(d0.people, () => []), today: fn(d0.today, () => new Date().toISOString().slice(0, 10)) }; // utc-ok: only when nobody gives a day
+  const d = { ...d0, me: fn(d0.me, () => null), people: fn(d0.people, () => []), today: fn(d0.today, () => dateKey(Date.now())) }; // local day when nobody gives one
   const { store, bus, kv } = d, hhmm = d.hhmm || (() => '00:00'), now = d.now || Date.now, nameOf = d.nameOf || ((x) => x);
   const ext = d.deps || {}, syncOf = d.sync || (() => ({}));
   const ref = (id) => ({ kind: 'chores', id, owner: null });

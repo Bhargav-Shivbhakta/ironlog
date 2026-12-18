@@ -1,6 +1,7 @@
 // The second half of the Skin engine: products and stock, the shelf and expiry, the clash check, nightly and weekly check-ins, the vault and photos, insights, backup, share.
 // Called by createSkin(); `E` is the engine being built, `d` its dependencies. Nothing here touches the screen.
 import { addDays } from './civil.js';
+import { instant } from '../time/civil.js';
 import { b64 } from './vault.js';
 
 const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
@@ -53,7 +54,7 @@ export function createExtras(E, d) {
   const trackDoc = async () => { const recs = await store.query('skinTracking', []); const log = {}; for (const r of recs) log[r.id] = { ...(r.fields ? JSON.parse(r.fields) : {}) }; return log; };
   out.tracking = trackDoc;
   out.saveNight = async ({ date = today(), vals = {}, overall = '', reactions = [], observation = '', spots = null }) => {
-    const log = await trackDoc(), before = clone(log[date]); T.trackSave(log, date, vals, overall, reactions, observation, new Date(now()).toISOString());
+    const log = await trackDoc(), before = clone(log[date]); T.trackSave(log, date, vals, overall, reactions, observation, instant(now()));
     const fields = JSON.stringify(log[date]), ex = await store.get({ kind: 'skinTracking', id: date });
     if (ex) await store.update({ kind: 'skinTracking', id: date }, { date, fields }); else await store.create('skinTracking', { date, fields }, { id: date });
     if (spots != null) await out.addCheckin({ date, kind: 'pimples', value: Number(spots) });
@@ -79,7 +80,7 @@ export function createExtras(E, d) {
     const log = await trackDoc(), before = clone(log[date]) || null, rec = log[date] || {};
     if ('feel' in patch) { if (patch.feel) rec.overall = patch.feel; else delete rec.overall; }
     if ('react' in patch) rec.reactions = patch.react; if ('note' in patch) rec.observation = patch.note; if ('photos' in patch) rec.photos = patch.photos ? '1' : '0';
-    rec.reactions = rec.reactions || []; rec.savedAt = new Date(now()).toISOString(); const fields = JSON.stringify(rec), ex = await store.get({ kind: 'skinTracking', id: date });
+    rec.reactions = rec.reactions || []; rec.savedAt = instant(now()); const fields = JSON.stringify(rec), ex = await store.get({ kind: 'skinTracking', id: date });
     if (ex) await store.update({ kind: 'skinTracking', id: date }, { date, fields }); else await store.create('skinTracking', { date, fields }, { id: date });
     let prevSpots; if ('spots' in patch) { const c = (await out.checkins('pimples')).find((x) => x.date === date); prevSpots = c ? c.value : null; await out.addCheckin({ date, kind: 'pimples', value: Math.max(0, Number(patch.spots) || 0) }); }
     emit('skin.nightSaved', { date });
@@ -94,7 +95,7 @@ export function createExtras(E, d) {
       done: days.filter((h) => h.pct >= 100).length, planned: days.length, better: feels.filter((f) => f === 'better').length, nights: feels.length, spots: week.length ? week[week.length - 1].value : 0, lastSpots: last ? last.value : null };
   };
   out.saveWeekly = async (date, w) => {
-    const rec = await store.get({ kind: 'skinReviews', id: 'weekly' }), all = rec && rec.json ? JSON.parse(rec.json) : {}; T.saveWeekly(all, date, { ...w, savedAt: new Date(now()).toISOString() }); const json = JSON.stringify(all);
+    const rec = await store.get({ kind: 'skinReviews', id: 'weekly' }), all = rec && rec.json ? JSON.parse(rec.json) : {}; T.saveWeekly(all, date, { ...w, savedAt: instant(now()) }); const json = JSON.stringify(all);
     if (rec) await store.update({ kind: 'skinReviews', id: 'weekly' }, { json }); else await store.create('skinReviews', { json }, { id: 'weekly' });
     emit('skin.reviewSaved', { kind: 'weekly', period: T.weekKey(date) }); return all[T.weekKey(date)];
   };
@@ -129,9 +130,9 @@ export function createExtras(E, d) {
   // what is missing in the routine (rules from the kinds of steps; no brands), and the tips for the moment
   out.missing = async () => { await H.ensure(); return d.whatsMissing(await E.sections(today()), E.table()); };
   out.tips = (when) => E.Tips.tipsFor(when);
-  out.setCycle = async (on) => E.setSettings(on ? { cycle: true, cycleConsentAt: new Date(now()).toISOString() } : { cycle: false, cycleConsentAt: null });
+  out.setCycle = async (on) => E.setSettings(on ? { cycle: true, cycleConsentAt: instant(now()) } : { cycle: false, cycleConsentAt: null });
   // ---- backup, trash, delete everything ----
-  out.exportBackup = async () => { await H.ensure(); const done = await store.query('skinDone', []); return E.B.exportBackup({ plan: H.memo.plan, settings: H.memo.settings, products: H.memo.products.filter((p) => !p.deleted), ledger: H.memo.ledger, tracking: await trackDoc(), checkins: await out.checkins(), reviews: await out.reviews(), done, photosIndex: null, now: new Date(now()).toISOString() }); };
+  out.exportBackup = async () => { await H.ensure(); const done = await store.query('skinDone', []); return E.B.exportBackup({ plan: H.memo.plan, settings: H.memo.settings, products: H.memo.products.filter((p) => !p.deleted), ledger: H.memo.ledger, tracking: await trackDoc(), checkins: await out.checkins(), reviews: await out.reviews(), done, photosIndex: null, now: instant(now()) }); };
   out.importBackup = async (text) => {
     const p = E.B.parseBackup(text); if (!p.ok) return p; await H.ensure();
     if (p.kind === 'new') { const j = p.data; await E.savePlan(j.plan, 'Backup restored'); for (const pr of j.products || []) { const { id, ...rest } = pr; await store.create('skinProducts', clean(rest)); } for (const c of j.checkins || []) await out.addCheckin(c); await E.reload(); return { ok: true, kind: 'new' }; }
