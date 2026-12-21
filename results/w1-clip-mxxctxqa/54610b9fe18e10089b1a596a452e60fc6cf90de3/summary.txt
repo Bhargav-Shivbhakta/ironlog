@@ -1,0 +1,5 @@
+request: w1-clip-mxxctxqa by builder
+PASS 83s #1 node features/schedule/clip-check.js
+FAIL 202s #2 node features/schedule/sheet-sweep.js
+    FAIL  390px &empty=1 ins.open: "undefined" in "o spare.\n\nOpen your plan\nWhy?\nundefined\n\nNeeds a few days of" | block sheet: no sheet
+    FAIL  1440px &empty=1 ins.open: "undefined" in "o spare.\n\nOpen your plan\nWhy?\nundefined\n\nNeeds a few days of" | block sheet: no sheet

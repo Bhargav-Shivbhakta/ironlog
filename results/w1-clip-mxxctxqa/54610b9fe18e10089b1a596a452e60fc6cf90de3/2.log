@@ -1,0 +1,13 @@
+$ node features/schedule/sheet-sweep.js
+PASS  390px default 
+PASS  390px &travel=1 
+FAIL  390px &empty=1 ins.open: "undefined" in "o spare.\n\nOpen your plan\nWhy?\nundefined\n\nNeeds a few days of" | block sheet: no sheet
+PASS  390px &long=1 
+PASS  390px &time=06:50 
+PASS  1440px default 
+PASS  1440px &travel=1 
+FAIL  1440px &empty=1 ins.open: "undefined" in "o spare.\n\nOpen your plan\nWhy?\nundefined\n\nNeeds a few days of" | block sheet: no sheet
+PASS  1440px &long=1 
+PASS  1440px &time=06:50 
+
+
