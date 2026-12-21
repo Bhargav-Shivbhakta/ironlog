@@ -7,6 +7,7 @@ import { widgetBody } from './views.js';
 import { SHEETS as BASE } from './sheets.js';
 import { fit } from './fit.js';
 import { parseAmt } from './model.js';
+import { niceDate } from './html.js';
 
 const DETENT = { history: 'large', reviews: 'large', networth: 'large', whatif: 'large', settleup: 'large', advisor: 'large', assistant: 'large', sec: 'large', form: 'large', menu: 'medium', tx: 'large', month: 'large', needs: 'medium', review: 'large', import: 'large', autos: 'large', services: 'medium' };
 // deps: {model, registry, look?, ownerHousehold?, services?}  services = createServices(...) or null (the Connections sheet then shows every service as off)
@@ -20,7 +21,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
   let handle = null, name = null, ready = null; const D = { tx: null, err: '', imp: null, review: [], settings: {}, toggles: [] };
   if (typeof document !== 'undefined' && !document.querySelector('link[data-budget-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./budget.css', import.meta.url).href; l.dataset.budgetCss = ''; document.head.append(l); }
   let started = false;
-  const ensure = () => (ready = ready || m.load().then(async () => { D.set = await eng.settings(); }).then(() => { if (!started) { started = true; setTimeout(() => startAutos().catch(() => {}), 4000); } }));
+  const ensure = () => (ready = ready || eng.loadCurrency().then(() => m.load()).then(async () => { D.set = await eng.settings(); }).then(() => { if (!started) { started = true; setTimeout(() => startAutos().catch(() => {}), 4000); } }));
   // the whole history is read only when a screen needs it (History, Reviews, the app sections); the widget runs on this and last month
   async function loadData() { D.book = await eng.book(); D.set = await eng.settings(); }
   const reload = async () => { await m.load(); if (D.book) await loadData(); else D.set = await eng.settings(); };
@@ -43,13 +44,14 @@ export function installBudget({ model: m, registry, look = () => document.docume
   async function prep(n) {
     await ensure();
     if (n === 'tx' && !D.tx) D.tx = m.newDraft();
+    if (n === 'tx' && D.tx.id && !D.toggles.length) loadToggles().then(() => redrawSheet(true)).catch(() => {});
     if (n === 'review') await loadReview();
     if (n === 'sec' || n === 'form' || n === 'menu' || EXTRA.includes(n)) { await loadData(); if (!D.toggles.length) await loadToggles(); }
     if (n === 'autos') D.settings = await eng.settings();
     if (n === 'services') await loadToggles();
     if (false) { D.toggles = services ? await services.toggles((await eng.settings()).services || {}) : [{ id: 'bank', title: 'Bank connection', ready: false, disabled: true, on: false, why: 'Not set up yet. Add spending by hand, or import a file.' }, { id: 'receipts', title: 'Receipt photos', ready: false, disabled: true, on: false, why: 'Not set up yet. Type the total instead.' }]; }
   }
-  async function loadToggles() { D.toggles = services ? await services.toggles((await eng.settings()).services || {}) : [{ id: 'bank', title: 'Bank connection', ready: false, disabled: true, on: false, why: 'Not set up yet. Add spending by hand, or import a file.' }, { id: 'receipts', title: 'Receipt photos', ready: false, disabled: true, on: false, why: 'Not set up yet. Type the total instead.' }, { id: 'advisor', title: 'Advisor link', ready: false, disabled: true, on: false, why: 'Not set up yet. Export a file to share instead.' }, { id: 'assistant', title: 'Assistant connector', ready: false, disabled: true, on: false, why: 'Needs the AI switch. Not set up yet.' }, { id: 'aiRecap', title: 'Weekly recap in words', ready: false, disabled: true, on: false, why: 'Not set up yet. The plain recap is shown.' }, { id: 'aiAsk', title: '"Can we afford it?"', ready: false, disabled: true, on: false, why: 'Not set up yet. See the 30-day balance.' }]; }
+  async function loadToggles() { D.toggles = services ? await services.toggles((await eng.settings()).services || {}) : [{ id: 'bank', title: 'Bank connection', ready: false, disabled: true, on: false, why: 'Not set up yet. Add spending by hand, or import a file.' }, { id: 'receipts', title: 'Receipt photos', ready: false, disabled: true, on: false, why: 'Not set up yet. Type the total instead.' }, { id: 'attach', title: 'Receipt on a transaction', ready: false, disabled: true, on: false, why: 'Not set up yet. The file store is not available.' }, { id: 'advisor', title: 'Advisor link', ready: false, disabled: true, on: false, why: 'Not set up yet. Export a file to share instead.' }, { id: 'assistant', title: 'Assistant connector', ready: false, disabled: true, on: false, why: 'Needs the AI switch. Not set up yet.' }, { id: 'aiRecap', title: 'Weekly recap in words', ready: false, disabled: true, on: false, why: 'Not set up yet. The plain recap is shown.' }, { id: 'aiAsk', title: '"Can we afford it?"', ready: false, disabled: true, on: false, why: 'Not set up yet. See the 30-day balance.' }]; }
   const setHead = (h3, c) => { h3.innerHTML = c.t + (c.sub ? `<small>${c.sub}</small>` : ''); };
   async function show(n) {
     if (APPSHEETS.includes(n)) await ensureApp();
@@ -77,7 +79,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
   async function loadReview() {
     const b = await eng.book(), cats = [...b.personal.categories, ...b.shared.categories], all = b.personal.transactions.map((t) => ({ ...t, _scope: 'personal' })).concat(b.shared.transactions.map((t) => ({ ...t, _scope: 'shared' })));
     const L = await lazy(), q = L.reviewQueue(all, { cats, rules: (await eng.settings()).rules || [], history: all.filter((t) => t.status !== 'review') });
-    D.review = q.map((x) => { const t = x.txn, c = cats.find((k) => k.id === (x.suggestion && x.suggestion.categoryId)); return { id: t.id, scope: t._scope, n: t.note || 'Transaction', sub: t.date, amt: Number(t.amount) || 0, pick: c ? c.name : '', sure: x.sure, raw: t, sug: x.suggestion }; });
+    D.review = q.map((x) => { const t = x.txn, c = cats.find((k) => k.id === (x.suggestion && x.suggestion.categoryId)); return { id: t.id, scope: t._scope, n: t.note || 'Transaction', sub: niceDate(t.date, eng.today()), amt: Number(t.amount) || 0, pick: c ? c.name : '', sure: x.sure, raw: t, sug: x.suggestion }; });
   }
   async function confirmOne(x) {
     const b = await eng.book(), cats = [...b.personal.categories, ...b.shared.categories], s = await eng.settings();
@@ -85,11 +87,18 @@ export function installBudget({ model: m, registry, look = () => document.docume
     const r = (await lazy()).reviewConfirm(x.raw, { categoryId: cid, rules: s.rules || [], suggested: x.sug }); const out = { ...r.txn, status: null };
     const prev = await eng.put('transactions', x.scope, out, x.id); if (r.rules !== (s.rules || [])) await eng.settings({ rules: r.rules }); return prev;
   }
+  // CSV, OFX / QFX or QIF: the format is found from the text, the duplicate check is the same for all three
   async function importCheck() {
-    const i = D.imp = D.imp || { text: '' }; i.err = ''; i.rows = null; const L = await lazy(), { parseCsv, guessMapping, toCandidates, dedupe } = L, rows = parseCsv(i.text);
-    if (rows.length < 2) { i.err = 'That file has no rows. Check it is the bank CSV.'; return; }
-    const map = guessMapping(rows[0]); if (!map.ok) { i.err = 'Could not find the date and amount columns. The first line should name them (Date, Amount).'; return; }
-    const c = toCandidates(rows, map), b = await eng.book(), ex = b.personal.transactions.concat(b.shared.transactions), d = dedupe(c.rows, ex);
+    const i = D.imp = D.imp || { text: '' }; i.err = ''; i.rows = null; i.note = ''; const L = await lazy(), { parseCsv, guessMapping, toCandidates, dedupe, detectFormat, parseOfx, parseQif } = L, fmt = detectFormat(i.text); let c;
+    if (fmt === 'ofx' || fmt === 'qif') {
+      c = fmt === 'ofx' ? parseOfx(i.text) : parseQif(i.text); if (!c.rows.length) { i.err = 'No transactions could be read from that file.'; return; }
+      if (c.currency && c.currency !== eng.currency) i.note = `This file is in ${c.currency}; your budget uses ${eng.currency}. Amounts are not converted.`;
+    } else {
+      const rows = parseCsv(i.text); if (rows.length < 2) { i.err = 'That file has no rows. Check it is the bank file (CSV, OFX or QIF).'; return; }
+      const map = guessMapping(rows[0]); if (!map.ok) { i.err = 'Could not find the date and amount columns. The first line should name them (Date, Amount).'; return; }
+      c = toCandidates(rows, map);
+    }
+    i.fmt = fmt; const b = await eng.book(), ex = b.personal.transactions.concat(b.shared.transactions), d = dedupe(c.rows, ex);
     i.rows = { fresh: d.fresh, dup: d.dup, skipped: c.bad.length };
   }
   async function importGo() {
@@ -112,8 +121,15 @@ export function installBudget({ model: m, registry, look = () => document.docume
     quick: () => m.act.quick().then(done), new: () => { D.tx = m.newDraft(); return show('tx'); }, more: () => { D.tx = m.newDraft(); return show('tx'); },
     edit: async (a) => { const [sc, id] = a.split('|'); await ensure(); const row = m.state.v.rows.find((r) => r.id === id && r.scope === sc); if (!row) return; D.tx = m.draftFor(row); return show('tx'); },
     month: () => show('month'), needs: () => show('needs'), menu: () => show('menu'), review: () => show('review'), import: () => { D.imp = { text: '' }; return show('import'); }, autos: () => show('autos'), services: () => show('services'),
-    d: (a) => { const i = a.indexOf('|'), k = a.slice(0, i), v = a.slice(i + 1); D.tx[k] = k === 'inc' || k === 'shared' ? v === '1' : v; if (k === 'inc' && D.tx.inc) D.tx.shared = false; return redraw(); },
-    save: async () => { const r = await m.act.saveDraft(D.tx); if (r.error) { D.err = r.error; return redrawSheet(); } D.tx = null; closeSheet(); await done(r); },
+    d: (a) => { const i = a.indexOf('|'), k = a.slice(0, i), v = a.slice(i + 1); D.tx[k] = k === 'inc' || k === 'shared' || k === 'usual' ? v === '1' : v; if (k === 'inc' && D.tx.inc) D.tx.shared = false;
+      if ((k === 'split' && v === 'percent') || (k === 'cat' && D.tx.split === 'percent')) { const u = ((D.set || {}).splitUsual || {})[D.tx.cat]; if (u) D.tx.pct = Object.fromEntries(Object.entries(u).map(([x, y]) => [x, String(y)])); else if (k === 'split' && !Object.values(D.tx.pct || {}).some(Boolean)) D.tx.pct = {}; }
+      return redraw(); },
+    save: async () => {
+      const keep = D.tx, r = await m.act.saveDraft(D.tx); if (r.error) { D.err = r.error; return redrawSheet(); }
+      // "use this split for the category from now on": the split is kept in the settings record, with the same Undo as the save
+      if (keep.usual && keep.split === 'percent' && keep.shared) { const s = await eng.settings(), prev = s.splitUsual || {}, pct = {}; Object.entries(keep.pct || {}).forEach(([u, x]) => { pct[u] = parseFloat(x) || 0; }); if (eng.members().length === 2) { const o = eng.members().find((u) => u !== m.me); pct[o] = Math.round((100 - (pct[m.me] || 0)) * 100) / 100; }
+        await eng.settings({ splitUsual: { ...prev, [keep.cat]: pct } }); const undo = r.undo; r.undo = async () => { await undo(); await eng.settings({ splitUsual: prev }); }; r.msg += ' · split kept for ' + keep.cat; }
+      D.tx = null; closeSheet(); await done(r); },
     del: async (a) => { const [sc, id] = a.split('|'); D.tx = null; closeSheet(); await done(await m.act.del(sc, id)); },
     again: async (a) => { const [sc, id] = a.split('|'); D.tx = null; closeSheet(); await done(await m.act.again(sc, id)); },
     bill: (a) => { const [sc, id, un] = a.split('|'); return m.act.bill(sc, id, un === 'un').then(done); },
@@ -123,6 +139,12 @@ export function installBudget({ model: m, registry, look = () => document.docume
     rall: async () => { const sure = D.review.filter((r) => r.sure), us = []; for (const x of sure) us.push((await confirmOne(x)).undo); await loadReview(); await done({ msg: `${sure.length} confirmed`, undo: async () => { for (const u of us) await u(); } }); },
     impcheck: async () => { await importCheck(); return redrawSheet(); }, impgo: async () => { const r = await importGo(); await done(r); },
     export: async () => done(await exportCsv()),
+    // a receipt on this transaction (behind the file store; the picture never goes into the record)
+    rview: async () => { const d = D.tx, r = d && d.receipt; if (!r) return; const x = await services.attach.view(r); if (!x.ok) { D.err = x.error.message; return redrawSheet(true); }
+      const url = URL.createObjectURL(new Blob([x.bytes], { type: x.mime || 'application/octet-stream' })); window.open(url, '_blank', 'noopener'); setTimeout(() => URL.revokeObjectURL(url), 60000); },
+    rdrop: async (v) => { const d = D.tx; if (!d || !d.receipt) return; if (v !== 'go') { d.dropAsk = true; return redrawSheet(true); }
+      const r = await services.attach.remove(d.receipt); if (!r.ok) { D.err = r.error.message; d.dropAsk = false; return redrawSheet(true); }
+      const w = await eng.setReceipt(d.scope, d.id, null); d.receipt = null; d.dropAsk = false; await done({ msg: w.msg, noUndo: true }); return redrawSheet(true); },
     ...Object.fromEntries(EXTRA.map((k) => [k, async (v) => { await ensureApp(); return extra.acts[k](v); }])),
     mode: async (a) => { const [id, v] = a.split('|'), s = await eng.settings(); await eng.settings({ modes: { ...(s.modes || {}), [id]: v } }); D.settings = await eng.settings(); return redrawSheet(); },
     show: async (a) => { const [id, v] = a.split('|'), s = await eng.settings(); await eng.settings({ show: { ...(s.show || {}), [id]: v } }); D.settings = await eng.settings(); return redrawSheet(); },
@@ -132,7 +154,11 @@ export function installBudget({ model: m, registry, look = () => document.docume
     const t = e.target, b = t.dataset && t.dataset.bind; if (!b) return;
     { const h = (extra && extra.bind(b, t)) || (appActsMap && appActsMap.bind(b, t)); if (h) { if (h === 'change' && e.type === 'change') redrawSheet(true); return; } }
     if (b.startsWith('share.')) { D.tx.shares[b.slice(6)] = t.value; D.err = ''; }
+    else if (b.startsWith('pct.')) { (D.tx.pct = D.tx.pct || {})[b.slice(4)] = t.value; D.err = ''; }
     else if (b === 'amt' || b === 'n' || b === 'dateOther' || b === 'until') { D.tx[b] = t.value.replace(/^[^0-9.]*/, (x) => (b === 'amt' ? '' : x)); D.err = ''; const er = handle && handle.el.querySelector('.ferr'); if (er) er.remove(); }
+    else if (b === 'rattach' && t.files && t.files[0] && D.tx && D.tx.id) { const d = D.tx, file = t.files[0]; services.attach.attach(d.id, file).then(async (r) => {
+      if (!r.ok) { D.err = r.error.message + (r.error.fallback ? ' ' + r.error.fallback : ''); return redrawSheet(true); }
+      const w = await eng.setReceipt(d.scope, d.id, r.receipt); d.receipt = r.receipt; await done({ msg: w.msg, undo: async () => { await w.undo(); await services.attach.remove(r.receipt); d.receipt = null; } }); await redrawSheet(true); }); }
     else if (b === 'imptext') { D.imp = D.imp || {}; D.imp.text = t.value; D.imp.rows = null; }
     else if (b === 'impfile' && t.files && t.files[0]) t.files[0].text().then((x) => { D.imp = { text: x }; return importCheck().then(() => { const i = D.imp; handle.el.querySelector('.sheet-body').innerHTML = SHEETS.import(m, D).b; handle.el.querySelector('.sheet-foot').innerHTML = SHEETS.import(m, D).f; return i; }); });
   }

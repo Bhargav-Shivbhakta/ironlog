@@ -15,13 +15,14 @@ export async function seedSample({ engine }, today) {
   await E.put('accounts', 'personal', { name: 'Checking', type: 'Checking', balance: 1840 });
   await E.put('bills', 'personal', { name: 'Internet', amount: 40, categoryId: cat.Home, dueDay: +d(-1).slice(8), freq: 'monthly', nextDue: null, auto: false, lastLoggedMonth: d(0).slice(0, 7) });
   await E.put('bills', 'personal', { name: 'Electricity', amount: 64, categoryId: cat.Home, dueDay: +d(1).slice(8), freq: 'monthly', nextDue: null, auto: false, lastLoggedMonth: null });
+  await E.put('recurring', 'personal', { amount: 25, type: 'expense', categoryId: cat.Health, who: null, note: 'Gym', freq: 'monthly', startDate: d(10), endDate: '', nextIndex: 0, paused: false, createdAt: 600 });
   await E.put('debts', 'personal', { name: 'Card', balance: 900, apr: 19, min: 35, dueDay: +d(11).slice(8) });
   await E.put('income', 'personal', { name: 'Payday', amount: 2100, frequency: 'Monthly', nextDate: d(14) });
   // earlier months, so History, Reviews and Net worth have something to show (made up)
   const names = Object.keys(cat), notes = { Groceries: 'Market and shops', 'Eating out': 'Dinner out', Transport: 'Bus pass', Home: 'Hardware store', Fun: 'Cinema', Health: 'Pharmacy' };
-  for (let k = 1; k <= 3; k++) for (let j = 0; j < names.length; j++) await T('personal', names[j], 40 + ((k * 37 + j * 53) % 160), d(-30 * k - j * 3 - 2), { note: notes[names[j]], t: 1 });
+  for (let k = 1; k <= 3; k++) for (let j = 0; j < names.length; j++) await T('personal', names[j], 245 + ((k * 37 + j * 53) % 140), d(-30 * k - j * 3 - 2), { note: notes[names[j]], t: 1 });
   for (let k = 1; k <= 3; k++) await E.mk('personal', 'transactions', { amount: 2100, type: 'income', categoryId: 'inc-paycheck', who: null, note: 'Salary', date: d(-30 * k - 16), createdAt: 400 });
   await E.put('investments', 'personal', { name: 'Index fund', basis: 3000, value: 3400 });
   const h = {}; [[5, 3900], [4, 4150], [3, 4300], [2, 4620], [1, 4890]].forEach(([k, net]) => { h[addDays(today, -30 * k).slice(0, 7)] = { date: addDays(today, -30 * k), accounts: net - 3000, invest: 3000, debt: 900, net }; });
-  await E.settings({ netWorth: h, payHandles: { sam: { venmo: 'sam-demo' } } });
+  await E.settings({ goals: [{ id: 'g-trip', name: 'Holiday', target: 1200, saved: 700, due: addDays(today, 120), startDate: addDays(today, -120), contributions: [{ date: addDays(today, -60), amount: 700 }] }], netWorth: h, payHandles: { sam: { venmo: 'sam-demo' } } });
 }

@@ -16,15 +16,27 @@ export const INCLUDED_BY_DEFAULT = ['Checking', 'Savings', 'HYSA'];
 export const ordinal = (n) => { const v = n % 100; return n + ((v >= 11 && v <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')); };
 export const num = (v) => Number(v) || 0;
 export const round2 = (v) => Math.round(v * 100) / 100;
-// "$1,234.50", a true minus sign for negatives that do not round to zero (as the live fmtMoney); the symbol follows the currency code
-export function fmtMoney(n, { locale = 'en-US', currency = 'USD' } = {}) {
-  n = Number(n) || 0;
-  const nf = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' });
-  const parts = nf.formatToParts(Math.abs(n));
-  const sym = (parts.find((p) => p.type === 'currency') || { value: '$' }).value;
-  const digits = nf.resolvedOptions().maximumFractionDigits;
-  const body = Math.abs(n).toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  return (n < 0 && Math.round(Math.abs(n) * 100) > 0 ? '\u2212' : '') + sym + body;
+// ---- currency (one per household; formatting everywhere goes through here) ----
+// CURRENCIES: the choices on the Currency screen. `locale` only decides grouping and where the symbol goes; the words stay English.
+export const CURRENCIES = [['USD', 'US dollar', 'en-US'], ['EUR', 'Euro', 'en-IE'], ['GBP', 'British pound', 'en-GB'], ['CAD', 'Canadian dollar', 'en-CA'], ['AUD', 'Australian dollar', 'en-AU'], ['NZD', 'New Zealand dollar', 'en-NZ'], ['INR', 'Indian rupee', 'en-IN'],
+  ['JPY', 'Japanese yen', 'en-US'], ['CHF', 'Swiss franc', 'en-US'], ['SEK', 'Swedish krona', 'en-US'], ['NOK', 'Norwegian krone', 'en-US'], ['DKK', 'Danish krone', 'en-US'], ['MXN', 'Mexican peso', 'en-US'], ['BRL', 'Brazilian real', 'en-US'], ['ZAR', 'South African rand', 'en-US'], ['SGD', 'Singapore dollar', 'en-US'], ['AED', 'UAE dirham', 'en-US']];
+const REGION_CUR = { US: 'USD', GB: 'GBP', CA: 'CAD', AU: 'AUD', NZ: 'NZD', IN: 'INR', JP: 'JPY', CH: 'CHF', SE: 'SEK', NO: 'NOK', DK: 'DKK', MX: 'MXN', BR: 'BRL', ZA: 'ZAR', SG: 'SGD', AE: 'AED', IE: 'EUR', DE: 'EUR', FR: 'EUR', ES: 'EUR', IT: 'EUR', NL: 'EUR', BE: 'EUR', AT: 'EUR', PT: 'EUR', FI: 'EUR' };
+// a suggestion from a language tag ("en-GB" -> GBP); null when the region says nothing. It is shown, never saved for you.
+export const guessCurrency = (tag) => REGION_CUR[String(tag || '').split(/[-_]/)[1] ? String(tag).split(/[-_]/)[1].toUpperCase() : ''] || null;
+const localeOf = (code) => (CURRENCIES.find((c) => c[0] === code) || [])[2] || 'en-US';
+let CUR = { code: 'USD', locale: 'en-US' };
+export const currencyCode = () => CUR.code;
+export function setCurrency(code) { const c = String(code || 'USD').toUpperCase(); if (!/^[A-Z]{3}$/.test(c)) return CUR; try { new Intl.NumberFormat('en-US', { style: 'currency', currency: c }); } catch { return CUR; } CUR = { code: c, locale: localeOf(c) }; return CUR; }
+// the symbol and the number of decimals of the current currency
+export const currencyInfo = (code = CUR.code, locale = localeOf(code)) => { const nf = new Intl.NumberFormat(locale, { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' }); return { code, locale, sym: (nf.formatToParts(1).find((p) => p.type === 'currency') || { value: code }).value, digits: nf.resolvedOptions().maximumFractionDigits }; };
+// "$1,234.50", a true minus sign for negatives that do not round to zero (as the live fmtMoney); the symbol, grouping and decimals follow the currency.
+// round: whole units (no decimals) for the big numbers.
+export function fmtMoney(n, { locale, currency, round = false } = {}) {
+  n = Number(n) || 0; const code = currency || CUR.code, loc = locale || (currency ? localeOf(currency) : CUR.locale);
+  const nf = new Intl.NumberFormat(loc, { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' });
+  const digits = round ? 0 : nf.resolvedOptions().maximumFractionDigits, f = Math.pow(10, digits), a = Math.round(Math.abs(n) * f) / f;
+  const parts = new Intl.NumberFormat(loc, { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(a);
+  return (n < 0 && a > 0 ? '\u2212' : '') + parts;
 }
 export const monthLabel = (key, locale = 'en-US') => { const [y, m] = key.split('-'); return new Date(Date.UTC(+y, +m - 1, 1)).toLocaleDateString(locale, { month: 'short', timeZone: 'UTC' }); };
 export const seedCategories = (names, uid) => names.map((name, i) => ({ id: uid(), name, budget: 0, color: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }));

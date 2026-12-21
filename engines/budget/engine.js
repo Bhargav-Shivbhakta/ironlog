@@ -12,6 +12,7 @@ import { RESERVED } from '../../data/store/stamps.js';
 import { createCache } from './cache.js';
 import { record as recordNW } from './networth.js';
 import { recurNext } from './dates.js';
+import { setCurrency, currencyCode, CURRENCIES } from './core.js';
 
 const KINDS = { transactions: 'transactions', categories: 'budgetCategories', bills: 'bills', recurring: 'recurring', debts: 'debts', accounts: 'accounts', investments: 'investments', income: 'incomeSources', taxReturns: 'taxReturns' };
 const clean = (o) => { const r = {}; for (const [k, v] of Object.entries(o)) if (v !== undefined) r[k] = v; return r; };
@@ -19,7 +20,8 @@ const toRec = (o) => { const r = clean(o); if ('createdAt' in r) { r.madeAt = r.
 const fromRec = (r) => { const o = { ...r }; if (o.madeAt !== undefined) o.createdAt = o.madeAt; else if (typeof o.createdAt !== 'number') o.createdAt = 0; delete o.madeAt; return o; };
 const own = (scope) => (scope === 'shared' ? { owner: null } : {});
 
-export function createBudget({ store, bus, today, now = Date.now, me, partner = null, members = null, names = {}, ids = () => 'b' + Math.random().toString(36).slice(2, 10), currency = 'USD' }) {
+export function createBudget({ store, bus, today, now = Date.now, me, partner = null, members = null, names = {}, ids = () => 'b' + Math.random().toString(36).slice(2, 10), currency = null }) {
+  setCurrency(currency || 'USD');          // a household's own currency is read by loadCurrency()
   const memberList = () => { const l = typeof members === 'function' ? members() : members; return l && l.length ? l : [me, partner].filter(Boolean); };
   const emit = (t, d) => { try { bus && bus.emit(t, d); } catch { /* an event the catalogue lacks never blocks a save */ } };
   const mk = (scope, kind, data, id = ids()) => st.create(kind, toRec(data), { id, ...own(scope) }).then(() => id);
@@ -111,10 +113,25 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
   const remove = async (kind, scope, id) => ({ ok: true, msg: 'Deleted', undo: await del(scope, KINDS[kind], id) });
   async function saveBill(scope, form, id) { const r = buildBill(form, { id: id || ids() }); if (r.error) return { ok: false, error: r.error }; return id ? put('bills', scope, r.bill, id) : put('bills', scope, r.bill, null); }
   // the window is enough unless it holds fewer rows than the list asks for (a young book): then the whole book is read once
-  async function winOrFull(opts) { const w = await bookWin(), n = w.personal.transactions.length + w.shared.transactions.length; return n >= 30 ? w : book(); }
+  // an envelope category (rollover) needs every month since it was switched on, so the whole book is read then
+  async function winOrFull(opts) { const w = await bookWin(), n = w.personal.transactions.length + w.shared.transactions.length; return n >= 30 && !['personal', 'shared'].some((sc) => L(w, sc, 'categories').some((c) => c.rollover)) ? w : book(); }
   async function derived(opts = {}) {
     const b = (await winOrFull(opts)), t = today(), cl = catLookup(b);
     return { book: b, month: monthFigures(b, t, me), needs: needs(b, t, me, memberList()), snap: moneySnapshot(b, t, cl.name), members: memberList(), coming: coming(b, t, cl.name), proj: projection(b, t, me), recent: recent(b, opts.filter, opts.limit || 5, t), overview: overviewStats(b, t, me) };
+  }
+  // a receipt kept on a transaction: only where the file is lives on the record (the picture is in the file store); returns {ok, msg, undo}
+  async function setReceipt(scope, id, receipt) {
+    const t = await one(scope, 'transactions', id); if (!t) return { ok: false, error: 'Not found' }; const before = t.receipt || null;
+    await st.update(ref(scope, 'transactions', id), { receipt: receipt || null });
+    return { ok: true, msg: receipt ? 'Receipt attached' : 'Receipt removed', undo: async () => st.update(ref(scope, 'transactions', id), { receipt: before }) };
+  }
+  // currency: one per household, in the household's own settings record (owner: null); every member sees the same symbol. Nothing is converted when it changes.
+  const hhRef = { kind: 'settings', id: 'budget', owner: null };
+  async function loadCurrency() { try { const r = await store.get(hhRef); if (r && r.currency) setCurrency(r.currency); } catch { /* offline or no household yet: keep the current one */ } return currencyCode(); }
+  async function setHouseholdCurrency(code) {
+    const next = String(code || '').toUpperCase(), before = currencyCode(); if (!CURRENCIES.some((c) => c[0] === next)) return { ok: false, error: 'Pick a currency from the list' }; if (next === before) return { ok: true, msg: 'Currency is ' + next, noUndo: true };
+    const write = async (c) => { const cur = await store.get(hhRef).catch(() => null); if (cur) await store.update(hhRef, { currency: c }); else await store.create('settings', { currency: c }, { id: 'budget', owner: null }); setCurrency(c); emit('budget.currencyChanged', { currency: c }); };
+    await write(next); return { ok: true, msg: `Currency is ${next}`, undo: async () => { await write(before); } };
   }
   // net worth: one snapshot a month inside the settings record; returns {changed, undo} (nothing is written when the number has not moved)
   async function recordNetWorth() {
@@ -122,5 +139,5 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
     if (next === cur || (cur[k] && cur[k].net === next[k].net && cur[k].accounts === next[k].accounts && cur[k].debt === next[k].debt && cur[k].invest === next[k].invest)) return { changed: false };
     await settings({ netWorth: next }); return { changed: true, msg: 'Net worth saved', undo: async () => { await settings({ netWorth: cur }); } };
   }
-  return { book, bookWin, recordNetWorth, cache, settings, today, me, partner, members: memberList, names, currency, derived, addTxn, editTxn, deleteTxn, againTxn, repeatTxn, runMaterialize, payBill, unpayBill, settleUp, unsettleTxn, pendingRepeats, put, remove, saveBill, mk, ref, del, toRec, fromRec, emit, ids, now, store };
+  return { book, bookWin, recordNetWorth, cache, settings, today, me, partner, members: memberList, names, get currency() { return currencyCode(); }, loadCurrency, setCurrency: setHouseholdCurrency, setReceipt, derived, addTxn, editTxn, deleteTxn, againTxn, repeatTxn, runMaterialize, payBill, unpayBill, settleUp, unsettleTxn, pendingRepeats, put, remove, saveBill, mk, ref, del, toRec, fromRec, emit, ids, now, store };
 }

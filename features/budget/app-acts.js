@@ -15,11 +15,13 @@ export function appActs({ m, eng, D, app, services, show, redraw, reload, done, 
   const find = (b, scope, kind, id) => ((b[scope] && b[scope][kind]) || []).concat(kind === 'categories' ? (b[scope].incomeCats || []) : []).find((x) => x.id === id);
   const patchSet = async (patch, msg) => { const prev = await sets(), old = {}; Object.keys(patch).forEach((k) => { old[k] = prev[k] === undefined ? null : prev[k]; }); await eng.settings(patch); return { msg, undo: async () => { await eng.settings(old); } }; };
   const back = async (sec, r) => { A.form = null; A.sec = sec; await reload(); await show('sec'); await done(r); };
-  const fmt = (v) => fmtMoney(v, { locale: 'en-US' });
+  const fmt = (v) => fmtMoney(v);
   const goalsOf = async () => ((await sets()).goals || []).map((g) => ({ ...g }));
   const A_ = {
+    currency: () => A_.sec('currency'),
+    setcur: async (c) => { const r = await eng.setCurrency(c); if (r.ok === false) return done({ msg: r.error, noUndo: true, error: true }); await reload(); return done({ msg: r.msg, undo: r.undo, noUndo: !r.undo }); },
     sec: async (id) => { A.sec = id; A.form = null; if (id === 'bank') await bankCfg(); if (id === 'tax' && !Object.keys(A.tax.f).length) A.tax.f = { year: String(+today().slice(0, 4) - 1), filing: 'Single' }; await show('sec'); },
-    add: async (id) => { const sp = app.specOf(id), f = {}; (sp.fields || []).forEach((x) => { f[x.k] = x.type === 'check' ? false : ''; }); if (id === 'bills') f.freq = 'monthly'; if (id === 'accounts') { f.type = 'Checking'; f.compound = '12'; } if (id === 'income') f.frequency = 'Monthly'; if (id === 'categories') f.color = '#AD7B20';
+    add: async (id) => { const sp = app.specOf(id), f = {}; (sp.fields || []).forEach((x) => { f[x.k] = x.type === 'check' ? false : ''; }); if (id === 'bills') f.freq = 'monthly'; if (id === 'accounts') { f.type = 'Checking'; f.compound = '12'; } if (id === 'income') f.frequency = 'Monthly'; if (id === 'categories') { f.color = '#AD7B20'; f.rollover = false; }
       A.form = { sec: id, id: '', scope: 'personal', f, err: '' }; if (id === 'bills') f.categoryId = (D.book.personal.categories[0] || {}).id || ''; await show('form'); },
     row: async (a) => { const [sec, scope, id] = a.split('|'), rec = find(D.book, scope, keyOf(sec), id); if (!rec) return; A.form = { sec, id, scope, f: app.specOf(sec).toForm(rec), err: '' }; await show('form'); },
     f: (a) => { const i = a.indexOf('|'), k = a.slice(0, i), v = a.slice(i + 1), x = app.specOf(A.form.sec).fields.find((q) => q.k === k); A.form.f[k] = x && x.type === 'check' ? v === '1' : v; A.form.err = ''; return redraw(true); },
@@ -34,13 +36,13 @@ export function appActs({ m, eng, D, app, services, show, redraw, reload, done, 
         await eng.settings({ goals: gs }); return back('goals', { msg: F.sec === 'goal' ? `Saved ${f.name}` : `${fmt(n(f.amount))} added`, undo: async () => { await eng.settings({ goals: prev }); } });
       }
       if (F.sec === 'bills') { const b = { ...f }; if (!b.categoryId) b.categoryId = (D.book[F.scope].categories[0] || {}).id; r = await eng.saveBill(F.scope, b, F.id || null); if (r.ok === false) { F.err = r.error; return redraw(true); } return back('bills', { msg: `Saved ${f.name}`, undo: r.undo }); }
-      const b = sp.build(f, { b: D.book, scope: F.scope }); if (b.error) { F.err = b.error; return redraw(true); }
+      const b = sp.build(f, { b: D.book, scope: F.scope, id: F.id, today: today() }); if (b.error) { F.err = b.error; return redraw(true); }
       const kind = F.sec === 'debt' ? 'debts' : sp.kind; r = await eng.put(kind, F.scope, b.rec, F.id || null); if (r.ok === false) { F.err = r.error || 'Could not save'; return redraw(true); }
-      return back(F.sec, { msg: `Saved ${b.rec.name}`, undo: r.undo });
+      return back(F.sec, { msg: `Saved ${b.label || b.rec.name}`, undo: r.undo });
     },
     fdel: async () => {
       const F = A.form; if (F.sec === 'goal') { const gs = await goalsOf(), prev = JSON.parse(JSON.stringify(gs)); await eng.settings({ goals: gs.filter((x) => x.id !== F.id) }); return back('goals', { msg: 'Goal deleted', undo: async () => { await eng.settings({ goals: prev }); } }); }
-      const kind = F.sec === 'debt' ? 'debts' : app.specOf(F.sec).kind, r = await eng.remove(kind, F.scope, F.id); return back(F.sec, { msg: 'Deleted', undo: r.undo });
+      const kind = F.sec === 'debt' ? 'debts' : app.specOf(F.sec).kind, r = await eng.remove(kind, F.scope, F.id); return back(F.sec, { msg: F.sec === 'recurring' ? 'Repeat deleted · what it already logged stays' : 'Deleted', undo: r.undo });
     },
     inc: async (id) => { const s = await sets(), b = D.book, a = scoped(b, 'accounts').find((x) => x.id === id); if (!a) return; const cur = (b.prefs.acct || {})[id], on = cur === undefined ? ['Checking', 'Savings', 'HYSA'].includes(a.type) : !!cur; return done(await patchSet({ acct: { ...(s.acct || {}), [id]: !on } }, on ? `${a.name} not counted` : `${a.name} counted`)); },
     pause: async (a) => { const [scope, id] = a.split('|'), rec = find(D.book, scope, 'recurring', id), r = await eng.put('recurring', scope, pauseSeries(rec), id); return done({ msg: rec.paused ? 'Repeat resumed' : 'Repeat paused', undo: r.undo }); },
@@ -93,7 +95,7 @@ export function appActs({ m, eng, D, app, services, show, redraw, reload, done, 
     if (b === 'food.limit') { (A.food = A.food || {}).limit = t.value; return true; } if (b === 'food.perDay') { (A.food = A.food || {}).perDay = t.value; return true; }
     if (b.startsWith('tax.')) { A.tax.f[b.slice(4)] = t.value; return 'change'; }
     if (b === 'aiq') { A.ai.q = t.value; return true; }
-    if (b === 'rcptfile' && t.files && t.files[0]) { const file = t.files[0]; A.rcpt = null; toB64(file).then((base64) => services.receipts.read({ type: file.type, size: file.size, base64 }, { currency: 'USD' })).then((r) => { A.rcpt = r; return show('sec'); }); return true; }
+    if (b === 'rcptfile' && t.files && t.files[0]) { const file = t.files[0]; A.rcpt = null; toB64(file).then((base64) => services.receipts.read({ type: file.type, size: file.size, base64 }, { currency: eng.currency })).then((r) => { A.rcpt = r; return show('sec'); }); return true; }
     return false;
   };
   A_.bankCfg = bankCfg;

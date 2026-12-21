@@ -296,7 +296,7 @@
   ]
  },
  {
-  "name": "Repeats found",
+  "name": "Subscriptions",
   "taps": 3,
   "daily": false,
   "steps": [
@@ -332,7 +332,7 @@
     "click": ".sheet [data-act=\"b.why|B1\"]"
    },
    {
-    "expect": "Spent so far"
+    "expect": "Under plan"
    }
   ]
  },
@@ -464,6 +464,130 @@
    },
    {
     "expect": "Saved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Edit a repeat",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|recurring\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"b.row|recurring|\"]"
+   },
+   {
+    "fill": [
+     "#f-amount",
+     "30"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.fsave\"]"
+   },
+   {
+    "expect": "Saved Gym"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Delete a repeat",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.sec|recurring\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"b.row|recurring|\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.fdel\"]"
+   },
+   {
+    "expect": "Repeat deleted"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Change the currency",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.currency\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.setcur|EUR\"]"
+   },
+   {
+    "expect": "Currency is EUR"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Import an OFX file",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.menu\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.import\"]"
+   },
+   {
+    "fill": [
+     "#imp-text",
+     "<OFX><STMTTRN><DTPOSTED>20261203<TRNAMT>-9.50<FITID>1<NAME>Bakery</STMTTRN></OFX>"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.impcheck\"]"
+   },
+   {
+    "expect": "1"
+   },
+   {
+    "click": ".sheet [data-act=\"b.impgo\"]"
+   },
+   {
+    "expect": "1 imported"
    },
    {
     "toast": true

@@ -5,6 +5,7 @@ import { sharedBalance, unsettled, memberBalances } from './shared.js';
 import { pace } from './pace.js';
 import { debtsDueSoon, accountsMaturingSoon } from './wealth.js';
 import { monthKey, addDays, datesByDueDay, incomeDates, dim } from './dates.js';
+import { carryIn } from './rollover.js';
 
 const n = (v) => Number(v) || 0;
 // one category's "my share" this month: a shared expense counts only what you bear
@@ -14,7 +15,7 @@ function mySpendIn(book, scope, cat, key, me) {
 }
 export function monthFigures(book, today, me) {
   const key = monthKey(today), ov = overviewStats(book, today, me), rows = [];
-  ['personal', 'shared'].forEach((sc) => L(book, sc, 'categories').filter((c) => n(c.budget) > 0).forEach((c) => rows.push({ id: c.id, scope: sc, name: c.name, budget: n(c.budget), spent: Math.round(mySpendIn(book, sc, c, key, me) * 100) / 100, color: c.color })));
+  ['personal', 'shared'].forEach((sc) => L(book, sc, 'categories').filter((c) => n(c.budget) > 0).forEach((c) => { const carry = carryIn(c, key, (k) => mySpendIn(book, sc, c, k, me)); rows.push({ id: c.id, scope: sc, name: c.name, budget: n(c.budget) + carry, carry, spent: Math.round(mySpendIn(book, sc, c, key, me) * 100) / 100, color: c.color }); }));
   const limit = rows.reduce((s, c) => s + c.budget, 0), spent = Math.round(ov.totalSpent * 100) / 100;
   const p = pace({ limit, spent, today });
   return { limit, spent, left: limit - spent, pace: p, cats: rows, closest: rows.slice().sort((a, b) => b.spent / b.budget - a.spent / a.budget), hasLimit: limit > 0, day: p.day, days: p.days, daysLeft: p.daysLeft, income: Math.round(L(book, 'personal', 'transactions').concat(L(book, 'shared', 'transactions')).filter((t) => t.type === 'income' && monthKey(t.date) === key).reduce((s, t) => s + n(t.amount), 0) * 100) / 100 };

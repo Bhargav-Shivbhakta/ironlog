@@ -3,12 +3,14 @@
 import { icon } from '../../core/ui/icon.js';
 import { escapeHTML } from '../../core/widgets/frame.js';
 import { weekday } from '../../engines/time/civil.js';
+import { fmtMoney, currencyInfo } from '../../engines/budget/core.js';
 export const ic = icon, esc = escapeHTML;
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-// "$1,234.50", whole dollars with {round}: a true minus sign, the symbol from the currency
-export function money(v, opt, sym = '$') {
-  let a = Math.round(Math.abs(v) * 100) / 100; const c = Math.abs(a % 1) > 0.004 && !(opt && opt.round); if (opt && opt.round) a = Math.round(a);
-  return (v < 0 && a !== 0 ? '\u2212' : '') + sym + a.toLocaleString('en-US', { minimumFractionDigits: c ? 2 : 0, maximumFractionDigits: c ? 2 : 0 });
+// "$1,234.50" (cents only when there are some), whole units with {round}: a true minus sign; the symbol, grouping and decimals follow the household currency
+// (engines/budget/core.js). `sym` is kept for old callers and ignored: the currency decides.
+export function money(v, opt) {
+  const d = currencyInfo().digits, f = Math.pow(10, d), a = Math.round(Math.abs(Number(v) || 0) * f) / f, whole = !!(opt && opt.round) || Math.abs(a % 1) < 0.5 / f;
+  return fmtMoney(v, { round: whole });
 }
 export const dayLabel = (key, today) => { if (key === today) return 'Today'; const [y, m, d] = key.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d)); const diff = Math.round((Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8)) - t) / 86400000); return diff === 1 ? 'Yesterday' : WD[weekday(key)] + ' ' + d; };
 export const shortDate = (key) => (key ? (+key.slice(8)) + ' ' + MON[+key.slice(5, 7) - 1] : 'Pick a date');
@@ -23,3 +25,6 @@ export const tbar = (v) => `<div class="t-bar"><i style="width:${Math.round(Math
 export const xr = (h) => h.replace(/class="/, 'class="xr ');
 export const field = (id, label, inner, help) => `<div class="field"><label class="field-label" for="${id}">${label}</label>${inner}${help ? `<p class="field-help">${help}</p>` : ''}</div>`;
 export const dayName = (key) => WD[weekday(key)] + ' ' + (+key.slice(8));
+// friendly dates (never 2026-12-31): "Thu 31 Dec" (with the year when it is not this year), and "Oct 2029" for a month
+export const niceDate = (key, today) => { if (!key || !/^\d{4}-\d{2}-\d{2}/.test(key)) return key || ''; const y = key.slice(0, 4), same = today && today.slice(0, 4) === y; return WD[weekday(key)] + ' ' + (+key.slice(8, 10)) + ' ' + MON[+key.slice(5, 7) - 1] + (same ? '' : ' ' + y); };
+export const monthYear = (key) => (/^\d{4}-\d{2}/.test(key || '') ? MON[+key.slice(5, 7) - 1] + ' ' + key.slice(0, 4) : key || '');

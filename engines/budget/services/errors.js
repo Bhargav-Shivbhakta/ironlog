@@ -19,6 +19,8 @@ export const ERRORS = {
   unreadable:      { message: 'That photo could not be read.', fallback: 'Try a flatter, brighter photo, or type the total.', action: 'retry' },
   'too-large':     { message: 'That photo is too big. Try a smaller one.', fallback: 'Type the total instead.', action: 'retry' },
   'bad-type':      { message: 'Use a JPEG, PNG, WebP or HEIC photo.', fallback: null, action: 'retry' },
+  'bad-type-file': { message: 'Use a photo (JPEG, PNG, WebP, HEIC) or a PDF.', fallback: null, action: 'retry' },
+  'not-found':     { message: 'That receipt is not there any more.', fallback: 'You can attach it again.', action: null },
   unknown:         { message: 'Something went wrong. Nothing was changed.', fallback: 'Try again.', action: 'retry' },
 };
 export function plain(code) { const e = ERRORS[code] || ERRORS.unknown; return { code: ERRORS[code] ? code : 'unknown', message: e.message, fallback: e.fallback, action: e.action }; }
