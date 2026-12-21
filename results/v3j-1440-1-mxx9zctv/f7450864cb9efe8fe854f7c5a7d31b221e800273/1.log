@@ -1,0 +1,5 @@
+$ python3 -c "import json;j=json.load(open('tools/test/jobs/schedule-l.json'));n=len(j);k=n//3;json.dump(j[1*k:(n if 1==2 else (1+1)*k)],open('/tmp/j.json','w'))" && node tools/test/training-taps.js /tmp/j.json --page 'features/schedule/dev.html?widgets=schedule:L' --widths 1440
+FAIL precision 1440 | weekly 2 taps | L: 25 Settings: turn travel times on shows why it is off (menu, Settings) | locator.waitFor: Timeout 2500ms exceeded.
+j.json: 13 job runs, 12 passed, 1 failed; 13 jobs (2 daily, max 2 taps; 11 weekly, max 3 taps)
+
+
