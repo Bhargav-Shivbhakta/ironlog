@@ -1,0 +1,8 @@
+request: tv-e-mxxtp8cg by builder
+PASS 2s #1 node tools/test/signin.js
+FAIL 32s #2 node tools/test/today-new-toast.js
+    FAIL JS errors: W is not defined; W is not defined; W is not defined; W is not defined; W is not defined; W is not defined
+    FAIL JS errors: W is not defined; W is not defined; W is not defined; W is not defined; W is not defined; W is not defined; W is not defined; W is not defined; W is not defined
+FAIL 104s #3 node tools/test/doors-open.js
+    FAIL  calendar (today, phone) JS errors: W is not defined | W is not defined;
+    FAIL  calendar (today, laptop) JS errors: W is not defined | W is not defined;

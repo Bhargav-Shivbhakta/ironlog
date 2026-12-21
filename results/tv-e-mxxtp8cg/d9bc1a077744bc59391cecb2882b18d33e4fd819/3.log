@@ -1,0 +1,25 @@
+$ node tools/test/doors-open.js
+PASS  training (training, phone)
+PASS  training (training, laptop)
+PASS  diet (diet, phone)
+PASS  diet (diet, laptop)
+PASS  todo (todo, phone)
+PASS  todo (todo, laptop)
+PASS  schedule (schedule, phone)
+PASS  schedule (schedule, laptop)
+PASS  grocery (grocery, phone)
+PASS  grocery (grocery, laptop)
+PASS  budget (budget, phone)
+PASS  budget (budget, laptop)
+PASS  skin (skin, phone)
+PASS  skin (skin, laptop)
+PASS  chores (chores, phone)
+PASS  chores (chores, laptop)
+PASS  pledge (pledge, phone)
+PASS  pledge (pledge, laptop)
+FAIL  calendar (today, phone) JS errors: W is not defined | W is not defined;
+FAIL  calendar (today, laptop) JS errors: W is not defined | W is not defined;
+PASS  clock (today, phone)
+PASS  clock (today, laptop)
+
+
