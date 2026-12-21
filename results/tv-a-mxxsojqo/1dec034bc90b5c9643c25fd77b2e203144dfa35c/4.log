@@ -1,0 +1,45 @@
+$ node tools/test/today-new-persist.js && node tools/test/today-new-toast.js
+  ok   IndexedDB store meets the kv contract
+  ok   the door uses IndexedDB, not the memory fallback
+  ok   nothing is saved until the person changes the layout
+  ok   remove: Diet is gone (17 -> 16)
+  ok   remove shows a toast with Undo
+  ok   gallery: pick Photos shows a live preview
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.sheet [data-act="gal.add"]')
+    - locator resolved to <button type="button" data-act="gal.add" class="btn btn--primary btn--block">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <section data-size="S" data-id="prev" data-app="today" data-type="photos" data-state="ready" data-title="Photos" class="widget widget--S" aria-label="Photos widget, size S">…</section> from <div data-prev="" class="gal-prev" aria-label="Preview">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <section data-size="S" data-id="prev" data-app="today" data-type="photos" data-state="ready" data-title="Photos" class="widget widget--S" aria-label="Photos widget, size S">…</section> from <div data-prev="" class="gal-prev" aria-label="Preview">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <section data-size="S" data-id="prev" data-app="today" data-type="photos" data-state="ready" data-title="Photos" class="widget widget--S" aria-label="Photos widget, size S">…</section> from <div data-prev="" class="gal-prev" aria-label="Preview">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at /home/runner/work/ironlog/ironlog/tools/test/today-new-persist.js:26:50 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
+
+
