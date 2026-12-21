@@ -1,0 +1,4 @@
+request: sv5-taps2-mxxt7o0b by builder
+PASS 307s #1 node -e "const j=require(\"./tools/test/jobs/schedule-l.json\");require(\"fs\").writeFileSync(\"/tmp/jl.json\",JSON.stringify(j.filter(x=>+((x.name.match(/^L: (\\d+)/)||[])[1])>=38)))" && V=1 node tools/test/training-taps.js /tmp/jl.json --page 'features/schedule/dev.html?widgets=schedule:L' --widths 390
+PASS 68s #2 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-banner.json --page 'features/schedule/dev.html?widgets=schedule:L&banner=1' --widths 390
+PASS 35s #3 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-review.json --page 'features/schedule/dev.html?widgets=schedule:L&time=06:50' --widths 390

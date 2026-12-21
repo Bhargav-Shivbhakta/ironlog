@@ -1,0 +1,13 @@
+$ node -e "const j=require(\"./tools/test/jobs/schedule-l.json\");require(\"fs\").writeFileSync(\"/tmp/jl.json\",JSON.stringify(j.filter(x=>+((x.name.match(/^L: (\\d+)/)||[])[1])>=38)))" && V=1 node tools/test/training-taps.js /tmp/jl.json --page 'features/schedule/dev.html?widgets=schedule:L' --widths 390
+PASS precision 390 | daily  2 taps | L: 38 Add a task by typing it (2 taps: +, type "task ...", Add)
+PASS precision 390 | daily  2 taps | L: 39 Add a chore by typing it (2 taps: +, type "chore ...", Add)
+PASS precision 390 | weekly 3 taps | L: 40 Missed blocks come first, then the morning review: See, Move, Yes (3 taps)
+PASS precision 390 | weekly 2 taps | L: 41 Settings has Your places (add), no hint lines or dead switches (menu, Settings)
+PASS precision 390 | weekly 4 taps | L: 42 Categories from the block editor and from This week (SCH-069)
+PASS precision 390 | weekly 3 taps | L: 43 Categories from This week (menu, This week, Categories)
+PASS precision 390 | weekly 5 taps | L: 44 Discard prompt: type a name, close, Keep editing (menu, Routine, Add, type, close)
+PASS precision 390 | weekly 5 taps | L: 45 Edit categories keeps the draft (menu, Routine, Add, type, Edit categories, Back to the block)
+PASS precision 390 | weekly 5 taps | L: 46 Pick a category for a block (menu, Routine, Add, type, Training, Save)
+jl.json: 9 job runs, 9 passed, 0 failed; 9 jobs (2 daily, max 2 taps; 7 weekly, max 3 taps)
+
+
