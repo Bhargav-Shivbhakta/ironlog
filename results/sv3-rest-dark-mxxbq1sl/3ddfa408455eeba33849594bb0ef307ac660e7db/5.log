@@ -1,0 +1,26 @@
+$ sed -i 's/data-theme="light"/data-theme="dark"/' features/schedule/dev.html && grep -c 'data-theme="dark"' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&banner=1' --widths 390,1440 --jobs tools/test/jobs/schedule-banner.json --no-toast
+1
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(2) js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 338>328
+  warn overlap: ellipsis Lunch with Sam 115>66
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) jobs:PASS(2) js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 441>431
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(2) js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 336>326
+  warn overlap: ellipsis Lunch with Sam 115>64
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) jobs:PASS(2) js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 439>429
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(2) js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 336>326
+  warn overlap: ellipsis Lunch with Sam 115>64
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) jobs:PASS(2) js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 439>429
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+RESULT: PASS (6 warnings)
+
+
