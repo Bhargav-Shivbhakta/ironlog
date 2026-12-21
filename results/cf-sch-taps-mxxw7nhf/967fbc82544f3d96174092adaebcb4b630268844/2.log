@@ -1,0 +1,5 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/schedule-review.json --page 'features/schedule/dev.html?widgets=schedule:L&time=06:50' --widths 390
+PASS precision 390 | daily  1 tap  | L: 15 Morning review: Yes (one tap; run on ?time=06:50, before any block is missed)
+schedule-review.json: 1 job runs, 1 passed, 0 failed; 1 jobs (1 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
