@@ -40,7 +40,7 @@ WIDTHS=390,1440 node tools/test/buttons.js features/chores/dev.html?widgets=chor
 - [x] Parity with the approved mockup: table below (widget and sheets unchanged; More has three more entries).
 
 **2. Does the whole job**
-- [x] Core jobs with real clicks: daily at most 2 taps, weekly at most 3. `chores-s` 10/10, `m` 30/30, `l` 40/40, `wide` 20/20, `setup` 6/6, `extra` 26/26, `app` 44/44 (390 and 1440), `appon` 8/8. `chores-tall`: 39/42; the 3 failures are Tall-only jobs at 390, where the kit draws Tall as Large (not caused by this round, not fixed).
+- [x] Core jobs with real clicks: daily at most 2 taps, weekly at most 3. `chores-s` 10/10, `m` 30/30, `l` 40/40, `wide` 20/20, `setup` 6/6, `extra` 26/26, `app` 44/44 (22 jobs x 2) (390 and 1440), `appon` 8/8. `chores-tall`: 39/42; the 3 failures are Tall-only jobs at 390, where the kit draws Tall as Large (not caused by this round, not fixed).
 - [x] Must features of chores-ten built: points and rewards and leaderboard (OFF by default, anyone can hide the board), streak per person, seasonal chores and projects spread over weeks, weather-aware chores (behind the weather switch, rule CHR-A07 Ask me), photo proof (behind the storage switch), helper link (behind the signing-key switch). The three outside services are complete on the client against `engines/chores/services.js`, each with a plain message per error and a fallback; the switches are off until the server has the key. Not built here: watch and Siri (#12, #22, native), smart home (#23), voice (#17), photo to chore (#18, paid AI), cleaner cost to Budget (#9, locked "Needs Budget"), push when closed (server).
 - [x] Automations: AUT-004, 022, 052, 053, 054, CHR-A01..A07, each with a mode and one Undo.
 - [x] Insight cards C1..C3 from `engines/insights`, plain words.
@@ -65,7 +65,7 @@ The model called `who()` and the engine called `me()`; a door that passed a name
 - Plans, routines and trip lists are inputs (`deps`), not built in.
 
 ## P-1: live features not ported, or changed (one line each, for the CEO)
-- Reset to the original demo data (CHR-114): dropped. It is one household's personal data.
+- Reset to the original demo data (CHR-114): not built, and left as it is until the CEO decides (the lead has the question). It was one household's data.
 - Name-substring match in stats ("Ann" matched "Anna"): replaced with exact match.
 - The Hub widget's own due-date copy ignored `startDate` for never-done every-N-days chores: the engine uses the Chores page rule.
 - Schedule's own `hcNextDue` lacked the "done the day before" rule: one engine now.
@@ -89,3 +89,11 @@ Differences, on purpose: Wide title "Chores for the home" (was "both of you"); W
 - Server builder: Chores needs three callables that do not exist yet. `choreProofPut {choreId, entryId, image(base64), mime} -> {path}` and `choreProofDrop {path}` (storage, flag `proof`); `choreHelperCreate {label, choreIds, days} -> {id, url, expiresAt}`, `choreHelperRevoke {id}`, and the helper's page that ticks through a signed token and hands the tick to the household (`engine.helper.accept({linkId, choreId})`) (flag `helper`). `weatherForecast` exists and is used as is. The door passes `flags: {weather, proof, helper}` (true only when the key exists) and `call` to `createChores`.
 - Which door boots `registerChores` and passes `schedule` (the older Schedule list) and `grocery`? Both are injected, nothing else changes.
 - Will Data add `proposals` and `automationRuns` (R-19)? Until then Ask proposals live on one device.
+
+## Fix round 2026-12-21 (after the verifier's FAIL, docs/reviews/chores-verify-2026-12-18.md)
+
+- Add / Edit a chore has Start date (Every N days only), Time of day, Steps (one per line), Supplies (commas) and Notes again (CHR-072, 073): saved by `host.js` (`detailsOf`, `newDetails`), shown in the chore sheet, the due-time pill and Missing supplies. A new chore with empty boxes keeps the how-to inferred from its name. Tests: `pages.test.js`, job "Add a chore with time, steps, supplies and a note".
+- U-10: names only on the tools page, Automations, Connections and "Can't do it"; Points, Reminders, Helper links and Seasons help is one short line.
+- `chores-link` opened with no chore (or a gone one) shows a chore picker (`app-a.js` `prep.link`); tested.
+- Peek first paint: the S/M/L views, decorate and fit load beside the data, not in the first script; `infer-lite.js`, `plan-lite.js`, `season-lite.js` keep the peek off the engine-only code; `chores-widget.css` (made by `css-split.py`, checked by `css-check.js`) holds only the S/M/L rules. Needs the lead: in `features/integration/lazy.js` set `CSS.chores = ['chores-widget', 'chores']` and `PEEK_CSS.chores = ['chores-widget']`. Without it the peek falls back to `chores.css` (onerror) and the budget stays about 8.9 KB.
+- Jobs: the two History search jobs are scoped to the page.

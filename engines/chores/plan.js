@@ -3,17 +3,12 @@
 import { addDays } from '../time/civil.js';
 import { CFG } from './config.js';
 import { statusFor, doneToday, isCompletion } from './rules.js';
-import { inferCategory } from './infer.js';
+import { inferCategory } from './infer-lite.js';
+import { byList, didIt, isMine, dueNow } from './plan-lite.js';
+export { byList, didIt, isMine, dueNow };
 
-// who did a completion: new records hold `doers` (an array), old ones the text 'A & B' in `by`
-export const byList = (h) => (Array.isArray(h.doers) ? h.doers : Array.isArray(h.by) ? h.by : String(h.by == null ? '' : h.by).split(' & ').map((s) => s.trim()).filter(Boolean));
-export const didIt = (h, name) => byList(h).indexOf(name) !== -1;
-export const isMine = (c, who) => (c.assignedTo || []).indexOf(who) !== -1;
 const mins = (c) => c.estimatedMinutes || CFG.defaultMinutes;
 
-export function dueNow(chores, today, sync) {
-  return chores.filter((c) => !doneToday(c, today) && ['overdue', 'today'].indexOf(statusFor(c, today, sync)) !== -1);
-}
 // who's list first, overdue before due today, short jobs before long; if nothing is theirs, anyone's; if nothing fits, the shortest one
 export function buildSmartPlan(chores, minutes, who, today, sync) {
   const due = dueNow(chores, today, sync);

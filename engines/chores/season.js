@@ -1,24 +1,15 @@
 // Seasonal chores and seasonal projects (chores-ten #10). A chore with `season: {from: 'MM-DD', to: 'MM-DD'}` is only due inside that window (it may run over New Year);
 // outside it the chore rests: not due, not late, not counted. A project is a list of jobs spread over the weeks you choose, one yearly chore per job. Pure.
 import { addDays, weekday } from '../time/civil.js';
+import { validSeason, inSeason, backOn } from './season-lite.js';
+export { validSeason, inSeason, backOn };
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // ready-made windows, by month, for the northern or southern half of the year
 export const SEASONS = { north: [['spring', 'Spring', '03-01', '05-31'], ['summer', 'Summer', '06-01', '08-31'], ['autumn', 'Autumn', '09-01', '11-30'], ['winter', 'Winter', '12-01', '02-28']] };
 SEASONS.south = SEASONS.north.map(([id, t, f, to]) => [id, t, ...({ '03-01': ['09-01', '11-30'], '06-01': ['12-01', '02-28'], '09-01': ['03-01', '05-31'], '12-01': ['06-01', '08-31'] }[f])]);
-export const validSeason = (s) => !!s && /^\d\d-\d\d$/.test(s.from || '') && /^\d\d-\d\d$/.test(s.to || '') && s.from.slice(0, 2) >= '01' && s.from.slice(0, 2) <= '12' && s.to.slice(0, 2) >= '01' && s.to.slice(0, 2) <= '12';
-export function inSeason(c, today) {
-  const s = c && c.season; if (!validSeason(s)) return true;
-  const md = today.slice(5);
-  return s.from <= s.to ? md >= s.from && md <= s.to : md >= s.from || md <= s.to;
-}
 const md = (x) => { const [m, d] = x.split('-').map(Number); return MON[m - 1] + ' ' + d; };
 export const seasonLabel = (s) => (validSeason(s) ? md(s.from) + ' to ' + md(s.to) : '');
-// the first day the chore is back (a date), or null when it is in season now
-export function backOn(c, today) {
-  if (inSeason(c, today)) return null;
-  const y = +today.slice(0, 4), a = y + '-' + c.season.from; return a > today ? a : (y + 1) + '-' + c.season.from;
-}
 // the days of a window, so a project can be spread: one per week on `weekday` (0 Sunday .. 6 Saturday), first week = the one holding `from`
 export function weeksBetween(from, to, onDay = 6) {
   const out = []; let d = addDays(from, (onDay - weekday(from) + 7) % 7);

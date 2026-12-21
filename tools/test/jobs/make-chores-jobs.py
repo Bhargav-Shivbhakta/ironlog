@@ -10,6 +10,7 @@ import json, os
 W = '.widget[data-type="chores"] '
 def c(sel, setup=False): return {"click": sel, **({"setup": True} if setup else {})}
 def e(t): return {"expect": t}
+def ff(sel, t): return {"fill": [sel, t]}
 def f(sel, t): return {"type": [sel, t]}
 T = {"toast": True}
 def job(name, daily, *steps):
@@ -77,6 +78,7 @@ out['extra'] = [
   job('Automations: change a rule to Ask me', False, MORE(), SHEET('c.am.open'), c('.sheet [data-act="c.am|AUT-052~ask"]'), e('Rules')),
   job('Insights: see the three cards and open Why?', False, MORE(), SHEET('c.ins.open'), c('.sheet [data-act="c.why|C1"]'), e('Effort by week')),
   job('Add a chore (More, Add a chore, name, Add chore)', False, MORE(), SHEET('c.add.open'), f('#ad-n', 'Sweep the porch'), c('.sheet [data-act="c.add.save"]'), e('Sweep the porch added'), T),
+  job('Add a chore with time, steps, supplies and a note (More, Add a chore, fill, Add chore)', False, MORE(), SHEET('c.add.open'), f('#ad-n', 'Wipe the shelf'), ff('#ad-t', '18:00'), ff('#ad-st', 'Clear it\nWipe it'), ff('#ad-su', 'Cloth, spray'), ff('#ad-no', 'Blue cloth'), c('.sheet [data-act="c.add.save"]'), e('Wipe the shelf added'), T),
   job('Edit a chore (tap it, Edit, change the name, Save changes)', False, c(W + '.wl:not(.done) .rowbtn'), c('.sheet [data-act^="c.edit.open|"]'), f('#ad-n', 'Defrost the big fridge'), c('.sheet [data-act="c.add.save"]'), e('saved'), T),
   job('Delete a chore, then Undo (tap it, Delete, Undo)', False, c(W + '.wl:not(.done) .rowbtn'), c('.sheet [data-act^="c.del|"]'), e('deleted'), c('.toast [data-act="undo"]'), e('Undone')),
   job('Pause chores for a trip (More, Pause, dates, Pause)', False, MORE(), SHEET('c.hold.open'), {"fill": ['#hd-f', '2026-12-20']}, {"fill": ['#hd-t', '2026-12-27']}, c('.sheet [data-act="c.hold.save"]'), e('Chores paused'), T),
@@ -90,14 +92,13 @@ HIST = lambda: [MORE(), SHEET('c.page|history')]
 HUB = lambda p: [MORE(), SHEET('c.page|hub'), pc('c.page|' + p)]
 LOG = lambda: HIST() + [pc('c.hist.tab|log')]
 PG_ = None
-def ff(sel, t): return {"fill": [sel, t]}
 out['app'] = [
   job('History: performance, consistency and the heat map (More, History)', False, *HIST(), e('Consistency'), e('Activity'), e('Best day')),
   job('History: household pulse and room health (More, History)', False, *HIST(), e('Household pulse and room health')),
   job('History: weeks of consistency (8 to 12)', False, *HIST(), pc('c.hist.weeks|12'), e('12 weeks')),
   job('History: the completion log (More, History, Log)', False, *LOG(), e('Completion log'), e('Everyone')),
-  job('History: search the log (More, History, Log, type)', False, *LOG(), ff('#hl-q', 'fridge'), e('Clean the fridge')),
-  job('History: search by a person\'s name', False, *LOG(), ff('#hl-q', 'Sam'), e('Sam')),
+  job('History: search the log (More, History, Log, type)', False, *LOG(), ff('#hl-q', 'fridge'), e('.c-page .c-page-body :text("Clean the fridge")')),
+  job('History: search by a person\'s name', False, *LOG(), ff('#hl-q', 'Sam'), e('.c-page .c-page-body :text("Sam")')),
   once(job('History: filter by person (Sam)', False, *LOG(), pc('c.hist.person|sam'), e('Completion log'))),
   job('History: filter by From and To dates', False, *LOG(), {"fill": ['#hl-f', '2026-12-01']}, {"fill": ['#hl-t', '2026-12-10']}, e('Completion log')),
   once(job('History: edit a record (Log, pencil, change the note, Save)', False, *LOG(), c(PG + '[data-act^="c.hist.edit|"]'), e('Edit this record'), ff('#he-n', 'Checked twice'), pc('c.hist.esave'), e('Record saved'), T)),
