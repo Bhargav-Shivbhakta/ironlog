@@ -1,0 +1,406 @@
+$ node --test engines/pledge/test/*.test.js features/pledge/*.test.js
+TAP version 13
+# Subtest: eleven rules, each with a plain title and a mode list; Off is always allowed
+ok 1 - eleven rules, each with a plain title and a mode list; Off is always allowed
+  ---
+  duration_ms: 3.848966
+  type: 'test'
+  ...
+# Subtest: PLG-AUT-1: quit pledges are kept at night; one Undo takes the ticks back
+ok 2 - PLG-AUT-1: quit pledges are kept at night; one Undo takes the ticks back
+  ---
+  duration_ms: 9.735466
+  type: 'test'
+  ...
+# Subtest: PLG-AUT-2: Ask me offers a rest day for a missed day; accepting rests; Undo takes it back
+ok 3 - PLG-AUT-2: Ask me offers a rest day for a missed day; accepting rests; Undo takes it back
+  ---
+  duration_ms: 8.228328
+  type: 'test'
+  ...
+# Subtest: AUT-044: Do it ticks a linked pledge when the other app says so; one Undo; Off does nothing
+ok 4 - AUT-044: Do it ticks a linked pledge when the other app says so; one Undo; Off does nothing
+  ---
+  duration_ms: 5.167756
+  type: 'test'
+  ...
+# Subtest: every rule can be turned Off and then nothing happens
+ok 5 - every rule can be turned Off and then nothing happens
+  ---
+  duration_ms: 4.289693
+  type: 'test'
+  ...
+# Subtest: 1000 random ticks and unticks on two devices, with offline gaps: the final log is exactly what the last action per day said
+ok 6 - 1000 random ticks and unticks on two devices, with offline gaps: the final log is exactly what the last action per day said
+  ---
+  duration_ms: 154.464615
+  type: 'test'
+  ...
+# Subtest: a refused write puts the old copy back and says so; the tick is not shown as done
+ok 7 - a refused write puts the old copy back and says so; the tick is not shown as done
+  ---
+  duration_ms: 1.223801
+  type: 'test'
+  ...
+# Subtest: add, edit, remove, undo and the 30-day bin
+ok 8 - add, edit, remove, undo and the 30-day bin
+  ---
+  duration_ms: 8.116699
+  type: 'test'
+  ...
+# Subtest: tick, untick, undo, notes, past days, and the rules around them
+ok 9 - tick, untick, undo, notes, past days, and the rules around them
+  ---
+  duration_ms: 3.133402
+  type: 'test'
+  ...
+# Subtest: a pledge that ticks itself cannot be ticked by hand; manual mode lets go
+ok 10 - a pledge that ticks itself cannot be ticked by hand; manual mode lets go
+  ---
+  duration_ms: 1.472244
+  type: 'test'
+  ...
+# Subtest: numeric pledge: a value below the target does not tick, at or above does
+ok 11 - numeric pledge: a value below the target does not tick, at or above does
+  ---
+  duration_ms: 1.046416
+  type: 'test'
+  ...
+# Subtest: quit pledge: kept every day without a slip; a slip breaks that day; night tick writes the days
+ok 12 - quit pledge: kept every day without a slip; a slip breaks that day; night tick writes the days
+  ---
+  duration_ms: 2.04656
+  type: 'test'
+  ...
+# Subtest: earned, claim, a referee must confirm, start over, all with Undo
+ok 13 - earned, claim, a referee must confirm, start over, all with Undo
+  ---
+  duration_ms: 3.772296
+  type: 'test'
+  ...
+# Subtest: rest days and pauses: no miss, streak runs through, limits per month, undo
+ok 14 - rest days and pauses: no miss, streak runs through, limits per month, undo
+  ---
+  duration_ms: 3.506891
+  type: 'test'
+  ...
+# Subtest: a rest day is offered the morning after a miss, with the count left
+ok 15 - a rest day is offered the morning after a miss, with the count left
+  ---
+  duration_ms: 1.074236
+  type: 'test'
+  ...
+# Subtest: linked pledges tick themselves from the other apps and untick when the app takes it back
+ok 16 - linked pledges tick themselves from the other apps and untick when the app takes it back
+  ---
+  duration_ms: 3.493368
+  type: 'test'
+  ...
+# Subtest: reminders: usual time, only if not done, silent for linked, last chance, supporter nudge
+ok 17 - reminders: usual time, only if not done, silent for linked, last chance, supporter nudge
+  ---
+  duration_ms: 5.394526
+  type: 'test'
+  ...
+# Subtest: forfeit task, prize in Budget, last-chance block: the ports are used and every one undoes
+ok 18 - forfeit task, prize in Budget, last-chance block: the ports are used and every one undoes
+  ---
+  duration_ms: 3.125723
+  type: 'test'
+  ...
+# Subtest: a pledge a person cannot see: supporter view hides title and source; squad shows only who ticked
+ok 19 - a pledge a person cannot see: supporter view hides title and source; squad shows only who ticked
+  ---
+  duration_ms: 1.534814
+  type: 'test'
+  ...
+# Subtest: an invitation reaches the other person, who says yes (or no) and either can stop
+ok 20 - an invitation reaches the other person, who says yes (or no) and either can stop
+  ---
+  duration_ms: 7.619943
+  type: 'test'
+  ...
+# Subtest: events: pledge.failed (once, with the day it was lost), pledge.claimed and pledge.restDay
+ok 21 - events: pledge.failed (once, with the day it was lost), pledge.claimed and pledge.restDay
+  ---
+  duration_ms: 2.230692
+  type: 'test'
+  ...
+# Subtest: weekly pledge: ticks this week against the target, and a chore pledge can be saved from the chores list
+ok 22 - weekly pledge: ticks this week against the target, and a chore pledge can be saved from the chores list
+  ---
+  duration_ms: 1.355352
+  type: 'test'
+  ...
+# Subtest: recap: a weekly pledge that started after last week is not counted, and a part week is capped
+ok 23 - recap: a weekly pledge that started after last week is not counted, and a part week is capped
+  ---
+  duration_ms: 1.692168
+  type: 'test'
+  ...
+# Subtest: weekly pledge: the target is met at exactly the target (not before, not only after), and a chore pledge needs a chore
+ok 24 - weekly pledge: the target is met at exactly the target (not before, not only after), and a chore pledge needs a chore
+  ---
+  duration_ms: 0.449543
+  type: 'test'
+  ...
+# Subtest: remind me at 8 pm: a real reminder goes to the Notifications engine, Undo takes it back, and it is not offered once 8 pm has passed
+ok 25 - remind me at 8 pm: a real reminder goes to the Notifications engine, Undo takes it back, and it is not offered once 8 pm has passed
+  ---
+  duration_ms: 0.945446
+  type: 'test'
+  ...
+# Subtest: golden calc, isDue, dueToday, weeks: 60 pledges x 24 days [UTC]
+ok 26 - golden calc, isDue, dueToday, weeks: 60 pledges x 24 days [UTC]
+  ---
+  duration_ms: 518.754754
+  type: 'test'
+  ...
+# Subtest: golden calc, isDue, dueToday, weeks: 60 pledges x 24 days [Pacific/Auckland]
+ok 27 - golden calc, isDue, dueToday, weeks: 60 pledges x 24 days [Pacific/Auckland]
+  ---
+  duration_ms: 491.283266
+  type: 'test'
+  ...
+# Subtest: golden calc, isDue, dueToday, weeks: 60 pledges x 24 days [America/Los_Angeles]
+ok 28 - golden calc, isDue, dueToday, weeks: 60 pledges x 24 days [America/Los_Angeles]
+  ---
+  duration_ms: 385.504212
+  type: 'test'
+  ...
+# Subtest: rest days and pauses change nothing when unused, and shift the end when used
+ok 29 - rest days and pauses change nothing when unused, and shift the end when used
+  ---
+  duration_ms: 0.318173
+  type: 'test'
+  ...
+# Subtest: golden sources: 27 source settings x 6 worlds [UTC]
+ok 30 - golden sources: 27 source settings x 6 worlds [UTC]
+  ---
+  duration_ms: 136.066476
+  type: 'test'
+  ...
+# Subtest: golden sources: 27 source settings x 6 worlds [Pacific/Auckland]
+ok 31 - golden sources: 27 source settings x 6 worlds [Pacific/Auckland]
+  ---
+  duration_ms: 81.660363
+  type: 'test'
+  ...
+# Subtest: golden sources: 27 source settings x 6 worlds [America/Los_Angeles]
+ok 32 - golden sources: 27 source settings x 6 worlds [America/Los_Angeles]
+  ---
+  duration_ms: 137.851986
+  type: 'test'
+  ...
+# Subtest: every live source type is in the catalogue, with the live labels where they are not reworded
+ok 33 - every live source type is in the catalogue, with the live labels where they are not reworded
+  ---
+  duration_ms: 9.664959
+  type: 'test'
+  ...
+# Subtest: needsOf collects what the active linked pledges need
+ok 34 - needsOf collects what the active linked pledges need
+  ---
+  duration_ms: 0.147512
+  type: 'test'
+  ...
+# Subtest: migration: the old whole-state document becomes one record per pledge, same maths, others left alone
+ok 35 - migration: the old whole-state document becomes one record per pledge, same maths, others left alone
+  ---
+  duration_ms: 7.607294
+  type: 'test'
+  ...
+# Subtest: fromLive/toLive round trip keeps every field the maths reads
+ok 36 - fromLive/toLive round trip keeps every field the maths reads
+  ---
+  duration_ms: 0.484831
+  type: 'test'
+  ...
+# Subtest: export, then restore on a fresh device: same pledges and ticks; restore twice adds nothing; CSV has a row each
+ok 37 - export, then restore on a fresh device: same pledges and ticks; restore twice adds nothing; CSV has a row each
+  ---
+  duration_ms: 8.871422
+  type: 'test'
+  ...
+# Subtest: restore never loses ticks already there
+ok 38 - restore never loses ticks already there
+  ---
+  duration_ms: 2.327257
+  type: 'test'
+  ...
+# Subtest: AI client: every state has a plain message and the rules answer still works
+ok 39 - AI client: every state has a plain message and the rules answer still works
+  ---
+  duration_ms: 23.215304
+  type: 'test'
+  ...
+# Subtest: photo store: Storage when there is a key, small inline when not, too-big refused plainly, bad file refused
+ok 40 - photo store: Storage when there is a key, small inline when not, too-big refused plainly, bad file refused
+  ---
+  duration_ms: 0.794988
+  type: 'test'
+  ...
+# Subtest: templates: exactly 40, each valid; keyword sources; vague words made measurable; goals become proposals
+ok 41 - templates: exactly 40, each valid; keyword sources; vague words made measurable; goals become proposals
+  ---
+  duration_ms: 0.833259
+  type: 'test'
+  ...
+# Subtest: stats and the Insights input: facts only, no titles needed
+ok 42 - stats and the Insights input: facts only, no titles needed
+  ---
+  duration_ms: 3.394577
+  type: 'test'
+  ...
+# pledge perf (ms, 12 pledges x 1700 days): {"load":55.3,"list+calc":1.9,"today":2.7,"stats":0.1,"recap":4.1,"insightInput":6.3,"offers":1.2,"notices":1.3,"tick":2.3,"syncLinked":10.8,"exportJson":3,"exportCsv":15.5}
+# (node:3295) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/tools/perf/sample/gen.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: five years: load, list, today, stats, recap, insights input, reminders, linked sync, export all fast
+ok 43 - five years: load, list, today, stats, recap, insights input, reminders, linked sync, export all fast
+  ---
+  duration_ms: 418.896625
+  type: 'test'
+  ...
+# Subtest: names off (the default): the supporter gets "A pledge", no prize name, and none of the private fields
+ok 44 - names off (the default): the supporter gets "A pledge", no prize name, and none of the private fields
+  ---
+  duration_ms: 12.695755
+  type: 'test'
+  ...
+# Subtest: names on: the title and prize name are shared, and turning it off again hides them again
+ok 45 - names on: the title and prize name are shared, and turning it off again hides them again
+  ---
+  duration_ms: 3.911905
+  type: 'test'
+  ...
+# Subtest: the partner cannot read the pledge itself, and a pledge nobody helps with has no share record
+ok 46 - the partner cannot read the pledge itself, and a pledge nobody helps with has no share record
+  ---
+  duration_ms: 2.483963
+  type: 'test'
+  ...
+# Subtest: stopping or deleting empties the share record; ticks keep the streak current
+ok 47 - stopping or deleting empties the share record; ticks keep the streak current
+  ---
+  duration_ms: 3.745169
+  type: 'test'
+  ...
+# Subtest: a referee confirms a claim through the share record and the owner app applies it
+ok 48 - a referee confirms a claim through the share record and the owner app applies it
+  ---
+  duration_ms: 4.967438
+  type: 'test'
+  ...
+# Subtest: migration: a pledge shared before the share record existed gets its record at the next load, with names off
+ok 49 - migration: a pledge shared before the share record existed gets its record at the next load, with names off
+  ---
+  duration_ms: 1.823836
+  type: 'test'
+  ...
+# Subtest: every engine file is 300 lines or fewer and does not import an outside service
+ok 50 - every engine file is 300 lines or fewer and does not import an outside service
+  ---
+  duration_ms: 3.047913
+  type: 'test'
+  ...
+# Subtest: no emails, keys or real names in the engine or its tests
+ok 51 - no emails, keys or real names in the engine or its tests
+  ---
+  duration_ms: 3.559738
+  type: 'test'
+  ...
+# (node:3316) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/pledge/ideas.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: recap ideas: one per app, at least four different apps, none already a pledge
+ok 52 - recap ideas: one per app, at least four different apps, none already a pledge
+  ---
+  duration_ms: 8.244887
+  type: 'test'
+  ...
+# (node:3323) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/pledge/model.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the board: 3 due today, 1 kept (the linked one ticked itself), the best streak, rest day for weekdays-only
+ok 53 - the board: 3 due today, 1 kept (the linked one ticked itself), the best streak, rest day for weekdays-only
+  ---
+  duration_ms: 20.964408
+  type: 'test'
+  ...
+# Subtest: check in and Undo; a linked pledge cannot be ticked by hand; claim and start over
+ok 54 - check in and Undo; a linked pledge cannot be ticked by hand; claim and start over
+  ---
+  duration_ms: 14.475629
+  type: 'test'
+  ...
+# Subtest: week stamps: Monday to Sunday, past missed days can be ticked, linked ones cannot; the calendar covers every day
+ok 55 - week stamps: Monday to Sunday, past missed days can be ticked, linked ones cannot; the calendar covers every day
+  ---
+  duration_ms: 18.652723
+  type: 'test'
+  ...
+# Subtest: widget bodies: every size draws, shows every control of the mockup, and long names are in the markup unchanged
+ok 56 - widget bodies: every size draws, shows every control of the mockup, and long names are in the markup unchanged
+  ---
+  duration_ms: 9.50721
+  type: 'test'
+  ...
+# Subtest: an empty home draws a first-run line with New pledge, and many pledges still draw
+ok 57 - an empty home draws a first-run line with New pledge, and many pledges still draw
+  ---
+  duration_ms: 26.080672
+  type: 'test'
+  ...
+# Subtest: sheets return a title and a body; the ticket has the calendar and the prize; wording is plain
+ok 58 - sheets return a title and a body; the ticket has the calendar and the prize; wording is plain
+  ---
+  duration_ms: 13.337875
+  type: 'test'
+  ...
+# Subtest: with another household, names come from the people list, not fixed names
+ok 59 - with another household, names come from the people list, not fixed names
+  ---
+  duration_ms: 3.696851
+  type: 'test'
+  ...
+# (node:3330) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/pledge/peek.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Pledge is private (CEO 2026-12-18): the peek draws a quiet placeholder and never a kept body
+ok 60 - Pledge is private (CEO 2026-12-18): the peek draws a quiet placeholder and never a kept body
+  ---
+  duration_ms: 1.65814
+  type: 'test'
+  ...
+# (node:3337) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/pledge/photo.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the form shows the photo with a Remove button, and none without a photo
+ok 61 - the form shows the photo with a Remove button, and none without a photo
+  ---
+  duration_ms: 14.676255
+  type: 'test'
+  ...
+# Subtest: Remove photo on a saved pledge clears it, and Undo brings it back
+ok 62 - Remove photo on a saved pledge clears it, and Undo brings it back
+  ---
+  duration_ms: 6.248535
+  type: 'test'
+  ...
+1..62
+# tests 62
+# suites 0
+# pass 62
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1568.318483
+
+
