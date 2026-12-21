@@ -153,8 +153,8 @@
   ]
  },
  {
-  "name": "App: Remind me at 8 pm from the Recap tab (three taps with Undo)",
-  "taps": 3,
+  "name": "App: Remind me at 8 pm from the Recap tab (two taps) and Undo",
+  "taps": 2,
   "daily": false,
   "steps": [
    {
@@ -170,7 +170,34 @@
     "toast": true
    },
    {
-    "click": ".toast [data-act=\"undo\"]"
+    "click": ".toast [data-act=\"undo\"]",
+    "undo": true
+   }
+  ]
+ },
+ {
+  "name": "App: change a pledge from the Pledges list (pencil, a field, Save)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-app-tab=\"pledges\"]:visible",
+    "setup": true
+   },
+   {
+    "click": ".pc-main .pc-prow [data-act^=\"p.sheet|edit~\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.f.miss|3\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.f.save\"]"
+   },
+   {
+    "expect": "saved"
+   },
+   {
+    "toast": true
    }
   ]
  }

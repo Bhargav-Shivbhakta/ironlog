@@ -69,32 +69,6 @@
   ]
  },
  {
-  "name": "Setup: change a pledge",
-  "taps": 4,
-  "daily": false,
-  "steps": [
-   {
-    "click": ".widget[data-type=\"pledge\"] .wl:not(.off) .tn"
-   },
-   {
-    "click": ".sheet [data-act^=\"p.sheet|edit~\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"p.f.miss|3\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"p.f.save\"]"
-   },
-   {
-    "expect": "saved"
-   },
-   {
-    "toast": true
-   }
-  ],
-  "once": true
- },
- {
   "name": "Setup: reminders and rest days",
   "taps": 2,
   "daily": false,
@@ -115,7 +89,7 @@
  },
  {
   "name": "Setup: a rest day and its Undo",
-  "taps": 4,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
@@ -131,13 +105,13 @@
     "expect": "Rest day set"
    },
    {
-    "click": ".toast [data-act=\"undo\"]"
+    "click": ".toast [data-act=\"undo\"]",
+    "undo": true
    },
    {
     "expect": "Undone"
    }
-  ],
-  "once": true
+  ]
  },
  {
   "name": "Setup: partner (ask Sam to cheer me on)",

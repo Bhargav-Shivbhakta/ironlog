@@ -139,6 +139,7 @@ test('remind me at 8 pm: a real reminder goes to the Notifications engine, Undo 
   const sent = [], gone = [], d = device({ ports: { notify: { submit: async (n) => { sent.push(n); return { status: 'queued' }; }, resolve: async (a, r) => { gone.push([a, r]); return true; } } } }), e = d.engine; await e.load();
   assert.equal(e.canRemind(), true); const r = await e.remindRecap(); assert.ok(!r.error); assert.equal(sent.length, 1); assert.equal(sent[0].app, 'pledge'); assert.equal(sent[0].at, 1200); assert.equal(sent[0].ref.id, 'recap:2026-12-14');
   await r.undo(); assert.deepEqual(gone, [['pledge', sent[0].ref]]);
+  d.state.min = 1199; assert.equal(e.canRemind(), true); d.state.min = 1200; assert.equal(e.canRemind(), false); assert.equal((await e.remindRecap()).error, 'late');   // exactly 8 pm is too late
   d.state.min = 21 * 60; assert.equal(e.canRemind(), false); assert.equal((await e.remindRecap()).error, 'late');
   assert.equal((await device().engine.remindRecap()).error, 'unavailable');
 });

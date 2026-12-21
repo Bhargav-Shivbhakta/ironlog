@@ -250,3 +250,8 @@
 /* the suggestion slot: height kept so the form never moves when a suggestion arrives */
 [data-app="pledge"] .sug-slot{min-height:calc(5.75rem * var(--text-scale,1));display:grid;align-content:center}
 [data-app="pledge"] .sug-idle{margin:0;color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+
+[data-app="pledge"] .photo-row{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+[data-app="pledge"] .photo-row .prize-img{width:64px;height:64px;object-fit:cover;border-radius:var(--radius-md)}
+.papp .pc-prow{display:flex;align-items:center;gap:var(--space-1)}
+.papp .pc-prow>.wl{flex:1;min-width:0}

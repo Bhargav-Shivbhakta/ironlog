@@ -1,8 +1,8 @@
 // Pledge new-pledge form: a tap right after typing a title that has a suggestion must land, and nothing below the title may move when the suggestion arrives.
-// Real pointer clicks 50 / 150 / 300 ms after the last key, 3 tries each, at 390 and 1440, on "Times a week" and "It ticks itself" (and a title without a suggestion).
+// Real pointer clicks 0 / 50 / 150 / 300 ms after the last key, 3 tries each, at 390 and 1440, on "Times a week" and "It ticks itself" (and a title without a suggestion).
 // node tools/test/pledge-form-tap.js        (exit 1 on any lost tap or any move)
 const srv = require('./srv');
-const DELAYS = [50, 150, 300], TRIES = 3, TITLES = [['Do my cardio', true], ['Plain words here', false]];
+const DELAYS = [0, 50, 150, 300], TRIES = 3, TITLES = [['Do my cardio', true], ['Plain words here', false]];
 (async () => {
   let bad = 0;
   for (const w of [390, 1440]) {
@@ -19,7 +19,7 @@ const DELAYS = [50, 150, 300], TRIES = 3, TITLES = [['Do my cardio', true], ['Pl
       const y1 = await p.locator('.sheet [data-act="p.f.mode|perweek"]').evaluate((e) => Math.round(e.getBoundingClientRect().top)).catch(() => null);
       const kindMoved = target === 'It ticks itself';                                   // choosing "ticks itself" adds the source list on purpose, so the move check is for the other tap
       const moved = !kindMoved && y1 !== null && Math.abs(y1 - y0) > 1;
-      if (on !== 'true' || moved || (hasSug && !sug && delay === 300 && target === 'Times a week' && k === 0 && false)) { bad++; console.log('FAIL', w, JSON.stringify(title), delay + 'ms', target, 'tap landed:', on === 'true', 'moved:', y0, '->', y1); }
+      if (on !== 'true' || moved) { bad++; console.log('FAIL', w, JSON.stringify(title), delay + 'ms', target, 'tap landed:', on === 'true', 'moved:', y0, '->', y1); }
       if (hasSug && !sug) { bad++; console.log('FAIL', w, title, delay + 'ms', 'no suggestion shown'); }
       await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(250);
       if (await p.locator('.sheet').count()) { const c = p.locator('.sheet [aria-label="Close"], .sheet .sheet-close'); if (await c.count()) await c.first().click().catch(() => {}); }
