@@ -1,0 +1,3 @@
+request: pk8k-mxxl5lng by builder
+PASS 10s #1 DUMP=1 node tools/test/peek-compare.js clock --only 390-S-precision-light 2>&1 | cut -c1-900
+    FAIL  clock S 390px precision light  pixels {"px":2100,"box":[15,23,129,174]}

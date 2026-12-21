@@ -1,0 +1,11 @@
+$ DUMP=1 node tools/test/peek-compare.js clock --only 390-S-precision-light 2>&1 | cut -c1-900
+FAIL  clock S 390px precision light  pixels {"px":2100,"box":[15,23,129,174]}
+   style diffs: color|fontFamily|fontSize|fontWeight|fontVariationSettings|fontOpticalSizing|letterSpacing|textRendering|transform|willChange|backdropFilter|opacity|filter|isolation|contain|contentVisibility|position|zIndex|background|overflow|animationName|transition 
+
+ANC peek shell v-today rgb(23, 25, 29)|-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Segoe UI", Roboto, sans-serif|17px|400|normal|auto|normal|auto|none|auto|none|1|none|auto|none|visible|relative|auto|rgb(255, 255, 255) none repeat scroll 0% 0% / auto padding-box border-box|hidden|none|all
+   ANC full shell v-today c-scrolled tabs-min rgb(23, 25, 29)|-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Segoe UI", Roboto, sans-serif|17px|400|normal|auto|normal|auto|none|auto|none|1|none|auto|none|visible|relative|auto|rgb(255, 255, 255) none repeat scroll 0% 0% / auto padding-box border-box|hidden|none|all
+   open tag peek: <section data-title="Clock" class="widget widget--S" data-app="clock" data-size="S" data-type="clock" data-id="clock-1" data-state="ready" aria-label="Clock widget, size S"> h=205.09375
+   open tag full: <section data-title="Clock" class="widget widget--S" data-app="clock" data-size="S" data-type="clock" data-id="clock-1" data-state="ready" aria-label="Clock widget, size S"> h=205.09375
+0 of 1 pass
+
+
