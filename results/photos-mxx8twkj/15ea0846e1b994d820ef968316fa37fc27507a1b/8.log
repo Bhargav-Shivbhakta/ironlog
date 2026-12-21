@@ -1,0 +1,5 @@
+$ node tools/test/shot.js 'features/chores/dev.html?widgets=chores:L' 390 $CI_SHOTS/chores-phone.png; node tools/test/shot.js 'features/chores/dev.html?widgets=chores:W' 1440 $CI_SHOTS/chores-laptop.png
+saved /home/runner/work/ironlog/ironlog/out/shots/chores-phone.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/chores-laptop.png errors: none
+
+

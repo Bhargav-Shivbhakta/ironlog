@@ -1,0 +1,5 @@
+$ node tools/test/shot.js 'app/training/index.html?widgets=training:L' 390 $CI_SHOTS/training-phone.png; node tools/test/shot.js 'app/training/index.html?widgets=training:W' 1440 $CI_SHOTS/training-laptop.png
+saved /home/runner/work/ironlog/ironlog/out/shots/training-phone.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/training-laptop.png errors: none
+
+

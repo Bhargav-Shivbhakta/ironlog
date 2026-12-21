@@ -1,0 +1,5 @@
+$ node tools/test/shot.js 'features/calendar/dev.html?widgets=calendar:L' 390 $CI_SHOTS/calendar-phone.png; node tools/test/shot.js 'features/calendar/dev.html?widgets=calendar:W' 1440 $CI_SHOTS/calendar-laptop.png
+saved /home/runner/work/ironlog/ironlog/out/shots/calendar-phone.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/calendar-laptop.png errors: none
+
+

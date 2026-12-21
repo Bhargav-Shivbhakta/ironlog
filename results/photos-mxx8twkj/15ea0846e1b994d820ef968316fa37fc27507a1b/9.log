@@ -1,0 +1,5 @@
+$ node tools/test/shot.js 'features/todo/dev.html?widgets=todo:L' 390 $CI_SHOTS/todo-phone.png; node tools/test/shot.js 'features/todo/dev.html?widgets=todo:W' 1440 $CI_SHOTS/todo-laptop.png
+saved /home/runner/work/ironlog/ironlog/out/shots/todo-phone.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/todo-laptop.png errors: none
+
+

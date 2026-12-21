@@ -1,0 +1,15 @@
+request: photos-mxx8twkj by builder
+PASS 10s #1 node tools/test/shot.js 'app/training/index.html?widgets=training:L' 390 $CI_SHOTS/training-phone.png; node tools/test/shot.js 'app/training/index.html?widgets=training:W' 1440 $CI_SHOTS/training-laptop.png
+PASS 10s #2 node tools/test/shot.js 'features/diet/dev.html?widgets=diet:L' 390 $CI_SHOTS/diet-phone.png; node tools/test/shot.js 'features/diet/dev.html?widgets=diet:W' 1440 $CI_SHOTS/diet-laptop.png
+PASS 10s #3 node tools/test/shot.js 'features/water/dev.html?widgets=water:L' 390 $CI_SHOTS/water-phone.png; node tools/test/shot.js 'features/water/dev.html?widgets=water:W' 1440 $CI_SHOTS/water-laptop.png
+PASS 10s #4 node tools/test/shot.js 'features/skin/dev.html?widgets=skin:L' 390 $CI_SHOTS/skin-phone.png; node tools/test/shot.js 'features/skin/dev.html?widgets=skin:W' 1440 $CI_SHOTS/skin-laptop.png
+PASS 10s #5 node tools/test/shot.js 'features/pledge/dev.html?widgets=pledge:L' 390 $CI_SHOTS/pledge-phone.png; node tools/test/shot.js 'features/pledge/dev.html?widgets=pledge:W' 1440 $CI_SHOTS/pledge-laptop.png
+PASS 10s #6 node tools/test/shot.js 'features/grocery/dev.html?widgets=grocery:L' 390 $CI_SHOTS/grocery-phone.png; node tools/test/shot.js 'features/grocery/dev.html?widgets=grocery:W' 1440 $CI_SHOTS/grocery-laptop.png
+PASS 10s #7 node tools/test/shot.js 'features/budget/preview.html?widgets=budget:L' 390 $CI_SHOTS/budget-phone.png; node tools/test/shot.js 'features/budget/preview.html?widgets=budget:W' 1440 $CI_SHOTS/budget-laptop.png
+PASS 10s #8 node tools/test/shot.js 'features/chores/dev.html?widgets=chores:L' 390 $CI_SHOTS/chores-phone.png; node tools/test/shot.js 'features/chores/dev.html?widgets=chores:W' 1440 $CI_SHOTS/chores-laptop.png
+PASS 10s #9 node tools/test/shot.js 'features/todo/dev.html?widgets=todo:L' 390 $CI_SHOTS/todo-phone.png; node tools/test/shot.js 'features/todo/dev.html?widgets=todo:W' 1440 $CI_SHOTS/todo-laptop.png
+PASS 10s #10 node tools/test/shot.js 'features/schedule/dev.html?widgets=schedule:L' 390 $CI_SHOTS/schedule-phone.png; node tools/test/shot.js 'features/schedule/dev.html?widgets=schedule:W' 1440 $CI_SHOTS/schedule-laptop.png
+PASS 10s #11 node tools/test/shot.js 'features/calendar/dev.html?widgets=calendar:L' 390 $CI_SHOTS/calendar-phone.png; node tools/test/shot.js 'features/calendar/dev.html?widgets=calendar:W' 1440 $CI_SHOTS/calendar-laptop.png
+PASS 10s #12 node tools/test/shot.js 'features/clock/dev.html?widgets=clock:L' 390 $CI_SHOTS/clock-phone.png; node tools/test/shot.js 'features/clock/dev.html?widgets=clock:W' 1440 $CI_SHOTS/clock-laptop.png
+PASS 10s #13 node tools/test/shot.js 'features/notes/dev.html?widgets=notes:L' 390 $CI_SHOTS/notes-phone.png; node tools/test/shot.js 'features/notes/dev.html?widgets=notes:W' 1440 $CI_SHOTS/notes-laptop.png
+PASS 10s #14 node tools/test/shot.js app/index.html 390 $CI_SHOTS/today-phone.png; node tools/test/shot.js app/index.html 1440 $CI_SHOTS/today-laptop.png
