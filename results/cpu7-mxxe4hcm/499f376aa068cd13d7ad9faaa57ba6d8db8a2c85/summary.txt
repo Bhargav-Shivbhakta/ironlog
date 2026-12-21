@@ -1,0 +1,2 @@
+request: cpu7-mxxe4hcm by builder
+PASS 22s #1 node tools/release/build.js >/dev/null 2>&1; node tools/perf/cpuprof.js --root dist --page app/index.html --top 6 --ms 3000; node tools/perf/cpuprof.js --root dist --page app/index.html --warm --top 6 --ms 3000; node tools/perf/cpuprof.js --root dist --page app/budget/index.html --warm --top 6 --ms 3000

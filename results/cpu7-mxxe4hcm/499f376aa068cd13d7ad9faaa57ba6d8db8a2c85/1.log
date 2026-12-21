@@ -1,0 +1,78 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/cpuprof.js --root dist --page app/index.html --top 6 --ms 3000; node tools/perf/cpuprof.js --root dist --page app/index.html --warm --top 6 --ms 3000; node tools/perf/cpuprof.js --root dist --page app/budget/index.html --warm --top 6 --ms 3000
+busy run 501 ms at 232 ms: yt chunk-JDV7COXC.js 224 | (program)  107 | ee chunk-JDV7COXC.js 102 | pt chunk-PMHMZNU2.js 20 | nt chunk-PMHMZNU2.js 17 | after chunk-JDV7COXC.js 7 | (garbage collector)  3
+busy run 153 ms at 2790 ms: yt chunk-JDV7COXC.js 78 | (program)  31 | after chunk-JDV7COXC.js 17 | pt chunk-PMHMZNU2.js 10 | ee chunk-JDV7COXC.js 3 | (garbage collector)  3 | appendChild  3
+busy run 125 ms at 734 ms: yt chunk-JDV7COXC.js 82 | (program)  25 | ee chunk-JDV7COXC.js 12 | after chunk-JDV7COXC.js 2 | D chunk-JDV7COXC.js 1 | te chunk-JDV7COXC.js 1 | g chunk-JDV7COXC.js 1
+busy run 98 ms at 113 ms: S chunk-IYPAG7SG.js 36 | (program)  28 | Ye boot-E53LINR2.js 12 | $ chunk-IYPAG7SG.js 3 | InjectedScript  2 | (anon) boot-E53LINR2.js 2 | Ae chunk-XUDELTYG.js 2
+by function (self ms at 4x):
+ 2365.2 ms  (idle) :-1
+  632.2 ms  (program) :-1
+  384.0 ms  yt chunk-JDV7COXC.js:0
+  117.3 ms  ee chunk-JDV7COXC.js:0
+   35.9 ms  S chunk-IYPAG7SG.js:0
+   30.4 ms  pt chunk-PMHMZNU2.js:0
+
+by file:
+ 2365.2 ms  (idle)
+  632.2 ms  (program)
+  553.3 ms  chunk-JDV7COXC.js
+   57.1 ms  boot-E53LINR2.js
+   48.9 ms  chunk-PMHMZNU2.js
+   42.0 ms  chunk-IYPAG7SG.js
+   27.8 ms  chunk-XUDELTYG.js
+   15.9 ms  chunk-3Y7ZSK4W.js
+   15.1 ms  chunk-XWUJAID3.js
+   14.7 ms  chunk-RNYKC2XP.js
+   13.0 ms  (garbage collector)
+   12.4 ms  chunk-J6KMQOEM.js
+busy run 160 ms at 170 ms: (program)  85 | S chunk-IYPAG7SG.js 35 | (anon) chunk-I23Z72WT.js 5 | Ye boot-E53LINR2.js 5 | (anon) boot-E53LINR2.js 5 | pt chunk-PMHMZNU2.js 3 | $ chunk-IYPAG7SG.js 2
+busy run 145 ms at 350 ms: yt chunk-JDV7COXC.js 86 | (program)  25 | ee chunk-JDV7COXC.js 11 | pt chunk-PMHMZNU2.js 8 | (anon)  3 | T chunk-YUCMN4IF.js 3 | k chunk-F6MKYHYQ.js 2
+busy run 124 ms at 2547 ms: yt chunk-JDV7COXC.js 78 | after chunk-JDV7COXC.js 16 | pt chunk-PMHMZNU2.js 10 | (program)  10 | ee chunk-JDV7COXC.js 3 | te chunk-JDV7COXC.js 1 | ht chunk-JDV7COXC.js 1
+busy run 118 ms at 537 ms: yt chunk-JDV7COXC.js 78 | (program)  23 | ee chunk-JDV7COXC.js 8 | after chunk-JDV7COXC.js 3 | appendChild  1 | (anon) chunk-JDV7COXC.js 1 | Vt chunk-JDV7COXC.js 1
+by function (self ms at 4x):
+ 2438.0 ms  (idle) :-1
+  614.8 ms  (program) :-1
+  242.3 ms  yt chunk-JDV7COXC.js:0
+   35.2 ms  S chunk-IYPAG7SG.js:0
+   35.0 ms  pt chunk-PMHMZNU2.js:0
+   24.2 ms  after chunk-JDV7COXC.js:0
+
+by file:
+ 2438.0 ms  (idle)
+  614.8 ms  (program)
+  307.8 ms  chunk-JDV7COXC.js
+   50.6 ms  chunk-PMHMZNU2.js
+   43.1 ms  chunk-IYPAG7SG.js
+   42.2 ms  boot-E53LINR2.js
+   33.7 ms  chunk-XUDELTYG.js
+   12.8 ms  (garbage collector)
+   12.5 ms  chunk-XWUJAID3.js
+   11.6 ms  chunk-RNYKC2XP.js
+   10.2 ms  chunk-AVWTAFWI.js
+    9.2 ms  
+busy run 67 ms at 183 ms: (program)  26 | pt chunk-PMHMZNU2.js 15 | nt chunk-PMHMZNU2.js 13 | Ye boot-E53LINR2.js 3 | InjectedScript  2 | T chunk-YUCMN4IF.js 2 | (anon)  1
+busy run 65 ms at 118 ms: S chunk-IYPAG7SG.js 33 | (program)  14 | Ye boot-E53LINR2.js 5 | $ chunk-IYPAG7SG.js 3 | (anon) chunk-I23Z72WT.js 2 | (anon) boot-E53LINR2.js 2 | (anon) chunk-N3FKOOVW.js 1
+busy run 50 ms at 2022 ms: (program)  18 | (anon) chunk-E7RYSHWF.js 14 | te chunk-WUYOFY25.js 3 | Pt chunk-Q5PFVYIB.js 2 | (garbage collector)  2 | (anon) chunk-YUCMN4IF.js 1 | load chunk-E7RYSHWF.js 1
+busy run 29 ms at 251 ms: (program)  18 | query  3 | Ae chunk-XUDELTYG.js 2 | (garbage collector)  2 | (anon) boot-E53LINR2.js 1 | (anon)  1 | _cached  1
+by function (self ms at 4x):
+ 2820.9 ms  (idle) :-1
+  247.8 ms  (program) :-1
+   33.3 ms  S chunk-IYPAG7SG.js:0
+   17.2 ms  pt chunk-PMHMZNU2.js:0
+   14.3 ms  (anon) chunk-E7RYSHWF.js:0
+   12.7 ms  nt chunk-PMHMZNU2.js:0
+
+by file:
+ 2820.9 ms  (idle)
+  247.8 ms  (program)
+   36.6 ms  chunk-IYPAG7SG.js
+   31.8 ms  chunk-PMHMZNU2.js
+   24.9 ms  boot-E53LINR2.js
+   20.2 ms  chunk-XUDELTYG.js
+   19.9 ms  chunk-E7RYSHWF.js
+    9.3 ms  (garbage collector)
+    9.2 ms  isElementVisible
+    8.2 ms  chunk-WUYOFY25.js
+    7.0 ms  chunk-BRAJ2SCP.js
+    6.7 ms  index.html?seed=0
+
+
