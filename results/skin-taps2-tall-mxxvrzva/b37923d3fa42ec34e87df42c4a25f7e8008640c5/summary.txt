@@ -1,0 +1,4 @@
+request: skin-taps2-tall-mxxvrzva by builder
+FAIL 2017s #1 node tools/test/training-taps.js tools/test/jobs/skin-tall.json --page 'features/skin/dev.html?widgets=skin:T' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | Tall: 7 Spots today: plus, inline | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Tall: 8 Reaction chip, inline | locator.click: Timeout 3000ms exceeded.
