@@ -1,0 +1,12 @@
+request: budr-ui-mxxv9e4s by builder
+PASS 27s #1 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&panel=bills&theme=light' --widths 390,1440 --larger --no-toast; true
+PASS 27s #2 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&panel=bills&theme=dark' --widths 390,1440 --larger --no-toast; true
+PASS 27s #3 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:W&panel=bills&theme=light' --widths 390,1440 --larger --no-toast; true
+PASS 27s #4 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:W&panel=bills&theme=dark' --widths 390,1440 --larger --no-toast; true
+PASS 27s #5 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:T&panel=bills&theme=light' --widths 390,1440 --larger --no-toast; true
+PASS 27s #6 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:T&panel=bills&theme=dark' --widths 390,1440 --larger --no-toast; true
+PASS 39s #7 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:S' --widths 390,820,1440 --larger --no-toast; true
+PASS 39s #8 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:M' --widths 390,820,1440 --larger --no-toast; true
+PASS 39s #9 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L' --widths 390,820,1440 --larger --no-toast; true
+PASS 40s #10 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:W' --widths 390,820,1440 --larger --no-toast; true
+PASS 41s #11 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:T' --widths 390,820,1440 --larger --no-toast; true
