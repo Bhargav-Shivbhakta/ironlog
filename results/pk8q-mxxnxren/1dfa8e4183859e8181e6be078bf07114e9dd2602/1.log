@@ -1,0 +1,4 @@
+$ node tools/test/peek-compare.js clock --widths 390,1440 2>&1 | cut -c1-300 | grep -E 'FAIL|of [0-9]+ pass'
+60 of 60 pass
+
+

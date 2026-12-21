@@ -1,0 +1,2 @@
+request: pk8q-mxxnxren by builder
+PASS 534s #1 node tools/test/peek-compare.js clock --widths 390,1440 2>&1 | cut -c1-300 | grep -E 'FAIL|of [0-9]+ pass'
