@@ -1,0 +1,6 @@
+request: cf-sch-misc-mxxw7ju4 by builder
+PASS 175s #1 node features/schedule/clip-check.js
+PASS 234s #2 node features/schedule/sheet-sweep.js
+PASS 19s #3 node features/schedule/drag-check.js
+PASS 27s #4 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:S,schedule:M' --widths 390,1440 --larger
+PASS 14s #5 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W,schedule:T' --widths 1440 --larger
