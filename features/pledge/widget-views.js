@@ -52,15 +52,15 @@ export function ticketMini(m, r) {
     `<div class="kv" style="--n:3"><div><small>Streak</small><b>${r.c.streak}</b></div><div><small>Missed</small><b>${r.c.missed} of ${r.c.allowed}</b></div><div><small>Days left</small><b>${r.c.daysLeft}</b></div></div>${prize(m, r)}</div>`;
 }
 const dayNo = (m, r) => Math.max(1, Math.min(r.p.length, Math.round((Date.parse(m.b.today) - Date.parse(r.p.start)) / 864e5) + 1));
-const empty = (m) => `<div class="wempty"><p class="wq">No pledges yet</p><p class="wsub">Make one promise you can keep.</p><div class="wfoot">${btn('new', 'New pledge', 'btn--primary', 'plus')}</div></div>`;
+const empty = (m) => { const last = (m && m.rows ? m.rows() : []).filter((r) => r.st !== 'active').pop(); return `<div class="wempty"><p class="wq">${last ? 'Last: ' + (last.st === 'kept' ? 'kept' : last.st) : 'No pledges yet'}</p><p class="wsub">${last ? esc(last.p.title) : 'Make one promise you can keep.'}</p><div class="wfoot">${btn('new', last ? 'Start a new pledge' : 'New pledge', 'btn--primary', 'plus')}</div></div>`; };
 
 export function bodyOne(m) {
-  const r = m.row(m.ui.sel) || m.active()[0]; if (!r) return empty(m);
+  const r = m.row(m.ui.sel) || m.active()[0] || m.finished()[0]; if (!r) return empty(m);
   if (r.st !== 'active') return tileNum(r.st === 'kept' ? 'Kept' : '—', '') + `<p class="wsub">${esc(r.p.title)}</p><div class="wfoot">${btn('sheet|ticket~' + r.id, 'Open', 'btn--secondary')}</div>`;
   return tileNum(r.c.streak, 'day streak') + `<p class="wsub" data-drop="1">${esc(r.p.title)}</p><div class="wfoot">${!r.linked && !r.quit && r.dueToday ? checkBtn(r) : btn('sheet|ticket~' + r.id, 'Open', 'btn--secondary')}</div>`;
 }
 export function body(m, size) {
-  if (!m.b || !m.rows().length) return empty(m);
+  if (!m.b || (!m.active().length && !m.finished().length)) return empty(m);
   const d = m.due(), k = m.kept(), nx = m.nextSelf(), rows = m.order();
   if (size === 'S') return tileNum(k.length + ' of ' + d.length, 'kept') + `<div class="t-segs" aria-hidden="true" data-drop="2">${d.map((r) => `<i class="${r.today ? 'f' : ''}"></i>`).join('')}</div><p class="wsub" data-drop="1">${nx ? 'Next: ' + esc(nx.p.title) : 'All kept today'}</p><div class="wfoot">${nx ? btn('check|' + nx.id, 'Check in', 'btn--primary', 'check', ` aria-label="Check in today: ${esc(nx.p.title)}"`) : btn('sheet|all', 'All pledges', 'btn--secondary')}</div>`;
   if (size === 'M') { const still = rows.filter((r) => r.dueToday && !r.today && !r.linked && !r.quit); return sumBtn(m) + (still.length ? still : rows).slice(0, 2).map((r, i) => prow(m, r, { short: true, drop: i ? 1 : null })).join(''); }
