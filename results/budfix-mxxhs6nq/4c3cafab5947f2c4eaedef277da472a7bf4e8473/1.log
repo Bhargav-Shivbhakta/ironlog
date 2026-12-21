@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-polish.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true
+FAIL precision 390 | weekly 3 taps | Import an OFX file | locator.waitFor: Timeout 2500ms exceeded.
+PASS precision 390 | weekly 3 taps | Percent split: live total and error beside the fields
+PASS precision 390 | weekly 2 taps | Repeat edit form is open
+PASS precision 390 | weekly 2 taps | Import result shown
+budget-polish.json: 4 job runs, 3 passed, 1 failed; 4 jobs (0 daily, max -Infinity taps; 4 weekly, max 3 taps)
+
+

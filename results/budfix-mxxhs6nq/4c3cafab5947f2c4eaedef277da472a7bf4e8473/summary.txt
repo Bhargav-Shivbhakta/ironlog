@@ -1,0 +1,4 @@
+request: budfix-mxxhs6nq by builder
+PASS 258s #1 V=1 node tools/test/training-taps.js tools/test/jobs/budget-polish.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true
+    FAIL precision 390 | weekly 3 taps | Import an OFX file | locator.waitFor: Timeout 2500ms exceeded.
+TIMEOUT 720s #2 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true
