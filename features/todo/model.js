@@ -17,7 +17,7 @@ export function dLabel(today, o) {
 export function dShort(today, o) { if (o == null) return 'Someday'; if (o === 0) return 'Today'; if (o === 1) return 'Tomorrow'; const k = addDays(today, o); return WD[weekday(k)].slice(0, 3) + ' ' + dnum(k); }
 export const longDay = (k) => WD[weekday(k)] + ' ' + dnum(k);
 export const fmt = (m) => timeShort(fromMin(m));
-export const hhmm = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+export const hhmm = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : timeShort(d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0')); };   // follows the 12/24-hour setting
 
 // one task, mockup shape. `who`: 'to' = I gave it, 'from' = it was given to me.
 export function rowOf(t, ctx) {
