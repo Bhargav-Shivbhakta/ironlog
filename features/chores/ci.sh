@@ -8,5 +8,5 @@ node tools/ci/submit.js --name "$N" --no-wait --minutes 25 \
   --cmd "node tools/test/ui-check.js '$U?widgets=chores:M' --widths 390,820,1440 --larger --jobs $J/chores-m.json" \
   --cmd "node tools/test/ui-check.js '$U?widgets=chores:L&history=1' --widths 390,820,1440 --larger --jobs $J/chores-l.json" \
   --cmd "node tools/test/ui-check.js '$U?widgets=chores:L&history=1&merge=1' --widths 390,820,1440 --larger --jobs $J/chores-extra.json" \
-  --cmd "node tools/test/ui-check.js '$U?widgets=chores:L&history=1' --widths 390,820,1440 --larger --jobs $J/chores-app.json" \
+  --cmd "node tools/test/ui-check.js '$U?widgets=chores:L&history=1&svc=1&merge=1' --widths 390,820,1440 --larger --no-toast --jobs $J/chores-app.json" \
   --preset node

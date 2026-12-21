@@ -65,6 +65,7 @@ The model called `who()` and the engine called `me()`; a door that passed a name
 - Plans, routines and trip lists are inputs (`deps`), not built in.
 
 ## P-1: live features not ported, or changed (one line each, for the CEO)
+- The old "Diet ↗" link in Chores: not needed; the Diet widget sits on the same Today screen.
 - Reset to the original demo data (CHR-114): not built, and left as it is until the CEO decides (the lead has the question). It was one household's data.
 - Name-substring match in stats ("Ann" matched "Anna"): replaced with exact match.
 - The Hub widget's own due-date copy ignored `startDate` for never-done every-N-days chores: the engine uses the Chores page rule.
