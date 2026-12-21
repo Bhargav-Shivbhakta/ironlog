@@ -1,0 +1,3 @@
+request: sv2-perf-mxx89x0h by builder
+PASS 78s #1 node tools/release/build.js >/dev/null && node tools/perf/profile.js --only schedule,pledge --runs 3 --vp phone,laptop --root dist --query seed=0 --json > $CI_SHOTS/prof.json; tail -c 3000 $CI_SHOTS/prof.json; node tools/perf/profile.js --only schedule,pledge --runs 3 --vp phone,laptop --root dist --query seed=0
+PASS 13s #2 node tools/perf/profile.js --only schedule --runs 3 --vp phone --query seed=0

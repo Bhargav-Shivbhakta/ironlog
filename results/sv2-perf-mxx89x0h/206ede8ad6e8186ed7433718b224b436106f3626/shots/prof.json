@@ -1,0 +1,15 @@
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| schedule | 460 | 186 | 43 | 1.00 | 0.15 | 0.31 | 1.88 | 186 | 1.08 | 1 / 51 | 1 / 50 | 0 | 0 | BYTES LONGTASK |
+| pledge | 460 | 186 | 41 | 1.01 | 0.15 | - | - | - | 1.11 | 1 / 55 | 1 / 54 | 0 | 0 | BYTES LONGTASK |
+
+### laptop
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| schedule | 460 | 186 | 43 | 1.01 | 0.17 | 0.36 | 1.80 | 185 | 1.11 | 2 / 57 | 2 / 55 | 0 | 0 | BYTES LONGTASK |
+| pledge | 460 | 186 | 41 | 1.00 | 0.15 | - | - | - | 1.11 | 2 / 53 | 2 / 52 | 0 | 0 | BYTES LONGTASK |
