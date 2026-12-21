@@ -1,0 +1,56 @@
+$ node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&running=1&h12=1&long=1&big=1' --widths 390,1440 --larger --jobs tools/test/jobs/clock-m-running.json
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 446>238
+  warn overlap: ellipsis Laundry laundry and then som 309>31
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 462>238
+  warn overlap: ellipsis Laundry laundry and then som 314>17
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+precision 1440 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 446>341
+  warn overlap: ellipsis Gym gym and then some more w 384>341
+  warn overlap: ellipsis Laundry laundry and then som 309>135
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+precision 1440 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 462>341
+  warn overlap: ellipsis Gym gym and then some more w 399>341
+  warn overlap: ellipsis Laundry laundry and then som 314>121
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 446>234
+  warn overlap: ellipsis Laundry laundry and then som 309>26
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 462>234
+  warn overlap: ellipsis Laundry laundry and then som 314>14
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+almanac 1440 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 446>337
+  warn overlap: ellipsis Gym gym and then some more w 384>337
+  warn overlap: ellipsis Laundry laundry and then som 309>129
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+almanac 1440 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 462>337
+  warn overlap: ellipsis Gym gym and then some more w 399>337
+  warn overlap: ellipsis Laundry laundry and then som 314>117
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 446>236
+  warn overlap: ellipsis Laundry laundry and then som 309>29
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+daylight 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 462>236
+  warn overlap: ellipsis Laundry laundry and then som 314>15
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 446>339
+  warn overlap: ellipsis Laundry laundry and then som 309>133
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Wake up wake up and then som 462>339
+  warn overlap: ellipsis Laundry laundry and then som 314>119
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+RESULT: PASS (12 warnings)
+
+
