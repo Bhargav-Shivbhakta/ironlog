@@ -1,0 +1,19 @@
+$ node tools/check/rules-check.js | grep -i 'calendar\|design/kit\|RESULT' ; true
+        docs/reviews/calendar-verify-2026-12-18.md:30  email        2     mockup/doc sample: reviewer confirms
+        engines/calendar/test/corpus.js:20             email        2     mockup/doc sample: reviewer confirms
+        engines/calendar/test/engine.test.js:11        email        1     mockup/doc sample: reviewer confirms
+        engines/calendar/test/units.test.js:81         email        7     mockup/doc sample: reviewer confirms
+        apps/calendar.html   new   -       2167  FAIL   
+        design/widgets/calendar.html:1360         function iso(d){return d.toISOString().slice(0,10)}                                       
+        features/integration/packs/calendar.js:4  const addDays = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString()
+        apps/calendar-v2.css
+        save     21     helper  apps/calendar.html, apps/checklist.html, apps/grocery.html, apps/pledge.html, +17         
+        addDays  19     helper  apps/app.js, apps/calendar.html, apps/chores.html, apps/grocery.html, +15                 
+        apps/calendar.html  7              no              0            0             0                         7      
+        www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js        no integrity                            30     apps/budget.html, apps/calendar.html, apps/checklist.html, …                                     
+        www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js       no integrity                            30     apps/budget.html, apps/calendar.html, apps/checklist.html, …                                     
+        www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js  no integrity                            30     apps/budget.html, apps/calendar.html, apps/checklist.html, …                                     
+        page                kind     files  KB    budget KB  result      biggest files (KB)                                                         
+RESULT: FAIL (do not push: Q-1)
+
+

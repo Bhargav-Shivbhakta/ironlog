@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/calendar-wide.json --page 'features/calendar/dev.html?widgets=calendar:W' --widths 1440,820
+calendar-wide.json: 22 job runs, 22 passed, 0 failed; 11 jobs (7 daily, max 2 taps; 4 weekly, max 3 taps)
+
+

@@ -1,0 +1,7 @@
+request: cal-twt-mxxw028r by builder
+PASS 725s #1 node tools/test/training-taps.js tools/test/jobs/calendar-wide.json --page 'features/calendar/dev.html?widgets=calendar:W' --widths 1440,820
+PASS 328s #2 node tools/test/training-taps.js tools/test/jobs/calendar-tall.json --page 'features/calendar/dev.html?widgets=calendar:T' --widths 1440,820
+PASS 57s #3 node features/calendar/check/clicks.js
+FAIL 4s #4 node tools/release/build.js
+    FAIL training: 16.8 KB (heaviest modules: features/training/widget-views-core.js (8.9 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.0 KB min); features/training/html-core.js (1.4 KB min))
+PASS 363s #5 node tools/check/rules-check.js | grep -i 'calendar\|design/kit\|RESULT' ; true
