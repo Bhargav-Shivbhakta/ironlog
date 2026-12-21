@@ -1,0 +1,42 @@
+$ true && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:M' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-m.json
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Deep workNow · 1 h 20 min le 326>326
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Deep workNow · 1 h 20 min le 356>356
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+RESULT: PASS (2 warnings)
+
+
