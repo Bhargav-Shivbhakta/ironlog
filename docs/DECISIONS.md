@@ -2,6 +2,9 @@
 
 Newest first. Each entry gives the decision, why, and where it lives in the code.
 
+## 2026-12-21 CEO: copy the owners' old Training programme and Skin routine into the new app
+The copier turns each owner's old programme and skin routine into their own private plan in the new app. The personal content never enters the public repo: it is read at copy time from the owners' private data (users/{uid}/apps/hub/data/plan and .../personal, or the live seed the old app loads), never written into files.
+
 ## 2026-12-21 CEO: old Hub voice and Quick add save straight into the new app
 For a released app, the old Hub's voice "add task", voice "complete chore" and the title-bar Quick add write directly into the new app's data (not the old data).
 
