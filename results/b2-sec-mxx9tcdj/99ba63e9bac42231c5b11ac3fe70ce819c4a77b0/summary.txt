@@ -1,0 +1,7 @@
+request: b2-sec-mxx9tcdj by builder
+PASS 41s #1 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=recurring' --widths 390,820,1440 --larger --no-toast
+PASS 41s #2 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=categories' --widths 390,820,1440 --larger --no-toast
+PASS 41s #3 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=currency' --widths 390,820,1440 --larger --no-toast
+PASS 41s #4 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sheet=import' --widths 390,820,1440 --larger --no-toast
+PASS 41s #5 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=charts' --widths 390,820,1440 --larger --no-toast
+PASS 28s #6 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sec=overview' --widths 390,1440 --larger --no-toast
