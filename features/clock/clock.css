@@ -177,6 +177,9 @@
 [data-app="clock"] .b-M .wfoot .btn{padding-inline:8px;gap:4px;min-width:0;flex:none;white-space:nowrap}
 [data-app="clock"] .tpause{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:44px;min-width:0;flex:1 1 auto;padding:0 10px;border-radius:22px;background:var(--color-fill);color:var(--color-ink);font:600 calc(.875rem * var(--text-scale))/1 var(--font-sans);text-align:start}
 [data-app="clock"] .tpause .icon{flex:none;color:var(--color-accent-ink)}
-[data-app="clock"] .tpause .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-[data-app="clock"] .tpause .cd,[data-app="clock"] .tpause .sep{flex:none;font-variant-numeric:tabular-nums}
+[data-app="clock"] .tpause .tx{display:grid;min-width:0;line-height:1.15;gap:1px}
+[data-app="clock"] .tpause .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(.8125rem * var(--text-scale));font-weight:500;color:var(--color-ink-2)}
+[data-app="clock"] .tpause .tl{display:flex;gap:4px;min-width:0;white-space:nowrap;overflow:hidden}
+[data-app="clock"] .tpause .cd{flex:none;font-variant-numeric:tabular-nums}
+[data-app="clock"] .tpause .more{font-size:calc(.8125rem * var(--text-scale));font-weight:500;color:var(--color-ink-2);overflow:hidden;text-overflow:ellipsis}
 [data-app="clock"] .b-M .wfoot .icon-btn{flex:none}

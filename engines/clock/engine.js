@@ -56,7 +56,7 @@ export function createClock(d) {
       show({ kind: 'alarm', id: a.id, title: a.label || (prefs().native.on ? 'Alarm' : 'Reminder'), time: a.time, sound: a.sound, at: due.at, key: due.key });
       await C.log('alarm', a.label || a.time, a.time);
     }
-    for (const x of RG.dueTimers(s.doc.timers, t)) { did = true; await E.saveTimers(s.doc.timers.map((y) => (y.id === x.id ? TM.finish(y) : y))); show({ kind: 'timer', id: x.id, title: x.name, at: x.endAt, sound: 'beep' }); await C.log('timer', x.name, TM.dur ? '' : ''); }
+    for (const x of RG.dueTimers(s.doc.timers, t)) { did = true; await E.saveTimers(s.doc.timers.map((y) => (y.id === x.id ? TM.finish(y) : y))); show({ kind: 'timer', id: x.id, title: x.name, at: x.endAt, sound: 'beep' }); await C.log('timer', x.name, ''); }
     if (did) { s.fired = RG.trimFired(s.fired, t); await C.kv.set('clock.fired', s.fired); }
     await C.kv.set('clock.lastCheck', s.lastCheck);
     await E.tickFocus(); return did;

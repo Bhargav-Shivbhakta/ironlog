@@ -8,6 +8,7 @@ import { body } from './views.js';
 import { fit } from './fit.js';
 import { createActions } from './actions.js';
 import { dur } from '../../engines/clock/time.js';
+import { PEEK_KEY } from './peek.js';
 
 // sheets load when first opened (first paint needs only the widget): name -> [file, export]
 const SRC = { clock: ['sheets', 'clock'], world: ['sheets', 'world'], alarm: ['sheets', 'alarm'], timer: ['sheets', 'timer'], ring: ['sheets', 'ring'], settings: ['sheets2', 'settings'], more: ['sheets2', 'more'], sleep: ['sheets2', 'sleep'], link: ['sheets2', 'link'], goal: ['sheets2', 'goal'], history: ['sheets2', 'history'], insights: ['sheets2', 'insights'], together: ['sheets2', 'together'], map: ['map', 'mapSheet'] };
@@ -28,6 +29,9 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
   if (typeof document !== 'undefined' && !document.querySelector('link[data-clock-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./clock.css', import.meta.url).href; l.dataset.clockCss = ''; document.head.append(l); }
   const ensure = () => (ready = ready || E.load().then(() => { setTimeout(() => getAuto().then((a) => { if (a && a.wire && E.C.bus) a.wire(E.C.bus); }).catch(() => {}), 400); }));
   const V = () => viewOf(E, UI);
+  // the peek (peek.js) draws the first screen from this copy next time, before the engine loads: one drawing per size, with whether it shows anything that ticks besides the time
+  let snap = null;
+  const remember = (size, html, v) => { const kv = E.C.kv; if (!kv || !kv.set) return; try { const date = v.z.date; snap = snap && snap.date === date ? snap : { date, zone: v.zone, use24: v.use24, sizes: {} }; snap.sizes[size] = { body: html, live: /data-live="(?!clock")/.test(html) || (Array.isArray(v.ring) ? v.ring.length > 0 : !!v.ring) }; kv.set(PEEK_KEY, snap); } catch { /* the peek is optional */ } };
   // the fit step must run again when anything that changes size settles: fonts, window size, Larger text, a widget moved or resized
   let fitQ = 0; const refit = () => { if (!fitQ) fitQ = requestAnimationFrame(() => { fitQ = 0; fit(); }); };
   if (typeof document !== 'undefined') {
@@ -36,12 +40,12 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
   }
   const RO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(refit) : null;
   const watchSizes = () => { if (RO) for (const el of document.querySelectorAll('.widget[data-type="clock"]')) RO.observe(el); };
-  registry.register({ type: 'clock', app: 'clock', title: 'Clock', icon: 'alarm-clock', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => { fit(); watchSizes(); })); return { body: body(V(), size, size) }; } });
+  registry.register({ type: 'clock', app: 'clock', title: 'Clock', icon: 'alarm-clock', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => { fit(); watchSizes(); })); const v = V(), html = body(v, size, size); remember(size, html, v); return { body: html }; } });
 
   // ---------- drawing ----------
   async function refresh() {
     await ensure(); const v = V();
-    for (const el of document.querySelectorAll('.widget[data-type="clock"]')) { const b = el.querySelector('.widget-body'), size = el.dataset.size; if (b && el.dataset.state !== 'loading') b.innerHTML = body(v, size, size); }
+    for (const el of document.querySelectorAll('.widget[data-type="clock"]')) { const b = el.querySelector('.widget-body'), size = el.dataset.size; if (b && el.dataset.state !== 'loading') { const html = body(v, size, size); b.innerHTML = html; remember(size, html, v); } }
     fit(); watchSizes(); redraw(false, null, v); showRing(); syncAmbient(v);
   }
   let amb = ''; const FC_ON = () => E.focus().phase !== 'idle';

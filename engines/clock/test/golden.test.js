@@ -174,3 +174,14 @@ test('sleep: wind-down time, goal limits and night range', () => {
   assert.ok(SLP.night('2026-12-14', { hours: 16 })); assert.ok(SLP.night('2026-12-14', { hours: 1 })); assert.equal(SLP.night('2026-12-14', { hours: 17 }), null); assert.equal(SLP.night('2026-12-14', { hours: 20 }), null); assert.equal(SLP.night('2026-12-14', { hours: 0.5 }), null);
   assert.equal(SLP.night('2026-12-14', { bed: '23:00', wake: '07:00' }).hours, 8);
 });
+
+// a skipped day does not ring, and a city a day ahead says "tomorrow", a day behind "yesterday"
+test('a skipped day stays quiet; tomorrow and yesterday are the right way round', () => {
+  const a = { time: '07:00', days: [0, 1, 2, 3, 4, 5, 6], on: true, skip: ['2026-12-15'] };
+  assert.equal(AL.occursOn(a, '2026-12-15'), false); assert.equal(AL.occursOn(a, '2026-12-14'), true); assert.equal(AL.occursOn(a, '2026-12-16'), true);
+  const before = Date.UTC(2026, 11, 14, 20, 0), n = AL.nextOccurrence(a, before, 'UTC'); assert.equal(n.ms, Date.UTC(2026, 11, 16, 7, 0), 'the 15th is skipped');
+  const noSkip = AL.nextOccurrence({ ...a, skip: [] }, before, 'UTC'); assert.equal(noSkip.ms, Date.UTC(2026, 11, 15, 7, 0));
+  const at = Date.UTC(2026, 11, 14, 20, 0), row = (tz) => CT.info({ id: 'x', label: 'x', tz }, at, 'UTC');
+  assert.equal(row('Asia/Tokyo').day, 'tomorrow'); assert.equal(row('Pacific/Honolulu').day, 'today'); assert.equal(row('Asia/Tokyo').day === 'tomorrow', true);
+  const early = Date.UTC(2026, 11, 14, 2, 0); assert.equal(CT.info({ id: 'y', label: 'y', tz: 'America/Los_Angeles' }, early, 'UTC').day, 'yesterday'); assert.equal(CT.info({ id: 'z', label: 'z', tz: 'UTC' }, early, 'UTC').day, 'today');
+});

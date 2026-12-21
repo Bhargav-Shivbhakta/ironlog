@@ -13,6 +13,8 @@ const BREAKS = [
   ['sleep.js', 'bedtime nudge is before bed', (s) => s.replace('toMin(bed) - s.windDownMin', 'toMin(bed) + s.windDownMin')],
   ['sleep.js', 'a night is at most 16 hours', (s) => s.replace('h <= 16', 'h <= 24')],
   ['sleep.js', 'the sleep goal stays within 4 to 12 hours', (s) => s.replace('S.minHours, S.maxHours', 'S.minHours, 24')],
+  ['alarms.js', 'a skipped day stays quiet', (s) => s.replace(' && !(a.skip || []).includes(date)', '')],
+  ['cities.js', 'tomorrow and yesterday the right way round', (s) => s.replace("dayDiff > 0 ? 'tomorrow' : dayDiff < 0 ? 'yesterday'", "dayDiff > 0 ? 'yesterday' : dayDiff < 0 ? 'tomorrow'")],
   ['focus.js', 'minutes = round(seconds / 60)', (s) => s.replaceAll('Math.round(worked / 60)', 'Math.floor(worked / 60)')],
 ];
 let bad = 0;

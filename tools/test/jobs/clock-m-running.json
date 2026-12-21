@@ -140,7 +140,7 @@
   ]
  },
  {
-  "name": "See what is running when two things run (M)",
+  "name": "Open the running focus when two things run (M)",
   "taps": 1,
   "daily": true,
   "steps": [
@@ -149,10 +149,30 @@
     "setup": true
    },
    {
-    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sheet|clock\"]"
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sheet|clock:focus\"]"
    },
    {
     "expect": "Settings"
+   }
+  ]
+ },
+ {
+  "name": "Pause the focus when a timer also runs: tap it, Pause (M)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sheet|clock:focus\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.fo.pause\"]"
+   },
+   {
+    "expect": "paused"
    }
   ]
  }
