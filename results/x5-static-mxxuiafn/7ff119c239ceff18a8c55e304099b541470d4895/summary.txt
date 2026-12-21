@@ -1,0 +1,8 @@
+request: x5-static-mxxuiafn by builder
+FAIL 11s #1 node --test engines/schedule/test/*.test.js features/schedule/peek.test.js features/integration/*.test.js engines/todo/test/*.test.js
+    not ok 194 - no app calls the browser's Notification directly (the list of the ones that still do is the debt: it may only get shorter)
+    error: |-
+PASS 176s #2 node features/schedule/clip-check.js
+PASS 235s #3 node features/schedule/sheet-sweep.js
+PASS 23s #4 npm i axe-core --no-save >/dev/null 2>&1; node features/schedule/a11y-check.js 'features/schedule/dev.html?widgets=schedule:L'
+PASS 20s #5 node features/schedule/drag-check.js
