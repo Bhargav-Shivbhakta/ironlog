@@ -1,0 +1,8 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/trace.js --root dist --vp laptop
+Main-thread time by type (ms, 4x CPU; nested events overlap): {"HTML parse":35,"parse (background)":135,"style sheet parse":5,"script run (evaluate)":29,"script compile":1,"script run":7,"style recalculation":100,"layout":211,"paint":26,"function calls":27,"hit test":3}
+script 17 ms: 
+task 125 ms at 311 ms: Layout 99 | Paint 6 | UpdateLayoutTree 5 | FireAnimationFrame 0 | FunctionCall chunk-QGX25WTN.js 0
+task 76 ms at 453 ms: TimerFire 76 | Layout 35 | ParseHTML 4 | UpdateLayoutTree 2 | FunctionCall boot-IGWS2D2B.js 0
+task 73 ms at 533 ms: Layout 42 | UpdateLayoutTree 7 | Paint 6 | HitTest 0 | FireAnimationFrame 0
+
+
