@@ -1,0 +1,34 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/water-l.json --page "app/index.html?widgets=water:L" --widths 390,1440; true
+FAIL precision 390 | daily  0 taps | L: log a drink with a named button | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: log a custom amount (+, then Log) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: mark the planned drink drunk (Drank it) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: plan a drink at a time (plan line, Add to plan) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: snooze the next drink | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: skip the next drink | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: undo the last drink (Undo button) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: undo from the toast after a drink | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: auto-plan the rest of the day | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: reminders on or off (bell) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: see pace and streak (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: see the last 30 days (7-day bars) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: open the water insights (30 days, Insights) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: change units to oz (plan, settings, oz) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: switch on the hot-day goal (plan, settings, switch): says plainly it is not available | locator.click: Timeout 3000ms exceeded.
+PASS precision 1440 | daily  1 tap  | L: log a drink with a named button
+PASS precision 1440 | daily  2 taps | L: log a custom amount (+, then Log)
+PASS precision 1440 | daily  1 tap  | L: mark the planned drink drunk (Drank it)
+PASS precision 1440 | weekly 2 taps | L: plan a drink at a time (plan line, Add to plan)
+PASS precision 1440 | daily  1 tap  | L: snooze the next drink
+PASS precision 1440 | daily  1 tap  | L: skip the next drink
+PASS precision 1440 | daily  1 tap  | L: undo the last drink (Undo button)
+PASS precision 1440 | daily  2 taps | L: undo from the toast after a drink
+PASS precision 1440 | weekly 1 tap  | L: auto-plan the rest of the day
+PASS precision 1440 | weekly 1 tap  | L: reminders on or off (bell)
+PASS precision 1440 | daily  0 taps | L: see pace and streak (no tap)
+PASS precision 1440 | weekly 1 tap  | L: see the last 30 days (7-day bars)
+PASS precision 1440 | weekly 2 taps | L: open the water insights (30 days, Insights)
+PASS precision 1440 | weekly 3 taps | L: change units to oz (plan, settings, oz)
+FAIL precision 1440 | weekly 3 taps | L: switch on the hot-day goal (plan, settings, switch): says plainly it is not available | locator.waitFor: Timeout 2500ms exceeded.
+water-l.json: 30 job runs, 14 passed, 16 failed; 15 jobs (8 daily, max 2 taps; 7 weekly, max 3 taps)
+
+

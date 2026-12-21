@@ -1,0 +1,35 @@
+request: tapcount-water-mxxa3s17 by builder
+PASS 233s #1 V=1 node tools/test/training-taps.js tools/test/jobs/water-l.json --page "app/index.html?widgets=water:L" --widths 390,1440; true
+    FAIL precision 390 | daily  0 taps | L: log a drink with a named button | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: log a custom amount (+, then Log) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: mark the planned drink drunk (Drank it) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: plan a drink at a time (plan line, Add to plan) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: snooze the next drink | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: skip the next drink | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: undo the last drink (Undo button) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: undo from the toast after a drink | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: auto-plan the rest of the day | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: reminders on or off (bell) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: see pace and streak (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: see the last 30 days (7-day bars) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: open the water insights (30 days, Insights) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: change units to oz (plan, settings, oz) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: switch on the hot-day goal (plan, settings, switch): says plainly it is not available | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 3 taps | L: switch on the hot-day goal (plan, settings, switch): says plainly it is not available | locator.waitFor: Timeout 2500ms exceeded.
+PASS 50s #2 V=1 node tools/test/training-taps.js tools/test/jobs/water-m.json --page "app/index.html?widgets=water:M" --widths 390,1440; true
+    FAIL precision 390 | daily  0 taps | M: log a drink with a named button | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | M: log a custom amount (+, then Log) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | M: mark the planned drink drunk (Drank it) | locator.click: Timeout 3000ms exceeded.
+PASS 19s #3 V=1 node tools/test/training-taps.js tools/test/jobs/water-s.json --page "app/index.html?widgets=water:S" --widths 390,1440; true
+    FAIL precision 390 | daily  0 taps | S: log a drink with a named button | locator.click: Timeout 3000ms exceeded.
+PASS 158s #4 V=1 node tools/test/training-taps.js tools/test/jobs/water-tall.json --page "app/index.html?widgets=water:T" --widths 820,1440; true
+    FAIL precision 820 | daily  0 taps | Tall: log a drink with a named button | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | daily  0 taps | Tall: log a custom amount (+, then Log) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | daily  0 taps | Tall: mark the planned drink drunk (Drank it) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | daily  0 taps | Tall: tick a planned drink in the list | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | daily  0 taps | Tall: untick a drunk drink | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 0 taps | Tall: plan a drink (Plan a drink, Add to plan) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | daily  0 taps | Tall: snooze the next drink | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 0 taps | Tall: auto-plan | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 0 taps | Tall: reminders (bell) | locator.click: Timeout 3000ms exceeded.
+PASS 76s #5 V=1 node tools/test/training-taps.js tools/test/jobs/water-wide.json --page "app/index.html?widgets=water:W" --widths 820,1440; true

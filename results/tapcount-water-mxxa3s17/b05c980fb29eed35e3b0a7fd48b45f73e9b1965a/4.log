@@ -1,0 +1,24 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/water-tall.json --page "app/index.html?widgets=water:T" --widths 820,1440; true
+FAIL precision 820 | daily  0 taps | Tall: log a drink with a named button | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | daily  0 taps | Tall: log a custom amount (+, then Log) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | daily  0 taps | Tall: mark the planned drink drunk (Drank it) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | daily  0 taps | Tall: tick a planned drink in the list | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | daily  0 taps | Tall: untick a drunk drink | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 0 taps | Tall: plan a drink (Plan a drink, Add to plan) | locator.click: Timeout 3000ms exceeded.
+PASS precision 820 | daily  0 taps | Tall: see the household total (no tap)
+FAIL precision 820 | daily  0 taps | Tall: snooze the next drink | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 0 taps | Tall: auto-plan | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 0 taps | Tall: reminders (bell) | locator.click: Timeout 3000ms exceeded.
+PASS precision 1440 | daily  1 tap  | Tall: log a drink with a named button
+PASS precision 1440 | daily  2 taps | Tall: log a custom amount (+, then Log)
+PASS precision 1440 | daily  1 tap  | Tall: mark the planned drink drunk (Drank it)
+PASS precision 1440 | daily  1 tap  | Tall: tick a planned drink in the list
+PASS precision 1440 | daily  1 tap  | Tall: untick a drunk drink
+PASS precision 1440 | weekly 2 taps | Tall: plan a drink (Plan a drink, Add to plan)
+PASS precision 1440 | daily  0 taps | Tall: see the household total (no tap)
+PASS precision 1440 | daily  1 tap  | Tall: snooze the next drink
+PASS precision 1440 | weekly 1 tap  | Tall: auto-plan
+PASS precision 1440 | weekly 1 tap  | Tall: reminders (bell)
+water-tall.json: 20 job runs, 11 passed, 9 failed; 10 jobs (7 daily, max 2 taps; 3 weekly, max 2 taps)
+
+
