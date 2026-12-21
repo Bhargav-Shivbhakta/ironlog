@@ -36,6 +36,8 @@ const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { rec
   // the boot import()s the hub and Today's code at once (parallel with the first paint): they belong to the shell, so they are preloaded and precached too
   const part = (ep) => { const set = new Set(); const o = outs.find((x) => x.m.entryPoint === ep); if (o) { const save = new Set(eager); set.add(o.file); eager.add(o.file); walkStatic(o.file); for (const f of eager) if (!save.has(f)) set.add(f); for (const f of set) eager.delete(f); } return set; };
   const hubSet = part('features/integration/hub-core.js'), todaySet = part('features/today/today.js'), rulesSet = part('features/integration/hub-rules.js');
+  // the shell's screens and the lazy registry are dynamic imports of the door (shorter scripts, not one long one): always loaded, so always preloaded
+  for (const ep of ['features/app.js', 'features/integration/lazy.js']) for (const f of part(ep)) eager.add(f);
   const eagerAll = () => [...eager, ...hubSet, ...todaySet];          // another door's page does not preload Today's code (loaded when needed)
   // 2. CSS: the kit, Today's and every feature's (each its own file, minified, hashed)
   const cssIn = ['design/kit/index.css', 'features/today/today.css', ...walk(path.join(ROOT, 'features')).filter((f) => f.endsWith('.css')).map(rel).filter((f) => f !== 'features/today/today.css')];

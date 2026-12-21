@@ -10,7 +10,7 @@ test('every kind is registered; an app is imported only when one of its kinds is
   const loaders = {}; for (const app of new Set(Object.values(APP_OF))) loaders[app] = mk(app, Object.keys(APP_OF).filter((t) => APP_OF[t] === app));
   const r = createLazyRegistry({}, { loaders, link: (x) => links.push(x) });
   assert.equal(r.list().length, Object.keys(KINDS).length); assert.deepEqual(seen, []);
-  assert.match(await r.load('clock', 'S'), /widget-big/);                      // an app with no widget yet stays a stand-in
+  assert.match(await r.load('photos', 'S'), /widget-big/);                     // a kind with no app yet stays a stand-in
   assert.deepEqual(seen, []);
   assert.deepEqual(await r.load('budget', 'M'), { body: 'budget-M' }); await r.load('budget', 'L');
   assert.deepEqual(seen, ['budget']); assert.deepEqual(links, ['features/budget/budget.css']);

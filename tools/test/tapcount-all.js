@@ -1,0 +1,67 @@
+#!/usr/bin/env node
+// Run EVERY app's job files through the tap counter on GitHub, one submit per app (parallel, --no-wait), then build the report.
+//   node tools/test/tapcount-all.js submit            # one `node tools/ci/submit.js --no-wait` per app; prints the name and sha
+//   node tools/test/tapcount-all.js plan              # print the commands only
+//   node tools/test/tapcount-all.js report <logdir>…  # parse /tmp/ci/<name>-<id>/ folders into a markdown report on stdout
+// Limits are the defaults (daily <= 2, weekly <= 3) with NO --max-weekly override, so jobs that were allowed more still show up.
+const fs = require('fs'), { spawnSync } = require('child_process');
+const J = 'tools/test/jobs/', T = 'node tools/test/training-taps.js ';
+const size = (f) => (f.match(/-(s|m|l|wide|tall)\.json$/) || [])[1];
+const L = { s: 'S', m: 'M', l: 'L', wide: 'W', tall: 'T' };
+const dev = (app, w, extra = '') => `features/${app}/dev.html?widgets=${w}${extra}`;
+// app -> [[jobfile, page, widths]]
+function plan() {
+  const files = fs.readdirSync(J).filter((f) => f.endsWith('.json') && !/example|^kit|^today-new/.test(f));
+  const out = {};
+  for (const f of files) {
+    const app = f.split('-')[0]; const sz = size(f); const lap = /wide|tall/.test(f) ? '1440' : '390';   // the tap count does not depend on width; one width keeps each run under the time limit
+    let page;
+    if (app === 'training') page = `app/index.html?widgets=training:${L[sz] || 'L'}`;
+    else if (app === 'water') page = dev('water', `water:${L[sz] || 'L'}`);
+    else if (app === 'budget') page = `features/budget/preview.html?widgets=budget:L` + (/keys|finish/.test(f) ? '&keys=1&svc=advisor,assistant,aiRecap' : '');
+    else if (app === 'todo') page = dev('todo', (/upnext/.test(f) ? 'upnext:' : 'todo:') + (L[sz] || 'L'));
+    else if (app === 'grocery') page = dev('grocery', (/cook/.test(f) ? 'cook:' : 'grocery:') + (L[sz] || 'L'), /extras/.test(f) ? '' : '');
+    else if (/-streak/.test(f)) page = dev(app, 'skin-streak:S');
+    else if (/skin-app/.test(f)) page = dev('skin', 'skin:L', '&app=today');
+    else if (/chores-setup/.test(f)) page = dev('chores', 'chores:L', '&empty=1');
+    else if (/chores-(extra|app)/.test(f)) page = dev('chores', 'chores:L', '&history=1&svc=1&merge=1');
+    else if (/diet-keys/.test(f)) page = dev('diet', 'diet:L', '&keys=1');
+    else page = dev(app, `${app}:${L[sz] || 'L'}`);
+    (out[app] = out[app] || []).push(`V=1 ${T}${J}${f} --page "${page}" --widths ${lap}`);
+  }
+  return out;
+}
+const [mode, ...rest] = process.argv.slice(2);
+if (mode === 'plan' || mode === 'submit') {
+  for (const [app, cmds] of Object.entries(plan())) {
+    if (process.env.ONLY && !process.env.ONLY.split(',').includes(app)) continue;
+    if (mode === 'plan') { console.log(`# ${app}`); cmds.forEach((c) => console.log(c)); continue; }
+    const args = ['tools/ci/submit.js', '--name', 'tapcount-' + app, '--no-wait', '--minutes', '40', ...cmds.flatMap((c) => ['--cmd', c + '; true'])];
+    const r = spawnSync('node', args, { encoding: 'utf8' }); console.log(app + ': ' + (r.stdout + r.stderr).trim().split('\n').join(' | '));
+  }
+} else if (mode === 'report') {
+  // every job per app: declared, real (max over looks/widths), over? ; parsed from the V=1 logs
+  const TP = require('./lib/taps'), byApp = {};
+  for (const d of rest) {
+    const app = d.replace(/\/$/, '').split('/').pop().replace(/^tapcount-/, '').replace(/-[a-z0-9]+$/, '');
+    for (const f of fs.readdirSync(d).filter((x) => /\.log$/.test(x))) {
+      const txt = fs.readFileSync(d + '/' + f, 'utf8'); const m0 = txt.match(/jobs\/([\w.-]+\.json)/); if (!m0) continue;
+      const file = m0[1]; const o = (byApp[app] = byApp[app] || {});
+      for (const l of txt.split('\n')) {
+        const m = l.match(/^(PASS|FAIL) (\w+) (\d+) \| (daily|weekly) +(\d+) taps? +\| (.*?)( \| (.*))?$/); if (!m) continue;
+        const k = file + '|' + m[6], r = (o[k] = o[k] || { file, name: m[6], real: 0, broke: '' });
+        r.real = Math.max(r.real, +m[5]); if (m[1] === 'FAIL' && !/real taps|needs \d+ taps/.test(m[8] || '')) r.broke = (m[8] || '').slice(0, 60);
+      }
+    }
+  }
+  const out = ['# Tap count review, 2026-12-21', '', 'Real pointer clicks per job, counted by the job runner (`tools/test/lib/taps.js`), run on GitHub at 390 and 1440 (820 and 1440 for Wide/Tall), look precision. "Real" is the highest count over the runs. Steps marked `setup` or `undo` are not counted. Limit: daily 2, weekly 3 (jobs marked `once` skip the weekly limit). "over?" is YES when real > declared or real > the limit; "click failed" means the job stopped early, so its real count is a lower bound.', ''];
+  for (const [app, o] of Object.entries(byApp).sort()) {
+    const jobs = {}; for (const r of Object.values(o)) { if (!jobs[r.file]) jobs[r.file] = JSON.parse(fs.readFileSync(J + r.file, 'utf8')); }
+    const rows = Object.values(o).map((r) => { const j = jobs[r.file].find((x) => x.name === r.name) || {}; const lim = TP.limit(j), over = r.real > (Number.isFinite(j.taps) ? j.taps : Infinity) || r.real > lim; return { ...r, j, lim, over }; });
+    const n = rows.filter((r) => r.over).length;
+    out.push(`## ${app}`, '', `${rows.length} jobs, ${n} over, ${rows.filter((r) => r.broke).length} stopped early.`, '', '| job | file | freq | declared | real | over? |', '|---|---|---|---|---|---|');
+    for (const r of rows.sort((a, b) => b.over - a.over)) out.push(`| ${r.name.replace(/\|/g, '/')} | ${r.file} | ${TP.freq(r.j)} | ${r.j.taps ?? '-'} | ${r.real} | ${r.over ? 'YES (max ' + r.lim + ')' : 'no'}${r.broke ? '; click failed' : ''} |`);
+    out.push('');
+  }
+  console.log(out.join('\n'));
+} else { console.log('usage: tapcount-all.js submit|plan|report <dirs>'); process.exit(2); }

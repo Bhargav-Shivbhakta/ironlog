@@ -6,15 +6,14 @@ import { createBackends } from './backends.js';
 import { createBus } from '../core/bus/bus.js';
 import { createIdentity } from '../core/identity/identity.js';
 import { createTime } from '../engines/time/api.js';
+import { deviceZone } from '../engines/time/civil.js';
 import { idbKv } from '../core/kv/idb-kv.js';
 import { createRouter, browserHash } from '../core/router/router.js';
 import { ROUTES } from '../core/router/routes.js';
 import { setIconBase, setIconMap } from '../core/ui/icon.js';
 import { watchSize } from '../core/ui/size.js';
 import { closeTopSheet, sheetCount } from '../core/ui/sheet.js';
-import { createApp } from '../features/app.js';
 import { createTodayStore } from '../features/today/store.js';
-import { createLazyRegistry, PEEKS } from '../features/integration/lazy.js';
 import { idle, yieldToMain } from '../core/ui/yield.js';
 import { saveSnapshot, clearSnapshots, clearPeeks, snapshotWriter } from '../core/kv/snapshot.js';
 import { installPress } from '../core/ui/press.js';
@@ -33,7 +32,11 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const ensureLook = () => new Promise((ok) => { const k = 'look:' + html.dataset.look, rel = win.__assets && win.__assets[k]; if (!rel) return ok(); const href = new URL(rel, siteRoot).href; if ([...win.document.querySelectorAll('link[rel=stylesheet]')].some((x) => x.href === href)) return ok(); const l = win.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = () => ok(); win.document.head.append(l); });
   await ensureLook(); new win.MutationObserver(() => ensureLook()).observe(html, { attributes: true, attributeFilter: ['data-look'] });
 
+  // the shell's own screens and the lazy registry load as two more scripts, in parallel with sign-in (each evaluates in its own task)
+  const shellMod = Promise.all([import('../features/app.js'), import('../features/integration/lazy.js')]);
   const hubMod = import('../features/integration/hub-core.js');       // starts loading now, in parallel; the first paint does not wait for it
+  // the first Intl call loads the zone data (about 40 ms on a phone): it gets a task of its own, so the boot is not one long task
+  await yieldToMain(); deviceZone(); await yieldToMain();
   const bus = createBus({ strict: false }), time = createTime({ bus }); time.start();
   const bk = await createBackends({ win, bus }), identity = createIdentity({ ...bk.identityParts, bus }); bk.plug(identity); await identity.ready;
   // The kept screen and every peek belong to one account (review M4). This runs BEFORE the sign-in screen and before the first live paint: when nobody is
@@ -62,6 +65,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   if (bk.devSeed && !/[?&]seed=0/.test(win.location.search)) await (await import('../features/integration/seed.js')).seedHub(await hubP, { training: true });     // development only: made-up sample data, until the real store is wired
   const link = (rel) => { const href = new URL((win.__assets && win.__assets[rel]) || rel, siteRoot).href; if (!win.document.querySelector(`link[href="${href}"]`)) { const l = win.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; win.document.head.append(l); } };
   const routerRef = { go: (...a) => router.go(...a), current: () => router.current(), on: (...a) => router.on(...a) };       // the router is made below; apps get it through this
+  const [{ createApp }, { createLazyRegistry, PEEKS }] = await shellMod;
   const registry = createLazyRegistry(hubP, { router: routerRef, link, who: () => identity.me()?.displayName || 'You', call: bk.call, peeks: PEEKS, upgraded: (a) => { win.document.dispatchEvent(new win.CustomEvent('hub:upgraded', { detail: a })); clearTimeout(upg); upg = setTimeout(() => app.render(), 200); } });
   let upg = 0, hub = null, stopAuto = () => {}, tick = 0;
   hubP.then((h) => { hub = h; win.__hub = h; });

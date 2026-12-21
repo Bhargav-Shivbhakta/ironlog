@@ -1,5 +1,5 @@
 // The other screens of the shell: Apps, Search, Settings and an app's landing. Light versions of the mockup's views; what an app
-// shows inside (its own screens, its widget at L with its actions) is built with that app. PLACEHOLDER content is marked as such.
+// shows inside (its own screens, its widget at L with its actions) is built with that app. 
 import { icon as ic } from '../core/ui/icon.js';
 import { escapeHTML as esc } from '../core/widgets/frame.js';
 import { APPS } from './chrome.js';
@@ -31,7 +31,8 @@ export function settingsView({ name, partnerName }) {
     `<p class="list-head">General</p><ul class="list" role="list">${row('bell', 'Notifications', 'Reminders from each app', 'todo')}${row('palette', 'Display and text', 'Larger text, transparency, contrast', 'chores')}${row('info', 'About and licences', 'Fonts, icons, open source', 'calendar')}</ul>`;
 }
 
+// An app's own page (the door's landing): its real widget at the biggest size, no stand-in text. The widget opens the app's sheets and pages itself.
 export function landingView({ app, title, widget, inToday }) {
-  return `<div class="lt"><h1>${esc(title)}</h1><p>This app is built in a later stage. Its widget is shown below as a placeholder.</p></div><div class="wgrid-wrap"><div class="wgrid">${widget}</div></div>` +
+  return `<div class="lt"><h1>${esc(title)}</h1></div><div class="wgrid-wrap" data-app-page="${esc(app)}"><div class="wgrid">${widget}</div></div>` +
     (inToday ? `<p style="margin-top:var(--space-4)"><a class="btn btn--neutral" href="#today" data-act="nav|today">${ic('arrow-left', 'icon--s')}Back to Today</a></p>` : '');
 }

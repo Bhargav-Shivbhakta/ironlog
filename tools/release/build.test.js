@@ -23,10 +23,10 @@ t('the shell carries no app engine: an app opens only when its widget is drawn',
   const eager = [...M.eager, ...M.hub, ...M.today].map((f) => fs.readFileSync(path.join(OUT, f), 'utf8')).join('\n');
   for (const needle of ['Greek yogurt', 'training.media']) assert.ok(!eager.includes(needle), `"${needle}" (sample data / Training engine) must not be in the shell JS`);
 });
-t('the shell stays inside the door budget: eager JS + kit CSS + Today CSS <= 80 KB gzip; with the hub, the precision look and the icon sprite <= 85 KB (a guard: the budget of 80 KB including a door and its first widget is not met yet)', () => {
+t('the shell stays inside the door budget: eager JS + kit CSS + Today CSS <= 80 KB gzip; with the hub, the precision look and the icon sprite <= 86.5 KB (was 85: the boot is split in three scripts so none runs over 50 ms on a phone, which costs about 1 KB of compression) (a guard: the budget of 80 KB including a door and its first widget is not met yet)', () => {
   const sizes = Object.fromEntries(M.files.map((f) => [f.f, f.gz])), sum = (a) => a.reduce((s, f) => s + sizes[f], 0) / 1024;
   const bare = sum([...M.eager, M.assets['design/kit/index.css'], M.assets['features/today/today.css']]), withHub = bare + sum([...M.hub, M.assets['look:precision'], M.assets['design/kit/icons.svg']]);
-  assert.ok(bare <= 80, 'bare shell ' + bare.toFixed(1) + ' KB'); assert.ok(withHub <= 85, 'with hub and icons ' + withHub.toFixed(1) + ' KB');
+  assert.ok(bare <= 80, 'bare shell ' + bare.toFixed(1) + ' KB'); assert.ok(withHub <= 86.5, 'with hub and icons ' + withHub.toFixed(1) + ' KB');
 });
 t('the map written into each page names every feature stylesheet by its hashed file; the flat copies for new URL(import.meta.url) exist', () => {
   assert.ok(Object.keys(M.assets).some((k) => k === 'features/training/training.css')); for (const [k, v] of Object.entries(M.assets)) assert.ok(fs.existsSync(path.join(OUT, v)), k);

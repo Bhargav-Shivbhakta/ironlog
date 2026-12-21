@@ -65,6 +65,7 @@ test('storage port: put/get/remove go through storagePut/storageGet/storageDrop;
   const sent = []; const call = async (n, p) => { sent.push([n, p]); return n === 'storageGet' ? { url: 'https://x.test/f' } : { ok: true }; };
   const s = createStoragePort(call, { fetchBytes: async (u) => new Uint8Array([1, 2, u.length]) }); assert.equal(createStoragePort(null), null);
   await s.put('skinPhotos/alex/a.bin', new Uint8Array([1, 2, 3])); assert.deepEqual(sent[0], ['storagePut', { skinPath: 'skinPhotos/alex/a.bin', type: 'application/octet-stream', file: 'AQID' }]);
+  await s.put('budget/receipts/t1-ab', new Uint8Array([0x89, 0x50, 4])); assert.deepEqual(sent.pop(), ['storagePut', { receiptPath: 'budget/receipts/t1-ab', type: 'image/png', file: 'iVAE' }]);
   assert.deepEqual([...(await s.get('skinPhotos/alex/a.bin'))], [1, 2, 16]); await s.remove('skinPhotos/alex/a.bin'); assert.deepEqual(sent.map((x) => x[0]), ['storagePut', 'storageGet', 'storageDrop']); assert.deepEqual(await s.list('skinPhotos/alex/'), []);
   const h = await makeHousehold({ seed: false, hub: { call } }); assert.deepEqual(Object.keys(h.ports.training.photos).sort(), ['add', 'image', 'list', 'remove', 'thumbnail']);
   const k = await h.engine('skin'); assert.ok(k.photos, 'the Skin engine has its photo store'); h.stop();

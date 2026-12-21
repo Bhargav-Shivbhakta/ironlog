@@ -21,8 +21,9 @@ export function gridColumns(width) {
 
 // Keeps <html data-size> in step with the window (the shell's own width in a real door). Returns a stop function.
 export function watchSize(root = document.documentElement, view = window) {
-  const set = () => { const s = sizeClass(root.clientWidth || view.innerWidth); if (root.dataset.size !== s) root.dataset.size = s; };
-  set();
-  const ro = new view.ResizeObserver(set); ro.observe(root);
+  const set = (w) => { const s = sizeClass(w || root.clientWidth || view.innerWidth); if (root.dataset.size !== s) root.dataset.size = s; };
+  set(view.innerWidth);      // the first call reads no layout (clientWidth would force style and layout of the whole page inside the boot's task: a 40 ms+ long task on a phone); the observer's calls below do
+  const again = () => set();
+  const ro = new view.ResizeObserver(again); ro.observe(root);
   return () => ro.disconnect();
 }

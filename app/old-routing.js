@@ -40,7 +40,22 @@
     try { if (d.readyState === 'loading' && typeof d.write === 'function') d.write('<plaintext style="display:none">'); } catch (e) { /* not while parsing: the page is hidden and replaced in a moment */ }
     return;
   }
-  // 2. the Hub: its one app opener and any plain link to an old page
+  // 2. the Hub: a released app's OWN widgets are hidden (CEO 2026-12-21) on the Today page, the laptop widgets and the phone home screen.
+  //    Hidden in place (visibility), so every other widget and control stays exactly where it was; unreleased apps' widgets are untouched.
+  var WIDGETS = {      // door -> [Hub widget types (data-widget-type), phone widget keys (data-wk)]
+    budget: [['budget'], ['budget']], chores: [['chores'], ['chores']], diet: [['diet', 'cook'], ['diet', 'recipes']], grocery: [['grocery'], ['grocery']],
+    pledge: [['pledge'], ['pledge']], schedule: [['schedule'], ['schedule', 'next']], skin: [['skin'], ['skin']], todo: [['todo'], ['tasks']],
+    training: [['training'], ['gym']], today: [['agenda', 'water'], ['agenda', 'water', 'clock']],
+  };
+  var R0 = w.HUB_RELEASE, sel = [];
+  if (R0 && typeof R0.has === 'function') for (var id in WIDGETS) if (R0.has(id)) {
+    WIDGETS[id][0].forEach(function (t) { sel.push('.widget-card[data-widget-type="' + t + '"]'); });
+    WIDGETS[id][1].forEach(function (k) { sel.push('.w[data-wk="' + k + '"]', ':has(> .w[data-wk="' + k + '"]) > *'); });
+  }
+  if (sel.length) { var css = d.createElement('style'); css.id = 'released-widgets-hidden'; css.textContent = sel.join(',') + '{visibility:hidden!important;pointer-events:none!important}'; (d.head || d.documentElement).appendChild(css); }
+  w.HUB_ROUTING.WIDGETS = WIDGETS;
+
+  // 3. the Hub: its one app opener and any plain link to an old page
   function wrap() {
     var f = w.openAppFrame; if (typeof f !== 'function' || f.__routed) return;
     var routed = function (url) { var t = target(url); if (t) { w.location.assign(t); return; } return f.apply(this, arguments); };

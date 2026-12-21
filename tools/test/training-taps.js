@@ -3,7 +3,7 @@
 //   node tools/test/training-taps.js <jobs.json> --page "app/index.html?widgets=training:L" [--widths 390,820,1440] [--looks precision,almanac,daylight] [--max-daily 2] [--max-weekly 3]
 // Each job starts from a fresh Today. A click is one tap; typing is not; a click marked "setup" is a prerequisite and is not counted.
 // FAILS when a job breaks, when the clicks it needed differ from its stated "taps", or when a daily job needs more than --max-daily taps.
-const fs = require('fs'); const { open } = require('./lib/open');
+const fs = require('fs'); const T = require('./lib/taps'); const { open } = require('./lib/open');
 const argv = process.argv.slice(2), val = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
 const file = argv.find((a, i) => !a.startsWith('--') && !['page', 'widths', 'looks', 'max-daily', 'max-weekly'].includes((argv[i - 1] || '').slice(2)));
 const jobs = JSON.parse(fs.readFileSync(file, 'utf8')), page = val('page', 'app/index.html?widgets=training:L'), widths = val('widths', '390,1440').split(',').map(Number), looks = val('looks', 'precision').split(',');
@@ -16,10 +16,10 @@ const any = (p, s) => (css(s) ? p.locator(s).first() : p.getByText(s).first());
   for (const look of looks) for (const W of widths) {
     const r = await open({ page, look, W, larger: false }); const p = r.p; let n = 0;
     for (const j of jobs) {
-      await p.evaluate(async () => { try { localStorage.clear(); sessionStorage.clear(); for (const d of (indexedDB.databases ? await indexedDB.databases() : [])) indexedDB.deleteDatabase(d.name); } catch (e) { /* none */ } }).catch(() => {}); await r.reload(); await p.locator('.widget[data-type="training"]').first().scrollIntoViewIfNeeded().catch(() => {}); await p.waitForFunction(() => window.__training && window.__training.model.state, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(300); let taps = 0, err = null;
+      if (!T.chained(j)) { await p.evaluate(async () => { try { localStorage.clear(); sessionStorage.clear(); for (const d of (indexedDB.databases ? await indexedDB.databases() : [])) indexedDB.deleteDatabase(d.name); } catch (e) { /* none */ } }).catch(() => {}); await r.reload(); } await p.locator('.widget[data-type="training"]').first().scrollIntoViewIfNeeded().catch(() => {}); await p.waitForFunction(() => window.__training && window.__training.model.state, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(300); let taps = 0, err = null;
       try {
         for (const s of j.steps) {
-          if (s.click != null) { const l = loc(p, s.click); await l.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {}); await l.click({ timeout: 3000 }); await p.waitForTimeout(250); if (!s.setup) taps++; }
+          if (s.click != null) { const l = loc(p, s.click); await l.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {}); await l.click({ timeout: 3000 }); await p.waitForTimeout(250); if (T.isTap(s)) taps++; }
           else if (s.type) { const l = loc(p, s.type[0]); await l.click({ timeout: 3000 }); await p.keyboard.press('Control+A'); await p.keyboard.type(s.type[1], { delay: 20 }); await p.waitForTimeout(100); }
           else if (s.fill) { await loc(p, s.fill[0]).fill(s.fill[1], { timeout: 3000 }); await p.waitForTimeout(100); }
           else if (s.expect != null) await any(p, s.expect).waitFor({ state: 'visible', timeout: 2500 });
@@ -27,9 +27,9 @@ const any = (p, s) => (css(s) ? p.locator(s).first() : p.getByText(s).first());
           else if (s.wait) await p.waitForTimeout(s.wait);
           else throw new Error('unknown step');
         }
-        if (taps !== j.taps) err = `needed ${taps} taps, the file says ${j.taps}`;
-        else if (j.daily && taps > MAXD) err = `daily job needs ${taps} taps (max ${MAXD})`;
-        else if (!j.once && taps > MAXW) err = `job needs ${taps} taps (max ${MAXW})`;
+        if (taps !== j.taps) err = `real taps ${taps}, declared ${j.taps}`;
+        else if (j.daily && taps > MAXD) err = `daily job needs ${taps} taps (max ${MAXD}); declared ${j.taps}`;
+        else if (!j.once && taps > MAXW) err = `weekly job needs ${taps} taps (max ${MAXW}); declared ${j.taps}`;
       } catch (e) { err = e.message.split('\n')[0].slice(0, 140); }
       if (err) fails++; rows.push(`${err ? 'FAIL' : 'PASS'} ${look} ${W} | ${j.daily ? 'daily ' : 'weekly'} ${taps} tap${taps === 1 ? ' ' : 's'} | ${j.name}${err ? ' | ' + err : ''}`);
       if (err || V) console.log(rows[rows.length - 1]); n++;

@@ -17,7 +17,7 @@ const MAX=+val('max')||10;const widths=(val('widths')||'390,1440').split(',').ma
    add('overlap',await R.overlap(p));add('text13',await R.text13(p));add('targets',await R.targets(p));add('scroll',await R.scroll(p));add('tabbar',await R.tabbar(p,W));
    add('contrast',await contrast(p));
    if(!flag('no-toast')){add('toast',await toast(p,{timing:first}));first=false}
-   if(jobs){const res=await runJobs(p,jobs,r.reload,toast.cover);const bad=res.filter(x=>!x.ok);add('jobs',{fails:bad.map(x=>x.name+': '+x.err),warns:[],total:res.length})}
+   if(jobs){const res=await runJobs(p,jobs,r.reload,toast.cover);const bad=res.filter(x=>!x.ok);add('jobs',{fails:bad.map(x=>x.name+': '+x.err),warns:[],total:res.length});const mx=d=>Math.max(0,...res.filter(x=>x.daily===d).map(x=>x.taps));detail.push('  taps: real max daily '+mx(true)+' (limit 2), weekly '+mx(false)+' (limit 3), '+res.length+' jobs'+(process.env.V?'; '+res.map(x=>x.taps+'/'+x.declared).join(' '):''))}
   }catch(e){add('harness',{fails:[e.message.split('\n')[0]],warns:[]})}
   add('js',{fails:r.errs.map(String),warns:[]});await r.b.close();
   console.log([label+' | '+line.join(' '),...detail].join('\n'));

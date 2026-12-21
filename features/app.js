@@ -13,6 +13,10 @@ import { placeToast } from './toast-place.js';
 import { yieldToMain } from '../core/ui/yield.js';
 
 export function createApp({ root, door, router, registry, owned, store, time, identity, doorUrl }) {
+  // the biggest size an app's page can use: the wide one on a laptop where the app has it, else Large
+  // a routed page of an app ('diet-library') is drawn over that app's own widget
+  const kindOf = (name) => (registry.get(name) ? name : name.split('-')[0]);
+  const pageSize = (name) => (typeof window !== 'undefined' && window.innerWidth >= 701 && registry.supports(name, 'W') ? 'W' : 'L');
   let busy = false, dirty = false, search = '', today = null, todayP = null;
   // Today's own behaviour (board, edit, swipe, sheets: ~45 KB) loads when Today is drawn or when one of its actions is needed; another door's landing screen does not carry it
   const ensureToday = () => todayP || (todayP = import('./today/today.js').then(({ createToday }) => (today = createToday({ store, registry, owned, time, identity, notify, render: () => render() }))));
@@ -31,7 +35,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   }
   async function draw() {
     const route = router.current() || { name: door.landing }, name = route.name;
-    const keep = document.activeElement?.dataset?.act, content = root.querySelector('.content'), scroll = content ? content.scrollTop : 0;
+    const keep = document.activeElement?.dataset?.act, content = root.querySelector('.content'), scroll = content && !root.dataset.snapshot ? content.scrollTop : 0;      // reading scrollTop forces a layout: the kept first screen (data-snapshot) has no scroll to keep, and the layout would sit inside this task
     const base = { route: name, app: name === 'today' || ['apps', 'search', 'settings'].includes(name) ? 'today' : name, title: router.current()?.title || 'Today', owned, name: nameOf(), big: false, panelOn: true };
     let v = null, html;
     if (name === 'today') {
@@ -40,7 +44,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     } else {
       const partner = identity.partner()?.displayName || '';
       const main = name === 'apps' ? appsView({ owned }) : name === 'search' ? searchView({ q: search }) : name === 'settings' ? settingsView({ name: nameOf(), partnerName: partner })
-        : landingView({ app: name, title: base.title, inToday: door.id === 'today', widget: widgetHTML({ id: 'landing-' + name, type: name, size: 'L' }, { registry, owned, edit: false, size: 'L' }) });
+        : landingView({ app: name, title: base.title, inToday: door.id === 'today', widget: widgetHTML({ id: 'landing-' + name, type: kindOf(name), size: pageSize(kindOf(name)) }, { registry, owned, edit: false, size: pageSize(kindOf(name)) }) });
       const band = (document.documentElement.dataset.look === 'daylight') ? '<div class="sky sky--band" aria-hidden="true"><canvas data-sky="app:today"></canvas><div class="noise"></div></div>' : '';
       html = shellHTML({ ...base, main: band + main });
     }
@@ -51,7 +55,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     document.title = (name === 'today' ? 'Today' : base.title) + ' · Home Hub';
     await yieldToMain();                         // the shell is in the page: let it paint before the board is dealt (no 500 ms first task)
     if (v) await today.after(root, v.ctx);
-    else if (registry.get(name)) import('./today/frames.js').then(({ fillBodies }) => fillBodies(root, [{ id: 'landing-' + name, type: name, size: 'L' }], { registry, owned, edit: false })).then(() => root.setAttribute('data-ready', '1')).catch(() => root.setAttribute('data-ready', '1'));
+    else if (registry.get(kindOf(name))) import('./today/frames.js').then(({ fillBodies }) => fillBodies(root, [{ id: 'landing-' + name, type: kindOf(name), size: pageSize(kindOf(name)) }], { registry, owned, edit: false })).then(() => root.setAttribute('data-ready', '1')).catch(() => root.setAttribute('data-ready', '1'));
     paintSkies(root);
     const c2 = root.querySelector('.content'); if (c2 && !(v && v.paged) && scroll) c2.scrollTop = scroll;
     if (keep) { try { root.querySelector(`[data-act="${CSS.escape(keep)}"]`)?.focus({ preventScroll: true }); } catch {} }

@@ -17,14 +17,22 @@ const SHOTS = process.env.CI_SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'rou
 const RELEASED = ['budget', 'training', 'today', 'schedule'];
 const PATCH = (() => { const i = process.argv.indexOf('--patch'); return i > -1 ? path.resolve(process.argv[i + 1]) : null; })();
 
+// The repo through symlinks, with app/config.js's RELEASED replaced and (--patch) the held live-file change applied to COPIES of exactly
+// the files it touches (never to the working tree).
 function overlayRoot(released) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'routing-root-'));
-  for (const f of fs.readdirSync(ROOT)) if (!['app', 'node_modules', '.git'].includes(f) && !(PATCH && ['index.html', 'sw.js'].includes(f))) fs.symlinkSync(path.join(ROOT, f), path.join(dir, f));
-  if (PATCH) { for (const f of ['index.html', 'sw.js']) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f)); require('child_process').execFileSync('patch', ['-p1', '-s', '-d', dir, '-i', PATCH]); }
-  fs.mkdirSync(path.join(dir, 'app'));
-  for (const f of fs.readdirSync(path.join(ROOT, 'app'))) if (f !== 'config.js') fs.symlinkSync(path.join(ROOT, 'app', f), path.join(dir, 'app', f));
+  const touched = PATCH ? [...fs.readFileSync(PATCH, 'utf8').matchAll(/^diff --git a\/(\S+) b\//gm)].map((m) => m[1]) : [];
+  const realDirs = new Set(['app', ...touched.filter((f) => f.includes('/')).map((f) => f.split('/')[0])]);
+  for (const f of fs.readdirSync(ROOT)) {
+    if (['node_modules', '.git'].includes(f)) continue;
+    if (realDirs.has(f)) { fs.mkdirSync(path.join(dir, f)); for (const g of fs.readdirSync(path.join(ROOT, f))) fs.symlinkSync(path.join(ROOT, f, g), path.join(dir, f, g)); continue; }
+    if (touched.includes(f)) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f)); else fs.symlinkSync(path.join(ROOT, f), path.join(dir, f));
+  }
+  for (const f of touched) { const t = path.join(dir, f); if (fs.existsSync(path.join(ROOT, f))) { fs.rmSync(t, { force: true }); fs.copyFileSync(path.join(ROOT, f), t); } }
+  if (PATCH) require('child_process').execFileSync('git', ['apply', PATCH], { cwd: dir });
+  const cfg = path.join(dir, 'app/config.js'); fs.rmSync(cfg, { force: true });
   const src = fs.readFileSync(path.join(ROOT, 'app/config.js'), 'utf8'), out = src.replace(/var RELEASED = \[[^\]]*\];/, 'var RELEASED = ' + JSON.stringify(released) + ';');
-  if (out === src && released.length) throw new Error('RELEASED line not found'); fs.writeFileSync(path.join(dir, 'app/config.js'), out); return dir;
+  if (out === src && released.length) throw new Error('RELEASED line not found'); fs.writeFileSync(cfg, out); return dir;
 }
 // what each old page must become (mirrors app/old-routing.js PAGES; the check reads that table from the page itself and compares)
 const DOORS = { todo: 'app/todo/', diet: 'app/diet/', schedule: 'app/schedule/', grocery: 'app/grocery/', chores: 'app/chores/', skin: 'app/skin/', budget: 'app/budget/', pledge: 'app/pledge/', training: 'app/training/', today: 'app/' };
@@ -84,6 +92,26 @@ const settle = (p) => p.waitForTimeout(1200);
       const want = rel ? expect(PAGES, rel, RELEASED) : null, url = p.url();
       ok(clicked && (want ? url === want : url.startsWith(BASE + 'index.html')), `${width}: Hub link ${h} -> ${want ? 'new door' : 'old page'}`);
     }
+    // 5. widgets: only the released apps' own widgets are hidden; every other widget and control stays exactly where it was
+    const layout = () => p.evaluate(() => {
+      const W = window.HUB_ROUTING.WIDGETS, R = window.HUB_RELEASE, hideT = new Set(), hideK = new Set();
+      for (const id of Object.keys(W)) if (R.has(id)) { W[id][0].forEach((t) => hideT.add(t)); W[id][1].forEach((k) => hideK.add(k)); }
+      const vis = (e) => getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0;
+      const widgets = [...document.querySelectorAll('.widget-card[data-widget-type], .w[data-wk]')].map((e) => ({ k: e.dataset.widgetType || e.dataset.wk, phone: !!e.dataset.wk, shown: vis(e), want: !(e.dataset.widgetType ? hideT.has(e.dataset.widgetType) : hideK.has(e.dataset.wk)) }));
+      const boxes = {}; [...document.querySelectorAll('button, a[href], input, select, textarea, .widget-card, .w[data-wk]')].forEach((e, i) => { const r = e.getBoundingClientRect(); boxes[(e.id || e.dataset.widgetType || e.dataset.wk || e.tagName) + '#' + i] = [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(','); });
+      return { widgets, boxes };
+    });
+    await hub(); const now = await layout();
+    const shownWrong = now.widgets.filter((x) => x.shown !== x.want && (x.want === false || x.shown === false && x.want)).filter((x) => !(x.want && !x.shown && !x.phone && false));
+    ok(now.widgets.filter((x) => !x.want).every((x) => !x.shown), `${width}: released apps' widgets are hidden (${now.widgets.filter((x) => !x.want).map((x) => x.k).join(',') || 'none drawn'})`);
+    const r0b = await srv({ root: overlayRoot([]), page: 'index.html', viewport: vp, touch: width <= 700, wait: 3500, init }); await r0b.p.waitForTimeout(500);
+    const base = await r0b.p.evaluate(() => { const vis = (e) => getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0; const boxes = {}; [...document.querySelectorAll('button, a[href], input, select, textarea, .widget-card, .w[data-wk]')].forEach((e, i) => { const r = e.getBoundingClientRect(); boxes[(e.id || e.dataset.widgetType || e.dataset.wk || e.tagName) + '#' + i] = [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(','); }); return { boxes, shown: [...document.querySelectorAll('.widget-card[data-widget-type], .w[data-wk]')].filter(vis).map((e) => e.dataset.widgetType || e.dataset.wk) }; });
+    await r0b.b.close();
+    const moved = Object.keys(base.boxes).filter((k) => now.boxes[k] !== base.boxes[k]);
+    ok(moved.length === 0, `${width}: nothing else moved (${Object.keys(base.boxes).length} controls and widgets compared${moved.length ? '; moved: ' + moved.slice(0, 4).join(' | ') : ''})`);
+    const keptHidden = now.widgets.filter((x) => x.want && !x.shown && base.shown.includes(x.k));
+    ok(keptHidden.length === 0, `${width}: every unreleased app's widget still shows (${now.widgets.filter((x) => x.want && x.shown).length} shown)`);
+    void shownWrong;
     r.errs.length = 0; await hub(); await p.screenshot({ path: path.join(SHOTS, `routing-hub-${width}.png`) });
     ok(r.errs.length === 0, `${width}: no JS errors on the Hub (${r.errs.slice(0, 2).join(' | ')})`);
     await r.b.close();

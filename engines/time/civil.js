@@ -46,10 +46,18 @@ function fmt(tz) {
   return f;
 }
 export function isZone(tz) { try { fmt(tz); return typeof tz === 'string' && tz.length > 0; } catch { return false; } }
-export const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+// the device's zone: asking Intl for it costs a formatter each time (the shell asks thousands of times while it draws), so it is kept for the page's life; in node (tests) a changed TZ variable asks again
+let devZone = null;
+export const deviceZone = () => { const k = typeof process !== 'undefined' && process.env ? process.env.TZ : ''; if (!devZone || devZone.k !== k) devZone = { k, v: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' }; return devZone.v; };
 
+// The shell asks "what day and minute is it" many times a second while it draws (todayKey, nowMin, hhmm): formatToParts is the slow part, so the answer for the same second and zone is kept (one entry per zone; every caller gets its own copy)
+const lastZone = new Map();
 export function toZone(t, tz) {
-  const ms = t instanceof Date ? t.getTime() : t;
+  const ms = t instanceof Date ? t.getTime() : t, sec = Math.floor(ms / 1000), hit = lastZone.get(tz);
+  if (hit && hit.sec === sec) return { ...hit.v };
+  const v = zoneParts(ms, tz); if (Number.isFinite(sec)) lastZone.set(tz, { sec, v }); return { ...v };
+}
+function zoneParts(ms, tz) {
   const p = {};
   for (const { type, value } of fmt(tz).formatToParts(ms)) p[type] = value;
   const hour = +p.hour % 24;

@@ -16,7 +16,7 @@ export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex'
   const made = new Map(), adapters = new Map(); kv = accountKv(kv, me);       // peeks on the device store are keyed by account (review M4)
   storage = storage || createStoragePort(call);       // sealed photos go to the server's file calls unless the shell brought its own file store
   // h.uid() is the one way an app asks who is signed in (h.me() is the same value; peeks and per-account keys use h.uid)
-  const h = { bus, store, kv, today, nowMin, hhmm, now, tz, uid: () => me, me: () => me, people: () => people.slice(), nameOf: (id) => names[id] || id, owns };
+  const h = { bus, store, kv, today, nowMin, hhmm, now, tz, uid: () => me, storage, me: () => me, people: () => people.slice(), nameOf: (id) => names[id] || id, owns };
   h.engine = (app) => { if (!made.has(app)) made.set(app, build(app)); return made.get(app); };
   h.adapter = async (app) => { if (!adapters.has(app)) adapters.set(app, adaptersFor(app, h)); return adapters.get(app); };
   // outside the apps: the server callables, the one circle port, the person's place, the one Notifications engine (every app's notices go there)
@@ -46,6 +46,7 @@ export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex'
       const { createPledge } = await import('../../engines/pledge/index.js');
       const e = createPledge({ store, bus, today, nowMin, now, me: () => me, people: () => people.map((uid) => ({ uid, name: h.nameOf(uid) })), myName: h.nameOf(me), ports: h.ports.pledge, call }); await e.load(); return e;
     },
+    async clock() { const { createClock } = await import('../../engines/clock/engine.js'); const e = createClock({ store, bus, kv, now, zone: () => tz, me, deps: h.shims.clock() }); await e.load(); return e; },
     async notes() {
       const { createNotes } = await import('../../engines/notes/index.js'), partner = people.find((x) => x !== me) || null;
       const n = createNotes({ store, bus, today, nowMin, nowMs: now, me, people: () => people.map((id) => ({ id, name: h.nameOf(id) })), partnerId: () => partner, hasHousehold: () => people.length > 1, ports: h.ports.notes, call, circles: h.circles(), tz }); await n.load(); return n;

@@ -36,7 +36,7 @@ Wiring on the core: `core/bus` (route.changed, profile and household events re-d
 
 - Widgets: the 19 kinds register a placeholder body in the kit registry (`features/today/catalog.js`); real ones come with B3, B5, B6.
 - Banner sentence, Now, day rings, Smart Stack, evening review, shared strip, This week show empty states (no invented data).
-- Sign-in and household: `doors/dev-backends.js` (Alex, Sam). Purchases: `devOwned` (Budget and Pledge not owned, so the locked "Get" state shows).
+- Sign-in and household: `doors/dev-backends.js` (Alex, Sam). Purchases: `devOwned` (every released app is open; `?own=none` locks Budget and Pledge to show the locked "Get" state).
 - Quick add chooses the destination by the old rules but saves nothing yet ("Not saved yet" toast).
 
 ## Not done (see the parity list)

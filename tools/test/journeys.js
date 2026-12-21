@@ -10,10 +10,11 @@ const wait = (p, ms = 400) => p.waitForTimeout(ms);
 const TYPES = ['diet', 'schedule', 'chores', 'budget', 'grocery', 'todo'];
 const ready = async (p) => {
   await p.waitForSelector('#app-root[data-ready]', { timeout: 30000 });
-  for (const t of TYPES) { await p.evaluate((x) => { const e = document.querySelector(`[data-type="${x}"]`); if (e) e.scrollIntoView({ block: 'center' }); }, t); await p.waitForFunction((x) => (((document.querySelector(`[data-type="${x}"]`) || {}).innerText) || '').length > 40, t, { timeout: 20000 }); }
+  await p.waitForSelector('.widget[data-state="ready"]', { timeout: 30000 });
   // the first screen is drawn from the peeks; the journeys use the real widgets, so ask for every one now and let the shell redraw
   await p.evaluate(async (apps) => { const r = window.__today && window.__today.registry; if (r && r.upgrade) await Promise.all(apps.map((a) => r.upgrade(a).catch(() => {}))); }, ['budget', 'chores', 'grocery', 'schedule', 'todo', 'notes', 'pledge', 'calendar', 'water']);
-  await wait(p, 900);
+  await wait(p, 900); await p.waitForSelector('#app-root[data-ready]', { timeout: 30000 });
+  for (const t of TYPES) { await p.evaluate((x) => { const e = document.querySelector(`[data-type="${x}"]`); if (e) e.scrollIntoView({ block: 'center' }); }, t); await p.waitForFunction((x) => (((document.querySelector(`[data-type="${x}"]`) || {}).innerText) || '').length > 40, t, { timeout: 20000 }); }
   await p.evaluate(() => { const c = document.querySelector('.content'); if (c) c.scrollTop = 0; window.scrollTo(0, 0); });
 };
 const hub = (p, fn, arg) => p.evaluate(`(async () => { const h = window.__hub, A = h.automations; ${fn} })()`);
