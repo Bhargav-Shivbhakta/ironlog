@@ -1,0 +1,3 @@
+request: pk8o-mxxn144v by builder
+PASS 45s #1 for o in 390-S-daylight-dark 390-W-daylight-light 1440-S-almanac-dark 1440-T-daylight-dark; do node tools/test/peek-compare.js clock --only $o 2>&1 | cut -c1-300 | grep -v '^[01] of'; done
+    FAIL  clock T 1440px daylight dark  pixels {"px":312,"box":[24,0,335,0]}
