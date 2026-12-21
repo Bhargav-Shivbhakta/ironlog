@@ -1,0 +1,7 @@
+request: pledge-v5-misc-mxxd868q by builder
+PASS 2s #1 node --test engines/pledge/test/*.test.js features/pledge/*.test.js
+PASS 256s #2 node tools/test/pledge-form-tap.js
+PASS 572s #3 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L' --widths 390,1440 --larger --jobs tools/test/jobs/pledge-setup.json
+PASS 206s #4 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:S' --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-s.json
+PASS 427s #5 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:M' --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-m.json
+PASS 258s #6 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:T' --widths 820,1440 --larger --jobs tools/test/jobs/pledge-tall.json
