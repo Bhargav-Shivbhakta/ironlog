@@ -1,0 +1,23 @@
+$ for d in grocery schedule todo diet; do node tools/review-confirm/glong2.js $d; done
+grocery @390 cpu1x boot: ready 199 ms, widgets 1, long tasks [] errs 0
+grocery door @390 cpu1x | ready 199 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery @390 cpu4x boot: ready 374 ms, widgets 1, long tasks [] errs 0
+grocery door @390 cpu4x | ready 374 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery @1440 cpu1x boot: ready 200 ms, widgets 1, long tasks [] errs 0
+grocery door @1440 cpu1x | ready 200 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery @1440 cpu4x boot: ready 387 ms, widgets 1, long tasks [] errs 0
+grocery door @1440 cpu4x | ready 387 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+schedule @390 cpu1x boot: ready 206 ms, widgets 1, long tasks [] errs 0
+schedule @390 cpu4x boot: ready 363 ms, widgets 1, long tasks [[1996,81]] errs 0
+schedule @1440 cpu1x boot: ready 209 ms, widgets 1, long tasks [] errs 0
+schedule @1440 cpu4x boot: ready 385 ms, widgets 1, long tasks [[2039,78]] errs 0
+todo @390 cpu1x boot: ready 206 ms, widgets 1, long tasks [] errs 0
+todo @390 cpu4x boot: ready 368 ms, widgets 1, long tasks [] errs 0
+todo @1440 cpu1x boot: ready 195 ms, widgets 1, long tasks [] errs 0
+todo @1440 cpu4x boot: ready 374 ms, widgets 1, long tasks [] errs 0
+diet @390 cpu1x boot: ready 206 ms, widgets 1, long tasks [] errs 0
+diet @390 cpu4x boot: ready 378 ms, widgets 1, long tasks [] errs 0
+diet @1440 cpu1x boot: ready 304 ms, widgets 1, long tasks [] errs 0
+diet @1440 cpu4x boot: ready 377 ms, widgets 1, long tasks [] errs 0
+
+
