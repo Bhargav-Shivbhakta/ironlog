@@ -1,0 +1,4 @@
+request: tapcount-pledgep1-mxxensix by builder
+TIMEOUT 720s #1 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-setup.json --page "features/pledge/dev.html?widgets=pledge:L" --widths 390; true
+PASS 563s #2 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-tall.json --page "features/pledge/dev.html?widgets=pledge:T" --widths 1440; true
+PASS 625s #3 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-wide.json --page "features/pledge/dev.html?widgets=pledge:W" --widths 1440; true
