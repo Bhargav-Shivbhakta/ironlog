@@ -1,0 +1,10 @@
+request: grocery-family-mxxx88on by builder
+FAIL 84s #1 all node tests
+    not ok 255 - tools/release/build.test.js
+    error: 'test failed'
+PASS 1s #2 functions tests
+FAIL 0s #3 node features/grocery/family-e2e.js 390
+FAIL 0s #4 node features/grocery/family-e2e.js 820
+FAIL 0s #5 node features/grocery/family-e2e.js 1440
+PASS 68s #6 node tools/test/training-taps.js tools/test/jobs/grocery-family.json --page features/grocery/family-dev.html --widths 390
+PASS 16s #7 THEME=light LOOK=precision node tools/test/buttons.js features/grocery/family-dev.html 'features/grocery/family-helper.html?demo=kid' 'features/grocery/family-helper.html?demo=shopper'

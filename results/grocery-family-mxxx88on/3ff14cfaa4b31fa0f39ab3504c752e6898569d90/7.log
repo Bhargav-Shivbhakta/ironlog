@@ -1,0 +1,16 @@
+$ THEME=light LOOK=precision node tools/test/buttons.js features/grocery/family-dev.html 'features/grocery/family-helper.html?demo=kid' 'features/grocery/family-helper.html?demo=shopper'
+buttons.js: 96 control-state measurements (80 labels, 46 icons) over features/grocery/family-dev.html, features/grocery/family-helper.html?demo=kid, features/grocery/family-helper.html?demo=shopper · looks precision · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 2
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/grocery/family-dev.html 390 precision light  rest 0s 0
+features/grocery/family-dev.html 1440 precision light  rest 3s 35
+features/grocery/family-helper.html?demo=kid 390 precision light  rest 3s 70
+features/grocery/family-helper.html?demo=kid 1440 precision light  rest 2s 74
+features/grocery/family-helper.html?demo=shopper 390 precision light  rest 2s 78
+features/grocery/family-helper.html?demo=shopper 1440 precision light  rest 3s 87
+
+
