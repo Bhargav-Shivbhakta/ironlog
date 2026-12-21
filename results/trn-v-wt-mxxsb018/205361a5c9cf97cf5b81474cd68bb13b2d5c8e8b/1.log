@@ -1,0 +1,122 @@
+$ node tools/test/ui-check.js 'app/index.html?widgets=training:W' --widths 390,820,1440 --larger --jobs tools/test/jobs/training-wide.json
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(21) toast:WARN(1) jobs:FAIL(3/3) js:PASS
+  warn overlap: clipped Today pages 2730>390
+  warn toast: toast has no Undo: timing not checked
+  FAIL jobs: W Wide: readiness line opens the check-in: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 3 jobs
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(21) toast:n/a jobs:FAIL(3/3) js:PASS
+  warn overlap: clipped Today pages 2730>390
+  FAIL jobs: W Wide: readiness line opens the check-in: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 3 jobs
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:PASS jobs:FAIL(2/3) js:PASS
+  warn overlap: clipped Today pages 3620>724
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a jobs:FAIL(3/3) js:PASS
+  warn overlap: clipped Today pages 4344>724
+  FAIL jobs: W Wide: readiness line opens the check-in: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 3 jobs
+precision 1440 | overlap:WARN(2) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/79) toast:PASS jobs:FAIL(2/3) js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 368>358
+  warn overlap: clipped Diet widget, medium 305>305
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 13px "Set 1"
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(79) toast:PASS jobs:FAIL(2/3) js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 368>358
+  warn overlap: clipped Diet widget, medium 305>305
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(15) toast:n/a jobs:FAIL(3/3) js:PASS
+  warn overlap: clipped Today pages 2730>390
+  FAIL jobs: W Wide: readiness line opens the check-in: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 3 jobs
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(15) toast:n/a jobs:FAIL(3/3) js:PASS
+  warn overlap: clipped Today pages 2730>390
+  FAIL jobs: W Wide: readiness line opens the check-in: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 3 jobs
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:FAIL(2/3) js:PASS
+  warn overlap: clipped Today pages 3620>724
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a jobs:FAIL(3/3) js:PASS
+  warn overlap: clipped Today pages 4344>724
+  FAIL jobs: W Wide: readiness line opens the check-in: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 3 jobs
+almanac 1440 | overlap:WARN(2) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(70) toast:PASS jobs:FAIL(2/3) js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 366>356
+  warn overlap: clipped Diet widget, medium 310>310
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x3
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(71) toast:PASS jobs:FAIL(2/3) js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 366>356
+  warn overlap: clipped Diet widget, medium 310>310
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a jobs:FAIL(3/3) js:PASS
+  warn overlap: clipped Today pages 2730>390
+  FAIL jobs: W Wide: readiness line opens the check-in: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 3 jobs
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a jobs:FAIL(3/3) js:PASS
+  warn overlap: clipped Today pages 2730>390
+  FAIL jobs: W Wide: readiness line opens the check-in: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 3 jobs
+daylight 820 | overlap:WARN(2) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/44) toast:PASS jobs:FAIL(2/3) js:PASS
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 338>328
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 13px "Set 1"
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(44) toast:PASS jobs:FAIL(2/3) js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 338>328
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+daylight 1440 | overlap:WARN(2) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/78) toast:PASS jobs:FAIL(2/3) js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 367>357
+  warn overlap: clipped Diet widget, medium 312>312
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 13px "Set 1"
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(74) toast:PASS jobs:FAIL(2/3) js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 367>357
+  warn overlap: clipped Diet widget, medium 312>312
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL jobs: W Wide: list on the left, logger on the right: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: W Wide: ⋯ is there: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+RESULT: FAIL (29 failing checks, 19 warnings)
+
+
