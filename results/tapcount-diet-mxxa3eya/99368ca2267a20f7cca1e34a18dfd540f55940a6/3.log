@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/diet-train.json --page "features/diet/dev.html?widgets=diet:L" --widths 390,1440; true
+FAIL precision 390 | daily  0 taps | T1 Training day: raise protein with one tap (AUT-040) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | daily  0 taps | T2 Training day: Not today dismisses it (one tap) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | T1 Training day: raise protein with one tap (AUT-040) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | daily  0 taps | T2 Training day: Not today dismisses it (one tap) | locator.click: Timeout 3000ms exceeded.
+diet-train.json: 4 job runs, 0 passed, 4 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
