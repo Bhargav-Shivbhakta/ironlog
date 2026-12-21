@@ -1,0 +1,4 @@
+request: ckr-wt-mxxa9850 by builder
+PASS 91s #1 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:W' --widths 820,1440 --larger --jobs tools/test/jobs/clock-wide.json
+PASS 100s #2 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:T' --widths 820,1440 --larger --jobs tools/test/jobs/clock-tall.json
+PASS 116s #3 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&ring=1&speed=60' --widths 390,1440 --larger --jobs tools/test/jobs/clock-ring.json
