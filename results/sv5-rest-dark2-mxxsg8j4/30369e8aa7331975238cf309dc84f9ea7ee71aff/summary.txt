@@ -1,0 +1,5 @@
+request: sv5-rest-dark2-mxxsg8j4 by builder
+PASS 129s #1 sed -i "s/data-theme=\"light\"/data-theme=\"dark\"/" features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:S' --widths 390,1440 --larger --jobs tools/test/jobs/schedule-s.json
+PASS 158s #2 sed -i "s/data-theme=\"light\"/data-theme=\"dark\"/" features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:M' --widths 390,1440 --larger --jobs tools/test/jobs/schedule-m.json
+PASS 205s #3 sed -i "s/data-theme=\"light\"/data-theme=\"dark\"/" features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W' --widths 820,1440 --larger --jobs tools/test/jobs/schedule-wide.json
+PASS 151s #4 sed -i "s/data-theme=\"light\"/data-theme=\"dark\"/" features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T' --widths 820,1440 --larger --jobs tools/test/jobs/schedule-tall.json
