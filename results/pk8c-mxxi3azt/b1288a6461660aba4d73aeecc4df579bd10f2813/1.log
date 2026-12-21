@@ -1,0 +1,10 @@
+$ for o in 390-M-precision-light 390-L-precision-light; do DUMP=1 node tools/test/peek-compare.js clock --only $o 2>&1 | cut -c1-900; done
+FAIL  clock M 390px precision light  pixels {"px":1129,"box":[24,199,325,206]}
+   open tag peek: <section data-title="Clock" class="widget widget--M" data-app="clock" data-size="M" data-type="clock" data-id="clock-1" data-state="ready" aria-label="Clock widget, size M"> h=205.09375
+   open tag full: <section data-title="Clock" class="widget widget--M" data-app="clock" data-size="M" data-type="clock" data-id="clock-1" data-state="ready" aria-label="Clock widget, size M"> h=205.09375
+0 of 1 pass
+FAIL  clock L 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+   widget now: <section data-title="Clock" class="widget widget--L" data-app="clock" data-size="L" data-type="clock" data-id="clock-1" data-state="loading" aria-label="Clock widget, size L" aria-busy="true"><div class="whrow"><a class="widget-head" href="#clock" data-act="open|clock"><svg class="icon icon--s" aria-hidden="true"><use href="http://hub.test/design/kit/icons.svg#i-alarm-clock"></use></svg><span>Clock</span><svg class="icon icon--s chev" aria-hidden="true"><use href="http://hub.test/design/kit/icons.svg#i-chevron-right"></use></svg></a></div><div class="widget-body"><div class="wstate wsk" aria-hidden="true"><i></i><i></i><i></i></div></div></section>
+0 of 1 pass
+
+
