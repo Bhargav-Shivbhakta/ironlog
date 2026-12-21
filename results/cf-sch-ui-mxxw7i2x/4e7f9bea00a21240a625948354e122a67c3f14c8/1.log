@@ -1,0 +1,40 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --looks precision --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-l.json
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a jobs:FAIL(3/50) js:PASS
+  warn overlap: clipped Study session missedSeeToday 338>328
+  FAIL jobs: L: 44 Discard prompt: type a name, close, Keep editing (menu, Routine, Add, type, close): unknown step {"noclip":".sheet .sheet-foot"}  [real taps 4, declared 5]
+  FAIL jobs: L: 45 Edit categories keeps the draft (menu, Routine, Add, type, Edit categories, Back to the block): unknown step {"noclip":".sheet .sheet-foot"}  [real taps 6, declared 6]
+  FAIL jobs: L: 47 Edit categories then close asks before losing the block draft: unknown step {"noclip":".sheet .sheet-foot"}  [real taps 5, declared 6]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 50 jobs
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a jobs:FAIL(3/50) js:PASS
+  warn overlap: clipped Study session missedSeeToday 338>328
+  FAIL jobs: L: 44 Discard prompt: type a name, close, Keep editing (menu, Routine, Add, type, close): unknown step {"noclip":".sheet .sheet-foot"}  [real taps 4, declared 5]
+  FAIL jobs: L: 45 Edit categories keeps the draft (menu, Routine, Add, type, Edit categories, Back to the block): unknown step {"noclip":".sheet .sheet-foot"}  [real taps 6, declared 6]
+  FAIL jobs: L: 47 Edit categories then close asks before losing the block draft: unknown step {"noclip":".sheet .sheet-foot"}  [real taps 5, declared 6]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 50 jobs
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a jobs:FAIL(3/50) js:PASS
+  warn overlap: clipped Study session missedSeeToday 368>358
+  FAIL jobs: L: 44 Discard prompt: type a name, close, Keep editing (menu, Routine, Add, type, close): unknown step {"noclip":".sheet .sheet-foot"}  [real taps 4, declared 5]
+  FAIL jobs: L: 45 Edit categories keeps the draft (menu, Routine, Add, type, Edit categories, Back to the block): unknown step {"noclip":".sheet .sheet-foot"}  [real taps 6, declared 6]
+  FAIL jobs: L: 47 Edit categories then close asks before losing the block draft: unknown step {"noclip":".sheet .sheet-foot"}  [real taps 5, declared 6]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 50 jobs
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a jobs:FAIL(3/50) js:PASS
+  warn overlap: clipped Study session missedSeeToday 368>358
+  FAIL jobs: L: 44 Discard prompt: type a name, close, Keep editing (menu, Routine, Add, type, close): unknown step {"noclip":".sheet .sheet-foot"}  [real taps 4, declared 5]
+  FAIL jobs: L: 45 Edit categories keeps the draft (menu, Routine, Add, type, Edit categories, Back to the block): unknown step {"noclip":".sheet .sheet-foot"}  [real taps 6, declared 6]
+  FAIL jobs: L: 47 Edit categories then close asks before losing the block draft: unknown step {"noclip":".sheet .sheet-foot"}  [real taps 5, declared 6]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 50 jobs
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:n/a jobs:FAIL(3/50) js:PASS
+  warn overlap: clipped Study session missedSeeToday 441>431
+  FAIL jobs: L: 44 Discard prompt: type a name, close, Keep editing (menu, Routine, Add, type, close): unknown step {"noclip":".sheet .sheet-foot"}  [real taps 4, declared 5]
+  FAIL jobs: L: 45 Edit categories keeps the draft (menu, Routine, Add, type, Edit categories, Back to the block): unknown step {"noclip":".sheet .sheet-foot"}  [real taps 6, declared 6]
+  FAIL jobs: L: 47 Edit categories then close asks before losing the block draft: unknown step {"noclip":".sheet .sheet-foot"}  [real taps 5, declared 6]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 50 jobs
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:n/a jobs:FAIL(3/50) js:PASS
+  warn overlap: clipped Study session missedSeeToday 441>431
+  FAIL jobs: L: 44 Discard prompt: type a name, close, Keep editing (menu, Routine, Add, type, close): unknown step {"noclip":".sheet .sheet-foot"}  [real taps 4, declared 5]
+  FAIL jobs: L: 45 Edit categories keeps the draft (menu, Routine, Add, type, Edit categories, Back to the block): unknown step {"noclip":".sheet .sheet-foot"}  [real taps 6, declared 6]
+  FAIL jobs: L: 47 Edit categories then close asks before losing the block draft: unknown step {"noclip":".sheet .sheet-foot"}  [real taps 5, declared 6]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 50 jobs
+RESULT: FAIL (6 failing checks, 6 warnings)
+
+
