@@ -1,0 +1,433 @@
+$ node --test engines/todo/test/*.test.js
+TAP version 13
+# Subtest: Do it: a bill makes a Pay task, Undo removes it; the cap stops the fourth
+ok 1 - Do it: a bill makes a Pay task, Undo removes it; the cap stops the fourth
+  ---
+  duration_ms: 12.136725
+  type: 'test'
+  ...
+# Subtest: Ask me waits; Off does nothing
+ok 2 - Ask me waits; Off does nothing
+  ---
+  duration_ms: 3.049065
+  type: 'test'
+  ...
+# Subtest: Pay task ticked pays the bill (asks first when set to Ask me); unticking takes it back
+ok 3 - Pay task ticked pays the bill (asks first when set to Ask me); unticking takes it back
+  ---
+  duration_ms: 4.389155
+  type: 'test'
+  ...
+# Subtest: morning card: move every overdue task to today in one go, and one Undo puts them back
+ok 4 - morning card: move every overdue task to today in one go, and one Undo puts them back
+  ---
+  duration_ms: 29.901144
+  type: 'test'
+  ...
+# Subtest: break 1: a parser that puts every day one day late is caught
+ok 5 - break 1: a parser that puts every day one day late is caught
+  ---
+  duration_ms: 1716.107164
+  type: 'test'
+  ...
+# Subtest: break 2: a monthly repeat that does not clamp the month end is caught
+ok 6 - break 2: a monthly repeat that does not clamp the month end is caught
+  ---
+  duration_ms: 220.445866
+  type: 'test'
+  ...
+# Subtest: break 3: showDue that ignores the start date, and a score without priority, are caught
+ok 7 - break 3: showDue that ignores the start date, and a score without priority, are caught
+  ---
+  duration_ms: 45.357508
+  type: 'test'
+  ...
+# Subtest: break 4: a parser that forgets the priority words is caught
+ok 8 - break 4: a parser that forgets the priority words is caught
+  ---
+  duration_ms: 73.093185
+  type: 'test'
+  ...
+# Subtest: the real functions pass the same comparators
+ok 9 - the real functions pass the same comparators
+  ---
+  duration_ms: 1180.462365
+  type: 'test'
+  ...
+# Subtest: add: one record per task, parsed words land in the fields
+ok 10 - add: one record per task, parsed words land in the fields
+  ---
+  duration_ms: 35.178525
+  type: 'test'
+  ...
+# Subtest: tick: repeating makes the next one; undo takes both back; a task that waits refuses and says why
+ok 11 - tick: repeating makes the next one; undo takes both back; a task that waits refuses and says why
+  ---
+  duration_ms: 11.964176
+  type: 'test'
+  ...
+# Subtest: un-tick removes the next occurrence only if nobody touched it
+ok 12 - un-tick removes the next occurrence only if nobody touched it
+  ---
+  duration_ms: 5.394586
+  type: 'test'
+  ...
+# Subtest: move, later, snooze, bulk and delete with undo, and the bin
+ok 13 - move, later, snooze, bulk and delete with undo, and the bin
+  ---
+  duration_ms: 9.167198
+  type: 'test'
+  ...
+# Subtest: hand over: the task moves to the household with the person as assignee; taking it back clears it
+ok 14 - hand over: the task moves to the household with the person as assignee; taking it back clears it
+  ---
+  duration_ms: 3.450827
+  type: 'test'
+  ...
+# Subtest: steps, links, blocks, lists, templates, filters, recents
+ok 15 - steps, links, blocks, lists, templates, filters, recents
+  ---
+  duration_ms: 7.34074
+  type: 'test'
+  ...
+# Subtest: views: today, upcoming, week, groups, search, stats, tags
+ok 16 - views: today, upcoming, week, groups, search, stats, tags
+  ---
+  duration_ms: 5.671547
+  type: 'test'
+  ...
+# Subtest: backup and import: JSON restore skips what exists; CSV import maps lists and priorities
+ok 17 - backup and import: JSON restore skips what exists; CSV import maps lists and priorities
+  ---
+  duration_ms: 10.153942
+  type: 'test'
+  ...
+# Subtest: settings are kept; focus keeps minutes on the task
+ok 18 - settings are kept; focus keeps minutes on the task
+  ---
+  duration_ms: 3.176692
+  type: 'test'
+  ...
+# Subtest: comments and attachments on a shared task; five files at most; a refusal says why
+ok 19 - comments and attachments on a shared task; five files at most; a refusal says why
+  ---
+  duration_ms: 9.146907
+  type: 'test'
+  ...
+# Subtest: migration: the live tasks come across one record each, twice is safe, the count matches
+ok 20 - migration: the live tasks come across one record each, twice is safe, the count matches
+  ---
+  duration_ms: 73.401697
+  type: 'test'
+  ...
+# Subtest: Todoist: sections skipped, indent 2 is a step, priority 1 is the top, words give the repeat, duration gives the estimate
+ok 21 - Todoist: sections skipped, indent 2 is a step, priority 1 is the top, words give the repeat, duration gives the estimate
+  ---
+  duration_ms: 6.27663
+  type: 'test'
+  ...
+# Subtest: TickTick: preamble lines skipped, RRULE, status 0/1/2, zone conversion, parentId steps
+ok 22 - TickTick: preamble lines skipped, RRULE, status 0/1/2, zone conversion, parentId steps
+  ---
+  duration_ms: 25.391477
+  type: 'test'
+  ...
+# Subtest: Things and Apple Reminders columns
+ok 23 - Things and Apple Reminders columns
+  ---
+  duration_ms: 0.935683
+  type: 'test'
+  ...
+# Subtest: dates: odd ones are read or left empty, never guessed
+ok 24 - dates: odd ones are read or left empty, never guessed
+  ---
+  duration_ms: 0.526179
+  type: 'test'
+  ...
+# Subtest: parseRepeat reads the server shape {rules:[...]} (first rule) and the old flat one
+ok 25 - parseRepeat reads the server shape {rules:[...]} (first rule) and the old flat one
+  ---
+  duration_ms: 1.554493
+  type: 'test'
+  ...
+# Subtest: todo.focusMinutes(id, min): the Clock provider adds minutes, one Undo, refuses bad input
+ok 26 - todo.focusMinutes(id, min): the Clock provider adds minutes, one Undo, refuses bad input
+  ---
+  duration_ms: 28.240175
+  type: 'test'
+  ...
+# Subtest: load reads open tasks and the last 90 days only; older done tasks come on demand; the streak reaches back
+ok 27 - load reads open tasks and the last 90 days only; older done tasks come on demand; the streak reaches back
+  ---
+  duration_ms: 247.602525
+  type: 'test'
+  ...
+# Subtest: nightly copy: once a day, off switch, restore brings tasks back
+ok 28 - nightly copy: once a day, off switch, restore brings tasks back
+  ---
+  duration_ms: 16.767873
+  type: 'test'
+  ...
+# Subtest: a shared list can be paused in one write, with Undo
+ok 29 - a shared list can be paused in one write, with Undo
+  ---
+  duration_ms: 9.203674
+  type: 'test'
+  ...
+# Subtest: whenWords and timeShort
+ok 30 - whenWords and timeShort
+  ---
+  duration_ms: 2.163966
+  type: 'test'
+  ...
+# Subtest: toasts never show a raw date key
+ok 31 - toasts never show a raw date key
+  ---
+  duration_ms: 27.252415
+  type: 'test'
+  ...
+# Subtest: no toast anywhere shows a raw ISO date or a 24-hour time
+ok 32 - no toast anywhere shows a raw ISO date or a 24-hour time
+  ---
+  duration_ms: 16.415796
+  type: 'test'
+  ...
+# Subtest: repeat: every rule, 4 zones, month ends, leap day, clock changes: same date as the live app
+ok 33 - repeat: every rule, 4 zones, month ends, leap day, clock changes: same date as the live app
+  ---
+  duration_ms: 225.176931
+  type: 'test'
+  ...
+# Subtest: months: the 31st plus a month is the last day, as live
+ok 34 - months: the 31st plus a month is the last day, as live
+  ---
+  duration_ms: 8.66215
+  type: 'test'
+  ...
+# Subtest: dayLabel: same words as live for 400 days around today, 4 zones
+ok 35 - dayLabel: same words as live for 400 days around today, 4 zones
+  ---
+  duration_ms: 17.631582
+  type: 'test'
+  ...
+# Subtest: waiting: openDeps, isBlocked, unlocks, wouldLoop, level, longest, owner, view: same as live
+ok 36 - waiting: openDeps, isBlocked, unlocks, wouldLoop, level, longest, owner, view: same as live
+  ---
+  duration_ms: 39.578899
+  type: 'test'
+  ...
+# Subtest: showDue and score: same as live
+ok 37 - showDue and score: same as live
+  ---
+  duration_ms: 32.168771
+  type: 'test'
+  ...
+# Subtest: sortItems: smart, time and priority order equal live
+ok 38 - sortItems: smart, time and priority order equal live
+  ---
+  duration_ms: 81.705132
+  type: 'test'
+  ...
+# Subtest: often and load: same as live
+ok 39 - often and load: same as live
+  ---
+  duration_ms: 18.452543
+  type: 'test'
+  ...
+# Subtest: ticking: the next occurrence and the un-tick equal live (repeat words, no due, month ends)
+ok 40 - ticking: the next occurrence and the un-tick equal live (repeat words, no due, month ends)
+  ---
+  duration_ms: 5.018254
+  type: 'test'
+  ...
+# Subtest: new task from parsed text: same fields as live newTask (title, day, time, priority, repeat, estimate, order links)
+ok 41 - new task from parsed text: same fields as live newTask (title, day, time, priority, repeat, estimate, order links)
+  ---
+  duration_ms: 38.479752
+  type: 'test'
+  ...
+# Subtest: parser: same as the live parser on every phrase, 4 zones, 10 days
+ok 42 - parser: same as the live parser on every phrase, 4 zones, 10 days
+  ---
+  duration_ms: 1521.021601
+  type: 'test'
+  ...
+# Subtest: parser: people are the household, not two fixed names: made-up names give the same answers
+ok 43 - parser: people are the household, not two fixed names: made-up names give the same answers
+  ---
+  duration_ms: 7.666766
+  type: 'test'
+  ...
+# Subtest: parser: with nobody in the household, "for anusha" is just words
+ok 44 - parser: with nobody in the household, "for anusha" is just words
+  ---
+  duration_ms: 2.3306
+  type: 'test'
+  ...
+# Subtest: parser: new phrases (no live answer to compare): every other / second friday
+ok 45 - parser: new phrases (no live answer to compare): every other / second friday
+  ---
+  duration_ms: 1.838965
+  type: 'test'
+  ...
+# Subtest: parser: "in 2 hours" is wall-clock arithmetic, also across midnight and a clock change
+ok 46 - parser: "in 2 hours" is wall-clock arithmetic, also across midnight and a clock change
+  ---
+  duration_ms: 0.416826
+  type: 'test'
+  ...
+# Subtest: parser: chips have an icon and no emoji
+ok 47 - parser: chips have an icon and no emoji
+  ---
+  duration_ms: 0.394264
+  type: 'test'
+  ...
+# Subtest: no page or network access in the engine
+ok 48 - no page or network access in the engine
+  ---
+  duration_ms: 5.39714
+  type: 'test'
+  ...
+# Subtest: no personal names or fixed people
+ok 49 - no personal names or fixed people
+  ---
+  duration_ms: 3.004093
+  type: 'test'
+  ...
+# Subtest: files are short; the only long one is the ported parser
+ok 50 - files are short; the only long one is the ported parser
+  ---
+  duration_ms: 1.594759
+  type: 'test'
+  ...
+# Subtest: sync torture, seed 1: 1,000 edits on 3 devices, no task lost, all agree
+ok 51 - sync torture, seed 1: 1,000 edits on 3 devices, no task lost, all agree
+  ---
+  duration_ms: 2290.500572
+  type: 'test'
+  ...
+# Subtest: sync torture, seed 7: 1,000 edits on 3 devices, no task lost, all agree
+ok 52 - sync torture, seed 7: 1,000 edits on 3 devices, no task lost, all agree
+  ---
+  duration_ms: 1890.608869
+  type: 'test'
+  ...
+# Subtest: sync torture, seed 42: 1,000 edits on 3 devices, no task lost, all agree
+ok 53 - sync torture, seed 42: 1,000 edits on 3 devices, no task lost, all agree
+  ---
+  duration_ms: 1533.394975
+  type: 'test'
+  ...
+# Subtest: migration: every old task arrives, counts match, done and repeat survive
+ok 54 - migration: every old task arrives, counts match, done and repeat survive
+  ---
+  duration_ms: 2.204344
+  type: 'test'
+  ...
+# Subtest: morning card: counts, wording, skip, nothing to say
+ok 55 - morning card: counts, wording, skip, nothing to say
+  ---
+  duration_ms: 1.60045
+  type: 'test'
+  ...
+# Subtest: reminders: lead by priority, quiet hours, snooze, reconcile, hidden title
+ok 56 - reminders: lead by priority, quiet hours, snooze, reconcile, hidden title
+  ---
+  duration_ms: 1.333463
+  type: 'test'
+  ...
+# Subtest: adapters: every error code gives a plain message; off, timeout and retry behave
+ok 57 - adapters: every error code gives a plain message; off, timeout and retry behave
+  ---
+  duration_ms: 24.694152
+  type: 'test'
+  ...
+# Subtest: capture: a spoken run-on becomes tasks; lists stay together; share, email and command
+ok 58 - capture: a spoken run-on becomes tasks; lists stay together; share, email and command
+  ---
+  duration_ms: 25.822664
+  type: 'test'
+  ...
+# Subtest: exchange: CSV round trip with commas, quotes and newlines; formulas are defused; importers are recognised
+ok 59 - exchange: CSV round trip with commas, quotes and newlines; formulas are defused; importers are recognised
+  ---
+  duration_ms: 2.967777
+  type: 'test'
+  ...
+# Subtest: repeat: month ends clamp, leap day, weekday rules
+ok 60 - repeat: month ends clamp, leap day, weekday rules
+  ---
+  duration_ms: 2.728591
+  type: 'test'
+  ...
+# Subtest: automations: modes, daily cap of three, bill and trip tasks, ids stay stable
+ok 61 - automations: modes, daily cap of three, bill and trip tasks, ids stay stable
+  ---
+  duration_ms: 0.868237
+  type: 'test'
+  ...
+# Subtest: share: roles limit what a person can do; invite preview says what the other person sees
+ok 62 - share: roles limit what a person can do; invite preview says what the other person sees
+  ---
+  duration_ms: 0.765586
+  type: 'test'
+  ...
+# Subtest: focus: 25 minutes, pause keeps time, finished only after the time
+ok 63 - focus: 25 minutes, pause keeps time, finished only after the time
+  ---
+  duration_ms: 0.699673
+  type: 'test'
+  ...
+# Subtest: sorted by time, untimed last, done items hidden
+ok 64 - sorted by time, untimed last, done items hidden
+  ---
+  duration_ms: 3.360708
+  type: 'test'
+  ...
+# Subtest: act in place with one Undo; a failed action says why and changes nothing
+ok 65 - act in place with one Undo; a failed action says why and changes nothing
+  ---
+  duration_ms: 1.550357
+  type: 'test'
+  ...
+# Subtest: later: 30 minutes, tomorrow; a source that cannot move says so
+ok 66 - later: 30 minutes, tomorrow; a source that cannot move says so
+  ---
+  duration_ms: 1.174747
+  type: 'test'
+  ...
+# Subtest: a source that fails: the last list is kept and marked, never an empty one
+ok 67 - a source that fails: the last list is kept and marked, never an empty one
+  ---
+  duration_ms: 1.121479
+  type: 'test'
+  ...
+# Subtest: adds no reads: one call per source per day until something changes
+ok 68 - adds no reads: one call per source per day until something changes
+  ---
+  duration_ms: 1.037352
+  type: 'test'
+  ...
+# Subtest: after 18:00 tomorrow is shown; sources can be switched off
+ok 69 - after 18:00 tomorrow is shown; sources can be switched off
+  ---
+  duration_ms: 0.612029
+  type: 'test'
+  ...
+# Subtest: own tasks: tick in place, blocked task cannot be ticked, given-to-me shows who
+ok 70 - own tasks: tick in place, blocked task cannot be ticked, given-to-me shows who
+  ---
+  duration_ms: 35.703542
+  type: 'test'
+  ...
+1..70
+# tests 70
+# suites 0
+# pass 70
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6975.660108
+
+

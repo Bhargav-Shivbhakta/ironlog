@@ -1,0 +1,10 @@
+$ node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:M' --widths 390 --jobs tools/test/jobs/todo-m.json
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(3) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 3 jobs
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(3) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 3 jobs
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:n/a jobs:PASS(3) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 3 jobs
+RESULT: PASS (0 warnings)
+
+
