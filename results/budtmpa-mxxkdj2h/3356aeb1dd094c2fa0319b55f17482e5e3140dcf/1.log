@@ -1,0 +1,9 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-tmpa.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true
+PASS precision 390 | weekly 3 taps | Import a bank file
+PASS precision 390 | weekly 3 taps | Automations: set a rule to Off
+PASS precision 390 | weekly 2 taps | Connections: off until a key exists
+PASS precision 390 | weekly 3 taps | Edit a category
+PASS precision 390 | weekly 3 taps | Edit a repeat
+budget-tmpa.json: 5 job runs, 5 passed, 0 failed; 5 jobs (0 daily, max -Infinity taps; 5 weekly, max 3 taps)
+
+
