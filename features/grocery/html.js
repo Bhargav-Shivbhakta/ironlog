@@ -7,7 +7,7 @@ let CUR = '$'; export const setCurrency = (c) => { CUR = String(c || '$').slice(
 const grp = (v, d) => (Math.round((+v || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: 2 });
 export const money2 = (v) => CUR + grp(v, 2);
 export const money = (v) => { v = Math.round((+v || 0) * 100) / 100; return CUR + grp(v, v % 1 ? 2 : 0); };
-export const fmtN = (n) => Math.round(n).toLocaleString('en-US');
+export const fmtN = (n) => (n === '' || n == null || !Number.isFinite(+n) ? '' : Math.round(+n).toLocaleString('en-US'));   // never the word NaN
 export const tk = (act, on, label) => `<button type="button" class="tick" data-act="${act}" aria-pressed="${!!on}" aria-label="${esc(label)}"><span>${ic('check')}</span></button>`;
 export const btn = (act, label, cls, icn, extra) => `<button type="button" class="btn btn--s ${cls || 'btn--neutral'}" data-act="${act}"${extra || ''}>${icn ? ic(icn, 'icon--s') : ''}${label}</button>`;
 export const bar = (v) => `<div class="bar"><span style="--v:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></span></div>`;

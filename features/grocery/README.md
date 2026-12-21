@@ -6,9 +6,9 @@ The real Grocery widget (S, M, L, laptop Wide and Tall), the Cook together widge
 ## Files
 - `shared.css`, `grocery.css`, `cook.css`: the mockups' CSS (`.wsheet` is `.sheet`). `html.js`: helpers. `fit.js`: rows marked `xr` show only while they fit.
 - `model.js`: the data and every action for the widget and sheets (over the engine; one Undo per change). `widget.js` registers the `grocery` and `cook` widgets; `controller.js` opens sheets and pages and routes `data-act="g.*"` / `c.*`.
-- `widget-views.js`, `cook-views.js`: the five sizes. `sheets-a.js` (list, item, add, pantry, finish), `sheets-b.js` (scan, receipt, assistant list, prices, more, settings, trips and budget, insights, allergen warning, set up my pantry, helper link, cooking, cooked weight).
+- `widget-views.js`, `cook-views.js`: the five sizes. `sheets-a.js` (list, item, add, pantry, finish), `sheets-c.js` (Products: list, add or edit, delete with Undo), `sheets-b.js` (scan, receipt, assistant list, prices, more, settings, trips and budget, insights, allergen warning, set up my pantry, helper link, cooking, cooked weight).
 - `controller.js` (everything after first paint: sheets, pages, camera, insights, every control's action; loads on the first tap or when idle), `widget.js` (first paint only: registers the widgets and draws the bodies), `peek.js` (cached first screen), `pages.js` (routed pages).
-- `camera.js`: barcode reading (BarcodeDetector, else ZXing from jsDelivr only when needed), photo shrinking (longest side 1600 px, 1.4 MB), speech check.
+- `camera.js`: barcode reading (BarcodeDetector, else ZXing from our own origin (`vendor/zxing`, pinned, checked by its hash) only when needed), photo shrinking (longest side 1600 px, 1.4 MB), speech check.
 - `register.js` (the door calls `registerGrocery`; **the lead wires it in `doors/door.js` / `features/today/catalog.js`: this feature does not edit them**), `dev.js` (in-memory store, made-up Diet), `dev.html` + `dev-page.js` (test page: `features/grocery/dev.html?widgets=grocery:L,cook:L`; `&nokey=1` = servers say "no key"; `&hour=12`, `&shared=0`).
 
 ## Wiring (for the lead)
@@ -78,12 +78,13 @@ All are injected, every one optional: a missing adapter turns that feature off q
 - **Door** → `onAction(id, params): Promise<boolean>` for insight card actions that belong to another app (today: `diet.planWith` with `{ productId }`); return `true` when handled.
 
 ## Questions
+- Diet builder: the live Cook page also took a recipe out of a meal, added one, and created a meal for a person (`cookRemove`, `cookAdd`, `cookMake`). Cook only reads Diet; please confirm those three live on Diet's `diet-cook` / `diet-slots` pages.
 - Diet builder: please provide the `diet` adapter described above (`state()` in the live `S` shape, `logMine`, `logPartner`, `askPartner`, `saveCookedWeight`) from `engines/diet`.
 - Lead: wire `registerGrocery` into the door and catalogue; give the kv (`idbKv`) and `call` (functions client).
 
 ## Results (this build)
 - `node --test` on the whole repo: 803 tests, 801 pass; the 1 failure is `core/structure.test.js` on `engines/todo/engine-more.js` (not this app).
-- Engine: 38 tests (golden suites about 60,000 checks against the live code in UTC, Los Angeles and Auckland; breaking 3 functions made them fail, restored). Feature: 6 tests.
+- Engine: 48 tests (golden suites about 60,000 checks against the live code in UTC, Los Angeles and Auckland; breaking 3 functions made them fail, restored). Feature: 12 tests (includes the NaN/undefined sweep of every sheet, widget size and Cook view, at lunch and at dinner).
 - Taps (real clicks, 390 / 820 / 1440): Grocery S 5 jobs, M 8, L 16, Tall 16, Wide 16; Cook S 3, M 3, L 6, Tall 6, Wide 7 jobs. Every job passes; daily jobs 0 to 2 taps, weekly 1 to 3. Tall and Wide only exist on laptop and tablet: their Cook job files were run at 820 and 1440. Not on S/M (by design, as in the mockups): Finish trip, Pantry, Scan; reached from L, Wide, Tall or the M list sheet.
 - ui-check (3 looks, 390 / 820 / 1440, Larger text): pass, 0 failures; warnings only in daylight, a 0 px clip of the first store group in the Large list. Long-content pass (very long names, 60 items, huge numbers) and empty list at all widths and Larger text: pass. `buttons.js`: 0 below target, 0 JS errors.
 
@@ -95,7 +96,7 @@ All are injected, every one optional: a missing adapter turns that feature off q
 - **Speed** (perf REPORT §4.7): the price book, recents, budget, insights and the tick's price prefill read a window (400 days / 8 to 12 weeks) or one product's lines; `allLines` stays only for export and backup. `priceBook` over 5 years of sample data: 12 ms (was 27 ms on every tick). First paint: `widget.js` + views only; sheets, pages, camera, insights and actions load from `controller.js` on the first tap or idle. `register.js` loads `dev.js` only without a model.
 
 ## Done (docs/DONE.md; evidence from GitHub runs, 2026-12-21; the builder does not tick the verifier's lines)
-- [x] Golden tests: engine 55 pass (3 time zones); 3 breaks of the new code made tests fail, and the earlier 3 breaks of live-ported code.
+- [x] Golden tests: engine 48 and feature 12 pass (3 time zones); 3 breaks of the new code made tests fail, and the earlier 3 breaks of live-ported code.
 - [x] Core jobs with real clicks, 390/820/1440 (Tall and Wide 820/1440): Grocery S, M, L, Tall, Wide, extras, Cook S, M, L, Tall, Wide all PASS (daily jobs 0 to 2 taps, weekly 1 to 3). Cook pages need `&hour=12`; extras need `&fake=1&on=receipts,ai,offers,photo`.
 - [x] ui-check 3 looks x 390/820/1440 x Larger text: PASS (normal, `mode=long`, `mode=empty`). buttons.js light and dark, 390/1440, rest scene: PASS.
 - [x] Journeys J1 to J10 (node tools/ci/submit.js --preset journeys): PASS (run g5-journeys).
@@ -103,3 +104,56 @@ All are injected, every one optional: a missing adapter turns that feature off q
 - [ ] Dark mode: buttons.js passes in the reserved dark scope; ui-check has no dark option, so dark text, long-content and Larger text are not checked.
 - [ ] Sheets in dark, the `hotpaths.js` own run, the 50 ms task check (`profile.js`), rules-check lines for this app (run started, not read), insight card actions, real camera / microphone / Open Food Facts.
 - [ ] Verifier (fresh agent, `docs/briefs/app-verifier-brief.txt`), security, compliance, privacy reviews; the CEO trial.
+
+## Fix round 2026-12-21 (after the fresh verify)
+- Cook "NaN" before the pot is weighed: `fmtN` returns nothing for a non-number; the plate shows "—" and "weigh pot", the pot line "not weighed yet". Dinner Cook job: `grocery-cook-dinner.json` (page without `&hour=12`; it waits for a page with no "NaN" in it). A node sweep draws every sheet, every widget size and every Cook view at lunch and at dinner and fails on "NaN", "undefined" or "[object".
+- GRO-133 Delete a product (with Undo), GRO-130 and GRO-131 the catalogue by category, add and edit a product (name, store, price, note, category, link, unit and quantity as sold, serving unit and size, 11 nutrition numbers), GRO-132 "No nutrition yet": More, Products (`g.products g.pcat g.prod g.prodsave g.proddel`). Jobs: `grocery-products.json`.
+- GRO-175 trip search ("No trips match that search."), "1 trip", Clear history, View week, Decisions per trip, the eight weeks of the cycle (bought of planned) and Recent purchases, all in More, Trips and budget.
+- Item sheet: Planned number and "Move what is left" to another week. Pantry: On hand number and the category chips.
+- Words: the "denied" server message is now "You can’t do this here."; `shared.css` has no hand-written colours.
+
+## Control by control against the live app (`apps/grocery.html`, and the Cook part of `apps/diet.html`)
+Live Grocery page by page. "Home" is where the control lives now. Keys: S/M/L widget, list = Shopping list, item = Item sheet, finish = Finish trip, pantry, trips = Trips and budget, products, settings.
+| Live control | Home |
+|---|---|
+| Overview: metrics, This week list, Coming up, budget summary | widget M/L meter, list sheet (`g.list`), Coming up rows in list |
+| Overview: Start shopping | the widget itself (ticks) and `g.list` |
+| Predicted-needs banner: Add predicted, Add all | Pantry "Running out soon" (`g.addp`, `g.addpred`), widget row `g.pantry` |
+| Plan: week arrows, week select | week bar in list (`g.wk`); the select is replaced by the arrows and the Coming up rows |
+| Plan: dates, + Add item | list header, Add (`g.add`) |
+| Plan: Cycle start date | Settings, First week starts (`g.start`) |
+| Plan: plan list by store, category pills | list sheet grouped by store, category chips (`g.cat`) |
+| Plan: planned number, purchased number, unit price, brand instead | item sheet: Planned, Bought, Price each, Different brand (`g.saveitem`) |
+| The ± steppers on planned and purchased | typing the number in the item sheet; the tick buys the whole line (`g.tick`) |
+| Move remainder (↪) on one line | item sheet "Move what is left" (`g.moveline`) |
+| Remove (×) | item sheet Remove (`g.rm`) with Undo |
+| Plan totals | list meter and item total |
+| Shop mode: tick, Finish trip, steppers | list ticks, Finish trip (`g.finish`) |
+| Remainder review: Move all, Drop all, tick, number, week | Finish trip sheet (`g.rollall g.rq g.rto g.complete`) |
+| Pantry: category pills | Pantry chips (`g.pacat`) |
+| Pantry: Add low stock to week | `g.addlow` |
+| Pantry: On hand number | pantry row: On hand (`g.onhand`) |
+| Pantry: Status, Not counted · I have it | status chips (`g.pst`), I have it (`g.have`) |
+| Pantry: Location, expiry, "~N d left" | location (`g.loc`), Use by (`g.exp`), "about N days left" |
+| Pantry: Connected to Diet note | not shown (Diet reads the pantry through `dietInventory`; no text needed) |
+| Budget: weekly target | Settings, Weekly budget (`g.budget`) |
+| Budget: metrics, eight-week cycle, Recent purchases | Trips and budget (stats, Each week, Recent purchases) |
+| History: Clear all history | Trips and budget, Clear history (`g.clearhist`) |
+| History: search | Trips and budget, search box (`g.histq`) |
+| History: View week, Refresh record, Delete record, Reset week | View week (`g.viewwk`), Refresh (`g.refreshrec`), Reset week (`g.delrec`; the live Delete record and Reset week did the same thing, so they are one button) |
+| History: View decisions | "Decisions" under each trip |
+| Catalog: category pills, rows, Store link, Edit, + Product | Products sheet (`g.products g.pcat g.prod`) |
+| Product dialog: every field, Delete product, Cancel | product sheet (`g.prodsave g.proddel`); Cancel is the sheet's close |
+| Add item dialog: product or something new, name, store, brand, quantity, price | Add sheet (`g.addc g.addnew g.newstore`), then the item sheet for quantity and price (two steps) |
+| Header links Diet, Skin, Gym, Home hub; sync box | Hub navigation and the Today shell (not this feature) |
+| Provision brand, "Shared · two names" pill | dropped: names are never fixed (P-1) |
+Cook, from `apps/diet.html` (Cook together):
+| Live control | Home |
+|---|---|
+| Slot tabs (`cookPick`) | `c.slot` |
+| Ingredient tick (`cookTick`) | `c.tick` |
+| Meal header, rule, To serve count, kcal and protein; carbs and fat | plate cards (carbs and fat in the big views) |
+| Recipe method | Method steps (`c.step`) |
+| "Cooking for both, you need in total" | totals line |
+| × Take out of this meal (`cookRemove`), + Add recipe (`cookAdd`), Create the slot for a person (`cookMake`) | **Diet's own pages** (Meals of the day, Cook together): they change Diet's meals, which Cook only reads. Question below. |
+Added by Cook (not in the live app): Serve, Log, weigh the pot, cooked weight.

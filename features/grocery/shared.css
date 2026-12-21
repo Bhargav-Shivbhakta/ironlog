@@ -43,7 +43,7 @@
 .hchips{min-height:48px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none;margin-inline:-2px;padding:2px}
 .hchips .chip{flex:none}
 /* a scrolling chip row fades at the edge that has more; the last chip can still scroll fully into view */
-.hchips{padding-inline-end:32px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.hchips{padding-inline-end:32px;-webkit-mask-image:linear-gradient(90deg,currentColor calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,currentColor calc(100% - 36px),transparent)}
 .hchips.at-end{-webkit-mask-image:none;mask-image:none}
 .okline{display:inline-flex;align-items:center;gap:6px;color:var(--color-success);font-weight:var(--font-weight-semibold);font-size:var(--type-subhead-size)}
 .okline .icon{width:16px;height:16px;stroke-width:2.5}
@@ -82,14 +82,16 @@
 .xr{display:none!important}
 .xr.xr-on{display:flex!important}
 /* Scan, Receipt, assistant list, errors (added on top of the mockups) */
-.camera{display:grid;gap:8px}.camera video{width:100%;max-height:240px;border-radius:var(--radius-m,14px);background:#000;object-fit:cover}.camera video[hidden]{display:none}
+.camera{display:grid;gap:8px}.camera video{width:100%;max-height:240px;border-radius:var(--radius-m,14px);background:var(--color-ink);object-fit:cover}.camera video[hidden]{display:none}
 .errbox{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:var(--radius-m,14px);background:var(--color-fill);color:var(--color-ink)}.errbox b{display:block;overflow-wrap:anywhere}
 .busy{display:grid;place-items:center;gap:8px;padding:24px;text-align:center}.filebtn{cursor:pointer}
 .note.warn{color:var(--color-ink);font-weight:600}.sheet-body .note,.sheet-body .row-title,.sheet-body .row-sub,.sheet-body .t-callout{overflow-wrap:anywhere}
 /* app pages (laptop and #grocery-<name> routes): the sheet views drawn full height, one column */
-.g-page{position:fixed;inset:0;z-index:var(--z-sheet);display:flex;flex-direction:column;background:var(--color-surface,#fff);color:var(--color-ink)}
+.g-page{position:fixed;inset:0;z-index:var(--z-sheet);display:flex;flex-direction:column;background:var(--color-surface);color:var(--color-ink)}
 .g-page-head{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-line)}
 .g-page-head h3{margin:0;font-size:1.25rem;min-width:0;overflow-wrap:anywhere}
 .g-page-head .sub{display:block;font-size:var(--type-footnote-size);font-weight:400;color:var(--color-ink-2)}
 .g-page-body{flex:1 1 auto;overflow:auto;padding:var(--space-4);width:100%;max-width:46rem;margin:0 auto;box-sizing:border-box}
 .g-page .sheet-foot{max-width:46rem;width:100%;margin:0 auto;box-sizing:border-box}
+.row--col{flex-wrap:wrap}.row--col .inline-actions{width:100%}
+.decisions{width:100%;margin-top:var(--space-2)}.decisions summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--color-ink-2);font-size:var(--type-subhead-size)}

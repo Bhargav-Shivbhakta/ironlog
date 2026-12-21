@@ -7,6 +7,7 @@ import { groceryBody } from './widget-views.js';
 import { cookBody } from './cook-views.js';
 import * as A from './sheets-a.js';
 import * as B from './sheets-b.js';
+import * as PC from './sheets-c.js';
 import { fit } from './fit.js';
 import { esc, setCurrency } from './html.js';
 import { startScan, shrinkImage, speechCtor, CAM_MESSAGES } from './camera.js';
@@ -17,8 +18,8 @@ import { setCycleLength } from '../../engines/grocery/cycle.js';
 import { savePeek } from './peek.js';
 import { openPage, PAGE_VIEWS, routeOf, viewOf } from './pages.js';
 
-const SHEETS = { list: A.listSheet, item: A.itemSheet, add: A.addSheet, pantry: A.pantrySheet, finish: A.finishSheet, scan: B.scanSheet, receipt: B.receiptSheet, ai: B.aiSheet, prices: B.pricesSheet, more: B.moreSheet, settings: B.settingsSheet, history: B.historySheet, insights: B.insightsSheet, warn: B.warnSheet, starter: B.starterSheet, helper: B.helperSheet, cook: B.cookSheet, weight: B.weightSheet, subs: B.subsSheet, offers: B.offersSheet, photo: B.photoSheet };
-const DETENT = { list: 'large', pantry: 'large', finish: 'large', settings: 'large', history: 'large', insights: 'large', offers: 'large', photo: 'large', subs: 'large', starter: 'large', cook: 'large', add: 'large' };
+const SHEETS = { list: A.listSheet, item: A.itemSheet, add: A.addSheet, pantry: A.pantrySheet, finish: A.finishSheet, scan: B.scanSheet, receipt: B.receiptSheet, ai: B.aiSheet, prices: B.pricesSheet, more: B.moreSheet, settings: B.settingsSheet, history: B.historySheet, insights: B.insightsSheet, warn: B.warnSheet, starter: B.starterSheet, helper: B.helperSheet, cook: B.cookSheet, weight: B.weightSheet, subs: B.subsSheet, offers: B.offersSheet, photo: B.photoSheet, products: PC.productsSheet, product: PC.productSheet };
+const DETENT = { products: 'large', product: 'large', list: 'large', pantry: 'large', finish: 'large', settings: 'large', history: 'large', insights: 'large', offers: 'large', photo: 'large', subs: 'large', starter: 'large', cook: 'large', add: 'large' };
 const APP = { cook: 'diet' };
 const num = (v) => parseFloat(String(v).replace(',', '.'));
 
@@ -56,6 +57,8 @@ export function installController({ model: m, cook, registry, today, onAction = 
     if (n === 'subs') { X.id = arg; X.subs = await G.subsFor(arg); }
     if (n === 'offers') { m.ui.offers = null; }
     if (n === 'photo') { X.busy = false; }
+    if (n === 'product') X.pid = arg || 'new';
+    if (n === 'history') X.hfilter = '';
   }
   const setHead = (h3, c) => { h3.innerHTML = esc(c.t) + (c.sub ? `<span class="sub">${esc(c.sub)}</span>` : ''); };
   const stopAll = () => { if (stopCam) { stopCam(); stopCam = null; } if (rec) { try { rec.stop(); } catch { /* done */ } rec = null; } };
@@ -93,14 +96,17 @@ export function installController({ model: m, cook, registry, today, onAction = 
   const act = {
     // grocery
     'g.tick': (id) => R(G.tick(id)), 'g.cat': (c) => R(G.cat(c)), 'g.wk': (w) => R(G.wk(w)), 'g.plan': () => R(G.plan()),
-    'g.list': () => show('list'), 'g.add': () => { m.ui.q = ''; return show('add'); }, 'g.pantry': () => show('pantry'), 'g.more': () => show('more'), 'g.sheet': (n) => show(n), 'g.close': () => closeSheet(),
+    'g.list': () => show('list'), 'g.add': () => { m.ui.q = ''; return show('add'); }, 'g.pantry': () => show('pantry'), 'g.more': () => show('more'), 'g.sheet': (n) => show(n), 'g.products': () => show('products'), 'g.pacat': (c) => { X.pacat = c; redrawSheet(); }, 'g.pcat': (c) => { X.pcat = c; redrawSheet(); }, 'g.prod': (id) => show('product', id),
+    'g.prodsave': async (id) => { const r = await G.productSave(readProduct(), id === 'new' ? undefined : id); if (r && r.error) { toast({ message: r.error, kind: 'error' }); placeToast(); return; } await show('products'); await done(r); },
+    'g.proddel': async (id) => { const r = await G.productDelete(id); await show('products'); await done(r); },
+    'g.moveline': async (id) => { const r = await G.moveLine(id, (document.getElementById('gi-to') || {}).value); closeSheet(); await done(r); }, 'g.viewwk': async (w) => { await G.wk(+w); await show('list'); await refresh(); }, 'g.clearhist': async () => { await done(await G.clearHistory()); await show('history'); }, 'g.close': () => closeSheet(),
     'g.item': (id) => show('item', id), 'g.item0': () => show('list'), 'g.prices': () => show('prices'),
     'g.finish': async () => { const r = await G.finish(); await done(r && r.sheet ? r : r); if (r && r.sheet) { } },
     'g.addpred': () => R(G.addPredicted()), 'g.addlow': () => R(G.addLow()), 'g.addp': (id) => R(G.addPredicted([id])),
     'g.addc': (id) => R(G.addProduct(id)), 'g.addforce': (id) => { closeSheetSoft(); return R(G.addProduct(id, 1, { force: true })); },
     'g.newstore': (s) => { m.ui.newStore = s; redrawSheet(); }, 'g.addnew': async () => { const p = document.getElementById('ga-p'), r = await G.addNew(m.ui.q, m.ui.newStore, p && p.value); m.ui.q = ''; await done(r); await show('add'); },
     'g.rm': async (id) => { closeSheet(); await done(await G.remove(id)); },
-    'g.saveitem': async (id) => { const v = (i) => (document.getElementById(i) || {}).value; const r = await G.saveItem(id, v('gi-q'), v('gi-p'), v('gi-a')); closeSheet(); await done(r); },
+    'g.saveitem': async (id) => { const v = (i) => (document.getElementById(i) || {}).value; const r = await G.saveItem(id, v('gi-q'), v('gi-p'), v('gi-a'), v('gi-pl')); closeSheet(); await done(r); },
     'g.popen': (id) => { m.ui.open = m.ui.open === id ? null : id; redrawSheet(); }, 'g.pst': (a) => { const [id, s] = a.split('~'); return R(G.pantryState(id, s)); }, 'g.have': (id) => R(G.have(id)),
     'g.waste': async (id) => { await done(await G.waste(id)); await show('pantry'); },
     'g.rollall': (to) => G.rollAll(to).then(redrawSheet), 'g.complete': async () => { closeSheet(); await done(await G.complete()); },
@@ -153,17 +159,22 @@ export function installController({ model: m, cook, registry, today, onAction = 
   document.addEventListener('click', onClick, true);
   document.addEventListener('submit', (e) => { const f = e.target.closest && e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); const q = new FormData(f);
     if (f.dataset.form === 'g.addq') { const t = String(q.get('q') || '').trim(); if (!t) return; m.ui.q = t; const hit = m.matches(t)[0]; if (hit && !m.D.items.some((x) => x.pid === hit.id)) act['g.addc'](hit.id); else act['g.addnew'](); }
+    if (f.dataset.form === 'g.histq') return;
     if (f.dataset.form === 'g.scancode') act['g.scancode'](String(q.get('code') || '')); });
-  function onInput(e) { const t = e.target || {}; if (t.id === 'ga-q') { m.ui.q = t.value; const r = document.getElementById('ga-res'); if (r) r.innerHTML = A.addResults(m, X); }
+  const readProduct = () => { const q = (i) => handle.el.querySelector('#' + i), v = (i) => (q(i) ? q(i).value : ''), macros = {}; handle.el.querySelectorAll('[data-macro]').forEach((el) => { macros[el.dataset.macro] = num(el.value) || 0; });
+    return { name: v('pf-name').trim(), store: v('pf-store').trim(), price: num(v('pf-price')) || 0, note: v('pf-note').trim(), link: v('pf-link').trim(), category: v('pf-cat') || 'food', purchaseUnit: v('pf-unit') || 'g', purchaseQty: num(v('pf-qty')) || 1, servingUnit: v('pf-sunit').trim(), servingSize: num(v('pf-ssize')) || 1, macros }; };
+  function onInput(e) { const t = e.target || {};
+    if (t.id === 'gh-q') { X.hfilter = t.value; const r = document.getElementById('gh-list'); if (r) r.innerHTML = B.historyRows(X); } if (t.id === 'ga-q') { m.ui.q = t.value; const r = document.getElementById('ga-res'); if (r) r.innerHTML = A.addResults(m, X); }
     if (t.id === 'gi-q' || t.id === 'gi-p') { const q = num(document.getElementById('gi-q').value) || 0, p = num(document.getElementById('gi-p').value) || 0, tot = document.getElementById('gi-tot'), x = m.D.items.find((y) => y.id === X.id); if (tot && x) tot.innerHTML = 'Total <b>' + (q * p).toFixed(2) + '</b>'; }
     if (t.id === 'cw' || t.id === 'cw-pot') { const p = C && C.pot, el = document.getElementById('cw-prev'); if (!p || !el) return; const v = num(((document.getElementById('cw') || {}).value || '').replace(/,/g, '')), inPot = (document.getElementById('cw-pot') || {}).checked, g = isNaN(v) ? 0 : inPot ? v - (p.emptyG || 0) : v;
       el.textContent = g > 0 ? 'About ' + Math.round(g / Math.max(1, p.meals || 1) / 5) * 5 + ' g for the whole pot per meal if shared evenly' : v ? 'That is less than the empty pot.' : ''; } }
-  async function onChange(e) { const t = e.target, c = t.dataset && t.dataset.chg; if (!c) { if (t.id === 'cw-pot') onInput(e); if (t.id === 'rc-file') await receiptFile(t.files && t.files[0]); if (t.id === 'pp-file') await photoFile(t.files && t.files[0]); return; }
+  async function onChange(e) { const t = e.target, c = t.dataset && t.dataset.chg; if (!c) { if (t.id === 'cw-pot') onInput(e); if (t.id === 'pf-unit') { const l = document.getElementById('pf-ssl'); if (l) l.textContent = '1 serving = ? ' + ({ g: 'g', kg: 'g', oz: 'g', lb: 'g', ml: 'ml', l: 'ml', gallon: 'ml', piece: 'piece' }[t.value] || 'g'); return; }
+    if (t.id === 'rc-file') await receiptFile(t.files && t.files[0]); if (t.id === 'pp-file') await photoFile(t.files && t.files[0]); return; }
     const i = c.indexOf('|'), k = i < 0 ? c : c.slice(0, i), a = i < 0 ? '' : c.slice(i + 1), v = t.type === 'checkbox' ? t.checked : t.value;
-    const h = { 'g.exp': () => G.setExp(a, v), 'g.loc': () => G.setLoc(a, v), 'g.rq': () => G.rollSet(a, 'q', Math.max(0, num(v) || 0)), 'g.rto': async () => { G.rollSet(a, 'to', v); redrawSheet(); }, 'g.scanstore': () => { X.scanStore = v; },
+    const h = { 'g.onhand': () => G.pantryNumber(a, v), 'g.exp': () => G.setExp(a, v), 'g.loc': () => G.setLoc(a, v), 'g.rq': () => G.rollSet(a, 'q', Math.max(0, num(v) || 0)), 'g.rto': async () => { G.rollSet(a, 'to', v); redrawSheet(); }, 'g.scanstore': () => { X.scanStore = v; },
       'g.svc': async () => { await G.toggle(a, v); await refresh(); }, 'g.mode': async () => { await G.mode(a, v); await refresh(); }, 'g.budget': () => G.setBudget(v), 'g.cyclen': async () => { await m.g.saveSettings({ cycleLength: +v }); setCycleLength(+v); m.ui.wk = null; },
       'g.currency': async () => { await m.g.saveSettings({ currency: String(v).slice(0, 4) || '$' }); }, 'g.start': () => G.setStart(v), 'g.rc': () => { m.ui.receipt.plan.rows[+a].include = v; }, 'g.pp': () => { m.ui.photo.rows[+a].include = v; }, 'g.ail': () => { v ? X.skip.delete(+a) : X.skip.add(+a); } };
-    if (h[k]) { const r = await h[k](); if (r && r.msg) await done(r); else if (['g.svc', 'g.mode', 'g.budget', 'g.cyclen', 'g.currency', 'g.start'].includes(k)) { await refresh(); } } }
+    if (h[k]) { const r = await h[k](); if (r && (r.msg || r.error)) await done(r); else if (['g.svc', 'g.mode', 'g.budget', 'g.cyclen', 'g.currency', 'g.start'].includes(k)) { await refresh(); } } }
   async function receiptFile(file) { if (!file) return; X.busy = true; redrawSheetForce('receipt'); let r; try { r = await G.readReceipt(await shrinkImage(file)); } catch { r = { error: { ok: false, message: 'Could not open that photo.', fallback: 'retry' } }; m.ui.receipt = r; } X.busy = false; await show('receipt'); }
   async function photoFile(file) { if (!file) return; X.busy = true; redrawSheetForce('photo'); try { await G.readPantryPhoto(await shrinkImage(file)); } catch { m.ui.photo = { error: { ok: false, message: 'Could not open that photo.', fallback: 'retry' } }; } X.busy = false; await show('photo'); }
   document.addEventListener('change', (e) => { if (e.target.closest && e.target.closest('.sheet')) return; });

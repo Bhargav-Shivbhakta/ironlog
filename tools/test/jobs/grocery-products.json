@@ -1,0 +1,95 @@
+[
+ {
+  "name": "L: delete a product and Undo it (More, Products, Edit, Delete)",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.products\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.prod|\"]:not([data-act=\"g.prod|new\"])"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.proddel|\"]"
+   },
+   {
+    "expect": "css=.toast:has-text(\"deleted\")"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "L: add a product (More, Products, Add product, Save)",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.products\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.prod|new\"]"
+   },
+   {
+    "fill": [
+     "css=:is(.sheet,.g-page) #pf-name",
+     "Tahini"
+    ]
+   },
+   {
+    "fill": [
+     "css=:is(.sheet,.g-page) #pf-store",
+     "Corner shop"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.prodsave|new\"]"
+   },
+   {
+    "expect": "css=.toast:has-text(\"added\")"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "L: search past trips says nothing matches (Finish, Complete, More, Trips, search)",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.finish\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.complete\"]"
+   },
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|history\"]"
+   },
+   {
+    "type": [
+     "css=:is(.sheet,.g-page) #gh-q",
+     "zzzz"
+    ]
+   },
+   {
+    "expect": "No trips match that search"
+   }
+  ],
+  "once": true
+ }
+]

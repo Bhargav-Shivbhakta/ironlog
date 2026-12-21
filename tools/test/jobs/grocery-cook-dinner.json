@@ -1,0 +1,31 @@
+[
+ {
+  "name": "Dinner L: pot not weighed, no NaN anywhere (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": "Dal"
+   },
+   {
+    "expect": "css=body:not(:has-text(\"NaN\"))"
+   }
+  ]
+ },
+ {
+  "name": "Dinner L: Start cooking, still no NaN (sheet or page)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"cook\"] [data-act=\"c.cook\"]"
+   },
+   {
+    "expect": "css=:is(.sheet,.g-page)"
+   },
+   {
+    "expect": "css=body:not(:has-text(\"NaN\"))"
+   }
+  ]
+ }
+]

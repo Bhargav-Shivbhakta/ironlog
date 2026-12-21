@@ -41,7 +41,7 @@ export function createModel({ engine: g, services, automations, people = () => [
   A.cat = async (c) => { m.ui.cat = c; await m.load(); return null; };
   A.wk = async (w) => { w = +w; if (w < 1) return false; m.ui.wk = w; await m.load(); return null; };
   A.plan = async () => { m.ui.wk = null; const D = await m.load(); return { msg: 'Shopping ' + D.cur.label.toLowerCase(), noUndo: true }; };
-  A.saveItem = wrap(async (id, q, p, alt) => { const x = await g.line(id); if (!x) return { error: 'That item is gone' }; q = parseFloat(q); p = parseFloat(p); if (isNaN(q) || q < 0) q = 0; q = Math.min(q, 99);
+  A.saveItem = wrap(async (id, q, p, alt, planned) => { const x = await g.line(id); if (!x) return { error: 'That item is gone' }; planned = parseFloat(planned); if (Number.isFinite(planned) && planned >= 0 && planned !== Ln.openQty(x)) await g.editLine(id, 'plannedQty', Math.min(planned, 999) + (x.carriedQty || 0) + (x.dismissedQty || 0)); q = parseFloat(q); p = parseFloat(p); if (isNaN(q) || q < 0) q = 0; q = Math.min(q, 99);
     let r = await g.editLine(id, 'purchasedQty', q, { ts: Date.now() }); if (!isNaN(p) && p >= 0) r = await g.editLine(id, 'actualPrice', p); if (alt != null) await g.editLine(id, 'substituteName', alt);
     const nm = Ln.itemName(x, m.D.products); return { ...r, msg: nm + ': ' + (q ? q + ' bought, $' + (q * (isNaN(p) ? x.unitPrice : p)).toFixed(2) : 'not bought yet') }; });
   A.remove = wrap((id) => g.removeLine(id));
@@ -73,6 +73,9 @@ export function createModel({ engine: g, services, automations, people = () => [
   A.dismiss = async (pid) => { const p = automations.proposals.find((x) => x.id === pid); if (p) p.dismiss(); await m.load(); return null; };
   A.waste = wrap((pid) => g.logWaste(pid)); A.starter = wrap((country, choices) => g.starter(country, choices));
   A.undoLast = async () => { const msg = await g.undo(); await m.load(); return { msg: msg ? 'Undone' : 'Nothing to undo', noUndo: true }; };
+  A.pantryNumber = wrap((pid, v) => { const n = parseFloat(String(v).replace(',', '.')); if (!Number.isFinite(n) || n < 0) return { error: 'Type a number, 0 or more' }; return g.editPantry(pid, 'onHand', n); });
+  A.moveLine = wrap(async (id, to) => { const x = await g.line(id); if (!x) return { error: 'That item is gone' }; const q = Ln.remaining(x); if (!(q > 0)) return { error: 'There is nothing left to move' }; return g.rollover(m.D.wk, [{ id, move: true, qty: q, to: +to }], false); });
+  A.productSave = wrap((form, id) => g.saveProduct(form, id)); A.productDelete = wrap((id) => g.removeProduct(id));
   A.resetWeek = wrap((w) => g.resetWeek(w)); A.deleteRecord = wrap((w) => g.deleteRecord(w)); A.clearHistory = wrap(() => g.clearHistory()); A.refreshRecord = wrap((w) => g.refreshRecord(w));
   // substitutions, offers and loyalty cards, fridge photo
   A.subsFor = (id) => g.substitutesFor(id, m.D.people);

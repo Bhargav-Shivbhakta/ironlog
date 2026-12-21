@@ -35,10 +35,10 @@ export const ruleOk = (rule, n) => (!rule || !rule.key ? null : rule.atLeast ? n
 export function plateOf(S, pid, slot) {
   const m = (S.meals || []).find((x) => x.profileId === pid && x.slot === slot), pr = (S.profiles || {})[pid] || {};
   if (!m) return { pid, name: pr.name || pid, has: false };
-  const recs = recipesOf(S, m); let kcal = 0, protein = 0, items = [];
-  for (const r of recs) { const n = recipeServingN(S, r, pid); kcal += n.calories || 0; protein += n.protein || 0; if (!isPot(r)) { const per = r.servings || 1; (r.items || []).forEach((it) => { const f = findFood(S, it.foodId); items.push({ name: f ? f.name : it.foodId, qty: it.qty / per, unit: it.unit || '' }); }); } }
+  const recs = recipesOf(S, m); let kcal = 0, protein = 0, carbs = 0, fat = 0, items = [];
+  for (const r of recs) { const n = recipeServingN(S, r, pid); kcal += n.calories || 0; protein += n.protein || 0; carbs += n.carbs || 0; fat += n.fat || 0; if (!isPot(r)) { const per = r.servings || 1; (r.items || []).forEach((it) => { const f = findFood(S, it.foodId); items.push({ name: f ? f.name : it.foodId, qty: it.qty / per, unit: it.unit || '' }); }); } }
   const pot = recs.find(isPot) || null, grams = pot ? Math.round(potPlateG(S, pot, pid)) : 0, rule = parseRule(m.rule), nut = { kcal, protein };
-  return { pid, name: pr.name || pid, has: true, mealId: m.id, time: m.time, recipeIds: recs.map((r) => r.id), recipeName: recs.map((r) => r.name).join(' + '), kcal: Math.round(kcal), protein: Math.round(protein), items, pot: pot ? { id: pot.id, emptyG: +pot.batch.potG || 0, name: pot.name, grams, cooked: !!(+pot.batch.cookedG), share: potShare(S, pot, pid), meals: potMeals(pot) } : null, rule, ruleOk: ruleOk(rule, nut), method: recs.map((r) => r.method).filter(Boolean) };
+  return { pid, name: pr.name || pid, has: true, mealId: m.id, time: m.time, recipeIds: recs.map((r) => r.id), recipeName: recs.map((r) => r.name).join(' + '), kcal: Math.round(kcal), protein: Math.round(protein), carbs: Math.round(carbs), fat: Math.round(fat), items, pot: pot ? { id: pot.id, emptyG: +pot.batch.potG || 0, name: pot.name, grams, cooked: !!(+pot.batch.cookedG), share: potShare(S, pot, pid), meals: potMeals(pot) } : null, rule, ruleOk: ruleOk(rule, nut), method: recs.map((r) => r.method).filter(Boolean) };
 }
 export function cookModel(S, slot, hour) {
   const slots = cookSlots(S.meals), sl = slot && slots.includes(slot) ? slot : cookDefaultSlot(slots, hour), people = Object.keys(S.profiles || {}).map((pid) => plateOf(S, pid, sl));

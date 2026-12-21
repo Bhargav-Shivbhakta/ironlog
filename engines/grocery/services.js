@@ -8,7 +8,7 @@ import { parseItems } from './addtext.js';
 export const MESSAGES = {
   off: ['This is switched off.', 'settings'], nokey: ['This is not available yet.', 'manual'], offline: ['You are offline.', 'queue'], signin: ['Sign in again to use this.', 'signin'],
   limit: ['You have used today’s allowance.', 'rules'], busy: ['Too many tries. Wait a minute.', 'retry'], timeout: ['That took too long.', 'retry'], unreadable: ['Could not read that.', 'manual'],
-  notfound: ['Not found.', 'manual'], badcode: ['That is not a valid barcode.', 'manual'], server: ['Something went wrong on our side.', 'retry'], denied: ['This needs a paid plan.', 'rules'], toobig: ['That photo is too big.', 'retry'],
+  notfound: ['Not found.', 'manual'], badcode: ['That is not a valid barcode.', 'manual'], server: ['Something went wrong on our side.', 'retry'], denied: ['You can’t do this here.', 'rules'], toobig: ['That photo is too big.', 'retry'],
 };
 const CODE = { 'unauthenticated': 'signin', 'permission-denied': 'denied', 'resource-exhausted': 'limit', 'unavailable': 'offline', 'deadline-exceeded': 'timeout', 'failed-precondition': 'nokey', 'invalid-argument': 'unreadable', 'not-found': 'notfound', 'internal': 'server', 'aborted': 'busy', 'too-many-requests': 'busy' };
 export const fail = (code, extra = {}) => ({ ok: false, code, message: MESSAGES[code][0], fallback: MESSAGES[code][1], ...extra });
