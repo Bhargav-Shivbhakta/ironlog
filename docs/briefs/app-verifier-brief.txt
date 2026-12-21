@@ -9,3 +9,7 @@ Check, with evidence (command output, file:line, screenshot names under /home/cl
 6. Speed: node tools/release/build.js budget line for the app; tools/perf/profile.js / taps.js numbers if the app has a door; engine hot paths with 5 years of data.
 7. rules-check: node tools/check/rules-check.js, quote the lines for this app's files.
 Output: a verdict PASS or FAIL, then a short table of fails (what, evidence, smallest fix), then what you could not test. Write it to docs/reviews/<app>-verify-2026-12-18.md and add one line to docs/SIGNOFF.md. Do not change app code. Do not commit.
+
+COST RULE (CEO 2026-12-21): checks must find everything in ONE pass.
+- First check of an app: a full control-by-control comparison with the original page (every control, not a random sample) plus every check above. List every fail at once.
+- Re-check after a fix round: confirm only the listed fails are fixed, plus the app's automated checks (tests, ui-check, tap counter) to catch new breakage. Do not re-sample or re-review areas that already passed. Report PASS when the listed fails are fixed and the automated checks are green.
