@@ -1,0 +1,7 @@
+$ node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:L'; node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:L&theme=dark'
+features/budget/preview.html?widgets=budget:L 1440 checked: 20 low-contrast: 0
+JS errors: none
+features/budget/preview.html?widgets=budget:L&theme=dark 1440 checked: 20 low-contrast: 0
+JS errors: none
+
+

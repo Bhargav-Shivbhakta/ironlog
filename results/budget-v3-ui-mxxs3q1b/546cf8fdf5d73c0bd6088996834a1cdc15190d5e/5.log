@@ -1,0 +1,207 @@
+$ node --test features/budget/*.test.js engines/budget/*.test.js
+TAP version 13
+# (node:6842) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/budget/automations-wire.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Do it: repeating items are logged, one Undo puts them back
+ok 1 - Do it: repeating items are logged, one Undo puts them back
+  ---
+  duration_ms: 70.957277
+  type: 'test'
+  ...
+# Subtest: Ask me: nothing changes until "Do it"; Off: nothing at all
+ok 2 - Ask me: nothing changes until "Do it"; Off: nothing at all
+  ---
+  duration_ms: 57.038816
+  type: 'test'
+  ...
+# Subtest: money rules ask first for a new user, do it for the owners (Q-3)
+ok 3 - money rules ask first for a new user, do it for the owners (Q-3)
+  ---
+  duration_ms: 48.80187
+  type: 'test'
+  ...
+# Subtest: a grocery trip is logged once; an Undo is remembered for the day
+ok 4 - a grocery trip is logged once; an Undo is remembered for the day
+  ---
+  duration_ms: 16.321879
+  type: 'test'
+  ...
+# (node:6843) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/budget/model.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every size draws, three looks for S, no "undefined" or NaN
+ok 5 - every size draws, three looks for S, no "undefined" or NaN
+  ---
+  duration_ms: 141.044103
+  type: 'test'
+  ...
+# Subtest: quick add: amount and category; Undo removes it; no amount is a plain message
+ok 6 - quick add: amount and category; Undo removes it; no amount is a plain message
+  ---
+  duration_ms: 42.478888
+  type: 'test'
+  ...
+# Subtest: full form with three members: exact shares are checked, edit keeps the record, delete and Undo; income
+ok 7 - full form with three members: exact shares are checked, edit keeps the record, delete and Undo; income
+  ---
+  duration_ms: 33.933179
+  type: 'test'
+  ...
+# Subtest: quick add shared splits equally among every member
+ok 8 - quick add shared splits equally among every member
+  ---
+  duration_ms: 26.63957
+  type: 'test'
+  ...
+# Subtest: pay a bill, unpay it, settle all, each with Undo
+ok 9 - pay a bill, unpay it, settle all, each with Undo
+  ---
+  duration_ms: 29.384058
+  type: 'test'
+  ...
+# Subtest: empty book: widget says so instead of NaN
+ok 10 - empty book: widget says so instead of NaN
+  ---
+  duration_ms: 4.598657
+  type: 'test'
+  ...
+# (node:6849) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/budget/musts.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: (1) a repeat can be edited and deleted, each with Undo; what it already logged stays
+ok 11 - (1) a repeat can be edited and deleted, each with Undo; what it already logged stays
+  ---
+  duration_ms: 57.442188
+  type: 'test'
+  ...
+# Subtest: (2) insight cards say true things on the sample book: no "Needs" where the data exists, never a record id
+ok 12 - (2) insight cards say true things on the sample book: no "Needs" where the data exists, never a record id
+  ---
+  duration_ms: 38.396625
+  type: 'test'
+  ...
+# Subtest: (3) currency: one per household, shown everywhere; Undo; nothing converted
+ok 13 - (3) currency: one per household, shown everywhere; Undo; nothing converted
+  ---
+  duration_ms: 28.949294
+  type: 'test'
+  ...
+# Subtest: (3) split by percent: whole cents that add up, two people and three, plain errors; the usual split kept per category
+ok 14 - (3) split by percent: whole cents that add up, two people and three, plain errors; the usual split kept per category
+  ---
+  duration_ms: 24.853153
+  type: 'test'
+  ...
+# Subtest: (3) split by percent with two people: you type yours, the other covers the rest
+ok 15 - (3) split by percent with two people: you type yours, the other covers the rest
+  ---
+  duration_ms: 3.242552
+  type: 'test'
+  ...
+# Subtest: (3) envelope categories: what is left (or over) carries into next month from the month it was switched on; the plan shows what is left to give a job
+ok 16 - (3) envelope categories: what is left (or over) carries into next month from the month it was switched on; the plan shows what is left to give a job
+  ---
+  duration_ms: 20.361064
+  type: 'test'
+  ...
+# Subtest: (3) receipt on a transaction: behind the file store, off until it exists; the record keeps only where the file is
+ok 17 - (3) receipt on a transaction: behind the file store, off until it exists; the record keeps only where the file is
+  ---
+  duration_ms: 18.401312
+  type: 'test'
+  ...
+# Subtest: (6) one "Spent" for a month: History headers count your part, as the month sheet and the widget do
+ok 18 - (6) one "Spent" for a month: History headers count your part, as the month sheet and the widget do
+  ---
+  duration_ms: 15.880036
+  type: 'test'
+  ...
+# Subtest: (7) S and M follow the approved mockup: budget left of the budget with its bar; M keeps the category line
+ok 19 - (7) S and M follow the approved mockup: budget left of the budget with its bar; M keeps the category line
+  ---
+  duration_ms: 22.341663
+  type: 'test'
+  ...
+# Subtest: (5) words: friendly dates, singular form titles, unique screen titles, hub without hint lines
+ok 20 - (5) words: friendly dates, singular form titles, unique screen titles, hub without hint lines
+  ---
+  duration_ms: 84.096636
+  type: 'test'
+  ...
+# Subtest: (P1) a kept split becomes the default for the next shared entry in that category; a chosen split is not overridden
+ok 21 - (P1) a kept split becomes the default for the next shared entry in that category; a chosen split is not overridden
+  ---
+  duration_ms: 9.530075
+  type: 'test'
+  ...
+# Subtest: (P2) the percent total is live text, and a percent error sits next to the percent fields, not under Amount
+ok 22 - (P2) the percent total is live text, and a percent error sits next to the percent fields, not under Amount
+  ---
+  duration_ms: 9.871091
+  type: 'test'
+  ...
+# Subtest: (P3) words: import result names the real screen and is silent when nothing is new; money signs in Why?; the amount label follows the currency; short envelope help
+ok 23 - (P3) words: import result names the real screen and is silent when nothing is new; money signs in Why?; the amount label follows the currency; short envelope help
+  ---
+  duration_ms: 16.528885
+  type: 'test'
+  ...
+# Subtest: (P4) the month rows add up to Spent: your part of shared spending is named, shared rows say "(shared)", category list keeps its order
+ok 24 - (P4) the month rows add up to Spent: your part of shared spending is named, shared rows say "(shared)", category list keeps its order
+  ---
+  duration_ms: 20.803988
+  type: 'test'
+  ...
+# Subtest: (T) the widget has one-tap ways in: Search, All of Budget, repeats and Add a bill on the Bills tab, category meters in the month sheet
+ok 25 - (T) the widget has one-tap ways in: Search, All of Budget, repeats and Add a bill on the Bills tab, category meters in the month sheet
+  ---
+  duration_ms: 25.054948
+  type: 'test'
+  ...
+# Subtest: (T) History: category and month are one tap each (no Filters step); the import shows its result without a Check step
+ok 26 - (T) History: category and month are one tap each (no Filters step); the import shows its result without a Check step
+  ---
+  duration_ms: 22.831957
+  type: 'test'
+  ...
+# (node:6863) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/budget/open-link.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Plaid: success, exit with error = failed, plain exit = cancelled
+ok 27 - Plaid: success, exit with error = failed, plain exit = cancelled
+  ---
+  duration_ms: 1.977414
+  type: 'test'
+  ...
+# Subtest: popup providers: code comes back by message; closing the popup = cancelled; blocked popup = failed
+ok 28 - popup providers: code comes back by message; closing the popup = cancelled; blocked popup = failed
+  ---
+  duration_ms: 506.876956
+  type: 'test'
+  ...
+# (node:6870) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/budget/peek.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: peek: Budget is private (CEO 2026-12-18): a plain line only, never a kept body, for any person
+ok 29 - peek: Budget is private (CEO 2026-12-18): a plain line only, never a kept body, for any person
+  ---
+  duration_ms: 1.0249
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 864.017569
+
+

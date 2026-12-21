@@ -1,0 +1,67 @@
+$ node tools/test/tmp-budget-v3.js
+390-light bills: repeats listed 1 | first: Gym, $25, Every month on the 27th. Change or delete this repeat
+390-light repeat edit: was 25 -> 31 | toast: Saved Gym Undo | sheet still open: false
+390-light after Undo amount is 25 (want 25)
+390-light delete control in repeat form: b.fdel
+390-light Add a bill opens form with #f-dueDay: true
+390-light month meters as buttons 6 | first ["Transport: $128 of $160. Change this budget",44]
+390-light cat edit: was 160 | toast: Saved Transport Undo | back to sheet titled:  | month meters visible: 6
+390-light history rows all 33 | cat chips Groceries/Health/Eating out/Home/Fun/Transport | after 1st cat 5 | +last month 1 | pressed All/Groceries/Last month
+390-light import before [true,"Import"] | result: 2 new, 0 already here. They wait in New from bank or file. | button [false,"Import 2"] | focus kept on imp-text
+390-light bad paste -> That file has no rows. Check it is the bank file (CSV, OFX or QIF). | button disabled true
+390-light import go toast: 2 imported · waiting in New from bank or file Undo
+390-light settle button on Shared tab: true
+390-light settle toast: Settled up · $43.87 Undo
+390-light after undo settle button back: true
+390-light tabrow seg:224x52 icon-btn:44x44 icon-btn:44x44 | page overflow-x false
+390-light JS errors: none
+390-dark bills: repeats listed 1 | first: Gym, $25, Every month on the 27th. Change or delete this repeat
+390-dark repeat edit: was 25 -> 31 | toast: Saved Gym Undo | sheet still open: false
+390-dark after Undo amount is 25 (want 25)
+390-dark delete control in repeat form: b.fdel
+390-dark Add a bill opens form with #f-dueDay: true
+390-dark month meters as buttons 6 | first ["Transport: $128 of $160. Change this budget",44]
+390-dark cat edit: was 160 | toast: Saved Transport Undo | back to sheet titled:  | month meters visible: 6
+390-dark history rows all 33 | cat chips Groceries/Health/Eating out/Home/Fun/Transport | after 1st cat 5 | +last month 1 | pressed All/Groceries/Last month
+390-dark import before [true,"Import"] | result: 2 new, 0 already here. They wait in New from bank or file. | button [false,"Import 2"] | focus kept on imp-text
+390-dark bad paste -> That file has no rows. Check it is the bank file (CSV, OFX or QIF). | button disabled true
+390-dark import go toast: 2 imported · waiting in New from bank or file Undo
+390-dark settle button on Shared tab: true
+390-dark settle toast: Settled up · $43.87 Undo
+390-dark after undo settle button back: true
+390-dark tabrow seg:224x52 icon-btn:44x44 icon-btn:44x44 | page overflow-x false
+390-dark JS errors: none
+1440-light bills: repeats listed 1 | first: Gym, $25, Every month on the 27th. Change or delete this repeat
+1440-light repeat edit: was 25 -> 31 | toast: Saved Gym Undo | sheet still open: false
+1440-light after Undo amount is 25 (want 25)
+1440-light delete control in repeat form: b.fdel
+1440-light Add a bill opens form with #f-dueDay: true
+1440-light month meters as buttons 6 | first ["Transport: $128 of $160. Change this budget",44]
+1440-light cat edit: was 160 | toast: Saved Transport Undo | back to sheet titled:  | month meters visible: 6
+1440-light history rows all 33 | cat chips Groceries/Health/Eating out/Home/Fun/Transport | after 1st cat 5 | +last month 1 | pressed All/Groceries/Last month
+1440-light import before [true,"Import"] | result: 2 new, 0 already here. They wait in New from bank or file. | button [false,"Import 2"] | focus kept on imp-text
+1440-light bad paste -> That file has no rows. Check it is the bank file (CSV, OFX or QIF). | button disabled true
+1440-light import go toast: 2 imported · waiting in New from bank or file Undo
+1440-light settle button on Shared tab: true
+1440-light settle toast: Settled up · $43.87 Undo
+1440-light after undo settle button back: true
+1440-light tabrow seg:336x52 icon-btn:44x44 icon-btn:44x44 | page overflow-x false
+1440-light JS errors: none
+1440-dark bills: repeats listed 1 | first: Gym, $25, Every month on the 27th. Change or delete this repeat
+1440-dark repeat edit: was 25 -> 31 | toast: Saved Gym Undo | sheet still open: false
+1440-dark after Undo amount is 25 (want 25)
+1440-dark delete control in repeat form: b.fdel
+1440-dark Add a bill opens form with #f-dueDay: true
+1440-dark month meters as buttons 6 | first ["Transport: $128 of $160. Change this budget",44]
+1440-dark cat edit: was 160 | toast: Saved Transport Undo | back to sheet titled:  | month meters visible: 6
+1440-dark history rows all 33 | cat chips Groceries/Health/Eating out/Home/Fun/Transport | after 1st cat 5 | +last month 1 | pressed All/Groceries/Last month
+1440-dark import before [true,"Import"] | result: 2 new, 0 already here. They wait in New from bank or file. | button [false,"Import 2"] | focus kept on imp-text
+1440-dark bad paste -> That file has no rows. Check it is the bank file (CSV, OFX or QIF). | button disabled true
+1440-dark import go toast: 2 imported · waiting in New from bank or file Undo
+1440-dark settle button on Shared tab: true
+1440-dark settle toast: Settled up · $43.87 Undo
+1440-dark after undo settle button back: true
+1440-dark tabrow seg:336x52 icon-btn:44x44 icon-btn:44x44 | page overflow-x false
+1440-dark JS errors: none
+
+

@@ -1,0 +1,6 @@
+request: budget-v3-ui-mxxs3q1b by builder
+PASS 39s #1 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L' --looks precision,almanac,daylight --widths 390,820,1440 --larger
+PASS 27s #2 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&theme=dark' --widths 390,1440 --larger
+PASS 11s #3 node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:L'; node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:L&theme=dark'
+PASS 78s #4 node tools/test/tmp-budget-v3.js
+PASS 1s #5 node --test features/budget/*.test.js engines/budget/*.test.js
