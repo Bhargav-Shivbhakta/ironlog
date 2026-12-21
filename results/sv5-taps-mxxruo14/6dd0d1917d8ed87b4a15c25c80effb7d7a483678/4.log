@@ -1,0 +1,5 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/schedule-review.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390
+FAIL precision 390 | daily  0 taps | L: 15 Morning review: Yes (one tap; run on ?time=06:50, before any block is missed) | locator.click: Timeout 3000ms exceeded.
+schedule-review.json: 1 job runs, 0 passed, 1 failed; 1 jobs (1 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
