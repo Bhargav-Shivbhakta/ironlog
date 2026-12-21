@@ -1,0 +1,3 @@
+request: pk8d-mxxiawhq by builder
+PASS 38s #1 for o in 390-M-precision-light 390-L-precision-light; do DUMP=1 node tools/test/peek-compare.js clock --only $o 2>&1 | cut -c1-900; done; node tools/test/paywall-shot.js | grep -E 'FAIL|sheet'
+    FAIL  clock L 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.

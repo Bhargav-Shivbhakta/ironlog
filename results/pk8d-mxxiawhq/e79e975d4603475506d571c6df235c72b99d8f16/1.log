@@ -1,0 +1,13 @@
+$ for o in 390-M-precision-light 390-L-precision-light; do DUMP=1 node tools/test/peek-compare.js clock --only $o 2>&1 | cut -c1-900; done; node tools/test/paywall-shot.js | grep -E 'FAIL|sheet'
+PASS  clock M 390px precision light
+1 of 1 pass
+FAIL  clock L 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+   errs: [] scrollY/h: [0,844,""] snap: undefined
+   widget now: <section data-title="Clock" class="widget widget--L" data-app="clock" data-size="L" data-type="clock" data-id="clock-1" data-state="loading" aria-label="Clock widget, size L" aria-busy="true"><div class="whrow"><a class="widget-head" href="#clock" data-act="open|clock"><svg class="icon icon--s" aria-hidden="true"><use href="http://hub.test/design/kit/icons.svg#i-alarm-clock"></use></svg><span>Clock</span><svg class="icon icon--s chev" aria-hidden="true"><use href="http://hub.test/design/kit/icons.svg#i-chevron-right"></use></svg></a></div><div class="widget-body"><div class="wstate wsk" aria-hidden="true"><i></i><i></i><i></i></div></div></section>
+0 of 1 pass
+390px acts: quick.open nav|today nav|apps nav|search nav|settings open|training open|diet open|todo open|schedule open|grocery paywall|budget open|skin open|chores paywall|pledge open|calendar open|clock person.menu lay.edit banner.menu t.sheet|ready t.sheet|checkin t.sheet|workout stack.go|0 stack.go|1 stack.go|2 d.sheet|day d.eat|v:m-bf open|today wt.add|250|Glass open|budget get|budget open|pledge get|pledge
+  sheet text: Get Budget Budget is not in your apps yet. Buying apps arrives with accounts and purchases (a later stage). Close
+1440px acts: quick.open nav|today nav|apps nav|search nav|settings open|training open|diet open|todo open|schedule open|grocery paywall|budget open|skin open|chores paywall|pledge open|calendar open|clock person.menu lay.edit banner.menu panel.toggle d.day|-1 d.sheet|week d.day|1 d.menu d.sheet|day d.sheet|habits d.sheet|meal|v:m-bf d.eat|v:m-bf d.skip|v:m-bf d.sheet|meal|v:m-lu d.eat|v:m-lu d.skip|v:m-lu d.sheet|meal|v:m-sn d.eat|v:m-sn d.skip|v:m-sn d.sheet|meal|v:m-di d.eat|v:m-di d.skip|v:m-di d.sheet|log open|today
+  sheet text: Get Budget Budget is not in your apps yet. Buying apps arrives with accounts and purchases (a later stage). Close
+
+
