@@ -1,0 +1,21 @@
+request: tapcount-grocery-mxxcez02 by builder
+PASS 204s #1 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-l.json --page "features/grocery/dev.html?widgets=cook:L" --widths 390; true
+    FAIL precision 390 | weekly 1 tap  | L: tick an ingredient (Start cooking, tick) | locator.click: Timeout 3000ms exceeded.
+PASS 99s #2 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-m.json --page "features/grocery/dev.html?widgets=cook:M" --widths 390; true
+PASS 102s #3 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-s.json --page "features/grocery/dev.html?widgets=cook:S" --widths 390; true
+    FAIL precision 390 | daily  0 taps | S: see both plates (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+PASS 203s #4 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-tall.json --page "features/grocery/dev.html?widgets=cook:T" --widths 1440; true
+    FAIL precision 1440 | weekly 0 taps | T: tick an ingredient in the list | locator.click: Timeout 3000ms exceeded.
+PASS 236s #5 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-wide.json --page "features/grocery/dev.html?widgets=cook:W" --widths 1440; true
+    FAIL precision 1440 | weekly 1 tap  | W: tick an ingredient (Start cooking, tick) | locator.click: Timeout 3000ms exceeded.
+PASS 261s #6 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-extras.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390; true
+    FAIL precision 390 | weekly 1 tap  | L: this week's offers (More, Offers and cards) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | L: save a loyalty card (More, Offers, type, Save card) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | L: pantry photo opens (More, Pantry photo) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | L: receipt photo opens (Add, Receipt photo) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | L: say or type a list (Add, Say a list, Make a list) | locator.click: Timeout 3000ms exceeded.
+PASS 529s #7 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390; true
+PASS 265s #8 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page "features/grocery/dev.html?widgets=grocery:M" --widths 390; true
+PASS 165s #9 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-s.json --page "features/grocery/dev.html?widgets=grocery:S" --widths 390; true
+PASS 528s #10 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-tall.json --page "features/grocery/dev.html?widgets=grocery:T" --widths 1440; true
+PASS 528s #11 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-wide.json --page "features/grocery/dev.html?widgets=grocery:W" --widths 1440; true
