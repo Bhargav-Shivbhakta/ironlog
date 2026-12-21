@@ -1,0 +1,6 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/trace.js --root dist --page app/budget/index.html --query seed=0; node tools/perf/trace.js --root dist --page app/budget/index.html --query seed=0 --warm
+Main-thread time by type (ms, 4x CPU; nested events overlap): {"HTML parse":15,"parse (background)":87,"style sheet parse":5,"script run (evaluate)":21,"script compile":1,"script run":3,"style recalculation":14,"layout":44,"paint":2,"hit test":0,"function calls":11}
+task 57 ms at 104 ms: FunctionCall boot-FWMWU23A.js 1
+Main-thread time by type (ms, 4x CPU; nested events overlap): {"HTML parse":11,"parse (background)":264,"style sheet parse":5,"script run (evaluate)":19,"script compile":1,"script run":2,"style recalculation":17,"layout":45,"paint":3,"function calls":14,"hit test":0}
+
+
