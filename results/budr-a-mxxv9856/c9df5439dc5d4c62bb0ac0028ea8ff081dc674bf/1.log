@@ -1,0 +1,11 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-tmp-app0.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true
+PASS precision 390 | weekly 4 taps | Add a category with a budget
+PASS precision 390 | weekly 3 taps | Add a bill
+PASS precision 390 | weekly 4 taps | Add an account
+PASS precision 390 | weekly 4 taps | Add income
+PASS precision 390 | weekly 3 taps | Debt: change the payoff plan
+PASS precision 390 | weekly 4 taps | Add a goal
+PASS precision 390 | weekly 3 taps | Set the food limit (Diet reads it)
+budget-tmp-app0.json: 7 job runs, 7 passed, 0 failed; 7 jobs (0 daily, max -Infinity taps; 7 weekly, max 3 taps)
+
+

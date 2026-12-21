@@ -1,0 +1,11 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-tmp-app1.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true
+PASS precision 390 | weekly 2 taps | Tax estimate
+PASS precision 390 | weekly 2 taps | Subscriptions
+PASS precision 390 | weekly 3 taps | Insight cards: Why? shows the numbers
+PASS precision 390 | weekly 2 taps | Shared money: settle all
+PASS precision 390 | weekly 3 taps | Import a bank file
+PASS precision 390 | weekly 3 taps | Automations: set a rule to Off
+PASS precision 390 | weekly 2 taps | Connections: off until a key exists
+budget-tmp-app1.json: 7 job runs, 7 passed, 0 failed; 7 jobs (0 daily, max -Infinity taps; 7 weekly, max 3 taps)
+
+

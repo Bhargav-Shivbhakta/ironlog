@@ -1,0 +1,4 @@
+request: budr-a-mxxv9856 by builder
+PASS 448s #1 V=1 node tools/test/training-taps.js tools/test/jobs/budget-tmp-app0.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true
+PASS 445s #2 V=1 node tools/test/training-taps.js tools/test/jobs/budget-tmp-app1.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true
+PASS 449s #3 V=1 node tools/test/training-taps.js tools/test/jobs/budget-tmp-app2.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true

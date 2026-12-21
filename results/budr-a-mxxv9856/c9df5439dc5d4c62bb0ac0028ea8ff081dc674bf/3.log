@@ -1,0 +1,11 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-tmp-app2.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true
+PASS precision 390 | weekly 3 taps | Edit a category
+PASS precision 390 | weekly 3 taps | Edit a repeat
+PASS precision 390 | weekly 3 taps | Delete a repeat
+PASS precision 390 | weekly 3 taps | Change the currency
+PASS precision 390 | weekly 3 taps | Import an OFX file
+PASS precision 390 | weekly 3 taps | Percent split: live total and error beside the fields
+PASS precision 390 | weekly 7 taps | Percent split saved as the usual for the category
+budget-tmp-app2.json: 7 job runs, 7 passed, 0 failed; 7 jobs (0 daily, max -Infinity taps; 7 weekly, max 3 taps)
+
+
