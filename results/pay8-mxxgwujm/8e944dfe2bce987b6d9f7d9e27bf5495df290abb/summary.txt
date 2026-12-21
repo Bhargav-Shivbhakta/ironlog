@@ -1,0 +1,2 @@
+request: pay8-mxxgwujm by builder
+PASS 28s #1 SCENES=paywall node tools/test/buttons.js app/index.html 2>&1 | tail -25 | cut -c1-300; ls $CI_SHOTS | head

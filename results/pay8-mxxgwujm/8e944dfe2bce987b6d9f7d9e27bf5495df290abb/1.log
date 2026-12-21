@@ -1,0 +1,16 @@
+$ SCENES=paywall node tools/test/buttons.js app/index.html 2>&1 | tail -25 | cut -c1-300; ls $CI_SHOTS | head
+app/index.html 390 precision light  paywall 0s 0
+app/index.html 390 almanac light  paywall 4s 8
+app/index.html 390 daylight light  paywall 4s 16
+app/index.html 1440 precision light  paywall 4s 24
+app/index.html 1440 almanac light  paywall 5s 32
+app/index.html 1440 daylight light  paywall 5s 40
+buttons.js: 48 control-state measurements (24 labels, 24 icons) over app/index.html · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 91
+behind an open sheet (measured in the rest scene instead): 5
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+
+
