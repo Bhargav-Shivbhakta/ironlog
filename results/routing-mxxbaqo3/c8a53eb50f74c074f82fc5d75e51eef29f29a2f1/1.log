@@ -1,0 +1,14 @@
+$ node tools/release/routing-check.js
+PASS 390: nothing released: the old Budget page opens
+PASS 390: the Hub loads the routing table (12 old pages)
+PASS 390: open apps/todo.html directly -> old page (apps/todo.html?profile=Bhargav)
+PASS 390: open apps/diet.html directly -> old page (apps/diet.html?profile=Bhargav)
+page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "http://hub.test/apps/schedule.html?profile=Bhargav", waiting until "load"
+
+    at /home/runner/work/ironlog/ironlog/tools/release/routing-check.js:49:15 {
+  name: 'TimeoutError'
+}
+
+
