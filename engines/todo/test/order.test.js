@@ -30,3 +30,16 @@ test('one time format follows the 12/24-hour setting', () => {
   assert.equal(timesIn('Quiet 22:00 to 07:00.'), 'Quiet 22:00 to 7:00.');
   setHour24(() => false); assert.equal(timeShort('18:00'), '6 pm'); assert.equal(timeShort('07:30'), '7:30 am'); assert.equal(timesIn('At 20:00, one reminder'), 'At 8 pm, one reminder');
 });
+
+test('every done task has completedOn, an open one never does', async () => {
+  const { todo } = await device(); const { TODAY: T } = await import('./helpers.js');
+  await todo.add('Tick me today'); const id = todo.tasks()[0].id;
+  let r = await todo.tick(id); assert.equal(todo.byId(id).done, true); assert.equal(todo.byId(id).completedOn, T);
+  await r.undo(); assert.equal(todo.byId(id).done, false); assert.equal(todo.byId(id).completedOn, null);
+  r = await todo.tick(id); r = await todo.tick(id); assert.equal(todo.byId(id).done, false); assert.equal(todo.byId(id).completedOn, null);   // untick clears it
+  await todo.addFull({ title: 'Came in done', done: true }); const a = todo.tasks().find((t) => t.title === 'Came in done'); assert.equal(a.completedOn, T);   // a copy or an import that arrives done
+  await todo.addFull({ title: 'Done long ago', done: true, doneAt: '2026-11-02T09:30:00.000Z' }); assert.equal(todo.tasks().find((t) => t.title === 'Done long ago').completedOn, '2026-11-02');
+  await todo.addFull({ title: 'Open with a stale day', completedOn: '2026-11-02' }); assert.equal(todo.tasks().find((t) => t.title === 'Open with a stale day').completedOn, null);
+  await todo.add('Bulk one'); await todo.add('Bulk two'); const ids = todo.tasks().filter((t) => /^Bulk/.test(t.title)).map((t) => t.id); await todo.bulk('done', ids); for (const i of ids) assert.equal(todo.byId(i).completedOn, T);
+  const live = todo.tasks().filter((t) => t.done); assert.ok(live.length >= 4); for (const t of live) assert.ok(t.completedOn, t.title);
+});

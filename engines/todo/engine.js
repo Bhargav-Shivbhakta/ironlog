@@ -80,13 +80,18 @@ export function createTodo(d) {
 
   // ---- the journal: every write records how to take it back ----
   let J = [];
+  // a done task always has completedOn (the windowed load and the deleted+completedOn index rely on it); an open one never has: whoever sets `done`, this keeps the pair true
+  const dayOfDone = (doneAt) => (/^\d{4}-\d{2}-\d{2}/.test(String(doneAt || '')) ? String(doneAt).slice(0, 10) : today());
+  const withCompleted = (cur, f) => { const done = f.done !== undefined ? !!f.done : !!cur.done, co = f.completedOn !== undefined ? f.completedOn : cur.completedOn;
+    if (done && !co) return { ...f, completedOn: dayOfDone(f.doneAt !== undefined ? f.doneAt : cur.doneAt) }; if (!done && co) return { ...f, completedOn: null }; return f; };
   async function put(t, fields) {
+    fields = withCompleted(t, fields);
     const old = {}, f = {}; for (const [k, v] of Object.entries(fields)) { if (!same(t[k], v)) { old[k] = t[k] === undefined ? null : t[k]; f[k] = v === undefined ? null : v; } }
     if (!Object.keys(f).length) return t; await store.update(ref(t), f); Object.assign(t, f); J.push({ op: 'update', id: t.id, old }); return t;
   }
   async function spaceOf(o) { const wantHh = o.household || (o.listId && (S.lists.find((l) => l.id === o.listId) || {}).owner === null); return wantHh && (d.hasHousehold ? d.hasHousehold() : true) ? null : undefined; }
   async function add(data, o = {}) {
-    const id = o.id || (d.ids ? d.ids() : newTaskId(nowMs())), owner = o.owner !== undefined ? o.owner : await spaceOf({ household: data.shared || o.household, listId: data.listId }), rec = clean(data);
+    const id = o.id || (d.ids ? d.ids() : newTaskId(nowMs())), owner = o.owner !== undefined ? o.owner : await spaceOf({ household: data.shared || o.household, listId: data.listId }), rec = withCompleted({}, clean(data));
     delete rec.shared; if (data.shared) rec.shared = true;
     try { await store.create('tasks', rec, { id, owner }); } catch (e) { if (owner === null) { await store.create('tasks', rec, { id }); } else throw e; }
     const t = normalize({ ...rec, id, owner: owner === undefined ? me() : owner, deleted: false }); M.set(id, t); bump(); J.push({ op: 'create', id }); return t;
