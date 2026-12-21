@@ -74,6 +74,9 @@ async function plan(name, sessions, cfg, { checkExisting = true } = {}) {
     const t0 = plain(rec.createdAt), t = typeof t0 === 'string' ? t0 : typeof t0 === 'number' && t0 > 0 ? new Date(t0).toISOString() : null;
     const data = Object.assign(plain(Object.assign({}, rec)), { migratedTime: t });       // the old record's own time; createdAt becomes the copy time (rules: request.time)
     for (const k of STAMPS) delete data[k];
+    // the two other fields every record the data store creates carries (data/store/stamps.js createStamps): `deleted: false` (every app
+    // query and the sync ask for deleted == false, so a record without it would be invisible in the new app) and the version `v: 1`
+    data.deleted = data.deleted === true; data.v = 1;
     const keys = Object.keys(data).length + STAMPS.length, bytes = Buffer.byteLength(JSON.stringify(data));
     const writer = sp.scope === 'household' ? cfg.oldUid : sp.uid;
     items.push({ path: p, ...sp, writer, data, tooBig: keys > MAX_KEYS || bytes > MAX_BYTES, badId: !/^[^/]{1,700}$/.test(sp.id) || sp.id === '.' || sp.id === '..' || /^__.*__$/.test(sp.id) });

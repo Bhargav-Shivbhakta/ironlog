@@ -156,7 +156,12 @@ people without a login (Chores). It ends with `OWNER SETUP COMPLETE`. Then both 
 | `training` | `training` | ready, gap: training plan and settings (meta) |
 | `today` | `today` (also Calendar, Clock) | water only; layouts, settings, occasions, alarms not converted |
 | `budget` | `budget` | ready: every list, personal and shared; counts and money totals per person, space and month checked (never printed) |
-| grocery, skin, pledge | same name | **not ready**: no converter; the script refuses them |
+| `grocery` | `grocery` | ready: the engine's own import (products, pantry, weeks, lines, stock moves, settings with the cycle from the old code); counts, quantities and money (hidden) checked; gap: v1 documents (archive) |
+| `pledge` | `pledge` | ready: the engine's own move, one record per owner, deleted ones copied as deleted, prize photos copied as they were (inline); gap: pledges with no title/start or an unknown owner (reported) |
+| `skin` | `skin` | ready: stock, check-ins, nightly tracking, weekly reviews; gaps: position-based ticks, month reviews, block links, ledger, milestones (stay in the old app). No photos or vault existed: nothing encrypted is touched |
+
+Every copied record carries `deleted: false` and `v: 1` like a record the app makes itself (the app only lists records with
+`deleted == false`; the emulator test checks each copied collection that way).
 
 Anything typed into a released app is in the **new** paths only; the old app does not see it (and the other way round, until the
 next copy). Released apps share household data with each other (e.g. events), so release order matters little; Schedule's events

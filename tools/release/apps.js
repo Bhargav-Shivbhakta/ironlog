@@ -9,6 +9,8 @@ const { convertSchedule, scheduleOldCounts } = require('../../src/migration/conv
 const { runChecks } = require('../../src/migration/checks');
 const { convertBudget, budgetOld, budgetNew, LISTS: BUDGET_LISTS } = require('../../src/migration/convert-budget');
 const G = require('../../src/migration/convert-grocery');
+const PL = require('../../src/migration/convert-pledge');
+const SK = require('../../src/migration/convert-skin');
 
 const cap = (n) => n.charAt(0).toUpperCase() + n.slice(1);
 // a profile folder name as the old app wrote it: Training lower case, the others with a capital (DATA-MODEL 1.1); both are tried
@@ -121,10 +123,48 @@ const APPS = {
       ].map((r) => ({ ...r, pass: r.pass !== undefined ? r.pass : r.old === r.new }));
     },
   },
+  pledge: {
+    door: 'pledge', ready: 'partial', load: PL.loadPledge,
+    gaps: ['Prize photos stay inside the pledge as the old app kept them (a data URL); the new app moves one to private storage when you next change it',
+      'Pledges without a title or a start date, or whose owner name is not one of --people: reported, not copied (the engine\'s own rule)'],
+    read: () => [{ doc: PL.STATE }],
+    writes: /^users\/[^/]+\/pledges\/[^/]+$/,
+    convert: (old, ctx, s, P) => PL.convertPledge(old, ctx, s, P),
+    checks: (old, out, cfg, reported, ctx) => {
+      const o = PL.pledgeOld(old, ctx), n = PL.pledgeNew(out), who = [...new Set([...Object.keys(o), ...Object.keys(n)])], f = ['live', 'deleted', 'days', 'claimed', 'photos'];
+      const tot = (m, k) => Object.values(m).reduce((a, x) => a + x[k], 0), each = who.every((u) => f.every((k) => ((o[u] || {})[k] || 0) === ((n[u] || {})[k] || 0)));
+      return [
+        { name: 'Pledges (live)', old: tot(o, 'live'), new: tot(n, 'live') }, { name: 'Pledges (deleted in the old app, copied as deleted)', old: tot(o, 'deleted'), new: tot(n, 'deleted') },
+        { name: 'Ticked or missed days (log entries)', old: tot(o, 'days'), new: tot(n, 'days') }, { name: 'Prizes claimed', old: tot(o, 'claimed'), new: tot(n, 'claimed') },
+        { name: 'Prize photos', old: tot(o, 'photos'), new: tot(n, 'photos') },
+        { name: 'The same per person', old: 'match', new: each ? 'match' : 'differ', pass: each },
+        ...pick([])(old, out, cfg, reported),
+      ].map((r) => ({ ...r, pass: r.pass !== undefined ? r.pass : r.old === r.new }));
+    },
+  },
+  skin: {
+    door: 'skin', ready: 'partial', load: SK.loadSkin,
+    gaps: ['Skin ticks (stepLog) name steps by position in the old fixed plan: not carried over (the new engine\'s own rule, engines/skin/backup.js)',
+      'Month reviews, block links, usage ledger, shopping log, milestones and the programme start: no place in the new app yet, kept in the old app',
+      'Photos: the old app kept only the DATES of photo check-ins (no images, no vault): nothing to copy; skinPhotos and skinVault are never written'],
+    read: (names) => names.flatMap((n) => variants(n).flatMap((v) => SK.KEYS.map((k) => ({ doc: `skin-profiles/${v}/data/${k}` })))),
+    writes: /^users\/[^/]+\/(skinProducts|skinCheckins|skinTracking|skinReviews)\/[^/]+$/,
+    convert: (old, ctx, s, B) => SK.convertSkin(old, ctx, s, B),
+    checks: (old, out, cfg, reported, ctx) => {
+      const o = SK.skinOld(old, ctx), n = SK.skinNew(out), who = [...new Set([...Object.keys(o), ...Object.keys(n)])], f = ['products', 'remaining', 'refills', 'checkins', 'values', 'tracking', 'weeks'];
+      const tot = (m, k) => Object.values(m).reduce((a, x) => a + x[k], 0), each = who.every((u) => f.every((k) => ((o[u] || {})[k] || 0) === ((n[u] || {})[k] || 0)));
+      return [
+        { name: 'Skin products (stock)', old: tot(o, 'products'), new: tot(n, 'products') }, { name: 'Skin product refills (total)', old: tot(o, 'refills'), new: tot(n, 'refills') },
+        { name: 'Skin check-ins (one per day and kind)', old: tot(o, 'checkins'), new: tot(n, 'checkins') }, { name: 'Skin nightly tracking days', old: tot(o, 'tracking'), new: tot(n, 'tracking') },
+        { name: 'Skin weekly reviews', old: tot(o, 'weeks'), new: tot(n, 'weeks') },
+        { name: 'Stock left and check-in values per person (not printed)', old: 'hidden', new: f.every((k) => k !== 'remaining' && k !== 'values' || who.every((u) => ((o[u] || {})[k] || 0) === ((n[u] || {})[k] || 0))) ? 'match' : 'differ', pass: undefined },
+        { name: 'The same per person', old: 'match', new: each ? 'match' : 'differ', pass: each },
+        ...pick([])(old, out, cfg, reported),
+      ].map((r) => ({ ...r, pass: r.pass !== undefined ? r.pass : r.old === r.new || (r.old === 'hidden' && r.new === 'match') }));
+    },
+  },
 };
 const NOT_READY = {
-  skin: 'Skin: no converter yet (stepLog by position -> skinDone needs the date-based plan)',
-  pledge: 'Pledge: no converter yet (pledges + images to Storage)',
   calendar: 'Calendar is a route of the Today door; its events are copied by `schedule`; occasions have no converter yet',
   clock: 'Clock is a route of the Today door; alarms and focus sessions have no converter yet',
 };

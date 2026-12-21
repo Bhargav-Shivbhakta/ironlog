@@ -31,6 +31,11 @@ for (const name of Object.keys(APPS)) {
     assert.ok(p.items.length > 0); assert.deepEqual([...new Set(p.items.map((i) => i.state))], ['copy']);
     const w = await core.write(p, s, ts); assert.equal(w.written, p.items.length);
     const v = await core.verify(name, s, cfg()); assert.equal(v.pass, true, JSON.stringify(v.rows.filter((r) => !r.pass)));
+    // what the new app asks (data/store: every query is ANDed with deleted == false): every live copied record is found that way
+    for (const col of [...new Set(p.items.map((i) => i.col))]) {
+      const it = p.items.find((i) => i.col === col), want = p.items.filter((i) => i.col === col && i.data.deleted === false).length;
+      const got = (await s[it.writer].db.collection(col).where('deleted', '==', false).get()).size; assert.equal(got, want, col.replace(/^users\/[^/]+/, 'users/*') + ' seen by the app');
+    }
     const again = await core.plan(name, s, cfg()); assert.deepEqual([...new Set(again.items.map((i) => i.state))], ['already']);
     assert.equal(await oldTree(), before);
   });

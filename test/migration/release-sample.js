@@ -44,6 +44,20 @@ function releaseSample() {
     history: [{ week: 1, date: '2027-01-03', planned: 3, actual: 1, lines: 2 }], purchaseLog: [{ key: '1:line-1-p-rice-0', date: '2027-01-03' }],
     stockLog: [{ pid: 'p-rice', delta: -1, date: '2027-01-05' }, { pid: 'p-milk', delta: 1, date: '2027-01-06' }] });
   docs['apps/grocery-v4/data/inventory'] = j({ 'p-rice': { onHand: 3 }, 'p-oil': { onHand: 1 } });          // rice differs (modernState wins), oil only here
+  // Pledge (made-up): both people's pledges in one document, owner = profile name; one deleted, one with a tiny made-up photo, one unusable
+  docs['apps/pledge-v3/data/state'] = j({ version: 3, pledges: [
+    { id: 'pl1', owner: 'Alex', title: 'Walk daily', why: 'feel good', kind: 'own', mode: 'days', days: [0, 1, 2, 3, 4, 5, 6], start: '2027-01-01', perWeek: 7, misses: 1, log: { '2027-01-01': 1, '2027-01-02': 0 }, prize: { name: 'Shoes', url: '', image: 'data:image/png;base64,iVBORw0KGgo=' }, claimed: null, u: 5 },
+    { id: 'pl2', owner: 'Sam', title: 'Read', kind: 'linked', mode: 'days', src: { type: 'schedule', name: 'Reading' }, days: [1, 3, 5], start: '2027-01-02', perWeek: 3, log: { '2027-01-04': 1 }, claimed: '2027-01-09', u: 6 },
+    { id: 'pl3', owner: 'Sam', title: 'Old one', mode: 'days', start: '2026-11-01', log: {}, deleted: true, u: 7 },
+    { id: 'pl4', owner: 'Pat', title: 'Not ours', start: '2027-01-01' }, { id: 'pl5', owner: 'Alex', title: 'No start' }] });
+  // Skin (made-up): Alex's stock, check-ins, nightly tracking, weekly reviews and old position-based ticks
+  docs['skin-profiles/Alex/data/productState'] = j({ cleanser: { capacity: 120, remaining: 80.5, refills: 1 }, gone: { capacity: 0, remaining: 0 } });
+  docs['skin-profiles/Alex/data/checkins'] = j({ weight: [], waist: [], photos: [{ date: '2027-01-02' }], pimples: [{ date: '2027-01-02', value: 3 }, { date: '2027-01-02', value: 2 }, { date: '2027-01-05', value: 1 }] });
+  docs['skin-profiles/Alex/data/trackingLog'] = j({ '2027-01-02': { overall: 'better', observation: 'calm', reactions: ['none'], hydration: 4, savedAt: '2027-01-02T21:00:00.000Z' }, bad: { x: 1 } });
+  docs['skin-profiles/Alex/data/weeklyReviews'] = j({ '2027-01-03': 'less redness' });
+  docs['skin-profiles/Alex/data/monthReviews'] = j({ '2027-01': { results: { a: 'better' }, score: 7, note: '' } });
+  docs['skin-profiles/Alex/data/stepLog'] = j({ '2027-01-02:am:0': true });
+  docs['skin-profiles/Alex/data/programStart'] = { startDate: '2026-12-01' };
   return docs;
 }
 module.exports = { releaseSample };

@@ -40,6 +40,7 @@ for (const name of Object.keys(APPS)) {
     for (const [uid, path] of log) {
       assert.ok(path.startsWith('households/h1/') || path.startsWith('users/' + uid + '/'), 'each record written by its own person: ' + path);
       const d = store.get(path); assert.equal(d.createdBy, uid); assert.equal(d.createdAt, NOW); assert.ok(d.migratedFrom);
+      assert.ok(d.deleted === false || d.deleted === true, 'deleted present (queries ask deleted == false): ' + path); assert.equal(d.v, 1, path);
       assert.ok(!/^users\/[^/]+\/(apps|profiles|[a-z]+-profiles|todo-shared|shares|changes)\//.test(path), 'never the old tree or share settings: ' + path);
     }
     const v = await core.verify(name, sessions, cfg);
@@ -142,4 +143,31 @@ test('grocery code reader: plain literals only', () => {
   assert.deepEqual(literal("x;const A={1:[['a',2]],b:'c'};", 'A'), { 1: [['a', 2]], b: 'c' });
   assert.throws(() => literal('const A=[foo(1)];', 'A'), /plain literal/); assert.throws(() => literal('const A=[B,1];', 'A'), /another name/);
   assert.throws(() => literal('const A=[(()=>1)()];', 'A'), /plain literal/); assert.throws(() => literal('const Z=1;', 'A'), /not found/);
+});
+
+test('pledge: the engine\'s own move: one record per owner, deleted kept as deleted, photo copied as it was, unusable ones reported', async () => {
+  const { sessions, cfg, store } = world();
+  const p = await core.plan('pledge', sessions, cfg); await core.write(p, sessions, () => NOW);
+  const a = store.get('users/uidAlex/pledges/lg-pl1'); assert.equal(a.title, 'Walk daily'); assert.equal(a.prize.image, 'data:image/png;base64,iVBORw0KGgo='); assert.equal(a.prize.imageRef, null); assert.equal(a.deleted, false);
+  assert.equal(store.get('users/uidSam/pledges/lg-pl3').deleted, true); assert.equal(store.get('users/uidSam/pledges/lg-pl2').claimed, '2027-01-09');
+  assert.equal(p.reported.pledgeOwnerUnknown, 1); assert.equal(p.reported.pledgeWithoutTitleOrStart, 1);
+  const v = await core.verify('pledge', sessions, cfg); assert.equal(v.pass, true, JSON.stringify(v.rows.filter((r) => !r.pass)));
+});
+
+test('skin: stock, one check-in per day and kind, tracking as the app saves it, weekly reviews; no photos, no vault, gaps reported', async () => {
+  const { sessions, cfg, store } = world();
+  const p = await core.plan('skin', sessions, cfg); await core.write(p, sessions, () => NOW);
+  const pr = store.get('users/uidAlex/skinProducts/old-cleanser'); assert.equal(pr.remaining, 80.5); assert.equal(pr.refills, 1); assert.equal(pr.startDate, '2026-12-01'); assert.equal(pr.name, 'Imported product');
+  assert.ok(!store.has('users/uidAlex/skinProducts/old-gone'), 'no capacity: not a product (the engine\'s rule)');
+  assert.equal(store.get('users/uidAlex/skinCheckins/2027-01-02_pimples').value, 2); assert.equal(p.reported.skinCheckinSameDayTwice, 1);
+  assert.equal(JSON.parse(store.get('users/uidAlex/skinTracking/2027-01-02').fields).hydration, 4); assert.ok(!store.has('users/uidAlex/skinTracking/bad'));
+  assert.ok(JSON.parse(store.get('users/uidAlex/skinReviews/weekly').json)); assert.equal(p.reported.skinMonthReviewsNotCopied, 1); assert.equal(p.reported.skinTicksByPosition, 1); assert.equal(p.reported.skinPhotoDatesOnly, 1);
+  assert.ok(![...store.keys()].some((k) => /\/(skinPhotos|skinVault|skinDone)\//.test(k)), 'never photos, vault or ticks');
+  const v = await core.verify('skin', sessions, cfg); assert.equal(v.pass, true, JSON.stringify(v.rows.filter((r) => !r.pass)));
+});
+test('skin product names come from the old app\'s per-profile list in its code (plain data only)', () => {
+  const fs = require('fs'), os = require('os'), path = require('path'), f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'skin-')), 'skin.html');
+  fs.writeFileSync(f, "<script>const SKIN_PRODUCTS_ALEX = [\n {id:'cleanser', name:'Gentle cleanser', capacity:120}\n];</script>");
+  const { productNames } = require('../../src/migration/convert-skin');
+  assert.deepEqual(productNames('Alex', f), { cleanser: 'Gentle cleanser' }); assert.deepEqual(productNames('Sam', f), {});
 });
