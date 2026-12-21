@@ -1,0 +1,17 @@
+request: water-look-mxxuaqmd by builder
+FAIL 109s #1 all node tests
+    not ok 1459 - no app calls the browser's Notification directly (the list of the ones that still do is the debt: it may only get shorter)
+    error: |-
+    not ok 237 - tools/release/build.test.js
+    error: 'test failed'
+PASS 2s #2 functions tests
+FAIL 3s #3 release build + budget
+    FAIL training: 17.5 KB (heaviest modules: features/training/widget-views-core.js (9.3 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.6 KB min); features/training/html-core.js (1.4 KB min))
+PASS 60s #4 node features/water/check/parity.js
+PASS 79s #5 node features/water/check/long.js
+PASS 588s #6 node tools/test/water-long.js
+PASS 11s #7 node tools/test/water-extra.js
+PASS 43s #8 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:L' --widths 390,820,1440 --larger --no-toast
+PASS 32s #9 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:T' --widths 820,1440 --larger --no-toast
+PASS 29s #10 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:W' --widths 820,1440 --larger --no-toast
+PASS 22s #11 WIDTHS=390,1440 node tools/test/buttons.js 'features/water/dev.html?widgets=water:L'

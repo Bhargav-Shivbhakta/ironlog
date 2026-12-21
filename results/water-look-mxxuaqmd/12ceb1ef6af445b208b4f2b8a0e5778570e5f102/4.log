@@ -1,0 +1,33 @@
+$ node features/water/check/parity.js
+PASS a missed drink in the sample: 750
+PASS status words: Missed, Drank at, reminder on
+PASS tick on a missed drink logs the planned time
+PASS "Now" logs it now
+PASS skip and Un-skip without logging
+PASS Untick removes a part-filled drink
+PASS bell on one planned drink
+PASS plan 425 ml at 16:20 with Enter
+PASS the Log button follows the typed amount
+PASS custom 2500 ml at 9:10: 2500 at 550
+PASS 7-day bars span 328 of 328 px
+PASS past day opens: Tue 1 Dec · 2.86 L of 2.5 L · goal hit
+PASS logs on that day, not today
+PASS Undo last drink on that day
+PASS custom on a past day (12:00), back on that day
+PASS When you drink: Busiest around 18:00
+PASS insights: no ISO dates
+PASS settings: no hint lines
+PASS typed goal 2700
+PASS typed snooze 120
+PASS typed every 12
+PASS notifications blocked: asked, stays off, says so
+PASS notifications granted: saved on
+PASS info button shows the explanation
+PASS plan, chart and streak hidden
+PASS animation off: no drops
+PASS Reset
+PASS animation on: drops
+PASS no JS errors
+RESULT: PASS
+
+
