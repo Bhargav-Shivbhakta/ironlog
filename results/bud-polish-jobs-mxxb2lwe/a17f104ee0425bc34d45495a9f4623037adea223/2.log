@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/budget-app.json --page 'features/budget/preview.html?widgets=budget:L' --widths 1440 --max-weekly 9
+budget-app.json: 21 job runs, 21 passed, 0 failed; 21 jobs (0 daily, max -Infinity taps; 21 weekly, max 7 taps)
+
+
