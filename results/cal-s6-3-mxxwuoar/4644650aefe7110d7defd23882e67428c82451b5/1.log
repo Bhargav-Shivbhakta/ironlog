@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/calendar-l3-part.json --page 'features/calendar/dev.html?widgets=calendar:L' --widths 390,1440 --verbose
+calendar-l3-part.json: 18 job runs, 18 passed, 0 failed; 9 jobs (0 daily, max -Infinity taps; 9 weekly, max 3 taps)
+
+
