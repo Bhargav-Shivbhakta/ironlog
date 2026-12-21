@@ -21,7 +21,7 @@ export function boardHTML(ctx) {
       `<div class="tp-u tp-rest" data-u="rest">${shared}</div><div class="tp-u tp-rest" data-u="rest">${weekHTML()}</div>`;
     return `<div class="board board--${st} board--paged"><div class="tpages" data-tp aria-roledescription="pages" aria-label="Today pages"><div class="tp-src">${u}</div></div></div>`;
   }
-  return `<div class="board board--${st}"><div class="board-top board-top--${st}">${topIn}</div>${ctx.edit ? '<div class="sec-title"><h3>Widgets</h3><span class="wsub">Drag to move · tap a widget to resize</span></div>' : ''}` +
+  return `<div class="board board--${st}"><div class="board-top stage board-top--${st}">${topIn}</div>${ctx.edit ? '<div class="sec-title"><h3>Widgets</h3><span class="wsub">Drag to move · tap a widget to resize</span></div>' : ''}` +
     `<div class="wgrid-wrap stage"><div class="wgrid">${frames}</div></div><div class="board-rest stage">${ev ? `<div class="board-mid">${reviewHTML()}${weekHTML()}</div>` : ''}<div class="board-mid">${rings}</div>${shared}${ev ? '' : weekHTML()}</div></div>`;
 }
 

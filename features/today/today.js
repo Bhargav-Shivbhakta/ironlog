@@ -129,8 +129,7 @@ export function createToday(deps) {
         drop: (id, to) => commit(M.moveOnto(S.layout, id, to)), dropOnPage: (id, n) => api.toPage(id, n), turnPage: (d) => swipe?.go(S.page + d, true), stackStep: (d) => { S.stack = (S.stack + d + 3) % 3; render(); }, pageOf: (id) => S.map.findIndex((p) => p.includes(id)) });
       const frame = () => Promise.race([yieldFrame(), new Promise((r) => setTimeout(r, 120))]);   // a hidden tab has no frames, so the timer ends the wait
       if (!c.paged) {                                // laptop: the top is laid out in one frame, the widget grid and the rest in the next (a first layout is one long task otherwise)
-        await frame(); if (!root.isConnected) return;
-        root.querySelectorAll('.board .stage').forEach((el) => el.classList.remove('stage'));
+        for (const part of ['.board-top', '.wgrid-wrap', '.board-rest']) { await frame(); if (!root.isConnected) return; root.querySelectorAll('.board ' + part + '.stage').forEach((el) => el.classList.remove('stage')); }   // one part a frame
       }
       if (!c.paged) await frame();   // let the browser lay the board out in its own frame: reading the width below then costs nothing (a hidden tab has no frames, so the timer ends the wait)
       if (!root.isConnected) return;

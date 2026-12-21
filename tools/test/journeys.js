@@ -61,7 +61,9 @@ const J = [
     await hub(p, "const g = await h.engine('grocery'); await g.addLine({ productId: 'p-tofu', qty: 1 });"); await settle(p);
     await p.reload(); await ready(p);
     await act(p, 'g.finish'); await settle(p);
-    const props = await hub(p, 'return (await A.proposals()).map(x => x.ruleId);'); A.ok(props.includes('AUT-036') || (await text(p, 'budget')).length, 'AUT-036 asks about the spend: ' + props);
+    const props = await hub(p, 'return (await A.proposals()).map(x => x.ruleId);'); let spent = props.includes('AUT-036');
+    if (!spent) { await p.evaluate(() => { const e = document.querySelector('[data-type="budget"]'); if (e) e.scrollIntoView({ block: 'center' }); }); spent = await p.waitForFunction(() => (((document.querySelector('[data-type="budget"]') || {}).innerText) || '').length > 40, null, { timeout: 15000 }).then(() => true, () => false); }   // Do mode writes the spend and Budget redraws: wait for its body (it is empty while the widget is being refilled)
+    A.ok(spent, 'AUT-036 asks about the spend: ' + props);
   }],
   ['pantry runs low: Grocery lists it and To-Do gets a Restock task', async (p) => {
     await hub(p, "const g = await h.engine('grocery'); await g.editPantry('p-oats', 'onHand', 0);"); await settle(p);

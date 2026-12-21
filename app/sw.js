@@ -5,7 +5,7 @@
 //             (feature files, engines and CSS are cached the first time an app opens: "lazy"). Other origins and non-GET go straight to the network.
 //   update    a new VERSION installs beside the old worker and WAITS; the page shows "Update ready" and posts {type:'SKIP_WAITING'}; activate removes old caches.
 // Bump VERSION in the same commit as any change to a cached file (cache names are versioned: hub-app-<VERSION>).
-const VERSION = 'a6';
+const VERSION = 'a7';
 const PRECACHE = null;       // tools/release/build.js writes the exact shell file list here (dist/app/sw.js); null = the dev tree: the list is found by reading the imports
 const SHELL_CACHE = 'hub-app-shell-' + VERSION, LAZY_CACHE = 'hub-app-lazy-' + VERSION, PREFIX = 'hub-app-';
 const ROOT = new URL('../', self.location.href);
