@@ -1,0 +1,14 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page "features/budget/preview.html?widgets=budget:L" --widths 390; true
+PASS precision 390 | weekly 4 taps | Add a category with a budget
+PASS precision 390 | weekly 3 taps | Add a bill
+PASS precision 390 | weekly 4 taps | Add an account
+PASS precision 390 | weekly 4 taps | Add income
+PASS precision 390 | weekly 3 taps | Debt: change the payoff plan
+PASS precision 390 | weekly 4 taps | Add a goal
+PASS precision 390 | weekly 3 taps | Set the food limit (Diet reads it)
+PASS precision 390 | weekly 2 taps | Tax estimate
+PASS precision 390 | weekly 2 taps | Subscriptions
+PASS precision 390 | weekly 3 taps | Insight cards: Why? shows the numbers
+PASS precision 390 | weekly 2 taps | Shared money: settle all
+
+ERROR spawnSync bash ETIMEDOUT
