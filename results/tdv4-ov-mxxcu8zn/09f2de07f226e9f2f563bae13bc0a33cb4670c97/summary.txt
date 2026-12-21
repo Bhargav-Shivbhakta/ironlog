@@ -1,0 +1,10 @@
+request: tdv4-ov-mxxcu8zn by builder
+PASS 414s #1 node features/todo/overlap-check.js
+PASS 5s #2 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:L' 390
+PASS 6s #3 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:L' 1440
+PASS 5s #4 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:L&theme=dark' 390
+PASS 5s #5 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:S' 390
+PASS 5s #6 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:S&theme=dark' 390
+PASS 6s #7 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:W&theme=dark' 1440
+PASS 6s #8 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:T&theme=dark' 1440
+PASS 4s #9 node tools/release/build.js
