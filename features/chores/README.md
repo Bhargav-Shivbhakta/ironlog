@@ -97,3 +97,4 @@ Differences, on purpose: Wide title "Chores for the home" (was "both of you"); W
 - `chores-link` opened with no chore (or a gone one) shows a chore picker (`app-a.js` `prep.link`); tested.
 - Peek first paint: the S/M/L views, decorate and fit load beside the data, not in the first script; `infer-lite.js`, `plan-lite.js`, `season-lite.js` keep the peek off the engine-only code; `chores-widget.css` (made by `css-split.py`, checked by `css-check.js`) holds only the S/M/L rules. Needs the lead: in `features/integration/lazy.js` set `CSS.chores = ['chores-widget', 'chores']` and `PEEK_CSS.chores = ['chores-widget']`. Without it the peek falls back to `chores.css` (onerror) and the budget stays about 8.9 KB.
 - Jobs: the two History search jobs are scoped to the page.
+- GitHub set (includes css-check): `bash features/chores/ci.sh`.

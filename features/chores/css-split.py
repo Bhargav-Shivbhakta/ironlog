@@ -4,13 +4,14 @@ chores.css stays whole (the full widget and the sheets load it). Run again after
 import re, os
 D = os.path.dirname(os.path.abspath(__file__))
 css = open(os.path.join(D, 'chores.css')).read()
-src = ''.join(open(os.path.join(D, f)).read() for f in ['widget-views-core.js', 'html.js', 'decorate.js', 'fit.js', 'peek.js', 'model-read.js'])
+src = ''.join(open(os.path.join(D, f)).read() for f in ['widget-views-core.js', 'html.js', 'decorate.js', 'fit.js', 'peek.js', 'model-read.js', '../../core/widgets/frame.js'])
 used = set()
 for m in re.finditer(r'class="([^"]*)"', src):
     used |= {t for t in re.split(r'[\s$]+', re.sub(r'\$\{[^}]*\}', ' ', m.group(1))) if re.fullmatch(r'[a-z][\w-]*', t)}
 for m in re.finditer(r"""(?:class(?:Name)?\s*=\s*|classList\.\w+\(|cls:\s*)'([^']*)'""", src):
     used |= set(m.group(1).split())
 used |= {'icon', 'widget', 'widget-head', 'widget-body', 'wmeta', 'wsub', 'wfoot', 'chev', 'btn', 'chip', 'seg', 'tick', 'icon-btn', 'avatar', 'meter-top'}
+used |= {'widget--S', 'widget--M', 'widget--L', 'whrow', 'wtools', 'fitrow', 'fitchips', 'wbody-scroll', 'late', 'lnk', 'nown', 'nowk', 'nown--plain'}   # the frame sets the size classes, not the views
 used -= {'cm-menu'}
 # split the file into top-level blocks (a rule, or an @media / @keyframes block)
 blocks, i, n = [], 0, len(css)

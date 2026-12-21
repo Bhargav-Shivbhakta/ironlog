@@ -2,7 +2,6 @@
 import { ic, esc, btn, tk, chip, seg, av, ibtn } from './html.js';
 import { LATER_OPTS, longDate, dayName } from './model.js';
 import { allListHTML, filtChips } from './widget-views.js';
-import { fmtTime12 } from '../../engines/chores/rules.js';
 import { SEASONS, seasonLabel } from '../../engines/chores/season.js';
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -11,8 +10,8 @@ const pill = (m, r) => { const d = m.doneEntry(r.id), cls = d ? 'done' : r.moved
 
 export function chore(m, D) {
   const r = m.rowOf(D.id); if (!r) return { t: 'Chore', b: '<p class="empty-s">This chore is gone.</p>' };
-  const mine = r.assignedTo.indexOf(m.me()) !== -1, d = m.doneEntry(r.id), owner = r.who ? m.name(r.who) : 'Nobody';
-  let b = `<div class="status-line">${pill(m, r)}${r.who ? av(owner, m.idx(r.who), r.who === m.me()) : ''}<span>${mine ? 'Your chore' : esc(owner) + '’s chore'}${r.passedBy && r.passedBy.by ? ' · passed on by ' + esc(r.passedBy.by === m.me() ? 'you' : m.name(r.passedBy.by)) : ''}</span></div>`;
+  const mine = r.assignedTo.indexOf(m.me()) !== -1, d = m.doneEntry(r.id), owner = r.who ? m.name(r.who) : 'Nobody', ownerReal = r.who ? m.real(r.who) : 'Nobody';
+  let b = `<div class="status-line">${pill(m, r)}${r.who ? av(ownerReal, m.idx(r.who), r.who === m.me()) : ''}<span>${mine ? 'Your chore' : esc(owner) + '’s chore'}${r.passedBy && r.passedBy.by ? ' · passed on by ' + esc(r.passedBy.by === m.me() ? 'you' : m.name(r.passedBy.by)) : ''}</span></div>`;
   if (d) {
     const proofOn = D.svc && D.svc.proof && D.svc.proof.state === 'on';
     b += (d.notes ? `<p class="note">${ic('message-square', 'icon--s')}${esc(d.notes)}</p>` : '') + (d.proof ? `<p class="note">${ic('camera', 'icon--s')}Photo added.</p>` : '') +
@@ -34,7 +33,7 @@ export function chore(m, D) {
   if (r.supplies.length) { const on = r.supplies.every((x) => m.ui.groc.has(x));
     b += `<div class="shs"><h4>${ic('package')}Supplies</h4><ul class="shl" role="list"><li><span class="t"><span>${esc(r.supplies.join(', '))}</span>${on ? '<small>On the Grocery list</small>' : ''}</span><button type="button" class="lnk" data-act="c.sup|${r.id}">${ic('shopping-basket')}Add to Grocery</button></li></ul></div>`; }
   b += `<div class="btnrow">${btn('edit.open|' + r.id, 'Edit', 'btn--secondary', 'pencil')}${btn('link.open|' + r.id, r.links.length || r.sync ? 'Schedule link' : 'Link to Schedule', 'btn--secondary', 'link')}${btn('del|' + r.id, 'Delete', 'btn--secondary', 'trash-2')}</div>`;
-  return { t: r.name, sub: esc(r.room) + ' · ' + r.minutes + ' min' + (r.dueTime && !d ? ' · by ' + fmtTime12(r.dueTime) : '') + (D.learned ? ' · usually ' + D.learned + ' min' : ''), b, label: r.name + ' chore' };
+  return { t: r.name, sub: esc(r.room) + ' · ' + r.minutes + ' min' + (r.dueTime && !d ? ' · by ' + m.fmtT(r.dueTime) : '') + (D.learned ? ' · usually ' + D.learned + ' min' : ''), b, label: r.name + ' chore' };
 }
 export function lists(m) {
   const d = m.doneRows(), mv = m.b.moved, ppl = [m.me(), ...m.others()];

@@ -14,4 +14,4 @@ for(const look of ['precision','daylight','almanac'])for(const size of ['S','M',
  let d=0;if(a.length!==b.length){console.log(look,size,w,'count differs',a.length,b.length);bad++}else{for(let i=0;i<a.length;i++)if(a[i]!==b[i]){if(d++<3)console.log(look,size,w,'\n A',a[i],'\n B',b[i]);}if(d)bad++}
  console.log(look,size,w,'els',a.length,'diff',d,'errs',s.errs.length);
  await s.b.close();}
-console.log('BAD',bad)})();
+console.log('BAD',bad);process.exit(bad?1:0)})();

@@ -16,8 +16,8 @@ export const dayName = (key, today) => { const d = Math.round((Date.parse(key) -
 
 // deps: {engine, who: () => id, people: () => ids, nameOf, today, kv, grocery?: {add(lines), remove(lines), onList?()}}
 // blocks: () => [{profile, id, name}] the Schedule's blocks (Link to Schedule); identity: {invite?(), household?()} for People; both optional
-export function createModel({ engine, who, people, nameOf, today, kv, grocery = null, schedule = null, blocks = null, identity = null }) {
-  const R = createRead({ engine, who, people, nameOf, today, kv }), { S, E, load, live, name, real, others, idx, me, sub, doneBy, doneTxt, mine, forPerson, doneRows, counts, rowOf, doneEntry, allList } = R;
+export function createModel({ engine, who, people, nameOf, today, kv, grocery = null, schedule = null, blocks = null, identity = null, hour24 }) {
+  const R = createRead({ engine, who, people, nameOf, today, kv, hour24 }), { use24, fmtT, S, E, load, live, name, real, others, idx, me, sub, doneBy, doneTxt, mine, forPerson, doneRows, counts, rowOf, doneEntry, allList } = R;
   // ---- actions ----
   const undoer = (fn) => async () => { await fn(); await load(); };
   const patchBack = (id, before) => engine.patchChore(id, () => before);
@@ -73,5 +73,5 @@ export function createModel({ engine, who, people, nameOf, today, kv, grocery = 
   const stepOn = (id, i) => !!(S.steps[id] && S.steps[id][i]);
   const toggleStep = (id, i) => { S.steps[id] = S.steps[id] || {}; S.steps[id][i] = !S.steps[id][i]; };
 
-  return Object.defineProperties({ schedule, blocks, identity, done, untick, tick, later, laterDate, back, sup, issue, take, setFit, stepOn, toggleStep, suppliesOf, engine }, Object.getOwnPropertyDescriptors(R));      // the read side keeps its live `b` and `ui`
+  return Object.defineProperties({ use24, fmtT, schedule, blocks, identity, done, untick, tick, later, laterDate, back, sup, issue, take, setFit, stepOn, toggleStep, suppliesOf, engine }, Object.getOwnPropertyDescriptors(R));      // the read side keeps its live `b` and `ui`
 }

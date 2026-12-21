@@ -4,7 +4,10 @@ import { fmtTime12 } from '../../engines/chores/rules.js';
 
 // who, people and nameOf may each be a function, a plain value, or missing (then the engine's own are used): "who is not a function" came from a door passing a string or nothing.
 export const asFn = (v, fallback) => (typeof v === 'function' ? v : v != null ? () => v : fallback);
-export function createRead({ engine, who, people, nameOf, today, kv }) {
+// hour24: a function or a boolean from the Hub's time-format setting; without one the device's own 12 or 24 hour clock is used
+const deviceUses24 = () => { try { return /^h2[34]$/.test(new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle || ''); } catch { return false; } };
+export function createRead({ engine, who, people, nameOf, today, kv, hour24 }) {
+  const use24 = () => (typeof hour24 === 'function' ? !!hour24() : typeof hour24 === 'boolean' ? hour24 : deviceUses24()), fmtT = (t) => (use24() ? String(t).replace(/^0(\d:)/, '$1') : fmtTime12(t));
   const E = engine.d || {};
   who = asFn(who, asFn(E.me, () => null)); people = asFn(people, asFn(E.people, () => [])); nameOf = typeof nameOf === 'function' ? nameOf : (engine.nameOf || ((x) => x)); today = asFn(today, asFn(E.today, () => new Date().toISOString().slice(0, 10))); // utc-ok: only when nobody gives a day
   const S = { b: null, fair: null, setup: true, fit: 0, tab: 'today', filt: 'all', q: '', steps: {}, groc: new Set() };
@@ -22,14 +25,14 @@ export function createRead({ engine, who, people, nameOf, today, kv }) {
     const d = r.done, early = S.fit && r.status !== 'today' && r.status !== 'overdue';
     if (d) parts.push('Done today'); else if (r.moved) parts.push(r.pill.text);
     else if (r.status === 'overdue') parts.push(`<span class="late">${r.pill.text}</span>`);
-    else if (r.status === 'today') { if (r.dueTime) parts.push(r.pill.cls === 'overdue' ? `<span class="late">${r.pill.text}</span>` : 'by ' + fmtTime12(r.dueTime)); }
+    else if (r.status === 'today') { if (r.dueTime) parts.push(r.pill.cls === 'overdue' ? `<span class="late">${r.pill.text}</span>` : 'by ' + fmtT(r.dueTime)); }
     else parts.push(early ? 'Early, ' + r.pill.text.toLowerCase() : r.pill.text);
-    if (r.plannedAt && !d) parts.push('planned ' + fmtTime12(r.plannedAt));
+    if (r.plannedAt && !d) parts.push('planned ' + fmtT(r.plannedAt));
     if (r.passedBy && r.passedBy.by) parts.push('passed on by ' + (r.passedBy.by === me() ? 'you' : name(r.passedBy.by)));
     return parts;
   };
   const doneBy = (h) => { const l = Array.isArray(h.doers) && h.doers.length ? h.doers : [h.by]; return l.filter(Boolean); };
-  const doneTxt = (h) => { const w = doneBy(h).map((p) => (p === me() ? 'You' : name(p))).join(' & '); return w + (h.at ? ' · ' + fmtTime12(h.at) : ''); };
+  const doneTxt = (h) => { const w = doneBy(h).map((p) => (p === me() ? 'You' : name(p))).join(' & '); return w + (h.at ? ' · ' + fmtT(h.at) : ''); };
 
   // ---- lists ----
   const mine = () => (S.fit && S.b.plan ? S.b.plan.rows : S.b.mine);
@@ -44,6 +47,6 @@ export function createRead({ engine, who, people, nameOf, today, kv }) {
       .sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.status === 'asneeded' ? 1 : 0) - (b.status === 'asneeded' ? 1 : 0) || String(a.nd || '9').localeCompare(String(b.nd || '9')));
   }
 
-  return { E, S, kv, who, people, nameOf, today, load, live, name, real, others, idx, me, sub, doneBy, doneTxt, mine, forPerson, doneRows, counts, rowOf, doneEntry, allList,
+  return { use24, fmtT, E, S, kv, who, people, nameOf, today, load, live, name, real, others, idx, me, sub, doneBy, doneTxt, mine, forPerson, doneRows, counts, rowOf, doneEntry, allList,
     get b() { return S.b; }, get ui() { return S; } };
 }

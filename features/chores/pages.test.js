@@ -91,3 +91,30 @@ test('U-10: the tools page, Automations, Connections and Cannot-do-it have names
   const pts = text(app.views.points(m, await app.prep('points', undefined, {})).b); assert.doesNotMatch(pts, /A point is the effort/);
   for (const n of ['points', 'season', 'helpers']) for (const p of (app.views[n](m, await app.prep(n, undefined, {})).b.match(/<p class="note">.*?<\/p>/g) || [])) assert.ok(words(p) <= 14, n + ': ' + text(p));
 });
+
+// ---- the verifier's second round ----
+test('a start date is kept only on an Every N days chore (add and edit), and a chore that stops being one loses it', async () => {
+  const { detailsOf, newDetails } = await import('./host.js');
+  const f = { freq: 'daily', start: '2026-12-10', time: '', steps: '', sup: '', notes: '' };
+  for (const freq of ['daily', 'specificDays', 'asNeeded']) { assert.equal(detailsOf({ ...f, freq }).startDate, null, freq); assert.equal(newDetails({ ...f, freq }).startDate, undefined, freq); }
+  assert.equal(detailsOf({ ...f, freq: 'everyNDays' }).startDate, '2026-12-10'); assert.equal(newDetails({ ...f, freq: 'everyNDays' }).startDate, '2026-12-10');
+  const { engine, model: m } = await mk(); await m.load();
+  const r = await engine.add({ name: 'Rinse the bins', freqType: 'everyNDays', n: '4', freqDays: 4, days: [], assigned: ['alex'], estimatedMinutes: 10, effort: 2, startDate: '2026-12-10' });
+  await engine.edit(r.id, { freqType: 'daily', ...detailsOf({ ...f, freq: 'daily' }) }); assert.equal((await engine.chore(r.id)).startDate || null, null);
+});
+test('times follow the 12 or 24 hour setting (Reminders, chore sheet), and the sheet avatar is the real person', async () => {
+  const { reminders, } = await import('./sheets2.js'); const { chore } = await import('./sheets.js');
+  const mk2 = async (h24) => { const { engine, model: m0 } = await mk(); const m = createModel({ engine, who: () => 'alex', people: ['alex', 'sam'], nameOf: (x) => ({ alex: 'Alex', sam: 'Sam' }[x] || x), today: TODAY, kv: m0.kv, hour24: h24 }); await m.load(); return { engine, m }; };
+  for (const h24 of [false, true]) {
+    const { engine, m } = await mk2(h24), D = { rem: await engine.reminders.prefs(), remPlan: [{ title: 'Water the plants', body: 'Due at 6:00 PM', at: '18:05' }], autoModes: {} };
+    const t = text(reminders(m, D).b); assert.match(t, h24 ? /18:05/ : /6:05 PM/); assert.doesNotMatch(t, h24 ? /6:05 PM/ : /18:05/);
+  }
+  const { engine, m } = await mk2(false), mine = m.b.all.find((r) => r.assignedTo.includes('alex'));
+  const h = chore(m, { id: mine.id, min: '2026-12-15', in3: '2026-12-17', note: '', when: 'now', date: '' }).b;
+  assert.match(h, /<span class="avatar who[^"]*" title="Alex"[^>]*>A<\/span>/); assert.doesNotMatch(h, />Y<\/span>/);
+});
+test('chores-widget.css is current (css-split.py would write the same file) and keeps the frame size rules', async () => {
+  const { readFileSync } = await import('node:fs'), { execFileSync } = await import('node:child_process'), here = new URL('.', import.meta.url).pathname, f = here + 'chores-widget.css', was = readFileSync(f, 'utf8');
+  execFileSync('python3', [here + 'css-split.py']); assert.equal(readFileSync(f, 'utf8'), was, 'run python3 features/chores/css-split.py');
+  for (const k of ['widget--S', 'widget--M', '.fitrow[hidden]', '.chev{display:none}']) assert.ok(was.includes(k), k);
+});
