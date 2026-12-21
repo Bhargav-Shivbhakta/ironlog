@@ -1,0 +1,3 @@
+request: budv3n-mxxug6fw by builder
+PASS 320s #1 V=1 node tools/test/training-taps.js tools/test/jobs/budget-polish.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true
+PASS 41s #2 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:S,budget:M,budget:L,budget:W,budget:T' --widths 390,820,1440 --larger --no-toast; true
