@@ -1,0 +1,15 @@
+$ bash tools/perf/exp8.sh
+CSS: 
+task 59 ms at 270 ms: Layout 51 | UpdateLayoutTree 4 | FunctionCall boot-PEBHXX5V.js 0
+task 62 ms at 44 ms: ParseAuthorStyleSheet 4 task 56 ms at 109 ms: ParseAuthorStyleSheet 2 task 50 ms at 442 ms: Layout 41 | UpdateLayoutTree 6 | FunctionCall boot-PEBHXX5V.js 0
+task 51 ms at 310 ms: Layout 40 | UpdateLayoutTree 6 | FunctionCall boot-PEBHXX5V.js 0
+CSS: .tp-src{content-visibility:hidden}
+
+task 50 ms at 315 ms: Layout 42 | UpdateLayoutTree 4 | FunctionCall boot-PEBHXX5V.js 0
+task 56 ms at 193 ms:  task 56 ms at 349 ms: Layout 47 | UpdateLayoutTree 6 | FunctionCall boot-PEBHXX5V.js 0 task 53 ms at 512 ms: UpdateLayoutTree 41 | Layout 6 | ParseHTML 0 | FunctionCall boot-PEBHXX5V.js 0
+CSS: .tpage:not([data-pg="0"]){content-visibility:hidden}
+task 90 ms at 359 ms: Layout 70 | UpdateLayoutTree 8 | FunctionCall boot-PEBHXX5V.js 0 | ParseHTML 0 task 54 ms at 203 ms:  task 52 ms at 526 ms: Layout 36 | UpdateLayoutTree 9 | FunctionCall boot-PEBHXX5V.js 1 | ParseHTML 0
+task 86 ms at 307 ms: Layout 68 | UpdateLayoutTree 6 | FunctionCall boot-PEBHXX5V.js 0 | ParseHTML 0
+task 79 ms at 310 ms: Layout 61 | UpdateLayoutTree 7 | FunctionCall boot-PEBHXX5V.js 1 | ParseHTML 0
+
+
