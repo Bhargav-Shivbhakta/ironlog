@@ -1,0 +1,28 @@
+$ node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:T&theme=dark' --widths 820,1440 --larger --jobs tools/test/jobs/pledge-tall.json --no-toast
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(9) js:PASS
+  taps: real max daily 1 (limit 2), weekly 1 (limit 3), 9 jobs
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(9) js:PASS
+  taps: real max daily 1 (limit 2), weekly 1 (limit 3), 9 jobs
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(9) js:PASS
+  taps: real max daily 1 (limit 2), weekly 1 (limit 3), 9 jobs
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(9) js:PASS
+  taps: real max daily 1 (limit 2), weekly 1 (limit 3), 9 jobs
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(9) js:PASS
+  taps: real max daily 1 (limit 2), weekly 1 (limit 3), 9 jobs
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(9) js:PASS
+  taps: real max daily 1 (limit 2), weekly 1 (limit 3), 9 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(9) js:PASS
+  taps: real max daily 1 (limit 2), weekly 1 (limit 3), 9 jobs
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(9) js:PASS
+  taps: real max daily 1 (limit 2), weekly 1 (limit 3), 9 jobs
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(9) js:PASS
+  taps: real max daily 1 (limit 2), weekly 1 (limit 3), 9 jobs
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(9) js:PASS
+  taps: real max daily 1 (limit 2), weekly 1 (limit 3), 9 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(9) js:PASS
+  taps: real max daily 1 (limit 2), weekly 1 (limit 3), 9 jobs
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(9) js:PASS
+  taps: real max daily 1 (limit 2), weekly 1 (limit 3), 9 jobs
+RESULT: PASS (0 warnings)
+
+

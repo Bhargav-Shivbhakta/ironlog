@@ -1,0 +1,7 @@
+request: pledge-v4-wid-mxxb8rud by builder
+PASS 207s #1 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:S' --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-s.json
+PASS 427s #2 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:M' --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-m.json
+PASS 258s #3 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:T' --widths 820,1440 --larger --jobs tools/test/jobs/pledge-tall.json
+PASS 122s #4 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:S&theme=dark' --widths 390,1440 --larger --jobs tools/test/jobs/pledge-s.json --no-toast
+PASS 271s #5 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:M&theme=dark' --widths 390,1440 --larger --jobs tools/test/jobs/pledge-m.json --no-toast
+PASS 238s #6 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:T&theme=dark' --widths 820,1440 --larger --jobs tools/test/jobs/pledge-tall.json --no-toast
