@@ -1,0 +1,12 @@
+request: cal3-ui-mxxruwuw by builder
+PASS 41s #1 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:S' --widths 390,820,1440 --larger
+PASS 39s #2 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:M' --widths 390,820,1440 --larger
+PASS 40s #3 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L' --widths 390,820,1440 --larger
+PASS 40s #4 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W' --widths 390,820,1440 --larger
+PASS 41s #5 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:T' --widths 390,820,1440 --larger
+PASS 39s #6 sed -e 's/data-theme="light"/data-theme="dark"/' -e 's/content="only light"/content="dark"/' features/calendar/dev.html > features/calendar/dev-dark.html && node tools/test/ui-check.js 'features/calendar/dev-dark.html?widgets=calendar:L' --widths 390,820,1440 --larger
+PASS 39s #7 sed -e 's/data-theme="light"/data-theme="dark"/' -e 's/content="only light"/content="dark"/' features/calendar/dev.html > features/calendar/dev-dark.html && node tools/test/ui-check.js 'features/calendar/dev-dark.html?widgets=calendar:W' --widths 390,820,1440 --larger
+PASS 42s #8 sed -e 's/data-theme="light"/data-theme="dark"/' -e 's/content="only light"/content="dark"/' features/calendar/dev.html > features/calendar/dev-dark.html && node tools/test/ui-check.js 'features/calendar/dev-dark.html?widgets=calendar:T' --widths 390,820,1440 --larger
+PASS 40s #9 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L&long=1' --widths 390,820,1440 --larger
+PASS 40s #10 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W&long=1' --widths 390,820,1440 --larger
+PASS 42s #11 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:T&long=1' --widths 390,820,1440 --larger
