@@ -1,0 +1,3 @@
+request: budr-f-mxxv9bz2 by builder
+PASS 637s #1 V=1 node tools/test/training-taps.js tools/test/jobs/budget-finish.json --page 'features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap' --widths 390; true
+PASS 131s #2 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app-keys.json --page 'features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap' --widths 390; true
