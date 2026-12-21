@@ -1,0 +1,18 @@
+$ node tools/release/hub-link-check.js
+PASS 390: nothing drawn while no app is released
+PASS 390: no JS errors ()
+PASS 390: every old control still there (361 -> 361)
+FAIL 390: one entry per released app, in list order
+PASS 390: entries open the new door pages
+PASS 390: tap targets >= 44 px ()
+PASS 390: text >= 13 px and not clipped
+PASS 390: text contrast >= 4.5:1 ()
+PASS 390: icon in the app colour >= 3:1 on its surface ()
+PASS 390: no sideways scroll
+page.evaluate: TypeError: Cannot read properties of undefined (reading 'render')
+    at eval (eval at evaluate (:234:30), <anonymous>:1:130)
+    at UtilityScript.evaluate (<anonymous>:236:17)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /home/runner/work/ironlog/ironlog/tools/release/hub-link-check.js:54:25
+
+

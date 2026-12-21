@@ -1,0 +1,8 @@
+request: relfix-node-mxx8o6f5 by builder
+FAIL 93s #1 all node tests
+    not ok 1631 - every door page points at hashed files that exist, with one module entry
+    error: |-
+PASS 2s #2 functions tests
+PASS 3s #3 release build + budget
+FAIL 8s #4 node tools/release/hub-link-check.js
+    FAIL 390: one entry per released app, in list order
