@@ -1,0 +1,100 @@
+$ node tools/release/routing-check.js
+PASS 390: nothing released: the old Budget page opens
+PASS 390: the Hub loads the routing table (12 old pages)
+PASS 390: open apps/todo.html directly -> old page (apps/todo.html?profile=Bhargav)
+PASS 390: open apps/diet.html directly -> old page (apps/diet.html?profile=Bhargav)
+PASS 390: open apps/schedule.html directly -> new door app/schedule/ (app/schedule/)
+FAIL 390: apps/schedule.html: none of the old page's scripts loaded (9)
+PASS 390: open apps/grocery.html directly -> old page (apps/grocery.html?profile=Bhargav)
+PASS 390: open apps/chores.html directly -> old page (apps/chores.html?profile=Bhargav)
+PASS 390: open apps/skin.html directly -> old page (apps/skin.html?profile=Bhargav)
+PASS 390: open apps/budget.html directly -> new door app/budget/ (app/budget/)
+FAIL 390: apps/budget.html: none of the old page's scripts loaded (7)
+PASS 390: open apps/pledge.html directly -> old page (apps/pledge.html?profile=Bhargav)
+PASS 390: open gym/index.html directly -> new door app/training/ (app/training/)
+FAIL 390: gym/index.html: none of the old page's scripts loaded (12)
+FAIL 390: open gym/ directly -> new door app/training/ (gym/?profile=Bhargav)
+PASS 390: gym/: none of the old page's scripts loaded (0)
+PASS 390: open apps/calendar.html directly -> new door app/#/calendar (app/#/calendar)
+FAIL 390: apps/calendar.html: none of the old page's scripts loaded (8)
+PASS 390: open apps/clock.html directly -> new door app/#/clock (app/#/clock)
+FAIL 390: apps/clock.html: none of the old page's scripts loaded (8)
+PASS 390: ?old=1 opens the old page anyway
+PASS 390: Hub opens apps/todo.html -> old page in the app viewer
+PASS 390: Hub opens apps/diet.html -> old page in the app viewer
+PASS 390: Hub opens apps/schedule.html -> new door
+PASS 390: Hub opens apps/grocery.html -> old page in the app viewer
+PASS 390: Hub opens apps/chores.html -> old page in the app viewer
+PASS 390: Hub opens apps/skin.html -> old page in the app viewer
+PASS 390: Hub opens apps/budget.html -> new door
+PASS 390: Hub opens apps/pledge.html -> old page in the app viewer
+PASS 390: Hub opens gym/index.html -> new door
+PASS 390: Hub opens gym/ -> new door
+PASS 390: Hub opens apps/calendar.html -> new door
+PASS 390: Hub opens apps/clock.html -> new door
+FAIL 390: phone home lists 0 apps
+PASS 390: 11 Hub links point at old app pages
+PASS 390: Hub link apps/clock.html?profile=Bhargav -> new door
+PASS 390: Hub link apps/schedule.html?profile=Bhargav -> new door
+PASS 390: Hub link apps/calendar.html?profile=Bhargav -> new door
+PASS 390: Hub link apps/chores.html?profile=Bhargav -> old page
+PASS 390: Hub link gym/index.html?profile=Bhargav -> new door
+PASS 390: Hub link apps/diet.html?profile=Bhargav -> old page
+PASS 390: Hub link apps/todo.html?profile=Bhargav -> old page
+PASS 390: Hub link apps/pledge.html?profile=Bhargav -> old page
+PASS 390: Hub link apps/skin.html?profile=Bhargav -> old page
+PASS 390: Hub link apps/grocery.html?profile=Bhargav -> old page
+PASS 390: Hub link apps/budget.html?profile=Bhargav -> new door
+PASS 390: no JS errors on the Hub ()
+PASS 1440: nothing released: the old Budget page opens
+PASS 1440: the Hub loads the routing table (12 old pages)
+PASS 1440: open apps/todo.html directly -> old page (apps/todo.html?profile=Bhargav)
+PASS 1440: open apps/diet.html directly -> old page (apps/diet.html?profile=Bhargav)
+PASS 1440: open apps/schedule.html directly -> new door app/schedule/ (app/schedule/)
+FAIL 1440: apps/schedule.html: none of the old page's scripts loaded (9)
+PASS 1440: open apps/grocery.html directly -> old page (apps/grocery.html?profile=Bhargav)
+PASS 1440: open apps/chores.html directly -> old page (apps/chores.html?profile=Bhargav)
+PASS 1440: open apps/skin.html directly -> old page (apps/skin.html?profile=Bhargav)
+PASS 1440: open apps/budget.html directly -> new door app/budget/ (app/budget/)
+FAIL 1440: apps/budget.html: none of the old page's scripts loaded (7)
+PASS 1440: open apps/pledge.html directly -> old page (apps/pledge.html?profile=Bhargav)
+PASS 1440: open gym/index.html directly -> new door app/training/ (app/training/)
+FAIL 1440: gym/index.html: none of the old page's scripts loaded (12)
+FAIL 1440: open gym/ directly -> new door app/training/ (gym/?profile=Bhargav)
+PASS 1440: gym/: none of the old page's scripts loaded (0)
+PASS 1440: open apps/calendar.html directly -> new door app/#/calendar (app/#/calendar)
+FAIL 1440: apps/calendar.html: none of the old page's scripts loaded (8)
+PASS 1440: open apps/clock.html directly -> new door app/#/clock (app/#/clock)
+FAIL 1440: apps/clock.html: none of the old page's scripts loaded (8)
+PASS 1440: ?old=1 opens the old page anyway
+PASS 1440: Hub opens apps/todo.html -> old page in the app viewer
+PASS 1440: Hub opens apps/diet.html -> old page in the app viewer
+PASS 1440: Hub opens apps/schedule.html -> new door
+PASS 1440: Hub opens apps/grocery.html -> old page in the app viewer
+PASS 1440: Hub opens apps/chores.html -> old page in the app viewer
+PASS 1440: Hub opens apps/skin.html -> old page in the app viewer
+PASS 1440: Hub opens apps/budget.html -> new door
+PASS 1440: Hub opens apps/pledge.html -> old page in the app viewer
+PASS 1440: Hub opens gym/index.html -> new door
+PASS 1440: Hub opens gym/ -> new door
+PASS 1440: Hub opens apps/calendar.html -> new door
+PASS 1440: Hub opens apps/clock.html -> new door
+FAIL 1440: phone home lists 0 apps
+PASS 1440: 11 Hub links point at old app pages
+PASS 1440: Hub link apps/clock.html?profile=Bhargav -> new door
+PASS 1440: Hub link apps/schedule.html?profile=Bhargav -> new door
+PASS 1440: Hub link apps/calendar.html?profile=Bhargav -> new door
+PASS 1440: Hub link apps/chores.html?profile=Bhargav -> old page
+PASS 1440: Hub link gym/index.html?profile=Bhargav -> new door
+PASS 1440: Hub link apps/diet.html?profile=Bhargav -> old page
+PASS 1440: Hub link apps/todo.html?profile=Bhargav -> old page
+PASS 1440: Hub link apps/pledge.html?profile=Bhargav -> old page
+PASS 1440: Hub link apps/skin.html?profile=Bhargav -> old page
+PASS 1440: Hub link apps/grocery.html?profile=Bhargav -> old page
+PASS 1440: Hub link apps/budget.html?profile=Bhargav -> new door
+PASS 1440: no JS errors on the Hub ()
+
+14 FAILED 
+shots: /home/runner/work/ironlog/ironlog/out/shots
+
+
