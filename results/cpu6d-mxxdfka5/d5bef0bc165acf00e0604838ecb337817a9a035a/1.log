@@ -1,0 +1,51 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/cpuprof.js --root dist --page app/budget/index.html --warm --top 5 --ms 2000; node tools/perf/cpuprof.js --root dist --page app/budget/index.html --top 5 --ms 2000
+busy run 120 ms at 200 ms: S chunk-IYPAG7SG.js 49 | (program)  38 | Ye boot-2742XT44.js 6 | (anon) boot-2742XT44.js 4 | $ chunk-IYPAG7SG.js 3 | (anon) chunk-N3FKOOVW.js 2 | (anon)  2
+busy run 65 ms at 95 ms: (program)  55 | f index.html?seed=0 6 | u.onsuccess index.html?seed=0 4
+busy run 38 ms at 453 ms: isElementVisible  11 | (program)  10 | ht chunk-QSV5A6IG.js 2 | (anon) chunk-YUCMN4IF.js 2 | Q.v.AUT-003 chunk-QSV5A6IG.js 2 | (anon)  1 | $ chunk-QSV5A6IG.js 1
+busy run 36 ms at 338 ms: nt chunk-WF2RQHYN.js 19 | pt chunk-WF2RQHYN.js 15 | T chunk-YUCMN4IF.js 1 | (program)  1 | (anon) chunk-WF2RQHYN.js 0
+by function (self ms at 4x):
+ 1682.2 ms  (idle) :-1
+  416.5 ms  (program) :-1
+   48.8 ms  S chunk-IYPAG7SG.js:0
+   25.0 ms  pt chunk-WF2RQHYN.js:0
+   21.1 ms  (anon) chunk-E7RYSHWF.js:0
+
+by file:
+ 1682.2 ms  (idle)
+  416.5 ms  (program)
+   56.1 ms  chunk-IYPAG7SG.js
+   48.7 ms  chunk-WF2RQHYN.js
+   38.6 ms  boot-2742XT44.js
+   35.2 ms  chunk-HFYGLKMB.js
+   28.0 ms  chunk-E7RYSHWF.js
+   12.6 ms  (garbage collector)
+   12.4 ms  chunk-QSV5A6IG.js
+   12.1 ms  index.html?seed=0
+   11.6 ms  chunk-WUYOFY25.js
+   10.9 ms  isElementVisible
+busy run 219 ms at 172 ms: S chunk-IYPAG7SG.js 57 | pt chunk-WF2RQHYN.js 44 | (program)  35 | nt chunk-WF2RQHYN.js 20 | Ye boot-2742XT44.js 15 | (anon) boot-2742XT44.js 9 | (anon) chunk-N3FKOOVW.js 5
+busy run 53 ms at 392 ms: (program)  48 | tt boot-2742XT44.js 2 | Ae chunk-HFYGLKMB.js 1 | (anon) boot-2742XT44.js 1 | (anon)  1 | nt chunk-WF2RQHYN.js 0 | pt chunk-WF2RQHYN.js 0
+busy run 50 ms at 2221 ms: (program)  22 | te chunk-WUYOFY25.js 5 | pt chunk-WF2RQHYN.js 4 | (anon) chunk-YUCMN4IF.js 3 | Pt chunk-Q5PFVYIB.js 3 | load chunk-E7RYSHWF.js 3 | l chunk-IYPAG7SG.js 1
+busy run 43 ms at 25 ms: (program)  42 | (garbage collector)  0
+by function (self ms at 4x):
+ 1741.7 ms  (idle) :-1
+  376.2 ms  (program) :-1
+   57.1 ms  S chunk-IYPAG7SG.js:0
+   48.2 ms  pt chunk-WF2RQHYN.js:0
+   22.5 ms  (anon) chunk-E7RYSHWF.js:0
+
+by file:
+ 1741.7 ms  (idle)
+  376.2 ms  (program)
+   71.6 ms  chunk-WF2RQHYN.js
+   64.7 ms  chunk-IYPAG7SG.js
+   45.2 ms  boot-2742XT44.js
+   28.9 ms  chunk-E7RYSHWF.js
+   28.6 ms  chunk-HFYGLKMB.js
+   13.1 ms  chunk-QSV5A6IG.js
+   13.0 ms  chunk-YUCMN4IF.js
+   12.4 ms  chunk-WUYOFY25.js
+    8.0 ms  chunk-BRAJ2SCP.js
+    7.8 ms  chunk-5DGNTW7S.js
+
+

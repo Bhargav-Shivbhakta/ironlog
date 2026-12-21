@@ -1,0 +1,2 @@
+request: cpu6d-mxxdfka5 by builder
+PASS 12s #1 node tools/release/build.js >/dev/null 2>&1; node tools/perf/cpuprof.js --root dist --page app/budget/index.html --warm --top 5 --ms 2000; node tools/perf/cpuprof.js --root dist --page app/budget/index.html --top 5 --ms 2000
