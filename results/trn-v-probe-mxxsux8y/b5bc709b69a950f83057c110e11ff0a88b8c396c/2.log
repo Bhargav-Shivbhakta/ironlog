@@ -1,0 +1,109 @@
+$ W=1440 node tools/test/tmp-trn-sheets.js
+
+## more
+TEXT: Training Push day · Monday Preview the workout All exercises, sets and weights Swap today or rest Do another day's workout today Warm-up 0 of 3 done Guided session Big buttons, one set at a time Log cardio Machine, minutes, speed, incline Plate calculator Plates for each side of the bar Add an exercise Just for today Check in Weight, sleep, energy, soreness Insights Plain advice from your last 8 weeks History and volume Past sessions and what you lifted Programme start date Move the whole plan to another start My programme Phases and the workout for each weekday Exercise library How to, pictures and swaps My equipment What swaps may suggest My circle Buddies, groups and your trainer Quick wo
+CTL: sheet.close«Close» t.sheet|workout«Preview the workout All exer» t.sheet|swap«Swap today or rest Do anothe» t.sheet|warm«Warm-up 0 of 3 done» t.sheet|guided«Guided session Big buttons, » t.sheet|cardio«Log cardio Machine, minutes,» t.sheet|plates«Plate calculator Plates for » t.sheet|add«Add an exercise Just for tod» t.sheet|checkin«Check in Weight, sleep, ener» t.sheet|insights«Insights Plain advice from y» t.sheet|history«History and volume Past sess» t.sheet|start«Programme start date Move th» t.sheet|programme«My programme Phases and the » t.sheet|library«Exercise library How to, pic» t.sheet|equipment«My equipment What swaps may » t.sheet|circle«My circle Buddies, groups an» t.sheet|quick«Quick workout Fit today into» t.sheet|voice«Voice logging Say a set and » t.sheet|photos«Progress photos Private, sid» t.sheet|csv«Import and export A spreadsh» t.sheet|connect«Connect a watch or app Strav» open|training«Open the Training app»
+
+## t.sheet|workout
+TEXT: Push day Tap an exercise to go to it This exercise Bench press 4 sets of 6 to 8 reps · rest 2:00 Next time Keep 62.5 kg and aim for 7 reps on every set. Unit Remembered for this exercise kg lb Superset with Overhead press Alternate sets, rest after each pair Swap for Decline Smith Press Leverage Chest Press Smith Machine Bench Press Plates Remove for today Swap exercise Push day 5 exercises · about 55 min Bench press 4 × 6–8 · 62.5 kg 0 of 4 Overhead press 3 × 8–10 · 37.5 kg 0 of 3 Incline dumbbell press 3 × 10–12 · 25 kg 0 of 3 Cable fly 3 × 12–15 · 17.5 kg 0 of 3 Triceps pushdown 3 × 10–12 · 27.5 kg 0 of 3 Add an exercise Swap or rest
+CTL: sheet.close«Close» t.unit|kg«kg» t.unit|lb«lb» t.superset|0«Superset with Overhead press» t.pick.go|Decline_Smith_Press«Decline Smith Press» t.pick.go|Leverage_Chest_Press«Leverage Chest Press» t.pick.go|Smith_Machine_Bench_Press«Smith Machine Bench Press» t.sheet|plates«Plates» t.remove«Remove for today» t.sheet|pick«Swap exercise» t.jump|0«Bench press 4 × 6–8 · 62.5 k» t.jump|1«Overhead press 3 × 8–10 · 37» t.jump|2«Incline dumbbell press 3 × 1» t.jump|3«Cable fly 3 × 12–15 · 17.5 k» t.jump|4«Triceps pushdown 3 × 10–12 ·» t.sheet|add«Add an exercise» t.sheet|swap«Swap or rest»
+
+## t.sheet|swap
+TEXT: Swap today Monday · Push day Changes today only. The weekly plan stays as it is. Mon · Push day Today Tue · Legs Do this today instead Wed · Rest Rest day Thu · Pull day Do this today instead Fri · Legs Do this today instead Sat · Upper body Do this today instead Sun · Rest Rest day Take a rest day
+CTL: sheet.close«Close» t.swap|Tuesday«Tue · Legs Do this today ins» t.swap|Thursday«Thu · Pull day Do this today» t.swap|Friday«Fri · Legs Do this today ins» t.swap|Saturday«Sat · Upper body Do this tod» t.restday«Take a rest day»
+
+## t.sheet|warm
+TEXT: Warm-up 0 of 3 done 5 minutes easy on the bike Arm circles and band pull-aparts Two easy sets of the first lift Folds away on the widget once you start your first set. Done
+CTL: sheet.close«Close» t.warm|0«5 minutes easy on the bike» t.warm|1«Arm circles and band pull-ap» t.warm|2«Two easy sets of the first l» t.close«Done»
+
+## t.sheet|guided
+TEXT: Guided session Push day · one set at a time Exercise 1 of 5 0:00 Bench press Set 1 of 4 · last time 62.5 × 7 −2.5 62.5 kg +2.5 −1 7 reps +1 Easy Good Hard Log set 1 Previous Next exercise
+CTL: sheet.close«Close» t.fl.w|-1«−2.5» t.fl.w|1«+2.5» t.fl.r|-1«−1» t.fl.r|1«+1» t.fl.e|Easy«Easy» t.fl.e|Good«Good» t.fl.e|Hard«Hard» t.fl.log«Log set 1» t.fl.prev«Previous» t.fl.next«Next exercise»
+
+## t.sheet|cardio
+TEXT: Cardio Monday · 0 sessions so far Treadmill Outdoor walk Outdoor run Cycle Rowing Stairmaster Minutes Speed km/h Incline % Speed or incline changed Watch details About 171 kcal and 2,904 steps for this session Save cardio
+CTL: sheet.close«Close» t.cd.m|Treadmill«Treadmill» t.cd.m|Outdoor walk«Outdoor walk» t.cd.m|Outdoor run«Outdoor run» t.cd.m|Cycle«Cycle» t.cd.m|Rowing«Rowing» t.cd.m|Stairmaster«Stairmaster» input#cd-mi input#cd-sp input#cd-in t.cd.split«Speed or incline changed» t.cd.watch«Watch details» t.cd.save«Save cardio»
+
+## t.sheet|plates
+TEXT: Plates Bench press · bar 20 kg Target weight kg Unit kg lb Each side 20 kg 1.25 kg
+CTL: sheet.close«Close» input#pl-w t.pl.unit|kg«kg» t.pl.unit|lb«lb»
+
+## t.sheet|add
+TEXT: Add an exercise Just for today's Push day Name Lateral raise Dips Push-up Chest press machine Sets 3 Reps from to Weight kg Rest between sets 1:00 1:30 2:00 Add to today
+CTL: sheet.close«Close» input#ad-n t.add.pick|Lateral raise«Lateral raise» t.add.pick|Dips«Dips» t.add.pick|Push-up«Push-up» t.add.pick|Chest press machine«Chest press machine» t.add.step|sets|-1«Less sets» t.add.step|sets|1«More sets» input#ad-a input#ad-b input#ad-w t.add.rest|60«1:00» t.add.rest|90«1:30» t.add.rest|120«2:00» t.add.save«Add to today»
+
+## t.sheet|checkin
+TEXT: Check in Alex · morning check-in Today · Mon 21 Dec Morning Night Weight kg Filled in from yesterday. Change it only if it moved. Sleep Hours asleep 7.5 h Energy 0 is empty, 10 is great 7 / 10 Soreness 0 is fine, 10 is very sore or painful 2 / 10 Add waist (weekly) Readiness with these numbers: Ready · 100 Save check-in
+CTL: sheet.close«Close» t.ck.day|1«Previous day» t.ck.day|-1«Next day» t.ck.seg|Morning«Morning» t.ck.seg|Night«Night» input#ck-w t.ck.step|sleep|-1«Less sleep» t.ck.step|sleep|1«More sleep» t.ck.step|energy|-1«Less energy» t.ck.step|energy|1«More energy» t.ck.step|knee|-1«Less soreness» t.ck.step|knee|1«More soreness» t.ck.waist«Add waist (weekly)» t.ck.save«Save check-in»
+
+## t.sheet|insights
+TEXT: Insights Plain advice from your last 8 weeks Strength You are getting stronger. Lift a little more. Small steps are working. Add 2.5 kg next time Why? Today Check in to see how ready you are. It takes about 20 seconds. Check in Balance Do a chest workout soon. Your chest has had little work this week. Add a chest day Why? Plan Your week is just starting. Your next session is on your plan. Open your plan Why?
+CTL: sheet.close«Close» t.sheet|workout«Add 2.5 kg next time» t.why|strength«Why?» t.sheet|checkin«Check in» t.sheet|swap«Add a chest day» t.why|balance«Why?» t.sheet|workout«Open your plan» t.why|plan«Why?»
+
+## t.sheet|history
+TEXT: History What you lifted, and past sessions 39 workouts · 547 sets · 4 check-ins Weight trend 78.1 kg 78.1 kg 12-17 Now Volume Week Split Muscles 0k 19.7k 39.4k 7w 6w 5w 4w 3w 2w 1w Now Show as table Sessions Week of 2026-12-14 5 sessions Saturday · 2026-12-19 50 min · 4 exercises · 13 sets Friday · 2026-12-18 51 min · 4 exercises · 13 sets Thursday · 2026-12-17 52 min · 5 exercises · 15 sets Tuesday · 2026-12-15 54 min · 4 exercises · 13 sets Monday · 2026-12-14 48 min · 5 exercises · 16 sets Week of 2026-12-07 4 sessions Friday · 2026-12-11 51 min · 4 exercises · 13 sets Thursday · 2026-12-10 52 min · 5 exercises · 15 sets Tuesday · 2026-12-08 54 min · 4 exercises · 13 sets Monday · 2026-12
+CTL: sheet.close«Close» t.volview|0«Week» t.volview|1«Split» t.volview|2«Muscles» t.tv|vt0«Show as table» t.hist.del|2026-12-19:regular:Saturday«Delete the Saturday workout » t.hist.del|2026-12-18:regular:Friday«Delete the Friday workout on» t.hist.del|2026-12-17:regular:Thursday«Delete the Thursday workout » t.hist.del|2026-12-15:regular:Tuesday«Delete the Tuesday workout o» t.hist.del|2026-12-14:regular:Monday«Delete the Monday workout on» t.hist.del|2026-12-11:regular:Friday«Delete the Friday workout on» t.hist.del|2026-12-10:regular:Thursday«Delete the Thursday workout » t.hist.del|2026-12-08:regular:Tuesday«Delete the Tuesday workout o» t.hist.del|2026-12-07:regular:Monday«Delete the Monday workout on» t.hist.del|2026-12-05:regular:Saturday«Delete the Saturday workout » t.hist.del|2026-12-04:regular:Friday«Delete the Friday workout on» t.hist.del|2026-12-03:regular:Thursday«Delete the Thursday workout » t.hist.del|2026-12-01:regular:Tuesday«Delete the Tuesday workout o» t.hist.del|2026-11-30:regular:Monday«Delete the Monday workout on» t.hist.del|2026-11-28:regular:Saturday«Delete the Saturday workout » t.hist.del|2026-11-27:regular:Friday«Delete the Friday workout on» t.hist.del|2026-11-26:regular:Thursday«Delete the Thursday workout » t.hist.del|2026-11-24:regular:Tuesday«Delete the Tuesday workout o» t.hist.del|2026-11-23:regular:Monday«Delete the Monday workout on» t.hist.del|2026-11-21:regular:Saturday«Delete the Saturday workout » t.hist.del|2026-11-20:regular:Friday«Delete the Friday workout on» t.hist.del|2026-11-19:regular:Thursday«Delete the Thursday workout » t.hist.del|2026-11-17:regular:Tuesday«Delete the Tuesday workout o» t.hist.del|2026-11-16:regular:Monday«Delete the Monday workout on» t.hist.del|2026-11-14:regular:Saturday«Delete the Saturday workout » t.hist.del|2026-11-13:regular:Friday«Delete the Friday workout on» t.hist.del|2026-11-12:regular:Thursday«Delete the Thursday workout » t.hist.del|2026-11-10:regular:Tuesday«Delete the Tuesday workout o» t.hist.del|2026-11-09:regular:Monday«Delete the Monday workout on»
+
+## t.sheet|start
+TEXT: Programme start date Moves every phase by the same number of days Now 2026-08-23 to 2027-07-09. New start date Move the start
+CTL: sheet.close«Close» input#st-d t.st.save«Move the start»
+
+## t.sheet|programme
+TEXT: My programme Phases and the workout for each weekday Programme name Starts on Phases 46 weeks Phase 1 Weeks Add a phase Deload weeks An easier week to recover Add a Diet menu to each phase Diet's daily numbers follow the phases Week Monday Push day · 5 exercises Tuesday Legs · 4 exercises Wednesday Rest day Thursday Pull day · 5 exercises Friday Legs · 4 exercises Saturday Upper body · 4 exercises Sunday Rest day Save programme
+CTL: sheet.close«Close» input#pg-n input#pg-s input#pg-p0 input#pg-w0 t.pg.phadd«Add a phase» t.pg.deload«Deload weeks» t.pg.diet«Add a Diet menu to each phas» t.pg.day|Monday«Monday Push day · 5 exercise» t.pg.day|Tuesday«Tuesday Legs · 4 exercises» t.pg.day|Wednesday«Wednesday Rest day» t.pg.day|Thursday«Thursday Pull day · 5 exerci» t.pg.day|Friday«Friday Legs · 4 exercises» t.pg.day|Saturday«Saturday Upper body · 4 exer» t.pg.day|Sunday«Sunday Rest day» t.pg.save«Save programme»
+
+## t.sheet|library
+TEXT: Exercise library How to do it, and what to swap in Search 887 exercises Abdominals Abductors Adductors Biceps Calves Chest Forearms Glutes Hamstrings Lats Lower back Middle back Neck Quadriceps Shoulders Traps Triceps Search Only my equipment Results 30+ Clean Hamstrings · Barbell Plank Abdominals · Body weight Sit-Up Abdominals · Body weight Snatch Quadriceps · Barbell Body-Up Triceps · Body weight Burpees Quadriceps · Body weight Chin-Up Lats · Body weight Cocoons Abdominals · Body weight Otis-Up Abdominals · Other Pullups Lats · Body weight Pushups Chest · Body weight Pyramid Lower back · Exercise ball Skating Quadriceps · Other Adductor Adductors · Foam roller Air Bike Abdominals · Body 
+CTL: sheet.close«Close» input#lb-q t.lib.mu|abdominals«Abdominals» t.lib.mu|abductors«Abductors» t.lib.mu|adductors«Adductors» t.lib.mu|biceps«Biceps» t.lib.mu|calves«Calves» t.lib.mu|chest«Chest» t.lib.mu|forearms«Forearms» t.lib.mu|glutes«Glutes» t.lib.mu|hamstrings«Hamstrings» t.lib.mu|lats«Lats» t.lib.mu|lower back«Lower back» t.lib.mu|middle back«Middle back» t.lib.mu|neck«Neck» t.lib.mu|quadriceps«Quadriceps» t.lib.mu|shoulders«Shoulders» t.lib.mu|traps«Traps» t.lib.mu|triceps«Triceps» t.lib.go«Search» t.lib.mine«Only my equipment» t.lib.open|Clean«Clean Hamstrings · Barbell» t.lib.open|Plank«Plank Abdominals · Body weig» t.lib.open|Sit-Up«Sit-Up Abdominals · Body wei» t.lib.open|Snatch«Snatch Quadriceps · Barbell» t.lib.open|Body-Up«Body-Up Triceps · Body weigh» t.lib.open|Burpees«Burpees Quadriceps · Body we» t.lib.open|Chin-Up«Chin-Up Lats · Body weight» t.lib.open|Cocoons«Cocoons Abdominals · Body we» t.lib.open|Otis-Up«Otis-Up Abdominals · Other» t.lib.open|Pullups«Pullups Lats · Body weight» t.lib.open|Pushups«Pushups Chest · Body weight» t.lib.open|Pyramid«Pyramid Lower back · Exercis» t.lib.open|Skating«Skating Quadriceps · Other» t.lib.open|Adductor«Adductor Adductors · Foam ro» t.lib.open|Air_Bike«Air Bike Abdominals · Body w» t.lib.open|Box_Skip«Box Skip Hamstrings · Other» t.lib.open|Butt-Ups«Butt-Ups Abdominals · Body w» t.lib.open|Crucifix«Crucifix Shoulders · Other» t.lib.open|Crunches«Crunches Abdominals · Body w» t.lib.open|Dead_Bug«Dead Bug Abdominals · Body w» t.lib.open|Fan_Bike«Fan Bike Quadriceps · Machin» t.lib.open|Foot-SMR«Foot-SMR Calves · Other» t.lib.open|Groiners«Groiners Adductors · Body we» t.lib.open|Inchworm«Inchworm Hamstrings · Body w» t.lib.open|JM_Press«JM Press Triceps · Barbell» t.lib.open|Keg_Load«Keg Load Lower back · Other» t.lib.open|Leg_Lift«Leg Lift Glutes · Body weigh» t.lib.open|Log_Lift«Log Lift Shoulders · Other» t.lib.open|Neck-SMR«Neck-SMR Neck · Other» t.lib.open|Sled_Row«Sled Row Middle back · Other»
+
+## t.sheet|equipment
+TEXT: My equipment 12 kinds Swaps only suggest what you can do with this. Full gym Home No equipment Body weight Dumbbells Barbell Kettlebells Cable machine Machines Bands Curl bar Exercise ball Medicine ball Foam roller Other Pictures Show exercise pictures Loaded from the free exercise library on the web
+CTL: sheet.close«Close» t.eq.p|gym«Full gym» t.eq.p|home«Home» t.eq.p|none«No equipment» t.eq.t|body only«Body weight» t.eq.t|dumbbell«Dumbbells» t.eq.t|barbell«Barbell» t.eq.t|kettlebells«Kettlebells» t.eq.t|cable«Cable machine» t.eq.t|machine«Machines» t.eq.t|bands«Bands» t.eq.t|e-z curl bar«Curl bar» t.eq.t|exercise ball«Exercise ball» t.eq.t|medicine ball«Medicine ball» t.eq.t|foam roll«Foam roller» t.eq.t|other«Other» t.media|1«Show exercise pictures»
+
+## t.sheet|circle
+TEXT: My circle Buddies, groups and your trainer S Sam Partner · not shared with you Only workouts you were given access to. Watch and import data is never shown here.
+CTL: sheet.close«Close»
+
+## t.sheet|quick
+TEXT: Quick workout Fit today into the time you have Tap how long you have. Training keeps the first exercises that fit, at most 3 sets each, and leaves the rest out for today only. Undo brings them back. 10 min 20 min 30 min 45 min 16 sets still to do today.
+CTL: sheet.close«Close» t.quick|10«10 min» t.quick|20«20 min» t.quick|30«30 min» t.quick|45«45 min»
+
+## t.sheet|voice
+TEXT: Voice logging Say a set, it is logged Voice logging is part of the AI features and AI is off. Turn on AI in Settings to use it. Typing a set always works from the workout.
+CTL: sheet.close«Close»
+
+## t.sheet|photos
+TEXT: Progress photos See the change side by side Progress photos Locked on this device before they are saved. Never shared with anyone. The photo vault is not available here yet.
+CTL: sheet.close«Close» t.photosOn|1«Progress photos»
+
+## t.sheet|csv
+TEXT: Import and export Your data, in a file you can open anywhere Export Check-ins Weight, sleep, steps, energy · a spreadsheet file Workouts Every set of every lift · a spreadsheet file Cardio Machine, minutes, distance · a spreadsheet file Import Choose a file Your own export, Strong or Hevy. Sets are added; nothing is overwritten.
+CTL: sheet.close«Close» t.csv.x|daily«Check-ins Weight, sleep, ste» t.csv.x|lift«Workouts Every set of every » t.csv.x|cardio«Cardio Machine, minutes, dis» input#csv-f
+
+## t.sheet|connect
+TEXT: Connect a watch or app Workouts and body data from your devices Strava Runs, rides and walks · Direct sign-in · Off Garmin Workouts, steps, sleep, heart rate · Through the wearables aggregator · Off Imports stay private to you. They are never shown to a buddy, a group or a trainer. A connection is off until the service keys are added.
+CTL: sheet.close«Close» t.provider|strava|1«Import from Strava» t.provider|garmin|1«Import from Garmin»
+
+## widget t.sheet|checkin
+TEXT: Check in Alex · morning check-in Today · Mon 21 Dec Morning Night Weight kg Filled in from yesterday. Change it only if it moved. Sleep Hours asleep 7.5 h Energy 0 is empty, 10 is great 7 / 10 Soreness 0 is fine, 10 is very sore or painful 2 / 10 Add waist (weekly) Readiness with these numbers: Ready · 100 Save check-in
+CTL: sheet.close«Close» t.ck.day|1«Previous day» t.ck.day|-1«Next day» t.ck.seg|Morning«Morning» t.ck.seg|Night«Night» input#ck-w t.ck.step|sleep|-1«Less sleep» t.ck.step|sleep|1«More sleep» t.ck.step|energy|-1«Less energy» t.ck.step|energy|1«More energy» t.ck.step|knee|-1«Less soreness» t.ck.step|knee|1«More soreness» t.ck.waist«Add waist (weekly)» t.ck.save«Save check-in»
+
+## widget t.sheet|workout
+TEXT: Push day Tap an exercise to go to it This exercise Bench press 4 sets of 6 to 8 reps · rest 2:00 Next time Keep 62.5 kg and aim for 7 reps on every set. Unit Remembered for this exercise kg lb Superset with Overhead press Alternate sets, rest after each pair Swap for Decline Smith Press Leverage Chest Press Smith Machine Bench Press Plates Remove for today Swap exercise Push day 5 exercises · about 55 min Bench press 4 × 6–8 · 62.5 kg 0 of 4 Overhead press 3 × 8–10 · 37.5 kg 0 of 3 Incline dumbbell press 3 × 10–12 · 25 kg 0 of 3 Cable fly 3 × 12–15 · 17.5 kg 0 of 3 Triceps pushdown 3 × 10–12 · 27.5 kg 0 of 3 Add an exercise Swap or rest
+CTL: sheet.close«Close» t.unit|kg«kg» t.unit|lb«lb» t.superset|0«Superset with Overhead press» t.pick.go|Decline_Smith_Press«Decline Smith Press» t.pick.go|Leverage_Chest_Press«Leverage Chest Press» t.pick.go|Smith_Machine_Bench_Press«Smith Machine Bench Press» t.sheet|plates«Plates» t.remove«Remove for today» t.sheet|pick«Swap exercise» t.jump|0«Bench press 4 × 6–8 · 62.5 k» t.jump|1«Overhead press 3 × 8–10 · 37» t.jump|2«Incline dumbbell press 3 × 1» t.jump|3«Cable fly 3 × 12–15 · 17.5 k» t.jump|4«Triceps pushdown 3 × 10–12 ·» t.sheet|add«Add an exercise» t.sheet|swap«Swap or rest»
+
+## widget t.sheet|cardio
+TEXT: Cardio Monday · 0 sessions so far Treadmill Outdoor walk Outdoor run Cycle Rowing Stairmaster Minutes Speed km/h Incline % Speed or incline changed Watch details About 171 kcal and 2,904 steps for this session Save cardio
+CTL: sheet.close«Close» t.cd.m|Treadmill«Treadmill» t.cd.m|Outdoor walk«Outdoor walk» t.cd.m|Outdoor run«Outdoor run» t.cd.m|Cycle«Cycle» t.cd.m|Rowing«Rowing» t.cd.m|Stairmaster«Stairmaster» input#cd-mi input#cd-sp input#cd-in t.cd.split«Speed or incline changed» t.cd.watch«Watch details» t.cd.save«Save cardio»
+
+## widget t.sheet|warm
+TEXT: Warm-up 0 of 3 done 5 minutes easy on the bike Arm circles and band pull-aparts Two easy sets of the first lift Folds away on the widget once you start your first set. Done
+CTL: sheet.close«Close» t.warm|0«5 minutes easy on the bike» t.warm|1«Arm circles and band pull-ap» t.warm|2«Two easy sets of the first l» t.close«Done»
+
+## setopt
+TEXT: Bench press · set 1 Type and effort for this set Type of set Warm-up Working Drop set To failure Warm-up sets stay out of your volume, records and next-time weights. How hard it felt (RPE) 6 7 7.5 8 8.5 9 9.5 10 None 10 is nothing left, 8 is two reps left. Done
+CTL: sheet.close«Close» t.settype|warmup«Warm-up» t.settype|working«Working» t.settype|drop«Drop set» t.settype|failure«To failure» t.rpe|6«6» t.rpe|7«7» t.rpe|7.5«7.5» t.rpe|8«8» t.rpe|8.5«8.5» t.rpe|9«9» t.rpe|9.5«9.5» t.rpe|10«10» t.rpe|0«None» t.close«Done»
+
+ERRS []
+
+
