@@ -44,6 +44,7 @@ export function makeActs(ctx) {
     // filters and selection
     'td.filter': (a) => { const [s, spec] = [a.slice(0, a.indexOf('|')), a.slice(a.indexOf('|') + 1)]; ctx.closeMenu(); if (!spec) delete UI.filter[s]; else { const [k, v] = [spec.slice(0, spec.indexOf(':')), spec.slice(spec.indexOf(':') + 1)];
       UI.filter[s] = k === 'list' ? { list: v } : k === 'tag' ? { tag: v } : { saved: v, name: (engine.smartLists().concat(engine.settings().filters || []).find((x) => x.id === v) || {}).name }; } return refresh(); },
+    'td.waiting': (s) => { UI.filter[s] = { q: { blocked: true }, name: 'Waiting on a task' }; return refresh(); },
     'td.filter.clear': (s) => { delete UI.filter[s]; return refresh(); },
     'td.select': (size) => { ctx.closeMenu(); if (size === 'T') { UI.tsel = []; return refresh(); } return ctx.show('select', { sel: [] }); },
     'td.selectrow': (id) => { ctx.closeMenu(); if (document.querySelector('.widget[data-type="todo"][data-size="T"]')) { UI.tsel = [id]; return refresh(); } return ctx.show('select', { sel: [id] }); },
@@ -71,7 +72,7 @@ export function makeActs(ctx) {
     'td.focus.pause': async () => { await engine.focusPause(); return refresh(); },
     'td.focus.end': () => run(engine.focusEnd({ finished: false })),
     // the morning card
-    'td.digest': async (c) => { if (c === 'pick') return ctx.show('date', { ids: V().digest.overdue, cur: undefined, time: '', bulk: true });
+    'td.digest': async (c) => { ctx.closeMenu(); if (c === 'pick') return ctx.show('date', { ids: V().digest.overdue, cur: undefined, time: '', bulk: true });
       if (c === 'skip') { await engine.skipDigest(); return refresh(); } return run(engine.acceptDigest(c)); },
     // Up next
     'un.do': async (k) => { const r = await upnext.act(k); if (!r) return; await refresh(); if (r.ok) say(r.msg, r.undo); else toastErr(r.message); },

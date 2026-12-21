@@ -156,18 +156,53 @@
   ]
  },
  {
-  "name": "L: morning check, spread the overdue tasks over the week",
-  "taps": 1,
+  "name": "L: morning check, spread the overdue tasks over the week (More, Spread)",
+  "taps": 2,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"todo\"] [data-act=\"td.digest|spread\"]"
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.menu|digest|L\"]"
+   },
+   {
+    "click": ".menu [data-act=\"td.digest|spread\"]"
    },
    {
     "expect": "across the week"
    },
    {
     "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: morning check, not now (More, Not now)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.menu|digest|L\"]"
+   },
+   {
+    "click": ".menu [data-act=\"td.digest|skip\"]"
+   },
+   {
+    "expect": ".addf"
+   }
+  ]
+ },
+ {
+  "name": "L: reach a task that waits on another (1 tap: waiting list, 2: open it)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.waiting|L\"]"
+   },
+   {
+    "click": ".widget[data-type=\"todo\"] .wl .tb"
+   },
+   {
+    "expect": "Waiting on"
    }
   ]
  },

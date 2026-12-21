@@ -92,7 +92,7 @@ test('automations: modes, daily cap of three, bill and trip tasks, ids stay stab
 });
 test('share: roles limit what a person can do; invite preview says what the other person sees', () => {
   assert.equal(SH.can('viewer', 'edit'), false); assert.equal(SH.can('editor', 'edit'), true); assert.equal(SH.can('owner', 'invite'), true); assert.equal(SH.can('editor', 'invite'), false);
-  assert.match(SH.invitePreview('viewer', 'Home'), /cannot change anything/); assert.match(SH.invitePreview('editor', 'Home'), /"Home"/); assert.equal(SH.invitePreview('owner', 'x'), null);
+  assert.match(SH.invitePreview('viewer', 'Home'), /only look at/); assert.match(SH.invitePreview('editor', 'Home'), /"Home"/); assert.equal(SH.invitePreview('owner', 'x'), null);
 });
 test('focus: 25 minutes, pause keeps time, finished only after the time', () => {
   const s = F.start('t1', 0); assert.equal(F.finished(s, 24 * 60000), false); assert.equal(F.finished(s, 25 * 60000), true);

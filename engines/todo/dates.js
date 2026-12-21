@@ -27,3 +27,17 @@ export function time12(t) { if (!t) return ''; const p = String(t).split(':'), h
 
 // an instant as an ISO-8601 UTC string, built from the parts (not toISOString: local dates come from the Time engine)
 export function isoOf(ms) { const d = new Date(ms), p = (n, w = 2) => String(n).padStart(w, '0'); return `${p(d.getUTCFullYear(), 4)}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}T${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}.${p(d.getUTCMilliseconds(), 3)}Z`; }
+
+// Friendly words for toasts, never a raw date key: "6 pm", "6:30 pm"
+export function timeShort(t) { if (!t) return ''; const p = String(t).split(':'), h = +p[0], mi = +p[1] || 0; if (!(h >= 0 && h < 24)) return ''; return ((h + 11) % 12 + 1) + (mi ? ':' + pad(mi) : '') + ' ' + (h < 12 ? 'am' : 'pm'); }
+// "Today", "Tomorrow", "Yesterday", else "Fri 20 Dec" (the year only when it is not this year); then the time: "Tomorrow 6 pm"
+export function whenWords(date, today, time, lower = false) {
+  let w = '';
+  if (date) {
+    const diff = daysBetween(today, date), { y, m, d } = parseKey(date), ty = parseKey(today).y;
+    w = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff === -1 ? 'Yesterday' : DAYN[weekday(date)].slice(0, 3) + ' ' + d + ' ' + MON3[m - 1] + (y !== ty ? ' ' + y : '');
+    if (lower && diff >= -1 && diff <= 1) w = w.toLowerCase();
+  }
+  const tm = timeShort(time);
+  return [w, tm].filter(Boolean).join(' ');
+}

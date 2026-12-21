@@ -52,7 +52,7 @@ export function filterChip(V, size) {
   const f = fOf(V, size); if (!f) return ''; const lab = f.list ? V.engine.listName(f.list) : f.tag ? '@' + f.tag : f.name;
   return `<div class="fchip"><span class="wsub">Showing</span><button type="button" class="chip" data-act="td.filter.clear|${size}" aria-label="Showing ${esc(lab)} only. Show all tasks">${esc(lab)}${ic('x')}</button></div>`;
 }
-const viewList = (V, v, f) => (f && f.saved ? R(V, V.engine.runFilter(V.engine.filterOf(f))) : R(V, V.engine.view(v, eng(f))));
+const viewList = (V, v, f) => (f && (f.q || f.saved) ? R(V, V.engine.runFilter(f.q || V.engine.filterOf(f))) : R(V, V.engine.view(v, eng(f))));
 function listRows(V, size, n) {
   const v = V.ui.view[size] || V.settings.view || 'today', f = fOf(V, size), L = viewList(V, v, f);
   if (!L.length) return empty('circle-check', v === 'today' ? 'All done for today' : v === 'done' ? 'Nothing done yet' : 'Nothing here');
@@ -64,21 +64,25 @@ const todayRows = (V) => R(V, V.engine.todayOpen());
 const S = (V) => { const L = todayRows(V), late = L.filter((t) => t.due < 0).length;
   return `<p class="wbig">${L.length}<small>left today</small></p>${L[0] ? trow(V, L[0], { short: true }) : empty('circle-check', 'All done')}${late ? `<p class="wsub xr" style="color:var(--color-danger)">${late} overdue</p>` : ''}`; };
 const M = (V) => { const L = todayRows(V); if (!L.length) { const nx = R(V, V.engine.view('upcoming'))[0]; return empty('circle-check', 'All done for today. Next: ' + (nx ? nx.n : 'nothing planned')); } return focusHTML(V) + xr(L, V.focus ? 1 : 2, (t) => trow(V, t, {})); };
-const L_ = (V) => { const fh = focusHTML(V); return fh + digestCard(V) + addField(V, 'L') + tabsHTML(V, 'L') + listRows(V, 'L', (fh ? 1 : 2) - (V.digest ? 1 : 0) - (fh && V.digest ? 0 : 0))
-  + `<div class="wfoot2"><button type="button" class="btn btn--plain btn--s" data-act="td.view|L|done">${doneToday(V)} done today</button><span class="wsub" style="text-align:end">${openAll(V)} open in all</span></div>`; };
+// "13 open in all", or, when a task waits on another, "13 open · 1 waiting": one tap lists the waiting tasks (a second opens the task to unlink it)
+const footRight = (V) => { const w = V.rows.filter((t) => !t.done && V.blockedBy(t)).length;
+  return w ? `<button type="button" class="btn btn--plain btn--s" style="margin-inline:auto -10px" data-act="td.waiting|L">${openAll(V)} open · ${w} waiting</button>` : `<span class="wsub" style="text-align:end">${openAll(V)} open in all</span>`; };
+const L_ = (V) => { const fh = focusHTML(V); return fh + digestCard(V) + addField(V, 'L') + tabsHTML(V, 'L') + listRows(V, 'L', fh ? 1 : 2)
+  + `<div class="wfoot2"><button type="button" class="btn btn--plain btn--s" data-act="td.view|L|done">${doneToday(V)} done today</button>${footRight(V)}</div>`; };
 const W = (V) => { const up = R(V, V.engine.upcoming(eng(fOf(V, 'W')), 7)); let last = null, h = '';
   for (const t of up) { if (t.due !== last) { h += `<p class="glab xr">${esc(dLabel(V.today, t.due))}</p>`; last = t.due; } h += trow(V, t, { view: 'upcoming', more: true }).replace('class="wl', 'class="wl xr'); }
-  return `<div class="wcols"><div class="wcol">${focusHTML(V)}${digestCard(V)}${addField(V, 'W')}${tabsHTML(V, 'W')}${listRows(V, 'W', V.digest ? 1 : 2)}</div><div class="wcol"><p class="glab" style="padding-top:12px">Next 7 days <span class="c">${up.length}</span></p>${h || empty('circle-check', 'Nothing planned')}</div></div>`; };
+  return `<div class="wcols"><div class="wcol">${focusHTML(V)}${digestCard(V)}${addField(V, 'W')}${tabsHTML(V, 'W')}${listRows(V, 'W', 2)}</div><div class="wcol"><p class="glab" style="padding-top:12px">Next 7 days <span class="c">${up.length}</span></p>${h || empty('circle-check', 'Nothing planned')}</div></div>`; };
 const T = (V) => { const f = fOf(V, 'T'), sel = V.ui.tsel; let h = '';
   for (const g of V.engine.grouped(eng(f))) h += `<p class="glab${g.id === 'overdue' ? ' late' : ''}">${esc(g.label)} <span class="c">${g.tasks.length}</span></p>` + R(V, g.tasks).map((t) => trow(V, t, { view: g.id === 'today' ? 'today' : 'all', more: true, sel })).join('');
   const done = R(V, V.engine.view('done', eng(f)));
   h += `<button type="button" class="btn btn--plain btn--s" style="justify-self:start;margin-inline-start:-10px;flex:none" data-act="td.tdone" aria-expanded="${V.ui.tdone}">${ic(V.ui.tdone ? 'chevron-down' : 'chevron-right')}${V.ui.tdone ? 'Hide ' : 'Show '}${done.length} done</button>${V.ui.tdone ? done.map((t) => trow(V, t, { view: 'all', more: true, sel })).join('') : ''}`;
   const bar = sel ? `<div class="selbar" role="group" aria-label="Selected tasks"><div class="r1"><b>${sel.length} selected</b><button type="button" class="btn btn--plain btn--s" data-act="td.tsel.all">Select all</button><button type="button" class="btn btn--plain btn--s" data-act="td.tsel.cancel">Cancel</button></div><div class="r2"><button type="button" class="btn btn--secondary btn--s" data-act="td.bulk.done|T"${sel.length ? '' : ' disabled'}>${ic('check')}Complete</button><button type="button" class="btn btn--secondary btn--s" data-act="td.menu|bulkmove|T"${sel.length ? '' : ' disabled'}>${ic('calendar-days')}Move</button><button type="button" class="btn btn--secondary btn--s" data-act="td.bulk.del|T"${sel.length ? '' : ' disabled'}>${ic('trash-2')}Delete</button></div></div>` : '';
   return (sel ? '' : focusHTML(V) + digestCard(V) + addField(V, 'T')) + (h || empty('circle-check', 'Nothing to do')) + bar; };
-// the morning card: "3 are overdue. Move them to today?" (one tap)
+// the morning card, ONE line at every width: "1 overdue · To today · More". More = Spread, Pick day, Not now.
 export function digestCard(V) {
   const d = V.digest; if (!d) return '';
-  return `<div class="notice dcard" role="group" aria-label="Morning check">${ic('sunrise')}<div class="notice-text"><p class="notice-title">${esc(d.text)}</p>${d.overdue.length ? `<div class="chips"><button type="button" class="btn btn--primary btn--s" data-act="td.digest|today">To today</button><button type="button" class="btn btn--secondary btn--s" data-act="td.digest|spread">Spread</button><button type="button" class="btn btn--secondary btn--s" data-act="td.digest|pick">Pick day</button><button type="button" class="icon-btn" data-act="td.digest|skip" aria-label="Not now">${ic('x')}</button></div>` : ''}</div></div>`;
+  const n = d.overdue.length, short = n ? `${n} overdue` : `${d.total} today`;
+  return `<div class="notice dcard xc" role="group" aria-label="Morning check: ${esc(d.text)}"><p class="notice-title" title="${esc(d.text)}">${esc(short)}</p>${n ? `<button type="button" class="btn btn--primary btn--s" data-act="td.digest|today">To today</button><button type="button" class="icon-btn" data-act="td.menu|digest|L" aria-haspopup="menu" aria-label="More ways to move ${n === 1 ? 'it' : 'them'}">${ic('ellipsis')}</button>` : ''}${n ? '' : `<button type="button" class="icon-btn" data-act="td.digest|skip" aria-label="Not now">${ic('x')}</button>`}</div>`;
 }
 export const TD = { S, M, L: L_, W, T };
 export const todayCount = (V) => todayRows(V).length;

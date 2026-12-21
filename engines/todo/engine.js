@@ -1,7 +1,7 @@
 // The To-Do engine on the store and the bus. ONE RECORD PER TASK (`tasks`, personal or household): a change writes only the fields that changed on that one record, never an array,
 // so two phones and a laptop can edit at once without losing a task. Deleting is soft (30 days in the bin). Every change returns {msg, undo}.
 // Pure rules are in the sibling files; this file reads, writes and announces. Dates are keys from `today()`; the clock is `nowMin()` (minutes since midnight).
-import { addDays, isoOf } from './dates.js';
+import { addDays, isoOf, whenWords } from './dates.js';
 import { RULES, DEFAULTS } from './config.js';
 import { normalize, newTask, completion, reopening, newTaskId } from './model.js';
 import { parse as parseText } from './parse.js';
@@ -133,7 +133,7 @@ export function createTodo(d) {
   };
 
   // ---- writes ----
-  const msgDate = (t) => (t.due ? ' · ' + (t.due === today() ? 'today' : t.due) + (t.dueTime ? ' ' + t.dueTime : '') : '');
+  const msgDate = (t) => (t.due ? ' · ' + whenWords(t.due, today(), t.dueTime) : '');
   Object.assign(api, {
     // a typed or spoken line: parse, then add. `o.parsed` lets the caller (the preview) pass what the person saw.
     add: (text, o = {}) => change(async () => {
@@ -152,7 +152,7 @@ export function createTodo(d) {
         if (r.spawn) await add(r.spawn, { id: r.spawnId, owner: t.owner }); emit('task.done', { ref: t.id }); await auto.afterTick(t); return 'Done: ' + t.title; }
       const r = reopening(t, live()); await put(t, r.patch); if (r.remove) await del(byId(r.remove)); emit('task.reopened', { ref: t.id }); await auto.afterUntick(t); return 'Not done: ' + t.title;
     }),
-    move: (id, due, time) => change(async () => { const t = byId(id); if (!t) return false; await put(t, { due: due || null, ...(time !== undefined ? { dueTime: time || null } : {}) }); await auto.afterMove(t); return 'Moved to ' + (due ? (due === today() ? 'today' : due === addDays(today(), 1) ? 'tomorrow' : due) : 'someday') + ': ' + t.title; }),
+    move: (id, due, time) => change(async () => { const t = byId(id); if (!t) return false; await put(t, { due: due || null, ...(time !== undefined ? { dueTime: time || null } : {}) }); await auto.afterMove(t); return 'Moved to ' + (due ? whenWords(due, today(), time, true) : 'someday') + ': ' + t.title; }),
     // give to someone: the task moves into the household space (both can see and change it) with them as the assignee; taking it back clears the assignee
     give: (id, to) => change(async () => {
       let t = byId(id); if (!t) return false; const who = to === undefined ? partnerId() : to; if (!who && to !== null) return false; const name = (people().find((p) => p.id === who) || {}).name || 'them';

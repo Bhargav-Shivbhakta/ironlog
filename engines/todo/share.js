@@ -8,8 +8,7 @@ export const kindOf = (members) => (members <= LIMITS.buddy ? 'buddy' : 'group')
 export function invitePreview(role, listName) {
   if (!ROLES[role] || role === 'owner') return null;
   const what = '"' + String(listName || 'this list').slice(0, 60) + '"';
-  return role === 'editor' ? `They will see ${what} and everything in it. They can add, change, tick and delete tasks and give tasks to anyone in the list. They will not see your other lists, your weight, your money or anything else in the app. You can see who changed what, and undo it for 30 days.`
-    : `They will see ${what} and everything in it. They cannot change anything. They will not see your other lists or anything else in the app.`;
+  return role === 'editor' ? `They can add, tick and change tasks in ${what}.` : `They can only look at ${what}.`;
 }
 export const canInvite = (members, role) => can(role, 'invite') && members < LIMITS.group;
 export const assignable = (members, role) => (can(role, 'assign') ? members : []);
