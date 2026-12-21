@@ -4,9 +4,11 @@
 // (createTodo({store, bus, today, nowMin, me, people, partnerId, ports, kv, tz})), the other apps' Up next sources and `call` = the server adapters (README "Server contract").
 // The Today view (widget.js, views, model) is the only code loaded up front. The outside services, the pretend dev engine, the sheets, menus and controls load when first needed.
 import { installTodo } from './widget.js';
+import { setHour24 } from '../../engines/todo/dates.js';
 export { PAGE_ROUTES } from './pages.js';
 
-export async function registerTodo({ registry, bus, today, nowMin, kv = null, engine = null, store = null, sources = null, call = null, onOpen = () => {}, router = null, blocks = null, device = {}, dev = {}, look, here = null }) {
+export async function registerTodo({ registry, bus, today, nowMin, kv = null, engine = null, store = null, sources = null, call = null, onOpen = () => {}, router = null, blocks = null, device = {}, dev = {}, look, here = null, hour24 = () => true }) {
+  setHour24(hour24);   // the 12/24-hour setting (the Clock's): one time format in rows, chips, sheets, settings and toasts
   const [{ createServices }, { taskSource, scheduleSource, calendarSource }, { createUpNext }, devMod] = await Promise.all([import('./services.js'), import('../../engines/todo/sources.js'), import('../../engines/todo/upnext.js'), engine ? null : import('./dev.js')]);
   const d = engine ? null : await devMod.createDevTodo({ bus, today, nowMin, kv, ...dev });
   const eng = engine || d.engine, st = store || (d && d.store), callFn = call || (d && d.call) || null;

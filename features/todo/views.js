@@ -2,6 +2,9 @@
 // Order and grouping come from the engine (golden-tested against the live app); this file only draws.
 import { ic, esc, av, xr, empty } from './html.js';
 import { dLabel, dShort, VIEWN, fmt } from './model.js';
+import { timeShort } from '../../engines/todo/dates.js';
+// the parser's chip says "6:00 PM"; show it in the person's own time format
+const chipText = (s) => String(s).replace(/\b(\d{1,2}):(\d{2}) ([AP])M\b/g, (_, h, m, ap) => timeShort(String((+h % 12) + (ap === 'P' ? 12 : 0)).padStart(2, '0') + ':' + m));
 
 const R = (V, list) => list.map((t) => V.row.get(t.id)).filter(Boolean);
 const fOf = (V, size) => V.ui.filter[size] || null;
@@ -14,8 +17,8 @@ function subline(V, t, view, first, short) {
   if (first) p.push('<span class="first">Do this first</span>');
   if (V.focus && V.focus.taskId === t.id) p.push(`<span class="due">${ic('timer')}Focus <span data-focus-left>${focusLeft(V)}</span></span>`);
   if (t.due != null && t.due < 0) p.push(`<span class="late">${esc(dLabel(today, t.due))}</span>`);
-  else if (t.due === 0 && t.time) p.push(`<span class="due">By ${esc(t.time)}</span>`);
-  else if (view !== 'today' && t.due !== 0) p.push(esc(dLabel(today, t.due)) + (t.time ? ' ' + esc(t.time) : ''));
+  else if (t.due === 0 && t.time) p.push(`<span class="due">By ${esc(timeShort(t.time))}</span>`);
+  else if (view !== 'today' && t.due !== 0) p.push(esc(dLabel(today, t.due)) + (t.time ? ' ' + esc(timeShort(t.time)) : ''));
   const b = V.blockedBy(t);
   if (b) p.push(`<span class="pi">${ic('lock')}Waiting on ${esc(b.n)}</span>`);
   else if (t.who === 'to') p.push(`<span class="pi">${av((t.whoName || '?')[0])}Given to ${esc(t.whoName)}</span>`);
@@ -29,6 +32,7 @@ export function trow(V, t, o = {}) {
   const lead = o.sel ? `<button type="button" class="sbox" data-act="td.${o.selAct || 'tsel'}|${t.id}" aria-pressed="${o.sel.includes(t.id)}" aria-label="Select ${esc(t.n)}"><span>${ic('check')}</span></button>`
     : `<button type="button" class="tick${b && !t.done ? ' blocked' : ''}" data-act="td.tick|${t.id}" aria-pressed="${t.done}" aria-label="${t.done ? 'Mark not done: ' : b ? 'Waiting, explain: ' : 'Done: '}${esc(t.n)}"><span>${ic('check')}</span></button>`;
   return `<div class="wl${t.done ? ' done' : ''}" data-tid="${esc(t.id)}">${lead}<button type="button" class="tb t" data-act="td.${o.sel ? (o.selAct || 'tsel') : o.open || 'task'}|${t.id}"><span class="tl"><span class="tt">${esc(t.n)}</span>${t.pri >= 3 && !t.done ? ic('flag') : ''}${t.snoozed ? ic('bell-off') : ''}</span>${sub ? `<small>${sub}</small>` : ''}</button>`
+    + (o.drag && !o.sel && !t.done ? `<button type="button" class="icon-btn dhandle" aria-label="Drag to reorder ${esc(t.n)}" title="Drag to reorder">${ic('grip-vertical')}</button>` : '')
     + (o.more && !o.sel ? `<button type="button" class="icon-btn more" data-act="td.rowmenu|${t.id}" aria-label="More for ${esc(t.n)}">${ic('ellipsis')}</button>` : '') + '</div>';
 }
 export function focusHTML(V) {
@@ -36,7 +40,7 @@ export function focusHTML(V) {
   return `<div class="focus" role="group" aria-label="Focus">${ic('timer')}<span class="ft"><b data-focus-left>${focusLeft(V)}</b><span>${f.paused ? 'Paused · ' : 'Focus · '}${esc(t.n)}</span></span><button type="button" class="icon-btn" data-act="td.focus.pause" aria-label="${f.paused ? 'Resume focus' : 'Pause focus'}">${ic(f.paused ? 'play' : 'pause')}</button><button type="button" class="icon-btn" data-act="td.focus.end" aria-label="End focus">${ic('x')}</button></div>`;
 }
 export function parseChips(V, p) {
-  if (!p) return ''; const chips = (p.chips || []).map((x) => `<span class="pchip">${ic(x.icon || 'tag')}${esc(x.label)}</span>`);
+  if (!p) return ''; const chips = (p.chips || []).map((x) => `<span class="pchip">${ic(x.icon || 'tag')}${esc(chipText(x.label))}</span>`);
   return (chips.length ? chips.join('') : `<span class="pchip">${ic('calendar-days')}Someday</span>`) + '<span class="hint">Return to add</span>';
 }
 export function addField(V, size) {
@@ -57,7 +61,7 @@ function listRows(V, size, n) {
   const v = V.ui.view[size] || V.settings.view || 'today', f = fOf(V, size), L = viewList(V, v, f);
   if (!L.length) return empty('circle-check', v === 'today' ? 'All done for today' : v === 'done' ? 'Nothing done yet' : 'Nothing here');
   const firstId = v === 'today' && !f && L[0] && !L[0].done ? L[0].id : null;
-  return xr(L, n, (t) => trow(V, t, { view: v, more: true, first: t.id === firstId }));
+  return xr(L, n, (t) => trow(V, t, { view: v, more: true, first: t.id === firstId, drag: v !== 'done' }));
 }
 const openAll = (V) => V.rows.filter((t) => !t.done).length, doneToday = (V) => R(V, V.engine.doneToday()).length;
 const todayRows = (V) => R(V, V.engine.todayOpen());
@@ -77,10 +81,10 @@ const W = (V) => { const up = R(V, V.engine.upcoming(eng(fOf(V, 'W')), 7)); let 
   for (const t of up) { if (t.due !== last) { h += `<p class="glab xr">${esc(dLabel(V.today, t.due))}</p>`; last = t.due; } h += trow(V, t, { view: 'upcoming', more: true }).replace('class="wl', 'class="wl xr'); }
   return `<div class="wcols"><div class="wcol">${focusHTML(V)}${digestCard(V)}${addField(V, 'W')}${tabsHTML(V, 'W')}${listRows(V, 'W', 2)}</div><div class="wcol"><p class="glab" style="padding-top:12px">Next 7 days <span class="c">${up.length}</span></p>${h || empty('circle-check', 'Nothing planned')}</div></div>`; };
 const T = (V) => { const f = fOf(V, 'T'), sel = V.ui.tsel; let h = '';
-  for (const g of V.engine.grouped(eng(f))) h += `<p class="glab${g.id === 'overdue' ? ' late' : ''}">${esc(g.label)} <span class="c">${g.tasks.length}</span></p>` + R(V, g.tasks).map((t) => trow(V, t, { view: g.id === 'today' ? 'today' : 'all', more: true, sel })).join('');
+  for (const g of V.engine.grouped(eng(f))) h += `<p class="glab${g.id === 'overdue' ? ' late' : ''}">${esc(g.label)} <span class="c">${g.tasks.length}</span></p>` + R(V, g.tasks).map((t) => trow(V, t, { view: g.id === 'today' ? 'today' : 'all', more: true, sel, drag: !sel })).join('');
   const done = R(V, V.engine.view('done', eng(f)));
   h += `<button type="button" class="btn btn--plain btn--s" style="justify-self:start;margin-inline-start:-10px;flex:none" data-act="td.tdone" aria-expanded="${V.ui.tdone}">${ic(V.ui.tdone ? 'chevron-down' : 'chevron-right')}${V.ui.tdone ? 'Hide ' : 'Show '}${done.length} done</button>${V.ui.tdone ? done.map((t) => trow(V, t, { view: 'all', more: true, sel })).join('') : ''}`;
-  const bar = sel ? `<div class="selbar" role="group" aria-label="Selected tasks"><div class="r1"><b>${sel.length} selected</b><button type="button" class="btn btn--plain btn--s" data-act="td.tsel.all">Select all</button><button type="button" class="btn btn--plain btn--s" data-act="td.tsel.cancel">Cancel</button></div><div class="r2"><button type="button" class="btn btn--secondary btn--s" data-act="td.bulk.done|T"${sel.length ? '' : ' disabled'}>${ic('check')}Complete</button><button type="button" class="btn btn--secondary btn--s" data-act="td.menu|bulkmove|T"${sel.length ? '' : ' disabled'}>${ic('calendar-days')}Move</button><button type="button" class="btn btn--secondary btn--s" data-act="td.bulk.del|T"${sel.length ? '' : ' disabled'}>${ic('trash-2')}Delete</button></div></div>` : '';
+  const bar = sel ? `<div class="selbar" role="group" aria-label="Selected tasks"><div class="r1"><b>${sel.length} selected</b><button type="button" class="btn btn--plain btn--s" data-act="td.tsel.all">Select all</button><button type="button" class="btn btn--plain btn--s" data-act="td.tsel.cancel">Cancel</button></div><div class="r2"><button type="button" class="btn btn--secondary btn--s" data-act="td.bulk.done|T"${sel.length ? '' : ' disabled'}>${ic('check')}Complete</button><button type="button" class="btn btn--secondary btn--s" data-act="td.bulk.move|T|1"${sel.length ? '' : ' disabled'}>${ic('sunrise')}Tomorrow</button><button type="button" class="btn btn--secondary btn--s" data-act="td.menu|bulkmove|T"${sel.length ? '' : ' disabled'}>${ic('calendar-days')}Move</button><button type="button" class="btn btn--secondary btn--s" data-act="td.bulk.del|T"${sel.length ? '' : ' disabled'}>${ic('trash-2')}Delete</button></div></div>` : '';
   return (sel ? '' : focusHTML(V) + digestCard(V) + addField(V, 'T')) + (h || empty('circle-check', 'Nothing to do')) + bar; };
 // the morning card, ONE line at every width: "1 overdue · To today · More". More = Spread, Pick day, Not now.
 export function digestCard(V) {

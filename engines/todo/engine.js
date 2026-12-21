@@ -116,12 +116,15 @@ export function createTodo(d) {
   const q = (fn) => (...a) => fn(live(), today(), ...a);
 
   // ---- reads ----
+  // TODO-052: a hand-made order. Tasks the person has dragged carry `hand` (1, 2, 3 ...); in a list they come first, in that order, then the rest in the usual order. Done tasks stay below.
+  const byHand = (L) => { if (!L.some((t) => t.hand > 0 && !t.done)) return L; const open = L.filter((t) => !t.done), h = open.filter((t) => t.hand > 0).sort((a, b) => a.hand - b.hand);
+    return h.concat(open.filter((t) => !(t.hand > 0)), L.filter((t) => t.done)); };
   const filterOf = (f) => (f && f.saved ? (S.settings.filters.find((x) => x.id === f.saved) || {}).q : null);
   const api = {
     load, loadOlder, settleStreak, full: () => S.full, olderThan: () => S.from, watch, state: mine, ctx, settings: () => mine().settings, byId, tasks: () => live().slice(), lists: () => S.lists.slice(), templates: () => S.templates.slice(), partnerTasks: () => S.partner.slice(),
     parse: (text, o = {}) => parseText(text, { ...ctx(), ...o }),
-    view: (name, f) => V.viewTasks(live(), name || S.settings.view, today(), f), todayOpen: (f) => V.todayOpen(live(), today(), f), doneToday: (f) => V.doneToday(live(), today(), f),
-    grouped: (f) => V.grouped(live(), today(), f), upcoming: (f, n) => V.upcomingDays(live(), today(), f, n), counts: () => V.counts(live(), today()),
+    view: (name, f) => byHand(V.viewTasks(live(), name || S.settings.view, today(), f)), todayOpen: (f) => byHand(V.todayOpen(live(), today(), f)), doneToday: (f) => V.doneToday(live(), today(), f),
+    grouped: (f) => V.grouped(live(), today(), f).map((g) => ({ ...g, tasks: byHand(g.tasks) })), upcoming: (f, n) => V.upcomingDays(live(), today(), f, n), counts: () => V.counts(live(), today()),
     smartLists: () => V.BUILTIN.map((b) => ({ ...b, n: V.runFilter(live(), b.q, { today: today(), me: me() }).length })), runFilter: (q0) => V.runFilter(live(), q0, { today: today(), me: me() }), filterOf,
     eisenhower: () => V.eisenhower(live(), today()), board: (by) => V.board(live(), today(), by, S.lists), sections: (listId) => V.sections(live(), listId),
     search: (text) => V.search(live(), text, (id) => (S.lists.find((l) => l.id === id) || {}).name || ''), recents: () => mine().settings.recents.slice(),
@@ -164,12 +167,16 @@ export function createTodo(d) {
     }),
     remove: (id) => change(async () => { const t = byId(id); if (!t) return false; await del(t); for (const x of live()) if ((x.dependsOn || []).includes(id)) await put(x, { dependsOn: x.dependsOn.filter((z) => z !== id) }); return 'Deleted "' + t.title + '"'; }),
     restore: (id) => change(async () => { const t = byId(id); if (!t || !t.deleted) return false; try { await undelete(t); } catch (e) { if (e && e.code === 'not-found') { api._why = 'This task is not on this device yet. Connect and try again.'; return false; } throw e; } return 'Restored "' + t.title + '"'; }),
+    // drag to reorder, or Move up / down: ids = the rows in the order they should now appear; one write per task that changed, one Undo
+    reorder: (ids) => change(async () => { const list = ids.map(byId).filter((t) => t && !t.deleted && !t.done); if (list.length < 2) return false; let n = 0;
+      for (const [i, t] of list.entries()) if ((t.hand || 0) !== i + 1) { await put(t, { hand: i + 1 }); n++; } return n ? 'Order saved' : false; }),
+    toList: (id, listId) => change(async () => { const t = byId(id); if (!t || t.deleted) return false; if ((t.listId || null) === (listId || null)) return false; await put(t, { listId: listId || null }); return 'Moved to ' + (listId ? S.lists.find((l) => l.id === listId)?.name || 'the list' : 'no list') + ': ' + t.title; }),
     bulk: (action, ids, arg) => change(async () => {
       const list = ids.map(byId).filter((t) => t && !t.deleted); if (!list.length) return false; const n = list.length, s = n === 1 ? '' : 's';
       if (action === 'done') { for (const t of list) if (!t.done) { const r = completion(t, { who: me(), today: today(), nowIso: nowIso() }); await put(t, r.patch); if (r.spawn) await add(r.spawn, { id: r.spawnId, owner: t.owner }); await auto.afterTick(t); } return 'Completed ' + n + ' task' + s; }
       if (action === 'delete') { for (const t of list) await del(t); return 'Deleted ' + n + ' task' + s; }
       if (action === 'move') { for (const t of list) await put(t, { due: arg || null }); return 'Moved ' + n + ' task' + s + ' to ' + (arg ? whenWords(arg, today(), null, true) : 'someday'); }
-      if (action === 'list') { for (const t of list) await put(t, { listId: arg || null }); return 'Moved ' + n + ' task' + s; }
+      if (action === 'list') { for (const t of list) await put(t, { listId: arg || null }); return 'Moved ' + n + ' task' + s + ' to ' + (arg ? S.lists.find((l) => l.id === arg)?.name || 'the list' : 'no list'); }
       return false;
     }),
     // steps, links, blocks

@@ -4,7 +4,7 @@ import { ic, esc, av, btn, empty } from './html.js';
 import { trow } from './views.js';
 import { urow } from './upviews.js';
 import { dLabel, dShort, longDay, VIEWN } from './model.js';
-import { addDays, weekday, MON3 } from '../../engines/todo/dates.js';
+import { addDays, weekday, MON3, timeShort } from '../../engines/todo/dates.js';
 import { APPS, ICONS } from '../../engines/todo/upnext.js';
 import { CHOICES } from '../../engines/todo/repeat.js';
 import { PRIORITIES } from '../../engines/todo/model.js';
@@ -53,7 +53,7 @@ export function task(V, S) {
 // ---------- date ----------
 export function date(V, S) {
   const cur = S.cur, lead = (weekday(V.today) + 6) % 7;
-  let h = sg('Time', `<div class="chips">${['', '9:00', '12:00', '18:00', '20:00'].map((x) => chip(`td.dt.time|${x}`, x || 'No time', (S.time || '') === x)).join('')}</div>`, 'optional');
+  let h = sg('Time', `<div class="chips">${['', '9:00', '12:00', '18:00', '20:00'].map((x) => chip(`td.dt.time|${x}`, x ? timeShort(x) : 'No time', (S.time || '') === x)).join('')}</div>`, 'optional');
   h += sg('Day', `<div class="cal" role="group" aria-label="Pick a day">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) => `<span class="dow" aria-hidden="true">${d}</span>`).join('')}${'<span aria-hidden="true"></span>'.repeat(lead)}`
     + Array.from({ length: 21 }, (_, o) => { const k = addDays(V.today, o), n = +k.slice(8); return `<button type="button" data-act="td.dt.pick|${o}" class="${o === 0 ? 'today' : ''}" aria-pressed="${cur === o}" aria-label="${esc(dLabel(V.today, o))}, ${n} ${MON3[+k.slice(5, 7) - 1]}">${n === 1 ? `<small>${MON3[+k.slice(5, 7) - 1]}</small>` : ''}${n}</button>`; }).join('') + '</div>')
     + `<div class="chips">${chip('td.dt.pick|null', 'Someday', cur === null, 'inbox')}</div>`;
@@ -77,7 +77,7 @@ export function search(V, S) {
 export function select(V, S) {
   const L = V.rows.filter((t) => !t.done).sort((a, b) => (a.due ?? 9e3) - (b.due ?? 9e3)), sel = S.sel;
   return { t: sel.length ? sel.length + ' selected' : 'Select tasks', b: `<div class="chips">${btn('td.ss.all', sel.length === L.length ? 'None' : 'All', 'btn--plain btn--s')}</div>` + box(L.map((t) => trow(V, t, { view: 'all', sel, selAct: 'ss' })).join('')),
-    f: `${btn('td.bulk.done|sheet', 'Complete', 'btn--secondary', 'check', sel.length ? '' : ' disabled')}${btn('td.bulk.dateopen', 'Move', 'btn--secondary', 'calendar-days', sel.length ? '' : ' disabled')}${btn('td.bulk.del|sheet', 'Delete', 'btn--secondary', 'trash-2', sel.length ? '' : ' disabled')}` };
+    f: `${btn('td.bulk.done|sheet', 'Complete', 'btn--secondary', 'check', sel.length ? '' : ' disabled')}${btn('td.bulk.move|sheet|1', 'Tomorrow', 'btn--secondary', 'sunrise', sel.length ? '' : ' disabled')}${btn('td.bulk.dateopen', 'Move', 'btn--secondary', 'calendar-days', sel.length ? '' : ' disabled')}${btn('td.bulk.del|sheet', 'Delete', 'btn--secondary', 'trash-2', sel.length ? '' : ' disabled')}` };
 }
 // ---------- templates ----------
 export function templates(V) {

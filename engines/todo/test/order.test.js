@@ -1,0 +1,32 @@
+// TODO-052 (hand order, Move to list) and the one time format.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { device, TODAY } from './helpers.js';
+import { setHour24, timeShort, whenWords, timesIn } from '../dates.js';
+
+test('reorder saves a hand order, new tasks go below it, Undo restores', async () => {
+  const { todo } = await device(); const ids = [];
+  for (const t of ['Alpha', 'Bravo', 'Charlie', 'Delta']) { await todo.add(t + ' today'); ids.push(todo.tasks().filter((x) => x.title === t).pop().id); }
+  const titles = () => todo.todayOpen().map((t) => t.title), before = titles();
+  const want = [ids[3], ids[1], ids[0], ids[2]]; const r = await todo.reorder(want);
+  assert.equal(r.msg, 'Order saved'); assert.deepEqual(titles(), ['Delta', 'Bravo', 'Alpha', 'Charlie']);
+  await todo.add('Echo today'); assert.equal(titles().pop(), 'Echo');                       // a new task goes below the hand order
+  assert.deepEqual(todo.view('pending').map((t) => t.title).slice(0, 4), ['Delta', 'Bravo', 'Alpha', 'Charlie']);
+  await r.undo(); assert.deepEqual(titles().slice(0, 4), before.slice(0, 4));
+  assert.equal(await todo.reorder([ids[0]]), null);                                          // one row: nothing to do
+  assert.equal(await todo.reorder(todo.todayOpen().map((t) => t.id).slice(0, 0)), null);
+});
+
+test('Move to list, one task and several', async () => {
+  const { todo } = await device(); await todo.addList('Work'); const w = todo.lists().find((l) => l.name === 'Work').id;
+  await todo.add('One today'); await todo.add('Two today'); const [a, b] = todo.tasks().map((t) => t.id);
+  let r = await todo.toList(a, w); assert.equal(todo.byId(a).listId, w); assert.match(r.msg, /^Moved to Work: /); await r.undo(); assert.equal(todo.byId(a).listId, null);
+  assert.equal(await todo.toList(a, null), null);
+  r = await todo.bulk('list', [a, b], w); assert.equal(r.msg, 'Moved 2 tasks to Work'); assert.equal(todo.byId(b).listId, w);
+});
+
+test('one time format follows the 12/24-hour setting', () => {
+  setHour24(() => true); assert.equal(timeShort('07:30'), '7:30'); assert.equal(timeShort('18:00'), '18:00'); assert.equal(whenWords('2026-12-15', TODAY, '18:00'), 'Tomorrow 18:00');
+  assert.equal(timesIn('Quiet 22:00 to 07:00.'), 'Quiet 22:00 to 7:00.');
+  setHour24(() => false); assert.equal(timeShort('18:00'), '6 pm'); assert.equal(timeShort('07:30'), '7:30 am'); assert.equal(timesIn('At 20:00, one reminder'), 'At 8 pm, one reminder');
+});

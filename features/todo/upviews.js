@@ -3,10 +3,10 @@
 import { ic, esc, xr, empty } from './html.js';
 import { APPS, ICONS, ACTIONS, label } from '../../engines/todo/upnext.js';
 import { longDay } from './model.js';
-import { addDays } from '../../engines/todo/dates.js';
+import { addDays, timeShort, timesIn } from '../../engines/todo/dates.js';
 
-const fmt = (m) => Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2);
-const lab = (x) => { const l = label(x); return x.min != null && x.app !== 'todo' && !x.now ? fmt(x.min) : l.replace(/(\d\d):(\d\d)/g, (_, h, m) => +h + ':' + m); };
+const fmt = (m) => timeShort(('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2));
+const lab = (x) => { const l = label(x); return x.min != null && x.app !== 'todo' && !x.now ? fmt(x.min) : timesIn(l); };
 const appName = (a) => APPS[a] || a, appIcon = (a) => ICONS[a] || 'circle';
 export function urow(x, o = {}) {
   const lead = x.act ? `<button type="button" class="tick" data-app="${esc(x.app)}" data-act="un.do|${esc(x.k)}" aria-pressed="false" aria-label="${ACTIONS[x.act] || 'Done'}: ${esc(x.title)}"><span>${ic('check')}</span></button>` : `<span class="umk" data-app="${esc(x.app)}">${ic(appIcon(x.app))}</span>`;

@@ -81,11 +81,12 @@ export function installTodo(deps) {
   let press = null, fired = false;
   const rowOf = (e) => e.target.closest('.widget[data-type="todo"] [data-tid],.widget[data-type="upnext"] [data-ukey]');
   const openRow = (row) => (row.dataset.tid ? ctx.openMenu('row', row.dataset.tid, row) : ctx.openMenu('ulater', row.dataset.ukey, row));
-  document.addEventListener('pointerdown', (e) => { const row = rowOf(e); if (!row || e.target.closest('.tick,.sbox,.more') || UI.tsel) return; clearTimeout(press); fired = false; press = setTimeout(() => { fired = true; press = null; openRow(row); }, 520); });
+  document.addEventListener('pointerdown', (e) => { const h = e.target.closest && e.target.closest('.widget[data-type="todo"] .dhandle'); if (h && (e.button === 0 || e.pointerType === 'touch')) { e.preventDefault(); const ev = { clientY: e.clientY, pointerId: e.pointerId }; import('./drag.js').then((m) => m.startDrag(ctx, ev, h)); return; } },true);
+  document.addEventListener('pointerdown', (e) => { const row = rowOf(e); if (!row || e.target.closest('.tick,.sbox,.more,.dhandle') || UI.tsel) return; clearTimeout(press); fired = false; press = setTimeout(() => { fired = true; press = null; openRow(row); }, 520); });
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) document.addEventListener(ev, () => clearTimeout(press), true);
   document.addEventListener('pointermove', (e) => { if (press && Math.abs(e.movementX) + Math.abs(e.movementY) > 6) clearTimeout(press); });
   document.addEventListener('contextmenu', (e) => { const row = rowOf(e); if (!row) return; e.preventDefault(); openRow(row); });
-  document.addEventListener('click', (e) => { if (fired) { fired = false; if (rowOf(e)) { e.stopPropagation(); e.preventDefault(); } } }, true);
+  document.addEventListener('click', (e) => { { const h = e.target.closest && e.target.closest('.dhandle'); if (h) { e.stopPropagation(); e.preventDefault(); if (!ctx.dragged) openRow(h.closest('[data-tid]')); return; } } if (fired) { fired = false; if (rowOf(e)) { e.stopPropagation(); e.preventDefault(); } } }, true);
 
   // ---------- the clock: focus countdown every second, the day changing, a due reminder ----------
   const timer = setInterval(async () => {

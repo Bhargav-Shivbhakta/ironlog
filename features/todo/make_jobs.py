@@ -44,6 +44,9 @@ S = [see('S', 'left today'), tick('S')]
 Tl = [tick('Tall'), add('Tall', 'T'),
   job("Tall: give a task to the partner (menu, Give to)", 2, True, c(T + '.wl:not(.done) [data-act^="td.rowmenu|"]'), c('.menu [data-act^="td.give|"]'), {"expect": "Given to"}, *tail),
   job("Tall: take a task back (menu, Take back)", 2, True, c(T + '.wl:not(.done) [data-act^="td.rowmenu|"]', True), c('.menu [data-act^="td.give|"]', True), c(T + '.wl:has-text("Given to") [data-act^="td.rowmenu|"]'), c('.menu [data-act^="td.give|"]'), {"expect": "Taken back"}, *tail),
+  job("Tall: select a task and move it to tomorrow (menu, Select, Tomorrow)", 3, False, c(T + '.wl:not(.done) [data-act^="td.rowmenu|"]'), c('.menu [data-act^="td.selectrow|"]'), c(T + '[data-act="td.bulk.move|T|1"]'), {"expect": "Moved 1 task to tomorrow"}, *tail),
+  job("Tall: move a task to a list (menu, Move to list…, list)", 3, False, c(T + '.wl:not(.done) [data-act^="td.rowmenu|"]'), c('.menu [data-act^="td.menu|rowlist|"]'), c('.menu [data-act^="td.toList|"][aria-checked="false"]:not([data-act$="|"])'), {"expect": "Moved to"}, *tail),
+  job("Tall: move a task down (menu, Move down)", 2, False, c('css=' + T + '.wl:not(.done) [data-act^="td.rowmenu|"] >> nth=1'), c('.menu [data-act^="td.rowmove|"][data-act$="|down"]'), {"expect": "Order saved"}, *tail),
   job("Tall: select a task and complete it (menu, Select, Complete)", 3, False, c(T + '.wl:not(.done) [data-act^="td.rowmenu|"]'), c('.menu [data-act^="td.selectrow|"]'), c(T + '[data-act="td.bulk.done|T"]'), {"expect": "Completed"}, *tail),
   job("Tall: show the finished tasks (Show done)", 1, True, c(T + '[data-act="td.tdone"]'), {"expect": "Water the plants"}),
   job("Tall: see the groups Overdue, Today, Tomorrow (no tap)", 0, True, {"expect": "Overdue"}), job("Tall: morning check, one tap", 1, True, c(T + '[data-act="td.digest|today"]'), {"expect": "to today"}, *tail)]

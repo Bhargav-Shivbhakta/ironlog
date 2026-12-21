@@ -81,6 +81,69 @@
   ]
  },
  {
+  "name": "Tall: select a task and move it to tomorrow (menu, Select, Tomorrow)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) [data-act^=\"td.rowmenu|\"]"
+   },
+   {
+    "click": ".menu [data-act^=\"td.selectrow|\"]"
+   },
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.bulk.move|T|1\"]"
+   },
+   {
+    "expect": "Moved 1 task to tomorrow"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: move a task to a list (menu, Move to list\u2026, list)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) [data-act^=\"td.rowmenu|\"]"
+   },
+   {
+    "click": ".menu [data-act^=\"td.menu|rowlist|\"]"
+   },
+   {
+    "click": ".menu [data-act^=\"td.toList|\"][aria-checked=\"false\"]:not([data-act$=\"|\"])"
+   },
+   {
+    "expect": "Moved to"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: move a task down (menu, Move down)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": "css=.widget[data-type=\"todo\"] .wl:not(.done) [data-act^=\"td.rowmenu|\"] >> nth=1"
+   },
+   {
+    "click": ".menu [data-act^=\"td.rowmove|\"][data-act$=\"|down\"]"
+   },
+   {
+    "expect": "Order saved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
   "name": "Tall: select a task and complete it (menu, Select, Complete)",
   "taps": 3,
   "daily": false,

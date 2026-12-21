@@ -5,7 +5,7 @@ The real widgets, made from the approved mockups (`design/widgets/todo.html`, `d
 
 ```js
 import { registerTodo } from './features/todo/register.js';
-const d = await registerTodo({ registry, bus, today, nowMin, kv, engine, store, sources, call, onOpen });   // engine, sources, call: see below; none = the dev build with made-up data
+const d = await registerTodo({ registry, bus, today, nowMin, kv, engine, store, sources, call, onOpen, hour24 });   // hour24: () => true for 24-hour (the Clock setting; default true)   // engine, sources, call: see below; none = the dev build with made-up data
 ```
 
 Dev page: `features/todo/dev.html?widgets=todo:L` (S, M, L, W, T, or `upnext:M`), `&look=almanac|daylight`, `&keys=1` (the pretend server has its keys), `&long=1`, `&many=1`, `&empty=1`, `&now=1130`, `&offline=diet`.
@@ -163,3 +163,7 @@ To-Do ten-plan must-pass items
 ## TODO-004 (progress ring, streak pill)
 Built, not dropped: S draws a live progress ring (done today of all due today, `aria-label` "3 of 7 done today") next to the count; L shows a "N day streak" pill (from `engine.stats().streak`, `settleStreak` reads older months) once the streak is 2 days or more, as a row that `fit.js` shows only when it fits. Both are drawn in `design/widgets/todo.html`.
 Settings explanations: each automation and outside service has an info button; one tap shows one short line, a second hides it.
+
+## TODO-052 (hand order, Move to list) and TODO-073 (bulk Move to a list)
+Built, not dropped. Rows in Today, Pending, All and the Tall groups have a 44 px drag handle (`.dhandle`, `drag.js`, pointer events: finger and mouse). The rows of one group move among themselves; `engine.reorder(ids)` saves `hand` (1, 2, 3 ...) on the tasks that changed, with one Undo ("Order saved"). In a list, hand-ordered tasks come first, then the rest in the usual order. The keyboard way: row menu › Move up / Move down (the handle button also opens the row menu). Row menu › "Move to list…" (`engine.toList`). Bulk Move has a "To a list" group (`td.bulk.list`) and a direct "Tomorrow" button (selection bar and select sheet). `drag-check.js` drags for real (touch at 390, mouse at 1440).
+One time format everywhere: `showTime` / `timeShort` in `engines/todo/dates.js` follow `hour24` (handed to `registerTodo`).

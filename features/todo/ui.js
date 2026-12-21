@@ -41,6 +41,7 @@ export function installUi(ctx) {
     if (asPage) { handle.body.innerHTML = c.b; if (c.f) { const f = document.createElement('div'); f.className = 'sheet-foot'; f.innerHTML = c.f; handle.el.append(f); } if (router && !routing) router.go(routeOf(type)); }
     const me = handle; handle.el.dataset.app = type === 'utom' || type === 'usrc' ? 'schedule' : 'todo'; handle.el.dataset.sheetName = type; handle.el.classList.add('wsheet'); setHead(handle.el.querySelector('h3'), c);
     for (const ev of ['input', 'change', 'submit']) handle.el.addEventListener(ev, onForm);
+    if (type === 'search') { const f = () => { const i = handle && handle.el.querySelector('[data-in="td.search"]'); if (i) i.focus({ preventScroll: true }); }; f(); setTimeout(f, 60); setTimeout(f, 320); }   // the cursor goes to the box, not the title
   };
   function footer(c) { let f = handle.el.querySelector('.sheet-foot'); if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove(); }
   function redrawSheet(v) {

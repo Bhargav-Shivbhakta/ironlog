@@ -1,6 +1,6 @@
 // The view model: the engine's tasks in the shape the mockup's views use (day offsets from today, short field names), plus the labels
 // that need the real calendar. Nothing here writes; views and sheets read it.
-import { daysBetween, addDays, weekday, MON3, toMin, fromMin } from '../../engines/todo/dates.js';
+import { daysBetween, addDays, weekday, MON3, toMin, fromMin, timeShort } from '../../engines/todo/dates.js';
 import { describe as describeRepeat } from '../../engines/todo/repeat.js';
 
 const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -16,7 +16,7 @@ export function dLabel(today, o) {
 }
 export function dShort(today, o) { if (o == null) return 'Someday'; if (o === 0) return 'Today'; if (o === 1) return 'Tomorrow'; const k = addDays(today, o); return WD[weekday(k)].slice(0, 3) + ' ' + dnum(k); }
 export const longDay = (k) => WD[weekday(k)] + ' ' + dnum(k);
-export const fmt = (m) => fromMin(m);
+export const fmt = (m) => timeShort(fromMin(m));
 export const hhmm = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
 // one task, mockup shape. `who`: 'to' = I gave it, 'from' = it was given to me.

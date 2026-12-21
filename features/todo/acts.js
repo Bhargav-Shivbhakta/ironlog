@@ -55,6 +55,14 @@ export function makeActs(ctx) {
     'td.bulk.done': async (a) => { const ids = a === 'sheet' ? ctx.sheet().sel : UI.tsel || []; if (a === 'sheet') ctx.closeSheet(); UI.tsel = null; return run(engine.bulk('done', ids)); },
     'td.bulk.del': async (a) => { const ids = a === 'sheet' ? ctx.sheet().sel : UI.tsel || []; if (a === 'sheet') ctx.closeSheet(); UI.tsel = null; return run(engine.bulk('delete', ids)); },
     'td.bulk.move': async (a) => { const [from, o] = a.split('|'), ids = from === 'sheet' ? ctx.sheet().sel : UI.tsel || []; ctx.closeMenu(); UI.tsel = null; if (from === 'sheet') ctx.closeSheet(); return run(engine.bulk('move', ids, dayOf(off(o)))); },
+    'td.bulk.list': async (a) => { const [from, lid] = a.split('|'), ids = from === 'sheet' ? ctx.sheet().sel : UI.tsel || []; ctx.closeMenu(); UI.tsel = null; if (from === 'sheet') ctx.closeSheet(); return run(engine.bulk('list', ids, lid || null)); },
+    'td.toList': async (a) => { const [id, lid] = a.split('|'); ctx.closeMenu(); return run(engine.toList(id, lid || null)); },
+    // Move up / Move down (the keyboard way to reorder): swap with the neighbour in the list as drawn
+    'td.rowmove': async (a) => { const [id, dir] = a.split('|'); ctx.closeMenu(); const el = document.querySelector(`.widget[data-type="todo"] [data-tid="${CSS.escape(id)}"]`);
+      const { groupOf, idsAfter } = await import('./drag.js'), rows = el ? groupOf(el) : [], ids = el ? rows.map((r) => r.dataset.tid) : engine.todayOpen().map((t) => t.id),
+        shown = el ? rows.filter((r) => r.getBoundingClientRect().height > 0).map((r) => r.dataset.tid) : ids, i = shown.indexOf(id), nb = shown[dir === 'up' ? i - 1 : i + 1];
+      if (i < 0 || !nb) return say(dir === 'up' ? 'It is already first.' : 'It is already last.');
+      return run(engine.reorder(idsAfter(ids, id, ids.filter((x) => x !== id).indexOf(nb) + (dir === 'down' ? 1 : 0)))); },
     'td.bulk.date': () => { ctx.closeMenu(); return ctx.show('date', { ids: UI.tsel || [], cur: undefined, time: '', bulk: true }); },
     'td.bulk.dateopen': () => { const ids = ctx.sheet().sel; return ctx.show('date', { ids, cur: undefined, time: '', bulk: true }); },
     'td.ss': (id) => { const s = ctx.sheet(); s.sel = s.sel.includes(id) ? s.sel.filter((x) => x !== id) : [...s.sel, id]; ctx.redraw(); },
