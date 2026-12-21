@@ -1,0 +1,22 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:M&long=1' --widths 390,1440 --no-toast
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 442>238
+  warn overlap: ellipsis Lunch with Sam with a very l 468>238
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 442>341
+  warn overlap: ellipsis Lunch with Sam with a very l 468>341
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 442>229
+  warn overlap: ellipsis Lunch with Sam with a very l 468>233
+almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 442>332
+  warn overlap: ellipsis Lunch with Sam with a very l 468>336
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) js:PASS
+  warn overlap: clipped Deep work with a very long n 326>326
+  warn overlap: ellipsis Lunch with Sam with a very l 468>236
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 442>339
+  warn overlap: ellipsis Lunch with Sam with a very l 468>339
+RESULT: PASS (6 warnings)
+
+

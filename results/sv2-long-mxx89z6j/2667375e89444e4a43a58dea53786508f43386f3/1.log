@@ -1,0 +1,40 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&long=1&big=1' --widths 390,1440 --larger --no-toast
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+  warn overlap: clipped Study session with a very lo 338>328
+  warn overlap: ellipsis Deep work with a very long n 442>204
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+  warn overlap: clipped Study session with a very lo 338>328
+  warn overlap: ellipsis Deep work with a very long n 466>204
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) js:PASS
+  warn overlap: clipped Study session with a very lo 441>431
+  warn overlap: ellipsis Deep work with a very long n 442>307
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) js:PASS
+  warn overlap: clipped Study session with a very lo 441>431
+  warn overlap: ellipsis Deep work with a very long n 466>307
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+  warn overlap: clipped Study session with a very lo 334>324
+  warn overlap: ellipsis Deep work with a very long n 442>195
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+  warn overlap: clipped Study session with a very lo 334>324
+  warn overlap: ellipsis Deep work with a very long n 466>191
+almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) js:PASS
+  warn overlap: clipped Study session with a very lo 437>427
+  warn overlap: ellipsis Deep work with a very long n 442>298
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) js:PASS
+  warn overlap: clipped Study session with a very lo 437>427
+  warn overlap: ellipsis Deep work with a very long n 466>294
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+  warn overlap: clipped Study session with a very lo 336>326
+  warn overlap: ellipsis Deep work with a very long n 442>202
+daylight 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+  warn overlap: clipped Study session with a very lo 336>326
+  warn overlap: ellipsis Deep work with a very long n 466>202
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) js:PASS
+  warn overlap: clipped Study session with a very lo 439>429
+  warn overlap: ellipsis Deep work with a very long n 442>305
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) js:PASS
+  warn overlap: clipped Study session with a very lo 439>429
+  warn overlap: ellipsis Deep work with a very long n 466>305
+RESULT: PASS (12 warnings)
+
+

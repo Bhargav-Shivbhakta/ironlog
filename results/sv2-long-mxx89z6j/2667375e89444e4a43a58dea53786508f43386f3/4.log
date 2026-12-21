@@ -1,0 +1,40 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T&long=1&big=1' --widths 1440 --larger --no-toast
+precision 1440 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(53) js:PASS
+  warn overlap: clipped Study session with a very lo 437>431
+  warn overlap: ellipsis Morning skin with a very lon 448>307
+  warn overlap: ellipsis Deep work with a very long n 442>307
+  warn overlap: ellipsis Lunch with Sam with a very l 468>307
+  warn overlap: ellipsis Draft the budget plan for th 419>393
+precision 1440 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(53) js:PASS
+  warn overlap: clipped Study session with a very lo 437>431
+  warn overlap: ellipsis Morning skin with a very lon 466>307
+  warn overlap: ellipsis Deep work with a very long n 466>307
+  warn overlap: ellipsis Lunch with Sam with a very l 488>307
+  warn overlap: ellipsis Draft the budget plan for th 431>393
+almanac 1440 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(53) js:PASS
+  warn overlap: clipped Study session with a very lo 433>427
+  warn overlap: ellipsis Morning skin with a very lon 448>302
+  warn overlap: ellipsis Deep work with a very long n 442>298
+  warn overlap: ellipsis Lunch with Sam with a very l 468>302
+  warn overlap: ellipsis Draft the budget plan for th 419>389
+almanac 1440 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(53) js:PASS
+  warn overlap: clipped Study session with a very lo 433>427
+  warn overlap: ellipsis Morning skin with a very lon 466>298
+  warn overlap: ellipsis Deep work with a very long n 466>294
+  warn overlap: ellipsis Lunch with Sam with a very l 488>298
+  warn overlap: ellipsis Draft the budget plan for th 431>389
+daylight 1440 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(48) js:PASS
+  warn overlap: clipped Study session with a very lo 435>429
+  warn overlap: ellipsis Morning skin with a very lon 448>305
+  warn overlap: ellipsis Deep work with a very long n 442>305
+  warn overlap: ellipsis Lunch with Sam with a very l 468>305
+  warn overlap: ellipsis Draft the budget plan for th 419>391
+daylight 1440 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(48) js:PASS
+  warn overlap: clipped Study session with a very lo 435>429
+  warn overlap: ellipsis Morning skin with a very lon 466>305
+  warn overlap: ellipsis Deep work with a very long n 466>305
+  warn overlap: ellipsis Lunch with Sam with a very l 488>305
+  warn overlap: ellipsis Draft the budget plan for th 431>391
+RESULT: PASS (6 warnings)
+
+

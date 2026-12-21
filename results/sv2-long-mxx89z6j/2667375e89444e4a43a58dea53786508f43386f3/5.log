@@ -1,0 +1,16 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:S&long=1' --widths 390,1440 --no-toast
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 556>143
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 556>195
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 566>139
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 566>191
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 556>141
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) js:PASS
+  warn overlap: ellipsis Deep work with a very long n 556>193
+RESULT: PASS (6 warnings)
+
+
