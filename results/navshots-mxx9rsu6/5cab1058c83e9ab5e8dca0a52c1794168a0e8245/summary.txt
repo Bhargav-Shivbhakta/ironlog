@@ -1,0 +1,4 @@
+request: navshots-mxx9rsu6 by builder
+PASS 11s #1 node tools/test/shot.js app/index.html 390 $CI_SHOTS/nav-today-390.png; node tools/test/shot.js app/training/index.html 390 $CI_SHOTS/nav-training-390.png
+PASS 11s #2 node tools/test/shot.js app/index.html 820 $CI_SHOTS/nav-today-820.png; node tools/test/shot.js app/training/index.html 820 $CI_SHOTS/nav-training-820.png
+PASS 11s #3 node tools/test/shot.js app/index.html 1440 $CI_SHOTS/nav-today-1440.png; node tools/test/shot.js app/training/index.html 1440 $CI_SHOTS/nav-training-1440.png
