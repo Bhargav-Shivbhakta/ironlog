@@ -36,14 +36,17 @@ if (mode === 'plan' || mode === 'submit') {
   for (const [app, cmds] of Object.entries(plan())) {
     if (process.env.ONLY && !process.env.ONLY.split(',').includes(app)) continue;
     if (mode === 'plan') { console.log(`# ${app}`); cmds.forEach((c) => console.log(c)); continue; }
-    const args = ['tools/ci/submit.js', '--name', 'tapcount-' + app, '--no-wait', '--minutes', '40', ...cmds.flatMap((c) => ['--cmd', c + '; true'])];
-    const r = spawnSync('node', args, { encoding: 'utf8' }); console.log(app + ': ' + (r.stdout + r.stderr).trim().split('\n').join(' | '));
+    // GitHub ends a whole job after 60 min: at most 4 commands of 12 min per submit (a stuck job file then times out alone)
+    for (let i = 0; i < cmds.length; i += 4) {
+      const args = ['tools/ci/submit.js', '--name', 'tapcount-' + app + (cmds.length > 4 ? 'p' + i / 4 : ''), '--no-wait', '--minutes', '12', ...cmds.slice(i, i + 4).flatMap((c) => ['--cmd', c + '; true'])];
+      const r = spawnSync('node', args, { encoding: 'utf8' }); console.log(app + ': ' + (r.stdout + r.stderr).trim().split('\n').join(' | '));
+    }
   }
 } else if (mode === 'report') {
   // every job per app: declared, real (max over looks/widths), over? ; parsed from the V=1 logs
   const TP = require('./lib/taps'), byApp = {};
   for (const d of rest) {
-    const app = d.replace(/\/$/, '').split('/').pop().replace(/^tapcount-/, '').replace(/-[a-z0-9]+$/, '');
+    const app = d.replace(/\/$/, '').split('/').pop().replace(/^tapcount-/, '').replace(/-[a-z0-9]+$/, '').replace(/p\d$/, '');
     for (const f of fs.readdirSync(d).filter((x) => /\.log$/.test(x))) {
       const txt = fs.readFileSync(d + '/' + f, 'utf8'); const m0 = txt.match(/jobs\/([\w.-]+\.json)/); if (!m0) continue;
       const file = m0[1]; const o = (byApp[app] = byApp[app] || {});
