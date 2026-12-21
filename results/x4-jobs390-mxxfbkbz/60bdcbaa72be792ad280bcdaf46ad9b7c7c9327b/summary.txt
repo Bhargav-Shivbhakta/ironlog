@@ -1,0 +1,6 @@
+request: x4-jobs390-mxxfbkbz by builder
+FAIL 1515s #1 node tools/test/training-taps.js tools/test/jobs/schedule-l.json --page 'features/schedule/dev.html?widgets=schedule:L' --widths 390
+    FAIL precision 390 | weekly 3 taps | L: 42 Categories from the block editor and from This week (SCH-069) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 4 taps | L: 44 Discard prompt: type a name, close, Keep editing (menu, Routine, Add, type, close) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 4 taps | L: 45 Edit categories keeps the draft (menu, Routine, Add, type, Edit categories, Back to the block) | locator.click: Timeout 3000ms exceeded.
+PASS 35s #2 node tools/test/training-taps.js tools/test/jobs/schedule-review.json --page 'features/schedule/dev.html?widgets=schedule:L&time=06:50' --widths 390
