@@ -1,0 +1,3 @@
+request: jr7d-mxxg4hbp by builder
+PASS 57s #1 node tools/release/build.js >/dev/null 2>&1; node tools/test/journeys.js 2>&1 | grep -E -A6 'FAIL|all journeys' | cut -c1-400
+    FAIL  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (the chore is done after ticking its block)
