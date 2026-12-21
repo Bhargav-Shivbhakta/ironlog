@@ -1,0 +1,23 @@
+$ sed -i 's/data-theme="light"/data-theme="dark"/' features/schedule/dev.html && grep -c 'data-theme="dark"' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --looks almanac --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-l.json
+1
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a jobs:PASS(35) js:PASS
+  warn overlap: clipped Study session missedSeeToday 336>326
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 35 jobs
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a jobs:PASS(35) js:PASS
+  warn overlap: clipped Study session missedSeeToday 336>326
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 35 jobs
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a jobs:PASS(35) js:PASS
+  warn overlap: clipped Study session missedSeeToday 366>356
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 35 jobs
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a jobs:PASS(35) js:PASS
+  warn overlap: clipped Study session missedSeeToday 366>356
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 35 jobs
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:n/a jobs:PASS(35) js:PASS
+  warn overlap: clipped Study session missedSeeToday 439>429
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 35 jobs
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:n/a jobs:PASS(35) js:PASS
+  warn overlap: clipped Study session missedSeeToday 439>429
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 35 jobs
+RESULT: PASS (6 warnings)
+
+
