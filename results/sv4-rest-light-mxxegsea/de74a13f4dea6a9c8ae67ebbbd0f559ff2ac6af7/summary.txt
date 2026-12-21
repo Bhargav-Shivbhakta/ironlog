@@ -1,0 +1,5 @@
+request: sv4-rest-light-mxxegsea by builder
+PASS 191s #1 true && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:S' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-s.json
+PASS 233s #2 true && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:M' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-m.json
+PASS 202s #3 true && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W' --widths 820,1440 --larger --jobs tools/test/jobs/schedule-wide.json
+PASS 148s #4 true && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T' --widths 820,1440 --larger --jobs tools/test/jobs/schedule-tall.json
