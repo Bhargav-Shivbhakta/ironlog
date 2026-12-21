@@ -1,0 +1,6 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-family.json --page features/grocery/family-dev.html
+FAIL precision 1440 | weekly 1 tap  | Family: see asks (More, Family) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | Family: approve an ask | locator.click: Timeout 3000ms exceeded.
+grocery-family.json: 4 job runs, 2 passed, 2 failed; 2 jobs (0 daily, max -Infinity taps; 2 weekly, max 3 taps)
+
+

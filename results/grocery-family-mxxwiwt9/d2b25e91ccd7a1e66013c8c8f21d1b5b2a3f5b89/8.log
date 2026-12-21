@@ -1,0 +1,22 @@
+$ THEME=light,dark LOOK=precision node tools/test/buttons.js features/grocery/family-dev.html features/grocery/family-helper.html?demo=kid features/grocery/family-helper.html?demo=shopper
+buttons.js: 192 control-state measurements (160 labels, 92 icons) over features/grocery/family-dev.html, features/grocery/family-helper.html?demo=kid, features/grocery/family-helper.html?demo=shopper · looks precision · light/dark · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: MISSING features/grocery/family-helper.html?demo=kid precision light: meta=null css=light only; features/grocery/family-helper.html?demo=kid precision dark: meta=null css=dark only; features/grocery/family-helper.html?demo=kid precision light: meta=null css=light only; features/grocery/family-helper.html?demo=kid precision dark: meta=null css=dark only; features/grocery/family-helper.html?demo=shopper precision light: meta=null css=light only; features/grocery/family-helper.html?demo=shopper precision dark: meta=null css=dark only; features/grocery/family-helper.html?demo=shopper precision light: meta=null css=light only; features/grocery/family-helper.html?demo=shopper precision dark: meta=null css=dark only
+not shown (could not be brought into view uncovered): 4
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/grocery/family-dev.html 390 precision light  rest 0s 0
+features/grocery/family-dev.html 390 precision dark  rest 3s 35
+features/grocery/family-dev.html 1440 precision light  rest 4s 70
+features/grocery/family-dev.html 1440 precision dark  rest 4s 105
+features/grocery/family-helper.html?demo=kid 390 precision light  rest 4s 140
+features/grocery/family-helper.html?demo=kid 390 precision dark  rest 2s 144
+features/grocery/family-helper.html?demo=kid 1440 precision light  rest 2s 148
+features/grocery/family-helper.html?demo=kid 1440 precision dark  rest 2s 152
+features/grocery/family-helper.html?demo=shopper 390 precision light  rest 2s 156
+features/grocery/family-helper.html?demo=shopper 390 precision dark  rest 3s 165
+features/grocery/family-helper.html?demo=shopper 1440 precision light  rest 3s 174
+features/grocery/family-helper.html?demo=shopper 1440 precision dark  rest 3s 183
+
+
