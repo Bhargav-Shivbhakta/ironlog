@@ -1,0 +1,30 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/profile.js --root dist --runs 3 --vp phone,laptop --net fast4g --query seed=0 --json $CI_SHOTS/perf.json | grep -E '^\| today'; node tools/test/doors-open.js 2>&1 | tail -2; node tools/test/journeys.js 2>&1 | tail -3
+| today | 519 | 211 | 52 | 0.71 | 0.21 | 0.74 | 1.35 | 203 | 0.89 | 1 / 53 | 0 / 0 | 0 | 0 | BYTES LONGTASK |
+| today | 540 | 221 | 63 | 0.70 | 0.20 | 0.59 | 1.11 | 212 | 0.82 | 3 / 61 | 3 / 86 | 0 | 0 | BYTES LONGTASK 404:1 |
+PASS  clock (today, phone)
+PASS  clock (today, laptop)
+PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+PASS  J10  apps closed: rules run with the Today page only; master off stops them; one Undo per chain
+all journeys passed
+today phone cold ready 0.71 warm 0.21
+training phone cold ready 0.69 warm 0.20
+diet phone cold ready 0.71 warm 0.21
+todo phone cold ready 0.70 warm 0.20
+schedule phone cold ready 0.70 warm 0.21
+grocery phone cold ready 0.69 warm 0.20
+budget phone cold ready 0.69 warm 0.22
+skin phone cold ready 0.69 warm 0.20
+chores phone cold ready 0.69 warm 0.20
+pledge phone cold ready 0.69 warm 0.20
+today laptop cold ready 0.70 warm 0.20
+training laptop cold ready 0.69 warm 0.21
+diet laptop cold ready 0.69 warm 0.20
+todo laptop cold ready 0.70 warm 0.21
+schedule laptop cold ready 0.69 warm 0.20
+grocery laptop cold ready 0.69 warm 0.20
+budget laptop cold ready 0.69 warm 0.19
+skin laptop cold ready 0.69 warm 0.22
+chores laptop cold ready 0.69 warm 0.20
+pledge laptop cold ready 0.69 warm 0.20
+
+

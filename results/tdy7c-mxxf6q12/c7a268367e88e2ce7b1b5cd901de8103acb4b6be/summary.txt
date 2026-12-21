@@ -1,0 +1,2 @@
+request: tdy7c-mxxf6q12 by builder
+PASS 325s #1 node tools/release/build.js >/dev/null 2>&1; node tools/perf/profile.js --root dist --runs 3 --vp phone,laptop --net fast4g --query seed=0 --json $CI_SHOTS/perf.json | grep -E '^\| today'; node tools/test/doors-open.js 2>&1 | tail -2; node tools/test/journeys.js 2>&1 | tail -3
