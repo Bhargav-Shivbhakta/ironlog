@@ -1,0 +1,2 @@
+request: relv-e2e2-mxx87cvd by builder
+PASS 69s #1 R=$(pwd) && (cd functions && npm ci --silent) && npm ci --silent --prefix tools/release && mkdir -p /tmp/e2e && cp firestore.rules /tmp/e2e/ && printf "{\"firestore\":{\"rules\":\"firestore.rules\"},\"emulators\":{\"firestore\":{\"host\":\"127.0.0.1\",\"port\":8080},\"auth\":{\"host\":\"127.0.0.1\",\"port\":9099},\"ui\":{\"enabled\":false}}}" > /tmp/e2e/firebase.json && cd /tmp/e2e && timeout 600 firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node $R/tools/release/e2e-emulator.js" < /dev/null
