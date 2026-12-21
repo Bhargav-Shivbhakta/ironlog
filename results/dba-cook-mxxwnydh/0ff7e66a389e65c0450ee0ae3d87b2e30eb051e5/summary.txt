@@ -1,0 +1,12 @@
+request: dba-cook-mxxwnydh by builder
+TIMEOUT 720s #1 node tools/test/training-taps.js tools/test/jobs/diet-cook.json --page 'features/diet/dev.html?widgets=diet:L&partner=1&hour=12' --widths 390
+    FAIL precision 390 | daily  1 tap  | C1 See each person's kcal and protein for this meal | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | C2 Tick an ingredient while cooking | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | C3 Pick another meal to cook | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | C4 Take a recipe out of my meal, inside Cook | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | C5 Add a recipe to my meal, inside Cook | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | C6 Create a meal for the other person | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | M1 Add a meal for the other person with rule, icon and Schedule link | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | M2 Edit this meal from Today (meal name) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | Y1 Cooking yield worked out and saved | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | R1 Build a recipe, Save and log | locator.click: Timeout 3000ms exceeded.
