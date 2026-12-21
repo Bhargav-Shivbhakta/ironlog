@@ -1,0 +1,31 @@
+$ node tools/release/build.js >/dev/null 2>&1; for w in '' '--warm'; do node tools/perf/cpuprof.js --root dist --page app/index.html --vp laptop $w --ms 3000 --top 8 | head -14; done
+long tasks (start+ms): 361+178  558+121  2886+66  3080+106
+busy run 349 ms at 348 ms: (program)  143 | after chunk-K7WU5B73.js 137 | pt chunk-MZGGX7JX.js 21 | nt chunk-MZGGX7JX.js 20 | T chunk-YUCMN4IF.js 6 | (anon) chunk-4K4IX34F.js 4 | (garbage collector)  3
+busy run 174 ms at 168 ms: S chunk-IYPAG7SG.js 58 | (program)  52 | Ye boot-EPAMKJ32.js 10 | (anon) boot-EPAMKJ32.js 6 | (anon)  4 | Ae chunk-PGEGPV76.js 3 | (anon) chunk-I23Z72WT.js 3
+busy run 169 ms at 3048 ms: (program)  59 | m chunk-IYPAG7SG.js 9 | k.day chunk-AVWTAFWI.js 7 | (garbage collector)  6 | get chunk-3Y7ZSK4W.js 5 | x chunk-3Y7ZSK4W.js 4 | R chunk-SO5ZTGE5.js 4
+busy run 123 ms at 2881 ms: (program)  70 | pt chunk-MZGGX7JX.js 14 | load chunk-4K4IX34F.js 2 | nt chunk-NQ42G6DF.js 2 | after chunk-K7WU5B73.js 1 | ne chunk-BRAJ2SCP.js 1 | Na chunk-SSA7EV5H.js 1
+by function (self ms at 4x):
+ 1999.1 ms  (idle) :-1
+ 1097.0 ms  (program) :-1
+  138.4 ms  after chunk-K7WU5B73.js:0
+   58.1 ms  S chunk-IYPAG7SG.js:0
+   35.0 ms  pt chunk-MZGGX7JX.js:0
+   22.4 ms  (garbage collector) :-1
+   19.7 ms  nt chunk-MZGGX7JX.js:0
+   13.6 ms  (anon) boot-EPAMKJ32.js:0
+long tasks (start+ms): 130+141  283+78  362+65  680+92  774+73  2445+66  2562+66  3172+92  3390+129
+busy run 503 ms at 141 ms: (program)  387 | S chunk-IYPAG7SG.js 48 | Ye boot-EPAMKJ32.js 7 | (anon) boot-EPAMKJ32.js 6 | $ chunk-IYPAG7SG.js 5 | query  5 | (anon) chunk-I23Z72WT.js 4
+busy run 285 ms at 3317 ms: (program)  156 | m chunk-IYPAG7SG.js 15 | (garbage collector)  14 | F chunk-3Y7ZSK4W.js 8 | H chunk-YR2573X5.js 6 | R chunk-SO5ZTGE5.js 6 | M chunk-IYPAG7SG.js 5
+busy run 151 ms at 3161 ms: (program)  94 | pt chunk-MZGGX7JX.js 19 | nt chunk-MZGGX7JX.js 6 | pe chunk-4S3RH3MI.js 2 | y chunk-WBA7XQGW.js 2 | (anon) chunk-QXUFTNYB.js 2 | (anon) chunk-YXSZEU4S.js 2
+busy run 137 ms at 3599 ms: (program)  101 | E chunk-SSA7EV5H.js 3 | (anon) chunk-NQ42G6DF.js 3 | T chunk-NQ42G6DF.js 3 | b chunk-CJJMIZLN.js 2 | r chunk-NQ42G6DF.js 2 | T chunk-3Y7ZSK4W.js 2
+by function (self ms at 4x):
+ 1791.2 ms  (idle) :-1
+ 1500.0 ms  (program) :-1
+   52.5 ms  after chunk-K7WU5B73.js:0
+   47.7 ms  S chunk-IYPAG7SG.js:0
+   43.4 ms  pt chunk-MZGGX7JX.js:0
+   29.7 ms  (garbage collector) :-1
+   22.2 ms  nt chunk-MZGGX7JX.js:0
+   15.7 ms  m chunk-IYPAG7SG.js:0
+
+
