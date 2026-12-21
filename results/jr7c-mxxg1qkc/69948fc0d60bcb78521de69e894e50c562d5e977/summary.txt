@@ -1,0 +1,2 @@
+request: jr7c-mxxg1qkc by builder
+PASS 48s #1 node tools/test/journeys.js 2>&1 | grep -A8 'FAIL  J7' | cut -c1-500
