@@ -1,0 +1,4 @@
+request: chv3-perf-mxxc0ttt by builder
+PASS 72s #1 firestore + storage rules (emulator)
+PASS 24s #2 node tools/release/build.js | grep -i -E 'chores|over' ; node tools/perf/profile.js --only chores --root dist --query seed=0 --runs 3
+PASS 32s #3 for W in 390 1440; do node tools/test/contrast.js 'features/chores/dev.html?widgets=chores:L' $W; node tools/test/contrast.js 'features/chores/dev.html?widgets=chores:L&history=1&page=history' $W; node tools/test/contrast.js 'features/chores/dev.html?widgets=chores:L&history=1&page=hub' $W; done
