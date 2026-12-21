@@ -1,0 +1,50 @@
+$ node features/diet/sheets-check.cjs --widths 390,1440 --looks almanac,daylight --only day,meal,app-history,app-progress,settings,app-backup,app-library --dark
+almanac 390
+  day: pass
+  meal: pass
+  settings: pass
+  app-library: pass
+  app-history: pass
+  app-progress: pass
+  app-backup: pass
+almanac 390 setup
+
+almanac 1440
+  day: pass
+  meal: pass
+  settings: pass
+  app-library: FAIL
+     overlap: "Dark" over "Recipes and more"
+  app-history: pass
+  app-progress: FAIL
+     overlap: "Dark" over "Progress"
+  app-backup: FAIL
+     overlap: "Dark" over "Save or restore"
+almanac 1440 setup
+
+daylight 390
+  day: pass
+  meal: pass
+  settings: pass
+  app-library: pass
+  app-history: pass
+  app-progress: pass
+  app-backup: pass
+daylight 390 setup
+
+daylight 1440
+  day: pass
+  meal: pass
+  settings: pass
+  app-library: FAIL
+     overlap: "Dark" over "Recipes and more"
+  app-history: pass
+  app-progress: FAIL
+     overlap: "Dark" over "Progress"
+  app-backup: FAIL
+     overlap: "Dark" over "Save or restore"
+daylight 1440 setup
+
+RESULT: FAIL (6)
+
+

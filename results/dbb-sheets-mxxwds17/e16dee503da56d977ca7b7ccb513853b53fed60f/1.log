@@ -1,0 +1,212 @@
+$ node features/diet/sheets-check.cjs --widths 390,1440 --looks precision --larger --dark --long
+precision 390 long
+  widget: pass
+  day: pass
+  meal: pass
+  week: pass
+  habits: pass
+  pantry: pass
+  plan: pass
+  weekly: pass
+  settings: pass
+  insights: pass
+  log: pass
+  log-numbers: pass
+  log-open: pass
+  allergy-check: pass
+  new-food: pass
+  allergies: pass
+  app-library: pass
+  app-recipes: pass
+  app-foods: pass
+  app-slots: pass
+  app-history: pass
+  app-progress: pass
+  app-goals: pass
+  app-cook: pass
+  app-programme: pass
+  app-backup: pass
+  app-recipe-new: pass
+  app-recipe-edit: pass
+  app-food-new: pass
+  app-slot: pass
+  app-cook-result: pass
+  app-programme-new: pass
+  low: pass
+precision 390 long setup
+  setup-before: pass
+  setup-why-ask: pass
+  setup-1: pass
+  setup-2: pass
+  setup-pace-faster: pass
+  setup-3: pass
+  setup-4: pass
+  setup-allergy: pass
+  setup-allergy-picked: pass
+  setup-5: pass
+  setup-6: pass
+  setup-protein-rule: pass
+  setup-why-protein: pass
+precision 390 +Larger long
+  widget: pass
+  day: pass
+  meal: pass
+  week: pass
+  habits: pass
+  pantry: pass
+  plan: pass
+  weekly: pass
+  settings: pass
+  insights: pass
+  log: pass
+  log-numbers: pass
+  log-open: pass
+  allergy-check: pass
+  new-food: pass
+  allergies: pass
+  app-library: pass
+  app-recipes: pass
+  app-foods: pass
+  app-slots: pass
+  app-history: pass
+  app-progress: pass
+  app-goals: pass
+  app-cook: pass
+  app-programme: pass
+  app-backup: pass
+  app-recipe-new: pass
+  app-recipe-edit: pass
+  app-food-new: pass
+  app-slot: pass
+  app-cook-result: pass
+  app-programme-new: pass
+  low: pass
+precision 390 +Larger long setup
+  setup-before: pass
+  setup-why-ask: pass
+  setup-1: pass
+  setup-2: pass
+  setup-pace-faster: pass
+  setup-3: pass
+  setup-4: pass
+  setup-allergy: pass
+  setup-allergy-picked: pass
+  setup-5: pass
+  setup-6: pass
+  setup-protein-rule: pass
+  setup-why-protein: pass
+precision 1440 long
+  widget: pass
+  day: pass
+  meal: pass
+  week: pass
+  habits: pass
+  pantry: pass
+  plan: pass
+  weekly: pass
+  settings: pass
+  insights: pass
+  log: pass
+  log-numbers: pass
+  log-open: pass
+  allergy-check: pass
+  new-food: pass
+  allergies: pass
+  app-library: FAIL
+     overlap: "Dark" over "Recipes and more"
+  app-recipes: pass
+  app-foods: pass
+  app-slots: pass
+  app-history: pass
+  app-progress: FAIL
+     overlap: "Dark" over "Progress"
+  app-goals: pass
+  app-cook: pass
+  app-programme: pass
+  app-backup: FAIL
+     overlap: "Dark" over "Save or restore"
+  app-recipe-new: FAIL
+     overlap: "Dark" over "New recipe"
+  app-recipe-edit: FAIL
+     overlap: "Dark" over "Edit recipe"
+  app-food-new: FAIL
+     overlap: "Dark" over "New ingredient"
+  app-slot: FAIL
+     overlap: "Dark" over "New meal"
+  app-cook-result: pass
+  app-programme-new: FAIL
+     overlap: "Dark" over "New programme"
+  low: pass
+precision 1440 long setup
+  setup-before: pass
+  setup-why-ask: pass
+  setup-1: pass
+  setup-2: pass
+  setup-pace-faster: pass
+  setup-3: pass
+  setup-4: pass
+  setup-allergy: pass
+  setup-allergy-picked: pass
+  setup-5: pass
+  setup-6: pass
+  setup-protein-rule: pass
+  setup-why-protein: pass
+precision 1440 +Larger long
+  widget: pass
+  day: pass
+  meal: pass
+  week: pass
+  habits: pass
+  pantry: pass
+  plan: pass
+  weekly: pass
+  settings: pass
+  insights: pass
+  log: pass
+  log-numbers: pass
+  log-open: pass
+  allergy-check: pass
+  new-food: pass
+  allergies: pass
+  app-library: FAIL
+     overlap: "Dark" over "Recipes and more"
+  app-recipes: pass
+  app-foods: pass
+  app-slots: pass
+  app-history: pass
+  app-progress: FAIL
+     overlap: "Dark" over "Progress"
+  app-goals: pass
+  app-cook: pass
+  app-programme: pass
+  app-backup: FAIL
+     overlap: "Dark" over "Save or restore"
+  app-recipe-new: FAIL
+     overlap: "Dark" over "New recipe"
+  app-recipe-edit: FAIL
+     overlap: "Dark" over "Edit recipe"
+  app-food-new: FAIL
+     overlap: "Dark" over "New ingredient"
+  app-slot: FAIL
+     overlap: "Dark" over "New meal"
+  app-cook-result: pass
+  app-programme-new: FAIL
+     overlap: "Dark" over "New programme"
+  low: pass
+precision 1440 +Larger long setup
+  setup-before: pass
+  setup-why-ask: pass
+  setup-1: pass
+  setup-2: pass
+  setup-pace-faster: pass
+  setup-3: pass
+  setup-4: pass
+  setup-allergy: pass
+  setup-allergy-picked: pass
+  setup-5: pass
+  setup-6: pass
+  setup-protein-rule: pass
+  setup-why-protein: pass
+RESULT: FAIL (16)
+
+

@@ -1,0 +1,4 @@
+request: dbb-sheets-mxxwds17 by builder
+FAIL 652s #1 node features/diet/sheets-check.cjs --widths 390,1440 --looks precision --larger --dark --long
+FAIL 99s #2 node features/diet/sheets-check.cjs --widths 390,1440 --looks almanac,daylight --only day,meal,app-history,app-progress,settings,app-backup,app-library --dark
+FAIL 382s #3 node features/diet/sheets-check.cjs --widths 390,820,1440 --looks precision,almanac,daylight --larger --only day,meal,week,app-history,app-progress,settings
