@@ -1,0 +1,5 @@
+request: tapcount-todop1-mxxenzwt by builder
+PASS 565s #1 V=1 node tools/test/training-taps.js tools/test/jobs/todo-upnext-l.json --page "features/todo/dev.html?widgets=upnext:L" --widths 390; true
+PASS 127s #2 V=1 node tools/test/training-taps.js tools/test/jobs/todo-upnext-m.json --page "features/todo/dev.html?widgets=upnext:M" --widths 390; true
+PASS 127s #3 V=1 node tools/test/training-taps.js tools/test/jobs/todo-upnext-s.json --page "features/todo/dev.html?widgets=upnext:S" --widths 390; true
+PASS 252s #4 V=1 node tools/test/training-taps.js tools/test/jobs/todo-wide.json --page "features/todo/dev.html?widgets=todo:W" --widths 1440; true
