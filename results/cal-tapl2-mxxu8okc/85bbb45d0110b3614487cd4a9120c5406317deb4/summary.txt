@@ -1,0 +1,3 @@
+request: cal-tapl2-mxxu8okc by builder
+TIMEOUT 720s #1 node tools/test/training-taps.js tools/test/jobs/calendar-l2-part.json --page 'features/calendar/dev.html?widgets=calendar:L' --widths 390,1440
+    FAIL precision 390 | daily  3 taps | L: add from the month (+, title, Add) | daily job needs 3 taps (max 2); declared 3
