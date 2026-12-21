@@ -1,0 +1,2 @@
+request: jr8z-mxxrs895 by builder
+PASS 260s #1 node tools/release/build.js >/dev/null 2>&1; for i in 1 2 3 4 5; do echo RUN $i; node tools/test/journeys.js 2>&1 | grep -E 'FAIL|all journeys|FAILED' | cut -c1-300; done
