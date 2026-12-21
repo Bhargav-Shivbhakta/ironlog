@@ -1,0 +1,115 @@
+$ node tools/test/training-pages-check.js --widths 390,820,1440 --larger
+precision light 390 | FAIL
+  body: overlap: "Sat 19 Dec" over "Body details"
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  body: overlap: "78" over "Year of birth"
+  training: overlap: "Mon 7 Dec" over "Volume"
+  training: overlap: "Mon 23 Nov" over "Week"
+  training: overlap: "60" over "Muscles"
+  confirm: overlap: "Newest first" over "You can undo it, or re"
+precision light 390 +Larger | FAIL
+  body: overlap: "Sat 19 Dec" over "Body details"
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  body: overlap: "78" over "Year of birth"
+  training: overlap: "Mon 7 Dec" over "Volume"
+  training: overlap: "Mon 23 Nov" over "Week"
+  training: overlap: "60" over "Muscles"
+  confirm: overlap: "Newest first" over "You can undo it, or re"
+precision light 820 | FAIL
+  body: overlap: "Sat 19 Dec" over "Body details"
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  training: overlap: "Mon 7 Dec" over "Volume"
+precision light 820 +Larger | FAIL
+  body: overlap: "Sat 19 Dec" over "Body details"
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  training: overlap: "Mon 7 Dec" over "Volume"
+precision light 1440 | FAIL
+  training: overlap: "Mon 23 Nov" over "Muscle recovery"
+  training: overlap: "Mon 16 Nov" over "Legs"
+  training: overlap: "Mon 9 Nov" over "3 days"
+  training: overlap: "Mon 26 Oct" over "Back"
+  training: overlap: "Mon 26 Oct" over "2 days"
+  volume muscles: overlap: "Mon 23 Nov" over "Muscle recovery"
+precision light 1440 +Larger | FAIL
+  training: overlap: "Mon 23 Nov" over "Muscle recovery"
+  training: overlap: "Mon 16 Nov" over "Legs"
+  training: overlap: "Mon 9 Nov" over "3 days"
+  training: overlap: "Mon 26 Oct" over "Back"
+  training: overlap: "Mon 26 Oct" over "2 days"
+  volume muscles: overlap: "Mon 23 Nov" over "Muscle recovery"
+almanac light 390 | FAIL
+  body: overlap: "Sat 19 Dec" over "Body details"
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  body: overlap: "78" over "Year of birth"
+  training: overlap: "Mon 7 Dec" over "Volume"
+  training: overlap: "Mon 30 Nov" over "Week"
+  training: overlap: "60" over "Muscles"
+  confirm: overlap: "Newest first" over "You can undo it, or re"
+almanac light 390 +Larger | FAIL
+  body: overlap: "Sat 19 Dec" over "Body details"
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  body: overlap: "78" over "Year of birth"
+  training: overlap: "Mon 7 Dec" over "Volume"
+  training: overlap: "Mon 30 Nov" over "Week"
+  training: overlap: "60" over "Muscles"
+  confirm: overlap: "Newest first" over "You can undo it, or re"
+almanac light 820 | FAIL
+  body: overlap: "Sat 19 Dec" over "Body details"
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  training: overlap: "Mon 7 Dec" over "Volume"
+almanac light 820 +Larger | FAIL
+  body: overlap: "Sat 19 Dec" over "Body details"
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  training: overlap: "Mon 7 Dec" over "Volume"
+almanac light 1440 | FAIL
+  training: overlap: "Mon 23 Nov" over "Muscle recovery"
+  training: overlap: "Mon 16 Nov" over "Legs"
+  training: overlap: "Mon 9 Nov" over "3 days"
+  training: overlap: "Mon 26 Oct" over "Back"
+  training: overlap: "Mon 26 Oct" over "2 days"
+  volume muscles: overlap: "Mon 23 Nov" over "Muscle recovery"
+almanac light 1440 +Larger | FAIL
+  training: overlap: "Mon 23 Nov" over "Muscle recovery"
+  training: overlap: "Mon 16 Nov" over "Legs"
+  training: overlap: "Mon 9 Nov" over "3 days"
+  training: overlap: "Mon 2 Nov" over "Back"
+  training: overlap: "Mon 26 Oct" over "2 days"
+  volume muscles: overlap: "Mon 23 Nov" over "Muscle recovery"
+daylight light 390 | FAIL
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  body: overlap: "78" over "Year of birth"
+  training: overlap: "Mon 7 Dec" over "Volume"
+  training: overlap: "Mon 30 Nov" over "Week"
+  training: overlap: "60" over "Muscles"
+  confirm: overlap: "Newest first" over "You can undo it, or re"
+daylight light 390 +Larger | FAIL
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  body: overlap: "78" over "Year of birth"
+  training: overlap: "Mon 7 Dec" over "Volume"
+  training: overlap: "Mon 30 Nov" over "Week"
+  training: overlap: "60" over "Muscles"
+  confirm: overlap: "Newest first" over "You can undo it, or re"
+daylight light 820 | FAIL
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  training: overlap: "Mon 7 Dec" over "Volume"
+daylight light 820 +Larger | FAIL
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  training: overlap: "Mon 7 Dec" over "Volume"
+  history workouts: contrast: 4.47:1 16px "Delete week"
+daylight light 1440 | FAIL
+  training: overlap: "Mon 30 Nov" over "Muscle recovery"
+  training: overlap: "Mon 23 Nov" over "Muscle recovery"
+  training: overlap: "Mon 16 Nov" over "Legs"
+  training: overlap: "Mon 9 Nov" over "3 days"
+  training: overlap: "Mon 2 Nov" over "Back"
+  training: overlap: "Mon 26 Oct" over "2 days"
+daylight light 1440 +Larger | FAIL
+  training: overlap: "Mon 30 Nov" over "Muscle recovery"
+  training: overlap: "Mon 16 Nov" over "Legs"
+  training: overlap: "Mon 9 Nov" over "3 days"
+  training: overlap: "Mon 2 Nov" over "Back"
+  training: overlap: "Mon 26 Oct" over "2 days"
+  history workouts: contrast: 4.47:1 16px "Delete week"
+RESULT: FAIL (93) over 288 states
+
+

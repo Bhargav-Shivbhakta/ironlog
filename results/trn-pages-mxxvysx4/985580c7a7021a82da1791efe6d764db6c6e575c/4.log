@@ -1,0 +1,28 @@
+$ node tools/test/training-pages-check.js --widths 390,820 --looks precision --larger --long
+precision light 390 | FAIL
+  body: overlap: "Sat 19 Dec" over "Body details"
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  body: overlap: "78" over "Year of birth"
+  training: overlap: "Mon 7 Dec" over "Volume"
+  training: overlap: "Mon 23 Nov" over "Week"
+  training: overlap: "60" over "Muscles"
+  confirm: overlap: "Newest first" over "You can undo it, or re"
+precision light 390 +Larger | FAIL
+  body: overlap: "Sat 19 Dec" over "Body details"
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  body: overlap: "78" over "Year of birth"
+  training: overlap: "Mon 7 Dec" over "Volume"
+  training: overlap: "Mon 23 Nov" over "Week"
+  training: overlap: "60" over "Muscles"
+  confirm: overlap: "Newest first" over "You can undo it, or re"
+precision light 820 | FAIL
+  body: overlap: "Sat 19 Dec" over "Body details"
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  training: overlap: "Mon 7 Dec" over "Volume"
+precision light 820 +Larger | FAIL
+  body: overlap: "Sat 19 Dec" over "Body details"
+  body: overlap: "Fri 18 Dec" over "Height (cm)"
+  training: overlap: "Mon 7 Dec" over "Volume"
+RESULT: FAIL (20) over 64 states
+
+

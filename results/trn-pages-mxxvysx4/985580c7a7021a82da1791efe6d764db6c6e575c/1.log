@@ -1,0 +1,22 @@
+$ node tools/test/training-taps.js tools/test/jobs/training-pages.json --page app/training/index.html --widths 390,820,1440
+FAIL precision 390 | weekly 4 taps | H3 Fix a weight in a past workout, with Undo | real taps 4, declared 5
+FAIL precision 390 | weekly 4 taps | H4 Delete a past workout, with Undo | real taps 4, declared 5
+FAIL precision 390 | weekly 7 taps | H5 Delete several and restore one | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 4 taps | H6 Delete a whole week, with Undo | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 6 taps | H10 Delete one for good | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 4 taps | P5 Go from Training to Diet | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 820 | weekly 4 taps | H3 Fix a weight in a past workout, with Undo | real taps 4, declared 5
+FAIL precision 820 | weekly 4 taps | H4 Delete a past workout, with Undo | real taps 4, declared 5
+FAIL precision 820 | weekly 7 taps | H5 Delete several and restore one | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 4 taps | H6 Delete a whole week, with Undo | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 6 taps | H10 Delete one for good | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 4 taps | P5 Go from Training to Diet | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | weekly 4 taps | H3 Fix a weight in a past workout, with Undo | real taps 4, declared 5
+FAIL precision 1440 | weekly 4 taps | H4 Delete a past workout, with Undo | real taps 4, declared 5
+FAIL precision 1440 | weekly 7 taps | H5 Delete several and restore one | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 4 taps | H6 Delete a whole week, with Undo | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 6 taps | H10 Delete one for good | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 4 taps | P5 Go from Training to Diet | locator.waitFor: Timeout 2500ms exceeded.
+training-pages.json: 54 job runs, 36 passed, 18 failed; 18 jobs (0 daily, max -Infinity taps; 18 weekly, max 5 taps)
+
+

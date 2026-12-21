@@ -1,0 +1,23 @@
+request: trn-pages-mxxvysx4 by builder
+FAIL 342s #1 node tools/test/training-taps.js tools/test/jobs/training-pages.json --page app/training/index.html --widths 390,820,1440
+    FAIL precision 390 | weekly 4 taps | H3 Fix a weight in a past workout, with Undo | real taps 4, declared 5
+    FAIL precision 390 | weekly 4 taps | H4 Delete a past workout, with Undo | real taps 4, declared 5
+    FAIL precision 390 | weekly 7 taps | H5 Delete several and restore one | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 4 taps | H6 Delete a whole week, with Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 6 taps | H10 Delete one for good | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 4 taps | P5 Go from Training to Diet | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | weekly 4 taps | H3 Fix a weight in a past workout, with Undo | real taps 4, declared 5
+    FAIL precision 820 | weekly 4 taps | H4 Delete a past workout, with Undo | real taps 4, declared 5
+    FAIL precision 820 | weekly 7 taps | H5 Delete several and restore one | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 4 taps | H6 Delete a whole week, with Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 6 taps | H10 Delete one for good | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 4 taps | P5 Go from Training to Diet | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 4 taps | H3 Fix a weight in a past workout, with Undo | real taps 4, declared 5
+    FAIL precision 1440 | weekly 4 taps | H4 Delete a past workout, with Undo | real taps 4, declared 5
+    FAIL precision 1440 | weekly 7 taps | H5 Delete several and restore one | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 4 taps | H6 Delete a whole week, with Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 6 taps | H10 Delete one for good | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 4 taps | P5 Go from Training to Diet | locator.waitFor: Timeout 2500ms exceeded.
+FAIL 606s #2 node tools/test/training-pages-check.js --widths 390,820,1440 --larger
+FAIL 200s #3 node tools/test/training-pages-check.js --widths 390,1440 --themes dark
+FAIL 134s #4 node tools/test/training-pages-check.js --widths 390,820 --looks precision --larger --long
