@@ -1,0 +1,6 @@
+request: sv2-a11y-mxx89uvo by builder
+PASS 22s #1 npm i axe-core --no-save >/dev/null 2>&1; node features/schedule/a11y-check.js 'features/schedule/dev.html?widgets=schedule:L' --widths 390,1440
+PASS 19s #2 node features/schedule/drag-check.js
+PASS 19s #3 node features/schedule/drag-check.js
+PASS 19s #4 node features/schedule/drag-check.js
+PASS 100s #5 THEME=light,dark WIDTHS=390,1440 node tools/test/buttons.js 'features/schedule/dev.html?widgets=schedule:L' 'features/schedule/dev.html?widgets=schedule:W'
