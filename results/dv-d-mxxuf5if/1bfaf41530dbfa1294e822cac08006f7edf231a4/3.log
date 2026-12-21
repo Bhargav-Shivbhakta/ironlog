@@ -1,0 +1,22 @@
+$ node tools/test/buttons.js 'features/diet/dev.html?widgets=diet:L' 390
+buttons.js: 258 control-state measurements (234 labels, 138 icons) over features/diet/dev.html?widgets=diet:L, 390 · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: MISSING 390 precision light: meta=null css=normal; 390 almanac light: meta=null css=normal; 390 daylight light: meta=null css=normal; 390 precision light: meta=null css=normal; 390 almanac light: meta=null css=normal; 390 daylight light: meta=null css=normal
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/diet/dev.html?widgets=diet:L 390 precision light  rest 0s 0
+features/diet/dev.html?widgets=diet:L 390 almanac light  rest 4s 43
+features/diet/dev.html?widgets=diet:L 390 daylight light  rest 4s 86
+features/diet/dev.html?widgets=diet:L 1440 precision light  rest 4s 129
+features/diet/dev.html?widgets=diet:L 1440 almanac light  rest 4s 172
+features/diet/dev.html?widgets=diet:L 1440 daylight light  rest 4s 215
+390 390 precision light  rest 4s 258
+390 390 almanac light  rest 2s 258
+390 390 daylight light  rest 2s 258
+390 1440 precision light  rest 2s 258
+390 1440 almanac light  rest 2s 258
+390 1440 daylight light  rest 2s 258
+
+
