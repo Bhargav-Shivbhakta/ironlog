@@ -1,14 +1,11 @@
 [
  {
   "name": "Import an OFX file",
-  "taps": 5,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.import\"]"
@@ -18,12 +15,6 @@
      "#imp-text",
      "<OFX><STMTTRN><DTPOSTED>20261203<TRNAMT>-9.50<FITID>1<NAME>Bakery</STMTTRN></OFX>"
     ]
-   },
-   {
-    "click": ".sheet [data-act=\"b.impcheck\"]"
-   },
-   {
-    "expect": "1"
    },
    {
     "click": ".sheet [data-act=\"b.impgo\"]"
@@ -38,7 +29,7 @@
  },
  {
   "name": "Percent split: live total and error beside the fields",
-  "taps": 4,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
@@ -48,9 +39,6 @@
     "click": ".sheet [data-act=\"b.d|shared|1\"]"
    },
    {
-    "click": ".sheet [data-act=\"b.d|split|percent\"]"
-   },
-   {
     "fill": [
      "#tx-amt",
      "100"
@@ -58,14 +46,8 @@
    },
    {
     "fill": [
-     "#tx-pct-alex",
-     "50"
-    ]
-   },
-   {
-    "fill": [
      "#tx-pct-sam",
-     "30"
+     "10"
     ]
    },
    {
@@ -81,20 +63,14 @@
  },
  {
   "name": "Repeat edit form is open",
-  "taps": 4,
+  "taps": 2,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.panel|bills\"]"
    },
    {
-    "click": ".sheet [data-act=\"b.menu\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.sec|recurring\"]"
-   },
-   {
-    "click": ".sheet [data-act^=\"b.row|recurring|\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act^=\"b.rrow|\"]"
    },
    {
     "expect": "Next one on"
@@ -103,14 +79,11 @@
  },
  {
   "name": "Import result shown",
-  "taps": 4,
+  "taps": 2,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.import\"]"
@@ -120,9 +93,6 @@
      "#imp-text",
      "<OFX><STMTTRN><DTPOSTED>20261203<TRNAMT>-9.50<FITID>1<NAME>Bakery</STMTTRN></OFX>"
     ]
-   },
-   {
-    "click": ".sheet [data-act=\"b.impcheck\"]"
    },
    {
     "expect": "They wait in New from bank or file"

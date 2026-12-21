@@ -147,3 +147,8 @@ p.xr.xr-on{display:block!important}
 [data-app="budget"] .cmpt th:first-child{max-width:40%}
 [data-app="budget"] .insight .act a.btn{text-decoration:none}
 [data-app="budget"] a.btn{display:inline-flex;align-items:center;justify-content:center}
+
+/* the tab row: the four panels and two icon buttons (Search, All of Budget) */
+.tabrow{display:flex;align-items:center;gap:var(--space-2)}.tabrow>.seg{flex:1;min-width:0}.tabrow>.icon-btn{flex:none}
+/* a category meter in the month sheet opens that category */
+.cmbtn{appearance:none;border:0;background:none;width:100%;min-height:44px;padding:0;text-align:start;color:inherit;font:inherit;cursor:pointer;display:block}

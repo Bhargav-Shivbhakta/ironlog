@@ -182,3 +182,17 @@ test('(P4) the month rows add up to Spent: your part of shared spending is named
   const { app } = await appOf({ engine, model }); app.A.sec = 'categories'; const before = app.sheets.sec().b; await engine.put('categories', 'personal', { budget: 650 }, b.personal.categories.find((c) => c.name === 'Groceries').id);
   const a2 = await appOf({ engine, model }); a2.app.A.sec = 'categories'; const names = (h) => [...h.matchAll(/<span>([^<]+)<\/span><small>(Mine|Shared)/g)].map((x) => x[2] + ':' + x[1]); assert.deepEqual(names(a2.app.sheets.sec().b), names(before), 'an edit does not move the row');
 });
+
+// ---------- tap shortcuts (tap counter 2026-12-21: weekly jobs <= 3 real taps) ----------
+test('(T) the widget has one-tap ways in: Search, All of Budget, repeats and Add a bill on the Bills tab, category meters in the month sheet', async () => {
+  const { model } = await mk(); model.state.panel = 'bills'; await model.load();
+  const L = widgetBody(model, 'L', 'precision'); assert.match(L, /class="tabrow"/); assert.match(L, /data-act="b\.history"[^>]*aria-label="Search all transactions"/); assert.match(L, /data-act="b\.menu"[^>]*aria-label="All of Budget"/);
+  assert.match(L, /data-act="b\.rrow\|personal\|[^"]+"/, 'a repeat can be opened from the Bills tab'); assert.match(L, /data-act="b\.addbill"/); assert.doesNotMatch(L, /aria-label="Search all transactions"[^>]*>[^<]*<svg[^]*Search<\/button>/);
+  const { SHEETS } = await import('./sheets.js'); const month = SHEETS.month(model).b; assert.match(month, /data-act="b\.catedit\|(personal|shared)\|[^"]+"/); assert.doesNotMatch(widgetBody(model, 'T', 'precision'), /b\.catedit/, 'in the widget the meters stay plain');
+});
+test('(T) History: category and month are one tap each (no Filters step); the import shows its result without a Check step', async () => {
+  const d = await mk(), { app } = await appOf(d); const ex = createExtras({ m: d.model, eng: d.engine, D: { book: await d.engine.book(), set: {}, toggles: [] }, services: null, done: async () => {}, show: async () => {}, redraw: async () => {}, reload: async () => {} });
+  const h = ex.sheets.history(d.model, {}).b; assert.match(h, /data-act="b\.hcat\|Groceries"/); assert.match(h, /data-act="b\.hwhen\|last"/); assert.doesNotMatch(h, /Hide filters/);
+  const { importResult, importFoot, SHEETS } = await import('./sheets.js'); assert.match(importResult({ rows: { fresh: [1], dup: [], skipped: 0 } }), /<b>1<\/b> new/); assert.match(importFoot({ rows: { fresh: [1, 2] } }), /Import 2/); assert.match(importFoot({}), /disabled/);
+  assert.doesNotMatch(SHEETS.import(d.model, { imp: { text: '' } }).f, /Check the file/);
+});

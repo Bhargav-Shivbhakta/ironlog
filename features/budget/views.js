@@ -1,5 +1,6 @@
 // The widget bodies S, M, L, Wide, Tall, ported from design/widgets/budget.html (APP.W and its helpers) onto the engine's numbers.
 import { myShareOf } from '../../engines/budget/month.js';
+import { summary as recurSummary } from '../../engines/budget/recurring.js';
 import { currencyWords } from '../../engines/budget/core.js';
 import { ic, esc, btn, ibtn, seg, chips, bar, tileNum, tileMeter, tbar, xr, money, dayName } from './html.js';
 
@@ -20,7 +21,7 @@ export function needsLine(m, v) {
   return `<button type="button" class="needs" data-act="b.needs">${ic('bell', 'icon--s')}<span class="t">${n.length} thing${n.length > 1 ? 's need' : ' needs'} you<small>${esc(n.map((x) => needText(m, x)).join(' · '))}</small></span>${ic('chevron-right', 'icon--s chev')}</button>`;
 }
 // carried: the month sheet adds a line when an envelope category brings money (or a shortfall) from earlier months
-export function catMeter(m, c, carried) { const $ = fx(m), o = c.spent > c.budget; return `<div class="cm"><div class="meter-top"><b>${esc(c.name)}</b><span>${$(c.spent, { round: 1 })} of ${$(c.budget)}</span></div>${bar(c.spent / c.budget, o)}${carried && c.carry ? `<p class="wsub">${c.carry > 0 ? `Includes ${$(c.carry, { round: 1 })} carried over` : `Less ${$(-c.carry, { round: 1 })} carried over`}</p>` : ''}</div>`; }
+export function catMeter(m, c, carried) { const $ = fx(m), o = c.spent > c.budget; const [open, close] = carried && c.id ? [`<button type="button" class="cm cmbtn" data-act="b.catedit|${c.scope}|${esc(c.id)}" aria-label="${esc(`${c.name}: ${$(c.spent, { round: 1 })} of ${$(c.budget)}. Change this budget`)}">`, '</button>'] : ['<div class="cm">', '</div>']; return `${open}<div class="meter-top"><b>${esc(c.name)}</b><span>${$(c.spent, { round: 1 })} of ${$(c.budget)}</span></div>${bar(c.spent / c.budget, o)}${carried && c.carry ? `<p class="wsub">${c.carry > 0 ? `Includes ${$(c.carry, { round: 1 })} carried over` : `Less ${$(-c.carry, { round: 1 })} carried over`}</p>` : ''}${close}`; }
 const spark = (m, v) => { const $ = fx(m), P = v.proj, pts = P.pts, mx = Math.max(...pts), mn = Math.min(0, P.min), W = 300, H = 56, pad = 4, y = (q) => pad + (H - 2 * pad) * (1 - (q - mn) / ((mx - mn) || 1)), x = (i) => i * (W / 30);
   const d = pts.map((q, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(q).toFixed(1)).join(' ');
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Projected balance for 30 days: from ${$(pts[0], { round: 1 })} today to about ${$(P.end, { round: 1 })}, lowest ${$(P.min, { round: 1 })}"><path class="ar" d="${d} L${W} ${H} L0 ${H} Z"/><path class="ln" d="${d}" vector-effect="non-scaling-stroke"/></svg>`; };
@@ -42,14 +43,22 @@ function recentList(m, v, n) {
   const f = m.state.filter, rows = v.rows.slice(0, n);
   return rows.length ? rows.map((r, i) => (i ? xr(txRow(m, r)) : txRow(m, r))).join('') : `<p class="wsub" style="padding:12px 0">Nothing ${f === 'Mine' ? 'of your own' : f === 'Shared' ? 'shared' : ''} yet.</p>`;
 }
-const panelRecent = (m, v, n) => chips('Show', [['All'], ['Mine'], ['Shared']], m.state.filter, 'filter').replace(/<\/div>$/, `<button type="button" class="chip" aria-pressed="false" data-act="b.history" aria-label="Search all transactions">${ic('search', 'icon--s')}Search</button></div>`) + recentList(m, v, n);
+const panelRecent = (m, v, n) => chips('Show', [['All'], ['Mine'], ['Shared']], m.state.filter, 'filter') + recentList(m, v, n);
 export function billRow(m, c) {
   const $ = fx(m), due = c.paid ? 'paid' : 'due ' + dayName(c.date);
   if (c.kind === 'pay') return { d: c.date, h: `<div class="wl"><span class="t">${esc(c.name)}<small>${dayName(c.date)} · into your account</small></span><span class="v pos">+${$(c.amount)}</span></div>` };
   return { d: c.date, h: `<div class="wl"><span class="t">${esc(c.name)}<small>${$(c.amount)} · ${due}${c.kind === 'debt' ? ' · debt minimum' : ''}${c.status === 'overdue' ? ' · overdue' : ''}</small></span>${c.kind === 'bill' ? btn(`bill|${c.scope}|${esc(c.id)}${c.paid ? '|un' : ''}`, c.paid ? 'Unpay' : 'Pay', c.paid ? 'btn--plain' : 'btn--secondary', null, c.paid ? `Mark ${c.name} unpaid` : `Pay ${c.name}, ${$(c.amount)}`) : ''}</div>` };
 }
 const comingRows = (m, v) => v.coming.map((c) => billRow(m, c)).slice(0, 12);
-function panelBills(m, v) { const rows = comingRows(m, v); return rows.length ? rows.map((x, i) => (i > 1 ? xr(x.h) : x.h)).join('') : '<p class="wsub">No bills or paydays in the next 30 days.</p>'; }
+// the repeats sit under the bills (tap one to change or delete it, straight from here), and a bill can be added from here
+function repeatRows(m, v) {
+  const $ = fx(m), all = ['personal', 'shared'].flatMap((sc) => ((v.book[sc] && v.book[sc].recurring) || []).map((r) => ({ ...r, _scope: sc })));
+  return all.slice(0, 4).map((r, i) => { const h = `<button type="button" class="wl rowbtn" data-act="b.rrow|${r._scope}|${esc(r.id)}" aria-label="${esc(`${r.note || v.cl.name(r._scope, r.categoryId)}, ${$(Number(r.amount) || 0)}, ${recurSummary(r)}. Change or delete this repeat`)}"><span class="t"><span>${esc(r.note || v.cl.name(r._scope, r.categoryId))}</span><small>${$(Number(r.amount) || 0)} · ${esc(recurSummary(r))}${r.paused ? ' · paused' : ''}</small></span>${ic('chevron-right', 'icon--s chev')}</button>`; return i > 0 ? xr(h) : h; }).join('');
+}
+function panelBills(m, v) {
+  const rows = comingRows(m, v), rep = repeatRows(m, v);
+  return (rows.length ? rows.map((x, i) => (i > 1 ? xr(x.h) : x.h)).join('') : '<p class="wsub">No bills or paydays in the next 30 days.</p>') + (rep ? xr('<p class="wsec">Repeats</p>') + rep : '') + `<div class="wrow2">${btn('addbill', 'Add a bill', 'btn--plain btn--flush')}</div>`;
+}
 export function sharedHead(m, v) {
   const o = v.owe, n = o.unsettled.length;
   return `<div class="wl"><span class="t"><b>${esc(o.text)}</b><small>${n ? n + ' shared, not settled' : 'Nothing to settle'}</small></span>${o.members.length ? btn('settle', 'Settle all', 'btn--primary', null, 'Settle all') : ''}</div>`;
@@ -59,7 +68,8 @@ export function sharedRow(m, r) {
   return `<div class="wl"><span class="t">${esc(r.n)}<small>${r.payerId === m.me ? `You paid ${$(r.amt)} · others owe ${$(r.amt - mine)}` : `${esc(r.paid)} paid ${$(r.amt)} · you owe ${$(mine)}`}</small></span>${btn('settle1|' + esc(r.id), 'Settle', 'btn--secondary', null, 'Settle ' + r.n)}</div>`;
 }
 function panelShared(m, v, n) { const u = v.owe.unsettled; return sharedHead(m, v) + (u.length ? u.slice(0, n).map((r, i) => (i ? xr(sharedRow(m, r)) : sharedRow(m, r))).join('') : '<p class="wsub">New shared spending shows here until you settle it.</p>'); }
-const tabs = (m) => seg('Budget panel', [['add', 'Add'], ['recent', 'Recent'], ['bills', 'Bills'], ['shared', 'Shared']], m.state.panel, 'panel', 'seg--block');
+// the four panels, with two one-tap ways in: Search (every transaction) and All of Budget (every other screen)
+const tabs = (m) => `<div class="tabrow">${seg('Budget panel', [['add', 'Add'], ['recent', 'Recent'], ['bills', 'Bills'], ['shared', 'Shared']], m.state.panel, 'panel', 'seg--block')}${ibtn('history', 'search', 'Search all transactions')}${ibtn('menu', 'ellipsis', 'All of Budget')}</div>`;
 const panel = (m, v, n) => { const p = m.state.panel; return p === 'add' ? panelAdd(m, v) : p === 'recent' ? panelRecent(m, v, n || 3) : p === 'bills' ? panelBills(m, v) : panelShared(m, v, n || 2); };
 
 export function widgetBody(m, size, look = 'precision') {

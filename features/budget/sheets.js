@@ -74,8 +74,13 @@ export function review(m, D) {
 export function importSheet(m, D) {
   const i = D.imp || { text: '', rows: null };
   return { t: 'Import a file', sub: 'CSV, OFX or QIF', b: `<div class="field"><label class="field-label" for="imp-file">Choose the file</label><input class="input" id="imp-file" type="file" accept=".csv,.ofx,.qfx,.qif,text/csv" data-bind="impfile"></div><div class="field"><label class="field-label" for="imp-text">Or paste it here</label><textarea class="input" id="imp-text" rows="5" data-bind="imptext" placeholder="Date,Description,Amount (or paste OFX or QIF)">${esc(i.text)}</textarea></div>` +
-    (i.err ? `<p class="ferr" role="alert">${ic('info', 'icon--s')}${esc(i.err)}</p>` : '') + (i.note ? `<p class="wsub">${esc(i.note)}</p>` : '') + (i.rows ? `<p class="t-subhead"><b>${i.rows.fresh.length}</b> new, ${i.rows.dup.length} already here${i.rows.skipped ? `, ${i.rows.skipped} skipped` : ''}.${i.rows.fresh.length ? ' They wait in ' + 'New from bank or file' + '.' : ''}</p>` : ''),
-    f: `<button type="button" class="btn btn--secondary" data-act="b.impcheck">Check the file</button> <button type="button" class="btn btn--primary" data-act="b.impgo"${i.rows && i.rows.fresh.length ? '' : ' disabled'}>${ic('check', 'icon--s')}Import</button>` };
+    `<div data-imp-result role="status">${importResult(i)}</div>`,
+    f: importFoot(i) };
+}
+export function importFoot(i) { return `<button type="button" class="btn btn--primary" data-act="b.impgo"${i.rows && i.rows.fresh.length ? '' : ' disabled'}>${ic('check', 'icon--s')}${i.rows && i.rows.fresh.length ? 'Import ' + i.rows.fresh.length : 'Import'}</button>`; }
+// what the file holds, shown as soon as it is pasted or chosen (no separate Check step)
+export function importResult(i) {
+  return (i.err ? `<p class="ferr" role="alert">${ic('info', 'icon--s')}${esc(i.err)}</p>` : '') + (i.note ? `<p class="wsub">${esc(i.note)}</p>` : '') + (i.rows ? `<p class="t-subhead"><b>${i.rows.fresh.length}</b> new, ${i.rows.dup.length} already here${i.rows.skipped ? `, ${i.rows.skipped} skipped` : ''}.${i.rows.fresh.length ? ' They wait in ' + 'New from bank or file' + '.' : ''}</p>` : '');
 }
 export function autos(m, D) {
   const s = D.settings || {}, own = !!m.ownerHousehold;

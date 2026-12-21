@@ -1,14 +1,11 @@
 [
  {
   "name": "Add a category with a budget",
-  "taps": 5,
+  "taps": 4,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.sec|categories\"]"
@@ -37,24 +34,19 @@
    {
     "toast": true
    }
-  ]
+  ],
+  "once": true
  },
  {
   "name": "Add a bill",
-  "taps": 5,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.panel|bills\"]"
    },
    {
-    "click": ".sheet [data-act=\"b.menu\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.sec|bills\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.add|bills\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.addbill\"]"
    },
    {
     "fill": [
@@ -87,14 +79,11 @@
  },
  {
   "name": "Add an account",
-  "taps": 5,
+  "taps": 4,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.sec|accounts\"]"
@@ -123,18 +112,16 @@
    {
     "toast": true
    }
-  ]
+  ],
+  "once": true
  },
  {
   "name": "Add income",
-  "taps": 5,
+  "taps": 4,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.sec|income\"]"
@@ -169,18 +156,16 @@
    {
     "toast": true
    }
-  ]
+  ],
+  "once": true
  },
  {
   "name": "Debt: change the payoff plan",
-  "taps": 4,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.sec|debt\"]"
@@ -195,14 +180,11 @@
  },
  {
   "name": "Add a goal",
-  "taps": 5,
+  "taps": 4,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.sec|goals\"]"
@@ -237,18 +219,16 @@
    {
     "toast": true
    }
-  ]
+  ],
+  "once": true
  },
  {
   "name": "Set the food limit (Diet reads it)",
-  "taps": 4,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.sec|food\"]"
@@ -272,14 +252,11 @@
  },
  {
   "name": "Tax estimate",
-  "taps": 3,
+  "taps": 2,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.sec|tax\"]"
@@ -297,14 +274,11 @@
  },
  {
   "name": "Subscriptions",
-  "taps": 3,
+  "taps": 2,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.sec|repeats\"]"
@@ -316,14 +290,11 @@
  },
  {
   "name": "Insight cards: Why? shows the numbers",
-  "taps": 4,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.sec|charts\"]"
@@ -338,20 +309,14 @@
  },
  {
   "name": "Shared money: settle all",
-  "taps": 4,
+  "taps": 2,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.panel|shared\"]"
    },
    {
-    "click": ".sheet [data-act=\"b.menu\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.sec|shared\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.settle\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.settle\"]"
    },
    {
     "expect": "Settled up"
@@ -363,14 +328,11 @@
  },
  {
   "name": "Import a bank file",
-  "taps": 5,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.import\"]"
@@ -380,9 +342,6 @@
      "#imp-text",
      "Date,Description,Amount\n2026-12-10,CORNER CAFE,-4.50\n2026-12-11,BUS PASS,-32.00"
     ]
-   },
-   {
-    "click": ".sheet [data-act=\"b.impcheck\"]"
    },
    {
     "click": ".sheet [data-act=\"b.impgo\"]"
@@ -397,14 +356,11 @@
  },
  {
   "name": "Automations: set a rule to Off",
-  "taps": 4,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.autos\"]"
@@ -419,14 +375,11 @@
  },
  {
   "name": "Connections: off until a key exists",
-  "taps": 3,
+  "taps": 2,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.services\"]"
@@ -438,20 +391,14 @@
  },
  {
   "name": "Edit a category",
-  "taps": 5,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
     "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
    },
    {
-    "click": ".sheet [data-act=\"b.menu\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.sec|categories\"]"
-   },
-   {
-    "click": ".sheet [data-act^=\"b.row|categories\"]"
+    "click": ".sheet [data-act^=\"b.catedit|\"]"
    },
    {
     "fill": [
@@ -472,20 +419,14 @@
  },
  {
   "name": "Edit a repeat",
-  "taps": 5,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.panel|bills\"]"
    },
    {
-    "click": ".sheet [data-act=\"b.menu\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.sec|recurring\"]"
-   },
-   {
-    "click": ".sheet [data-act^=\"b.row|recurring|\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act^=\"b.rrow|\"]"
    },
    {
     "fill": [
@@ -506,20 +447,14 @@
  },
  {
   "name": "Delete a repeat",
-  "taps": 5,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.panel|bills\"]"
    },
    {
-    "click": ".sheet [data-act=\"b.menu\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.sec|recurring\"]"
-   },
-   {
-    "click": ".sheet [data-act^=\"b.row|recurring|\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act^=\"b.rrow|\"]"
    },
    {
     "click": ".sheet [data-act=\"b.fdel\"]"
@@ -534,14 +469,11 @@
  },
  {
   "name": "Change the currency",
-  "taps": 4,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.currency\"]"
@@ -555,18 +487,16 @@
    {
     "toast": true
    }
-  ]
+  ],
+  "once": true
  },
  {
   "name": "Import an OFX file",
-  "taps": 5,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.import\"]"
@@ -576,12 +506,6 @@
      "#imp-text",
      "<OFX><STMTTRN><DTPOSTED>20261203<TRNAMT>-9.50<FITID>1<NAME>Bakery</STMTTRN></OFX>"
     ]
-   },
-   {
-    "click": ".sheet [data-act=\"b.impcheck\"]"
-   },
-   {
-    "expect": "1"
    },
    {
     "click": ".sheet [data-act=\"b.impgo\"]"
@@ -596,7 +520,7 @@
  },
  {
   "name": "Percent split: live total and error beside the fields",
-  "taps": 4,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
@@ -606,9 +530,6 @@
     "click": ".sheet [data-act=\"b.d|shared|1\"]"
    },
    {
-    "click": ".sheet [data-act=\"b.d|split|percent\"]"
-   },
-   {
     "fill": [
      "#tx-amt",
      "100"
@@ -616,14 +537,8 @@
    },
    {
     "fill": [
-     "#tx-pct-alex",
-     "50"
-    ]
-   },
-   {
-    "fill": [
      "#tx-pct-sam",
-     "30"
+     "10"
     ]
    },
    {
@@ -693,6 +608,7 @@
    {
     "expect": "100% of 100%"
    }
-  ]
+  ],
+  "once": true
  }
 ]

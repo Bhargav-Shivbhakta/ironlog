@@ -1,14 +1,11 @@
 [
  {
   "name": "Bank: connect, agree, pick accounts, sync",
-  "taps": 9,
+  "taps": 8,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.services\"]"
@@ -37,24 +34,16 @@
    {
     "toast": true
    }
-  ]
+  ],
+  "once": true
  },
  {
   "name": "Recap in words",
-  "taps": 6,
+  "taps": 3,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"budget\"] [data-act=\"b.month\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.menu\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.services\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"b.svc|aiRecap\"]"
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]"
    },
    {
     "click": ".sheet [data-act=\"b.sec|ai\"]"

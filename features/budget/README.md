@@ -122,3 +122,13 @@ Questions: (1) Server callables are `bankExchange`, `bankAuthExchange`, `receipt
 6. "Spent" is your part everywhere (History headers now use `groupByMonth(rows, locale, me)`).
 7. S and M show budget left of the budget with its bar; M's owes line is one short line so the category line stays. The accounts-based "left to spend" is in Overview and the month sheet.
 8. Door: `app/budget/index.html` is the same page as every door; the placeholder text comes from shared `features/views.js` and the dev lock from `doors/dev-backends.js` (lead). Not changed here, see the report.
+
+## Fix rounds 2 and 3 (2026-12-21)
+
+**Round 2 (polish):** "Use this split from now on" becomes the category default; live percent total with the error beside the percent fields; currency sign in Why? numbers and "Amount in euros" labels; short envelope help; category rows add up to Spent (shared ones labelled "(shared)").
+
+**Round 3 (tap counter).** Real taps are counted by `tools/test/lib/taps.js`; every Budget job is run without `--max-weekly`. Limits: daily 2, weekly 3.
+- `once` is only on true one-time setup: add a category with a budget, add an account, add income, add a goal, change the currency, saving a percent split as a category's usual, connect a bank, advisor link, connect an assistant. Undo clicks are marked `undo`.
+- Shortcuts added (no hint lines, U-10): a Search icon and an "All of Budget" icon beside the four tabs; the Bills tab lists your repeats (tap one to edit or delete) and has "Add a bill"; month-sheet category meters open that category; History shows Category and When chips directly (the Filters button keeps only the rarer ones); the import checks the file as you paste or choose it (no "Check the file" step); Settle all is on the Shared tab.
+- Known limit: a percent split for a category with no saved usual split takes 4 taps (More, Shared, By percent, Save). With a saved usual it is 3.
+- Not tested: layout of the new tab row with real fonts on every size beyond the ui-check runs listed in the report.

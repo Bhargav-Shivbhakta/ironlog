@@ -24,5 +24,5 @@ export async function seedSample({ engine }, today) {
   for (let k = 1; k <= 3; k++) await E.mk('personal', 'transactions', { amount: 2100, type: 'income', categoryId: 'inc-paycheck', who: null, note: 'Salary', date: d(-30 * k - 16), createdAt: 400 });
   await E.put('investments', 'personal', { name: 'Index fund', basis: 3000, value: 3400 });
   const h = {}; [[5, 3900], [4, 4150], [3, 4300], [2, 4620], [1, 4890]].forEach(([k, net]) => { h[addDays(today, -30 * k).slice(0, 7)] = { date: addDays(today, -30 * k), accounts: net - 3000, invest: 3000, debt: 900, net }; });
-  await E.settings({ goals: [{ id: 'g-trip', name: 'Holiday', target: 1200, saved: 700, due: addDays(today, 120), startDate: addDays(today, -120), contributions: [{ date: addDays(today, -60), amount: 700 }] }], netWorth: h, payHandles: { sam: { venmo: 'sam-demo' } } });
+  await E.settings({ splitUsual: { Groceries: { alex: 50, sam: 30, priya: 20 } }, goals: [{ id: 'g-trip', name: 'Holiday', target: 1200, saved: 700, due: addDays(today, 120), startDate: addDays(today, -120), contributions: [{ date: addDays(today, -60), amount: 700 }] }], netWorth: h, payHandles: { sam: { venmo: 'sam-demo' } } });
 }

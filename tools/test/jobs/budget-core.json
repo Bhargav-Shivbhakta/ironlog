@@ -61,7 +61,7 @@
  },
  {
   "name": "Undo",
-  "taps": 1,
+  "taps": 0,
   "daily": true,
   "steps": [
    {
@@ -78,7 +78,8 @@
     "expect": "added to"
    },
    {
-    "click": ".toast-action"
+    "click": ".toast-action",
+    "undo": true
    },
    {
     "expect": "Undone"

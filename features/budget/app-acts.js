@@ -10,17 +10,23 @@ import { fmtMoney } from '../../engines/budget/core.js';
 const n = (v) => Number(v) || 0, bad = (e) => (e && e.message ? e.message + (e.fallback ? ' ' + e.fallback : '') : 'Something went wrong. Nothing was changed.');
 const toB64 = (file) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(file); });
 
-export function appActs({ m, eng, D, app, services, show, redraw, reload, done, say }) {
+export function appActs({ m, eng, D, app, services, show, redraw, reload, done, say, closeSheet = () => {} }) {
   const A = app.A, today = () => m.today(), sets = () => eng.settings(), keyOf = (sec) => app.specOf(sec).kind;
   const find = (b, scope, kind, id) => ((b[scope] && b[scope][kind]) || []).concat(kind === 'categories' ? (b[scope].incomeCats || []) : []).find((x) => x.id === id);
   const patchSet = async (patch, msg) => { const prev = await sets(), old = {}; Object.keys(patch).forEach((k) => { old[k] = prev[k] === undefined ? null : prev[k]; }); await eng.settings(patch); return { msg, undo: async () => { await eng.settings(old); } }; };
-  const back = async (sec, r) => { A.form = null; A.sec = sec; await reload(); await show('sec'); await done(r); };
+  // after a save: back to the list (from the hub); a form opened from the widget or the month sheet closes, or returns to the month sheet
+  const back = async (sec, r) => {
+    const from = A.from; A.form = null; A.from = null;
+    if (from === 'widget') { closeSheet(); await reload(); return done(r); }
+    if (from === 'month') { await reload(); await show('month'); return done(r); }
+    A.sec = sec; await reload(); await show('sec'); await done(r);
+  };
   const fmt = (v) => fmtMoney(v);
   const goalsOf = async () => ((await sets()).goals || []).map((g) => ({ ...g }));
   const A_ = {
     currency: () => A_.sec('currency'),
     setcur: async (c) => { const r = await eng.setCurrency(c); if (r.ok === false) return done({ msg: r.error, noUndo: true, error: true }); await reload(); return done({ msg: r.msg, undo: r.undo, noUndo: !r.undo }); },
-    sec: async (id) => { A.sec = id; A.form = null; if (id === 'bank') await bankCfg(); if (id === 'tax' && !Object.keys(A.tax.f).length) A.tax.f = { year: String(+today().slice(0, 4) - 1), filing: 'Single' }; await show('sec'); },
+    sec: async (id) => { A.sec = id; A.form = null; A.from = null; if (id === 'bank') await bankCfg(); if (id === 'tax' && !Object.keys(A.tax.f).length) A.tax.f = { year: String(+today().slice(0, 4) - 1), filing: 'Single' }; await show('sec'); },
     add: async (id) => { const sp = app.specOf(id), f = {}; (sp.fields || []).forEach((x) => { f[x.k] = x.type === 'check' ? false : ''; }); if (id === 'bills') f.freq = 'monthly'; if (id === 'accounts') { f.type = 'Checking'; f.compound = '12'; } if (id === 'income') f.frequency = 'Monthly'; if (id === 'categories') { f.color = '#AD7B20'; f.rollover = false; }
       A.form = { sec: id, id: '', scope: 'personal', f, err: '' }; if (id === 'bills') f.categoryId = (D.book.personal.categories[0] || {}).id || ''; await show('form'); },
     row: async (a) => { const [sec, scope, id] = a.split('|'), rec = find(D.book, scope, keyOf(sec), id); if (!rec) return; A.form = { sec, id, scope, f: app.specOf(sec).toForm(rec), err: '' }; await show('form'); },
