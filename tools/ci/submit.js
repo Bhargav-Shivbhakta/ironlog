@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Send the current working tree to GitHub's machines for checks and wait for the results (tools/ci/README.md).
-//   node tools/ci/submit.js --name grocery-ui --cmd "node tools/test/ui-check.js ..." [--cmd ...] [--minutes 15] [--preset rules] [--no-wait]
+//   node tools/ci/submit.js [--laptop] --name grocery-ui --cmd "node tools/test/ui-check.js ..." [--cmd ...] [--minutes 15] [--preset rules] [--no-wait]
 // Snapshot = HEAD + tracked changes + untracked files under code folders, scanned for private terms and keys first (a temporary index; your git state is untouched).
 // Results land on branch ci-results under results/<name>/<sha>/ (summary.txt, n.log, shots/) and are copied to /tmp/ci/<name>/.
 const { execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const root = execFileSync('git', ['rev-parse', '--show-toplevel']).toString().trim();
 const a = process.argv.slice(2), get = (k) => { const i = a.indexOf(k); return i < 0 ? null : a[i + 1]; };
 const all = (k) => a.flatMap((x, i) => (x === k ? [a[i + 1]] : []));
-const name = (get('--name') || 'check').replace(/[^a-z0-9-]/gi, '-').toLowerCase() + '-' + Date.now().toString(36);
+const name = (a.includes('--laptop') ? 'laptop-' : '') + (get('--name') || 'check').replace(/[^a-z0-9-]/gi, '-').toLowerCase() + '-' + Date.now().toString(36);
 const minutes = +(get('--minutes') || 15);
 const PRESETS = {
   rules: [{ name: 'firestore + storage rules (emulator)', minutes: 20, run: 'cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf \'{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}\' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 *.test.js"' }],

@@ -13,7 +13,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   run:
-    runs-on: ubuntu-latest
+    # ci/laptop-<name> branches run on the owner's own machine (self-hosted runner, label hub-laptop, inside WSL);
+    # every other ci/ branch runs on GitHub's machines. Only pushes by this repo's own account reach this job
+    # (the trigger is push to ci/**; pull requests from forks never run here).
+    runs-on: ${{ startsWith(github.ref_name, 'ci/laptop-') && fromJSON('["self-hosted","hub-laptop"]') || 'ubuntu-latest' }}
     timeout-minutes: 60
     permissions:
       contents: read

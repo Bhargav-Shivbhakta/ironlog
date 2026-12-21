@@ -14,6 +14,8 @@ node tools/ci/submit.js --name all --preset node --preset build --preset journey
 - The job always ends green (results are data), so nobody gets failure emails. Results live on branch `ci-results`.
 - The repo is public: the snapshot is public too. Never put personal data or keys in the tree (same rule as always).
 
+Your laptop as a test machine: see tools/ci/LAPTOP.md (`--laptop`).
+
 Local browser runs: wrap them as `bash tools/ci/lock.sh node tools/test/ui-check.js ...` so only one runs at a time.
 
 The `node` preset runs only `*.test.js` / `*.test.mjs` files (not `test/rules/`, `functions/` or `tools/mutation/`). Scripts that edit source files live in `tools/mutation/` and are run by hand (`node tools/mutation/clock-break-proof.mjs`, `node tools/mutation/notes-bite.mjs`); `tools/data/rules.emulator.js` needs the emulator. None of these may sit in a `test/` folder, where a plain `node --test` would pick them up.
