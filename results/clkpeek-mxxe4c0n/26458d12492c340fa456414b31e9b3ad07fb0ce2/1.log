@@ -1,0 +1,14 @@
+$ node tools/test/peek-compare.js clock --widths 390,1440 --looks precision --themes light
+PASS  clock S 390px precision light (full app already in: peek not shown)
+FAIL  clock M 390px precision light (full app already in: peek not shown)  pixels {"px":160,"box":[30,24,349,181]}
+FAIL  clock L 390px precision light (full app already in: peek not shown)  HTML differs; pixels {"px":838,"box":[58,24,349,398]}
+FAIL  clock W 390px precision light (full app already in: peek not shown)  pixels {"px":375,"box":[349,24,349,398]}
+FAIL  clock T 390px precision light (full app already in: peek not shown)  pixels {"px":375,"box":[349,24,349,398]}
+PASS  clock S 1440px precision light (full app already in: peek not shown)
+PASS  clock M 1440px precision light (full app already in: peek not shown)
+PASS  clock L 1440px precision light (full app already in: peek not shown)
+PASS  clock W 1440px precision light (full app already in: peek not shown)
+PASS  clock T 1440px precision light (full app already in: peek not shown)
+6 of 10 pass
+
+
