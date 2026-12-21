@@ -9,7 +9,7 @@ import { bindEdit } from './edit-drag.js';
 import { fillBodies } from './frames.js';
 import { bandOf, skyHTML, skyKeyOf } from './units.js';
 import { timeBand, SUGGESTED } from './catalog.js';
-import { yieldToMain, idle } from '../../core/ui/yield.js';
+import { yieldToMain, yieldFrame, idle } from '../../core/ui/yield.js';
 import { sizeClass, gridColumns } from '../../core/ui/size.js';
 import { estimateGridWidth } from './grid-cols.js';
 import { sizesFor } from '../../core/widgets/layout.js';
@@ -119,13 +119,21 @@ export function createToday(deps) {
       if (c.paged) {
         const box = root.querySelector('.tpages');
         const empty = () => `<div class="tp-empty"><p class="t-subhead">Empty page</p><p class="wsub">${S.edit ? 'Drag a widget to the edge of the screen, or add one.' : 'Press and hold a widget to move it here, or add one.'}</p><div class="wrow2" style="justify-content:center"><button type="button" class="btn btn--secondary btn--s" data-act="lay.add">Add a widget</button>${S.edit ? '<button type="button" class="btn btn--neutral btn--s" data-act="lay.rmpage">Remove page</button>' : ''}</div></div>`;
-        const r = paginate(box, { xpages: S.xpages, page: S.page, tabletEditBar: S.edit && !phoneBar(), emptyHTML: empty });
+        const r = await paginate(box, { xpages: S.xpages, page: S.page, tabletEditBar: S.edit && !phoneBar(), emptyHTML: empty });
+        if (!box.isConnected) return;                 // drawn again while the pages were being dealt
         S.map = r.map; S.auto = r.auto; S.count = r.count; S.page = r.current;
         swipe = bindSwipe(root, { onPage: (i) => { S.page = i; }, isEdit: () => S.edit }); swipe.sync();
       } else { S.map = []; S.count = 1; }
       await yieldToMain();                        // pages are dealt; wiring and bodies are the next task
       unbindEdit = bindEdit(root, { isEdit: () => S.edit, enter: () => { acts['lay.edit'](); notify('Edit mode: drag, resize or remove'); }, paged: isPaged,
         drop: (id, to) => commit(M.moveOnto(S.layout, id, to)), dropOnPage: (id, n) => api.toPage(id, n), turnPage: (d) => swipe?.go(S.page + d, true), stackStep: (d) => { S.stack = (S.stack + d + 3) % 3; render(); }, pageOf: (id) => S.map.findIndex((p) => p.includes(id)) });
+      const frame = () => Promise.race([yieldFrame(), new Promise((r) => setTimeout(r, 120))]);   // a hidden tab has no frames, so the timer ends the wait
+      if (!c.paged) {                                // laptop: the top is laid out in one frame, the widget grid and the rest in the next (a first layout is one long task otherwise)
+        await frame(); if (!root.isConnected) return;
+        root.querySelectorAll('.board .stage').forEach((el) => el.classList.remove('stage'));
+      }
+      if (!c.paged) await frame();   // let the browser lay the board out in its own frame: reading the width below then costs nothing (a hidden tab has no frames, so the timer ends the wait)
+      if (!root.isConnected) return;
       const real = root.querySelector('.wgrid'), cols = real ? gridColumns(real.clientWidth) : c.cols; S.cols = cols;
       if (cols !== c.cols && !redo) { redo = true; render(); return; }                // the estimate was wrong: draw once more with the real width
       redo = false;

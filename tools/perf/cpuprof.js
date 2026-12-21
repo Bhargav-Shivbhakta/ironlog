@@ -7,13 +7,15 @@ const argv = process.argv.slice(2), arg = (k, d) => { const i = argv.indexOf('--
 const REPO = path.resolve(__dirname, '../..'), ROOT = path.resolve(arg('root', REPO)), PAGE = arg('page', 'app/budget/index.html'), QUERY = arg('query', 'seed=0'), TOP = +arg('top', 25);
 const STUB = fs.readFileSync(path.join(REPO, 'tools/test/fbstub.js'), 'utf8'), MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 (async () => {
-  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const b = await chromium.launch(), ctx = await b.newContext(arg('vp', 'phone') === 'laptop' ? { viewport: { width: 1440, height: 900 } } : { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
   await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host !== 'hub.test') return r.fulfill({ status: 200, contentType: 'text/css', body: /app-compat/.test(u.href) ? STUB : '' });
     const f = path.join(ROOT, decodeURIComponent(u.pathname)); if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, contentType: MIME[path.extname(f)] || 'text/plain', body: fs.readFileSync(f) }); });
   const visit = async (prof) => {
     const p = await ctx.newPage(), cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     if (prof) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 }); await cdp.send('Profiler.start'); }
+    await p.addInitScript(() => { window.__lt = []; try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__lt.push(Math.round(e.startTime) + '+' + Math.round(e.duration)))).observe({ type: 'longtask', buffered: true }); } catch {} });
     await p.goto('http://hub.test/' + PAGE + '?' + QUERY); await p.waitForSelector('#app-root[data-ready]', { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(+arg('ms', 2500));
+    if (prof) console.log('long tasks (start+ms):', (await p.evaluate(() => window.__lt)).join('  ') || 'none');
     const out = prof ? (await cdp.send('Profiler.stop')).profile : null; await p.close(); return out;
   };
   if (argv.includes('--warm')) await visit(false);

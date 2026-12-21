@@ -8,7 +8,7 @@ const argv = process.argv.slice(2), arg = (k, d) => { const i = argv.indexOf('--
 const REPO = path.resolve(__dirname, '../..'), ROOT = path.resolve(arg('root', REPO)), PAGE = arg('page', 'app/index.html'), QUERY = arg('query', 'seed=0');
 const STUB = fs.readFileSync(path.join(REPO, 'tools/test/fbstub.js'), 'utf8'), MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 (async () => {
-  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const b = await chromium.launch(), ctx = await b.newContext(arg('vp', 'phone') === 'laptop' ? { viewport: { width: 1440, height: 900 } } : { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
   await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host !== 'hub.test') return r.fulfill({ status: 200, contentType: 'text/css', body: /app-compat/.test(u.href) ? STUB : '' });
     const f = path.join(ROOT, decodeURIComponent(u.pathname)); if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, contentType: MIME[path.extname(f)] || 'text/plain', body: fs.readFileSync(f) }); });
   if (arg('css', '')) await ctx.addInitScript((c) => { document.addEventListener('readystatechange', () => { if (document.readyState === 'interactive') { const st = document.createElement('style'); st.textContent = c; document.head.append(st); } }); }, arg('css'));       // experiment: extra CSS

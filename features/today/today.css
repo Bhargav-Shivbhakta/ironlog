@@ -348,3 +348,4 @@ html[data-look="daylight"] .hero-c .c-rings{background:rgba(10,30,60,.34);border
 /* off-screen pages and widget frames: no style/layout work until needed (the page has an explicit size, so nothing jumps) */
 .tpages.tp-dealt>.tpage:not([data-pg="0"]){content-visibility:auto;contain-intrinsic-size:auto 100%}
 .widget:not(.edit .widget){contain:layout style}
+.board .stage{content-visibility:hidden}   /* laptop first paint: the top lays out in one frame, the widget grid and the rest in the next (today.js after()) */

@@ -3,6 +3,7 @@
 //   page 1 the banner and Now; page 2 the day rings and Smart Stack (data-u="pri"); then the widgets; added empty pages;
 //   last the shared strip and the week (data-u="rest").
 // `src` is the staging element (.tp-src) that holds every unit; the result is the dealt pages inside `box`.
+import { yieldToMain } from '../../core/ui/yield.js';
 const over = (pg) => pg.scrollHeight > pg.clientHeight + 1;
 const newPage = (box) => { const pg = document.createElement('div'); pg.className = 'tpage'; pg.setAttribute('role', 'group'); box.appendChild(pg); return pg; };
 function place(pg, u) {
@@ -15,7 +16,8 @@ function place(pg, u) {
 function unplace(u) { const g = u.parentNode; u.remove(); if (g && g.classList.contains('wgrid') && !g.children.length) g.parentNode.remove(); }
 
 // opts: {xpages, page, tabletEditBar, emptyHTML()}  returns {count, map: [[widget ids per page]], current, auto: pages that hold widgets}
-export function paginate(box, { xpages = 0, page = 0, tabletEditBar = false, emptyHTML = () => '' } = {}) {
+// Async: dealing is a layout read per unit, so it gives the main thread back every few milliseconds (no task over 50 ms on a slow phone).
+export async function paginate(box, { xpages = 0, page = 0, tabletEditBar = false, emptyHTML = () => '' } = {}) {
   const src = box.querySelector('.tp-src'); if (!src) return { count: 0, map: [], current: 0 };
   let units = [...src.children];
   let pri = units.filter((u) => u.dataset.u === 'pri');
@@ -28,6 +30,8 @@ export function paginate(box, { xpages = 0, page = 0, tabletEditBar = false, emp
   const scale = box.getBoundingClientRect().height / (box.offsetHeight || 1) || 1;
   const top2 = tb && tabletEditBar ? Math.max(0, Math.ceil((tb.getBoundingClientRect().bottom - box.getBoundingClientRect().top) / scale) + 8) : 0;
 
+  box.style.visibility = 'hidden';                 // no half-dealt pages on screen between the slices
+  const t0 = { v: performance.now() }, tick = async () => { if (performance.now() - t0.v > 8) { await yieldToMain(); t0.v = performance.now(); } };
   const pages = []; let pg = newPage(box), n = 0; const map = [[]]; pages.push(pg);
   const next = () => {
     pg = newPage(box); if (top2) pg.style.paddingTop = top2 + 'px'; pages.push(pg); n = 0; map.push([]);
@@ -39,13 +43,15 @@ export function paginate(box, { xpages = 0, page = 0, tabletEditBar = false, emp
     while (over(pg) && n) { unplace(u); next(); place(pg, u); }
     n++;
     if (u.classList.contains('widget') && u.dataset.id) map[map.length - 1].push(u.dataset.id);
+    await tick();
   }
   if (pri.length) { next(); pri.forEach((u) => place(pg, u)); }
   const xp = []; for (let x = 0; x < xpages; x++) { next(); xp.push(pg); }
   if (tail.length) {
     if (xp.length || !map[map.length - 1].length) next();
-    for (const u of tail) { place(pg, u); while (over(pg) && n) { unplace(u); next(); place(pg, u); } n++; }
+    for (const u of tail) { place(pg, u); while (over(pg) && n) { unplace(u); next(); place(pg, u); } n++; await tick(); }
   }
+  box.style.visibility = '';
   xp.forEach((p) => { p.classList.add('tpage--empty'); p.innerHTML = emptyHTML(p); });
   pages.forEach((p, i) => { p.dataset.pg = i; p.setAttribute('aria-label', `Page ${i + 1} of ${pages.length}`); if (over(p)) p.classList.add('tpage--tight'); });
   const current = page === 'new' && xp.length ? +xp[xp.length - 1].dataset.pg : Math.min(+page || 0, pages.length - 1);

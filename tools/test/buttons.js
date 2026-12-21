@@ -282,7 +282,8 @@ async function runScene(p, cdp, ctx, out, notShown) {
       br = await chromium.launch(), cx = await br.newContext({viewport: {width: w, height: 900}, deviceScaleFactor: DPR});
       const pg = await cx.newPage(); pg.on('pageerror', e => errsAll.push(page + ': ' + e.message));
       await cx.route('**/*', r => { const u = new URL(r.request().url()); if (u.host !== 'hub.test') return r.fulfill({status: 200, body: ''}); const f = require('path').join(require('path').resolve(__dirname, '../..'), decodeURIComponent(u.pathname)); const fs = require('fs'); if (!fs.existsSync(f)) return r.fulfill({status: 404, body: ''}); r.fulfill({status: 200, contentType: /\.html$/.test(f) ? 'text/html' : /\.css$/.test(f) ? 'text/css' : /\.js$/.test(f) ? 'application/javascript' : /\.svg$/.test(f) ? 'image/svg+xml' : 'application/octet-stream', body: fs.readFileSync(f)}) });
-      await pg.goto('http://hub.test/' + page); await pg.waitForTimeout(1200);
+      // the paywall scene looks at the locked "Get" state: every released app is open in dev, so ?own=none locks Budget and Pledge again (doors/dev-backends.js LOCKED_DEMO)
+      await pg.goto('http://hub.test/' + page + (scene === 'paywall' && fresh ? (/\?/.test(page) ? '&' : '?') + 'own=none' : '')); await pg.waitForTimeout(1200);
       if (dev && await pg.$('#c-dev')) await pg.click('#c-dev [data-v=' + dev + ']');
       if (process.env.TODAY && await pg.$('#c-pages')) await pg.click('#c-pages [data-v=' + process.env.TODAY + ']');
       await setup(pg, look, theme); await pg.waitForTimeout(300);
