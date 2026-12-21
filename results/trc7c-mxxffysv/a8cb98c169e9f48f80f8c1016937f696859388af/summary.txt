@@ -1,0 +1,2 @@
+request: trc7c-mxxffysv by builder
+PASS 22s #1 node tools/release/build.js >/dev/null 2>&1; for v in phone laptop; do echo VP $v; node tools/perf/trace.js --root dist --vp $v | sed -n 2,9p | cut -c1-250; node tools/perf/trace.js --root dist --vp $v --warm | sed -n 3,8p | cut -c1-250; done

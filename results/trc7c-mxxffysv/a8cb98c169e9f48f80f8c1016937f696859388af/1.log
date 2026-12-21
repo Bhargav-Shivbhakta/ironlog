@@ -1,0 +1,26 @@
+$ node tools/release/build.js >/dev/null 2>&1; for v in phone laptop; do echo VP $v; node tools/perf/trace.js --root dist --vp $v | sed -n 2,9p | cut -c1-250; node tools/perf/trace.js --root dist --vp $v --warm | sed -n 3,8p | cut -c1-250; done
+VP phone
+script 23 ms: 
+task 147 ms at 406 ms: Layout 132 | UpdateLayoutTree 7 | FunctionCall boot-I7GJVE7O.js 0
+task 77 ms at 792 ms: UpdateLayoutTree 29 | ParseHTML 6 | Layout 1 | FunctionCall boot-I7GJVE7O.js 0
+task 67 ms at 218 ms: 
+task 65 ms at 727 ms: UpdateLayoutTree 52 | Layout 7 | ParseHTML 0 | FunctionCall boot-I7GJVE7O.js 0
+task 60 ms at 986 ms: UpdateLayoutTree 55 | Layout 3 | FunctionCall boot-I7GJVE7O.js 0 | ParseHTML 0
+task 77 ms at 660 ms: UpdateLayoutTree 25 | ParseHTML 8 | Layout 1 | FunctionCall boot-I7GJVE7O.js 0
+task 62 ms at 598 ms: UpdateLayoutTree 57 | Layout 1 | ParseHTML 0 | FunctionCall boot-I7GJVE7O.js 0
+task 57 ms at 870 ms: UpdateLayoutTree 52 | Layout 2 | FunctionCall boot-I7GJVE7O.js 0 | ParseHTML 0
+task 55 ms at 340 ms: Layout 43 | UpdateLayoutTree 7 | FunctionCall boot-I7GJVE7O.js 0
+VP laptop
+script 25 ms: 
+task 128 ms at 605 ms: Layout 85 | Paint 9 | UpdateLayoutTree 8 | HitTest 0 | FireAnimationFrame 0
+task 98 ms at 485 ms: Layout 84 | UpdateLayoutTree 5 | Paint 5 | FireAnimationFrame 1 | FunctionCall chunk-QGX25WTN.js 0
+task 85 ms at 861 ms: Layout 51 | UpdateLayoutTree 8 | Paint 7 | HitTest 1 | FireAnimationFrame 0
+task 62 ms at 266 ms: 
+task 54 ms at 792 ms: Layout 35 | UpdateLayoutTree 5 | Paint 4 | HitTest 0 | FireAnimationFrame 0
+task 51 ms at 740 ms: TimerFire 50 | ParseHTML 8 | UpdateLayoutTree 1 | FunctionCall boot-I7GJVE7O.js 0 | FunctionCall 0
+task 106 ms at 435 ms: Layout 70 | UpdateLayoutTree 9 | Paint 7 | HitTest 0 | FireAnimationFrame 0
+task 84 ms at 324 ms: Layout 68 | UpdateLayoutTree 6 | Paint 4 | FireAnimationFrame 0 | FunctionCall chunk-QGX25WTN.js 0
+task 69 ms at 652 ms: Layout 39 | Paint 7 | UpdateLayoutTree 6 | HitTest 1 | FireAnimationFrame 1
+task 56 ms at 2254 ms: UpdateLayoutTree 33 | Layout 7 | Paint 3 | HitTest 0
+
+
