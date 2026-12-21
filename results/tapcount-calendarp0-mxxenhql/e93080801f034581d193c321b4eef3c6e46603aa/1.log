@@ -1,0 +1,14 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/calendar-l.json --page "features/calendar/dev.html?widgets=calendar:L" --widths 390; true
+PASS precision 390 | daily  0 taps | L: see today's next things (no tap)
+PASS precision 390 | daily  1 tap  | L: pick another day (week strip)
+PASS precision 390 | daily  1 tap  | L: next week, then see it (arrow)
+PASS precision 390 | daily  2 taps | L: back to today after moving (arrows)
+PASS precision 390 | daily  1 tap  | L: switch to the Month view (tab)
+PASS precision 390 | daily  1 tap  | L: switch to the Week view (tab)
+PASS precision 390 | daily  1 tap  | L: switch to the Day view (tab)
+PASS precision 390 | daily  1 tap  | L: whose calendar, Me only (segment)
+PASS precision 390 | daily  1 tap  | L: whose calendar, the partner's (segment)
+PASS precision 390 | daily  1 tap  | L: open an event and see it (tap the row)
+PASS precision 390 | daily  1 tap  | L: open a video call event, Join is there (tap the row)
+
+ERROR spawnSync bash ETIMEDOUT
