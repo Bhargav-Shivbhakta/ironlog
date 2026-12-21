@@ -1,0 +1,302 @@
+$ node --test engines/clock/test/*.test.js tools/test/lib/taps.test.js
+TAP version 13
+# Subtest: alarm: add, ring at its minute, snooze remembers the length, undo
+ok 1 - alarm: add, ring at its minute, snooze remembers the length, undo
+  ---
+  duration_ms: 25.124918
+  type: 'test'
+  ...
+# Subtest: bad time gives a plain message
+ok 2 - bad time gives a plain message
+  ---
+  duration_ms: 0.903206
+  type: 'test'
+  ...
+# Subtest: timers: several, labelled, ring once, more time
+ok 3 - timers: several, labelled, ring once, more time
+  ---
+  duration_ms: 4.131977
+  type: 'test'
+  ...
+# Subtest: focus: from a block, ticks it, writes minutes, undo
+ok 4 - focus: from a block, ticks it, writes minutes, undo
+  ---
+  duration_ms: 4.118226
+  type: 'test'
+  ...
+# Subtest: focus: end early keeps what was worked; under 30 s saves nothing
+ok 5 - focus: end early keeps what was worked; under 30 s saves nothing
+  ---
+  duration_ms: 2.506685
+  type: 'test'
+  ...
+# Subtest: reminders: armed for push only when switched on; cancelled when an alarm goes
+ok 6 - reminders: armed for push only when switched on; cancelled when an alarm goes
+  ---
+  duration_ms: 5.675565
+  type: 'test'
+  ...
+# Subtest: push errors each say something plain
+ok 7 - push errors each say something plain
+  ---
+  duration_ms: 4.539698
+  type: 'test'
+  ...
+# Subtest: native switch: unavailable says why; on = alarms wording
+ok 8 - native switch: unavailable says why; on = alarms wording
+  ---
+  duration_ms: 1.211569
+  type: 'test'
+  ...
+# Subtest: automations: wake alarm is a proposal; yes sets it; undo removes it
+ok 9 - automations: wake alarm is a proposal; yes sets it; undo removes it
+  ---
+  duration_ms: 1.906133
+  type: 'test'
+  ...
+# Subtest: focus for a calendar event keeps the event id on the saved session
+ok 10 - focus for a calendar event keeps the event id on the saved session
+  ---
+  duration_ms: 1.605562
+  type: 'test'
+  ...
+# Subtest: insight cards for Clock come from engines/insights (K2 needs weeks of sessions, then speaks plainly)
+ok 11 - insight cards for Clock come from engines/insights (K2 needs weeks of sessions, then speaks plainly)
+  ---
+  duration_ms: 32.467452
+  type: 'test'
+  ...
+# golden cases: {"nextAlarm":1200,"watcher":360,"watcherRings":142,"focus":600,"focusToday":600,"stopwatch":2000,"timers":300,"geo":601,"world":450,"worldKnownFixes":85}
+# Subtest: next alarm equals live nextUpcomingAlarm: which alarm and the same minute (3 zones)
+ok 12 - next alarm equals live nextUpcomingAlarm: which alarm and the same minute (3 zones)
+  ---
+  duration_ms: 909.636681
+  type: 'test'
+  ...
+# Subtest: "in 0h 60m" (live rounding slip) reads as 1 hour here
+ok 13 - "in 0h 60m" (live rounding slip) reads as 1 hour here
+  ---
+  duration_ms: 0.223907
+  type: 'test'
+  ...
+# Subtest: watcher equals live hubCheckAlarms: same alarm at the same minute, same order (3 zones)
+ok 14 - watcher equals live hubCheckAlarms: same alarm at the same minute, same order (3 zones)
+  ---
+  duration_ms: 1701.048765
+  type: 'test'
+  ...
+# Subtest: focus minutes and phases equal live advanceFocus / endFocusSession (rounds = 1)
+ok 15 - focus minutes and phases equal live advanceFocus / endFocusSession (rounds = 1)
+  ---
+  duration_ms: 668.574931
+  type: 'test'
+  ...
+# Subtest: focus minutes today equal live todayFocusMinutes (3 zones)
+ok 16 - focus minutes today equal live todayFocusMinutes (3 zones)
+  ---
+  duration_ms: 507.050679
+  type: 'test'
+  ...
+# Subtest: stopwatch display equals live fmtStopwatch
+ok 17 - stopwatch display equals live fmtStopwatch
+  ---
+  duration_ms: 4.519008
+  type: 'test'
+  ...
+# Subtest: timers restored after a reload equal live loadTimers
+ok 18 - timers restored after a reload equal live loadTimers
+  ---
+  duration_ms: 181.372405
+  type: 'test'
+  ...
+# Subtest: map maths equals live: distance, nearest zone, projection, land outline
+ok 19 - map maths equals live: distance, nearest zone, projection, land outline
+  ---
+  duration_ms: 56.554586
+  type: 'test'
+  ...
+# Subtest: world clock rows equal live tickOneCity (time, "+5h 30m", Tomorrow/Yesterday) in 3 zones
+ok 20 - world clock rows equal live tickOneCity (time, "+5h 30m", Tomorrow/Yesterday) in 3 zones
+  ---
+  duration_ms: 414.261168
+  type: 'test'
+  ...
+# Subtest: three deliberate breaks would be caught (the goldens bite)
+ok 21 - three deliberate breaks would be caught (the goldens bite)
+  ---
+  duration_ms: 0.337728
+  type: 'test'
+  ...
+# Subtest: timer left rounds up and a trip counts from its first day to its last
+ok 22 - timer left rounds up and a trip counts from its first day to its last
+  ---
+  duration_ms: 0.242645
+  type: 'test'
+  ...
+# Subtest: sleep: wind-down time, goal limits and night range
+ok 23 - sleep: wind-down time, goal limits and night range
+  ---
+  duration_ms: 1.255966
+  type: 'test'
+  ...
+# Subtest: parseTime accepts how people type, rejects the rest
+ok 24 - parseTime accepts how people type, rejects the rest
+  ---
+  duration_ms: 0.866131
+  type: 'test'
+  ...
+# Subtest: snooze length falls back to 9
+ok 25 - snooze length falls back to 9
+  ---
+  duration_ms: 0.089134
+  type: 'test'
+  ...
+# Subtest: parseDuration reads recipe-style text
+ok 26 - parseDuration reads recipe-style text
+  ---
+  duration_ms: 0.960242
+  type: 'test'
+  ...
+# Subtest: recent timers: newest first, six kept, no repeats
+ok 27 - recent timers: newest first, six kept, no repeats
+  ---
+  duration_ms: 0.299239
+  type: 'test'
+  ...
+# Subtest: sleep: wake from the first block, bedtime from the goal
+ok 28 - sleep: wake from the first block, bedtime from the goal
+  ---
+  duration_ms: 0.325819
+  type: 'test'
+  ...
+# Subtest: push plan: weekly per weekday; diff writes only what changed; cancel what is gone
+ok 29 - push plan: weekly per weekday; diff writes only what changed; cancel what is gone
+  ---
+  duration_ms: 10.775264
+  type: 'test'
+  ...
+# Subtest: together: at most five, a stale member is not live
+ok 30 - together: at most five, a stale member is not live
+  ---
+  duration_ms: 0.180371
+  type: 'test'
+  ...
+# Subtest: sounds: owned recipes only; a licensed slot stays empty and unusable without file, licence and credit
+ok 31 - sounds: owned recipes only; a licensed slot stays empty and unusable without file, licence and credit
+  ---
+  duration_ms: 0.131568
+  type: 'test'
+  ...
+# Subtest: city search, night there, a good time to call
+ok 32 - city search, night there, a good time to call
+  ---
+  duration_ms: 1.896458
+  type: 'test'
+  ...
+# Subtest: history keeps 200, newest first
+ok 33 - history keeps 200, newest first
+  ---
+  duration_ms: 1.93089
+  type: 'test'
+  ...
+# Subtest: focus log: goal default 180, streak, meter
+ok 34 - focus log: goal default 180, streak, meter
+  ---
+  duration_ms: 0.437086
+  type: 'test'
+  ...
+# Subtest: stopwatch: laps are cumulative and splits flag best and worst
+ok 35 - stopwatch: laps are cumulative and splits flag best and worst
+  ---
+  duration_ms: 0.244858
+  type: 'test'
+  ...
+# Subtest: sun: London midwinter, long night in the arctic
+ok 36 - sun: London midwinter, long night in the arctic
+  ---
+  duration_ms: 0.271898
+  type: 'test'
+  ...
+# Subtest: an alarm in a far time zone rings by that zone
+ok 37 - an alarm in a far time zone rings by that zone
+  ---
+  duration_ms: 0.444197
+  type: 'test'
+  ...
+# Subtest: days text
+ok 38 - days text
+  ---
+  duration_ms: 0.134412
+  type: 'test'
+  ...
+# Subtest: structure: every engine file under 300 lines, no DOM, no live-app imports, no personal data
+ok 39 - structure: every engine file under 300 lines, no DOM, no live-app imports, no personal data
+  ---
+  duration_ms: 1.37138
+  type: 'test'
+  ...
+# Subtest: countSteps counts clicks only, not typing/expect/wait/toast
+ok 40 - countSteps counts clicks only, not typing/expect/wait/toast
+  ---
+  duration_ms: 0.742365
+  type: 'test'
+  ...
+# Subtest: setup clicks are not taps
+ok 41 - setup clicks are not taps
+  ---
+  duration_ms: 0.178478
+  type: 'test'
+  ...
+# Subtest: frequency: daily flag, frequency field, default weekly
+ok 42 - frequency: daily flag, frequency field, default weekly
+  ---
+  duration_ms: 0.124708
+  type: 'test'
+  ...
+# Subtest: daily: 2 passes, 3 fails even when declared 3
+ok 43 - daily: 2 passes, 3 fails even when declared 3
+  ---
+  duration_ms: 0.216756
+  type: 'test'
+  ...
+# Subtest: weekly: 3 passes, 4 fails even when declared 4; once is exempt
+ok 44 - weekly: 3 passes, 4 fails even when declared 4; once is exempt
+  ---
+  duration_ms: 0.195944
+  type: 'test'
+  ...
+# Subtest: real count above declared fails and prints both
+ok 45 - real count above declared fails and prints both
+  ---
+  duration_ms: 0.106139
+  type: 'test'
+  ...
+# Subtest: real count below declared passes; undeclared only checks the rule
+ok 46 - real count below declared passes; undeclared only checks the rule
+  ---
+  duration_ms: 0.936667
+  type: 'test'
+  ...
+# Subtest: undo clicks are not taps
+ok 47 - undo clicks are not taps
+  ---
+  duration_ms: 0.095734
+  type: 'test'
+  ...
+# Subtest: chained only when declared
+ok 48 - chained only when declared
+  ---
+  duration_ms: 0.200381
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4566.204644
+
+

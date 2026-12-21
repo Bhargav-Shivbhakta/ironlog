@@ -1,0 +1,9 @@
+request: clock-v4-edge-mxxb4yds by builder
+PASS 286s #1 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&running=1&h12=1' --widths 390,820 --larger --jobs tools/test/jobs/clock-m-running.json
+PASS 506s #2 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&h12=1' --widths 390,820 --larger --jobs tools/test/jobs/clock-l.json
+PASS 505s #3 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&theme=dark' --widths 390,1440 --larger --jobs tools/test/jobs/clock-l.json
+PASS 286s #4 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&theme=dark&running=1' --widths 390,1440 --larger --jobs tools/test/jobs/clock-m-running.json
+PASS 60s #5 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&long=1&big=1' --widths 390,820,1440 --larger
+PASS 60s #6 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&long=1&big=1&running=1' --widths 390,820,1440 --larger
+PASS 26s #7 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:S&long=1&big=1' --widths 390,1440 --larger
+PASS 5s #8 node --test engines/clock/test/*.test.js tools/test/lib/taps.test.js

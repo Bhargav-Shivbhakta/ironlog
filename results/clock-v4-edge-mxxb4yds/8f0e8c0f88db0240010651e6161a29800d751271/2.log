@@ -1,0 +1,28 @@
+$ node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&h12=1' --widths 390,820 --larger --jobs tools/test/jobs/clock-l.json
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:PASS jobs:PASS(15) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 15 jobs
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:PASS(15) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 15 jobs
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:PASS(15) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 15 jobs
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:PASS(15) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 15 jobs
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:PASS jobs:PASS(15) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 15 jobs
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:PASS(15) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 15 jobs
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS jobs:PASS(15) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 15 jobs
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:PASS jobs:PASS(15) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 15 jobs
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(16) toast:PASS jobs:PASS(15) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 15 jobs
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:PASS(15) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 15 jobs
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:PASS(15) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 15 jobs
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:PASS(15) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 15 jobs
+RESULT: PASS (0 warnings)
+
+
