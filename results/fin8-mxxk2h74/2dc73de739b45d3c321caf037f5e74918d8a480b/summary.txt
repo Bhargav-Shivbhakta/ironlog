@@ -1,0 +1,2 @@
+request: fin8-mxxk2h74 by builder
+FAIL 544s #1 node tools/release/build.js >/dev/null 2>&1; for i in 1 2; do node tools/perf/profile.js --root dist --runs 3 --vp phone,laptop --net fast4g --query seed=0 | grep -E '^\| (today|training|budget|clock)' | awk -F'|' '{print $2,"cold",$12,"warm",$13}'; done; node tools/test/doors-open.js 2>&1 | grep -cE '^PASS'; node tools/test/doors-open.js 2>&1 | grep -E '^FAIL'

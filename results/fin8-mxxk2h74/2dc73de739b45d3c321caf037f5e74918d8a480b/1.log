@@ -1,0 +1,56 @@
+$ node tools/release/build.js >/dev/null 2>&1; for i in 1 2; do node tools/perf/profile.js --root dist --runs 3 --vp phone,laptop --net fast4g --query seed=0 | grep -E '^\| (today|training|budget|clock)' | awk -F'|' '{print $2,"cold",$12,"warm",$13}'; done; node tools/test/doors-open.js 2>&1 | grep -cE '^PASS'; node tools/test/doors-open.js 2>&1 | grep -E '^FAIL'
+ today  cold  1 / 64  warm  0 / 0 
+ training  cold  0 / 0  warm  0 / 0 
+ budget  cold  0 / 0  warm  0 / 0 
+ today  cold  0 / 0  warm  0 / 0 
+ training  cold  1 / 50  warm  1 / 51 
+ budget  cold  1 / 50  warm  1 / 51 
+ today  cold  1 / 61  warm  1 / 53 
+ training  cold  0 / 0  warm  0 / 0 
+ budget  cold  0 / 0  warm  0 / 0 
+ today  cold  0 / 0  warm  0 / 0 
+ training  cold  1 / 56  warm  1 / 53 
+ budget  cold  1 / 51  warm  1 / 51 
+22
+today phone cold ready 0.76 warm 0.20
+training phone cold ready 0.70 warm 0.20
+diet phone cold ready 0.69 warm 0.22
+todo phone cold ready 0.70 warm 0.21
+schedule phone cold ready 0.69 warm 0.21
+grocery phone cold ready 0.69 warm 0.20
+budget phone cold ready 0.70 warm 0.23
+skin phone cold ready 0.69 warm 0.20
+chores phone cold ready 0.69 warm 0.20
+pledge phone cold ready 0.69 warm 0.20
+today laptop cold ready 0.75 warm 0.20
+training laptop cold ready 0.69 warm 0.20
+diet laptop cold ready 0.72 warm 0.21
+todo laptop cold ready 0.69 warm 0.20
+schedule laptop cold ready 0.69 warm 0.19
+grocery laptop cold ready 0.68 warm 0.19
+budget laptop cold ready 0.69 warm 0.19
+skin laptop cold ready 0.69 warm 0.20
+chores laptop cold ready 0.69 warm 0.19
+pledge laptop cold ready 0.69 warm 0.19
+today phone cold ready 0.75 warm 0.19
+training phone cold ready 0.68 warm 0.20
+diet phone cold ready 0.69 warm 0.20
+todo phone cold ready 0.69 warm 0.20
+schedule phone cold ready 0.69 warm 0.20
+grocery phone cold ready 0.69 warm 0.20
+budget phone cold ready 0.69 warm 0.20
+skin phone cold ready 0.69 warm 0.20
+chores phone cold ready 0.69 warm 0.20
+pledge phone cold ready 0.69 warm 0.21
+today laptop cold ready 0.76 warm 0.21
+training laptop cold ready 0.69 warm 0.20
+diet laptop cold ready 0.69 warm 0.20
+todo laptop cold ready 0.69 warm 0.20
+schedule laptop cold ready 0.69 warm 0.20
+grocery laptop cold ready 0.69 warm 0.19
+budget laptop cold ready 0.69 warm 0.19
+skin laptop cold ready 0.69 warm 0.21
+chores laptop cold ready 0.69 warm 0.20
+pledge laptop cold ready 0.69 warm 0.20
+
+
