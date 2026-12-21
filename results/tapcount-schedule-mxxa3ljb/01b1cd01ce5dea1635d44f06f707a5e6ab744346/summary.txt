@@ -1,0 +1,15 @@
+request: tapcount-schedule-mxxa3ljb by builder
+PASS 150s #1 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-banner.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390,1440; true
+    FAIL precision 390 | daily  0 taps | Banner: answer the reminder with Done (1 tap) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | Banner: snooze the reminder (1 tap) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Banner: answer the reminder with Done (1 tap) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Banner: snooze the reminder (1 tap) | locator.click: Timeout 3000ms exceeded.
+TIMEOUT 1500s #2 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-l.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390,1440; true
+    FAIL precision 390 | weekly 2 taps | L: 25 Settings: turn travel times on shows why it is off (menu, Settings) | locator.waitFor: Timeout 2500ms exceeded.
+PASS 330s #3 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-m.json --page "features/schedule/dev.html?widgets=schedule:M" --widths 390,1440; true
+PASS 81s #4 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-review.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390,1440; true
+    FAIL precision 390 | daily  0 taps | L: 15 Morning review: Yes (one tap; run on ?time=06:50, before any block is missed) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | L: 15 Morning review: Yes (one tap; run on ?time=06:50, before any block is missed) | locator.click: Timeout 3000ms exceeded.
+PASS 265s #5 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-s.json --page "features/schedule/dev.html?widgets=schedule:S" --widths 390,1440; true
+PASS 329s #6 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-tall.json --page "features/schedule/dev.html?widgets=schedule:T" --widths 820,1440; true
+PASS 459s #7 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-wide.json --page "features/schedule/dev.html?widgets=schedule:W" --widths 820,1440; true
