@@ -1,0 +1,2 @@
+request: fin9-mxxrsj7r by builder
+FAIL 286s #1 node tools/release/build.js >/dev/null 2>&1; node tools/perf/profile.js --root dist --runs 3 --vp phone,laptop --net fast4g --query seed=0 | grep -E '^\| today' | awk -F'|' '{print $2,"cold",$12,"warm",$13}'; node tools/test/paywall-shot.js | grep -E 'FAIL|sheet|paywall controls'; node tools/test/doors-open.js > /tmp/d.txt 2>&1; grep -cE '^PASS' /tmp/d.txt; grep -E '^FAIL' /tmp/d.txt

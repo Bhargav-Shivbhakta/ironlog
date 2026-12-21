@@ -1,0 +1,32 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/profile.js --root dist --runs 3 --vp phone,laptop --net fast4g --query seed=0 | grep -E '^\| today' | awk -F'|' '{print $2,"cold",$12,"warm",$13}'; node tools/test/paywall-shot.js | grep -E 'FAIL|sheet|paywall controls'; node tools/test/doors-open.js > /tmp/d.txt 2>&1; grep -cE '^PASS' /tmp/d.txt; grep -E '^FAIL' /tmp/d.txt
+ today  cold  0 / 0  warm  1 / 53 
+ today  cold  1 / 59  warm  0 / 0 
+390px acts: quick.open nav|today nav|apps nav|search nav|settings open|training open|diet open|todo open|schedule open|grocery paywall|budget open|skin open|chores paywall|pledge open|calendar open|clock person.menu lay.edit banner.menu d.sheet|day d.sheet|meal|v:m-bf d.eat|v:m-bf d.skip|v:m-bf stack.go|0 stack.go|1 stack.go|2 open|today open|budget get|budget open|pledge get|pledge
+390px: 5 paywall controls paywall|budget: Budget Get | paywall|pledge: Pledge Get | paywall|budget: Get | paywall|pledge: Get | paywall|skin: See the bundle
+  sheet text: Get Budget Budget is not in your apps yet. Buying apps arrives with accounts and purchases (a later stage). Close
+1440px acts: quick.open nav|today nav|apps nav|search nav|settings open|training open|diet open|todo open|schedule open|grocery paywall|budget open|skin open|chores paywall|pledge open|calendar open|clock person.menu lay.edit banner.menu panel.toggle d.day|-1 d.sheet|week d.day|1 d.menu d.sheet|day d.sheet|habits d.sheet|meal|v:m-bf d.eat|v:m-bf d.skip|v:m-bf d.sheet|meal|v:m-lu d.eat|v:m-lu d.skip|v:m-lu d.sheet|meal|v:m-sn d.eat|v:m-sn d.skip|v:m-sn d.sheet|meal|v:m-di d.eat|v:m-di d.skip|v:m-di d.sheet|log open|today
+1440px: 5 paywall controls paywall|budget: Budget
+  sheet text: Get Budget Budget is not in your apps yet. Buying apps arrives with accounts and purchases (a later stage). Close
+22
+today phone cold ready 0.78 warm 0.25
+training phone cold ready 0.71 warm 0.23
+diet phone cold ready 0.72 warm 0.23
+todo phone cold ready 0.71 warm 0.23
+schedule phone cold ready 0.71 warm 0.23
+grocery phone cold ready 0.71 warm 0.23
+budget phone cold ready 0.72 warm 0.23
+skin phone cold ready 0.71 warm 0.23
+chores phone cold ready 0.72 warm 0.23
+pledge phone cold ready 0.72 warm 0.23
+today laptop cold ready 0.78 warm 0.23
+training laptop cold ready 0.72 warm 0.24
+diet laptop cold ready 0.71 warm 0.24
+todo laptop cold ready 0.72 warm 0.23
+schedule laptop cold ready 0.72 warm 0.23
+grocery laptop cold ready 0.73 warm 0.24
+budget laptop cold ready 0.72 warm 0.24
+skin laptop cold ready 0.72 warm 0.25
+chores laptop cold ready 0.73 warm 0.25
+pledge laptop cold ready 0.73 warm 0.27
+
+
