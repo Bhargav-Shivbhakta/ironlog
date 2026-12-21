@@ -92,7 +92,7 @@ export function add(m, D) {
   const a = D.form, k = a.kind, ph = { event: 'Coffee with Jo', task: 'Pick up the parcel', chore: 'Clean the windows' }[k];
   const dayc = `<div class="fld"><span class="fl">Day</span><div class="chips" role="radiogroup" aria-label="Day">${m.b.days.map((q, i) => chip('add.day|' + q.date, i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DAY_SHORT[weekday(q.date)], a.date === q.date, 'radio')).join('')}</div></div>`;
   let b = `<form id="addf" data-form="add" class="addf">`;
-  if (k === 'event') b += `<div class="fld"><label for="add-say">Say it in a sentence</label><input class="input" id="add-say" data-in="add.say" value="${esc(a.say || '')}" placeholder="Dentist Tue 3pm at Smile Dental" autocomplete="off"></div><div id="add-pv" aria-live="polite">${preview(m, D)}</div>`;
+  if (k === 'event') b += `<div class="fld"><label for="add-say">Say it in a sentence</label><input class="input" id="add-say" data-in="add.say" value="${esc(a.say || '')}" placeholder="Dentist Tue 3pm, or: task Renew passport" autocomplete="off"></div><div id="add-pv" aria-live="polite">${preview(m, D)}</div>`;
   b += seg('add.kind', [['event', 'Event'], ['task', 'Task'], ['chore', 'Chore']], k, 'What to add', true) + `<div class="fld"><label for="add-title">Name</label><input class="input" id="add-title" data-in="add.title" value="${esc(a.title)}" placeholder="${ph}" autocomplete="off"></div>` + dayc;
   if (k === 'event') {
     const w = (D.times || []).slice(); if (!w.includes(a.start)) w.unshift(a.start);

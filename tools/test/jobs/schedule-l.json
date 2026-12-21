@@ -414,7 +414,7 @@
   ]
  },
  {
-  "name": "L: 25 Settings: turn travel times on shows why it is off (menu, Settings)",
+  "name": "L: 25 Settings: travel times stay hidden until the map service exists; places can be added (menu, Settings)",
   "taps": 2,
   "daily": false,
   "steps": [
@@ -425,7 +425,7 @@
     "click": ".cm-menu [data-act=\"s.set.open\"]"
    },
    {
-    "expect": "map service"
+    "expect": "Morning review"
    }
   ]
  },
@@ -669,6 +669,130 @@
    },
    {
     "expect": "Timed tasks in your day"
+   }
+  ]
+ },
+ {
+  "name": "L: 37 A routine block whose end equals its start is refused (menu, Routine, block, times, Save)",
+  "taps": 4,
+  "daily": false,
+  "once": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.rt.open\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"s.rt.edit|\"] >> nth=0"
+   },
+   {
+    "type": [
+     "#rt-s",
+     "08:00"
+    ]
+   },
+   {
+    "type": [
+     "#rt-e",
+     "08:00"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"s.rt.save\"]"
+   },
+   {
+    "expect": "different end time"
+   }
+  ]
+ },
+ {
+  "name": "L: 38 Add a task by typing it (2 taps: +, type \"task ...\", Add)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.add.open\"]"
+   },
+   {
+    "type": [
+     "#add-say",
+     "task Renew passport"
+    ]
+   },
+   {
+    "expect": "Adds a task"
+   },
+   {
+    "click": ".sheet [data-act=\"s.add.go\"]"
+   },
+   {
+    "expect": "added to To-Do"
+   }
+  ]
+ },
+ {
+  "name": "L: 39 Add a chore by typing it (2 taps: +, type \"chore ...\", Add)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.add.open\"]"
+   },
+   {
+    "type": [
+     "#add-say",
+     "chore Clean the windows"
+    ]
+   },
+   {
+    "expect": "Adds a chore"
+   },
+   {
+    "click": ".sheet [data-act=\"s.add.go\"]"
+   },
+   {
+    "expect": "added to Chores"
+   }
+  ]
+ },
+ {
+  "name": "L: 40 Missed blocks come first, then the morning review: See, Move, Yes (3 taps)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.rp.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"s.rp.apply\"]"
+   },
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.rv.yes|morning\"]"
+   },
+   {
+    "expect": "Have a good day"
+   }
+  ]
+ },
+ {
+  "name": "L: 41 Settings has no hint lines or dead switches (menu, Settings)",
+  "taps": 2,
+  "daily": false,
+  "once": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.set.open\"]"
+   },
+   {
+    "expect": "Coming later"
+   },
+   {
+    "expect": "Morning review"
    }
   ]
  }

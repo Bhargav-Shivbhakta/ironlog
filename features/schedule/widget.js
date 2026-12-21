@@ -10,7 +10,7 @@ import { toMin } from '../../engines/schedule/clock.js';
 import { move as tlMove, resize as tlResize, overlapping, warning, nearestFree, liftsOnHold, HOLD_MS, HOLD_SLOP_PX } from '../../engines/schedule/timeline.js';
 import { rankTasks, } from '../../engines/schedule/agenda.js';
 import { parseTimetable } from '../../engines/schedule/parse.js';
-import { WEEK_ORDER } from '../../engines/schedule/blocks.js';
+import { WEEK_ORDER, validateWeek } from '../../engines/schedule/blocks.js';
 import { widgetBody, headTools, headMeta } from './widget-views.js';
 import * as A from './sheets.js';
 import * as B from './sheets2.js';
@@ -139,7 +139,13 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
   // ---------- add: the preview card, the form ----------
   let pvTimer = 0;
   async function updatePreview() {
-    const t = (D.form.say || '').trim(); if (!t) { D.pv = null; } else D.pv = await S.preview(t, { date: m.b.today });
+    const t = (D.form.say || '').trim(), kw = /^(task|chore)\s*[:\-]?\s+(.+)$/i.exec(t);
+    if (kw) {                                              // "task renew passport" / "chore clean the windows": a task or chore in the same two taps as an event
+      D.form.kind = kw[1].toLowerCase(); D.form.title = kw[2].trim(); D.form.autoKind = true; D.pv = null;
+      const bx = handle && handle.el.querySelector('#add-pv'); if (bx) bx.innerHTML = `<p class="cline">${esc(D.form.kind === 'task' ? 'Adds a task' : 'Adds a chore')}: ${esc(D.form.title)}</p>`; const tt = handle && handle.el.querySelector('#add-title'); if (tt) tt.value = D.form.title; return;
+    }
+    if (D.form.autoKind) { D.form.kind = 'event'; D.form.autoKind = false; }
+    if (!t) { D.pv = null; } else D.pv = await S.preview(t, { date: m.b.today });
     const p = D.pv && D.pv.parsed; if (p) { D.form.title = p.title || D.form.title; D.form.date = p.date || D.form.date; if (p.start) D.form.start = p.start; if (p.start && p.end) D.form.len = Math.max(5, toMin(p.end) - toMin(p.start)); if (p.repeat && p.repeat.type) D.form.repeat = p.repeat.type; D.form.location = p.location || ''; if (D.pv.travel && D.pv.travel.minutes) D.form.trm = String(D.pv.travel.minutes); }
     const box = handle && handle.el.querySelector('#add-pv'); if (box) box.innerHTML = A.preview(m, D); const ti = handle && handle.el.querySelector('#add-title'); if (ti && p) ti.value = D.form.title;
   }
@@ -257,7 +263,8 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     'rt.save': async () => { const e = D.edit, ok = /^\d{1,2}:\d{2}$/; if (!e.activity.trim() || !ok.test(e.start) || !ok.test(e.end)) { D.err = 'Type a name and times like 09:00.'; return redrawSheet(); }
       const u = urlOk(e.url); if (u.error) { D.err = u.message; return redrawSheet(); }
       const dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).slice(), nb = { ...(list.find((x) => x.id === e.id) || {}), start: e.start.padStart(5, '0'), end: e.end.padStart(5, '0'), activity: e.activity.trim(), link: e.url && e.url.trim() ? { app: 'url', url: u.url, label: 'Link' } : e.link ? { app: e.link } : null }; if (!e.id) delete nb.id;
-      const next = e.id ? list.map((x) => (x.id === e.id ? nb : x)) : list.concat(nb); return saveRoutine(next, e.id ? e.activity.trim() + ' saved' : e.activity.trim() + ' added'); },
+      const next = e.id ? list.map((x) => (x.id === e.id ? nb : x)) : list.concat(nb); const bad = validateWeek({ [D.day]: next }, [D.day]); if (bad) { D.err = bad.message; return redrawSheet(); }
+      return saveRoutine(next, e.id ? e.activity.trim() + ' saved' : e.activity.trim() + ' added'); },
     'rt.del': async () => { const e = D.edit, dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).filter((x) => x.id !== e.id); return saveRoutine(list, e.activity + ' removed'); },
     'rt.alt': async (v) => { const dd = D.week[D.day], prev = JSON.parse(JSON.stringify(dd)); const variants = v === '1' ? { ref: m.b.today.slice(0, 8) + '01', every: 2, alts: [dd.blocks.map((b) => ({ ...b }))] } : null; await S.saveDay(D.day, dd.blocks, variants); D.week = await S.week(); D.alt = 0; await refresh(); say({ msg: v === '1' ? D.day + ' now alternates weeks' : D.day + ' is the same every week', undo: async () => { await S.saveDay(D.day, prev.blocks, prev.variants); } }); },
     'rt.altsel': async (v) => { D.alt = +v; await redrawSheet(); },

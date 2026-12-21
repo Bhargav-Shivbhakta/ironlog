@@ -254,3 +254,9 @@
 [data-app="schedule"] .scard.scard--one{min-height:0;height:auto}
 [data-app="schedule"] .scard-t{appearance:none;border:0;background:transparent;padding:0;margin:0;text-align:start;color:inherit;cursor:pointer;min-height:44px;max-width:100%;display:block;width:100%}
 [data-app="schedule"] .scard-t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-app="schedule"] .scard-t{min-width:0;overflow:hidden}
+[data-app="schedule"] .scard-t b{min-width:0;max-width:100%}
+[data-app="schedule"] .scard .bt-row{display:flex;gap:6px;min-width:0}
+[data-app="schedule"] .scard .bt-row .bt{flex:none;font-variant-numeric:tabular-nums}
+[data-app="schedule"] .scard .bt-row .bn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.widget--L[data-app="schedule"] .widget-body>.sumline{margin-top:4px}

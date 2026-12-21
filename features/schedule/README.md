@@ -66,3 +66,13 @@ Data: allow `moveTo,moveStart,moveEnd,moves,skipped` on `blockDone`; `busySlots`
 - 404 in the built door: `lazy.js` PEEKS use `import(file)` with a variable path, which esbuild leaves alone, so the built door asks for `/schedule/peek.js` (404) and never shows the peek. Not in Schedule's folders: lazy.js needs literal `import('../schedule/peek.js')` calls (same for every app with a peek). The 70 ms long task is in the shared shell (Pledge shows the same).
 - Press-and-hold check: runs on a fresh page and waits for `.tl-it.lifted`.
 - New tests `engines/schedule/test/round6.test.js`: repeat end date inclusive (bites when `until` is made exclusive), range read equals per-day reads.
+
+## Second verifier round (2026-12-21, docs/reviews/schedule-verify2-2026-12-21.md)
+- Review card: `.scard-t` can shrink, text ellipsises and never runs under its button. `clip-check.js` now also runs at `&time=06:50` (review card, also long text) and after See, Move, and fails on text under a button, text past the card edge, or a cut time.
+- Reminder card shows the time first ("12:30 Lunch with Sam"); the title is trimmed, never the time.
+- SCH-066: saving a routine block whose end equals its start is refused with "needs a start and a different end time" (`validateWeek`; overnight blocks stay allowed). Job 37 and a unit test.
+- Add a task or chore in 2 taps: +, type "task Renew passport" or "chore Clean the windows", Add (jobs 38, 39). An event is still +, type, Add.
+- Morning review job: `tools/test/jobs/schedule-review.json` runs the page at `&time=06:50` (before any block is missed): `node tools/test/training-taps.js tools/test/jobs/schedule-review.json --page "features/schedule/dev.html?widgets=schedule:L&time=06:50" --widths 390,820,1440`. The job tool has one page per file, so it cannot live in `schedule-l.json`. When blocks are missed, the missed-blocks card comes first: See, Move, Yes is 3 taps (job 40).
+- Settings: no hint lines, no sheet subtitle; Travel is hidden until the map service exists; the four always-off switches are one line "Coming later: ..." (job 41).
+- Empty gap above the summary line at 390: the summary now follows the last row instead of being pushed to the bottom.
+- `blocksRange` test now also ticks the last day, so a range that drops it fails (verified by breaking `r.date <= to`).

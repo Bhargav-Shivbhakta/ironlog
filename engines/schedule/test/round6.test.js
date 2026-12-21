@@ -19,8 +19,16 @@ test('repeat end date is inclusive through the engine: an event "until" a day sh
 });
 test('blocksRange (Insights, one read) gives the same blocks and ticks as reading each day', async () => {
   const S = setup({ today: '2026-12-14', hhmm: '09:00' }); await S.useRoutine();
-  for (const d of ['2026-12-10', '2026-12-11', '2026-12-12']) { const day = await S.day(d); await S.tick(d, day.blocks[0].id, true); }
-  const from = '2026-11-30', to = '2026-12-13', r = await S.blocksRange(from, to);
+  for (const d of ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13']) { const day = await S.day(d); await S.tick(d, day.blocks[0].id, true); }
+  const from = '2026-11-30', to = '2026-12-13'   // the last day (13 Dec) is ticked too, so a range that drops it fails
+  , r = await S.blocksRange(from, to);
   assert.equal(r.length, 14);
   for (let d = from, i = 0; d <= to; d = addDays(d, 1), i++) { const a = (await S.day(d)).blocks.map((b) => [b.id, b.done, b.start, b.end]), b = r[i].blocks.map((b) => [b.id, b.done, b.start, b.end]); assert.deepEqual(b, a, d); }
+});
+
+test('SCH-066: a routine block whose end equals its start is flagged by validateWeek; an overnight block is fine', async () => {
+  const { validateWeek } = await import('../blocks.js');
+  const bad = validateWeek({ Monday: [{ activity: 'Morning run', start: '06:30', end: '06:30' }] }, ['Monday']);
+  assert.ok(bad && /different end time/.test(bad.message) && bad.index === 0);
+  assert.equal(validateWeek({ Monday: [{ activity: 'Sleep', start: '22:00', end: '06:00' }] }, ['Monday']), null);
 });

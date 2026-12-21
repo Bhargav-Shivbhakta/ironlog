@@ -5,7 +5,7 @@ import { addDays, weekday } from '../../engines/time/civil.js';
 
 export const bannerHTML = (m) => {
   const b = m.b && m.b.banner; if (!b) return '';
-  return `<div class="scard scard--one banner" role="group" aria-label="Reminder"><span class="t"><b>${esc(b.title)}</b></span><span class="sc-b">${b.canDone ? btn('bn.done', 'Done', 'btn--primary') : ''}${btn('bn.snooze', '10 min', 'btn--secondary')}${ibtn('bn.x', 'x', 'Dismiss this reminder')}</span></div>`;
+  return `<div class="scard scard--one banner" role="group" aria-label="Reminder"><span class="t"><b class="bt-row">${b.start ? `<span class="bt">${esc(b.start)}</span>` : ''}<span class="bn">${esc(b.start ? String(b.title).replace(/\s+at\s+\d{1,2}:\d{2}\s*$/, '') : b.title)}</span></b></span><span class="sc-b">${b.canDone ? btn('bn.done', 'Done', 'btn--primary') : ''}${btn('bn.snooze', '10 min', 'btn--secondary')}${ibtn('bn.x', 'x', 'Dismiss this reminder')}</span></div>`;
 };
 
 export const ref = (x) => x.date + '~' + x.id;
