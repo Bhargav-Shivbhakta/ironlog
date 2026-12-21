@@ -1,0 +1,112 @@
+$ npm ci --prefix tools/release --no-audit --no-fund && (cd functions && npm ci --no-audit --no-fund) && cd test/rules && npm ci --no-audit --no-fund && cp ../../firestore.rules . && printf '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"auth":{"host":"127.0.0.1","port":9099},"ui":{"enabled":false}}}' > firebase.e2e.json && npx firebase emulators:exec --config firebase.e2e.json --only auth,firestore --project demo-hub-e2e "node ../../tools/release/e2e-emulator.js"
+
+added 85 packages in 3s
+
+added 254 packages in 2s
+
+added 693 packages in 8s
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub-e2e", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode ../../tools/release/e2e-emulator.js[22m
+PASS owner-setup dry run
+PASS owner-setup dry run wrote nothing
+PASS owner-setup: without APPLY nothing is written and no email is marked verified (review L1)
+PASS owner-setup --apply
+PASS after APPLY: emails verified, plan claim written, the other claim kept
+PASS both owners in one household
+PASS the person without a login added once
+PASS owner-setup again: nothing new
+PASS training: dry run
+PASS training: --run without --accept-gaps stops
+PASS training: --run copies and verifies
+PASS training: --verify again (incl. what the app shows, through its own read code: 5 checks)
+PASS training: a second dry run has nothing left to copy (all "already copied")
+PASS today: dry run
+PASS today: --run without --accept-gaps stops
+PASS today: --run copies and verifies
+PASS today: --verify again (incl. what the app shows, through its own read code: 5 checks)
+PASS today: a second dry run has nothing left to copy (all "already copied")
+PASS diet: dry run
+PASS diet: --run without --accept-gaps stops
+PASS diet: --run copies and verifies
+PASS diet: --verify again (incl. what the app shows, through its own read code: 4 checks)
+PASS diet: a second dry run has nothing left to copy (all "already copied")
+PASS chores: dry run
+PASS chores: --run without --accept-gaps stops
+PASS chores: --run copies and verifies
+PASS chores: --verify again (incl. what the app shows, through its own read code: 4 checks)
+PASS chores: a second dry run has nothing left to copy (all "already copied")
+PASS todo: dry run
+PASS todo: --run without --accept-gaps stops
+PASS todo: --run copies and verifies
+PASS todo: --verify again (incl. what the app shows, through its own read code: 5 checks)
+PASS todo: a second dry run has nothing left to copy (all "already copied")
+PASS schedule: dry run
+PASS schedule: --run without --accept-gaps stops
+PASS schedule: --run copies and verifies
+PASS schedule: --verify again (incl. what the app shows, through its own read code: 2 checks)
+PASS schedule: a second dry run has nothing left to copy (all "already copied")
+PASS budget: dry run
+PASS budget: --run without --accept-gaps stops
+PASS budget: --run copies and verifies
+PASS budget: --verify again
+PASS budget: a second dry run has nothing left to copy (all "already copied")
+PASS grocery: dry run
+PASS grocery: --run without --accept-gaps stops
+PASS grocery: --run copies and verifies
+PASS grocery: --verify again
+PASS grocery: a second dry run has nothing left to copy (all "already copied")
+PASS pledge: dry run
+PASS pledge: --run without --accept-gaps stops
+PASS pledge: --run copies and verifies
+PASS pledge: --verify again (incl. what the app shows, through its own read code: 1 checks)
+PASS pledge: a second dry run has nothing left to copy (all "already copied")
+PASS skin: dry run
+PASS skin: --run without --accept-gaps stops
+PASS skin: --run copies and verifies
+PASS skin: --verify again (incl. what the app shows, through its own read code: 2 checks)
+PASS skin: a second dry run has nothing left to copy (all "already copied")
+PASS clock: dry run
+PASS clock: --run without --accept-gaps stops
+PASS clock: --run copies and verifies
+PASS clock: --verify again (incl. what the app shows, through its own read code: 6 checks)
+PASS clock: a second dry run has nothing left to copy (all "already copied")
+PASS calendar: dry run
+PASS calendar: --run without --accept-gaps stops
+PASS calendar: --run copies and verifies
+PASS calendar: --verify again (incl. what the app shows, through its own read code: 1 checks)
+PASS calendar: a second dry run has nothing left to copy (all "already copied")
+PASS the old tree is exactly as before
+PASS an app without a converter is refused before sign-in (notes)
+PASS signing in as the wrong person stops
+
+ALL PASS
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@firebase/util@1.15.4',
+npm warn EBADENGINE   required: { node: '>=24.12.0' },
+npm warn EBADENGINE   current: { node: 'v22.24.0', npm: '10.9.9' }
+npm warn EBADENGINE }
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated tar@6.2.1: Old versions of tar are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+npm warn deprecated json-ptr@3.1.1: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+
+
+
