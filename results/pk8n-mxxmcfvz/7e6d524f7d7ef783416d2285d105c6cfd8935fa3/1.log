@@ -1,0 +1,64 @@
+$ node tools/test/peek-compare.js clock --widths 390,1440 2>&1 | cut -c1-300
+PASS  clock S 390px precision light
+PASS  clock S 390px precision dark
+PASS  clock S 390px almanac light
+PASS  clock S 390px almanac dark
+PASS  clock S 390px daylight light
+FAIL  clock S 390px daylight dark  HTML differs; pixels {"px":300,"box":[78,64,95,87]}
+PASS  clock M 390px precision light
+PASS  clock M 390px precision dark
+PASS  clock M 390px almanac light
+PASS  clock M 390px almanac dark
+PASS  clock M 390px daylight light
+PASS  clock M 390px daylight dark
+PASS  clock L 390px precision light
+PASS  clock L 390px precision dark
+PASS  clock L 390px almanac light
+PASS  clock L 390px almanac dark
+PASS  clock L 390px daylight light
+PASS  clock L 390px daylight dark
+PASS  clock W 390px precision light
+PASS  clock W 390px precision dark
+PASS  clock W 390px almanac light
+PASS  clock W 390px almanac dark
+FAIL  clock W 390px daylight light  HTML differs; pixels {"px":285,"box":[77,64,95,87]}
+PASS  clock W 390px daylight dark
+PASS  clock T 390px precision light
+PASS  clock T 390px precision dark
+PASS  clock T 390px almanac light
+PASS  clock T 390px almanac dark
+PASS  clock T 390px daylight light
+PASS  clock T 390px daylight dark
+PASS  clock S 1440px precision light
+PASS  clock S 1440px precision dark
+PASS  clock S 1440px almanac light
+FAIL  clock S 1440px almanac dark  HTML differs; pixels {"px":310,"box":[94,57,113,86]}
+PASS  clock S 1440px daylight light
+PASS  clock S 1440px daylight dark
+PASS  clock M 1440px precision light
+PASS  clock M 1440px precision dark
+PASS  clock M 1440px almanac light
+PASS  clock M 1440px almanac dark
+PASS  clock M 1440px daylight light
+PASS  clock M 1440px daylight dark
+PASS  clock L 1440px precision light
+PASS  clock L 1440px precision dark
+PASS  clock L 1440px almanac light
+PASS  clock L 1440px almanac dark
+PASS  clock L 1440px daylight light
+PASS  clock L 1440px daylight dark
+PASS  clock W 1440px precision light
+PASS  clock W 1440px precision dark
+PASS  clock W 1440px almanac light
+PASS  clock W 1440px almanac dark
+PASS  clock W 1440px daylight light
+PASS  clock W 1440px daylight dark
+PASS  clock T 1440px precision light
+PASS  clock T 1440px precision dark
+PASS  clock T 1440px almanac light
+PASS  clock T 1440px almanac dark
+PASS  clock T 1440px daylight light
+FAIL  clock T 1440px daylight dark  pixels {"px":312,"box":[24,0,335,0]}
+56 of 60 pass
+
+
