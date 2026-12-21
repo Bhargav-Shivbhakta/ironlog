@@ -1,0 +1,20 @@
+$ node features/grocery/family-e2e.js 1440
+FAIL approve ask page.click: Timeout 5000ms exceeded. | Call log: |   - waiting for locator(':is(.sheet,.g-page,.g-lap) [data-act="g.more"]')
+PASS approve from a notification link 1 taps
+PASS not now + undo 2 taps
+PASS ill get it 1 taps
+FAIL on my way, add, tick, end locator.waitFor: Timeout 5000ms exceeded. | Call log: |   - waiting for getByText('Peaches').first() to be visible
+PASS split in Budget 1 taps
+PASS kid link + shopper link 4 taps
+PASS link from URL, confirm 1 taps
+PASS automations: change mode, do it, undo 3 taps
+FAIL existing helper link sheet page.click: Timeout 5000ms exceeded. | Call log: |   - waiting for locator(':is(.sheet,.g-page,.g-lap) [data-act="g.more"]')
+PASS long content family 0 taps
+PASS long content onway 1 taps
+PASS empty 0 taps
+FAIL dark locator.waitFor: Timeout 5000ms exceeded. | Call log: |   - waiting for getByText('Rules').first() to be visible
+PASS helper kid 1 taps
+PASS helper shopper 1 taps
+errors [] problems 4
+
+

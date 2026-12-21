@@ -1,0 +1,15 @@
+request: grocery-family-mxxw3x7v by builder
+FAIL 115s #1 node features/grocery/family-e2e.js 390
+    FAIL approve ask page.click: Timeout 5000ms exceeded. | Call log: |   - waiting for locator(':is(.sheet,.g-page,.g-lap) [data-act="g.more"]')
+    FAIL on my way, add, tick, end locator.waitFor: Timeout 5000ms exceeded. | Call log: |   - waiting for getByText('Peaches').first() to be visible
+    FAIL existing helper link sheet page.click: Timeout 5000ms exceeded. | Call log: |   - waiting for locator(':is(.sheet,.g-page,.g-lap) [data-act="g.more"]')
+FAIL 119s #2 node features/grocery/family-e2e.js 820
+    FAIL approve ask page.click: Timeout 5000ms exceeded. | Call log: |   - waiting for locator(':is(.sheet,.g-page,.g-lap) [data-act="g.more"]')
+    FAIL on my way, add, tick, end locator.waitFor: Timeout 5000ms exceeded. | Call log: |   - waiting for getByText('Peaches').first() to be visible
+    FAIL existing helper link sheet page.click: Timeout 5000ms exceeded. | Call log: |   - waiting for locator(':is(.sheet,.g-page,.g-lap) [data-act="g.more"]')
+    FAIL dark locator.waitFor: Timeout 5000ms exceeded. | Call log: |   - waiting for getByText('Rules').first() to be visible
+FAIL 119s #3 node features/grocery/family-e2e.js 1440
+    FAIL approve ask page.click: Timeout 5000ms exceeded. | Call log: |   - waiting for locator(':is(.sheet,.g-page,.g-lap) [data-act="g.more"]')
+    FAIL on my way, add, tick, end locator.waitFor: Timeout 5000ms exceeded. | Call log: |   - waiting for getByText('Peaches').first() to be visible
+    FAIL existing helper link sheet page.click: Timeout 5000ms exceeded. | Call log: |   - waiting for locator(':is(.sheet,.g-page,.g-lap) [data-act="g.more"]')
+    FAIL dark locator.waitFor: Timeout 5000ms exceeded. | Call log: |   - waiting for getByText('Rules').first() to be visible
