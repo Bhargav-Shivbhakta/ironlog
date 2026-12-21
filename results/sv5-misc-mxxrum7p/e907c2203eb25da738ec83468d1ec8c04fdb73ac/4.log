@@ -1,0 +1,36 @@
+$ sed -i "s/data-theme=\"light\"/data-theme=\"dark\"/" features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&time=06:50' --widths 390,1440 --larger --jobs tools/test/jobs/schedule-review.json --no-toast
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) jobs:PASS(1) js:PASS
+  warn overlap: ellipsis Looks right? Deep work 09:00 253>253
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) jobs:PASS(1) js:PASS
+  warn overlap: ellipsis Looks right? Deep work 09:00 253>253
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) jobs:PASS(1) js:PASS
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) jobs:PASS(1) js:PASS
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) jobs:PASS(1) js:PASS
+  warn overlap: ellipsis Looks right? Deep work 09:00 251>251
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) jobs:PASS(1) js:PASS
+  warn overlap: ellipsis Looks right? Deep work 09:00 251>251
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) jobs:PASS(1) js:PASS
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) jobs:PASS(1) js:PASS
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) jobs:PASS(1) js:PASS
+  warn overlap: clipped Looks right? Deep work 09:00 326>326
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) jobs:PASS(1) js:PASS
+  warn overlap: ellipsis Looks right? Deep work 09:00 251>251
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) jobs:PASS(1) js:PASS
+  warn overlap: clipped Looks right? Deep work 09:00 429>429
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) jobs:PASS(1) js:PASS
+  warn overlap: clipped Looks right? Deep work 09:00 429>429
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+RESULT: PASS (8 warnings)
+
+

@@ -1,0 +1,11 @@
+request: sv5-misc-mxxrum7p by builder
+PASS 84s #1 node features/schedule/clip-check.js
+PASS 83s #2 sed -i "s/data-theme=\"light\"/data-theme=\"dark\"/" features/schedule/dev.html && node features/schedule/clip-check.js
+PASS 122s #3 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&time=06:50' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-review.json --no-toast
+PASS 82s #4 sed -i "s/data-theme=\"light\"/data-theme=\"dark\"/" features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&time=06:50' --widths 390,1440 --larger --jobs tools/test/jobs/schedule-review.json --no-toast
+PASS 24s #5 npm i axe-core --no-save >/dev/null 2>&1; node features/schedule/a11y-check.js 'features/schedule/dev.html?widgets=schedule:L' --widths 390,1440
+PASS 20s #6 node features/schedule/drag-check.js
+PASS 30s #7 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&long=1' --widths 390,1440 --larger
+PASS 43s #8 node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&time=06:50&long=1' --widths 390,1440 --larger
+PASS 204s #9 node features/schedule/sheet-sweep.js
+PASS 151s #10 THEME=light,dark WIDTHS=390,1440 node tools/test/buttons.js 'features/schedule/dev.html?widgets=schedule:L' 'features/schedule/dev.html?widgets=schedule:W' 'features/schedule/dev.html?widgets=schedule:L&time=06:50'

@@ -1,0 +1,15 @@
+$ node features/schedule/drag-check.js
+PASS mouse drag moves a block 30 minutes on the grid (09:00–11:00 -> 09:30–11:30)
+PASS a toast with Undo follows the move
+PASS Undo puts it back
+PASS dragging the bottom edge resizes on the 5-minute grid (09:00–11:20)
+PASS dragging over another item shows "This overlaps with ..." while moving
+PASS tap a block: time buttons (the no-drag fallback) appear
+PASS no JS errors on the laptop
+PASS 50 swipes over the timeline on a 390 px phone moved no block (0 moved)
+PASS no JS errors during the swipes
+PASS the block lifts while held
+PASS press and hold, then drag, lifts and moves the block (09:50–11:50)
+PASS no JS errors on the phone
+
+
