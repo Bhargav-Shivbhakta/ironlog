@@ -1,0 +1,7 @@
+request: today-a-mxxx8yxf by builder
+FAIL 134s #1 node tools/test/today-settings.js --widths 390,820,1440 --shots ${CI_SHOTS:-/tmp/shots}
+PASS 85s #2 node tools/test/ui-check.js app/index.html --widths 390,820,1440 --larger
+FAIL 22s #3 node tools/test/ui-check.js app/index.html --widths 390 --looks precision --jobs tools/test/jobs/today-settings.json
+    FAIL jobs: add a task from Today, then Undo: toast covers Only me [quick.who|me]  [real taps 2, declared 2]
+PASS 7s #4 node tools/test/snapshot-privacy.js
+PASS 2s #5 node tools/test/signin.js
