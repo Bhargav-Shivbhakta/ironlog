@@ -1,0 +1,7 @@
+request: pledge-v4-misc-mxxb8xiy by builder
+PASS 3s #1 node --test engines/pledge/test/*.test.js features/pledge/*.test.js
+PASS 197s #2 node tools/test/pledge-form-tap.js
+PASS 617s #3 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L' --widths 390,1440 --larger --jobs tools/test/jobs/pledge-setup.json
+PASS 115s #4 node tools/test/zz-verifier4-shots.js
+PASS 6s #5 node tools/test/contrast.js 'features/pledge/app.html?tab=recap' --widths 390,1440
+PASS 6s #6 node tools/test/contrast.js 'features/pledge/app.html?tab=recap&theme=dark' --widths 390,1440

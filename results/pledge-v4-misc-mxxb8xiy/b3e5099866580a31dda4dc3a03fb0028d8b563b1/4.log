@@ -1,0 +1,38 @@
+$ node tools/test/zz-verifier4-shots.js
+light precision 390 {"remind":true,"remindH":44,"ideas":5,"cols":[0,0],"sw":390} contrast low 0 of 24  | idea: Walk 10,000 steps -> Walk 10,000 steps | remind toast: Reminder set for 8 pm Undo | errs 0
+light precision 1440 {"remind":true,"remindH":44,"ideas":5,"cols":[280,895],"sw":1440} contrast low 0 of 24  | idea: Walk 10,000 steps -> Walk 10,000 steps | remind toast: Reminder set for 8 pm Undo | errs 0
+light almanac 390 {"remind":true,"remindH":44,"ideas":5,"cols":[0,0],"sw":390} contrast low 0 of 24  | idea: Walk 10,000 steps -> Walk 10,000 steps | remind toast: Reminder set for 8 pm Undo | errs 0
+light almanac 1440 {"remind":true,"remindH":44,"ideas":5,"cols":[280,895],"sw":1440} contrast low 0 of 24  | idea: Walk 10,000 steps -> Walk 10,000 steps | remind toast: Reminder set for 8 pm Undo | errs 0
+light daylight 390 {"remind":true,"remindH":44,"ideas":5,"cols":[0,0],"sw":390} contrast low 0 of 24  | idea: Walk 10,000 steps -> Walk 10,000 steps | remind toast: Reminder set for 8 pm Undo | errs 0
+light daylight 1440 {"remind":true,"remindH":44,"ideas":5,"cols":[280,895],"sw":1440} contrast low 0 of 24  | idea: Walk 10,000 steps -> Walk 10,000 steps | remind toast: Reminder set for 8 pm Undo | errs 0
+dark precision 390 {"remind":true,"remindH":44,"ideas":5,"cols":[0,0],"sw":390} contrast low 0 of 24  | idea: Walk 10,000 steps -> Walk 10,000 steps | remind toast: Reminder set for 8 pm Undo | errs 0
+dark precision 1440 {"remind":true,"remindH":44,"ideas":5,"cols":[280,895],"sw":1440} contrast low 0 of 24  | idea: Walk 10,000 steps -> Walk 10,000 steps | remind toast: Reminder set for 8 pm Undo | errs 0
+dark almanac 390 {"remind":true,"remindH":44,"ideas":5,"cols":[0,0],"sw":390} contrast low 0 of 24  | idea: Walk 10,000 steps -> Walk 10,000 steps | remind toast: Reminder set for 8 pm Undo | errs 0
+dark almanac 1440 {"remind":true,"remindH":44,"ideas":5,"cols":[280,895],"sw":1440} contrast low 0 of 24  | idea: Walk 10,000 steps -> Walk 10,000 steps | remind toast: Reminder set for 8 pm Undo | errs 0
+dark daylight 390 {"remind":true,"remindH":44,"ideas":5,"cols":[0,0],"sw":390} contrast low 0 of 24  | idea: Walk 10,000 steps -> Walk 10,000 steps | remind toast: Reminder set for 8 pm Undo | errs 0
+dark daylight 1440 {"remind":true,"remindH":44,"ideas":5,"cols":[280,895],"sw":1440} contrast low 0 of 24  | idea: Walk 10,000 steps -> Walk 10,000 steps | remind toast: Reminder set for 8 pm Undo | errs 0
+widget S dark precision 390 contrast low 0 of 4  errs 0
+widget S dark precision 1440 contrast low 0 of 5  errs 0
+widget S dark almanac 390 contrast low 0 of 4  errs 0
+widget S dark almanac 1440 contrast low 0 of 5  errs 0
+widget S dark daylight 390 contrast low 0 of 4  errs 0
+widget S dark daylight 1440 contrast low 0 of 5  errs 0
+widget M dark precision 390 contrast low 0 of 9  errs 0
+widget M dark precision 1440 contrast low 0 of 9  errs 0
+widget M dark almanac 390 contrast low 0 of 9  errs 0
+widget M dark almanac 1440 contrast low 0 of 9  errs 0
+widget M dark daylight 390 contrast low 0 of 8  errs 0
+widget M dark daylight 1440 contrast low 0 of 9  errs 0
+widget T dark precision 820 contrast low 0 of 23  errs 0
+widget T dark precision 1440 contrast low 0 of 23  errs 0
+widget T dark almanac 820 contrast low 0 of 23  errs 0
+widget T dark almanac 1440 contrast low 0 of 23  errs 0
+widget T dark daylight 820 contrast low 0 of 23  errs 0
+widget T dark daylight 1440 contrast low 0 of 23  errs 0
+form 390 This could tick itself from Training · Cardio.
+Use it
+form 1440 This could tick itself from Training · Cardio.
+Use it
+contrast 0 low
+
+
