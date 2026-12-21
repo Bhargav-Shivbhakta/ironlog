@@ -1,0 +1,4 @@
+request: clock-v4-d-mxxdjm1d by builder
+PASS 90s #1 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:W' --widths 820,1440 --larger --jobs tools/test/jobs/clock-wide.json
+PASS 99s #2 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:T' --widths 820,1440 --larger --jobs tools/test/jobs/clock-tall.json
+PASS 65s #3 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&ring=1&speed=60' --widths 390,1440 --jobs tools/test/jobs/clock-ring.json
