@@ -176,16 +176,12 @@
   ]
  },
  {
-  "name": "App: change a pledge from the Pledges list (pencil, a field, Save)",
+  "name": "App: change a pledge from the Today list (pencil, a field, Save)",
   "taps": 3,
   "daily": false,
   "steps": [
    {
-    "click": "[data-app-tab=\"pledges\"]:visible",
-    "setup": true
-   },
-   {
-    "click": ".pc-main .pc-prow [data-act^=\"p.sheet|edit~\"]"
+    "click": ".pc-main .pc-list .pc-prow [data-act^=\"p.sheet|edit~\"]"
    },
    {
     "click": ".sheet [data-act=\"p.f.miss|3\"]"

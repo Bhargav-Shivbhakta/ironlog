@@ -37,7 +37,7 @@ export const tabHTML = {
   today(m, S) {
     const d = m.due(), k = m.kept(), rows = m.order(), note = notices(m, S.offers, S.hidden), done = k.length === d.length && d.length;
     const top = `<div class="pc-top"><div class="pring-w">${ring(k.length, d.length)}</div><div class="pc-sum"><h1 class="t-title-1">Today</h1><span class="d-src" data-app="pledge">${ic('flame', 'icon--s')}${m.best()}-day streak</span><p class="wsub">${done ? 'Every pledge kept today' : `${k.length} of ${d.length} kept today`}</p></div></div>`;
-    const list = `<div class="pc-listw"><ul class="pc-list sbox" aria-label="Today's pledges">${rows.map((r) => `<li class="tp">${prow(m, r, { short: true, tag: true })}</li>`).join('') || '<li><p class="prose-2">No pledges yet.</p></li>'}</ul><div class="btnrow">${btn('new', 'New pledge', 'btn--secondary', 'plus')}</div></div>`;
+    const list = `<div class="pc-listw"><ul class="pc-list sbox" aria-label="Today's pledges">${rows.map((r) => `<li class="tp pc-prow">${prow(m, r, { short: true, tag: true })}${ibtn('sheet|edit~' + r.id, 'pencil', 'Change ' + r.p.title)}</li>`).join('') || '<li><p class="prose-2">No pledges yet.</p></li>'}</ul><div class="btnrow">${btn('new', 'New pledge', 'btn--secondary', 'plus')}</div></div>`;
     const week = `<div class="pc-week"><p class="list-head">Last week</p>${recapCard(m, S, { full: false })}</div>`;
     return cols(top + list + `<div class="wfoot--col pc-moments">${moments(m, 0)}</div>`, (note ? `<div class="pc-notes">${note}</div>` : '') + week);
   },
