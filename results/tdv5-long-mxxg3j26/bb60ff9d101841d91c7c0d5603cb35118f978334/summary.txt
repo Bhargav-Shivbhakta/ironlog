@@ -1,0 +1,8 @@
+request: tdv5-long-mxxg3j26 by builder
+PASS 43s #1 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:L&long=1&many=1' --widths 390,820,1440 --larger --max 30
+PASS 37s #2 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:S&long=1&many=1' --widths 390,820,1440 --larger --max 30
+PASS 43s #3 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:L&long=1&many=1&theme=dark' --widths 390,820,1440 --larger --max 30
+PASS 42s #4 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:L&empty=1' --widths 390,820,1440 --larger --max 30
+PASS 32s #5 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:T&long=1&many=1' --widths 820,1440 --larger --max 30
+PASS 256s #6 node tools/test/ui-check.js 'features/todo/dev.html?widgets=upnext:L' --widths 390,1440 --larger --max 30 --jobs tools/test/jobs/todo-upnext-l.json
+PASS 25s #7 node tools/test/ui-check.js 'features/todo/dev.html?widgets=upnext:L&theme=dark' --widths 390,1440 --larger --max 30

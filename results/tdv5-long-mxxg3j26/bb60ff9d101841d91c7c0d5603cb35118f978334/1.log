@@ -1,0 +1,63 @@
+$ node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:L&long=1&many=1' --widths 390,820,1440 --larger --max 30
+precision 390 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, large 356>356
+  warn overlap: ellipsis Task number 1 with a few mor 176>176
+  warn overlap: ellipsis Task number 19 with a few mo 215>215
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 176>176
+  warn overlap: ellipsis Task number 19 with a few mo 226>226
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 206>206
+  warn overlap: ellipsis Task number 19 with a few mo 215>215
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 206>206
+  warn overlap: ellipsis Task number 19 with a few mo 226>226
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 279>279
+  warn overlap: ellipsis Task number 19 with a few mo 279>279
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 279>279
+  warn overlap: ellipsis Task number 19 with a few mo 279>279
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 172>172
+  warn overlap: ellipsis Task number 19 with a few mo 215>215
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 172>172
+  warn overlap: ellipsis Task number 19 with a few mo 226>226
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 202>202
+  warn overlap: ellipsis Task number 19 with a few mo 215>215
+almanac 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 202>202
+  warn overlap: ellipsis Task number 19 with a few mo 226>226
+almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 275>275
+  warn overlap: ellipsis Task number 19 with a few mo 275>275
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 275>275
+  warn overlap: ellipsis Task number 19 with a few mo 275>275
+daylight 390 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(16) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, large 358>358
+  warn overlap: ellipsis Task number 1 with a few mor 174>174
+  warn overlap: ellipsis Task number 19 with a few mo 215>215
+daylight 390 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, large 358>358
+  warn overlap: ellipsis Task number 1 with a few mor 174>174
+  warn overlap: ellipsis Task number 19 with a few mo 226>226
+daylight 820 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, large 388>388
+  warn overlap: ellipsis Task number 1 with a few mor 204>204
+  warn overlap: ellipsis Task number 19 with a few mo 215>215
+daylight 820 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped To-Do widget, large 388>388
+  warn overlap: ellipsis Task number 1 with a few mor 204>204
+  warn overlap: ellipsis Task number 19 with a few mo 226>226
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 277>277
+  warn overlap: ellipsis Task number 19 with a few mo 277>277
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 277>277
+  warn overlap: ellipsis Task number 19 with a few mo 277>277
+RESULT: PASS (18 warnings)
+
+

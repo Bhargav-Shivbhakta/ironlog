@@ -1,0 +1,376 @@
+$ node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:T&long=1&many=1' --widths 820,1440 --larger --max 30
+precision 820 | overlap:WARN(80) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(34) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 220>220
+  warn overlap: ellipsis Task number 19 with a few mo 215>215
+  warn overlap: ellipsis Task number 37 with a few mo 220>220
+  warn overlap: ellipsis Task number 55 with a few mo 215>215
+  warn overlap: ellipsis Task number 73 with a few mo 220>220
+  warn overlap: ellipsis Task number 91 with a few mo 215>215
+  warn overlap: ellipsis Task number 109 with a few m 220>220
+  warn overlap: ellipsis Task number 10 with a few mo 251>251
+  warn overlap: ellipsis Task number 28 with a few mo 240>240
+  warn overlap: ellipsis Task number 46 with a few mo 251>251
+  warn overlap: ellipsis Task number 64 with a few mo 240>240
+  warn overlap: ellipsis Task number 82 with a few mo 251>251
+  warn overlap: ellipsis Task number 100 with a few m 240>240
+  warn overlap: ellipsis Task number 118 with a few m 251>251
+  warn overlap: ellipsis Task number 31 with a few mo 215>215
+  warn overlap: ellipsis Task number 61 with a few mo 220>220
+  warn overlap: ellipsis Task​ number​ 11​ with​ a​ f 235>235
+  warn overlap: ellipsis Task number 16 with a few mo 240>240
+  warn overlap: ellipsis Task​ number​ 26​ with​ a​ f 251>251
+  warn overlap: ellipsis Task​ number​ 41​ with​ a​ f 240>240
+  warn overlap: ellipsis Task​ number​ 56​ with​ a​ f 240>240
+  warn overlap: ellipsis Task number 76 with a few mo 240>240
+  warn overlap: ellipsis Task​ number​ 86​ with​ a​ f 251>251
+  warn overlap: ellipsis Task​ number​ 101​ with​ a​  240>240
+  warn overlap: ellipsis Task​ number​ 116​ with​ a​  240>240
+  warn overlap: ellipsis Task number 7 with a few mor 215>215
+  warn overlap: ellipsis Task number 67 with a few mo 215>215
+  warn overlap: ellipsis Task number 97 with a few mo 220>220
+  warn overlap: ellipsis Task​ number​ 2​ with​ a​ fe 251>251
+  warn overlap: ellipsis Task​ number​ 17​ with​ a​ f 240>240
+precision 820 +Larger | overlap:WARN(80) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(33) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 230>230
+  warn overlap: ellipsis Task number 19 with a few mo 226>226
+  warn overlap: ellipsis Task number 37 with a few mo 230>230
+  warn overlap: ellipsis Task number 55 with a few mo 226>226
+  warn overlap: ellipsis Task number 73 with a few mo 230>230
+  warn overlap: ellipsis Task number 91 with a few mo 226>226
+  warn overlap: ellipsis Task number 109 with a few m 230>230
+  warn overlap: ellipsis Task number 10 with a few mo 261>261
+  warn overlap: ellipsis Task number 28 with a few mo 252>252
+  warn overlap: ellipsis Task number 46 with a few mo 261>261
+  warn overlap: ellipsis Task number 64 with a few mo 252>252
+  warn overlap: ellipsis Task number 82 with a few mo 261>261
+  warn overlap: ellipsis Task number 100 with a few m 252>252
+  warn overlap: ellipsis Task number 118 with a few m 261>261
+  warn overlap: ellipsis Task number 31 with a few mo 226>226
+  warn overlap: ellipsis Task number 61 with a few mo 230>230
+  warn overlap: ellipsis Task​ number​ 11​ with​ a​ f 246>246
+  warn overlap: ellipsis Task number 16 with a few mo 252>252
+  warn overlap: ellipsis Task​ number​ 26​ with​ a​ f 261>261
+  warn overlap: ellipsis Task​ number​ 41​ with​ a​ f 250>250
+  warn overlap: ellipsis Task​ number​ 56​ with​ a​ f 252>252
+  warn overlap: ellipsis Task number 76 with a few mo 252>252
+  warn overlap: ellipsis Task​ number​ 86​ with​ a​ f 261>261
+  warn overlap: ellipsis Task​ number​ 101​ with​ a​  250>250
+  warn overlap: ellipsis Task​ number​ 116​ with​ a​  252>252
+  warn overlap: ellipsis Task number 7 with a few mor 226>226
+  warn overlap: ellipsis Task number 67 with a few mo 226>226
+  warn overlap: ellipsis Task number 97 with a few mo 230>230
+  warn overlap: ellipsis Task​ number​ 2​ with​ a​ fe 261>261
+  warn overlap: ellipsis Task​ number​ 17​ with​ a​ f 250>250
+precision 1440 | overlap:WARN(40) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(39) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 279>279
+  warn overlap: ellipsis Task number 19 with a few mo 279>279
+  warn overlap: ellipsis Task number 37 with a few mo 279>279
+  warn overlap: ellipsis Task number 55 with a few mo 279>279
+  warn overlap: ellipsis Task number 73 with a few mo 279>279
+  warn overlap: ellipsis Task number 91 with a few mo 279>279
+  warn overlap: ellipsis Task number 109 with a few m 279>279
+  warn overlap: ellipsis Task number 10 with a few mo 299>299
+  warn overlap: ellipsis Task number 28 with a few mo 299>299
+  warn overlap: ellipsis Task number 46 with a few mo 299>299
+  warn overlap: ellipsis Task number 64 with a few mo 299>299
+  warn overlap: ellipsis Task number 82 with a few mo 299>299
+  warn overlap: ellipsis Task number 100 with a few m 299>299
+  warn overlap: ellipsis Task number 118 with a few m 299>299
+  warn overlap: ellipsis Task number 31 with a few mo 279>279
+  warn overlap: ellipsis Task number 61 with a few mo 279>279
+  warn overlap: ellipsis Task number 16 with a few mo 299>299
+  warn overlap: ellipsis Task number 76 with a few mo 299>299
+  warn overlap: ellipsis Task number 7 with a few mor 279>279
+  warn overlap: ellipsis Task number 67 with a few mo 279>279
+  warn overlap: ellipsis Task number 97 with a few mo 279>279
+  warn overlap: ellipsis Task number 52 with a few mo 299>299
+  warn overlap: ellipsis Task number 112 with a few m 299>299
+  warn overlap: ellipsis Task number 13 with a few mo 279>279
+  warn overlap: ellipsis Task number 103 with a few m 279>279
+  warn overlap: ellipsis Task number 58 with a few mo 299>299
+  warn overlap: ellipsis Task number 88 with a few mo 299>299
+  warn overlap: ellipsis Task number 49 with a few mo 279>279
+  warn overlap: ellipsis Task number 79 with a few mo 279>279
+  warn overlap: ellipsis Task number 4 with a few mor 299>299
+precision 1440 +Larger | overlap:WARN(40) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 279>279
+  warn overlap: ellipsis Task number 19 with a few mo 279>279
+  warn overlap: ellipsis Task number 37 with a few mo 279>279
+  warn overlap: ellipsis Task number 55 with a few mo 279>279
+  warn overlap: ellipsis Task number 73 with a few mo 279>279
+  warn overlap: ellipsis Task number 91 with a few mo 279>279
+  warn overlap: ellipsis Task number 109 with a few m 279>279
+  warn overlap: ellipsis Task number 10 with a few mo 299>299
+  warn overlap: ellipsis Task number 28 with a few mo 299>299
+  warn overlap: ellipsis Task number 46 with a few mo 299>299
+  warn overlap: ellipsis Task number 64 with a few mo 299>299
+  warn overlap: ellipsis Task number 82 with a few mo 299>299
+  warn overlap: ellipsis Task number 100 with a few m 299>299
+  warn overlap: ellipsis Task number 118 with a few m 299>299
+  warn overlap: ellipsis Task number 31 with a few mo 279>279
+  warn overlap: ellipsis Task number 61 with a few mo 279>279
+  warn overlap: ellipsis Task number 16 with a few mo 299>299
+  warn overlap: ellipsis Task number 76 with a few mo 299>299
+  warn overlap: ellipsis Task number 7 with a few mor 279>279
+  warn overlap: ellipsis Task number 67 with a few mo 279>279
+  warn overlap: ellipsis Task number 97 with a few mo 279>279
+  warn overlap: ellipsis Task number 52 with a few mo 299>299
+  warn overlap: ellipsis Task number 112 with a few m 299>299
+  warn overlap: ellipsis Task number 13 with a few mo 279>279
+  warn overlap: ellipsis Task number 103 with a few m 279>279
+  warn overlap: ellipsis Task number 58 with a few mo 299>299
+  warn overlap: ellipsis Task number 88 with a few mo 299>299
+  warn overlap: ellipsis Task number 49 with a few mo 279>279
+  warn overlap: ellipsis Task number 79 with a few mo 279>279
+  warn overlap: ellipsis Task number 4 with a few mor 299>299
+almanac 820 | overlap:WARN(80) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 220>220
+  warn overlap: ellipsis Task number 19 with a few mo 215>215
+  warn overlap: ellipsis Task number 37 with a few mo 220>220
+  warn overlap: ellipsis Task number 55 with a few mo 215>215
+  warn overlap: ellipsis Task number 73 with a few mo 220>220
+  warn overlap: ellipsis Task number 91 with a few mo 215>215
+  warn overlap: ellipsis Task number 109 with a few m 220>220
+  warn overlap: ellipsis Task number 10 with a few mo 251>251
+  warn overlap: ellipsis Task number 28 with a few mo 240>240
+  warn overlap: ellipsis Task number 46 with a few mo 251>251
+  warn overlap: ellipsis Task number 64 with a few mo 240>240
+  warn overlap: ellipsis Task number 82 with a few mo 251>251
+  warn overlap: ellipsis Task number 100 with a few m 240>240
+  warn overlap: ellipsis Task number 118 with a few m 251>251
+  warn overlap: ellipsis Task number 31 with a few mo 215>215
+  warn overlap: ellipsis Task number 61 with a few mo 220>220
+  warn overlap: ellipsis Task​ number​ 11​ with​ a​ f 235>235
+  warn overlap: ellipsis Task number 16 with a few mo 240>240
+  warn overlap: ellipsis Task​ number​ 26​ with​ a​ f 251>251
+  warn overlap: ellipsis Task​ number​ 41​ with​ a​ f 240>240
+  warn overlap: ellipsis Task​ number​ 56​ with​ a​ f 240>240
+  warn overlap: ellipsis Task number 76 with a few mo 240>240
+  warn overlap: ellipsis Task​ number​ 86​ with​ a​ f 251>251
+  warn overlap: ellipsis Task​ number​ 101​ with​ a​  240>240
+  warn overlap: ellipsis Task​ number​ 116​ with​ a​  240>240
+  warn overlap: ellipsis Task number 7 with a few mor 215>215
+  warn overlap: ellipsis Task number 67 with a few mo 215>215
+  warn overlap: ellipsis Task number 97 with a few mo 220>220
+  warn overlap: ellipsis Task​ number​ 2​ with​ a​ fe 251>251
+  warn overlap: ellipsis Task​ number​ 17​ with​ a​ f 240>240
+almanac 820 +Larger | overlap:WARN(80) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(34) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 230>230
+  warn overlap: ellipsis Task number 19 with a few mo 226>226
+  warn overlap: ellipsis Task number 37 with a few mo 230>230
+  warn overlap: ellipsis Task number 55 with a few mo 226>226
+  warn overlap: ellipsis Task number 73 with a few mo 230>230
+  warn overlap: ellipsis Task number 91 with a few mo 226>226
+  warn overlap: ellipsis Task number 109 with a few m 230>230
+  warn overlap: ellipsis Task number 10 with a few mo 261>261
+  warn overlap: ellipsis Task number 28 with a few mo 252>252
+  warn overlap: ellipsis Task number 46 with a few mo 261>261
+  warn overlap: ellipsis Task number 64 with a few mo 252>252
+  warn overlap: ellipsis Task number 82 with a few mo 261>261
+  warn overlap: ellipsis Task number 100 with a few m 252>252
+  warn overlap: ellipsis Task number 118 with a few m 261>261
+  warn overlap: ellipsis Task number 31 with a few mo 226>226
+  warn overlap: ellipsis Task number 61 with a few mo 230>230
+  warn overlap: ellipsis Task​ number​ 11​ with​ a​ f 246>246
+  warn overlap: ellipsis Task number 16 with a few mo 252>252
+  warn overlap: ellipsis Task​ number​ 26​ with​ a​ f 261>261
+  warn overlap: ellipsis Task​ number​ 41​ with​ a​ f 250>250
+  warn overlap: ellipsis Task​ number​ 56​ with​ a​ f 252>252
+  warn overlap: ellipsis Task number 76 with a few mo 252>252
+  warn overlap: ellipsis Task​ number​ 86​ with​ a​ f 261>261
+  warn overlap: ellipsis Task​ number​ 101​ with​ a​  250>250
+  warn overlap: ellipsis Task​ number​ 116​ with​ a​  252>252
+  warn overlap: ellipsis Task number 7 with a few mor 226>226
+  warn overlap: ellipsis Task number 67 with a few mo 226>226
+  warn overlap: ellipsis Task number 97 with a few mo 230>230
+  warn overlap: ellipsis Task​ number​ 2​ with​ a​ fe 261>261
+  warn overlap: ellipsis Task​ number​ 17​ with​ a​ f 250>250
+almanac 1440 | overlap:WARN(40) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 275>275
+  warn overlap: ellipsis Task number 19 with a few mo 275>275
+  warn overlap: ellipsis Task number 37 with a few mo 275>275
+  warn overlap: ellipsis Task number 55 with a few mo 275>275
+  warn overlap: ellipsis Task number 73 with a few mo 275>275
+  warn overlap: ellipsis Task number 91 with a few mo 275>275
+  warn overlap: ellipsis Task number 109 with a few m 275>275
+  warn overlap: ellipsis Task number 10 with a few mo 295>295
+  warn overlap: ellipsis Task number 28 with a few mo 295>295
+  warn overlap: ellipsis Task number 46 with a few mo 295>295
+  warn overlap: ellipsis Task number 64 with a few mo 295>295
+  warn overlap: ellipsis Task number 82 with a few mo 295>295
+  warn overlap: ellipsis Task number 100 with a few m 295>295
+  warn overlap: ellipsis Task number 118 with a few m 295>295
+  warn overlap: ellipsis Task number 31 with a few mo 275>275
+  warn overlap: ellipsis Task number 61 with a few mo 275>275
+  warn overlap: ellipsis Task number 16 with a few mo 295>295
+  warn overlap: ellipsis Task number 76 with a few mo 295>295
+  warn overlap: ellipsis Task number 7 with a few mor 275>275
+  warn overlap: ellipsis Task number 67 with a few mo 275>275
+  warn overlap: ellipsis Task number 97 with a few mo 275>275
+  warn overlap: ellipsis Task number 52 with a few mo 295>295
+  warn overlap: ellipsis Task number 112 with a few m 295>295
+  warn overlap: ellipsis Task number 13 with a few mo 275>275
+  warn overlap: ellipsis Task number 103 with a few m 275>275
+  warn overlap: ellipsis Task number 58 with a few mo 295>295
+  warn overlap: ellipsis Task number 88 with a few mo 295>295
+  warn overlap: ellipsis Task number 49 with a few mo 275>275
+  warn overlap: ellipsis Task number 79 with a few mo 275>275
+  warn overlap: ellipsis Task number 4 with a few mor 295>295
+almanac 1440 +Larger | overlap:WARN(40) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(39) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 275>275
+  warn overlap: ellipsis Task number 19 with a few mo 275>275
+  warn overlap: ellipsis Task number 37 with a few mo 275>275
+  warn overlap: ellipsis Task number 55 with a few mo 275>275
+  warn overlap: ellipsis Task number 73 with a few mo 275>275
+  warn overlap: ellipsis Task number 91 with a few mo 275>275
+  warn overlap: ellipsis Task number 109 with a few m 275>275
+  warn overlap: ellipsis Task number 10 with a few mo 295>295
+  warn overlap: ellipsis Task number 28 with a few mo 295>295
+  warn overlap: ellipsis Task number 46 with a few mo 295>295
+  warn overlap: ellipsis Task number 64 with a few mo 295>295
+  warn overlap: ellipsis Task number 82 with a few mo 295>295
+  warn overlap: ellipsis Task number 100 with a few m 295>295
+  warn overlap: ellipsis Task number 118 with a few m 295>295
+  warn overlap: ellipsis Task number 31 with a few mo 275>275
+  warn overlap: ellipsis Task number 61 with a few mo 275>275
+  warn overlap: ellipsis Task number 16 with a few mo 295>295
+  warn overlap: ellipsis Task number 76 with a few mo 295>295
+  warn overlap: ellipsis Task number 7 with a few mor 275>275
+  warn overlap: ellipsis Task number 67 with a few mo 275>275
+  warn overlap: ellipsis Task number 97 with a few mo 275>275
+  warn overlap: ellipsis Task number 52 with a few mo 295>295
+  warn overlap: ellipsis Task number 112 with a few m 295>295
+  warn overlap: ellipsis Task number 13 with a few mo 275>275
+  warn overlap: ellipsis Task number 103 with a few m 275>275
+  warn overlap: ellipsis Task number 58 with a few mo 295>295
+  warn overlap: ellipsis Task number 88 with a few mo 295>295
+  warn overlap: ellipsis Task number 49 with a few mo 275>275
+  warn overlap: ellipsis Task number 79 with a few mo 275>275
+  warn overlap: ellipsis Task number 4 with a few mor 295>295
+daylight 820 | overlap:WARN(80) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 220>220
+  warn overlap: ellipsis Task number 19 with a few mo 215>215
+  warn overlap: ellipsis Task number 37 with a few mo 220>220
+  warn overlap: ellipsis Task number 55 with a few mo 215>215
+  warn overlap: ellipsis Task number 73 with a few mo 220>220
+  warn overlap: ellipsis Task number 91 with a few mo 215>215
+  warn overlap: ellipsis Task number 109 with a few m 220>220
+  warn overlap: ellipsis Task number 10 with a few mo 251>251
+  warn overlap: ellipsis Task number 28 with a few mo 240>240
+  warn overlap: ellipsis Task number 46 with a few mo 251>251
+  warn overlap: ellipsis Task number 64 with a few mo 240>240
+  warn overlap: ellipsis Task number 82 with a few mo 251>251
+  warn overlap: ellipsis Task number 100 with a few m 240>240
+  warn overlap: ellipsis Task number 118 with a few m 251>251
+  warn overlap: ellipsis Task number 31 with a few mo 215>215
+  warn overlap: ellipsis Task number 61 with a few mo 220>220
+  warn overlap: ellipsis Task​ number​ 11​ with​ a​ f 235>235
+  warn overlap: ellipsis Task number 16 with a few mo 240>240
+  warn overlap: ellipsis Task​ number​ 26​ with​ a​ f 251>251
+  warn overlap: ellipsis Task​ number​ 41​ with​ a​ f 240>240
+  warn overlap: ellipsis Task​ number​ 56​ with​ a​ f 240>240
+  warn overlap: ellipsis Task number 76 with a few mo 240>240
+  warn overlap: ellipsis Task​ number​ 86​ with​ a​ f 251>251
+  warn overlap: ellipsis Task​ number​ 101​ with​ a​  240>240
+  warn overlap: ellipsis Task​ number​ 116​ with​ a​  240>240
+  warn overlap: ellipsis Task number 7 with a few mor 215>215
+  warn overlap: ellipsis Task number 67 with a few mo 215>215
+  warn overlap: ellipsis Task number 97 with a few mo 220>220
+  warn overlap: ellipsis Task​ number​ 2​ with​ a​ fe 251>251
+  warn overlap: ellipsis Task​ number​ 17​ with​ a​ f 240>240
+daylight 820 +Larger | overlap:WARN(80) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 230>230
+  warn overlap: ellipsis Task number 19 with a few mo 226>226
+  warn overlap: ellipsis Task number 37 with a few mo 230>230
+  warn overlap: ellipsis Task number 55 with a few mo 226>226
+  warn overlap: ellipsis Task number 73 with a few mo 230>230
+  warn overlap: ellipsis Task number 91 with a few mo 226>226
+  warn overlap: ellipsis Task number 109 with a few m 230>230
+  warn overlap: ellipsis Task number 10 with a few mo 261>261
+  warn overlap: ellipsis Task number 28 with a few mo 252>252
+  warn overlap: ellipsis Task number 46 with a few mo 261>261
+  warn overlap: ellipsis Task number 64 with a few mo 252>252
+  warn overlap: ellipsis Task number 82 with a few mo 261>261
+  warn overlap: ellipsis Task number 100 with a few m 252>252
+  warn overlap: ellipsis Task number 118 with a few m 261>261
+  warn overlap: ellipsis Task number 31 with a few mo 226>226
+  warn overlap: ellipsis Task number 61 with a few mo 230>230
+  warn overlap: ellipsis Task​ number​ 11​ with​ a​ f 246>246
+  warn overlap: ellipsis Task number 16 with a few mo 252>252
+  warn overlap: ellipsis Task​ number​ 26​ with​ a​ f 261>261
+  warn overlap: ellipsis Task​ number​ 41​ with​ a​ f 250>250
+  warn overlap: ellipsis Task​ number​ 56​ with​ a​ f 252>252
+  warn overlap: ellipsis Task number 76 with a few mo 252>252
+  warn overlap: ellipsis Task​ number​ 86​ with​ a​ f 261>261
+  warn overlap: ellipsis Task​ number​ 101​ with​ a​  250>250
+  warn overlap: ellipsis Task​ number​ 116​ with​ a​  252>252
+  warn overlap: ellipsis Task number 7 with a few mor 226>226
+  warn overlap: ellipsis Task number 67 with a few mo 226>226
+  warn overlap: ellipsis Task number 97 with a few mo 230>230
+  warn overlap: ellipsis Task​ number​ 2​ with​ a​ fe 261>261
+  warn overlap: ellipsis Task​ number​ 17​ with​ a​ f 250>250
+daylight 1440 | overlap:WARN(40) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 277>277
+  warn overlap: ellipsis Task number 19 with a few mo 277>277
+  warn overlap: ellipsis Task number 37 with a few mo 277>277
+  warn overlap: ellipsis Task number 55 with a few mo 277>277
+  warn overlap: ellipsis Task number 73 with a few mo 277>277
+  warn overlap: ellipsis Task number 91 with a few mo 277>277
+  warn overlap: ellipsis Task number 109 with a few m 277>277
+  warn overlap: ellipsis Task number 10 with a few mo 297>297
+  warn overlap: ellipsis Task number 28 with a few mo 297>297
+  warn overlap: ellipsis Task number 46 with a few mo 297>297
+  warn overlap: ellipsis Task number 64 with a few mo 297>297
+  warn overlap: ellipsis Task number 82 with a few mo 297>297
+  warn overlap: ellipsis Task number 100 with a few m 297>297
+  warn overlap: ellipsis Task number 118 with a few m 297>297
+  warn overlap: ellipsis Task number 31 with a few mo 277>277
+  warn overlap: ellipsis Task number 61 with a few mo 277>277
+  warn overlap: ellipsis Task number 16 with a few mo 297>297
+  warn overlap: ellipsis Task number 76 with a few mo 297>297
+  warn overlap: ellipsis Task number 7 with a few mor 277>277
+  warn overlap: ellipsis Task number 67 with a few mo 277>277
+  warn overlap: ellipsis Task number 97 with a few mo 277>277
+  warn overlap: ellipsis Task number 52 with a few mo 297>297
+  warn overlap: ellipsis Task number 112 with a few m 297>297
+  warn overlap: ellipsis Task number 13 with a few mo 277>277
+  warn overlap: ellipsis Task number 103 with a few m 277>277
+  warn overlap: ellipsis Task number 58 with a few mo 297>297
+  warn overlap: ellipsis Task number 88 with a few mo 297>297
+  warn overlap: ellipsis Task number 49 with a few mo 277>277
+  warn overlap: ellipsis Task number 79 with a few mo 277>277
+  warn overlap: ellipsis Task number 4 with a few mor 297>297
+daylight 1440 +Larger | overlap:WARN(40) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(34) toast:n/a js:PASS
+  warn overlap: ellipsis Task number 1 with a few mor 277>277
+  warn overlap: ellipsis Task number 19 with a few mo 277>277
+  warn overlap: ellipsis Task number 37 with a few mo 277>277
+  warn overlap: ellipsis Task number 55 with a few mo 277>277
+  warn overlap: ellipsis Task number 73 with a few mo 277>277
+  warn overlap: ellipsis Task number 91 with a few mo 277>277
+  warn overlap: ellipsis Task number 109 with a few m 277>277
+  warn overlap: ellipsis Task number 10 with a few mo 297>297
+  warn overlap: ellipsis Task number 28 with a few mo 297>297
+  warn overlap: ellipsis Task number 46 with a few mo 297>297
+  warn overlap: ellipsis Task number 64 with a few mo 297>297
+  warn overlap: ellipsis Task number 82 with a few mo 297>297
+  warn overlap: ellipsis Task number 100 with a few m 297>297
+  warn overlap: ellipsis Task number 118 with a few m 297>297
+  warn overlap: ellipsis Task number 31 with a few mo 277>277
+  warn overlap: ellipsis Task number 61 with a few mo 277>277
+  warn overlap: ellipsis Task number 16 with a few mo 297>297
+  warn overlap: ellipsis Task number 76 with a few mo 297>297
+  warn overlap: ellipsis Task number 7 with a few mor 277>277
+  warn overlap: ellipsis Task number 67 with a few mo 277>277
+  warn overlap: ellipsis Task number 97 with a few mo 277>277
+  warn overlap: ellipsis Task number 52 with a few mo 297>297
+  warn overlap: ellipsis Task number 112 with a few m 297>297
+  warn overlap: ellipsis Task number 13 with a few mo 277>277
+  warn overlap: ellipsis Task number 103 with a few m 277>277
+  warn overlap: ellipsis Task number 58 with a few mo 297>297
+  warn overlap: ellipsis Task number 88 with a few mo 297>297
+  warn overlap: ellipsis Task number 49 with a few mo 277>277
+  warn overlap: ellipsis Task number 79 with a few mo 277>277
+  warn overlap: ellipsis Task number 4 with a few mor 297>297
+RESULT: PASS (12 warnings)
+
+
