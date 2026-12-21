@@ -1,0 +1,3 @@
+request: cal-l6p5-mxxv84he by builder
+TIMEOUT 1080s #1 node tools/test/training-taps.js tools/test/jobs/calendar-l5-part.json --page 'features/calendar/dev.html?widgets=calendar:L' --widths 390,1440
+    FAIL precision 390 | weekly 0 taps | L: open a task in To-Do (row, Open in To-Do) | locator.click: Timeout 3000ms exceeded.
