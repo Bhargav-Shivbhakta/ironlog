@@ -21,7 +21,7 @@ function args(argv) {
     const a = argv[i], v = () => argv[++i];
     if (a === '--people') for (const kv of String(v() || '').split(',').filter(Boolean)) { const [k, u] = kv.split('='); if (!k || !u) throw new Error('--people takes name=uid pairs'); o.people[k.trim().toLowerCase()] = u.trim(); }
     else if (a === '--old') o.old = String(v()).toLowerCase(); else if (a === '--run') o.run = true; else if (a === '--verify') o.verify = true;
-    else if (a === '--accept-gaps') o.acceptGaps = true; else if (a === '--emulator') o.emulator = v(); else if (a === '--project') o.project = v();
+    else if (a === '--accept-gaps') o.acceptGaps = true; else if (a === '--emulator') o.emulator = v(); else if (a === '--project') o.project = v(); else if (a === '--zone') o.zone = v();
     else throw new Error('unknown option ' + a);
   }
   if (!Object.keys(o.people).length) throw new Error('--people is required (the old profile names and the new accounts)');
@@ -88,7 +88,7 @@ async function main(argv) {
   if (!hid) throw new Error('no household for this account yet: run tools/release/owner-setup.js first (docs/RELEASE.md step 2)');
   const noLogin = {}; (await sessions[oldUid].db.collection('households/' + hid + '/people').get()).forEach((d) => { noLogin[String(d.data().name || '').toLowerCase()] = d.id; });
   if (o.run || o.verify) for (const n of Object.keys(o.people)) if (!sessions[o.people[n]]) sessions[o.people[n]] = await signIn(firebase, cfg, o, n);
-  const run = { hid, time: new Date().toISOString(), people: o.people, noLogin, oldUid };
+  const run = { hid, time: new Date().toISOString(), people: o.people, noLogin, oldUid, zone: o.zone || Intl.DateTimeFormat().resolvedOptions().timeZone };   // --zone: the owners' time zone (Clock focus days); default this machine's
   if (o.verify) { const v = await core.verify(o.app, sessions, run); printVerify(v); return v.pass ? 0 : 1; }
   const p = await core.plan(o.app, sessions, run); printPlan(p);
   if (!o.run) { console.log('\nDRY RUN: nothing written. Add --run to copy' + (p.gaps.length ? ' (with --accept-gaps: the items above stay in the old app only)' : '') + '.'); return 0; }

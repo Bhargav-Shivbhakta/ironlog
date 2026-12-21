@@ -69,6 +69,21 @@ function releaseSample() {
   docs['skin-profiles/Alex/data/monthReviews'] = j({ '2027-01': { results: { a: 'better' }, score: 7, note: '' } });
   docs['skin-profiles/Alex/data/stepLog'] = j({ '2027-01-02:am:0': true });
   docs['skin-profiles/Alex/data/programStart'] = { startDate: '2026-12-01' };
+  // Clock (per profile; made up): a repeating and a one-time alarm, one alarm with no usable time, a paused and a running timer, a stopwatch,
+  // focus sessions (one with no minutes), a goal, history and world cities (one with a zone that does not exist)
+  docs['clock-profiles/Alex/data/alarms'] = j([{ id: 'alarm-1', time: '06:30', label: 'Wake', days: [1, 2, 3, 4, 5], sound: 'chime', on: true }, { id: 'alarm-2', time: '18:45', label: 'Call', days: [], sound: 'bells', on: false }, { id: 'alarm-3', time: 'soon', label: 'Bad', days: [], on: true }]);
+  docs['clock-profiles/Alex/data/timers'] = j([{ id: 't1', name: 'Tea', total: 300, remaining: 120, running: false, startedAt: null, remainingAtStart: null }, { id: 't2', name: 'Oven', total: 1200, remaining: 1200, running: true, startedAt: Date.parse('2027-01-09T23:50:00Z'), remainingAtStart: 1200 }]);
+  docs['clock-profiles/Alex/data/stopwatch'] = j({ elapsedMs: 65000, running: false, startTs: null, laps: [20000, 45000] });
+  docs['clock-profiles/Alex/data/focusSessions'] = j([{ date: '2027-01-04T09:00:00.000Z', minutes: 25, task: 'Read' }, { date: '2027-01-04T23:30:00.000Z', minutes: 50, task: '' }, { date: '2027-01-05T10:00:00.000Z', minutes: 0, task: 'none' }]);
+  docs['clock-profiles/Alex/data/focusGoal'] = { value: '120' };
+  docs['clock-profiles/Alex/data/history'] = j([{ type: 'timer', title: 'Tea', meta: '5 min', at: 1 }, { type: 'focus', title: 'Read', meta: '25 min', at: 2 }]);
+  docs['clock-profiles/Alex/data/worldCities'] = j([{ id: 'c1', label: 'London', tz: 'Europe/London', lat: 51.5, lon: -0.13 }, { id: 'c2', label: 'Nowhere', tz: 'Mars/Base' }]);
+  docs['clock-profiles/Sam/data/alarms'] = j([{ id: 'alarm-9', time: '07:00', label: '', days: [0, 6], sound: 'chime', on: true }]);
+  // Calendar (household; made up): yearly days with the old two-digit month/day strings, a custom kind, one day that cannot exist
+  docs['apps/calendar/data/reminderCategories'] = j([{ id: 'cat-birthday', name: 'Birthday' }, { id: 'cat-anniversary', name: 'Anniversary' }, { id: 'cat-1', name: 'Name day' }]);
+  docs['apps/calendar/data/reminders'] = j([{ id: 'rem-1', name: 'Jo', month: '03', day: '14', categoryId: 'cat-birthday', circle: 'C' }, { id: 'rem-2', name: 'Us', month: '06', day: '01', categoryId: 'cat-anniversary', circle: 'O' },
+    { id: 'rem-3', name: 'Kim', month: '02', day: '29', categoryId: 'cat-1' }, { id: 'rem-4', name: 'Bad', month: '02', day: '31', categoryId: 'cat-birthday', circle: 'O' }]);
+  docs['apps/calendar/data/birthdays'] = j([{ id: 'b-old', name: 'Old list', month: '01', day: '02' }]);   // ignored: the newer docs exist
   return docs;
 }
 module.exports = { releaseSample };

@@ -148,23 +148,36 @@ people without a login (Chores). It ends with `OWNER SETUP COMPLETE`. Then both 
    new app's door. Every unreleased app still opens its old page, unchanged. The new app has **its own sign-in**: the first open on
    each phone asks once (each owner with their own account; the partner must not use the shared old login there), then it stays
    signed in; the old Hub keeps the shared old login. Your data is there.
-   - The Hub's own **widgets** for a released app still show and change the OLD data until that widget is rebuilt (tapping one opens
-     the new app). Use the new app for anything you type after the release.
+   - The Hub's own **widget** of a released app is hidden (CEO 2026-12-21) on the Today page, the laptop widgets and the phone home
+     screen; it is hidden in place, so every other widget and control stays where it was. Unreleased apps' widgets are unchanged.
    - Emergency only: `apps/<app>.html?old=1` still opens the old page of a released app.
-   - The old root copy `budget.html` (not linked from the Hub) is not routed: leave it unused.
+   - The old root copy `budget.html` (not linked from the Hub) is deleted with the live wiring (CEO 2026-12-21).
 
 | `<app>` | Door id for `RELEASED` | Status |
 |---|---|---|
 | `schedule` | `schedule` | ready, gaps: categories, alternating Saturday, ticks past the day |
 | `todo` | `todo` | ready, gaps: lists, templates, sticky notes |
 | `chores` | `chores` | ready, gap: chores linked from Schedule |
-| `diet` | `diet` | ready, gaps: pantry/progress (archive by design), AI key (re-enter) |
-| `training` | `training` | ready, gap: training plan and settings (meta) |
-| `today` | `today` (also Calendar, Clock) | water only; layouts, settings, occasions, alarms not converted |
+| `diet` | `diet` | ready, plus the owner's private Diet plan: the plan's phases become a Diet programme (`goals/menus`, "Use this phase"), the private daily goals and weight goal go on `goals/targets`; gaps: the old per-phase recipe menus (the new Diet's phases carry numbers only), pantry/progress (archive by design), AI key (re-enter) |
+| `training` | `training` | ready, plus the owner's private Training programme (`trainingPlan/plan`, checked day by day against the old app); gap: history trash (archive) |
+| `today` | `today` (also Calendar, Clock) | water; gap: Hub layouts, appearance, photos, insight settings, link rules |
+| `clock` | `today` (a route of it) | ready: reminders (alarms), focus sessions (each on the day the owners saw it: `--zone`, default this Mac's), timers, stopwatch, world cities, focus goal, history; gaps: a focus session running at copy time, unusable alarms or zones (reported) |
+| `calendar` | `today` (a route of it) | ready: birthdays and yearly days (household), their kinds, the oldest birthdays list when nothing newer exists; meetings are Schedule events (copied by `schedule`) |
 | `budget` | `budget` | ready: every list, personal and shared; counts and money totals per person, space and month checked (never printed) |
 | `grocery` | `grocery` | ready: the engine's own import (products, pantry, weeks, lines, stock moves, settings with the cycle from the old code); counts, quantities and money (hidden) checked; gap: v1 documents (archive) |
 | `pledge` | `pledge` | ready: the engine's own move, one record per owner, deleted ones copied as deleted, prize photos copied as they were (inline); gap: pledges with no title/start or an unknown owner (reported) |
-| `skin` | `skin` | ready: stock, check-ins, nightly tracking, weekly reviews; gaps: position-based ticks, month reviews, block links, ledger, milestones (stay in the old app). No photos or vault existed: nothing encrypted is touched |
+| `skin` | `skin` | ready: stock, check-ins, nightly tracking, weekly reviews, and each owner's routine (`skinPlan/plan`, from the old app's plan code, every day's steps checked); gaps: position-based ticks, month reviews, block links, ledger, milestones (stay in the old app). No photos or vault existed: nothing encrypted is touched |
+
+The owners' private plans (Training programme, Skin routine, Diet plan) are read from the old private documents **at copy time
+only** and written into the owner's own account: nothing of them is in the repo, and the tests use made-up plans.
+
+Run `clock` and `calendar` before listing `today` (they are routes of the Today door): `today` copies water only.
+
+Once **To-Do** or **Chores** is released, the old Hub's quick ways of adding write into the new app (CEO 2026-12-21,
+`app/old-writes.js`): voice "add task" and the title-bar Quick add create a task in the new To-Do (yours, or the household's when
+shared; for the partner the same way the new app writes for them), and voice "complete chore" ticks the chore in the new Chores. Each
+is create-only, as the owner's own login, and never writes the old documents. A name the new app does not know is refused in plain
+words. Ctrl / Cmd / Shift-click on a released app's link opens it in a new tab, which also lands in the new door.
 
 Every copied record carries `deleted: false` and `v: 1` like a record the app makes itself (the app only lists records with
 `deleted == false`; the emulator test checks each copied collection that way).
@@ -202,7 +215,7 @@ until the new rules are deployed again. (Firebase console → Firestore → Rule
 | `write refused for …` | Usually the plan claim: run A4 again, sign out and in, run the copy again (same day). |
 | `In the way` > 0, or "appeared meanwhile" | The new app already had records with those ids: they are kept, not overwritten. Verify shows the count as **info** and can still PASS; those old records are simply not in the new app. |
 | `deletion.oldHubInUse` | Account deletion was refused because the old Hub's data lives under this login. Expected until section F. |
-| `not ready: …` | That app has no converter yet: it cannot be released. |
+| `not ready: …` / `unknown app` | That app has no converter: it cannot be released. |
 | The door says "Could not start: Firebase settings …" | `assets/firebase-config.js` was not reachable; reload online. |
 | A released door shows demo people | `?backend=dev` is in the address, or the id is not in `RELEASED`. |
 
@@ -222,7 +235,7 @@ in the app (Delete account), and it runs as usual (`functions/test/deletion-oldh
   (legacy.test.js), every other rules test, and the migration under the real rules (migrate.test.js).
 - The commands above end to end on the Auth + Firestore emulators with made-up accounts (`tools/release/e2e-emulator.js`).
 - Unit tests: `test/migration/release-migrate.test.js`, `tools/release/*.test.js`, `app/config.test.js`, `app/sw.test.js`.
-- Routing in a browser at 390 and 1440 (`node tools/release/routing-check.js`): every entry point of each released app lands in its door, every unreleased one in its old page; unit tests `app/old-routing.test.js`.
+- Routing in a browser at 390 and 1440 (`node tools/release/routing-check.js --patch <held live-file patch>`): every entry point of each released app lands in its door, every unreleased one in its old page, voice add / Quick add / voice complete-chore write the new paths only, Ctrl-click opens a new tab in the door (laptop); unit tests `app/old-routing.test.js`. The old-Hub writes under the real rules: `test/rules/old-writes.test.js`.
 - Indexes: `tools/release/legacy-paths.test.js` lists every query the old code runs and checks `firestore.indexes.json` keeps each
   one's index (the emulator does not enforce indexes, so this is a static check, not a live one).
 - Account deletion guard: `functions/test/deletion-oldhub.test.js` (in-memory database; not run against the real Admin SDK).

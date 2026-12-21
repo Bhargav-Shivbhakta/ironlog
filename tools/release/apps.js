@@ -4,12 +4,15 @@
 // copied yet (shown in every dry run; a run with gaps needs --accept-gaps). Converters: src/migration/ (DATA-MODEL 4.2).
 const { convertSchedule, scheduleOldCounts } = require('../../src/migration/convert-schedule');
 const RC = require('../../src/migration/release-convert');
+const PLANS = require('../../src/migration/convert-plans');
 const V = require('./app-view');
 const { runChecks } = require('../../src/migration/checks');
 const { convertBudget, budgetOld, budgetNew, LISTS: BUDGET_LISTS } = require('../../src/migration/convert-budget');
 const G = require('../../src/migration/convert-grocery');
 const PL = require('../../src/migration/convert-pledge');
 const SK = require('../../src/migration/convert-skin');
+const CK = require('../../src/migration/convert-clock');
+const { payload } = require('../../src/migration/util');
 
 const cap = (n) => n.charAt(0).toUpperCase() + n.slice(1);
 // a profile folder name as the old app wrote it: Training lower case, the others with a capital (DATA-MODEL 1.1); both are tried
@@ -22,15 +25,15 @@ const APPS = {
   training: {
     door: 'training', ready: 'partial', load: RC.loadTraining,
     gaps: ['History trash (profiles/{p}/trash): archive only, by design (DATA-MODEL 4.2)'],
-    read: (names) => names.flatMap((n) => [{ doc: `profiles/${n.toLowerCase()}` }, ...['workoutLogs', 'cardioLogs', 'dailyLogs', 'meta'].map((c) => ({ col: `profiles/${n.toLowerCase()}/${c}` }))]),
+    read: (names) => [{ doc: PLANS.PLAN_DOC }, ...names.flatMap((n) => [{ doc: `profiles/${n.toLowerCase()}` }, ...['workoutLogs', 'cardioLogs', 'dailyLogs', 'meta'].map((c) => ({ col: `profiles/${n.toLowerCase()}/${c}` }))])],
     writes: /^users\/[^/]+\/(workouts|cardio|checkins|body|trainingPlan)\/[^/]+$/,
-    convert: (old, ctx, s, M) => RC.convertTrainingApp(old, ctx, s, M), view: V.training,
+    convert: (old, ctx, s, M) => { RC.convertTrainingApp(old, ctx, s, M); PLANS.convertTrainingPlan(old, ctx, s); }, view: V.training,
     checks: pick(['Workouts', 'Workout sets', 'Cardio sessions', 'Check-ins']),
   },
   today: {
     door: 'today', ready: 'partial',
     gaps: ['Water: days are read the old Hub\'s way (a day with only the plain `log`, or whose drinks disagree with it, is rebuilt from `log`, reported); the Hub<->Training copy marks (`sync`) are not needed', 'Hub layouts, appearance, photos, theme, insight settings, link rules -> settings/layouts/photos/automations: no converter yet',
-      'Calendar occasions (apps/calendar/data/reminders) -> occasions: no converter yet', 'Clock alarms and focus sessions: no converter yet'],
+      'Clock and Calendar have their own copiers (`clock`, `calendar`): run them too'],
     read: (names) => names.flatMap((n) => [...variants(n).map((v) => ({ doc: `hub-profiles/${v}/data/water` })), { col: `profiles/${n.toLowerCase()}/dailyLogs` }]),
     writes: /^users\/[^/]+\/(water|waterPlan)\/[^/]+$/, load: RC.loadWater,
     convert: (old, ctx, s, W) => RC.convertWater(old, ctx, s, W), view: V.water,
@@ -39,8 +42,10 @@ const APPS = {
   diet: {
     door: 'diet', ready: 'partial',
     gaps: ['Diet pantry, purchases, progress, UI keys: archive only, by design (DATA-MODEL 4.2)', 'Diet AI key (apps/nourish-diet-v2/data/aiKey) -> private/aiKey: not copied (re-enter it in the new app; K-4)',
-      'Meal links to Schedule blocks (scheduleBlocks -> blockIds): copied as they are, not re-linked'],
-    read: (names) => [{ doc: 'apps/nourish-diet-v2/data/state' }, ...names.map((n) => ({ doc: `profiles/${n.toLowerCase()}/meta/dietTargetsOverride` }))],
+      'Meal links to Schedule blocks (scheduleBlocks -> blockIds): copied as they are, not re-linked',
+      'Old per-phase recipe menus of the private plan (plan menus / recipeFor): not copied; the new Diet\'s programme phases carry daily numbers only (goals/menus)',
+      'Private weight goal: start weight and band not copied (the new Diet takes them from its own setup); target and dates go on goals/targets'],
+    read: (names) => [{ doc: 'apps/nourish-diet-v2/data/state' }, { doc: PLANS.PLAN_DOC }, { doc: PLANS.PERSONAL_DOC }, ...names.map((n) => ({ doc: `profiles/${n.toLowerCase()}/meta/dietTargetsOverride` }))],
     writes: /^(users\/[^/]+\/(recipes|meals|diary|goals)|households\/[^/]+\/(foods|recipes))\/[^/]+$/,
     convert: (old, ctx, s) => RC.convertDietApp(old, ctx, s), view: V.diet,
     checks: pick(['Diary entries', 'Calories, all diary entries (sum)', 'Foods', 'Recipes', 'Meals']),
@@ -148,8 +153,8 @@ const APPS = {
       'Products with no capacity are skipped and stock above capacity is cut to capacity (the engine\'s own rules; both reported)',
       'Photos: the old app kept only the DATES of photo check-ins (no images, no vault): nothing to copy; skinPhotos and skinVault are never written'],
     read: (names) => names.flatMap((n) => variants(n).flatMap((v) => SK.KEYS.map((k) => ({ doc: `skin-profiles/${v}/data/${k}` })))),
-    writes: /^users\/[^/]+\/(skinProducts|skinCheckins|skinTracking|skinReviews)\/[^/]+$/,
-    convert: (old, ctx, s, B) => SK.convertSkin(old, ctx, s, B), view: V.skin,
+    writes: /^users\/[^/]+\/(skinProducts|skinCheckins|skinTracking|skinReviews)\/[^/]+$|^users\/[^/]+\/skinPlan\/plan$/,
+    convert: (old, ctx, s, B) => { SK.convertSkin(old, ctx, s, B); PLANS.convertSkinPlan(old, ctx, s, ctx.skinPlanFile); }, view: V.skin,
     checks: (old, out, cfg, reported, ctx) => {
       const o = SK.skinOld(old, ctx), n = SK.skinNew(out), who = [...new Set([...Object.keys(o), ...Object.keys(n)])], f = ['products', 'remaining', 'refills', 'checkins', 'values', 'tracking', 'weeks'];
       const tot = (m, k) => Object.values(m).reduce((a, x) => a + x[k], 0), each = who.every((u) => f.every((k) => ((o[u] || {})[k] || 0) === ((n[u] || {})[k] || 0)));
@@ -163,10 +168,47 @@ const APPS = {
       ].map((r) => ({ ...r, pass: r.pass !== undefined ? r.pass : r.old === r.new || (r.old === 'hidden' && r.new === 'match') }));
     },
   },
+  clock: {
+    door: 'today', ready: 'partial', load: CK.loadClock,
+    gaps: ['Clock: a focus session running at copy time (kept on that device only) and the Hub\'s ring markers are not copied; a running timer keeps its end time and a running stopwatch its start (timers.js / stopwatch.js fromLive); a timer left running in the old Clock that has already ended rings once when the new Clock first opens (the old page marked it done without a sound)',
+      'Alarms the new engine cannot read (no valid time) and world cities with an unknown time zone: reported, not copied',
+      'Focus presets and alarm day presets are buttons in the old page, not data: the new Clock has its own'],
+    read: (names) => names.flatMap((n) => variants(n).flatMap((v) => CK.CLOCK_KEYS.map((k) => ({ doc: `clock-profiles/${v}/data/${k}` })))),
+    writes: /^users\/[^/]+\/(alarms|focusSessions|settings)\/[^/]+$/,
+    settingsIds: ['clock'],
+    convert: (old, ctx, s, M) => CK.convertClock(old, ctx, s, M), view: V.clock,
+    checks: (old, out, cfg, reported, ctx) => {
+      const L = (re) => Object.keys(old).filter((p) => re.test(p)).reduce((a, p) => { const v = payload(old[p]); return a + (Array.isArray(v) ? v.length : 0); }, 0);
+      const N = (re) => kindsIn(out, re).length, S = (k) => kindsIn(out, /\/settings\/clock$/).reduce((a, p) => a + ((out[p][k] || []).length), 0), R = (k) => (reported[k] || 0);
+      return [
+        { name: 'Alarms (reminders)', old: L(/^clock-profiles\/[^/]+\/data\/alarms$/) - R('alarmUnusable'), new: N(/\/alarms\//) },
+        { name: 'Focus sessions', old: L(/^clock-profiles\/[^/]+\/data\/focusSessions$/) - R('focusSessionUnusable'), new: N(/\/focusSessions\//) },
+        { name: 'Timers', old: L(/^clock-profiles\/[^/]+\/data\/timers$/), new: S('timers') },
+        { name: 'World cities', old: L(/^clock-profiles\/[^/]+\/data\/worldCities$/) - R('worldCityUnknownZone'), new: S('worldCities') },
+        { name: 'History entries (at most 200 each)', old: Object.keys(old).filter((p) => /^clock-profiles\/[^/]+\/data\/history$/.test(p)).reduce((a, p) => a + Math.min(200, (payload(old[p]) || []).length), 0), new: S('history') },
+        ...pick([])(old, out, cfg, reported),
+      ].map((r) => ({ ...r, pass: r.pass !== undefined ? r.pass : r.old === r.new }));
+    },
+  },
+  calendar: {
+    door: 'today', ready: 'partial', load: CK.loadCalendar,
+    gaps: ['Calendar meetings are Schedule events: copied by `schedule` (run it too), not here',
+      'Yearly days the new engine cannot read (no name, or an impossible date): reported, not copied',
+      'Calendar\'s event categories are Schedule categories (schedule-profiles/{P}/data/categories): see the `schedule` gaps'],
+    read: () => ['reminders', 'reminderCategories', 'birthdays'].map((k) => ({ doc: CK.CAL + k })),
+    writes: /^households\/[^/]+\/(occasions|occasionCategories)\/[^/]+$/,
+    convert: (old, ctx, s, M) => CK.convertCalendar(old, ctx, s, M), view: V.calendar,
+    checks: (old, out, cfg, reported) => {
+      const rem = old[CK.CAL + 'reminders'], src = rem || old[CK.CAL + 'reminderCategories'] ? payload(rem) : payload(old[CK.CAL + 'birthdays']);
+      return [
+        { name: 'Birthdays and yearly days', old: (Array.isArray(src) ? src.length : 0) - (reported.occasionUnusable || 0), new: kindsIn(out, /\/occasions\//).length },
+        { name: 'Kinds of yearly day', old: kindsIn(out, /\/occasionCategories\//).length, new: kindsIn(out, /\/occasionCategories\//).filter((p) => out[p].name).length },
+        ...pick([])(old, out, cfg, reported),
+      ].map((r) => ({ ...r, pass: r.pass !== undefined ? r.pass : r.old === r.new }));
+    },
+  },
 };
 const NOT_READY = {
-  calendar: 'Calendar is a route of the Today door; its events are copied by `schedule`; occasions have no converter yet',
-  clock: 'Clock is a route of the Today door; alarms and focus sessions have no converter yet',
 };
 // paths that are never written, whatever an app entry says (functions-only, share settings, the old tree)
 const NEVER = /^(users\/[^/]+)$|^users\/[^/]+\/(shares|changes|inbox|grants|circleRefs|account|busySlots|bankFeed|healthInbox|pushSubscriptions|private|apps|profiles|[a-z]+-profiles|todo-shared|budget-shared)\/|^households\/[^/]+$|^households\/[^/]+\/(members|people)\//;

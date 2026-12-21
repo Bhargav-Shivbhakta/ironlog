@@ -71,6 +71,8 @@ function convertWater(docs, ctx, s, W) {
 
 // ---------- Diet ----------
 function convertDietApp(docs, ctx, s) {
+  const PL = require('./convert-plans');
+  docs = PL.withPersonalGoals(docs);                                                    // waiting profiles take their private goals, as the old app does
   convertDiet(docs, ctx, s);
   for (const p of Object.keys(s.out)) {
     const m = /^users\/([^/]+)\/(diary|meals|recipes|goals)\/([^/]+)$/.exec(p); if (!m) continue;
@@ -78,7 +80,7 @@ function convertDietApp(docs, ctx, s) {
       const g = s.out[p]; delete s.out[p];
       s.put('users/' + m[1] + '/goals/targets', m[1], m[1], { kcal: g.calories, protein: g.protein, carbs: g.carbs, fat: g.fat, source: 'migrated' }, g.migratedFrom);
     } else if (m[2] !== 'goals') s.out[p].profileId = m[1];                                // the app filters a person's diary and meals by profileId = uid
-  }
+  }  PL.convertDietPlan(docs, ctx, s);                                                     // the private plan: programme phases + weight goal
 }
 
 // ---------- Chores ----------

@@ -14,7 +14,7 @@ const fs = require('fs'), path = require('path'), os = require('os');
 const srv = require('../test/srv');
 const ROOT = path.join(__dirname, '..', '..');
 const SHOTS = process.env.CI_SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'routing-'));
-const RELEASED = ['budget', 'training', 'today', 'schedule'];
+const RELEASED = ['budget', 'training', 'today', 'schedule', 'todo', 'chores'];
 const PATCH = (() => { const i = process.argv.indexOf('--patch'); return i > -1 ? path.resolve(process.argv[i + 1]) : null; })();
 
 // The repo through symlinks, with app/config.js's RELEASED replaced and (--patch) the held live-file change applied to COPIES of exactly
@@ -43,7 +43,9 @@ const settle = (p) => p.waitForTimeout(1200);
 (async () => {
   const fails = [], ok = (c, m) => { if (!c) fails.push(m); console.log((c ? 'PASS ' : 'FAIL ') + m); };
   for (const width of [390, 1440]) {
-    const vp = { width, height: width <= 700 ? 844 : 900 }, init = () => { try { localStorage.setItem('hub-active-profile', 'Bhargav'); } catch (e) {} };
+    const vp = { width, height: width <= 700 ? 844 : 900 }, init = () => { try { localStorage.setItem('hub-active-profile', 'Bhargav'); } catch (e) {}
+      // made-up new-app data for step 6: the signed-in stub user's household and one chore (the Hub's profile is matched by member name)
+      window.__fsData = Object.assign(window.__fsData || {}, { 'users/u1': { householdId: 'h1' }, 'households/h1/members/u1': { uid: 'u1', displayName: 'Bhargav' }, 'households/h1/chores/c-test': { name: 'Test chore', freqType: 'daily', assignedTo: ['u1'], owner: null } }); };
     // nothing released: nothing changes
     const r0 = await srv({ root: overlayRoot([]), page: 'apps/budget.html?profile=Bhargav', viewport: vp, touch: width <= 700, wait: 1500, init });
     ok(r0.p.url().startsWith(BASE + 'apps/budget.html'), `${width}: nothing released: the old Budget page opens`); await r0.b.close();
@@ -112,6 +114,18 @@ const settle = (p) => p.waitForTimeout(1200);
     const keptHidden = now.widgets.filter((x) => x.want && !x.shown && base.shown.includes(x.k));
     ok(keptHidden.length === 0, `${width}: every unreleased app's widget still shows (${now.widgets.filter((x) => x.want && x.shown).length} shown)`);
     void shownWrong;
+    // 6. the Hub's quick ways of adding write into the NEW apps of released To-Do and Chores (app/old-writes.js), never the old documents
+    const writes = async (fn) => { await hub(); await p.evaluate(() => { window.__fsLog.length = 0; }); await p.evaluate(fn); await p.waitForTimeout(1500); return p.evaluate(() => window.__fsLog.filter((x) => x.startsWith('W '))); };
+    let wr = await writes(() => window.voiceAddTask('Routing check task'));
+    ok(wr.some((x) => /^W users\/u1\/tasks\//.test(x)) && !wr.some((x) => /todo-profiles|todo-shared/.test(x)), `${width}: voice "add task" -> the new To-Do (${wr.length} writes)`);
+    wr = await writes(() => { window.openQuickAdd(); document.getElementById('qa-title').value = 'Quick add check'; document.getElementById('quick-add-form').requestSubmit(); });
+    ok(wr.some((x) => /^W users\/u1\/tasks\//.test(x)) && !wr.some((x) => /todo-profiles|todo-shared/.test(x)), `${width}: Quick add -> the new To-Do`);
+    wr = await writes(() => window.voiceCompleteChore('Test chore'));
+    ok(wr.some((x) => /^W households\/h1\/choreLog\//.test(x)) && wr.some((x) => /^W households\/h1\/chores\/c-test/.test(x)) && !wr.some((x) => /apps\/chores\/data/.test(x)), `${width}: voice "complete chore" -> the new Chores`);
+    // 7. Ctrl / Cmd-click on a released app's link opens a new tab, which lands in the new door
+    await hub(); const bh = await p.evaluate(() => { const a = [...document.querySelectorAll('a[href]')].find((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && b.top >= 0 && b.bottom <= innerHeight && getComputedStyle(e).visibility !== 'hidden' && window.HUB_ROUTING.target(e.getAttribute('href')); }); if (!a) return null; a.id = a.id || 'rc-released-link'; return '#' + a.id; });
+    if (bh) { const [np] = await Promise.all([r.ctx.waitForEvent('page', { timeout: 8000 }).catch(() => null), p.click(bh, { modifiers: [process.platform === 'darwin' ? 'Meta' : 'Control'] }).catch(() => {})]);
+      if (np) await np.waitForTimeout(2500); ok(!!np && np.url().startsWith(BASE + 'app/') && p.url().startsWith(BASE + 'index.html'), `${width}: Ctrl-click opens a new tab in the new door (${np ? np.url().replace(BASE, '') : 'no tab'}); the Hub stays`); if (np) await np.close(); } else ok(width <= 700, `${width}: a released app's link is on screen for the Ctrl-click check`);
     r.errs.length = 0; await hub(); await p.screenshot({ path: path.join(SHOTS, `routing-hub-${width}.png`) });
     ok(r.errs.length === 0, `${width}: no JS errors on the Hub (${r.errs.slice(0, 2).join(' | ')})`);
     await r.b.close();
