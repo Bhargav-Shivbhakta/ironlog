@@ -1,0 +1,14 @@
+request: water-final-mxxvftci by builder
+FAIL 90s #1 all node tests
+    not ok 241 - tools/release/build.test.js
+    error: 'test failed'
+PASS 2s #2 functions tests
+FAIL 0s #3 release build + budget
+PASS 60s #4 node features/water/test/parity.js
+PASS 78s #5 node features/water/test/long.js
+PASS 41s #6 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:L' --widths 390,820,1440 --larger --no-toast
+PASS 28s #7 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:L&theme=dark' --widths 390,1440 --larger --no-toast
+PASS 10s #8 node tools/test/water-extra.js
+PASS 21s #9 WIDTHS=390,1440 node tools/test/buttons.js 'features/water/dev.html?widgets=water:L'
+PASS 42s #10 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:S' --widths 390,820,1440 --larger --no-toast
+PASS 40s #11 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:M' --widths 390,820,1440 --larger --no-toast

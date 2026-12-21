@@ -1,0 +1,11 @@
+$ node tools/release/build.js
+✘ [ERROR] Could not resolve "./laptop.js"
+
+    features/grocery/laptop-hook.js:12:49:
+      12 │ ...ing || (loading = import('./laptop.js').then((x) => (live = x.c...
+         ╵                             ~~~~~~~~~~~~~
+
+Build failed with 1 error:
+features/grocery/laptop-hook.js:12:49: ERROR: Could not resolve "./laptop.js"
+
+
