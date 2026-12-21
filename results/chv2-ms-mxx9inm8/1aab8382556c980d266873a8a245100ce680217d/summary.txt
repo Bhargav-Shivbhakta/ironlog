@@ -1,0 +1,3 @@
+request: chv2-ms-mxx9inm8 by builder
+PASS 716s #1 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:M' --widths 390,820,1440 --larger --jobs tools/test/jobs/chores-m.json
+PASS 265s #2 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:S' --widths 390,820,1440 --larger --jobs tools/test/jobs/chores-s.json
