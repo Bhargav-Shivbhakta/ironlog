@@ -1,5 +1,5 @@
 /* Release switch for the new app (docs/RELEASE.md). A classic script, loaded by every door page BEFORE doors/boot.js, and by the
-   old Hub (index.html) for its "Try the new …" entry. Same origin only (CSP script-src 'self').
+   old Hub and every old app page for app/old-routing.js (a released app replaces the old one). Same origin only (CSP script-src 'self').
 
    RELEASED: the door ids that run on the real Firebase project for the signed-in owners. Every other door stays the dev demo
    (memory store, made-up people), so nothing unreleased can touch real data. Door ids: doors/doors.config.js

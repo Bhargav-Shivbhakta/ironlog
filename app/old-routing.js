@@ -1,0 +1,55 @@
+/* A released app REPLACES the old one in the current Home Hub (CEO decision 2026-12-21, docs/RELEASE.md). Loaded right after app/config.js
+   (window.HUB_RELEASE) by the Hub (index.html) and at the very top of every old app page. For an app in RELEASED:
+   - an old app page (apps/budget.html, gym/index.html, …), however it was reached (deep link, home-screen icon, "Open in new tab", the Hub's
+     app viewer), goes straight to the new app's door before anything of the old page runs; inside the Hub's viewer it moves the whole Hub tab;
+   - in the Hub, every way it opens that app (tiles, Apps list, phone home, widget taps: all go through openAppFrame or a link) opens the door.
+   Apps that are not released are untouched: their old page opens exactly as before. Roll back = take the id out of RELEASED.
+   Emergency only: `?old=1` on an old page opens the old page anyway. */
+(function (w, d) {
+  'use strict';
+  var PAGES = {                                     // old page (from the site root) -> [door id, route in that door]
+    'apps/todo.html': ['todo'], 'apps/diet.html': ['diet'], 'apps/schedule.html': ['schedule'], 'apps/grocery.html': ['grocery'],
+    'apps/chores.html': ['chores'], 'apps/skin.html': ['skin'], 'apps/budget.html': ['budget'],
+    'apps/pledge.html': ['pledge'], 'gym/index.html': ['training'], 'gym/': ['training'],
+    'apps/calendar.html': ['today', 'calendar'], 'apps/clock.html': ['today', 'clock'],
+  };
+  var DOOR = { today: 'app/', training: 'app/training/', diet: 'app/diet/', todo: 'app/todo/', schedule: 'app/schedule/', grocery: 'app/grocery/',
+    budget: 'app/budget/', skin: 'app/skin/', chores: 'app/chores/', pledge: 'app/pledge/' };
+  var me = d.currentScript && d.currentScript.src, root = new URL('../', me || w.location.href);      // this file is app/old-routing.js
+  function pageOf(href) {
+    var u; try { u = new URL(href, w.location.href); } catch (e) { return null; }
+    if (u.origin !== root.origin || u.pathname.indexOf(root.pathname) !== 0) return null;
+    var rel = u.pathname.slice(root.pathname.length); if (rel === 'gym') rel = 'gym/';
+    return Object.prototype.hasOwnProperty.call(PAGES, rel) ? rel : null;
+  }
+  // the door URL for an old page link, or null (not an app page, not released, or ?old=1)
+  function target(href) {
+    var rel = pageOf(href), R = w.HUB_RELEASE; if (!rel || !R || typeof R.has !== 'function') return null;
+    var t = PAGES[rel]; if (!R.has(t[0])) return null;
+    if (/[?&]old=1(&|$)/.test(new URL(href, w.location.href).search)) return null;
+    return new URL(DOOR[t[0]], root).href + (t[1] ? '#/' + t[1] : '');
+  }
+  w.HUB_ROUTING = { target: target, pageOf: pageOf, PAGES: PAGES };
+
+  // 1. an old app page: leave before the old page loads anything (no sign-in, no reads, no writes)
+  if (pageOf(w.location.href)) {
+    var t = target(w.location.href); if (!t) return;
+    d.documentElement.style.visibility = 'hidden';
+    try { if (w.top !== w && w.top.location.origin === w.location.origin) { w.top.location.assign(t); } else { w.location.replace(t); } } catch (e) { w.location.replace(t); }
+    // the rest of the old page becomes inert text, so none of its scripts run while the browser leaves (window.stop() would cancel the move)
+    try { if (d.readyState === 'loading' && typeof d.write === 'function') d.write('<plaintext style="display:none">'); } catch (e) { /* not while parsing: the page is hidden and replaced in a moment */ }
+    return;
+  }
+  // 2. the Hub: its one app opener and any plain link to an old page
+  function wrap() {
+    var f = w.openAppFrame; if (typeof f !== 'function' || f.__routed) return;
+    var routed = function (url) { var t = target(url); if (t) { w.location.assign(t); return; } return f.apply(this, arguments); };
+    routed.__routed = true; w.openAppFrame = routed;
+  }
+  wrap(); d.addEventListener('DOMContentLoaded', wrap); w.addEventListener('load', wrap);
+  d.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var t = target(a.getAttribute('href')); if (!t) return;
+    e.preventDefault(); e.stopPropagation(); w.location.assign(t);
+  }, true);
+})(window, document);

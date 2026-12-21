@@ -1,0 +1,59 @@
+// app/old-routing.js in a vm: a released app's old page goes to its new door before anything else runs (also inside the Hub's viewer,
+// where it moves the whole Hub tab); the Hub's opener and its links go to the door; unreleased apps and ?old=1 are untouched.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const SRC = fs.readFileSync(new URL('./old-routing.js', import.meta.url), 'utf8');
+const BASE = 'https://hub.test/ironlog/';
+function run(page, released, { framed = false } = {}) {
+  const log = [], listeners = {};
+  const loc = (href) => ({ href, origin: 'https://hub.test', pathname: new URL(href).pathname, search: new URL(href).search, replace: (u) => log.push(['replace', u]), assign: (u) => log.push(['assign', u]) });
+  const top = { location: loc(BASE + 'index.html') }; top.location.assign = (u) => log.push(['top', u]);
+  const w = { location: loc(BASE + page), HUB_RELEASE: { has: (id) => released.includes(id) }, stop: () => log.push(['stop']), addEventListener: () => {} };
+  w.top = framed ? top : w;
+  const d = { readyState: 'loading', write: (h) => log.push(['write', h]), currentScript: { src: BASE + 'app/old-routing.js' }, documentElement: { style: {} }, addEventListener: (t, f) => { listeners[t] = f; } };
+  if (page === 'index.html') w.openAppFrame = (u) => log.push(['frame', u]);
+  vm.runInNewContext(SRC, { window: w, document: d, URL });
+  return { w, d, log, listeners };
+}
+const plain = (v) => JSON.parse(JSON.stringify(v));
+
+test('a released app\'s old page goes to its door at once; the rest of the old page never runs (inert text); hidden meanwhile', () => {
+  const { log, d } = run('apps/budget.html?profile=X', ['budget']);
+  assert.deepEqual(plain(log), [['replace', BASE + 'app/budget/'], ['write', '<plaintext style="display:none">']]); assert.ok(!log.some((x) => x[0] === 'stop'), 'never window.stop (it would cancel the move)'); assert.equal(d.documentElement.style.visibility, 'hidden');
+  assert.deepEqual(plain(run('gym/index.html', ['training']).log)[0], ['replace', BASE + 'app/training/']);
+  assert.deepEqual(plain(run('gym/', ['training']).log)[0], ['replace', BASE + 'app/training/']);
+  assert.deepEqual(plain(run('apps/calendar.html', ['today']).log)[0], ['replace', BASE + 'app/#/calendar']);
+  assert.deepEqual(plain(run('apps/clock.html', ['today']).log)[0], ['replace', BASE + 'app/#/clock']);
+});
+test('inside the Hub\'s app viewer it moves the whole Hub tab (the Hub stays in the history)', () => {
+  assert.deepEqual(plain(run('apps/diet.html', ['diet'], { framed: true }).log)[0], ['top', BASE + 'app/diet/']);
+});
+test('unreleased apps, ?old=1 and pages that are not app pages are untouched', () => {
+  assert.deepEqual(run('apps/budget.html', ['diet']).log, []);
+  assert.deepEqual(run('apps/budget.html?old=1', ['budget']).log, []);
+  assert.deepEqual(run('apps/checklist.html', ['budget', 'today']).log, []);
+  assert.deepEqual(run('apps/budget.html', []).log, []);
+});
+test('the Hub: openAppFrame and links to old pages open the door for released apps only', () => {
+  const r = run('index.html', ['budget', 'today']);
+  r.w.openAppFrame('apps/budget.html?profile=X', 'Budget'); r.w.openAppFrame('apps/todo.html', 'To-Do'); r.w.openAppFrame('apps/clock.html', 'Clock');
+  assert.deepEqual(plain(r.log), [['assign', BASE + 'app/budget/'], ['frame', 'apps/todo.html'], ['assign', BASE + 'app/#/clock']]);
+  let prevented = 0; const ev = (href) => ({ target: { closest: () => ({ getAttribute: () => href }) }, preventDefault: () => { prevented++; }, stopPropagation() {} });
+  r.listeners.click(ev('apps/budget.html')); r.listeners.click(ev('apps/grocery.html')); r.listeners.click(ev('https://elsewhere.test/apps/budget.html'));
+  assert.equal(prevented, 1); assert.deepEqual(plain(r.log).slice(-1)[0], ['assign', BASE + 'app/budget/']);
+  assert.equal(r.w.HUB_ROUTING.target('apps/budget.html'), BASE + 'app/budget/'); assert.equal(r.w.HUB_ROUTING.target('apps/grocery.html'), null);
+});
+test('every old app page loads app/config.js and app/old-routing.js before anything else; the Hub loads both after its own scripts', () => {
+  const pages = ['apps/todo.html', 'apps/diet.html', 'apps/schedule.html', 'apps/grocery.html', 'apps/chores.html', 'apps/skin.html', 'apps/budget.html', 'apps/pledge.html', 'apps/calendar.html', 'apps/clock.html', 'gym/index.html'];
+  for (const f of pages) {
+    const h = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), first = h.indexOf('<script');
+    assert.equal(first, h.indexOf('<script src="../app/config.js?v='), f + ': config.js is the first script'); assert.ok(h.indexOf('../app/old-routing.js?v=') > first && h.indexOf('../app/old-routing.js?v=') < h.indexOf('<script', first + 10) + 200, f);
+  }
+  const hub = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(hub.indexOf('app/old-routing.js?v=') > hub.indexOf('assets/app.js?v=') && hub.indexOf('app/config.js?v=') < hub.indexOf('app/old-routing.js?v='));
+  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("'./app/old-routing.js'") && sw.includes("'./app/config.js'"));
+  assert.ok(!/new-app-link|Try the new/.test(hub), 'no "Try the new" row (CEO 2026-12-21)');
+});
