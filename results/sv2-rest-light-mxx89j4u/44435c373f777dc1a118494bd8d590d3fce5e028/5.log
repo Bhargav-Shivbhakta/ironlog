@@ -1,0 +1,25 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&banner=1' --widths 390,1440 --jobs tools/test/jobs/schedule-banner.json --no-toast
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) jobs:PASS(2) js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 338>328
+  warn overlap: ellipsis Lunch with Sam at 12:30 177>116
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) jobs:PASS(2) js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 441>431
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) jobs:PASS(2) js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 334>324
+  warn overlap: ellipsis Lunch with Sam at 12:30 177>112
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) jobs:PASS(2) js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 437>427
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) jobs:PASS(2) js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 336>326
+  warn overlap: ellipsis Lunch with Sam at 12:30 177>114
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:PASS(2) js:PASS
+  warn overlap: clipped Lunch with Sam at 12:30Done1 439>429
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+RESULT: PASS (6 warnings)
+
+
