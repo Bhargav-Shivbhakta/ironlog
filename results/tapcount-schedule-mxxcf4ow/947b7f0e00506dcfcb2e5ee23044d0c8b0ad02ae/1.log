@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/schedule-banner.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390; true
+FAIL precision 390 | daily  0 taps | Banner: answer the reminder with Done (1 tap) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | daily  0 taps | Banner: snooze the reminder (1 tap) | locator.click: Timeout 3000ms exceeded.
+schedule-banner.json: 2 job runs, 0 passed, 2 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
