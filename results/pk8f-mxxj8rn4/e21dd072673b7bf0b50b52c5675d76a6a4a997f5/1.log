@@ -1,0 +1,19 @@
+$ for o in 390-S-precision-light 390-L-precision-light 1440-L-precision-dark 1440-W-precision-light; do DUMP=1 node tools/test/peek-compare.js clock --only $o 2>&1 | cut -c1-600; done
+FAIL  clock S 390px precision light  pixels {"px":707,"box":[24,199,144,205]}
+   open tag peek: <section data-title="Clock" class="widget widget--S" data-app="clock" data-size="S" data-type="clock" data-id="clock-1" data-state="ready" aria-label="Clock widget, size S"> h=205.09375
+   open tag full: <section data-title="Clock" class="widget widget--S" data-app="clock" data-size="S" data-type="clock" data-id="clock-1" data-state="ready" aria-label="Clock widget, size S"> h=205.09375
+0 of 1 pass
+FAIL  clock L 390px precision light  pixels {"px":16585,"box":[0,335,349,422]}
+   open tag peek: <section data-title="Clock" class="widget widget--L" data-app="clock" data-size="L" data-type="clock" data-id="clock-1" data-state="ready" aria-label="Clock widget, size L"> h=422.1875
+   open tag full: <section data-title="Clock" class="widget widget--L" data-app="clock" data-size="L" data-type="clock" data-id="clock-1" data-state="ready" aria-label="Clock widget, size L"> h=422.1875
+0 of 1 pass
+FAIL  clock L 1440px precision dark  pixels {"px":328,"box":[18,30,350,422]}
+   open tag peek: <section data-title="Clock" class="widget widget--L" data-app="clock" data-size="L" data-type="clock" data-id="clock-1" data-state="ready" aria-label="Clock widget, size L"> h=422.1875
+   open tag full: <section data-title="Clock" class="widget widget--L" data-app="clock" data-size="L" data-type="clock" data-id="clock-1" data-state="ready" aria-label="Clock widget, size L"> h=422.1875
+0 of 1 pass
+FAIL  clock W 1440px precision light  pixels {"px":696,"box":[15,30,722,422]}
+   open tag peek: <section data-title="Clock" class="widget widget--W" data-app="clock" data-size="W" data-type="clock" data-id="clock-1" data-state="ready" aria-label="Clock widget, size W"> h=422.1875
+   open tag full: <section data-title="Clock" class="widget widget--W" data-app="clock" data-size="W" data-type="clock" data-id="clock-1" data-state="ready" aria-label="Clock widget, size W"> h=422.1875
+0 of 1 pass
+
+
