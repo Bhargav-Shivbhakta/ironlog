@@ -1,0 +1,6 @@
+request: tapcount-diet-mxxcex99 by builder
+PASS 1643s #1 V=1 node tools/test/training-taps.js tools/test/jobs/diet-core.json --page "features/diet/dev.html?widgets=diet:L" --widths 390; true
+PASS 264s #2 V=1 node tools/test/training-taps.js tools/test/jobs/diet-keys.json --page "features/diet/dev.html?widgets=diet:L&keys=1" --widths 390; true
+PASS 135s #3 V=1 node tools/test/training-taps.js tools/test/jobs/diet-train.json --page "features/diet/dev.html?widgets=diet:L" --widths 390; true
+    FAIL precision 390 | daily  0 taps | T1 Training day: raise protein with one tap (AUT-040) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | T2 Training day: Not today dismisses it (one tap) | locator.click: Timeout 3000ms exceeded.
