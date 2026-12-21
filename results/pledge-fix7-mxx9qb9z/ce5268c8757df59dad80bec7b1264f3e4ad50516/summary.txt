@@ -1,0 +1,4 @@
+request: pledge-fix7-mxx9qb9z by builder
+PASS 448s #1 node tools/test/ui-check.js features/pledge/app.html --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-app.json --no-toast
+PASS 295s #2 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L' --widths 390,1440 --jobs tools/test/jobs/pledge-setup.json --no-toast
+PASS 262s #3 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:W' --widths 820,1440 --larger --jobs tools/test/jobs/pledge-wide.json --no-toast
