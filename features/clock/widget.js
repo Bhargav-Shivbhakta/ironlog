@@ -109,7 +109,7 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
   }
   const nextRing = () => { if (E.ringing()) showRing(); };
 
-  document.addEventListener('click', (e) => { const m = e.target.closest('.wsheet [data-act="ck.map.tap"]'); if (m && D.map) { D.pick = loaded.mapMod.pickAt(e, m.querySelector('svg'), D.map.coords); redraw(); } });
+  document.addEventListener('click', (e) => { const m = e.target.closest('.wsheet [data-act="ck.map.tap"]'); if (m && D.map) { D.pick = loaded.mapMod.pickAt(e, m.querySelector('svg'), D.map.coords); if (D.pick) act['map.add'](); else redraw(); } });
   document.addEventListener('pointerdown', () => audio.unlock && audio.unlock(), { once: true, capture: true });     // browsers keep sound off until the first touch (CLK-026)
   const X = { E, getAuto, UI, D, audio, change, finish, say, show, closeSheet, redraw, refresh, nextRing, openApp, today: () => E.C.today(),
     download: (file, text) => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = file; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } catch { say('Could not export here', null, 'error'); } } };

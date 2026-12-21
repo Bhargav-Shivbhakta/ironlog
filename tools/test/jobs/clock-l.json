@@ -76,27 +76,80 @@
   ]
  },
  {
-  "name": "Focus: pause, +1 min, skip to break, end (L)",
-  "taps": 5,
+  "name": "Focus: pause (L)",
+  "taps": 1,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:focus\"]"
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:focus\"]",
+    "setup": true
    },
    {
-    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]"
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.pause\"]"
+   },
+   {
+    "expect": "paused"
+   }
+  ]
+ },
+ {
+  "name": "Focus: 1 min more (L)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:focus\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]",
+    "setup": true
    },
    {
     "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.add1\"]"
    },
    {
     "expect": "1 min"
+   }
+  ]
+ },
+ {
+  "name": "Focus: skip to the break (L)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:focus\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]",
+    "setup": true
    },
    {
     "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.skip\"]"
    },
    {
     "expect": "Break time"
+   }
+  ]
+ },
+ {
+  "name": "Focus: end the session (L)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:focus\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]",
+    "setup": true
    },
    {
     "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.end\"]"
@@ -104,24 +157,77 @@
   ]
  },
  {
-  "name": "Stopwatch: tab, Start, Lap, Stop, Reset (L)",
-  "taps": 5,
+  "name": "Stopwatch: Start (L; tab first, not counted)",
+  "taps": 1,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:sw\"]"
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:sw\"]",
+    "setup": true
    },
    {
     "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sw.start\"]"
+   }
+  ]
+ },
+ {
+  "name": "Stopwatch: Lap (L)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:sw\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sw.start\"]",
+    "setup": true
    },
    {
     "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sw.lap\"]"
+   },
+   {
+    "expect": "Lap 1"
+   }
+  ]
+ },
+ {
+  "name": "Stopwatch: Stop (L)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:sw\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sw.start\"]",
+    "setup": true
    },
    {
     "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sw.stop\"]"
    },
    {
     "expect": "Stopped"
+   }
+  ]
+ },
+ {
+  "name": "Stopwatch: Reset (L)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:sw\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sw.start\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sw.stop\"]",
+    "setup": true
    },
    {
     "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sw.reset\"]"
@@ -181,7 +287,8 @@
     "expect": "City removed"
    },
    {
-    "click": "Undo"
+    "click": "Undo",
+    "undo": true
    },
    {
     "expect": "Undone"

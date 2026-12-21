@@ -29,18 +29,34 @@
   ]
  },
  {
-  "name": "Pause and resume focus (S)",
-  "taps": 3,
+  "name": "Pause focus (S)",
+  "taps": 1,
   "daily": true,
   "steps": [
    {
-    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]"
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]",
+    "setup": true
    },
    {
     "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.pause\"]"
    },
    {
     "expect": "paused"
+   }
+  ]
+ },
+ {
+  "name": "Resume focus (S)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.pause\"]",
+    "setup": true
    },
    {
     "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.resume\"]"

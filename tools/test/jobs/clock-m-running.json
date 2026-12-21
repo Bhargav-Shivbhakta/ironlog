@@ -1,0 +1,159 @@
+[
+ {
+  "name": "Turn a reminder off and Undo (M)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.al.tog\"]"
+   },
+   {
+    "expect": "Reminder off"
+   },
+   {
+    "toast": true
+   },
+   {
+    "click": "Undo",
+    "undo": true
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Edit a reminder from M: tap it, Save",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.al.edit\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.save\"]"
+   },
+   {
+    "expect": "Reminder saved"
+   }
+  ]
+ },
+ {
+  "name": "Delete a reminder and Undo (M)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.al.edit\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.del\"]"
+   },
+   {
+    "expect": "Reminder deleted"
+   },
+   {
+    "toast": true
+   },
+   {
+    "click": "Undo",
+    "undo": true
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Start a focus session from M",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]"
+   },
+   {
+    "expect": "Focus started"
+   }
+  ]
+ },
+ {
+  "name": "Pause the running timer, then delete it (M; the x shows while paused)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.tm.pause\"]"
+   },
+   {
+    "expect": "Paused"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.tm.del\"]"
+   },
+   {
+    "expect": "Timer removed"
+   }
+  ]
+ },
+ {
+  "name": "New timer with the + beside the running one (M)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tm.new\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.tm.start\"]"
+   },
+   {
+    "expect": "started"
+   }
+  ]
+ },
+ {
+  "name": "Turn a reminder off with a timer and a focus running (M)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.al.tog\"]"
+   },
+   {
+    "expect": "Reminder off"
+   },
+   {
+    "toast": true
+   },
+   {
+    "click": "Undo",
+    "undo": true
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "See what is running when two things run (M)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.fo.start\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sheet|clock\"]"
+   },
+   {
+    "expect": "Settings"
+   }
+  ]
+ }
+]

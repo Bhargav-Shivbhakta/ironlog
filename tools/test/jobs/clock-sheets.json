@@ -98,8 +98,8 @@
   ]
  },
  {
-  "name": "World map: open from World time, tap to place a pin, add the city",
-  "taps": 4,
+  "name": "World map: open from World time, tap the map to add that city",
+  "taps": 3,
   "daily": false,
   "steps": [
    {
@@ -110,9 +110,6 @@
    },
    {
     "click": ".sheet [data-act=\"ck.map.tap\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"ck.map.add\"]"
    },
    {
     "expect": "Added"

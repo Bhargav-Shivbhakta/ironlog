@@ -163,3 +163,14 @@ test('timer left rounds up and a trip counts from its first day to its last', ()
   assert.ok(CT.tripZone(trips, '2026-12-10', 'UTC'), 'first day'); assert.ok(CT.tripZone(trips, '2026-12-14', 'UTC'), 'last day');
   assert.equal(CT.tripZone(trips, '2026-12-09', 'UTC'), null); assert.equal(CT.tripZone(trips, '2026-12-15', 'UTC'), null); assert.equal(CT.tripZone(trips, '2026-12-12', 'Asia/Tokyo'), null);
 });
+
+// sleep.js: the bedtime nudge comes the wind-down time BEFORE bed, and a night outside 1 to 16 hours is not logged; the goal stays within 4 to 12 hours
+import * as SLP from '../sleep.js';
+test('sleep: wind-down time, goal limits and night range', () => {
+  assert.deepEqual(SLP.bedtimeFor('07:00', {}), { bed: '23:00', nudge: '22:30', goalHours: 8 });
+  assert.equal(SLP.bedtimeFor('07:00', { windDownMin: 45 }).nudge, '22:15'); assert.equal(SLP.bedtimeFor('07:00', { goalHours: 7.5, windDownMin: 60 }).bed, '23:30'); assert.equal(SLP.bedtimeFor('07:00', { goalHours: 7.5, windDownMin: 60 }).nudge, '22:30');
+  assert.equal(SLP.bedtimeFor('00:20', { windDownMin: 30 }).nudge, '15:50');
+  for (const [g, want] of [[4, 4], [12, 12], [3.9, 8], [13, 8], [24, 8], ['x', 8]]) assert.equal(SLP.clampSleep({ goalHours: g }).goalHours, want, 'goal ' + g);
+  assert.ok(SLP.night('2026-12-14', { hours: 16 })); assert.ok(SLP.night('2026-12-14', { hours: 1 })); assert.equal(SLP.night('2026-12-14', { hours: 17 }), null); assert.equal(SLP.night('2026-12-14', { hours: 20 }), null); assert.equal(SLP.night('2026-12-14', { hours: 0.5 }), null);
+  assert.equal(SLP.night('2026-12-14', { bed: '23:00', wake: '07:00' }).hours, 8);
+});

@@ -72,10 +72,16 @@ export function body(v, size, key) {
     return `<button type="button" class="tap" data-act="${A('sheet', 'clock:alarms')}" aria-label="Time and next ${v.H.noun.toLowerCase()}, open Clock"><p class="t-big" data-live="clock">${v.clock}</p><p class="wsub">${v.dateS}</p><p class="wsub">${ic('bell', 'icon--s')} ${v.nextShort}</p></button><div class="wfoot">${btn(A('fo.start'), 'Focus ' + v.prefsFocus.work, 'btn--secondary', 'play')}</div>`;
   }
   if (size === 'M') {
-    let o = ''; if (v.focusOn) o += focusRow(v); const t0 = v.timers[0]; v.timers.slice(1).forEach((t) => { o += timerRow(v, t, 6); });
-    const top = v.alarms.slice(0, 2); top.forEach((a, i) => { o += alarmRow(v, a, i ? 9 : 7); });
-    if (!o && !t0) o = `<p class="empty-line">${ic('bell')}Nothing running. Start a timer or a focus.</p>`;
-    const tf = t0 ? `<span class="tfold" role="group" aria-label="${esc(t0.name)} timer">${t0.run ? ibtn(A('tm.pause', t0.id), 'pause', 'Pause ' + t0.name + ' timer', 'icon-btn--tinted') : ibtn(A('tm.resume', t0.id), 'play', 'Resume ' + t0.name + ' timer', 'icon-btn--tinted')}<span class="cd" data-live="t:${t0.id}">${dur(v.tLeft(t0))}</span>${ibtn(A('tm.del', t0.id), 'x', 'Delete ' + t0.name + ' timer')}${ibtn(A('tm.new'), 'plus', 'New timer', 'icon-btn--tinted')}</span>` : btn(A('tm.new'), 'Timer', 'btn--secondary', 'timer');
+    // everything that runs lives in the one footer line, so a reminder row always has room: one item shows its name, time and controls; two or more show "N running"
+    const t0 = v.timers[0], n = v.timers.length + (v.focusOn ? 1 : 0), top = v.alarms.slice(0, 2); let o = '';
+    top.forEach((a, i) => { o += alarmRow(v, a, i ? 9 : 7); });
+    if (!o && !n) o = `<p class="empty-line">${ic('bell')}Nothing running. Start a timer or a focus.</p>`;
+    const chip = (act, icon, name, time, live, aria) => `<button type="button" class="tpause" data-act="${act}" aria-label="${esc(aria)}">${ic(icon, 'icon--s')}<span class="nm">${esc(name)}</span><span class="sep" aria-hidden="true">\u00b7</span><span class="cd" data-live="${live}">${time}</span></button>`;
+    let tf;
+    if (n >= 2) tf = `<button type="button" class="tpause" data-act="${A('sheet', 'clock')}" aria-label="${n} running, open Clock">${ic('timer', 'icon--s')}<span class="nm">${n} running</span></button>${ibtn(A('tm.new'), 'plus', 'New timer', 'icon-btn--tinted')}`;
+    else if (v.focusOn) tf = chip(f.paused ? A('fo.resume') : A('fo.pause'), f.paused ? 'play' : 'pause', f.phase === 'work' ? f.label || 'Focus' : 'Break', dur(v.fLeft), 'focus', (f.paused ? 'Resume' : 'Pause') + ' focus') + ibtn(A('fo.end'), 'square', 'End focus') + ibtn(A('tm.new'), 'plus', 'New timer', 'icon-btn--tinted');
+    else if (t0) tf = chip(t0.run ? A('tm.pause', t0.id) : A('tm.resume', t0.id), t0.run ? 'pause' : 'play', t0.name, dur(v.tLeft(t0)), 't:' + t0.id, (t0.run ? 'Pause ' : 'Resume ') + t0.name + ' timer') + (t0.run ? ibtn(A('tm.new'), 'plus', 'New timer', 'icon-btn--tinted') : ibtn(A('tm.del', t0.id), 'x', 'Delete ' + t0.name + ' timer'));   // running: + for another; paused: x to delete (both with Focus, one line)
+    else tf = btn(A('tm.new'), 'Timer', 'btn--secondary', 'timer');
     return `<p class="wsub ell" data-fit="8"><span data-live="clock">${v.clock}</span> \u00b7 ${v.dateS}</p><div class="rows">${o}</div><div class="wfoot" data-fit="1">${tf}${v.focusOn ? '' : btn(A('fo.start'), 'Focus ' + v.prefsFocus.work, 'btn--secondary', 'play')}</div>`;
   }
   if (size === 'L') return lhead(v) + panel(v, key);
