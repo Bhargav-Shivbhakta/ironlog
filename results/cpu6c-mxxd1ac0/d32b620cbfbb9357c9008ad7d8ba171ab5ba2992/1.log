@@ -1,0 +1,32 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/cpuprof.js --root dist --page app/budget/index.html --warm --top 14 --ms 1500
+by function (self ms at 4x):
+ 1324.6 ms  (idle) :-1
+  329.7 ms  (program) :-1
+   43.5 ms  S chunk-IYPAG7SG.js:0
+   18.3 ms  pt chunk-WF2RQHYN.js:0
+   18.0 ms  nt chunk-WF2RQHYN.js:0
+    9.5 ms  isElementVisible :111
+    9.5 ms  Ye boot-3MBKLAYP.js:0
+    7.2 ms  (garbage collector) :-1
+    6.8 ms  (anon) chunk-AUWNX275.js:0
+    6.3 ms  (anon) boot-3MBKLAYP.js:0
+    5.6 ms  In chunk-BRAJ2SCP.js:4
+    5.0 ms  ee chunk-WUYOFY25.js:0
+    4.4 ms  (anon) chunk-5SSJYFGU.js:0
+    4.3 ms  query :3442
+
+by file:
+ 1324.6 ms  (idle)
+  329.7 ms  (program)
+   47.1 ms  chunk-IYPAG7SG.js
+   40.5 ms  chunk-WF2RQHYN.js
+   32.1 ms  boot-3MBKLAYP.js
+   29.4 ms  chunk-HFYGLKMB.js
+   12.9 ms  chunk-QSV5A6IG.js
+    9.6 ms  chunk-BRAJ2SCP.js
+    9.5 ms  isElementVisible
+    7.2 ms  (garbage collector)
+    6.9 ms  chunk-5DGNTW7S.js
+    6.9 ms  
+
+
