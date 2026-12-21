@@ -1,0 +1,13 @@
+request: skin-verify-mxxs6r2o by builder
+PASS 41s #1 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:L' --widths 390,820,1440 --larger
+PASS 27s #2 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:L&long=1' --widths 390,1440 --larger
+PASS 40s #3 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:W' --widths 390,820,1440 --larger
+PASS 42s #4 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:T&long=1' --widths 390,820,1440 --larger
+PASS 57s #5 node tools/test/ui-check.js 'features/skin/dev.html?app=today' --widths 390,820,1440 --larger
+PASS 46s #6 node tools/test/ui-check.js 'features/skin/dev.html?app=shelf&long=1' --widths 390,820,1440 --larger
+PASS 39s #7 node tools/test/ui-check.js 'features/skin/dev.html?app=photos' --widths 390,820,1440 --larger
+PASS 42s #8 node tools/test/ui-check.js 'features/skin/dev.html?app=insights' --widths 390,820,1440 --larger
+PASS 24s #9 node tools/test/ui-check.js 'features/skin/dev.html?app=today&clash=1' --widths 390,1440
+PASS 5s #10 node tools/test/contrast.js 'features/skin/dev.html?app=today' 390
+PASS 5s #11 node tools/test/contrast.js 'features/skin/dev.html?widgets=skin:L' 390
+PASS 5s #12 node tools/test/contrast.js 'features/skin/dev.html?app=photos' 1440
