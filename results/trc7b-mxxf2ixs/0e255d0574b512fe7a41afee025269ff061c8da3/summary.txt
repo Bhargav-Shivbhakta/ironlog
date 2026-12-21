@@ -1,0 +1,2 @@
+request: trc7b-mxxf2ixs by builder
+PASS 19s #1 node tools/release/build.js >/dev/null 2>&1; for css in '' '.widget{content-visibility:auto;contain-intrinsic-size:auto 220px}' '.board-rest{content-visibility:auto;contain-intrinsic-size:auto 600px}'; do echo CSS: $css; for i in 1 2; do node tools/perf/trace.js --root dist --vp laptop --css "$css" | sed -n 2,3p | cut -c1-220; done; done

@@ -1,0 +1,18 @@
+$ node tools/release/build.js >/dev/null 2>&1; for css in '' '.widget{content-visibility:auto;contain-intrinsic-size:auto 220px}' '.board-rest{content-visibility:auto;contain-intrinsic-size:auto 600px}'; do echo CSS: $css; for i in 1 2; do node tools/perf/trace.js --root dist --vp laptop --css "$css" | sed -n 2,3p | cut -c1-220; done; done
+CSS:
+script 17 ms: 
+task 291 ms at 259 ms: Layout 263 | Paint 7 | UpdateLayoutTree 3 | FireAnimationFrame 1 | FunctionCall chunk-QGX25WTN.js 1
+script 21 ms: 
+task 109 ms at 263 ms: Layout 88 | UpdateLayoutTree 5 | Paint 4 | FireAnimationFrame 0 | FunctionCall chunk-QGX25WTN.js 0
+CSS: .widget{content-visibility:auto;contain-intrinsic-size:auto 220px}
+script 16 ms: 
+task 99 ms at 272 ms: Layout 80 | Paint 5 | UpdateLayoutTree 3 | FireAnimationFrame 1 | FunctionCall chunk-QGX25WTN.js 0
+script 17 ms: 
+task 99 ms at 268 ms: Layout 79 | Paint 5 | UpdateLayoutTree 3 | FireAnimationFrame 0 | FunctionCall chunk-QGX25WTN.js 0
+CSS: .board-rest{content-visibility:auto;contain-intrinsic-size:auto 600px}
+script 18 ms: 
+task 92 ms at 269 ms: Layout 73 | Paint 4 | UpdateLayoutTree 4 | FireAnimationFrame 0 | FunctionCall chunk-QGX25WTN.js 0
+script 18 ms: 
+task 84 ms at 268 ms: Layout 67 | Paint 4 | UpdateLayoutTree 3 | FireAnimationFrame 0 | FunctionCall chunk-QGX25WTN.js 0
+
+
