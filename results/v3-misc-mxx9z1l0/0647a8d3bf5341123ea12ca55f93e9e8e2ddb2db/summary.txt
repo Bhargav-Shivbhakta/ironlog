@@ -1,0 +1,6 @@
+request: v3-misc-mxx9z1l0 by builder
+PASS 4s #1 node --test engines/schedule/test/*.test.js features/schedule/peek.test.js
+PASS 23s #2 npm i axe-core --no-save >/dev/null 2>&1; node features/schedule/a11y-check.js 'features/schedule/dev.html?widgets=schedule:L'
+PASS 104s #3 node tools/test/training-taps.js tools/test/jobs/schedule-review.json --page 'features/schedule/dev.html?widgets=schedule:L&time=06:50' --widths 390,820,1440
+PASS 135s #4 node tools/test/training-taps.js tools/test/jobs/schedule-banner.json --page 'features/schedule/dev.html?widgets=schedule:L&banner=1' --widths 390,1440
+PASS 58s #5 for i in 1 2 3; do node features/schedule/drag-check.js; done
