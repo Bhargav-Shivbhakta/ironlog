@@ -1,0 +1,2 @@
+request: copiers-e2e-mxxbrfwl by builder
+PASS 50s #1 npm ci --prefix tools/release --no-audit --no-fund && (cd functions && npm ci --no-audit --no-fund) && cd test/rules && npm ci --no-audit --no-fund && cp ../../firestore.rules . && printf '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"auth":{"host":"127.0.0.1","port":9099},"ui":{"enabled":false}}}' > firebase.e2e.json && npx firebase emulators:exec --config firebase.e2e.json --only auth,firestore --project demo-hub-e2e "node ../../tools/release/e2e-emulator.js"
