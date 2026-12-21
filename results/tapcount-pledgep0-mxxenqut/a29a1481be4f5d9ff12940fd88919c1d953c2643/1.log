@@ -1,0 +1,13 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/pledge-app.json --page "features/pledge/dev.html?widgets=pledge:L" --widths 390; true
+FAIL precision 390 | daily  0 taps | App: Today tab shows the ring and every pledge | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | daily  0 taps | App: check in from the Today tab (one tap) and Undo | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | App: a past day ticks from the pledge's sheet (two taps) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | App: New pledge from the Today tab (one tap) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | App: Pledges tab lists active pledges and New pledge opens the form | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | App: Recap tab shows the recap and Why? opens the full recap | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | App: Partner tab and People | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | App: Settings from the header | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | App: Claim a kept pledge from the Today tab | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | App: Remind me at 8 pm from the Recap tab (two taps) and Undo | locator.click: Timeout 3000ms exceeded.
+
+ERROR spawnSync bash ETIMEDOUT
