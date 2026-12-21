@@ -1,0 +1,40 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&time=06:50' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work 09:00–11:00, Team  499>253
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work 09:00–11:00, Team  519>253
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work 09:00–11:00, Team  499>283
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work 09:00–11:00, Team  519>283
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work 09:00–11:00, Team  499>356
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work 09:00–11:00, Team  519>356
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work 09:00–11:00, Team  499>249
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work 09:00–11:00, Team  519>249
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work 09:00–11:00, Team  499>279
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work 09:00–11:00, Team  519>279
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work 09:00–11:00, Team  499>352
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work 09:00–11:00, Team  519>352
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: clipped Deep work 09:00–11:00, Team  326>326
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work 09:00–11:00, Team  519>251
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Deep work 09:00–11:00, Team  356>356
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Deep work 09:00–11:00, Team  356>356
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Deep work 09:00–11:00, Team  429>429
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Deep work 09:00–11:00, Team  429>429
+RESULT: PASS (18 warnings)
+
+

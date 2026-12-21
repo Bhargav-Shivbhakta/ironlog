@@ -1,0 +1,52 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&banner=1' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 338>328
+  warn overlap: ellipsis Lunch with Sam 115>66
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 338>328
+  warn overlap: ellipsis Lunch with Sam 122>61
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 368>358
+  warn overlap: ellipsis Lunch with Sam 115>96
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 368>358
+  warn overlap: ellipsis Lunch with Sam 122>91
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 441>431
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 441>431
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 334>324
+  warn overlap: ellipsis Lunch with Sam 115>62
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 334>324
+  warn overlap: ellipsis Lunch with Sam 122>57
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 364>354
+  warn overlap: ellipsis Lunch with Sam 115>92
+almanac 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 364>354
+  warn overlap: ellipsis Lunch with Sam 122>87
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 437>427
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 437>427
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 336>326
+  warn overlap: ellipsis Lunch with Sam 115>64
+daylight 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 336>326
+  warn overlap: ellipsis Lunch with Sam 122>59
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 366>356
+  warn overlap: ellipsis Lunch with Sam 115>94
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 366>356
+  warn overlap: ellipsis Lunch with Sam 122>89
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 439>429
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) toast:PASS js:PASS
+  warn overlap: clipped 12:30Lunch with SamDone10 mi 439>429
+RESULT: PASS (18 warnings)
+
+

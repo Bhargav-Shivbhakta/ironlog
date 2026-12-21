@@ -1,0 +1,106 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&time=06:50&long=1' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work with a very long n 862>253
+  warn overlap: ellipsis Morning run with a very long 443>204
+  warn overlap: ellipsis Breakfast with a very long n 423>204
+  warn overlap: ellipsis Morning skin with a very lon 448>204
+precision 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work with a very long n 904>253
+  warn overlap: ellipsis Morning run with a very long 460>204
+  warn overlap: ellipsis Breakfast with a very long n 442>204
+  warn overlap: ellipsis Morning skin with a very lon 466>204
+precision 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work with a very long n 862>283
+  warn overlap: ellipsis Morning run with a very long 443>234
+  warn overlap: ellipsis Breakfast with a very long n 423>234
+  warn overlap: ellipsis Morning skin with a very lon 448>234
+  warn overlap: ellipsis Study session with a very lo 455>234
+precision 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work with a very long n 904>283
+  warn overlap: ellipsis Morning run with a very long 460>234
+  warn overlap: ellipsis Breakfast with a very long n 442>234
+  warn overlap: ellipsis Morning skin with a very lon 466>234
+  warn overlap: ellipsis Study session with a very lo 473>234
+precision 1440 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work with a very long n 862>356
+  warn overlap: ellipsis Morning run with a very long 443>307
+  warn overlap: ellipsis Breakfast with a very long n 423>307
+  warn overlap: ellipsis Morning skin with a very lon 448>307
+  warn overlap: ellipsis Study session with a very lo 455>307
+precision 1440 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work with a very long n 904>356
+  warn overlap: ellipsis Morning run with a very long 460>307
+  warn overlap: ellipsis Breakfast with a very long n 442>307
+  warn overlap: ellipsis Morning skin with a very lon 466>307
+  warn overlap: ellipsis Study session with a very lo 473>307
+almanac 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work with a very long n 862>249
+  warn overlap: ellipsis Morning run with a very long 443>199
+  warn overlap: ellipsis Breakfast with a very long n 423>199
+  warn overlap: ellipsis Morning skin with a very lon 448>199
+almanac 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work with a very long n 904>249
+  warn overlap: ellipsis Morning run with a very long 460>195
+  warn overlap: ellipsis Breakfast with a very long n 442>195
+  warn overlap: ellipsis Morning skin with a very lon 466>195
+almanac 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work with a very long n 862>279
+  warn overlap: ellipsis Morning run with a very long 443>229
+  warn overlap: ellipsis Breakfast with a very long n 423>229
+  warn overlap: ellipsis Morning skin with a very lon 448>229
+  warn overlap: ellipsis Study session with a very lo 455>229
+almanac 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work with a very long n 904>279
+  warn overlap: ellipsis Morning run with a very long 460>225
+  warn overlap: ellipsis Breakfast with a very long n 442>225
+  warn overlap: ellipsis Morning skin with a very lon 466>225
+  warn overlap: ellipsis Study session with a very lo 473>225
+almanac 1440 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work with a very long n 862>352
+  warn overlap: ellipsis Morning run with a very long 443>302
+  warn overlap: ellipsis Breakfast with a very long n 423>302
+  warn overlap: ellipsis Morning skin with a very lon 448>302
+  warn overlap: ellipsis Study session with a very lo 455>302
+almanac 1440 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work with a very long n 904>352
+  warn overlap: ellipsis Morning run with a very long 460>298
+  warn overlap: ellipsis Breakfast with a very long n 442>298
+  warn overlap: ellipsis Morning skin with a very lon 466>298
+  warn overlap: ellipsis Study session with a very lo 473>298
+daylight 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: clipped Deep work with a very long n 326>326
+  warn overlap: ellipsis Morning run with a very long 443>202
+  warn overlap: ellipsis Breakfast with a very long n 423>202
+  warn overlap: ellipsis Morning skin with a very lon 448>202
+daylight 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: ellipsis Deep work with a very long n 904>251
+  warn overlap: ellipsis Morning run with a very long 460>202
+  warn overlap: ellipsis Breakfast with a very long n 442>202
+  warn overlap: ellipsis Morning skin with a very lon 466>202
+daylight 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Deep work with a very long n 356>356
+  warn overlap: ellipsis Morning run with a very long 443>232
+  warn overlap: ellipsis Breakfast with a very long n 423>232
+  warn overlap: ellipsis Morning skin with a very lon 448>232
+  warn overlap: ellipsis Study session with a very lo 455>232
+daylight 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Deep work with a very long n 356>356
+  warn overlap: ellipsis Morning run with a very long 460>232
+  warn overlap: ellipsis Breakfast with a very long n 442>232
+  warn overlap: ellipsis Morning skin with a very lon 466>232
+  warn overlap: ellipsis Study session with a very lo 473>232
+daylight 1440 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Deep work with a very long n 429>429
+  warn overlap: ellipsis Morning run with a very long 443>305
+  warn overlap: ellipsis Breakfast with a very long n 423>305
+  warn overlap: ellipsis Morning skin with a very lon 448>305
+  warn overlap: ellipsis Study session with a very lo 455>305
+daylight 1440 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Deep work with a very long n 429>429
+  warn overlap: ellipsis Morning run with a very long 460>305
+  warn overlap: ellipsis Breakfast with a very long n 442>305
+  warn overlap: ellipsis Morning skin with a very lon 466>305
+  warn overlap: ellipsis Study session with a very lo 473>305
+RESULT: PASS (18 warnings)
+
+
