@@ -1,0 +1,27 @@
+$ bash tools/perf/exp8.sh
+CSS: 
+styleRecalc 84 layout 228 task 139 ms at 273 ms: Layout 129 | UpdateLayoutTree 4 | Pai task 63 ms at 425 ms: Layout 37 | UpdateLayoutTree 8 | Paint
+styleRecalc 90 layout 164 task 74 ms at 329 ms: Layout 61 | UpdateLayoutTree 6 | Paint task 57 ms at 147 ms: 
+styleRecalc 77 layout 153 task 71 ms at 319 ms: Layout 60 | UpdateLayoutTree 3 | Paint task 55 ms at 407 ms: Layout 32 | UpdateLayoutTree 5 | Paint
+CSS: .nav-side{display:none}
+styleRecalc 67 layout 121 task 56 ms at 343 ms: Layout 48 | UpdateLayoutTree 4 | Paint
+styleRecalc 64 layout 129 task 60 ms at 262 ms: Layout 51 | UpdateLayoutTree 3 | Paint
+styleRecalc 65 layout 126 task 56 ms at 278 ms: Layout 49 | UpdateLayoutTree 3 | Paint
+CSS: .nav-side{contain:layout style}
+styleRecalc 65 layout 139 task 67 ms at 281 ms: Layout 57 | UpdateLayoutTree 3 | Paint
+styleRecalc 67 layout 141 task 72 ms at 293 ms: Layout 61 | UpdateLayoutTree 3 | Paint
+styleRecalc 67 layout 144 task 72 ms at 254 ms: Layout 61 | UpdateLayoutTree 4 | Paint
+CSS: .shell-grid>*:not(.nav-side):not(.content){display:none}
+styleRecalc 20 layout 29
+styleRecalc 19 layout 28
+styleRecalc 19 layout 30
+CSS: .content{display:none}
+styleRecalc 26 layout 62
+styleRecalc 32 layout 62
+styleRecalc 28 layout 59
+CSS: .nav-side{display:none}.board-top{display:none}
+styleRecalc 74 layout 114 task 50 ms at 322 ms: Layout 33 | UpdateLayoutTree 5 | Paint
+styleRecalc 68 layout 112 task 53 ms at 337 ms: Layout 36 | UpdateLayoutTree 4 | Paint
+styleRecalc 52 layout 111 task 51 ms at 318 ms: Layout 34 | UpdateLayoutTree 4 | Paint
+
+
