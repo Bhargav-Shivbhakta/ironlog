@@ -1,0 +1,5 @@
+request: gv2-taps1-mxxrwrnv by builder
+PASS 496s #1 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-s.json --page 'features/grocery/dev.html?widgets=grocery:S' --widths 390,820,1440
+PASS 793s #2 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page 'features/grocery/dev.html?widgets=grocery:M' --widths 390,820,1440
+TIMEOUT 840s #3 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page 'features/grocery/dev.html?widgets=grocery:L' --widths 390,820,1440
+PASS 313s #4 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-products.json --page 'features/grocery/dev.html?widgets=grocery:L' --widths 390,820,1440
