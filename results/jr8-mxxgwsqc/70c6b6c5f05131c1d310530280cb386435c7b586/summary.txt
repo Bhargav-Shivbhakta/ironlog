@@ -1,0 +1,3 @@
+request: jr8-mxxgwsqc by builder
+PASS 247s #1 node tools/release/build.js >/dev/null 2>&1; for i in 1 2 3 4 5; do node tools/test/journeys.js 2>&1 | grep -E 'FAIL|all journeys|FAILED' -A4 | cut -c1-400; done
+    FAIL  J5  shopping trip: Finish trip in Grocery closes the To-Do trip task and asks to log the spend  (AUT-036 asks about the spend: AUT-033)
