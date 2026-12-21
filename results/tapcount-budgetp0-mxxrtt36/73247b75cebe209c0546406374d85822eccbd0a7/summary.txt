@@ -1,0 +1,5 @@
+request: tapcount-budgetp0-mxxrtt36 by builder
+PASS 131s #1 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app-keys.json --page "features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap" --widths 390; true
+TIMEOUT 720s #2 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page "features/budget/preview.html?widgets=budget:L" --widths 390; true
+TIMEOUT 720s #3 V=1 node tools/test/training-taps.js tools/test/jobs/budget-core.json --page "features/budget/preview.html?widgets=budget:L" --widths 390; true
+PASS 636s #4 V=1 node tools/test/training-taps.js tools/test/jobs/budget-finish.json --page "features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap" --widths 390; true
