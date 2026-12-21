@@ -1,0 +1,70 @@
+$ node tools/test/ui-check.js 'app/training/index.html' --widths 390,820,1440 --larger
+precision 390 | overlap:PASS text13:PASS targets:FAIL(1) scroll:PASS tabbar:PASS contrast:FAIL(1/18) toast:PASS js:PASS
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x3
+  FAIL contrast: 4.39:1 13px "Set 1"
+precision 390 +Larger | overlap:PASS text13:PASS targets:FAIL(1) scroll:PASS tabbar:PASS contrast:FAIL(1/18) toast:PASS js:PASS
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+  FAIL contrast: 4.39:1 14px "Set 1"
+precision 820 | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/33) toast:PASS js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 339>329
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 13px "Set 1"
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/34) toast:PASS js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 339>329
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+  FAIL contrast: 4.39:1 14px "Set 1"
+precision 1440 | overlap:WARN(2) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/47) toast:PASS js:PASS
+  warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 368>358
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 13px "Set 1"
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/48) toast:PASS js:PASS
+  warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 368>358
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+  FAIL contrast: 4.39:1 14px "Set 1"
+almanac 390 | overlap:PASS text13:PASS targets:FAIL(1) scroll:PASS tabbar:PASS contrast:PASS(18) toast:PASS js:PASS
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x3
+almanac 390 +Larger | overlap:PASS text13:PASS targets:FAIL(1) scroll:PASS tabbar:PASS contrast:PASS(19) toast:PASS js:PASS
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x4
+almanac 820 | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(34) toast:PASS js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 337>327
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x3
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(37) toast:PASS js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 337>327
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+almanac 1440 | overlap:WARN(2) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(48) toast:PASS js:PASS
+  warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 366>356
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x3
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(51) toast:PASS js:PASS
+  warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 366>356
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+daylight 390 | overlap:PASS text13:PASS targets:FAIL(1) scroll:PASS tabbar:PASS contrast:FAIL(1/17) toast:PASS js:PASS
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 13px "Set 1"
+daylight 390 +Larger | overlap:PASS text13:PASS targets:FAIL(1) scroll:PASS tabbar:PASS contrast:FAIL(1/18) toast:PASS js:PASS
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+  FAIL contrast: 4.39:1 14px "Set 1"
+daylight 820 | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/30) toast:PASS js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 338>328
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 13px "Set 1"
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/30) toast:PASS js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 338>328
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 14px "Set 1"
+daylight 1440 | overlap:WARN(2) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/44) toast:PASS js:PASS
+  warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 367>357
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 13px "Set 1"
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/44) toast:PASS js:PASS
+  warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 367>357
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 14px "Set 1"
+RESULT: FAIL (30 failing checks, 12 warnings)
+
+

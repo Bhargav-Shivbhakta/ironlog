@@ -1,0 +1,100 @@
+$ node tools/test/ui-check.js 'app/index.html?widgets=training:S' --widths 390,820,1440 --larger --jobs tools/test/jobs/training-s.json
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(31) toast:n/a jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(21) toast:PASS jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 2 jobs
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) toast:PASS jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) toast:PASS jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(84) toast:n/a jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Diet widget, medium 305>305
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(84) toast:n/a jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Diet widget, medium 305>305
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(23) toast:n/a jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(15) toast:n/a jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 2 jobs
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:n/a jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+almanac 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(72) toast:n/a jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Diet widget, medium 310>310
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:n/a jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Diet widget, medium 310>310
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:n/a jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:PASS jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 332>332
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(75) toast:n/a jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Diet widget, medium 312>312
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(74) toast:n/a jobs:FAIL(2/2) js:PASS
+  warn overlap: clipped Diet widget, medium 312>312
+  FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 2 jobs
+RESULT: FAIL (18 failing checks, 18 warnings)
+
+

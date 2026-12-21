@@ -1,0 +1,110 @@
+request: trn-v-msd-mxxsay55 by builder
+FAIL 544s #1 node tools/test/ui-check.js 'app/index.html?widgets=training:M' --widths 390,820,1440 --larger --jobs tools/test/jobs/training-m.json
+    FAIL jobs: M M: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: M M: Start guided in one tap (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Log set in one tap: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Preview: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: M M: Goals from the ring: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: M M: Check in, then Save: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: M M: Start guided in one tap (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Log set in one tap: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Preview: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Goals from the ring: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: M M: Start guided in one tap (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Log set in one tap: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Preview: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: M M: Goals from the ring: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: M M: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: M M: Start guided in one tap (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Log set in one tap: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Preview: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: M M: Goals from the ring: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: M M: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: M M: Start guided in one tap (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Log set in one tap: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Preview: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: M M: Goals from the ring: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: M M: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: M M: Start guided in one tap (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Log set in one tap: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Preview: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: M M: Goals from the ring: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: M M: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: M M: Start guided in one tap (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Log set in one tap: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Preview: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: M M: Goals from the ring: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: M M: Check in, then Save: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: M M: Start guided in one tap (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Log set in one tap: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Preview: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Goals from the ring: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+FAIL 281s #2 node tools/test/ui-check.js 'app/index.html?widgets=training:S' --widths 390,820,1440 --larger --jobs tools/test/jobs/training-s.json
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+FAIL 65s #3 node tools/test/ui-check.js 'app/training/index.html' --widths 390,820,1440 --larger
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL contrast: 4.39:1 13px "Set 1"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL contrast: 4.39:1 14px "Set 1"
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.39:1 13px "Set 1"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL contrast: 4.39:1 14px "Set 1"
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.39:1 13px "Set 1"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL contrast: 4.39:1 14px "Set 1"
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x4
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.39:1 13px "Set 1"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL contrast: 4.39:1 14px "Set 1"
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.39:1 13px "Set 1"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.39:1 14px "Set 1"
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.39:1 13px "Set 1"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.39:1 14px "Set 1"
