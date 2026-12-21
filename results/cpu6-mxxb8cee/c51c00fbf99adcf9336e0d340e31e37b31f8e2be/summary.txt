@@ -1,0 +1,2 @@
+request: cpu6-mxxb8cee by builder
+PASS 10s #1 node tools/release/build.js >/dev/null 2>&1; node tools/perf/cpuprof.js --root dist --page app/budget/index.html --warm

@@ -1,0 +1,43 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/cpuprof.js --root dist --page app/budget/index.html --warm
+by function (self ms at 4x):
+ 2213.3 ms  (idle) :-1
+  369.3 ms  (program) :-1
+   44.5 ms  S chunk-ZWCQBJGK.js:0
+   26.4 ms  pt chunk-WF2RQHYN.js:0
+   23.5 ms  (anon) chunk-DNDLUVU7.js:0
+   22.3 ms  nt chunk-WF2RQHYN.js:0
+   14.8 ms  (garbage collector) :-1
+   10.7 ms  $ chunk-ZWCQBJGK.js:0
+    7.6 ms  (anon) chunk-AUWNX275.js:0
+    6.9 ms  Ye boot-XCFKLMCX.js:0
+    5.9 ms  query :3442
+    5.9 ms  ee chunk-BIXP6AH6.js:0
+    5.4 ms  (anon) boot-XCFKLMCX.js:0
+    5.0 ms  (anon) chunk-YUCMN4IF.js:0
+    4.8 ms  d boot-XCFKLMCX.js:0
+    4.7 ms  te chunk-BIXP6AH6.js:0
+    4.5 ms  (anon) :1
+    4.4 ms  serialize :119
+    4.2 ms  In chunk-CDAVZVYM.js:4
+    4.0 ms  S chunk-I23Z72WT.js:115
+    3.6 ms  (anon) chunk-VCIAZSLZ.js:0
+    3.2 ms  diet chunk-7WHOZR6V.js:0
+    3.2 ms  (anon) config.js:11
+    3.2 ms  f index.html?seed=0:16
+    3.2 ms  grocery chunk-7WHOZR6V.js:0
+
+by file:
+ 2213.3 ms  (idle)
+  369.3 ms  (program)
+   62.8 ms  chunk-ZWCQBJGK.js
+   52.0 ms  chunk-WF2RQHYN.js
+   31.7 ms  chunk-DNDLUVU7.js
+   29.0 ms  chunk-7WHOZR6V.js
+   28.7 ms  boot-XCFKLMCX.js
+   14.8 ms  (garbage collector)
+   13.3 ms  chunk-BIXP6AH6.js
+   10.8 ms  chunk-57KFOZKE.js
+    9.7 ms  chunk-CDAVZVYM.js
+    9.3 ms  
+
+
