@@ -1,0 +1,30 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/profile.js --root dist --runs 3 --vp phone,laptop --net fast4g --query seed=0 --json $CI_SHOTS/perf.json | grep -E '^\| (today|Door)'; node tools/perf/cpuprof.js --root dist --page app/index.html --vp laptop --ms 3000 --top 3 | head -3
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+| today | 518 | 211 | 52 | 0.72 | 0.21 | 0.74 | 1.25 | 203 | 0.84 | 1 / 61 | 0 / 0 | 0 | 0 | BYTES LONGTASK |
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+| today | 540 | 221 | 63 | 0.71 | 0.21 | 0.61 | 1.15 | 212 | 0.89 | 3 / 108 | 3 / 117 | 0 | 0 | BYTES LONGTASK 404:1 |
+long tasks (start+ms): 355+136  515+91  606+75  3012+97
+busy run 239 ms at 3000 ms: (program)  98 | x chunk-3Y7ZSK4W.js 10 | m chunk-IYPAG7SG.js 9 | (garbage collector)  7 | M chunk-IYPAG7SG.js 7 | get chunk-3Y7ZSK4W.js 6 | R chunk-SO5ZTGE5.js 5
+busy run 149 ms at 158 ms: S chunk-IYPAG7SG.js 53 | (program)  37 | Ye boot-IGWS2D2B.js 10 | (anon) boot-IGWS2D2B.js 8 | (anon)  3 | $ chunk-IYPAG7SG.js 3 | Ae chunk-PGEGPV76.js 3
+today phone cold ready 0.72 warm 0.21
+training phone cold ready 0.71 warm 0.22
+diet phone cold ready 0.72 warm 0.24
+todo phone cold ready 0.71 warm 0.22
+schedule phone cold ready 0.71 warm 0.22
+grocery phone cold ready 0.71 warm 0.23
+budget phone cold ready 0.71 warm 0.23
+skin phone cold ready 0.71 warm 0.22
+chores phone cold ready 0.71 warm 0.23
+pledge phone cold ready 0.71 warm 0.22
+today laptop cold ready 0.71 warm 0.21
+training laptop cold ready 0.71 warm 0.22
+diet laptop cold ready 0.71 warm 0.22
+todo laptop cold ready 0.71 warm 0.22
+schedule laptop cold ready 0.70 warm 0.21
+grocery laptop cold ready 0.71 warm 0.22
+budget laptop cold ready 0.71 warm 0.22
+skin laptop cold ready 0.71 warm 0.22
+chores laptop cold ready 0.71 warm 0.21
+pledge laptop cold ready 0.71 warm 0.21
+
+

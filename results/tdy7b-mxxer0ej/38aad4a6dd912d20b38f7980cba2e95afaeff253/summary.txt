@@ -1,0 +1,2 @@
+request: tdy7b-mxxer0ej by builder
+PASS 176s #1 node tools/release/build.js >/dev/null 2>&1; node tools/perf/profile.js --root dist --runs 3 --vp phone,laptop --net fast4g --query seed=0 --json $CI_SHOTS/perf.json | grep -E '^\| (today|Door)'; node tools/perf/cpuprof.js --root dist --page app/index.html --vp laptop --ms 3000 --top 3 | head -3
