@@ -1,0 +1,28 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/cpuprof.js --root dist --page app/index.html --vp laptop --top 6 --ms 3000 || node tools/perf/cpuprof.js --help | head -20
+busy run 223 ms at 2917 ms: ft chunk-K7WU5B73.js 165 | (program)  28 | pt chunk-MZGGX7JX.js 17 | te chunk-K7WU5B73.js 3 | g chunk-K7WU5B73.js 2 | y chunk-K7WU5B73.js 2 | appendChild  1
+busy run 187 ms at 728 ms: ft chunk-K7WU5B73.js 121 | (program)  47 | ee chunk-K7WU5B73.js 5 | after chunk-K7WU5B73.js 4 | appendChild  3 | d chunk-K7WU5B73.js 1 | g chunk-K7WU5B73.js 1
+busy run 144 ms at 462 ms: ft chunk-K7WU5B73.js 93 | (program)  43 | ee chunk-K7WU5B73.js 2 | _ chunk-K7WU5B73.js 1 | te chunk-K7WU5B73.js 1 | appendChild  1 | n chunk-QGX25WTN.js 1
+busy run 134 ms at 165 ms: S chunk-IYPAG7SG.js 57 | (program)  32 | Ye boot-EPAMKJ32.js 10 | (anon) boot-EPAMKJ32.js 6 | (anon) chunk-I23Z72WT.js 4 | $ chunk-IYPAG7SG.js 3 | Ae boot-EPAMKJ32.js 2
+by function (self ms at 4x):
+ 2114.6 ms  (idle) :-1
+  721.9 ms  (program) :-1
+  469.8 ms  ft chunk-K7WU5B73.js:0
+   59.5 ms  after chunk-K7WU5B73.js:0
+   57.4 ms  S chunk-IYPAG7SG.js:0
+   45.4 ms  pt chunk-MZGGX7JX.js:0
+
+by file:
+ 2114.6 ms  (idle)
+  721.9 ms  (program)
+  615.2 ms  chunk-K7WU5B73.js
+   69.5 ms  chunk-IYPAG7SG.js
+   68.2 ms  chunk-MZGGX7JX.js
+   63.7 ms  boot-EPAMKJ32.js
+   47.4 ms  chunk-PGEGPV76.js
+   20.3 ms  chunk-NQ42G6DF.js
+   18.0 ms  chunk-4K4IX34F.js
+   17.6 ms  chunk-3Y7ZSK4W.js
+   16.6 ms  chunk-J6KMQOEM.js
+   16.5 ms  chunk-AVWTAFWI.js
+
+
