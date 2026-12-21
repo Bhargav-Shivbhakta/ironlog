@@ -1,0 +1,31 @@
+$ bash tools/perf/exp8.sh
+CSS: 
+styleRecalc 85 layout 228 task 96 ms at 408 ms: Layout 82 | UpdateLayoutTree 5 | Paint task 96 ms at 534 ms: Layout 68 | UpdateLayoutTree 7 | Paint task 56 ms at 733 ms: Layout 30 | Paint 5 | UpdateLayoutTree
+styleRecalc 117 layout 249 task 107 ms at 580 ms: Layout 75 | UpdateLayoutTree 8 | Pain task 103 ms at 445 ms: Layout 83 | UpdateLayoutTree 9 | Pain task 63 ms at 811 ms: Layout 35 | UpdateLayoutTree 7 | Paint
+styleRecalc 102 layout 236 task 99 ms at 430 ms: Layout 84 | UpdateLayoutTree 5 | Paint task 98 ms at 558 ms: Layout 68 | UpdateLayoutTree 8 | Paint task 59 ms at 205 ms: 
+CSS: *{font-family:sans-serif !important}
+styleRecalc 98 layout 153 task 72 ms at 405 ms: Layout 57 | UpdateLayoutTree 7 | Paint task 55 ms at 660 ms: Layout 30 | UpdateLayoutTree 6 | Paint task 54 ms at 495 ms: Layout 27 | UpdateLayoutTree 5 | Paint
+styleRecalc 95 layout 137 task 53 ms at 581 ms: Layout 29 | Paint 5 | UpdateLayoutTree task 52 ms at 363 ms: Layout 40 | UpdateLayoutTree 4 | Paint task 51 ms at 437 ms: Layout 27 | UpdateLayoutTree 5 | Paint
+styleRecalc 93 layout 141 task 53 ms at 426 ms: Layout 30 | UpdateLayoutTree 5 | Paint task 52 ms at 573 ms: Layout 28 | Paint 5 | UpdateLayoutTree task 52 ms at 351 ms: Layout 40 | UpdateLayoutTree 5 | Paint
+CSS: .sky,.sky *{display:none !important}
+styleRecalc 95 layout 218 task 95 ms at 508 ms: Layout 67 | UpdateLayoutTree 6 | Paint task 88 ms at 389 ms: Layout 73 | UpdateLayoutTree 5 | Paint task 62 ms at 190 ms: 
+styleRecalc 95 layout 218 task 99 ms at 506 ms: Layout 68 | UpdateLayoutTree 8 | Paint task 91 ms at 384 ms: Layout 75 | UpdateLayoutTree 7 | Paint task 59 ms at 183 ms: 
+styleRecalc 109 layout 224 task 94 ms at 505 ms: Layout 67 | UpdateLayoutTree 6 | Paint task 89 ms at 389 ms: Layout 73 | UpdateLayoutTree 6 | Paint task 60 ms at 712 ms: Layout 33 | UpdateLayoutTree 6 | Paint
+CSS: .board-top{display:none}
+styleRecalc 157 layout 272 task 96 ms at 479 ms: Layout 69 | UpdateLayoutTree 6 | Paint task 60 ms at 682 ms: Layout 35 | UpdateLayoutTree 6 | Paint task 60 ms at 388 ms: Layout 48 | UpdateLayoutTree 5 | Paint
+styleRecalc 167 layout 257 task 88 ms at 439 ms: Layout 63 | UpdateLayoutTree 6 | Paint task 53 ms at 363 ms: Layout 41 | UpdateLayoutTree 5 | Paint task 52 ms at 636 ms: Layout 29 | UpdateLayoutTree 5 | Paint
+styleRecalc 167 layout 254 task 85 ms at 468 ms: Layout 58 | UpdateLayoutTree 6 | Paint task 57 ms at 655 ms: Layout 30 | UpdateLayoutTree 8 | Paint task 56 ms at 388 ms: Layout 43 | UpdateLayoutTree 5 | Paint
+CSS: .wgrid-wrap{display:none}
+styleRecalc 50 layout 168 task 88 ms at 391 ms: Layout 73 | UpdateLayoutTree 5 | Paint task 60 ms at 503 ms: Layout 44 | UpdateLayoutTree 5 | Paint
+styleRecalc 53 layout 165 task 83 ms at 356 ms: Layout 69 | UpdateLayoutTree 5 | Paint task 60 ms at 466 ms: Layout 45 | UpdateLayoutTree 6 | Paint task 50 ms at 173 ms: 
+styleRecalc 45 layout 172 task 92 ms at 341 ms: Layout 77 | UpdateLayoutTree 5 | Paint task 59 ms at 447 ms: Layout 43 | UpdateLayoutTree 6 | Paint
+CSS: .board-rest{display:none}
+styleRecalc 77 layout 190 task 91 ms at 366 ms: Layout 77 | UpdateLayoutTree 5 | Paint task 75 ms at 489 ms: Layout 54 | Paint 5 | UpdateLayoutTree task 51 ms at 175 ms: 
+styleRecalc 75 layout 195 task 88 ms at 367 ms: Layout 73 | UpdateLayoutTree 5 | Paint task 74 ms at 487 ms: Layout 53 | Paint 5 | UpdateLayoutTree task 54 ms at 168 ms: 
+styleRecalc 90 layout 194 task 87 ms at 370 ms: Layout 72 | UpdateLayoutTree 5 | Paint task 72 ms at 483 ms: Layout 53 | Paint 5 | FireAnimationFra task 52 ms at 175 ms: 
+CSS: .shell>*:not(.content){display:none}
+styleRecalc 27 layout 3 task 52 ms at 187 ms: 
+styleRecalc 24 layout 3 task 54 ms at 167 ms: 
+styleRecalc 30 layout 4 task 51 ms at 184 ms: 
+
+
