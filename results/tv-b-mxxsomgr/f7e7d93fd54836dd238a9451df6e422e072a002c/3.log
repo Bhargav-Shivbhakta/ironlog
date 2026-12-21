@@ -1,0 +1,7 @@
+$ node tools/test/contrast.js app/index.html 390 && node tools/test/contrast.js app/index.html 1440
+app/index.html 390 checked: 31 low-contrast: 0
+JS errors: none
+app/index.html 1440 checked: 109 low-contrast: 0
+JS errors: none
+
+

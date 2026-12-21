@@ -1,0 +1,178 @@
+$ node tools/test/ui-check.js app/index.html --widths 390,820,1440 --larger --jobs tools/test/jobs/today-new.json
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(31) toast:n/a jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: weekly job needs 5 taps (max 3) [real taps 5, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: weekly job needs 6 taps (max 3) [real taps 6, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(21) toast:n/a jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: weekly job needs 5 taps (max 3) [real taps 5, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: weekly job needs 6 taps (max 3) [real taps 6, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: Timeout 3000ms exceeded. - <label class="toggle-row">…</label> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-n [real taps 1, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: Timeout 3000ms exceeded. - <label class="toggle-row">…</label> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-n [real taps 1, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded. - <div class="seg" role="radiogroup" aria-label="Opens on">…</div> from <section role="region" data-app="todo" aria-label="To-Do" class [real taps 1, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: Timeout 3000ms exceeded. - <label class="toggle-row">…</label> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-n [real taps 1, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: Timeout 3000ms exceeded. - <label class="toggle-row">…</label> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-n [real taps 1, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded. - <div class="sheet-body t-page-body">…</div> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data [real taps 1, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:n/a jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Diet widget, size L 358>358
+  warn overlap: clipped Diet widget, medium 305>305
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: weekly job needs 5 taps (max 3) [real taps 5, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: weekly job needs 6 taps (max 3) [real taps 6, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:n/a jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Diet widget, size L 358>358
+  warn overlap: clipped Diet widget, medium 305>305
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: weekly job needs 5 taps (max 3) [real taps 5, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: weekly job needs 6 taps (max 3) [real taps 6, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(23) toast:n/a jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: weekly job needs 5 taps (max 3) [real taps 5, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: weekly job needs 6 taps (max 3) [real taps 6, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(15) toast:n/a jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: weekly job needs 5 taps (max 3) [real taps 5, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: weekly job needs 6 taps (max 3) [real taps 6, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:PASS jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: Timeout 3000ms exceeded. - <label class="toggle-row">…</label> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-n [real taps 1, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: Timeout 3000ms exceeded. - <label class="toggle-row">…</label> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-n [real taps 1, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded. - <div class="sheet-body t-page-body">…</div> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data [real taps 1, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+almanac 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:PASS jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: Timeout 3000ms exceeded. - <label class="toggle-row">…</label> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-n [real taps 1, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: Timeout 3000ms exceeded. - <label class="toggle-row">…</label> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-n [real taps 1, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded. - <div class="sheet-body t-page-body">…</div> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data [real taps 1, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(62) toast:PASS jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Diet widget, medium 310>310
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: weekly job needs 5 taps (max 3) [real taps 5, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: weekly job needs 6 taps (max 3) [real taps 6, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:PASS jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Diet widget, medium 310>310
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: weekly job needs 5 taps (max 3) [real taps 5, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: weekly job needs 6 taps (max 3) [real taps 6, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded. - <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-name="settings">…</section> intercepts poi [real taps 3, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:n/a jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: weekly job needs 5 taps (max 3) [real taps 5, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: weekly job needs 6 taps (max 3) [real taps 6, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:n/a jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: weekly job needs 5 taps (max 3) [real taps 5, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: weekly job needs 6 taps (max 3) [real taps 6, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:PASS jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: Timeout 3000ms exceeded. - <label class="toggle-row">…</label> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-n [real taps 1, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: Timeout 3000ms exceeded. - <label class="toggle-row">…</label> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-n [real taps 1, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded. - <div class="sheet-body t-page-body">…</div> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data [real taps 1, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:PASS jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: Timeout 3000ms exceeded. - <label class="toggle-row">…</label> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-n [real taps 1, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: Timeout 3000ms exceeded. - <label class="toggle-row">…</label> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-n [real taps 1, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded. - <p class="sg-h">Reminders</p> from <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-name="s [real taps 1, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+daylight 1440 | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/70) toast:PASS jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Diet widget, medium 312>312
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 13px "Set 1"
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: weekly job needs 5 taps (max 3) [real taps 5, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: weekly job needs 6 taps (max 3) [real taps 6, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/68) toast:PASS jobs:FAIL(6/8) js:PASS
+  warn overlap: clipped Diet widget, medium 312>312
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 14px "Set 1"
+  FAIL jobs: edit: remove a widget, toast with Undo, Undo, Done: weekly job needs 5 taps (max 3) [real taps 5, declared undefined]
+  FAIL jobs: edit: add Photos from the gallery, toast with Undo, Undo: weekly job needs 7 taps (max 3) [real taps 7, declared undefined]
+  FAIL jobs: edit: widget sheet, Make it a stack, toast clear of the sheet buttons: weekly job needs 6 taps (max 3) [real taps 6, declared undefined]
+  FAIL jobs: navigate: Apps, open Training, back to Today: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared undefined]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded. - <section role="region" data-app="todo" aria-label="To-Do" class="t-page wsheet" data-sheet-name="settings">…</section> intercepts poi [real taps 3, declared undefined]
+  FAIL jobs: banner options sheet opens from Settings: weekly job needs 4 taps (max 3) [real taps 4, declared undefined]
+  taps: real max daily 0 (limit 2), weekly 7 (limit 3), 8 jobs
+RESULT: FAIL (22 failing checks, 18 warnings)
+
+
