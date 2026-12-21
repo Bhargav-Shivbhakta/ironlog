@@ -12,6 +12,7 @@ function memDb(store, uid, log) {
   const db = {
     doc: (path) => ({ path, get: async () => snap(path) }),
     collection: (col) => ({ get: async () => { const kids = [...store.keys()].filter((k) => k.startsWith(col + '/') && k.split('/').length === col.split('/').length + 1); return { forEach: (f) => kids.forEach((k) => f(snap(k))) }; } }),
+    runTransaction: async (fn) => { const ops = []; const tx = { get: async (ref) => snap(ref.path), set: (ref, d) => { ops.push([ref.path, d]); } }; const r = await fn(tx); for (const [p, d] of ops) { store.set(p, JSON.parse(JSON.stringify(d))); log.push([uid, p]); } return r; },
     batch: () => { const ops = []; return { set: (ref, data) => { ops.push([ref.path, data]); }, commit: async () => { for (const [p] of ops) if (store.has(p)) throw Object.assign(new Error('exists'), { code: 'permission-denied' }); for (const [p, d] of ops) { store.set(p, JSON.parse(JSON.stringify(d))); log.push([uid, p]); } } }; },
   };
   return { db, uid };
@@ -25,7 +26,7 @@ function world() {
   const cfg = { hid: 'h1', time: '2027-01-10T00:00:00.000Z', people: { alex: 'uidAlex', sam: 'uidSam' }, noLogin: { jo: 'pJo' }, oldUid: 'uidAlex' };
   return { store, log, sessions, cfg };
 }
-const oldOf = (store) => JSON.stringify([...store].filter(([k]) => /^users\/uidAlex\/(apps|profiles|[a-z]+-profiles|todo-shared)\//.test(k)).sort());
+const oldOf = (store) => JSON.stringify([...store].filter(([k]) => /^users\/uidAlex\/(apps|profiles|[a-z]+-profiles|todo-shared|budget-shared)\//.test(k)).sort());
 
 for (const name of Object.keys(APPS)) {
   test(`${name}: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched`, async () => {
@@ -94,4 +95,51 @@ test('apps without a converter are refused before anything is read; too-big reco
   const st = JSON.parse(store.get('users/uidAlex/apps/nourish-diet-v2/data/state').json); const big = st.diary[0]; for (let i = 0; i < 70; i++) big['f' + i] = i;
   store.set('users/uidAlex/apps/nourish-diet-v2/data/state', { json: JSON.stringify(st) });
   const p = await core.plan('diet', sessions, cfg); assert.equal(p.items.filter((i) => i.state === 'tooBig').length, 1);
+});
+
+test('create-only: a record made AFTER the plan (a day kind the rules would let a set replace) is kept and counted, never overwritten', async () => {
+  const { sessions, cfg, store } = world();
+  const p = await core.plan('today', sessions, cfg); const it = p.items.find((i) => /\/water\//.test(i.path) && i.state === 'copy');
+  store.set(it.path, { owner: 'uidAlex', sips: ['typed in the new app'] });                 // between the dry run / COPY prompt and the write
+  const w = await core.write(p, sessions, () => NOW);
+  assert.equal(w.appeared, 1); assert.deepEqual(store.get(it.path).sips, ['typed in the new app']);
+  assert.equal(w.written, p.items.filter((i) => i.state === 'copy').length - 1);
+  const again = await core.write(p, sessions, () => NOW); assert.equal(again.written, 0); assert.equal(again.already, w.written, 'a repeated write of the same plan copies nothing');
+});
+
+test('budget: personal and shared spaces, who -> uid, createdAt -> madeAt, both category lists, prefs; a 1-cent change fails the hidden money check', async () => {
+  const { sessions, cfg, store } = world();
+  const p = await core.plan('budget', sessions, cfg); await core.write(p, sessions, () => NOW);
+  const st1 = store.get('households/h1/transactions/st1');
+  assert.equal(st1.who, 'uidAlex'); assert.equal(st1.owner, null); assert.equal(st1.madeAt, 1800000000002); assert.equal(st1.createdAt, NOW);
+  assert.equal(store.get('households/h1/transactions/st3').who, null); assert.equal(p.reported.budgetUnknownWho, 1);
+  assert.equal(store.get('users/uidAlex/budgetCategories/c1').kind, 'expense'); assert.equal(store.get('users/uidAlex/budgetCategories/i1').kind, 'income');
+  assert.equal(store.get('users/uidSam/debts/d1').balance, 500.1); assert.ok(store.get('users/uidSam/taxReturns/y2026'));
+  assert.equal(store.get('households/h1/recurring/r1').who, 'uidSam'); assert.deepEqual(store.get('users/uidAlex/settings/budget').acct, { a1: true });
+  assert.equal([...store.keys()].filter((k) => /^users\/uidAlex\/transactions\//.test(k)).length, 3, 'the item without an id gets a derived one');
+  const v = await core.verify('budget', sessions, cfg); assert.equal(v.pass, true);
+  const money = v.rows.find((r) => /Money totals/.test(r.name)); assert.deepEqual([money.old, money.new], ['hidden', 'match'], 'no amounts in the report');
+  const t = store.get('users/uidSam/transactions/tx3'); t.amount = 40.01; store.set('users/uidSam/transactions/tx3', t);
+  const bad = await core.verify('budget', sessions, cfg); assert.equal(bad.pass, false); assert.equal(bad.rows.find((r) => /Money totals/.test(r.name)).new, 'differ');
+});
+
+test('grocery: the engine\'s own import (products with defaults, pantry with the copy\'s extra item, weeks, lines, moves, settings with the cycle from the old code), all household records', async () => {
+  const { sessions, cfg, store } = world();
+  const p = await core.plan('grocery', sessions, cfg); await core.write(p, sessions, () => NOW);
+  const keys = [...store.keys()].filter((k) => k.startsWith('households/h1/'));
+  for (const k of ['products', 'pantry', 'shopWeeks', 'shopLines', 'pantryMoves']) assert.ok(keys.some((x) => x.startsWith('households/h1/' + k + '/')), k);
+  assert.equal(store.get('households/h1/pantry/p-rice').onHand, 2, 'modernState wins'); assert.equal(store.get('households/h1/pantry/p-oil').onHand, 1);
+  assert.equal(p.reported.pantryCopyDiffers, 1); assert.equal(p.reported.groceryIdTwice, 1, 'the second extra-1 line got its own id');
+  const st = store.get('households/h1/settings/grocery'); assert.equal(st.owner, null); assert.equal(st.weeklyBudget, 120); assert.ok(Object.keys(st.cycle).length >= 1 && st.cycle[1][0].p, 'cycle from apps/grocery.html');
+  assert.ok(store.get('households/h1/products/p-milk').purchaseUnit, 'product details filled in');
+  assert.equal(store.get('households/h1/shopLines/line-1-p-rice-0').boughtAt, '2027-01-03');
+  const v = await core.verify('grocery', sessions, cfg); assert.equal(v.pass, true, JSON.stringify(v.rows.filter((r) => !r.pass)));
+  const k = 'households/h1/shopLines/line-2-p-milk-0', l = store.get(k); l.actualPrice = 3.5; store.set(k, l);
+  assert.equal((await core.verify('grocery', sessions, cfg)).rows.find((r) => /money/.test(r.name)).new, 'differ');
+});
+test('grocery code reader: plain literals only', () => {
+  const { literal } = require('../../src/migration/grocery-code');
+  assert.deepEqual(literal("x;const A={1:[['a',2]],b:'c'};", 'A'), { 1: [['a', 2]], b: 'c' });
+  assert.throws(() => literal('const A=[foo(1)];', 'A'), /plain literal/); assert.throws(() => literal('const A=[B,1];', 'A'), /another name/);
+  assert.throws(() => literal('const A=[(()=>1)()];', 'A'), /plain literal/); assert.throws(() => literal('const Z=1;', 'A'), /not found/);
 });

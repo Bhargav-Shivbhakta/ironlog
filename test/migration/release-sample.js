@@ -16,6 +16,34 @@ function releaseSample() {
   // a To-Do item mirrored into the events array is left to the To-Do migration
   const ev = JSON.parse(docs['schedule-profiles/Sam/data/events'].json); ev.push({ id: 'tk1', kind: 'task', title: 'mirrored task', date: '2027-01-09' });
   docs['schedule-profiles/Sam/data/events'] = j(ev);
+  // Budget (made-up amounts): personal per profile and shared; `who` is a profile name in the old app
+  docs['budget-profiles/Alex/data/transactions'] = j([
+    { id: 'tx1', amount: 12.5, type: 'expense', categoryId: 'c1', date: '2027-01-04', note: 'lunch', createdAt: 1800000000000 },
+    { id: 'tx2', amount: 2000, type: 'income', categoryId: 'i1', date: '2027-01-01', note: 'pay', createdAt: 1800000000001 },
+    { amount: 3.2, type: 'expense', categoryId: 'c1', date: '2026-12-30', note: 'no id' }]);
+  docs['budget-profiles/Alex/data/categories'] = j([{ id: 'c1', name: 'Food', budget: 300, color: '#AD7B20' }]);
+  docs['budget-profiles/Alex/data/incomeCats'] = j([{ id: 'i1', name: 'Salary', budget: 0, color: '#2A78D6' }]);
+  docs['budget-profiles/Alex/data/accounts'] = j([{ id: 'a1', name: 'Savings', type: 'savings', balance: 1234.56 }]);
+  docs['budget-profiles/Alex/data/prefs'] = j({ acct: { a1: true }, hide: {} });
+  docs['budget-profiles/Sam/data/transactions'] = j([{ id: 'tx3', amount: 40, type: 'expense', categoryId: 'c2', date: '2027-01-05' }]);
+  docs['budget-profiles/Sam/data/debts'] = j([{ id: 'd1', name: 'Card', balance: 500.1, apr: 19.9, min: 25, dueDay: 3 }]);
+  docs['budget-profiles/Sam/data/taxReturns'] = j([{ id: 'y2026', year: 2026, refund: 10 }]);
+  docs['budget-shared/transactions'] = j([
+    { id: 'st1', amount: 90, type: 'expense', categoryId: 'sc1', who: 'Alex', date: '2027-01-03', splitMethod: 'half', owedAmount: 45, settled: false, createdAt: 1800000000002 },
+    { id: 'st2', amount: 60, type: 'expense', categoryId: 'sc1', who: 'Sam', date: '2027-01-06', splitMethod: 'exact', owedAmount: 20, settled: true },
+    { id: 'st3', amount: 5, type: 'expense', categoryId: 'sc1', who: 'Pat', date: '2027-01-06' }]);
+  docs['budget-shared/categories'] = j([{ id: 'sc1', name: 'Household', budget: 400, color: '#2F7C5A' }]);
+  docs['budget-shared/bills'] = j([{ id: 'b1', name: 'Power', amount: 80.25, categoryId: 'sc1', dueDay: 12, freq: 'monthly', nextDue: '2027-01-12' }]);
+  docs['budget-shared/recurring'] = j([{ id: 'r1', amount: 15, type: 'expense', categoryId: 'sc1', who: 'Sam', freq: 'monthly', startDate: '2027-01-01', nextIndex: 0, paused: false, createdAt: 1800000000003 }]);
+  // Grocery (made-up products and prices): the whole app in modernState, plus the old pantry copy
+  docs['apps/grocery-v4/data/modernState'] = j({ version: 2, startDate: '2027-01-02', activeWeek: 2, budget: 120,
+    products: [{ id: 'p-rice', name: 'Rice', store: 'Shop A', price: 9.99, purchaseQty: 1 }, { id: 'p-milk', name: 'Milk', store: 'Shop A', price: 3.49, category: 'food' }],
+    inventory: { 'p-rice': { onHand: 2 }, 'p-milk': { onHand: 1 } },
+    weeks: { 1: { completed: true, items: [{ id: 'line-1-p-rice-0', productId: 'p-rice', plannedQty: 1, purchasedQty: 1, unitPrice: 9.99, actualPrice: 10.49 }, { id: 'extra-1', productId: null, name: 'Candles', plannedQty: 2, purchasedQty: 0, unitPrice: 0, actualPrice: null }] },
+      2: { completed: false, items: [{ id: 'line-2-p-milk-0', productId: 'p-milk', plannedQty: 2, purchasedQty: 1, unitPrice: 3.49, actualPrice: 3.49 }, { id: 'extra-1', productId: null, name: 'Same id again', plannedQty: 1, purchasedQty: 0 }] } },
+    history: [{ week: 1, date: '2027-01-03', planned: 3, actual: 1, lines: 2 }], purchaseLog: [{ key: '1:line-1-p-rice-0', date: '2027-01-03' }],
+    stockLog: [{ pid: 'p-rice', delta: -1, date: '2027-01-05' }, { pid: 'p-milk', delta: 1, date: '2027-01-06' }] });
+  docs['apps/grocery-v4/data/inventory'] = j({ 'p-rice': { onHand: 3 }, 'p-oil': { onHand: 1 } });          // rice differs (modernState wins), oil only here
   return docs;
 }
 module.exports = { releaseSample };

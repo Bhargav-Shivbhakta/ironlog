@@ -52,7 +52,7 @@ function spaceOf(path, cfg) {
 }
 async function convertApp(name, old, cfg) {
   const app = appOf(name), ctx = makeCtx({ ...cfg, pivot: cfg.oldUid }), s = sink(cfg.time);
-  const B = app.needsBlocks ? await require('../../src/migration/convert-schedule').loadBlocks() : null;
+  const B = app.load ? await app.load() : app.needsBlocks ? await require('../../src/migration/convert-schedule').loadBlocks() : null;      // an engine's own (ESM) import code
   app.convert(old, ctx, s, B);
   const out = {}, refused = [];
   for (const p of Object.keys(s.out)) {

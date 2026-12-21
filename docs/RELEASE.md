@@ -155,7 +155,8 @@ people without a login (Chores). It ends with `OWNER SETUP COMPLETE`. Then both 
 | `diet` | `diet` | ready, gaps: pantry/progress (archive by design), AI key (re-enter) |
 | `training` | `training` | ready, gap: training plan and settings (meta) |
 | `today` | `today` (also Calendar, Clock) | water only; layouts, settings, occasions, alarms not converted |
-| grocery, budget, skin, pledge | same name | **not ready**: no converter; the script refuses them |
+| `budget` | `budget` | ready: every list, personal and shared; counts and money totals per person, space and month checked (never printed) |
+| grocery, skin, pledge | same name | **not ready**: no converter; the script refuses them |
 
 Anything typed into a released app is in the **new** paths only; the old app does not see it (and the other way round, until the
 next copy). Released apps share household data with each other (e.g. events), so release order matters little; Schedule's events
@@ -199,6 +200,8 @@ until the new rules are deployed again. (Firebase console → Firestore → Rule
 After the CEO's OK and the 30-day window (DATA-MODEL 4.1 step 12): remove the `legacyTop` block from `firestore.rules` (the old tree then
 becomes read-only), deploy the rules, and later delete the old tree with an admin script (step 13). Only then set
 `config/flags.oldHubRetired = true` (console → Firestore), which lets account deletion run again for the old login. Not before.
+A deletion that the guard blocked earlier stays blocked (it is never re-tried on its own): after setting the flag, ask for it again
+in the app (Delete account), and it runs as usual (`functions/test/deletion-oldhub.test.js`, N2).
 
 ---
 

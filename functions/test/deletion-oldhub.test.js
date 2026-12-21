@@ -59,3 +59,13 @@ test('fails closed: if the check cannot read, it counts as "in use"', async () =
   const real = c.db.doc.bind(c.db); c.db.doc = (p) => { const r = real(p); if (p === 'users/ua') r.listCollections = async () => { throw new Error('unavailable'); }; return r; };
   assert.equal(await D.oldHubInUse(c, 'ua'), true);
 });
+
+test('N2: a deletion the guard blocked can be asked for again once the old Hub is retired, and then runs', async () => {
+  const deleted = []; const c = testCtx({ deleted }); seed(c, 'ua', 'profiles/alex');
+  const runAt = c._.clock.t; c._.db.seed('deletions/ua', { status: 'pending', runAt, requestedAt: runAt });
+  assert.deepEqual(await D.runDeletion(c, { uid: 'ua', runAt }), { blocked: true });
+  const c2 = testCtx({ db: c._.db, deleted, flags: { oldHubRetired: true } }); c2._.clock.t = c._.clock.t;
+  const r = await D.requestDeletion(c2, req('ua')); assert.equal(c2._.db.read('deletions/ua').status, 'pending');
+  c2._.clock.t += 14 * DAY + 1; assert.deepEqual(await D.runDeletion(c2, { uid: 'ua', runAt: r.runAt }), { done: true });
+  assert.deepEqual(all(c2, 'ua'), []); assert.deepEqual(deleted, ['ua']);
+});

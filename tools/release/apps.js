@@ -7,6 +7,8 @@ const { convertDiet } = require('../../src/migration/convert-diet');
 const { convertChores, convertTasks } = require('../../src/migration/convert-home');
 const { convertSchedule, scheduleOldCounts } = require('../../src/migration/convert-schedule');
 const { runChecks } = require('../../src/migration/checks');
+const { convertBudget, budgetOld, budgetNew, LISTS: BUDGET_LISTS } = require('../../src/migration/convert-budget');
+const G = require('../../src/migration/convert-grocery');
 
 const cap = (n) => n.charAt(0).toUpperCase() + n.slice(1);
 // a profile folder name as the old app wrote it: Training lower case, the others with a capital (DATA-MODEL 1.1); both are tried
@@ -79,10 +81,48 @@ const APPS = {
       ].map((r) => ({ ...r, pass: r.pass !== undefined ? r.pass : r.old === r.new }));
     },
   },
+  budget: {
+    door: 'budget', ready: 'partial',
+    gaps: ['Budget receipts: the old app had none (nothing to copy)', 'Shared expenses split between two people stay two-person records (owedAmount); the new app reads them as such'],
+    read: (names) => [...names.flatMap((n) => variants(n).flatMap((v) => [...Object.keys(BUDGET_LISTS), 'prefs'].map((k) => ({ doc: `budget-profiles/${v}/data/${k}` })))),
+      ...Object.keys(BUDGET_LISTS).map((k) => ({ doc: `budget-shared/${k}` }))],
+    writes: /^(users\/[^/]+\/(transactions|budgetCategories|bills|recurring|debts|accounts|investments|incomeSources|taxReturns|settings)|households\/[^/]+\/(transactions|budgetCategories|bills|recurring|debts|accounts|investments|incomeSources|taxReturns))\/[^/]+$/,
+    settingsIds: ['budget'],
+    convert: (old, ctx, s) => convertBudget(old, ctx, s),
+    // counts per list (printed, summed over people and spaces) + the same per person and space, and money totals (cents) per person,
+    // space and month for transactions and per list for the rest: compared, NEVER printed (DATA-MODEL 4.3, P-9)
+    checks: (old, out, cfg, reported, ctx) => {
+      const o = budgetOld(old, ctx), n = budgetNew(out), kinds = [...new Set([...Object.keys(o.counts), ...Object.keys(n.counts)].map((k) => k.split('|')[0]))].sort();
+      const sum = (m, kind) => Object.keys(m).filter((k) => k.split('|')[0] === kind).reduce((a, k) => a + m[k], 0);
+      const same = (a, b) => { const ks = new Set([...Object.keys(a), ...Object.keys(b)]); return [...ks].every((k) => (a[k] || 0) === (b[k] || 0)); };
+      return [
+        ...kinds.map((k) => ({ name: 'Budget ' + k + ' records', old: sum(o.counts, k), new: sum(n.counts, k) })),
+        { name: 'Budget records per person and space (every list)', old: 'match', new: same(o.counts, n.counts) ? 'match' : 'differ', pass: same(o.counts, n.counts) },
+        { name: 'Money totals per person, space and month (cents, not printed)', old: 'hidden', new: same(o.money, n.money) ? 'match' : 'differ', pass: same(o.money, n.money) },
+        ...pick([])(old, out, cfg, reported),
+      ].map((r) => ({ ...r, pass: r.pass !== undefined ? r.pass : r.old === r.new }));
+    },
+  },
+  grocery: {
+    door: 'grocery', ready: 'partial', load: G.loadGrocery,
+    gaps: ['Grocery v1 documents (apps/grocery-v4/data/products, purchases, extras, tripHistory, priceLog): archive only, by design (DATA-MODEL 4.2); the app had already folded them into modernState',
+      'Diet\'s own pantry counters (purchases, pantryUsage): Diet\'s to drop (DATA-MODEL 4.2)'],
+    read: () => [{ doc: G.MODERN }, { doc: G.INVENTORY }],
+    writes: /^households\/[^/]+\/(products|pantry|shopWeeks|shopLines|pantryMoves|settings)\/[^/]+$/,
+    settingsIds: ['grocery'],
+    convert: (old, ctx, s, E) => G.convertGrocery(old, ctx, s, E),
+    checks: (old, out, cfg, reported) => {
+      const o = G.groceryOld(old), n = G.groceryNew(out), same = (a, b) => Object.keys(a).every((k) => a[k] === b[k]);
+      return [
+        ...Object.keys(o.counts).map((k) => ({ name: 'Grocery ' + k + ' records', old: o.counts[k], new: n.counts[k] })),
+        ...Object.keys(o.qty).map((k) => ({ name: 'Grocery quantity total: ' + k, old: o.qty[k], new: n.qty[k] })),
+        { name: 'Grocery money totals (prices, line prices, weekly budget; cents, not printed)', old: 'hidden', new: same(o.money, n.money) ? 'match' : 'differ', pass: same(o.money, n.money) },
+        ...pick([])(old, out, cfg, reported),
+      ].map((r) => ({ ...r, pass: r.pass !== undefined ? r.pass : r.old === r.new }));
+    },
+  },
 };
 const NOT_READY = {
-  grocery: 'Grocery: no converter in src/migration yet (engines/grocery/legacy.js fromLegacy exists; wire it here first)',
-  budget: 'Budget: no converter yet (count AND sum per month are required checks, DATA-MODEL 4.3)',
   skin: 'Skin: no converter yet (stepLog by position -> skinDone needs the date-based plan)',
   pledge: 'Pledge: no converter yet (pledges + images to Storage)',
   calendar: 'Calendar is a route of the Today door; its events are copied by `schedule`; occasions have no converter yet',

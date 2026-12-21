@@ -68,7 +68,8 @@ const count = async (col) => (await db.collection(col).get()).size;
     ok(r.code === 0 && toCopy(r.out) === 0 && /\| \d+ \| [1-9]/.test(r.out), `${app}: a second dry run has nothing left to copy (all "already copied")`);
   }
   ok((await oldTree(uid.alex)) === before, 'the old tree is exactly as before');
-  r = cli('migrate-app.js', ['grocery', ...emu], login('alex')); ok(r.code === 2 && /not ready/.test(r.out), 'an app without a converter is refused before sign-in');
+  const notReady = Object.keys(require('./apps').NOT_READY).find((a) => !['calendar', 'clock'].includes(a)) || 'calendar';
+  r = cli('migrate-app.js', [notReady, ...emu], login('alex')); ok(r.code === 2 && /not ready/.test(r.out), 'an app without a converter is refused before sign-in (' + notReady + ')');
   r = cli('migrate-app.js', ['schedule', ...emu], login('sam')); ok(r.code === 2 && /different account/.test(r.out), 'signing in as the wrong person stops');
   const fails = results.filter((x) => !x[0]).length;
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASS'); process.exit(fails ? 1 : 0);

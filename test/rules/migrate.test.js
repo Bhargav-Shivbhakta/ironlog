@@ -38,7 +38,7 @@ for (const name of Object.keys(APPS)) {
 
 test('every app in one go, in release order, then all verify again (records of one app never disturb another)', async () => {
   const s = sessions();
-  for (const name of ['schedule', 'todo', 'chores', 'diet', 'training', 'today']) { const p = await core.plan(name, s, cfg()); await core.write(p, s, ts); }
+  for (const name of ['schedule', 'todo', 'chores', 'diet', 'training', 'today', ...Object.keys(APPS).filter((a) => !['schedule', 'todo', 'chores', 'diet', 'training', 'today'].includes(a))]) { const p = await core.plan(name, s, cfg()); await core.write(p, s, ts); }
   for (const name of Object.keys(APPS)) { const v = await core.verify(name, s, cfg()); assert.equal(v.pass, true, name + ' ' + JSON.stringify(v.rows.filter((r) => !r.pass))); }
 });
 
