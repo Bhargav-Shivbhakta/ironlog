@@ -1,0 +1,29 @@
+$ sed -i 's/data-theme="light"/data-theme="dark"/' features/schedule/dev.html && grep -c 'data-theme="dark"' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --widths 390,1440 --jobs tools/test/jobs/schedule-review.json --no-toast
+1
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) jobs:FAIL(1/1) js:PASS
+  warn overlap: clipped Study session missedSeeToday 338>328
+  FAIL jobs: L: 15 Morning review: Yes (one tap): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 1 jobs
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(1/1) js:PASS
+  warn overlap: clipped Study session missedSeeToday 441>431
+  FAIL jobs: L: 15 Morning review: Yes (one tap): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 1 jobs
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) jobs:FAIL(1/1) js:PASS
+  warn overlap: clipped Study session missedSeeToday 336>326
+  FAIL jobs: L: 15 Morning review: Yes (one tap): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 1 jobs
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) jobs:FAIL(1/1) js:PASS
+  warn overlap: clipped Study session missedSeeToday 439>429
+  FAIL jobs: L: 15 Morning review: Yes (one tap): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 1 jobs
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) jobs:FAIL(1/1) js:PASS
+  warn overlap: clipped Study session missedSeeToday 336>326
+  FAIL jobs: L: 15 Morning review: Yes (one tap): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 1 jobs
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) jobs:FAIL(1/1) js:PASS
+  warn overlap: clipped Study session missedSeeToday 439>429
+  FAIL jobs: L: 15 Morning review: Yes (one tap): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 1 jobs
+RESULT: FAIL (6 failing checks, 6 warnings)
+
+

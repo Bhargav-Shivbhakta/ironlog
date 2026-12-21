@@ -1,0 +1,13 @@
+request: sv2-rest-dark-mxx89krm by builder
+PASS 196s #1 sed -i 's/data-theme="light"/data-theme="dark"/' features/schedule/dev.html && grep -c 'data-theme="dark"' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:S' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-s.json
+PASS 239s #2 sed -i 's/data-theme="light"/data-theme="dark"/' features/schedule/dev.html && grep -c 'data-theme="dark"' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:M' --widths 390,820,1440 --larger --jobs tools/test/jobs/schedule-m.json
+PASS 208s #3 sed -i 's/data-theme="light"/data-theme="dark"/' features/schedule/dev.html && grep -c 'data-theme="dark"' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:W' --widths 820,1440 --larger --jobs tools/test/jobs/schedule-wide.json
+PASS 153s #4 sed -i 's/data-theme="light"/data-theme="dark"/' features/schedule/dev.html && grep -c 'data-theme="dark"' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:T' --widths 820,1440 --larger --jobs tools/test/jobs/schedule-tall.json
+PASS 41s #5 sed -i 's/data-theme="light"/data-theme="dark"/' features/schedule/dev.html && grep -c 'data-theme="dark"' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&banner=1' --widths 390,1440 --jobs tools/test/jobs/schedule-banner.json --no-toast
+FAIL 43s #6 sed -i 's/data-theme="light"/data-theme="dark"/' features/schedule/dev.html && grep -c 'data-theme="dark"' features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --widths 390,1440 --jobs tools/test/jobs/schedule-review.json --no-toast
+    FAIL jobs: L: 15 Morning review: Yes (one tap): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: L: 15 Morning review: Yes (one tap): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: L: 15 Morning review: Yes (one tap): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: L: 15 Morning review: Yes (one tap): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: L: 15 Morning review: Yes (one tap): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: L: 15 Morning review: Yes (one tap): Timeout 3000ms exceeded.  [real taps 0, declared 1]
