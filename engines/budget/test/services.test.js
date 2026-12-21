@@ -53,9 +53,9 @@ test('bank: status lines for ok, expiring, needs sign-in, consent over; reconnec
 });
 test('toggles stay off and disabled until the server has a key', async () => {
   const off = mk({ 'bank.config': () => ({ ok: true, enabled: false }), 'receipts.config': () => ({ ok: false, error: { code: 'off' } }), 'ai.config': () => ({ ok: true, recap: false, ask: false }) });
-  const t = await off.svc.toggles({ bank: true }); assert.ok(t.every((x) => x.disabled && !x.on && x.why)); assert.equal(t.length, 6);
+  const t = await off.svc.toggles({ bank: true }); assert.ok(t.every((x) => x.disabled && !x.on && x.why)); assert.equal(t.length, 7);
   const on = mk({ 'bank.config': () => ({ ok: true, enabled: true, connections: [] }), 'receipts.config': () => ({ ok: true, enabled: true }), 'ai.config': () => ({ ok: true, recap: true, ask: false }) });
-  assert.deepEqual((await on.svc.toggles({ bank: true, aiRecap: true, aiAsk: true })).map((x) => [x.id, x.on, x.disabled]), [['bank', true, false], ['receipts', false, false], ['aiRecap', true, false], ['aiAsk', false, true], ['advisor', false, true], ['assistant', false, true]]);
+  assert.deepEqual((await on.svc.toggles({ bank: true, aiRecap: true, aiAsk: true })).map((x) => [x.id, x.on, x.disabled]), [['bank', true, false], ['receipts', false, false], ['attach', false, true], ['aiRecap', true, false], ['aiAsk', false, true], ['advisor', false, true], ['assistant', false, true]]);
 });
 test('receipts: photo checks, a good read becomes one review expense with lines, bad reads say so, totals that disagree warn', async () => {
   assert.equal(checkPhoto({ type: 'image/gif', size: 1 }).code, 'bad-type'); assert.equal(checkPhoto({ type: 'image/jpeg', size: 9e6 }).code, 'too-large'); assert.equal(checkPhoto({ type: 'image/HEIC', size: 5 }), null);

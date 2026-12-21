@@ -6,7 +6,7 @@ import { KINDS } from '../today/catalog.js';
 
 // which feature file draws which kinds, and the CSS it needs (paths from the site root)
 export const APP_OF = { training: 'training', diet: 'diet', water: 'water', grocery: 'grocery', cook: 'grocery', budget: 'budget', chores: 'chores', todo: 'todo', upnext: 'todo', schedule: 'schedule', calendar: 'calendar', skin: 'skin', pledge: 'pledge', notes: 'notes' };
-export const CSS = { training: ['training-widget', 'training-wide', 'training', 'insights'], diet: ['diet-widget', 'diet-wide', 'diet', 'extra'], water: ['water'], grocery: ['grocery', 'shared', 'cook'], budget: ['budget'], chores: ['chores'], todo: ['todo'], schedule: ['schedule'], calendar: ['calendar'], skin: ['skin-widget', 'skin-wide', 'skin', 'skin-app'], pledge: ['pledge'], notes: ['notes'] };
+export const CSS = { training: ['training-widget', 'training-wide', 'training', 'insights'], diet: ['diet-widget', 'diet-wide', 'diet', 'extra'], water: ['water-widget', 'water'], grocery: ['grocery', 'shared', 'cook'], budget: ['budget'], chores: ['chores'], todo: ['todo'], schedule: ['schedule'], calendar: ['calendar'], skin: ['skin-widget', 'skin-wide', 'skin', 'skin-app'], pledge: ['pledge'], notes: ['notes'] };
 
 const rows = (n) => Array.from({ length: n }, (_, i) => `<div class="wrow h${100 + i * 30}"><span class="t">Sample row ${i + 1}</span><span class="tm">—</span></div>`).join('');
 const stand = (line) => (size) => (size === 'S' ? `<p class="widget-big">—</p><p class="widget-sub">${line}</p>` : `<p class="widget-sub">${line}</p>${rows(size === 'M' ? 2 : 5)}`);
@@ -41,13 +41,14 @@ export const LOADERS = {
 };
 
 // the part of an app's stylesheets its peek needs (the rest links with the full app); the first-paint budget charges the peek for this part only (tools/release/budget.js)
-export const PEEK_CSS = { diet: ['diet-widget'], skin: ['skin-widget'], training: ['training-widget'] };
+export const PEEK_CSS = { diet: ['diet-widget'], skin: ['skin-widget'], training: ['training-widget'], water: ['water-widget'] };
 
 // first-paint peeks (docs/briefs/peek-brief.txt): app -> async (h, registry, c) from features/<app>/peek.js. Each is a dynamic import, so nothing loads before that app's widget is first drawn.
 // literal import() paths: the release build (esbuild) can only split and ship a file whose path it can read; a path built at run time (a `via(file)` helper) became a 404 in dist/
 export const PEEKS = {
   budget: async (h, r, c) => (await import('../budget/peek.js')).peekBudget(h, r, c), calendar: async (h, r, c) => (await import('../calendar/peek.js')).peek(h, r, c),
-  chores: async (h, r, c) => (await import('../chores/peek.js')).peek(h, r, c), grocery: async (h, r, c) => (await import('../grocery/peek.js')).peekGrocery(h, r, c),
+  chores: async (h, r, c) => (await import('../chores/peek.js')).peek(h, r, c), diet: async (h, r, c) => (await import('../diet/peek.js')).peek(h, r, c),
+  skin: async (h, r, c) => (await import('../skin/peek.js')).peek(h, r, c), training: async (h, r, c) => (await import('../training/peek.js')).peek(h, r, c), grocery: async (h, r, c) => (await import('../grocery/peek.js')).peekGrocery(h, r, c),
   notes: async (h, r, c) => (await import('../notes/peek.js')).peek(h, r, c), pledge: async (h, r, c) => (await import('../pledge/peek.js')).peek(h, r, c),
   schedule: async (h, r, c) => (await import('../schedule/peek.js')).peek(h, r, c), todo: async (h, r, c) => (await import('../todo/peek.js')).peek(h, r, c),
   water: async (h, r, c) => (await import('../water/peek.js')).peekWater(h, r, c),

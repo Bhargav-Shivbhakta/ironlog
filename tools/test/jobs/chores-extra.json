@@ -191,6 +191,58 @@
   ]
  },
  {
+  "name": "Add a chore with time, steps, supplies and a note (More, Add a chore, fill, Add chore)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"chores\"] [data-act=\"c.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.add.open\"]"
+   },
+   {
+    "type": [
+     "#ad-n",
+     "Wipe the shelf"
+    ]
+   },
+   {
+    "fill": [
+     "#ad-t",
+     "18:00"
+    ]
+   },
+   {
+    "fill": [
+     "#ad-st",
+     "Clear it\nWipe it"
+    ]
+   },
+   {
+    "fill": [
+     "#ad-su",
+     "Cloth, spray"
+    ]
+   },
+   {
+    "fill": [
+     "#ad-no",
+     "Blue cloth"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"c.add.save\"]"
+   },
+   {
+    "expect": "Wipe the shelf added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
   "name": "Edit a chore (tap it, Edit, change the name, Save changes)",
   "taps": 3,
   "daily": false,

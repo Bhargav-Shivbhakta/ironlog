@@ -240,3 +240,17 @@
 /* first-paint placeholder (peek.js, before the first real render) */
 [data-app="schedule"] .scard .sc-t{font-size:var(--type-subhead-size);font-weight:600;color:var(--color-ink);overflow-wrap:anywhere}
 [data-app="schedule"] .scard .sc-s{font-size:var(--type-footnote-size);line-height:1.38;color:var(--color-ink-2);overflow-wrap:anywhere}
+/* one compact card on top of a widget: a line of text and its buttons */
+[data-app="schedule"] .scard--one{flex-direction:row;align-items:center;flex-wrap:nowrap;gap:8px;padding:4px 6px 4px 12px}
+[data-app="schedule"] .scard--one .t{flex:1 1 0;min-width:0}
+[data-app="schedule"] .scard--one .t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+[data-app="schedule"] .scard--one .sc-b{flex:none;flex-wrap:nowrap;gap:4px;align-items:center}
+[data-app="schedule"] .scard--one .btn{min-height:44px;padding-inline:12px}
+[data-app="schedule"] .catchips .chip[aria-pressed="true"] .lead-dot{box-shadow:0 0 0 1.5px var(--color-ink-2)}
+[data-app="schedule"] .scard.scard--one{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;background:var(--color-accent-soft)}
+[data-app="schedule"] .scard.scard--one.banner{background:var(--color-warning-soft,var(--color-accent-soft))}
+[data-app="schedule"] .scard.scard--one .t{flex:1 1 0;min-width:0}
+[data-app="schedule"] .scard.scard--one .sc-b{flex-wrap:nowrap}
+[data-app="schedule"] .scard.scard--one{min-height:0;height:auto}
+[data-app="schedule"] .scard-t{appearance:none;border:0;background:transparent;padding:0;margin:0;text-align:start;color:inherit;cursor:pointer;min-height:44px;max-width:100%;display:block;width:100%}
+[data-app="schedule"] .scard-t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

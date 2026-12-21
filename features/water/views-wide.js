@@ -1,6 +1,6 @@
 // The widget bodies the Wide and Tall bodies and the 30-day chart (laptop only; the phone never loads this file), ported from design/widgets/water.html (APP.W and its helper functions) onto the engine's numbers.
 import { ic, esc, ibtn, btn, tk, xr } from './html.js';
-import { clock } from '../../engines/water/index.js';
+import { clock } from '../../engines/water/units.js';
 import { stats as statsOf } from '../../engines/water/totals.js';
 import { fit } from './fit.js';
 import { big, dlabel, dshort, needs, topRow, btnRow, paceLine, planRow, bell, bars7, footRow, planItem, amt } from './views-core.js';

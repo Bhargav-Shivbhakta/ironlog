@@ -30,7 +30,7 @@ export function recap(pledges, T, week = weekOf(addDays(T, -7))) {
   const per = [];
   for (const p of pledges) {
     if (p.deleted || p.mode === 'milestone') continue; let kept = 0, total = 0;
-    if (p.mode === 'perweek') { const need = Math.max(1, p.perWeek || 1); const k = dueDaysAll(p, week).filter((x) => x.kept).length; total = need; kept = Math.min(need, k); }
+    if (p.mode === 'perweek') { const days = dueDaysAll(p, week); if (!days.length) continue; const need = Math.min(Math.max(1, p.perWeek || 1), days.length); total = need; kept = Math.min(need, days.filter((x) => x.kept).length); }   // a pledge that had not started, or only part of the week, is not held to the whole target
     else for (const x of dueDays(p, week.from, week.to)) { total++; if (x.kept) kept++; }
     if (total) per.push({ id: p.id, title: p.title, kept, total });
   }

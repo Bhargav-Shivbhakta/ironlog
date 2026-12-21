@@ -151,5 +151,27 @@
     "toast": true
    }
   ]
+ },
+ {
+  "name": "App: Remind me at 8 pm from the Recap tab (two taps) and Undo",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-app-tab=\"recap\"]:visible"
+   },
+   {
+    "click": ".pc-main [data-act=\"p.remind.recap\"]"
+   },
+   {
+    "expect": "Reminder set for 8 pm"
+   },
+   {
+    "toast": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   }
+  ]
  }
 ]

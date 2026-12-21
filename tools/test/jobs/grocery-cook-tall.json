@@ -18,7 +18,7 @@
     "click": ".widget[data-type=\"cook\"] [data-act=\"c.serve\"]"
    },
    {
-    "expect": "Logged"
+    "expect": "css=.toast:has-text(\"Logged\")"
    },
    {
     "toast": true
@@ -79,7 +79,7 @@
     "click": "css=:is(.sheet,.g-page) [data-act=\"c.log|0\"]"
    },
    {
-    "expect": "Logged"
+    "expect": "css=.toast:has-text(\"Logged\")"
    },
    {
     "toast": true

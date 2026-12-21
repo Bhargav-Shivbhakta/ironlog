@@ -84,6 +84,14 @@ export function createSchedule(d) {
     const week = X.week, shape = dayShape(blocksOf(week, date), X.st.shape), bounds = dayBounds(shape);
     return { date, items, allDay, blocks, progress: { done: blocks.filter((b) => b.done).length, total: blocks.length }, shape, bounds, now: rnow(), settings: X.st, cats: X.cats, hidden: new Set(X.st.hidden || []) };
   };
+  // the blocks of many days from ONE read of the settings, routine and categories, ticks and moved-in blocks (Insights: 28 days used to be 28 full day reads)
+  S.blocksRange = async (from, to) => {
+    const [st, week, cc, tk, mv] = await Promise.all([S.settings(), S.week(), S.categories(), store.query('blockDone', [['date', '>=', from]]).catch(() => []), store.query('blockDone', [['moveTo', '>=', from]]).catch(() => [])]);
+    const byDate = new Map(); for (const r of tk) if (!r.deleted && r.date <= to) { const m = byDate.get(r.date) || new Map(); m.set(r.blockId, r); byDate.set(r.date, m); }
+    const moved = mv.filter((r) => !r.deleted && r.moveTo <= to), out = [];
+    for (let d = from; d <= to; d = addDays(d, 1)) { const X = { st, week, ticks: byDate.get(d) || new Map(), events: [], cats: cc.cats, pins: cc.pins, moved: moved.filter((r) => r.moveTo === d), date: d }; out.push({ date: d, blocks: build(d, X).items.filter((i) => i.type === 'block') }); }
+    return out;
+  };
   S.dayShapeOf = async (date) => dayShape(blocksOf(await S.week(), date), (await S.settings()).shape);
   S.wakeSleep = async (date) => { const sh = await S.dayShapeOf(date); return sh ? { wake: hm(sh.wake), sleep: hm(sh.sleep % 1440) } : null; };
 

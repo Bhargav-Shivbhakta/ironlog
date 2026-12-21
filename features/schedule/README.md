@@ -11,7 +11,7 @@ Controls use `data-act="s.<name>|<arg>"`. Run: `node features/schedule/drag-chec
 - [x] Golden tests vs live code, 3 zones (~102,000 comparisons; engines/schedule/test/golden-*.test.js); 3 deliberate breaks failed, restored.
 - [~] Control parity with the mockup: every mockup action (b.tick/open/link, v, v.day, wk.day, week.open/mode, ft.open/fit, srch.open, cat.open/tog/only/all, past.tog, add.*, ev.*, day.open, menu more) exists in widget.js. Focus pill and task Focus buttons (f.pause, f.end, t.focus, b.focus) are now wired through the Clock port `deps.clock`; also new: gt.* (any day), ce.* (category editor), bn.* (banner). Not diffed by a second person.
 ### 2 Does the whole job
-- [x] Core jobs with real clicks: `tools/test/jobs/schedule-{s,m,l,wide,tall}.json`: S 8/8, M 10/10, L 84/84 (390/820/1440), Wide 7/7, Tall 5/5; daily max 2 taps, weekly max 3 (routine edits marked once).
+- [x] Core jobs with real clicks: `tools/test/jobs/schedule-{s,m,l,wide,tall}.json`: S, M and L run at 390/820/1440 (L has 36 jobs, 2 added for block pairs and Automations names); Wide and Tall are laptop-only (a phone draws them as L), so their jobs run at 820/1440 only and the same jobs are proved on L at 390; daily max 2 taps, weekly max 3 (routine edits marked once).
 - [~] Must/Should of schedule-ten: built: timeline drag/resize, overlap warning, links ticking via bus, replan (tap + Undo), plain-language add with travel, reviews, find a time for both, busy-only sharing, routines (templates, copy, suggestions, alternate weeks, timetable paste), backup/ics. Not built: see "Not done".
 - [x] Automations AUT-001..007, 041, 050, 051, shows 018..023: each Do it / Ask me / Off + one Undo (engines/schedule/test/auto.test.js).
 - [x] Insight cards K1, S1 from engines/insights (Insights sheet); data-light cases show "needs more weeks".
@@ -57,3 +57,12 @@ Controls use `data-act="s.<name>|<arg>"`. Run: `node features/schedule/drag-chec
 
 ## Questions
 Data: allow `moveTo,moveStart,moveEnd,moves,skipped` on `blockDone`; `busySlots` shape. Core: add `day.shapeChanged`, `block.missed` to the bus catalogue. Server: `mapsGeocode` callable, `schedule.readTimetable` AI task. Other apps: implement `forBlock/tick`, `tasks.unplaced/fit`; Clock app to provide the `deps.clock` port. Core: add `focus.requested` to the bus catalogue. Banner decided: it stays until dismissed or the block (event) ends; no 90-minute limit (`extras.test.js`).
+
+## Verifier round (2026-12-18, docs/reviews/schedule-verify-2026-12-18.md)
+- At rest: one compact card at most (reminder, else missed blocks, else review); the review text no longer repeats "Your day". Root cause of the huge banner: Today's global `.banner{min-height:240px}` leaked into the widget; now overridden. L shows the progress bar, whole rows (the "now" row last to go), the full summary line; Wide shows each day's items that fit plus its +; Tall keeps the Tasks list. `node features/schedule/clip-check.js` FAILS on any cut row, banner, line or button, a missing progress bar, summary, now row, Wide + or Tall Tasks (ui-check itself is shared and only warns).
+- Automations: names come from `title` (no "undefined"), hint lines removed; U-10 trims in Free time, empty block, timeline help, Insights subtitle. `a11y-check.js` now also opens Automations and fails on "undefined".
+- Dev data links by block title. Jobs 5, 35 and 36 check the right pairs.
+- Insights: `S.blocksRange` reads the 28 days once: 415 ms to 30 ms on the phone profile (hotpaths, 5 years).
+- 404 in the built door: `lazy.js` PEEKS use `import(file)` with a variable path, which esbuild leaves alone, so the built door asks for `/schedule/peek.js` (404) and never shows the peek. Not in Schedule's folders: lazy.js needs literal `import('../schedule/peek.js')` calls (same for every app with a peek). The 70 ms long task is in the shared shell (Pledge shows the same).
+- Press-and-hold check: runs on a fresh page and waits for `.tl-it.lifted`.
+- New tests `engines/schedule/test/round6.test.js`: repeat end date inclusive (bites when `until` is made exclusive), range read equals per-day reads.

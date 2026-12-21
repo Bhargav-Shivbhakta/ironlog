@@ -25,3 +25,5 @@ export function fakeCall({ keys = false, today = () => '2026-12-17' } = {}) {
   };
 }
 export const fakeOpenLink = async ({ mode }) => ({ publicToken: 'public-sandbox', institution: 'Sample Bank', code: 'c1', mode });
+// the app's file store, in memory (the dev page with keys=1 and the tests): the same {put, get, remove} as the real storage port
+export function fakeStorage() { const files = new Map(); return { put: async (p, b) => { files.set(p, b); return true; }, get: async (p) => { if (!files.has(p)) throw Object.assign(new Error('not found'), { code: 'not_found' }); return files.get(p); }, remove: async (p) => { files.delete(p); return true; }, list: async () => [...files.keys()], files }; }

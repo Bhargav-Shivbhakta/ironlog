@@ -7,7 +7,7 @@ import * as D from './digest.js';
 import * as R from './reminders.js';
 import * as SG from './suggest.js';
 import { suggestRepeat } from './repeat.js';
-import { daysBetween } from './dates.js';
+import { daysBetween, whenWords, timeShort } from './dates.js';
 
 export function createAuto(c, more) {
   const { S, store, today, nowMin, me, emit, byId, put, add, change, live, d } = c, ports = d.ports || {}, pending = new Map(), activity = [];
@@ -58,7 +58,7 @@ export function createAuto(c, more) {
     later: (id, to) => change(async () => {
       const t = byId(id); if (!t) return false; await put(t, { due: to.date, ...(to.time ? { dueTime: to.time } : {}) }); let moved = 0;
       if (mode('AUT-050') !== 'off' && ports.schedule && ports.schedule.moveBlock) for (const b of t.blockRefs || []) { if (!b.blockId) continue; const r = await ports.schedule.moveBlock({ blockId: b.blockId, date: today() }, to); if (r && r.ok !== false) moved++; }
-      return 'Moved to ' + (to.time || to.date) + ': ' + t.title + (moved ? ' and its block' : '');
+      return 'Moved to ' + (to.date && to.date !== today() ? whenWords(to.date, today(), to.time, true) : to.time ? timeShort(to.time) : 'today') + ': ' + t.title + (moved ? ' and its block' : '');
     }),
     // reminders: send what should exist, take back what should not (push client from adapters.js)
     syncReminders: async (push) => {

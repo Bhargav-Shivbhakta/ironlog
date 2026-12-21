@@ -14,6 +14,10 @@ Nothing here is committed by the builder. Door wiring (`registerPledge(...)` fro
 ## Wording fixes from the critic
 Accept uses `btn btn--primary`. "Forfeit" is "If I miss". "Sam confirms my claim" is "Gives me the OK" / "<name> gives me the OK before I claim" (name from the people list). Daylight pills: white fill with a 1.5 px ring in the text-safe colour.
 
+## Fix round 4 (third review)
+- The New pledge form never redraws when a suggestion arrives: it fills a slot that is always there with its height kept (`slotHtml`, `data-sug-slot`). `tools/test/pledge-form-tap.js` proves real taps land 50/150/300 ms after the last key at 390 and 1440 and that "Times a week" does not move.
+- Recap: "Remind me at 8 pm" sets a real reminder through the port `ports.notify` (the Notifications engine, `engines/pledge` `remindRecap`, with Undo; offered only before 8 pm). Laptop Recap has the New pledge ideas in the second column. Last week's recap skips a weekly pledge that had not started and caps a part week.
+
 ## Server contract (nothing outside services runs without a key)
 - AI door `aiRun`: tasks `pledge.suggestSource` ({title} -> {src}), `pledge.rewrite` ({text} -> {proposal:{title, src?, target?, mode?}}), `pledge.recap` (counts -> {text <= 160 chars}). Each answer is checked; a bad one is ignored. Rules answer first and always; every error has a plain message (off, no-key, offline, timeout, rate-limit, upstream, bad-response, unauthenticated, unavailable, too-big, unknown). The Settings option is not shown until the host passes `ready.ai`.
 - Storage: `storage.put(path, dataUrl) -> https url`, `remove(path)`; photos up to 60 KB stay inline without it. Option not shown until `ready.photo`; the Health option not shown until `ready.health` (native host only; off by default).

@@ -30,6 +30,6 @@ export const SCHEDULE_DEFS = [K1, S1];
 export async function insightData(S, weeks = 4) {
   const today = S.rnow().date, tomorrow = await S.day((await import('../time/civil.js')).addDays(today, 1)), by = new Map(); let counted = 0;
   const { addDays } = await import('../time/civil.js');
-  for (let i = 1; i <= weeks * 7; i++) { const d = await S.day(addDays(today, -i)); if (d.blocks.length) counted++; for (const b of d.blocks) { const o = by.get(b.title) || { title: b.title, missed: 0, planned: 0, starts: [] }; o.planned++; if (!b.done) { o.missed++; o.starts.push(b.base ? b.base.start : b.start); } by.set(b.title, o); } }
+  for (const { blocks } of await S.blocksRange(addDays(today, -weeks * 7), addDays(today, -1))) { if (blocks.length) counted++; for (const b of blocks) { const o = by.get(b.title) || { title: b.title, missed: 0, planned: 0, starts: [] }; o.planned++; if (!b.done) { o.missed++; o.starts.push(b.base ? b.base.start : b.start); } by.set(b.title, o); } }
   return { tomorrow: tomorrowLoad(tomorrow), slips: { weeks: Math.floor(counted / 7), blocks: [...by.values()].map((o) => ({ title: o.title, missed: o.missed, planned: o.planned, usualStart: o.starts.length ? o.starts.sort((a, b) => a - b)[Math.floor(o.starts.length / 2)] : null })) } };
 }

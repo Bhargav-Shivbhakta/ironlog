@@ -1,6 +1,6 @@
 # Integration matrix
 
-_Generated on 2026-12-17._
+_Generated on 2026-12-18._
 
 Which app reads (R) or writes (W) which data store. A store used by several apps is a link between them:
 a change in one shows up in the others.

@@ -35,7 +35,7 @@ export function createExtras({ m, eng, D, services = null, done, show, redraw, r
   // ---------- History and search ----------
   const catGroups = () => { const g = new Map(); ['personal', 'shared'].forEach((sc) => L(book(), sc, 'categories').concat(L(book(), sc, 'incomeCats')).forEach((c) => g.set(c.name, [...(g.get(c.name) || []), c.id]))); return [...g.entries()]; };
   function resultsHtml() {
-    const H = E.h, r = search(book(), H.f, { limit: H.limit }), cl = catLookup(book()), groups = groupByMonth(r.rows);
+    const H = E.h, r = search(book(), H.f, { limit: H.limit }), cl = catLookup(book()), groups = groupByMonth(r.rows, 'en-US', m.me);
     const head = `<p class="wsub" role="status">${r.total ? `${r.total} found · ${r.net < 0 ? 'net ' : 'net +'}${$(r.net, { round: 1 })}` : 'Nothing found'}</p>`;
     return head + groups.map((g) => `<h4 class="mh">${esc(g.label)}<small>${g.spent ? 'Spent ' + $(g.spent, { round: 1 }) : ''}${g.spent && g.income ? ' · ' : ''}${g.income ? 'In ' + $(g.income, { round: 1 }) : ''}</small></h4><div class="slist">${g.rows.map((t) => txRow(m, m.rowOf(t, cl)).replace('data-act="b.edit|', 'data-act="b.hedit|')).join('')}</div>`).join('') + (r.more ? `<div class="act">${btn('hmore', 'Show more', 'btn--secondary')}</div>` : '');
   }
@@ -61,7 +61,7 @@ export function createExtras({ m, eng, D, services = null, done, show, redraw, r
     const nav = `<div class="wrow2">${btn('rnav|-1', 'Earlier', 'btn--secondary', 'chevron-left')}${btn('rnav|1', 'Later', 'btn--secondary', 'chevron-right')}</div>`;
     const body = !r.hasData ? '<p class="t-subhead">Nothing recorded for this one yet.</p>' : r.advice.map((a) => `<article class="insight"><p class="hl">${esc(a.text)}</p><div class="act"><button type="button" class="btn btn--s btn--plain" aria-expanded="${!!R.why[a.id]}" data-act="b.rwhy|${a.id}">Why?</button></div>${R.why[a.id] ? `<div class="whypanel"><div class="slist">${a.why.map(([l, v]) => `<div class="wl"><span class="t">${esc(l)}</span><span class="v">${$(v, { round: 1 })}</span></div>`).join('')}</div></div>` : ''}</article>`).join('') +
       `<div class="frow"><span class="lab">${R.mode === 'month' ? 'This month and the one before' : 'This year and the one before'}</span>${cmpt(r.cmpt.head, r.cmpt.rows, fm, 'Comparison')}</div>`;
-    return { t: 'Review', sub: r.label, b: seg('Period', [['month', 'Month'], ['year', 'Year']], R.mode, 'rmode', 'seg--block') + nav + body };
+    return { t: 'Reviews', sub: r.label, b: seg('Period', [['month', 'Month'], ['year', 'Year']], R.mode, 'rmode', 'seg--block') + nav + body };
   }
 
   // ---------- Net worth ----------
@@ -98,7 +98,7 @@ export function createExtras({ m, eng, D, services = null, done, show, redraw, r
         `<div class="act">${btn('supaid|' + esc(other), mine ? 'I paid' : 'They paid', 'btn--primary', 'check')}${btn('suhandle|' + esc(other), Object.values(h).some(Boolean) ? 'Edit pay names' : 'Add pay names', 'btn--plain')}</div></article>`; }).join('');
     const sel = E.su.sel, selName = sel ? m.nameOf(sel) : '', h = (hs[sel] || {});
     const editor = sel ? `<div class="frow"><span class="lab">How to pay ${esc(selName)}</span>${errP(E.su.err)}${SU.PROVIDERS.filter((p) => p.id !== 'copy').map((p) => inp('su-' + p.id, p.name + ' ' + p.hint, 'su.' + p.id, h[p.id] || '', { type: 'text', opt: true })).join('')}<div class="act">${btn('suhsave', 'Save', 'btn--primary')}</div></div>` : '';
-    return { t: 'Settle up', sub: mb.length ? v.owe.text : 'All settled', b: (rows || '<p class="t-subhead">Nothing to settle.</p>') + editor + '<p class="wsub">Opening an app never marks anything paid. Tap "I paid" when you are done.</p>' };
+    return { t: 'Settle up', sub: mb.length ? v.owe.text : 'All settled', b: (rows || '<p class="t-subhead">Nothing to settle.</p>') + editor + '<p class="wsub">Opening an app never marks anything paid. When it is done, tap "I paid" or "They paid".</p>' };
   }
 
   // ---------- Advisor link ----------

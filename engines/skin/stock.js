@@ -1,5 +1,7 @@
 // Product stock: each tick uses up a measured part of the product, each untick gives exactly that back (the usage ledger). Ported from the live app
 // (ensureProductStateSeeded, recordProductUse, restoreProductUse, productPercent, productStatusLabel) and skin-core.js (low, setStep, productName).
+import { pct } from './stock-pct.js';
+export { pct } from './stock-pct.js';
 export const LOW = 30, BUY_SOON = 15;                                   // percent
 export const roundDose = (n) => Math.round(Number(n || 0) * 10) / 10;
 // products: [{id, name, capacity}]; state = {[id]: {capacity, remaining, refills}}. A missing entry starts full; a bad number is repaired.
@@ -13,7 +15,6 @@ export function seed(state, products) {
 }
 export function use(state, ledger, key, id, weight) { const p = state[id]; if (!p || ledger[key]) return false; p.remaining = Math.max(0, p.remaining - weight); ledger[key] = { productId: id, weight }; return true; }
 export function restore(state, ledger, key) { const e = ledger[key]; if (!e) return false; const p = state[e.productId]; if (p) p.remaining = Math.min(p.capacity, p.remaining + Number(e.weight || 1)); delete ledger[key]; return true; }
-export const pct = (state, id) => { const p = state[id]; return p && p.capacity ? Math.max(0, Math.min(100, Math.round(p.remaining / p.capacity * 100))) : 0; };
 export const statusLabel = (p) => (p <= BUY_SOON ? 'Buy soon' : p <= LOW ? 'Running low' : 'Healthy');
 export const low = (state, products) => products.filter((p) => pct(state, p.id) <= LOW).map((p) => ({ id: p.id, name: p.name, pct: pct(state, p.id) }));
 export const buySoon = (state, products) => low(state, products).filter((p) => p.pct <= BUY_SOON);

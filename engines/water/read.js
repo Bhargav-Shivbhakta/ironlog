@@ -5,8 +5,8 @@ import { addDays } from '../time/civil.js';
 import { total, goalFor, streak, series, sipsOf } from './totals.js';
 import { minutes } from './units.js';
 import { pace } from './pace.js';
-import * as P from './plan.js';
-import { modeOf, replanProposal, eveningNudge } from './automations.js';
+import * as P from './plan-read.js';
+import { modeOf, replanProposal, eveningNudge } from './automations-read.js';
 
 export const SETTING_KEYS = ['goal', 'unit', 'ncup', 'cup', 'nbottle', 'bottle', 'nthird', 'third', 'start', 'end', 'rem', 'match', 'notif', 'snooze', 'every', 'repeat', 'pace', 'weatherGoal', 'healthImport', 'auto', 'pantryProduct'];
 // the first day one query reads (the engine and the peek read the same window)

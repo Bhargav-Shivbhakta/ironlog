@@ -41,7 +41,7 @@ test('peek privacy: every *.peek.* key of the device store and localStorage goes
   assert.ok(/clearPeeks\(kv, ls\)/.test(src('doors/door.js')), 'the door clears them where it clears the snapshots');
   // the keys every app uses are all inside what clearPeeks removes
   for (const f of ['features/schedule/peek.js', 'features/calendar/peek.js', 'features/notes/peek.js', 'features/pledge/peek.js', 'features/budget/peek.js', 'features/grocery/peek.js']) assert.ok(/\.peek\./.test(src(f)), f + ' keeps its peek under a *.peek.* key');
-  assert.ok(!fs.existsSync(new URL('features/skin/peek.js', root)), 'Skin (private) has no peek'); assert.ok(!/peek/i.test(src('features/skin/widget.js').replace(/\/\/.*$/gm, '')), 'Skin widget stores no peek');
+  { const pk = src('features/skin/peek.js').replace(/\/\/.*$/gm, ''); assert.ok(!/\.peek\.|localStorage|sessionStorage|indexedDB|\.kv\b|kv\.set|snap/i.test(pk), 'Skin (private) has a peek that keeps nothing on the device: no *.peek.* key, no snapshot, no storage; every draw is read from the store'); } assert.ok(!/peek/i.test(src('features/skin/widget.js').replace(/\/\/.*$/gm, '')), 'Skin widget stores no peek');
   const nw = src('features/notes/snap.js'); assert.match(nw, /x\.locked && !x\.sealed/); assert.match(nw, /if \(open\) delete snap\.sizes\[size\]/, 'Notes drops the kept body while a locked note is open');
   h.stop();
 });

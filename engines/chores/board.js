@@ -2,13 +2,13 @@
 // The Today peek (features/chores/peek.js) loads this file alone, with `core` only; the engine adds the extras (stats, workload, rooms, people, the plan).
 import { weekStartOf } from '../time/civil.js';
 import { statusFor, nextDueFor, doneToday, isSnoozed, statusPillInfo, dueSorter, freqLabel, isCompletion, fmtShort } from './rules.js';
-import { dueNow, byList } from './plan.js';
-import { normalizeChore } from './infer.js';
-import { inSeason, backOn } from './season.js';
+import { dueNow, byList } from './plan-lite.js';
+import { normalizeLite } from './infer-lite.js';
+import { inSeason, backOn } from './season-lite.js';
 
 // the records -> the state (what load() returns). rotation: what a household without one gets (the engine passes newRotation; the peek has no use for it)
-export function stateFrom({ rows, history, h, my, syncOf, today, newRotation }) {
-  const chores = rows.map(normalizeChore).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+export function stateFrom({ rows, history, h, my, syncOf, today, newRotation, normalize = normalizeLite }) {
+  const chores = rows.map(normalize).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
   const sync = { ...syncOf(), hold: h.hold || null };
   const act = chores.filter((c) => inSeason(c, today));   // a seasonal chore out of season rests: not due, not late, not counted (S.chores keeps it for lookups)
   return { chores, active: act, history: history.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id)), rotation: h.rotation || (newRotation ? newRotation() : null), hold: h.hold || null, hh: h, my, sync };

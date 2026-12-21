@@ -1,9 +1,11 @@
 // The Budget widget's data and actions. Reads: one engine.derived() call. Writes: through the engine; every write returns {msg, undo}.
 // People: every member of the household (core/identity household().members), never one fixed partner. Plain data, no DOM.
 import { dayLabel, money } from './html.js';
+import { currencyInfo } from '../../engines/budget/core.js';
 import { CATEGORY_COLORS } from '../../engines/budget/core.js';
 import { catLookup } from '../../engines/budget/month.js';
 import { sharedBalance, memberBalances, equalShares } from '../../engines/budget/shared.js';
+import { splitMinor, toMinor, fromMinor } from '../../engines/budget/split.js';
 import { addDays } from '../../engines/time/civil.js';
 
 // the Repeat choices on the form (the engine has always known these four; the form now offers them all, with an end date)
@@ -11,10 +13,11 @@ export const REPEATS = { Weekly: 'weekly', 'Every 2 weeks': 'biweekly', Monthly:
 export const parseAmt = (v) => { v = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0; };
 
 // members: () => [{uid, displayName}] (identity.household().members). Others are everyone but me.
-export function createModel({ engine, members = null, sym = '$' }) {
+export function createModel({ engine, members = null }) {
   const me = engine.me, today = () => engine.today();
-  const m = { state: { panel: 'add', filter: 'All', q: { cat: '', who: 'mine', amt: '' }, v: null }, engine, sym, me, today };
-  const fm = (v, o) => money(v, o, sym); m.fm = fm;
+  const m = { state: { panel: 'add', filter: 'All', q: { cat: '', who: 'mine', amt: '' }, v: null }, engine, me, today };
+  Object.defineProperty(m, 'sym', { get: () => currencyInfo().sym, enumerable: true });          // the household currency's symbol, read when it is drawn
+  const fm = (v, o) => money(v, o); m.fm = fm;
   m.people = () => { const l = (typeof members === 'function' ? members() : members) || []; const ids = engine.members(); return ids.map((id) => { const x = l.find((y) => y.uid === id); return { uid: id, name: id === me ? 'You' : ((x && x.displayName) || 'Member'), me: id === me }; }); };
   m.others = () => m.people().filter((p) => !p.me);
   m.nameOf = (uid) => (m.people().find((p) => p.uid === uid) || { name: 'Member' }).name;
@@ -47,16 +50,25 @@ export function createModel({ engine, members = null, sym = '$' }) {
   }
   const res = (r, msg) => (r && r.ok === false ? { msg: r.error || 'Could not save', noUndo: true, error: true } : { msg: msg || r.msg, undo: r.undo });
   const dateOf = (d) => (d.date === 'Today' ? today() : d.date === 'Yesterday' ? addDays(today(), -1) : d.dateOther || today());
-  m.newDraft = () => { const q = m.state.q, id = q.who.startsWith('m:') ? q.who.slice(2) : me; return { id: '', scope: 'personal', amt: q.amt || '', n: '', cat: q.cat, inc: false, shared: q.who !== 'mine', payer: id, split: 'half', shares: {}, date: 'Today', dateOther: '', rep: 'Never', until: '' }; };
+  m.newDraft = () => { const q = m.state.q, id = q.who.startsWith('m:') ? q.who.slice(2) : me; return { id: '', scope: 'personal', amt: q.amt || '', n: '', cat: q.cat, inc: false, shared: q.who !== 'mine', payer: id, split: 'half', shares: {}, pct: {}, date: 'Today', dateOther: '', rep: 'Never', until: '', receipt: null }; };
   m.draftFor = (row) => { const t = row.raw, ids = engine.members(), shares = {}; ids.forEach((u) => { shares[u] = ''; });
     if (row.shared) { if (t.shares) Object.entries(t.shares).forEach(([k, v]) => { shares[k] = String(v); }); else { const other = ids.find((u) => u !== t.who), o = Number(t.owedAmount) || 0; if (other) shares[other] = String(o); shares[t.who] = String(Math.round((Number(t.amount) - o) * 100) / 100); } }
-    return { id: t.id, scope: row.scope, amt: String(row.amt), n: row.n === row.cat ? '' : row.n, cat: row.cat, inc: row.inc, shared: row.shared, payer: t.who || me, split: t.splitMethod === 'exact' || t.splitMethod === 'shares' ? 'exact' : 'half', shares,
-      date: t.date === today() ? 'Today' : t.date === addDays(today(), -1) ? 'Yesterday' : 'Other', dateOther: t.date, rep: 'Never' }; };
+    return { id: t.id, scope: row.scope, amt: String(row.amt), n: row.n === row.cat ? '' : row.n, cat: row.cat, inc: row.inc, shared: row.shared, payer: t.who || me, split: t.splitPct ? 'percent' : t.splitMethod === 'exact' || t.splitMethod === 'shares' ? 'exact' : 'half', shares, pct: Object.fromEntries(Object.entries(t.splitPct || {}).map(([k, v]) => [k, String(v)])),
+      date: t.date === today() ? 'Today' : t.date === addDays(today(), -1) ? 'Yesterday' : 'Other', dateOther: t.date, rep: 'Never', receipt: t.receipt || null }; };
   // the shares for a draft: equal among every member, or the typed ones (the payer's part is whatever is left if only the others were typed)
+  // by percent: each person's percent (two people: only yours is typed, the other covers the rest); the money is split in whole minor units, so the parts always add up
+  function percentShares(d, v) {
+    const ids = engine.members(), pct = {}, num = (x) => parseFloat(String(x == null ? '' : x).replace(/[^0-9.]/g, '')) || 0; ids.forEach((u) => { pct[u] = num(d.pct && d.pct[u]); });
+    if (ids.length === 2) { if (String((d.pct || {})[me] || '') === '' || pct[me] > 100) return { error: 'Your share must be between 0% and 100%' }; pct[ids.find((u) => u !== me)] = Math.round((100 - pct[me]) * 100) / 100; }
+    const total = Math.round(ids.reduce((s, u) => s + pct[u], 0) * 100) / 100; if (Math.abs(total - 100) > 0.005) return { error: `The percentages add up to ${total}%; they should add up to 100%` };
+    const cur = engine.currency, parts = splitMinor(toMinor(v, cur), ids.map((u) => pct[u])), shares = {}; ids.forEach((u, i) => { shares[u] = fromMinor(parts[i], cur); });
+    return { shares, pct };
+  }
   function sharesOf(d, v) {
-    const ids = engine.members(); if (d.split !== 'exact') return ids.length > 2 ? { shares: equalShares(v, ids) } : {};
+    const ids = engine.members(); if (d.split === 'percent') return percentShares(d, v);
+    if (d.split !== 'exact') return ids.length > 2 ? { shares: equalShares(v, ids) } : {};
     const typed = {}; let sum = 0; ids.forEach((u) => { typed[u] = parseAmt(d.shares[u]); sum += typed[u]; });
-    if (ids.length === 2) { const mine = typed[me]; if (!mine || mine > v) return { error: `Your share must be between ${sym}0 and ${fm(v)}` }; const o = ids.find((u) => u !== me); return { shares: { [me]: mine, [o]: Math.round((v - mine) * 100) / 100 } }; }
+    if (ids.length === 2) { const mine = typed[me]; if (!mine || mine > v) return { error: `Your share must be between ${fm(0)} and ${fm(v)}` }; const o = ids.find((u) => u !== me); return { shares: { [me]: mine, [o]: Math.round((v - mine) * 100) / 100 } }; }
     if (Math.abs(sum - v) > 0.005) return { error: `The shares add up to ${fm(sum)}; they should add up to ${fm(v)}` };
     return { shares: typed };
   }
@@ -73,6 +85,7 @@ export function createModel({ engine, members = null, sym = '$' }) {
       const v = parseAmt(d.amt); if (!v) return { error: 'Enter an amount' };
       const shared = !d.inc && d.shared, scope = shared ? 'shared' : 'personal', sp = shared ? sharesOf(d, v) : {}; if (sp.error) return { error: sp.error };
       const f = { amount: v, scope, type: d.inc ? 'income' : 'expense', categoryId: d.inc ? 'inc-other' : await catId(scope, d.cat), who: shared ? d.payer : null, note: d.n || (d.inc ? 'Income' : d.cat), split: 'half', date: dateOf(d), repeat: d.id ? 'none' : (REPEATS[d.rep] || 'none'), repeatEnd: d.id ? '' : (d.until || '') };
+      if (sp.pct) f.splitPct = sp.pct;
       if (sp.shares) { f.shares = sp.shares; if (engine.members().length === 2) { f.split = 'exact'; f.owed = Math.round((v - sp.shares[d.payer]) * 100) / 100; delete f.shares; } }
       const r = d.id ? await engine.editTxn(d.scope, d.id, f) : await engine.addTxn(f); if (r.ok === false) return { error: r.error };
       m.state.q.amt = ''; return { ok: true, ...res(r, d.id ? `Saved ${f.note}` : `${fm(v)}${d.inc ? ' income added' : ` added to ${d.cat}`}${f.repeat !== 'none' ? ` · repeats ${f.repeat === 'biweekly' ? 'every 2 weeks' : f.repeat === 'yearly' ? 'every year' : f.repeat}` : ''}`) };

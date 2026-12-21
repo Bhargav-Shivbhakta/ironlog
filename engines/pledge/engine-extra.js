@@ -114,6 +114,14 @@ export function createExtra(c) {
   async function clearPhoto(id) { const p = row(id), snap = back(id, ['prize']); if (!p) return { error: 'missing' }; await write(id, { prize: { ...(p.prize || {}), image: '', imageRef: null } }); return { undo: () => write(id, snap) }; }
   // the chores a pledge can follow (the household's list, as the reader sees it)
   const chores = async () => (await store.query('chores', []).catch(() => [])).filter((c) => !c.deleted && c.active !== false && c.name).map((c) => ({ id: c.id, name: c.name }));
+  // "Remind me at 8 pm" on the recap: one real reminder through the Notifications engine, with Undo
+  const RECAP_AT = 20 * 60, canRemind = () => !!(ports.notify && ports.notify.submit) && nowMin() < RECAP_AT;
+  async function remindRecap(at = RECAP_AT) {
+    if (!ports.notify || !ports.notify.submit) return { error: 'unavailable', message: 'Reminders are not available here.' }; if (nowMin() >= at) return { error: 'late', message: 'That time has passed today.' };
+    const t = T(), ref = { id: 'recap:' + t, date: t }, n = { app: 'pledge', kind: 'recap', priority: 'nudge', title: 'Your week', body: 'Take a minute to see how your pledges are going.', at, deadline: 23 * 60, key: 'pledge-recap:' + t, ref, link: '#pledge' };
+    try { await ports.notify.submit(n); } catch { return { error: 'failed', message: 'Could not set the reminder. Try again.' }; }
+    return { at, ref, undo: async () => { if (ports.notify.resolve) await ports.notify.resolve('pledge', ref); } };
+  }
   const goalProposals = async () => (await TPm()).fromGoals(ports.goals ? ports.goals() : {}, list());
-  return { release, api: { publish, publishAll, syncShares, settings, setSettings, setForfeit, runForfeit, reserve, release, lastChanceBlock, invite, agreed, setSupport, stopSupport, cheer, nudge, supporting, invites, answer, squad, stats: statsOf, recap, insightInput, todayInfo, nightTick, exportJson, exportCsv, restore, migrateOld, photo, clearPhoto, suggestSource: async (t) => (await ad()).ai.suggestSource(t), rewrite: async (t) => (await ad()).ai.rewrite(t), aiRecap: async (f) => (await ad()).ai.recap(f), goalProposals, chores, restsLeft: (id, d = T()) => restsLeft(row(id), d) } };
+  return { release, api: { publish, publishAll, syncShares, settings, setSettings, setForfeit, runForfeit, reserve, release, lastChanceBlock, invite, agreed, setSupport, stopSupport, cheer, nudge, supporting, invites, answer, squad, stats: statsOf, recap, insightInput, todayInfo, nightTick, exportJson, exportCsv, restore, migrateOld, photo, clearPhoto, suggestSource: async (t) => (await ad()).ai.suggestSource(t), rewrite: async (t) => (await ad()).ai.rewrite(t), aiRecap: async (f) => (await ad()).ai.recap(f), goalProposals, chores, remindRecap, canRemind, restsLeft: (id, d = T()) => restsLeft(row(id), d) } };
 }

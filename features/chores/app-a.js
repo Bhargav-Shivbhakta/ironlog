@@ -5,13 +5,12 @@ import { fmtShort } from '../../engines/chores/rules.js';
 
 const LOOKS = { precision: 'Quiet precision', almanac: 'Almanac', daylight: 'Daylight' };
 const SVC_ICON = { weather: 'cloud-sun', proof: 'camera', helper: 'link' };
-const SVC_WHAT = { weather: 'Move outdoor chores to a better day.', proof: 'Add a photo when you tick a chore.', helper: 'Let a cleaner or a child tick chores with no account.' };
 
 export const views = {
-  hub: (m, D) => ({ t: 'Chores tools', sub: 'Everything beyond the daily list', b: sec('chart-column', 'Look back', '', list([rowBtn('page|history', 'chart-column', 'History and performance', 'Who did what, a heat map and every tick'), rowBtn('fair.open', 'users', 'Fair share', 'Who does how much')])) +
-    sec('home', 'The home', '', list([rowBtn('page|people', 'user', 'People and you', 'Who is in this home'), rowBtn('setup.open', 'house', 'Set up your rooms', 'Chores for each room'), rowBtn('page|season', 'leaf', 'Seasons and projects', D.resting ? D.resting + ' resting now' : 'Chores for one time of year'), rowBtn('hold.open', 'clock', 'Pause chores', 'For a trip or a break')])) +
-    sec('bell', 'Help along the way', '', list([rowBtn('rem.open', 'bell', 'Reminders', 'Before and after a chore is due'), rowBtn('am.open', 'zap', 'Automations', 'Do it, Ask me or Off'), rowBtn('ins.open', 'sparkles', 'Insights', 'Plain advice'), rowBtn('page|weather', 'cloud-sun', 'Weather', D.wx || 'Outdoor chores by the forecast'), rowBtn('page|points', 'trophy', 'Points and rewards', D.pts ? 'On' : 'Off')])) +
-    sec('link', 'Share and keep', '', list([rowBtn('page|helpers', 'link', 'Helper links', 'A cleaner or a child, no account'), rowBtn('page|backup', 'download', 'Backup and restore', 'Save a copy of everything'), rowBtn('page|services', 'layout-grid', 'Connections', 'Weather, photos and helper links')]) )}),
+  hub: (m, D) => ({ t: 'Chores tools', b: sec('chart-column', 'Look back', '', list([rowBtn('page|history', 'chart-column', 'History and performance'), rowBtn('fair.open', 'users', 'Fair share')])) +
+    sec('home', 'The home', '', list([rowBtn('page|people', 'user', 'People and you'), rowBtn('setup.open', 'house', 'Set up your rooms'), rowBtn('page|season', 'leaf', 'Seasons and projects', D.resting ? D.resting + ' resting now' : ''), rowBtn('hold.open', 'clock', 'Pause chores')])) +
+    sec('bell', 'Help along the way', '', list([rowBtn('rem.open', 'bell', 'Reminders'), rowBtn('am.open', 'zap', 'Automations'), rowBtn('ins.open', 'sparkles', 'Insights'), rowBtn('page|weather', 'cloud-sun', 'Weather', D.wx || ''), rowBtn('page|points', 'trophy', 'Points and rewards', D.pts ? 'On' : 'Off')])) +
+    sec('link', 'Share and keep', '', list([rowBtn('page|helpers', 'link', 'Helper links'), rowBtn('page|backup', 'download', 'Backup and restore'), rowBtn('page|services', 'layout-grid', 'Connections')]) )}),
 
   people: (m, D) => {
     const me = D.members.find((x) => x.me), cards = D.members.map((p) => li(`${av(p.name, p.idx, p.me)}${t2(p.me ? p.name + ' (you)' : p.name, `${p.assigned} ${p.assigned === 1 ? 'chore' : 'chores'} · ${p.done30} done in 30 days` + (p.streak > 1 ? ` · ${p.streak} days in a row` : ''))}` +
@@ -29,11 +28,11 @@ export const views = {
       (D.pending ? `<p class="cline">This file has <b>${D.pending.chores}</b> chores and <b>${D.pending.history}</b> ticks. It <b>replaces everything</b> you have now. A safety copy is kept so you can undo.</p><div class="btnrow">${btn('restore.go', 'Replace everything', 'btn--primary', 'check')}${btn('restore.cancel', 'Cancel', 'btn--secondary', 'x')}</div>` : '')) +
     sec('rotate-ccw', 'Undo the last restore', '', D.safety ? `<p class="note">${ic('info', 'icon--s')}A safety copy of what you had before the last restore is kept.</p><div class="btnrow">${btn('restore.undo', 'Put the old data back', 'btn--secondary', 'rotate-ccw')}</div>` : empty('Nothing to undo. A safety copy is made each time you restore.')) }),
 
-  services: (m, D) => ({ t: 'Connections', sub: 'Off until the server has the key', b: sec('layout-grid', 'Services', '', list(['weather', 'proof', 'helper'].map((k) => { const s = D.status[k];
-    return `<li class="am"><span class="t"><span>${ic(SVC_ICON[k], 'icon--s')} ${esc(SERVICE_NAMES[k])}</span><small>${esc(s.state === 'nokey' ? s.text : SVC_WHAT[k])}</small></span></li>` + (s.state === 'nokey' ? '' : `<li class="am-c">${onOff('svc.' + k, s.state === 'on', SERVICE_NAMES[k])}</li>`); }))) + note('Each one is switched off until the server has its key. Chores works fully without them.') }),
+  services: (m, D) => ({ t: 'Connections', b: sec('layout-grid', 'Services', '', list(['weather', 'proof', 'helper'].map((k) => { const s = D.status[k];
+    return `<li class="am"><span class="t"><span>${ic(SVC_ICON[k], 'icon--s')} ${esc(SERVICE_NAMES[k])}</span>${s.state === 'nokey' ? `<small>${esc(s.text)}</small>` : ''}</span></li>` + (s.state === 'nokey' ? '' : `<li class="am-c">${onOff('svc.' + k, s.state === 'on', SERVICE_NAMES[k])}</li>`); }))) }),
 
   link: (m, D) => {
-    const r = D.row; if (!r) return { t: 'Link to Schedule', b: empty('This chore is gone.') };
+    const r = D.row; if (!r) return D.pick ? { t: 'Link to Schedule', sub: 'Pick a chore first', b: D.pick.length ? list(D.pick.map((x) => li(`<button type="button" class="lnk" data-act="c.link.open|${esc(x.id)}">${esc(x.name)}</button>`))) : empty('No chores yet.') } : { t: 'Link to Schedule', b: empty('This chore is gone.') };
     const cur = (r.links || []).map((l) => li(t2(D.names[l.profile + '|' + l.scheduleChoreId] || l.scheduleChoreId, l.profile) + `<button type="button" class="lnk lnk--quiet" data-act="c.link.off|${esc(l.profile)}~${esc(l.scheduleChoreId)}" aria-label="Unlink ${esc(D.names[l.profile + '|' + l.scheduleChoreId] || l.scheduleChoreId)}">Unlink</button>`));
     const blocks = D.blocks ? (D.blocks.length ? list(D.blocks.map((b) => checkRow('link.tog|' + esc(b.profile) + '~' + esc(b.id), D.sel.has(b.profile + '|' + b.id), b.name, b.profile))) : empty('Schedule has no blocks yet.'))
       : field('lk-kw', 'Name of the Schedule block', input('lk-kw', 'link.kw', D.kw, 'Tidy up')) + note('Schedule is not connected here. Type the block name and the chore follows it.');
@@ -52,7 +51,8 @@ export function prepare({ m, eng }) {
     backup: async (arg, D) => { const e = await eng.backup.export(); return { counts: { chores: e.data.chores.length, history: e.data.history.length }, safety: await eng.backup.hasSafety(), pending: null, err: '' }; },
     services: async () => ({ status: await eng.services.status() }),
     link: async (id) => {
-      const row = m.rowOf(id), blocks = m.blocks ? await Promise.resolve(m.blocks()).catch(() => null) : null, names = {}, sel = new Set(); (blocks || []).forEach((b) => { names[b.profile + '|' + b.id] = b.name; });
+      if (!m.b) await m.load(); const row = id ? m.rowOf(id) : null; if (!row) return { pick: m.b.all.map((x) => ({ id: x.id, name: x.name })), row: null, id: null };
+      const blocks = m.blocks ? await Promise.resolve(m.blocks()).catch(() => null) : null, names = {}, sel = new Set(); (blocks || []).forEach((b) => { names[b.profile + '|' + b.id] = b.name; });
       (row.links || []).forEach((l) => sel.add(l.profile + '|' + l.scheduleChoreId));
       return { id, row, blocks, names, sel, kw: row.sync && row.sync.keyword ? [].concat(row.sync.keyword).join(', ') : '', only: !!row.sync, err: '', profile: row.sync ? row.sync.profile : (blocks && blocks[0] ? blocks[0].profile : m.name(m.me())) };
     },

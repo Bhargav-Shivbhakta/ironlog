@@ -9,10 +9,10 @@ const DAYS = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'S
 
 function points(m, D) {
   const s = D.s, st = D.st;
-  let b = sec('trophy', 'Points', '', note('Off by default. A point is the effort of a job: its minutes, a little more for heavy ones. Nothing is compared until you switch it on.') + onOff('pts.on', s.on, 'Points'));
+  let b = sec('trophy', 'Points', '', note('Points count effort. Off until you switch them on.') + onOff('pts.on', s.on, 'Points'));
   if (!s.on) return b;
   b += sec('star', 'You', '', `<div class="tiles2"><div><b>${D.bal.left}</b><small>to spend</small></div><div><b>${D.bal.earned}</b><small>earned</small></div><div><b>${D.bal.spent}</b><small>spent</small></div><div><b>${D.bal.streak}</b><small>${D.bal.streak === 1 ? 'day' : 'days'} in a row</small></div></div>`);
-  b += sec('users', 'Leaderboard', '', note('Off by default. Everyone in the home sees it when it is on, and anyone can hide it for themselves.') + onOff('pts.board', s.leaderboard, 'Leaderboard') +
+  b += sec('users', 'Leaderboard', '', note('Everyone sees it. Anyone can hide it for themselves.') + onOff('pts.board', s.leaderboard, 'Leaderboard') +
     (s.leaderboard ? `<div class="chips" role="radiogroup" aria-label="Period">${PERIODS.map(([v, t]) => chip('pts.period|' + v, t, st.period === v, 'radio')).join('')}</div>` +
       (st.board ? list(st.rows.map((r) => li(`<span class="rank" aria-label="Place ${r.rank}">${r.rank}</span>${av(m.real(r.id), m.idx(r.id), r.id === m.me())}${t2(m.name(r.id), r.count + (r.count === 1 ? ' chore' : ' chores') + (r.streak > 1 ? ' · ' + r.streak + ' days in a row' : ''))}<span class="v">${r.points} ${r.points === 1 ? 'point' : 'points'}</span>`))) + `<div class="btnrow">${btn('pts.hide|1', 'Hide it for me', 'btn--plain', 'x')}</div>`
         : `<p class="note">${ic('info', 'icon--s')}Hidden for you.</p><div class="btnrow">${btn('pts.hide|0', 'Show it again', 'btn--secondary', 'rotate-ccw')}</div>`) : ''));
@@ -30,8 +30,8 @@ function season(m, D) {
     sec('plus', 'Give a chore a season', '', (D.all.length ? chorePick('ss.pick', D.all, D.ss.id, D.ssq) : empty('Add a chore first.')) +
       `<div class="chips" role="radiogroup" aria-label="Half of the world">${chip('ss.hemi|north', 'Northern', D.hemi === 'north', 'radio')}${chip('ss.hemi|south', 'Southern', D.hemi === 'south', 'radio')}</div>` +
       `<div class="chips" role="radiogroup" aria-label="Season">${sea.map(([id, t, f, to]) => chip('ss.preset|' + id, t, D.ss.from === f && D.ss.to === to, 'radio')).join('')}</div>` +
-      `<div class="datef">${field('ss-f', 'From (day and month)', input('ss-f', 'ss.from', D.ss.fromDate, '', ' type="date"'))}${field('ss-t', 'To (day and month)', input('ss-t', 'ss.to', D.ss.toDate, '', ' type="date"'))}</div><p class="note">${ic('info', 'icon--s')}The year is ignored. A season may run over New Year.</p>${err(D.errS)}<div class="btnrow">${btn('ss.save', 'Save the season', 'btn--primary', 'check')}</div>`) +
-    sec('list-checks', 'A seasonal project', '', note('A list of jobs spread over the weeks you choose, one job a week, shared out in turn. Each comes back once a year.') + field('pj-n', 'Project', input('pj-n', 'pj.name', P.name, 'Autumn clean-up', ' maxlength="60"')) +
+      `<div class="datef">${field('ss-f', 'From (day and month)', input('ss-f', 'ss.from', D.ss.fromDate, '', ' type="date"'))}${field('ss-t', 'To (day and month)', input('ss-t', 'ss.to', D.ss.toDate, '', ' type="date"'))}</div><p class="note">${ic('info', 'icon--s')}The year is ignored.</p>${err(D.errS)}<div class="btnrow">${btn('ss.save', 'Save the season', 'btn--primary', 'check')}</div>`) +
+    sec('list-checks', 'A seasonal project', '', note('One job a week, shared in turn.') + field('pj-n', 'Project', input('pj-n', 'pj.name', P.name, 'Autumn clean-up', ' maxlength="60"')) +
       field('pj-j', 'Jobs (one a line)', `<textarea class="input" id="pj-j" data-in="pj.jobs" rows="4" placeholder="Clear the gutters&#10;Wash the windows" aria-label="Jobs, one a line">${esc(P.jobs)}</textarea>`) +
       `<div class="datef">${field('pj-f', 'From', input('pj-f', 'pj.from', P.from, '', ' type="date"'))}${field('pj-t', 'To', input('pj-t', 'pj.to', P.to, '', ' type="date"'))}</div>` +
       `<div class="chips" role="radiogroup" aria-label="Day of the week">${DAYS.map(([n, l]) => chip('pj.day|' + n, l, P.day === n, 'radio')).join('')}</div><div class="chips" role="group" aria-label="Who">${m.people().map((p) => chip('pj.who|' + esc(p), esc(m.name(p)), P.who.includes(p))).join('')}</div>` +
@@ -56,11 +56,11 @@ function helpers(m, D) {
   const live = D.live.map((l) => li(`${t2(l.label, `${l.choreIds.length} ${l.choreIds.length === 1 ? 'chore' : 'chores'} · ${leftText(l, D.now)}`)}<button type="button" class="lnk lnk--quiet" data-act="c.hl.stop|${esc(l.id)}" aria-label="Stop the link for ${esc(l.label)}">Stop link</button>`));
   const q = (F.q || '').toLowerCase(), shown = D.all.filter((r) => !q || (r.name + ' ' + r.room).toLowerCase().includes(q));
   const made = D.made ? sec('check', 'Link ready', '', `<p class="cline">Send this to <b>${esc(D.made.label)}</b>. It is shown once.</p><div class="urlbox" id="hl-url" tabindex="0">${esc(D.made.url)}</div><div class="btnrow">${btn('hl.copy', 'Copy link', 'btn--primary', 'link')}</div>`) : '';
-  const auto = sec('check', 'Helper ticks', '', note('A tick from a helper waits for one tap from you. Turn this on and a tick nobody answered in 24 hours counts as done.') + onOff('hl.auto', D.auto, 'Confirm ticks after 24 hours'));
-  return made + auto + sec('link', 'Live links', live.length, live.length ? list(live) : empty('No links yet. A helper sees only the chores you pick, with no account.')) +
+  const auto = sec('check', 'Helper ticks', '', note('A helper’s tick waits for your tap.') + onOff('hl.auto', D.auto, 'Confirm ticks after 24 hours'));
+  return made + auto + sec('link', 'Live links', live.length, live.length ? list(live) : empty('No links yet.')) +
     sec('plus', 'New link', '', field('hl-n', 'Name (like Cleaner)', input('hl-n', 'hl.label', F.label, 'Cleaner', ' maxlength="40"')) + `<div class="chips" role="radiogroup" aria-label="How long">${HELPER_DAYS.map(([n, t]) => chip('hl.days|' + n, t, F.days === n, 'radio')).join('')}</div>` +
       `<div class="input-wrap">${ic('search', 'icon--s lead')}<input class="input" id="hl-q" data-in="hl.q" value="${esc(F.q)}" placeholder="Find a chore" autocomplete="off" aria-label="Find a chore"></div>` +
-      (shown.length ? list(shown.slice(0, 40).map((r) => checkRow('hl.tog|' + esc(r.id), F.ids.has(r.id), r.name, r.room))) : empty('No chore matches.')) + `<p class="note">${ic('info', 'icon--s')}${F.ids.size} picked. The link holds only a name and these chores.</p>${err(D.err)}<div class="btnrow">${btn('hl.create', 'Make the link', 'btn--primary', 'check')}</div>`);
+      (shown.length ? list(shown.slice(0, 40).map((r) => checkRow('hl.tog|' + esc(r.id), F.ids.has(r.id), r.name, r.room))) : empty('No chore matches.')) + `<p class="note">${ic('info', 'icon--s')}${F.ids.size} picked. Only these chores are shared.</p>${err(D.err)}<div class="btnrow">${btn('hl.create', 'Make the link', 'btn--primary', 'check')}</div>`);
 }
 export const views = { points: (m, D) => ({ t: 'Points and rewards', sub: D.s.on ? 'On' : 'Off', b: points(m, D) }), season: (m, D) => ({ t: 'Seasons and projects', sub: 'Chores for one time of year', b: season(m, D) }),
   weather: (m, D) => ({ t: 'Weather', sub: 'Outdoor chores by the forecast', b: weather(m, D) }), helpers: (m, D) => ({ t: 'Helper links', sub: 'No account needed', b: helpers(m, D) }) };

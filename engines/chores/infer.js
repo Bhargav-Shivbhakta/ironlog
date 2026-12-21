@@ -1,23 +1,7 @@
 // What a chore's name tells us (category, minutes, how-to), ported from apps/chores.html. Only fills what a person left empty.
-import { CFG } from './config.js';
+import { normalizeLite } from './infer-lite.js';
+export { inferCategory, inferMinutes } from './infer-lite.js';
 
-export function inferCategory(name) {
-  const n = (name || '').toLowerCase();
-  if (/dish|cook|counter|kitchen/.test(n)) return 'Kitchen';
-  if (/bath|basin|washroom/.test(n)) return 'Bathroom';
-  if (/laundry/.test(n)) return 'Laundry';
-  if (/grocery|restock|shop/.test(n)) return 'Shopping';
-  if (/mop|sweep|broom|dust|clean/.test(n)) return 'Cleaning';
-  return 'Home';
-}
-export function inferMinutes(name) {
-  const n = (name || '').toLowerCase();
-  if (/deep clean/.test(n)) return 45;
-  if (/bath|washroom|laundry|mop/.test(n)) return 25;
-  if (/cook|grocery|restock/.test(n)) return 20;
-  if (/dish|sweep|broom|dust/.test(n)) return 15;
-  return CFG.defaultMinutes;
-}
 export function inferGuidance(name) {
   const n = (name || '').toLowerCase();
   if (/dish/.test(n)) return { instructions: 'Clear scraps \u2192 wash or load \u2192 rinse \u2192 leave the sink and surrounding area clean.', supplies: 'Dish soap, sponge or dishwasher tablet' };
@@ -31,16 +15,8 @@ export function inferGuidance(name) {
 }
 // fills category, minutes, steps and supplies when empty; a rotation with fewer than two members is switched off. Returns a new object.
 export function normalizeChore(c) {
-  const o = { ...c };
-  if (!o.category) o.category = inferCategory(o.name);
-  if (!o.estimatedMinutes) o.estimatedMinutes = inferMinutes(o.name);
-  const g = inferGuidance(o.name);
+  const o = normalizeLite(c), g = inferGuidance(o.name);
   if (!o.instructions && g.instructions) o.instructions = g.instructions;
   if (!o.supplies && g.supplies) o.supplies = g.supplies;
-  if (o.rotationEnabled && (!Array.isArray(o.rotationMembers) || o.rotationMembers.length < 2)) {
-    o.rotationMembers = (o.assignedTo || []).slice();
-    if (o.rotationMembers.length < 2) o.rotationEnabled = false;
-  }
-  if (o.rotationIndex == null) o.rotationIndex = 0;
   return o;
 }

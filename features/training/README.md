@@ -96,3 +96,7 @@ Check-in habits and adherence % (CEO, engine). Floor mode as a separate full-scr
 
 ## Kit changes (made this pass in design/kit/overlays.css)
 `.sheet-body{grid-auto-rows:max-content;align-content:start}` and `.sheet-head .sub`. Also: Playwright `fill()` is ignored by these inputs under touch emulation (tests type for real).
+
+## First paint (peek)
+
+`peek.js` draws the widget's first screen before the engine loads. It reads through `engines/training/read.js` (windowed reads, no writes; the engine delegates to it) and `features/training/model-read.js`, then renders with `widget-views-core.js` (S/M/L). Wide and Tall load `widget-views-wide.js`, `model-extras.js` and `read-goals.js` on demand. CSS is split: `training-widget.css` (peek), `training-wide.css`, `training.css`. The full engine loads on idle or first tap; taps are held and replayed once (`c.hold` in `features/integration/lazy.js`). Check: `features/training/peek-read.test.js` (peek state and markup equal the full model; no writes).

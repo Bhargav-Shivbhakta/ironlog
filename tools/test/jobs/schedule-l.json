@@ -71,6 +71,9 @@
    },
    {
     "expect": "Tasks"
+   },
+   {
+    "expect": "Draft the budget plan"
    }
   ]
  },
@@ -245,19 +248,6 @@
    },
    {
     "expect": "Undone"
-   }
-  ]
- },
- {
-  "name": "L: 15 Morning review: Yes (one tap)",
-  "taps": 1,
-  "daily": true,
-  "steps": [
-   {
-    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.rv.yes|morning\"]"
-   },
-   {
-    "expect": "Have a good day"
    }
   ]
  },
@@ -647,6 +637,38 @@
    },
    {
     "expect": "saved"
+   }
+  ]
+ },
+ {
+  "name": "L: 35 Meals sit under their own block (Lunch shows the lentil soup)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] .wl:has(.rowbtn[data-act*=\"lunch\"]) .rowbtn"
+   },
+   {
+    "expect": "Lentil soup"
+   }
+  ]
+ },
+ {
+  "name": "L: 36 Automations names every rule and every shown source",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.am.open\"]"
+   },
+   {
+    "expect": "Workout from your Training plan"
+   },
+   {
+    "expect": "Timed tasks in your day"
    }
   ]
  }

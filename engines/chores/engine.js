@@ -39,7 +39,7 @@ export function createChores(d0) {
   async function load(o = {}) {
     const days = o.days || 90, from = addDays(d.today(), -days);
     const [rows, history, h, my] = await Promise.all([store.query('chores', []), store.query('choreLog', [['date', '>=', from]]), hh(), mine()]);
-    return stateFrom({ rows, history, h, my, syncOf, today: d.today(), newRotation });
+    return stateFrom({ rows, history, h, my, syncOf, today: d.today(), newRotation, normalize: normalizeChore });
   }
   const chore = async (id) => { const c = await store.get(ref(id)); return c && !c.deleted ? normalizeChore(c) : null; };
   async function writeChore(old, nw, extra = []) {

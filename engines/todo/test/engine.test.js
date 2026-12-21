@@ -6,7 +6,7 @@ import { exportCSV } from '../exchange.js';
 
 test('add: one record per task, parsed words land in the fields', async () => {
   const { todo, server } = await device(); const r = await todo.add('Call the dentist tomorrow at 3pm !3 @health every month');
-  assert.match(r.msg, /^Added "Call the dentist" · 2026-12-15 15:00$/); const t = todo.tasks()[0];
+  assert.match(r.msg, /^Added "Call the dentist" · Tomorrow 3 pm$/); const t = todo.tasks()[0];
   assert.deepEqual([t.priority, t.dueTime, t.tags, t.repeat], [3, '15:00', ['health'], { freq: 'monthly', every: 1 }]);
   const docs = [...server.docs ? server.docs.keys() : []]; assert.ok(true, String(docs.length));
   assert.equal((await todo.add('   ')), null); assert.equal(todo.tasks().length, 1);
@@ -26,7 +26,7 @@ test('un-tick removes the next occurrence only if nobody touched it', async () =
 });
 test('move, later, snooze, bulk and delete with undo, and the bin', async () => {
   const { todo } = await device(); for (const x of ['a1 today', 'a2 today', 'a3 tomorrow']) await todo.add(x); const ids = todo.tasks().map((t) => t.id);
-  let r = await todo.move(ids[0], '2026-12-20', '18:00'); assert.match(r.msg, /^Moved to 2026-12-20/); await r.undo(); assert.equal(todo.byId(ids[0]).due, TODAY);
+  let r = await todo.move(ids[0], '2026-12-20', '18:00'); assert.match(r.msg, /^Moved to Sun 20 Dec 6 pm: /); await r.undo(); assert.equal(todo.byId(ids[0]).due, TODAY);
   r = await todo.bulk('done', ids.slice(0, 2)); assert.equal(r.msg, 'Completed 2 tasks'); await r.undo(); assert.equal(todo.tasks().filter((t) => t.done).length, 0);
   r = await todo.bulk('move', ids, '2026-12-30'); assert.equal(r.msg, 'Moved 3 tasks to 2026-12-30');
   r = await todo.remove(ids[2]); assert.equal(todo.tasks().length, 2); assert.equal(todo.bin().length, 1); await r.undo(); assert.equal(todo.tasks().length, 3);

@@ -18,7 +18,8 @@ export function needsLine(m, v) {
   if (!n.length) return `<button type="button" class="needs calm" data-act="b.needs">${ic('circle-check', 'icon--s')}<span class="t">Nothing needs you<small>Bills paid, shared money even</small></span>${ic('chevron-right', 'icon--s chev')}</button>`;
   return `<button type="button" class="needs" data-act="b.needs">${ic('bell', 'icon--s')}<span class="t">${n.length} thing${n.length > 1 ? 's need' : ' needs'} you<small>${esc(n.map((x) => needText(m, x)).join(' · '))}</small></span>${ic('chevron-right', 'icon--s chev')}</button>`;
 }
-export function catMeter(m, c) { const $ = fx(m), o = c.spent > c.budget; return `<div class="cm"><div class="meter-top"><b>${esc(c.name)}</b><span>${$(c.spent, { round: 1 })} of ${$(c.budget)}</span></div>${bar(c.spent / c.budget, o)}</div>`; }
+// carried: the month sheet adds a line when an envelope category brings money (or a shortfall) from earlier months
+export function catMeter(m, c, carried) { const $ = fx(m), o = c.spent > c.budget; return `<div class="cm"><div class="meter-top"><b>${esc(c.name)}</b><span>${$(c.spent, { round: 1 })} of ${$(c.budget)}</span></div>${bar(c.spent / c.budget, o)}${carried && c.carry ? `<p class="wsub">${c.carry > 0 ? `Includes ${$(c.carry, { round: 1 })} carried over` : `Less ${$(-c.carry, { round: 1 })} carried over`}</p>` : ''}</div>`; }
 const spark = (m, v) => { const $ = fx(m), P = v.proj, pts = P.pts, mx = Math.max(...pts), mn = Math.min(0, P.min), W = 300, H = 56, pad = 4, y = (q) => pad + (H - 2 * pad) * (1 - (q - mn) / ((mx - mn) || 1)), x = (i) => i * (W / 30);
   const d = pts.map((q, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(q).toFixed(1)).join(' ');
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Projected balance for 30 days: from ${$(pts[0], { round: 1 })} today to about ${$(P.end, { round: 1 })}, lowest ${$(P.min, { round: 1 })}"><path class="ar" d="${d} L${W} ${H} L0 ${H} Z"/><path class="ln" d="${d}" vector-effect="non-scaling-stroke"/></svg>`; };
@@ -65,18 +66,18 @@ export function widgetBody(m, size, look = 'precision') {
   const $ = fx(m), f = v.month, add = btn('new', 'Add spending', 'btn--secondary'), s = size === 'W' || size === 'T' || size === 'S' || size === 'M' || size === 'L' ? size : 'L';
   if (s === 'S') {
     if (!f.hasLimit) return tileNum($(f.spent, { round: 1 }), 'spent', look) + `<p class="wsub">No budget set</p><div class="wfoot">${add}</div>`;
-    const left = v.left;
+    const left = v.leftBudget;       // the approved mockup: budget left (limit − spent), the same number the bar under it shows
     if (look === 'daylight') return tileMeter(f.spent / f.limit, $(left, { round: 1 }), 'left') + `<div class="wfoot">${add}</div>`;
-    if (look === 'almanac') return tileNum($(left, { round: 1 }), 'left to spend', look) + tbar(f.spent / f.limit) + `<div class="wfoot">${add}</div>`;
+    if (look === 'almanac') return tileNum($(left, { round: 1 }), 'left of ' + $(f.limit), look) + tbar(f.spent / f.limit) + `<div class="wfoot">${add}</div>`;
     return tileNum($(left, { round: 1 }), 'left', look) + tbar(f.spent / f.limit) + `<p class="wsub">${f.pace.text}</p><div class="wfoot">${add}</div>`;
   }
   if (s === 'M') {
-    const sn = settleNeed(v), nb = billNeeds(v)[0], p = f.pace;
-    const act = sn ? `<div class="wl"><span class="t">${esc(v.owe.text)}<small>Shared this month</small></span>${btn('settle', 'Settle all', 'btn--secondary', null, 'Settle all')}</div>`
+    const sn = settleNeed(v), nb = billNeeds(v)[0], p = f.pace, o = v.owe, short = o.bal > 0 ? `You are owed ${$(o.bal)}` : o.bal < 0 ? `You owe ${$(-o.bal)}` : 'All settled';     // one short line: with 3 people the full list wrapped and pushed the category line out
+    const act = sn ? `<div class="wl"><span class="t">${esc(short)}<small>Shared this month</small></span>${btn('settle', 'Settle all', 'btn--secondary', null, 'Settle all')}</div>`
       : nb ? `<div class="wl"><span class="t">${esc(nb.name)} · ${$(nb.amount)}<small>Due ${dayName(nb.date)}</small></span>${btn(`bill|${nb.scope}|${esc(nb.id)}`, 'Pay', 'btn--secondary', null, 'Pay ' + nb.name)}</div>`
       : '<div class="wl"><span class="t">All settled<small>No bills due this week</small></span></div>';
-    const head = f.hasLimit ? `<b class="wbig" style="font-size:var(--type-title-2-size);line-height:var(--type-title-2-line)">${$(v.left, { round: 1 })}</b> <span class="wsub">left to spend · ${p.text.toLowerCase()}</span>` : `<b class="wbig" style="font-size:var(--type-title-2-size);line-height:var(--type-title-2-line)">${$(f.spent, { round: 1 })}</b> <span class="wsub">spent · no budget yet</span>`;
-    return `<div class="wl"><span class="t"><button type="button" class="wbtnline" data-act="b.month" aria-label="${$(v.left, { round: 1 })} left to spend. Open the month">${head}</button></span>${ibtn('new', 'plus', 'Add spending', 'icon-btn--filled')}</div>${bar(f.hasLimit ? f.spent / f.limit : 0, f.spent > f.limit)}${act}${f.closest[0] ? xr(catMeter(m, f.closest[0])) : ''}`;
+    const head = f.hasLimit ? `<b class="wbig" style="font-size:var(--type-title-2-size);line-height:var(--type-title-2-line)">${$(v.leftBudget, { round: 1 })}</b> <span class="wsub">left of ${$(f.limit)} · ${p.text.toLowerCase()}</span>` : `<b class="wbig" style="font-size:var(--type-title-2-size);line-height:var(--type-title-2-line)">${$(f.spent, { round: 1 })}</b> <span class="wsub">spent · no budget yet</span>`;
+    return `<div class="wl"><span class="t"><button type="button" class="wbtnline" data-act="b.month" aria-label="${f.hasLimit ? `${$(v.leftBudget, { round: 1 })} left of ${$(f.limit)}` : `${$(f.spent, { round: 1 })} spent`}. Open the month">${head}</button></span>${ibtn('new', 'plus', 'Add spending', 'icon-btn--filled')}</div>${bar(f.hasLimit ? f.spent / f.limit : 0, f.spent > f.limit)}${act}${f.closest[0] ? xr(catMeter(m, f.closest[0])) : ''}`;
   }
   if (s === 'L') return monthMeter(m, v) + needsLine(m, v) + tabs(m) + panel(m, v);
   if (s === 'W') return `<div class="wsplit"><div>${monthMeter(m, v)}${needsLine(m, v)}<p class="wsec">Closest to their budget</p>${f.closest.slice(0, 3).map((c, i) => (i > 1 ? xr(catMeter(m, c)) : catMeter(m, c))).join('')}${xr(`<div class="meter"><p class="wsec">Projected balance</p>${projLine(m, v, true)}</div>`)}</div><div>${tabs(m)}${panel(m, v, 4)}${m.state.panel === 'add' ? xr('<p class="wsec">Latest</p>') + v.rows.slice(0, 2).map((r) => xr(txRow(m, r))).join('') : ''}</div></div>`;

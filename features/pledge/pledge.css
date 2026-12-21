@@ -246,3 +246,7 @@
   .papp .pc-cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--space-6);align-items:start}
   .papp .pc-col{display:grid;gap:var(--space-4);min-width:0;align-content:start}
 }
+
+/* the suggestion slot: height kept so the form never moves when a suggestion arrives */
+[data-app="pledge"] .sug-slot{min-height:calc(5.75rem * var(--text-scale,1));display:grid;align-content:center}
+[data-app="pledge"] .sug-idle{margin:0;color:var(--color-ink-2);font-size:var(--type-footnote-size)}

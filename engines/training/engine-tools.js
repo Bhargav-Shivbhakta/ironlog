@@ -11,16 +11,14 @@ import * as X from './csv.js';
 import * as H from './history-edit.js';
 import * as B from './backup.js';
 import { progressTotals, weightTrend, cardioTotals, cardioWeekly } from './analytics.js';
+import { strip, cardioDays } from './read-goals.js';
 import { createLiveStore, createDraftStore, createRestStore, isoInstant } from './session.js';
 
-const META = ['id', 'owner', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'deleted', 'v', 'lastChangeId'];
-const strip = (r) => Object.fromEntries(Object.entries(r).filter(([k]) => !META.includes(k)));
 const KIND = { daily: 'checkins', lift: 'workouts', cardio: 'cardio' };
 
 export function createTools({ store, bus, today, now = Date.now, unitFor = () => 'kg', kv, profileId = 'me', startWeight = null, historyDays = 400 }) {
   const emit = (type, data) => bus && bus.emit(type, data);
   const since = (days) => [['date', '>=', addDays(today(), -days)]];
-  const cardioDays = (recs) => { const m = {}; for (const r of recs) (m[r.date] = m[r.date] || []).push(r); return Object.entries(m).map(([date, list]) => ({ date, entries: list.sort((a, b) => (a.createdAt - b.createdAt) || (a.id < b.id ? -1 : 1)).map((x) => ({ ...strip(x), date: undefined, _id: x.id })).map(({ date: _d, ...e }) => e) })); };
   async function logs(days = historyDays) {
     const [daily, lifts, cardio] = await Promise.all([store.query('checkins', since(days)), store.query('workouts', since(days)), store.query('cardio', since(days))]);
     return { daily, lifts, cardioRecs: cardio, cardio: cardioDays(cardio).map((d) => ({ date: d.date, entries: d.entries.map(({ _id, ...e }) => e) })) };

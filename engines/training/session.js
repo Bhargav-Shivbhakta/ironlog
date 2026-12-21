@@ -3,9 +3,9 @@
 // finishLiveSession/endLiveSession (state part), saveWorkout (session append, fewer-sets guard), saveOneExercise (row rules),
 // readRestTimers/saveRestTimerState/restoreRestTimers, suggestRestFromRow (chip text), floor-mode rest adjust.
 import { fmtSec, restReason, suggestedRestFor, restoreRests } from './rest.js';
+import { LIVE_KEY, REST_KEY, startState } from './session-core.js';
+export { LIVE_KEY, REST_KEY, startState } from './session-core.js';
 
-export const LIVE_KEY = 'ironlog-gym-live-v12';
-export const REST_KEY = 'ironlog-gym-rest-v1';
 export const DRAFT_PREFIX = 'ironlog-gym-draft:';
 
 // ---- the open guided session (survives a reload; memory copy when the device store is unavailable, like the live liveMem) ----
@@ -17,11 +17,6 @@ export function createLiveStore(kv) {
   };
 }
 // Start (or resume) a session. Resuming the same profile/date/day/mode keeps its clock; a different open one is replaced and returned in `replaced` (for the undo toast).
-export function startState(existing, { profileId, date, day, mode = 'regular', now }) {
-  const same = !!existing && existing.profileId === profileId && existing.date === date && existing.day === day && (existing.mode || 'regular') === mode;
-  const replaced = existing && !same && existing.profileId === profileId ? existing : null;
-  return { state: same ? existing : { profileId, date, day, mode, index: 0, startedAt: now, floor: false }, replaced };
-}
 export const moveIndex = (state, index, count) => ({ ...state, index: Math.max(0, Math.min(count - 1, index)) });
 export const clampIndex = (state, count) => Math.max(0, Math.min(count - 1, state.index || 0));
 export const matchesTrain = (state, view) => !!view.cardCount && view.date === state.date && view.day === state.day && view.mode === (state.mode || 'regular');
