@@ -1,0 +1,352 @@
+$ node --test core/router/router.test.js engines/grocery/test/*.test.js features/grocery/*.test.js engines/todo/test/*.test.js features/todo/*.test.js engines/schedule/test/*.test.js features/schedule/*.test.js features/integration/*.test.js 2>&1 | grep -E '^# |^not ok'
+# (node:4117) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/chores/pages.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: parse and build plain \#name hashes with params
+# Subtest: empty hash lands on the landing; unknown names go to the landing and the address is corrected
+# Subtest: go changes the hash and notifies once; the same route twice does not notify twice
+# Subtest: hashchange from the system (back gesture, link) is followed
+# Subtest: guard: a route whose needs are not met goes to the landing
+# Subtest: back closes the top sheet first, then goes one screen back, then to the landing
+# Subtest: back from a first screen that is not the landing goes to the landing
+# Subtest: every route has a door and a title; the nine apps and Today are doors
+# Subtest: every Chores page is a route of the chores door, same names as the app
+# Subtest: every Grocery and To-Do page is a route of its door, same names as the app (register.js re-exports Grocery's)
+# Subtest: line.add and line.remove: a name in the catalogue links to its product, remove puts it back with one Undo
+# Subtest: stockIn: a bought list goes into the pantry, new names become products, one Undo takes it all out
+# Subtest: cook.step: ticking a step on tells the bus with its text and recipe; ticking it off says nothing
+# Subtest: windowed reads give the same price book as reading every line, inside the window
+# Subtest: a week appears from the cycle once, with fixed ids
+# Subtest: tick buys: stock goes up by the package, a move record sits beside it, Undo puts it back
+# Subtest: un-tick takes the stock back out; removing a bought line does too
+# Subtest: two phones tick two lines at once: both ticks survive
+# Subtest: finish trip with leftovers asks; rollover moves them; the trip is in History; next week is active
+# Subtest: predicted needs and low stock add lines once
+# Subtest: Diet eats: use is idempotent by event id
+# Subtest: the Diet adapter reads the one pantry and writes use back as moves
+# Subtest: legacy import: both old copies become one record per product, conflicts listed
+# Subtest: typing: "milk, eggs 2" makes two lines matched to the catalogue
+# Subtest: substitutes: never offers what a person is allergic to, or unknown data for an allergic person; cheaper first
+# Subtest: offers: only running offers on your products, a card needed and not held is left out, biggest saving on your list first
+# Subtest: pantry photo: matched items counted by level, unknown names shown but not counted; one Undo
+# Subtest: swap a line: the old one goes, the new one comes, one Undo; a bought line is refused
+# Subtest: loyalty cards: saved, listed, removed; a bad number is refused
+# Subtest: services: offers and photo are off until the toggle AND the key; every error is plain; the photo is queued offline
+# cook checks 1800
+# Subtest: golden cook: slot order, default slot by hour (3 zones), amounts, totals line
+# Subtest: cook rule text and cooked weight
+# units checks 6009
+# calendar checks 23769
+# lines checks 33229
+# buying checks 57872
+# Subtest: golden units: status and full package, many amounts
+# Subtest: golden calendar: week numbers, labels, ranges, Saturday, shopping week; 3 device zones
+# Subtest: golden lines: quantities, status, cost, names; weeks from the cycle for weeks 1..60
+# Subtest: golden buying: edit a number, tick, remove: line, pantry and purchase log equal the live app
+# trip checks 530
+# history checks 958
+# pantry checks 3673
+# catalogue checks 3737
+# cycle checks 3748
+# Subtest: golden trip: rollover choices, drop leftovers, trip record, week complete, next shopping week
+# Subtest: golden reset and history: lines back to unstarted, stock taken back, filter and totals
+# Subtest: golden pantry: edit amount, count as full, use rate, predicted needs, low stock; 3 zones
+# Subtest: golden catalogue: details of an old record, the product form, deleting a product
+# Subtest: golden cycle changes: backfill, renamed and removed ids
+# Subtest: allergens: every US 9 and EU 14 is a tag; specific nuts and fish sit inside the wide ones
+# Subtest: allergens: the four strengths, "may contain", unknown is never safe, nothing says "free"
+# Subtest: aisle order is learned from the ticks of 3 trips
+# Subtest: price book: last, average, cheapest shop, hint only when worth it
+# Subtest: plan to list: ingredients minus stock minus already listed, to the gram
+# Subtest: expiry: shelf life by type, use first, expired and waste value
+# Subtest: csv, starter list, typing
+# Subtest: automations: Do runs and undoes, Ask waits for one tap, Off does nothing, an undone run is not repeated
+# Subtest: insight cards pass the wording rules and read plain data
+# Subtest: barcode: check digit
+# Subtest: barcode: Open Food Facts answer becomes a product with allergen tags and a source
+# Subtest: barcode: every error has a plain message and a fallback
+# Subtest: OFF with no allergen data is "unknown", never clear
+# Subtest: switches: receipts and AI stay off until the key exists and the person turns them on
+# Subtest: receipt errors: offline queues the photo, limit, bad reply, too big
+# Subtest: AI list: rules first, the door for "tacos for four", rules again when the door fails
+# Subtest: receipt: matched to products, total checked, nothing changes until Confirm, one Undo
+# Subtest: AUT-001: a workout ticks the Training block, once, with Undo; a block you unticked is left alone
+# Subtest: every rule has a mode and a default; Off does nothing; Ask leaves a proposal
+# Subtest: AUT-002/004: a block is ticked only when EVERY linked item is done; undoing a chore removes only the rule’s tick
+# Subtest: AUT-007: ticking a block ticks what is linked, one toast line, one Undo; no ping-pong
+# Subtest: AUT-006: focus minutes tick the focus block; AUT-041: wake and sleep ask once, then follow
+# Subtest: the port other apps call: tick, untick, move, free slots, blocks, wake and sleep
+# Subtest: shown sources (AUT-018..023) can be switched off
+# Subtest: three devices, 1000 random edits, 10 runs: no block is lost and every device ends the same
+# Subtest: parser: 200 phrases (title, day, time) at least 98 percent
+# Subtest: parser: places, lengths, ranges and repeats
+# Subtest: parser: travel is wanted only with a place and a time
+# Subtest: link guess: 200 block names, at least 95 percent right
+# Subtest: the person’s own link wins over a guess, and "No link" turns it off
+# Subtest: routine, day view and the block you are in
+# Subtest: tick and untick one record per block and date, with Undo and a bus event
+# Subtest: drag: move one block on that day only, snap to 5, overlap warning, Undo
+# Subtest: events: add, repeat, edit, delete and restore; bad input is refused with a plain message
+# Subtest: free time, free slots and the next free time
+# Subtest: the day follows the routine day: before 04:30 it is still yesterday
+# Subtest: focus: starts from a block through the Clock, shows the time left, pauses, resumes, ends; no Clock or a second start gives a plain message
+# Subtest: any day: a real day within two years; a bad or far one says why
+# Subtest: category editor: add, edit, duplicate name, colour check, limit, remove, reset a built-in, pin; each has an Undo
+# Subtest: a link on a block: https only; scripts and spaces are refused
+# Subtest: banner: the notification engine gets the coming blocks, the banner shows the newest one, Done ticks it, Snooze brings it back, a tick elsewhere clears it
+# Subtest: banner stays until it is dismissed or the block ends (no 90-minute limit)
+# Subtest: categorize equals the live SchedCats on default and custom lists
+# Subtest: the built-in list of the engine is general: no person, shop or course names
+# Subtest: chip click: isolate, toggle, and never a blank screen
+# Subtest: the live Gym link is a subset of the guessed links
+# Subtest: clock helpers equal the live ones
+# Subtest: editor helpers sortKey, dayMinutes, durLabel, overlapWithPrev equal the live ones
+# Subtest: week parity equals the live one on every date of five years, in three zones
+# Subtest: old saved format is migrated the same way
+# Subtest: alternating-week day: the live Saturday swap and the general variants give the same blocks
+# Subtest: the block you are in, and the routine day turning over at 04:30, equal the live ones in three zones
+# Subtest: events on a date (repeats, month ends, automatic blocks) equal the live ones in three zones
+# Subtest: clashes, free windows, task ranking equal the live ones in three zones
+# Subtest: mergeIntervals equals the live one on random lists
+# Subtest: week day names and weekday numbers agree with the live ones
+# Subtest: A and B: the proposal is the oracle slot
+# Subtest: C: when only a movable block is in the way it slides later and nothing fixed moves
+# Subtest: replan D1 moved twice already
+# Subtest: replan D2 moved once is still offered
+# Subtest: replan D3 moved twice among others
+# Subtest: replan E1 an event is never moved
+# Subtest: replan E2 a block that may not move
+# Subtest: replan E3 fixed flag
+# Subtest: replan E4 sleep-like fixed block
+# Subtest: replan F1 a done block
+# Subtest: replan F2 not ended yet
+# Subtest: replan F3 ends exactly now
+# Subtest: replan F4 now not on the grid
+# Subtest: replan G1 22:50 and a 30-minute block goes to tomorrow
+# Subtest: replan G2 dayEnd cuts off today
+# Subtest: replan G3 nothing free anywhere
+# Subtest: replan H1 two missed blocks get two different slots
+# Subtest: replan H2 order by start time
+# Subtest: replan H3 one done one missed
+# Subtest: replan H4 longer block needs a longer window
+# Subtest: replan H5 exactly fits
+# Subtest: replan H6 one minute short
+# Subtest: replan I1 same time tomorrow when free
+# Subtest: replan I2 tomorrow first window when the old time is taken
+# Subtest: replan I3 tomorrow starts after what is taken
+# Subtest: replan I4 a half-passed block is not missed
+# Subtest: replan I5 no proposals on an empty day
+# Subtest: the card says it in a few words
+# Subtest: NEVER moves without a tap: the rule on Ask me only makes a proposal, and Undo puts the block back
+# Subtest: on Do it a missed block moves at once, once, with one Undo; on Off nothing happens
+# Subtest: repeat end date is inclusive: the day equal to `until` still has the event, the next day does not
+# Subtest: repeat end date is inclusive through the engine: an event "until" a day shows on that day
+# Subtest: blocksRange (Insights, one read) gives the same blocks and ticks as reading each day
+# Subtest: SCH-066: a routine block whose end equals its start is flagged by validateWeek; an overnight block is fine
+# Subtest: blocks that only touch are not an overlap (a break turning `<` into `<=` in timeline.overlapping fails here)
+# Subtest: a missed meal is never offered as a move by the replan, through the real categories (AUT-050)
+# Subtest: SCH-063: a category chosen on a routine block is saved and used instead of the words
+# Subtest: travel: the service can be seen as on while the person's own switch is off (so the switch can be turned back on)
+# Subtest: travel: a good answer is used and cached
+# Subtest: travel: every server error code has a plain message and a fallback
+# Subtest: travel: off until the key exists, off by the person, cap per day, bad points
+# Subtest: travel: places, the estimate, and the travel block
+# Subtest: find a time for both: three slots, both free, reasons
+# Subtest: busy only: no titles, merged, private items hidden, higher level wins, pause
+# Subtest: morning, evening and weekly cards say it in plain words
+# Subtest: drag maths: snap to 5, clamp, resize, overlap warning, nearest free, chips, hold to lift
+# Subtest: reminders, countdown, timed steps and plan my week
+# Subtest: ics and the backup file
+# Subtest: DST and time zones: spring and autumn in two zones, and a flight across zones
+# Subtest: routines: starters are valid and general, suggestions need 3 of 4 weeks, copy, day shape
+# Subtest: blocks: validation, normalising, ids, legacy ticks
+# Subtest: Do it: a bill makes a Pay task, Undo removes it; the cap stops the fourth
+# Subtest: Ask me waits; Off does nothing
+# Subtest: Pay task ticked pays the bill (asks first when set to Ask me); unticking takes it back
+# Subtest: morning card: move every overdue task to today in one go, and one Undo puts them back
+# Subtest: break 1: a parser that puts every day one day late is caught
+# Subtest: break 2: a monthly repeat that does not clamp the month end is caught
+# Subtest: break 3: showDue that ignores the start date, and a score without priority, are caught
+# Subtest: break 4: a parser that forgets the priority words is caught
+# Subtest: the real functions pass the same comparators
+# Subtest: add: one record per task, parsed words land in the fields
+# Subtest: tick: repeating makes the next one; undo takes both back; a task that waits refuses and says why
+# Subtest: un-tick removes the next occurrence only if nobody touched it
+# Subtest: move, later, snooze, bulk and delete with undo, and the bin
+# Subtest: hand over: the task moves to the household with the person as assignee; taking it back clears it
+# Subtest: steps, links, blocks, lists, templates, filters, recents
+# Subtest: views: today, upcoming, week, groups, search, stats, tags
+# Subtest: backup and import: JSON restore skips what exists; CSV import maps lists and priorities
+# Subtest: settings are kept; focus keeps minutes on the task
+# Subtest: comments and attachments on a shared task; five files at most; a refusal says why
+# Subtest: migration: the live tasks come across one record each, twice is safe, the count matches
+# Subtest: Todoist: sections skipped, indent 2 is a step, priority 1 is the top, words give the repeat, duration gives the estimate
+# Subtest: TickTick: preamble lines skipped, RRULE, status 0/1/2, zone conversion, parentId steps
+# Subtest: Things and Apple Reminders columns
+# Subtest: dates: odd ones are read or left empty, never guessed
+# Subtest: parseRepeat reads the server shape {rules:[...]} (first rule) and the old flat one
+# Subtest: todo.focusMinutes(id, min): the Clock provider adds minutes, one Undo, refuses bad input
+# Subtest: load reads open tasks and the last 90 days only; older done tasks come on demand; the streak reaches back
+# Subtest: nightly copy: once a day, off switch, restore brings tasks back
+# Subtest: a shared list can be paused in one write, with Undo
+# Subtest: whenWords and timeShort
+# Subtest: toasts never show a raw date key
+# Subtest: no toast anywhere shows a raw ISO date or a 24-hour time
+# Subtest: repeat: every rule, 4 zones, month ends, leap day, clock changes: same date as the live app
+# Subtest: months: the 31st plus a month is the last day, as live
+# Subtest: dayLabel: same words as live for 400 days around today, 4 zones
+# Subtest: waiting: openDeps, isBlocked, unlocks, wouldLoop, level, longest, owner, view: same as live
+# Subtest: showDue and score: same as live
+# Subtest: sortItems: smart, time and priority order equal live
+# Subtest: often and load: same as live
+# Subtest: ticking: the next occurrence and the un-tick equal live (repeat words, no due, month ends)
+# Subtest: new task from parsed text: same fields as live newTask (title, day, time, priority, repeat, estimate, order links)
+# Subtest: parser: same as the live parser on every phrase, 4 zones, 10 days
+# Subtest: parser: people are the household, not two fixed names: made-up names give the same answers
+# Subtest: parser: with nobody in the household, "for anusha" is just words
+# Subtest: parser: new phrases (no live answer to compare): every other / second friday
+# Subtest: parser: "in 2 hours" is wall-clock arithmetic, also across midnight and a clock change
+# Subtest: parser: chips have an icon and no emoji
+# Subtest: reorder saves a hand order, new tasks go below it, Undo restores
+# Subtest: Move to list, one task and several
+# Subtest: one time format follows the 12/24-hour setting
+# Subtest: every done task has completedOn, an open one never does
+# Subtest: no page or network access in the engine
+# Subtest: no personal names or fixed people
+# Subtest: files are short; the only long one is the ported parser
+# Subtest: sync torture, seed 1: 1,000 edits on 3 devices, no task lost, all agree
+# Subtest: sync torture, seed 7: 1,000 edits on 3 devices, no task lost, all agree
+# Subtest: sync torture, seed 42: 1,000 edits on 3 devices, no task lost, all agree
+# Subtest: migration: every old task arrives, counts match, done and repeat survive
+# Subtest: morning card: counts, wording, skip, nothing to say
+# Subtest: reminders: lead by priority, quiet hours, snooze, reconcile, hidden title
+# Subtest: adapters: every error code gives a plain message; off, timeout and retry behave
+# Subtest: capture: a spoken run-on becomes tasks; lists stay together; share, email and command
+# Subtest: exchange: CSV round trip with commas, quotes and newlines; formulas are defused; importers are recognised
+# Subtest: repeat: month ends clamp, leap day, weekday rules
+# Subtest: automations: modes, daily cap of three, bill and trip tasks, ids stay stable
+# Subtest: share: roles limit what a person can do; invite preview says what the other person sees
+# Subtest: focus: 25 minutes, pause keeps time, finished only after the time
+# Subtest: sorted by time, untimed last, done items hidden
+# Subtest: act in place with one Undo; a failed action says why and changes nothing
+# Subtest: later: 30 minutes, tomorrow; a source that cannot move says so
+# Subtest: a source that fails: the last list is kept and marked, never an empty one
+# Subtest: adds no reads: one call per source per day until something changes
+# Subtest: after 18:00 tomorrow is shown; sources can be switched off
+# Subtest: own tasks: tick in place, blocked task cannot be ticked, given-to-me shows who
+# (node:4349) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/grocery/model.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: load, tick, undo: the model and the engine agree
+# Subtest: adding a product somebody is allergic to asks first; Add anyway adds it
+# Subtest: only food is checked for allergens
+# Subtest: every size draws for every state, with long names and no throw
+# Subtest: Cook: one, two and three people; serve logs everyone once
+# Subtest: the pot with no weight says so instead of 0 g
+# Subtest: every insight card action is wired: a sheet of this feature, or the door for another app
+# Subtest: no sheet, widget size or Cook view ever shows NaN or undefined: dinner pot not weighed, lunch, weighed, empty history
+# Subtest: Cook at dinner (pot not weighed) says "—" and "not weighed", never NaN
+# Subtest: Products: add, edit and delete a product with Undo; the item is kept on the list as a plain line
+# Subtest: Trips: the search finds by week, date or item, says "No trips match that search." and "1 trip"
+# Subtest: Item: the planned number can be changed, and what is left can be moved to another week with one Undo
+# (node:4357) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/contract.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: provider side: every adapter has exactly the methods of PROVIDES, with the stated number of arguments (at most)
+# Subtest: consumer side: every cross-app call in NEEDS is a method a provider has
+# Subtest: consumer side: every call the engines and rules really make across apps is listed (recorded over a real day of use)
+# (node:4364) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/flows.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 1. a workout is logged: the Energy card counts it, Diet offers the training-day protein, accepting raises the target
+# Subtest: 2. a recipe goes into the plan: Grocery proposes the items it lacks (minus the pantry), Budget's food limit shows the cost
+# Subtest: 4. an allergen tagged on a pantry item: the Diet plan swaps it
+# Subtest: 3. a chore is due: To-Do and Schedule show it; ticking its block in Schedule ticks the chore, and the other way round
+# Subtest: 3b. a chore done in Chores ticks its Schedule block (AUT-004); taking it back unticks it
+# Subtest: 5. a grocery trip: its task appears in To-Do, finishing it closes the task and (once accepted) logs the spending in Budget with one Undo
+# Subtest: 6. running low: Grocery proposes the list line; one Restock task when that rule is switched on
+# Subtest: 7. a bill is due: a "Pay" task appears; ticking it pays the bill and logs the expense (after accepting); one Undo reverses both
+# Subtest: 8. a workout: the Training block in Schedule is ticked (AUT-001), the chain stays at three and one Undo reverses it
+# Subtest: 9. eating a meal uses the pantry stock; a staple running out raises a proposal
+# Subtest: 10. with no app open: master off and Pause stop every rule; a chain stops at three rules; what you undid is not redone
+# Subtest: 11. a close friend's birthday is a few days away: To-Do gets a gift task (AUT-013), one Undo removes it, and it is not made twice
+# (node:4372) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every kind is registered; an app is imported only when one of its kinds is first drawn, once, and its CSS is linked once
+# Subtest: a loader that fails can be tried again, and a kind its app does not register says so
+# Subtest: every app that has kinds has a loader and CSS list
+# Subtest: an app with a peek draws from its small view first; the full app loads on idle and the shell is told
+# (node:4379) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/round3.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: rule ids are unique across every pack, and the apps behind Training, Skin and Pledge rules are not made until a rule needs them
+# Subtest: a finished workout wakes the lazy Training rules: the engine is made then, and the rule runs on it
+# Subtest: Training gets sharing (the partner), the Health reader (healthInbox is a kind now) and Diet's menus
+# Subtest: circle port: Notes writes a shared list to circles/{cid}/lists/{id} through the hub's one port; a viewer is refused; the port also serves Training comments
+# Subtest: Skin: the adapter reads the routine, the engine sends a low bottle to Grocery through the Grocery adapter and takes it back, the reminders adapter goes through engines/notify
+# Subtest: Skin's routine block goes to Schedule through addBlock (a free gap when it has no time), and removeBlock takes it off
+# Subtest: Pledge: the adapter lists and ticks; a miss adds a To-Do task through the forfeit port and Undo takes it away; its ports read Schedule, Water and Training
+# Subtest: Diet: the Water card's "Add 250 ml" works through dietPorts, and the household people are named
+# Subtest: Water door wiring: the engine gets the server call, the person's place and the household members
+# Subtest: every notice goes through engines/notify: the hub's notifier submits, the memory channel receives
+# Subtest: no app calls the browser's Notification directly (the list of the ones that still do is the debt: it may only get shorter)
+# Subtest: To-Do and Notes AI names: every client name maps to the server's aiRun task or is listed as having no callable yet
+# Subtest: functions/README.md carries the six notes.* AI task schemas for the server builder
+# (node:4386) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/round4.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: peeks: one entry for every features/*/peek.js, each a function; the apps are real lazy apps
+# Subtest: Pledge ports: schedule, forfeit, goals and send are wired; Budget is honestly not available
+# Subtest: Training ports: ai, connect and (with a file store) the Skin vault photos reach createModel
+# Subtest: the Water widget never touches the browser Notification: it rings through the notifier it is given
+# Subtest: To-Do reads the first of the server's repeat rules
+# (node:4393) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/round5.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Grocery: Cook belongs to the grocery app, the loader gives the widget the router and the person, and Cook gets the bus so cook.step reaches Clock
+# Subtest: To-Do and Chores: the loaders hand over the router; every peek is in PEEKS (chores too); a peek can ask for its real app (c.ensure)
+# Subtest: Notes: kv goes to the widget (its peek has data) and Grocery stock-in reaches the Grocery engine
+# Subtest: peek privacy: every *.peek.* key of the device store and localStorage goes at sign-out and account switch; private widgets keep no body text
+# Subtest: h.uid() is the one way to ask who is signed in
+# Subtest: one AI setting: settings/ai {on}, per person, read through h.ai, replaces kv ai.on; the server still checks the entitlement
+# Subtest: storage port: put/get/remove go through storagePut/storageGet/storageDrop; Skin and Training photos use it when the shell has a server
+# Subtest: Pledge: a message to a supporter goes through notifyMember (three fixed types, no free text); to me through Notifications; a refusal is silent
+# Subtest: Chores: the household helperAutoConfirm setting is off by default and reaches settings/chores through the engine
+# Subtest: To-Do: Clock's focus minutes use the engine's own call; the tasks index (deleted, completedOn) is declared; the server honours sharePaused (README)
+# (node:4400) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/server.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every server name and every mapped target is exported by functions/index.js
+# Subtest: serverCall renames, shapes, and refuses what the server does not have
+# Subtest: parseRepeat: rules[0] is unwrapped to To-Do {freq,every,weekday} and Calendar {freq,every,days}
+# Subtest: new server names are mapped and exist in functions/index.js
+# (node:4407) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/todo-edit.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: todo adapter: get, edit (name, day, time, priority, notes), remove, each with one Undo; a task moved to a later day leaves today’s block
+# (node:4414) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/schedule/peek.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the peek draws the saved first screen for today and a quiet placeholder otherwise
+# tests 287
+# suites 0
+# pass 287
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15789.43034
+
+

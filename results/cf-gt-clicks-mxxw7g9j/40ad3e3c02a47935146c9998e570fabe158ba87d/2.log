@@ -1,0 +1,7 @@
+$ node tools/review-confirm/todo12.js
+hour24=false @390 injected=true | ["Done at 11:16 pm Send","Done at 11:16 pm 3 do"] | errs 0
+hour24=false @1440 injected=true | ["Done at 11:16 pm Send","Done at 11:16 pm Wate","Done at 11:16 pm 3 do"] | errs 0
+hour24=true @390 injected=true | ["Done at 23:16 Send th","Done at 23:16 3 done"] | errs 0
+hour24=true @1440 injected=true | ["Done at 23:17 Send th","Done at 23:17 Water t","Done at 23:17 3 done"] | errs 0
+
+
