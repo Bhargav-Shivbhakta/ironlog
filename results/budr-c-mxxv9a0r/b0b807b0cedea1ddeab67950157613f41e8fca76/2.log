@@ -1,0 +1,11 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-tmp-core1.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true
+PASS precision 390 | weekly 3 taps | Edit, delete or repeat a transaction
+PASS precision 390 | weekly 1 tap  | See what is coming up: bills, paydays, debt minimums
+PASS precision 390 | daily  0 taps | Things needing action: bills due, unsettled
+PASS precision 390 | weekly 2 taps | Pay or unpay a bill
+PASS precision 390 | weekly 2 taps | Who owes whom; settle all or one
+PASS precision 390 | weekly 1 tap  | Category budgets progress
+PASS precision 390 | weekly 1 tap  | 30-day projected balance
+budget-tmp-core1.json: 7 job runs, 7 passed, 0 failed; 7 jobs (1 daily, max 0 taps; 6 weekly, max 3 taps)
+
+
