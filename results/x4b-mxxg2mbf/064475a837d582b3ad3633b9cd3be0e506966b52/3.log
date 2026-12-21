@@ -1,0 +1,553 @@
+$ node --test engines/schedule/test/*.test.js
+TAP version 13
+# Subtest: AUT-001: a workout ticks the Training block, once, with Undo; a block you unticked is left alone
+ok 1 - AUT-001: a workout ticks the Training block, once, with Undo; a block you unticked is left alone
+  ---
+  duration_ms: 90.196617
+  type: 'test'
+  ...
+# Subtest: every rule has a mode and a default; Off does nothing; Ask leaves a proposal
+ok 2 - every rule has a mode and a default; Off does nothing; Ask leaves a proposal
+  ---
+  duration_ms: 19.946746
+  type: 'test'
+  ...
+# Subtest: AUT-002/004: a block is ticked only when EVERY linked item is done; undoing a chore removes only the rule’s tick
+ok 3 - AUT-002/004: a block is ticked only when EVERY linked item is done; undoing a chore removes only the rule’s tick
+  ---
+  duration_ms: 76.127956
+  type: 'test'
+  ...
+# Subtest: AUT-007: ticking a block ticks what is linked, one toast line, one Undo; no ping-pong
+ok 4 - AUT-007: ticking a block ticks what is linked, one toast line, one Undo; no ping-pong
+  ---
+  duration_ms: 28.485721
+  type: 'test'
+  ...
+# Subtest: AUT-006: focus minutes tick the focus block; AUT-041: wake and sleep ask once, then follow
+ok 5 - AUT-006: focus minutes tick the focus block; AUT-041: wake and sleep ask once, then follow
+  ---
+  duration_ms: 37.885599
+  type: 'test'
+  ...
+# Subtest: the port other apps call: tick, untick, move, free slots, blocks, wake and sleep
+ok 6 - the port other apps call: tick, untick, move, free slots, blocks, wake and sleep
+  ---
+  duration_ms: 10.928028
+  type: 'test'
+  ...
+# Subtest: shown sources (AUT-018..023) can be switched off
+ok 7 - shown sources (AUT-018..023) can be switched off
+  ---
+  duration_ms: 5.704759
+  type: 'test'
+  ...
+# Subtest: three devices, 1000 random edits, 10 runs: no block is lost and every device ends the same
+ok 8 - three devices, 1000 random edits, 10 runs: no block is lost and every device ends the same
+  ---
+  duration_ms: 2010.862738
+  type: 'test'
+  ...
+# Subtest: parser: 200 phrases (title, day, time) at least 98 percent
+ok 9 - parser: 200 phrases (title, day, time) at least 98 percent
+  ---
+  duration_ms: 63.751551
+  type: 'test'
+  ...
+# Subtest: parser: places, lengths, ranges and repeats
+ok 10 - parser: places, lengths, ranges and repeats
+  ---
+  duration_ms: 7.048244
+  type: 'test'
+  ...
+# Subtest: parser: travel is wanted only with a place and a time
+ok 11 - parser: travel is wanted only with a place and a time
+  ---
+  duration_ms: 0.494442
+  type: 'test'
+  ...
+# Subtest: link guess: 200 block names, at least 95 percent right
+ok 12 - link guess: 200 block names, at least 95 percent right
+  ---
+  duration_ms: 3.654485
+  type: 'test'
+  ...
+# Subtest: the person’s own link wins over a guess, and "No link" turns it off
+ok 13 - the person’s own link wins over a guess, and "No link" turns it off
+  ---
+  duration_ms: 0.319065
+  type: 'test'
+  ...
+# Subtest: routine, day view and the block you are in
+ok 14 - routine, day view and the block you are in
+  ---
+  duration_ms: 22.252046
+  type: 'test'
+  ...
+# Subtest: tick and untick one record per block and date, with Undo and a bus event
+ok 15 - tick and untick one record per block and date, with Undo and a bus event
+  ---
+  duration_ms: 29.214562
+  type: 'test'
+  ...
+# Subtest: drag: move one block on that day only, snap to 5, overlap warning, Undo
+ok 16 - drag: move one block on that day only, snap to 5, overlap warning, Undo
+  ---
+  duration_ms: 13.183656
+  type: 'test'
+  ...
+# Subtest: events: add, repeat, edit, delete and restore; bad input is refused with a plain message
+ok 17 - events: add, repeat, edit, delete and restore; bad input is refused with a plain message
+  ---
+  duration_ms: 15.719582
+  type: 'test'
+  ...
+# Subtest: free time, free slots and the next free time
+ok 18 - free time, free slots and the next free time
+  ---
+  duration_ms: 12.895858
+  type: 'test'
+  ...
+# Subtest: the day follows the routine day: before 04:30 it is still yesterday
+ok 19 - the day follows the routine day: before 04:30 it is still yesterday
+  ---
+  duration_ms: 4.254664
+  type: 'test'
+  ...
+# Subtest: focus: starts from a block through the Clock, shows the time left, pauses, resumes, ends; no Clock or a second start gives a plain message
+ok 20 - focus: starts from a block through the Clock, shows the time left, pauses, resumes, ends; no Clock or a second start gives a plain message
+  ---
+  duration_ms: 19.942569
+  type: 'test'
+  ...
+# Subtest: any day: a real day within two years; a bad or far one says why
+ok 21 - any day: a real day within two years; a bad or far one says why
+  ---
+  duration_ms: 28.873513
+  type: 'test'
+  ...
+# Subtest: category editor: add, edit, duplicate name, colour check, limit, remove, reset a built-in, pin; each has an Undo
+ok 22 - category editor: add, edit, duplicate name, colour check, limit, remove, reset a built-in, pin; each has an Undo
+  ---
+  duration_ms: 27.489703
+  type: 'test'
+  ...
+# Subtest: a link on a block: https only; scripts and spaces are refused
+ok 23 - a link on a block: https only; scripts and spaces are refused
+  ---
+  duration_ms: 0.765217
+  type: 'test'
+  ...
+# Subtest: banner: the notification engine gets the coming blocks, the banner shows the newest one, Done ticks it, Snooze brings it back, a tick elsewhere clears it
+ok 24 - banner: the notification engine gets the coming blocks, the banner shows the newest one, Done ticks it, Snooze brings it back, a tick elsewhere clears it
+  ---
+  duration_ms: 33.22058
+  type: 'test'
+  ...
+# Subtest: banner stays until it is dismissed or the block ends (no 90-minute limit)
+ok 25 - banner stays until it is dismissed or the block ends (no 90-minute limit)
+  ---
+  duration_ms: 15.099367
+  type: 'test'
+  ...
+# Subtest: categorize equals the live SchedCats on default and custom lists
+ok 26 - categorize equals the live SchedCats on default and custom lists
+  ---
+  duration_ms: 287.760034
+  type: 'test'
+  ...
+# Subtest: the built-in list of the engine is general: no person, shop or course names
+ok 27 - the built-in list of the engine is general: no person, shop or course names
+  ---
+  duration_ms: 1.959905
+  type: 'test'
+  ...
+# Subtest: chip click: isolate, toggle, and never a blank screen
+ok 28 - chip click: isolate, toggle, and never a blank screen
+  ---
+  duration_ms: 0.458956
+  type: 'test'
+  ...
+# Subtest: the live Gym link is a subset of the guessed links
+ok 29 - the live Gym link is a subset of the guessed links
+  ---
+  duration_ms: 6.799921
+  type: 'test'
+  ...
+# Subtest: clock helpers equal the live ones
+ok 30 - clock helpers equal the live ones
+  ---
+  duration_ms: 37.441309
+  type: 'test'
+  ...
+# Subtest: editor helpers sortKey, dayMinutes, durLabel, overlapWithPrev equal the live ones
+ok 31 - editor helpers sortKey, dayMinutes, durLabel, overlapWithPrev equal the live ones
+  ---
+  duration_ms: 57.788925
+  type: 'test'
+  ...
+# Subtest: week parity equals the live one on every date of five years, in three zones
+ok 32 - week parity equals the live one on every date of five years, in three zones
+  ---
+  duration_ms: 74.94532
+  type: 'test'
+  ...
+# Subtest: old saved format is migrated the same way
+ok 33 - old saved format is migrated the same way
+  ---
+  duration_ms: 2.613003
+  type: 'test'
+  ...
+# Subtest: alternating-week day: the live Saturday swap and the general variants give the same blocks
+ok 34 - alternating-week day: the live Saturday swap and the general variants give the same blocks
+  ---
+  duration_ms: 105.357992
+  type: 'test'
+  ...
+# Subtest: the block you are in, and the routine day turning over at 04:30, equal the live ones in three zones
+ok 35 - the block you are in, and the routine day turning over at 04:30, equal the live ones in three zones
+  ---
+  duration_ms: 1423.468493
+  type: 'test'
+  ...
+# Subtest: events on a date (repeats, month ends, automatic blocks) equal the live ones in three zones
+ok 36 - events on a date (repeats, month ends, automatic blocks) equal the live ones in three zones
+  ---
+  duration_ms: 462.072156
+  type: 'test'
+  ...
+# Subtest: clashes, free windows, task ranking equal the live ones in three zones
+ok 37 - clashes, free windows, task ranking equal the live ones in three zones
+  ---
+  duration_ms: 1505.091245
+  type: 'test'
+  ...
+# Subtest: mergeIntervals equals the live one on random lists
+ok 38 - mergeIntervals equals the live one on random lists
+  ---
+  duration_ms: 11.281598
+  type: 'test'
+  ...
+# Subtest: week day names and weekday numbers agree with the live ones
+ok 39 - week day names and weekday numbers agree with the live ones
+  ---
+  duration_ms: 1.768538
+  type: 'test'
+  ...
+# Subtest: A and B: the proposal is the oracle slot
+ok 40 - A and B: the proposal is the oracle slot
+  ---
+  duration_ms: 2.790353
+  type: 'test'
+  ...
+# Subtest: C: when only a movable block is in the way it slides later and nothing fixed moves
+ok 41 - C: when only a movable block is in the way it slides later and nothing fixed moves
+  ---
+  duration_ms: 1.115651
+  type: 'test'
+  ...
+# Subtest: replan D1 moved twice already
+ok 42 - replan D1 moved twice already
+  ---
+  duration_ms: 0.234327
+  type: 'test'
+  ...
+# Subtest: replan D2 moved once is still offered
+ok 43 - replan D2 moved once is still offered
+  ---
+  duration_ms: 0.160549
+  type: 'test'
+  ...
+# Subtest: replan D3 moved twice among others
+ok 44 - replan D3 moved twice among others
+  ---
+  duration_ms: 0.72932
+  type: 'test'
+  ...
+# Subtest: replan E1 an event is never moved
+ok 45 - replan E1 an event is never moved
+  ---
+  duration_ms: 0.149839
+  type: 'test'
+  ...
+# Subtest: replan E2 a block that may not move
+ok 46 - replan E2 a block that may not move
+  ---
+  duration_ms: 0.137206
+  type: 'test'
+  ...
+# Subtest: replan E3 fixed flag
+ok 47 - replan E3 fixed flag
+  ---
+  duration_ms: 0.130905
+  type: 'test'
+  ...
+# Subtest: replan E4 sleep-like fixed block
+ok 48 - replan E4 sleep-like fixed block
+  ---
+  duration_ms: 0.360372
+  type: 'test'
+  ...
+# Subtest: replan F1 a done block
+ok 49 - replan F1 a done block
+  ---
+  duration_ms: 0.381712
+  type: 'test'
+  ...
+# Subtest: replan F2 not ended yet
+ok 50 - replan F2 not ended yet
+  ---
+  duration_ms: 0.184513
+  type: 'test'
+  ...
+# Subtest: replan F3 ends exactly now
+ok 51 - replan F3 ends exactly now
+  ---
+  duration_ms: 0.156532
+  type: 'test'
+  ...
+# Subtest: replan F4 now not on the grid
+ok 52 - replan F4 now not on the grid
+  ---
+  duration_ms: 0.119383
+  type: 'test'
+  ...
+# Subtest: replan G1 22:50 and a 30-minute block goes to tomorrow
+ok 53 - replan G1 22:50 and a 30-minute block goes to tomorrow
+  ---
+  duration_ms: 0.126957
+  type: 'test'
+  ...
+# Subtest: replan G2 dayEnd cuts off today
+ok 54 - replan G2 dayEnd cuts off today
+  ---
+  duration_ms: 0.105547
+  type: 'test'
+  ...
+# Subtest: replan G3 nothing free anywhere
+ok 55 - replan G3 nothing free anywhere
+  ---
+  duration_ms: 0.76687
+  type: 'test'
+  ...
+# Subtest: replan H1 two missed blocks get two different slots
+ok 56 - replan H1 two missed blocks get two different slots
+  ---
+  duration_ms: 0.149499
+  type: 'test'
+  ...
+# Subtest: replan H2 order by start time
+ok 57 - replan H2 order by start time
+  ---
+  duration_ms: 0.115596
+  type: 'test'
+  ...
+# Subtest: replan H3 one done one missed
+ok 58 - replan H3 one done one missed
+  ---
+  duration_ms: 0.135092
+  type: 'test'
+  ...
+# Subtest: replan H4 longer block needs a longer window
+ok 59 - replan H4 longer block needs a longer window
+  ---
+  duration_ms: 0.100557
+  type: 'test'
+  ...
+# Subtest: replan H5 exactly fits
+ok 60 - replan H5 exactly fits
+  ---
+  duration_ms: 0.086231
+  type: 'test'
+  ...
+# Subtest: replan H6 one minute short
+ok 61 - replan H6 one minute short
+  ---
+  duration_ms: 0.126656
+  type: 'test'
+  ...
+# Subtest: replan I1 same time tomorrow when free
+ok 62 - replan I1 same time tomorrow when free
+  ---
+  duration_ms: 0.120044
+  type: 'test'
+  ...
+# Subtest: replan I2 tomorrow first window when the old time is taken
+ok 63 - replan I2 tomorrow first window when the old time is taken
+  ---
+  duration_ms: 0.205663
+  type: 'test'
+  ...
+# Subtest: replan I3 tomorrow starts after what is taken
+ok 64 - replan I3 tomorrow starts after what is taken
+  ---
+  duration_ms: 0.153226
+  type: 'test'
+  ...
+# Subtest: replan I4 a half-passed block is not missed
+ok 65 - replan I4 a half-passed block is not missed
+  ---
+  duration_ms: 0.142054
+  type: 'test'
+  ...
+# Subtest: replan I5 no proposals on an empty day
+ok 66 - replan I5 no proposals on an empty day
+  ---
+  duration_ms: 0.163225
+  type: 'test'
+  ...
+# Subtest: the card says it in a few words
+ok 67 - the card says it in a few words
+  ---
+  duration_ms: 0.342699
+  type: 'test'
+  ...
+# Subtest: NEVER moves without a tap: the rule on Ask me only makes a proposal, and Undo puts the block back
+ok 68 - NEVER moves without a tap: the rule on Ask me only makes a proposal, and Undo puts the block back
+  ---
+  duration_ms: 32.637923
+  type: 'test'
+  ...
+# Subtest: on Do it a missed block moves at once, once, with one Undo; on Off nothing happens
+ok 69 - on Do it a missed block moves at once, once, with one Undo; on Off nothing happens
+  ---
+  duration_ms: 12.201453
+  type: 'test'
+  ...
+# Subtest: repeat end date is inclusive: the day equal to `until` still has the event, the next day does not
+ok 70 - repeat end date is inclusive: the day equal to `until` still has the event, the next day does not
+  ---
+  duration_ms: 1.197603
+  type: 'test'
+  ...
+# Subtest: repeat end date is inclusive through the engine: an event "until" a day shows on that day
+ok 71 - repeat end date is inclusive through the engine: an event "until" a day shows on that day
+  ---
+  duration_ms: 23.6379
+  type: 'test'
+  ...
+# Subtest: blocksRange (Insights, one read) gives the same blocks and ticks as reading each day
+ok 72 - blocksRange (Insights, one read) gives the same blocks and ticks as reading each day
+  ---
+  duration_ms: 34.86143
+  type: 'test'
+  ...
+# Subtest: SCH-066: a routine block whose end equals its start is flagged by validateWeek; an overnight block is fine
+ok 73 - SCH-066: a routine block whose end equals its start is flagged by validateWeek; an overnight block is fine
+  ---
+  duration_ms: 0.604487
+  type: 'test'
+  ...
+# Subtest: blocks that only touch are not an overlap (a break turning `<` into `<=` in timeline.overlapping fails here)
+ok 74 - blocks that only touch are not an overlap (a break turning `<` into `<=` in timeline.overlapping fails here)
+  ---
+  duration_ms: 0.43473
+  type: 'test'
+  ...
+# Subtest: a missed meal is never offered as a move by the replan, through the real categories (AUT-050)
+ok 75 - a missed meal is never offered as a move by the replan, through the real categories (AUT-050)
+  ---
+  duration_ms: 12.889967
+  type: 'test'
+  ...
+# Subtest: SCH-063: a category chosen on a routine block is saved and used instead of the words
+ok 76 - SCH-063: a category chosen on a routine block is saved and used instead of the words
+  ---
+  duration_ms: 2.258942
+  type: 'test'
+  ...
+# Subtest: travel: the service can be seen as on while the person's own switch is off (so the switch can be turned back on)
+ok 77 - travel: the service can be seen as on while the person's own switch is off (so the switch can be turned back on)
+  ---
+  duration_ms: 0.49345
+  type: 'test'
+  ...
+# Subtest: travel: a good answer is used and cached
+ok 78 - travel: a good answer is used and cached
+  ---
+  duration_ms: 22.132413
+  type: 'test'
+  ...
+# Subtest: travel: every server error code has a plain message and a fallback
+ok 79 - travel: every server error code has a plain message and a fallback
+  ---
+  duration_ms: 3.578413
+  type: 'test'
+  ...
+# Subtest: travel: off until the key exists, off by the person, cap per day, bad points
+ok 80 - travel: off until the key exists, off by the person, cap per day, bad points
+  ---
+  duration_ms: 1.638606
+  type: 'test'
+  ...
+# Subtest: travel: places, the estimate, and the travel block
+ok 81 - travel: places, the estimate, and the travel block
+  ---
+  duration_ms: 0.681581
+  type: 'test'
+  ...
+# Subtest: find a time for both: three slots, both free, reasons
+ok 82 - find a time for both: three slots, both free, reasons
+  ---
+  duration_ms: 7.034989
+  type: 'test'
+  ...
+# Subtest: busy only: no titles, merged, private items hidden, higher level wins, pause
+ok 83 - busy only: no titles, merged, private items hidden, higher level wins, pause
+  ---
+  duration_ms: 1.216348
+  type: 'test'
+  ...
+# Subtest: morning, evening and weekly cards say it in plain words
+ok 84 - morning, evening and weekly cards say it in plain words
+  ---
+  duration_ms: 1.844249
+  type: 'test'
+  ...
+# Subtest: drag maths: snap to 5, clamp, resize, overlap warning, nearest free, chips, hold to lift
+ok 85 - drag maths: snap to 5, clamp, resize, overlap warning, nearest free, chips, hold to lift
+  ---
+  duration_ms: 2.425273
+  type: 'test'
+  ...
+# Subtest: reminders, countdown, timed steps and plan my week
+ok 86 - reminders, countdown, timed steps and plan my week
+  ---
+  duration_ms: 2.209901
+  type: 'test'
+  ...
+# Subtest: ics and the backup file
+ok 87 - ics and the backup file
+  ---
+  duration_ms: 1.600415
+  type: 'test'
+  ...
+# Subtest: DST and time zones: spring and autumn in two zones, and a flight across zones
+ok 88 - DST and time zones: spring and autumn in two zones, and a flight across zones
+  ---
+  duration_ms: 3.562393
+  type: 'test'
+  ...
+# Subtest: routines: starters are valid and general, suggestions need 3 of 4 weeks, copy, day shape
+ok 89 - routines: starters are valid and general, suggestions need 3 of 4 weeks, copy, day shape
+  ---
+  duration_ms: 3.17945
+  type: 'test'
+  ...
+# Subtest: blocks: validation, normalising, ids, legacy ticks
+ok 90 - blocks: validation, normalising, ids, legacy ticks
+  ---
+  duration_ms: 0.824407
+  type: 'test'
+  ...
+1..90
+# tests 90
+# suites 0
+# pass 90
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4169.5834
+
+
