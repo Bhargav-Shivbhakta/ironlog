@@ -27,7 +27,9 @@ Object.assign(SHEETS, X.SHEETS); Object.assign(DETENT, X.DETENT);
 const parseRef = (a) => ({ date: a.slice(0, 10), id: a.slice(11) });
 
 export function installSchedule({ model: m, registry, today, look, deps = {} }) {
-  let handle = null, name = null, D = {}, loading = null, menu = null, drag = null;
+  let handle = null, name = null, D = {}, loading = null, menu = null, drag = null, draftReturn = null;
+  const editFields = (e) => JSON.stringify([e.activity.trim(), e.start, e.end, e.link || '', (e.url || '').trim(), e.category || '']);
+  const editDirty = () => !!(D.edit && D.edit0 != null && editFields(D.edit) !== D.edit0);
   const S = m.engine, kv = m.kv;
   if (typeof document !== 'undefined' && !document.querySelector('link[data-schedule-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./schedule.css', import.meta.url).href; l.dataset.scheduleCss = '1'; document.head.append(l); }
   const ensure = () => (m.b ? Promise.resolve() : (loading = loading || m.load()));
@@ -88,7 +90,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     if (n === 'replan') D = { aiNote: '' };
     if (n === 'review') { const c = b.cards.find((x) => x.kind === arg); D = { kind: arg, card: arg === 'weekly' ? await S.weekly(b.today) : c }; }
     if (n === 'both') { const prev = D.f && name === 'both' ? D.f : null; D = { f: prev || { minutes: 60, prefer: '', days: 14, title: '' }, res: null }; }
-    if (n === 'routine') { const week = await S.week(); D = { week, day: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][(weekday(b.today) + 6) % 7], alt: 0, edit: null, err: '' }; }
+    if (n === 'routine') { const week = await S.week(), cc = await S.categories(); D = { week, cats: cc.cats, pins: cc.pins, day: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][(weekday(b.today) + 6) % 7], alt: 0, edit: null, err: '' }; }
     if (n === 'copyday') D = { day: D.day, to: new Set() };
     if (n === 'suggest') { const l = await S.suggestRoutine(); D = { list: l, pick: new Set(l.map((_, i) => i)) }; }
     if (n === 'paste') D = { text: '', res: null };
@@ -98,7 +100,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     if (n === 'settings') { const a = await travelAvail(); D = { avail: a, plName: '', msg: '' }; }
   }
   const WHY = { 'no-server': 'The map service is not connected yet.', 'no-key': 'The map service is not switched on yet.', 'off-by-you': '' };
-  async function travelAvail() { try { const a = await S.travel.available(); return { travel: !!a.on, why: WHY[a.why] != null ? WHY[a.why] : 'Not set up yet.' }; } catch { return { travel: false, why: 'Not set up yet.' }; } }
+  async function travelAvail() { try { const a = await S.travel.available(), svc = a.on || (a.why === 'off-by-you' && await S.travel.serviceOn()); return { travel: !!svc, why: WHY[a.why] != null ? WHY[a.why] : 'Not set up yet.' }; } catch { return { travel: false, why: 'Not set up yet.' }; } }
   async function autoData() { const a = S.automations; return { rules: a.rules, modes: await a.modes(), proposals: await a.proposals(), runs: await a.runs(), shows: await a.shows() }; }
   async function shareView() { if (D.who) D.pv = await S.sharePreview((m.b.settings.share || {})[D.who] || 'none', (D.people.find((p) => p.id === D.who) || {}).name || 'They'); }
   const setHead = (h3, c) => { h3.innerHTML = esc(c.t) + (c.sub ? `<span class="sub">${c.sub}</span>` : ''); };
@@ -109,7 +111,12 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
       if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
       handle.body.scrollTop = 0; handle.el.dataset.sheetName = n; handle.el.dataset.detent = DETENT[n] || 'medium'; handle.el.setAttribute('aria-label', c.label || ''); return;
     }
-    handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n] || 'medium', onClose: () => { if (me === handle) { handle = null; name = null; } } });
+    handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n] || 'medium', dirty: () => name === 'routine' && editDirty(), onClose: () => { if (me && me._off) me._off(); if (me === handle) { handle = null; name = null; } } });
+    // SCH-067: unsaved edits in the block editor ask "Discard changes? Keep editing / Discard" inside the sheet, on ×, scrim and Escape (the sheet's own plain dialog stays as the fallback for drag-down)
+    const ask = (e) => { if (name !== 'routine' || !editDirty() || (e.type === 'keydown' && (e.key !== 'Escape' || document.querySelector('dialog[open]')))) return; e.preventDefault(); e.stopImmediatePropagation(); D.confirm = D.confirm ? null : { all: true }; redrawSheet(); };
+    const onClick = (e) => { if (e.target.closest && (e.target.closest('[data-act="sheet.close"]') || (e.target.classList && e.target.classList.contains('scrim')))) ask(e); };
+    handle.el.addEventListener('click', onClick, true); document.addEventListener('click', onClick, true); document.addEventListener('keydown', ask, true); handle._off = () => { document.removeEventListener('click', onClick, true); document.removeEventListener('keydown', ask, true); };
+    const closeNow = handle.close; handle.close = async (force = false) => { if (!force && name === 'routine' && editDirty()) { D.confirm = D.confirm ? null : { all: true }; await redrawSheet(); return false; } document.removeEventListener('click', onClick, true); document.removeEventListener('keydown', ask, true); return closeNow(force); };
     const me = handle; handle.el.dataset.app = 'schedule'; handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c);
     if (n === 'search' || n === 'add') setTimeout(() => { const q = handle && handle.el.querySelector(n === 'add' ? '#add-say' : '#srch-q'); if (q) q.focus({ preventScroll: true }); }, 60);
   }
@@ -257,12 +264,16 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     // routine
     'rt.open': () => show('routine'),
     'rt.day': async (v) => { D.day = v; D.alt = 0; D.edit = null; await redrawSheet(); },
-    'rt.new': async () => { D.edit = { id: '', activity: '', start: '09:00', end: '10:00', link: '', url: '' }; D.err = ''; await redrawSheet(); },
-    'rt.edit': async (id) => { const dd = D.week[D.day], list = D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks, b = list.find((x) => x.id === id); if (b) { D.edit = { id, activity: b.activity, start: b.start, end: b.end, link: (b.link && b.link.app !== 'url' && b.link.app) || '', url: (b.link && b.link.url) || '' }; D.err = ''; await redrawSheet(); } },
-    'rt.link': async (v) => { D.edit.link = v; await redrawSheet(); }, 'rt.cancel': async () => { D.edit = null; await redrawSheet(); },
+    'rt.new': async () => { D.edit = { id: '', activity: '', start: '09:00', end: '10:00', link: '', url: '', category: '' }; D.edit0 = editFields(D.edit); D.confirm = null; D.err = ''; await redrawSheet(); },
+    'rt.edit': async (id) => { const dd = D.week[D.day], list = D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks, b = list.find((x) => x.id === id); if (b) { D.edit = { id, activity: b.activity, start: b.start, end: b.end, link: (b.link && b.link.app !== 'url' && b.link.app) || '', url: (b.link && b.link.url) || '', category: b.category || '' }; D.edit0 = editFields(D.edit); D.confirm = null; D.err = ''; await redrawSheet(); } },
+    'rt.cat': async (v) => { D.edit.category = v; await redrawSheet(); },
+    'rt.cats': async () => { draftReturn = D; await show('catedit'); D.ret = true; await redrawSheet(); },      // the draft stays; "Back to the block" returns to it
+    'rt.keep': async () => { D.confirm = null; await redrawSheet(); },
+    'rt.discard': async () => { const all = D.confirm && D.confirm.all; D.confirm = null; D.edit = null; D.edit0 = null; if (all) return closeSheet(); await redrawSheet(); },
+    'rt.link': async (v) => { D.edit.link = v; await redrawSheet(); }, 'rt.cancel': async () => { if (editDirty()) { D.confirm = { all: false }; return redrawSheet(); } D.edit = null; await redrawSheet(); },
     'rt.save': async () => { const e = D.edit, ok = /^\d{1,2}:\d{2}$/; if (!e.activity.trim() || !ok.test(e.start) || !ok.test(e.end)) { D.err = 'Type a name and times like 09:00.'; return redrawSheet(); }
       const u = urlOk(e.url); if (u.error) { D.err = u.message; return redrawSheet(); }
-      const dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).slice(), nb = { ...(list.find((x) => x.id === e.id) || {}), start: e.start.padStart(5, '0'), end: e.end.padStart(5, '0'), activity: e.activity.trim(), link: e.url && e.url.trim() ? { app: 'url', url: u.url, label: 'Link' } : e.link ? { app: e.link } : null }; if (!e.id) delete nb.id;
+      const dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).slice(), nb = { ...(list.find((x) => x.id === e.id) || {}), start: e.start.padStart(5, '0'), end: e.end.padStart(5, '0'), activity: e.activity.trim(), link: e.url && e.url.trim() ? { app: 'url', url: u.url, label: 'Link' } : e.link ? { app: e.link } : null }; if (e.category) nb.category = e.category; else delete nb.category; if (!e.id) delete nb.id;
       const next = e.id ? list.map((x) => (x.id === e.id ? nb : x)) : list.concat(nb); const bad = validateWeek({ [D.day]: next }, [D.day]); if (bad) { D.err = bad.message; return redrawSheet(); }
       return saveRoutine(next, e.id ? e.activity.trim() + ' saved' : e.activity.trim() + ' added'); },
     'rt.del': async () => { const e = D.edit, dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).filter((x) => x.id !== e.id); return saveRoutine(list, e.activity + ' removed'); },
@@ -301,9 +312,10 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     open: () => { closeMenu(); if (deps.open) return deps.open('schedule'); say({ msg: 'Schedule opens here', noUndo: true }); },
     menu: (a, el) => { const [k, arg] = a.split('~'); openMenu(k, arg, el); }, 'menu.close': () => closeMenu(), 'sheet.close': () => closeSheet(),
   };
-  Object.assign(act, X.acts({ m, S, deps, say, show, refresh, redraw: () => redrawSheet(), D: () => D, setD: (x) => { D = x; }, parseRef, run, close: () => closeSheet() }));
+  const returnDraft = async () => { if (!draftReturn) return false; const saved = draftReturn; draftReturn = null; await show('routine'); D = saved; D.ret = false; D.cats = (await S.categories()).cats; await redrawSheet(); return true; };
+  Object.assign(act, X.acts({ m, S, deps, say, show, refresh, returnDraft, redraw: () => redrawSheet(), D: () => D, setD: (x) => { D = x; }, parseRef, run, close: () => closeSheet() }));
   async function saveRoutine(list, msg) { const dd = D.week[D.day], prev = JSON.parse(JSON.stringify(dd)); let variants = dd.variants, blocks = dd.blocks; if (D.alt && variants) { const alts = variants.alts.map((x, i) => (i === D.alt - 1 ? list : x)); variants = { ...variants, alts }; } else blocks = list;
-    await S.saveDay(D.day, blocks, variants); D.week = await S.week(); D.edit = null; await refresh(); say({ msg, undo: async () => { await S.saveDay(D.day, prev.blocks, prev.variants); D.week = await S.week(); } }); }
+    await S.saveDay(D.day, blocks, variants); D.week = await S.week(); D.edit = null; D.edit0 = null; await refresh(); say({ msg, undo: async () => { await S.saveDay(D.day, prev.blocks, prev.variants); D.week = await S.week(); } }); }
   function download(file, type, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = file; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 
   // each tick of the timeline selects a block (a tap that was not a drag)

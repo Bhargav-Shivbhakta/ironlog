@@ -32,3 +32,34 @@ test('SCH-066: a routine block whose end equals its start is flagged by validate
   assert.ok(bad && /different end time/.test(bad.message) && bad.index === 0);
   assert.equal(validateWeek({ Monday: [{ activity: 'Sleep', start: '22:00', end: '06:00' }] }, ['Monday']), null);
 });
+
+test('blocks that only touch are not an overlap (a break turning `<` into `<=` in timeline.overlapping fails here)', async () => {
+  const TL = await import('../timeline.js'), items = [{ id: 'a', start: 480, end: 540, title: 'Work' }, { id: 'b', start: 600, end: 660, title: 'Gym' }];
+  assert.deepEqual(TL.overlapping({ start: 540, end: 600 }, items, 'x'), [], 'fits exactly between two blocks');
+  assert.deepEqual(TL.overlapping({ start: 540, end: 601 }, items, 'x'), ['Gym'], 'one minute into the next block is an overlap');
+  assert.deepEqual(TL.overlapping({ start: 479, end: 540 }, items, 'x'), ['Work']);
+});
+test('a missed meal is never offered as a move by the replan, through the real categories (AUT-050)', async () => {
+  const S = setup({ today: '2026-12-14', hhmm: '20:30' }); await S.useRoutine();
+  const day = await S.day('2026-12-14'), meal = day.blocks.find((b) => b.cat === 'meal' && b.state === 'missed');
+  assert.ok(meal, 'the routine has a missed meal at 20:30'); assert.equal(meal.movable, false, 'meals are not movable');
+  const r = await S.replan('2026-12-14');
+  assert.ok(!r.moves.some((x) => x.id === meal.id), 'no move for ' + meal.title);
+  for (const x of r.moves) assert.notEqual((day.blocks.find((b) => b.id === x.id) || {}).cat, 'meal');
+});
+
+test('SCH-063: a category chosen on a routine block is saved and used instead of the words', async () => {
+  const S = setup({ today: '2026-12-14', hhmm: '09:00' }); await S.saveDay('Monday', [{ start: '08:00', end: '09:00', activity: 'Tidy up' }, { start: '09:00', end: '10:00', activity: 'Tidy up', category: 'training' }]);
+  const d = await S.day('2026-12-14'), [a, b] = d.blocks;
+  assert.notEqual(a.cat, 'training'); assert.equal(b.cat, 'training'); assert.equal((await S.week()).Monday.blocks[1].category, 'training');
+});
+
+test('travel: the service can be seen as on while the person\'s own switch is off (so the switch can be turned back on)', async () => {
+  const { createTravel } = await import('../travel.js');
+  const kv = { get: async () => null, set: async () => {} };
+  const t = createTravel({ call: async () => null, flags: async () => ({ adapters: { mapbox: { enabled: true } } }), kv, enabled: () => false });
+  assert.equal((await t.available()).on, false);
+  assert.equal(await t.serviceOn(), true);
+  const none = createTravel({ call: async () => null, flags: async () => ({ adapters: { mapbox: { enabled: false } } }), kv });
+  assert.equal(await none.serviceOn(), false);
+});

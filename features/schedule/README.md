@@ -82,3 +82,41 @@ Data: allow `moveTo,moveStart,moveEnd,moves,skipped` on `blockDone`; `busySlots`
 - H: the review card puts the question first ("Looks right? Deep work ...") and allows two lines; the missed-blocks card also allows two lines (no more 10 px cut with long names).
 - SCH-069: "Edit categories" is now also in the routine block editor and "Categories" in This week (jobs 42, 43).
 - Setup jobs marked `once` are real one-time setup (build a routine, pick a template, link a block, add a category, categories from the block editor) or a refusal check (job 37); every other job is at most 3 taps.
+
+## Fourth verifier round (2026-12-21, docs/reviews/schedule-verify4-2026-12-21.md)
+- SCH-067: the block editor asks "Discard changes? Keep editing / Discard" on Escape, ×, scrim, grabber and Cancel when the form has edits (no prompt when nothing changed). "Edit categories" keeps the draft; the categories sheet then shows "Back to the block". Jobs 44, 45.
+- SCH-063: a Category chip row (Automatic + each category) on every block, saved as `category` and used by the engine instead of guessing from the name. Job 46, engine test 7.
+- New tests in `round6.test.js`: touching blocks (one ends when the next starts) are not an overlap (bites on `<` → `<=`); a missed meal is never moved by replan through the real categories (bites on `CAN_MOVE.meal=true`); category saved and used.
+- The overlap warning names the block it clashes with. Routine list rows are sorted and show duration, "· into next day", "Overlaps previous", "Ends when it starts", category and link; the day header shows blocks · planned · unplanned.
+- `?travel=1` in the dev page now stubs the map call, so the sweep's travel pass really shows the Travel switch in Settings and fails if it is missing.
+- Correction: the long missed-blocks card is NOT free of the 10 px warning. The title is clamped to 2 lines on purpose (ellipsis), so `ui-check` still reports a "clipped … 336>326" ellipsis warning on `&long=1`; `clip-check.js` (no text under a button, none past the edge, time never cut) passes. Earlier "fixed" wording was wrong.
+
+### Control-by-control: original `apps/schedule.html` vs the widget
+Routine editor
+| Original control | Now |
+|---|---|
+| Day tabs | Day chips in Routine (switching day with unsaved edits is not guarded: edits are per block, saved on Save block) |
+| Day bar: blocks, planned, unplanned | Day header line |
+| Copy to… days | Routine → Copy day to other days (Copy to chips) |
+| + Add block | Add a block |
+| Start / End time | Time fields in block editor |
+| Meta flags (duration, into next day, Overlaps previous, Ends when it starts) | Row meta + warning naming the block |
+| Activity | Name field |
+| Auto category badge | Category chips (Automatic default) |
+| Link button, app, custom URL | Links to chips + URL field |
+| ✕ delete | Delete (with undo) |
+| Save routine / Cancel / Unsaved changes | Save block / Cancel / Discard changes? prompt |
+| Escape / overlay asks | Same prompt |
+Week view
+| Original control | Now |
+|---|---|
+| Per-day events, blocks, ticks | This week list, tick on blocks |
+| Category filter chips | Categories → Show all / per category |
+| + Add to {day} | Add (day picker) |
+| List / Grid toggle | List / Grid in This week |
+| Click event to edit; click block to tick | Same |
+| Auto blocks toggles (workout, grocery) | In Automations (P-1 / AUT-019, 020) |
+| Untimed tasks and chores per day | Owned by To-Do and Chores (P-1) |
+| Grid: drag empty space to add an event (SCH-104) | NOT done: open item, tap + instead |
+- Found by the sweep: once the person turned Travel off, the Travel switch vanished (it was hidden when the person's own switch was off), so it could never be turned back on. `travel.serviceOn()` now tells whether the map service itself is on; the switch shows whenever it is. Engine test added.
+- The discard prompt is caught on ×, scrim and Escape (capture listeners) and shows inside the sheet; drag-down falls back to the plain "Discard changes?" dialog.

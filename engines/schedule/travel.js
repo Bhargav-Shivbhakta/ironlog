@@ -74,7 +74,9 @@ export function createTravel({ call = null, flags = async () => null, kv, now = 
     if (geocode && String(text || '').trim()) { try { const g = await geocode(text); if (okPoint(g)) return { place: { name: text, lat: g.lat, lng: g.lng }, saved: false }; } catch { /* below */ } }
     return { needs: 'place', note: explain('none').message };
   }
-  return { available, route, resolve, estimate };
+  // is the map service itself switched on (ignores the person's own toggle, so the switch can be shown while it is off)
+  async function serviceOn() { if (!call) return false; const f = await flags().catch(() => null); return !!(f && f.adapters && f.adapters.mapbox && f.adapters.mapbox.enabled); }
+  return { available, serviceOn, route, resolve, estimate };
 }
 // the block before an event: leave `minutes` + buffer before it starts. Nothing is made without a start time.
 export function travelBlock(event, minutes, { buffer = BUFFER } = {}) {

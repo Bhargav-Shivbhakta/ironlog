@@ -31,7 +31,7 @@ export function catedit(m, D) {
       + `<div class="fld"><label for="ce-w">Words that put a block here</label><input class="input" id="ce-w" data-in="ce.words" value="${esc(e.words)}" placeholder="gym, run, swim" autocomplete="off" aria-describedby="ce-h"><small id="ce-h" class="hint">Separate with commas. Start a word with = to match a whole name.</small></div>` + (D.err ? `<p class="note err" role="alert">${ic('circle-alert', 'icon--s')}${esc(D.err)}</p>` : ''),
     f: btn('ce.back', 'Cancel', 'btn--secondary') + (e.key ? btn('ce.del', e.builtin ? 'Reset' : 'Delete', 'btn--del', e.builtin ? 'rotate-ccw' : 'trash-2') : '') + btn('ce.save', 'Save', 'btn--primary', 'check'), label: 'Category editor' };
   const list = (D.cats || []).map((c) => `<li><span class="lead-dot" style="--c:${c.color}"></span><span class="t"><span>${esc(c.label)}</span><small>${c.builtin ? 'Built in' : 'Yours'} · ${c.words.length} ${c.words.length === 1 ? 'word' : 'words'}</small></span><button type="button" class="lnk" data-act="s.ce.edit|${esc(c.key)}" aria-label="Edit ${esc(c.label)}">Edit</button></li>`).join('');
-  return { t: 'Edit categories', sub: 'Names, colours and words', b: `<ul class="shl" role="list">${list}</ul>`, f: btn('ce.new', 'New category', 'btn--primary', 'plus'), label: 'Edit categories' };
+  return { t: 'Edit categories', sub: 'Names, colours and words', b: `<ul class="shl" role="list">${list}</ul>`, f: (D.ret ? btn('ce.ret', 'Back to the block', 'btn--secondary', 'arrow-left') : '') + btn('ce.new', 'New category', 'btn--primary', 'plus'), label: 'Edit categories' };
 }
 export const SHEETS = { goto, catedit };
 export const DETENT = { goto: 'large', catedit: 'large' };
@@ -58,7 +58,8 @@ export function acts(c) {
     't.focus': async (id) => { const q = Object.values(m.b.linked).flatMap((L) => L.tasks || []).find((x) => String(x.id) === String(id)); if (!q) return; await start({ taskId: q.id, label: q.title, minutes: q.est || q.estimate || 25 }); },
     'gt.open': (a) => c.show('goto', a), 'gt.set': async (v) => { c.setD(await gotoLoad(m, S, v, c.D().date)); await c.redraw(); },
     'gt.step': async (n) => { const D = c.D(); c.setD(await gotoLoad(m, S, addDays(D.date, +n), D.date)); await c.redraw(); },
-    'ce.open': () => c.show('catedit'), 'ce.back': async () => { const D = c.D(); if (D.edit) { D.edit = null; D.err = ''; await c.redraw(); } else c.show('cats'); },
+    'ce.open': () => c.show('catedit'), 'ce.ret': async () => { if (!(c.returnDraft && await c.returnDraft())) c.show('cats'); },
+    'ce.back': async () => { const D = c.D(); if (D.edit) { D.edit = null; D.err = ''; await c.redraw(); } else c.show('cats'); },
     'ce.new': async () => { const D = c.D(); D.edit = { key: '', builtin: false, label: '', color: PALETTE[0][1], words: '' }; D.err = ''; await c.redraw(); },
     'ce.edit': async (k) => { const D = c.D(), x = D.cats.find((q) => q.key === k); if (x) { D.edit = { key: k, builtin: x.builtin, label: x.label, color: x.color, words: x.words.join(', ') }; D.err = ''; await c.redraw(); } },
     'ce.color': async (v) => { const D = c.D(); D.edit.color = v; await c.redraw(); },

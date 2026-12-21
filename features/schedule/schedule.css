@@ -262,3 +262,4 @@
 .widget--L[data-app="schedule"] .widget-body>.sumline{margin-top:4px}
 /* a card's text may take two lines before it is trimmed (the question and the blocks, or a long block name) */
 [data-app="schedule"] .scard--one:not(.banner) .t b,[data-app="schedule"] .scard-t b{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere;line-height:1.3}
+.sheet[data-app="schedule"] .sheet-foot .foot-msg{flex:1 1 100%;font-weight:600;color:var(--color-ink)}
