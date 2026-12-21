@@ -38,5 +38,21 @@ const probe = (size, empty) => {
     console.log(`${res.length || js ? 'FAIL' : 'PASS'}  ${size}${q}${after ? ' after ' + after : ''} ${w}px ${res.slice(0, 6).join(' | ')}${js ? ' JS errors: ' + r.errs.slice(0, 2) : ''}`);
     await r.b.close();
   }
+  // sheet footers: every button shows all its words and none covers another (discard prompt, block editor, categories with a draft, task editor), normal and Larger text
+  const M = '.widget[data-type="schedule"] [data-act="s.menu|more"]', S_ = (a) => `.sheet [data-act="${a}"]`;
+  const newBlock = [M, '.cm-menu [data-act="s.rt.open"]', S_('s.rt.new'), ['#rt-n', 'Read a book']];
+  const STATES = [['block editor footer', newBlock], ['discard prompt', [...newBlock, S_('sheet.close')]], ['categories with a draft', [...newBlock, S_('s.rt.cats')]], ['task editor footer', ['.widget[data-type="schedule"] .sumline', '.sheet [data-act^="s.tk.open|"]']]];
+  for (const w of widths) for (const big of ['', '&text=large']) for (const [label, steps] of STATES) {
+    const r = await srv({ page: 'features/schedule/dev.html?widgets=schedule:L' + big, viewport: { width: w, height: 900 }, wait: 1400 }), out = [];
+    try { for (const s of steps) { if (Array.isArray(s)) await r.p.fill(s[0], s[1]); else await r.p.locator(s).first().click({ timeout: 4000 }); await r.p.waitForTimeout(500); }
+      out.push(...await r.p.evaluate(() => { const b = [...document.querySelectorAll('.sheet .sheet-foot button')], o = b.filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => 'cut: ' + x.textContent.trim()), q = b.map((x) => x.getBoundingClientRect()), f = document.querySelector('.sheet .sheet-foot');
+        for (let i = 0; i < q.length; i++) for (let k = i + 1; k < q.length; k++) if (q[i].left < q[k].right - 1 && q[k].left < q[i].right - 1 && q[i].top < q[k].bottom - 1 && q[k].top < q[i].bottom - 1) o.push('overlap: ' + b[i].textContent.trim() + ' / ' + b[k].textContent.trim());
+        if (!f || !b.length) o.push('no footer'); else { const fr = f.getBoundingClientRect(); if (q.some((x) => x.right > fr.right + 1 || x.left < fr.left - 1 || x.bottom > innerHeight + 1)) o.push('a button is outside the footer or the screen'); } return o; }));
+    } catch (e) { out.push(e.message.split('\n')[0].slice(0, 120)); }
+    if ((r.errs || []).length) out.push('JS errors: ' + r.errs.slice(0, 2));
+    if (out.length) bad++;
+    console.log(`${out.length ? 'FAIL' : 'PASS'}  ${label}${big ? ' larger text' : ''} ${w}px ${out.slice(0, 5).join(' | ')}`);
+    await r.b.close();
+  }
   process.exit(bad ? 1 : 0);
 })();

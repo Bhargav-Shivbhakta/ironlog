@@ -21,8 +21,8 @@ import * as X from './extras.js';
 import { urlOk } from '../../engines/schedule/extras.js';
 import { PEEK_KEY } from './peek.js';
 
-const SHEETS = { block: A.block, event: A.event, day: A.day, week: A.week, free: A.free, search: A.search, cats: A.cats, add: A.add, timeline: B.timeline, replan: B.replan, review: B.review, both: B.both, routine: B.routine, starters: B.starters, copyday: B.copyday, suggest: B.suggest, paste: B.paste, automations: B.automations, sharing: B.sharing, insights: B.insights, settings: B.settings };
-const DETENT = { block: 'medium', event: 'large', day: 'large', week: 'large', free: 'medium', search: 'large', cats: 'medium', add: 'large', timeline: 'large', replan: 'medium', review: 'medium', both: 'large', routine: 'large', starters: 'large', copyday: 'medium', suggest: 'large', paste: 'large', automations: 'large', sharing: 'large', insights: 'large', settings: 'large' };
+const SHEETS = { block: A.block, event: A.event, day: A.day, task: A.task, week: A.week, free: A.free, search: A.search, cats: A.cats, add: A.add, timeline: B.timeline, replan: B.replan, review: B.review, both: B.both, routine: B.routine, starters: B.starters, copyday: B.copyday, suggest: B.suggest, paste: B.paste, automations: B.automations, sharing: B.sharing, insights: B.insights, settings: B.settings };
+const DETENT = { block: 'medium', event: 'large', day: 'large', task: 'large', week: 'large', free: 'medium', search: 'large', cats: 'medium', add: 'large', timeline: 'large', replan: 'medium', review: 'medium', both: 'large', routine: 'large', starters: 'large', copyday: 'medium', suggest: 'large', paste: 'large', automations: 'large', sharing: 'large', insights: 'large', settings: 'large' };
 Object.assign(SHEETS, X.SHEETS); Object.assign(DETENT, X.DETENT);
 const parseRef = (a) => ({ date: a.slice(0, 10), id: a.slice(11) });
 
@@ -30,6 +30,9 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
   let handle = null, name = null, D = {}, loading = null, menu = null, drag = null, draftReturn = null;
   const editFields = (e) => JSON.stringify([e.activity.trim(), e.start, e.end, e.link || '', (e.url || '').trim(), e.category || '']);
   const editDirty = () => !!(D.edit && D.edit0 != null && editFields(D.edit) !== D.edit0);
+  // unsaved block edits, in the editor itself or parked while the person is in the categories sheets ("Edit categories")
+  const pending = () => (name === 'routine' ? editDirty() : !!(draftReturn && draftReturn.edit && draftReturn.edit0 != null && editFields(draftReturn.edit) !== draftReturn.edit0));
+  async function askDiscard() { if (name !== 'routine') { await returnDraft(); D.confirm = { all: true }; } else D.confirm = D.confirm ? null : { all: true }; await redrawSheet(); }
   const S = m.engine, kv = m.kv;
   if (typeof document !== 'undefined' && !document.querySelector('link[data-schedule-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./schedule.css', import.meta.url).href; l.dataset.scheduleCss = '1'; document.head.append(l); }
   const ensure = () => (m.b ? Promise.resolve() : (loading = loading || m.load()));
@@ -80,12 +83,13 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     if (n === 'block') { const r = parseRef(arg); D = { id: r.id, date: r.date }; }
     if (n === 'event') { const r = parseRef(arg), x = m.find(r.id, r.date), raw = (x && x.raw) || {}; D = { id: r.id, date: r.date, dirty: false, d: x ? { title: x.title, date: raw.recurring ? raw.startDate || x.date : raw.date || x.date, start: x.startHM, end: x.endHM, repeat: x.repeat || 'once', location: x.where || '', notes: x.notes || '', url: (x.link && x.link.url) || raw.url || '' } : {}, travel: raw.travel && raw.travel.minutes ? raw.travel.minutes + ' min of travel is blocked before it.' : '' }; }
     if (n === 'week') D = { mode: D.mode || 'list' };
+    if (n === 'task') { const t = m.apps.tasks && m.apps.tasks.get ? await m.apps.tasks.get(arg) : null; D = t ? { id: arg, f: { title: t.title, due: t.due || b.today, dueTime: t.dueTime || '', est: t.est || 0, priority: t.priority || 0, notes: t.notes || '' }, err: '' } : { id: arg, f: null }; }
     if (n === 'free') { const sl = await S.freeSlots(b.today, { minutes: 20, from: b.now }), tasks = m.apps.tasks && m.apps.tasks.unplaced ? rankTasks(((await m.apps.tasks.unplaced()) || []).map((t) => ({ ...t, estimate: t.minutes }))) : [], used = new Set();
       D = { slots: sl.map((q) => { const t = tasks.find((x) => !used.has(x.id) && (x.estimate || 30) <= q.end - q.start); if (t) used.add(t.id); return { ...q, task: t ? { id: t.id, title: t.title, minutes: t.estimate || 30 } : null }; }) }; }
     if (n === 'search') D = { q: '', res: [] };
     if (n === 'cats') { const { cats } = await S.categories(), week = b.days; D = { cats: cats.map((c) => ({ ...c, n: week.reduce((s, d) => s + d.items.filter((x) => x.cat === c.key && x.type !== 'travel').length, 0) })) }; }
-    if (n === 'add') { const day = arg && /^\d{4}-/.test(arg) ? arg : arg !== undefined && arg !== '' && !isNaN(+arg) ? b.days[+arg].date : b.today, sl = day === b.today ? (b.free || []).map((q) => Math.ceil(Math.max(q.start, b.now + 10) / 15) * 15) : [540, 660, 840, 1080];
-      D = { form: { kind: 'event', title: '', say: '', date: day, start: hmOf(sl[0] != null ? sl[0] : 660), len: 30, repeat: 'once', block: '', est: 20, trm: '' }, times: sl.map(hmOf), pv: null, err: '', blocks: b.days[0].blocks.filter((x) => ['work', 'chore'].includes(x.cat)) }; }
+    if (n === 'add') { const at = /~(\d\d:\d\d)$/.exec(arg || ''); if (at) arg = arg.slice(0, 10); const day = arg && /^\d{4}-/.test(arg) ? arg : arg !== undefined && arg !== '' && !isNaN(+arg) ? b.days[+arg].date : b.today, sl = day === b.today ? (b.free || []).map((q) => Math.ceil(Math.max(q.start, b.now + 10) / 15) * 15) : [540, 660, 840, 1080];
+      D = { form: { kind: 'event', title: '', say: '', date: day, start: at ? at[1] : hmOf(sl[0] != null ? sl[0] : 660), len: 30, repeat: 'once', block: '', est: 20, trm: '' }, times: sl.map(hmOf), pv: null, err: '', blocks: b.days[0].blocks.filter((x) => ['work', 'chore'].includes(x.cat)) }; }
     if (n === 'timeline') D = { i: arg !== undefined && arg !== '' ? +arg : 0, sel: D.sel && name === 'timeline' ? D.sel : null, warn: '' };
     if (n === 'replan') D = { aiNote: '' };
     if (n === 'review') { const c = b.cards.find((x) => x.kind === arg); D = { kind: arg, card: arg === 'weekly' ? await S.weekly(b.today) : c }; }
@@ -111,12 +115,12 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
       if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
       handle.body.scrollTop = 0; handle.el.dataset.sheetName = n; handle.el.dataset.detent = DETENT[n] || 'medium'; handle.el.setAttribute('aria-label', c.label || ''); return;
     }
-    handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n] || 'medium', dirty: () => name === 'routine' && editDirty(), onClose: () => { if (me && me._off) me._off(); if (me === handle) { handle = null; name = null; } } });
+    handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n] || 'medium', dirty: () => pending(), onClose: () => { if (me && me._off) me._off(); if (me === handle) { handle = null; name = null; draftReturn = null; } } });
     // SCH-067: unsaved edits in the block editor ask "Discard changes? Keep editing / Discard" inside the sheet, on ×, scrim and Escape (the sheet's own plain dialog stays as the fallback for drag-down)
-    const ask = (e) => { if (name !== 'routine' || !editDirty() || (e.type === 'keydown' && (e.key !== 'Escape' || document.querySelector('dialog[open]')))) return; e.preventDefault(); e.stopImmediatePropagation(); D.confirm = D.confirm ? null : { all: true }; redrawSheet(); };
+    const ask = (e) => { if (!pending() || (e.type === 'keydown' && (e.key !== 'Escape' || document.querySelector('dialog[open]')))) return; e.preventDefault(); e.stopImmediatePropagation(); askDiscard(); };
     const onClick = (e) => { if (e.target.closest && (e.target.closest('[data-act="sheet.close"]') || (e.target.classList && e.target.classList.contains('scrim')))) ask(e); };
     handle.el.addEventListener('click', onClick, true); document.addEventListener('click', onClick, true); document.addEventListener('keydown', ask, true); handle._off = () => { document.removeEventListener('click', onClick, true); document.removeEventListener('keydown', ask, true); };
-    const closeNow = handle.close; handle.close = async (force = false) => { if (!force && name === 'routine' && editDirty()) { D.confirm = D.confirm ? null : { all: true }; await redrawSheet(); return false; } document.removeEventListener('click', onClick, true); document.removeEventListener('keydown', ask, true); return closeNow(force); };
+    const closeNow = handle.close; handle.close = async (force = false) => { if (!force && pending()) { await askDiscard(); return false; } document.removeEventListener('click', onClick, true); document.removeEventListener('keydown', ask, true); return closeNow(force); };
     const me = handle; handle.el.dataset.app = 'schedule'; handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c);
     if (n === 'search' || n === 'add') setTimeout(() => { const q = handle && handle.el.querySelector(n === 'add' ? '#add-say' : '#srch-q'); if (q) q.focus({ preventScroll: true }); }, 60);
   }
@@ -201,7 +205,8 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     await refresh(); const near = r.overlap && r.overlap.length ? nearestFree({ id: x.id, start: d.a.start, end: d.a.end }, tlItems().filter((q) => q.type !== 'travel'), { lo: m.b.days[D.i].bounds.dayStart, hi: m.b.days[D.i].bounds.dayEnd }) : null;
     say({ msg: r.msg + (r.warning ? '. ' + r.warning : ''), undo: r.undo }); if (near != null && r.overlap.length) D.warn = (r.warning || '') + ' Free at ' + hmOf(near) + '.'; await redrawSheet();
   }
-  let dragged = false;
+  let dragged = false, gridY = null;
+  document.addEventListener('pointerdown', (e) => { const l = e.target.closest && e.target.closest('.wg-add'); gridY = l ? e.clientY : null; }, true);
   document.addEventListener('pointerdown', onDown, true); document.addEventListener('pointermove', onMove, { capture: true, passive: false }); document.addEventListener('pointerup', onUp, true); document.addEventListener('pointercancel', () => { if (drag) { clearTimeout(drag.timer); drag.el.classList.remove('lifted'); drag = null; redrawSheet(); } }, true);
   document.addEventListener('touchmove', (e) => { if (drag && drag.lifted) e.preventDefault(); }, { passive: false });
 
@@ -216,6 +221,17 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     v: async (v) => { m.setView(v); await refresh(); }, 'v.day': async (i) => { m.setView(i); closeSheet(); await refresh(); },
     'wk.day': async (i) => { m.setView(i); await refresh(); await show('week'); const hs = handle && [...handle.el.querySelectorAll('.shs')][+i]; if (hs) handle.body.scrollTop += hs.getBoundingClientRect().top - handle.body.getBoundingClientRect().top - 8; },
     'lk.tick': (a) => { const [app, id, on] = a.split('~'); const q = Object.values(m.b.linked).flatMap((L) => L[app] || []).find((x) => String(x.id) === id); return run(m.tickLinked(app, id, on === '1', q ? q.title : 'Item')); },
+    'tk.open': (id) => show('task', id),
+    'tk.day': async (v) => { D.f.due = v; D.err = ''; await redrawSheet(); }, 'tk.pri': async (v) => { D.f.priority = +v; await redrawSheet(); }, 'tk.est': async (v) => { D.f.est = +v; await redrawSheet(); },
+    'tk.save': async () => { const t = m.apps.tasks, f = D.f; if (!f.title.trim()) { D.err = 'Type a name first.'; return redrawSheet(); }
+      if (f.dueTime && !/^\d{1,2}:\d{2}$/.test(f.dueTime)) { D.err = 'Type a time like 09:00, or leave it empty.'; return redrawSheet(); }
+      const r = await t.edit(D.id, { ...f, title: f.title.trim(), dueTime: f.dueTime ? f.dueTime.padStart(5, '0') : null }); if (!r || !r.ok) { D.err = 'That could not be saved.'; return redrawSheet(); }
+      return run(Promise.resolve({ msg: f.title.trim() + ' saved in To-Do', undo: r.undo }), { close: true }); },
+    'tk.move': async () => { const title = D.f.title, date = addDays(m.b.today, 1), r = await m.apps.tasks.edit(D.id, { due: date }); if (!r || !r.ok) { D.err = 'That could not be moved.'; return redrawSheet(); }
+      return run(Promise.resolve({ msg: title + ' moved to tomorrow', undo: r.undo }), { close: true }); },
+    'tk.del': async () => { const title = D.f.title, r = await m.apps.tasks.remove(D.id); if (!r || r.ok === false) { D.err = 'That could not be deleted.'; return redrawSheet(); }
+      return run(Promise.resolve({ msg: title + ' deleted', undo: r.undo }), { close: true }); },
+    'tk.app': () => { if (deps.open) { closeSheet(); return deps.open('todo', { id: D.id }); } say({ msg: 'Open To-Do for lists and sharing', noUndo: true }); },
     'day.open': () => show('day'), 'week.open': () => show('week'), 'week.mode': async (v) => { D.mode = v; await redrawSheet(); },
     'ft.open': () => show('free'),
     'ft.fit': async (a) => { const [id, s] = a.split('~'), t = D.slots.map((q) => q.task).find((q) => q && String(q.id) === id), start = +s; if (!t || !m.apps.tasks || !m.apps.tasks.fit) return say({ msg: 'Open To-Do to place this task.', noUndo: true });
@@ -229,6 +245,10 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     'past.tog': async () => { closeMenu(); m.ui.hidePast = !m.ui.hidePast; await refresh(); say({ msg: m.ui.hidePast ? 'Past blocks hidden' : 'Past blocks shown', noUndo: true }); },
     // add
     'add.open': (a) => show('add', a),
+    // the grid: a tap (or drag) on empty space opens Add with that day and the time under the pointer (15-minute steps)
+    'wg.add': (date, el, e) => { const r = el.getBoundingClientRect(); if (!e || !e.detail || !r.height) return show('add', date);
+      const y = Math.min(e.clientY, gridY == null ? e.clientY : gridY) - r.top, H0 = +el.dataset.h0, H1 = +el.dataset.h1, min = Math.max(H0, Math.min(H1 - 15, Math.round((H0 + (y / r.height) * (H1 - H0)) / 15) * 15));
+      return show('add', date + '~' + hmOf(min)); },
     'add.kind': async (v) => { D.form.kind = v; D.err = ''; await redrawSheet(); }, 'add.day': async (v) => { D.form.date = v; if (D.form.kind === 'task') { const bl = (m.b.days.find((d) => d.date === v) || m.b.days[0]).blocks.filter((x) => ['work', 'chore'].includes(x.cat)); D.blocks = bl; D.form.block = (bl[0] || {}).id || ''; } await redrawSheet(); },
     'add.start': async (v) => { D.form.start = v; await redrawSheet(); }, 'add.len': async (v) => { D.form.len = +v; await redrawSheet(); }, 'add.rep': async (v) => { D.form.repeat = v; await redrawSheet(); }, 'add.block': async (v) => { D.form.block = v; await redrawSheet(); }, 'add.est': async (v) => { D.form.est = +v; await redrawSheet(); },
     'add.go': () => addGo(),
@@ -325,7 +345,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
     if (t.tagName === 'A') e.preventDefault(); const f = act[k]; if (!f) return; e.stopPropagation();
     if (menu && !t.closest('.cm-menu') && k !== 'menu') closeMenu();
-    Promise.resolve(f(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); });
+    Promise.resolve(f(v, t, e)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); });
   }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu) { e.stopPropagation(); closeMenu(); }
     const it = e.target.closest && e.target.closest('.tl-it'); if (it && (e.key === 'Enter' || e.key === ' ') && name === 'timeline') { e.preventDefault(); D.sel = D.sel === it.dataset.ref.slice(11) ? null : it.dataset.ref.slice(11); redrawSheet(); }
@@ -336,6 +356,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     if (k === 'srch') { D.q = t.value; clearTimeout(pvTimer); pvTimer = setTimeout(async () => { D.res = await S.search(D.q); const r = document.getElementById('srch-res'); if (r) r.innerHTML = A.searchRes(D); }, 80); }
     else if (k === 'add.title') D.form.title = t.value; else if (k === 'add.trm') D.form.trm = t.value;
     else if (k === 'add.say') { D.form.say = t.value; clearTimeout(pvTimer); pvTimer = setTimeout(updatePreview, 120); }
+    else if (k.startsWith('tk.')) { D.f[k.slice(3)] = t.value; }
     else if (k.startsWith('ev.')) { D.d[k.slice(3)] = t.value; D.dirty = true; const b = sel('#ev-save'); if (b) b.disabled = false; }
     else if (k.startsWith('rt.')) D.edit[k.slice(3)] = t.value; else if (k === 'bt.title') D.f.title = t.value; else if (k === 'pt.text') D.text = t.value; else if (k === 'pl.name') D.plName = t.value; });
   // the focus pill counts down on its own: only the number changes

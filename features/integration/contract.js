@@ -13,7 +13,7 @@ export const PROVIDES = {
   skin: { dueToday: 1, nextStep: 1, lowProducts: 0 },
   pledge: { list: 0, dueToday: 1, tick: 2, focus: 2 },
   reminders: { schedule: 1, cancel: 1 },
-  todo: { focusMinutes: 2, list: 0, add: 1, remove: 1, find: 2, tick: 2, timed: 1, forBlock: 2, unplaced: 0, fit: 0, openToday: 0 },
+  todo: { focusMinutes: 2, list: 0, add: 1, remove: 1, find: 2, tick: 2, get: 1, edit: 2, timed: 1, forBlock: 2, unplaced: 0, fit: 0, openToday: 0 },
 };
 // consumer -> [provider.method]: every cross-app call a consumer makes (its README "Needs" section, as wired in needs.js)
 export const NEEDS = {
@@ -24,7 +24,7 @@ export const NEEDS = {
   calendar: ['todo.list', 'chores.list', 'schedule.blocks', 'budget.billsDue', 'todo.add'],
   chores: ['grocery.addLines', 'grocery.removeLines', 'grocery.listed', 'schedule.freeSlots', 'training.isHeavyDay'],
   todo: ['calendar.occasion', 'calendar.upcoming', 'chores.upNext', 'chores.tick', 'budget.upNext', 'budget.pay', 'budget.bill', 'budget.overdue', 'schedule.blocks', 'schedule.freeSlots', 'schedule.moveBlock', 'grocery.trip', 'grocery.pantryNames'],
-  schedule: ['chores.sourceItems', 'todo.timed', 'todo.forBlock', 'todo.tick', 'todo.unplaced', 'todo.fit', 'chores.forBlock', 'chores.tick', 'diet.forBlock', 'diet.tick', 'chores.agenda'],
+  schedule: ['chores.sourceItems', 'todo.timed', 'todo.forBlock', 'todo.tick', 'todo.unplaced', 'todo.fit', 'todo.get', 'todo.edit', 'todo.remove', 'chores.forBlock', 'chores.tick', 'diet.forBlock', 'diet.tick', 'chores.agenda'],
   water: [],
   skin: ['schedule.addBlock', 'schedule.removeBlock', 'reminders.schedule', 'reminders.cancel', 'grocery.line', 'grocery.add', 'grocery.remove', 'training.day'],
   pledge: ['schedule.blocks', 'schedule.freeSlots', 'schedule.addBlock', 'schedule.removeBlock', 'water.goal', 'diet.targetsFor', 'training.day', 'todo.add', 'todo.remove'],

@@ -16,7 +16,7 @@ export const pill = (m, x) => {
   return `<span class="status status--plan">${x.date === m.b.today ? 'Starts in ' + dur(x.start - m.b.now) : esc(m.dayName(x.date))}</span>`;
 };
 const sec = (icn, title, meta, list) => `<div class="shs"><h4>${ic(icn)}${title}${meta ? `<small>${meta}</small>` : ''}</h4><ul class="shl" role="list">${list}</ul></div>`;
-const linkRow = (app, q, date) => `<li class="${q.done ? 'done' : ''}">${tk('lk.tick|' + app + '~' + q.id + '~' + (q.done ? 0 : 1), q.done, (q.done ? 'Untick ' : 'Tick ') + q.title)}<span class="t"><span>${esc(q.title)}</span><small>${esc(q.detail || (app === 'diet' && q.kcal ? q.kcal + ' kcal' : '') || '')}${q.late ? ' · <span class="late">late</span>' : ''}</small></span>${app === 'tasks' && !q.done ? ibtn('t.focus|' + q.id, 'timer', 'Focus on ' + q.title) : ''}</li>`;
+const linkRow = (app, q, date) => `<li class="${q.done ? 'done' : ''}">${tk('lk.tick|' + app + '~' + q.id + '~' + (q.done ? 0 : 1), q.done, (q.done ? 'Untick ' : 'Tick ') + q.title)}${app === 'tasks' ? `<button type="button" class="rowbtn" data-act="s.tk.open|${esc(q.id)}">` : ''}<span class="t"><span>${esc(q.title)}</span><small>${esc(q.detail || (app === 'diet' && q.kcal ? q.kcal + ' kcal' : '') || '')}${q.late ? ' · <span class="late">late</span>' : ''}</small></span>${app === 'tasks' ? ic('pencil', 'chev') + '<span class="sr-only">Edit</span></button>' : ''}${app === 'tasks' && !q.done ? ibtn('t.focus|' + q.id, 'timer', 'Focus on ' + q.title) : ''}</li>`;
 
 export function block(m, D) {
   const x = m.find(D.id, D.date); if (!x) return { t: 'Gone', b: '<p class="empty-s">This block was removed.</p>' };
@@ -59,13 +59,29 @@ export function day(m) {
   return { t: 'Your day', sub: DAY_LONG[weekday(d.date)] + ' · ' + d.progress.done + ' of ' + d.progress.total + ' blocks done', b };
 }
 
+// SCH-085: a task from To-Do, edited, moved or deleted without leaving Schedule
+export function task(m, D) {
+  const f = D.f; if (!f) return { t: 'Task', b: '<p class="empty-s">Open To-Do to change this task.</p>', f: btn('tk.app', 'Open in To-Do', 'btn--secondary', 'external-link') };
+  const days = m.b.days.map((q, i) => [q.date, i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DAY_SHORT[weekday(q.date)] + ' ' + dom(q.date)]); if (f.due && !days.some((d) => d[0] === f.due)) days.unshift([f.due, longDate(f.due)]);
+  const grp = (label, html) => `<div class="fld"><span class="fl">${label}</span><div class="chips" role="radiogroup" aria-label="${label}">${html}</div></div>`;
+  let b = `<div class="fld"><label for="tk-n">Task</label><input class="input" id="tk-n" data-in="tk.title" value="${esc(f.title)}" autocomplete="off"></div>` +
+    grp('Day', days.map(([k, l]) => chip('tk.day|' + k, esc(l), f.due === k, 'radio')).join('')) +
+    `<div class="btnrow">${btn('tk.move', 'Move to tomorrow', 'btn--secondary', 'arrow-right')}</div>` +
+    `<div class="fld"><label for="tk-t">Time (optional)</label><input class="input" id="tk-t" data-in="tk.dueTime" inputmode="numeric" placeholder="09:00" value="${esc(f.dueTime)}" autocomplete="off"></div>` +
+    grp('Priority', [[0, 'None'], [1, 'Low'], [2, 'Medium'], [3, 'High']].map(([k, l]) => chip('tk.pri|' + k, l, f.priority === k, 'radio')).join('')) +
+    grp('Takes about', [15, 30, 45, 60, 90, 120].map((n) => chip('tk.est|' + n, n + ' min', f.est === n, 'radio')).join('')) +
+    `<div class="fld"><label for="tk-no">Notes</label><input class="input" id="tk-no" data-in="tk.notes" value="${esc(f.notes)}" autocomplete="off"></div>` +
+    `<div class="btnrow"><button type="button" class="lnk" data-act="s.tk.app">${ic('external-link')}Lists and sharing in To-Do</button></div>` + (D.err ? `<p class="note err" role="alert">${ic('circle-alert', 'icon--s')}${esc(D.err)}</p>` : '');
+  return { t: 'Edit task', sub: 'Saved in To-Do', b, f: btn('tk.del', 'Delete', 'btn--del', 'trash-2') + btn('tk.save', 'Save task', 'btn--primary', 'check') };
+}
+
 export function week(m, D) {
   let b = seg('week.mode', [['list', 'List'], ['grid', 'Grid']], D.mode, 'Week view', true);
   if (D.mode === 'list') b += m.b.days.map((d, i) => { const its = m.items(i, true).filter((x) => x.type !== 'travel' && x.cat !== 'sleep'), wd = weekday(d.date);
     return `<div class="shs"><h4><span class="wkd">${i === 0 ? 'Today · ' : i === 1 ? 'Tomorrow · ' : ''}${DAY_LONG[wd]} ${dom(d.date)}</span><small>${its.length} items</small></h4><ul class="shl" role="list">${its.map((x) => `<li><button type="button" class="rowbtn" data-act="s.b.open|${ref(x)}"><span class="v wv">${x.startHM}</span><span class="lead-dot" style="--c:${m.catColor(x.cat)}"></span><span class="t">${esc(x.title)}</span>${ic('chevron-right', 'chev')}</button></li>`).join('')}<li><button type="button" class="lnk" data-act="s.add.open|${i}">${ic('plus')}Add to ${i === 0 ? 'today' : i === 1 ? 'tomorrow' : DAY_LONG[wd]}</button></li></ul></div>`; }).join('');
   else { const H0 = 300, H1 = 1350;
     b += `<div class="wgridv"><div class="wg-hours" aria-hidden="true">${[6, 8, 10, 12, 14, 16, 18, 20, 22].map((h) => `<span style="top:${((h * 60 - H0) / (H1 - H0)) * 100}%">${h}</span>`).join('')}</div>` + m.b.days.map((d, i) => { const its = m.items(i).filter((x) => x.type !== 'travel' && x.cat !== 'sleep'), wd = weekday(d.date);
-      return `<button type="button" class="wg-col${i === 0 ? ' is-today' : ''}" data-act="s.v.day|${i}" aria-label="${esc(DAY_LONG[wd] + ' ' + dom(d.date) + ', ' + its.length + ' items. Show this day')}"><b>${DAY_SHORT[wd][0]}<small>${dom(d.date)}</small></b><span class="wg-lane">${its.map((x) => `<i style="top:${((x.start - H0) / (H1 - H0)) * 100}%;height:${Math.max(1.4, ((x.end - x.start) / (H1 - H0)) * 100)}%;--c:${m.catColor(x.cat)}"></i>`).join('')}</span></button>`; }).join('') + '</div>'; }
+      return `<div class="wg-col${i === 0 ? ' is-today' : ''}"><button type="button" class="wg-day" data-act="s.v.day|${i}" aria-label="${esc(DAY_LONG[wd] + ' ' + dom(d.date) + ', ' + its.length + ' items. Show this day')}"><b>${DAY_SHORT[wd][0]}<small>${dom(d.date)}</small></b></button><div class="wg-lane"><button type="button" class="wg-add" data-act="s.wg.add|${d.date}" data-h0="${H0}" data-h1="${H1}" aria-label="${esc('Add on ' + DAY_LONG[wd] + ' ' + dom(d.date))}"></button>${its.map((x) => `<button type="button" class="wg-it${x.type === 'event' ? ' is-ev' : ''}" data-act="s.b.open|${ref(x)}" aria-label="${esc(x.title + ', ' + DAY_LONG[wd] + ' ' + x.startHM)}" style="top:${((x.start - H0) / (H1 - H0)) * 100}%;height:${Math.max(1.4, ((x.end - x.start) / (H1 - H0)) * 100)}%;--c:${m.catColor(x.cat)}"></button>`).join('')}</div></div>`; }).join('') + '</div>'; }
   return { t: 'This week', sub: esc(longDate(m.b.days[0].date)) + ' to ' + esc(longDate(m.b.days[6].date)), b, f: btn('cat.open', 'Categories', 'btn--secondary', 'tag') };
 }
 

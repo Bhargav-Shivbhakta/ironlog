@@ -146,13 +146,16 @@
 [data-app="schedule"] .wgridv{position:relative;display:grid;grid-template-columns:28px repeat(7,minmax(0,1fr));gap:4px;height:440px;padding-top:0}
 [data-app="schedule"] .wg-hours{position:relative;margin-top:44px}
 [data-app="schedule"] .wg-hours span{position:absolute;right:2px;transform:translateY(-50%);font-size:var(--type-footnote-size);color:var(--color-ink-2);font-variant-numeric:tabular-nums}
-[data-app="schedule"] .wg-col{appearance:none;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:0;min-width:0;color:var(--color-ink);border-radius:12px}
+[data-app="schedule"] .wg-col{display:flex;flex-direction:column;gap:4px;padding:0;min-width:0;color:var(--color-ink);border-radius:12px}
 [data-app="schedule"] .wg-col b{min-height:40px;display:grid;place-items:center;line-height:1.1;font-size:var(--type-footnote-size);font-weight:700}
 [data-app="schedule"] .wg-col b small{font-size:var(--type-footnote-size);font-weight:500;color:var(--color-ink-2)}
 [data-app="schedule"] .wg-col.is-today b{color:var(--color-accent-ink)}
 [data-app="schedule"] .wg-lane{position:relative;flex:1;border-radius:10px;background:var(--color-fill)}
-[data-app="schedule"] .wg-lane i{position:absolute;left:3px;right:3px;border-radius:4px;background:var(--c);min-height:3px}
-[data-app="schedule"] .wg-col:hover .wg-lane{box-shadow:inset 0 0 0 1.5px var(--color-line-strong)}
+[data-app="schedule"] .wg-day,[data-app="schedule"] .wg-add{appearance:none;border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}
+[data-app="schedule"] .wg-add{position:absolute;inset:0;width:100%;border-radius:10px}
+[data-app="schedule"] .wg-it{appearance:none;border:0;padding:0;margin:0;cursor:pointer;position:absolute;left:3px;right:3px;border-radius:4px;background:var(--c);min-height:3px}
+[data-app="schedule"] .wg-it.is-ev{min-height:24px;z-index:1}
+[data-app="schedule"] .wg-add:hover{box-shadow:inset 0 0 0 1.5px var(--color-line-strong)}
 [data-app="schedule"] .lk-sp{width:26px;flex:none}
 [data-app="schedule"] .fitrow[hidden]{display:none!important}
 [data-app="schedule"] .widget-body{overflow:hidden}
@@ -262,4 +265,7 @@
 .widget--L[data-app="schedule"] .widget-body>.sumline{margin-top:4px}
 /* a card's text may take two lines before it is trimmed (the question and the blocks, or a long block name) */
 [data-app="schedule"] .scard--one:not(.banner) .t b,[data-app="schedule"] .scard-t b{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere;line-height:1.3}
+/* footers wrap: a button is never narrower than its words (the discard prompt, Delete + Cancel + Save, Larger text) */
+.sheet[data-app="schedule"] .sheet-foot{flex-wrap:wrap}
+.sheet[data-app="schedule"] .sheet-foot .btn{flex:1 1 auto}
 .sheet[data-app="schedule"] .sheet-foot .foot-msg{flex:1 1 100%;font-weight:600;color:var(--color-ink)}

@@ -27,6 +27,7 @@ function plan() {
     else if (/chores-(extra|app)/.test(f)) page = dev('chores', 'chores:L', '&history=1&svc=1&merge=1');
     else if (/diet-keys/.test(f)) page = dev('diet', 'diet:L', '&keys=1');
     else page = dev(app, `${app}:${L[sz] || 'L'}`);
+    if (/-banner/.test(f)) page += '&banner=1'; else if (/-review/.test(f)) page += '&time=06:50';   // the page state these job files need
     (out[app] = out[app] || []).push(`V=1 ${T}${J}${f} --page "${page}" --widths ${lap}`);
   }
   return out;

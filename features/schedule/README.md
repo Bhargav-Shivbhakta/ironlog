@@ -114,9 +114,26 @@ Week view
 | Category filter chips | Categories → Show all / per category |
 | + Add to {day} | Add (day picker) |
 | List / Grid toggle | List / Grid in This week |
-| Click event to edit; click block to tick | Same |
+| Click event to edit; click block to tick | Event opens its edit form; a block opens the block sheet with Mark block done |
 | Auto blocks toggles (workout, grocery) | In Automations (P-1 / AUT-019, 020) |
 | Untimed tasks and chores per day | Owned by To-Do and Chores (P-1) |
-| Grid: drag empty space to add an event (SCH-104) | NOT done: open item, tap + instead |
+| Grid: click or drag on empty space adds an event (SCH-104) | Tap or drag on empty grid space: Add opens with that day and the start time (15-minute steps; the drag end is not used, as before) |
+| Grid: click an event to edit | Tap the event in the grid: its edit form (a block opens the block sheet) |
 - Found by the sweep: once the person turned Travel off, the Travel switch vanished (it was hidden when the person's own switch was off), so it could never be turned back on. `travel.serviceOn()` now tells whether the map service itself is on; the switch shows whenever it is. Engine test added.
 - The discard prompt is caught on ×, scrim and Escape (capture listeners) and shows inside the sheet; drag-down falls back to the plain "Discard changes?" dialog.
+
+## Fifth verifier round (2026-12-21, docs/reviews/schedule-verify5-2026-12-21.md)
+- L: schedule sheet footers wrap, and a button is never narrower than its words. Checked by `clip-check.js` (block editor, discard prompt, categories with a draft, task editor; normal and Larger text) and by the `{noclip: selector}` job step (jobs 44, 45, 47).
+- K, SCH-085: tap a task's name (Your day, a block, the Tall Tasks list) to edit, move or delete it, each with Undo, through the To-Do port (`todo.get`, `todo.edit`, `todo.remove`; `features/integration`). A task due on a later day is no longer listed under today's block.
+- M, SCH-104: empty grid space opens Add with day and time; events in the grid open their edit form.
+- Edit categories then × (or Escape, scrim) asks "Discard changes?" before the parked block draft is lost (job 47).
+
+### Task panel: original against the widget
+| Original control | Now |
+|---|---|
+| Tick | Tick on the task row |
+| Focus | Focus on the task row (block sheet, Your day) |
+| Edit (title, due date, time, priority, estimate, notes) | Tap the task name: same fields |
+| Share with partner (in the edit form) | "Lists and sharing in To-Do" (owned by To-Do) |
+| Move to the next day | "Move to tomorrow", or pick any of the 7 days |
+| Delete | Delete (Undo) |

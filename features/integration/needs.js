@@ -17,7 +17,7 @@ export function shimsFor(h) {
     }),
     // Schedule: the apps whose items sit under a block, and the training pattern
     schedule: () => ({ apps: {
-      tasks: { forBlock: call('todo', 'forBlock'), tick: call('todo', 'tick'), timed: call('todo', 'timed'), unplaced: call('todo', 'unplaced') },
+      tasks: { forBlock: call('todo', 'forBlock'), tick: call('todo', 'tick'), timed: call('todo', 'timed'), unplaced: call('todo', 'unplaced'), get: call('todo', 'get'), edit: call('todo', 'edit'), remove: call('todo', 'remove') },
       chores: { forBlock: call('chores', 'forBlock'), tick: call('chores', 'tick') },
       diet: { forBlock: call('diet', 'forBlock'), tick: call('diet', 'tick') },
     }, sources: [{ id: 'chores', app: 'chores', label: 'Chores', items: call('chores', 'sourceItems') }] }),

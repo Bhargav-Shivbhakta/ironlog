@@ -15,6 +15,9 @@ const read = () => { const sh = document.querySelector('.sheet'); if (!sh) retur
     for (const a of MENU) { await p.click('[data-act="s.menu|more"]').catch(() => {}); const el = await p.$(`.cm-menu [data-act="s.${a}"]`); if (!el) { out.push(a + ': no menu item'); await p.keyboard.press('Escape'); continue; } await el.click().catch(() => {}); await check(a); }
     for (const a of DIRECT) { const sel = a === 'sumline' ? '.sumline' : `.widget[data-type="schedule"] [data-act="s.${a}"]`; const el = await p.$(sel); if (!el) continue; await el.click().catch(() => {}); await check(a); }
     const row = await p.$('.widget[data-type="schedule"] .wl:not(.ev) .rowbtn'); if (row) { await row.click().catch(() => {}); await check('block sheet'); }
+    // a task (edit form) and the week grid
+    await p.keyboard.press('Escape'); await p.click('.widget[data-type="schedule"] .sumline').catch(() => {}); await p.waitForTimeout(500); const tn = await p.$('.sheet [data-act^="s.tk.open|"]'); if (tn) { await tn.click().catch(() => {}); await check('task sheet'); } await p.keyboard.press('Escape');
+    await p.click('[data-act="s.menu|more"]').catch(() => {}); await p.click('.cm-menu [data-act="s.week.open"]').catch(() => {}); await p.waitForTimeout(500); await p.click('.sheet [data-act="s.week.mode|grid"]').catch(() => {}); await check('week grid'); await p.keyboard.press('Escape');
     // routine editor: a block and the starter list
     await p.click('[data-act="s.menu|more"]').catch(() => {}); await p.click('.cm-menu [data-act="s.rt.open"]').catch(() => {}); await p.waitForTimeout(400);
     for (const sel of ['.sheet [data-act^="s.rt.edit|"]', '.sheet [data-act="s.rt.new"]', '.sheet [data-act="s.rt.starter"]']) { const el = await p.$(sel); if (!el) continue; await el.click().catch(() => {}); await p.waitForTimeout(400); const t = await p.evaluate(read), m = t && BAD.exec(t); if (m) out.push('routine ' + sel + ': "' + m[0] + '"'); }

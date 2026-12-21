@@ -16,7 +16,7 @@ const any = (p, s) => (css(s) ? p.locator(s).first() : p.getByText(s).first());
   for (const look of looks) for (const W of widths) {
     const r = await open({ page, look, W, larger: false }); const p = r.p; let n = 0;
     for (const j of jobs) {
-      if (!T.chained(j)) { await p.evaluate(async () => { try { localStorage.clear(); sessionStorage.clear(); for (const d of (indexedDB.databases ? await indexedDB.databases() : [])) indexedDB.deleteDatabase(d.name); } catch (e) { /* none */ } }).catch(() => {}); await r.reload(); } await p.locator('.widget[data-type="training"]').first().scrollIntoViewIfNeeded().catch(() => {}); await p.waitForFunction(() => window.__training && window.__training.model.state, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(300); let taps = 0, err = null;
+      if (!T.chained(j)) { await p.evaluate(async () => { try { history.replaceState(null, '', location.pathname + location.search); localStorage.clear(); sessionStorage.clear(); for (const d of (indexedDB.databases ? await indexedDB.databases() : [])) indexedDB.deleteDatabase(d.name); } catch (e) { /* none */ } }).catch(() => {}); await r.reload(); } await p.locator('.widget[data-type="training"]').first().scrollIntoViewIfNeeded().catch(() => {}); await p.waitForFunction(() => window.__training && window.__training.model.state, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(300); let taps = 0, err = null;
       try {
         for (const s of j.steps) {
           if (s.click != null) { const l = loc(p, s.click); await l.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {}); await l.click({ timeout: 3000 }); await p.waitForTimeout(250); if (T.isTap(s)) taps++; }
@@ -25,6 +25,7 @@ const any = (p, s) => (css(s) ? p.locator(s).first() : p.getByText(s).first());
           else if (s.expect != null) await any(p, s.expect).waitFor({ state: 'visible', timeout: 2500 });
           else if (s.toast) { const c = await require('./lib/toast').cover(p); if (c.length) throw new Error(c[0]); }
           else if (s.wait) await p.waitForTimeout(s.wait);
+          else if (s.noclip) { const c = await require('./lib/noclip')(p, s.noclip); if (c.length) throw new Error(c.join('; ')); }
           else throw new Error('unknown step');
         }
         if (taps !== j.taps) err = `real taps ${taps}, declared ${j.taps}`;

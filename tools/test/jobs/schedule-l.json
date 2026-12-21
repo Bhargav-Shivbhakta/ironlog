@@ -875,6 +875,9 @@
         "expect": "Discard changes?"
       },
       {
+        "noclip": ".sheet .sheet-foot"
+      },
+      {
         "click": ".sheet [data-act=\"s.rt.keep\"]"
       },
       {
@@ -884,7 +887,7 @@
   },
   {
     "name": "L: 45 Edit categories keeps the draft (menu, Routine, Add, type, Edit categories, Back to the block)",
-    "taps": 5,
+    "taps": 6,
     "daily": false,
     "once": true,
     "steps": [
@@ -914,6 +917,15 @@
       },
       {
         "expect": "#rt-n"
+      },
+      {
+        "click": ".sheet [data-act=\"sheet.close\"]"
+      },
+      {
+        "expect": "Discard changes?"
+      },
+      {
+        "noclip": ".sheet .sheet-foot"
       }
     ]
   },
@@ -946,6 +958,160 @@
       },
       {
         "expect": "Read a book"
+      }
+    ]
+  },
+  {
+    "name": "L: 47 Edit categories then close asks before losing the block draft",
+    "taps": 6,
+    "daily": false,
+    "once": true,
+    "steps": [
+      {
+        "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+      },
+      {
+        "click": ".cm-menu [data-act=\"s.rt.open\"]"
+      },
+      {
+        "click": ".sheet [data-act=\"s.rt.new\"]"
+      },
+      {
+        "type": [
+          "#rt-n",
+          "Read a book"
+        ]
+      },
+      {
+        "click": ".sheet [data-act=\"s.rt.cats\"]"
+      },
+      {
+        "click": ".sheet [data-act=\"sheet.close\"]"
+      },
+      {
+        "expect": "Discard changes?"
+      },
+      {
+        "noclip": ".sheet .sheet-foot"
+      },
+      {
+        "click": ".sheet [data-act=\"s.rt.keep\"]"
+      },
+      {
+        "expect": "#rt-n"
+      }
+    ]
+  },
+  {
+    "name": "L: 48 Rename a task from Schedule (Your day, task, type, Save)",
+    "taps": 3,
+    "daily": false,
+    "steps": [
+      {
+        "click": ".widget[data-type=\"schedule\"] .sumline"
+      },
+      {
+        "click": ".sheet [data-act^=\"s.tk.open|\"] >> nth=0"
+      },
+      {
+        "type": [
+          "#tk-n",
+          "Renew passport online"
+        ]
+      },
+      {
+        "click": ".sheet [data-act=\"s.tk.save\"]"
+      },
+      {
+        "expect": "saved in To-Do"
+      },
+      {
+        "click": ".widget[data-type=\"schedule\"] .sumline",
+        "setup": true
+      },
+      {
+        "expect": "Renew passport online"
+      }
+    ]
+  },
+  {
+    "name": "L: 49 Move a task to tomorrow, then Undo (Your day, task, Move)",
+    "taps": 3,
+    "daily": false,
+    "steps": [
+      {
+        "click": ".widget[data-type=\"schedule\"] .sumline"
+      },
+      {
+        "click": ".sheet [data-act^=\"s.tk.open|\"] >> nth=0"
+      },
+      {
+        "click": ".sheet [data-act=\"s.tk.move\"]"
+      },
+      {
+        "expect": "moved to tomorrow"
+      },
+      {
+        "toast": true
+      },
+      {
+        "click": "Undo",
+        "undo": true
+      },
+      {
+        "expect": "Undone"
+      }
+    ]
+  },
+  {
+    "name": "L: 50 Delete a task, then Undo (Your day, task, Delete)",
+    "taps": 3,
+    "daily": false,
+    "steps": [
+      {
+        "click": ".widget[data-type=\"schedule\"] .sumline"
+      },
+      {
+        "click": ".sheet [data-act^=\"s.tk.open|\"] >> nth=0"
+      },
+      {
+        "click": ".sheet [data-act=\"s.tk.del\"]"
+      },
+      {
+        "expect": "deleted"
+      },
+      {
+        "click": "Undo",
+        "undo": true
+      },
+      {
+        "expect": "Undone"
+      }
+    ]
+  },
+  {
+    "name": "L: 51 Tap empty grid space: Add opens with day and time (menu, This week, Grid, tap)",
+    "taps": 4,
+    "daily": false,
+    "once": true,
+    "steps": [
+      {
+        "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+      },
+      {
+        "click": ".cm-menu [data-act=\"s.week.open\"]"
+      },
+      {
+        "click": ".sheet [data-act=\"s.week.mode|grid\"]"
+      },
+      {
+        "click": ".sheet .wg-col >> nth=1 >> .wg-add"
+      },
+      {
+        "expect": "Add to Schedule"
+      },
+      {
+        "expect": ".sheet [data-act^=\"s.add.start|\"][aria-checked=\"true\"]"
       }
     ]
   }
