@@ -1,0 +1,23 @@
+$ for i in 1 2 3 4 5; do node tools/review-confirm/glong2.js grocery | grep door; done
+grocery door @390 cpu1x | ready 492 ms, ready widgets 1 | boot long tasks 1 worst 119 ms [[4,119]] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @390 cpu4x | ready 708 ms, ready widgets 1 | boot long tasks 1 worst 86 ms [[539,86]] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @1440 cpu1x | ready 440 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @1440 cpu4x | ready 661 ms, ready widgets 1 | boot long tasks 1 worst 74 ms [[496,74]] | More->Products long tasks 1 worst 68 ms | js errs 0 
+grocery door @390 cpu1x | ready 1243 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @390 cpu4x | ready 719 ms, ready widgets 1 | boot long tasks 1 worst 78 ms [[551,78]] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @1440 cpu1x | ready 367 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @1440 cpu4x | ready 741 ms, ready widgets 1 | boot long tasks 2 worst 88 ms [[566,88],[741,50]] | More->Products long tasks 1 worst 78 ms | js errs 0 
+grocery door @390 cpu1x | ready 387 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @390 cpu4x | ready 705 ms, ready widgets 1 | boot long tasks 1 worst 80 ms [[535,80]] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @1440 cpu1x | ready 354 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @1440 cpu4x | ready 702 ms, ready widgets 1 | boot long tasks 1 worst 82 ms [[526,82]] | More->Products long tasks 1 worst 69 ms | js errs 0 
+grocery door @390 cpu1x | ready 389 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @390 cpu4x | ready 736 ms, ready widgets 1 | boot long tasks 1 worst 85 ms [[558,85]] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @1440 cpu1x | ready 388 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @1440 cpu4x | ready 763 ms, ready widgets 1 | boot long tasks 1 worst 83 ms [[592,83]] | More->Products long tasks 1 worst 71 ms | js errs 0 
+grocery door @390 cpu1x | ready 399 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @390 cpu4x | ready 721 ms, ready widgets 1 | boot long tasks 2 worst 77 ms [[546,77],[659,56]] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @1440 cpu1x | ready 384 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @1440 cpu4x | ready 708 ms, ready widgets 1 | boot long tasks 1 worst 82 ms [[542,82]] | More->Products long tasks 1 worst 71 ms | js errs 0 
+
+
