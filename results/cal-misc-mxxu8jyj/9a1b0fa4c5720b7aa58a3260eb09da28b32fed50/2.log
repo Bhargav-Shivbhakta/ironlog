@@ -1,0 +1,25 @@
+$ node tools/release/build.js
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| App | Widgets | View KB | Engine KB | CSS KB | Total KB | Over by |
+|---|---|--:|--:|--:|--:|--:|
+| training (peek) | training | 15.7 | 0.0 | 1.7 | 17.5 | 9.5 |
+| diet (peek) | diet | 7.5 | 0.0 | 1.1 | 8.6 | 0.6 |
+| skin (peek) | skin | 7.3 | 0.0 | 1.2 | 8.5 | 0.5 |
+| water (peek) | water | 7.0 | 0.0 | 1.5 | 8.4 | 0.4 |
+| chores (peek) | chores | 6.3 | 0.0 | 1.3 | 7.6 | - |
+| grocery (peek) | grocery, cook | 0.7 | 0.0 | 4.8 | 5.5 | - |
+| todo (peek) | todo, upnext | 1.2 | 0.0 | 4.0 | 5.2 | - |
+| schedule (peek) | schedule | 0.4 | 0.0 | 4.4 | 4.8 | - |
+| calendar (peek) | calendar | 0.4 | 0.0 | 4.3 | 4.8 | - |
+| clock (peek) | clock | 1.0 | 0.0 | 3.0 | 4.0 | - |
+| notes (peek) | notes | 0.8 | 0.0 | 3.2 | 4.0 | - |
+| pledge (peek) | pledge | 0.4 | 0.0 | 3.0 | 3.3 | - |
+| budget (peek) | budget | 0.5 | 0.0 | 2.8 | 3.2 | - |
+4 of 13 apps are over the budget; 1 are over their recorded debt (the build fails for those).
+  FAIL training: 17.5 KB (heaviest modules: features/training/widget-views-core.js (9.3 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.6 KB min); features/training/html-core.js (1.4 KB min))
+dist: 538 files, 5885 KB raw / 2188 KB gzip; version r05cd9441
+shell (a door's JS 29 files + kit CSS + Today CSS + icons; Today's code, 3 files, loads on the Today door): 348 KB raw / 99 KB gzip, 33 files + the page
+
+Build failed: a widget is over its first-paint budget (see the list above). Fix it, or record the debt with --write-budget (debts only go down).
+
+

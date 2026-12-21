@@ -1,0 +1,11 @@
+request: cal-misc-mxxu8jyj by builder
+PASS 57s #1 node features/calendar/check/clicks.js
+FAIL 3s #2 node tools/release/build.js
+    FAIL training: 17.5 KB (heaviest modules: features/training/widget-views-core.js (9.3 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.6 KB min); features/training/html-core.js (1.4 KB min))
+PASS 78s #3 THEME=light,dark WIDTHS=390,1440 node tools/test/buttons.js 'features/calendar/dev.html?widgets=calendar:L' 'features/calendar/dev.html?widgets=calendar:W'
+PASS 62s #4 sed -e 's/data-theme="light"/data-theme="dark"/' -e 's/content="only light"/content="dark"/' features/calendar/dev.html > features/calendar/dev-dark.html && for pg in 'features/calendar/dev.html?widgets=calendar:L' 'features/calendar/dev.html?widgets=calendar:W' 'features/calendar/dev.html?widgets=calendar:T' 'features/calendar/dev-dark.html?widgets=calendar:L' 'features/calendar/dev-dark.html?widgets=calendar:W' 'features/calendar/dev-dark.html?widgets=calendar:T'; do for w in 390 1440; do echo "== $pg $w"; node tools/test/contrast.js "$pg" $w; done; done
+PASS 1s #5 node engines/calendar/test/perf.js
+PASS 2s #6 node --test "engines/calendar/test/*.test.js" features/calendar/peek.test.js
+FAIL 111s #7 node tools/test/kit.js
+    FAIL nothing in a widget is cut off
+PASS 29s #8 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:L' --widths 390,1440 --larger
