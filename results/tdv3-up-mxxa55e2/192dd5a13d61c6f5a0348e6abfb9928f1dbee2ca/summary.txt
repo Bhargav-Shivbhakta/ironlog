@@ -1,0 +1,7 @@
+request: tdv3-up-mxxa55e2 by builder
+PASS 389s #1 node tools/test/ui-check.js 'features/todo/dev.html?widgets=upnext:L' --widths 390,820,1440 --larger --max 30 --jobs tools/test/jobs/todo-upnext-l.json
+PASS 106s #2 node tools/test/ui-check.js 'features/todo/dev.html?widgets=upnext:M' --widths 390,820,1440 --larger --max 30 --jobs tools/test/jobs/todo-upnext-m.json
+PASS 106s #3 node tools/test/ui-check.js 'features/todo/dev.html?widgets=upnext:S' --widths 390,820,1440 --larger --max 30 --jobs tools/test/jobs/todo-upnext-s.json
+PASS 389s #4 node tools/test/ui-check.js 'features/todo/dev.html?widgets=upnext:L&theme=dark' --widths 390,820,1440 --larger --max 30 --jobs tools/test/jobs/todo-upnext-l.json
+PASS 106s #5 node tools/test/ui-check.js 'features/todo/dev.html?widgets=upnext:M&theme=dark' --widths 390,820,1440 --larger --max 30 --jobs tools/test/jobs/todo-upnext-m.json
+PASS 106s #6 node tools/test/ui-check.js 'features/todo/dev.html?widgets=upnext:S&theme=dark' --widths 390,820,1440 --larger --max 30 --jobs tools/test/jobs/todo-upnext-s.json
