@@ -1,0 +1,16 @@
+$ WIDTHS=390,1440 node tools/test/buttons.js 'features/budget/preview.html?widgets=budget:M'
+buttons.js: 90 control-state measurements (66 labels, 42 icons) over features/budget/preview.html?widgets=budget:M · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/budget/preview.html?widgets=budget:M 390 precision light  rest 0s 0
+features/budget/preview.html?widgets=budget:M 390 almanac light  rest 3s 15
+features/budget/preview.html?widgets=budget:M 390 daylight light  rest 2s 30
+features/budget/preview.html?widgets=budget:M 1440 precision light  rest 2s 45
+features/budget/preview.html?widgets=budget:M 1440 almanac light  rest 2s 60
+features/budget/preview.html?widgets=budget:M 1440 daylight light  rest 2s 75
+
+

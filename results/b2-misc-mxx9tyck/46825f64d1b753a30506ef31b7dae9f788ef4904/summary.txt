@@ -1,0 +1,10 @@
+request: b2-misc-mxx9tyck by builder
+FAIL 84s #1 all node tests
+    not ok 225 - tools/release/build.test.js
+    error: 'test failed'
+PASS 1s #2 functions tests
+PASS 5s #3 node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:L&sec=categories' --widths 390,1440
+PASS 5s #4 node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:M' --widths 390,1440
+PASS 5s #5 node tools/test/contrast.js 'features/budget/preview.html?widgets=budget:L&theme=dark&sheet=import' --widths 390,1440
+PASS 23s #6 WIDTHS=390,1440 node tools/test/buttons.js 'features/budget/preview.html?widgets=budget:L&sec=recurring'
+PASS 15s #7 WIDTHS=390,1440 node tools/test/buttons.js 'features/budget/preview.html?widgets=budget:M'
