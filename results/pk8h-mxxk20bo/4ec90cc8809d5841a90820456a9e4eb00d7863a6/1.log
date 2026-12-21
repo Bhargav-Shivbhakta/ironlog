@@ -1,0 +1,64 @@
+$ node tools/test/peek-compare.js clock --widths 390,1440 2>&1 | cut -c1-300
+PASS  clock S 390px precision light
+PASS  clock S 390px precision dark
+PASS  clock S 390px almanac light
+PASS  clock S 390px almanac dark
+PASS  clock S 390px daylight light
+PASS  clock S 390px daylight dark
+PASS  clock M 390px precision light
+PASS  clock M 390px precision dark
+PASS  clock M 390px almanac light
+PASS  clock M 390px almanac dark
+PASS  clock M 390px daylight light
+PASS  clock M 390px daylight dark
+FAIL  clock L 390px precision light  pixels {"px":302,"box":[24,422,325,422]}
+FAIL  clock L 390px precision dark  pixels {"px":302,"box":[24,422,325,422]}
+FAIL  clock L 390px almanac light  pixels {"px":308,"box":[25,446,332,446]}
+PASS  clock L 390px almanac dark
+PASS  clock L 390px daylight light
+PASS  clock L 390px daylight dark
+FAIL  clock W 390px precision light  pixels {"px":302,"box":[24,422,325,422]}
+FAIL  clock W 390px precision dark  pixels {"px":302,"box":[24,422,325,422]}
+FAIL  clock W 390px almanac light  pixels {"px":308,"box":[25,446,332,446]}
+PASS  clock W 390px almanac dark
+PASS  clock W 390px daylight light
+PASS  clock W 390px daylight dark
+FAIL  clock T 390px precision light  pixels {"px":302,"box":[24,422,325,422]}
+FAIL  clock T 390px precision dark  pixels {"px":302,"box":[24,422,325,422]}
+FAIL  clock T 390px almanac light  pixels {"px":308,"box":[25,446,332,446]}
+PASS  clock T 390px almanac dark
+PASS  clock T 390px daylight light
+PASS  clock T 390px daylight dark
+FAIL  clock S 1440px precision light  pixels {"px":19,"box":[47,161,57,175]}
+FAIL  clock S 1440px precision dark  HTML differs; pixels {"px":320,"box":[47,59,157,175]}
+FAIL  clock S 1440px almanac light  pixels {"px":19,"box":[18,160,154,172]}
+PASS  clock S 1440px almanac dark
+PASS  clock S 1440px daylight light
+PASS  clock S 1440px daylight dark
+PASS  clock M 1440px precision light
+FAIL  clock M 1440px precision dark  pixels {"px":636,"box":[28,55,201,175]}
+PASS  clock M 1440px almanac light
+PASS  clock M 1440px almanac dark
+PASS  clock M 1440px daylight light
+PASS  clock M 1440px daylight dark
+FAIL  clock L 1440px precision light  pixels {"px":324,"box":[17,30,350,422]}
+FAIL  clock L 1440px precision dark  pixels {"px":328,"box":[18,30,350,422]}
+PASS  clock L 1440px almanac light
+PASS  clock L 1440px almanac dark
+PASS  clock L 1440px daylight light
+PASS  clock L 1440px daylight dark
+FAIL  clock W 1440px precision light  pixels {"px":696,"box":[15,30,722,422]}
+FAIL  clock W 1440px precision dark  pixels {"px":702,"box":[15,30,722,422]}
+PASS  clock W 1440px almanac light
+PASS  clock W 1440px almanac dark
+PASS  clock W 1440px daylight light
+PASS  clock W 1440px daylight dark
+FAIL  clock T 1440px precision light  pixels {"px":321,"box":[19,36,335,856]}
+FAIL  clock T 1440px precision dark  pixels {"px":320,"box":[19,36,335,856]}
+PASS  clock T 1440px almanac light
+PASS  clock T 1440px almanac dark
+FAIL  clock T 1440px daylight light  pixels {"px":344,"box":[18,202,335,796]}
+FAIL  clock T 1440px daylight dark  pixels {"px":344,"box":[18,202,335,796]}
+39 of 60 pass
+
+
