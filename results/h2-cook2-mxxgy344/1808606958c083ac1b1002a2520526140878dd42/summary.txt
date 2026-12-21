@@ -1,0 +1,3 @@
+request: h2-cook2-mxxgy344 by builder
+PASS 396s #1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-tall.json --page 'features/grocery/dev.html?widgets=cook:T&hour=12' --widths 820,1440
+PASS 461s #2 node tools/test/training-taps.js tools/test/jobs/grocery-cook-wide.json --page 'features/grocery/dev.html?widgets=cook:W&hour=12' --widths 820,1440
