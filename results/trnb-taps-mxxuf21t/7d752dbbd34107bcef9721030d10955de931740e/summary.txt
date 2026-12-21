@@ -1,0 +1,76 @@
+request: trnb-taps-mxxuf21t by builder
+TIMEOUT 1800s #1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page 'app/index.html?widgets=training:L' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | 2 See readiness and its reasons | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 3 Preview the whole workout | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 4 Swap today for another day | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 4 Take a rest day | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 4 Back to the plan after a swap | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 5 Daily check-in, filled in from yesterday, then Save | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | 6 See today's goals | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | 7 See own and partner's streak | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 8 Log a set | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 9 Log effort for the set | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 11 Add a set, take it away | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 12 Next exercise | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 13 Save with sets missing: warning, Save anyway, finished sheet | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 14 Switch an exercise to lb | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 15 New best on a set | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 15 Start, finish and see the summary with next-time tips | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 16 Rest timer starts, +15 s | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | 16 Rest timer: skip | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 17 Plate calculator | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 18 Skip an exercise | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 18 Remove an exercise for today | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 19 Add a custom exercise for today | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 20 Warm-up checklist | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | 31 Change a target (steps) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 30 Move the programme start date | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 61 Period plan after the check-in | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 70 Create a programme day (set-up, once) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 6 Swap an exercise for a like-for-like one | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 71 Find an exercise in the library and read how | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 73 Quick workout for 20 minutes | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 74 Export my workouts as a file | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 75 Turn on Strava import (off until keys) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | 72 See my circle | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 21 Log cardio, filled in from last time | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | 21 Remove a cardio session logged today | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 22 Guided session opens | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | 22 Log a set in the guided session | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | new Set type: warm-up | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | new Set effort number (RPE) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | new Superset with the next exercise | locator.click: Timeout 3000ms exceeded.
+PASS 969s #2 for s in m:M s:S tall:T wide:W; do node tools/test/training-taps.js tools/test/jobs/training-${s%:*}.json --page "app/index.html?widgets=training:${s#*:}" --widths 390,1440 || true; done
+    FAIL precision 390 | daily  1 tap  | M M: Check in, then Save | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | M M: Start guided in one tap (after the check-in) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | M M: Log set in one tap | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  1 tap  | M M: Preview | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  1 tap  | M M: Goals from the ring | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | JS errors: Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization
+    FAIL precision 1440 | daily  1 tap  | M M: Check in, then Save | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | M M: Start guided in one tap (after the check-in) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | M M: Log set in one tap | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | M M: Preview | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | M M: Goals from the ring | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | JS errors: Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization
+    FAIL precision 390 | daily  1 tap  | S S: Check in, then Save | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | S S: Start (after the check-in) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | JS errors: Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization
+    FAIL precision 1440 | daily  1 tap  | S S: Check in, then Save | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | S S: Start (after the check-in) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | JS errors: Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization
+    FAIL precision 390 | daily  0 taps | T Tall: goal rings open the goals | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | T Tall: logger and up-next list on the page | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | T Tall: jump to an exercise in the list | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | JS errors: Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization
+    FAIL precision 1440 | daily  1 tap  | T Tall: goal rings open the goals | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | T Tall: logger and up-next list on the page | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | T Tall: jump to an exercise in the list | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | JS errors: Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization
+    FAIL precision 390 | daily  0 taps | W Wide: readiness line opens the check-in | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | W Wide: list on the left, logger on the right | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  1 tap  | W Wide: ⋯ is there | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | JS errors: Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization
+    FAIL precision 1440 | daily  1 tap  | W Wide: list on the left, logger on the right | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | W Wide: ⋯ is there | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | JS errors: Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization | Cannot access 'say' before initialization
