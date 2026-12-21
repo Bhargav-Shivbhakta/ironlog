@@ -1,6 +1,7 @@
 // The Plan tray, suggested times before deadlines, own blocks, and breaking a big job into dated steps (CR-30..36).
 // Pure: the tray holds To-Do tasks with no day; dragging one onto a day makes a block (a Calendar event of kind "block" linked to the task); a suggestion is a free gap before a deadline.
 import { addDays, daysBetween } from '../time/civil.js';
+import { t as tr } from './strings.js';
 import { toMin, fromMin } from './dates.js';
 import { freeGaps } from './findtime.js';
 
@@ -27,7 +28,7 @@ export function suggest(tasks, { today, nowMin, dayBusy, window = { from: '09:00
       const lo = Math.max(toMin(window.from), date === today ? Math.ceil((nowMin + 10) / 15) * 15 : 0), hi = toMin(window.to), busy = (dayBusy(date) || []).concat(used.get(date) || []);
       const gap = freeGaps(busy, lo, hi, 5).filter((g) => g.end - g.start >= need)[0]; if (!gap) continue;
       const start = Math.ceil(gap.start / 15) * 15; if (start + need > gap.end) continue;
-      (used.get(date) || used.set(date, []).get(date)).push({ start, end: start + need }); out.push({ taskId: t.id, title: t.title, due: t.due, date, start, end: start + need, text: fromMin(start) + '\u2013' + fromMin(start + need), why: back === 0 ? 'Before it is due' : back + (back === 1 ? ' day' : ' days') + ' before it is due' }); break;
+      (used.get(date) || used.set(date, []).get(date)).push({ start, end: start + need }); out.push({ taskId: t.id, title: t.title, due: t.due, date, start, end: start + need, text: fromMin(start) + '\u2013' + fromMin(start + need), why: back === 0 ? tr('Before it is due') : back === 1 ? tr('1 day before it is due') : tr('{n} days before it is due', { n: back }) }); break;
     }
     if (out.length >= max) break;
   }

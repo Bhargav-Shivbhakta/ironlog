@@ -1,22 +1,24 @@
 // The sheets for one item and for adding: item, edit (with the plain-language line), browse (List, Day, Week, Month, Deadlines), show, search.
 // Taken from design/widgets/calendar.html; each sheet is a function (V, state, ctx) -> {t, b, f?, focus?}.
 import { ic, esc, ibtn, btn, kv, notice, chips, chip, seg, tog, sg } from './html.js';
-import { WL, MO, MS, hm, dn, mon, longDay, shortDay, dayName, moLabel, subOf, appOf, fromNow, whenTxt, SRC, APP } from './model.js';
+import { WL, MO, MS, hm, dn, mon, longDay, shortDay, dayName, moLabel, subOf, appOf, fromNow, whenTxt, colorStyle, SRC, APP } from './model.js';
 import { strip, row, listBody, monthGridHtml } from './views.js';
 import { t } from '../../engines/calendar/strings.js';
 import * as Vw from '../../engines/calendar/views.js';
 import * as R from '../../engines/calendar/repeat.js';
 import { hourGrid } from './grid.js';
 import * as M from '../../engines/calendar/model.js';
+import { niceInput } from '../../engines/calendar/fmt.js';
+import { dayFrom } from '../../engines/calendar/dates.js';
 import { addDays } from '../../engines/time/civil.js';
 import { monday, shiftMonth } from '../../engines/calendar/dates.js';
 
 const evOf = (V, it) => (it && it.ref ? V.E.byId(it.ref) : null);
 const people = (V, e) => { const l = V.E.whoIsComing ? V.E.whoIsComing(e.id) : null; return l; };
 export function item(V, S) {
-  const it = V.byRef(S.id); if (!it) return { t: t('Gone'), b: `<p class="empty">${esc(t('That item is gone.'))}</p>` };
-  const e = it.src === 'event' ? evOf(V, it) : null, sx = SRC[it.src] || ['', ''], ac = Vw.mainAction(it, { now: V.nowMin, today: V.today }), big = Vw.isBig(it) ? Vw.countdown(it, V.today) : null, mine = e && !(e.source && e.source.readOnly) && it.who !== 'partner';
-  let b = `<p class="src-line" data-app="${esc(appOf(it))}"><span class="ev-bar" aria-hidden="true"></span>${esc(sx[0])} \u00b7 ${esc(sx[1])}${it.kindName ? ' \u00b7 ' + esc(it.kindName) : ''}</p>`
+  const it = V.byRef(S.id) || S.found; if (!it) return { t: t('Gone'), b: `<p class="empty">${esc(t('That item is gone.'))}</p>` };
+  const e = it.src === 'event' ? evOf(V, it) : null, sx = SRC[it.src] || ['', ''], ac = Vw.mainAction(it, { now: V.nowMin, today: V.today }), big = Vw.isBig(it) ? Vw.countdown(it, V.today) : null, editable = e && !(e.source && e.source.readOnly), mine = editable && it.who !== 'partner';
+  let b = `<p class="src-line" data-app="${esc(appOf(it))}"${colorStyle(it)}><span class="ev-bar" aria-hidden="true"></span>${esc(sx[0])} \u00b7 ${esc(sx[1])}${it.kindName ? ' \u00b7 ' + esc(it.kindName) : ''}</p>`
     + `<div class="ish-when"><b>${esc(dayName(V, it.date) === longDay(it.date) ? longDay(it.date) : dayName(V, it.date) + ', ' + dn(it.date) + ' ' + MO[mon(it.date)])}</b><span>${esc(it.src === 'reminder' ? t('In {n} days', { n: Math.max(0, Math.round((Date.parse(it.date) - Date.parse(V.today)) / 864e5)) }) + ' \u00b7 ' + (it.repeat || t('Once')) : whenTxt(it) + (fromNow(V, it) ? ' \u00b7 ' + fromNow(V, it) : ''))}</span></div>`;
   if (big) b += `<div class="notice ok" role="status">${ic('timer')}<div><b class="cdn">${esc(big.text)}</b>${big.ready ? `<br><button type="button" class="btn btn--plain btn--s" data-act="cal.ready|${esc(it.ref)}">${esc(t(big.ready))}</button>` : ''}</div></div>`;
   let rows = '';
@@ -30,6 +32,7 @@ export function item(V, S) {
   if (it.src === 'deadline' || it.src === 'holiday') rows += kv('info', it.sub || '');
   if (e && e.note) rows += kv('lock', e.note, t('Private note. Only you see this'));
   if (it.notes) rows += kv('message-square', it.notes);
+  for (const l of it.linked || []) rows += `<li><button type="button" class="row" data-act="cal.app|todo|${esc(l.id)}"><span class="row-lead">${ic('list-checks')}</span><span class="row-text"><span class="row-title">${esc(l.title)}</span><span class="row-sub">${esc(t('Open in To-Do'))}</span></span></button></li>`;
   if (rows) b += `<ul class="list kv" role="list">${rows}</ul>`;
   if (e && (e.invitees || []).length) { const w = V.E.whoIsComing(e.id); b += sg(t('Invited'), `<p class="wsub">${esc(w.summary)}</p>` + (w.list.length ? `<ul class="list kv" role="list">${w.list.map((p) => kv(p.status === 'yes' ? 'circle-check' : p.status === 'no' ? 'circle-x' : 'clock', p.name || p.email || V.name(p.uid), t(({ yes: 'Going', maybe: 'Maybe', no: 'Can\u2019t', pending: 'Waiting' })[p.status || 'pending'])).replace('<li>', '<li>')).join('')}</ul>` : `<p class="wsub">${esc(t('Who is coming is shown to people invited.'))}</p>`)); }
   if (e && V.E.waiting && (e.invitees || []).some((p) => p.uid === V.me)) b += sg(t('Your answer'), `<div class="rsvp">${[['yes', t('Going')], ['maybe', t('Maybe')], ['no', t('Can\u2019t')]].map(([k, l]) => `<button type="button" class="btn btn--secondary btn--s" data-act="cal.rsvp|${esc(e.id)}|${k}">${esc(l)}</button>`).join('')}</div>`);
@@ -40,25 +43,28 @@ export function item(V, S) {
   if (it.src === 'task' || it.src === 'deadline') { const n = V.day(it.date).filter((x) => x.src === 'event' && x.t != null).length; if (n >= 4) b += notice('triangle-alert', esc(t('A busy day: {n} events are already on {d}.', { n, d: longDay(it.date) }))); }
   let f = '';
   if (e && (e.kind === 'block' || it.src === 'task') && (it.dur || 0) > 0) f += `<button type="button" class="btn btn--secondary" data-act="cal.focus|${esc(it.id)}">${ic('timer')}${esc(t('Focus on this'))}</button>`;
-  if (ac) f += ac.id === 'done' ? `<button type="button" class="btn btn--primary" data-act="cal.done|${esc(it.id)}">${ic(ac.icon)}${esc(it.done ? t('Not done') : t('Mark done'))}</button>` : `<button type="button" class="btn btn--primary" data-act="cal.${ac.id === 'join' ? 'join' : ac.id === 'map' ? 'map' : 'app'}|${ac.id === 'app' ? esc(ac.app) : esc(it.id)}">${ic(ac.icon)}${esc(t(ac.label))}</button>`;
-  if (mine || it.src === 'reminder') f += `<button type="button" class="btn btn--neutral" data-act="cal.edit|${esc(it.src === 'reminder' ? it.ref : it.ref)}|${esc(it.src)}">${ic('pencil')}${esc(t('Edit'))}</button>`;
+  if (it.src === 'task' || it.src === 'chore') f += `<button type="button" class="btn btn--secondary" data-act="cal.app|${it.src === 'task' ? 'todo' : 'chores'}|${esc(it.ref)}">${ic('external-link')}${esc(it.src === 'task' ? t('Open in To-Do') : t('Open in Chores'))}</button>`;
+  if (ac) f += ac.id === 'done' ? `<button type="button" class="btn btn--primary" data-act="cal.done|${esc(it.id)}">${ic(ac.icon)}${esc(it.done ? t('Not done') : t('Mark done'))}</button>` : `<button type="button" class="btn btn--primary" data-act="cal.${ac.id === 'join' ? 'join' : ac.id === 'map' ? 'map' : 'app'}|${ac.id === 'app' ? esc(ac.app) + '|' + esc(it.ref) : esc(it.id)}">${ic(ac.icon)}${esc(t(ac.label))}</button>`;
+  if (editable || it.src === 'reminder') f += `<button type="button" class="btn btn--neutral" data-act="cal.edit|${esc(it.src === 'reminder' ? it.ref : it.ref)}|${esc(it.src)}">${ic('pencil')}${esc(t('Edit'))}</button>`;
   if (mine) f += `<button type="button" class="btn btn--neutral" data-act="cal.sheet|invite|${esc(e.id)}">${ic('user-plus')}${esc(t('Invite'))}</button>`;
-  if (mine || it.src === 'reminder') f += `<button type="button" class="btn btn--neutral del" data-act="${it.repeat && it.src === 'event' ? 'cal.sheet|cancel|' + esc(it.ref) + '|' + esc(it.occ || it.date) : 'cal.del|' + esc(it.ref) + '|' + esc(it.src)}">${ic('trash-2')}${esc(t('Delete'))}</button>`;
+  if (editable || it.src === 'reminder') f += `<button type="button" class="btn btn--neutral del" data-act="${it.repeat && it.src === 'event' ? 'cal.sheet|cancel|' + esc(it.ref) + '|' + esc(it.occ || it.date) : 'cal.del|' + esc(it.ref) + '|' + esc(it.src)}">${ic('trash-2')}${esc(t('Delete'))}</button>`;
   if (!ac && !f) f = `<button type="button" class="btn btn--neutral" data-act="cal.app|${esc(APP[it.src] || 'calendar')}">${ic('external-link')}${esc(t('Open in {app}', { app: sx[1] }))}</button>`;
   return { t: it.title, b, f: `<div class="acts">${f}</div>` };
 }
 // ---- add and edit ----
 export function newDraft(V, type = 'event') {
-  const date = V.sel < V.today ? V.today : V.sel, d = { type, id: null, title: '', date, endDate: '', wk: monday(date), allDay: false, start: '', minutes: 60, rep: '', rule: null, alerts: 'default', shared: false, place: '', kind: 'event', tz: '', note: '', notes: '', countdown: false, circleId: '', quick: '', name: '', month: +date.slice(5, 7), day: String(dn(date)), circle: 'other', categoryId: 'cat-birthday', remind: 'day', scope: 'home' };
+  const date = V.sel < V.today ? V.today : V.sel, d = { type, id: null, title: '', date, endDate: '', wk: monday(date), allDay: false, start: '', minutes: 60, rep: '', rule: null, until: '', color: '', whose: 'me', alerts: 'default', shared: false, place: '', kind: 'event', tz: '', note: '', notes: '', countdown: false, circleId: '', quick: '', name: '', month: +date.slice(5, 7), day: String(dn(date)), circle: 'other', categoryId: 'cat-birthday', remind: 'day', scope: 'home' };
   const st = date === V.today ? Math.max(9 * 60, Math.ceil((V.nowMin + 1) / 60) * 60) : 9 * 60; d.start = hm(st); return d;
 }
 export function draftOf(V, it) {
   if (it.src === 'reminder') { const o = V.E.state().occasions.find((x) => x.id === it.ref); return o ? { type: 'reminder', id: o.id, name: o.name, title: o.name, date: it.date, wk: monday(it.date), month: o.month, day: String(o.day), circle: o.circle || 'other', categoryId: o.categoryId, remind: o.remind || 'day', year: o.year || null, note: o.note || '', scope: o.scope || 'home' } : null; }
   const e = V.E.byId(it.ref); if (!e) return null; const mins = e.allDay ? 0 : M.minutesOf(e);
-  return { type: 'event', id: e.id, title: e.title, date: e.start.date, endDate: e.allDay && e.end.date > e.start.date ? e.end.date : '', wk: monday(e.start.date), allDay: e.allDay, start: e.start.time ? hm(M.minutesOf ? (+e.start.time.slice(0, 2) * 60 + +e.start.time.slice(3, 5)) : 0) : '9:00', minutes: mins || 60, rep: R.choiceOf(e.repeat), rule: e.repeat, alerts: e.alerts && e.alerts.length ? e.alerts : 'none', shared: e.owner === null, place: e.place || e.url || '', kind: e.kind || 'event', tz: e.start.tz || '', note: e.note || '', notes: e.notes || '', countdown: !!e.countdown, rotation: e.rotation || null, circleId: (e.milestone && e.milestone.circleId) || '' };
+  return { type: 'event', id: e.id, title: e.title, date: e.start.date, endDate: e.allDay && e.end.date > e.start.date ? e.end.date : '', wk: monday(e.start.date), allDay: e.allDay, start: e.start.time ? hm(M.minutesOf ? (+e.start.time.slice(0, 2) * 60 + +e.start.time.slice(3, 5)) : 0) : '9:00', minutes: mins || 60, rep: R.choiceOf(e.repeat && { ...e.repeat, until: undefined }), rule: e.repeat, until: (e.repeat && e.repeat.until) || '', color: M.hexColor(e.color), whose: e.owner && e.owner !== V.me ? 'partner' : 'me', was: { shared: e.owner === null || !!e.shared, whose: e.owner && e.owner !== V.me ? 'partner' : 'me', color: M.hexColor(e.color) }, locked: !!(e.source || e.legacy), alerts: e.alerts && e.alerts.length ? e.alerts : 'none', shared: e.owner === null || !!e.shared, place: e.place || e.url || '', kind: e.kind || 'event', tz: e.start.tz || '', note: e.note || '', notes: e.notes || '', countdown: !!e.countdown, rotation: e.rotation || null, circleId: (e.milestone && e.milestone.circleId) || '' };
 }
 const field = (id, label, inner, help) => `<div class="f-grp"><label class="f-lab" for="${id}">${esc(label)}</label>${inner}${help ? `<p class="f-help">${esc(help)}</p>` : ''}</div>`;
 const input = (id, key, val, o = {}) => `<div class="input-wrap">${o.icon ? ic(o.icon, 'icon--s lead') : ''}<input class="input" id="${id}" data-f="${key}" data-in="cal.f.in|${key}" autocomplete="off"${o.mode ? ` inputmode="${o.mode}"` : ''}${o.ph ? ` placeholder="${esc(o.ph)}"` : ''} value="${esc(val)}"></div>`;
+const iso = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+const shown = (v) => (iso(v) ? niceInput(v) : v || '');
 const fset = (k, v, cur, label) => chip(`cal.f.set|${k}|${esc(v)}`, label, String(cur) === String(v));
 export function edit(V, S) {
   const d = S.draft, ev = d.type === 'event'; let b = '';
@@ -68,14 +74,17 @@ export function edit(V, S) {
   if (ev) {
     b += `<div class="f-grp"><div class="f-dayhead"><span class="f-lab" id="fl-day">${esc(t('Day'))} \u00b7 <span class="f-when">${esc(dayName(V, d.date) === longDay(d.date) ? longDay(d.date) : dayName(V, d.date) + ', ' + dn(d.date) + ' ' + MO[mon(d.date)])}</span></span><span class="f-wknav">${ibtn('cal.f.wk|-1', 'chevron-left', t('Previous week'))}${ibtn('cal.f.wk|1', 'chevron-right', t('Next week'))}</span></div><div class="f-pick">${strip({ ...V, strip: (w) => Vw.weekStrip(V.all, w, d.date, V.f, V.today, V.nowMin), heavy: V.heavy, wk: d.wk }, d.wk, 'cal.f.day')}</div></div>`;
     b += tog('cal.f.allday', t('All day'), d.allDay);
-    if (d.allDay) b += `<div class="f-grp"><label class="f-lab" for="f-end">${esc(t('Last day (for a trip or a few days)'))}</label>${input('f-end', 'endDate', d.endDate, { mode: 'numeric', ph: t('Same day, or 2026-12-24') })}${S.err === 'endDate' ? `<p class="f-err" role="alert">${esc(t('Type a day like 2026-12-24.'))}</p>` : ''}</div>`;
+    if (d.allDay) b += `<div class="f-grp"><label class="f-lab" for="f-end">${esc(t('Last day (for a trip or a few days)'))}</label>${input('f-end', 'endDate', shown(d.endDate), { ph: t('Same day, or a day like 24 Dec') })}${S.err === 'endDate' ? `<p class="f-err" role="alert">${esc(t('Type a day like 24 Dec, on or after the first day.'))}</p>` : ''}</div>`;
     else b += field('f-start', t('Starts'), input('f-start', 'start', d.start, { icon: 'clock', mode: 'numeric' }) + (S.err === 'start' ? `<p class="f-err" role="alert">${esc(t('Type a time like 16:00 or 4pm.'))}</p>` : '') + `<div id="f-clash">${clashBox(S)}</div>`, t('Type a time, or pick one')) + chips(['9:00', '12:00', '15:00', '18:00'].map((x) => fset('start', x, d.start, x)), t('Quick start times'))
       + `<div class="f-grp"><span class="f-lab" id="fl-dur">${esc(t('How long'))}</span>${seg('cal.f.set|minutes', [[15, '15 min'], [30, '30 min'], [60, '1 h'], [90, '1\u00bd h'], [120, '2 h']], d.minutes, t('How long'))}</div>`;
     b += sg(t('Repeat'), chips(R.CHOICES.map(([v, l]) => fset('rep', v, d.rep, t(l))).concat(d.rep === 'custom' ? [fset('rep', 'custom', d.rep, d.rule ? R.describe(d.rule) : t('Custom'))] : []), t('Repeat')));
+    if (d.rep) b += field('f-until', t('Ends'), input('f-until', 'until', shown(d.until), { icon: 'repeat', ph: t('Never, or a day like 24 Dec') }) + (S.err === 'until' ? `<p class="f-err" role="alert">${esc(t('Type a day like 24 Dec.'))}</p>` : S.err === 'before' ? `<p class="f-err" role="alert">${esc(t('"Repeat until" is before the first date, so the event would never show.'))}</p>` : ''));
     b += sg(t('Alert'), chips([['default', t('Standard for this kind')]].concat(M.ALERT_CHOICES.map(([v, l]) => [v, t(l)])).map(([v, l]) => fset('alerts', v, Array.isArray(d.alerts) ? (d.alerts.length ? d.alerts[0] : 'none') : d.alerts, l)), t('Alert')));
     b += sg(t('Kind'), chips(M.KINDS.map((k) => fset('kind', k, d.kind, t(k[0].toUpperCase() + k.slice(1)))), t('Kind')));
+    b += sg(t('Colour'), chips(M.COLORS.map(([c, l]) => `<button type="button" class="chip" role="radio" aria-checked="${(d.color || '') === c}" data-act="cal.f.set|color|${c}"><span class="cdot"${c ? ` style="--evc:${c}"` : ''} aria-hidden="true"></span>${esc(t(l))}</button>`), t('Colour')));
     if ((V.settings.rotations || []).length) b += sg(t('Rotation'), chips([`<button type="button" class="chip" role="radio" aria-checked="${!d.rotation}" data-act="cal.f.rot|">${esc(t('Every time'))}</button>`].concat(V.settings.rotations.flatMap((r, i) => r.pattern.map((L) => `<button type="button" class="chip" role="radio" aria-checked="${!!d.rotation && d.rotation.id === r.id && d.rotation.on === L}" data-act="cal.f.rot|${i}|${esc(L)}">${esc(r.name + ' ' + L)}</button>`))), t('Rotation')));
-    if (V.partner && !d.id) b += `<ul class="list" role="list"><li>${tog('cal.f.shared', t('Share with {name}', { name: V.partnerName }), d.shared, { sub: t('{name} sees it and gets the alert too', { name: V.partnerName }) })}</li></ul>`;
+    if (V.partner && !d.locked) { if (!d.shared) b += sg(t('Whose calendar'), chips([['me', t('Me')], ['partner', V.partnerName]].map(([w, l]) => fset('whose', w, d.whose || 'me', l)), t('Whose calendar')));
+      b += `<ul class="list" role="list"><li>${tog('cal.f.shared', t('Share with {name}', { name: V.partnerName }), d.shared, { sub: t('{name} sees it and gets the alert too', { name: V.partnerName }) })}</li></ul>`; }
     b += field('f-place', t('Place or link'), input('f-place', 'place', d.place, { icon: 'map-pin', ph: t('Optional') }));
     b += field('f-tz', t('Time zone (leave empty for yours)'), input('f-tz', 'tz', d.tz, { icon: 'globe', ph: t('London, Tokyo or Europe/London') }) + (S.err === 'tz' ? `<p class="f-err" role="alert">${esc(t('That zone is not known.'))}</p>` : ''));
     b += field('f-note', t('Private note'), `<textarea class="input" id="f-note" data-f="note" data-in="cal.f.in|note" rows="2" placeholder="${esc(t('Only you see this'))}">${esc(d.note)}</textarea>`) + field('f-notes', t('Notes'), `<textarea class="input" id="f-notes" data-f="notes" data-in="cal.f.in|notes" rows="2">${esc(d.notes)}</textarea>`);
@@ -108,7 +117,8 @@ export function browse(V, S) {
 export function show(V) {
   const f = V.f, cs = V.E.chips();
   const people_ = `<div class="seg seg--block" role="radiogroup" aria-label="${esc(t('Whose calendar'))}">${[['both', t('Both')], ['me', t('Me')]].concat(V.partner ? [['partneronly', V.partnerName]] : []).map(([v, l]) => `<button type="button" role="radio" aria-checked="${f.who === v}" data-act="cal.who|${v}">${esc(l)}</button>`).join('')}</div>`;
-  return { t: t('Show'), b: sg(t('Whose calendar'), people_) + sg(t('Show'), `<ul class="list" role="list">${Vw.SHOWS.map((s) => `<li><label class="row"><span class="sdot" data-app="${esc(s[2])}" aria-hidden="true"></span><span class="row-text"><span class="row-title">${esc(t(s[1]))}</span></span><input type="checkbox" class="toggle" role="switch" data-chg="cal.show|${esc(s[0])}"${f.show[s[0]] !== false ? ' checked' : ''} aria-label="${esc(t(s[1]))}"></label></li>`).join('')}</ul>`)
+  const keys = Vw.SHOWS.map((s) => s[0]).filter((k) => k !== 'dim').concat('sub'), all = keys.every((k) => f.show[k] !== false);
+  return { t: t('Show'), b: sg(t('Whose calendar'), people_) + sg(t('Show'), `<button type="button" class="btn btn--secondary btn--s" data-act="cal.showall|${all ? 0 : 1}">${esc(all ? t('Clear all') : t('Show all'))}</button><ul class="list" role="list">${Vw.SHOWS.map((s) => `<li><label class="row"><span class="sdot" data-app="${esc(s[2])}" aria-hidden="true"></span><span class="row-text"><span class="row-title">${esc(t(s[1]))}</span></span><input type="checkbox" class="toggle" role="switch" data-chg="cal.show|${esc(s[0])}"${f.show[s[0]] !== false ? ' checked' : ''} aria-label="${esc(t(s[1]))}"></label></li>`).join('')}</ul>`)
     + (cs.filter((c) => c.kind !== 'person' && c.kind !== 'household').length ? sg(t('Calendars'), `<ul class="list" role="list">${cs.filter((c) => c.kind !== 'person' && c.kind !== 'household').map((c) => `<li>${tog('cal.chip|' + esc(c.id), c.name, c.on)}</li>`).join('')}</ul>`) : '') + `<p class="wsub">${esc(t('Colours: Calendar, To-Do, Chores and Schedule each keep their own.'))}</p>` };
 }
 export function searchResults(V, S) {
@@ -119,6 +129,6 @@ export function search(V, S) {
   return { t: t('Search'), focus: '#cal-q', b: `<div class="input-wrap">${ic('search', 'icon--s lead')}<input class="input" id="cal-q" data-in="cal.search" autocomplete="off" placeholder="${esc(t('A word, a place, or a day like Dec 24'))}" value="${esc(S.q || '')}" aria-label="${esc(t('Search the calendar'))}"></div><div id="cal-res" class="f-grp" aria-live="polite">${searchResults(V, S)}</div>` };
 }
 edit.load = async (V, S) => { S.circles = await V.E.circles(); };
-item.load = async (V, S) => { const it = V.byRef(S.id); S.wx = null; if (it && V.settings.toggles.weather && V.E.isOutdoor(it)) { const r = await V.E.weatherFor(it).catch(() => null); if (r && r.ok) S.wx = r; } };
+item.load = async (V, S) => { let it = V.byRef(S.id); S.found = null; if (!it && String(S.id).startsWith('occ:')) { const day = String(S.id).split(':').pop(); it = S.found = V.E.occItems(day, day).find((i) => i.id === S.id) || null; } S.wx = null; if (it && V.settings.toggles.weather && V.E.isOutdoor(it)) { const r = await V.E.weatherFor(it).catch(() => null); if (r && r.ok) S.wx = r; } };
 export const SHEETS = { item, edit, browse, show, search };
 export { shiftMonth };

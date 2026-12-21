@@ -1,6 +1,7 @@
 // The hour grid by hand: drag a block to a new time (and day in Week), drag its bottom edge to change the length, or use keys.
 // 5-minute snap. A move tells the invitees and Undo puts it back (same engine call as every other move). Touch: press and hold a block to drag it.
 import * as G from '../../engines/calendar/grid.js';
+import { niceDate } from '../../engines/calendar/fmt.js';
 import { t } from '../../engines/calendar/strings.js';
 
 export function installGridMove(ctx) {
@@ -23,11 +24,11 @@ export function installGridMove(ctx) {
     if (!d) return; if (!d.held) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) { clearTimeout(d.timer); d = null; } return; }
     if (!d.on && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return; d.on = true; e.preventDefault(); d.el.classList.add('dragging');
     const hrs = hrsOf(d.g), rect = body(d.g).getBoundingClientRect(), P = pph(d.g);
-    if (d.mode === 'resize') { d.to = G.resizeTo(d.it, G.minuteAt(e.clientY - rect.top, P, hrs)); d.el.style.height = (d.to.minutes / (hrs.to - hrs.from)) * 100 + '%'; say(e.clientX, e.clientY, G.label(d.it.t) + ' \u2013 ' + G.label(d.it.t + d.to.minutes) + ' \u00b7 ' + d.to.minutes + ' min'); return; }
+    if (d.mode === 'resize') { d.to = G.resizeTo(d.it, G.minuteAt(e.clientY - rect.top, P, hrs)); d.el.style.height = (d.to.minutes / (hrs.to - hrs.from)) * 100 + '%'; say(e.clientX, e.clientY, G.label(d.it.t) + ' \u2013 ' + G.label(d.it.t + d.to.minutes) + ' \u00b7 ' + t('{n} min', { n: d.to.minutes })); return; }
     const m = G.dragTo(d.it, G.minuteAt(e.clientY - d.grab - rect.top + 0.0001, P, hrs)), col = colAt(d.g, e.clientX); d.to = { ...m, date: col ? col.dataset.date : d.it.date };
     d.g.querySelectorAll('.tg-col.drop').forEach((c) => { if (c !== col) c.classList.remove('drop'); }); if (col) col.classList.add('drop');
     d.el.style.top = ((m.time - hrs.from) / (hrs.to - hrs.from)) * 100 + '%'; if (col && col !== d.el.parentNode && !d.moved) { d.moved = true; } 
-    say(e.clientX, e.clientY, G.label(m.time) + ' \u2013 ' + G.label(Math.min(1440, m.time + m.minutes)) + (d.to.date !== d.it.date ? ' \u00b7 ' + d.to.date.slice(5) : ''));
+    say(e.clientX, e.clientY, G.label(m.time) + ' \u2013 ' + G.label(Math.min(1440, m.time + m.minutes)) + (d.to.date !== d.it.date ? ' \u00b7 ' + niceDate(d.to.date, ctx.V().today) : ''));
   }, { passive: false });
   const end = async (cancel) => {
     const x = d; d = null; if (!x) return; clearTimeout(x.timer); clear(); x.el.classList.remove('dragging'); if (!x.on) return;

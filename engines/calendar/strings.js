@@ -1,5 +1,4 @@
 // Every word on the Calendar screens, in one place, ready to translate (CR-98). `t(key, vars)` fills {name} slots; an unknown key shows itself so a gap is easy to see.
-import { UI_STRINGS } from './strings-ui.js';
 const BASE = {
   'app.name': 'Calendar', 'who.both': 'Both', 'who.me': 'Me', 'who.partner': '{name}', 'who.label': 'Whose calendar', 'add': 'Add', 'add.event': 'Add event', 'today': 'Today', 'agenda': 'Agenda', 'month': 'Month', 'list': 'List', 'week': 'Week', 'day': 'Day', 'deadlines': 'Deadlines',
   'prev.week': 'Previous week', 'next.week': 'Next week', 'prev.month': 'Previous month', 'next.month': 'Next month', 'show': 'Show: whose calendar and what it shows', 'open.cal': 'Open Calendar', 'nothing.coming': 'Nothing coming up', 'nothing.today': 'Nothing else today', 'nothing.on': 'Nothing on {day}', 'nothing.day': 'Nothing on this day', 'nothing.30': 'Nothing in the next 30 days.',
@@ -22,8 +21,10 @@ const BASE = {
   'settings': 'Calendar settings', 'automations': 'Automations', 'mode.do': 'Do it', 'mode.ask': 'Ask me', 'mode.off': 'Off', 'insights': 'Insights', 'why': 'Why?', 'backup': 'Backup and files', 'export.ics': 'Download a calendar file', 'export.json': 'Download a full backup', 'import': 'Import a file', 'add.to.cal': 'Add to my calendar',
   'feedlink': 'Private subscribe link', 'feedlink.make': 'Make a link', 'feedlink.new': 'Make a new link (stops the old one)', 'feedlink.revoke': 'Stop sharing', 'feedlink.busy': 'Busy times only', 'feedlink.full': 'Everything',
   'booking': 'Bookable times', 'booking.requests': 'Requests', 'bin': 'Recently deleted', 'restore': 'Restore', 'offline.week': 'Saved for offline: the week ahead', 'gift': 'Gift ideas', 'card': 'Card',
-  'slot.cfg': 'Waiting for the CEO\u2019s extra feature list', 'toast.deleted': 'Deleted {title}', 'toast.moved': 'Moved {title} to {when}', 'toast.added': 'Added {title}', 'toast.saved': 'Saved {title}',
+  'toast.deleted': 'Deleted {title}', 'toast.moved': 'Moved {title} to {when}', 'toast.added': 'Added {title}', 'toast.saved': 'Saved {title}',
 };
-export const STRINGS = { ...UI_STRINGS, ...BASE };
+// The words the screens pass to t() are their own English text, so they need no table at run time; strings-ui.js lists them all for a translator.
+export const STRINGS = { ...BASE };
+export const setStrings = (map) => Object.assign(STRINGS, map);
 export const t = (key, vars = {}) => { const s = STRINGS[key] == null ? key : STRINGS[key]; return s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m)); };
 export const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);

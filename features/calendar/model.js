@@ -3,11 +3,14 @@
 import { addDays } from '../../engines/time/civil.js';
 import * as Vw from '../../engines/calendar/views.js';
 import { monday, dow, dn, mon, hm, monthFirst, isoWeek, toMin } from '../../engines/calendar/dates.js';
+import { hexColor } from '../../engines/calendar/model.js';
 import { APP, SRC } from '../../engines/calendar/sources.js';
 import { t } from '../../engines/calendar/strings.js';
 
 export const WD = Vw.WEEKDAYS, MO = Vw.MONTHS, WS = WD.map((x) => x.slice(0, 3)), MS = MO.map((x) => x.slice(0, 3)), WL = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 export { APP, SRC, hm, dn, mon, dow, monday, isoWeek, toMin };
+// an event's own colour, when the person chose one (old stored theme colours mean "the Calendar's own")
+export const colorStyle = (it) => (hexColor(it && it.color) ? ` style="--evc:${hexColor(it.color)}"` : '');
 export const longDay = (s) => WD[dow(s)] + ' ' + dn(s) + ' ' + MO[mon(s)];
 export const shortDay = (s) => WS[dow(s)] + ' ' + dn(s);
 export const dayName = (V, s, short) => (s === V.today ? t('Today') : s === addDays(V.today, 1) ? t('Tomorrow') : s === addDays(V.today, -1) ? t('Yesterday') : short ? shortDay(s) : longDay(s));

@@ -2,9 +2,11 @@
 // (engines/todo/parse.js, the same words and the same golden-tested rules), and adds what an event needs: length, place, zone, repeat words, alert, invitees, kind.
 // Pure: the date and the clock come in (`ctx.today`, `ctx.nowMin`), people from the household, never a fixed name. Words are English.
 import { parse as todoParse } from '../todo/parse.js';
+import { t as tr } from './strings.js';
+import { niceDate, niceDayMonth, niceDur } from './fmt.js';
 import { addDays, weekday } from '../time/civil.js';
 import { zoneOfWord, ABBR } from './zones.js';
-import { toMin, fromMin, dim } from './dates.js';
+import { toMin, fromMin, dim, dayFrom } from './dates.js';
 
 const WD = { sunday: 0, sun: 0, monday: 1, mon: 1, tuesday: 2, tue: 2, tues: 2, wednesday: 3, wed: 3, thursday: 4, thu: 4, thur: 4, thurs: 4, friday: 5, fri: 5, saturday: 6, sat: 6 };
 const MON = { jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12 };
@@ -12,10 +14,11 @@ const ORD = { first: 1, '1st': 1, second: 2, '2nd': 2, third: 3, '3rd': 3, fourt
 const WDRE = '(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)';
 const NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, half: 0.5, an: 1, a: 1 };
 const nextWd = (today, wd) => addDays(today, ((wd - weekday(today) + 6) % 7) + 1);   // the next such weekday, never today
+const UNTIL = /\s(?:until|till|through)\s+(\d{4}-\d{2}-\d{2}|\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?[A-Za-z]{3,9}(?:\s+\d{4})?|[A-Za-z]{3,9}\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?)(?![\w-])/i;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // repeat words -> {rule, rest, weekday?}
-export function repeatWords(text) {
+export function repeatWords(text, today = null) {
   let s = ' ' + text + ' ', rule = null, wd = null, m;
   const eat = (re, fn) => { const x = re.exec(s); if (!x) return false; s = s.slice(0, x.index) + ' ' + s.slice(x.index + x[0].length); fn(x); return true; };
   const IN = WDRE.slice(1, -1);
@@ -26,7 +29,7 @@ export function repeatWords(text) {
   else if (eat(new RegExp('\\severy\\s+((?:' + IN + ')(?:\\s*(?:,|and|&)\\s*(?:' + IN + '))*)\\b', 'i'), (x) => { const ds = [...new Set(x[1].toLowerCase().split(/\s*(?:,|and|&)\s*/).map((w) => WD[w]).filter((v) => v != null))]; wd = ds[0]; rule = { freq: 'weekly', every: 1, ...(ds.length > 1 ? { days: ds } : { days: [ds[0]] }) }; })) { /* every monday and friday */ }
   else if (eat(/\s(?:every|each)\s+(\d+|two|three|four|five|six|seven)\s+(day|week|month|year)s?\b/i, (x) => { const n = +x[1] || NUM[x[1].toLowerCase()]; rule = { freq: { day: 'daily', week: 'weekly', month: 'monthly', year: 'yearly' }[x[2].toLowerCase()], every: n }; })) { /* every 3 days */ }
   else if (eat(/\s(?:every|each)\s+(day|week|month|year)\b|\s(daily|weekly|monthly|yearly|annually)\b/i, (x) => { const w = (x[1] || x[2]).toLowerCase(); rule = { freq: { day: 'daily', week: 'weekly', month: 'monthly', year: 'yearly', daily: 'daily', weekly: 'weekly', monthly: 'monthly', yearly: 'yearly', annually: 'yearly' }[w], every: 1 }; })) { /* every week */ }
-  if (rule) { eat(/\s(?:until|till|through)\s+(\d{4}-\d{2}-\d{2})\b/i, (x) => { rule.until = x[1]; }); eat(/\s(?:for|x)\s+(\d{1,3})\s+(?:times|weeks|occurrences)\b/i, (x) => { rule.count = Math.min(400, +x[1]); }); }
+  if (rule) { const u = UNTIL.exec(s), day = u && dayFrom(u[1], today || '1970-01-01'); if (day && (today || /^\d{4}-/.test(u[1]))) { rule.until = day; s = s.slice(0, u.index) + ' ' + s.slice(u.index + u[0].length); } eat(/\s(?:for|x)\s+(\d{1,3})\s+(?:times|weeks|occurrences)\b/i, (x) => { rule.count = Math.min(400, +x[1]); }); }
   return { rule, wd, rest: s.replace(/\s+/g, ' ').trim() };
 }
 // "for 2 hours", "for 45 min", "1h30", "90 minutes" -> minutes
@@ -67,7 +70,7 @@ export function parseEvent(text, ctx = {}) {
   const occ = /^(.*?)(?:'s|s')?\s+(birthday|bday|anniversary)\b(.*)$/i.exec(s) || /^(birthday|anniversary)\s+(?:of\s+|for\s+)?(.+?)\b(\s+(?:on\s+)?\d{1,2}\b.*)$/i.exec(s);
   if (occ) { const r = occasionWords(s, ctx); if (r) return r; }
   // 2. repeat, length, range, alert, link, emails, zone, place
-  const rep = repeatWords(s); s = rep.rest;
+  const rep = repeatWords(s, today); s = rep.rest;
   const al = alertWords(s); s = al.rest;
   const rg = rangeWords(s); s = rg.rest;
   const ln = rg.range ? { minutes: null, rest: s } : lengthWords(s); s = ln.rest;
@@ -113,15 +116,15 @@ export function parseEvent(text, ctx = {}) {
   if (minutes == null && !allDay) minutes = kind === 'flight' ? 120 : kind === 'meal' ? 60 : kind === 'meeting' ? 30 : kind === 'appointment' ? 45 : 60;
   const draft = { title, date, time, startTime: time, minutes: allDay ? 0 : minutes, allDay, place, url, kind, repeat: rep.rule || null, invitees, tz: tz || null, who, ...(al.alert !== undefined ? { alert: al.alert } : {}) };
   // chips: what was understood, each with a plain label
-  chips.push({ k: 'date', icon: 'calendar-days', label: date });
-  if (time) chips.push({ k: 'time', icon: 'clock', label: time + (minutes ? ' for ' + minutes + ' min' : '') }); else chips.push({ k: 'time', icon: 'clock', label: 'All day' });
+  chips.push({ k: 'date', icon: 'calendar-days', label: niceDate(date, today) });
+  if (time) chips.push({ k: 'time', icon: 'clock', label: minutes ? tr('{time} for {dur}', { time, dur: niceDur(minutes) }) : time }); else chips.push({ k: 'time', icon: 'clock', label: tr('All day') });
   if (place) chips.push({ k: 'place', icon: 'map-pin', label: place });
   if (url) chips.push({ k: 'link', icon: 'link', label: url });
-  if (rep.rule) chips.push({ k: 'repeat', icon: 'repeat', label: 'Repeats' });
+  if (rep.rule) chips.push({ k: 'repeat', icon: 'repeat', label: tr('Repeats') });
   if (tz) chips.push({ k: 'zone', icon: 'globe', label: tz.split('/').pop().replace(/_/g, ' ') });
   if (invitees.length) chips.push({ k: 'invite', icon: 'users', label: invitees.map((x) => x.email).join(', ') });
   if (who) chips.push({ k: 'who', icon: 'user', label: (people.find((x) => x.id === who) || {}).name || who });
-  if (draft.alert !== undefined) chips.push({ k: 'alert', icon: 'bell', label: draft.alert === 'none' ? 'No alert' : draft.alert + ' min before' });
+  if (draft.alert !== undefined) chips.push({ k: 'alert', icon: 'bell', label: draft.alert === 'none' ? tr('No alert') : tr('Alert {dur} before', { dur: niceDur(draft.alert) }) });
   return { type: 'event', draft, chips, warnings, original };
 }
 function nthFrom(today, nth) { for (let i = 1; i < 70; i++) { const d = addDays(today, i), dd = +d.slice(8); if (weekday(d) === nth.weekday && (nth.n < 0 ? dd + 7 > dim(+d.slice(0, 4), +d.slice(5, 7)) : Math.floor((dd - 1) / 7) + 1 === nth.n)) return d; } return today; }
@@ -137,5 +140,5 @@ function occasionWords(s, ctx) {
   if (/^(?:my|our)$/i.test(name)) name = cap(name);
   if (!month || !day || day > 31) return { type: 'reminder', draft: { name, kind: m[2].toLowerCase() === 'anniversary' ? 'Anniversary' : 'Birthday', month, day, year: yr ? +yr[1] : null }, chips: [], warnings: ['day'], original: s };
   const cat = m[2].toLowerCase() === 'anniversary' ? 'cat-anniversary' : 'cat-birthday';
-  return { type: 'reminder', draft: { name, categoryId: cat, month, day: Math.min(day, [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]), year: yr ? +yr[1] : null, circle: 'other' }, chips: [{ k: 'date', icon: 'cake', label: day + ' ' + Object.keys(MON).find((k) => MON[k] === month && k.length === 3) }, { k: 'repeat', icon: 'repeat', label: 'Every year' }], warnings: name ? [] : ['title'], original: s, today };
+  return { type: 'reminder', draft: { name, categoryId: cat, month, day: Math.min(day, [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]), year: yr ? +yr[1] : null, circle: 'other' }, chips: [{ k: 'date', icon: 'cake', label: niceDayMonth(day, month) }, { k: 'repeat', icon: 'repeat', label: tr('Every year') }], warnings: name ? [] : ['title'], original: s, today };
 }

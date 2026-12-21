@@ -2,6 +2,8 @@
 // (OAuth for Google and Microsoft, CalDAV with an app password for iCloud); this file is the client side: the calls, the answers checked, and the merge into our records.
 // Rules (calendar-ten §5.2): one record per outside event (source.externalId), a re-sync never makes a copy, deleting here never deletes there unless write-back is on, changes made here win until pushed.
 import { ask, fail, strip, isDate, isTime, gate } from './call.js';
+import { t as tr } from './strings.js';
+import { niceDate } from './fmt.js';
 import { rrule } from './ics.js';
 
 export const PROVIDERS = [
@@ -16,7 +18,7 @@ export function createSyncClient({ call, enabled = () => true, opts = {} } = {})
     async accounts() { const g = g0(); if (g) return g; const r = await ask(call, 'calendar.sync.accounts', {}, opts); if (!r.ok) return { ...r, fallback: FALLBACK }; return { ok: true, accounts: ((r.data && r.data.accounts) || []).filter((a) => a && a.id && PROVIDERS.some((p) => p.id === a.provider)).map((a) => ({ id: String(a.id), provider: a.provider, label: strip(a.label).slice(0, 80), status: ['ok', 'needs-login', 'error'].includes(a.status) ? a.status : 'ok', lastSync: a.lastSync || null, calendars: (a.calendars || []).filter((c) => c && c.id).map((c) => ({ id: String(c.id), name: strip(c.name).slice(0, 80), color: c.color || null })) })) }; },
     async connect(provider, { username, appPassword, redirect } = {}) {
       const g = g0(); if (g) return g; const p = PROVIDERS.find((x) => x.id === provider); if (!p) return fail('invalid', FALLBACK);
-      if (p.password && (!strip(username) || !strip(appPassword))) return { ...fail('invalid'), message: 'Enter your Apple ID and the app-specific password.' };
+      if (p.password && (!strip(username) || !strip(appPassword))) return { ...fail('invalid'), message: tr('Enter your Apple ID and the app-specific password.') };
       const r = await ask(call, 'calendar.sync.connect', { provider, ...(p.password ? { username: strip(username), appPassword: String(appPassword) } : { redirect }) }, opts); if (!r.ok) return { ...r, fallback: FALLBACK };
       const d = r.data || {}; if (d.authUrl) return /^https:\/\//.test(d.authUrl) ? { ok: true, authUrl: d.authUrl } : { ...fail('bad-response'), fallback: FALLBACK }; return d.accountId ? { ok: true, accountId: String(d.accountId), label: strip(d.label) } : { ...fail('bad-response'), fallback: FALLBACK };
     },
@@ -70,9 +72,9 @@ export function pushPlan(local, { writeBack, calendarId }) {
   const out = [];
   for (const e of local) {
     const ext = e.source && e.source.externalId;
-    if (e.deleted && e.dirty && ext) out.push({ id: e.id, op: 'delete', externalId: ext, text: 'Remove "' + e.title + '" from that calendar' });
-    else if (!e.deleted && ext && e.dirty) out.push({ id: e.id, op: 'update', externalId: ext, event: e, text: 'Change "' + e.title + '" on ' + e.start.date });
-    else if (!e.deleted && !ext && e.pushTo === calendarId) out.push({ id: e.id, op: 'create', event: e, text: 'Add "' + e.title + '" on ' + e.start.date });
+    if (e.deleted && e.dirty && ext) out.push({ id: e.id, op: 'delete', externalId: ext, text: tr('Remove "{title}" from that calendar', { title: e.title }) });
+    else if (!e.deleted && ext && e.dirty) out.push({ id: e.id, op: 'update', externalId: ext, event: e, text: tr('Change "{title}" on {date}', { title: e.title, date: niceDate(e.start.date) }) });
+    else if (!e.deleted && !ext && e.pushTo === calendarId) out.push({ id: e.id, op: 'create', event: e, text: tr('Add "{title}" on {date}', { title: e.title, date: niceDate(e.start.date) }) });
   }
   return out;
 }

@@ -1,3 +1,4 @@
+import { t } from './strings.js';
 // The one place a server call is made and judged: timeout, one retry on a server hiccup, every failure turned into a plain message and a fallback.
 // `call(name, payload)` is injected (a Firebase callable). Contract: features/calendar/README.md "Server contract".
 export const MESSAGES = {
@@ -7,7 +8,7 @@ export const MESSAGES = {
   invalid: 'That was not accepted. Check it and try again.', 'auth-expired': 'The connection to that calendar ran out. Connect it again.', 'not-found': 'That was not found. It may have been removed.', conflict: 'It changed somewhere else. Reload and try again.', unknown: 'Something went wrong. Try again later.',
 };
 export const RULES = { timeoutMs: 12000, retries: 1, maxImageBytes: 5 * 1024 * 1024, maxText: 4000, maxFeedBytes: 5 * 1024 * 1024 };
-export const fail = (code, fallback) => { const c = MESSAGES[code] ? code : 'unknown'; return { ok: false, code: c, message: MESSAGES[c], ...(fallback ? { fallback } : {}) }; };
+export const fail = (code, fallback) => { const c = MESSAGES[code] ? code : 'unknown'; return { ok: false, code: c, message: t(MESSAGES[c]), ...(fallback ? { fallback: t(fallback) } : {}) }; };
 export function codeOf(e) {
   const c = String((e && (e.code || (e.error && e.error.code))) || e || '').replace(/^functions\//, '').toLowerCase();
   if (/auth-expired|invalid_grant|token-expired|reauth/.test(c)) return 'auth-expired'; if (/unauth/.test(c)) return 'unauthenticated'; if (/offline|network|failed-fetch/.test(c)) return 'offline'; if (/timeout|deadline/.test(c)) return 'timeout';

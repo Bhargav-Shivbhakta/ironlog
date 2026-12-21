@@ -26,4 +26,14 @@ export const time12 = (t) => { const m = toMin(t); if (m == null) return ''; con
 // the live Calendar's pretty time (fmtScheduleTime): "4:00 AM"
 export function fmtScheduleTime(t) { if (!t) return ''; const parts = t.split(':'); let h = parseInt(parts[0], 10); const m = parts[1] || '00', ap = h >= 12 ? 'PM' : 'AM'; h = h % 12; if (h === 0) h = 12; return h + ':' + m + ' ' + ap; }
 export function displayTime(t) { if (t && /^\d{1,2}:\d{2}$/.test(t)) return fmtScheduleTime(t); return t; }
+// a day as people type it: "2026-12-24", "24 Dec", "1st February 2027", "Feb 1, 2027". Without a year it is the first such day on or after `base`. null when it is not a day.
+const MONTH = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+export function dayFrom(text, base) {
+  const s = String(text || '').trim().toLowerCase().replace(/,/g, ' ').replace(/(\d)(st|nd|rd|th)\b/g, '$1').replace(/\bof\b/g, ' ').replace(/\s+/g, ' ');
+  const real = (y, m, d) => (m >= 1 && m <= 12 && d >= 1 && d <= dim(y, m) ? `${y}-${p2(m)}-${p2(d)}` : null);
+  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); if (m) return real(+m[1], +m[2], +m[3]);
+  m = /^(?:(\d{1,2}) ([a-z]{3,9})|([a-z]{3,9}) (\d{1,2}))(?: (\d{4}))?$/.exec(s); if (!m) return null;
+  const mo = MONTH.indexOf((m[2] || m[3]).slice(0, 3)) + 1, d = +(m[1] || m[4]); if (!mo) return null; if (m[5]) return real(+m[5], mo, d);
+  const y = +String(base).slice(0, 4), a = real(y, mo, d); return a && a >= base ? a : real(y + 1, mo, d);
+}
 export const parseKeySafe = (k) => { try { parseKey(k); return true; } catch { return false; } };

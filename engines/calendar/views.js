@@ -1,6 +1,7 @@
 // What the screens read: the items of a day, the week strip, the month grid and its accessible table, the agenda, the List, Deadlines, heavy weeks, search, jump to a date, countdowns.
 // Everything takes `items` (already expanded, from expand.js and sources.js) and the filters; nothing here reads the store.
 import { addDays, daysBetween } from '../time/civil.js';
+import { t as tr } from './strings.js';
 import { monday, monthCells, dn, dow, toMin, ym } from './dates.js';
 import { orderDay } from './sources.js';
 
@@ -61,7 +62,7 @@ export function jumpDate(s, today) {
   return null;
 }
 // a countdown on a big event: days left and a "get ready" hint by kind
-export const countdown = (it, today) => { const n = daysBetween(today, it.date); if (n < 0 || n > 400) return null; return { days: n, text: n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n + ' days to go', ready: it.kind === 'trip' || it.kind === 'flight' ? 'Make a packing list' : it.race ? 'Open your training plan' : null }; };
+export const countdown = (it, today) => { const n = daysBetween(today, it.date); if (n < 0 || n > 400) return null; return { days: n, text: n === 0 ? tr('Today') : n === 1 ? tr('Tomorrow') : tr('{n} days to go', { n }), ready: it.kind === 'trip' || it.kind === 'flight' ? 'Make a packing list' : it.race ? 'Open your training plan' : null }; };
 export const isBig = (it) => it.countdown || it.kind === 'trip' || it.kind === 'flight';
 // the one button on an event's card (CR-20): the job the event asks for
 export function mainAction(it, { now = 0, today } = {}) {

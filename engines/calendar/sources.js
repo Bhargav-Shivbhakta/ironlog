@@ -30,6 +30,9 @@ export function routineBlocks(blocks) {
   return out;
 }
 export const routineItems = (blocks, date, who = 'me') => routineBlocks(blocks).map((b, i) => { const s = b.time ? +b.time.slice(0, 2) * 60 + +b.time.slice(3, 5) : null, e = b.endTime ? +b.endTime.slice(0, 2) * 60 + +b.endTime.slice(3, 5) : null; return { id: 'routine:' + date + ':' + i, ref: date + ':' + i, src: 'routine', title: b.title, date, t: s, dur: s != null && e != null && e > s ? e - s : 0, who, sub: 'Schedule' }; });
+// open tasks tied to a routine block by its name and weekday (the old app's scheduleBlock; To-Do's blockRefs)
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const linkTasks = (items, tasks) => items.map((i) => { const day = new Date(i.date + 'T12:00:00Z').getUTCDay(); const linked = (tasks || []).filter((x) => !x.done && !x.deleted && (x.blockRefs || []).some((b) => b.label === i.title && (b.weekday == null || b.weekday === day || b.weekday === DAY_NAMES[day]))).map((x) => ({ id: x.id, title: x.title })); return linked.length ? { ...i, linked } : i; });
 export const deadlineItems = (list) => list.filter((d) => d && d.date).map((d) => ({ id: 'due:' + d.app + ':' + d.id, ref: d.id, src: 'deadline', app: d.app || 'budget', title: d.title, date: d.date, t: null, dur: 0, who: d.who || 'both', sub: d.sub || SRC.deadline[1], amount: d.amount || null }));
 export const holidayItems = (list, calId = 'holidays') => list.map((h) => ({ id: 'hol:' + calId + ':' + h.date + ':' + h.name, ref: calId, src: 'holiday', title: h.name, date: h.date, t: null, dur: 0, who: 'both', sub: h.local && h.local !== h.name ? h.local : 'Public holiday', cal: calId }));
 // the time-ordered list of a day: upcoming timed items, all-day items, then what has passed (live order for today); for other days timed then untimed

@@ -18,10 +18,10 @@ export const EVENTS = [
 ];
 export const OCCASIONS = [['Jo', 12, 19, 'close', 'cat-birthday'], ['Robin', 12, 29, 'other', 'cat-birthday'], ['Our anniversary', 1, 9, 'close', 'cat-anniversary']];
 export const TASKS = [
-  { id: 'tk1', title: 'Call the plumber', due: '2026-12-14', est: 20 }, { id: 'tk2', title: 'Book flights for March', due: '2026-12-15', est: 60 }, { id: 'tk3', title: 'Send the weekly report', due: '2026-12-18', dueTime: '12:00', est: 45, priority: 2 },
+  { id: 'tk1', title: 'Call the plumber', due: '2026-12-14', est: 20 }, { id: 'tk7', title: 'Plan the running route', due: null, blockRefs: [{ label: 'Morning run', weekday: 'Tuesday' }] }, { id: 'tk2', title: 'Book flights for March', due: '2026-12-15', est: 60 }, { id: 'tk3', title: 'Send the weekly report', due: '2026-12-18', dueTime: '12:00', est: 45, priority: 2 },
   { id: 'tk4', title: 'Plan the spring garden', due: null, est: 60 }, { id: 'tk5', title: 'Fix the squeaky hall door', due: null, est: 30, priority: 1 }, { id: 'tk6', title: 'Write the team update', due: '2026-12-17', est: 90, priority: 3 },
 ];
-export const CHORES = [{ id: 'ch1', name: 'Take out the recycling', frequency: 'weekly', day: 1, lastDone: '2026-12-07', assignee: 'sam' }, { id: 'ch2', name: 'Water the plants', frequency: 'weekly', day: 2, lastDone: '2026-12-09' }];
+export const CHORES = [{ id: 'ch1', name: 'Take out the recycling', freqType: 'specificDays', days: ['Monday'], lastCompleted: '2026-12-07', assignee: 'sam' }, { id: 'ch2', name: 'Water the plants', freqType: 'everyNDays', freqDays: 7, lastCompleted: '2026-12-09' }];
 export const ROUTINE = { 1: [{ start: '07:00', end: '07:45', activity: 'Morning run' }], 2: [{ start: '07:00', end: '07:45', activity: 'Morning run' }], 3: [{ start: '07:00', end: '07:45', activity: 'Morning run' }], 4: [{ start: '07:00', end: '07:45', activity: 'Morning run' }], 5: [{ start: '07:00', end: '07:45', activity: 'Morning run' }], 0: [{ start: '18:00', end: '18:30', activity: 'Plan the week' }] };
 export const DEADLINES = [{ id: 'bill1', app: 'budget', title: 'Water bill due', date: '2026-12-16', sub: 'Budget' }, { id: 'tax1', app: 'budget', title: 'Insurance renewal', date: '2026-12-22', sub: 'Budget' }];
 export const HOLIDAYS = [{ date: '2026-12-25', name: 'Christmas Day' }, { date: '2026-12-26', name: 'Boxing Day' }, { date: '2027-01-01', name: 'New Year’s Day' }];

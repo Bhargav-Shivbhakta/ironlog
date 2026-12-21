@@ -9,7 +9,7 @@ import { PEOPLE, EVENTS, OCCASIONS, TASKS, CHORES, ROUTINE, DEADLINES, HOLIDAYS,
 export async function createDevCalendar({ bus, today, nowMin, kv, long = false, many = false, empty = false, keys = null, offline = false }) {
   const server = createMemoryServer({}), backend = createMemoryBackend({ server }); let n = 0;
   const store = createStore({ backend, bus, ids: () => 'dev' + ++n + Math.random().toString(36).slice(2, 5) });
-  store.plug({ session: () => ({ uid: 'alex', hid: 'home' }), permit: () => true });
+  store.plug({ session: () => ({ uid: 'alex', hid: 'home' }), permit: () => true, historyEntry: (e) => ({ ...e }) });   // the sample partner lets you edit their calendar
   for (const k of ['events', 'occasions', 'occasionCategories', 'settings']) store.watch(k, [], () => {});
   store.watch('events', [], () => {}, { owner: null }); store.watch('events', [], () => {}, { owner: 'sam' });
   const samStore = createStore({ backend: createMemoryBackend({ server }), bus: null, ids: () => 'sam' + ++n + Math.random().toString(36).slice(2, 5) }); samStore.plug({ session: () => ({ uid: 'sam', hid: 'home' }), permit: () => true });

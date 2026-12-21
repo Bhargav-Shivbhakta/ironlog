@@ -33,3 +33,19 @@ dialog.dialog::backdrop{background:var(--color-scrim)}
 .popover button .icon{color:var(--color-ink-2)}
 .popover button:hover{background:var(--color-raised)}
 .popover hr{border:0;border-top:1px solid var(--glass-edge);margin:var(--space-1) var(--space-2)}
+/* ---------- the "more" menu of a widget (lifted from the approved To-Do mockup; any widget may use .menu) ---------- */
+.menu{position:absolute;z-index:46;min-width:232px;max-width:300px;padding:6px;border-radius:18px;background:var(--color-surface);box-shadow:var(--look-raised-shadow,0 12px 40px -12px rgba(0,0,0,.3)),0 0 0 1px var(--color-line);display:grid;animation:menu-in .18s cubic-bezier(.2,.9,.3,1)}
+@keyframes menu-in{from{opacity:0;transform:scale(.96) translateY(-4px)}}
+.menu .mh{padding:8px 12px 6px;font:600 calc(.8125rem * var(--text-scale))/1.3846 var(--font-sans);color:var(--color-ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu button{appearance:none;border:0;background:transparent;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:var(--color-ink);font:400 calc(1rem * var(--text-scale))/1.25 var(--font-sans);cursor:pointer;text-align:start;width:100%}
+.menu button>span{flex:1}
+.menu button small{color:var(--color-ink-2);font-size:calc(.8125rem * var(--text-scale))}
+.menu button .icon{color:var(--color-ink-2);width:20px;height:20px}
+.menu button:hover,.menu button:focus-visible{background:var(--color-fill)}
+.menu button.danger,.menu button.danger .icon{color:var(--color-danger)}
+.menu button[aria-checked="true"]{font-weight:600}
+.menu button[aria-checked="true"] .ck{color:var(--color-accent-ink)}
+.menu button .ck{visibility:hidden}
+.menu button[aria-checked="true"] .ck{visibility:visible}
+.menu hr{border:0;border-top:1px solid var(--color-line);margin:4px 8px}
+@media (prefers-reduced-motion:reduce){.menu{animation:none}}

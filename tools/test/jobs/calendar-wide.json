@@ -36,6 +36,22 @@
   ]
  },
  {
+  "name": "Wide: back to today (arrow, Today)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.wk|1\"]"
+   },
+   {
+    "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.today\"]"
+   },
+   {
+    "expect": "Week 51"
+   }
+  ]
+ },
+ {
   "name": "Wide: next week (arrow)",
   "taps": 1,
   "daily": true,

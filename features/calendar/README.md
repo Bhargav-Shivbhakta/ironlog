@@ -4,8 +4,12 @@ Widget S / M / L / Wide / Tall and sheets, taken from `design/widgets/calendar.h
 Registered only through `register.js` (`registerCalendar`); `features/today/catalog.js` is not touched. No lunar or Panchang data anywhere (CEO decision).
 
 Run: `features/calendar/dev.html?widgets=calendar:L` (S, M, L, W, T; `&look=almanac|daylight`, `&keys=1` pretend server has its keys, `&long=1`, `&many=1`, `&empty=1`, `&offline=1`, `&now=1130`).
-Tests: `node --test "engines/calendar/test/*.test.js"`. Jobs: `python3 features/calendar/make_jobs.py`, then `node tools/test/training-taps.js tools/test/jobs/calendar-l.json --page "features/calendar/dev.html?widgets=calendar:L" --widths 390,1440`.
+Tests: `node --test "engines/calendar/test/*.test.js" features/calendar/peek.test.js`; real clicks and layout of every view: `node features/calendar/check/clicks.js`. Jobs: `python3 features/calendar/make_jobs.py`, then `node tools/test/training-taps.js tools/test/jobs/calendar-l.json --page "features/calendar/dev.html?widgets=calendar:L" --widths 390,1440`.
 Words: every UI string goes through `t()`; `python3 features/calendar/make_strings.py` collects them into `engines/calendar/strings-ui.js` (a test fails if one is missing).
+
+## How it loads
+First draw: `register.js`, `widget.js`, the views, and the core of the engine. `ui.js` (sheets, menu, actions, keys, dragging) follows right after the first draw, or on the first tap. The engine's links, plain-words reader and automations come with `engine.ready()`; `engine.load()` starts it in the background and every write waits for it.
+Calendar code loaded before the first draw: 371 KB (132 KB gzip) before, 155 KB (58 KB gzip) now.
 
 ## Provides to other apps
 - Widget type `calendar` (app `calendar`), registered by `registerCalendar({registry, bus, today, nowMin, kv, engine, call, onOpen, saveFile, openUrl})`.
@@ -13,12 +17,12 @@ Words: every UI string goes through `t()`; `python3 features/calendar/make_strin
 - Bus events emitted: `event.saved {ref}`, `event.removed {ref}`, `agenda.changed {dates}`, `occasion.upcoming {id, date}`, `occasions.changed {id}`, `invite.changed {ref}`, `settings.changed {area:'calendar'}`, `automation.ran`. (`occasion.upcoming`, `occasions.changed`, `invite.changed` are not yet in `core/bus/catalogue.js`: integration builder please add.)
 - Engine reads for others: `engine.range(from, to, {own})` (every item of a window), `engine.view.next()` (Up next), `engine.upcomingOccasions(days)`, `engine.alertPlan()` (push plan), `engine.findTime({minutes, days})`.
 - Calendar events share the `events` kind with Schedule (legacy flat shape still read, never rewritten).
-- `onOpen(app, ref)` is called for "Open in To-Do / Chores / Schedule / Budget".
+- `onOpen(app, ref)` is called for "Open in To-Do / Chores / Schedule / Budget" (`ref` is the task or chore id).
 
 ## Needs from other apps (ports passed in `createCalendarApp({ports})`)
 | Port | Calls | Used for |
 |---|---|---|
-| `tasks` | `list()`, `get(id)`, `schedule(id, date, time)`, `setProgress(id, p)`, `addMany(list)` | tasks on their day, Plan tray, steps, progress |
+| `tasks` | `list()` (with `blockRefs` to link routine blocks), `get(id)`, `schedule(id, date, time)`, `setProgress(id, p)`, `addMany(list)` | tasks on their day, Plan tray, steps, progress |
 | `chores` | `list()` | chores on due days (live `choreDue` rule) |
 | `routine` | `blocks(date) -> [{activity,start,end}]` | Schedule routine blocks, faint |
 | `deadlines` | `list(from, to) -> [{id, app, title, date, sub}]` | bills and due days (Budget etc.) |
@@ -26,6 +30,12 @@ Words: every UI string goes through `t()`; `python3 features/calendar/make_strin
 | `diet` | `markOutside`, `unmarkOutside` | CAL-05 dinner out |
 | `names` | `unseen(names)` | CAL-10 ask once for a birthday |
 | `circles` | `list() -> [{id, name, members:[{name}]}]`, `share(circleId, {kind:'events', id}) -> {ok}\|{error, message}`, `unshare(circleId, ref)`, `milestones(from, to) -> [{id, title, date, circleId, circleName, by?}]` | shared milestones (CR-43); without it the milestone stays personal and the message says so |
+**Still needed from the integration owner (not Calendar's files):**
+1. `firestore.indexes.json` has no index for `events` on (`deleted`, `start.date`) or (`deleted`, `repeat.freq`). Both the first load and the live listeners query these, and a missing index is answered with an empty list without a word.
+2. `features/integration/lazy.js` passes `onOpen: () => {}`, so "Open in To-Do / Chores / Schedule / Budget" does nothing in the real app.
+3. Writing on the partner's calendar needs the store's `permit` and `historyEntry` plugs (only tests and the dev page plug them) and edit access from the partner. Without them the app says it cannot change that calendar.
+4. `features/todo/todo.css` still holds its own copy of the `.menu` rules now in `design/kit/overlays.css`; it can be removed.
+
 Also: `onOpen('clock', {focus:{title, minutes}})` for "Focus on this" (Clock must handle it). Store kinds used: `events` (UH), `occasions`, `occasionCategories` (H), `settings` id `calendar` (also holds the personal yearly days, `personalDays`). New bus events: `milestone.shared`.
 
 ## Server contract (for the functions builder)
@@ -57,63 +67,112 @@ All calls go through one injected `call(name, payload)`. Client: 12 s timeout, 1
 `AUT-013` birthdays (Do it), `CAL-01` default alert by kind (Do it), `CAL-02` travel block (Ask me), `CAL-03` packing list for a trip (Ask me), `CAL-04` trip clears chores (Ask me), `CAL-05` dinner out tells Diet (Ask me), `CAL-06` merge duplicates (Do it), `CAL-07` suggest holidays (Ask me), `CAL-08` routines pause on holidays (Off), `CAL-09` suggested times before deadlines (Ask me), `CAL-10` ask once for a birthday (Ask me). Each has Do it / Ask me / Off and one Undo, in Settings.
 
 ## Section 8 slot (calendar-ten.md §8)
-**FILLED BY `docs/product/calendar-ten-cramming.md`** (adopted rows built; school-only rows not adopted). Status per row is in the parity list below.
+**FILLED BY `docs/product/calendar-ten-cramming.md`** (adopted rows built; school-only rows not adopted). Status per row is in `docs/reviews/calendar-verify-2026-12-21.md`.
 
 ## Parity (control by control)
-Mockup (`design/widgets/calendar.html`): week strip with dots, day rows, "+n more", Next/Then (S), Medium add (+), Large Agenda/Month (now the View tabs and sheet), Both/Me/partner, Add, Show sheet, Wide seven columns with drag to another day, Tall month + day + Coming up, sheets item / edit / browse / show, Undo toast, Esc / grabber / tap-outside closing, fit-and-"n more": all present. Item sheet keeps Join, Edit, Delete, Move (+1 hour, Tomorrow, Next week), clash note, open in To-Do / Chores / Schedule. Lunar sheet and lunar line: retired.
-Live app (`docs/features/calendar.md`): 001 whose calendar ✓ · 010 back to Hub (door) ✓ · 011 Grid/Classic merged into one set of views (P-1) · 012 Month/Week/Day/Agenda ✓ (List replaces Agenda) · 013-014 ✓ · 015 Day/Week choice → settings "opens on" ✓ · 016 scroll to now ✓ (hour grid opens an hour before now) · 017 mini month ✓ (month view), My calendars ✓ (chips + Show) · 030 source toggles ✓ (Panchang/Auspicious retired) · 031-032 Schedule category bars and editing stay in Schedule (P-1) · 033-036 ✓ · 050-053 ✓ · 054 drag to a day or time ✓, edge resize ✓ (hour grid) · 055 ✓ · 056 ✓ · 057 alerts ✓ · 070-077 ✓ · 090-093 retired by CEO · 100-103 ✓ · 104 hour grid with now-line ✓ (Day and Week; `grid.js`, `engines/calendar/grid.js`) · 105 theme ✓ · 120-121 ✓ (widget, banner source `upcomingOccasions`).
+Mockup (`design/widgets/calendar.html`): week strip with dots, day rows, "+n more", Next/Then (S), Medium add (+), Large Agenda/Month (now the View tabs and sheet), Both/Me/partner, Add, Show sheet, Wide seven columns with drag to another day, Tall month + day + Coming up, sheets item / edit / browse / show, Undo toast, Esc / grabber / tap-outside closing, fit-and-"n more": all present. Item sheet keeps Join, Edit, Delete, Move (+1 hour, Tomorrow, Next week), clash note, Open in To-Do / Chores / Schedule. Lunar sheet and lunar line: retired.
+Live app: the control-by-control table is below. An earlier line here ticked 033-036, 050-053 and 070-077 although seven of their controls had no home; all are built now.
 Cramming rows: Day/Week/Month/List + day strip ✓ · calendar chips ✓ · Deadlines ✓ · strong/faint rows, "+n", heavy weeks ✓ · keys W M L D T arrows N, Ctrl K ✓ · holidays + pause routines ✓ · rotating schedules (settings + chosen on an event) ✓ · one-button card ✓ · countdown + get ready ✓ · Join (10 min before) ✓ · private notes ✓ · map link ✓ · Plan tray + drag ✓ · suggested times ✓ · own blocks ✓ · steps ✓ · progress ✓ · clash ✓ (deadline-on-busy-day note: engine only) · focus timer from a block: ✓ · invitees + Going/Maybe/Can't ✓ · find a time ✓ · shared milestones for circles ✓ (through `ports.circles`; see Needs from other apps) · bookable slots ✓ · drag-to-move tells invitees, change recorded ✓ · cancel one ✓ · photo/screenshot ✓ · subscribe link with revoke ✓ · busy times from other calendars ✓ · add to my calendar file ✓ (link buttons ✓) · offline week ✓ · List as the accessible view ✓ · light/dark/high contrast/reduced motion (CSS) · strings in one place ✓.
 
+### Control by control against `apps/calendar.html`
+Click = `features/calendar/check/clicks.js` (real clicks); Jobs = `tools/test/jobs/calendar-*.json`.
+
+| Original control | New home | Proof |
+|---|---|---|
+| All apps (back link) | More, Open Calendar (the Hub is the frame) | code |
+| Switch profile (who badge) | Both / Me / partner segment; in L Week and Month: More, Show | Jobs |
+| Grid / Classic | one set of views; Day is an hour grid; More, "Week as an hour grid" (Wide and L) | Click |
+| Month / Week / Day / Agenda | List / Day / Week / Month tabs | Click, Jobs |
+| Previous / next (all three navigators) | header arrows (week; month arrows in Month view and Tall) | Jobs |
+| Today (all three) | Today beside the tabs (L), in the week line (Wide), Tall title, Month sheet, T key | Click, Jobs |
+| Mini-month and month cell click | L Month: tap a day, its Day view opens. Tall and Month sheet: the day's list under the grid | Click, Jobs |
+| Grid Week / Day | Week and Day tabs + the hour-grid switch | Click |
+| Schedule a meeting (both buttons) | Add (header + in L Week and Month) | Jobs |
+| Manage reminders (both buttons) | More, Birthdays and yearly days | Click, Jobs |
+| Reminder panel: list by month, edit, delete | the same sheet: every day by month, pencil, bin (Undo) | Click |
+| Reminder form: name, month, day, category, circle, add | Add, "Birthday or yearly day" | Jobs |
+| Reminder categories: add, delete | the same sheet, "Kinds" (delete asks first; its days move to another kind; Undo) | Click, `fixes.test.js` |
+| Filter switches: meetings, to-do, chores, schedule, reminders (+ sidebar checkboxes) | Show sheet (+ bills, holidays, dim past) | Jobs |
+| Filter switches: Panchang, auspicious | retired (CEO) | |
+| Clear all / Show all | Show sheet, one button that does the one that applies | Click |
+| Schedule category bars and editing | stay in Schedule (P-1) | |
+| Meeting: title, date, start | Title, day strip with week arrows, Starts | Jobs |
+| End time | How long (changed: a length, not an end time) | Jobs |
+| Location, link | one "Place or link" | units |
+| Notes | Notes and a private note | code |
+| Colour swatches | Colour chips; the colour shows on the card | Click, `fixes.test.js` |
+| Repeat: once, daily, weekly, monthly, yearly | Repeat chips | Jobs |
+| Repeat until | "Ends" field under Repeat (a day like 24 Dec); plain words also take "until 1 February" | Click, `fixes.test.js` |
+| Alert: none, 0, 5, 10, 15, 30, 60, 1440 | Alert chips, all eight | Click |
+| Owner toggle | "Whose calendar" chips (Me / partner) when the event is not shared | Click, `fixes.test.js` (needs the integration plugs, see below) |
+| Share with partner | Share switch, now for existing events too | Jobs |
+| Save, Cancel, Delete | Add or Save, Cancel, Delete (repeats: this one or all) | Jobs |
+| Conflict warning | clash notice with a free time | Jobs, golden |
+| Drag to move, drag to resize | hour grid drag, edge drag, keys; Wide drag to another day | `grid.test.js` |
+| Open link | Join / the place sheet | Jobs |
+| To-Do link on a task | task sheet, Open in To-Do (passes the task id) | Click, Jobs |
+| To-Do link on a schedule block | the block's sheet lists its open tasks | Click, `fixes.test.js` |
+| Chore pills to Chores | chore sheet, Open in Chores | Click |
+| Birthday banner (next 30 days) | Birthdays and yearly days in the List sheet and on their days | Jobs |
+
 ## Done (copy of docs/DONE.md, ticked only with evidence)
-Evidence key: UT = `node --test "engines/calendar/test/*.test.js"` (37 tests pass); JOBS = `tools/test/jobs/calendar-*.json`.
+UT = `node --test`; CLICK = `features/calendar/check/clicks.js`; JOBS = `tools/test/jobs/calendar-*.json`. A fresh verifier has not yet checked this round.
 ### 1. Nothing lost
-- [x] Every CAL id has a home or a CEO drop: see parity; 031-032 stay in Schedule (P-1), 090-093 retired by the CEO. Evidence: parity list above, jobs, `grid.test.js`.
-- [x] Golden tests against the live app (`engines/calendar/test/golden.test.js`, 8 tests: 600 events x 120 days x 3 zones, 400 clash cases, 800 reminder dates, chores, routine blocks, 1,500 time words, 200 day orders). Deliberately broke 3 functions (month-end repeat, default clash length, leap-day birthday): 3 golden tests failed, then restored: all pass.
-- [ ] Control-by-control parity: see above; three live items missing. Not ticked.
+- [ ] Every CAL id has a home or a CEO drop: see the table above; 031-032 stay in Schedule (P-1), 090-093 retired. For the verifier to confirm.
+- [x] Golden tests against the live app and, for the free-time suggestion, the approved mockup (9 tests). A break of `freeFrom` (round to 30 instead of 15) fails one.
+- [ ] Control-by-control parity: table above. For the verifier to confirm.
 ### 2. Does the whole job
-- [ ] Core jobs with real clicks: see Results below (filled from the last run).
-- [ ] Every Must and Should feature: engine complete; UI misses the "Not done" items. Not ticked.
-- [x] Automations with mode and one Undo (UT `engine.test.js`, wiring smoke; Settings list).
-- [x] Insight cards from `engines/insights` (K4 busiest day, CA1, CA2 in `insights.js`).
-- [ ] Cross-app links both ways: Calendar side done (`onOpen`, ports); the other apps' side not checked.
-- [x] Sharing: household events in the household space; partner events only through the store's share level (UT).
+- [ ] Core jobs with real clicks: see Results.
+- [ ] Every Must and Should feature: see Not done.
+- [x] Automations with mode and one Undo (UT `engine.test.js`).
+- [x] Insight cards from `engines/insights`, words through `t()`, days in words.
+- [ ] Cross-app links both ways: Calendar side only; see the four integration items.
+- [x] Sharing: household events in the household space; the partner's only through the store's permission (UT `fixes.test.js`).
 ### 3. Quality
-- [ ] ui-check, long-text pass, buttons.js: see Results. [ ] Accessibility, speed, offline, design critic, rules-check: not measured. Not ticked.
-### 4. Safe and legal: not reviewed by a verifier. Not ticked.
-### 5. Built for everyone: [x] no fixed names or profiles (names from the household), Panchang retired; see list in the reply.
+- [x] ui-check, 3 looks x 390/820/1440 x Larger, light and dark, long, many, empty: PASS (see Results).
+- [x] No clipping in the views ui-check cannot reach (CLICK, at 390, 390 Larger, 820 Larger, 1440).
+- [x] `buttons.js` L and Wide, light and dark: PASS. `contrast.js` L, Wide, Tall, light and dark: 0 low.
+- [ ] Accessibility (axe, keyboard, screen reader) not re-run this round.
+- [ ] Size: 58 KB gzip before the first draw (80 KB budget). Speed: adding one event with 5 years of data is 1 ms phone-equivalent without live listeners and 121 ms with them on the in-memory test store (over 100). Firestore and a real phone not measured.
+- [ ] Offline, design critic, rules-check: not re-run.
+### 4. Safe and legal: not reviewed this round.
+### 5. Built for everyone: [x] names come from the household; Panchang retired.
 ### 6. Proven with people: not done.
 ### Calendar-only must-pass (calendar-ten §5)
-1. [x] Parser: 280 phrases (20 added: a part-of-day word stays in the title when a time is given), at least 98% exact (UT `units.test.js`).  2. [ ] Sync with real accounts: not tested (no accounts); merge logic tested: 10 re-syncs, no duplicates, delete here never deletes at the source unless write-back is on (UT).  3. [x] DST spring and autumn in two zones, flight across midnight, all-day (UT).  4. [x] Sync torture: 3 devices, 1,000 random edits, zero lost (UT `engine.test.js`).  5. [ ] Control parity: see above.  6. [ ] Taps: see Results.  7. [ ] Performance on throttled phone: not measured.  8. [ ] axe, VoiceOver, TalkBack: not run.  9. [ ] Push on real phones: not tested (plan and reconcile tested).  10. [ ] Picture test of 40 screenshots: not run (needs the server).  11. [ ] Compare with the CEO's app: not done.  12. [ ] Owner test: not done.
+1. [x] Parser corpus (UT).  2. [ ] Sync with real accounts: not tested.  3. [x] DST, flights, all-day (UT).  4. [x] Sync torture (UT).  5. [ ] Control parity: verifier.  6. [ ] Taps: see Results.  7. [ ] Throttled phone: not measured.  8. [ ] axe, VoiceOver, TalkBack.  9. [ ] Push on real phones.  10. [ ] Picture test.  11. [ ] Compare with the CEO's app.  12. [ ] Owner test.
 
 ## Results (last run)
-- Unit tests: 44 pass (golden 8 vs the live app over 3 zones; units; engine incl. 1,000-edit torture, personal birthdays, milestones; grid 5; strings; purity). Parser corpus 280 phrases. Three deliberate breaks made golden tests 1, 2, 3 fail, then restored.
-- Jobs with real clicks (`training-taps.js`): S 4/4, M 8/8, L 40 jobs x 3 widths 120/120 after the last fix, Wide 10/10, Tall 5/5. Daily jobs 2 taps or fewer, weekly 3 or fewer.
-- `ui-check` (3 looks x 390/820/1440 x Larger): S, M, L, Wide, Tall PASS; long-text (`?long=1`) L, Wide, Tall PASS; `?many=1` and `?empty=1` L PASS (the hour grid views are not reachable by ui-check's page load; checked by hand and by axe).
-- `buttons.js` L and Wide at 390/1440: 0 below target, no JS errors.
-- axe-core (wcag2a/aa, 2.1, best-practice) on L list, L day grid, Wide hour grid, Browse sheet, Item sheet, Add sheet x 3 looks: 0 violations except "one main landmark" and "level-one heading" which come from the dev page, not the widget. Two real ones were found and fixed (accessible names that did not contain the visible text).
-- Keyboard pass on the List view: 21 tab stops, all named, all with a visible focus ring; Enter opens an item, focus stays inside the sheet (25 Tabs), Escape closes and puts focus back on the row; W M L D N and Ctrl K work.
-- `rules-check.js` ran to the end: nothing from Calendar fails. It lists emails in my tests (made-up examples, "reviewer confirms") and asks for the design critic and accessibility reviewer on `calendar.css`. Other findings are other builders' (diet/training weights, chores toISOString) and `sw.js` not yet listing `apps/calendar-v2.css` (integration).
-- Not run: speed on a real throttled phone, VoiceOver/TalkBack, real accounts, push on phones.
+All on GitHub, 2026-12-21.
+- Unit tests: 55 pass (`engines/calendar/test` + `peek.test.js`; golden 9, the new `fixes.test.js` 7). With `features/integration`: 107 pass.
+- `check/clicks.js` (real clicks, every view, menu and new control; L at 390 and 390 Larger, Wide at 820 Larger and 1440, Tall at 820 and 1440 Larger): all PASS, no JS errors.
+- Tap counter (`training-taps.js`), 0 failed: S 2 jobs and M 4 at 390/1440; L 54 jobs at 390/1440 (108 runs); Wide 11 and Tall 5 at 1440/820. Daily jobs at most 2 taps, weekly at most 3. Wide and Tall are drawn as Large on a phone, so their jobs do not run at 390. The counter waits 30 s per job for a Training widget, so L runs in 6 parts.
+- `ui-check` (3 looks x 390/820/1440 x Larger): S, M, L, Wide, Tall; L, Wide, Tall with `?long=1`; L with `?many=1` and `?empty=1`; L, Wide, Tall dark: all PASS.
+- `buttons.js` L and Wide, light and dark: PASS. `contrast.js` L, Wide, Tall, light and dark, 390 and 1440: 0 low.
+- `tools/release/build.js`: Calendar passes (first paint 4.8 KB of 8). The build as a whole fails on Training's budget.
+- `rules-check.js`: the tree fails on other files; for Calendar it only lists made-up test emails for the reviewer to confirm.
+- `tools/test/kit.js`: one fail, "nothing in a widget is cut off", which also happens without the menu rules added to the kit. To-Do `ui-check` L passes.
 
 ## For the CEO (new layouts and choices, built without waiting)
+No mockup was approved for these; please look.
+- **L, Month**: the whole month fits; tapping a day opens that day. The footer (whose calendar, Add) is left off this view: Add moves to the header, whose calendar is in More, Show. The header arrows move by month.
+- **L, Week**: one line a day (events and tasks before routines), "+n" for the rest; the day's name opens the day. Same header as Month.
+- **Today** sits beside the view tabs (L) and in the week line (Wide) when another day is shown.
+- **More, Birthdays and yearly days**: every day by month, edit, delete, and the kinds.
 - **Hour grid for Day and Week** (not in the approved mockup; answered yes by the coordinator): blocks at their time, side by side when they overlap, now-line, 5-minute snap, drag to move (and to another day in Week), drag the bottom edge to resize, Alt+Up/Down moves 5 minutes (Alt+Shift an hour), Shift+Up/Down changes the length; touch: press and hold, then drag. Day opens as a grid in the L widget and the Browse sheet; Week is a grid in the Browse sheet and, with "Week as an hour grid" in the More menu, in the Wide widget. "Show as a list" in the Browse sheet gives the accessible list of the same day or week. Please look at it and say if the Wide widget should open on the grid by default.
 - **Birthdays and yearly days: personal or household**, chosen per day (Who sees it: Household / Only me). Personal days live in the person's own calendar settings (`personalDays`), the household ones in the shared `occasions` kind.
 - **Shared milestones for circles**: pick a circle in the event form; the day gets a countdown and the circle's members see the day and the title only. Needs the circles layer (`ports.circles`).
 
-## Speed (docs/DONE.md §3, tools/perf/REPORT.md §4 item 8 applies to Schedule; Calendar had the same problems)
-`node engines/calendar/test/perf.js` (12,030 events over 5 years, 30 repeating; phone ms = node ms x 4, budget 100): before: open 304-863 ms reading 12,030 rows, month 1,199-1,366 ms, week 208-415 ms, search 8,260 ms. Fixes: (1) open reads only events from the last 120 days on, plus every repeating one (1,444 rows); older days load when you page back (`loadBack`); (2) a cheap date test before an event is expanded; (3) a one-day event is no longer walked day by day over the window; (4) a weekly repeat only checks the weekdays it can fall on. After: open 167 ms (the in-memory store still scans its 12k documents; Firestore queries by `start.date`), today 2 ms, week 8 ms, month 80 ms, search 79 ms. Not Calendar's: `add` of one event takes 1.7 s in node with 12k documents because the in-memory backend's `create` is O(documents); not measured on a real device or Firestore.
+## Speed (docs/DONE.md §3)
+`node engines/calendar/test/perf.js` (12,030 events over 5 years, 30 repeating; phone ms = node ms x 4, budget 100), run on GitHub: open 35, today 1, week 2, month 10, search 26, add 1. With the app's live listeners on, add is 121: the in-memory test store re-reads each listener's whole window on every write (Firestore applies only the change). The earlier figure of 3.3 s came from test listeners on every event, which the app does not have. Not measured on Firestore or a real phone.
 
 ## Not done (plain)
 Real-account sync, real phone push, the 40-screenshot picture test, speed on a real throttled phone, VoiceOver/TalkBack and the owner test (no devices or accounts here). Native-only: none for the web build; closed-app alerts need the push key and an installed app.
 
-## Kit changes needed
-None. (`[hidden]{display:none!important}` is repeated in `calendar.css` because the kit does not hold it for widgets.)
+## Kit changes
+The `.menu` rules moved into `design/kit/overlays.css`. (`[hidden]{display:none!important}` is still repeated in `calendar.css` because the kit does not hold it for widgets.)
 
 ## Peek (first paint)
-`peek.js` (imports nothing) draws the first screen from a copy `widget.js` keeps in kv (`cal.peek.v1`, today only); with no copy it shows a short placeholder until the full app loads. Not yet in the budget number: the shell owner must wire `peek` from `features/calendar/peek.js` into `lazy.js` `peeks`. Test: `features/calendar/peek.test.js`.
+`peek.js` (imports nothing) draws the first screen from a copy `widget.js` keeps in kv (`cal.peek.v1`, today only); with no copy it shows a short placeholder until the full app loads. The release build counts it at 4.8 KB of 8. Test: `features/calendar/peek.test.js`.
 
 ## Also fixed
 `partnerId` and `people` accept a plain value or nothing (test in `engines/calendar/test/engine.test.js`). `parseRepeat` sends `shape:'calendar'` and understands `{none:true}` (test in `units.test.js`).
-
-## Checks round (2026-12-18, run on GitHub)
-ui-check (3 looks x 390/820/1440 x Larger) PASS: L, Wide, Tall with default, `?long=1`, `?many=1`, `?empty=1`; S and M default, long, empty. One real failure fixed: S `?long=1` Next title clipped (`.s-title` now ellipsises). `buttons.js` L and Wide, light and dark: PASS. axe + keyboard (`node features/schedule/a11y-check.js <page>`) on L: PASS. Budget: Calendar 4.3 KB gz of 8 (peek wired). `.ccard` placeholder (peek) is now styled. rules-check: nothing from Calendar fails (emails in tests are made-up samples).

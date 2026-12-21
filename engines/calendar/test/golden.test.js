@@ -1,10 +1,12 @@
 // Golden tests: the live Calendar functions (apps/calendar.html, read only) against the engine, on the same inputs, in three device zones.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadLive, loadWithState, haveLive } from './live.js';
+import { loadLive, loadWithState, haveLive, extract } from './live.js';
 import { rng, pick, int, inZones, dates, T, p2 } from './helpers.js';
 import { liveOccursOn } from '../repeat.js';
-import { clashes } from '../conflicts.js';
+import { clashes, freeFrom } from '../conflicts.js';
+import fs from 'node:fs';
+import vm from 'node:vm';
 import * as O from '../occasions.js';
 import * as D from '../dates.js';
 import * as SRC from '../sources.js';
@@ -100,4 +102,21 @@ test('the day list order: timed by time, untimed after (live eventsFor)', { skip
     const items = evs.map((e) => ({ title: e.title, t: e.sortKey ? D.toMin(e.sortKey) : null }));
     eq(SRC.orderDay(items, '2026-12-20', '2026-12-17', 0).map((e) => e.title), live);
   }
+});
+
+// The "Use {time} instead" suggestion is new with the widget, so its golden is the approved mockup's own freeFrom (design/widgets/calendar.html).
+test('freeFrom: the same free start as the approved mockup (2,000 busy days)', () => {
+  const src = fs.readFileSync(new URL('../../../design/widgets/calendar.html', import.meta.url), 'utf8');
+  const box = vm.createContext({ S: { items: [] } });
+  vm.runInContext(`function parseTime(s){var p=s.split(':');return +p[0]*60+ +p[1]}function hm(m){return Math.floor(m/60)+':'+('0'+m%60).slice(-2)}\n${extract(src, 'conflicts')}\n${extract(src, 'freeFrom')}`, box);
+  const hmOf = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+  const check = (from, len, busy) => {
+    box.S.items = busy.map((b, i) => ({ id: 'b' + i, date: 'd', src: 'event', who: 'me', t: b.start, dur: b.end - b.start }));
+    const theirs = vm.runInContext(`freeFrom(${JSON.stringify({ type: 'event', id: 'new', date: 'd', start: hmOf(from), dur: len })})`, box);
+    eq(freeFrom(from, len, busy), theirs != null && theirs + len <= 1440 ? theirs : null, JSON.stringify([from, len, busy]));
+  };
+  check(930, 60, [{ start: 900, end: 970 }]);                       // free from 16:15, not 16:30
+  const r = rng(23);
+  for (let i = 0; i < 2000; i++) check(int(r, 0, 287) * 5, pick(r, [15, 30, 45, 60, 90, 120]), Array.from({ length: int(r, 0, 6) }, () => { const start = int(r, 72, 270) * 5; return { start, end: start + int(r, 1, 30) * 5 }; }));
+  assert.equal(freeFrom(930, 60, [{ start: 900, end: 970 }]), 975);
 });

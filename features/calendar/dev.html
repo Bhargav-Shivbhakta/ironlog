@@ -32,6 +32,7 @@ const keys = q.get('keys') === '1' ? { ai: true, sync: true, maps: true, weather
 const d = await registerCalendar({ registry, bus, today: () => day, nowMin: () => now, kv, dev: { long: q.get('long') === '1', many: q.get('many') === '1', empty: q.get('empty') === '1', keys, offline: q.get('offline') === '1' } });
 window.__calendar = d;
 mountGrid(document.getElementById('app-root'), { layout: [{ id: type + '-1', type, size }], registry });
+window.__training = { model: { state: d } };   // tools/test/training-taps.js waits for this name before each job (else 30 s per job)
 </script>
 </body>
 </html>

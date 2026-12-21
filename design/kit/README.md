@@ -35,7 +35,7 @@ WIDTHS=390,1440 node tools/test/buttons.js design/kit/kit.html           # butto
 ## Not done / stubbed
 
 - Real widget bodies (Step 5.2), real data (engines), the router and door pages (4.2, 4.6). The kit page uses made-up demo bodies.
-- The right panel (Expanded) and the menu / popover component have CSS but no JS yet.
+- The right panel (Expanded) and the popover component have CSS but no JS yet. `.menu` (overlays.css) is the widgets' "more" menu; each widget places and closes its own.
 - Layout saving per size class (`layouts/{compact,medium,expanded,large}`) waits for the Data engine; `layout.js` already computes placement.
 - Drag-to-move in edit mode: only the Move and Size buttons exist (no keyboard-arrow handler yet).
 - Dark mode: built (`dark.css`, `dark-auto.css`), but no Settings control sets `data-theme` yet; the shell still writes `light`.

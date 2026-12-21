@@ -52,9 +52,26 @@ L = [see('L', 'Team call'),
   job("L: make a private subscribe link (More, Share, Make a link)", 3, False, MORE(), c('.menu [data-act="cal.sheet|share"]'), c('.sheet [data-act="cal.link.make"]'), {"expect": "Make a new link"}),
   job("L: add the public holidays of a country (More, Calendars, type)", 2, False, MORE(), c('.menu [data-act="cal.sheet|calendars"]'), {"type": ['.sheet #hol-cc', "IN\n"]}, {"expect": "Public holidays"}),
 ]
+VIEW = lambda v: c(C + f'[data-act="cal.view|L|{v}"]')
+L += [
+  job("L: tap a day in the month, see that day (Month, day)", 2, True, VIEW('month'), c(C + '[data-act="cal.lday|2026-12-18"]'), {"expect": "text=Movie night"}),
+  job("L: back to today with the Today button (arrow, Today)", 2, True, c(C + '[data-act="cal.wk|1"]'), c(C + '[data-act="cal.today"]'), {"expect": "Today, 14 December"}),
+  job("L: open a day from the week (Week, day)", 2, True, VIEW('week'), c(C + '[data-act="cal.lday|2026-12-16"]'), {"expect": ".tg"}),
+  job("L: see everything on a busy day of the week (Week, +n)", 2, True, VIEW('week'), c(C + '.wkd-more'), {"expect": ".sheet .ev:has-text(\"Morning run\"), .sheet .ev:has-text(\"Dinner with Sam\")"}),
+  job("L: add from the month (Month, +, title, Add)", 3, False, VIEW('month'), c(C + '[data-act="cal.add"]'), {"type": ['.sheet #f-title', "Picnic"]}, c('.sheet [data-act="cal.f.save"]'), {"expect": "Added"}, *tail),
+  job("L: the week as an hour grid (Week, More, switch)", 3, False, VIEW('week'), MORE(), c('.menu [data-act="cal.grid"]'), {"expect": ".tg-week"}),
+  job("L: see all birthdays and yearly days (More, Birthdays)", 2, False, MORE(), c('.menu [data-act="cal.sheet|yearly"]'), {"expect": "Our anniversary"}),
+  job("L: add a kind of yearly day (More, Birthdays, type, Add)", 3, False, MORE(), c('.menu [data-act="cal.sheet|yearly"]'), {"type": ['.sheet #kind-in', "Memorial"]}, c('.sheet form[data-form="cal.kind.add"] button'), {"expect": "text=Memorial"}),
+  job("L: delete a yearly day (More, Birthdays, delete)", 3, False, MORE(), c('.menu [data-act="cal.sheet|yearly"]'), c('.sheet [data-act^="cal.yearly.del|"]'), {"expect": "Deleted"}, *tail),
+  job("L: add an event in a colour (Add, title, colour, Add)", 3, False, c(C + '[data-act="cal.add"]'), {"type": ['.sheet #f-title', "Swim"]}, c('.sheet [data-act="cal.f.set|color|#E0574E"]'), c('.sheet [data-act="cal.f.save"]'), {"expect": "Added"}, *tail),
+  job("L: add an event on the partner's calendar (Add, title, Sam, Add)", 3, False, c(C + '[data-act="cal.add"]'), {"type": ['.sheet #f-title', "Errand"]}, c('.sheet [data-act="cal.f.set|whose|partner"]'), c('.sheet [data-act="cal.f.save"]'), {"expect": "Added"}, *tail),
+  job("L: a weekly event with an end day (Add, week, type, Add)", 3, False, c(C + '[data-act="cal.add"]'), {"type": ['.sheet #f-title', "Swim lesson"]}, c('.sheet [data-act="cal.f.set|rep|weekly"]'), {"type": ['.sheet #f-until', "24 December"]}, c('.sheet [data-act="cal.f.save"]'), {"expect": "Added"}, *tail),
+  job("L: show everything again (More, Show, Show all)", 3, False, MORE(), c('.menu [data-act="cal.sheet|show"]'), c('.sheet [data-act^="cal.showall|"]'), {"expect": "text=Show all"}),
+  job("L: open a task in To-Do (Day, task, Open in To-Do)", 3, False, VIEW('day'), c(C + '.tg-a:has-text("Call the plumber")'), c('.sheet [data-act^="cal.app|todo|"]'), {"expect": '.sheet [data-act^="cal.app|todo|"]'}),
+]
 M = [see('M', 'Team call'), job("M: pick another day (week strip)", 1, True, c(C + '.weekstrip button:nth-child(2)'), {"expect": "Dentist"}), job("M: add an event in plain words (+, type, Add)", 2, True, c(C + '[data-act="cal.add"]'), {"type": ['.sheet #f-quick', "Coffee tomorrow 10am"]}, c('.sheet [data-act="cal.f.save"]'), {"expect": "Added"}, *tail), job("M: open an event (tap the row)", 1, True, ITEM("Team call"), {"expect": "Video call"})]
 S = [see('S', 'Team call'), job("S: open the next event (tap)", 1, True, c(C + '.s-next'), {"expect": ".sheet .src-line"})]
-Wd = [see('Wide', 'Next') if False else see('Wide', 'Week 51'), job("Wide: open an event from the week (tap)", 1, True, c(C + '.wc:has-text("Dentist")'), {"expect": "Harbour Dental"}), job("Wide: pick a day (day header)", 1, True, c(C + '.wcol-h:has-text("Wed")'), {"expect": "Pottery class"}), job("Wide: next week (arrow)", 1, True, c(C + '[data-act="cal.wk|1"]'), {"expect": "Week 52"}),
+Wd = [see('Wide', 'Next') if False else see('Wide', 'Week 51'), job("Wide: open an event from the week (tap)", 1, True, c(C + '.wc:has-text("Dentist")'), {"expect": "Harbour Dental"}), job("Wide: pick a day (day header)", 1, True, c(C + '.wcol-h:has-text("Wed")'), {"expect": "Pottery class"}), job("Wide: back to today (arrow, Today)", 2, True, c(C + '[data-act="cal.wk|1"]'), c(C + '[data-act="cal.today"]'), {"expect": "Week 51"}), job("Wide: next week (arrow)", 1, True, c(C + '[data-act="cal.wk|1"]'), {"expect": "Week 52"}),
   job("Wide: delete an event, then undo (open, Delete, Undo)", 3, False, c(C + '.wc:has-text("Dentist")'), c('.sheet [data-act^="cal.del|"]'), c('.toast [data-act="undo"]'), {"expect": "Undone"}),
   job("Wide: move an event one hour later (open, +1 hour)", 2, True, c(C + '.wc:has-text("Dentist")'), c('.sheet [data-act^="cal.move|"][data-act*="|hour"]'), {"expect": "Moved"}, *tail),
   job("Wide: edit an event (open, Edit, Save)", 3, False, c(C + '.wc:has-text("Dentist")'), c('.sheet [data-act^="cal.edit|"]'), c('.sheet [data-act="cal.f.save"]'), {"expect": ".toast"}),

@@ -1,7 +1,6 @@
 // Subscribed calendars: public holidays for a country, any iCal link (school terms, a team's fixtures), and the person's own other calendars. Read only, shown as a chip each (CR-02),
 // kept on the device with the feed's validator so a refresh asks "changed?" first. A feed that fails keeps its last copy and says so.
 import { parse } from './ics.js';
-import { items as expandItems } from './expand.js';
 
 export const COLORS = ['#B26A00', '#6B54C8', '#0C7C9E', '#B3436E', '#497A18', '#9B4A2B'];
 export const STALE_MS = 12 * 3600000;
@@ -17,5 +16,4 @@ export const validUrl = (u) => /^https:\/\/[^\s]+\.[^\s]+$/i.test(cleanUrl(u)) &
 export const isStale = (rec, now) => !rec || !rec.at || now - rec.at > STALE_MS;
 // a fetched feed text -> the cached record
 export function cacheOf(text, etag, now) { const p = parse(text); return p.errors.includes('not-ics') ? { error: 'That link is not a calendar.' } : { at: now, etag: etag || null, name: p.name, events: p.events.slice(0, 2000), warn: p.errors.includes('too-many') ? 'Only the first 2,000 events are shown.' : null }; }
-// the items of a feed in a window
-export function feedItems(cal, rec, from, to, o = {}) { if (!rec || !rec.events) return []; return rec.events.flatMap((e, i) => expandItems({ ...e, id: cal.id + '#' + i }, from, to, o)).map((i) => ({ ...i, id: i.id, src: 'sub', cal: cal.id, sub: cal.name, readOnly: true, color: cal.color || null, who: 'both' })); }
+export { feedItems } from './feed-items.js';

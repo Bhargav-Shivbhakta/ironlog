@@ -8,36 +8,29 @@ import { placeToast } from '../toast-place.js';
 import { ic, esc } from './html.js';
 import { viewOf } from './model.js';
 import { CAL, toolsFor } from './views.js';
-import { SHEETS } from './sheets.js';
-import { SHEETS2 } from './sheets2.js';
-import { SHEETS3 } from './sheets3.js';
-import { menuHTML } from './menus.js';
 import { fit } from './fit.js';
-import { makeActs } from './acts.js';
-import { makeActs2 } from './acts2.js';
-import { makeActs3 } from './acts3.js';
-import { installKeys } from './keys.js';
-import { installDrag } from './drag.js';
-import { installGridMove } from './gridmove.js';
 import { saveScroll, restoreScroll } from './grid.js';
 import { addDays } from '../../engines/time/civil.js';
 import { t } from '../../engines/calendar/strings.js';
 
-const ALL = { ...SHEETS, ...SHEETS2, ...SHEETS3 };
-const DETENT = { item: 'medium', edit: 'large', browse: 'large', show: 'medium', search: 'large', find: 'large', plan: 'large', suggest: 'large', capture: 'large', calendars: 'large', accounts: 'large', settings: 'large', insights: 'large', bin: 'medium', backup: 'large', share: 'large', invite: 'large', booking: 'large', rotations: 'large', zones: 'large', cancel: 'medium', steps: 'large', keys: 'medium', slot: 'medium' };
+const DETENT = { item: 'medium', edit: 'large', browse: 'large', show: 'medium', search: 'large', find: 'large', plan: 'large', suggest: 'large', capture: 'large', calendars: 'large', accounts: 'large', settings: 'large', insights: 'large', bin: 'medium', backup: 'large', share: 'large', invite: 'large', booking: 'large', rotations: 'large', zones: 'large', cancel: 'medium', steps: 'large', keys: 'medium', slot: 'medium', yearly: 'large' };
 // deps: {engine, services, registry, kv?, today, bus?, onOpen?(app, ref), saveFile?(name, text, type), look?, openUrl?(url)}
 export function installCalendar(deps) {
   const { engine, services, registry, today, onOpen = () => {}, saveFile = defaultSave, openUrl = defaultOpen } = deps;
   const UI = { view: {}, sel: null, wk: null, mo: null, draft: null, stack: [] }, ctx = { deps, engine, services, UI, saveFile, onOpen, openUrl };
   let ready = null, loadedFor = null, handle = null, S = null, menu = null, seq = 0, V = null;
   if (typeof document !== 'undefined' && !document.querySelector('link[data-calendar-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./calendar.css', import.meta.url).href; l.dataset.calendarCss = ''; document.head.append(l); }
-  const ensure = async () => { if (ready && loadedFor === today()) return ready; loadedFor = today(); ready = (async () => { await engine.load(); if (!ctx.watching) { ctx.watching = true; engine.watch(() => refresh()); if (deps.bus) for (const e of ['agenda.changed', 'event.saved', 'event.removed']) deps.bus.on(e, () => { clearTimeout(ctx.rt); ctx.rt = setTimeout(() => refresh(), 60); }); } await services.refreshKeys(); await engine.status().catch(() => null); engine.refreshFeeds && engine.refreshFeeds().catch(() => null); })(); return ready; };
+  const ensure = async () => { if (ready && loadedFor === today()) return ready; loadedFor = today(); ready = (async () => { await engine.load(); if (!ctx.watching) { ctx.watching = true; engine.watch(() => refresh()); if (deps.bus) for (const e of ['agenda.changed', 'event.saved', 'event.removed']) deps.bus.on(e, () => { clearTimeout(ctx.rt); ctx.rt = setTimeout(() => refresh(), 60); }); } // the outside services and links wait for the rest of the engine; the first draw does not
+    Promise.resolve(engine.ready ? engine.ready() : null).then(async () => { await services.refreshKeys(); await engine.status().catch(() => null); if (engine.refreshFeeds) await engine.refreshFeeds().catch(() => null); }).catch(() => null); })(); return ready; };
+  // sheets, menu, actions, keys and dragging come in one go after the first draw, or on the first tap if that is sooner
+  let ui = null, loading = null;
+  const ensureUI = () => loading || (loading = (async () => { await ensure(); if (engine.ready) await engine.ready(); const m = await import('./ui.js'); m.install(ctx); ui = m; return m; })().catch((e) => { loading = null; throw e; }));
   async function build() { await ensure(); const d = engine.ctx(); if (!UI.sel) { UI.sel = d.today; UI.wk = d.today; UI.mo = d.today.slice(0, 7); } let all = null; try { V = await viewOf(engine, UI, { status: services.status() }); } catch (e) { all = await engine.kvGet('cal.offline', null); if (!all) throw e; V = await viewOf({ ...engine, range: async () => all }, UI, { status: services.status() }); V.offline = true; }
     if (!V.offline && Date.now() - (ctx.savedAt || 0) > 60000) { ctx.savedAt = Date.now(); const keep = V.all.filter((i) => i.date >= d.today && i.date <= addDays(d.today, 7)); engine.kvSet('cal.offline', keep); } return V; }
   ctx.V = () => V; ctx.build = build;
 
-  const meta = (v) => { const n = v.day(v.today).filter((i) => i.t != null && !v.past(i)).length; return n ? t('{n} left', { n }) : ''; };
-  registry.register({ type: 'calendar', app: 'calendar', title: t('Calendar'), icon: 'calendar-days', async load(size) { const v = await build(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); const out = { body: CAL[size](v), tools: toolsFor(v, size), meta: meta(v) }; remember(size, out, engine.ctx().today); return out; } });
+  const meta = (v, size) => { const view = size === 'L' && (v.UI.view.L || v.settings.view.phone); if (view === 'week' || view === 'month') return ''; const n = v.day(v.today).filter((i) => i.t != null && !v.past(i)).length; return n ? t('{n} left', { n }) : ''; };
+  registry.register({ type: 'calendar', app: 'calendar', title: t('Calendar'), icon: 'calendar-days', async load(size) { const v = await build(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); setTimeout(() => ensureUI().catch((e) => console.error(e)), 0); const out = { body: CAL[size](v), tools: toolsFor(v, size), meta: meta(v, size) }; remember(size, out, engine.ctx().today); return out; } });
   // the peek (peek.js) draws the first screen from this copy next time, before the engine loads
   let snap = null;
   const remember = (size, out, day) => { snap = snap && snap.date === day ? snap : { date: day, sizes: {} }; snap.sizes[size] = out; engine.kvSet(PEEK_KEY, snap); };
@@ -47,7 +40,7 @@ export function installCalendar(deps) {
     for (const el of document.querySelectorAll('.widget[data-type="calendar"]')) {
       if (el.dataset.state === 'loading') continue; const body = el.querySelector('.widget-body'), size = el.dataset.size;
       if (body && !(body.contains(document.activeElement) && document.activeElement.matches('input,textarea'))) { const sv = saveScroll(body), fid = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.tgid; body.innerHTML = CAL[size](v); restoreScroll(body, v, sv); if (fid) { const el = body.querySelector(`.tg-b[data-tgid="${CSS.escape(fid)}"]`); if (el) el.focus({ preventScroll: true }); } }
-      const c = el.querySelector('.widget-head .cnt'); if (c) c.textContent = meta(v); const tl = el.querySelector('.wtools'); if (tl) tl.innerHTML = toolsFor(v, size);
+      const c = el.querySelector('.widget-head .cnt'); if (c) c.textContent = meta(v, size); const tl = el.querySelector('.wtools'); if (tl) tl.innerHTML = toolsFor(v, size);
     }
     fit(); if (o.sheet !== false) redrawSheet(v);
   }
@@ -63,15 +56,15 @@ export function installCalendar(deps) {
   // ---------- menus ----------
   const mroot = () => { let r = document.getElementById('cal-menu-root'); if (!r) { r = document.createElement('div'); r.id = 'cal-menu-root'; overlayRoot().append(r); } return r; };
   ctx.openMenu = (type, arg, trigger) => { const r = trigger.getBoundingClientRect(), w = Math.min(300, window.innerWidth - 16); menu = { type, arg, x: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)), y: r.bottom + 4, opener: trigger };
-    const root = mroot(); root.innerHTML = menuHTML(V, menu); const m = root.querySelector('.menu'); if (!m) { menu = null; return; } const h = m.offsetHeight; if (menu.y + h > window.innerHeight - 8) m.style.top = Math.max(8, r.top - h - 4) + 'px'; const f = m.querySelector('button'); if (f) f.focus(); };
+    const root = mroot(); root.innerHTML = ui.menuHTML(V, menu); const m = root.querySelector('.menu'); if (!m) { menu = null; return; } const h = m.offsetHeight; if (menu.y + h > window.innerHeight - 8) m.style.top = Math.max(8, r.top - h - 4) + 'px'; const f = m.querySelector('button'); if (f) f.focus(); };
   ctx.closeMenu = () => { const o = menu && menu.opener; menu = null; const r = document.getElementById('cal-menu-root'); if (r) r.innerHTML = ''; if (o && o.isConnected) try { o.focus({ preventScroll: true }); } catch { /* gone */ } };
   document.addEventListener('keydown', (e) => { if (menu && e.key === 'Escape') { e.stopPropagation(); ctx.closeMenu(); } if (menu && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { const b = [...document.querySelectorAll('#cal-menu-root .menu button')], i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus(); } }, true);
 
   // ---------- sheets ----------
   const setHead = (h3, c) => { h3.textContent = c.t; };
-  const draw = (v) => ALL[S.type](v || V, S, ctx);
+  const draw = (v) => ui.ALL[S.type](v || V, S, ctx);
   ctx.show = async (type, state = {}) => {
-    await ensure(); V = await build(); if (ALL[type].load) await ALL[type].load(V, state, ctx); S = { type, ...state }; const c = draw(); ctx.closeMenu();
+    await ensureUI(); V = await build(); if (ui.ALL[type].load) await ui.ALL[type].load(V, state, ctx); S = { type, ...state }; const c = draw(); ctx.closeMenu();
     if (handle && handle.el.isConnected) { setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; footer(c); handle.body.scrollTop = 0; handle.el.dataset.sheetName = type; handle.el.dataset.detent = DETENT[type] || 'medium'; focusIn(c); return; }
     handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[type] || 'medium', onClose: () => { if (me === handle) { handle = null; S = null; } } });
     const me = handle; handle.el.dataset.app = 'calendar'; handle.el.dataset.sheetName = type; handle.el.classList.add('wsheet'); setHead(handle.el.querySelector('h3'), c);
@@ -88,24 +81,24 @@ export function installCalendar(deps) {
   ctx.redraw = () => redrawSheet(V); ctx.sheet = () => S; ctx.setSheet = (s) => { S = s; };
   ctx.closeSheet = () => { if (!handle) return; const h = handle; handle = null; S = null; h.close(true); }; ctx.sheetEl = () => (handle ? handle.el : null);
 
-  const acts = { ...makeActs(ctx), ...makeActs2(ctx), ...makeActs3(ctx) };
-  ctx.acts = acts;
   const call = async (f, v, tg, e) => { try { await f(v, tg, e); } catch (x) { console.error(x); toast({ message: t('Something went wrong. Try again.'), kind: 'error' }); placeToast(); } };
   document.addEventListener('click', (e) => {
     const tg = e.target.closest('[data-act^="cal."]'); if (!tg) return; if (ctx.noClick) { ctx.noClick = false; e.preventDefault(); e.stopPropagation(); return; }
-    const a = tg.dataset.act, i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), f = acts[k]; if (!f) return; e.stopPropagation(); if (tg.tagName === 'A') e.preventDefault(); call(f, v, tg, e);
+    const a = tg.dataset.act, i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
+    const go = () => { const f = ctx.acts[k]; if (f) return call(f, v, tg, e); };
+    if (ui) { if (!ctx.acts[k]) return; e.stopPropagation(); if (tg.tagName === 'A') e.preventDefault(); go(); return; }
+    e.stopPropagation(); if (tg.tagName === 'A') e.preventDefault(); ensureUI().then(go).catch((x) => { console.error(x); toast({ message: t('Something went wrong. Try again.'), kind: 'error' }); placeToast(); });
   }, true);
   async function onForm(e) {
-    const tg = e.target; if (e.type === 'submit') { const f = tg.closest && tg.closest('[data-form^="cal."]'); if (!f) return; e.preventDefault(); const k = f.dataset.form, i = k.indexOf('|'), fn = acts[i < 0 ? k : k.slice(0, i)]; if (fn) await call(fn, i < 0 ? '' : k.slice(i + 1), f, e); return; }
+    const tg = e.target; if (e.type === 'submit') e.preventDefault(); await ensureUI(); const acts = ctx.acts; if (e.type === 'submit') { const f = tg.closest && tg.closest('[data-form^="cal."]'); if (!f) return; e.preventDefault(); const k = f.dataset.form, i = k.indexOf('|'), fn = acts[i < 0 ? k : k.slice(0, i)]; if (fn) await call(fn, i < 0 ? '' : k.slice(i + 1), f, e); return; }
     const key = e.type === 'input' ? tg.dataset && tg.dataset.in : tg.dataset && (tg.dataset.chg || tg.dataset.in); if (!key) return; const i = key.indexOf('|'), base = i < 0 ? key : key.slice(0, i), fn = e.type === 'input' ? acts[base + '.in'] || acts[base] : acts[base + '.chg'];
     if (fn) await call(fn, i < 0 ? '' : key.slice(i + 1), tg, e);
   }
   document.addEventListener('submit', (e) => { const f = e.target.closest && e.target.closest('[data-form^="cal."]'); if (f && !f.closest('.sheet')) onForm(e); }, true);
   document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('.widget') && e.target.dataset.in && e.target.dataset.in.startsWith('cal.')) onForm(e); }, true);
   document.addEventListener('change', (e) => { if (e.target.closest && !e.target.closest('.sheet-body') && e.target.dataset && e.target.dataset.chg && e.target.dataset.chg.startsWith('cal.')) onForm(e); }, true);
-  installKeys(ctx); installDrag(ctx); installGridMove(ctx);
   const timer = setInterval(async () => { if (typeof document !== 'undefined' && document.hidden) return; try { if (loadedFor !== today()) { await ensure(); await refresh(); } } catch { /* next tick */ } }, 30000);
-  return { refresh, show: ctx.show, open: ctx.show, acts: Object.keys(acts), engine, ctx, dispose() { clearInterval(timer); } };
+  return { refresh, show: ctx.show, open: ctx.show, ready: ensureUI, get acts() { return Object.keys(ctx.acts || {}); }, engine, ctx, dispose() { clearInterval(timer); } };
 }
 function defaultSave(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 function defaultOpen(url) { const u = /^https?:\/\//.test(url) ? url : 'https://' + url; window.open(u, '_blank', 'noopener'); }

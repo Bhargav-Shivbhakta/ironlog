@@ -4,6 +4,9 @@ import { hm, dn, mon, longDay, shortDay, dayName, MO, whenTxt } from './model.js
 import { row } from './views.js';
 import { t } from '../../engines/calendar/strings.js';
 import * as IV from '../../engines/calendar/invites.js';
+import * as O from '../../engines/calendar/occasions.js';
+import { MONTHS } from '../../engines/calendar/views.js';
+import { niceDayMonth } from '../../engines/calendar/fmt.js';
 
 const off = (V, k, text) => notice('info', esc(text), `<br><button type="button" class="btn btn--plain btn--s" data-act="cal.sheet|settings">${esc(t('Open settings'))}</button>`);
 export const find = (V, S) => {
@@ -51,5 +54,18 @@ find.load = async (V, S) => { S.minutes = S.minutes || 60; S.days = S.days || 7;
 plan.load = async (V, S) => { S.tray = await V.E.tray(); };
 suggest.load = async (V, S) => { const gone = await V.E.kvGet('cal.sug.gone', []); S.list = (await V.E.suggestions()).filter((x) => !gone.includes(x.taskId)); };
 steps.load = async (V, S) => { const p = V.E.__c.ports; S.task = p.tasks && p.tasks.get ? await p.tasks.get(S.taskId) : null; S.text = ''; };
-export const SHEETS2 = { find, plan, suggest, capture, invite, cancel, steps };
+// every birthday and yearly day, by month, and the kinds they can have (the old app's "Manage reminders")
+export const yearly = (V, S) => {
+  const all = V.E.state().occasions.filter((o) => !o.deleted).slice().sort((a, b) => a.month - b.month || a.day - b.day || String(a.name).localeCompare(String(b.name))), cats = V.E.categories();
+  const one = (o) => { const next = O.next(o, V.today), title = O.titleOf(o, cats); return `<div class="yrow"><button type="button" class="ev" data-act="cal.item|occ:${esc(o.id)}:${next}" data-app="calendar"><span class="ev-tm">${esc(niceDayMonth(o.day, o.month))}</span><span class="ev-bar" aria-hidden="true"></span><span class="ev-t"><span class="tt">${esc(o.name)}</span><small>${esc(O.nameOf(cats, o.categoryId))}${o.scope === 'me' ? ' \u00b7 ' + esc(t('Only me')) : ''}</small></span></button>${ibtn('cal.edit|' + esc(o.id) + '|reminder', 'pencil', t('Edit {name}', { name: title }))}${ibtn('cal.yearly.del|' + esc(o.id), 'trash-2', t('Delete {name}', { name: title }))}</div>`; };
+  const months = [...new Set(all.map((o) => +o.month))];
+  let b = `<button type="button" class="btn btn--primary" data-act="cal.add|reminder">${ic('plus')}${esc(t('Add a birthday or yearly day'))}</button>`;
+  b += all.length ? months.map((m) => sg(t(MONTHS[m - 1]), `<div class="who-list">${all.filter((o) => +o.month === m).map(one).join('')}</div>`)).join('') : `<p class="empty">${esc(t('None yet.'))}</p>`;
+  const rest = (id) => cats.find((c) => c.id !== id);
+  b += sg(t('Kinds'), `<ul class="list" role="list">${cats.map((c) => { const n = all.filter((o) => o.categoryId === c.id).length; return `<li><div class="row"><span class="row-text"><span class="row-title">${esc(c.name)}</span><span class="row-sub">${esc(t(n === 1 ? '{n} day' : '{n} days', { n }))}</span></span>${cats.length > 1 ? ibtn('cal.kind.ask|' + esc(c.id), 'trash-2', t('Delete the kind {name}', { name: c.name })) : ''}</div></li>`
+    + (S.confirm === c.id && rest(c.id) ? `<li><div class="auto-row"><p class="wsub">${esc(n ? t('Delete {name}? Its days move to {other}.', { name: c.name, other: rest(c.id).name }) : t('Delete {name}?', { name: c.name }))}</p><div class="rsvp"><button type="button" class="btn btn--secondary btn--s del" data-act="cal.kind.del|${esc(c.id)}">${esc(t('Delete'))}</button><button type="button" class="btn btn--plain btn--s" data-act="cal.kind.ask|">${esc(t('Keep'))}</button></div></div></li>` : ''); }).join('')}</ul>`
+    + `<form data-form="cal.kind.add" class="f-row"><div class="input-wrap"><input class="input" id="kind-in" autocomplete="off" placeholder="${esc(t('A new kind, like Memorial'))}" aria-label="${esc(t('New kind'))}"></div><button type="submit" class="btn btn--secondary btn--s">${esc(t('Add'))}</button></form>${S.kerr ? `<p class="f-err" role="alert">${esc(S.kerr)}</p>` : ''}`);
+  return { t: t('Birthdays and yearly days'), b };
+};
+export const SHEETS2 = { yearly, find, plan, suggest, capture, invite, cancel, steps };
 export { IV, row, hm, whenTxt, ic };

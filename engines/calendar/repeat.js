@@ -2,6 +2,8 @@
 // Also the live Schedule/Calendar rule (`recurring` + `startDate` + `repeat{type, until}`) through `fromLive`, so old records read the same.
 // "every second Tuesday" is a weekly rule with every: 2; "first Monday of the month" is monthly with nth. Rotating schedules (A/B weeks, every other day) use `rotation`.
 import { parseKey, weekday, daysBetween, addDays } from '../time/civil.js';
+import { t as tr } from './strings.js';
+import { niceInput } from './fmt.js';
 import { dim } from './dates.js';
 
 // live eventOccursOn (apps/calendar.html) over an old-style record
@@ -67,7 +69,7 @@ export function describe(r, start) {
   let s = r.freq === 'daily' ? (e === 1 ? 'Every day' : `Every ${e} days`) : r.freq === 'weekdays' ? 'Every weekday'
     : r.freq === 'weekly' ? (r.days && r.days.length > 1 ? 'Every ' + (e > 1 ? e + ' weeks on ' : '') + r.days.map((d) => WD[d].slice(0, 3)).join(', ') : e === 1 ? 'Every week' : e === 2 ? 'Every other week' : `Every ${e} weeks`)
     : r.freq === 'monthly' ? (r.nth ? `Every ${ORD[r.nth.n]} ${WD[r.nth.weekday]}` : e === 1 ? 'Every month' : `Every ${e} months`) : e === 1 ? 'Every year' : `Every ${e} years`;
-  if (r.until) s += ' until ' + r.until; if (r.count) s += ', ' + r.count + ' times'; void start; return s;
+  if (r.until) s = tr('{rule} until {date}', { rule: s, date: niceInput(r.until) }); if (r.count) s = tr('{rule}, {n} times', { rule: s, n: r.count }); void start; return s;
 }
 export const CHOICES = [['', 'Never'], ['daily', 'Every day'], ['weekly', 'Every week'], ['monthly', 'Every month'], ['yearly', 'Every year']];
 export const ruleOf = (choice) => (choice ? { freq: choice, every: 1 } : null);
