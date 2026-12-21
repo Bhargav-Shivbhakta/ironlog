@@ -1,0 +1,33 @@
+request: pk8i-mxxk25fk by builder
+PASS 529s #1 node tools/test/peek-compare.js clock --widths 390,1440 2>&1 | cut -c1-300
+    FAIL  clock S 390px precision light  pixels {"px":2026,"box":[15,23,129,174]}
+    FAIL  clock S 390px precision dark  pixels {"px":2022,"box":[15,23,129,174]}
+    FAIL  clock S 390px almanac light  pixels {"px":2112,"box":[17,23,131,186]}
+    FAIL  clock S 390px almanac dark  pixels {"px":2140,"box":[16,22,154,193]}
+    FAIL  clock M 390px precision light  pixels {"px":3257,"box":[15,23,307,174]}
+    FAIL  clock M 390px precision dark  pixels {"px":3226,"box":[15,23,307,174]}
+    FAIL  clock M 390px almanac light  pixels {"px":3207,"box":[17,23,309,196]}
+    FAIL  clock M 390px almanac dark  pixels {"px":3233,"box":[16,22,308,197]}
+    FAIL  clock L 390px precision light  pixels {"px":302,"box":[24,422,325,422]}
+    FAIL  clock L 390px precision dark  pixels {"px":302,"box":[24,422,325,422]}
+    FAIL  clock L 390px almanac light  pixels {"px":308,"box":[25,446,332,446]}
+    FAIL  clock W 390px precision light  pixels {"px":302,"box":[24,422,325,422]}
+    FAIL  clock W 390px precision dark  pixels {"px":302,"box":[24,422,325,422]}
+    FAIL  clock W 390px almanac light  pixels {"px":308,"box":[25,446,332,446]}
+    FAIL  clock T 390px precision light  pixels {"px":302,"box":[24,422,325,422]}
+    FAIL  clock T 390px precision dark  pixels {"px":302,"box":[24,422,325,422]}
+    FAIL  clock T 390px almanac light  pixels {"px":308,"box":[25,446,332,446]}
+    FAIL  clock T 390px almanac dark  HTML differs; pixels {"px":653,"box":[70,55,113,84]}
+    FAIL  clock S 1440px precision light  pixels {"px":19,"box":[47,161,57,175]}
+    FAIL  clock S 1440px precision dark  pixels {"px":20,"box":[47,162,157,175]}
+    FAIL  clock S 1440px almanac light  pixels {"px":19,"box":[18,160,154,172]}
+    FAIL  clock L 1440px precision light  pixels {"px":324,"box":[17,30,350,422]}
+    FAIL  clock L 1440px precision dark  pixels {"px":328,"box":[18,30,350,422]}
+    FAIL  clock W 1440px precision light  pixels {"px":696,"box":[15,30,722,422]}
+    FAIL  clock W 1440px precision dark  pixels {"px":702,"box":[15,30,722,422]}
+    FAIL  clock T 1440px precision light  pixels {"px":1804,"box":[0,1,359,856]}
+    FAIL  clock T 1440px precision dark  pixels {"px":2108,"box":[0,0,359,856]}
+    FAIL  clock T 1440px almanac light  pixels {"px":13430,"box":[0,2,359,902]}
+    FAIL  clock T 1440px almanac dark  pixels {"px":15379,"box":[0,1,359,902]}
+    FAIL  clock T 1440px daylight light  pixels {"px":2408,"box":[0,0,359,796]}
+    FAIL  clock T 1440px daylight dark  pixels {"px":1977,"box":[0,0,359,796]}
