@@ -1,0 +1,4 @@
+request: tapcount-skinp1-mxxenw7v by builder
+PASS 127s #1 V=1 node tools/test/training-taps.js tools/test/jobs/skin-streak.json --page "features/skin/dev.html?widgets=skin-streak:S" --widths 390; true
+TIMEOUT 720s #2 V=1 node tools/test/training-taps.js tools/test/jobs/skin-tall.json --page "features/skin/dev.html?widgets=skin:T" --widths 1440; true
+TIMEOUT 720s #3 V=1 node tools/test/training-taps.js tools/test/jobs/skin-wide.json --page "features/skin/dev.html?widgets=skin:W" --widths 1440; true

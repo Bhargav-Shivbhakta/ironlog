@@ -1,0 +1,14 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-tall.json --page "features/skin/dev.html?widgets=skin:T" --widths 1440; true
+PASS precision 1440 | daily  1 tap  | Tall: 1 Tick a step (one tap)
+PASS precision 1440 | daily  1 tap  | Tall: 1 Undo from the toast
+PASS precision 1440 | daily  0 taps | Tall: 2 See product and amount under a step
+PASS precision 1440 | daily  1 tap  | Tall: 3 Read a step's instructions (tap the name)
+PASS precision 1440 | daily  1 tap  | Tall: 6 Wait timer starts by itself on the tick
+PASS precision 1440 | daily  0 taps | Tall: 13 See product stock (low, out)
+PASS precision 1440 | weekly 2 taps | Tall: 14 Mark a product refilled (step, Refilled)
+PASS precision 1440 | daily  0 taps | Tall: 16 See streak
+PASS precision 1440 | daily  1 tap  | Tall: 4 Due note (Shower section)
+PASS precision 1440 | daily  1 tap  | Tall: 7 How it feels: Better, inline
+PASS precision 1440 | daily  1 tap  | Tall: 7 Spots today: plus, inline
+
+ERROR spawnSync bash ETIMEDOUT
