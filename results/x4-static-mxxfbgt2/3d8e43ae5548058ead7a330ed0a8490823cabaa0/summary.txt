@@ -1,0 +1,7 @@
+request: x4-static-mxxfbgt2 by builder
+PASS 4s #1 node --test engines/schedule/test/*.test.js features/schedule/peek.test.js
+PASS 80s #2 node features/schedule/clip-check.js
+FAIL 320s #3 node features/schedule/sheet-sweep.js
+    FAIL  390px &travel=1 travel pass: the Travel switch is not shown, so the pass checks nothing extra
+    FAIL  1440px &travel=1 travel pass: the Travel switch is not shown, so the pass checks nothing extra
+FAIL 1s #4 npm i axe-core --no-save >/dev/null 2>&1; node features/schedule/a11y-check.js
