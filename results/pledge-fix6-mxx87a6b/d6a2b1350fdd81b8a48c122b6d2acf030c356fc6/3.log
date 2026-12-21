@@ -1,0 +1,58 @@
+$ node tools/test/ui-check.js features/pledge/app.html --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-app.json --no-toast
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) jobs:FAIL(1/10) js:PASS
+  FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 10 jobs
+RESULT: FAIL (18 failing checks, 0 warnings)
+
+

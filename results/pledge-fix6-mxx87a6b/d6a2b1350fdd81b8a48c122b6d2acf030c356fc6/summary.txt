@@ -1,0 +1,38 @@
+request: pledge-fix6-mxx87a6b by builder
+PASS 66s #1 firestore + storage rules (emulator)
+PASS 197s #2 node tools/test/pledge-form-tap.js
+FAIL 457s #3 node tools/test/ui-check.js features/pledge/app.html --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-app.json --no-toast
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: App: Remind me at 8 pm from the Recap tab (two taps) and Undo: real taps 3 exceed declared 2 [real taps 3, declared 2]
+FAIL 299s #4 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L' --widths 390,1440 --jobs tools/test/jobs/pledge-setup.json --no-toast
+    FAIL jobs: Setup: change a pledge: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Setup: a rest day and its Undo: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Setup: change a pledge: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Setup: a rest day and its Undo: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Setup: change a pledge: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Setup: a rest day and its Undo: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Setup: change a pledge: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Setup: a rest day and its Undo: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Setup: change a pledge: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Setup: a rest day and its Undo: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Setup: change a pledge: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Setup: a rest day and its Undo: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+FAIL 3s #5 node --test engines/pledge/test/*.test.js features/pledge/*.test.js features/integration/
+    not ok 10 - features/integration
+    error: 'test failed'
