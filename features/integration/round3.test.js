@@ -115,7 +115,7 @@ test('every notice goes through engines/notify: the hub\'s notifier submits, the
 test('no app calls the browser\'s Notification directly (the list of the ones that still do is the debt: it may only get shorter)', () => {
   const found = [];
   (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (!['node_modules', 'test'].includes(e.name)) walk(p); } else if (e.name.endsWith('.js') && !/\.test\.js$/.test(e.name) && /new Notification\(|Notification\.requestPermission|showNotification\(/.test(fs.readFileSync(p, 'utf8').replace(/\/\/.*$/gm, ''))) found.push(path.relative(root, p)); } })(root);
-  const dirs = ['features', 'engines', 'doors', 'core', 'data'], mine = found.filter((f) => dirs.includes(f.split('/')[0]));
+  const dirs = ['features', 'engines', 'doors', 'core', 'data'], mine = found.filter((f) => dirs.includes(f.split('/')[0]) && f !== 'engines/notify/permission.js');       // the one Notifications engine's permission ask is the only exception
   assert.deepEqual(mine, [], 'no app asks for permission or rings by itself: the one Notifications engine does');
 });
 
