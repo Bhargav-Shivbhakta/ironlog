@@ -1,0 +1,7 @@
+request: trn-v-taps-mxxsbd72 by builder
+FAIL 257s #1 V=1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page 'app/index.html?widgets=training:L' --widths 390
+    FAIL precision 390 | daily  2 taps | 13 Save with sets missing: warning, Save anyway, finished sheet | toast covers Close [sheet.close]
+PASS 22s #2 V=1 node tools/test/training-taps.js tools/test/jobs/training-m.json --page 'app/index.html?widgets=training:M' --widths 390
+PASS 11s #3 V=1 node tools/test/training-taps.js tools/test/jobs/training-s.json --page 'app/index.html?widgets=training:S' --widths 390
+PASS 13s #4 V=1 node tools/test/training-taps.js tools/test/jobs/training-tall.json --page 'app/index.html?widgets=training:T' --widths 1440
+PASS 12s #5 V=1 node tools/test/training-taps.js tools/test/jobs/training-wide.json --page 'app/index.html?widgets=training:W' --widths 1440
