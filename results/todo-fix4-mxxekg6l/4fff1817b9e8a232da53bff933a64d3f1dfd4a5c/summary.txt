@@ -1,0 +1,22 @@
+request: todo-fix4-mxxekg6l by builder
+PASS 10s #1 node features/todo/drag-check.js
+PASS 413s #2 node features/todo/overlap-check.js
+PASS 7s #3 node --test engines/todo/test/*.test.js
+PASS 871s #4 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:L' --widths 390,1440 --larger --jobs tools/test/jobs/todo-l.json
+PASS 31s #5 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:L&long=1&many=1' --widths 390,1440 --larger
+FAIL 373s #6 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:T' --widths 820,1440 --larger --jobs tools/test/jobs/todo-tall.json
+    FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+    FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+PASS 65s #7 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:W' --widths 820,1440 --jobs tools/test/jobs/todo-wide.json
+PASS 19s #8 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:S' --widths 390 --jobs tools/test/jobs/todo-s.json
+PASS 131s #9 node tools/test/ui-check.js 'features/todo/dev.html?widgets=upnext:L' --widths 390,1440 --jobs tools/test/jobs/todo-upnext-l.json

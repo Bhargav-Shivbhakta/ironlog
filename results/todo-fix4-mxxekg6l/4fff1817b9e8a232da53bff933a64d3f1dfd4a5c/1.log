@@ -1,0 +1,19 @@
+$ node features/todo/drag-check.js
+PASS 390: at least 2 rows (Pay the water bill | Call the dentist)
+PASS 390: the handle is at least 44 x 44 (44x44)
+PASS 390 touch drag: row 1 is now below row 2 (Call the dentist | Pay the water bill)
+PASS 390: toast "Order saved"
+PASS 390: Undo puts the order back
+PASS 390: row menu "Move down" swaps the first two rows
+PASS 390: row menu has Move up, Move down, Move to list…
+PASS 390: "Move to list…" shows the lists (5)
+PASS 390: Move to list gives a toast
+PASS 390: no JS errors 
+PASS 1440: handle and rows found
+PASS 1440 mouse drag: rows 2 and 3 swapped (Pay the water bill | Call the dentist | Reply to Sam about Saturday | Pick up the dry cleaning  ->  Pay the water bill | Reply to Sam about Saturday | Call the dentist | Pick up the dry cleaning)
+PASS 1440: the row alone in its group stayed
+PASS 1440: toast "Order saved"
+PASS 1440: no JS errors 
+drag-check: PASS
+
+

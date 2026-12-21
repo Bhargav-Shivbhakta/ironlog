@@ -1,0 +1,23 @@
+$ node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:W' --widths 820,1440 --jobs tools/test/jobs/todo-wide.json
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 1 overdueTo todayTodayUpcomi 367>365
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 4 jobs
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 1 overdueTo todayTodayUpcomi 440>438
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 4 jobs
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 1 overdueTo todayTodayUpcomi 365>363
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 4 jobs
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 1 overdueTo todayTodayUpcomi 438>436
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 4 jobs
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 1 overdueTo todayTodayUpcomi 366>364
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 4 jobs
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) toast:n/a jobs:PASS(4) js:PASS
+  warn overlap: clipped 1 overdueTo todayTodayUpcomi 439>437
+  warn overlap: clipped Next 7 days 7TomorrowRenew t 437>437
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 4 jobs
+RESULT: PASS (6 warnings)
+
+

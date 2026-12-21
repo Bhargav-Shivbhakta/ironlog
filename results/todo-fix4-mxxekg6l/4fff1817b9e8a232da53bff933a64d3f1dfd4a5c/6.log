@@ -1,0 +1,40 @@
+$ node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:T' --widths 820,1440 --larger --jobs tools/test/jobs/todo-tall.json
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(42) toast:n/a jobs:FAIL(1/12) js:PASS
+  FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 12 jobs
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(42) toast:n/a jobs:FAIL(1/12) js:PASS
+  FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 12 jobs
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(51) toast:n/a jobs:FAIL(1/12) js:PASS
+  FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 12 jobs
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(51) toast:n/a jobs:FAIL(1/12) js:PASS
+  FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 12 jobs
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:n/a jobs:FAIL(1/12) js:PASS
+  FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 12 jobs
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:n/a jobs:FAIL(1/12) js:PASS
+  FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 12 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(53) toast:n/a jobs:FAIL(1/12) js:PASS
+  FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 12 jobs
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(52) toast:n/a jobs:FAIL(1/12) js:PASS
+  FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 12 jobs
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(39) toast:n/a jobs:FAIL(1/12) js:PASS
+  FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 12 jobs
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(39) toast:n/a jobs:FAIL(1/12) js:PASS
+  FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 12 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(45) toast:n/a jobs:FAIL(1/12) js:PASS
+  FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 12 jobs
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(43) toast:n/a jobs:FAIL(1/12) js:PASS
+  FAIL jobs: Tall: select a task and move it to a list (menu, Select, Move, list): weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 12 jobs
+RESULT: FAIL (12 failing checks, 0 warnings)
+
+
