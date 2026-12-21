@@ -1,0 +1,20 @@
+request: cal-tap-mxxu8k3q by builder
+PASS 253s #1 node tools/test/training-taps.js tools/test/jobs/calendar-s.json --page 'features/calendar/dev.html?widgets=calendar:S' --widths 390,1440
+PASS 505s #2 node tools/test/training-taps.js tools/test/jobs/calendar-m.json --page 'features/calendar/dev.html?widgets=calendar:M' --widths 390,1440
+TIMEOUT 720s #3 node tools/test/training-taps.js tools/test/jobs/calendar-wide.json --page 'features/calendar/dev.html?widgets=calendar:W' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | Wide: see today's next things (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | Wide: open an event from the week (tap) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Wide: pick a day (day header) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  2 taps | Wide: back to today (arrow, Today) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  1 tap  | Wide: next week (arrow) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Wide: delete an event, then undo (open, Delete, Undo) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Wide: move an event one hour later (open, +1 hour) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Wide: edit an event (open, Edit, Save) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Wide: see a clash warning when editing (open, Edit, time) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Wide: search (search icon, type) | locator.click: Timeout 3000ms exceeded.
+FAIL 653s #4 node tools/test/training-taps.js tools/test/jobs/calendar-tall.json --page 'features/calendar/dev.html?widgets=calendar:T' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | Tall: see today's next things (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | Tall: pick a day in the month | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Tall: next month (arrow) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Tall: add an event (More, Find) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Tall: open an event from Coming up (tap) | locator.click: Timeout 3000ms exceeded.

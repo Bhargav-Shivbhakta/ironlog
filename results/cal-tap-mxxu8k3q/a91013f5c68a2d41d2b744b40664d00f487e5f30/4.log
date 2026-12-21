@@ -1,0 +1,9 @@
+$ node tools/test/training-taps.js tools/test/jobs/calendar-tall.json --page 'features/calendar/dev.html?widgets=calendar:T' --widths 390,1440
+FAIL precision 390 | daily  0 taps | Tall: see today's next things (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | daily  0 taps | Tall: pick a day in the month | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Tall: next month (arrow) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Tall: add an event (More, Find) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Tall: open an event from Coming up (tap) | locator.click: Timeout 3000ms exceeded.
+calendar-tall.json: 10 job runs, 5 passed, 5 failed; 5 jobs (4 daily, max 1 taps; 1 weekly, max 2 taps)
+
+
