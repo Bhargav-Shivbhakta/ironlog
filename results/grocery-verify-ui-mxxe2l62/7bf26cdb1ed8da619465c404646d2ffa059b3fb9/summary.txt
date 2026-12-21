@@ -1,0 +1,7 @@
+request: grocery-verify-ui-mxxe2l62 by builder
+PASS 39s #1 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L' --widths 390,820,1440 --larger --no-toast
+PASS 38s #2 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&theme=dark' --widths 390,820,1440 --larger --no-toast
+PASS 39s #3 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&mode=long' --widths 390,820,1440 --larger --no-toast
+PASS 39s #4 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&mode=long&theme=dark' --widths 390,820,1440 --larger --no-toast
+PASS 38s #5 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&mode=empty&theme=dark' --widths 390,820,1440 --larger --no-toast
+PASS 38s #6 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:S,grocery:M,cook:S,cook:M&hour=12' --widths 390,820,1440 --larger --no-toast
