@@ -1,0 +1,134 @@
+$ node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W&long=1' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 332>328
+  warn overlap: ellipsis Team call Rearrangement of t 863>253
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 473>253
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 492>253
+precision 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 332>328
+  warn overlap: ellipsis Team call Rearrangement of t 896>253
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 482>253
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 514>253
+precision 820 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 83>83
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 83>83
+  warn overlap: ellipsis Call with the bank Rearrange 83>83
+  warn overlap: ellipsis Pottery class Pneumonoultram 83>83
+  warn overlap: ellipsis Movie night Rearrangement of 83>83
+  warn overlap: ellipsis Farmers market Pneumonoultra 83>83
+  warn overlap: ellipsis Jo Pneumonoultramicroscopics 83>83
+precision 820 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 83>83
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 83>83
+  warn overlap: ellipsis Call with the bank Rearrange 83>83
+  warn overlap: ellipsis Pottery class Pneumonoultram 83>83
+  warn overlap: ellipsis Movie night Rearrangement of 83>83
+  warn overlap: ellipsis Farmers market Pneumonoultra 83>83
+  warn overlap: ellipsis Jo Pneumonoultramicroscopics 83>83
+precision 1440 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(51) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 104>104
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 104>104
+  warn overlap: ellipsis Call with the bank Rearrange 104>104
+  warn overlap: ellipsis Pottery class Pneumonoultram 104>104
+  warn overlap: ellipsis Movie night Rearrangement of 104>104
+  warn overlap: ellipsis Farmers market Pneumonoultra 104>104
+  warn overlap: ellipsis Jo Pneumonoultramicroscopics 104>104
+precision 1440 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(51) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 104>104
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 104>104
+  warn overlap: ellipsis Call with the bank Rearrange 104>104
+  warn overlap: ellipsis Pottery class Pneumonoultram 104>104
+  warn overlap: ellipsis Movie night Rearrangement of 104>104
+  warn overlap: ellipsis Farmers market Pneumonoultra 104>104
+  warn overlap: ellipsis Jo Pneumonoultramicroscopics 104>104
+almanac 390 | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 328>324
+  warn overlap: ellipsis Team call Rearrangement of t 863>249
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 473>249
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 492>249
+almanac 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 328>324
+  warn overlap: ellipsis Team call Rearrangement of t 896>249
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 482>249
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 514>249
+almanac 820 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 83>83
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 83>83
+  warn overlap: ellipsis Call with the bank Rearrange 83>83
+  warn overlap: ellipsis Pottery class Pneumonoultram 83>83
+  warn overlap: ellipsis Movie night Rearrangement of 83>83
+  warn overlap: ellipsis Farmers market Pneumonoultra 83>83
+  warn overlap: ellipsis Jo Pneumonoultramicroscopics 83>83
+almanac 820 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 83>83
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 83>83
+  warn overlap: ellipsis Call with the bank Rearrange 83>83
+  warn overlap: ellipsis Pottery class Pneumonoultram 83>83
+  warn overlap: ellipsis Movie night Rearrangement of 83>83
+  warn overlap: ellipsis Farmers market Pneumonoultra 83>83
+  warn overlap: ellipsis Jo Pneumonoultramicroscopics 83>83
+almanac 1440 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(51) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 104>104
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 104>104
+  warn overlap: ellipsis Call with the bank Rearrange 104>104
+  warn overlap: ellipsis Pottery class Pneumonoultram 104>104
+  warn overlap: ellipsis Movie night Rearrangement of 104>104
+  warn overlap: ellipsis Farmers market Pneumonoultra 104>104
+  warn overlap: ellipsis Jo Pneumonoultramicroscopics 104>104
+almanac 1440 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(51) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 104>104
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 104>104
+  warn overlap: ellipsis Call with the bank Rearrange 104>104
+  warn overlap: ellipsis Pottery class Pneumonoultram 104>104
+  warn overlap: ellipsis Movie night Rearrangement of 104>104
+  warn overlap: ellipsis Farmers market Pneumonoultra 104>104
+  warn overlap: ellipsis Jo Pneumonoultramicroscopics 104>104
+daylight 390 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 330>326
+  warn overlap: clipped Today, 14 December15:00Team  326>326
+  warn overlap: ellipsis Team call Rearrangement of t 863>251
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 473>251
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 492>251
+daylight 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 14, Monday 330>326
+  warn overlap: ellipsis Team call Rearrangement of t 896>251
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 482>251
+  warn overlap: ellipsis Lina’s, Harbour Street Pneum 514>251
+daylight 820 | overlap:WARN(8) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:n/a js:PASS
+  warn overlap: clipped 15:00Team call Rearrangement 101>101
+  warn overlap: ellipsis Team call Rearrangement of t 83>83
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 83>83
+  warn overlap: ellipsis Call with the bank Rearrange 83>83
+  warn overlap: ellipsis Pottery class Pneumonoultram 83>83
+  warn overlap: ellipsis Movie night Rearrangement of 83>83
+  warn overlap: ellipsis Farmers market Pneumonoultra 83>83
+  warn overlap: ellipsis Jo Pneumonoultramicroscopics 83>83
+daylight 820 +Larger | overlap:WARN(9) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:n/a js:PASS
+  warn overlap: clipped 15:00Team call Rearrangement 101>101
+  warn overlap: ellipsis Team call Rearrangement of t 83>83
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 83>83
+  warn overlap: clipped 10:00Dentist 123456 78901210 101>101
+  warn overlap: ellipsis Call with the bank Rearrange 83>83
+  warn overlap: ellipsis Pottery class Pneumonoultram 83>83
+  warn overlap: ellipsis Movie night Rearrangement of 83>83
+  warn overlap: ellipsis Farmers market Pneumonoultra 83>83
+  warn overlap: ellipsis Jo Pneumonoultramicroscopics 83>83
+daylight 1440 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(51) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 104>104
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 104>104
+  warn overlap: ellipsis Call with the bank Rearrange 104>104
+  warn overlap: ellipsis Pottery class Pneumonoultram 104>104
+  warn overlap: ellipsis Movie night Rearrangement of 104>104
+  warn overlap: ellipsis Farmers market Pneumonoultra 104>104
+  warn overlap: ellipsis Jo Pneumonoultramicroscopics 104>104
+daylight 1440 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(51) toast:n/a js:PASS
+  warn overlap: ellipsis Team call Rearrangement of t 104>104
+  warn overlap: ellipsis Dinner with Sam Pneumonoultr 104>104
+  warn overlap: ellipsis Call with the bank Rearrange 104>104
+  warn overlap: ellipsis Pottery class Pneumonoultram 104>104
+  warn overlap: ellipsis Movie night Rearrangement of 104>104
+  warn overlap: ellipsis Farmers market Pneumonoultra 104>104
+  warn overlap: ellipsis Jo Pneumonoultramicroscopics 104>104
+RESULT: PASS (18 warnings)
+
+
