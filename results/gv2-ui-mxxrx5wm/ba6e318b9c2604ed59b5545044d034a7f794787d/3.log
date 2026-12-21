@@ -1,0 +1,35 @@
+$ THEME=dark WIDTHS=390,1440 node tools/test/buttons.js 'features/grocery/dev.html?widgets=grocery:L,cook:L' && WIDTHS=390,1440 node tools/test/buttons.js 'features/grocery/dev.html?widgets=grocery:L,cook:L'; for w in 390 1440; do node tools/test/shot.js 'features/grocery/dev.html?widgets=grocery:L,cook:L' $w $CI_SHOTS/gl-cook-$w.png; node tools/test/shot.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&theme=dark' $w $CI_SHOTS/dark-$w.png; node tools/test/shot.js 'features/grocery/dev.html?widgets=grocery:W,cook:W' 1440 $CI_SHOTS/wide-1440.png; done
+buttons.js: 360 control-state measurements (312 labels, 204 icons) over features/grocery/dev.html?widgets=grocery:L,cook:L · looks precision/almanac/daylight · dark · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 6
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+buttons.js: 360 control-state measurements (312 labels, 204 icons) over features/grocery/dev.html?widgets=grocery:L,cook:L · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 6
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/gl-cook-390.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/dark-390.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/wide-1440.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/gl-cook-1440.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/dark-1440.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/wide-1440.png errors: none
+features/grocery/dev.html?widgets=grocery:L,cook:L 390 precision dark  rest 0s 0
+features/grocery/dev.html?widgets=grocery:L,cook:L 390 almanac dark  rest 4s 60
+features/grocery/dev.html?widgets=grocery:L,cook:L 390 daylight dark  rest 4s 120
+features/grocery/dev.html?widgets=grocery:L,cook:L 1440 precision dark  rest 4s 180
+features/grocery/dev.html?widgets=grocery:L,cook:L 1440 almanac dark  rest 4s 240
+features/grocery/dev.html?widgets=grocery:L,cook:L 1440 daylight dark  rest 4s 300
+features/grocery/dev.html?widgets=grocery:L,cook:L 390 precision light  rest 0s 0
+features/grocery/dev.html?widgets=grocery:L,cook:L 390 almanac light  rest 4s 60
+features/grocery/dev.html?widgets=grocery:L,cook:L 390 daylight light  rest 4s 120
+features/grocery/dev.html?widgets=grocery:L,cook:L 1440 precision light  rest 4s 180
+features/grocery/dev.html?widgets=grocery:L,cook:L 1440 almanac light  rest 4s 240
+features/grocery/dev.html?widgets=grocery:L,cook:L 1440 daylight light  rest 4s 300
+
+

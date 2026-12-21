@@ -1,0 +1,5 @@
+$ NODE_PATH=$(npm root -g) node tools/perf/profile.js --only grocery --jobs --runs 3 && node tools/release/build.js | grep -iE 'grocery|budget' ; node tools/perf/hotpaths.js --only grocery
+grocery phone cold ready - warm -
+grocery laptop cold ready - warm -
+
+ERROR spawnSync bash ETIMEDOUT
