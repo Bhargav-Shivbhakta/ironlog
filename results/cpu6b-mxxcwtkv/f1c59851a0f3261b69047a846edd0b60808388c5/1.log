@@ -1,0 +1,40 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/cpuprof.js --root dist --page app/budget/index.html --warm --top 22 --ms 1500
+by function (self ms at 4x):
+ 1268.7 ms  (idle) :-1
+  408.9 ms  (program) :-1
+   52.3 ms  S chunk-I3FRP446.js:0
+   24.1 ms  nt chunk-WF2RQHYN.js:0
+   23.5 ms  pt chunk-WF2RQHYN.js:0
+   13.3 ms  (anon) boot-U2J6SIVU.js:0
+   12.9 ms  isElementVisible :111
+    9.1 ms  (garbage collector) :-1
+    8.7 ms  (anon) chunk-AUWNX275.js:0
+    8.7 ms  Ye boot-U2J6SIVU.js:0
+    5.8 ms  ee chunk-NHU66DJD.js:0
+    5.4 ms  (anon) :1
+    5.4 ms  In chunk-2ESTVKDX.js:4
+    4.8 ms  u.onsuccess index.html?seed=0:16
+    4.3 ms  query :3442
+    4.3 ms  v index.html?seed=0:16
+    4.2 ms  (anon) chunk-UBGMGMT6.js:0
+    4.2 ms  training chunk-RZ7EEEHK.js:0
+    4.1 ms  (anon) chunk-XYBX4OXG.js:0
+    4.1 ms  $ chunk-I3FRP446.js:0
+    4.0 ms  calendar chunk-RZ7EEEHK.js:0
+    4.0 ms  grocery chunk-RZ7EEEHK.js:0
+
+by file:
+ 1268.7 ms  (idle)
+  408.9 ms  (program)
+   60.4 ms  chunk-I3FRP446.js
+   49.6 ms  chunk-WF2RQHYN.js
+   44.1 ms  boot-U2J6SIVU.js
+   37.5 ms  chunk-RZ7EEEHK.js
+   13.0 ms  chunk-NZ6E6QRG.js
+   12.9 ms  isElementVisible
+   12.4 ms  chunk-2ESTVKDX.js
+   11.6 ms  index.html?seed=0
+   10.6 ms  
+   10.0 ms  chunk-5GDHS4HX.js
+
+
