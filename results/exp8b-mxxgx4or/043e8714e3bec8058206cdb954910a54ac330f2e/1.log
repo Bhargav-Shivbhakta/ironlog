@@ -1,0 +1,23 @@
+$ bash tools/perf/exp8.sh
+CSS: 
+styleRecalc 91 layout 221 task 94 ms at 461 ms: Layout 63 | Paint 7 | UpdateLayoutTree 6 | FireA
+styleRecalc 100 layout 226 task 104 ms at 408 ms: Layout 69 | UpdateLayoutTree 9 | Paint 6 | Fire
+styleRecalc 101 layout 225 task 97 ms at 445 ms: Layout 68 | UpdateLayoutTree 6 | Paint 5 | FireA
+styleRecalc 99 layout 202 task 88 ms at 460 ms: Layout 59 | UpdateLayoutTree 7 | Paint 5 | HitTe
+CSS: .board:not(.board--edit) .widget{contain:layout style}
+styleRecalc 120 layout 208 task 92 ms at 448 ms: Layout 62 | UpdateLayoutTree 7 | Paint 6 | HitTe
+styleRecalc 112 layout 240 task 99 ms at 543 ms: Layout 66 | UpdateLayoutTree 8 | Paint 6 | HitTe
+styleRecalc 58 layout 229 task 105 ms at 540 ms: Layout 71 | UpdateLayoutTree 7 | Paint 7 | HitT
+styleRecalc 112 layout 211 task 92 ms at 468 ms: Layout 63 | UpdateLayoutTree 6 | Paint 6 | HitTe
+CSS: .board .wgrid>.widget{content-visibility:auto;contain-intrinsic-size:auto 200px}
+styleRecalc 115 layout 216 task 104 ms at 487 ms: Layout 68 | UpdateLayoutTree 9 | Paint 7 | HitT
+styleRecalc 98 layout 216 task 94 ms at 442 ms: Layout 62 | UpdateLayoutTree 7 | Paint 6 | FireA
+styleRecalc 102 layout 209 task 95 ms at 441 ms: Layout 64 | UpdateLayoutTree 6 | Paint 6 | FireA
+styleRecalc 91 layout 227 task 264 ms at 511 ms: Layout 72 | Paint 5 | UpdateLayoutTree 5 | Fire
+CSS: .board .widget{contain:layout style} .board-rest{content-visibility:auto;contain-intrinsic-size:auto 500px}
+styleRecalc 92 layout 188 task 85 ms at 334 ms: Layout 67 | UpdateLayoutTree 7 | Paint 4 | FireA
+styleRecalc 72 layout 174 task 81 ms at 350 ms: Layout 66 | UpdateLayoutTree 5 | Paint 3 | FireA
+styleRecalc 77 layout 190 task 81 ms at 338 ms: Layout 67 | UpdateLayoutTree 6 | Paint 4 | FireA
+styleRecalc 105 layout 199 task 84 ms at 400 ms: Layout 68 | UpdateLayoutTree 5 | Paint 5 | FireA
+
+
