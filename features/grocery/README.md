@@ -93,3 +93,13 @@ All are injected, every one optional: a missing adapter turns that feature off q
 - **Dark mode**: the CSS holds no colour of its own (all kit tokens), so it follows `data-theme="dark"` from `design/tokens.css`; `dev-page.js ?theme=dark` turns it on for tests. The kit has no shipped dark scope (DECISIONS 2026-12-17), so this is checked against the reserved scope.
 - **Receipts and barcode** stay behind their Settings toggles (receipts off until `grocery.status` says the key is there; barcode on, no key).
 - **Speed** (perf REPORT §4.7): the price book, recents, budget, insights and the tick's price prefill read a window (400 days / 8 to 12 weeks) or one product's lines; `allLines` stays only for export and backup. `priceBook` over 5 years of sample data: 12 ms (was 27 ms on every tick). First paint: `widget.js` + views only; sheets, pages, camera, insights and actions load from `controller.js` on the first tap or idle. `register.js` loads `dev.js` only without a model.
+
+## Done (docs/DONE.md; evidence from GitHub runs, 2026-12-21; the builder does not tick the verifier's lines)
+- [x] Golden tests: engine 55 pass (3 time zones); 3 breaks of the new code made tests fail, and the earlier 3 breaks of live-ported code.
+- [x] Core jobs with real clicks, 390/820/1440 (Tall and Wide 820/1440): Grocery S, M, L, Tall, Wide, extras, Cook S, M, L, Tall, Wide all PASS (daily jobs 0 to 2 taps, weekly 1 to 3). Cook pages need `&hour=12`; extras need `&fake=1&on=receipts,ai,offers,photo`.
+- [x] ui-check 3 looks x 390/820/1440 x Larger text: PASS (normal, `mode=long`, `mode=empty`). buttons.js light and dark, 390/1440, rest scene: PASS.
+- [x] Journeys J1 to J10 (node tools/ci/submit.js --preset journeys): PASS (run g5-journeys).
+- [x] Speed: first paint 5.4 KB (peek) against 8 KB; price book, recents, budget, insights windowed.
+- [ ] Dark mode: buttons.js passes in the reserved dark scope; ui-check has no dark option, so dark text, long-content and Larger text are not checked.
+- [ ] Sheets in dark, the `hotpaths.js` own run, the 50 ms task check (`profile.js`), rules-check lines for this app (run started, not read), insight card actions, real camera / microphone / Open Food Facts.
+- [ ] Verifier (fresh agent, `docs/briefs/app-verifier-brief.txt`), security, compliance, privacy reviews; the CEO trial.
