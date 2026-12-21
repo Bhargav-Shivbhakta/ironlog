@@ -1,0 +1,15 @@
+$ for o in 390-S-precision-light 1440-L-precision-light 390-S-daylight-light; do A2=1 node tools/test/peek-compare.js clock --only $o 2>&1 | cut -c1-300; done
+   A2 (peek redrawn, still the peek) vs A: {"px":2059,"box":[15,23,129,174]}  loaded: false
+   A2 vs B: {"px":0}
+FAIL  clock S 390px precision light  pixels {"px":2059,"box":[15,23,129,174]}
+0 of 1 pass
+   A2 (peek redrawn, still the peek) vs A: {"px":324,"box":[17,30,350,422]}  loaded: false
+   A2 vs B: {"px":0}
+FAIL  clock L 1440px precision light  pixels {"px":324,"box":[17,30,350,422]}
+0 of 1 pass
+   A2 (peek redrawn, still the peek) vs A: {"px":5,"box":[18,24,35,25]}  loaded: false
+   A2 vs B: {"px":0}
+PASS  clock S 390px daylight light
+1 of 1 pass
+
+
