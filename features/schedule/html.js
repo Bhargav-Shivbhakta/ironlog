@@ -2,7 +2,7 @@
 // Every control has data-act="s.<name>|<arg>" (the mockup's names get the s. prefix); widget.js routes them.
 import { icon } from '../../core/ui/icon.js';
 import { escapeHTML } from '../../core/widgets/frame.js';
-export const ic = icon, esc = escapeHTML;
+export const ic = icon, esc = (v) => escapeHTML(v == null || (typeof v === 'number' && !Number.isFinite(v)) ? '' : v);   // never prints "undefined", "null" or "NaN"
 export const btn = (act, label, cls, icn, extra) => `<button type="button" class="btn btn--s ${cls || 'btn--secondary'}" data-act="s.${act}"${extra || ''}>${icn ? ic(icn, 'icon--s') : ''}${label}</button>`;
 export const tk = (act, on, label) => `<button type="button" class="tick" data-act="s.${act}" aria-pressed="${!!on}" aria-label="${esc(label)}"><span>${ic('check')}</span></button>`;
 export const ibtn = (act, icn, label, extra) => `<button type="button" class="icon-btn" data-act="s.${act}" aria-label="${esc(label)}"${extra || ''}>${ic(icn)}</button>`;

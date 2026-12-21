@@ -425,7 +425,7 @@
     "click": ".cm-menu [data-act=\"s.set.open\"]"
    },
    {
-    "expect": "Morning review"
+    "expect": "Your places"
    }
   ]
  },
@@ -777,7 +777,7 @@
   ]
  },
  {
-  "name": "L: 41 Settings has no hint lines or dead switches (menu, Settings)",
+  "name": "L: 41 Settings has Your places (add), no hint lines or dead switches (menu, Settings)",
   "taps": 2,
   "daily": false,
   "once": true,
@@ -793,6 +793,57 @@
    },
    {
     "expect": "Morning review"
+   },
+   {
+    "expect": "Your places"
+   },
+   {
+    "expect": "#pl-n"
+   },
+   {
+    "expect": "[data-act=\"s.pl.add\"]"
+   }
+  ]
+ },
+ {
+  "name": "L: 42 Categories from the block editor and from This week (SCH-069)",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.rt.open\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"s.rt.edit|\"] >> nth=0"
+   },
+   {
+    "click": ".sheet [data-act=\"s.ce.open\"]"
+   },
+   {
+    "expect": "Categories"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "L: 43 Categories from This week (menu, This week, Categories)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.menu|more\"]"
+   },
+   {
+    "click": ".cm-menu [data-act=\"s.week.open\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"s.cat.open\"]"
+   },
+   {
+    "expect": "Show all"
    }
   ]
  }

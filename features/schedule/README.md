@@ -76,3 +76,9 @@ Data: allow `moveTo,moveStart,moveEnd,moves,skipped` on `blockDone`; `busySlots`
 - Settings: no hint lines, no sheet subtitle; Travel is hidden until the map service exists; the four always-off switches are one line "Coming later: ..." (job 41).
 - Empty gap above the summary line at 390: the summary now follows the last row instead of being pushed to the bottom.
 - `blocksRange` test now also ticks the last day, so a range that drops it fails (verified by breaking `r.date <= to`).
+
+## Third verifier round (2026-12-21, docs/reviews/schedule-verify3-2026-12-21.md)
+- G: a stray `+` in `sheets2.js` turned Settings' Places section into "NaN" and lost add/remove place. Fixed; job 41 now expects "Your places", `#pl-n` and the Add button. `node features/schedule/sheet-sweep.js` opens every sheet (menu items, Add, Search, missed blocks, both reviews, summary, a block, the routine editor and starters) in default, `?travel=1`, `?empty=1`, `?long=1`, `?time=06:50` and fails on "NaN", "undefined", "[object" or "null".
+- H: the review card puts the question first ("Looks right? Deep work ...") and allows two lines; the missed-blocks card also allows two lines (no more 10 px cut with long names).
+- SCH-069: "Edit categories" is now also in the routine block editor and "Categories" in This week (jobs 42, 43).
+- Setup jobs marked `once` are real one-time setup (build a routine, pick a template, link a block, add a category, categories from the block editor) or a refusal check (job 37); every other job is at most 3 taps.

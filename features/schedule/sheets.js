@@ -66,7 +66,7 @@ export function week(m, D) {
   else { const H0 = 300, H1 = 1350;
     b += `<div class="wgridv"><div class="wg-hours" aria-hidden="true">${[6, 8, 10, 12, 14, 16, 18, 20, 22].map((h) => `<span style="top:${((h * 60 - H0) / (H1 - H0)) * 100}%">${h}</span>`).join('')}</div>` + m.b.days.map((d, i) => { const its = m.items(i).filter((x) => x.type !== 'travel' && x.cat !== 'sleep'), wd = weekday(d.date);
       return `<button type="button" class="wg-col${i === 0 ? ' is-today' : ''}" data-act="s.v.day|${i}" aria-label="${esc(DAY_LONG[wd] + ' ' + dom(d.date) + ', ' + its.length + ' items. Show this day')}"><b>${DAY_SHORT[wd][0]}<small>${dom(d.date)}</small></b><span class="wg-lane">${its.map((x) => `<i style="top:${((x.start - H0) / (H1 - H0)) * 100}%;height:${Math.max(1.4, ((x.end - x.start) / (H1 - H0)) * 100)}%;--c:${m.catColor(x.cat)}"></i>`).join('')}</span></button>`; }).join('') + '</div>'; }
-  return { t: 'This week', sub: esc(longDate(m.b.days[0].date)) + ' to ' + esc(longDate(m.b.days[6].date)), b };
+  return { t: 'This week', sub: esc(longDate(m.b.days[0].date)) + ' to ' + esc(longDate(m.b.days[6].date)), b, f: btn('cat.open', 'Categories', 'btn--secondary', 'tag') };
 }
 
 export function free(m, D) {

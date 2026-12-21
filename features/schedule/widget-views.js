@@ -56,13 +56,15 @@ export function weekTiles(m) {
 export const tools = () => ibtn('srch.open', 'search', 'Search Schedule') + ibtn('add.open', 'plus', 'Add to Schedule') + ibtn('menu|more', 'ellipsis', 'More Schedule options', ' aria-haspopup="menu"');
 
 // the cards on top: a replan proposal (always a tap), the morning and evening review, waiting automations
+// "Your day: Deep work 09:00, Team call 14:00. Looks right?" -> the question first, then the blocks
+const reviewLine = (t) => { const b = String(t).replace(/^Your day: /, ''), q = /\s*(Looks right\?)\s*$/.exec(b); return q ? q[1] + ' ' + b.slice(0, q.index) : b; };
 export function cardsHTML(m, size) {
   if (size === 'S' || size === 'M') return '';
   const b = m.b, bn = bannerHTML(m); if (bn) return bn;                      // one compact card at a time: a reminder, else missed blocks, else a review
   const rp = b.replan && b.replan.card;
   if (rp && b.replan.moves.length) return `<div class="scard scard--one" role="group" aria-label="Missed blocks"><span class="t"><b>${esc(rp.title)}</b></span><span class="sc-b">${btn('rp.open', 'See', 'btn--secondary')}</span></div>`;
   const c = b.cards[0]; if (!c) return '';
-  return `<div class="scard scard--one" role="group" aria-label="${esc(c.title)}"><span class="t"><button type="button" class="scard-t" data-act="s.rv.open|${esc(c.kind)}"><b>${esc(String(c.text).replace(/^Your day: /, ''))}</b></button></span><span class="sc-b">${c.yes ? btn('rv.yes|' + c.kind, esc(c.yes), 'btn--primary') : btn('rv.open|' + c.kind, c.no ? esc(c.no) : 'Open', 'btn--secondary')}</span></div>`;
+  return `<div class="scard scard--one" role="group" aria-label="${esc(c.title)}"><span class="t"><button type="button" class="scard-t" data-act="s.rv.open|${esc(c.kind)}"><b>${esc(reviewLine(c.text))}</b></button></span><span class="sc-b">${c.yes ? btn('rv.yes|' + c.kind, esc(c.yes), 'btn--primary') : btn('rv.open|' + c.kind, c.no ? esc(c.no) : 'Open', 'btn--secondary')}</span></div>`;
 }
 
 export function wS(m) {
