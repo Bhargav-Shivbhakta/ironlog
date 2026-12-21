@@ -1,0 +1,4 @@
+request: trnb-look2-mxxvxxai by builder
+PASS 64s #1 node tools/test/ui-check.js 'app/index.html?widgets=training:L' --widths 390,820,1440 --larger --max 30
+PASS 32s #2 node tools/test/ui-check.js 'app/tmp-trn-dark.html?widgets=training:L' --widths 390,820,1440 --max 30
+FAIL 610s #3 WIDTHS=390,1440 node tools/test/buttons.js 'app/index.html?widgets=training:L'
