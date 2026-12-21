@@ -26,3 +26,8 @@
 | `rules-diff.js` | compares the live rules text (copied from the console) with `rollback/` before the first rules deploy |
 
 `npm ci --prefix tools/release` installs the web SDK for `migrate-app.js`. Tests: `node --test tools/release/*.test.js test/migration/*.test.js`.
+
+## End-to-end runbook test (emulators, on GitHub)
+```
+node tools/ci/submit.js --name rel-e2e --minutes 20 --cmd "npm ci --prefix tools/release --no-audit --no-fund && (cd functions && npm ci --no-audit --no-fund) && cd test/rules && npm ci --no-audit --no-fund && cp ../../firestore.rules . && printf '{\"firestore\":{\"rules\":\"firestore.rules\"},\"emulators\":{\"firestore\":{\"host\":\"127.0.0.1\",\"port\":8080},\"auth\":{\"host\":\"127.0.0.1\",\"port\":9099},\"ui\":{\"enabled\":false}}}' > firebase.e2e.json && npx firebase emulators:exec --config firebase.e2e.json --only auth,firestore --project demo-hub-e2e \"node ../../tools/release/e2e-emulator.js\""
+```
