@@ -1,0 +1,13 @@
+request: water-r2-look-mxxwvd0e by builder
+FAIL 112s #1 all node tests
+    not ok 254 - tools/release/build.test.js
+    error: 'test failed'
+PASS 2s #2 functions tests
+PASS 590s #3 node tools/test/water-long.js
+PASS 70s #4 node features/water/test/parity.js
+PASS 80s #5 node features/water/test/long.js
+PASS 11s #6 node tools/test/water-extra.js
+PASS 43s #7 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:M&time=12:35' --widths 390,820,1440 --larger --no-toast
+PASS 43s #8 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:L&time=12:35' --widths 390,820,1440 --larger --no-toast
+PASS 43s #9 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:L' --widths 390,820,1440 --larger --no-toast
+PASS 23s #10 WIDTHS=390,1440 node tools/test/buttons.js 'features/water/dev.html?widgets=water:L&time=12:35'
