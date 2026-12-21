@@ -1,0 +1,21 @@
+$ npm ci --prefix tools/release --no-audit --no-fund; node tools/release/routing-check.js --patch tools/release/.ci-routing.patch
+
+added 85 packages in 3s
+Error: ENOENT: no such file or directory, open '/home/runner/work/ironlog/ironlog/tools/release/.ci-routing.patch'
+    at Object.readFileSync (node:fs:440:20)
+    at overlayRoot (/home/runner/work/ironlog/ironlog/tools/release/routing-check.js:24:34)
+    at /home/runner/work/ironlog/ironlog/tools/release/routing-check.js:50:34
+    at Object.<anonymous> (/home/runner/work/ironlog/ironlog/tools/release/routing-check.js:135:3)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/home/runner/work/ironlog/ironlog/tools/release/.ci-routing.patch'
+}
+
+
