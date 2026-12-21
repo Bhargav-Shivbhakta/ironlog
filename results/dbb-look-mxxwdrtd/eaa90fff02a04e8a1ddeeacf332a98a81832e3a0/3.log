@@ -1,0 +1,11 @@
+$ for w in 390 1440; do node tools/test/contrast.js 'features/diet/dev.html?widgets=diet:L' $w; node tools/test/contrast.js 'features/diet/dev.html?widgets=diet:L&theme=dark' $w; done
+features/diet/dev.html?widgets=diet:L 390 checked: 27 low-contrast: 0
+JS errors: none
+features/diet/dev.html?widgets=diet:L&theme=dark 390 checked: 27 low-contrast: 0
+JS errors: none
+features/diet/dev.html?widgets=diet:L 1440 checked: 30 low-contrast: 0
+JS errors: none
+features/diet/dev.html?widgets=diet:L&theme=dark 1440 checked: 30 low-contrast: 0
+JS errors: none
+
+

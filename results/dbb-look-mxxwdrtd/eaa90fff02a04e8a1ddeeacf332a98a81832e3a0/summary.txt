@@ -1,0 +1,4 @@
+request: dbb-look-mxxwdrtd by builder
+PASS 40s #1 node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L' --widths 390,820,1440 --larger --no-toast
+PASS 40s #2 node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L&theme=dark' --widths 390,820,1440 --larger --no-toast
+PASS 21s #3 for w in 390 1440; do node tools/test/contrast.js 'features/diet/dev.html?widgets=diet:L' $w; node tools/test/contrast.js 'features/diet/dev.html?widgets=diet:L&theme=dark' $w; done
