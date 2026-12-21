@@ -1,0 +1,40 @@
+$ node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:S&long=1&big=1' --widths 390,820,1440 --larger --no-toast
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 143>143
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 143>143
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 158>158
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 158>158
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 195>195
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 195>195
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 139>139
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 139>139
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 154>154
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 154>154
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 191>191
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 191>191
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 141>141
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 141>141
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 156>156
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 156>156
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 193>193
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) js:PASS
+  warn overlap: ellipsis Clean the fridge and then th 193>193
+RESULT: PASS (18 warnings)
+
+
