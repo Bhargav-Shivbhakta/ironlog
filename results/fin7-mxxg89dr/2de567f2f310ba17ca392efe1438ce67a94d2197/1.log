@@ -1,0 +1,32 @@
+$ node tools/release/build.js >/dev/null 2>&1; for i in 1 2; do node tools/test/journeys.js 2>&1 | grep -E 'FAIL|all journeys' | cut -c1-200; done; node tools/test/doors-open.js 2>&1 | grep -cE '^PASS'; node tools/perf/profile.js --root dist --runs 3 --vp phone,laptop --net fast4g --query seed=0 | grep -E '^\| today' | cut -c1-20,170-260; SCENES=paywall node tools/test/buttons.js app/index.html 2>&1 | tail -4 | cut -c1-200
+all journeys passed
+all journeys passed
+22
+| today | 539 | 220 
+| today | 540 | 221 
+not shown (could not be brought into view uncovered): 91
+behind an open sheet (measured in the rest scene instead): 5
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+today phone cold ready 0.65 warm 0.15
+training phone cold ready 0.65 warm 0.15
+diet phone cold ready 0.64 warm 0.14
+todo phone cold ready 0.64 warm 0.15
+schedule phone cold ready 0.65 warm 0.14
+grocery phone cold ready 0.64 warm 0.14
+budget phone cold ready 0.64 warm 0.14
+skin phone cold ready 0.65 warm 0.15
+chores phone cold ready 0.64 warm 0.14
+pledge phone cold ready 0.65 warm 0.14
+today laptop cold ready 0.65 warm 0.14
+training laptop cold ready 0.65 warm 0.14
+diet laptop cold ready 0.64 warm 0.14
+todo laptop cold ready 0.65 warm 0.14
+schedule laptop cold ready 0.64 warm 0.14
+grocery laptop cold ready 0.64 warm 0.14
+budget laptop cold ready 0.64 warm 0.14
+skin laptop cold ready 0.64 warm 0.14
+chores laptop cold ready 0.65 warm 0.14
+pledge laptop cold ready 0.65 warm 0.14
+
+

@@ -1,0 +1,2 @@
+request: fin7-mxxg89dr by builder
+PASS 382s #1 node tools/release/build.js >/dev/null 2>&1; for i in 1 2; do node tools/test/journeys.js 2>&1 | grep -E 'FAIL|all journeys' | cut -c1-200; done; node tools/test/doors-open.js 2>&1 | grep -cE '^PASS'; node tools/perf/profile.js --root dist --runs 3 --vp phone,laptop --net fast4g --query seed=0 | grep -E '^\| today' | cut -c1-20,170-260; SCENES=paywall node tools/test/buttons.js app/index.html 2>&1 | tail -4 | cut -c1-200
