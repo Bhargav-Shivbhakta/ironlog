@@ -1,0 +1,17 @@
+$ node engines/calendar/test/perf.js
+seeded 12030 11449 ms
+load() on open               64 ms phone    1444 rows ok
+range(today)                  2 ms phone       0 rows ok
+range(week) x1                3 ms phone       0 rows ok
+range(month)                 23 ms phone       0 rows ok
+view.day(today)               3 ms phone       0 rows ok
+view.week()                   4 ms phone       0 rows ok
+search("event 77")           47 ms phone       0 rows ok
+clashes(draft)                1 ms phone       0 rows ok
+add(one event)             3267 ms phone       0 rows OVER
+(node:3113) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/tools/perf/sample/gen.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
