@@ -1,0 +1,19 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/clock-l.json --page "features/clock/dev.html?widgets=clock:L" --widths 390; true
+PASS precision 390 | weekly 2 taps | New reminder, 7:00 weekdays: + Reminder, Save (L)
+PASS precision 390 | weekly 3 taps | Edit a reminder: tap it, change the time chip, Save (L)
+PASS precision 390 | daily  2 taps | Quick timer: Timers tab, 10 min (L)
+PASS precision 390 | weekly 3 taps | Focus with a preset: Focus tab, 50 min, Start (L)
+PASS precision 390 | weekly 1 tap  | Focus: pause (L)
+PASS precision 390 | weekly 1 tap  | Focus: 1 min more (L)
+PASS precision 390 | weekly 1 tap  | Focus: skip to the break (L)
+PASS precision 390 | weekly 1 tap  | Focus: end the session (L)
+PASS precision 390 | weekly 1 tap  | Stopwatch: Start (L; tab first, not counted)
+PASS precision 390 | weekly 1 tap  | Stopwatch: Lap (L)
+PASS precision 390 | weekly 1 tap  | Stopwatch: Stop (L)
+PASS precision 390 | weekly 1 tap  | Stopwatch: Reset (L)
+PASS precision 390 | daily  1 tap  | World time sheet from the time (L)
+PASS precision 390 | weekly 2 taps | Add a city to World time
+PASS precision 390 | weekly 2 taps | Remove a city and Undo
+clock-l.json: 15 job runs, 15 passed, 0 failed; 15 jobs (2 daily, max 2 taps; 13 weekly, max 3 taps)
+
+
