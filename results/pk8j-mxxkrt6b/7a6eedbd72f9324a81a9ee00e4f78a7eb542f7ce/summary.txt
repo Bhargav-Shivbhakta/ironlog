@@ -1,0 +1,5 @@
+request: pk8j-mxxkrt6b by builder
+PASS 31s #1 for o in 390-S-precision-light 1440-L-precision-light 1440-S-precision-light; do DUMP=1 node tools/test/peek-compare.js clock --only $o 2>&1 | cut -c1-300; done
+    FAIL  clock S 390px precision light  pixels {"px":2015,"box":[15,23,129,174]}
+    FAIL  clock L 1440px precision light  pixels {"px":324,"box":[17,30,350,422]}
+    FAIL  clock S 1440px precision light  pixels {"px":19,"box":[47,161,57,175]}
