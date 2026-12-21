@@ -1,0 +1,6 @@
+request: tapcount-budgetp0-mxxgdmet by builder
+PASS 130s #1 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app-keys.json --page "features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap" --widths 390; true
+TIMEOUT 720s #2 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page "features/budget/preview.html?widgets=budget:L" --widths 390; true
+    FAIL precision 390 | weekly 1 tap  | Add a bill | locator.click: Timeout 3000ms exceeded.
+TIMEOUT 720s #3 V=1 node tools/test/training-taps.js tools/test/jobs/budget-core.json --page "features/budget/preview.html?widgets=budget:L" --widths 390; true
+PASS 636s #4 V=1 node tools/test/training-taps.js tools/test/jobs/budget-finish.json --page "features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap" --widths 390; true
