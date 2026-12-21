@@ -1,0 +1,4 @@
+request: v6j-mxxbfhs5 by builder
+FAIL 75s #1 node tools/test/training-taps.js tools/test/jobs/_tmp25.json --page 'features/schedule/dev.html?widgets=schedule:L' --widths 390,1440
+    FAIL precision 390 | weekly 2 taps | L: 25 Settings: travel times stay hidden until the map service exists; places can be added (menu, Settings) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 2 taps | L: 25 Settings: travel times stay hidden until the map service exists; places can be added (menu, Settings) | locator.waitFor: Timeout 2500ms exceeded.
