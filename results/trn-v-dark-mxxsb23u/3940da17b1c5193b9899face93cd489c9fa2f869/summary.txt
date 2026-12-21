@@ -1,0 +1,57 @@
+request: trn-v-dark-mxxsb23u by builder
+FAIL 79s #1 node tools/test/ui-check.js 'app/tmp-trn-dark.html?widgets=training:L' --widths 390,820,1440 --larger
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL contrast: 3.97:1 13px "Set 1"
+    FAIL contrast: 2.67:1 13px "Set 2"
+    FAIL contrast: 2.67:1 13px "Set 3"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL contrast: 3.97:1 14px "Set 1"
+    FAIL contrast: 2.67:1 14px "Set 2"
+    FAIL contrast: 2.67:1 14px "Set 3"
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL contrast: 3.66:1 13px "Set 1"
+    FAIL contrast: 2.60:1 13px "Set 2"
+    FAIL contrast: 2.60:1 13px "Set 3"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x4
+    FAIL contrast: 3.66:1 14px "Set 1"
+    FAIL contrast: 2.60:1 14px "Set 2"
+    FAIL contrast: 2.60:1 14px "Set 3"
+    FAIL contrast: 2.60:1 14px "Set 4"
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.00:1 13px "Set 1"
+    FAIL contrast: 2.76:1 13px "Set 2"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL contrast: 4.00:1 14px "Set 1"
+    FAIL contrast: 2.76:1 14px "Set 2"
+    FAIL contrast: 2.76:1 14px "Set 3"
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.00:1 13px "Set 1"
+    FAIL contrast: 2.76:1 13px "Set 2"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL contrast: 4.00:1 14px "Set 1"
+    FAIL contrast: 2.76:1 14px "Set 2"
+    FAIL contrast: 2.76:1 14px "Set 3"
+FAIL 77s #2 node tools/test/ui-check.js 'app/tmp-trn-dark.html?widgets=training:W' --widths 390,820,1440 --larger
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 3.97:1 13px "Set 1"
+    FAIL contrast: 2.67:1 13px "Set 2"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL contrast: 3.97:1 14px "Set 1"
+    FAIL contrast: 2.67:1 14px "Set 2"
+    FAIL contrast: 2.67:1 14px "Set 3"
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL contrast: 3.66:1 13px "Set 1"
+    FAIL contrast: 2.60:1 13px "Set 2"
+    FAIL contrast: 2.60:1 13px "Set 3"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x3
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.00:1 13px "Set 1"
+    FAIL contrast: 2.76:1 13px "Set 2"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.00:1 13px "Set 1"
+    FAIL contrast: 2.76:1 13px "Set 2"
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x2
+PASS 91s #3 node tools/test/ui-check.js 'app/tmp-trn-dark.html?widgets=training:M' --widths 390,820,1440 --larger
+PASS 5s #4 node tools/test/contrast.js 'app/tmp-trn-dark.html?widgets=training:L' 390
+PASS 6s #5 node tools/test/contrast.js 'app/tmp-trn-dark.html?widgets=training:W' 1440
