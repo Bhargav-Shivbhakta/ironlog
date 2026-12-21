@@ -1,0 +1,5 @@
+$ node features/notes/test/perf.js
+{"rate":1,"many":500,"widgetKB":20.7,"engineKB":151.9,"featuresAtFirstPaintKB":114.3,"openMs":24,"rowsDrawn":30,"longTasksOnOpen":[],"tickMs":52,"longTasksOnTick":[]}
+{"rate":4,"many":500,"widgetKB":20.7,"engineKB":151.9,"featuresAtFirstPaintKB":114.3,"openMs":104,"rowsDrawn":30,"longTasksOnOpen":[76],"tickMs":172,"longTasksOnTick":[]}
+
+
