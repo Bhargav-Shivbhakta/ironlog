@@ -1,0 +1,11 @@
+request: trnb-taps2-mxxvxxa6 by builder
+FAIL 588s #1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page 'app/index.html?widgets=training:L' --widths 390,1440
+    FAIL precision 390 | weekly 3 taps | 60 Log a past day's workout | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 3 taps | 60 Log a past day's workout | locator.waitFor: Timeout 2500ms exceeded.
+PASS 142s #2 for s in m:M s:S tall:T wide:W; do node tools/test/training-taps.js tools/test/jobs/training-${s%:*}.json --page "app/index.html?widgets=training:${s#*:}" --widths 390,1440 || true; done
+    FAIL precision 390 | daily  0 taps | S S: Start (after the check-in) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | T Tall: goal rings open the goals | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | T Tall: logger and up-next list on the page | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | T Tall: jump to an exercise in the list | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | W Wide: readiness line opens the check-in | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | W Wide: list on the left, logger on the right | locator.waitFor: Timeout 2500ms exceeded.
