@@ -1,0 +1,11 @@
+request: tdv3-ct-mxxaml5e by builder
+PASS 5s #1 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:L' 390
+PASS 5s #2 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:L' 1440
+PASS 5s #3 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:L&theme=dark' 390
+PASS 6s #4 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:W&theme=dark' 1440
+PASS 6s #5 node tools/test/contrast.js 'features/todo/dev.html?widgets=todo:T&theme=dark' 1440
+PASS 5s #6 node tools/test/contrast.js 'features/todo/dev.html?widgets=upnext:L' 390
+PASS 5s #7 node tools/test/contrast.js 'features/todo/dev.html?widgets=upnext:L&theme=dark' 390
+PASS 22s #8 node tools/test/tmp-todo-v3b.js f1
+PASS 142s #9 node tools/test/tmp-todo-v3b.js f2
+PASS 3s #10 node tools/release/build.js

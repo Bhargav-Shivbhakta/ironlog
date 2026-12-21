@@ -1,0 +1,18 @@
+$ node tools/test/tmp-todo-v3b.js f1
+F1 390 today {"rows":2,"names":["Pay the water bill","Call the dentist"],"card":48,"gap":45,"wh":432}
+F1 390 upcoming {"rows":2,"names":["Renew the parking permit","Book flights for March"],"card":48,"gap":45,"wh":432}
+F1 390 week {"rows":2,"names":["Pay the water bill","Call the dentist"],"card":48,"gap":45,"wh":432}
+F1 820 today {"rows":2,"names":["Pay the water bill","Call the dentist"],"card":48,"gap":65,"wh":452}
+F1 820 upcoming {"rows":2,"names":["Renew the parking permit","Book flights for March"],"card":48,"gap":65,"wh":452}
+F1 820 week {"rows":2,"names":["Pay the water bill","Call the dentist"],"card":48,"gap":65,"wh":452}
+MOCK L {"card":"1 overdue To today","h":48,"rows":2}
+   after waiting tap: To-Do 4 left 1 overdue To today Today Upcoming Week More Showing Waiting on a task Pack for the trip Waiting on Book flights for March 2 done today 13 open · 1 waiting
+   sheet: Task Waiting on “Book flights for March” Finish that first, or unlink it below. Mark done Focus 25 min When Today Tomorrow Fri 18 Someday Steps Order Book fligh | taps to open 2
+   deps left 0 toast (none)
+JOB 390 waiting reach and unlink | PASS | taps 3 | js []
+   after waiting tap: To-Do 4 left 1 overdue To today Today Upcoming Week More Showing Waiting on a task Pack for the trip Waiting on Book flights for March 2 done today 13 open · 1 waiting
+   sheet: Task Waiting on “Book flights for March” Finish that first, or unlink it below. Mark done Focus 25 min When Today Tomorrow Fri 18 Someday Steps Order Book fligh | taps to open 2
+   deps left 0 toast (none)
+JOB 1440 waiting reach and unlink | PASS | taps 3 | js []
+
+

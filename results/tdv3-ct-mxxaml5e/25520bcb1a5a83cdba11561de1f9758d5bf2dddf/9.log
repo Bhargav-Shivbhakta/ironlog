@@ -1,0 +1,66 @@
+$ node tools/test/tmp-todo-v3b.js f2
+F2 todo:L 390 light buttons [{"t":"To today","x":216,"y":69,"w":87,"h":44},{"t":"More ways to move it","x":309,"y":69,"w":44,"h":44}] overlaps [] title {"text":"1 overdue","clip":false,"cardH":48}
+  MENU todo:L 390 {"text":"Move the overdue tasks Spread over the week Pick a day… Not now","x":82,"y":117,"w":232,"h":185,"onScreen":true,"nearBtn":227}
+  SPREAD overdue 10 -> 10 | toast Moved 1 task across the week Undo | card 3 today
+  UNDO overdue 10 | card 1 overdue To today
+  PICK opens: Move “Pay the water bill” Tap a day to move it. You can undo. Time optional No time 9:00 12:00 18:00 20:00 Day M T W T F
+  PICK result overdue 10 | toast Undone
+  NOT NOW card gone? true | errs []
+  TO TODAY overdue 10 | toast Moved 1 task to today Undo
+F2 todo:L 390 dark buttons [{"t":"To today","x":216,"y":69,"w":87,"h":44},{"t":"More ways to move it","x":309,"y":69,"w":44,"h":44}] overlaps [] title {"text":"1 overdue","clip":false,"cardH":48}
+F2 todo:L 820 light buttons [{"t":"To today","x":246,"y":69,"w":87,"h":44},{"t":"More ways to move it","x":339,"y":69,"w":44,"h":44}] overlaps [] title {"text":"1 overdue","clip":false,"cardH":48}
+  MENU todo:L 820 {"text":"Move the overdue tasks Spread over the week Pick a day… Not now","x":339,"y":117,"w":232,"h":185,"onScreen":true,"nearBtn":4}
+  SPREAD overdue 10 -> 10 | toast Moved 1 task across the week Undo | card 3 today
+  UNDO overdue 10 | card 1 overdue To today
+  PICK opens: Move “Pay the water bill” Tap a day to move it. You can undo. Time optional No time 9:00 12:00 18:00 20:00 Day M T W T F
+  PICK result overdue 10 | toast Undone
+  NOT NOW card gone? true | errs []
+  TO TODAY overdue 10 | toast Moved 1 task to today Undo
+F2 todo:L 820 dark buttons [{"t":"To today","x":246,"y":69,"w":87,"h":44},{"t":"More ways to move it","x":339,"y":69,"w":44,"h":44}] overlaps [] title {"text":"1 overdue","clip":false,"cardH":48}
+F2 todo:L 1440 light buttons [{"t":"To today","x":319,"y":69,"w":87,"h":44},{"t":"More ways to move it","x":412,"y":69,"w":44,"h":44}] overlaps [] title {"text":"1 overdue","clip":false,"cardH":48}
+  MENU todo:L 1440 {"text":"Move the overdue tasks Spread over the week Pick a day… Not now","x":412,"y":117,"w":232,"h":185,"onScreen":true,"nearBtn":4}
+  SPREAD overdue 10 -> 10 | toast Moved 1 task across the week Undo | card 3 today
+  UNDO overdue 10 | card 1 overdue To today
+  PICK opens: Move “Pay the water bill” Tap a day to move it. You can undo. Time optional No time 9:00 12:00 18:00 20:00 Day M T W T F
+  PICK result overdue 10 | toast Undone
+  NOT NOW card gone? true | errs []
+  TO TODAY overdue 10 | toast Moved 1 task to today Undo
+F2 todo:L 1440 dark buttons [{"t":"To today","x":319,"y":69,"w":87,"h":44},{"t":"More ways to move it","x":412,"y":69,"w":44,"h":44}] overlaps [] title {"text":"1 overdue","clip":false,"cardH":48}
+F2 todo:W 820 light buttons [{"t":"To today","x":253,"y":69,"w":87,"h":44},{"t":"More ways to move it","x":346,"y":69,"w":44,"h":44}] overlaps [] title {"text":"1 overdue","clip":false,"cardH":48}
+  MENU todo:W 820 {"text":"Move the overdue tasks Spread over the week Pick a day… Not now","x":346,"y":117,"w":232,"h":185,"onScreen":true,"nearBtn":4}
+  SPREAD overdue 10 -> 10 | toast Moved 1 task across the week Undo | card 3 today
+  UNDO overdue 10 | card 1 overdue To today
+  PICK opens: Move “Pay the water bill” Tap a day to move it. You can undo. Time optional No time 9:00 12:00 18:00 20:00 Day M T W T F
+  PICK result overdue 10 | toast Moved 1 task to 2026-12-17 Undo
+  NOT NOW card gone? true | errs []
+  TO TODAY overdue 10 | toast Moved 1 task to today Undo
+F2 todo:W 820 dark buttons [{"t":"To today","x":253,"y":69,"w":87,"h":44},{"t":"More ways to move it","x":346,"y":69,"w":44,"h":44}] overlaps [] title {"text":"1 overdue","clip":false,"cardH":48}
+F2 todo:W 1440 light buttons [{"t":"To today","x":326,"y":69,"w":87,"h":44},{"t":"More ways to move it","x":419,"y":69,"w":44,"h":44}] overlaps [] title {"text":"1 overdue","clip":false,"cardH":48}
+  MENU todo:W 1440 {"text":"Move the overdue tasks Spread over the week Pick a day… Not now","x":419,"y":117,"w":232,"h":185,"onScreen":true,"nearBtn":4}
+  SPREAD overdue 10 -> 10 | toast Moved 1 task across the week Undo | card 3 today
+  UNDO overdue 10 | card 1 overdue To today
+  PICK opens: Move “Pay the water bill” Tap a day to move it. You can undo. Time optional No time 9:00 12:00 18:00 20:00 Day M T W T F
+  PICK result overdue 10 | toast Undone
+  NOT NOW card gone? true | errs []
+  TO TODAY overdue 10 | toast Moved 1 task to today Undo
+F2 todo:W 1440 dark buttons [{"t":"To today","x":326,"y":69,"w":87,"h":44},{"t":"More ways to move it","x":419,"y":69,"w":44,"h":44}] overlaps [] title {"text":"1 overdue","clip":false,"cardH":48}
+F2 todo:T 820 light buttons [{"t":"To today","x":246,"y":69,"w":87,"h":44},{"t":"More ways to move it","x":339,"y":69,"w":44,"h":44}] overlaps [] title {"text":"1 overdue","clip":false,"cardH":48}
+  MENU todo:T 820 {"text":"Move the overdue tasks Spread over the week Pick a day… Not now","x":339,"y":117,"w":232,"h":185,"onScreen":true,"nearBtn":4}
+  SPREAD overdue 10 -> 10 | toast Moved 1 task across the week Undo | card 3 today
+  UNDO overdue 10 | card 1 overdue To today
+  PICK opens: Move “Pay the water bill” Tap a day to move it. You can undo. Time optional No time 9:00 12:00 18:00 20:00 Day M T W T F
+  PICK result overdue 10 | toast Undone
+  NOT NOW card gone? true | errs []
+  TO TODAY overdue 10 | toast Moved 1 task to today Undo
+F2 todo:T 820 dark buttons [{"t":"To today","x":246,"y":69,"w":87,"h":44},{"t":"More ways to move it","x":339,"y":69,"w":44,"h":44}] overlaps [] title {"text":"1 overdue","clip":false,"cardH":48}
+F2 todo:T 1440 light buttons [{"t":"To today","x":319,"y":69,"w":87,"h":44},{"t":"More ways to move it","x":412,"y":69,"w":44,"h":44}] overlaps [] title {"text":"1 overdue","clip":false,"cardH":48}
+  MENU todo:T 1440 {"text":"Move the overdue tasks Spread over the week Pick a day… Not now","x":412,"y":117,"w":232,"h":185,"onScreen":true,"nearBtn":4}
+  SPREAD overdue 10 -> 10 | toast Moved 1 task across the week Undo | card 3 today
+  UNDO overdue 10 | card 1 overdue To today
+  PICK opens: Move “Pay the water bill” Tap a day to move it. You can undo. Time optional No time 9:00 12:00 18:00 20:00 Day M T W T F
+  PICK result overdue 10 | toast Undone
+  NOT NOW card gone? true | errs []
+  TO TODAY overdue 10 | toast Moved 1 task to today Undo
+F2 todo:T 1440 dark buttons [{"t":"To today","x":319,"y":69,"w":87,"h":44},{"t":"More ways to move it","x":412,"y":69,"w":44,"h":44}] overlaps [] title {"text":"1 overdue","clip":false,"cardH":48}
+
+
