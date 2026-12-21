@@ -18,16 +18,21 @@ function pick(D, m) {
       `<div class="sgroup"><h4>Ideas</h4><div class="chips" role="group" aria-label="Kinds of pledge">${Object.entries(GOALS).map(([k, l]) => chip('goal|' + k, l, k === f)).join('')}</div><div class="sbox">${(g[f] || []).map((t) => `<button type="button" class="wl rowlink" data-act="p.use|t~${t.id}"><span class="grow"><b>${esc(t.title)}</b><small>${t.kind === 'linked' ? 'Ticks itself from ' + esc(SRC[t.src.type].g) : 'I tick it'} · ${t.len} days</small></span>${ic('chevron-right', 'icon--s chev')}</button>`).join('')}</div></div>` +
       bigBtn('use|own', 'Write my own', 'btn--secondary', 'pencil') };
 }
+// The one place a suggestion or a clearer wording appears. It is always there with its height kept, and only its content is replaced (never the whole form),
+// so nothing below it moves and a tap that is already on its way is not lost.
+export function slotHtml(D) {
+  if (D.sug) return `<div class="notice-row">${ic('sparkles')}<span class="grow">${D.sug.src ? 'This could tick itself from <b>' + esc(srcText(D.sug.src)) + '</b>.' : esc(D.sug.message || '')}</span>${D.sug.src ? btn('sug.use', 'Use it', 'btn--secondary') : ''}</div>`;
+  if (D.rw) return `<div class="notice-row">${ic('wand-sparkles')}<span class="grow">Easier to keep: <b>${esc(D.rw.title)}</b></span>${btn('rw.use', 'Use it', 'btn--secondary')}</div>`;
+  return '<p class="sug-idle">If another app can tick it, it shows here.</p>';
+}
 function form(D, m) {
   const f = D.form, e = D.err ? `<p class="err" role="alert">${esc(D.err)}</p>` : '', lk = f.kind === 'linked', ids = Object.keys(SRC);
   const grp = {}; for (const k of ids) (grp[SRC[k].g] = grp[SRC[k].g] || []).push(k);
   const par = lk && PARAM[f.src && f.src.type] ? PARAM[f.src.type] : null;
-  const sug = D.sug ? `<div class="notice-row">${ic('sparkles')}<span class="grow">${D.sug.src ? 'This could tick itself from <b>' + esc(srcText(D.sug.src)) + '</b>.' : esc(D.sug.message || '')}</span>${D.sug.src ? btn('sug.use', 'Use it', 'btn--secondary') : ''}</div>` : '';
-  const rw = D.rw ? `<div class="notice-row">${ic('wand-sparkles')}<span class="grow">Easier to keep: <b>${esc(D.rw.title)}</b></span>${btn('rw.use', 'Use it', 'btn--secondary')}</div>` : '';
   return { t: D.edit ? 'Change pledge' : 'New pledge', sub: D.edit ? esc(m.row(D.edit) ? m.row(D.edit).p.title : '') : 'Make it small and clear', label: 'Pledge form',
     b: e + field('What is the promise?', `<input class="input" data-in="p.f.title" maxlength="120" value="${esc(f.title)}" placeholder="For example: Read 20 minutes">`) +
       field('Why does it matter? (optional)', `<input class="input" data-in="p.f.why" maxlength="300" value="${esc(f.why)}">`) +
-      `<div class="sgroup"><h4>Who ticks it</h4>${seg('f.kind', [['own', 'I tick it'], ['linked', 'It ticks itself']], f.kind, 'Who ticks it', true)}</div>` + rw + sug +
+      `<div class="sgroup"><h4>Who ticks it</h4>${seg('f.kind', [['own', 'I tick it'], ['linked', 'It ticks itself']], f.kind, 'Who ticks it', true)}</div>` + `<div class="sug-slot" data-sug-slot aria-live="polite">${slotHtml(D)}</div>` +
       (lk ? `<div class="sgroup"><h4>Ticks itself from</h4>${Object.entries(grp).map(([g, l]) => `<div class="chips" role="group" aria-label="${esc(g)}"><span class="chiplabel">${esc(g)}</span>${l.map((k) => chip('f.src|' + k, esc(SRC[k].label), f.src && f.src.type === k)).join('')}</div>`).join('')}${f.src && SRC[f.src.type] ? `<p class="prose-2">${esc(SRC[f.src.type].sub)}</p>` : ''}${f.src && f.src.type === 'chore' && (D.chores || []).length ? `<div class="chips" role="group" aria-label="Chore">${D.chores.map((c) => chip('f.chore|' + c.id, esc(c.name), f.src.id === c.id)).join('')}</div>` : par ? field(par[1], `<input class="input" data-in="p.s.${par[0]}" ${par[2] === 'number' ? 'inputmode="decimal"' : ''} value="${esc(f.src[par[0]] == null ? '' : f.src[par[0]])}">`) : ''}</div>` : '') +
       `<div class="sgroup"><h4>How often</h4>${seg('f.mode', [['days', 'Some days'], ['perweek', 'Times a week']], f.mode === 'perweek' ? 'perweek' : 'days', 'How often', true)}` +
       (f.mode === 'perweek' ? `<div class="chips" role="group" aria-label="Times a week">${[1, 2, 3, 4, 5, 6, 7].map((n) => chip('f.pw|' + n, n, f.perWeek === n)).join('')}</div>` : `<div class="chips" role="group" aria-label="Days">${DAYS7.map((d, i) => chip('f.day|' + d, WEEK[i], f.days.includes(d))).join('')}</div>`) + '</div>' +
@@ -66,7 +71,7 @@ export function acts(ctx) {
       if (!ctx.D.edit && r.id && /^data:/.test(f.prize.image || '') && ctx.D.photoOn) await eng.photo(r.id, f.prize.image);
       ctx.closeSheet(); await m.load(); await ctx.refresh(); ctx.say({ msg: f.title + (ctx.D.edit ? ' saved' : ' started'), undo: async () => { await r.undo(); await m.load(); } });
     },
-    suggest: async () => { const f = F(); if (f.kind === 'own' && f.title.trim().length > 3) { const r = await eng.suggestSource(f.title); const sug = r.src ? r : null, w = await eng.rewrite(f.title), rw = w.proposal && w.proposal.title !== f.title ? w.proposal : null; if (JSON.stringify([sug, rw]) !== JSON.stringify([ctx.D.sug, ctx.D.rw])) { ctx.D.sug = sug; ctx.D.rw = rw; ctx.redraw(); } } },
+    suggest: async () => { const f = F(); if (f.kind === 'own' && f.title.trim().length > 3) { const r = await eng.suggestSource(f.title); const sug = r.src ? r : null, w = await eng.rewrite(f.title), rw = w.proposal && w.proposal.title !== f.title ? w.proposal : null; if (JSON.stringify([sug, rw]) !== JSON.stringify([ctx.D.sug, ctx.D.rw])) { ctx.D.sug = sug; ctx.D.rw = rw; const slot = document.querySelector('[data-sug-slot]'); if (slot) slot.innerHTML = slotHtml(ctx.D); } } },
   };
 }
 // a picture is shrunk on the device before it is kept (small enough to live in the record)

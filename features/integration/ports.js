@@ -34,10 +34,12 @@ export function createAiPort(store, bus = null) {
 
 // ---- the file store for sealed photos (Skin vault, Training progress photos): {put, get, remove, list} over the server's storagePut/storageGet/storageDrop (contract: functions/README.md round 5) ----
 const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const sniffType = (u) => ({ 137: 'image/png', 255: 'image/jpeg', 37: 'application/pdf', 82: 'image/webp' })[u[0]] || 'application/octet-stream';
 export function createStoragePort(call, { fetchBytes = async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer()) } = {}) {
   if (!call) return null;
   return {
-    put: async (path, bytes) => { await call('storagePut', { skinPath: String(path), type: 'application/octet-stream', file: b64(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)) }); return true; },
+    // sealed photos (`skinPhotos/<uid>/<file>`) go as opaque bytes; a Budget receipt (`budget/receipts/<file>`) is a real image or PDF whose type is read from its first bytes
+    put: async (path, bytes) => { const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes), p = String(path); await call('storagePut', p.startsWith('budget/receipts/') ? { receiptPath: p, type: sniffType(u8), file: b64(u8) } : { skinPath: p, type: 'application/octet-stream', file: b64(u8) }); return true; },
     get: async (path) => { const r = await call('storageGet', { path: String(path) }); if (!r || !r.url) throw Object.assign(new Error('not found'), { code: 'not_found' }); return fetchBytes(r.url); },
     remove: async (path) => { await call('storageDrop', { path: String(path) }); return true; },
     list: async () => [],                                   // no callable for it: Skin only uses the count to say how much room is left

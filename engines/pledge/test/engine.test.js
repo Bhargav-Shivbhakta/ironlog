@@ -123,3 +123,22 @@ test('weekly pledge: ticks this week against the target, and a chore pledge can 
   await d.store.create('chores', { name: 'Dishes', active: true }, { id: 'c1' }); assert.deepEqual(await e.chores(), [{ id: 'c1', name: 'Dishes' }]);
   const c = await e.add(mk({ title: 'Dishes daily', kind: 'linked', src: { type: 'chore', id: 'c1', name: 'Dishes' } })); assert.ok(!c.error, c.message);
 });
+test('recap: a weekly pledge that started after last week is not counted, and a part week is capped', async () => {
+  const ST = await import('../stats.js'), base = { kind: 'own', mode: 'perweek', perWeek: 3, length: 21, misses: 0, log: {} }, T = '2026-12-14', week = ST.weekOf('2026-12-07');   // Sun 6 to Sat 12 Dec
+  const none = ST.recap([{ ...base, id: 'a', title: 'New', start: '2026-12-13' }], T, week); assert.equal(none.total, 0); assert.equal(none.per.length, 0);
+  const part = ST.recap([{ ...base, id: 'b', title: 'Part', start: '2026-12-11', log: { '2026-12-11': 1, '2026-12-12': 1 } }], T, week); assert.deepEqual([part.per[0].kept, part.per[0].total], [2, 2]);   // 2 days of the week: target 2, not 3
+  const full = ST.recap([{ ...base, id: 'c', title: 'Full', start: '2026-12-06', log: { '2026-12-06': 1, '2026-12-08': 1, '2026-12-10': 1, '2026-12-11': 1 } }], T, week); assert.deepEqual([full.per[0].kept, full.per[0].total], [3, 3]);
+});
+test('weekly pledge: the target is met at exactly the target (not before, not only after), and a chore pledge needs a chore', async () => {
+  const { weekNow } = await import('../core.js'), { checkSource } = await import('../sources.js'), p = { mode: 'perweek', perWeek: 3, start: '2026-12-14', length: 14, days: [0, 1, 2, 3, 4, 5, 6], log: {} };
+  for (const [n, met] of [[0, false], [2, false], [3, true], [4, true]]) { const log = {}; for (let i = 0; i < n; i++) log['2026-12-' + (14 + i)] = 1; const w = weekNow({ ...p, log }, '2026-12-17'); assert.equal(w.met, met, n + ' ticks'); assert.equal(w.q, 3); assert.equal(w.t, n); assert.equal(w.left, 4); }
+  assert.equal(weekNow({ ...p, mode: 'days' }, '2026-12-14'), null); assert.equal(weekNow(p, '2026-12-30'), null);
+  assert.equal(checkSource({ type: 'chore' }), 'Choose a chore'); assert.equal(checkSource({ type: 'chore', name: '' }), 'Choose a chore'); assert.equal(checkSource({ type: 'chore', id: 'c1' }), null); assert.equal(checkSource({ type: 'chore', name: 'Dishes' }), null);
+});
+test('remind me at 8 pm: a real reminder goes to the Notifications engine, Undo takes it back, and it is not offered once 8 pm has passed', async () => {
+  const sent = [], gone = [], d = device({ ports: { notify: { submit: async (n) => { sent.push(n); return { status: 'queued' }; }, resolve: async (a, r) => { gone.push([a, r]); return true; } } } }), e = d.engine; await e.load();
+  assert.equal(e.canRemind(), true); const r = await e.remindRecap(); assert.ok(!r.error); assert.equal(sent.length, 1); assert.equal(sent[0].app, 'pledge'); assert.equal(sent[0].at, 1200); assert.equal(sent[0].ref.id, 'recap:2026-12-14');
+  await r.undo(); assert.deepEqual(gone, [['pledge', sent[0].ref]]);
+  d.state.min = 21 * 60; assert.equal(e.canRemind(), false); assert.equal((await e.remindRecap()).error, 'late');
+  assert.equal((await device().engine.remindRecap()).error, 'unavailable');
+});

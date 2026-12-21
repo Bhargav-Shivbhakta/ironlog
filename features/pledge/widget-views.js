@@ -7,6 +7,10 @@ import { clock } from '../../engines/pledge/stats.js';
 
 // the source of a self-ticking pledge as a coloured tag: its app's icon and name (Water wears Today's colour, as in design/pledge-10.html)
 const APPS = { schedule: ['Schedule', 'schedule'], training: ['Training', 'training'], diet: ['Diet', 'diet'], skin: ['Skin', 'skin'], chores: ['Chores', 'chores'], todo: ['To-Do', 'todo'], water: ['Water', 'today'], clock: ['Clock', 'clock'], today: ['Today', 'today'] };
+export function srcTag(type) {
+  const d = SRC[type]; if (!d) return ''; const [name, col] = APPS[d.app] || [d.g, 'pledge'];
+  return `<span class="d-src" data-app="${col}">${ic(d.icon, 'icon--s')}${esc(name)}</span>`;
+}
 export function srcLine(m, r, short) {
   const d = r.linked && r.dueToday && r.p.src && SRC[r.p.src.type]; if (!d) return esc(m.sub(r, short));
   const [name, col] = APPS[d.app] || [d.g, 'pledge'], at = r.p.at && r.p.at[m.b.today];
