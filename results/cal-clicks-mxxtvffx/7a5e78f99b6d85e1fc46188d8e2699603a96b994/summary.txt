@@ -1,0 +1,7 @@
+request: cal-clicks-mxxtvffx by builder
+FAIL 58s #1 node features/calendar/check/clicks.js
+    FAIL fits: L week 390 | {"out":["wkd-h","ev faint"],"cut":[],"small":[]}
+    FAIL fits: L week grid 390 | {"out":["tg-dh","tg-dh","tg-dh","tg-a","tg-a"],"cut":[],"small":[]}
+    FAIL an event on the partner’s calendar alone
+    FAIL fits: T 820 | {"out":["mtitle"],"cut":[],"small":[]}
+    FAIL fits: T 1440 larger | {"out":["mtitle"],"cut":[],"small":[]}
