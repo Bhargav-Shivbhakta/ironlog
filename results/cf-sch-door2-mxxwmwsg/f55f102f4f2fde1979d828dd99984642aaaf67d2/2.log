@@ -1,0 +1,39 @@
+$ for d in grocery schedule todo; do node tools/review-confirm/glong2.js $d; done
+grocery door @390 cpu1x | ready 275 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @390 cpu4x | ready 529 ms, ready widgets 1 | boot long tasks 1 worst 62 ms [[398,62]] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @1440 cpu1x | ready 329 ms, ready widgets 1 | boot long tasks 0 worst 0 ms [] | More->Products long tasks 0 worst 0 ms | js errs 0 
+grocery door @1440 cpu4x | ready 548 ms, ready widgets 1 | boot long tasks 1 worst 52 ms [[434,52]] | More->Products long tasks 1 worst 52 ms | js errs 0 
+ERR @390 cpu1 TimeoutError: locator.tap: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-act="g.more"]').first()
+
+ERR @390 cpu4 TimeoutError: locator.tap: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-act="g.more"]').first()
+
+ERR @1440 cpu1 TimeoutError: locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-act="g.more"]').first()
+
+ERR @1440 cpu4 TimeoutError: locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-act="g.more"]').first()
+
+ERR @390 cpu1 TimeoutError: locator.tap: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-act="g.more"]').first()
+
+ERR @390 cpu4 TimeoutError: locator.tap: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-act="g.more"]').first()
+
+ERR @1440 cpu1 TimeoutError: locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-act="g.more"]').first()
+
+ERR @1440 cpu4 TimeoutError: locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-act="g.more"]').first()
+
+
+
