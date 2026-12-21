@@ -1,0 +1,111 @@
+$ node tools/test/tmp-todo-v4.js settings
+SET 390 light info buttons 21: a:AUT-010 44x44, a:AUT-011 44x44, a:AUT-012 44x44, a:AUT-013 44x44, a:AUT-032 44x44, a:AUT-005 44x44, a:AUT-007 44x44, a:AUT-017 44x44, a:AUT-018 44x44, a:AUT-053 44x44, a:AUT-052 44x44, a:AUT-050 44x44, a:DIGEST 44x44, a:REPEAT 44x44, a:OWNER 44x44, s:push 44x44, s:ai 44x44, s:voice 44x44, s:maps 44x44, s:storage 44x44, s:emailin 44x44
+  a:AUT-010: open exp=true "Makes a "Pay" task with a reminder; it ticks itself when the bill is paid. [13px rgb(91, 97, 106)]" words=15 | tap again -> notes 0
+  a:AUT-011: open exp=true "Marks the bill paid and logs the expense. [13px rgb(91, 97, 106)]" words=8 | tap again -> notes 0
+  a:AUT-012: open exp=true "One task with the items left, by store; it ticks itself when the trip is done. [13px rgb(91, 97, 106)]" words=16 | tap again -> notes 0
+  a:AUT-013: open exp=true "A gift task a week ahead and a wish task on the day. [13px rgb(91, 97, 106)]" words=13 | tap again -> notes 0
+  a:AUT-032: open exp=true "One "Restock" task listing what is low. [13px rgb(91, 97, 106)]" words=7 | tap again -> notes 0
+  a:AUT-005: open exp=true "Ticks a Schedule block when every task linked to it is done. [13px rgb(91, 97, 106)]" words=12 | tap again -> notes 0
+  a:AUT-007: open exp=true "Ticks the tasks linked to a block you ticked. [13px rgb(91, 97, 106)]" words=9 | tap again -> notes 0
+  a:AUT-017: open exp=true "At 20:00, one reminder with what still needs you. [13px rgb(91, 97, 106)]" words=9 | tap again -> notes 0
+  a:AUT-018: open exp=true "Tasks with a time or a day show in Schedule and Calendar. [13px rgb(91, 97, 106)]" words=12 | tap again -> notes 0
+  a:AUT-053: open exp=true "Three ready choices: next free time, pass it on, skip this time. [13px rgb(91, 97, 106)]" words=12 | tap again -> notes 0
+  a:AUT-052: open exp=true "Suggests a time for each task with an estimate. [13px rgb(91, 97, 106)]" words=9 | tap again -> notes 0
+  a:AUT-050: open exp=true "Moving a task later in Up next also moves its Schedule block. [13px rgb(91, 97, 106)]" words=12 | tap again -> notes 0
+  a:DIGEST: open exp=true "At 07:30: "3 are overdue. Move them to today?" [13px rgb(91, 97, 106)]" words=9 | tap again -> notes 0
+  a:REPEAT: open exp=true "After the same task three times: "Make it repeat?" [13px rgb(91, 97, 106)]" words=9 | tap again -> notes 0
+  a:OWNER: open exp=true "Pre-selects the person who usually does this kind of task. [13px rgb(91, 97, 106)]" words=10 | tap again -> notes 0
+  s:push: open exp=true "Needs notifications allowed on your phone. Off until the server has its key. [13px rgb(91, 97, 106)]" words=13 | tap again -> notes 0
+  s:ai: open exp=true "Sends only the task text. You confirm before anything is added. Off until the server has its key. [13px rgb(91, 97, 106)]" words=18 | tap again -> notes 0
+  s:voice: open exp=true "Used only when your phone’s own speech fails. Off until the server has its key. [13px rgb(91, 97, 106)]" words=15 | tap again -> notes 0
+  s:maps: open exp=true "Sends a rounded place to get the travel time. Off until the server has its key. [13px rgb(91, 97, 106)]" words=16 | tap again -> notes 0
+  s:storage: open exp=true "Up to 5 files of 5 MB on a task, kept private. Off until the server has its key. [13px rgb(91, 97, 106)]" words=19 | tap again -> notes 0
+  s:emailin: open exp=true "An email to your private address becomes a task. Off until the server has its key. [13px rgb(91, 97, 106)]" words=16 | tap again -> notes 0
+  info buttons outside the sheet: 0; taps to first line: 3
+  service rows [{"tag":"DIV","t":"Reminders with the app closed","dis":true},{"tag":"DIV","t":"Photos and files on tasks","dis":true},{"tag":"DIV","t":"Email a task to your own address","dis":true}]
+  tap words of "Remind me…" toggles: true
+  tap words of "Photos and files" toggles: false disabled true
+  js []
+SET 390 dark info buttons 21: a:AUT-010 44x44, a:AUT-011 44x44, a:AUT-012 44x44, a:AUT-013 44x44, a:AUT-032 44x44, a:AUT-005 44x44, a:AUT-007 44x44, a:AUT-017 44x44, a:AUT-018 44x44, a:AUT-053 44x44, a:AUT-052 44x44, a:AUT-050 44x44, a:DIGEST 44x44, a:REPEAT 44x44, a:OWNER 44x44, s:push 44x44, s:ai 44x44, s:voice 44x44, s:maps 44x44, s:storage 44x44, s:emailin 44x44
+  a:AUT-010: open exp=true "Makes a "Pay" task with a reminder; it ticks itself when the bill is paid. [13px rgb(180, 184, 190)]" words=15 | tap again -> notes 0
+  a:AUT-011: open exp=true "Marks the bill paid and logs the expense. [13px rgb(180, 184, 190)]" words=8 | tap again -> notes 0
+  a:AUT-012: open exp=true "One task with the items left, by store; it ticks itself when the trip is done. [13px rgb(180, 184, 190)]" words=16 | tap again -> notes 0
+  a:AUT-013: open exp=true "A gift task a week ahead and a wish task on the day. [13px rgb(180, 184, 190)]" words=13 | tap again -> notes 0
+  a:AUT-032: open exp=true "One "Restock" task listing what is low. [13px rgb(180, 184, 190)]" words=7 | tap again -> notes 0
+  a:AUT-005: open exp=true "Ticks a Schedule block when every task linked to it is done. [13px rgb(180, 184, 190)]" words=12 | tap again -> notes 0
+  a:AUT-007: open exp=true "Ticks the tasks linked to a block you ticked. [13px rgb(180, 184, 190)]" words=9 | tap again -> notes 0
+  a:AUT-017: open exp=true "At 20:00, one reminder with what still needs you. [13px rgb(180, 184, 190)]" words=9 | tap again -> notes 0
+  a:AUT-018: open exp=true "Tasks with a time or a day show in Schedule and Calendar. [13px rgb(180, 184, 190)]" words=12 | tap again -> notes 0
+  a:AUT-053: open exp=true "Three ready choices: next free time, pass it on, skip this time. [13px rgb(180, 184, 190)]" words=12 | tap again -> notes 0
+  a:AUT-052: open exp=true "Suggests a time for each task with an estimate. [13px rgb(180, 184, 190)]" words=9 | tap again -> notes 0
+  a:AUT-050: open exp=true "Moving a task later in Up next also moves its Schedule block. [13px rgb(180, 184, 190)]" words=12 | tap again -> notes 0
+  a:DIGEST: open exp=true "At 07:30: "3 are overdue. Move them to today?" [13px rgb(180, 184, 190)]" words=9 | tap again -> notes 0
+  a:REPEAT: open exp=true "After the same task three times: "Make it repeat?" [13px rgb(180, 184, 190)]" words=9 | tap again -> notes 0
+  a:OWNER: open exp=true "Pre-selects the person who usually does this kind of task. [13px rgb(180, 184, 190)]" words=10 | tap again -> notes 0
+  s:push: open exp=true "Needs notifications allowed on your phone. Off until the server has its key. [13px rgb(180, 184, 190)]" words=13 | tap again -> notes 0
+  s:ai: open exp=true "Sends only the task text. You confirm before anything is added. Off until the server has its key. [13px rgb(180, 184, 190)]" words=18 | tap again -> notes 0
+  s:voice: open exp=true "Used only when your phone’s own speech fails. Off until the server has its key. [13px rgb(180, 184, 190)]" words=15 | tap again -> notes 0
+  s:maps: open exp=true "Sends a rounded place to get the travel time. Off until the server has its key. [13px rgb(180, 184, 190)]" words=16 | tap again -> notes 0
+  s:storage: open exp=true "Up to 5 files of 5 MB on a task, kept private. Off until the server has its key. [13px rgb(180, 184, 190)]" words=19 | tap again -> notes 0
+  s:emailin: open exp=true "An email to your private address becomes a task. Off until the server has its key. [13px rgb(180, 184, 190)]" words=16 | tap again -> notes 0
+  info buttons outside the sheet: 0; taps to first line: 3
+  service rows [{"tag":"DIV","t":"Reminders with the app closed","dis":true},{"tag":"DIV","t":"Photos and files on tasks","dis":true},{"tag":"DIV","t":"Email a task to your own address","dis":true}]
+  tap words of "Remind me…" toggles: true
+  tap words of "Photos and files" toggles: false disabled true
+  js []
+SET 1440 light info buttons 21: a:AUT-010 44x44, a:AUT-011 44x44, a:AUT-012 44x44, a:AUT-013 44x44, a:AUT-032 44x44, a:AUT-005 44x44, a:AUT-007 44x44, a:AUT-017 44x44, a:AUT-018 44x44, a:AUT-053 44x44, a:AUT-052 44x44, a:AUT-050 44x44, a:DIGEST 44x44, a:REPEAT 44x44, a:OWNER 44x44, s:push 44x44, s:ai 44x44, s:voice 44x44, s:maps 44x44, s:storage 44x44, s:emailin 44x44
+  a:AUT-010: open exp=true "Makes a "Pay" task with a reminder; it ticks itself when the bill is paid. [13px rgb(91, 97, 106)]" words=15 | tap again -> notes 0
+  a:AUT-011: open exp=true "Marks the bill paid and logs the expense. [13px rgb(91, 97, 106)]" words=8 | tap again -> notes 0
+  a:AUT-012: open exp=true "One task with the items left, by store; it ticks itself when the trip is done. [13px rgb(91, 97, 106)]" words=16 | tap again -> notes 0
+  a:AUT-013: open exp=true "A gift task a week ahead and a wish task on the day. [13px rgb(91, 97, 106)]" words=13 | tap again -> notes 0
+  a:AUT-032: open exp=true "One "Restock" task listing what is low. [13px rgb(91, 97, 106)]" words=7 | tap again -> notes 0
+  a:AUT-005: open exp=true "Ticks a Schedule block when every task linked to it is done. [13px rgb(91, 97, 106)]" words=12 | tap again -> notes 0
+  a:AUT-007: open exp=true "Ticks the tasks linked to a block you ticked. [13px rgb(91, 97, 106)]" words=9 | tap again -> notes 0
+  a:AUT-017: open exp=true "At 20:00, one reminder with what still needs you. [13px rgb(91, 97, 106)]" words=9 | tap again -> notes 0
+  a:AUT-018: open exp=true "Tasks with a time or a day show in Schedule and Calendar. [13px rgb(91, 97, 106)]" words=12 | tap again -> notes 0
+  a:AUT-053: open exp=true "Three ready choices: next free time, pass it on, skip this time. [13px rgb(91, 97, 106)]" words=12 | tap again -> notes 0
+  a:AUT-052: open exp=true "Suggests a time for each task with an estimate. [13px rgb(91, 97, 106)]" words=9 | tap again -> notes 0
+  a:AUT-050: open exp=true "Moving a task later in Up next also moves its Schedule block. [13px rgb(91, 97, 106)]" words=12 | tap again -> notes 0
+  a:DIGEST: open exp=true "At 07:30: "3 are overdue. Move them to today?" [13px rgb(91, 97, 106)]" words=9 | tap again -> notes 0
+  a:REPEAT: open exp=true "After the same task three times: "Make it repeat?" [13px rgb(91, 97, 106)]" words=9 | tap again -> notes 0
+  a:OWNER: open exp=true "Pre-selects the person who usually does this kind of task. [13px rgb(91, 97, 106)]" words=10 | tap again -> notes 0
+  s:push: open exp=true "Needs notifications allowed on your phone. Off until the server has its key. [13px rgb(91, 97, 106)]" words=13 | tap again -> notes 0
+  s:ai: open exp=true "Sends only the task text. You confirm before anything is added. Off until the server has its key. [13px rgb(91, 97, 106)]" words=18 | tap again -> notes 0
+  s:voice: open exp=true "Used only when your phone’s own speech fails. Off until the server has its key. [13px rgb(91, 97, 106)]" words=15 | tap again -> notes 0
+  s:maps: open exp=true "Sends a rounded place to get the travel time. Off until the server has its key. [13px rgb(91, 97, 106)]" words=16 | tap again -> notes 0
+  s:storage: open exp=true "Up to 5 files of 5 MB on a task, kept private. Off until the server has its key. [13px rgb(91, 97, 106)]" words=19 | tap again -> notes 0
+  s:emailin: open exp=true "An email to your private address becomes a task. Off until the server has its key. [13px rgb(91, 97, 106)]" words=16 | tap again -> notes 0
+  info buttons outside the sheet: 0; taps to first line: 3
+  service rows [{"tag":"DIV","t":"Reminders with the app closed","dis":true},{"tag":"DIV","t":"Photos and files on tasks","dis":true},{"tag":"DIV","t":"Email a task to your own address","dis":true}]
+  tap words of "Remind me…" toggles: true
+  tap words of "Photos and files" toggles: false disabled true
+  js []
+SET 1440 dark info buttons 21: a:AUT-010 44x44, a:AUT-011 44x44, a:AUT-012 44x44, a:AUT-013 44x44, a:AUT-032 44x44, a:AUT-005 44x44, a:AUT-007 44x44, a:AUT-017 44x44, a:AUT-018 44x44, a:AUT-053 44x44, a:AUT-052 44x44, a:AUT-050 44x44, a:DIGEST 44x44, a:REPEAT 44x44, a:OWNER 44x44, s:push 44x44, s:ai 44x44, s:voice 44x44, s:maps 44x44, s:storage 44x44, s:emailin 44x44
+  a:AUT-010: open exp=true "Makes a "Pay" task with a reminder; it ticks itself when the bill is paid. [13px rgb(180, 184, 190)]" words=15 | tap again -> notes 0
+  a:AUT-011: open exp=true "Marks the bill paid and logs the expense. [13px rgb(180, 184, 190)]" words=8 | tap again -> notes 0
+  a:AUT-012: open exp=true "One task with the items left, by store; it ticks itself when the trip is done. [13px rgb(180, 184, 190)]" words=16 | tap again -> notes 0
+  a:AUT-013: open exp=true "A gift task a week ahead and a wish task on the day. [13px rgb(180, 184, 190)]" words=13 | tap again -> notes 0
+  a:AUT-032: open exp=true "One "Restock" task listing what is low. [13px rgb(180, 184, 190)]" words=7 | tap again -> notes 0
+  a:AUT-005: open exp=true "Ticks a Schedule block when every task linked to it is done. [13px rgb(180, 184, 190)]" words=12 | tap again -> notes 0
+  a:AUT-007: open exp=true "Ticks the tasks linked to a block you ticked. [13px rgb(180, 184, 190)]" words=9 | tap again -> notes 0
+  a:AUT-017: open exp=true "At 20:00, one reminder with what still needs you. [13px rgb(180, 184, 190)]" words=9 | tap again -> notes 0
+  a:AUT-018: open exp=true "Tasks with a time or a day show in Schedule and Calendar. [13px rgb(180, 184, 190)]" words=12 | tap again -> notes 0
+  a:AUT-053: open exp=true "Three ready choices: next free time, pass it on, skip this time. [13px rgb(180, 184, 190)]" words=12 | tap again -> notes 0
+  a:AUT-052: open exp=true "Suggests a time for each task with an estimate. [13px rgb(180, 184, 190)]" words=9 | tap again -> notes 0
+  a:AUT-050: open exp=true "Moving a task later in Up next also moves its Schedule block. [13px rgb(180, 184, 190)]" words=12 | tap again -> notes 0
+  a:DIGEST: open exp=true "At 07:30: "3 are overdue. Move them to today?" [13px rgb(180, 184, 190)]" words=9 | tap again -> notes 0
+  a:REPEAT: open exp=true "After the same task three times: "Make it repeat?" [13px rgb(180, 184, 190)]" words=9 | tap again -> notes 0
+  a:OWNER: open exp=true "Pre-selects the person who usually does this kind of task. [13px rgb(180, 184, 190)]" words=10 | tap again -> notes 0
+  s:push: open exp=true "Needs notifications allowed on your phone. Off until the server has its key. [13px rgb(180, 184, 190)]" words=13 | tap again -> notes 0
+  s:ai: open exp=true "Sends only the task text. You confirm before anything is added. Off until the server has its key. [13px rgb(180, 184, 190)]" words=18 | tap again -> notes 0
+  s:voice: open exp=true "Used only when your phone’s own speech fails. Off until the server has its key. [13px rgb(180, 184, 190)]" words=15 | tap again -> notes 0
+  s:maps: open exp=true "Sends a rounded place to get the travel time. Off until the server has its key. [13px rgb(180, 184, 190)]" words=16 | tap again -> notes 0
+  s:storage: open exp=true "Up to 5 files of 5 MB on a task, kept private. Off until the server has its key. [13px rgb(180, 184, 190)]" words=19 | tap again -> notes 0
+  s:emailin: open exp=true "An email to your private address becomes a task. Off until the server has its key. [13px rgb(180, 184, 190)]" words=16 | tap again -> notes 0
+  info buttons outside the sheet: 0; taps to first line: 3
+  service rows [{"tag":"DIV","t":"Reminders with the app closed","dis":true},{"tag":"DIV","t":"Photos and files on tasks","dis":true},{"tag":"DIV","t":"Email a task to your own address","dis":true}]
+  tap words of "Remind me…" toggles: true
+  tap words of "Photos and files" toggles: false disabled true
+  js []
+
+

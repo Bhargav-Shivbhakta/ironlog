@@ -1,0 +1,21 @@
+$ node tools/test/tmp-todo-v4p.js
+026 week rows: ["Pay the water bill","Call the dentist"] | blocked ticks 1 | order engine ["Pay the water bill","Call the dentist","Reply to Sam about Saturday","Pick up the dry cleaning","Renew the parking permit","Book flights for March"]
+041 rows after edit: ["Pay the water bill now","Call the dentist"] toast (none)
+046 options 13 ["Do this after…","Pick up the dry cleaning","Pay the water bill now","Book flights for March"]
+046 order section: Order Pay the water bill now Do this first Unlink Do this after… Pick up the dry cleaning Book flights for March Pack for the trip Return the library books Renew the
+046 cycle: second offered in the first task? true | first task title Pay the water bill now
+046 cycle result toast That would make a loop: "Call the dentist" already waits on this task. | why That would make a loop: "Call the dentist" already waits on this task.
+046 after Unlink: Order Do this after… Call the dentist Pick up the dry cleaning Book flights for March Pack for the trip Return the library bo
+  js []
+052 row menu: ["Today","Tomorrow","Pick a date…","Snooze 1 hour","Give to Sam","Select…","Can’t do it…","Details…","Delete"]
+052 move to list via sheet: row sub Pay the water bill Do this first · Yesterday | taps 2
+052 drag 1440: before ["Pay the water bill","Call the dentist","Reply to Sam about Saturday"] after ["Pay the water bill","Call the dentist","Reply to Sam about Saturday"] | draggable rows 0
+060 lists: ["Home","Errands","Work","Travel","Garden"] toast (none)
+070 results Search To-Do Open tasks 13 Pay the water bill Yesterday · Home Call the dentist By 12:00 · Home Reply to Sam about Saturday S From Sam Pick up the dry cleaning 
+004 all done S: To-Do 0left today All done | ring 6 of 6 done today 100.5 100.5
+  js []
+002 Open To-Do in menu true
+002 after open: url features/todo/dev.html?widgets=todo:L | back []
+091 note editor tools []
+
+
