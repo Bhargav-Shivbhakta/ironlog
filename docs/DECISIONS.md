@@ -219,3 +219,5 @@ A helper without an account ticks through a signed, rate-limited callable (`chor
 - Calendar keeps Schedule's colour in the navigation (same family).
 - "Switch person" stays as an option: off by default, each household turns it on in Settings if they want it (Notes and Today).
 - Grocery 10 mockup approved for phone, including cycles anyone can create (replacing the fixed 1–12 weeks). The laptop screens must be redesigned as a real laptop layout, not phone cut-outs; new laptop mockup before building.
+- Grocery 10 mockup approved in full (phone + laptop redesign, incl. laptop Meals tab and pantry filters). Build it: every existing Grocery and Cook feature kept, plus the ranked 10/10 gaps from the market research (smart list from meals, staples/cycles, shopping mode with running total, quick capture, fair sharing and kid requests, Send to my store incl. Kroger cart, use-it-up, store-aware lists, busy-week and lunchbox, Siri/fridge photo where the platform allows).
+- Cook "create a meal for the other person" is kept ("never lose a feature"); it needs the partner's Diet edit right (R-9).
