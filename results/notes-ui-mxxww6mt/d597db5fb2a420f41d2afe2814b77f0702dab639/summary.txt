@@ -1,0 +1,12 @@
+request: notes-ui-mxxww6mt by builder
+PASS 67s #1 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L' --widths 390,820,1440 --larger
+PASS 67s #2 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L&theme=dark' --widths 390,820,1440 --larger
+PASS 37s #3 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:S' --widths 390,820,1440 --larger
+PASS 25s #4 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:S&theme=dark' --widths 390,1440 --larger
+PASS 37s #5 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:M' --widths 390,820,1440 --larger
+PASS 25s #6 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:M&theme=dark' --widths 390,1440 --larger
+PASS 51s #7 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:W' --widths 820,1440 --larger
+PASS 30s #8 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:W&theme=dark' --widths 1440 --larger
+PASS 54s #9 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:T' --widths 820,1440 --larger
+PASS 31s #10 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:T&theme=dark' --widths 1440 --larger
+PASS 47s #11 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L&long=1' --widths 390,1440 --larger

@@ -1,0 +1,98 @@
+$ node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L&long=1' --widths 390,1440 --larger
+precision 390 | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:PASS js:PASS
+  warn overlap: ellipsis Packing Rearrangement of the 855>188
+  warn overlap: ellipsis Shopping Pneumonoultramicros 425>188
+  warn overlap: ellipsis Charger Rearrangement of the [nt.item|clmxn3096q0bm5n|imxn3096t2j5tl] 853>254
+  warn overlap: ellipsis Sunscreen Rearrangement of t [nt.item|clmxn3096q0bm5n|imxn3096u3ttam] 873>290
+  warn overlap: ellipsis Toiletries Rearrangement of  [nt.item|clmxn3096q0bm5n|imxn3096v48pkl] 862>290
+  warn overlap: ellipsis Razor Rearrangement of the u [nt.item|clmxn3096q0bm5n|imxn3096x6cseq] 836>262
+precision 390 +Larger | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:PASS js:PASS
+  warn overlap: ellipsis Packing Rearrangement of the 893>188
+  warn overlap: ellipsis Shopping Pneumonoultramicros 443>188
+  warn overlap: ellipsis Charger Rearrangement of the [nt.item|clmxn3096q0rhto|imxn3096t2f7ex] 886>254
+  warn overlap: ellipsis Sunscreen Rearrangement of t [nt.item|clmxn3096q0rhto|imxn3096u3fjh6] 903>290
+  warn overlap: ellipsis Toiletries Rearrangement of  [nt.item|clmxn3096q0rhto|imxn3096v4ug47] 892>290
+  warn overlap: ellipsis Razor Rearrangement of the u [nt.item|clmxn3096q0rhto|imxn3096x668e0] 868>262
+precision 1440 | overlap:WARN(8) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(13) toast:PASS js:PASS
+  warn overlap: ellipsis Packing Rearrangement of the 855>188
+  warn overlap: ellipsis Shopping Pneumonoultramicros 425>188
+  warn overlap: ellipsis Charger Rearrangement of the [nt.item|clmxn3096q0k3ld|imxn3096t2bchf] 853>357
+  warn overlap: ellipsis Sunscreen Rearrangement of t [nt.item|clmxn3096q0k3ld|imxn3096u3hm3q] 873>393
+  warn overlap: ellipsis Toiletries Rearrangement of  [nt.item|clmxn3096q0k3ld|imxn3096v4bqv2] 862>393
+  warn overlap: ellipsis Razor Rearrangement of the u [nt.item|clmxn3096q0k3ld|imxn3096x6fywt] 836>365
+  warn overlap: ellipsis Toothbrush Rearrangement of  [nt.item|clmxn3096q0k3ld|imxn3096w51mda] 877>365
+  warn overlap: ellipsis Book Rearrangement of the un [nt.item|clmxn3096q0k3ld|imxn3096y71fv3] 831>357
+precision 1440 +Larger | overlap:WARN(8) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(13) toast:PASS js:PASS
+  warn overlap: ellipsis Packing Rearrangement of the 893>188
+  warn overlap: ellipsis Shopping Pneumonoultramicros 443>188
+  warn overlap: ellipsis Charger Rearrangement of the [nt.item|clmxn3096q0arlw|imxn3096t2iyit] 886>357
+  warn overlap: ellipsis Sunscreen Rearrangement of t [nt.item|clmxn3096q0arlw|imxn3096u3nf8f] 903>393
+  warn overlap: ellipsis Toiletries Rearrangement of  [nt.item|clmxn3096q0arlw|imxn3096v4yh1q] 892>393
+  warn overlap: ellipsis Razor Rearrangement of the u [nt.item|clmxn3096q0arlw|imxn3096x6kyx0] 868>365
+  warn overlap: ellipsis Toothbrush Rearrangement of  [nt.item|clmxn3096q0arlw|imxn3096w598x1] 908>365
+  warn overlap: ellipsis Book Rearrangement of the un [nt.item|clmxn3096q0arlw|imxn3096y7n73w] 862>357
+almanac 390 | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:PASS js:PASS
+  warn overlap: ellipsis Packing Rearrangement of the 855>188
+  warn overlap: ellipsis Shopping Pneumonoultramicros 425>188
+  warn overlap: ellipsis Charger Rearrangement of the [nt.item|clmxn3096q0e3zd|imxn3096t29mb3] 853>250
+  warn overlap: ellipsis Sunscreen Rearrangement of t [nt.item|clmxn3096q0e3zd|imxn3096u3pgyg] 873>286
+  warn overlap: ellipsis Toiletries Rearrangement of  [nt.item|clmxn3096q0e3zd|imxn3096v4o8wq] 862>286
+  warn overlap: ellipsis Razor Rearrangement of the u [nt.item|clmxn3096q0e3zd|imxn3096x67qo6] 836>258
+almanac 390 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS js:PASS
+  warn overlap: ellipsis Packing Rearrangement of the 893>188
+  warn overlap: ellipsis Shopping Pneumonoultramicros 443>188
+  warn overlap: ellipsis Charger Rearrangement of the [nt.item|clmxn3096q0gdrb|imxn3096t21fsu] 886>250
+  warn overlap: ellipsis Sunscreen Rearrangement of t [nt.item|clmxn3096q0gdrb|imxn3096u339l4] 903>286
+  warn overlap: ellipsis Toiletries Rearrangement of  [nt.item|clmxn3096q0gdrb|imxn3096v4d58k] 892>286
+  warn overlap: ellipsis Razor Rearrangement of the u [nt.item|clmxn3096q0gdrb|imxn3096x68wr7] 868>258
+  warn overlap: ellipsis Toothbrush Rearrangement of  [nt.item|clmxn3096q0gdrb|imxn3096w5j3al] 908>258
+almanac 1440 | overlap:WARN(8) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(13) toast:PASS js:PASS
+  warn overlap: ellipsis Packing Rearrangement of the 855>188
+  warn overlap: ellipsis Shopping Pneumonoultramicros 425>188
+  warn overlap: ellipsis Charger Rearrangement of the [nt.item|clmxn3096q03915|imxn3096t24y6v] 853>353
+  warn overlap: ellipsis Sunscreen Rearrangement of t [nt.item|clmxn3096q03915|imxn3096u3w81v] 873>389
+  warn overlap: ellipsis Toiletries Rearrangement of  [nt.item|clmxn3096q03915|imxn3096v4aujv] 862>389
+  warn overlap: ellipsis Razor Rearrangement of the u [nt.item|clmxn3096q03915|imxn3096x6xzed] 836>361
+  warn overlap: ellipsis Toothbrush Rearrangement of  [nt.item|clmxn3096q03915|imxn3096w53t2e] 877>361
+  warn overlap: ellipsis Book Rearrangement of the un [nt.item|clmxn3096q03915|imxn3096y7g8dz] 831>353
+almanac 1440 +Larger | overlap:WARN(8) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(13) toast:PASS js:PASS
+  warn overlap: ellipsis Packing Rearrangement of the 893>188
+  warn overlap: ellipsis Shopping Pneumonoultramicros 443>188
+  warn overlap: ellipsis Charger Rearrangement of the [nt.item|clmxn3096q0bs79|imxn3096t25wcg] 886>353
+  warn overlap: ellipsis Sunscreen Rearrangement of t [nt.item|clmxn3096q0bs79|imxn3096u30w9b] 903>389
+  warn overlap: ellipsis Toiletries Rearrangement of  [nt.item|clmxn3096q0bs79|imxn3096v4u3pa] 892>389
+  warn overlap: ellipsis Razor Rearrangement of the u [nt.item|clmxn3096q0bs79|imxn3096x6z1pb] 868>361
+  warn overlap: ellipsis Toothbrush Rearrangement of  [nt.item|clmxn3096q0bs79|imxn3096w5oxsw] 908>361
+  warn overlap: ellipsis Book Rearrangement of the un [nt.item|clmxn3096q0bs79|imxn3096y7ok8q] 862>353
+daylight 390 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS js:PASS
+  warn overlap: ellipsis Packing Rearrangement of the 855>188
+  warn overlap: ellipsis Shopping Pneumonoultramicros 425>188
+  warn overlap: ellipsis Charger Rearrangement of the [nt.item|clmxn3096q0q6fs|imxn3096t2z9jg] 853>252
+  warn overlap: ellipsis Sunscreen Rearrangement of t [nt.item|clmxn3096q0q6fs|imxn3096u3n94s] 873>288
+  warn overlap: ellipsis Toiletries Rearrangement of  [nt.item|clmxn3096q0q6fs|imxn3096v4obhf] 862>288
+daylight 390 +Larger | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:PASS js:PASS
+  warn overlap: ellipsis Packing Rearrangement of the 893>188
+  warn overlap: ellipsis Shopping Pneumonoultramicros 443>188
+  warn overlap: ellipsis Charger Rearrangement of the [nt.item|clmxn3096q0j1vd|imxn3096t2hveh] 886>252
+  warn overlap: ellipsis Sunscreen Rearrangement of t [nt.item|clmxn3096q0j1vd|imxn3096u3w8s0] 903>288
+  warn overlap: ellipsis Toiletries Rearrangement of  [nt.item|clmxn3096q0j1vd|imxn3096v4whit] 892>288
+  warn overlap: ellipsis Razor Rearrangement of the u [nt.item|clmxn3096q0j1vd|imxn3096x6o7ho] 868>260
+daylight 1440 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS js:PASS
+  warn overlap: ellipsis Packing Rearrangement of the 855>188
+  warn overlap: ellipsis Shopping Pneumonoultramicros 425>188
+  warn overlap: ellipsis Charger Rearrangement of the [nt.item|clmxn3096q0vfy3|imxn3096t2lirz] 853>355
+  warn overlap: ellipsis Sunscreen Rearrangement of t [nt.item|clmxn3096q0vfy3|imxn3096u3io1d] 873>391
+  warn overlap: ellipsis Toiletries Rearrangement of  [nt.item|clmxn3096q0vfy3|imxn3096v4ha7w] 862>391
+  warn overlap: ellipsis Razor Rearrangement of the u [nt.item|clmxn3096q0vfy3|imxn3096x6vp2e] 836>363
+  warn overlap: ellipsis Toothbrush Rearrangement of  [nt.item|clmxn3096q0vfy3|imxn3096w53eu9] 877>363
+daylight 1440 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS js:PASS
+  warn overlap: ellipsis Packing Rearrangement of the 893>188
+  warn overlap: ellipsis Shopping Pneumonoultramicros 443>188
+  warn overlap: ellipsis Charger Rearrangement of the [nt.item|clmxn3096q040he|imxn3096t2qnhi] 886>355
+  warn overlap: ellipsis Sunscreen Rearrangement of t [nt.item|clmxn3096q040he|imxn3096u3zi7x] 903>391
+  warn overlap: ellipsis Toiletries Rearrangement of  [nt.item|clmxn3096q040he|imxn3096v4rjlp] 892>391
+  warn overlap: ellipsis Razor Rearrangement of the u [nt.item|clmxn3096q040he|imxn3096x6cla9] 868>363
+  warn overlap: ellipsis Toothbrush Rearrangement of  [nt.item|clmxn3096q040he|imxn3096w5ajro] 908>363
+RESULT: PASS (12 warnings)
+
+
