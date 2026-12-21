@@ -1,0 +1,58 @@
+$ THEME=light,dark WIDTHS=390,1440 node tools/test/buttons.js 'features/schedule/dev.html?widgets=schedule:L' 'features/schedule/dev.html?widgets=schedule:W' 'features/schedule/dev.html?widgets=schedule:T' 'features/schedule/dev.html?widgets=schedule:L&time=06:50'
+buttons.js: 1626 control-state measurements (1266 labels, 672 icons) over features/schedule/dev.html?widgets=schedule:L, features/schedule/dev.html?widgets=schedule:W, features/schedule/dev.html?widgets=schedule:T, features/schedule/dev.html?widgets=schedule:L&time=06:50 · looks precision/almanac/daylight · light/dark · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 54
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/schedule/dev.html?widgets=schedule:L 390 precision light  rest 0s 0
+features/schedule/dev.html?widgets=schedule:L 390 precision dark  rest 4s 33
+features/schedule/dev.html?widgets=schedule:L 390 almanac light  rest 4s 66
+features/schedule/dev.html?widgets=schedule:L 390 almanac dark  rest 4s 99
+features/schedule/dev.html?widgets=schedule:L 390 daylight light  rest 4s 132
+features/schedule/dev.html?widgets=schedule:L 390 daylight dark  rest 4s 165
+features/schedule/dev.html?widgets=schedule:L 1440 precision light  rest 4s 198
+features/schedule/dev.html?widgets=schedule:L 1440 precision dark  rest 4s 231
+features/schedule/dev.html?widgets=schedule:L 1440 almanac light  rest 4s 264
+features/schedule/dev.html?widgets=schedule:L 1440 almanac dark  rest 4s 297
+features/schedule/dev.html?widgets=schedule:L 1440 daylight light  rest 4s 330
+features/schedule/dev.html?widgets=schedule:L 1440 daylight dark  rest 4s 363
+features/schedule/dev.html?widgets=schedule:W 390 precision light  rest 4s 396
+features/schedule/dev.html?widgets=schedule:W 390 precision dark  rest 4s 429
+features/schedule/dev.html?widgets=schedule:W 390 almanac light  rest 4s 462
+features/schedule/dev.html?widgets=schedule:W 390 almanac dark  rest 4s 495
+features/schedule/dev.html?widgets=schedule:W 390 daylight light  rest 4s 528
+features/schedule/dev.html?widgets=schedule:W 390 daylight dark  rest 4s 561
+features/schedule/dev.html?widgets=schedule:W 1440 precision light  rest 4s 594
+features/schedule/dev.html?widgets=schedule:W 1440 precision dark  rest 4s 634
+features/schedule/dev.html?widgets=schedule:W 1440 almanac light  rest 4s 674
+features/schedule/dev.html?widgets=schedule:W 1440 almanac dark  rest 4s 714
+features/schedule/dev.html?widgets=schedule:W 1440 daylight light  rest 4s 754
+features/schedule/dev.html?widgets=schedule:W 1440 daylight dark  rest 4s 794
+features/schedule/dev.html?widgets=schedule:T 390 precision light  rest 4s 834
+features/schedule/dev.html?widgets=schedule:T 390 precision dark  rest 4s 867
+features/schedule/dev.html?widgets=schedule:T 390 almanac light  rest 4s 900
+features/schedule/dev.html?widgets=schedule:T 390 almanac dark  rest 4s 933
+features/schedule/dev.html?widgets=schedule:T 390 daylight light  rest 4s 966
+features/schedule/dev.html?widgets=schedule:T 390 daylight dark  rest 4s 999
+features/schedule/dev.html?widgets=schedule:T 1440 precision light  rest 4s 1032
+features/schedule/dev.html?widgets=schedule:T 1440 precision dark  rest 5s 1065
+features/schedule/dev.html?widgets=schedule:T 1440 almanac light  rest 5s 1098
+features/schedule/dev.html?widgets=schedule:T 1440 almanac dark  rest 5s 1131
+features/schedule/dev.html?widgets=schedule:T 1440 daylight light  rest 5s 1164
+features/schedule/dev.html?widgets=schedule:T 1440 daylight dark  rest 5s 1197
+features/schedule/dev.html?widgets=schedule:L&time=06:50 390 precision light  rest 5s 1230
+features/schedule/dev.html?widgets=schedule:L&time=06:50 390 precision dark  rest 3s 1263
+features/schedule/dev.html?widgets=schedule:L&time=06:50 390 almanac light  rest 3s 1296
+features/schedule/dev.html?widgets=schedule:L&time=06:50 390 almanac dark  rest 3s 1329
+features/schedule/dev.html?widgets=schedule:L&time=06:50 390 daylight light  rest 3s 1362
+features/schedule/dev.html?widgets=schedule:L&time=06:50 390 daylight dark  rest 4s 1395
+features/schedule/dev.html?widgets=schedule:L&time=06:50 1440 precision light  rest 4s 1428
+features/schedule/dev.html?widgets=schedule:L&time=06:50 1440 precision dark  rest 3s 1461
+features/schedule/dev.html?widgets=schedule:L&time=06:50 1440 almanac light  rest 3s 1494
+features/schedule/dev.html?widgets=schedule:L&time=06:50 1440 almanac dark  rest 3s 1527
+features/schedule/dev.html?widgets=schedule:L&time=06:50 1440 daylight light  rest 3s 1560
+features/schedule/dev.html?widgets=schedule:L&time=06:50 1440 daylight dark  rest 4s 1593
+
+

@@ -1,0 +1,17 @@
+$ node tools/release/build.js | grep -i 'schedule\|budget'
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| schedule (peek) | schedule | 0.4 | 0.0 | 4.2 | 4.7 | - |
+| budget (peek) | budget | 0.5 | 0.0 | 2.7 | 3.2 | - |
+5 of 13 apps are over the budget; 0 are over their recorded debt (the build fails for those).
+▲ [WARNING] Import "dur" will always be undefined because there is no matching export in "engines/clock/timers.js" [import-is-undefined]
+
+    engines/clock/engine.js:59:256:
+      59 │ ...ound: 'beep' }); await C.log('timer', x.name, TM.dur ? '' : ''); }
+         ╵                                                     ~~~
+
+(node:8212) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
