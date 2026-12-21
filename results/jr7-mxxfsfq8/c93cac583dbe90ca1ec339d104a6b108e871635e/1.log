@@ -1,0 +1,15 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/test/journeys.js 2>&1 | grep -E 'PASS|FAIL|passed|failed' | cut -c1-120; node tools/test/doors-open.js 2>&1 | grep -cE '^PASS'; node tools/test/doors-open.js 2>&1 | grep -E '^FAIL'
+PASS  J1  workout logged: Training saves, Diet offers training-day protein, accepting raises it, calories stay (losing) 
+PASS  J2  meal plan: Grocery gets the items minus the pantry, Budget shows the planned cost  (plan+accept via engine)
+PASS  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (li
+PASS  J4  allergen in a pantry item: the Diet plan swaps the recipe  (tag via engine)
+PASS  J5  shopping trip: Finish trip in Grocery closes the To-Do trip task and asks to log the spend
+PASS  J6  pantry runs low: Grocery lists it and To-Do gets a Restock task
+FAIL  J7  bill due: a Pay task appears in To-Do (Upcoming); ticking it asks, then Budget marks it paid; Undo reverses  (
+PASS  J8  workout done: the Gym block in Schedule is ticked automatically, in one chain with an Undo
+PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+PASS  J10  apps closed: rules run with the Today page only; master off stops them; one Undo per chain
+1 journey(s) FAILED
+22
+
+

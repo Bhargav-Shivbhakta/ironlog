@@ -1,0 +1,3 @@
+request: jr7-mxxfsfq8 by builder
+FAIL 259s #1 node tools/release/build.js >/dev/null 2>&1; node tools/test/journeys.js 2>&1 | grep -E 'PASS|FAIL|passed|failed' | cut -c1-120; node tools/test/doors-open.js 2>&1 | grep -cE '^PASS'; node tools/test/doors-open.js 2>&1 | grep -E '^FAIL'
+    FAIL  J7  bill due: a Pay task appears in To-Do (Upcoming); ticking it asks, then Budget marks it paid; Undo reverses  (
