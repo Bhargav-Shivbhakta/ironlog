@@ -1,0 +1,370 @@
+$ node --test 'engines/water/test/*.test.js' 'features/water/*.test.js'
+TAP version 13
+# Subtest: weather bonus: +250 per full 5 C above 24 (30 C = 250, 35 C = 500), +250 when 28 C and 70 % humid, capped at 1000
+ok 1 - weather bonus: +250 per full 5 C above 24 (30 C = 250, 35 C = 500), +250 when 28 C and 70 % humid, capped at 1000
+  ---
+  duration_ms: 1.592883
+  type: 'test'
+  ...
+# Subtest: weather client: request is rounded to a city, answer validated
+ok 2 - weather client: request is rounded to a city, answer validated
+  ---
+  duration_ms: 1.755143
+  type: 'test'
+  ...
+# Subtest: weather client errors: each one has a code and a plain message
+ok 3 - weather client errors: each one has a code and a plain message
+  ---
+  duration_ms: 23.010656
+  type: 'test'
+  ...
+# Subtest: one retry on a timeout or an upstream error, none on a refusal
+ok 4 - one retry on a timeout or an upstream error, none on a refusal
+  ---
+  duration_ms: 0.709653
+  type: 'test'
+  ...
+# Subtest: code mapping
+ok 5 - code mapping
+  ---
+  duration_ms: 0.395133
+  type: 'test'
+  ...
+# Subtest: import: tops the day up once, never lowers, replaces its own drink, ignores bad rows
+ok 6 - import: tops the day up once, never lowers, replaces its own drink, ignores bad rows
+  ---
+  duration_ms: 1.19304
+  type: 'test'
+  ...
+# Subtest: health client: native phone bridge first, then the server adapter; errors are plain
+ok 7 - health client: native phone bridge first, then the server adapter; errors are plain
+  ---
+  duration_ms: 1.435701
+  type: 'test'
+  ...
+# Subtest: engine: weather goal is off by default; Ask lists it, accept raises today only, Do applies it, errors change nothing, undo reverts
+ok 8 - engine: weather goal is off by default; Ask lists it, accept raises today only, Do applies it, errors change nothing, undo reverts
+  ---
+  duration_ms: 41.243198
+  type: 'test'
+  ...
+# Subtest: engine: health import is off by default, on adds one import drink, twice changes nothing, event emitted
+ok 9 - engine: health import is off by default, on adds one import drink, twice changes nothing, event emitted
+  ---
+  duration_ms: 3.025645
+  type: 'test'
+  ...
+# Subtest: defaults: follow Do, replan Do, goal Ask
+ok 10 - defaults: follow Do, replan Do, goal Ask
+  ---
+  duration_ms: 9.341248
+  type: 'test'
+  ...
+# Subtest: follow my day: start = wake, finish = sleep - 2 h; too short a day is ignored
+ok 11 - follow my day: start = wake, finish = sleep - 2 h; too short a day is ignored
+  ---
+  duration_ms: 0.49412
+  type: 'test'
+  ...
+# Subtest: follow in Do mode applies at once with one Undo; in Ask mode it waits; Off does nothing
+ok 12 - follow in Do mode applies at once with one Undo; in Ask mode it waits; Off does nothing
+  ---
+  duration_ms: 26.304236
+  type: 'test'
+  ...
+# Subtest: replan: behind pace with a missed drink re-spreads what is left; says what it did; one Undo
+ok 13 - replan: behind pace with a missed drink re-spreads what is left; says what it did; one Undo
+  ---
+  duration_ms: 18.89871
+  type: 'test'
+  ...
+# Subtest: a workout of 20 minutes or more proposes +250 ml; the bonus never passes +1000
+ok 14 - a workout of 20 minutes or more proposes +250 ml; the bonus never passes +1000
+  ---
+  duration_ms: 20.767527
+  type: 'test'
+  ...
+# Subtest: a neutral goal with no personal value; the private value wins when there is one
+ok 15 - a neutral goal with no personal value; the private value wins when there is one
+  ---
+  duration_ms: 3.726879
+  type: 'test'
+  ...
+# Subtest: add: one record a day, total, event, goal kept for the day; 250 + 500 = 750
+ok 16 - add: one record a day, total, event, goal kept for the day; 250 + 500 = 750
+  ---
+  duration_ms: 3.971926
+  type: 'test'
+  ...
+# Subtest: the goal is reached once: reached is true only on the drink that crosses it
+ok 17 - the goal is reached once: reached is true only on the drink that crosses it
+  ---
+  duration_ms: 2.417502
+  type: 'test'
+  ...
+# Subtest: undo last drink, restore it
+ok 18 - undo last drink, restore it
+  ---
+  duration_ms: 2.125222
+  type: 'test'
+  ...
+# Subtest: plan: add, drink it (the rest of the planned amount), untick, skip, snooze, remove and restore
+ok 19 - plan: add, drink it (the rest of the planned amount), untick, skip, snooze, remove and restore
+  ---
+  duration_ms: 6.000176
+  type: 'test'
+  ...
+# Subtest: matching: a button drink is counted for the nearest open planned drink and can part-fill it
+ok 20 - matching: a button drink is counted for the nearest open planned drink and can part-fill it
+  ---
+  duration_ms: 1.914369
+  type: 'test'
+  ...
+# Subtest: auto-plan at 10:00, every 2 h to 22:00, 2000 ml to go: 12:00, 14:00 ... 22:00 = 6 drinks of 350 (2000 / 6 = 333, rounded to 50)
+ok 21 - auto-plan at 10:00, every 2 h to 22:00, 2000 ml to go: 12:00, 14:00 ... 22:00 = 6 drinks of 350 (2000 / 6 = 333, rounded to 50)
+  ---
+  duration_ms: 2.032473
+  type: 'test'
+  ...
+# Subtest: auto-plan after the end of the day says there is no time left
+ok 22 - auto-plan after the end of the day says there is no time left
+  ---
+  duration_ms: 0.968551
+  type: 'test'
+  ...
+# Subtest: repeat the plan: tomorrow starts from the saved template
+ok 23 - repeat the plan: tomorrow starts from the saved template
+  ---
+  duration_ms: 2.16634
+  type: 'test'
+  ...
+# Subtest: settings are stored and read back: unit, goal clamp, button names
+ok 24 - settings are stored and read back: unit, goal clamp, button names
+  ---
+  duration_ms: 1.53872
+  type: 'test'
+  ...
+# Subtest: pace uses the clock the engine is given
+ok 25 - pace uses the clock the engine is given
+  ---
+  duration_ms: 1.324673
+  type: 'test'
+  ...
+# Subtest: streak and 30-day series from the stored days
+ok 26 - streak and 30-day series from the stored days
+  ---
+  duration_ms: 2.41205
+  type: 'test'
+  ...
+# Subtest: when you drink: busiest hours
+ok 27 - when you drink: busiest hours
+  ---
+  duration_ms: 2.77283
+  type: 'test'
+  ...
+# Subtest: partner: nothing without a share; the partner total with one; never writes
+ok 28 - partner: nothing without a share; the partner total with one; never writes
+  ---
+  duration_ms: 1.818683
+  type: 'test'
+  ...
+# Subtest: Training and the widget share one record: setDayTotal trims or adds the difference
+ok 29 - Training and the widget share one record: setDayTotal trims or adds the difference
+  ---
+  duration_ms: 1.456879
+  type: 'test'
+  ...
+# Subtest: nothing is stored without load(); a failing change keeps the old state
+ok 30 - nothing is stored without load(); a failing change keeps the old state
+  ---
+  duration_ms: 0.609948
+  type: 'test'
+  ...
+# Subtest: snapshot and revert: one Undo puts back drinks, plan and settings
+ok 31 - snapshot and revert: one Undo puts back drinks, plan and settings
+  ---
+  duration_ms: 2.721158
+  type: 'test'
+  ...
+# \# golden comparisons so far in this file: 46943
+# Subtest: totals, goal, format, units, streak: 300 states
+ok 32 - totals, goal, format, units, streak: 300 states
+  ---
+  duration_ms: 3187.454923
+  type: 'test'
+  ...
+# Subtest: streak edge: today short keeps the run from yesterday; a zero day breaks it
+ok 33 - streak edge: today short keeps the run from yesterday; a zero day breaks it
+  ---
+  duration_ms: 10.536661
+  type: 'test'
+  ...
+# Subtest: plan: template, fill, status, nearest, due: 300 states x 3 times
+ok 34 - plan: template, fill, status, nearest, due: 300 states x 3 times
+  ---
+  duration_ms: 12018.851266
+  type: 'test'
+  ...
+# Subtest: add, remove, restore, set total: same drinks, log and sync after each
+ok 35 - add, remove, restore, set total: same drinks, log and sync after each
+  ---
+  duration_ms: 3022.280027
+  type: 'test'
+  ...
+# Subtest: pace line: 2000 cases against the live pace pill
+ok 36 - pace line: 2000 cases against the live pace pill
+  ---
+  duration_ms: 58.398294
+  type: 'test'
+  ...
+# Subtest: auto-plan: same drinks, times and sizes as the live handler (300 states x 4 times)
+ok 37 - auto-plan: same drinks, times and sizes as the live handler (300 states x 4 times)
+  ---
+  duration_ms: 14278.610841
+  type: 'test'
+  ...
+# Subtest: how many comparisons ran
+ok 38 - how many comparisons ran
+  ---
+  duration_ms: 1.840036
+  type: 'test'
+  ...
+# Subtest: household: three other members, each at their own sharing level; the total counts only what is shared
+ok 39 - household: three other members, each at their own sharing level; the total counts only what is shared
+  ---
+  duration_ms: 9.130396
+  type: 'test'
+  ...
+# Subtest: evening nudge: from 20:00, counts missed planned drinks, nothing earlier or when none missed
+ok 40 - evening nudge: from 20:00, counts missed planned drinks, nothing earlier or when none missed
+  ---
+  duration_ms: 2.874021
+  type: 'test'
+  ...
+# Subtest: pantry: only the difference is taken out of any linked product; undo and lower totals put it back; failures retry
+ok 41 - pantry: only the difference is taken out of any linked product; undo and lower totals put it back; failures retry
+  ---
+  duration_ms: 4.147979
+  type: 'test'
+  ...
+# Subtest: files under 300 lines; the pace thresholds and the unit factor are only in config.js
+ok 42 - files under 300 lines; the pace thresholds and the unit factor are only in config.js
+  ---
+  duration_ms: 2.208313
+  type: 'test'
+  ...
+# Subtest: the engine imports no browser, UI or live-app file
+ok 43 - the engine imports no browser, UI or live-app file
+  ---
+  duration_ms: 0.984629
+  type: 'test'
+  ...
+# (node:4756) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/water/parity.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a missed drink ticked is logged at its planned time; "Now" logs it now; a due drink is logged now
+ok 44 - a missed drink ticked is logged at its planned time; "Now" logs it now; a due drink is logged now
+  ---
+  duration_ms: 8.734337
+  type: 'test'
+  ...
+# Subtest: skip and un-skip any planned drink; untick removes a part-filled drink; the bell is per drink
+ok 45 - skip and un-skip any planned drink; untick removes a part-filled drink; the bell is per drink
+  ---
+  duration_ms: 4.985078
+  type: 'test'
+  ...
+# Subtest: a past day: log, plan, tick, skip and Undo land on that day, not today
+ok 46 - a past day: log, plan, tick, skip and Undo land on that day, not today
+  ---
+  duration_ms: 2.019717
+  type: 'test'
+  ...
+# Subtest: typed limits: goal 1 to 20,000, snooze 1 to 120, auto-plan 1 to 12; repeat on remembers today
+ok 47 - typed limits: goal 1 to 20,000, snooze 1 to 120, auto-plan 1 to 12; repeat on remembers today
+  ---
+  duration_ms: 2.918112
+  type: 'test'
+  ...
+# Subtest: Reset puts every setting back, keeps drinks and plan, and one Undo restores it
+ok 48 - Reset puts every setting back, keeps drinks and plan, and one Undo restores it
+  ---
+  duration_ms: 2.539698
+  type: 'test'
+  ...
+# Subtest: the streak does not stop at the 120-day window: five years count, in the engine and in the peek
+ok 49 - the streak does not stop at the 120-day window: five years count, in the engine and in the peek
+  ---
+  duration_ms: 268.0727
+  type: 'test'
+  ...
+# Subtest: filling a gap far back extends the streak past the window; Undo does not wipe the older days
+ok 50 - filling a gap far back extends the streak past the window; Undo does not wipe the older days
+  ---
+  duration_ms: 49.250368
+  type: 'test'
+  ...
+# Subtest: plan rows say missed, due now, drank at, reminder on; rows carry their controls
+ok 51 - plan rows say missed, due now, drank at, reminder on; rows carry their controls
+  ---
+  duration_ms: 16.031154
+  type: 'test'
+  ...
+# Subtest: the five "Show" switches hide their parts, and the plan and chart being off leaves a way to settings
+ok 52 - the five "Show" switches hide their parts, and the plan and chart being off leaves a way to settings
+  ---
+  duration_ms: 8.249997
+  type: 'test'
+  ...
+# Subtest: When you drink: the busiest hour of the last 7 days
+ok 53 - When you drink: the busiest hour of the last 7 days
+  ---
+  duration_ms: 1.42312
+  type: 'test'
+  ...
+# Subtest: settings: names only until the info button is tapped, never "Turned off in Water settings", all five switches and Reset
+ok 54 - settings: names only until the info button is tapped, never "Turned off in Water settings", all five switches and Reset
+  ---
+  duration_ms: 1.509293
+  type: 'test'
+  ...
+# Subtest: insight cards show friendly dates, never 2026-12-07
+ok 55 - insight cards show friendly dates, never 2026-12-07
+  ---
+  duration_ms: 0.402805
+  type: 'test'
+  ...
+# Subtest: notification permission goes through the notifier port; only "granted" counts
+ok 56 - notification permission goes through the notifier port; only "granted" counts
+  ---
+  duration_ms: 0.194588
+  type: 'test'
+  ...
+# (node:4763) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/water/time-parse.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: times the plan field accepts
+ok 57 - times the plan field accepts
+  ---
+  duration_ms: 1.068562
+  type: 'test'
+  ...
+# Subtest: next free half hour
+ok 58 - next free half hour
+  ---
+  duration_ms: 0.175433
+  type: 'test'
+  ...
+1..58
+# tests 58
+# suites 0
+# pass 58
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32821.758971
+
+
