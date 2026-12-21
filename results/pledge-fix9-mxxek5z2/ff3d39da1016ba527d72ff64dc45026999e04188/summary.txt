@@ -1,0 +1,3 @@
+request: pledge-fix9-mxxek5z2 by builder
+PASS 506s #1 node tools/test/ui-check.js features/pledge/app.html --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-app.json --no-toast
+PASS 2s #2 node --test engines/pledge/test/*.test.js features/pledge/*.test.js
