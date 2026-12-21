@@ -27,7 +27,10 @@ test('every route belongs to a door, and the door landing is a route of that doo
   for (const d of Object.values(DOORS)) assert.equal(ROUTES[d.landing].door, d.id);
   assert.equal(doorPath('training'), 'training/'); assert.equal(doorPath('calendar'), null); assert.equal(doorPath('today'), null);
 });
-test('purchases: two sample apps are not owned so the locked state shows', () => { assert.equal(devOwned('diet'), true); assert.equal(devOwned('budget'), false); assert.equal(devOwned('pledge'), false); });
+test('purchases: every released app is open in dev and built pages; ?own=none brings back the locked demo (Budget, Pledge)', () => {
+  assert.equal(devOwned('diet'), true); assert.equal(devOwned('budget'), true); assert.equal(devOwned('pledge'), true);
+  const none = { location: { search: '?own=none' } }; assert.equal(devOwned('budget', none), false); assert.equal(devOwned('pledge', none), false); assert.equal(devOwned('diet', none), true);
+});
 test('the real Identity engine runs on the dev backends: me and partner are the made-up Alex and Sam', async () => {
   const bus = createBus({ strict: false }); const id = createIdentity({ ...devIdentityBackends(), bus }); await id.ready; await new Promise((r) => setTimeout(r, 5));
   assert.equal(id.me().displayName, 'Alex'); assert.equal(id.partner().displayName, 'Sam'); assert.equal(id.household().members.length, 2);

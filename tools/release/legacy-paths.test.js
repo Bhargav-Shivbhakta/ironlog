@@ -52,3 +52,35 @@ test('firestore.rules keeps exactly these ten names writable, and none of them i
   const kinds = read('data/kinds.js');
   for (const n of LEGACY_TOP) assert.ok(!new RegExp('^' + n + '\\s', 'm').test(kinds), n + ' is a kind in data/kinds.js');
 });
+
+// Review H1: a field override in firestore.indexes.json replaces the automatic single-field indexes of that field. Every old query must
+// still find its index after `firebase deploy --only firestore:indexes`.
+const { OLD_QUERIES } = require('./legacy-paths');
+const CLAUSE = /\.(where|orderBy|limit|limitToLast|startAt|startAfter|endAt|endBefore)\(/g;
+test('the old-query inventory matches the code: every where/orderBy clause in the old files is listed (and nothing else queries)', () => {
+  const per = {}; for (const q of OLD_QUERIES) per[q.file] = (per[q.file] || 0) + q.count;
+  for (const f of OLD_CODE) {
+    const n = (read(f).match(CLAUSE) || []).length;
+    assert.equal(n, per[f] || 0, f + ': ' + n + ' query clauses in the code, ' + (per[f] || 0) + ' in OLD_QUERIES');
+  }
+  for (const m of read('gym/index.html').matchAll(/\.orderBy\(\s*'([^']+)'\s*,\s*'(asc|desc)'\s*\)/g)) assert.ok(OLD_QUERIES.some((q) => q.field === m[1] && q.order === (m[2] === 'desc' ? 'DESCENDING' : 'ASCENDING')), m[0]);
+  for (const f of OLD_CODE) assert.ok(!/collectionGroup\(/.test(read(f)), f + ' runs a collection-group query');
+});
+test('firestore.indexes.json keeps the index of every old query; every field override keeps all automatic collection indexes', () => {
+  const ix = JSON.parse(read('firestore.indexes.json'));
+  for (const q of OLD_QUERIES) {
+    const ov = ix.fieldOverrides.find((o) => o.collectionGroup === q.group && o.fieldPath === q.field);
+    if (q.field === '__name__') { assert.ok(!ov, 'no override on the document id of ' + q.group); continue; }
+    if (!ov) continue;                                                               // no override: the automatic indexes stay
+    assert.ok(ov.indexes.some((i) => i.queryScope === 'COLLECTION' && i.order === q.order), `${q.group}.${q.field} ${q.order} (${q.what}) kept`);
+  }
+  for (const o of ix.fieldOverrides) for (const want of [{ order: 'ASCENDING' }, { order: 'DESCENDING' }, { arrayConfig: 'CONTAINS' }])
+    assert.ok(o.indexes.some((i) => i.queryScope === 'COLLECTION' && (want.order ? i.order === want.order : i.arrayConfig === want.arrayConfig)), `${o.collectionGroup}.${o.fieldPath} keeps ${JSON.stringify(want)}`);
+  // and no field override, TTL or composite touches another old collection group by accident
+  const oldGroups = new Set(['apps', 'data', 'profiles', 'workoutLogs', 'cardioLogs', 'dailyLogs', 'meta', ...LEGACY_TOP]);
+  for (const o of ix.fieldOverrides) assert.ok(!oldGroups.has(o.collectionGroup) || o.collectionGroup === 'trash', 'override on old group ' + o.collectionGroup);
+});
+
+test('the server\'s deletion guard (functions/config/legacy.js) knows the same ten old names (review H2)', () => {
+  assert.deepEqual([...require('../../functions/config/legacy').LEGACY_TOP].sort(), [...LEGACY_TOP].sort());
+});

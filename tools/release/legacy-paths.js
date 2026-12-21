@@ -35,4 +35,16 @@ const OLD_CODE = ['index.html', 'budget.html', 'gym/index.html', 'apps/app.js', 
   'assets/notes-core.js', 'assets/todo-core.js', 'assets/calendar-core.js', 'assets/diet-core.js', 'assets/skin-core.js', 'assets/waterpantry.js',
   'apps/todo.html', 'apps/diet.html', 'apps/schedule.html', 'apps/grocery.html', 'apps/chores.html', 'apps/skin.html', 'apps/calendar.html',
   'apps/clock.html', 'apps/budget.html', 'apps/pledge.html', 'apps/checklist.html', 'apps/clock-v2.js', 'apps/todo-v2.js', 'apps/diet-v2.js', 'gym/gym-v2.js'];
-module.exports = { LEGACY_TOP, OLD_DOCS, OLD_COLLECTIONS, OLD_CODE };
+// Every query the old code runs (where / orderBy), by collection group and field. '__name__' = FieldPath.documentId().
+// Each needs only Firestore's automatic single-field index; firestore.indexes.json must not take that index away (review H1).
+// `file` + `count` = how many clauses of that kind the file holds (the static test compares them with the code).
+const OLD_QUERIES = [
+  { group: 'trash', field: 'deletedAt', order: 'DESCENDING', file: 'gym/index.html', count: 2, what: 'Training History: Recently deleted (load + trim)' },
+  { group: 'workoutLogs', field: '__name__', range: true, file: 'assets/app.js', count: 6, what: 'Hub Training widget, insights: logs of a day / 70 days' },
+  { group: 'workoutLogs', field: '__name__', range: true, file: 'assets/phone-home.js', count: 2, what: 'phone Training widget: 70 days' },
+  { group: 'workoutLogs', field: '__name__', range: true, file: 'apps/pledge.html', count: 1, what: 'Pledge: workouts since the start' },
+  { group: 'dailyLogs', field: '__name__', range: true, file: 'apps/pledge.html', count: 1, what: 'Pledge: daily logs since the start' },
+  { group: 'cardioLogs', field: '__name__', range: true, file: 'apps/pledge.html', count: 1, what: 'Pledge: cardio since the start' },
+  { group: 'dailyLogs', field: '__name__', range: true, file: 'assets/fscache.js', count: 1, what: 'read cache: documents since a date (any old collection)' },
+];
+module.exports = { LEGACY_TOP, OLD_DOCS, OLD_COLLECTIONS, OLD_CODE, OLD_QUERIES };

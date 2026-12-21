@@ -179,6 +179,9 @@ Client names to map in `features/integration/server.js` (not edited here): `adap
 - **To-Do `sharePaused`**: a task list may carry `sharePaused: true` (the person paused sharing; `engines/todo` `setListShare`). The server must honour it: no push, digest or `notifyMember`-style notice about a paused list's tasks to anyone but its owner, and circle rules already treat a paused list as not shared. Check it wherever a list's `circleId` is used server-side.
 - **`settings/chores.helperAutoConfirm`** is now written by Chores (household record `settings/chores`, `owner: null`; default absent = off; only the boolean `true` turns it on). `helperTickSweep` already reads exactly that field.
 
+## Budget receipts (integration round 6)
+`storagePut {receiptPath: 'budget/receipts/{txnId}-{rand}', type: image/jpeg|png|webp|application/pdf, file(base64)}` -> `{path}` (same path back). The photo or PDF is checked by its first bytes, at most 4 MB, Home bundle, counted in `limits/{uid}.storage`; it is kept in the caller's own space (`users/{uid}/files/budget/receipts/..`), so the same client path is a different file for every person, and `storageGet {path}` / `storageDrop {path}` with that path reach only the caller's. Never replaced. `storage.rules` needs no change: the bucket stays closed to the app and only the callable reads and writes (Admin SDK). Client: `features/integration/ports.js` `createStoragePort` (the door passes it to `registerBudget` as `storage`).
+
 ## Decisions made while building
 
 - Logs hold ids, counts, timings, outcomes only (allow-list); free text, tokens and keys are never logged (`test/index.test.js`).

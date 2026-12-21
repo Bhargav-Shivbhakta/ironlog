@@ -16,6 +16,12 @@ Placeholders below: `<UID_OLD>` = the account that holds the old data (it keeps 
 account, `<old-name>` / `<partner-name>` = the old app's profile names in lower case. Find uids in the Firebase console → Authentication →
 Users → "User UID". Never write uids, emails or names into the repo.
 
+> **The owner's new-app account IS the shared old login (`<UID_OLD>`).** Until the old Hub is retired (section F):
+> - **Never delete `<UID_OLD>`** in the Firebase console (Authentication). The server now refuses to erase data while the old Hub's
+>   documents exist (`deletion.oldHubInUse`), but the old Hub would still lose its login.
+> - In the new app, on that account, do **not** use **Delete account**, **Sign out everywhere** (it also signs the old Hub out on
+>   both phones) or **Change password** (it changes the old Hub's shared password too). The partner's own account is not affected.
+
 ---
 
 ## A. Once, before the first release
@@ -44,26 +50,54 @@ gcloud firestore export gs://<your-private-bucket>/pre-release-$(date +%F) --pro
 gcloud firestore databases update --database='(default)' --enable-pitr --project iron-log-bfc55     # point-in-time recovery, 7 days
 ```
 
+- The bucket must be in a **US** location (the database is nam5, US multi-region): e.g. `gsutil mb -l US gs://<your-private-bucket>`.
+- Point-in-time recovery only covers the time **after** it is switched on: switch it on now, before anything else.
+
 ### A2. The partner's own account
 
 Firebase console → Authentication → Users → **Add user** (the partner's email and a password they choose). Sign-up stays off.
 Both accounts need a **verified email** for the server functions (`auth.emailUnverified` otherwise); A4 can mark them.
+While tidying accounts here: **never delete `<UID_OLD>`** (see the box above).
 
-### A3. Secrets and deploy
+### A3. Secrets and deploy, in four steps (check the old Hub after each)
 
-```
-gcloud secrets list --project iron-log-bfc55 --format='value(name)' | node tools/release/secrets-check.js
-#   for each missing name it prints:  firebase functions:secrets:set <NAME> --project iron-log-bfc55   (type `off` for a service with no key yet)
-firebase deploy --only firestore:rules,firestore:indexes,storage,functions --project iron-log-bfc55
-```
+The **old-Hub check** used after each step, on your phone: open the Hub, tick a block or a task, reload: the tick is still there; open
+**Training → History → Recently deleted**: the list opens (it needs the index kept in step 3). If a check fails: stop, undo that step
+(section D for the rules) and tell the CTO.
 
-- If the CLI asks to **delete indexes** that are not in `firestore.indexes.json`: answer **No**.
+1. **Is the rollback file really what is live?** Firebase console → Firestore → Rules: copy the published text into a file outside the
+   repo (e.g. `~/live.rules`), then:
+   ```
+   node tools/release/rules-diff.js ~/live.rules
+   ```
+   `SAME` = go on. `DIFFERENT` = do not deploy: the live text is the real rollback; save it as `tools/release/rollback/firestore.rules`
+   and tell the CTO.
+2. **Rules only**, then the old-Hub check:
+   ```
+   firebase deploy --only firestore:rules --project iron-log-bfc55
+   ```
+3. **Indexes**, then the old-Hub check (including Recently deleted). If the CLI asks to **delete** indexes that are not in
+   `firestore.indexes.json`: answer **No**. Never add `--force`.
+   ```
+   firebase deploy --only firestore:indexes --project iron-log-bfc55
+   ```
+   New indexes take a few minutes to build (console → Firestore → Indexes shows "Building"); check the old Hub once they show "Enabled".
+4. **Secrets, storage and functions**, then the old-Hub check:
+   ```
+   gcloud secrets list --project iron-log-bfc55 --format='value(name)' | node tools/release/secrets-check.js
+   #   for each missing name it prints:  firebase functions:secrets:set <NAME> --project iron-log-bfc55   (type `off` for a service with no key yet)
+   firebase deploy --only storage --project iron-log-bfc55
+   firebase deploy --only functions --project iron-log-bfc55
+   ```
+   `storage` fails if the project has no default Cloud Storage bucket: console → Storage → Get started (US location) first.
+   The functions include the account-deletion guard (above), so they are safe for the old login.
+
 - Do **not** turn on App Check *enforcement* for Firestore or Authentication in the console while the old Hub is in use (it has no
   App Check). Callable functions enforce App Check themselves: to use them from the new app, register the web app in App Check
   (reCAPTCHA Enterprise) and put the **site key** (public) in `APP_CHECK_SITE_KEY` in `app/config.js`. Until then Firestore works and
   callables (AI, food search, sharing switches, push) answer `appcheck.required`.
-- **Right after the deploy, check the old Hub** on your phone: open it, tick a block or a task, reload: the tick is still there.
-  If not: roll back the rules (section D) and tell the CTO.
+- Undo per step: rules → section D. Indexes: an index the old Hub needs was removed only if you answered Yes to a delete; recreate it
+  from console → Firestore → Indexes. Functions: `firebase functions:delete <name> --project iron-log-bfc55` for a misbehaving one.
 
 ### A4. Owner setup (once; safe to repeat)
 
@@ -72,10 +106,16 @@ node tools/release/owner-setup.js --owner <UID_OLD> --partner <UID_PARTNER> --pe
 node tools/release/owner-setup.js --owner <UID_OLD> --partner <UID_PARTNER> --person <Name-without-login> --apply   # type APPLY
 ```
 
-Add `--mark-verified` if it says an email is not verified (your own two accounts only). It creates, only where missing: each owner's
+Add `--mark-verified` if it says an email is not verified (your own two accounts only); it marks them only after you type APPLY. It creates, only where missing: each owner's
 `users/{uid}` doc, one household with both owners, the share docs, the partner **edit** switch for every app (today's two-owner
 household keeps what it has, DECISIONS 2026-12-18), the owner grant (every app; plan claims and the household plan) and the household
 people without a login (Chores). It ends with `OWNER SETUP COMPLETE`. Then both owners sign out and in again in the new app.
+
+- It runs with **your own** Google login, which has full admin rights on the project (fine for this one-time run). For less, make a
+  service account with only *Cloud Datastore User* and *Firebase Authentication Admin*, and point `GOOGLE_APPLICATION_CREDENTIALS` at
+  its key file **outside the repo**, deleting the key afterwards.
+- Writing the plan claim replaces the account's sign-in claims; other claims (e.g. `admin`) are read first and kept. It lists any it
+  finds.
 
 ---
 
@@ -92,10 +132,17 @@ people without a login (Chores). It ends with `OWNER SETUP COMPLETE`. Then both 
    ```
    node tools/release/migrate-app.js <app> --people <old-name>=<UID_OLD>,<partner-name>=<UID_PARTNER> --run --accept-gaps
    ```
-   It must end with **VERIFY PASS**. If it stops halfway (network, a refused batch), run the same command again: copied records are
-   skipped. To check again later: the same command with `--verify` instead of `--run --accept-gaps`.
+   It must end with **VERIFY PASS**. It looks again right after you type COPY, and every write is **create-only** (one transaction
+   reads each record first): a record that appeared meanwhile, e.g. typed into a released app, is kept and counted, never replaced.
+   If it stops halfway (network, a refused write), run the same command again **the same day**: copied records are skipped.
+   **Re-run or `--verify` only on the same day as the copy, before anyone uses the old or the new app.** Some old records have no id of
+   their own (cardio entries, chore history or tasks without an id are numbered by position): an edit in the old Hub moves the numbers,
+   so a later re-run could copy those again, and a later `--verify` fails once anything was edited in either app. A re-run after the
+   app is released can only **add** records, never change one.
 4. **List it:** in `app/config.js` add the door id to `RELEASED` (e.g. `var RELEASED = ['schedule'];`), bump `?v=` of `app/config.js`
    in `index.html` and `CACHE_NAME` in `/sw.js`, commit and push (or ask Claude to). Pages updates in about a minute.
+   Bumping `CACHE_NAME` makes the old Hub's worker delete every other cache on the site, the new app's too: each new app needs one
+   **online** open after every release before it works offline again. The old Hub is not affected.
 5. **Check on both phones:** the old Hub's Today page shows **"Try the new <App>"**; it opens the new app, which has **its own
    sign-in** (each owner with their own account; the old Hub keeps the shared old login, both stay signed in side by side); your data
    is there; the old app still opens and saves as before.
@@ -120,7 +167,9 @@ also feed Calendar.
 
 1. Remove its id from `RELEASED` in `app/config.js`, bump `?v=` in `index.html` and `CACHE_NAME` in `/sw.js`, push.
 2. At the next online open the door is the demo again and the "Try the new" entry is gone. `app/config.js` is always fetched fresh
-   (network first in both service workers), so no app update is needed.
+   (network first, past the HTTP cache, in both service workers), so no app update is needed. On a door opened for the very first time
+   (no worker yet) the browser may keep its copy for up to 10 minutes (GitHub Pages' cache time). Offline, a phone keeps the last copy
+   until it is next online.
 3. Nothing else: the old app and its data were never changed. The copied records stay in the new paths, unused; a later copy skips
    them. **Records typed into the new app while it was released stay in the new paths**; tell the CTO if they must be carried back.
 
@@ -138,8 +187,9 @@ until the new rules are deployed again. (Firebase console → Firestore → Rule
 | You see | Do |
 |---|---|
 | `VERIFY FAIL` | Do not list the app. The old app is untouched. Send the table (counts only) to the CTO. |
-| `write refused for …` | Usually the plan claim: run A4 again, sign out and in, run the copy again. |
-| `In the way` > 0 | The new app already had records with those ids (made by hand): they are kept, not overwritten; verify will flag the count. |
+| `write refused for …` | Usually the plan claim: run A4 again, sign out and in, run the copy again (same day). |
+| `In the way` > 0, or "appeared meanwhile" | The new app already had records with those ids: they are kept, not overwritten. Verify shows the count as **info** and can still PASS; those old records are simply not in the new app. |
+| `deletion.oldHubInUse` | Account deletion was refused because the old Hub's data lives under this login. Expected until section F. |
 | `not ready: …` | That app has no converter yet: it cannot be released. |
 | The door says "Could not start: Firebase settings …" | `assets/firebase-config.js` was not reachable; reload online. |
 | A released door shows demo people | `?backend=dev` is in the address, or the id is not in `RELEASED`. |
@@ -147,15 +197,19 @@ until the new rules are deployed again. (Firebase console → Firestore → Rule
 ## F. When all 13 are in: retire the old Hub
 
 After the CEO's OK and the 30-day window (DATA-MODEL 4.1 step 12): remove the `legacyTop` block from `firestore.rules` (the old tree then
-becomes read-only), deploy the rules, and later delete the old tree with an admin script (step 13). Not before.
+becomes read-only), deploy the rules, and later delete the old tree with an admin script (step 13). Only then set
+`config/flags.oldHubRetired = true` (console → Firestore), which lets account deletion run again for the old login. Not before.
 
 ---
 
-## How this was tested (2026-12-18)
+## How this was tested (2026-12-18, fixes after the release review 2026-12-21)
 
 - Rules: `node tools/ci/submit.js --name rel-rules --preset rules` on GitHub (Firestore emulator): the old app's real paths and shapes
   (legacy.test.js), every other rules test, and the migration under the real rules (migrate.test.js).
 - The commands above end to end on the Auth + Firestore emulators with made-up accounts (`tools/release/e2e-emulator.js`).
 - Unit tests: `test/migration/release-migrate.test.js`, `tools/release/*.test.js`, `app/config.test.js`, `app/sw.test.js`.
 - The old Hub entry in a browser at 390 and 1440 (`node tools/release/hub-link-check.js`).
+- Indexes: `tools/release/legacy-paths.test.js` lists every query the old code runs and checks `firestore.indexes.json` keeps each
+  one's index (the emulator does not enforce indexes, so this is a static check, not a live one).
+- Account deletion guard: `functions/test/deletion-oldhub.test.js` (in-memory database; not run against the real Admin SDK).
 - **Not tested:** anything against the real project (no deploy, no real data), the real reCAPTCHA / App Check, the CLI on macOS.

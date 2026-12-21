@@ -14,5 +14,6 @@ export function devIdentityBackends({ me = { displayName: 'Alex', color: 'blue' 
   } };
   return { auth, functions, store };
 }
-// Purchases (entitlements arrive in B7): every app is owned except two, so the locked "Get" state is visible as in the mockup.
-export const devOwned = (app) => !['budget', 'pledge'].includes(app);
+// Purchases (entitlements arrive in B7): in development and in the built pages every released app is open (Budget and Pledge are built now). `?own=none` locks the apps in LOCKED_DEMO so the locked "Get" state can still be looked at.
+export const LOCKED_DEMO = ['budget', 'pledge'];
+export const devOwned = (app, win = typeof window !== 'undefined' ? window : null) => !(win && /[?&]own=none/.test(win.location.search) && LOCKED_DEMO.includes(app));

@@ -94,8 +94,11 @@ async function main(argv) {
   if (!o.run) { console.log('\nDRY RUN: nothing written. Add --run to copy' + (p.gaps.length ? ' (with --accept-gaps: the items above stay in the old app only)' : '') + '.'); return 0; }
   if (p.gaps.length && !o.acceptGaps) { console.log('\nStopped: this app has gaps (above). Add --accept-gaps if that is OK for this release.'); return 1; }
   if ((await prompt('\nType COPY to copy ' + p.items.filter((i) => i.state === 'copy').length + ' records into ' + project + ': ')) !== 'COPY') { console.log('stopped, nothing written'); return 1; }
-  const w = await core.write(p, sessions, () => firebase.firestore.FieldValue.serverTimestamp(), { log: (m) => process.stdout.write('\r  written ' + m + '   ') });
-  console.log(`\nwritten: ${w.written} records in ${w.batches} batches`);
+  // look again now (the prompt may have waited): only what is still missing is copied; each write also re-checks inside its transaction
+  const p2 = await core.plan(o.app, sessions, run), changed = p2.items.filter((i) => i.state !== 'copy' && (p.items.find((x) => x.path === i.path) || {}).state === 'copy').length;
+  if (changed) console.log(`${changed} record(s) appeared since the dry run: kept as they are, not copied`);
+  const w = await core.write(p2, sessions, () => firebase.firestore.FieldValue.serverTimestamp(), { log: (m) => process.stdout.write('\r  written ' + m + '   ') });
+  console.log(`\nwritten: ${w.written} records in ${w.batches} transactions` + (w.appeared ? `; ${w.appeared} appeared meanwhile and were kept` : ''));
   const v = await core.verify(o.app, sessions, run); printVerify(v); return v.pass ? 0 : 1;
 }
 if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error('\nerror: ' + e.message); process.exit(2); });

@@ -11,9 +11,13 @@ const srv = require('../test/srv');
 const ROOT = path.join(__dirname, '..', '..');
 const SHOTS = process.env.CI_SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'hub-link-'));
 
+// --patch <file>: the held live-Hub change (index.html + sw.js) applied to COPIES in the temporary root, never to the working tree
+const PATCH = (() => { const i = process.argv.indexOf('--patch'); return i > -1 ? path.resolve(process.argv[i + 1]) : null; })();
+const PATCHED = ['index.html', 'sw.js'];
 function overlayRoot(released) {   // the repo through symlinks, with app/config.js replaced
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-root-'));
-  for (const f of fs.readdirSync(ROOT)) if (f !== 'app' && f !== 'node_modules' && f !== '.git') fs.symlinkSync(path.join(ROOT, f), path.join(dir, f));
+  for (const f of fs.readdirSync(ROOT)) if (f !== 'app' && f !== 'node_modules' && f !== '.git' && !(PATCH && PATCHED.includes(f))) fs.symlinkSync(path.join(ROOT, f), path.join(dir, f));
+  if (PATCH) { for (const f of PATCHED) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f)); require('child_process').execFileSync('patch', ['-p1', '-s', '-d', dir, '-i', PATCH]); }
   fs.mkdirSync(path.join(dir, 'app'));
   for (const f of fs.readdirSync(path.join(ROOT, 'app'))) if (f !== 'config.js') fs.symlinkSync(path.join(ROOT, 'app', f), path.join(dir, 'app', f));
   const src = fs.readFileSync(path.join(ROOT, 'app/config.js'), 'utf8').replace(/var RELEASED = \[[^\]]*\];/, 'var RELEASED = ' + JSON.stringify(released) + ';');

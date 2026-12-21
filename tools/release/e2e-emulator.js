@@ -40,8 +40,13 @@ const count = async (col) => (await db.collection(col).get()).size;
   let r = cli('owner-setup.js', ['--owner', uid.alex, '--partner', uid.sam, '--person', 'Jo', '--project', PROJECT, '--mark-verified'], '');
   ok(r.code === 0 && /DRY RUN/.test(r.out), 'owner-setup dry run');
   ok(!(await db.doc(`users/${uid.alex}`).get()).exists, 'owner-setup dry run wrote nothing');
+  await auth.setCustomUserClaims(uid.alex, { admin: true });                       // a claim set by hand earlier must survive (review L2)
+  r = cli('owner-setup.js', ['--owner', uid.alex, '--partner', uid.sam, '--person', 'Jo', '--project', PROJECT, '--mark-verified', '--apply'], 'no\n');
+  ok(r.code === 1 && !(await auth.getUser(uid.alex)).emailVerified && !(await db.doc(`users/${uid.alex}`).get()).exists, 'owner-setup: without APPLY nothing is written and no email is marked verified (review L1)');
   r = cli('owner-setup.js', ['--owner', uid.alex, '--partner', uid.sam, '--person', 'Jo', '--project', PROJECT, '--mark-verified', '--apply'], 'APPLY\n');
   ok(r.code === 0 && /OWNER SETUP COMPLETE/.test(r.out), 'owner-setup --apply' + (r.code ? '\n' + r.out : ''));
+  const ca = (await auth.getUser(uid.alex)).customClaims || {};
+  ok(ca.admin === true && ca.ent && ca.ent.h > 0 && (await auth.getUser(uid.sam)).emailVerified, 'after APPLY: emails verified, plan claim written, the other claim kept');
   const hid = (await db.doc(`users/${uid.alex}`).get()).data().householdId;
   ok(hid && (await db.doc(`users/${uid.sam}`).get()).data().householdId === hid, 'both owners in one household');
   ok((await count(`households/${hid}/people`)) === 1, 'the person without a login added once');

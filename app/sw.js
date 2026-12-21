@@ -5,7 +5,7 @@
 //             (feature files, engines and CSS are cached the first time an app opens: "lazy"). Other origins and non-GET go straight to the network.
 //   update    a new VERSION installs beside the old worker and WAITS; the page shows "Update ready" and posts {type:'SKIP_WAITING'}; activate removes old caches.
 // Bump VERSION in the same commit as any change to a cached file (cache names are versioned: hub-app-<VERSION>).
-const VERSION = 'a5';
+const VERSION = 'a6';
 const PRECACHE = null;       // tools/release/build.js writes the exact shell file list here (dist/app/sw.js); null = the dev tree: the list is found by reading the imports
 const SHELL_CACHE = 'hub-app-shell-' + VERSION, LAZY_CACHE = 'hub-app-lazy-' + VERSION, PREFIX = 'hub-app-';
 const ROOT = new URL('../', self.location.href);
@@ -46,7 +46,9 @@ async function handle(req, caches, fetchFn) {
   // the release switch (app/config.js) and the Firebase settings it reads: network first, so taking an app off the list (roll back) applies
   // at the next online open; the last copy is kept for offline use
   if (FRESH.some((p) => u.pathname.endsWith(p))) {
-    try { const res = await fetchFn(req); if (res.ok) (await caches.open(LAZY_CACHE)).put(req, res.clone()); return res; }
+    // past the browser's HTTP cache too (GitHub Pages sends max-age=600): an unlisted app is unlisted at the next online open (review L5)
+    const fresh = typeof Request === 'function' ? new Request(u.href, { cache: 'no-cache', credentials: 'same-origin' }) : req;
+    try { const res = await fetchFn(fresh); if (res.ok) (await caches.open(LAZY_CACHE)).put(req, res.clone()); return res; }
     catch { return (await caches.match(req, { ignoreSearch: true })) || Response.error(); }
   }
   const hit = await caches.match(req); if (hit) return hit;

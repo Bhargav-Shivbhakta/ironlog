@@ -109,3 +109,21 @@ test('sharePaused: a paused list tells nobody but its owner; un-pausing takes ef
   assert.equal((await R.onInboxCreated(ctx, { uid: 'x', id: 'i1', data: { status: 'new', owner: 'o', listId: 'L1', circleId: 'c1' } })).outcome, 'paused'); assert.equal(ctx._.calls.length, 0, 'no push');
   ctx._.queue.push(fcmOk); assert.equal((await R.onInboxCreated(ctx, { uid: 'x', id: 'i2', data: { status: 'new', owner: 'o' } })).outcome, 'sent', 'a note that is not about a list is unchanged');
 });
+
+// ---- Budget receipts: the path budget/receipts/<txn>-<rand> in the caller's own space ----
+const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(100, 3)]);
+const RP = (ctx, d = {}, uid = 'u1') => files.upload(ctx, req(uid, { receiptPath: 'budget/receipts/t1-ab12cd', type: 'image/png', file: b64(PNG), ...d }));
+test('storagePut receiptPath: a real image stored in the caller\'s own space, counted, got by a link, dropped; the same path is another file for another person', async () => {
+  const { ctx, st, db } = mkS(); assert.deepEqual(await RP(ctx), { path: 'budget/receipts/t1-ab12cd' }); assert.deepEqual(st.files.get('users/u1/files/budget/receipts/t1-ab12cd').buf, PNG);
+  assert.deepEqual(db.read('limits/u1').storage, { bytes: PNG.length, files: 1 }); assert.deepEqual(await RP(ctx), { path: 'budget/receipts/t1-ab12cd' }, 'a retry'); assert.deepEqual(db.read('limits/u1').storage, { bytes: PNG.length, files: 1 });
+  const g = await files.url(ctx, req('u1', { path: 'budget/receipts/t1-ab12cd' })); assert.match(g.url, /users\/u1\/files\/budget\/receipts\/t1-ab12cd\?ttl=600/);
+  assert.match((await files.url(ctx, req('u2', { path: 'budget/receipts/t1-ab12cd' }))).url, /users\/u2\/files\/budget/, 'u2 only ever reaches their own space, never u1\'s file');
+  assert.deepEqual(await files.drop(ctx, req('u1', { path: 'budget/receipts/t1-ab12cd' })), { ok: true }); assert.equal(st.files.size, 0); assert.deepEqual(db.read('limits/u1').storage, { bytes: 0, files: 0 });
+});
+test('storagePut receiptPath: refused for a wrong path, a fake image, a text file, too big, no Home bundle, the flag off; never replaces', async () => {
+  const { ctx, st } = mkS();
+  for (const [d, c] of [[{ receiptPath: 'budget/receipts/../x' }, 'input.invalid'], [{ receiptPath: 'budget/other/x' }, 'input.invalid'], [{ receiptPath: 'budget/receipts/a/b' }, 'input.invalid'], [{ type: 'text/plain' }, 'input.invalid'], [{ type: 'application/octet-stream' }, 'input.invalid'],
+    [{ file: b64(Buffer.from('not an image at all')) }, 'input.invalid'], [{ noteId: 'n1' }, 'input.invalid'], [{ file: b64(Buffer.concat([PNG, Buffer.alloc(4 * 1024 * 1024)])) }, 'input.tooLarge']]) assert.equal(await code(RP(ctx, d)), c, JSON.stringify(d).slice(0, 50));
+  assert.equal(st.files.size, 0); await RP(ctx); assert.equal(await code(RP(ctx, { file: b64(Buffer.concat([PNG, Buffer.alloc(5)])) })), 'input.invalid', 'never replaced');
+  assert.equal(await code(RP(mkS({ bundles: { b: YEAR, d: YEAR, h: 0 } }).ctx)), 'entitlement.required', 'Home bundle'); const off = mkS(); off.ctx.flags = async () => ({ adapters: {} }); assert.equal(await code(RP(off.ctx)), 'storage.off');
+});

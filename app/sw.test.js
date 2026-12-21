@@ -85,3 +85,8 @@ test('the release switch is never stale: app/config.js and the Firebase settings
   }
   down = true; const off = await sw.handle(get('app/config.js'), caches, s.f); assert.equal(off.status, 200, 'offline: the kept copy');
 });
+test('the release switch skips the HTTP cache too (cache: no-cache), so a roll back is not held for the max-age', async () => {
+  const sw = loadSw(), caches = memCaches(), seen = []; const { f } = site();
+  await sw.handle(get('app/config.js'), caches, async (r) => { seen.push(r.cache); return f(r); });
+  assert.deepEqual(seen, ['no-cache']);
+});

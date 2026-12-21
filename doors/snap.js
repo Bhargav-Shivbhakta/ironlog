@@ -22,6 +22,7 @@
             if (mode !== 'firebase') return paint();
             // Signed-in pages (review M4): `hub.owner` can outlive the session (expired, signed out on another device). Paint only while Firebase still keeps
             // a saved sign-in for that same account on this device (its own store, firebaseLocalStorageDb); no saved sign-in, or another one, paints nothing.
+            // Only THIS app's saved sign-in counts (key ends in ':' + HUB_APP_NAME from app/config.js), not the old Hub's [DEFAULT] one (same uid; review L4).
             var fo = indexedDB.open('firebaseLocalStorageDb');
             fo.onupgradeneeded = function () { fo.transaction.abort(); };
             fo.onsuccess = function () {
@@ -29,7 +30,7 @@
                 var fdb = fo.result; if (!fdb.objectStoreNames.contains('firebaseLocalStorage')) return fdb.close();
                 var all = fdb.transaction('firebaseLocalStorage', 'readonly').objectStore('firebaseLocalStorage').getAll();
                 all.onsuccess = function () {
-                  try { fdb.close(); var hit = (all.result || []).some(function (r) { return r && /^firebase:authUser:/.test(r.fbase_key || '') && r.value && r.value.uid === own; }); if (hit && own) paint(); } catch (e) {}
+                  try { fdb.close(); var app = window.HUB_APP_NAME || '[DEFAULT]', hit = (all.result || []).some(function (r) { var k = r && r.fbase_key || ''; return /^firebase:authUser:/.test(k) && k.slice(-(app.length + 1)) === ':' + app && r.value && r.value.uid === own; }); if (hit && own) paint(); } catch (e) {}
                 };
               } catch (e) {}
             };

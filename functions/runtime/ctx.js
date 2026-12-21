@@ -33,6 +33,7 @@ function build({ secrets = {}, region } = {}) {
     ts: (ms) => s.fs.Timestamp.fromMillis(ms), fieldDelete: s.fs.FieldValue.delete(),
     auth: {
       setClaims: (uid, claims) => s.auth.getAuth().setCustomUserClaims(uid, claims),
+      claims: async (uid) => ((await s.auth.getAuth().getUser(uid)).customClaims || {}),      // read before a replace (billing/entitlements.js publish)
       revokedAfter: async (uid) => { const u = await s.auth.getAuth().getUser(uid); return u.tokensValidAfterTime ? Date.parse(u.tokensValidAfterTime) : 0; },
       email: async (uid) => { try { return (await s.auth.getAuth().getUser(uid)).email || null; } catch (_) { return null; } },
       deleteUser: async (uid) => { try { await s.auth.getAuth().deleteUser(uid); } catch (e) { if (!(e && e.code === 'auth/user-not-found')) throw e; } },

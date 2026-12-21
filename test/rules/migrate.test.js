@@ -57,3 +57,11 @@ test('a record already made in the new app is kept as it is (the rules would ref
   const p = await core.plan('todo', s, cfg()); assert.equal(p.items.find((i) => i.path === 'users/A/tasks/t1').state, 'inTheWay');
   await core.write(p, s, ts); assert.equal((await as('A').doc('users/A/tasks/t1').get()).data().title, 'new app');
 });
+
+test('create-only under the real rules: a day record made in the new app after the plan is kept (the rules alone would allow the overwrite)', async () => {
+  const s = sessions(); const p = await core.plan('training', s, cfg());
+  const it = p.items.find((i) => i.kind === 'workouts' && i.key === 'owner');
+  await as('A').doc(it.path).set({ owner: 'A', date: 'typed', createdBy: 'A', updatedBy: 'A', createdAt: ts(), updatedAt: ts() });
+  const w = await core.write(p, s, ts); assert.equal(w.appeared, 1);
+  assert.equal((await as('A').doc(it.path).get()).data().date, 'typed');
+});

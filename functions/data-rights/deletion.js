@@ -8,13 +8,32 @@ const { fail } = require('../lib/errors');
 const { get } = require('../lib/store');
 const household = require('../sharing/household'); const circles = require('../sharing/circles');
 
+const { LEGACY_TOP } = require('../config/legacy');
 const WAIT_DAYS = 14; const DAY = 86400000; const FRESH_LOGIN_MS = 10 * 60 * 1000;
 // server-only collections that hold a `uid` field
 const BY_UID = ['bankItems', 'bankStates', 'healthTokens', 'healthLinks', 'healthAccounts', 'billingLinks', 'jobs', 'skinShares', 'choreHelpers'];
 const BY_DOC = ['userSecrets', 'limits', 'entitlements', 'blocks'];
 
+// Release review H2: while the old Home Hub still uses this login, its data lives in the same users/{uid} tree; erasing the account
+// would erase the old Hub. True when any old top-level collection holds a document (also a "missing" parent that only has
+// subcollections, e.g. apps/hub/data/*), unless config/flags.oldHubRetired is true. Fails closed: if it cannot tell, it says "in use".
+async function oldHubInUse(ctx, uid) {
+  const flags = (await ctx.flags().catch(() => ({}))) || {}; if (flags.oldHubRetired === true) return false;
+  try {
+    const user = ctx.db.doc(`users/${uid}`);
+    if (typeof user.listCollections === 'function') { const names = (await user.listCollections()).map((c) => c.id); if (names.some((n) => LEGACY_TOP.includes(n))) return true; }
+    for (const top of LEGACY_TOP) {
+      const col = ctx.db.collection(`users/${uid}/${top}`);
+      if (typeof col.listDocuments === 'function') { if ((await col.listDocuments()).length) return true; }
+      else if (!(await col.limit(1).get()).empty) return true;
+    }
+    return false;
+  } catch (e) { ctx.log.error('deletion.oldHubCheck', { uid, outcome: 'error' }); return true; }
+}
+
 async function requestDeletion(ctx, req) {
   const { uid, nowMs } = await requireEntitled(ctx, req, { allowFree: true, rate: 'deletion' });
+  if (await oldHubInUse(ctx, uid)) { ctx.log.warn('deletion.refused', { uid, outcome: 'oldHubInUse' }); fail('deletion.oldHubInUse'); }
   const immediate = !!(req.data && req.data.immediate);
   if (immediate) { const at = ((req.auth.token || {}).auth_time || 0) * 1000; if (!at || nowMs - at > FRESH_LOGIN_MS) fail('auth.recentLogin'); }
   const cur = await get(ctx.db, `deletions/${uid}`);
@@ -52,6 +71,10 @@ async function eraseAll(ctx, uid) {
 async function runDeletion(ctx, { uid, runAt }) {
   const cur = await get(ctx.db, `deletions/${uid}`);
   if (!cur || cur.status !== 'pending' || cur.runAt !== runAt || cur.runAt > ctx.now()) return { skipped: true };
+  if (await oldHubInUse(ctx, uid)) {            // asked before the guard existed, or the old data came back: keep everything, ask again later
+    await ctx.db.doc(`deletions/${uid}`).set({ status: 'blocked', reason: 'oldHubInUse', blockedAt: ctx.now() }, { merge: true });
+    ctx.log.warn('deletion.refused', { uid, outcome: 'oldHubInUse' }); return { blocked: true };
+  }
   await eraseAll(ctx, uid);
   await ctx.db.doc(`deletions/${uid}`).set({ status: 'done', doneAt: ctx.now(), expireAt: ctx.ts(ctx.now() + 30 * DAY) });   // tombstone: no personal data
   ctx.log.info('deletion.done', { uid, outcome: 'ok' });
@@ -60,10 +83,13 @@ async function runDeletion(ctx, { uid, runAt }) {
 // Auth trigger: the user was removed some other way (console, support). Erase the data now; no wait (the person is already gone).
 async function onUserDeleted(ctx, { uid }) {
   try { await ctx.auth.deleteUser(uid); } catch (_) { /* already gone */ }
+  // the account was removed in the console while the old Hub still holds its data under this uid: keep ALL data (an admin restores the
+  // login or erases it by hand after "Retire the old Hub"); never erase the old Hub as a side effect (release review H2)
+  if (await oldHubInUse(ctx, uid)) { await ctx.db.doc(`deletions/${uid}`).set({ status: 'blocked', reason: 'oldHubInUse', blockedAt: ctx.now() }, { merge: true }); ctx.log.error('deletion.authTriggerKept', { uid, outcome: 'oldHubInUse' }); return { blocked: true }; }
   const noop = ctx.auth; const c2 = Object.assign({}, ctx, { auth: Object.assign({}, noop, { deleteUser: async () => {} }) });
   await eraseAll(c2, uid);
   await ctx.db.doc(`deletions/${uid}`).set({ status: 'done', doneAt: ctx.now(), expireAt: ctx.ts(ctx.now() + 30 * DAY) });
   ctx.log.info('deletion.authTrigger', { uid, outcome: 'ok' });
   return { done: true };
 }
-module.exports = { requestDeletion, cancelDeletion, runDeletion, onUserDeleted, eraseAll, WAIT_DAYS };
+module.exports = { requestDeletion, cancelDeletion, runDeletion, onUserDeleted, eraseAll, oldHubInUse, WAIT_DAYS };

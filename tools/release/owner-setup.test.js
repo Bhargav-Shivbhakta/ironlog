@@ -61,3 +61,10 @@ test('the household plan follows the owner grant on every later sync (the daily 
   assert.ok(ctx._.db.read(`households/${hid}`).ent.h > 0);
   await ent.sweep(ctx, {}); assert.ok(ctx._.db.read(`households/${hid}`).ent.b > 0);
 });
+
+test('the plan claim keeps the account\'s other claims (setCustomUserClaims replaces all; review L2)', async () => {
+  const ctx = fresh(); ctx.auth.claims = async (uid) => (uid === 'uidA' ? { admin: true, ent: { b: 1 }, ev: 0 } : {});
+  await core.apply(ctx, O);
+  assert.equal(ctx._.claims.uidA.admin, true); assert.ok(ctx._.claims.uidA.ent.h > 1, 'billing claim is new, not the old one');
+  assert.equal(ctx._.claims.uidB.admin, undefined);
+});

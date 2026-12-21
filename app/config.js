@@ -37,6 +37,7 @@
     if (out.projectId !== PROJECT || !out.apiKey || !out.appId || !out.authDomain) throw new Error('Firebase settings are not for ' + PROJECT);
     return out;
   }
+  w.HUB_APP_NAME = APP_NAME;                                            // doors/snap.js: paint a kept screen only while THIS app's sign-in is saved
   var me = d.currentScript && d.currentScript.src;
   var url = new URL('../assets/firebase-config.js', me || w.location.href).href;
   w.HUB_CONFIG_READY = w.fetch(url, { cache: 'no-cache', credentials: 'same-origin' })

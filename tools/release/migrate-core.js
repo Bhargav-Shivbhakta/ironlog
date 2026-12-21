@@ -14,7 +14,7 @@ const { APPS, NOT_READY, NEVER } = require('./apps');
 
 const STAMPS = ['createdBy', 'createdAt', 'updatedBy', 'updatedAt'];
 const MAX_KEYS = 60, MAX_BYTES = 900 * 1024;                     // rules smallDoc(); Firestore's 1 MiB document limit, with room
-const BATCH = { personal: 200, household: 8 };                   // household writes use rule lookups (members, plan): keep batches small
+const BATCH = { personal: 100, household: 8 };                   // records per transaction; household writes use rule lookups (members, plan): keep them small
 
 // plain JSON values: Firestore timestamps -> ISO strings, undefined dropped, so what is written and what is compared are the same
 function plain(v) {
@@ -99,21 +99,35 @@ function table(p) {
 }
 
 // ---- write ----
+// Create-only (release review M2): each chunk is ONE transaction that reads every target first and writes only those still missing, so a
+// record made meanwhile (in a released app, by another device, between the plan and the COPY prompt) is never replaced, day kinds
+// included (the rules would let a set over a day record through as a "late create"). A record that appeared is kept and counted.
 async function write(p, sessions, ts, { log = () => {} } = {}) {
-  const todo = p.items.filter((it) => it.state === 'copy'), done = { written: 0, batches: 0 };
+  const todo = p.items.filter((it) => it.state === 'copy'), done = { written: 0, batches: 0, appeared: 0, already: 0 };
   const unknown = p.items.filter((it) => it.state === 'unknown'); if (unknown.length) throw new Error('sign in every person whose records are copied (' + [...new Set(unknown.map((i) => i.key))].join(', ') + ')');
   const groups = {}; for (const it of todo) (groups[it.writer + '|' + it.scope] = groups[it.writer + '|' + it.scope] || []).push(it);
   for (const g of Object.keys(groups)) {
     const [writer, scope] = g.split('|'), s = sessions[writer]; if (!s) throw new Error('not signed in: ' + (writer === p.ctx.pivot ? 'owner' : 'partner'));
     const list = groups[g], size = BATCH[scope];
     for (let i = 0; i < list.length; i += size) {
-      const b = s.db.batch(), part = list.slice(i, i + size);
-      for (const it of part) b.set(s.db.doc(it.path), Object.assign({}, it.data, { createdBy: writer, updatedBy: writer, createdAt: ts(), updatedAt: ts() }));
-      try { await b.commit(); } catch (e) {
+      const part = list.slice(i, i + size); let r;
+      try {
+        r = await s.db.runTransaction(async (tx) => {
+          const out = { written: 0, appeared: 0, already: 0 }, refs = part.map((it) => s.db.doc(it.path)), snaps = [];
+          for (const ref of refs) snaps.push(await tx.get(ref));                       // all reads before any write (transaction rule)
+          part.forEach((it, k) => {
+            const cur = snaps[k];
+            if (cur.exists) { if ((cur.data() || {}).migratedFrom === it.data.migratedFrom) out.already++; else out.appeared++; return; }
+            tx.set(refs[k], Object.assign({}, it.data, { createdBy: writer, updatedBy: writer, createdAt: ts(), updatedAt: ts() }));
+            out.written++;
+          });
+          return out;
+        });
+      } catch (e) {
         const k = [...new Set(part.map((x) => x.kind + ' (' + x.key + ')'))].join(', ');
         throw Object.assign(new Error('write refused for ' + k + ': ' + (e.code || e.message) + '. ' + done.written + ' records were written before this; run again to continue (copied records are skipped).'), { done });
       }
-      done.written += part.length; done.batches++; log(done.written + ' / ' + todo.length);
+      done.written += r.written; done.appeared += r.appeared; done.already += r.already; done.batches++; log(done.written + ' / ' + todo.length);
     }
   }
   return done;

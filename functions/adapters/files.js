@@ -5,6 +5,7 @@
 //   storagePut   {noteId | taskId, name, type, size?, file(base64), scope?:'me'|'household'} -> {path, name, type, size}        (client name adapters.storage.upload)
 //   storageGet   {path} -> {url, expiresAt}   a signed link that lasts 10 minutes                                               (adapters.storage.get)
 //   storageDrop  {path} -> {ok:true}   usage drops by the stored object's size; a path with nothing behind it changes nothing   (adapters.storage.remove)
+//   storagePut   {receiptPath:'budget/receipts/{file}', type: image|pdf, file(base64)} -> {path}   Budget's receipt on a transaction: stored in the caller's own space, <= 4 MB, Home bundle; storageGet/storageDrop take the same path
 //   storagePut   {skinPath:'skinPhotos/{uid}/{file}', type:'application/octet-stream', file(base64)} -> {path}   sealed Skin / Training photo: owner only, Body bundle, <= 3 MB, opaque bytes (never inspected)
 //                get and drop accept that path for its owner too (same 10 minute link; drop needs no bundle)
 //   choreProofPut {choreId, entryId, image(base64), mime} -> {path}    choreProofDrop {path} -> {ok:true}                       (Chores, flag adapters.storage)
@@ -20,6 +21,8 @@ const AREAS = { note: 'h', task: 'd', chore: 'h' };      // area -> the bundle t
 const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'text/plain']; const IMAGES = TYPES.slice(0, 3);
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const SKIN_PATH = /^skinPhotos\/([A-Za-z0-9]{1,128})\/([A-Za-z0-9_-][A-Za-z0-9_.-]{0,79})$/;   // the same shape storage.rules matches: skinPhotos/{uid}/{file}
+const RECEIPT_PATH = /^budget\/receipts\/([A-Za-z0-9_-]{1,100})$/;   // Budget's receipt on a transaction: the client's own path, kept in the caller's own space (users/{uid}/files/budget/receipts/..); nobody else can name it
+const RECEIPT_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 const SEALED = 'application/octet-stream';
 const SAFE_NAME = (n) => String(n || 'file').replace(/[\u0000-\u001f\u007f<>:"/\\|?*]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'file';
 
@@ -27,7 +30,8 @@ async function household(ctx, uid) { const u = await store.get(ctx.db, `users/${
 // Who may touch a path: the owner of users/{uid}/..., a member of households/{hid}/... Returns {owner, size, hid?} or null (never says why).
 async function authorise(ctx, uid, path, { area } = {}) {
   const p = String(path || ''); if (p.length > 300 || /\.\.|\/\/|[\u0000-\u001f]/.test(p)) return null;
-  let m = SKIN_PATH.exec(p);   // a sealed photo: only its owner (the uid in the path is the caller)
+  let m = RECEIPT_PATH.exec(p); if (m) return !area ? { owner: uid, size: 0, area: 'budget', real: `users/${uid}/files/${p}` } : null;   // a receipt: the caller's own
+  m = SKIN_PATH.exec(p);   // a sealed photo: only its owner (the uid in the path is the caller)
   if (m) return m[1] === uid && !area ? { owner: uid, size: 0, area: 'skin' } : null;
   m = /^users\/([A-Za-z0-9]+)\/files\/(note|task|chore)\/([\w-]+)\/[\w-]+-(\d+)\.[a-z0-9]{3,4}$/.exec(p);
   if (m) return m[1] === uid && (!area || m[2] === area) ? { owner: uid, size: Number(m[4]), area: m[2] } : null;
@@ -64,7 +68,20 @@ async function sealedPut(ctx, req) {
   try { await ctx.storage.put(d.skinPath, buf, SEALED); } catch (e) { await addUsage(ctx, uid, -buf.length, -1).catch(() => {}); throw e; }
   ctx.log.info('stored', { fn: 'storagePut', uid, kind: 'skin', size: buf.length, outcome: 'ok' }); return { path: d.skinPath };
 }
+// Budget receipts: `storagePut {receiptPath:'budget/receipts/<txn>-<rand>', type, file(base64)}`. A real image or PDF (checked by its first bytes), at most 4 MB, Home bundle (Budget's), counted in limits/{uid}.storage.
+// Stored under the caller's own space, so the same client path means a different file for each person; a path that exists is never replaced (a retry with the same size answers the same {path}).
+async function receiptPut(ctx, req) {
+  const d = req.data || {}; const m = typeof d.receiptPath === 'string' ? RECEIPT_PATH.exec(d.receiptPath) : null; if (!m || d.noteId !== undefined || d.taskId !== undefined || d.scope !== undefined || d.skinPath !== undefined) fail('input.invalid');
+  const { uid } = await requireEntitled(ctx, req, { bundle: 'h', rate: 'files', maxBytes: Math.ceil(ctx.plans.FILES.attachMaxBytes * 1.4) + 4096 }); await base.requireOn(ctx, 'storage', 'storage', []);
+  const type = bytes.norm(d.type); if (!RECEIPT_TYPES.includes(type)) fail('input.invalid'); const buf = bytes.decode(d.file, ctx.plans.FILES.attachMaxBytes);
+  if (!bytes.looksLike(type, buf)) fail('input.invalid'); if (d.size !== undefined && d.size !== buf.length) fail('input.invalid');
+  const real = `users/${uid}/files/${d.receiptPath}`, there = await ctx.storage.get(real); if (there) { if (there.length === buf.length) return { path: d.receiptPath }; fail('input.invalid'); }
+  if (!(await addUsage(ctx, uid, buf.length, 1))) fail('quota.exceeded');
+  try { await ctx.storage.put(real, buf, type); } catch (e) { await addUsage(ctx, uid, -buf.length, -1).catch(() => {}); throw e; }
+  ctx.log.info('stored', { fn: 'storagePut', uid, kind: 'receipt', size: buf.length, outcome: 'ok' }); return { path: d.receiptPath };
+}
 async function upload(ctx, req) {
+  if (req.data && req.data.receiptPath !== undefined) return receiptPut(ctx, req);
   if (req.data && req.data.skinPath !== undefined) return sealedPut(ctx, req);
   const d = req.data || {}; const area = d.noteId ? 'note' : d.taskId ? 'task' : null; const ref = d.noteId || d.taskId;
   if (!area || typeof ref !== 'string' || !ID.test(ref) || (d.noteId && d.taskId)) fail('input.invalid'); if (d.scope !== undefined && !['me', 'household'].includes(d.scope)) fail('input.invalid');
@@ -75,12 +92,12 @@ async function upload(ctx, req) {
 }
 async function url(ctx, req) {
   const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'files' }); const a = await authorise(ctx, uid, (req.data || {}).path); if (!a) fail('not.found'); await base.requireOn(ctx, 'storage', 'storage', []);
-  const link = await ctx.storage.signedUrl(req.data.path, ctx.plans.FILES.urlTtlSec); return { url: link, expiresAt: ctx.now() + ctx.plans.FILES.urlTtlSec * 1000 };
+  const link = await ctx.storage.signedUrl(a.real || req.data.path, ctx.plans.FILES.urlTtlSec); return { url: link, expiresAt: ctx.now() + ctx.plans.FILES.urlTtlSec * 1000 };
 }
 async function drop(ctx, req, { area } = {}) {   // removing never needs a bundle: a lapsed account can always delete its own files
   const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'files' }); const a = await authorise(ctx, uid, (req.data || {}).path, { area }); if (!a) fail('not.found');
   // The size subtracted is the stored object's own (its metadata), never the number in the path; a path with no object behind it changes nothing (review M3).
-  const size = await ctx.storage.removeSized(req.data.path); if (size == null) return { ok: true };
+  const size = await ctx.storage.removeSized(a.real || req.data.path); if (size == null) return { ok: true };
   await addUsage(ctx, a.owner, -size, -1); ctx.log.info('removed', { fn: 'storageDrop', uid, kind: a.area, outcome: 'ok' }); return { ok: true };
 }
 async function proofPut(ctx, req) {
@@ -89,4 +106,4 @@ async function proofPut(ctx, req) {
   const type = bytes.norm(d.mime); if (!IMAGES.includes(type)) fail('input.invalid'); const buf = bytes.decode(d.image, ctx.plans.FILES.proofMaxBytes); if (!bytes.looksLike(type, buf)) fail('input.invalid');
   const path = await put(ctx, uid, { area: 'chore', ref: d.choreId, scope: 'household', type, buf }); return { path };
 }
-module.exports = { sealedPut, upload, url, drop, proofPut, proofDrop: (ctx, req) => drop(ctx, req, { area: 'chore' }), authorise, SAFE_NAME, TYPES };
+module.exports = { receiptPut, sealedPut, upload, url, drop, proofPut, proofDrop: (ctx, req) => drop(ctx, req, { area: 'chore' }), authorise, SAFE_NAME, TYPES };

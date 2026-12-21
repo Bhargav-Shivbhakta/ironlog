@@ -39,21 +39,23 @@ async function main(argv) {
   let ctx, auth;
   try { ctx = require(path.join(FUNCTIONS, 'runtime/ctx')).build({ secrets: {}, region: 'us-central1' }); auth = need('firebase-admin/auth').getAuth(); }
   catch (e) { throw new Error('admin SDK not ready (' + e.message + '). Run `cd functions && npm ci`, then `gcloud auth application-default login`.'); }
-  const who = { owner: o.owner, partner: o.partner }, verified = {}, names = {};
+  const who = { owner: o.owner, partner: o.partner }, verified = {}, names = {}, claimsOf = {};
   for (const k of Object.keys(who)) {
     let u; try { u = await auth.getUser(who[k]); } catch (e) { throw new Error(k + ': no such account in Firebase Authentication (' + (e.code || e.message) + ')'); }
-    verified[k] = u.emailVerified === true; names[k] = (u.displayName || '').split(' ')[0];
+    verified[k] = u.emailVerified === true; names[k] = (u.displayName || '').split(' ')[0]; claimsOf[k] = u.customClaims || {};
     console.log(`${k}: account found, email verified: ${verified[k] ? 'yes' : 'NO'}`);
   }
-  if (o.markVerified) {
-    for (const k of Object.keys(who)) if (!verified[k]) { if (o.apply) { await auth.updateUser(who[k], { emailVerified: true }); verified[k] = true; console.log(`${k}: email marked verified`); } else console.log(`${k}: would mark email verified`); }
-  } else if (!verified.owner || !verified.partner) console.log('An unverified email blocks the server functions (auth.emailUnverified). Verify it, or add --mark-verified (your own accounts only).');
+  const toMark = o.markVerified ? Object.keys(who).filter((k) => !verified[k]) : [];
+  for (const k of toMark) console.log(`${k}: email will be marked verified (after you type APPLY)`);
+  if (!o.markVerified && (!verified.owner || !verified.partner)) console.log('An unverified email blocks the server functions (auth.emailUnverified). Verify it, or add --mark-verified (your own accounts only).');
+  for (const k of Object.keys(who)) { const extra = Object.keys(claimsOf[k]).filter((c) => c !== 'ent' && c !== 'ev'); if (extra.length) console.log(`${k}: has other sign-in claims (${extra.join(', ')}): they are kept when the plan claim is written`); }
   const opts = { owner: o.owner, partner: o.partner, untilMs: o.untilMs, people: o.people, partnerEdit: o.partnerEdit, verified, names };
   const p = await core.plan(ctx, opts);
   console.log(`\nhousehold: ${p.household} (${p.members} member(s)); people without a login to add: ${p.peopleMissing}`);
   console.log('steps:' + (p.steps.length ? '' : ' none') + '\n' + p.steps.map((s) => `  - ${s.do}${s.app ? ' ' + s.app : ''} (${s.who})`).join('\n'));
   if (!o.apply) { console.log('\nDRY RUN: nothing written. Add --apply to do these steps.'); return 0; }
   if ((await ask('\nType APPLY to write these records to ' + project + ': ')) !== 'APPLY') { console.log('stopped, nothing written'); return 1; }
+  for (const k of toMark) { await auth.updateUser(who[k], { emailVerified: true }); verified[k] = true; console.log(`${k}: email marked verified`); }      // only after APPLY (review L1)
   const r = await core.apply(ctx, opts);
   console.log('\ndone:\n' + r.done.map((d) => '  - ' + d).join('\n'));
   console.log(r.ok ? '\nOWNER SETUP COMPLETE' : '\nNOT COMPLETE, still missing: ' + r.left.map((s) => s.do).join(', '));

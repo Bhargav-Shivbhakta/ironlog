@@ -23,5 +23,6 @@
 | `hub-link-check.js` | browser check of the old Hub's "Try the new …" entry, 390 and 1440 |
 | `e2e-emulator.js` | the runbook end to end on the Auth + Firestore emulators |
 | `rollback/` | the rule that was live before, for an emergency rules rollback |
+| `rules-diff.js` | compares the live rules text (copied from the console) with `rollback/` before the first rules deploy |
 
 `npm ci --prefix tools/release` installs the web SDK for `migrate-app.js`. Tests: `node --test tools/release/*.test.js test/migration/*.test.js`.

@@ -37,3 +37,11 @@ test('the app registry never writes the old tree, share settings, membership or 
   for (const [n, a] of Object.entries(APPS)) { assert.ok(a.door && a.writes && a.read && a.convert && a.checks, n); assert.ok(!a.writes.test('users/u/shares/x') && !a.writes.test('users/u/apps/x'), n); }
   for (const n of Object.keys(NOT_READY)) assert.ok(!APPS[n], n);
 });
+
+test('rules-diff: the live rule as the console shows it (other spacing, comments, quotes) equals the rollback file; any change is caught', () => {
+  const rd = require('./rules-diff');
+  const live = "rules_version = \"2\";\n\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    // owner only\n    match /users/{userId}/{document=**} {\n      allow read, write: if request.auth != null && request.auth.uid == userId;\n    }\n  }\n}\n";
+  assert.equal(rd.diff(live).same, true);
+  assert.equal(rd.diff(live.replace('read, write', 'read')).same, false);
+  assert.equal(rd.diff(live.replace('}\n  }\n}', '}\n    match /x/{y} { allow read: if true; }\n  }\n}')).same, false);
+});

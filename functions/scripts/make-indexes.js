@@ -23,8 +23,12 @@ async function build() {
   const skip = new Set(RULES.map((r) => r.group)); const all = [...new Set([...catalog.lists.BODY, ...catalog.lists.DAY, ...catalog.lists.HOME, ...catalog.lists.FREE])].filter((k) => !skip.has(k)).sort();
   for (const k of all) indexes.push(idx(k, [['deleted', 'ASCENDING'], ['updatedAt', 'ASCENDING']], 'COLLECTION_GROUP'));
   indexes.push(idx('circles', [['state', 'ASCENDING'], ['closeAt', 'ASCENDING']], 'COLLECTION'));
-  const fieldOverrides = RULES.map((r) => ({ collectionGroup: r.group, fieldPath: r.field, indexes: [{ order: 'ASCENDING', queryScope: 'COLLECTION' }, { order: 'ASCENDING', queryScope: 'COLLECTION_GROUP' }] }));
-  for (const g of TTL) fieldOverrides.push({ collectionGroup: g, fieldPath: 'expireAt', ttl: true, indexes: [{ order: 'ASCENDING', queryScope: 'COLLECTION' }] });
+  // A field override REPLACES Firestore's automatic single-field indexes for that field, so every override keeps all three collection-scope
+  // ones (ascending, descending, array-contains) and only ADDS what the server needs. Without this the old Training "Recently deleted" list
+  // (trash orderBy deletedAt desc, gym/index.html) would lose its index (release review H1; tools/release/legacy-paths.test.js checks it).
+  const AUTO = [{ order: 'ASCENDING', queryScope: 'COLLECTION' }, { order: 'DESCENDING', queryScope: 'COLLECTION' }, { arrayConfig: 'CONTAINS', queryScope: 'COLLECTION' }];
+  const fieldOverrides = RULES.map((r) => ({ collectionGroup: r.group, fieldPath: r.field, indexes: [...AUTO, { order: 'ASCENDING', queryScope: 'COLLECTION_GROUP' }] }));
+  for (const g of TTL) fieldOverrides.push({ collectionGroup: g, fieldPath: 'expireAt', ttl: true, indexes: AUTO.slice() });
   return { indexes, fieldOverrides };
 }
 module.exports = { build };

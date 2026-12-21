@@ -38,7 +38,9 @@ async function publish(ctx, uid, ent) {
     sources: [...new Set([...Object.values(ent.subs || {}).map((s) => s.provider), ...Object.keys(ent.grants || {})])],
     graceUntil: Math.max(0, ...Object.values(ent.subs || {}).filter((s) => s.status === 'past_due').map((s) => s.graceUntil || 0)) || null,
   }); // read-only copy for the UI; never a gate
-  await ctx.auth.setClaims(uid, { ent: claimFor(eff, nowMs, ctx.plans.CLAIM_MAX_AHEAD_SEC), ev: ent.v });
+  // setCustomUserClaims REPLACES every claim: keep the ones billing does not own (e.g. `admin`, set by hand) when the wiring can read them (review L2)
+  let keep = {}; if (typeof ctx.auth.claims === 'function') { try { keep = { ...((await ctx.auth.claims(uid)) || {}) }; } catch (_) { keep = {}; } } delete keep.ent; delete keep.ev;
+  await ctx.auth.setClaims(uid, { ...keep, ent: claimFor(eff, nowMs, ctx.plans.CLAIM_MAX_AHEAD_SEC), ev: ent.v });
 }
 function planName(eff, nowMs) {
   const now = Math.floor(nowMs / 1000); const on = ['b', 'd', 'h'].filter((b) => eff[b] > now);
