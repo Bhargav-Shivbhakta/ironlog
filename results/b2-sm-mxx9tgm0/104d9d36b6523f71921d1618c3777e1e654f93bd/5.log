@@ -1,0 +1,42 @@
+$ node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1' --widths 390,820,1440 --larger --no-toast
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>246
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>246
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>276
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>276
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>349
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>349
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>242
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>242
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>272
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>272
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>345
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>345
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) js:PASS
+  warn overlap: clipped Budget widget, large 358>358
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>244
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>244
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) js:PASS
+  warn overlap: clipped Budget widget, large 388>388
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>274
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>274
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>347
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>347
+RESULT: PASS (18 warnings)
+
+

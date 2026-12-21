@@ -1,0 +1,7 @@
+request: b2-sm-mxx9tgm0 by builder
+PASS 40s #1 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:S' --widths 390,820,1440 --larger
+PASS 41s #2 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:M' --widths 390,820,1440 --larger
+PASS 39s #3 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:S&long=1' --widths 390,820,1440 --larger --no-toast
+PASS 39s #4 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:M&long=1' --widths 390,820,1440 --larger --no-toast
+PASS 40s #5 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1' --widths 390,820,1440 --larger --no-toast
+PASS 28s #6 node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&sheet=month' --widths 390,1440 --larger --no-toast

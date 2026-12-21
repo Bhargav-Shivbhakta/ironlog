@@ -1,0 +1,59 @@
+$ node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:M&long=1' --widths 390,820,1440 --larger --no-toast
+precision 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>226
+  warn overlap: ellipsis $829,382 of $123,456 137>94
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>220
+  warn overlap: ellipsis $829,382 of $123,456 155>100
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>247
+  warn overlap: ellipsis $829,382 of $123,456 137>103
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>241
+  warn overlap: ellipsis $829,382 of $123,456 155>109
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>299
+  warn overlap: ellipsis $829,382 of $123,456 137>124
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>291
+  warn overlap: ellipsis $829,382 of $123,456 155>132
+almanac 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>223
+  warn overlap: ellipsis $829,382 of $123,456 137>93
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>217
+  warn overlap: ellipsis $829,382 of $123,456 155>99
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>245
+  warn overlap: ellipsis $829,382 of $123,456 137>102
+almanac 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>238
+  warn overlap: ellipsis $829,382 of $123,456 155>108
+almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>296
+  warn overlap: ellipsis $829,382 of $123,456 137>123
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>289
+  warn overlap: ellipsis $829,382 of $123,456 155>131
+daylight 390 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) js:PASS
+  warn overlap: clipped Budget widget, medium 358>358
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>225
+  warn overlap: ellipsis $829,382 of $123,456 137>93
+daylight 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>219
+  warn overlap: ellipsis $829,382 of $123,456 155>99
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>246
+  warn overlap: ellipsis $829,382 of $123,456 137>102
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>239
+  warn overlap: ellipsis $829,382 of $123,456 155>109
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>298
+  warn overlap: ellipsis $829,382 of $123,456 137>124
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) js:PASS
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>290
+  warn overlap: ellipsis $829,382 of $123,456 155>131
+RESULT: PASS (18 warnings)
+
+
