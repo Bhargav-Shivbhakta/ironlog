@@ -1,0 +1,5 @@
+request: pledge-fix8-mxxcda4k by builder
+PASS 255s #1 node tools/test/pledge-form-tap.js
+PASS 507s #2 node tools/test/ui-check.js features/pledge/app.html --widths 390,820,1440 --larger --jobs tools/test/jobs/pledge-app.json --no-toast
+PASS 276s #3 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L' --widths 390,1440 --jobs tools/test/jobs/pledge-setup.json --no-toast
+PASS 2s #4 node --test engines/pledge/test/*.test.js features/pledge/*.test.js
