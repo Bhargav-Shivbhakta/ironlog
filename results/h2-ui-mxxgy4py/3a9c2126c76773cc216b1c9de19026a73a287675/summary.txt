@@ -1,0 +1,5 @@
+request: h2-ui-mxxgy4py by builder
+PASS 38s #1 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L' --widths 390,820,1440 --larger --no-toast
+PASS 39s #2 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&mode=long' --widths 390,820,1440 --larger --no-toast
+PASS 38s #3 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&mode=empty' --widths 390,820,1440 --larger --no-toast
+PASS 38s #4 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=cook:L,cook:W&mode=long' --widths 390,820,1440 --larger --no-toast
