@@ -59,8 +59,8 @@ export function createModel({ engine, members = null }) {
   // by percent: each person's percent (two people: only yours is typed, the other covers the rest); the money is split in whole minor units, so the parts always add up
   function percentShares(d, v) {
     const ids = engine.members(), pct = {}, num = (x) => parseFloat(String(x == null ? '' : x).replace(/[^0-9.]/g, '')) || 0; ids.forEach((u) => { pct[u] = num(d.pct && d.pct[u]); });
-    if (ids.length === 2) { if (String((d.pct || {})[me] || '') === '' || pct[me] > 100) return { error: 'Your share must be between 0% and 100%' }; pct[ids.find((u) => u !== me)] = Math.round((100 - pct[me]) * 100) / 100; }
-    const total = Math.round(ids.reduce((s, u) => s + pct[u], 0) * 100) / 100; if (Math.abs(total - 100) > 0.005) return { error: `The percentages add up to ${total}%; they should add up to 100%` };
+    if (ids.length === 2) { if (String((d.pct || {})[me] || '') === '' || pct[me] > 100) return { error: 'Your share must be between 0% and 100%', field: 'pct' }; pct[ids.find((u) => u !== me)] = Math.round((100 - pct[me]) * 100) / 100; }
+    const total = Math.round(ids.reduce((s, u) => s + pct[u], 0) * 100) / 100; if (Math.abs(total - 100) > 0.005) return { error: `The percentages add up to ${total}%; they should add up to 100%`, field: 'pct' };
     const cur = engine.currency, parts = splitMinor(toMinor(v, cur), ids.map((u) => pct[u])), shares = {}; ids.forEach((u, i) => { shares[u] = fromMinor(parts[i], cur); });
     return { shares, pct };
   }
@@ -83,7 +83,7 @@ export function createModel({ engine, members = null }) {
     },
     async saveDraft(d) {
       const v = parseAmt(d.amt); if (!v) return { error: 'Enter an amount' };
-      const shared = !d.inc && d.shared, scope = shared ? 'shared' : 'personal', sp = shared ? sharesOf(d, v) : {}; if (sp.error) return { error: sp.error };
+      const shared = !d.inc && d.shared, scope = shared ? 'shared' : 'personal', sp = shared ? sharesOf(d, v) : {}; if (sp.error) return { error: sp.error, field: sp.field };
       const f = { amount: v, scope, type: d.inc ? 'income' : 'expense', categoryId: d.inc ? 'inc-other' : await catId(scope, d.cat), who: shared ? d.payer : null, note: d.n || (d.inc ? 'Income' : d.cat), split: 'half', date: dateOf(d), repeat: d.id ? 'none' : (REPEATS[d.rep] || 'none'), repeatEnd: d.id ? '' : (d.until || '') };
       if (sp.pct) f.splitPct = sp.pct;
       if (sp.shares) { f.shares = sp.shares; if (engine.members().length === 2) { f.split = 'exact'; f.owed = Math.round((v - sp.shares[d.payer]) * 100) / 100; delete f.shares; } }
@@ -95,6 +95,12 @@ export function createModel({ engine, members = null }) {
     async bill(scope, id, unpay) { const r = unpay ? await engine.unpayBill(scope, id) : await engine.payBill(scope, id); return r.ok === false ? res(r) : res(r, unpay ? r.msg : `${r.name} paid · ${fm(r.amount)}`); },
     async settle() { const r = await engine.settleUp(); return r.ok ? res(r, `Settled up · ${fm(m.state.v.owe.members.reduce((s, x) => s + Math.abs(x.amount), 0))}`) : { msg: 'Nothing to settle', noUndo: true }; },
     async settle1(id) { const r = await engine.settleUp([id]); return r.ok ? res(r, 'Settled') : { msg: 'Nothing to settle', noUndo: true }; },
+  };
+  // the kept split of a category ("use this split from now on") becomes the default for a new shared entry in it, unless the person already chose a split
+  m.applyUsual = (d, set) => {
+    if (!d || d.id || d.inc || !d.shared || d.splitPicked) return; const u = ((set || {}).splitUsual || {})[d.cat];
+    if (!u) { if (d.autoUsual) { d.split = 'half'; d.pct = {}; d.autoUsual = false; } return; }
+    d.autoUsual = true; d.split = 'percent'; d.pct = Object.fromEntries(Object.entries(u).map(([x, y]) => [x, String(y)]));
   };
   m.catId = catId; m.load = load; m.lead = lead;
   return m;

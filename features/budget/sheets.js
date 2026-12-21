@@ -6,11 +6,16 @@ import { RULES, SHOW_RULES, MODE_LABEL, modeFor } from '../../engines/budget/aut
 
 const fx = (m) => (v, o) => money(v, o, m.sym);
 // by percent: two people type only their own part, the other covers the rest; more people each get a field and a running total
-function pctFields(m, d, ppl, others, two) {
+// the running total under the percent fields (also redrawn on every keystroke by widget.js)
+export function pctTotalText(m, d) {
+  const ppl = m.people(), two = ppl.length === 2, typed = (u) => parseFloat(String((d.pct || {})[u] || '').replace(/[^0-9.]/g, '')) || 0;
+  if (two) { const mine = (d.pct || {})[m.me]; return `${m.others()[0].name} covers the rest${mine !== undefined && mine !== '' ? ': ' + Math.max(0, Math.round((100 - typed(m.me)) * 100) / 100) + '%' : ''}.`; }
+  const total = Math.round(ppl.reduce((s, p) => s + typed(p.uid), 0) * 100) / 100; return `${total}% of 100%. The parts must add up to 100%.`;
+}
+function pctFields(m, d, ppl, others, two, D) {
   const f = (p, lab) => `<div class="field"><label class="field-label" for="tx-pct-${esc(p.uid)}">${esc(lab)}</label><div class="input-wrap"><input class="input" id="tx-pct-${esc(p.uid)}" inputmode="decimal" autocomplete="off" placeholder="0" data-bind="pct.${esc(p.uid)}" value="${esc((d.pct || {})[p.uid] || '')}"><span class="affix">%</span></div></div>`;
-  const typed = (u) => parseFloat(String((d.pct || {})[u] || '').replace(/[^0-9.]/g, '')) || 0, total = Math.round(ppl.reduce((s, p) => s + typed(p.uid), 0) * 100) / 100;
-  const body = two ? f(ppl.find((p) => p.me), 'Your share') + `<p class="field-help" style="color:var(--color-ink-2)">${esc(others[0].name)} covers the rest${(d.pct || {})[m.me] !== undefined && (d.pct || {})[m.me] !== '' ? ': ' + Math.max(0, Math.round((100 - typed(m.me)) * 100) / 100) + '%' : ''}.</p>`
-    : ppl.map((p) => f(p, p.me ? 'Your share' : p.name + "'s share")).join('') + `<p class="field-help" style="color:var(--color-ink-2)">${total}% of 100%. The parts must add up to 100%.</p>`;
+  const body = (two ? f(ppl.find((p) => p.me), 'Your share') : ppl.map((p) => f(p, p.me ? 'Your share' : p.name + "'s share")).join('')) + `<p class="field-help" style="color:var(--color-ink-2)" data-pct-total role="status">${esc(pctTotalText(m, d))}</p>`
+    + (D.err && D.errField === 'pct' ? `<p class="ferr" role="alert" data-pct-err>${ic('info', 'icon--s')}${esc(D.err)}</p>` : '');
   return body + `<div class="frow"><button type="button" class="chip" aria-pressed="${!!d.usual}" data-act="b.d|usual|${d.usual ? 0 : 1}">Use this split for ${esc(d.cat || 'this category')} from now on</button></div>`;
 }
 // a receipt on a saved transaction: only when the file store is there and the switch in Connections is on
@@ -25,23 +30,25 @@ export function tx(m, D) {
   const amt = d.amt ? (String(d.amt).charAt(0) === m.sym ? d.amt : m.sym + d.amt) : '';
   const b = (edit ? '' : seg('Kind', [['0', 'Spending'], ['1', 'Income']], inc ? '1' : '0', 'd|inc', 'seg--block')) +
     `<label class="amt-wrap"><span class="lbl">${inc ? 'Amount received' : 'Amount spent'}</span><span class="amt-big"><input class="input" id="tx-amt" inputmode="decimal" autocomplete="off" aria-label="Amount" placeholder="${esc(m.sym)}0" data-bind="amt" value="${esc(amt)}"${edit ? '' : ' autofocus'}></span></label>` +
-    (D.err ? `<p class="ferr" role="alert">${ic('info', 'icon--s')}${esc(D.err)}</p>` : '') +
+    (D.err && D.errField !== 'pct' ? `<p class="ferr" role="alert">${ic('info', 'icon--s')}${esc(D.err)}</p>` : '') +
     `<div class="field"><label class="field-label" for="tx-n">${inc ? 'From' : 'What for'} <span class="ink-3">(optional)</span></label><input class="input" id="tx-n" autocomplete="off" placeholder="${inc ? 'Salary' : 'Lunch'}" data-bind="n" value="${esc(d.n)}"></div>` +
     (inc ? '' : `<div class="frow"><span class="lab">Category</span>${chips('Category', v.catNames.map((c) => [c]), d.cat, 'd|cat')}</div>` +
       `<div class="frow"><span class="lab">Whose</span>${seg('Whose', [['0', 'Mine'], ['1', 'Shared with ' + (two ? esc(others[0].name) : 'the group')]], d.shared ? '1' : '0', 'd|shared', 'seg--block')}</div>` +
       (d.shared ? `<div class="frow"><span class="lab">Paid by</span>${ppl.length > 3 ? chips('Paid by', ppl.map((p) => [p.uid, p.name]), d.payer, 'd|payer') : seg('Paid by', ppl.map((p) => [p.uid, esc(p.name)]), d.payer, 'd|payer', 'seg--block')}</div><div class="frow"><span class="lab">Split</span>${seg('Split', [['half', two ? '50 / 50' : 'Equal'], ['exact', 'Exact amounts'], ['percent', 'By percent']], d.split, 'd|split', 'seg--block')}` +
         (d.split === 'exact' ? (two ? `<div class="field"><label class="field-label" for="tx-share-${esc(m.me)}">Your share</label><div class="input-wrap"><input class="input" id="tx-share-${esc(m.me)}" inputmode="decimal" autocomplete="off" placeholder="0" data-bind="share.${esc(m.me)}" value="${esc(d.shares[m.me] || '')}"><span class="affix">${esc(m.sym)}</span></div><p class="field-help" style="color:var(--color-ink-2)">${esc(others[0].name)} covers the rest.</p></div>`
-          : ppl.map((p) => `<div class="field"><label class="field-label" for="tx-share-${esc(p.uid)}">${esc(p.me ? 'Your share' : p.name + "'s share")}</label><div class="input-wrap"><input class="input" id="tx-share-${esc(p.uid)}" inputmode="decimal" autocomplete="off" placeholder="0" data-bind="share.${esc(p.uid)}" value="${esc(d.shares[p.uid] || '')}"><span class="affix">${esc(m.sym)}</span></div></div>`).join('') + '<p class="field-help" style="color:var(--color-ink-2)">The shares must add up to the amount.</p>') : '') + (d.split === 'percent' ? pctFields(m, d, ppl, others, two) : '') + '</div>' : '')) +
+          : ppl.map((p) => `<div class="field"><label class="field-label" for="tx-share-${esc(p.uid)}">${esc(p.me ? 'Your share' : p.name + "'s share")}</label><div class="input-wrap"><input class="input" id="tx-share-${esc(p.uid)}" inputmode="decimal" autocomplete="off" placeholder="0" data-bind="share.${esc(p.uid)}" value="${esc(d.shares[p.uid] || '')}"><span class="affix">${esc(m.sym)}</span></div></div>`).join('') + '<p class="field-help" style="color:var(--color-ink-2)">The shares must add up to the amount.</p>') : '') + (d.split === 'percent' ? pctFields(m, d, ppl, others, two, D) : '') + '</div>' : '')) +
     `<div class="frow"><span class="lab">Date</span>${seg('Date', [['Today'], ['Yesterday'], ['Other', 'Pick a date']], /^(Today|Yesterday)$/.test(d.date) ? d.date : 'Other', 'd|date', 'seg--block')}${d.date !== 'Today' && d.date !== 'Yesterday' ? `<input class="input" type="date" aria-label="Date" data-bind="dateOther" value="${esc(d.dateOther || m.today())}">` : ''}</div>` +
     (edit ? '' : `<div class="frow"><span class="lab">Repeat</span>${chips('Repeat', [['Never'], ['Weekly'], ['Every 2 weeks'], ['Monthly'], ['Every year']], d.rep, 'd|rep')}${d.rep !== 'Never' ? `<div class="field"><label class="field-label" for="tx-until">Until <span class="ink-3">(optional)</span></label><input class="input" id="tx-until" type="date" data-bind="until" value="${esc(d.until || '')}"></div>` : ''}</div>`) +
     (edit ? receiptRow(m, D, d) : '') +
     (edit ? `<div class="wrow2">${btn('again|' + d.scope + '|' + esc(d.id), 'Add again today', 'btn--secondary', 'repeat')}<button type="button" class="btn btn--s btn--danger" data-act="b.del|${d.scope}|${esc(d.id)}">${ic('trash-2', 'icon--s')}Delete</button></div>` : '');
   return { t: edit ? 'Edit ' + esc(d.n || d.cat || 'transaction') : inc ? 'Add income' : 'Add spending', sub: edit ? '' : 'Saved to this month', b, f: `<button type="button" class="btn btn--primary" data-act="b.save">${ic('check', 'icon--s')}${edit ? 'Save changes' : 'Save'}</button>` };
 }
+// the category rows are the budgeted categories; what is left of "Spent" (your part of shared spending, categories without a budget) is said here, so the rows plus this line add up
+const other = (m, f) => { const rest = Math.round((f.spent - f.cats.reduce((s, c) => s + c.spent, 0)) * 100) / 100; return rest > 0.004 ? `<p class="wsub">Other: ${fx(m)(rest, { round: 1 })}. Your part of shared spending and categories without a budget.</p>` : ''; };
 export function month(m) {
   const v = m.state.v, f = v.month, $ = fx(m), p = f.pace, lab = new Date(m.today() + 'T00:00:00Z').toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
   return { t: lab, sub: `Day ${f.day} of ${f.days} · ${f.daysLeft} days to go`, b: (f.hasLimit ? `<div class="meter"><div class="meter-top"><b>${$(f.spent, { round: 1 })} of ${$(f.limit)}</b><span>${p.text} · ${$(p.amount, { round: 1 })} ${p.under ? 'under' : 'over'}</span></div>${bar(f.spent / f.limit, f.spent > f.limit)}</div>` : `<p class="t-subhead">${$(f.spent, { round: 1 })} spent so far. Set a category budget to see your pace.</p>`) +
-    `<p class="wsub">Income ${$(f.income, { round: 1 })} · Spent ${$(f.spent, { round: 1 })} · Saved ${$(f.income - f.spent, { round: 1 })}</p>` + (v.useSnap ? `<p class="wsub">Left to spend after bills and repeats: ${$(v.left, { round: 1 })}</p>` : '') + `<div class="frow"><span class="lab">Categories</span>${f.closest.length ? f.closest.map((c) => catMeter(m, c, true)).join('') : '<p class="wsub">No category budgets yet.</p>'}</div><div class="frow"><span class="lab">Projected balance</span><div class="meter">${projLine(m, v)}</div></div>` +
+    `<p class="wsub">Income ${$(f.income, { round: 1 })} · Spent ${$(f.spent, { round: 1 })} · Saved ${$(f.income - f.spent, { round: 1 })}</p>` + (v.useSnap ? `<p class="wsub">Left to spend after bills and repeats: ${$(v.left, { round: 1 })}</p>` : '') + `<div class="frow"><span class="lab">Categories</span>${f.closest.length ? f.closest.map((c) => catMeter(m, c, true)).join('') : '<p class="wsub">No category budgets yet.</p>'}</div>${other(m, f)}<div class="frow"><span class="lab">Projected balance</span><div class="meter">${projLine(m, v)}</div></div>` +
     `<div class="wrow2">${btn('menu', 'More', 'btn--secondary', 'ellipsis')}</div>` };
 }
 export function needs(m) {
@@ -67,7 +74,7 @@ export function review(m, D) {
 export function importSheet(m, D) {
   const i = D.imp || { text: '', rows: null };
   return { t: 'Import a file', sub: 'CSV, OFX or QIF', b: `<div class="field"><label class="field-label" for="imp-file">Choose the file</label><input class="input" id="imp-file" type="file" accept=".csv,.ofx,.qfx,.qif,text/csv" data-bind="impfile"></div><div class="field"><label class="field-label" for="imp-text">Or paste it here</label><textarea class="input" id="imp-text" rows="5" data-bind="imptext" placeholder="Date,Description,Amount (or paste OFX or QIF)">${esc(i.text)}</textarea></div>` +
-    (i.err ? `<p class="ferr" role="alert">${ic('info', 'icon--s')}${esc(i.err)}</p>` : '') + (i.note ? `<p class="wsub">${esc(i.note)}</p>` : '') + (i.rows ? `<p class="t-subhead"><b>${i.rows.fresh.length}</b> new, ${i.rows.dup.length} already here${i.rows.skipped ? `, ${i.rows.skipped} skipped` : ''}. They wait in Review.</p>` : ''),
+    (i.err ? `<p class="ferr" role="alert">${ic('info', 'icon--s')}${esc(i.err)}</p>` : '') + (i.note ? `<p class="wsub">${esc(i.note)}</p>` : '') + (i.rows ? `<p class="t-subhead"><b>${i.rows.fresh.length}</b> new, ${i.rows.dup.length} already here${i.rows.skipped ? `, ${i.rows.skipped} skipped` : ''}.${i.rows.fresh.length ? ' They wait in ' + 'New from bank or file' + '.' : ''}</p>` : ''),
     f: `<button type="button" class="btn btn--secondary" data-act="b.impcheck">Check the file</button> <button type="button" class="btn btn--primary" data-act="b.impgo"${i.rows && i.rows.fresh.length ? '' : ' disabled'}>${ic('check', 'icon--s')}Import</button>` };
 }
 export function autos(m, D) {

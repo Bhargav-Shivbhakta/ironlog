@@ -593,5 +593,106 @@
     "toast": true
    }
   ]
+ },
+ {
+  "name": "Percent split: live total and error beside the fields",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.d|shared|1\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.d|split|percent\"]"
+   },
+   {
+    "fill": [
+     "#tx-amt",
+     "100"
+    ]
+   },
+   {
+    "fill": [
+     "#tx-pct-alex",
+     "50"
+    ]
+   },
+   {
+    "fill": [
+     "#tx-pct-sam",
+     "30"
+    ]
+   },
+   {
+    "expect": "80% of 100%"
+   },
+   {
+    "click": ".sheet [data-act=\"b.save\"]"
+   },
+   {
+    "expect": "add up to 80%"
+   }
+  ]
+ },
+ {
+  "name": "Percent split saved as the usual for the category",
+  "taps": 7,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.d|shared|1\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.d|split|percent\"]"
+   },
+   {
+    "fill": [
+     "#tx-amt",
+     "100"
+    ]
+   },
+   {
+    "fill": [
+     "#tx-pct-alex",
+     "50"
+    ]
+   },
+   {
+    "fill": [
+     "#tx-pct-sam",
+     "30"
+    ]
+   },
+   {
+    "fill": [
+     "#tx-pct-priya",
+     "20"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.d|usual|1\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.save\"]"
+   },
+   {
+    "expect": "split kept for"
+   },
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"b.d|shared|1\"]"
+   },
+   {
+    "expect": "100% of 100%"
+   }
+  ]
  }
 ]

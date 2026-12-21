@@ -66,7 +66,7 @@ export function appActs({ m, eng, D, app, services, show, redraw, reload, done, 
     unsettle: async (id) => { const r = await eng.unsettleTxn([id]); return done({ msg: r.msg, undo: r.undo }); },
     // receipt
     rcptagain: () => { A.rcpt = null; return redraw(true); },
-    rcptok: async () => { const R = A.rcpt; if (!R || !R.txn) return; const t = { ...R.txn }, id = t.id; delete t.id; await eng.mk('personal', 'transactions', t, id); A.rcpt = null; await show('menu'); return done({ msg: 'Receipt added · waiting in Review', undo: async () => { await eng.del('personal', 'transactions', id); } }); },
+    rcptok: async () => { const R = A.rcpt; if (!R || !R.txn) return; const t = { ...R.txn }, id = t.id; delete t.id; await eng.mk('personal', 'transactions', t, id); A.rcpt = null; await show('menu'); return done({ msg: 'Receipt added · waiting in New from bank or file', undo: async () => { await eng.del('personal', 'transactions', id); } }); },
     // bank
     bregion: (v) => { A.bank.region = v; return redraw(true); },
     bconn: async () => { const r = A.bank.region || ((A.bank.cfg && A.bank.cfg.regions[0]) || 'US'), p = providerFor(r); A.bank.msg = ''; if (!p) { A.bank.msg = 'That bank or country is not supported yet. Import a file from the bank instead.'; return redraw(true); } A.bank.consent = { provider: p, region: r }; return redraw(true); },
@@ -74,13 +74,13 @@ export function appActs({ m, eng, D, app, services, show, redraw, reload, done, 
     bgo: async () => { const c = A.bank.consent; A.bank.msg = ''; const r = await services.bank.connect({ region: c.region, provider: c.provider }); A.bank.consent = null;
       if (!r.ok) { A.bank.msg = bad(r.error); return redraw(true); } A.bank.pick = { connectionId: r.connectionId, accounts: r.accounts, institution: r.institution, sel: r.accounts.map((a) => a.id) }; return redraw(true); },
     bsel: (id) => { const p = A.bank.pick; p.sel = p.sel.includes(id) ? p.sel.filter((x) => x !== id) : p.sel.concat(id); return redraw(true); },
-    bsave: async () => { const p = A.bank.pick, r = await services.bank.pickAccounts(p.connectionId, p.sel, {}); if (!r.ok) { A.bank.msg = bad(r.error); return redraw(true); } A.bank.pick = null; A.bank.msg = 'Connected. Syncing will add new transactions to Review.'; await bankCfg(); return redraw(true); },
+    bsave: async () => { const p = A.bank.pick, r = await services.bank.pickAccounts(p.connectionId, p.sel, {}); if (!r.ok) { A.bank.msg = bad(r.error); return redraw(true); } A.bank.pick = null; A.bank.msg = 'Connected. Syncing will add new transactions to New from bank or file.'; await bankCfg(); return redraw(true); },
     bsync: async (id) => { const conn = (A.bank.cfg.connections || []).find((c) => c.id === id), all = scoped(D.book, 'transactions'); const r = await services.bank.sync(conn, { existing: all, accountMap: {} });
       if (!r.ok) { A.bank.msg = bad(r.error); return redraw(true); }
       const added = [], undo = []; for (const rec of r.add) { const nid = eng.ids(); await eng.mk('personal', 'transactions', { ...rec, createdAt: eng.now() }, nid); added.push(nid); }
       for (const u of r.update) { const sc = (all.find((t) => t.id === u.id) || {})._scope || 'personal'; await eng.store.update(eng.ref(sc, 'transactions', u.id), u.patch); }
       for (const id2 of r.remove) { const sc = (all.find((t) => t.id === id2) || {})._scope || 'personal'; undo.push(await eng.del(sc, 'transactions', id2)); }
-      A.bank.msg = `${added.length} new waiting in Review.`; await bankCfg(); await reload(); await redraw(true); return done({ msg: `${added.length} new from your bank · waiting in Review`, undo: async () => { for (const i of added) await eng.del('personal', 'transactions', i); for (const u of undo) await u(); } }); },
+      A.bank.msg = `${added.length} new waiting in New from bank or file.`; await bankCfg(); await reload(); await redraw(true); return done({ msg: `${added.length} new from your bank · waiting in New from bank or file`, undo: async () => { for (const i of added) await eng.del('personal', 'transactions', i); for (const u of undo) await u(); } }); },
     breauth: async (id) => { const conn = A.bank.cfg.connections.find((c) => c.id === id), r = await services.bank.reauth(conn); A.bank.msg = r.ok ? 'Signed in again.' : bad(r.error); await bankCfg(); return redraw(true); },
     bdis: async (id) => { const conn = A.bank.cfg.connections.find((c) => c.id === id), r = await services.bank.disconnect(conn, { deleteData: false }); A.bank.msg = r.ok ? 'Disconnected. Your transactions stay.' : bad(r.error); await bankCfg(); return redraw(true); },
     // recap and ask

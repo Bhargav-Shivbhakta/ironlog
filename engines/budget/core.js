@@ -24,6 +24,9 @@ const REGION_CUR = { US: 'USD', GB: 'GBP', CA: 'CAD', AU: 'AUD', NZ: 'NZD', IN: 
 // a suggestion from a language tag ("en-GB" -> GBP); null when the region says nothing. It is shown, never saved for you.
 export const guessCurrency = (tag) => REGION_CUR[String(tag || '').split(/[-_]/)[1] ? String(tag).split(/[-_]/)[1].toUpperCase() : ''] || null;
 const localeOf = (code) => (CURRENCIES.find((c) => c[0] === code) || [])[2] || 'en-US';
+// how the quick-add field is named for a screen reader ("Amount in euros")
+const CUR_WORDS = { USD: 'dollars', EUR: 'euros', GBP: 'pounds', CAD: 'Canadian dollars', AUD: 'Australian dollars', NZD: 'New Zealand dollars', INR: 'rupees', JPY: 'yen', CHF: 'Swiss francs', SEK: 'Swedish kronor', NOK: 'Norwegian kroner', DKK: 'Danish kroner', MXN: 'Mexican pesos', BRL: 'reais', ZAR: 'rand', SGD: 'Singapore dollars', AED: 'dirhams' };
+export const currencyWords = (code = CUR.code) => CUR_WORDS[code] || code;
 let CUR = { code: 'USD', locale: 'en-US' };
 export const currencyCode = () => CUR.code;
 export function setCurrency(code) { const c = String(code || 'USD').toUpperCase(); if (!/^[A-Z]{3}$/.test(c)) return CUR; try { new Intl.NumberFormat('en-US', { style: 'currency', currency: c }); } catch { return CUR; } CUR = { code: c, locale: localeOf(c) }; return CUR; }

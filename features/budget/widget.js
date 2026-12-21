@@ -8,6 +8,7 @@ import { SHEETS as BASE } from './sheets.js';
 import { fit } from './fit.js';
 import { parseAmt } from './model.js';
 import { niceDate } from './html.js';
+import { pctTotalText } from './sheets.js';
 
 const DETENT = { history: 'large', reviews: 'large', networth: 'large', whatif: 'large', settleup: 'large', advisor: 'large', assistant: 'large', sec: 'large', form: 'large', menu: 'medium', tx: 'large', month: 'large', needs: 'medium', review: 'large', import: 'large', autos: 'large', services: 'medium' };
 // deps: {model, registry, look?, ownerHousehold?, services?}  services = createServices(...) or null (the Connections sheet then shows every service as off)
@@ -40,10 +41,11 @@ export function installBudget({ model: m, registry, look = () => document.docume
   };
   const done = async (r) => { await refresh(); if (r && r.msg) say(r.msg, r.noUndo ? null : r.undo, r.error ? 'error' : 'ok'); if (r && r.focus) { const e = document.querySelector(r.focus); if (e) e.focus(); } };
 
+  const applyUsual = (d) => m.applyUsual(d, D.set);
   // ---------- sheets ----------
   async function prep(n) {
     await ensure();
-    if (n === 'tx' && !D.tx) D.tx = m.newDraft();
+    if (n === 'tx' && !D.tx) { D.tx = m.newDraft(); applyUsual(D.tx); }
     if (n === 'tx' && D.tx.id && !D.toggles.length) loadToggles().then(() => redrawSheet(true)).catch(() => {});
     if (n === 'review') await loadReview();
     if (n === 'sec' || n === 'form' || n === 'menu' || EXTRA.includes(n)) { await loadData(); if (!D.toggles.length) await loadToggles(); }
@@ -105,7 +107,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
     const i = D.imp; if (!i || !i.rows) return; const ids = [];
     for (const c of i.rows.fresh) { const id = eng.ids(); await eng.mk('personal', 'transactions', { amount: c.amount, type: c.type, categoryId: '', who: null, note: c.note, date: c.date, createdAt: eng.now(), status: 'review', importKey: c.key }, id); ids.push(id); }
     const n = ids.length; D.imp = null; closeSheet();
-    return { msg: `${n} imported · waiting in Review`, undo: async () => { for (const id of ids) await eng.del('personal', 'transactions', id); } };
+    return { msg: `${n} imported · waiting in New from bank or file`, undo: async () => { for (const id of ids) await eng.del('personal', 'transactions', id); } };
   }
   async function exportCsv() {
     const b = await eng.book(), rows = [...b.personal.transactions.map((t) => ({ ...t, _scope: 'personal' })), ...b.shared.transactions.map((t) => ({ ...t, _scope: 'shared' }))];
@@ -121,11 +123,12 @@ export function installBudget({ model: m, registry, look = () => document.docume
     quick: () => m.act.quick().then(done), new: () => { D.tx = m.newDraft(); return show('tx'); }, more: () => { D.tx = m.newDraft(); return show('tx'); },
     edit: async (a) => { const [sc, id] = a.split('|'); await ensure(); const row = m.state.v.rows.find((r) => r.id === id && r.scope === sc); if (!row) return; D.tx = m.draftFor(row); return show('tx'); },
     month: () => show('month'), needs: () => show('needs'), menu: () => show('menu'), review: () => show('review'), import: () => { D.imp = { text: '' }; return show('import'); }, autos: () => show('autos'), services: () => show('services'),
-    d: (a) => { const i = a.indexOf('|'), k = a.slice(0, i), v = a.slice(i + 1); D.tx[k] = k === 'inc' || k === 'shared' || k === 'usual' ? v === '1' : v; if (k === 'inc' && D.tx.inc) D.tx.shared = false;
+    d: (a) => { const i = a.indexOf('|'), k = a.slice(0, i), v = a.slice(i + 1); D.tx[k] = k === 'inc' || k === 'shared' || k === 'usual' ? v === '1' : v; if (k === 'inc' && D.tx.inc) D.tx.shared = false; if (k === 'split') D.tx.splitPicked = true; if (k === 'shared' || k === 'cat') applyUsual(D.tx);
       if ((k === 'split' && v === 'percent') || (k === 'cat' && D.tx.split === 'percent')) { const u = ((D.set || {}).splitUsual || {})[D.tx.cat]; if (u) D.tx.pct = Object.fromEntries(Object.entries(u).map(([x, y]) => [x, String(y)])); else if (k === 'split' && !Object.values(D.tx.pct || {}).some(Boolean)) D.tx.pct = {}; }
       return redraw(); },
     save: async () => {
-      const keep = D.tx, r = await m.act.saveDraft(D.tx); if (r.error) { D.err = r.error; return redrawSheet(); }
+      const keep = D.tx, r = await m.act.saveDraft(D.tx); if (r.error) { D.err = r.error; D.errField = r.field || ''; await redrawSheet(true); const e = handle && handle.el.querySelector('[data-pct-err]'); if (e) e.scrollIntoView({ block: 'nearest' }); return; }
+      D.errField = '';
       // "use this split for the category from now on": the split is kept in the settings record, with the same Undo as the save
       if (keep.usual && keep.split === 'percent' && keep.shared) { const s = await eng.settings(), prev = s.splitUsual || {}, pct = {}; Object.entries(keep.pct || {}).forEach(([u, x]) => { pct[u] = parseFloat(x) || 0; }); if (eng.members().length === 2) { const o = eng.members().find((u) => u !== m.me); pct[o] = Math.round((100 - (pct[m.me] || 0)) * 100) / 100; }
         await eng.settings({ splitUsual: { ...prev, [keep.cat]: pct } }); const undo = r.undo; r.undo = async () => { await undo(); await eng.settings({ splitUsual: prev }); }; r.msg += ' · split kept for ' + keep.cat; }
@@ -154,7 +157,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
     const t = e.target, b = t.dataset && t.dataset.bind; if (!b) return;
     { const h = (extra && extra.bind(b, t)) || (appActsMap && appActsMap.bind(b, t)); if (h) { if (h === 'change' && e.type === 'change') redrawSheet(true); return; } }
     if (b.startsWith('share.')) { D.tx.shares[b.slice(6)] = t.value; D.err = ''; }
-    else if (b.startsWith('pct.')) { (D.tx.pct = D.tx.pct || {})[b.slice(4)] = t.value; D.err = ''; }
+    else if (b.startsWith('pct.')) { (D.tx.pct = D.tx.pct || {})[b.slice(4)] = t.value; D.err = ''; D.errField = ''; const el = handle && handle.el.querySelector('[data-pct-total]'); if (el) el.textContent = pctTotalText(m, D.tx); const er = handle && handle.el.querySelector('[data-pct-err]'); if (er) er.remove(); }
     else if (b === 'amt' || b === 'n' || b === 'dateOther' || b === 'until') { D.tx[b] = t.value.replace(/^[^0-9.]*/, (x) => (b === 'amt' ? '' : x)); D.err = ''; const er = handle && handle.el.querySelector('.ferr'); if (er) er.remove(); }
     else if (b === 'rattach' && t.files && t.files[0] && D.tx && D.tx.id) { const d = D.tx, file = t.files[0]; services.attach.attach(d.id, file).then(async (r) => {
       if (!r.ok) { D.err = r.error.message + (r.error.fallback ? ' ' + r.error.fallback : ''); return redrawSheet(true); }

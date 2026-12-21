@@ -137,3 +137,48 @@ test('(5) words: friendly dates, singular form titles, unique screen titles, hub
   const names = Object.values(all).map((c) => c.t); assert.equal(new Set(names).size, names.length, 'sheet titles are unique: ' + names.join(' | ')); assert.ok(!names.includes('Review') || names.filter((x) => x === 'Review').length === 1);
   assert.match(all.settleup.b, /tap "I paid" or "They paid"/); for (const [k, c] of Object.entries(all)) seen(k, c.b);
 });
+
+// ---------- polish round 2026-12-21 (second verifier) ----------
+import { pctTotalText, tx as txSheet } from './sheets.js';
+import { categoryChart } from '../../engines/budget/month.js';
+import { currencyWords } from '../../engines/budget/core.js';
+
+test('(P1) a kept split becomes the default for the next shared entry in that category; a chosen split is not overridden', async () => {
+  const { model } = await mk(), set = { splitUsual: { 'Eating out': { alex: 50, sam: 30, priya: 20 } } };
+  const d = { ...model.newDraft(), cat: 'Eating out', shared: true }; model.applyUsual(d, set); assert.equal(d.split, 'percent'); assert.deepEqual(d.pct, { alex: '50', sam: '30', priya: '20' });
+  const other = { ...model.newDraft(), cat: 'Fun', shared: true }; model.applyUsual(other, set); assert.equal(other.split, 'half');
+  const mine = { ...model.newDraft(), cat: 'Eating out', shared: false }; model.applyUsual(mine, set); assert.equal(mine.split, 'half', 'not shared: nothing to split');
+  const picked = { ...model.newDraft(), cat: 'Eating out', shared: true, split: 'exact', splitPicked: true }; model.applyUsual(picked, set); assert.equal(picked.split, 'exact');
+  const sw = { ...model.newDraft(), cat: 'Eating out', shared: true }; model.applyUsual(sw, set); sw.cat = 'Fun'; model.applyUsual(sw, set); assert.equal(sw.split, 'half', 'a category without a kept split goes back to equal');
+  const html = txSheet(model, { tx: d, toggles: [], err: '' }).b; assert.match(html, /value="50"/);
+});
+
+test('(P2) the percent total is live text, and a percent error sits next to the percent fields, not under Amount', async () => {
+  const { model } = await mk(), d = { ...model.newDraft(), amt: '100', cat: 'Fun', shared: true, split: 'percent', pct: { alex: '50', sam: '30' } };
+  assert.equal(pctTotalText(model, d), '80% of 100%. The parts must add up to 100%.'); d.pct.priya = '20'; assert.equal(pctTotalText(model, d), '100% of 100%. The parts must add up to 100%.');
+  const bad = await model.act.saveDraft({ ...d, pct: { alex: '50', sam: '30', priya: '10' } }); assert.equal(bad.field, 'pct');
+  const html = txSheet(model, { tx: d, toggles: [], err: bad.error, errField: 'pct' }).b, at = html.indexOf('data-pct-err');
+  assert.ok(at > html.indexOf('data-pct-total') && at > html.indexOf('tx-pct-alex'), 'the error is after the percent fields'); assert.equal((html.match(/role="alert"/g) || []).length, 1, 'shown once');
+  const other = txSheet(model, { tx: d, toggles: [], err: 'Enter an amount', errField: '' }).b; assert.ok(other.indexOf('role="alert"') < other.indexOf('tx-pct-alex'), 'other errors stay at the top');
+});
+
+test('(P3) words: import result names the real screen and is silent when nothing is new; money signs in Why?; the amount label follows the currency; short envelope help', async () => {
+  const d = await mk(), { SHEETS } = await import('./sheets.js'), m = d.model;
+  const some = SHEETS.import(m, { imp: { text: 'x', rows: { fresh: [1, 2], dup: [], skipped: 0 } } }).b, none = SHEETS.import(m, { imp: { text: 'x', rows: { fresh: [], dup: [1, 2], skipped: 0 } } }).b;
+  assert.match(some, /They wait in New from bank or file\./); assert.doesNotMatch(some, /in Review/); assert.doesNotMatch(none, /They wait/); assert.match(none, /2 already here/);
+  const { app, D } = await appOf(d); app.A.sec = 'charts'; app.A.fresh = { whyB1: true, whyB2: true }; const out = app.sheets.sec().b.replace(/<[^>]*>/g, ' ');
+  assert.match(out, /Under plan\s+\$\d/); assert.match(out, /Bills due\s+\$\d/); assert.doesNotMatch(out, /Under plan\s+\d/, 'every number in a card has the sign');
+  assert.equal(currencyWords('EUR'), 'euros'); await d.engine.setCurrency('EUR'); assert.match(widgetBody(d.model, 'L', 'precision'), /aria-label="Amount in euros"/); setCurrency('USD');
+  assert.match(widgetBody(d.model, 'L', 'precision'), /aria-label="Amount in dollars"/);
+  const c = SECTIONS.categories.fields.find((f) => f.k === 'rollover'); assert.equal(c.help, 'Unspent money moves to next month.');
+});
+
+test('(P4) the month rows add up to Spent: your part of shared spending is named, shared rows say "(shared)", category list keeps its order', async () => {
+  const { engine, model } = await mk(), v = (await model.load()), f = v.month, { SHEETS } = await import('./sheets.js'), html = SHEETS.month(model).b;
+  const rows = f.cats.reduce((s, c) => s + c.spent, 0), rest = Math.round((f.spent - rows) * 100) / 100; assert.ok(rest > 0, 'the sample has shared spending outside the budgeted rows');
+  assert.ok(html.includes('Other: ' + money(rest, { round: 1 })), 'the leftover is said'); assert.equal(Math.round((rows + rest) * 100), Math.round(f.spent * 100));
+  const b = await engine.book(), plain = categoryChart(b, TODAY), mine = categoryChart(b, TODAY, 'alex');
+  assert.ok(!plain.some((x) => /shared/.test(x.name)), 'the live app chart is unchanged'); assert.ok(mine.some((x) => x.name === 'Groceries (shared)')); assert.ok(mine.find((x) => x.name === 'Groceries (shared)').amount < plain.find((x) => x.name === 'Groceries' && x.amount < 100).amount, 'your part, not the whole 64.40'); assert.ok(mine.reduce((s, x) => s + x.amount, 0) <= f.spent + 0.01, 'the chart (top 8) never shows more than Spent');
+  const { app } = await appOf({ engine, model }); app.A.sec = 'categories'; const before = app.sheets.sec().b; await engine.put('categories', 'personal', { budget: 650 }, b.personal.categories.find((c) => c.name === 'Groceries').id);
+  const a2 = await appOf({ engine, model }); a2.app.A.sec = 'categories'; const names = (h) => [...h.matchAll(/<span>([^<]+)<\/span><small>(Mine|Shared)/g)].map((x) => x[2] + ':' + x[1]); assert.deepEqual(names(a2.app.sheets.sec().b), names(before), 'an edit does not move the row');
+});

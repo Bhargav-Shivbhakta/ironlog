@@ -40,10 +40,11 @@ export function overviewStats(book, today, me) {
   return { mySpent, sharedSpent, totalSpent, totalBudget, budgetedSpent, remaining: totalBudget - budgetedSpent };
 }
 // spend per category this month: {name, color, amount}, biggest first, top 8
-export function categoryChart(book, today) {
+// me (optional): a shared expense counts as your part only and its row says "(shared)", so the rows add up to "Spent"; without it the whole amounts (the live app's chart)
+export function categoryChart(book, today, me = null) {
   const key = monthKey(today), by = {}, cl = catLookup(book);
-  ['personal', 'shared'].forEach((sc) => L(book, sc, 'transactions').filter((t) => t.type === 'expense' && monthKey(t.date) === key).forEach((t) => { const k = sc + ':' + t.categoryId; by[k] = (by[k] || 0) + Number(t.amount || 0); }));
-  return Object.keys(by).map((k) => { const [sc, id] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)]; return { name: cl.name(sc, id), color: cl.color(sc, id), amount: by[k] }; }).sort((a, b) => b.amount - a.amount).slice(0, 8);
+  ['personal', 'shared'].forEach((sc) => L(book, sc, 'transactions').filter((t) => t.type === 'expense' && monthKey(t.date) === key).forEach((t) => { const k = sc + ':' + t.categoryId; by[k] = (by[k] || 0) + (me && sc === 'shared' ? myShareOf(t, me) : Number(t.amount || 0)); }));
+  return Object.keys(by).map((k) => { const [sc, id] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)]; return { name: cl.name(sc, id) + (me && sc === 'shared' ? ' (shared)' : ''), color: cl.color(sc, id), amount: Math.round(by[k] * 100) / 100 }; }).sort((a, b) => b.amount - a.amount).slice(0, 8);
 }
 // the last 6 months of "what you spent" (your own plus your share of shared)
 export function trend(book, today, me) {
