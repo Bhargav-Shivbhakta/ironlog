@@ -1,0 +1,3 @@
+request: sv2-clip-mxx895t5 by builder
+PASS 61s #1 node features/schedule/clip-check.js
+PASS 61s #2 sed -i 's/data-theme="light"/data-theme="dark"/' features/schedule/dev.html && grep -c 'data-theme="dark"' features/schedule/dev.html && node features/schedule/clip-check.js
