@@ -1,0 +1,19 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/water-l.json --page "features/water/dev.html?widgets=water:L" --widths 390; true
+PASS precision 390 | daily  1 tap  | L: log a drink with a named button
+PASS precision 390 | daily  2 taps | L: log a custom amount (+, then Log)
+PASS precision 390 | daily  1 tap  | L: mark the planned drink drunk (Drank it)
+PASS precision 390 | weekly 2 taps | L: plan a drink at a time (plan line, Add to plan)
+PASS precision 390 | daily  1 tap  | L: snooze the next drink
+PASS precision 390 | daily  1 tap  | L: skip the next drink
+PASS precision 390 | daily  1 tap  | L: undo the last drink (Undo button)
+PASS precision 390 | daily  2 taps | L: undo from the toast after a drink
+PASS precision 390 | weekly 1 tap  | L: auto-plan the rest of the day
+PASS precision 390 | weekly 1 tap  | L: reminders on or off (bell)
+PASS precision 390 | daily  0 taps | L: see pace and streak (no tap)
+PASS precision 390 | weekly 1 tap  | L: see the last 30 days (7-day bars)
+PASS precision 390 | weekly 2 taps | L: open the water insights (30 days, Insights)
+PASS precision 390 | weekly 3 taps | L: change units to oz (plan, settings, oz)
+PASS precision 390 | weekly 3 taps | L: switch on the hot-day goal (plan, settings, switch): says plainly it is not available
+water-l.json: 15 job runs, 15 passed, 0 failed; 15 jobs (8 daily, max 2 taps; 7 weekly, max 3 taps)
+
+

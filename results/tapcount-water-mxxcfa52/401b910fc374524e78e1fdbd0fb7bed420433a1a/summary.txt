@@ -1,0 +1,6 @@
+request: tapcount-water-mxxcfa52 by builder
+PASS 945s #1 V=1 node tools/test/training-taps.js tools/test/jobs/water-l.json --page "features/water/dev.html?widgets=water:L" --widths 390; true
+PASS 191s #2 V=1 node tools/test/training-taps.js tools/test/jobs/water-m.json --page "features/water/dev.html?widgets=water:M" --widths 390; true
+PASS 65s #3 V=1 node tools/test/training-taps.js tools/test/jobs/water-s.json --page "features/water/dev.html?widgets=water:S" --widths 390; true
+PASS 629s #4 V=1 node tools/test/training-taps.js tools/test/jobs/water-tall.json --page "features/water/dev.html?widgets=water:T" --widths 1440; true
+PASS 442s #5 V=1 node tools/test/training-taps.js tools/test/jobs/water-wide.json --page "features/water/dev.html?widgets=water:W" --widths 1440; true
