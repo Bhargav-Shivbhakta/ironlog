@@ -214,3 +214,8 @@ A helper without an account ticks through a signed, rate-limited callable (`chor
 - Same rules as the plan: seeded once from a seed file in Release 1 (`assets/owner-personal.js`, either profile of the shared login may seed it), deleted in Release 2 (`release2b`);
   pages work with no values and redraw on `personal-ready`.
 - Left in the code on purpose: workout and meal-plan content, the skin routine and its product names, the repo owner's name in the GitHub address (inherent to a public repo). Listed in SECURITY.md SEC-019.
+
+## 2026-12-21 (CEO, afternoon)
+- Calendar keeps Schedule's colour in the navigation (same family).
+- "Switch person" stays as an option: off by default, each household turns it on in Settings if they want it (Notes and Today).
+- Grocery 10 mockup approved for phone, including cycles anyone can create (replacing the fixed 1–12 weeks). The laptop screens must be redesigned as a real laptop layout, not phone cut-outs; new laptop mockup before building.
