@@ -1,0 +1,4 @@
+request: nv3-ui-wt-mxxstz9j by builder
+PASS 45s #1 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:W' --widths 820,1440 --larger
+PASS 49s #2 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:T' --widths 820,1440 --larger
+PASS 41s #3 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L&long=1' --widths 390,1440 --larger
