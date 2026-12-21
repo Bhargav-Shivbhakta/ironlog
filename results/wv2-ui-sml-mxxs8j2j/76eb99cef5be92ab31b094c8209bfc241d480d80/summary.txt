@@ -1,0 +1,4 @@
+request: wv2-ui-sml-mxxs8j2j by builder
+PASS 42s #1 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:S' --widths 390,820,1440 --larger --no-toast
+PASS 42s #2 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:M' --widths 390,820,1440 --larger --no-toast
+PASS 40s #3 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:L' --widths 390,820,1440 --larger --no-toast
