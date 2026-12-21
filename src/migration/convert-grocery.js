@@ -16,7 +16,10 @@ function convertGrocery(docs, ctx, s, E, code = groceryCode()) {
   const modern = payload(docs[MODERN]); if (!modern || typeof modern !== 'object') return;
   const inv = payload(docs[INVENTORY]);
   const imp = E.fromLegacy(modern, inv && typeof inv === 'object' ? inv : null, { schedule: code.schedule, everyWeek: code.everyWeek, defaults: code.defaults, macros: code.macros });
-  if (imp.conflicts.length) s.report('pantryCopyDiffers', imp.conflicts.length);                // modernState wins (the engine's rule)
+  if (imp.conflicts.length) s.report('pantryCopyDiffers', imp.conflicts.length);
+  const lineKeys = new Set(Object.entries(modern.weeks || {}).flatMap(([w, wk]) => (wk.items || []).map((x) => w + ':' + x.id)));
+  const orphan = (modern.purchaseLog || []).filter((l) => !lineKeys.has(l.key)).length; if (orphan) s.report('groceryPurchaseLogWithoutLine', orphan);   // its qty and price already sit on the lines
+  if (modern.budget === 0) s.report('groceryBudgetZeroBecomes150');                // modernState wins (the engine's rule)
   const H = 'households/' + ctx.hid, seen = {};
   E.toRecords(imp).forEach((r, i) => {
     let id = String(r.id);

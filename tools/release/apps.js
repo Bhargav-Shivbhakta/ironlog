@@ -2,10 +2,9 @@
 // Per-app migration registry (tools/release/migrate-app.js). For each app: the OLD documents it reads (relative to the old account's
 // users/{uid}/), the NEW paths it may write (nothing else is ever written), the converter, the before/after checks and what is NOT
 // copied yet (shown in every dry run; a run with gaps needs --accept-gaps). Converters: src/migration/ (DATA-MODEL 4.2).
-const { convertTraining } = require('../../src/migration/convert-training');
-const { convertDiet } = require('../../src/migration/convert-diet');
-const { convertChores, convertTasks } = require('../../src/migration/convert-home');
 const { convertSchedule, scheduleOldCounts } = require('../../src/migration/convert-schedule');
+const RC = require('../../src/migration/release-convert');
+const V = require('./app-view');
 const { runChecks } = require('../../src/migration/checks');
 const { convertBudget, budgetOld, budgetNew, LISTS: BUDGET_LISTS } = require('../../src/migration/convert-budget');
 const G = require('../../src/migration/convert-grocery');
@@ -21,22 +20,21 @@ const kindsIn = (out, re) => Object.keys(out).filter((p) => re.test(p));
 
 const APPS = {
   training: {
-    door: 'training', ready: 'partial',
-    gaps: ['Training plan and settings (profiles/{p}/meta/*: custom exercises, overrides, warm-ups, removals, units, order) -> trainingPlan/main: no converter yet',
-      'History trash (profiles/{p}/trash): archive only, by design (DATA-MODEL 4.2)'],
-    read: (names) => names.flatMap((n) => [{ doc: `profiles/${n.toLowerCase()}` }, ...['workoutLogs', 'cardioLogs', 'dailyLogs'].map((c) => ({ col: `profiles/${n.toLowerCase()}/${c}` }))]),
-    writes: /^users\/[^/]+\/(workouts|cardio|checkins|body)\/[^/]+$/,
-    convert: (old, ctx, s) => convertTraining(old, ctx, s),
+    door: 'training', ready: 'partial', load: RC.loadTraining,
+    gaps: ['History trash (profiles/{p}/trash): archive only, by design (DATA-MODEL 4.2)'],
+    read: (names) => names.flatMap((n) => [{ doc: `profiles/${n.toLowerCase()}` }, ...['workoutLogs', 'cardioLogs', 'dailyLogs', 'meta'].map((c) => ({ col: `profiles/${n.toLowerCase()}/${c}` }))]),
+    writes: /^users\/[^/]+\/(workouts|cardio|checkins|body|trainingPlan)\/[^/]+$/,
+    convert: (old, ctx, s, M) => RC.convertTrainingApp(old, ctx, s, M), view: V.training,
     checks: pick(['Workouts', 'Workout sets', 'Cardio sessions', 'Check-ins']),
   },
   today: {
     door: 'today', ready: 'partial',
-    gaps: ['Hub layouts, appearance, photos, theme, insight settings, link rules -> settings/layouts/photos/automations: no converter yet',
+    gaps: ['Water: the old Hub<->Training copy marks (`sync`) and the derived `log` are not needed by the new app (it rebuilds them)', 'Hub layouts, appearance, photos, theme, insight settings, link rules -> settings/layouts/photos/automations: no converter yet',
       'Calendar occasions (apps/calendar/data/reminders) -> occasions: no converter yet', 'Clock alarms and focus sessions: no converter yet'],
     read: (names) => names.flatMap((n) => [...variants(n).map((v) => ({ doc: `hub-profiles/${v}/data/water` })), { col: `profiles/${n.toLowerCase()}/dailyLogs` }]),
-    writes: /^users\/[^/]+\/(water|waterPlan)\/[^/]+$/,
-    convert: (old, ctx, s) => convertTraining(old, ctx, s),          // writes Training kinds too; only water and waterPlan pass `writes`
-    checks: pick(['Water days (Hub days + Training-only days)']),
+    writes: /^users\/[^/]+\/(water|waterPlan)\/[^/]+$/, load: RC.loadWater,
+    convert: (old, ctx, s, W) => RC.convertWater(old, ctx, s, W), view: V.water,
+    checks: pick([]),
   },
   diet: {
     door: 'diet', ready: 'partial',
@@ -44,24 +42,24 @@ const APPS = {
       'Meal links to Schedule blocks (scheduleBlocks -> blockIds): copied as they are, not re-linked'],
     read: (names) => [{ doc: 'apps/nourish-diet-v2/data/state' }, ...names.map((n) => ({ doc: `profiles/${n.toLowerCase()}/meta/dietTargetsOverride` }))],
     writes: /^(users\/[^/]+\/(recipes|meals|diary|goals)|households\/[^/]+\/(foods|recipes))\/[^/]+$/,
-    convert: (old, ctx, s) => convertDiet(old, ctx, s),
+    convert: (old, ctx, s) => RC.convertDietApp(old, ctx, s), view: V.diet,
     checks: pick(['Diary entries', 'Calories, all diary entries (sum)', 'Foods', 'Recipes', 'Meals']),
   },
   chores: {
     door: 'chores', ready: 'partial',
-    gaps: ['Chores linked from Schedule (schedule-profiles/{P}/data/choreLog and Schedule chores): not merged yet (DATA-MODEL 4.2)'],
+    gaps: ['Chores linked from Schedule (schedule-profiles/{P}/data/choreLog and Schedule chores): not merged yet (DATA-MODEL 4.2); a chore\'s own `links`/`scheduleSync` are copied as they are'],
     read: (names) => [{ doc: 'apps/chores/data/chores' }, { doc: 'apps/chores/data/history' }, { doc: 'apps/chores/data/people' }],
     writes: /^households\/[^/]+\/(chores|choreLog)\/[^/]+$/,
-    convert: (old, ctx, s) => convertChores(old, ctx, s),
+    convert: (old, ctx, s) => RC.convertChoresApp(old, ctx, s), view: V.chores,
     checks: pick(['Chores', 'Chore completions']),
   },
   todo: {
     door: 'todo', ready: 'partial',
-    gaps: ['To-Do lists, templates and sticky notes (todo-profiles/{P}/data/lists, templates, stickyNotes) -> taskLists, taskTemplates, notes: no converter yet',
+    gaps: ['To-Do templates and sticky notes (todo-profiles/{P}/data/templates, stickyNotes) -> taskTemplates, notes: no converter yet (lists ARE copied, before the tasks)',
       'Task links to Schedule blocks (scheduleBlock(s) -> blockIds): copied as they are, not re-linked'],
-    read: (names) => [...names.flatMap((n) => variants(n).map((v) => ({ doc: `todo-profiles/${v}/data/tasks` }))), { doc: 'todo-shared/tasks' }],
-    writes: /^(users\/[^/]+|households\/[^/]+)\/tasks\/[^/]+$/,
-    convert: (old, ctx, s) => convertTasks(old, ctx, s),
+    read: (names) => [...names.flatMap((n) => variants(n).flatMap((v) => [{ doc: `todo-profiles/${v}/data/lists` }, { doc: `todo-profiles/${v}/data/tasks` }])), { doc: 'todo-shared/tasks' }],
+    writes: /^(users\/[^/]+|households\/[^/]+)\/(taskLists|tasks)\/[^/]+$/,
+    convert: (old, ctx, s) => RC.convertTodoApp(old, ctx, s), view: V.todo, order: ['taskLists', 'tasks'],
     checks: pick(['Tasks (personal + shared)', 'Tasks done / open (done count)', 'Shared tasks are household records with owner null']),
   },
   schedule: {
@@ -126,7 +124,8 @@ const APPS = {
   pledge: {
     door: 'pledge', ready: 'partial', load: PL.loadPledge,
     gaps: ['Prize photos stay inside the pledge as the old app kept them (a data URL); the new app moves one to private storage when you next change it',
-      'Pledges without a title or a start date, or whose owner name is not one of --people: reported, not copied (the engine\'s own rule)'],
+      'Pledges without a title or a start date, or whose owner name is not one of --people: reported, not copied (the engine\'s own rule); titles over 120 and reasons over 300 characters are cut (reported)',
+      'Pledge `meta` (cached weigh-in figures, worked out again by the app) and the old change counter `u`: not copied'],
     read: () => [{ doc: PL.STATE }],
     writes: /^users\/[^/]+\/pledges\/[^/]+$/,
     convert: (old, ctx, s, P) => PL.convertPledge(old, ctx, s, P),
@@ -145,7 +144,8 @@ const APPS = {
   skin: {
     door: 'skin', ready: 'partial', load: SK.loadSkin,
     gaps: ['Skin ticks (stepLog) name steps by position in the old fixed plan: not carried over (the new engine\'s own rule, engines/skin/backup.js)',
-      'Month reviews, block links, usage ledger, shopping log, milestones and the programme start: no place in the new app yet, kept in the old app',
+      'Month reviews, block links, usage ledger, shopping log and milestones: no place in the new app yet, kept in the old app (the programme start IS copied, as each product\'s start date)',
+      'Products with no capacity are skipped and stock above capacity is cut to capacity (the engine\'s own rules; both reported)',
       'Photos: the old app kept only the DATES of photo check-ins (no images, no vault): nothing to copy; skinPhotos and skinVault are never written'],
     read: (names) => names.flatMap((n) => variants(n).flatMap((v) => SK.KEYS.map((k) => ({ doc: `skin-profiles/${v}/data/${k}` })))),
     writes: /^users\/[^/]+\/(skinProducts|skinCheckins|skinTracking|skinReviews)\/[^/]+$/,

@@ -27,8 +27,8 @@ function sample() {
     foods: [{ id: 'f1', name: 'Rice', calories: 130 }, { id: 'f2', name: 'Egg', calories: 78 }],
     recipes: [{ id: 'r1', profileId: 'alex', name: 'Rice bowl', items: [{ foodId: 'f1', qty: 100, unit: 'g' }] }, { id: 'r2', profileId: 'sam', shared: true, name: 'Pot', items: [] }],
     meals: [{ id: 'm1', profileId: 'alex', slot: 'breakfast', name: 'Eggs' }, { id: 'm2', profileId: 'sam', slot: 'lunch', name: 'Bowl' }],
-    diary: [{ id: 'd1', date: '2027-01-04', profileId: 'alex', name: 'Eggs', status: 'eaten', nutrition: { calories: 156 } },
-            { id: 'd2', date: '2027-01-04', profileId: 'sam', name: 'Bowl', status: 'eaten', nutrition: { calories: 520 } },
+    diary: [{ id: 'd1', date: '2027-01-04', profileId: 'alex', name: 'Eggs', status: 'eaten', servings: 1, nutrition: { calories: 156 } },
+            { id: 'd2', date: '2027-01-04', profileId: 'sam', name: 'Bowl', status: 'eaten', servings: 2, recipeServings: 2, nutrition: { calories: 520 } },
             { id: 'd3', date: '2027-01-05', profileId: 'alex', name: 'Rice', status: 'planned', nutrition: { calories: 130 } }] });
   docs['apps/chores/data/chores'] = j([
     { id: 'c1', name: 'Bins', freqType: 'weekly', days: ['tue'], assignedTo: ['Alex', 'Jo'], rotationEnabled: true, rotationMembers: ['Alex', 'Sam', 'Jo'], rotationIndex: 1, lastCompleted: '2027-01-04' },

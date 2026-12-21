@@ -16,6 +16,9 @@ function releaseSample() {
   // a To-Do item mirrored into the events array is left to the To-Do migration
   const ev = JSON.parse(docs['schedule-profiles/Sam/data/events'].json); ev.push({ id: 'tk1', kind: 'task', title: 'mirrored task', date: '2027-01-09' });
   docs['schedule-profiles/Sam/data/events'] = j(ev);
+  // To-Do lists (made-up): one personal list, one shared; Alex's first task sits in the personal list
+  docs['todo-profiles/Alex/data/lists'] = j([{ id: 'l1', name: 'Errands', color: '#FF383C' }, { id: 'l2', name: 'House', shared: true }]);
+  const at = JSON.parse(docs['todo-profiles/Alex/data/tasks'].json); at[0].listId = 'l1'; docs['todo-profiles/Alex/data/tasks'] = j(at);
   // Budget (made-up amounts): personal per profile and shared; `who` is a profile name in the old app
   docs['budget-profiles/Alex/data/transactions'] = j([
     { id: 'tx1', amount: 12.5, type: 'expense', categoryId: 'c1', date: '2027-01-04', note: 'lunch', createdAt: 1800000000000 },

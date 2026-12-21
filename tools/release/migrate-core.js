@@ -108,6 +108,7 @@ function table(p) {
 async function write(p, sessions, ts, { log = () => {} } = {}) {
   const todo = p.items.filter((it) => it.state === 'copy'), done = { written: 0, batches: 0, appeared: 0, already: 0 };
   const unknown = p.items.filter((it) => it.state === 'unknown'); if (unknown.length) throw new Error('sign in every person whose records are copied (' + [...new Set(unknown.map((i) => i.key))].join(', ') + ')');
+  const order = p.app.order || []; todo.sort((a, b) => (order.indexOf(a.kind) + 1 || 99) - (order.indexOf(b.kind) + 1 || 99));      // e.g. To-Do lists before tasks
   const groups = {}; for (const it of todo) (groups[it.writer + '|' + it.scope] = groups[it.writer + '|' + it.scope] || []).push(it);
   for (const g of Object.keys(groups)) {
     const [writer, scope] = g.split('|'), s = sessions[writer]; if (!s) throw new Error('not signed in: ' + (writer === p.ctx.pivot ? 'owner' : 'partner'));
@@ -155,6 +156,7 @@ async function verify(name, sessions, cfg) {
     { name: 'Records the new app already had (kept, not copied)', old: 0, new: p.items.filter((i) => i.state === 'inTheWay').length, info: true },
     { name: 'Records too big or with an unusable id (not copied)', old: 0, new: p.items.filter((i) => i.tooBig || i.badId).length, info: true },
     ...p.app.checks(p.old, newDocs, cfg, p.reported, p.ctx, p.B),
+    ...(p.app.view ? await p.app.view(p.old, newDocs, p.ctx).catch((e) => [{ name: 'App view: the app\'s own read code fails on the copied records (' + String(e && e.message || e).slice(0, 80) + ')', old: 'readable', new: 'error', pass: false }]) : []),       // what the new app shows, through its own read code
   ].map((r) => ({ ...r, pass: r.info ? true : r.pass !== undefined ? r.pass : r.old === r.new }));
   return { rows, pass: rows.every((r) => r.pass), reported: p.reported, gaps: p.gaps };
 }

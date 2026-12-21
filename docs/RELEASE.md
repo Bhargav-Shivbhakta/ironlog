@@ -143,9 +143,15 @@ people without a login (Chores). It ends with `OWNER SETUP COMPLETE`. Then both 
    in `index.html` and `CACHE_NAME` in `/sw.js`, commit and push (or ask Claude to). Pages updates in about a minute.
    Bumping `CACHE_NAME` makes the old Hub's worker delete every other cache on the site, the new app's too: each new app needs one
    **online** open after every release before it works offline again. The old Hub is not affected.
-5. **Check on both phones:** the old Hub's Today page shows **"Try the new <App>"**; it opens the new app, which has **its own
-   sign-in** (each owner with their own account; the old Hub keeps the shared old login, both stay signed in side by side); your data
-   is there; the old app still opens and saves as before.
+5. **Check on both phones:** the released app now **replaces** the old one (CEO 2026-12-21; `app/old-routing.js`): its tile, the Apps
+   list, the phone home screen, a widget tap, a bookmark or home-screen icon of the old page (`apps/<app>.html`, `gym/`) all open the
+   new app's door. Every unreleased app still opens its old page, unchanged. The new app has **its own sign-in**: the first open on
+   each phone asks once (each owner with their own account; the partner must not use the shared old login there), then it stays
+   signed in; the old Hub keeps the shared old login. Your data is there.
+   - The Hub's own **widgets** for a released app still show and change the OLD data until that widget is rebuilt (tapping one opens
+     the new app). Use the new app for anything you type after the release.
+   - Emergency only: `apps/<app>.html?old=1` still opens the old page of a released app.
+   - The old root copy `budget.html` (not linked from the Hub) is not routed: leave it unused.
 
 | `<app>` | Door id for `RELEASED` | Status |
 |---|---|---|
@@ -172,7 +178,7 @@ also feed Calendar.
 ## C. Roll back app N
 
 1. Remove its id from `RELEASED` in `app/config.js`, bump `?v=` in `index.html` and `CACHE_NAME` in `/sw.js`, push.
-2. At the next online open the door is the demo again and the "Try the new" entry is gone. `app/config.js` is always fetched fresh
+2. At the next online open the old app opens again from every entry point (Hub, phone home, bookmarks) and the door is the demo. `app/config.js` is always fetched fresh
    (network first, past the HTTP cache, in both service workers), so no app update is needed. On a door opened for the very first time
    (no worker yet) the browser may keep its copy for up to 10 minutes (GitHub Pages' cache time). Offline, a phone keeps the last copy
    until it is next online.
@@ -216,7 +222,7 @@ in the app (Delete account), and it runs as usual (`functions/test/deletion-oldh
   (legacy.test.js), every other rules test, and the migration under the real rules (migrate.test.js).
 - The commands above end to end on the Auth + Firestore emulators with made-up accounts (`tools/release/e2e-emulator.js`).
 - Unit tests: `test/migration/release-migrate.test.js`, `tools/release/*.test.js`, `app/config.test.js`, `app/sw.test.js`.
-- The old Hub entry in a browser at 390 and 1440 (`node tools/release/hub-link-check.js`).
+- Routing in a browser at 390 and 1440 (`node tools/release/routing-check.js`): every entry point of each released app lands in its door, every unreleased one in its old page; unit tests `app/old-routing.test.js`.
 - Indexes: `tools/release/legacy-paths.test.js` lists every query the old code runs and checks `firestore.indexes.json` keeps each
   one's index (the emulator does not enforce indexes, so this is a static check, not a live one).
 - Account deletion guard: `functions/test/deletion-oldhub.test.js` (in-memory database; not run against the real Admin SDK).

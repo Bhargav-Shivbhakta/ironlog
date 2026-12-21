@@ -14,6 +14,8 @@ function convertPledge(docs, ctx, s, P) {
   const st = payload(docs[STATE]); if (!st || typeof st !== 'object') return;
   const people = Object.keys(ctx.people || {}).map((name) => ({ uid: ctx.people[name], name }));
   const m = P.migrate(st, people);
+  const cut = (st.pledges || []).filter((p) => p && (String(p.title || '').length > 120 || String(p.why || '').length > 300)).length;
+  if (cut) s.report('pledgeTextCut', cut);                                                   // the engine keeps 120 / 300 characters (portio.js fromLive)
   if (m.skipped) s.report('pledgeWithoutTitleOrStart', m.skipped);                       // the engine skips these too
   if (m.unmatched.length) s.report('pledgeOwnerUnknown', (st.pledges || []).filter((p) => p && p.start && p.title && m.unmatched.includes(p.owner || '(no owner)')).length);
   const seen = new Set();

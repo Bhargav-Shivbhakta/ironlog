@@ -20,7 +20,7 @@
 | `migrate-app.js` (+ `migrate-core.js`, `apps.js`) | per app: copy old -> new as the signed-in owners (web SDK, the rules check every write); dry run, `--run`, `--verify` |
 | `legacy-paths.js` | every old Home Hub path (the rules replay and its static check) |
 | `secrets-check.js` | which function secrets are missing (names only) |
-| `hub-link-check.js` | browser check of the old Hub's "Try the new …" entry, 390 and 1440 |
+| `routing-check.js` | browser check, 390 and 1440: every way the old Hub opens a released app lands in its new door, every unreleased one in its old page (`app/old-routing.js`) |
 | `e2e-emulator.js` | the runbook end to end on the Auth + Firestore emulators |
 | `rollback/` | the rule that was live before, for an emergency rules rollback |
 | `rules-diff.js` | compares the live rules text (copied from the console) with `rollback/` before the first rules deploy |

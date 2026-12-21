@@ -30,6 +30,8 @@ function convertSkin(docs, ctx, s, B) {
     const uid = ctx.uidOf(P); if (!uid) { s.report('unknownProfile'); continue; }
     const U = 'users/' + uid, src = 'skin-profiles/' + P + '/data/', names = productNames(P);
     const o = B.backup.fromOld(asOldBackup(d), { nameFor: (id) => names[id] || 'Imported product' });
+    const ps = Object.values(d.productState || {}), noCap = ps.filter((x) => !(Number(x && x.capacity) > 0)).length, over = ps.filter((x) => x && Number(x.capacity) > 0 && Number(x.remaining) > Number(x.capacity)).length;
+    if (noCap) s.report('skinProductNoCapacity', noCap); if (over) s.report('skinStockCutToCapacity', over);                 // fromOld's and importBackup's own rules
     for (const pr of o.products) s.put(U + '/skinProducts/old-' + pr.importId.replace(/[^\w-]/g, '_').slice(0, 60), uid, uid,
       { name: pr.name, capacity: pr.capacity, remaining: Math.min(pr.capacity, pr.remaining), refills: pr.refills, classes: [], ingredients: [], startDate: o.start || null, importId: pr.importId }, src + 'productState#' + pr.importId);
     const ck = {}; for (const c of o.checkins) { const id = c.date + '_' + c.kind; if (ck[id]) s.report('skinCheckinSameDayTwice'); ck[id] = c; }       // one per day and kind (addCheckin's rule): the last wins

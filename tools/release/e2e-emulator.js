@@ -63,7 +63,7 @@ const count = async (col) => (await db.collection(col).get()).size;
     r = cli('migrate-app.js', [app, ...emu, '--run', '--accept-gaps'], login('alex', 'sam') + 'COPY\n');
     ok(r.code === 0 && /VERIFY PASS/.test(r.out), `${app}: --run copies and verifies` + (r.code ? '\n' + r.out.slice(-1500) : ''));
     r = cli('migrate-app.js', [app, ...emu, '--verify'], login('alex', 'sam'));
-    ok(r.code === 0 && /VERIFY PASS/.test(r.out), `${app}: --verify again`);
+    ok(r.code === 0 && /VERIFY PASS/.test(r.out) && (!APPS[app].view || /\| App view: /.test(r.out)), `${app}: --verify again` + (APPS[app].view ? ' (incl. what the app shows, through its own read code: ' + (r.out.match(/\| App view: /g) || []).length + ' checks)' : ''));
     r = cli('migrate-app.js', [app, ...emu], login('alex'));
     ok(r.code === 0 && toCopy(r.out) === 0 && /\| \d+ \| [1-9]/.test(r.out), `${app}: a second dry run has nothing left to copy (all "already copied")`);
   }

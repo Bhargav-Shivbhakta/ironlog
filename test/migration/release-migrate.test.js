@@ -171,3 +171,38 @@ test('skin product names come from the old app\'s per-profile list in its code (
   const { productNames } = require('../../src/migration/convert-skin');
   assert.deepEqual(productNames('Alex', f), { cleanser: 'Gentle cleanser' }); assert.deepEqual(productNames('Sam', f), {});
 });
+
+test('the app views catch what the copiers review found: the older prototype shapes FAIL verify (Training, Water, Diet, Chores, To-Do lists)', async () => {
+  const { convertTraining } = require('../../src/migration/convert-training'), { convertDiet } = require('../../src/migration/convert-diet'), { convertChores, convertTasks } = require('../../src/migration/convert-home');
+  const proto = { training: (o, c, s) => convertTraining(o, c, s), today: (o, c, s) => convertTraining(o, c, s), diet: (o, c, s) => convertDiet(o, c, s), chores: (o, c, s) => convertChores(o, c, s), todo: (o, c, s) => convertTasks(o, c, s) };
+  const writes = { training: /^users\/[^/]+\/(workouts|cardio|checkins|body)\/[^/]+$/ };
+  for (const [name, conv] of Object.entries(proto)) {
+    const a = APPS[name], keep = { convert: a.convert, writes: a.writes, load: a.load };
+    a.convert = conv; if (writes[name]) a.writes = writes[name]; delete a.load;
+    try {
+      const { sessions, cfg } = world(); const p = await core.plan(name, sessions, cfg); await core.write(p, sessions, () => NOW);
+      const v = await core.verify(name, sessions, cfg);
+      assert.equal(v.pass, false, name + ': the prototype shape must fail'); assert.ok(v.rows.some((r) => /^App view/.test(r.name) && !r.pass), name + ': an app-view row catches it');
+    } finally { Object.assign(a, keep); if (!keep.load) delete a.load; }
+  }
+});
+
+test('engine shapes: Training (backup.js toRecords), Water (dayRecord, settings, template), Diet (targets, profileId), Chores (old field names), To-Do (lists first)', async () => {
+  const { sessions, cfg, store } = world(), run = async (n) => { const p = await core.plan(n, sessions, cfg); await core.write(p, sessions, () => NOW); return p; };
+  await run('training');
+  const w = store.get('users/uidAlex/workouts/2027-01-04:normal:mon'); assert.ok(Array.isArray(w.exercises) && w.day === 'mon' && w.sessionDurationSec > 0, 'workout as the app stores it');
+  assert.equal(store.get('users/uidAlex/checkins/2027-01-04').weight, 70); assert.ok(store.get('users/uidAlex/body/stats').heightCm); assert.ok(store.get('users/uidAlex/cardio/2027-01-04-0'));
+  await run('today');
+  const day = store.get('users/uidAlex/water/2027-01-04'); assert.equal(day.totalMl, 750); assert.equal(day.goalMl, null);
+  assert.equal(store.get('users/uidAlex/waterPlan/settings').goal, 2500); assert.equal(store.get('users/uidAlex/waterPlan/settings').unit, 'ml');
+  assert.equal(store.get('users/uidAlex/water/2027-01-07').sips[0].src, 'training', 'Training-only day');
+  await run('diet');
+  assert.equal(store.get('users/uidAlex/goals/targets').kcal, 1800, 'the Training override wins'); assert.ok(!store.has('users/uidAlex/goals/nutrition'));
+  assert.equal(store.get('users/uidAlex/diary/d1').profileId, 'uidAlex');
+  await run('chores');
+  const c = store.get('households/h1/chores/c1'); assert.equal(c.freqType, 'weekly'); assert.equal(c.rotationEnabled, true); assert.deepEqual(c.assignedTo, ['Alex', 'Jo']);
+  const h = store.get('households/h1/choreLog/h1'); assert.equal(h.kind, undefined); assert.deepEqual(h.doers, ['Alex', 'Jo']); assert.equal(h.by, 'Alex & Jo');
+  const log = []; const s2 = world(); const p = await core.plan('todo', s2.sessions, s2.cfg); await core.write(p, { uidAlex: { ...s2.sessions.uidAlex, db: { ...s2.sessions.uidAlex.db, runTransaction: (fn) => s2.sessions.uidAlex.db.runTransaction(async (tx) => fn({ get: tx.get, set: (r, d) => { log.push(r.path); tx.set(r, d); } })) } }, uidSam: s2.sessions.uidSam }, () => NOW);
+  assert.ok(log.findIndex((x) => /taskLists/.test(x)) < log.findIndex((x) => /\/tasks\//.test(x)), 'lists are written before tasks');
+  assert.equal(s2.store.get('households/h1/taskLists/l2').owner, null);
+});
