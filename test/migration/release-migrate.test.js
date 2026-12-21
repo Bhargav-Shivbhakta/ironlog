@@ -187,22 +187,59 @@ test('the app views catch what the copiers review found: the older prototype sha
   }
 });
 
-test('engine shapes: Training (backup.js toRecords), Water (dayRecord, settings, template), Diet (targets, profileId), Chores (old field names), To-Do (lists first)', async () => {
+test('engine shapes: Training (backup.js toRecords), Water (dayRecord, settings, template), Diet (targets, profileId), Chores (old field names, people by id), To-Do (lists first)', async () => {
   const { sessions, cfg, store } = world(), run = async (n) => { const p = await core.plan(n, sessions, cfg); await core.write(p, sessions, () => NOW); return p; };
   await run('training');
   const w = store.get('users/uidAlex/workouts/2027-01-04:normal:mon'); assert.ok(Array.isArray(w.exercises) && w.day === 'mon' && w.sessionDurationSec > 0, 'workout as the app stores it');
   assert.equal(store.get('users/uidAlex/checkins/2027-01-04').weight, 70); assert.ok(store.get('users/uidAlex/body/stats').heightCm); assert.ok(store.get('users/uidAlex/cardio/2027-01-04-0'));
   await run('today');
-  const day = store.get('users/uidAlex/water/2027-01-04'); assert.equal(day.totalMl, 750); assert.equal(day.goalMl, null);
+  const day = store.get('users/uidAlex/water/2027-01-04'); assert.equal(day.totalMl, 750); assert.equal(day.goalMl, 3000);
+  assert.equal(store.get('users/uidAlex/water/2027-01-03').totalMl, 500, 'log-only day'); assert.equal(store.get('users/uidAlex/water/2027-01-03').sips[0].src, 'old'); assert.equal(store.get('users/uidAlex/water/2027-01-05').totalMl, 500, 'log wins when the sips disagree');
   assert.equal(store.get('users/uidAlex/waterPlan/settings').goal, 2500); assert.equal(store.get('users/uidAlex/waterPlan/settings').unit, 'ml');
   assert.equal(store.get('users/uidAlex/water/2027-01-07').sips[0].src, 'training', 'Training-only day');
   await run('diet');
   assert.equal(store.get('users/uidAlex/goals/targets').kcal, 1800, 'the Training override wins'); assert.ok(!store.has('users/uidAlex/goals/nutrition'));
   assert.equal(store.get('users/uidAlex/diary/d1').profileId, 'uidAlex');
   await run('chores');
-  const c = store.get('households/h1/chores/c1'); assert.equal(c.freqType, 'weekly'); assert.equal(c.rotationEnabled, true); assert.deepEqual(c.assignedTo, ['Alex', 'Jo']);
-  const h = store.get('households/h1/choreLog/h1'); assert.equal(h.kind, undefined); assert.deepEqual(h.doers, ['Alex', 'Jo']); assert.equal(h.by, 'Alex & Jo');
+  const c = store.get('households/h1/chores/c1'); assert.equal(c.freqType, 'weekly'); assert.equal(c.rotationEnabled, true); assert.deepEqual(c.assignedTo, ['uidAlex', 'pJo'], 'people by uid / person id, as the door passes them'); assert.deepEqual(c.rotationMembers, ['uidAlex', 'uidSam', 'pJo']);
+  const h = store.get('households/h1/choreLog/h1'); assert.equal(h.kind, undefined); assert.deepEqual(h.doers, ['uidAlex', 'pJo']); assert.equal(h.by, 'uidAlex & pJo');
   const log = []; const s2 = world(); const p = await core.plan('todo', s2.sessions, s2.cfg); await core.write(p, { uidAlex: { ...s2.sessions.uidAlex, db: { ...s2.sessions.uidAlex.db, runTransaction: (fn) => s2.sessions.uidAlex.db.runTransaction(async (tx) => fn({ get: tx.get, set: (r, d) => { log.push(r.path); tx.set(r, d); } })) } }, uidSam: s2.sessions.uidSam }, () => NOW);
   assert.ok(log.findIndex((x) => /taskLists/.test(x)) < log.findIndex((x) => /\/tasks\//.test(x)), 'lists are written before tasks');
   assert.equal(s2.store.get('households/h1/taskLists/l2').owner, null);
+  assert.deepEqual(s2.store.get('users/uidSam/tasks/t1').subtasks.map((x) => x.title), ['Buy stamps', 'Post it']);
+  const sh = s2.store.get('households/h1/tasks/s1'); assert.deepEqual(sh.assignees, ['uidAlex']); assert.equal(sh.givenBy, 'uidSam'); assert.equal(sh.a, undefined);
+  await run('training'); assert.deepEqual(store.get('users/uidAlex/trainingPlan/units').byId.sq, 'lb'); assert.ok(store.get('users/uidAlex/trainingPlan/startOverride'));
+});
+
+// copiers review 2 (fix 5): one wrong field in one copied record must fail verify, also outside the counts. Each break below passed before.
+const BREAKS = [
+  ['training', /\/workouts\//, (r) => { r.exercises[0].id = 'other'; }, 'exercise id'],
+  ['training', /\/cardio\//, (r) => { r.duration = 999; }, 'cardio duration'],
+  ['training', /\/trainingPlan\/units$/, (r) => { r.byId = {}; }, 'units setting'],
+  ['today', /\/water\/2027-01-04$/, (r) => { r.goalMl = 1; }, 'per-day goal'],
+  ['diet', /users\/uidAlex\/recipes\//, (r) => { r.items = []; }, 'recipe ingredients'],
+  ['chores', /\/chores\/c1$/, (r) => { r.name = 'Renamed'; }, 'chore name'],
+  ['chores', /\/chores\/c1$/, (r) => { r.assignedTo = ['Alex', 'Jo']; }, 'chore people as names'],
+  ['todo', /users\/uidAlex\/tasks\//, (r) => { r.title = 'x'; }, 'task title'],
+  ['todo', /users\/uidSam\/tasks\/t1$/, (r) => { r.subtasks[0] = { id: 'st1', text: 'Buy stamps', done: false }; }, 'sub-step text instead of title'],
+  ['budget', /\/transactions\/tx1$/, (r) => { r.categoryId = 'zz'; }, 'transaction category'],
+  ['grocery', /\/products\/p-rice$/, (r) => { r.name = 'x'; }, 'product name'],
+  ['pledge', /\/pledges\/lg-pl1$/, (r) => { r.title = 'x'; }, 'pledge title'],
+  ['skin', /\/skinProducts\//, (r) => { r.startDate = '2000-01-01'; }, 'skin start date'],
+  ['schedule', /\/routines\/Monday$/, (r) => { r.blocks[0].start = '05:00'; }, 'block start'],
+  ['schedule', /\/blockDone\//, (r) => { r.blockId = 'b-nothing'; }, 'tick block id'],
+];
+for (const [app, re, br, what] of BREAKS) {
+  test(`verify bites: ${app} with a wrong ${what} FAILS`, async () => {
+    const { sessions, cfg, store } = world(); const p = await core.plan(app, sessions, cfg); await core.write(p, sessions, () => NOW);
+    assert.equal((await core.verify(app, sessions, cfg)).pass, true, 'clean copy passes');
+    const k = [...store.keys()].find((x) => re.test(x)); assert.ok(k, 'record to break: ' + re); const r = store.get(k); br(r); store.set(k, r);
+    assert.equal((await core.verify(app, sessions, cfg)).pass, false);
+  });
+}
+test('verify never prints health or money sums (ml, kcal, cents): those rows say hidden / match', async () => {
+  for (const app of ['today', 'diet', 'budget', 'grocery', 'skin']) {
+    const { sessions, cfg } = world(); const p = await core.plan(app, sessions, cfg); await core.write(p, sessions, () => NOW);
+    for (const r of (await core.verify(app, sessions, cfg)).rows) if (/calor|kcal|money|stock left|values|\bml\b|ingredients/i.test(r.name)) assert.equal(r.old, 'hidden', app + ': ' + r.name);
+  }
 });

@@ -27,7 +27,6 @@ function convertTrainingApp(docs, ctx, s, M) {
     const uid = ctx.uidOf((m || root || [])[1]); if (!m && !root) continue; if (!uid) { s.report('unknownProfile'); continue; }
     if (root) { s.put('users/' + uid + '/body/stats', uid, uid, Object.assign({}, docs[p]), p); continue; }
     if (!M.backup.isSafeDocId(m[3])) { s.report('trainingBadId'); continue; }
-    if (m[2] === 'meta' && m[3] === 'dietTargetsOverride') continue;                       // Diet's (copied by the diet app)
     for (const r of M.backup.toRecords({ col: m[2], id: m[3], data: docs[p] })) {
       if (!M.backup.isSafeDocId(r.id)) { s.report('trainingBadId'); continue; }
       s.put('users/' + uid + '/' + r.kind + '/' + r.id, uid, uid, Object.assign({}, r.data), p + (r.kind === 'cardio' ? '#' + r.id : ''), bestTime(r.data, ctx.time));
@@ -42,7 +41,15 @@ function convertWater(docs, ctx, s, W) {
   for (const p of Object.keys(docs)) {
     const m = /^hub-profiles\/([^/]+)\/(?:data\/)?water$/.exec(p); if (!m) continue;
     const uid = ctx.uidOf(m[1]); if (!uid) continue; const n = payload(docs[p]); if (!n || typeof n !== 'object') continue;
-    n.sips = n.sips || {}; n.plans = n.plans || {}; n.goals = n.goals || {};
+    const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+    n.sips = Object.assign({}, obj(n.sips)); n.plans = obj(n.plans); n.goals = obj(n.goals); const log = obj(n.log);
+    // the old Hub's own load (assets/app.js ensureWater): a day with only the plain `log` list, or whose sips add up to something else,
+    // becomes untimed drinks from `log`
+    for (const d of Object.keys(log)) {
+      const a = Array.isArray(log[d]) ? log[d] : [], have = Array.isArray(n.sips[d]) ? n.sips[d] : null;
+      const sum = a.reduce((x, v) => x + (Number(v) || 0), 0), hs = have ? have.reduce((x, v) => x + (Number(v.ml) || 0), 0) : -1;
+      if (!have || hs !== sum) { n.sips[d] = a.map((ml, i) => ({ id: 'o' + d + '-' + i, ml: Number(ml) || 0, at: null, src: 'old' })); s.report('waterDayFromOldLog'); }
+    }
     const dates = new Set([...Object.keys(n.sips), ...Object.keys(n.plans), ...Object.keys(n.goals)].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)));
     for (const d of dates) {                                                                // engine.js dayRecord
       hubDays[uid + '|' + d] = true;
@@ -77,16 +84,23 @@ function convertDietApp(docs, ctx, s) {
 // ---------- Chores ----------
 function convertChoresApp(docs, ctx, s) {
   const H = 'households/' + ctx.hid, rd = (n) => payload(docs['apps/chores/data/' + n]);
+  // the new app keys people by uid (logins) or person id (no login): doors/door.js passes `me: uid, people: member ids`
+  const who = (n) => { const w = ctx.uidOf(n) || ctx.personOf(n); if (!w && n) s.report('choreUnknownName'); return w || null; };
+  const ids = (a) => (Array.isArray(a) ? a.map(who).filter(Boolean) : a);
   (rd('chores') || []).forEach((c, i) => {
     if (!c || typeof c !== 'object') return; const id = c.id || derivedId('apps/chores/data/chores', i); if (!c.id) s.report('choreWithoutId');
     const body = Object.assign({}, c); delete body.id;
     if (body.links || body.scheduleSync) s.report('choreLinkedFromSchedule');               // copied as they are; the Schedule side is a gap
+    if ('assignedTo' in body) body.assignedTo = ids(body.assignedTo); if ('rotationMembers' in body) body.rotationMembers = ids(body.rotationMembers);
+    if (body.passedBy) body.passedBy = who(body.passedBy);
     s.put(H + '/chores/' + id, null, ctx.pivot, body, 'apps/chores/data/chores#' + id);
   });
   (rd('history') || []).forEach((h, i) => {
     if (!h || typeof h !== 'object') return; const id = h.id || derivedId('apps/chores/data/history', i);
     const body = Object.assign({}, h); delete body.id;
-    if (!body.kind && body.by && !Array.isArray(body.doers)) body.doers = String(body.by).split('&').map((x) => x.trim()).filter(Boolean);
+    const names = Array.isArray(body.doers) ? body.doers : String(body.by || '').split('&').map((x) => x.trim()).filter(Boolean);
+    if (!body.kind && names.length) { body.doers = names.map(who).filter(Boolean); body.by = body.doers.join(' & '); }          // as history.js editEntry writes them
+    if (body.to) body.to = who(body.to) || body.to;
     s.put(H + '/choreLog/' + id, null, ctx.uidOf(h.recordedBy) || ctx.pivot, body, 'apps/chores/data/history#' + (h.id || i), bestTime(h, ctx.time));
   });
 }
@@ -102,5 +116,13 @@ function convertTodoApp(docs, ctx, s) {
     });
   }
   convertTasks(docs, ctx, s);
+  const uidOrNull = (n) => { if (!n) return null; const u = ctx.uidOf(n); if (!u) s.report('taskUnknownName'); return u || null; };
+  for (const p of Object.keys(s.out)) {
+    if (!/^(users|households)\/[^/]+\/tasks\//.test(p)) continue; const t = s.out[p];
+    if (Array.isArray(t.subtasks)) t.subtasks = t.subtasks.map((x) => { if (!x || typeof x !== 'object') return x; const { text, ...rest } = x; return { ...rest, title: rest.title != null ? rest.title : String(text || '') }; });   // the app shows s.title
+    if ('a' in t) { const a = uidOrNull(t.a); delete t.a; t.assignees = a ? [a] : []; }                                   // logic.js owner(): ids
+    if (typeof t.by === 'string') { t.givenBy = uidOrNull(t.by); delete t.by; }
+    if (typeof t.doneBy === 'string') t.doneBy = uidOrNull(t.doneBy);
+  }
 }
 module.exports = { convertTrainingApp, loadTraining, convertWater, loadWater, convertDietApp, convertChoresApp, convertTodoApp };

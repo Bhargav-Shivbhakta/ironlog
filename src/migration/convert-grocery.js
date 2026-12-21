@@ -26,7 +26,7 @@ function convertGrocery(docs, ctx, s, E, code = groceryCode()) {
     const key = r.kind + '/' + id;
     if (!okId(id) || seen[key]) { s.report(okId(id) ? 'groceryIdTwice' : 'groceryBadId'); id = derivedId(MODERN + '#' + r.kind, i); }
     seen[r.kind + '/' + id] = true;
-    s.put(H + '/' + r.kind + '/' + id, null, ctx.pivot, r.data, MODERN + '#' + r.kind + '/' + r.id);
+    s.put(H + '/' + r.kind + '/' + id, null, ctx.pivot, r.data, MODERN + '#' + r.kind + '/' + r.id + (r.kind === 'shopLines' ? '@' + r.data.week : ''));      // a line id can repeat across weeks
   });
 }
 

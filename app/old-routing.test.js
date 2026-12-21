@@ -13,10 +13,10 @@ function run(page, released, { framed = false } = {}) {
   const top = { location: loc(BASE + 'index.html') }; top.location.assign = (u) => log.push(['top', u]);
   const w = { location: loc(BASE + page), HUB_RELEASE: { has: (id) => released.includes(id) }, stop: () => log.push(['stop']), addEventListener: () => {} };
   w.top = framed ? top : w;
-  const d = { readyState: 'loading', write: (h) => log.push(['write', h]), currentScript: { src: BASE + 'app/old-routing.js' }, documentElement: { style: {} }, addEventListener: (t, f) => { listeners[t] = f; } };
+  const styles = []; const d = { head: { appendChild: (e) => styles.push(e) }, createElement: () => ({}), readyState: 'loading', write: (h) => log.push(['write', h]), currentScript: { src: BASE + 'app/old-routing.js' }, documentElement: { style: {} }, addEventListener: (t, f) => { listeners[t] = f; } };
   if (page === 'index.html') w.openAppFrame = (u) => log.push(['frame', u]);
   vm.runInNewContext(SRC, { window: w, document: d, URL });
-  return { w, d, log, listeners };
+  return { w, d, log, listeners, styles };
 }
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
@@ -46,7 +46,9 @@ test('the Hub: openAppFrame and links to old pages open the door for released ap
   assert.equal(prevented, 1); assert.deepEqual(plain(r.log).slice(-1)[0], ['assign', BASE + 'app/budget/']);
   assert.equal(r.w.HUB_ROUTING.target('apps/budget.html'), BASE + 'app/budget/'); assert.equal(r.w.HUB_ROUTING.target('apps/grocery.html'), null);
 });
-test('every old app page loads app/config.js and app/old-routing.js before anything else; the Hub loads both after its own scripts', () => {
+// The live-file wiring (index.html, sw.js, apps/*.html, gym/) is held as a patch until the CEO's go (docs/RELEASE.md); this checks it once applied.
+const wired = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('app/old-routing.js');
+test('every old app page loads app/config.js and app/old-routing.js before anything else; the Hub loads both after its own scripts', { skip: wired ? false : 'live wiring held (work/live-hub-routing.patch); tools/release/routing-check.js --patch checks it' }, () => {
   const pages = ['apps/todo.html', 'apps/diet.html', 'apps/schedule.html', 'apps/grocery.html', 'apps/chores.html', 'apps/skin.html', 'apps/budget.html', 'apps/pledge.html', 'apps/calendar.html', 'apps/clock.html', 'gym/index.html'];
   for (const f of pages) {
     const h = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), first = h.indexOf('<script');
@@ -56,4 +58,13 @@ test('every old app page loads app/config.js and app/old-routing.js before anyth
   assert.ok(hub.indexOf('app/old-routing.js?v=') > hub.indexOf('assets/app.js?v=') && hub.indexOf('app/config.js?v=') < hub.indexOf('app/old-routing.js?v='));
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("'./app/old-routing.js'") && sw.includes("'./app/config.js'"));
   assert.ok(!/new-app-link|Try the new/.test(hub), 'no "Try the new" row (CEO 2026-12-21)');
+});
+
+test('the Hub hides ONLY the released apps\' own widgets (Today, laptop, phone home), in place', () => {
+  const r = run('index.html', ['budget', 'training', 'today']), css = r.styles.map((x) => x.textContent).join('');
+  for (const t of ['budget', 'training', 'agenda', 'water']) assert.ok(css.includes('.widget-card[data-widget-type="' + t + '"]'), t);
+  for (const k of ['budget', 'gym', 'agenda', 'water', 'clock']) assert.ok(css.includes('.w[data-wk="' + k + '"]'), k);
+  for (const t of ['todo', 'diet', 'cook', 'schedule', 'chores', 'notes', 'photos', 'quicklinks', 'activity']) assert.ok(!css.includes('"' + t + '"'), t + ' stays');
+  assert.match(css, /visibility:hidden!important/); assert.ok(!/display:\s*none/.test(css), 'hidden in place: nothing else moves');
+  assert.equal(run('index.html', []).styles.length, 0, 'nothing released: no style at all');
 });

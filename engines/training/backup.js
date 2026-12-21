@@ -45,5 +45,9 @@ export function toRecords(entry) {
   if (col === 'cardioLogs') { const date = data.date || id, list = Array.isArray(data.entries) ? data.entries : data.machine ? [data] : []; return list.map((e, i) => ({ kind: 'cardio', id: `${date}-${i}`, data: { ...e, date } })); }
   if (id === 'customExercises') return [{ kind: 'trainingPlan', id: 'custom', data: { byDay: Object.fromEntries(Object.entries(data.byDay || {}).map(([d, list]) => [d, Object.fromEntries((list || []).map((e) => [e.id, e]))])) } }];
   if (id === 'workoutOverrides') return [{ kind: 'trainingPlan', id: 'overrides', data: { byDate: { ...(data.map || {}) } } }];
+  // the settings documents keep their shape; their ids are the ones the app reads (read.js units/removals/order/warmups, meta-tools.js
+  // startOverride and targets). Copiers review 2 (2026-12-21): they were stored as meta-<old id>, where nothing reads them.
+  if (META_IDS[id]) return [{ kind: 'trainingPlan', id: META_IDS[id], data: { ...data } }];
   return [{ kind: 'trainingPlan', id: 'meta-' + id, data: { ...data } }];
 }
+export const META_IDS = { exerciseUnits: 'units', exerciseRemovals: 'removals', exerciseOrder: 'order', warmups: 'warmups', startOverride: 'startOverride', dietTargetsOverride: 'targets' };

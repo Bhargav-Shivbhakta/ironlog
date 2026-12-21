@@ -25,12 +25,15 @@ function storeFor(out, uid) {
   };
 }
 const row = (name, old, now) => ({ name: 'App view: ' + name, old, new: now, pass: Object.is(old, now) });
+// a health or money sum: compared, never printed (P-9; copiers review 2 fix 7)
+const hid = (name, old, now) => ({ name: 'App view: ' + name + ' (not printed)', old: 'hidden', new: Object.is(old, now) ? 'match' : 'differ', pass: Object.is(old, now) });
+const { oldWaterState } = require('./old-code');
 const people = (ctx) => Object.keys(ctx.people || {}).map((n) => [n, ctx.people[n]]);
 const addDay = (d) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); };
 
 async function training(old, out, ctx) {
   const { createRead } = await esm('engines/training/read.js'), { lastExerciseLog } = await esm('engines/training/history-core.js');
-  let oldW = 0, newW = 0, exOld = 0, exSeen = 0, wOld = 0, wSeen = 0, bodyOld = 0, bodySeen = 0;
+  let oldW = 0, newW = 0, exOld = 0, exSeen = 0, wOld = 0, wSeen = 0, bodyOld = 0, bodySeen = 0, setOld = 0, setSeen = 0; const { META_IDS } = await esm('engines/training/backup.js');
   for (const [n, uid] of people(ctx)) {
     const st = storeFor(out, uid), R = createRead({ store: st, today: () => FAR }), lifts = await R.lifts({ days: 100000, today: FAR });
     const logs = Object.keys(old).filter((p) => p.startsWith('profiles/' + n + '/workoutLogs/')).map((p) => old[p]);
@@ -41,20 +44,24 @@ async function training(old, out, ctx) {
       const d = old[p]; if (d.weight == null) continue; wOld++; const c = await R.checkin(d.date || p.split('/').pop()); if (c && Number(c.weight) === Number(d.weight)) wSeen++;
     }
     if (old['profiles/' + n]) { bodyOld++; if (await st.get({ kind: 'body', id: 'stats' })) bodySeen++; }
+    const u = old['profiles/' + n + '/meta/exerciseUnits']; if (u) { setOld++; if (JSON.stringify(await R.units.all()) === JSON.stringify(Object.fromEntries(Object.entries(u.byId || {}).filter(([, v]) => v != null)))) setSeen++; }
+    for (const id of ['exerciseRemovals', 'exerciseOrder', 'warmups', 'startOverride', 'dietTargetsOverride']) if (old['profiles/' + n + '/meta/' + id]) { setOld++; if (await st.get({ kind: 'trainingPlan', id: META_IDS[id] })) setSeen++; }
   }
-  return [row('workouts the history lists', oldW, newW), row('exercises whose last time the app finds', exOld, exSeen), row('check-in weights the app reads', wOld, wSeen), row('body stats the app reads', bodyOld, bodySeen)];
+  return [row('workouts the history lists', oldW, newW), row('exercises whose last time the app finds', exOld, exSeen), row('check-in weights the app reads', wOld, wSeen), row('body stats the app reads', bodyOld, bodySeen), row('training settings the app reads (units, removals, order, warm-ups, start, targets)', setOld, setSeen)];
 }
 
 async function water(old, out, ctx) {
-  const { stateFrom } = await esm('engines/water/read.js'), { total } = await esm('engines/water/totals.js');
-  let goals = 0, goalsOk = 0, units = 0, unitsOk = 0, tpl = 0, tplNew = 0, mlOld = 0, mlNew = 0;
+  const { stateFrom } = await esm('engines/water/read.js'), { total, goalFor } = await esm('engines/water/totals.js');
+  let goals = 0, goalsOk = 0, units = 0, unitsOk = 0, tpl = 0, tplNew = 0, days = 0, daysOk = 0, dayGoals = 0, dayGoalsOk = 0;
   for (const [n, uid] of people(ctx)) {
-    const st = storeFor(out, uid), days = await st.query('water'), w = stateFrom({ set: await st.get({ kind: 'waterPlan', id: 'settings' }), tpl: await st.get({ kind: 'waterPlan', id: 'template' }), days, today: FAR });
-    const key = Object.keys(old).find((p) => new RegExp('^hub-profiles/[^/]+/(data/)?water$').test(p) && p.split('/')[1].toLowerCase() === n); const o = key ? payload(old[key]) : null;
-    if (o) { if (o.goal) { goals++; if (w.goal === Number(o.goal)) goalsOk++; } if (o.unit) { units++; if (w.unit === o.unit) unitsOk++; } tpl += (o.template || []).length; tplNew += w.template.length;
-      for (const d of Object.keys(o.sips || {})) { mlOld += (o.sips[d] || []).reduce((a, x) => a + (Number(x.ml) || 0), 0); mlNew += total(w, d); } }
+    const key = Object.keys(old).find((p) => /^hub-profiles\/[^/]+\/(data\/)?water$/.test(p) && p.split('/')[1].toLowerCase() === n); if (!key) continue;
+    const o = await oldWaterState(payload(old[key])), st = storeFor(out, uid);                      // the old Hub's own load of the old document
+    const w = stateFrom({ set: await st.get({ kind: 'waterPlan', id: 'settings' }), tpl: await st.get({ kind: 'waterPlan', id: 'template' }), days: await st.query('water'), today: FAR });
+    goals++; if (w.goal === o.goal) goalsOk++; units++; if (w.unit === o.unit) unitsOk++; tpl += o.template.length; tplNew += w.template.length;
+    for (const d of Object.keys(o.sips)) { days++; if (total(w, d) === (o.sips[d] || []).reduce((a, x) => a + (Number(x.ml) || 0), 0)) daysOk++; }
+    for (const d of Object.keys(o.goals || {})) { dayGoals++; if (Number(w.goals[d]) === Number(o.goals[d])) dayGoalsOk++; }
   }
-  return [row('daily goal the app uses', goals, goalsOk), row('unit the app uses', units, unitsOk), row('drink plan template items', tpl, tplNew), row('ml drunk on the old Hub days (sum)', mlOld, mlNew)];
+  return [row('daily goal the app uses', goals, goalsOk), row('unit the app uses', units, unitsOk), row('drink plan template items', tpl, tplNew), row('days whose drunk total equals the old Hub\'s', days, daysOk), row('days with their own goal', dayGoals, dayGoalsOk)];
 }
 
 async function diet(old, out, ctx) {
@@ -67,21 +74,31 @@ async function diet(old, out, ctx) {
     const mine = (st0.diary || []).filter((x) => String(x.profileId || '').toLowerCase() === n); dOld += mine.length; dNew += S.diary.filter((x) => x.profileId === uid).length;
     for (const date of [...new Set(mine.map((x) => x.date))]) { kOld += Math.round(diaryNutrients({ diary: mine.map((x) => ({ ...x, profileId: uid })) }, uid, date).calories); kNew += Math.round(diaryNutrients(S, uid, date).calories); }
   }
-  return [row('daily calorie target the app uses', gOld, gOk), row('diary entries on each person\'s days', dOld, dNew), row('calories eaten per day, as the day view adds them (sum)', kOld, kNew)];
+    let itOld = 0, itNew = 0; for (const r of st0.recipes || []) { itOld += JSON.stringify(r.items || []).length; const k = Object.keys(out).find((p) => /\/recipes\//.test(p) && out[p].migratedFrom && out[p].migratedFrom.endsWith('#recipes/' + r.id)); if (k) itNew += JSON.stringify(out[k].items || []).length; }
+  return [row('daily calorie target the app uses', gOld, gOk), row('diary entries on each person\'s days', dOld, dNew), hid('calories eaten per day, as the day view adds them', kOld, kNew), hid('recipe ingredients', itOld, itNew)];
 }
 
-async function chores(old, out) {
+async function chores(old, out, ctx) {
   const { isCompletion } = await esm('engines/chores/rules.js'), { normalizeLite } = await esm('engines/chores/infer-lite.js');
   const oc = payload(old['apps/chores/data/chores']) || [], oh = payload(old['apps/chores/data/history']) || [];
   const recs = (k) => Object.keys(out).filter((p) => new RegExp('^households/[^/]+/' + k + '/').test(p)).map((p) => ({ id: p.split('/').pop(), ...out[p] }));
   const nc = recs('chores'), nh = recs('choreLog'); let same = 0;
   for (const c of oc) { const x = nc.find((r) => r.id === c.id); if (!x) continue; normalizeLite({ ...x });
-    if (['freqType', 'freqDays', 'startDate', 'dueTime', 'rotationEnabled', 'rotationIndex', 'lastCompleted'].every((k) => JSON.stringify(x[k]) === JSON.stringify(c[k])) && JSON.stringify(x.assignedTo || []) === JSON.stringify(c.assignedTo || [])) same++; }
-  return [row('chores with the same schedule, rotation, people and last done', oc.length, same), row('completions the app counts', oh.filter((h) => !h.kind).length, nh.filter(isCompletion).length)];
+    if (['name', 'freqType', 'freqDays', 'startDate', 'dueTime', 'rotationEnabled', 'rotationIndex', 'lastCompleted'].every((k) => JSON.stringify(x[k]) === JSON.stringify(c[k]))) same++; }
+  // the people as the real door passes them (doors/door.js: me = uid, people = member uids and person ids), mapped from the old names
+  const idOf = (name) => (ctx.people || {})[String(name || '').toLowerCase()] || (ctx.noLogin || {})[String(name || '').toLowerCase()] || null;
+  let mineOld = 0, mineNew = 0, doneOld = 0, doneNew = 0;
+  for (const name of [...Object.keys(ctx.people || {}), ...Object.keys(ctx.noLogin || {})]) {
+    const id = idOf(name), lc = (a) => (a || []).map((x) => String(x).toLowerCase());
+    mineOld += oc.filter((c) => lc(c.assignedTo).includes(name)).length; mineNew += nc.filter((c) => (c.assignedTo || []).includes(id)).length;
+    doneOld += oh.filter((h) => !h.kind && String(h.by || '').split('&').map((x) => x.trim().toLowerCase()).includes(name)).length; doneNew += nh.filter((h) => isCompletion(h) && (h.doers || []).includes(id)).length;
+  }
+  return [row('chores with the same name, schedule, rotation and last done', oc.length, same), row('completions the app counts', oh.filter((h) => !h.kind).length, nh.filter(isCompletion).length),
+    row('chores each person sees as theirs (by uid / person id)', mineOld, mineNew), row('completions credited to each person (by uid / person id)', doneOld, doneNew)];
 }
 
 async function todo(old, out, ctx) {
-  let inList = 0, seen = 0, all = 0, allNew = 0;
+  let inList = 0, seen = 0, all = 0, allNew = 0, stOld = 0, stNew = 0, titlesOld = 0, titlesNew = 0, mineOld = 0, mineNew = 0; const { owner } = await esm('engines/todo/logic.js');
   for (const [n, uid] of people(ctx)) {
     const st = storeFor(out, uid), tasks = await st.query('tasks', [], { owner: uid }), lists = await st.query('taskLists');
     const key = Object.keys(old).find((p) => p.toLowerCase() === 'todo-profiles/' + n + '/data/tasks'), lk = Object.keys(old).find((p) => p.toLowerCase() === 'todo-profiles/' + n + '/data/lists');
@@ -89,7 +106,34 @@ async function todo(old, out, ctx) {
     all += ot.length; allNew += tasks.length;
     const ids = new Set(ol.map((l) => l.id)); inList += ot.filter((t) => t.listId && ids.has(t.listId)).length;
     seen += tasks.filter((t) => t.listId && lists.some((l) => l.id === t.listId)).length;
+    for (const t of ot) { stOld += (t.subtasks || []).length; titlesOld += ot.filter((x) => x.id === t.id && x.title).length; }
+    for (const t of tasks) { stNew += (t.subtasks || []).filter((x) => x && String(x.title || '').length).length; titlesNew += t.title ? 1 : 0; }
+    const sh = payload(old['todo-shared/tasks']) || [], shNew = await st.query('tasks', [], { owner: null });
+    mineOld += sh.filter((t) => String(t.a || '').toLowerCase() === n).length; mineNew += shNew.filter((t) => owner({ t, sh: true }, uid) === 'mine').length;
   }
-  return [row('tasks the app lists', all, allNew), row('tasks shown under their list (the list exists)', inList, seen)];
+  return [row('tasks the app lists', all, allNew), row('tasks shown under their list (the list exists)', inList, seen), row('task titles', titlesOld, titlesNew), row('sub-steps shown with their text', stOld, stNew), row('shared tasks each person sees as theirs', mineOld, mineNew)];
 }
-module.exports = { training, water, diet, chores, todo, storeFor };
+async function pledge(old, out) {
+  const st = payload(old['apps/pledge-v3/data/state']) || {}; let n = 0, ok = 0;
+  for (const p of st.pledges || []) { const k = Object.keys(out).find((x) => /\/pledges\//.test(x) && out[x].legacyId === p.id); if (!k) continue; n++; const r = out[k];
+    if (r.title === String(p.title || '').slice(0, 120) && r.why === String(p.why || '').slice(0, 300) && r.start === p.start && JSON.stringify(r.log || {}) === JSON.stringify(p.log || {}) && (r.claimed || null) === (p.claimed || null)) ok++; }
+  return [row('pledges with the same title, reason, start, days and prize claim', n, ok)];
+}
+async function skin(old, out, ctx) {
+  let n = 0, ok = 0;
+  for (const p of Object.keys(old)) { const m = /^skin-profiles\/([^/]+)\/data\/programStart$/.exec(p); if (!m) continue; const uid = ctx.uidOf(m[1]); const want = (old[p] && old[p].startDate) || payload(old[p]);
+    for (const k of Object.keys(out).filter((x) => x.startsWith('users/' + uid + '/skinProducts/'))) { n++; if (out[k].startDate === want) ok++; } }
+  return [row('products that start on the old programme start', n, ok)];
+}
+async function schedule(old, out, ctx) {
+  const B = await require('../../src/migration/convert-schedule').loadBlocks(); let blocks = 0, same = 0, ticks = 0, onBlock = 0;
+  for (const p of Object.keys(old)) {
+    const m = /^schedule-profiles\/([^/]+)\/data\/dayTemplates$/.exec(p); if (!m) continue; const uid = ctx.uidOf(m[1]); if (!uid) continue;
+    const tpl = B.migrateOld(payload(old[p]) || {}) || {};
+    for (const d of B.WEEK_ORDER) { const r = out['users/' + uid + '/routines/' + d], nb = (r && r.blocks) || [];
+      for (const b of tpl[d] || []) { blocks++; if (nb.some((x) => x.start === b.start && x.end === b.end && x.activity === b.activity)) same++; } }
+    for (const k of Object.keys(out).filter((x) => x.startsWith('users/' + uid + '/blockDone/'))) { ticks++; const t = out[k], r = out['users/' + uid + '/routines/' + B.dayName(t.date)]; if (r && (r.blocks || []).some((b) => b.id === t.blockId)) onBlock++; }
+  }
+  return [row('routine blocks with the same start, end and activity', blocks, same), row('ticks that point at a block of that weekday', ticks, onBlock)];
+}
+module.exports = { training, water, diet, chores, todo, pledge, skin, schedule, storeFor };

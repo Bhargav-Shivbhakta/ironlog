@@ -16,6 +16,14 @@ function releaseSample() {
   // a To-Do item mirrored into the events array is left to the To-Do migration
   const ev = JSON.parse(docs['schedule-profiles/Sam/data/events'].json); ev.push({ id: 'tk1', kind: 'task', title: 'mirrored task', date: '2027-01-09' });
   docs['schedule-profiles/Sam/data/events'] = j(ev);
+  // Training settings (made-up): the app reads them as units / startOverride (copiers review 2)
+  docs['profiles/alex/meta/exerciseUnits'] = { byId: { sq: 'lb', bp: null } };
+  docs['profiles/alex/meta/startOverride'] = { date: '2026-12-01' };
+  // Water (made-up): a day with only the old plain list, and a day whose list disagrees with its sips (the old Hub rebuilds both from `log`)
+  { const k = 'hub-profiles/Alex/data/water', w = JSON.parse(docs[k].json); w.log = { '2027-01-03': [200, 300], '2027-01-05': [300, 200] }; w.goals = { '2027-01-04': 3000 }; docs[k] = j(w); }
+  // To-Do (made-up): sub-steps as the old app wrote them ({text}), and shared tasks naming people
+  { const k = 'todo-profiles/Sam/data/tasks', t = JSON.parse(docs[k].json); t[0].subtasks = [{ id: 'st1', text: 'Buy stamps', done: false }, { id: 'st2', text: 'Post it', done: true }]; docs[k] = j(t); }
+  { const k = 'todo-shared/tasks', t = JSON.parse(docs[k].json); t[0].a = 'Alex'; t[0].by = 'Sam'; t[1].doneBy = 'Sam'; docs[k] = j(t); }
   // To-Do lists (made-up): one personal list, one shared; Alex's first task sits in the personal list
   docs['todo-profiles/Alex/data/lists'] = j([{ id: 'l1', name: 'Errands', color: '#FF383C' }, { id: 'l2', name: 'House', shared: true }]);
   const at = JSON.parse(docs['todo-profiles/Alex/data/tasks'].json); at[0].listId = 'l1'; docs['todo-profiles/Alex/data/tasks'] = j(at);

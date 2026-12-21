@@ -156,8 +156,11 @@ async function verify(name, sessions, cfg) {
     { name: 'Records the new app already had (kept, not copied)', old: 0, new: p.items.filter((i) => i.state === 'inTheWay').length, info: true },
     { name: 'Records too big or with an unusable id (not copied)', old: 0, new: p.items.filter((i) => i.tooBig || i.badId).length, info: true },
     ...p.app.checks(p.old, newDocs, cfg, p.reported, p.ctx, p.B),
+    ...require('./field-check').fieldCheck(name, p.old, newDocs),
     ...(p.app.view ? await p.app.view(p.old, newDocs, p.ctx).catch((e) => [{ name: 'App view: the app\'s own read code fails on the copied records (' + String(e && e.message || e).slice(0, 80) + ')', old: 'readable', new: 'error', pass: false }]) : []),       // what the new app shows, through its own read code
-  ].map((r) => ({ ...r, pass: r.info ? true : r.pass !== undefined ? r.pass : r.old === r.new }));
+  ].map((r) => ({ ...r, pass: r.info ? true : r.pass !== undefined ? r.pass : r.old === r.new }))
+    // health and money sums are compared, never printed (P-9; copiers review 2 fix 7): a safety net for any row that names one
+    .map((r) => (/calor|kcal|\bml\b|money|cents|amount/i.test(r.name) && r.old !== 'hidden' ? { ...r, name: r.name + ' (not printed)', old: 'hidden', new: r.pass ? 'match' : 'differ' } : r));
   return { rows, pass: rows.every((r) => r.pass), reported: p.reported, gaps: p.gaps };
 }
 module.exports = { readOld, convertApp, plan, write, verify, table, plain, canon, appOf, BATCH, MAX_KEYS };

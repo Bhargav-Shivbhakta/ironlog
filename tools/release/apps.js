@@ -29,7 +29,7 @@ const APPS = {
   },
   today: {
     door: 'today', ready: 'partial',
-    gaps: ['Water: the old Hub<->Training copy marks (`sync`) and the derived `log` are not needed by the new app (it rebuilds them)', 'Hub layouts, appearance, photos, theme, insight settings, link rules -> settings/layouts/photos/automations: no converter yet',
+    gaps: ['Water: days are read the old Hub\'s way (a day with only the plain `log`, or whose drinks disagree with it, is rebuilt from `log`, reported); the Hub<->Training copy marks (`sync`) are not needed', 'Hub layouts, appearance, photos, theme, insight settings, link rules -> settings/layouts/photos/automations: no converter yet',
       'Calendar occasions (apps/calendar/data/reminders) -> occasions: no converter yet', 'Clock alarms and focus sessions: no converter yet'],
     read: (names) => names.flatMap((n) => [...variants(n).map((v) => ({ doc: `hub-profiles/${v}/data/water` })), { col: `profiles/${n.toLowerCase()}/dailyLogs` }]),
     writes: /^users\/[^/]+\/(water|waterPlan)\/[^/]+$/, load: RC.loadWater,
@@ -47,7 +47,7 @@ const APPS = {
   },
   chores: {
     door: 'chores', ready: 'partial',
-    gaps: ['Chores linked from Schedule (schedule-profiles/{P}/data/choreLog and Schedule chores): not merged yet (DATA-MODEL 4.2); a chore\'s own `links`/`scheduleSync` are copied as they are'],
+    gaps: ['Chores linked from Schedule (schedule-profiles/{P}/data/choreLog and Schedule chores): not merged yet (DATA-MODEL 4.2); a chore\'s own `links`/`scheduleSync` are copied as they are', 'The old people list (apps/chores/data/people): not copied; people come from the household (members and people without a login, owner-setup --person), and names in chores and history are mapped to their ids (unknown names reported)'],
     read: (names) => [{ doc: 'apps/chores/data/chores' }, { doc: 'apps/chores/data/history' }, { doc: 'apps/chores/data/people' }],
     writes: /^households\/[^/]+\/(chores|choreLog)\/[^/]+$/,
     convert: (old, ctx, s) => RC.convertChoresApp(old, ctx, s), view: V.chores,
@@ -70,7 +70,7 @@ const APPS = {
     read: (names) => names.flatMap((n) => variants(n).flatMap((v) => ['dayTemplates', 'templateLog', 'events', 'autoConfig'].map((k) => ({ doc: `schedule-profiles/${v}/data/${k}` })))),
     writes: /^(users\/[^/]+\/(routines|blockDone|events|settings)|households\/[^/]+\/events)\/[^/]+$/,
     settingsIds: ['schedule'],
-    convert: (old, ctx, s, B) => convertSchedule(old, ctx, s, B),
+    convert: (old, ctx, s, B) => convertSchedule(old, ctx, s, B), view: V.schedule,
     checks: (old, out, cfg, reported, ctx, B) => {
       const o = scheduleOldCounts(old, ctx, B), sumBlocks = kindsIn(out, /\/routines\//).reduce((n, p) => n + ((out[p].blocks || []).length), 0);
       return [
@@ -128,7 +128,7 @@ const APPS = {
       'Pledge `meta` (cached weigh-in figures, worked out again by the app) and the old change counter `u`: not copied'],
     read: () => [{ doc: PL.STATE }],
     writes: /^users\/[^/]+\/pledges\/[^/]+$/,
-    convert: (old, ctx, s, P) => PL.convertPledge(old, ctx, s, P),
+    convert: (old, ctx, s, P) => PL.convertPledge(old, ctx, s, P), view: V.pledge,
     checks: (old, out, cfg, reported, ctx) => {
       const o = PL.pledgeOld(old, ctx), n = PL.pledgeNew(out), who = [...new Set([...Object.keys(o), ...Object.keys(n)])], f = ['live', 'deleted', 'days', 'claimed', 'photos'];
       const tot = (m, k) => Object.values(m).reduce((a, x) => a + x[k], 0), each = who.every((u) => f.every((k) => ((o[u] || {})[k] || 0) === ((n[u] || {})[k] || 0)));
@@ -149,7 +149,7 @@ const APPS = {
       'Photos: the old app kept only the DATES of photo check-ins (no images, no vault): nothing to copy; skinPhotos and skinVault are never written'],
     read: (names) => names.flatMap((n) => variants(n).flatMap((v) => SK.KEYS.map((k) => ({ doc: `skin-profiles/${v}/data/${k}` })))),
     writes: /^users\/[^/]+\/(skinProducts|skinCheckins|skinTracking|skinReviews)\/[^/]+$/,
-    convert: (old, ctx, s, B) => SK.convertSkin(old, ctx, s, B),
+    convert: (old, ctx, s, B) => SK.convertSkin(old, ctx, s, B), view: V.skin,
     checks: (old, out, cfg, reported, ctx) => {
       const o = SK.skinOld(old, ctx), n = SK.skinNew(out), who = [...new Set([...Object.keys(o), ...Object.keys(n)])], f = ['products', 'remaining', 'refills', 'checkins', 'values', 'tracking', 'weeks'];
       const tot = (m, k) => Object.values(m).reduce((a, x) => a + x[k], 0), each = who.every((u) => f.every((k) => ((o[u] || {})[k] || 0) === ((n[u] || {})[k] || 0)));
