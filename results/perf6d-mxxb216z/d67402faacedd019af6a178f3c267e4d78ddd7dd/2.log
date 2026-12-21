@@ -1,0 +1,9 @@
+$ node tools/perf/trace.js --root dist --page app/index.html --query seed=0 --warm
+Main-thread time by type (ms, 4x CPU; nested events overlap): {"HTML parse":42,"parse (background)":100,"style sheet parse":8,"script run (evaluate)":35,"script compile":1,"script run":2,"style recalculation":137,"layout":271,"paint":4,"hit test":2,"function calls":13}
+script 24 ms: 
+task 155 ms at 299 ms: Layout 98 | UpdateLayoutTree 37 | ParseHTML 1 | FunctionCall boot-XCFKLMCX.js 0
+task 125 ms at 609 ms: Layout 69 | UpdateLayoutTree 42 | ParseHTML 0 | FunctionCall boot-XCFKLMCX.js 0
+task 89 ms at 471 ms: Layout 75 | UpdateLayoutTree 5 | Paint 2 | HitTest 0
+task 65 ms at 131 ms: FunctionCall boot-XCFKLMCX.js 2
+
+
