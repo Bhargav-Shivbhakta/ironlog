@@ -15,6 +15,12 @@ move anything decided into DECISIONS.md.
 - **Live app:** `fit-hub-v125`; personal plan and personal values now load from private Firestore (seeded once). Release 2/2b (delete seed files) waits for the CEO's Firebase check; then the approved history rewrite.
 - **Blocked:** CI workflows fail on every push (old-app debt vs a stale baseline). Two fixes were blocked by the safety check (pausing CI; ratchet mode); the CEO must approve one by name. Firestore rules tests never ran (emulator download blocked here; GitHub CI or the CEO's Mac can run them).
 
+### 2026-12-21 04:00 PT: resumed after the weekly usage limit (hit 17 Dec ~22:00 PT, reset 20 Dec 19:00 PT)
+- WIP backed up to branch wip/2026-12-21. Read models/peeks committed (6ef887a).
+- Resumed: release-kit verify, Pledge fix 3, Chores fix, Budget fix, To-Do fix, Schedule fix, Clock verify 3.
+- Paused, resume next: Calendar verify (ad5fa174ab11230a0), Notes verify (a0e26be519d30cd0b), Water verify (ada3d6d9dbbc5ef18), Grocery fix (add6368007c226a97), tap-count tool (adc6c96f198c4d52b).
+- Live Hub "Try the new" link held for CEO OK: /home/claude/work/live-hub-link.patch.
+
 ### Remote checks live (2026-12-17 19:00 PT, CEO approved by name)
 - `node tools/ci/submit.js --name X --cmd "..." | --preset rules|node|build|journeys` sends a working-tree snapshot to `ci/*`; `.github/workflows/app-checks.yml` runs it on GitHub, results on branch `ci-results`, copied to /tmp/ci/. Always green (no emails). Local browser runs: `bash tools/ci/lock.sh <cmd>`.
 - First rules emulator run ever (T-115): 151/155 pass; 4 fails being fixed. Journeys remote: 8/10 (J3 Schedule tick id, J7 To-Do view id) sent to builders.
