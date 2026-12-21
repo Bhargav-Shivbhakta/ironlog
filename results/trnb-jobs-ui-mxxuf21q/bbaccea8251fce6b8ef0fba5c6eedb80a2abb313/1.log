@@ -1,0 +1,18 @@
+$ node tools/test/ui-check.js 'app/index.html?widgets=training:L' --widths 390 --looks precision --jobs tools/test/jobs/training-core.json --no-toast
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(21) jobs:FAIL(61/61) js:PASS
+  warn overlap: clipped Today pages 2730>390
+  FAIL jobs: 1 See today's workout and whether it is logged: locator.waitFor: Timeout 2500ms exceeded.  [real taps 0, declared 0]
+  FAIL jobs: 2 See readiness and its reasons: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 3 Preview the whole workout: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 4 Swap today for another day: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: 4 Take a rest day: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: 4 Back to the plan after a swap: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: 5 Daily check-in, filled in from yesterday, then Save: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: 6 See today's goals: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 7 See own and partner's streak: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 8 Log a set: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  ... 51 more jobs
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 61 jobs
+RESULT: FAIL (1 failing checks, 1 warnings)
+
+
