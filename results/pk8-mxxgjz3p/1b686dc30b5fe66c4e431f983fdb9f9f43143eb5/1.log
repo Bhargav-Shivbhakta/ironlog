@@ -1,0 +1,64 @@
+$ node tools/test/peek-compare.js clock --widths 390,1440 2>&1 | cut -c1-300
+FAIL  clock S 390px precision light  pixels {"px":707,"box":[24,199,144,205]}
+FAIL  clock S 390px precision dark  pixels {"px":484,"box":[24,203,144,206]}
+PASS  clock S 390px almanac light
+PASS  clock S 390px almanac dark
+PASS  clock S 390px daylight light
+PASS  clock S 390px daylight dark
+FAIL  clock M 390px precision light  pixels {"px":1129,"box":[24,199,325,206]}
+FAIL  clock M 390px precision dark  pixels {"px":807,"box":[24,203,325,206]}
+PASS  clock M 390px almanac light
+FAIL  clock M 390px almanac dark  HTML differs; pixels {"px":3644,"box":[24,56,333,217]}
+PASS  clock M 390px daylight light
+PASS  clock M 390px daylight dark
+FAIL  clock L 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock L 390px precision dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock L 390px almanac light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock L 390px almanac dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock L 390px daylight light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock L 390px daylight dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock W 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock W 390px precision dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock W 390px almanac light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock W 390px almanac dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock W 390px daylight light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock W 390px daylight dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock T 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock T 390px precision dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock T 390px almanac light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock T 390px almanac dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock T 390px daylight light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  clock T 390px daylight dark  page.waitForFunction: Timeout 20000ms exceeded.
+PASS  clock S 1440px precision light
+PASS  clock S 1440px precision dark
+PASS  clock S 1440px almanac light
+PASS  clock S 1440px almanac dark
+PASS  clock S 1440px daylight light
+PASS  clock S 1440px daylight dark
+FAIL  clock M 1440px precision light  HTML differs; pixels {"px":517,"box":[40,55,132,65]}
+PASS  clock M 1440px precision dark
+PASS  clock M 1440px almanac light
+PASS  clock M 1440px almanac dark
+PASS  clock M 1440px daylight light
+PASS  clock M 1440px daylight dark
+FAIL  clock L 1440px precision light  pixels {"px":324,"box":[17,30,350,422]}
+FAIL  clock L 1440px precision dark  HTML differs; pixels {"px":603,"box":[18,30,350,422]}
+PASS  clock L 1440px almanac light
+PASS  clock L 1440px almanac dark
+PASS  clock L 1440px daylight light
+PASS  clock L 1440px daylight dark
+FAIL  clock W 1440px precision light  pixels {"px":696,"box":[15,30,722,422]}
+FAIL  clock W 1440px precision dark  pixels {"px":702,"box":[15,30,722,422]}
+PASS  clock W 1440px almanac light
+PASS  clock W 1440px almanac dark
+PASS  clock W 1440px daylight light
+PASS  clock W 1440px daylight dark
+PASS  clock T 1440px precision light
+FAIL  clock T 1440px precision dark  pixels {"px":2108,"box":[0,0,359,856]}
+FAIL  clock T 1440px almanac light  pixels {"px":13950,"box":[0,2,359,902]}
+FAIL  clock T 1440px almanac dark  pixels {"px":15677,"box":[0,1,359,902]}
+PASS  clock T 1440px daylight light
+PASS  clock T 1440px daylight dark
+29 of 60 pass
+
+
