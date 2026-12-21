@@ -1,0 +1,69 @@
+$ node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1&sheet=month' --widths 390,1440 --larger --no-toast
+precision 390 | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>246
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.qcat|Außergewöhnliche Belastungen und Versicherungen] 411>273
+  warn overlap: ellipsis $830,411 of $125,456 158>146
+  warn overlap: ellipsis Over pace · $761,613 over 195>180
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>230
+  warn overlap: ellipsis $829,382 of $123,456 137>96
+precision 390 +Larger | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>246
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.qcat|Außergewöhnliche Belastungen und Versicherungen] 419>273
+  warn overlap: ellipsis $830,411 of $125,456 166>148
+  warn overlap: ellipsis Over pace · $761,613 over 200>178
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>224
+  warn overlap: ellipsis $829,382 of $123,456 155>102
+precision 1440 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>349
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>263
+  warn overlap: ellipsis $829,382 of $123,456 137>109
+precision 1440 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>349
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>256
+  warn overlap: ellipsis $829,382 of $123,456 155>116
+almanac 390 | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>242
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.qcat|Außergewöhnliche Belastungen und Versicherungen] 411>273
+  warn overlap: ellipsis $830,411 of $125,456 158>146
+  warn overlap: ellipsis Over pace · $761,613 over 195>180
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>230
+  warn overlap: ellipsis $829,382 of $123,456 137>96
+almanac 390 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>242
+  warn overlap: ellipsis $830,411 of $125,456 166>148
+  warn overlap: ellipsis Over pace · $761,613 over 200>178
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>224
+  warn overlap: ellipsis $829,382 of $123,456 155>102
+almanac 1440 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>345
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>263
+  warn overlap: ellipsis $829,382 of $123,456 137>109
+almanac 1440 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>345
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>256
+  warn overlap: ellipsis $829,382 of $123,456 155>116
+daylight 390 | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: clipped Budget widget, large 358>358
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>244
+  warn overlap: ellipsis $830,411 of $125,456 158>146
+  warn overlap: ellipsis Over pace · $761,613 over 195>180
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>230
+  warn overlap: ellipsis $829,382 of $123,456 137>96
+daylight 390 +Larger | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>244
+  warn overlap: ellipsis Außergewöhnliche Belastungen [b.qcat|Außergewöhnliche Belastungen und Versicherungen] 419>273
+  warn overlap: ellipsis $830,411 of $125,456 166>148
+  warn overlap: ellipsis Over pace · $761,613 over 200>178
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>224
+  warn overlap: ellipsis $829,382 of $123,456 155>102
+daylight 1440 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>347
+  warn overlap: ellipsis Außergewöhnliche Belastungen 330>263
+  warn overlap: ellipsis $829,382 of $123,456 137>109
+daylight 1440 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>347
+  warn overlap: ellipsis Außergewöhnliche Belastungen 342>256
+  warn overlap: ellipsis $829,382 of $123,456 155>116
+RESULT: PASS (12 warnings)
+
+

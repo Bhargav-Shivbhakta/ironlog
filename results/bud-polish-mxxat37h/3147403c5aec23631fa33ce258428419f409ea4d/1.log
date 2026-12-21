@@ -1,0 +1,132 @@
+$ node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L&long=1' --widths 390,820,1440 --larger --no-toast --jobs tools/test/jobs/budget-polish.json
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>246
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>246
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>276
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>276
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>349
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>349
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>242
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>242
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>272
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>272
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>345
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>345
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) jobs:FAIL(4/4) js:PASS
+  warn overlap: clipped Budget widget, large 358>358
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>244
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>244
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) jobs:FAIL(4/4) js:PASS
+  warn overlap: clipped Budget widget, large 388>388
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>274
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>274
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 518>347
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) jobs:FAIL(4/4) js:PASS
+  warn overlap: ellipsis Pay Electricity · Pay Gebäud 543>347
+  FAIL jobs: Import an OFX file: weekly job needs 5 taps (max 3) [real taps 5, declared 5]
+  FAIL jobs: Percent split: live total and error beside the fields: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Repeat edit form is open: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  FAIL jobs: Import result shown: weekly job needs 4 taps (max 3) [real taps 4, declared 4]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 4 jobs
+RESULT: FAIL (18 failing checks, 18 warnings)
+
+
