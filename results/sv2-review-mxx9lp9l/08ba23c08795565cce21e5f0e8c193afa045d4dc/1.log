@@ -1,0 +1,28 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L&time=06:50' --widths 390,1440 --jobs tools/test/jobs/schedule-review.json --no-toast
+precision 390 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) jobs:PASS(1) js:PASS
+  FAIL overlap: "Deep work 09:00–11:00," over "Yes"
+  warn overlap: clipped Deep work 09:00–11:00, Team  511>328
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+precision 1440 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) jobs:PASS(1) js:PASS
+  FAIL overlap: "Deep work 09:00–11:00," over "Yes"
+  warn overlap: clipped Deep work 09:00–11:00, Team  511>431
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+almanac 390 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) jobs:PASS(1) js:PASS
+  FAIL overlap: "Deep work 09:00–11:00," over "Yes"
+  warn overlap: clipped Deep work 09:00–11:00, Team  511>324
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+almanac 1440 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) jobs:PASS(1) js:PASS
+  FAIL overlap: "Deep work 09:00–11:00," over "Yes"
+  warn overlap: clipped Deep work 09:00–11:00, Team  511>427
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+daylight 390 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) jobs:PASS(1) js:PASS
+  FAIL overlap: "Deep work 09:00–11:00," over "Yes"
+  warn overlap: clipped Deep work 09:00–11:00, Team  511>326
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+daylight 1440 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) jobs:PASS(1) js:PASS
+  FAIL overlap: "Deep work 09:00–11:00," over "Yes"
+  warn overlap: clipped Deep work 09:00–11:00, Team  511>429
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 1 jobs
+RESULT: FAIL (6 failing checks, 6 warnings)
+
+
