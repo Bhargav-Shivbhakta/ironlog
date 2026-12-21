@@ -1,0 +1,15 @@
+$ node tools/review-confirm/sch.js
+L footer normal @390 touch | textsize=- foot [["Discard changes?",28,746,334,22,"ok","17px"],["Keep editing",28,776,180,44,"ok","15px"],["Discard",216,776,146,44,"ok","15px"]] cut=0 | Keep editing -> Morning run X | errs 0
+L footer &text=large @390 touch | textsize=large foot [["Discard changes?",28,745,334,23,"ok","17.9996px"],["Keep editing",28,776,182,44,"ok","15.882px"],["Discard",218,776,145,44,"ok","15.882px"]] cut=0 | Keep editing -> Morning run X | errs 0
+L footer normal @1440 mouse | textsize=- foot [["Discard changes?",1032,802,380,22,"ok","17px"],["Keep editing",1032,832,203,44,"ok","15px"],["Discard",1243,832,169,44,"ok","15px"]] cut=0 | Keep editing -> Morning run X | errs 0
+L footer &text=large @1440 mouse | textsize=large foot [["Discard changes?",1032,801,380,23,"ok","17.9996px"],["Keep editing",1032,832,205,44,"ok","15.882px"],["Discard",1245,832,168,44,"ok","15.882px"]] cut=0 | Keep editing -> Morning run X | errs 0
+Cats then x @390 touch | in cats: "Edit categories Names, colours and words Sleep Bui" | x asks=true | Keep -> Read a book | Discard -> sheets open 0 | errs 0
+Cats then x @1440 mouse | in cats: "Edit categories Names, colours and words Sleep Bui" | x asks=true | Keep -> Read a book | Discard -> sheets open 0 | errs 0
+M grid tap empty @390 touch | s.wg.add|2026-12-16 y→expected ~22:14 | Add to ScheduleAn appointment or one-off | checked: s.add.kind|event,s.add.day|2026-12-16,s.add.start|22:15,s.add.len|30,s.add.rep|once | inputs: add-say=,add-title= | errs 0
+M grid drag empty @390 touch | drag 494→554 start expected ~13:24 | This weekMonday 14 December to Sunday 20 December | checked: s.week.mode|grid | inputs:  | errs 0
+M grid tap event @390 touch | tapped "Team call, Monday 14:00" → Team call Monday 14 December · 14:00 – 14:30 · weekly Join video call Title Day Today Tomorrow Wed 16 Thu 17 Fri 18 Sat 19 Sun 20 Starts End | errs 0
+M grid tap empty @1440 mouse | s.wg.add|2026-12-16 y→expected ~22:14 | Add to ScheduleAn appointment or one-off | checked: s.add.kind|event,s.add.day|2026-12-16,s.add.start|22:15,s.add.len|30,s.add.rep|once | inputs: add-say=,add-title= | errs 0
+M grid drag empty @1440 mouse | drag 370→430 start expected ~13:24 | Add to ScheduleAn appointment or one-off | checked: s.add.kind|event,s.add.day|2026-12-17,s.add.start|13:30,s.add.len|30,s.add.rep|once | inputs: add-say=,add-title= | errs 0
+M grid tap event @1440 mouse | tapped "Team call, Monday 14:00" → Team call Monday 14 December · 14:00 – 14:30 · weekly Join video call Title Day Today Tomorrow Wed 16 Thu 17 Fri 18 Sat 19 Sun 20 Starts End | errs 0
+
+

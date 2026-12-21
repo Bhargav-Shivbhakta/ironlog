@@ -1,0 +1,11 @@
+$ node tools/review-confirm/schdoor.js
+K door @390 ERROR TimeoutError: locator.waitFor: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('.sheet [data-act^="s.tk.open|"]').first() to be visible
+ errs 
+K door @1440 ERROR TimeoutError: locator.waitFor: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('.widget[data-type="schedule"] .sumline').first() to be visible
+ errs 
+
+
