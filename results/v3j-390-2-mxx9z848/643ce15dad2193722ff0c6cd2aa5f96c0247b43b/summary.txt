@@ -1,0 +1,2 @@
+request: v3j-390-2-mxx9z848 by builder
+PASS 472s #1 python3 -c "import json;j=json.load(open('tools/test/jobs/schedule-l.json'));n=len(j);k=n//3;json.dump(j[2*k:(n if 2==2 else (2+1)*k)],open('/tmp/j.json','w'))" && node tools/test/training-taps.js /tmp/j.json --page 'features/schedule/dev.html?widgets=schedule:L' --widths 390
