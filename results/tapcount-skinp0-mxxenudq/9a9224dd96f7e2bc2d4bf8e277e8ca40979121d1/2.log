@@ -1,0 +1,14 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-l.json --page "features/skin/dev.html?widgets=skin:L" --widths 390; true
+PASS precision 390 | daily  1 tap  | L: 1 Tick a step (one tap)
+PASS precision 390 | daily  1 tap  | L: 1 Undo from the toast
+PASS precision 390 | daily  0 taps | L: 2 See product and amount under a step
+PASS precision 390 | daily  1 tap  | L: 3 Read a step's instructions (tap the name)
+PASS precision 390 | daily  1 tap  | L: 6 Wait timer starts by itself on the tick
+PASS precision 390 | daily  0 taps | L: 13 See product stock (low, out)
+PASS precision 390 | weekly 2 taps | L: 14 Mark a product refilled (step, Refilled)
+PASS precision 390 | daily  0 taps | L: 16 See streak
+PASS precision 390 | daily  1 tap  | L: 4 Due note for a step that is not due today (Shower section)
+PASS precision 390 | weekly 2 taps | L: 5 Tick all (menu, Tick all)
+PASS precision 390 | daily  1 tap  | L: 7 How it feels: Better (saves on the tap)
+
+ERROR spawnSync bash ETIMEDOUT

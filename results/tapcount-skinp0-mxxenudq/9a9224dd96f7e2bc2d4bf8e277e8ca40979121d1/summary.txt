@@ -1,0 +1,5 @@
+request: tapcount-skinp0-mxxenudq by builder
+PASS 503s #1 V=1 node tools/test/training-taps.js tools/test/jobs/skin-app.json --page "features/skin/dev.html?widgets=skin:L&app=today" --widths 390; true
+TIMEOUT 720s #2 V=1 node tools/test/training-taps.js tools/test/jobs/skin-l.json --page "features/skin/dev.html?widgets=skin:L" --widths 390; true
+PASS 376s #3 V=1 node tools/test/training-taps.js tools/test/jobs/skin-m.json --page "features/skin/dev.html?widgets=skin:M" --widths 390; true
+PASS 190s #4 V=1 node tools/test/training-taps.js tools/test/jobs/skin-s.json --page "features/skin/dev.html?widgets=skin:S" --widths 390; true
