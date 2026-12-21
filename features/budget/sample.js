@@ -16,6 +16,8 @@ export async function seedSample({ engine }, today) {
   await E.put('bills', 'personal', { name: 'Internet', amount: 40, categoryId: cat.Home, dueDay: +d(-1).slice(8), freq: 'monthly', nextDue: null, auto: false, lastLoggedMonth: d(0).slice(0, 7) });
   await E.put('bills', 'personal', { name: 'Electricity', amount: 64, categoryId: cat.Home, dueDay: +d(1).slice(8), freq: 'monthly', nextDue: null, auto: false, lastLoggedMonth: null });
   await E.put('recurring', 'personal', { amount: 25, type: 'expense', categoryId: cat.Health, who: null, note: 'Gym', freq: 'monthly', startDate: d(10), endDate: '', nextIndex: 0, paused: false, createdAt: 600 });
+  // four more repeats, all starting later, so the Bills tab has more than fit at once
+  for (const [k, [note, amount]] of [['Phone', 30], ['Music', 11], ['Insurance', 52], ['Cleaner', 40]].entries()) await E.put('recurring', 'personal', { amount, type: 'expense', categoryId: cat.Home, who: null, note, freq: 'monthly', startDate: d(12 + 2 * k), endDate: '', nextIndex: 0, paused: false, createdAt: 601 + k });
   await E.put('debts', 'personal', { name: 'Card', balance: 900, apr: 19, min: 35, dueDay: +d(11).slice(8) });
   await E.put('income', 'personal', { name: 'Payday', amount: 2100, frequency: 'Monthly', nextDate: d(14) });
   // earlier months, so History, Reviews and Net worth have something to show (made up)

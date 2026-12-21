@@ -93,10 +93,10 @@ export function installBudget({ model: m, registry, look = () => document.docume
   async function importCheck() {
     const i = D.imp = D.imp || { text: '' }; i.err = ''; i.rows = null; i.note = ''; const L = await lazy(), { parseCsv, guessMapping, toCandidates, dedupe, detectFormat, parseOfx, parseQif } = L, fmt = detectFormat(i.text); let c;
     if (fmt === 'ofx' || fmt === 'qif') {
-      c = fmt === 'ofx' ? parseOfx(i.text) : parseQif(i.text); if (!c.rows.length) { i.err = 'No transactions could be read from that file.'; return; }
+      c = fmt === 'ofx' ? parseOfx(i.text) : parseQif(i.text); if (!c.rows.length) { i.err = 'No transactions could be read from that text.'; return; }
       if (c.currency && c.currency !== eng.currency) i.note = `This file is in ${c.currency}; your budget uses ${eng.currency}. Amounts are not converted.`;
     } else {
-      const rows = parseCsv(i.text); if (rows.length < 2) { i.err = 'That file has no rows. Check it is the bank file (CSV, OFX or QIF).'; return; }
+      const rows = parseCsv(i.text); if (rows.length < 2) { i.err = 'No rows found in that text. Check it is the bank export (CSV, OFX or QIF).'; return; }
       const map = guessMapping(rows[0]); if (!map.ok) { i.err = 'Could not find the date and amount columns. The first line should name them (Date, Amount).'; return; }
       c = toCandidates(rows, map);
     }
@@ -146,6 +146,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
     impcheck: async () => { await importCheck(); return redrawSheet(); }, impgo: async () => { const r = await importGo(); await done(r); },
     export: async () => done(await exportCsv()),
     // shortcuts from the widget: a repeat (Bills tab), a new bill (Bills tab) and a category (month sheet) open their own form; saving closes it and shows the toast with Undo
+    allrepeats: async () => { await ensureApp(); await loadData(); return appActsMap.sec('recurring'); },
     rrow: async (a) => { await ensureApp(); await loadData(); appBox.A.from = 'widget'; return appActsMap.row('recurring|' + a); },
     addbill: async () => { await ensureApp(); await loadData(); appBox.A.from = 'widget'; return appActsMap.add('bills'); },
     catedit: async (a) => { await ensureApp(); await loadData(); appBox.A.from = 'month'; return appActsMap.row('categories|' + a); },

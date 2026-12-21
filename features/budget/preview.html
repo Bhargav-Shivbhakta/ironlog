@@ -26,6 +26,7 @@ if (q.get('long') === '1') await (await import('./long-sample.js')).seedLong(b.e
 if (q.get('svc')) await b.engine.settings({ services: Object.fromEntries(q.get('svc').split(',').map((k) => [k, true])) });
 if (q.get('sheet')) setTimeout(() => b.widget.show(q.get('sheet')), 300);
 if (q.get('sec')) setTimeout(() => b.widget.section(q.get('sec')), 300);
+if (q.get('panel')) setTimeout(() => document.querySelector('[data-act="b.panel|' + q.get('panel') + '"]')?.click(), 300);
 window.__budget = b;
 mountGrid(document.getElementById('app-root'), { layout: [{ id: 'budget-1', type, size }], registry });
 </script>

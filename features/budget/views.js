@@ -21,7 +21,7 @@ export function needsLine(m, v) {
   return `<button type="button" class="needs" data-act="b.needs">${ic('bell', 'icon--s')}<span class="t">${n.length} thing${n.length > 1 ? 's need' : ' needs'} you<small>${esc(n.map((x) => needText(m, x)).join(' · '))}</small></span>${ic('chevron-right', 'icon--s chev')}</button>`;
 }
 // carried: the month sheet adds a line when an envelope category brings money (or a shortfall) from earlier months
-export function catMeter(m, c, carried) { const $ = fx(m), o = c.spent > c.budget; const [open, close] = carried && c.id ? [`<button type="button" class="cm cmbtn" data-act="b.catedit|${c.scope}|${esc(c.id)}" aria-label="${esc(`${c.name}: ${$(c.spent, { round: 1 })} of ${$(c.budget)}. Change this budget`)}">`, '</button>'] : ['<div class="cm">', '</div>']; return `${open}<div class="meter-top"><b>${esc(c.name)}</b><span>${$(c.spent, { round: 1 })} of ${$(c.budget)}</span></div>${bar(c.spent / c.budget, o)}${carried && c.carry ? `<p class="wsub">${c.carry > 0 ? `Includes ${$(c.carry, { round: 1 })} carried over` : `Less ${$(-c.carry, { round: 1 })} carried over`}</p>` : ''}${close}`; }
+export function catMeter(m, c, carried) { const $ = fx(m), o = c.spent > c.budget; const [open, close] = carried && c.id ? [`<button type="button" class="cm cmbtn" data-act="b.catedit|${c.scope}|${esc(c.id)}" aria-label="${esc(`${c.name}: ${$(c.spent, { round: 1 })} of ${$(c.budget)}. Change this budget`)}">`, '</button>'] : ['<div class="cm">', '</div>']; return `${open}<div class="meter-top"><b>${esc(c.name)}</b><span>${$(c.spent, { round: 1 })} of ${$(c.budget)}${close === '</button>' ? ic('chevron-right', 'icon--s chev') : ''}</span></div>${bar(c.spent / c.budget, o)}${carried && c.carry ? `<p class="wsub">${c.carry > 0 ? `Includes ${$(c.carry, { round: 1 })} carried over` : `Less ${$(-c.carry, { round: 1 })} carried over`}</p>` : ''}${close}`; }
 const spark = (m, v) => { const $ = fx(m), P = v.proj, pts = P.pts, mx = Math.max(...pts), mn = Math.min(0, P.min), W = 300, H = 56, pad = 4, y = (q) => pad + (H - 2 * pad) * (1 - (q - mn) / ((mx - mn) || 1)), x = (i) => i * (W / 30);
   const d = pts.map((q, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(q).toFixed(1)).join(' ');
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Projected balance for 30 days: from ${$(pts[0], { round: 1 })} today to about ${$(P.end, { round: 1 })}, lowest ${$(P.min, { round: 1 })}"><path class="ar" d="${d} L${W} ${H} L0 ${H} Z"/><path class="ln" d="${d}" vector-effect="non-scaling-stroke"/></svg>`; };
@@ -53,11 +53,16 @@ const comingRows = (m, v) => v.coming.map((c) => billRow(m, c)).slice(0, 12);
 // the repeats sit under the bills (tap one to change or delete it, straight from here), and a bill can be added from here
 function repeatRows(m, v) {
   const $ = fx(m), all = ['personal', 'shared'].flatMap((sc) => ((v.book[sc] && v.book[sc].recurring) || []).map((r) => ({ ...r, _scope: sc })));
-  return all.slice(0, 4).map((r, i) => { const h = `<button type="button" class="wl rowbtn" data-act="b.rrow|${r._scope}|${esc(r.id)}" aria-label="${esc(`${r.note || v.cl.name(r._scope, r.categoryId)}, ${$(Number(r.amount) || 0)}, ${recurSummary(r)}. Change or delete this repeat`)}"><span class="t"><span>${esc(r.note || v.cl.name(r._scope, r.categoryId))}</span><small>${$(Number(r.amount) || 0)} · ${esc(recurSummary(r))}${r.paused ? ' · paused' : ''}</small></span>${ic('chevron-right', 'icon--s chev')}</button>`; return i > 0 ? xr(h) : h; }).join('');
+  const name = (r) => r.note || v.cl.name(r._scope, r.categoryId), amt = (r) => $(Number(r.amount) || 0);
+  const open = (r, cls, inner) => `<button type="button" class="${cls}" data-act="b.rrow|${r._scope}|${esc(r.id)}" aria-label="${esc(`${name(r)}, ${amt(r)}, ${recurSummary(r)}. Change or delete this repeat`)}">${inner}</button>`;
+  if (all.length === 1) return open(all[0], 'wl rowbtn', `<span class="t"><span>${esc(name(all[0]))}</span><small>${amt(all[0])} · ${esc(recurSummary(all[0]))}</small></span>${ic('chevron-right', 'icon--s chev')}`);
+  // two or more: one row that swipes sideways, so every repeat stays one tap away however small the widget is
+  return all.length ? `<div class="chips chips--scroll" role="group" aria-label="Repeats">${all.map((r) => open(r, 'chip', `${esc(name(r))} · ${amt(r)}`)).join('')}</div>` : '';
 }
+const repeatCount = (v) => ['personal', 'shared'].reduce((n, sc) => n + ((v.book[sc] && v.book[sc].recurring) || []).length, 0);
 function panelBills(m, v) {
   const rows = comingRows(m, v), rep = repeatRows(m, v);
-  return (rows.length ? rows.map((x, i) => (i > 1 ? xr(x.h) : x.h)).join('') : '<p class="wsub">No bills or paydays in the next 30 days.</p>') + (rep ? xr('<p class="wsec">Repeats</p>') + rep : '') + `<div class="wrow2">${btn('addbill', 'Add a bill', 'btn--plain btn--flush')}</div>`;
+  return (rows.length ? rows.map((x, i) => (i > 1 ? xr(x.h) : x.h)).join('') : '<p class="wsub">No bills or paydays in the next 30 days.</p>') + (rep ? xr('<p class="wsec">Repeats</p>') + rep : '') + `<div class="wrow2">${btn('addbill', 'Add a bill', 'btn--plain btn--flush')}${repeatCount(v) > 2 ? btn('allrepeats', 'See all repeats', 'btn--plain') : ''}</div>`;
 }
 export function sharedHead(m, v) {
   const o = v.owe, n = o.unsettled.length;

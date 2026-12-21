@@ -196,3 +196,10 @@ test('(T) History: category and month are one tap each (no Filters step); the im
   const { importResult, importFoot, SHEETS } = await import('./sheets.js'); assert.match(importResult({ rows: { fresh: [1], dup: [], skipped: 0 } }), /<b>1<\/b> new/); assert.match(importFoot({ rows: { fresh: [1, 2] } }), /Import 2/); assert.match(importFoot({}), /disabled/);
   assert.doesNotMatch(SHEETS.import(d.model, { imp: { text: '' } }).f, /Check the file/);
 });
+
+test('(V3) Bills tab: 5 repeats are all one tap away, with See all; month meters show they open; a bad paste is called text', async () => {
+  const { model } = await mk(); model.state.panel = 'bills'; await model.load();
+  const L = widgetBody(model, 'L', 'precision'); assert.equal((L.match(/data-act="b\.rrow\|/g) || []).length, 5); assert.match(L, /data-act="b\.allrepeats"[^>]*>See all repeats/);
+  const { SHEETS } = await import('./sheets.js'); assert.match(SHEETS.month(model).b, /class="cm cmbtn"[^]*?chev[^]*?<\/button>/);
+  const src = (await import('node:fs')).readFileSync(new URL('./widget.js', import.meta.url), 'utf8'); assert.doesNotMatch(src, /That file has no rows|from that file/); assert.match(src, /No rows found in that text/);
+});

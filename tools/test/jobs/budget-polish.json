@@ -98,5 +98,33 @@
     "expect": "They wait in New from bank or file"
    }
   ]
+ },
+ {
+  "name": "Edit the 5th of 5 repeats",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"budget\"] [data-act=\"b.panel|bills\"]"
+   },
+   {
+    "click": ".widget[data-type=\"budget\"] .chips [data-act^=\"b.rrow\"]:nth-child(5)"
+   },
+   {
+    "fill": [
+     "#f-amount",
+     "44"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.fsave\"]"
+   },
+   {
+    "expect": "Saved "
+   },
+   {
+    "toast": true
+   }
+  ]
  }
 ]
