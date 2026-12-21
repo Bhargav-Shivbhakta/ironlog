@@ -1,0 +1,1864 @@
+{
+ "when": "2026-12-21T12:55:16.925Z",
+ "net": "fast4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "today",
+   "vp": "phone",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 823409,
+    "bytesGz": 289990,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 162,
+      "d": 222,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 613,
+      "d": 60,
+      "blk": 10,
+      "s": [
+       "59 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 41,
+    "errs": 1
+   },
+   "warm": {
+    "readyMs": 960,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 970,
+    "bytesRaw": 959379,
+    "bytesGz": 386546,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 3,
+    "longMs": 244,
+    "longMax": 132,
+    "loaf": [
+     {
+      "t": 99,
+      "d": 67,
+      "blk": 13,
+      "s": [
+       "60 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 521,
+      "d": 65,
+      "blk": 15,
+      "s": [
+       "64 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 903,
+      "d": 57,
+      "blk": 3,
+      "s": [
+       "52 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 52,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 613,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "training",
+   "vp": "phone",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 785472,
+    "bytesGz": 275375,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 80,
+    "req": 80,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 57,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 157,
+      "d": 214,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 585,
+      "d": 59,
+      "blk": 9,
+      "s": [
+       "57 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 957,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 919493,
+    "bytesGz": 370861,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "longTasks": 3,
+    "longMs": 178,
+    "longMax": 71,
+    "loaf": [
+     {
+      "t": 502,
+      "d": 74,
+      "blk": 24,
+      "s": [
+       "74 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 94,
+      "d": 61,
+      "blk": 6,
+      "s": [
+       "55 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 947,
+      "d": 56,
+      "blk": 0,
+      "s": [
+       "9 Scheduler.yield.then  chunk-G6GFNXYW.js -1"
+      ]
+     },
+     {
+      "t": 894,
+      "d": 51,
+      "blk": 1,
+      "s": [
+       "50 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "diet",
+   "vp": "phone",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 785464,
+    "bytesGz": 275373,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 80,
+    "req": 80,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 157,
+      "d": 215,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 582,
+      "d": 57,
+      "blk": 6,
+      "s": [
+       "55 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 928,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 984,
+    "bytesRaw": 919485,
+    "bytesGz": 370859,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "longTasks": 3,
+    "longMs": 175,
+    "longMax": 70,
+    "loaf": [
+     {
+      "t": 480,
+      "d": 67,
+      "blk": 17,
+      "s": [
+       "67 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 913,
+      "d": 60,
+      "blk": 0,
+      "s": [
+       "10 Scheduler.yield.then  chunk-G6GFNXYW.js -1"
+      ]
+     },
+     {
+      "t": 94,
+      "d": 56,
+      "blk": 5,
+      "s": [
+       "54 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 52,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "todo",
+   "vp": "phone",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 785465,
+    "bytesGz": 275374,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 80,
+    "req": 80,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 57,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 155,
+      "d": 214,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 584,
+      "d": 57,
+      "blk": 7,
+      "s": [
+       "56 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 958,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1014,
+    "bytesRaw": 919486,
+    "bytesGz": 370860,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "longTasks": 3,
+    "longMs": 172,
+    "longMax": 71,
+    "loaf": [
+     {
+      "t": 510,
+      "d": 71,
+      "blk": 21,
+      "s": [
+       "70 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 99,
+      "d": 64,
+      "blk": 9,
+      "s": [
+       "57 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 946,
+      "d": 60,
+      "blk": 0,
+      "s": [
+       "11 Scheduler.yield.then  chunk-G6GFNXYW.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 54,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "schedule",
+   "vp": "phone",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 785472,
+    "bytesGz": 275374,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 80,
+    "req": 80,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 157,
+      "d": 222,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 598,
+      "d": 60,
+      "blk": 10,
+      "s": [
+       "58 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 1000,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 843,
+    "bytesRaw": 919493,
+    "bytesGz": 370860,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "longTasks": 3,
+    "longMs": 201,
+    "longMax": 74,
+    "loaf": [
+     {
+      "t": 539,
+      "d": 74,
+      "blk": 24,
+      "s": [
+       "74 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 62,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 108,
+      "d": 62,
+      "blk": 8,
+      "s": [
+       "57 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 931,
+      "d": 57,
+      "blk": 7,
+      "s": [
+       "55 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "grocery",
+   "vp": "phone",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 785470,
+    "bytesGz": 275374,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 80,
+    "req": 80,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 156,
+      "d": 215,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 582,
+      "d": 57,
+      "blk": 6,
+      "s": [
+       "55 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 804,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 839,
+    "bytesRaw": 919491,
+    "bytesGz": 370860,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "longTasks": 2,
+    "longMs": 126,
+    "longMax": 72,
+    "loaf": [
+     {
+      "t": 476,
+      "d": 72,
+      "blk": 22,
+      "s": [
+       "71 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 915,
+      "d": 61,
+      "blk": 0,
+      "s": [
+       "11 Scheduler.yield.then  chunk-G6GFNXYW.js -1"
+      ]
+     },
+     {
+      "t": 84,
+      "d": 58,
+      "blk": 5,
+      "s": [
+       "53 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 4,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "budget",
+   "vp": "phone",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 785468,
+    "bytesGz": 275374,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 80,
+    "req": 80,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 156,
+      "d": 214,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 585,
+      "d": 60,
+      "blk": 9,
+      "s": [
+       "59 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 797,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 854,
+    "bytesRaw": 919489,
+    "bytesGz": 370860,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "longTasks": 3,
+    "longMs": 176,
+    "longMax": 66,
+    "loaf": [
+     {
+      "t": 897,
+      "d": 84,
+      "blk": 23,
+      "s": [
+       "51 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 515,
+      "d": 66,
+      "blk": 16,
+      "s": [
+       "66 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 108,
+      "d": 63,
+      "blk": 8,
+      "s": [
+       "57 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 4,
+      "d": 56,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "skin",
+   "vp": "phone",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 791327,
+    "bytesGz": 278081,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 156,
+      "d": 219,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 589,
+      "d": 58,
+      "blk": 8,
+      "s": [
+       "56 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 810,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 840,
+    "bytesRaw": 922670,
+    "bytesGz": 372573,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 3,
+    "longMs": 185,
+    "longMax": 74,
+    "loaf": [
+     {
+      "t": 327,
+      "d": 65,
+      "blk": 15,
+      "s": [
+       "65 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 762,
+      "d": 64,
+      "blk": 0,
+      "s": [
+       "11 Scheduler.yield.then  chunk-G6GFNXYW.js -1"
+      ]
+     },
+     {
+      "t": 87,
+      "d": 62,
+      "blk": 6,
+      "s": [
+       "55 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 4,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "chores",
+   "vp": "phone",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 791331,
+    "bytesGz": 278082,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 60,
+    "longMax": 60,
+    "loaf": [
+     {
+      "t": 157,
+      "d": 256,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 628,
+      "d": 75,
+      "blk": 25,
+      "s": [
+       "72 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 812,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 872,
+    "bytesRaw": 919489,
+    "bytesGz": 370861,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "longTasks": 3,
+    "longMs": 181,
+    "longMax": 71,
+    "loaf": [
+     {
+      "t": 747,
+      "d": 87,
+      "blk": 25,
+      "s": [
+       "52 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 360,
+      "d": 71,
+      "blk": 21,
+      "s": [
+       "70 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 96,
+      "d": 63,
+      "blk": 11,
+      "s": [
+       "57 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 4,
+      "d": 52,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "pledge",
+   "vp": "phone",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 785468,
+    "bytesGz": 275374,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 80,
+    "req": 80,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 156,
+      "d": 215,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 589,
+      "d": 60,
+      "blk": 10,
+      "s": [
+       "58 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 965,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 827,
+    "bytesRaw": 904366,
+    "bytesGz": 365547,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 88,
+    "req": 88,
+    "missing": [],
+    "longTasks": 3,
+    "longMs": 189,
+    "longMax": 80,
+    "loaf": [
+     {
+      "t": 521,
+      "d": 85,
+      "blk": 35,
+      "s": [
+       "85 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 98,
+      "d": 67,
+      "blk": 13,
+      "s": [
+       "61 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 923,
+      "d": 56,
+      "blk": 5,
+      "s": [
+       "54 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 55,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "today",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 823409,
+    "bytesGz": 289990,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 61,
+    "longMax": 61,
+    "loaf": [
+     {
+      "t": 157,
+      "d": 213,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 600,
+      "d": 62,
+      "blk": 12,
+      "s": [
+       "58 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 41,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 967,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 961126,
+    "bytesGz": 387710,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 94,
+    "req": 94,
+    "missing": [],
+    "longTasks": 4,
+    "longMs": 241,
+    "longMax": 76,
+    "loaf": [
+     {
+      "t": 518,
+      "d": 71,
+      "blk": 21,
+      "s": [
+       "70 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 100,
+      "d": 62,
+      "blk": 11,
+      "s": [
+       "58 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 908,
+      "d": 58,
+      "blk": 8,
+      "s": [
+       "57 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 4,
+      "d": 54,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 620,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "training",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 785472,
+    "bytesGz": 275375,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 80,
+    "req": 80,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 61,
+    "longMax": 61,
+    "loaf": [
+     {
+      "t": 156,
+      "d": 219,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 590,
+      "d": 63,
+      "blk": 12,
+      "s": [
+       "59 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 776,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 857,
+    "bytesRaw": 919493,
+    "bytesGz": 370861,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "longTasks": 3,
+    "longMs": 174,
+    "longMax": 67,
+    "loaf": [
+     {
+      "t": 945,
+      "d": 73,
+      "blk": 10,
+      "s": [
+       "10 Scheduler.yield.then  chunk-G6GFNXYW.js -1"
+      ]
+     },
+     {
+      "t": 508,
+      "d": 72,
+      "blk": 22,
+      "s": [
+       "71 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 93,
+      "d": 66,
+      "blk": 10,
+      "s": [
+       "57 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 4,
+      "d": 54,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "diet",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 791327,
+    "bytesGz": 278080,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 156,
+      "d": 212,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 583,
+      "d": 59,
+      "blk": 9,
+      "s": [
+       "55 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 800,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 881,
+    "bytesRaw": 920938,
+    "bytesGz": 371729,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 4,
+    "longMs": 227,
+    "longMax": 73,
+    "loaf": [
+     {
+      "t": 345,
+      "d": 74,
+      "blk": 24,
+      "s": [
+       "73 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 789,
+      "d": 71,
+      "blk": 8,
+      "s": [
+       "11 Scheduler.yield.then  chunk-G6GFNXYW.js -1"
+      ]
+     },
+     {
+      "t": 94,
+      "d": 65,
+      "blk": 11,
+      "s": [
+       "57 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 736,
+      "d": 53,
+      "blk": 2,
+      "s": [
+       "52 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "todo",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 791328,
+    "bytesGz": 278081,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 60,
+    "longMax": 60,
+    "loaf": [
+     {
+      "t": 156,
+      "d": 211,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 581,
+      "d": 68,
+      "blk": 17,
+      "s": [
+       "64 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 775,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 828,
+    "bytesRaw": 919486,
+    "bytesGz": 370860,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "longTasks": 3,
+    "longMs": 171,
+    "longMax": 68,
+    "loaf": [
+     {
+      "t": 717,
+      "d": 90,
+      "blk": 29,
+      "s": [
+       "47 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 332,
+      "d": 68,
+      "blk": 18,
+      "s": [
+       "68 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 83,
+      "d": 60,
+      "blk": 6,
+      "s": [
+       "53 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "schedule",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 791335,
+    "bytesGz": 278081,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 156,
+      "d": 212,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 583,
+      "d": 59,
+      "blk": 9,
+      "s": [
+       "56 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 799,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 885,
+    "bytesRaw": 919591,
+    "bytesGz": 370958,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 3,
+    "longMs": 182,
+    "longMax": 66,
+    "loaf": [
+     {
+      "t": 791,
+      "d": 73,
+      "blk": 8,
+      "s": [
+       "12 Scheduler.yield.then  chunk-G6GFNXYW.js -1"
+      ]
+     },
+     {
+      "t": 348,
+      "d": 71,
+      "blk": 21,
+      "s": [
+       "70 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 86,
+      "d": 64,
+      "blk": 9,
+      "s": [
+       "55 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 737,
+      "d": 54,
+      "blk": 3,
+      "s": [
+       "53 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "grocery",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 791333,
+    "bytesGz": 278081,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 156,
+      "d": 212,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 583,
+      "d": 64,
+      "blk": 13,
+      "s": [
+       "60 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 788,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 873,
+    "bytesRaw": 919611,
+    "bytesGz": 370975,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 4,
+    "longMs": 230,
+    "longMax": 67,
+    "loaf": [
+     {
+      "t": 769,
+      "d": 77,
+      "blk": 13,
+      "s": [
+       "12 Scheduler.yield.then  chunk-G6GFNXYW.js -1"
+      ]
+     },
+     {
+      "t": 331,
+      "d": 66,
+      "blk": 16,
+      "s": [
+       "66 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 91,
+      "d": 62,
+      "blk": 8,
+      "s": [
+       "55 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 714,
+      "d": 55,
+      "blk": 4,
+      "s": [
+       "53 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "budget",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 791331,
+    "bytesGz": 278081,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 57,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 155,
+      "d": 216,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 583,
+      "d": 62,
+      "blk": 12,
+      "s": [
+       "57 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 792,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 847,
+    "bytesRaw": 919489,
+    "bytesGz": 370860,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "longTasks": 2,
+    "longMs": 125,
+    "longMax": 68,
+    "loaf": [
+     {
+      "t": 728,
+      "d": 96,
+      "blk": 34,
+      "s": [
+       "51 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 343,
+      "d": 68,
+      "blk": 18,
+      "s": [
+       "68 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 91,
+      "d": 65,
+      "blk": 11,
+      "s": [
+       "58 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 0
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "skin",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 791327,
+    "bytesGz": 278081,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 60,
+    "longMax": 60,
+    "loaf": [
+     {
+      "t": 156,
+      "d": 213,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 584,
+      "d": 60,
+      "blk": 10,
+      "s": [
+       "57 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 798,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 884,
+    "bytesRaw": 922670,
+    "bytesGz": 372573,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 4,
+    "longMs": 228,
+    "longMax": 71,
+    "loaf": [
+     {
+      "t": 786,
+      "d": 77,
+      "blk": 12,
+      "s": [
+       "11 Scheduler.yield.then  chunk-G6GFNXYW.js -1"
+      ]
+     },
+     {
+      "t": 350,
+      "d": 68,
+      "blk": 18,
+      "s": [
+       "67 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 93,
+      "d": 63,
+      "blk": 9,
+      "s": [
+       "55 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 733,
+      "d": 52,
+      "blk": 2,
+      "s": [
+       "52 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "chores",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 791331,
+    "bytesGz": 278082,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 156,
+      "d": 211,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 579,
+      "d": 61,
+      "blk": 11,
+      "s": [
+       "58 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 790,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 875,
+    "bytesRaw": 922209,
+    "bytesGz": 372249,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 4,
+    "longMs": 233,
+    "longMax": 70,
+    "loaf": [
+     {
+      "t": 778,
+      "d": 74,
+      "blk": 10,
+      "s": [
+       "11 Scheduler.yield.then  chunk-G6GFNXYW.js -1"
+      ]
+     },
+     {
+      "t": 338,
+      "d": 69,
+      "blk": 19,
+      "s": [
+       "68 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 83,
+      "d": 64,
+      "blk": 10,
+      "s": [
+       "57 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 4,
+      "d": 59,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 0
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  },
+  {
+   "door": "pledge",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": null,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": null,
+    "bytesRaw": 785468,
+    "bytesGz": 275374,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 80,
+    "req": 80,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 60,
+    "longMax": 60,
+    "loaf": [
+     {
+      "t": 156,
+      "d": 214,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 585,
+      "d": 64,
+      "blk": 13,
+      "s": [
+       "60 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 40,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 945,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 879,
+    "bytesRaw": 919489,
+    "bytesGz": 370860,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "longTasks": 4,
+    "longMs": 231,
+    "longMax": 67,
+    "loaf": [
+     {
+      "t": 498,
+      "d": 67,
+      "blk": 17,
+      "s": [
+       "66 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 90,
+      "d": 63,
+      "blk": 9,
+      "s": [
+       "55 http://hub.test/assets/boot-XUKNMODE.js  boot-XUKNMODE.js 0"
+      ]
+     },
+     {
+      "t": 882,
+      "d": 52,
+      "blk": 2,
+      "s": [
+       "51 import.then  chunk-N4Q26GPV.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 168,
+    "errs": 1
+   },
+   "errs": [
+    "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-Val1qVCs18KMue/Ylab4JNjchv6XRDl30Kpc0jCAuvs=' 'sha256-qsp+DB9MnFiSRdPnayzGbLir+71lqd6WHb3YxD/RFl4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"
+   ]
+  }
+ ],
+ "tap": []
+}
