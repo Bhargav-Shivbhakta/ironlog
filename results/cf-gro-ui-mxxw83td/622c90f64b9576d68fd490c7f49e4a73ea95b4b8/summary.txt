@@ -1,0 +1,4 @@
+request: cf-gro-ui-mxxw83td by builder
+PASS 41s #1 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L' --widths 390,820,1440 --larger --no-toast
+PASS 153s #2 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L' --widths 390,1440 --larger --jobs tools/test/jobs/grocery-products.json
+PASS 208s #3 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-products.json --page 'features/grocery/dev.html?widgets=grocery:L' --widths 390,1440
