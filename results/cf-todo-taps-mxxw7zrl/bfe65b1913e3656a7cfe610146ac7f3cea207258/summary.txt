@@ -1,0 +1,8 @@
+request: cf-todo-taps-mxxw7zrl by builder
+PASS 190s #1 V=1 node tools/test/training-taps.js tools/test/jobs/todo-m.json --page 'features/todo/dev.html?widgets=todo:M' --widths 390
+PASS 127s #2 V=1 node tools/test/training-taps.js tools/test/jobs/todo-s.json --page 'features/todo/dev.html?widgets=todo:S' --widths 390
+PASS 565s #3 V=1 node tools/test/training-taps.js tools/test/jobs/todo-upnext-l.json --page 'features/todo/dev.html?widgets=upnext:L' --widths 390
+PASS 127s #4 V=1 node tools/test/training-taps.js tools/test/jobs/todo-upnext-m.json --page 'features/todo/dev.html?widgets=upnext:M' --widths 390
+PASS 127s #5 V=1 node tools/test/training-taps.js tools/test/jobs/todo-upnext-s.json --page 'features/todo/dev.html?widgets=upnext:S' --widths 390
+PASS 692s #6 V=1 node tools/test/training-taps.js tools/test/jobs/todo-tall.json --page 'features/todo/dev.html?widgets=todo:T' --widths 1440
+PASS 252s #7 V=1 node tools/test/training-taps.js tools/test/jobs/todo-wide.json --page 'features/todo/dev.html?widgets=todo:W' --widths 1440
