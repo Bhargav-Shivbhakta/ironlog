@@ -3,6 +3,8 @@
 // `workouts` and `cardio` are read. Anything from a watch or an import (src other than manual, for example Strava) is never counted in these views.
 // People come from the Sharing layer: deps.sharing.people() -> [{uid, name, role: 'partner'|'buddy'|'group'|'client'|'coach'}]  ('client' = someone I coach).
 import { addDays, weekday } from '../../engines/time/civil.js';
+import { assignedFor, asPlanEntries } from './circle-core.js';
+export { assignedFor, asPlanEntries } from './circle-core.js';
 
 const manual = (c) => !c.src || c.src === 'manual';
 export const ROLE_TEXT = { partner: 'Partner', buddy: 'Buddy', group: 'Group', client: 'Client', coach: 'Trainer' };
@@ -30,12 +32,6 @@ export async function assignWorkout({ store, toUid, date, by, name, exercises })
   await store.create('trainingPlan', { byDate: { [date]: { by, name: String(name || 'Workout').slice(0, 60), exercises: clean } } }, { id: 'assigned', owner: toUid });
   return { ok: true };
 }
-export async function assignedFor(store, date) {
-  const r = await store.get({ kind: 'trainingPlan', id: 'assigned' }).catch(() => null), d = r && r.byDate && r.byDate[date];
-  return d && d.exercises && d.exercises.length ? d : null;
-}
-export const asPlanEntries = (a, date) => a.exercises.map((e, i) => ({ id: 'as-' + date + '-' + i, name: e.name, sets: e.sets, repMin: e.a, repMax: e.b, rest: e.rest, custom: true }));
-
 // ---- trainer comments (coach to client). A comment is one small record per day under the client's `comments` plan record, keyed by time so two writers never overwrite each other. ----
 export async function addComment({ store, toUid, date, by, text, now = Date.now }) {
   const t = String(text || '').trim().slice(0, 300); if (!t || !/^\d{4}-\d\d-\d\d$/.test(date)) return { ok: false, why: 'empty' };

@@ -2,20 +2,15 @@
 // the wait timer), and every action. An action returns {msg, undo?}; the widget shows msg in a toast with Undo, which runs undo(). All data goes through the engine.
 import { addDays, weekday } from '../../engines/time/civil.js';
 import { mmss } from './html.js';
+import { viewOf } from './model-read.js';
 
-const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-export const parts = (key) => { const [y, m, d] = key.split('-').map(Number); return { y, m, d, wd: new Date(Date.UTC(y, m - 1, d)).getUTCDay() }; };
-export const longDate = (key) => { const p = parts(key); return WD[p.wd] + ' ' + p.d + ' ' + MON[p.m - 1]; };
-export const dayWord = (key) => WD[parts(key).wd];
-export const REACT = ['No reaction', 'Mild dryness', 'Redness', 'Peeling', 'Burning', 'More bumps', 'Irritation', 'Other'];
-export const BACK_DAYS = 6;
+export { parts, longDate, dayWord, REACT, BACK_DAYS } from './model-core.js';
+import { parts, longDate, dayWord, REACT, BACK_DAYS } from './model-core.js';
 
 // deps: {engine, today: () => 'YYYY-MM-DD', hhmm?: () => 'HH:MM', now?: () => ms, kv?, training?: {weight(date) -> kg|null}, look?}
 export function createModel({ engine: E, today, hhmm = () => '21:40', now = Date.now, kv = null, training = null }) {
   const S = { ready: false, sec: null, rsec: null, off: 0, days: {}, stats: null, shelf: [], night: null, weekly: null, wdraft: null, timer: null, adapt: [], nightPrev: null, empty: false };
-  const dateOf = (off) => addDays(today(), off);
-  const secs = () => (S.days[0] ? S.days[0].sections : []);
-  const slotDefault = () => { const h = +hhmm().slice(0, 2), want = h < 15 ? 'am' : 'pm', s = secs(); return (s.find((x) => x.slot === want) || s[0] || {}).key || null; };
+  const { dateOf, secs, slotDefault, section, req, doneN, nextStep, prodOf, low, lowOut, grid28, daysComplete, tleft, weeklyDue } = viewOf(S, { today, hhmm, now });
   async function loadDay(off) { S.days[off] = await E.day(dateOf(off)); return S.days[off]; }
   async function load() {
     const plan = await E.plan(); S.empty = !(plan.routines || []).length;
@@ -24,15 +19,7 @@ export function createModel({ engine: E, today, hhmm = () => '21:40', now = Date
     S.stats = await E.stats(today()); S.shelf = await E.shelf(); S.night = await E.night(today()); S.weekly = await E.weekly(today()); S.wdraft = await E.weeklyDraft(today());
     S.wdraft.weight = training && training.weight ? await training.weight(today()) : null; S.ready = true; return S;
   }
-  const prodOf = (id) => S.shelf.find((p) => p.id === id) || null;
-  const section = (key, off = 0) => ((S.days[off] || S.days[0] || { sections: [] }).sections.find((x) => x.key === key)) || null;
   const find = (id, off = 0) => { for (const s of (S.days[off] || { sections: [] }).sections) { const st = s.steps.find((x) => x.id === id); if (st) return { sec: s, step: st }; } return null; };
-  const req = (sec) => sec.steps.filter((x) => x.due && !x.optional), doneN = (sec) => req(sec).filter((x) => x.done).length;
-  const nextStep = (sec) => { const due = sec.steps.filter((x) => x.due); return due.find((x) => !x.done && !x.optional) || due.find((x) => !x.done) || null; };
-  const low = () => S.shelf.filter((p) => p.pct <= 30), lowOut = (p) => p.pct <= 0;
-  const grid28 = () => { const h = (S.stats ? S.stats.heat : []).slice(-28); return h.map((x) => x.total > 0 && x.pct >= 100); };
-  const daysComplete = () => grid28().filter(Boolean).length;
-  const tleft = () => { const t = S.timer; return !t ? 0 : t.run ? Math.max(0, Math.round((t.end - now()) / 1000)) : t.left; };
   async function saveTimer() { if (kv) await kv.set('skin.timer', S.timer || null); }
   const after = async (r) => { await load(); return r; };
   const undoOf = (label) => async () => { await E.undo(); await load(); };
@@ -79,7 +66,6 @@ export function createModel({ engine: E, today, hhmm = () => '21:40', now = Date
     async wsave() { const t = S.wtext || {}, w = S.weekly || {}; await E.saveWeekly(today(), { improved: t.improved != null ? t.improved : w.improved, unc: t.unc != null ? t.unc : w.unc, spots: S.wdraft.spots }); S.wtext = null; return after({ msg: 'Weekly check-in saved', noUndo: true, close: true }); },
   };
   const urls = new WeakMap(); const blobUrl = (bytes, mime = 'image/png') => { if (!bytes || typeof URL === 'undefined' || typeof Blob === 'undefined') return ''; if (!urls.has(bytes)) urls.set(bytes, URL.createObjectURL(new Blob([bytes], { type: mime }))); return urls.get(bytes); };
-  const weeklyDue = () => !S.weekly;
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
   return { get concerning() { return S.night ? E.T.concerning(S.night.react) : false; }, goals: E.St.GOALS, blobUrl, S, E, load, weeklyDue, loadDay, act, dateOf, secs, section, find, req, doneN, nextStep, low, lowOut, prodOf, grid28, daysComplete, tleft, longDate, today, hhmm, now,
     canUndo: () => E.canUndo(), undo: async () => { await E.undo(); await load(); } };

@@ -1,0 +1,36 @@
+/* Skin widget rules for Wide and Tall only (two columns, the tonight group, the 28-day map, reaction chips); the sheets use some of them too. Loaded after skin-widget.css. */
+[data-app="skin"] .sgroup{display:grid;gap:8px;min-width:0}
+[data-app="skin"] .sgroup>h4{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:600;color:var(--color-ink-2)}
+[data-app="skin"] .sgroup>h4 small{font-weight:400;font-size:inherit}
+[data-app="skin"] .sbox{background:var(--color-fill);border-radius:18px;padding:4px 14px}
+[data-look="almanac"] [data-app="skin"] .sbox{background:transparent;box-shadow:inset 0 0 0 1px var(--color-line)}
+[data-look="daylight"] [data-app="skin"] .sbox{background:var(--color-bg)}
+[data-app="skin"] .sbox .wl{min-height:52px}
+[data-app="skin"] .wcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;flex:1;min-height:0}
+[data-app="skin"] .wcol{display:flex;flex-direction:column;gap:2px;min-width:0}
+[data-app="skin"] .wcol--side{gap:8px;padding-inline-start:24px;box-shadow:inset 1px 0 0 var(--color-line)}
+[data-app="skin"] .wcol--side>*{flex:none}
+[data-app="skin"] .wcol--side .moment{margin-top:auto!important}
+[data-app="skin"] .sgroup>.wrow>h4{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:600;color:var(--color-ink)}
+[data-app="skin"] .tsec{display:grid;gap:8px;padding-top:10px;margin-top:2px;box-shadow:inset 0 1px 0 var(--color-line)}
+[data-app="skin"] .tsec h4{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:600}
+[data-app="skin"] .tsec>.btn{justify-self:start}
+.widget--T[data-app="skin"] .moment{margin-top:auto}
+[data-app="skin"] .chips{gap:6px}
+.widget[data-app="skin"] .chip{min-height:44px;padding:0 14px}
+[data-app="skin"] .map28{display:grid;gap:6px}
+[data-app="skin"] .map28 .m-h,[data-app="skin"] .map28 .m-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+[data-app="skin"] .map28 .m-h span{text-align:center;font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600}
+[data-app="skin"] .map28 .m-g i{display:block;height:22px;border-radius:7px;background:var(--color-track)}
+[data-app="skin"] .map28 .m-g i.on{background:var(--color-graphic)}
+[data-app="skin"] .map28 .m-g i.today{box-shadow:0 0 0 2px var(--color-surface),0 0 0 4px var(--color-graphic)}
+[data-look="almanac"] [data-app="skin"] .map28 .m-g i{border-radius:4px}
+[data-app="skin"] .wcol-foot{margin-top:auto;padding-top:4px}
+[data-app="skin"] .tsec h4 .saved{font-weight:500;color:var(--color-success);font-size:var(--type-footnote-size)}
+[data-app="skin"] .wl .ico-auto{width:44px;height:44px;display:grid;place-items:center;flex:none;margin-inline:-10px -4px;color:var(--color-accent-ink)}
+[data-app="skin"] .wl .ico-auto .icon{width:18px;height:18px}
+[data-app="skin"] .pill--warn{background:var(--color-warning-soft);color:var(--color-warning)}
+[data-app="skin"] .pill--bad{background:var(--color-danger-soft);color:var(--color-danger)}
+[data-app="skin"] .pill--good{background:var(--color-success-soft);color:var(--color-success)}
+[data-app="skin"] .moment--plain{background:var(--color-fill)}
+[data-app="skin"] .moment--plain>.icon{color:var(--color-ink-2)}

@@ -16,7 +16,7 @@ const DETENT = { routine: 'large', weekly: 'large', tonight: 'large', products: 
 // deps: {model, app, registry, look?, services?, kv?}
 export function installSkin({ model: m, app, registry, look = () => document.documentElement.dataset.look || 'precision', services = null }) {
   let handle = null, name = null, D = {}, loading = null, menu = null, appEl = null;
-  if (typeof document !== 'undefined' && !document.querySelector('link[data-skin-css]')) for (const f of ['skin.css', 'skin-app.css']) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./' + f, import.meta.url).href; l.dataset.skinCss = f; document.head.append(l); }
+  if (typeof document !== 'undefined' && !document.querySelector('link[data-skin-css]')) for (const f of ['skin-widget.css', 'skin-wide.css', 'skin.css', 'skin-app.css']) { if (document.querySelector(`link[href*="/${f}"]`)) continue; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./' + f, import.meta.url).href; l.dataset.skinCss = f; document.head.append(l); }
   const ensure = () => (m.S.ready ? Promise.resolve() : (loading = loading || m.load().then(() => app.load())));
   const SHEETS = { step: A.step, routine: A.routine, tonight: A.tonight, weekly: A.weekly, products: A.products, start: A.start, add: (a, b) => B.add(a, b, app), product: B.product, compare: (a, b) => B.compare(a, b, app), vault: (a, b) => B.vault(a, b, app), key: (a, b) => B.key(a, b, app), newkey: (a, b) => B.key(a, b, app), photo: (a, b) => B.photo(a, b, app), settings: (a, b) => B.settings(a, b, app) };
 

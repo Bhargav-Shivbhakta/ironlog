@@ -5,7 +5,7 @@
 import { BODIES_CORE } from './views-core.js';
 import { stateFrom, windowFrom, readView } from '../../engines/water/read.js';
 
-const cssOnce = () => { if (!document.querySelector('link[data-water-css]')) { const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('./water.css', import.meta.url).href }); l.setAttribute('data-water-css', ''); document.head.append(l); } };
+const cssOnce = () => { if (!document.querySelector('link[data-water-peek-css]')) { const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('./water-widget.css', import.meta.url).href }); l.setAttribute('data-water-peek-css', ''); document.head.append(l); } };
 
 // h: the hub (store, today, nowMin); reg: {register}; c: lazy.js's ctx ({look?, ensure?: (app) => Promise}); returns the peek's handle
 export async function peek(h, reg, c = {}) {      // lazy.js PEEKS: via('../water/peek.js', 'peekWater')

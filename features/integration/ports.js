@@ -78,6 +78,7 @@ export function pledgePorts(h) {
     waterGoalMl: () => { wRead().catch(() => {}); return water; },
     dietGoal: (date) => { (async () => { const t = await (await A('diet')).targetsFor(date); if (t) diet[date] = { kcal: t.kcal, protein: t.protein }; })().catch(() => {}); return diet[date] || null; },
     weightGoal: () => null,                                            // Training keeps no weight goal Pledge may read yet
+    notify: { submit: async (n) => (await h.notify()).submit(n), resolve: async (app, ref) => (await h.notify()).resolve(app, ref) },       // the one Notifications engine: a reminder the person asks for (the recap at 8 pm)
     schedule: {
       findGap: async (date, minutes, { after = 0 } = {}) => { const g = (await (await A('schedule')).freeSlots(date, { minutes, from: after }))[0]; return g ? { start: hm(g.start), end: hm(g.start + minutes) } : null; },
       addBlock: async ({ date, start, end, title }) => (await A('schedule')).addBlock({ date, start, end, title }),

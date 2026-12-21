@@ -1,64 +1,5 @@
 /* Skin widget and sheets: lifted from the approved mockup design/widgets/skin.html (same rules), scoped to [data-app="skin"].
    Sheets use the kit sheet (core/ui/sheet.js) and carry data-app="skin". The screens of design/skin-10.html are in skin-app.css. */
-.widget--W[data-app="skin"]{--w-cols:8;--w-rows:4}
-.widget--T[data-app="skin"]{--w-cols:4;--w-rows:8}
-[data-app="skin"] .widget-head .htools{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
-[data-app="skin"] .widget-head span{flex:1}
-[data-app="skin"] .widget-head .htools,[data-app="skin"] .widget-head .htools span{flex:none;overflow:visible}
-[data-app="skin"] .sumline{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);color:var(--color-ink-2);display:flex;align-items:center;gap:8px;min-width:0}
-[data-app="skin"] .sumline b{color:var(--color-ink);font-weight:600}
-[data-app="skin"] .sumline .grow{flex:1;min-width:0}
-[data-app="skin"] .linkline{appearance:none;border:0;background:none;padding:0;margin:0;min-height:44px;display:flex;align-items:center;gap:6px;width:100%;text-align:start;cursor:pointer;color:var(--color-ink-2);font-size:var(--type-subhead-size);line-height:var(--type-subhead-line)}
-[data-app="skin"] .linkline b{color:var(--color-ink);font-weight:600}
-[data-app="skin"] .linkline .grow{flex:1;min-width:0}
-[data-app="skin"] .linkline .chev{width:16px;height:16px;color:var(--color-ink-3)}
-[data-app="skin"] .wl .tn{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center}
-[data-app="skin"] .wl .tn small{display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}
-[data-app="skin"] .wl .tn .tt{align-self:flex-start}
-[data-app="skin"] .wl.done .tn .tt{color:var(--color-ink-2);text-decoration:line-through;text-decoration-thickness:1px}
-[data-look="almanac"] [data-app="skin"] .wl .tn .tt{align-self:flex-start}
-[data-app="skin"] .wl.done .tn .tt{text-decoration:none;background:linear-gradient(var(--color-ink-2),var(--color-ink-2)) 0 55%/100% 1.5px no-repeat}
-[data-app="skin"] .wl.off .tn .tt{color:var(--color-ink-2)}
-[data-app="skin"] .wl .tick:disabled{cursor:default}
-[data-app="skin"] .wl .tick:disabled>span{border-style:dashed}
-[data-app="skin"] .wl .ico-auto{width:44px;height:44px;display:grid;place-items:center;flex:none;margin-inline:-10px -4px;color:var(--color-accent-ink)}
-[data-app="skin"] .wl .ico-auto .icon{width:18px;height:18px}
-[data-app="skin"] .wl+.wl{box-shadow:inset 0 1px 0 var(--color-line)}
-[data-app="skin"] .wl{padding-block:2px}
-/* small pills: timer chip, streak badge, status */
-[data-app="skin"] .pill{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:14px;background:var(--color-accent-soft);color:var(--color-accent-ink);font:600 calc(.8125rem * var(--text-scale))/1 var(--font-sans);white-space:nowrap;font-variant-numeric:tabular-nums}
-[data-app="skin"] .pill .icon{width:15px;height:15px;stroke-width:2}
-[data-app="skin"] .pill--on{background:var(--btn-pri-bg);color:var(--btn-pri-fg)}
-[data-app="skin"] .pill--plain{background:var(--color-fill);color:var(--color-ink-2)}
-[data-app="skin"] .pill--warn{background:var(--color-warning-soft);color:var(--color-warning)}
-[data-app="skin"] .pill--bad{background:var(--color-danger-soft);color:var(--color-danger)}
-[data-app="skin"] .pill--good{background:var(--color-success-soft);color:var(--color-success)}
-[data-app="skin"] .chipbtn{appearance:none;border:0;background:none;padding:0 2px;min-height:44px;min-width:44px;display:inline-grid;place-items:center;cursor:pointer;flex:none}
-[data-app="skin"] .chipbtn:focus-visible{outline:2px solid var(--color-focus);outline-offset:-4px;border-radius:16px}
-[data-app="skin"] .wl .icon-btn{margin-inline-end:-8px}
-/* compact segmented controls inside widgets */
-.widget[data-app="skin"] .seg button{padding:0 12px}
-[data-app="skin"] .seg--fill{display:flex}.seg--fill button{flex:1;padding:0 6px}
-[data-app="skin"] .wrow{display:flex;align-items:center;gap:8px;min-width:0}
-[data-app="skin"] .wrow .grow{flex:1;min-width:0}
-[data-app="skin"] .wq{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:600;color:var(--color-ink)}
-[data-app="skin"] .wq small{font-weight:400;color:var(--color-ink-2);margin-inline-start:6px}
-/* notice-style line inside a widget (a weekly prompt, a prize to claim) */
-[data-app="skin"] .moment{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:16px;background:var(--color-accent-soft);min-height:60px}
-[data-app="skin"] .moment>.icon{color:var(--color-accent-ink);width:20px;height:20px}
-[data-app="skin"] .moment .mt{flex:1;min-width:0;font-size:var(--type-subhead-size);line-height:var(--type-subhead-line)}
-[data-app="skin"] .moment .mt b{display:block;font-weight:600}
-[data-app="skin"] .moment .mt small{display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}
-[data-app="skin"] .moment--plain{background:var(--color-fill)}
-[data-app="skin"] .moment--plain>.icon{color:var(--color-ink-2)}
-[data-look="almanac"] [data-app="skin"] .moment{background:transparent;box-shadow:inset 0 0 0 1px var(--color-line-strong)}
-[data-app="skin"] .sgroup{display:grid;gap:8px;min-width:0}
-[data-app="skin"] .sgroup>h4{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:600;color:var(--color-ink-2)}
-[data-app="skin"] .sgroup>h4 small{font-weight:400;font-size:inherit}
-[data-app="skin"] .sbox{background:var(--color-fill);border-radius:18px;padding:4px 14px}
-[data-look="almanac"] [data-app="skin"] .sbox{background:transparent;box-shadow:inset 0 0 0 1px var(--color-line)}
-[data-look="daylight"] [data-app="skin"] .sbox{background:var(--color-bg)}
-[data-app="skin"] .sbox .wl{min-height:52px}
 [data-app="skin"] .kv{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px}
 [data-app="skin"] .kv>div{background:var(--color-fill);border-radius:16px;padding:10px 12px;display:grid;gap:2px;min-width:0}
 [data-look="almanac"] [data-app="skin"] .kv>div{background:transparent;box-shadow:inset 0 0 0 1px var(--color-line)}
@@ -72,34 +13,6 @@
 [data-app="skin"] .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 [data-app="skin"] .btnrow .btn{flex:1 1 auto}
 [data-app="skin"] .toggle-row{font-size:var(--type-body-size)}
-.widget[data-app="skin"] .widget-body{gap:2px}
-.widget[data-app="skin"] .wrow>.seg{min-width:0}
-[data-app="skin"] .feel{display:grid;gap:6px}
-[data-app="skin"] .feel .wq small{font-weight:500;color:var(--color-success)}
-[data-app="skin"] .wfoot--col{flex-direction:column;align-items:stretch;gap:8px;padding-top:2px}
-/* review fix: when the weekly prompt can't fit (e.g. Larger text), the More button carries a dot and its menu says Due today */
-[data-app="skin"] .icon-btn.has-due{position:relative}
-[data-app="skin"] .icon-btn.has-due::after{content:'';position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--color-accent-ink);box-shadow:0 0 0 2px var(--color-surface)}
-[data-app="skin"] .wcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;flex:1;min-height:0}
-[data-app="skin"] .wcol{display:flex;flex-direction:column;gap:2px;min-width:0}
-[data-app="skin"] .wcol--side{gap:8px;padding-inline-start:24px;box-shadow:inset 1px 0 0 var(--color-line)}
-[data-app="skin"] .wcol--side>*{flex:none}
-[data-app="skin"] .wcol--side .moment{margin-top:auto!important}
-[data-app="skin"] .sgroup>.wrow>h4{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:600;color:var(--color-ink)}
-[data-app="skin"] .tsec{display:grid;gap:8px;padding-top:10px;margin-top:2px;box-shadow:inset 0 1px 0 var(--color-line)}
-[data-app="skin"] .tsec h4{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:600}
-[data-app="skin"] .tsec>.btn{justify-self:start}
-.widget--T[data-app="skin"] .moment{margin-top:auto}
-[data-app="skin"] .chips{gap:6px}
-.widget[data-app="skin"] .chip{min-height:44px;padding:0 14px}
-/* 28-day map */
-[data-app="skin"] .map28{display:grid;gap:6px}
-[data-app="skin"] .map28 .m-h,[data-app="skin"] .map28 .m-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-[data-app="skin"] .map28 .m-h span{text-align:center;font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600}
-[data-app="skin"] .map28 .m-g i{display:block;height:22px;border-radius:7px;background:var(--color-track)}
-[data-app="skin"] .map28 .m-g i.on{background:var(--color-graphic)}
-[data-app="skin"] .map28 .m-g i.today{box-shadow:0 0 0 2px var(--color-surface),0 0 0 4px var(--color-graphic)}
-[data-look="almanac"] [data-app="skin"] .map28 .m-g i{border-radius:4px}
 /* products */
 [data-app="skin"] .prod{display:grid;gap:6px;padding:12px 0}
 [data-app="skin"] .prods .prod+.prod{box-shadow:inset 0 1px 0 var(--color-line)}
@@ -122,14 +35,8 @@
 [data-app="skin"] .dn-t small{color:var(--color-ink-2);font-size:var(--type-footnote-size)}
 .sheet[data-app="skin"] .sbox .wl .tick{margin-inline-start:-12px}
 [data-app="skin"] .toggle-row small{font-weight:400}
-[data-app="skin"] .wcol-foot{margin-top:auto;padding-top:4px}
-[data-app="skin"] .tsec h4 .saved{font-weight:500;color:var(--color-success);font-size:var(--type-footnote-size)}
 [data-app="skin"] .prod .btnrow .btn{padding:0 14px}
 [data-app="skin"] .kv b.kv-t{font:600 var(--type-subhead-size)/var(--type-subhead-line) var(--font-sans);white-space:normal;letter-spacing:0}
 [data-look="almanac"] [data-app="skin"] .kv b.kv-t{font-family:var(--font-sans);font-size:var(--type-subhead-size)}
 .widget--W[data-app="skin"]{--w-cols:8;--w-rows:4}
 .widget--T[data-app="skin"]{--w-cols:4;--w-rows:8}
-[data-app="skin"] .whrow{display:flex;align-items:center;gap:2px;flex:none;margin-inline-end:-10px}
-[data-app="skin"] .whrow .widget-head{flex:1;min-width:0}
-[data-app="skin"] .wtools{display:flex;align-items:center}
-[data-app="skin"] .widget-head{cursor:pointer}

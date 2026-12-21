@@ -1,40 +1,11 @@
 // "Last time", records and strength-chart data by exercise NAME (the same movement on different days has different ids).
 // Port of gym/index.html: exKey, getLastExerciseLog, lastTimeCellText, collectPriorSets, prFor, renderStrengthChart (data part).
 import { isWarmup } from './sets.js';
-export const exKey = (name) => String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
-
+import { exKey, sortLifts, matchEx, lastExerciseLog, effortBucket, effortLabel, lastTimeText } from './history-core.js';
+export { exKey, sortLifts, lastExerciseLog, effortBucket, effortLabel, lastTimeText } from './history-core.js';
 // newest date first; equal dates keep their input order (the live sort left ties unspecified)
-export function sortLifts(lifts) {
-  return lifts.map((w, i) => ({ w, i })).sort((a, b) => (a.w.date < b.w.date ? 1 : a.w.date > b.w.date ? -1 : a.i - b.i)).map((x) => x.w);
-}
-const matchEx = (e, exId, key) => e.id === exId || (key && exKey(e.name) === key);
-
 // The most recent earlier session of this exercise that has a weighed set. lifts: any order.
-export function lastExerciseLog(lifts, exId, beforeDate, exName) {
-  const key = exName ? exKey(exName) : null;
-  for (const w of sortLifts(lifts)) {
-    if (beforeDate && !(w.date < beforeDate)) continue;
-    const ex = (w.exercises || []).find((e) => matchEx(e, exId, key));
-    if (ex && ex.sets && ex.sets.some((s) => s.weight && !isWarmup(s))) return { date: w.date, ex };
-  }
-  return null;
-}
-
 // Effort is stored as a number; the old app showed three levels.
-export function effortBucket(v) {
-  if (v == null || v === '') return '';
-  v = +v; if (!isFinite(v)) return '';
-  if (v <= 4) return 3; if (v <= 7) return 6; return 9;
-}
-export const effortLabel = (v) => ({ 3: 'Low', 6: 'Med', 9: 'High' })[effortBucket(v)] || '';
-export function lastTimeText(lastSet) {
-  if (!lastSet || (lastSet.weight == null && lastSet.reps == null)) return '—';
-  let txt = `${lastSet.weight ?? '—'} × ${lastSet.reps ?? '—'}`;
-  const el = effortLabel(lastSet.effort);
-  if (el) txt += ` · ${el}`;
-  return txt;
-}
-
 // every [weight, reps] set of this exercise on days before beforeDate
 export function priorSets(lifts, exId, beforeDate, exName) {
   const out = [], key = exName ? exKey(exName) : null;

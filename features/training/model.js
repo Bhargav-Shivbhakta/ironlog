@@ -1,20 +1,21 @@
 // Training model: today's workout as the widget and its sheets see it, built from engines/training (plan, history, progression,
 // readiness, streak) and written back through it (sets, finish, check-in, swap, cardio). No DOM. All actions are async and return
 // {msg, icon?} for the toast, or null when nothing needs saying. The state is plain data, so Undo is a snapshot put back and re-saved.
+
 import { e1rm as est1rm } from '../../engines/training/sets.js';
-import { assignedFor, asPlanEntries, circleViews, commentsFor } from './circle.js';
+import { circleViews } from './circle.js';
 import { quickChoose, parseVoice, PROVIDERS, providerState } from './extras.js';
 import { createProgressPhotos } from './photos.js';
 import { loadLibrary, PRESETS } from './library.js';
 import { buildProgramme, draftFromPlan, validate, dietProgramme } from './programme.js';
 import { addDays, weekday, daysBetween } from '../../engines/time/civil.js';
-import { dayName, readinessFor, supersetBlocks, suggestedRestFor, startRest, remainingSec, addRest, fmtSec, nextTimeTip, buildCardioEntry, estimateCardioKcal, estimateCardioSteps, startState, isWarmup } from '../../engines/training/index.js';
+import { dayName, readinessFor, suggestedRestFor, startRest, remainingSec, addRest, fmtSec, nextTimeTip, buildCardioEntry, estimateCardioKcal, estimateCardioSteps, isWarmup } from '../../engines/training/index.js';
 
-export const EFFORT = { Easy: 3, Good: 6, Hard: 9 };
-export const effortName = (v) => (v == null || v === '' ? '' : v <= 4 ? 'Easy' : v <= 7 ? 'Good' : 'Hard');
+export { EFFORT, effortName, n2 } from './model-read.js';
+import { extrasOf } from './model-extras.js';
+import { EFFORT, n2, kvKey, hhmm, fmt0, trainingReaders, viewOf } from './model-read.js';
 export const SET_TYPE_NAMES = { warmup: 'Warm-up', working: 'Working', drop: 'Drop set', failure: 'To failure' };
 const LB = 2.20462;
-export const n2 = (v) => String(Math.round(v * 100) / 100);
 export const toUnit = (w, from, to) => (from === to || !w ? w : to === 'lb' ? Math.round(w * LB * 2) / 2 : Math.round(w / LB / 2.5) * 2.5);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const WARM_DEFAULT = ['5 minutes easy on the bike', 'Arm circles and band pull-aparts', 'Two easy sets of the first lift', 'Walk the room and breathe'];
@@ -27,82 +28,11 @@ export function createModel(deps) {
   let S = null, queue = Promise.resolve(), undoSnap = null, gdraft = null;
   const listeners = new Set();
   const day = () => S && S.date;
-  const kvKey = (d) => 'training.day.' + d;
 
   // ---------- loading ----------
-  async function load() {
-    const date = today(), dn = await engine.dayFor(date), plan = await engine.plan(date);
-    const meta = (await kv.get(kvKey(date))) || { skipped: [], extra: [] };
-    Object.assign(units, await engine.units.all());
-    const rem = await engine.removals.load(), warmDone = await engine.warmups.done(date);
-    meta.removed = [...new Set([...(rem.perm[dn] || []), ...((rem.once[date] || []).filter((x) => x.day === dn).map((x) => x.id))])];
-    const rest = dn === '__rest', resolved = plan && plan.resolved;
-    const sched = resolved && resolved.weekSchedule && resolved.weekSchedule[rest ? dayName(date) : dn];
-    const ck0 = await engine.checkin(date), mode = !rest && ck0 && ck0.period && engine.period.enabled(profile) ? 'period' : 'regular';
-    const set = resolved ? engine.period.workoutSet(mode, profile, resolved.workouts) : {};
-    const dayList = !rest && resolved ? (set[dn] || []) : [];
-    const asg = !rest && deps.store ? await assignedFor(deps.store, date) : null, useAsg = !!asg && !meta.noAssigned;
-    const planned = useAsg ? asPlanEntries(asg, date) : await engine.order.apply(mode, dn, dayList);
-    const planDay = dayName(date), swapped = dn !== planDay ? dn : null;
-    const ck = await engine.checkin(date), rd = readinessFor(ck);
-    const rec = rest ? null : await engine.workout(date, mode, dn);
-    const lifts = await engine.lifts();
-    const list = planned.concat(meta.extra || []);
-    for (const e of (rec && rec.exercises) || []) if (!list.some((p) => p.id === e.id)) list.push({ id: e.id, name: e.name, sets: e.sets.length, repMin: 10, repMax: 12, rest: 90, custom: true });
-    const ex = [];
-    ex.push(...await Promise.all(list.map((p) => buildEx(p, date, rec, rd.score, meta, lifts))));   // one read each, side by side (REPORT 4.6: the engine should batch lastTime)
-    if (!rec) { const pairs = (await kv.get('training.pairs')) || {}; let sid = 0; for (const [a, b] of Object.entries(pairs)) { const x = ex.find((q) => q.name === a), y = ex.find((q) => q.name === b); if (x && y && x.supersetId == null && y.supersetId == null) { x.supersetId = y.supersetId = 100 + ++sid; } } }
-    const cardio = (await engine.cardio.list({ days: 1 })).filter((c) => c.date === date);
-    const live = await engine.live.read(), lst = startState(live, { profileId: deps.profileId || 'me', date, day: dn, now: now() });
-    const saved = !!(rec && rec.sessions && rec.sessions.length);
-    const warmItems = (resolved && plan.engine.warmupFor(date, dn, 1) && plan.engine.warmupFor(date, dn, 1).items) || WARM_DEFAULT;
-    S = { mode, periodNote: mode === 'period' ? engine.period.cardioNote(profile, dn) : '', date, day: dn, planDay, swappedFrom: swapped, restDay: rest, planName: useAsg ? asg.name : titleOf(sched, rest), assigned: asg ? { by: asg.by, name: asg.name, on: useAsg } : null, sched, ex, cur: 0, checkin: ck, readiness: rd, saved, savedAt: saved ? hhmm(rec.sessions[rec.sessions.length - 1].endedAt) : '',
-      startedAt: saved ? Date.parse(rec.sessions[rec.sessions.length - 1].startedAt) : (live && live.date === date ? live.startedAt : null), live: lst.state, rest: { on: false }, cardio,
-      warm: warmItems.map((t) => [t, warmDone.has(String(t))]), meta, dur: saved ? rec.sessionDurationSec : 0, persisted: !!rec };
-    S.cur = Math.max(0, S.ex.findIndex((e) => !e.removed && !e.skip && e.sets.some((s) => !s.d)));
-    await readExtras(); S.devices = deps.health ? await deps.health.workouts(date).catch(() => []) : [];
-    const rs = await engine.rests.restore(now()), key = Object.keys(rs)[0];
-    if (key && !saved) { const i = S.ex.findIndex((e) => e.id === key); if (i >= 0) S.rest = { on: true, ...rs[key], ex: i, set: Math.max(0, S.ex[i].sets.filter((s) => s.d).length - 1) }; }
-    return S;
-  }
-  const fmt0 = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-const hhmm = (iso) => { const d = new Date(iso); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
-  const titleOf = (sched, rest) => (rest ? 'Rest day' : sched && sched.main ? sched.main : 'Workout');
-  async function buildEx(p, date, rec, score, meta, lifts) {
-    const unit = units[p.id] || 'kg', last = await engine.lastTime(p, date);
-    const lastSets = last ? last.sets.filter((s) => !isWarmup(s) && s.weight != null).map((s) => [s.weight, s.reps || 0, s.effort]) : [];
-    const prog = await engine.progression({ id: p.id, name: p.name }, date, { sets: p.sets, repMin: p.repMin, repMax: p.repMax, readiness: score }, undefined);
-    const n = prog.action === 'deload' ? prog.sets.length : p.sets, saved = (rec && rec.exercises.find((e) => e.id === p.id)) || null;
-    const sets = Array.from({ length: Math.max(n, saved ? saved.sets.length : 0) }, (_, i) => {
-      const sv = saved && saved.sets[i];
-      if (sv) return { w: sv.weight || 0, r: sv.reps || 0, e: effortName(sv.effort), d: true, pr: false, type: sv.type || 'working', rpe: sv.rpe || null };
-      return { w: prog.weight != null ? prog.weight : (lastSets[i] || lastSets[0] || [0])[0], r: 0, e: '', d: false, pr: false, type: 'working', rpe: null };
-    });
-    const hist = (await engine.records(p.name)).heaviest;
-    return { id: p.id, name: p.name, rr: [p.repMin, p.repMax], rest: p.rest || 90, unit, sets, last: lastSets, best: hist ? [hist.weight, hist.reps] : [0, 0], sess: [0, 0],
-      skip: (meta.skipped || []).includes(p.id), removed: (meta.removed || []).includes(p.id), custom: !!p.custom, supersetId: saved && saved.supersetId != null ? saved.supersetId : null,
-      prog: { action: prog.action, reason: prog.reason, reps: prog.reps, weight: prog.weight } };
-  }
-  async function readExtras() {
-    const date = S.date, st = await engine.streak(profile, { today: date }).catch(() => 0), pa = deps.partnerStreak ? await deps.partnerStreak().catch(() => null) : null;
-    S.comments = deps.store ? await commentsFor(deps.store, date).catch(() => []) : [];
-    S.streak = [st, pa ? pa.days : null]; S.partner = pa ? pa.name : '';
-    const people = deps.sharing ? await deps.sharing.people().catch(() => []) : [], views = people.length ? await circleViews({ engine, people: people.filter((x) => x.role !== 'coach'), today: date }) : [];
-    S.streaks = views.filter((v) => v.state === 'ok').map((v) => ({ name: v.name, days: v.streak, role: v.role })); if (!S.streaks.length && pa) S.streaks = [{ name: pa.name, days: pa.days, role: 'partner' }];
-    if (S.streaks.length) { S.streak[1] = S.streaks[0].days; S.partner = S.streaks[0].name; }
-    const wk = addDays(date, -((weekday(date) + 6) % 7)), lifts = await engine.lifts({ days: 8 }), cardio = await engine.cardio.list({ days: 8 });
-    const lifted = new Set(lifts.filter((w) => w.date >= wk && (w.exercises || []).some((e) => e.sets.length)).map((w) => w.date));
-    const plan = await engine.plan(date), ws = plan ? plan.resolved.weekSchedule : profile.weekSchedule || {};
-    const trainDays = Object.values(ws).filter((x) => x.status === 'Train').length || 4;
-    const diet = deps.diet ? await deps.diet().catch(() => null) : null, inp = await engine.targetInputs();
-    const defs = [...(diet ? [{ label: 'Calories', val: fmt0(diet.kcal[1]) + ' kcal' }, { label: 'Protein', val: diet.protein[1] + ' g' }] : []),
-      { label: 'Steps', val: fmt0((profile.targets && profile.targets.steps) || 9000) }, { label: 'Lifting', val: trainDays + '/wk' }, { label: 'Cardio', val: '2/wk' }];
-    const rows = await engine.targets.rows({ defs, log: S.checkin || inp.log, totals: diet ? { calories: diet.kcal[0], protein: diet.protein[0] } : {}, lifts: inp.lifts, cardioDays: inp.cardioDays, fixedPlan: false, phaseN: null });
-    const names = { Lifting: 'Lifts' }, units = { Lifting: 'this week', Cardio: 'this week', Calories: 'kcal', Protein: 'g', Steps: '' };
-    const g = rows.filter((r) => r.kind === 'bar').map((r) => [names[r.label] || r.label, units[r.label] || '', +r.current, r.targetNum, r.label, r.edited]);
-    S.rings = engine.targets.rings(rows);
-    S.goals = g;
-  }
+  const rd = trainingReaders({ engine, deps, kv, today, now, profile, units });          // the first screen's reads: model-read.js (the peek builds the same state with the read engine)
+  const ex = extrasOf({ engine, deps, today, profile }), { buildEx } = rd, readExtras = () => ex.readExtras(S);
+  async function load() { S = await rd.readState({ withExtras: ex.all }); return S; }
 
   // ---------- programme start date (TRN-030/221) ----------
   // The plan document is shifted by the same number of days; the original is kept in the kv so a reset goes back exactly.
@@ -119,21 +49,7 @@ const hhmm = (iso) => { const d = new Date(iso); return String(d.getUTCHours()).
   const startInfo = async () => { const o = await origPlan(), cur = await planDoc(), ov = await engine.startOverride.get(); return { start: cur.effective, end: cur.end, orig: o.effective, edited: !!ov && ov !== o.effective }; };
 
   // ---------- reads ----------
-  const live = () => S.ex.filter((e) => !e.removed);
-  const curEx = () => { const L = live(); return L.length ? (S.ex[S.cur] && !S.ex[S.cur].removed ? S.ex[S.cur] : L[0]) : null; };
-  const nextSet = (e) => e.sets.find((s) => !s.d) || null;
-  const setsDone = () => { let n = 0, t = 0; live().forEach((e) => { if (e.skip) return; e.sets.forEach((s) => { t++; if (s.d) n++; }); }); return [n, t]; };
-  const anyDone = () => setsDone()[0] > 0;
-  const vol = () => { let v = 0; live().forEach((e) => e.sets.forEach((s) => { if (s.d && !isWarmup(s)) v += s.w * s.r * (e.unit === 'lb' ? 1 / LB : 1); })); return Math.round(v); };
-  const prs = () => { const o = []; live().forEach((e) => e.sets.forEach((s) => { if (s.d && s.pr) o.push([e, s]); })); return o; };
-  const restLeft = () => (S.rest.on ? remainingSec(S.rest, now()) : 0);
-  const readiness = () => {
-    const c = S.checkin; if (!c) return null; const r = S.readiness || readinessFor(c);
-    const R = [['moon', 'Sleep ' + n2(c.sleep) + ' h', c.sleep >= 7 ? 'Good' : 'Short'], ['zap', 'Energy ' + c.energy + ' of 10', c.energy >= 6 ? 'Good' : 'Low'], ['activity', 'Soreness ' + c.knee + ' of 10', c.knee <= 3 ? 'Comfortable' : 'Go easy'], ['flame', 'Hunger ' + c.hunger + ' of 10', c.hunger <= 8 ? 'Normal' : 'High']];
-    const tone = r.score >= 80 ? 't-ready' : r.score >= 60 ? 't-moderate' : 't-recovery', lab = r.label === 'Recovery focus' ? 'Recovery' : r.label;
-    return { sc: r.score, lab, tone, R, adv: r.copy };
-  };
-  const lastTxt = (e) => { if (!e.last.length) return 'New today'; const w = e.last[0][0], same = e.last.every((l) => l[0] === w); return 'Last ' + (same ? n2(w) + ' × ' + e.last.map((l) => l[1]).join(', ') : e.last.map((l) => n2(l[0]) + '×' + l[1]).join(', ')); };
+  const { live, curEx, nextSet, setsDone, anyDone, vol, prs, restLeft, readiness, lastTxt } = viewOf(() => S, { now });
   const week = async () => { const r = []; const plan = await engine.plan(S.date); if (!plan) return r; const base = addDays(S.date, -((weekday(S.date) + 6) % 7)); for (let i = 0; i < 7; i++) { const d = addDays(base, i), dn = dayName(d), w = plan.resolved.weekSchedule[dn]; r.push({ date: d, day: dn, short: dn.slice(0, 3), name: w ? w.main : '', rest: !w || w.status !== 'Train', today: d === S.date, past: d < S.date }); } return r; };
 
   // ---------- writes ----------

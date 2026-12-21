@@ -1,6 +1,6 @@
 // The widget bodies S, M, L, Wide, Tall, ported from design/widgets/water.html (APP.W and its helper functions) onto the engine's numbers.
 import { ic, esc, btn, ibtn, tk, tileNum, tileMeter } from './html.js';
-import { fmt, litres, clock, toUnit } from '../../engines/water/index.js';
+import { fmt, litres, clock, toUnit } from '../../engines/water/units.js';
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const parts = (key) => { const [y, m, d] = key.split('-').map(Number); return { wd: new Date(Date.UTC(y, m - 1, d)).getUTCDay(), d, m: m - 1 }; };

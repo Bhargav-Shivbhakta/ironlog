@@ -1,0 +1,20 @@
+// The Skin widget's Wide and Tall bodies, and the lines only they and the sheets use (28-day map, reaction chips, running-low line, product line). The peek imports this file only when a
+// Wide or Tall widget is drawn; the full widget has it with widget-views.js (which re-exports everything the sheets import).
+import { ic, esc, btn } from './html-core.js';
+import { stepper } from './html.js';
+import { parts, REACT } from './model-core.js';
+import { feelSeg, weeklyMoment } from './widget-views-core.js';
+
+export function reactChips(m, n, dropFrom) { return `<div class="chips">${REACT.slice(0, n || REACT.length).map((r, i) => `<button type="button" class="chip" aria-pressed="${m.S.night.react.includes(r)}"${dropFrom != null && i >= dropFrom ? ' data-drop="0.5"' : ''} data-act="k.react|${r}">${r}</button>`).join('')}</div>`; }
+export function map28(m) { const a = m.grid28(), W7 = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], first = parts(m.dateOf(-(a.length - 1))).wd, w = W7.map((_, i) => W7[(first + i) % 7]); return `<div class="map28" role="img" aria-label="Last 28 days: ${m.daysComplete()} complete"><div class="m-h">${w.map((x) => `<span>${x}</span>`).join('')}</div><div class="m-g">${a.map((v, i) => `<i class="${v ? 'on' : ''}${i === a.length - 1 ? ' today' : ''}"></i>`).join('')}</div></div>`; }
+export const prodLine = (m, p) => { const sent = !!p.sentToGrocery, lowp = p.pct <= 30, out = p.pct <= 0;
+  return `<div class="prod"><div class="wrow"><span class="grow"><b>${esc(p.name)}</b><small>${esc(p.size || '')}${p.size ? ' · ' : ''}${out ? 'Out' : p.pct + ' % left'}</small></span><span class="pill ${out ? 'pill--bad' : lowp ? 'pill--warn' : 'pill--plain'}">${out ? 'Out' : lowp ? 'Low' : 'OK'}</span></div><div class="t-bar"><i style="width:${p.pct}%"></i></div>` +
+  (lowp ? `<div class="btnrow">${sent ? `<button type="button" class="btn btn--neutral btn--s" data-act="k.send|${esc(p.id)}">${ic('check', 'icon--s')}<span>On the list</span></button>` : btn('send|' + p.id, 'Add to Grocery', 'btn--secondary', 'shopping-basket')}${btn('refill|' + p.id, 'Refilled', 'btn--neutral', 'refresh-cw')}</div>` : '') + '</div>'; };
+export const lowLine = (m, drop) => { const low = m.low(); return low.length ? `<button type="button" class="linkline"${drop ? ` data-drop="${drop}"` : ''} data-act="k.sheet|products">${ic('package', 'icon--s')}<span class="grow"><b>${low.length} running low</b> · ${low.map((p) => esc(p.name)).join(', ')}</span>${ic('chevron-right', 'chev')}</button>` : ''; };
+export function bodyWT(m, size, { S, head, rows, night, foot, n }) {
+  if (size === 'W') return `<div class="wcols"><div class="wcol">${head}${rows}${night ? '' : foot}<div class="wcol-foot">${lowLine(m, 3)}</div></div><div class="wcol wcol--side"><div class="sgroup"><div class="wrow"><h4 class="grow">How’s your skin tonight?</h4>${n.feel ? '<span class="pill pill--plain">Saved</span>' : ''}</div>${feelSeg(m)}</div>` +
+    `<div class="wrow"><p class="wq grow">Spots today</p>${stepper('pim', n.spots, 'Spots today')}</div><div class="sgroup" data-drop="1"><div class="wrow"><h4 class="grow">Reaction</h4><button type="button" class="btn btn--plain btn--s" data-act="k.sheet|tonight" style="margin:-8px -12px">Note and photos</button></div>${reactChips(m, 5, 2)}</div>${weeklyMoment(m, 2)}</div></div>`;
+  return head + rows + (night ? '' : foot) +
+    (night ? `<div class="tsec"><div class="wrow"><h4 class="grow">How’s your skin tonight?${n.feel ? ' <small class="saved">Saved</small>' : ''}</h4><button type="button" class="btn btn--plain btn--s" data-act="k.sheet|tonight" style="margin:-8px -12px">Details</button></div>${feelSeg(m)}<div class="wrow"><p class="wq grow">Spots today</p>${stepper('pim', n.spots, 'Spots today')}</div><div data-drop="3">${reactChips(m, 5)}</div></div>` : '') +
+    `<div class="tsec" data-drop="2"><div class="wrow"><h4 class="grow">Last 28 days</h4><span class="wsub">${m.daysComplete()} of 28 complete</span></div>${map28(m)}</div>` + (m.low().length ? `<div class="tsec" data-drop="1">${lowLine(m)}</div>` : '') + weeklyMoment(m, 3);
+}

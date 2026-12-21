@@ -1,0 +1,32 @@
+// The Training peek: what Today draws first. The same views as the full widget (widget-views-core.js; Wide and Tall are imported when drawn) on the same state builder as the
+// full model (model-read.js) fed by the read engine (engines/training/read.js: the plan, the day, the check-in, last time and progression, the plan-settings docs, the live
+// session and the rests of this device; reads only, no writes). Small, Medium and Large leave out the streak, goals and devices (model-extras.js), which only Wide and Tall draw, and each exercise's best, which only the sheets draw.
+// The full widget loads on idle or on the first tap (lazy.js `peeks`, then upgraded('training')). A tap or a typed value before that is held and nothing is lost: the full
+// widget is asked for (ctx.ensure), it loads and redraws, and the same tap or value is replayed on the same control. The pressed state comes from core/ui/press.js at the shell.
+import { widgetBody, headTools } from './widget-views-core.js';
+import { trainingReaders, viewOf } from './model-read.js';
+import { createRead } from '../../engines/training/read.js';
+import { baseProfile } from './profile.js';
+import { fit } from './fit.js';
+
+// the widget's stylesheet comes first: the body is not drawn until it is in (lazy.js c.styled, 2 s at most). Only training-widget.css; the rest comes with the full app.
+const style = (c, f = 'training-widget') => (c.styled ? c.styled(`features/training/${f}.css`) : Promise.resolve());
+
+// h: the hub (store, kv, today, now, me, ports, shims); reg: {register}; c: lazy.js's ctx ({look?, link?, ensure?, styled?, hold?}); returns the peek's handle
+export async function peek(h, reg, c = {}) {      // lazy.js PEEKS: via('../training/peek.js', 'peek')
+  const css = style(c), look = c.look || (() => document.documentElement.dataset.look || 'precision');
+  reg.register({ type: 'training', app: 'training', title: 'Training logger', icon: 'dumbbell', async load(size) {
+    const wide = size === 'W' || size === 'T', t = h.today(), R = createRead({ store: h.store, today: h.today, kv: h.kv });
+    const [X, G, E] = wide ? await Promise.all([import('./widget-views-wide.js'), import('../../engines/training/read-goals.js'), import('./model-extras.js'), style(c, 'training-wide')]) : [];
+    if (G) Object.assign(R, G.goalReads({ store: h.store, today: h.today }));
+    const deps = { store: h.store, profileId: h.me(), partnerStreak: async () => null, ...(wide ? { ...(h.ports && h.ports.training), diet: h.shims && h.shims.trainingDiet } : {}) }, units = {};
+    const [S] = await Promise.all([trainingReaders({ engine: R, deps, kv: h.kv, today: h.today, now: h.now, profile: baseProfile(t), units, light: true }).readState({ withExtras: E && E.extrasOf({ engine: R, deps, today: h.today, profile: baseProfile(t) }).all }), css]);
+    const m = { get state() { return S; }, ...viewOf(() => S, { now: h.now }) };
+    requestAnimationFrame(() => requestAnimationFrame(() => fit()));
+    return { body: widgetBody(m, size, look(), X), tools: headTools(m, size) };
+  } });
+  const onResize = () => fit(), hold = c.hold && c.hold('training', { widget: '.widget[data-type="training"]', ctl: '[data-act^="t."]', chg: '[data-chg]' });   // taps and typed values before the full widget are held and replayed
+  window.addEventListener('resize', onResize);
+  return { upgraded: () => { window.removeEventListener('resize', onResize); if (hold) hold.done(); } };
+}
+export { peek as peekTraining };

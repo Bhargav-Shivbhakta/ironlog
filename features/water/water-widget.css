@@ -1,0 +1,60 @@
+/* Water widget rules (the part of water.css the Today widget and its peek draw with; the sheets' and insight rules are in water.css). Loaded first. */
+[data-type="water"] .xr{display:none!important}
+[data-type="water"] .xr.xr-on{display:flex!important}
+[data-type="water"] .stats3.xr.xr-on{display:grid!important}
+[data-type="water"] p.xr.xr-on{display:block!important}
+[data-type="water"] .wrow2.xr.xr-on{display:flex!important}
+.wl.rowbtn{appearance:none;border:0;background:transparent;width:100%;text-align:start;cursor:pointer;color:inherit;padding:0;font:inherit;border-radius:12px}
+.wl.rowbtn .chev{color:var(--color-ink-3);flex:none}
+.wl.rowbtn:hover .t>span:first-child{text-decoration:underline;text-decoration-color:var(--color-line-strong);text-underline-offset:3px}
+.wbtnline{appearance:none;border:0;background:transparent;padding:0;margin:0;width:100%;text-align:start;color:inherit;font:inherit;cursor:pointer;display:block;min-height:var(--touch-min)}
+.nowrap{flex-wrap:nowrap!important}
+.wsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;flex:1;min-height:0}
+.wsplit>div{display:flex;flex-direction:column;gap:var(--space-1);min-width:0;min-height:0}
+.wsec{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);font-weight:var(--font-weight-semibold);color:var(--color-ink-2);margin-top:var(--space-2)}
+.seg.seg--block{display:flex;width:100%}
+.seg.seg--block button{flex:1;padding:0 var(--space-2)}
+.chart30{display:grid;gap:8px}
+.chart30 .bars{position:relative;display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:8px}
+.chart30 .bars{cursor:pointer;border-radius:6px}
+.chart30 .bars .bb{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;pointer-events:none}
+.chart30 .bars .bb i{display:block;width:100%;border-radius:3px;background:var(--color-graphic)}
+.chart30 .bars .bb.off i{background:var(--color-track)}
+.chart30 .bars .bb.on i{background:var(--color-accent-ink);box-shadow:0 0 0 2px var(--color-surface),0 0 0 4px var(--color-accent-ink)}
+.chart30 .goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--color-line-strong);pointer-events:none}
+.chart30 .goal span{position:absolute;right:0;top:-20px;font-size:var(--type-footnote-size);color:var(--color-ink-2);background:var(--color-surface);padding-left:4px}
+.chart30 .axis{display:flex;justify-content:space-between;font-size:var(--type-footnote-size);color:var(--color-ink-2)}
+.chart30 .nav{display:flex;align-items:center;gap:8px}
+.chart30 .nav b{flex:1;text-align:center;font-weight:var(--font-weight-semibold);font-size:var(--type-subhead-size)}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats3>div{background:var(--color-fill);border-radius:14px;padding:10px 12px;display:grid;gap:0}
+.stats3 b{font-size:var(--type-headline-size);line-height:var(--type-headline-line);font-variant-numeric:tabular-nums}
+.stats3 span{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2)}
+[data-look="almanac"] .stats3 b{font:400 calc(1.375rem * var(--text-scale))/1.2 var(--font-serif)}
+.bars7btn{appearance:none;border:0;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:4px;width:100%;color:inherit;font:inherit;border-radius:12px}
+.bars7btn .bars7{display:flex;align-items:flex-end;height:56px}
+.bars7btn .lbls{display:flex;justify-content:space-between;font-size:var(--type-footnote-size);line-height:1.2;color:var(--color-ink-2)}
+.bars7btn .lbls span{width:20px;text-align:center}
+.bars7btn .bars7 span{width:12px}
+.widget--L .bars7btn,.widget--T .bars7btn{flex:1 1 auto;min-height:76px}
+.widget--L .bars7btn .bars7,.widget--T .bars7btn .bars7{flex:1;height:auto;min-height:48px;max-height:120px}
+.wl.done .t small{text-decoration:none}
+.widget .stats3{margin-top:var(--space-2)}
+.wsplit .chart30 .bars{height:auto!important;flex:1;min-height:96px}
+.wsplit .chart30{flex:1;display:flex;flex-direction:column}
+.slist>.wl+.wl{border-top:1px solid var(--color-line)}
+.slist>.wl{min-height:52px}
+.stepline .icon-btn{width:52px;height:52px;border-radius:26px;background:var(--color-fill)}
+.wsheet .wrow2.nowrap>.seg{flex:none}
+.wsheet .wrow2.nowrap>.flex1,.wsheet .wrow2.nowrap>.timein{flex:1 1 0}
+.needs{display:flex;align-items:center;gap:var(--space-2);min-height:var(--touch-min);border-radius:14px;background:var(--color-accent-soft);padding:3px 4px 3px 12px;color:var(--color-ink)}
+.needs .t{flex:1;min-width:0;font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:var(--font-weight-semibold);overflow-wrap:anywhere}
+[data-type="water"] .widget-body *{min-width:0;overflow-wrap:anywhere}
+[data-type="water"] .wl .t,[data-type="water"] .wbtnline{overflow-wrap:anywhere}
+[data-type="water"] .wrow2.nowrap>.btn{min-width:0;height:auto;min-height:var(--touch-min);padding-block:4px}
+[data-type="water"] .wrow2.nowrap>.btn span,[data-type="water"] .wrow2.nowrap>.btn small{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.wsheet .row-title,.wsheet .row-sub,.wsheet .t,.wsheet .wsub,.wsheet h3{overflow-wrap:anywhere}
+.ic{display:flex;flex-direction:column;gap:var(--space-2)}
+.ic .q{display:flex;align-items:center;gap:var(--space-2);color:var(--color-ink-2);font-size:var(--type-footnote-size);font-weight:600;flex-wrap:wrap}
+.ic .qi{width:28px;height:28px;border-radius:50%;background:var(--color-accent-soft);color:var(--color-accent-ink);display:grid;place-items:center;flex:none}
+.ic h3{margin:0;overflow-wrap:anywhere}

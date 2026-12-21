@@ -1,0 +1,76 @@
+/* Training widget rules for the S, M and L bodies (the logger, the rest timer, the ring buttons, the saved view); the part of training.css the Today widget and its peek draw with. Loaded first, then training-wide.css, then training.css and insights.css. The mockup's source: design/widgets/training.html. */
+.btn--ok{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.xr,.xb{display:none!important}.xr.xr-on{display:flex!important}.setrow.xr.xr-on,.setrow.xb.xr-on{display:grid!important}
+/* ---------- Training widget: same themes as every other app ---------- */
+[data-app="training"].widget{color:var(--color-ink)}
+
+[data-app="training"] .widget-head>.icon:first-child{color:var(--color-graphic)}
+.trn-head{display:flex;align-items:center;gap:0;flex:none;margin-inline-end:-10px}
+.trn-head .widget-head{flex:1;min-width:0}
+.trn-head .widget-head span{flex:none}
+.rchip{appearance:none;border:0;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:22px;background:transparent;color:var(--color-ink);font:600 calc(.9375rem * var(--text-scale))/1.3333 var(--font-sans);cursor:pointer;white-space:nowrap}
+.rchip:hover{background:var(--color-fill)}
+.rchip i,.tone{width:8px;height:8px;border-radius:50%;background:var(--tone,var(--color-graphic));flex:none;display:inline-block}
+.rchip small{color:var(--color-ink-2);font-weight:500;font-size:inherit}
+.t-ready{--tone:var(--color-graphic)}.t-moderate{--tone:var(--color-warning)}.t-recovery{--tone:var(--color-danger)}
+.cichip{min-height:44px;padding:0 16px}
+.exrow{display:flex;align-items:center;gap:0;min-height:52px;margin:0 -10px}
+.exname{flex:1;min-width:0;appearance:none;border:0;background:none;color:inherit;cursor:pointer;border-radius:14px;padding:3px 4px;display:grid;justify-items:center;gap:1px;min-height:48px;align-content:center}
+.exname:hover{background:var(--color-fill)}
+.exname b{font:600 calc(1.0625rem * var(--text-scale))/1.2941 var(--font-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.exname small{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 7px;overflow-wrap:anywhere;font-size:var(--type-footnote-size);line-height:1.38;color:var(--color-ink-2);max-width:100%}
+.dots{display:inline-flex;gap:3px;flex:none}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--color-track);box-shadow:inset 0 0 0 1px var(--color-line-strong)}
+.dots i.on{background:var(--color-graphic);box-shadow:none}
+.sb>.setrow,.wide-r>.setrow,.sb>.exrow+.setrow{margin-block:3px}
+.setrow{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center}
+.setrow .n{white-space:nowrap;font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600;display:flex;align-items:center;gap:3px}
+.setrow .n .icon{width:15px;height:15px;color:var(--color-graphic)}
+.setrow.cur .n{color:var(--color-accent-ink)}
+.setrow .tick{margin-inline-end:-6px}
+[data-look] [data-app="training"] .setrow .input{min-height:44px;padding:0 42px 0 12px;font-size:calc(.9375rem * var(--text-scale));border-radius:12px;font-variant-numeric:tabular-nums}
+.setrow.cur .input{box-shadow:inset 0 0 0 1px var(--color-line-strong)}
+.setrow.done .input{background:transparent;box-shadow:inset 0 0 0 1px var(--color-line)}
+.setrow .affix{inset-inline-end:10px!important}
+.rest{display:grid;background:var(--color-fill);border-radius:18px;padding:0 4px 0 14px;overflow:hidden;position:relative}
+.rest-top,.eff{display:flex;align-items:center;gap:4px;min-height:44px}
+.rest-t{flex:1;display:flex;align-items:center;gap:8px;min-width:0;font-size:var(--type-subhead-size);color:var(--color-ink-2);white-space:nowrap}
+.rest-t .icon{width:18px;height:18px;color:var(--color-graphic)}
+.rest-t b{font:700 calc(1.125rem * var(--text-scale))/1 var(--font-display);color:var(--color-ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+[data-look="almanac"] .rest-t b{font:400 calc(1.3125rem * var(--text-scale))/1 var(--font-serif)}
+.rest-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--color-track)}
+.rest-p i{display:block;height:100%;background:var(--color-graphic);transition:width 1s linear}
+.eff{border-top:1px solid var(--color-line);padding-bottom:3px}
+.eff>span{flex:1;font-size:var(--type-subhead-size);color:var(--color-ink-2);white-space:nowrap}
+[data-app="training"] .seg{background:color-mix(in srgb,var(--color-ink) 7%,transparent);border-radius:22px;padding:0;gap:0}
+[data-app="training"] .seg button{color:var(--color-ink);font-size:calc(.9375rem * var(--text-scale));font-weight:600;border-radius:22px;padding:0 13px}
+[data-app="training"] .seg button[aria-checked="true"]{background:var(--color-accent-soft);color:var(--color-accent-ink);box-shadow:inset 0 0 0 1.5px var(--color-accent-ink)}
+.eff .seg button{padding:0 12px}
+.rowa,.rowb{display:flex;align-items:center;gap:8px;min-height:44px}
+.rowb{margin-top:auto}
+.rowb .grow{flex:1}
+.go{display:flex;align-items:center;gap:8px;min-height:44px;font-size:var(--type-subhead-size);color:var(--color-accent-ink);font-weight:600}
+.go .icon{width:18px;height:18px}
+.warm{appearance:none;border:0;background:var(--color-fill);color:var(--color-ink);border-radius:14px;padding:0 12px;cursor:pointer;width:100%;text-align:start}
+.warm .icon{width:18px;height:18px;color:var(--color-graphic)}
+.warm .v{font-size:var(--type-footnote-size)}
+.mh{display:flex;align-items:center;gap:16px;flex:1;min-height:0}
+.ringbtn{appearance:none;border:0;background:none;padding:0;border-radius:50%;cursor:pointer;flex:none;color:inherit}
+.ringbtn:hover{filter:brightness(1.08)}
+.ring .track{stroke:var(--color-track)}
+.mc{flex:1;min-width:0;display:grid;gap:2px;align-content:center}
+.mc b{font:600 calc(1.0625rem * var(--text-scale))/1.2941 var(--font-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc .wsub{font-size:var(--type-subhead-size);line-height:1.3333;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;overflow-wrap:anywhere}
+.mc .wrow2{margin-top:10px}.mc .wrow2 .btn--plain{padding-inline:12px}
+[data-look="almanac"] .mc b,[data-look="almanac"] .exname b{font:400 calc(1.25rem * var(--text-scale))/1.2 var(--font-serif);font-variation-settings:"opsz" 24}
+.sb{display:flex;flex-direction:column;flex:1;min-height:0}
+.dn-hero{display:grid;gap:2px;padding:4px 0 6px}
+.dn-hero b{font:700 calc(1.5rem * var(--text-scale))/1.2 var(--font-display);letter-spacing:-.02em}
+[data-look="almanac"] .dn-hero b{font:400 calc(1.75rem * var(--text-scale))/1.15 var(--font-serif)}
+.dn-hero span{font-size:var(--type-subhead-size);color:var(--color-ink-2)}
+.wl .ck{width:20px;height:20px;color:var(--color-graphic);flex:none}
+.wl.past .ck{color:var(--color-ink-3)}.wl.past .t{color:var(--color-ink-2)}
+.wl+.wl{box-shadow:inset 0 1px 0 var(--color-line)}
+.jump{appearance:none;border:0;background:none;color:inherit;cursor:pointer;width:100%;text-align:start;border-radius:12px;padding:0 8px;margin:0 -8px;width:calc(100% + 16px)}
+.jump:hover{background:var(--color-fill)}
+.jump[aria-current="true"] .t{color:var(--color-accent-ink);font-weight:600}

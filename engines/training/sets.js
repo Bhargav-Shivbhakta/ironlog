@@ -1,13 +1,11 @@
 // Set types, RPE/RIR, estimated 1RM and supersets (new behaviour, training-ten items 2, 3, 7).
 // A set without a type is a working set, so every old record still means what it meant.
+import { isWarmup, countedSets, normRpe, E1RM_FORMULAS, e1rm, bestE1rm, roundTo } from './sets-core.js';
+export { isWarmup, countedSets, normRpe, E1RM_FORMULAS, e1rm, bestE1rm, roundTo } from './sets-core.js';
 export const SET_TYPES = ['warmup', 'working', 'drop', 'failure'];
 export const typeOf = (s) => (SET_TYPES.includes(s && s.type) ? s.type : 'working');
-export const isWarmup = (s) => !!s && s.type === 'warmup';
 // Sets that count for volume, records and progression: everything except warm-ups.
-export const countedSets = (sets) => (sets || []).filter((s) => !isWarmup(s));
-
 // RPE 1–10 in halves. RIR (reps in reserve) is 10 - RPE.
-export const normRpe = (v) => { const n = parseFloat(v); return isFinite(n) && n >= 1 && n <= 10 ? Math.round(n * 2) / 2 : null; };
 export const rirFromRpe = (rpe) => (normRpe(rpe) == null ? null : 10 - normRpe(rpe));
 export const rpeFromRir = (rir) => { const n = parseFloat(rir); return isFinite(n) && n >= 0 && n <= 9 ? 10 - n : null; };
 
@@ -22,28 +20,7 @@ export function normalizeSet(s) {
 }
 
 // Estimated 1RM. reps above maxReps (default 12) are too far from a max to trust: null.
-export const E1RM_FORMULAS = {
-  epley: (w, r) => w * (1 + r / 30),
-  brzycki: (w, r) => (r >= 37 ? null : w * 36 / (37 - r)),
-  lombardi: (w, r) => w * Math.pow(r, 0.1),
-};
-export function e1rm(weight, reps, { formula = 'epley', maxReps = 12, rpe = null } = {}) {
-  const w = +weight; let r = +reps;
-  if (!(w > 0) || !(r >= 1)) return null;
-  const rpeN = normRpe(rpe);
-  if (rpeN != null) r += 10 - rpeN;              // reps plus reps left in the tank
-  if (r > maxReps) return null;
-  const v = r === 1 ? w : E1RM_FORMULAS[formula](w, r);
-  return v == null ? null : Math.round(v * 10) / 10;
-}
 // Best estimate over a list of sets (warm-ups ignored); null when none qualifies.
-export function bestE1rm(sets, opts) {
-  let best = null;
-  for (const s of countedSets(sets)) { const v = e1rm(s.weight, s.reps, { ...opts, rpe: s.rpe }); if (v != null && (best == null || v > best)) best = v; }
-  return best;
-}
-export const roundTo = (w, step) => Math.round(w / step) * step;
-
 // ---- supersets: exercises with the same supersetId form a block, kept where the first one sits ----
 export function supersetBlocks(exercises) {
   const blocks = [], byId = new Map();
