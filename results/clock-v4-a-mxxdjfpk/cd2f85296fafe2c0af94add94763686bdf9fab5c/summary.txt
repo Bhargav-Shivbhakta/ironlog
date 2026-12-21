@@ -1,0 +1,4 @@
+request: clock-v4-a-mxxdjfpk by builder
+PASS 298s #1 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-m.json
+PASS 423s #2 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&running=1' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-m-running.json
+PASS 243s #3 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:S' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-s.json
