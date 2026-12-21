@@ -1,0 +1,6 @@
+request: tapcount-todop0-mxxenxwt by builder
+TIMEOUT 720s #1 V=1 node tools/test/training-taps.js tools/test/jobs/todo-l.json --page "features/todo/dev.html?widgets=todo:L" --widths 390; true
+PASS 190s #2 V=1 node tools/test/training-taps.js tools/test/jobs/todo-m.json --page "features/todo/dev.html?widgets=todo:M" --widths 390; true
+PASS 127s #3 V=1 node tools/test/training-taps.js tools/test/jobs/todo-s.json --page "features/todo/dev.html?widgets=todo:S" --widths 390; true
+TIMEOUT 720s #4 V=1 node tools/test/training-taps.js tools/test/jobs/todo-tall.json --page "features/todo/dev.html?widgets=todo:T" --widths 1440; true
+    FAIL precision 1440 | weekly 4 taps | Tall: select a task and move it to a list (menu, Select, Move, list) | weekly job needs 4 taps (max 3); declared 4

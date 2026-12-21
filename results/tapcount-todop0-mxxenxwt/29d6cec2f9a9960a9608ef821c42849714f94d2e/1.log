@@ -1,0 +1,14 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/todo-l.json --page "features/todo/dev.html?widgets=todo:L" --widths 390; true
+PASS precision 390 | daily  0 taps | L: see what is left today, with the first thing marked (no tap)
+PASS precision 390 | daily  1 tap  | L: tick a task (Done)
+PASS precision 390 | daily  2 taps | L: undo a tick from the toast
+PASS precision 390 | daily  0 taps | L: add a task by typing a day, time and priority (type, Return)
+PASS precision 390 | daily  2 taps | L: move a task to tomorrow (menu, Tomorrow)
+PASS precision 390 | weekly 3 taps | L: move a task to a chosen day (menu, Pick a date, day)
+PASS precision 390 | daily  2 taps | L: give a task to the partner (menu, Give to)
+PASS precision 390 | daily  2 taps | L: delete a task, with Undo (menu, Delete)
+PASS precision 390 | daily  1 tap  | L: morning check, move every overdue task to today (one tap)
+PASS precision 390 | weekly 2 taps | L: morning check, spread the overdue tasks over the week (More, Spread)
+PASS precision 390 | weekly 2 taps | L: morning check, not now (More, Not now)
+
+ERROR spawnSync bash ETIMEDOUT
