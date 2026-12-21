@@ -1,0 +1,25 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/cpuprof.js --root dist --page app/index.html --vp laptop --ms 3000 --top 12 | head -22
+long tasks (start+ms): 255+250  526+69  597+58  2909+97
+busy run 251 ms at 264 ms: (program)  251
+busy run 190 ms at 515 ms: (program)  83 | after chunk-HIO2H443.js 51 | nt chunk-FVDP6ORJ.js 14 | pt chunk-FVDP6ORJ.js 9 | (garbage collector)  6 | ht chunk-PL4JROZZ.js 3 | tt boot-IGWS2D2B.js 3
+busy run 138 ms at 2891 ms: (program)  33 | (garbage collector)  10 | x chunk-3Y7ZSK4W.js 6 | m chunk-IYPAG7SG.js 5 | pe chunk-4S3RH3MI.js 4 | k.day chunk-AVWTAFWI.js 4 | a chunk-3Y7ZSK4W.js 4
+busy run 113 ms at 109 ms: S chunk-IYPAG7SG.js 36 | (program)  33 | Ye boot-IGWS2D2B.js 10 | (anon) boot-IGWS2D2B.js 6 | (anon)  4 | (anon) chunk-I23Z72WT.js 2 | $ chunk-IYPAG7SG.js 2
+by function (self ms at 4x):
+ 2289.5 ms  (idle) :-1
+  970.3 ms  (program) :-1
+   51.4 ms  after chunk-HIO2H443.js:0
+   36.0 ms  S chunk-IYPAG7SG.js:0
+   26.9 ms  pt chunk-FVDP6ORJ.js:0
+   23.2 ms  (garbage collector) :-1
+   13.9 ms  nt chunk-FVDP6ORJ.js:0
+   10.3 ms  (anon) chunk-4K4IX34F.js:0
+    9.6 ms  Ye boot-IGWS2D2B.js:0
+    8.4 ms  (anon) chunk-YUCMN4IF.js:0
+    7.9 ms  (anon) boot-IGWS2D2B.js:0
+    7.3 ms  mn chunk-DSDBIBKQ.js:8
+
+by file:
+ 2289.5 ms  (idle)
+  970.3 ms  (program)
+
+
