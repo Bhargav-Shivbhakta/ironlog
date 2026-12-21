@@ -1,0 +1,25 @@
+$ node tools/perf/hotpaths.js --only training
+Hot paths at about 5 years of made-up data. phone ms = node ms x 4. Budget 100 ms. READS = rows the store returned for one call.
+
+| App | Call | Node ms | Phone ms | Reads | Verdict |
+|---|---|--:|--:|--:|---|
+| training | open: lifts() default window (400 d) | 0 | 0 | 0 | ok |
+| training | history.load (all rows of the window) | 1.2 | 5 | 0 | ok |
+| training | history list: liftRows + groupByWeek | 0.9 | 4 | 0 | ok |
+| training | history search per keystroke ("bench") | 0.3 | 1 | 0 | ok |
+| training | history search per keystroke (5y, all lifts, "pull") | 0.3 | 1 | 0 | ok |
+| training | analytics() all-time totals + weight trend + cardio | 3 | 12 | 0 | ok |
+| training | progress() medals + heatmap + sessions | 2.4 | 9 | 0 | ok |
+| training | records("Bench press") | 0.4 | 2 | 0 | ok |
+| training | strength("Back squat") chart series | 0.3 | 1 | 0 | ok |
+| training | recovery() (volume, split, tonnage) | 1.5 | 6 | 0 | ok |
+| training | streak()  (reads ALL check-ins) | 0.1 | 1 | 0 | ok |
+| training | lastTime(exercise) x 6 (workout screen) | 0.1 | 1 | 0 | ok |
+| training | weightTrend(daily 5y) | 0 | 0 | 0 | ok |
+training seeded 3497 78 ms
+(node:14076) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/tools/perf/hotpaths.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+

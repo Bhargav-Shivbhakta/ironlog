@@ -1,0 +1,43 @@
+$ node tools/perf/profile.js --door training 2>&1 | tail -40
+training laptop cold ready - warm -
+diet laptop cold ready - warm -
+todo laptop cold ready - warm -
+schedule laptop cold ready - warm -
+grocery laptop cold ready - warm -
+budget laptop cold ready - warm -
+skin laptop cold ready - warm -
+chores laptop cold ready - warm -
+pledge laptop cold ready - warm -
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 692 | 277 | 118 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| training | 621 | 205 | 117 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| diet | 620 | 205 | 116 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| todo | 620 | 205 | 116 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| schedule | 620 | 205 | 116 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| grocery | 620 | 205 | 116 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| budget | 620 | 205 | 116 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| skin | 620 | 205 | 116 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| chores | 620 | 205 | 116 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| pledge | 620 | 205 | 116 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 692 | 276 | 117 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| training | 620 | 205 | 116 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| diet | 621 | 205 | 117 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| todo | 621 | 205 | 117 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| schedule | 620 | 205 | 116 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| grocery | 621 | 205 | 117 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| budget | 620 | 205 | 116 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| skin | 620 | 205 | 116 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| chores | 621 | 205 | 117 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| pledge | 620 | 205 | 116 | - | - | - | - | - | - | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+

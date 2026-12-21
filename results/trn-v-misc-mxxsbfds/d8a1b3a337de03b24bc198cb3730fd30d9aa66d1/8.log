@@ -1,0 +1,10 @@
+$ node tools/test/training-drag.js
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.widget[data-type="training"] [data-act="t.sheet|more"]').first()
+
+    at /home/runner/work/ironlog/ironlog/tools/test/training-drag.js:8:88 {
+  name: 'TimeoutError'
+}
+
+

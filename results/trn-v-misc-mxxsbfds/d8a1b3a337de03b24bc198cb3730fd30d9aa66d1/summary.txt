@@ -1,0 +1,19 @@
+request: trn-v-misc-mxxsbfds by builder
+PASS 3s #1 release build + budget
+PASS 437s #2 node tools/test/training-long.js --widths 390,820,1440
+FAIL 572s #3 WIDTHS=390,1440 node tools/test/buttons.js 'app/index.html?widgets=training:L'
+    FAIL app/index.html?widgets=training:L 390 precision light rest hover · button.btn.btn--secondary "Open" · label #DDDFE3 on #FFFFFF 1.33
+    FAIL app/index.html?widgets=training:L 1440 precision light rest default · button.dw-link "Habits. Add your first habit" · icon #E1E2E2 on #FFFFFF 1.3
+    FAIL app/index.html?widgets=training:L 1440 almanac light rest default · button.icon-btn "More Training actions" · icon #FFFCF6 on #F1EBE0 1.16
+    FAIL app/index.html?widgets=training:L 1440 almanac light rest default · button. "Remove a set" · icon #F3ECE0 on #FFFCF6 1.15
+    FAIL app/index.html?widgets=training:L 1440 almanac light rest default · button.icon-btn "Previous day" · icon #C5C0B8 on #E8E1D5 1.39
+    FAIL app/index.html?widgets=training:L 1440 almanac light rest default · a.widget-head "To-Do" · label #7D7A74 on #E8E1D5 3.29
+    FAIL app/index.html?widgets=training:L 1440 daylight light rest default · button.exname "Bench press, exercise 1 of 5. Open the w" · label #FFFFFF on #809889 3.1
+PASS 5s #4 node tools/test/contrast.js 'app/index.html?widgets=training:L' 390
+PASS 5s #5 node tools/test/contrast.js 'app/index.html?widgets=training:L' 1440
+PASS 5s #6 node tools/test/contrast.js 'app/index.html?widgets=training:T' 1440
+PASS 5s #7 node tools/test/contrast.js 'app/training/index.html' 390
+FAIL 32s #8 node tools/test/training-drag.js
+PASS 8s #9 node tools/test/training-one-open.js
+PASS 1s #10 node tools/perf/hotpaths.js --only training
+PASS 236s #11 node tools/perf/profile.js --door training 2>&1 | tail -40
