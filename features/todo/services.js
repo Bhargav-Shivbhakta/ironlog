@@ -3,12 +3,12 @@
 import { createPushClient, createAiClient, createVoiceClient, createMapsClient, createStorageClient, createEmailInClient, createCircleClient, MESSAGES } from '../../engines/todo/adapters.js';
 
 export const SERVICES = [
-  ['push', 'Reminders with the app closed', 'pushOn', 'bell', 'Needs your phone to allow notifications and a push key on the server.'],
-  ['ai', 'Suggestions: break a task into steps, split a pasted list', 'aiOn', 'sparkles', 'Task titles are sent to the server to answer. Names are not sent. You always confirm before anything is added.'],
-  ['voice', 'Speak a list (when the phone cannot)', 'voiceServer', 'mic', 'Your phone’s own speech is used first. This sends the recording to the server only when that fails.'],
-  ['maps', '“Leave at” times for tasks with a place', 'mapsOn', 'map-pin', 'Sends the rounded place and time to the server to get the travel time.'],
-  ['storage', 'Photos and files on tasks', 'storageOn', 'link', 'Files up to 5 MB, up to 5 on a task. Stored privately.'],
-  ['emailin', 'Email a task to your own address', 'emailIn', 'send', 'Gives you a private address. An email to it becomes a task.'],
+  ['push', 'Reminders with the app closed', 'pushOn', 'bell', 'Needs notifications allowed on your phone.'],
+  ['ai', 'Suggestions: break a task into steps, split a pasted list', 'aiOn', 'sparkles', 'Sends only the task text. You confirm before anything is added.'],
+  ['voice', 'Speak a list (when the phone cannot)', 'voiceServer', 'mic', 'Used only when your phone’s own speech fails.'],
+  ['maps', '“Leave at” times for tasks with a place', 'mapsOn', 'map-pin', 'Sends a rounded place to get the travel time.'],
+  ['storage', 'Photos and files on tasks', 'storageOn', 'link', 'Up to 5 files of 5 MB on a task, kept private.'],
+  ['emailin', 'Email a task to your own address', 'emailIn', 'send', 'An email to your private address becomes a task.'],
 ];
 export function createServices({ engine, call = null, device = {}, opts = {}, online }) {
   const s = () => engine.settings(), on = (k) => () => !!s()[k], o = { ...opts, ...(online ? { online } : {}) };

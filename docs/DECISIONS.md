@@ -2,6 +2,9 @@
 
 Newest first. Each entry gives the decision, why, and where it lives in the code.
 
+## 2026-12-21 CEO: old Hub widgets for released apps are hidden; stray budget.html deleted
+Once an app is released, its widget in the old Home Hub is hidden (the new app replaces it). The unlinked root budget.html is deleted.
+
 ## 2026-12-21 CEO: Schedule P-1 list approved
 All five "Not ported" items in features/schedule/README.md are OK (chore list/streak → Chores; Skin plan and task storage → Skin/To-Do; fixed owner routines/profile picker → routines anyone sets; panel collapse memory, own focus timer → Clock, alarm loop → reminders; Saturday swap → alternate weeks).
 

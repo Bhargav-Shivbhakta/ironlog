@@ -202,3 +202,11 @@
 .t-page-head h3 { margin: 0; font-size: 1.25rem; min-width: 0; overflow-wrap: anywhere; }
 .t-page-body { flex: 1 1 auto; overflow: auto; padding: var(--space-4); width: 100%; max-width: 46rem; margin: 0 auto; box-sizing: border-box; }
 .t-page .sheet-foot { flex: 0 0 auto; display: flex; gap: var(--space-2); justify-content: flex-end; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-line); }
+
+/* TODO-004: progress ring on S, streak pill on L (drawn in design/widgets/todo.html) */
+.sline{display:flex;align-items:center;gap:10px;min-width:0}
+.sline .wbig{margin:0}
+.sring{width:36px;height:36px;flex:none;transform:rotate(-90deg)}
+.sring .trk{fill:none;stroke:var(--color-line-strong,var(--color-line));stroke-width:5}
+.sring .fil{fill:none;stroke:var(--color-accent-ink);stroke-width:5;stroke-linecap:round}
+.spill{align-items:center;gap:6px;justify-self:start;width:max-content;max-width:100%;margin:0;padding:2px 10px;border-radius:999px;background:var(--color-accent-soft);color:var(--color-accent-ink);font-size:calc(.8125rem * var(--text-scale));font-weight:600;line-height:1.5;white-space:nowrap}

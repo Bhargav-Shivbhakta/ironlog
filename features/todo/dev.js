@@ -18,9 +18,9 @@ export async function createDevTodo({ bus, today, nowMin, kv, long = false, many
     const lid = (name) => (todo.lists().find((l) => l.name.startsWith(long ? longen(name, 1).slice(0, 38) : name)) || {}).id || null;
     for (const [i, [title, off, x]] of items.entries()) {
       const r = await todo.addFull({ title: long ? longen(title, i) : title, due: day(off), dueTime: x.dueTime || null, listId: x.list ? lid(x.list) : null, tags: x.tags || [], priority: x.priority || 0, repeat: x.repeat || null, link: x.link || '', notes: x.notes || '',
-        subtasks: (x.steps || []).map(([t, d], j) => ({ id: 'st' + j, title: t, done: d })), blockRefs: (x.blocks || []).map((label) => ({ label })), ...(x.from ? { assignees: ['alex'], givenBy: x.from } : {}), ...(x.to ? { assignees: [x.to], givenBy: 'alex' } : {}) }, x.to || x.from ? { household: true } : {});
+        subtasks: (x.steps || []).map(([t, d], j) => ({ id: 'st' + j, title: t, done: d })), blockRefs: (x.blocks || []).map((label) => ({ label })), ...(x.done && off < 0 ? { done: true, completedOn: day(off) } : {}), ...(x.from ? { assignees: ['alex'], givenBy: x.from } : {}), ...(x.to ? { assignees: [x.to], givenBy: 'alex' } : {}) }, x.to || x.from ? { household: true } : {});
       const t = todo.tasks().filter((z) => z.title === (long ? longen(title, i) : title)).pop(); if (x.key) made[x.key] = t.id; if (x.after && made[x.after]) await todo.link(t.id, made[x.after]);
-      if (x.done) { await todo.tick(t.id); if (x.by) { /* ticked by the other person, shown as such */ } }
+      if (x.done && !(off < 0)) { await todo.tick(t.id); if (x.by) { /* ticked by the other person, shown as such */ } }
     }
     for (const [name, list, off, its] of TEMPLATES) { const ids = []; for (const title of its) { await todo.addFull({ title, due: null }); ids.push(todo.tasks().filter((z) => z.title === title).pop().id); } await todo.saveTemplate(name, ids, { listId: lid(list) }); for (const id of ids) await todo.remove(id); void off; }
   }

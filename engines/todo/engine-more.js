@@ -6,7 +6,7 @@ import * as X from './exchange.js';
 import { pushRecent } from './views.js';
 import { addComment } from './share.js';
 import { normalize, newTask, fromLive, migrationCheck } from './model.js';
-import { addDays, isoOf } from './dates.js';
+import { addDays, isoOf, timeShort } from './dates.js';
 
 export function createMore(c) {
   const { S, store, today, me, nowMs, nowMin, emit, byId, put, add, del, change, clean, live } = c;
@@ -73,7 +73,7 @@ export function createMore(c) {
       const chk = migrationCheck(oldTasks.map((t) => fromLive(t, { people: o.people || {}, me: me() })), ids.map(byId).filter(Boolean)); c.api._migration = chk;
       return chk.ok ? 'Brought across ' + chk.newCount + ' task' + (chk.newCount === 1 ? '' : 's') : false; }),
     migrationReport: () => c.api._migration || null,
-    snooze: (id, minutes = 60) => change(async () => { const t = byId(id); if (!t) return false; const at = nowMin() + minutes, d = addDays(today(), Math.floor(at / 1440)), m = at % 1440, time = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); await put(t, { snoozedUntil: { date: d, time } }); return 'Snoozed until ' + time; }),
+    snooze: (id, minutes = 60) => change(async () => { const t = byId(id); if (!t) return false; const at = nowMin() + minutes, d = addDays(today(), Math.floor(at / 1440)), m = at % 1440, time = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); await put(t, { snoozedUntil: { date: d, time } }); return 'Snoozed until ' + timeShort(time); }),
     // import and restore
     importCSV: (text, o = {}) => change(async () => {
       const r = X.importCSV(text, o); if (!r.ok) { c.api._why = r.message; return false; }

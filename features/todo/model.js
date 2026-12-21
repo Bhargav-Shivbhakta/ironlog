@@ -37,6 +37,6 @@ export function viewOf(engine, ui, extra = {}) {
   const blockedBy = (r) => { for (const id of r.deps) { const d = row.get(id); if (d && !d.done) return d; } return null; };
   const blocking = (r) => rows.filter((x) => x.deps.includes(r.id));
   return { today, nowMin, me, people, partner, partnerName: partner ? partner.name : '', rows, row, byId: (id) => row.get(id) || null, lists, tags, blocks: extra.blocks || [], blockedBy, blocking, ui, engine, up: extra.up || null, settings: engine.settings(),
-    focus: engine.focusState(), focusLeft: engine.focusLeft(), cx, listId: (name) => (engine.lists().find((l) => l.name === name) || {}).id || null, status: extra.status || {}, digest: extra.digest || null };
+    focus: engine.focusState(), focusLeft: engine.focusLeft(), cx, listId: (name) => (engine.lists().find((l) => l.name === name) || {}).id || null, status: extra.status || {}, digest: extra.digest || null, streak: (engine.stats && engine.stats().streak) || 0 };
 }
 export const toMinutes = toMin;

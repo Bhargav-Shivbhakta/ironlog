@@ -28,10 +28,10 @@ test('move, later, snooze, bulk and delete with undo, and the bin', async () => 
   const { todo } = await device(); for (const x of ['a1 today', 'a2 today', 'a3 tomorrow']) await todo.add(x); const ids = todo.tasks().map((t) => t.id);
   let r = await todo.move(ids[0], '2026-12-20', '18:00'); assert.match(r.msg, /^Moved to Sun 20 Dec 6 pm: /); await r.undo(); assert.equal(todo.byId(ids[0]).due, TODAY);
   r = await todo.bulk('done', ids.slice(0, 2)); assert.equal(r.msg, 'Completed 2 tasks'); await r.undo(); assert.equal(todo.tasks().filter((t) => t.done).length, 0);
-  r = await todo.bulk('move', ids, '2026-12-30'); assert.equal(r.msg, 'Moved 3 tasks to 2026-12-30');
+  r = await todo.bulk('move', ids, '2026-12-30'); assert.equal(r.msg, 'Moved 3 tasks to Wed 30 Dec');
   r = await todo.remove(ids[2]); assert.equal(todo.tasks().length, 2); assert.equal(todo.bin().length, 1); await r.undo(); assert.equal(todo.tasks().length, 3);
   await todo.remove(ids[1]); const t = todo.bin()[0]; r = await todo.restore(t.id); assert.match(r.msg, /^Restored/); assert.equal(todo.tasks().length, 3);
-  r = await todo.snooze(ids[0], 60); assert.match(r.msg, /^Snoozed until 10:40$/);
+  r = await todo.snooze(ids[0], 60); assert.match(r.msg, /^Snoozed until 10:40 am$/);
 });
 test('hand over: the task moves to the household with the person as assignee; taking it back clears it', async () => {
   const { todo, store } = await device(); await todo.add('Pick up the parcel'); const id = todo.tasks()[0].id;

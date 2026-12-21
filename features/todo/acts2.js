@@ -83,6 +83,7 @@ export function makeActs2(ctx) {
     'td.share.pause.chg': async (id, t) => { const r = await engine.setListShare(id, { sharePaused: t.checked }); if (r) ctx.say(r.msg, r.undo); await refresh(); },
     'td.restore.saved': async () => { const s = sh(); const r = await engine.restoreSaved(); await refresh(); s.msg = r ? r.msg : engine.lastWhy() || 'Nothing was restored.'; ctx.redraw(); },
     'td.setv': async (a) => { const [k, v] = a.split('|'); await engine.setSettings({ [k]: v }); UI.view = {}; await refresh(); },
+    'td.info': async (k) => { UI.info = UI.info || {}; UI.info[k] = !UI.info[k]; return refresh(); },
     'td.auto': async (a) => { const [id, m] = a.split('|'); await engine.setAutoMode(id, m); await refresh(); },
     'td.auto.yes': async (key) => { const r = await engine.accept(key); await refresh(); if (r) say(r.msg || 'Done', r.undo); }, 'td.auto.no': async (key) => { engine.dismiss(key); await refresh(); },
   };

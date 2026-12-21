@@ -159,3 +159,7 @@ To-Do ten-plan must-pass items
 4. **Server**: `adapters.ai.parseRepeat` now reads `{rules: [{freq daily|weekly|monthly|yearly, interval, byDay, dayOfMonth, until}]}` and uses the first rule; `functions/ai/tasks.js` names the task `schedule.parseRepeat`. Is the callable `adapters.ai.parseRepeat` a thin route to it? Also: the server should honour a list's `sharePaused` flag (a paused list sends and receives nothing).
 5. **Clock**: `features/integration/adapters/todo.js` already has its own `focusMinutes`; the engine now has `todo.focusMinutes(id, min)` too. One of them should call the other so there is one place.
 6. **Insights**: the engine's O1 card counts the last 4 months (speed report decision); To-Do's "total done" now counts only what is loaded (90 days unless "older" was asked for).
+
+## TODO-004 (progress ring, streak pill)
+Built, not dropped: S draws a live progress ring (done today of all due today, `aria-label` "3 of 7 done today") next to the count; L shows a "N day streak" pill (from `engine.stats().streak`, `settleStreak` reads older months) once the streak is 2 days or more, as a row that `fit.js` shows only when it fits. Both are drawn in `design/widgets/todo.html`.
+Settings explanations: each automation and outside service has an info button; one tap shows one short line, a second hides it.

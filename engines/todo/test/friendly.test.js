@@ -23,3 +23,19 @@ test('toasts never show a raw date key', async () => {
   r = await todo.later(id, { date: addDays(TODAY, 3), time: '14:30' }); assert.doesNotMatch(r.msg, RAW); assert.match(r.msg, /^Moved to [A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2} 2:30 pm: /);
   r = await todo.later(id, { date: TODAY, time: '23:15' }); assert.equal(r.msg, 'Moved to 11:15 pm: Call Sam');
 });
+
+test('no toast anywhere shows a raw ISO date or a 24-hour time', async () => {
+  const { todo } = await device(); const RAW = /\d{4}-\d{2}-\d{2}|\b\d{1,2}:\d{2}\b(?!\s?[ap]m)/; const seen = [];
+  const say = (r) => { if (r && r.msg) seen.push(r.msg); return r; };
+  const a = say(await todo.add('Water plants friday 6pm')), id = todo.tasks()[0].id;
+  say(await todo.add('Pay rent tomorrow')); say(await todo.addFull({ title: 'Plan trip', due: addDays(TODAY, 9), dueTime: '07:30' }));
+  const ids = todo.tasks().map((t) => t.id);
+  for (const d of [TODAY, addDays(TODAY, 1), addDays(TODAY, 2), addDays(TODAY, 40), '2027-03-05', null]) say(await todo.bulk('move', ids, d));
+  say(await todo.bulk('done', ids.slice(0, 1))); say(await todo.bulk('list', ids.slice(1), null)); say(await todo.bulk('delete', ids.slice(2)));
+  say(await todo.move(id, addDays(TODAY, 5), '18:00')); say(await todo.snooze(id, 60)); say(await todo.later(id, { date: addDays(TODAY, 2), time: '09:00' }));
+  say(await todo.later(id, { date: TODAY, time: '13:05' })); say(await todo.moveSome([id], addDays(TODAY, 3)));
+  const dg = todo.digest(); if (dg) for (const c of ['today', 'spread']) say(await todo.acceptDigest(c));
+  assert.ok(seen.length >= 14, String(seen.length));
+  for (const m of seen) assert.doesNotMatch(m, RAW, m);
+  assert.ok(seen.some((m) => /^Moved 3 tasks to [A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}$/.test(m)), seen.join(' / '));
+});

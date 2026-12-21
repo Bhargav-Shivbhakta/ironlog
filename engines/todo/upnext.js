@@ -1,7 +1,7 @@
 // Up next: one list of what is next across the apps (WID-241…245, U1–U9). Each app is a SOURCE: {app, label, icon, items(ctx) -> items, act(item) -> result, later?(item, to) -> result, open?(item)}.
 // This module only orders, filters, acts in place and moves things later. It reads nothing from the store itself (sources do), so it adds no reads of its own.
 // An item: {k, app, ref, title, sub?, min (minutes of day) | null, until?, act: 'tick'|'ate'|'drank'|'pay'|null, day, from?, why?, place?}.
-import { addDays, fromMin, toMin } from './dates.js';
+import { addDays, fromMin, toMin, timeShort } from './dates.js';
 
 export const ACTIONS = { tick: 'Done', ate: 'Ate it', drank: 'Drank it', pay: 'Pay' };
 export const DONE_WORDS = { tick: 'Done', ate: 'Eaten', drank: 'Drank', pay: 'Paid' };
@@ -69,7 +69,7 @@ export function createUpNext({ sources, today, nowMin, enabled = () => null, bus
     if (to.time && toMin(to.time) >= 1440 - 1 && how !== 'tom') return { ok: false, message: 'That is too late today. Try tomorrow.', item: x };
     const r = await s.later(x, to); if (!r || r.ok === false) return { ok: false, message: (r && r.message) || 'That did not work.', item: x };
     cache.clear(); bump();
-    const lab = how === 'tom' ? 'tomorrow' : to.time;
+    const lab = how === 'tom' ? 'tomorrow' : timeShort(to.time);
     return { ok: true, msg: 'Moved to ' + lab + ': ' + x.title, undo: r.undo ? async () => { await r.undo(); bump(); } : null, item: x, to };
   }
   async function open(k) { const x = await find(k); return x ? { app: x.app, ref: x.ref, item: x } : null; }

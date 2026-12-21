@@ -61,13 +61,17 @@ function listRows(V, size, n) {
 }
 const openAll = (V) => V.rows.filter((t) => !t.done).length, doneToday = (V) => R(V, V.engine.doneToday()).length;
 const todayRows = (V) => R(V, V.engine.todayOpen());
+// TODO-004: the live progress ring (done today of all due today) on S, the streak pill on L
+const ring = (V, left) => { const done = doneToday(V), all = done + left, f = all ? done / all : 0, C = 2 * Math.PI * 16;
+  return `<svg class="sring" viewBox="0 0 40 40" role="img" aria-label="${done} of ${all} done today"><circle class="trk" cx="20" cy="20" r="16"/><circle class="fil" cx="20" cy="20" r="16" stroke-dasharray="${(f * C).toFixed(1)} ${C.toFixed(1)}"/></svg>`; };
+const streakPill = (V) => (V.streak >= 2 ? `<p class="spill xr" aria-label="${V.streak} days in a row">${ic('flame', 'icon--s')}${V.streak} day streak</p>` : '');
 const S = (V) => { const L = todayRows(V), late = L.filter((t) => t.due < 0).length;
-  return `<p class="wbig">${L.length}<small>left today</small></p>${L[0] ? trow(V, L[0], { short: true }) : empty('circle-check', 'All done')}${late ? `<p class="wsub xr" style="color:var(--color-danger)">${late} overdue</p>` : ''}`; };
+  return `<div class="sline">${ring(V, L.length)}<p class="wbig">${L.length}<small>left today</small></p></div>${L[0] ? trow(V, L[0], { short: true }) : empty('circle-check', 'All done')}${late ? `<p class="wsub xr" style="color:var(--color-danger)">${late} overdue</p>` : ''}`; };
 const M = (V) => { const L = todayRows(V); if (!L.length) { const nx = R(V, V.engine.view('upcoming'))[0]; return empty('circle-check', 'All done for today. Next: ' + (nx ? nx.n : 'nothing planned')); } return focusHTML(V) + xr(L, V.focus ? 1 : 2, (t) => trow(V, t, {})); };
 // "13 open in all", or, when a task waits on another, "13 open · 1 waiting": one tap lists the waiting tasks (a second opens the task to unlink it)
 const footRight = (V) => { const w = V.rows.filter((t) => !t.done && V.blockedBy(t)).length;
   return w ? `<button type="button" class="btn btn--plain btn--s" style="margin-inline:auto -10px" data-act="td.waiting|L">${openAll(V)} open · ${w} waiting</button>` : `<span class="wsub" style="text-align:end">${openAll(V)} open in all</span>`; };
-const L_ = (V) => { const fh = focusHTML(V); return fh + digestCard(V) + addField(V, 'L') + tabsHTML(V, 'L') + listRows(V, 'L', fh ? 1 : 2)
+const L_ = (V) => { const fh = focusHTML(V); return fh + digestCard(V) + streakPill(V) + addField(V, 'L') + tabsHTML(V, 'L') + listRows(V, 'L', fh ? 1 : 2)
   + `<div class="wfoot2"><button type="button" class="btn btn--plain btn--s" data-act="td.view|L|done">${doneToday(V)} done today</button>${footRight(V)}</div>`; };
 const W = (V) => { const up = R(V, V.engine.upcoming(eng(fOf(V, 'W')), 7)); let last = null, h = '';
   for (const t of up) { if (t.due !== last) { h += `<p class="glab xr">${esc(dLabel(V.today, t.due))}</p>`; last = t.due; } h += trow(V, t, { view: 'upcoming', more: true }).replace('class="wl', 'class="wl xr'); }

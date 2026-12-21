@@ -168,7 +168,7 @@ export function createTodo(d) {
       const list = ids.map(byId).filter((t) => t && !t.deleted); if (!list.length) return false; const n = list.length, s = n === 1 ? '' : 's';
       if (action === 'done') { for (const t of list) if (!t.done) { const r = completion(t, { who: me(), today: today(), nowIso: nowIso() }); await put(t, r.patch); if (r.spawn) await add(r.spawn, { id: r.spawnId, owner: t.owner }); await auto.afterTick(t); } return 'Completed ' + n + ' task' + s; }
       if (action === 'delete') { for (const t of list) await del(t); return 'Deleted ' + n + ' task' + s; }
-      if (action === 'move') { for (const t of list) await put(t, { due: arg || null }); return 'Moved ' + n + ' task' + s + ' to ' + (arg ? (arg === today() ? 'today' : arg === addDays(today(), 1) ? 'tomorrow' : arg) : 'someday'); }
+      if (action === 'move') { for (const t of list) await put(t, { due: arg || null }); return 'Moved ' + n + ' task' + s + ' to ' + (arg ? whenWords(arg, today(), null, true) : 'someday'); }
       if (action === 'list') { for (const t of list) await put(t, { listId: arg || null }); return 'Moved ' + n + ' task' + s; }
       return false;
     }),
