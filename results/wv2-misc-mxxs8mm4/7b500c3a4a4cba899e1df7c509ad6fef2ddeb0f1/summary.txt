@@ -1,0 +1,8 @@
+request: wv2-misc-mxxs8mm4 by builder
+PASS 6s #1 node tools/test/contrast.js 'features/water/dev.html?widgets=water:L' 390
+PASS 6s #2 node tools/test/contrast.js 'features/water/dev.html?widgets=water:T' 1440
+PASS 6s #3 node tools/test/contrast.js 'features/water/dev.html?widgets=water:L&theme=dark' 390
+PASS 22s #4 WIDTHS=390,1440 node tools/test/buttons.js 'features/water/dev.html?widgets=water:L'
+PASS 585s #5 node tools/test/water-long.js
+PASS 11s #6 node tools/test/water-extra.js
+PASS 61s #7 node tools/test/_wv2-shots.js
