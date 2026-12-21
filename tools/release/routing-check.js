@@ -14,6 +14,9 @@ const fs = require('fs'), path = require('path'), os = require('os');
 const srv = require('../test/srv');
 const ROOT = path.join(__dirname, '..', '..');
 const SHOTS = process.env.CI_SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'routing-'));
+// a page's layout once it has stopped changing (late widgets, fonts, data): the same answer twice in a row, 400 ms apart (at most ~8 s).
+// Both layouts compared in step 5 are read this way, so a widget still drawing can no longer look like a moved control (review 4).
+async function stableLayout(page, fn) { let prev = null; for (let i = 0; i < 20; i++) { const v = await page.evaluate(fn), k = JSON.stringify(v); if (k === prev) return v; prev = k; await page.waitForTimeout(400); } return JSON.parse(prev); }
 const RELEASED = ['budget', 'training', 'today', 'schedule', 'todo', 'chores'];
 const PATCH = (() => { const i = process.argv.indexOf('--patch'); return i > -1 ? path.resolve(process.argv[i + 1]) : null; })();
 
@@ -45,7 +48,7 @@ const settle = (p) => p.waitForTimeout(1200);
   for (const width of [390, 1440]) {
     const vp = { width, height: width <= 700 ? 844 : 900 }, init = () => { try { localStorage.setItem('hub-active-profile', 'Bhargav'); } catch (e) {}
       // made-up new-app data for step 6: the signed-in stub user's household and one chore (the Hub's profile is matched by member name)
-      window.__fsData = Object.assign(window.__fsData || {}, { 'users/u1': { householdId: 'h1' }, 'households/h1/members/u1': { uid: 'u1', displayName: 'Bhargav' }, 'households/h1/chores/c-test': { name: 'Test chore', freqType: 'daily', assignedTo: ['u1'], owner: null } }); };
+      window.__fsData = Object.assign(window.__fsData || {}, { 'users/u1': { householdId: 'h1' }, 'households/h1/members/u1': { uid: 'u1', displayName: 'Bhargav' }, 'households/h1/chores/c-test': { name: 'Test chore', freqType: 'daily', assignedTo: ['u1'], owner: null }, 'households/h1/chores/c-later': { name: 'Test later', freqType: 'everyNDays', freqDays: 30, lastCompleted: '2099-01-01', assignedTo: ['u1'], owner: null }, 'users/u1/tasks/t-rc': { title: 'Routing task', done: false, deleted: false, owner: 'u1' } }); };
     // nothing released: nothing changes
     const r0 = await srv({ root: overlayRoot([]), page: 'apps/budget.html?profile=Bhargav', viewport: vp, touch: width <= 700, wait: 1500, init });
     ok(r0.p.url().startsWith(BASE + 'apps/budget.html'), `${width}: nothing released: the old Budget page opens`); await r0.b.close();
@@ -95,7 +98,7 @@ const settle = (p) => p.waitForTimeout(1200);
       ok(clicked && (want ? url === want : url.startsWith(BASE + 'index.html')), `${width}: Hub link ${h} -> ${want ? 'new door' : 'old page'}`);
     }
     // 5. widgets: only the released apps' own widgets are hidden; every other widget and control stays exactly where it was
-    const layout = () => p.evaluate(() => {
+    const layout = () => stableLayout(p, () => {
       const W = window.HUB_ROUTING.WIDGETS, R = window.HUB_RELEASE, hideT = new Set(), hideK = new Set();
       for (const id of Object.keys(W)) if (R.has(id)) { W[id][0].forEach((t) => hideT.add(t)); W[id][1].forEach((k) => hideK.add(k)); }
       const vis = (e) => getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0;
@@ -107,7 +110,7 @@ const settle = (p) => p.waitForTimeout(1200);
     const shownWrong = now.widgets.filter((x) => x.shown !== x.want && (x.want === false || x.shown === false && x.want)).filter((x) => !(x.want && !x.shown && !x.phone && false));
     ok(now.widgets.filter((x) => !x.want).every((x) => !x.shown), `${width}: released apps' widgets are hidden (${now.widgets.filter((x) => !x.want).map((x) => x.k).join(',') || 'none drawn'})`);
     const r0b = await srv({ root: overlayRoot([]), page: 'index.html', viewport: vp, touch: width <= 700, wait: 3500, init }); await r0b.p.waitForTimeout(500);
-    const base = await r0b.p.evaluate(() => { const vis = (e) => getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0; const boxes = {}; [...document.querySelectorAll('button, a[href], input, select, textarea, .widget-card, .w[data-wk]')].forEach((e, i) => { const r = e.getBoundingClientRect(); boxes[(e.id || e.dataset.widgetType || e.dataset.wk || e.tagName) + '#' + i] = [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(','); }); return { boxes, shown: [...document.querySelectorAll('.widget-card[data-widget-type], .w[data-wk]')].filter(vis).map((e) => e.dataset.widgetType || e.dataset.wk) }; });
+    const base = await stableLayout(r0b.p, () => { const vis = (e) => getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0; const boxes = {}; [...document.querySelectorAll('button, a[href], input, select, textarea, .widget-card, .w[data-wk]')].forEach((e, i) => { const r = e.getBoundingClientRect(); boxes[(e.id || e.dataset.widgetType || e.dataset.wk || e.tagName) + '#' + i] = [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(','); }); return { boxes, shown: [...document.querySelectorAll('.widget-card[data-widget-type], .w[data-wk]')].filter(vis).map((e) => e.dataset.widgetType || e.dataset.wk) }; });
     await r0b.b.close();
     const moved = Object.keys(base.boxes).filter((k) => now.boxes[k] !== base.boxes[k]);
     ok(moved.length === 0, `${width}: nothing else moved (${Object.keys(base.boxes).length} controls and widgets compared${moved.length ? '; moved: ' + moved.slice(0, 4).join(' | ') : ''})`);
@@ -122,10 +125,29 @@ const settle = (p) => p.waitForTimeout(1200);
     ok(wr.some((x) => /^W users\/u1\/tasks\//.test(x)) && !wr.some((x) => /todo-profiles|todo-shared/.test(x)), `${width}: Quick add -> the new To-Do`);
     wr = await writes(() => window.voiceCompleteChore('Test chore'));
     ok(wr.some((x) => /^W households\/h1\/choreLog\//.test(x)) && wr.some((x) => /^W households\/h1\/chores\/c-test/.test(x)) && !wr.some((x) => /apps\/chores\/data/.test(x)), `${width}: voice "complete chore" -> the new Chores`);
+    // 6b. review 4: voice Undo after an add soft-deletes the same new record; voice "complete task" and a sticky note -> task write the new
+    // To-Do; voice "complete chore" never ticks a chore that is not due today
+    wr = await writes(async () => { await window.voiceAddTask('Undo check'); await window.voiceUndo(); });
+    const added = wr.filter((x) => /^W users\/u1\/tasks\//.test(x)); ok(added.length >= 2 && added.every((x) => x === added[0]) && !wr.some((x) => /todo-profiles/.test(x)), `${width}: voice Undo after "add task" undoes it in the new To-Do (${added.length} writes, one record)`);
+    wr = await writes(() => VOICE_AI_ACTIONS.complete_task({ title: 'Routing task' }));
+    ok(wr.includes('W users/u1/tasks/t-rc') && !wr.some((x) => /todo-profiles|todo-shared/.test(x)), `${width}: voice "complete task" -> the new To-Do`);
+    wr = await writes(async () => { nw.notes.push({ id: 'n-rc', text: 'Note to task' }); window.nwTaskDialog = async (f) => ({ ...f, who: 'me' }); const t0 = window.toast; window.toast = (m) => { window.__rcToast = String(m); }; try { await window.nwNoteToTask('n-rc'); } finally { window.toast = t0; } });
+    ok(wr.some((x) => /^W users\/u1\/tasks\//.test(x)) && !wr.some((x) => /todo-profiles\/[^/]+\/data\/tasks|todo-shared/.test(x)), `${width}: sticky note -> task writes the new To-Do (${await p.evaluate(() => (window.__rcToast || '') + ' ' + (window.__oldWritesError || ''))})`);
+    wr = await writes(() => window.voiceCompleteChore('Test later'));
+    ok(!wr.some((x) => /choreLog|chores\/c-later/.test(x)), `${width}: voice "complete chore" leaves a chore that is not due today alone`);
     // 7. Ctrl / Cmd-click on a released app's link opens a new tab, which lands in the new door
-    await hub(); const bh = await p.evaluate(() => { const a = [...document.querySelectorAll('a[href]')].find((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && b.top >= 0 && b.bottom <= innerHeight && getComputedStyle(e).visibility !== 'hidden' && window.HUB_ROUTING.target(e.getAttribute('href')); }); if (!a) return null; a.id = a.id || 'rc-released-link'; return '#' + a.id; });
-    if (bh) { const [np] = await Promise.all([r.ctx.waitForEvent('page', { timeout: 8000 }).catch(() => null), p.click(bh, { modifiers: [process.platform === 'darwin' ? 'Meta' : 'Control'] }).catch(() => {})]);
-      if (np) await np.waitForTimeout(2500); ok(!!np && np.url().startsWith(BASE + 'app/') && p.url().startsWith(BASE + 'index.html'), `${width}: Ctrl-click opens a new tab in the new door (${np ? np.url().replace(BASE, '') : 'no tab'}); the Hub stays`); if (np) await np.close(); } else ok(width <= 700, `${width}: a released app's link is on screen for the Ctrl-click check`);
+    // The link must be the TOP element at its centre (nothing covering it: a banner, a toast, the collapsed sidebar), so the real mouse
+    // click lands on it; then the new tab is awaited and followed until it reaches the door (review 4: a covered link or a slow redirect
+    // made this flaky).
+    await hub(); await p.waitForTimeout(800);
+    const pt = await p.evaluate(() => { for (const e of document.querySelectorAll('a[href]')) { if (!window.HUB_ROUTING.target(e.getAttribute('href')) || getComputedStyle(e).visibility === 'hidden') continue;
+      e.scrollIntoView({ block: 'center', inline: 'center' }); const b = e.getBoundingClientRect(); if (!(b.width > 2 && b.height > 2)) continue; const x = b.left + b.width / 2, y = b.top + b.height / 2;
+      const top = document.elementFromPoint(x, y); if (top && (top === e || e.contains(top))) return { x, y, href: e.getAttribute('href') }; } return null; });
+    if (pt) { const mod = process.platform === 'darwin' ? 'Meta' : 'Control', wait = r.ctx.waitForEvent('page', { timeout: 15000 }).catch(() => null);
+      await p.keyboard.down(mod); await p.mouse.click(pt.x, pt.y); await p.keyboard.up(mod); const np = await wait;
+      if (np) await np.waitForURL((u) => String(u).startsWith(BASE + 'app/'), { timeout: 15000 }).catch(() => {});
+      ok(!!np && np.url().startsWith(BASE + 'app/') && p.url().startsWith(BASE + 'index.html'), `${width}: Ctrl-click on ${pt.href} opens a new tab in the new door (${np ? np.url().replace(BASE, '') : 'no tab'}); the Hub stays`); if (np) await np.close(); }
+    else ok(width <= 700, `${width}: a released app's link is on screen for the Ctrl-click check`);
     r.errs.length = 0; await hub(); await p.screenshot({ path: path.join(SHOTS, `routing-hub-${width}.png`) });
     ok(r.errs.length === 0, `${width}: no JS errors on the Hub (${r.errs.slice(0, 2).join(' | ')})`);
     await r.b.close();

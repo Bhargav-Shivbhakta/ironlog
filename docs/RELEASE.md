@@ -168,16 +168,28 @@ people without a login (Chores). It ends with `OWNER SETUP COMPLETE`. Then both 
 | `pledge` | `pledge` | ready: the engine's own move, one record per owner, deleted ones copied as deleted, prize photos copied as they were (inline); gap: pledges with no title/start or an unknown owner (reported) |
 | `skin` | `skin` | ready: stock, check-ins, nightly tracking, weekly reviews, and each owner's routine (`skinPlan/plan`, from the old app's plan code, every day's steps checked); gaps: position-based ticks, month reviews, block links, ledger, milestones (stay in the old app). No photos or vault existed: nothing encrypted is touched |
 
-The owners' private plans (Training programme, Skin routine, Diet plan) are read from the old private documents **at copy time
-only** and written into the owner's own account: nothing of them is in the repo, and the tests use made-up plans.
+The owners' plans are copied into each owner's own account at copy time. Where they come from:
+- Training programme and Diet plan: the private documents `users/{uid}/apps/hub/data/plan` and `…/personal`, read at copy time.
+- Skin routine: the old app's code, `assets/skin-plan.js`, which is **in the public repo** (left in the code on purpose, SECURITY.md SEC-019).
+
+The copier adds no personal content to the repo, and its tests use made-up plans. But personal content **is still public today**:
+`assets/bhargav-plan.js` (the plan) and `assets/owner-personal.js` (weight and nutrition goals, routine, water goals) are the Release-1
+seed files, and `assets/skin-plan.js` holds the skin routine. Release 2 deletes the two seed files (DECISIONS 2026-12-17); git history
+keeps them until an approved history rewrite.
 
 Run `clock` and `calendar` before listing `today` (they are routes of the Today door): `today` copies water only.
 
 Once **To-Do** or **Chores** is released, the old Hub's quick ways of adding write into the new app (CEO 2026-12-21,
-`app/old-writes.js`): voice "add task" and the title-bar Quick add create a task in the new To-Do (yours, or the household's when
-shared; for the partner the same way the new app writes for them), and voice "complete chore" ticks the chore in the new Chores. Each
-is create-only, as the owner's own login, and never writes the old documents. A name the new app does not know is refused in plain
-words. Ctrl / Cmd / Shift-click on a released app's link opens it in a new tab, which also lands in the new door.
+`app/old-writes.js`), never the old documents:
+- voice "add task", the title-bar Quick add and a sticky note made into a task create a task in the new To-Do (yours, the household's
+  when shared, or the household's with the partner as the assignee when the note's task is for them; for the partner's own space the
+  same way the new app writes for them, with its history entry);
+- voice "complete task" ticks the open task in the new To-Do (a repeating one makes its next one, as the app does);
+- voice "complete chore" ticks only a chore the new Chores shows as **due today**: the exact name first, then the one best match; when
+  two could be meant it asks which, and a chore not due today is left alone;
+- voice "undo" takes back the last of these, as before.
+A person name the new app does not know is refused in plain words. Not rerouted (they stay on the old lists, unseen by the new app):
+the Hub's link rules that make tasks (`linkApplyTasks`) and the old To-Do widgets, which are hidden once To-Do is released. Ctrl / Cmd / Shift-click on a released app's link opens it in a new tab, which also lands in the new door.
 
 Every copied record carries `deleted: false` and `v: 1` like a record the app makes itself (the app only lists records with
 `deleted == false`; the emulator test checks each copied collection that way).

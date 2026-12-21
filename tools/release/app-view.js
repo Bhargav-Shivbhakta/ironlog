@@ -170,14 +170,14 @@ async function skinRoutine(old, out, ctx) {
   const SP = oldSkinPlan(ctx.skinPlanFile); if (!SP) return []; let days = 0, same = 0;
   for (const [name, uid] of people(ctx)) {
     const r = out['users/' + uid + '/skinPlan/plan']; if (!r) continue; const pl = JSON.parse(r.json), P = name.charAt(0).toUpperCase() + name.slice(1); SP.setStart(null);
-    for (let i = 0; i < SKIN_DAYS; i += 3) {
+    for (let i = 0; i < SKIN_DAYS; i++) {                                                  // every day (review 4: a skipped day was never compared)
       const d = addDays0(SKIN_TEMPLATE_START, i), shifted = addDays0(d, Math.round((Date.parse(pl.start) - Date.parse(pl.templateStart)) / 86400000)); days++;
-      const want = (SP.sectionsFor(P, d) || []).map((sec) => sec.key + ':' + (SP.details(P, d, sec.key) || []).map((x) => x.text).join('|')).sort();
-      const got = pl.routines.map((rt) => rt.id + ':' + rt.steps.filter((st) => isDue(st, shifted, pl)).map((st) => st.name).join('|')).filter((x) => !/:$/.test(x) || want.includes(x)).sort();
+      const want = (SP.sectionsFor(P, d) || []).map((sec) => sec.key + ':' + (SP.details(P, d, sec.key) || []).map((x) => x.text + '=' + (x.qty || '')).join('|')).sort();
+      const got = pl.routines.map((rt) => rt.id + ':' + rt.steps.filter((st) => isDue(st, shifted, pl)).map((st) => st.name + '=' + (st.amount || '')).join('|')).filter((x) => !/:$/.test(x) || want.includes(x)).sort();
       if (JSON.stringify(want) === JSON.stringify(got)) same++;
     }
   }
-  return days ? [row('routine days whose steps match the old app (every 3rd day)', days, same)] : [];
+  return days ? [row('routine days whose steps and amounts match the old app (every day)', days, same)] : [];
 }
 const addDays0 = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 const trainingAll = async (old, out, ctx) => [...(await training(old, out, ctx)), ...(await trainingProgramme(old, out))];

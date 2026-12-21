@@ -10,6 +10,10 @@ const list = (old, p) => { const v = payload(old[p]); return Array.isArray(v) ? 
 const pick = (old, ref) => { const s = String(ref || ''), i = s.indexOf('#'); return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 1)]; };
 const itemOf = (old, ref) => { const [p, id] = pick(old, ref), l = list(old, p); return l.find((x) => x && String(x.id) === id) || (/^\d+$/.test(id) ? l[+id] : null); };
 const jsonOf = (d) => { try { return d && typeof d.json === 'string' ? JSON.parse(d.json) : null; } catch (e) { return null; } };
+let OLD_GROCERY = null;
+const oldGrocery = () => { if (!OLD_GROCERY) { const { literal } = require('../../src/migration/grocery-code'), src = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'apps', 'grocery.html'), 'utf8'); OLD_GROCERY = { keys: literal(src, 'MACRO_KEYS'), macros: literal(src, 'PRODUCT_MACROS') }; } return OLD_GROCERY; };
+const SKIN_NAMES = {};
+const oldSkinNames = (P) => { const k = String(P).toUpperCase().replace(/[^A-Z0-9_]/g, ''); if (!(k in SKIN_NAMES)) { let m = {}; try { const { literal } = require('../../src/migration/grocery-code'); for (const x of literal(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'apps', 'skin.html'), 'utf8'), 'SKIN_PRODUCTS_' + k) || []) if (x && x.id) m[x.id] = String(x.name || ''); } catch (e) { m = {}; } SKIN_NAMES[k] = m; } return SKIN_NAMES[k]; };
 const without = (o, keys) => { const r = { ...o }; for (const k of keys) delete r[k]; return r; };
 const ALL7 = [0, 1, 2, 3, 4, 5, 6];
 function people(ctx) { const m = {}; for (const [n, u] of Object.entries(ctx.people || {})) m[n.toLowerCase()] = u; for (const [n, u] of Object.entries(ctx.noLogin || {})) m[n.toLowerCase()] = m[n.toLowerCase()] || u; return (n) => (n == null || n === '' ? null : m[String(n).trim().toLowerCase()] || null); }
@@ -22,6 +26,25 @@ function dietMenus(old, r) { if (r.migratedFrom !== 'apps/hub/data/plan#diet') r
       const ph = (plan.phases || []).filter((x) => typeof x.cal === 'number' && typeof x.protein === 'number').map((x) => ({ id: 'phase' + x.n, name: x.name ? String(x.name).slice(0, 60) : 'Phase ' + x.n, from: x.start, to: x.end, kcal: x.cal, protein: x.protein, carbs: x.carbs === undefined ? null : x.carbs, fat: x.fat === undefined ? null : x.fat }));
       const b = on && st.bMenuBackup && st.bMenuBackup.goals && typeof st.bMenuBackup.goals.calories === 'number' ? st.bMenuBackup.goals : null;
       return { programmes: [{ id: 'training-plan', name: 'Training programme', link: { app: 'training', id: 'plan' }, phases: ph }], using: on ? 'training-plan' : null, backup: b ? { kcal: b.calories, protein: b.protein, carbs: b.carbs, fat: b.fat } : null }; }
+
+// Skin routine, EVERY day of the old programme: the old plan code's sections and steps (text, amount, product) per day, against the copy's
+// routines and each step's due days read straight from the record (daily = every day, dates = those days). Names, amounts, products,
+// routine names, slots and times, and every due day must agree. The old app had no routine times: the new app's defaults (am 07:00, else 21:30).
+const SKIN_N = 200, SKIN_T0 = '2026-10-01', dayAt = (i) => { const t = new Date(SKIN_T0 + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + i); return t.toISOString().slice(0, 10); };
+function skinWant(P, ctx, cache) {
+  const SP = cache.skinPlan = cache.skinPlan || require('../../src/migration/convert-plans').oldSkinPlan(ctx.skinPlanFile); if (!SP) return null; SP.setStart(null);
+  const out = {};
+  for (let i = 0; i < SKIN_N; i++) { const d = dayAt(i);
+    for (const sec of SP.sectionsFor(P, d) || []) { const R = out[sec.key] = out[sec.key] || { name: sec.label, slot: sec.key === 'am' ? 'am' : 'pm', time: sec.key === 'am' ? '07:00' : '21:30', steps: {} };
+      for (const st of SP.details(P, d, sec.key) || []) { const x = R.steps[st.text] = R.steps[st.text] || { amount: st.qty || '', product: st.product || '', days: [] }; x.days.push(d); } } }
+  return out;
+}
+function skinGot(pl) {
+  const out = {}, all = Array.from({ length: SKIN_N }, (_, i) => dayAt(i));
+  for (const r of pl.routines || []) { const R = out[r.id] = { name: r.name, slot: r.slot, time: r.time, steps: {} };
+    for (const st of r.steps || []) R.steps[st.name] = { amount: st.amount, product: st.product, days: st.freq && st.freq.t === 'daily' ? all : ((st.freq && st.freq.dates) || []).slice().sort() }; }
+  return out;
+}
 
 // app -> kind -> (old, rec, path, ctx, cache) => expected fields (all must equal; `custom: false` fails) or null (no old source: fails)
 const SPECS = {
@@ -83,7 +106,10 @@ const SPECS = {
   grocery: (() => {
     const M = 'apps/grocery-v4/data/modernState', st = (old) => payload(old[M]) || {}, ref = (r, kind) => { const m = new RegExp('#' + kind + '/(.+)$').exec(r.migratedFrom || ''); return m ? m[1] : null; };
     return {
-      products: (old, r) => { const o = (st(old).products || []).find((x) => x.id === ref(r, 'products')); return o ? without(o, ['id', 'macros']) : null; },
+      // macros: the old page's ensureProductDetail rule, with its own MACRO_KEYS and PRODUCT_MACROS read from apps/grocery.html
+      products: (old, r) => { const o = (st(old).products || []).find((x) => x.id === ref(r, 'products')); if (!o) return null; const G = oldGrocery(), empty = () => Object.fromEntries(G.keys.map((k) => [k[0], 0]));
+        let mac; if (!o.macros) mac = Object.assign(empty(), G.macros[o.id] || {}); else { mac = { ...o.macros }; G.keys.forEach((k) => { if (mac[k[0]] == null) mac[k[0]] = 0; }); if (G.macros[o.id] && G.keys.every((k) => !mac[k[0]])) mac = Object.assign(empty(), G.macros[o.id]); }
+        return { ...without(o, ['id']), macros: mac }; },
       shopLines: (old, r) => { const [lid, wk] = String(ref(r, 'shopLines') || '').split('@'), o = (((st(old).weeks || {})[wk] || {}).items || []).find((x) => x.id === lid); return o ? { ...without(o, ['id']), week: +wk } : null; },
       pantry: (old, r) => { const pid = ref(r, 'pantry'), inv = payload(old['apps/grocery-v4/data/inventory']) || {}, all = { ...inv, ...(st(old).inventory || {}) }; return pid && all[pid] ? { ...all[pid], productId: pid } : null; },
       pantryMoves: (old, r) => { const m = /^legacy-(\d+)_/.exec(ref(r, 'pantryMoves') || ''), e = m && (st(old).stockLog || [])[+m[1]]; return e ? { productId: e.pid, delta: -Math.abs(e.delta), date: e.date, reason: 'manual', sourceKind: 'legacy' } : null; },
@@ -94,17 +120,19 @@ const SPECS = {
   pledge: {
     pledges: (old, r) => { const s = payload(old['apps/pledge-v3/data/state']) || {}, id = pick(old, r.migratedFrom)[1], o = (s.pledges || []).find((x) => x && String(x.id) === id); if (!o) return null;
       const days = Array.isArray(o.days) && o.days.length && o.mode !== 'milestone' ? o.days : ALL7;
-      const e = { title: String(o.title || '').slice(0, 120), why: String(o.why || '').slice(0, 300), kind: o.kind === 'linked' ? 'linked' : 'own', mode: o.mode || 'days', days, perWeek: o.perWeek || 3, start: o.start, misses: o.misses || 0, log: o.log || {}, claimed: o.claimed || null, custom: !!r.deleted === !!o.deleted };
+      const e = { title: String(o.title || '').slice(0, 120), why: String(o.why || '').slice(0, 300), kind: o.kind === 'linked' ? 'linked' : 'own', mode: o.mode || 'days', days, perWeek: o.perWeek || 3, length: o.length || (o.weeks || 4) * 7, start: o.start, misses: o.misses || 0, log: o.log || {}, claimed: o.claimed || null, custom: !!r.deleted === !!o.deleted };
       if (o.src) e.src = o.src; return e; },
   },
   skin: {
     skinProducts: (old, r) => { const [src, id] = pick(old, r.migratedFrom), d = payload(old[src]) || {}, o = d[id]; if (!o) return null; const cap = Number(o.capacity), ps = payload(old[src.replace(/productState$/, 'programStart')]);
-      return { capacity: cap, remaining: Math.min(cap, Math.max(0, Number(o.remaining) || 0)), refills: Number(o.refills) || 0, startDate: (ps && typeof ps === 'object' ? ps.startDate : ps) || null }; },
+      const P = (/^skin-profiles\/([^/]+)\//.exec(src) || [])[1] || '', names = oldSkinNames(P);   // the old app's product names (apps/skin.html SKIN_PRODUCTS_<PROFILE>)
+      return { name: names[id] || 'Imported product', capacity: cap, remaining: Math.min(cap, Math.max(0, Number(o.remaining) || 0)), refills: Number(o.refills) || 0, startDate: (ps && typeof ps === 'object' ? ps.startDate : ps) || null }; },
     skinCheckins: (old, r) => { const [src, id] = pick(old, r.migratedFrom), d = payload(old[src]) || {}, [date, kind] = id.split('_'), l = (d[kind] || []).filter((x) => x && x.date === date), o = l[l.length - 1]; return o ? { date, kind, value: Number(o.value) } : null; },
     skinTracking: (old, r) => { const [src, date] = pick(old, r.migratedFrom), d = payload(old[src]) || {}; return d[date] ? { date, fields: JSON.stringify(d[date]) } : null; },
-    skinPlan: (old, r, p, ctx) => { const m = /#(.+)$/.exec(r.migratedFrom || ''); if (!m || !/^code:assets\/skin-plan\.js/.test(r.migratedFrom)) return null; let pl; try { pl = JSON.parse(r.json); } catch { return null; }
+    skinPlan: (old, r, p, ctx, cache) => { const m = /#(.+)$/.exec(r.migratedFrom || ''); if (!m || !/^code:assets\/skin-plan\.js/.test(r.migratedFrom)) return null; let pl; try { pl = JSON.parse(r.json); } catch { return null; }
       const name = m[1].toLowerCase(), k = Object.keys(old).find((x) => x.toLowerCase() === 'skin-profiles/' + name + '/data/programstart'), ps = k ? payload(old[k]) : null;
-      return { custom: pl.templateStart === '2026-10-01' && pl.start === ((ps && typeof ps === 'object' ? ps.startDate : ps) || '2026-10-01') && (ctx.people || {})[name] === ownerOf(p) && Array.isArray(pl.routines) && pl.routines.length > 0 }; },
+      const head = pl.templateStart === '2026-10-01' && pl.start === ((ps && typeof ps === 'object' ? ps.startDate : ps) || '2026-10-01') && (ctx.people || {})[name] === ownerOf(p) && Array.isArray(pl.routines) && pl.routines.length > 0;
+      return { custom: head && J(skinWant(m[1], ctx, cache)) === J(skinGot(pl)) }; },
     skinReviews: (old, r) => { const d = payload(old[r.migratedFrom]); if (!d) return null; const want = Object.values(d).filter((t) => typeof t === 'string' && t).sort(), got = Object.values(JSON.parse(r.json || '{}')).map((x) => x.improved).sort(); return { custom: J(want) === J(got) }; },
   },
   schedule: {
@@ -145,7 +173,7 @@ SPECS.clock = {
 };
 SPECS.calendar = {
   occasions: (old, r) => { const o = itemOf(old, r.migratedFrom); if (!o) return null; const birthdays = /\/birthdays#/.test(r.migratedFrom);
-    return { name: String(o.name).trim(), month: Number(o.month), day: Number(o.day), categoryId: birthdays ? 'cat-birthday' : o.categoryId || 'cat-birthday', circle: o.circle === 'C' ? 'close' : 'other', year: null }; },
+    return { name: String(o.name).trim(), month: Number(o.month), day: Number(o.day), categoryId: birthdays ? 'cat-birthday' : o.categoryId || 'cat-birthday', circle: o.circle === 'C' ? 'close' : 'other', year: null, note: '', remind: 'day' }; },   // the old page had no note or remind: the new app's own defaults
   occasionCategories: (old, r) => { const BUILT = { 'cat-birthday': ['Birthday', 'cake'], 'cat-anniversary': ['Anniversary', 'heart'] }, [src, id] = pick(old, r.migratedFrom);
     if (src === 'default') return BUILT[id] ? { name: BUILT[id][0], icon: BUILT[id][1] } : null;
     const o = itemOf(old, r.migratedFrom); return o ? { name: String(o.name).trim(), icon: BUILT[o.id] ? BUILT[o.id][1] : 'bell' } : null; },

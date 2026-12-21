@@ -214,6 +214,14 @@ test('engine shapes: Training (backup.js toRecords), Water (dayRecord, settings,
 // copiers reviews 2 and 3: a CONVERTER bug in any field of any record kind must fail verify. Each break is made in the converter's output
 // (the app's convert is wrapped, so the plan, the write and verify's own re-plan all carry it, as a real bug would), not in the store.
 const BREAKS = [
+  ['grocery', /\/products\//, (r) => { r.macros = { ...r.macros, protein: (r.macros.protein || 0) + 5 }; }, 'product macros (review 4)'],
+  ['pledge', /\/pledges\//, (r) => { r.length += 7; }, 'pledge length (review 4)'],
+  ['skin', /\/skinProducts\//, (r) => { r.name = 'Other'; }, 'skin product name (review 4)'],
+  ['skin', /uidAlex\/skinPlan\/plan$/, (r) => { const j = JSON.parse(r.json); j.routines.find((x) => x.id === 'am').steps[1].amount = 'lots'; r.json = JSON.stringify(j); }, 'routine step amount (review 4)'],
+  ['skin', /uidAlex\/skinPlan\/plan$/, (r) => { const j = JSON.parse(r.json); j.routines.find((x) => x.id === 'am').time = '08:00'; r.json = JSON.stringify(j); }, 'routine time (review 4)'],
+  ['skin', /uidAlex\/skinPlan\/plan$/, (r) => { const j = JSON.parse(r.json), st = j.routines.find((x) => x.id === 'pm').steps.find((x) => x.freq.t === 'dates'); st.freq.dates.splice(5, 1); r.json = JSON.stringify(j); }, 'one dropped due day (review 4)'],
+  ['calendar', /\/occasions\/rem-2$/, (r) => { r.note = 'x'; }, 'occasion note (review 4, Low)'],
+  ['calendar', /\/occasions\/rem-2$/, (r) => { r.remind = 'week'; }, 'occasion remind (review 4, Low)'],
   ['clock', /\/alarms\/alarm-1$/, (r) => { r.days = [1, 2]; }, 'alarm days'],
   ['clock', /\/alarms\/alarm-2$/, (r) => { r.sound = 'chime'; }, 'alarm sound'],
   ['clock', /uidAlex\/focusSessions\//, (r) => { r.date = '2027-01-03'; }, 'focus session day'],
