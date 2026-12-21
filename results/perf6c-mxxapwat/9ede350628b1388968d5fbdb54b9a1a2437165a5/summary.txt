@@ -1,0 +1,4 @@
+request: perf6c-mxxapwat by builder
+PASS 167s #1 node tools/release/build.js >/dev/null 2>&1; node tools/perf/profile.js --root dist --runs 3 --vp phone,laptop --net fast4g --json $CI_SHOTS/perf.json
+PASS 105s #2 node tools/test/doors-open.js
+PASS 53s #3 node tools/test/journeys.js
