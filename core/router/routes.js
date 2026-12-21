@@ -26,7 +26,7 @@ for (const [n, title] of Object.entries(DIET_PAGES)) ROUTES['diet-' + n] = { doo
 const CHORES_PAGES = { hub: 'Chores tools', people: 'People and you', history: 'History and performance', link: 'Link to Schedule', backup: 'Backup and restore', points: 'Points and rewards', season: 'Seasons and projects', weather: 'Weather', helpers: 'Helper links', services: 'Connections' };
 for (const [n, title] of Object.entries(CHORES_PAGES)) ROUTES['chores-' + n] = { door: 'chores', title, needs: [] };
 // Grocery's app pages (features/grocery/pages.js PAGE_TITLES, exported as PAGE_ROUTES by register.js): routed pages of the Grocery door.
-const GROCERY_PAGES = { list: 'Shopping list', pantry: 'Pantry', prices: 'Price book', history: 'Trips and budget', insights: 'Insights', settings: 'Grocery settings', cook: 'Cook together' };
+const GROCERY_PAGES = { list: 'Shopping list', pantry: 'Pantry', prices: 'Price book', history: 'Trips and budget', insights: 'Insights', settings: 'Grocery settings', cook: 'Cook together', products: 'Products' };
 for (const [n, title] of Object.entries(GROCERY_PAGES)) ROUTES['grocery-' + n] = { door: 'grocery', title, needs: [] };
 // To-Do's app pages (features/todo/pages.js PAGE_ROUTES): routed pages of the To-Do door.
 const TODO_PAGES = { search: 'Search To-Do', board: 'Board and urgency', insights: 'To-Do insights', settings: 'To-Do settings', filters: 'Lists and filters', templates: 'Templates', exchange: 'Import and export', share: 'Share a list', bin: 'Recently deleted', capture: 'Paste or say a list' };
