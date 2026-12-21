@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js /tmp/p.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390 --max-daily 9 --max-weekly 9
+p.json: 11 job runs, 11 passed, 0 failed; 11 jobs (0 daily, max -Infinity taps; 11 weekly, max 7 taps)
+
+
