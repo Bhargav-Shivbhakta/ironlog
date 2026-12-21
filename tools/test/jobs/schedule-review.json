@@ -1,0 +1,15 @@
+[
+ {
+  "name": "L: 15 Morning review: Yes (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"schedule\"] [data-act=\"s.rv.yes|morning\"]"
+   },
+   {
+    "expect": "Have a good day"
+   }
+  ]
+ }
+]

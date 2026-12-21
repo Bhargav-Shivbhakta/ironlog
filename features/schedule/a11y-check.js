@@ -34,8 +34,16 @@ const SKIP = ['landmark-one-main', 'page-has-heading-one', 'region', 'landmark-u
       sheet = `opens=${open} focusStaysInside=${inside} closes=${back.closed} focusBack=${back.act === before}`;
       if (!open || !inside || !back.closed) bad++;
     }
+    // Schedule: the Automations sheet (axe, and no "undefined" anywhere in its text or switch names)
+    let am = '';
+    if (/schedule/.test(page) && await p.$('[data-act="s.menu|more"]')) {
+      await p.click('[data-act="s.menu|more"]').catch(() => {}); await p.click('.cm-menu [data-act="s.am.open"]').catch(() => {}); await p.waitForTimeout(600);
+      const sheet = await p.evaluate(async (skip) => { const sh = document.querySelector('.sheet'); if (!sh) return { none: true }; const x = await axe.run(sh, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }); const names = [...sh.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')); return { v: x.violations.filter((v) => !skip.includes(v.id)).map((v) => v.id), undef: /undefined/.test(sh.innerText + names.join(' ')) }; }, SKIP);
+      am = sheet.none ? 'sheet did not open' : `axe ${sheet.v.length}${sheet.v.length ? ' (' + sheet.v.join(',') + ')' : ''}, undefined text: ${sheet.undef}`;
+      if (sheet.none || sheet.v.length || sheet.undef) bad++;
+    }
     if (res.length || noName.length || noRing.length) bad++;
-    console.log(`${res.length || noName.length || noRing.length ? 'FAIL' : 'PASS'}  ${w}px ${look}: axe ${res.length} violations; ${stops.length} tab stops, ${noName.length} unnamed, ${noRing.length} without focus ring; sheet: ${sheet}`);
+    console.log(`${res.length || noName.length || noRing.length ? 'FAIL' : 'PASS'}  ${w}px ${look}: axe ${res.length} violations; ${stops.length} tab stops, ${noName.length} unnamed, ${noRing.length} without focus ring; sheet: ${sheet}${am ? '; automations: ' + am : ''}`);
     res.forEach((v) => console.log('   axe ' + v.id + ' (' + v.impact + ') x' + v.n + ' ' + v.sample.join(' | ')));
     noName.slice(0, 5).forEach((s) => console.log('   unnamed ' + s.id)); noRing.slice(0, 5).forEach((s) => console.log('   no ring ' + s.id + ' ' + s.name));
     if (r.errs && r.errs.length) { bad++; console.log('   JS errors: ' + r.errs.slice(0, 3).join(' | ')); }

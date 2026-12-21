@@ -32,9 +32,15 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(30);
     if ((await snap()) !== s0) moved++; await p.evaluate(() => { document.querySelector('.sheet-body').scrollTop = 0; }); }
   ok(moved === 0, '50 swipes over the timeline on a 390 px phone moved no block (' + moved + ' moved)');
+  ok(errs.length === 0, 'no JS errors during the swipes'); await b.close();
+  // the hold test runs on a fresh page (not after 50 swipes), and waits for the lift itself instead of a fixed pause
+  ({ b, p, errs } = await open(true)); await go(p);
+  const cdp2 = await p.context().newCDPSession(p);
   const t = await p.evaluate(() => { const e = [...document.querySelectorAll('.tl-it')].find((x) => x.textContent.includes('Deep work')); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 12 }; });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: t.x, y: t.y }] }); await p.waitForTimeout(480);
-  for (let k = 1; k <= 6; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: t.x, y: t.y + 12 * k }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(700);
+  await p.waitForTimeout(300); await cdp2.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: t.x, y: t.y }] });
+  const lifted = await p.waitForSelector('.tl-it.lifted', { timeout: 4000 }).then(() => true).catch(() => false);
+  for (let k = 1; k <= 6; k++) await cdp2.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: t.x, y: t.y + 12 * k }] }); await cdp2.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(700);
+  ok(lifted, 'the block lifts while held');
   const after = await times(p, 'Deep work'); ok(after && after !== '09:00–11:00', 'press and hold, then drag, lifts and moves the block (' + after + ')');
   ok(errs.length === 0, 'no JS errors on the phone'); await b.close();
   process.exit(fails ? 1 : 0);

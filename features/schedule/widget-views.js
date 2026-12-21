@@ -5,8 +5,9 @@ import { addDays, weekday } from '../../engines/time/civil.js';
 
 export const bannerHTML = (m) => {
   const b = m.b && m.b.banner; if (!b) return '';
-  return `<div class="scard banner" role="group" aria-label="Reminder"><span class="t"><b>${esc(b.title)}</b><small>Reminder</small></span><span class="sc-b">${b.canDone ? btn('bn.done', 'Done', 'btn--primary') : ''}${btn('bn.snooze', '10 min', 'btn--secondary')}${ibtn('bn.x', 'x', 'Dismiss this reminder')}</span></div>`;
+  return `<div class="scard scard--one banner" role="group" aria-label="Reminder"><span class="t"><b>${esc(b.title)}</b></span><span class="sc-b">${b.canDone ? btn('bn.done', 'Done', 'btn--primary') : ''}${btn('bn.snooze', '10 min', 'btn--secondary')}${ibtn('bn.x', 'x', 'Dismiss this reminder')}</span></div>`;
 };
+
 export const ref = (x) => x.date + '~' + x.id;
 const urlOf = (x) => x.link && x.link.app === 'url';
 const linkName = (x) => (urlOf(x) ? 'the video call' : x.link ? LINK_LABEL[x.link.app] || x.link.label || '' : '');
@@ -19,7 +20,7 @@ export function sub(m, x) {
   if (s === 'missed') return '<small class="miss">Time passed, not ticked</small>';
   const b = [];
   if (x.type === 'event') b.push(urlOf(x) ? 'Video call' : x.where || (x.shared ? 'Shared event' : 'Appointment'));
-  else if (x.type === 'source') b.push(x.appLabel || x.app || 'Other app');
+  else if (x.type === 'source') b.push((x.link && x.link.label) || x.appLabel || 'Other app');
   else {
     const L = m.linkedOf(x.date, x.id), t = (L.tasks || []).filter((q) => !q.done).length, c = (L.chores || []).filter((q) => !q.done).length, k = (L.skin || []).length, ml = (L.diet || [])[0];
     if (t) b.push(t + (t > 1 ? ' tasks' : ' task')); if (c) b.push(c + (c > 1 ? ' chores' : ' chore'));
@@ -33,7 +34,7 @@ export function row(m, x, o = {}) {
   const s = x.state, ev = isEv(x), when = x.startHM;
   const lead = ev ? `<span class="mk" aria-hidden="true">${ic(x.type === 'travel' ? 'footprints' : x.type === 'source' ? 'link' : 'calendar-days')}</span>` : tk('b.tick|' + ref(x), x.done, (x.done ? 'Untick ' : 'Tick ') + x.title);
   const lk = o.link && ((urlOf(x) && s !== 'past') || (s === 'now' && x.link && x.link.app !== 'url'));
-  return `<div class="wl ${({ done: 'done', now: 'now', missed: 'missed', past: 'past' })[s] || ''}${ev ? ' ev' : ''}${o.fit ? ' fitrow' : ''}">${lead}<button type="button" class="rowbtn" data-act="s.b.open|${ref(x)}" ><span class="t"><span class="tt">${esc(x.title)}</span>${o.bare ? '' : sub(m, x)}</span><span class="v">${when}</span><span class="sr-only">${ev ? ', event. ' : '. '}Open</span></button>` +
+  return `<div class="wl ${({ done: 'done', now: 'now', missed: 'missed', past: 'past' })[s] || ''}${ev ? ' ev' : ''}${o.fit ? ' fitrow' : ''}${o.lead ? ' fitlead' : ''}">${lead}<button type="button" class="rowbtn" data-act="s.b.open|${ref(x)}" ><span class="t"><span class="tt">${esc(x.title)}</span>${o.bare ? '' : sub(m, x)}</span><span class="v">${when}</span><span class="sr-only">${ev ? ', event. ' : '. '}Open</span></button>` +
     (lk ? `<button type="button" class="icon-btn lk" data-act="s.b.link|${ref(x)}" aria-label="Open ${esc(linkName(x))}">${ic(urlOf(x) ? 'video' : 'external-link')}</button>` : o.link ? '<span class="lk-sp" aria-hidden="true"></span>' : '') + '</div>';
 }
 export const focusPill = (m) => { const f = m.focus && m.focus(); if (!f) return ''; return `<div class="fpill" role="group" aria-label="Focus session">${ic('timer', 'icon--s')}<span class="ft"><b data-focus-left>${f.left}</b><small>${esc(f.label)}</small></span>${ibtn('f.pause', f.paused ? 'play' : 'pause', f.paused ? 'Resume focus' : 'Pause focus')}${ibtn('f.end', 'x', 'End focus')}</div>`; };
@@ -56,11 +57,12 @@ export const tools = () => ibtn('srch.open', 'search', 'Search Schedule') + ibtn
 
 // the cards on top: a replan proposal (always a tap), the morning and evening review, waiting automations
 export function cardsHTML(m, size) {
-  const b = m.b, out = [];
+  if (size === 'S' || size === 'M') return '';
+  const b = m.b, bn = bannerHTML(m); if (bn) return bn;                      // one compact card at a time: a reminder, else missed blocks, else a review
   const rp = b.replan && b.replan.card;
-  if (rp && b.replan.moves.length) out.push(`<div class="scard" role="group" aria-label="Missed blocks"><span class="t"><b>${esc(rp.title)}</b><small>${esc(rp.ask)}</small></span><span class="sc-b">${btn('rp.open', 'See', 'btn--secondary')}</span></div>`);
-  for (const c of b.cards.slice(0, 2 - out.length)) out.push(`<div class="scard" role="group" aria-label="${esc(c.title)}"><span class="t"><b>${esc(c.title)}</b><small>${esc(c.text)}</small></span><span class="sc-b">${c.yes ? btn('rv.yes|' + c.kind, esc(c.yes), 'btn--primary') : ''}${btn('rv.open|' + c.kind, c.no ? esc(c.no) : 'Open', 'btn--secondary')}</span></div>`);
-  return size === 'S' || size === 'M' ? '' : bannerHTML(m) + out.join('');
+  if (rp && b.replan.moves.length) return `<div class="scard scard--one" role="group" aria-label="Missed blocks"><span class="t"><b>${esc(rp.title)}</b></span><span class="sc-b">${btn('rp.open', 'See', 'btn--secondary')}</span></div>`;
+  const c = b.cards[0]; if (!c) return '';
+  return `<div class="scard scard--one" role="group" aria-label="${esc(c.title)}"><span class="t"><button type="button" class="scard-t" data-act="s.rv.open|${esc(c.kind)}"><b>${esc(String(c.text).replace(/^Your day: /, ''))}</b></button></span><span class="sc-b">${c.yes ? btn('rv.yes|' + c.kind, esc(c.yes), 'btn--primary') : btn('rv.open|' + c.kind, c.no ? esc(c.no) : 'Open', 'btn--secondary')}</span></div>`;
 }
 
 export function wS(m) {
@@ -76,14 +78,15 @@ export function wM(m) {
 export function dayList(m, d, n, o) {
   let its = m.items(d).filter((x) => x.cat !== 'sleep' || x.type !== 'block');
   if (!its.length) return `<p class="empty-s">${(m.b.settings.hidden || []).length ? 'Nothing to show: some categories are hidden.' : 'Nothing planned.'}</p>`;
-  if (n) { let i = d === 0 ? Math.max(0, its.findIndex((x) => x.end > m.b.now) - 1) : 0; if (i < 0) i = Math.max(0, its.length - n); its = its.slice(i, i + n); }
-  return its.map((x, k) => row(m, x, { link: o && o.link, fit: n && k >= 3 })).join('');
+  let look = false;
+  if (n) { const f = its.findIndex((x) => x.end > m.b.now); let i = d === 0 ? Math.max(0, f - 1) : 0; if (i < 0) i = Math.max(0, its.length - n); look = d === 0 && f > 0; its = its.slice(i, i + n); }
+  return its.map((x, k) => row(m, x, { link: o && o.link, fit: (n && k >= 1) || (look && k === 0) || (o && o.fitAll), lead: look && k === 0 })).join('');
 }
 export function wL(m) {
   const v = m.ui.view, body = `<div class="vrow">${viewSeg(m)}</div>${dayHead(m)}${focusPill(m)}`;
   if (v === 'week') return body + weekTiles(m);
   const k = m.counts(v), sub2 = v === 0 ? sumLine(m) : `<p class="wsub lsub">${m.b.days[v].progress.total} blocks · ${k.tasks} tasks · ${k.chores} chores</p>`;
-  return cardsHTML(m, 'L') + body + dayList(m, v, 6, { link: 1 }) + sub2;
+  return cardsHTML(m, 'L') + body + (v === 0 ? meterLine(m, 0) : '') + dayList(m, v, 8, { link: 1 }) + sub2;
 }
 export function wW(m) {
   const cats = m.b.days[0].cats.filter((c) => !['sleep', 'free', 'other'].includes(c.key)).slice(0, 8), hid = m.hidden();
@@ -102,7 +105,7 @@ export function wT(m) {
   const d = m.b.days[v], date = d.date, L = Object.entries(m.b.linked).filter(([k]) => k.startsWith(date + '|')).map(([, x]) => x);
   const pick = (k) => L.flatMap((x) => x[k] || []);
   const sec = (title, k, tickAct) => { const a = pick(k); return `<p class="tsec">${title} <small>${a.filter((q) => !q.done).length} ${k === 'chores' ? 'due' : 'left'}</small></p>` + (a.length ? a.map((q) => `<div class="wl${q.done ? ' done' : ''}">${tk(tickAct + '|' + k + '~' + q.id + '~' + (q.done ? 0 : 1), q.done, (q.done ? 'Untick ' : 'Done: ') + q.title)}<span class="t"><span class="tt">${esc(q.title)}</span><small>${esc(q.detail || '')}${q.late ? ' · <span class="late">late</span>' : ''}</small></span></div>`).join('') : `<p class="empty-s">No ${k}.</p>`); };
-  return cardsHTML(m, 'T') + body + meterLine(m, v) + `<div class="wbody-scroll" data-k="tall">${dayList(m, v, 0, { link: 1 })}${sec('Tasks', 'tasks', 'lk.tick')}${sec('Chores', 'chores', 'lk.tick')}</div>` + (v === 0 ? sumLine(m) : '');
+  return cardsHTML(m, 'T') + body + meterLine(m, v) + `<div class="wbody-scroll" data-k="tall">${dayList(m, v, 0, { link: 1, fitAll: 1 })}${sec('Tasks', 'tasks', 'lk.tick')}${sec('Chores', 'chores', 'lk.tick')}</div>` + (v === 0 ? sumLine(m) : '');
 }
 export function widgetBody(m, size) { return ({ S: wS, M: wM, L: wL, W: wW, T: wT })[size](m); }
 export const headTools = (m, size) => (size === 'S' || size === 'M' ? '' : tools());

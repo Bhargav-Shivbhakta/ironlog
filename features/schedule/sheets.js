@@ -27,7 +27,7 @@ export function block(m, D) {
   for (const [app, items] of L) b += sec(LINK_ICON[app] || 'list-checks', LINK_HEAD[app] || app, items.filter((q) => !q.done).length + ' left', items.map((q) => linkRow(app, q, x.date)).join(''));
   if (x.steps && x.steps.length) b += sec('list-checks', 'Steps', x.steps.length, x.steps.map((st) => `<li><span class="t"><span>${esc(st.title || st.name || String(st))}</span>${st.minutes ? `<small>${st.minutes} min</small>` : ''}</span></li>`).join(''));
   if (x.notes) b += `<p class="note">${ic('message-square', 'icon--s')}${esc(x.notes)}</p>`;
-  if (!L.length && !(x.steps || []).length) b += '<p class="empty-s">Nothing is linked to this block yet. Link tasks, chores, skin steps or meals to it in the routine.</p>';
+  if (!L.length && !(x.steps || []).length) b += '<p class="empty-s">Nothing linked yet.</p>';
   if (x.type === 'block') b += `<div class="btnrow">${btn('rt.open', 'Edit routine', 'btn--secondary', 'pencil')}</div>`;
   return { t: esc(x.title), sub: (x.date !== m.b.today ? esc(longDate(x.date)) + ' · ' : '') + x.startHM + ' – ' + x.endHM, b, label: x.title + ' block' };
 }
@@ -71,7 +71,7 @@ export function week(m, D) {
 
 export function free(m, D) {
   const w = D.slots || [];
-  const b = `<ul class="shl" role="list">${w.length ? w.map((q) => `<li class="fwin"><span class="t"><span>${hmOf(q.start)} – ${hmOf(q.end)}</span><small>${dur(q.end - q.start)} open${q.task ? ' · fits ' + esc(q.task.title) + ', ' + q.task.minutes + ' min' : ''}</small></span>${q.task ? btn('ft.fit|' + q.task.id + '~' + q.start, 'Fit it in', 'btn--secondary') : ''}</li>`).join('') : '<li><span class="t"><span>No open time left today</span></span></li>'}</ul><p class="wsub">Ranked against your open To-Do tasks that have no block yet. Fitting one adds it to the day; Undo takes it back.</p>`;
+  const b = `<ul class="shl" role="list">${w.length ? w.map((q) => `<li class="fwin"><span class="t"><span>${hmOf(q.start)} – ${hmOf(q.end)}</span><small>${dur(q.end - q.start)} open${q.task ? ' · fits ' + esc(q.task.title) + ', ' + q.task.minutes + ' min' : ''}</small></span>${q.task ? btn('ft.fit|' + q.task.id + '~' + q.start, 'Fit it in', 'btn--secondary') : ''}</li>`).join('') : '<li><span class="t"><span>No open time left today</span></span></li>'}</ul><p class="wsub">Fit a task into an open slot.</p>`;
   return { t: 'Free time today', sub: dur(w.reduce((a, q) => a + q.end - q.start, 0)) + ' open between now and ' + hmOf(m.b.days[0].bounds.dayEnd), b };
 }
 
