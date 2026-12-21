@@ -1,0 +1,8 @@
+$ node tools/release/build.js >/dev/null 2>&1; for i in 1 2 3 4 5; do node tools/test/journeys.js 2>&1 | grep -E 'FAIL|all journeys|FAILED' | cut -c1-300; done
+all journeys passed
+all journeys passed
+all journeys passed
+all journeys passed
+all journeys passed
+
+
