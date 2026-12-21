@@ -1,0 +1,58 @@
+$ node -e "const j=require(\"./tools/test/jobs/schedule-l.json\");require(\"fs\").writeFileSync(\"/tmp/j42.json\",JSON.stringify(j.filter(x=>/^L: 4[23] /.test(x.name))))" && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --widths 390,820,1440 --larger --jobs /tmp/j42.json
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 338>328
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 338>328
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 368>358
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 368>358
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 441>431
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 441>431
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 334>324
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 334>324
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 364>354
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 364>354
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 437>427
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 437>427
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 336>326
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 336>326
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 366>356
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 366>356
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 439>429
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Study session missedSeeToday 439>429
+  taps: real max daily 0 (limit 2), weekly 4 (limit 3), 2 jobs
+RESULT: PASS (18 warnings)
+
+

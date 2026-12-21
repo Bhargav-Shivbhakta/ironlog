@@ -1,0 +1,3 @@
+request: sv4-j42-mxxegjw2 by builder
+PASS 154s #1 node -e "const j=require(\"./tools/test/jobs/schedule-l.json\");require(\"fs\").writeFileSync(\"/tmp/j42.json\",JSON.stringify(j.filter(x=>/^L: 4[23] /.test(x.name))))" && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --widths 390,820,1440 --larger --jobs /tmp/j42.json
+PASS 103s #2 node -e "const j=require(\"./tools/test/jobs/schedule-l.json\");require(\"fs\").writeFileSync(\"/tmp/j42.json\",JSON.stringify(j.filter(x=>/^L: 4[23] /.test(x.name))))" && sed -i "s/data-theme=\"light\"/data-theme=\"dark\"/" features/schedule/dev.html && node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --widths 390,1440 --larger --jobs /tmp/j42.json
