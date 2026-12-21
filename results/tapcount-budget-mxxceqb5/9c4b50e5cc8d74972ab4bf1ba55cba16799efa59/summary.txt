@@ -1,0 +1,38 @@
+request: tapcount-budget-mxxceqb5 by builder
+PASS 137s #1 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app-keys.json --page "features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap" --widths 390; true
+    FAIL precision 390 | weekly 9 taps | Bank: connect, agree, pick accounts, sync | weekly job needs 9 taps (max 3); declared 9
+    FAIL precision 390 | weekly 4 taps | Recap in words | locator.click: Timeout 3000ms exceeded.
+PASS 1344s #2 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page "features/budget/preview.html?widgets=budget:L" --widths 390; true
+    FAIL precision 390 | weekly 5 taps | Add a category with a budget | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 390 | weekly 5 taps | Add a bill | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 390 | weekly 5 taps | Add an account | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 390 | weekly 5 taps | Add income | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 390 | weekly 4 taps | Debt: change the payoff plan | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 5 taps | Add a goal | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 390 | weekly 4 taps | Set the food limit (Diet reads it) | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 4 taps | Insight cards: Why? shows the numbers | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 4 taps | Shared money: settle all | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 5 taps | Import a bank file | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 390 | weekly 4 taps | Automations: set a rule to Off | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 5 taps | Edit a category | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 390 | weekly 5 taps | Edit a repeat | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 390 | weekly 5 taps | Delete a repeat | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 390 | weekly 4 taps | Change the currency | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 5 taps | Import an OFX file | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 390 | weekly 4 taps | Percent split: live total and error beside the fields | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 7 taps | Percent split saved as the usual for the category | weekly job needs 7 taps (max 3); declared 7
+PASS 880s #3 V=1 node tools/test/training-taps.js tools/test/jobs/budget-core.json --page "features/budget/preview.html?widgets=budget:L" --widths 390; true
+PASS 638s #4 V=1 node tools/test/training-taps.js tools/test/jobs/budget-finish.json --page "features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap" --widths 390; true
+    FAIL precision 390 | weekly 5 taps | Filter by category and month | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 390 | weekly 4 taps | What if I spend less | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 4 taps | Month review with Why? | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 4 taps | Year review | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 4 taps | Net worth line and save | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 4 taps | Settle up with a payment link | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 6 taps | Advisor link | weekly job needs 6 taps (max 3); declared 6
+    FAIL precision 390 | weekly 5 taps | Connect an assistant | weekly job needs 5 taps (max 3); declared 5
+PASS 257s #5 V=1 node tools/test/training-taps.js tools/test/jobs/budget-polish.json --page "features/budget/preview.html?widgets=budget:L" --widths 390; true
+    FAIL precision 390 | weekly 5 taps | Import an OFX file | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 390 | weekly 4 taps | Percent split: live total and error beside the fields | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 4 taps | Repeat edit form is open | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 4 taps | Import result shown | weekly job needs 4 taps (max 3); declared 4
