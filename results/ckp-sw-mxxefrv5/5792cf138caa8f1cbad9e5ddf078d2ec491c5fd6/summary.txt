@@ -1,0 +1,4 @@
+request: ckp-sw-mxxefrv5 by builder
+PASS 167s #1 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:S' --widths 390,1440 --larger --jobs tools/test/jobs/clock-s.json
+PASS 93s #2 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:W' --widths 820,1440 --larger --jobs tools/test/jobs/clock-wide.json
+PASS 122s #3 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&ring=1&speed=60' --widths 390,1440 --larger --jobs tools/test/jobs/clock-ring.json
