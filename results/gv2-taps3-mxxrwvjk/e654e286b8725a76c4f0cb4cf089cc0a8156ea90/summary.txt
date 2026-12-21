@@ -1,0 +1,5 @@
+request: gv2-taps3-mxxrwvjk by builder
+PASS 298s #1 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-s.json --page 'features/grocery/dev.html?widgets=cook:S&hour=12' --widths 390,820,1440
+PASS 298s #2 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-m.json --page 'features/grocery/dev.html?widgets=cook:M&hour=12' --widths 390,820,1440
+PASS 595s #3 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-l.json --page 'features/grocery/dev.html?widgets=cook:L&hour=12' --widths 390,820,1440
+TIMEOUT 840s #4 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-tall.json --page 'features/grocery/dev.html?widgets=cook:T&hour=12' --widths 820,1440 && V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-wide.json --page 'features/grocery/dev.html?widgets=cook:W&hour=12' --widths 820,1440

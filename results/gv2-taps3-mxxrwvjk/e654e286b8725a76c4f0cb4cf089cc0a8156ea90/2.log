@@ -1,0 +1,13 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-m.json --page 'features/grocery/dev.html?widgets=cook:M&hour=12' --widths 390,820,1440
+PASS precision 390 | daily  0 taps | M: see both plates (no tap)
+PASS precision 390 | daily  1 tap  | M: serve to everyone
+PASS precision 390 | weekly 1 tap  | M: open cooking (tap the plates)
+PASS precision 820 | daily  0 taps | M: see both plates (no tap)
+PASS precision 820 | daily  1 tap  | M: serve to everyone
+PASS precision 820 | weekly 1 tap  | M: open cooking (tap the plates)
+PASS precision 1440 | daily  0 taps | M: see both plates (no tap)
+PASS precision 1440 | daily  1 tap  | M: serve to everyone
+PASS precision 1440 | weekly 1 tap  | M: open cooking (tap the plates)
+grocery-cook-m.json: 9 job runs, 9 passed, 0 failed; 3 jobs (2 daily, max 1 taps; 1 weekly, max 1 taps)
+
+
