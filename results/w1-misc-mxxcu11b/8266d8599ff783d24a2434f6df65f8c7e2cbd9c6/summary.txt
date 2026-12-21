@@ -1,0 +1,4 @@
+request: w1-misc-mxxcu11b by builder
+PASS 5s #1 node --test engines/schedule/test/*.test.js features/schedule/peek.test.js
+PASS 24s #2 npm i axe-core --no-save >/dev/null 2>&1; node features/schedule/a11y-check.js 'features/schedule/dev.html?widgets=schedule:L'
+PASS 70s #3 node tools/test/training-taps.js tools/test/jobs/schedule-review.json --page 'features/schedule/dev.html?widgets=schedule:L&time=06:50' --widths 390,1440
