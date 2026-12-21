@@ -2,6 +2,12 @@
 
 Newest first. Each entry gives the decision, why, and where it lives in the code.
 
+## 2026-12-21 CEO: four answers
+- Clock M footer (one row for running timers/focus): OK.
+- Clock world map: tap adds the nearest city at once, with Undo.
+- Chores CHR-114 "reset to demo data": dropped (P-1, CEO).
+- Old Hub: no "Try the new" row. A released app directly replaces the old one: in the current Home Hub, opening that app (tile, widget, link) opens the new app. Rollback = take it off the RELEASED list.
+
 ## 2026-12-18 CEO: release each app as soon as it passes; Firestore is nam5
 Asked 20:40 PT. Each app goes live for the owners as soon as it passes its fresh verifier; the old Home Hub stays as the fallback until all 13 are in. Firestore database: nam5 (US multi-region); functions run in us-central1.
 
