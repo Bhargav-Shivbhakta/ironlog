@@ -1,0 +1,43 @@
+$ node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:M&running=1' --widths 390,820,1440 --larger --jobs tools/test/jobs/clock-m-running.json
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Laundry 58>50
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Laundry 58>46
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  warn overlap: ellipsis Laundry 58>48
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(9) toast:PASS jobs:PASS(8) js:PASS
+  taps: real max daily 2 (limit 2), weekly 2 (limit 3), 8 jobs
+RESULT: PASS (3 warnings)
+
+
