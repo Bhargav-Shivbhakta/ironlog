@@ -1,0 +1,32 @@
+$ node tools/test/today-new-pages.js
+precision
+  ok   normal text: every page fits its screen ( 6 pages)
+  ok   Larger text: every page fits its screen ( 8 pages)
+  ok   dots 6 = pages 6 · page 1: banner
+  ok   tap the third dot: page 3 shows
+  ok   dots are one control 116x44
+  ok   slide along the dots: page 5 shows
+  ok   arrow key on the dots: page 4 shows, aria-valuenow 4
+  ok   drag sideways with the mouse: page 4 shows
+  ok   drag back: page 3 shows
+  ok   fast fling: exactly one page (3 -> 4)
+  ok   fling two screens wide: still one page (4 -> 5), never skips
+  ok   slow drag of 35 %: follows the finger (4.35 pages) then springs back to page 5
+  ok   slow drag past half (60 %): next page (6)
+  ok   first page: pull right rubber-bands (matrix(1, 0, 0, 1, 78, 0)) and settles back on page 1
+  ok   Long scroll: one scrolling page, no dots
+  ok   Pages again
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect')
+    at eval (eval at evaluate (:234:30), <anonymous>:1:251)
+    at UtilityScript.evaluate (<anonymous>:236:17)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at spot (/home/runner/work/ironlog/ironlog/tools/test/today-new-pages.js:45:32)
+    at /home/runner/work/ironlog/ironlog/tools/test/today-new-pages.js:79:22
+
+Node.js v22.24.0
+
+

@@ -1,0 +1,58 @@
+request: tdb1-mxxupypy by builder
+FAIL 3s #1 release build + budget
+    FAIL training: 16.9 KB (heaviest modules: features/training/widget-views-core.js (8.9 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.0 KB min); features/training/html-core.js (1.4 KB min))
+FAIL 25s #2 node tools/test/today-new-pages.js
+FAIL 13s #3 node tools/test/today-new-persist.js
+    FAIL a corrupt saved record falls back to the default layout
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+FAIL 161s #4 node tools/test/today-shell.js
+    FAIL JS errors: Cannot access 'say' before initialization
+    FAIL JS errors: Cannot access 'say' before initialization
+    FAIL JS errors: Cannot access 'say' before initialization
+    FAIL JS errors: Cannot access 'say' before initialization
+    FAIL JS errors: Cannot access 'say' before initialization
+    FAIL JS errors: Cannot access 'say' before initialization
+FAIL 422s #5 node tools/test/ui-check.js app/index.html --widths 390,820,1440 --jobs tools/test/jobs/today-new.json
+    FAIL jobs: add a widget at another size: the preview does not cover its button: real taps 5 exceed declared 4 [real taps 5, declared 4]
+    FAIL jobs: quick add a task: toast covers Only me [quick.who|me]  [real taps 2, declared 2]
+    FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: weather sheet from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: add a widget at another size: the preview does not cover its button: real taps 5 exceed declared 4 [real taps 5, declared 4]
+    FAIL jobs: quick add a shopping line: Add, type, Add: toast covers Cancel [sheet.close]  [real taps 2, declared 2]
+    FAIL jobs: quick add a task: toast covers Cancel [sheet.close]  [real taps 2, declared 2]
+    FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: weather sheet from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL contrast: 1.00:1 15px "Ate it"
+    FAIL contrast: 1.00:1 15px "Ate it"
+    FAIL jobs: add a widget at another size: the preview does not cover its button: real taps 5 exceed declared 4 [real taps 5, declared 4]
+    FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: add a widget: Edit, Add, plus (3 taps), toast with Undo: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: add a widget at another size: the preview does not cover its button: Timeout 3000ms exceeded.  [real taps 0, declared 4]
+    FAIL jobs: remove a widget, toast with Undo, Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: resize a widget from its sheet: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: weather sheet from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: add a widget at another size: the preview does not cover its button: real taps 5 exceed declared 4 [real taps 5, declared 4]
+    FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: weather sheet from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+FAIL 32s #6 node tools/test/today-new-toast.js
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization
+    FAIL JS errors: Cannot access 'say' before initialization

@@ -1,0 +1,20 @@
+$ node tools/test/today-new-persist.js
+  ok   IndexedDB store meets the kv contract
+  ok   the door uses IndexedDB, not the memory fallback
+  ok   nothing is saved until the person changes the layout
+  ok   remove: Diet is gone (17 -> 16)
+  ok   remove shows a toast with Undo
+  ok   gallery: pick Photos shows a live preview
+  ok   add: a second Photos widget (photos-2) joins, first in order
+  ok   the layout and the added page are in IndexedDB (17 widgets, 1 extra page)
+  ok   after a reload the same widgets, order and pages come back (17 widgets, 8 pages)
+  ok   edit mode is not restored after a reload (it is a moment, not a setting)
+  ok   Undo starts empty after a reload
+  ok   tablet has its own (default) layout: Diet is there, the phone Photos copy is not
+  ok   back on the phone size: the saved phone layout again
+  ok   switching look keeps the layout
+  FAIL a corrupt saved record falls back to the default layout
+  FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+2 failed
+
+

@@ -1,0 +1,117 @@
+$ node tools/test/ui-check.js app/index.html --widths 390,820,1440 --jobs tools/test/jobs/today-new.json
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(32) toast:n/a jobs:FAIL(5/13) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: add a widget at another size: the preview does not cover its button: real taps 5 exceed declared 4 [real taps 5, declared 4]
+  FAIL jobs: quick add a task: toast covers Only me [quick.who|me]  [real taps 2, declared 2]
+  FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: weather sheet from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(31) toast:PASS jobs:FAIL(6/13) js:FAIL(8)
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL jobs: add a widget at another size: the preview does not cover its button: real taps 5 exceed declared 4 [real taps 5, declared 4]
+  FAIL jobs: quick add a shopping line: Add, type, Add: toast covers Cancel [sheet.close]  [real taps 2, declared 2]
+  FAIL jobs: quick add a task: toast covers Cancel [sheet.close]  [real taps 2, declared 2]
+  FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: weather sheet from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(2/78) toast:n/a jobs:FAIL(3/13) js:PASS
+  warn overlap: clipped Diet widget, size L 358>358
+  FAIL contrast: 1.00:1 15px "Ate it"
+  FAIL contrast: 1.00:1 15px "Ate it"
+  FAIL jobs: add a widget at another size: the preview does not cover its button: real taps 5 exceed declared 4 [real taps 5, declared 4]
+  FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(17) toast:n/a jobs:FAIL(7/13) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: add a widget: Edit, Add, plus (3 taps), toast with Undo: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: add a widget at another size: the preview does not cover its button: Timeout 3000ms exceeded.  [real taps 0, declared 4]
+  FAIL jobs: remove a widget, toast with Undo, Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: resize a widget from its sheet: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: weather sheet from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 13 jobs
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) toast:PASS jobs:FAIL(4/13) js:FAIL(8)
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL jobs: add a widget at another size: the preview does not cover its button: real taps 5 exceed declared 4 [real taps 5, declared 4]
+  FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: weather sheet from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(61) toast:n/a jobs:FAIL(3/13) js:FAIL(11)
+  FAIL jobs: add a widget at another size: the preview does not cover its button: real taps 5 exceed declared 4 [real taps 5, declared 4]
+  FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  ... 1 more js
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:n/a jobs:FAIL(4/13) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: add a widget at another size: the preview does not cover its button: real taps 5 exceed declared 4 [real taps 5, declared 4]
+  FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: weather sheet from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:PASS jobs:FAIL(4/13) js:FAIL(10)
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+  FAIL jobs: add a widget at another size: the preview does not cover its button: real taps 5 exceed declared 4 [real taps 5, declared 4]
+  FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: weather sheet from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(74) toast:n/a jobs:FAIL(3/13) js:FAIL(7)
+  FAIL jobs: add a widget at another size: the preview does not cover its button: real taps 5 exceed declared 4 [real taps 5, declared 4]
+  FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+RESULT: FAIL (15 failing checks, 7 warnings)
+
+
