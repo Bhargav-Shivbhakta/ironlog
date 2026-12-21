@@ -1,0 +1,10 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-tall.json --page 'features/grocery/dev.html?widgets=cook:T' --widths 1440
+PASS precision 1440 | daily  0 taps | T: see both plates (no tap)
+PASS precision 1440 | daily  1 tap  | T: serve to everyone
+PASS precision 1440 | daily  1 tap  | T: pick Lunch
+PASS precision 1440 | weekly 2 taps | T: enter the cooked weight (pot line, type, Save)
+PASS precision 1440 | weekly 2 taps | T: log only my plate (Start cooking, Log mine)
+FAIL precision 1440 | weekly 0 taps | T: tick an ingredient in the list | locator.click: Timeout 3000ms exceeded.
+grocery-cook-tall.json: 6 job runs, 5 passed, 1 failed; 6 jobs (3 daily, max 1 taps; 3 weekly, max 2 taps)
+
+

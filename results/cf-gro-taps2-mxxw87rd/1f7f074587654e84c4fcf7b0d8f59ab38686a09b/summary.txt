@@ -1,0 +1,8 @@
+request: cf-gro-taps2-mxxw87rd by builder
+PASS 530s #1 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page 'features/grocery/dev.html?widgets=grocery:L' --widths 390
+PASS 529s #2 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-tall.json --page 'features/grocery/dev.html?widgets=grocery:T' --widths 1440
+PASS 529s #3 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-wide.json --page 'features/grocery/dev.html?widgets=grocery:W' --widths 1440
+FAIL 204s #4 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-tall.json --page 'features/grocery/dev.html?widgets=cook:T' --widths 1440
+    FAIL precision 1440 | weekly 0 taps | T: tick an ingredient in the list | locator.click: Timeout 3000ms exceeded.
+FAIL 237s #5 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-wide.json --page 'features/grocery/dev.html?widgets=cook:W' --widths 1440
+    FAIL precision 1440 | weekly 1 tap  | W: tick an ingredient (Start cooking, tick) | locator.click: Timeout 3000ms exceeded.
