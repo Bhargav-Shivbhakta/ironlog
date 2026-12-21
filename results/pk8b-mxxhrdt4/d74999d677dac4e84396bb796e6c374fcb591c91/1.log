@@ -1,0 +1,13 @@
+$ for o in 390-S-precision-light 390-M-precision-light 390-L-precision-light 1440-L-precision-light 1440-W-precision-light; do DUMP=1 node tools/test/peek-compare.js clock --only $o 2>&1 | cut -c1-300; done
+PASS  clock S 390px precision light
+1 of 1 pass
+FAIL  clock M 390px precision light  pixels {"px":1129,"box":[24,199,325,206]}
+0 of 1 pass
+FAIL  clock L 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+0 of 1 pass
+PASS  clock L 1440px precision light
+1 of 1 pass
+PASS  clock W 1440px precision light
+1 of 1 pass
+
+

@@ -1,0 +1,4 @@
+request: pk8b-mxxhrdt4 by builder
+PASS 63s #1 for o in 390-S-precision-light 390-M-precision-light 390-L-precision-light 1440-L-precision-light 1440-W-precision-light; do DUMP=1 node tools/test/peek-compare.js clock --only $o 2>&1 | cut -c1-300; done
+    FAIL  clock M 390px precision light  pixels {"px":1129,"box":[24,199,325,206]}
+    FAIL  clock L 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
