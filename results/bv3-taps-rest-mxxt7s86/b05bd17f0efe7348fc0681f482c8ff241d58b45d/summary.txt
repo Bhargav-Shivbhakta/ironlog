@@ -1,0 +1,4 @@
+request: bv3-taps-rest-mxxt7s86 by builder
+PASS 320s #1 V=1 node tools/test/training-taps.js tools/test/jobs/tmp-bv3-a.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true
+PASS 322s #2 V=1 node tools/test/training-taps.js tools/test/jobs/tmp-bv3-b.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true
+PASS 190s #3 V=1 node tools/test/training-taps.js tools/test/jobs/tmp-bv3-c.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390; true
