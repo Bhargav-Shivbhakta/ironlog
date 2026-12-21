@@ -1,0 +1,3 @@
+request: today-a2-mxxxh2da by builder
+PASS 292s #1 node tools/test/today-settings.js --widths 390,820,1440 --shots ${CI_SHOTS:-/tmp/shots}
+PASS 23s #2 node tools/test/ui-check.js app/index.html --widths 390 --looks precision --jobs tools/test/jobs/today-settings.json
