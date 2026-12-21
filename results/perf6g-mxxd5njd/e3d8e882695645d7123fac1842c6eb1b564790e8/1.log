@@ -1,0 +1,54 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/profile.js --root dist --runs 3 --vp phone,laptop --net fast4g --json $CI_SHOTS/perf.json
+Net fast4g (9 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 806 | 285 | 86 | - | 1.09 | - | - | - | - | 0 / 0 | 2 / 100 | 0 | 0 | BYTES WARM>0.5s |
+| training | 769 | 271 | 85 | - | 1.10 | - | - | - | - | 0 / 0 | 2 / 104 | 0 | 0 | BYTES WARM>0.5s |
+| diet | 769 | 271 | 85 | - | 1.17 | - | - | - | - | 0 / 0 | 2 / 103 | 0 | 0 | BYTES WARM>0.5s |
+| todo | 769 | 271 | 85 | - | 1.07 | - | - | - | - | 0 / 0 | 2 / 101 | 0 | 0 | BYTES WARM>0.5s |
+| schedule | 769 | 271 | 85 | - | 1.09 | - | - | - | - | 0 / 0 | 2 / 101 | 0 | 0 | BYTES WARM>0.5s |
+| grocery | 769 | 271 | 85 | - | 1.08 | - | - | - | - | 0 / 0 | 2 / 102 | 0 | 0 | BYTES WARM>0.5s |
+| budget | 769 | 271 | 85 | - | 1.06 | - | - | - | - | 0 / 0 | 2 / 92 | 0 | 0 | BYTES WARM>0.5s |
+| skin | 769 | 271 | 85 | - | 1.07 | - | - | - | - | 0 / 0 | 3 / 100 | 0 | 0 | BYTES WARM>0.5s |
+| chores | 769 | 271 | 85 | - | 1.07 | - | - | - | - | 0 / 0 | 2 / 102 | 0 | 0 | BYTES WARM>0.5s |
+| pledge | 769 | 271 | 85 | - | 1.07 | - | - | - | - | 0 / 0 | 3 / 94 | 0 | 0 | BYTES WARM>0.5s |
+
+### laptop
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 806 | 285 | 86 | - | 1.08 | - | - | - | - | 0 / 0 | 2 / 108 | 0 | 0 | BYTES WARM>0.5s |
+| training | 769 | 271 | 85 | - | 1.08 | - | - | - | - | 0 / 0 | 2 / 99 | 0 | 0 | BYTES WARM>0.5s |
+| diet | 769 | 271 | 85 | - | 1.08 | - | - | - | - | 0 / 0 | 2 / 111 | 0 | 0 | BYTES WARM>0.5s |
+| todo | 769 | 271 | 85 | - | 1.07 | - | - | - | - | 0 / 0 | 2 / 101 | 0 | 0 | BYTES WARM>0.5s |
+| schedule | 769 | 271 | 85 | - | 1.10 | - | - | - | - | 0 / 0 | 2 / 108 | 0 | 0 | BYTES WARM>0.5s |
+| grocery | 769 | 271 | 85 | - | 1.09 | - | - | - | - | 0 / 0 | 2 / 107 | 0 | 0 | BYTES WARM>0.5s |
+| budget | 769 | 271 | 85 | - | 1.08 | - | - | - | - | 0 / 0 | 2 / 102 | 0 | 0 | BYTES WARM>0.5s |
+| skin | 769 | 271 | 85 | - | 1.09 | - | - | - | - | 0 / 0 | 2 / 103 | 0 | 0 | BYTES WARM>0.5s |
+| chores | 769 | 271 | 85 | - | 1.08 | - | - | - | - | 0 / 0 | 2 / 102 | 0 | 0 | BYTES WARM>0.5s |
+| pledge | 769 | 271 | 85 | - | 1.08 | - | - | - | - | 0 / 0 | 2 / 103 | 0 | 0 | BYTES WARM>0.5s |
+today phone cold ready - warm 1.09
+training phone cold ready - warm 1.10
+diet phone cold ready - warm 1.17
+todo phone cold ready - warm 1.07
+schedule phone cold ready - warm 1.09
+grocery phone cold ready - warm 1.08
+budget phone cold ready - warm 1.06
+skin phone cold ready - warm 1.07
+chores phone cold ready - warm 1.07
+pledge phone cold ready - warm 1.07
+today laptop cold ready - warm 1.08
+training laptop cold ready - warm 1.08
+diet laptop cold ready - warm 1.08
+todo laptop cold ready - warm 1.07
+schedule laptop cold ready - warm 1.10
+grocery laptop cold ready - warm 1.09
+budget laptop cold ready - warm 1.08
+skin laptop cold ready - warm 1.09
+chores laptop cold ready - warm 1.08
+pledge laptop cold ready - warm 1.08
+
+
