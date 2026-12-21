@@ -1,0 +1,14 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-l.json --page "features/chores/dev.html?widgets=chores:L" --widths 390; true
+PASS precision 390 | daily  0 taps | L: 1 See what is next and the lists
+PASS precision 390 | daily  0 taps | L: 2 See late, due today and done counts
+PASS precision 390 | daily  1 tap  | L: 3 Mark a chore done (one tap)
+PASS precision 390 | daily  1 tap  | L: 5 Undo from the toast
+PASS precision 390 | weekly 2 taps | L: 4 Done with a note (tap the chore, type, Mark done)
+PASS precision 390 | weekly 3 taps | L: 4 Done yesterday (tap the chore, Yesterday, Mark done)
+PASS precision 390 | weekly 2 taps | L: 8 Can't do it: unavailable today
+PASS precision 390 | weekly 2 taps | L: 8 Can't do it: missing supplies adds them to Grocery
+PASS precision 390 | weekly 2 taps | L: 8 Can't do it: needs a repair first
+PASS precision 390 | weekly 2 taps | L: 8 Can't do it: pass to someone
+PASS precision 390 | daily  2 taps | L: 9 See how-to steps and supplies, tick a step
+
+ERROR spawnSync bash ETIMEDOUT
