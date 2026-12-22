@@ -1,0 +1,44 @@
+$ node tools/test/ui-check.js app/budget/index.html --widths 390,1440 --larger --no-toast
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(24) js:PASS
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(24) js:PASS
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(101) js:PASS
+  warn overlap: clipped Wrenna8:31AMTue Dec 22Set yo 1812>1440
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(99) js:PASS
+  warn overlap: clipped Wrenna8:31AMTue Dec 22TodayS 1812>1440
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(24) js:PASS
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(24) js:PASS
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(101) js:PASS
+  warn overlap: clipped Wrenna8:31AMTue Dec 22Set yo 1812>1440
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(99) js:PASS
+  warn overlap: clipped Wrenna8:31AMTue Dec 22TodayS 1812>1440
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(24) js:PASS
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(24) js:PASS
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(12/101) js:PASS
+  warn overlap: clipped Wrenna8:31AMTue Dec 22Set yo 1812>1440
+  FAIL contrast: 1.74:1 32px "Budget"
+  FAIL contrast: 2.01:1 15px "December"
+  FAIL contrast: 2.00:1 14px "Overview"
+  FAIL contrast: 2.00:1 14px "Transactions"
+  FAIL contrast: 2.03:1 14px "Bills"
+  FAIL contrast: 2.10:1 14px "Accounts"
+  FAIL contrast: 2.10:1 14px "Investments"
+  FAIL contrast: 2.19:1 14px "Income"
+  FAIL contrast: 2.29:1 14px "Debt"
+  FAIL contrast: 2.38:1 14px "Shared money"
+  ... 2 more contrast
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(12/99) js:PASS
+  warn overlap: clipped Wrenna8:31AMTue Dec 22TodayS 1812>1440
+  FAIL contrast: 1.77:1 34px "Budget"
+  FAIL contrast: 1.98:1 16px "December"
+  FAIL contrast: 1.99:1 15px "Overview"
+  FAIL contrast: 2.00:1 15px "Transactions"
+  FAIL contrast: 2.00:1 15px "Bills"
+  FAIL contrast: 2.07:1 15px "Accounts"
+  FAIL contrast: 2.18:1 15px "Investments"
+  FAIL contrast: 2.26:1 15px "Income"
+  FAIL contrast: 2.32:1 15px "Debt"
+  FAIL contrast: 2.43:1 15px "Shared money"
+  ... 2 more contrast
+RESULT: FAIL (2 failing checks, 6 warnings)
+
+

@@ -1,0 +1,38 @@
+$ node tools/test/ui-check.js app/schedule/index.html --widths 390,1440 --larger --no-toast
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(37) js:PASS
+  warn overlap: clipped Morning run missedSeeTodayTo 330>320
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(37) js:PASS
+  warn overlap: clipped Morning run missedSeeTodayTo 330>320
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(85) js:PASS
+  warn overlap: clipped Wrenna8:31AMTue Dec 22Set yo 1812>1440
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(85) js:PASS
+  warn overlap: clipped Wrenna8:31AMTue Dec 22TodayS 1812>1440
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(37) js:PASS
+  warn overlap: clipped Morning run missedSeeTodayTo 334>324
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(37) js:PASS
+  warn overlap: clipped Morning run missedSeeTodayTo 334>324
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(85) js:PASS
+  warn overlap: clipped Wrenna8:31AMTue Dec 22Set yo 1812>1440
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(85) js:PASS
+  warn overlap: clipped Wrenna8:31AMTue Dec 22TodayS 1812>1440
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(37) js:PASS
+  warn overlap: clipped Morning run missedSeeTodayTo 340>330
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(37) js:PASS
+  warn overlap: clipped Morning run missedSeeTodayTo 340>330
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(5/85) js:PASS
+  warn overlap: clipped Wrenna8:31AMTue Dec 22Set yo 1812>1440
+  FAIL contrast: 1.78:1 32px "Schedule"
+  FAIL contrast: 2.43:1 15px "Tue 22 Dec"
+  FAIL contrast: 2.00:1 14px "This week"
+  FAIL contrast: 2.00:1 14px "Routine"
+  FAIL contrast: 2.00:1 14px "Insights"
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(5/85) js:PASS
+  warn overlap: clipped Wrenna8:31AMTue Dec 22TodayS 1812>1440
+  FAIL contrast: 1.74:1 34px "Schedule"
+  FAIL contrast: 2.40:1 16px "Tue 22 Dec"
+  FAIL contrast: 2.02:1 15px "This week"
+  FAIL contrast: 2.03:1 15px "Routine"
+  FAIL contrast: 2.03:1 15px "Insights"
+RESULT: FAIL (2 failing checks, 12 warnings)
+
+
