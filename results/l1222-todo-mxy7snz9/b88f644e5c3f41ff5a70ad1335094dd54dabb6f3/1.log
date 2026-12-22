@@ -1,0 +1,128 @@
+$ node tools/release/build.js > /dev/null 2>&1; node tools/test/launch1222/probe.js dist $CI_SHOTS todo a3,a6,a9,a11
+A3 todo 390 {"W":390,"appDoor":"todo","widgets":[{"type":"todo","size":"L","w":350,"h":616,"left":20,"ratio":0.9,"state":"ready"}],"screen":0,"links":["Search To-Do","Board and urgency","To-Do insights","Lists and filters","Templates","Paste or say a list","Share a list","Import and export","Recently deleted","To-Do settings"],"content":{"w":350,"left":20},"cols":1,"over":0,"docH":844,"hash":""}
+   text: To-Do To-Do To-Do Today Upcoming Week More All done for today 0 done today 1 open in all Today Apps Settings
+   openers(15): open|todo td.menu|filter|L td.sheet|search td.menu|tmore|L td.new|L td.view|L|today td.view|L|upcoming td.view|L|week td.menu|views|L td.view|L|done nav|today nav|apps nav|settings quick.open nav|search
+   errs [] failed []
+A3 todo 1440 {"W":1440,"appDoor":"todo","widgets":[{"type":"todo","size":"W","w":1104,"h":710,"left":304,"ratio":0.77,"state":"ready"}],"screen":0,"links":["Search To-Do","Board and urgency","To-Do insights","Lists and filters","Templates","Paste or say a list","Share a list","Import and export","Recently deleted","To-Do settings"],"content":{"w":1104,"left":304},"cols":2,"over":0,"docH":900,"hash":""}
+   text: Home Hub Add Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge Calendar Clock Weather · set your place 4:40:38 AM Tue, Dec 22 To-Do To-Do Search To-Do Board and urgency To-Do insights Lists and filters Templates Paste or say a list Share a list Import and export Recently deleted To-Do settings To-Do Today Upcoming Week More All done for today Next 7 days 1 Tomorrow Pay Electricity Tomorrow
+   openers(28): quick.open nav|today nav|apps nav|search nav|settings open|training open|diet open|todo open|schedule open|grocery open|budget open|skin open|chores open|pledge open|calendar open|clock weather.open td.menu|filter|W td.sheet|search td.menu|tmore|W td.new|W td.view|W|today td.view|W|upcoming td.view|W|week td.menu|views|W td.tick|tkmxy7u1b20jfa td.task|tkmxy7u1b20jfa td.rowmenu|tkmxy7u1b20jfa
+   errs [] failed []
+-- todo a3 8 s
+A6 todo 390: controls 17, unnamed(DOM) 0 []
+   unnamed(aria tree) 0: 
+   click-only (data-act, not focusable) 0: []
+   nested controls inside a button/link 0: []
+   Tab walk 90: unique 17, on body 5, hidden/inert focus 0 [], no visible ring 0 [], jumps back up 0
+   sheet {"act":"open|todo","name":"To-Do","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"td.menu|filter|L","name":"Show a list or tag","dialog":false,"menu":true,"focusAfter":"button td.filter|L|","menuEsc":false,"menuFocusBack":false}
+   sheet {"act":"td.sheet|search","name":"Search To-Do","trapped":true,"escClosed":false,"focusBack":false,"unnamed":[],"clickOnly":[],"inner":[]}
+   sheet {"act":"td.menu|tmore|L","name":"More To-Do actions","dialog":false,"menu":true,"focusAfter":"button td.select|L","menuEsc":false,"menuFocusBack":false}
+   sheet {"act":"td.new|L","name":"New task","focusIn":true,"trapped":false,"escClosed":false,"focusBack":false,"unnamed":[],"clickOnly":[],"inner":[]}
+   sheet {"act":"td.view|L|today","name":"Today","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"td.view|L|upcoming","name":"Upcoming","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"td.view|L|week","name":"Week","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"td.menu|views|L","name":"More","dialog":false,"menu":true,"focusAfter":"button td.view|L|pending","menuEsc":false,"menuFocusBack":false}
+   sheet {"act":"nav|today","name":"Today","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"nav|apps","note":"cannot take focus","f0":{"tag":"a","act":"nav|settings","name":"Settings","x":163,"y":766,"w":73,"h":52,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"nav|settings","note":"cannot take focus","f0":{"tag":"button","act":"quick.open","name":"Add","x":248,"y":762,"w":60,"h":60,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"quick.open","note":"cannot take focus","f0":{"tag":"button","act":"nav|search","name":"Search","x":316,"y":762,"w":60,"h":60,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"nav|search","note":"gone after reload"}
+   motion reduce=false opener=open|todo: running animations 3 [{"n":"wsk","d":1400,"el":"I"},{"n":"wsk","d":1400,"el":"I"},{"n":"wsk","d":1400,"el":"I"}]; elements with transition/animation > 20ms: 38 ["btn btn--primary side-add t0.15a0","nav-pill t0.22a0","nav-pill t0.22a0","nav-pill t0.22a0","nav-pill t0.22a0","nav-pill t0.22a0"]
+   motion reduce=true opener=open|todo: running animations 0 []; elements with transition/animation > 20ms: 0 []
+A6 todo 1440: controls 45, unnamed(DOM) 0 []
+   unnamed(aria tree) 0: 
+   click-only (data-act, not focusable) 0: []
+   nested controls inside a button/link 0: []
+   Tab walk 90: unique 44, on body 2, hidden/inert focus 0 [], no visible ring 0 [], jumps back up 4
+   sheet {"act":"quick.open","name":"Add","focusIn":true,"trapped":true,"escClosed":true,"focusBack":true,"unnamed":[],"clickOnly":[],"inner":[]}
+   sheet {"act":"nav|today","name":"Today","dialog":false,"menu":false,"focusAfter":"a nav|today"}
+   sheet {"act":"nav|apps","name":"Apps","dialog":false,"menu":false,"focusAfter":"a nav|apps"}
+   sheet {"act":"nav|search","name":"Search","dialog":false,"menu":false,"focusAfter":"a nav|search"}
+   sheet {"act":"nav|settings","name":"Settings","dialog":false,"menu":false,"focusAfter":"a nav|settings"}
+   sheet {"act":"open|training","name":"Training","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|diet","name":"Diet","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|todo","name":"To-Do","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|schedule","name":"Schedule","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|grocery","name":"Grocery","dialog":false,"menu":false,"focusAfter":"h1 "}
+   sheet {"act":"open|budget","name":"Budget","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|skin","name":"Skin","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|chores","name":"Chores","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|pledge","name":"Pledge","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|calendar","name":"Calendar","dialog":false,"menu":false,"focusAfter":"a open|calendar"}
+   sheet {"act":"open|clock","name":"Clock","dialog":false,"menu":false,"focusAfter":"a open|clock"}
+   sheet {"act":"weather.open","name":"Weather","focusIn":true,"trapped":true,"escClosed":true,"focusBack":true,"unnamed":[],"clickOnly":[],"inner":[]}
+   sheet {"act":"td.menu|filter|W","note":"cannot take focus","f0":{"tag":"button","act":"ck.sheet|world","name":"World time","x":319,"y":173,"w":430,"h":96,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"td.sheet|search","note":"cannot take focus","f0":{"tag":"button","act":"ck.tab|W:alarms","name":"Reminders","x":773,"y":253,"w":158,"h":44,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"td.menu|tmore|W","note":"cannot take focus","f0":{"tag":"button","act":"ck.tab|W:timers","name":"Timers","x":934,"y":253,"w":132,"h":44,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"td.new|W","note":"cannot take focus","f0":{"tag":"button","act":"ck.tab|W:focus","name":"Focus","x":1070,"y":253,"w":126,"h":44,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"td.view|W|today","note":"cannot take focus","f0":{"tag":"button","act":"ck.tab|W:sw","name":"Stopwatch","x":1199,"y":253,"w":158,"h":44,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"td.view|W|upcoming","note":"cannot take focus","f0":{"tag":"button","act":"ck.al.new","name":"Reminder","x":769,"y":363,"w":133,"h":44,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"td.view|W|week","note":"cannot take focus","f0":{"tag":"button","act":"ck.sheet|clock:alarms:W","name":"All reminders","x":1241,"y":363,"w":120,"h":44,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"td.menu|views|W","note":"gone after reload"}
+   sheet {"act":"td.task|tkmxy7vri5025e","note":"gone after reload"}
+   sheet {"act":"td.rowmenu|tkmxy7vri5025e","note":"gone after reload"}
+   motion reduce=false opener=quick.open: running animations 8 [{"n":"background-color","d":200,"el":"btn btn--primary side-add is-p"},{"n":"border-bottom-color","d":140,"el":"input"},{"n":"border-left-color","d":140,"el":"input"},{"n":"border-right-color","d":140,"el":"input"},{"n":"border-top-color","d":140,"el":"input"},{"n":"box-shadow","d":140,"el":"input"}]; elements with transition/animation > 20ms: 51 ["btn btn--primary side-add t0.15a0","nav-pill t0.22a0","nav-pill t0.22a0","nav-pill t0.22a0","nav-pill t0.22a0","nav-pill t0.22a0"]
+   motion reduce=true opener=quick.open: running animations 0 []; elements with transition/animation > 20ms: 0 []
+-- todo a6 228 s
+A9 todo 390 view: bar «Showing Sam’s day. You can only view it.Back to me» changes on screen 1: ["button td.view|L|done «0 done today»"]
+   view.back → (menu or none): 0 changes [] forms []
+   open|todo → (menu or none): 0 changes [] forms []
+   td.view|L|today → (menu or none): 5 changes ["button td.filter|L|saved:overdue «Overdue 0»","button td.filter|L|saved:high «High priority 0»","button td.filter|L|saved:nodate «No date 0»","button td.filter|L|saved:waiting «Waiting on others 0»","button td.filter|L|saved:thisweek «This week 2»"] forms []
+   td.view|L|upcoming → Search To-Do: 3 changes ["input td.search «Search tasks»","button td.tick|sam-1 «Done: Return the libra»","button td.tick|sam-2 «Done: Book the dentist»"] forms []
+   td.view|L|week → (menu or none): 1 changes ["button td.sheet|insights «Insights»"] forms []
+   nav|today → New task: 6 changes ["input td.ts.n «Title»","input td.ts.time «Time»","input text «Add a step»","input td.ts.link «Link»","textarea td.ts.notes «Notes»","button td.ts.add «Add task»"] forms ["td.ts.subadd"]
+   nav|apps → (menu or none): 0 changes [] forms []
+   nav|settings → (menu or none): 0 changes [] forms []
+   nav|search → (menu or none): 0 changes [] forms []
+   errs []
+A9 todo 390 edit: bar «Showing Sam’s dayBack to me» changes on screen 5: ["button td.digest|skip «Not now»","input td.add|L «Add a task. Type a day»","button td.tick|sam-1 «Done: Return the libra»","button td.tick|sam-2 «Done: Book the dentist»","button td.view|L|done «0 done today»"]
+   td.menu|filter|L → (menu or none): 5 changes ["button td.filter|L|saved:overdue «Overdue 0»","button td.filter|L|saved:high «High priority 0»","button td.filter|L|saved:nodate «No date 0»","button td.filter|L|saved:waiting «Waiting on others 0»","button td.filter|L|saved:thisweek «This week 2»"] forms []
+   td.sheet|search → Search To-Do: 3 changes ["input td.search «Search tasks»","button td.tick|sam-1 «Done: Return the libra»","button td.tick|sam-2 «Done: Book the dentist»"] forms []
+   td.menu|tmore|L → (menu or none): 1 changes ["button td.sheet|insights «Insights»"] forms []
+   td.new|L → New task: 6 changes ["input td.ts.n «Title»","input td.ts.time «Time»","input text «Add a step»","input td.ts.link «Link»","textarea td.ts.notes «Notes»","button td.ts.add «Add task»"] forms ["td.ts.subadd"]
+   td.menu|views|L → (menu or none): 1 changes ["button td.view|L|done «Done»"] forms []
+   td.task|sam-1 → Task: 7 changes ["input td.ts.n «Title»","button td.ts.done «Mark done»","input td.ts.time «Time»","input text «Add a step»","input td.ts.link «Link»","textarea td.ts.notes «Notes»","button td.del|sam-1 «Delete»"] forms ["td.ts.subadd"]
+   td.rowmenu|sam-1 → (menu or none): 6 changes ["button td.move|sam-1|0 «Today now»","button td.move|sam-1|1 «Tomorrow»","button td.snooze|sam-1 «Snooze 1 hour»","button td.rowmove|sam-1|up «Move up»","button td.rowmove|sam-1|down «Move down»","button td.del|sam-1 «Delete»"] forms []
+   td.task|sam-2 → Task: 7 changes ["input td.ts.n «Title»","button td.ts.done «Mark done»","input td.ts.time «Time»","input text «Add a step»","input td.ts.link «Link»","textarea td.ts.notes «Notes»","button td.del|sam-2 «Delete»"] forms ["td.ts.subadd"]
+   td.rowmenu|sam-2 → (menu or none): 6 changes ["button td.move|sam-2|0 «Today now»","button td.move|sam-2|1 «Tomorrow»","button td.snooze|sam-2 «Snooze 1 hour»","button td.rowmove|sam-2|up «Move up»","button td.rowmove|sam-2|down «Move down»","button td.del|sam-2 «Delete»"] forms []
+   errs []
+A9 todo 1440 view: bar «Showing Sam’s day. You can only view it.Back to me» changes on screen 0: []
+   view.back → (menu or none): 0 changes [] forms []
+   nav|today → (menu or none): 0 changes [] forms []
+   nav|apps → (menu or none): 0 changes [] forms []
+   nav|search → (menu or none): 0 changes [] forms []
+   nav|settings → (menu or none): 0 changes [] forms []
+   open|training → (menu or none): 0 changes [] forms []
+   open|diet → (menu or none): 0 changes [] forms []
+   open|todo → (menu or none): 0 changes [] forms []
+   open|schedule → (menu or none): 0 changes [] forms []
+   open|grocery → (menu or none): 0 changes [] forms []
+   open|budget → (menu or none): 0 changes [] forms []
+   open|skin → (menu or none): 0 changes [] forms []
+   open|chores → (menu or none): 0 changes [] forms []
+   open|pledge → (menu or none): 0 changes [] forms []
+   open|calendar → (menu or none): 0 changes [] forms []
+   open|clock → (menu or none): 0 changes [] forms []
+   weather.open → (menu or none): 0 changes [] forms []
+   td.view|W|today → (menu or none): 0 changes [] forms []
+   td.view|W|upcoming → World time: 1 changes ["input city.q «Add a city»"] forms []
+   td.view|W|week → (menu or none): 0 changes [] forms []
+   errs []
+A9 todo 1440 edit: bar «Showing Sam’s dayBack to me» changes on screen 4: ["button td.digest|skip «Not now»","input td.add|W «Add a task. Type a day»","button td.tick|sam-1 «Done: Return the libra»","button td.tick|sam-2 «Done: Book the dentist»"]
+   quick.open → Add for Sam: 4 changes ["input text «What to add»","input date «Due date»","input time «Time»","button quick.add «Add»"] forms ["form"]
+   weather.open → Weather: 1 changes ["input wx.on «Show weather on Today»"] forms []
+   td.menu|filter|W → World time: 1 changes ["input city.q «Add a city»"] forms []
+   td.view|W|today → New reminder: 7 changes ["input al.t «Time»","input al.l «Label»","button ck.al.preset|once «Once»","button ck.al.preset|wd «Weekdays»","button ck.al.preset|we «Weekends»","button ck.al.preset|all «Daily»","button ck.al.save «Save»"] forms []
+   errs []
+-- todo a9 366 s
+A11 todo 390: sw ready controller=true; caches hub-app-shell-r8ce6e2e1,hub-app-lazy-r8ce6e2e1 entries=221; offline open {"ready":1,"loading":0,"text":"To-Do To-Do To-Do Today Upcoming Week More All done for today 0 done today 1 open in all Today Apps Settings","online":false}; job: added and shown; errs []; failed []
+   offline sheets 14, bad 0: []
+   sheets: open|todo→none | td.menu|filter|L→none | td.sheet|search→Search To-Do | td.menu|tmore|L→none | td.new|L→New task | td.view|L|today→none | td.view|L|upcoming→none | td.view|L|week→none | td.menu|views|L→none | nav|today→none | nav|apps→none | nav|settings→Voice | quick.open→App icons | nav|search→Install app
+   back online; hub keys: bus,store,kv,reauth,today,nowMin,hhmm,now,tz,uid,storage,me,people,nameOf,owns,mayEdit,engine,adapter,call,circles,place,ai,notify,notifier,requestPermission,ports,shims,engines,automations,start
+A11 todo 1440: sw ready controller=true; caches hub-app-shell-r8ce6e2e1,hub-app-lazy-r8ce6e2e1 entries=222; offline open {"ready":1,"loading":0,"text":"Home Hub Add Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge Calendar Clock Weather · set your place 4:52:31 AM Tue, Dec 22 To-Do To-Do Search To-Do","online":false}; job: added and shown; errs []; failed []
+   offline sheets 24, bad 0: []
+   sheets: quick.open→Add | nav|today→none | nav|apps→none | nav|search→none | nav|settings→none | open|training→none | open|diet→none | open|todo→none | open|schedule→none | open|grocery→none | open|budget→none | open|skin→none | open|chores→none | open|pledge→none | open|calendar→none | open|clock→none | weather.open→Weather | td.menu|filter|W→World time | td.sheet|search→none | td.menu|tmore|W→none | td.new|W→none | td.view|W|today→none | td.view|W|upcoming→New reminder | td.view|W|week→ClockGood morning · 4:54 · Tuesday 22 December · N
+   back online; hub keys: bus,store,kv,reauth,today,nowMin,hhmm,now,tz,uid,storage,me,people,nameOf,owns,mayEdit,engine,adapter,call,circles,place,ai,notify,notifier,requestPermission,ports,shims,engines,automations,start
+-- todo a11 257 s
+
+

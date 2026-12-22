@@ -1,0 +1,25 @@
+- banner:
+  - heading "To-Do" [level=2]
+- main:
+  - heading "To-Do" [level=1]
+  - region "To-Do widget, size L":
+    - link "To-Do"
+    - button "Show a list or tag"
+    - button "Search tasks"
+    - button "More To-Do actions"
+    - 'textbox "Add a task. Type a day, a time, #list, @tag or ! for high priority"'
+    - button "Add with all details"
+    - tablist "To-Do view":
+      - tab "Today" [selected]
+      - tab "Upcoming"
+      - tab "Week"
+      - tab "More"
+    - text: All done for today
+    - button "0 done today"
+    - text: 1 open in all
+- navigation "Main":
+  - link "Today"
+  - link "Apps"
+  - link "Settings"
+- button "Add"
+- button "Search"

@@ -1,0 +1,56 @@
+- navigation "Home Hub":
+  - 'button "Home Hub: collapse or expand the sidebar" [expanded]': Home Hub
+  - button "Add"
+  - link "Today"
+  - link "Apps"
+  - link "Search"
+  - link "Settings"
+  - paragraph: Your apps
+  - link "Training"
+  - link "Diet"
+  - link "To-Do"
+  - link "Schedule"
+  - link "Grocery"
+  - link "Budget"
+  - link "Skin"
+  - link "Chores"
+  - link "Pledge"
+  - link "Calendar"
+  - link "Clock"
+  - button "Weather · set your place"
+  - link "4:41:59 AM Tue, Dec 22"
+  - button "Full screen"
+  - button "Close window"
+- banner:
+  - heading "To-Do" [level=2]
+- main:
+  - heading "To-Do" [level=1]
+  - navigation "Todo pages":
+    - link "Search To-Do"
+    - link "Board and urgency"
+    - link "To-Do insights"
+    - link "Lists and filters"
+    - link "Templates"
+    - link "Paste or say a list"
+    - link "Share a list"
+    - link "Import and export"
+    - link "Recently deleted"
+    - link "To-Do settings"
+  - region "To-Do widget, size W":
+    - link "To-Do"
+    - button "Show a list or tag"
+    - button "Search tasks"
+    - button "More To-Do actions"
+    - 'textbox "Add a task. Type a day, a time, #list, @tag or ! for high priority"'
+    - button "Add with all details"
+    - tablist "To-Do view":
+      - tab "Today" [selected]
+      - tab "Upcoming"
+      - tab "Week"
+      - tab "More"
+    - text: All done for today
+    - paragraph: Next 7 days 1
+    - paragraph: Tomorrow
+    - 'button "Done: Pay Electricity"'
+    - button "Pay Electricity Tomorrow"
+    - button "More for Pay Electricity"
