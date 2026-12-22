@@ -1,0 +1,13 @@
+$ node tools/test/tmp-cal-diag.js
+open lt=[] []
+add lt=[] [{"d":76,"render":44,"style":39,"s":[[30,"","","TimerHandler:setTimeout",5]]}]
+  top 34ms focus :-1 | 6ms addDays time/civil.js:19 | 3ms put ui/sheet.js:54 | 3ms evaluate :227 | 2ms edit calendar/sheets.js:73 | 2ms draw calendar/widget.js:84 | 2ms visible calendar/views.js:10 | 2ms query :3442 | 2ms querySelectorAll :-1 | 1ms elementsFromPoint :-1 | 1ms  :0 | 1ms  :-1
+save lt=[83] [{"d":98,"render":11,"style":11,"s":[[25,"calendar/widget.js","","#document.onclick",0]]}]
+  top 104ms clone store/memory-backend.js:16 | 69ms addDays time/civil.js:19 | 64ms  store/memory-backend.js:78 | 60ms (garbage collector) :-1 | 27ms  schedule/categories.js:43 | 20ms rec store/store.js:13 | 18ms items schedule/external-events.js:8 | 18ms categorize schedule/categories.js:35 | 15ms query store/store.js:128 | 15ms parseKey time/civil.js:7 | 12ms S.day schedule/engine.js:82 | 11ms focus :-1
+open lt=[] []
+view day lt=[] [{"d":50,"render":13,"style":9,"s":[[37,"","","TimerHandler:setTimeout",26]]}]
+  top 27ms restoreScroll calendar/grid.js:32 | 9ms addDays time/civil.js:19 | 8ms  store/memory-backend.js:78 | 5ms cloneNode :-1 | 4ms buildSmart grocery/smart.js:48 | 3ms boot grocery/family-plugin.js:120 | 3ms refresh calendar/widget.js:50 | 3ms closest :-1 | 3ms querySelectorAll :-1 | 3ms (garbage collector) :-1 | 3ms transaction :-1 | 2ms m.load grocery/model.js:25
+view week lt=[] [{"d":54,"render":33,"style":4,"s":[[7,"","","TimerHandler:setTimeout",0],[29,"calendar/widget.js","","FrameRequestCallback",25]]}]
+  top 25ms ovr calendar/fit.js:2 | 5ms addDays time/civil.js:19 | 2ms refresh calendar/widget.js:50 | 2ms show calendar/fit.js:30 | 1ms visible calendar/views.js:10 | 1ms  calendar/fit.js:4 | 1ms elementsFromPoint :-1 | 1ms closest :-1 | 1ms query :3442 | 1ms zoneParts time/civil.js:59 | 1ms setAttribute :-1 | 1ms  :0
+
+
