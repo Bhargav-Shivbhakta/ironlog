@@ -1,0 +1,9 @@
+request: r12g-mxykk5cx by builder
+FAIL 81s #1 firestore + storage rules (emulator)
+    not ok 24 - deny: personal data, contact details, claims, someone else’s name, extra fields; allow my own first name
+    error: 'Expected request to fail, but it succeeded.'
+    not ok 115 - notes: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+    error: |-
+    not ok 118 - every app in one go, in release order, then all verify again (records of one app never disturb another)
+    error: |-
+FAIL 49s #2 cd test/rules && npm ci && npm test
