@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page 'features/grocery/dev.html?widgets=grocery:L' --widths 390,820,1440
+FAIL precision 820 | weekly 1 tap  | L: pantry: set an amount (Pantry, row, Low) | locator.click: Timeout 3000ms exceeded.
+
+ERROR spawnSync bash ETIMEDOUT
