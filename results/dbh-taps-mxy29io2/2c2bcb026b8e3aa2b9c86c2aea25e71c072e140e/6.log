@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/diet-train.json --page "features/diet/dev.html?widgets=diet:L&train=1" --widths 390,1440; true
+PASS precision 390 | daily  1 tap  | T1 Training day: raise protein with one tap (AUT-040)
+PASS precision 390 | daily  1 tap  | T2 Training day: Not today dismisses it (one tap)
+PASS precision 1440 | daily  1 tap  | T1 Training day: raise protein with one tap (AUT-040)
+PASS precision 1440 | daily  1 tap  | T2 Training day: Not today dismisses it (one tap)
+diet-train.json: 4 job runs, 4 passed, 0 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+
+

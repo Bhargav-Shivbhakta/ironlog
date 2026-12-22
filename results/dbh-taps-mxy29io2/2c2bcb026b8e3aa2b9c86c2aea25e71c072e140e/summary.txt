@@ -1,0 +1,10 @@
+request: dbh-taps-mxy29io2 by builder
+PASS 88s #1 V=1 node tools/test/training-taps.js tools/test/jobs/diet-cook.json --page "features/diet/dev.html?widgets=diet:L&partner=1&hour=12" --widths 390,1440; true
+PASS 167s #2 V=1 node tools/test/training-taps.js tools/test/jobs/diet-core.json --page "features/diet/dev.html?widgets=diet:L" --widths 390,1440; true
+PASS 75s #3 V=1 node tools/test/training-taps.js tools/test/jobs/diet-history.json --page "features/diet/dev.html?widgets=diet:L" --widths 390,1440; true
+    FAIL precision 1440 | weekly 3 taps | D1 Delete a day's log from that day's menu, with Undo | locator.waitFor: Timeout 2500ms exceeded.
+PASS 48s #4 V=1 node tools/test/training-taps.js tools/test/jobs/diet-keys.json --page "features/diet/dev.html?widgets=diet:L&keys=1" --widths 390,1440; true
+PASS 57s #5 V=1 node tools/test/training-taps.js tools/test/jobs/diet-pages.json --page "features/diet/dev.html?widgets=diet:L" --widths 390,1440; true
+    FAIL precision 390 | weekly 5 taps | S3 Add a guest with an allergy to Cook together (kept for next time) | real taps 5, declared 6
+    FAIL precision 1440 | weekly 5 taps | S3 Add a guest with an allergy to Cook together (kept for next time) | real taps 5, declared 6
+PASS 14s #6 V=1 node tools/test/training-taps.js tools/test/jobs/diet-train.json --page "features/diet/dev.html?widgets=diet:L&train=1" --widths 390,1440; true
