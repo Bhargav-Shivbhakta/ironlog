@@ -1,0 +1,19 @@
+request: r12e-mxyhje9v by builder
+PASS 99s #1 firestore + storage rules (emulator)
+FAIL 115s #2 all node tests
+PASS 2s #3 functions tests
+PASS 271s #4 mkdir -p shots; SHOTS=$PWD/shots node tools/test/view-only.js
+FAIL 191s #5 node tools/test/doors-open.js
+    FAIL  training (training, laptop) widget not filled (undefined, 0); not full width (0%); no page links;
+    FAIL  todo (todo, laptop) widget not filled (ready, 0);
+    FAIL  schedule (schedule, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  budget (budget, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  chores (chores, laptop) widget not filled (undefined, 0); not full width (0%); no page links;
+    FAIL  pledge (pledge, laptop) app screen not drawn; not full width (0%);
+    FAIL  calendar (today, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  clock (today, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  notes (today, laptop) widget not filled (ready, 0);
+    FAIL  deep link #pledge-recap (laptop) page did not open;
+FAIL 13s #6 node tools/release/build.js | tail -8; node --test tools/release/build.test.js data/store/indexes.test.js
+    not ok 1 - every range filter and orderBy in the source is declared, and its index exists
+    error: |-
