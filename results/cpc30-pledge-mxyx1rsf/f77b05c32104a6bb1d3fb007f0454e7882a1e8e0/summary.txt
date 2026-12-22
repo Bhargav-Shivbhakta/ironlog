@@ -1,0 +1,9 @@
+request: cpc30-pledge-mxyx1rsf by builder
+PASS 33s #1 node tools/test/launch/a6-keys.js pledge
+PASS 71s #2 node tools/test/launch/a11-offline.js pledge
+PASS 60s #3 node tools/test/ui-check.js "features/pledge/dev.html?widgets=pledge:L" --widths 390,820,1440 --larger
+PASS 26s #4 node tools/test/ui-check.js "features/pledge/dev.html?widgets=pledge:S,pledge:M" --widths 390,1440 --larger
+FAIL 14s #5 node tools/test/ui-check.js "app/pledge/index.html" --widths 390,1440
+    FAIL contrast: 2.23:1 17px "Pledge"
+    FAIL contrast: 4.47:1 13px "of 0"
+    FAIL contrast: 3.44:1 13px "0-day streak"
