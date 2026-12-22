@@ -1,0 +1,10 @@
+$ export NODE_PATH=$(npm root -g); r=0; for t in tick years laptop; do echo "=== $t"; timeout 420 node features/notes/test/$t.js > /tmp/o.txt 2>&1 || r=1; grep -E "FAIL|TOTAL|years" /tmp/o.txt; done; exit $r
+=== tick
+TOTAL 0 FAIL
+=== years
+{"years":0,"records":5,"load":{"ms":17,"longest":0},"widgetRedraw":{"ms":49,"longest":0},"openAll":{"ms":67,"longest":0},"search":{"ms":32,"longest":0},"openList":{"ms":112,"longest":0}}
+{"years":5,"records":600,"load":{"ms":367,"longest":0},"widgetRedraw":{"ms":67,"longest":0},"openAll":{"ms":115,"longest":0},"search":{"ms":97,"longest":51},"openList":{"ms":254,"longest":0}}
+=== laptop
+TOTAL FAIL 0
+
+
