@@ -1,0 +1,5 @@
+$ node tools/test/training-taps.js tools/test/jobs/training-laptop.json --page app/training/index.html --widths 1440
+FAIL precision 1440 | weekly 3 taps | L5 Start a ready programme | locator.click: Timeout 3000ms exceeded.
+training-laptop.json: 5 job runs, 4 passed, 1 failed; 5 jobs (2 daily, max 2 taps; 3 weekly, max 3 taps)
+
+
