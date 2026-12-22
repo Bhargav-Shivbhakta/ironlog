@@ -1,0 +1,2 @@
+request: r11b-mxy7pf38 by builder
+PASS 85s #1 node tools/release/build.js --no-budget >/dev/null 2>&1; node tools/perf/zz-max.js --root dist --runs 12 --net fast4g --only today | grep -E 'LONG|RUNS'

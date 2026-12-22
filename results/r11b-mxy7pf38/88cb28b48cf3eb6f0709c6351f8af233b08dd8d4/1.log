@@ -1,0 +1,10 @@
+$ node tools/release/build.js --no-budget >/dev/null 2>&1; node tools/perf/zz-max.js --root dist --runs 12 --net fast4g --only today | grep -E 'LONG|RUNS'
+LONG today phone cold 0 169 [{"t":162,"d":281,"blk":0,"s":[]},{"t":1085,"d":204,"blk":128,"s":["15 IDBTransaction.oncomplete   -1"]},{"t":1291,"d":127,"blk":2,"s":["20 Scheduler.yield.then  chunk-QGX25WTN.js -1"]},{"t":1419,"d":112,"blk":0,"s":["36 Scheduler.yield.then  chunk-QGX25WTN.js -1"]}]
+LONG today phone warm 1 54 [{"t":300,"d":154,"blk":14,"s":["9 Scheduler.yield.then  chunk-QGX25WTN.js -1"]},{"t":455,"d":147,"blk":8,"s":["23 Scheduler.yield.then  chunk-QGX25WTN.js -1"]},{"t":208,"d":90,"blk":0,"s":["17 IDBTransaction.oncomplete   -1"]},{"t":7,"d":58,"blk":0,"s":[]}]
+LONG today phone warm 2 55 [{"t":296,"d":148,"blk":12,"s":["9 Scheduler.yield.then  chunk-QGX25WTN.js -1"]},{"t":445,"d":130,"blk":0,"s":["19 Scheduler.yield.then  chunk-QGX25WTN.js -1"]},{"t":201,"d":95,"blk":0,"s":["15 IDBTransaction.oncomplete   -1"]},{"t":4,"d":58,"blk":0,"s":["7 http://hub.test/app/index.html?seed=0  index.html?seed=0 0"]}]
+RUNS today phone 169/0/0/0/0/0/0/0/0/0/0/0 0/54/55/0/0/0/0/0/0/0/0/0
+RUNS today laptop 0/0/0/0/0/0/0/0/0/0/0/0 0/0/0/0/0/0/0/0/0/0/0/0
+today phone cold ready 1.06 warm 0.17
+today laptop cold ready 1.06 warm 0.17
+
+
