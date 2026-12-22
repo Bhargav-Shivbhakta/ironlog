@@ -1,0 +1,24 @@
+$ node tools/test/today-new-toast.js
+390 px
+  ok   toast "Widget removed" with Undo
+  ok   toast clear of tp-ind, tabbar-wrap (toast bottom 708, bars start 716)
+  ok   still there at 6 s (7 s with Undo)
+  ok   hovered: stays past 7 s
+  ok   after the pointer leaves it stays at least 1.5 s more
+  ok   then it goes
+  ok   the edit bar Undo brings the widget back
+  ok   the toast Undo brings it back and closes the toast
+  FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+1440 px
+  ok   toast "Widget removed" with Undo
+  ok   toast clear of  (toast bottom 876, bars start Infinity)
+  ok   still there at 6 s (7 s with Undo)
+  ok   hovered: stays past 7 s
+  ok   after the pointer leaves it stays at least 1.5 s more
+  ok   then it goes
+  ok   the edit bar Undo brings the widget back
+  ok   the toast Undo brings it back and closes the toast
+  FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+2 failed
+
+

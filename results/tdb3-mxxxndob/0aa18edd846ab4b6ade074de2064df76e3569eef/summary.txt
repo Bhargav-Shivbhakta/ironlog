@@ -1,0 +1,69 @@
+request: tdb3-mxxxndob by builder
+FAIL 180s #1 node tools/test/today-new-pages.js
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+FAIL 14s #2 node tools/test/today-new-persist.js
+    FAIL a corrupt saved record falls back to the default layout
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+FAIL 164s #3 node tools/test/today-shell.js
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+    FAIL no control cut off on any page: page 5 cut off: cook "Serve"
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+    FAIL no control cut off on any page: page 5 cut off: cook "Serve"
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+FAIL 422s #4 node tools/test/ui-check.js app/index.html --widths 390,820,1440 --jobs tools/test/jobs/today-new.json
+    FAIL jobs: quick add a task: toast covers Only me [quick.who|me]  [real taps 2, declared 2]
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL jobs: quick add a shopping line: Add, type, Add: toast covers Cancel [sheet.close]  [real taps 2, declared 2]
+    FAIL jobs: quick add a task: toast covers Cancel [sheet.close]  [real taps 2, declared 2]
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL jobs: add a widget: Edit, Add, plus (3 taps), toast with Undo: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: add a widget at another size: the preview does not cover its button: Timeout 3000ms exceeded.  [real taps 0, declared 5]
+    FAIL jobs: remove a widget, toast with Undo, Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: resize a widget from its sheet: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL js: Cannot access 'say' before initialization
+FAIL 32s #5 node tools/test/today-new-toast.js
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+    FAIL JS errors: Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization; Cannot access 'say' before initialization
+FAIL 359s #6 WIDTHS=390,1440 node tools/test/buttons.js app/index.html
+    FAIL app/index.html 1440 almanac light rest default · button.icon-btn "Previous day" · icon #BCB8AF on #F0EADF 1.65
+    FAIL app/index.html 1440 almanac light rest default · button.btn.btn--s.btn--secondary "Skip breakfast" · icon #FFFCF6 on #C2B39A 2.01
+    FAIL app/index.html 1440 almanac light quick hover · button.chip "To-Do" · icon #C2B39A on #F2EEE9 1.78
+    FAIL app/index.html 1440 daylight light rest default · button.dw-link "Habits. Add your first habit" · icon #E9ECF2 on #FFFFFF 1.18
+PASS 6s #7 node --test features/**/*.test.js doors/*.test.js core/ui/*.test.js

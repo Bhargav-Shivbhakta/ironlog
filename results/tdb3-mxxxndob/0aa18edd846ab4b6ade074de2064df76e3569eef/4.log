@@ -1,0 +1,140 @@
+$ node tools/test/ui-check.js app/index.html --widths 390,820,1440 --jobs tools/test/jobs/today-new.json
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(32) toast:n/a jobs:FAIL(1/13) js:FAIL(34)
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: quick add a task: toast covers Only me [quick.who|me]  [real taps 2, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  ... 24 more js
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(31) toast:PASS jobs:FAIL(2/13) js:FAIL(36)
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL jobs: quick add a shopping line: Add, type, Add: toast covers Cancel [sheet.close]  [real taps 2, declared 2]
+  FAIL jobs: quick add a task: toast covers Cancel [sheet.close]  [real taps 2, declared 2]
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  ... 26 more js
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(78) toast:n/a jobs:PASS(13) js:FAIL(37)
+  warn overlap: clipped Diet widget, size L 358>358
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  ... 27 more js
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(17) toast:n/a jobs:FAIL(6/13) js:FAIL(30)
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: add a widget: Edit, Add, plus (3 taps), toast with Undo: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: add a widget at another size: the preview does not cover its button: Timeout 3000ms exceeded.  [real taps 0, declared 5]
+  FAIL jobs: remove a widget, toast with Undo, Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: resize a widget from its sheet: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: banner options from Today: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: banner replay: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 13 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  ... 20 more js
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) toast:PASS jobs:PASS(13) js:FAIL(35)
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  ... 25 more js
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(61) toast:PASS jobs:PASS(13) js:FAIL(36)
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  ... 26 more js
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:n/a jobs:PASS(13) js:FAIL(33)
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  ... 23 more js
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:PASS jobs:PASS(13) js:FAIL(35)
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  ... 25 more js
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(74) toast:PASS jobs:PASS(13) js:FAIL(37)
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  ... 27 more js
+RESULT: FAIL (12 failing checks, 7 warnings)
+
+
