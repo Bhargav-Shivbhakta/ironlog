@@ -1,0 +1,6 @@
+request: todo-r7-mxyqpavm by builder
+PASS 44s #1 node tools/test/ui-check.js app/todo/index.html --widths 390,820,1440 --larger --max 8
+PASS 320s #2 node features/todo/door-check.js; node features/todo/lap-check.js && node features/todo/launch-check.js && node features/todo/new-check.js
+PASS 149s #3 LOOK=precision THEME=light STATES=default WIDTHS=390,1440 SETTLE=4000 node tools/test/buttons.js app/todo/index.html
+PASS 166s #4 node tools/test/training-taps.js tools/test/jobs/todo-l.json --page 'features/todo/dev.html?widgets=todo:L' --widths 390,1440
+PASS 6s #5 node tools/release/build.js

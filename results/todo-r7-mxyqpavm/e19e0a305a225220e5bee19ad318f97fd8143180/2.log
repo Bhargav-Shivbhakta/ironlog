@@ -1,0 +1,226 @@
+$ node features/todo/door-check.js; node features/todo/lap-check.js && node features/todo/launch-check.js && node features/todo/new-check.js
+PASS app/todo/index.html 390: New task closes with Escape and stays closed (1 -> 0)
+PASS app/todo/index.html 390: New task, Escape: focus is back on the opener (td.new|L)
+PASS app/todo/index.html 390: New task closes with × and stays closed (1 -> 0)
+PASS app/todo/index.html 390: New task, ×: focus is back on the opener (td.new|L)
+PASS app/todo/index.html 390: New task closes with a tap outside and stays closed (1 -> 0)
+PASS app/todo/index.html 390: New task, a tap outside: focus is back on the opener (td.new|L)
+PASS app/todo/index.html 390: New task closes with Cancel and stays closed (1 -> 0)
+PASS app/todo/index.html 390: New task, Cancel: focus is back on the opener (td.new|L)
+PASS app/todo/index.html 390: Search closes with Escape and stays closed (1 -> 0)
+PASS app/todo/index.html 390: Search, Escape: focus is back on the opener (td.sheet|search)
+PASS app/todo/index.html 390: Search closes with × and stays closed (1 -> 0)
+PASS app/todo/index.html 390: Search, ×: focus is back on the opener (td.sheet|search)
+PASS app/todo/index.html 390: Search closes with a tap outside and stays closed (1 -> 0)
+PASS app/todo/index.html 390: Search, a tap outside: focus is back on the opener (td.sheet|search)
+PASS app/todo/index.html 390: the menu has a name and only menu roles
+PASS app/todo/index.html 390: the menu closes with Escape and stays closed
+PASS app/todo/index.html 390: menu, Escape: focus is back on its button (td.menu|tmore|L)
+PASS app/todo/index.html 390: the menu has a name and only menu roles
+PASS app/todo/index.html 390: the menu closes with a tap outside and stays closed
+PASS app/todo/index.html 390: menu, a tap outside: focus is back on its button (td.menu|tmore|L)
+PASS app/todo/index.html 390: a typed task shows in the list at once
+PASS app/todo/index.html 390: row menu, Escape: focus is back on the row
+PASS app/todo/index.html 390: task sheet, Escape: focus is back on the task
+PASS app/todo/index.html 390: no JS errors 
+PASS app/todo/index.html 1440: New task closes with Escape and stays closed (1 -> 0)
+PASS app/todo/index.html 1440: New task, Escape: focus is back on the opener (td.new|P)
+PASS app/todo/index.html 1440: New task closes with × and stays closed (1 -> 0)
+PASS app/todo/index.html 1440: New task, ×: focus is back on the opener (td.new|P)
+PASS app/todo/index.html 1440: New task closes with a tap outside and stays closed (1 -> 0)
+PASS app/todo/index.html 1440: New task, a tap outside: focus is back on the opener (td.new|P)
+PASS app/todo/index.html 1440: New task closes with Cancel and stays closed (1 -> 0)
+PASS app/todo/index.html 1440: New task, Cancel: focus is back on the opener (td.new|P)
+PASS app/todo/index.html 1440: Search opens as a page
+PASS app/todo/index.html 1440: Search closes with its Back button back to where it was opened ("" = "")
+PASS app/todo/index.html 1440: Search closes with browser Back back to where it was opened ("" = "")
+PASS app/todo/index.html 1440: a deep link to a bigger screen closes to To-Do
+PASS app/todo/index.html 1440: the menu has a name and only menu roles
+PASS app/todo/index.html 1440: the menu closes with Escape and stays closed
+PASS app/todo/index.html 1440: menu, Escape: focus is back on its button (td.menu|lapmore|today)
+PASS app/todo/index.html 1440: the menu has a name and only menu roles
+PASS app/todo/index.html 1440: the menu closes with a tap outside and stays closed
+PASS app/todo/index.html 1440: menu, a tap outside: focus is back on its button (td.menu|lapmore|today)
+PASS app/todo/index.html 1440: a typed task shows in the list at once
+PASS app/todo/index.html 1440: row menu, Escape: focus is back on the row
+PASS app/todo/index.html 1440: open task, Escape: focus is back on the task
+PASS app/todo/index.html 1440: no JS errors 
+PASS app/index.html?widgets=todo:L 390: New task closes with Escape and stays closed (1 -> 0)
+PASS app/index.html?widgets=todo:L 390: New task, Escape: focus is back on the opener (td.new|L)
+PASS app/index.html?widgets=todo:L 390: New task closes with × and stays closed (1 -> 0)
+PASS app/index.html?widgets=todo:L 390: New task, ×: focus is back on the opener (td.new|L)
+PASS app/index.html?widgets=todo:L 390: New task closes with a tap outside and stays closed (1 -> 0)
+PASS app/index.html?widgets=todo:L 390: New task, a tap outside: focus is back on the opener (td.new|L)
+PASS app/index.html?widgets=todo:L 390: New task closes with Cancel and stays closed (1 -> 0)
+PASS app/index.html?widgets=todo:L 390: New task, Cancel: focus is back on the opener (td.new|L)
+PASS app/index.html?widgets=todo:L 390: Search closes with Escape and stays closed (1 -> 0)
+PASS app/index.html?widgets=todo:L 390: Search, Escape: focus is back on the opener (td.sheet|search)
+PASS app/index.html?widgets=todo:L 390: Search closes with × and stays closed (1 -> 0)
+PASS app/index.html?widgets=todo:L 390: Search, ×: focus is back on the opener (td.sheet|search)
+PASS app/index.html?widgets=todo:L 390: Search closes with a tap outside and stays closed (1 -> 0)
+PASS app/index.html?widgets=todo:L 390: Search, a tap outside: focus is back on the opener (td.sheet|search)
+PASS app/index.html?widgets=todo:L 390: the menu has a name and only menu roles
+PASS app/index.html?widgets=todo:L 390: the menu closes with Escape and stays closed
+PASS app/index.html?widgets=todo:L 390: menu, Escape: focus is back on its button (td.menu|tmore|L)
+PASS app/index.html?widgets=todo:L 390: the menu has a name and only menu roles
+PASS app/index.html?widgets=todo:L 390: the menu closes with a tap outside and stays closed
+PASS app/index.html?widgets=todo:L 390: menu, a tap outside: focus is back on its button (td.menu|tmore|L)
+PASS app/index.html?widgets=todo:L 390: a typed task shows in the list at once
+PASS app/index.html?widgets=todo:L 390: row menu, Escape: focus is back on the row
+PASS app/index.html?widgets=todo:L 390: task sheet, Escape: focus is back on the task
+PASS app/index.html?widgets=todo:L 390: no JS errors 
+PASS app/index.html?widgets=todo:L 1440: New task closes with Escape and stays closed (1 -> 0)
+PASS app/index.html?widgets=todo:L 1440: New task, Escape: focus is back on the opener (td.new|L)
+PASS app/index.html?widgets=todo:L 1440: New task closes with × and stays closed (1 -> 0)
+PASS app/index.html?widgets=todo:L 1440: New task, ×: focus is back on the opener (td.new|L)
+PASS app/index.html?widgets=todo:L 1440: New task closes with a tap outside and stays closed (1 -> 0)
+PASS app/index.html?widgets=todo:L 1440: New task, a tap outside: focus is back on the opener (td.new|L)
+PASS app/index.html?widgets=todo:L 1440: New task closes with Cancel and stays closed (1 -> 0)
+PASS app/index.html?widgets=todo:L 1440: New task, Cancel: focus is back on the opener (td.new|L)
+PASS app/index.html?widgets=todo:L 1440: Search opens as a page
+PASS app/index.html?widgets=todo:L 1440: Search closes with its Back button back to where it was opened ("" = "")
+PASS app/index.html?widgets=todo:L 1440: Search closes with browser Back back to where it was opened ("" = "")
+PASS app/index.html?widgets=todo:L 1440: the menu has a name and only menu roles
+PASS app/index.html?widgets=todo:L 1440: the menu closes with Escape and stays closed
+PASS app/index.html?widgets=todo:L 1440: menu, Escape: focus is back on its button (td.menu|tmore|L)
+PASS app/index.html?widgets=todo:L 1440: the menu has a name and only menu roles
+PASS app/index.html?widgets=todo:L 1440: the menu closes with a tap outside and stays closed
+PASS app/index.html?widgets=todo:L 1440: menu, a tap outside: focus is back on its button (td.menu|tmore|L)
+PASS app/index.html?widgets=todo:L 1440: a typed task shows in the list at once
+PASS app/index.html?widgets=todo:L 1440: row menu, Escape: focus is back on the row
+PASS app/index.html?widgets=todo:L 1440: task sheet, Escape: focus is back on the task
+PASS app/index.html?widgets=todo:L 1440: no JS errors 
+door check: all passed
+PASS the page sits beside the sidebar
+PASS a new person gets the add box
+PASS imported tasks are on the page
+PASS Today has Overdue and Today; "Done today" is said once, by the ring
+PASS Today: no sideways scroll
+PASS quick add puts the task in the list
+PASS quick add keeps the cursor
+PASS a tick moves it to Done today
+PASS row menu has Details…
+PASS row menu has Move to list…
+PASS row menu has In 1 hour
+PASS row menu has Tomorrow
+PASS row menu has Pick a day…
+PASS row menu has Move earlier
+PASS row menu has Move later
+PASS row menu has Can’t do it…
+PASS row menu has Delete
+PASS row menu closes with Escape
+PASS More menu: focus goes back to its button
+PASS the tab has its own address
+PASS a task opens beside the list
+PASS a step ticks in the open task
+PASS priority changes in the open task
+PASS Escape closes the open task
+PASS Back returns to Today
+PASS the task panel has Tags
+PASS the task panel has Waits on
+PASS the task panel has Link
+PASS the task panel has Notes
+PASS the panel is 460 wide on the right (460)
+PASS Cancel puts the fields back
+PASS New task opens
+PASS and closes
+PASS focus is back on New task
+PASS Search opens beside the sidebar
+PASS Search closes
+PASS week: no sideways scroll
+PASS someday: no sideways scroll
+PASS all: no sideways scroll
+PASS done: no sideways scroll
+PASS board: no sideways scroll
+PASS the + of a day opens a new task for it
+PASS 1280 Larger today: no sideways scroll
+PASS 1280 Larger upcoming: no sideways scroll
+PASS 1280 Larger week: no sideways scroll
+PASS 1280 Larger all: no sideways scroll
+PASS 1280 Larger board: no sideways scroll
+PASS 1280 Larger detail: no sideways scroll
+PASS 1024 Larger today: no sideways scroll
+PASS 1024 Larger upcoming: no sideways scroll
+PASS 1024 Larger week: no sideways scroll
+PASS 1024 Larger all: no sideways scroll
+PASS 1024 Larger board: no sideways scroll
+PASS 1024 Larger detail: no sideways scroll
+PASS all done for today: the empty page with New task and See upcoming
+PASS narrowed to a phone: the widget is back
+PASS no JS errors 
+laptop page: all passed
+PASS 390: Return twice adds one task
+PASS 390: a double tap on the tick: every task is still there and Undo is offered
+PASS 390: a double tap on Add task adds one task and closes
+PASS 390: reduced motion, New task: nothing animates 
+PASS 390: reduced motion, More menu: nothing animates 
+PASS 390: no JS errors 
+PASS 1440: Return twice adds one task
+PASS 1440: a double tap on the tick: every task is still there and Undo is offered
+PASS 1440: a double tap on Add task adds one task and closes
+PASS 1440: reduced motion, New task: nothing animates 
+PASS 1440: reduced motion, More menu: nothing animates 
+PASS 1440: no JS errors 
+PASS A1 TODO-004 drawn
+PASS A1 TODO-005 drawn
+PASS A1 TODO-006 drawn
+PASS A1 TODO-010 drawn
+PASS A1 TODO-011 drawn
+PASS A1 TODO-012 drawn
+PASS A1 TODO-013 drawn
+PASS A1 TODO-014 drawn
+PASS A1 TODO-020 drawn
+PASS A1 TODO-021 drawn
+PASS A1 TODO-022 drawn
+PASS A1 TODO-023 drawn
+PASS A1 TODO-025 drawn
+PASS A1 TODO-026 drawn
+PASS A1 TODO-027 drawn
+PASS A1 TODO-040 drawn
+PASS A1 TODO-041 drawn
+PASS A1 TODO-042 drawn
+PASS A1 TODO-043 drawn
+PASS A1 TODO-044 drawn
+PASS A1 TODO-045 drawn
+PASS A1 TODO-046 drawn
+PASS A1 TODO-047 drawn
+PASS A1 TODO-048 drawn
+PASS A1 TODO-049 drawn
+PASS A1 TODO-050 drawn
+PASS A1 TODO-051 drawn
+PASS A1 TODO-052 drawn
+PASS A1 TODO-053 drawn
+PASS A1 TODO-060 drawn
+PASS A1 TODO-061 drawn
+PASS A1 TODO-062 drawn
+PASS A1 TODO-063 drawn
+PASS A1 TODO-070 drawn
+PASS A1 TODO-071 drawn
+PASS A1 TODO-072 drawn
+PASS A1 TODO-073 drawn
+PASS A1 TODO-074 drawn
+PASS A1 TODO-075 drawn
+PASS A1 TODO-076 drawn
+PASS A1 TODO-077 drawn
+PASS A1 TODO-078 drawn
+PASS A1 TODO-100 drawn
+PASS A1 TODO-113 drawn
+PASS A7 no raw dates on any screen 
+PASS A7 no developer words on any screen 
+PASS A7 no emoji on any screen 
+launch check: all passed
+PASS 390: a place is saved and chosen
+PASS 390: Add to calendar says so, with Undo
+PASS 390: arriving rings the reminder
+PASS 390: AI off is shown where AI would be
+PASS 390: a pasted email is one task, and shows the day from its subject
+PASS 390: no JS errors 
+PASS 1440: a place is saved and chosen
+PASS 1440: Add to calendar says so, with Undo
+PASS 1440: arriving rings the reminder
+PASS 1440: AI off is shown where AI would be
+PASS 1440: a pasted email is one task, and shows the day from its subject
+PASS 1440: no JS errors 
+new screens: all passed
+
+
