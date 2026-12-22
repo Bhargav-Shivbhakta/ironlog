@@ -1,0 +1,171 @@
+$ node tools/test/ui-check.js 'app/index.html?widgets=training:L' --widths 1440 --jobs tools/test/jobs/training-core.json --max 40
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(83) toast:PASS jobs:FAIL(11/61) js:FAIL(164)
+  FAIL jobs: 5 Daily check-in, filled in from yesterday, then Save: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 6 See today's goals: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 7 See own and partner's streak: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 8 Log a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 11 Add a set, take it away: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: 12 Next exercise: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 15 New best on a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 18 Remove an exercise for today: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 22 Guided session opens: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared 2]
+  FAIL jobs: 103 Watch details with pace, effort and notes: Timeout 3000ms exceeded.  [real taps 1, declared 3]
+  FAIL jobs: 123 Guided: change unit, clear, add a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 3, declared 3]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 61 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  ... 124 more js
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:PASS jobs:FAIL(16/61) js:FAIL(162)
+  FAIL jobs: 4 Take a rest day: Timeout 3000ms exceeded.  [real taps 1, declared 3]
+  FAIL jobs: 5 Daily check-in, filled in from yesterday, then Save: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 6 See today's goals: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 7 See own and partner's streak: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 8 Log a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 11 Add a set, take it away: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: 15 New best on a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 18 Remove an exercise for today: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 21 Log cardio, filled in from last time: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 21 Remove a cardio session logged today: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: 22 Guided session opens: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 22 Log a set in the guided session: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 60 Log a past day's workout: Timeout 3000ms exceeded.  [real taps 1, declared 3]
+  FAIL jobs: 103 Watch details with pace, effort and notes: Timeout 3000ms exceeded.  [real taps 1, declared 3]
+  FAIL jobs: 123 Guided: change unit, clear, add a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 3, declared 3]
+  FAIL jobs: 210 Back up everything: Timeout 3000ms exceeded.  [real taps 1, declared 3]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 61 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  ... 122 more js
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(77) toast:PASS jobs:FAIL(11/61) js:FAIL(161)
+  FAIL jobs: 3 Preview the whole workout: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 5 Daily check-in, filled in from yesterday, then Save: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 6 See today's goals: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 7 See own and partner's streak: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 8 Log a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 11 Add a set, take it away: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: 12 Next exercise: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 15 New best on a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 18 Remove an exercise for today: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 22 Guided session opens: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared 2]
+  FAIL jobs: 123 Guided: change unit, clear, add a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 3, declared 3]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 61 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  ... 121 more js
+RESULT: FAIL (6 failing checks, 0 warnings)
+
+
