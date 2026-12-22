@@ -1,0 +1,9 @@
+request: g-j9-mxyszmth by builder
+FAIL 46s #1 node tools/test/journeys.js
+    FAIL  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (The input did not match the regular expression /Laundry/. Input:)
+FAIL 45s #2 node tools/test/journeys.js
+    FAIL  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (The input did not match the regular expression /Laundry/. Input:)
+FAIL 45s #3 node tools/test/journeys.js
+    FAIL  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (The input did not match the regular expression /Laundry/. Input:)
+FAIL 46s #4 git checkout -q HEAD~0 -- . 2>/dev/null; node tools/test/journeys.js
+    FAIL  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (The input did not match the regular expression /Laundry/. Input:)
