@@ -370,22 +370,25 @@ service cloud.firestore {
         allow read: if isMember(hid);
         allow write: if false;
       }
-      // person colours, settings/colour-<uid>: your own always; the other person's only while their Today share gives edit (R-9)
-      function colourOk(kind, id) {
-        return kind != 'settings' || !id.matches('colour-.*') || id == 'colour-' + me()
-          || shareLevel(id.split('colour-')[1], 'dailyScores') == 'edit';
+      // person colours, settings/colour-<uid> {color, partnerMay}: your own always. The other person may change the COLOUR FIELD ONLY, and only
+      // while that record says partnerMay (set by its own person). No share doc is involved, so nothing else of theirs is opened.
+      function colourOwn(kind, id) { return kind != 'settings' || !id.matches('colour-.*') || id == 'colour-' + me(); }
+      function colourOnly() {
+        return resource.data.get('partnerMay', false) == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['color', 'updatedBy', 'updatedAt'])
+          && request.resource.data.get('color', '').matches('#[0-9a-f]{6}');
       }
       match /{kind}/{id} {
         allow read: if isMember(hid) && householdKind(kind);
         allow create: if isMember(hid) && householdKind(kind)
           && newOwner() != 'MISSING' && householdOwnerOk(hid, newOwner())
-          && stampedNew() && smallDoc() && colourOk(kind, id) && householdPaidOk(hid, kind);
+          && stampedNew() && smallDoc() && colourOwn(kind, id) && householdPaidOk(hid, kind);
         allow update: if isMember(hid) && householdKind(kind)
           && oldOwner() != 'MISSING' && newOwner() == oldOwner() && householdOwnerOk(hid, oldOwner())
           && (stampedUpdate() || (householdDayKind(kind) && stampedNew()))
-          && smallDoc() && colourOk(kind, id) && householdPaidOk(hid, kind);
+          && smallDoc() && (colourOwn(kind, id) || colourOnly()) && householdPaidOk(hid, kind);
         allow delete: if isMember(hid) && householdKind(kind)
-          && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner()) && colourOk(kind, id);
+          && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner()) && colourOwn(kind, id);
       }
     }
 

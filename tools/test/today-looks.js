@@ -36,6 +36,11 @@ const DOORS = ['', 'budget/', 'chores/', 'diet/', 'grocery/', 'pledge/', 'schedu
       await click(inSheet('g.reset')); say(!(await p.evaluate(() => localStorage.getItem('hub.glass'))), `${tag} glass reset`);
       await click(inSheet('d.reset')); say((await look()).indexOf('--color-bg') < 0, `${tag} reset to defaults removes the theme`); await close();
     });
+    await step('account keeps the look', async () => {
+      await sheet('set.display'); await click(inSheet('d.theme|dark')); await close(); await wait(1500);
+      const saved = await p.evaluate(async () => (await window.__hub.store.get({ kind: 'settings', id: 'look' }))?.theme); say(saved === 'dark', `${tag} the theme is saved on the account (${saved})`);
+      await sheet('set.display'); await click(inSheet('d.reset')); await close();
+    });
     await step('wallpaper', async () => {
       for (const theme of ['light', 'dark']) {
         await sheet('set.display'); await click(inSheet('d.theme|' + theme)); await close();
@@ -56,8 +61,8 @@ const DOORS = ['', 'budget/', 'chores/', 'diet/', 'grocery/', 'pledge/', 'schedu
       await p.locator(inSheet('c.hex|theirs')).fill('#7a2c49'); await p.locator(inSheet('c.hex|theirs')).press('Tab'); await wait();
       say((await look()).includes('--color-person-2:#7a2c49'), `${tag} their colour by hex (they gave edit)`);
       await click(inSheet('c.set|mine|#7b52c9')); say((await look()).includes('--color-person-1:#7b52c9'), `${tag} my colour`);
-      const lvl = () => p.evaluate(async () => (await window.__hub.store.get({ kind: 'shares', id: 'dailyScores' }))?.level || 'none');
-      await click(inSheet('c.let')); const one = await lvl(); await click(inSheet('c.let')); say(one === 'edit' && (await lvl()) === 'view', `${tag} "let them change my colour" writes my Today share (${one}, ${await lvl()})`); await close();
+      const may = () => p.evaluate(async () => { const g = (kind, id, owner) => window.__hub.store.get({ kind, id, ...owner }); return [(await g('settings', 'colour-dev-me', { owner: null }))?.partnerMay === true, (await g('shares', 'dailyScores'))?.level || 'none']; });
+      await click(inSheet('c.let')); const one = await may(); await click(inSheet('c.let')); const two = await may(); say(one[0] && !two[0] && one[1] === two[1] && one[1] !== 'edit', `${tag} "let them change my colour" sets only my colour switch (${one}; ${two})`); await close();
       await p.goto('http://hub.test/app/index.html?partneredit=0'); await wait(3000); await r.apply(); await sheet('set.colours');
       say(await p.locator(inSheet('c.hex|theirs')).isDisabled() && await p.locator(inSheet('c.hex|mine')).isEnabled(), `${tag} without edit their colour is locked`);
       await check('colours locked'); await close(); await p.goto('http://hub.test/app/index.html'); await wait(3000); await r.apply();

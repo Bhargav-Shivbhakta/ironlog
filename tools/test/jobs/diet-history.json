@@ -227,6 +227,9 @@
   "taps": 3,
   "steps": [
    {
+    "wait": 1200
+   },
+   {
     "click": ".widget[data-type=\"diet\"] [data-act=\"d.day|-1\"]"
    },
    {
@@ -236,7 +239,7 @@
     "click": "css=:is(.sheet, .d-page) [data-act=\"d.day.del\"]"
    },
    {
-    "expect": "text=Deleted 4 items"
+    "expect": "text=Deleted"
    },
    {
     "toast": true

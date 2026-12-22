@@ -101,6 +101,8 @@ exports.weatherForecast = call('lookups', 'weatherForecast', (c, r) => weather.f
 
 // -- sharing: household, circles, grants -----------------------------------------------------------------------------------------
 for (const n of ['createHousehold', 'createInvite', 'joinHousehold', 'leaveHousehold', 'removeMember', 'addPerson', 'renamePerson', 'removePerson', 'setPartnerEdit']) exports[n] = call('core', n, (c, r) => hh[n](c, r));
+// a changed name or colour (users/{uid}, written by its owner) reaches the household's member record, which only functions write
+exports.onProfileWrite = onDocumentWritten({ ...opts('core'), document: 'users/{uid}' }, async (e) => { if (e.data && e.data.after && e.data.after.exists) await hh.syncMember(bound('core')(), { uid: e.params.uid }); });
 for (const n of ['createCircle', 'createCircleInvite', 'previewCircleInvite', 'acceptCircleInvite', 'changeCircleRole', 'leaveCircle', 'removeCircleMember', 'closeCircle', 'transferCircle', 'claimCircle', 'myCircles']) exports[n] = call('core', n, (c, r) => circles[n](c, r));
 exports.onUserCreated = v1.region(REGION).runWith({ memory: '256MB', timeoutSeconds: 30 }).auth.user().onCreate(async (user) => { await hh.onUserCreated(bound('core')(), { uid: user.uid, displayName: user.displayName }); });
 exports.dailyPlan = onTaskDispatched({ ...opts('push'), retryConfig: { maxAttempts: 3, minBackoffSeconds: 60 }, rateLimits: { maxConcurrentDispatches: 20 } }, async (req) => { await daily.dailyPlan(bound('push')(), req.data); });
@@ -116,6 +118,17 @@ exports.dataRights = onTaskDispatched({ ...opts('rights'), retryConfig: { maxAtt
   const c = bound('rights')(); if (req.data.jobId) await exp.runExport(c, req.data); else await del.runDeletion(c, req.data); });
 exports.onAuthUserDeleted = v1.region(REGION).runWith({ memory: '1GB', timeoutSeconds: 540, secrets: [] }).auth.user().onDelete(async (user) => { await del.onUserDeleted(bound('rights')(), { uid: user.uid }); });
 exports.purgeOld = onSchedule({ ...opts('rights'), schedule: 'every day 04:07' }, async () => { const c = bound('rights')(); await purgeMod.purge(c, { limit: 2000 }); await circles.reap(c); await skinShare.reap(c); });
+
+// -- grocery: Kroger cart (grocery-kroger.js) ------------------------------------------------------------------------------------
+const kroger = lazy('./grocery-kroger');
+for (const [n, f] of [['krogerStatus', 'status'], ['krogerConnect', 'connect'], ['krogerDisconnect', 'disconnect'], ['krogerStores', 'stores'], ['krogerMatch', 'match'], ['krogerAdd', 'add']]) exports[n] = call('grocery', n, (c, r) => kroger[f](c, r));
+// Kroger sends the person's browser back here (GET, no App Check possible): the one-use state is the proof
+const krogerCtx = bound('grocery');
+exports.groceryKrogerCallback = onRequest(opts('grocery'), async (req, res) => {
+  res.set('cache-control', 'no-store'); res.set('referrer-policy', 'no-referrer');
+  const out = await kroger.callback(krogerCtx(), req.query || {}).catch(() => ({ status: 500, text: 'Something went wrong. Go back to the app.' }));
+  if (out.redirect) res.redirect(303, out.redirect); else res.status(out.status).type('text/plain').send(out.text);
+});
 
 // -- admin: the one-click live test ------------------------------------------------------------------------------------------------
 // Callable by an account whose token has admin:true (set by hand with the Admin SDK; never from the app). Runs one adapter's selfTest.

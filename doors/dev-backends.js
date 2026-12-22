@@ -26,7 +26,6 @@ export function devIdentityBackends({ me = { displayName: 'Alex', color: 'blue' 
   return { auth, functions, store };
 }
 import { layoutKey } from '../features/today/layout-model.js';
-import { createStore } from '../data/store/store.js';
 import { createDevStore } from '../features/integration/dev-store.js';
 
 // development only: a few made-up records for Sam, so Switch person shows a different day
@@ -42,9 +41,7 @@ export async function seedPartner(store, today, createHubCore, core) {
 export function devBackends({ bus }) {
   // the dev people may see and change each other's records (the made-up household granted edit), so Switch person can be tried
   const { store, backend } = createDevStore({ bus, permit: () => true, historyEntry: (e) => ({ ...e }) }), parts = devIdentityBackends();
-  // the made-up partner's own switch "Let Alex change my colour" (only they can write it, so it is written as them)
-  const partnerShares = async (level) => { const s = createStore({ backend }); s.plug({ session: () => ({ uid: 'dev-partner', hid: 'home' }), permit: () => false }); await s.create('shares', { level }, { id: 'dailyScores' }); };
-  return { mode: 'dev', identityParts: parts, dataStore: store, call: undefined, plug: () => {}, devSeed: true, partnerShares };
+  return { mode: 'dev', identityParts: parts, dataStore: store, call: undefined, plug: () => {}, devSeed: true };
 }
 
 // development only: the made-up household's records
@@ -52,7 +49,8 @@ export async function seedDev({ bk, bus, viewing, createHubCore, createBus, core
   const s = await import('../features/integration/seed.js');
   await s.seedHub(createHubCore({ ...core, store: bk.dataStore, bus: viewing ? createBus({ strict: false }) : bus }), { training: true });
   await seedPartner(bk.dataStore, today, createHubCore, core);
-  if (!/[?&]partneredit=0/.test(win.location.search)) await bk.partnerShares('edit');
+  // the made-up partner switched on "Let Alex change my colour"
+  if (!/[?&]partneredit=0/.test(win.location.search)) await bk.dataStore.create('settings', { color: '#1f7a44', partnerMay: true }, { id: 'colour-dev-partner', owner: null });
 }
 
 // Development and test hook (not a feature): ?widgets=training:L,water:S puts those widgets first on every size class of this device.

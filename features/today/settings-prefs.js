@@ -2,11 +2,22 @@
 // banner, auto-scroll, voice and app icons. apply() puts them on <html> and on the app list.
 import { APPS } from '../chrome.js';
 import { buildCss, PHOTO } from './settings-look.js';
-import { get, set, getJSON, setJSON } from './prefs-store.js';
+import { get, set as keep, getJSON } from './prefs-store.js';
 
 export const THEMES = [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']];
 export const LOOKS = [['precision', 'Precision'], ['almanac', 'Almanac'], ['daylight', 'Daylight']];
-export { get, set, getJSON, setJSON };
+export { get, getJSON };
+// the choices that follow the account (look-sync.js): which record of the account's settings carries which
+export const SYNCED = { look: ['theme', 'look', 'textSize', 'contrast', 'transparency', 'tint', 'glass', 'wallpaper'], 'look-icons': ['icons'], 'look-photo': ['photo'] };
+let changed = null;
+export const onLookChange = (f) => { changed = f; };
+export const adopt = keep;                // writes what the account says, without marking it as a change made here
+export function set(name, v) {
+  const before = get(name), ok = keep(name, v), id = Object.keys(SYNCED).find((k) => SYNCED[k].includes(name));
+  if (ok && id && before !== get(name)) { keep('dirty.' + id, '1'); changed?.(id); }       // stays marked until the account has it
+  return ok;
+}
+export const setJSON = (name, v) => set(name, JSON.stringify(v));
 
 const DEFAULT_ICONS = Object.fromEntries(Object.entries(APPS).map(([k, v]) => [k, v[1]]));
 export const defaultIcon = (app) => DEFAULT_ICONS[app];

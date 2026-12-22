@@ -121,3 +121,10 @@ test('R-9 migration: two-member households keep every level (all-edit apps marke
   assert.equal(c._.db.read('users/s/shares/workouts').level, 'view'); assert.equal(c._.db.read('users/s/shares/cardio').level, 'edit', 'a choice the person made is kept');
   const again = await migrate(c, { apply: true }); assert.equal(again.marked, 0); assert.equal(again.toView, 0);
 });
+test('household: a changed name or colour reaches the member record; no household or no member does nothing', async () => {
+  const c = testCtx(); people(c, 'a', 'x'); const { householdId: hid } = await H.createHousehold(c, req('a'));
+  await c.db.doc('users/a').set({ displayName: ' <Robin> ', color: 'teal' }, { merge: true });
+  assert.deepEqual(await H.syncMember(c, { uid: 'a' }), { synced: true });
+  const m = c._.db.read(`households/${hid}/members/a`); assert.equal(m.displayName, 'Robin'); assert.equal(m.color, 'teal'); assert.ok(m.joinedAt);
+  assert.deepEqual(await H.syncMember(c, { uid: 'a' }), { synced: false }); assert.deepEqual(await H.syncMember(c, { uid: 'x' }), { synced: false });
+});

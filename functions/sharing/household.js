@@ -36,6 +36,14 @@ async function setPartnerEdit(ctx, req) {
 async function me(ctx, uid) { const u = await store.get(ctx.db, `users/${uid}`); if (!u) fail('not.found'); return u; }
 const member = (ctx, u) => ({ uid: u.uid, displayName: u.displayName || 'Me', color: u.color || 'blue', joinedAt: ctx.ts(ctx.now()) });
 
+// users/{uid} trigger: a changed name or colour reaches the household's member record (members are written by functions only)
+async function syncMember(ctx, { uid }) {
+  const u = await store.get(ctx.db, `users/${uid}`); if (!u || !u.householdId) return { synced: false };
+  const ref = `households/${u.householdId}/members/${uid}`, cur = await store.get(ctx.db, ref); if (!cur) return { synced: false };
+  const displayName = String(u.displayName || '').replace(/[<>]/g, '').trim().slice(0, 40) || 'Me', color = String(u.color || 'blue').slice(0, 20);
+  if (cur.displayName === displayName && cur.color === color) return { synced: false };
+  await ctx.db.doc(ref).set({ displayName, color }, { merge: true }); return { synced: true };
+}
 async function createHousehold(ctx, req) {
   const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'sharing' }); const u = await me(ctx, uid);
   if (u.householdId) fail('household.exists');
@@ -104,5 +112,5 @@ async function people(ctx, req, op) {
   if (op === 'rename') await ctx.db.doc(`${base}/${d.id}`).set({ name }, { merge: true }); else await ctx.db.doc(`${base}/${d.id}`).delete();
   return { id: d.id };
 }
-module.exports = { onUserCreated, setPartnerEdit, writeShares, createHousehold, createInvite, joinHousehold, leaveHousehold, removeMember, detach,
+module.exports = { onUserCreated, syncMember, setPartnerEdit, writeShares, createHousehold, createInvite, joinHousehold, leaveHousehold, removeMember, detach,
   addPerson: (c, r) => people(c, r, 'add'), renamePerson: (c, r) => people(c, r, 'rename'), removePerson: (c, r) => people(c, r, 'remove') };

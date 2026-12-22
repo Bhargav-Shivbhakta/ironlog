@@ -24,6 +24,12 @@ export function createSheets({ root, account, people, owned, style, refresh, tod
       try {
         if (prefs.get('css') || prefs.get('tint') || prefs.get('wallpaper')) await lookAgain();
         const h = hub && await hub(); if (!h || !h.store) return;
+        const uid = account.me()?.uid;
+        if (uid) {          // theme, wallpaper and icons are the account's (look-sync.js)
+          const s = await (await import('./today/look-sync.js')).startLookSync({ store: h.store, uid });
+          if (s.cleared) return win.location.reload();
+          if (s.changed) { await lookAgain(); render(); }
+        }
         const { readColours, keepColours } = await import('./today/settings-colours.js'); keepColours(await readColours(h.store, account), !!people?.viewing);
       } catch { /* the look already on the page stands */ }
     },

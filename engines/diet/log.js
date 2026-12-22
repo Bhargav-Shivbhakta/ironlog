@@ -11,6 +11,9 @@ import { statusOf } from './diary.js';
 import { planRows } from './plan-rows.js';
 
 const r36 = (ctx, a, b) => ctx.rand().toString(36).slice(a, b);
+// One id per entry, in the original's 'd-<ms>' form: two logs in the same millisecond get the next free millisecond, so neither overwrites the other.
+const lastMs = new WeakMap();       // per engine context, so each engine (and each test) starts fresh
+const entryId = (ctx) => { const t = Math.max(ctx.now(), (lastMs.get(ctx) || 0) + 1); lastMs.set(ctx, t); return 'd-' + t; };
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const mine = (S, pid, date) => (S.diary || []).filter((x) => x.date === date && x.profileId === pid);
 
@@ -79,7 +82,7 @@ export function quickAdd(S, pid, date, o, ctx) {
 }
 export function quickAddPage(S, pid, date, o, ctx) {
   const n = Object.assign(zero(), { calories: +o.calories || 0, protein: +o.protein || 0, carbs: +o.carbs || 0, fat: +o.fat || 0 });
-  const id = 'd-' + ctx.now();
+  const id = entryId(ctx);
   S.diary.push({ id, date, profileId: pid, name: o.name || 'Quick add', detail: 'Quick add · estimated', icon: '🍽️', servings: 1, recipeServings: 1, nutrition: n, status: 'eaten', note: '', consumption: [] });
   return { id, jobs: [], changed: true };
 }
@@ -96,7 +99,7 @@ export function logFood(S, pid, date, f, qty, unit, label, ctx) {
 export function logFoodPage(S, pid, date, foodId, qty, unit, ctx) {
   const f = findFood(S, foodId); if (!f || !(qty > 0)) return { jobs: [], changed: false };
   const item = { foodId, qty, unit }, c = consumptionFor(S, [item], 1); applyConsumption(S, c, -1);
-  const id = 'd-' + ctx.now();
+  const id = entryId(ctx);
   S.diary.push({ id, date, profileId: pid, name: f.name, detail: `${round(toBasisQty(f, qty, unit), 1)} ${f.unit}`, icon: '🍽️', servings: 1, recipeServings: 1, nutrition: sum(S, [item]), status: 'eaten', note: '', consumption: c });
   return { id, jobs: [{ items: [item] }], changed: true };
 }
@@ -105,7 +108,7 @@ export function logSavedRecipe(S, pid, date, recipeId, ctx) {
   if (!r) return { jobs: [], changed: false, error: 'missing' };
   if (!r.items || !r.items.length) return { jobs: [], changed: false, error: 'noItems' };
   const c = consumptionFor(S, r.items, 1 / (r.servings || 1)); applyConsumption(S, c, -1);
-  const id = 'd-' + ctx.now();
+  const id = entryId(ctx);
   S.diary.push({ id, date, profileId: pid, recipeId: r.id, name: r.name, detail: 'Saved recipe', icon: '🍽️', servings: 1, recipeServings: r.servings, nutrition: recipeNutrients(S, r), status: 'eaten', note: '', consumption: c });
   return { id, jobs: [r], changed: true };
 }
@@ -116,7 +119,7 @@ export function logRecipe(S, pid, date, draft, { servings, name, updateMaster },
   const factor = servings / (draft.servings || 1), c = consumptionFor(S, draft.items, factor); draft.name = name;
   if (updateMaster) S.recipes = S.recipes.map((r) => (r.id === draft.id ? clone(draft) : r));
   applyConsumption(S, c, -1);
-  const id = 'd-' + ctx.now();
+  const id = entryId(ctx);
   S.diary.push({ id, date, profileId: pid, recipeId: draft.id, name, detail: 'Customized recipe', icon: '🍽️', servings, nutrition: recipeNutrients(S, draft), recipeServings: draft.servings, status: 'eaten', note: '', consumption: c });
   return { id, jobs: [draft], changed: true };
 }
@@ -125,7 +128,7 @@ export function logPlate(S, pid, date, plate, { name, saveAsRecipe }, ctx) {
   name = (name || '').trim() || 'Custom plate';
   const n = sum(S, plate), c = consumptionFor(S, plate, 1); applyConsumption(S, c, -1);
   if (saveAsRecipe) S.recipes.push({ id: 'r-' + ctx.now(), profileId: pid, name, servings: 1, method: '', items: clone(plate) });
-  const id = 'd-' + ctx.now();
+  const id = entryId(ctx);
   S.diary.push({ id, date, profileId: pid, name, detail: 'Custom plate', icon: '🍽️', servings: 1, recipeServings: 1, nutrition: n, status: 'eaten', note: '', consumption: c });
   return { id, jobs: [{ items: plate }], changed: true };
 }
