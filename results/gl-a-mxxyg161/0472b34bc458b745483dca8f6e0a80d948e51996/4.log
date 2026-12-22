@@ -1,0 +1,28 @@
+$ node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-meals' --widths 1024,1280,1440,1920 --larger --no-toast
+precision 1024 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+precision 1024 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(64) js:PASS
+precision 1280 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+precision 1280 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+precision 1920 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+precision 1920 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+almanac 1024 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+almanac 1024 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(64) js:PASS
+almanac 1280 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+almanac 1280 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+almanac 1920 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+almanac 1920 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+daylight 1024 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+daylight 1024 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(64) js:PASS
+daylight 1280 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+daylight 1280 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+daylight 1920 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+daylight 1920 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) js:PASS
+RESULT: PASS (0 warnings)
+
+
