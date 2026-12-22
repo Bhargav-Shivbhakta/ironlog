@@ -1,0 +1,100 @@
+$ node tools/perf/profile.js --runs 1 --vp phone --only notes --query ''  --reqs
+requests before ready (3012 ms):
+      9    0.9 KB gz  app/index.html
+    202    0.9 KB gz  doors/look-boot.js
+    371    0.4 KB gz  design/kit/index.css
+    373    9.2 KB gz  features/today/today.css
+    373    1.9 KB gz  app/config.js
+    532    0.6 KB gz  design/kit/fonts.css
+    536   11.0 KB gz  design/tokens.css
+    536    0.9 KB gz  design/kit/base.css
+    537    2.0 KB gz  design/kit/controls.css
+    538    2.2 KB gz  design/kit/surfaces.css
+    538    1.8 KB gz  design/kit/overlays.css
+    538    1.5 KB gz  design/kit/widgets.css
+    539    2.9 KB gz  design/kit/shell.css
+    539    3.2 KB gz  design/kit/revisions.css
+    539    2.0 KB gz  design/kit/glue.css
+    540    4.4 KB gz  design/looks.css
+    541    1.4 KB gz  design/kit/dark.css
+    542    5.2 KB gz  design/kit/dark-auto.css
+    542    0.6 KB gz  design/kit/page.css
+    905    1.6 KB gz  doors/snap.js
+   1070    0.3 KB gz  doors/boot.js
+   1229    6.7 KB gz  doors/door.js
+   1229    2.7 KB gz  doors/error-report.js
+   1427    0.9 KB gz  doors/doors.config.js
+   1427    2.7 KB gz  doors/backends.js
+   1427    1.7 KB gz  core/bus/bus.js
+   1431    3.8 KB gz  core/identity/identity.js
+   1431    1.1 KB gz  engines/time/api.js
+   1431    2.2 KB gz  engines/time/civil.js
+   1432    1.0 KB gz  core/kv/idb-kv.js
+   1432    1.4 KB gz  core/router/router.js
+   1432    1.5 KB gz  core/router/routes.js
+   1432    0.5 KB gz  core/ui/icon.js
+   1432    0.7 KB gz  core/ui/size.js
+   1433    3.0 KB gz  core/ui/sheet.js
+   1433    0.9 KB gz  features/today/store.js
+   1433    0.7 KB gz  core/ui/yield.js
+   1433    2.2 KB gz  core/kv/snapshot.js
+   1434    0.7 KB gz  core/ui/press.js
+   1434    0.8 KB gz  doors/register-sw.js
+   1434    0.2 KB gz  features/hub-ref.js
+   1434    0.5 KB gz  features/today/prefs-store.js
+   1601    4.8 KB gz  data/store/store.js
+   1601    1.8 KB gz  data/sharing-levels.js
+   1601    1.2 KB gz  core/identity/firebase-adapters.js
+   1602    0.8 KB gz  doors/sdk-pins.js
+   1609    2.3 KB gz  core/bus/catalogue.js
+   1648    0.4 KB gz  data/sync/kv.js
+   1685    0.3 KB gz  core/ui/root.js
+   1686    0.7 KB gz  core/ui/dialog.js
+   1686    1.4 KB gz  core/widgets/frame.js
+   1691    1.2 KB gz  core/widgets/layout.js
+   1691    2.3 KB gz  features/today/layout-model.js
+   1782    1.1 KB gz  data/store/fieldops.js
+   1785    0.5 KB gz  data/store/batch.js
+   1785    0.3 KB gz  data/store/ids.js
+   1785    0.4 KB gz  data/store/budget.js
+   1786    0.5 KB gz  data/store/paths.js
+   1786    0.8 KB gz  data/store/stamps.js
+   1790    2.1 KB gz  data/kinds.js
+   1986    6.1 KB gz  features/app.js
+   1987    5.3 KB gz  features/integration/lazy.js
+   1987    3.0 KB gz  features/integration/hub-core.js
+   2042    2.7 KB gz  doors/dev-backends.js
+   2176    3.0 KB gz  features/chrome.js
+   2176    1.0 KB gz  core/brand.js
+   2176    2.0 KB gz  features/today/sky.js
+   2176    0.5 KB gz  features/views.js
+   2177    1.4 KB gz  features/today/frames.js
+   2177    1.0 KB gz  core/ui/toast.js
+   2177    0.5 KB gz  features/toast-place.js
+   2200    0.6 KB gz  core/widgets/registry.js
+   2201    1.6 KB gz  features/today/catalog.js
+   2215    0.4 KB gz  features/integration/adapters/index.js
+   2215    2.9 KB gz  features/integration/needs.js
+   2216    1.6 KB gz  features/integration/ports.js
+   2216    1.4 KB gz  features/integration/notify-host.js
+   2230    0.5 KB gz  features/integration/dev-store.js
+   2377    0.6 KB gz  core/ui/toast-timer.js
+   2426    3.7 KB gz  data/store/memory-backend.js
+   2601    0.8 KB gz  data/store/query.js
+   2783    1.3 KB gz  features/today/today-settings.css
+   2784    3.9 KB gz  features/shell.js
+   2785    3.3 KB gz  doors/app-entry.js
+   2791    1.5 KB gz  features/integration/seed.js
+requests before ready (415 ms):
+
+Measuring the source tree (--root dist measures what ships), with sample data seeding.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 1. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| notes | 848 | 325 | 164 | 131 | 3.01 | 0.41 | - | - | - | 3.13 | 1 / 99 | 1 / 56 | 0 | 0 | BYTES COLD>1.5s LONGTASK |
+notes phone cold ready 3.01 warm 0.41
+
+
