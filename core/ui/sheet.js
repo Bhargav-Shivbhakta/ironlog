@@ -23,22 +23,20 @@ function sync() {
   ov.style.setProperty('--sheet-offset', top.mode === 'bottom' ? top.el.offsetHeight + 8 + 'px' : '0px');
 }
 
-// Back closes the top sheet and stays on the page (A4). While any sheet is open there is ONE extra history entry, with the same address,
-// for Back to take; closing a sheet another way takes that entry out again. `leaving`: we called history.back() and its popstate is on the way.
-let leaving = false, popBound = false;
+// Back closes the top sheet and stays on the page (A4). While any sheet is open there is ONE extra history entry, with the same address, for Back to take.
+// Closing a sheet NEVER calls history.back(): a back still on its way cancels a page change made just after the close. The extra entry is left in place
+// (`idle` = its address) and stepped over when the person next presses Back; the next sheet uses it again.
+let idle = '', popBound = false;
 const onGuard = () => !!globalThis.history?.state?.hubSheet;
 function guard() {
   const h = globalThis.history; if (!h?.pushState || !window.addEventListener) return;
   if (!popBound) { popBound = true; window.addEventListener('popstate', onPop); }
-  if (!leaving && !onGuard()) h.pushState({ ...(h.state || {}), hubSheet: true }, '');
-}
-function unguard() {      // a task later: a sheet that opens at once keeps the entry, and a move to another page makes it none of our business
-  setTimeout(() => { if (!stack.length && !leaving && onGuard()) { leaving = true; history.back(); } }, 0);
+  idle = ''; if (!onGuard()) h.pushState({ ...(h.state || {}), hubSheet: true }, '');
 }
 function onPop() {
-  if (leaving) { leaving = false; if (stack.length) guard(); return; }
+  const was = idle; idle = '';
   const top = stack[stack.length - 1];
-  if (!top) { if (onGuard()) history.back(); return; }              // an entry left behind by a sheet that moved to another page: step over it
+  if (!top) { if (onGuard() || (was && location.href === was)) history.back(); return; }   // onto or off a left-over entry: take the step the person meant
   if (onGuard()) return;
   if (document.querySelector('dialog[open]')) { guard(); return; }  // a question is on top: it is answered first
   top.close().then(() => { if (stack.length) guard(); });           // another sheet under it, or the person kept what they typed
@@ -102,7 +100,7 @@ export function openSheet({ title, body = '', footer = '', detent = 'medium', di
     }
     closing = true;
     const i = stack.indexOf(s); if (i >= 0) stack.splice(i, 1);
-    if (!stack.length) unguard();
+    if (!stack.length && onGuard()) idle = location.href;
     el.classList.add('is-leaving');
     const done = () => { el.remove(); scrim.remove(); sync(); if (opener && opener.isConnected && !stack.length) opener.focus(); else if (stack.length) stack[stack.length - 1].el.querySelector('h3').focus(); onClose && onClose(); };
     sync();

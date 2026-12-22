@@ -84,13 +84,9 @@ export function installPages(deps, widget) {
     page: async (v) => { while (sheetCount() > (host && !host.page ? 1 : 0)) await closeTopSheet(); await open(v); },
     back: () => { if (host && host.page) { location.hash = view === 'trash' ? 'training-history' : 'training'; if (view !== 'trash') close(); } else close(); },
     help, 'help.ok': () => closeTopSheet(),
-    diet: async () => {
+    diet: () => {
       const d = document.documentElement.dataset.door, go = () => { if (!d || d === 'today') location.hash = 'diet'; else location.href = new URL('../diet/', location.href).href; };
-      if (!sheetCount()) return go();
       while (sheetCount()) closeTopSheet();
-      // closing the last sheet takes its history entry out a task later (core/ui/sheet.js unguard: history.back()); a page change made before that
-      // back lands is cancelled by it, so the door stayed on Training. Go once the back has landed (or after 600 ms when there was no entry).
-      await new Promise((ok) => { const t = setTimeout(ok, 600); addEventListener('popstate', () => { clearTimeout(t); setTimeout(ok, 0); }, { once: true }); });
       go();
     },
   };

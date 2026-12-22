@@ -41,6 +41,15 @@ const settle = (p) => p.waitForTimeout(1000);
         check((await p.locator('[data-act="ai.yes"]:visible').count()) === 1, `${tag}: the sheet that replaces one stays open`);
         await p.goBack(); await settle(p); check(!(await sheets(p)) && (await at(p)) === here, `${tag}: Back closes the replacing sheet and stays`, { sheets: await sheets(p), at: await at(p) });
       }
+      if (app === 'settings') {          // a page change right after a close is not undone by the close (same tick, and a moment later; other document and hash)
+        for (const [name, wait] of [['at once', 0], ['30 ms later', 30]]) for (const kind of ['document', 'hash']) {
+          await p.goto('about:blank'); await p.goto(base + 'app/index.html#settings'); await p.waitForSelector('#shell'); await p.waitForTimeout(1500); await open();
+          await p.evaluate(([kind, wait]) => { document.querySelector('[role=dialog] [data-act="sheet.close"]').click();
+            const go = () => { if (kind === 'hash') location.hash = 'apps'; else location.href = new URL('index.html?moved=1#apps', location.href).href; }; if (wait) setTimeout(go, wait); else go(); }, [kind, wait]);
+          await p.waitForTimeout(3000); const u = p.url(); check(u.endsWith('#apps') && (kind === 'hash' || u.includes('moved=1')), `${tag}: ${kind} change ${name} after Close happens`, u);
+          await p.goBack(); await settle(p); check(p.url().endsWith('#settings'), `${tag}: Back from there returns to Settings (${kind}, ${name})`, p.url());
+        }
+      }
       check(!errs.length, `${tag}: no JS errors`, errs.slice(0, 2));
     } catch (e) { check(false, `${tag}: did not finish`, e.message.split('\n')[0]); }
     await ctx.close();

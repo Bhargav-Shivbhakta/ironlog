@@ -51,7 +51,7 @@ test('old app groups, photos (per widget, with their options), insight switches 
   assert.equal(s.reported.photoUnreadable, 1);
   const o = options(s.out['users/a/layouts/today'].layout[1].settings); assert.deepEqual([o.seconds, o.fit, o.shuffle, o.autoplay], [8, 'contain', true, false]);
   assert.deepEqual(s.out['users/a/settings/insights'].off, ['training', 'water']);
-  assert.deepEqual(s.out['users/a/automations/rules'].rules, { 'AUT-010': { mode: 'off' } }); assert.equal(s.reported['linkDropped.listReminders_eachListHasItsOwnSwitch'], 1);
+  assert.deepEqual(s.out['users/a/automations/rules'].rules, { 'AUT-010': { mode: 'off' } }); assert.equal(s.reported.linkRuleWithoutNewSwitch, undefined);      // listrem off goes to the lists (linkNotes, tested below)
   assert.equal(JSON.stringify(old), before);
 });
 
@@ -68,7 +68,7 @@ test('block switches, Focus minutes and Skin times go to their apps; banner timi
   convertToday(old, ctx, s, { look, kinds: Object.keys(KINDS) });
   assert.deepEqual(s.out['users/a/automations/rules'].rules, { 'AUT-010': { mode: 'off' } });
   assert.deepEqual(JSON.parse(s.out['users/a/settings/look-banner'].banner).mode, 'minutes');
-  for (const k of ['linkDropped.mealReminders', 'linkDropped.ruleTimesAndDays', 'bannerDropped.characterBanners_ownerOnly_uploadAsYourOwnPicture', 'bannerDropped.scenes_newSkiesReplaceThem']) assert.ok(s.reported[k], k);
+  for (const k of ['linkDropped.mealReminders_noSuchReminderInTheNewApp', 'linkDropped.ruleTimesAndDays', 'bannerDropped.characterBanners_ownerOnly_uploadAsYourOwnPicture', 'bannerDropped.scenes_newSkiesReplaceThem']) assert.ok(s.reported[k], k);
   const sched = sink(0); sched.put('users/a/settings/schedule', 'a', 'a', { auto: { workoutsOn: true } }, 'x');
   linkSchedule(old, ctx, sched);
   assert.deepEqual([sched.out['users/a/settings/schedule'].autoModes, sched.out['users/a/settings/schedule'].focusMin, sched.out['users/a/settings/schedule'].auto.workoutsOn], [{ 'AUT-001': 'off', 'AUT-002': 'off' }, 40, true]);
@@ -77,4 +77,25 @@ test('block switches, Focus minutes and Skin times go to their apps; banner timi
   const APPS = require('../../tools/release/apps.js'), reg = APPS.APPS || APPS;
   for (const [app, sink_] of [['today', s], ['schedule', sched], ['skin', skin]]) for (const p of Object.keys(sink_.out)) assert.match(p, reg[app].writes, `${app} may not write ${p}`);
   for (const d of linkDocs(['alex'])) assert.ok(oldDocs(['alex']).some((o) => o.doc === d.doc));
+});
+
+test('own Gym words link blocks, list reminders move to each list, scenes with a time of day become that sky', () => {
+  const { linkSchedule, linkNotes } = require('./convert-today');
+  const who = (rules) => J({ rules }), ctx = { hid: 'hh1', uidOf: (n) => ({ Alex: 'a', Sam: 'b' })[n] || null };
+  const old = { 'hub-profiles/Alex/data/linkState': who({ gym: { kw: 'gym,boxing' }, focus: { kw: 'reading' }, listrem: { on: false } }), 'hub-profiles/Sam/data/linkState': who({ listrem: { lead: 1, time: '18:00' } }) };
+  const s = sink(0);
+  s.put('users/a/routines/Monday', 'a', 'a', { blocks: [{ activity: 'Boxing class', link: null }, { activity: 'Travel to boxing', link: null }, { activity: 'Lunch', link: null }] }, 'x');
+  s.put('users/a/lists/l1', 'a', 'a', { title: 'Mine' }, 'x'); s.put('users/b/lists/l2', 'b', 'b', { title: 'Theirs' }, 'x'); s.put('households/hh1/lists/l3', null, 'a', { title: 'Shared' }, 'x');
+  linkSchedule(old, ctx, s); linkNotes(old, ctx, s);
+  assert.deepEqual(s.out['users/a/routines/Monday'].blocks.map((b) => b.link?.app || null), ['training', null, null]);
+  assert.deepEqual(['users/a/lists/l1', 'users/b/lists/l2', 'households/hh1/lists/l3'].map((p) => s.out[p].remind), ['off', 'before', undefined]);
+  for (const k of ['linkDropped.ownFocusBlockWords', 'linkDropped.listReminderHour_nowNine']) assert.ok(s.reported[k], k);
+});
+
+test('old banner scenes: a fixed one with a time of day stays fixed on that sky', async () => {
+  const look = await esm('features/today/settings-look.js'), { KINDS } = await esm('features/today/catalog.js'), ctx = { hid: 'hh1', uidOf: () => 'a' };
+  const banner = (b) => { const s = sink(0); convertToday({ 'hub-profiles/Alex/data/bannerTheme': J(b) }, ctx, s, { look, kinds: Object.keys(KINDS) }); const r = s.out['users/a/settings/look-banner']; return r && JSON.parse(r.banner); };
+  assert.deepEqual([banner({ rotateMode: 'off', active: 'a-stars' }).pool, banner({ rotateMode: 'off', active: 'a-stars' }).mode], [['night'], 'open']);
+  assert.deepEqual(banner({ rotateMode: 'daily', shufflePool: ['a-clouds', 'a-goldenhour', 'b-chess'] }).pool, ['day', 'evening']);
+  assert.equal(banner({ rotateMode: 'off', active: 'b-chess' }), undefined);
 });

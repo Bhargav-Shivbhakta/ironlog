@@ -53,7 +53,7 @@ const RULE = { bills: 'AUT-010', billpay: 'AUT-011', grocery: 'AUT-012', birthda
 // the switches that tick a Schedule block live in Schedule's own settings (autoModes)
 const BLOCK_RULE = { gym: 'AUT-001', meals: 'AUT-002', skin: 'AUT-003', chores: 'AUT-004', tasks: 'AUT-005', focus: 'AUT-006' };
 // why the rest has no new home (printed in the dry run as the reported keys)
-const DROPPED = { mealrem: 'linkDropped.mealReminders', listrem: 'linkDropped.listReminders_eachListHasItsOwnSwitch' };
+const DROPPED = { mealrem: 'linkDropped.mealReminders_noSuchReminderInTheNewApp' };
 const linkStateOf = (docs, ctx, name) => [`hub-profiles/${name}/data/linkState`, `hub-profiles/${name.toLowerCase()}/data/linkState`].map((p) => (docs[p] ? payload(docs[p]) : null)).find(Boolean) || null;
 const linkPeople = (docs, ctx) => [...new Set(Object.keys(docs).map((p) => (/^hub-profiles\/([^/]+)\/data\/linkState$/.exec(p) || [])[1]).filter(Boolean).map(cap))].map((name) => ({ name, uid: ctx.uidOf(name), links: linkStateOf(docs, ctx, name) })).filter((p) => p.uid && p.links);
 
@@ -63,10 +63,32 @@ function linkSchedule(docs, ctx, s) {
     const rules = links.rules || {}, autoModes = {};
     for (const [old, id] of Object.entries(BLOCK_RULE)) if (links.enabled === false || rules[old]?.on === false) autoModes[id] = 'off';
     const min = +rules.focus?.min, add = { ...(Object.keys(autoModes).length ? { autoModes } : {}), ...(min > 0 ? { focusMin: Math.min(600, Math.round(min)) } : {}) };
-    for (const old of ['gym', 'focus']) if (rules[old]?.kw) s.report('linkDropped.blockNameWords_blocksNameTheirAppNow');
+    linkGymWords(s, uid, rules.gym?.kw);
+    // the new Focus rule looks for the old default words; other words have no setting
+    if (words(rules.focus?.kw).some((w) => !/^(focus|deep work|study)$/.test(w))) s.report('linkDropped.ownFocusBlockWords');
     if (!Object.keys(add).length) continue;
     const path = 'users/' + uid + '/settings/schedule';
     if (s.out[path]) Object.assign(s.out[path], add); else s.put(path, uid, uid, add, `hub-profiles/${name}/data/linkState`);
+  }
+}
+const words = (kw) => String(kw || '').toLowerCase().split(',').map((w) => w.trim()).filter(Boolean);
+// your own words for the Gym block: each block of yours whose name has one is linked to Training, which is what the new workout rule looks for
+function linkGymWords(s, uid, kw) {
+  const list = words(kw); if (!list.length) return;
+  for (const [path, day] of Object.entries(s.out)) {
+    if (!path.startsWith(`users/${uid}/routines/`)) continue;
+    for (const b of day.blocks || []) { const name = String(b.activity || '').toLowerCase(); if (!b.link && !/travel/.test(name) && list.some((w) => name.includes(w))) b.link = { app: 'training', label: 'Gym' }; }
+  }
+}
+// called after convertNotes: the old list-reminder switch and "days before" become each list's own `remind` (off, or the day before; the hour is 09:00 now)
+function linkNotes(docs, ctx, s) {
+  const people = linkPeople(docs, ctx), modeOf = ({ links }) => { const r = links.rules?.listrem || {}; return links.enabled === false || r.on === false ? 'off' : +r.lead >= 1 ? 'before' : null; };
+  for (const p of people) if (/^\d\d:\d\d$/.test(p.links.rules?.listrem?.time || '') && p.links.rules.listrem.time !== '09:00') s.report('linkDropped.listReminderHour_nowNine');
+  const byUid = new Map(people.map((p) => [p.uid, modeOf(p)])), shared = [...new Set(people.map(modeOf))];
+  for (const [path, head] of Object.entries(s.out)) {
+    const m = /^(?:users\/([^/]+)|households\/[^/]+)\/lists\/[^/]+$/.exec(path); if (!m) continue;
+    const mode = m[1] ? byUid.get(m[1]) : shared.length === 1 ? shared[0] : null;      // a shared list changes only when everyone had chosen the same
+    if (mode) head.remind = mode;
   }
 }
 // called after convertSkin: the two reminder times
@@ -77,14 +99,19 @@ function linkSkin(docs, ctx, s) {
     s.put('users/' + uid + '/skinPlan/settings', uid, uid, { json: JSON.stringify({ reminders: { am: time(r.am) ? r.am : '07:00', pm: time(r.pm) ? r.pm : '21:30' } }) }, `hub-profiles/${name}/data/linkState`);
   }
 }
-// old banner choices: how often it changes carries over; the pictures themselves do not exist in the new app
+// old banner choices: how often it changes carries over. The old scenes are gone; the ones that show a time of day map to that sky, the rest are reported
 const ROTATE = { visit: 'open', daily: 'day', timer: 'minutes' };
+const SKY_OF = { 'a-clouds': 'day', 'a-goldenhour': 'evening', 'a-stars': 'night', 'b-speedboat': 'night', 'b-blackout': 'night' };
 function bannerChoice(b, report) {
-  const ids = [b.active, ...(Array.isArray(b.shufflePool) ? b.shufflePool : [])].filter(Boolean);
+  const pool = Array.isArray(b.shufflePool) ? b.shufflePool : [], ids = [b.active, ...pool].filter(Boolean);
   if (ids.some((i) => String(i).startsWith('c-'))) report('bannerDropped.characterBanners_ownerOnly_uploadAsYourOwnPicture');
-  if (ids.some((i) => !String(i).startsWith('c-'))) report('bannerDropped.scenes_newSkiesReplaceThem');
-  const mode = ROTATE[b.rotateMode];
-  return mode ? { pool: ['morning', 'day', 'evening', 'night'], mode, minutes: Math.max(1, +b.rotateMinutes || 5), pick: null, at: 0, date: '' } : null;
+  if (ids.some((i) => !String(i).startsWith('c-') && !SKY_OF[i])) report('bannerDropped.scenes_newSkiesReplaceThem');
+  const skies = (list) => [...new Set(list.map((i) => SKY_OF[i]).filter(Boolean))], all = ['morning', 'day', 'evening', 'night'];
+  const fixed = b.rotateMode === 'off', mode = fixed ? 'open' : ROTATE[b.rotateMode];
+  // "off" with one scene chosen = that sky, always
+  const set = fixed ? skies([b.active]) : skies(pool.length ? pool : []);
+  if (!mode || (fixed && !set.length)) return null;
+  return { pool: set.length ? set : all, mode, minutes: Math.max(1, +b.rotateMinutes || 5), pick: null, at: 0, date: '' };
 }
 const SHOW = { speed: ['Seconds per photo'], auto: ['Start playing on its own'], shuf: ['Shuffle'], only: ['Show', { all: 'All', fav: 'Favourites' }], view: ['Layout', { one: 'Single', grid: 'Grid' }],
   fit: ['Photo fit', { fill: 'Fill', fit: 'Fit', stretch: 'Stretch' }], focus: ['When filling keep the', { top: 'Top', center: 'Centre', bottom: 'Bottom' }], bar: ['Buttons', { always: 'Always', hover: 'On tap', hide: 'Never' }], cap: ['Show captions'], zoom: ['Tap a photo to enlarge'] };
@@ -128,7 +155,7 @@ function convertToday(docs, ctx, s, { look: L, kinds }) {
       const rules = {};
       for (const [id, v] of Object.entries(links.rules || {})) {
         if (!v) continue;
-        if (v.on === false) { if (RULE[id]) rules[RULE[id]] = { mode: 'off' }; else if (!BLOCK_RULE[id]) s.report(DROPPED[id] || 'linkRuleWithoutNewSwitch'); }
+        if (v.on === false) { if (RULE[id]) rules[RULE[id]] = { mode: 'off' }; else if (!BLOCK_RULE[id] && id !== 'listrem') s.report(DROPPED[id] || 'linkRuleWithoutNewSwitch'); }      // listrem: linkNotes
         // rule times and lead days: only Skin's two times and Focus minutes have a new setting (linkSkin, linkSchedule)
         if (['bills', 'grocery', 'birthdays', 'nudges', 'skinstock', 'tripexp', 'mealrem', 'listrem'].includes(id) && Object.keys(v).some((k) => k !== 'on')) s.report('linkDropped.ruleTimesAndDays');
       }
@@ -165,4 +192,4 @@ const oldDocs = (names) => [...['theme', 'theme-accents', 'widgets', 'icons', 'c
   ...names.flatMap((n) => [...new Set([cap(n), n.toLowerCase()])].flatMap((v) => ['appearance', 'weather', 'icons', 'photos', 'insightPrefs', 'linkState', 'bannerTheme'].map((k) => ({ doc: `hub-profiles/${v}/data/${k}` }))))];
 
 const linkDocs = (names) => names.flatMap((n) => [...new Set([cap(n), n.toLowerCase()])].map((v) => ({ doc: `hub-profiles/${v}/data/linkState` })));
-module.exports = { convertToday, linkSchedule, linkSkin, linkDocs, oldDocs };
+module.exports = { convertToday, linkNotes, linkSchedule, linkSkin, linkDocs, oldDocs };

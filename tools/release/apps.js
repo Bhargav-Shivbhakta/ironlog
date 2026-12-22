@@ -186,9 +186,9 @@ const APPS = {
     gaps: ['Notes: a list\'s change history ("who changed what") is not copied (the new app keeps 30 days of its own)',
       'A list or note of a person not in --people, and lists the old app had already purged: reported, not copied',
       'Old note colours keep their nearest of the new colours (yellow stays yellow)'],
-    read: (names) => [{ doc: NT.LISTS }, ...names.flatMap((n) => variants(n).map((v) => ({ doc: `todo-profiles/${v}/data/stickyNotes` })))],
+    read: (names) => [{ doc: NT.LISTS }, ...HUB.linkDocs(names), ...names.flatMap((n) => variants(n).map((v) => ({ doc: `todo-profiles/${v}/data/stickyNotes` })))],
     writes: /^(users\/[^/]+|households\/[^/]+)\/(lists|listItems)\/[^/]+$/,
-    convert: (old, ctx, s, E) => NT.convertNotes(old, ctx, s, E), view: V.notes, order: ['lists', 'listItems'],
+    convert: (old, ctx, s, E) => { NT.convertNotes(old, ctx, s, E); HUB.linkNotes(old, ctx, s); }, view: V.notes, order: ['lists', 'listItems'],
     checks: (old, out, cfg, reported, ctx) => {
       const o = NT.notesOld(old, ctx), n = NT.notesNew(out);
       return [

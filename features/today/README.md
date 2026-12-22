@@ -37,13 +37,13 @@ IDs are from [`docs/features/hub.md`](../../docs/features/hub.md); widget rows a
 | HUB-042 banner for apps in no category | "Not sorted" group | Built |
 | HUB-043 hide an app | Apps > Edit > Hide, with Undo; also leaves the sidebar | Built |
 | HUB-044 own icon per app | Settings > App icons | Built |
-| HUB-045..050 Insights page (missions, inspect, per-app switches, radar, alerts, weekly scores, refresh) | Insights page (Settings > Insights, #insights) and widget: weight against the plan (from the Diet goal), balance radar, switches, leaks, advice, each app, 12-week map, week table, Refresh | Built. Not carried: the on-plan streak, per-app 14-day rings, Gym tonnage and Diet average lines |
+| HUB-045..050 Insights page (missions, inspect, per-app switches, radar, alerts, weekly scores, refresh) | Insights page (Settings > Insights, #insights) and widget: days on plan in a row, weight against the plan (from the Diet goal), balance radar, switches, leaks, advice, each app with its last 14 days as rings, training sessions, weigh-ins and weight lifted, diet days on target and averages, 12-week map, week table, Refresh | Built |
 | HUB-051 New look or Classic | none | Dropped |
 | HUB-052/053 theme mode, theme gallery | Settings > Theme | Built |
 | HUB-054..056 glass colours, opacity, blur, reset | Settings > Theme | Built |
 | HUB-057 profile colours | Settings > Colours | Built |
 | HUB-058 wallpaper upload, presets, reset | Settings > Wallpaper | Built |
-| HUB-059 banner sets: All, Originals, Characters, select all | Banner: All, Skies and Your own tabs, add a picture, select all per set; character banners are private to the owner (decision 2026-12-15) | Built. Old banner choices are not copied |
+| HUB-059 banner sets: All, Originals, Characters, select all | Banner: All, Skies and Your own tabs, add a picture, select all per set; character banners are private to the owner (decision 2026-12-15) | Built. How often it changes is copied; old scenes with a clear time of day become that sky (table below) |
 | HUB-060 rotation and Shuffle now | Banner sheet | Built |
 | HUB-061 motion | follows the device's reduce-motion setting | Built |
 | HUB-062..066 automatic links, rules, needs you, reminders, activity | Settings > Automations | Built |
@@ -56,6 +56,23 @@ IDs are from [`docs/features/hub.md`](../../docs/features/hub.md); widget rows a
 | HUB-079..081 water | Water app and widget | Built (Water's own table) |
 | HUB-095 badges for To-Do and Chores | counts on the Apps screen tiles | Built; not on the tab bar |
 | HUB-098..103 storage, caches, helpers, plan helper | data layer and engines | Internal |
+
+## Old settings in the data copy (needs the CEO's OK for every "Dropped")
+
+| Old setting | Result | Why |
+|---|---|---|
+| Banner scenes with a time of day (clouds, golden hour, stars, night speedboat, blacked out) | Mapped to the day, evening or night sky | same mood |
+| Other banner scenes | Dropped | new skies replaced them; upload one as your own picture |
+| Character banners | Dropped | private to the owner (decision 2026-12-15); upload as your own picture |
+| Rotation off with one scene | Mapped when the scene has a sky, else Dropped | the new default follows the time of day |
+| Your own Gym block words | Mapped: matching blocks are linked to Training | the new workout rule follows the link |
+| Your own Focus block words | Dropped | the new rule knows focus, deep work, study; no setting |
+| List reminders off / days before | Mapped to each list's reminder (off / day before); a shared list only when both chose the same | the switch is per list now |
+| List reminder hour | Dropped | list reminders are at 09:00 |
+| Meal reminders (switch, minutes) | Dropped | the new app has no meal reminder |
+| Bill, grocery, birthday, nudge and skin-stock times and days | Dropped | fixed now (bills 3 days, trip the evening before, gift a week ahead, nudge 20:00); the old defaults are these, only changed values are lost |
+| Where a finished grocery trip is logged (shared or personal) | Dropped | no setting in the new rule |
+
 
 Widgets the Hub owned (`widgets.md`):
 
