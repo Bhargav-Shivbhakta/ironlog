@@ -1,0 +1,13 @@
+request: cpc-launch-mxybt43c by builder
+FAIL 86s #1 firestore + storage rules (emulator)
+    not ok 75 - grocery (household): view = the one who joined reads and cannot add, tick or delete; edit = can; the starter always can
+    error: |-
+    not ok 77 - chores (household): view = the one who joined reads and cannot add, tick or delete; edit = can; the starter always can
+    error: |-
+FAIL 126s #2 node tools/test/clock-pledge-chores-launch.js focus view
+    FAIL pledge 390: Enter on [data-app-tab="pledges"] keeps focus ()
+    FAIL pledge 390: Enter on [data-app-tab="recap"] keeps focus ()
+    FAIL pledge 390: Enter on [data-app-tab="partner"] keeps focus ()
+    FAIL pledge 390: Enter on [data-app-tab="today"] keeps focus ()
+    FAIL clock 390 edit: reminders only | []
+PASS 123s #3 node tools/release/build.js --no-budget >/dev/null && DIST=dist node tools/test/clock-pledge-chores-launch.js offline

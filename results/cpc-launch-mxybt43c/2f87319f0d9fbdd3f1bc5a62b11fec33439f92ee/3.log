@@ -1,0 +1,27 @@
+$ node tools/release/build.js --no-budget >/dev/null && DIST=dist node tools/test/clock-pledge-chores-launch.js offline
+PASS offline clock: ck.al.new opens
+PASS offline clock: ck.sheet|world opens
+PASS offline clock: ck.sheet|clock:alarms: opens
+PASS offline clock: every file came from the device
+PASS offline pledge: p.sheet|app opens
+PASS offline pledge: p.new opens
+PASS offline pledge: p.sheet|recap opens
+PASS offline pledge: every file came from the device
+PASS offline chores: chores-hub opens
+PASS offline chores: chores-history opens
+PASS offline chores: chores-points opens
+PASS offline chores: chores-backup opens
+PASS offline chores: chores-people opens
+PASS offline chores: chores-season opens
+PASS offline chores: chores-weather opens
+PASS offline chores: chores-helpers opens
+PASS offline chores: chores-services opens
+PASS offline chores: chores-link opens
+PASS offline chores: every file came from the device
+ALL PASS
+(node:4254) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
