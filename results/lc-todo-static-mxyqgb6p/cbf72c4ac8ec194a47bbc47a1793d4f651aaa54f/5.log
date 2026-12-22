@@ -1,0 +1,44 @@
+$ node tools/test/launch/a17-tokens.js todo --verbose
+info todo: 446 kit tokens; 65 files scanned
+info todo: live old-Hub files, not counted (untouchable): apps/todo-v2.css apps/todo-v2.js
+info todo: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): td-side fill row z-menu
+  31	features/todo/todo.css
+  4	features/todo/todo-laptop.css
+  features/todo/todo-laptop.css:46 shadow: box-shadow: 0 0 0 2px var(--color-accent)
+  features/todo/todo-laptop.css:60 shadow: box-shadow: inset 0 0 0 1.5px var(--color-ink-2)
+  features/todo/todo-laptop.css:64 shadow: box-shadow: inset 0 0 0 1.5px var(--color-ink-2)
+  features/todo/todo-laptop.css:127 shadow: box-shadow: 0 0 0 1px var(--row)
+  features/todo/todo.css:18 font size: font-size: calc(.8125rem * var(--text-scale))
+  features/todo/todo.css:32 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/todo/todo.css:46 font: font: 600 calc(.8125rem * var(--text-scale))/1 var(--font-sans)
+  features/todo/todo.css:48 font size: font-size: calc(.8125rem * var(--text-scale))
+  features/todo/todo.css:50 font: font: 600 calc(.9375rem * var(--text-scale))/1.2 var(--font-sans)
+  features/todo/todo.css:55 font size: font-size: calc(.875rem * var(--text-scale))
+  features/todo/todo.css:58 font size: font-size: calc(.9375rem * var(--text-scale))
+  features/todo/todo.css:63 font: font: 600 calc(.8125rem * var(--text-scale))/1.3846 var(--font-sans)
+  features/todo/todo.css:69 font: font: 700 calc(1.0625rem * var(--text-scale))/1.25 var(--font-display)
+  features/todo/todo.css:70 font size: font-size: calc(.8125rem * var(--text-scale))
+  features/todo/todo.css:74 font: font: 600 calc(.8125rem * var(--text-scale))/1.3846 var(--font-sans)
+  features/todo/todo.css:75 font: font: 700 calc(1.25rem * var(--text-scale))/1.25 var(--font-display)
+  features/todo/todo.css:76 font: font: 400 calc(1.375rem * var(--text-scale))/1.2 var(--font-serif)
+  features/todo/todo.css:86 shadow: box-shadow: -14px 0 0 -13px var(--color-line)
+  features/todo/todo.css:88 shadow: box-shadow: 0 -1px 0 var(--color-line)
+  features/todo/todo.css:102 font: font: 600 calc(.9375rem * var(--text-scale))/1.3333 var(--font-sans)
+  features/todo/todo.css:108 font size: font-size: calc(1rem * var(--text-scale))
+  features/todo/todo.css:110 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/todo/todo.css:111 font size: font-size: calc(.8125rem * var(--text-scale))
+  features/todo/todo.css:114 font: font: 600 calc(1.25rem * var(--text-scale))/1.3 var(--font-display)!im
+  features/todo/todo.css:119 font size: font-size: calc(.8125rem * var(--text-scale))
+  features/todo/todo.css:124 font: font: 600 calc(.8125rem * var(--text-scale))/1.3846 var(--font-sans)
+  features/todo/todo.css:125 font: font: 500 calc(1rem * var(--text-scale))/1 var(--font-sans)
+  features/todo/todo.css:132 font size: font-size: calc(1.125rem * var(--text-scale))
+  features/todo/todo.css:137 font size: font-size: calc(.8125rem * var(--text-scale))
+  features/todo/todo.css:138 font size: font-size: calc(.9375rem * var(--text-scale))
+  features/todo/todo.css:155 colour: border-color: color-mix(in srgb,var(--color-graphic) 70%,var(--tick-st
+  features/todo/todo.css:170 font size: font-size: calc(.9375rem * var(--text-scale))
+  features/todo/todo.css:198 font size: font-size: calc(.8125rem * var(--text-scale))
+  features/todo/todo.css:210 shadow: box-shadow: inset 0 3px 0 var(--color-accent-ink)
+  features/todo/todo.css:211 shadow: box-shadow: inset 0 -3px 0 var(--color-accent-ink)
+FAIL todo: hand-written design values 35 {"shadow":10,"font size":13,"font":11,"colour":1}
+
+
