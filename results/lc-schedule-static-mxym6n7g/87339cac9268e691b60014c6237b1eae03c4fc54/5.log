@@ -1,0 +1,58 @@
+$ node tools/test/launch/a17-tokens.js schedule --verbose
+info schedule: 435 kit tokens; 52 files scanned
+  50	features/schedule/schedule.css
+  1	features/schedule/laptop.js
+  features/schedule/laptop.js:66 colour: background: color-mix(in srgb,var(--c) 18%,var(--color-surface))
+  features/schedule/schedule.css:5 radius: border-radius: 22px
+  features/schedule/schedule.css:5 shadow: box-shadow: 0 0 0 1px var(--color-line),0 18px 44px -14px rgba(15,20,3
+  features/schedule/schedule.css:5 easing: animation: mn-in .18s cubic-bezier(.2,.9,.3,1)
+  features/schedule/schedule.css:6 radius: border-radius: 14px
+  features/schedule/schedule.css:23 radius: border-radius: 10px
+  features/schedule/schedule.css:37 font size: font-size: 13px
+  features/schedule/schedule.css:39 font: font: 600 calc(.9375rem * var(--text-scale))/1.33 var(--font-sans)
+  features/schedule/schedule.css:39 radius: border-radius: 22px
+  features/schedule/schedule.css:48 font: font: 700 calc(1.25rem * var(--text-scale))/1.25 var(--font-display)
+  features/schedule/schedule.css:49 font: font: 400 calc(1.5rem * var(--text-scale))/1.2 var(--font-serif)
+  features/schedule/schedule.css:55 radius: border-radius: 18px
+  features/schedule/schedule.css:55 shadow: box-shadow: inset 0 0 0 1px var(--color-line)
+  features/schedule/schedule.css:57 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/schedule/schedule.css:66 colour: background: color-mix(in srgb,var(--color-surface) 88%,transparent)
+  features/schedule/schedule.css:91 radius: border-radius: 24px
+  features/schedule/schedule.css:94 font: font: 700 calc(1.0625rem * var(--text-scale))/1.2 var(--font-display)
+  features/schedule/schedule.css:98 radius: border-radius: 16px
+  features/schedule/schedule.css:103 shadow: box-shadow: inset 0 0 0 1px var(--color-line)
+  features/schedule/schedule.css:105 shadow: box-shadow: inset 0 0 0 1px var(--color-line)
+  features/schedule/schedule.css:108 font size: font-size: calc(.875rem * var(--text-scale))
+  features/schedule/schedule.css:111 shadow: box-shadow: inset 0 0 0 1.5px var(--c)
+  features/schedule/schedule.css:115 radius: border-radius: 14px
+  features/schedule/schedule.css:117 radius: border-radius: 12px
+  features/schedule/schedule.css:121 radius: border-radius: 10px
+  features/schedule/schedule.css:121 shadow: box-shadow: inset 3px 0 0 var(--c),inset 0 0 0 1px var(--color-line)
+  features/schedule/schedule.css:124 radius: border-radius: 12px
+  features/schedule/schedule.css:126 font size: font-size: calc(.9375rem * var(--text-scale))
+  features/schedule/schedule.css:134 radius: border-radius: 16px
+  features/schedule/schedule.css:137 font: font: 700 calc(1.0625rem * var(--text-scale))/1.25 var(--font-display)
+  features/schedule/schedule.css:138 font: font: 400 calc(1.25rem * var(--text-scale))/1.2 var(--font-serif)
+  features/schedule/schedule.css:149 radius: border-radius: 12px
+  features/schedule/schedule.css:153 radius: border-radius: 10px
+  features/schedule/schedule.css:155 radius: border-radius: 10px
+  features/schedule/schedule.css:156 radius: border-radius: 4px
+  features/schedule/schedule.css:158 shadow: box-shadow: inset 0 0 0 1.5px var(--color-line-strong)
+  features/schedule/schedule.css:167 colour: background: color-mix(in srgb,var(--color-danger) 14%,var(--color-surf
+  features/schedule/schedule.css:172 shadow: box-shadow: inset 0 0 0 1px var(--color-line)
+  features/schedule/schedule.css:176 radius: border-radius: 16px
+  features/schedule/schedule.css:188 radius: border-radius: 16px
+  features/schedule/schedule.css:197 radius: border-radius: 12px
+  features/schedule/schedule.css:197 colour: background: color-mix(in srgb,var(--c) 16%,var(--color-surface))
+  features/schedule/schedule.css:197 shadow: box-shadow: inset 3px 0 0 var(--c),inset 0 0 0 1px var(--color-line)
+  features/schedule/schedule.css:199 shadow: box-shadow: inset 0 0 0 1px var(--color-line)
+  features/schedule/schedule.css:201 shadow: box-shadow: inset 3px 0 0 var(--c),0 0 0 2px var(--color-accent)
+  features/schedule/schedule.css:202 shadow: box-shadow: 0 8px 24px -8px rgba(15,20,30,.45),0 0 0 2px var(--color-a
+  features/schedule/schedule.css:207 radius: border-radius: 2px
+  features/schedule/schedule.css:212 radius: border-radius: 6px 6px 2px 2px
+  features/schedule/schedule.css:217 radius: border-radius: 18px
+  features/schedule/schedule.css:217 shadow: box-shadow: inset 0 0 0 1px var(--color-line)
+  features/schedule/schedule.css:252 shadow: box-shadow: 0 0 0 1.5px var(--color-ink-2)
+FAIL schedule: hand-written design values 51 {"colour":4,"radius":22,"shadow":15,"easing":1,"font size":3,"font":6}
+
+
