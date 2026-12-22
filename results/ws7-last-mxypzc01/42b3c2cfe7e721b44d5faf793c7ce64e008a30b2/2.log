@@ -1,0 +1,6 @@
+$ node tools/test/ui-check.js 'features/water/dev.html?app=plan' --looks precision --widths 1440 --larger
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+RESULT: PASS (0 warnings)
+
+
