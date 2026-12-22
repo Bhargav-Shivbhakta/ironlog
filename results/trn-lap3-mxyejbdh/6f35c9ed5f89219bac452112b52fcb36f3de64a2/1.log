@@ -1,0 +1,42 @@
+$ node tools/test/training-laptop-check.js --widths 1440 --themes light --only today,detail,progress
+light 1440 | FAIL
+  today: targets: 69x28 Today
+  today: targets: 88x28 Progress
+  today: targets: 76x28 History
+  today: targets: 104x28 Programme
+  today: targets: 32x32 More
+  today: targets: 151x32 Bench press
+  today more menu: overlap: "Swap today’s workout" over "Sleep, energy and sore"
+  today more menu: overlap: "Preview the whole work" over "Check in"
+  today more menu: targets: 69x28 Today
+  today more menu: targets: 88x28 Progress
+  today more menu: targets: 76x28 History
+  today more menu: targets: 104x28 Programme
+  today more menu: targets: 32x32 More
+  today more menu: targets: 268x30 Quick workout [t.sheet|quick]
+  today more menu: targets: 268x30 Log by voice [t.sheet|voice]
+  today more menu: targets: 268x30 Swap today’s workout [t.sheet|swap]
+  today more menu: scrolled sideways: shell:372/372
+  detail: targets: 69x28 Today
+  detail: targets: 88x28 Progress
+  detail: targets: 76x28 History
+  detail: targets: 104x28 Programme
+  progress training: targets: 69x28 Today
+  progress training: targets: 88x28 Progress
+  progress training: targets: 76x28 History
+  progress training: targets: 104x28 Programme
+  progress body: targets: 69x28 Today
+  progress body: targets: 88x28 Progress
+  progress body: targets: 76x28 History
+  progress body: targets: 104x28 Programme
+  progress food: targets: 69x28 Today
+  progress food: targets: 88x28 Progress
+  progress food: targets: 76x28 History
+  progress food: targets: 104x28 Programme
+  progress 1 year: targets: 69x28 Today
+  progress 1 year: targets: 88x28 Progress
+  progress 1 year: targets: 76x28 History
+  progress 1 year: targets: 104x28 Programme
+RESULT: FAIL (37) over 7 states
+
+
