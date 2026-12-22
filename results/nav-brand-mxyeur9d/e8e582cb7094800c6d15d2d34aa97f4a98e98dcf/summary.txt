@@ -1,0 +1,5 @@
+request: nav-brand-mxyeur9d by builder
+FAIL 127s #1 node tools/test/nav-check.js
+    FAIL the sidebar mark is the Wrenna icon (light cut)
+PASS 2s #2 node tools/test/signin.js
+PASS 5s #3 node tools/release/build.js --out /tmp/rel --no-budget >/dev/null && echo built
