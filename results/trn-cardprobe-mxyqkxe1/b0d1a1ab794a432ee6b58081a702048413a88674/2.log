@@ -1,0 +1,5 @@
+$ cp tools/test/trn-before.tmp.css features/training/training-lap.css && CI_SHOTS=$CI_SHOTS/old node tools/test/training-laptop-check.js --widths 1440 --themes light --only today
+light 1440 | PASS
+RESULT: PASS over 2 states
+
+
