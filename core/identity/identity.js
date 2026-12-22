@@ -18,6 +18,7 @@ export function ageOn(birthDate, nowMs) {
 export function createIdentity({ auth, functions, store, bus, allowSignUp = false, pending = null, now = () => Date.now() }) {
   let user = null, profile = null, household = null, members = [], hid = null;
   let offProfile = null, offMembers = null, lastPartner;
+  const PROFILE_WAIT = 4000;
   let readyResolve; const ready = new Promise((r) => { readyResolve = r; });
 
   // the profile is the current truth; the token's claim is only a hint until the profile has loaded (it can be stale)
@@ -53,8 +54,13 @@ export function createIdentity({ auth, functions, store, bus, allowSignUp = fals
     offProfile?.(); offMembers?.(); offProfile = offMembers = null;
     user = u; profile = null; household = null; members = []; hid = null; lastPartner = undefined;
     bus.emit('session.changed', { uid: u ? u.uid : null });
-    if (u) offProfile = store.system.watchDoc(`users/${u.uid}`, (doc) => onProfile(doc));
-    else announceHousehold();
+    if (u) {
+      // Wait for the first profile answer before `ready` (review notes-launch 2026-12-22: a reload showed sign-in because `me()` was still
+      // null). A device with no connection and no cached profile still gets past this after PROFILE_WAIT ms.
+      let first; const firstProfile = new Promise((r) => { first = r; });
+      offProfile = store.system.watchDoc(`users/${u.uid}`, (doc) => { onProfile(doc); first(); });
+      await Promise.race([firstProfile, new Promise((r) => setTimeout(r, PROFILE_WAIT))]);
+    } else announceHousehold();
   }
   auth.onChange((u) => { onUser(u).then(readyResolve, readyResolve); });
 

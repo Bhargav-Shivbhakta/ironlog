@@ -29,7 +29,7 @@ async function focus(browser, base) {
   for (const w of [390, 1440]) for (const [app, url, targets] of (w > 700 ? lap : cases)) {
     const { ctx, p, errs } = await open(browser, base, url, w);
     for (const sel of targets) {
-      const el = p.locator(sel).filter({ visible: true }).first();
+      const el = p.locator(sel).locator('visible=true').first();
       if (!(await el.count())) { if (/remind/.test(sel)) continue; check(false, `${app} ${w}: ${sel} is there`); continue; }
       await el.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(1500);
       const a = await active(p); check(!!a, `${app} ${w}: Enter on ${sel} keeps focus (${a})`, a ? undefined : await p.evaluate(() => ({ body: document.activeElement === document.body, shell: !!document.querySelector('.pc-shell'), tabs: document.querySelectorAll('[data-app-tab]').length, hash: location.hash })));
@@ -50,7 +50,7 @@ async function view(browser, base) {
     for (let n = 0; n < 40; n++) {
       const next = (await offered()).find((a) => !tried.has(a) && !re.test(a) && /^(ck\.(tab|sheet)|p\.(sheet|sel)|c\.(open|menu|all\.open|lists\.open|fair\.open))/.test(a) && a !== 'sheet.close' && !/sheet\.close/.test(a));
       if (!next) break; tried.add(next);
-      await p.locator(`[data-act="${next}"]`).filter({ visible: true }).last().click({ timeout: 3000 }).catch(() => {}); await p.waitForTimeout(700);
+      await p.locator(`[data-act="${next}"]`).locator('visible=true').last().click({ timeout: 3000 }).catch(() => {}); await p.waitForTimeout(700);
       for (const a of await offered()) seen.add(a);
     }
     const changes = [...seen].filter((a) => re.test(a));
@@ -77,7 +77,7 @@ async function offline(browser) {
     for (const s of list) {
       await p.goto(base + url).catch(() => {}); await p.waitForSelector('.widget[data-state="ready"], .pc-shell', { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(1500);
       if (app === 'chores') { await p.evaluate((r) => { location.hash = r; }, s); await p.waitForTimeout(2500); check(await p.evaluate(() => (document.querySelector('.c-page-body') || {}).innerText?.length > 20), `offline ${app}: ${s} opens`); continue; }
-      const el = p.locator(`[data-act^="${s}"]`).filter({ visible: true }).first();
+      const el = p.locator(`[data-act^="${s}"]`).locator('visible=true').first();
       await el.click({ timeout: 8000 }).catch(() => {}); await p.waitForTimeout(2000);
       check(await p.locator('.sheet').count() > 0, `offline ${app}: ${s} opens`);
     }

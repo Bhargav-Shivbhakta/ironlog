@@ -72,10 +72,15 @@ The **old-Hub check** used after each step, on your phone: open the Hub, tick a 
    ```
    `SAME` = go on. `DIFFERENT` = do not deploy: the live text is the real rollback; save it as `tools/release/rollback/firestore.rules`
    and tell the CTO.
-2. **Rules only**, then the old-Hub check:
+2. **Rules only**, then the old-Hub check. **First** write the old-Hub write allowlist (launch review SC-2, 2026-12-22): the rules let only the
+   accounts in `config/legacyHub.owners` write the ten old folders, so without the document the old Hub cannot save. Dry run, then apply
+   (prints counts only, never a uid):
    ```
+   cd functions && node scripts/legacy-owners.js && node scripts/legacy-owners.js --apply && cd ..
    firebase deploy --only firestore:rules --project iron-log-bfc55
    ```
+   Expect "1 account(s) hold old-Hub data" (the shared old login). If the old Hub cannot save after the deploy: Firebase console →
+   Firestore → `config/legacyHub` → `owners` must hold that login's uid with the value `true`.
 3. **Indexes**, then the old-Hub check (including Recently deleted). If the CLI asks to **delete** indexes that are not in
    `firestore.indexes.json`: answer **No**. Never add `--force`.
    ```

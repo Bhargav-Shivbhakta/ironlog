@@ -183,3 +183,32 @@ Who: **CEO** (a decision, an account, a payment, a signature) · **Lawyer** · *
 - Accessibility statement (LG-20; needed within weeks under the EAA once EU users are served).
 - Provider approvals one by one: Plaid, Kroger, calendars, health aggregators (SC-8).
 - `security.txt` and a disclosure page (SU-5).
+
+---
+
+## 10. Launch platform build (2026-12-22): what changed
+
+Built on fakes, stubs and the rules emulator (GitHub). **Not run against the real Firebase project, Paddle or Resend.**
+
+| # | New status | What was built | Evidence |
+|---|---|---|---|
+| AC-1 | Built, untested live | Verification email at sign-up (`core/identity/firebase-adapters.js` `signUp`) and on request; "Check your inbox to finish setting up" banner with Send again / I've confirmed (new token) / hide (`doors/account.js`, mounted by `doors/door.js`); a call refused with `auth.emailUnverified` brings it back with the reason. Calls that must never wait on email no longer need it: export, deletion, cancel deletion, billing id, cancel portal, restore, leave/remove household, stop helper and skin links, report, block | `doors/account.test.js`, `functions/test/launch-account.test.js`, `tools/test/launch-platform.js` (GitHub PASS) |
+| LG-13, LG-14 | Built, untested live | Export and deletion work unverified with a sign-in from the last 10 minutes (`lib/entitled.js` `recentIfUnverified`); an unverified export is not mailed, the link waits in the app | `launch-account.test.js` |
+| LG-14 (Paddle) | Built, untested live | `runDeletion` cancels every Paddle plan that would bill again (`billing/paddle.js` `cancelForDeletion`, POST `/subscriptions/{id}/cancel`, `effective_from: immediately`) before anything is erased; if Paddle fails nothing is erased and the queue retries. `requestDeletion` now answers `webSubscription` / `storeSubscription` | Paddle stub tests in `launch-account.test.js` |
+| LG-5 (part), LG-6 | Built, untested live | Sign-up asks for the date of birth and three unticked boxes (terms + privacy, W1, C1) with links; under 18 (so under 13) no account is made, this tab stops offering sign-up; `completeSignup` re-checks and writes `users/{uid}.ageBand` (the field `ai/door.js` reads) and birth year only, consents with version in `account/consent` | `core/identity/identity.test.js`, `launch-account.test.js`, `tools/test/launch-platform.js` |
+| AC-7 | Built, untested live | `revokeSessions` callable (Admin `revokeRefreshTokens`), wired as `revokeEverywhere` in `doors/backends.js`; `identity.signOutEverywhere()`; Account rows in `doors/account.js` `accountBlock`/`accountAct`. **Not yet in the Account sheet** (`features/today/settings-account.js`, Today builder). ID tokens already issued keep working with Firestore for up to an hour | `doors/backends.test.js`, `launch-account.test.js` |
+| BL-9 | Partly done | Kroger cart needs Home; Calendar free fixed in ENTITLEMENTS; every callable audited (ENTITLEMENTS §5.3). Open findings: `groceryRecipe`, Strava calls, lookups, `notifyMember` | ENTITLEMENTS §5.3 |
+| SC-2 (1) | Built, emulator-tested | Old-Hub folders: writes only for uids in `config/legacyHub.owners` (server-held, `functions/scripts/legacy-owners.js`), depth 2 or 4, ≤1000 fields, `json` ≤900,000 chars. RELEASE.md A3 step 2 now writes the list first | `test/rules/legacy-owners.test.js` + `legacy.test.js`: 229/229 on the emulator |
+| LG-1/2/4/17/18/20 (drafts) | Draft | `app/legal/` terms, privacy, health disclaimer, refunds and auto-renewal, cookies, accessibility, each marked "DRAFT — for lawyer review", linked from sign-in | `tools/test/launch-platform.js` (390, 1440, Larger text) |
+| LG-11 | Draft | `docs/THIRD-PARTY.md` §0 processor list | — |
+| AC-6 | Missing (by plan) | Bank linking stays off: `bankStatus` answers `enabled:false, offReason:'twoStepNotReady'` with a plain message until `config/flags.bankLinking` | `functions/test/bank-status.test.js` |
+
+### What two-step sign-in (TOTP) needs before bank linking can open
+
+1. **Identity Platform**: upgrade the Firebase project's Authentication to Identity Platform (CEO; per-user pricing above the free tier) and turn on TOTP multi-factor in the console.
+2. **Verified email first**: Firebase allows a second factor only on a verified account (AC-1 is now built).
+3. **Enrolment screen** in Settings → Account: `multiFactor(user).getSession()`, `TotpMultiFactorGenerator.generateSecret`, show the QR code and the key, confirm with a 6-digit code, `enroll`; list and remove factors. Needs a fresh sign-in (`auth/requires-recent-login`).
+4. **Sign-in step**: catch `auth/multi-factor-auth-required`, `getMultiFactorResolver`, ask for the code, `resolveSignIn` (in `doors/signin.js`).
+5. **Recovery**: what happens when the phone is lost (recovery codes are not offered by Firebase TOTP; a support process or a second factor), written into the help pages.
+6. **Server**: already checks `firebase.sign_in_second_factor` for bank calls (`lib/entitled.js` `mfa`); then set `config/flags.bankLinking = true`.
+7. Tests on the Auth emulator (it supports TOTP), then Plaid's production review (SC-8).

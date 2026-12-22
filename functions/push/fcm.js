@@ -28,7 +28,7 @@ const extras = (m) => ({ ...(m.actions && m.actions.length ? { actions: m.action
 function buildMessage({ token, title, body, route, door, rid, link, actions, snoozeMin, sourceKind, sourceId }) {
   return { message: { token, notification: { title, body }, data: { route: String(route || ''), door: String(door || 'today'), rid: String(rid || ''), ...extras({ actions, snoozeMin, sourceKind, sourceId }) },
     android: { priority: 'HIGH', notification: { channel_id: 'reminders' } }, apns: { headers: { 'apns-priority': '10' }, payload: { aps: { sound: 'default' } } },
-    webpush: { headers: { Urgency: 'high', TTL: '3600' }, fcm_options: link ? { link } : undefined } } };
+    webpush: { headers: { Urgency: 'high', TTL: '3600' }, fcm_options: /^https:\/\//.test(link || '') ? { link } : undefined } } };
 }
 async function send(ctx, m) {
   const project = ctx.secret('FCM_PROJECT_ID'); if (!project) return { ok: false, retry: false, drop: false, code: 'push.off' };

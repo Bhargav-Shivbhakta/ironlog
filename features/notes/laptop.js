@@ -89,7 +89,7 @@ export function createLaptop(ctx, live) {
   const drawing = (L) => (L.rec && L.rec.drawing ? `<button type="button" class="nt-drawbtn" data-act="nt.draw|${L.id}" aria-label="Change the drawing">${drawingSvg(L.rec.drawing, 'Drawing on ' + L.n)}</button>` : '');
   function paneHtml(v, L, S) {
     if (L.theirs || L.sealed) { const c = noteSheet(v, S); return { b: `<div class="ned-in">${c.b}</div>`, rows: c.rows }; }
-    const ro = !L.canWrite, isC = L.kind === 'check', meta = `<p class="nmeta">${isC ? 'Checklist' : 'Note'}, ${esc(shareText(v, L).replace(/^./, (x) => x.toLowerCase()))}${L.ago ? ', ' + esc(L.ago.replace(/^E/, 'e')) : ''}${L.archived ? ', archived' : ''}${ro ? ', view only' : ''}</p>`;
+    const ro = !L.canWrite, isC = L.kind === 'check', meta = `<p class="nmeta">${isC ? 'Checklist' : 'Note, ' + esc(shareText(v, L).replace(/^./, (x) => x.toLowerCase()))}${L.ago ? ', ' + esc(L.ago.replace(/^E/, 'e')) : ''}${L.archived ? ', archived' : ''}${ro ? ', view only' : ''}</p>`;
     const title = `<input class="ntitle" data-in="nt.title|${L.id}" data-key="title" value="${esc(L.n)}" placeholder="Untitled" aria-label="Name of this ${isC ? 'list' : 'note'}" autocomplete="off" enterkeyhint="done" maxlength="120"${ro ? ' disabled' : ''}>`;
     const tools = `<span class="nl-tb">${ib('lappin|' + L.id, 'pin', L.pin ? 'Unpin' : 'Pin', ` aria-pressed="${L.pin}"`)}${isC ? ib('task|' + L.id, 'circle-check-big', 'Make a task') : ''}${ib('menu|listact|' + L.id, 'ellipsis', isC ? 'List actions' : 'Note actions', ' aria-haspopup="menu"')}</span>`;
     if (isC) {

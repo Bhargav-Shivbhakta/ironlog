@@ -55,7 +55,7 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   // and the engines Today's widgets and Quick add load on demand, so a first visit is enough to work offline
   ...['budget/engine', 'calendar/index', 'chores/index', 'clock/engine', 'diet/index', 'grocery/index', 'notes/index', 'pledge/index', 'schedule/index', 'skin/engine', 'todo/index', 'training/cardio', 'training/index', 'water/index'].map((e) => `engines/${e}.js`)].flatMap((ep) => [...part(ep)]));
   // A11: every screen of Clock, Pledge and Chores (sheets, tool pages, sounds, automations) opens offline on first use: every chunk their code can ask for, however late
-  const OFFLINE = /^(features|engines)\/(clock|pledge|chores|laptop)\//, follow = (f) => { if (laterSet.has(f)) return; const o = outs.find((x) => x.file === f); if (!o) return; laterSet.add(f); for (const i of o.m.imports) if (i.kind === 'import-statement' || i.kind === 'dynamic-import') follow(i.path.replace(/^.*?(?=assets\/)/, '')); };
+  const OFFLINE = /^(features|engines)\/(clock|pledge|chores|laptop|notes)\//, follow = (f) => { if (laterSet.has(f)) return; const o = outs.find((x) => x.file === f); if (!o) return; laterSet.add(f); for (const i of o.m.imports) if (i.kind === 'import-statement' || i.kind === 'dynamic-import') follow(i.path.replace(/^.*?(?=assets\/)/, '')); };
   for (const o of outs) if (o.m.entryPoint && OFFLINE.test(o.m.entryPoint) && !/\/(dev|sample)\.js$/.test(o.m.entryPoint)) follow(o.file);
   const eagerAll = () => [...eager, ...hubSet, ...todaySet];          // another door's page does not preload Today's code (loaded when needed)
   // 2. CSS: the kit, Today's and every feature's (each its own file, minified, hashed)

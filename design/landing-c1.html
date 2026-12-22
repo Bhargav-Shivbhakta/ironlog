@@ -11,11 +11,13 @@
 /* Hallmark · shape: one pinned day, six hours, a ledger and a price list · genre: editorial · theme: custom · job: sign up · idea: "the page is one day in one home, and the scroll is its clock" · vibe: "a household's day, told hour by hour"
  * paper: the hour (dawn oklch(91% 0.02 245), noon oklch(98% 0.006 70), sand oklch(95% 0.012 60), dusk oklch(30% 0.05 40), night oklch(19% 0.01 40)) · accent: Wren rust oklch(55% 0.13 42), from the brand sheet · display: Inter 700 (the brand face) · body: Inter · outlier: Newsreader, the hours only · hero: the 6:29 alarm ringing on a phone, the headline beside it · nav: wordmark, the live hour in the middle, sign in and one quiet action · footer: a night strip, lockup and one line · imagery: the product, built live in CSS devices · signature: the alarm folding into the first line of the day, and the page clock running from 6:29 am to 10:41 pm
  * axes: light/grotesk-heavy/warm · posture: committed (the paper is the hour) · surface: absolute (white cards inside the product screens only) · contrast: pass · fold: pass · copy: written for the page · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V5 · weakest: R, six device scenes is a lot; each scene shows one action only and the copy is one head and one line */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V5 · weakest: R, six device scenes is a lot; each scene shows one action only, the copy is one head and one line, and the hours cross-fade instead of sliding */
 /* Hallmark · waive 1 · Inter 700 display heads, Newsreader on the hours · the Wrenna brand sheet names Inter as its only interface face and the wordmark is Inter */
 /* Hallmark · waive 47b · one phone and one laptop frame, each with the live Wrenna screen built inside · the brief asks for both devices with live screens */
 /* Hallmark · waive 7b · white cards inside the phone and laptop screens only · the approved Wrenna screens use white cards on #F2F2F7, the pages around them are tinted */
 /* Hallmark · dismissed 29 · the inset rust ring on the Wren sheet is the product's listening glow from design/motion.md, on a light screen */
+/* Hallmark · waive 79 · in the static version the 6:30 chapter starts inside the first screen, under the hero · reduced motion stacks the hero and the first hour beside one phone */
+/* Hallmark · dismissed 58 · the price window holds three plan rows with one line each, about 90 words */
 /* Hallmark · waive 65 · sand paper and rust accent appear only on the 5:10 pm hour · Wrenna's own brand colours, and the display is the sans, not a serif */
 :root{
   /* brand (design/brand/wrenna/wrenna-assets.js palette) */
@@ -28,7 +30,7 @@
   --ink-on-dark:oklch(95% 0.012 60); --ink2-on-dark:oklch(82% 0.025 55); --rule-on-dark:oklch(95% 0.012 60 / 0.18);
   --hour-on-light:oklch(48% 0.13 40); --hour-on-dark:var(--c-ember);
   /* Wren (mascot) */
-  --wr-bark:#7A3416; --wr-body:#B4542A; --wr-belly:#F3C7A6; --wr-cheek:#FF8A8A; --wr-eye:#2A120A; --wr-beak:#E0A23A; --wr-shadow:#2A120A; --wr-signal:#B4542A; --wr-bark-d:#F7B892; --wr-body-d:#EC8E5E; --wr-belly-d:#F6CFB2;
+  --wr-bark:#7A3416; --wr-body:#B4542A; --wr-belly:#F3C7A6; --wr-cheek:#FF8A8A; --wr-eye:#2A120A; --wr-beak:#E0A23A; --wr-shadow:#2A120A; --wr-signal:#B4542A; --wr-bark-l:#7A3416; --wr-body-l:#B4542A; --wr-belly-l:#F3C7A6; --wr-bark-d:#F7B892; --wr-body-d:#EC8E5E; --wr-belly-d:#F6CFB2;
   /* product UI, light (design/tokens.css) */
   --ui-bg:#F2F2F7; --ui-card:#FFFFFF; --ui-ink:#1D1D1F; --ui-ink2:#5F5F66; --ui-rule:#E3E3E8; --ui-side:#F3F3F5; --ui-chip:#E8E8ED; --ui-scrim:oklch(20% 0.01 40 / 0.36);
   --uid-bg:#0E0E10; --uid-card:#1C1C1E; --uid-ink:#F5F5F7; --uid-ink2:#A8A8AF; --uid-rule:#2E2E31;
@@ -128,12 +130,14 @@ main,.foot{position:relative; z-index:var(--z-base)}
 .scene--flip .copy{grid-column:8 / span 5; grid-row:1}
 .scene--flip .stage{grid-column:1 / span 7; grid-row:1}
 html.cine .scene{height:calc(var(--len, 260) * 1svh)}
+/* scenes overlap by one screen, so one pinned hour hands over to the next as a crossfade, not a slide */
+html.cine .scene + .scene{margin-top:-100svh}
 html.cine .pin{position:sticky; top:0; height:100svh; padding-block:calc(var(--nav-h) + var(--space-md)) var(--space-lg)}
 html.cine .stage{height:100%}
 html.cine .copy{align-self:stretch}
 html.cine .copy > .blk{grid-area:1 / 1; align-self:center}
 html.cine [data-ink="dawn"]{--ink:var(--ink-on-light); --ink-2:var(--ink2-on-light); --rule:var(--rule-on-light); --hour:var(--hour-on-light); --focus:var(--focus-on-light); color:var(--ink);
-  --wr-bark:#7A3416; --wr-body:#B4542A; --wr-belly:#F3C7A6; --wr-signal:#B4542A}
+  --wr-bark:var(--wr-bark-l); --wr-body:var(--wr-body-l); --wr-belly:var(--wr-belly-l); --wr-signal:var(--wr-body-l)}
 
 .blk{display:grid; gap:var(--space-lg); justify-items:start}
 .hour{display:flex; align-items:flex-end; gap:var(--space-md); color:var(--hour)}
@@ -143,9 +147,9 @@ html.cine [data-ink="dawn"]{--ink:var(--ink-on-light); --ink-2:var(--ink2-on-lig
 .blk h2{font-size:var(--text-section); line-height:1.04; letter-spacing:-0.032em; max-width:14ch}
 .blk p{font-size:var(--text-lg); line-height:1.5; color:var(--ink-2); max-width:36ch}
 .scene:first-child .copy{gap:var(--space-3xl)}
-.hero{min-height:calc(100svh - var(--nav-h) - var(--space-4xl) - var(--space-2xl)); align-content:center}
+.hero{padding-top:var(--space-xl)}
 .scene:first-child .stage{position:sticky; top:calc(var(--nav-h) + var(--space-lg)); align-self:start}
-html.cine .hero{min-height:0}
+html.cine .hero{padding-top:0}
 html.cine .scene:first-child .stage{position:relative; top:auto; align-self:stretch}
 .said-blk{display:none}
 html.cine .said-blk{display:grid}
@@ -367,7 +371,7 @@ html.cine [data-glide] .it{background:transparent}
 .ledger .hd p{grid-column:8 / span 5; font-size:var(--text-lg); color:var(--ink-2); max-width:38ch}
 .ledger table{width:100%; border-collapse:collapse; font-size:var(--text-md)}
 .ledger th{font-weight:400; font-size:var(--text-sm); color:var(--ink-2); text-align:left; padding:0 var(--space-md) var(--space-sm) 0; white-space:nowrap}
-.ledger td{padding:var(--space-sm) var(--space-md) var(--space-sm) 0; border-top:1px solid var(--rule); vertical-align:middle}
+.ledger td{padding:var(--space-lg) var(--space-md) var(--space-lg) 0; border-top:1px solid var(--rule); vertical-align:middle}
 .ledger td:first-child{font-family:var(--font-hour); font-size:1.375rem; color:var(--hour); white-space:nowrap; font-variant-numeric:lining-nums tabular-nums; width:9rem}
 .ledger td.app{white-space:nowrap; font-weight:600; width:13rem}
 .ledger td.app span{display:inline-flex; align-items:center; gap:var(--space-sm)}
@@ -836,7 +840,7 @@ html.cine .alarm.ringing .bell .ic{animation:shake 1.6s ease-in-out infinite}
  <div class="wrap">
   <div class="hd">
    <h2 id="h-led">The same Tuesday, app by app.</h2>
-   <p>Thirteen apps, one household. In each one, Sam can edit, only view, or see nothing: you choose.</p>
+   <p>Thirteen apps. In each one, you choose what Sam can edit, view or not see.</p>
   </div>
   <table>
    <thead><tr><th scope="col">Time</th><th scope="col">App</th><th scope="col">What happened</th><th scope="col" class="acc">Shared with Sam</th></tr></thead>
@@ -968,10 +972,10 @@ html.cine .alarm.ringing .bell .ic{animation:shake 1.6s ease-in-out infinite}
       const words = s.__w || (s.__w = splitWords(s.q1('said')));
       words.forEach((w, i) => { const a = 0.18 + (i / words.length) * 0.31; put(w, undefined, lerp(0.18, 1, seg(p, a, a + 0.05))); });
       const big = s.q1('big'), ch = s.q1('ch');
-      const bigIn = es(p, 0.09, 0.15), bigOut = es(p, 0.56, 0.62), chIn = es(p, 0.6, 0.68);
+      const bigIn = es(p, 0.03, 0.1), bigOut = es(p, 0.56, 0.62), chIn = es(p, 0.6, 0.68);
       put(big, `translate3d(0,${24 * (1 - bigIn) - 24 * bigOut}px,0)`, bigIn * (1 - bigOut));
       big.style.visibility = bigIn * (1 - bigOut) < 0.01 ? 'hidden' : '';
-      const showCh = p < 0.12 ? 1 - es(p, 0.04, 0.1) : chIn;
+      const showCh = chIn;
       s.chO = showCh; put(ch, `translate3d(0,${20 * (1 - showCh)}px,0)`, showCh);
       ch.style.visibility = showCh < 0.01 ? 'hidden' : '';
       const bw = s.__bw || (s.__bw = splitWords(s.q1('bigq')));
@@ -980,21 +984,25 @@ html.cine .alarm.ringing .bell .ic{animation:shake 1.6s ease-in-out infinite}
       s.q('res').forEach((r, i) => { const t = es(p, 0.62 + i * 0.09, 0.72 + i * 0.09); put(r, `translate3d(0,${1.2 * (1 - t)}em,0)`, t); });
     },
     's-grocery'(s, p) {
-      const meals = s.q('meal'); const M = [0.12, 0.27, 0.42, 0.55];
-      meals.forEach((m, i) => { const on = bump(p, M[i] - 0.02, M[i] + 0.15); put($('.lit', m), undefined, on); });
-      let n = 0;
-      const items = $$('.gi', s.el);
-      const per = {}; items.forEach((g) => { const m = +g.dataset.m; per[m] = (per[m] || 0) + 1; g.__j = per[m] - 1; });
+      /* the list fills top to bottom; the dinner each item comes from lights up as it lands */
+      const meals = s.q('meal'), items = $$('.gi', s.el), heads = s.q('ai');
+      const lit = meals.map(() => 0); let n = 0, j = 0;
+      const step = 0.56 / items.length;
       items.forEach((g) => {
-        const m = +g.dataset.m; if (m < 0) { put(g, 'none', 1); n++; return; }
-        const a = M[m] + 0.02 + g.__j * 0.035; const t = es(p, a, a + 0.07);
-        put(g, `translate3d(${-2.4 * (1 - t)}em,0,0)`, t); if (t > 0.5) n++;
+        const m = +g.dataset.m;
+        if (m < 0) { put(g, 'none', 1); n++; return; }
+        const a = 0.12 + j * step; j++;
+        const t = es(p, a, a + 0.06);
+        put(g, `translate3d(${-1.6 * (1 - t)}em,0,0)`, t); if (t > 0.5) n++;
+        lit[m] = Math.max(lit[m], bump(p, a - 0.03, a + 0.08));
       });
-      s.q('ai').forEach((a) => { const m = +a.dataset.m; put(a, undefined, es(p, M[m] - 0.01, M[m] + 0.04)); });
-      const mg = s.q1('merge'); const mt = es(p, M[1] + 0.02, M[1] + 0.07); put(mg, `scale(${lerp(0.6, 1, mt)})`, mt);
+      meals.forEach((m, i) => put($('.lit', m), undefined, lit[i]));
+      const firstOf = (h) => { let e = h.nextElementSibling; while (e && !e.classList.contains('gi')) e = e.nextElementSibling; return e; };
+      heads.forEach((h) => { const g = firstOf(h); put(h, undefined, g ? Math.max(g.__k ? g.__k.op : 0, 0) : 1); });
+      const mg = s.q1('merge'); const on = items[0]; const mt = es(p, 0.12 + 0.56 * 0.6, 0.12 + 0.56 * 0.6 + 0.05); put(mg, `scale(${lerp(0.6, 1, mt)})`, mt);
       txt(s.q1('cnt'), String(n));
       const sk = es(p, 0.7, 0.78); put(s.q1('skipd'), `translate3d(0,${0.8 * (1 - sk)}em,0)`, sk);
-      const go = es(p, 0.8, 0.88); put(s.q1('go'), `translate3d(0,${0.8 * (1 - go)}em,0)`, go);
+      const go = es(p, 0.78, 0.86); put(s.q1('go'), `translate3d(0,${0.8 * (1 - go)}em,0)`, go);
     },
     's-budget'(s, p) {
       const side = $('[data-side]', s.el);
@@ -1079,7 +1087,12 @@ html.cine .alarm.ringing .bell .ic{animation:shake 1.6s ease-in-out infinite}
       const p = clamp((y - x.top) / Math.max(1, x.h - vh));
       if (p === x.p && x.ran) return; x.p = p; x.ran = true;
       run(x, p);
-      const ch = x.q1('ch'); if (ch && x.el.id !== 's-morning') { const o = (x.chO ?? 1) * (1 - es(p, 0.86, 0.97)); put(ch, `translate3d(0,${x.el.id === 's-wren' && p < 0.86 ? 20 * (1 - o) : -24 * (1 - o)}px,0)`, o); }
+      const first = x === pins[0], last = x === pins[pins.length - 1];
+      const stage = x.__st || (x.__st = $('.stage', x.el));
+      const sIn = first ? 1 : es(p, 0.0, 0.08), sOut = last ? 1 : 1 - es(p, 0.9, 1);
+      put(stage, `scale(${lerp(0.94, 1, sIn) * lerp(0.96, 1, sOut)})`, sIn * sOut);
+      if (!first && x.el.id !== 's-wren') { const cin = x.q1('ch'); const ci = es(p, 0.02, 0.1); x.chO = ci; }
+      const ch = x.q1('ch'); if (ch && x.el.id !== 's-morning') { const o = (x.chO ?? 1) * (1 - es(p, 0.86, 0.97)); put(ch, `translate3d(0,${p < 0.5 ? 20 * (1 - o) : -24 * (1 - o)}px,0)`, o); ch.style.visibility = o < 0.01 ? 'hidden' : ''; }
     });
     /* status bars and laptop clocks show the page clock while their scene is on */
     $$('.sbt', cur.el).forEach((e) => txt(e, t));

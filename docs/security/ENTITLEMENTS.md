@@ -24,7 +24,7 @@ so changing it is configuration, not a release.
 |---|---|---|
 | Free | Today, Clock, Calendar (DECISIONS: Clock and Calendar are free), plus the "basic version" of each cross-app link (DECISIONS: a simple list inside Diet, and so on) | Sign-in, sync of free kinds, export, delete. No AI |
 | **Body** | Training, Diet, Water, Skin, Pledge | Their sync, their AI tasks, health import (Shortcut bridge, cloud sign-ins, health aggregator) |
-| **Day** | To-Do (with Up next), Schedule, Clock focus extras | Their sync, their AI tasks, calendar import |
+| **Day** | To-Do (with Up next), Schedule, Clock focus extras | Their sync, their AI tasks |
 | **Home** | Grocery (with Cook), Budget, Chores, Notes and lists | Their sync, their AI tasks, bank link, receipt reading |
 | **Everything** | All of the above | All of the above, plus sharing the plan with the household (section 7) |
 
@@ -156,10 +156,42 @@ requireEntitled(req, bundle):
 | Apple Shortcut health bridge (HTTPS) | Body | Per-person ingest token (SECURITY-PLAN 3.6) |
 | Bank link (token exchange, refresh) | Home | Link paused on lapse (aggregators charge per linked account) |
 | Receipt reading | Home | Size and count caps |
-| Calendar import | Day | — |
+| Calendar import and sharing (`calendarSync`, `calendarShare`) | none (free) | Calendar is free (DECISIONS 2026-12-15 "Clock and Calendar are free with Today"; CEO bundles 2026-12-18). Signed in, verified email, rate limit |
+| Kroger cart (`krogerConnect`, `krogerStores`, `krogerMatch`, `krogerAdd`, `krogerOffers`) | Home | Grocery is Home (launch fix 2026-12-22, `functions/grocery-kroger.js` guard). `krogerStatus` (answers `entitled`) and `krogerDisconnect` stay open to every signed-in account |
 | Push of repeat reminders | The bundle of the reminder's door (`functions/lib/catalog.js` `DOOR_BUNDLE`) | Today, Clock (alarms, including repeat alarm pushes) and Calendar are free (CEO bundles 2026-12-18) |
 | Clock focus extras | Day | Checked in the app and by the server that serves them; basic `focusSessions` sync is free |
-| Export, deletion, sign-out everywhere, support | none | Always free; never blocked by a lapsed plan |
+| Export, deletion, sign-out everywhere, support | none | Always free; never blocked by a lapsed plan, and never by an unverified email (export and deletion then need a sign-in in the last 10 minutes; the export link is not mailed) |
+
+### 5.3 Audit of every callable (launch review 2026-12-22, BL-9)
+
+Read from `functions/index.js` and each module's guard. "Verified" = needs a verified email. Webhooks and public pages check their own signature or token and are not listed.
+
+| Callable(s) | Plan checked on the server | Verified | Finding |
+|---|---|---|---|
+| `aiRun`, `receiptRead` | the task's bundle (`ai/door.js` `allowed`), or the person's own key | yes | OK. With their own key (BYOK) a free account can run AI tasks: by design (DECISIONS 2026-12-16), confirm with the CEO |
+| `voiceTranscribe` | any paid bundle | yes | OK |
+| `byokSave`, `byokTest` / `byokRemove`, `byokToggle` | none | yes / no | OK (own key) |
+| `startTrial` | none (once per account) | yes | OK: the verified email is the anti-farming step |
+| `billingId`, `billingPortal`, `appleRefresh`, `googleRefresh` | none | **no** (changed) | Buying, cancelling and restoring never wait on email |
+| `bankStatus`, `bankSyncNow`, `bankUnlink` / `bankLinkToken`, `bankExchange`, `bankAuthLink`, `bankAuthExchange` | Home / Home + second factor | yes | OK. Linking is OFF at launch: `bankStatus` answers `enabled:false, offReason:'twoStepNotReady'` until `config/flags.bankLinking` is true |
+| `healthWidget` | Body | yes | OK |
+| `healthTokenCreate` / `healthTokenRevoke`, `healthTokenList` | none (Body is checked on every ingest call) | yes / no | Minor: a free account can make a token that then ingests nothing. Add `bundle:'b'` at creation if the CEO wants it |
+| `foodSearch`, `foodBarcode`, `mapsRoute`, `mapsGeocode`, `weatherForecast` | none | no | **Open question:** paid lookups (FatSecret, Mapbox, Open-Meteo commercial) are free to any signed-in account, capped only by rate limits. Weather serves free Today; food search serves Diet (Body). CEO: gate food search on Body? |
+| `dietStatus`, `groceryStatus` | none | no | OK (switch status only) |
+| `groceryRecipe` | **none** | yes | **Finding:** Grocery is Home, but reading a recipe link needs no plan. Add `bundle:'h'` (or decide it is a free cross-app basic) |
+| `krogerConnect`, `krogerStores`, `krogerMatch`, `krogerAdd`, `krogerOffers` | **Home** (fixed 2026-12-22) | yes | Fixed; test `functions/test/grocery-kroger.test.js` |
+| `krogerStatus`, `krogerDisconnect` | none | yes / no | OK (a lapsed plan can always remove its link) |
+| `calendarSync`, `calendarShare` | none | yes | OK: Calendar is free (this page §2 and DECISIONS) |
+| `storagePut`, `storageGet`, `storageDrop`, `choreProofPut`, `choreProofDrop` | Home or Body by area / none for get and drop | yes | OK |
+| `choreHelperCreate` / `choreHelperRevoke` | Home / none | yes / **no** (changed) | OK. Helper links need no account, are read-only, end after at most 90 days, at most 60 chores and 10 live links per household, and can be stopped |
+| `skinShareCreate` / `skinShareRevoke`, `skinShareOpens` | Body / none | yes / no (revoke changed) | OK |
+| `notifyMember` | **Body** | yes | **Check:** a household nudge needs Body; Chores and Grocery (Home) also nudge. Confirm with the builders of those apps |
+| Household (`createHousehold`, `createInvite`, `joinHousehold`, …) and circles (`createCircle`, …) | none (sharing is free) | yes; `leaveHousehold`, `removeMember` **no** (changed) | OK. The Everything household grant is in §7 |
+| `reportItem`, `blockUser`, `unblockUser` | none | **no** (changed) | Safety never waits on email |
+| `requestExport`, `requestDeletion`, `cancelDeletion` | none | **no** (changed; fresh sign-in for unverified) | Fixed (LG-13, LG-14) |
+| `completeSignup`, `setConsent`, `revokeSessions` (new) | none | no | New 2026-12-22 (`functions/account/account.js`) |
+| `stakeStatus`, `stakeArm`, `stakeCancel`, `stravaConnect`, `stravaExchange`, `stravaDays` | **none** | yes | **Finding:** Pledge is Body, but these take no bundle. Stakes are locked off (`pledge/stakes.js`); Strava is not. Add `bundle:'b'` to the Strava calls (Pledge builder) |
+| `adapterSelfTest`, `migrateR9` | admin claim | — | OK |
 
 ## 6. Life of a subscription
 

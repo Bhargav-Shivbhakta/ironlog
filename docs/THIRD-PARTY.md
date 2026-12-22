@@ -11,6 +11,42 @@ the credit it needs, whether we meet that today, and what to add.
 How to read the "Today" column: **Yes** = we comply, **Partly** = something is missing, **No** = a
 required credit or condition is not met, **Check** = could not be verified in this review.
 
+## 0. Processors of the new app (Wrenna), updated 2026-12-22
+
+Sections 1 to 6 below describe the OLD Home Hub (2026-12-13). This section is the processor list of the new app and its server
+(`functions/`), from `functions/runtime/groups.js` SECRETS, each adapter's header, the door CSP (`app/index.html`) and the client code.
+It feeds the privacy policy draft (`app/legal/privacy.html`, LAUNCH-READINESS LG-2, LG-11). **Not legal advice; transfer basis and DPAs
+are for the lawyer and the CEO (LG-12).** "Region" is what our own config or docs say; "[confirm]" means it comes from the provider and is not checked.
+
+| Processor | Used for | Data it receives | Region | On at launch? | Where in code |
+|---|---|---|---|---|---|
+| Google: Firebase Auth, Cloud Firestore, Cloud Functions, Cloud Storage, Cloud Tasks, Secret Manager, FCM | Sign-in, all app data, files, server code, jobs, keys, push | Email, password hash, every record, files, push tokens, IP and request data | US: Firestore `nam5`, functions `us-central1` (DECISIONS 2026-12-18) | Yes | `core/identity/firebase-adapters.js`, `data/store/firestore-backend.js`, `functions/runtime/ctx.js` |
+| Google reCAPTCHA Enterprise (App Check) | Blocks abuse of the callables | Browser signals, may set cookies | Google [confirm] | Not yet (site key empty, OP-11) | `doors/backends.js`, `app/config.js` |
+| Anthropic (Claude API) | AI tasks, receipt and label reading | Only the task input (text, numbers, photos) after AI consent; no email | US [confirm; a US-only processing option exists, docs/architecture/10-ai.md] | Yes, once `ANTHROPIC_API_KEY` is set | `functions/ai/anthropic.js`, `functions/ai/door.js` |
+| OpenAI (speech to text) | Voice input where the device cannot transcribe | The audio clip (not stored) after AI consent | US [confirm] | When `VOICE_API_KEY` is set | `functions/adapters/voice.js` |
+| Paddle (merchant of record) | Web checkout, plans, refunds, cancel portal | What the buyer gives at checkout; a random `billingId`; subscription ids. No health data | UK and others [confirm] | When the account exists (BL-1) | `functions/billing/paddle.js` (incl. `cancelForDeletion`) |
+| Apple App Store, Google Play | Store purchases (phone apps, later) | Purchase records | Their regions | No (no store app in v1) | `functions/billing/apple.js`, `google.js` |
+| Resend | Email (data export link; ops alerts) | Email address, message | US [confirm] | When `RESEND_API_KEY` is set | `functions/adapters/resend.js` |
+| Kroger Public API | Grocery "send to my store" (Home plan) | Product names and amounts, ZIP code, store id, OAuth tokens (sealed) | US | When keys and flag are set | `functions/grocery-kroger.js` |
+| Plaid | Bank link (US, CA) | Bank sign-in via Plaid Link; accounts and transactions back | US, CA | **No** (needs two-step sign-in; `bankStatus` says so) | `functions/adapters/plaid.js` |
+| TrueLayer | Bank link (UK) | As Plaid | UK | **No** (same) | `functions/adapters/truelayer.js` |
+| Mapbox | Travel times, place lookup | Start/end points, place text | US [confirm] | When `MAPBOX_TOKEN` is set | `functions/adapters/mapbox.js` |
+| Open-Meteo | Weather | Location rounded to 2 decimals (about 1 km) | Europe [confirm] | Needs the commercial plan (LG-24) | `functions/adapters/openmeteo.js` |
+| Open Food Facts, Open Beauty Facts, Open Products Facts | Food and beauty barcodes and search | Barcode or search words; from the browser also the IP | France | Yes (no key) | `functions/adapters/openfoodfacts.js`, `openbeautyfacts.js`, `features/diet/food-db.js` |
+| USDA FoodData Central | Food search | Search words, from the browser (IP) | US | Yes | `features/diet/food-db.js` (`api.nal.usda.gov`) |
+| FatSecret | Food database (Premier) | Search words, barcode | [confirm] | When keys are set | `functions/adapters/fatsecret.js` |
+| Junction, Terra | Wearable aggregators | Link ids, health readings they send | US or EU per account [confirm] | When keys are set | `functions/adapters/junction.js`, `terra.js` |
+| Strava | Pledge activity days | OAuth token; activity dates only | US | When keys are set | `functions/adapters/strava.js` |
+| Google Calendar, Microsoft Graph (Outlook), Apple iCloud (CalDAV) | Calendar sync, busy times | Chosen events, OAuth tokens or app password | Provider | When keys are set | `functions/calendar/sync.js` |
+| Nager.Date | Public holidays | Country and year (no personal data) | Europe | Yes | `functions/calendar/sync.js` |
+| Web push services (FCM, Apple, Mozilla) | Notifications | Push endpoint, generic notification text | Browser maker | When VAPID keys are set | `functions/push/` |
+| Stripe | Pledge money stakes | Card details (held by Stripe) | [confirm] | **No** (locked off, `docs/legal/pledge-stakes.md`) | `functions/pledge/stakes.js` |
+| Recipe sites (any) | "Recipe from a link" | Our server fetches the one page the person typed; the site sees our server, not the person | — | Yes | `functions/grocery-recipe.js` |
+| GitHub Pages | Hosting today | IP and request data of every page view | US | Yes (until OP-1) | whole site |
+
+Not processors: the self-hosted fonts (`design/kit/fonts`, OFL), the vendored Firebase SDK (`vendor/firebase`, Apache-2.0), the icon sprite
+(Lucide ISC, Tabler MIT). The new app loads no Google Fonts and no analytics script (`app/csp.test.js`).
+
 ## 1. Libraries loaded in the browser
 
 | Library | Version | Loaded from | Used in | Licence | What the licence needs | Today | To add |

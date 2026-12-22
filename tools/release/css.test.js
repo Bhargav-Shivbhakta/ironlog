@@ -30,3 +30,18 @@ test('flat copies of feature stylesheets are unique by path: a shared file name 
     { 'features/grocery/laptop.css': 'grocery-laptop.css', 'features/calendar/laptop.css': 'calendar-laptop.css', 'features/todo/todo.css': 'todo.css', 'features/grocery/shop/laptop.css': 'grocery-shop-laptop.css' });
   assert.throws(() => flatNames(['features/a/b-c.css', 'features/a-b/c.css', 'features/x/b-c.css', 'features/y/c.css']), /flat name/);
 });
+
+test('splitConditional: dark and other-look rules leave the base; each extra replays its tail in source order; :not() is no condition', () => {
+  const { splitConditional, conditionOf } = createRequire(import.meta.url)('./css.js'), of = (css) => conditionOf(nodes(css)[0]);
+  assert.equal(of('[data-theme=dark] .a,[data-theme=auto] .b{c:d}'), 'dark');
+  assert.equal(of('@media (prefers-color-scheme:dark){[data-theme=auto] .a{c:d}}'), 'dark');
+  assert.equal(of('[data-look=daylight][data-theme=dark] .a{c:d}'), 'daylight');
+  assert.equal(of('[data-look]:not([data-theme=dark]) .a{c:d}'), null);
+  assert.equal(of('[data-look=almanac] .a,.a{c:d}'), null);
+  assert.equal(of(':root,[data-theme=light]{c:d}'), null);
+  const r = splitConditional('.a{x:1}[data-look=almanac] .a{x:2}.b{x:3}[data-look=daylight] .a{x:4}[data-theme=dark] .a{x:5}.c{x:6}');
+  assert.equal(r.base, '.a{x:1}.b{x:3}.c{x:6}');
+  assert.equal(r.extras.almanac, '[data-look=almanac] .a{x:2}.b{x:3}[data-theme=dark] .a{x:5}.c{x:6}');
+  assert.equal(r.extras.daylight, '[data-look=daylight] .a{x:4}[data-theme=dark] .a{x:5}.c{x:6}');
+  assert.equal(r.extras.dark, '[data-theme=dark] .a{x:5}.c{x:6}');
+});

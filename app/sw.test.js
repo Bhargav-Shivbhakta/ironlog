@@ -90,3 +90,38 @@ test('the release switch skips the HTTP cache too (cache: no-cache), so a roll b
   await sw.handle(get('app/config.js'), caches, async (r) => { seen.push(r.cache); return f(r); });
   assert.deepEqual(seen, ['no-cache']);
 });
+
+// ---- alerts with the app closed --------------------------------------------------------------------------------------------------
+function loadWorker(clients) {
+  const on = {}, shown = [];
+  const self = { location: { href: BASE + 'app/sw.js' }, addEventListener: (t, f) => { on[t] = f; }, skipWaiting() {}, clients, registration: { showNotification: async (title, options) => { shown.push({ title, ...options }); } } };
+  vm.runInNewContext(fs.readFileSync(path.join(REPO, 'app/sw.js'), 'utf8'), { self, URL, Response, Request, console });
+  const fire = async (type, event) => { let wait; on[type]({ waitUntil: (p) => { wait = p; }, ...event }); await wait; };
+  return { sw: self.__sw, shown, fire };
+}
+const push = (json) => ({ data: { json: () => json } });
+
+test('push: the notify engine\'s message is shown, from our web push and from FCM; an unreadable one still shows something', async () => {
+  const { shown, fire } = loadWorker({});
+  const { pushChannel } = await import('../engines/notify/channels.js');
+  let rec; await pushChannel(async (p, r) => { rec = r; }, { uid: 'u', tz: 'UTC' }).send({ id: 'n1', fireAt: 1, title: 'Call the school', body: 'Due now', link: '#todo', tag: 'todo:due:t1', actions: ['done'] });
+  await fire('push', push({ title: rec.title, body: rec.body, route: rec.link, link: rec.link, door: rec.door, rid: rec.id, sourceId: 'n1' }));       // functions/push/webpush.js
+  await fire('push', push({ notification: { title: 'Water', body: 'A glass?' }, data: { route: '#water', rid: 'w1', door: 'today' } }));                  // FCM
+  await fire('push', { data: { json: () => { throw new Error('not json'); } } });
+  assert.deepEqual(shown.map((n) => [n.title, n.body, n.tag, n.data.url]), [
+    ['Call the school', 'Due now', 'n1', BASE + 'app/todo/index.html#todo'], ['Water', 'A glass?', 'w1', BASE + 'app/water/index.html#water'], ['Wrenna', '', undefined, BASE + 'app/index.html#today']]);
+  for (const n of shown) assert.ok(fs.existsSync(path.join(REPO, new URL(n.icon).pathname)), n.icon);
+});
+test('a tap opens the deep link: each app\'s own page, Today\'s screens in the Today page, nothing outside the app', () => {
+  const { sw } = loadWorker({}), at = (l) => sw.routeUrl(l).slice(BASE.length);
+  assert.deepEqual(['#calendar', '#schedule', '#todo', '#water', '#clock', 'budget', '#grocery-list', 'inbox', '', 'https://other.example/x', '#../x'].map(at),
+    ['app/index.html#calendar', 'app/schedule/index.html#schedule', 'app/todo/index.html#todo', 'app/water/index.html#water', 'app/clock/index.html#clock', 'app/budget/index.html#budget', 'app/grocery/index.html#grocery-list', 'app/index.html#inbox', 'app/index.html#today', 'app/index.html#today', 'app/index.html#today']);
+});
+test('a tap brings an open window of that page forward, else opens one', async () => {
+  const log = [], win = (u) => ({ url: u, navigate: async (to) => { log.push(['navigate', to]); }, focus: async () => { log.push(['focus', u]); } });
+  let open = [win(BASE + 'app/'), win(BASE + 'app/todo/index.html#todo-board')];
+  const { fire } = loadWorker({ matchAll: async () => open, openWindow: async (u) => { log.push(['open', u]); } });
+  const tap = async (u) => { let closed = false; await fire('notificationclick', { notification: { data: { url: u }, close: () => { closed = true; } } }); assert.ok(closed); };
+  await tap(BASE + 'app/todo/index.html#todo'); await tap(BASE + 'app/index.html#calendar'); await tap(BASE + 'app/clock/index.html#clock');
+  assert.deepEqual(log, [['navigate', BASE + 'app/todo/index.html#todo'], ['focus', BASE + 'app/todo/index.html#todo-board'], ['navigate', BASE + 'app/index.html#calendar'], ['focus', BASE + 'app/'], ['open', BASE + 'app/clock/index.html#clock']]);
+});

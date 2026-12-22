@@ -7,6 +7,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
 const argv = process.argv.slice(2), arg = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv[i + 1]; };
 const REPO = path.resolve(__dirname, '../..'), ROOT = path.resolve(arg('root', REPO)), QUERY = arg('query', 'seed=0'), MIN = +arg('min', 50), RUNS = +arg('runs', 1);
 const DOORS = arg('doors', 'today,training,diet,todo,schedule,grocery,budget,skin,chores,pledge,water,clock').split(','), VPS = arg('vp', 'phone,laptop').split(',');
+const NET = argv.includes('--net'), zlib = require('zlib');     // --net: profile.js's slow 4G (150 ms RTT, 1.6 Mbps on one shared link), so tasks fall as in the measured load
 const STUB = fs.readFileSync(path.join(REPO, 'tools/test/fbstub.js'), 'utf8'), MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const CTX = { phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, laptop: { viewport: { width: 1440, height: 900 } } };
 const STEPS = { ParseHTML: 'html', ParseAuthorStyleSheet: 'css parse', UpdateLayoutTree: 'style', Layout: 'layout', 'v8.compile': 'compile', 'v8.compileModule': 'compile module', 'v8.evaluateModule': 'eval module', Paint: 'paint', PrePaint: 'prepaint', Layerize: 'layerize', MajorGC: 'gc', MinorGC: 'gc', HitTest: 'hit test' };
@@ -16,12 +17,13 @@ const STEPS = { ParseHTML: 'html', ParseAuthorStyleSheet: 'css parse', UpdateLay
     const page = door === 'today' ? 'app/index.html' : `app/${door}/index.html`; if (!fs.existsSync(path.join(ROOT, page))) continue;
     for (let run = 0; run < RUNS; run++) {
       const ctx = await b.newContext(CTX[vp]);
-      await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host !== 'hub.test') return r.fulfill({ status: 200, contentType: 'text/css', body: /app-compat/.test(u.href) ? STUB : '' });
-        const f = path.join(ROOT, decodeURIComponent(u.pathname)); if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, contentType: MIME[path.extname(f)] || 'text/plain', body: fs.readFileSync(f) }); });
+      let free = 0; await ctx.route('**/*', async (r) => { const u = new URL(r.request().url()); if (u.host !== 'hub.test') return r.fulfill({ status: 200, contentType: 'text/css', body: /app-compat/.test(u.href) ? STUB : '' });
+        const f = path.join(ROOT, decodeURIComponent(u.pathname)); if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return r.fulfill({ status: 404, body: '' }); const body = fs.readFileSync(f); if (NET) { const now = Date.now(); free = Math.max(now, free) + zlib.gzipSync(body).length / 200; await new Promise((ok) => setTimeout(ok, 150 + free - now)); }
+        await r.fulfill({ status: 200, contentType: MIME[path.extname(f)] || 'text/plain', body }).catch(() => {}); });
       const go = async (trace) => {
         const p = await ctx.newPage(), cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
         if (trace) { await b.startTracing(p, { categories: ['devtools.timeline', 'v8', 'v8.execute', 'disabled-by-default-devtools.timeline'] }); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start'); }
-        await p.goto('http://hub.test/' + page + '?' + QUERY, { waitUntil: 'load' }); await p.waitForTimeout(3500);
+        await p.goto('http://hub.test/' + page + '?' + QUERY, { waitUntil: 'load' }); await p.waitForTimeout(NET ? 7000 : 3500);
         let out = null; if (trace) { const prof = (await cdp.send('Profiler.stop')).profile; out = { prof, ev: JSON.parse((await b.stopTracing()).toString()).traceEvents }; }
         await p.close(); return out;
       };

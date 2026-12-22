@@ -17,6 +17,10 @@
 /* Hallmark · waive 65 · the brand sheet pins Sand and Wren rust · the palette is the brand's own; the display is the brand's Inter, not a serif */
 /* Hallmark · waive 1 · the brand sheet pins Inter (the wordmark is Inter 620) · a second display face would break the brand */
 /* Hallmark · waive 24b · the product screens copy the approved mockups' measurements (design/nav-mockup-v2.html, laptop-pages-a.html) · the app's own spacing, kept so the screens read as the real product */
+/* Hallmark · dismissed 23 · the $0 is the offer and the one display set in Wren rust (4.81:1 on paper, large text); every other head is ink */
+/* Hallmark · dismissed 30b · every icon is from the kit sprite design/kit/icons.svg (Lucide, with its Tabler food set), the app's own icon library */
+/* Hallmark · dismissed 58 · about 410 words are page copy; the rest is the text inside the real product screens, which are the page's pictures */
+/* Hallmark · dismissed F6 · h1, h2 and h3 all set font-variant-numeric: tabular-nums in the base rule */
 :root {
   --color-paper: #FFFBF7; --color-paper-2: #F6EEE7; --color-paper-3: #EFE3D8;
   --color-ink: #3A1C0E; --color-ink-2: #6B4A39; --color-muted: #9A7C6B; --color-rule: rgba(58, 28, 14, .12);
@@ -380,7 +384,8 @@ html:not(.js) .art, .rm .art { grid-column: 6 / span 7; align-self: start; margi
 .heard { min-height: 3.2em; margin-top: 8px; font-size: clamp(1.25rem, 1vw + 1rem, 1.625rem); text-align: center; color: var(--color-cream); font-weight: 500; letter-spacing: -.015em; max-width: 24ch; }
 .heard .q { color: var(--color-night-ink-2); }
 .hstate { font-size: var(--text-sm); color: var(--color-ember); min-height: 1.5em; margin-top: 8px; }
-.result { margin-top: 20px; width: min(420px, 100%); display: flex; gap: 12px; align-items: flex-start; padding: 16px 20px; border-radius: 18px; background: var(--color-night-2); box-shadow: inset 0 0 0 1px var(--color-night-rule); opacity: 0; }
+.result { margin-top: 20px; width: min(420px, 100%); display: flex; gap: 12px; align-items: flex-start; padding: 16px 20px; border-radius: 18px; background: var(--color-night-2); box-shadow: inset 0 0 0 1px var(--color-night-rule); opacity: 0; visibility: hidden; }
+.result.on { visibility: visible; }
 .result .tile { width: 40px; height: 40px; border-radius: 11px; }
 .result .tile .ic { width: 22px; height: 22px; }
 .result b { display: block; font-size: 1.0625rem; line-height: 1.35; color: var(--color-cream); }
@@ -1005,9 +1010,9 @@ const wrenEl = $('#wren-main'), nestBack = $('.scene .nest-back'), camG = $('.sc
 let onTop = false;
 function wrenLayer(top) { if (top === onTop) return; onTop = top; if (top) camG.appendChild(wrenEl); else camG.insertBefore(wrenEl, nestBack); }
 main.s = 1.15;
-const P0 = .075, P1 = .78, P2 = .86;
+const P0 = .085, P1 = .78, P2 = .86;
 let ps = 0, lastT = null, introStart = null, lastK = -2;
-const board = $('.board'), boardCap = $('.board-cap');
+const board = $('.board'), boardCap = $('.board-cap'), sbRows = $$('.board .sb-r'), widgets = $$('.board .w');
 let fit = 1, fitDirty = true;
 function fitBoard() {
   fitDirty = false;
@@ -1043,7 +1048,7 @@ function frameStory(t, dt) {
   const a = clamp((ps - .012) / .035);
   heroL.style.opacity = 1 - a; heroL.style.transform = `translateY(${-28 * a}px)`;
   heroL.style.visibility = a >= 1 ? 'hidden' : 'visible';
-  const b = clamp((ps - .04) / .03);
+  const b = clamp((ps - .052) / .03);
   const z = io(clamp((ps - P2) / (1 - P2 - .03)));
   nestL.style.opacity = b * (1 - clamp(z * 2.2)); nestL.style.transform = `translateY(${(1 - b) * 24}px)`;
   nestL.style.visibility = b > 0 && z < .5 ? 'visible' : 'hidden';
@@ -1055,8 +1060,8 @@ function frameStory(t, dt) {
     const it = clamp((t - introStart) / 2300);
     if (it < 1 && ps < .01) {
       const e = io(it);
-      const [x, y] = quad([-120, 120], [180, -40], PER, e);
-      main.x = x; main.y = y; main.fly = it < .92 ? 1 : (1 - it) / .08; main.r = 10 * Math.sin(Math.PI * e);
+      const [x, y] = quad([960, 60], [780, -70], PER, e);
+      main.x = x; main.y = y; main.fly = it < .92 ? 1 : (1 - it) / .08; main.r = -10 * Math.sin(Math.PI * e);
     } else {
       main.x = PER[0]; main.y = PER[1];
       const since = t - (introStart + 2300);
@@ -1120,6 +1125,8 @@ function frameStory(t, dt) {
   if (fitDirty) fitBoard();
   boardWrap.style.opacity = eo(bz);
   boardWrap.style.visibility = bz > 0 ? 'visible' : 'hidden';
+  sbRows.forEach((r, i) => { const k = eo(clamp((bz - .25 - i * .035) / .3)); r.style.opacity = k; r.style.transform = `translateX(${((1 - k) * -10).toFixed(2)}px)`; });
+  widgets.forEach((r, i) => { const k = eo(clamp((bz - .3 - i * .06) / .35)); r.style.opacity = k; r.style.transform = `translateY(${((1 - k) * 10).toFixed(2)}px)`; });
   board.style.transform = `translateY(${(1 - eo(bz)) * 26}px) scale(${(fit * (.94 + .06 * eo(bz))).toFixed(4)})`;
 }
 
@@ -1173,7 +1180,7 @@ function startHey() {
   heyAsk = +($('input[name="ask"]:checked') || { value: 0 }).value;
   heyStart = now(); heyFinal = false;
   heyGo.setAttribute('aria-disabled', 'true'); heyGoT.textContent = 'Listening…';
-  result.style.opacity = 0; result.style.transform = 'translateY(10px)';
+  result.style.opacity = 0; result.style.transform = 'translateY(10px)'; result.classList.remove('on');
   hstate.textContent = 'Listening';
   if (RM) finishHey();
 }
@@ -1185,11 +1192,11 @@ function finishHey() {
   $('#rTitle').textContent = a.title; $('#rSub').textContent = a.sub;
   hstate.textContent = 'Done. ' + a.title + '.';
   heyGo.removeAttribute('aria-disabled'); heyGoT.textContent = 'Say it again';
-  result.style.opacity = 1; result.style.transform = 'none';
+  result.style.opacity = 1; result.style.transform = 'none'; result.classList.add('on');
   heyFinal = true;
 }
 heyGo.addEventListener('click', startHey);
-$('#undo').addEventListener('click', () => { hstate.textContent = 'Undone. Nothing was changed.'; result.style.opacity = 0; heyStart = null; heyFinal = false; heyGoT.textContent = 'Say “Hey Wren”'; heard.innerHTML = '<span class="q">Wren listens for “Hey Wren”.</span>'; });
+$('#undo').addEventListener('click', () => { hstate.textContent = 'Undone. Nothing was changed.'; result.style.opacity = 0; result.classList.remove('on'); heyGo.focus(); heyStart = null; heyFinal = false; heyGoT.textContent = 'Say “Hey Wren”'; heard.innerHTML = '<span class="q">Wren listens for “Hey Wren”.</span>'; });
 function frameHey(t) {
   const r = $('#hey').getBoundingClientRect();
   if (r.bottom < -50 || r.top > innerHeight + 50) return;
