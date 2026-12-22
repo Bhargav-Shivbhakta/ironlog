@@ -1,0 +1,16 @@
+$ node tools/test/buttons.js 'features/notes/dev.html?widgets=notes:L'
+buttons.js: 294 control-state measurements (192 labels, 174 icons) over features/notes/dev.html?widgets=notes:L · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/notes/dev.html?widgets=notes:L 390 precision light  rest 0s 0
+features/notes/dev.html?widgets=notes:L 390 almanac light  rest 7s 49
+features/notes/dev.html?widgets=notes:L 390 daylight light  rest 6s 98
+features/notes/dev.html?widgets=notes:L 1440 precision light  rest 6s 147
+features/notes/dev.html?widgets=notes:L 1440 almanac light  rest 6s 205
+features/notes/dev.html?widgets=notes:L 1440 daylight light  rest 6s 263
+
+

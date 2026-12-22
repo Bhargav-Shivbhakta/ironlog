@@ -1,0 +1,40 @@
+$ node features/notes/test/a11y.js
+PASS 390: every control has a name for a screen reader []
+PASS 390: Escape closes the sheet
+PASS 390: Tab reaches a tick in the widget
+PASS 390: Space ticks it
+PASS 390: Tab reaches an item
+PASS 390: Tab reaches the add field in the sheet
+PASS 390: Enter adds the item
+PASS 390: Tab reaches a tick in the sheet
+PASS 390: Enter ticks it
+PASS 390: focus stays on the ticked row
+PASS 390: focus stays in the sheet
+PASS 390: dragging by the grip moves the item 2
+PASS 390: the drag is not also a tap
+PASS 390: with Undo
+PASS 390: Undo puts it back
+PASS 390: a tap on the grip still opens the item tools
+PASS 390: reduced motion stops all movement
+PASS 390: no JS errors []
+PASS 1440: every control has a name for a screen reader []
+PASS 1440: Escape closes the sheet
+PASS 1440: Tab reaches a tick in the widget
+PASS 1440: Space ticks it
+PASS 1440: Tab reaches an item
+PASS 1440: Tab reaches the add field in the sheet
+PASS 1440: Enter adds the item
+PASS 1440: Tab reaches a tick in the sheet
+PASS 1440: Enter ticks it
+PASS 1440: focus stays on the ticked row
+PASS 1440: focus stays in the sheet
+PASS 1440: dragging by the grip moves the item 2
+PASS 1440: the drag is not also a tap
+PASS 1440: with Undo
+PASS 1440: Undo puts it back
+PASS 1440: a tap on the grip still opens the item tools
+PASS 1440: reduced motion stops all movement
+PASS 1440: no JS errors []
+TOTAL 0 FAIL
+
+

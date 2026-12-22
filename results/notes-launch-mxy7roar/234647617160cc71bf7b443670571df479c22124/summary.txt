@@ -1,0 +1,52 @@
+request: notes-launch-mxy7roar by builder
+PASS 43s #1 node features/notes/test/a11y.js
+PASS 36s #2 node features/notes/test/tick.js
+PASS 21s #3 node features/notes/test/slices.js
+PASS 23s #4 node features/notes/test/perf.js
+PASS 173s #5 node features/notes/test/parity.js 390
+PASS 174s #6 node features/notes/test/parity.js 1440
+PASS 40s #7 node features/notes/test/long.js
+PASS 12s #8 node features/notes/test/flows.js
+PASS 25s #9 node features/notes/test/screens.js
+PASS 1s #10 node features/notes/test/dom.golden.mjs
+PASS 2s #11 node tools/mutation/notes-bite.mjs
+PASS 4s #12 node --test engines/notes/test/*.test.js features/notes/*.test.js features/integration/*.test.js features/view-only.test.js app/sw.test.js
+PASS 3s #13 node tools/release/build.js
+PASS 187s #14 node tools/test/doors-open.js
+PASS 37s #15 node tools/test/buttons.js 'features/notes/dev.html?widgets=notes:L'
+FAIL 2s #16 cd test/rules && npm test
+FAIL 77s #17 node tools/check/rules-check.js
+    FAIL  P-9   Personal data scan: 26 findings, 175 allowlisted warnings (44 files/kinds), in 2282 files
+    FAIL  R-1   sw.js precache list has no missing files: 85 entries, 8 missing
+    FAIL  A-2   Line cap (existing a2-line-cap): 50 of 1750 files over 400 lines (81624 lines in them) [baseline 21, WORSE]
+    FAIL  C-1   Duplicate helpers (existing c1-duplicates): 1904 function names defined in 2+ files outside core/ (297 look like shared helpers) [baseline 502, WORSE]
+    FAIL  U-2   Design tokens (existing u2-tokens): 7054 hand-written values in 111 files (hex 3951, rgb/hsl 620, px font sizes 2483) [baseline 6670, WORSE]
+    FAIL  D-2   Firestore access outside data/ (existing d2-firestore): 1649 Firestore path calls in 92 files outside data/ [baseline 721, WORSE]
+    FAIL  K-2   Secret scan (existing k2-secrets): 6 possible secrets in 2289 text files
+    FAIL  K-5   Unsafe patterns (existing k5-unsafe): 390 flagged (eval/new Function 5, unescaped HTML writes 385); 1186 innerHTML-style writes in all [baseline 273, WORSE]
+    FAIL  K-6   Outside scripts pinned (existing k6-pinned): 12 of 20 outside URLs have problems; 70 of 83 pages have no content security policy [baseline 28, WORSE]
+PASS 67s #18 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L' --widths 390,820,1440 --larger
+PASS 67s #19 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L&theme=dark' --widths 390,820,1440 --larger
+PASS 37s #20 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:S' --widths 390,820,1440 --larger
+PASS 38s #21 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:S&theme=dark' --widths 390,820,1440 --larger
+PASS 38s #22 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:M' --widths 390,820,1440 --larger
+PASS 38s #23 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:M&theme=dark' --widths 390,820,1440 --larger
+PASS 68s #24 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:W' --widths 390,820,1440 --larger
+PASS 68s #25 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:W&theme=dark' --widths 390,820,1440 --larger
+PASS 71s #26 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:T' --widths 390,820,1440 --larger
+PASS 71s #27 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:T&theme=dark' --widths 390,820,1440 --larger
+PASS 67s #28 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L&long=1' --widths 390,820,1440 --larger
+PASS 9s #29 V=1 node tools/test/training-taps.js tools/test/jobs/notes-s.json --page 'features/notes/dev.html?widgets=notes:S' --widths 390
+PASS 12s #30 V=1 node tools/test/training-taps.js tools/test/jobs/notes-m.json --page 'features/notes/dev.html?widgets=notes:M' --widths 390
+FAIL 20s #31 V=1 node tools/test/training-taps.js tools/test/jobs/notes-tall.json --page 'features/notes/dev.html?widgets=notes:T' --widths 390
+    FAIL precision 390 | daily  0 taps | Tall: see the other lists (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | Tall: open another list (its name) | locator.click: Timeout 3000ms exceeded.
+FAIL 22s #32 V=1 node tools/test/training-taps.js tools/test/jobs/notes-wide.json --page 'features/notes/dev.html?widgets=notes:W' --widths 390
+    FAIL precision 390 | daily  0 taps | Wide: see the other lists (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | Wide: See all | locator.click: Timeout 3000ms exceeded.
+PASS 79s #33 V=1 node tools/test/training-taps.js tools/test/jobs/notes-l.json --page 'features/notes/dev.html?widgets=notes:L' --widths 390
+PASS 9s #34 V=1 node tools/test/training-taps.js tools/test/jobs/notes-s.json --page 'features/notes/dev.html?widgets=notes:S' --widths 1440
+PASS 12s #35 V=1 node tools/test/training-taps.js tools/test/jobs/notes-m.json --page 'features/notes/dev.html?widgets=notes:M' --widths 1440
+PASS 12s #36 V=1 node tools/test/training-taps.js tools/test/jobs/notes-tall.json --page 'features/notes/dev.html?widgets=notes:T' --widths 1440
+PASS 15s #37 V=1 node tools/test/training-taps.js tools/test/jobs/notes-wide.json --page 'features/notes/dev.html?widgets=notes:W' --widths 1440
+PASS 84s #38 V=1 node tools/test/training-taps.js tools/test/jobs/notes-l.json --page 'features/notes/dev.html?widgets=notes:L' --widths 1440

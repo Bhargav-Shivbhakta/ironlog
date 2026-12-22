@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/notes-tall.json --page 'features/notes/dev.html?widgets=notes:T' --widths 390
+PASS precision 390 | daily  1 tap  | Tall: tick an item
+PASS precision 390 | daily  2 taps | Tall: undo a tick from the toast
+FAIL precision 390 | daily  0 taps | Tall: see the other lists (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | daily  0 taps | Tall: open another list (its name) | locator.click: Timeout 3000ms exceeded.
+notes-tall.json: 4 job runs, 2 passed, 2 failed; 4 jobs (4 daily, max 2 taps; 0 weekly, max 0 taps)
+
+

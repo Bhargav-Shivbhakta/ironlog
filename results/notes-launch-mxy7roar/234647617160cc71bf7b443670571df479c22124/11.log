@@ -1,0 +1,8 @@
+$ node tools/mutation/notes-bite.mjs
+real code: pass 14, fail 0
+CAUGHT   toggle: ticking a parent no longer ticks its sub-items (fail 1)
+CAUGHT   dueInfo: "Due tomorrow" becomes "Due today", overdue off by one (fail 1)
+CAUGHT   parseLines: the first pasted line is dropped (fail 1)
+restored: pass 14, fail 0
+
+

@@ -1,0 +1,1240 @@
+$ node --test engines/notes/test/*.test.js features/notes/*.test.js features/integration/*.test.js features/view-only.test.js app/sw.test.js
+TAP version 13
+# (node:8064) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/app/sw.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the import reader finds static imports and exports, not dynamic ones
+ok 1 - the import reader finds static imports and exports, not dynamic ones
+  ---
+  duration_ms: 16.159246
+  type: 'test'
+  ...
+# Subtest: install precaches the shell: door pages, boot, every statically imported module and the CSS; none of it is missing
+ok 2 - install precaches the shell: door pages, boot, every statically imported module and the CSS; none of it is missing
+  ---
+  duration_ms: 39.44819
+  type: 'test'
+  ...
+# Subtest: a missing shell file fails the install
+ok 3 - a missing shell file fails the install
+  ---
+  duration_ms: 7.145147
+  type: 'test'
+  ...
+# Subtest: offline: the door page opens from the cache, and a precached module is served without the network
+ok 4 - offline: the door page opens from the cache, and a precached module is served without the network
+  ---
+  duration_ms: 27.15093
+  type: 'test'
+  ...
+# Subtest: feature files are cached the first time an app opens, then work offline
+ok 5 - feature files are cached the first time an app opens, then work offline
+  ---
+  duration_ms: 15.287349
+  type: 'test'
+  ...
+# Subtest: other origins, non-GET and failed answers are not cached
+ok 6 - other origins, non-GET and failed answers are not cached
+  ---
+  duration_ms: 0.864225
+  type: 'test'
+  ...
+# Subtest: update: a new version installs beside the old one; activating removes the old caches only
+ok 7 - update: a new version installs beside the old one; activating removes the old caches only
+  ---
+  duration_ms: 55.340692
+  type: 'test'
+  ...
+# Subtest: the worker waits for the page: no skipWaiting at install, and it answers SKIP_WAITING and VERSION
+ok 8 - the worker waits for the page: no skipWaiting at install, and it answers SKIP_WAITING and VERSION
+  ---
+  duration_ms: 0.282367
+  type: 'test'
+  ...
+# Subtest: a built service worker (PRECACHE written by tools/release/build.js) caches exactly that list and nothing is read for imports
+ok 9 - a built service worker (PRECACHE written by tools/release/build.js) caches exactly that list and nothing is read for imports
+  ---
+  duration_ms: 1.713867
+  type: 'test'
+  ...
+# Subtest: CACHE_URLS: what the page loaded before the worker controlled it is cached once; other origins and already cached files are skipped
+ok 10 - CACHE_URLS: what the page loaded before the worker controlled it is cached once; other origins and already cached files are skipped
+  ---
+  duration_ms: 1.281084
+  type: 'test'
+  ...
+# Subtest: the release switch is never stale: app/config.js and the Firebase settings are network first, the kept copy only when offline
+ok 11 - the release switch is never stale: app/config.js and the Firebase settings are network first, the kept copy only when offline
+  ---
+  duration_ms: 28.78747
+  type: 'test'
+  ...
+# Subtest: the release switch skips the HTTP cache too (cache: no-cache), so a roll back is not held for the max-age
+ok 12 - the release switch skips the HTTP cache too (cache: no-cache), so a roll back is not held for the max-age
+  ---
+  duration_ms: 7.272128
+  type: 'test'
+  ...
+# Subtest: photo of a list: a proposal with every line ticked to keep; weird answers are cleaned; the call carries only the image
+ok 13 - photo of a list: a proposal with every line ticked to keep; weird answers are cleaned; the call carries only the image
+  ---
+  duration_ms: 1.645874
+  type: 'test'
+  ...
+# Subtest: every error has a plain message and a fallback: off, offline, capped, bad key, out of credit, too big, bad answer, timeout
+ok 14 - every error has a plain message and a fallback: off, offline, capped, bad key, out of credit, too big, bad answer, timeout
+  ---
+  duration_ms: 22.564976
+  type: 'test'
+  ...
+# Subtest: a locked note is never sent: every AI call refuses it before any request
+ok 15 - a locked note is never sent: every AI call refuses it before any request
+  ---
+  duration_ms: 0.546485
+  type: 'test'
+  ...
+# Subtest: rules answer (the server could not use the model): the on-device version is used and says so
+ok 16 - rules answer (the server could not use the model): the on-device version is used and says so
+  ---
+  duration_ms: 2.836362
+  type: 'test'
+  ...
+# Subtest: sections from the AI are limited to the list sections; others become Other
+ok 17 - sections from the AI are limited to the list sections; others become Other
+  ---
+  duration_ms: 0.422007
+  type: 'test'
+  ...
+# Subtest: attachments: size cap, off until the key exists, plain answers
+ok 18 - attachments: size cap, off until the key exists, plain answers
+  ---
+  duration_ms: 0.472193
+  type: 'test'
+  ...
+# Subtest: circles use the documented callables and refuse a bad role or an empty reason
+ok 19 - circles use the documented callables and refuse a bad role or an empty reason
+  ---
+  duration_ms: 0.595358
+  type: 'test'
+  ...
+# Subtest: voice: the phone first; the server only when the phone fails; clear messages
+ok 20 - voice: the phone first; the server only when the phone fails; clear messages
+  ---
+  duration_ms: 0.492924
+  type: 'test'
+  ...
+# Subtest: spoken lists: commas, "and", filler words, pairs kept together; commands find the list by name
+ok 21 - spoken lists: commas, "and", filler words, pairs kept together; commands find the list by name
+  ---
+  duration_ms: 3.117716
+  type: 'test'
+  ...
+# Subtest: type-ahead from your own history: prefix first, often and recent first, no repeat of what is on the list
+ok 22 - type-ahead from your own history: prefix first, often and recent first, no repeat of what is on the list
+  ---
+  duration_ms: 0.702601
+  type: 'test'
+  ...
+# Subtest: codeOf: server codes become ours
+ok 23 - codeOf: server codes become ours
+  ---
+  duration_ms: 0.431371
+  type: 'test'
+  ...
+# Subtest: every automation has a plain name, what it does, a default mode, and one Undo (or says none is needed)
+ok 24 - every automation has a plain name, what it does, a default mode, and one Undo (or says none is needed)
+  ---
+  duration_ms: 0.609129
+  type: 'test'
+  ...
+# Subtest: mode: the person's choice wins, a wrong value falls back to the default, "show" rules only switch on and off
+ok 25 - mode: the person's choice wins, a wrong value falls back to the default, "show" rules only switch on and off
+  ---
+  duration_ms: 0.118329
+  type: 'test'
+  ...
+# Subtest: stock: only ticked leaf items of a shopping list that are not in stock yet; not for locked, archived or other lists
+ok 26 - stock: only ticked leaf items of a shopping list that are not in stock yet; not for locked, archived or other lists
+  ---
+  duration_ms: 0.580587
+  type: 'test'
+  ...
+# Subtest: trip: a packing list is proposed 3 days before, once, with the Calendar's own starter items; reminder day before
+ok 27 - trip: a packing list is proposed 3 days before, once, with the Calendar's own starter items; reminder day before
+  ---
+  duration_ms: 0.634037
+  type: 'test'
+  ...
+# Subtest: who usually does it: two or more times, a clear winner, only known people
+ok 28 - who usually does it: two or more times, a clear winner, only known people
+  ---
+  duration_ms: 0.569219
+  type: 'test'
+  ...
+# Subtest: Up next: my open assigned items in lists due by tomorrow or undated, soonest first, capped
+ok 29 - Up next: my open assigned items in lists due by tomorrow or undated, soonest first, capped
+  ---
+  duration_ms: 7.476767
+  type: 'test'
+  ...
+# Subtest: lines from a recipe or a chore list: new ones only, no repeats, case-blind
+ok 30 - lines from a recipe or a chore list: new ones only, no repeats, case-blind
+  ---
+  duration_ms: 0.158219
+  type: 'test'
+  ...
+# Subtest: create a vault: a passcode opens it, a wrong one does not, the recovery key opens it, and the key shown is well formed
+ok 31 - create a vault: a passcode opens it, a wrong one does not, the recovery key opens it, and the key shown is well formed
+  ---
+  duration_ms: 18.870349
+  type: 'test'
+  ...
+# Subtest: nothing readable is stored: the blob and the vault hold no word of the note, and the same text seals differently each time
+ok 32 - nothing readable is stored: the blob and the vault hold no word of the note, and the same text seals differently each time
+  ---
+  duration_ms: 2.608948
+  type: 'test'
+  ...
+# Subtest: a blob cannot be moved to another note, edited, or opened with another key
+ok 33 - a blob cannot be moved to another note, edited, or opened with another key
+  ---
+  duration_ms: 4.022122
+  type: 'test'
+  ...
+# Subtest: change the passcode: the old one stops working, the notes still open; a new recovery key replaces the old one
+ok 34 - change the passcode: the old one stops working, the notes still open; a new recovery key replaces the old one
+  ---
+  duration_ms: 6.243065
+  type: 'test'
+  ...
+# Subtest: a passkey (PRF) can open it, and nothing else without the authenticator
+ok 35 - a passkey (PRF) can open it, and nothing else without the authenticator
+  ---
+  duration_ms: 3.836432
+  type: 'test'
+  ...
+# Subtest: passcode strength in plain words; a weak one is refused
+ok 36 - passcode strength in plain words; a weak one is refused
+  ---
+  duration_ms: 0.326874
+  type: 'test'
+  ...
+# Subtest: files on a locked note are sealed too, and bound to the file id
+ok 37 - files on a locked note are sealed too, and bound to the file id
+  ---
+  duration_ms: 2.965086
+  type: 'test'
+  ...
+#   5,000-item add took 262 ms
+# Subtest: make, add, tick, edit, delete: every write has an Undo that restores it exactly
+ok 38 - make, add, tick, edit, delete: every write has an Undo that restores it exactly
+  ---
+  duration_ms: 13.663618
+  type: 'test'
+  ...
+# Subtest: deleting goes to the Bin for 30 days; Restore brings back the items too; Delete for good removes it
+ok 39 - deleting goes to the Bin for 30 days; Restore brings back the items too; Delete for good removes it
+  ---
+  duration_ms: 2.276877
+  type: 'test'
+  ...
+# Subtest: a note keeps its text; two lines become two items when it turns into a list and back
+ok 40 - a note keeps its text; two lines become two items when it turns into a list and back
+  ---
+  duration_ms: 4.439702
+  type: 'test'
+  ...
+# Subtest: limits: 5,000 items in one list is fine and one tick writes one record; 300,000 characters in a note; one more is refused with a plain line
+ok 41 - limits: 5,000 items in one list is fine and one tick writes one record; 300,000 characters in a note; one more is refused with a plain line
+  ---
+  duration_ms: 317.938529
+  type: 'test'
+  ...
+# Subtest: hide ticked / sink / keep; "all ticked" and Untick all; Clear ticked
+ok 42 - hide ticked / sink / keep; "all ticked" and Untick all; Clear ticked
+  ---
+  duration_ms: 3.995041
+  type: 'test'
+  ...
+# Subtest: tags, search across lists, notes and tasks, pin, colour, due and reminder rules
+ok 43 - tags, search across lists, notes and tasks, pin, colour, due and reminder rules
+  ---
+  duration_ms: 4.37839
+  type: 'test'
+  ...
+# Subtest: templates and starters: use makes a new list; the three live starters keep their words
+ok 44 - templates and starters: use makes a new list; the three live starters keep their words
+  ---
+  duration_ms: 2.985828
+  type: 'test'
+  ...
+# Subtest: shopping list sorts into sections; a fix is remembered; Sort now fills the rest
+ok 45 - shopping list sorts into sections; a fix is remembered; Sort now fills the rest
+  ---
+  duration_ms: 5.773957
+  type: 'test'
+  ...
+# Subtest: weekly reset: a list unticks on its day, once, and Undo puts the ticks back
+ok 46 - weekly reset: a list unticks on its day, once, and Undo puts the ticks back
+  ---
+  duration_ms: 2.846688
+  type: 'test'
+  ...
+# Subtest: activity keeps the change after the toast is gone; undoActivity takes it back
+ok 47 - activity keeps the change after the toast is gone; undoActivity takes it back
+  ---
+  duration_ms: 8.827817
+  type: 'test'
+  ...
+# Subtest: assign: only on a shared list, and cycles through the household people
+ok 48 - assign: only on a shared list, and cycles through the household people
+  ---
+  duration_ms: 1.644212
+  type: 'test'
+  ...
+# Subtest: the Jot field: a note takes the line on top (the message is plain text); "[ ] name" makes a list; a command adds to a named list
+ok 49 - the Jot field: a note takes the line on top (the message is plain text); "[ ] name" makes a list; a command adds to a named list
+  ---
+  duration_ms: 3.415907
+  type: 'test'
+  ...
+# Subtest: ids: 200,000 made in the same millisecond are all different
+ok 50 - ids: 200,000 made in the same millisecond are all different
+  ---
+  duration_ms: 197.513534
+  type: 'test'
+  ...
+# Subtest: the bus hears lists.reset {ref, count} and notes.changed {refs, source}; items are stored as kind listItems
+ok 51 - the bus hears lists.reset {ref, count} and notes.changed {refs, source}; items are stored as kind listItems
+  ---
+  duration_ms: 44.007467
+  type: 'test'
+  ...
+# Subtest: make a task carries what the person chose to To-Do; a second one for the same list says so
+ok 52 - make a task carries what the person chose to To-Do; a second one for the same list says so
+  ---
+  duration_ms: 1.634979
+  type: 'test'
+  ...
+# Subtest: send a copy: a separate household copy with ticks and sub-items; the original stays private; Undo removes it
+ok 53 - send a copy: a separate household copy with ticks and sub-items; the original stays private; Undo removes it
+  ---
+  duration_ms: 2.386443
+  type: 'test'
+  ...
+# Subtest: Order and Pinned first decide the order of the widget
+ok 54 - Order and Pinned first decide the order of the widget
+  ---
+  duration_ms: 1.074492
+  type: 'test'
+  ...
+# Subtest: Keep: every note and list, labels, pinned, colour; trash counted but not imported; bad files named in "skipped"
+ok 55 - Keep: every note and list, labels, pinned, colour; trash counted but not imported; bad files named in "skipped"
+  ---
+  duration_ms: 2.463269
+  type: 'test'
+  ...
+# Subtest: Evernote: to-dos become a checklist with ticks, text notes keep bold and lose scripts, links and attachments; tags and date come over
+ok 56 - Evernote: to-dos become a checklist with ticks, text notes keep bold and lose scripts, links and attachments; tags and date come over
+  ---
+  duration_ms: 2.235725
+  type: 'test'
+  ...
+# Subtest: Apple Notes folder: html, markdown and text files; a task-only file becomes a list; other files are named as skipped
+ok 57 - Apple Notes folder: html, markdown and text files; a task-only file becomes a list; other files are named as skipped
+  ---
+  duration_ms: 0.879438
+  type: 'test'
+  ...
+# Subtest: count check: the notes, lists and items made equal the ones read; a short count is reported
+ok 58 - count check: the notes, lists and items made equal the ones read; a short count is reported
+  ---
+  duration_ms: 0.309087
+  type: 'test'
+  ...
+# Subtest: export: Markdown of a list and a note, tags and due, locked ones left out and counted; JSON round trip through the importer
+ok 59 - export: Markdown of a list and a note, tags and due, locked ones left out and counted; JSON round trip through the importer
+  ---
+  duration_ms: 1.515427
+  type: 'test'
+  ...
+# Subtest: safe HTML: only simple formatting survives
+ok 60 - safe HTML: only simple formatting survives
+  ---
+  duration_ms: 0.170928
+  type: 'test'
+  ...
+# Subtest: PDF: text pages and photo pages are well-formed (header, page count, xref offsets point at objects)
+ok 61 - PDF: text pages and photo pages are well-formed (header, page count, xref offsets point at objects)
+  ---
+  duration_ms: 5.615036
+  type: 'test'
+  ...
+# Subtest: tops, kids, units, progress, rows (3 modes), hidden count, open for a person: same as live
+ok 62 - tops, kids, units, progress, rows (3 modes), hidden count, open for a person: same as live
+  ---
+  duration_ms: 32.368577
+  type: 'test'
+  ...
+# Subtest: resync and regroup: same order and same ticks as live
+ok 63 - resync and regroup: same order and same ticks as live
+  ---
+  duration_ms: 6.993864
+  type: 'test'
+  ...
+# Subtest: toggle: the item, its sub-items, the parent, and "finished" match live
+ok 64 - toggle: the item, its sub-items, the parent, and "finished" match live
+  ---
+  duration_ms: 16.946835
+  type: 'test'
+  ...
+# Subtest: edit, delete, clear ticked, reset: same as live
+ok 65 - edit, delete, clear ticked, reset: same as live
+  ---
+  duration_ms: 15.988918
+  type: 'test'
+  ...
+# Subtest: indent, outdent, drop on, move earlier / later: same as live, for every item
+ok 66 - indent, outdent, drop on, move earlier / later: same as live, for every item
+  ---
+  duration_ms: 20.990574
+  type: 'test'
+  ...
+# Subtest: add an item after another: same place as live
+ok 67 - add an item after another: same place as live
+  ---
+  duration_ms: 3.468506
+  type: 'test'
+  ...
+# Subtest: paste lines: bullets, numbers, [ ], tabs, blanks, long lines: same items as live
+ok 68 - paste lines: bullets, numbers, [ ], tabs, blanks, long lines: same items as live
+  ---
+  duration_ms: 4.717352
+  type: 'test'
+  ...
+# Subtest: merge: newest wins per list, same as live
+ok 69 - merge: newest wins per list, same as live
+  ---
+  duration_ms: 3.743191
+  type: 'test'
+  ...
+# Subtest: dueInfo: same words and colours as live for 200 days either side of 4 "todays", in 4 time zones
+ok 70 - dueInfo: same words and colours as live for 200 days either side of 4 "todays", in 4 time zones
+  ---
+  duration_ms: 195.975993
+  type: 'test'
+  ...
+# Subtest: ago: same words as live (the clock is passed in)
+ok 71 - ago: same words as live (the clock is passed in)
+  ---
+  duration_ms: 1.68263
+  type: 'test'
+  ...
+# Subtest: sort: newest, oldest, last edited, with and without pinned first: same order as live
+ok 72 - sort: newest, oldest, last edited, with and without pinned first: same order as live
+  ---
+  duration_ms: 30.666066
+  type: 'test'
+  ...
+# Subtest: bin: what is kept, what is purged, newest first, at 29, 30 and 31 days: same as live
+ok 73 - bin: what is kept, what is purged, newest first, at 29, 30 and 31 days: same as live
+  ---
+  duration_ms: 1.482027
+  type: 'test'
+  ...
+# Subtest: the live starters are in the new list word for word, and expand to the same items
+ok 74 - the live starters are in the new list word for word, and expand to the same items
+  ---
+  duration_ms: 1.682179
+  type: 'test'
+  ...
+# Subtest: save as a template then use it: same text and shape, everything unticked, new ids
+ok 75 - save as a template then use it: same text and shape, everything unticked, new ids
+  ---
+  duration_ms: 0.505924
+  type: 'test'
+  ...
+# Subtest: the one-time move of the old data keeps every note, list and item; deleted ones land in the Bin; a shared list goes to the household
+ok 76 - the one-time move of the old data keeps every note, list and item; deleted ones land in the Bin; a shared list goes to the household
+  ---
+  duration_ms: 14.349474
+  type: 'test'
+  ...
+# Subtest: lock: needs a passcode, a confirmed recovery key; the database holds no plaintext; search and AI skip it
+ok 77 - lock: needs a passcode, a confirmed recovery key; the database holds no plaintext; search and AI skip it
+  ---
+  duration_ms: 23.18367
+  type: 'test'
+  ...
+# Subtest: unlock: wrong passcode fails; right one works; recovery key works; a fresh device can open it; lose both = closed
+ok 78 - unlock: wrong passcode fails; right one works; recovery key works; a fresh device can open it; lose both = closed
+  ---
+  duration_ms: 10.406661
+  type: 'test'
+  ...
+# Subtest: relock after the idle time; unlock a note for good
+ok 79 - relock after the idle time; unlock a note for good
+  ---
+  duration_ms: 6.229791
+  type: 'test'
+  ...
+# rank: 1000 random edits, 840 item writes in total (about 0.84 each)
+# Subtest: moving one item writes one record; adding one writes one; the order afterwards is the wanted one
+ok 80 - moving one item writes one record; adding one writes one; the order afterwards is the wanted one
+  ---
+  duration_ms: 1.787128
+  type: 'test'
+  ...
+# Subtest: fifty items pasted into the same gap are spread evenly (no halving away), and still sorted
+ok 81 - fifty items pasted into the same gap are spread evenly (no halving away), and still sorted
+  ---
+  duration_ms: 0.366653
+  type: 'test'
+  ...
+# Subtest: 1,000 random moves, inserts and deletes: the final order is always the wanted one, and each step writes at most the moved items
+ok 82 - 1,000 random moves, inserts and deletes: the final order is always the wanted one, and each step writes at most the moved items
+  ---
+  duration_ms: 67.80475
+  type: 'test'
+  ...
+# Subtest: a squeezed gap renumbers the list once instead of failing
+ok 83 - a squeezed gap renumbers the list once instead of failing
+  ---
+  duration_ms: 0.288846
+  type: 'test'
+  ...
+# Subtest: weekly reset on Sunday 09:00: before the time it still counts the week before; after, today
+ok 84 - weekly reset on Sunday 09:00: before the time it still counts the week before; after, today
+  ---
+  duration_ms: 0.949894
+  type: 'test'
+  ...
+# Subtest: monthly on the 31st lands on the last day of short months; daily follows the time
+ok 85 - monthly on the 31st lands on the last day of short months; daily follows the time
+  ---
+  duration_ms: 0.256707
+  type: 'test'
+  ...
+# Subtest: a reset waits once, catches up after days away (one reset, not many), and stops when applied
+ok 86 - a reset waits once, catches up after days away (one reset, not many), and stops when applied
+  ---
+  duration_ms: 0.729281
+  type: 'test'
+  ...
+# Subtest: the same answers in three time zones (dates are keys, not instants)
+ok 87 - the same answers in three time zones (dates are keys, not instants)
+  ---
+  duration_ms: 0.54329
+  type: 'test'
+  ...
+# Subtest: AUT-016: due-list reminder 9:00 on the day or the day before, only when items are left for you or nobody; text hides the content
+ok 88 - AUT-016: due-list reminder 9:00 on the day or the day before, only when items are left for you or nobody; text hides the content
+  ---
+  duration_ms: 0.685234
+  type: 'test'
+  ...
+# Subtest: a weekly list also gets a "ready" reminder at its own time
+ok 89 - a weekly list also gets a "ready" reminder at its own time
+  ---
+  duration_ms: 0.126902
+  type: 'test'
+  ...
+# Subtest: summarise: off by default; on, it asks the helper; locked notes are never sent
+ok 90 - summarise: off by default; on, it asks the helper; locked notes are never sent
+  ---
+  duration_ms: 13.483606
+  type: 'test'
+  ...
+# Subtest: tag suggestions: nothing when the rule is off; the AI rows and the structure call refuse a locked note
+ok 91 - tag suggestions: nothing when the rule is off; the AI rows and the structure call refuse a locked note
+  ---
+  duration_ms: 2.367985
+  type: 'test'
+  ...
+# Subtest: who: Do-it mode gives an item to the person who usually does it; Ask me only suggests
+ok 92 - who: Do-it mode gives an item to the person who usually does it; Ask me only suggests
+  ---
+  duration_ms: 4.728959
+  type: 'test'
+  ...
+# Subtest: sharedBy: only a list from someone else in a group
+ok 93 - sharedBy: only a list from someone else in a group
+  ---
+  duration_ms: 0.961942
+  type: 'test'
+  ...
+# Subtest: sharedBy: a list from someone else in a group names the person and the group; report and block go to the circle client
+ok 94 - sharedBy: a list from someone else in a group names the person and the group; report and block go to the circle client
+  ---
+  duration_ms: 1.123796
+  type: 'test'
+  ...
+# Subtest: backlinks: the notes whose [[links]] name this one (not itself, not locked)
+ok 95 - backlinks: the notes whose [[links]] name this one (not itself, not locked)
+  ---
+  duration_ms: 1.137016
+  type: 'test'
+  ...
+# search: build 538 ms for 12920 documents; 100 queries: 100 right (top 3), mean 0.19 ms, worst 11.9 ms
+# Subtest: 5,000 notes and lists: the right one is first for 100 queries (at least 95), and each answer takes under 50 ms
+ok 96 - 5,000 notes and lists: the right one is first for 100 queries (at least 95), and each answer takes under 50 ms
+  ---
+  duration_ms: 575.191336
+  type: 'test'
+  ...
+# Subtest: first result is the best: a title word beats a body word; pinned beats equal
+ok 97 - first result is the best: a title word beats a body word; pinned beats equal
+  ---
+  duration_ms: 0.444981
+  type: 'test'
+  ...
+# Subtest: notes, lists, items and tasks in one place; a typo still finds it; an item hit names the item
+ok 98 - notes, lists, items and tasks in one place; a typo still finds it; an item hit names the item
+  ---
+  duration_ms: 1.016384
+  type: 'test'
+  ...
+# Subtest: a locked note is never found, by title or by text, and is removed from the index when it is locked
+ok 99 - a locked note is never found, by title or by text, and is removed from the index when it is locked
+  ---
+  duration_ms: 0.403098
+  type: 'test'
+  ...
+# Subtest: accents, case, punctuation: café finds Cafe; updating a document replaces its words
+ok 100 - accents, case, punctuation: café finds Cafe; updating a document replaces its words
+  ---
+  duration_ms: 0.294024
+  type: 'test'
+  ...
+# auto-sort: 300 of 300 right (100%). Misses: 
+# held-out: 61 of 61 right (100%). Misses: 
+# Subtest: 300 hand-written shopping items: at least 90% in the right section (the misses are listed)
+ok 101 - 300 hand-written shopping items: at least 90% in the right section (the misses are listed)
+  ---
+  duration_ms: 4.438941
+  type: 'test'
+  ...
+# Subtest: quantities and words around the name do not matter
+ok 102 - quantities and words around the name do not matter
+  ---
+  duration_ms: 0.239342
+  type: 'test'
+  ...
+# Subtest: phrases beat single words: ice cream is frozen, peanut butter is pantry, coconut water is a drink
+ok 103 - phrases beat single words: ice cream is frozen, peanut butter is pantry, coconut water is a drink
+  ---
+  duration_ms: 0.103607
+  type: 'test'
+  ...
+# Subtest: a fix is remembered: the second time it is right, for the same words and the same last word
+ok 104 - a fix is remembered: the second time it is right, for the same words and the same last word
+  ---
+  duration_ms: 0.616481
+  type: 'test'
+  ...
+# Subtest: groups come out in store order, with unknown things last and ticks-learned order used
+ok 105 - groups come out in store order, with unknown things last and ticks-learned order used
+  ---
+  duration_ms: 0.521497
+  type: 'test'
+  ...
+# Subtest: 61 more items written after the table was first fixed (the table was then widened from their misses, so this is no longer a blind score; the first blind run gave 57%)
+ok 106 - 61 more items written after the table was first fixed (the table was then widened from their misses, so this is no longer a blind score; the first blind run gave 57%)
+  ---
+  duration_ms: 0.547686
+  type: 'test'
+  ...
+# Subtest: blind set 2 (200 items written once, never tuned on): at least 90% land on the expected shelf
+ok 107 - blind set 2 (200 items written once, never tuned on): at least 90% land on the expected shelf
+  ---
+  duration_ms: 0.786998
+  type: 'test'
+  ...
+# Subtest: household list: both people edit it; a private list stays private; Undo of sharing moves it back
+ok 108 - household list: both people edit it; a private list stays private; Undo of sharing moves it back
+  ---
+  duration_ms: 15.052665
+  type: 'test'
+  ...
+# Subtest: circle: editor can change, viewer cannot; the circle port gets the writes
+ok 109 - circle: editor can change, viewer cannot; the circle port gets the writes
+  ---
+  duration_ms: 2.759326
+  type: 'test'
+  ...
+# Subtest: no page or network access in the engine
+ok 110 - no page or network access in the engine
+  ---
+  duration_ms: 3.200281
+  type: 'test'
+  ...
+# Subtest: no personal names or fixed people
+ok 111 - no personal names or fixed people
+  ---
+  duration_ms: 2.040931
+  type: 'test'
+  ...
+# Subtest: files are short; the only long one the generated word table is the longest
+ok 112 - files are short; the only long one the generated word table is the longest
+  ---
+  duration_ms: 1.101863
+  type: 'test'
+  ...
+# Subtest: sync torture, seed 1: 1,000 edits on 3 devices, no item lost, all agree
+ok 113 - sync torture, seed 1: 1,000 edits on 3 devices, no item lost, all agree
+  ---
+  duration_ms: 611.111319
+  type: 'test'
+  ...
+# Subtest: sync torture, seed 7: 1,000 edits on 3 devices, no item lost, all agree
+ok 114 - sync torture, seed 7: 1,000 edits on 3 devices, no item lost, all agree
+  ---
+  duration_ms: 450.496881
+  type: 'test'
+  ...
+# Subtest: sync torture, seed 42: 1,000 edits on 3 devices, no item lost, all agree
+ok 115 - sync torture, seed 42: 1,000 edits on 3 devices, no item lost, all agree
+  ---
+  duration_ms: 406.392793
+  type: 'test'
+  ...
+# Subtest: sync torture, seed 99: 1,000 edits on 3 devices, no item lost, all agree
+ok 116 - sync torture, seed 99: 1,000 edits on 3 devices, no item lost, all agree
+  ---
+  duration_ms: 385.080422
+  type: 'test'
+  ...
+# Subtest: sync torture, seed 123: 1,000 edits on 3 devices, no item lost, all agree
+ok 117 - sync torture, seed 123: 1,000 edits on 3 devices, no item lost, all agree
+  ---
+  duration_ms: 338.138368
+  type: 'test'
+  ...
+# (node:8200) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/budget-left.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: budget left this month: the food limit minus what was spent this month
+ok 118 - budget left this month: the food limit minus what was spent this month
+  ---
+  duration_ms: 1.578232
+  type: 'test'
+  ...
+# Subtest: budget left this month: with no food limit, the Groceries budget; with neither, hasLimit is false
+ok 119 - budget left this month: with no food limit, the Groceries budget; with neither, hasLimit is false
+  ---
+  duration_ms: 0.493926
+  type: 'test'
+  ...
+# (node:8213) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/cardio-energy.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cardio with no watch calories is in the Energy card; watch calories still win
+ok 120 - cardio with no watch calories is in the Energy card; watch calories still win
+  ---
+  duration_ms: 35.71559
+  type: 'test'
+  ...
+# (node:8220) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/contract.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: provider side: every adapter has exactly the methods of PROVIDES, with the stated number of arguments (at most)
+ok 121 - provider side: every adapter has exactly the methods of PROVIDES, with the stated number of arguments (at most)
+  ---
+  duration_ms: 31.662441
+  type: 'test'
+  ...
+# Subtest: consumer side: every cross-app call in NEEDS is a method a provider has
+ok 122 - consumer side: every cross-app call in NEEDS is a method a provider has
+  ---
+  duration_ms: 0.412923
+  type: 'test'
+  ...
+# Subtest: consumer side: every call the engines and rules really make across apps is listed (recorded over a real day of use)
+ok 123 - consumer side: every call the engines and rules really make across apps is listed (recorded over a real day of use)
+  ---
+  duration_ms: 269.612512
+  type: 'test'
+  ...
+# (node:8227) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/flows.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 1. a workout is logged: the Energy card counts it, Diet offers the training-day protein, accepting raises the target
+ok 124 - 1. a workout is logged: the Energy card counts it, Diet offers the training-day protein, accepting raises the target
+  ---
+  duration_ms: 180.728885
+  type: 'test'
+  ...
+# Subtest: 2. a recipe goes into the plan: Grocery proposes the items it lacks (minus the pantry), Budget's food limit shows the cost
+ok 125 - 2. a recipe goes into the plan: Grocery proposes the items it lacks (minus the pantry), Budget's food limit shows the cost
+  ---
+  duration_ms: 89.220366
+  type: 'test'
+  ...
+# Subtest: 4. an allergen tagged on a pantry item: the Diet plan swaps it
+ok 126 - 4. an allergen tagged on a pantry item: the Diet plan swaps it
+  ---
+  duration_ms: 54.071621
+  type: 'test'
+  ...
+# Subtest: 3. a chore is due: To-Do and Schedule show it; ticking its block in Schedule ticks the chore, and the other way round
+ok 127 - 3. a chore is due: To-Do and Schedule show it; ticking its block in Schedule ticks the chore, and the other way round
+  ---
+  duration_ms: 93.582601
+  type: 'test'
+  ...
+# Subtest: 3b. a chore done in Chores ticks its Schedule block (AUT-004); taking it back unticks it
+ok 128 - 3b. a chore done in Chores ticks its Schedule block (AUT-004); taking it back unticks it
+  ---
+  duration_ms: 106.963257
+  type: 'test'
+  ...
+# Subtest: 5. a grocery trip: its task appears in To-Do, finishing it closes the task and (once accepted) logs the spending in Budget with one Undo
+ok 129 - 5. a grocery trip: its task appears in To-Do, finishing it closes the task and (once accepted) logs the spending in Budget with one Undo
+  ---
+  duration_ms: 110.587928
+  type: 'test'
+  ...
+# Subtest: 6. running low: Grocery proposes the list line; one Restock task when that rule is switched on
+ok 130 - 6. running low: Grocery proposes the list line; one Restock task when that rule is switched on
+  ---
+  duration_ms: 59.549617
+  type: 'test'
+  ...
+# Subtest: 7. a bill is due: a "Pay" task appears; ticking it pays the bill and logs the expense (after accepting); one Undo reverses both
+ok 131 - 7. a bill is due: a "Pay" task appears; ticking it pays the bill and logs the expense (after accepting); one Undo reverses both
+  ---
+  duration_ms: 103.238323
+  type: 'test'
+  ...
+# Subtest: 8. a workout: the Training block in Schedule is ticked (AUT-001), the chain stays at three and one Undo reverses it
+ok 132 - 8. a workout: the Training block in Schedule is ticked (AUT-001), the chain stays at three and one Undo reverses it
+  ---
+  duration_ms: 79.084653
+  type: 'test'
+  ...
+# Subtest: 9. eating a meal uses the pantry stock; a staple running out raises a proposal
+ok 133 - 9. eating a meal uses the pantry stock; a staple running out raises a proposal
+  ---
+  duration_ms: 66.76859
+  type: 'test'
+  ...
+# Subtest: 10. with no app open: master off and Pause stop every rule; a chain stops at three rules; what you undid is not redone
+ok 134 - 10. with no app open: master off and Pause stop every rule; a chain stops at three rules; what you undid is not redone
+  ---
+  duration_ms: 109.654334
+  type: 'test'
+  ...
+# Subtest: 11. a close friend's birthday is a few days away: To-Do gets a gift task (AUT-013), one Undo removes it, and it is not made twice
+ok 135 - 11. a close friend's birthday is a few days away: To-Do gets a gift task (AUT-013), one Undo removes it, and it is not made twice
+  ---
+  duration_ms: 91.912499
+  type: 'test'
+  ...
+# (node:8234) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/grocery-wire.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: busy evenings are Schedule events with a start time, never routine blocks; a private one is not named
+ok 136 - busy evenings are Schedule events with a start time, never routine blocks; a private one is not named
+  ---
+  duration_ms: 1.621548
+  type: 'test'
+  ...
+# Subtest: without a server there are no helper links; the automations engine is the shell one, awaited
+ok 137 - without a server there are no helper links; the automations engine is the shell one, awaited
+  ---
+  duration_ms: 204.513411
+  type: 'test'
+  ...
+# Subtest: a signed-in household gets REST links that carry the ID token and the App Check token
+ok 138 - a signed-in household gets REST links that carry the ID token and the App Check token
+  ---
+  duration_ms: 1.607587
+  type: 'test'
+  ...
+# Subtest: the guest page asks App Check for a token before it writes; no site key, no App Check (as the doors)
+ok 139 - the guest page asks App Check for a token before it writes; no site key, no App Check (as the doors)
+  ---
+  duration_ms: 1.358211
+  type: 'test'
+  ...
+# Subtest: app/sw.js takes the Grocery share before anything else and leaves every other request alone
+ok 140 - app/sw.js takes the Grocery share before anything else and leaves every other request alone
+  ---
+  duration_ms: 19.641803
+  type: 'test'
+  ...
+# (node:8242) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every kind is registered; an app is imported only when one of its kinds is first drawn, once, and its CSS is linked once
+ok 141 - every kind is registered; an app is imported only when one of its kinds is first drawn, once, and its CSS is linked once
+  ---
+  duration_ms: 2.53696
+  type: 'test'
+  ...
+# Subtest: a loader that fails can be tried again, and a kind its app does not register says so
+ok 142 - a loader that fails can be tried again, and a kind its app does not register says so
+  ---
+  duration_ms: 0.552735
+  type: 'test'
+  ...
+# Subtest: every app that has kinds has a loader and CSS list
+ok 143 - every app that has kinds has a loader and CSS list
+  ---
+  duration_ms: 0.098589
+  type: 'test'
+  ...
+# Subtest: an app with a peek draws from its small view first; the full app loads on idle and the shell is told
+ok 144 - an app with a peek draws from its small view first; the full app loads on idle and the shell is told
+  ---
+  duration_ms: 0.456709
+  type: 'test'
+  ...
+# Subtest: a peek waits for the stylesheet the release build ships under a hashed name, and never asks for the source name
+ok 145 - a peek waits for the stylesheet the release build ships under a hashed name, and never asks for the source name
+  ---
+  duration_ms: 1.7222
+  type: 'test'
+  ...
+# (node:8249) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/partner-view.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: view-only partner: Diet offers no "Whose meals" and Calendar no edit of their events
+ok 146 - view-only partner: Diet offers no "Whose meals" and Calendar no edit of their events
+  ---
+  duration_ms: 136.275759
+  type: 'test'
+  ...
+# Subtest: edit given per app: the same screens offer it
+ok 147 - edit given per app: the same screens offer it
+  ---
+  duration_ms: 44.985975
+  type: 'test'
+  ...
+# Subtest: the default is view, and the door passes the household levels on
+ok 148 - the default is view, and the door passes the household levels on
+  ---
+  duration_ms: 1.028493
+  type: 'test'
+  ...
+# (node:8256) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/round3.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: rule ids are unique across every pack, and the apps behind Training, Skin and Pledge rules are not made until a rule needs them
+ok 149 - rule ids are unique across every pack, and the apps behind Training, Skin and Pledge rules are not made until a rule needs them
+  ---
+  duration_ms: 5.615598
+  type: 'test'
+  ...
+# Subtest: a finished workout wakes the lazy Training rules: the engine is made then, and the rule runs on it
+ok 150 - a finished workout wakes the lazy Training rules: the engine is made then, and the rule runs on it
+  ---
+  duration_ms: 95.126076
+  type: 'test'
+  ...
+# Subtest: Training gets sharing (the partner), the Health reader (healthInbox is a kind now) and Diet's menus
+ok 151 - Training gets sharing (the partner), the Health reader (healthInbox is a kind now) and Diet's menus
+  ---
+  duration_ms: 84.672204
+  type: 'test'
+  ...
+# Subtest: circle port: Notes writes a shared list to circles/{cid}/lists/{id} through the hub's one port; a viewer is refused; the port also serves Training comments
+ok 152 - circle port: Notes writes a shared list to circles/{cid}/lists/{id} through the hub's one port; a viewer is refused; the port also serves Training comments
+  ---
+  duration_ms: 37.509568
+  type: 'test'
+  ...
+# Subtest: Skin: the adapter reads the routine, the engine sends a low bottle to Grocery through the Grocery adapter and takes it back, the reminders adapter goes through engines/notify
+ok 153 - Skin: the adapter reads the routine, the engine sends a low bottle to Grocery through the Grocery adapter and takes it back, the reminders adapter goes through engines/notify
+  ---
+  duration_ms: 81.130202
+  type: 'test'
+  ...
+# Subtest: Skin's routine block goes to Schedule through addBlock (a free gap when it has no time), and removeBlock takes it off
+ok 154 - Skin's routine block goes to Schedule through addBlock (a free gap when it has no time), and removeBlock takes it off
+  ---
+  duration_ms: 57.03809
+  type: 'test'
+  ...
+# Subtest: Pledge: the adapter lists and ticks; a miss adds a To-Do task through the forfeit port and Undo takes it away; its ports read Schedule, Water and Training
+ok 155 - Pledge: the adapter lists and ticks; a miss adds a To-Do task through the forfeit port and Undo takes it away; its ports read Schedule, Water and Training
+  ---
+  duration_ms: 57.855003
+  type: 'test'
+  ...
+# Subtest: Diet: the Water card's "Add 250 ml" works through dietPorts, and the household people are named
+ok 156 - Diet: the Water card's "Add 250 ml" works through dietPorts, and the household people are named
+  ---
+  duration_ms: 30.176968
+  type: 'test'
+  ...
+# Subtest: Water door wiring: the engine gets the server call, the person's place and the household members
+ok 157 - Water door wiring: the engine gets the server call, the person's place and the household members
+  ---
+  duration_ms: 2.512563
+  type: 'test'
+  ...
+# Subtest: every notice goes through engines/notify: the hub's notifier submits, the memory channel receives
+ok 158 - every notice goes through engines/notify: the hub's notifier submits, the memory channel receives
+  ---
+  duration_ms: 1.260433
+  type: 'test'
+  ...
+# Subtest: no app calls the browser's Notification directly (the list of the ones that still do is the debt: it may only get shorter)
+ok 159 - no app calls the browser's Notification directly (the list of the ones that still do is the debt: it may only get shorter)
+  ---
+  duration_ms: 38.860708
+  type: 'test'
+  ...
+# Subtest: To-Do and Notes AI names: every client name maps to the server's aiRun task or is listed as having no callable yet
+ok 160 - To-Do and Notes AI names: every client name maps to the server's aiRun task or is listed as having no callable yet
+  ---
+  duration_ms: 0.802902
+  type: 'test'
+  ...
+# Subtest: functions/README.md carries the six notes.* AI task schemas for the server builder
+ok 161 - functions/README.md carries the six notes.* AI task schemas for the server builder
+  ---
+  duration_ms: 0.37066
+  type: 'test'
+  ...
+# (node:8263) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/round4.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: peeks: one entry for every features/*/peek.js, each a function; the apps are real lazy apps
+ok 162 - peeks: one entry for every features/*/peek.js, each a function; the apps are real lazy apps
+  ---
+  duration_ms: 1.894881
+  type: 'test'
+  ...
+# Subtest: Pledge ports: schedule, forfeit, goals and send are wired; Budget is honestly not available
+ok 163 - Pledge ports: schedule, forfeit, goals and send are wired; Budget is honestly not available
+  ---
+  duration_ms: 58.617134
+  type: 'test'
+  ...
+# Subtest: Training ports: ai, connect and (with a file store) the Skin vault photos reach createModel
+ok 164 - Training ports: ai, connect and (with a file store) the Skin vault photos reach createModel
+  ---
+  duration_ms: 12.376865
+  type: 'test'
+  ...
+# Subtest: the Water widget never touches the browser Notification: it rings through the notifier it is given
+ok 165 - the Water widget never touches the browser Notification: it rings through the notifier it is given
+  ---
+  duration_ms: 1.807649
+  type: 'test'
+  ...
+# Subtest: To-Do reads the first of the server's repeat rules
+ok 166 - To-Do reads the first of the server's repeat rules
+  ---
+  duration_ms: 1.077968
+  type: 'test'
+  ...
+# (node:8270) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/round5.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Grocery: Cook belongs to the grocery app, the loader gives the widget the router and the person, and Cook gets the bus so cook.step reaches Clock
+ok 167 - Grocery: Cook belongs to the grocery app, the loader gives the widget the router and the person, and Cook gets the bus so cook.step reaches Clock
+  ---
+  duration_ms: 151.596248
+  type: 'test'
+  ...
+# Subtest: To-Do and Chores: the loaders hand over the router; every peek is in PEEKS (chores too); a peek can ask for its real app (c.ensure)
+ok 168 - To-Do and Chores: the loaders hand over the router; every peek is in PEEKS (chores too); a peek can ask for its real app (c.ensure)
+  ---
+  duration_ms: 1.924725
+  type: 'test'
+  ...
+# Subtest: Notes: kv goes to the widget (its peek has data) and Grocery stock-in reaches the Grocery engine
+ok 169 - Notes: kv goes to the widget (its peek has data) and Grocery stock-in reaches the Grocery engine
+  ---
+  duration_ms: 44.346991
+  type: 'test'
+  ...
+# Subtest: peek privacy: every *.peek.* key of the device store and localStorage goes at sign-out and account switch; private widgets keep no body text
+ok 170 - peek privacy: every *.peek.* key of the device store and localStorage goes at sign-out and account switch; private widgets keep no body text
+  ---
+  duration_ms: 1.53042
+  type: 'test'
+  ...
+# Subtest: h.uid() is the one way to ask who is signed in
+ok 171 - h.uid() is the one way to ask who is signed in
+  ---
+  duration_ms: 4.306411
+  type: 'test'
+  ...
+# Subtest: one AI setting: settings/ai {on}, per person, read through h.ai, replaces kv ai.on; the server still checks the entitlement
+ok 172 - one AI setting: settings/ai {on}, per person, read through h.ai, replaces kv ai.on; the server still checks the entitlement
+  ---
+  duration_ms: 0.997426
+  type: 'test'
+  ...
+# Subtest: storage port: put/get/remove go through storagePut/storageGet/storageDrop; Skin and Training photos use it when the shell has a server
+ok 173 - storage port: put/get/remove go through storagePut/storageGet/storageDrop; Skin and Training photos use it when the shell has a server
+  ---
+  duration_ms: 8.489977
+  type: 'test'
+  ...
+# Subtest: Pledge: a message to a supporter goes through notifyMember (three fixed types, no free text); to me through Notifications; a refusal is silent
+ok 174 - Pledge: a message to a supporter goes through notifyMember (three fixed types, no free text); to me through Notifications; a refusal is silent
+  ---
+  duration_ms: 8.540664
+  type: 'test'
+  ...
+# Subtest: Chores: the household helperAutoConfirm setting is off by default and reaches settings/chores through the engine
+ok 175 - Chores: the household helperAutoConfirm setting is off by default and reaches settings/chores through the engine
+  ---
+  duration_ms: 1.835011
+  type: 'test'
+  ...
+# Subtest: To-Do: Clock's focus minutes use the engine's own call; the tasks index (deleted, completedOn) is declared; the server honours sharePaused (README)
+ok 176 - To-Do: Clock's focus minutes use the engine's own call; the tasks index (deleted, completedOn) is declared; the server honours sharePaused (README)
+  ---
+  duration_ms: 54.872761
+  type: 'test'
+  ...
+# (node:8277) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/server.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every server name and every mapped target is exported by functions/index.js
+ok 177 - every server name and every mapped target is exported by functions/index.js
+  ---
+  duration_ms: 3.531491
+  type: 'test'
+  ...
+# Subtest: serverCall renames, shapes, and refuses what the server does not have
+ok 178 - serverCall renames, shapes, and refuses what the server does not have
+  ---
+  duration_ms: 1.282396
+  type: 'test'
+  ...
+# Subtest: parseRepeat: rules[0] is unwrapped to To-Do {freq,every,weekday} and Calendar {freq,every,days}
+ok 179 - parseRepeat: rules[0] is unwrapped to To-Do {freq,every,weekday} and Calendar {freq,every,days}
+  ---
+  duration_ms: 1.035003
+  type: 'test'
+  ...
+# Subtest: new server names are mapped and exist in functions/index.js
+ok 180 - new server names are mapped and exist in functions/index.js
+  ---
+  duration_ms: 0.37096
+  type: 'test'
+  ...
+# (node:8284) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/todo-edit.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: todo adapter: get, edit (name, day, time, priority, notes), remove, each with one Undo; a task moved to a later day leaves today’s block
+ok 181 - todo adapter: get, edit (name, day, time, priority, notes), remove, each with one Undo; a task moved to a later day leaves today’s block
+  ---
+  duration_ms: 33.298661
+  type: 'test'
+  ...
+# (node:8291) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/training-weight.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the hub’s Training takes the start weight from the person’s programme, then their own weigh-ins, never a constant
+ok 182 - the hub’s Training takes the start weight from the person’s programme, then their own weigh-ins, never a constant
+  ---
+  duration_ms: 23.480078
+  type: 'test'
+  ...
+# (node:8298) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/notes/partner.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: view-only partner (levelOf says view): their list opens, a tick is refused and nothing is written
+ok 183 - view-only partner (levelOf says view): their list opens, a tick is refused and nothing is written
+  ---
+  duration_ms: 31.424201
+  type: 'test'
+  ...
+# Subtest: partner who gave edit (levelOf says edit): the tick is saved, and Undo takes it back
+ok 184 - partner who gave edit (levelOf says edit): the tick is saved, and Undo takes it back
+  ---
+  duration_ms: 23.563494
+  type: 'test'
+  ...
+# (node:8305) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/notes/pause.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: overlapping pause() calls all resolve
+ok 185 - overlapping pause() calls all resolve
+  ---
+  duration_ms: 2.257198
+  type: 'test'
+  ...
+# (node:8312) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/notes/peek.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: peek: draws the last saved screen for today and size; otherwise a plain waiting line; imports nothing
+ok 186 - peek: draws the last saved screen for today and size; otherwise a plain waiting line; imports nothing
+  ---
+  duration_ms: 0.977766
+  type: 'test'
+  ...
+# (node:8319) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/notes/undo.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every change has an Undo that restores what was there
+ok 187 - every change has an Undo that restores what was there
+  ---
+  duration_ms: 24.160905
+  type: 'test'
+  ...
+# Subtest: two changes in the same millisecond both stay; a double tap ticks and unticks, nothing else
+ok 188 - two changes in the same millisecond both stay; a double tap ticks and unticks, nothing else
+  ---
+  duration_ms: 2.498021
+  type: 'test'
+  ...
+# (node:8325) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/view-only.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: looking is allowed, every change is not (a new control is off until listed)
+ok 189 - looking is allowed, every change is not (a new control is off until listed)
+  ---
+  duration_ms: 1.31163
+  type: 'test'
+  ...
+# Subtest: which app may be changed follows what the partner gave; household apps need some edit at all
+ok 190 - which app may be changed follows what the partner gave; household apps need some edit at all
+  ---
+  duration_ms: 0.252632
+  type: 'test'
+  ...
+# Subtest: quick add: a view-only partner leaves only the household shopping list
+ok 191 - quick add: a view-only partner leaves only the household shopping list
+  ---
+  duration_ms: 0.532955
+  type: 'test'
+  ...
+1..191
+# tests 191
+# suites 0
+# pass 191
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3550.564411
+
+
