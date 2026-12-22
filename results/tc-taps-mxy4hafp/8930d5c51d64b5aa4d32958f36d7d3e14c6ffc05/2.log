@@ -1,0 +1,32 @@
+$ node tools/test/ui-check.js app/index.html --widths 390,1440 --jobs tools/test/jobs/today-settings.json
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(32) toast:n/a jobs:PASS(6) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(2/78) toast:n/a jobs:PASS(6) js:PASS
+  warn overlap: clipped Diet widget, size L 358>358
+  FAIL contrast: 1.00:1 15px "Ate it"
+  FAIL contrast: 1.00:1 15px "Ate it"
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a jobs:PASS(6) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(61) toast:PASS jobs:PASS(6) js:FAIL(4)
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+  FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+  FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+  FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+  FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:n/a jobs:PASS(6) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/74) toast:PASS jobs:PASS(6) js:FAIL(4)
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 13px "Set 1"
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+  FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+  FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+  FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+  FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+RESULT: FAIL (5 failing checks, 4 warnings)
+
+
