@@ -1,0 +1,6 @@
+request: bs-round6-mxyri72q by builder
+PASS 79s #1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+PASS 174s #2 node tools/test/training-taps.js tools/test/jobs/schedule-l.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390
+PASS 120s #3 node features/budget/subs-check.js
+PASS 198s #4 node features/budget/new-screens-check.js
+PASS 12s #5 node --test features/integration/*.test.js engines/todo/test/*.test.js engines/chores/test/*.test.js > /tmp/t.log 2>&1; s=$?; grep -E '^# (pass|fail)|^not ok' /tmp/t.log; exit $s

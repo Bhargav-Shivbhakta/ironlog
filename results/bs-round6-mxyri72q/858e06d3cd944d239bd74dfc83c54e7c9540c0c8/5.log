@@ -1,0 +1,5 @@
+$ node --test features/integration/*.test.js engines/todo/test/*.test.js engines/chores/test/*.test.js > /tmp/t.log 2>&1; s=$?; grep -E '^# (pass|fail)|^not ok' /tmp/t.log; exit $s
+# pass 227
+# fail 0
+
+
