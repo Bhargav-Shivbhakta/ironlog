@@ -2,6 +2,7 @@
 // Pure logic lives in the sibling modules; this file only reads, writes and announces.
 // Kinds used: workouts (fixed id `${date}:${mode}:${day}`), checkins (fixed id = date), cardio (random), trainingPlan (fixed: 'plan','overrides','custom').
 import { createRead, workoutId } from './read.js';
+import { moreReads } from './read-more.js';
 import { addDays } from '../time/civil.js';
 import { priorSets, prFor, strengthSeries } from './history.js';
 import { buildCheckin } from './checkin.js';
@@ -33,7 +34,8 @@ export function createTraining({ store: rawStore, bus, today, now = Date.now, un
   for (const w of ['create', 'update', 'softDelete', 'hardDelete', 'restore']) if (typeof rawStore[w] === 'function') store[w] = (...a) => { qcache.clear(); memo = null; return rawStore[w](...a); };
   const uf = unitFor || (() => unit);
   // the reads of today's first screen live in read.js (the peek uses the same ones)
-  const { lifts, workout, plan, dayFor, checkin, lastTime, records, progression, readiness, streak } = createRead({ store, today, historyDays, unitFor: uf });
+  const { lifts, workout, plan, dayFor, checkin, lastTime, progression, readiness, custom } = createRead({ store, today, historyDays, unitFor: uf });
+  const { records, streak } = moreReads({ store, today, lifts });
   const emit = (type, data) => bus && bus.emit(type, data);
   // the partner's records are read from the server (a cold device cache would answer with nothing)
   const owner = (o) => (o && o.owner ? { owner: o.owner, source: 'server' } : {});
@@ -88,6 +90,7 @@ export function createTraining({ store: rawStore, bus, today, now = Date.now, un
   };
 
   // ---- derived (all from the person's own records) ----
+  const checkinWeight = async () => ((await store.query('checkins', [['weight', '>', 0]], { orderBy: [['date', 'desc']], limit: 1 }))[0] || {}).weight || null;   // the person's latest weigh-in
   async function pr(exercise, date, weight, reps, o) { return prFor(priorSets(await lifts(o), exercise.id, date, exercise.name), weight, reps); }
   async function strength(exName, o) { return strengthSeries(await lifts(o), exName); }
   // next session prefilled (auto progression). opts: {mode, repMin, repMax, sets, readiness}
@@ -104,5 +107,6 @@ export function createTraining({ store: rawStore, bus, today, now = Date.now, un
   }
   const meta = createMeta({ store, bus, today, unit });
   const tools = kv ? createTools({ store, bus, today, now, unitFor: uf, kv, profileId, startWeight, historyDays }) : {};
-  return { ...tools, ...meta, lifts, workout, plan, dayFor, saveWorkout, saveSet, finishWorkout, cardio, saveCheckin, checkin, swapDay, customExercise, lastTime, records, pr, strength, progression, readiness, recovery, overlap, streak, comparePartner };
+  const flush = () => { qcache.clear(); memo = null; };   // after writes made straight on the store (restore from a file)
+  return { ...tools, ...meta, flush, checkinWeight, custom, lifts, workout, plan, dayFor, saveWorkout, saveSet, finishWorkout, cardio, saveCheckin, checkin, swapDay, customExercise, lastTime, records, pr, strength, progression, readiness, recovery, overlap, streak, comparePartner };
 }

@@ -19,6 +19,14 @@ const KIND = { daily: 'checkins', lift: 'workouts', cardio: 'cardio' };
 export function createTools({ store, bus, today, now = Date.now, unitFor = () => 'kg', kv, profileId = 'me', startWeight = null, historyDays = 400 }) {
   const emit = (type, data) => bus && bus.emit(type, data);
   const since = (days) => [['date', '>=', addDays(today(), -days)]];
+  // The person's own start weight: their programme's, else their first logged weight, else none (no estimate rather than an invented one). `startWeight` given to the engine wins (tests).
+  async function startOf() {
+    if (startWeight != null) return startWeight;
+    const r = await store.get({ kind: 'trainingPlan', id: 'plan' }).catch(() => null), j = r && !r.deleted && r.json ? (typeof r.json === 'string' ? JSON.parse(r.json) : r.json) : null;
+    if (j && j.startWeight > 0) return +j.startWeight;
+    const w = await store.query('checkins', [['weight', '>', 0]], { orderBy: [['date', 'desc']] });
+    return w.length ? +w[w.length - 1].weight : null;
+  }
   async function logs(days = historyDays) {
     const [daily, lifts, cardio] = await Promise.all([store.query('checkins', since(days)), store.query('workouts', since(days)), store.query('cardio', since(days))]);
     return { daily, lifts, cardioRecs: cardio, cardio: cardioDays(cardio).map((d) => ({ date: d.date, entries: d.entries.map(({ _id, ...e }) => e) })) };
@@ -26,7 +34,7 @@ export function createTools({ store, bus, today, now = Date.now, unitFor = () =>
 
   // ---- progress extras ----
   async function progress() {
-    const { daily, lifts, cardio } = await logs(), t = today();
+    const { daily, lifts, cardio } = await logs(36500), t = today();   // medals are lifetime totals
     const cats = computeMedals(daily, lifts, cardio, { unitFor });
     const seen = (await kv.get(MEDAL_SEEN_KEY)) || {}, shelf = medalShelf(cats, seen);
     await kv.set(MEDAL_SEEN_KEY, shelf.seenNow);     // a new tier is flagged once, then remembered
@@ -34,8 +42,8 @@ export function createTools({ store, bus, today, now = Date.now, unitFor = () =>
   }
   // Progress numbers (TRN-162/168/169): totals, weight trend, cardio totals + weekly minutes/kcal. Nutrition averages are the Diet engine's (TRN-170).
   async function analytics() {
-    const { daily, lifts, cardio } = await logs(36500);
-    return { totals: progressTotals(daily, lifts), weightTrend: weightTrend(daily), cardio: { ...cardioTotals(cardio, startWeight), weekly: cardioWeekly(cardio, startWeight) } };
+    const { daily, lifts, cardio } = await logs(36500), sw = await startOf();
+    return { totals: progressTotals(daily, lifts), weightTrend: weightTrend(daily), cardio: { ...cardioTotals(cardio, sw), weekly: cardioWeekly(cardio, sw) } };
   }
   // what the Today target bars need besides the diary totals: today's check-in and the last 8 days of lifts and cardio days
   async function targetInputs() { const { daily, lifts, cardio } = await logs(8); return { log: daily.find((d) => d.date === today()) || null, lifts, cardioDays: cardio }; }
@@ -46,20 +54,20 @@ export function createTools({ store, bus, today, now = Date.now, unitFor = () =>
   async function energy({ intake = 0 } = {}) {
     const t = today(), { daily, lifts, cardioRecs } = await logs(2), log = daily.find((d) => d.date === t) || null;
     const latest = (await store.query('checkins', [['weight', '>', 0]], { orderBy: [['date', 'desc']], limit: 1 }))[0];
-    const stats = await getBodyStats();
-    return energyRing({ stats, today: t, weightKg: energyWeight(log, latest && latest.weight, startWeight), cardioEntries: cardioRecs.filter((c) => c.date === t), liftSec: lifts.filter((l) => l.date === t).reduce((s, l) => s + (l.sessionDurationSec || 0), 0), intake, steps: log && log.steps, startWeight });
+    const stats = await getBodyStats(), sw = await startOf();
+    return energyRing({ stats, today: t, weightKg: energyWeight(log, latest && latest.weight, sw), cardioEntries: cardioRecs.filter((c) => c.date === t), liftSec: lifts.filter((l) => l.date === t).reduce((s, l) => s + (l.sessionDurationSec || 0), 0), intake, steps: log && log.steps, startWeight: sw });
   }
-  async function steps(date, totalSteps) { return stepsBreakdown(totalSteps, (await store.query('cardio', [['date', '==', date]])), startWeight); }
+  async function steps(date, totalSteps) { return stepsBreakdown(totalSteps, (await store.query('cardio', [['date', '==', date]])), await startOf()); }
 
   // ---- history ----
   const docsOf = (recs, table) => recs.map((r) => ({ id: r.id, data: strip(r) }));
-  async function load() {
-    const { daily, lifts, cardioRecs } = await logs();
+  async function load(days = 36500) {   // History reaches every record, however old
+    const { daily, lifts, cardioRecs } = await logs(days);
     return { daily: docsOf(daily), lift: docsOf(lifts), cardio: cardioDays(cardioRecs).map((d) => ({ id: d.date, data: { date: d.date, entries: d.entries } })) };
   }
   const rows = async (table, f = V.defaultFilters()) => { const d = await load(); return table === 'daily' ? V.dailyRows(d, f) : table === 'lift' ? V.liftRows(d, f) : V.cardioRows(d, f); };
   async function exportCsv(table, f = V.defaultFilters()) {
-    const out = X.exportCsv(table, await load(), f, { unitFor, startWeight, profileId, today: today() });
+    const out = X.exportCsv(table, await load(), f, { unitFor, startWeight: await startOf(), profileId, today: today() });
     if (out) emit('backup.exported', { counts: { [table]: out.count } });
     return out;
   }

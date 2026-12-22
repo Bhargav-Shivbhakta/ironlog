@@ -62,10 +62,6 @@
 .fl-nav{display:flex;gap:8px}.fl-nav .btn{flex:1}
 .fl-rest .btn--neutral{background:color-mix(in srgb,var(--color-ink) 10%,transparent)}
 .fl-rest .btn--neutral:hover{background:color-mix(in srgb,var(--color-ink) 16%,transparent)}
-/* the set label opens the set options sheet (type, RPE): a button that looks like the mockup's label */
-.setrow button.n{appearance:none;border:0;background:none;cursor:pointer;min-height:44px;padding:0;text-align:start;color:var(--color-ink-2);font:inherit;font-size:var(--type-footnote-size);font-weight:600;border-radius:10px}
-.setrow button.n:hover{color:var(--color-ink)}
-.setrow.cur button.n{color:var(--color-accent-ink)}
 .exname small .icon{width:15px;height:15px;color:var(--color-graphic);flex:none}
 .sheet[data-app="training"] .sheet-head h3{min-width:0}
 .sheet[data-app="training"] .sheet-head .icon-btn{background:var(--color-fill);color:var(--color-ink)}
@@ -93,3 +89,13 @@
 .cmp .exfig{margin:0}.cmp img{width:100%;height:auto;border-radius:12px;display:block;background:var(--color-fill);min-height:120px}
 .cmp figcaption{font-size:var(--type-footnote-size,13px);overflow-wrap:anywhere}
 .sr-only:focus-visible+*{outline:2px solid currentColor}
+
+.why>summary{min-height:44px;display:inline-flex;align-items:center;cursor:pointer;font-size:var(--type-footnote-size);font-weight:600;color:var(--color-accent-ink);list-style:none}
+.why>summary::-webkit-details-marker{display:none}
+.why>p{font-size:var(--type-footnote-size);color:var(--color-ink-2);line-height:1.45}
+[data-app="training"] .fl-num .fl-in{width:100%;border:0;background:transparent;color:var(--color-ink);text-align:center;font:700 calc(2.75rem * var(--text-scale))/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-height:52px;padding:0}
+[data-look="almanac"] [data-app="training"] .fl-num .fl-in{font-family:var(--font-serif);font-weight:400}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.tags span{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:14px;background:var(--color-surface);font-size:var(--type-footnote-size);font-weight:600;color:var(--color-ink)}
+.datenav .input{flex:1;min-width:0;text-align:center;background:transparent!important}
+.row-main{appearance:none;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;flex:1;min-width:0;min-height:44px;display:grid;align-content:center;padding:0}

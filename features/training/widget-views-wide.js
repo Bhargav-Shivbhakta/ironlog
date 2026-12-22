@@ -5,7 +5,7 @@ import { logger, doneView, restView, plan } from './widget-views-core.js';
 
 function readyLine(m) {
   const rd = m.readiness();
-  if (!rd) return `<button type="button" class="rline" data-act="t.sheet|checkin"><b>${ic('clipboard-check', 'icon--s')}Check in for readiness</b><span>Weight, sleep, energy, soreness. About 20 seconds.</span></button>`;
+  if (!rd) return `<button type="button" class="rline" data-act="t.sheet|checkin"><b>${ic('clipboard-check', 'icon--s')}Check in for readiness</b></button>`;
   return `<button type="button" class="rline ${rd.tone}" data-act="t.sheet|ready"><b><i class="tone"></i>${rd.lab} · ${rd.sc} of 100</b><span>${rd.R.slice(0, 3).map((r) => r[1]).join(' · ')}</span></button>`;
 }
 export function exList(m, n, skipCur) {

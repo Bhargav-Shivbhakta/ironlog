@@ -74,6 +74,6 @@ export function dashboardTiles(p, today, dailyDesc) {
   if (dailyDesc && dailyDesc.length) {
     const latest = dailyDesc[0];
     Object.assign(t, { latestWeight: latest.weight, weight: { value: latest.weight ?? '—', foot: 'Logged ' + latest.date }, togo: latest.weight ? (latest.weight - pg.targetWeight).toFixed(1) : '—' });
-  } else Object.assign(t, { latestWeight: null, weight: { value: pg.startWeight, foot: 'Starting weight' }, togo: (pg.startWeight - pg.targetWeight).toFixed(1) });
+  } else Object.assign(t, { latestWeight: null, weight: { value: pg.startWeight ?? '—', foot: 'Starting weight' }, togo: pg.startWeight === null ? '—' : (pg.startWeight - pg.targetWeight).toFixed(1) });
   return t;
 }

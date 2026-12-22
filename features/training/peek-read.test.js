@@ -44,7 +44,7 @@ test('a rest day and a saved workout draw the same', async () => {
 });
 test('Wide and Tall: the extras (streak, goals) come from the same reads', async () => {
   const x = await make(); const R = createRead({ store: x.store, today: x.today, kv: x.kv }), G = await import('../../engines/training/read-goals.js'), E = await import('./model-extras.js');
-  Object.assign(R, G.goalReads({ store: x.store, today: x.today })); const deps = { store: x.store, profileId: 'alex', partnerStreak: async () => ({ name: 'Sam', days: 6 }), diet: async () => ({ kcal: [1240, 2300], protein: [96, 150] }) };
+  Object.assign(R, G.goalReads({ store: x.store, today: x.today }), (await import('../../engines/training/read-more.js')).moreReads({ store: x.store, today: x.today, lifts: R.lifts })); const deps = { store: x.store, profileId: 'alex', partnerStreak: async () => ({ name: 'Sam', days: 6 }), diet: async () => ({ kcal: [1240, 2300], protein: [96, 150] }) };
   const prof = x.profile, S = await trainingReaders({ engine: R, deps, kv: x.kv, today: x.today, now: x.now, profile: prof, units: {}, light: true }).readState({ withExtras: E.extrasOf({ engine: R, deps, today: x.today, profile: prof }).all }), f = x.model.state;
   assert.deepEqual(S.goals, f.goals); assert.deepEqual(S.streak, f.streak); assert.equal(S.partner, f.partner);
   const mk = (s) => ({ get state() { return s; }, ...viewOf(() => s, { now: x.now }) }); assert.equal(wide.bodyWT(mk(S), 'W'), wide.bodyWT(mk(f), 'W')); assert.equal(wide.bodyWT(mk(S), 'T'), wide.bodyWT(mk(f), 'T'));

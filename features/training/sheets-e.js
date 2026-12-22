@@ -6,7 +6,7 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const row = (x, lib, act) => `<li><button type="button" class="row" data-act="${act}|${esc(x.id)}"><span class="row-text"><span class="row-title">${esc(x.name)}</span><span class="row-sub">${esc(lib.label(x))}</span></span><span class="row-trail">${ic('chevron-right')}</span></button></li>`;
 export function pick(m, D) {
   const e = m.curEx(), lib = D.lib, cur = e && lib.match(e.name), alt = cur ? lib.alternatives(cur, D.eq) : [];
-  const b = !e ? '<p class="wsub">Nothing to swap today.</p>' : `<p class="wsub" style="font-size:var(--type-subhead-size)">Instead of <b>${esc(e.name)}</b>. Same sets and reps, the weight carries over, only your equipment.</p>` +
+  const b = !e ? '<p class="wsub">Nothing to swap today.</p>' : `<p class="wsub" style="font-size:var(--type-subhead-size)">Instead of <b>${esc(e.name)}</b>. Same sets and reps.</p>` +
     (alt.length ? `<ul class="list grp">${alt.map((x) => row(x, lib, 't.pick.go').replace('t.pick.go|', 't.pick.go|')).join('')}</ul>` : `<p class="wsub">${cur ? 'No like-for-like move fits your equipment. Add equipment or browse the library.' : 'This exercise is not in the library yet. Browse the library to pick one.'}</p>`);
   return { t: 'Swap exercise', sub: e ? e.name : '', b, f: btn('sheet|library', 'Browse all exercises', 'btn--neutral btn--block', 'search') + btn('sheet|equipment', 'My equipment', 'btn--plain btn--block', 'dumbbell') };
 }
@@ -29,8 +29,8 @@ export function exinfo(m, D) {
 }
 export function equipment(m, D) {
   const own = new Set(D.eq), on = (k) => own.has(k);
-  const b = `<p class="wsub" style="font-size:var(--type-subhead-size)">Swaps only suggest what you can do with this.</p><div class="wrow2" style="flex-wrap:wrap">${btn('eq.p|gym', 'Full gym', 'btn--neutral')}${btn('eq.p|home', 'Home', 'btn--neutral')}${btn('eq.p|none', 'No equipment', 'btn--neutral')}</div>` +
+  const b = `<p class="wsub" style="font-size:var(--type-subhead-size)">Swaps use only these.</p><div class="wrow2" style="flex-wrap:wrap">${btn('eq.p|gym', 'Full gym', 'btn--neutral')}${btn('eq.p|home', 'Home', 'btn--neutral')}${btn('eq.p|none', 'No equipment', 'btn--neutral')}</div>` +
     `<ul class="list grp">${EQUIPMENT.map(([k, n]) => `<li><label class="row"><span class="row-text"><span class="row-title">${n}</span></span><input type="checkbox" class="toggle" role="switch" ${on(k) ? 'checked ' : ''}data-act="t.eq.t|${esc(k)}" aria-label="${n}"></label></li>`).join('')}</ul>` +
-    `<p class="lh">Pictures</p><ul class="list grp"><li><label class="row"><span class="row-text"><span class="row-title">Show exercise pictures</span><span class="row-sub">Loaded from the free exercise library on the web</span></span><input type="checkbox" class="toggle" role="switch" ${D.media ? 'checked ' : ''}data-act="t.media|${D.media ? 0 : 1}" aria-label="Show exercise pictures"></label></li></ul>`;
+    `<p class="lh">Pictures</p><ul class="list grp"><li><label class="row"><span class="row-text"><span class="row-title">Show exercise pictures</span><span class="row-sub">Loaded from the web</span></span><input type="checkbox" class="toggle" role="switch" ${D.media ? 'checked ' : ''}data-act="t.media|${D.media ? 0 : 1}" aria-label="Show exercise pictures"></label></li></ul>`;
   return { t: 'My equipment', sub: own.size + ' kinds', b, f: '' };
 }

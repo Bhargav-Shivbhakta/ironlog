@@ -1,0 +1,550 @@
+[
+ {
+  "name": "P1 See the weight trend and body details",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|progress\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "expect": ".tr-page, .tr-sheet"
+   },
+   {
+    "expect": "text=Weight trend"
+   },
+   {
+    "expect": "#tr-h"
+   }
+  ]
+ },
+ {
+  "name": "P2 See totals, medals, consistency and strength",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|progress\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"tp.seg|training\"]"
+   },
+   {
+    "expect": ".tr-medals"
+   },
+   {
+    "expect": ".tr-heat"
+   },
+   {
+    "expect": "#tr-sx"
+   }
+  ]
+ },
+ {
+  "name": "P3 See cardio totals and session length",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|progress\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"tp.seg|training\"]"
+   },
+   {
+    "expect": "text=Session length"
+   },
+   {
+    "expect": "text=Cardio"
+   }
+  ]
+ },
+ {
+  "name": "P4 See the energy card and 7-day food",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|progress\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"tp.seg|food\"]"
+   },
+   {
+    "expect": "text=Energy today"
+   },
+   {
+    "expect": "text=Last 7 days"
+   }
+  ]
+ },
+ {
+  "name": "H1 Browse past workouts",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|history\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "expect": ".tr-open"
+   }
+  ]
+ },
+ {
+  "name": "H2 Open one workout",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|history\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": ".tr-open",
+    "setup": true
+   },
+   {
+    "expect": ".tr-ex"
+   }
+  ]
+ },
+ {
+  "name": "H3 Fix a weight in a past workout, with Undo",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|history\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act^=\"tp.edit|\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-w] >> nth=0",
+     "61"
+    ]
+   },
+   {
+    "click": ".sheet [data-save]"
+   },
+   {
+    "expect": "text=Workout updated"
+   },
+   {
+    "click": ".toast-action",
+    "undo": true
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "H4 Delete a past workout, with Undo",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|history\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act^=\"tp.del|\"]"
+   },
+   {
+    "expect": "text=Workout deleted"
+   },
+   {
+    "click": ".toast-action",
+    "undo": true
+   }
+  ]
+ },
+ {
+  "name": "H5 Delete several and restore one",
+  "taps": 9,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|history\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"tp.select\"]"
+   },
+   {
+    "click": ".tr-row [data-act^=\"tp.pick|\"] >> nth=0"
+   },
+   {
+    "click": ".tr-row [data-act^=\"tp.pick|\"] >> nth=2"
+   },
+   {
+    "click": "[data-act=\"tp.delsel\"]"
+   },
+   {
+    "click": "css=dialog button[value=\"ok\"]"
+   },
+   {
+    "expect": "text=2 workouts deleted"
+   },
+   {
+    "click": "[data-act=\"tp.page|trash\"]"
+   },
+   {
+    "click": ".tr-gone [data-act^=\"tp.restore|\"]"
+   },
+   {
+    "expect": "text=Restored"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "H6 Delete a whole week, with Undo",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|history\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act^=\"tp.weekdel|\"]"
+   },
+   {
+    "click": "css=dialog button[value=\"ok\"]"
+   },
+   {
+    "expect": "text=Week deleted"
+   },
+   {
+    "click": ".toast-action",
+    "undo": true
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "H7 Search history",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|history\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "type": [
+     "#tr-q",
+     "zzzz"
+    ]
+   },
+   {
+    "expect": "text=Nothing matches."
+   }
+  ]
+ },
+ {
+  "name": "H8 Jump to a date",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|history\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"tp.filters\"]",
+    "setup": true
+   },
+   {
+    "fill": [
+     "#tr-jump",
+     "2026-11-10"
+    ]
+   },
+   {
+    "click": "[data-act=\"tp.jump\"]"
+   },
+   {
+    "expect": ".tr-row.is-found"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "H9 Check-ins and cardio tables",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|history\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"tp.table|cardio\"]"
+   },
+   {
+    "expect": ".tr-open"
+   },
+   {
+    "click": "[data-act=\"tp.table|daily\"]",
+    "setup": true
+   },
+   {
+    "expect": ".tr-open"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "H10 Delete one for good",
+  "taps": 6,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|history\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act^=\"tp.del|\"]"
+   },
+   {
+    "click": "[data-act=\"tp.page|trash\"]"
+   },
+   {
+    "click": ".tr-gone [data-act^=\"tp.purge|\"]"
+   },
+   {
+    "click": "css=dialog button[value=\"ok\"]"
+   },
+   {
+    "expect": "text=Deleted for good"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "B1 Save a full backup",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|progress\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"tp.page|backup\"]"
+   },
+   {
+    "click": "[data-act=\"tp.backup\"]"
+   },
+   {
+    "expect": "text=records saved"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "B2 Open How this works",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|progress\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"tp.help\"]"
+   },
+   {
+    "expect": "text=A rest timer starts"
+   }
+  ]
+ },
+ {
+  "name": "B3 Body details saved",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|progress\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "type": [
+     "#tr-h",
+     "181"
+    ]
+   },
+   {
+    "click": "[data-act=\"tp.body.save\"]"
+   },
+   {
+    "expect": "text=Body details saved"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "Volume chart on Progress",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|progress\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"tp.seg|training\"]"
+   },
+   {
+    "expect": "[data-act=\"tp.volview|0\"]"
+   }
+  ]
+ },
+ {
+  "name": "P5 Go from Training to Diet",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"tp.page|progress\"]"
+   },
+   {
+    "click": "[data-act=\"tp.help.ok\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"tp.seg|food\"]"
+   },
+   {
+    "click": "[data-act=\"tp.diet\"] >> nth=-1"
+   },
+   {
+    "wait": 5000
+   },
+   {
+    "expect": "html[data-door=\"diet\"]"
+   }
+  ],
+  "once": true
+ }
+]

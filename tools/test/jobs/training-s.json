@@ -3,7 +3,12 @@
   "name": "S S: Check in, then Save",
   "taps": 2,
   "daily": true,
+  "fresh": true,
+  "see": ".widget[data-type=\"training\"]",
   "steps": [
+   {
+    "wait": 3500
+   },
    {
     "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|checkin\"]"
    },
@@ -22,7 +27,12 @@
   "name": "S S: Start (after the check-in)",
   "taps": 1,
   "daily": true,
+  "fresh": true,
+  "see": ".widget[data-type=\"training\"]",
   "steps": [
+   {
+    "wait": 3500
+   },
    {
     "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|checkin\"]",
     "setup": true
@@ -33,6 +43,9 @@
    },
    {
     "expect": "Checked in"
+   },
+   {
+    "wait": 8000
    },
    {
     "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|guided\"]"

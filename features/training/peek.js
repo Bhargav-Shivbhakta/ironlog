@@ -18,6 +18,7 @@ export async function peek(h, reg, c = {}) {      // lazy.js PEEKS: via('../trai
   reg.register({ type: 'training', app: 'training', title: 'Training logger', icon: 'dumbbell', async load(size) {
     const wide = size === 'W' || size === 'T', t = h.today(), R = createRead({ store: h.store, today: h.today, kv: h.kv });
     const [X, G, E] = wide ? await Promise.all([import('./widget-views-wide.js'), import('../../engines/training/read-goals.js'), import('./model-extras.js'), style(c, 'training-wide')]) : [];
+    if (wide) Object.assign(R, (await import('../../engines/training/read-more.js')).moreReads({ store: h.store, today: h.today, lifts: R.lifts }));
     if (G) Object.assign(R, G.goalReads({ store: h.store, today: h.today }));
     const deps = { store: h.store, profileId: h.me(), partnerStreak: async () => null, ...(wide ? { ...(h.ports && h.ports.training), diet: h.shims && h.shims.trainingDiet } : {}) }, units = {};
     const [S] = await Promise.all([trainingReaders({ engine: R, deps, kv: h.kv, today: h.today, now: h.now, profile: baseProfile(t), units, light: true }).readState({ withExtras: E && E.extrasOf({ engine: R, deps, today: h.today, profile: baseProfile(t) }).all }), css]);

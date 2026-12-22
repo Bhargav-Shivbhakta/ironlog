@@ -3,7 +3,12 @@
   "name": "W Wide: readiness line opens the check-in",
   "taps": 1,
   "daily": true,
+  "fresh": true,
+  "see": ".widget[data-type=\"training\"]",
   "steps": [
+   {
+    "wait": 3500
+   },
    {
     "click": ".widget[data-type=\"training\"] .rline"
    },
@@ -16,7 +21,12 @@
   "name": "W Wide: list on the left, logger on the right",
   "taps": 1,
   "daily": true,
+  "fresh": true,
+  "see": ".widget[data-type=\"training\"]",
   "steps": [
+   {
+    "wait": 3500
+   },
    {
     "expect": ".widget[data-type=\"training\"] .wide-l"
    },
@@ -35,7 +45,12 @@
   "name": "W Wide: \u22ef is there",
   "taps": 1,
   "daily": true,
+  "fresh": true,
+  "see": ".widget[data-type=\"training\"]",
   "steps": [
+   {
+    "wait": 3500
+   },
    {
     "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
    },

@@ -4,7 +4,10 @@ const loc=(p,s)=>cssLike(s)?p.locator(s).first():p.locator('button,a,[role=butto
 const any=(p,s)=>cssLike(s)?p.locator(s).first():p.getByText(s).first();
 const T=require('./taps');
 module.exports=async function(p,jobs,reload,toastCover){const res=[];
- for(const j of jobs){let err=null,taps=0;if(!T.chained(j))await reload();
+ for(const j of jobs){let err=null,taps=0;
+  // job.fresh: forget what the earlier jobs saved before the reload; job.see: bring that element into view (a widget below the fold draws only then)
+  if(!T.chained(j)){if(j.fresh)await p.evaluate(async()=>{history.replaceState(null,'',location.pathname+location.search);localStorage.clear();sessionStorage.clear();for(const d of(indexedDB.databases?await indexedDB.databases():[]))indexedDB.deleteDatabase(d.name)}).catch(()=>{});await reload()}
+  if(j.see)await p.locator(j.see).first().scrollIntoViewIfNeeded({timeout:5000}).catch(()=>{});
   try{for(const s of j.steps){
     if(s.click!=null){await loc(p,s.click).click({timeout:3000});if(T.isTap(s))taps++;await p.waitForTimeout(250)}
     else if(s.fill){await loc(p,s.fill[0]).fill(s.fill[1],{timeout:3000});await p.waitForTimeout(100)}

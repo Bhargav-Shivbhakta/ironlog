@@ -3,7 +3,12 @@
   "name": "T Tall: goal rings open the goals",
   "taps": 1,
   "daily": true,
+  "fresh": true,
+  "see": ".widget[data-type=\"training\"]",
   "steps": [
+   {
+    "wait": 3500
+   },
    {
     "click": ".widget[data-type=\"training\"] .goal"
    },
@@ -16,7 +21,12 @@
   "name": "T Tall: logger and up-next list on the page",
   "taps": 1,
   "daily": true,
+  "fresh": true,
+  "see": ".widget[data-type=\"training\"]",
   "steps": [
+   {
+    "wait": 3500
+   },
    {
     "expect": ".widget[data-type=\"training\"] .goals"
    },
@@ -38,7 +48,12 @@
   "name": "T Tall: jump to an exercise in the list",
   "taps": 1,
   "daily": true,
+  "fresh": true,
+  "see": ".widget[data-type=\"training\"]",
   "steps": [
+   {
+    "wait": 3500
+   },
    {
     "click": ".widget[data-type=\"training\"] .jump.xr-on"
    },

@@ -38,7 +38,8 @@ export function trainingReaders({ engine, deps, kv, today, now, profile, units, 
     const ck = await engine.checkin(date), rd = readinessFor(ck);
     const rec = rest ? null : await engine.workout(date, mode, dn);
     const lifts = await engine.lifts();
-    const list = planned.concat(meta.extra || []);
+    const saved2 = !rest && engine.custom ? await engine.custom(dn) : [], forGood = new Set(saved2.map((p) => p.id));
+    const list = planned.concat(saved2.filter((p) => !planned.some((q) => q.id === p.id)), meta.extra || []);
     for (const e of (rec && rec.exercises) || []) if (!list.some((p) => p.id === e.id)) list.push({ id: e.id, name: e.name, sets: e.sets.length, repMin: 10, repMax: 12, rest: 90, custom: true });
     const ex = [];
     ex.push(...await Promise.all(list.map((p) => buildEx(p, date, rec, rd.score, meta, lifts))));   // one read each, side by side (REPORT 4.6: the engine should batch lastTime)
@@ -48,8 +49,9 @@ export function trainingReaders({ engine, deps, kv, today, now, profile, units, 
     const saved = !!(rec && rec.sessions && rec.sessions.length);
     const warmItems = (resolved && plan.engine.warmupFor(date, dn, 1) && plan.engine.warmupFor(date, dn, 1).items) || WARM_DEFAULT;
     S = { mode, periodNote: mode === 'period' ? engine.period.cardioNote(profile, dn) : '', date, day: dn, planDay, swappedFrom: swapped, restDay: rest, planName: useAsg ? asg.name : titleOf(sched, rest), assigned: asg ? { by: asg.by, name: asg.name, on: useAsg } : null, sched, ex, cur: 0, checkin: ck, readiness: rd, saved, savedAt: saved ? hhmm(rec.sessions[rec.sessions.length - 1].endedAt) : '',
-      startedAt: saved ? Date.parse(rec.sessions[rec.sessions.length - 1].startedAt) : (live && live.date === date ? live.startedAt : null), live: lst.state, rest: { on: false }, cardio,
+      startedAt: saved ? Date.parse(rec.sessions[rec.sessions.length - 1].startedAt) : (live && live.date === date ? live.startedAt : null), live: lst.state, rest: { on: false }, cardio, guided: !!(live && live.floor && live.date === date && !saved),
       warm: warmItems.map((t) => [t, warmDone.has(String(t))]), meta, dur: saved ? rec.sessionDurationSec : 0, persisted: !!rec };
+    for (const e of S.ex) if (forGood.has(e.id)) e.perm = true;
     S.cur = Math.max(0, S.ex.findIndex((e) => !e.removed && !e.skip && e.sets.some((s) => !s.d)));
     if (withExtras) await withExtras(S);
     const rs = await engine.rests.restore(now()), key = Object.keys(rs)[0];
@@ -68,7 +70,7 @@ export function trainingReaders({ engine, deps, kv, today, now, profile, units, 
     });
     const hist = light ? null : (await engine.records(p.name)).heaviest;          // the best is drawn by the sheets only
     return { id: p.id, name: p.name, rr: [p.repMin, p.repMax], rest: p.rest || 90, unit, sets, last: lastSets, best: hist ? [hist.weight, hist.reps] : [0, 0], sess: [0, 0],
-      skip: (meta.skipped || []).includes(p.id), removed: (meta.removed || []).includes(p.id), custom: !!p.custom, supersetId: saved && saved.supersetId != null ? saved.supersetId : null,
+      ...(p.repUnit === 'sec' ? { repUnit: 'sec' } : {}), ...(p.muscleGroup ? { muscleGroup: p.muscleGroup } : {}), ...(p.movementType ? { movementType: p.movementType } : {}), ...(p.equip || p.target ? { equip: p.equip || p.target } : {}), skip: (meta.skipped || []).includes(p.id), removed: (meta.removed || []).includes(p.id), custom: !!p.custom, supersetId: saved && saved.supersetId != null ? saved.supersetId : null,
       prog: { action: prog.action, reason: prog.reason, reps: prog.reps, weight: prog.weight } };
   }
   return { readState, buildEx };
