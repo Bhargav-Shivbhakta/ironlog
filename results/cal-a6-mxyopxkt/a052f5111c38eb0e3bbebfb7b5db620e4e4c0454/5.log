@@ -1,0 +1,415 @@
+$ node --test engines/calendar/test/*.test.js features/calendar/peek.test.js
+TAP version 13
+# Subtest: every write has an Undo that restores the exact state
+ok 1 - every write has an Undo that restores the exact state
+  ---
+  duration_ms: 45.276295
+  type: 'test'
+  ...
+# Subtest: a deleted event can be restored from the bin; the bin keeps it
+ok 2 - a deleted event can be restored from the bin; the bin keeps it
+  ---
+  duration_ms: 6.667105
+  type: 'test'
+  ...
+# Subtest: read-only (outside) events cannot be changed or deleted here; nothing is sent to the source
+ok 3 - read-only (outside) events cannot be changed or deleted here; nothing is sent to the source
+  ---
+  duration_ms: 2.320455
+  type: 'test'
+  ...
+# Subtest: clash check: overlap warns with a free time; a different day does not
+ok 4 - clash check: overlap warns with a free time; a different day does not
+  ---
+  duration_ms: 4.804226
+  type: 'test'
+  ...
+# Subtest: shared events live in the household; a partner without access sees nothing of mine
+ok 5 - shared events live in the household; a partner without access sees nothing of mine
+  ---
+  duration_ms: 23.039789
+  type: 'test'
+  ...
+# Subtest: offline: writes are kept and the week can still be read from the device copy
+ok 6 - offline: writes are kept and the week can still be read from the device copy
+  ---
+  duration_ms: 5.251447
+  type: 'test'
+  ...
+# Subtest: sync torture: 3 devices, 1,000 random edits, no event is lost
+ok 7 - sync torture: 3 devices, 1,000 random edits, no event is lost
+  ---
+  duration_ms: 1184.87813
+  type: 'test'
+  ...
+# Subtest: settings read back from the store (with its stamps) can be saved again
+ok 8 - settings read back from the store (with its stamps) can be saved again
+  ---
+  duration_ms: 1.630257
+  type: 'test'
+  ...
+# Subtest: a birthday is personal or household, chosen per birthday; each undoes and survives a reload
+ok 9 - a birthday is personal or household, chosen per birthday; each undoes and survives a reload
+  ---
+  duration_ms: 4.193804
+  type: 'test'
+  ...
+# Subtest: shared milestones: shared through the circles port, kept for me when the port is missing or fails, undo unshares, circle items come in read-only
+ok 10 - shared milestones: shared through the circles port, kept for me when the port is missing or fails, undo unshares, circle items come in read-only
+  ---
+  duration_ms: 4.519393
+  type: 'test'
+  ...
+# Subtest: partnerId and people accept a plain value or nothing (not only a function)
+ok 11 - partnerId and people accept a plain value or nothing (not only a function)
+  ---
+  duration_ms: 4.717707
+  type: 'test'
+  ...
+# (node:5058) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/calendar/html.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a repeat can end on a day said in words
+ok 12 - a repeat can end on a day said in words
+  ---
+  duration_ms: 34.458098
+  type: 'test'
+  ...
+# Subtest: 5 and 15 minute alerts are offered again; only real colours are kept
+ok 13 - 5 and 15 minute alerts are offered again; only real colours are kept
+  ---
+  duration_ms: 0.545399
+  type: 'test'
+  ...
+# Subtest: colour survives an edit; an event can sit on the partner’s calendar and move between the two
+ok 14 - colour survives an edit; an event can sit on the partner’s calendar and move between the two
+  ---
+  duration_ms: 35.719922
+  type: 'test'
+  ...
+# Subtest: a refused write to the partner’s calendar is said plainly, not thrown
+ok 15 - a refused write to the partner’s calendar is said plainly, not thrown
+  ---
+  duration_ms: 2.347067
+  type: 'test'
+  ...
+# Subtest: messages say days in words
+ok 16 - messages say days in words
+  ---
+  duration_ms: 4.615467
+  type: 'test'
+  ...
+# Subtest: kinds of yearly day: add one, delete one, days move and Undo brings it back
+ok 17 - kinds of yearly day: add one, delete one, days move and Undo brings it back
+  ---
+  duration_ms: 3.558324
+  type: 'test'
+  ...
+# Subtest: a routine block knows the open tasks tied to it
+ok 18 - a routine block knows the open tasks tied to it
+  ---
+  duration_ms: 1.362918
+  type: 'test'
+  ...
+# Subtest: a double tap writes once: the same Add twice at the same moment, the same control twice, not two different ones
+ok 19 - a double tap writes once: the same Add twice at the same moment, the same control twice, not two different ones
+  ---
+  duration_ms: 7.878461
+  type: 'test'
+  ...
+# Subtest: eventOccursOn: the old repeat rules give the same days (3 zones, 600 events x 120 days)
+ok 20 - eventOccursOn: the old repeat rules give the same days (3 zones, 600 events x 120 days)
+  ---
+  duration_ms: 328.831808
+  type: 'test'
+  ...
+# Subtest: findScheduleConflicts: same clashes (events and routine blocks)
+ok 21 - findScheduleConflicts: same clashes (events and routine blocks)
+  ---
+  duration_ms: 986.722209
+  type: 'test'
+  ...
+# Subtest: reminders: hitsDate, days in a month, the day line and the banner match
+ok 22 - reminders: hitsDate, days in a month, the day line and the banner match
+  ---
+  duration_ms: 6.37937
+  type: 'test'
+  ...
+# Subtest: reminder titles and the banner words equal the live ones (emoji aside)
+ok 23 - reminder titles and the banner words equal the live ones (emoji aside)
+  ---
+  duration_ms: 3.686579
+  type: 'test'
+  ...
+# Subtest: chores due: the same day for every kind of chore (3 zones)
+ok 24 - chores due: the same day for every kind of chore (3 zones)
+  ---
+  duration_ms: 12.466381
+  type: 'test'
+  ...
+# Subtest: routine blocks of a weekday: same titles, order and times as the live Calendar
+ok 25 - routine blocks of a weekday: same titles, order and times as the live Calendar
+  ---
+  duration_ms: 212.09928
+  type: 'test'
+  ...
+# Subtest: time words: fmtScheduleTime, displayTime, toMinutes, minutesToTime
+ok 26 - time words: fmtScheduleTime, displayTime, toMinutes, minutesToTime
+  ---
+  duration_ms: 13.42708
+  type: 'test'
+  ...
+# Subtest: the day list order: timed by time, untimed after (live eventsFor)
+ok 27 - the day list order: timed by time, untimed after (live eventsFor)
+  ---
+  duration_ms: 282.810243
+  type: 'test'
+  ...
+# Subtest: freeFrom: the same free start as the approved mockup (2,000 busy days)
+ok 28 - freeFrom: the same free start as the approved mockup (2,000 busy days)
+  ---
+  duration_ms: 34.705129
+  type: 'test'
+  ...
+# Subtest: grid: overlapping blocks sit side by side; touching blocks do not
+ok 29 - grid: overlapping blocks sit side by side; touching blocks do not
+  ---
+  duration_ms: 2.126769
+  type: 'test'
+  ...
+# Subtest: grid: no two blocks in one lane ever overlap (400 random days)
+ok 30 - grid: no two blocks in one lane ever overlap (400 random days)
+  ---
+  duration_ms: 10.096009
+  type: 'test'
+  ...
+# Subtest: grid: 5-minute snap, drag keeps the length, resize never goes below 5 min or past midnight
+ok 31 - grid: 5-minute snap, drag keeps the length, resize never goes below 5 min or past midnight
+  ---
+  duration_ms: 0.615536
+  type: 'test'
+  ...
+# Subtest: grid: hours widen to fit, the now-line shows only today inside the grid
+ok 32 - grid: hours widen to fit, the now-line shows only today inside the grid
+  ---
+  duration_ms: 0.47662
+  type: 'test'
+  ...
+# Subtest: dragging a block changes the time and the length through the engine; Undo puts it back; invitees are told on a move
+ok 33 - dragging a block changes the time and the length through the engine; Undo puts it back; invitees are told on a move
+  ---
+  duration_ms: 35.326771
+  type: 'test'
+  ...
+# (node:5085) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/server.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: single-day changes join their series, or wait for the record we already have
+ok 34 - single-day changes join their series, or wait for the record we already have
+  ---
+  duration_ms: 2.23857
+  type: 'test'
+  ...
+# Subtest: iCloud calendar text is read, and written back with its version
+ok 35 - iCloud calendar text is read, and written back with its version
+  ---
+  duration_ms: 15.663997
+  type: 'test'
+  ...
+# Subtest: after a full read, an event removed there is removed here; other windows, calendars and waiting edits are left alone
+ok 36 - after a full read, an event removed there is removed here; other windows, calendars and waiting edits are left alone
+  ---
+  duration_ms: 0.465895
+  type: 'test'
+  ...
+# Subtest: messages, links, travel time and templates are saved with Undo; a travel time gives a time-to-leave alert
+ok 37 - messages, links, travel time and templates are saved with Undo; a travel time gives a time-to-leave alert
+  ---
+  duration_ms: 23.77602
+  type: 'test'
+  ...
+# Subtest: the app's names reach the calendar callables in the server's shapes
+ok 38 - the app's names reach the calendar callables in the server's shapes
+  ---
+  duration_ms: 0.782968
+  type: 'test'
+  ...
+# Subtest: with the live listener on, an added event is held once
+ok 39 - with the live listener on, an added event is held once
+  ---
+  duration_ms: 2.519739
+  type: 'test'
+  ...
+# Subtest: engine files run in the browser and the server alike: no Node-only names, no SDK, no toISOString, at most 300 lines
+ok 40 - engine files run in the browser and the server alike: no Node-only names, no SDK, no toISOString, at most 300 lines
+  ---
+  duration_ms: 8.972166
+  type: 'test'
+  ...
+# Subtest: every engine module imports cleanly
+ok 41 - every engine module imports cleanly
+  ---
+  duration_ms: 45.412246
+  type: 'test'
+  ...
+# Subtest: strings: every t('...') in features/calendar and the engine is in the one strings table (CR-98)
+ok 42 - strings: every t('...') in features/calendar and the engine is in the one strings table (CR-98)
+  ---
+  duration_ms: 5.873278
+  type: 'test'
+  ...
+# Subtest: strings: slots are filled, a missing key shows itself, a slot left empty stays visible
+ok 43 - strings: slots are filled, a missing key shows itself, a slot left empty stays visible
+  ---
+  duration_ms: 1.142828
+  type: 'test'
+  ...
+# Subtest: strings: nothing on screen is over 12 words, and no developer words
+ok 44 - strings: nothing on screen is over 12 words, and no developer words
+  ---
+  duration_ms: 4.009073
+  type: 'test'
+  ...
+# Subtest: parser corpus: at least 98% exact (280 phrases)
+ok 45 - parser corpus: at least 98% exact (280 phrases)
+  ---
+  duration_ms: 86.698751
+  type: 'test'
+  ...
+# Subtest: parser: birthdays, people, no fixed names, empty and odd input
+ok 46 - parser: birthdays, people, no fixed names, empty and odd input
+  ---
+  duration_ms: 52.986109
+  type: 'test'
+  ...
+# Subtest: repeat rules: weekly, every other, nth weekday, until, count, skip, leap and month ends
+ok 47 - repeat rules: weekly, every other, nth weekday, until, count, skip, leap and month ends
+  ---
+  duration_ms: 16.8635
+  type: 'test'
+  ...
+# Subtest: events expand: repeats, one moved, one cancelled, multi-day, all-day, shared and partner
+ok 48 - events expand: repeats, one moved, one cancelled, multi-day, all-day, shared and partner
+  ---
+  duration_ms: 1.533145
+  type: 'test'
+  ...
+# Subtest: legacy Schedule events read the same and keep their days
+ok 49 - legacy Schedule events read the same and keep their days
+  ---
+  duration_ms: 1.621886
+  type: 'test'
+  ...
+# Subtest: model: build checks, links in the place, long text is cut, alerts
+ok 50 - model: build checks, links in the place, long text is cut, alerts
+  ---
+  duration_ms: 1.284158
+  type: 'test'
+  ...
+# Subtest: time zones: two zones, flights across midnight, DST in spring and autumn
+ok 51 - time zones: two zones, flights across midnight, DST in spring and autumn
+  ---
+  duration_ms: 17.221177
+  type: 'test'
+  ...
+# Subtest: ics: read, write, read again (repeat, skip, zone, all day, alarm, attendee, cancelled, changed one)
+ok 52 - ics: read, write, read again (repeat, skip, zone, all day, alarm, attendee, cancelled, changed one)
+  ---
+  duration_ms: 3.482129
+  type: 'test'
+  ...
+# Subtest: find a time: both free, buffers, windows, today, three spread slots
+ok 53 - find a time: both free, buffers, windows, today, three spread slots
+  ---
+  duration_ms: 1.550646
+  type: 'test'
+  ...
+# Subtest: views: day order, strip, month grid and table, heavy weeks, search and jump, deadlines, countdown, main action
+ok 54 - views: day order, strip, month grid and table, heavy weeks, search and jump, deadlines, countdown, main action
+  ---
+  duration_ms: 2.262375
+  type: 'test'
+  ...
+# Subtest: birthdays: next date, leap day, age, upcoming, plan by circle, gift ideas, validate
+ok 55 - birthdays: next date, leap day, age, upcoming, plan by circle, gift ideas, validate
+  ---
+  duration_ms: 0.59947
+  type: 'test'
+  ...
+# Subtest: plan tray, suggestions before deadlines, steps, trips, meals out
+ok 56 - plan tray, suggestions before deadlines, steps, trips, meals out
+  ---
+  duration_ms: 1.232896
+  type: 'test'
+  ...
+# Subtest: alerts: defaults by kind, quiet when off, join alert, birthdays, reconcile, no title on the lock screen
+ok 57 - alerts: defaults by kind, quiet when off, join alert, birthdays, reconcile, no title on the lock screen
+  ---
+  duration_ms: 0.837446
+  type: 'test'
+  ...
+# Subtest: booking slots, request check, summary; invites; subscriptions; backup
+ok 58 - booking slots, request check, summary; invites; subscriptions; backup
+  ---
+  duration_ms: 1.194361
+  type: 'test'
+  ...
+# Subtest: external merge: create once, no copy on re-sync, deleted here stays deleted, remote delete, write-back plan, duplicates
+ok 59 - external merge: create once, no copy on re-sync, deleted here stays deleted, remote delete, write-back plan, duplicates
+  ---
+  duration_ms: 2.053903
+  type: 'test'
+  ...
+# Subtest: server calls: every failure has a plain message; no call when off or offline; picture needs consent
+ok 60 - server calls: every failure has a plain message; no call when off or offline; picture needs consent
+  ---
+  duration_ms: 1.951885
+  type: 'test'
+  ...
+# Subtest: strings: every word comes from one place; unknown keys show themselves; slots fill
+ok 61 - strings: every word comes from one place; unknown keys show themselves; slots fill
+  ---
+  duration_ms: 0.126074
+  type: 'test'
+  ...
+# Subtest: parseRepeat asks for the calendar shape and understands {freq,every,days} and "no repeat"
+ok 62 - parseRepeat asks for the calendar shape and understands {freq,every,days} and "no repeat"
+  ---
+  duration_ms: 0.479452
+  type: 'test'
+  ...
+# Subtest: view-only partner: their events cannot be changed, mine and shared ones can
+ok 63 - view-only partner: their events cannot be changed, mine and shared ones can
+  ---
+  duration_ms: 1.718766
+  type: 'test'
+  ...
+# Subtest: partner with edit: their events can be changed
+ok 64 - partner with edit: their events can be changed
+  ---
+  duration_ms: 0.25704
+  type: 'test'
+  ...
+# (node:5121) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/calendar/peek.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the peek draws the saved first screen for today and a quiet placeholder otherwise
+ok 65 - the peek draws the saved first screen for today and a quiet placeholder otherwise
+  ---
+  duration_ms: 1.459734
+  type: 'test'
+  ...
+1..65
+# tests 65
+# suites 0
+# pass 65
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1975.924772
+
+

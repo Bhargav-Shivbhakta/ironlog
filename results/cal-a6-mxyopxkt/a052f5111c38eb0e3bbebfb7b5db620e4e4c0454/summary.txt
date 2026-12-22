@@ -1,0 +1,6 @@
+request: cal-a6-mxyopxkt by builder
+PASS 33s #1 node features/calendar/check/a11y.js
+PASS 34s #2 cp /tmp/x 2>/dev/null; git show HEAD:features/calendar/widget.js > /tmp/w.js && cp features/calendar/widget.js /tmp/w-new.js && cp /tmp/w.js features/calendar/widget.js && node features/calendar/check/a11y.js; s=$?; cp /tmp/w-new.js features/calendar/widget.js; exit $s
+PASS 58s #3 node features/calendar/check/clicks.js
+PASS 170s #4 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-l.json --page "features/calendar/dev.html?widgets=calendar:L" --widths 390
+PASS 2s #5 node --test engines/calendar/test/*.test.js features/calendar/peek.test.js

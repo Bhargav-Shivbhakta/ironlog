@@ -1,0 +1,30 @@
+$ cp /tmp/x 2>/dev/null; git show HEAD:features/calendar/widget.js > /tmp/w.js && cp features/calendar/widget.js /tmp/w-new.js && cp /tmp/w.js features/calendar/widget.js && node features/calendar/check/a11y.js; s=$?; cp /tmp/w-new.js features/calendar/widget.js; exit $s
+PASS 390: Escape closes the sheet
+PASS 390: every control has a name for a screen reader []
+PASS 390: focus stays on the week arrow after Enter "<button type=\"button\" class=\"icon-btn\" data-act=\"cal.wk|1\" aria-label=\"Next week"
+PASS 390: Enter on the arrow moves the week
+PASS 390: and again after a second Enter
+PASS 390: Tab reaches Add
+PASS 390: Enter opens the add sheet
+PASS 390: focus moves into the sheet
+PASS 390: Tab reaches the Add button
+PASS 390: Enter adds the event (toast)
+PASS 390: the add sheet closes after saving
+PASS 390: reduced motion stops all movement []
+PASS 390: no JS errors []
+PASS 1440: Escape closes the sheet
+PASS 1440: every control has a name for a screen reader []
+PASS 1440: focus stays on the week arrow after Enter "<button type=\"button\" class=\"icon-btn\" data-act=\"cal.wk|1\" aria-label=\"Next week"
+PASS 1440: Enter on the arrow moves the week
+PASS 1440: and again after a second Enter
+PASS 1440: Tab reaches Add
+PASS 1440: Enter opens the add sheet
+PASS 1440: focus moves into the sheet
+PASS 1440: Tab reaches the Add button
+PASS 1440: Enter adds the event (toast)
+PASS 1440: the add sheet closes after saving
+PASS 1440: reduced motion stops all movement []
+PASS 1440: no JS errors []
+TOTAL 0 FAIL
+
+
