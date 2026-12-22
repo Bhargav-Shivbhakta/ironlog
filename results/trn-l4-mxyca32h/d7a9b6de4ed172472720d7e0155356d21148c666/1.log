@@ -1,0 +1,307 @@
+$ node tools/test/ui-check.js 'app/training/index.html' --widths 390,820,1440 --larger --max 20
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(21) toast:PASS js:PASS
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(21) toast:PASS js:PASS
+precision 820 | overlap:WARN(6) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(38) toast:PASS js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 95>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 349>339
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  FAIL targets: 40x32 Diet [open|diet]
+  FAIL targets: 40x32 Water [open|water]
+  FAIL targets: 40x32 Skin [open|skin]
+  FAIL targets: 40x32 Pledge [open|pledge]
+  FAIL targets: 40x30 Home [hn.fold|Home]
+  FAIL targets: 40x32 Grocery [open|grocery]
+  FAIL targets: 40x32 Chores [open|chores]
+  FAIL targets: 40x32 Budget [open|budget]
+  FAIL targets: 32x32 Expand sidebar
+  FAIL targets: 40x44 Account: Alex [hn.me]
+precision 820 +Larger | overlap:WARN(6) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(38) toast:PASS js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 349>339
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  FAIL targets: 40x32 Diet [open|diet]
+  FAIL targets: 40x32 Water [open|water]
+  FAIL targets: 40x32 Skin [open|skin]
+  FAIL targets: 40x32 Pledge [open|pledge]
+  FAIL targets: 40x30 Home [hn.fold|Home]
+  FAIL targets: 40x32 Grocery [open|grocery]
+  FAIL targets: 40x32 Chores [open|chores]
+  FAIL targets: 40x32 Budget [open|budget]
+  FAIL targets: 32x32 Expand sidebar
+  FAIL targets: 40x44 Account: Alex [hn.me]
+precision 1440 | overlap:WARN(2) text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(65) toast:PASS js:PASS
+  warn overlap: clipped Wrenna6:47AMTue Dec 22Weathe 1812>1440
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 565>555
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  FAIL targets: 236x32 Training [open|training]
+  FAIL targets: 236x32 Diet [open|diet]
+  FAIL targets: 236x32 Water [open|water]
+  FAIL targets: 236x32 Skin [open|skin]
+  FAIL targets: 236x32 Pledge [open|pledge]
+  FAIL targets: 236x30 Home [hn.fold|Home]
+  FAIL targets: 236x32 Grocery [open|grocery]
+  FAIL targets: 236x32 Chores [open|chores]
+  FAIL targets: 236x32 Budget [open|budget]
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(65) toast:PASS js:PASS
+  warn overlap: clipped Wrenna6:47AMTue Dec 22TodayS 1812>1440
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 565>555
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 16x4 Weather [weather.open]
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  FAIL targets: 236x32 Training [open|training]
+  FAIL targets: 236x32 Diet [open|diet]
+  FAIL targets: 236x32 Water [open|water]
+  FAIL targets: 236x32 Skin [open|skin]
+  FAIL targets: 236x32 Pledge [open|pledge]
+  FAIL targets: 236x30 Home [hn.fold|Home]
+  FAIL targets: 236x32 Grocery [open|grocery]
+  FAIL targets: 236x32 Chores [open|chores]
+  FAIL targets: 236x32 Budget [open|budget]
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(21) toast:PASS js:PASS
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(21) toast:PASS js:PASS
+almanac 820 | overlap:WARN(6) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(38) toast:PASS js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 95>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 347>337
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  FAIL targets: 40x32 Diet [open|diet]
+  FAIL targets: 40x32 Water [open|water]
+  FAIL targets: 40x32 Skin [open|skin]
+  FAIL targets: 40x32 Pledge [open|pledge]
+  FAIL targets: 40x30 Home [hn.fold|Home]
+  FAIL targets: 40x32 Grocery [open|grocery]
+  FAIL targets: 40x32 Chores [open|chores]
+  FAIL targets: 40x32 Budget [open|budget]
+  FAIL targets: 32x32 Expand sidebar
+  FAIL targets: 40x44 Account: Alex [hn.me]
+almanac 820 +Larger | overlap:WARN(6) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(38) toast:PASS js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 347>337
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  FAIL targets: 40x32 Diet [open|diet]
+  FAIL targets: 40x32 Water [open|water]
+  FAIL targets: 40x32 Skin [open|skin]
+  FAIL targets: 40x32 Pledge [open|pledge]
+  FAIL targets: 40x30 Home [hn.fold|Home]
+  FAIL targets: 40x32 Grocery [open|grocery]
+  FAIL targets: 40x32 Chores [open|chores]
+  FAIL targets: 40x32 Budget [open|budget]
+  FAIL targets: 32x32 Expand sidebar
+  FAIL targets: 40x44 Account: Alex [hn.me]
+almanac 1440 | overlap:WARN(2) text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(65) toast:PASS js:PASS
+  warn overlap: clipped Wrenna6:47AMTue Dec 22Weathe 1812>1440
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 563>553
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  FAIL targets: 236x32 Training [open|training]
+  FAIL targets: 236x32 Diet [open|diet]
+  FAIL targets: 236x32 Water [open|water]
+  FAIL targets: 236x32 Skin [open|skin]
+  FAIL targets: 236x32 Pledge [open|pledge]
+  FAIL targets: 236x30 Home [hn.fold|Home]
+  FAIL targets: 236x32 Grocery [open|grocery]
+  FAIL targets: 236x32 Chores [open|chores]
+  FAIL targets: 236x32 Budget [open|budget]
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(65) toast:PASS js:PASS
+  warn overlap: clipped Wrenna6:47AMTue Dec 22TodayS 1812>1440
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 563>553
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 16x4 Weather [weather.open]
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  FAIL targets: 236x32 Training [open|training]
+  FAIL targets: 236x32 Diet [open|diet]
+  FAIL targets: 236x32 Water [open|water]
+  FAIL targets: 236x32 Skin [open|skin]
+  FAIL targets: 236x32 Pledge [open|pledge]
+  FAIL targets: 236x30 Home [hn.fold|Home]
+  FAIL targets: 236x32 Grocery [open|grocery]
+  FAIL targets: 236x32 Chores [open|chores]
+  FAIL targets: 236x32 Budget [open|budget]
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(21) toast:PASS js:PASS
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(21) toast:PASS js:PASS
+daylight 820 | overlap:WARN(6) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(38) toast:PASS js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 95>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 348>338
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  FAIL targets: 40x32 Diet [open|diet]
+  FAIL targets: 40x32 Water [open|water]
+  FAIL targets: 40x32 Skin [open|skin]
+  FAIL targets: 40x32 Pledge [open|pledge]
+  FAIL targets: 40x30 Home [hn.fold|Home]
+  FAIL targets: 40x32 Grocery [open|grocery]
+  FAIL targets: 40x32 Chores [open|chores]
+  FAIL targets: 40x32 Budget [open|budget]
+  FAIL targets: 32x32 Expand sidebar
+  FAIL targets: 40x44 Account: Alex [hn.me]
+daylight 820 +Larger | overlap:WARN(6) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(38) toast:PASS js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 348>338
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  FAIL targets: 40x32 Diet [open|diet]
+  FAIL targets: 40x32 Water [open|water]
+  FAIL targets: 40x32 Skin [open|skin]
+  FAIL targets: 40x32 Pledge [open|pledge]
+  FAIL targets: 40x30 Home [hn.fold|Home]
+  FAIL targets: 40x32 Grocery [open|grocery]
+  FAIL targets: 40x32 Chores [open|chores]
+  FAIL targets: 40x32 Budget [open|budget]
+  FAIL targets: 32x32 Expand sidebar
+  FAIL targets: 40x44 Account: Alex [hn.me]
+daylight 1440 | overlap:WARN(2) text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(65) toast:PASS js:PASS
+  warn overlap: clipped Wrenna6:47AMTue Dec 22Weathe 1812>1440
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 564>554
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  FAIL targets: 236x32 Training [open|training]
+  FAIL targets: 236x32 Diet [open|diet]
+  FAIL targets: 236x32 Water [open|water]
+  FAIL targets: 236x32 Skin [open|skin]
+  FAIL targets: 236x32 Pledge [open|pledge]
+  FAIL targets: 236x30 Home [hn.fold|Home]
+  FAIL targets: 236x32 Grocery [open|grocery]
+  FAIL targets: 236x32 Chores [open|chores]
+  FAIL targets: 236x32 Budget [open|budget]
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(65) toast:PASS js:PASS
+  warn overlap: clipped Wrenna6:48AMTue Dec 22TodayS 1812>1440
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 564>554
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 16x4 Weather [weather.open]
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  FAIL targets: 236x32 Training [open|training]
+  FAIL targets: 236x32 Diet [open|diet]
+  FAIL targets: 236x32 Water [open|water]
+  FAIL targets: 236x32 Skin [open|skin]
+  FAIL targets: 236x32 Pledge [open|pledge]
+  FAIL targets: 236x30 Home [hn.fold|Home]
+  FAIL targets: 236x32 Grocery [open|grocery]
+  FAIL targets: 236x32 Chores [open|chores]
+  FAIL targets: 236x32 Budget [open|budget]
+RESULT: FAIL (12 failing checks, 12 warnings)
+
+
