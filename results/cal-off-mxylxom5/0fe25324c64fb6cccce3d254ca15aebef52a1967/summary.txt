@@ -1,0 +1,4 @@
+request: cal-off-mxylxom5 by builder
+FAIL 111s #1 firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js > /tmp/e2e.log 2>&1; tail -3 /tmp/e2e.log; node features/calendar/check/offline.js"
+    FAIL --admin wrote exactly the records the signed-in copy wrote through the rules (165 records; 165 differ, e.g. users/<owner>/accounts/a1 (only in the admin copy), users/<owner>/alarms/alarm-1 (only in the admin copy), users/<owner>/alarms/alarm-2 (only in the admin copy))
+    FAIL page.waitForSelector: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.sheet #f-quick') to be visible |
