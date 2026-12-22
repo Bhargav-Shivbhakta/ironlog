@@ -1,0 +1,8 @@
+request: calc-hub2-mxy94oez by builder
+PASS 51s #1 node tools/test/tmp-calc-hub2.js
+    FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 390 | worst 244 ms
+    FAIL A10 tap feedback <= 100 ms (4x CPU) hub 390 | worst 264 ms
+    FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 1440 | worst 319 ms
+    FAIL A10 tap feedback <= 100 ms (4x CPU) hub 1440 | worst 328 ms
+    FAIL A3 the Calendar page itself has Add hub 1440
+    FAIL A3 the Calendar page offers Day / Week / Month / List hub 1440
