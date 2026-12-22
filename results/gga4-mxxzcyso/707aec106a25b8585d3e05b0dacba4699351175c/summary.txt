@@ -1,0 +1,6 @@
+request: gga4-mxxzcyso by builder
+PASS 884s #1 node tools/test/training-taps.js tools/test/jobs/grocery-extras.json --page 'features/grocery/dev.html?widgets=grocery:L&fake=1&on=receipts,ai,offers,photo' --widths 390,1440
+FAIL 582s #2 node tools/test/training-taps.js tools/test/jobs/grocery-products.json --page 'features/grocery/dev.html?widgets=grocery:L' --widths 390,820,1440
+    FAIL precision 820 | weekly 2 taps | L: search past trips says nothing matches (Finish, Complete, More, Trips, search) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 2 taps | L: search past trips says nothing matches (Finish, Complete, More, Trips, search) | locator.click: Timeout 3000ms exceeded.
+PASS 381s #3 node tools/test/training-taps.js tools/test/jobs/grocery-g10.json --page 'features/grocery/dev.html?widgets=grocery:L&hour=12' --widths 390

@@ -1,0 +1,6 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-products.json --page 'features/grocery/dev.html?widgets=grocery:L' --widths 390,820,1440
+FAIL precision 820 | weekly 2 taps | L: search past trips says nothing matches (Finish, Complete, More, Trips, search) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 2 taps | L: search past trips says nothing matches (Finish, Complete, More, Trips, search) | locator.click: Timeout 3000ms exceeded.
+grocery-products.json: 9 job runs, 7 passed, 2 failed; 3 jobs (0 daily, max -Infinity taps; 3 weekly, max 0 taps)
+
+
