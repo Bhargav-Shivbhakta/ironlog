@@ -1,0 +1,121 @@
+$ node tools/test/today-new-pages.js
+precision
+  ok   normal text: every page fits its screen ( 6 pages)
+  ok   Larger text: every page fits its screen ( 8 pages)
+  ok   dots 6 = pages 6 · page 1: banner
+  ok   tap the third dot: page 3 shows
+  ok   dots are one control 116x44
+  ok   slide along the dots: page 5 shows
+  ok   arrow key on the dots: page 4 shows, aria-valuenow 4
+  ok   drag sideways with the mouse: page 4 shows
+  ok   drag back: page 3 shows
+  ok   fast fling: exactly one page (3 -> 4)
+  ok   fling two screens wide: still one page (4 -> 5), never skips
+  ok   slow drag of 35 %: follows the finger (4.35 pages) then springs back to page 5
+  ok   slow drag past half (60 %): next page (6)
+  ok   first page: pull right rubber-bands (matrix(1, 0, 0, 1, 78, 0)) and settles back on page 1
+  ok   Long scroll: one scrolling page, no dots
+  ok   Pages again
+  ok   a later page holds widgets (page 3)
+  ok   press and hold a widget: edit mode
+  ok   widget settings, Page 5: "Diet" moved there from page 3 (7 choices incl. New)
+  ok   Undo puts it back
+  ok   Add a page: empty page 7 of 7 shows, with Add a widget
+  ok   drag "Recent ticks" from page 6 to the edge: page flips to 7; drop: it lives on page 7 (empty page 7)
+  ok   preset balanced: 6 pages at normal text (Larger text: 8, expected 8), every page fits [precision]
+  FAIL preset big: 6 pages at normal text (Larger text: 8, expected 9), every page fits [precision]
+  FAIL preset compact: 6 pages at normal text (Larger text: 7, expected 8), every page fits [precision]
+  ok   preset focus: 6 pages at normal text (Larger text: 8, expected 8), every page fits [precision]
+  ok   Undo after Focus: back to Compact (lay.preset|compact; sizes ||SSSS|SSSSSS|SSSSSS|S)
+  ok   no visible scrollbar anywhere
+  ok   tablet: 4 pages, each fits
+  ok   laptop: one screen, no pages
+  ok   touch: a quick finger swipe left goes to page 2
+  ok   touch: and again to page 3
+  ok   touch: a swipe right goes back to page 2
+  ok   touch: a very long fling still turns exactly one page
+  ok   touch: a slow short drag springs back
+  ok   touch: a swipe starting on the Smart Stack turns the page (3 -> 4)
+  ok   touch: a swipe starting on the Skin widget turns the page (6 -> 5)
+  ok   JS errors: none
+almanac
+  ok   normal text: every page fits its screen ( 6 pages)
+  ok   Larger text: every page fits its screen ( 8 pages)
+  ok   dots 6 = pages 6 · page 1: banner
+  ok   tap the third dot: page 3 shows
+  ok   dots are one control 116x44
+  ok   slide along the dots: page 5 shows
+  ok   arrow key on the dots: page 4 shows, aria-valuenow 4
+  ok   drag sideways with the mouse: page 4 shows
+  ok   drag back: page 3 shows
+  ok   fast fling: exactly one page (3 -> 4)
+  ok   fling two screens wide: still one page (4 -> 5), never skips
+  ok   slow drag of 35 %: follows the finger (4.35 pages) then springs back to page 5
+  ok   slow drag past half (60 %): next page (6)
+  ok   first page: pull right rubber-bands (matrix(1, 0, 0, 1, 78, 0)) and settles back on page 1
+  ok   Long scroll: one scrolling page, no dots
+  ok   Pages again
+  ok   a later page holds widgets (page 3)
+  ok   press and hold a widget: edit mode
+  ok   widget settings, Page 5: "Diet" moved there from page 3 (7 choices incl. New)
+  ok   Undo puts it back
+  ok   Add a page: empty page 7 of 7 shows, with Add a widget
+  ok   drag "Recent ticks" from page 6 to the edge: page flips to 7; drop: it lives on page 7 (empty page 7)
+  ok   preset balanced: 6 pages at normal text (Larger text: 8, expected 8), every page fits [almanac]
+  ok   preset big: 6 pages at normal text (Larger text: 8, expected 8), every page fits [almanac]
+  ok   preset compact: 6 pages at normal text (Larger text: 7, expected 7), every page fits [almanac]
+  ok   preset focus: 6 pages at normal text (Larger text: 8, expected 8), every page fits [almanac]
+  ok   Undo after Focus: back to Compact (lay.preset|compact; sizes ||SSSS|SSSSSS|SSSSSS|S)
+  ok   no visible scrollbar anywhere
+  ok   tablet: 4 pages, each fits
+  ok   laptop: one screen, no pages
+  ok   touch: a quick finger swipe left goes to page 2
+  ok   touch: and again to page 3
+  ok   touch: a swipe right goes back to page 2
+  ok   touch: a very long fling still turns exactly one page
+  ok   touch: a slow short drag springs back
+  ok   touch: a swipe starting on the Smart Stack turns the page (3 -> 4)
+  ok   touch: a swipe starting on the Skin widget turns the page (6 -> 5)
+  ok   JS errors: none
+daylight
+  ok   normal text: every page fits its screen ( 6 pages)
+  ok   Larger text: every page fits its screen ( 6 pages)
+  ok   dots 6 = pages 6 · page 1: banner
+  ok   tap the third dot: page 3 shows
+  ok   dots are one control 116x44
+  ok   slide along the dots: page 5 shows
+  ok   arrow key on the dots: page 4 shows, aria-valuenow 4
+  ok   drag sideways with the mouse: page 4 shows
+  ok   drag back: page 3 shows
+  ok   fast fling: exactly one page (3 -> 4)
+  ok   fling two screens wide: still one page (4 -> 5), never skips
+  ok   slow drag of 35 %: follows the finger (4.35 pages) then springs back to page 5
+  ok   slow drag past half (60 %): next page (6)
+  ok   first page: pull right rubber-bands (matrix(1, 0, 0, 1, 78, 0)) and settles back on page 1
+  ok   Long scroll: one scrolling page, no dots
+  ok   Pages again
+  ok   a later page holds widgets (page 3)
+  ok   press and hold a widget: edit mode
+  ok   widget settings, Page 5: "Diet" moved there from page 3 (7 choices incl. New)
+  ok   Undo puts it back
+  ok   Add a page: empty page 7 of 7 shows, with Add a widget
+  ok   drag "Clock" from page 6 to the edge: page flips to 7; drop: it lives on page 7 (empty page 7)
+  ok   preset balanced: 6 pages at normal text (Larger text: 6, expected 6), every page fits [daylight]
+  ok   preset big: 6 pages at normal text (Larger text: 6, expected 6), every page fits [daylight]
+  ok   preset compact: 6 pages at normal text (Larger text: 6, expected 6), every page fits [daylight]
+  ok   preset focus: 6 pages at normal text (Larger text: 6, expected 6), every page fits [daylight]
+  ok   Undo after Focus: back to Compact (lay.preset|compact; sizes ||SS|SSSSSS|SSSSSS|SSS)
+  ok   no visible scrollbar anywhere
+  ok   tablet: 4 pages, each fits
+  ok   laptop: one screen, no pages
+  ok   touch: a quick finger swipe left goes to page 2
+  ok   touch: and again to page 3
+  ok   touch: a swipe right goes back to page 2
+  ok   touch: a very long fling still turns exactly one page
+  ok   touch: a slow short drag springs back
+  ok   touch: a swipe starting on the Smart Stack turns the page (3 -> 4)
+  ok   touch: a swipe starting on the Skin widget turns the page (6 -> 5)
+  ok   JS errors: none
+2 failed
+
+

@@ -1,0 +1,56 @@
+$ node tools/release/build.js --out /tmp/dist && node tools/perf/profile.js /tmp/dist 2>&1 | tail -30
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| App | Widgets | View KB | Engine KB | CSS KB | Total KB | Over by |
+|---|---|--:|--:|--:|--:|--:|
+| training (peek) | training | 9.7 | 0.0 | 1.7 | 11.4 | 3.4 |
+| water (peek) | water | 7.1 | 0.0 | 1.5 | 8.6 | 0.6 |
+| diet (peek) | diet | 7.4 | 0.0 | 1.1 | 8.6 | 0.6 |
+| skin (peek) | skin | 7.3 | 0.0 | 1.2 | 8.6 | 0.6 |
+| chores (peek) | chores | 6.4 | 0.0 | 1.3 | 7.7 | - |
+| grocery (peek) | grocery, cook | 0.7 | 0.0 | 4.8 | 5.5 | - |
+| calendar (peek) | calendar | 0.4 | 0.0 | 5.0 | 5.4 | - |
+| todo (peek) | todo, upnext | 1.1 | 0.0 | 3.8 | 4.9 | - |
+| schedule (peek) | schedule | 0.4 | 0.0 | 4.4 | 4.8 | - |
+| pledge (peek) | pledge | 0.4 | 0.0 | 4.0 | 4.3 | - |
+| notes (peek) | notes | 0.8 | 0.0 | 3.4 | 4.2 | - |
+| clock (peek) | clock | 1.0 | 0.0 | 3.0 | 4.0 | - |
+| budget (peek) | budget | 0.5 | 0.0 | 2.8 | 3.2 | - |
+4 of 13 apps are over the budget; 0 are over their recorded debt (the build fails for those).
+dist: 747 files, 7353 KB raw / 2769 KB gzip; version r72db2e4a
+shell (a door's JS 5 files + kit CSS + Today CSS + icons; Today's code, 11 files, loads on the Today door): 333 KB raw / 85 KB gzip, 9 files + the page
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 805 | 307 | 158 | 116 | 2.74 | 0.28 | 0.72 | - | - | 3.45 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s |
+| training | 886 | 335 | 161 | 130 | 2.94 | 0.32 | 1.10 | - | - | 2.99 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s |
+| diet | 912 | 349 | 161 | 150 | 2.93 | 0.30 | 0.73 | - | - | 2.99 | 1 / 50 | 1 / 54 | 0 | 0 | BYTES COLD>1.5s |
+| todo | 752 | 287 | 161 | 112 | 2.92 | 0.28 | 0.44 | 3.57 | 269 | 2.98 | 0 / 0 | 1 / 51 | 0 | 0 | BYTES COLD>1.5s |
+| schedule | 756 | 280 | 161 | 99 | 2.94 | 0.29 | 0.43 | 3.60 | 280 | 2.98 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s |
+| grocery | 685 | 263 | 161 | 100 | 2.94 | 0.29 | 0.41 | 3.56 | 255 | 2.98 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s |
+| budget | 772 | 290 | 161 | 104 | 2.94 | 0.30 | 0.44 | 3.59 | 278 | 2.98 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s |
+| skin | 787 | 299 | 161 | 125 | 2.92 | 0.28 | 0.46 | - | - | 2.99 | 0 / 0 | 1 / 50 | 0 | 0 | BYTES COLD>1.5s |
+| chores | 727 | 277 | 161 | 109 | 2.95 | 0.29 | 0.67 | - | - | 2.99 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s |
+| pledge | 749 | 282 | 161 | 105 | 2.98 | 0.30 | 0.43 | 3.62 | 266 | 2.99 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s |
+| water | 771 | 296 | 161 | 117 | 2.97 | 0.30 | 0.86 | - | - | 3.01 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s |
+| clock | 767 | 290 | 161 | 112 | 2.94 | 0.29 | 0.94 | - | - | 2.98 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 829 | 318 | 158 | 125 | 2.70 | 0.25 | 0.61 | - | - | 3.41 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s |
+| training | 1031 | 392 | 161 | 161 | 2.93 | 0.29 | - | - | - | 3.01 | 0 / 0 | 1 / 55 | 0 | 0 | BYTES COLD>1.5s |
+| diet | 817 | 310 | 161 | 119 | 2.92 | 0.30 | 1.02 | - | - | 3.01 | 1 / 52 | 1 / 54 | 0 | 0 | BYTES COLD>1.5s LONGTASK |
+| todo | 784 | 299 | 161 | 116 | 2.92 | 0.29 | 0.49 | 3.60 | 277 | 3.01 | 1 / 50 | 1 / 52 | 0 | 0 | BYTES COLD>1.5s |
+| schedule | 941 | 349 | 161 | 128 | 2.93 | 0.29 | 0.51 | 3.59 | 286 | 3.01 | 0 / 0 | 1 / 51 | 0 | 0 | BYTES COLD>1.5s |
+| grocery | 829 | 318 | 161 | 127 | 2.93 | 0.28 | 0.48 | 3.68 | 302 | 3.04 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s |
+| budget | 878 | 331 | 161 | 125 | 2.92 | 0.29 | 0.51 | 3.59 | 284 | 3.00 | 0 / 0 | 1 / 53 | 0 | 0 | BYTES COLD>1.5s |
+| skin | 819 | 311 | 161 | 129 | 2.93 | 0.28 | 0.66 | - | - | 3.01 | 0 / 0 | 1 / 51 | 0 | 0 | BYTES COLD>1.5s |
+| chores | 794 | 303 | 161 | 124 | 2.92 | 0.28 | 0.52 | - | - | 3.01 | 0 / 0 | 1 / 52 | 0 | 0 | BYTES COLD>1.5s |
+| pledge | 804 | 303 | 161 | 115 | 2.92 | 0.29 | 0.47 | 3.60 | 272 | 3.01 | 0 / 0 | 1 / 51 | 0 | 0 | BYTES COLD>1.5s |
+| water | 840 | 323 | 161 | 134 | 2.93 | 0.29 | 0.82 | - | - | 3.01 | 0 / 0 | 1 / 50 | 0 | 0 | BYTES COLD>1.5s |
+| clock | 799 | 302 | 161 | 116 | 2.92 | 0.29 | 0.97 | - | - | 3.00 | 0 / 0 | 1 / 53 | 0 | 0 | BYTES COLD>1.5s |
+(node:6927) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+

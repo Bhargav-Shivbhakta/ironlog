@@ -1,0 +1,31 @@
+$ node tools/test/ui-check.js app/index.html --jobs tools/test/jobs/today-settings.json --widths 390,1440
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) toast:PASS jobs:FAIL(3/6) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: add a shared task with priority: real taps 4 exceed declared 3 [real taps 4, declared 3]
+  FAIL jobs: back to me: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 4 (limit 3), 6 jobs
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(86) toast:PASS jobs:FAIL(1/6) js:PASS
+  FAIL jobs: add a shared task with priority: real taps 4 exceed declared 3 [real taps 4, declared 3]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 6 jobs
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(14) toast:PASS jobs:FAIL(3/6) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: add a shared task with priority: real taps 4 exceed declared 3 [real taps 4, declared 3]
+  FAIL jobs: back to me: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 4 (limit 3), 6 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(81) toast:PASS jobs:FAIL(1/6) js:PASS
+  FAIL jobs: add a shared task with priority: real taps 4 exceed declared 3 [real taps 4, declared 3]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 6 jobs
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(12) toast:PASS jobs:FAIL(3/6) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: add a shared task with priority: real taps 4 exceed declared 3 [real taps 4, declared 3]
+  FAIL jobs: back to me: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 4 (limit 3), 6 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(84) toast:PASS jobs:FAIL(1/6) js:PASS
+  FAIL jobs: add a shared task with priority: real taps 4 exceed declared 3 [real taps 4, declared 3]
+  taps: real max daily 2 (limit 2), weekly 4 (limit 3), 6 jobs
+RESULT: FAIL (6 failing checks, 3 warnings)
+
+

@@ -1,0 +1,22 @@
+request: today-b-r3b-mxyhdpa4 by builder
+PASS 76s #1 node tools/perf/zz-a3.js
+PASS 17s #2 node tools/perf/zz-long.js
+FAIL 177s #3 node tools/test/today-new-pages.js
+    FAIL preset big: 6 pages at normal text (Larger text: 8, expected 9), every page fits [precision]
+    FAIL preset compact: 6 pages at normal text (Larger text: 7, expected 8), every page fits [precision]
+PASS 163s #4 node tools/test/today-shell.js
+FAIL 221s #5 node tools/test/ui-check.js app/index.html --jobs tools/test/jobs/today-settings.json --widths 390,1440
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: add a shared task with priority: real taps 4 exceed declared 3 [real taps 4, declared 3]
+    FAIL jobs: back to me: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: add a shared task with priority: real taps 4 exceed declared 3 [real taps 4, declared 3]
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: add a shared task with priority: real taps 4 exceed declared 3 [real taps 4, declared 3]
+    FAIL jobs: back to me: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: add a shared task with priority: real taps 4 exceed declared 3 [real taps 4, declared 3]
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+    FAIL jobs: add a shared task with priority: real taps 4 exceed declared 3 [real taps 4, declared 3]
+    FAIL jobs: back to me: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: add a shared task with priority: real taps 4 exceed declared 3 [real taps 4, declared 3]
+PASS 243s #6 node tools/test/today-new-persist.js && node tools/test/today-new-toast.js && node tools/test/today-settings.js
+PASS 372s #7 node tools/release/build.js --out /tmp/dist && node tools/perf/profile.js /tmp/dist 2>&1 | tail -30
