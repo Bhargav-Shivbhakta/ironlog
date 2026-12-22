@@ -1,0 +1,24 @@
+request: bs-parity3-mxyrhwz6 by builder
+FAIL 1640s #1 node features/schedule/parity-check.js
+    FAIL phone s.srch.go (never shown) rows SCH-004
+    FAIL phone s.ce.edit (never shown) rows SCH-005
+    FAIL phone s.wk.day (never shown) rows SCH-020
+    FAIL phone s.lk.tick (never shown) rows SCH-045 SCH-046 SCH-047 SCH-048 SCH-088 SCH-089
+    FAIL phone s.tk.app (never shown) rows SCH-046
+    FAIL phone s.rt.cpgo (click failed: locator.click: Timeout 4000ms exceeded.) rows SCH-065
+    FAIL phone s.rt.keep (never shown) rows SCH-067
+    FAIL phone s.rt.discard (never shown) rows SCH-067
+    FAIL phone s.ev.save (never shown) rows SCH-081 SCH-082
+    FAIL phone s.ev.del (never shown) rows SCH-082
+    FAIL phone s.tk.save (never shown) rows SCH-084 SCH-085
+    FAIL phone s.tk.del (never shown) rows SCH-085
+    FAIL phone s.tk.move (never shown) rows SCH-085
+    FAIL phone s.t.focus (never shown) rows SCH-085 SCH-121
+    FAIL phone s.ft.fit (never shown) rows SCH-120
+    FAIL phone s.f.pause (never shown) rows SCH-121
+    FAIL phone s.f.end (never shown) rows SCH-121
+    FAIL phone s.bn.done (never shown) rows SCH-141
+    FAIL laptop s.f.pause (never shown) rows SCH-121
+    FAIL laptop s.f.end (never shown) rows SCH-121
+    FAIL laptop s.rem.phone (never shown) rows SCH-140
+    FAIL 21
