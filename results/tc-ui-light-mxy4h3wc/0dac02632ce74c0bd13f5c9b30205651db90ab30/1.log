@@ -1,0 +1,49 @@
+$ node tools/test/ui-check.js app/index.html --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(31) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(31) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(78) toast:n/a js:PASS
+  warn overlap: clipped Diet widget, size L 358>358
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(75) toast:n/a js:PASS
+  warn overlap: clipped Diet widget, size L 358>358
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(61) toast:PASS js:FAIL(1)
+  FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) toast:PASS js:PASS
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+daylight 1440 | overlap:PASS text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/74) toast:PASS js:FAIL(1)
+  FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 13px "Set 1"
+  FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/70) toast:PASS js:FAIL(2)
+  FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x2
+  FAIL contrast: 4.39:1 14px "Set 1"
+  FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+  FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+RESULT: FAIL (7 failing checks, 14 warnings)
+
+

@@ -1,0 +1,10 @@
+request: tc-ui-light-mxy4h3wc by builder
+FAIL 85s #1 node tools/test/ui-check.js app/index.html --widths 390,820,1440 --larger
+    FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.39:1 13px "Set 1"
+    FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+    FAIL targets: 52x24 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.39:1 14px "Set 1"
+    FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+    FAIL js: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
