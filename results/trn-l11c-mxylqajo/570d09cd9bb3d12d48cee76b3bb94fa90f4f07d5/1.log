@@ -1,0 +1,81 @@
+$ node tools/release/build.js --out dist --no-budget > /dev/null && DIST=dist node tools/test/training-launch.js keys offline door
+PASS source door 1440: the laptop page is drawn
+PASS source door 1440: full width beside the sidebar and on top
+PASS source door 1440: #training-progress opens that tab
+PASS source door 1440: #training-history opens that tab
+PASS source door 1440: #training-programme opens that tab
+PASS source door 1440: #training-today opens that tab
+PASS source door 1440: Back after two tabs goes to the tab before
+PASS source door 1440: no JS errors
+PASS source door 1280: the laptop page is drawn
+PASS source door 1280: full width beside the sidebar and on top
+PASS source door 1280: #training-progress opens that tab
+PASS source door 1280: #training-history opens that tab
+PASS source door 1280: #training-programme opens that tab
+PASS source door 1280: #training-today opens that tab
+PASS source door 1280: Back after two tabs goes to the tab before
+PASS source door 1280: no JS errors
+PASS source door 1024: the laptop page is drawn
+PASS source door 1024: full width beside the sidebar and on top
+PASS source door 1024: #training-progress opens that tab
+PASS source door 1024: #training-history opens that tab
+PASS source door 1024: #training-programme opens that tab
+PASS source door 1024: #training-today opens that tab
+PASS source door 1024: Back after two tabs goes to the tab before
+PASS source door 1024: no JS errors
+PASS source door 390: the phone keeps the widget
+PASS source door 390: no JS errors
+PASS release door 1440: the laptop page is drawn
+PASS release door 1440: full width beside the sidebar and on top
+PASS release door 1440: #training-progress opens that tab
+PASS release door 1440: #training-history opens that tab
+PASS release door 1440: #training-programme opens that tab
+PASS release door 1440: #training-today opens that tab
+PASS release door 1440: Back after two tabs goes to the tab before
+PASS release door 1440: no JS errors
+PASS release door 1280: the laptop page is drawn
+PASS release door 1280: full width beside the sidebar and on top
+PASS release door 1280: #training-progress opens that tab
+PASS release door 1280: #training-history opens that tab
+PASS release door 1280: #training-programme opens that tab
+PASS release door 1280: #training-today opens that tab
+PASS release door 1280: Back after two tabs goes to the tab before
+PASS release door 1280: no JS errors
+PASS release door 1024: the laptop page is drawn
+PASS release door 1024: full width beside the sidebar and on top
+PASS release door 1024: #training-progress opens that tab
+PASS release door 1024: #training-history opens that tab
+PASS release door 1024: #training-programme opens that tab
+PASS release door 1024: #training-today opens that tab
+PASS release door 1024: Back after two tabs goes to the tab before
+PASS release door 1024: no JS errors
+PASS release door 390: the phone keeps the widget
+PASS release door 390: no JS errors
+PASS keys 1440: Enter on a tick logs the set
+PASS keys 1440: after the redraw, focus is on a control
+PASS keys 1440: Enter opens the check-in and focus is inside it
+PASS keys 1440: Escape closes it and focus is back on the button that opened it
+PASS keys 1440: Enter on a tab opens it
+PASS keys 1440: focus stays on the tab row
+PASS keys 1440: Tab moves through named controls
+PASS keys 1440: no JS errors
+FAIL keys 390: Enter logs a set in the widget and focus stays on a control | ""
+PASS keys 390: no JS errors
+PASS offline 390: the door opens with the network off
+FAIL offline 390: a set logged offline is still there after a reload | "false"
+FAIL offline 390: every file came from the device | ["request failed: fonts/inter-latin-opsz-normal.woff2","Failed to load resource: net::ERR_FAILED","request failed: fonts/inter-latin-opsz-normal.woff2","Failed to load resource: net::ERR_FAILED"]
+PASS offline 390: no JS errors
+PASS offline 1440: the door opens with the network off
+FAIL offline 1440: a set logged offline is still there after a reload | "false"
+PASS offline 1440: History opens
+PASS offline 1440: the laptop page stylesheet is in
+PASS offline 1440: an exercise demo draws
+FAIL offline 1440: every file came from the device | ["request failed: fonts/inter-latin-opsz-normal.woff2","Failed to load resource: net::ERR_FAILED","request failed: fonts/inter-latin-opsz-normal.woff2","Failed to load resource: net::ERR_FAILED"]
+PASS offline 1440: no JS errors
+5 FAILED
+(node:3164) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+

@@ -1,0 +1,7 @@
+request: trn-l11c-mxylqajo by builder
+FAIL 188s #1 node tools/release/build.js --out dist --no-budget > /dev/null && DIST=dist node tools/test/training-launch.js keys offline door
+    FAIL keys 390: Enter logs a set in the widget and focus stays on a control | ""
+    FAIL offline 390: a set logged offline is still there after a reload | "false"
+    FAIL offline 390: every file came from the device | ["request failed: fonts/inter-latin-opsz-normal.woff2","Failed to load resource: net::ERR_FAILED","request failed: fonts/inter-latin-opsz-normal.woff2","Failed to load resource: net::ERR_FAILED"]
+    FAIL offline 1440: a set logged offline is still there after a reload | "false"
+    FAIL offline 1440: every file came from the device | ["request failed: fonts/inter-latin-opsz-normal.woff2","Failed to load resource: net::ERR_FAILED","request failed: fonts/inter-latin-opsz-normal.woff2","Failed to load resource: net::ERR_FAILED"]
