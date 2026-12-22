@@ -1,0 +1,41 @@
+$ node tools/test/doors-open.js
+PASS  training (training, phone)
+PASS  training (training, laptop)
+PASS  diet (diet, phone)
+PASS  diet (diet, laptop)
+PASS  todo (todo, phone)
+FAIL  todo (todo, laptop) widget not filled (ready, 0);
+PASS  schedule (schedule, phone)
+FAIL  schedule (schedule, laptop) widget not filled (undefined, 0); not full width (0%);
+PASS  grocery (grocery, phone)
+PASS  grocery (grocery, laptop)
+PASS  budget (budget, phone)
+FAIL  budget (budget, laptop) widget not filled (undefined, 0); not full width (0%);
+PASS  skin (skin, phone)
+PASS  skin (skin, laptop)
+PASS  chores (chores, phone)
+FAIL  chores (chores, laptop) widget not filled (undefined, 0); not full width (0%); no page links;
+PASS  pledge (pledge, phone)
+FAIL  pledge (pledge, laptop) app screen not drawn; not full width (0%);
+PASS  calendar (today, phone)
+FAIL  calendar (today, laptop) widget not filled (undefined, 0); not full width (0%);
+PASS  clock (today, phone)
+FAIL  clock (today, laptop) widget not filled (undefined, 0); not full width (0%);
+PASS  water (today, phone)
+FAIL  water (today, laptop) widget not filled (undefined, 0); not full width (0%);
+PASS  notes (today, phone)
+FAIL  notes (today, laptop) widget not filled (ready, 0);
+PASS  deep link #training-progress (phone)
+PASS  deep link #training-progress (laptop)
+PASS  deep link #diet-progress (phone)
+PASS  deep link #diet-progress (laptop)
+PASS  deep link #todo-board (phone)
+PASS  deep link #todo-board (laptop)
+PASS  deep link #chores-history (phone)
+PASS  deep link #chores-history (laptop)
+PASS  deep link #skin-shelf (phone)
+PASS  deep link #skin-shelf (laptop)
+PASS  deep link #pledge-recap (phone)
+FAIL  deep link #pledge-recap (laptop) page did not open;
+
+

@@ -1,0 +1,12 @@
+$ node tools/release/build.js --no-budget | tail -5
+| clock (peek) | clock | 1.0 | 0.0 | 3.0 | 4.0 | - |
+| budget (peek) | budget | 0.5 | 0.0 | 2.8 | 3.2 | - |
+4 of 13 apps are over the budget; 0 are over their recorded debt (the build fails for those).
+dist: 756 files, 7251 KB raw / 2732 KB gzip; version r0567e55f
+shell (a door's JS 33 files + kit CSS + Today CSS + icons; Today's code, 15 files, loads on the Today door): 314 KB raw / 86 KB gzip, 37 files + the page
+(node:12506) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+

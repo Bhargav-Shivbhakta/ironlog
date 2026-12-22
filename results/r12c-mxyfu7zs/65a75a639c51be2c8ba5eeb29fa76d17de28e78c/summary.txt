@@ -1,0 +1,17 @@
+request: r12c-mxyfu7zs by builder
+PASS 96s #1 firestore + storage rules (emulator)
+FAIL 121s #2 all node tests
+PASS 2s #3 functions tests
+PASS 271s #4 node tools/test/view-only.js
+FAIL 189s #5 node tools/test/doors-open.js
+    FAIL  todo (todo, laptop) widget not filled (ready, 0);
+    FAIL  schedule (schedule, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  budget (budget, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  chores (chores, laptop) widget not filled (undefined, 0); not full width (0%); no page links;
+    FAIL  pledge (pledge, laptop) app screen not drawn; not full width (0%);
+    FAIL  calendar (today, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  clock (today, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  water (today, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  notes (today, laptop) widget not filled (ready, 0);
+    FAIL  deep link #pledge-recap (laptop) page did not open;
+PASS 6s #6 node tools/release/build.js --no-budget | tail -5
