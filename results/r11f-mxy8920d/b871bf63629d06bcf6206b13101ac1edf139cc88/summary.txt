@@ -1,0 +1,2 @@
+request: r11f-mxy8920d by builder
+PASS 12s #1 node tools/release/build.js --no-budget >/dev/null 2>&1; for i in 1 2; do node tools/perf/zz-trace.js --root dist --page app/index.html --vp phone | grep -E '^EV|^task'; done

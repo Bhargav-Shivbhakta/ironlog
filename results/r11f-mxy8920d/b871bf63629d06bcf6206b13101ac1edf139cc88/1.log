@@ -1,0 +1,27 @@
+$ node tools/release/build.js --no-budget >/dev/null 2>&1; for i in 1 2; do node tools/perf/zz-trace.js --root dist --page app/index.html --vp phone | grep -E '^EV|^task'; done
+EV Layout 24 @ 457 6 ["ie@chunk-JXYMJHBL.js:13473"]
+EV Layout 30 @ 489 156 ["$t@chunk-JXYMJHBL.js:12550"]
+EV Layout 10 @ 558 269 ["$t@chunk-JXYMJHBL.js:12550"]
+EV UpdateLayoutTree 20 @ 665 544 ["$t@chunk-JXYMJHBL.js:12550"]
+EV UpdateLayoutTree 18 @ 704 450 ["after@chunk-JXYMJHBL.js:38021"]
+EV UpdateLayoutTree 21 @ 894 540 ["$t@chunk-JXYMJHBL.js:12550"]
+EV UpdateLayoutTree 18 @ 930 450 ["after@chunk-JXYMJHBL.js:38021"]
+EV UpdateLayoutTree 21 @ 1634 386 []
+task 101 ms at 1156 ms: ParseAuthorStyleSheet 0
+task 72 ms at 449 ms: Layout 54 | UpdateLayoutTree 9 | FunctionCall boot-DHYTWS7K.js 0
+task 68 ms at 1272 ms: 
+task 65 ms at 703 ms: UpdateLayoutTree 19 | ParseHTML 5 | Layout 1 | FunctionCall boot-DHYTWS7K.js 0 | FunctionCall chunk-VZQ57IHB.js 0
+task 55 ms at 235 ms: 
+EV UpdateLayoutTree 11 @ 98 8 ["@index.html?seed=0:117"]
+EV Layout 19 @ 485 6 ["ie@chunk-JXYMJHBL.js:13473"]
+EV Layout 27 @ 512 156 ["$t@chunk-JXYMJHBL.js:12550"]
+EV Layout 11 @ 582 269 ["$t@chunk-JXYMJHBL.js:12550"]
+EV UpdateLayoutTree 23 @ 694 544 ["$t@chunk-JXYMJHBL.js:12550"]
+EV UpdateLayoutTree 19 @ 735 450 ["after@chunk-JXYMJHBL.js:38021"]
+EV UpdateLayoutTree 21 @ 953 540 ["$t@chunk-JXYMJHBL.js:12550"]
+EV UpdateLayoutTree 19 @ 990 450 ["after@chunk-JXYMJHBL.js:38021"]
+EV UpdateLayoutTree 20 @ 1648 386 []
+task 68 ms at 734 ms: UpdateLayoutTree 21 | ParseHTML 5 | Layout 1 | FunctionCall boot-DHYTWS7K.js 0 | FunctionCall chunk-VZQ57IHB.js 0
+task 64 ms at 478 ms: Layout 47 | UpdateLayoutTree 9 | FunctionCall boot-DHYTWS7K.js 0
+
+
