@@ -1,0 +1,2 @@
+request: l3-off4-mxyayake by builder
+PASS 67s #1 node tools/release/build.js --out /tmp/l3dist --no-budget > /tmp/b.log 2>&1; ONLINE=1 node tools/test/l3/offline2.js chores 1440 "Points and rewards"; node tools/test/l3/offline2.js chores 1440 "Points and rewards"; ONLINE=1 node tools/test/l3/offline2.js pledge 390 "New pledge"

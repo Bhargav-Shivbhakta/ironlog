@@ -1,0 +1,12 @@
+$ node tools/release/build.js --out /tmp/l3dist --no-budget > /tmp/b.log 2>&1; ONLINE=1 node tools/test/l3/offline2.js chores 1440 "Points and rewards"; node tools/test/l3/offline2.js chores 1440 "Points and rewards"; ONLINE=1 node tools/test/l3/offline2.js pledge 390 "New pledge"
+"Points and rewards" -> no sheet; page: 
+failed requests offline: []
+errors: []
+"Points and rewards" -> no sheet; page: Points and rewards Chores tools History and performance People and you Points and rewards 
+failed requests offline: ["assets/chunk-LMAZ7Z52.js"]
+errors: ["console: Failed to load resource: net::ERR_FAILED"]
+"New pledge" -> sheet: New pledge Pick one, or write your own From your goals · one tap Water
+failed requests offline: []
+errors: []
+
+
