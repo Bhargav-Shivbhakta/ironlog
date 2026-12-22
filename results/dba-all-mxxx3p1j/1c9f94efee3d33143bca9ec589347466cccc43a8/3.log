@@ -1,0 +1,56 @@
+$ node features/diet/sheets-check.cjs --partner --widths 390,1440 --looks precision --larger --long --only cook-menu,yield,app-slot,app-slot-schedule,app-food-new,app-cook-result,app-recipe-new,menu,meal
+precision 390 long
+  meal: pass
+  app-recipe-new: pass
+  app-food-new: pass
+  app-slot: pass
+  app-cook-result: pass
+  cook-menu: pass
+  yield: pass
+  app-slot-schedule: pass
+precision 390 long setup
+
+precision 390 +Larger long
+  meal: pass
+  app-recipe-new: pass
+  app-food-new: pass
+  app-slot: pass
+  app-cook-result: pass
+  cook-menu: pass
+  yield: pass
+  app-slot-schedule: pass
+precision 390 +Larger long setup
+
+precision 1440 long
+  meal: pass
+  app-recipe-new: FAIL
+     overlap: "Dark" over "New recipe"
+  app-food-new: FAIL
+     overlap: "Dark" over "New ingredient"
+  app-slot: FAIL
+     overlap: "Dark" over "New meal"
+  app-cook-result: pass
+  cook-menu: pass
+  yield: pass
+  app-slot-schedule: FAIL
+     overlap: "Dark" over "New meal"
+precision 1440 long setup
+
+precision 1440 +Larger long
+  meal: pass
+  app-recipe-new: FAIL
+     overlap: "Dark" over "New recipe"
+  app-food-new: FAIL
+     overlap: "Dark" over "New ingredient"
+  app-slot: FAIL
+     overlap: "Dark" over "New meal"
+  app-cook-result: pass
+  cook-menu: pass
+  yield: pass
+  app-slot-schedule: FAIL
+     overlap: "Dark" over "New meal"
+precision 1440 +Larger long setup
+
+RESULT: FAIL (8)
+
+

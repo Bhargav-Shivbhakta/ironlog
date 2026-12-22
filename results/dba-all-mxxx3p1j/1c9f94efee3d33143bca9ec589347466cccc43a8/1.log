@@ -1,0 +1,8 @@
+$ node tools/test/training-taps.js tools/test/jobs/diet-cook.json --page 'features/diet/dev.html?widgets=diet:L&partner=1&hour=12' --widths 390,1440
+FAIL precision 390 | daily  3 taps | C2 Tick an ingredient while cooking | daily job needs 3 taps (max 2); declared 3
+FAIL precision 390 | weekly 4 taps | R1 Build a recipe, Save and log | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  3 taps | C2 Tick an ingredient while cooking | daily job needs 3 taps (max 2); declared 3
+FAIL precision 1440 | weekly 4 taps | R1 Build a recipe, Save and log | locator.click: Timeout 3000ms exceeded.
+diet-cook.json: 22 job runs, 18 passed, 4 failed; 11 jobs (2 daily, max 3 taps; 9 weekly, max 3 taps)
+
+

@@ -1,0 +1,15 @@
+$ node tools/test/tmp-diet-a-shots.cjs
+errors 390 []
+FAIL 1440 locator.click: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator(':is(.sheet,.d-page,.widget) [data-act^="d.menu"]').first()
+    - locator resolved to <button type="button" class="icon-btn" data-act="d.menu" aria-haspopup="menu" aria-label="More Diet actions">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button class=
+errors 1440 []
+
+
