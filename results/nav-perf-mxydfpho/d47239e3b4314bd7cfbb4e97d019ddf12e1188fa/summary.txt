@@ -1,0 +1,2 @@
+request: nav-perf-mxydfpho by builder
+FAIL 7s #1 node tools/release/build.js --out dist --no-budget >/dev/null && node tools/perf/profile.js --root dist --runs 1 --only today,budget,grocery --vp phone,laptop
