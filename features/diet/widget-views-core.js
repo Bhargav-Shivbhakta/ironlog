@@ -1,6 +1,5 @@
 // The widget bodies S, M and L and what every size shares (the Today peek loads this file; Wide and Tall are widget-views-wide.js): ported from design/widgets/diet.html (bodyS ... bodyL) onto the model's view (model.js).
 import { ic, esc, fmt, btn, meter } from './html-core.js';
-import { ringSegments, RING_R } from '../../engines/diet/read.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -14,22 +13,16 @@ export function headTools(v, size) {
   return `<span class="dw-tools"><button type="button" class="icon-btn" data-act="d.day|-1" aria-label="Previous day">${ic('chevron-left', 'icon--s')}</button><button type="button" class="dw-daylbl${v.off !== 0 ? ' off' : ''}" data-act="d.sheet|week" aria-label="${dayLabel(v)}, ${dayLong(v.date)}. Show the week">${dayLabel(v)}</button><button type="button" class="icon-btn" data-act="d.day|1" aria-label="Next day">${ic('chevron-right', 'icon--s')}</button><button type="button" class="icon-btn" data-act="d.menu" aria-haspopup="menu" aria-label="More Diet actions">${ic('ellipsis')}</button></span>`;
 }
 export const sub = (r) => (r.status === 'eaten' ? ic('check') + 'Eaten · ' + fmt(r.kcal) + ' kcal' : r.status === 'skipped' ? 'Skipped' : r.kcal + ' kcal' + (r.choice ? ' · ' + r.nChoices + ' choices' : ''));
-// The ring: divided by meal (the default, ringSegments in engines/diet/read.js) or one arc ("Ring: single", widget-views-single.js, loaded only then).
-// A segment opens its meal; the middle opens the day.
-let one = null;
-export const useSingle = (m) => { one = m; };
-const STATE = { eaten: 'eaten', plan: 'planned', skip: 'skipped', extra: 'eaten' };
+// The ring: divided by meal (the default, widget-views-ring.js) or one arc ("Ring: single", widget-views-single.js). Only the chosen one is loaded:
+// the peek imports it before the first draw, widget-views.js has both. A segment opens its meal; the middle opens the day.
+let one = null, meal = null;
+export const useSingle = (m) => { one = m; }, useRing = (m) => { meal = m; };
 export function ringBtn(v, size) {
   const left = v.left, over = left < 0, eaten = v.ring.centre === 'eaten';
   const big = fmt(eaten ? v.t.calories : Math.abs(left)), small = eaten ? 'of ' + fmt(v.goals.calories) : over ? 'kcal over' : 'kcal left';
   const lab = `${big} ${eaten ? 'kcal eaten' : small} of ${fmt(v.goals.calories)}${eaten && over ? ', over' : ''}. Show the whole day`;
-  if (v.ring.mode === 'single') return one.ringOne(v, size, lab, big, small, over);
-  const segs = ringSegments({ rows: v.sorted, extras: v.rows.filter((r) => r.extra).reverse(), goal: v.goals.calories, nextId: v.isToday && v.next ? v.next.id : null });
-  const arcs = segs.map((s) => { const r = s.row, name = r.extra ? 'Extra, ' + r.name : r.slot;
-    return `<circle class="dr-seg ${s.state}${s.next ? ' next' : ''}" cx="75" cy="75" r="${RING_R}" stroke-dasharray="${s.len.toFixed(2)} ${s.circle.toFixed(2)}" stroke-dashoffset="${s.offset.toFixed(2)}" data-act="d.sheet|meal|${r.id}" role="button" tabindex="0" aria-label="${esc(name)}, ${fmt((r.n && r.n.calories) || 0)} kcal, ${STATE[s.state]}${s.next ? ', next' : ''}"/>`; }).join('');
-  return `<div class="ring dr${over ? ' dw-over' : ''}" style="--d:${(size / 16).toFixed(3)}em;--fs:${Math.min(0.19, 0.62 / Math.max(big.length, 1)).toFixed(3)}"><svg viewBox="0 0 150 150"><circle class="dr-track" cx="75" cy="75" r="${RING_R}" aria-hidden="true"/>${arcs}</svg><button type="button" class="ring-label dr-c dw-tap" data-act="d.sheet|day" aria-label="${lab}"><b>${big}</b><small>${small}</small></button></div>`;
+  return v.ring.mode === 'single' ? one.ringOne(v, size, lab, big, small, over) : meal(v, size, lab, big, small, over);
 }
-
 export function empty(size) {
   return `<p class="widget-sub">Set a target and plan your meals.</p><div class="wfoot">${btn('setup', 'Set up Diet', 'btn--primary', 'target')}${size === 'S' ? '' : btn('sheet|log', 'Log food', 'btn--neutral', 'plus')}</div>`;
 }

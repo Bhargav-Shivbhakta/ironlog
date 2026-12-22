@@ -103,7 +103,7 @@ AUT-031 (low stock to list) and AUT-033 (plan to list) now run in `engines/autom
 - **Poke** is a message through the phone's share sheet, not a push notification.
 
 ## Calorie ring by meal (A1, restored 2026-12-22)
-The old Hub ring is back on S, M, L, Wide and Tall: one segment a meal, sized by its calories, added food after them, small gaps; skipped dim, the next meal heavier, "over" in the warning colour; a tap (or Enter) opens the meal, the middle opens the day. Diet settings has "Ring: By meal / Single" and "Ring centre: Left / Eaten of goal" (there, because the shell does not pass the widget gear menu's settings to widgets). Maths: `ringSegments` in `engines/diet/read.js`, checked against the old code (`engines/diet/test/ring.test.js`). Differences: "next" is the widget's own next meal (the old one had a 45-minute grace); Enter on a segment works once the full widget has loaded (on idle). Not OK'd as a mockup.
+The old Hub ring is back on S, M, L, Wide and Tall: one segment a meal, sized by its calories, added food after them, small gaps; skipped dim, the next meal heavier, "over" in the warning colour; a tap (or Enter) opens the meal, the middle opens the day. Diet settings has "Ring: By meal / Single" and "Ring centre: Left / Eaten of goal" (there, because the shell does not pass the widget gear menu's settings to widgets). Maths: `ringSegments` in `engines/diet/ring.js`, drawn by `widget-views-ring.js` (loaded before the first draw), checked against the old code (`engines/diet/test/ring.test.js`). Differences: "next" is the widget's own next meal (the old one had a 45-minute grace); each segment takes a tap over a 24 px or wider invisible band. Not OK'd as a mockup.
 
 ## A1: every original control and its place (checked in code, not by a click-by-click replay of the old app)
 | Original (apps/diet.html, diet-v2.js, old Hub widget) | Now |
@@ -130,9 +130,10 @@ The old Hub ring is back on S, M, L, Wide and Tall: one segment a meal, sized by
 | Progress charts | Progress (`d.a.range`) |
 | Export, import | Backup (`d.a.save`, `d.a.restore`) |
 | Restore original plans | Diet settings (`d.a.orig`), copies only |
+| Reset data | Diet settings → Data (`d.a.reset`): asks first, then Undo. History and what you added since the start go; Grocery stock stays |
 | Protein shake button | Pinned food (`d.whey`, `d.l.pin`) |
 | **Changed or missing** | |
-| "Reset data": also wiped history and pantry | Not offered. Only the plans can be restored. Needs a CEO OK |
+| "Reset data" also reset the pantry | Grocery owns the stock now, so Reset data leaves it |
 | Profile switch (two fixed people), own AI key | Identity (Me / partner); key moved to Settings |
 | Quick add / Full plan mode switch, star a meal, collapse the macros card | Dropped (P-1 list below) |
 
