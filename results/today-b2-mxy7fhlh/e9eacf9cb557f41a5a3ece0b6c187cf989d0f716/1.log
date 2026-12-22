@@ -1,0 +1,44 @@
+$ node tools/test/ui-check.js app/index.html --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(32) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(31) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(31) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(1/74) toast:n/a js:PASS
+  warn overlap: clipped Diet widget, size L 358>358
+  FAIL contrast: 1.00:1 15px "Ate it"
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(1/73) toast:n/a js:PASS
+  warn overlap: clipped Diet widget, size L 358>358
+  FAIL contrast: 1.00:1 16px "Ate it"
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 3620>724
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(1/59) toast:PASS js:PASS
+  FAIL contrast: 1.26:1 15px "Check in"
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(58) toast:n/a js:PASS
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(74) toast:PASS js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:PASS js:PASS
+RESULT: FAIL (3 failing checks, 14 warnings)
+
+

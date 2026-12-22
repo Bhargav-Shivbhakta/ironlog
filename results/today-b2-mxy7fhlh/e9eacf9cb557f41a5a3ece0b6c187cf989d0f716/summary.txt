@@ -1,0 +1,9 @@
+request: today-b2-mxy7fhlh by builder
+FAIL 83s #1 node tools/test/ui-check.js app/index.html --widths 390,820,1440 --larger
+    FAIL contrast: 1.00:1 15px "Ate it"
+    FAIL contrast: 1.00:1 16px "Ate it"
+    FAIL contrast: 1.26:1 15px "Check in"
+FAIL 41s #2 echo Ly8gbm9kZSAtciAuL2RhcmstcHJlbG9hZC5qcyA8dG9vbD46IGV2ZXJ5IFBsYXl3cmlnaHQgY29udGV4dCBwcmVmZXJzIGRhcmsgYW5kIDxodG1sIGRhdGEtdGhlbWU+IGlzIGZvcmNlZCB0byBUSEVNRSAoZGVmYXVsdCBkYXJrKS4KY29uc3QgcHcgPSByZXF1aXJlKCdwbGF5d3JpZ2h0Jyk7IGNvbnN0IFQgPSBwcm9jZXNzLmVudi5USEVNRSB8fCAnZGFyayc7IGNvbnN0IEwgPSBwdy5jaHJvbWl1bS5sYXVuY2guYmluZChwdy5jaHJvbWl1bSk7CnB3LmNocm9taXVtLmxhdW5jaCA9IGFzeW5jICguLi5hKSA9PiB7IGNvbnN0IGIgPSBhd2FpdCBMKC4uLmEpOyBjb25zdCBOID0gYi5uZXdDb250ZXh0LmJpbmQoYik7CiAgYi5uZXdDb250ZXh0ID0gYXN5bmMgKG8gPSB7fSkgPT4geyBjb25zdCBjID0gYXdhaXQgTih7IC4uLm8sIGNvbG9yU2NoZW1lOiAnZGFyaycgfSk7CiAgICBhd2FpdCBjLmFkZEluaXRTY3JpcHQoKHQpID0+IHsgY29uc3Qgc2V0ID0gKCkgPT4geyBjb25zdCBoID0gZG9jdW1lbnQuZG9jdW1lbnRFbGVtZW50OyBpZiAoaCAmJiBoLmdldEF0dHJpYnV0ZSgnZGF0YS10aGVtZScpICE9PSB0KSBoLnNldEF0dHJpYnV0ZSgnZGF0YS10aGVtZScsIHQpOyB9OwogICAgICBzZXQoKTsgbmV3IE11dGF0aW9uT2JzZXJ2ZXIoc2V0KS5vYnNlcnZlKGRvY3VtZW50LCB7IHN1YnRyZWU6IHRydWUsIGF0dHJpYnV0ZXM6IHRydWUsIGF0dHJpYnV0ZUZpbHRlcjogWydkYXRhLXRoZW1lJ10sIGNoaWxkTGlzdDogdHJ1ZSB9KTsgfSwgVCk7CiAgICByZXR1cm4gYzsgfTsgcmV0dXJuIGI7IH07Cg== | base64 -d > /tmp/dark.js && node -r /tmp/dark.js tools/test/ui-check.js app/index.html --widths 390,820,1440 --larger --no-toast
+    FAIL contrast: 1.18:1 16px "Ate it"
+PASS 271s #3 node tools/test/ui-check.js app/index.html --widths 390,1440 --jobs tools/test/jobs/today-new.json
+PASS 157s #4 node tools/test/ui-check.js app/index.html --widths 390,1440 --jobs tools/test/jobs/today-settings.json
