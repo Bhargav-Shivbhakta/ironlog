@@ -1,0 +1,45 @@
+$ node features/schedule/parity-check.js
+
+== 390: 45 actions clicked with a response; 49 named in the table
+  FAIL phone s.srch.go (never shown) rows SCH-004
+  FAIL phone s.cat.tog (way there lost) rows SCH-005
+  FAIL phone s.cat.only (way there lost) rows SCH-005
+  FAIL phone s.cat.all (way there lost) rows SCH-005
+  FAIL phone s.ce.edit (never shown) rows SCH-005
+  FAIL phone s.wk.day (never shown) rows SCH-020
+  FAIL phone s.v.day (way there lost) rows SCH-020
+  FAIL phone s.gt.step (way there lost) rows SCH-020
+  FAIL phone s.lk.tick (never shown) rows SCH-045 SCH-046 SCH-047 SCH-048 SCH-088 SCH-089
+  FAIL phone s.tk.app (never shown) rows SCH-046
+  FAIL phone s.rt.edit (way there lost) rows SCH-049 SCH-063
+  FAIL phone s.rt.save (never shown) rows SCH-052 SCH-063 SCH-066 SCH-067
+  FAIL phone s.rt.new (way there lost) rows SCH-063
+  FAIL phone s.rt.del (never shown) rows SCH-064
+  FAIL phone s.rt.cpgo (never shown) rows SCH-065
+  FAIL phone s.rt.keep (never shown) rows SCH-067
+  FAIL phone s.rt.discard (never shown) rows SCH-067
+  FAIL phone s.ce.open (way there lost) rows SCH-069
+  FAIL phone s.rt.cats (never shown) rows SCH-069
+  FAIL phone s.ev.save (never shown) rows SCH-081 SCH-082
+  FAIL phone s.ev.del (never shown) rows SCH-082
+  FAIL phone s.tk.save (never shown) rows SCH-084 SCH-085
+  FAIL phone s.tk.del (never shown) rows SCH-085
+  FAIL phone s.tk.move (never shown) rows SCH-085
+  FAIL phone s.t.focus (never shown) rows SCH-085 SCH-121
+  FAIL phone s.ft.fit (never shown) rows SCH-120
+  FAIL phone s.f.pause (never shown) rows SCH-121
+  FAIL phone s.f.end (never shown) rows SCH-121
+  FAIL phone s.rem.phone (way there lost) rows SCH-140
+  FAIL phone s.bn.done (never shown) rows SCH-141
+  ok: s.add.block s.add.day s.add.est s.add.go s.add.kind s.add.len s.add.open s.add.rep s.add.start s.am.open s.b.focus s.b.link s.b.open s.b.skip s.b.tick s.bt.days s.bt.go s.bt.len s.bt.open s.bt.part s.cal.open s.cat.open s.day.open s.ft.open s.gt.open s.ins.open s.menu s.mv s.past.tog s.plan.open s.rem.open s.rp.apply s.rp.open s.rp.skip s.rt.open s.set.open s.sh.open s.sheet.close s.srch.open s.tl.day s.tl.open s.v s.week.mode s.week.open sheet.close
+
+== 1440: 115 actions clicked with a response; 31 named in the table
+  FAIL laptop s.lk.tick (never shown) rows SCH-045 SCH-046 SCH-047 SCH-048 SCH-085
+  FAIL laptop s.tk.open (never shown) rows SCH-084 SCH-085 SCH-086
+  FAIL laptop s.f.pause (never shown) rows SCH-121
+  FAIL laptop s.f.end (never shown) rows SCH-121
+  ok: hn.fold hn.me hn.spot nav open person.menu person.show s.add.block s.add.day s.add.est s.add.go s.add.kind s.add.len s.add.open s.add.rep s.add.start s.am s.am.open s.am.show s.b.focus s.b.link s.b.open s.b.skip s.b.tick s.bt.days s.bt.go s.bt.len s.bt.open s.bt.part s.cal.connect s.cal.open s.cat.all s.cat.only s.cat.open s.cat.tog s.ce.back s.ce.color s.ce.del s.ce.edit s.ce.new s.ce.open s.ce.ret s.ce.save s.data.ics s.data.import s.data.json s.day.open s.ft.open s.gt.open s.gt.set s.gt.step s.ins.do s.ins.open s.lpalt s.lpclose s.lpcopy s.lpd s.lpday s.lpedit s.lpmore s.lpopen s.lpreview s.lpsel s.lpspan s.lpview s.lpw s.menu s.past.tog s.pl.add s.plan.open s.pt.read s.rem.kind s.rem.open s.rem.phone s.rp.apply s.rp.open s.rp.skip s.rt.alt s.rt.altsel s.rt.cancel s.rt.cat s.rt.cats s.rt.copyday s.rt.cp s.rt.day s.rt.del s.rt.edit s.rt.lastweek s.rt.link s.rt.new s.rt.open s.rt.paste s.rt.save s.rt.starter s.rt.suggest s.rt.use s.rv.dismiss s.set.open s.set.review s.set.studyOpen s.sh.open s.sh.pause s.sh.resume s.sheet.close s.srch.open s.tl.day s.tl.open s.v s.v.day s.week.mode s.week.open s.wg.add s.why sheet.close weather.open
+
+FAIL 34
+
+

@@ -1,0 +1,39 @@
+request: bs-parity-mxyp35j5 by builder
+FAIL 625s #1 node features/schedule/parity-check.js
+    FAIL phone s.srch.go (never shown) rows SCH-004
+    FAIL phone s.cat.tog (way there lost) rows SCH-005
+    FAIL phone s.cat.only (way there lost) rows SCH-005
+    FAIL phone s.cat.all (way there lost) rows SCH-005
+    FAIL phone s.ce.edit (never shown) rows SCH-005
+    FAIL phone s.wk.day (never shown) rows SCH-020
+    FAIL phone s.v.day (way there lost) rows SCH-020
+    FAIL phone s.gt.step (way there lost) rows SCH-020
+    FAIL phone s.lk.tick (never shown) rows SCH-045 SCH-046 SCH-047 SCH-048 SCH-088 SCH-089
+    FAIL phone s.tk.app (never shown) rows SCH-046
+    FAIL phone s.rt.edit (way there lost) rows SCH-049 SCH-063
+    FAIL phone s.rt.save (never shown) rows SCH-052 SCH-063 SCH-066 SCH-067
+    FAIL phone s.rt.new (way there lost) rows SCH-063
+    FAIL phone s.rt.del (never shown) rows SCH-064
+    FAIL phone s.rt.cpgo (never shown) rows SCH-065
+    FAIL phone s.rt.keep (never shown) rows SCH-067
+    FAIL phone s.rt.discard (never shown) rows SCH-067
+    FAIL phone s.ce.open (way there lost) rows SCH-069
+    FAIL phone s.rt.cats (never shown) rows SCH-069
+    FAIL phone s.ev.save (never shown) rows SCH-081 SCH-082
+    FAIL phone s.ev.del (never shown) rows SCH-082
+    FAIL phone s.tk.save (never shown) rows SCH-084 SCH-085
+    FAIL phone s.tk.del (never shown) rows SCH-085
+    FAIL phone s.tk.move (never shown) rows SCH-085
+    FAIL phone s.t.focus (never shown) rows SCH-085 SCH-121
+    FAIL phone s.ft.fit (never shown) rows SCH-120
+    FAIL phone s.f.pause (never shown) rows SCH-121
+    FAIL phone s.f.end (never shown) rows SCH-121
+    FAIL phone s.rem.phone (way there lost) rows SCH-140
+    FAIL phone s.bn.done (never shown) rows SCH-141
+    FAIL laptop s.lk.tick (never shown) rows SCH-045 SCH-046 SCH-047 SCH-048 SCH-085
+    FAIL laptop s.tk.open (never shown) rows SCH-084 SCH-085 SCH-086
+    FAIL laptop s.f.pause (never shown) rows SCH-121
+    FAIL laptop s.f.end (never shown) rows SCH-121
+    FAIL 34
+PASS 44s #2 node tools/test/view-only.js budget schedule
+PASS 171s #3 node tools/test/training-taps.js tools/test/jobs/schedule-l.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390
