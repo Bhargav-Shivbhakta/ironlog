@@ -1,0 +1,28 @@
+$ node tools/release/build.js > /dev/null 2>&1; node tools/test/launch1222/probe2.js dist $CI_SHOTS diag3
+DIAG3 app/todo/index.html 390 td.new|L close by cancel: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 3/7/8/9/9
+DIAG3 app/todo/index.html 390 td.new|L close by scrim: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/1/1/1
+DIAG3 app/todo/index.html 390 td.new|L close by escape: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/1/1/1
+DIAG3 app/todo/index.html 390 td.new|L close by x: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/1/1/1
+DIAG3 app/todo/index.html 390 td.sheet|search close by cancel: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/1/1/1
+DIAG3 app/todo/index.html 390 td.sheet|search close by scrim: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/1/1/1
+DIAG3 app/todo/index.html 390 td.sheet|search close by escape: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/1/1/1
+DIAG3 app/todo/index.html 390 td.sheet|search close by x: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/1/1/1
+DIAG3 app/todo/index.html 1440 td.new|W close by cancel: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 3/7/8/9/9
+DIAG3 app/todo/index.html 1440 td.new|W close by scrim: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/1/1/1
+DIAG3 app/todo/index.html 1440 td.new|W close by escape: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/1/1/1
+DIAG3 app/todo/index.html 1440 td.new|W close by x: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/1/1/1
+DIAG3 app/index.html?widgets=todo:L 390 td.new|L: opener not found
+DIAG3 app/index.html?widgets=todo:L 390 td.new|L: opener not found
+DIAG3 app/index.html?widgets=todo:L 390 td.new|L: opener not found
+DIAG3 app/index.html?widgets=todo:L 390 td.new|L: opener not found
+DIAG3 app/index.html?widgets=todo:L 1440 td.new|L close by cancel: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/1/1/1
+DIAG3 app/index.html?widgets=todo:L 1440 td.new|L close by scrim: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/1/1/1
+DIAG3 app/index.html?widgets=todo:L 1440 td.new|L close by escape: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/1/1/1
+DIAG3 app/index.html?widgets=todo:L 1440 td.new|L close by x: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/1/1/1
+DIAG3 features/todo/dev.html?widgets=todo:L 390 td.new|L close by cancel: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/0/0/0
+DIAG3 features/todo/dev.html?widgets=todo:L 390 td.new|L close by scrim: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/0/0/0
+DIAG3 features/todo/dev.html?widgets=todo:L 390 td.new|L close by escape: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/0/0/0
+DIAG3 features/todo/dev.html?widgets=todo:L 390 td.new|L close by x: open 1 → after 0.1/0.3/0.6/1.2/2.5 s: 1/1/0/0/0
+-- diag3 158 s
+
+
