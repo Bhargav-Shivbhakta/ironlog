@@ -1,0 +1,6 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-cook-dinner.json --page 'features/grocery/dev.html?widgets=cook:L' --widths 390,820,1440
+FAIL precision 820 | daily  1 tap  | Dinner L: Start cooking, still no NaN (sheet or page) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | daily  1 tap  | Dinner L: Start cooking, still no NaN (sheet or page) | locator.waitFor: Timeout 2500ms exceeded.
+grocery-cook-dinner.json: 6 job runs, 4 passed, 2 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+
+

@@ -1,0 +1,24 @@
+request: grocery-g10-b-mxxwx7xl by builder
+PASS 297s #1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-s.json --page 'features/grocery/dev.html?widgets=cook:S&hour=12' --widths 390,820,1440
+PASS 297s #2 node tools/test/training-taps.js tools/test/jobs/grocery-cook-m.json --page 'features/grocery/dev.html?widgets=cook:M&hour=12' --widths 390,820,1440
+FAIL 616s #3 node tools/test/training-taps.js tools/test/jobs/grocery-cook-l.json --page 'features/grocery/dev.html?widgets=cook:L&hour=12' --widths 390,820,1440
+    FAIL precision 820 | weekly 1 tap  | L: log only my plate (Start cooking, Log mine) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 1 tap  | L: tick an ingredient (Start cooking, tick) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | L: log only my plate (Start cooking, Log mine) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | L: tick an ingredient (Start cooking, tick) | locator.click: Timeout 3000ms exceeded.
+FAIL 406s #4 node tools/test/training-taps.js tools/test/jobs/grocery-cook-tall.json --page 'features/grocery/dev.html?widgets=cook:T&hour=12' --widths 820,1440
+    FAIL precision 820 | weekly 1 tap  | T: log only my plate (Start cooking, Log mine) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | T: log only my plate (Start cooking, Log mine) | locator.click: Timeout 3000ms exceeded.
+FAIL 484s #5 node tools/test/training-taps.js tools/test/jobs/grocery-cook-wide.json --page 'features/grocery/dev.html?widgets=cook:W&hour=12' --widths 820,1440
+    FAIL precision 820 | weekly 1 tap  | W: log only my plate (Start cooking, Log mine) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 1 tap  | W: tick an ingredient (Start cooking, tick) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | W: log only my plate (Start cooking, Log mine) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | W: tick an ingredient (Start cooking, tick) | locator.click: Timeout 3000ms exceeded.
+FAIL 204s #6 node tools/test/training-taps.js tools/test/jobs/grocery-cook-dinner.json --page 'features/grocery/dev.html?widgets=cook:L' --widths 390,820,1440
+    FAIL precision 820 | daily  1 tap  | Dinner L: Start cooking, still no NaN (sheet or page) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | Dinner L: Start cooking, still no NaN (sheet or page) | locator.waitFor: Timeout 2500ms exceeded.
+PASS 35s #7 node tools/test/training-taps.js tools/test/jobs/grocery-g10-cook.json --page 'features/grocery/dev.html?widgets=cook:L&hour=12' --widths 390
+PASS 13s #8 node --test engines/grocery/test/*.test.js features/grocery/*.test.js src/migration/*.test.js
+PASS 13s #9 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12' --widths 390 --larger
+PASS 13s #10 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L&mode=long' --widths 390 --larger
+PASS 13s #11 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L&mode=empty' --widths 390 --larger
