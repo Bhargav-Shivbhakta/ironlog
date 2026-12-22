@@ -1,0 +1,13 @@
+request: cal-off26-mxyr99tc by builder
+PASS 88s #1 firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js > /tmp/e2e.log 2>&1; NO_CAL_PRECACHE=1 node features/calendar/check/offline.js > /tmp/off.txt 2>&1; s=\$?; grep -E '^(PASS|FAIL|note)' /tmp/off.txt | sed 's/^PASS/FAIL ok:/;s/^note/FAIL note/' | sed 's/| passed so far.*//' | cut -c1-300; exit \$s"
+    FAIL ok: a reload keeps the person signed in
+    FAIL note: after Add: {"toast":["Added Online lunch · Tue 22 Dec, 13:00\nUndo"],"sheet":[]}
+    FAIL ok: online: an event added with Add reaches the database
+    FAIL ok: offline: the door opens and shows today
+    FAIL ok: offline: views switch with no page error
+    FAIL note: after Add: {"toast":[],"sheet":[]}
+    FAIL ok: offline: an event can be added
+    FAIL ok: offline: nothing has reached the database yet
+    FAIL ok: offline: the new event is still there after a reload
+    FAIL ok: reconnect: the event added offline reaches the database
+    FAIL ok: no page errors
