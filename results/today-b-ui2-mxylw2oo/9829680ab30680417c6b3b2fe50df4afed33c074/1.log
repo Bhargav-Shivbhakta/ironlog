@@ -1,0 +1,56 @@
+$ node tools/test/ui-check.js app/index.html --widths 820 --larger --jobs tools/test/jobs/today-settings.json
+precision 820 | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:PASS(6) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 3720>744
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+precision 820 +Larger | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:PASS jobs:PASS(6) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Today pages 3720>744
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+almanac 820 | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) toast:PASS jobs:PASS(6) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 3720>744
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+almanac 820 +Larger | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) toast:PASS jobs:PASS(6) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Today pages 3720>744
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+daylight 820 | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(2/7) toast:PASS jobs:PASS(6) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 3720>744
+  FAIL contrast: 2.44:1 34px "Good morning"
+  FAIL contrast: 2.36:1 15px "Set your place"
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+daylight 820 +Larger | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(2/7) toast:PASS jobs:PASS(6) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Today pages 3720>744
+  FAIL contrast: 2.45:1 36px "Good morning"
+  FAIL contrast: 2.45:1 16px "Set your place"
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+RESULT: FAIL (2 failing checks, 6 warnings)
+
+
