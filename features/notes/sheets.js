@@ -22,9 +22,9 @@ function item(V, L, x, S) {
 // The rows of a long list are not part of the sheet's HTML: live.js draws them into the empty <ul> a slice at a time (no long task, every row ends up in the page).
 // A row's icons point at symbols that are in the sheet itself: hundreds of rows pointing at the sprite file made the phone read that file again and again (a long task per slice).
 const DOTS = [[9, 12], [9, 5], [9, 19], [15, 12], [15, 5], [15, 19]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1"/>`).join('');
-const SYM = { check: '<path d="M5.5 12.5l4 4L18.5 7.5"/>', 'grip-vertical': DOTS, 'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>' };
+const SYM = { minus: '<path d="M5 12h14"/>', check: '<path d="M5.5 12.5l4 4L18.5 7.5"/>', 'grip-vertical': DOTS, 'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>' };
 const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(SYM).map(([n, d]) => `<symbol id="nts-${n}" viewBox="0 0 24 24">${d}</symbol>`).join('')}</svg>`;
-const local = (html) => html.replace(/href="[^"]*#i-(check|grip-vertical|trash-2)"/g, 'href="#nts-$1"');
+const local = (html) => html.replace(/href="[^"]*#i-(check|minus|grip-vertical|trash-2)"/g, 'href="#nts-$1"');
 const UL = (id) => `${DEFS}<ul class="nt-items" role="list" data-list="${id}"></ul>`;
 function keyed(list, V, L, S) {
   const out = [], seen = new Map();
@@ -34,6 +34,16 @@ function keyed(list, V, L, S) {
   }
   return out;
 }
+// the rows in the order the person chose for ticked items (Stay, Sink, Hide), with shelf names on a sorted shopping list
+function rowsFor(V, L, S) {
+  const at = new Map(L.items.map((y) => [y.id, y])), rows = [];
+  for (const r of V.engine.rowsOf(L.id)) { if (r.kind === 'section') rows.push({ sec: r.name }); else { const y = at.get((r.item || r.it).id); if (y) rows.push(y); } }
+  if (S.showHidden || S.edit) { const have = new Set(rows.map((y) => y.id)); for (const y of L.items) if (!have.has(y.id) && (S.showHidden || y.id === S.edit)) rows.push(y); }
+  return rows;
+}
+const hiddenLine = (n, S) => `<div class="wrow2 nt-hid"><span class="nt-empty">${n} ticked hidden</span>${btn('showhid', S.showHidden ? 'Hide' : 'Show', 'btn--plain')}</div>`;
+export const rowKeys = (V, L, S) => keyed(rowsFor(V, L, S), V, L, S);
+export { hiddenLine };
 export function noteSheet(V, S) {
   const L = V.by.get(S.id); if (!L) return { t: 'Note', b: '<p class="nt-empty">That list is gone.</p>' };
   const isC = L.kind === 'check', c = isC ? counts(L) : null, ro = !L.canWrite;
@@ -46,13 +56,10 @@ export function noteSheet(V, S) {
   if (isC) {
     h += c.n ? `<div class="nt-prog"><div class="bar"><span style="--v:${c.pct}%"></span></div><span>${c.d} of ${c.n} ticked</span></div>` : '';
     if (!L.kidSet) L.kidSet = new Set(L.items.filter((y) => y.parent).map((y) => y.parent)); L.items.forEach((y, k) => { y._i = k; });
-    // the rows in the order the person chose for ticked items (Stay, Sink, Hide), with shelf names on a sorted shopping list
-    const mode = L.hide || 'sink', at = new Map(L.items.map((y) => [y.id, y])), rows = [];
-    for (const r of V.engine.rowsOf(L.id)) { if (r.kind === 'section') rows.push({ sec: r.name }); else { const y = at.get((r.item || r.it).id); if (y) rows.push(y); } }
-    if (S.showHidden || S.edit) { const have = new Set(rows.map((y) => y.id)); for (const y of L.items) if (!have.has(y.id) && (S.showHidden || y.id === S.edit)) rows.push(y); }
-    list = keyed(rows, V, L, S);
+    const mode = L.hide || 'sink';
+    list = keyed(rowsFor(V, L, S), V, L, S);
     h += UL(L.id) + (L.items.length ? '' : '<p class="nt-empty">No items yet</p>');
-    const hid = mode === 'hide' ? V.engine.hiddenCount(L.id) : 0; if (hid) h += `<div class="wrow2 nt-hid"><span class="nt-empty">${hid} ticked hidden</span>${btn('showhid', S.showHidden ? 'Hide' : 'Show', 'btn--plain')}</div>`;
+    const hid = mode === 'hide' ? V.engine.hiddenCount(L.id) : 0; if (hid) h += hiddenLine(hid, S);
     h += `<form class="nt-add" data-form="nt.additem|${L.id}"><div class="input-wrap"><input class="input" name="q" data-key="add" autocomplete="off" enterkeyhint="done" placeholder="Add an item, or paste a list" aria-label="Add an item; paste a list to add many"${ro ? ' disabled' : ''}></div><button class="icon-btn icon-btn--filled" type="submit" aria-label="Add"${ro ? ' disabled' : ''}>${ic('plus')}</button></form>`;
     if (S.who) h += `<p class="nt-foot">${esc(S.who)}</p>`;
     if (S.whoSug) h += `<div class="chips" role="group" aria-label="Who does this?"><button type="button" class="chip" data-act="nt.whogive|${S.whoSug.list}|${S.whoSug.item}|${S.whoSug.who}">${ic('user', 'icon--s')}Give it to ${esc(S.whoSug.name)}</button><button type="button" class="chip" data-act="nt.whono">No</button></div>`;

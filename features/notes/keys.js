@@ -24,3 +24,21 @@ export function itemKeys(ctx, e) {
     ctx.saveItem(id, i, t.value).then(() => ctx.run(e.shiftKey ? E.outdent(id, i) : E.indent(id, i), { noSheet: true })).then(() => open({ edit: i }, EDIT)); }
   else if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { take(); ctx.saveItem(id, i, t.value).then(() => ctx.run(E.moveItem(id, i, e.key === 'ArrowUp' ? -1 : 1), { noSheet: true })).then(() => open({ edit: i }, EDIT)); }
 }
+// Drag an item by its grip to another place (as the old Checklists app did). A tap on the grip still opens the item's tools; "Move earlier / later" is the way without dragging.
+export function itemDrag(ctx, sheet) {
+  let d = null;
+  const mark = (li, cls) => { if (d.over) d.over.classList.remove('drop-before', 'drop-after'); d.over = li; if (li) li.classList.add(cls); };
+  const end = (drop) => {
+    if (!d) return; const x = d; mark(null); d = null; x.li.classList.remove('dragging'); if (!x.on) return;
+    const stop = (e) => { e.stopPropagation(); e.preventDefault(); }; window.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 80);   // the drag is not also a tap (window: before the page's own click handler)
+    if (drop && x.to && x.to !== x.id) ctx.run(ctx.engine.dropOn(x.list, x.id, x.to));
+  };
+  sheet.addEventListener('pointerdown', (e) => { const g = e.target.closest('.nt-grip'); if (!g || e.button) return; const [, list, id] = g.dataset.act.split('|'); d = { list, id, li: g.closest('li'), y: e.clientY, on: false, over: null, to: null }; try { g.setPointerCapture(e.pointerId); } catch { /* no capture */ } });
+  sheet.addEventListener('pointermove', (e) => {
+    if (!d || (!d.on && Math.abs(e.clientY - d.y) < 8)) return; if (!d.on) { d.on = true; d.li.classList.add('dragging'); }
+    e.preventDefault(); const body = sheet.querySelector('.sheet-body'), r = body.getBoundingClientRect(); if (e.clientY > r.bottom - 48) body.scrollTop += 24; else if (e.clientY < r.top + 48) body.scrollTop -= 24;
+    const li = (document.elementFromPoint(e.clientX, e.clientY) || sheet).closest('.nt-items > li.nt-it');
+    if (!li || li === d.li) { mark(null); d.to = null; return; } d.to = li.dataset.k; mark(li, d.li.compareDocumentPosition(li) & Node.DOCUMENT_POSITION_FOLLOWING ? 'drop-after' : 'drop-before');
+  });
+  sheet.addEventListener('pointerup', () => end(true)); sheet.addEventListener('pointercancel', () => end(false));
+}

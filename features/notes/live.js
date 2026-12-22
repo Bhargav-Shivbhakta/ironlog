@@ -4,8 +4,9 @@ import { openSheet } from '../../core/ui/sheet.js';
 import { toast } from '../../core/ui/toast.js';
 import { overlayRoot } from '../../core/ui/root.js';
 import { placeToast } from '../toast-place.js';
-import { noteSheet, allSheet, newSheet, taskSheet } from './sheets.js';
-import { itemKeys } from './keys.js';
+import { noteSheet, allSheet, newSheet, taskSheet, rowKeys, hiddenLine } from './sheets.js';
+import { counts } from './model.js';
+import { itemKeys, itemDrag } from './keys.js';
 import { SHEETS2 } from './sheets2.js';
 import { SHEETS3 } from './sheets3.js';
 import { notesMenuHTML } from './menus.js';
@@ -20,13 +21,53 @@ export function makeLive(ctx) {
   const { engine } = ctx; let handle = null, S = null, menu = null, ed = null;
   const V = () => ctx.V(), refresh = (o) => ctx.refresh(o);
   const say = (message, undo, o = {}) => {
-    const go = () => { toast({ message, kind: o.kind || 'ok', action: undo ? { label: 'Undo', run: async () => { await undo(); await refresh(); toast({ message: 'Undone' }); placeToast(); } } : o.action || null }); placeToast(); };
+    const go = () => { toast({ message, kind: o.kind || 'ok', action: undo ? { label: 'Undo', run: async () => { if (o.undoRun) await o.undoRun(); else { await undo(); await refresh(); } toast({ message: 'Undone' }); placeToast(); } } : o.action || null }); placeToast(); };
     const t0 = performance.now(), wait = () => (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 700 ? requestAnimationFrame(wait) : go()); wait();
   };
   ctx.say = say;
   ctx.run = async (p, o = {}) => { await ctx.ensure(); let r; const rf = () => refresh(o.noSheet ? { sheet: false } : {});
     try { r = await p; } catch (e) { console.error(e); await rf(); say(e && e.code === 'locked' ? 'Unlock your locked notes first.' : 'Something went wrong. Nothing was changed.', null, { kind: 'error' }); return null; }
     await pause(); await rf(); if (!r) { const w = engine.lastWhy(); if (w && !o.quiet) say(w, null, { kind: 'error' }); return null; } if (r.msg && !o.silent) say(r.msg, r.undo); for (const x of engine.takeAutoResults()) if (x && x.msg) say(x.msg, x.undo); return r; };
+  // ---- a tick in the open list changes that row (and the counts), never the list ----
+  // what each row's box shows: ticked, part-ticked (a sub-item is) or open
+  const boxes = (items) => { const kid = new Set(items.filter((x) => x.done && x.parent).map((x) => x.parent)); return new Map(items.map((x) => [x.id, x.done ? 'true' : kid.has(x.id) ? 'mixed' : 'false'])); };
+  // no layout is read here: only writes, so the browser lays the change out once, in its own frame
+  function patchTicks(id, before, byKeys) {
+    const el = handle && handle.el, ul = el && S && S.type === 'note' && S.id === id && el.querySelector(`ul.nt-items[data-list="${id}"]`); if (!ul) return true;
+    const head = V().by.get(id), items = engine.itemsOf(id), now = boxes(items), changed = items.filter((x) => now.get(x.id) !== before.get(x.id));
+    if (!head || !engine.headOf(id) || engine.headOf(id).archived || changed.length > 40) return false;   // the whole list changed (a reset when all is ticked): redraw it
+    const L = { ...head, items, kidSet: null }, want = rowKeys(V(), L, S), at = new Map(want.map((r, i) => [r.k, i])), dom = new Map([...ul.children].map((li) => [li.dataset.k, li])), moved = new Set(changed.map((x) => x.id));
+    const put = (li, k) => { let next = null; for (let i = at.get(k) + 1; i < want.length && !next; i++) if (!moved.has(want[i].k)) next = dom.get(want[i].k) || null; if (li.parentNode !== ul || li.nextElementSibling !== next) ul.insertBefore(li, next); };
+    const held = byKeys ? document.activeElement : null, make = document.createElement('template');
+    for (const [k, li] of dom) if (k.startsWith('sec:') && !at.has(k)) { li.remove(); dom.delete(k); }
+    for (const x of changed.slice().sort((a, b) => (at.has(b.id) ? at.get(b.id) : -1) - (at.has(a.id) ? at.get(a.id) : -1))) {
+      let li = dom.get(x.id); if (!at.has(x.id)) { if (li) li.remove(); dom.delete(x.id); continue; }   // Hide: the ticked row goes
+      if (!li) { make.innerHTML = want[at.get(x.id)].html(); li = make.content.firstElementChild; li.dataset.k = x.id; dom.set(x.id, li); }
+      const box = li.querySelector('.tick'), st = now.get(x.id); li.classList.toggle('done', !!x.done); li.__h = null;
+      if (box) { box.setAttribute('aria-pressed', st); box.setAttribute('aria-label', (x.done ? 'Untick ' : 'Tick ') + x.t); const use = box.querySelector('use'); if (use) use.setAttribute('href', st === 'mixed' ? '#nts-minus' : '#nts-check'); }
+      put(li, x.id); moved.delete(x.id);
+    }
+    for (const r of want) if (r.k.startsWith('sec:') && !dom.has(r.k)) { make.innerHTML = r.html(); const li = make.content.firstElementChild; li.dataset.k = r.k; dom.set(r.k, li); put(li, r.k); }
+    if (held && ul.contains(held)) requestAnimationFrame(() => setTimeout(() => held.focus({ preventScroll: true }), 0));   // moving a row drops the focus: give it back to a keyboard user (in the next frame, so nothing is laid out by force)
+    counted(el, id, L); return true;
+  }
+  function counted(el, id, L) {
+    const c = counts(L), prog = el.querySelector('.nt-prog');
+    if (prog) { prog.querySelector('.bar > span').style.setProperty('--v', c.pct + '%'); prog.lastElementChild.textContent = `${c.d} of ${c.n} ticked`; }
+    for (const a of ['nt.untick|', 'nt.clear|']) { const b = el.querySelector(`[data-act="${a}${id}"]`); if (b) b.disabled = !c.ticked; }
+    const hid = (L.hide || 'sink') === 'hide' ? engine.hiddenCount(id) : 0, line = el.querySelector('.nt-hid');
+    if (line && hid) line.firstElementChild.textContent = hid + ' ticked hidden'; else if (line) line.remove(); else if (hid) { const f = el.querySelector('.nt-add'); if (f) f.insertAdjacentHTML('beforebegin', hiddenLine(hid, S)); }
+  }
+  const settled = async () => { while (handle && handle.el.dataset.filling) await frame(); };   // rows still arriving: let them land first
+  const afterTick = async (id, before, byKeys) => { await settled(); if (!patchTicks(id, before, byKeys)) return refresh(); await frame(); return refresh({ sheet: false }); };
+  ctx.tick = async (id, itemId, byKeys) => {
+    await ctx.ensure(); const before = boxes(engine.itemsOf(id)); let r;
+    try { r = await engine.tick(id, itemId); } catch (e) { console.error(e); await refresh(); say('Something went wrong. Nothing was changed.', null, { kind: 'error' }); return null; }
+    await pause(); if (!r) { await refresh(); const w = engine.lastWhy(); if (w) say(w, null, { kind: 'error' }); return null; }
+    const done = afterTick(id, before, byKeys);
+    say(r.msg, r.undo, { undoRun: async () => { const was = boxes(engine.itemsOf(id)); await r.undo(); await afterTick(id, was); } });
+    for (const x of engine.takeAutoResults()) if (x && x.msg) say(x.msg, x.undo); await done; return r;
+  };
   // ---- menus ----
   const mroot = () => { let r = document.getElementById('notes-menu-root'); if (!r) { r = document.createElement('div'); r.id = 'notes-menu-root'; overlayRoot().append(r); } return r; };
   ctx.openMenu = (type, arg, trigger) => { const r = trigger.getBoundingClientRect(), w = Math.min(300, window.innerWidth - 16); menu = { type, arg, x: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)), y: r.bottom + 4, opener: trigger };
@@ -45,7 +86,7 @@ export function makeLive(ctx) {
     if (type === 'note' && S.id) requestAnimationFrame(() => setTimeout(() => ctx.autoTag(state.id), 0));
     const me = handle; handle.el.dataset.app = 'notes'; handle.el.dataset.sheetName = type; handle.el.classList.add('wsheet');
     for (const ev of ['input', 'change', 'submit']) handle.el.addEventListener(ev, onForm);
-    handle.el.addEventListener('click', onFmt); handle.el.addEventListener('keydown', (e) => itemKeys(ctx, e));
+    handle.el.addEventListener('click', onFmt); handle.el.addEventListener('keydown', (e) => itemKeys(ctx, e)); itemDrag(ctx, handle.el);
     handle.el.addEventListener('mousedown', (e) => { if (e.target.closest('[data-fmt]')) e.preventDefault(); }); // the text keeps the cursor (and the toolbar stays)
     if (c.rows) await open(me, c);
   };

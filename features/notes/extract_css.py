@@ -51,3 +51,6 @@ open('features/notes/notes.css','a').write("""/* ours: the menu, the tag form, l
 .sheet[data-app="notes"] .row{min-width:0}
 .sheet[data-app="notes"] .sheet-body{display:grid;gap:14px;align-content:start;padding:2px 20px 24px}
 """)
+# The row separator must not use a sibling selector: ".nt-it+.nt-it" made the browser restyle every following row when one row moved (a tick in a 500-item list).
+_p='features/notes/notes.css'; _s=open(_p).read()
+open(_p,'w').write(_s.replace('.nt-it+.nt-it.sub::before{left:108px}','.nt-it.sub::before{left:108px}').replace('.nt-it+.nt-it::before{content:"";position:absolute;top:0;left:80px;right:0;border-top:1px solid var(--color-line);z-index:2}','.nt-it::before{content:"";position:absolute;top:0;left:80px;right:0;border-top:1px solid var(--color-line);z-index:2}.nt-it:first-child::before{display:none}'))

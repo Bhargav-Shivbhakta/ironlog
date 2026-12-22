@@ -69,8 +69,8 @@
 .nt-prog .bar{flex:1;height:6px}
 .nt-items{list-style:none;margin:-4px -20px 0;padding:0}
 .nt-it{position:relative;overflow:hidden}
-.nt-it+.nt-it::before{content:"";position:absolute;top:0;left:80px;right:0;border-top:1px solid var(--color-line);z-index:2}
-.nt-it+.nt-it.sub::before{left:108px}
+.nt-it::before{content:"";position:absolute;top:0;left:80px;right:0;border-top:1px solid var(--color-line);z-index:2}.nt-it:first-child::before{display:none}
+.nt-it.sub::before{left:108px}
 .nt-del{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-inline-end:22px;background:var(--btn-dgr-bg);color:var(--btn-dgr-fg);font-weight:600;font-size:calc(.9375rem * var(--text-scale));visibility:hidden}
 .nt-del .icon{width:20px;height:20px}
 .nt-it.swiping .nt-del{visibility:visible}
@@ -178,3 +178,6 @@
 /* a long list: rows below the fold are not laid out or painted until scrolled to (without this a slice on a slowed phone ran to 100-400 ms) */
 .sheet[data-app="notes"] .nt-items>li:not(.editing):not(:focus-within){content-visibility:auto;contain-intrinsic-size:auto 53px}
 .sheet[data-app="notes"] .nt-items:empty{display:none}
+/* drag by the grip: the finger moves the item, not the page */
+.sheet[data-app="notes"] .nt-grip{touch-action:none}
+@media (prefers-reduced-motion:reduce){[data-app="notes"] *,[data-app="notes"] *::before,.widget[data-type="notes"] *,.widget[data-type="notes"] *::before{transition:none!important;animation:none!important}}

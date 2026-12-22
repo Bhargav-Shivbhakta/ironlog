@@ -6,6 +6,8 @@ import { esc } from './html2.js';
 const P = (v) => String(v).split('|');
 export function makeActs(ctx) {
   const E = ctx.engine, UI = ctx.UI, show = (t, s) => ctx.show(t, s), sh = () => ctx.sheet();
+  // tapping or pressing Enter on an item's words puts the cursor in it (the grip only opens its tools: no phone keyboard)
+  const typeIn = () => { const i = ctx.sheetEl() && ctx.sheetEl().querySelector('[data-key="edit"]'); if (i) { i.focus(); if (i.setSelectionRange) i.setSelectionRange(i.value.length, i.value.length); } };
   const L = (id) => ctx.V().by.get(id);
   const A = {
     'nt.close': () => ctx.closeSheet(), 'nt.menu.close': () => ctx.closeMenu(),
@@ -14,8 +16,8 @@ export function makeActs(ctx) {
     'nt.chip': async (v) => { UI.cur = v; await ctx.refresh(); },
     'nt.pick': (v) => { UI.cur = UI.peek = v; return show('note', { id: v }); },
     'nt.add': async (v) => { UI.cur = v; await show('note', { id: v }); const i = ctx.sheetEl() && ctx.sheetEl().querySelector('[data-key="add"],[data-ed]'); if (i) i.focus(); },
-    'nt.item': async (v) => { const [l, i] = P(v); UI.cur = l; await show('note', { id: l, edit: i }); },
-    'nt.tick': (v) => { const [l, i] = P(v), x = L(l); return ctx.run(x && x.theirs ? E.theirTick(x.theirs, l, i) : E.tick(l, i), { noSheet: false }); },
+    'nt.item': async (v) => { const [l, i] = P(v); UI.cur = l; await show('note', { id: l, edit: i }); typeIn(); },
+    'nt.tick': (v, t, e) => { const [l, i] = P(v), x = L(l); const open = sh(); if (x && x.theirs) return ctx.run(E.theirTick(x.theirs, l, i)); if (open && open.type === 'note' && open.id === l && !x.locked) return ctx.tick(l, i, !!e && e.detail === 0); return ctx.run(E.tick(l, i)); },
     'nt.showhid': () => show('note', { ...sh(), showHidden: !sh().showHidden }),
     'nt.untick': (v) => ctx.run(E.untickAll(v)), 'nt.clear': (v) => ctx.run(E.clearTicked(v)), 'nt.archive': async (v) => { const r = await ctx.run(E.archive(v, true)); if (r) { if (sh()) ctx.closeSheet(); } },
     'nt.unarchive': (v) => ctx.run(E.archive(v, false)),
@@ -54,7 +56,7 @@ export function makeActs(ctx) {
     'nt.draft.chg': async (v, t) => { const [l, after] = P(v), x = t.value.trim(); if (!x) return; t.value = ''; await ctx.run(E.addItems(l, x, { after }), { noSheet: true }); },
     // note sheet
     'nt.kind': (v) => { const [, k] = P(v); return ctx.run(E.setKind(sh().id, k === 'note' ? 'note' : 'list')); },
-    'nt.edit': (v) => { const [l, i] = P(v); return show('note', { id: l, edit: i }); }, 'nt.idone': async () => { await ctx.saving; await show('note', { ...sh(), edit: null }); },
+    'nt.edit': async (v, t) => { const [l, i] = P(v), text = !!t && t.matches('.nt-txt'); await show('note', { id: l, edit: i }); if (text) typeIn(); }, 'nt.idone': async () => { await ctx.saving; await show('note', { ...sh(), edit: null }); },
     'nt.who': (v) => { const [l, i] = P(v); return ctx.run(E.assign(l, i), { noSheet: false }); },
     'nt.whoset': (v) => { const [l, i, w] = P(v); return ctx.run(E.assign(l, i, w || null)); },
     'nt.indent': (v) => { const [l, i] = P(v); return ctx.run(E.indent(l, i)); }, 'nt.outdent': (v) => { const [l, i] = P(v); return ctx.run(E.outdent(l, i)); },

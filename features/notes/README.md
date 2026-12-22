@@ -42,7 +42,7 @@ AUT-016 list due reminder (push text hides the title by default); AUT-035N bough
 ## P-1: ported, changed or dropped (CEO to read)
 - Fixed names "Bhargav"/"Anusha" and the two-owner assignment (`nextAssignee`) → **generalised**: assignment cycles through the household's people from identity (any number, any names). The old `checklist-profile` sign-in choice → **dropped** (sign-in decides who you are). Switch person → **kept as an option** (CEO, DECISIONS 2026-12-21): off by default, the household turns it on in Notes settings (`settings/notesHousehold {switchPerson}`); the other person's lists are view-only unless they gave edit access.
 - 700,000-character document cap → **removed** (one record per item; caps are now 5,000 items per list, 300,000 characters per note, 500 lists).
-- Arrow buttons ↑↓⇥⇤ (CHK-064) → **menu actions** "Move earlier / Move later", Indent / Outdent (rule: no up/down arrow controls). Drag to reorder: the grip opens the item's tools; **pointer drag and swipe-to-delete are not built** (Move earlier/later and Delete cover the job; listed under not done).
+- Arrow buttons ↑↓⇥⇤ (CHK-064) → **menu actions** "Move earlier / Move later", Indent / Outdent (rule: no up/down arrow controls). Drag to reorder: the grip opens the item's tools; dragging an item by its grip moves it (as the old app did); **swipe-to-delete is not built** (the old apps had none; Delete covers the job).
 - Toolbar "Undo last change" (CHK-014) → the toast Undo plus a 30-day **History** sheet with its own Undo per change.
 - Celebration on finishing (CHK-042) → plain "All N ticked" line with Untick all / Archive it, as the mockup shows.
 - The Checklists app and its `?list=` links are retired (DECISIONS); the same features live in the widget and its sheets.
@@ -283,4 +283,4 @@ Photo/scan reading (needs the `notes.readImage` AI task and a key); file storage
 - [x] Open a 500-item list in under 150 ms: the first screenful in 116–119 ms at 4x CPU.
 
 ## Not done (short list)
-Pointer drag and swipe-to-delete; a tick far down a long list can still make a task over 50 ms; NOTES-TAG "Do it" is tested in the UI only for Ask me; the peek is built and tested alone but the shell does not map it yet; Firestore emulator tests; screen-reader pass; `rules-check` full run; blind test set for shelf sorting; `native/ios` items.
+Swipe-to-delete; a tick far down a long list can still make a task over 50 ms; NOTES-TAG "Do it" is tested in the UI only for Ask me; the peek is built and tested alone but the shell does not map it yet; Firestore emulator tests; screen-reader pass; `rules-check` full run; blind test set for shelf sorting; `native/ios` items.

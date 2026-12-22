@@ -17,7 +17,7 @@ export function installNotes(deps) {
     try { const out = await engine.autoTick({ events: deps.events ? await deps.events() : null }); const ps = engine.proposals(); if (!out.some((r) => r && r.msg) && !ps.length) return; const l = await live();
       for (const r of out) if (r && r.msg) l.say(r.msg, r.undo); for (const p of ps) l.say(p.text, null, { action: { label: 'Do it', run: async () => { const r = await engine.accept(p.id); await refresh(); if (r && r.msg) l.say(r.msg, r.undo); } } }); } catch (e) { console.error(e); }
   }
-  async function build() { await ensure(); const v = await buildModel(engine, UI); v.insights = ctx.ins || []; const st = engine.settings(), d = typeof document !== 'undefined' && document.documentElement.dataset; if (d) { d.ntText = st.textSize; d.ntCols = st.cols; d.ntBar = st.bar; } return v; }
+  async function build() { await ensure(); const v = await buildModel(engine, UI); v.insights = ctx.ins || []; const st = engine.settings(), d = typeof document !== 'undefined' && document.documentElement.dataset; if (d) for (const [k, x] of [['ntText', st.textSize], ['ntCols', st.cols], ['ntBar', st.bar]]) if (d[k] !== String(x)) d[k] = x; /* only on a change: writing the same value still restyles the page */ return v; }
   Object.assign(ctx, { V: () => V, ensure, rebuild: async () => (V = await build()), sheet: () => null, sheetEl: () => null, say: (...a) => live().then((l) => l.say(...a)) });
   let snap = null; const remember = (size, out) => import('./snap.js').then((m) => m.remember(deps.kv, today, V, size, out, snap, (x) => { snap = x; })).catch(() => {});
   registry.register({ type: 'notes', app: 'notes', title: 'Notes', icon: 'notebook-pen', async load(size) { V = await build(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); setTimeout(live, 1200); const out = { body: NW[size](V), tools: toolsFor(size), meta: metaFor(V) }; remember(size, out); return out; } });
@@ -32,7 +32,8 @@ export function installNotes(deps) {
       const html = NW[size](v); if (body && !(body.contains(document.activeElement) && document.activeElement.matches('input,textarea') && document.activeElement.value)) body.innerHTML = html;
       const c = el.querySelector('.widget-head .cnt'); if (c) c.textContent = metaFor(v); remember(size, { body: html, tools: toolsFor(size), meta: metaFor(v) });
     }
-    await pause(); fit(); if (o.sheet !== false && L) { await pause(); L.redrawSheet(v); }
+    await new Promise((r) => (typeof requestAnimationFrame === 'undefined' || (typeof document !== 'undefined' && document.hidden) ? r() : requestAnimationFrame(() => pause().then(r))));   // fit() reads layout: after the frame has laid the new HTML out, not forced by us
+    fit(); if (o.sheet !== false && L) { await pause(); L.redrawSheet(v); }
   }
   ctx.refresh = refresh; ctx.softRefresh = () => refresh({ sheet: false });
   document.addEventListener('click', (e) => { const t = e.target.closest('[data-act^="nt."]'); if (!t) return; e.stopPropagation(); if (t.tagName === 'A') e.preventDefault(); const go = () => live().then((l) => l.click(t, e));
