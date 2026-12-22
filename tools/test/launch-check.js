@@ -7,7 +7,8 @@
 //   node tools/test/launch-check.js --all                  every app in one submit round
 //   node tools/test/launch-check.js <app> --break A5[,A9|all]   the same lines with a deliberate break applied on the runner (must turn FAIL)
 //   node tools/test/launch-check.js ... --plan             print the jobs only;  --no-wait  submit and stop (state file printed)
-//   node tools/test/launch-check.js --report <state.json>  fetch what is finished and (re)write the reports;  --out <dir>  report folder
+//   node tools/test/launch-check.js --report <state.json>[,<state2.json>]  fetch what is finished and (re)write the reports (rounds merged);  --out <dir>
+//   node tools/test/launch-check.js --all --lines A5 --keys dark   a top-up round: only those lines (and job keys matching the pattern)
 // Static lines (A1, A12, A13, A14, A17) of one app share one job; each browser line gets its own job; A4 navigation and the A9 rules
 // emulator cover every app and run once per round.
 const fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process');
@@ -55,8 +56,9 @@ function jobsFor(app, only) {
     ...[390, 1024, 1440].map((w) => L('A3', `node tools/test/shot.js ${q(door)} ${w} "$CI_SHOTS/${app}-door-${w}.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log`)),
     L('A3', `node tools/test/launch/only.js ${app} -- node tools/test/doors-open.js`)] });
   // one job per width: 3 looks x Larger text in each keeps a job under GitHub's 60-minute limit
-  if (want('A5')) for (const w of [390, 820, 1440]) J.push({ key: `${app}-a5-${w}`, app, minutes: 45, cmds: [L('A5', `node tools/test/ui-check.js ${q(scr)} --looks precision,almanac,daylight --widths ${w} --larger`)] });
-  if (want('A6')) J.push({ key: `${app}-a6`, app, minutes: 25, cmds: [L('A6', `node tools/test/launch/a6-keys.js ${app}`), L('A6', `THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js ${q(scr)}`)] });
+  // dark: the same run with tools/test/launch/dark.js preloaded (prefers-color-scheme dark, hub.theme and data-theme dark)
+  if (want('A5')) for (const dark of [false, true]) for (const w of [390, 820, 1440]) J.push({ key: `${app}-a5-${dark ? 'dark-' : ''}${w}`, app, minutes: 45, cmds: [L('A5', `${dark ? 'NODE_OPTIONS=--require=./tools/test/launch/dark.js ' : ''}node tools/test/ui-check.js ${q(scr)} --looks precision,almanac,daylight --widths ${w} --larger`)] });
+  if (want('A6')) J.push({ key: `${app}-a6`, app, minutes: 45, cmds: [L('A6', `node tools/test/launch/a6-keys.js ${app}`), L('A6', `THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js ${q(scr)}`)] });
   if (want('A9') && app !== 'today') J.push({ key: `${app}-a9`, app, minutes: 20, cmds: [L('A9', `node tools/test/view-only.js ${app}`)] });
   if (want('A11')) J.push({ key: `${app}-a11`, app, minutes: 15, cmds: [L('A11', `node tools/test/launch/a11-offline.js ${app}`)] });
   return J;
@@ -96,6 +98,27 @@ function collect(state) {
   }
   return n;
 }
+// Fallback when a result never reached ci-results (under load the workflow's publish step can run out of push retries and still delete
+// the ci/ branch): read the summary that tools/ci/run.js printed in the run's own console (gh run view --log). PASS/FAIL and the failing
+// lines survive; the per-command logs and screenshots of that job do not (the report links the GitHub run instead).
+let RUNS = null;
+function fromConsole(state) {
+  const want = state.jobs.filter((j) => j.sha && !j.done); if (!want.length) return 0;
+  try { RUNS = JSON.parse(execFileSync('gh', ['run', 'list', '--workflow', 'app-checks.yml', '--limit', '1000', '--json', 'databaseId,headBranch,status,url'], { cwd: ROOT, maxBuffer: 64 << 20 }).toString()); } catch { return 0; }
+  let n = 0;
+  for (const j of want) {
+    const r = RUNS.find((x) => x.headBranch === 'ci/' + j.name); if (!r || r.status !== 'completed') continue;
+    let log; try { log = execFileSync('gh', ['run', 'view', String(r.databaseId), '--log'], { cwd: ROOT, maxBuffer: 256 << 20, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch { continue; }
+    const lines = log.split('\n').filter((l) => /\tRun requested commands\t/.test(l)).map((l) => l.replace(/^.*?\d{4}-\d\d-\d\dT[\d:.]+Z ?/, ''));
+    const i0 = lines.findIndex((l) => /^request: /.test(l)); if (i0 < 0) continue;
+    const summary = lines.slice(i0).filter((l) => /^(request:|PASS|FAIL|TIMEOUT|\s{4})/.test(l)).join('\n');
+    const dest = path.join(OUT, 'evidence', j.name); fs.mkdirSync(dest, { recursive: true }); fs.writeFileSync(path.join(dest, 'summary.txt'), summary + '\n');
+    j.done = true; j.dir = dest; j.res = {}; j.url = r.url; j.via = 'console'; let cur = null;
+    for (const l of summary.split('\n')) { const m = l.match(/^(PASS|FAIL|TIMEOUT) (\d+)s #(\d+) /); if (m) { cur = +m[3]; j.res[cur] = { status: m[1], s: +m[2], fails: [] }; } else if (cur && /^\s{4}/.test(l)) j.res[cur].fails.push(l.trim()); }
+    if (!Object.keys(j.res).length) j.runner = 'no summary in the run console'; n++;
+  }
+  return n;
+}
 const failLines = (file) => { try { return fs.readFileSync(file, 'utf8').split('\n').filter((l) => /^\s*(FAIL|not ok|TIMEOUT|ERROR)\b/.test(l)).map((l) => l.trim().slice(0, 220)); } catch { return []; } };
 
 function report(state) {
@@ -116,9 +139,9 @@ function report(state) {
         for (const [k, r] of runs.entries()) {
           if (r.j.error) { why.push(`${r.j.key}: not sent (${r.j.error.slice(0, 120)})`); continue; }
           if (!r.j.done) continue;
-          const log = path.join(r.j.dir, r.i + '.log'), rel = path.relative(OUT, log);
-          ev.push(`[${r.j.key}#${r.i} ${res[k]}](${rel})`);
-          if (res[k] !== 'PASS') why.push(...failLines(log).filter((l) => r.j.app !== '*' || new RegExp('\\b' + app + '\\b', 'i').test(l) || line === 'A4').slice(0, 4));
+          const log = path.join(r.j.dir, r.i + '.log'), rel = path.relative(OUT, log), con = r.j.via === 'console';
+          ev.push(con ? `[${r.j.key}#${r.i} ${res[k]}](${r.j.url}) (console only)` : `[${r.j.key}#${r.i} ${res[k]}](${rel})`);
+          if (res[k] !== 'PASS') why.push(...(con ? ((r.j.res[r.i] || {}).fails || []) : failLines(log)).filter((l) => r.j.app !== '*' || new RegExp('\\b' + app + '\\b', 'i').test(l) || line === 'A4').slice(0, 4));
           if (res[k] === 'TIMEOUT') why.push(`${r.j.key}#${r.i}: timed out after ${r.j.minutes} min`);
         }
         const shots = [...new Set(runs.filter((r) => r.j.done).map((r) => r.j.dir))].flatMap((d) => { try { return fs.readdirSync(path.join(d, 'shots')).filter((f) => f.startsWith(app) || line === 'A4').map((f) => `[${f}](${path.relative(OUT, path.join(d, 'shots', f))})`); } catch { return []; } });
@@ -147,7 +170,7 @@ function report(state) {
 async function waitAll(state, file, limitMin) {
   const t0 = Date.now();
   for (;;) {
-    collect(state); fs.writeFileSync(file, JSON.stringify(state, null, 1));
+    collect(state); fromConsole(state); fs.writeFileSync(file, JSON.stringify(state, null, 1));
     const left = state.jobs.filter((j) => j.sha && !j.done).length;
     console.log(`${new Date().toISOString().slice(11, 19)} ${state.jobs.length - left}/${state.jobs.length} jobs back`);
     if (!left || Date.now() - t0 > limitMin * 60000) return;
@@ -156,14 +179,21 @@ async function waitAll(state, file, limitMin) {
 }
 
 (async () => {
-  if (argv.includes('--report')) { const f = val('--report'), s = JSON.parse(fs.readFileSync(f, 'utf8')); if (!argv.includes('--no-fetch')) collect(s); fs.writeFileSync(f, JSON.stringify(s, null, 1)); console.log(report(s)); return; }
-  const apps = argv.includes('--all') ? A.APPS : argv.filter((a, i) => !a.startsWith('--') && !['--break', '--out', '--report'].includes(argv[i - 1]));
+  if (argv.includes('--report')) {   // several rounds (comma-separated state files) are merged into one report
+    const fl = val('--report').split(','), ss = fl.map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
+    if (!argv.includes('--no-fetch')) { ss.forEach(collect); if (!argv.includes('--no-console')) ss.forEach(fromConsole); } ss.forEach((s, i) => fs.writeFileSync(fl[i], JSON.stringify(s, null, 1)));
+    const m = { ...ss[0], id: ss.map((s) => s.id).join('+'), apps: [...new Set(ss.flatMap((s) => s.apps))], jobs: ss.flatMap((s) => s.jobs) };
+    if (ss.some((s) => s.only && !s.brk)) m.only = null;
+    console.log(report(m)); const left = m.jobs.filter((j) => j.sha && !j.done).length; console.log(`${m.jobs.length - left}/${m.jobs.length} jobs back`); return;
+  }
+  const apps = argv.includes('--all') ? A.APPS : argv.filter((a, i) => !a.startsWith('--') && !['--break', '--out', '--report', '--lines', '--keys'].includes(argv[i - 1]));
   const bad = apps.filter((a) => !A.APPS.includes(a)); if (!apps.length || bad.length) { console.log('usage: launch-check.js <app ...>|--all [--break A5,A9|all] [--plan] [--no-wait]\napps: ' + A.APPS.join(' ')); process.exit(2); }
   let only = null, brk = null;
   if (val('--break')) { if (apps.length !== 1) { console.log('--break needs exactly one app'); process.exit(2); } only = val('--break') === 'all' ? AUTO : val('--break').split(','); brk = { app: apps[0] }; }
   let jobs = [];
   if (brk) for (const line of only) jobs.push(...jobsFor(apps[0], [line]).map((j) => ({ ...j, key: j.key + '-' + line.toLowerCase() })), ...sharedJobs([line]).map((j) => ({ ...j, key: j.key + '-' + apps[0] })));
-  else { for (const a of apps) jobs.push(...jobsFor(a, null)); jobs.push(...sharedJobs(null)); }
+  else { const ln = val('--lines') ? val('--lines').split(',') : null, kf = val('--keys') ? new RegExp(val('--keys')) : null;
+    for (const a of apps) jobs.push(...jobsFor(a, ln)); jobs.push(...sharedJobs(ln)); if (kf) jobs = jobs.filter((j) => kf.test(j.key)); only = ln; }
   if (argv.includes('--plan')) { for (const j of jobs) { console.log(`# ${j.key} (${j.minutes} min)`); j.cmds.forEach((c) => console.log(`  ${c.line}  ${c.run}`)); } console.log(`${jobs.length} jobs`); return; }
   const id = (brk ? 'brk-' : '') + new Date().toISOString().replace(/[-:]/g, '').slice(0, 13);
   const state = { id, at: new Date().toISOString(), apps, only, brk, jobs: [] };
