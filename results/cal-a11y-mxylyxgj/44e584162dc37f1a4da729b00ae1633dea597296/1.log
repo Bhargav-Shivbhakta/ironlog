@@ -1,0 +1,32 @@
+$ node features/calendar/check/a11y.js
+PASS 390: Escape closes the sheet
+PASS 390: every control has a name for a screen reader []
+PASS 390: Tab reaches Add
+PASS 390: Enter opens the add sheet
+PASS 390: focus moves into the sheet
+PASS 390: Tab reaches the Add button
+PASS 390: Enter adds the event (toast)
+PASS 390: the add sheet closes after saving
+PASS 390: reduced motion stops all movement []
+PASS 390: no JS errors []
+PASS 1440: Escape closes the sheet
+ERR locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.widget[data-type="calendar"] [data-act^="cal.browse"]').first()
+    - locator resolved to <button hidden="" type="button" class="wc-more" data-act="cal.browse|list|2026-12-14">0 more</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+
+
+
