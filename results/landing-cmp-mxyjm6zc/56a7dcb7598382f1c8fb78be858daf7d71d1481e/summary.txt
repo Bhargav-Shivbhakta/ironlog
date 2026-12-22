@@ -1,0 +1,2 @@
+request: landing-cmp-mxyjm6zc by builder
+FAIL 58s #1 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/compare.mjs --out "$CI_SHOTS" --widths 1440,390 --step 1
