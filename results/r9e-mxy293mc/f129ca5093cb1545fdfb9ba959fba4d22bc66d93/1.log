@@ -1,0 +1,12 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/zz-err.js --root dist --runs 1 --net fast4g --only todo,schedule | grep -E 'ERR|^\| (todo|schedule)' | sort | uniq -c
+      1 PAGEERR Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'sha256-ithr+FjMU7IEV1P9G3LX+BjSkb4S+FpNwROPMWGTxjQ=' 'sha256-t+KgrvLHiUGvo0pIzl8nGgzCCxZyWqxOjSoEhpPvNTQ=' 'sha256-6uaRxRwky+3deFJKR9aTsdHvLBfc/HK0DpFXEODWFkE=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com".
+      1 | schedule | 482 | 197 | 61 | 0.99 | 0.19 | 0.36 | - | - | 1.08 | 1 / 60 | 1 / 54 | 0 | 2 | BYTES LONGTASK |
+      1 | schedule | 484 | 198 | 61 | 0.99 | 0.22 | 0.37 | - | - | 1.05 | 0 / 0 | 0 / 0 | 0 | 1 | BYTES |
+      1 | todo | 485 | 199 | 60 | 1.00 | 0.19 | 0.33 | 1.38 | 198 | 1.07 | 1 / 50 | 0 / 0 | 0 | 1 | BYTES |
+      1 | todo | 486 | 199 | 61 | 0.99 | 0.21 | 0.39 | 1.38 | 198 | 1.08 | 1 / 58 | 1 / 59 | 0 | 1 | BYTES LONGTASK |
+todo phone cold ready 1.00 warm 0.19
+schedule phone cold ready 0.99 warm 0.22
+todo laptop cold ready 0.99 warm 0.21
+schedule laptop cold ready 0.99 warm 0.19
+
+
