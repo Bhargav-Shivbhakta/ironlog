@@ -1,0 +1,2 @@
+request: grocery-g10-fixes-mxy3jbtk by builder
+PASS 135s #1 node --test $(find engines/grocery features/grocery features/integration src/migration engines/automations -name '*.test.js') && node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page 'features/grocery/dev.html?widgets=grocery:L&hour=12' --widths 390,820 && node tools/test/training-taps.js tools/test/jobs/grocery-g10.json --page 'features/grocery/dev.html?widgets=grocery:L&hour=12' --widths 390
