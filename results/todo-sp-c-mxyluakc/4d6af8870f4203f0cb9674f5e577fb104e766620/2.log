@@ -1,0 +1,13 @@
+$ node tools/test/training-taps.js tools/test/jobs/todo-wide.json --page 'features/todo/dev.html?widgets=todo:W' --widths 390,1440; node tools/test/training-taps.js tools/test/jobs/todo-tall.json --page 'features/todo/dev.html?widgets=todo:T' --widths 390,1440
+FAIL precision 390 | daily  0 taps | Wide: see what is left today, with the first thing marked (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | daily  0 taps | Wide: add a task by typing a day, time and priority (type, Return) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Wide: move a task to tomorrow from the list | locator.click: Timeout 3000ms exceeded.
+todo-wide.json: 8 job runs, 5 passed, 3 failed; 4 jobs (4 daily, max 2 taps; 0 weekly, max 0 taps)
+FAIL precision 390 | daily  0 taps | Tall: add a task by typing a day, time and priority (type, Return) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 2 taps | Tall: select a task and move it to tomorrow (menu, Select, Tomorrow) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 2 taps | Tall: move a task down (menu, Move down) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | weekly 2 taps | Tall: select a task and complete it (menu, Select, Complete) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Tall: show the finished tasks (Show done) | locator.click: Timeout 3000ms exceeded.
+todo-tall.json: 22 job runs, 17 passed, 5 failed; 11 jobs (7 daily, max 2 taps; 4 weekly, max 3 taps)
+
+

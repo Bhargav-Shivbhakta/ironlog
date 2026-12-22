@@ -1,0 +1,6 @@
+$ for s in s m l; do node tools/test/training-taps.js tools/test/jobs/todo-upnext-$s.json --page "features/todo/dev.html?widgets=upnext:$(echo $s | tr a-z A-Z)" --widths 390,1440; done
+todo-upnext-s.json: 4 job runs, 4 passed, 0 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+todo-upnext-m.json: 4 job runs, 4 passed, 0 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+todo-upnext-l.json: 18 job runs, 18 passed, 0 failed; 9 jobs (6 daily, max 2 taps; 3 weekly, max 2 taps)
+
+
