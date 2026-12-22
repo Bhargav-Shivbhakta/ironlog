@@ -57,8 +57,11 @@ export function createLazyRegistry(h, ctx = {}) {
   if (!ctx.ensure) c.ensure = (app) => ensure(app).then((x) => { if (c.upgraded) c.upgraded(app); return x; });
   // helpers every peek shares (kept here so the peeks stay small): styled(rel) resolves when a stylesheet is in (link() adds it; 2 s at most), and hold(app, {widget, ctl, kind}) holds taps
   // on a peek's controls until the full app is in, then replays each once on the same control (found by kind(act) and its place among controls of that kind); returns {done}
-  c.styled = c.styled || ((rel) => new Promise((ok) => { if (typeof document === 'undefined') return ok(); if (c.link) c.link(rel); const f = '/' + rel.split('/').pop(), l = [...document.querySelectorAll('link[rel="stylesheet"]')].find((x) => x.href.includes(f)) || document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../../' + rel, import.meta.url).href }));
-    if (l.sheet) ok(); else { l.onload = l.onerror = ok; setTimeout(ok, 2000); } }));
+  c.styled = c.styled || ((rel) => new Promise((ok) => { if (typeof document === 'undefined') return ok(); if (c.link) c.link(rel);
+    // the release build ships the sheet under a hashed name (window.__assets): match and load that one, never the source name
+    const built = typeof window !== 'undefined' && window.__assets && window.__assets[rel], path = built || rel;
+    const l = [...document.querySelectorAll('link[rel="stylesheet"]')].find((x) => x.href.endsWith('/' + path)) || document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL((built ? '../' : '../../') + path, import.meta.url).href }));
+    if (l.sheet) ok(); else { l.addEventListener('load', ok, { once: true }); l.addEventListener('error', ok, { once: true }); setTimeout(ok, 2000); } }));
   c.hold = c.hold || ((app, { widget, ctl, kind = (a) => a, chg = null }) => {
     let full = false, up = null; const queued = new WeakSet(), same = (w, k) => [...w.querySelectorAll(ctl)].filter((x) => kind(x.dataset.act) === k);
     const done = () => { full = true; document.removeEventListener('change', heldChange, true); document.removeEventListener('click', held, true); document.removeEventListener('hub:upgraded', gone); }, gone = (u) => { if (u.detail === app) done(); };

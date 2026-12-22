@@ -1,0 +1,25 @@
+[
+ {
+  "name": "Cook L: the recipes of each meal show in Cooking, remove one and Undo",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"cook\"] [data-act=\"c.cook\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"c.rmrec|\"]"
+   },
+   {
+    "expect": "css=.toast:has-text(\"Taken out\")"
+   },
+   {
+    "click": "css=.toast button:has-text(\"Undo\")",
+    "setup": true
+   },
+   {
+    "expect": "css=.toast:has-text(\"Undone\")"
+   }
+  ]
+ }
+]

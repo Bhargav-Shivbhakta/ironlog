@@ -68,6 +68,17 @@ export function createServices({ call, fetchJson, kv, online = () => true, flags
     const d = r.data || {}; if (!Array.isArray(d.lines) || !d.lines.length) return fail('unreadable');
     return { ok: true, receipt: { store: d.store || null, date: d.date || null, total: Number.isFinite(+d.total) ? +d.total : null, currency: d.currency || 'USD', confidence: d.confidence ?? null, lines: d.lines.map((l) => ({ text: String(l.text || ''), qty: +l.qty > 0 ? +l.qty : 1, unitPrice: +l.unitPrice || 0, lineTotal: Number.isFinite(+l.lineTotal) ? +l.lineTotal : null })) } };
   };
+  // ---- photo or screenshot of a written list: the server's notes.readImage through the AI port (never the receipt reader); the person checks every line ----
+  S.listPhoto = async ({ image } = {}) => {
+    if (!image || !image.base64) return fail('unreadable');
+    const off = await S.available('ai'); if (off) return off;
+    if (!online()) return fail('offline');
+    const { createAi } = await import('../notes/ai.js');
+    const r = await createAi({ call, resize: (i) => ({ mediaType: i.mime || 'image/jpeg', data: i.base64 }) }).readImage(image, { hint: 'list' });
+    if (!r.ok) return { ...fail('unreadable'), message: r.message || 'Could not read that photo.' };
+    const lines = (r.items.length ? r.items.map((x) => x.t) : String(r.text || '').split('\n')).filter(Boolean);
+    return lines.length ? { ok: true, lines } : fail('unreadable');
+  };
   // ---- AI list from text or voice: rules first (never a network call), the door only when asked or the rules found nothing ----
   S.listFromText = async (text, { known = [], useAi = false } = {}) => {
     const rules = parseItems(text).map((i) => ({ name: i.name, qty: i.qty })), phrase = /\b(for|serves?)\s+(\d+|two|three|four|five|six)\b|\b(ingredients|recipe|dinner|lunch)\b/i.test(text);

@@ -1,0 +1,307 @@
+[
+ {
+  "name": "Laptop: tick an item on the list",
+  "taps": 1,
+  "steps": [
+   {
+    "click": ".g-lap .lr [data-act^=\"g.tick|\"]"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "daily": true
+ },
+ {
+  "name": "Laptop: open an item and save its price",
+  "taps": 2,
+  "steps": [
+   {
+    "click": ".g-lap [data-act^=\"g.lapitem|\"]"
+   },
+   {
+    "fill": [
+     "#gi-p",
+     "2.25"
+    ]
+   },
+   {
+    "click": ".g-lap [data-act^=\"g.saveitem|\"]"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "daily": true
+ },
+ {
+  "name": "Laptop: add something new from the Add page",
+  "taps": 2,
+  "steps": [
+   {
+    "click": ".g-lap .fieldbtn"
+   },
+   {
+    "type": [
+     "#ga-q",
+     "Bananas"
+    ]
+   },
+   {
+    "click": ".g-lap [data-act=\"g.addnew\"]"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "daily": true
+ },
+ {
+  "name": "Laptop: paste a list, check, add",
+  "taps": 3,
+  "steps": [
+   {
+    "click": ".g-lap [data-act=\"g.lapgo|add\"]"
+   },
+   {
+    "fill": [
+     "#cap-text",
+     "2 onions\nlimes"
+    ]
+   },
+   {
+    "click": ".g-lap [data-act=\"g.capread\"]"
+   },
+   {
+    "click": ".g-lap [data-act=\"g.capadd\"]"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "weekly": true
+ },
+ {
+  "name": "Laptop: find in the pantry",
+  "taps": 1,
+  "steps": [
+   {
+    "click": ".g-lap [data-act=\"g.lapgo|pantry\"]"
+   },
+   {
+    "type": [
+     "#lp-q",
+     "Eggs"
+    ]
+   },
+   {
+    "expect": "1 item"
+   }
+  ],
+  "weekly": true
+ },
+ {
+  "name": "Laptop: set how much is left",
+  "taps": 2,
+  "steps": [
+   {
+    "click": ".g-lap [data-act=\"g.lapgo|pantry\"]"
+   },
+   {
+    "click": ".g-lap [data-act^=\"g.pst|\"][data-act$=\"~Half\"]"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "weekly": true
+ },
+ {
+  "name": "Laptop: start shopping and tick",
+  "taps": 2,
+  "steps": [
+   {
+    "click": ".g-lap [data-act=\"g.shop\"]"
+   },
+   {
+    "click": ".g-lap .lr.d-big [data-act^=\"g.tick|\"]"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "daily": true
+ },
+ {
+  "name": "Laptop: finish the trip",
+  "taps": 3,
+  "steps": [
+   {
+    "click": ".g-lap [data-act=\"g.lapgo|shop\"]"
+   },
+   {
+    "click": ".g-lap [data-act=\"g.finish\"]"
+   },
+   {
+    "click": ".g-lap [data-act=\"g.complete\"]"
+   },
+   {
+    "expect": ".g-lap[data-page=\"list\"]"
+   }
+  ],
+  "weekly": true
+ },
+ {
+  "name": "Laptop: open a cycle and save it",
+  "taps": 3,
+  "steps": [
+   {
+    "click": ".g-lap [data-act=\"g.lapgo|staples\"]"
+   },
+   {
+    "click": ".g-lap [data-act^=\"g.cycle|week\"]"
+   },
+   {
+    "click": ".g-lap [data-act=\"g.cysave\"]"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "weekly": true
+ },
+ {
+  "name": "Laptop: add the meals to the list",
+  "taps": 2,
+  "steps": [
+   {
+    "click": ".g-lap [data-act=\"g.lapgo|meals\"]"
+   },
+   {
+    "click": ".g-lap [data-act=\"g.smadd\"]"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "weekly": true
+ },
+ {
+  "name": "Laptop: ask for something",
+  "taps": 2,
+  "steps": [
+   {
+    "click": ".g-lap [data-act=\"g.lapgo|family\"]"
+   },
+   {
+    "type": [
+     "#fam-ask",
+     "Grapes"
+    ]
+   },
+   {
+    "click": ".g-lap [data-act=\"g.ask\"]"
+   },
+   {
+    "expect": "Grapes"
+   }
+  ],
+  "weekly": true
+ },
+ {
+  "name": "Laptop: switch an automation off",
+  "taps": 2,
+  "steps": [
+   {
+    "click": ".g-lap [data-act=\"g.lapgo|automations\"]"
+   },
+   {
+    "click": ".g-lap [data-act^=\"g.automode|\"][data-act$=\"|off\"]"
+   },
+   {
+    "expect": ".g-lap [data-act$=\"|off\"][aria-checked=\"true\"]"
+   }
+  ],
+  "weekly": true
+ },
+ {
+  "name": "Laptop: copy the list to send",
+  "taps": 2,
+  "steps": [
+   {
+    "click": ".g-lap .lhero [data-act=\"g.lapgo|send\"]"
+   },
+   {
+    "click": ".g-lap [data-act=\"g.sendcopy\"]"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "weekly": true
+ },
+ {
+  "name": "Laptop: open Settings from More",
+  "taps": 2,
+  "steps": [
+   {
+    "click": ".g-lap [data-act=\"g.lapmore\"]"
+   },
+   {
+    "click": ".g-lap [data-act=\"g.sheet|settings\"]"
+   },
+   {
+    "expect": "Scan and assistants"
+   }
+  ],
+  "weekly": true
+ },
+ {
+  "name": "Laptop: open Trips and budget from More",
+  "taps": 2,
+  "steps": [
+   {
+    "click": ".g-lap [data-act=\"g.lapmore\"]"
+   },
+   {
+    "click": ".g-lap [data-act=\"g.sheet|history\"]"
+   },
+   {
+    "expect": "Each week: bought and planned"
+   }
+  ],
+  "weekly": true
+ },
+ {
+  "name": "Laptop: cook, pick a meal",
+  "taps": 2,
+  "steps": [
+   {
+    "click": ".g-lap [data-act=\"g.lapgo|cook\"]"
+   },
+   {
+    "click": ".g-lap [data-act=\"c.slot|Lunch\"]"
+   },
+   {
+    "expect": "Cooking lunch"
+   }
+  ],
+  "weekly": true
+ },
+ {
+  "name": "Laptop: next week and back",
+  "taps": 2,
+  "steps": [
+   {
+    "click": ".g-lap [data-act^=\"g.wk|\"][aria-label=\"Next week\"]"
+   },
+   {
+    "click": ".g-lap [data-act^=\"g.wk|\"][aria-label=\"Previous week\"]"
+   },
+   {
+    "expect": "This week"
+   }
+  ],
+  "weekly": true
+ }
+]

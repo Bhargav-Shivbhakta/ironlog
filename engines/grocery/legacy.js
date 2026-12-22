@@ -2,6 +2,7 @@
 // become one record per product, per pantry item, per week and per line. The old `inventory` copy is only used for products modernState lacks.
 // Diet's own counters (purchases / pantry / pantryUsage) are Diet's to drop; Diet's foods keep `groceryProductId`.
 import { withDetail } from './catalogue.js';
+import { cyclesFromSettings } from './cycles.js';
 
 const j = (v) => JSON.parse(JSON.stringify(v));
 // modern: the parsed modernState. inventoryDoc: the parsed `inventory` copy (or null). cfg: {schedule, everyWeek, defaults, macros} (the cycle lived in code, not in the data).
@@ -21,6 +22,7 @@ export function fromLegacy(modern, inventoryDoc, cfg = {}) {
   }
   const moves = (m.stockLog || []).map((e, i) => ({ id: 'legacy-' + i + '_' + e.pid, productId: e.pid, delta: -Math.abs(e.delta), reason: 'manual', sourceKind: 'legacy', sourceId: String(i), date: e.date }));
   const settings = { startDate: m.startDate, activeWeek: m.activeWeek || 1, weeklyBudget: m.budget || 150, catalogVersion: 4, cycle: cfg.schedule || {}, everyWeek: cfg.everyWeek || [] };
+  if (settings.startDate) settings.cycles = cyclesFromSettings(settings);                       // Grocery 10: the old plan as cycles, a copy beside the old fields
   return { products, pantry, weeks, lines, moves, settings, conflicts, counts: { products: products.length, pantry: Object.keys(pantry).length, weeks: weeks.length, lines: lines.length, moves: moves.length } };
 }
 // the records to write: [{kind, id, data}]

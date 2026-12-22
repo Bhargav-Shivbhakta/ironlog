@@ -28,6 +28,6 @@ export function installGrocery(opts) {
   const call = (k) => async (...a) => { const c = await wake(); return c[k](...a); };
   return { refresh: async () => { if (ctl) return (await ctl).refresh(); loaded = false; cooked = false; await ensureCook();   // not loaded yet: redraw the bodies here, the sheets are not needed
       for (const el of document.querySelectorAll('.widget[data-type="grocery"],.widget[data-type="cook"]')) { const size = el.dataset.size, body = el.querySelector('.widget-body'); if (!body) continue; if (el.dataset.type === 'grocery') body.innerHTML = keep('grocery', size, groceryBody(m.D, size, m.ui)); else if (C && C.people.some((p) => p.has)) body.innerHTML = keep('cook', size, cookBody(C, size)); }
-      fit(); }, show: call('show'), open: call('show'), route: async (r) => { if (viewOf(r && r.name) || ctl) { const c = await wake(); return c.route(r); } },   // any other route needs nothing loaded todayLine: () => todayLine(m.D),
+      fit(); }, show: call('show'), open: call('show'), ready: async () => { await wake(); }, route: async (r) => { if (viewOf(r && r.name) || ctl) { const c = await wake(); return c.route(r); } }, todayLine: () => todayLine(m.D),   // any other route needs nothing loaded
     get acts() { return []; }, dispose() { off = true; document.removeEventListener('click', first, true); if (ctl) ctl.then((c) => c.dispose()); void off; } };
 }

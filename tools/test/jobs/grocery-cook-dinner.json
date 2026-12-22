@@ -21,7 +21,7 @@
     "click": ".widget[data-type=\"cook\"] [data-act=\"c.cook\"]"
    },
    {
-    "expect": "css=:is(.sheet,.g-page)"
+    "expect": "css=:is(.sheet,.g-page,.g-lap)"
    },
    {
     "expect": "css=body:not(:has-text(\"NaN\"))"

@@ -1,0 +1,165 @@
+[
+ {
+  "name": "L: add the week's meals to the list (More, From your meals, Add)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.smart\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.smadd\"]"
+   },
+   {
+    "expect": "css=.toast:has-text(\"from your meals\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: why a line is there, and the planned dinner instead of the quick one",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.smart\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.smwhy|\"]"
+   },
+   {
+    "expect": "css=:is(.sheet,.g-page) .row-sub:has-text(\"in Schedule\")"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.smkeep|\"]"
+   },
+   {
+    "expect": "css=:is(.sheet,.g-page) .row-title:has-text(\"Dal stays\")"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "L: make a cycle (More, Staples, New cycle, Save)",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.staples\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.cycle|new\"]"
+   },
+   {
+    "fill": [
+     "css=:is(.sheet,.g-page) [data-chg=\"g.cyf|name\"]",
+     "Cleaning"
+    ]
+   },
+   {
+    "fill": [
+     "css=:is(.sheet,.g-page) [data-chg=\"g.cyf|every\"]",
+     "2"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.cysave\"]"
+   },
+   {
+    "expect": "css=.toast:has-text(\"Cleaning saved\")"
+   },
+   {
+    "expect": "css=:is(.sheet,.g-page) .row-title:has-text(\"Cleaning\")"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "L: add a store (More, Stores and aisles)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.stores\"]"
+   },
+   {
+    "fill": [
+     "css=:is(.sheet,.g-page) [data-chg=\"g.stadd\"]",
+     "Bulk Club"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) h3",
+    "setup": true
+   },
+   {
+    "expect": "css=.toast:has-text(\"Bulk Club added\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: see what to use up (More, Use it up)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.useup\"]"
+   },
+   {
+    "expect": "Use it up"
+   }
+  ]
+ },
+ {
+  "name": "L: lunchbox (More, Lunchbox)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.lunch\"]"
+   },
+   {
+    "expect": "css=:is(.sheet,.g-page) [data-chg=\"g.lkids\"]"
+   },
+   {
+    "fill": [
+     "css=:is(.sheet,.g-page) [data-chg=\"g.lkids\"]",
+     "Mia"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) h3",
+    "setup": true
+   },
+   {
+    "expect": "css=.toast:has-text(\"Lunchbox saved\")"
+   }
+  ]
+ }
+]

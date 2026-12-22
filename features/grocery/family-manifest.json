@@ -1,0 +1,10 @@
+{
+  "_note": "Merge into app/home-hub.webmanifest (paths are relative to app/). Android and desktop only; iPhone has no share target or manifest shortcuts.",
+  "share_target": { "action": "./grocery/share-target", "method": "POST", "enctype": "multipart/form-data", "params": { "title": "title", "text": "text", "url": "url" } },
+  "shortcuts": [
+    { "name": "Add to grocery list", "short_name": "Add", "url": "./grocery/?view=add" },
+    { "name": "Shopping list", "short_name": "List", "url": "./grocery/?view=list" },
+    { "name": "On my way", "short_name": "On my way", "url": "./grocery/?view=onway" },
+    { "name": "Family asks", "short_name": "Family", "url": "./grocery/?view=family" }
+  ]
+}

@@ -13,4 +13,7 @@ export * from './starter.js';
 export * from './csv.js';
 export * as trips from './trips.js';
 export * from './legacy.js';
+export * from './cycles.js';
+export { mealsFromDiet, mealOfRecipe, buildSmart } from './smart.js';
+export { PLACES, placeOf } from './places.js';
 export { createGrocery } from './engine.js';

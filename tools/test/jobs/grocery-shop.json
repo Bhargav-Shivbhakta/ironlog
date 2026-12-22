@@ -1,0 +1,507 @@
+[
+ {
+  "name": "shop: start shopping (list, Start shopping)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.shop\"]"
+   },
+   {
+    "expect": "so far of"
+   },
+   {
+    "expect": "store order"
+   },
+   {
+    "noclip": ".sheet-body"
+   }
+  ]
+ },
+ {
+  "name": "shop: tick into the cart",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]",
+    "setup": true
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.shop\"]",
+    "setup": true
+   },
+   {
+    "expect": "so far of"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) .gs-row [data-act^=\"g.tick|\"]"
+   },
+   {
+    "expect": "In the cart"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "shop: tick, then Undo",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]",
+    "setup": true
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.shop\"]",
+    "setup": true
+   },
+   {
+    "expect": "so far of"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) .gs-row [data-act^=\"g.tick|\"]"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "shop: why this total",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]",
+    "setup": true
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.shop\"]",
+    "setup": true
+   },
+   {
+    "expect": "so far of"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.shopwhy\"]"
+   },
+   {
+    "expect": "budget for one trip"
+   }
+  ]
+ },
+ {
+  "name": "shop: item amount and price, back to shopping",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]",
+    "setup": true
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.shop\"]",
+    "setup": true
+   },
+   {
+    "expect": "so far of"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) .gs-row [data-act^=\"g.shopitem|\"]"
+   },
+   {
+    "fill": [
+     "css=:is(.sheet,.g-page) #gi-p",
+     "2.40"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.saveitem|\"]"
+   },
+   {
+    "expect": "so far of"
+   }
+  ]
+ },
+ {
+  "name": "finish trip from the widget, then Undo",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.finish\"]"
+   },
+   {
+    "expect": "What happens"
+   },
+   {
+    "expect": "Into the pantry"
+   },
+   {
+    "expect": "To Budget"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.complete\"]"
+   },
+   {
+    "expect": "completed"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "finish trip: Why, Drop all, Finish",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.finish\"]",
+    "setup": true
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.finwhy\"]"
+   },
+   {
+    "expect": "One Undo"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.rollall|drop\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.complete\"]"
+   },
+   {
+    "expect": "completed"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "finish trip: Move all, Finish",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.finish\"]",
+    "setup": true
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.rollall|\"]:not([data-act$=\"drop\"])"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.complete\"]"
+   },
+   {
+    "expect": "completed"
+   }
+  ]
+ },
+ {
+  "name": "capture: type several, Check, Add",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
+   },
+   {
+    "type": [
+     "css=:is(.sheet,.g-page) #ga-q",
+     "kiwi, dragon fruit 2"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.capline\"]"
+   },
+   {
+    "expect": "Check what we read"
+   },
+   {
+    "expect": "Nothing is added until you say so"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.capadd\"]"
+   },
+   {
+    "expect": "Added 2 items"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "capture: paste a list, Check, Add (pasting itself needs no Check tap)",
+  "taps": 4,
+  "once": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.cappaste\"]"
+   },
+   {
+    "fill": [
+     "css=:is(.sheet,.g-page) #cap-text",
+     "- kiwi\n- 2 dozen eggs\n- 500 g chicken thighs\npeanut butter"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.capread\"]"
+   },
+   {
+    "expect": "4 lines read"
+   },
+   {
+    "expect": "Peanuts"
+   },
+   {
+    "noclip": ".sheet-body"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.capadd\"]"
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "capture: recipe link says what it cannot do",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.caprecipe\"]"
+   },
+   {
+    "expect": "cannot read another site"
+   }
+  ]
+ },
+ {
+  "name": "capture: photo of a list opens",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.capphoto|list\"]"
+   },
+   {
+    "expect": "photo"
+   }
+  ]
+ },
+ {
+  "name": "capture: screenshot opens",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.capphoto|shot\"]"
+   },
+   {
+    "expect": "screenshot"
+   }
+  ]
+ },
+ {
+  "name": "capture: barcode opens",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.scan\"]"
+   },
+   {
+    "expect": "Scan a barcode"
+   }
+  ]
+ },
+ {
+  "name": "capture: receipt opens",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.receipt\"]"
+   },
+   {
+    "expect": "Receipt photo"
+   }
+  ]
+ },
+ {
+  "name": "capture: you often buy or running low, one tap",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.addc|\"]"
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "send: More, Send to my store, Copy",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|send\"]"
+   },
+   {
+    "expect": "Share list"
+   },
+   {
+    "noclip": ".sheet-body"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sendcopy\"]"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "send: share as a picture",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|send\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sendpic\"]"
+   },
+   {
+    "expect": "Picture saved"
+   }
+  ]
+ },
+ {
+  "name": "send: Kroger is off until switched on",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|send\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|kroger\"]"
+   },
+   {
+    "expect": "Switch on"
+   }
+  ]
+ },
+ {
+  "name": "send: Kroger switch on, pick store, find, add",
+  "taps": 3,
+  "once": false,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]",
+    "setup": true
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|send\"]",
+    "setup": true
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|kroger\"]",
+    "setup": true
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.kron\"]",
+    "setup": true
+   },
+   {
+    "fill": [
+     "css=:is(.sheet,.g-page) #kr-zip",
+     "45202"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.krfind\"]",
+    "setup": true
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.krstore|\"]",
+    "setup": true
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.krmatch\"]"
+   },
+   {
+    "expect": "Check what Kroger found"
+   },
+   {
+    "noclip": ".sheet-body"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.krt|0\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page) [data-act=\"g.kradd\"]"
+   },
+   {
+    "expect": "added"
+   }
+  ]
+ }
+]

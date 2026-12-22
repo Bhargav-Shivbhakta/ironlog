@@ -18,7 +18,7 @@ export function createAutomations({ grocery: g, bus, store, today, io = {}, newU
   if (newUser) { modes['AUT-036'] = 'ask'; modes['AUT-032'] = 'off'; }                // Q-3 and Q-4: money asks first for new users; one place to look
   const proposals = [], log = []; let seq = 0;
   const A = { RULES, proposals, log, modes: () => ({ ...modes }) };
-  A.load = async () => { const r = store && (await store.get({ kind: 'automations', id: 'grocery' })); if (r && r.modes) modes = { ...modes, ...r.modes }; return A.modes(); };
+  A.load = async () => { const r = store && (await store.get({ kind: 'automations', id: 'grocery' })); if (r && r.modes) { modes = { ...modes, ...r.modes }; if (r.modes['AUT-035']) g.hooks.restock = () => modes['AUT-035'] !== 'off'; } return A.modes(); };
   A.setMode = async (id, mode) => { if (!RULES[id] || !modesFor(RULES[id].kind).includes(mode)) return { error: 'Not a choice for this one' }; modes[id] = mode; if (id === 'AUT-035') g.hooks.restock = () => modes[id] !== 'off'; if (store) await store.create('automations', { modes }, { id: 'grocery' }); return { mode }; };
   const key = (rule, ref) => rule + '|' + ref + '|' + today();
   // run a rule: Off does nothing, Ask keeps a proposal ready, Do does it and logs it with its Undo

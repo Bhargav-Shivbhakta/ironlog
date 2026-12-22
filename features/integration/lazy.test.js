@@ -33,3 +33,14 @@ test('an app with a peek draws from its small view first; the full app loads on 
   await idle[0](); assert.deepEqual(seen, ['peek', 'full']); assert.equal(upgraded, 'water');
   assert.deepEqual(await r.load('water', 'S'), { body: 'full' });
 });
+test('a peek waits for the stylesheet the release build ships under a hashed name, and never asks for the source name', async () => {
+  const links = [], added = [], was = { d: globalThis.document, w: globalThis.window };
+  globalThis.window = { __assets: { 'features/skin/skin-widget.css': 'features/skin/skin-widget-ABCD1234.css' } };
+  globalThis.document = { querySelectorAll: () => links, createElement: () => ({}), head: { appendChild: (l) => { added.push(l); return l; } } };
+  try {
+    let styled; const peeks = { skin: async (h, reg, c) => { styled = c.styled; reg.register({ type: 'skin', load: async () => ({ body: 'peek' }) }); } };
+    const r = createLazyRegistry({}, { peeks, loaders: {}, idle: () => {}, link: (rel) => links.push({ href: 'https://x.test/' + window.__assets[rel], sheet: {} }) });
+    await r.load('skin', 'S'); await styled('features/skin/skin-widget.css');
+    assert.equal(links.length, 1); assert.deepEqual(added, []);
+  } finally { globalThis.document = was.d; globalThis.window = was.w; }
+});

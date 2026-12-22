@@ -8,13 +8,13 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.products\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.products\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.prod|\"]:not([data-act=\"g.prod|new\"])"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.prod|\"]:not([data-act=\"g.prod|new\"])"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.proddel|\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.proddel|\"]"
    },
    {
     "expect": "css=.toast:has-text(\"deleted\")"
@@ -34,25 +34,25 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.products\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.products\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.prod|new\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.prod|new\"]"
    },
    {
     "fill": [
-     "css=:is(.sheet,.g-page) #pf-name",
+     "css=:is(.sheet,.g-page,.g-lap) #pf-name",
      "Tahini"
     ]
    },
    {
     "fill": [
-     "css=:is(.sheet,.g-page) #pf-store",
+     "css=:is(.sheet,.g-page,.g-lap) #pf-store",
      "Corner shop"
     ]
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.prodsave|new\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.prodsave|new\"]"
    },
    {
     "expect": "css=.toast:has-text(\"added\")"
@@ -72,17 +72,17 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.finish\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.complete\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.complete\"]"
    },
    {
-    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
+    "click": "css=.widget[data-type=\"grocery\"] [data-act=\"g.more\"]:visible, .g-lap [data-act=\"g.lapmore\"]:visible"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|history\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.sheet|history\"]"
    },
    {
     "type": [
-     "css=:is(.sheet,.g-page) #gh-q",
+     "css=:is(.sheet,.g-page,.g-lap) #gh-q",
      "zzzz"
     ]
    },

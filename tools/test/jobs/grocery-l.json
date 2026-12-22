@@ -51,12 +51,12 @@
    },
    {
     "fill": [
-     "css=:is(.sheet,.g-page) #gi-p",
+     "css=:is(.sheet,.g-page,.g-lap) #gi-p",
      "2.40"
     ]
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.saveitem|\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.saveitem|\"]"
    },
    {
     "expect": "bought"
@@ -75,7 +75,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.item|\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.rm|\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.rm|\"]"
    },
    {
     "expect": "Removed"
@@ -94,7 +94,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.addc|\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.addc|\"]"
    },
    {
     "expect": "Added"
@@ -114,12 +114,12 @@
    },
    {
     "fill": [
-     "css=:is(.sheet,.g-page) #ga-q",
+     "css=:is(.sheet,.g-page,.g-lap) #ga-q",
      "Dragon fruit"
     ]
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.addnew\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.addnew\"]"
    },
    {
     "expect": "Added Dragon fruit"
@@ -138,7 +138,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.finish\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.complete\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.complete\"]"
    },
    {
     "expect": "completed"
@@ -170,7 +170,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.cat|\"]:not([aria-pressed=\"true\"])"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.cat|\"]:not([aria-pressed=\"true\"])"
    },
    {
     "expect": "Coming up"
@@ -186,13 +186,13 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.pantry\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.popen|\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.popen|\"], .g-lap [data-act^=\"g.lappick|\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.pst|\"][data-act$=\"~Low\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.pst|\"][data-act$=\"~Low\"]"
    },
    {
-    "expect": "css=:is(.sheet,.g-page) .pill--warn"
+    "expect": "css=:is(.sheet,.g-page,.g-lap) .pill--warn, .g-lap [data-act$=\"~Low\"][aria-pressed=\"true\"]"
    },
    {
     "toast": true
@@ -208,16 +208,16 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.scan\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.scan\"]"
    },
    {
     "fill": [
-     "css=:is(.sheet,.g-page) #sc-code",
+     "css=:is(.sheet,.g-page,.g-lap) #sc-code",
      "123"
     ]
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.scancode\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.scancode\"]"
    },
    {
     "expect": "not a valid barcode"
@@ -233,7 +233,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|insights\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.sheet|insights\"]"
    },
    {
     "expect": "Insights"
@@ -249,7 +249,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|settings\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.sheet|settings\"]"
    },
    {
     "expect": "Barcode scan"
@@ -265,7 +265,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|prices\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.sheet|prices\"]"
    },
    {
     "expect": "Prices"
@@ -281,7 +281,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|history\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.sheet|history\"]"
    },
    {
     "expect": "Trips and budget"

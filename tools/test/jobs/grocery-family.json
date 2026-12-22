@@ -1,0 +1,4 @@
+[
+ { "name": "Family: see asks (More, Family)", "taps": 2, "daily": false, "steps": [ { "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]" }, { "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|family\"]" }, { "expect": "Asks" } ] },
+ { "name": "Family: approve an ask", "taps": 3, "daily": false, "steps": [ { "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]" }, { "click": "css=:is(.sheet,.g-page) [data-act=\"g.sheet|family\"]" }, { "click": "css=:is(.sheet,.g-page) [data-act^=\"g.approve|\"]" }, { "expect": "added to the list" }, { "toast": true } ] }
+]
