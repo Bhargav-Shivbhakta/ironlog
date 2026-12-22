@@ -1,0 +1,55 @@
+$ node tools/check/rc-fresh.js; node --test tools/check/rc-fresh.test.js
+TAP version 13
+# Subtest: inside the interval: nothing
+ok 1 - inside the interval: nothing
+  ---
+  duration_ms: 1.530101
+  type: 'test'
+  ...
+# Subtest: exactly on the due day is still fine; the day after is a WARN
+ok 2 - exactly on the due day is still fine; the day after is a WARN
+  ---
+  duration_ms: 0.31145
+  type: 'test'
+  ...
+# Subtest: past 2x the interval is a FAIL (the WARN is replaced, not doubled)
+ok 3 - past 2x the interval is a FAIL (the WARN is replaced, not doubled)
+  ---
+  duration_ms: 0.282482
+  type: 'test'
+  ...
+# Subtest: unverified: WARN always, clock runs from firstSeen, no lastVerified
+ok 4 - unverified: WARN always, clock runs from firstSeen, no lastVerified
+  ---
+  duration_ms: 0.27563
+  type: 'test'
+  ...
+# Subtest: schema problems FAIL: missing source, owner, bad interval, bad date, future date, duplicate id, unverified with a date
+ok 5 - schema problems FAIL: missing source, owner, bad interval, bad date, future date, duplicate id, unverified with a date
+  ---
+  duration_ms: 0.433271
+  type: 'test'
+  ...
+# Subtest: a file without entries fails
+ok 6 - a file without entries fails
+  ---
+  duration_ms: 0.174304
+  type: 'test'
+  ...
+# Subtest: the real reference/ files have no schema problem today
+ok 7 - the real reference/ files have no schema problem today
+  ---
+  duration_ms: 3.810683
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61.216052
+
+

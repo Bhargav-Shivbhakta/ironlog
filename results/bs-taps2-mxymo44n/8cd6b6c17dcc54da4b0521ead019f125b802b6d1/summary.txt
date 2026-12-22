@@ -1,0 +1,5 @@
+request: bs-taps2-mxymo44n by builder
+PASS 79s #1 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+PASS 174s #2 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-l.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390
+PASS 120s #3 node features/budget/subs-check.js
+PASS 0s #4 node tools/check/rc-fresh.js; node --test tools/check/rc-fresh.test.js
