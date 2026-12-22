@@ -15,6 +15,7 @@ const APPS = {
   clock: { shape: 'A', kinds: ['focusSessions'], sensitive: [] },
   todo: { shape: 'B', kinds: ['tasks'] }, notes: { shape: 'B', kinds: ['lists', 'listItems', 'notes'] }, calendar: { shape: 'B', kinds: ['events'], coach: 'Coach' },
   chores: { shape: 'B', kinds: ['choreLog'] }, grocery: { shape: 'B', kinds: ['shopLines'] },
+  water: { shape: 'B', kinds: ['comments'] },     // water friends: percent of goal and pokes only
 };
 const NOT_SHAREABLE = ['skin', 'budget'];
 export const ROLES = ['owner', 'editor', 'viewer', 'coach'];

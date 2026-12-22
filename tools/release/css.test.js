@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { purge, splitLooks, nodes, classesOf } = createRequire(import.meta.url)('./css.js');
+const { purge, splitLooks, nodes, classesOf, flatNames } = createRequire(import.meta.url)('./css.js');
 
 test('nodes reads rules, at-rules with nested blocks, and strings that hold braces', () => {
   const n = nodes('a{color:red}@media (min-width:1px){.b{x:y}.c{z:w}}.d::after{content:"}{"}');
@@ -23,4 +23,10 @@ test('splitLooks moves only custom-property rules of one look; :not, mixed looks
   const { common, looks } = splitLooks(css);
   assert.equal(looks.almanac, '[data-look=almanac]{--a:1;--b:2}@media (prefers-contrast:more){[data-look=almanac]{--f:6}}'); assert.equal(looks.daylight, '[data-look=daylight] .x{--c:3}');
   assert.equal(common, '[data-look=almanac] .y{color:red}[data-look=precision]:not([data-look=daylight]){--d:4}[data-look=almanac],[data-look=daylight]{--e:5}.z{--g:7}');
+});
+
+test('flat copies of feature stylesheets are unique by path: a shared file name takes its folder', () => {
+  assert.deepEqual(flatNames(['features/grocery/laptop.css', 'features/calendar/laptop.css', 'features/todo/todo.css', 'features/grocery/shop/laptop.css']),
+    { 'features/grocery/laptop.css': 'grocery-laptop.css', 'features/calendar/laptop.css': 'calendar-laptop.css', 'features/todo/todo.css': 'todo.css', 'features/grocery/shop/laptop.css': 'grocery-shop-laptop.css' });
+  assert.throws(() => flatNames(['features/a/b-c.css', 'features/a-b/c.css', 'features/x/b-c.css', 'features/y/c.css']), /flat name/);
 });

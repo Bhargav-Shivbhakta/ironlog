@@ -15,6 +15,7 @@ import { searchContent, known, forget } from './search.js';
 import { getHub } from './hub-ref.js';
 import { placeToast } from './toast-place.js';
 import * as prefs from './today/prefs-store.js';
+import { BRAND, pair } from '../core/brand.js';
 
 const NAME = { ...Object.fromEntries(Object.entries(APPS).map(([k, v]) => [k, v[0]])), today: 'Today' };
 const ICON = (app) => (APPS[app] || ['', 'house'])[1];
@@ -173,9 +174,12 @@ function createSearch(el, ctx, { overlay, close }) {
     else if (!top) groups.push({ h: '', rows: [{ kind: 'none', app: 'today', icon: 'search', title: `No results for “${t}”`, sub: '', run: () => {} }] });
     return groups;
   }
+  // Wren, the assistant, answers: the mascot thinks while the answer comes, then rests (design/brand/wrenna/mascot)
+  const wren = (o) => { const st = !o.a ? 'thinking' : o.a.off || o.a.none ? 'idle' : 'done'; return `<span class="ns-tile ns-wren">${pair({ light: BRAND.mascot(st, false), dark: BRAND.mascot(st, true) }, 'alt="" width="28" height="28"')}</span>`; };
+  const tileOf = (o) => (o.kind === 'answer' ? wren(o) : `<span class="ns-tile">${ic(o.icon)}</span>`);
   const optHTML = (o, i, top) => {
     const sel = i === S.sel, act = o.acts && o.acts[0], amt = o.r && /\$|€|£|₹|\d+\.\d\d/.test(o.sub) && o.sub.split(' · ').find((x) => /\d/.test(x) && /\$|€|£|₹/.test(x));
-    return `<div class="ns-o${sel ? ' is-sel' : ''}${top ? ' ns-top' : ''}" role="option" id="ns-o${i}" data-i="${i}" data-app="${o.app}" aria-selected="${sel}"><span class="ns-tile">${ic(o.icon)}</span>` +
+    return `<div class="ns-o${sel ? ' is-sel' : ''}${top ? ' ns-top' : ''}" role="option" id="ns-o${i}" data-i="${i}" data-app="${o.app}" aria-selected="${sel}">${tileOf(o)}` +
       `<span class="ns-tx"><b>${o.html || mark(o.title, S.text)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span>${amt ? `<span class="ns-amt">${esc(amt)}</span>` : ''}` +
       `${act && sel && overlay ? `<button type="button" class="ns-act" tabindex="-1" data-ns-do="${i}">${ic(act.icon)}${esc(act.label)}</button>` : ''}` +
       `${top ? `<span class="ns-thb">${o.kind === 'item' || o.kind === 'app' ? `<button type="button" class="btn btn--neutral" data-ns-open="${i}">Open</button>` : o.kind === 'add' ? `<button type="button" class="btn btn--neutral" data-ns-more>Edit</button>` : ''}${act ? `<button type="button" class="btn btn--primary" data-ns-do="${i}">${ic(act.icon)}${esc(act.label)}</button>` : o.kind === 'add' ? `<button type="button" class="btn btn--primary" data-ns-run="${i}">${ic('plus')}${esc(o.label)}</button>` : o.label ? `<button type="button" class="btn btn--primary" data-ns-run="${i}">${esc(o.label)}</button>` : ''}</span>` : ''}</div>`;
@@ -183,7 +187,7 @@ function createSearch(el, ctx, { overlay, close }) {
   // the preview pane (laptop): the selected row in full, with its actions
   const preview = (o) => {
     if (!o || ['wait', 'none', 'recent', 'tok'].includes(o.kind)) return '';
-    const noApp = o.kind === 'answer' && !(o.a && o.a.app), head = `<div class="ns-pa" data-app="${o.app}"><span class="ns-tile">${ic(noApp ? 'sparkles' : ICON(o.app))}</span><span><b>${esc(noApp ? 'Answer' : NAME[o.app] || 'Today')}</b>${o.kind === 'add' ? (o.dest === 'Grocery' ? 'Shared list' : 'New') : o.kind === 'app' ? 'App' : ''}</span></div>`;
+    const noApp = o.kind === 'answer' && !(o.a && o.a.app), head = `<div class="ns-pa" data-app="${o.app}">${noApp ? wren(o) : `<span class="ns-tile">${ic(ICON(o.app))}</span>`}<span><b>${esc(noApp ? BRAND.assistant : NAME[o.app] || 'Today')}</b>${o.kind === 'add' ? (o.dest === 'Grocery' ? 'Shared list' : 'New') : o.kind === 'app' ? 'App' : ''}</span></div>`;
     const btn = (attr, label, pri, icon) => `<button type="button" class="btn ${pri ? 'btn--primary' : 'btn--neutral'}" ${attr}>${icon ? ic(icon) : ''}${esc(label)}</button>`;
     if (o.kind === 'answer') { const a = o.a || {};
       return head + (a.big ? `<p class="ns-big">${esc(a.big)}</p><p class="ns-bsub">${esc(a.sub)}</p>${a.rows && a.rows.length ? `<dl class="ns-dl ns-dl3">${a.rows.map(([x, d, n]) => `<dt>${esc(x)}</dt><dd>${esc(d)}</dd><dd>${esc(n)}</dd>`).join('')}</dl>` : ''}` : `<h3>${esc(o.title)}</h3><p class="ns-note">${esc(o.sub)}</p>`) +

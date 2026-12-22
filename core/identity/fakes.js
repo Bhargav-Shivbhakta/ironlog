@@ -11,7 +11,7 @@ export function createFakeAuthService({ onUserCreated = () => {} } = {}) {
   const users = new Map();   // email -> {uid, password, claims}
   const byUid = new Map(); const clients = new Set(); let n = 0;
   const svc = {
-    users, byUid,
+    users, byUid, resets: [],         // resets: the emails a reset link went to (only accounts that exist get one)
     setClaims(uid, claims) { byUid.get(uid).claims = { ...claims }; },
     revokeAll(uid) { for (const c of clients) if (c._uid === uid) c._set(null); },
     client() {
@@ -30,6 +30,7 @@ export function createFakeAuthService({ onUserCreated = () => {} } = {}) {
           const u = users.get(email); if (!u || u.password !== password) throw fail('auth/invalid-credential', 'wrong email or password');
           c._set(u.uid); return { uid: u.uid };
         },
+        async resetPassword(email) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email))) throw fail('auth/invalid-email', email); if (users.has(email)) svc.resets.push(email); else throw fail('auth/user-not-found', email); },
         async signOut({ everywhere = false } = {}) { const uid = c._uid; if (everywhere && uid) svc.revokeAll(uid); else c._set(null); },
         async refresh() { c._set(c._uid); },
       };

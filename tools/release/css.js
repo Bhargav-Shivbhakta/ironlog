@@ -66,4 +66,13 @@ function splitLooks(css) {
   for (const nd of nodes(css)) { const l = lookOf(nd); if (l) (looks[l] = looks[l] || []).push(nd.raw); else common.push(nd.raw); }
   return { common: common.join(''), looks: Object.fromEntries(Object.entries(looks).map(([k, v]) => [k, v.join('')])) };
 }
-module.exports = { makeUsed, nodes, purge, splitLooks, classesOf, splitTop };
+// the flat copies of the feature stylesheets in dist/assets/ (what a chunk reaches with new URL('./x.css', import.meta.url)): by file name, and by
+// path ('features/grocery/laptop.css' -> 'grocery-laptop.css') where two features share a name. The page's asset map always names the hashed file
+// by its full path, so code that reads window.__assets never depends on the flat name. Two paths that still give one name stop the build.
+function flatNames(files) {
+  const base = (f) => f.split('/').pop(), count = {}; for (const f of files) count[base(f)] = (count[base(f)] || 0) + 1;
+  const out = {}, seen = new Map();
+  for (const f of files) { const n = count[base(f)] > 1 ? f.replace(/^features\//, '').split('/').join('-') : base(f); if (seen.has(n)) throw new Error(`two feature CSS files give the flat name ${n}: ${seen.get(n)} and ${f}`); seen.set(n, f); out[f] = n; }
+  return out;
+}
+module.exports = { makeUsed, nodes, purge, splitLooks, classesOf, splitTop, flatNames };

@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import zlib from 'node:zlib';
+import { createRequire } from 'node:module';
 
 const REPO = path.resolve(new URL('../..', import.meta.url).pathname), OUT = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-dist-'));
 let ok = true; try { execFileSync('node', [path.join(REPO, 'tools/release/build.js'), '--out', OUT], { stdio: 'pipe' }); } catch (e) { ok = /esbuild not found/.test(String(e.stderr)) ? false : (() => { throw e; })(); }
@@ -31,6 +32,9 @@ t('the shell stays inside the door budget: eager JS + kit CSS + Today CSS <= 80 
 t('the map written into each page names every feature stylesheet by its hashed file; the flat copies for new URL(import.meta.url) exist', () => {
   assert.ok(Object.keys(M.assets).some((k) => k === 'features/training/training.css')); for (const [k, v] of Object.entries(M.assets)) assert.ok(fs.existsSync(path.join(OUT, v)), k);
   for (const f of ['training.css', 'chores.css']) assert.ok(fs.existsSync(path.join(OUT, 'assets', f)), f);
+  // unique by path: two features may share a file name (laptop.css); each still gets its own flat copy, holding its own file
+  const { flatNames } = createRequire(import.meta.url)('./css.js'), feats = Object.keys(M.assets).filter((k) => /^features\/.*\.css$/.test(k)), flat = flatNames(feats);
+  for (const f of feats) assert.equal(fs.readFileSync(path.join(OUT, 'assets', flat[f]), 'utf8'), fs.readFileSync(path.join(OUT, M.assets[f]), 'utf8'), f + ' -> ' + flat[f]);
 });
 t('the service worker lists the shell exactly and its version follows the files', () => {
   const sw = fs.readFileSync(path.join(OUT, 'app/sw.js'), 'utf8'), m = sw.match(/const PRECACHE = (\[.*?\]);/), list = JSON.parse(m[1]);

@@ -2,7 +2,9 @@
 const R={};
 R.scroll=p=>p.evaluate(()=>{const d=document.documentElement,b=document.body;const w=Math.max(d.scrollWidth,b.scrollWidth)-d.clientWidth;return {fails:w>1?['page is '+w+'px wider than the screen']:[],warns:[]}});
 R.text13=p=>p.evaluate(()=>{const U=window.__uc,f=[];const seen=new Set();for(const t of U.texts(false)){if(t.fs<12.95){const k=t.fs.toFixed(1)+t.t;if(!seen.has(k)){seen.add(k);f.push(t.fs.toFixed(1)+'px "'+t.t+'"')}}}return {fails:f,warns:[]}});
-R.targets=p=>p.evaluate(()=>{const U=window.__uc,f=[],m=new Map();for(const t of U.targets()){const w=t.r.width/t.s,h=t.r.height/t.s;if(w<43.5||h<43.5){const k=w.toFixed(0)+'x'+h.toFixed(0)+' '+U.name(t.el).replace(/\d+/g,'N');m.set(k,(m.get(k)||0)+1)}}for(const [k,c] of m)f.push(k+(c>1?' x'+c:''));return {fails:f,warns:[]}});
+// target size by the pointer the page reports (DECISIONS 2026-12-22): 44 px on touch (pointer: coarse) and on every phone width (<= 700, unchanged),
+// 24 px (WCAG 2.2 AA) on a fine pointer, where the approved laptop rows are 32 px. A fine-pointer miss names the 24 px rule.
+R.targets=p=>p.evaluate(()=>{const U=window.__uc,f=[],m=new Map();const coarse=matchMedia('(pointer: coarse)').matches||innerWidth<=700,min=coarse?43.5:23.5,tag=coarse?'':' (fine pointer, 24 px)';for(const t of U.targets()){const w=t.r.width/t.s,h=t.r.height/t.s;if(w<min||h<min){const k=w.toFixed(0)+'x'+h.toFixed(0)+' '+U.name(t.el).replace(/\d+/g,'N');m.set(k,(m.get(k)||0)+1)}}for(const [k,c] of m)f.push(k+(c>1?' x'+c:'')+tag);return {fails:f,warns:[]}});
 R.overlap=p=>p.evaluate(()=>{const U=window.__uc,f=[],w=[];const items=[];const sc=[window,...[...document.querySelectorAll('*')].filter(e=>e.scrollTop||e.scrollLeft)].map(e=>e===window?[e,scrollX,scrollY]:[e,e.scrollLeft,e.scrollTop]);
  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
  while((n=tw.nextNode())){const el=n.parentElement;if(!n.textContent.trim()||!el||el.closest('svg,script,style,noscript')||!U.shown(el))continue;const c=U.clip(el,false);if(c.w<3||c.h<3)continue;

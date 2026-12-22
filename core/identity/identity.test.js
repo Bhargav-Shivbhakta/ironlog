@@ -126,3 +126,11 @@ test('the partner path works end to end with the real permit: view-only partner 
   level.v = 'edit'; await store2.update({ kind: 'cardio', id: 'c1', owner: 'uid1' }, { n: 2 }); await settle();
   assert.equal(w.server.read('users/uid1/cardio/c1').n, 2); assert.equal(w.server.read('users/uid1/cardio/c1').updatedBy, 'uid2');
 });
+
+test('forgot password: a reset email for an account, the same answer for an unknown address, a malformed one is refused', async () => {
+  const w = world(), a = await signedUp(w, 'alex@example.test'); await a.id.signOut(); await settle();
+  assert.deepEqual(await a.id.resetPassword('alex@example.test'), { sent: true });
+  assert.deepEqual(await a.id.resetPassword('nobody@example.test'), { sent: true }, 'an unknown address gets the same answer');
+  assert.deepEqual(w.authService.resets, ['alex@example.test'], 'only the real account gets a link');
+  await assert.rejects(a.id.resetPassword('not-an-email'), (e) => /invalid-email/.test(e.code));
+});

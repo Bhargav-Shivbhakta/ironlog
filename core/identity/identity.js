@@ -27,7 +27,7 @@ export function createIdentity({ auth, functions, store, bus, allowSignUp = fals
     if (!hid) { announceHousehold(); return; }
     const doc = await store.system.getDoc(`households/${hid}`).catch(() => null);
     if (mine !== gen) return;
-    household = { hid, name: doc?.name ?? '' };
+    household = { hid, name: doc?.name ?? '', createdBy: doc?.createdBy || '' };
     offMembers = store.system.watchMembers(hid, (list) => { if (mine === gen) { members = list; announceHousehold(); } });
   }
   function onProfile(doc) {
@@ -54,6 +54,14 @@ export function createIdentity({ auth, functions, store, bus, allowSignUp = fals
     partner,
     household: () => (household ? { ...household, members: members.map((m) => ({ uid: m.uid, displayName: m.displayName, color: m.color })) } : null),
     async signIn({ email, password }) { return auth.signIn(email, password); },
+    // Forgot password: Firebase sends its reset email. The answer is the same whether or not an account uses the address (no account lookup by
+    // email); only a malformed address, no connection or too many tries are told apart.
+    async resetPassword(email) {
+      if (!auth.resetPassword) throw Object.assign(new Error('auth/unavailable: password reset is not available here'), { code: 'unavailable' });
+      try { await auth.resetPassword(String(email || '').trim()); }
+      catch (e) { const c = String((e && e.code) || ''); if (/invalid-email|network|unavailable|too-many-requests/.test(c)) throw e; }
+      return { sent: true };
+    },
     async reauth(password) { return auth.reauth(password); },      // the signed-in person types their password again (before a sensitive step)
     async signUp({ email, password }) {
       if (!allowSignUp) throw Object.assign(new Error('auth/sign-up-closed: accounts are created by the owner'), { code: 'auth/sign-up-closed' });

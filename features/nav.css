@@ -100,6 +100,7 @@
 .ns-o.is-sel small,.ns-o.is-sel .ns-amt{color:#fff}
 .ns-tile{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:7px;background:var(--color-accent);color:var(--color-on-accent,#fff)}
 .ns-tile .icon{width:16px;height:16px;stroke-width:2}
+.ns-tile.ns-wren{background:none;overflow:visible}.ns-wren img{width:28px;height:28px}.ns-top .ns-wren img,.ns-pa .ns-wren img{width:34px;height:34px}
 .ns-top .ns-tile{width:34px;height:34px;border-radius:9px}.ns-top .ns-tile .icon{width:19px;height:19px}
 .ns-tx{flex:1;min-width:0}
 .ns-tx b{display:block;font-weight:400;font-size:15px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

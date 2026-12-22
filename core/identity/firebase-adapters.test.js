@@ -15,3 +15,7 @@ test('functions adapter returns the callable result data', async () => {
   const f = createFirebaseFunctions({ sdk: { httpsCallable: (_, n) => async (d) => ({ data: { n, d } }) }, functions: {} });
   assert.deepEqual(await f.call('createInvite', { a: 1 }), { n: 'createInvite', d: { a: 1 } });
 });
+test('auth adapter: forgot password sends Firebase\'s reset email to the address', async () => {
+  const sent = []; const a = createFirebaseAuth({ sdk: { sendPasswordResetEmail: async (auth, email) => sent.push([auth.tag, email]) }, auth: { tag: 'A', currentUser: null } });
+  await a.resetPassword('alex@example.test'); assert.deepEqual(sent, [['A', 'alex@example.test']]);
+});
