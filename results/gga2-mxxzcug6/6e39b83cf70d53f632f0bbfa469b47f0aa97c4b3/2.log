@@ -1,0 +1,8 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page 'features/grocery/dev.html?widgets=grocery:M' --widths 390,820,1440
+FAIL precision 820 | weekly 1 tap  | M: add from your products (meter, Add, tap a product) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | M: finish the trip (meter, Finish, Complete) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | M: add from your products (meter, Add, tap a product) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | M: finish the trip (meter, Finish, Complete) | locator.click: Timeout 3000ms exceeded.
+grocery-m.json: 24 job runs, 20 passed, 4 failed; 8 jobs (3 daily, max 2 taps; 5 weekly, max 3 taps)
+
+
