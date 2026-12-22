@@ -1,0 +1,19 @@
+$ node tools/release/build.js --out dist-nm --no-budget >/dev/null && node tools/perf/_exp.js
+laptop raf0 @53 els=20 txt= | raf1 @70 els=31 txt= | raf2 @79 els=31 txt=
+laptop base 206ms@258(6),18ms@488(281),25ms@790(265)  49ms@226(6),23ms@301(281),21ms@658(265)  38ms@217(6),22ms@274(281),25ms@610(265)  35ms@223(6),20ms@277(281),24ms@597(265)
+laptop mono 73ms@212(6),16ms@604(265)  25ms@223(6),11ms@583(265)  28ms@262(6),12ms@661(265)  29ms@249(6),14ms@649(265)
+laptop noSky 40ms@251(6),22ms@322(281),22ms@701(265)  38ms@241(6),17ms@306(281),21ms@682(265)  43ms@250(6),23ms@315(281),22ms@664(265)  42ms@217(6),19ms@281(281),23ms@602(265)
+laptop noContain 21ms@223(76),19ms@274(76),20ms@583(231)  20ms@229(76),9ms@267(76),18ms@604(231)  21ms@222(76),8ms@258(76),18ms@567(231)  18ms@222(76),10ms@259(76),20ms@571(231)
+laptop noBackdrop 45ms@221(6),20ms@285(281),20ms@618(265)  47ms@220(6),18ms@291(281),21ms@629(265)  46ms@232(6),19ms@305(281),23ms@601(265)  44ms@220(6),16ms@286(281),20ms@617(265)
+phone raf0 @46 els=31 txt= | raf1 @61 els=31 txt= | raf2 @115 els=31 txt=
+phone base 22ms@221(6)  21ms@215(6),9ms@254(76)  24ms@222(6),9ms@262(76)  22ms@223(6),11ms@261(76)
+phone mono 13ms@228(6)  13ms@224(6)  13ms@211(6)  13ms@219(6)
+phone noSky 26ms@224(6),11ms@264(76)  24ms@217(6),9ms@258(76)  22ms@229(6),11ms@268(76)  23ms@228(6),10ms@267(76)
+phone noContain 17ms@226(76),8ms@260(76)  21ms@228(76)  19ms@221(76),9ms@257(76)  16ms@218(76),9ms@250(76)
+phone noBackdrop 18ms@216(6),8ms@251(76)  22ms@218(6)  23ms@208(6),9ms@247(76)  24ms@207(6),10ms@247(76)
+(node:3245) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
