@@ -1,0 +1,26 @@
+$ node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:S' --widths 390,820,1440 --larger
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: clipped Next · 15:00Team callin 5 h  141>141
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: clipped Next · 15:00Team callin 5 h  141>141
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: clipped Next · 15:00Team callin 5 h  156>156
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: clipped Next · 15:00Team callin 5 h  156>156
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+RESULT: PASS (4 warnings)
+
+

@@ -1,0 +1,34 @@
+$ node tools/test/ui-check.js 'app/index.html#calendar' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(48) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 21, Monday 324>320
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(48) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 21, Monday 324>320
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(109) toast:n/a js:PASS
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(99) toast:n/a js:PASS
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(143) toast:n/a js:PASS
+  warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(143) toast:n/a js:PASS
+  warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(48) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 21, Monday 328>324
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(48) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 21, Monday 328>324
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(109) toast:n/a js:PASS
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(99) toast:n/a js:PASS
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(143) toast:n/a js:PASS
+  warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(143) toast:n/a js:PASS
+  warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(48) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 21, Monday 334>330
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(48) toast:n/a js:PASS
+  warn overlap: clipped ListDayWeekMonthM 21, Monday 334>330
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(109) toast:n/a js:PASS
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(99) toast:n/a js:PASS
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(143) toast:n/a js:PASS
+  warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(143) toast:n/a js:PASS
+  warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+RESULT: PASS (12 warnings)
+
+
