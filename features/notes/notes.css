@@ -175,6 +175,6 @@
 .nt-theirs{margin:0;font:700 var(--type-headline-size)/var(--type-headline-line) var(--font-display)}
 .nw-chips .nw-person{gap:4px;padding-inline:10px}
 .nw-chips .nw-person .avatar{width:24px;height:24px}
-/* a long list: rows below the fold are not laid out or painted until scrolled to (find in page still finds them) */
+/* a long list: rows below the fold are not laid out or painted until scrolled to (without this a slice on a slowed phone ran to 100-400 ms) */
 .sheet[data-app="notes"] .nt-items>li:not(.editing):not(:focus-within){content-visibility:auto;contain-intrinsic-size:auto 53px}
 .sheet[data-app="notes"] .nt-items:empty{display:none}

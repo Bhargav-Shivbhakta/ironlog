@@ -20,12 +20,17 @@ function item(V, L, x, S) {
   void w;
 }
 // The rows of a long list are not part of the sheet's HTML: live.js draws them into the empty <ul> a slice at a time (no long task, every row ends up in the page).
-const UL = (id) => `<ul class="nt-items" role="list" data-list="${id}"></ul>`;
+// A row's icons point at symbols that are in the sheet itself: hundreds of rows pointing at the sprite file made the phone read that file again and again (a long task per slice).
+const DOTS = [[9, 12], [9, 5], [9, 19], [15, 12], [15, 5], [15, 19]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1"/>`).join('');
+const SYM = { check: '<path d="M5.5 12.5l4 4L18.5 7.5"/>', 'grip-vertical': DOTS, 'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>' };
+const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(SYM).map(([n, d]) => `<symbol id="nts-${n}" viewBox="0 0 24 24">${d}</symbol>`).join('')}</svg>`;
+const local = (html) => html.replace(/href="[^"]*#i-(check|grip-vertical|trash-2)"/g, 'href="#nts-$1"');
+const UL = (id) => `${DEFS}<ul class="nt-items" role="list" data-list="${id}"></ul>`;
 function keyed(list, V, L, S) {
   const out = [], seen = new Map();
   for (const x of list) {
     if (x.sec) { const n = (seen.get(x.sec) || 0) + 1; seen.set(x.sec, n); out.push({ k: 'sec:' + x.sec + ':' + n, html: () => `<li class="nt-shelf"><p class="nw-sec">${esc(x.sec)}</p></li>` }); continue; }
-    out.push({ k: x.id, html: () => item(V, L, x, S) }); if (S.draft === x.id) out.push({ k: 'draft', html: () => draftRow(L, x) });
+    out.push({ k: x.id, html: () => local(item(V, L, x, S)) }); if (S.draft === x.id) out.push({ k: 'draft', html: () => draftRow(L, x) });
   }
   return out;
 }

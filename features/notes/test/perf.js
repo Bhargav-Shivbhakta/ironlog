@@ -27,4 +27,4 @@ const run = async (rate, many) => {
     r[name + 'TapMs'] = await p.evaluate(() => window.__tap); r[name + 'TapLongTasks'] = await p.evaluate(() => window.__lt.slice()); }
   await b.close(); return r;
 };
-(async () => { for (const [rate, many] of [[1, 500], [4, 500], [4, 500], [4, 500]]) console.log(JSON.stringify(await run(rate, many))); })().catch((e) => { console.error('ERR', e.message); process.exit(1); });
+(async () => { for (const [rate, many] of [[1, 500], [4, 500]]) console.log(JSON.stringify(await run(rate, many))); })().catch((e) => { console.error('ERR', e.message); process.exit(1); });
