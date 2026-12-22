@@ -1,0 +1,16 @@
+request: notes-misc3-mxy001zc by builder
+PASS 3s #1 node --test engines/notes/test/*.test.js features/notes/*.test.js
+PASS 21s #2 node features/notes/test/perf.js
+PASS 21s #3 node features/notes/test/perf.js
+PASS 174s #4 node features/notes/test/parity.js 390
+PASS 174s #5 node features/notes/test/parity.js 1440
+PASS 25s #6 node features/notes/test/screens.js
+PASS 13s #7 node features/notes/test/flows.js
+PASS 40s #8 node features/notes/test/long.js
+PASS 1s #9 node features/notes/test/dom.golden.mjs
+FAIL 3s #10 node tools/release/build.js
+    FAIL training: 16.8 KB (heaviest modules: features/training/widget-views-core.js (8.9 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.0 KB min); features/training/html-core.js (1.4 KB min))
+    FAIL skin: 9.1 KB (heaviest modules: features/skin/widget-views-core.js (4.8 KB min); engines/skin/routine-core.js (2.0 KB min); engines/skin/read.js (1.8 KB min); features/skin/html-core.js (1.6 KB min); features/skin/peek.js (1.0 KB min); engines/skin/expiry-core.js (0.9 KB min))
+PASS 5s #11 node tools/test/contrast.js 'features/notes/dev.html?widgets=notes:L' 390
+PASS 5s #12 node tools/test/contrast.js 'features/notes/dev.html?widgets=notes:L&theme=dark' 1440
+PASS 27s #13 node tools/test/buttons.js 'features/notes/dev.html?widgets=notes:L'
