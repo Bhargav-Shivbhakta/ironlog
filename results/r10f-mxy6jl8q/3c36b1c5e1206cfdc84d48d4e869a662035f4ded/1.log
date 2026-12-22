@@ -1,0 +1,6 @@
+$ cp tools/perf/zz-base-app.txt features/app.js; cp tools/perf/zz-base-css.txt features/today/today.css; node tools/test/today-taps.js | grep '^almanac'
+almanac phone {"person":"Good morning, Alex. Showing Alex; switch person","bannerMenu":"n/a","edit":"n/a","barEdit":"BLOCKED locator.click: Timeout 4000ms exceeded.","editOn":false}
+almanac tablet {"person":"Good morning, Alex. Showing Alex; switch person","bannerMenu":"n/a","edit":"n/a","barEdit":"Edit Today","editOn":true}
+almanac laptop {"person":"Good morning, Alex. Showing Alex; switch person","bannerMenu":"n/a","edit":"n/a","barEdit":"Edit Today","editOn":true}
+
+
