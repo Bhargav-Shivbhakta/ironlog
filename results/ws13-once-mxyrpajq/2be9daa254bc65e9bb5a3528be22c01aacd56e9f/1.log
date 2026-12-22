@@ -1,0 +1,30 @@
+$ node tools/test/water-skin-once.js && node features/skin/test/parity.js && node tools/test/water-skin-lap.js skin && node tools/test/ui-check.js --help >/dev/null 2>&1; true
+PASS 1208px features/water/dev.html?app=day&time=13:00
+PASS 1208px features/water/dev.html?app=plan&time=13:00
+PASS 1208px features/water/dev.html?app=insights&time=13:00
+PASS 1208px features/water/dev.html?app=settings&time=13:00
+PASS 1208px features/skin/dev.html?app=today&vault=1&time=21:40
+PASS 1208px features/skin/dev.html?app=routine&vault=1&time=21:40
+PASS 1208px features/skin/dev.html?app=shelf&vault=1&time=21:40
+PASS 1208px features/skin/dev.html?app=photos&vault=1&time=21:40
+PASS 1208px features/skin/dev.html?app=insights&vault=1&time=21:40
+PASS 390px features/water/dev.html?app=day&time=13:00
+PASS 390px features/water/dev.html?app=plan&time=13:00
+PASS 390px features/water/dev.html?app=insights&time=13:00
+PASS 390px features/skin/dev.html?app=today&vault=1&time=21:40
+PASS 390px features/skin/dev.html?app=shelf&vault=1&time=21:40
+PASS 390px features/skin/dev.html?app=photos&vault=1&time=21:40
+FAIL 390px features/skin/dev.html?app=insights&vault=1&time=21:40 | k.sheet|milestones x2
+PASS 390px features/water/dev.html?widgets=water:S&time=13:00
+PASS 390px features/skin/dev.html?widgets=skin:S&time=21:40
+PASS 390px features/water/dev.html?widgets=water:M&time=13:00
+PASS 390px features/skin/dev.html?widgets=skin:M&time=21:40
+PASS 390px features/water/dev.html?widgets=water:L&time=13:00
+PASS 390px features/skin/dev.html?widgets=skin:L&time=21:40
+PASS 1440px features/water/dev.html?widgets=water:W&time=13:00
+PASS 1440px features/skin/dev.html?widgets=skin:W&time=13:00
+PASS 1440px features/water/dev.html?widgets=water:T&time=13:00
+PASS 1440px features/skin/dev.html?widgets=skin:T&time=13:00
+1 FAIL
+
+
