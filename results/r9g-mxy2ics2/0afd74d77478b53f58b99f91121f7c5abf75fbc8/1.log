@@ -1,0 +1,7 @@
+$ node tools/release/build.js >/dev/null 2>&1; node tools/perf/zz-stack.js --root dist --runs 2 --net fast4g --only todo | grep ERRS
+ERRS todo phone ["never ready"]
+ERRS todo laptop ["never ready","Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'sha256-ithr+FjMU7IEV1P9G3LX+BjSkb4S+FpNwROPMWGTxjQ=' 'sha256-iKBPyELsLRWVdYzYPDujC9JM1tlG2WE//EcHWh0iMqE=' 'sha256-0tqpVJhzsYEZEQ4P74fJBOcaSn6cabcQ0aJrPvsC6i4=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://cdn.plaid.com\".\n"]
+todo phone cold ready 1.09 warm 0.33
+todo laptop cold ready 1.07 warm 0.31
+
+
