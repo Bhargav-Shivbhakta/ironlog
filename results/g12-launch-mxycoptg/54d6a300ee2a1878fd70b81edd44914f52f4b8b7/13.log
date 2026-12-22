@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-g10-cook.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390,820,1440
+grocery-g10-cook.json: 3 job runs, 3 passed, 0 failed; 1 jobs (0 daily, max -Infinity taps; 1 weekly, max 2 taps)
+
+

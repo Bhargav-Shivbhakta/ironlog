@@ -1,0 +1,25 @@
+$ node tools/perf/profile.js --root . --only grocery --runs 1 --jobs --jobfiles grocery-l
+Measuring the source tree (--root dist measures what ships), ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 1. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| grocery | 661 | 255 | 153 | 97 | 2.94 | 0.27 | 0.39 | 3.56 | 246 | 2.97 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| grocery | 790 | 303 | 153 | 119 | 2.91 | 0.25 | 0.44 | 3.65 | 294 | 2.99 | 1 / 50 | 1 / 50 | 0 | 0 | BYTES COLD>1.5s |
+
+### Tap to feedback (phone, 4x CPU; Event Timing = pointer down to next paint; budget <= 100 ms)
+
+| Jobs file | Jobs | Failed | Worst tap ms | Jobs over 100 ms |
+|---|--:|--:|--:|--:|
+| grocery-l | 16 | 0 | 72 | 0 |
+grocery phone cold ready 2.94 warm 0.27
+grocery laptop cold ready 2.91 warm 0.25
+
+

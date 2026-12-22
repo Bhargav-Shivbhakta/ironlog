@@ -1,0 +1,7 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page "features/grocery/send-dev.html" --widths 390,820,1440
+FAIL precision 390 | weekly 2 taps | capture: recipe link says what it cannot do | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 820 | weekly 2 taps | capture: recipe link says what it cannot do | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | weekly 2 taps | capture: recipe link says what it cannot do | locator.waitFor: Timeout 2500ms exceeded.
+grocery-shop.json: 60 job runs, 57 passed, 3 failed; 20 jobs (5 daily, max 2 taps; 15 weekly, max 3 taps)
+
+

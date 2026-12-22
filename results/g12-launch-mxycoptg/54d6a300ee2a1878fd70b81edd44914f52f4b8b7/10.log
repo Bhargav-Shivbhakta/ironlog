@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page "features/grocery/dev.html?widgets=grocery:M" --widths 390,820,1440
+grocery-m.json: 24 job runs, 24 passed, 0 failed; 8 jobs (3 daily, max 2 taps; 5 weekly, max 3 taps)
+
+

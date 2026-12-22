@@ -1,0 +1,30 @@
+request: g12-launch-mxycoptg by builder
+FAIL 78s #1 firestore + storage rules (emulator)
+    not ok 75 - grocery (household): view = the one who joined reads and cannot add, tick or delete; edit = can; the starter always can
+    error: |-
+    not ok 77 - chores (household): view = the one who joined reads and cannot add, tick or delete; edit = can; the starter always can
+    error: |-
+PASS 15s #2 node --test --test-concurrency=2 features/integration/*.test.js engines/grocery/test/*.test.js features/grocery/*.test.js doors/*.test.js app/*.test.js src/migration/convert-grocery.test.js
+FAIL 2s #3 cd functions && npm test
+    not ok 115 - catalog: firestore.rules carries the bundle lists exactly as rulesFragment() prints them (review M5: rules and functions cannot drift)
+    error: 'householdPaidOk(hid, kind);'
+FAIL 4s #4 node tools/release/build.js
+    FAIL water: 9.9 KB (heaviest modules: features/water/views-core.js (5.6 KB min); engines/water/drinks.js (2.1 KB min); features/water/peek.js (1.7 KB min); engines/water/read.js (1.6 KB min); engines/water/totals.js (1.0 KB min); engines/water/config.js (0.9 KB min))
+PASS 21s #5 node tools/perf/profile.js --root dist --only grocery --runs 3
+PASS 20s #6 node tools/perf/profile.js --root dist --only grocery --runs 3
+PASS 20s #7 node tools/perf/profile.js --root dist --only grocery --runs 3
+PASS 533s #8 node tools/perf/profile.js --root . --only grocery --runs 1 --jobs --jobfiles grocery-l
+PASS 46s #9 node tools/test/training-taps.js tools/test/jobs/grocery-s.json --page "features/grocery/dev.html?widgets=grocery:S" --widths 390,820,1440
+PASS 72s #10 node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page "features/grocery/dev.html?widgets=grocery:M" --widths 390,820,1440
+PASS 140s #11 node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+PASS 64s #12 node tools/test/training-taps.js tools/test/jobs/grocery-g10.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+PASS 15s #13 node tools/test/training-taps.js tools/test/jobs/grocery-g10-cook.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390,820,1440
+FAIL 204s #14 node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page "features/grocery/send-dev.html" --widths 390,820,1440
+    FAIL precision 390 | weekly 2 taps | capture: recipe link says what it cannot do | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | weekly 2 taps | capture: recipe link says what it cannot do | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 2 taps | capture: recipe link says what it cannot do | locator.waitFor: Timeout 2500ms exceeded.
+PASS 98s #15 node tools/test/training-taps.js tools/test/jobs/grocery-laptop.json --page "features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12#grocery-list" --widths 1440,820
+PASS 33s #16 node tools/test/training-taps.js tools/test/jobs/grocery-family.json --page "features/grocery/family-dev.html" --widths 390,820,1440
+PASS 221s #17 node tools/test/grocery-sheets-check.js --themes light,dark --looks precision
+PASS 8s #18 node tools/test/csp-check.js
+PASS 49s #19 node tools/test/journeys.js
