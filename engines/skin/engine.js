@@ -26,7 +26,7 @@ const safeId = (s) => String(s).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').repl
 export const stepId = (name, taken = []) => { let b = safeId(name), id = b, n = 2; while (taken.includes(id)) id = b + '-' + n++; return id; };
 
 // deps: {store, bus, today: () => 'YYYY-MM-DD', now, kv (device store), uid, table (the clash table, from clash.tableFrom), keystore?, storage?, services?, io?: {grocery, schedule, reminders, training, inventory}}
-export function createSkin({ store, bus, today, now = Date.now, kv, uid = () => 'me', table, keystore = null, storage = null, services = null, io = {} }) {
+export function createSkin({ store, bus, today, now = Date.now, kv, uid = () => 'me', table, keystore = null, page = null, storage = null, services = null, io = {} }) {
   // only events in the bus catalogue are sent; the others (skin.planChanged, skin.nightSaved...) are counted in E.unsent until the catalogue has them (see README, Questions)
   const CATALOGUED = ['skin.stepTicked', 'skin.productLow', 'skin.reviewSaved'], unsent = {};
   const emit = (type, data) => { if (!bus) return; if (CATALOGUED.includes(type)) bus.emit(type, data); else unsent[type] = (unsent[type] || 0) + 1; };
@@ -127,7 +127,7 @@ export function createSkin({ store, bus, today, now = Date.now, kv, uid = () => 
 
   E.table = () => table; E.A = A; E.R = R; E.G = G; E.S = S; E.X = X; E.T = T; E.P = P; E.C = C; E.Sh = Sh; E.B = B; E.St = St; E.Tips = Tips;
   E.helpers = { prod, stateOf, keysFor, doneLog, readDoc, writeDoc, memo, ensure, pushUndo, emit, overOf, saveOver };
-  Object.assign(E, createExtras(E, { store, bus, today, now, kv, uid, keystore, storage, services, io, whatsMissing, kindInfo }));
+  Object.assign(E, createExtras(E, { store, bus, today, now, kv, uid, keystore, page, storage, services, io, whatsMissing, kindInfo }));
   Object.assign(E, createProgress(E, { store, today }));
   return E;
 }

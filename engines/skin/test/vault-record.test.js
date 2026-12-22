@@ -9,12 +9,12 @@ import { createSkin } from '../engine.js';
 import { memoryKeystore, setUpVault, openVault, rotateFromSpare } from '../vault.js';
 import { memoryStorage } from '../storage.js';
 
-function setup(io = {}) {
+function setup(io = {}, more = {}) {
   const server = createMemoryServer({ clock: () => 1000 }), bus = createBus({ now: () => 1 }), store = createStore({ backend: createMemoryBackend({ server, clock: () => 900 }), bus, ids: () => 'i' + Math.random().toString(36).slice(2) });
   store.plug({ session: () => ({ uid: 'ann', hid: 'h1' }) });
-  const engine = createSkin({ store, bus, today: () => '2026-12-21', kv: memoryKv(), uid: () => 'ann', keystore: memoryKeystore(), storage: memoryStorage(), io });
+  const engine = createSkin({ store, bus, today: () => '2026-12-21', kv: memoryKv(), uid: () => 'ann', keystore: memoryKeystore(), storage: memoryStorage(), io, ...more });
   const doc = async (kind) => { const r = await store.get({ kind, id: 'vault' }); return r && !r.deleted && r.json ? JSON.parse(r.json) : null; };
-  return { engine, store, doc };
+  return { engine, store, doc, bus };
 }
 const opens = async (d, key) => !!(await openVault(d, key));
 const PNG = Uint8Array.from([1, 2, 3, 4, 5]);
@@ -70,4 +70,17 @@ test('lost key: an unlocked device makes a new one after a fresh sign-in; a lock
 });
 test('a spare from another vault is never used', async () => {
   const a = await setUpVault(), b = await setUpVault(); assert.equal(await rotateFromSpare(b.doc, a.spare), null); assert.ok(await rotateFromSpare(a.doc, a.spare));
+});
+
+test('the spare is in memory only: gone after sign-out, after 15 minutes hidden, and in a new engine; Lock is covered above', async () => {
+  let t0 = 1000; const page = Object.assign(new EventTarget(), { visibilityState: 'visible' }), turn = (v) => { page.visibilityState = v; page.dispatchEvent(new Event('visibilitychange')); };
+  const stored = [], keystore = memoryKeystore(), spy = { get: keystore.get, clear: keystore.clear, set: async (x) => { stored.push(x); await keystore.set(x); } };
+  const t = setup({ reauth: async () => {} }, { page, now: () => t0, keystore: spy }), key = (await t.engine.vaultCreate()).recovery;
+  assert.equal(stored.length, 1); assert.equal(stored[0].type, 'secret'); assert.equal(stored[0].extractable, false);      // only the non-extractable key is stored
+  const again = async () => { await t.engine.vaultLock(); assert.ok((await t.engine.vaultUnlock(key)).ok); assert.equal(await t.engine.vaultCanRekey(), true); };
+  turn('hidden'); t0 += 14 * 60000; turn('visible'); assert.equal(await t.engine.vaultCanRekey(), true, 'a short absence keeps it');
+  turn('hidden'); t0 += 15 * 60000; assert.equal(await t.engine.vaultCanRekey(), false, 'still hidden'); turn('visible'); assert.equal(await t.engine.vaultCanRekey(), false);
+  assert.equal(await t.engine.vaultState(), 'open', 'the photos stay open; only the spare is gone'); assert.equal((await t.engine.vaultNewKeyHere('x')).ok, false);
+  await again(); t.bus.emit('session.changed', { uid: null }); await t.bus.idle(); assert.equal(await t.engine.vaultCanRekey(), false, 'sign-out');
+  await again(); assert.equal((await t.engine.vaultNewKeyHere('x')).ok, true); t.bus.emit('session.changed', { uid: null }); await t.bus.idle(); assert.equal((await t.engine.vaultNewKeyConfirm()).ok, false, 'a waiting new key goes too');
 });

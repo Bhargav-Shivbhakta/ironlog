@@ -64,7 +64,7 @@ export function newkey(m, D, app) {
   if (app.A.key && app.A.key.rotate) { const c = key(m, D, app); return { ...c, sub: 'Your old key works until you press I saved it.' }; }
   const here = app.A.rekey, label = here ? 'Your sign-in password' : 'Your current recovery key';
   return { t: 'New recovery key', sub: 'The old key stops working once you have saved the new one.',
-    b: `<div class="sgroup"><h4><label for="sk-oldkey">${label}</label></h4><input class="input" id="sk-oldkey" data-chg="nkold"${here ? ' type="password" autocomplete="current-password"' : ' autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"'} value="${esc(app.A.nkText || '')}"></div><p class="prose-2">${here ? 'You do not need the old key. Your photos stay as they are.' : 'Your photos stay as they are.'}</p>`,
+    b: `<div class="sgroup"><h4><label for="sk-oldkey">${label}</label></h4><input class="input" id="sk-oldkey" data-chg="nkold"${here ? ' type="password" autocomplete="current-password"' : ' autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"'} value="${esc(app.A.nkText || '')}"></div><p class="prose-2">${here ? 'You do not need the old key. Your photos stay as they are.' : 'Your photos stay as they are. Lost it? A new key cannot be made now, and pressing Lock now would close your photos for good.'}</p>`,
     f: `<button type="button" class="btn btn--primary btn--block" data-act="k.nkmake">${ic('key-round', 'icon--s')}<span>Make a new key</span></button>` };
 }
 export function photo(m, D, app) {

@@ -53,7 +53,7 @@ export function createApp({ model: m, services = null, training = null, external
     // a new recovery key: ask for the current one, show the new one, and only "I saved it" makes it the key
     // with a fresh sign-in while the vault is open here (A.rekey), else with the current key
     async nkstart() { A.nkText = ''; E.vaultNewKeyCancel(); if (A.key && A.key.rotate) A.key = null; A.rekey = await E.vaultCanRekey(); return null; },
-    async nkmake(text) { A.nkText = text || ''; const r = A.rekey ? await E.vaultNewKeyHere(A.nkText) : await E.vaultNewKey(A.nkText); if (!r.ok) return say(r.say, null); A.nkText = ''; A.key = { text: r.recovery, rotate: true }; return null; },
+    async nkmake(text) { A.nkText = text || ''; const r = A.rekey ? await E.vaultNewKeyHere(A.nkText) : await E.vaultNewKey(A.nkText); if (!r.ok) { if (A.rekey) A.rekey = await E.vaultCanRekey(); return say(r.say, null); } A.nkText = ''; A.key = { text: r.recovery, rotate: true }; return null; },
     nkcancel: () => { if (A.key && A.key.rotate) A.key = null; A.nkText = ''; E.vaultNewKeyCancel(); return null; },
     async ksaved() { if (!(A.key && A.key.rotate)) { A.key = null; return say('Recovery key saved', null, { close: true }); } const r = await E.vaultNewKeyConfirm(); A.key = null; await loadPhotos(); return say(r.ok ? 'New key saved. The old key no longer works.' : r.say, null, { close: true }); },
     async vunlock(text) { const r = await E.vaultUnlock(text); A.keyText = r.ok ? '' : text; await loadPhotos(); return r.ok ? say('Photos unlocked', null) : say(r.say, null); },

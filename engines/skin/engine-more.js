@@ -5,7 +5,7 @@ import { instant } from '../time/civil.js';
 
 const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 export function createExtras(E, d) {
-  const { store, today, now, kv, uid, io } = d, X = E.X, S = E.S, T = E.T, C = E.C, H = E.helpers, out = {};
+  const { store, bus, today, now, kv, uid, io } = d, X = E.X, S = E.S, T = E.T, C = E.C, H = E.helpers, out = {};
   const emit = (t, x) => H.emit(t, x);
   const clean = (o) => { const r = {}; for (const [k, v] of Object.entries(o)) if (v !== undefined) r[k] = v; return r; };
 
@@ -108,8 +108,18 @@ export function createExtras(E, d) {
   // the vault's cryptography and the photo module load when a vault or a photo is first asked for, not with the app
   const V = () => import('./vault.js');
   const keyStore = (given, name) => { let k = given || null; const get = async () => (k = k || (await V()).idbKeystore(name + '.' + uid())); return { get: async () => (await get()).get(), set: async (x) => (await get()).set(x), clear: async () => (await get()).clear() }; };
-  // the key, and the spare that lets this unlocked device make a new recovery key; both are removed by Lock
-  const ks = keyStore(d.keystore, 'skin.vault.key'), sp = keyStore((d.keystore && { _k: null, async get() { return this._k; }, async set(x) { this._k = x; }, async clear() { this._k = null; } }), 'skin.vault.spare'), vault = { _key: null, key: () => vault._key };
+  // the key; Lock removes it
+  const ks = keyStore(d.keystore, 'skin.vault.key'), vault = { _key: null, key: () => vault._key };
+  // The spare lets an unlocked vault make a new recovery key when the old one is lost. It is held in this variable only, never in any storage, so a reload or closing the
+  // app drops it. It is also dropped by Lock, by sign-out, and once the app has been hidden for 15 minutes.
+  let held = null, hiddenAt = 0, hiddenTimer = null;
+  const drop = () => { held = null; pending = null; };
+  const page = d.page || globalThis.document, AWAY = 15 * 60000, away = () => hiddenAt && now() - hiddenAt >= AWAY;
+  if (page && page.addEventListener) page.addEventListener('visibilitychange', () => {
+    clearTimeout(hiddenTimer);
+    if (page.visibilityState === 'hidden') { hiddenAt = now(); hiddenTimer = setTimeout(drop, AWAY); if (hiddenTimer && hiddenTimer.unref) hiddenTimer.unref(); } else { if (away()) drop(); hiddenAt = 0; }   // the clock too: a sleeping tab's timer may not run
+  });
+  if (bus && bus.on) bus.on('session.changed', (e) => { const who = e && e.data && e.data.uid; if (!who || (held && held.uid !== who)) drop(); });
   // The vault record (the locked key and its salt) lives in the private, never-shared kind `skinVault`. A record from the old place (skinPlan/vault) is copied over on first
   // read; the copy leaves the old one where it was (the rules keep a partner out of both). Only a confirmed new recovery key removes the old copy, or the old key would still work on it.
   const VK = { kind: 'skinVault', id: 'vault' };
@@ -121,12 +131,12 @@ export function createExtras(E, d) {
   let pending = null;      // a new recovery key that was shown but not yet confirmed: held in memory only, so until then the old key is the one that works
   out.vaultState = async () => { const doc = await vaultDoc(); if (!doc) return 'none'; vault._key = vault._key || (await ks.get()); return vault._key ? 'open' : 'locked'; };
   // set up: returns the recovery key ONCE, to show and make the person confirm; the device keeps a non-extractable key
-  out.vaultCreate = async () => { if (await vaultDoc()) return { ok: false, say: 'You already have a vault.' }; const v = await (await V()).setUpVault(); await store.create('skinVault', { json: JSON.stringify(v.doc) }, { id: 'vault' }); await ks.set(v.key); await sp.set(v.spare); vault._key = v.key; return { ok: true, recovery: v.recovery }; };
-  out.vaultUnlock = async (recoveryText) => { const doc = await vaultDoc(); if (!doc) return { ok: false, say: 'There is no vault yet.' }; const k = await (await V()).openVault(doc, recoveryText, (x) => sp.set(x)); if (!k) return { ok: false, say: 'That key does not open the vault. Check each group of four.' }; await ks.set(k); vault._key = k; return { ok: true }; };
-  out.vaultLock = async () => { await ks.clear(); await sp.clear(); vault._key = null; pending = null; };
+  out.vaultCreate = async () => { if (await vaultDoc()) return { ok: false, say: 'You already have a vault.' }; const v = await (await V()).setUpVault(); await store.create('skinVault', { json: JSON.stringify(v.doc) }, { id: 'vault' }); await ks.set(v.key); held = { uid: uid(), x: v.spare }; vault._key = v.key; return { ok: true, recovery: v.recovery }; };
+  out.vaultUnlock = async (recoveryText) => { const doc = await vaultDoc(); if (!doc) return { ok: false, say: 'There is no vault yet.' }; const k = await (await V()).openVault(doc, recoveryText, (x) => { held = { uid: uid(), x }; }); if (!k) return { ok: false, say: 'That key does not open the vault. Check each group of four.' }; await ks.set(k); vault._key = k; return { ok: true }; };
+  out.vaultLock = async () => { drop(); vault._key = null; await ks.clear(); };
   // New recovery key, in two steps. Step 1 makes the new key and returns it to be shown; nothing is written. It needs EITHER the current key, or (vault unlocked on this
   // device) a fresh sign-in, so a lost key can be replaced. Step 2 (the person says they saved it) writes it, and only then does the old key stop working. Photos do not change.
-  const spare = async () => { const doc = await vaultDoc(), x = vault._key && (await sp.get()); return doc && x && x.vid === doc.vid ? { doc, x } : null; };
+  const spare = async () => { if (away()) drop(); const doc = await vaultDoc(), x = vault._key && held && held.uid === uid() ? held.x : null; return doc && x && x.vid === doc.vid ? { doc, x } : null; };
   out.vaultCanRekey = async () => !!(io.reauth && (await spare()));
   const hold = (doc, r) => { pending = { doc: r.doc, from: doc.wrapped }; return { ok: true, recovery: r.recovery }; };
   out.vaultNewKey = async (oldRecovery) => {
@@ -134,7 +144,7 @@ export function createExtras(E, d) {
     return hold(doc, r);
   };
   out.vaultNewKeyHere = async (password) => {
-    pending = null; const s = io.reauth && (await spare()); if (!s) return { ok: false, say: 'Unlock your photos on this phone first.' };
+    pending = null; const s = io.reauth && (await spare()); if (!s) return { ok: false, say: 'Type your current recovery key instead.' };
     try { await io.reauth(password); } catch { return { ok: false, say: 'Sign-in failed. Check your password and connection.' }; }
     const r = await (await V()).rotateFromSpare(s.doc, s.x); return r ? hold(s.doc, r) : { ok: false, say: 'Lock your photos, unlock them and try again.' };
   };
@@ -182,7 +192,7 @@ export function createExtras(E, d) {
     let n = 0; for (const k of ['skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews']) for (const r of await store.query(k, [], { includeDeleted: true })) { await store.hardDelete({ kind: k, id: r.id }); n++; }
     const photos = out.photos ? await out.photos.deleteAll() : { removed: 0 }; for (const id of ['plan', 'settings', 'ledger', 'over', 'vault']) { try { await store.hardDelete({ kind: 'skinPlan', id }); } catch { /* none */ } }
     try { await store.hardDelete(VK); } catch { /* none */ } pending = null;
-    await ks.clear(); await sp.clear(); vault._key = null; H.memo.plan = null; return { records: n, photos: photos.removed };
+    await ks.clear(); drop(); vault._key = null; H.memo.plan = null; return { records: n, photos: photos.removed };
   };
   // the trash holds removed products for 30 days
   out.trash = async () => (await store.query('skinProducts', [], { includeDeleted: true })).filter((p) => p.deleted);

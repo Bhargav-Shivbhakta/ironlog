@@ -36,8 +36,8 @@ async function unwrap(doc, recoveryText) {
   const k = normaliseKey(recoveryText); if (!k || !doc || doc.v !== VAULT_V) return null;
   try { const kek = await kekFrom(k, unb64(doc.salt), doc.iter); return new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: unb64(doc.iv), additionalData: AAD() }, kek, unb64(doc.wrapped))); } catch { return null; }
 }
-// The spare: the master key bytes sealed under a key that never leaves this device, kept while the vault is unlocked here and removed by Lock. It is what lets an unlocked
-// device make a new recovery key when the old one is lost.
+// The spare: the master key bytes sealed under a non-extractable key. The caller keeps it in memory only (engine-more.js says when it is dropped). It is what lets an unlocked
+// vault make a new recovery key when the old one is lost.
 async function spareOf(raw, vid) { const dk = await subtle().generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']), iv = rnd(12); return { vid, dk, iv, box: new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv }, dk, raw)) }; }
 
 // Make a vault. Returns {doc, recovery}: doc is what the server stores; recovery is shown once. (setUpVault also opens it and returns the usable key and the spare.)
@@ -63,7 +63,7 @@ export async function rotateFromSpare(doc, spare, { iter = ITER, recovery = newR
     const out = { doc: await wrap(raw, recovery, iter, doc.vid), recovery }; raw.fill(0); return out;
   } catch { return null; }
 }
-// the whole new-vault step: make it, open it once (proves the recovery key works), return the key and the spare for the device
+// the whole new-vault step: make it, open it once (proves the recovery key works), return the key and the spare
 export async function setUpVault(opts) { const v = await createVault(opts); let spare = null; const key = await openVault(v.doc, v.recovery, (x) => { spare = x; }); if (!key) throw new Error('vault self-check failed'); return { doc: v.doc, key, spare, recovery: v.recovery }; }
 
 // one file: returns {iv, data} (base 64); the id is bound in (a ciphertext cannot be moved to another photo)

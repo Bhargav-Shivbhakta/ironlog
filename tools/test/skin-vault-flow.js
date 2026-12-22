@@ -37,7 +37,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process
     await vaultSheet(); await click(p, '[data-act="k.vlock"]'); ok((await p.locator('.scr').innerText()).includes('cannot be recovered'), tag + 'locked screen says a lost key cannot be recovered');
     await p.context().close();
   }
-  // the real key store (IndexedDB): the key and the spare survive a reload, and a new key can still be made
+  // the real key store (IndexedDB): the key survives a reload; the spare does not (memory only), so a new key then needs the current one
   {
     const cx = await b.newContext(), p = await cx.newPage(); await p.goto(base + '?app=today'); await p.waitForSelector('.scr');
     const run = (first) => p.evaluate(async (first) => {
@@ -46,11 +46,11 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process
       const e = createSkin({ store, bus: createBus({ strict: false }), today: () => '2026-12-21', kv: memoryKv(), uid: () => 'ann', storage: memoryStorage(), io: { reauth: async () => {} } });
       if (first) { await e.vaultCreate(); localStorage.setItem('doc', (await store.get({ kind: 'skinVault', id: 'vault' })).json); return e.vaultState(); }
       await store.create('skinVault', { json: localStorage.getItem('doc') }, { id: 'vault' });
-      const state = await e.vaultState(), a = await e.photos.add({ bytes: new Uint8Array([7, 8, 9]) }), back = Array.from(await e.photos.image(a.id)).join(), made = await e.vaultNewKeyHere('x'), sure = await e.vaultNewKeyConfirm();
-      await e.vaultLock(); return [state, back, made.ok, sure.ok, await e.vaultState()].join(' ');
+      const state = await e.vaultState(), a = await e.photos.add({ bytes: new Uint8Array([7, 8, 9]) }), back = Array.from(await e.photos.image(a.id)).join(), made = await e.vaultNewKeyHere('x'), sure = await e.vaultNewKeyConfirm(), names = await new Promise((ok) => { const r = indexedDB.open('home-hub-keys'); r.onsuccess = () => { const q = r.result.transaction('k').objectStore('k').getAllKeys(); q.onsuccess = () => ok(q.result.join()); }; });
+      await e.vaultLock(); return [state, back, made.ok, sure.ok, names, await e.vaultState()].join(' ');
     }, first);
     ok(await run(true) === 'open', 'real key store: vault set up'); await p.reload(); await p.waitForSelector('.scr');
-    const got = await run(false); ok(got === 'open 7,8,9 true true locked', 'real key store after a reload: ' + got); await cx.close();
+    const got = await run(false); ok(got === 'open 7,8,9 false false skin.vault.key.ann locked', 'real key store after a reload: ' + got); await cx.close();
   }
   for (const theme of ['light', 'dark']) for (const w of [1440, 900, 390]) for (const tab of ['today', 'shelf', 'photos', 'insights']) {
     const p = await open(w, '?app=' + tab + '&theme=' + theme + (tab === 'photos' ? '&vault=1' : '')), o = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, lap: !!document.querySelector('.scr--lap'), cols: document.querySelectorAll('.sk-lcol').length }));
