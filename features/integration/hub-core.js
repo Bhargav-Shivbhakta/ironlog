@@ -45,8 +45,9 @@ export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex'
     async todo() { const { createTodo } = await import('../../engines/todo/index.js'); const t = createTodo({ store, bus, today, nowMin, nowMs: now, me, people: () => people.map((id) => ({ id, name: h.nameOf(id) })), partnerId: () => people.find((x) => x !== me) || null, tz, kv, ports: h.shims.todo() }); await t.load(); return t; },
     async calendar() { const { createCalendarApp } = await import('../../engines/calendar/index.js'); return createCalendarApp({ store, bus, today, nowMin, me, people: people.map((id) => ({ id, name: names[id] || id })), partnerId: people.find((x) => x !== me) || null, hasHousehold: people.length > 1, mayEditPartner: () => h.mayEdit(people.find((x) => x !== me), 'events'), ports: h.shims.calendar(), kv, call, tz }); },
     async skin() {
-      const [{ createSkin, tableFrom }, ref] = await Promise.all([import('../../engines/skin/engine.js'), (skinRef || defaultSkinRef)()]);
-      return createSkin({ community: community ? await community() : null, store, bus, today, now, kv, uid: () => me, table: tableFrom(ref), io: { ...h.ports.skin, partner: () => { const u = people.find((p) => p !== me); return u ? { uid: u, name: names[u] || 'Partner' } : null; } }, storage, crop: async (b) => (await import('../skin/camera.js')).cropFace(b) });
+      const [{ createSkin, tableFrom }, ref, { createServices }, { serverTransport }] = await Promise.all([import('../../engines/skin/engine.js'), (skinRef || defaultSkinRef)(), import('../../engines/skin/services.js'), import('../../engines/skin/server-transport.js')]);
+      const services = call ? createServices({ kv, transport: serverTransport({ call, flags: () => call('skinStatus', {}) }) }) : null;     // outside services (weather, barcode, AI notes, share links): each OFF until the server and the person say so
+      return createSkin({ services, community: community ? await community() : null, store, bus, today, now, kv, uid: () => me, table: tableFrom(ref), io: { ...h.ports.skin, partner: () => { const u = people.find((p) => p !== me); return u ? { uid: u, name: names[u] || 'Partner' } : null; } }, storage, crop: async (b) => (await import('../skin/camera.js')).cropFace(b) });
     },
     async pledge() {
       const { createPledge } = await import('../../engines/pledge/index.js');

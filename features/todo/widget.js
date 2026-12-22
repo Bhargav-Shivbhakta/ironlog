@@ -107,6 +107,11 @@ export function installTodo(deps) {
   document.addEventListener('contextmenu', (e) => { const row = rowOf(e); if (!row) return; e.preventDefault(); openRow(row); });
   document.addEventListener('click', (e) => { { const h = e.target.closest && e.target.closest('.dhandle'); if (h) { e.stopPropagation(); e.preventDefault(); if (!ctx.dragged) openRow(h.closest('[data-tid]')); return; } } if (fired) { fired = false; if (rowOf(e)) { e.stopPropagation(); e.preventDefault(); } } }, true);
 
+  // Closing a bigger screen (#todo-search ...) goes back to where it was opened from: Today, the To-Do door or a laptop tab. One step in: the browser's own Back.
+  const paged = (u) => /#todo-/.test(u); let from = typeof location === 'undefined' || paged(location.hash) ? null : location.hash, one = false;
+  if (typeof window !== 'undefined') window.addEventListener('hashchange', (e) => { const old = new URL(e.oldURL).hash; if (!paged(location.hash)) { from = null; return; } if (!paged(old)) { from = old; one = true; } else one = false; });
+  ctx.leavePage = () => { if (from !== null && one) history.back(); else location.hash = from === null ? '#todo' : from; };
+
   // ---------- the clock: focus countdown every second, the day changing, a due reminder ----------
   const timer = setInterval(async () => {
     if (typeof document !== 'undefined' && document.hidden) return;

@@ -121,7 +121,7 @@ export function createLaptop(ctx, live) {
   async function pane(v, force) {
     const host = el && el.querySelector('.ned'); if (!host) return;
     const body = host.querySelector('.ned-body'), L = selected(v);
-    if (!L) { L$.paneState(null); body.dataset.id = ''; body.innerHTML = empty(st.q ? 'search' : 'notebook-pen', st.q ? 'Nothing open' : 'Pick something on the left', st.q ? 'Pick a result to open it.' : 'It opens here.'); return; }
+    if (!L) { L$.paneState(null); body.dataset.id = ''; body.innerHTML = empty(st.q ? 'search' : 'notebook-pen', st.q ? 'Nothing open' : 'Pick something on the left', st.q ? 'Choose a result to read it.' : 'Choose a note or a list to read it.'); return; }
     const fresh = body.dataset.id !== L.id; L$.pane(host, body);
     let S = L$.paneState(); if (!S || S.id !== L.id) S = L$.paneState({ id: L.id });
     host.setAttribute('aria-label', L.n || 'Untitled');

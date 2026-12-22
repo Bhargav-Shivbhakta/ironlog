@@ -51,6 +51,9 @@ export function appActions(c) {
     'a.hgo': async (date) => { m.goTo(daysBetween(c.today(), date)); await c.reload(); await c.show('day'); },   // any day, however old
     // DIET-185, copy-only: brings back what the person started with; nothing is deleted
     'a.orig': async () => { const r = await L.original.restore(); if (!r.ok) return c.say({ msg: 'Your plan is still the original.' }); await c.reload(); c.redraw(); toast('Your original plan is back', r.undo); },
+    // the original's Reset data: asked first (as before), then removed softly with Undo
+    'a.resetask': () => { D.resetAsk = true; c.redraw(); }, 'a.resetno': () => { D.resetAsk = false; c.redraw(); },
+    'a.reset': async () => { D.resetAsk = false; const r = await L.reset(); if (!r.ok) { c.redraw(); return c.say({ msg: 'There is nothing to reset.' }); } await c.reload(); c.redraw(); toast('Data reset', r.undo); },
     'a.hdel': async (date) => { const r = await L.removeDay(date); D.app.hist = await L.history(90); await c.reload(); c.redraw(); toast('Deleted ' + r.count + (r.count === 1 ? ' item' : ' items'), r.undo && (async () => { await r.undo(); D.app.hist = await L.history(90); })); },
     'a.range': async (n) => { D.app.range = +n; if (c.kv) await c.kv.set('diet.range', +n); if (+n > (D.app.prog || []).length) await loadRange(+n); c.redraw(); },
     'a.gsave': async () => { collect(); const g = D.app.gl, r = await L.goals.set({ kcal: num(g.kcal), protein: num(g.protein), carbs: num(g.carbs), fat: num(g.fat) }); if (!r.ok) { D.app.glErr = r.why === 'floor' ? 'This is below the minimum Wrenna sets (' + Math.round(r.floor).toLocaleString('en-US') + ' kcal). Check with a doctor or dietitian for a lower goal.' : 'Check the ' + ({ kcal: 'calories', protein: 'protein', carbs: 'carbs', fat: 'fat' }[r.why]) + ' number.'; return c.redraw(); } D.app.glErr = ''; await reloadTo('library'); toast('Goals saved', r.undo); },

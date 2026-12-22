@@ -56,3 +56,64 @@ Evidence = a test or run in this folder. `[x]` done, `[ ]` not done (reason).
 - Level and badges, five guided programmes, charts (strength, 20 weeks, history).
 - Outside sources, off until switched on: GitHub (public activity), Strava (server, needs keys; never run live). Health needs the phone app.
 - Money stakes: server side, off; no money moves without the CEO's approval (`docs/legal/pledge-stakes.md`). Never run against Stripe.
+
+## Control-by-control parity with apps/pledge.html (A1)
+
+IDs are from docs/features/pledge.md. "in code" means the action was found in the source, not that it was clicked.
+
+| ID | Old feature | Now | Status |
+|---|---|---|---|
+| PLG-001 | Switch between the two people's pledges (remembered) | household identity; partner view | changed: no in-app person switch |
+| PLG-002 | Back to the Hub | Hub navigation | in code |
+| PLG-003 | Active pledges list drawn as tickets, with a "Kept today" summary and "Every pledge kept t | Today and Pledges tab | in code |
+| PLG-004 | Empty state "No active pledges. Start a new one." and "Make a promise worth keeping." intr | empty state | in code |
+| PLG-005 | "Nothing due today" / "rest day" states for pledges on chosen days | rest / nothing due states | in code |
+| PLG-006 | Earned (finished) pledges folded under "Earned (n)" | Earned group | in code |
+| PLG-007 | Best current streak across pledges | streak on rows and recap; a single "best streak" line not found | not found |
+| PLG-008 | Theme follows the Hub | tokens | automatic |
+| PLG-020 | New pledge form; Edit an existing pledge | p.new, p.f.save; laptop: side panel and pledge page | clicked by test |
+| PLG-021 | Quick-start templates (e.g. water, wake-up time, reach a goal weight, a no-habit pledge) | templates, p.use | in code |
+| PLG-022 | Title ("I pledge to…") and reason ("Why does this matter?", shown back on the card) | title and why fields | in code |
+| PLG-023 | Choose how it is tracked: "I tick it" (own promise) or "Track an app" (ticks itself) | p.f.mode | in code |
+| PLG-024 | Pick a source from groups Schedule, Gym, Diet, Skin, Home, Overall (22 source types, see n | p.f.src (25 sources) | in code |
+| PLG-025 | Source options: which block, which chore, steps to reach, tasks to finish, litres each day | source options in the form | in code |
+| PLG-026 | Schedule: every day, chosen days (S to S buttons), or "Times a week" with a number | p.f.day, weekly target | in code |
+| PLG-027 | Length: 7, 14, 21, 30, 60, 90 days or custom ("For how many days"); start date | p.f.len, start date | in code |
+| PLG-028 | More options: misses allowed | p.f.miss | in code |
+| PLG-029 | Prize: name, link, photo (add, shrink, clear) | prize name, link, photo (p.f.rmphoto) | in code |
+| PLG-030 | Delete a pledge | p.del | in code |
+| PLG-040 | Schedule, one block: ticks when that block is ticked in Schedule | p.f.src, "" | in code |
+| PLG-041 | Schedule, whole day: ticks when a set share of the day's blocks is done | p.f.src, "" | in code |
+| PLG-042 | Schedule, morning blocks: ticks when every block before a cut-off time is done | p.f.src, "" | in code |
+| PLG-043 | Gym, session: ticks when a workout is logged | p.f.src, "" | in code |
+| PLG-044 | Gym, cardio: ticks when a cardio session is logged | p.f.src, "" | in code |
+| PLG-045 | Gym, lift more than last time: total lifted beats the last session of the same day | p.f.src, "" | in code |
+| PLG-046 | Gym, weigh-in: ticks when weight is logged | p.f.src, "" | in code |
+| PLG-047 | Gym, on weight pace: seven-day average weight on or under the plan line | p.f.src, "" | in code |
+| PLG-048 | Gym, reach a weight: one milestone | p.f.src, "" | in code |
+| PLG-049 | Gym, steps: reaches a step count | p.f.src, "" | in code |
+| PLG-050 | Diet, all meals eaten | p.f.src, "" | in code |
+| PLG-051 | Diet, protein target (90 percent or more) | p.f.src, "" | in code |
+| PLG-052 | Diet, calorie range on a finished day | p.f.src, "" | in code |
+| PLG-053 | Skin, any routine step | p.f.src, "" | in code |
+| PLG-054 | Skin, full routine | p.f.src, "" | in code |
+| PLG-055 | Home, one chore | p.f.src, "" | in code |
+| PLG-056 | Home, all chores due that day | p.f.src, "" | in code |
+| PLG-057 | Home, to-do all done for the day | p.f.src, "" | in code |
+| PLG-058 | Home, finish N tasks | p.f.src, "" | in code |
+| PLG-059 | Home, water goal | p.f.src, "" | in code |
+| PLG-060 | Home, water amount in litres | p.f.src, "" | in code |
+| PLG-061 | Overall score high enough (updates when Insights is opened) | p.f.src, "" | in code |
+| PLG-080 | Mark today kept on a self-ticked pledge, and undo ("✓ Kept today · undo") | p.check | in code |
+| PLG-081 | Tap a day on the ticket strip to tick or untick it (self-ticked pledges, today and past da | p.day | in code |
+| PLG-082 | Linked pledges tick themselves from the source app (day chips are read-only for them) | linked pledges are read-only | in code |
+| PLG-083 | Progress per pledge: done, missed, left, misses allowed, streak, days left, ticks needed ( | counts on rows and pledge page | in code |
+| PLG-084 | Status: active, kept (earned), failed (too many misses); on a kept pledge, "Mark complete" | p.claim | in code |
+| PLG-085 | Start over today after a failure or finish | p.restart | in code |
+| PLG-086 | Per-week pledges count ticks per week with weekly target | weekly pledges | in code |
+| PLG-087 | Milestone pledges (reach a weight) show current value against the target | weight milestone | not checked |
+| PLG-088 | Prize reveal on the ticket (name, image, link) once close or earned | prize block | in code |
+| PLG-089 | Sync and save of the pledge state with local flush on leave | saving | automatic, not checked |
+| PLG-090 | File import (prize photo) | photo picker in the form | in code |
+| PLG-100 | Hub Pledge widget shows active pledges and ticks them | Pledge widget | in code |
+| PLG-101 | Hub Insights page reads pledge state | Insights reads pledges | not checked |

@@ -12,7 +12,7 @@ import { weekStartOf } from '../../engines/time/civil.js';
 
 export const TABS = [['today', 'Today'], ['upcoming', 'Upcoming'], ['week', 'This week'], ['someday', 'Someday'], ['all', 'All'], ['done', 'Done'], ['board', 'Board']];
 export const tabHash = (k) => (k === 'today' ? '#todo' : '#todo?tab=' + k);
-const COLORS = ['#2F7C5A', '#564ADE', '#B94E00', '#0E7C86', '#1F5F8B', '#A23A6E', '#7A5C38', '#6A6A70'];
+const COLORS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `var(--color-list-${n})`);      // list dots, from the kit (design/tokens.css)
 const WD3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 const day = (k) => `${WD3[weekday(k)]} ${+k.slice(8)} ${MON3[+k.slice(5, 7) - 1]}`;
@@ -123,7 +123,7 @@ export function createLaptop(ctx) {
     today(V) {
       const all = view(V, 'today'), open = all.filter((t) => !t.done), done = all.filter((t) => t.done);
       if (!open.length && done.length && !fil() && !st.open && !(UI.draft.P || '')) return empty();                // all done for today
-      return cols(V, quick(V) + group(V, 'Overdue', open.filter((t) => t.due < 0), { neg: true, drag: true, noToday: true }) + group(V, 'Today', open.filter((t) => !(t.due < 0)), { drag: true }) + group(V, 'Done today', done)
+      return cols(V, quick(V) + group(V, 'Overdue', open.filter((t) => t.due < 0), { neg: true, drag: true, noToday: true }) + group(V, 'Today', open.filter((t) => !(t.due < 0)), { drag: true }) + (done.length ? `<hr class="dsep" aria-label="Finished">${done.map((t) => row(V, t, {})).join('')}` : '')
         + (!all.length ? '<p class="lead pad">Nothing here</p>' : ''), todaySide(V));
     },
     upcoming(V) {
@@ -233,12 +233,12 @@ export function createLaptop(ctx) {
   }
   return {
     async open(params) {                                  // params null: a routed page (#todo-search) is opening over this one
-      if (params) { const tab = TABS.some(([k]) => k === params.tab) ? params.tab : 'today'; if (tab !== st.tab) st.open = null; st.tab = tab; ctx.lapHash = tabHash(tab); }
+      if (params) { const tab = TABS.some(([k]) => k === params.tab) ? params.tab : 'today'; if (tab !== st.tab) st.open = null; st.tab = tab; }
       await ctx.loadUi(); await mount(); await draw();
     },
     close() {
       if (!el) return; el.remove(); el = null; seq++; side = null; if (ro) ro.disconnect(); if (mo) mo.disconnect(); document.removeEventListener('keydown', keys);
-      document.body.classList.remove('td-lap-on'); document.body.style.removeProperty('--td-side'); ctx.lapDraw = null; ctx.lapHash = null; st.open = null;
+      document.body.classList.remove('td-lap-on'); document.body.style.removeProperty('--td-side'); ctx.lapDraw = null; st.open = null;
     },
   };
 }

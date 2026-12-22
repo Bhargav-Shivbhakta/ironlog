@@ -15,7 +15,7 @@ export const seg = (act, opts, cur, label) => `<div class="seg" role="radiogroup
 const chip = (act, label, on, icn, extra) => `<button type="button" class="chip" data-act="${act}" aria-pressed="${!!on}"${extra || ''}>${icn ? ic(icn, 'icon--s') : ''}${label}</button>`;
 const sg = (h, body, c) => `<div class="sg"><p class="sg-h">${h}${c ? ` <span class="c">${esc(c)}</span>` : ''}</p>${body}</div>`;
 const note = (text, extra) => `<p class="pv-note" style="font-size:var(--type-subhead-size)">${text}</p>${extra || ''}`;
-const box = (inner) => `<div class="inlist" style="display:grid;border-radius:16px;background:var(--color-fill);padding:0 12px 0 16px">${inner}</div>`;
+const box = (inner) => `<div class="inlist" style="display:grid;border-radius:var(--radius-lg);background:var(--color-fill);padding:0 12px 0 16px">${inner}</div>`;
 
 // ---------- the task sheet ----------
 export const PANEL_FIELDS = ['title', 'due', 'dueTime', 'priority', 'repeat', 'listId', 'tags', 'est', 'link', 'notes', 'remindMinutes', 'place'];
@@ -97,7 +97,8 @@ export function select(V, S) {
 // ---------- templates ----------
 export function templates(V) {
   const T = V.engine.templates();
-  return { t: 'Templates', b: note('Add a set of tasks in one go.') + (T.length ? T.map((p) => `<div class="tpl"><div class="tr1"><span><b>${esc(p.name)}</b><small>${p.items.length} tasks${p.listId ? ' · ' + esc(V.engine.listName(p.listId)) : ''}${p.dueOffset != null ? ' · due ' + esc(dLabel(V.today, p.dueOffset).toLowerCase()) : ''}</small></span>${btn('td.tpl|' + p.id, 'Add', 'btn--primary btn--s')}</div><ul>${p.items.map((x) => `<li>${esc(x.title || x)}</li>`).join('')}</ul></div>`).join('') : empty('layers', 'No templates yet. Save some tasks as one from Select tasks.')),
+  return { t: 'Templates', b: note('Add a set of tasks in one go.') + (T.length ? T.map((p) => `<div class="tpl"><div class="tr1"><span><b>${esc(p.name)}</b><small>${p.items.length} tasks${p.listId ? ' · ' + esc(V.engine.listName(p.listId)) : ''}${p.dueOffset != null ? ' · due ' + esc(dLabel(V.today, p.dueOffset).toLowerCase()) : ''}</small></span>${btn('td.tpl|' + p.id, 'Add', 'btn--primary btn--s')}${btn('td.tpl.del|' + p.id, 'Delete', 'btn--plain btn--s', 'trash-2')}</div><ul>${p.items.map((x) => `<li>${esc(x.title || x)}</li>`).join('')}</ul></div>`).join('') : empty('layers', 'No templates yet.'))
+      + sg('New template', `<form data-form="td.tpl.save" class="tpl-new"><input class="input" name="n" placeholder="Name" aria-label="Template name" maxlength="60"><textarea class="input" name="l" placeholder="One task per line" aria-label="Tasks, one per line" rows="4" maxlength="2000"></textarea><button type="submit" class="btn btn--secondary btn--s">Save template</button></form>`),
     f: '' };
 }
 // ---------- Up next ----------

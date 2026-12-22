@@ -118,6 +118,8 @@ export function createExtra({ m, app, services, show, redraw, database = null })
     xcode: (a, v) => { X.code = v; return null; }, xq: (a, v) => { X.q = v; return null; }, xwname: (a, v) => { X.wname = v; return null; },
     xmed: (a, v) => { X.med = v === '1'; return null; },
     async xface(a, v) { await faceCrop(v); redraw(); return null; },
+    async xexp(id, v) { if (v === '1') await E.restoreExpiry(id); else await E.dismissExpiry(id); await m.load(); redraw(); return msg(v === '1' ? 'Expiry reminder on' : 'Expiry reminder off'); },
+    async xphotorem(a, v) { await E.setSettings({ photoRemind: v === '1' }); A.settings = await E.settings(); redraw(); return msg(v === '1' ? 'Photo reminder on' : 'Photo reminder off'); },
     async xbuddy(a, v) { await E.buddy.set(v === '1'); await loadBuddy(); redraw(); return msg(v === '1' ? 'Buddy on' : 'Buddy off'); },
   };
   const file = async (k, f) => { if (k === 'xshelf') { X.one = false; X.say = 'Reading the photo…'; redraw(); await shelfPhoto(f); if (X.say === 'Reading the photo…') X.say = ''; redraw(); return null; } if (k === 'xfile') return saveShot(f); return null; };

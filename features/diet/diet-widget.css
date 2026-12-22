@@ -42,13 +42,18 @@
 .widget[data-type="diet"] .tt,.widget[data-type="diet"] small{overflow-wrap:anywhere}
 /* the ring by meal: eaten solid, planned pale, the next one heavier, skipped dim, added food lighter; the track is what the goal has left */
 .dr circle{fill:none;stroke-width:14}
+.dr svg{position:relative;z-index:1;pointer-events:none;overflow:visible}
 .dr .dr-track{stroke:var(--color-ink-2);stroke-width:2;opacity:.45}
-.dr-seg{stroke:var(--color-graphic);cursor:pointer}
+.dr-seg{stroke:var(--color-graphic);cursor:pointer;outline:none}
+.dr .dr-hit{pointer-events:stroke}
 .dr-seg.plan,.dr-seg.skip{stroke:var(--color-ink-3)}
-.dr-seg.next{stroke-opacity:.55;stroke-width:18}
+.dr-seg.next{stroke-opacity:.55}
+.dr .next circle{stroke-width:18}
+.dr .dr-seg .dr-hit{stroke-width:41;stroke:transparent}
 .dr-seg.skip{stroke-opacity:.35}
 .dr-seg.extra{stroke-opacity:.75}
-.dr-seg:focus-visible{outline:none;stroke:var(--color-ink);stroke-width:20}
+.dr-seg:focus-visible{stroke:var(--color-ink);stroke-opacity:1}
+.dr .dr-seg:focus-visible circle:first-child{stroke-width:20}
 .widget[data-type="diet"] .dr .dr-c{inset:17%;display:grid;place-content:center;width:auto;min-height:0;text-align:center;border:0;padding:0;border-radius:50%;background:none;color:inherit;font:inherit;cursor:pointer}
 .dr-s{display:flex;justify-content:center}
 .dw-over .ring-label b,.dw-over .ring-label small{color:var(--color-warning)}

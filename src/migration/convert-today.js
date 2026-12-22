@@ -10,7 +10,9 @@
 //   hub-profiles/{P}/data/photos      {json: {byWidget: {id: [{id, src, cap, fav, z, fx, fy}]}}} or a flat list (older: apps/hub/data/photos)
 //   hub-profiles/{P}/data/insightPrefs  {json: {off: [app]}}
 //   hub-profiles/{P}/data/linkState     {json: {enabled, rules: {id: {on}}}}
-// -> also users/{uid}/settings/{look-apps, insights}, users/{uid}/photos/*, users/{uid}/automations/rules.
+//   hub-profiles/{P}/data/bannerTheme   {json: {active, rotateMode, rotateMinutes, shufflePool}}
+// -> also users/{uid}/settings/{look-apps, look-banner, insights}, users/{uid}/photos/*, users/{uid}/automations/rules; linkSchedule and linkSkin
+//    carry the block switches, Focus minutes and Skin reminder times when those two apps are copied.
 // Nothing old is changed. What has no new home is reported, never guessed.
 const { payload, derivedId } = require('./util');
 
@@ -47,7 +49,43 @@ function appGroups(categories, order, hidden) {
 }
 const MOD = { schedule: 'schedule', gym: 'training', diet: 'diet', chores: 'chores', todo: 'todo', skin: 'skin', water: 'water', pledge: 'pledge' };
 // old link rule -> the new automation that does the same job. The others have no single switch in the new app and are reported.
-const RULE = { bills: 'AUT-010', billpay: 'AUT-011', grocery: 'AUT-012', birthdays: 'AUT-013', tripexp: 'AUT-036', restock: 'AUT-032', meals: 'AUT-002', skinrem: 'AUT-015', skinstock: 'AUT-038', nudges: 'AUT-017' };
+const RULE = { bills: 'AUT-010', billpay: 'AUT-011', grocery: 'AUT-012', birthdays: 'AUT-013', tripexp: 'AUT-036', restock: 'AUT-032', skinrem: 'AUT-015', skinstock: 'AUT-038', nudges: 'AUT-017' };
+// the switches that tick a Schedule block live in Schedule's own settings (autoModes)
+const BLOCK_RULE = { gym: 'AUT-001', meals: 'AUT-002', skin: 'AUT-003', chores: 'AUT-004', tasks: 'AUT-005', focus: 'AUT-006' };
+// why the rest has no new home (printed in the dry run as the reported keys)
+const DROPPED = { mealrem: 'linkDropped.mealReminders', listrem: 'linkDropped.listReminders_eachListHasItsOwnSwitch' };
+const linkStateOf = (docs, ctx, name) => [`hub-profiles/${name}/data/linkState`, `hub-profiles/${name.toLowerCase()}/data/linkState`].map((p) => (docs[p] ? payload(docs[p]) : null)).find(Boolean) || null;
+const linkPeople = (docs, ctx) => [...new Set(Object.keys(docs).map((p) => (/^hub-profiles\/([^/]+)\/data\/linkState$/.exec(p) || [])[1]).filter(Boolean).map(cap))].map((name) => ({ name, uid: ctx.uidOf(name), links: linkStateOf(docs, ctx, name) })).filter((p) => p.uid && p.links);
+
+// called after convertSchedule: adds the block switches and the focus minutes to users/{uid}/settings/schedule
+function linkSchedule(docs, ctx, s) {
+  for (const { name, uid, links } of linkPeople(docs, ctx)) {
+    const rules = links.rules || {}, autoModes = {};
+    for (const [old, id] of Object.entries(BLOCK_RULE)) if (links.enabled === false || rules[old]?.on === false) autoModes[id] = 'off';
+    const min = +rules.focus?.min, add = { ...(Object.keys(autoModes).length ? { autoModes } : {}), ...(min > 0 ? { focusMin: Math.min(600, Math.round(min)) } : {}) };
+    for (const old of ['gym', 'focus']) if (rules[old]?.kw) s.report('linkDropped.blockNameWords_blocksNameTheirAppNow');
+    if (!Object.keys(add).length) continue;
+    const path = 'users/' + uid + '/settings/schedule';
+    if (s.out[path]) Object.assign(s.out[path], add); else s.put(path, uid, uid, add, `hub-profiles/${name}/data/linkState`);
+  }
+}
+// called after convertSkin: the two reminder times
+function linkSkin(docs, ctx, s) {
+  for (const { name, uid, links } of linkPeople(docs, ctx)) {
+    const r = links.rules?.skinrem || {}, time = (v) => /^\d\d:\d\d$/.test(v || '');
+    if (!time(r.am) && !time(r.pm)) continue;
+    s.put('users/' + uid + '/skinPlan/settings', uid, uid, { json: JSON.stringify({ reminders: { am: time(r.am) ? r.am : '07:00', pm: time(r.pm) ? r.pm : '21:30' } }) }, `hub-profiles/${name}/data/linkState`);
+  }
+}
+// old banner choices: how often it changes carries over; the pictures themselves do not exist in the new app
+const ROTATE = { visit: 'open', daily: 'day', timer: 'minutes' };
+function bannerChoice(b, report) {
+  const ids = [b.active, ...(Array.isArray(b.shufflePool) ? b.shufflePool : [])].filter(Boolean);
+  if (ids.some((i) => String(i).startsWith('c-'))) report('bannerDropped.characterBanners_ownerOnly_uploadAsYourOwnPicture');
+  if (ids.some((i) => !String(i).startsWith('c-'))) report('bannerDropped.scenes_newSkiesReplaceThem');
+  const mode = ROTATE[b.rotateMode];
+  return mode ? { pool: ['morning', 'day', 'evening', 'night'], mode, minutes: Math.max(1, +b.rotateMinutes || 5), pick: null, at: 0, date: '' } : null;
+}
 const SHOW = { speed: ['Seconds per photo'], auto: ['Start playing on its own'], shuf: ['Shuffle'], only: ['Show', { all: 'All', fav: 'Favourites' }], view: ['Layout', { one: 'Single', grid: 'Grid' }],
   fit: ['Photo fit', { fill: 'Fill', fit: 'Fit', stretch: 'Stretch' }], focus: ['When filling keep the', { top: 'Top', center: 'Centre', bottom: 'Bottom' }], bar: ['Buttons', { always: 'Always', hover: 'On tap', hide: 'Never' }], cap: ['Show captions'], zoom: ['Tap a photo to enlarge'] };
 function photoSettings(s) {
@@ -81,12 +119,19 @@ function convertToday(docs, ctx, s, { look: L, kinds }) {
     }
     const choice = [doc('apps/hub/data/categories'), doc('apps/hub/data/order'), doc('apps/hub/data/hidden')];
     if (choice.some(Boolean)) put('settings/look-apps', { apps: JSON.stringify(appGroups(choice[0] || {}, Array.isArray(choice[1]) ? choice[1] : [], Array.isArray(choice[2]) ? choice[2] : [])) }, 'apps/hub/data/categories');
+    const banner = mine('bannerTheme'), bc = banner && bannerChoice(banner, (r) => s.report(r));
+    if (bc) put('settings/look-banner', { banner: JSON.stringify(bc) }, `hub-profiles/${name}/data/bannerTheme`);
     const prefs = mine('insightPrefs');
     if (prefs && Array.isArray(prefs.off) && prefs.off.length) put('settings/insights', { off: prefs.off.map((x) => MOD[x]).filter(Boolean) }, `hub-profiles/${name}/data/insightPrefs`);
     const links = mine('linkState');
     if (links) {
       const rules = {};
-      for (const [id, v] of Object.entries(links.rules || {})) { if (!v || v.on !== false) continue; if (RULE[id]) rules[RULE[id]] = { mode: 'off' }; else s.report('linkRuleWithoutNewSwitch'); }
+      for (const [id, v] of Object.entries(links.rules || {})) {
+        if (!v) continue;
+        if (v.on === false) { if (RULE[id]) rules[RULE[id]] = { mode: 'off' }; else if (!BLOCK_RULE[id]) s.report(DROPPED[id] || 'linkRuleWithoutNewSwitch'); }
+        // rule times and lead days: only Skin's two times and Focus minutes have a new setting (linkSkin, linkSchedule)
+        if (['bills', 'grocery', 'birthdays', 'nudges', 'skinstock', 'tripexp', 'mealrem', 'listrem'].includes(id) && Object.keys(v).some((k) => k !== 'on')) s.report('linkDropped.ruleTimesAndDays');
+      }
       if (links.enabled === false || Object.keys(rules).length) put('automations/rules', { master: links.enabled !== false, pausedOn: null, rules, ledger: {} }, `hub-profiles/${name}/data/linkState`);
     }
     const list = widgets[name] || widgets[name.toLowerCase()], albums = {};
@@ -117,6 +162,7 @@ function convertToday(docs, ctx, s, { look: L, kinds }) {
   }
 }
 const oldDocs = (names) => [...['theme', 'theme-accents', 'widgets', 'icons', 'categories', 'order', 'hidden', 'photos'].map((k) => ({ doc: `apps/hub/data/${k}` })),
-  ...names.flatMap((n) => [...new Set([cap(n), n.toLowerCase()])].flatMap((v) => ['appearance', 'weather', 'icons', 'photos', 'insightPrefs', 'linkState'].map((k) => ({ doc: `hub-profiles/${v}/data/${k}` }))))];
+  ...names.flatMap((n) => [...new Set([cap(n), n.toLowerCase()])].flatMap((v) => ['appearance', 'weather', 'icons', 'photos', 'insightPrefs', 'linkState', 'bannerTheme'].map((k) => ({ doc: `hub-profiles/${v}/data/${k}` }))))];
 
-module.exports = { convertToday, oldDocs };
+const linkDocs = (names) => names.flatMap((n) => [...new Set([cap(n), n.toLowerCase()])].map((v) => ({ doc: `hub-profiles/${v}/data/linkState` })));
+module.exports = { convertToday, linkSchedule, linkSkin, linkDocs, oldDocs };

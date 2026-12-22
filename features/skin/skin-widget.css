@@ -21,12 +21,12 @@
 [data-app="skin"] .wl+.wl{box-shadow:inset 0 1px 0 var(--color-line)}
 [data-app="skin"] .wl{padding-block:2px}
 /* small pills: timer chip, streak badge, status */
-[data-app="skin"] .pill{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:14px;background:var(--color-accent-soft);color:var(--color-accent-ink);font:600 calc(.8125rem * var(--text-scale))/1 var(--font-sans);white-space:nowrap;font-variant-numeric:tabular-nums}
+[data-app="skin"] .pill{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:var(--radius-md);background:var(--color-accent-soft);color:var(--color-accent-ink);font:600 calc(.8125rem * var(--text-scale))/1 var(--font-sans);white-space:nowrap;font-variant-numeric:tabular-nums}
 [data-app="skin"] .pill .icon{width:15px;height:15px;stroke-width:2}
 [data-app="skin"] .pill--on{background:var(--btn-pri-bg);color:var(--btn-pri-fg)}
 [data-app="skin"] .pill--plain{background:var(--color-fill);color:var(--color-ink-2)}
 [data-app="skin"] .chipbtn{appearance:none;border:0;background:none;padding:0 2px;min-height:44px;min-width:44px;display:inline-grid;place-items:center;cursor:pointer;flex:none}
-[data-app="skin"] .chipbtn:focus-visible{outline:2px solid var(--color-focus);outline-offset:-4px;border-radius:16px}
+[data-app="skin"] .chipbtn:focus-visible{outline:2px solid var(--color-focus);outline-offset:-4px;border-radius:var(--radius-lg)}
 [data-app="skin"] .wl .icon-btn{margin-inline-end:-8px}
 /* compact segmented controls inside widgets */
 .widget[data-app="skin"] .seg button{padding:0 12px}
@@ -36,7 +36,7 @@
 [data-app="skin"] .wq{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:600;color:var(--color-ink)}
 [data-app="skin"] .wq small{font-weight:400;color:var(--color-ink-2);margin-inline-start:6px}
 /* notice-style line inside a widget (a weekly prompt, a prize to claim) */
-[data-app="skin"] .moment{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:16px;background:var(--color-accent-soft);min-height:60px}
+[data-app="skin"] .moment{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:var(--radius-lg);background:var(--color-accent-soft);min-height:60px}
 [data-app="skin"] .moment>.icon{color:var(--color-accent-ink);width:20px;height:20px}
 [data-app="skin"] .moment .mt{flex:1;min-width:0;font-size:var(--type-subhead-size);line-height:var(--type-subhead-line)}
 [data-app="skin"] .moment .mt b{display:block;font-weight:600}
@@ -49,7 +49,7 @@
 [data-app="skin"] .wfoot--col{flex-direction:column;align-items:stretch;gap:8px;padding-top:2px}
 /* review fix: when the weekly prompt can't fit (e.g. Larger text), the More button carries a dot and its menu says Due today */
 [data-app="skin"] .icon-btn.has-due{position:relative}
-[data-app="skin"] .icon-btn.has-due::after{content:'';position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--color-accent-ink);box-shadow:0 0 0 2px var(--color-surface)}
+[data-app="skin"] .icon-btn.has-due::after{content:'';position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:var(--radius-full);background:var(--color-accent-ink);box-shadow:0 0 0 2px var(--color-surface)}
 /* 28-day map */
 [data-app="skin"] .whrow{display:flex;align-items:center;gap:2px;flex:none;margin-inline-end:-10px}
 [data-app="skin"] .whrow .widget-head{flex:1;min-width:0}

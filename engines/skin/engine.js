@@ -41,7 +41,7 @@ export function createSkin({ store, bus, today, now = Date.now, kv, uid = () => 
   // ---- documents in skinPlan: 'plan', 'settings', 'ledger', 'over' (json strings) ----
   const readDoc = async (id) => { const r = await store.get({ kind: 'skinPlan', id }); return r && r.json ? JSON.parse(r.json) : null; };
   async function writeDoc(id, obj) { const json = JSON.stringify(obj), r = await store.get({ kind: 'skinPlan', id }); if (r) await store.update({ kind: 'skinPlan', id }, { json }); else await store.create('skinPlan', { json }, { id }); }
-  const DEFAULT_SETTINGS = { reminders: { am: '07:00', pm: '21:30' }, followDay: true, nudgeDay: 1, cycle: false, cycleConsentAt: null, partnerLevel: 'none', place: null, deviceOnlyPhotos: false, aiPhotos: false, doctorLineSeen: false, safetyAck: null, units: 'ml' };
+  const DEFAULT_SETTINGS = { reminders: { am: '07:00', pm: '21:30' }, followDay: true, nudgeDay: 1, photoRemind: true, cycle: false, cycleConsentAt: null, partnerLevel: 'none', place: null, deviceOnlyPhotos: false, aiPhotos: false, doctorLineSeen: false, safetyAck: null, units: 'ml' };
   E.load = async () => {
     memo.plan = (await readDoc('plan')) || St.blank(); memo.settings = { ...DEFAULT_SETTINGS, ...((await readDoc('settings')) || {}) };
     memo.ledger = (await readDoc('ledger')) || { entries: {}, folded: {} }; memo.over = (await readDoc('over')) || { byDate: {} };

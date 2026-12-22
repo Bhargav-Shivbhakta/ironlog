@@ -74,6 +74,18 @@ test('comments and attachments on a shared task; five files at most; a refusal s
   await todo.detach(id, 'u/p0'); assert.equal(await todo.attach(id, { name: 'big', size: 9e9 }, no), null); assert.match(todo.lastWhy(), /too large/);
 });
 
+test('a template typed by hand: saved, applied, deleted; no name or no lines saves nothing', async () => {
+  const { todo } = await device(); assert.equal(await todo.addTemplate('', ['x']), null); assert.equal(await todo.addTemplate('Trip', ['  ']), null);
+  await todo.addTemplate('Trip', ['Passport', ' Charger ', '']); const t = todo.templates()[0]; assert.deepEqual(t.items.map((i) => i.title), ['Passport', 'Charger']);
+  await todo.applyTemplate(t.id); assert.equal(todo.tasks().length, 2); await todo.deleteTemplate(t.id); assert.equal(todo.templates().length, 0);
+});
+
+test('a tag becomes a list: tagged tasks move in and keep the tag, Undo moves them back, a second go does nothing', async () => {
+  const { todo } = await device(); await todo.add('Call Alex @garden'); await todo.add('Buy soil @garden'); await todo.add('Other');
+  const r = await todo.listFromTag('garden'), l = todo.lists().find((x) => x.name === 'Garden');
+  assert.ok(l); assert.equal(todo.tasks().filter((t) => t.listId === l.id && t.tags.includes('garden')).length, 2);
+  assert.equal(await todo.listFromTag('garden'), null); await r.undo(); assert.equal(todo.tasks().filter((t) => t.listId === l.id).length, 0);
+});
 test('migration: the live tasks come across one record each, twice is safe, the count matches', async () => {
   const { todo } = await device(); const old = Array.from({ length: 30 }, (_, i) => ({ id: i, title: 'Old ' + i, due: i % 2 ? '2026-12-20' : '', done: i % 5 === 0, priority: i % 4 }));
   const r = await todo.migrate(old); assert.equal(r.msg, 'Brought across 30 tasks'); assert.equal(todo.tasks().length, 30); assert.equal(todo.migrationReport().ok, true);

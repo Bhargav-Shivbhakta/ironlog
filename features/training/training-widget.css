@@ -82,3 +82,6 @@
 /* a logged set's tick in Training's own button colours (kit tokens), so the check reads in every look and theme (buttons.js: it was 1.4:1) */
 [data-app="training"] .tick[aria-pressed="true"]{color:var(--app-training-on-button)}
 [data-app="training"] .tick[aria-pressed="true"]>span{background:var(--app-training-button);border-color:var(--app-training-button)}
+/* a tick that cannot be pressed (disabled): the kit's disabled pair (looks.css: --btn-dis-bg / --btn-dis-fg, 4.5:1), not a faded green (buttons.js: 1.9:1) */
+[data-app="training"] .tick:is(:disabled,[aria-disabled="true"]){color:var(--btn-dis-fg);cursor:not-allowed}
+[data-app="training"] .tick[aria-pressed="true"]:is(:disabled,[aria-disabled="true"])>span{background:var(--btn-dis-bg);border-color:var(--btn-dis-fg)}
