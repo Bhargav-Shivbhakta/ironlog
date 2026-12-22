@@ -1,0 +1,42 @@
+request: cal-lap-mxyd7gc1 by builder
+PASS 57s #1 node tools/test/tmp-cal-lap.js
+    FAIL no sideways scroll month 1440-light | 272
+    FAIL missing .cl .mc .evc:not(.ad) 1440-light
+    FAIL missing .cl .evc[data-app="todo"] 1440-light
+    FAIL missing .cl [data-act="cal.p.show"] 1440-light
+    FAIL no sideways scroll show 1440-light | 272
+    FAIL missing .cl [data-act^="cal.menu|more"] 1440-light
+    FAIL no sideways scroll more 1440-light | 272
+    FAIL missing .cl [data-act="cal.add"] 1440-light
+    FAIL no sideways scroll edit 1440-light | 272
+    FAIL missing .cl [data-act="cal.p.tab|week"] 1440-light
+    FAIL no sideways scroll week 1440-light | 272
+    FAIL missing .cl [data-act="cal.p.tab|day"] 1440-light
+    FAIL no sideways scroll day 1440-light | 272
+    FAIL missing .cl [data-act="cal.p.tab|list"] 1440-light
+    FAIL no sideways scroll list 1440-light | 272
+    FAIL missing .cl [data-act="cal.sheet|yearly"] 1440-light
+    FAIL no sideways scroll kinds 1440-light | 272
+    FAIL missing .cl .lr[data-act*="cal.p.pop"] 1440-light
+    FAIL missing .cl [data-act="cal.p.tab|month"] 1440-light
+    FAIL missing .cl [data-act="cal.mo|1"] 1440-light
+    FAIL missing .cl [data-act="cal.mo|-1"] 1440-light
+    FAIL missing .cl [data-act="cal.today"] 1440-light
+    FAIL W key shows week 1440-light
+    FAIL no sideways scroll month 1440-dark | 272
+    FAIL missing .cl .mc .evc:not(.ad) 1440-dark
+    FAIL missing .cl .evc[data-app="todo"] 1440-dark
+    FAIL missing .cl [data-act="cal.p.show"] 1440-dark
+    FAIL no sideways scroll show 1440-dark | 272
+    FAIL missing .cl [data-act^="cal.menu|more"] 1440-dark
+    FAIL no sideways scroll more 1440-dark | 272
+    FAIL missing .cl [data-act="cal.add"] 1440-dark
+    FAIL no sideways scroll edit 1440-dark | 272
+    FAIL missing .cl [data-act="cal.p.tab|week"] 1440-dark
+    FAIL no sideways scroll week 1440-dark | 272
+    FAIL missing .cl [data-act="cal.p.tab|day"] 1440-dark
+    FAIL no sideways scroll day 1440-dark | 272
+    FAIL missing .cl [data-act="cal.p.tab|list"] 1440-dark
+    FAIL no sideways scroll list 1440-dark | 272
+    FAIL missing .cl [data-act="cal.sheet|yearly"] 1440-dark
+    FAIL no sideways scroll kinds 1440-dark | 272
