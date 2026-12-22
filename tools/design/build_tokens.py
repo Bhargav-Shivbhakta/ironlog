@@ -293,6 +293,9 @@ def look_measure():
                 fails.append(f'look {lk}: {what} {fg} on {bg} = {r:.2f} < {need}')
         for th in ('light', 'dark'):
             c = look_theme(lk, th)
+            for n, v in items(get('color.list.' + th)):
+                for bg in ('bg', 'surface', 'raised'):
+                    chk(f'{th} list dot {n} / {bg} (3:1)', v, c[bg], 3.0)
             for fg in ('ink', 'ink-2', 'ink-3'):
                 for bg in ('bg', 'surface', 'raised', 'fill', 'sec'):
                     chk(f'{th} {fg} / {bg}', c[fg], c[bg], 4.5)
@@ -546,6 +549,7 @@ def build_css():
                  f"--glass-edge: {g['edge']}; --glass-shadow: {g['shadow']};")
         for key, app in items(get('color.app')):
             b.append(app_line(key, app_colours(app, th)))
+        b.append(' '.join(f'--color-list-{k}: {v};' for k, v in items(get('color.list.' + th))))
         for key, n in note_colours(th):
             b.append(' '.join(f'--note-{key}-{part}: {v};' for part, v in n.items()))
         return b

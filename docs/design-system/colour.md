@@ -261,7 +261,7 @@ Quiet precision (default), Almanac and Daylight, measured from `design/tokens.js
 
 ### Quiet precision
 
-512 pairs measured. Closest to the target:
+560 pairs measured. Closest to the target:
 
 | Pair | Colours | Ratio | Target |
 |---|---|--:|--:|
@@ -293,7 +293,7 @@ Training dark: background #0E0F10, accent #B9F04B, label on it #000000.
 
 ### Almanac
 
-519 pairs measured. Closest to the target:
+567 pairs measured. Closest to the target:
 
 | Pair | Colours | Ratio | Target |
 |---|---|--:|--:|
@@ -325,7 +325,7 @@ Training dark: background #1A1815, accent #C2E35A, label on it #000000.
 
 ### Daylight
 
-532 pairs measured. Closest to the target:
+580 pairs measured. Closest to the target:
 
 | Pair | Colours | Ratio | Target |
 |---|---|--:|--:|
