@@ -1,0 +1,8 @@
+$ node tools/test/tmp-cal-dbl.js
+[
+  'add     at E.add (eval at evaluate (:234:30), <anonymous>:1:336) <     at cal.f.save (http://hub.test/features/calendar/acts.js:69:59) <     at call (http://hub.test/features/calendar/widget.js:97:53) <     at go (http://hub.test/features/calendar/widget.js:102:61)',
+  'click 1 cal.f.save BUTTON.btn btn--primary',
+  'click 2 cal.f.save BUTTON.btn btn--primary'
+] [ 'dev171t3 2026-12-14 10:00', 'dev171t3 2026-12-14 10:00' ] []
+
+
