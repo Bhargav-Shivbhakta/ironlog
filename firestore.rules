@@ -129,6 +129,27 @@ service cloud.firestore {
         || shareLevel(householdStarter(hid), key) == 'edit';
     }
 
+    // A task given to someone is theirs to tick (CEO interim 2026-12-22), with view only too, unless the starter switched it off (assigneeTick on their
+    // shares/tasks doc). Only the done fields; a repeating task's next one, and taking that back, go with it. data/sharing-levels.js assigneeMay says the same.
+    function tickAllowed(hid) {
+      return !exists(/databases/$(database)/documents/users/$(householdStarter(hid))/shares/tasks)
+        || get(/databases/$(database)/documents/users/$(householdStarter(hid))/shares/tasks).data.get('assigneeTick', true) == true;
+    }
+    function givenToMe(t) { return me() in t.get('assignees', []); }
+    function assigneeUpdate(hid, kind) {
+      return kind == 'tasks' && givenToMe(resource.data) && tickAllowed(hid)
+        && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done', 'completedOn', 'doneBy', 'doneAt', 'spawnedId', 'updatedBy', 'updatedAt', 'lastChangeId'])
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleted', 'updatedBy', 'updatedAt', 'lastChangeId'])
+                && resource.data.get('spawnedFrom', null) != null && resource.data.get('done', false) == false));
+    }
+    function assigneeSpawn(hid, kind) {
+      return kind == 'tasks' && request.resource.data.get('spawnedFrom', '') != '' && request.resource.data.get('done', true) == false
+        && givenToMe(get(/databases/$(database)/documents/households/$(hid)/tasks/$(request.resource.data.spawnedFrom)).data)
+        && request.resource.data.get('assignees', []) == get(/databases/$(database)/documents/households/$(hid)/tasks/$(request.resource.data.spawnedFrom)).data.assignees
+        && request.resource.data.get('title', '') == get(/databases/$(database)/documents/households/$(hid)/tasks/$(request.resource.data.spawnedFrom)).data.title
+        && tickAllowed(hid);
+    }
+
     // ---------- paid plans (docs/security/ENTITLEMENTS.md §4, §5.1; review M5) ----------
     // A write of a paid kind needs that bundle: your own from the `ent` claim (end time in seconds, set by the billing functions),
     // someone else's space from the DATA OWNER's entitlements/{uid}.effective, a household's from households/{hid}.ent.
@@ -430,11 +451,11 @@ service cloud.firestore {
         allow read: if isMember(hid) && householdKind(kind);
         allow create: if isMember(hid) && householdKind(kind)
           && newOwner() != 'MISSING' && householdOwnerOk(hid, newOwner())
-          && stampedNew() && smallDoc() && colourOwn(kind, id) && householdMay(hid, householdShareKey(kind, id)) && householdPaidOk(hid, kind);
+          && stampedNew() && smallDoc() && colourOwn(kind, id) && (householdMay(hid, householdShareKey(kind, id)) || assigneeSpawn(hid, kind)) && householdPaidOk(hid, kind);
         allow update: if isMember(hid) && householdKind(kind)
           && oldOwner() != 'MISSING' && newOwner() == oldOwner() && householdOwnerOk(hid, oldOwner())
           && (stampedUpdate() || (householdDayKind(kind) && stampedNew()))
-          && smallDoc() && (colourOwn(kind, id) || colourOnly()) && householdMay(hid, householdShareKey(kind, id)) && householdPaidOk(hid, kind);
+          && smallDoc() && (colourOwn(kind, id) || colourOnly()) && (householdMay(hid, householdShareKey(kind, id)) || assigneeUpdate(hid, kind)) && householdPaidOk(hid, kind);
         allow delete: if isMember(hid) && householdKind(kind)
           && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner()) && colourOwn(kind, id) && householdMay(hid, householdShareKey(kind, id));
       }

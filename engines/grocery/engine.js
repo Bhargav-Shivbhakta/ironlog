@@ -56,7 +56,7 @@ export function createGrocery({ store, bus, today, now = Date.now, rand = Math.r
     const s = await E.settings(), products = await E.products(), lines = E.weekPlan(w, s, products);
     const ops = [{ op: 'create', kind: 'shopWeeks', id: String(w), data: { week: w, completed: false } }, ...lines.map(({ id, ...d }, i) => ({ op: 'create', kind: 'shopLines', id, data: { ...d, ord: i } }))];
     // view only (the household's list is not mine to change): the week is shown as it would be made, and whoever may change it makes it
-    let stored = !o.preview && !(store.householdWritable && !store.householdWritable('shopWeeks', String(w)));
+    let stored = !o.preview && store.householdWritable?.('shopWeeks', String(w)) !== false;
     if (stored) try { await store.batch(ops); } catch (e) { if (e.code !== 'permission-denied') throw e; stored = false; }
     return { header: { id: String(w), week: w, completed: false }, lines: lines, stored };
   };
@@ -77,7 +77,7 @@ export function createGrocery({ store, bus, today, now = Date.now, rand = Math.r
   // ---- the pantry (one record per product) ----
   // A stock change: the increment and its move record go in together. delta is clamped so stock never goes below zero.
   E.move = async ({ productId, delta, reason = 'manual', sourceKind = 'manual', sourceId = null, t = null }) => {
-    if (store.householdWritable && !store.householdWritable('pantry', productId)) return null;      // view only: my own meal does not move the household's stock
+    if (store.householdWritable?.('pantry', productId) === false) return null;      // view only: my own meal does not move the household's stock
     const own = !t; t = t || journal.tx('stock'); const p = await E.product(productId), cur = await store.get({ kind: 'pantry', id: productId }), inv = cur && !cur.deleted ? strip(cur) : null;
     const d = round(P.clampMove(inv, delta), 3); if (!d) return null;
     const sid = sourceId || 'm' + now().toString(36) + Math.floor(rand() * 1e5).toString(36);
