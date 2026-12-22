@@ -1,0 +1,11 @@
+request: bs-rulescheck-mxylwgy9 by builder
+FAIL 117s #1 node tools/check/rules-check.js
+    FAIL  P-9   Personal data scan: 53 findings, 201 allowlisted warnings (49 files/kinds), in 2755 files
+    FAIL  R-1   sw.js precache list has no missing files: 85 entries, 8 missing
+    FAIL  A-2   Line cap (existing a2-line-cap): 68 of 2152 files over 400 lines (96293 lines in them) [baseline 21, WORSE]
+    FAIL  C-1   Duplicate helpers (existing c1-duplicates): 2185 function names defined in 2+ files outside core/ (315 look like shared helpers) [baseline 502, WORSE]
+    FAIL  U-2   Design tokens (existing u2-tokens): 7597 hand-written values in 140 files (hex 4343, rgb/hsl 654, px font sizes 2600) [baseline 6670, WORSE]
+    FAIL  D-2   Firestore access outside data/ (existing d2-firestore): 745 Firestore path calls in 29 files outside data/ [baseline 721, WORSE]
+    FAIL  K-5   Unsafe patterns (existing k5-unsafe): 299 flagged (eval/new Function 0, unescaped HTML writes 299); 1078 innerHTML-style writes in all [baseline 273, WORSE]
+    FAIL  K-6   Outside scripts pinned (existing k6-pinned): 5 of 13 outside URLs have problems; 50 of 139 pages have no content security policy [baseline 28, WORSE]
+    FAIL  Q-1   Unit tests (core, data, engines, features): 1899 of 1900 tests pass, 1 fail, in 300 files (94s)
