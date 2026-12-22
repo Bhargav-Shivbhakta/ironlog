@@ -1,0 +1,118 @@
+$ bash tools/perf/zz-r9.sh
+=== with-preload
+diet phone cold ready 1.05 warm 0.22
+todo phone cold ready 1.05 warm 0.22
+schedule phone cold ready 1.05 warm 0.22
+grocery phone cold ready 1.05 warm 0.22
+diet laptop cold ready 1.05 warm 0.22
+todo laptop cold ready 1.05 warm 0.22
+schedule laptop cold ready 1.04 warm 0.22
+grocery laptop cold ready 1.05 warm 0.21
+Measuring dist, ?seed=0.
+Net fast4g (9 Mbps, 150 ms RTT), CPU 4x, median of 5. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| diet | 508 | 209 | 66 | 1.05 | 0.22 | 0.53 | - | - | 1.12 | 0 / 0 | 0 / 0 | 0 | 1 | BYTES |
+| todo | 493 | 203 | 62 | 1.05 | 0.22 | 0.34 | 1.42 | 202 | 1.11 | 0 / 0 | 0 / 0 | 0 | 1 | BYTES |
+| schedule | 492 | 202 | 63 | 1.05 | 0.22 | 0.36 | - | - | 1.12 | 0 / 0 | 0 / 0 | 0 | 1 | BYTES |
+| grocery | 492 | 202 | 63 | 1.05 | 0.22 | 0.35 | - | - | 1.11 | 0 / 0 | 0 / 0 | 0 | 1 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| diet | 508 | 209 | 67 | 1.05 | 0.22 | - | - | - | 1.15 | 1 / 56 | 1 / 61 | 0 | 1 | BYTES LONGTASK |
+| todo | 494 | 203 | 63 | 1.05 | 0.22 | 0.36 | 1.43 | 202 | 1.14 | 1 / 55 | 1 / 59 | 0 | 1 | BYTES LONGTASK |
+| schedule | 492 | 202 | 64 | 1.04 | 0.22 | 0.38 | - | - | 1.13 | 1 / 55 | 1 / 57 | 0 | 1 | BYTES LONGTASK |
+| grocery | 493 | 203 | 64 | 1.05 | 0.21 | 0.36 | - | - | 1.14 | 1 / 57 | 1 / 56 | 0 | 1 | BYTES LONGTASK |
+=== without-preload
+diet phone cold ready 1.00 warm 0.23
+todo phone cold ready 0.99 warm 0.22
+schedule phone cold ready 0.99 warm 0.22
+grocery phone cold ready 0.99 warm 0.22
+diet laptop cold ready 0.99 warm 0.22
+todo laptop cold ready 1.00 warm 0.22
+schedule laptop cold ready 1.00 warm 0.22
+grocery laptop cold ready 0.98 warm 0.20
+Measuring dist, ?seed=0.
+Net fast4g (9 Mbps, 150 ms RTT), CPU 4x, median of 5. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| diet | 508 | 209 | 66 | 1.00 | 0.23 | 0.55 | - | - | 1.06 | 0 / 0 | 0 / 0 | 0 | 1 | BYTES |
+| todo | 493 | 203 | 62 | 0.99 | 0.22 | 0.37 | 1.37 | 202 | 1.05 | 0 / 0 | 0 / 0 | 0 | 1 | BYTES |
+| schedule | 492 | 202 | 63 | 0.99 | 0.22 | 0.36 | - | - | 1.05 | 0 / 0 | 0 / 0 | 0 | 1 | BYTES |
+| grocery | 492 | 202 | 63 | 0.99 | 0.22 | 0.36 | - | - | 1.06 | 0 / 0 | 0 / 0 | 0 | 1 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| diet | 508 | 209 | 67 | 0.99 | 0.22 | - | - | - | 1.08 | 1 / 55 | 1 / 58 | 0 | 1 | BYTES LONGTASK |
+| todo | 493 | 203 | 63 | 1.00 | 0.22 | 0.40 | 1.38 | 202 | 1.09 | 1 / 58 | 1 / 59 | 0 | 1 | BYTES LONGTASK |
+| schedule | 503 | 207 | 65 | 1.00 | 0.22 | 0.41 | - | - | 1.09 | 1 / 57 | 1 / 62 | 0 | 1 | BYTES LONGTASK |
+| grocery | 493 | 203 | 64 | 0.98 | 0.20 | 0.36 | - | - | 1.05 | 0 / 0 | 1 / 53 | 0 | 1 | BYTES |
+=== with-preload-again
+diet phone cold ready 1.05 warm 0.21
+todo phone cold ready 1.06 warm 0.23
+schedule phone cold ready 1.05 warm 0.23
+grocery phone cold ready 1.05 warm 0.22
+diet laptop cold ready 1.04 warm 0.20
+todo laptop cold ready 1.05 warm 0.20
+schedule laptop cold ready 1.04 warm 0.21
+grocery laptop cold ready 1.05 warm 0.20
+Measuring dist, ?seed=0.
+Net fast4g (9 Mbps, 150 ms RTT), CPU 4x, median of 5. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| diet | 508 | 209 | 66 | 1.05 | 0.21 | 0.50 | - | - | 1.11 | 0 / 0 | 0 / 0 | 0 | 1 | BYTES |
+| todo | 493 | 203 | 62 | 1.06 | 0.23 | 0.36 | 1.44 | 202 | 1.12 | 0 / 0 | 0 / 0 | 0 | 1 | BYTES |
+| schedule | 492 | 202 | 63 | 1.05 | 0.23 | 0.38 | - | - | 1.12 | 0 / 0 | 0 / 0 | 0 | 1 | BYTES |
+| grocery | 492 | 202 | 63 | 1.05 | 0.22 | 0.36 | - | - | 1.11 | 0 / 0 | 0 / 0 | 0 | 1 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| diet | 508 | 209 | 67 | 1.04 | 0.20 | - | - | - | 1.13 | 1 / 53 | 1 / 54 | 0 | 1 | BYTES LONGTASK |
+| todo | 494 | 203 | 63 | 1.05 | 0.20 | 0.34 | 1.43 | 202 | 1.13 | 1 / 53 | 1 / 55 | 0 | 1 | BYTES LONGTASK |
+| schedule | 503 | 207 | 65 | 1.04 | 0.21 | 0.38 | - | - | 1.13 | 1 / 54 | 1 / 55 | 0 | 1 | BYTES LONGTASK |
+| grocery | 493 | 203 | 64 | 1.05 | 0.20 | 0.35 | - | - | 1.13 | 1 / 52 | 1 / 55 | 0 | 1 | BYTES LONGTASK |
+=== build tests
+not ok 2 - tools/release/build.test.js
+# pass 30
+# fail 1
+=== journeys
+PASS  J1  workout logged: Training saves, Diet offers training-day protein, accepting raises it, calories stay (losing)  (accept via engine)
+PASS  J2  meal plan: Grocery gets the items minus the pantry, Budget shows the planned cost  (plan+accept via engine)
+PASS  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (link via engine)
+PASS  J4  allergen in a pantry item: the Diet plan swaps the recipe  (tag via engine)
+PASS  J5  shopping trip: Finish trip in Grocery closes the To-Do trip task and asks to log the spend  (asked)
+PASS  J6  pantry runs low: Grocery lists it and To-Do gets a Restock task
+PASS  J7  bill due: a Pay task appears in To-Do (Upcoming); ticking it asks, then Budget marks it paid; Undo reverses  (tick+accept via engine)
+PASS  J8  workout done: the Gym block in Schedule is ticked automatically, in one chain with an Undo
+PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+PASS  J10  apps closed: rules run with the Today page only; master off stops them; one Undo per chain
+all journeys passed
+=== doors-open
+PASS  pledge (pledge, phone)
+PASS  pledge (pledge, laptop)
+PASS  calendar (today, phone)
+PASS  calendar (today, laptop)
+PASS  clock (today, phone)
+PASS  clock (today, laptop)
+=== kit
+  PASS every icon points at a symbol in the sprite
+  PASS navigation takes the open app's colour
+  PASS no uncaught JS errors
+RESULT: PASS
+
+
