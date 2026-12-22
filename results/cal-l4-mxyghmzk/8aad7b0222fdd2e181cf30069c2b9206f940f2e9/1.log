@@ -1,0 +1,6 @@
+$ node tools/test/training-taps.js tools/test/tmp-cal-l4.json --page 'features/calendar/dev.html?widgets=calendar:L' --widths 390,1440
+FAIL precision 390 | weekly 3 taps | L: make a private subscribe link (More, Share, Make a link) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | weekly 3 taps | L: make a private subscribe link (More, Share, Make a link) | locator.waitFor: Timeout 2500ms exceeded.
+tmp-cal-l4.json: 18 job runs, 16 passed, 2 failed; 9 jobs (4 daily, max 2 taps; 5 weekly, max 3 taps)
+
+
