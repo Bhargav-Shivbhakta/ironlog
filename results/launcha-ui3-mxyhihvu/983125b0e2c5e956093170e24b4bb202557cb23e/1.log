@@ -1,0 +1,50 @@
+$ node tools/test/launch-platform.js
+PASS sign-in mode hides the date of birth and the boxes @390
+PASS reset mode really hides the password row @390
+PASS create mode shows the date of birth and the boxes @390
+PASS three separate boxes, none ticked @390
+PASS date of birth and every box needed @390
+PASS under 18: no account, and this tab does not offer it again @390
+PASS an adult with every box signs up ([["2011-01-01",{"terms":true,"privacy":true,"notMedical":true,"healthData":true}],["1990-01-01",{"terms":true,"privacy":true,"notMedical":true,"healthData":true}]]) @390
+PASS legal links resolve (200,200,200,200,200) @390
+PASS banner inside the screen, readable, 44 px targets {"inside":true,"title":"Check your inbox to finish setting up","size":17,"buttons":[["I've confirmed",44],["Send again",44],["Hide for now",44]]} @390
+PASS no page errors  @390
+PASS terms: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Terms of service"} @390
+PASS privacy: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Privacy policy"} @390
+PASS health-disclaimer: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Health and nutrition disclaimer"} @390
+PASS refunds: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Refunds, cancelling and auto-renewal"} @390
+PASS cookies: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Cookies and device storage"} @390
+PASS accessibility: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Accessibility statement"} @390
+PASS terms (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Terms of service"} @390
+PASS privacy (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Privacy policy"} @390
+PASS health-disclaimer (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Health and nutrition disclaimer"} @390
+PASS refunds (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Refunds, cancelling and auto-renewal"} @390
+PASS cookies (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Cookies and device storage"} @390
+PASS accessibility (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Accessibility statement"} @390
+PASS legal pages: no page errors @390
+PASS sign-in mode hides the date of birth and the boxes @1440
+PASS reset mode really hides the password row @1440
+PASS create mode shows the date of birth and the boxes @1440
+PASS three separate boxes, none ticked @1440
+PASS date of birth and every box needed @1440
+PASS under 18: no account, and this tab does not offer it again @1440
+PASS an adult with every box signs up ([["2011-01-01",{"terms":true,"privacy":true,"notMedical":true,"healthData":true}],["1990-01-01",{"terms":true,"privacy":true,"notMedical":true,"healthData":true}]]) @1440
+PASS legal links resolve (200,200,200,200,200) @1440
+PASS banner inside the screen, readable, 44 px targets {"inside":true,"title":"Check your inbox to finish setting up","size":17,"buttons":[["I've confirmed",44],["Send again",44],["Hide for now",44]]} @1440
+PASS no page errors  @1440
+PASS terms: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Terms of service"} @1440
+PASS privacy: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Privacy policy"} @1440
+PASS health-disclaimer: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Health and nutrition disclaimer"} @1440
+PASS refunds: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Refunds, cancelling and auto-renewal"} @1440
+PASS cookies: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Cookies and device storage"} @1440
+PASS accessibility: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Accessibility statement"} @1440
+PASS terms (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Terms of service"} @1440
+PASS privacy (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Privacy policy"} @1440
+PASS health-disclaimer (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Health and nutrition disclaimer"} @1440
+PASS refunds (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Refunds, cancelling and auto-renewal"} @1440
+PASS cookies (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Cookies and device storage"} @1440
+PASS accessibility (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Accessibility statement"} @1440
+PASS legal pages: no page errors @1440
+PASS all
+
+
