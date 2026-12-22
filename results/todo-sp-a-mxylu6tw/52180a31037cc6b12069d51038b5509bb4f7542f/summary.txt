@@ -1,0 +1,13 @@
+request: todo-sp-a-mxylu6tw by builder
+FAIL 125s #1 node features/todo/door-check.js
+    FAIL app/index.html?widgets=todo:L 1440: locator.click: Timeout 4000ms exceeded.
+PASS 66s #2 node features/todo/lap-check.js
+PASS 25s #3 node features/todo/new-check.js
+PASS 77s #4 node tools/test/view-only.js todo
+PASS 4s #5 node --test engines/todo/test/*.test.js features/todo/*.test.js features/integration/*.test.js core/structure.test.js data/store/indexes.test.js tools/release/migrate-admin.test.js; node functions/scripts/make-indexes.js --check
+PASS 5s #6 node tools/release/build.js
+PASS 64s #7 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page app/todo/index.html --widths 390,1440
+FAIL 95s #8 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page 'app/index.html?widgets=todo:L' --widths 390,1440
+    FAIL precision 1440 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: give a task to the partner | locator.click: Timeout 3000ms exceeded.
