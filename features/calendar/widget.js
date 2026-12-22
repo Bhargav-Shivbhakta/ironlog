@@ -28,7 +28,7 @@ export function installCalendar(deps) {
   const soon = () => { clearTimeout(later); later = setTimeout(outside, 5000); };
   // sheets, menu, actions, keys and dragging come in one go after the first draw, or on the first tap if that is sooner
   let ui = null, loading = null;
-  const ensureUI = () => loading || (loading = (async () => { await ensure(); if (engine.ready) await engine.ready(); const m = await import('./ui.js'); m.install(ctx); ui = m; return m; })().catch((e) => { loading = null; throw e; }));
+  const ensureUI = () => loading || (loading = (async () => { await ensure(); if (engine.ready) await engine.ready(); const m = await import('./ui.js'); m.install(ctx); ui = m; if (!V) await build(); return m;   /* a tap on the first-paint copy (peek) can come before the widget's first draw (offline): the actions need the built view */ })().catch((e) => { loading = null; throw e; }));
   // A tap that only moves around (day, week, month, view) redraws from the days already gathered; anything that may have changed data gathers them again.
   let had = null;   // {all, from, to, day, at}
   const within = (k) => had && had.day === k.today && Date.now() - had.at < 60000;
@@ -49,7 +49,7 @@ export function installCalendar(deps) {
   const frame = () => new Promise((res) => { if (typeof requestAnimationFrame !== 'function' || document.hidden) return setTimeout(res, 0); requestAnimationFrame(() => res()); });
   const painted = () => frame().then(() => new Promise((res) => setTimeout(res, 0)));
   async function refresh(o = {}) {
-    const my = ++seq; await ensure(); if (o.nav) await painted(); const v = await build({ reuse: o.nav }); if (my !== seq) return; if (o.nav) { await painted(); if (my !== seq) return; }
+    const my = ++seq, fa = document.activeElement, fw = fa && fa.closest && fa.closest('.widget[data-type="calendar"]'), fact = fw && fa.dataset && fa.dataset.act; await ensure(); if (o.nav) await painted(); const v = await build({ reuse: o.nav }); if (my !== seq) return; if (o.nav) { await painted(); if (my !== seq) return; }
     const after = [], held = [];      // held: the hour grid goes in one frame after the rest (two small layouts, not one long one). after: what reads the layout waits until the new screen has been painted once
     for (const el of document.querySelectorAll('.widget[data-type="calendar"]')) {
       if (el.dataset.state === 'loading') continue; const body = el.querySelector('.widget-body'), size = el.dataset.size;
@@ -57,6 +57,10 @@ export function installCalendar(deps) {
       const c = el.querySelector('.widget-head .cnt'); if (c) c.textContent = meta(v, size); const tl = el.querySelector('.wtools'); if (tl) tl.innerHTML = toolsFor(v, size);
     }
     await painted(); if (my !== seq) return; if (held.length) { for (const f of held) f(); await painted(); if (my !== seq) return; } for (const f of after) f(); if (app && app.live()) await app.draw(v); if (my !== seq) return; fit(); if (o.sheet !== false) redrawSheet(v);
+    // the first-paint copy follows changes made after the first draw (an event added today), so a later offline start shows them
+    if (!v.offline && v.sel === v.today && addDays(v.wk, 0) <= v.today && v.today <= addDays(v.wk, 6)) for (const el of document.querySelectorAll('.widget[data-type="calendar"]')) { const sz = el.dataset.size; if (sz && CAL[sz]) remember(sz, { body: CAL[sz](v), tools: toolsFor(v, sz), meta: meta(v, sz) }, v.today); }
+    // A6: a redraw replaces the tapped control (week and month arrows, tabs): give focus back to its new copy so the keyboard keeps its place
+    if (fact && fw.isConnected && (!fa.isConnected || document.activeElement === document.body)) { const n = [...fw.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fact); if (n) try { n.focus({ preventScroll: true }); } catch { /* gone */ } }
   }
   ctx.refresh = refresh; ctx.painted = painted; ctx.page = () => (app && app.live() ? app : null);
   // the laptop page (laptop.js, fetched when first opened); the phone keeps the widget
