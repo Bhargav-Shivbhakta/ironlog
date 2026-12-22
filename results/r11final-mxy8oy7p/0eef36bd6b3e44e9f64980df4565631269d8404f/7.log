@@ -1,0 +1,272 @@
+$ node --test tools/release/build.test.js data/store/indexes.test.js; node tools/release/build.js | tail -25
+TAP version 13
+# Subtest: every range filter and orderBy in the source is declared, and its index exists
+not ok 1 - every range filter and orderBy in the source is declared, and its index exists
+  ---
+  duration_ms: 37.549395
+  type: 'test'
+  location: '/home/runner/work/ironlog/ironlog/data/store/indexes.test.js:84:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    a query changed: declare it in DECLARED and add its index in functions/scripts/make-indexes.js
+    + actual - expected
+    ... Skipped lines
+    
+      {
+        'data/sync/sync.js': [
+          'updatedAt'
+        ],
+        'engines/budget/cache.js': [
+    ...
+        ],
+    +   'features/today/day-cards.js': [
+    +     'start'
+    +   ],
+        'features/training/health.js': [
+          'start'
+        ],
+        'features/training/model-day.js': [
+          'orderBy',
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    data/sync/sync.js:
+      0: 'updatedAt'
+    engines/budget/cache.js:
+      0: 'date'
+    engines/calendar/engine-more.js:
+      0: 'start.date'
+    engines/calendar/engine.js:
+      0: 'repeat.freq'
+      1: 'start.date'
+    engines/chores/engine-more.js:
+      0: 'date'
+    engines/chores/engine.js:
+      0: 'date'
+    engines/diet/engine-energy.js:
+      0: 'date'
+    engines/diet/engine-library.js:
+      0: 'date'
+    engines/diet/engine-setup.js:
+      0: 'date'
+    engines/diet/engine.js:
+      0: 'date'
+    engines/diet/read.js:
+      0: 'date'
+    engines/grocery/engine.js:
+      0: 'boughtAt'
+      1: 'week'
+    engines/insights/adapters/index.js:
+      0: 'boughtAt'
+      1: 'date'
+      2: 'doneAt'
+      3: 'start.date'
+      4: 'startedAt'
+    engines/pledge/readers.js:
+      0: 'date'
+    engines/schedule/engine.js:
+      0: 'date'
+      1: 'moveTo'
+    engines/skin/engine-more.js:
+      0: 'date'
+    engines/skin/engine.js:
+      0: 'date'
+    engines/skin/read.js:
+      0: 'date'
+    engines/todo/engine-auto.js:
+      0: 'date'
+    engines/todo/engine.js:
+      0: 'completedOn'
+    engines/training/engine-tools.js:
+      0: 'date'
+      1: 'orderBy'
+      2: 'weight'
+    engines/training/engine.js:
+      0: 'date'
+      1: 'orderBy'
+      2: 'weight'
+    engines/training/read-goals.js:
+      0: 'date'
+    engines/training/read-more.js:
+      0: 'date'
+    engines/training/read.js:
+      0: 'date'
+    engines/water/engine.js:
+      0: 'date'
+    engines/water/older.js:
+      0: 'date'
+    features/chores/peek.js:
+      0: 'date'
+    features/training/health.js:
+      0: 'start'
+    features/training/model-day.js:
+      0: 'orderBy'
+      1: 'weight'
+    features/water/peek.js:
+      0: 'date'
+  actual:
+    data/sync/sync.js:
+      0: 'updatedAt'
+    engines/budget/cache.js:
+      0: 'date'
+    engines/calendar/engine-more.js:
+      0: 'start.date'
+    engines/calendar/engine.js:
+      0: 'repeat.freq'
+      1: 'start.date'
+    engines/chores/engine-more.js:
+      0: 'date'
+    engines/chores/engine.js:
+      0: 'date'
+    engines/diet/engine-energy.js:
+      0: 'date'
+    engines/diet/engine-library.js:
+      0: 'date'
+    engines/diet/engine-setup.js:
+      0: 'date'
+    engines/diet/engine.js:
+      0: 'date'
+    engines/diet/read.js:
+      0: 'date'
+    engines/grocery/engine.js:
+      0: 'boughtAt'
+      1: 'week'
+    engines/insights/adapters/index.js:
+      0: 'boughtAt'
+      1: 'date'
+      2: 'doneAt'
+      3: 'start.date'
+      4: 'startedAt'
+    engines/pledge/readers.js:
+      0: 'date'
+    engines/schedule/engine.js:
+      0: 'date'
+      1: 'moveTo'
+    engines/skin/engine-more.js:
+      0: 'date'
+    engines/skin/engine.js:
+      0: 'date'
+    engines/skin/read.js:
+      0: 'date'
+    engines/todo/engine-auto.js:
+      0: 'date'
+    engines/todo/engine.js:
+      0: 'completedOn'
+    engines/training/engine-tools.js:
+      0: 'date'
+      1: 'orderBy'
+      2: 'weight'
+    engines/training/engine.js:
+      0: 'date'
+      1: 'orderBy'
+      2: 'weight'
+    engines/training/read-goals.js:
+      0: 'date'
+    engines/training/read-more.js:
+      0: 'date'
+    engines/training/read.js:
+      0: 'date'
+    engines/water/engine.js:
+      0: 'date'
+    engines/water/older.js:
+      0: 'date'
+    features/chores/peek.js:
+      0: 'date'
+    features/today/day-cards.js:
+      0: 'start'
+    features/training/health.js:
+      0: 'start'
+    features/training/model-day.js:
+      0: 'orderBy'
+      1: 'weight'
+    features/water/peek.js:
+      0: 'date'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/runner/work/ironlog/ironlog/data/store/indexes.test.js:86:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: the checker notices a missing index
+ok 2 - the checker notices a missing index
+  ---
+  duration_ms: 0.486358
+  type: 'test'
+  ...
+# (node:12081) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/tools/release/build.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/tools/release/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every door page points at hashed files that exist, with one module entry
+ok 3 - every door page points at hashed files that exist, with one module entry
+  ---
+  duration_ms: 5.97078
+  type: 'test'
+  ...
+# Subtest: the shell carries no app engine: an app opens only when its widget is drawn
+ok 4 - the shell carries no app engine: an app opens only when its widget is drawn
+  ---
+  duration_ms: 1.589435
+  type: 'test'
+  ...
+# Subtest: the shell stays inside the door budget: eager JS + kit CSS + Today CSS <= 80 KB gzip; with the hub, the precision look and the icon sprite <= 86.5 KB (was 85: the boot is split in three scripts so none runs over 50 ms on a phone, which costs about 1 KB of compression) (a guard: the budget of 80 KB including a door and its first widget is not met yet)
+ok 5 - the shell stays inside the door budget: eager JS + kit CSS + Today CSS <= 80 KB gzip; with the hub, the precision look and the icon sprite <= 86.5 KB (was 85: the boot is split in three scripts so none runs over 50 ms on a phone, which costs about 1 KB of compression) (a guard: the budget of 80 KB including a door and its first widget is not met yet)
+  ---
+  duration_ms: 1.742502
+  type: 'test'
+  ...
+# Subtest: the map written into each page names every feature stylesheet by its hashed file; the flat copies for new URL(import.meta.url) exist
+ok 6 - the map written into each page names every feature stylesheet by its hashed file; the flat copies for new URL(import.meta.url) exist
+  ---
+  duration_ms: 0.491989
+  type: 'test'
+  ...
+# Subtest: the service worker lists the shell exactly and its version follows the files
+ok 7 - the service worker lists the shell exactly and its version follows the files
+  ---
+  duration_ms: 1.791092
+  type: 'test'
+  ...
+# Subtest: names carry a content hash and the bundle is minified (gzip of the entry under 50 KB)
+ok 8 - names carry a content hash and the bundle is minified (gzip of the entry under 50 KB)
+  ---
+  duration_ms: 1.369535
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 7
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4158.428109
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| App | Widgets | View KB | Engine KB | CSS KB | Total KB | Over by |
+|---|---|--:|--:|--:|--:|--:|
+| training (peek) | training | 9.7 | 0.0 | 1.7 | 11.5 | 3.5 |
+| diet (peek) | diet | 7.5 | 0.0 | 1.1 | 8.6 | 0.6 |
+| skin (peek) | skin | 7.4 | 0.0 | 1.2 | 8.6 | 0.6 |
+| water (peek) | water | 7.0 | 0.0 | 1.5 | 8.5 | 0.5 |
+| chores (peek) | chores | 6.3 | 0.0 | 1.3 | 7.6 | - |
+| grocery (peek) | grocery, cook | 0.7 | 0.0 | 4.8 | 5.5 | - |
+| todo (peek) | todo, upnext | 1.2 | 0.0 | 3.8 | 4.9 | - |
+| schedule (peek) | schedule | 0.4 | 0.0 | 4.4 | 4.8 | - |
+| calendar (peek) | calendar | 0.4 | 0.0 | 4.3 | 4.8 | - |
+| pledge (peek) | pledge | 0.4 | 0.0 | 3.8 | 4.2 | - |
+| notes (peek) | notes | 0.8 | 0.0 | 3.4 | 4.1 | - |
+| clock (peek) | clock | 1.0 | 0.0 | 3.0 | 4.0 | - |
+| budget (peek) | budget | 0.5 | 0.0 | 2.8 | 3.2 | - |
+4 of 13 apps are over the budget; 0 are over their recorded debt (the build fails for those).
+dist: 620 files, 6281 KB raw / 2339 KB gzip; version rd228869e
+shell (a door's JS 30 files + kit CSS + Today CSS + icons; Today's code, 14 files, loads on the Today door): 313 KB raw / 86 KB gzip, 34 files + the page
+(node:12117) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+

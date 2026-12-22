@@ -1,0 +1,10 @@
+request: r11final-mxy8oy7p by builder
+PASS 82s #1 firestore + storage rules (emulator)
+PASS 4s #2 release build + budget
+PASS 53s #3 journeys
+PASS 194s #4 node tools/test/view-only.js
+PASS 784s #5 for f in today-shell today-pages today-taps today-settings today-new-pages today-new-persist today-new-toast; do echo == $f; node tools/test/$f.js || echo FAILED $f; done
+PASS 303s #6 node tools/test/kit.js; node tools/test/doors-open.js
+PASS 9s #7 node --test tools/release/build.test.js data/store/indexes.test.js; node tools/release/build.js | tail -25
+    not ok 1 - every range filter and orderBy in the source is declared, and its index exists
+    error: |-
