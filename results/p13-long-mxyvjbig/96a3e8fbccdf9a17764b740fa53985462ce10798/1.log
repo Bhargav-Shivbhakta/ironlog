@@ -1,0 +1,79 @@
+$ node tools/release/build.js --no-budget --no-minify >/dev/null; node tools/perf/longtasks.js --root dist --doors today --vp phone,laptop --runs 3 --min 50
+## today phone: 1 task(s) over 50 ms
+  63 ms at 398 ms
+    steps: layout 55 | style 4
+    self: (program) 63 | (idle) 2\n    layouts: 55 ms, 5/6 boxes
+## today phone: 0 task(s) over 50 ms
+## today phone: 0 task(s) over 50 ms
+## today laptop: 5 task(s) over 50 ms
+  59 ms at 320 ms
+    steps: layout 52
+    self: (program) 58\n    layouts: 52 ms, 5/6 boxes
+  55 ms at 489 ms
+    steps: layout 33 | layerize 8 | prepaint 3 | paint 3
+    self: (program) 55\n    layouts: 20 ms, 18/302 boxes; 12 ms, 20/483 boxes
+  57 ms at 798 ms
+    steps: layout 34 | layerize 7 | paint 3 | prepaint 3 | style 2
+    self: (program) 58\n    layouts: 22 ms, 18/302 boxes; 12 ms, 20/479 boxes
+  60 ms at 2733 ms
+    steps: style 48 | layout 3 | paint 3 | prepaint 3
+    self: (program) 60
+  80 ms at 3259 ms
+    steps: 
+    self: (program) 5 | currencyInfo chunk-MYGTIJYO.js:62 3 | derived chunk-FR4EAB57.js:486 3 | m.load chunk-2WLK3CSI.js:51 3 | ready chunk-4OGAHPAS.js:895 3 | parseKey chunk-BF5IWA6Y.js:1396 3 | wL chunk-TJWV44PD.js:192 2 | E.ensureWeek chunk-3RCRUDVS.js:1141 2
+## today laptop: 7 task(s) over 50 ms
+  57 ms at 333 ms
+    steps: layout 44 | style 4 | paint 4
+    self: (program) 56\n    layouts: 44 ms, 5/6 boxes
+  62 ms at 448 ms
+    steps: layout 40 | layerize 8 | paint 3 | prepaint 2
+    self: (program) 62\n    layouts: 27 ms, 10/302 boxes; 13 ms, 20/483 boxes
+  58 ms at 769 ms
+    steps: layout 37 | layerize 7 | prepaint 4 | paint 3
+    self: (program) 58\n    layouts: 25 ms, 18/302 boxes; 13 ms, 20/479 boxes
+  52 ms at 1440 ms
+    steps: layout 29 | layerize 8 | prepaint 4 | paint 3
+    self: (program) 52\n    layouts: 15 ms, 18/328 boxes; 14 ms, 20/505 boxes
+  65 ms at 2679 ms
+    steps: 
+    self: (program) 65
+  66 ms at 2765 ms
+    steps: style 51 | layout 4 | layerize 3 | paint 3 | prepaint 3
+    self: (program) 67
+  93 ms at 3245 ms
+    steps: 
+    self: (program) 4 | m.load chunk-2WLK3CSI.js:51 4 | redrawUpgraded chunk-BF5IWA6Y.js:2747 3 | currencyInfo chunk-MYGTIJYO.js:62 3 | build chunk-KWXEB2EX.js:88 3 | load chunk-BF5IWA6Y.js:3984 2 | (anon) chunk-FR4EAB57.js:124 2 | build chunk-RTDMBVON.js:284 2 | wL chunk-TJWV44PD.js:192 2
+## today laptop: 9 task(s) over 50 ms
+  53 ms at 331 ms
+    steps: layout 42 | paint 4 | style 4
+    self: (program) 51\n    layouts: 42 ms, 5/6 boxes
+  55 ms at 457 ms
+    steps: layout 33 | layerize 8 | prepaint 4 | paint 3
+    self: (program) 55\n    layouts: 21 ms, 10/302 boxes; 12 ms, 20/483 boxes
+  65 ms at 768 ms
+    steps: layout 40 | layerize 7 | prepaint 4 | paint 3 | style 3
+    self: (program) 65\n    layouts: 23 ms, 18/302 boxes; 17 ms, 20/479 boxes
+  79 ms at 2321 ms
+    steps: 
+    self: (program) 79
+  59 ms at 2752 ms
+    steps: style 48 | layout 3 | layerize 2 | paint 2
+    self: (program) 58
+  68 ms at 3216 ms
+    steps: 
+    self: (program) 4 | currencyInfo chunk-MYGTIJYO.js:62 3
+  53 ms at 3383 ms
+    steps: gc 12
+    self: (garbage collector) 12 | query chunk-BF5IWA6Y.js:581 8 | (program) 5 | roomHealthData chunk-NFAQVYPU.js:67 4 | bothEvents chunk-AIBBOCGA.js:1569 2
+  76 ms at 3471 ms
+    steps: 
+    self: (program) 76
+  60 ms at 3601 ms
+    steps: 
+    self: (program) 59
+(node:3093) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
