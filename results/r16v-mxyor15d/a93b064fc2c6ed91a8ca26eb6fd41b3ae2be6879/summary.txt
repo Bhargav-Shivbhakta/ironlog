@@ -1,0 +1,28 @@
+request: r16v-mxyor15d by builder
+PASS 51s #1 journeys
+FAIL 409s #2 node tools/test/view-only.js > view-only.log 2>&1; a=$?; grep -E '^FAIL|ALL PASS|FAILED' view-only.log; [ $a = 0 ] || tail -25 view-only.log | sed 's/^/error: /'; exit $a
+    error:     ^
+    error:
+    error: locator.click: Timeout 30000ms exceeded.
+    error: Call log:
+    error:   - waiting for locator('[data-act="td.tick|dev-hh-mine"]').first()
+    error:     - locator resolved to <button class="tick" type="button" aria-pressed="false" data-act="td.tick|dev-hh-mine" aria-label="Done: Water the plants">…</button>
+    error:   - attempting click action
+    error:     2 × waiting for element to be visible, enabled and stable
+    error:       - element is not visible
+    error:     - retrying click action
+    error:     - waiting 20ms
+    error:     2 × waiting for element to be visible, enabled and stable
+    error:       - element is not visible
+    error:     - retrying click action
+    error:       - waiting 100ms
+    error:     58 × waiting for element to be visible, enabled and stable
+    error:        - element is not visible
+    error:      - retrying click action
+    error:        - waiting 500ms
+    error:
+    error:     at /home/runner/work/ironlog/ironlog/tools/test/view-only.js:71:120 {
+    error:   name: 'TimeoutError'
+    error: }
+    error:
+    error: Node.js v22.24.0
