@@ -17,8 +17,9 @@ export function shimsFor(h) {
     }),
     // Schedule: the apps whose items sit under a block, and the training pattern
     schedule: () => ({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone, calendar: () => h.engine('calendar'), ...(h.notify ? { notify: scheduleNotify(h) } : {}), apps: {
-      tasks: { forBlock: call('todo', 'forBlock'), tick: call('todo', 'tick'), timed: call('todo', 'timed'), unplaced: call('todo', 'unplaced'), get: call('todo', 'get'), edit: call('todo', 'edit'), remove: call('todo', 'remove') },
-      chores: { forBlock: call('chores', 'forBlock'), tick: call('chores', 'tick') },
+      tasks: { forBlock: call('todo', 'forBlock'), tick: call('todo', 'tick'), timed: call('todo', 'timed'), unplaced: call('todo', 'unplaced'), get: call('todo', 'get'), edit: call('todo', 'edit'), remove: call('todo', 'remove'),
+        add: async ({ title, date, blockId, minutes }) => { const b = blockId && (await (await A('schedule')).blocks(date)).find((x) => x.id === blockId); return (await (await A('todo')).add({ title, due: date, est: minutes || 0, blockRefs: blockId ? [{ label: b ? b.label : '', blockId }] : [] })).id; } },
+      chores: { forBlock: call('chores', 'forBlock'), tick: call('chores', 'tick'), add: async (v) => (await (await A('chores')).add(v)).id, remove: call('chores', 'remove') },
       diet: { forBlock: call('diet', 'forBlock'), tick: call('diet', 'tick') },
     }, sources: [{ id: 'chores', app: 'chores', label: 'Chores', items: call('chores', 'sourceItems') }] }),
     // To-Do's Up next: other apps' items and how to act on one

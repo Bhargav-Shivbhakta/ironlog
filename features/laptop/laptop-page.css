@@ -187,3 +187,12 @@ html[data-laptop-page] .lp section.sheet.lp-insp[data-app],.lp section.sheet.lp-
 @media (min-width:701px){html[data-laptop-page="clock"] .hn-clock{display:none}}
 /* Daylight paints a sky behind the header: the page takes its own surface so the title and tabs stay readable. */
 @media (min-width:701px){html[data-look="daylight"] .lp{background:var(--win);border-radius:var(--radius-lg);padding:16px 20px}}
+/* detail panels are grey cards, as drawn; controls inside them sit on the plain surface */
+html[data-laptop-page] .lp section.sheet.lp-insp[data-app],.lp .lp-card.lp-open,.lp .lp-two .lp-form{background:var(--fill)}
+.lp .lp-insp,.lp .lp-card.lp-open{--color-fill:var(--color-surface)}
+.lp-ico{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:var(--radius-xs);background:var(--color-button);color:var(--color-on-button)}
+.lp-ico[data-app=""]{background:var(--ink2);color:var(--win)}
+.lp .lp-fr>.lp-ico{flex:none;width:28px}
+.lp .lp-fr>.lp-av{flex:none;width:26px}
+.lp-ico+span{flex:1}
+.lp button.lp-chip[aria-pressed="true"]{background:var(--as)!important;color:var(--ai)!important;box-shadow:inset 0 0 0 var(--layout-hairline) var(--ai)}

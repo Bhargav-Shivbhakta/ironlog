@@ -36,7 +36,7 @@ export function createApp({ model: m, services = null, training = null, external
     pause: () => { const P = A.player; if (!P) return null; if (P.run) { P.left = left(); P.run = false; } else { P.end = m.now() + P.left * 1000; P.run = true; } return null; },
     stop: () => { A.player = null; return null; },
     // add a product
-    draft: () => { A.draft = emptyDraft(m.today()); A.clash = null; return null; },
+    draft: (key) => { A.draft = emptyDraft(m.today()); A.clash = null; const s = key && m.secs().find((x) => x.key === key); if (s) Object.assign(A.draft, { section: s.key, mySlot: s.slot }); return null; },
     async dset(f, v) { A.draft[f] = f === 'capacity' || f === 'pao' ? Math.max(1, +v || 1) : f === 'remind' ? v === '1' : v; if (f === 'name' || f === 'mySlot') await checkClash(); return null; },
     async dfreq() { const d = A.clash && A.clash.freeDay; A.draft.freq = d ? d.freq : null; return say('Set for ' + (d ? d.weekday : 'any day'), null); },
     async dsave() {

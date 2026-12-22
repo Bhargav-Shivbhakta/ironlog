@@ -26,8 +26,8 @@ function tick(now) {
   loop = running.size ? requestAnimationFrame(tick) : 0;
 }
 export function paintSkies(root) {
-  const grain = () => { if (!noise) { const n = document.createElement('canvas'); n.width = n.height = 140; const c = n.getContext('2d'), im = c.createImageData(140, 140); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255 | 0; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 60; } c.putImageData(im, 0, 0); noise = n.toDataURL(); } root.querySelectorAll('.sky .noise').forEach((e) => { e.style.backgroundImage = `url(${noise})`; }); };
-  if (noise) grain(); else setTimeout(grain, 0);       // the first grain is ~30 ms on a slow phone: its own task (no task over 50 ms)
+  if (!noise) { const n = document.createElement('canvas'); n.width = n.height = 140; const c = n.getContext('2d'), im = c.createImageData(140, 140); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255 | 0; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 60; } c.putImageData(im, 0, 0); noise = n.toDataURL(); }
+  root.querySelectorAll('.sky .noise').forEach((e) => { e.style.backgroundImage = `url(${noise})`; });
   root.querySelectorAll('canvas[data-sky]').forEach((cv) => {
     const ctx = cv.getContext('2d'), cur = skyDef(cv.dataset.sky), r = cv.getBoundingClientRect(), W = Math.max(60, Math.round(r.width / 3)), H = Math.max(60, Math.round(r.height / 3));
     cv.width = W; cv.height = H;

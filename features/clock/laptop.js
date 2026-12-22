@@ -69,7 +69,7 @@ function historyData(E) {
   const C = E.C, zone = C.zone(), fmt = (at, l, o) => new Intl.DateTimeFormat(l, { timeZone: zone, ...o }).format(new Date(at));
   const day = (at) => fmt(at, 'en-CA'), time = (at) => fmt(at, 'en-GB', { hour: '2-digit', minute: '2-digit' });
   const sessions = (C.s.sessions || []).map((s) => ({ t: s.startedAt || null, day: s.date, what: s.task || 'Focus', min: s.minutes }));
-  const rang = E.history().filter((h) => h.kind !== 'focus').map((h) => ({ t: h.at, day: day(h.at), what: [h.label || h.name || h.kind, h.detail].filter(Boolean).join(', '), at: h.at }));
+  const rang = E.history().filter((h) => h.type !== 'focus').map((h) => ({ t: h.at, day: day(h.at), what: [h.title, h.meta].filter(Boolean).join(', ') || h.type, at: h.at }));
   const history = [...sessions, ...rang].filter((e) => e.day).sort((a, b) => String(b.day).localeCompare(String(a.day)) || new Date(b.t || 0) - new Date(a.t || 0)).slice(0, 60).map((e) => ({ ...e, time: e.t ? time(e.t) : '' }));
   const week = FL.week(C.s.sessions || [], C.today(), zone).map((d) => ({ label: DAYL[(new Date(d.date + 'T12:00:00Z').getUTCDay() + 6) % 7][0], min: d.minutes }));
   return { history, week };

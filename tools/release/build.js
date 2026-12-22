@@ -108,7 +108,7 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
     ...fs.readdirSync(path.join(ROOT, brandDir, 'mascot')).filter((f) => /-24\.svg$/.test(f)).map((f) => brandDir + 'mascot/' + f)])].filter((f) => fs.existsSync(path.join(ROOT, f)));
   const shell = [...new Set([...pages.map((f) => rel(f)), 'app/config.js', 'assets/firebase-config.js', ...eager, ...hubSet, ...todaySet, ...rulesSet, ...laterSet, assets['design/kit/index.css'], assets['features/today/today.css'], ...(assets['today:board'] ? [assets['today:board']] : []), ...(assets['look:precision'] ? [assets['look:precision']] : []), ...Object.keys(assets).filter((k) => k.startsWith('kit:')).map((k) => assets[k]), assets['design/kit/icons.svg'], assets['features/notify/notify.css'], assets['features/today/today-settings.css'], assets['features/nav.css'], iconMap.file, ...brandFiles.filter((f) => f.endsWith('.svg')),
     assets['features/integration/app-entry.css'],
-    ...cssIn.filter((x) => x.startsWith('features/')).flatMap((x) => [assets[x], 'assets/' + flat[x]]),
+    ...cssIn.filter((x) => x.startsWith('features/')).map((x) => assets[x]),       // the flat copies of these are ALIASES below: cached, not downloaded twice
     // the shell (weather, search, nav, Settings on Ctrl+,) reaches lazy chunks and sheets from many places: rather than a list that goes stale, every
     // built chunk and every look and theme sheet is kept, so anything it asks for offline is there
     ...outs.map((o) => o.file).filter((f) => f.endsWith('.js')), ...Object.values(assets).filter((f) => f.endsWith('.css'))])];
@@ -152,8 +152,11 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   shell.push(...helper);
   // 5. service worker: precache the shell (door pages, eager JS, kit + Today CSS, icons); everything else is cached when first used
   let sw = fs.readFileSync(path.join(ROOT, 'app/sw.js'), 'utf8');
-  if (!/const PRECACHE = null;/.test(sw) || !/const VERSION = '[^']*';/.test(sw)) throw new Error('app/sw.js lacks the PRECACHE / VERSION lines the build replaces');
-  put('app/sw.js', sw.replace(/const PRECACHE = null;/, `const PRECACHE = ${JSON.stringify(shell)};`).replace(/const VERSION = '[^']*';/, `const VERSION = '${version}';`));
+  if (!/const PRECACHE = null;/.test(sw) || !/const ALIASES = \{\};/.test(sw) || !/const VERSION = '[^']*';/.test(sw)) throw new Error('app/sw.js lacks the PRECACHE / VERSION lines the build replaces');
+  // a chunk asks for some sheets by their flat name (new URL('./x.css', import.meta.url)), the screens by the hashed one: the same bytes, so the worker
+  // downloads the hashed file and keeps it under both names
+  const aliases = Object.fromEntries(Object.entries(flat).map(([f, b]) => ['assets/' + b, assets[f]]));
+  put('app/sw.js', sw.replace(/const PRECACHE = null;/, `const PRECACHE = ${JSON.stringify(shell)};`).replace(/const ALIASES = \{\};/, `const ALIASES = ${JSON.stringify(aliases)};`).replace(/const VERSION = '[^']*';/, `const VERSION = '${version}';`));
   // 5a. the landing site (tools/release/site.js): site/ is the root of dist/, the landing at /, the app at /app/
   const site = require('./site.js').copySite({ root: ROOT, out: OUT, put });
   console.log(`site: ${site.files.length} files at the root (the landing), ${site.extra.length} more it names from outside site/`);

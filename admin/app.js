@@ -2,11 +2,12 @@
 import { esc, field, icon, askPassword, message } from './ui.js';
 import { setIconBase } from '../core/ui/icon.js';
 import { landingPage } from './pages/landing.js';
+import { communityPage } from './pages/community.js';
 import { flagsPage, costsPage, healthPage, usersPage, supportPage, activityPage } from './pages/ops.js';
 
 setIconBase(new URL('../design/kit/icons.svg', import.meta.url).href);
 const PAGES = [['landing', 'Landing', 'globe', landingPage], ['flags', 'Flags', 'flag', flagsPage], ['costs', 'AI and costs', 'gauge', costsPage], ['health', 'Health', 'activity', healthPage],
-  ['users', 'Users', 'users', usersPage], ['support', 'Support', 'mail', supportPage], ['activity', 'Activity', 'history', activityPage]];
+  ['community', 'Community', 'message-square', communityPage], ['users', 'Users', 'users', usersPage], ['support', 'Support', 'mail', supportPage], ['activity', 'Activity', 'history', activityPage]];
 const root = document.getElementById('adm-root');
 
 const app = {

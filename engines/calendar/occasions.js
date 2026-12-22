@@ -24,7 +24,9 @@ export function upcoming(list, today, days = 30) {
 }
 export const nameOf = (cats, id) => (cats.find((c) => c.id === id) || {}).name || 'Reminder';
 // the line on a day (live reminderEventsFor, without the emoji: the icon says it)
-export const titleOf = (r, cats) => { const c = nameOf(cats, r.categoryId); return c === 'Birthday' ? r.name + "'s birthday" : c === 'Anniversary' ? r.name + ' anniversary' : r.name + ' \u2013 ' + c; };
+// the kind is added to the name unless the name already says it ("Our anniversary", not "Our anniversary anniversary")
+const says = (name, kind) => String(name).toLowerCase().includes(String(kind).toLowerCase());
+export const titleOf = (r, cats) => { const c = nameOf(cats, r.categoryId); if (says(r.name, c)) return r.name; return c === 'Birthday' ? r.name + "'s birthday" : c === 'Anniversary' ? r.name + ' anniversary' : r.name + ' \u2013 ' + c; };
 export const liveTitle = (r, cats) => r.name + (nameOf(cats, r.categoryId) === 'Birthday' ? "'s Birthday" : ' \u2014 ' + nameOf(cats, r.categoryId));
 // the live banner sentence for today's occasions (without emoji)
 export const bannerLine = (r, cats) => { const c = nameOf(cats, r.categoryId); return c === 'Birthday' ? 'Happy birthday, ' + r.name + '!' : c === 'Anniversary' ? 'Happy anniversary, ' + r.name + '!' : r.name + ' \u2013 ' + c + ' today'; };

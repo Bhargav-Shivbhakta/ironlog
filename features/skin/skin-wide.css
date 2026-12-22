@@ -16,7 +16,7 @@
 [data-app="skin"] .tsec h4{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:600}
 [data-app="skin"] .tsec>.btn{justify-self:start}
 .widget--T[data-app="skin"] .moment{margin-top:auto}
-[data-app="skin"] .chips{gap:6px}
+[data-app="skin"] .chips{gap:var(--space-2)}
 .widget[data-app="skin"] .chip{min-height:44px;padding:0 14px}
 [data-app="skin"] .map28{display:grid;gap:6px}
 [data-app="skin"] .map28 .m-h,[data-app="skin"] .map28 .m-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}

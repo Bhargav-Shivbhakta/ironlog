@@ -6,8 +6,8 @@
 [data-app="chores"] .wtools .icon-btn .icon{width:20px;height:20px}
 [data-app="chores"] .widget-head{cursor:pointer}
 [data-app="chores"] .wbody-scroll{overflow-y:auto;overscroll-behavior:contain;margin:0;padding:0}
-.widget[data-app="chores"] .wl+.wl{box-shadow:inset 0 1px 0 var(--color-line)}
-[data-app="chores"] .wl .rowbtn{appearance:none;border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:var(--space-2);border-radius:10px}
+.widget[data-app="chores"] .wl+.wl{box-shadow:inset 0 var(--layout-hairline) 0 var(--color-line)}
+[data-app="chores"] .wl .rowbtn{appearance:none;border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:var(--space-2);border-radius:var(--radius-sm)}
 [data-app="chores"] .wl .rowbtn:focus-visible{outline-offset:-2px}
 [data-app="chores"] .wl .rowbtn .t{flex:1;min-width:0}
 [data-app="chores"] .wl .t .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
@@ -17,7 +17,7 @@
 [data-app="chores"] .late{color:var(--color-danger)!important}
 [data-app="chores"] .who{width:28px;height:28px;font-size:var(--type-caption-size)}
 [data-app="chores"] .wl .who{margin-inline-start:2px}
-[data-app="chores"] .lnk{appearance:none;border:0;background:transparent;font:600 calc(.9375rem * var(--text-scale))/1.33 var(--font-sans);color:var(--color-accent-ink);min-height:44px;padding:0 10px;border-radius:22px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+[data-app="chores"] .lnk{appearance:none;border:0;background:transparent;font:var(--font-weight-semibold) var(--type-subhead-size)/1.33 var(--font-sans);color:var(--color-accent-ink);min-height:44px;padding:0 10px;border-radius:var(--radius-xl);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 [data-app="chores"] .lnk:hover{background:var(--color-accent-soft)}
 [data-app="chores"] .lnk .icon{width:16px;height:16px}
 [data-app="chores"] .lnk--quiet{color:var(--color-ink-2)}
@@ -26,12 +26,12 @@
 [data-app="chores"] .sumline b{color:var(--color-ink);font-weight:600}
 [data-app="chores"] .nowk{font-size:var(--type-footnote-size);line-height:1.38;font-weight:600;color:var(--color-accent-ink)}
 [data-look="almanac"] [data-app="chores"] .nowk{color:var(--color-ink-2);font-weight:500}
-[data-app="chores"] .nown{appearance:none;border:0;background:transparent;padding:0;margin:0;text-align:start;color:var(--color-ink);cursor:pointer;font:700 calc(1.25rem * var(--text-scale))/1.25 var(--font-display);letter-spacing:-.02em;min-height:44px;display:flex;align-items:center;width:100%}
-[data-look="almanac"] [data-app="chores"] .nown{font:400 calc(1.5rem * var(--text-scale))/1.2 var(--font-serif);letter-spacing:-.015em}
+[data-app="chores"] .nown{appearance:none;border:0;background:transparent;padding:0;margin:0;text-align:start;color:var(--color-ink);cursor:pointer;font:var(--font-weight-bold) var(--type-title-3-size)/1.25 var(--font-display);letter-spacing:-.02em;min-height:44px;display:flex;align-items:center;width:100%}
+[data-look="almanac"] [data-app="chores"] .nown{font:var(--font-weight-regular) var(--type-title-2-size)/1.2 var(--font-serif);letter-spacing:-.015em}
 [data-app="chores"] .nown span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [data-app="chores"] .empty-s{font-size:var(--type-subhead-size);color:var(--color-ink-2);padding:6px 2px}
-.widget--S[data-app="chores"] .nown{font:700 calc(1.0625rem * var(--text-scale))/1.25 var(--font-display);letter-spacing:-.01em}
-[data-look="almanac"] .widget--S[data-app="chores"] .nown{font:400 calc(1.25rem * var(--text-scale))/1.2 var(--font-serif)}
+.widget--S[data-app="chores"] .nown{font:var(--font-weight-bold) var(--type-body-size)/1.25 var(--font-display);letter-spacing:-.01em}
+[data-look="almanac"] .widget--S[data-app="chores"] .nown{font:var(--font-weight-regular) var(--type-title-3-size)/1.2 var(--font-serif)}
 .widget--S[data-app="chores"] .nown span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 [data-app="chores"] .widget-body:has(>.sumline){padding-bottom:6px;margin-bottom:-6px}
 .widget--S[data-app="chores"] .nown{margin:-3px 0 -4px}

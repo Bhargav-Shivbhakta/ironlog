@@ -33,6 +33,7 @@ database, deployed from `functions/` in this repo. Security requirements are in 
 | **Reminders** | `onReminderWritten` | Firestore trigger | Creates, moves or cancels the queued task for that reminder | — |
 | | `sendReminder` | task handler | Re-reads the reminder; if still due, checks quiet hours, sends the push, marks it sent, writes the next time for repeats | queue rate |
 | | `onInboxCreated` | Firestore trigger | Queues a push for "served to you" and hand-overs | — |
+| | `onListLineCreate` | Firestore trigger (`households/{hid}/shopLines/{id}`) | "Sam added to the list" push to the other member: no item names, one per 15 minutes, their notify switches and quiet hours apply (`push/list-added.js`) | — |
 | | `registerPush` / `unregisterPush` | callable | Validates and stores a device's push token for a door | 20 per day |
 | **Daily plan** | `dailyPlan` | task handler, one task per active person per day | Time-based automations with the app closed: bill tasks, occasion reminders, restock nudges, tomorrow's first reminders; then queues itself for the next day if the person was active in the last 14 days | 1 per person per day |
 | **Data rights** | `requestExport` → `runExport` | callable → task | Builds a full export (JSON + images) in a private bucket; emails a link valid 7 days | 2 per week |

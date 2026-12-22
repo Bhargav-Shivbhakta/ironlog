@@ -29,8 +29,8 @@ export function makeActs(ctx) {
       if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'My week' }); return; } catch { /* cancelled */ } } download('pledge-week.png', file, 'image/png'); ctx.say({ msg: 'Saved to your downloads', noUndo: true }); },
     card: async (id) => { const r = m.row(id); if (!r) return; const blob = await streakCard(r, m); const file = new File([blob], 'pledge.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'My streak' }); return; } catch { /* cancelled */ } } download('pledge-streak.png', blob, 'image/png'); ctx.say({ msg: 'Saved to your downloads', noUndo: true }); },
-    acc: async (a) => { const [id, uid] = a.split('~'); const r = await eng.answer(id, uid, true); fin(ctx, r, 'You are in. You can stop any time.'); await ctx.show('squad'); },
-    dec: async (a) => { const [id, uid] = a.split('~'); const r = await eng.answer(id, uid, false); fin(ctx, r, 'Said no, kindly'); await ctx.show('squad'); },
+    acc: async (a) => { const [id, uid] = a.split('~'); const r = await eng.answer(id, uid, true); fin(ctx, r, 'You are in. You can stop any time.'); await (ctx.hasSheet() ? ctx.show('squad') : ctx.refresh()); },
+    dec: async (a) => { const [id, uid] = a.split('~'); const r = await eng.answer(id, uid, false); fin(ctx, r, 'Said no, kindly'); await (ctx.hasSheet() ? ctx.show('squad') : ctx.refresh()); },
     block: async (id) => { const r = await eng.lastChanceBlock(id); await ctx.refresh(); fin(ctx, r, 'Added to Schedule'); },
     nudgeNow: async (id) => { const r = await eng.nudge(id); if (!r.error) ctx.say({ msg: 'Sent', noUndo: true }); ctx.refresh(); },
     cheer: async (a) => { const [uid, pid] = a.split('~'); const r = await eng.cheer(pid || '', uid); if (!r.error) ctx.say({ msg: 'Cheer sent', noUndo: true }); },

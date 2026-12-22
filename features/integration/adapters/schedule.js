@@ -1,10 +1,19 @@
 // What Schedule provides (contract.js PROVIDES.schedule): blocks, ticking, free time, moving, showing an item on a day, wake and sleep.
+import { dayName, resolveDay, withIds, sorted } from '../../../engines/schedule/blocks.js';
+import { quick } from './offline.js';
 const mins = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5), hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+// the weekday's routine as this device holds it: no ticks, no moves, nothing from the server
+async function cachedBlocks(store, date) {
+  const st = await store.get({ kind: 'settings', id: 'schedule' }, { source: 'cache' }).catch(() => null), set = (st && st.activeSet) || 'main', id = set === 'main' ? dayName(date) : `${set}:${dayName(date)}`;
+  const row = (await store.query('routines', [], { source: 'cache' })).find((r) => !r.deleted && r.id === id);
+  return sorted(withIds(resolveDay(row, date))).map((b) => ({ id: b.id, label: b.activity, activity: b.activity, start: b.start, end: b.end, done: false, category: undefined, link: null }));
+}
 export function createScheduleAdapter(h) {
   const S = () => h.engine('schedule');
   const shape = (b) => ({ id: b.id, label: b.title, activity: b.title, start: b.startHM, end: b.endHM, done: !!b.done, category: b.cat, link: b.link ? b.link.app : null, source: b.source || null });
   return {
-    async blocks(date) { return (await (await S()).day(date || h.today())).blocks.map(shape); },
+    // other apps' screens wait on this one (Calendar's routine port), so it answers offline from the cached routine
+    async blocks(date) { const s = await S(), d = date || h.today(); return quick(async () => (await s.day(d)).blocks.map(shape), () => cachedBlocks(s.store, d), { online: s.store.online ? s.store.online() : true }); },
     // tick a block; the token puts it back as it was
     async tick({ blockId, date, status }) { const s = await S(), d = date || h.today(), r = await s.tick(d, blockId, status !== 'undone', { source: 'auto:port', quiet: true }); return { date: d, blockId, was: !!(r && r.was) }; },
     async untick(token) { if (token) await (await S()).tick(token.date, token.blockId, !!token.was, { source: 'auto:port', quiet: true, force: true }); },

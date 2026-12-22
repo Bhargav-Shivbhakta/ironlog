@@ -21,8 +21,29 @@ export async function readMission(hub, checkins) {
   const weighIns = (checkins || []).filter((c) => !c.deleted && +c.weight > 0).map((c) => ({ date: c.date || c.id, weight: +c.weight })).sort((a, b) => (a.date < b.date ? -1 : 1));
   return mission(planPath({ targets, setup, weighIns }), weighIns, hub.today());
 }
+// calories and protein per logged day, with that day's goal (the programme phase in use, else the person's targets)
+export async function dietDays(hub, days = 180) {
+  try {
+    const [{ loadState }, { totals }] = await Promise.all([import('../../engines/diet/engine-state.js'), import('../../engines/diet/diary-day.js')]);
+    const today = hub.today(), [{ me, S, targets }, menus] = await Promise.all([loadState(hub.store, { today, days }), hub.store.get({ kind: 'goals', id: 'menus' }).catch(() => null)]);
+    const phases = (menus?.programmes || []).find((p) => p.id === menus.using)?.phases || [];
+    const out = new Map();
+    for (const d of new Set((S.diary || []).filter((e) => !e.deleted && !e.replaced && (e.status || 'eaten') === 'eaten').map((e) => e.date))) {
+      const t = totals(S, me, d, today), goal = phases.find((p) => d >= p.from && d <= p.to) || targets || {};
+      if (t.calories > 0) out.set(d, { kcal: t.calories, protein: t.protein || 0, goalK: +goal.kcal || 0, goalP: +goal.protein || 0 });
+    }
+    return { diet: out, start: targets?.dateFrom || null };
+  } catch { return { diet: new Map(), start: null }; }
+}
+// an app that is switched off shows no lines and takes no part in the streak
+async function lines(hub, rec, off) {
+  const today = hub.today(), { diet, start } = off.includes('diet') ? { diet: new Map(), start: null } : await dietDays(hub);
+  const extra = M.extras(rec, { today, diet });
+  if (off.includes('training')) delete extra.training;
+  return { extra, onPlan: M.planStreak(off.includes('training') ? { ...rec, trainingPlan: [] } : rec, { today, start, diet }) };
+}
 export async function readInsights(hub) {
   const [rec, off, water] = await Promise.all([records(hub), readOff(hub), hub.engine('water').catch(() => null)]);
   const waterGoal = water ? (d) => { try { return water.goal(d); } catch { return 2000; } } : undefined;
-  return { ...M.view(rec, { today: hub.today(), me: hub.me(), off, waterGoal }), off, rec, mission: off.includes('training') ? null : await readMission(hub, rec.checkins) };
+  return { ...M.view(rec, { today: hub.today(), me: hub.me(), off, waterGoal }), off, rec, mission: off.includes('training') ? null : await readMission(hub, rec.checkins), ...(await lines(hub, rec, off)) };
 }

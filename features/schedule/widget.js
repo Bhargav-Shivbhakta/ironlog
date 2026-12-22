@@ -64,7 +64,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
   }
   // ---------- the laptop pages (laptop.js): loaded only when the app's own page is opened on a wide screen ----------
   const PG = { el: null, code: null, P: null, kit: null, n: 0 };
-  const pageCtx = () => ({ m, S, P: PG.P });
+  const pageCtx = () => ({ m, S, P: PG.P, person: deps.person });
   async function drawPage() {
     if (!PG.el || !PG.el.isConnected || !PG.code || !m.b) return;
     const turn = ++PG.n, html = await PG.code.schedulePage(pageCtx()); if (turn !== PG.n) return;

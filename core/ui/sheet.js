@@ -23,6 +23,27 @@ function sync() {
   ov.style.setProperty('--sheet-offset', top.mode === 'bottom' ? top.el.offsetHeight + 8 + 'px' : '0px');
 }
 
+// Back closes the top sheet and stays on the page (A4). While any sheet is open there is ONE extra history entry, with the same address,
+// for Back to take; closing a sheet another way takes that entry out again. `leaving`: we called history.back() and its popstate is on the way.
+let leaving = false, popBound = false;
+const onGuard = () => !!globalThis.history?.state?.hubSheet;
+function guard() {
+  const h = globalThis.history; if (!h?.pushState || !window.addEventListener) return;
+  if (!popBound) { popBound = true; window.addEventListener('popstate', onPop); }
+  if (!leaving && !onGuard()) h.pushState({ ...(h.state || {}), hubSheet: true }, '');
+}
+function unguard() {      // a task later: a sheet that opens at once keeps the entry, and a move to another page makes it none of our business
+  setTimeout(() => { if (!stack.length && !leaving && onGuard()) { leaving = true; history.back(); } }, 0);
+}
+function onPop() {
+  if (leaving) { leaving = false; if (stack.length) guard(); return; }
+  const top = stack[stack.length - 1];
+  if (!top) { if (onGuard()) history.back(); return; }              // an entry left behind by a sheet that moved to another page: step over it
+  if (onGuard()) return;
+  if (document.querySelector('dialog[open]')) { guard(); return; }  // a question is on top: it is answered first
+  top.close().then(() => { if (stack.length) guard(); });           // another sheet under it, or the person kept what they typed
+}
+
 export function closeTopSheet() { const t = stack[stack.length - 1]; return t ? t.close() : Promise.resolve(false); }
 const BIG_BODY = 8000;
 export const sheetCount = () => stack.length;
@@ -81,6 +102,7 @@ export function openSheet({ title, body = '', footer = '', detent = 'medium', di
     }
     closing = true;
     const i = stack.indexOf(s); if (i >= 0) stack.splice(i, 1);
+    if (!stack.length) unguard();
     el.classList.add('is-leaving');
     const done = () => { el.remove(); scrim.remove(); sync(); if (opener && opener.isConnected && !stack.length) opener.focus(); else if (stack.length) stack[stack.length - 1].el.querySelector('h3').focus(); onClose && onClose(); };
     sync();
@@ -92,7 +114,7 @@ export function openSheet({ title, body = '', footer = '', detent = 'medium', di
   grabber(s);
 
   // the frame goes in first; measuring it (sync reads layout) and watching its size happen in the next frame, so opening is two short tasks, not one
-  const host = overlayRoot(); host.append(scrim, el); stack.push(s);
+  const host = overlayRoot(); host.append(scrim, el); stack.push(s); guard();
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(sync) : null; requestAnimationFrame(() => { if (!el.isConnected) return; sync(); ro && ro.observe(el); });
   const focusIn = () => { const f = initialFocus && el.querySelector(initialFocus); (f || el.querySelector('h3')).focus({ preventScroll: true }); };
   focusIn();

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRouter, parseHash, buildHash } from './router.js';
+import { createRouter, browserHash, parseHash, buildHash } from './router.js';
 import { ROUTES } from './routes.js';
 
 function fake(initial = '') {
@@ -55,4 +55,19 @@ test('every Chores page is a route of the chores door, same names as the app', a
 test('every Grocery and To-Do page is a route of its door, same names as the app (register.js re-exports Grocery\'s)', async () => {
   const { ROUTES } = await import('./routes.js'), g = await import('../../features/grocery/pages.js'), t = await import('../../features/todo/pages.js');
   for (const P of [g.PAGE_ROUTES, t.PAGE_ROUTES]) for (const [k, v] of Object.entries(P)) assert.deepEqual(ROUTES[k], v, k);
+});
+
+test('in a browser, back goes back in history, else to the app home', () => {
+  const entries = [{ hash: '#chores-history', state: null }]; let i = 0; const on = [];
+  const w = {
+    location: { get hash() { return entries[i].hash; }, set hash(h) { entries.splice(++i, entries.length, { hash: h, state: null }); } },
+    history: { get state() { return entries[i].state; }, replaceState(s, _, h) { entries[i] = { hash: h ?? entries[i].hash, state: s }; }, back() { if (i > 0) { i--; on.forEach((f) => f()); } } },
+    addEventListener: (_, f) => on.push(f), removeEventListener() {},
+  };
+  const { loc, win } = browserHash(w);
+  const table = Object.fromEntries(['today', 'chores', 'chores-history', 'chores-people'].map((n) => [n, { title: n }]));
+  const r = createRouter({ table, loc, win }); r.start();
+  assert.equal(r.back(), 'home'); assert.equal(r.current().name, 'chores');
+  r.go('chores-people'); assert.equal(r.back(), 'screen'); assert.equal(r.current().name, 'chores');
+  assert.equal(i, 0); assert.equal(r.back(), 'landing');
 });

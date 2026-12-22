@@ -7,7 +7,8 @@ import { progressSection, shortDate } from './progress-views.js';
 const why = (A, id, inner) => `<button type="button" class="btn btn--plain d-whybtn" data-act="k.why|${id}" aria-expanded="${A.why.has(id)}" aria-controls="why-${id}"><span>Why?</span></button>`;
 const whyBox = (A, id, big, small, basis) => (A.why.has(id) ? `<div class="d-whyp" id="why-${id}"><div class="d-big"><b>${esc(big)}</b><span>${esc(small)}</span></div><p class="basis">${ic('info', 'icon--s')}<span>${esc(basis)}</span></p></div>` : '');
 export const tabs = (A) => `<nav class="d-ptabs" aria-label="App sections">${TABS.map(([k, t, i]) => `<a class="d-ptab" href="#skin-${k}" role="link" data-act="k.tab|${k}"${A.tab === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${t}</span></a>`).join('')}</nav>`;
-const row = (lead, title, sub, trail, act, o = {}) => `<li><button type="button" class="row" data-act="${act}"${o.attrs || ''}><span class="row-lead"${o.lead ? ` data-app="${o.lead}"` : ''}>${ic(lead)}</span><span class="row-text"><span class="row-title">${title}</span>${sub ? `<span class="row-sub">${sub}</span>` : ''}</span>${trail ? `<span class="row-trail">${trail}</span>` : ''}${ic('chevron-right', 'icon--s chev')}</button></li>`;
+// no action: a plain fact whose page is already in the tab bar
+const row = (lead, title, sub, trail, act, o = {}) => { const tag = act ? 'button' : 'div'; return `<li><${tag}${act ? ` type="button" class="row" data-act="${act}"` : ' class="row d-static"'}${o.attrs || ''}><span class="row-lead"${o.lead ? ` data-app="${o.lead}"` : ''}>${ic(lead)}</span><span class="row-text"><span class="row-title">${title}</span>${sub ? `<span class="row-sub">${sub}</span>` : ''}</span>${trail ? `<span class="row-trail">${trail}</span>` : ''}${act ? ic('chevron-right', 'icon--s chev') : ''}</${tag}></li>`; };
 const SRC = { training: ['dumbbell', 'Training'], weather: ['cloud-sun', 'Weather'], schedule: ['calendar-clock', 'Schedule'] };
 
 // the day's changes, grouped in one card (design/skin-10.html s1/s3): two rows, the rest and the reasons behind Why?, one Accept style
@@ -27,8 +28,8 @@ export function today(m, A) {
   const list = `<div><p class="list-head d-lh">${esc(sec.name)} steps</p><ul class="list" aria-label="${esc(sec.name)} steps">${sec.steps.filter((x) => x.due).map((x) => `<li><div class="row d-tickrow">${tk('tick|' + esc(x.id) + '~0', x.done, (x.done ? 'Untick ' : 'Done: ') + x.name)}<span class="row-text"><span class="row-title">${esc(x.name)}</span></span><span class="row-trail">${x.seconds ? x.seconds + ' s' : ''}</span></div></li>`).join('')}</ul></div>`;
   // the Photos and Pattern rows are always there: they say what state the photos and the pattern finder are in
   const sub = A.vault === 'open' ? 'Only you can see them' : A.vault === 'locked' ? 'Locked. Your key opens them.' : 'Set up the private vault';
-  const photos = row('camera', 'Photos', sub, A.vault === 'open' && A.photos[0] ? esc(shortDate(A.photos[0].date)) : '', 'k.tab|photos');
-  const t = A.cards && A.cards.trigger, pat = row('lightbulb', t && t.card ? 'Pattern found' : 'Patterns', esc(t && t.card ? t.card.headline || 'Sleep and breakouts' : (t && t.learning && t.learning.needs) || 'Not enough data yet'), '', 'k.tab|insights');
+  const photos = row('camera', 'Photos', sub, A.vault === 'open' && A.photos[0] ? esc(shortDate(A.photos[0].date)) : '', '');
+  const t = A.cards && A.cards.trigger, pat = row('lightbulb', t && t.card ? 'Pattern found' : 'Patterns', esc(t && t.card ? t.card.headline || 'Sleep and breakouts' : (t && t.learning && t.learning.needs) || 'Not enough data yet'), '', '');
   return `<div class="d-hd"><h1 class="t-title-1">Today</h1><span class="d-src" data-app="skin">${ic('flame', 'icon--s')}${S.stats.streakShown}-day streak</span></div>${cards}${adaptCard(m, A)}${list}<ul class="list">${photos}${row('users', 'Routine buddy', 'Streak and done today', '', 'k.sheet|buddy')}${m.E.community ? row('share', 'Community', 'Routines and reviews', '', 'k.sheet|community') : ''}</ul><ul class="list">${pat}</ul>`;
 }
 export function player(m, A) {

@@ -33,7 +33,7 @@ export function progressSection(m, A) {
   return `<p class="list-head d-lh">Progress</p><ul class="list">` +
     navRow('flag', 'Milestones', next ? plural(open.length, 'to do', 'to do') + ' · next ' + shortDate(next.date) : G.miles.length ? 'All done' : 'None yet', 'milestones') +
     navRow('calendar-check', 'Month review', per ? perName(per) + ' · ' + per.status + (G.reviews[per.key] ? ' · saved' : '') : 'Starts with your first month', 'month') +
-    navRow('calendar-days', 'Programme start', G.start ? longDay(G.start) : 'Not set', 'milestones') + `</ul>` +
+    navRow('calendar-days', 'Programme start', G.start ? longDay(G.start) : 'Not set', 'milestones~start') + `</ul>` +
     trendCard(m, A);
 }
 export function milestones(m, D, app) {

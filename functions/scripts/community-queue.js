@@ -7,7 +7,7 @@ const STATE = { approve: 'live', reject: 'rejected', hide: 'hidden' };
 async function queue(db) {
   const out = { pending: [], reports: [] };
   for (const kind of ['routines', 'reviews']) for (const d of (await db.collection(`community/${kind}/items`).where('state', '==', 'pending').get()).docs) out.pending.push({ kind, id: d.id, ...d.data() });
-  for (const d of (await db.collection('community/reports/items').get()).docs) { const { item, kind, reason } = d.data(); out.reports.push({ kind, id: item, reason }); }
+  for (const d of (await db.collection('community/reports/items').get()).docs) { const { item, kind, reason, handled } = d.data(); if (!handled) out.reports.push({ kind, id: item, reason }); }
   return out;
 }
 async function decide(db, verb, kind, id) {

@@ -26,7 +26,7 @@ export const CA2 = {
   inputs: [{ key: 'calFree', kinds: ['events'] }], privacy: { partner: 'never' }, min: { calItems: 1 },
   measure(data) { const c = data.calFree; if (!c || !c.days.length) return { needs: 'Two calendars' }; const best = c.days.slice().sort((a, b) => b.free - a.free)[0]; return { c, best }; },
   outcomes: [
-    { id: 'free', when: (f) => f.best.free >= 60, headline: (f) => t('You are both free for {dur} on {day}.', { dur: niceDur(Math.floor(f.best.free / 60) * 60), day: niceDate(f.best.date, f.c.today) }), support: () => t('Find a time puts a plan on it.'), action: act('cal.find', 'Find a time') },
+    { id: 'free', when: (f) => f.best.free >= 60, headline: (f) => t('Both free for {dur} on {day}.', { dur: niceDur(Math.floor(f.best.free / 60) * 60), day: niceDate(f.best.date, f.c.today) }), support: () => t('Find a time puts a plan on it.'), action: act('cal.find', 'Find a time') },
     { id: 'none', when: () => true, headline: () => t('There is little shared free time this week.'), support: () => t('Look two weeks ahead for a time that works.'), action: act('cal.find', 'Find a time') },
   ],
   why: (f) => ({ numbers: [{ label: t('Best day'), value: niceDate(f.best.date, f.c.today), app: 'calendar' }], tables: [{ title: t('Free for both'), cols: [t('Day'), t('Minutes')], rows: f.c.days.map((x) => [niceDate(x.date, f.c.today), x.free]) }], note: '' }),

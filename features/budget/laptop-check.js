@@ -75,11 +75,24 @@ async function open(browser, base, app, { w, scheme, large, query = '' }) {
     if (errs.length) bad('schedule open: JS errors ' + errs.slice(0, 3).join(' | '));
     await ctx.close();
   }
+  // Mine / partner on the Schedule page (only with "Switch person" on)
+  await step('schedule: Mine / partner switch', async () => {
+    const { ctx, p, errs } = await open(browser, base, 'schedule', { w: 1440, scheme: 'light' });
+    if (await p.$('.pa [data-act^="person.show|"]')) throw new Error('switch shown with Switch person off');
+    await ctx.addInitScript(() => { try { localStorage.setItem('hub.switchPerson', '1'); } catch {} });
+    await p.reload(); await p.waitForSelector('.pa [data-act="person.show|them"]', { timeout: 20000 });
+    await p.click('.pa [data-act="person.show|them"]');
+    await p.waitForSelector('.pa [data-act="person.show|them"][aria-checked="true"]', { timeout: 20000 }); await shot(p, 'schedule-partner');
+    await p.click('.pa [data-act="person.show|me"]');
+    await p.waitForSelector('.pa [data-act="person.show|me"][aria-checked="true"]', { timeout: 20000 });
+    if (errs.length) throw new Error('JS errors ' + errs[0]);
+    await ctx.close();
+  });
   // a partner who only lets me look
   for (const [app, tabs] of Object.entries(APPS)) await step(`${app}: view-only pages offer no change`, async () => {
     const { ctx, p, errs, go } = await open(browser, base, app, { w: 1440, scheme: 'light', query: '?partneredit=0' });
     await p.waitForTimeout(2500);
-    const CHANGE = /^(b\.(quick|new|more$|edit|save|del|again|bill|settle|import|impgo|export|svc|pause|inc|rfound|rno|unsettle|lprow|lpadd|lpgnew|lpgoal|lpgadd|lpmore|lptax)|s\.(b\.(tick|skip|focus)|add|tk\.|lk\.tick|t\.focus|rt\.|lpedit|lpcopy|lpalt|lpmore|plan|ft\.|bn\.))/;
+    const CHANGE = /^(b\.(quick|new|more$|edit|save|del|again|bill|settle|import|impgo|export|svc|pause|inc|rfound|rno|unsettle|lprow|lpadd|lpgnew|lpgoal|lpgadd|lpmore|lptax(?!file))|s\.(b\.(tick|skip|focus)|add|tk\.|lk\.tick|t\.focus|rt\.|lpedit|lpcopy|lpalt|lpmore|plan|ft\.|bn\.))/;
     for (const tab of tabs) { await go(tab); await p.waitForTimeout(400); const found = await p.evaluate(([re]) => [...document.querySelectorAll('.pa [data-act]')].filter((e) => new RegExp(re).test(e.dataset.act)).map((e) => e.dataset.act).concat([...document.querySelectorAll('.pa input:not([type=search]),.pa select,.pa textarea')].filter((e) => !e.readOnly && !e.disabled && e.dataset.bind !== 'lp.q').map((e) => 'field ' + (e.dataset.bind || e.id))), [CHANGE.source]); if (found.length) throw new Error(tab + ': ' + found.slice(0, 5).join(', ')); await shot(p, `${app}-${tab}-view-only`); }
     if (errs.length) throw new Error('JS errors ' + errs[0]);
     await ctx.close();

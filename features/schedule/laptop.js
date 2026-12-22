@@ -13,7 +13,7 @@ const ref = (x) => x.date + '~' + x.id;
 const mins = (t) => { const [h, mm] = String(t || '0:0').split(':'); return (+h || 0) * 60 + (+mm || 0); };
 const lenOf = (x) => { const a = mins(x.start), z = mins(x.end); return z >= a ? z - a : z + 1440 - a; };
 const monday = (d) => addDays(d, -((weekday(d) + 6) % 7));
-const tick = (act, on, label) => `<button type="button" class="ib" role="checkbox" aria-checked="${!!on}" data-act="${esc(act)}" aria-label="${esc(label)}"><i class="rd">${on ? ic('check') : ''}</i></button>`;
+const tick = (act, on, label) => `<button type="button" class="icon-btn" role="checkbox" aria-checked="${!!on}" data-act="${esc(act)}" aria-label="${esc(label)}"><i class="rd">${on ? ic('check') : ''}</i></button>`;
 
 async function dayOf(ctx, date) {
   const { m, S } = ctx, at = m.b.days.findIndex((d) => d.date === date); if (at >= 0) return m.b.days[at];
@@ -63,7 +63,7 @@ export async function schedulePage(ctx) {
     const linked = m.linkedList(x.date, x.id);
     const dl = [['Category', meta.label], ...(x.link ? [['Links to', LINK_LABEL[x.link.app] || x.link.label || x.link.url || '']] : []), ...(days.length && x.type === 'block' ? [['Repeats', days.join(', ')]] : []), ...(travel ? [['Travel', `${travel.minutes} min, leave at ${travel.startHM}`]] : []), ...linked.map(([app, l]) => [LINK_LABEL[app] || app, l.map((q) => q.title || q.name).join(', ')])];
     const block = x.type === 'block';
-    return `<aside class="insp" aria-label="${esc(x.title)}"><div class="top"><span class="ci" style="${catStyle(m, x)};background:color-mix(in srgb,var(--c) 18%,var(--color-surface))">${ic(x.link && x.link.app === 'training' ? 'dumbbell' : x.link && x.link.app === 'diet' ? 'utensils' : 'calendar-clock')}</span><div class="tx"><h2>${esc(x.title)}</h2><span class="sub">${d.date === today ? 'Today' : esc(longDate(d.date))}, ${x.startHM} to ${x.endHM}, ${dur(x.end - x.start)}</span></div>${ib('s.lpclose', 'x', 'Close')}</div>
+    return `<aside class="insp" aria-label="${esc(x.title)}"><div class="top"><span class="ci" style="${catStyle(m, x)};background:color-mix(in srgb,var(--c) 18%,var(--color-surface))">${ic(x.link && x.link.app === 'training' ? 'dumbbell' : x.link && x.link.app === 'diet' ? 'utensils' : 'calendar-clock')}</span><div class="tx"><h2>${esc(x.title)}</h2><span class="sub">${d.date === today ? 'Today' : esc(longDate(d.date))}, ${x.startHM} to ${x.endHM}, ${dur(x.end - x.start)}</span></div>${ib('s.lpclose', 'x', 'Close')}</div>${'' /* token-ok: tint mixed from token colours */}
       <dl class="dl">${dl.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       <div class="acts">${block ? b('s.b.tick|' + ref(x), x.done ? 'Mark not done' : 'Mark block done', 'pri', 'check') + b('s.b.focus|' + ref(x), 'Focus', '', 'target') : ''}${x.link ? b('s.b.link|' + ref(x), 'Open ' + (LINK_LABEL[x.link.app] || 'link'), '', 'external-link') : ''}</div>
       <div class="acts">${block ? b('s.b.skip|' + ref(x), 'Skip today') : ''}${b('s.b.open|' + ref(x), 'Move and more', '', 'clock')}</div>
@@ -75,7 +75,7 @@ export async function schedulePage(ctx) {
     for (let i = 0; i < 7; i++) days.push(await dayOf(ctx, addDays(start, i)));
     const all = days.flatMap((d) => itemsOf(m, d).filter((x) => x.type === 'block')), done = all.filter((x) => x.done).length;
     return `<div class="filters">${seg('View', [['list', 'List'], ['grid', 'Grid']], 'list', 's.lpview')}${b('s.cat.open', 'All categories', 'sm', 'list-filter')}<span class="sp"></span><span class="sub">${done} of ${all.length} blocks done so far</span></div>
-      <div class="wkg">${days.map((d) => `<div class="wkc${d.date === today ? ' today' : ''}"><div class="wkh"><span>${DAY_SHORT[weekday(d.date)]}</span><b>${dom(d.date)}</b></div>${itemsOf(m, d).map((x) => `<button type="button" class="wkb${x.done ? ' done' : ''}" style="${catStyle(m, x)}" data-act="s.lpopen|${ref(x)}"><span>${x.startHM}</span><b>${esc(x.title)}</b></button>`).join('')}<button type="button" class="ib wkadd" data-act="s.add.open|${d.date}" aria-label="Add on ${esc(longDate(d.date))}">${ic('plus')}</button></div>`).join('')}</div>`;
+      <div class="wkg">${days.map((d) => `<div class="wkc${d.date === today ? ' today' : ''}"><div class="wkh"><span>${DAY_SHORT[weekday(d.date)]}</span><b>${dom(d.date)}</b></div>${itemsOf(m, d).map((x) => `<button type="button" class="wkb${x.done ? ' done' : ''}" style="${catStyle(m, x)}" data-act="s.lpopen|${ref(x)}"><span>${x.startHM}</span><b>${esc(x.title)}</b></button>`).join('')}<button type="button" class="icon-btn wkadd" data-act="s.add.open|${d.date}" aria-label="Add on ${esc(longDate(d.date))}">${ic('plus')}</button></div>`).join('')}</div>`;
   }
   // ---------- Routine ----------
   async function routinePage() {
@@ -84,7 +84,7 @@ export async function schedulePage(ctx) {
     const catOf = (x) => { const k = x.category || categorize(x.activity, cats, pins); return cats.find((c) => c.key === k) || { label: '', color: 'var(--color-graphic)' }; };
     let sugg = []; try { sugg = await S.suggestRoutine(); } catch { sugg = []; }
     const tool = (act, icn, t) => `<div class="rw t"><button type="button" class="open" data-act="${act}"><span class="ci">${ic(icn)}</span><span class="tx"><b>${t}</b></span></button>${ic('chevron-right')}</div>`;
-    return `<div class="cols"><div class="col"><div class="filters">${WEEK_ORDER.map((n) => `<button type="button" class="chip2" aria-pressed="${n === day}" data-act="s.lpday|${n}">${n.slice(0, 3)}</button>`).join('')}<span class="sp"></span>${b('s.lpcopy|' + day, `Copy ${day} to…`, 'sm', 'copy-plus')}</div>
+    return `<div class="cols"><div class="col"><div class="filters">${WEEK_ORDER.map((n) => `<button type="button" class="chip" aria-pressed="${n === day}" data-act="s.lpday|${n}">${n.slice(0, 3)}</button>`).join('')}<span class="sp"></span>${b('s.lpcopy|' + day, `Copy ${day} to…`, 'sm', 'copy-plus')}</div>
       <h2 class="hh">${day}<span class="m">${list.length} block${list.length === 1 ? '' : 's'}, ${dur(list.reduce((t, x) => t + lenOf(x), 0))} planned</span></h2>
       <div class="scroll"><table><thead><tr><th>Time</th><th>Block</th><th>Category</th><th>Links to</th></tr></thead><tbody>${list.map((x) => `<tr><td class="lite">${esc(x.start)} to ${esc(x.end)}</td><td><button type="button" class="open" data-act="s.lpedit|${day}|${esc(x.id)}">${esc(x.activity)}</button></td><td><span class="acts"><span class="dot" style="--c:${catOf(x).color}"></span>${esc(catOf(x).label)}</span></td><td class="lite">${esc(x.link ? LINK_LABEL[x.link.app] || x.link.label || (x.link.app === 'url' ? 'A web link' : '') : '')}</td></tr>`).join('') || '<tr><td colspan="4" class="lite">No blocks on this day.</td></tr>'}</tbody></table></div></div>
       <div class="stack"><div><h2 class="hh">Routine tools</h2>${tool('s.rt.starter', 'layers', 'Start from a template')}${tool('s.rt.paste', 'clipboard-check', 'Paste a timetable')}${tool('s.rt.suggest', 'lightbulb', 'Suggest blocks from what I did')}${tool('s.lpalt|' + day, 'repeat', 'Alternate weeks')}${tool('s.cat.open', 'tag', 'Categories')}${tool('s.rt.lastweek', 'history', 'Copy last week')}</div>
@@ -108,7 +108,9 @@ export async function schedulePage(ctx) {
       <div><h2 class="hh">Reviews</h2>${review('sunrise', 'Morning review', 'morning', rv.morning === false ? 'Off' : 'Every morning')}${review('moon', 'Evening review', 'evening', rv.evening === false ? 'Off' : 'Every evening')}${review('calendar-check', 'Your week', 'weekly', 'Any time')}</div></div></div>`;
   }
 
-  const who = '';
+  // Mine / their name: only while Switch person is on (Settings) and there is someone to look at; the shell does the switching
+  const p = ctx.person ? ctx.person() : null;
+  const who = p && p.on && p.name ? seg('Whose day', [['me', 'Mine'], ['them', p.name]], p.viewing ? 'them' : 'me', 'person.show') : '';
   let tools, body;
   if (none && tab === 'routine') { tools = b('s.lpedit|' + DAY_LONG[weekday(today)], 'Add a block', 'pri', 'plus'); body = empty('calendar-clock', 'No routine yet', 'Start from a template, or add the first block of your day.', b('s.rt.starter', 'Start from a template', 'pri', 'layers') + b('s.lpedit|' + DAY_LONG[weekday(today)], 'Add a block', '', 'plus')); }
   else if (tab === 'today') { tools = fpill + nav(short(addDays(today, P.off)), 'day', 's.lpd|-1', 's.lpd|1') + b('s.lpd|0', 'Today', 'sm') + b('s.add.open|' + addDays(today, P.off), 'Add', 'pri', 'plus'); body = await todayPage(); }

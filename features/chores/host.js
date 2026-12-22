@@ -168,7 +168,7 @@ export function createHost({ m, eng, refresh, say, run, router = null, loadApp, 
   const origLoad = loadApp; loadApp = async () => (app = app || (await origLoad()));
   void b0;
   const act2 = {
-    'page.close': () => { if (router && router.back) router.back(); else closePage(); },   // a door hands apps a router without back(): the page closes and the route follows
+    'page.close': () => { if (router) router.back(); else closePage(); },   // back in history (or to Chores' home): route() then closes the page
     'hub.open': () => { closeMenu(); return show('hub'); },
     page: (v) => { closeMenu(); return show(v.split('~')[0], v.split('~')[1]); },
   };

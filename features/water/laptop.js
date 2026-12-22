@@ -2,7 +2,8 @@
 // opened on a wide screen; the phone keeps the widget. Every control is one of widget.js's wt.* actions, so both layouts change the same records the same way.
 import { ic, esc, btn, ibtn } from './html.js';
 import { tk, seg } from './controls.js';
-import { big, dlabel, dshort, paceText, needs, on, amt } from './views-core.js';
+import { big, dlabel, dshort, paceText, on, amt } from './views-core.js';
+import { needs } from './views-l.js';
 import { notes } from './notes-lines.js';
 import { chart30, window30 } from './views-wide.js';
 import { settings, rowActs } from './sheets.js';
@@ -23,7 +24,7 @@ function timeline(v, plan, total, goal, now) {
     `</div><div class="lp-ends"><span>${clock(a)} start</span><span>${now == null ? '' : 'Now ' + clock(now)}</span><span>${clock(b)} finish</span></div>`;
 }
 const sipRows = (v, sips, date) => (sips.length ? `<ul class="lp-list">${sips.slice().sort((a, b) => a.at - b.at).map((s) => { const what = (s.name ? s.name + ' ' : '') + amt(v, s.vol || s.ml); return `<li><span class="lp-time">${s.at == null ? '' : clock(s.at)}</span><span class="lp-tx"><b>${esc(what)}</b></span>${ibtn(`wt.lsip|${esc(s.id)}~${date || ''}`, 'trash-2', `Remove ${what}${s.at == null ? '' : ' at ' + clock(s.at)}`)}</li>`; }).join('')}</ul>` : '<p class="lp-note">No drinks logged</p>');
-const quick = (v, add, more) => `<div class="lp-quick">${[[v.w.ncup, v.w.cup], [v.w.nbottle, v.w.bottle], [v.w.nthird, v.w.third]].filter((b) => b[1] > 0).map(([n, ml]) => `<button type="button" data-act="${add}|${ml}|${esc(n)}" aria-label="Add ${esc(n)}, ${esc(amt(v, ml))}">${ic('droplet')}<b>${esc(n)}</b><span>${esc(amt(v, ml))}</span></button>`).join('')}<button type="button" data-act="${more}">${ic('plus')}<b>Other amount</b></button></div>`;
+const quick = (v, add) => `<div class="lp-quick">${[[v.w.ncup, v.w.cup], [v.w.nbottle, v.w.bottle], [v.w.nthird, v.w.third]].filter((b) => b[1] > 0).map(([n, ml]) => `<button type="button" data-act="${add}|${ml}|${esc(n)}" aria-label="Add ${esc(n)}, ${esc(amt(v, ml))}">${ic('droplet')}<b>${esc(n)}</b><span>${esc(amt(v, ml))}</span></button>`).join('')}</div>`;
 
 function day(v) {
   const n = v.next, empty = !v.total && !v.plan.length && !v.sips.length;
@@ -32,9 +33,9 @@ function day(v) {
   const due = n && (n.s === 'due' || n.s === 'missed') ? `<div class="lp-banner">${ic('bell')}<div><b>${clock(n.time)}, ${esc(amt(v, n.ml))} is ${n.s === 'due' ? 'due' : 'missed'}</b></div>${btn('wt.plan|' + esc(n.id), 'Drank it', 'btn--primary btn--s', 'check')}${btn('wt.later', 'Snooze ' + v.w.snooze + ' min', 'btn--secondary btn--s')}${btn('wt.skip|' + esc(n.id), 'Skip', 'btn--secondary btn--s')}</div>` : '';
   return cols(`<div class="lp-top">${figure(v, v.total, v.goal)}${on(v, 'showStreak') ? `<p class="lp-streak">${ic('flame')}<b>${v.streak}-day streak</b></p>` : ''}</div><p class="lp-note">${esc(paceText(v))}${n && n.s === 'up' ? ` · Next: ${esc(amt(v, n.ml))} at ${clock(n.time)}` : ''}</p>` +
     notes(v) + timeline(v, v.plan, v.total, v.goal, v.nowMin) + due + (missed.length > 1 && v.nowMin >= 1200 ? `<div class="lp-banner">${ic('clock')}<div><b>${missed.length} planned drinks missed</b></div>${btn('wt.missed', 'Review', 'btn--secondary btn--s')}</div>` : '') +
-    quick(v, 'wt.add', 'wt.custom') + `<h2 class="lp-h">Drinks today${v.sips.length ? btn('wt.undo', 'Undo last drink', 'btn--plain btn--s', 'undo-2') : ''}</h2>` + sipRows(v, v.sips),
-  (on(v, 'showChart') ? card('This week', week(v), link('wt.tab|insights', 'Last 30 days')) : '') + (needs(v) ? card('Suggestion', needs(v)) : '') +
-    (hh && hh.count > 1 ? card('Household', `<ul class="lp-list"><li><span class="lp-tx"><b>You</b></span><span>${big(v, v.total)}</span></li>${hh.others.map((o) => `<li><span class="lp-tx"><b>${esc(o.name)}</b></span><span>${big(v, o.ml)}</span></li>`).join('')}<li><span class="lp-tx"><b>Together</b></span><span>${big(v, hh.together)}</span></li></ul>`) : '') +
+    quick(v, 'wt.add') + `<h2 class="lp-h">Drinks today${v.sips.length ? btn('wt.undo', 'Undo last drink', 'btn--plain btn--s', 'undo-2') : ''}</h2>` + sipRows(v, v.sips),
+  (on(v, 'showChart') ? card('This week', week(v)) : '') + (needs(v) ? card('Suggestion', needs(v)) : '') +
+    (hh && hh.count > 1 ? card('Household', `<ul class="lp-list">${hh.others.map((o) => `<li><span class="lp-tx"><b>${esc(o.name)}</b></span><span>${big(v, o.ml)}</span></li>`).join('')}<li><span class="lp-tx"><b>Together</b></span><span>${big(v, hh.together)}</span></li></ul>`) : '') +
     `<div class="lp-row">${btn('wt.friends', 'Friends', 'btn--secondary', 'users')}${btn('wt.bell', v.w.rem ? 'Reminders on' : 'Reminders off', 'btn--secondary', v.w.rem ? 'bell' : 'bell-off')}</div>`);
 }
 function week(v) {

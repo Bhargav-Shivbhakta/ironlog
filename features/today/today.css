@@ -491,3 +491,6 @@ html[data-look="almanac"] .shell.v-today:not(.edit) .topbar .trail{visibility:vi
 /* the morning pick's row for a task the To-Do widget on this screen already shows (dedupe.js) */
 .day-row[hidden]{display:none}
 .day-listed{justify-self:start}
+/* Daylight: its cells are shorter than the other looks' and its cards roomier, so a small widget gives up padding (and the Diet ring a little size) to keep its button whole */
+[data-look="daylight"] .tpage .widget[data-size="S"]{padding-block:var(--space-2)}
+[data-look="daylight"] .tpage .widget[data-size="S"] .dr-s .ring{inline-size:84px;block-size:84px;margin-inline:auto}

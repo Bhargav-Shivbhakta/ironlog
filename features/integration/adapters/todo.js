@@ -4,9 +4,9 @@ export function createTodoAdapter(h) {
   const find = async (app, ref) => (await T()).tasks().find((t) => !t.deleted && t.from && t.from.app === app && t.from.ref === ref) || null;
   return {
     // {title, items: [string], tag, due, dueTime, from: {app, ref}} -> {id, undo}. The same app and ref twice makes one task.
-    async add({ title, items = [], tag = '', due = null, dueTime = null, from = null, household = false, notes = '', priority = 0, assignees = [] }) {
+    async add({ title, items = [], tag = '', due = null, dueTime = null, from = null, household = false, notes = '', priority = 0, assignees = [], est = 0, blockRefs = [] }) {
       const t = await T(); if (from) { const old = await find(from.app, from.ref); if (old) return { id: old.id, existed: true, undo: async () => {} }; }
-      const r = await t.addFull({ title, due, dueTime, ...(notes ? { notes } : {}), ...(priority ? { priority } : {}), ...(assignees.length ? { assignees } : {}), tags: tag ? [tag] : [], subtasks: items.map((x, i) => ({ id: 's' + i, title: x, done: false })), ...(from ? { from } : {}) }, { household });
+      const r = await t.addFull({ title, due, dueTime, ...(notes ? { notes } : {}), ...(priority ? { priority } : {}), ...(assignees.length ? { assignees } : {}), ...(est ? { est } : {}), ...(blockRefs.length ? { blockRefs } : {}), tags: tag ? [tag] : [], subtasks: items.map((x, i) => ({ id: 's' + i, title: x, done: false })), ...(from ? { from } : {}) }, { household });
       if (!r) throw new Error('Task not added'); const made = r.ids && r.ids[0]; return { id: made, undo: r.undo };
     },
     // Clock's focus session counted against a task: its focus minutes go up by `min`

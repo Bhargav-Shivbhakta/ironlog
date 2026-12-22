@@ -1,4 +1,4 @@
-// The Skin peek: what Today draws first. The same views as the full widget (widget-views-core.js; Wide and Tall are imported when drawn) on a small read model (engines/skin/read.js: the routine, the shelf, the last days of
+// The Skin peek: what Today draws first. The same views as the full widget (widget-views-core.js; the sizes above Small are imported when drawn) on a small read model (engines/skin/read.js: the routine, the shelf, the last days of
 // ticks, tonight, this week's review; no engine, no sheets, no vault, no photos, no writes). It keeps nothing on the device: every draw is read from the store.
 // The full widget loads on idle or on the first tap (lazy.js `peeks`, then upgraded('skin')). A tap before that is held and nothing is lost: the full widget is asked for
 // (ctx.ensure), it loads and redraws, and the same tap is replayed on the same control. The pressed state comes from core/ui/press.js at the shell, so it shows at once.
@@ -14,10 +14,10 @@ const style = (c, f = 'skin-widget') => (c.styled ? c.styled(`features/skin/${f}
 export async function peek(h, reg, c = {}) {      // lazy.js PEEKS: via('../skin/peek.js', 'peek')
   const css = style(c), look = c.look || (() => document.documentElement.dataset.look || 'precision');
   const draw = async (size, kind) => {
-    const wide = size === 'W' || size === 'T', [S, X] = await Promise.all([readSkin(h.store, { today: h.today() }), wide ? Promise.all([import('./widget-views-wide.js'), style(c, 'skin-wide')]).then((x) => x[0]) : null, css]);          // Wide and Tall bring their own file and rules
+    const wide = size === 'W' || size === 'T', [S, X, R] = await Promise.all([readSkin(h.store, { today: h.today() }), wide ? Promise.all([import('./widget-views-wide.js'), style(c, 'skin-wide')]).then((x) => x[0]) : null, size === 'S' ? null : import('./widget-views-rows.js'), css]);          // Wide and Tall bring their own file and rules
     const m = { S, ...viewOf(S, { today: h.today, hhmm: h.hhmm, now: Date.now }) }; S.sec = S.rsec = m.slotDefault();
     requestAnimationFrame(() => requestAnimationFrame(() => fit()));
-    return { body: widgetBody(m, size, look(), kind, X), tools: kind === 'streak' ? '' : headTools(m, size) };
+    return { body: widgetBody(m, size, look(), kind, X, R), tools: kind === 'streak' ? '' : headTools(m, size) };
   };
   reg.register({ type: 'skin', app: 'skin', title: 'Skin', icon: 'sparkles', load: (size) => draw(size, 'next') });
   reg.register({ type: 'skin-streak', app: 'skin', title: 'Skin streak', icon: 'flame', sizes: ['S'], load: () => draw('S', 'streak') });

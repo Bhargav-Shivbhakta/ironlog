@@ -19,6 +19,9 @@ import { parseTime, nextFreeSlot } from './time-parse.js';
 import { pour, askNotify } from './effects.js';
 import { addDays } from '../../engines/time/civil.js';
 import { fmt, clock, hhmm, toUnit, fromUnit, RULES } from '../../engines/water/index.js';
+import { secondTap } from '../tap-once.js';
+// the actions a double tap must not repeat
+const ONCE = /^(add|dadd|plan|ptick|duntick|ptnow|clog|llog|addplan|rm|lsip|skip|dskip|undo|dundo|accept)$/;
 
 const missedSheet = (v) => ({ t: `${v.plan.filter((p) => p.s === 'missed').length} planned drinks missed`, sub: `${big(v, v.total)} of ${big(v, v.goal)} so far`, b: `<div class="slist plist">${v.plan.filter((p) => p.s === 'missed').map((p) => `<div class="wl"><span class="t">${clock(p.time)} · ${fmt(v.w, p.ml)}<small>Missed</small></span>${SH.rowActs(v, p, false)}</div>`).join('') || '<p class="wsub">Nothing is missed</p>'}</div>` });
 const SHEETS = { missed: missedSheet, custom: SH.custom, plan: SH.plan, days: SH.days, day: SH.day, pattern: SH.pattern, settings: SH.settings, insights: (v, D) => insightsSheet(D.ins || {}), friends: friendsSheet, year: yearSheet };
@@ -195,6 +198,7 @@ export function installWater({ store = null, friends = null, bus = null, engine,
     const t = e.target.closest('[data-act^="wt."]'); if (!t) return;
     const a = t.dataset.act.slice(3), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), f = act[k]; if (!f) return;
     e.stopPropagation(); if (t.tagName === 'A') e.preventDefault();
+    const again = secondTap(e); if (again && ONCE.test(k)) return;
     if (t.closest('.lp')) { LAST.act = t.dataset.act; LAST.scope = P.el; }
     const w = t.closest('.widget'); if (w) { LAST.act = t.dataset.act; LAST.scope = w.querySelector('.widget-body') || w; }
     Promise.resolve(f(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); });

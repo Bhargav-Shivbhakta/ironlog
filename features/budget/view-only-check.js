@@ -21,6 +21,9 @@ async function check({ app, change, widths }) {
   for (const w of widths) for (const level of ['view', 'edit']) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, hasTouch: w <= 700, serviceWorkers: 'block' });
     await ctx.addInitScript(() => { try { localStorage.setItem('hub.switchPerson', '1'); localStorage.setItem('hub.viewAs', 'sam'); } catch {} });
+    // the development store reads ?partneredit=0 from the address each time it is asked, and opening a page drops the query, which turns the walk into an edit walk:
+    // for the view level, serve that store with the answer fixed
+    if (level === 'view') await ctx.route('**/doors/dev-backends.js', (r) => { const src = fs.readFileSync(path.join(ROOT, 'doors/dev-backends.js'), 'utf8'), out = src.replace(/const looks = \(\) => .*;/, 'const looks = () => true;'); if (out === src) throw new Error('dev-backends.js changed: looks() not found'); return r.fulfill({ contentType: 'application/javascript', body: out }); });
     const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 160)));
     const url = base + (level === 'view' ? '?partneredit=0' : '');
     const load = async () => { await p.goto(url); await p.waitForSelector(`.widget[data-type="${app}"][data-state="ready"]`, { timeout: 30000 }); await p.waitForTimeout(3000); };

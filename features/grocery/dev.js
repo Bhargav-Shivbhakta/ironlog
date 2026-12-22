@@ -43,6 +43,6 @@ export async function createDevGrocery({ today, hour = () => new Date().getHours
   const automations = createAutomations({ grocery: G.g, bus: G.bus, store: G.store, today, newUser: true }); await automations.load();
   const ppl = people || [{ id: 'me', name: 'Alex', allergies: [] }, { id: 'you', name: 'Sam', allergies: [{ allergen: 'peanuts', strength: 'allergy' }] }];
   const diet = sampleDiet(), model = createModel({ engine: G.g, services, automations, people: () => ppl, today, ports: { diet, busy: async () => [{ date: today(), at: '18:00', title: 'swim class' }] } }); await services.refresh();
-  const cook = createCook({ bus: G.bus, diet, kv, today, hour, me: 'me', canEditPartner: () => shared });
+  const cook = createCook({ timers: async (t) => ({ msg: t.name + ' started' }), bus: G.bus, diet, kv, today, hour, me: 'me', canEditPartner: () => shared });
   return { model, cook, engine: G.g, store: G.store, bus: G.bus, services, automations, diet };
 }

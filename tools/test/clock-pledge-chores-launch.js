@@ -96,6 +96,9 @@ async function laptop(browser, base) {
       await click('.lp [data-lp="recap"]'); const week = () => p.evaluate(() => (document.querySelector('.lp-week') || {}).innerText || ''); const a = await week(); await click('.lp [data-lpweek="1"]'); check(a && a !== await week(), 'laptop pledge: recap goes to the earlier week', [a, await week()]); await shot('pledge-recap');
     }
     if (app === 'chores') {
+      await click('.lp [data-lp="today"]'); await click('.lp [data-act="c.fit|30"]');
+      check(await has('.lp [data-act="c.fit|30"][aria-pressed="true"]') > 0 && await has('.lp .lp-card.tint') > 0, 'laptop chores: "I have 30 min" shows a plan'); await shot('chores-fit');
+      await click('.lp .lp-card.tint [data-act="c.fit|30"]'); check(await has('.lp .lp-card.tint') === 0, 'laptop chores: Clear drops the plan');
       await click('.lp [data-lp="all"]');
       if (!(await has('.lp [data-act^="c.open|"]'))) { await click('.lp [data-act="c.setup.open"], .lp [data-act="c.add.open"]'); if (await has('.sheet [data-act^="c.rm|"]')) await click('.sheet [data-act^="c.rm|"]'); await click('.sheet [data-act="c.setup.save"]'); await click('.lp [data-lp="all"]'); }
       await click('.lp [data-act^="c.open|"]'); check(await has('.lp .lp-insp [data-act^="c.del|"]') > 0 && await has('body > .sheet') === 0, 'laptop chores: a chore opens beside the list'); await shot('chores-detail');

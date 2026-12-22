@@ -27,17 +27,20 @@ function detail(m, r, extra) {
   const sec = (h, rows) => `<section><h2 class="lp-lbl">${h}</h2><div class="lp-form">${rows}</div></section>`;
   const days = p.mode === 'perweek' ? p.perWeek + ' a week' : (p.days || []).length === 7 ? 'Every day' : (p.days || []).join() === '1,2,3,4,5' ? 'Weekdays' : (p.days || []).length + ' days a week';
   const edit = 'p.sheet|edit~' + id, f = p.forfeit || {}, s = p.supporter;
-  const miss = [...Object.entries(FORFEIT_APPS), ['none', 'Nothing']].map(([k, l]) => { const on = k === 'none' ? !f.app : f.app === k; return `<button type="button" class="lp-fr" data-act="p.fo.app|${k}~${esc(id)}" aria-pressed="${on}"><span>${esc(k === 'none' ? l : on && f.title ? f.title : 'A job in ' + l)}<br><small>${k === 'none' ? '' : esc(l)}</small></span>${on ? ic('check') : ''}</button>`; }).join('');
-  const others = m.people().filter((x) => x.uid !== m.me());
-  const partner = s ? `<div class="lp-fr"><span>${esc(m.name(s.uid))}<br><small>${s.state === 'agreed' ? (s.role === 'referee' ? 'Gives me the OK before I claim' : 'Cheers me on') : 'Asked, waiting'}</small></span>${btn('p.stop|' + id, 'Stop')}</div>` + (s.state === 'agreed' ? sw('p.nudge|' + id, 'Nudge after 2 misses', s.nudge !== false) : '')
-    : others.map((x) => `<div class="lp-fr"><span>${esc(x.name)}</span>${btn('p.inv|' + id + '~' + x.uid + '~supporter', 'Cheers me on')}${btn('p.inv|' + id + '~' + x.uid + '~referee', 'Gives me the OK')}</div>`).join('') || '<div class="lp-fr"><span>Nobody else in your home or circle yet</span></div>';
+  const ICON = { chores: 'spray-can', schedule: 'clock', todo: 'list-checks', none: 'ban' };
+  const miss = [...Object.entries(FORFEIT_APPS), ['none', 'Nothing']].map(([k, l]) => { const on = k === 'none' ? !f.app : f.app === k; return `<button type="button" class="lp-fr" data-act="p.fo.app|${k}~${esc(id)}" aria-pressed="${on}"><span class="lp-ico" data-app="${k === 'none' ? '' : k}">${ic(ICON[k])}</span><span>${esc(k === 'none' ? l : on && f.title ? f.title : 'A job in ' + l)}${k === 'none' ? '' : `<br><small>${esc(l)}</small>`}</span>${on ? ic('check') : ''}</button>`; }).join('');
+  // one person at a time helps with a pledge, as drawn: a switch, then their role. Changing the role asks them again.
+  const role = (uid, k, label) => `<button type="button" aria-pressed="${s.role === k}"${s.role === k ? '' : ` data-act="${esc('p.inv|' + id + '~' + uid + '~' + k)}"`}>${label}</button>`;
+  const help = (uid) => sw(s ? 'p.stop|' + id : 'p.inv|' + id + '~' + uid + '~supporter', 'Let ' + esc(m.name(uid)) + ' help', !!s, s && s.state !== 'agreed' ? 'Asked, waiting' : '');
+  const partner = s ? help(s.uid) + `<div class="lp-fr"><span>${esc(m.name(s.uid))}’s role</span><span class="lp-seg" role="group" aria-label="${esc(m.name(s.uid))}’s role">${role(s.uid, 'supporter', 'Supporter')}${role(s.uid, 'referee', 'Referee')}</span></div>` + (s.state === 'agreed' ? sw('p.nudge|' + id, 'Nudge after 2 misses', s.nudge !== false) : '')
+    : m.people().filter((x) => x.uid !== m.me()).map((x) => help(x.uid)).join('') || '<div class="lp-fr"><span>Nobody else in your home or circle yet</span></div>';
   return `<div class="lp-row"><button type="button" class="lp-btn lp-btn--ghost" data-lpdetail="">${ic('chevron-left')}Pledges</button><span class="lp-sp"></span>${btn('p.del|' + id, 'Delete pledge', 'sec', 'trash-2')}<button type="button" class="lp-btn lp-btn--pri" data-lpdetail="">Done</button></div>` +
     `<h1 class="lp-dtitle">${esc(p.title)}</h1><div class="lp-two"><div class="lp-stack">` +
     sec('Ticks', go(r.linked ? 'zap' : 'hand', 'Ticks from', r.linked ? esc(m.srcName(p)) : 'I tick it', edit) + go('calendar-days', 'Days', esc(days), edit) + go('target', 'Length', Number(p.length) + ' days', edit) + (r.linked ? sw('p.auto|' + id, 'Let the app tick it', p.auto !== 'manual') : '')) +
     sec('Reminders', sw('p.rm.on|' + id, 'Remind me', rm.on !== false) + (rm.on === false ? '' : go('clock', 'Time', esc(stats.clock(remind.remindAt(p))), 'p.sheet|set~' + id) + sw('p.rm.only|' + id, 'Only if not done', rm.onlyIfNotDone !== false) + sw('p.rm.early|' + id, 'Early warning', rm.early !== false, 'Tells you when a miss would end the pledge')) + go('clock', 'Rest days and pause', '', 'p.sheet|set~' + id)) +
     sec('Prize', go('gift', 'Prize', esc((p.prize && p.prize.name) || 'None'), edit) + go('camera', 'Photo', p.prize && p.prize.image ? 'Added' : 'None', edit) + (p.prize && p.prize.amount > 0 ? sw('p.bud|' + id, 'Set the prize money aside in Budget', !!(p.budget && p.budget.ref)) : '')) +
     '</div><div class="lp-stack">' +
-    sec('If I miss', miss + (f.app ? `<div class="lp-fr"><label for="lp-job" class="sr-only">The job</label><input id="lp-job" class="input" data-in="p.fo.t" maxlength="80" value="${esc(f.title || '')}">${btn('p.fo.save|' + id, 'Save')}</div>` : '') + go('shield-check', 'Stakes', '', 'p.sheet|miss~' + id)) +
+    sec('If I miss', miss + (f.app ? `<div class="lp-fr"><label for="lp-job" class="sr-only">The job</label><input id="lp-job" class="input" data-in="p.fo.t" maxlength="80" value="${esc(f.title || '')}">${btn('p.fo.save|' + id, 'Save')}</div>` : '')) +
     sec('Partner', partner + sw('p.cfg|shareTitles', 'Show pledge names to my partners', !!extra.shareTitles) + go('users', 'Cheers and people', '', 'p.sheet|squad')) + '</div></div>';
 }
 const pages = {
@@ -74,10 +77,14 @@ const pages = {
     return `<div class="lp-cols"><div><p class="lp-total"><b>${r.kept}</b> of ${r.total} ticks kept</p><p class="lp-lead">${esc(r.headline)}</p><div class="lp-row" style="margin:12px 0">${U.back === 1 && m.engine.canRemind() ? btn('p.remind.recap', 'Remind me at 8 pm', 'pri', 'bell') : ''}${(U.back === 1 ? btn('p.sheet|recap', 'Why?', 'ghost') : '')}</div><div class="lp-form">${rows}</div>${r.line ? `<p class="lp-lead" style="margin-top:12px">${ic('info')} ${esc(r.line)}</p>` : ''}</div>` +
       `<div><div class="lp-blkh"><h2 class="lp-hh">New pledge ideas</h2></div><div class="lp-form">${ideas(m)}</div></div></div>`;
   },
-  partner(m) {
-    const mine = m.rows().filter((r) => r.p.supporter);
-    const list = mine.map((r) => `<button type="button" class="lp-fr" data-act="p.sheet|partner~${esc(r.id)}"><span>${esc(r.p.title)}<br><small>${esc(m.name(r.p.supporter.uid))} is ${r.p.supporter.state === 'agreed' ? r.p.supporter.role === 'referee' ? 'referee' : 'supporter' : 'asked'}</small></span>${ic('chevron-right')}</button>`).join('');
-    return `<div class="lp-cols"><div><h2 class="lp-hh">People helping each other</h2><p class="lp-lead" style="margin-bottom:12px">Only status and streak are shared. Notes, numbers and photos never are.</p>${btn('p.sheet|squad', 'People and cheers', 'sec', 'users')}</div><div><h2 class="lp-hh">Yours, shared</h2>${list ? `<div class="lp-form">${list}</div>` : '<p class="lp-lead">Nobody helps with a pledge yet. Open a pledge, then Partner.</p>'}</div></div>`;
+  // as drawn (pledge-partner): what people ask of me, their pledges I help with, then mine that they help with
+  partner(m, U) {
+    const sq = U.sq || { supporting: [], invites: [] }, names = !!(U.cfg && U.cfg.shareTitles);
+    const asks = sq.invites.map((x) => `<div class="lp-card tint"><h2 class="lp-hh">${esc(x.owner.name)} asks you</h2><p class="lp-lead">${esc(x.title)} · ${x.role === 'referee' ? 'to give them the OK before the prize' : 'to cheer them on'}</p><div class="lp-row" style="margin:10px 0 0">${btn('p.acc|' + x.id + '~' + x.owner.uid, 'Accept', 'pri')}${btn('p.dec|' + x.id + '~' + x.owner.uid, 'No thanks')}</div></div>`).join('');
+    const theirs = sq.supporting.map((x) => `<div class="lp-fr"><span class="lp-av p2" aria-hidden="true">${esc(String(x.owner.name).charAt(0).toUpperCase())}</span><span>${esc(x.view.title)}<br><small>${esc(x.owner.name)}${x.view.line ? ' · ' + esc(x.view.line) : ''}</small></span><span class="v">${Number(x.view.streak) || 0} in a row</span>${btn('p.cheer|' + x.owner.uid + '~' + x.view.id, 'Cheer', 'sec', 'heart-handshake')}</div>`).join('');
+    const list = m.rows().filter((r) => r.p.supporter).map((r) => `<button type="button" class="lp-fr" data-act="p.sheet|partner~${esc(r.id)}"><span>${esc(r.p.title)}<br><small>${esc(m.name(r.p.supporter.uid))} is ${r.p.supporter.state === 'agreed' ? r.p.supporter.role === 'referee' ? 'referee' : 'supporter' : 'asked'}</small></span>${ic('chevron-right')}</button>`).join('');
+    return `<div class="lp-cols"><div class="lp-stack">${asks}<section><h2 class="lp-hh">Pledges you help with</h2>${theirs ? `<div class="lp-form">${theirs}</div>` : '<p class="lp-lead">None yet.</p>'}<p class="lp-sub2" style="margin-top:8px">Only status and streak are shared. Notes, numbers and photos never are.</p></section></div>` +
+      `<div class="lp-stack"><section><h2 class="lp-hh">Yours, shared</h2>${list ? `<div class="lp-form">${list}</div>` : '<p class="lp-lead">Nobody helps with a pledge yet.</p>'}</section><div class="lp-form"><button type="button" class="lp-fr" role="switch" aria-checked="${names}" data-act="p.cfg|shareTitles"><span>Show pledge names to my partners</span><span class="lp-sw" aria-hidden="true"></span></button></div></div></div>`;
   },
 };
 
@@ -87,6 +94,7 @@ export async function mountLaptop(el, { handle, tab }) {
     draw: async (t) => {
       if (!m.b) await m.load();
       U.cfg = await m.engine.settings();
+      if (t === 'partner') U.sq = { supporting: await m.engine.supporting().catch(() => []), invites: await m.engine.invites().catch(() => []) };
       const seg = t === 'pledges' ? `<div class="lp-seg" role="group" aria-label="Which pledges">${[['active', 'Active'], ['finished', 'Finished']].map(([k, l]) => `<button type="button" data-lpshow="${k}" aria-pressed="${U.show === k}">${l}</button>`).join('')}</div>` : '';
       const rec = t === 'recap' ? m.engine.recap(weekOf(addDays(m.T(), -7 * U.back))) : null, d = (k) => new Date(k + 'T12:00:00Z').toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
       const weeks = rec ? `<button type="button" class="lp-ib" data-lpweek="1" aria-label="Earlier week">${ic('chevron-left')}</button><b class="lp-week">${esc(d(rec.week.from))} to ${esc(d(rec.week.to))}</b><button type="button" class="lp-ib" data-lpweek="-1" aria-label="Later week"${U.back <= 0 ? ' disabled' : ''}>${ic('chevron-right')}</button>${btn('p.card.week|' + rec.week.from, 'Share card', 'sec', 'share-2')}` : '';

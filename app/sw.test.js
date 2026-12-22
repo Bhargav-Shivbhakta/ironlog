@@ -125,3 +125,11 @@ test('a tap brings an open window of that page forward, else opens one', async (
   await tap(BASE + 'app/todo/index.html#todo'); await tap(BASE + 'app/index.html#calendar'); await tap(BASE + 'app/clock/index.html#clock');
   assert.deepEqual(log, [['navigate', BASE + 'app/todo/index.html#todo'], ['focus', BASE + 'app/todo/index.html#todo-board'], ['navigate', BASE + 'app/index.html#calendar'], ['focus', BASE + 'app/'], ['open', BASE + 'app/clock/index.html#clock']]);
 });
+test('a second name (ALIASES, written by the release build) is cached from the one download', async () => {
+  const src = fs.readFileSync(path.join(REPO, 'app/sw.js'), 'utf8').replace('const ALIASES = {};', "const ALIASES = { 'assets/today.css': 'features/today/today.css' };");
+  const self = { location: { href: BASE + 'app/sw.js' } }; vm.runInNewContext(src, { self, URL, Response, Request, console, fetch: () => { throw new Error('no network'); } });
+  const caches = memCaches(), up = site(); await self.__sw.precache(caches, up.f);
+  assert.equal(up.log.filter((u) => /assets\/today\.css/.test(u)).length, 0, 'not downloaded');
+  const off = site(() => true), res = await self.__sw.handle(get('assets/today.css'), caches, off.f);
+  assert.equal(res.status, 200); assert.match(await res.text(), /\.wgrid/);
+});

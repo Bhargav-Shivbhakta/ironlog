@@ -23,6 +23,7 @@ const check = (ok, what) => { if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAI
     if (shots) await p.screenshot({ path: `${shots}/today-cards-${w}.png`, fullPage: true });
     if (await tap('[data-act="day.onboard"]')) { check(/Step 1 of 5/.test(await dialog()), `${w} onboarding opens at step 1 of 5`); await shut(); }
     if ((await cards()).includes('pick') && await tap('[data-act="day.confirm"]')) { check(/Picked for today/.test(await toast()) && (await cards()).includes('picks'), `${w} morning pick confirms`); await undo(); check((await cards()).includes('pick'), `${w} Undo brings the suggestion back`); await tap('[data-act="day.confirm"]'); }
+    if (await p.locator('.day-listed').count()) await tap('.day-listed');      // the pick steps back for what the To-Do widget shows: bring its rows back to act on them
     const left = () => p.locator('.day-card .day-row:not(.is-done)').count();
     const n = await left();
     if (await tap('.day-card [data-act^="day.done"]')) { check(await left() < n && /Undo/.test(await toast()), `${w} Done acts and offers Undo`); await undo(); check(await left() === n, `${w} Undo restores it`); }

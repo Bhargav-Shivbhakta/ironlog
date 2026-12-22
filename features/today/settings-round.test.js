@@ -80,3 +80,18 @@ test('Insights charts: the plan line comes from the person\'s own goal; no goal,
   assert.equal(radarSVG([{ name: 'A', rate: 1 }, { name: 'B', rate: 0.5 }, { name: 'C', rate: null }]), '');
   assert.match(radarSVG([{ name: 'A', rate: 1 }, { name: 'B', rate: 0.5, prev: 1 }, { name: 'C', rate: 0 }]), /A 100%/);
 });
+
+test('Insights extras: 14 days of rings, training lines with tonnes, diet averages, and the days-on-plan streak', async () => {
+  const { extras, planStreak } = await import('./insights-model.js');
+  const rec = { trainingPlan: [{ week: { Monday: { status: 'Train' }, Tuesday: { status: 'Train' } } }], checkins: [{ date: '2026-03-02', weight: 80 }],
+    workouts: [{ date: '2026-03-02', exercises: { a: { sets: [{ weight: 100, reps: 5 }, { weight: 40, reps: 10, type: 'warmup' }] } } }] };     // 2026-03-02 is a Monday
+  const diet = new Map([['2026-03-01', { kcal: 2000, protein: 150, goalK: 2000, goalP: 150 }], ['2026-03-02', { kcal: 2000, protein: 90, goalK: 2000, goalP: 150 }], ['2026-03-03', { kcal: 2000, protein: 150, goalK: 2000, goalP: 150 }]]);
+  const e = extras(rec, { today: '2026-03-04', diet });
+  assert.deepEqual(e.training, ['Sessions 1 of 2 · weigh-ins 1 of 7', 'Lifted 0.5 t in 7 days']);
+  assert.deepEqual(e.diet, ['Calories on target 3 of 3 · protein goal 2 of 3', `Average ${(2000).toLocaleString()} kcal · 130 g protein`]);
+  assert.deepEqual(planStreak(rec, { today: '2026-03-04', start: '2026-03-01', diet }), { cur: 0, best: 2 });      // Tuesday's session was missed
+  assert.equal(planStreak(rec, { today: '2026-03-04', diet: new Map() }), null);
+  assert.deepEqual(extras({}, { today: '2026-03-04' }), {});
+  const v = view({ water: [{ date: '2026-03-03', sips: [{ ml: 1000 }] }] }, { today: '2026-03-04', waterGoal: () => 2000 });
+  assert.equal(v.apps[0].strip.length, 14); assert.equal(v.apps[0].strip[13], 0.5); assert.equal(v.apps[0].strip[0], null);
+});

@@ -8,6 +8,9 @@ import { keepFocus, focusOn } from '../keep-focus.js';
 import { widgetBody, headTools } from './widget-views.js';
 import { fit } from './fit.js';
 import { ic, esc, mmss } from './html.js';
+import { secondTap } from '../tap-once.js';
+// the actions a double tap must not repeat
+const ONCE = /^(tick|all|dsave|xadd|xwadd|xwdel|remove|lrm|lnew|refill|send|sendall|accept|declineall|cpost|ccopy|cshare|cremove|msadd|mstick|wsave|mrsave|psave)$/;
 
 const DETENT = { milestones: 'large', month: 'large', routine: 'large', weekly: 'large', tonight: 'large', products: 'large', add: 'large', compare: 'large', scan: 'large', share: 'large', face: 'large', guide: 'large', wish: 'medium', buddy: 'medium', community: 'large', croutine: 'large', cshare: 'large', creviews: 'large', vault: 'medium', newkey: 'medium', key: 'medium', start: 'large', settings: 'large', step: 'medium', photo: 'medium', product: 'medium' };
 
@@ -66,7 +69,7 @@ export function installSkin({ model: m, app, registry, look = () => document.doc
     await sheetCode(); X.stop(); await X.prep(n, arg);
     if (['add', 'product', 'compare', 'vault', 'key', 'newkey', 'photo', 'settings'].includes(n) && !app.A.settings) await app.load();
     if (n === 'routine') { await m.loadDay(m.S.off); }
-    if (n === 'milestones' || n === 'month') { await app.load(); app.A.pg.editStart = false; }
+    if (n === 'milestones' || n === 'month') { await app.load(); app.A.pg.editStart = arg === 'start'; }
     if (n === 'add' && !app.A.draft) app.act.draft();
     if (n === 'compare') await app.load(); if (n === 'newkey') await app.act.nkstart(); if (n === 'settings') D.svc = services ? await services.settings() : [];
     if (n === 'weekly' || n === 'tonight') { m.S.wtext = n === 'weekly' ? m.S.wtext : null; }
@@ -104,7 +107,7 @@ export function installSkin({ model: m, app, registry, look = () => document.doc
     sheet: async (a) => { closeMenu(); const i = a.indexOf('~'); await show(i < 0 ? a : a.slice(0, i), i < 0 ? undefined : a.slice(i + 1)); return null; },
     close: () => { closeSheet(); return null; }, pop: (a, t) => { openMenu(t); return null; },
     vcreate: async () => { const r = await app.act.vcreate(); if (app.A.key) await show('key'); return r; },
-    draft: async () => { await app.act.draft(); await show('add'); return null; },
+    draft: async (key) => { await app.act.draft(key); await show('add'); return null; },
     dset: (a) => { const i = a.indexOf('|'); return app.act.dset(a.slice(0, i), a.slice(i + 1)); },
     cardact: () => null,
     kcopy: async () => { try { await navigator.clipboard.writeText(app.A.key.text); return { msg: 'Key copied', noUndo: true }; } catch { return { msg: 'Copy did not work. Select the key and copy it.', noUndo: true }; } },
@@ -117,6 +120,7 @@ export function installSkin({ model: m, app, registry, look = () => document.doc
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-act^="k."]'); if (!t) return; const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
     if (t.tagName === 'A') e.preventDefault(); const f = all()[k]; if (!f) return; e.stopPropagation(); if (k !== 'pop') closeMenu();
+    const again = secondTap(e); if (again && ONCE.test(k)) return;
     t.classList.add('is-press');
     setTimeout(() => { t.classList.remove('is-press'); (async () => { if (NEEDS_OK.has(k) && t.dataset.confirm && !(await confirmDialog({ title: t.dataset.confirm === '1' ? 'Remove this?' : t.dataset.confirm, confirm: 'Yes, do it' }))) return; const r = await f(v, t); if (k === 'sheet' || k === 'close' || k === 'pop' || k === 'cardact') return k === 'close' ? refresh() : undefined; await done(r, { begin: 'k.play', play: 'k.pause', stop: 'k.play' }[k]); })().catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); }); }, 0);
   }, true);

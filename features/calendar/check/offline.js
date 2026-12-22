@@ -36,6 +36,8 @@ if (process.env.DEBUG_CAL) {
   patch('engines/calendar/engine-more.js', '    for (const cal of S.settings.calendars) {', "    console.warn((performance.now() | 0) + ' CALDBG r cals'); for (const cal of S.settings.calendars) {");
   patch('engines/calendar/engine-more.js', '    for (const b of S.settings.filters.show.busy', "    console.warn((performance.now() | 0) + ' CALDBG r busy'); for (const b of S.settings.filters.show.busy");
   patch('engines/calendar/engine-more.js', '    let list = out.filter((i) => i.date >= from && i.date <= to);', "    console.warn((performance.now() | 0) + ' CALDBG r end'); let list = out.filter((i) => i.date >= from && i.date <= to);");
+  patch('engines/calendar/call.js', "if (typeof call !== 'function') return fail('unavailable');", "const t0_ = performance.now() | 0; console.warn(t0_ + ' CALDBG call ' + name); if (typeof call !== 'function') return fail('unavailable');");
+  patch('engines/calendar/call.js', "    try { const r = await withTimeout(", "    try { console.warn((performance.now() | 0) + ' CALDBG call try ' + name + ' ' + i); const r = await withTimeout(");
   patch('features/calendar/acts.js', "'cal.add': async (k) => { ctx.closeMenu(); UI.draft = newDraft(V(), k === 'reminder' ? 'reminder' : 'event'); await ctx.show('edit', { draft: UI.draft }); await clash(); },", "'cal.add': async (k) => { try { console.warn((performance.now() | 0) + ' CALDBG act add'); ctx.closeMenu(); console.warn((performance.now() | 0) + ' CALDBG act V ' + !!V()); UI.draft = newDraft(V(), k === 'reminder' ? 'reminder' : 'event'); console.warn((performance.now() | 0) + ' CALDBG act draft'); await ctx.show('edit', { draft: UI.draft }); console.warn((performance.now() | 0) + ' CALDBG act shown'); await clash(); } catch (e) { console.warn((performance.now() | 0) + ' CALDBG act ERR ' + (e && e.stack || e).toString().slice(0, 300)); throw e; } },");
 }
 patch('doors/backends.js', 'auth = sdk.auth.getAuth(app),', `auth = ((a) => (sdk.auth.connectAuthEmulator(a, 'http://${AUTH}', { disableWarnings: true }), a))(sdk.auth.getAuth(app)),`);
@@ -72,6 +74,20 @@ const admin = (m) => require(require.resolve('firebase-admin/' + m, { paths: [pa
     await consent();
     await page.reload(); await page.waitForSelector('input[name="password"], ' + W + '[data-state="ready"]', { timeout: 60000 }); const stays = !(await page.locator('input[name="password"]').count()); await ok(stays, 'a reload keeps the person signed in'); if (!stays) throw new Error('signed out by a reload: stopping here');
     await consent(); await ready(); await add('Online lunch today at 1pm', 'Online lunch'); let on = false; for (let i = 0; i < 20 && !on; i++) { await page.waitForTimeout(500); on = await inDb('Online lunch'); } await ok(on, 'online: an event added with Add reaches the database');
+    // ---- A10: door ready on slow 4G with a 4x slower CPU, cold (no service worker, no cached files) and warm (as in features/notes/test/offline.js) ----
+    if (!process.env.NO_TIMING) {
+      const cdp = await ctx.newCDPSession(page); await cdp.send('Network.enable');
+      const slow = async (on) => { await cdp.send('Network.emulateNetworkConditions', on ? { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 93750 } : { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); await cdp.send('Emulation.setCPUThrottlingRate', { rate: on ? 4 : 1 }); };
+      // ready = the real widget drawn from the data (it holds the week strip AND the Add button wired to the app), not only the first-paint copy
+      const time = async (tag) => { const t = Date.now(); await page.goto(url); await page.waitForSelector(W, { timeout: 120000 }); const first = Date.now() - t; await page.waitForSelector(W + '[data-state="ready"]', { timeout: 120000 }); await page.waitForFunction(() => document.body.innerText.includes('Online lunch'), null, { timeout: 120000 }); const all = Date.now() - t;
+        const res = await page.evaluate(() => { const r = performance.getEntriesByType('resource'); return { files: r.length, kb: Math.round(r.reduce((n, x) => n + (x.transferSize || 0), 0) / 1024) }; }); console.log('note: ' + JSON.stringify({ [tag]: { firstMs: first, readyMs: all, ...res } })); return all; };
+      await page.evaluate(async () => { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); });
+      await cdp.send('Network.clearBrowserCache'); await page.goto('about:blank');
+      await slow(true); await cdp.send('Network.setCacheDisabled', { cacheDisabled: true }); const coldMs = await time('cold');
+      await cdp.send('Network.setCacheDisabled', { cacheDisabled: false }); await page.waitForTimeout(8000); await page.goto('about:blank'); const warmMs = await time('warm'); await slow(false);
+      await ok(coldMs <= 1500, `door ready with the event shown, cold, slow 4G + 4x CPU: ${coldMs} ms (limit 1500)`); await ok(warmMs <= 500, `door ready, warm: ${warmMs} ms (limit 500)`);
+      await page.goto(url); await ready(); await page.waitForTimeout(3000);
+    }
     // a first visit only (no sheet opened before going offline, apart from the one above): the service worker must hold every Calendar chunk
     await page.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready); await page.waitForTimeout(3000); await page.reload(); await ready(); await page.waitForTimeout(6000);
     await server.shut(); await shutGate(); await ctx.setOffline(true);

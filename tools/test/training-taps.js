@@ -32,11 +32,16 @@ async function ready(p, page) {
 }
 (async () => {
   let fails = 0; const rows = [];
-  for (const look of looks) for (const W of widths) {
+  // a job whose widths none of --widths covers (a laptop job asked for at 390 only, as tapcount-all.js plans one width per file) still runs, once,
+  // at 1440 (minWidth) or 390 (maxWidth): a SKIP alone would leave the job uncounted
+  const fits = (j, W) => !((j.minWidth && W < j.minWidth) || (j.maxWidth && W > j.maxWidth)), extra = [];
+  for (const j of jobs) if (!widths.some((W) => fits(j, W))) { const W = j.minWidth ? Math.max(1440, j.minWidth) : Math.min(390, j.maxWidth || 390); if (!widths.includes(W) && !extra.includes(W)) extra.push(W); }
+  for (const look of looks) for (const W of [...widths, ...extra]) {
     const r = await open({ page, look, W, larger: false }); const p = r.p; let n = 0;
     for (const j of jobs) {
       // a job can name its own page ("page") and the widths it is for ("minWidth", "maxWidth"): the laptop jobs run on the Training door at 701 px and up
-      if ((j.minWidth && W < j.minWidth) || (j.maxWidth && W > j.maxWidth)) { rows.push(`SKIP ${look} ${W} | ${j.name} | not for this width`); if (V) console.log(rows[rows.length - 1]); continue; }
+      if (extra.includes(W) && widths.some((x) => fits(j, x))) continue;      // an added width runs only the jobs that had no width
+      if (!fits(j, W)) { rows.push(`SKIP ${look} ${W} | ${j.name} | not for this width`); if (V) console.log(rows[rows.length - 1]); continue; }
       const pg = j.page || page;
       if (!T.chained(j)) { await p.evaluate(async (hash) => { try { history.replaceState(null, '', location.pathname + location.search + hash); localStorage.clear(); sessionStorage.clear(); for (const d of (indexedDB.databases ? await indexedDB.databases() : [])) indexedDB.deleteDatabase(d.name); } catch (e) { /* none */ } }, j.keepHash && pg.includes('#') ? pg.slice(pg.indexOf('#')) : '').catch(() => {}); if (p.url().replace(/[?#].*$/, '') === 'http://hub.test/' + pg.replace(/[?#].*$/, '') && p.url().includes(pg.replace(/#.*$/, ''))) await r.reload(); else { await p.goto('http://hub.test/' + pg); await p.waitForTimeout(1200); await r.apply(); } } await ready(p, pg); let taps = 0, err = null;
       try {

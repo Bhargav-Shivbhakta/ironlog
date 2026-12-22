@@ -31,8 +31,8 @@ export async function peek(h, reg, c = {}) {      // lazy.js PEEKS: via('../chor
   window.addEventListener('resize', () => fit());
   const waiting = [], done = () => { full = true; document.removeEventListener('click', held, true); document.removeEventListener('hub:upgraded', up); waiting.splice(0).forEach((f) => f()); }, up = (u) => { if (u.detail === 'chores') done(); };
   const held = (e) => {
-    if (full) return; const t = e.target.closest('[data-act^="c."]'); if (!t) return;
-    e.stopPropagation(); e.preventDefault(); const act = t.dataset.act;
+    if (full) return; const t = e.target.closest('[data-act^="c."]'); if (!t || t.closest('[data-type="cook"],[data-type="grocery"]')) return;      // Cook together's controls are c.* too
+    e.stopImmediatePropagation(); e.preventDefault();      // Immediate: the full widget listens on the document too, and would act on this tap before the replay does const act = t.dataset.act;
     (c.ensure ? Promise.resolve(c.ensure('chores')).then(done) : new Promise((ok) => waiting.push(ok))).then(() => {
       const el = t.isConnected ? t : [...document.querySelectorAll('[data-act]')].find((x) => x.dataset.act === act);
       if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY }));

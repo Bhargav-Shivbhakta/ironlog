@@ -14,10 +14,10 @@ const VIEWS = [
   ['allergy-check', [`.widget[data-type="diet"] ${q('d.sheet|log')}`, '@fill:[data-lq]:peanut', sh + '[data-act^="d.l.log|f:"]']], ['new-food', [`.widget[data-type="diet"] ${q('d.sheet|log')}`, sh + q('d.l.new|scan')]], ['allergies', [...via('settings'), sh + q('d.sheet|allergies')]],
   ...[['library'], ['recipes', 'd.sheet|recipes'], ['foods', 'd.sheet|foods'], ['slots', 'd.sheet|slots'], ['history', 'd.sheet|history'], ['progress', 'd.sheet|progress'], ['goals', 'd.sheet|goals'], ['cook', 'd.sheet|cook'], ['programme', 'd.sheet|programme'], ['backup', 'd.sheet|backup']].map(([n, a]) => ['app-' + n, a ? [...via('library'), sh + q(a)] : via('library')]),
   ['app-recipe-new', [...via('library'), sh + q('d.sheet|recipes'), sh + q('d.a.recipe|'), '@fill:[data-ap="rec.name"]:Chili', sh + '[data-act^="d.a.ri.add|"]', sh + q('d.a.pot')]],
-  ['app-recipe-edit', [...via('library'), sh + q('d.sheet|recipes'), sh + '[data-act^="d.a.recipe|r-"]']],
+  ['app-recipe-edit', [...via('library'), sh + q('d.sheet|recipes'), sh + ':is([data-act^="d.a.recipe|r-"], [data-act^="d.x.rv|"])', '@opt:[data-act^="d.x.redit|"]']],   // laptop: a recipe's page, then Edit
   ['app-food-new', [...via('library'), sh + q('d.sheet|foods'), sh + q('d.a.food|'), sh + q('d.a.al|allergens|milk')]],
   ['app-slot', [...via('library'), sh + q('d.sheet|slots'), sh + q('d.a.slot|')]],
-  ['app-cook-result', [...via('library'), sh + q('d.sheet|cook'), sh + q('d.a.cg.new'), '@fill:[data-ap="cook.guest.name"]:Sam', sh + q('d.a.cg|peanuts'), sh + q('d.a.cg.save'), sh + q('d.a.cgo'), sh + '[data-act^="d.a.cr|"]']],
+  ['app-cook-result', [...via('library'), sh + q('d.sheet|cook'), sh + q('d.a.cg.new'), '@fill:[data-ap="cook.guest.name"]:Sam', sh + q('d.a.cg|peanuts'), sh + q('d.a.cg.save'), sh + q('d.a.cgo') + ':visible', sh + '[data-act^="d.a.cr|"]']],
   ['cook-menu', via('cook')], ['yield', via('yield')], ['app-slot-schedule', [...via('library'), sh + q('d.sheet|slots'), sh + q('d.a.slot|'), sh + q('d.a.sch')]],
   ['app-programme-new', [...via('library'), sh + q('d.sheet|programme'), sh + q('d.a.pgnew')]],
   ['low', [`.widget[data-type="diet"] .dw-pan ${q('d.sheet|low')}`]],
@@ -40,9 +40,10 @@ const overflow = () => { const out = []; const root = document.querySelector('.s
     for (const [name, steps] of group.views) { if (only && !only.split(',').includes(name)) continue;
       await p.evaluate(() => history.replaceState(null, '', location.pathname + location.search)).catch(() => {});   // a page route stays in the address: clear it so the reload starts clean
       await r.reload(); let ok = true;
-      for (const s of steps) { try { if (s.startsWith('@range:')) { const i = s.lastIndexOf(':'), sel = s.slice(7, i), v = s.slice(i + 1); await p.locator(sel).first().evaluate((el, x) => { el.value = x; el.dispatchEvent(new Event('input', { bubbles: true })); }, v); } else if (s.startsWith('@fill:')) { const i = s.lastIndexOf(':'), sel = s.slice(6, i), v = s.slice(i + 1); await p.locator(sel).first().fill(v); } else await p.locator(s).first().click({ timeout: 3000 }); await p.waitForTimeout(450); } catch (e) { res.push(`${name}: could not open (${s.slice(0, 50)})`); ok = false; break; } }
+      for (const s of steps) { try { if (s.startsWith('@range:')) { const i = s.lastIndexOf(':'), sel = s.slice(7, i), v = s.slice(i + 1); await p.locator(sel).first().evaluate((el, x) => { el.value = x; el.dispatchEvent(new Event('input', { bubbles: true })); }, v); } else if (s.startsWith('@fill:')) { const i = s.lastIndexOf(':'), sel = s.slice(6, i), v = s.slice(i + 1); await p.locator(sel).first().fill(v); } else if (s.startsWith('@opt:')) { const o = p.locator(s.slice(5)).first(); if (await o.count()) await o.click({ timeout: 3000 }); } else await p.locator(s).first().click({ timeout: 3000 }); await p.waitForTimeout(450); } catch (e) { res.push(`${name}: could not open (${s.slice(0, 50)}) ${process.env.WHY ? String(e.message).slice(0, 700) : ''}`); ok = false; break; } }
       if (!ok) { fails++; continue; }
       if (group.views === SETUP || await p.locator('.d-page').count()) await p.addStyleTag({ content: '.widget,.dev-theme{visibility:hidden}' });   // the widget is under the full-screen setup: not part of what is seen
+      if (await p.locator('.sheet').count()) await p.addStyleTag({ content: '[inert],.d-page{visibility:hidden}' });   // what a sheet covers (behind its scrim) is not part of what is seen
       const bad = [];
       for (const [n, f] of [['overlap', () => R.overlap(p)], ['text13', () => R.text13(p)], ['targets', () => R.targets(p)], ['contrast', () => contrast(p)]]) { try { const x = await f(); (x.fails || []).slice(0, 3).forEach((m) => bad.push(n + ': ' + m)); } catch (e) { bad.push(n + ' harness: ' + e.message.split('\n')[0]); } }
       (await p.evaluate(overflow)).forEach((m) => bad.push('overflow: ' + m));

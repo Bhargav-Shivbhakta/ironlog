@@ -199,7 +199,7 @@ The table above still holds for every other control. Phone (below 701 px); the l
 ## Every control, and where it lives (launch check A1, 2026-12-22)
 Generated from a browser walk of every phone sheet, laptop page and widget on the made-up data pages, plus the tap job files. "Label" is the first label seen
 (it names one instance, e.g. one item). "browser" = drawn and visible there; "tap job" = clicked with a real click by `tools/test/jobs/grocery*.json`;
-"not checked" = drawn only in a state the walk did not reach. Visible is not the same as exercised: only "tap job" rows were clicked through.
+"clicked" = real click in a browser script on the made-up data pages, with the state set up (some states were put in by replacing an engine answer: idea list, skipped list, due staples, offers, receipt and scan results). Visible is not the same as exercised: only "tap job" rows were clicked through.
 The old app's controls and their new homes are in "Control by control against the live app" above; three of them moved since:
 | Old control | Now |
 |---|---|
@@ -212,21 +212,22 @@ The old app's controls and their new homes are in "Control by control against th
 | `c.addrec` | Add a recipe for Alex | cook, laptop:cook | browser |
 | `c.cook` | Start cooking | cook served and logged, widget | browser, tap job |
 | `c.log` | Log mine | cook, laptop:cook | browser, tap job |
-| `c.make` |  | drawn by g10-a.js | not checked |
+| `c.timer` | 12 min timer | drawn by sheets-b.js (Cook method step that names a time) | clicked |
+| `c.make` |  | drawn by g10-a.js | clicked |
 | `c.rmrec` | Remove | cook, laptop:cook | browser, tap job |
 | `c.saveweight` |  | drawn by controller.js, sheets-b.js | tap job |
 | `c.serve` | Serve to both | cook, cook served and logged, laptop:cook, widget | browser, tap job |
 | `c.slot` | Lunch | cook, cook served and logged, laptop:cook, widget | browser, tap job |
 | `c.step` | Step done: 1 | cook, laptop:cook | browser, tap job |
 | `c.tick` | Got it: Chicken breast | cook | browser, tap job |
-| `c.unlog` |  | drawn by controller.js, cook-views.js | not checked |
+| `c.unlog` |  | drawn by controller.js, cook-views.js | clicked |
 | `c.unserve` | Undo | cook served and logged | browser |
 | `c.weight` | Big pot of dal: add the cooked weight | cook, laptop:cook | browser, tap job |
 | `g.accept` | Do it | laptop:settings | browser |
 | `g.add` | Add an item | add from shopping, add sheet words many, add with words, assistant list, browse +32 more | browser, tap job |
 | `g.addc` | Add Bread | add, add from shopping, laptop:add | browser, tap job |
-| `g.addforce` |  | drawn by controller.js, sheets-b.js | not checked |
-| `g.addlow` |  | drawn by controller.js, laptop-pantry.js | not checked |
+| `g.addforce` |  | drawn by controller.js, sheets-b.js | clicked |
+| `g.addlow` |  | drawn by controller.js, laptop-pantry.js | clicked |
 | `g.addnew` | Add | add with words | browser, tap job |
 | `g.addp` | Add | laptop:pantry, pantry row open, waste | browser |
 | `g.addpred` | Add all | add from shopping, add sheet words many, add with words, assistant list, browse +31 more | browser |
@@ -257,13 +258,13 @@ The old app's controls and their new homes are in "Control by control against th
 | `g.capt` | Add Kiwi | capture choices, pasted list check | browser |
 | `g.captype` | Type | add, add from shopping, add sheet words many, add with words, laptop:add | browser |
 | `g.capvoice` | Say it | add, add from shopping, add sheet words many, add with words, laptop:add | browser |
-| `g.card` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.card` |  | drawn by controller.js, sheets-b.js | clicked |
 | `g.carddel` | Remove | offers and cards | browser |
 | `g.cardsave` | Save card | offers, offers and cards, offers saved | browser, tap job |
 | `g.cat` | All | family trip, laptop:add, laptop:list, laptop:send, list +1 more | browser, tap job |
 | `g.claim` | I’ll get it | family, family shares, family trip, laptop:family | browser |
 | `g.clearhist` | Clear history | history, laptop:history | browser |
-| `g.close` |  | drawn by controller.js, pages.js | not checked |
+| `g.close` |  | drawn by controller.js, pages.js | clicked |
 | `g.complete` | Finish trip | laptop:finish | browser, tap job |
 | `g.copylink` | Copy link | helper link | browser |
 | `g.country` | US | starter | browser |
@@ -282,7 +283,7 @@ The old app's controls and their new homes are in "Control by control against th
 | `g.export` | Export trips (CSV) | history, laptop:history | browser |
 | `g.famchild` | Alex is a child | family, family shares, family trip, laptop:family | browser, tap job |
 | `g.famcopy` | Copy link | family links | browser |
-| `g.fameven` |  | drawn by family-plugin.js, family-views.js | not checked |
+| `g.fameven` |  | drawn by family-plugin.js, family-views.js | clicked |
 | `g.famlink` | Make a kid link | family links, links | browser |
 | `g.famshare` | Share | family links | browser |
 | `g.famstop` | Stop | family links | browser |
@@ -291,12 +292,12 @@ The old app's controls and their new homes are in "Control by control against th
 | `g.freeze` | Put in the freezer | pantry row open, waste | browser |
 | `g.ftick` | Bought: Oat milk | live trip | browser |
 | `g.have` | I have it | laptop:pantry | browser |
-| `g.helpermake` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.helpermake` |  | drawn by controller.js, sheets-b.js | clicked |
 | `g.histq` |  | history, laptop:history | browser |
-| `g.idea` |  | drawn by g10-a.js | not checked |
-| `g.ideashop` |  | drawn by g10-a.js | not checked |
+| `g.idea` |  | drawn by g10-a.js | clicked |
+| `g.ideashop` |  | drawn by g10-a.js | clicked |
 | `g.item` | Oat milk: amount and price | add from shopping, add sheet words many, add with words, assistant list, browse +32 more | browser, tap job |
-| `g.item0` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.item0` |  | drawn by controller.js, sheets-b.js | clicked |
 | `g.kron` | Switch on | kroger | browser, tap job |
 | `g.ladd` | Add to Monday | laptop:meals, lunch | browser |
 | `g.lapback` | Back | laptop:add, laptop:automations, laptop:cook, laptop:family, laptop:finish +12 more | browser |
@@ -310,29 +311,29 @@ The old app's controls and their new homes are in "Control by control against th
 | `g.lappick` | Bread | laptop:pantry | browser, tap job |
 | `g.lappickclose` | Close item | laptop:pantry | browser |
 | `g.lapplace` | All | laptop:pantry | browser |
-| `g.lapputback` |  | drawn by laptop-list.js | not checked |
+| `g.lapputback` |  | drawn by laptop-list.js | clicked |
 | `g.lapsort` | Sort the pantry | laptop:pantry | browser |
 | `g.lapwhy` | Why? | laptop:add, laptop:list, laptop:pantry, laptop:send | browser |
-| `g.lastall` |  | drawn by family-plugin.js, family-views.js | not checked |
+| `g.lastall` |  | drawn by family-plugin.js, family-views.js | clicked |
 | `g.list` | Open the whole list: 0 of 6 bought, $0 of $60 spent | add from shopping, add sheet words many, add with words, assistant list, browse +31 more | browser, tap job |
 | `g.lkids` | Who takes a lunch | laptop:meals, lunch | browser, tap job |
 | `g.loc` | Place of Bread | laptop:pantry, pantry row open, waste | browser |
-| `g.lrm` |  | drawn by g10-a.js | not checked |
-| `g.lshop` |  | drawn by g10-a.js | not checked |
+| `g.lrm` |  | drawn by g10-a.js | clicked |
+| `g.lshop` |  | drawn by g10-a.js | clicked |
 | `g.lunch` | LunchboxThe school week | laptop:more, more | browser, tap job |
 | `g.mic` | Speak | ai, assistant list | browser |
 | `g.mode` | Low stock goes on the list | laptop:settings | browser |
 | `g.more` | More Grocery actions | add from shopping, add sheet words many, add with words, assistant list, browse +32 more | browser, tap job |
 | `g.moveline` | Move 2 | item at another store, laptop:add, laptop:list, laptop:send | browser |
 | `g.near` | Store remindersA nudge when you are at a store | laptop:more, more | browser |
-| `g.nearforget` |  | drawn by near-plugin.js | not checked |
+| `g.nearforget` |  | drawn by near-plugin.js | clicked |
 | `g.nearhere` | I’m here now | near, near here, near saved | browser |
 | `g.nearon` | Remind me at a store | near, near here, near saved | browser |
 | `g.newstore` | Supermarket | add with words | browser |
 | `g.nophoto` | Remove photo | item at another store | browser |
 | `g.notnow` | Not now | family, family shares, family trip, laptop:family | browser |
-| `g.offadd` |  | drawn by controller.js, sheets-b.js | not checked |
-| `g.offers` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.offadd` |  | drawn by controller.js, sheets-b.js | clicked |
+| `g.offers` |  | drawn by controller.js, sheets-b.js | clicked |
 | `g.onhand` | How much of Bread you have | laptop:pantry, pantry row open, waste | browser |
 | `g.owstore` | Any store | family trip, laptop:family | browser |
 | `g.pacat` | All | pantry row open, waste | browser |
@@ -340,7 +341,7 @@ The old app's controls and their new homes are in "Control by control against th
 | `g.pcat` | All | laptop:products | browser |
 | `g.pct` | Alex pays this percent | family, family shares, family trip, laptop:family | browser |
 | `g.photo` | Pantry photoCount your pantry from a photo | more | browser, tap job |
-| `g.plan` |  | drawn by controller.js, widget-views.js | not checked |
+| `g.plan` |  | drawn by controller.js, widget-views.js | clicked |
 | `g.popen` | Breadnone leftLow | pantry row open, waste | browser, tap job |
 | `g.pp` | Count Eggs | pantry photo read | browser |
 | `g.ppconfirm` | Confirm | pantry photo read | browser |
@@ -349,7 +350,7 @@ The old app's controls and their new homes are in "Control by control against th
 | `g.prodsave` | Save product | product | browser, tap job |
 | `g.products` | ProductsYour catalogue, package sizes, nutrition | laptop:more, more | browser, tap job |
 | `g.pst` | Full | laptop:pantry, pantry row open, waste | browser, tap job |
-| `g.putback` |  | drawn by g10-a.js, sheets-a.js | not checked |
+| `g.putback` |  | drawn by g10-a.js, sheets-a.js | clicked |
 | `g.qadd` | Add 2 | quickadd url | browser |
 | `g.qpick` | Add Oat milk | quickadd url | browser |
 | `g.rc` | Include OAT MILK 1L | receipt read | browser |
@@ -363,9 +364,9 @@ The old app's controls and their new homes are in "Control by control against th
 | `g.rto` | Where Oat milk goes | laptop:finish | browser |
 | `g.saveitem` | Save | item at another store, laptop:add, laptop:list, laptop:send | browser, tap job |
 | `g.scan` | Barcode | add, add from shopping, add sheet words many, add with words, laptop:add +2 more | browser, tap job |
-| `g.scanagain` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.scanagain` |  | drawn by controller.js, sheets-b.js | clicked |
 | `g.scancode` | Look it up | scan | browser, tap job |
-| `g.scansave` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.scansave` |  | drawn by controller.js, sheets-b.js | clicked |
 | `g.sendcopy` | Copy the listPaste it anywhere | laptop:send | browser, tap job |
 | `g.sendmail` | Email itOpens your mail app | laptop:send | browser |
 | `g.sendpic` | Share as a pictureOne image of the list | laptop:send | browser, tap job |
@@ -382,7 +383,7 @@ The old app's controls and their new homes are in "Control by control against th
 | `g.shopwhy` | Why? | add from shopping, laptop:finish, laptop:shop, shop, shop with cart | browser, tap job |
 | `g.smadd` | Add 6 to the list | laptop:meals, smart, smart skipped | browser, tap job |
 | `g.smart` | From meals | family trip, laptop:more, list, more, smart | browser, tap job |
-| `g.smback` |  | drawn by g10-a.js | not checked |
+| `g.smback` |  | drawn by g10-a.js | clicked |
 | `g.smkeep` | Cook Dal instead | laptop:meals, smart, smart skipped | browser, tap job |
 | `g.smtick` | Do not add Broccoli | laptop:meals, smart, smart skipped | browser |
 | `g.smwhy` | Why? | laptop:meals, smart, smart skipped | browser, tap job |
@@ -394,7 +395,7 @@ The old app's controls and their new homes are in "Control by control against th
 | `g.stock` | Plenty | starter | browser |
 | `g.stopen` | Aisle order | laptop:stores, stores | browser |
 | `g.stores` | Stores and aislesEach store in its own order | laptop:more, more | browser, tap job |
-| `g.streset` |  | drawn by g10-a.js | not checked |
+| `g.streset` |  | drawn by g10-a.js | clicked |
 | `g.strm` | Remove store | laptop:stores, stores | browser |
 | `g.stsave` | Save my pantry | starter | browser |
 | `g.subs` | Swap for something else | item at another store, laptop:add, laptop:list, laptop:send | browser, tap job |
@@ -404,7 +405,7 @@ The old app's controls and their new homes are in "Control by control against th
 | `g.tile` | Dish soap | browse | browser |
 | `g.topup` | Add 1 | family trip, list, smart | browser |
 | `g.topupone` | Add | laptop:staples, staples, staples edit | browser |
-| `g.topupw` |  | drawn by g10-a.js, widget-views.js | not checked |
+| `g.topupw` |  | drawn by g10-a.js, widget-views.js | clicked |
 | `g.tripadd` | Add | live trip | browser |
 | `g.tripend` | End live trip | live trip | browser |
 | `g.tripstart` | I’m on my way | family trip, laptop:family | browser |
@@ -413,5 +414,5 @@ The old app's controls and their new homes are in "Control by control against th
 | `g.viewwk` | View week | history, laptop:history | browser |
 | `g.voice` | Assistant | add | browser, tap job |
 | `g.waste` | Threw it out | waste | browser |
-| `g.why` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.why` |  | drawn by controller.js, sheets-b.js | clicked |
 | `g.wk` | Previous week | family trip, laptop:add, laptop:list, laptop:send, list +1 more | browser, tap job |

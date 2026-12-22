@@ -29,7 +29,7 @@ export function installController({ model: m, cook, registry, today, onAction = 
   if (cook && cook.diet && m.ports && !m.ports.diet) m.ports.diet = cook.diet;   // meals for the smart list come from the same Diet port Cook reads
   const keep = (type, size, body) => { try { const u = typeof uid === 'function' ? uid() : uid; savePeek(type, u, size, look(), body); } catch { /* no cache */ } return body; };
   let forcePage = false, leaving = false, routing = false, handle = null, name = null, X = {}, C = null, loaded = false, stopCam = null, rec = null;
-  const reload = async () => { await m.load(); setCurrency(m.D.s.currency); C = cook ? await cook.model() : null; loaded = true; };
+  const reload = async () => { await m.load(); setCurrency(m.D.s.currency); C = cook ? await cook.model() : null; if (X.cook) X.cook = C; loaded = true; };
   const ensure = () => (loaded ? Promise.resolve() : reload());
 
   async function refresh() {
@@ -156,7 +156,7 @@ export function installController({ model: m, cook, registry, today, onAction = 
     'c.slot': async (s) => { cook.pick(s); C = await cook.model(); X.cook = C; await refresh(); }, 'c.cook': () => show('cook'), 'c.weight': () => show('weight'),
     'c.serve': async () => { const r = await cook.serve(); await done({ msg: r.msg, undoCook: true }); }, 'c.unserve': async () => { const r = await cook.unserve(); await done({ ...r, noUndo: true }); },
     'c.log': async (i) => { const p = C.people[+i]; const r = await cook.serve(p.pid); await done({ msg: r.msg, noUndo: true }); }, 'c.unlog': async (i) => { const r = await cook.unlog(C.people[+i].pid); await done({ ...(r || {}), noUndo: true }); },
-    'c.tick': async (i) => { await cook.tick(+i); await refresh(); X.cook = C; redrawSheet(); }, 'c.step': async (i) => { await cook.step(+i); await refresh(); X.cook = C; redrawSheet(); },
+    'c.tick': async (i) => { await cook.tick(+i); await refresh(); X.cook = C; redrawSheet(); }, 'c.step': async (i) => { await cook.step(+i); await refresh(); X.cook = C; redrawSheet(); }, 'c.timer': async (i) => { await done(await cook.timer(+i)); },
     'c.saveweight': async () => { const p = C.pot, v = (document.getElementById('cw') || {}).value, inPot = !!(document.getElementById('cw-pot') || {}).checked, r = await cook.weight(v, inPot, p.emptyG, p.id);
       if (r.error) { toast({ message: r.error, kind: 'error' }); placeToast(); return; } closeSheet(); await done({ msg: 'Cooked weight saved: ' + Math.round(r.grams).toLocaleString('en-US') + ' g', noUndo: true }); },
   };

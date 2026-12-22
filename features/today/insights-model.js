@@ -67,7 +67,7 @@ export function weakDay(m, today) {
 export function view(rec, { today, me, off = [], waterGoal } = {}) {
   const all = mods(rec, { me, waterGoal }), enabled = MODS.filter(([id]) => !off.includes(id) && all[id].since);
   const dayOf = (d) => { const by = {}; for (const [id] of enabled) by[id] = at(all[id], d, today); return { d, by, overall: mean(Object.values(by).map(ratio)) }; };
-  const apps = enabled.map(([id, name]) => { const m = all[id], p = period(m, addDays(today, -7), addDays(today, -1), today), prev = period(m, addDays(today, -14), addDays(today, -8), today); return { id, name, rate: p.rate, done: p.done, total: p.total, prev: prev.rate, today: at(m, today, today), month: period(m, addDays(today, -28), addDays(today, -1), today).rate, weak: weakDay(m, today) }; });
+  const apps = enabled.map(([id, name]) => { const m = all[id], p = period(m, addDays(today, -7), addDays(today, -1), today), prev = period(m, addDays(today, -14), addDays(today, -8), today); return { id, name, rate: p.rate, done: p.done, total: p.total, prev: prev.rate, today: at(m, today, today), month: period(m, addDays(today, -28), addDays(today, -1), today).rate, weak: weakDay(m, today), strip: Array.from({ length: 14 }, (_, i) => addDays(today, i - 14)).map((d) => ratio(at(m, d, today))) }; });
   const overall = mean(apps.map((a) => a.rate)), before = mean(apps.map((a) => a.prev)), since = first(enabled.map(([id]) => all[id].since));
   let cur = 0, best = 0;
   if (since) {
@@ -79,4 +79,35 @@ export function view(rec, { today, me, off = [], waterGoal } = {}) {
   for (let i = 0; since && i < 8; i++) { const from = addDays(monday, -7 * i), to = addDays(from, 6); if (to < since) break; const per = enabled.map(([id]) => ({ id, rate: period(all[id], from, to, today).rate })); weeks.push({ from, per, score: mean(per.map((p) => p.rate)) }); }
   const leaks = apps.filter((a) => a.rate != null && a.rate < 0.8).sort((a, b) => a.rate - b.rate);
   return { apps, all: MODS.map(([id, name]) => ({ id, name, on: !off.includes(id), has: !!all[id].since })), overall, delta: overall != null && before != null ? Math.round((overall - before) * 100) : null, streak: { cur, best }, map, weeks: weeks.filter((w) => w.score != null), leaks };
+}
+
+// ----- the lines under Training and Diet, and the days-on-plan streak (old insModExtras / insStreaks) -----
+// diet: Map(date -> {kcal, protein, goalK, goalP}) for days with food logged
+const lifted = (w) => Object.values(w.exercises || {}).reduce((n, e) => n + (e.sets || []).filter((x) => x.type !== 'warmup').reduce((m, x) => m + (+x.weight || 0) * (+x.reps || 0) * (e.unit === 'lb' ? 0.45359237 : 1), 0), 0);
+const trainedOn = (rec) => new Set(live(rec.workouts).filter((w) => Object.values(w.exercises || {}).some((e) => (e.sets || []).length)).map(day));
+const plannedOn = (rec) => { const week = (live(rec.trainingPlan)[0] || {}).week; return (d) => week?.[DAYS[weekday(d)]]?.status === 'Train'; };
+export const kcalOk = (x) => !!x && x.goalK > 0 && x.kcal >= x.goalK * 0.88 && x.kcal <= x.goalK * 1.06;
+export function extras(rec, { today, diet = new Map() }) {
+  const out = {}, week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 7)), trained = trainedOn(rec), planned = plannedOn(rec);
+  const weighed = new Set(live(rec.checkins).filter((c) => +(c.weightKg ?? c.weight) > 0).map(day)), due = week.filter(planned);
+  const kg = live(rec.workouts).filter((w) => day(w) > addDays(today, -7) && day(w) <= today).reduce((n, w) => n + lifted(w), 0);
+  const training = [];
+  if (due.length) training.push(`Sessions ${due.filter((d) => trained.has(d)).length} of ${due.length} · weigh-ins ${week.filter((d) => weighed.has(d)).length} of 7`);
+  if (kg) training.push(`Lifted ${(kg / 1000).toFixed(1)} t in 7 days`);
+  if (training.length) out.training = training;
+  const logged = week.map((d) => diet.get(d)).filter(Boolean), goal = logged.filter((x) => x.goalK > 0);
+  if (logged.length) {
+    const avg = (k) => Math.round(logged.reduce((n, x) => n + x[k], 0) / logged.length).toLocaleString();
+    out.diet = [...(goal.length ? [`Calories on target ${goal.filter(kcalOk).length} of ${goal.length} · protein goal ${goal.filter((x) => x.goalP > 0 && x.protein >= x.goalP * 0.9).length} of ${goal.length}`] : []), `Average ${avg('kcal')} kcal · ${avg('protein')} g protein`];
+  }
+  return out;
+}
+// a day is on plan when calories are in range and a planned session was done; today counts once it is
+export function planStreak(rec, { today, start, diet = new Map() }) {
+  if (![...diet.values()].some((x) => x.goalK > 0)) return null;
+  const trained = trainedOn(rec), planned = plannedOn(rec), from = start || [...diet.keys()].sort()[0], on = (d) => kcalOk(diet.get(d)) && (!planned(d) || trained.has(d));
+  let cur = 0, best = 0;
+  for (let d = from < addDays(today, -365) ? addDays(today, -365) : from; d < today; d = addDays(d, 1)) { cur = on(d) ? cur + 1 : 0; best = Math.max(best, cur); }
+  if (on(today)) { cur++; best = Math.max(best, cur); }
+  return { cur, best };
 }

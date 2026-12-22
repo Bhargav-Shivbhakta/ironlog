@@ -35,7 +35,11 @@ const pages = {
     const lateR = open.filter((r) => r.status === 'overdue'), todayR = open.filter((r) => r.status === 'today'), next = open.filter((r) => r.status === 'upcoming' && r.nd && r.nd <= wk).sort((a, b) => a.nd.localeCompare(b.nd));
     const done = m.doneRows().filter((h) => U.who === 'all' || m.doneBy(h).includes(U.who));
     const main = group('Late', lateR.map((r) => row(m, r)), 'lp-neg') + group('Today', todayR.map((r) => row(m, r))) + group('Done today', done.map((h) => doneRow(m, h))) + group('Later this week', next.map((r) => row(m, r, true)));
-    return `<div class="lp-cols"><div>${main || '<p class="lp-lead">Nothing due this week.</p>'}</div>${await side(m, eng)}</div>`;
+    // "Plan my time", as on the phone: how long I have, and what fits in it
+    const fit = m.ui.fit, plan = fit && m.b.plan ? m.b.plan.rows : [];
+    const time = `<div class="lp-row" style="margin:0 0 var(--space-3)" role="group" aria-label="Plan my time: I have"><span class="lp-sub2">I have</span><div class="lp-chips">${[[15, '15 min'], [30, '30 min'], [60, '1 h'], [120, '2 h']].map(([v, t]) => `<button type="button" class="lp-chip" data-act="c.fit|${v}" aria-pressed="${fit === v}">${t}</button>`).join('')}</div></div>` +
+      (fit ? `<div class="lp-card tint" style="margin-bottom:var(--space-3)"><div class="lp-blkh"><h2 class="lp-hh">${plan.length ? `Your plan: ${plan.length} ${plan.length > 1 ? 'chores' : 'chore'}, ${m.b.plan.used} min` : `Nothing of yours fits in ${fit} min`}</h2>${btn('c.fit|' + fit, 'Clear', 'ghost')}</div>${plan.map((r) => row(m, r)).join('')}</div>` : '');
+    return `<div class="lp-cols"><div>${time}${main || '<p class="lp-lead">Nothing due this week.</p>'}</div>${await side(m, eng)}</div>`;
   },
   async all(m, eng, U) {
     const q = U.q.trim().toLowerCase(), rows = m.b.all.filter((r) => who(m, U)(r) && (!U.room || (r.room || 'Home') === U.room) && (!q || (r.name + ' ' + r.room).toLowerCase().includes(q))), rooms = [...new Set(rows.map((r) => r.room || 'Home'))];

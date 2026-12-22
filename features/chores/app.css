@@ -2,7 +2,7 @@
    Same tokens and classes as chores.css; every rule is scoped to [data-app="chores"]. */
 .c-page{position:fixed;inset:0;z-index:var(--z-sheet,40);display:flex;flex-direction:column;background:var(--color-bg,var(--color-surface));color:var(--color-ink)}
 .c-page-head{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-line);background:var(--color-surface)}
-.c-page-head h3{margin:0;font-size:1.25rem;min-width:0;overflow-wrap:anywhere}
+.c-page-head h3{margin:0;font-size:var(--type-title-3-size);min-width:0;overflow-wrap:anywhere}
 .c-page-head h3 .sub{display:block;font-size:var(--type-footnote-size);font-weight:400;color:var(--color-ink-2)}
 .c-page-body{flex:1 1 auto;overflow:auto;padding:var(--space-4);width:100%;max-width:46rem;margin:0 auto;box-sizing:border-box;display:grid;align-content:start;gap:16px;grid-template-columns:minmax(0,1fr)}
 .c-page .sheet-foot{max-width:46rem;width:100%;margin:0 auto;box-sizing:border-box}
@@ -14,21 +14,21 @@
 [data-app="chores"] .shl .rowbtn{appearance:none;border:0;background:transparent;font:inherit;color:inherit;text-align:start;cursor:pointer;width:100%;min-height:52px;display:flex;align-items:center;gap:10px;padding:4px 0}
 [data-app="chores"] .shl .rowbtn .chev{margin-inline-start:auto;color:var(--color-ink-2);flex:none}
 [data-app="chores"] .shl .lead-ic{color:var(--color-graphic);flex:none}
-[data-app="chores"] .pickbox{flex:none;width:24px;height:24px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--color-ink-2);display:grid;place-items:center;color:var(--color-on-accent)}
+[data-app="chores"] .pickbox{flex:none;width:24px;height:24px;border-radius:var(--radius-sm);box-shadow:inset 0 0 0 var(--space-half) var(--color-ink-2);display:grid;place-items:center;color:var(--color-on-accent)}
 [data-app="chores"] .pick[aria-checked="true"] .pickbox{background:var(--color-accent);box-shadow:none}
 [data-app="chores"] select.input{appearance:auto;min-height:44px;width:100%}
 [data-app="chores"] textarea.input{min-height:96px;resize:vertical;font:inherit;width:100%;box-sizing:border-box}
 [data-app="chores"] .datef .fld{flex:1;min-width:0}
 [data-app="chores"] .rank{flex:none;width:28px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:var(--color-ink-2)}
-[data-app="chores"] .urlbox{padding:12px 14px;border-radius:14px;background:var(--color-fill);box-shadow:inset 0 0 0 1px var(--color-line);overflow-wrap:anywhere;font:500 var(--type-callout-size)/1.4 var(--font-sans);user-select:all}
+[data-app="chores"] .urlbox{padding:12px 14px;border-radius:var(--radius-md);background:var(--color-fill);box-shadow:inset 0 0 0 var(--layout-hairline) var(--color-line);overflow-wrap:anywhere;font:500 var(--type-callout-size)/1.4 var(--font-sans);user-select:all}
 [data-app="chores"] .rbar{display:block;width:84px}
 /* heat map: 9 weeks of 7 days, a column a week */
 [data-app="chores"] .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;max-width:360px;margin-inline:auto;width:100%}
-[data-app="chores"] .hc{display:block;aspect-ratio:1;border-radius:6px;background:var(--color-fill);box-shadow:inset 0 0 0 1px var(--color-line)}
+[data-app="chores"] .hc{display:block;aspect-ratio:1;border-radius:var(--radius-xs);background:var(--color-fill);box-shadow:inset 0 0 0 var(--layout-hairline) var(--color-line)}
 [data-app="chores"] .heat .hc{width:auto}
-[data-app="chores"] .hc1{background:color-mix(in srgb,var(--color-accent) 25%,var(--color-surface))}
-[data-app="chores"] .hc2{background:color-mix(in srgb,var(--color-accent) 50%,var(--color-surface))}
-[data-app="chores"] .hc3{background:color-mix(in srgb,var(--color-accent) 75%,var(--color-surface))}
+[data-app="chores"] .hc1{background:color-mix(in srgb,var(--color-accent) 25%,var(--color-surface))} /* token-ok: a mix of tokens */
+[data-app="chores"] .hc2{background:color-mix(in srgb,var(--color-accent) 50%,var(--color-surface))} /* token-ok: a mix of tokens */
+[data-app="chores"] .hc3{background:color-mix(in srgb,var(--color-accent) 75%,var(--color-surface))} /* token-ok: a mix of tokens */
 [data-app="chores"] .hc4{background:var(--color-accent);box-shadow:none}
 [data-app="chores"] .legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0 0;font-size:var(--type-footnote-size);color:var(--color-ink-2)}
 [data-app="chores"] .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -37,12 +37,12 @@
 [data-app="chores"] .cons{display:grid;gap:8px}
 [data-app="chores"] .cons-r{display:grid;grid-template-columns:52px minmax(0,1fr) 28px;align-items:center;gap:8px;font-size:var(--type-footnote-size);color:var(--color-ink-2)}
 [data-app="chores"] .cons-b{display:grid;gap:3px}
-[data-app="chores"] .cons-s{display:block;height:9px;border-radius:5px;width:max(var(--v),3px)}
+[data-app="chores"] .cons-s{display:block;height:9px;border-radius:var(--radius-xs);width:max(var(--v),3px)}
 [data-app="chores"] .cons-c0{background:var(--color-accent)}
 [data-app="chores"] .cons-c1{background:var(--color-ink-2)}
-[data-app="chores"] .cons-c2{background:color-mix(in srgb,var(--color-accent) 45%,var(--color-ink-2))}
+[data-app="chores"] .cons-c2{background:color-mix(in srgb,var(--color-accent) 45%,var(--color-ink-2))} /* token-ok: a mix of tokens */
 [data-app="chores"] .cons-n{text-align:end;font-variant-numeric:tabular-nums;color:var(--color-ink);font-weight:600}
-[data-app="chores"] .cons-k{display:inline-block;width:12px;height:12px;border-radius:4px}
+[data-app="chores"] .cons-k{display:inline-block;width:12px;height:12px;border-radius:var(--radius-xs)}
 [data-app="chores"] .cm-menu{max-height:calc(100dvh - 24px);overflow:auto}
 [data-app="chores"] [aria-busy="true"]{opacity:.6}
 .c-page-head h3:focus{outline:none}

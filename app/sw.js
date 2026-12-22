@@ -8,6 +8,7 @@
 // Bump VERSION in the same commit as any change to a cached file (cache names are versioned: hub-app-<VERSION>).
 const VERSION = 'a9';
 const PRECACHE = null;       // tools/release/build.js writes the exact shell file list here (dist/app/sw.js); null = the dev tree: the list is found by reading the imports
+const ALIASES = {};          // tools/release/build.js: second names of precached files ({ 'assets/x.css': 'features/…/x-HASH.css' }), stored from the one download
 const SHELL_CACHE = 'hub-app-shell-' + VERSION, LAZY_CACHE = 'hub-app-lazy-' + VERSION, PREFIX = 'hub-app-';
 const ROOT = new URL('../', self.location.href);
 if (typeof importScripts === 'function') importScripts('../features/grocery/family-share-sw.js');     // self.hhShare: the Grocery share target
@@ -36,6 +37,7 @@ async function shellFiles(fetchFn) {
 async function precache(caches, fetchFn) {
   const files = await shellFiles(fetchFn), c = await caches.open(SHELL_CACHE);
   for (const [u, res] of files) await c.put(u, res);
+  for (const [also, of] of Object.entries(ALIASES)) await c.put(url(also), await c.match(url(of)));
   return [...files.keys()];
 }
 async function handle(req, caches, fetchFn) {
