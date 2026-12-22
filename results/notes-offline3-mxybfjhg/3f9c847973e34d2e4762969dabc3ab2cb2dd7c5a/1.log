@@ -1,0 +1,110 @@
+$ export NODE_PATH=$(npm root -g); printf "{\"firestore\":{\"rules\":\"firestore.rules\"},\"emulators\":{\"auth\":{\"host\":\"127.0.0.1\",\"port\":9099},\"firestore\":{\"host\":\"127.0.0.1\",\"port\":8080},\"ui\":{\"enabled\":false}}}" > firebase.ci.json; (cd functions && npm ci --no-audit --no-fund >/dev/null 2>&1); (cd tools/release && npm ci --no-audit --no-fund >/dev/null 2>&1); firebase emulators:exec --config firebase.ci.json --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js | tail -3; node features/notes/test/offline.js"
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub-e2e", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode tools/release/e2e-emulator.js | tail -3; node features/notes/test/offline.js[22m
+PASS signing in as the wrong person stops
+
+ALL PASS
+[33m[1m⚠ [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mnode tools/release/e2e-emulator.js | tail -3; node features/notes/test/offline.js[22m" exited with code 1
+
+/home/runner/work/ironlog/ironlog/features/notes/test/offline.js:19
+try { execFileSync('node', ['tools/release/build.js'], { cwd: COPY, stdio: 'pipe' }); } catch (e) { if (!fs.existsSync(path.join(COPY, 'dist/app/index.html'))) throw e; console.log('note: build.js exit code', e.status); }
+                                                                                                                                                                ^
+
+Error: Command failed: node tools/release/build.js
+✘ [ERROR] Could not resolve "../keep-focus.js"
+
+    features/water/widget.js:17:35:
+      17 │ import { keepFocus, focusOn } from '../keep-focus.js';
+         ╵                                    ~~~~~~~~~~~~~~~~~~
+
+✘ [ERROR] Could not resolve "../keep-focus.js"
+
+    features/chores/widget.js:10:33:
+      10 │ import { installKeepFocus } from '../keep-focus.js';
+         ╵                                  ~~~~~~~~~~~~~~~~~~
+
+✘ [ERROR] Could not resolve "../keep-focus.js"
+
+    features/clock/widget.js:13:33:
+      13 │ import { installKeepFocus } from '../keep-focus.js';
+         ╵                                  ~~~~~~~~~~~~~~~~~~
+
+✘ [ERROR] Could not resolve "../keep-focus.js"
+
+    features/skin/widget.js:7:35:
+      7 │ import { keepFocus, focusOn } from '../keep-focus.js';
+        ╵                                    ~~~~~~~~~~~~~~~~~~
+
+✘ [ERROR] Could not resolve "../keep-focus.js"
+
+    features/pledge/widget.js:10:33:
+      10 │ import { installKeepFocus } from '../keep-focus.js';
+         ╵                                  ~~~~~~~~~~~~~~~~~~
+
+Build failed with 5 errors:
+features/chores/widget.js:10:33: ERROR: Could not resolve "../keep-focus.js"
+features/clock/widget.js:13:33: ERROR: Could not resolve "../keep-focus.js"
+features/pledge/widget.js:10:33: ERROR: Could not resolve "../keep-focus.js"
+features/skin/widget.js:7:35: ERROR: Could not resolve "../keep-focus.js"
+features/water/widget.js:17:35: ERROR: Could not resolve "../keep-focus.js"
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at Object.<anonymous> (/home/runner/work/ironlog/ironlog/features/notes/test/offline.js:19:7)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19) {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    Buffer(0) [Uint8Array] [],
+    Buffer(1504) [Uint8Array] [
+      226, 156, 152,  32,  91,  69,  82,  82,  79,  82,  93,  32,
+       67, 111, 117, 108, 100,  32, 110, 111, 116,  32, 114, 101,
+      115, 111, 108, 118, 101,  32,  34,  46,  46,  47, 107, 101,
+      101, 112,  45, 102, 111,  99, 117, 115,  46, 106, 115,  34,
+       10,  10,  32,  32,  32,  32, 102, 101,  97, 116, 117, 114,
+      101, 115,  47, 119,  97, 116, 101, 114,  47, 119, 105, 100,
+      103, 101, 116,  46, 106, 115,  58,  49,  55,  58,  51,  53,
+       58,  10,  32,  32,  32,  32,  32,  32,  49,  55,  32, 226,
+      148, 130,  32, 105,
+      ... 1404 more items
+    ]
+  ],
+  pid: 4071,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(1504) [Uint8Array] [
+    226, 156, 152,  32,  91,  69,  82,  82,  79,  82,  93,  32,
+     67, 111, 117, 108, 100,  32, 110, 111, 116,  32, 114, 101,
+    115, 111, 108, 118, 101,  32,  34,  46,  46,  47, 107, 101,
+    101, 112,  45, 102, 111,  99, 117, 115,  46, 106, 115,  34,
+     10,  10,  32,  32,  32,  32, 102, 101,  97, 116, 117, 114,
+    101, 115,  47, 119,  97, 116, 101, 114,  47, 119, 105, 100,
+    103, 101, 116,  46, 106, 115,  58,  49,  55,  58,  51,  53,
+     58,  10,  32,  32,  32,  32,  32,  32,  49,  55,  32, 226,
+    148, 130,  32, 105,
+    ... 1404 more items
+  ]
+}
+
+Node.js v22.24.0
+
+
