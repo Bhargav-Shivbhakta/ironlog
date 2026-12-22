@@ -1,0 +1,3 @@
+request: trn-demo-ph-mxyk6fof by builder
+PASS 428s #1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page 'app/index.html?widgets=training:L' --widths 390
+PASS 259s #2 node tools/test/training-long.js --widths 390,1440
