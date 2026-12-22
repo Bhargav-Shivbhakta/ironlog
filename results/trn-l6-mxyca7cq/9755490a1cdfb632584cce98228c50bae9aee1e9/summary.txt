@@ -1,0 +1,42 @@
+request: trn-l6-mxyca7cq by builder
+FAIL 426s #1 node tools/test/training-long.js --widths 390,820,1440
+    FAIL precision 390 L sheet checkin: 36x44 Why?
+    FAIL precision 390 L sheet history: page.evaluate: TypeError: SHEETS[n] is not a function
+    FAIL precision 390 L sheet connect: 36x44 Why?
+    FAIL precision 390+L L sheet checkin: 37x44 Why?
+    FAIL precision 390+L L sheet history: page.evaluate: TypeError: SHEETS[n] is not a function
+    FAIL precision 390+L L sheet connect: 37x44 Why?
+    FAIL precision 820 L widget: 40x32 Today [nav|today] || 40x32 Search [hn.spot] || 40x30 Plan [hn.fold|Plan]
+    FAIL precision 820 L sheet checkin: 36x44 Why?
+    FAIL precision 820 L sheet history: page.evaluate: TypeError: SHEETS[n] is not a function
+    FAIL precision 820 L sheet connect: 36x44 Why?
+    FAIL precision 820 M widget: 40x32 Today [nav|today] || 40x32 Search [hn.spot] || 40x30 Plan [hn.fold|Plan]
+    FAIL precision 820 S widget: 40x32 Today [nav|today] || 40x32 Search [hn.spot] || 40x30 Plan [hn.fold|Plan]
+    FAIL precision 820 W widget: 40x32 Today [nav|today] || 40x32 Search [hn.spot] || 40x30 Plan [hn.fold|Plan]
+    FAIL precision 820 W sheet checkin: 36x44 Why?
+    FAIL precision 820 W sheet history: page.evaluate: TypeError: SHEETS[n] is not a function
+    FAIL precision 820 W sheet connect: 36x44 Why?
+    FAIL precision 820 T widget: 40x32 Today [nav|today] || 40x32 Search [hn.spot] || 40x30 Plan [hn.fold|Plan]
+    FAIL precision 820+L L widget: 40x32 Today [nav|today] || 40x32 Search [hn.spot] || 40x30 Plan [hn.fold|Plan]
+    FAIL precision 820+L L sheet checkin: 37x44 Why?
+    FAIL precision 820+L L sheet history: page.evaluate: TypeError: SHEETS[n] is not a function
+    FAIL precision 820+L L sheet connect: 37x44 Why?
+    FAIL precision 820+L M widget: 40x32 Today [nav|today] || 40x32 Search [hn.spot] || 40x30 Plan [hn.fold|Plan]
+    FAIL precision 820+L S widget: 40x32 Today [nav|today] || 40x32 Search [hn.spot] || 40x30 Plan [hn.fold|Plan]
+    FAIL precision 820+L W widget: 40x32 Today [nav|today] || 40x32 Search [hn.spot] || 40x30 Plan [hn.fold|Plan]
+    FAIL precision 820+L W sheet checkin: 37x44 Why?
+    FAIL precision 820+L W sheet history: page.evaluate: TypeError: SHEETS[n] is not a function
+    FAIL precision 820+L W sheet connect: 37x44 Why?
+    FAIL precision 820+L T widget: 40x32 Today [nav|today] || 40x32 Search [hn.spot] || 40x30 Plan [hn.fold|Plan]
+    FAIL precision 1440 L widget: 32x32 Collapse sidebar || 236x32 Today [nav|today] || 236x32 Search [hn.spot]
+    FAIL precision 1440 L sheet checkin: 36x44 Why?
+    FAIL precision 1440 L sheet history: page.evaluate: TypeError: SHEETS[n] is not a function
+    FAIL precision 1440 L sheet connect: 36x44 Why?
+    FAIL precision 1440 M widget: 32x32 Collapse sidebar || 236x32 Today [nav|today] || 236x32 Search [hn.spot]
+    FAIL precision 1440 S widget: 32x32 Collapse sidebar || 236x32 Today [nav|today] || 236x32 Search [hn.spot]
+    FAIL precision 1440 W widget: 32x32 Collapse sidebar || 236x32 Today [nav|today] || 236x32 Search [hn.spot]
+    FAIL precision 1440 W sheet checkin: 36x44 Why?
+    FAIL precision 1440 W sheet history: page.evaluate: TypeError: SHEETS[n] is not a function
+    FAIL precision 1440 W sheet connect: 36x44 Why?
+    FAIL precision 1440 T widget: 32x32 Collapse sidebar || 236x32 Today [nav|today] || 236x32 Search [hn.spot]
+    FAIL precision 1440+L L widget: 32x32 Collapse sidebar || 236x32 Today [nav|today] || 236x32 Search [hn.spot]
