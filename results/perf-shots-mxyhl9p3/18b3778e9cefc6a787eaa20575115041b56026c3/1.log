@@ -1,0 +1,141 @@
+$ bash tools/perf/_before/make.sh && node tools/perf/shotdiff.js dist-before dist
+today-390-base same
+today-390-dark same
+today-390-auto same
+today-390-almanac same
+today-390-daylight same
+today-390-daylight-dark same
+today-390-switch-dark same
+today-390-switch-almanac same
+today-390-switch-back same
+today-390-sheet same [no control [data-act="quick.open"]]
+today-390-sheet-dark same [no control [data-act="quick.open"]]
+today-1440-base same
+today-1440-dark same
+today-1440-auto DIFF 4
+today-1440-almanac DIFF 7
+today-1440-daylight same
+today-1440-daylight-dark same
+today-1440-switch-dark same
+today-1440-switch-almanac same
+today-1440-switch-back same
+today-1440-sheet DIFF 1 [no control [data-act="quick.open"]]
+today-1440-sheet-dark DIFF 858 [no control [data-act="quick.open"]]
+training-390-base same
+training-390-dark same
+training-390-auto same
+training-390-almanac same
+training-390-daylight same
+training-390-daylight-dark same
+training-390-switch-dark same
+training-390-switch-almanac same
+training-390-switch-back same
+training-390-sheet same [no control [data-act="quick.open"]]
+training-390-sheet-dark same [no control [data-act="quick.open"]]
+training-1440-base same
+training-1440-dark same
+training-1440-auto same
+training-1440-almanac same
+training-1440-daylight same
+training-1440-daylight-dark same
+training-1440-switch-dark same
+training-1440-switch-almanac DIFF 55
+training-1440-switch-back same
+training-1440-sheet same [no control [data-act="quick.open"]]
+training-1440-sheet-dark same [no control [data-act="quick.open"]]
+diet-390-base same
+diet-1440-base same
+todo-390-base same
+todo-1440-base same
+schedule-390-base same
+schedule-1440-base same
+grocery-390-base same
+grocery-390-dark same
+grocery-390-auto same
+grocery-390-almanac same
+grocery-390-daylight same
+grocery-390-daylight-dark same
+grocery-390-switch-dark same
+grocery-390-switch-almanac same
+grocery-390-switch-back DIFF 4
+grocery-390-sheet same [no control [data-act="quick.open"]]
+grocery-390-sheet-dark same [no control [data-act="quick.open"]]
+grocery-1440-base same
+grocery-1440-dark same
+grocery-1440-auto same
+grocery-1440-almanac same
+grocery-1440-daylight same
+grocery-1440-daylight-dark same
+grocery-1440-switch-dark same
+grocery-1440-switch-almanac DIFF 21
+grocery-1440-switch-back same
+grocery-1440-sheet same [no control [data-act="quick.open"]]
+grocery-1440-sheet-dark same [no control [data-act="quick.open"]]
+budget-390-base same
+budget-390-dark same
+budget-390-auto same
+budget-390-almanac same
+budget-390-daylight same
+budget-390-daylight-dark same
+budget-390-switch-dark same
+budget-390-switch-almanac same
+budget-390-switch-back same
+budget-390-sheet same [no control [data-act="quick.open"]]
+budget-390-sheet-dark same [no control [data-act="quick.open"]]
+budget-1440-base same
+budget-1440-dark same
+budget-1440-auto same
+budget-1440-almanac same
+budget-1440-daylight same
+budget-1440-daylight-dark same
+budget-1440-switch-dark same
+budget-1440-switch-almanac DIFF 18
+budget-1440-switch-back same
+budget-1440-sheet same [no control [data-act="quick.open"]]
+budget-1440-sheet-dark same [no control [data-act="quick.open"]]
+skin-390-base same
+skin-1440-base same
+chores-390-base same
+chores-1440-base same
+pledge-390-base same
+pledge-1440-base same
+water-390-base same
+water-1440-base same
+clock-390-base same
+clock-1440-base same
+
+96/104 screens identical
+today-390-sheet: no control [data-act="quick.open"]
+today-390-sheet-dark: no control [data-act="quick.open"]
+DIFF today-1440-auto: 4 px
+DIFF today-1440-almanac: 7 px
+DIFF today-1440-sheet: 1 px
+today-1440-sheet: no control [data-act="quick.open"]
+DIFF today-1440-sheet-dark: 858 px
+today-1440-sheet-dark: no control [data-act="quick.open"]
+training-390-sheet: no control [data-act="quick.open"]
+training-390-sheet-dark: no control [data-act="quick.open"]
+DIFF training-1440-switch-almanac: 55 px
+training-1440-sheet: no control [data-act="quick.open"]
+training-1440-sheet-dark: no control [data-act="quick.open"]
+DIFF grocery-390-switch-back: 4 px
+grocery-390-sheet: no control [data-act="quick.open"]
+grocery-390-sheet-dark: no control [data-act="quick.open"]
+DIFF grocery-1440-switch-almanac: 21 px
+grocery-1440-sheet: no control [data-act="quick.open"]
+grocery-1440-sheet-dark: no control [data-act="quick.open"]
+budget-390-sheet: no control [data-act="quick.open"]
+budget-390-sheet-dark: no control [data-act="quick.open"]
+DIFF budget-1440-switch-almanac: 18 px
+budget-1440-sheet: no control [data-act="quick.open"]
+budget-1440-sheet-dark: no control [data-act="quick.open"]
+(node:3285) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3310) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
