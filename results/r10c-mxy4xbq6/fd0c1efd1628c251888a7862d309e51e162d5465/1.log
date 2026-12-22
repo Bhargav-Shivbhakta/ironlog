@@ -1,0 +1,35 @@
+$ sed -i 's/ >\/dev\/null 2>&1; echo/ 2>\&1 | tail -3; echo/' tools/perf/zz-ab.sh; sed -i "s/ 2>&1 | grep -E '.*$/ 2>\&1 | tail -30; }/" tools/perf/zz-ab.sh; bash tools/perf/zz-ab.sh
+
+Build failed with 1 error:
+features/notes/widget.js:51:0: ERROR: Unexpected end of file
+=== before
+Measuring dist, ?seed=0.
+Net fast4g (9 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+
+### laptop
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+
+Build failed with 1 error:
+features/notes/widget.js:51:0: ERROR: Unexpected end of file
+=== after
+Measuring dist, ?seed=0.
+Net fast4g (9 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+
+### laptop
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+
+

@@ -1,0 +1,2 @@
+request: r10c-mxy4xbq6 by builder
+PASS 1s #1 sed -i 's/ >\/dev\/null 2>&1; echo/ 2>\&1 | tail -3; echo/' tools/perf/zz-ab.sh; sed -i "s/ 2>&1 | grep -E '.*$/ 2>\&1 | tail -30; }/" tools/perf/zz-ab.sh; bash tools/perf/zz-ab.sh
