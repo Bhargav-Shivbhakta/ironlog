@@ -1,0 +1,50 @@
+$ node tools/test/_vc-water.js 390
+plan at 13:00: 480:done 630:done 750:missed 900:up 1050:up 1200:up
+PASS [390] row 18 status words in plan sheet: 8:00 · 250 ml Drank at 8:00 10:30 · 500 ml Drank at 10:30 12:30 · 500 ml Missed Now 15:00 · 250 ml Planned · reminder on 17:30 · 500 ml Planned · reminder on 20
+PASS [390] a missed drink exists: 750
+PASS [390] row 11 tick on missed logs at planned time: at 750, planned 750
+PASS [390] tick again unticks it
+PASS [390] row 12 "Now" logs at 13:00 (780)
+PASS [390] row 13 Skip then Un-skip, nothing logged
+PASS [390] row 14 Untick on a part-filled drink removes the part
+PASS [390] row 16 bell on one drink: off, then on again
+PASS [390] rows 19/20 plan 425 ml at 16:20 by Enter
+PASS [390] row 5 custom 2,500 ml "When" 9:10: 2500 at 550
+PASS [390] toast Undo removes it
+PASS [390] C 7-day bars span [328,328,"stretch"]
+PASS [390] row 23 past day 2026-11-29: log 2760->3010, Undo ->2760, today unchanged
+PASS [390] row 23 day nav ‹ › works: Sat 28 Nov 2.66 L of 2.5 L · goal hit
+PASS [390] row 23 Today closes the past day
+PASS [390] row 25 When you drink chart: Busiest around 18:00
+PASS [390] D insights: no ISO dates, no sub-title
+PASS [390] D settings: no hint lines under rows (0)
+PASS [390] D info button shows the explanation
+PASS [390] S1/S14/S15 typed goal 2700 -> 2700
+PASS [390] S1/S14/S15 typed goal 7000 -> 7000
+PASS [390] S1/S14/S15 typed snooze 20 -> 20
+PASS [390] S1/S14/S15 typed snooze 120 -> 120
+PASS [390] S1/S14/S15 typed every 12 -> 12
+PASS [390] S13 denied: asked once through the notifier port, stays off, says "Notifications were blocked"
+PASS [390] S18-22 five Show switches saved and hide plan, chart, streak
+PASS [390] S18-22 animation off: no drops; When you drink hidden
+PASS [390] S23 Reset: goal 2000, snooze 15, every 2
+PASS [390] no JS errors (13:00 page)
+PASS [390] S13 granted: asked once, saved on
+PASS [390] no JS errors (granted)
+PASS [390] M: due banner shows and fits {"body":true,"row":true,"h":50}
+PASS [390] M: Snooze hides banner, drink keeps 750, toast "Snoozed 5 min Undo"
+PASS [390] M: Undo brings the banner back
+PASS [390] M: no JS errors
+PASS [390] L: due banner shows and fits {"body":true,"row":true,"h":50}
+PASS [390] L: Snooze hides banner, drink keeps 750, toast "Snoozed 5 min Undo"
+PASS [390] row 18 "Due now" word at 12:35
+PASS [390] L: reminder quiet for 5 min (due at +4: null; at +5: 750)
+PASS [390] L: Undo brings the banner back
+PASS [390] L: banner Skip skips that drink and hides the banner
+PASS [390] L: banner Drank it logs the drink and clears the banner
+PASS [390] L: Move later (clock button on widget) moves next drink 750 -> 755
+PASS [390] L: notifier rings 0 during snooze (12:35: 0, +4: 0), 1 after (+5: 1)
+PASS [390] L: no JS errors
+RESULT [390]: PASS
+
+
