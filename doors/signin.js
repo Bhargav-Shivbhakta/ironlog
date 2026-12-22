@@ -1,18 +1,25 @@
 // The sign-in screen of the Firebase build: email and password, a plain message when it fails. Shown by the door only when nobody is signed in.
 // Resolves when sign-in worked. (The dev build never shows it.) "Create account" switches the same form to sign-up.
+import { BRAND } from '../core/brand.js';
+
 export function signInScreen({ root, identity, doc = root.ownerDocument }) {
   return new Promise((resolve) => {
-    root.innerHTML = `<main class="signin" style="max-width:360px;margin:12vh auto;padding:24px;font:16px/1.4 system-ui"><h1 style="font-size:24px;margin:0 0 16px">Sign in to Home Hub</h1>
-      <form novalidate><label style="display:block;margin:0 0 12px">Email<input name="email" type="email" autocomplete="username" required style="display:block;width:100%;font-size:16px;padding:10px;margin-top:4px;box-sizing:border-box"></label>
-      <label style="display:block;margin:0 0 12px">Password<input name="password" type="password" autocomplete="current-password" required style="display:block;width:100%;font-size:16px;padding:10px;margin-top:4px;box-sizing:border-box"></label>
-      <p role="alert" data-err style="color:var(--color-danger,#b00020);min-height:1.4em;margin:0 0 12px"></p><button type="submit" class="btn btn--primary" style="font-size:16px;padding:12px 20px;min-height:44px">Sign in</button></form>
-      <p style="margin:16px 0 0"><button type="button" class="btn btn--plain" data-mode style="font-size:16px;min-height:44px">Create account</button></p></main>`;
+    // the approved sign-in (design/nav-mockup-v2.html P0): the logo slot and the name, one inset group for email and password, one big button
+    const field = 'display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;font-size:17px', input = 'flex:1;min-width:0;height:48px;border:0;background:none;font:inherit;color:inherit;outline-offset:-2px';
+    root.innerHTML = `<main class="signin" style="max-width:400px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(10vh,48px) 24px 24px;box-sizing:border-box;font:17px/1.35 var(--font-sans,system-ui);color:var(--color-ink)">` +
+      (BRAND.mark ? `<img src="${new URL('../' + BRAND.mark, import.meta.url).href}" alt="${BRAND.name} logo" width="84" height="84" style="border-radius:22px">` : `<span role="img" aria-label="${BRAND.name} logo" style="width:84px;height:84px;border-radius:22px;background:var(--color-fill);box-shadow:inset 0 0 0 1px var(--glass-edge)"></span>`) + `<p style="margin:18px 0 0;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.01em">${BRAND.name}</p>` +
+      `<h1 style="margin:6px 0 0;font-size:17px;font-weight:400;color:var(--color-ink-2)">Sign in</h1>` +
+      `<form novalidate style="width:100%;margin-top:32px"><div style="background:var(--color-surface);border-radius:14px;overflow:hidden">` +
+      `<label style="${field}"><span style="width:88px;flex:none">Email</span><input name="email" type="email" autocomplete="username" required placeholder="name@example.com" style="${input}"></label>` +
+      `<label style="${field};box-shadow:inset 0 1px 0 var(--color-line)"><span style="width:88px;flex:none">Password</span><input name="password" type="password" autocomplete="current-password" required placeholder="Required" style="${input}"></label></div>` +
+      `<p role="alert" data-err style="color:var(--color-danger,#b00020);min-height:1.4em;margin:12px 4px;font-size:15px"></p><button type="submit" class="btn btn--primary" style="width:100%;min-height:52px;border-radius:14px;font-size:17px;font-weight:600">Sign in</button></form>` +
+      `<p style="margin:auto 0 0;padding-top:32px"><button type="button" class="btn btn--plain" data-mode style="font-size:17px;min-height:44px">Create an account</button></p></main>`;
     const form = root.querySelector('form'), err = root.querySelector('[data-err]'), mode = root.querySelector('[data-mode]');
     let create = false;
     mode?.addEventListener('click', () => {
       create = !create; err.textContent = '';
-      root.querySelector('h1').textContent = create ? 'Create your account' : 'Sign in to Home Hub';
-      form.querySelector('[type=submit]').textContent = create ? 'Create account' : 'Sign in'; mode.textContent = create ? 'I already have an account' : 'Create account';
+      root.querySelector('h1').textContent = create ? 'Create your account' : 'Sign in';
+      form.querySelector('[type=submit]').textContent = create ? 'Create account' : 'Sign in'; mode.textContent = create ? 'I already have an account' : 'Create an account';
       form.querySelector('[name=password]').autocomplete = create ? 'new-password' : 'current-password';
     });
     form.addEventListener('submit', async (e) => {

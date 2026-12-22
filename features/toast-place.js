@@ -3,7 +3,7 @@
 export function placeToast() {
   const layer = document.querySelector('.toast-layer'); if (!layer) return;
   if (!layer.firstElementChild || document.documentElement.dataset.sheet) { layer.style.removeProperty('bottom'); return; }
-  const tops = [...document.querySelectorAll('.tabbar-wrap, .tp-ind')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0).map((r) => r.top);
+  const tops = [...document.querySelectorAll('.tabbar-wrap, [data-tabbar], .tp-ind')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0).map((r) => r.top);
   if (!tops.length) { layer.style.removeProperty('bottom'); return; }
   layer.style.bottom = Math.round(window.innerHeight - Math.min(...tops) + 8) + 'px';
 }

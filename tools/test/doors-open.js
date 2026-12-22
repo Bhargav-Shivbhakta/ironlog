@@ -5,8 +5,8 @@ const srv = require('./srv'), path = require('path');
 const i = process.argv.indexOf('--root'), root = i < 0 ? null : path.resolve(process.argv[i + 1]);
 const shots = process.env.CI_SHOTS && !root ? process.env.CI_SHOTS : null;
 const DOORS = [['training', 'training'], ['diet', 'diet'], ['todo', 'todo'], ['schedule', 'schedule'], ['grocery', 'grocery'], ['budget', 'budget'], ['skin', 'skin'], ['chores', 'chores'], ['pledge', 'pledge'], ['today', 'calendar'], ['today', 'clock'], ['today', 'water'], ['today', 'notes']];
-const SCREEN = { skin: '.door-screen .scr', pledge: '.door-screen .pc-shell' };
-const DEEP = [['training', 'progress', '.tr-page'], ['diet', 'progress', '.d-page'], ['todo', 'board', '.t-page'], ['chores', 'history', '.c-page'], ['skin', 'shelf', '.door-screen .d-ptab[aria-current][href="#skin-shelf"]'], ['pledge', 'recap', '.door-screen [data-app-tab="recap"][aria-current]']];
+const SCREEN = { skin: '.door-screen .scr, .door-screen .lp', pledge: '.door-screen .pc-shell' };
+const DEEP = [['training', 'progress', '.tr-page'], ['diet', 'progress', '.d-page'], ['todo', 'board', '.t-page'], ['chores', 'history', '.c-page'], ['skin', 'shelf', '.door-screen :is(.d-ptab,.lp-tabs a)[aria-current][href="#skin-shelf"]'], ['pledge', 'recap', '.door-screen [data-app-tab="recap"][aria-current]']];
 (async () => {
   let bad = 0;
   const open = async (door, app, vp, viewport, hash) => {
@@ -30,6 +30,8 @@ const DEEP = [['training', 'progress', '.tr-page'], ['diet', 'progress', '.d-pag
       if (vp === 'laptop' && !(t.width > 0.85)) note += ` not full width (${Math.round(t.width * 100)}%);`;
       if (vp === 'laptop' && ['training', 'diet', 'todo', 'chores'].includes(app) && !t.links) note += ' no page links;';
       if (t.over > 1) note += ' sideways scroll;';
+      const nav = await r.p.evaluate((lap) => (lap ? document.querySelector('.hn-side .hn-row[aria-current]')?.dataset.app : document.querySelector('.hn-bar')?.dataset.app) || '', vp === 'laptop');
+      if (nav !== app) note += ` navigation not on ${app} (${nav || 'none'});`;          // the approved nav: the open app is the selected row / takes the tab bar
       if (t.locked) note += ' locked;';
       note += tail(r);
       if (shots) await r.p.screenshot({ path: path.join(shots, `${app}-${viewport.width}.png`) });

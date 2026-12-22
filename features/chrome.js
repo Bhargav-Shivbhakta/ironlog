@@ -1,41 +1,54 @@
-// The shell around every screen of a door: side rail / sidebar, top bar, bottom bar (phone), page dots. Markup and classes are the
-// approved Today mockup's (shellHTML), on the real viewport. A door page only needs <div id="app-root"></div>.
+// The shell around every screen of a door (the approved navigation, design/nav-mockup-v2.html): the laptop sidebar (logo slot, clock and weather,
+// Today, Search, the folding app groups, the profile row; it folds to a 60 px icon rail) and the phone's one full-width tab bar (Today, Apps,
+// Search, Profile). Only the markup is here (first paint); features/shell.js runs it, features/nav-*.js are the lazy parts. A door page only needs
+// <div id="app-root"></div>.
 import { icon as ic } from '../core/ui/icon.js';
 import { escapeHTML as esc } from '../core/widgets/frame.js';
+import { BRAND } from '../core/brand.js';
 
-export const clockWords = (d = new Date()) => ({ time: d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }), date: d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) });       // ticked by shell.js
-
-export const APPS = {
-  training: ['Training', 'dumbbell'], diet: ['Diet', 'apple'], todo: ['To-Do', 'circle-check-big'], schedule: ['Schedule', 'calendar-clock'], grocery: ['Grocery', 'shopping-basket'],
-  budget: ['Budget', 'wallet'], skin: ['Skin', 'sparkles'], chores: ['Chores', 'spray-can'], pledge: ['Pledge', 'flag'], calendar: ['Calendar', 'calendar-days'], clock: ['Clock', 'alarm-clock'],
+let fmt = null;
+// '9:41' + 'AM' and 'Tue 22 Dec' in the person's own locale (ticked by shell.js)
+export const clockWords = (d = new Date()) => {
+  fmt = fmt || [new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' }), new Intl.DateTimeFormat([], { weekday: 'short', day: 'numeric', month: 'short' })];
+  const p = fmt[0].formatToParts(d), ap = (p.find((x) => x.type === 'dayPeriod') || {}).value || '';
+  return { time: p.filter((x) => x.type !== 'dayPeriod').map((x) => x.value).join('').trim(), ap, date: fmt[1].format(d).replace(',', '') };
 };
-export const NAV = [['house', 'Today', 'today'], ['layout-grid', 'Apps', 'apps'], ['search', 'Search', 'search'], ['settings', 'Settings', 'settings']];
+export const APPS = {
+  todo: ['To-Do', 'circle-check-big'], schedule: ['Schedule', 'calendar-clock'], calendar: ['Calendar', 'calendar-days'], clock: ['Clock', 'alarm-clock'], notes: ['Notes', 'notebook-pen'],
+  training: ['Training', 'dumbbell'], diet: ['Diet', 'apple'], water: ['Water', 'droplet'], skin: ['Skin', 'sparkles'], pledge: ['Pledge', 'flag'],
+  grocery: ['Grocery', 'shopping-basket'], chores: ['Chores', 'spray-can'], budget: ['Budget', 'wallet'],
+};
+// the sidebar's and the Apps page's groups until the person sorts them (features/apps-model.js)
+export const GROUPS = [['Plan', ['todo', 'schedule', 'calendar', 'clock', 'notes']], ['Health', ['training', 'diet', 'water', 'skin', 'pledge']], ['Home', ['grocery', 'chores', 'budget']]];
+export const MAC = typeof navigator !== 'undefined' && /Mac|iP(hone|ad)/.test(navigator.platform || '');
+export const keyName = (k) => (MAC ? '⌘' : 'Ctrl ') + k;
+const SHELL = ['today', 'apps', 'search', 'settings'];
+export const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
 
-const navLink = (n, cur) => `<a href="#${n[2]}" data-act="nav|${n[2]}"${cur === n[2] ? ' aria-current="page"' : ''}><span class="nav-pill">${ic(n[0])}</span><span class="nav-label">${n[1]}</span></a>`;
 
-export function toolbarHTML({ edit, paged, big, panelOn, canUndo, canRedo, name }) {
-  if (edit) return `<div class="toolbar glass glass-float"><button type="button" class="icon-btn" data-act="lay.undo" aria-label="Undo layout change"${canUndo ? '' : ' disabled'}>${ic('undo-2')}</button><button type="button" class="icon-btn" data-act="lay.redo" aria-label="Redo layout change"${canRedo ? '' : ' disabled'}>${ic('redo-2')}</button><button type="button" class="icon-btn" data-act="lay.add" aria-label="Add a widget">${ic('plus')}</button>${paged ? `<button type="button" class="icon-btn" data-act="lay.addpage" aria-label="Add a page">${ic('copy-plus')}</button><button type="button" class="icon-btn" data-act="lay.presets" aria-label="Layouts">${ic('layout-grid')}</button>` : ''}</div><button type="button" class="btn btn--primary btn--s" data-act="lay.done">Done</button>`;
-  return `<div class="toolbar glass glass-float"><button type="button" class="av-btn" aria-label="Showing ${esc(name)}. Switch person" aria-haspopup="menu" data-act="person.menu"><span class="avatar" aria-hidden="true">${esc(name[0] || '?')}</span></button><button type="button" class="icon-btn" data-act="lay.edit" aria-label="Edit Today">${ic('pencil')}</button><button type="button" class="icon-btn" data-act="banner.menu" aria-label="Banner options">${ic('ellipsis')}</button>${big ? `<button type="button" class="icon-btn panel-toggle2" data-act="panel.toggle" aria-pressed="${panelOn}" aria-label="${panelOn ? 'Hide' : 'Show'} side panel">${ic('panel-right')}</button>` : ''}</div>`;
-}
+// one sidebar row: a link (or Search's button); the label is also its name for the icon rail, where only the icon shows
+const row = (k, label, icon, act, cur, tag = 'a', more = '') => `<${tag} ${tag === 'a' ? `href="#${k}"` : 'type="button"'} class="hn-row" data-app="${k === 'search' ? 'today' : k}" data-act="${act}" aria-label="${esc(label)}"${cur ? ' aria-current="page"' : ''}${more}><span class="hn-i">${ic(icon)}</span><span class="hn-lbl">${esc(label)}</span>`;
 
-// the sidebar's foot on the laptop: weather, the live clock (opens Clock), full screen and close
-function sideFoot() {
-  const c = clockWords();
-  return `<div class="side-foot side-only"><button type="button" class="side-wx" data-act="weather.open"></button><a class="side-clock" href="#clock" data-app="clock" data-act="open|clock">${ic('clock')}<span><b>${c.time}</b><small>${c.date}</small></span></a><div class="side-win"><button type="button" class="icon-btn" data-shell="full" aria-label="Full screen" title="Full screen">${ic('maximize-2')}</button><button type="button" class="icon-btn" data-shell="close" aria-label="Close window" title="Close window">${ic('x')}</button></div></div>`;
-}
-
-// o: {route, app, title, edit, phoneEditBar, paged, big, panelOn, owned(app), tools, main, panel, canUndo, canRedo, name}
+// o: {route, app, title, edit, phoneEditBar, paged, panelOn, owned(app), main, panel, sky, groups:[{name, apps}], folded:[name], me:{name, sub}, toolsHTML}
 export function shellHTML(o) {
-  const nav = NAV.map((n) => navLink(n, o.route)).join('');
-  const apps = Object.keys(APPS).map((k) => `<a href="#${k}" class="side-only" data-app="${k}" data-act="${o.owned(k) ? 'open' : 'paywall'}|${k}"${o.route === k ? ' aria-current="page"' : ''}><span class="nav-pill" style="color:var(--color-accent-ink)">${ic(APPS[k][1])}</span>${APPS[k][0]}${o.owned(k) ? '' : ' <span class="wsub" style="margin-inline-start:auto">Get</span>'}</a>`).join('');
-  let tools = o.route === 'today' ? toolbarHTML(o) : '';
-  let tabbar = `<div class="tabbar-wrap"><nav class="navbar glass glass-float" aria-label="Main" style="grid-template-columns:repeat(3,minmax(0,1fr))">${NAV.filter((n) => n[2] !== 'search').map((n) => navLink(n, o.route).replace('<a ', `<a aria-label="${n[1]}" `)).join('')}</nav><button type="button" class="tab-add" data-act="quick.open" aria-label="Add">${ic('plus')}</button><button type="button" class="tab-search glass glass-float" data-act="nav|search" aria-label="Search"${o.route === 'search' ? ' aria-current="page"' : ''}>${ic('search')}</button></div>`;
+  const cur = SHELL.includes(o.route) ? o.route : o.route.split('-')[0], me = o.me || { name: o.name || '', sub: '' }, rail = document.documentElement.dataset.side === 'rail', c = clockWords();
+  const apps = (o.groups || []).map((g, i) => `<div class="hn-grp${(o.folded || []).includes(g.name) ? ' is-fold' : ''}"><button type="button" class="hn-gh" data-act="hn.fold|${esc(g.name)}" aria-expanded="${!(o.folded || []).includes(g.name)}" aria-controls="hn-g${i}"><span class="hn-lbl">${esc(g.name)}</span>${ic('chevron-right', 'hn-dis')}</button>` +
+    `<div class="hn-gb" id="hn-g${i}"><nav class="hn-nav" aria-label="${esc(g.name)}">${g.apps.map((k) => (o.owned(k) ? row(k, APPS[k][0], APPS[k][1], 'open|' + k, cur === k) + '</a>' : row(k, APPS[k][0] + ', not in your apps', APPS[k][1], 'paywall|' + k, false) + '<span class="hn-get hn-lbl" aria-hidden="true">Get</span></a>')).join('')}</nav></div></div>`).join('');
+  const side = `<aside class="hn-side" aria-label="Sidebar"><div class="hn-hl" aria-hidden="true"></div>` +
+    `<div class="hn-brand">${BRAND.mark ? `<img class="hn-logo" src="${new URL('../' + BRAND.mark, import.meta.url).href}" alt="${BRAND.name} logo">` : `<span class="hn-logo" role="img" aria-label="${BRAND.name} logo"></span>`}<b class="hn-lbl">${BRAND.name}</b><button type="button" class="hn-ib hn-fold-btn" data-shell="brand" aria-label="Collapse sidebar" aria-expanded="${!rail}" aria-keyshortcuts="Control+Backslash" title="Collapse sidebar (${keyName('\\')}). Double click to reload">${ic('panel-left')}</button></div>` +
+    `<div class="hn-clk"><a class="hn-clock" href="#clock" data-app="clock" data-act="open|clock" aria-label="${c.time} ${c.ap}, ${c.date}. Open Clock"><b class="hn-t">${c.time}<small>${c.ap}</small></b><span class="hn-d">${c.date}</span></a><button type="button" class="side-wx" data-act="weather.open" aria-label="Weather"></button></div>` +
+    `<div class="hn-scroll"><nav class="hn-nav" aria-label="Main">${row('today', 'Today', 'house', 'nav|today', cur === 'today')}</a>${row('search', 'Search', 'search', 'hn.spot', cur === 'search', 'button', ' aria-keyshortcuts="Control+K" aria-haspopup="dialog"')}<kbd class="hn-kbd hn-lbl">${keyName('K')}</kbd></button></nav>${apps}</div>` +
+    `<button type="button" class="hn-ib hn-railx" data-shell="brand" aria-label="Expand sidebar" aria-expanded="false" title="Expand sidebar (${keyName('\\')})">${ic('panel-left')}</button>` +
+    `<button type="button" class="hn-me" data-act="hn.me" aria-haspopup="menu" aria-expanded="false" aria-label="Account: ${esc(me.name)}"><span class="hn-av" aria-hidden="true">${esc(initials(me.name))}</span><span class="hn-lbl"><b>${esc(me.name)}</b>${me.sub ? `<small>${esc(me.sub)}</small>` : ''}</span></button></aside>`;
+  const tab = (k, label, icon, onTab) => `<a href="#${k}" class="hn-tab" data-act="nav|${k}"${onTab ? ' aria-current="page"' : ''}>${ic(icon)}<span>${label}</span></a>`;
+  let tabbar = `<nav class="hn-bar" data-tabbar data-app="${SHELL.includes(cur) ? 'today' : cur}" aria-label="Tabs">${tab('today', 'Today', 'house', cur === 'today')}${tab('apps', 'Apps', 'layout-grid', !SHELL.includes(cur) || cur === 'apps')}${tab('search', 'Search', 'search', cur === 'search')}` +
+    `<button type="button" class="hn-tab" data-act="hn.me" aria-haspopup="dialog" aria-label="Profile: ${esc(me.name)}"${cur === 'settings' ? ' aria-current="page"' : ''}><span class="hn-av" aria-hidden="true">${esc(initials(me.name))}</span><span aria-hidden="true">Profile</span></button></nav>`;
+  let tools = o.route === 'today' ? o.toolsHTML || '' : '';          // Today's own tools (features/chrome-tools.js, loaded with Today)
   if (o.phoneEditBar) { tabbar = `<div class="tabbar-wrap tp-editbar">${tools}</div>`; tools = ''; }
   const look = document.documentElement.dataset.look || 'precision', onSky = look === 'daylight' && o.route === 'today' && o.sky;
   const edit = o.edit ? ` edit${o.phoneEditBar ? ' tp-eb' : ' c-scrolled'}` : '';
   return `<div class="shell${edit}${onSky ? ' on-sky' : ''}${o.route === 'today' ? ' v-today' : ''}" data-app="${o.app}" id="shell"${o.panelOn ? '' : ' data-panel="hidden"'}>` +
-    `${onSky ? o.sky : ''}<div class="shell-grid"><nav class="nav-side glass glass-float" aria-label="Home Hub"><button type="button" class="side-head" data-shell="brand" aria-label="Home Hub: collapse or expand the sidebar" aria-expanded="${document.documentElement.dataset.side !== 'rail'}" title="Collapse or expand the sidebar. Double click to reload"><span class="app-mark">${ic('house')}</span><b>Home Hub</b></button><span class="app-mark rail-only" aria-hidden="true">${ic('house')}</span>` +
-    `<button type="button" class="btn btn--primary side-add" data-act="quick.open" aria-label="Add">${ic('plus')}<span class="side-only">Add</span></button>${nav}<p class="side-label">Your apps</p>${apps}${sideFoot()}</nav>` +
+    `${onSky ? o.sky : ''}<div class="shell-grid">${side}` +
     `<div class="shell-main">${look === 'daylight' ? '<div class="c-topbar" aria-hidden="true"></div>' : ''}<div class="topbar glass glass-bar${o.edit && !o.phoneEditBar ? ' is-scrolled' : ''}"><div class="statusbar" aria-hidden="true"></div><header class="appbar"><span></span><h2 class="appbar-small">${esc(o.title)}</h2><div class="trail">${tools}</div></header></div>` +
     `<main class="content${o.paged ? ' content--paged' : ''}" id="main" tabindex="-1">${o.main}</main></div>${o.panel || ''}</div>` +
     `${o.paged ? '<div class="tp-dots" data-tpd role="group" aria-label="Today pages"></div>' : ''}${tabbar}</div>`;

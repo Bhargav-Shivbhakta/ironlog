@@ -5,7 +5,8 @@ import { icon as ic } from '../core/ui/icon.js';
 import { escapeHTML as esc } from '../core/widgets/frame.js';
 
 const FRESH = 15000, MAX = 8;
-const row = (app, icon, title, sub, text = '') => ({ app, icon, title: String(title || '').trim(), sub, hay: `${title} ${text}`.toLowerCase() });
+// extra: what Search's filters and inline actions use (id, date as YYYY-MM-DD, done, onList / product, who)
+const row = (app, icon, title, sub, text = '', extra = null) => ({ app, icon, title: String(title || '').trim(), sub, hay: `${title} ${text}`.toLowerCase(), ...extra });
 async function budget(h) {
   const [e, { catLookup, L }, { fmtMoney }] = await Promise.all([h.engine('budget'), import('../engines/budget/month.js'), import('../engines/budget/core.js')]);
   await e.loadCurrency(); const book = await e.book(), cl = catLookup(book), x = { money: (n) => fmtMoney(Number(n) || 0), cat: (sc, id) => cl.name(sc, id) };
@@ -13,25 +14,25 @@ async function budget(h) {
 }
 // one source per app; a source that fails or is not owned adds nothing, the others still answer
 export const SOURCES = {
-  todo: async (h) => (await (await h.adapter('todo')).list()).map((t) => row('todo', 'circle-check-big', t.title, t.done ? 'Task · done' : t.due ? 'Task · due ' + t.due : 'Task', [t.notes, ...(t.tags || []), ...(t.subtasks || []).map((s) => s.title)].join(' '))),
+  todo: async (h) => (await (await h.adapter('todo')).list()).map((t) => row('todo', 'circle-check-big', t.title, t.done ? 'Task · done' : t.due ? 'Task · due ' + t.due : 'Task', [t.notes, ...(t.tags || []), ...(t.subtasks || []).map((s) => s.title)].join(' '), { id: t.id, date: t.due || '', done: !!t.done, who: (t.assignees || []).join(' ') })),
   grocery: async (h) => {
     const a = await h.adapter('grocery'), listed = await a.listed(), seen = new Set(listed.map((n) => n.toLowerCase()));
-    return [...listed.map((n) => row('grocery', 'shopping-basket', n, 'On the shopping list')), ...(await a.products()).filter((p) => !seen.has(String(p.name).toLowerCase())).map((p) => row('grocery', 'shopping-basket', p.name, p.store ? 'Product · ' + p.store : 'Product'))];
+    return [...listed.map((n) => row('grocery', 'shopping-basket', n, 'On the shopping list', '', { onList: true })), ...(await a.products()).filter((p) => !seen.has(String(p.name).toLowerCase())).map((p) => row('grocery', 'package', p.name, p.store ? 'Product · ' + p.store : 'Product', '', { product: true }))];
   },
   diet: async (h) => { const s = await (await h.adapter('diet')).state(); return [...s.recipes.map((r) => row('diet', 'cooking-pot', r.name, 'Recipe')), ...s.foods.map((f) => row('diet', 'apple', f.name, 'Ingredient'))]; },
   chores: async (h) => (await (await h.adapter('chores')).list()).map((c) => row('chores', 'spray-can', c.name || c.task || c.title, c.room ? 'Chore · ' + c.room : 'Chore', c.notes || '')),
   pledge: async (h) => (await (await h.adapter('pledge')).list()).map((p) => row('pledge', 'flag', p.title, 'Pledge')),
   // Budget: three sources, so a long list of expenses never pushes a bill or an account off the results
-  'budget:bills': async (h) => (await budget(h)).each('bills', (b, x) => row('budget', 'calendar-days', b.name, `Bill${b.amount ? ' · ' + x.money(b.amount) : ''}${b.nextDue ? ' · due ' + b.nextDue : ''}`, `${b.notes || b.note || ''} bill`)),
+  'budget:bills': async (h) => (await budget(h)).each('bills', (b, x) => row('budget', 'calendar-days', b.name, `Bill${b.amount ? ' · ' + x.money(b.amount) : ''}${b.nextDue ? ' · due ' + b.nextDue : ''}`, `${b.notes || b.note || ''} bill`, { date: b.nextDue || '' })),
   'budget:accounts': async (h) => { const g = await budget(h); return [...g.each('accounts', (a, x) => row('budget', 'wallet', a.name, `Account · ${x.money(a.balance || 0)}`, `${a.type || ''} ${a.bank || ''} ${a.note || ''} account`)),
     ...g.each('debts', (d, x) => row('budget', 'wallet', d.name, `Debt · ${x.money(d.balance || 0)}`, `${d.type || ''} debt loan`)), ...g.each('investments', (i) => row('budget', 'wallet', i.name, 'Investment', `${i.type || ''} ${i.symbol || ''} investment`))]; },
   'budget:txns': async (h) => (await budget(h)).each('transactions', (t, x, sc) => { const cat = x.cat(sc, t.categoryId), kind = t.type === 'income' ? 'Income' : 'Expense';
-    return row('budget', 'receipt', t.note || cat, `${kind} · ${x.money(t.amount)} · ${t.date || ''}`, `${cat} ${t.amount} ${t.date || ''} ${kind}`); }, (a, b) => String(b.date || '').localeCompare(String(a.date || ''))),
+    return row('budget', 'receipt', t.note || cat, `${kind} · ${x.money(t.amount)} · ${t.date || ''}`, `${cat} ${t.amount} ${t.date || ''} ${kind}`, { date: t.date || '', who: t.paidBy || t.by || '' }); }, (a, b) => String(b.date || '').localeCompare(String(a.date || ''))),
 };
 // sources that search for themselves (their own index, or a date range)
 export const LIVE = {
-  notes: async (h, q) => (await h.engine('notes')).search(q, { limit: MAX }).filter((r) => r.kind !== 'task').map((r) => row('todo', 'notebook-pen', r.title || r.hit, (r.kind === 'list' ? 'List' : 'Note') + (r.hit ? ' · ' + r.hit : ''))).map((r) => ({ ...r, app: 'today' })),
-  calendar: async (h, q) => (await (await h.engine('calendar')).view.search(q)).items.filter((i) => !['routine', 'chore', 'task'].includes(i.src) && i.app !== 'budget').map((i) => row('calendar', 'calendar-days', i.title, `Event · ${i.date}${i.place ? ' · ' + i.place : ''}`)),
+  notes: async (h, q) => (await h.engine('notes')).search(q, { limit: MAX }).filter((r) => r.kind !== 'task').map((r) => row('todo', 'notebook-pen', r.title || r.hit, (r.kind === 'list' ? 'List' : 'Note') + (r.hit ? ' · ' + r.hit : ''))).map((r) => ({ ...r, app: 'notes' })),
+  calendar: async (h, q) => (await (await h.engine('calendar')).view.search(q)).items.filter((i) => !['routine', 'chore', 'task'].includes(i.src) && i.app !== 'budget').map((i) => row('calendar', 'calendar-days', i.title, `Event · ${i.date}${i.place ? ' · ' + i.place : ''}`, i.place || '', { date: i.date || '' })),
   schedule: async (h, q) => (await (await h.engine('schedule')).search(q)).map((r) => row('schedule', 'calendar-clock', r.title, r.sub)),
 };
 
@@ -50,9 +51,10 @@ export async function findContent(h, q, { owned = h.owns || (() => true), cache 
   return out;
 }
 
-export const resultRow = (r) => `<li><button type="button" class="row" data-app="${r.app}" data-act="${r.app === 'today' ? 'nav|today' : 'open|' + r.app}"><span class="row-lead">${ic(r.icon, 'icon--s')}</span><span class="row-text"><span class="row-title">${esc(r.title)}</span><span class="row-sub">${esc(r.sub)}</span></span></button></li>`;
+export const resultRow = (r) => `<li><button type="button" class="row" data-app="${r.app}" data-act="open|${r.app}"><span class="row-lead">${ic(r.icon, 'icon--s')}</span><span class="row-text"><span class="row-title">${esc(r.title)}</span><span class="row-sub">${esc(r.sub)}</span></span></button></li>`;
 
 const cache = new Map(); let last = { q: '', rows: null, at: 0 }, run = 0;
+export const forget = () => { cache.clear(); last = { q: '', rows: null, at: 0 }; };          // after a change made from Search
 export const known = (q) => (last.q === q && Date.now() - last.at < FRESH ? last.rows : null);
 export function searchContent(q, done) {
   const mine = ++run;

@@ -12,7 +12,7 @@ const srv = require('./srv');
     await p.locator('.wbadge.rm').first().click(); await p.waitForTimeout(300);
     const t = p.locator('.toast'); const t0 = Date.now();
     say(await t.count() === 1 && (await t.innerText()).includes('Widget removed'), 'toast "Widget removed" with Undo');
-    const rects = await p.evaluate(() => [...document.querySelectorAll('.toast, .tabbar-wrap, .tp-ind')].map(e => ({c: e.className.toString().split(' ')[0], r: e.getBoundingClientRect().toJSON()})).filter(x => x.r.width > 0));
+    const rects = await p.evaluate(() => [...document.querySelectorAll('.toast, .tabbar-wrap, [data-tabbar], .tp-ind')].map(e => ({c: e.className.toString().split(' ')[0], r: e.getBoundingClientRect().toJSON()})).filter(x => x.r.width > 0));
     const tr = rects.find(x => x.c === 'toast').r, others = rects.filter(x => x.c !== 'toast');
     say(others.every(o => !hit(tr, o.r)), 'toast clear of ' + others.map(o => o.c).join(', ') + ' (toast bottom ' + Math.round(tr.bottom) + ', bars start ' + Math.round(Math.min(...others.map(o => o.r.top))) + ')');
     await p.waitForTimeout(6000 - (Date.now() - t0));

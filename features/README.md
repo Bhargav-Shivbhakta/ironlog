@@ -25,7 +25,8 @@ WIDTHS=390,1440 node tools/test/buttons.js app/index.html   # button colours fro
 | Device store on IndexedDB (same interface as `data/sync/kv.js`; falls back to memory and says so in `degraded`) + one contract run on both | `core/kv/` |
 | Hash router: plain `#name?key=value`, one route table, guards, `back()` = top sheet, then screen, then landing | `core/router/` |
 | Ten doors: Today and the nine apps, each an entry page of 22 lines + `doors/boot.js` (reads `data-door`) | `app/`, `doors/doors.config.js`, `doors/door.js` |
-| Shell chrome (rail, sidebar, top bar, tab bar, edit bar, page dots) and the other screens (Apps, Search, Settings, an app's landing) | `features/chrome.js`, `features/views.js`, `features/app.js` |
+| Shell chrome: the approved navigation (design/nav-mockup-v2.html): laptop sidebar / icon rail, phone tab bar, top bar, edit bar, page dots; markup first paint, behaviour after it | `features/chrome.js` (markup), `design/kit/shell.css` (first-paint layout), `features/shell.js` (rail, folding, highlight, tooltips, keys, clock, weather), `features/nav.css` (motion, Search, menus; lazy), `features/chrome-tools.js` (Today's top-bar tools), `features/app.js` |
+| Search (Spotlight overlay on the laptop, full screen on the phone; tokens, Top Hit add, answer card) and the profile menu / account sheet / Help | `features/search-view.js` over `features/search.js`; `features/nav-menu.js`; the product name in `core/brand.js` |
 | Today: layout model (pure), saved per size class, pages, swipe, edit drag, sheets, units, 19 placeholder widgets | `features/today/` |
 | Today CSS: the mockup rules the kit does not hold (pages, dots, layouts sheet, banner, Now, rings, board) | `features/today/today.css` |
 
@@ -90,7 +91,7 @@ Legend: **Done** = works and is tested; **Part** = shown, behaviour partly missi
 | 38 | Layouts kept per size class | Done, in IndexedDB (laptop and large share one until W-OPEN-1) | persist test |
 | 39 | Toast: 7 s with Undo, pauses on hover and focus, above the bars, clear of sheets | Done (kit toast + placement) | toast test, jobs |
 | 40 | Add button and Add sheet (field, four destinations, rules) | Part: sheet and rules; saving not wired; no live "where it will go" result, no AI | jobs |
-| 41 | Bottom bar (Today, Apps, Settings, round Add, round Search), rail, sidebar with Your apps and Get | Done; tab labels hide while scrolling down | tabbar check |
+| 41 | Navigation v3 (CEO approved 2026-12-22): phone bar Today · Apps · Search · Profile; laptop sidebar (logo slot, clock + weather, Today, Search Ctrl K, folding groups from the Apps categories, profile menu) and 60 px icon rail; Get on apps not owned; no New button | Done | tools/test/nav-check.js, tabbar check |
 | 42 | Apps view (grid of owned, More apps with Get) | Done | jobs |
 | 43 | Search view | Part: searches app and widget names; tasks, meals, notes, events join with their apps | jobs |
 | 44 | Settings view (profile, Household, Today, General) | Part: rows present, only Edit Today and Banner options act; the rest toast "later" | jobs |

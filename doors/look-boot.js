@@ -10,7 +10,7 @@
     if (get('textSize') === 'large') de.setAttribute('data-text-size', 'large');
     if (get('contrast') === 'more') de.setAttribute('data-contrast', 'more');
     if (get('transparency') === 'reduce') de.setAttribute('data-transparency', 'reduce');
-    if (get('side') === 'rail') de.setAttribute('data-side', 'rail');        // the collapsed sidebar (features/shell.js), without a jump
+    if (get('side') === 'rail' || innerWidth < 1024) de.setAttribute('data-side', 'rail');        // the icon rail (features/shell.js; the default below 1024 px), without a jump
     var css = get('css');
     if (css) { var s = document.createElement('style'); s.id = 'hub-look'; s.textContent = css.replace('__HUB_PHOTO__', function () { return get('photo') || ''; }); document.head.appendChild(s); }
     var dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches), m = document.querySelector('meta[name="theme-color"]');

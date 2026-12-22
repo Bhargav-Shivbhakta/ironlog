@@ -8,6 +8,7 @@ export const ROUTES = {
   search: { door: 'today', title: 'Search', needs: [] },
   settings: { door: 'today', title: 'Settings', needs: [] },
   calendar: { door: 'today', title: 'Calendar', needs: [] },          // a laptop-only route of the Hub door (06 §6.4)
+  notes: { door: 'today', title: 'Notes', needs: [] },                // a screen of the Today door (the sidebar and Apps open it)
   clock: { door: 'clock', title: 'Clock', needs: [] },
   water: { door: 'water', title: 'Water', needs: [] },
   training: { door: 'training', title: 'Training', needs: [] },
@@ -27,7 +28,7 @@ for (const [n, title] of Object.entries(DIET_PAGES)) ROUTES['diet-' + n] = { doo
 const TRAINING_PAGES = { progress: 'Progress', history: 'History', trash: 'Recently deleted', backup: 'Backup and restore' };
 for (const [n, title] of Object.entries(TRAINING_PAGES)) ROUTES['training-' + n] = { door: 'training', title, needs: [] };
 // Chores' app pages (features/chores/pages.js PAGE_TITLES): routed pages of the Chores door, same names as Chores' own `routeOf`.
-const CHORES_PAGES = { hub: 'Chores tools', people: 'People and you', history: 'History and performance', link: 'Link to Schedule', backup: 'Backup and restore', points: 'Points and rewards', season: 'Seasons and projects', weather: 'Weather', helpers: 'Helper links', services: 'Connections' };
+const CHORES_PAGES = { hub: 'Chores tools', daily: 'Today’s plan', allowance: 'Allowance', people: 'People and you', history: 'History and performance', link: 'Link to Schedule', backup: 'Backup and restore', points: 'Points and rewards', season: 'Seasons and projects', weather: 'Weather', helpers: 'Helper links', services: 'Connections' };
 for (const [n, title] of Object.entries(CHORES_PAGES)) ROUTES['chores-' + n] = { door: 'chores', title, needs: [] };
 // Grocery's app pages (features/grocery/pages.js PAGE_TITLES and, on a laptop, features/grocery/laptop-hook.js LAP_PAGES): routed pages of the Grocery door.
 const GROCERY_PAGES = { list: 'Shopping list', shop: 'Shopping', meals: 'Meals', staples: 'Staples', pantry: 'Pantry', cook: 'Cook together', family: 'Family', automations: 'Automations', add: 'Add to the list', send: 'Send to my store', finish: 'Finish trip', prices: 'Price book', history: 'Trips and budget', insights: 'Insights', settings: 'Grocery settings', products: 'Products', stores: 'Stores and aisles', more: 'More' };

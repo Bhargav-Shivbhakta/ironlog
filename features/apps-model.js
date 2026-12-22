@@ -1,5 +1,7 @@
 // The Apps screen's own choices (HUB-040…043): which category each app sits in, the order, the category names and hidden apps.
-export const DEFAULT_APPS = { cats: [{ name: 'Planner', apps: ['schedule', 'todo', 'calendar', 'clock'] }, { name: 'Health', apps: ['training', 'diet', 'skin', 'pledge'] }, { name: 'Home', apps: ['grocery', 'chores', 'budget'] }], hidden: [] };
+// the approved navigation's groups (features/chrome.js GROUPS): the sidebar and the Apps page draw the same ones
+import { GROUPS } from './chrome.js';
+export const DEFAULT_APPS = { cats: GROUPS.map(([name, apps]) => ({ name, apps: [...apps] })), hidden: [] };
 const copy = (c) => ({ cats: c.cats.map((x) => ({ name: x.name, apps: [...x.apps] })), hidden: [...c.hidden] });
 
 // a saved choice made safe: known apps only, each in one place
