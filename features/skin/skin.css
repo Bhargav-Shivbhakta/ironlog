@@ -1,7 +1,7 @@
 /* Skin widget and sheets: lifted from the approved mockup design/widgets/skin.html (same rules), scoped to [data-app="skin"].
    Sheets use the kit sheet (core/ui/sheet.js) and carry data-app="skin". The screens of design/skin-10.html are in skin-app.css. */
 [data-app="skin"] .kv{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px}
-[data-app="skin"] .kv>div{background:var(--color-fill);border-radius:16px;padding:10px 12px;display:grid;gap:2px;min-width:0}
+[data-app="skin"] .kv>div{background:var(--color-fill);border-radius:var(--radius-lg);padding:10px 12px;display:grid;gap:2px;min-width:0}
 [data-look="almanac"] [data-app="skin"] .kv>div{background:transparent;box-shadow:inset 0 0 0 1px var(--color-line)}
 [data-look="daylight"] [data-app="skin"] .kv>div{background:var(--color-bg)}
 [data-app="skin"] .kv b{font:700 calc(1.375rem * var(--text-scale))/1.2 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -23,7 +23,7 @@
 [data-app="skin"] .prod--flat{padding:0}
 [data-app="skin"] .tsec .prod{padding:4px 0 8px}
 /* timer and day switcher in sheets */
-[data-app="skin"] .timer{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 14px;border-radius:18px;background:var(--color-accent-soft)}
+[data-app="skin"] .timer{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 14px;border-radius:var(--radius-lg);background:var(--color-accent-soft)}
 [data-app="skin"] .tbig{font:700 calc(2.25rem * var(--text-scale))/1.1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--color-accent-ink);min-width:3.2em}
 [data-look="almanac"] [data-app="skin"] .tbig{font-family:var(--font-serif);font-weight:400}
 [data-app="skin"] .timer .btnrow{flex:1;justify-content:flex-end}

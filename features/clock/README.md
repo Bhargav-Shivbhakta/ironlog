@@ -127,6 +127,59 @@ Copy of `docs/DONE.md` plus Clock's own items. [x] = shown with evidence now; [ 
 A few listed jobs are sequences of several jobs (focus controls in a row, the stopwatch run); each single step is one tap.
 
 ## Launch round (2026-12-22)
-- Laptop pages (`laptop.js`, `../laptop/`): Overview, Reminders, Timers, Focus, Stopwatch, World, History from `design/laptop-pages-a.html`. Detail, new, settings, map and ringing are the widget's sheets, on the right (not the drawn inline inspector).
+- Laptop pages (`laptop.js`, `../laptop/`): Overview, Reminders, Timers, Focus, Stopwatch, World, History from `design/laptop-pages-a.html`. Editing a reminder sits beside the list; new, settings and the map are the widget's sheets on the right; ringing fills the screen.
 - Wake missions (sum, steps, typed phrase; only while the app is open), your own sound (kept on the device, under 3 MB), time-zone converter.
 - Not built: anything that needs the native app (`native/ios/docs/CLOCK-NATIVE.md`).
+
+## Control-by-control parity with apps/clock.html (A1)
+
+IDs are from docs/features/clock.md. "in code" means the action was found in the source, not that it was clicked.
+
+| ID | Old feature | Now | Status |
+|---|---|---|---|
+| CLK-001 | Sign in or create an account when not signed in | Hub sign-in door | by the Hub, not checked here |
+| CLK-002 | Choose who is using the Clock (two people); remembered | Hub household identity | by the Hub, not checked here |
+| CLK-003 | Hub navigation bar inside the app: Home Hub, Today, Planner, Health, Home, Insights, Clock | Hub navigation; laptop sidebar | in code |
+| CLK-004 | Seven tabs: Now, Alarms, Timers, Focus, World time, Stopwatch, History | ck.tab (phone), data-lp tabs (laptop) | clicked by test |
+| CLK-005 | Phone "More" sheet with World time, Stopwatch, History | widget More sheet; laptop has every tab | in code |
+| CLK-006 | Header date (phone) that refreshes every minute | Hub header | by the Hub, not checked here |
+| CLK-007 | Enable notifications button (hides after allowing) | Notifications in Clock settings | in code |
+| CLK-008 | Theme follows the Hub | look/theme tokens | automatic |
+| CLK-010 | Big local time with seconds ring, date, time zone name, greeting (morning/afternoon/evenin | Clock sheet and laptop overview; time-zone name not checked | partly checked |
+| CLK-011 | 12-hour / 24-hour display switch | set.h24 | in code |
+| CLK-012 | Next alarm card with "All alarms →" link | next reminder card | in code |
+| CLK-013 | Active timer card with live countdown | timer card | in code |
+| CLK-014 | Running focus session on Now: time, progress, Pause, +1 min, End | fo.pause / fo.add1 / fo.end | in code |
+| CLK-015 | World time mini list and mini map with "Manage →" | World sheet and map | in code |
+| CLK-016 | Status strip summarising what is running | widget status line | in code |
+| CLK-020 | List of alarms with time, label, repeat days; note "Rings while this is open somewhere" | reminder list, Reminders tab | clicked by test |
+| CLK-021 | Add or edit an alarm: time, label, repeat days (S M T W T F S), ringtone | al.new/edit/label/day/tone/save; laptop inspector | clicked by test |
+| CLK-022 | Day presets: Every day, Weekdays, Weekends, Once (rings once at the next matching time the | al.preset | in code |
+| CLK-023 | Four ringtones: Classic chime, Gentle bells, Digital beep, Rising tone | ringTones() list plus own sound | in code |
+| CLK-024 | Turn an alarm on or off with a switch; edit; delete | al.tog / al.edit / al.del | in code |
+| CLK-025 | Alarm rings (looping sound), shows a full overlay and Dismiss button, sends a notification | ring screen: ring.stop, ring.snooze | in code |
+| CLK-026 | Audio unlock on first tap so alarms can ring later | sound unlock | automatic, not checked |
+| CLK-027 | Hub watches Clock alarms and rings even when the Clock page is closed | ringing while Clock is closed | not checked |
+| CLK-040 | Create a timer (name, minutes, seconds), e.g. a cooking timer | tm.new / tm.quick | in code |
+| CLK-041 | Several timers; Start, Pause, Delete each; live countdown | tm.start / tm.pause / tm.resume / tm.del | start clicked by test |
+| CLK-042 | Timer done: overlay named for the timer, sound, notification, logged in History | timer end ring | not checked |
+| CLK-060 | Focus ring timer with work and break phases and cycle, labelled with what you focus on | focus ring; label field | in code |
+| CLK-061 | Presets 25/5, 50/10, 15/5 (work/break minutes) | fo.preset | in code |
+| CLK-062 | Start focusing, Pause/Resume, Skip, End | fo.start/pause/resume/skip/end | start clicked by test |
+| CLK-063 | Daily focus goal in minutes and progress toward it, today's focused minutes | goal.set | in code |
+| CLK-064 | Finished sessions recorded (Schedule and Hub read them) | focus history | automatic |
+| CLK-065 | A running session survives leaving the app and coming back | session kept in storage | not checked |
+| CLK-066 | Break and "Focus session done" notifications and chime | break/done notices | not checked |
+| CLK-080 | World clock list with live local times per city | World tab | in code |
+| CLK-081 | Add a city by searching any city or region (all time zones) | city.add with search | in code |
+| CLK-082 | Pinpoint on the world map (tap to place a pin, nearest time zone chosen); edit the pinned  | map.tap / map.add; editing an existing pin not checked | partly checked |
+| CLK-083 | World map with day/night and pins for each city | world map sheet | in code |
+| CLK-084 | Remove a city | city.del | in code |
+| CLK-100 | Start, Stop, Lap, Reset a stopwatch; laps listed (newest first) | sw.start/stop/lap/reset | start and lap clicked by test |
+| CLK-101 | Stopwatch keeps running across reloads and devices (stored with start time) | stored start time | not checked |
+| CLK-110 | Totals: alarms rung, focus minutes total, timers finished | History totals | in code |
+| CLK-111 | Recent activity list; delete one entry | hist.del | in code |
+| CLK-112 | Clear all history | hist.clear | in code |
+| CLK-113 | Log entries added automatically when an alarm rings, a timer finishes or a focus session e | history entries | automatic |
+| CLK-120 | Schedule reads and writes focus sessions and shows Clock alarms | other apps read Clock data | not checked |
+| CLK-121 | Hub Clock widget, alarm watcher and focus minutes in Insights | Clock widget on the Hub | in code |

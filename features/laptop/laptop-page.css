@@ -94,7 +94,7 @@ html[data-theme="dark"] .lp{--card:var(--color-fill);--fill:var(--color-raised);
 .lp-bars i{width:20px;border-radius:4px 4px 0 0;background:var(--a);min-height:2px}
 /* sheets opened from a laptop page sit on the right, as the drawn panels do */
 @media (min-width:701px){
- html[data-laptop-page] .sheet[data-app="clock"]:not([data-sheet-name="ring"]),html[data-laptop-page] .sheet[data-app="chores"],html[data-laptop-page] .sheet[data-app="pledge"]{position:fixed;top:8px;right:8px;bottom:8px;left:auto;width:460px;max-width:calc(100vw - 16px);height:auto;max-height:none;margin:0;border-radius:var(--radius-lg);translate:none}
+ html[data-laptop-page] .sheet[data-app="clock"]:not([data-sheet-name="ring"]):not(.lp-insp),html[data-laptop-page] .sheet[data-app="chores"]:not(.lp-insp),html[data-laptop-page] .sheet[data-app="pledge"]:not(.lp-insp){position:fixed;top:8px;right:8px;bottom:8px;left:auto;width:460px;max-width:calc(100vw - 16px);height:auto;max-height:none;margin:0;border-radius:var(--radius-lg);translate:none}
 }
 /* a ringing reminder fills the screen */
 @media (min-width:701px){html[data-laptop-page] .sheet[data-app="clock"][data-sheet-name="ring"]{position:fixed;inset:0;width:auto;max-width:none;height:auto;max-height:none;margin:0;border-radius:0;translate:none;justify-content:center;align-items:center}html[data-laptop-page] .sheet[data-app="clock"][data-sheet-name="ring"] .sheet-body{flex:0 0 auto;text-align:center}}

@@ -6,7 +6,7 @@ export const ERRORS = {
   unauthenticated: { message: 'Please sign in again.', fallback: null, action: 'sign-in' },
   network:         { message: 'No connection right now.', fallback: 'Nothing was lost. Try again when you are back online.', action: 'retry' },
   'rate-limited':  { message: 'Too many tries. Wait a minute and try again.', fallback: null, action: 'retry-later' },
-  'provider-down': { message: 'The bank service is not answering.', fallback: 'Your existing transactions are safe. Try again later, or import a file.', action: 'retry' },
+  'provider-down': { message: 'The bank service is not answering.', fallback: 'Your existing transactions are safe. Try again later, or import a file.', action: 'retry' },   // claim-ok: says the person's saved data is kept, not a safety or medical claim (A12)
   'institution-down': { message: 'That bank is not answering right now.', fallback: 'Try again later, or import a file from the bank.', action: 'retry' },
   'login-required': { message: 'Your bank needs you to sign in again.', fallback: 'Your old transactions stay. New ones wait until you reconnect.', action: 'reconnect' },
   'consent-expired': { message: 'Your permission to read this bank has run out.', fallback: 'Your old transactions stay. Reconnect to get new ones.', action: 'reconnect' },

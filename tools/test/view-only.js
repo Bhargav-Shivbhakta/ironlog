@@ -65,8 +65,10 @@ const controls = (p) => p.evaluate((roots) => { const seen = new Set(); document
   if (!WANT.length || WANT.includes('todo')) {
     const { b, p, errs } = await srv({ page: 'app/index.html?partneredit=0#todo', viewport: { width: 1440, height: 900 }, wait: 1500 });
     await p.reload(); await p.waitForSelector('[data-tid="dev-hh-task"]', { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(2000);
-    const t = await p.evaluate(() => ({ shown: /Call the plumber/.test(document.body.innerText), theirs: document.querySelectorAll('[data-act="td.tick|dev-hh-task"]').length, mine: document.querySelectorAll('[data-act^="td.tick|"]').length }));
+    const t = await p.evaluate(() => ({ shown: /Call the plumber/.test(document.body.innerText), theirs: document.querySelectorAll('[data-act="td.tick|dev-hh-task"]').length, mine: document.querySelectorAll('[data-act^="td.tick|"]').length, given: document.querySelectorAll('[data-act="td.tick|dev-hh-mine"]').length }));
     check(t.shown && !t.theirs && t.mine > 0, 'the shared task is shown with no tick; mine keep theirs (todo page, own)', t); check(!errs.length, 'no JS errors (todo page, own)', errs.slice(0, 3));
+    check(t.given > 0, 'a shared task given to me keeps its tick (todo page, own)', t);
+    if (t.given) { await spy(p); await p.locator('[data-act="td.tick|dev-hh-mine"]').filter({ visible: true }).first().click(); await p.waitForTimeout(1200); const w = await p.evaluate(() => [window.__writes, window.__refused]); check(w[0].some((x) => /tasks/.test(x)) && !w[1].some((x) => /tasks/.test(x)), 'and ticking it is saved (todo page, own)', w); }
     await b.close();
   }
   if (!WANT.length || WANT.includes('sharing')) for (const [w, h] of [[390, 844], [1440, 900]]) {

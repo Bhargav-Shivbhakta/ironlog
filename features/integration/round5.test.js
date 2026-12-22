@@ -16,7 +16,9 @@ test('Grocery: Cook belongs to the grocery app, the loader gives the widget the 
   assert.equal(APP_OF.cook, 'grocery'); assert.equal(APP_OF.grocery, 'grocery');
   const code = src('features/integration/lazy.js'); assert.match(code, /createCook\(\{ bus: h\.bus,/); assert.match(code, /registerGrocery\(\{[^}]*router: c\.router, uid: h\.me\(\)/);
   const h = await makeHousehold(), seen = [], off = h.bus.on('cook.step', (e) => seen.push(e));
-  const { createCook } = await import('../../engines/grocery/cook-engine.js'), cook = createCook({ bus: h.bus, diet: h.shims.cookDiet(), kv: h.kv, today: h.today, hour: () => 12, me: h.me() });
+  const diet = h.shims.cookDiet(), state = diet.state.bind(diet); // the sample recipes have no method: give the lunch one
+  diet.state = async () => { const S = await state(); return { ...S, recipes: S.recipes.map((r) => (r.id === 'r-lunch' ? { ...r, method: ['Warm the dal.'] } : r)) }; };
+  const { createCook } = await import('../../engines/grocery/cook-engine.js'), cook = createCook({ bus: h.bus, diet, kv: h.kv, today: h.today, hour: () => 12, me: h.me() });
   const m = await cook.model(); assert.ok(m.method.length, 'a recipe with a method is in the household'); await cook.step(0); await h.settle();
   assert.equal(seen.length, 1); assert.equal(seen[0].data ? seen[0].data.text : seen[0].text, m.method[0]); if (typeof off === 'function') off();
   h.stop();

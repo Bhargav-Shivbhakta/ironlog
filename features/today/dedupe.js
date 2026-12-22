@@ -15,13 +15,35 @@ export function unique(list) {
   return list.filter((x) => { const k = titleKey(x.title) || itemKey(x); if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-// after drawing, on each screen: the morning pick keeps every row (with Confirm and Focus) and the other cards drop what it names; then
-// they drop what a widget, the Now card or an earlier card on the same screen names. A widget's rows are never removed: they carry the
-// tick, delete and time controls of their app.
+// after drawing, on each screen:
+//  1. the morning pick steps back for a task the To-Do widget on that screen visibly shows: the widget's row carries tick, delete and time,
+//     so the pick's copy is hidden (not removed: it returns when the widget no longer shows the task, and one tap on the note shows it). With no
+//     To-Do widget on the screen the pick shows everything.
+//  2. the other cards drop what the pick, a widget, the Now card or an earlier card on the same screen names.
+// A widget's rows are never touched.
 const PICKS = '.day-card[data-card="pick"], .day-card[data-card="picks"]';
 const leaves = (scope, sel) => [...scope.querySelectorAll(sel)].filter((e) => !e.children.length && e.textContent.trim());
+// inside its widget's box: a row clipped away by a small widget is not "shown"
+function onShow(el) {
+  const w = el.closest('.widget'), r = el.getBoundingClientRect(); if (!w || !r.width || !r.height) return false;
+  const b = w.getBoundingClientRect(); return r.bottom <= b.bottom + 1 && r.top >= b.top - 1 && getComputedStyle(el).visibility !== 'hidden';
+}
+function stepBack(card, screen) {
+  const listed = new Set(leaves(screen, '.widget[data-type="todo"] .widget-body *').filter(onShow).map((e) => titleKey(e.textContent)));
+  let n = 0;
+  for (const r of card.querySelectorAll('.day-row')) { const hide = card.dataset.all !== '1' && listed.has(titleKey(r.querySelector('b')?.textContent)); if (r.hidden !== hide) r.hidden = hide; if (hide) n++; }
+  let note = card.querySelector('.day-listed');
+  if (!n) { note?.remove(); return; }
+  if (!note) {
+    note = card.ownerDocument.createElement('button'); note.type = 'button'; note.className = 'btn btn--s btn--plain day-listed';
+    note.onclick = () => { card.dataset.all = '1'; stepBack(card, screen); };
+    card.querySelector('.day-list').after(note);
+  }
+  const text = `${n} in your To-Do list · Show`; if (note.textContent !== text) note.textContent = text;
+}
 export function dedupeScreen(root) {
   const screenOf = (el) => el.closest('.tpage') || root;      // a laptop: the board and its side panel are one screen
+  for (const card of root.querySelectorAll(PICKS)) stepBack(card, screenOf(card));
   const perScreen = new Map();
   const namedOn = (screen) => {
     if (!perScreen.has(screen)) {

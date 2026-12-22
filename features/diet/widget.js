@@ -20,8 +20,6 @@ const DETENT = { nutrients: 'large', importer: 'large', report: 'large', meds: '
 const uniq = (a) => [...new Set(a)];
 
 // deps: {model, registry, engine, today, look?, services, kv, onOpen?: () => void, prefill?: {heightCm, weightKg}, ports?: {grocery, schedule, ai}}
-// a ring segment (SVG) is a button: Enter and Space press it (HTML buttons do this by themselves). Here, not in the peek: it comes with the full widget, loaded on idle.
-if (typeof document !== 'undefined') document.addEventListener('keydown', (e) => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('dr-seg')) { e.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
 export function installDiet({ model: m, registry, engine, today, look = () => document.documentElement.dataset.look || 'precision', services, kv, onOpen, prefill, ports = {}, router = null }) {
   let forcePage = false, leaving = false, routing = false, handle = null, name = null, D = { log: { tab: 'recent', mode: 'log', slot: 'Extra' }, plate: [], port: 1, tags: [], noteText: '', app: {} }, loading = null, setupH = null, SHEETS = {}, P = null, LG = null, AP = null, MOA = null, loadingParts = null;
   const autos = createAutomations({ kv, today, ports: { grocery: ports.grocery, schedule: ports.schedule, ai: ports.ai } });
@@ -52,9 +50,11 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     await reload();
     for (const el of document.querySelectorAll('.widget[data-type="diet"]')) {
       const size = el.dataset.size, body = el.querySelector('.widget-body'); if (!body) continue;
+      const on = el.contains(document.activeElement) && document.activeElement.getAttribute('data-act');   // the control being used by keyboard keeps focus over the redraw
       body.innerHTML = widgetBody(m.v, size, look());
       const t = headTools(m.v, size), row = el.querySelector('.whrow'); let tools = row && row.querySelector('.wtools');
       if (t && row) { if (!tools) { tools = document.createElement('span'); tools.className = 'wtools'; row.append(tools); } tools.innerHTML = t; }
+      if (on && !el.contains(document.activeElement)) { const to = [...el.querySelectorAll('[data-act]')].find((x) => x.getAttribute('data-act') === on) || el.querySelector('[data-act^="d."]'); if (to) to.focus({ preventScroll: true }); }
     }
     await redrawSheet();
   }
@@ -83,7 +83,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     if (n === 'check') D.check = arg || D.check;
     if (n === 'plan') await planPrep(arg);
     if (n === 'weekly') { D.proposal = await engine.weekly.open(); }
-    if (n === 'settings') { D.settings = await services.settings(); D.autos = await autos.list(); const pf = (await engine.prefs.get()) || {}; D.keto = cleanKeto(pf.keto); D.ring = cleanRing(pf.ring); D.fdcKey = (kv && (await kv.get('diet.fdcKey').catch(() => ''))) || ''; }
+    if (n === 'settings') { D.resetAsk = false; D.settings = await services.settings(); D.autos = await autos.list(); const pf = (await engine.prefs.get()) || {}; D.keto = cleanKeto(pf.keto); D.ring = cleanRing(pf.ring); D.fdcKey = (kv && (await kv.get('diet.fdcKey').catch(() => ''))) || ''; }
     await MOA.prep(n);
     if (n === 'allergies') D.al = JSON.parse(JSON.stringify(m.allergies));
     if (n === 'insights') { const data = await P.INS.insightData(engine, today(), m.v); D.cards = P.INS.buildCards(data, today(), { water: !!ports.water }); D.needs = P.INS.needsOf(data, today()); D.open = D.open || new Set(); }

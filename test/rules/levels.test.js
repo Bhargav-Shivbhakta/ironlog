@@ -97,3 +97,22 @@ test('the starter has left: whoever stayed may change the household lists', asyn
   await admin((db) => db.doc(`${H}/members/A`).delete());
   await assertSucceeds(as('B').doc(`${H}/shopLines/g2`).set(stamp('B', { owner: null })));
 });
+
+test('a task given to the one who joined: they tick it with view only, unless the starter switched that off; nothing else opens', async () => {
+  const seed = (id, more = {}) => admin((db) => db.doc(`${H}/tasks/${id}`).set({ owner: null, title: 'Bins', done: false, assignees: ['B'], ...by('A'), ...more }));
+  const t = as('B').doc(`${H}/tasks/g1`), tick = () => t.update(upd('B', { done: true, completedOn: '2026-12-22', doneBy: 'B' }));
+  await seed('g1'); await seed('g2', { assignees: ['A'] });
+  await assertSucceeds(tick());
+  await assertSucceeds(t.update(upd('B', { done: false, completedOn: null, doneBy: null })));
+  await assertFails(t.update(upd('B', { title: 'x' })));
+  await assertFails(t.update(upd('B', { deleted: true })));
+  await assertFails(as('B').doc(`${H}/tasks/g2`).update(upd('B', { done: true })));
+  const next = (id, more = {}) => as('B').doc(`${H}/tasks/${id}`).set(stamp('B', { owner: null, title: 'Bins', done: false, assignees: ['B'], spawnedFrom: 'g1', ...more }));
+  await assertFails(next('g3', { title: 'Something else' }));
+  await assertFails(next('g3', { assignees: ['B', 'A'] }));
+  await assertSucceeds(next('g4'));
+  await assertSucceeds(as('B').doc(`${H}/tasks/g4`).update(upd('B', { deleted: true })));       // taking the tick back
+  await admin((db) => db.doc('users/A/shares/tasks').set({ owner: 'A', level: 'view', assigneeTick: false, ...by('A') }));
+  await assertFails(tick());
+  await assertFails(next('g5'));
+});

@@ -41,3 +41,9 @@ test('PDF: text pages and photo pages are well-formed (header, page count, xref 
   const img = imagesPdf([{ jpeg: Uint8Array.from([0xff, 0xd8, 1, 2, 3, 0xff, 0xd9]), w: 1600, h: 1200 }, { jpeg: Uint8Array.from([0xff, 0xd8, 9, 0xff, 0xd9]), w: 800, h: 1200 }]); assert.equal(pdfInfo(img).pages, 2); const t = Buffer.from(img).toString('latin1'); assert.match(t, /DCTDecode/);
   assert.deepEqual(wrap('a'.repeat(200), 92).map((x) => x.length), [92, 92, 16]); assert.equal(pdfInfo(textPdf({ title: 'Ünïcode “quotes” ✓', lines: ['x (y) \\z'] })).pages, 1);
 });
+
+test('an import has one Undo for everything it added', async () => {
+  const { device } = await import('./helpers.js'); const { notes: n } = await device();
+  const r = await n.importApply({ notes: [{ kind: 'list', title: 'A', items: [{ t: 'x' }] }, { kind: 'note', title: 'B', html: 'b' }] }); assert.equal(n.heads().length, 2);
+  await r.undo(); assert.equal(n.heads().length, 0);
+});

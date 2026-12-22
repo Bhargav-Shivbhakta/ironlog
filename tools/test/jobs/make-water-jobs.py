@@ -50,6 +50,8 @@ Wd = [add('Wide'), custom('Wide'), drank('Wide'),
   job("Wide: step to the earlier 30 days (chart Back)", 1, False, c(W + '[data-act="wt.dnav|1"]'), {"expect": "Goal"}),
   job("Wide: plan a drink", 2, False, c(W + '[data-act="wt.planopen"]'), c('.sheet [data-act="wt.addplan"]'), {"expect": "Planned 500"}, *tail),
   job("Wide: auto-plan", 1, False, c(W + '[data-act="wt.auto"]'), {"expect": "planned"}, *tail)]
+# Wide and Tall are laptop sizes (a phone draws L in their place), so their jobs run from 701 px
+for j in T + Wd: j['minWidth'] = 701
 d = os.path.dirname(os.path.abspath(__file__))
 for n, j in [('s', S), ('m', M), ('l', L), ('wide', Wd), ('tall', T)]: json.dump(j, open(os.path.join(d, f'water-{n}.json'), 'w'), indent=1)
 print('jobs written:', {n: len(j) for n, j in [('s', S), ('m', M), ('l', L), ('wide', Wd), ('tall', T)]})

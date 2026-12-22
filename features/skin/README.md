@@ -40,7 +40,7 @@ Dev page options: `?widgets=skin:L` (S, M, L, W, T; `skin-streak:S`), `?app=toda
 ### 1. Nothing lost
 - [x] Every live skin feature id has a home: `docs/features/home-map-skin-chores.md` (rules-check P-1: 0 lost or homeless; the 5 UNHOMED are open CEO decisions, not skin).
 - [x] Golden tests against the live code in 3 time zones: progress 17,280 + 48 comparisons, stock 9,824 + 11,151 + 11,191 + page functions, tracking 1,171 + 4,408 programme-shift. 3 deliberate breaks fail (stock.use → 2 fail, streak → 2 fail, shiftMap → 1 fail), then restored (files identical).
-- [~] Control-by-control parity with the original app (all 44, below) and the mockups (list below). Every control is built; two are different on purpose (marked).
+- [~] Control-by-control parity with the original app (all 44, below) and the mockups (list below). #28 is dropped, #43 imports everything but old ticks, #1-2 became one owner per account: waiting for CEO OK (docs/DECISIONS.md, 2026-12-22).
 ### 2. Does the whole job
 - [x] Core jobs with real clicks on GitHub (2026-12-22), daily ≤ 2 taps, weekly ≤ 3: see the tap table below (moving the start date is a one-off setup job, 4 taps).
 - Wide and Tall on a phone: the shell draws them as Large (`core/widgets/sizes.js`), so there is no inline spots stepper or reaction chip at 390; they are behind Details (2 taps, ≥ 44 px). Inline stepper and chips exist at 820 and 1440 (`skin-wide-inline.json`, `skin-tall-inline.json`). An earlier claim that all Wide and Tall jobs passed at 390 was wrong.
