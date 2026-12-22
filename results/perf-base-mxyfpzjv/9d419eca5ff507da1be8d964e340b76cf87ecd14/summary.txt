@@ -1,0 +1,2 @@
+request: perf-base-mxyfpzjv by builder
+PASS 249s #1 node tools/release/build.js --no-budget && node tools/perf/profile.js --root dist --runs 3 --loaf --reqs --json $CI_SHOTS/base.json
