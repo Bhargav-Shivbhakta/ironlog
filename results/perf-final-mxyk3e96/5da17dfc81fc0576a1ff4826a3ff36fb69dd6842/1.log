@@ -1,0 +1,149 @@
+$ bash tools/perf/_before/run.sh
+== BEFORE
+Measuring dist-before, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 841 | 341 | 136 | 116 | 1.30 | 0.27 | 0.84 | 2.02 | 295 | 1.37 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| training | 836 | 327 | 107 | 110 | 1.38 | 0.31 | 0.72 | - | - | 1.44 | 1 / 58 | 1 / 61 | 0 | 0 | BYTES LONGTASK |
+| diet | 685 | 272 | 107 | 90 | 1.34 | 0.27 | 0.52 | - | - | 1.42 | 1 / 58 | 1 / 59 | 0 | 0 | BYTES LONGTASK |
+| todo | 575 | 229 | 107 | 79 | 1.34 | 0.27 | 0.49 | 2.04 | 229 | 1.42 | 1 / 59 | 1 / 60 | 0 | 0 | BYTES LONGTASK |
+| schedule | 782 | 301 | 107 | 83 | 1.37 | 0.31 | 0.51 | - | - | 1.41 | 1 / 58 | 1 / 57 | 0 | 0 | BYTES LONGTASK |
+| grocery | 526 | 211 | 107 | 70 | 1.36 | 0.29 | 0.46 | - | - | 1.41 | 1 / 52 | 1 / 52 | 0 | 0 | BYTES LONGTASK |
+| budget | 636 | 253 | 107 | 81 | 1.36 | 0.30 | 0.47 | - | - | 1.40 | 1 / 55 | 1 / 53 | 0 | 0 | BYTES LONGTASK |
+| skin | 610 | 242 | 107 | 84 | 1.33 | 0.27 | 0.48 | - | - | 1.40 | 1 / 50 | 1 / 55 | 0 | 0 | BYTES |
+| chores | 581 | 232 | 107 | 88 | 1.37 | 0.30 | 0.82 | - | - | 1.42 | 1 / 63 | 1 / 58 | 0 | 0 | BYTES LONGTASK |
+| pledge | 595 | 234 | 107 | 79 | 1.36 | 0.29 | 0.45 | 2.21 | - | 1.40 | 1 / 56 | 1 / 53 | 0 | 0 | BYTES LONGTASK |
+| water | 736 | 294 | 107 | 102 | 1.36 | 0.30 | 0.52 | - | - | 1.40 | 1 / 54 | 1 / 56 | 0 | 0 | BYTES LONGTASK |
+| clock | 628 | 250 | 107 | 91 | 1.36 | 0.29 | 0.65 | - | - | 1.41 | 1 / 55 | 1 / 51 | 0 | 0 | BYTES LONGTASK |
+| notes | 647 | 259 | 138 | 90 | 1.50 | 0.29 | 0.52 | - | - | 1.57 | 1 / 56 | 1 / 59 | 0 | 0 | BYTES LONGTASK |
+| calendar | 685 | 272 | 138 | 93 | 1.53 | 0.31 | 0.49 | - | - | 1.57 | 1 / 60 | 1 / 57 | 0 | 0 | BYTES COLD>1.5s LONGTASK |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 872 | 357 | 136 | 135 | 1.30 | 0.25 | 0.67 | 1.98 | 250 | 1.40 | 1 / 56 | 1 / 54 | 0 | 0 | BYTES LONGTASK |
+| training | 860 | 337 | 107 | 114 | 1.34 | 0.26 | - | - | - | 1.44 | 1 / 61 | 1 / 63 | 0 | 0 | BYTES LONGTASK |
+| diet | 709 | 282 | 107 | 94 | 1.34 | 0.28 | 0.88 | - | - | 1.44 | 1 / 65 | 1 / 65 | 0 | 0 | BYTES LONGTASK |
+| todo | 599 | 239 | 107 | 83 | 1.34 | 0.27 | 0.52 | 2.04 | 239 | 1.44 | 1 / 65 | 1 / 65 | 0 | 0 | BYTES LONGTASK |
+| schedule | 806 | 310 | 107 | 87 | 1.34 | 0.27 | 0.55 | 2.16 | - | 1.43 | 1 / 58 | 1 / 64 | 0 | 0 | BYTES LONGTASK |
+| grocery | 646 | 261 | 107 | 101 | 1.34 | 0.27 | 0.55 | 2.15 | 261 | 1.43 | 1 / 56 | 1 / 62 | 0 | 0 | BYTES LONGTASK |
+| budget | 663 | 263 | 107 | 86 | 1.33 | 0.26 | 0.53 | 2.15 | 263 | 1.43 | 1 / 61 | 1 / 62 | 0 | 0 | BYTES LONGTASK |
+| skin | 634 | 252 | 107 | 88 | 1.34 | 0.27 | 0.70 | - | - | 1.44 | 1 / 59 | 1 / 65 | 0 | 0 | BYTES LONGTASK |
+| chores | 604 | 242 | 107 | 92 | 1.33 | 0.26 | 1.15 | - | - | 1.42 | 1 / 56 | 1 / 65 | 0 | 0 | BYTES LONGTASK |
+| pledge | 618 | 244 | 107 | 83 | 1.33 | 0.25 | 0.49 | 2.05 | 244 | 1.43 | 1 / 61 | 1 / 62 | 0 | 0 | BYTES LONGTASK |
+| water | 760 | 304 | 107 | 106 | 1.34 | 0.27 | 0.75 | - | - | 1.44 | 1 / 59 | 1 / 63 | 0 | 0 | BYTES LONGTASK |
+| clock | 652 | 260 | 107 | 96 | 1.34 | 0.27 | 0.59 | - | - | 1.43 | 1 / 58 | 1 / 63 | 0 | 0 | BYTES LONGTASK |
+| notes | 648 | 260 | 138 | 91 | 1.50 | 0.27 | 0.54 | - | - | 1.59 | 1 / 62 | 1 / 66 | 0 | 0 | BYTES LONGTASK |
+| calendar | 687 | 272 | 138 | 95 | 1.50 | 0.28 | 0.56 | 2.26 | 272 | 1.59 | 1 / 62 | 1 / 65 | 0 | 0 | BYTES LONGTASK |
+== AFTER
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 775 | 323 | 118 | 87 | 1.38 | 0.23 | 0.80 | 2.10 | 227 | 1.45 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| training | 768 | 307 | 87 | 81 | 1.44 | 0.26 | 0.67 | - | - | 1.49 | 1 / 59 | 1 / 58 | 0 | 0 | BYTES LONGTASK |
+| diet | 616 | 252 | 87 | 61 | 1.41 | 0.23 | 0.48 | - | - | 1.49 | 1 / 55 | 1 / 61 | 0 | 0 | BYTES LONGTASK |
+| todo | 507 | 209 | 87 | 50 | 1.40 | 0.23 | 0.44 | 2.09 | 209 | 1.48 | 1 / 56 | 1 / 59 | 0 | 0 | BYTES LONGTASK |
+| schedule | 713 | 280 | 87 | 54 | 1.43 | 0.26 | 0.46 | - | - | 1.48 | 1 / 58 | 1 / 56 | 0 | 0 | BYTES LONGTASK |
+| grocery | 459 | 191 | 87 | 41 | 1.43 | 0.26 | 0.43 | - | - | 1.48 | 1 / 55 | 1 / 52 | 0 | 0 | BYTES LONGTASK |
+| budget | 568 | 232 | 87 | 52 | 1.44 | 0.27 | 0.45 | 2.24 | 232 | 1.48 | 1 / 58 | 1 / 56 | 0 | 0 | BYTES LONGTASK |
+| skin | 542 | 222 | 87 | 55 | 1.41 | 0.24 | 0.45 | - | - | 1.48 | 1 / 55 | 1 / 56 | 0 | 0 | BYTES LONGTASK |
+| chores | 512 | 212 | 87 | 59 | 1.44 | 0.27 | 0.82 | - | - | 1.49 | 1 / 64 | 1 / 61 | 0 | 0 | BYTES LONGTASK |
+| pledge | 526 | 214 | 87 | 50 | 1.43 | 0.26 | 0.43 | - | - | 1.48 | 1 / 57 | 1 / 54 | 0 | 0 | BYTES LONGTASK |
+| water | 667 | 274 | 87 | 73 | 1.44 | 0.27 | 0.49 | - | - | 1.48 | 1 / 56 | 1 / 62 | 0 | 0 | BYTES LONGTASK |
+| clock | 560 | 230 | 87 | 62 | 1.44 | 0.27 | 0.62 | - | - | 1.48 | 1 / 58 | 1 / 56 | 0 | 0 | BYTES LONGTASK |
+| notes | 577 | 238 | 118 | 61 | 1.57 | 0.26 | 0.48 | - | - | 1.65 | 1 / 57 | 1 / 60 | 0 | 0 | BYTES COLD>1.5s LONGTASK |
+| calendar | 616 | 251 | 118 | 64 | 1.60 | 0.28 | 0.47 | - | - | 1.64 | 1 / 62 | 1 / 59 | 0 | 0 | BYTES COLD>1.5s LONGTASK |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 764 | 319 | 118 | 96 | 1.38 | 0.23 | 0.68 | 2.07 | 231 | 1.48 | 2 / 60 | 2 / 57 | 0 | 0 | BYTES LONGTASK |
+| training | 791 | 316 | 87 | 85 | 1.41 | 0.25 | - | - | - | 1.51 | 1 / 62 | 1 / 70 | 0 | 0 | BYTES LONGTASK |
+| diet | 640 | 261 | 87 | 65 | 1.41 | 0.24 | 0.84 | - | - | 1.51 | 1 / 67 | 1 / 68 | 0 | 0 | BYTES LONGTASK |
+| todo | 530 | 218 | 87 | 54 | 1.41 | 0.24 | 0.50 | 2.12 | 218 | 1.51 | 1 / 65 | 1 / 64 | 0 | 0 | BYTES LONGTASK |
+| schedule | 737 | 290 | 87 | 58 | 1.41 | 0.24 | 0.51 | 2.22 | - | 1.50 | 1 / 59 | 1 / 64 | 0 | 0 | BYTES LONGTASK |
+| grocery | 577 | 240 | 87 | 72 | 1.41 | 0.23 | 0.52 | 2.23 | 240 | 1.51 | 1 / 61 | 1 / 64 | 0 | 0 | BYTES LONGTASK |
+| budget | 594 | 243 | 87 | 57 | 1.41 | 0.23 | 0.47 | 2.21 | 242 | 1.50 | 1 / 57 | 1 / 62 | 0 | 0 | BYTES LONGTASK |
+| skin | 565 | 231 | 87 | 59 | 1.41 | 0.23 | 0.65 | - | - | 1.51 | 1 / 60 | 1 / 62 | 0 | 0 | BYTES LONGTASK |
+| chores | 536 | 221 | 87 | 63 | 1.40 | 0.23 | 1.13 | - | - | 1.50 | 1 / 57 | 1 / 62 | 0 | 0 | BYTES LONGTASK |
+| pledge | 549 | 223 | 87 | 54 | 1.41 | 0.23 | 0.45 | 2.13 | 223 | 1.50 | 1 / 60 | 1 / 64 | 0 | 0 | BYTES LONGTASK |
+| water | 690 | 283 | 87 | 77 | 1.40 | 0.23 | 0.70 | - | - | 1.49 | 1 / 59 | 1 / 62 | 0 | 0 | BYTES LONGTASK |
+| clock | 583 | 240 | 87 | 67 | 1.40 | 0.22 | 0.51 | - | - | 1.49 | 1 / 56 | 1 / 61 | 0 | 0 | BYTES LONGTASK |
+| notes | 578 | 239 | 118 | 62 | 1.55 | 0.24 | 0.50 | - | - | 1.65 | 1 / 60 | 1 / 62 | 0 | 0 | BYTES COLD>1.5s LONGTASK |
+| calendar | 617 | 252 | 118 | 66 | 1.56 | 0.23 | 0.50 | 2.31 | 252 | 1.66 | 1 / 59 | 1 / 63 | 0 | 0 | BYTES COLD>1.5s LONGTASK |
+(node:3281) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3308) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+today phone cold ready 1.30 warm 0.27
+training phone cold ready 1.38 warm 0.31
+diet phone cold ready 1.34 warm 0.27
+todo phone cold ready 1.34 warm 0.27
+schedule phone cold ready 1.37 warm 0.31
+grocery phone cold ready 1.36 warm 0.29
+budget phone cold ready 1.36 warm 0.30
+skin phone cold ready 1.33 warm 0.27
+chores phone cold ready 1.37 warm 0.30
+pledge phone cold ready 1.36 warm 0.29
+water phone cold ready 1.36 warm 0.30
+clock phone cold ready 1.36 warm 0.29
+notes phone cold ready 1.50 warm 0.29
+calendar phone cold ready 1.53 warm 0.31
+today laptop cold ready 1.30 warm 0.25
+training laptop cold ready 1.34 warm 0.26
+diet laptop cold ready 1.34 warm 0.28
+todo laptop cold ready 1.34 warm 0.27
+schedule laptop cold ready 1.34 warm 0.27
+grocery laptop cold ready 1.34 warm 0.27
+budget laptop cold ready 1.33 warm 0.26
+skin laptop cold ready 1.34 warm 0.27
+chores laptop cold ready 1.33 warm 0.26
+pledge laptop cold ready 1.33 warm 0.25
+water laptop cold ready 1.34 warm 0.27
+clock laptop cold ready 1.34 warm 0.27
+notes laptop cold ready 1.50 warm 0.27
+calendar laptop cold ready 1.50 warm 0.28
+today phone cold ready 1.38 warm 0.23
+training phone cold ready 1.44 warm 0.26
+diet phone cold ready 1.41 warm 0.23
+todo phone cold ready 1.40 warm 0.23
+schedule phone cold ready 1.43 warm 0.26
+grocery phone cold ready 1.43 warm 0.26
+budget phone cold ready 1.44 warm 0.27
+skin phone cold ready 1.41 warm 0.24
+chores phone cold ready 1.44 warm 0.27
+pledge phone cold ready 1.43 warm 0.26
+water phone cold ready 1.44 warm 0.27
+clock phone cold ready 1.44 warm 0.27
+notes phone cold ready 1.57 warm 0.26
+calendar phone cold ready 1.60 warm 0.28
+today laptop cold ready 1.38 warm 0.23
+training laptop cold ready 1.41 warm 0.25
+diet laptop cold ready 1.41 warm 0.24
+todo laptop cold ready 1.41 warm 0.24
+schedule laptop cold ready 1.41 warm 0.24
+grocery laptop cold ready 1.41 warm 0.23
+budget laptop cold ready 1.41 warm 0.23
+skin laptop cold ready 1.41 warm 0.23
+chores laptop cold ready 1.40 warm 0.23
+pledge laptop cold ready 1.41 warm 0.23
+water laptop cold ready 1.40 warm 0.23
+clock laptop cold ready 1.40 warm 0.22
+notes laptop cold ready 1.55 warm 0.24
+calendar laptop cold ready 1.56 warm 0.23
+
+

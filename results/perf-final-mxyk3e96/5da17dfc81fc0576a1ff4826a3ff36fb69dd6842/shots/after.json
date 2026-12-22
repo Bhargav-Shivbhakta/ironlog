@@ -1,0 +1,2526 @@
+{
+ "when": "2026-12-22T10:35:09.653Z",
+ "net": "slow4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "today",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1382,
+    "contentMs": 2095,
+    "snapMs": null,
+    "fcp": 1448,
+    "bytesRaw": 793932,
+    "bytesGz": 330319,
+    "bytesAtReady": 120333,
+    "bytesAtContent": 232174,
+    "outGz": 0,
+    "files": 87,
+    "req": 87,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 183,
+      "d": 500,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1779,
+      "d": 123,
+      "blk": 6,
+      "s": [
+       "10 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1469,
+      "d": 109,
+      "blk": 0,
+      "s": [
+       "32 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1579,
+      "d": 100,
+      "blk": 10,
+      "s": [
+       "10 Scheduler.yield.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 527,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 225,
+    "contentMs": 798,
+    "snapMs": null,
+    "fcp": 348,
+    "bytesRaw": 816376,
+    "bytesGz": 339909,
+    "bytesAtReady": 120333,
+    "bytesAtContent": 279401,
+    "outGz": 0,
+    "files": 95,
+    "req": 95,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 644,
+      "d": 126,
+      "blk": 0,
+      "s": [
+       "11 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 346,
+      "d": 117,
+      "blk": 0,
+      "s": [
+       "35 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 244,
+      "d": 100,
+      "blk": 4,
+      "s": [
+       "31 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 463,
+      "d": 83,
+      "blk": 10,
+      "s": [
+       "10 Scheduler.yield.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 528,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "training",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1438,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1487,
+    "bytesRaw": 786043,
+    "bytesGz": 314121,
+    "bytesAtReady": 89202,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 489,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1373,
+      "d": 102,
+      "blk": 14,
+      "s": [
+       "59 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 209,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 255,
+    "contentMs": 666,
+    "snapMs": null,
+    "fcp": 366,
+    "bytesRaw": 926802,
+    "bytesGz": 368743,
+    "bytesAtReady": 89202,
+    "bytesAtContent": 319722,
+    "outGz": 0,
+    "files": 104,
+    "req": 104,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 203,
+      "d": 168,
+      "blk": 32,
+      "s": [
+       "57 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 98,
+      "d": 69,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 63,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 214,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "diet",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1407,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1486,
+    "bytesRaw": 631226,
+    "bytesGz": 257724,
+    "bytesAtReady": 89200,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 61,
+    "req": 61,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 55,
+    "longMax": 55,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 490,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1375,
+      "d": 106,
+      "blk": 22,
+      "s": [
+       "32 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 230,
+    "contentMs": 481,
+    "snapMs": null,
+    "fcp": 365,
+    "bytesRaw": 699893,
+    "bytesGz": 286268,
+    "bytesAtReady": 89200,
+    "bytesAtContent": 261236,
+    "outGz": 0,
+    "files": 78,
+    "req": 78,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 61,
+    "longMax": 61,
+    "loaf": [
+     {
+      "t": 218,
+      "d": 158,
+      "blk": 38,
+      "s": [
+       "29 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 102,
+      "d": 75,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 66,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 231,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "todo",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1400,
+    "contentMs": 2087,
+    "snapMs": null,
+    "fcp": 1475,
+    "bytesRaw": 518657,
+    "bytesGz": 214011,
+    "bytesAtReady": 89201,
+    "bytesAtContent": 214011,
+    "outGz": 0,
+    "files": 50,
+    "req": 50,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 492,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1379,
+      "d": 99,
+      "blk": 20,
+      "s": [
+       "27 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 211,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 228,
+    "contentMs": 438,
+    "snapMs": null,
+    "fcp": 357,
+    "bytesRaw": 712498,
+    "bytesGz": 289002,
+    "bytesAtReady": 89201,
+    "bytesAtContent": 259696,
+    "outGz": 0,
+    "files": 75,
+    "req": 75,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 209,
+      "d": 144,
+      "blk": 31,
+      "s": [
+       "25 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 100,
+      "d": 68,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 63,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 212,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "schedule",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1432,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1476,
+    "bytesRaw": 730497,
+    "bytesGz": 287021,
+    "bytesAtReady": 89200,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 54,
+    "req": 54,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 174,
+      "d": 491,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1376,
+      "d": 91,
+      "blk": 14,
+      "s": [
+       "55 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 264,
+    "contentMs": 456,
+    "snapMs": null,
+    "fcp": 367,
+    "bytesRaw": 845630,
+    "bytesGz": 332704,
+    "bytesAtReady": 89200,
+    "bytesAtContent": 289089,
+    "outGz": 0,
+    "files": 73,
+    "req": 73,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 199,
+      "d": 149,
+      "blk": 33,
+      "s": [
+       "56 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 98,
+      "d": 67,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 8,
+      "d": 62,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/schedule/index.html?seed=0  index.html?seed=0 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 200,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "grocery",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1434,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1478,
+    "bytesRaw": 469506,
+    "bytesGz": 195621,
+    "bytesAtReady": 89201,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 41,
+    "req": 41,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 55,
+    "longMax": 55,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 493,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1380,
+      "d": 92,
+      "blk": 16,
+      "s": [
+       "56 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 200,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 260,
+    "contentMs": 426,
+    "snapMs": null,
+    "fcp": 355,
+    "bytesRaw": 517625,
+    "bytesGz": 215977,
+    "bytesAtReady": 89201,
+    "bytesAtContent": 197296,
+    "outGz": 0,
+    "files": 53,
+    "req": 53,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 52,
+    "longMax": 52,
+    "loaf": [
+     {
+      "t": 204,
+      "d": 136,
+      "blk": 26,
+      "s": [
+       "51 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 97,
+      "d": 70,
+      "blk": 0,
+      "s": [
+       "17 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 63,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/grocery/index.html?seed=0  index.html?seed=0 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 199,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "budget",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1436,
+    "contentMs": 2237,
+    "snapMs": null,
+    "fcp": 1480,
+    "bytesRaw": 581633,
+    "bytesGz": 237776,
+    "bytesAtReady": 89200,
+    "bytesAtContent": 237776,
+    "outGz": 0,
+    "files": 52,
+    "req": 52,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 489,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1377,
+      "d": 96,
+      "blk": 19,
+      "s": [
+       "59 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 200,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 270,
+    "contentMs": 447,
+    "snapMs": null,
+    "fcp": 365,
+    "bytesRaw": 612524,
+    "bytesGz": 249395,
+    "bytesAtReady": 89200,
+    "bytesAtContent": 240561,
+    "outGz": 0,
+    "files": 62,
+    "req": 62,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 215,
+      "d": 143,
+      "blk": 29,
+      "s": [
+       "55 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 9,
+      "d": 72,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 108,
+      "d": 70,
+      "blk": 0,
+      "s": [
+       "16 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "skin",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1411,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1482,
+    "bytesRaw": 554844,
+    "bytesGz": 227009,
+    "bytesAtReady": 89201,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 55,
+    "req": 55,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 55,
+    "longMax": 55,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 492,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1379,
+      "d": 96,
+      "blk": 13,
+      "s": [
+       "31 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 236,
+    "contentMs": 454,
+    "snapMs": null,
+    "fcp": 371,
+    "bytesRaw": 669870,
+    "bytesGz": 268898,
+    "bytesAtReady": 89201,
+    "bytesAtContent": 230245,
+    "outGz": 0,
+    "files": 69,
+    "req": 69,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 201,
+      "d": 163,
+      "blk": 30,
+      "s": []
+     },
+     {
+      "t": 101,
+      "d": 68,
+      "blk": 0,
+      "s": [
+       "14 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 64,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 211,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "chores",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1442,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1488,
+    "bytesRaw": 524684,
+    "bytesGz": 216739,
+    "bytesAtReady": 89204,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 59,
+    "req": 59,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 64,
+    "longMax": 64,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 491,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1378,
+      "d": 102,
+      "blk": 20,
+      "s": [
+       "63 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 213,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 274,
+    "contentMs": 823,
+    "snapMs": null,
+    "fcp": 391,
+    "bytesRaw": 695563,
+    "bytesGz": 277732,
+    "bytesAtReady": 89204,
+    "bytesAtContent": 276622,
+    "outGz": 0,
+    "files": 77,
+    "req": 77,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 61,
+    "longMax": 61,
+    "loaf": [
+     {
+      "t": 227,
+      "d": 160,
+      "blk": 36,
+      "s": [
+       "62 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 116,
+      "d": 72,
+      "blk": 0,
+      "s": [
+       "17 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 67,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 226,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "pledge",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1433,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1476,
+    "bytesRaw": 538732,
+    "bytesGz": 218935,
+    "bytesAtReady": 89201,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 50,
+    "req": 50,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 57,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 490,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1379,
+      "d": 94,
+      "blk": 17,
+      "s": [
+       "57 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 1981,
+      "d": 52,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 262,
+    "contentMs": 429,
+    "snapMs": null,
+    "fcp": 362,
+    "bytesRaw": 628835,
+    "bytesGz": 250261,
+    "bytesAtReady": 89201,
+    "bytesAtContent": 220496,
+    "outGz": 0,
+    "files": 64,
+    "req": 64,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 54,
+    "longMax": 54,
+    "loaf": [
+     {
+      "t": 208,
+      "d": 146,
+      "blk": 25,
+      "s": []
+     },
+     {
+      "t": 106,
+      "d": 72,
+      "blk": 0,
+      "s": [
+       "17 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 70,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/pledge/index.html?seed=0  index.html?seed=0 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "water",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1439,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1483,
+    "bytesRaw": 683253,
+    "bytesGz": 280209,
+    "bytesAtReady": 89202,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 73,
+    "req": 73,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 499,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1387,
+      "d": 93,
+      "blk": 15,
+      "s": [
+       "56 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 202,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 267,
+    "contentMs": 491,
+    "snapMs": null,
+    "fcp": 369,
+    "bytesRaw": 739426,
+    "bytesGz": 299811,
+    "bytesAtReady": 89202,
+    "bytesAtContent": 283893,
+    "outGz": 0,
+    "files": 84,
+    "req": 84,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 198,
+      "d": 155,
+      "blk": 33,
+      "s": []
+     },
+     {
+      "t": 95,
+      "d": 71,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 63,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 252,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1435,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1478,
+    "bytesRaw": 573082,
+    "bytesGz": 235544,
+    "bytesAtReady": 89202,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 62,
+    "req": 62,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 491,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1377,
+      "d": 102,
+      "blk": 24,
+      "s": [
+       "63 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 272,
+    "contentMs": 620,
+    "snapMs": null,
+    "fcp": 367,
+    "bytesRaw": 637741,
+    "bytesGz": 259384,
+    "bytesAtReady": 89202,
+    "bytesAtContent": 240557,
+    "outGz": 0,
+    "files": 77,
+    "req": 77,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 208,
+      "d": 146,
+      "blk": 31,
+      "s": [
+       "56 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 101,
+      "d": 71,
+      "blk": 0,
+      "s": [
+       "16 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 66,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 218,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "notes",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1566,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1645,
+    "bytesRaw": 591194,
+    "bytesGz": 244173,
+    "bytesAtReady": 120456,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 61,
+    "req": 61,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 57,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 491,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1536,
+      "d": 99,
+      "blk": 17,
+      "s": [
+       "29 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 218,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 259,
+    "contentMs": 481,
+    "snapMs": null,
+    "fcp": 391,
+    "bytesRaw": 718182,
+    "bytesGz": 294522,
+    "bytesAtReady": 120456,
+    "bytesAtContent": 247409,
+    "outGz": 0,
+    "files": 82,
+    "req": 82,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 60,
+    "longMax": 60,
+    "loaf": [
+     {
+      "t": 231,
+      "d": 157,
+      "blk": 40,
+      "s": [
+       "29 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 126,
+      "d": 69,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 66,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/index.html?seed=0#notes  index.html?seed=0#notes 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 217,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "calendar",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1599,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1643,
+    "bytesRaw": 630667,
+    "bytesGz": 257135,
+    "bytesAtReady": 120456,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 64,
+    "req": 64,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 177,
+      "d": 490,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1537,
+      "d": 100,
+      "blk": 23,
+      "s": [
+       "62 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 218,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 285,
+    "contentMs": 470,
+    "snapMs": null,
+    "fcp": 381,
+    "bytesRaw": 742040,
+    "bytesGz": 298208,
+    "bytesAtReady": 120456,
+    "bytesAtContent": 259014,
+    "outGz": 0,
+    "files": 84,
+    "req": 84,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 226,
+      "d": 149,
+      "blk": 35,
+      "s": [
+       "59 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 121,
+      "d": 68,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 66,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 218,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "today",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1378,
+    "contentMs": 2067,
+    "snapMs": null,
+    "fcp": 1481,
+    "bytesRaw": 782070,
+    "bytesGz": 326847,
+    "bytesAtReady": 120333,
+    "bytesAtContent": 236440,
+    "outGz": 0,
+    "files": 96,
+    "req": 96,
+    "missing": [],
+    "longTasks": 2,
+    "longMs": 113,
+    "longMax": 60,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 490,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1557,
+      "d": 94,
+      "blk": 10,
+      "s": [
+       "32 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1389,
+      "d": 85,
+      "blk": 23,
+      "s": [
+       "21 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 1998,
+      "d": 67,
+      "blk": 11,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 464,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 227,
+    "contentMs": 681,
+    "snapMs": null,
+    "fcp": 389,
+    "bytesRaw": 865119,
+    "bytesGz": 360788,
+    "bytesAtReady": 120333,
+    "bytesAtContent": 263293,
+    "outGz": 0,
+    "files": 123,
+    "req": 123,
+    "missing": [],
+    "longTasks": 2,
+    "longMs": 108,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 255,
+      "d": 126,
+      "blk": 33,
+      "s": [
+       "25 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 747,
+      "d": 90,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 118,
+      "d": 74,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 676,
+      "d": 70,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 490,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "training",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1412,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1511,
+    "bytesRaw": 809739,
+    "bytesGz": 323840,
+    "bytesAtReady": 89202,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 85,
+    "req": 85,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 489,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1376,
+      "d": 118,
+      "blk": 40,
+      "s": [
+       "32 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 205,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 246,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 406,
+    "bytesRaw": 976699,
+    "bytesGz": 388927,
+    "bytesAtReady": 89202,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 103,
+    "req": 103,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 70,
+    "longMax": 70,
+    "loaf": [
+     {
+      "t": 196,
+      "d": 164,
+      "blk": 44,
+      "s": [
+       "30 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 88,
+      "d": 71,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 59,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 361,
+      "d": 52,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 209,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "diet",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1409,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1511,
+    "bytesRaw": 654922,
+    "bytesGz": 267443,
+    "bytesAtReady": 89200,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 65,
+    "req": 65,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 67,
+    "longMax": 67,
+    "loaf": [
+     {
+      "t": 174,
+      "d": 490,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1382,
+      "d": 121,
+      "blk": 44,
+      "s": [
+       "29 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 1591,
+      "d": 59,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 238,
+    "contentMs": 844,
+    "snapMs": null,
+    "fcp": 401,
+    "bytesRaw": 706509,
+    "bytesGz": 289568,
+    "bytesAtReady": 89200,
+    "bytesAtContent": 279161,
+    "outGz": 0,
+    "files": 83,
+    "req": 83,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 68,
+    "longMax": 68,
+    "loaf": [
+     {
+      "t": 209,
+      "d": 171,
+      "blk": 48,
+      "s": [
+       "29 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 95,
+      "d": 71,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 62,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/diet/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 381,
+      "d": 55,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 235,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "todo",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1407,
+    "contentMs": 2122,
+    "snapMs": null,
+    "fcp": 1510,
+    "bytesRaw": 542353,
+    "bytesGz": 223730,
+    "bytesAtReady": 89201,
+    "bytesAtContent": 223730,
+    "outGz": 0,
+    "files": 54,
+    "req": 54,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 65,
+    "longMax": 65,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 489,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1379,
+      "d": 118,
+      "blk": 40,
+      "s": [
+       "28 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 2021,
+      "d": 50,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 211,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 237,
+    "contentMs": 496,
+    "snapMs": null,
+    "fcp": 381,
+    "bytesRaw": 678984,
+    "bytesGz": 279994,
+    "bytesAtReady": 89201,
+    "bytesAtContent": 269117,
+    "outGz": 0,
+    "files": 75,
+    "req": 75,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 64,
+    "longMax": 64,
+    "loaf": [
+     {
+      "t": 209,
+      "d": 153,
+      "blk": 41,
+      "s": [
+       "27 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 99,
+      "d": 73,
+      "blk": 0,
+      "s": [
+       "16 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 64,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/todo/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 363,
+      "d": 53,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "schedule",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1405,
+    "contentMs": 2222,
+    "snapMs": null,
+    "fcp": 1500,
+    "bytesRaw": 754193,
+    "bytesGz": 296740,
+    "bytesAtReady": 89200,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 58,
+    "req": 58,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 490,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1382,
+      "d": 113,
+      "blk": 34,
+      "s": [
+       "27 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 2154,
+      "d": 52,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 236,
+    "contentMs": 510,
+    "snapMs": null,
+    "fcp": 383,
+    "bytesRaw": 869326,
+    "bytesGz": 342423,
+    "bytesAtReady": 89200,
+    "bytesAtContent": 297431,
+    "outGz": 0,
+    "files": 77,
+    "req": 77,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 64,
+    "longMax": 64,
+    "loaf": [
+     {
+      "t": 183,
+      "d": 185,
+      "blk": 44,
+      "s": [
+       "16 Scheduler.yield.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 99,
+      "d": 72,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 63,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 204,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "grocery",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1409,
+    "contentMs": 2225,
+    "snapMs": null,
+    "fcp": 1506,
+    "bytesRaw": 590812,
+    "bytesGz": 245835,
+    "bytesAtReady": 89201,
+    "bytesAtContent": 245835,
+    "outGz": 0,
+    "files": 72,
+    "req": 72,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 61,
+    "longMax": 61,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 486,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1377,
+      "d": 117,
+      "blk": 40,
+      "s": [
+       "32 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 202,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 234,
+    "contentMs": 518,
+    "snapMs": null,
+    "fcp": 383,
+    "bytesRaw": 737528,
+    "bytesGz": 302106,
+    "bytesAtReady": 89201,
+    "bytesAtContent": 265544,
+    "outGz": 0,
+    "files": 88,
+    "req": 88,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 64,
+    "longMax": 64,
+    "loaf": [
+     {
+      "t": 204,
+      "d": 159,
+      "blk": 43,
+      "s": [
+       "30 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 97,
+      "d": 71,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 62,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 365,
+      "d": 52,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "budget",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1405,
+    "contentMs": 2212,
+    "snapMs": null,
+    "fcp": 1499,
+    "bytesRaw": 607927,
+    "bytesGz": 248605,
+    "bytesAtReady": 89200,
+    "bytesAtContent": 247495,
+    "outGz": 0,
+    "files": 57,
+    "req": 57,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 57,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 487,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1376,
+      "d": 117,
+      "blk": 41,
+      "s": [
+       "29 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 1575,
+      "d": 55,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 2034,
+      "d": 50,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 200,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 228,
+    "contentMs": 474,
+    "snapMs": null,
+    "fcp": 369,
+    "bytesRaw": 837535,
+    "bytesGz": 332375,
+    "bytesAtReady": 89200,
+    "bytesAtContent": 248758,
+    "outGz": 0,
+    "files": 79,
+    "req": 79,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 201,
+      "d": 149,
+      "blk": 38,
+      "s": [
+       "26 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 8,
+      "d": 73,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 93,
+      "d": 71,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 193,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "skin",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1408,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1506,
+    "bytesRaw": 578540,
+    "bytesGz": 236728,
+    "bytesAtReady": 89201,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 59,
+    "req": 59,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 60,
+    "longMax": 60,
+    "loaf": [
+     {
+      "t": 174,
+      "d": 497,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1383,
+      "d": 145,
+      "blk": 58,
+      "s": [
+       "35 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 1601,
+      "d": 71,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 232,
+    "contentMs": 653,
+    "snapMs": null,
+    "fcp": 381,
+    "bytesRaw": 693765,
+    "bytesGz": 278775,
+    "bytesAtReady": 89201,
+    "bytesAtContent": 259103,
+    "outGz": 0,
+    "files": 74,
+    "req": 74,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 200,
+      "d": 163,
+      "blk": 44,
+      "s": [
+       "29 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 95,
+      "d": 69,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 61,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "chores",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1401,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1495,
+    "bytesRaw": 548380,
+    "bytesGz": 226458,
+    "bytesAtReady": 89204,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 63,
+    "req": 63,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 57,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 487,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1373,
+      "d": 108,
+      "blk": 33,
+      "s": [
+       "28 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 202,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 234,
+    "contentMs": 1129,
+    "snapMs": null,
+    "fcp": 377,
+    "bytesRaw": 733886,
+    "bytesGz": 293421,
+    "bytesAtReady": 89204,
+    "bytesAtContent": 293421,
+    "outGz": 0,
+    "files": 84,
+    "req": 84,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 198,
+      "d": 154,
+      "blk": 39,
+      "s": [
+       "26 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 94,
+      "d": 69,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 8,
+      "d": 62,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 219,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "pledge",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1408,
+    "contentMs": 2134,
+    "snapMs": null,
+    "fcp": 1503,
+    "bytesRaw": 562428,
+    "bytesGz": 228654,
+    "bytesAtReady": 89201,
+    "bytesAtContent": 228654,
+    "outGz": 0,
+    "files": 54,
+    "req": 54,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 60,
+    "longMax": 60,
+    "loaf": [
+     {
+      "t": 177,
+      "d": 486,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1375,
+      "d": 113,
+      "blk": 36,
+      "s": [
+       "28 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 200,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 228,
+    "contentMs": 448,
+    "snapMs": null,
+    "fcp": 371,
+    "bytesRaw": 653219,
+    "bytesGz": 260099,
+    "bytesAtReady": 89201,
+    "bytesAtContent": 228654,
+    "outGz": 0,
+    "files": 68,
+    "req": 68,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 64,
+    "longMax": 64,
+    "loaf": [
+     {
+      "t": 191,
+      "d": 164,
+      "blk": 45,
+      "s": []
+     },
+     {
+      "t": 87,
+      "d": 71,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 4,
+      "d": 58,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 205,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "water",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1400,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1494,
+    "bytesRaw": 706949,
+    "bytesGz": 289928,
+    "bytesAtReady": 89202,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 77,
+    "req": 77,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 487,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1371,
+      "d": 111,
+      "blk": 35,
+      "s": [
+       "28 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 1578,
+      "d": 50,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 202,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 228,
+    "contentMs": 704,
+    "snapMs": null,
+    "fcp": 370,
+    "bytesRaw": 775542,
+    "bytesGz": 314552,
+    "bytesAtReady": 89202,
+    "bytesAtContent": 296178,
+    "outGz": 0,
+    "files": 92,
+    "req": 92,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 207,
+      "d": 153,
+      "blk": 41,
+      "s": [
+       "28 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 100,
+      "d": 69,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 63,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 195,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1401,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1489,
+    "bytesRaw": 597168,
+    "bytesGz": 245465,
+    "bytesAtReady": 89202,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 67,
+    "req": 67,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 488,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1374,
+      "d": 101,
+      "blk": 29,
+      "s": [
+       "26 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 1574,
+      "d": 50,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 219,
+    "contentMs": 514,
+    "snapMs": null,
+    "fcp": 360,
+    "bytesRaw": 717902,
+    "bytesGz": 287217,
+    "bytesAtReady": 89202,
+    "bytesAtContent": 254749,
+    "outGz": 0,
+    "files": 87,
+    "req": 87,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 61,
+    "longMax": 61,
+    "loaf": [
+     {
+      "t": 195,
+      "d": 142,
+      "blk": 34,
+      "s": [
+       "24 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 92,
+      "d": 68,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 57,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 194,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "notes",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1555,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1651,
+    "bytesRaw": 591573,
+    "bytesGz": 244421,
+    "bytesAtReady": 120456,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 62,
+    "req": 62,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 60,
+    "longMax": 60,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 484,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1527,
+      "d": 112,
+      "blk": 37,
+      "s": [
+       "28 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 1728,
+      "d": 52,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 222,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 241,
+    "contentMs": 500,
+    "snapMs": null,
+    "fcp": 387,
+    "bytesRaw": 812226,
+    "bytesGz": 327536,
+    "bytesAtReady": 120456,
+    "bytesAtContent": 247657,
+    "outGz": 0,
+    "files": 85,
+    "req": 85,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 225,
+      "d": 145,
+      "blk": 38,
+      "s": [
+       "27 import.then  chunk-SFTE24OH.js -1"
+      ]
+     },
+     {
+      "t": 121,
+      "d": 71,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 9,
+      "d": 64,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/index.html?seed=0#notes  index.html?seed=0#notes 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 221,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "calendar",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1558,
+    "contentMs": 2312,
+    "snapMs": null,
+    "fcp": 1655,
+    "bytesRaw": 631471,
+    "bytesGz": 257587,
+    "bytesAtReady": 120456,
+    "bytesAtContent": 257587,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 489,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1530,
+      "d": 114,
+      "blk": 35,
+      "s": [
+       "27 import.then  chunk-SFTE24OH.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 221,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 235,
+    "contentMs": 499,
+    "snapMs": null,
+    "fcp": 374,
+    "bytesRaw": 808838,
+    "bytesGz": 324113,
+    "bytesAtReady": 120456,
+    "bytesAtContent": 272921,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 63,
+    "longMax": 63,
+    "loaf": [
+     {
+      "t": 204,
+      "d": 155,
+      "blk": 41,
+      "s": []
+     },
+     {
+      "t": 109,
+      "d": 70,
+      "blk": 0,
+      "s": [
+       "14 http://hub.test/assets/boot-DHEKRNHB.js  boot-DHEKRNHB.js 0"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 60,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/index.html?seed=0#calendar  index.html?seed=0#calendar 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 210,
+    "errs": 0
+   },
+   "errs": []
+  }
+ ],
+ "tap": []
+}

@@ -1,0 +1,2492 @@
+{
+ "when": "2026-12-22T10:30:09.708Z",
+ "net": "slow4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "today",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1305,
+    "contentMs": 2024,
+    "snapMs": null,
+    "fcp": 1372,
+    "bytesRaw": 861236,
+    "bytesGz": 349665,
+    "bytesAtReady": 139220,
+    "bytesAtContent": 302508,
+    "outGz": 0,
+    "files": 116,
+    "req": 116,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 183,
+      "d": 381,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1723,
+      "d": 123,
+      "blk": 7,
+      "s": [
+       "10 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1405,
+      "d": 114,
+      "blk": 0,
+      "s": [
+       "35 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1520,
+      "d": 100,
+      "blk": 10,
+      "s": [
+       "8 Scheduler.yield.then  chunk-QGX25WTN.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 555,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 272,
+    "contentMs": 845,
+    "snapMs": null,
+    "fcp": 398,
+    "bytesRaw": 918512,
+    "bytesGz": 374472,
+    "bytesAtReady": 139220,
+    "bytesAtContent": 257603,
+    "outGz": 0,
+    "files": 131,
+    "req": 131,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 689,
+      "d": 124,
+      "blk": 1,
+      "s": [
+       "11 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 396,
+      "d": 115,
+      "blk": 0,
+      "s": [
+       "38 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 302,
+      "d": 92,
+      "blk": 0,
+      "s": [
+       "24 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 512,
+      "d": 81,
+      "blk": 6,
+      "s": [
+       "10 Scheduler.yield.then  chunk-QGX25WTN.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 557,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "training",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1381,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1437,
+    "bytesRaw": 856224,
+    "bytesGz": 334946,
+    "bytesAtReady": 109700,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 110,
+    "req": 110,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 380,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1318,
+      "d": 111,
+      "blk": 23,
+      "s": [
+       "62 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 237,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 313,
+    "contentMs": 724,
+    "snapMs": null,
+    "fcp": 431,
+    "bytesRaw": 997713,
+    "bytesGz": 389816,
+    "bytesAtReady": 109700,
+    "bytesAtContent": 340687,
+    "outGz": 0,
+    "files": 133,
+    "req": 133,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 61,
+    "longMax": 61,
+    "loaf": [
+     {
+      "t": 250,
+      "d": 175,
+      "blk": 39,
+      "s": [
+       "63 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 68,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 136,
+      "d": 67,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 242,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "diet",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1343,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1421,
+    "bytesRaw": 701471,
+    "bytesGz": 278596,
+    "bytesAtReady": 109698,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 378,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1311,
+      "d": 104,
+      "blk": 21,
+      "s": [
+       "31 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 243,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 271,
+    "contentMs": 515,
+    "snapMs": null,
+    "fcp": 405,
+    "bytesRaw": 770449,
+    "bytesGz": 307239,
+    "bytesAtReady": 109698,
+    "bytesAtContent": 282140,
+    "outGz": 0,
+    "files": 107,
+    "req": 107,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 243,
+      "d": 157,
+      "blk": 36,
+      "s": [
+       "28 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 69,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/diet/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 136,
+      "d": 65,
+      "blk": 0,
+      "s": [
+       "11 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 259,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "todo",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1344,
+    "contentMs": 2038,
+    "snapMs": null,
+    "fcp": 1424,
+    "bytesRaw": 588633,
+    "bytesGz": 234815,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 234815,
+    "outGz": 0,
+    "files": 79,
+    "req": 79,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 381,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1313,
+      "d": 101,
+      "blk": 21,
+      "s": [
+       "28 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 239,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 269,
+    "contentMs": 488,
+    "snapMs": null,
+    "fcp": 401,
+    "bytesRaw": 782933,
+    "bytesGz": 309880,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 280262,
+    "outGz": 0,
+    "files": 103,
+    "req": 103,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 60,
+    "longMax": 60,
+    "loaf": [
+     {
+      "t": 237,
+      "d": 151,
+      "blk": 34,
+      "s": [
+       "27 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 125,
+      "d": 67,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 62,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 240,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "schedule",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1368,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1413,
+    "bytesRaw": 800861,
+    "bytesGz": 307947,
+    "bytesAtReady": 109699,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 83,
+    "req": 83,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 178,
+      "d": 380,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1321,
+      "d": 132,
+      "blk": 39,
+      "s": [
+       "71 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 229,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 307,
+    "contentMs": 513,
+    "snapMs": null,
+    "fcp": 408,
+    "bytesRaw": 916336,
+    "bytesGz": 353727,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 310043,
+    "outGz": 0,
+    "files": 102,
+    "req": 102,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 57,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 250,
+      "d": 151,
+      "blk": 34,
+      "s": [
+       "56 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 4,
+      "d": 70,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 140,
+      "d": 59,
+      "blk": 0,
+      "s": [
+       "10 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 228,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "grocery",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1362,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1405,
+    "bytesRaw": 539110,
+    "bytesGz": 216291,
+    "bytesAtReady": 109699,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 70,
+    "req": 70,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 52,
+    "longMax": 52,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 379,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1311,
+      "d": 85,
+      "blk": 9,
+      "s": [
+       "50 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 228,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 292,
+    "contentMs": 459,
+    "snapMs": null,
+    "fcp": 380,
+    "bytesRaw": 587400,
+    "bytesGz": 236693,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 217980,
+    "outGz": 0,
+    "files": 82,
+    "req": 82,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 52,
+    "longMax": 52,
+    "loaf": [
+     {
+      "t": 232,
+      "d": 148,
+      "blk": 26,
+      "s": []
+     },
+     {
+      "t": 7,
+      "d": 67,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 131,
+      "d": 66,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 227,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "budget",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1362,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1404,
+    "bytesRaw": 651683,
+    "bytesGz": 258581,
+    "bytesAtReady": 109699,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 55,
+    "longMax": 55,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 379,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1308,
+      "d": 88,
+      "blk": 12,
+      "s": [
+       "53 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 229,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 298,
+    "contentMs": 467,
+    "snapMs": null,
+    "fcp": 386,
+    "bytesRaw": 682803,
+    "bytesGz": 270283,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 261382,
+    "outGz": 0,
+    "files": 91,
+    "req": 91,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 53,
+    "longMax": 53,
+    "loaf": [
+     {
+      "t": 237,
+      "d": 142,
+      "blk": 27,
+      "s": []
+     },
+     {
+      "t": 6,
+      "d": 72,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 140,
+      "d": 63,
+      "blk": 0,
+      "s": [
+       "10 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 229,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "skin",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1334,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1402,
+    "bytesRaw": 625036,
+    "bytesGz": 247901,
+    "bytesAtReady": 109699,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 84,
+    "req": 84,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 50,
+    "longMax": 50,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 378,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1304,
+      "d": 91,
+      "blk": 9,
+      "s": [
+       "30 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 234,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 266,
+    "contentMs": 477,
+    "snapMs": null,
+    "fcp": 397,
+    "bytesRaw": 828265,
+    "bytesGz": 317597,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 251183,
+    "outGz": 0,
+    "files": 100,
+    "req": 100,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 55,
+    "longMax": 55,
+    "loaf": [
+     {
+      "t": 237,
+      "d": 152,
+      "blk": 28,
+      "s": [
+       "29 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 68,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 133,
+      "d": 64,
+      "blk": 0,
+      "s": [
+       "11 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 221,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "chores",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1370,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1416,
+    "bytesRaw": 594665,
+    "bytesGz": 237519,
+    "bytesAtReady": 109701,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 88,
+    "req": 88,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 63,
+    "longMax": 63,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 377,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1306,
+      "d": 102,
+      "blk": 20,
+      "s": [
+       "63 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 241,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 300,
+    "contentMs": 824,
+    "snapMs": null,
+    "fcp": 397,
+    "bytesRaw": 766068,
+    "bytesGz": 298699,
+    "bytesAtReady": 109701,
+    "bytesAtContent": 297587,
+    "outGz": 0,
+    "files": 106,
+    "req": 106,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 238,
+      "d": 150,
+      "blk": 29,
+      "s": [
+       "57 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 65,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 132,
+      "d": 65,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 254,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "pledge",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1362,
+    "contentMs": 2208,
+    "snapMs": null,
+    "fcp": 1403,
+    "bytesRaw": 608795,
+    "bytesGz": 239777,
+    "bytesAtReady": 109699,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 79,
+    "req": 79,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 380,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1308,
+      "d": 89,
+      "blk": 14,
+      "s": [
+       "54 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 229,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 294,
+    "contentMs": 452,
+    "snapMs": null,
+    "fcp": 384,
+    "bytesRaw": 740235,
+    "bytesGz": 288092,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 241370,
+    "outGz": 0,
+    "files": 101,
+    "req": 101,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 53,
+    "longMax": 53,
+    "loaf": [
+     {
+      "t": 231,
+      "d": 135,
+      "blk": 25,
+      "s": [
+       "53 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 65,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 127,
+      "d": 63,
+      "blk": 0,
+      "s": [
+       "11 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 229,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "water",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1361,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1403,
+    "bytesRaw": 753628,
+    "bytesGz": 301127,
+    "bytesAtReady": 109700,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 102,
+    "req": 102,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 54,
+    "longMax": 54,
+    "loaf": [
+     {
+      "t": 178,
+      "d": 378,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1307,
+      "d": 89,
+      "blk": 13,
+      "s": [
+       "54 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 230,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 298,
+    "contentMs": 521,
+    "snapMs": null,
+    "fcp": 399,
+    "bytesRaw": 810109,
+    "bytesGz": 320843,
+    "bytesAtReady": 109700,
+    "bytesAtContent": 304871,
+    "outGz": 0,
+    "files": 113,
+    "req": 113,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 242,
+      "d": 150,
+      "blk": 33,
+      "s": [
+       "58 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 8,
+      "d": 70,
+      "blk": 0,
+      "s": [
+       "8 http://hub.test/app/water/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 134,
+      "d": 66,
+      "blk": 0,
+      "s": [
+       "11 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 280,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1364,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1408,
+    "bytesRaw": 643348,
+    "bytesGz": 256383,
+    "bytesAtReady": 109699,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 91,
+    "req": 91,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 55,
+    "longMax": 55,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 379,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1308,
+      "d": 92,
+      "blk": 15,
+      "s": [
+       "55 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 229,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 290,
+    "contentMs": 649,
+    "snapMs": null,
+    "fcp": 384,
+    "bytesRaw": 708262,
+    "bytesGz": 280293,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 267939,
+    "outGz": 0,
+    "files": 106,
+    "req": 106,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 51,
+    "longMax": 51,
+    "loaf": [
+     {
+      "t": 243,
+      "d": 142,
+      "blk": 28,
+      "s": [
+       "54 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 66,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 137,
+      "d": 66,
+      "blk": 0,
+      "s": [
+       "13 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 246,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "notes",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1499,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1573,
+    "bytesRaw": 662391,
+    "bytesGz": 265415,
+    "bytesAtReady": 141406,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 378,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1468,
+      "d": 94,
+      "blk": 13,
+      "s": [
+       "28 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 246,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 289,
+    "contentMs": 515,
+    "snapMs": null,
+    "fcp": 420,
+    "bytesRaw": 789710,
+    "bytesGz": 315876,
+    "bytesAtReady": 141406,
+    "bytesAtContent": 268697,
+    "outGz": 0,
+    "files": 111,
+    "req": 111,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 245,
+      "d": 160,
+      "blk": 40,
+      "s": []
+     },
+     {
+      "t": 7,
+      "d": 60,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 144,
+      "d": 60,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 245,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "calendar",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1527,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1572,
+    "bytesRaw": 701882,
+    "bytesGz": 278382,
+    "bytesAtReady": 141406,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 93,
+    "req": 93,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 60,
+    "longMax": 60,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 379,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1468,
+      "d": 96,
+      "blk": 19,
+      "s": [
+       "58 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 246,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 307,
+    "contentMs": 490,
+    "snapMs": null,
+    "fcp": 406,
+    "bytesRaw": 813440,
+    "bytesGz": 319487,
+    "bytesAtReady": 141406,
+    "bytesAtContent": 278593,
+    "outGz": 0,
+    "files": 113,
+    "req": 113,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 57,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 252,
+      "d": 163,
+      "blk": 35,
+      "s": []
+     },
+     {
+      "t": 153,
+      "d": 68,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 66,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/index.html?seed=0#calendar  index.html?seed=0#calendar 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 246,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "today",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1300,
+    "contentMs": 1982,
+    "snapMs": null,
+    "fcp": 1396,
+    "bytesRaw": 892692,
+    "bytesGz": 365661,
+    "bytesAtReady": 139220,
+    "bytesAtContent": 255712,
+    "outGz": 0,
+    "files": 135,
+    "req": 135,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 376,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1470,
+      "d": 97,
+      "blk": 13,
+      "s": [
+       "36 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1314,
+      "d": 79,
+      "blk": 21,
+      "s": [
+       "21 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 1917,
+      "d": 70,
+      "blk": 14,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 492,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 250,
+    "contentMs": 674,
+    "snapMs": null,
+    "fcp": 407,
+    "bytesRaw": 985620,
+    "bytesGz": 399377,
+    "bytesAtReady": 139220,
+    "bytesAtContent": 323403,
+    "outGz": 0,
+    "files": 159,
+    "req": 159,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 54,
+    "longMax": 54,
+    "loaf": [
+     {
+      "t": 269,
+      "d": 119,
+      "blk": 24,
+      "s": [
+       "23 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 809,
+      "d": 83,
+      "blk": 0,
+      "s": [
+       "20 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 728,
+      "d": 80,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 658,
+      "d": 69,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 527,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "training",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1339,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1443,
+    "bytesRaw": 880459,
+    "bytesGz": 344853,
+    "bytesAtReady": 109700,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 114,
+    "req": 114,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 61,
+    "longMax": 61,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 376,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1309,
+      "d": 116,
+      "blk": 38,
+      "s": [
+       "30 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 233,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 264,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 419,
+    "bytesRaw": 1048444,
+    "bytesGz": 410282,
+    "bytesAtReady": 109700,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 132,
+    "req": 132,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 63,
+    "longMax": 63,
+    "loaf": [
+     {
+      "t": 220,
+      "d": 166,
+      "blk": 43,
+      "s": []
+     },
+     {
+      "t": 119,
+      "d": 68,
+      "blk": 0,
+      "s": [
+       "11 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 60,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 237,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "diet",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1342,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1444,
+    "bytesRaw": 725706,
+    "bytesGz": 288503,
+    "bytesAtReady": 109698,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 94,
+    "req": 94,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 65,
+    "longMax": 65,
+    "loaf": [
+     {
+      "t": 177,
+      "d": 375,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1308,
+      "d": 121,
+      "blk": 44,
+      "s": [
+       "31 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 243,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 276,
+    "contentMs": 881,
+    "snapMs": null,
+    "fcp": 429,
+    "bytesRaw": 777718,
+    "bytesGz": 310774,
+    "bytesAtReady": 109698,
+    "bytesAtContent": 300273,
+    "outGz": 0,
+    "files": 112,
+    "req": 112,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 65,
+    "longMax": 65,
+    "loaf": [
+     {
+      "t": 253,
+      "d": 162,
+      "blk": 44,
+      "s": [
+       "28 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 68,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/diet/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 144,
+      "d": 67,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     },
+     {
+      "t": 417,
+      "d": 54,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 263,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "todo",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1341,
+    "contentMs": 2045,
+    "snapMs": null,
+    "fcp": 1444,
+    "bytesRaw": 612868,
+    "bytesGz": 244722,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 244722,
+    "outGz": 0,
+    "files": 83,
+    "req": 83,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 65,
+    "longMax": 65,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 377,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1315,
+      "d": 117,
+      "blk": 41,
+      "s": [
+       "28 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 243,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 266,
+    "contentMs": 521,
+    "snapMs": null,
+    "fcp": 408,
+    "bytesRaw": 749774,
+    "bytesGz": 301069,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 244722,
+    "outGz": 0,
+    "files": 104,
+    "req": 104,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 65,
+    "longMax": 65,
+    "loaf": [
+     {
+      "t": 242,
+      "d": 155,
+      "blk": 43,
+      "s": [
+       "25 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 69,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 131,
+      "d": 68,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 243,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "schedule",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1340,
+    "contentMs": 2156,
+    "snapMs": null,
+    "fcp": 1434,
+    "bytesRaw": 825096,
+    "bytesGz": 317854,
+    "bytesAtReady": 109699,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 87,
+    "req": 87,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 379,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1316,
+      "d": 113,
+      "blk": 35,
+      "s": [
+       "27 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 2094,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 229,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 271,
+    "contentMs": 552,
+    "snapMs": null,
+    "fcp": 415,
+    "bytesRaw": 940571,
+    "bytesGz": 363634,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 319950,
+    "outGz": 0,
+    "files": 106,
+    "req": 106,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 64,
+    "longMax": 64,
+    "loaf": [
+     {
+      "t": 233,
+      "d": 164,
+      "blk": 39,
+      "s": []
+     },
+     {
+      "t": 128,
+      "d": 71,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 60,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 232,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "grocery",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1339,
+    "contentMs": 2148,
+    "snapMs": null,
+    "fcp": 1434,
+    "bytesRaw": 661187,
+    "bytesGz": 266786,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 266786,
+    "outGz": 0,
+    "files": 101,
+    "req": 101,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 377,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1308,
+      "d": 116,
+      "blk": 40,
+      "s": [
+       "29 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 230,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 273,
+    "contentMs": 554,
+    "snapMs": null,
+    "fcp": 423,
+    "bytesRaw": 808221,
+    "bytesGz": 323163,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 286520,
+    "outGz": 0,
+    "files": 117,
+    "req": 117,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 245,
+      "d": 162,
+      "blk": 43,
+      "s": [
+       "31 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 132,
+      "d": 71,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 66,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 234,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "budget",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1333,
+    "contentMs": 2145,
+    "snapMs": null,
+    "fcp": 1431,
+    "bytesRaw": 678516,
+    "bytesGz": 269600,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 269600,
+    "outGz": 0,
+    "files": 86,
+    "req": 86,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 61,
+    "longMax": 61,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 375,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1305,
+      "d": 110,
+      "blk": 33,
+      "s": [
+       "27 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 228,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 261,
+    "contentMs": 529,
+    "snapMs": null,
+    "fcp": 410,
+    "bytesRaw": 908552,
+    "bytesGz": 353510,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 270088,
+    "outGz": 0,
+    "files": 108,
+    "req": 108,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 238,
+      "d": 151,
+      "blk": 39,
+      "s": [
+       "26 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 68,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 131,
+      "d": 66,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 221,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "skin",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1343,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1439,
+    "bytesRaw": 649271,
+    "bytesGz": 257808,
+    "bytesAtReady": 109699,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 88,
+    "req": 88,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 378,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1312,
+      "d": 120,
+      "blk": 42,
+      "s": [
+       "31 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 1523,
+      "d": 50,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 234,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 268,
+    "contentMs": 705,
+    "snapMs": null,
+    "fcp": 425,
+    "bytesRaw": 764847,
+    "bytesGz": 299976,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 280277,
+    "outGz": 0,
+    "files": 103,
+    "req": 103,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 65,
+    "longMax": 65,
+    "loaf": [
+     {
+      "t": 238,
+      "d": 168,
+      "blk": 42,
+      "s": [
+       "29 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 126,
+      "d": 73,
+      "blk": 0,
+      "s": [
+       "14 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 67,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 407,
+      "d": 50,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 243,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "chores",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1332,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1424,
+    "bytesRaw": 618900,
+    "bytesGz": 247426,
+    "bytesAtReady": 109701,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 92,
+    "req": 92,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 56,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 177,
+      "d": 376,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1308,
+      "d": 109,
+      "blk": 34,
+      "s": [
+       "28 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 1510,
+      "d": 54,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 230,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 264,
+    "contentMs": 1154,
+    "snapMs": null,
+    "fcp": 409,
+    "bytesRaw": 805164,
+    "bytesGz": 314666,
+    "bytesAtReady": 109701,
+    "bytesAtContent": 314666,
+    "outGz": 0,
+    "files": 113,
+    "req": 113,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 65,
+    "longMax": 65,
+    "loaf": [
+     {
+      "t": 225,
+      "d": 165,
+      "blk": 45,
+      "s": []
+     },
+     {
+      "t": 5,
+      "d": 68,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 127,
+      "d": 65,
+      "blk": 0,
+      "s": [
+       "11 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 247,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "pledge",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1334,
+    "contentMs": 2054,
+    "snapMs": null,
+    "fcp": 1429,
+    "bytesRaw": 633030,
+    "bytesGz": 249684,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 249684,
+    "outGz": 0,
+    "files": 83,
+    "req": 83,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 61,
+    "longMax": 61,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 374,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1307,
+      "d": 111,
+      "blk": 36,
+      "s": [
+       "26 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 228,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 252,
+    "contentMs": 487,
+    "snapMs": null,
+    "fcp": 390,
+    "bytesRaw": 724200,
+    "bytesGz": 281257,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 251576,
+    "outGz": 0,
+    "files": 97,
+    "req": 97,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 222,
+      "d": 149,
+      "blk": 36,
+      "s": []
+     },
+     {
+      "t": 4,
+      "d": 67,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 125,
+      "d": 66,
+      "blk": 0,
+      "s": [
+       "11 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 233,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "water",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1342,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1440,
+    "bytesRaw": 777863,
+    "bytesGz": 311034,
+    "bytesAtReady": 109700,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 106,
+    "req": 106,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 376,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1308,
+      "d": 111,
+      "blk": 35,
+      "s": [
+       "29 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 1513,
+      "d": 50,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 230,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 270,
+    "contentMs": 751,
+    "snapMs": null,
+    "fcp": 420,
+    "bytesRaw": 847044,
+    "bytesGz": 335863,
+    "bytesAtReady": 109700,
+    "bytesAtContent": 320911,
+    "outGz": 0,
+    "files": 121,
+    "req": 121,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 63,
+    "longMax": 63,
+    "loaf": [
+     {
+      "t": 230,
+      "d": 160,
+      "blk": 41,
+      "s": [
+       "29 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 123,
+      "d": 68,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 64,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 390,
+      "d": 53,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 223,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1338,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1431,
+    "bytesRaw": 668029,
+    "bytesGz": 266507,
+    "bytesAtReady": 109699,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 96,
+    "req": 96,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 376,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1310,
+      "d": 111,
+      "blk": 35,
+      "s": [
+       "27 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 1510,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 229,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 267,
+    "contentMs": 586,
+    "snapMs": null,
+    "fcp": 414,
+    "bytesRaw": 762235,
+    "bytesGz": 297485,
+    "bytesAtReady": 109699,
+    "bytesAtContent": 275844,
+    "outGz": 0,
+    "files": 112,
+    "req": 112,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 63,
+    "longMax": 63,
+    "loaf": [
+     {
+      "t": 241,
+      "d": 157,
+      "blk": 40,
+      "s": [
+       "25 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 70,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 134,
+      "d": 67,
+      "blk": 0,
+      "s": [
+       "10 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 222,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "notes",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1498,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1595,
+    "bytesRaw": 663050,
+    "bytesGz": 265750,
+    "bytesAtReady": 141406,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 91,
+    "req": 91,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 376,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1463,
+      "d": 118,
+      "blk": 43,
+      "s": [
+       "29 import.then  boot-LI4PPJZC.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 250,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 272,
+    "contentMs": 536,
+    "snapMs": null,
+    "fcp": 419,
+    "bytesRaw": 884467,
+    "bytesGz": 349141,
+    "bytesAtReady": 141406,
+    "bytesAtContent": 269032,
+    "outGz": 0,
+    "files": 114,
+    "req": 114,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 66,
+    "longMax": 66,
+    "loaf": [
+     {
+      "t": 247,
+      "d": 154,
+      "blk": 43,
+      "s": [
+       "27 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 62,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/index.html?seed=0#notes  index.html?seed=0#notes 0"
+      ]
+     },
+     {
+      "t": 142,
+      "d": 60,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 249,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "calendar",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1497,
+    "contentMs": 2260,
+    "snapMs": null,
+    "fcp": 1595,
+    "bytesRaw": 702994,
+    "bytesGz": 278928,
+    "bytesAtReady": 141406,
+    "bytesAtContent": 278928,
+    "outGz": 0,
+    "files": 95,
+    "req": 95,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 177,
+      "d": 378,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1473,
+      "d": 117,
+      "blk": 41,
+      "s": [
+       "29 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 2115,
+      "d": 53,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 249,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 283,
+    "contentMs": 556,
+    "snapMs": null,
+    "fcp": 425,
+    "bytesRaw": 880495,
+    "bytesGz": 345475,
+    "bytesAtReady": 141406,
+    "bytesAtContent": 294540,
+    "outGz": 0,
+    "files": 119,
+    "req": 119,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 65,
+    "longMax": 65,
+    "loaf": [
+     {
+      "t": 266,
+      "d": 154,
+      "blk": 42,
+      "s": [
+       "26 import.then  boot-LI4PPJZC.js -1"
+      ]
+     },
+     {
+      "t": 9,
+      "d": 67,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 162,
+      "d": 59,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-LI4PPJZC.js  boot-LI4PPJZC.js 0"
+      ]
+     },
+     {
+      "t": 421,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 238,
+    "errs": 0
+   },
+   "errs": []
+  }
+ ],
+ "tap": []
+}
