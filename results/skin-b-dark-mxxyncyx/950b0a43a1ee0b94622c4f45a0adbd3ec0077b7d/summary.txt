@@ -1,0 +1,15 @@
+request: skin-b-dark-mxxyncyx by builder
+PASS 30s #1 node tools/test/ui-check.js 'features/skin/dev.html?app=today&theme=dark' --widths 390,1440 --larger
+PASS 28s #2 node tools/test/ui-check.js 'features/skin/dev.html?app=shelf&theme=dark' --widths 390,1440 --larger
+PASS 27s #3 node tools/test/ui-check.js 'features/skin/dev.html?app=photos&vault=1&theme=dark' --widths 390,1440 --larger
+PASS 29s #4 node tools/test/ui-check.js 'features/skin/dev.html?app=insights&theme=dark' --widths 390,1440 --larger
+PASS 14s #5 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:L&theme=dark' --widths 390,1440
+PASS 14s #6 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:W&theme=dark' --widths 390,1440
+PASS 15s #7 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:T&theme=dark' --widths 390,1440
+PASS 6s #8 node tools/test/contrast.js 'features/skin/dev.html?app=today&theme=dark' 390
+PASS 5s #9 node tools/test/contrast.js 'features/skin/dev.html?app=today&theme=dark' 1440
+PASS 5s #10 node tools/test/contrast.js 'features/skin/dev.html?app=photos&vault=1&theme=dark' 390
+PASS 5s #11 node tools/test/contrast.js 'features/skin/dev.html?app=photos&vault=1&theme=dark' 1440
+PASS 5s #12 node tools/test/contrast.js 'features/skin/dev.html?widgets=skin:L&theme=dark' 390
+PASS 19s #13 THEME=dark WIDTHS=390,1440 node tools/test/buttons.js 'features/skin/dev.html?widgets=skin:L'
+PASS 22s #14 THEME=dark WIDTHS=390,1440 node tools/test/buttons.js 'features/skin/dev.html?app=shelf'

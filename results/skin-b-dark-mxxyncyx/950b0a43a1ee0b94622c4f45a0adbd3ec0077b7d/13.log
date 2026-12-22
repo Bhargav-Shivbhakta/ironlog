@@ -1,0 +1,16 @@
+$ THEME=dark WIDTHS=390,1440 node tools/test/buttons.js 'features/skin/dev.html?widgets=skin:L'
+buttons.js: 216 control-state measurements (174 labels, 108 icons) over features/skin/dev.html?widgets=skin:L · looks precision/almanac/daylight · dark · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/skin/dev.html?widgets=skin:L 390 precision dark  rest 0s 0
+features/skin/dev.html?widgets=skin:L 390 almanac dark  rest 3s 38
+features/skin/dev.html?widgets=skin:L 390 daylight dark  rest 3s 76
+features/skin/dev.html?widgets=skin:L 1440 precision dark  rest 3s 114
+features/skin/dev.html?widgets=skin:L 1440 almanac dark  rest 4s 157
+features/skin/dev.html?widgets=skin:L 1440 daylight dark  rest 3s 200
+
+
