@@ -1,0 +1,86 @@
+$ node tools/test/tmp-calc-confirm.js dev
+PASS #1 More menu is a styled panel on screen 390 | {"bg":"rgb(255, 255, 255)","radius":18,"shadow":true,"in":true,"scroll":"auto","n":20}
+PASS #1 last menu item reachable 390
+PASS #1 Escape closes the menu 390
+PASS #2 list: nothing cut at the bottom 390
+PASS #5 list: no cut text 390
+PASS #2 day: nothing cut at the bottom 390
+PASS #5 day: no cut text 390
+PASS #2 week: nothing cut at the bottom 390
+PASS #5 week: no cut text 390
+INFO #5 week: ellipsis 390 | ellipsis 12:00 Send the weekly re 207>201
+PASS #2 month: nothing cut at the bottom 390
+PASS #5 month: no cut text 390
+PASS #2 Month: tapping a day shows that day 390 | 2026-12-18 tg :: List Day Week Month Today M 14 , Monday 14 December, Today, 5 items T 15 , Tuesday 15 December, 4 items W 16 , Wednesday
+PASS #6h L: Today button after picking another day 390
+PASS #6h L: Today goes back 390
+PASS #3 L Week: a day that hides rows says how many 390 | [{"all":5,"hidden":4,"more":"+4"},{"all":4,"hidden":3,"more":"+3"},{"all":4,"hidden":3,"more":"+3"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":1,"hidden":0,"more":""}]
+PASS #3 the +n opens the hidden rows 390 | List List Day Week Month Deadlines The next 30 days · both of you Birthdays and yearly days Sat 1
+PASS #4 L Week as an hour grid draws 7 columns 390
+PASS #5 L hour grid: no cut text 390
+INFO #5 L hour grid ellipsis 390 | ellipsis Call the plumber 114>69, ellipsis Take out the recycling 149>69, ellipsis Book flights for March 151>69, ellipsis Water bill due 97>69, ellipsis Water the plants 113>69, ellipsis Write the team update 150>69, ellipsis Group exam day 114>69, ellipsis Jo's birthday 92>69
+PASS #4 back to rows 390
+PASS no JS errors (dev phone 390)
+PASS #1 More menu is a styled panel on screen 390 larger | {"bg":"rgb(255, 255, 255)","radius":18,"shadow":true,"in":true,"scroll":"auto","n":20}
+PASS #1 last menu item reachable 390 larger
+PASS #1 Escape closes the menu 390 larger
+PASS #2 list: nothing cut at the bottom 390 larger
+PASS #5 list: no cut text 390 larger
+PASS #2 day: nothing cut at the bottom 390 larger
+PASS #5 day: no cut text 390 larger
+PASS #2 week: nothing cut at the bottom 390 larger
+PASS #5 week: no cut text 390 larger
+INFO #5 week: ellipsis 390 larger | ellipsis 12:00 Send the weekly re 215>200
+PASS #2 month: nothing cut at the bottom 390 larger
+PASS #5 month: no cut text 390 larger
+PASS #2 Month: tapping a day shows that day 390 larger | 2026-12-18 tg :: List Day Week Month Today M 14 , Monday 14 December, Today, 5 items T 15 , Tuesday 15 December, 4 items W 16 , Wednesday
+PASS #6h L: Today button after picking another day 390 larger
+PASS #6h L: Today goes back 390 larger
+PASS #3 L Week: a day that hides rows says how many 390 larger | [{"all":5,"hidden":4,"more":"+4"},{"all":4,"hidden":3,"more":"+3"},{"all":4,"hidden":3,"more":"+3"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":1,"hidden":0,"more":""}]
+PASS #3 the +n opens the hidden rows 390 larger | List List Day Week Month Deadlines The next 30 days · both of you Birthdays and yearly days Sat 1
+PASS #4 L Week as an hour grid draws 7 columns 390 larger
+PASS #5 L hour grid: no cut text 390 larger
+INFO #5 L hour grid ellipsis 390 larger | ellipsis Call the plumber 117>69, ellipsis Take out the recycling 157>69, ellipsis Book flights for March 155>69, ellipsis Water bill due 100>69, ellipsis Water the plants 119>69, ellipsis Write the team update 158>69, ellipsis Group exam day 119>69, ellipsis Jo's birthday 96>69
+PASS #4 back to rows 390 larger
+PASS no JS errors (dev phone 390 larger)
+PASS #6h L list: Today button after next week
+PASS #6 form offers cal.f.set|alerts|5
+PASS #6 form offers cal.f.set|alerts|15
+PASS #6 form offers cal.f.set|color|#E0574E
+PASS #6 form offers cal.f.set|whose|partner
+PASS #6e an Ends field under Repeat
+PASS #8 the Add form shows no ISO dates
+PASS #8 save toast in words | Added Swim lesson · Mon 14 Dec, 10:00 Undo
+PASS #6c/e/f saved with end "1 February", colour, 15 min | {"r":{"freq":"weekly","every":1,"until":"2027-02-01"},"c":"#E0574E","a":[15]}
+PASS #6c the colour shows on the card
+PASS #6e an existing event’s end can be changed | {"freq":"weekly","every":1,"until":"2027-02-08"}
+PASS #6e/#8 plain words: "until 1 February" is read, preview in words | New event Event Birthday or yearly day Say it in plain words Mon 21 Dec · 19:00 for 1 h · Repeats Words fill in the form below. You can change anything before you add. Title Day · Today, 14 December M 14 , Monday 14 December, Today, 7 items T 15 , Tuesday 15
+PASS #6d an event on the partner’s calendar alone
+PASS #6g Show sheet has Clear all | Show Whose calendar Both Me Sam Show Clear all Events and meetings Birthdays and yearly days Tasks from To-Do Chores Routine blocks from Schedule Bills and renewals Public holidays Dim what has pa
+PASS #6g then Show all is offered
+PASS #6g Clear all turns them off
+PASS #6g Show all
+PASS #6a yearly sheet lists days by month, far ones too | Birthdays and yearly days Add a birthday or yearly day January 9 Jan Our anniversary Anniversary December 19 Dec Jo Birthday 29 Dec Robin Birthday Kinds Birthday 2 days Anniversary 1 day Add
+PASS #8 yearly day toast in words | Added Kim's birthday · 14 Mar Undo
+PASS #6a Kim (14 March) is listed
+PASS #6b a kind is added
+PASS #6b a kind is deleted after a confirm
+PASS #7 sample chores show as rows | rows 2
+PASS #6i a task sheet has Open in To-Do with its id | cal.app|todo|tk3 :: Send the weekly report Task · To-Do Friday 18 December 12:00–12:45 · 45 min You Only you Break into dated steps Prog
+INFO #8 Settings lines under options (15) | Phone opens on / Laptop opens on / Public holidays for your country. / Add a calendar link (school terms, fixtures). Read only. / This needs a key on the server first. / This needs a key on the server first. / This needs a key on the server first. / This needs a key on the server first. / This needs a key on the server first. / This needs a key on the server first. / This needs a key on the server first. / Show your calendar in Apple, Google or Outlook calendar. / Cities you often plan for. Their time is shown on events that mention them. / For A and B weeks. Name it, then choose it on an even
+PASS #8 holidays line is plain | Calendars and holidays Public holidays Public holidays for your country Add Your calendars Public holidays Public holidays Subscribe to a calendar School
+PASS #8 insights in words
+PASS #8 move toast in words | Moved Swim lesson to Mon 14 Dec, 11:00 Undo
+PASS A8 Undo button on move toast
+FAIL A8 a double tap on Add saves one event | count 2
+PASS A8 delete toast has Undo | Deleted Double tap Undo
+PASS A8 Undo brings the event back
+PASS A6 Enter opens Add and Escape closes it | focus back on cal.add
+PASS A6 every visible control has a name (widget + Add sheet)
+PASS A6 Tab never lands on a hidden control | []
+INFO A6 tab order (top,left,label) | 23,281 Next week > 23,325 More Calenda > 71,35 List > 71,116 Day > 71,197 Week > 71,278 Month > 123,27 M 14, Monday > 123,75 T 15, Tuesda > 123,123 W 16, Wednes > 123,171 T 17, Thursd > 123,219 F 18, Friday > 123,267 S 19, Saturd > 123,315 S 20, Sunday > 203,31 10:00Double > 249,31 10:00Double > 297,31 41 more
+PASS no JS errors (dev controls)
+PASS A6 reduced motion: no transitions or animations over 50 ms
+1 FAIL
+
+

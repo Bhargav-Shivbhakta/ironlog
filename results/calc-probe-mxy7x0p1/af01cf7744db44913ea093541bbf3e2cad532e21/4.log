@@ -1,0 +1,22 @@
+$ node tools/test/tmp-calc-offline.js
+PASS A11 service worker controls the page 390
+PASS A11 offline: Calendar page draws after reload 390 | widgets 1
+PASS A11 offline: Add sheet opens 390
+PASS A11 offline: event added 390 | Added Offline lunch · Tue 22 Dec, 09:00 Undo
+PASS A11 back online (dev store: memory only, sync not provable here)
+PASS A11 no JS errors 390
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.widget[data-type="calendar"] [data-act="cal.add"]').first()
+
+    at /home/runner/work/ironlog/ironlog/tools/test/tmp-calc-offline.js:18:57 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
+
+

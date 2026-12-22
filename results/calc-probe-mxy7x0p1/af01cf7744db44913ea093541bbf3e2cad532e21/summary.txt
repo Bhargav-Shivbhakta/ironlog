@@ -1,0 +1,11 @@
+request: calc-probe-mxy7x0p1 by builder
+PASS 79s #1 node tools/test/tmp-calc-confirm.js dev
+    FAIL A8 a double tap on Add saves one event | count 2
+PASS 24s #2 node tools/test/tmp-calc-confirm.js wide
+PASS 1200s #3 node tools/test/tmp-calc-confirm.js hub
+    FAIL crashed | locator.click: Timeout 30000ms exceeded. Call log:   - waiting for locator('.widget[data-type="calendar"] .widget-head, [data-act="open|calendar"]').first()
+    FAIL A10 no task over 50 ms on taps and scroll at 4x CPU hub 1440 | long tasks [[16405,393],[17305,377],[19302,226]]
+    FAIL A10 tap feedback <= 100 ms at 4x CPU hub 1440 | worst event 424 [["pointerout",424],["pointerleave",424],["pointerleave",424],["pointerover",424],["pointerenter",424],["pointerenter",424],["pointerenter",424],["pointerenter",424]]
+FAIL 52s #4 node tools/test/tmp-calc-offline.js
+PASS 58s #5 node features/calendar/check/clicks.js
+PASS 3s #6 node --test engines/calendar/test/*.test.js features/calendar/peek.test.js features/view-only.test.js && node engines/calendar/test/perf.js
