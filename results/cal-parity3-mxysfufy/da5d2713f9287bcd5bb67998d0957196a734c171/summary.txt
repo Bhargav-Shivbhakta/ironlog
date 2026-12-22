@@ -1,0 +1,8 @@
+request: cal-parity3-mxysfufy by builder
+FAIL 66s #1 node features/calendar/check/parity.js > /tmp/o.txt 2>&1; s=$?; grep -E '^FAIL' /tmp/o.txt | cut -c1-400; grep -cE '^PASS' /tmp/o.txt | sed 's/^/FAIL passes: /'; exit $s
+    FAIL Birthday banner -> birthdays and yearly days in the List sheet and on their days | {"inSheet":true,"onDay":false}
+    FAIL Delete -> Delete in the item sheet, with Undo (Wide) | "locator.waitFor: Timeout 8000ms exceeded."
+    FAIL passes: 34
+PASS 155s #2 node tools/test/view-only.js lap > /tmp/o2.txt 2>&1; s=$?; grep -E '^FAIL' /tmp/o2.txt | cut -c1-300; grep -cE '^PASS' /tmp/o2.txt | sed 's/^/FAIL count-of-PASS: /'; exit $s
+    FAIL count-of-PASS: 116
+PASS 35s #3 node tools/test/view-only.js calendar

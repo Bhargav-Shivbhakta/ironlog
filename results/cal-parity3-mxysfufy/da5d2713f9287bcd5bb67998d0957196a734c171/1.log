@@ -1,0 +1,6 @@
+$ node features/calendar/check/parity.js > /tmp/o.txt 2>&1; s=$?; grep -E '^FAIL' /tmp/o.txt | cut -c1-400; grep -cE '^PASS' /tmp/o.txt | sed 's/^/FAIL passes: /'; exit $s
+FAIL Birthday banner -> birthdays and yearly days in the List sheet and on their days | {"inSheet":true,"onDay":false}
+FAIL Delete -> Delete in the item sheet, with Undo (Wide) | "locator.waitFor: Timeout 8000ms exceeded."
+FAIL passes: 34
+
+
