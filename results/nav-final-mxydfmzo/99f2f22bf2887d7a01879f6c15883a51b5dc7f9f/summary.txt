@@ -1,0 +1,49 @@
+request: nav-final-mxydfmzo by builder
+FAIL 333s #1 node tools/test/today-looks.js
+    FAIL 390 settings glass: contrast (23 texts) 3.93:1 13px "Profile"
+    FAIL 390 household: a full one offers no Invite and says so
+    FAIL 390 household: locator.click: Timeout 8000ms exceeded.
+    FAIL 1440 household: a full one offers no Invite and says so
+    FAIL 1440 household: locator.click: Timeout 8000ms exceeded.
+PASS 128s #2 node tools/test/nav-check.js
+FAIL 29s #3 node tools/test/ui-check.js app/index.html --widths 390,1440 --larger --no-toast
+    FAIL targets: 32x32 Collapse sidebar
+    FAIL targets: 236x32 Today [nav|today]
+    FAIL targets: 236x32 Search [hn.spot]
+    FAIL targets: 236x30 Plan [hn.fold|Plan]
+    FAIL targets: 236x32 To-Do [open|todo]
+    FAIL targets: 236x32 Schedule [open|schedule]
+    FAIL targets: 236x32 Calendar [open|calendar]
+    FAIL targets: 236x32 Clock [open|clock]
+    FAIL targets: 236x32 Notes [open|notes]
+    FAIL targets: 236x30 Health [hn.fold|Health]
+    FAIL targets: 32x32 Collapse sidebar
+    FAIL targets: 236x32 Today [nav|today]
+    FAIL targets: 236x32 Search [hn.spot]
+    FAIL targets: 236x30 Plan [hn.fold|Plan]
+    FAIL targets: 236x32 To-Do [open|todo]
+    FAIL targets: 236x32 Schedule [open|schedule]
+    FAIL targets: 236x32 Calendar [open|calendar]
+    FAIL targets: 236x32 Clock [open|clock]
+    FAIL targets: 236x32 Notes [open|notes]
+    FAIL targets: 236x30 Health [hn.fold|Health]
+    FAIL targets: 32x32 Collapse sidebar
+    FAIL targets: 236x32 Today [nav|today]
+    FAIL targets: 236x32 Search [hn.spot]
+    FAIL targets: 236x30 Plan [hn.fold|Plan]
+    FAIL targets: 236x32 To-Do [open|todo]
+    FAIL targets: 236x32 Schedule [open|schedule]
+    FAIL targets: 236x32 Calendar [open|calendar]
+    FAIL targets: 236x32 Clock [open|clock]
+    FAIL targets: 236x32 Notes [open|notes]
+    FAIL targets: 236x30 Health [hn.fold|Health]
+    FAIL targets: 32x32 Collapse sidebar
+    FAIL targets: 236x32 Today [nav|today]
+    FAIL targets: 236x32 Search [hn.spot]
+    FAIL targets: 236x30 Plan [hn.fold|Plan]
+    FAIL targets: 236x32 To-Do [open|todo]
+    FAIL targets: 236x32 Schedule [open|schedule]
+    FAIL targets: 236x32 Calendar [open|calendar]
+    FAIL targets: 236x32 Clock [open|clock]
+    FAIL targets: 236x32 Notes [open|notes]
+    FAIL targets: 236x30 Health [hn.fold|Health]
