@@ -1,0 +1,5 @@
+request: cal-off15-mxypfwi4 by builder
+FAIL 190s #1 firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js > /tmp/e2e.log 2>&1; NO_CAL_PRECACHE=1 node features/calendar/check/offline.js > /tmp/off.txt 2>&1; s=\$?; grep -E '^(PASS|FAIL)' /tmp/off.txt | sed 's/^PASS/FAIL ok:/' | sed 's/\"widget\":\"[^\"]*\",//' | cut -c1-900; exit \$s"
+    FAIL ok: a reload keeps the person signed in
+    FAIL page.waitForSelector: Timeout 90000ms exceeded. | Call log: |   - waiting for locator('.sheet #f-quick') to be visible |  | passed so far: a reload keeps the person signed in | DIAG {"url":"#calendar","state":"ready","sheet":[],"sw":true,"errors":[],"console":["Failed to load resource: net::ERR_FAILED","Failed to load resource: net::ERR_FAILED","Failed to load resource: net::ERR_FAILED"],"failed":["/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-hub","/calendarSync","/calendarSync","/calendarSync","/calendarSync","/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-hub"]}
+    FAIL ok: no page errors
