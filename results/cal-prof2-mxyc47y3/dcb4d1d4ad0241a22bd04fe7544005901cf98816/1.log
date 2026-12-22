@@ -1,0 +1,54 @@
+$ node tools/test/tmp-cal-prof.js 1440
+{ widgets: 'calendar:W', nodes: 489, sheetsCss: 21 }
+long [ 74 ]
+trace ms EventDispatch:3 Paint:4 TimerFire:31 UpdateLayoutTree:5 Layout:11 FireAnimationFrame:63
+UpdateLayoutTree 5ms n=248 
+Layout 11ms n=407 
+LONG TASK 505ms: Receive mojo message:505
+LONG TASK 75ms: FireAnimationFrame:63
+--- self .widget[data-type="calendar"] [data-act="cal.wk|1"]
+554ms (program) :-1
+58ms ovr calendar/fit.js:2
+17ms closest :-1
+5ms refresh calendar/widget.js:50
+4ms  calendar/views.js:42
+2ms evaluate :227
+2ms addDays time/civil.js:19
+1ms querySelectorAll :-1
+1ms visible calendar/views.js:10
+1ms upd calendar/fit.js:35
+1ms cal.wk calendar/acts.js:24
+1ms requestAnimationFrame :-1
+1ms isPast calendar/views.js:17
+1ms  calendar/views.js:20
+1ms t calendar/strings.js:28
+1ms  calendar/fit.js:33
+1ms  features/shell.js:119
+1ms dayItems calendar/views.js:18
+long [ 77 ]
+trace ms TimerFire:32 FunctionCall:4 Paint:5 UpdateLayoutTree:5 Layout:10 FireAnimationFrame:66
+UpdateLayoutTree 5ms n=268 
+Layout 10ms n=439 
+LONG TASK 111ms: Receive mojo message:111
+LONG TASK 77ms: FireAnimationFrame:66
+--- self .widget[data-type="calendar"] [data-act="cal.wk|-1"]
+155ms (program) :-1
+65ms ovr calendar/fit.js:2
+15ms closest :-1
+4ms refresh calendar/widget.js:50
+3ms cloneNode :-1
+2ms  :-1
+2ms (garbage collector) :-1
+1ms setTimeout :-1
+1ms elementsFromPoint :-1
+1ms  features/shell.js:126
+1ms retarget :5910
+1ms orderDay calendar/sources.js:38
+1ms  calendar/widget.js:48
+1ms go calendar/widget.js:101
+1ms set kv/idb-kv.js:25
+1ms fromDays time/civil.js:17
+1ms heavyWeeks calendar/views.js:41
+1ms  calendar/views.js:42
+
+

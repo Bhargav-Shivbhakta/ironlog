@@ -1,0 +1,54 @@
+$ node tools/test/tmp-cal-prof.js 390
+{ widgets: 'calendar:L', nodes: 1175, sheetsCss: 29 }
+long []
+trace ms TimerFire:62 FunctionCall:6 EventDispatch:5 UpdateLayoutTree:10 Layout:16 PrePaint:2 MinorGC:3 V8.GC_SCAVENGER:3 V8.GC_SCAVENGER_SCAVENGE:3 V8.GC_MC_BACKGROUND_MARKING:15 MajorGC:16 V8.GC_MARK_COMPACTOR:16 V8.GC_MC_MARK:3 V8.GC_MC_CLEAR:3 V8.GC_MC_EVACUATE:5 V8.GC_MC_EVACUATE_UPDATE_POINTERS:3
+UpdateLayoutTree 7ms n=123 
+Layout 16ms n=212 
+LONG TASK 541ms: Receive mojo message:541
+--- self .widget[data-type="calendar"] [data-act="cal.view|L|day"]
+646ms (program) :-1
+29ms (garbage collector) :-1
+24ms restoreScroll calendar/grid.js:32
+6ms transaction :-1
+5ms clone store/memory-backend.js:16
+5ms boot grocery/family-plugin.js:120
+4ms installController grocery/controller.js:27
+4ms refresh calendar/widget.js:50
+3ms addDays time/civil.js:19
+3ms cloneNode :-1
+3ms m.load grocery/model.js:25
+2ms buildSmart grocery/smart.js:48
+2ms  grocery/widget.js:17
+2ms  :-1
+2ms build grocery/smart.js:81
+2ms closest :-1
+2ms strip grocery/tx.js:2
+2ms rec store/store.js:13
+long []
+trace ms EventDispatch:2 TimerFire:16 ParseHTML:3 UpdateLayoutTree:20 Layout:27 PrePaint:6 FireAnimationFrame:16
+UpdateLayoutTree 16ms n=974 
+Layout 27ms n=1599 
+UpdateLayoutTree 5ms n=30 
+LONG TASK 113ms: Receive mojo message:113
+LONG TASK 49ms: UpdateLayoutTree:16 Layout:27 PrePaint:6
+--- self .widget[data-type="calendar"] [data-act="cal.view|L|list"]
+182ms (program) :-1
+12ms ovr calendar/fit.js:2
+4ms refresh calendar/widget.js:50
+3ms addDays time/civil.js:19
+2ms closest :-1
+2ms zoneParts time/civil.js:59
+2ms querySelectorAll :-1
+1ms  calendar/fit.js:5
+1ms  :0
+1ms heavyWeeks calendar/views.js:41
+1ms thenAfter calendar/views.js:21
+1ms  calendar/fit.js:21
+1ms orderDay calendar/sources.js:38
+1ms  calendar/views.js:23
+1ms row calendar/views.js:15
+1ms elementFromPoint :-1
+1ms call calendar/widget.js:96
+1ms viewOf calendar/model.js:35
+
+
