@@ -1,0 +1,16 @@
+$ node tools/test/door-today.js /tmp/rel-after
+door 390
+  ok   every widget has its body within 15 s
+  ok   the task due today keeps its row in the widget (shown)
+  ok   no task is in both the morning pick and the To-Do widget of one screen
+  --   dedupe.js is bundled in this build: the rule check runs on the source tree only
+  ok   no JS errors
+door 1440
+  ok   every widget has its body within 15 s
+  ok   the task due today keeps its row in the widget (shown)
+  ok   no task is in both the morning pick and the To-Do widget of one screen
+  --   dedupe.js is bundled in this build: the rule check runs on the source tree only
+  ok   no JS errors
+all passed
+
+

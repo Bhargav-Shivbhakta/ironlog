@@ -1,0 +1,3 @@
+$ rm -rf /tmp/before && mkdir -p /tmp/before && tar --exclude=node_modules --exclude=.git -cf - . | tar -xf - -C /tmp/before && cp tools/perf/zz-before-today.js /tmp/before/features/today/today.js && cp tools/perf/zz-before-dedupe.js /tmp/before/features/today/dedupe.js
+
+

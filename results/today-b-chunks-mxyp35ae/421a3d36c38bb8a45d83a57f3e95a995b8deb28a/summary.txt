@@ -1,0 +1,9 @@
+request: today-b-chunks-mxyp35ae by builder
+PASS 0s #1 rm -rf /tmp/before && mkdir -p /tmp/before && tar --exclude=node_modules --exclude=.git -cf - . | tar -xf - -C /tmp/before && cp tools/perf/zz-before-today.js /tmp/before/features/today/today.js && cp tools/perf/zz-before-dedupe.js /tmp/before/features/today/dedupe.js
+PASS 12s #2 (cd /tmp/before && node tools/release/build.js --out /tmp/rel-before >/dev/null) && node tools/release/build.js --out /tmp/rel-after >/dev/null && echo built
+PASS 32s #3 node tools/perf/profile.js --root /tmp/rel-before --only today --runs 5
+PASS 32s #4 node tools/perf/profile.js --root /tmp/rel-after --only today --runs 5
+PASS 16s #5 node tools/perf/taps.js --root /tmp/rel-before
+PASS 16s #6 node tools/perf/taps.js --root /tmp/rel-after
+PASS 25s #7 node tools/test/door-today.js
+PASS 25s #8 node tools/test/door-today.js /tmp/rel-after

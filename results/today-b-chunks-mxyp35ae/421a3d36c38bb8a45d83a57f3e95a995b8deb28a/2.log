@@ -1,0 +1,12 @@
+$ (cd /tmp/before && node tools/release/build.js --out /tmp/rel-before >/dev/null) && node tools/release/build.js --out /tmp/rel-after >/dev/null && echo built
+built
+(node:3557) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/before/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/before/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3583) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
