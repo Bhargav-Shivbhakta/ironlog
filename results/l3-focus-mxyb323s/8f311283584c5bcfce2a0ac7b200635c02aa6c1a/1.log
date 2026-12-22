@@ -1,0 +1,23 @@
+$ for w in 390 1440; do node tools/test/l3/focusloss.js clock $w Timers Focus Stopwatch; node tools/test/l3/focusloss.js pledge $w "Remind me at 8 pm" "Why?" Pledges Recap Partner; node tools/test/l3/focusloss.js chores $w "Later: move Laundry" "Done: Laundry"; done
+"Timers" (Tab x4) Enter -> focus "(body)"; next Tab -> "World time"
+"Focus" (Tab x3) Enter -> focus "(body)"; next Tab -> "World time"
+"Stopwatch" (Tab x4) Enter -> focus "(body)"; next Tab -> "World time"
+"Remind me at 8 pm" (Tab x3) Enter -> focus "(body)"; next Tab -> "Pledge settings"
+"Why?" (Tab x5) Enter -> focus "(body)"; next Tab -> "Pledge settings"
+"Pledges" (Tab x7) Enter -> focus "(body)"; next Tab -> "Pledge settings"
+"Recap" (Tab x5) Enter -> focus "(body)"; next Tab -> "Pledge settings"
+"Partner" (Tab x11) Enter -> focus "(body)"; next Tab -> "Pledge settings"
+"Later: move Laundry" (Tab x13) Enter -> focus "Tomorrow Wed"; next Tab -> "In 3 days Fri"
+"Done: Laundry" (Tab x11) Enter -> focus "(body)"; next Tab -> "15 min"
+"Timers" (Tab x25) Enter -> focus "(body)"; next Tab -> "World time"
+"Focus" (Tab x3) Enter -> focus "(body)"; next Tab -> "World time"
+"Stopwatch" (Tab x4) Enter -> focus "(body)"; next Tab -> "World time"
+"Remind me at 8 pm" (Tab x28) Enter -> focus "(body)"; next Tab -> "Today"
+"Why?" (Tab x30) Enter -> focus "(body)"; next Tab -> "Today"
+"Pledges" (Tab x23) Enter -> focus "(body)"; next Tab -> "Home Hub: collapse or expand the sidebar"
+"Recap" (Tab x23) Enter -> focus "(body)"; next Tab -> "Home Hub: collapse or expand the sidebar"
+"Partner" (Tab x24) Enter -> focus "(body)"; next Tab -> "Home Hub: collapse or expand the sidebar"
+"Later: move Laundry" (Tab x44) Enter -> focus "Tomorrow Wed"; next Tab -> "In 3 days Fri"
+"Done: Laundry" (Tab x42) Enter -> focus "Undo Laundry"; next Tab -> "Laundry. Open chore"
+
+
