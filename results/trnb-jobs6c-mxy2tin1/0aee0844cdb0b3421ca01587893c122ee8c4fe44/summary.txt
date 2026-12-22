@@ -1,0 +1,6 @@
+request: trnb-jobs6c-mxy2tin1 by builder
+PASS 275s #1 node tools/test/ui-check.js 'app/index.html?widgets=training:M' --widths 390,1440 --jobs tools/test/jobs/training-m.json --max 40
+PASS 160s #2 node tools/test/ui-check.js 'app/index.html?widgets=training:S' --widths 390,1440 --jobs tools/test/jobs/training-s.json --max 40
+FAIL 87s #3 node tools/test/ui-check.js 'app/index.html?widgets=training:T' --widths 1440 --jobs tools/test/jobs/training-tall.json --max 40
+    FAIL jobs: T Tall: jump to an exercise in the list: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+PASS 83s #4 node tools/test/ui-check.js 'app/index.html?widgets=training:W' --widths 1440 --jobs tools/test/jobs/training-wide.json --max 40

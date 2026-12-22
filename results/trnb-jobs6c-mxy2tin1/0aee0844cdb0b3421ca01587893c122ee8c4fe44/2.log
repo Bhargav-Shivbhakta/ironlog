@@ -1,0 +1,19 @@
+$ node tools/test/ui-check.js 'app/index.html?widgets=training:S' --widths 390,1440 --jobs tools/test/jobs/training-s.json --max 40
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(32) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 2 jobs
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(85) toast:n/a jobs:PASS(2) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 2 jobs
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 2 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:n/a jobs:PASS(2) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 2 jobs
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:n/a jobs:PASS(2) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 2 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(76) toast:n/a jobs:PASS(2) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 2 jobs
+RESULT: PASS (3 warnings)
+
+
