@@ -1,0 +1,26 @@
+$ LOOK=precision node tools/test/buttons.js app/index.html
+buttons.js: 323 control-state measurements (274 labels, 178 icons) over app/index.html · looks precision · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 37
+behind an open sheet (measured in the rest scene instead): 14
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/index.html 390 precision light  rest 0s 0
+app/index.html 390 precision light  quick 13s 50
+app/index.html 390 precision light  banner 7s 50
+app/index.html 390 precision light  edit 7s 50
+app/index.html 390 precision light  wset 7s 50
+app/index.html 390 precision light  gallery 7s 50
+app/index.html 390 precision light  gallery2 7s 50
+app/index.html 390 precision light  paywall 5s 50
+app/index.html 1440 precision light  rest 7s 58
+app/index.html 1440 precision light  quick 28s 333
+app/index.html 1440 precision light  banner 7s 333
+app/index.html 1440 precision light  edit 7s 333
+app/index.html 1440 precision light  wset 7s 333
+app/index.html 1440 precision light  gallery 7s 333
+app/index.html 1440 precision light  gallery2 7s 333
+app/index.html 1440 precision light  paywall 7s 333
+
+
