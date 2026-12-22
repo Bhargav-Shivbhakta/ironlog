@@ -1,0 +1,18 @@
+$ THEME=light LOOK=precision WIDTHS=1440 node tools/test/buttons.js app/clock/index.html
+buttons.js: 85 control-state measurements (77 labels, 65 icons) over app/clock/index.html · looks precision · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 7
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/clock/index.html 1440 precision light  rest 0s 0
+app/clock/index.html 1440 precision light  quick 13s 85
+app/clock/index.html 1440 precision light  banner 7s 85
+app/clock/index.html 1440 precision light  edit 7s 85
+app/clock/index.html 1440 precision light  wset 7s 85
+app/clock/index.html 1440 precision light  gallery 7s 85
+app/clock/index.html 1440 precision light  gallery2 7s 85
+app/clock/index.html 1440 precision light  paywall 7s 85
+
+
