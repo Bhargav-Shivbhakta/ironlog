@@ -1,0 +1,12 @@
+request: dc-tests-mxy3rr8h by builder
+FAIL 90s #1 all node tests
+    not ok 1532 - the hub’s Training takes the start weight from the person’s programme, then their own weigh-ins, never a constant
+    error: '380 380'
+    not ok 1709 - the old plan becomes cycles; the old fields are left as they were
+    error: "Cannot find module '/home/runner/work/ironlog/ironlog/engines/grocery/cycles.js' imported from /home/runner/work/ironlog/ironlog/src/migration/convert-grocery.js"
+    not ok 1710 - every week of two years gets the same lines from the cycles as from the old plan
+    error: "Cannot find module '/home/runner/work/ironlog/ironlog/engines/grocery/cycles.js' imported from /home/runner/work/ironlog/ironlog/src/migration/convert-grocery.js"
+    not ok 1711 - the one-time import writes the cycles beside the old setting
+    error: |-
+PASS 2s #2 functions tests
+PASS 71s #3 firestore + storage rules (emulator)
