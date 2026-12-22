@@ -1,0 +1,4 @@
+request: cal-l3-mxyghl1y by builder
+FAIL 66s #1 node tools/test/training-taps.js tools/test/tmp-cal-l3.json --page 'features/calendar/dev.html?widgets=calendar:L' --widths 390,1440
+    FAIL precision 390 | weekly 3 taps | L: turn alerts on (More, Settings, switch) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 3 taps | L: turn alerts on (More, Settings, switch) | locator.waitFor: Timeout 2500ms exceeded.
