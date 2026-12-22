@@ -1,0 +1,21 @@
+$ for s in l:L m:M s:S wide:W tall:T; do node tools/test/training-taps.js tools/test/jobs/water-${s%:*}.json --page "app/index.html?widgets=water:${s#*:}" --widths 390,1440 | tail -4; done
+FAIL precision 1440 | weekly 0 taps | L: see when you drink (30 days, When you drink) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: open Water settings (30 days, settings) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: type a goal (30 days, settings, type) | locator.click: Timeout 3000ms exceeded.
+water-l.json: 44 job runs, 0 passed, 44 failed; 22 jobs (10 daily, max 2 taps; 12 weekly, max 3 taps)
+FAIL precision 1440 | daily  0 taps | M: log a drink with a named button | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | M: log a custom amount (+, then Log) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | M: mark the planned drink drunk (Drank it) | locator.click: Timeout 3000ms exceeded.
+water-m.json: 6 job runs, 3 passed, 3 failed; 3 jobs (3 daily, max 2 taps; 0 weekly, max 0 taps)
+FAIL precision 1440 | daily  0 taps | S: log a drink with a named button | locator.click: Timeout 3000ms exceeded.
+water-s.json: 2 job runs, 1 passed, 1 failed; 1 jobs (1 daily, max 1 taps; 0 weekly, max 0 taps)
+FAIL precision 1440 | weekly 0 taps | Wide: step to the earlier 30 days (chart Back) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | Wide: plan a drink | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | Wide: auto-plan | locator.click: Timeout 3000ms exceeded.
+water-wide.json: 14 job runs, 0 passed, 14 failed; 7 jobs (4 daily, max 2 taps; 3 weekly, max 2 taps)
+FAIL precision 1440 | daily  0 taps | Tall: move the next drink later | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | Tall: auto-plan | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | Tall: reminders (bell) | locator.click: Timeout 3000ms exceeded.
+water-tall.json: 20 job runs, 1 passed, 19 failed; 10 jobs (7 daily, max 2 taps; 3 weekly, max 2 taps)
+
+

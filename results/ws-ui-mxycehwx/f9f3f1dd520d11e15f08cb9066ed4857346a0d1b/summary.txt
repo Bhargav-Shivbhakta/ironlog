@@ -1,0 +1,30 @@
+request: ws-ui-mxycehwx by builder
+FAIL 5s #1 release build + budget
+    FAIL water: 9.9 KB (heaviest modules: features/water/views-core.js (5.6 KB min); engines/water/drinks.js (2.1 KB min); features/water/peek.js (1.7 KB min); engines/water/read.js (1.6 KB min); engines/water/totals.js (1.0 KB min); engines/water/config.js (0.9 KB min))
+FAIL 100s #2 firestore + storage rules (emulator)
+    not ok 75 - grocery (household): view = the one who joined reads and cannot add, tick or delete; edit = can; the starter always can
+    error: |-
+    not ok 77 - chores (household): view = the one who joined reads and cannot add, tick or delete; edit = can; the starter always can
+    error: |-
+PASS 64s #3 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:L' --looks precision,almanac,daylight --widths 390,820,1440 --larger
+PASS 64s #4 node tools/test/ui-check.js 'features/water/dev.html?widgets=water:W&theme=dark' --looks precision,almanac,daylight --widths 390,820,1440 --larger
+PASS 41s #5 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:L' --looks precision,almanac,daylight --widths 390,820,1440 --larger
+PASS 42s #6 node tools/test/ui-check.js 'features/skin/dev.html?app=shelf&services=1' --looks precision,almanac,daylight --widths 390,820,1440 --larger
+PASS 43s #7 node tools/test/ui-check.js 'features/skin/dev.html?app=today&long=1&theme=dark' --looks precision,almanac,daylight --widths 390,820,1440 --larger
+PASS 51s #8 node tools/test/buttons.js 'features/water/dev.html?widgets=water:L' 'features/water/dev.html?widgets=water:W'
+PASS 90s #9 node tools/test/buttons.js 'features/skin/dev.html?widgets=skin:L' 'features/skin/dev.html?app=shelf&services=1' 'features/skin/dev.html?app=today'
+PASS 671s #10 for s in l:L m:M s:S wide:W tall:T; do node tools/test/training-taps.js tools/test/jobs/water-${s%:*}.json --page "app/index.html?widgets=water:${s#*:}" --widths 390,1440 | tail -4; done
+    FAIL precision 1440 | weekly 0 taps | L: see when you drink (30 days, When you drink) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | L: open Water settings (30 days, settings) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | L: type a goal (30 days, settings, type) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | M: log a drink with a named button | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | M: log a custom amount (+, then Log) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | M: mark the planned drink drunk (Drank it) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | S: log a drink with a named button | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Wide: step to the earlier 30 days (chart Back) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Wide: plan a drink | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Wide: auto-plan | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Tall: move the next drink later | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Tall: auto-plan | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Tall: reminders (bell) | locator.click: Timeout 3000ms exceeded.
+PASS 387s #11 for s in l:L m:M s:S wide:W tall:T; do node tools/test/training-taps.js tools/test/jobs/skin-${s%:*}.json --page "features/skin/dev.html?widgets=skin:${s#*:}" --widths 390,1440 | tail -4; done; node tools/test/training-taps.js tools/test/jobs/skin-app.json --page 'features/skin/dev.html?app=today' --widths 390,1440 | tail -6
