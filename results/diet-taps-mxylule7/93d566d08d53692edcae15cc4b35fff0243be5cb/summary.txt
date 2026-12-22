@@ -1,0 +1,5 @@
+request: diet-taps-mxylule7 by builder
+PASS 168s #1 V=1 node tools/test/training-taps.js tools/test/jobs/diet-core.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+PASS 107s #2 V=1 node tools/test/training-taps.js tools/test/jobs/diet-keys.json --page 'features/diet/dev.html?widgets=diet:L&keys=1' --widths 390,1440; V=1 node tools/test/training-taps.js tools/test/jobs/diet-pages.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+PASS 88s #3 V=1 node tools/test/training-taps.js tools/test/jobs/diet-cook.json --page 'features/diet/dev.html?widgets=diet:L&partner=1&hour=12' --widths 390,1440
+PASS 98s #4 V=1 node tools/test/training-taps.js tools/test/jobs/diet-history.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440; V=1 node tools/test/training-taps.js tools/test/jobs/diet-train.json --page 'features/diet/dev.html?widgets=diet:L&train=1' --widths 390,1440
