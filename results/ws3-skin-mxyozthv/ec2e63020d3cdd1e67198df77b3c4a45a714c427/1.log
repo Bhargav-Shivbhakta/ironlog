@@ -1,0 +1,3 @@
+$ f=0; for u in 'app=today&services=1' app=shelf app=routine app=insights app=photos; do for t in light dark; do node tools/test/ui-check.js "features/skin/dev.html?$u&theme=$t" --looks precision,almanac,daylight --widths 390,820,1440 --larger > /tmp/o 2>&1 || { f=1; echo "FAIL page $u $t"; grep FAIL /tmp/o | sort | uniq -c | head -8; }; done; done; exit $f
+
+

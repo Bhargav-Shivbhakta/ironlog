@@ -1,0 +1,6 @@
+request: ws3-skin-mxyozthv by builder
+PASS 398s #1 f=0; for u in 'app=today&services=1' app=shelf app=routine app=insights app=photos; do for t in light dark; do node tools/test/ui-check.js "features/skin/dev.html?$u&theme=$t" --looks precision,almanac,daylight --widths 390,820,1440 --larger > /tmp/o 2>&1 || { f=1; echo "FAIL page $u $t"; grep FAIL /tmp/o | sort | uniq -c | head -8; }; done; done; exit $f
+FAIL 46s #2 node features/skin/test/parity.js
+    FAIL #12 tick a step | locator.click: Timeout 6000ms exceeded.
+    FAIL #19 Better / Same / Worse saves
+    FAIL #21 tonight is saved on each tap (Done closes)
