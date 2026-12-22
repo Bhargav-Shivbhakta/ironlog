@@ -1,0 +1,27 @@
+$ f=0; for t in light dark; do node tools/test/ui-check.js "features/water/dev.html?app=plan&theme=$t" --looks precision,almanac,daylight --widths 390,820,1440 --larger > /tmp/o 2>&1 || f=1; grep FAIL /tmp/o | sort | uniq -c | head -12 | sed 's/^ */FAIL /'; done; exit $f
+FAIL 3   FAIL overlap: "Remove" over "Plan a drink"
+FAIL 6   FAIL overlap: "Remove" over "Remove"
+FAIL 6   FAIL overlap: "Skip" over "Skip"
+FAIL 1 RESULT: FAIL (9 failing checks, 0 warnings)
+FAIL 1 almanac 1440 +Larger | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 1 almanac 1440 | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 1 almanac 390 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 1 daylight 1440 +Larger | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 1 daylight 1440 | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 1 daylight 390 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 1 precision 1440 +Larger | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 1 precision 1440 | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 3   FAIL overlap: "Remove" over "Plan a drink"
+FAIL 6   FAIL overlap: "Remove" over "Remove"
+FAIL 6   FAIL overlap: "Skip" over "Skip"
+FAIL 1 RESULT: FAIL (9 failing checks, 0 warnings)
+FAIL 1 almanac 1440 +Larger | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 1 almanac 1440 | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 1 almanac 390 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 1 daylight 1440 +Larger | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 1 daylight 1440 | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 1 daylight 390 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 1 precision 1440 +Larger | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL 1 precision 1440 | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+
+
