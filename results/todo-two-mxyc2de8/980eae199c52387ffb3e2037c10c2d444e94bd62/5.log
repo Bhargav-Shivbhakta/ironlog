@@ -1,0 +1,6 @@
+$ for f in s:S m:M l:L; do node tools/test/training-taps.js tools/test/jobs/todo-${f%:*}.json --page 'features/todo/dev.html?widgets=todo:'${f#*:} --widths 390,1440; done
+todo-s.json: 4 job runs, 4 passed, 0 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+todo-m.json: 6 job runs, 6 passed, 0 failed; 3 jobs (3 daily, max 2 taps; 0 weekly, max 0 taps)
+todo-l.json: 58 job runs, 58 passed, 0 failed; 29 jobs (12 daily, max 2 taps; 17 weekly, max 3 taps)
+
+

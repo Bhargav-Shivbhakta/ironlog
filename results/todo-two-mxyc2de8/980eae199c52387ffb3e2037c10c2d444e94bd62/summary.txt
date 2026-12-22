@@ -1,0 +1,20 @@
+request: todo-two-mxyc2de8 by builder
+FAIL 77s #1 firestore + storage rules (emulator)
+    not ok 75 - grocery (household): view = the one who joined reads and cannot add, tick or delete; edit = can; the starter always can
+    error: |-
+    not ok 77 - chores (household): view = the one who joined reads and cannot add, tick or delete; edit = can; the starter always can
+    error: |-
+FAIL 103s #2 node features/todo/door-check.js
+    FAIL app/todo/index.html 390: locator.click: Timeout 4000ms exceeded.
+    FAIL app/todo/index.html 1440: locator.click: Timeout 4000ms exceeded.
+    FAIL app/index.html?widgets=todo:L 390: page.waitForSelector: Timeout 20000ms exceeded.
+    FAIL app/index.html?widgets=todo:L 1440: page.waitForSelector: Timeout 20000ms exceeded.
+FAIL 25s #3 node features/todo/new-check.js
+    FAIL 390: a place is saved and chosen
+    FAIL 390: arriving rings the reminder
+    FAIL 1440: a place is saved and chosen
+    FAIL 1440: arriving rings the reminder
+PASS 13s #4 node tools/test/view-only.js todo
+PASS 196s #5 for f in s:S m:M l:L; do node tools/test/training-taps.js tools/test/jobs/todo-${f%:*}.json --page 'features/todo/dev.html?widgets=todo:'${f#*:} --widths 390,1440; done
+PASS 117s #6 node tools/test/training-taps.js tools/test/jobs/todo-wide.json --page 'features/todo/dev.html?widgets=todo:W' --widths 1440; node tools/test/training-taps.js tools/test/jobs/todo-tall.json --page 'features/todo/dev.html?widgets=todo:T' --widths 1440; for f in s:S m:M l:L; do node tools/test/training-taps.js tools/test/jobs/todo-upnext-${f%:*}.json --page 'features/todo/dev.html?widgets=upnext:'${f#*:} --widths 390,1440; done
+PASS 43s #7 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:L' --widths 390,820,1440 --larger
