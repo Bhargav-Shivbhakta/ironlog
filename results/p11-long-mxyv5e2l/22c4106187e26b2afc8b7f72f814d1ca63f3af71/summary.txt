@@ -1,0 +1,2 @@
+request: p11-long-mxyv5e2l by builder
+PASS 86s #1 node tools/release/build.js --no-budget >/dev/null; node tools/perf/longtasks.js --root dist --doors training,calendar,today --vp phone,laptop --runs 5 --min 50
