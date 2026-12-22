@@ -1,0 +1,6 @@
+$ node tools/test/journeys.js | tail -3
+PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+PASS  J10  apps closed: rules run with the Today page only; master off stops them; one Undo per chain
+all journeys passed
+
+
