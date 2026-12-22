@@ -1,0 +1,9 @@
+request: tapcount-choresp0-mxylozaa by builder
+PASS 76s #1 V=1 node tools/test/training-taps.js tools/test/jobs/chores-app.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1" --widths 390; true
+PASS 25s #2 V=1 node tools/test/training-taps.js tools/test/jobs/chores-appon.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1" --widths 390; true
+    FAIL precision 390 | weekly 3 taps | Points: add a reward | locator.fill: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 3 taps | Weather: set the place, see what to move | locator.fill: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 3 taps | Helper links: the list (More, tools, Helper links) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 3 taps | Helper links: make a link | locator.fill: Timeout 3000ms exceeded.
+PASS 50s #3 V=1 node tools/test/training-taps.js tools/test/jobs/chores-extra.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1" --widths 390; true
+PASS 58s #4 V=1 node tools/test/training-taps.js tools/test/jobs/chores-l.json --page "features/chores/dev.html?widgets=chores:L" --widths 390; true
