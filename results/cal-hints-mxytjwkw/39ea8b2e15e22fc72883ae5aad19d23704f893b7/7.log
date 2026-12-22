@@ -1,0 +1,40 @@
+$ node features/calendar/check/parity.js
+PASS All apps (back link) -> More, Open Calendar
+PASS Switch profile -> Both / Me / partner
+PASS Month / Week / Day / Agenda -> List / Day / Week / Month tabs
+PASS Previous / next -> week arrows and month arrows
+PASS Today -> Today button brings the day back
+PASS Mini-month and month cell -> tap a day in Month, that day opens
+PASS Grid / Classic and Grid Week / Day -> Day is an hour grid
+PASS Schedule a meeting -> Add opens the event form
+PASS Meeting title, date, start -> Title, day strip, Starts
+PASS End time -> How long
+PASS Location, link -> one "Place or link"
+PASS Notes -> Notes and a private note
+PASS Colour swatches -> Colour chips
+PASS Repeat once/daily/weekly/monthly/yearly -> Repeat chips
+PASS Repeat until -> "Ends" under Repeat
+PASS Alert none/0/5/10/15/30/60/1440 -> all eight alert chips
+PASS Owner toggle -> "Whose calendar" chips
+PASS Share with partner -> Share switch
+PASS Save, Cancel -> Add and Cancel in the form; Save adds it
+PASS Conflict warning -> clash notice with a free time
+PASS Open link -> Join / the place in the item sheet
+PASS To-Do link on a task -> Open in To-Do
+PASS Chore pills -> Open in Chores
+PASS Filter switches -> Show sheet
+PASS Clear all / Show all -> one button in Show
+PASS Manage reminders -> More, Birthdays and yearly days
+PASS Reminder panel: list by month, edit, delete
+PASS Reminder categories: add, delete -> Kinds
+PASS Reminder form: name, month, day, category, circle -> "Birthday or yearly day"
+PASS Birthday banner -> birthdays and yearly days on their days and in the List sheet
+PASS no JS errors (L)
+PASS Drag to move -> Wide: events can be dragged to another day
+PASS Delete -> Delete in the item sheet, with Undo (Wide)
+PASS Grid / Classic -> More, "Week as an hour grid" (Wide)
+PASS Add on Wide (approved mockup)
+PASS no JS errors (Wide)
+ALL PASS
+
+

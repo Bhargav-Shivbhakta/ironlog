@@ -1,0 +1,12 @@
+request: cal-hints-mxytjwkw by builder
+PASS 68s #1 node features/calendar/check/words.js
+PASS 40s #2 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L' --widths 390,820,1440 --larger
+PASS 27s #3 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W' --widths 820,1440 --larger
+PASS 30s #4 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:T' --widths 820,1440 --larger
+PASS 27s #5 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L&long=1' --widths 390,1440 --larger
+PASS 58s #6 node features/calendar/check/clicks.js
+PASS 61s #7 node features/calendar/check/parity.js
+PASS 33s #8 node features/calendar/check/a11y.js
+PASS 170s #9 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-l.json --page "features/calendar/dev.html?widgets=calendar:L" --widths 390
+PASS 10s #10 node --test engines/calendar/test/*.test.js features/calendar/peek.test.js
+PASS 7s #11 node tools/release/build.js
