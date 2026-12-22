@@ -1,0 +1,6 @@
+$ node tools/test/view-only.js lap:todo,notes,diet,grocery,pledge,calendar > /tmp/o.txt 2>&1; s=$?; grep -E '^FAIL' /tmp/o.txt | cut -c1-300; grep -cE '^PASS' /tmp/o.txt | sed 's/^/FAIL count-of-PASS: /'; exit $s
+FAIL the page is drawn (todo laptop page, view)
+FAIL with edit the controls stay (pledge laptop page, edit)
+FAIL count-of-PASS: 47
+
+
