@@ -1,0 +1,45 @@
+$ bash tools/perf/_before/emu.sh
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub-e2e", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode ../../tools/release/reload-probe.js[22m
+today: signed in, ready 777 ms after Enter
+PASS today: reload 1 stays signed in (ready 273 ms)
+PASS today: reload 2 stays signed in (ready 269 ms)
+PASS today: reload 3 stays signed in (ready 259 ms)
+PASS today: reload 4 stays signed in (ready 244 ms)
+PASS today: reload 5 stays signed in (ready 610 ms)
+today: reload ready median 269 ms (no network delay, CPU 4x)
+PASS today: offline reload stays signed in (ready 286 ms)
+PASS today: no page errors 
+notes: signed in, ready 458 ms after Enter
+PASS notes: reload 1 stays signed in (ready 323 ms)
+PASS notes: reload 2 stays signed in (ready 289 ms)
+PASS notes: reload 3 stays signed in (ready 329 ms)
+PASS notes: reload 4 stays signed in (ready 343 ms)
+PASS notes: reload 5 stays signed in (ready 315 ms)
+notes: reload ready median 323 ms (no network delay, CPU 4x)
+PASS notes: offline reload stays signed in (ready 390 ms)
+PASS notes: no page errors 
+training: signed in, ready 498 ms after Enter
+PASS training: reload 1 stays signed in (ready 273 ms)
+PASS training: reload 2 stays signed in (ready 244 ms)
+PASS training: reload 3 stays signed in (ready 285 ms)
+PASS training: reload 4 stays signed in (ready 241 ms)
+PASS training: reload 5 stays signed in (ready 242 ms)
+training: reload ready median 244 ms (no network delay, CPU 4x)
+PASS training: offline reload stays signed in (ready 308 ms)
+PASS training: no page errors 
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+
+
