@@ -6,6 +6,7 @@
 name: Rules check
 on:
   push:
+    branches: [main]          # not the ci/** snapshot branches (they run App checks; a red run per snapshot only flooded notifications)
   pull_request:
 permissions:
   contents: read
