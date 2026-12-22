@@ -40,7 +40,7 @@ const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { rec
   for (const ep of ['features/app.js', 'features/integration/lazy.js']) for (const f of part(ep)) eager.add(f);
 // Today's banner numbers and Add sheet are loaded by the shell but are Today's: preloaded on that door. Settings is kept for offline use.
 for (const ep of ['features/today/day-feed.js', 'features/app-sheets.js', 'features/today/quick-add.js', 'features/shell.js', 'features/search-view.js']) for (const f of part(ep)) todaySet.add(f);
-const laterSet = new Set(['features/today/settings.js', 'features/today/settings-prefs.js', 'features/today/settings-colours.js', 'features/today/banner-art.js', 'doors/dev-backends.js', 'doors/session.js', 'features/today/banner-pick.js'].flatMap((ep) => [...part(ep)]));
+const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'features/today/settings-prefs.js', 'features/today/settings-colours.js', 'features/today/banner-art.js', 'doors/dev-backends.js', 'doors/session.js', 'features/today/banner-pick.js'].flatMap((ep) => [...part(ep)]));
   const eagerAll = () => [...eager, ...hubSet, ...todaySet];          // another door's page does not preload Today's code (loaded when needed)
   // 2. CSS: the kit, Today's and every feature's (each its own file, minified, hashed)
   const cssIn = ['design/kit/index.css', 'features/today/today.css', ...walk(path.join(ROOT, 'features')).filter((f) => f.endsWith('.css')).map(rel).filter((f) => f !== 'features/today/today.css')];
@@ -69,7 +69,7 @@ const laterSet = new Set(['features/today/settings.js', 'features/today/settings
   // self-hosted fonts (design/kit/fonts.css, review M7) sit beside the built kit CSS; the pinned barcode reader (features/grocery/camera.js ZXING) keeps its path
   for (const f of fs.readdirSync(path.join(ROOT, 'design/kit/fonts')).filter((x) => x.endsWith('.woff2'))) put('design/kit/fonts/' + f, fs.readFileSync(path.join(ROOT, 'design/kit/fonts', f)));
   for (const f of ['vendor/zxing/zxing-library-0.21.3.min.js']) { put(f, fs.readFileSync(path.join(ROOT, f))); assets[f] = f; }
-  { const ver = /export const SDK_VERSION = '([\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'doors/backends.js'), 'utf8'))[1];       // the pinned Firebase SDK (doors/backends.js loadSdk), same path in dist
+  { const ver = /export const SDK_VERSION = '([\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'doors/sdk-pins.js'), 'utf8'))[1];       // the pinned Firebase SDK (doors/backends.js loadSdk), same path in dist
     const d = 'vendor/firebase/' + ver; for (const f of fs.readdirSync(path.join(ROOT, d))) put(d + '/' + f, fs.readFileSync(path.join(ROOT, d, f))); }
   const ex = 'features/training/library/exercises.json'; if (fs.existsSync(path.join(ROOT, ex))) put('assets/library/exercises.json', fs.readFileSync(path.join(ROOT, ex)));
   // 3b. the release switch (app/config.js) and the public Firebase web settings it reads, same paths as the source tree (docs/RELEASE.md)
@@ -77,7 +77,7 @@ const laterSet = new Set(['features/today/settings.js', 'features/today/settings
   // 4. door pages
   const pages = walk(path.join(ROOT, 'app')).filter((f) => f.endsWith('.html')), mapJson = JSON.stringify(assets);
   const shell = [...new Set([...pages.map((f) => rel(f)), 'app/config.js', 'assets/firebase-config.js', ...eager, ...hubSet, ...todaySet, ...rulesSet, ...laterSet, assets['design/kit/index.css'], assets['features/today/today.css'], ...(assets['look:precision'] ? [assets['look:precision']] : []), assets['design/kit/icons.svg'], iconMap.file])];
-  const version = 'r' + crypto.createHash('sha1').update(shell.join('|') + [...eager, ...Object.values(assets)].sort().join('|')).digest('hex').slice(0, 8);
+  const version = 'r' + crypto.createHash('sha1').update(shell.join('|') + ['features/grocery/family-helper.html', 'features/grocery/family-helper.js', 'features/grocery/family-share-sw.js'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('') + [...eager, ...Object.values(assets)].sort().join('|')).digest('hex').slice(0, 8);
   const snapJs = esbuild.transformSync(fs.readFileSync(path.join(ROOT, 'doors/snap.js'), 'utf8').replace(/'__SNAP_V__'/, JSON.stringify(version)), { minify: MIN }).code.trim();       // the snapshot reader, inlined in every page
   const lookTag = (up) => `<link rel="stylesheet" href="${up(assets['look:precision'])}">`;
   const bootJs = esbuild.transformSync(fs.readFileSync(path.join(ROOT, 'doors/look-boot.js'), 'utf8'), { minify: MIN }).code.trim();       // saved theme and look, before the first paint
@@ -95,6 +95,13 @@ const laterSet = new Set(['features/today/settings.js', 'features/today/settings
     h = h.replace(/(<meta http-equiv="Content-Security-Policy" content="[^"]*script-src 'self')/, (m) => m + (inl.length ? ' ' + inl.join(' ') : ''));
     put(rel(f), h);
   }
+  // 4b. the grocery helper page (a link opens it; no shell): its script as one file at the same path (it finds vendor/ and assets/ from there), its page
+  //     with the built kit CSS; and the share-target script app/sw.js imports
+  const helperDir = 'features/grocery/', helper = [helperDir + 'family-helper.html', helperDir + 'family-helper.js', helperDir + 'family-share-sw.js'];
+  await esbuild.build({ ...common, entryPoints: [helper[1]], format: 'esm', target: 'es2022', outfile: path.join(OUT, helper[1]) });
+  put(helper[0], fs.readFileSync(path.join(ROOT, helper[0]), 'utf8').replace('<link rel="stylesheet" href="../../design/kit/index.css">', `<link rel="stylesheet" href="../../${assets['design/kit/index.css']}">` + (assets['look:precision'] ? `<link rel="stylesheet" href="../../${assets['look:precision']}">` : '')));
+  put(helper[2], fs.readFileSync(path.join(ROOT, helper[2])));
+  shell.push(...helper);
   // 5. service worker: precache the shell (door pages, eager JS, kit + Today CSS, icons); everything else is cached when first used
   let sw = fs.readFileSync(path.join(ROOT, 'app/sw.js'), 'utf8');
   if (!/const PRECACHE = null;/.test(sw) || !/const VERSION = '[^']*';/.test(sw)) throw new Error('app/sw.js lacks the PRECACHE / VERSION lines the build replaces');

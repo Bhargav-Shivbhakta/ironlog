@@ -21,7 +21,8 @@ import { createMeals } from './meals.js';
 export function createDiet(deps) {
   const { store, bus, today, now = Date.now, rand = Math.random, inventory = null } = deps;
   const emit = (type, data) => bus && bus.emit(type, data);
-  const ctx = () => ({ today: today(), now, rand });
+  const issued = new Set();       // entry ids this engine has handed out, so two changes running at once in the same millisecond never share one (review diet-confirm)
+  const ctx = () => ({ today: today(), now, rand, issued });
   const base = () => ({ store, bus, today, now, kv: deps.kv || null, emit, appVersion: deps.appVersion, textVersion: deps.textVersion });
 
   // An older day being looked at (History, jump to a date): reads and changes then load the diary back to it, plus a week for the week strip and copy-previous-day.

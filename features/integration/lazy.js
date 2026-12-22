@@ -21,11 +21,12 @@ export const LOADERS = {
   async diet(h, registry, c) { const { registerDiet } = await import('../diet/register.js'); return registerDiet({ router: c.router, registry, bus: h.bus, today: h.today, kv: h.kv, engine: await h.engine('diet'), grocery: { read: h.shims.dietInventory().read, write: h.shims.dietInventory().write }, ports: h.shims.dietPorts(), transport: c.transport, look: c.look }); },
   async water(h, registry, c) { const { registerWater } = await import('../water/register.js'); return registerWater({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('water'), call: c.call, look: c.look, notify: h.notifier('water') }); },
   async grocery(h, registry, c) {
-    const [{ registerGrocery }, { createModel }, { createServices }, { createCook }, { createAutomations }] = await Promise.all([import('../grocery/register.js'), import('../grocery/model.js'), import('../../engines/grocery/services.js'), import('../../engines/grocery/cook-engine.js'), import('../../engines/grocery/automations.js')]);
+    const [{ registerGrocery }, { createModel }, { createServices }, { createCook }, { groceryBusy, wireGrocery }] = await Promise.all([import('../grocery/register.js'), import('../grocery/model.js'), import('../../engines/grocery/services.js'), import('../../engines/grocery/cook-engine.js'), import('./grocery-wire.js')]);
     const engine = await h.engine('grocery'), services = createServices({ call: c.call, fetchJson: async (u) => (await fetch(u)).json(), kv: h.kv, flags: {}, online: () => (typeof navigator === 'undefined' ? true : navigator.onLine) });
-    const automations = createAutomations({ grocery: engine, bus: h.bus, store: h.store, today: h.today }); await automations.load();     // no io: the shell's Automations engine runs the cross-app rules
+    const automations = { live: false, modes: () => ({}), locked: () => ({}), proposals: [], log: [], load: async () => ({}), setMode: async () => ({ error: 'Automations are still loading' }), undo: async () => null };   // until family-plugin swaps in the shell's engine (asGroceryAutomations): no second engine, nothing proposed twice
     const people = () => h.people().map((id) => ({ id, name: h.nameOf(id), allergies: [] }));
-    const model = createModel({ engine, services, automations, people, today: h.today, ports: { budgetLeft: async () => (await h.adapter('budget')).monthLeft() } }); await services.refresh();
+    const model = createModel({ engine, services, automations, people, today: h.today, ports: { budgetLeft: async () => (await h.adapter('budget')).monthLeft(), busy: (x) => groceryBusy(h, x) } }); await services.refresh();
+    await wireGrocery(h, c);
     const cook = createCook({ bus: h.bus, diet: h.shims.cookDiet(), kv: h.kv, today: h.today, hour: () => Math.floor(h.nowMin() / 60), me: h.me(), canEditPartner: () => h.mayEdit(h.people().find((x) => x !== h.me()), 'meals') });
     return registerGrocery({ registry, today: h.today, model, cook, look: c.look, router: c.router, uid: h.me() });
   },

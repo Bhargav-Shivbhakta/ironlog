@@ -14,8 +14,25 @@ export function searchResults({ q, rows, owned = () => true }) {
   if (!hits.length) return `<p class="list-head">${rows ? `No results for "${esc(t)}"` : 'Searching…'}</p>`;
   return `<p class="list-head">${hits.length} result${hits.length === 1 ? '' : 's'}</p><ul class="list" role="list">${hits.slice(0, 30).map(resultRow).join('')}</ul>`;
 }
+// Typing redraws only the results, never the whole screen: a full redraw per key lost keys typed while it ran. The shell's own copy of the words
+// (`q` below) only changes when the shell sets it, so what was typed since is kept here and wins until then.
+let typed = '', given = '', mine = () => true;
+function update() {
+  const t = typed.trim(), rows = t ? known(t) : null, out = document.getElementById('search-out'); if (!out) return;
+  out.innerHTML = searchResults({ q: typed, rows, owned: mine });
+  if (t && !rows) find(t);
+}
+function find(t) {
+  searchContent(t, (r) => { const out = document.getElementById('search-out'), i = document.getElementById('search-q'); if (out && i && i.value.trim() === t) out.innerHTML = searchResults({ q: t, rows: r, owned: mine }); });
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('input', (e) => { if (e.target.id !== 'search-q') return; e.stopPropagation(); typed = e.target.value; update(); }, true);
+  document.addEventListener('click', (e) => { const a = e.target.closest?.('[data-act^="search.try|"]'); if (a) typed = a.dataset.act.slice('search.try|'.length); }, true);
+}
 export function searchView({ q = '', owned = () => true }) {
-  const t = q.trim(), rows = t ? known(t) : null;
-  if (t && !rows) searchContent(t, (r) => { const out = document.getElementById('search-out'), i = document.getElementById('search-q'); if (out && i && i.value.trim() === t) out.innerHTML = searchResults({ q: t, rows: r, owned }); });
-  return `<div class="lt"><h1>Search</h1></div><div class="input-wrap">${ic('search', 'icon--s lead')}<input class="input" id="search-q" aria-label="Search everything" placeholder="Tasks, meals, notes, events, apps" value="${esc(q)}" autocomplete="off"></div><div class="search-out" id="search-out" aria-live="polite">${searchResults({ q, rows, owned })}</div>`;
+  if (q !== given) { given = q; typed = q; }
+  mine = owned;
+  const t = typed.trim(), rows = t ? known(t) : null;
+  if (t && !rows) find(t);
+  return `<div class="lt"><h1>Search</h1></div><div class="input-wrap">${ic('search', 'icon--s lead')}<input class="input" id="search-q" aria-label="Search everything" placeholder="Tasks, meals, notes, events, apps" value="${esc(typed)}" autocomplete="off"></div><div class="search-out" id="search-out" aria-live="polite">${searchResults({ q: typed, rows, owned })}</div>`;
 }

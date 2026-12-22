@@ -1,4 +1,4 @@
-// An app door opens the whole app, not only its widget. door.js loads this only when an app is opened, then calls addRoutes() and the enterApp it returns (the first call counts). Today stays the widget board.
+// An app door opens the whole app, not only its widget. door.js loads this only when an app is opened and calls enterApp() (the first call counts). Today stays the widget board.
 //   Skin, Pledge   their own app screens (registerSkin's mountApp, features/pledge/app.js), phone and laptop. Their tabs are routes: #skin-shelf, #pledge-recap.
 //   Grocery        laptop: its own laptop pages (#grocery-list and the other tabs); phone: the widget with its sheets.
 //   the others     the app's widget using the whole page; on a laptop, links to the app's routed pages (Training, Diet, To-Do, Chores).
@@ -14,20 +14,16 @@ export const PAGE_LINKS = {
   chores: ['hub', 'history', 'people', 'points', 'season', 'weather', 'link', 'helpers', 'services', 'backup'],
 };
 const title = (n) => n[0].toUpperCase() + n.slice(1);
-// the shell's route table (passed in, so this file shares no module with the shell), with the routes it does not have yet: the tabs of Skin and
-// Pledge, and Water and Notes (screens of the Today door). Returns enterApp.
-let ROUTES = {};
-export function addRoutes(table) {
+export const appOf = (route) => { const a = String(route || '').split('-')[0]; return APPS.includes(a) ? a : null; };
+
+let entered = false, ROUTES = {};
+export function enterApp({ win, router, registry, owned, ROUTES: table }) {
+  if (entered) return; entered = true;
+  // the shell's route table is passed in (so this file shares no module with the shell) and gets the routes it does not have yet: the tabs of Skin and
+  // Pledge, and Water and Notes (screens of the Today door)
   ROUTES = table;
   for (const [app, tabs] of Object.entries(TABS)) for (const t of tabs) ROUTES[`${app}-${t}`] = ROUTES[`${app}-${t}`] || { door: app, title: title(app), needs: [] };
   for (const app of ['water', 'notes']) ROUTES[app] = ROUTES[app] || { door: 'today', title: title(app), needs: [] };
-  return enterApp;
-}
-export const appOf = (route) => { const a = String(route || '').split('-')[0]; return APPS.includes(a) ? a : null; };
-
-let entered = false;
-function enterApp({ win, router, registry, owned }) {
-  if (entered) return; entered = true;
   const doc = win.document, root = doc.getElementById('app-root'), html = doc.documentElement;
   const rel = 'features/integration/app-entry.css', link = doc.createElement('link'); link.rel = 'stylesheet';
   link.href = new URL((win.__assets && win.__assets[rel]) || rel, new URL('../', import.meta.url)).href; doc.head.append(link);

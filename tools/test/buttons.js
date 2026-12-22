@@ -1,6 +1,7 @@
 // Button colour check: every button and link-styled control, measured from real pixels.
 // node tools/test/buttons.js [page ...]          (default: design/preview.html design/today-mockup.html)
 // env: LOOK=precision|almanac|daylight (default all), THEME=light|dark (default light), STATES=default,hover,...,
+//      SETTLE=ms to wait after loading (raise it for a page whose widgets upgrade on idle, or a shot can catch the redraw),
 //      WIDTHS=390,1440, SCENES=rest,quick,... (mockup only), SHOW=1 lists every measured control.
 // For each look x theme (light as designed; dark = the whole page in Training dark) x scene (mockup: rest, sheets, edit,
 // toast; per device) x state (default, hover, pressed, disabled, selected) it renders the page three times:
@@ -295,7 +296,7 @@ async function runScene(p, cdp, ctx, out, notShown) {
       const pg = await cx.newPage(); pg.on('pageerror', e => errsAll.push(page + ': ' + e.message));
       await cx.route('**/*', r => { const u = new URL(r.request().url()); if (u.host !== 'hub.test') return r.fulfill({status: 200, body: ''}); const f = require('path').join(require('path').resolve(__dirname, '../..'), decodeURIComponent(u.pathname)); const fs = require('fs'); if (!fs.existsSync(f)) return r.fulfill({status: 404, body: ''}); r.fulfill({status: 200, contentType: /\.html$/.test(f) ? 'text/html' : /\.css$/.test(f) ? 'text/css' : /\.js$/.test(f) ? 'application/javascript' : /\.svg$/.test(f) ? 'image/svg+xml' : 'application/octet-stream', body: fs.readFileSync(f)}) });
       // the paywall scene looks at the locked "Get" state: every released app is open in dev, so ?own=none locks Budget and Pledge again (doors/dev-backends.js LOCKED_DEMO)
-      await pg.goto('http://hub.test/' + page + (scene === 'paywall' && fresh ? (/\?/.test(page) ? '&' : '?') + 'own=none' : '')); await pg.waitForTimeout(1200);
+      await pg.goto('http://hub.test/' + page + (scene === 'paywall' && fresh ? (/\?/.test(page) ? '&' : '?') + 'own=none' : '')); await pg.waitForTimeout(+process.env.SETTLE || 1200);
       if (dev && await pg.$('#c-dev')) await pg.click('#c-dev [data-v=' + dev + ']');
       if (process.env.TODAY && await pg.$('#c-pages')) await pg.click('#c-pages [data-v=' + process.env.TODAY + ']');
       await setup(pg, look, theme); await pg.waitForTimeout(300);

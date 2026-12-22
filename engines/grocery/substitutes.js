@@ -1,4 +1,4 @@
-// Substitutions: swap one product on the list for another, safe for everyone in the household and kind to the budget. Pure.
+// Substitutions: swap one product on the list for another, with no allergen found for anyone in the household (from the labels we have) and kind to the budget. Pure.
 // Safe = the allergen check is "clear" for every person AND the data is listed (a label, a barcode or what the person entered); a guess or no data is never offered
 // to a person with an allergy (checkProduct says "stop"), and "clear" never means "free of": the sheet always says check the label.
 import { checkForPeople } from './allergens.js';
