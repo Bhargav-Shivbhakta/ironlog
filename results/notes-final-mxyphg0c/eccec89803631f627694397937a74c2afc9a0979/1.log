@@ -1,0 +1,22 @@
+$ export NODE_PATH=$(npm root -g); node --test $(find engines/notes features/notes features/integration -name "*.test.*js") 2>&1 | grep -E "^# (tests|pass|fail)|^not ok"; for t in test/partner door-check test/laptop test/parity test/flows test/more test/a11y; do echo "== $t"; CI_SHOTS=$CI_SHOTS timeout 420 node features/notes/$t.js 2>&1 | grep -E "FAIL|TOTAL|ALL|passed|checks" | tail -10; done; echo == build; node tools/release/build.js --out /tmp/d >/tmp/b.log 2>&1; echo build $?; grep -E "FAIL|Build failed" /tmp/b.log | head -5
+# tests 190
+# pass 190
+# fail 0
+== test/partner
+TOTAL FAIL 0
+== door-check
+door check: all passed
+== test/laptop
+TOTAL FAIL 0
+== test/parity
+TOTAL 112 checks, 0 FAIL at 390
+== test/flows
+all flow checks passed
+== test/more
+ALL PASS
+== test/a11y
+TOTAL 0 FAIL
+== build
+build 0
+
+
