@@ -13,6 +13,8 @@ for f in files:
         sym.setdefault(i, s)
 # icons the component spec names that no mockup draws yet (Lucide 0.460.0, ISC)
 sym.setdefault('i-circle-alert', '<symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>')
+# a real house (i-house is the Today sun mark): Lucide 0.460.0 house, ISC
+sym.setdefault('i-home', '<symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>')
 # food and diet icons from Tabler Icons (MIT), kept in design/kit/icons-tabler.svg; the Lucide ids win on a clash
 tab = pathlib.Path('design/kit/icons-tabler.svg').read_text()
 for m in re.finditer(r'<symbol id="(i-[a-z0-9-]+)".*?</symbol>', tab, re.S):
