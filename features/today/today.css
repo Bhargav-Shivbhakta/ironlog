@@ -485,3 +485,7 @@ html[data-look="almanac"] .shell.v-today:not(.edit) .topbar .trail{visibility:vi
 .day-row{flex-wrap:wrap}
 .day-text{flex-basis:10em}
 [data-dup]{display:none!important}
+/* Daylight: the greeting, date and weather keep their contrast on the palest morning sky */
+[data-look="daylight"] .hero-c{background:var(--color-sky-plate);border-radius:var(--radius-xl);padding:var(--space-2) var(--space-3) 0}
+[data-look="daylight"] .hero-c h1{color:var(--color-on-sky)}
+.hero-c .who-btn{appearance:none;border:0;background:none;padding:0;min-height:44px;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;text-align:start}

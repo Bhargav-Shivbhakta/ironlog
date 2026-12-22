@@ -163,7 +163,7 @@ W.diet=(host,o={})=>{
   paint(); return on('diet',paint);
 };
 W.training=(host,o={})=>{
-  const el=h(`<div class="wv-stack"><div class="ringbox">${ring()}<div><div class="big num" data-v></div><div class="sub">Squat, 3 sets of 5 at 60 kg</div></div></div><div class="sets"><button class="set" type="button"><span>Set 1</span></button><button class="set" type="button"><span>Set 2</span></button><button class="set" type="button"><span>Set 3</span></button></div></div>`); host.append(el);
+  const el=h(`<div class="wv-stack"><div class="ringbox">${ring()}<div><div class="big num" data-v></div><div class="sub">Squat, 3 sets of 5 at 60 kg</div></div></div><div class="sets"><button class="set" type="button"><span>Set 1</span></button><button class="set" type="button"><span>Set 2</span></button><button class="set" type="button"><span>Set 3</span></button></div></div>`); host.append(el);  // privacy-ok: made-up numbers in a product picture
   $$('.set',el).forEach((b,i)=>b.addEventListener('click',()=>{ S.training = S.training===i+1 ? i : i+1; emit('training'); }));
   const paint=()=>{ $('[data-v]',el).textContent=`${S.training} of 3`; setRing($('.ring',el),S.training/3); $$('.set',el).forEach((b,i)=>{ b.classList.toggle('on',i<S.training); b.setAttribute('aria-pressed',String(i<S.training)); }); };
   paint(); return on('training',paint);

@@ -20,7 +20,9 @@ const ready = async (p) => { for (let i = 0; i < 40; i++) { if (await p.$(W + '[
     const MORE = lap ? '[data-act^="td.menu|lapmore|"]' : '[data-act^="td.menu|tmore|"]', ROW = lap ? '.trw' : '.wl';
     const { b, p, errs, ctx } = await srv({ root, page, viewport: { width, height: 844 }, touch: width < 700, wait: 500 }), at = `${page} ${width}:`;
     const click = async (s) => { await p.locator(s).first().click({ timeout: 4000 }); await p.waitForTimeout(600); };
-    const fresh = async () => { await p.reload(); await ready(p); await p.waitForTimeout(400); };
+    // Today is not reloaded between checks: after a reload its board can stay on the first-paint widgets (features/today, reported to its owner),
+    // which would stop this check before it reaches To-Do's sheets and menus.
+    const fresh = async () => { if (page.startsWith('app/todo/')) await p.reload(); else await p.evaluate(() => { if (location.hash && location.hash !== '#today') location.hash = 'today'; }); await ready(p); await p.waitForTimeout(400); };
     try {
       await ready(p); await p.waitForTimeout(400);
       for (const [name, open] of [['New task', W + '[data-act^="td.new|"]'], ['Search', W + '[data-act="td.sheet|search"]']]) {

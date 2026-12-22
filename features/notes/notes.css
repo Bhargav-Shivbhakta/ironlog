@@ -100,7 +100,7 @@
 [data-look] .nt-for .chip:has(.avatar){padding-inline-start:8px}
 .nt-ok{margin-inline-start:6px}
 .nt-delb .icon{color:var(--color-danger)}
-.nt-it.dragging{z-index:5;box-shadow:0 14px 32px -12px rgba(0,0,0,.35);border-radius:14px}
+.nt-it.dragging{z-index:5;box-shadow:var(--shadow-3,var(--shadow-2));border-radius:14px}
 .nt-it.dragging .nt-row{transition:none}
 .nt-it.drop-before{box-shadow:inset 0 2px 0 var(--color-accent-ink)}
 .nt-it.drop-after{box-shadow:inset 0 -2px 0 var(--color-accent-ink)}
@@ -168,6 +168,7 @@
 .nt-edbox{display:contents}
 [data-nt-bar="edit"] .nt-edbox:not(:focus-within) .nt-fmtbar{display:none}
 .nt-fmtbar{display:grid;gap:var(--space-3)}
+.nt-fmtbar .select-wrap{flex:1;min-width:0}
 [data-nt-text="s"] :is(.widget[data-type="notes"],.sheet[data-app="notes"]) :is(.wl .tt,.nw-note .ln,.nt-it .tt,.nt-ed){font-size:calc(.875rem * var(--text-scale))}
 [data-nt-text="l"] :is(.widget[data-type="notes"],.sheet[data-app="notes"]) :is(.wl .tt,.nw-note .ln,.nt-it .tt,.nt-ed){font-size:calc(1.125rem * var(--text-scale))}
 [data-nt-cols="2"] .nw-wide .nw-others,[data-nt-cols="3"] .nw-wide .nw-others{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;align-content:start}

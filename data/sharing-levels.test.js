@@ -64,5 +64,5 @@ test('one level for all apps with overrides; household lists: the starter always
   assert.deepEqual(readChoice([{ kind: 'water', level: 'edit' }, { kind: 'waterPlan', level: 'edit' }]), { all: 'view', apps: { water: 'edit' } });
   const home = { createdBy: 'a', members: [{ uid: 'a' }, { uid: 'b' }] }, may = (me, level) => createHouseholdPermit({ me: () => me, household: () => home, levelOf: () => level });
   assert.equal(may('a', 'view')('grocery'), true); assert.equal(may('b', 'view')('grocery'), false); assert.equal(may('b', 'edit')('chores'), true); assert.equal(may('b', 'view')(''), true);
-  assert.equal(householdShareKey('shopLines', 'x'), 'grocery'); assert.equal(householdShareKey('settings', 'colour-a'), ''); assert.equal(householdShareKey('tasks', 't'), '');
+  assert.equal(householdShareKey('shopLines', 'x'), 'grocery'); assert.equal(householdShareKey('settings', 'colour-a'), ''); assert.equal(householdShareKey('tasks', 't'), 'tasks'); assert.equal(householdShareKey('foods', 'f'), 'recipes'); assert.equal(householdShareKey('settings', 'budget'), 'transactions');
 });

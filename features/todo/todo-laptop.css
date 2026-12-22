@@ -164,7 +164,7 @@ body.td-lap-on .tmenu{min-width:250px;max-width:300px;padding:6px;border-radius:
 body.td-lap-on .tmenu button{min-height:32px;padding:0 10px;gap:10px;border-radius:7px;font-size:calc(14px * var(--text-scale,1))}
 body.td-lap-on .tmenu button .icon{width:17px;height:17px}
 body.td-lap-on .tmenu button span{flex:1;display:flex;gap:8px;align-items:center}
-body.td-lap-on .tmenu kbd{margin-inline-start:auto;font:inherit;font-size:13px;color:var(--color-ink-2)}
+body.td-lap-on .tmenu kbd{margin-inline-start:auto;font:inherit;font-size:var(--type-footnote-size);color:var(--color-ink-2)}
 body.td-lap-on .tmenu hr{margin:5px 10px}
 body.td-lap-on .t-page{inset-inline-start:var(--td-side,0)}
 body.td-lap-on .sheet--side.wsheet[data-sheet-name="task"]{width:min(460px,calc(100vw - 16px));max-width:460px}

@@ -4,6 +4,7 @@
 import { ic, esc, btn, ib, seg, chip, chips, tile, bar, gr, gl, gh2, st, bars, lineCh, spark, empty, num, fmtN } from './laptop-kit.js';
 import { weeklyVolume, liftTrends, records, session, weekGroups, phaseBar, minutesOf, dayMon, nice, longDate, wdDayMon } from './laptop-data.js';
 import { KITS, GOALS } from '../../engines/training/programmes.js';
+import { inlineEdit } from './pages-history.js';
 
 const RANGE = [['4w', '4 weeks', 28], ['12w', '12 weeks', 84], ['1y', '1 year', 365]];
 export const rangeDays = (U) => (RANGE.find((r) => r[0] === U.range) || RANGE[1])[2];
@@ -48,7 +49,7 @@ function bodyView(m, X, U) {
 function foodView(m, X) {
   const e = X.energy;
   if (!X.diet) return empty('apple', 'Diet is not set up', 'Log food in Diet to see what you ate against what you burned.', btn('tp.diet', 'Open Diet', 'pri', 'apple', ' l'));
-  if (!e || e.empty || e.hidden) return empty('apple', 'Nothing eaten logged today', 'Log a meal in Diet and the energy card fills in here.', btn('tp.diet', 'Log food in Diet', 'pri', 'apple', ' l'));
+  if (!e || e.empty || e.hidden) return empty('apple', 'No food logged today', 'Log a meal in Diet and the energy card fills in here.', btn('tp.diet', 'Log food in Diet', 'pri', 'apple', ' l'));
   const head = e.kind === 'even' ? 'Even' : fmtN(e.big), unit = e.kind === 'deficit' ? 'kcal under today' : e.kind === 'surplus' ? 'kcal over today' : 'today';
   const a = X.avg || { days: 0 };
   return `<div class="cols" style="grid-template-columns:minmax(0,1fr) 360px"><div><div class="hn">${head}<small>${unit}</small></div><div class="sub">${esc(e.statusLabel || '')}</div>` +
@@ -68,9 +69,9 @@ export function history(m, X, U) {
     return gr({ act: 'hsel|' + r.rowId, x: r === sel ? 'on' : '', cur: r === sel, lead: tile(live ? 'play' : 'dumbbell'), t: esc(r.w.day ? planName(X, r.w) : 'Workout') + (live ? ' <span class="s13">in progress</span>' : ''), s: `${esc(nice(r.date, today))}${s.min ? ', ' + s.min + ' min' : ''}`, trail: `${pr ? `<span class="pr">${ic('trophy')}Record</span>` : ''}<span class="v" style="width:64px;text-align:right">${s.sets} sets</span>`, label: `${planName(X, r.w)}, ${nice(r.date, today)}` }); }))}`).join('');
   const more = weekGroups(rows, today).length > (U.hweeks || 8) ? `<div style="margin-top:14px">${btn('hmore', 'Show older weeks', 'sec')}</div>` : '';
   const s = session(sel.w, X.units), cardio = (X.cardioRows || []).filter((c) => c.date === sel.date);
-  const insp = `<aside class="insp" aria-label="Selected session"><div class="ih"><div style="flex:1;min-width:0"><div class="h2">${esc(planName(X, sel.w))}</div><div class="s13">${esc(longDate(sel.date))}${s.from && s.to ? ', ' + s.from + ' to ' + s.to : ''}</div></div>${ib('hedit|' + sel.rowId, 'pencil', 'Edit this workout')}</div>` +
+  const insp = `<aside class="insp" aria-label="Selected session"><div class="ih"><div style="flex:1;min-width:0"><div class="h2">${esc(planName(X, sel.w))}</div><div class="s13">${esc(longDate(sel.date))}${s.from && s.to ? ', ' + s.from + ' to ' + s.to : ''}</div></div>${ib('hedit|' + sel.rowId, 'pencil', U.hedit === sel.rowId ? 'Stop editing this workout' : 'Edit this workout', '', U.hedit === sel.rowId ? ' aria-pressed="true"' : '')}</div>` +
     `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${[[s.min ? s.min + ' min' : '–', 'Time'], [fmtN(s.kg) + ' kg', 'Volume'], [s.sets, 'Sets']].map(([v, l]) => `<div><div style="font-size:20px;font-weight:600">${v}</div><div class="s13">${l}</div></div>`).join('')}</div><div class="line"></div>` +
-    s.lines.map((l) => `<div style="padding:8px 0"><div style="font-size:15px;font-weight:600">${esc(l.name)}</div><div class="s14 ink2" style="margin-top:2px">${esc(l.text)}</div></div>`).join('') +
+    (U.hedit === sel.rowId ? inlineEdit('lift', sel, X.units, 'hedit|' + sel.rowId).replace(/ data-act="tp\.eset\|(rm|add)"/g, '') : s.lines.map((l) => `<div style="padding:8px 0"><div style="font-size:15px;font-weight:600">${esc(l.name)}</div><div class="s14 ink2" style="margin-top:2px">${esc(l.text)}</div></div>`).join('')) +
     (cardio.length ? `<div class="gl win" style="margin-top:12px">${cardio.map((c) => gr({ icon: 'footprints', t: esc(c.e.machine || 'Cardio'), s: [c.e.duration ? c.e.duration + ' min' : '', c.e.distance ? num(c.e.distance) + ' mi' : '', c.e.activeCal ? 'about ' + fmtN(c.e.activeCal) + ' kcal' : ''].filter(Boolean).join(', '), x: 's' })).join('')}</div>` : '') +
     `<div class="hr" style="margin-top:18px">${btn('t.day.open|' + sel.date, 'Open', 'sec')}${btn('hdel|' + sel.rowId, 'Delete session', 'sec', 'trash-2')}</div></aside>`;
   return `<div class="cols" style="grid-template-columns:minmax(0,1fr) 400px"><div><div class="sub" style="margin-bottom:14px">${fmtN(rows.length)} workouts and ${fmtN(sets)} sets since ${esc(dayMon(first))}</div>${list}${more}</div>${insp}</div>`;
@@ -119,5 +120,5 @@ export function ready(m, X, U) {
     WD.filter((w) => d.days[w].exercises.length).map((w) => `<div style="padding:8px 0"><div style="font-size:15px;font-weight:600">${w}: ${esc(d.days[w].name)}</div><div class="s14 ink2" style="margin-top:2px">${esc(d.days[w].exercises.map((e) => `${e.name} ${e.sets} × ${e.a}–${e.b}`).join(', '))}</div></div>`).join('') +
     `<div class="line"></div>${sel.review === 'awaiting' ? `<div style="margin-bottom:8px">${chip('Awaiting coach review', 'ac', 'clock')}</div>` : ''}<p class="s13">Two phases of 8 weeks, a lighter week every 4 weeks. General training, not medical advice. Change any day after you start.</p>` +
     `<div class="hr" style="margin-top:14px">${btn('useready|' + sel.id, X.plan ? 'Use instead of my programme' : 'Use this programme', 'pri', 'check', ' l')}</div></aside>` : '';
-  return `<div class="sub" style="margin-bottom:14px">${X.ready.length} ready programmes. Pick what you have and how often you train. A coach is still to review them.</div>${filters}<div class="cols" style="grid-template-columns:minmax(0,1fr) 400px"><div>${list}</div>${insp}</div>`;
+  return `<div class="sub" style="margin-bottom:14px">${X.ready.length} ready programmes, awaiting coach review.</div>${filters}<div class="cols" style="grid-template-columns:minmax(0,1fr) 400px"><div>${list}</div>${insp}</div>`;
 }

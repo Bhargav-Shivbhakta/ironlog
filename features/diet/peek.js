@@ -22,7 +22,8 @@ export async function peek(h, reg, c = {}) {      // lazy.js PEEKS: via('../diet
   };
   reg.register({ type: 'diet', app: 'diet', title: 'Diet', icon: 'apple', async load(size) {
     const x = await read(), wide = size === 'W' || size === 'T', X = wide ? (await Promise.all([import('./widget-views-wide.js'), style(c, 'diet-wide')]))[0] : null;
-    const v = { ...dayView(x.S, x.b.me, { today: x.t, off: 0, targets: x.b.targets, habits: x.ex.habits, trainday: x.tr }), ...pinView(x.S, x.ex.pinId), ref: wide ? (await import('./ref.js')).REF : null, openProposal: x.ex.openProposal, fasterLine: '', trainProposal: '', needed: [], lows: [] };
+    if (x.ex.ring && x.ex.ring.mode === 'single') await import('./widget-views-single.js');
+    const v = { ...dayView(x.S, x.b.me, { today: x.t, off: 0, targets: x.b.targets, habits: x.ex.habits, trainday: x.tr, ring: x.ex.ring }), ...pinView(x.S, x.ex.pinId), ref: wide ? (await import('./ref.js')).REF : null, openProposal: x.ex.openProposal, fasterLine: '', trainProposal: '', needed: [], lows: [] };
     return { body: (BODIES_CORE[size] || (wide ? X.BODIES_WIDE[size] : BODIES_CORE.L))(v, look()), tools: headTools(v, size) }; } });
   const hold = c.hold && c.hold('diet', { widget: '.widget[data-type="diet"]', ctl: '[data-act^="d."]', kind });   // taps before the full widget are held and replayed once on the same control
   return { upgraded: () => hold && hold.done() };

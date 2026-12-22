@@ -11,6 +11,7 @@ import { ic, esc } from './html.js';
 import { LATER_OPTS, dayName } from './model.js';
 import { SEASONS } from '../../engines/chores/season.js';
 import { openPage, PAGE_VIEWS, viewOf, routeOf } from './pages.js';
+import { choreWide } from './detail-wide.js';
 
 const SHEETS = { chore: A.chore, lists: A.lists, all: A.all, add: A.add, setup: B.setup, fair: B.fair, reminders: B.reminders, automations: B.automations, insights: B.insights, hold: B.hold, merge: B.merge };
 const DETENT = { chore: 'medium', lists: 'medium', all: 'large', add: 'large', setup: 'large', fair: 'large', reminders: 'large', automations: 'large', insights: 'large', hold: 'medium', merge: 'large' };
@@ -23,7 +24,7 @@ const seasonForm = (c) => { if (!c.season) return { season: '' }; const p = SEAS
 const seasonOf = (f) => { if (!f.season) return null; if (f.season === 'custom') return f.customSeason; const p = SEASONS.north.find((x) => x[0] === f.season); return p ? { from: p[2], to: p[3] } : null; };
 
 // deps: {m, eng, refresh, say, run, router?, ext?: the app screens (lazy)}
-export function createHost({ m, eng, refresh, say, run, router = null, loadApp }) {
+export function createHost({ m, eng, refresh, say, run, router = null, loadApp, laptop = () => null }) {
   let handle = null, name = null, D = {}, menu = null, leaving = false, routing = false;
   const b0 = () => m.b;
 
@@ -49,7 +50,11 @@ export function createHost({ m, eng, refresh, say, run, router = null, loadApp }
     const isPage = PAGE_VIEWS.includes(n);
     let view, c;
     if (isPage) { const app = await loadApp(); D = await app.prep(n, arg, D); view = app.views[n]; } else { await prep(n, arg); if (n === 'edit') n = 'add'; view = SHEETS[n]; }
+    const spot = !isPage && laptop() && laptop().inspect ? laptop().inspect(n) : null;
+    if (spot) view = choreWide;
     name = n; c = view(m, D);
+    if (!isPage && handle && !handle.isPage && !!handle.inline !== !!spot) { closeSheet(); name = n; }
+    if (spot && handle && handle.inline) handle.mark = 'c.open|' + D.id;
     if (isPage && handle && !handle.isPage) closeSheet();
     if (!isPage && handle && handle.isPage) closePage();
     if (handle && handle.el.isConnected) {
@@ -58,16 +63,17 @@ export function createHost({ m, eng, refresh, say, run, router = null, loadApp }
       handle.body.scrollTop = 0; handle.el.dataset.sheetName = n; if (!isPage) { handle.el.dataset.detent = DETENT[n] || 'medium'; handle.el.setAttribute('aria-label', c.label || ''); } else if (router && !routing) router.go(routeOf(n)); return;
     }
     if (isPage) {
-      handle = openPage({ title: c.t, onClose: () => { if (me === handle) { handle = null; name = null; } if (router && !leaving) router.go('chores'); } }); const me = handle; setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; handle.el.dataset.sheetName = n;
-      if (c.f) { const f = document.createElement('div'); f.className = 'sheet-foot'; f.innerHTML = c.f; handle.el.append(f); } if (router && !routing) router.go(routeOf(n)); handle.el.querySelector('h3').focus({ preventScroll: true }); return;
+      const lp = laptop(), box = lp && lp.pageBox ? lp.pageBox() : null;
+      handle = openPage({ title: c.t, inside: box, onClose: () => { if (me === handle) { handle = null; name = null; } if (box && lp.pageClosed) lp.pageClosed(); if (router && !leaving) router.go('chores'); } }); const me = handle; setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; handle.el.dataset.sheetName = n;
+      if (c.f) { const f = document.createElement('div'); f.className = 'sheet-foot'; f.innerHTML = c.f; handle.el.append(f); } if (router && !routing) router.go(routeOf(n)); if (box) lp.draw(); handle.el.querySelector('h3').focus({ preventScroll: true }); return;
     }
-    handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n] || 'medium', onClose: () => { if (me === handle) { handle = null; name = null; } } });
+    handle = (spot || openSheet)({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n] || 'medium', mark: spot ? 'c.open|' + D.id : '', onClose: () => { if (me === handle) { handle = null; name = null; } } });
     const me = handle; handle.el.dataset.app = 'chores'; handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c);
     if (n === 'all') setTimeout(() => { const q = handle && handle.el.querySelector('#all-q'); if (q) q.focus({ preventScroll: true }); }, 60);
   }
   function redrawSheet() {
     if (!handle || !handle.el.isConnected || !name) return;
-    const view = PAGE_VIEWS.includes(name) ? app.views[name] : SHEETS[name], c = view(m, D), body = handle.body, y = body.scrollTop, fa = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act, inSheet = handle.el.contains(document.activeElement), keepId = inSheet && document.activeElement.id, pos = keepId && document.activeElement.selectionStart;
+    const view = PAGE_VIEWS.includes(name) ? app.views[name] : handle.inline ? choreWide : SHEETS[name], c = view(m, D), body = handle.body, y = body.scrollTop, fa = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act, inSheet = handle.el.contains(document.activeElement), keepId = inSheet && document.activeElement.id, pos = keepId && document.activeElement.selectionStart;
     setHead(handle.el.querySelector('h3'), c); body.innerHTML = c.b; body.scrollTop = y; let f = handle.el.querySelector('.sheet-foot'); if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
     if (inSheet) { let el = keepId ? handle.el.querySelector('#' + keepId) : fa ? [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa) : null; if (el && !el.disabled) try { el.focus({ preventScroll: true }); if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); } catch { /* gone */ } }
   }
@@ -95,6 +101,8 @@ export function createHost({ m, eng, refresh, say, run, router = null, loadApp }
   const rem = async (key, v) => { const p = D.rem, [a, b] = key.split('.'), val = /^(on|dayBefore)$/.test(b) ? v === '1' : /minutes|max/.test(b) ? +v : v; const next = { [a]: { ...p[a], [b]: val } }; await eng.reminders.set({ ...next }); D.rem = await eng.reminders.prefs(); D.remPlan = await eng.reminders.plan(); redrawSheet(); };
   const act = {
     open: (id) => show('chore', id),
+    // the laptop page's All chores: pick several, then delete them with one Undo
+    ck: async (v) => { const lp = laptop(); if (!lp) return; if (v !== '*del') return lp.pick(v); const ids = lp.picked(); for (const id of ids) await eng.remove(id); lp.pick('*none'); await m.load(); await refresh(); say({ msg: ids.length + (ids.length === 1 ? ' chore deleted' : ' chores deleted'), undo: async () => { for (const id of ids) await eng.restore(id); await m.load(); } }); },
     mark: (id) => run(m.done(id, { when: D.when, note: (D.note || '').trim() || undefined }), { close: true }),
     when: (w) => { D.when = w; redrawSheet(); },
     later: (a) => { const [id, n] = a.split('~'); closeMenu(); return run(m.later(id, { days: +n }), { close: true }); },
@@ -187,5 +195,5 @@ export function createHost({ m, eng, refresh, say, run, router = null, loadApp }
     const v = viewOf(r && r.name); routing = true;
     try { if (v) { if (handle && handle.isPage && name === v) return; await show(v, r.params && r.params.id); } else if (handle && handle.isPage) { leaving = true; closePage(); leaving = false; } } finally { routing = false; }
   }
-  return { dispatch, act: { ...act, ...act2 }, show, route, redrawSheet, closeSheet: closeAny, closeMenu, outside: (t, k) => { if (menu && !t.closest('.cm-menu') && k !== 'menu') closeMenu(); }, openMenu, get D() { return D; } };
+  return { dispatch, current: () => handle, act: { ...act, ...act2 }, show, route, redrawSheet, closeSheet: closeAny, closeMenu, outside: (t, k) => { if (menu && !t.closest('.cm-menu') && k !== 'menu') closeMenu(); }, openMenu, get D() { return D; } };
 }

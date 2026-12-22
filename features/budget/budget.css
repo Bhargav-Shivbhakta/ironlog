@@ -93,8 +93,8 @@ p.xr.xr-on{display:block!important}
 .chartbox,.chart{min-width:0}
 .chart svg{display:block;max-width:100%;overflow:visible}
 .chart .gl{stroke:var(--color-line);stroke-width:1}
-.chart .ax{fill:var(--color-ink-2);font-size:calc(12.5px*var(--text-scale));font-family:var(--font-sans)}
-.chart .lb{fill:var(--color-ink);font-size:calc(13px*var(--text-scale));font-weight:600;font-family:var(--font-sans);paint-order:stroke;stroke:var(--color-surface);stroke-width:4px;stroke-linejoin:round}
+.chart .ax{fill:var(--color-ink-2);font-size:calc(.78125rem*var(--text-scale));font-family:var(--font-sans)}
+.chart .lb{fill:var(--color-ink);font-size:calc(.8125rem*var(--text-scale));font-weight:600;font-family:var(--font-sans);paint-order:stroke;stroke:var(--color-surface);stroke-width:4px;stroke-linejoin:round}
 .chart .ln{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .chart .ref{stroke:var(--color-ink-2);stroke-width:1.5;stroke-dasharray:2 4}
 .basis{display:flex;gap:var(--space-2);align-items:flex-start;margin:0;color:var(--color-ink-2);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}

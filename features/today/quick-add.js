@@ -6,6 +6,7 @@ import { icon as ic } from '../../core/ui/icon.js';
 import { escapeHTML as esc } from '../../core/widgets/frame.js';
 import { quickDest, DESTS } from './quick.js';
 import { overlayCss } from './overlay-css.js';
+import { BRAND } from '../../core/brand.js';
 
 const PRIOS = [[0, 'None'], [1, 'Low'], [2, 'Medium'], [3, 'High']];
 const pad = (n) => String(n).padStart(2, '0');
@@ -68,7 +69,7 @@ export function openQuickAdd({ hub, today, done, fail, owned = () => true, whose
   };
   const lap = window.innerWidth >= 701;      // the laptop's dialog (today-quick)
   const addLabel = () => (lap ? `Add to ${v.dest}` : 'Add');
-  const body = `<form class="quick set-form" data-quick-form>${lap ? '<p class="wsub">Type anything. Home Hub suggests where it goes.</p>' : ''}<label class="sr-only" for="qa">What to add</label><div class="input-wrap">${ic('plus', 'icon--s lead')}<input class="input" id="qa" name="q" autocomplete="off" placeholder="Buy a birthday card"></div><p class="list-head td-only-lap">Goes to</p><div class="chips" role="radiogroup" aria-label="Add to">${dests.map((d) => `<button type="button" class="chip" role="radio" aria-checked="${v.dest === d}" data-act="quick.dest|${d}">${esc(d)}</button>`).join('')}</div><div class="set-form" data-extra>${extra()}</div></form>`;
+  const body = `<form class="quick set-form" data-quick-form>${lap ? '<p class="wsub">Type anything. ' + BRAND.name + ' suggests where it goes.</p>' : ''}<label class="sr-only" for="qa">What to add</label><div class="input-wrap">${ic('plus', 'icon--s lead')}<input class="input" id="qa" name="q" autocomplete="off" placeholder="Buy a birthday card"></div><p class="list-head td-only-lap">Goes to</p><div class="chips" role="radiogroup" aria-label="Add to">${dests.map((d) => `<button type="button" class="chip" role="radio" aria-checked="${v.dest === d}" data-act="quick.dest|${d}">${esc(d)}</button>`).join('')}</div><div class="set-form" data-extra>${extra()}</div></form>`;
   const foot = `<button type="button" class="btn btn--neutral" data-act="sheet.close">Cancel</button><button type="button" class="btn btn--primary" data-act="quick.add">${ic('plus')}<span data-add-label>${esc(addLabel())}</span></button>`;
   const s = openSheet({ title: whose ? `Add for ${whose}` : lap ? 'Quick add' : 'Add', body, footer: foot, detent: 'large', initialFocus: '#qa', dirty: () => !!v.title.trim() });
   if (lap) { overlayCss(); s.el.dataset.shape = 'dlg'; }

@@ -1,5 +1,6 @@
 // Shared door boot (06 §6.3 boot order): shell paint from the page, then core (bus, time, identity), the device store, the router,
 // the app shell. Each door boots its own copy, so sign-in is per door. Browser only; node tests use the pieces directly.
+import { createHouseholdPermit, householdShareKey, HOUSEHOLD_KEYS } from '../data/sharing-levels.js';
 import { DOORS, doorPath, devOwned } from './doors.config.js';
 import { createBackends } from './backends.js';
 import { createBus } from '../core/bus/bus.js';
@@ -92,13 +93,13 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   });
   setHub(() => hubP);         // Today's weather and search read through the same hub
   const clearScreen = async () => { if (writer) writer.stop(); await Promise.all([clearSnapshots(kv), clearPeeks(kv, ls)]).catch(() => {}); };
+  // household records (both people's): whoever's day is showing, the one who started the household may change them, others with edit from them
+  const houseMay = createHouseholdPermit({ me: () => identity.me()?.uid, household: identity.household, levelOf: (by, key) => (bk.levelOf ? bk.levelOf(by, key) : 'none') });
   const people = {
     // may I change the records of this kind on the screen that is showing? (mine always; theirs only when they gave edit)
-    // (the Grocery list and chores are the household's, whoever's day is showing: the one who started it may, others with edit from them)
-    canEdit: (kind) => {
-      if (kind === 'grocery' || kind === 'chores') { const h = identity.household(), by = h && h.createdBy, mine = identity.me()?.uid; return !by || by === mine || !h.members.some((m) => m.uid === by) || (!!bk.levelOf && bk.levelOf(by, kind) === 'edit'); }
-      return !viewing || (!!bk.levelOf && bk.levelOf(viewing, kind) === 'edit');
-    },
+    canEdit: (kind) => (kind === 'grocery' || kind === 'chores' ? houseMay(kind) : !viewing || (!!bk.levelOf && bk.levelOf(viewing, kind) === 'edit')),
+    // the household's own records: is anything of it view only for me, a whole share key, one record that has been read
+    house: { any: () => HOUSEHOLD_KEYS.some((k) => !houseMay(k)), lockedKey: (key) => !houseMay(key), locked: (id) => { const kind = bk.dataStore.householdSeen.get(id); return !!kind && !houseMay(householdShareKey(kind, id)); } },
     on: switchOn, viewing: !!viewing, me: () => identity.me(), partner: () => identity.partner(),
     async setOn(v) { await (await switching()).writeSwitch(bk.dataStore, v); people.on = v; if (!v && viewing) { await clearScreen(); win.location.reload(); } },
     async show(them) { if (!!them === !!viewing) return; prefs.set('viewAs', them ? partnerKey : null); await clearScreen(); win.location.reload(); },
@@ -143,6 +144,11 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   switched(uidNow());
   bus.on('session.changed', (env) => { const uid = env && env.data && env.data.uid; switched(uid || null); if (!uid) writer.stop(); });
   bus.on('share.levels', () => app.render());       // what I may change arrived or changed
+  // coming back to the app is a new visit (CEO 2026-12-22): the store asks the server again on each first read (data/store/store.js), time rules catch up
+  let away = false;
+  win.document.addEventListener('visibilitychange', () => {
+    if (win.document.hidden) { away = true; bus.emit('app.hidden', {}); } else if (away) { away = false; bus.emit('app.visible', {}); if (!sheetCount()) registry.refreshAll(); }       // an open sheet is left alone
+  });
   time.onDayChange(() => { check(); app.render(); });
   for (const t of ['profile.changed', 'household.changed']) bus.on(t, () => app.render());
   registerSw({ win, onUpdate: (apply) => { win.__applyUpdate = apply; win.dispatchEvent(new win.CustomEvent('hub:update-ready')); } });

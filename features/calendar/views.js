@@ -81,7 +81,7 @@ export const toolsFor = (V, size) => {
   const sh = ibtn('cal.sheet|show', 'settings', t('Show: whose calendar and what it shows')), srch = ibtn('cal.sheet|search', 'search', t('Search the calendar')), more = ibtn('cal.menu|more|' + size, 'ellipsis', t('More Calendar actions'), ' aria-haspopup="menu"');
   if (size === 'S') return ''; if (size === 'M') return ibtn('cal.add', 'plus', t('Add event'));
   if (size === 'L') { const v = view(V, 'L'), month = v === 'month'; return ibtn(month ? 'cal.mo|-1' : 'cal.wk|-1', 'chevron-left', month ? t('Previous month') : t('Previous week')) + ibtn(month ? 'cal.mo|1' : 'cal.wk|1', 'chevron-right', month ? t('Next month') : t('Next week')) + (month || v === 'week' ? ibtn('cal.add', 'plus', t('Add event')) : '') + more; }
-  if (size === 'W') return ibtn('cal.wk|-1', 'chevron-left', t('Previous week')) + ibtn('cal.wk|1', 'chevron-right', t('Next week')) + srch + sh + more;
+  if (size === 'W') return ibtn('cal.wk|-1', 'chevron-left', t('Previous week')) + ibtn('cal.wk|1', 'chevron-right', t('Next week')) + srch + sh + addBtn() + more;   // Add as in the approved mockup's Wide header
   return ibtn('cal.mo|-1', 'chevron-left', t('Previous month')) + ibtn('cal.mo|1', 'chevron-right', t('Next month')) + more;
 };
 export { empty };

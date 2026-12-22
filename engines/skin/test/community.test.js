@@ -18,7 +18,7 @@ test('copying adds routines of their own and changes nothing of mine', () => {
   assert.deepEqual(next.routines[1].steps.map((s) => [s.name, s.freq && s.freq.t]), [['Gel', undefined], ['Serum', 'alt']]);
 });
 test('screening: links, addresses, numbers and claims are refused; step names like "treatment" are not', () => {
-  for (const bad of ['a@b.co', 'see www.x.com', 'call 555-123-4567', 'this cures acne', 'it healed me']) assert.notEqual(screen(bad), '', bad);
+  for (const bad of ['a@example.co.test', 'see www.x.com', 'call 555-123-4567', 'this cures acne', 'it healed me']) assert.notEqual(screen(bad), '', bad);
   for (const ok of ['Salicylic acid treatment', 'SPF 50', 'Stung for 2 days']) assert.equal(screen(ok), '', ok);
   assert.equal(keyOf('  Night Gel, 50ml! '), 'night gel 50ml');
 });

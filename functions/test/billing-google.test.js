@@ -6,8 +6,8 @@ const google = require('../billing/google');
 const { sha256 } = require('../lib/crypto');
 const code = async (p) => { try { await p; return null; } catch (e) { return e.code; } };
 const PKG = 'app.example.hub'; const TOKEN = 'tok_sample_AAA'; const ACCT = 'obf-acct-1';
-const secrets = { GOOGLE_PACKAGE_NAME: PKG, GOOGLE_PRODUCT_MAP: JSON.stringify({ 'hub_body': 'body', 'hub_all': 'everything' }), GOOGLE_PUSH_AUDIENCE: 'aud', GOOGLE_PUSH_SA: 'push@x.iam' };
-const oidc = { verify: async (h, o) => (h === 'Bearer good' && o.audience === 'aud' && o.email === 'push@x.iam' ? { sub: 'x' } : null) };
+const secrets = { GOOGLE_PACKAGE_NAME: PKG, GOOGLE_PRODUCT_MAP: JSON.stringify({ 'hub_body': 'body', 'hub_all': 'everything' }), GOOGLE_PUSH_AUDIENCE: 'aud', GOOGLE_PUSH_SA: 'push@x.iam.test' };
+const oidc = { verify: async (h, o) => (h === 'Bearer good' && o.audience === 'aud' && o.email === 'push@x.iam.test' ? { sub: 'x' } : null) };
 const purchase = (o = {}) => ({ kind: 'androidpublisher#subscriptionPurchaseV2', subscriptionState: o.state || 'SUBSCRIPTION_STATE_ACTIVE', acknowledgementState: o.ack || 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED', startTime: '2026-12-17T10:00:00Z',
   lineItems: [{ productId: o.productId || 'hub_body', expiryTime: o.expiry || '2027-01-17T10:00:00Z', autoRenewingPlan: { autoRenewEnabled: o.auto !== false } }], externalAccountIdentifiers: o.noAcct ? {} : { obfuscatedExternalAccountId: ACCT }, linkedPurchaseToken: o.linked });
 const push = (n, id = 'm1') => ({ message: { messageId: id, data: Buffer.from(JSON.stringify({ version: '1.0', packageName: PKG, eventTimeMillis: String(Date.UTC(2026, 11, 17, 12)), ...n })).toString('base64') } });

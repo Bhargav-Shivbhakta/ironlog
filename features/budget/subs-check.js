@@ -49,5 +49,14 @@ server.listen(0, '127.0.0.1', async () => {
     ok(!errs.length, `${tag}: no JS errors ${errs.slice(0, 3).join(' | ')}`);
     await ctx.close();
   }
+  // a partner who lets me only look: the page offers no change and nothing fails
+  { const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+    await ctx.addInitScript(() => { try { localStorage.setItem('hub.switchPerson', '1'); localStorage.setItem('hub.viewAs', 'sam'); } catch {} });
+    const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
+    await p.goto(`http://127.0.0.1:${server.address().port}/app/budget/index.html?partneredit=0#budget-subs`); await p.waitForSelector('.pa', { timeout: 30000 }); await p.waitForTimeout(3000);
+    await p.evaluate(() => { location.hash = '#budget-subs'; }); await p.waitForTimeout(1500);
+    const bad = await p.evaluate(() => [...document.querySelectorAll('.pa [data-act],.pa input,.pa textarea')].filter((e) => e.getBoundingClientRect().width > 1 && !e.readOnly && !e.disabled && (e.matches('input,textarea') || /^b\.(su(yes|no|used|cancelled|worked|still|start|del|save|new|add|phone)\b|rfound|rno|pause|new\b|import)/.test(e.dataset.act))).map((e) => e.dataset.act || e.tagName));
+    ok((await p.locator('.pa[data-page="subs"]').count()) === 1 && !bad.length && !errs.length, `view-only: the subscriptions page offers no change ${bad.slice(0, 5).join(', ')} ${errs.slice(0, 2).join(' | ')}`);
+    await ctx.close(); }
   await browser.close(); server.close(); console.log(fails ? `${fails} FAILED` : 'ALL PASS'); process.exit(fails ? 1 : 0);
 });

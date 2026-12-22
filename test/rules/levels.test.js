@@ -1,4 +1,4 @@
-// One level per app, view only or full edit (CEO 2026-12-22): allow and deny for BOTH levels in EVERY app, including the household's Grocery list and Chores.
+// One level per app, view only or full edit (CEO 2026-12-22): allow and deny for BOTH levels in EVERY app, including every household-shared kind.
 // Owner A started the household; B joined. A second household (h2) checks what happens once the starter has left.
 'use strict';
 const { test } = require('node:test');
@@ -12,7 +12,11 @@ useRules('demo-hub-levels', async (db, by) => {
 const admin = (fn) => getEnv().withSecurityRulesDisabled((ctx) => fn(ctx.firestore()));
 const by = (u) => ({ createdBy: u, createdAt: new Date(), updatedBy: u, updatedAt: new Date() });
 const level = (uid, kinds, lvl) => admin(async (db) => { for (const k of kinds) await db.doc(`users/${uid}/shares/${k}`).set({ owner: uid, level: lvl, ...by(uid) }); });
-const HOUSE = { grocery: ['products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines'], chores: ['chores', 'choreLog'] };
+// share doc -> the household kinds it governs (data/sharing-levels.js householdShareKey)
+const HOUSE = { grocery: ['products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines'], chores: ['chores', 'choreLog'], tasks: ['tasks'], taskLists: ['taskLists'], lists: ['lists'], listItems: ['listItems'],
+  events: ['events', 'occasions', 'occasionCategories'], recipes: ['foods', 'recipes'], transactions: ['transactions'], budgetCategories: ['budgetCategories'], bills: ['bills'], recurring: ['recurring'],
+  debts: ['debts'], accounts: ['accounts'], investments: ['investments'], incomeSources: ['incomeSources'], taxReturns: ['taxReturns'] };
+const SETTINGS = { grocery: 'grocery', chores: 'chores', budget: 'transactions', notesHousehold: 'lists' };       // household settings record -> share doc
 
 test('every personal app: view = the partner reads and cannot add, change or delete; edit = can', async () => {
   const { APP_KINDS, HOUSEHOLD_APPS } = await import('../../data/sharing-choice.js');
@@ -47,14 +51,22 @@ for (const [app, kinds] of Object.entries(HOUSE)) {
       }
     }
   });
-  test(`${app} household settings follow the same level`, async () => {
-    const p = `${H}/settings/${app}`;
+}
+for (const [id, key] of Object.entries(SETTINGS)) {
+  test(`household settings/${id} follows the ${key} level`, async () => {
+    const p = `${H}/settings/${id}`;
     await assertSucceeds(as('A').doc(p).set(stamp('A', { owner: null })));
     await assertFails(as('B').doc(p).update(upd('B', { x: 1 })));
-    await level('A', [app], 'edit');
+    await level('A', [key], 'edit');
     await assertSucceeds(as('B').doc(p).update(upd('B', { x: 1 })));
   });
 }
+test('the file\'s table is the code\'s: every household kind has the share doc the screens use', async () => {
+  const { householdShareKey } = await import('../../data/sharing-levels.js');
+  for (const [key, kinds] of Object.entries(HOUSE)) for (const kind of kinds) assert.equal(householdShareKey(kind, 'x'), key, kind);
+  for (const [id, key] of Object.entries(SETTINGS)) assert.equal(householdShareKey('settings', id), key, id);
+  assert.equal(householdShareKey('settings', 'colour-A'), '');
+});
 
 test('the level of one household app opens nothing of the other; B\'s own level does not change what B may do', async () => {
   await level('A', ['grocery'], 'edit'); await level('B', ['grocery', 'chores'], 'edit');

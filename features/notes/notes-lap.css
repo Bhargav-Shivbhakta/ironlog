@@ -63,7 +63,8 @@ html[data-nt-lap] .nmenu{max-height:calc(100dvh - 16px);overflow:auto;width:290p
 .nt-lap .nfoot{position:sticky;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 28px 14px;border-top:1px solid var(--color-line);background:var(--color-surface);z-index:2}
 .nt-lap .nfoot .lab{font-size:.875rem;color:var(--color-ink-2)}
 .nt-lap .fmt{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
-.nt-lap .nl-select{width:auto;min-height:36px;padding-inline:8px;font-size:.8125rem}
+.nt-lap .nl-select{width:auto;min-height:36px;padding-inline:8px 30px;font-size:.8125rem}
+.nt-lap .fmt .select-wrap{flex:none}.nt-lap .fmt .select-wrap .chev{inset-inline-end:8px}
 .nt-lap .nl-sw{display:inline-flex;gap:2px}
 .nt-lap .nl-sw button{appearance:none;border:0;background:none;padding:4px;width:32px;height:32px;border-radius:50%;cursor:pointer}
 .nt-lap .nl-sw span{display:block;width:100%;height:100%;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px var(--cr)}
@@ -101,7 +102,7 @@ html[data-nt-lap] .nmenu{max-height:calc(100dvh - 16px);overflow:auto;width:290p
 .nt-lap .nt-items .nt-row{min-height:42px;gap:8px}
 .nt-lap .nt-items .nt-grip{width:20px;min-width:20px;margin-inline-start:-12px}
 /* with a mouse the editor's tools are the design's small ones (a finger keeps 44 px) */
-@media (pointer:fine){.nt-lap .nbar .icon-btn{width:34px;height:34px;min-width:34px;min-height:34px}.nt-lap .nl-sw{gap:0}.nt-lap .nl-sw button{width:28px}.nt-lap .nl-select{width:104px}.nt-lap .fmt .nl-dv{margin:0 4px}}
+@media (pointer:fine){.nt-lap .nbar .icon-btn{width:34px;height:34px;min-width:34px;min-height:34px}.nt-lap .nl-sw{gap:0}.nt-lap .nl-sw button{width:28px}.nt-lap .nl-select{width:124px}.nt-lap .fmt .nl-dv{margin:0 4px}}
 @media (max-width:900px){.nt-lap{padding-inline:20px}.nt-lap .nl-cols{grid-template-columns:minmax(0,1fr)}.nt-lap .ned-in{padding-inline:18px}.nt-lap .nfoot{padding-inline:18px}}
 @media (prefers-reduced-motion:reduce){.nt-lap *{transition:none!important;animation:none!important}}
 .nt-lap .nl-tb{display:inline-flex;gap:8px;flex:none}

@@ -1,12 +1,12 @@
 // The widget bodies S, M and L and what every size shares (the Today peek loads this file; Wide and Tall are widget-views-wide.js): ported from design/widgets/diet.html (bodyS ... bodyL) onto the model's view (model.js).
-import { ic, esc, fmt, btn, tk, ring, meter } from './html-core.js';
+import { ic, esc, fmt, btn, meter } from './html-core.js';
+import { ringSegments, RING_R } from '../../engines/diet/read.js';
 
-export const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-export const parts = (key) => { const [y, m, d] = key.split('-').map(Number); return { y, m, d, wd: WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] }; };
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const parts = (key) => { const [y, m, d] = key.split('-').map(Number); const n = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); return { y, m, d, wd: DAYS[n].slice(0, 3), day: DAYS[n] }; };
 export const dayShort = (v, off) => (off === 0 ? 'Today' : off === -1 ? 'Yesterday' : off === 1 ? 'Tomorrow' : off < -7 ? parts(v).d + ' ' + MON[parts(v).m - 1].slice(0, 3) : parts(v).wd + ' ' + parts(v).d);
-export const dayLong = (key) => { const p = parts(key); return ({ Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday' })[p.wd] + ', ' + p.d + ' ' + MON[p.m - 1]; };
-const tileNum = (look, big, small) => (look === 'almanac' ? `<div class="t-num">${big}<small>${small}</small></div>` : `<div class="t-big">${big}<small>${small}</small></div>`);
-const tileMeter = (p, big, small) => { const c = 119.4; return `<div class="t-meter"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" class="tr"/><circle cx="23" cy="23" r="19" class="vl" stroke-dasharray="${c}" stroke-dashoffset="${(c * (1 - Math.min(1, Math.max(0, p)))).toFixed(1)}"/></svg><div><div class="numc">${big}</div><div class="lbl2">${small}</div></div></div>`; };
+export const dayLong = (key) => { const p = parts(key); return p.day + ', ' + p.d + ' ' + MON[p.m - 1]; };
 const dayLabel = (v) => dayShort(v.date, v.off);
 
 export function headTools(v, size) {
@@ -14,7 +14,21 @@ export function headTools(v, size) {
   return `<span class="dw-tools"><button type="button" class="icon-btn" data-act="d.day|-1" aria-label="Previous day">${ic('chevron-left', 'icon--s')}</button><button type="button" class="dw-daylbl${v.off !== 0 ? ' off' : ''}" data-act="d.sheet|week" aria-label="${dayLabel(v)}, ${dayLong(v.date)}. Show the week">${dayLabel(v)}</button><button type="button" class="icon-btn" data-act="d.day|1" aria-label="Next day">${ic('chevron-right', 'icon--s')}</button><button type="button" class="icon-btn" data-act="d.menu" aria-haspopup="menu" aria-label="More Diet actions">${ic('ellipsis')}</button></span>`;
 }
 export const sub = (r) => (r.status === 'eaten' ? ic('check') + 'Eaten · ' + fmt(r.kcal) + ' kcal' : r.status === 'skipped' ? 'Skipped' : r.kcal + ' kcal' + (r.choice ? ' · ' + r.nChoices + ' choices' : ''));
-export const ringBtn = (v, sz) => { const left = v.left, big = fmt(Math.abs(left)); return `<button type="button" class="dw-ring dw-tap" data-act="d.sheet|day" aria-label="${big}${left < 0 ? ' kcal over' : ' kcal left'} of ${fmt(v.goals.calories)}. Show the whole day">${ring(v.t.calories / v.goals.calories, sz, big, left < 0 ? 'kcal over' : 'kcal left')}</button>`; };
+// The ring: divided by meal (the default, ringSegments in engines/diet/read.js) or one arc ("Ring: single", widget-views-single.js, loaded only then).
+// A segment opens its meal; the middle opens the day.
+let one = null;
+export const useSingle = (m) => { one = m; };
+const STATE = { eaten: 'eaten', plan: 'planned', skip: 'skipped', extra: 'eaten' };
+export function ringBtn(v, size) {
+  const left = v.left, over = left < 0, eaten = v.ring.centre === 'eaten';
+  const big = fmt(eaten ? v.t.calories : Math.abs(left)), small = eaten ? 'of ' + fmt(v.goals.calories) : over ? 'kcal over' : 'kcal left';
+  const lab = `${big} ${eaten ? 'kcal eaten' : small} of ${fmt(v.goals.calories)}${eaten && over ? ', over' : ''}. Show the whole day`;
+  if (v.ring.mode === 'single') return one.ringOne(v, size, lab, big, small, over);
+  const segs = ringSegments({ rows: v.sorted, extras: v.rows.filter((r) => r.extra).reverse(), goal: v.goals.calories, nextId: v.isToday && v.next ? v.next.id : null });
+  const arcs = segs.map((s) => { const r = s.row, name = r.extra ? 'Extra, ' + r.name : r.slot;
+    return `<circle class="dr-seg ${s.state}${s.next ? ' next' : ''}" cx="75" cy="75" r="${RING_R}" stroke-dasharray="${s.len.toFixed(2)} ${s.circle.toFixed(2)}" stroke-dashoffset="${s.offset.toFixed(2)}" data-act="d.sheet|meal|${r.id}" role="button" tabindex="0" aria-label="${esc(name)}, ${fmt((r.n && r.n.calories) || 0)} kcal, ${STATE[s.state]}${s.next ? ', next' : ''}"/>`; }).join('');
+  return `<div class="ring dr${over ? ' dw-over' : ''}" style="--d:${(size / 16).toFixed(3)}em;--fs:${Math.min(0.19, 0.62 / Math.max(big.length, 1)).toFixed(3)}"><svg viewBox="0 0 150 150"><circle class="dr-track" cx="75" cy="75" r="${RING_R}" aria-hidden="true"/>${arcs}</svg><button type="button" class="ring-label dr-c dw-tap" data-act="d.sheet|day" aria-label="${lab}"><b>${big}</b><small>${small}</small></button></div>`;
+}
 
 export function empty(size) {
   return `<p class="widget-sub">Set a target and plan your meals.</p><div class="wfoot">${btn('setup', 'Set up Diet', 'btn--primary', 'target')}${size === 'S' ? '' : btn('sheet|log', 'Log food', 'btn--neutral', 'plus')}</div>`;
@@ -23,11 +37,7 @@ export function bodyS(v, look) {
   if (!v.hasTargets && !v.count) return empty('S');
   const left = v.left, big = fmt(Math.abs(left)), over = left < 0, nx = v.next;
   const bt = nx ? btn('eat|' + nx.id, 'Ate ' + nx.slot.toLowerCase(), 'btn--secondary', '', `Ate ${nx.slot.toLowerCase()}, ${fmt(nx.kcal)} kcal`) : btn('sheet|log', 'Log food', 'btn--secondary', 'plus');
-  const tb = `<div class="t-bar"><i style="width:${Math.min(100, v.t.calories / v.goals.calories * 100).toFixed(0)}%"></i></div>`, lab = `${big}${over ? ' kcal over' : ' kcal left'}. Show the whole day`;
-  const tap = (inner) => `<button type="button" class="dw-tap" data-act="d.sheet|day" aria-label="${lab}">${inner}</button>`;
-  if (look === 'daylight') return tap(tileMeter(v.t.calories / v.goals.calories, big, over ? 'kcal over' : 'kcal left')) + `<div class="wfoot">${bt}</div>`;
-  if (look === 'almanac') return tap(tileNum(look, big, (over ? 'kcal over' : 'kcal left') + ' of ' + fmt(v.goals.calories))) + tb + `<div class="wfoot">${bt}</div>`;
-  return tap(tileNum(look, big, over ? 'over' : 'left')) + tb + `<p class="wsub">${nx ? nx.slot + ', ' + fmt(nx.kcal) + ' kcal' : 'All meals logged'}</p><div class="wfoot">${bt}</div>`;
+  return v.ring.mode === 'meal' ? `<div class="dr-s">${ringBtn(v, 96)}</div><div class="wfoot">${bt}</div>` : one.smallOne(v, look, bt);
 }
 export function bodyM(v) {
   if (!v.hasTargets && !v.count) return empty('M');

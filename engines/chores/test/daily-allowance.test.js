@@ -28,3 +28,10 @@ test('on the real engine: a new rate keeps what was earned; notes are added, onl
   const app = createApp({ m, eng: e });
   for (const p of ['daily', 'allowance']) { const D = await app.prep(p, undefined, {}), c = app.views[p](m, D); assert.ok(c.b.length > 50, p); }
 });
+
+test('a list may fill its budget exactly, and money keeps its cents', async () => {
+  const { dailyPlan } = await import('../daily.js'), { toMinor } = await import('../allowance.js');
+  const row = (id, minutes) => ({ id, name: id, who: 'a', minutes, status: 'today' });
+  assert.equal(dailyPlan([row('x', 10), row('y', 20)], ['a'], 30)[0].tasks.length, 2);
+  assert.equal(toMinor('0.29'), 29); assert.equal(toMinor('1,15'), 115);
+});

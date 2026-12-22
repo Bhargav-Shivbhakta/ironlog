@@ -8,10 +8,11 @@
     "moneyScan": ["docs/**", "*.md"],
     "moneyPersonalWords": "\\b(salary|income|paycheck|payslip|rent|mortgage|savings|net worth|balance|my budget|our budget|household budget|we (?:spend|earn|pay)|i (?:earn|spend|pay))\\b",
     "moneyProductWords": "\\b(price|pricing|cost|costs|plan|per (?:month|user|year)|billed|subscription|tier|free|trial|alert|estimate)\\b|/mo\\b|/yr\\b",
-    "sampleFiles": ["design/**", "docs/**", "tools/design/**", "**/*.test.js", "**/test/**", "**/fixtures/**", "features/diet/sample.js"],
+    "sampleFiles": ["design/**", "docs/**", "tools/design/**", "**/*.test.js", "**/test/**", "**/fixtures/**", "features/diet/sample.js", "features/training/sample.js", "features/training/dev.js", "tools/perf/hotpaths.js"],
     "sampleNote": "mockup or documentation numbers: real or made up cannot be told by a script, so the Privacy reviewer confirms (WARN). features/diet/sample.js is the made-up person 'Alex' of the dev page (round numbers), reviewed 2026-12-21; emails and surnames still fail there",
     "allowedEmails": ["noreply@anthropic.com", "noreply@github.com"],
-    "allowedEmailDomains": ["example.com", "example.org", "example.net", "users.noreply.github.com", "test", "hub.test"],
+    "allowedEmailDomains": ["example.com", "example.org", "example.net", "users.noreply.github.com", "test", "hub.test", "example", "resend.dev", "your-verified-domain", "invalid", "gserviceaccount.com"],
+    "allowedEmailDomainsNote": "'example' is a reserved top-level domain (RFC 2606), resend.dev is the mail provider's test sender, your-verified-domain is a fill-in, .invalid is reserved, gserviceaccount.com are machine accounts: none is a person",
     "surnameHashes": ["48bfb9a2e02215259c5ca739e46285a2996ef639edda19c1991921bb1cbc0de8"],
     "surnameAllowedContext": "[Bb]hargav-[Ss]hivbhakta(?:/ironlog|\\.github\\.io)",
     "weightRange": [35, 250]

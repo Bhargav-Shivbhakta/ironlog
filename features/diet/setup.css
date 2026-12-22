@@ -116,7 +116,7 @@
 .su-plabel{margin:0;color:var(--color-ink-2);font-size:var(--type-subhead-size)}
 .su-pcard .list{background:transparent}
 .su-target{display:flex;align-items:baseline;gap:var(--space-2);justify-content:center;flex-wrap:wrap;padding-block:var(--space-3)}
-.su-target b{font-size:calc(3.25rem * var(--text-scale));line-height:1.05;font-weight:var(--font-weight-bold);letter-spacing:-.02em}
+.su-target b{font-size:var(--type-display-size);line-height:1.05;font-weight:var(--font-weight-bold);letter-spacing:-.02em}
 .su-target span{color:var(--color-ink-2);font-size:var(--type-title-3-size)}
 .su-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);width:100%}
 .su-tile{display:grid;gap:2px;background:var(--color-fill);border-radius:var(--radius-md);padding:var(--space-3);text-align:left;min-width:0}

@@ -27,7 +27,7 @@ Notes, not fails:
 - The L List view at 1440 shows a "Tomorrow, 15 December" heading with no rows under it, then "30 more" (`L-1440.png`).
 - Moving the time of the grid with the mouse only works once the block is scrolled into view inside the grid. That is normal behaviour, noted because a test that drags without scrolling will see nothing happen.
 - Editing a yearly day that is more than 30 days away takes Search (More, Search, type, the row, Edit, Save). The mockup counts 3 taps.
-- The golden test uses the live app's profile key `'Bhargav'` (`engines/calendar/test/golden.test.js:37`) to drive the live function. That is test-only and needed. The emails in the tests are made-up (`a@b.com`, `pat@x.com`).
+- The golden test uses the live app's owner profile key (`engines/calendar/test/golden.test.js:37`) to drive the live function. That is test-only and needed. The emails in the tests are made-up (`a@example.com`, `pat@example.org`).
 
 ## Checks run
 

@@ -1,6 +1,5 @@
 // History (TRN-190 to 203): workouts, check-ins and cardio by week; dates, day, workout, search, sort and jump; open, edit, delete one,
 // many or a whole week; Recently deleted. Every change has Undo. Rows and writes come from engines/training (histview, history-edit).
-import { openSheet } from '../../core/ui/sheet.js';
 import { dailyRows, liftRows, cardioRows, groupByWeek, isWeekOpen, liftFilterOptions, defaultFilters, histLiftView } from '../../engines/training/histview.js';
 import { addDays, weekday } from '../../engines/time/civil.js';
 import { dayName } from '../../engines/training/checkin.js';
@@ -34,8 +33,8 @@ function row(ctx, H, table, r, units) {
   const s = summary(table, r), open = H.open.has(table + r.rowId), name = s.title + ' on ' + niceDate(r.date, ctx.today), id = esc(r.rowId);
   const lead = H.select ? `<button type="button" class="tick" data-act="tp.pick|${id}" aria-pressed="${H.sel.has(r.rowId)}" aria-label="Select ${esc(name)}"><span>${ic('check')}</span></button>` : '';
   return `<li class="tr-row" data-date="${r.date}"><div class="row">${lead}<button type="button" class="tr-open" data-act="tp.${H.select ? 'pick' : 'open'}|${id}" aria-expanded="${open}"><span class="row-text"><span class="row-title">${esc(niceDate(r.date, ctx.today))}</span><span class="row-sub">${esc(s.title)}${s.sub ? ' · ' + esc(s.sub) : ''}</span></span>${ic(open ? 'chevron-up' : 'chevron-down', 'icon--s')}</button>` +
-    (H.select ? '' : iconButton('edit|' + id, 'pencil', 'Edit ' + name) + iconButton('del|' + id, 'trash-2', 'Delete ' + name)) + '</div>' +
-    (open ? `<div class="tr-detail">${detail(table, r, units)}${button('edit|' + id, 'Edit', 'btn--neutral', 'pencil')}</div>` : '') + '</li>';
+    (H.select ? '' : iconButton('edit|' + id, 'pencil', (H.edit === table + r.rowId ? 'Stop editing ' : 'Edit ') + name, H.edit === table + r.rowId ? ' aria-pressed="true"' : '') + iconButton('del|' + id, 'trash-2', 'Delete ' + name)) + '</div>' +
+    (H.edit === table + r.rowId ? inlineEdit(table, r, units) : open ? `<div class="tr-detail">${detail(table, r, units)}${button('edit|' + id, 'Edit', 'btn--neutral', 'pencil')}</div>` : '') + '</li>';
 }
 function list(ctx, D) {
   const H = state(ctx), rows = rowsFor(H.table, D.data, H.f), groups = groupByWeek(rows);
@@ -129,36 +128,45 @@ export const acts = {
     const H = state(ctx), out = await ctx.engine.history.exportCsv(H.table, H.f); if (!out) return ctx.say('Nothing to export with these filters', null, 'error');
     const { download } = await import('./pages-backup.js'); download(out.csv, out.filename, 'text/csv'); ctx.say(plural(out.count, 'row') + ' saved');
   },
-  edit: (ctx, id) => editSheet(ctx, id),
+  edit: (ctx, id) => { const H = state(ctx), k = H.table + id; H.edit = H.edit === k ? null : k; if (H.edit) H.open.add(k); redrawList(ctx); if (H.edit) setTimeout(() => { const f = ctx.body && ctx.body.querySelector('[data-edit] input'); if (f) f.focus(); }, 0); },
+  eset: async (ctx, what, el) => { const root = el.closest('[data-edit]'); if (!root) return; editSet(root, el, what); await saveEdit(ctx, root); },
 };
 export function input(ctx, k, el) { if (k === 'search') { state(ctx).f.search = el.value.trim().toLowerCase(); redrawList(ctx); } }
 export function change(ctx, k, el) {
+  if (k === 'edit') { const root = el.closest('[data-edit]'); if (root) saveEdit(ctx, root); return; }
   const H = state(ctx);
   if (k === 'jump') { H.jump = el.value; return; }
   H.f[k] = el.value; if (k === 'from' || k === 'to') H.weeks = {}; ctx.redraw();
 }
 
-// ---- edit one record (TRN-197) ----
-const inp = (id, label, v, mode = 'decimal') => field('te-' + id, label, v, `inputmode="${mode}" data-f="${id}"`);
-const setRow = (i, w, r, unit) => `<div class="tr-set" data-set="${i}"><span class="n">${i + 1}</span><input class="input" inputmode="decimal" autocomplete="off" data-w value="${w ?? ''}" aria-label="Weight in ${unit}, set ${i + 1}"><input class="input" inputmode="numeric" autocomplete="off" data-r value="${r ?? ''}" aria-label="Reps, set ${i + 1}"><button type="button" class="icon-btn" data-rm aria-label="Remove set ${i + 1}">${ic('trash-2', 'icon--s')}</button></div>`;
+// ---- edit one record (TRN-197), in place: each change is saved at once, with Undo (LAUNCH A8; the A2 proposal) ----
+// The same fields serve the History page (inside the row) and the laptop History inspector (laptop.js): editBody draws them, readEdit reads them, saveEdit saves.
+const inp = (id, label, v, mode = 'decimal') => field('te-' + id, label, v, `inputmode="${mode}" data-f="${id}" data-tpc="edit"`);
+const setRow = (ei, i, w, r, unit) => `<div class="tr-set" data-set="${i}"><span class="n">${i + 1}</span><input class="input" id="te-w-${ei}-${i}" inputmode="decimal" autocomplete="off" data-w data-tpc="edit" value="${w ?? ''}" aria-label="Weight in ${unit}, set ${i + 1}"><input class="input" id="te-r-${ei}-${i}" inputmode="numeric" autocomplete="off" data-r data-tpc="edit" value="${r ?? ''}" aria-label="Reps, set ${i + 1}"><button type="button" class="icon-btn" data-act="tp.eset|rm" data-tl="eset|rm" aria-label="Remove set ${i + 1}">${ic('trash-2', 'icon--s')}</button></div>`;
 export function editBody(table, r, units) {
-  if (table === 'lift') return (r.w.exercises || []).map((e, ei) => { const u = units[e.id] || 'kg'; return `<fieldset class="tr-exedit" data-ex="${ei}" data-unit="${u}"><legend>${esc(e.name)}</legend><div class="tr-set tr-sethead" aria-hidden="true"><span class="n">Set</span><span>${u}</span><span>Reps</span><span></span></div>${(e.sets || []).map((s, i) => setRow(i, s.weight, s.reps, u)).join('')}<button type="button" class="btn btn--neutral btn--s" data-add="${(e.sets || []).length}">${ic('plus', 'icon--s')}<span>Add set</span></button></fieldset>`; }).join('');
-  if (table === 'daily') { const d = r.doc.data; return `<div class="tr-grid2">${inp('weight', 'Weight (kg)', d.weight)}${inp('waist', 'Waist (cm)', d.waist)}${inp('steps', 'Steps', d.steps, 'numeric')}${inp('sleep', 'Sleep (h)', d.sleep)}${inp('water', 'Water (L)', d.water)}</div>${field('te-notes', 'Notes', d.notes, 'data-f="notes"')}`; }
-  const e = r.e; return `${field('te-machine', 'Machine', e.machine, 'data-f="machine"')}<div class="tr-grid2">${inp('duration', 'Minutes', e.duration)}${inp('speed', 'Speed (mph)', e.speed)}${inp('incline', 'Incline (%)', e.incline)}${inp('distance', 'Distance (mi)', e.distance)}${inp('elevation', 'Elevation (ft)', e.elevation)}${inp('activeCal', 'Active kcal', e.activeCal)}${inp('totalCal', 'Total kcal', e.totalCal)}${inp('avgHr', 'Heart rate', e.avgHr)}${inp('avgPace', 'Pace', e.avgPace, 'text')}${inp('effort', 'Effort', e.effort, 'text')}</div>${field('te-notes', 'Notes', e.notes, 'data-f="notes"')}`;
+  if (table === 'lift') return (r.w.exercises || []).map((e, ei) => { const u = units[e.id] || 'kg'; return `<fieldset class="tr-exedit" data-ex="${ei}" data-unit="${u}"><legend>${esc(e.name)}</legend><div class="tr-set tr-sethead" aria-hidden="true"><span class="n">Set</span><span>${u}</span><span>Reps</span><span></span></div>${(e.sets || []).map((s, i) => setRow(ei, i, s.weight, s.reps, u)).join('')}<button type="button" class="btn btn--neutral btn--s" data-act="tp.eset|add" data-tl="eset|add" data-n="${(e.sets || []).length}" id="te-add-${ei}">${ic('plus', 'icon--s')}<span>Add set</span></button></fieldset>`; }).join('');
+  if (table === 'daily') { const d = r.doc.data; return `<div class="tr-grid2">${inp('weight', 'Weight (kg)', d.weight)}${inp('waist', 'Waist (cm)', d.waist)}${inp('steps', 'Steps', d.steps, 'numeric')}${inp('sleep', 'Sleep (h)', d.sleep)}${inp('water', 'Water (L)', d.water)}</div>${field('te-notes', 'Notes', d.notes, 'data-f="notes" data-tpc="edit"')}`; }
+  const e = r.e; return `${field('te-machine', 'Machine', e.machine, 'data-f="machine" data-tpc="edit"')}<div class="tr-grid2">${inp('duration', 'Minutes', e.duration)}${inp('speed', 'Speed (mph)', e.speed)}${inp('incline', 'Incline (%)', e.incline)}${inp('distance', 'Distance (mi)', e.distance)}${inp('elevation', 'Elevation (ft)', e.elevation)}${inp('activeCal', 'Active kcal', e.activeCal)}${inp('totalCal', 'Total kcal', e.totalCal)}${inp('avgHr', 'Heart rate', e.avgHr)}${inp('avgPace', 'Pace', e.avgPace, 'text')}${inp('effort', 'Effort', e.effort, 'text')}</div>${field('te-notes', 'Notes', e.notes, 'data-f="notes" data-tpc="edit"')}`;
 }
-function editSheet(ctx, id) {
-  const H = state(ctx), table = H.table, r = rowOf(ctx, id); if (!r) return;
-  const h = openSheet({ title: 'Edit ' + NOUN[table][0] + ' · ' + niceDate(r.date, ctx.today), detent: 'large', body: editBody(table, r, ctx.data.units),
-    footer: '<button type="button" class="btn btn--neutral" data-act="sheet.close">Cancel</button><button type="button" class="btn btn--primary" data-save>Save changes</button>' });
-  h.el.dataset.app = 'training'; h.el.classList.add('tr-edit');
-  h.el.addEventListener('click', async (e) => {
-    const rm = e.target.closest('[data-rm]'); if (rm) { rm.closest('.tr-set').remove(); return; }
-    const add = e.target.closest('[data-add]'); if (add) { const i = +add.dataset.add; add.dataset.add = i + 1; const prev = [...add.parentNode.querySelectorAll('.tr-set[data-set]')].pop(); add.insertAdjacentHTML('beforebegin', setRow(i, prev && prev.querySelector('[data-w]').value, prev && prev.querySelector('[data-r]').value, add.parentNode.dataset.unit)); return; }
-    if (!e.target.closest('[data-save]')) return;
-    const hist = ctx.engine.history; let res;
-    if (table === 'lift') res = await hist.editLift(id, [...h.body.querySelectorAll('[data-ex]')].map((x) => [...x.querySelectorAll('.tr-set[data-set]')].map((s) => ({ set: +s.dataset.set, w: s.querySelector('[data-w]').value.replace(',', '.'), r: s.querySelector('[data-r]').value }))));
-    else { const form = Object.fromEntries([...h.body.querySelectorAll('[data-f]')].map((x) => [x.dataset.f, x.value])); res = table === 'daily' ? await hist.editDaily(id, form) : await hist.editCardio(id, form); }
-    if (typeof res === 'string') return ctx.say(res, null, 'error');
-    await h.close(true); await done(ctx, res);
-  });
+// the fields in place, with a Done that closes them; root carries the record: data-edit="<table>|<rowId>"
+export const inlineEdit = (table, r, units, done = 'tp.edit|' + esc(r.rowId)) => `<div class="tr-detail tr-inline" data-edit="${table}|${esc(r.rowId)}">${editBody(table, r, units)}<div class="tr-inline-foot">${done.startsWith('tp.') ? `<button type="button" class="btn btn--neutral btn--s" data-act="${done}">Done</button>` : `<button type="button" class="btn btn--neutral btn--s" data-tl="${done}">Done</button>`}</div></div>`;
+export function readEdit(table, root) {
+  if (table === 'lift') return [...root.querySelectorAll('[data-ex]')].map((x) => [...x.querySelectorAll('.tr-set[data-set]')].map((s) => ({ set: +s.dataset.set, w: s.querySelector('[data-w]').value.replace(',', '.'), r: s.querySelector('[data-r]').value })));
+  return Object.fromEntries([...root.querySelectorAll('[data-f]')].map((x) => [x.dataset.f, x.value]));
+}
+// save what the fields say now; ctx: {engine, say, changed}; a wrong value is said and nothing is saved
+export async function saveEdit(ctx, root) {
+  const [table, id] = root.dataset.edit.split('|'), hist = ctx.engine.history, v = readEdit(table, root);
+  const res = table === 'lift' ? await hist.editLift(id, v) : table === 'daily' ? await hist.editDaily(id, v) : await hist.editCardio(id, v);
+  if (typeof res === 'string') return ctx.say(res, null, 'error');
+  if (!res) return null;
+  await ctx.changed(); ctx.say(res.toast, () => ctx.engine.history.undo());
+  return res;
+}
+// add or remove a set row in the fields, then save (a new row copies the last one)
+export function editSet(root, el, what) {
+  const fs = el.closest('fieldset'); if (!fs) return;
+  if (what === 'rm') { el.closest('.tr-set').remove(); return; }
+  const prev = [...fs.querySelectorAll('.tr-set[data-set]')].pop(), n = +el.dataset.n; el.dataset.n = n + 1;      // a new set: an index past the stored ones
+  el.insertAdjacentHTML('beforebegin', setRow(+fs.dataset.ex, n, prev && prev.querySelector('[data-w]').value, prev && prev.querySelector('[data-r]').value, fs.dataset.unit));
 }

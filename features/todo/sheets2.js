@@ -13,7 +13,7 @@ import { cardHtml } from './insights.js';
 import { BRAND } from '../../core/brand.js';
 
 const sg = (h, body, c) => `<div class="sg"><p class="sg-h">${h}${c ? ` <span class="c">${esc(c)}</span>` : ''}</p>${body}</div>`;
-const note = (t) => `<p class="pv-note" style="font-size:15px">${t}</p>`;
+const note = (t) => `<p class="pv-note" style="font-size:var(--type-subhead-size)">${t}</p>`;
 // an info button: a tap shows one short line under the row, a second tap hides it (a tooltip never shows on a phone)
 const info = (V, k, label, text) => `<button type="button" class="icon-btn" data-act="td.info|${esc(k)}" aria-expanded="${!!(V.ui.info && V.ui.info[k])}" aria-label="About ${esc(label)}">${ic('info', 'icon--s')}</button>`;
 const infoLine = (V, k, text) => (V.ui.info && V.ui.info[k] ? `<p class="wsub" role="note">${esc(text)}</p>` : '');
@@ -30,19 +30,19 @@ export function capture(V, S) {
     + `<textarea class="input" data-in="td.cap.text" rows="5" placeholder="Call the plumber Thursday, buy rice, ask Sam about the parcel" aria-label="A list of tasks" maxlength="4000">${esc(S.text || '')}</textarea>`
     + `<div class="chips">${btn('td.cap.go', 'Check them', 'btn--primary btn--s', 'list-checks')}${V.status.voice ? btn('td.cap.say', 'Say it', 'btn--secondary btn--s', 'mic') : ''}${ai ? btn('td.cap.ai', 'Split better', 'btn--secondary btn--s', 'sparkles') : btn('td.sheet|settings', 'AI is off', 'btn--plain btn--s', 'sparkles')}</div>`
     + (S.msg ? `<div class="notice">${ic('info')}<div class="notice-text"><p>${esc(S.msg)}</p></div></div>` : '')
-    + (P.length ? sg('Tasks', `<div class="inlist">${P.map((p, i) => `<div class="wl"><span class="t"><span class="tt">${esc(p.task.title)}</span><small style="display:block;color:var(--color-ink-2);font-size:13px">${p.chips.map((c) => esc(c.label)).join(' · ') || 'No day'}</small></span><button type="button" class="icon-btn" data-act="td.cap.rm|${i}" aria-label="Remove ${esc(p.task.title)}">${ic('x')}</button></div>`).join('')}</div>`, String(P.length)) : ''),
+    + (P.length ? sg('Tasks', `<div class="inlist">${P.map((p, i) => `<div class="wl"><span class="t"><span class="tt">${esc(p.task.title)}</span><small style="display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size)">${p.chips.map((c) => esc(c.label)).join(' · ') || 'No day'}</small></span><button type="button" class="icon-btn" data-act="td.cap.rm|${i}" aria-label="Remove ${esc(p.task.title)}">${ic('x')}</button></div>`).join('')}</div>`, String(P.length)) : ''),
     f: P.length ? `<button type="button" class="btn btn--neutral" data-act="td.sheet.close">Cancel</button><button type="button" class="btn btn--primary" data-act="td.cap.add">${ic('plus')}Add ${P.length === 1 ? 'task' : 'all ' + P.length}</button>` : '' };
 }
 export function filters(V, S) {
   const E = V.engine, f = S.current || {}, saved = E.settings().filters || [];
-  return { t: 'Lists and saved filters', b: sg('Lists', (E.lists().length ? box(E.listCounts().map((l) => `<div class="wl"><span class="t"><span class="tt">${esc(l.name)}</span><small style="display:block;color:var(--color-ink-2);font-size:13px">${l.open} open</small></span>${btn('td.list.rename|' + l.id, 'Rename', 'btn--plain btn--s')}${btn('td.list.del|' + l.id, 'Delete', 'btn--plain btn--s', 'trash-2')}</div>`).join('')) : note('No lists yet.'))
+  return { t: 'Lists and saved filters', b: sg('Lists', (E.lists().length ? box(E.listCounts().map((l) => `<div class="wl"><span class="t"><span class="tt">${esc(l.name)}</span><small style="display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size)">${l.open} open</small></span>${btn('td.list.rename|' + l.id, 'Rename', 'btn--plain btn--s')}${btn('td.list.del|' + l.id, 'Delete', 'btn--plain btn--s', 'trash-2')}</div>`).join('')) : note('No lists yet.'))
       + `<form class="input-wrap" data-form="td.list.add">${ic('plus', 'icon--s lead')}<input class="input" name="q" placeholder="New list" aria-label="New list" maxlength="40"></form>`)
     + sg('Saved filters', (saved.length ? box(saved.map((s) => `<div class="wl"><span class="t"><span class="tt">${esc(s.name)}</span></span>${btn('td.filter.del|' + s.id, 'Delete', 'btn--plain btn--s', 'trash-2')}</div>`).join('')) : note('Nothing saved. Pick a list or a tag, then save it here.'))
       + (f.list || f.tag ? `<form class="input-wrap" data-form="td.filter.save">${ic('list-filter', 'icon--s lead')}<input class="input" name="q" placeholder="Name this filter" aria-label="Name this filter" maxlength="40"></form>` : ''), `${saved.length} of ${E.cap('maxFilters')}`), f: '' };
 }
 export function bin(V) {
   const L = V.engine.bin();
-  return { t: 'Recently deleted', b: note('Deleted tasks stay here for 30 days.') + (L.length ? `<div class="inlist">${L.map((t) => `<div class="wl"><span class="t"><span class="tt">${esc(t.title)}</span><small style="display:block;color:var(--color-ink-2);font-size:13px">${esc(t.due || 'No day')}</small></span>${btn('td.restore|' + t.id, 'Restore', 'btn--secondary btn--s', 'undo-2')}</div>`).join('')}</div>` : empty('trash-2', 'Nothing deleted')), f: L.length ? btn('td.bin.empty', 'Empty for good', 'btn--del', 'trash-2') : '' };
+  return { t: 'Recently deleted', b: note('Deleted tasks stay here for 30 days.') + (L.length ? `<div class="inlist">${L.map((t) => `<div class="wl"><span class="t"><span class="tt">${esc(t.title)}</span><small style="display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size)">${esc(t.due || 'No day')}</small></span>${btn('td.restore|' + t.id, 'Restore', 'btn--secondary btn--s', 'undo-2')}</div>`).join('')}</div>` : empty('trash-2', 'Nothing deleted')), f: L.length ? btn('td.bin.empty', 'Empty for good', 'btn--del', 'trash-2') : '' };
 }
 export function exchange(V, S) {
   const em = S.email;

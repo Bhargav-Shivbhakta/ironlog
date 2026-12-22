@@ -1,7 +1,8 @@
 // The widget bodies S, M, L, Wide, Tall: ported from design/widgets/diet.html (bodyS ... bodyT) onto the model's view (model.js).
-// Two files so the phone's first paint loads only the first: widget-views-core.js (S, M, L and the helpers every size shares), widget-views-wide.js (Wide, Tall).
+// Two files so the phone's first paint loads only the first: widget-views-core.js (S, M, L and the helpers every size shares), widget-views-wide.js (Wide, Tall), widget-views-single.js ("Ring: single").
 import { BODIES_CORE } from './widget-views-core.js';
 import { BODIES_WIDE } from './widget-views-wide.js';
+import './widget-views-single.js';
 import { panLine, banLine } from './widget-views-pan.js';
 export * from './widget-views-core.js';
 export * from './widget-views-wide.js';

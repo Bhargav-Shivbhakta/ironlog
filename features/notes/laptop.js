@@ -51,6 +51,7 @@ export function createLaptop(ctx, live) {
     const bare = none(v), n = { all: v.lists.length, lists: listsFor(v, 'lists').length, notes: listsFor(v, 'notes').length };
     el.querySelector('.nl-tabs').innerHTML = TABS.map((t) => (t === '|' ? '<span class="nl-dv" aria-hidden="true"></span>' : `<button type="button" role="tab" aria-selected="${t[0] === st.tab}" data-act="nt.laptab|${t[0]}">${t[1]}${!bare && t[0] in n ? ` <span class="n">${n[t[0]]}</span>` : ''}</button>`)).join('');
     el.querySelector('.nl-search').hidden = bare;
+    el.querySelector('.nl-tools > [data-act="nt.new"]').style.display = v.who ? 'none' : '';   // on the partner's screen nothing that makes a list is offered
     const who = el.querySelector('.nl-who'); who.innerHTML = v.switchOn ? seg('Person', v.people.map((p) => [p.id, p.name]), v.who || v.me, 'person') : '';
   }
   // a change that keeps the editor as it is (a tick, the name being typed): the header, the list and, when another one is now open, the rest
@@ -105,7 +106,7 @@ export function createLaptop(ctx, live) {
       return { b: h, rows: rowKeys(v, L, S) };
     }
     const fmt = [['bold', 'Bold', 'bold'], ['italic', 'Italic', 'italic'], ['underline', 'Underline', 'underline'], ['|'], ['insertUnorderedList', 'Bulleted list', 'list'], ['insertOrderedList', 'Numbered list', 'list-ordered']];
-    const select = (k, label, opts) => `<select class="select nl-select" data-chg="nt.${k}" aria-label="${label}"${ro ? ' disabled' : ''}>${opts.map((o) => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`;
+    const select = (k, label, opts) => `<span class="select-wrap input-wrap"><select class="input select nl-select" data-chg="nt.${k}" aria-label="${label}"${ro ? ' disabled' : ''}>${opts.map((o) => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>${ic('chevron-down', 'icon--s chev')}</span>`;
     const links = (label, l) => (l.length ? `<p class="sh-sub">${label}</p><div class="chips">${l.slice(0, 20).map((b) => act('pick|' + b.id, esc(b.title || 'Untitled'), 'notebook-pen', 'chip')).join('')}</div>` : '');
     const partner = v.partner && L.space === 'me' && !L.locked ? btn('sendcopy|' + L.id, 'Send a copy to ' + esc(v.partner.name), 'btn--neutral', 'send') : '';
     const h = `<div class="ned-in ned-note"><div class="nbar"><div class="fmt" role="toolbar" aria-label="Format">${fmt.map((b) => (b[0] === '|' ? '<span class="nl-dv" aria-hidden="true"></span>' : `<button type="button" class="icon-btn" data-fmt="${b[0]}" aria-label="${b[1]}" title="${b[1]}"${ro ? ' disabled' : ''}>${ic(b[2])}</button>`)).join('')}<span class="nl-dv" aria-hidden="true"></span>`
@@ -131,11 +132,11 @@ export function createLaptop(ctx, live) {
 
   // ---- the body, by tab ----
   function preview(x) { if (x.locked) return `${ic('lock', 'icon--s')} Locked`; const t = x.kind === 'note' ? htmlToText(x.html || '') : x.items.map((i) => i.t).join(', '); return esc(t.replace(/\s+/g, ' ').trim().slice(0, 120) || 'Empty'); }
-  function grid(v) { const notes = listsFor(v, 'notes'); return notes.length ? `<div class="ngrid">${notes.map((x) => `<button type="button" class="ncard" data-act="nt.pick|${x.id}" data-note="${colOf(x)[4]}"${x.col ? ` style="background:${colOf(x)[2]}"` : ''}><b>${esc(x.n || 'Untitled')}</b><p>${preview(x)}</p><span>${esc((x.ago || '').split(' · ').pop())}${x.share === 'both' ? ', shared' : ''}${x.pin ? ', pinned' : ''}</span></button>`).join('')}</div>` : empty('notebook-pen', 'No notes yet', 'A note keeps text, a drawing or a voice note.', act('new', 'New note', 'plus', 'btn btn--primary')); }
-  function templates() {
+  function grid(v) { const notes = listsFor(v, 'notes'); return notes.length ? `<div class="ngrid">${notes.map((x) => `<button type="button" class="ncard" data-act="nt.pick|${x.id}" data-note="${colOf(x)[4]}"${x.col ? ` style="background:${colOf(x)[2]}"` : ''}><b>${esc(x.n || 'Untitled')}</b><p>${preview(x)}</p><span>${esc((x.ago || '').split(' · ').pop())}${x.share === 'both' ? ', shared' : ''}${x.pin ? ', pinned' : ''}</span></button>`).join('')}</div>` : empty('notebook-pen', 'No notes yet', 'A note keeps text, a drawing or a voice note.', v.who ? '' : act('new', 'New note', 'plus', 'btn btn--primary')); }
+  function templates(v) {
     const mine = E.templates();
-    return `<div class="nl-cols2"><section><h2 class="nl-hh">Your templates</h2>${mine.length ? `<ul role="list">${mine.map((t) => row('layers', t.title, describeStarter(t, 'Your template'), btn('tpl|y|' + t.id, 'Use', 'btn--neutral', '', ` aria-label="Use ${esc(t.title)}"`) + btn('laptpldel|' + t.id, 'Delete', 'btn--plain nl-dng', '', ` aria-label="Delete the template ${esc(t.title)}"`))).join('')}</ul>` : '<p class="nl-none">None yet. Save a checklist as a template from its menu.</p>'}</section>`
-      + `<section><h2 class="nl-hh">Starters</h2><ul role="list">${STARTERS.map((t, i) => row('list-checks', t.title, describeStarter(t, 'Starter'), btn('tpl|s|' + i, 'Use', 'btn--neutral', '', ` aria-label="Use ${esc(t.title)}"`))).join('')}</ul></section></div>`;
+    return `<div class="nl-cols2"><section><h2 class="nl-hh">Your templates</h2>${mine.length ? `<ul role="list">${mine.map((t) => row('layers', t.title, describeStarter(t, 'Your template'), (v.who ? '' : btn('tpl|y|' + t.id, 'Use', 'btn--neutral', '', ` aria-label="Use ${esc(t.title)}"`)) + btn('laptpldel|' + t.id, 'Delete', 'btn--plain nl-dng', '', ` aria-label="Delete the template ${esc(t.title)}"`))).join('')}</ul>` : '<p class="nl-none">None yet. Save a checklist as a template from its menu.</p>'}</section>`
+      + `<section><h2 class="nl-hh">Starters</h2><ul role="list">${STARTERS.map((t, i) => row('list-checks', t.title, describeStarter(t, 'Starter'), v.who ? '' : btn('tpl|s|' + i, 'Use', 'btn--neutral', '', ` aria-label="Use ${esc(t.title)}"`))).join('')}</ul></section></div>`;
   }
   const match = (title) => !st.q || String(title || '').toLowerCase().includes(st.q.toLowerCase());
   function archiveRows() {
@@ -158,8 +159,8 @@ export function createLaptop(ctx, live) {
       column(v); await pane(v, force); return;
     }
     L$.paneState(null);
-    const html = mode === 'templates' ? templates() : mode === 'deleted' ? deletedRows() : mode === 'archive' ? archiveRows() : mode === 'grid' ? grid(v)
-      : empty('notebook-pen', 'No notes or lists yet', 'Start a checklist for the shop or a trip, or write a note.', act('lapnew|check', 'New checklist', 'list-checks', 'btn btn--primary') + act('lapnew|note', 'New note', 'notebook-pen', 'btn btn--neutral') + act('new|tpl', 'From a template', 'layers', 'btn btn--neutral'));
+    const html = mode === 'templates' ? templates(v) : mode === 'deleted' ? deletedRows() : mode === 'archive' ? archiveRows() : mode === 'grid' ? grid(v)
+      : empty('notebook-pen', 'No notes or lists yet', 'Start a checklist for the shop or a trip, or write a note.', v.who ? '' : act('lapnew|check', 'New checklist', 'list-checks', 'btn btn--primary') + act('lapnew|note', 'New note', 'notebook-pen', 'btn btn--neutral') + act('new|tpl', 'From a template', 'layers', 'btn btn--neutral'));
     const f = body.contains(document.activeElement) && document.activeElement.dataset.act, same = body.dataset.mode === mode;
     body.dataset.mode = mode; const y = body.scrollTop; body.innerHTML = html; body.scrollTop = same ? y : 0;
     if (f) { const x = body.querySelector(`[data-act="${CSS.escape(f)}"]`); if (x) x.focus({ preventScroll: true }); }

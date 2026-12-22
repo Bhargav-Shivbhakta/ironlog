@@ -47,7 +47,7 @@ export function installChores({ model: m, registry, today, look = () => document
 
   // ---------- the host: sheets, menus, app pages (lazy) ----------
   const loadApp = () => import('./lazy.js').then((L) => L.createApp({ m, eng }));
-  const loadHost = () => hostP || (hostP = import('./host.js').then(({ createHost }) => (host = createHost({ m, eng, refresh, say, run, router, loadApp }))));
+  const loadHost = () => hostP || (hostP = import('./host.js').then(({ createHost }) => (host = createHost({ m, eng, refresh, say, run, router, loadApp, laptop: () => page }))));
   if (typeof requestIdleCallback === 'function') requestIdleCallback(() => loadHost().catch(() => {}), { timeout: 4000 });
   const onErr = (x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); };
 

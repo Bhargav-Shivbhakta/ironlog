@@ -1,8 +1,7 @@
 /* Training laptop pages (design/laptop-pages-b.html, training-*): the drawing's own rules, scoped to the Training page. The page frame (title, tabs,
    tools, More menu) is features/laptop/laptop-page.css. Generated from the drawing's style block for the classes these screens use, then the additions
    below it for what the drawing draws as a picture and the app makes real (typed fields, buttons as rows, the hit areas). */
-.lp[data-app="training"]{--a:#5DB800;--ai:#397E00;--as:#ECF6E0;--ab:#397E00;--ao:#FFF;--g:#4A9300;--sel:#0A6CFF}
-html[data-theme="dark"] .lp[data-app="training"]{--a:#B6F23E;--ai:#B6F23E;--as:#33401F;--ab:#B6F23E;--ao:#000;--g:#B6F23E}
+.lp[data-app="training"]{--a:var(--app-training-accent);--ai:var(--app-training-ink);--as:var(--app-training-soft);--ab:var(--app-training-button);--ao:var(--app-training-on-button);--g:var(--app-training-graphic)}
 .lp[data-app="training"] .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .lp[data-app="training"] .btn .ic,.lp[data-app="training"] .chip .ic,.lp[data-app="training"] .pr .ic,.lp[data-app="training"] .dd .ic{width:16px;height:16px;stroke-width:2}
 .lp[data-app="training"] .dn{display:flex;align-items:center;gap:2px;font-size:15px}

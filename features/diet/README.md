@@ -102,6 +102,40 @@ AUT-031 (low stock to list) and AUT-033 (plan to list) now run in `engines/autom
 - **Server tasks needed**: `diet.importRecipe {url}` -> `{name, servings, ingredients: [text]}` (SSRF-safe fetch).
 - **Poke** is a message through the phone's share sheet, not a push notification.
 
+## Calorie ring by meal (A1, restored 2026-12-22)
+The old Hub ring is back on S, M, L, Wide and Tall: one segment a meal, sized by its calories, added food after them, small gaps; skipped dim, the next meal heavier, "over" in the warning colour; a tap (or Enter) opens the meal, the middle opens the day. Diet settings has "Ring: By meal / Single" and "Ring centre: Left / Eaten of goal" (there, because the shell does not pass the widget gear menu's settings to widgets). Maths: `ringSegments` in `engines/diet/read.js`, checked against the old code (`engines/diet/test/ring.test.js`). Differences: "next" is the widget's own next meal (the old one had a 45-minute grace); Enter on a segment works once the full widget has loaded (on idle). Not OK'd as a mockup.
+
+## A1: every original control and its place (checked in code, not by a click-by-click replay of the old app)
+| Original (apps/diet.html, diet-v2.js, old Hub widget) | Now |
+|---|---|
+| Ring by meal, tap a segment, centre left / eaten | Ring (above) |
+| Ate it, Skip, Undo, meal choice | Meal rows, meal sheet (`d.eat`, `d.skip`, `d.unrow`, `d.m.opt`) |
+| Change amounts, add/remove an ingredient, replace a meal | Meal sheet (`d.m.qty`, `d.m.addfood`, `d.m.remove`, `d.m.replace`) |
+| How it felt, note | Meal sheet |
+| Log food, search, plate builder, presets, quick add, saved meals, custom food | Log sheet (`d.l.*`) |
+| Label photo, barcode, AI lookup, voice | Log sheet, behind the switches; live camera scan is native |
+| Quick-log the whole day, copy yesterday | `d.logall`, `d.wcopy` |
+| Today / week view, date picker, move week, past days | Week sheet (`d.wk`, `d.wsel`), History date field |
+| History list, delete a day | History sheet (`d.a.hdel`) |
+| Meal slots: add, edit, delete | Meals of the day (`d.a.slot`, `d.a.sdel`) |
+| Extra planned meal, recipe to / from a meal | Meals of the day, Plan my week |
+| Recipes: add, edit, delete, save and log | Recipes (`d.a.recipe`, `d.a.rsave`, `d.a.rdel`, `d.a.rsavelog`) |
+| Cooking yield (calculate, load, save) | `d.a.yield`, `d.a.ysave` |
+| Family cook (pick, add, remove, tick, make) | Cook together (`d.a.co`, `d.a.ci`, `d.a.cm`, `d.a.cgo`, `d.x.cstart`, `d.x.plates`) |
+| Foods: add, edit, delete | Food list (`d.a.food`, `d.a.fsave`, `d.a.fdel`) |
+| Pantry, running low, restock, buy | Pantry and Running low (`d.p.*`, `d.buy`, `d.buyall`) |
+| Bundles (open, add, change, units, confirm) | Plate builder and saved meals |
+| Daily goals | Daily goals (`d.a.gsave`) |
+| Phase menu: apply, restore | Programme menu (`d.a.puse`, `d.a.pback`), made general |
+| Progress charts | Progress (`d.a.range`) |
+| Export, import | Backup (`d.a.save`, `d.a.restore`) |
+| Restore original plans | Diet settings (`d.a.orig`), copies only |
+| Protein shake button | Pinned food (`d.whey`, `d.l.pin`) |
+| **Changed or missing** | |
+| "Reset data": also wiped history and pantry | Not offered. Only the plans can be restored. Needs a CEO OK |
+| Profile switch (two fixed people), own AI key | Identity (Me / partner); key moved to Settings |
+| Quick add / Full plan mode switch, star a meal, collapse the macros card | Dropped (P-1 list below) |
+
 ## Not done
 - **Diet app pages**: see Launch round above. DIET-186 (help card), 191 and 192 (app navigation) are for the Hub door. The page routes work only once the shell's route table has them.
 - **Programme menu** (DIET-182, made general): a person builds phases (dates, calories, protein) and uses one; Diet swaps the daily numbers and keeps the old ones. It does not swap recipes or the planned meals of a phase (the original did); a phase only carries numbers. A Training programme attaches its phases with `engine.library.menus.attach({id, name, link: {app: 'training', id}, phases: [{id, name, from, to, kcal, protein, carbs?, fat?}]})`; nothing in Training calls it yet.

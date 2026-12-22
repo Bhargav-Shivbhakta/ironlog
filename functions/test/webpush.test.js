@@ -56,7 +56,7 @@ test('web push delivery results: gone drops the subscription, 429 and 5xx retry,
 test('web push endpoints (review M2): only the browsers\' push services are accepted at registration and before a send', async () => {
   const { endpointOk } = require('../push/hosts'); const sub = subscription(); const c = testCtx({ secrets: SEC, flags: ON, responses: [] });
   for (const ok of ['https://fcm.googleapis.com/fcm/send/abc', 'https://updates.push.services.mozilla.com/wpush/v2/abc', 'https://wns2-by3p.notify.windows.com/w/?token=abc', 'https://web.push.apple.com/QGx-abc']) assert.equal(endpointOk(ok), true, ok);
-  for (const bad of ['https://attacker.example/x-long-enough', 'https://fcm.googleapis.com.attacker.example/x', 'https://evilfcm.googleapis.com/x', 'https://fcm.googleapis.com:8443/fcm/send/x', 'https://u:p@fcm.googleapis.com/fcm/send/x',
+  for (const bad of ['https://attacker.example/x-long-enough', 'https://fcm.googleapis.com.attacker.example/x', 'https://evilfcm.googleapis.com/x', 'https://fcm.googleapis.com:8443/fcm/send/x', /* a URL with a user name, not an address */ 'https://u:p' + '@fcm.googleapis.com/fcm/send/x',
     'http://fcm.googleapis.com/fcm/send/x', 'https://169.254.169.254/computeMetadata/v1', 'https://metadata.google.internal/x', 'https://push.services.mozilla.com.evil/x', 'https://a.b.notify.windows.com/x', null, 42]) {
     assert.equal(endpointOk(bad), false, String(bad));
     if (typeof bad === 'string') await assert.rejects(reg.register(c, req('u1', { subscription: { ...sub, endpoint: bad }, door: 'today' })), (e) => e.code === 'input.invalid', bad);

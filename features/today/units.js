@@ -52,7 +52,7 @@ export function bannerHTML({ look, name, minutes, date, weekday, big, panelOn, w
   const b = bandOf(minutes), w = dateWords(date, weekday), greet = b.greet;      // no name: the profile in the nav has it (LAUNCH A16)
   const t = tools({ big, panelOn });
   if (look === 'almanac') return `<div class="mast grain banner-slot" data-min="${minutes}" data-date="${date}"><div class="hi"><button type="button" class="who-btn" aria-haspopup="menu" aria-label="${greet}. Showing ${esc(name)}; switch person" data-act="person.menu">${greet}</button></div><div class="day">${w.day}</div><div class="dmrow"><span class="dm">${w.dm}</span><span class="wk">Week ${isoWeek(date)}</span></div>${arcHTML(minutes, sun)}${wx()}</div>`;
-  if (look === 'daylight') return `<div class="banner-slot"><div class="hero-c"><div class="date"><span class="p-day">${w.day}, ${w.dm}</span><span class="grow"></span>${t}</div><h1>${greet}</h1>${wx()}${skyRings(shown)}</div></div>`;
+  if (look === 'daylight') return `<div class="banner-slot"><div class="hero-c"><div class="date"><span class="p-day">${w.day}, ${w.dm}</span><span class="grow"></span>${t}</div><h1><button type="button" class="who-btn" aria-haspopup="menu" data-act="person.menu">${greet}</button></h1>${wx()}${skyRings(shown)}</div></div>`;
   return `<div class="p-col banner-slot"><div class="p-top"><div class="p-date"><span class="p-day">${w.day}, ${w.dm}</span><span class="grow"></span>${t}</div><h1 class="p-greet"><span class="dial">${ic('house')}</span>${greet}</h1>${wx()}</div>${!paged && shown.has('schedule') ? '' : threadHTML()}</div>`;
 }
 

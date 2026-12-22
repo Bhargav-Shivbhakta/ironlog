@@ -2,7 +2,7 @@
    Menus (.cm-menu) are the mockup's .ov-menu on a fixed position. Sheets use the kit sheet (core/ui/sheet.js). */
 .widget--W[data-app="schedule"]{--w-cols:8;--w-rows:4}
 .widget--T[data-app="schedule"]{--w-cols:4;--w-rows:8}
-[data-app="schedule"].cm-menu{position:fixed;z-index:43;min-width:232px;max-width:280px;border-radius:22px;padding:6px;background:var(--color-surface);box-shadow:0 0 0 1px var(--color-line),0 18px 44px -14px rgba(15,20,30,.38);display:grid;animation:mn-in .18s cubic-bezier(.2,.9,.3,1);transform-origin:top right}
+[data-app="schedule"].cm-menu{position:fixed;z-index:43;min-width:232px;max-width:280px;border-radius:22px;padding:6px;background:var(--color-surface);box-shadow:0 0 0 1px var(--color-line),var(--shadow-3);display:grid;animation:mn-in .18s cubic-bezier(.2,.9,.3,1);transform-origin:top right}
 [data-app="schedule"].cm-menu button{appearance:none;border:0;background:transparent;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:14px;color:var(--color-ink);font:500 var(--type-callout-size)/1.3 var(--font-sans);text-align:start;cursor:pointer}
 [data-app="schedule"].cm-menu button:hover{background:var(--color-fill)}
 [data-app="schedule"].cm-menu button .icon{width:19px;height:19px;color:var(--color-ink-2);margin-inline-start:auto}
@@ -34,7 +34,7 @@
 [data-app="schedule"] .wl.missed .t .tt{color:var(--color-ink-2)}
 [data-app="schedule"] .wl.missed small.miss{color:var(--color-danger)}
 [data-app="schedule"] .late{color:var(--color-danger)!important}
-[data-app="schedule"] .who{width:28px;height:28px;font-size:13px}
+[data-app="schedule"] .who{width:28px;height:28px;font-size:calc(.8125rem*var(--text-scale,1))}
 [data-app="schedule"] .wl .who{margin-inline-start:2px}
 [data-app="schedule"] .lnk{appearance:none;border:0;background:transparent;font:600 calc(.9375rem * var(--text-scale))/1.33 var(--font-sans);color:var(--color-accent-ink);min-height:44px;padding:0 10px;border-radius:22px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 [data-app="schedule"] .lnk:hover{background:var(--color-accent-soft)}
@@ -199,7 +199,7 @@
 [data-app="schedule"] .tl-it.trv{background:transparent;box-shadow:inset 0 0 0 1px var(--color-line);border-style:dashed;color:var(--color-ink-2)}
 [data-app="schedule"] .tl-it.done .tl-n{text-decoration:line-through;color:var(--color-ink-2)}
 [data-app="schedule"] .tl-it.sel{box-shadow:inset 3px 0 0 var(--c),0 0 0 2px var(--color-accent)}
-[data-app="schedule"] .tl-it.lifted{box-shadow:0 8px 24px -8px rgba(15,20,30,.45),0 0 0 2px var(--color-accent);z-index:6;transition:none}
+[data-app="schedule"] .tl-it.lifted{box-shadow:var(--shadow-3),0 0 0 2px var(--color-accent);z-index:6;transition:none}
 [data-app="schedule"] .tl-it.fixed{cursor:default}
 [data-app="schedule"] .tl-n{font-size:var(--type-footnote-size);font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [data-app="schedule"] .tl-it small{font-size:var(--type-footnote-size);line-height:1.2;color:var(--color-ink-2);white-space:nowrap}

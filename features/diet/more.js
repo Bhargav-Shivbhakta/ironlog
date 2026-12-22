@@ -3,7 +3,7 @@
 // `goals/prefs` record, so a partner can never read them. Every change has one Undo.
 import { ic, esc, fmt, btn, list, amt } from './html.js';
 import { dayShort } from './widget-views.js';
-import { fasting, meds, recipeImport, nutrientTotals, netCarbs, cleanKeto, buildReport, ALLERGENS } from '../../engines/diet/index.js';
+import { fasting, meds, recipeImport, nutrientTotals, netCarbs, cleanRing, cleanKeto, buildReport, ALLERGENS } from '../../engines/diet/index.js';
 import { addDays } from '../../engines/time/civil.js';
 
 const note = (t) => `<p class="dw-note">${t}</p>`;
@@ -111,6 +111,8 @@ export function moreActions(c) {
     'x.madd': async () => { collect(); const r = meds.addMed(D.meds, D.med, 'md' + Date.now().toString(36)); if (!r.ok) return c.say({ msg: 'Add its name.' }); D.med = null; await change('meds', r.meds, 'Added'); },
     'x.mtake': async (id) => { const next = meds.toggleTaken(D.meds, id, c.today()); await change('meds', next, next.log.some((l) => l.id === id && l.date === c.today()) ? 'Ticked' : 'Unticked'); },
     'x.mrm': async (id) => change('meds', meds.removeMed(D.meds, id), 'Removed'),
+    'x.ring': async (mode) => { const next = cleanRing({ ...(await pref()).ring, mode }); D.ring = next; await change('ring', next); },
+    'x.centre': async (centre) => { const next = cleanRing({ ...(await pref()).ring, centre }); D.ring = next; await change('ring', next); },
     'x.nr': async (n) => { D.nrange = +n; c.redraw(); },
     'x.keto': async (on, el) => { const k = cleanKeto((await pref()).keto); await change('keto', { ...k, on: !!(el && el.checked) }); D.keto = cleanKeto({ ...k, on: !!(el && el.checked) }); c.redraw(); },
     'x.kl': async (d) => { const k = cleanKeto((await pref()).keto), next = cleanKeto({ ...k, limit: k.limit + 5 * +d }); D.keto = next; await change('keto', next); },

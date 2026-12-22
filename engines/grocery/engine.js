@@ -56,8 +56,8 @@ export function createGrocery({ store, bus, today, now = Date.now, rand = Math.r
     const s = await E.settings(), products = await E.products(), lines = E.weekPlan(w, s, products);
     const ops = [{ op: 'create', kind: 'shopWeeks', id: String(w), data: { week: w, completed: false } }, ...lines.map(({ id, ...d }, i) => ({ op: 'create', kind: 'shopLines', id, data: { ...d, ord: i } }))];
     // view only (the household's list is not mine to change): the week is shown as it would be made, and whoever may change it makes it
-    let stored = !o.preview;
-    if (!o.preview) try { await store.batch(ops); } catch (e) { if (e.code !== 'permission-denied') throw e; stored = false; }
+    let stored = !o.preview && !(store.householdWritable && !store.householdWritable('shopWeeks', String(w)));
+    if (stored) try { await store.batch(ops); } catch (e) { if (e.code !== 'permission-denied') throw e; stored = false; }
     return { header: { id: String(w), week: w, completed: false }, lines: lines, stored };
   };
   E.activeWeek = async () => { const s = await E.settings(), ws = await E.weeks(); return Cy.shoppingWeek(s.startDate, today(), (w) => ws.some((x) => x.week === w && x.completed)); };
@@ -131,7 +131,7 @@ export function createGrocery({ store, bus, today, now = Date.now, rand = Math.r
         if (fx.purchase) await t.put('pantryMoves', id + '_' + x.productId, { productId: x.productId, delta: round((line.purchasedQty || 0) * (p ? p.purchaseQty || 1 : 1), 3), qty: line.purchasedQty, reason: 'trip', sourceKind: 'shopLine', sourceId: id, date: today() });
         else await t.del('pantryMoves', id + '_' + x.productId);
       }
-      if (pairs.some(([k]) => k === 'purchasedQty') && Ln.isBought(line) && !Ln.isBought(x)) emit('shop.lineBought', { lineId: id, productId: x.productId || null });
+      if (pairs.some(([k]) => k === 'purchasedQty') && Ln.isBought(line)) emit('shop.lineBought', { lineId: id, productId: x.productId || null });
     }
     return t.done('Saved', { line: { ...line, id } });
   };

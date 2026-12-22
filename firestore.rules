@@ -107,14 +107,20 @@ service cloud.firestore {
     }
     function householdDayKind(k) { return k in ['pantry', 'shopWeeks', 'settings']; }
 
-    // ---------- household records that follow a level (CEO 2026-12-22): the Grocery list and household chores ----------
-    // Both members read them. Whoever started the household may always change them; anyone who joined only while the starter's share doc for that app
-    // (users/{starter}/shares/grocery|chores) says 'edit' (missing = view). If the starter has left, the members who stayed may. data/sharing-levels.js
-    // householdShareKey says the same. Other household records (tasks, events, budget, recipes) are open to both members.
+    // ---------- household records follow a level (CEO 2026-12-22): every household kind ----------
+    // Both members read them. Whoever started the household may always change them; anyone who joined only while the starter's share doc for that kind
+    // (users/{starter}/shares/{key}; Grocery and Chores use the app's name) says 'edit' (missing = view). If the starter has left, the members who stayed
+    // may. data/sharing-levels.js householdShareKey says the same. Person colours (settings/colour-<uid>) have their own rule below.
     function householdShareKey(kind, id) {
       return kind in ['chores', 'choreLog'] ? 'chores'
            : kind in ['products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines'] ? 'grocery'
-           : kind == 'settings' && id in ['chores', 'grocery'] ? id : '';
+           : kind in ['tasks', 'taskLists', 'lists', 'listItems', 'events', 'transactions', 'budgetCategories', 'bills', 'recurring', 'debts', 'accounts', 'investments', 'incomeSources', 'taxReturns'] ? kind
+           : kind in ['occasions', 'occasionCategories'] ? 'events'
+           : kind in ['foods', 'recipes'] ? 'recipes'
+           : kind != 'settings' ? ''
+           : id in ['chores', 'grocery'] ? id
+           : id == 'budget' ? 'transactions'
+           : id == 'notesHousehold' ? 'lists' : '';
     }
     function householdStarter(hid) { return get(/databases/$(database)/documents/households/$(hid)).data.get('createdBy', ''); }
     function householdMay(hid, key) {
@@ -563,7 +569,12 @@ service cloud.firestore {
     function cNoContact(t) { return !t.matches('(?is).*(@|https?:|www[.]|([0-9][ .()-]?){7}).*'); }
     function cNoClaim(t) { return !t.matches('(?is).*\\b(cures?|cured|heals?|healed|diagnos[a-z]*|prescri[a-z]*|guaranteed)\\b.*'); }
     function cName(n) { return n is string && (n == '' || (n.size() <= 20 && n == request.auth.token.get('name', '').split(' ')[0])); }
-    function cSteps(l) { return l is list && l.size() <= 12 && l.join('|').size() <= 720 && cNoContact(l.join('|')) && cNoClaim(l.join('|')); }
+    // Every step is a text of at most 64 characters. join() turns numbers, maps and lists into text, so the joined text is split again and compared with what
+    // was sent: only a list of texts (none holding the separator) comes back the same. Checking each place by itself passed the rules' limit of 1000 expressions.
+    function cSteps(l) {
+      return l is list && l.size() <= 12 && (l.size() == 0 || (l.join('|').split('[|]') == l
+        && l.join('|').matches('[^|]{0,64}([|][^|]{0,64})*') && cNoContact(l.join('|')) && cNoClaim(l.join('|'))));
+    }
     function cRoutine(d) {
       return d.keys().hasOnly(['state', 'title', 'by', 'am', 'pm', 'other', 'at']) && d.keys().hasAll(['state', 'title', 'by', 'am', 'pm', 'other', 'at'])
         && d.state == 'pending' && d.at == request.time && d.title is string && d.title.size() > 0 && d.title.size() <= 40 && cNoContact(d.title) && cNoClaim(d.title)

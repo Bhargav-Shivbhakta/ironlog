@@ -81,7 +81,7 @@ export function createSubs({ m, eng, D, done, redraw, show, app, call = null, lo
     : [`${a.item.name} renews ${day(a.date)}`, $(a.item.amount)];
 
   function listView(K, list) {
-    const t = S.totals(list), f = found(), o = others(f, list), sv = S.savings(list, today()), al = S.alerts(list, today());
+    const t = S.totals(list), f = found(), o = others(f, list), sv = S.savings(list, today()), al = S.alerts(list, today()).filter((a) => a.type !== 'renew');          // a renewal is already on its row (no fact twice)
     const head = t.count ? `You spend ${$(t.yearly, { round: 1 })} a year on ${t.count} subscription${t.count === 1 ? '' : 's'}` : 'No subscriptions confirmed yet';
     const share = t.count ? `${$(t.monthly)} a month${Math.abs(t.yearly - t.mineYearly) > 0.5 ? `, your share ${$(t.mineMonthly)}` : ''}` : '';
     let b = `<div data-subs="total">${K.total(head, share)}</div>`;

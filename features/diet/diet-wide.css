@@ -3,14 +3,14 @@
 .dw-col{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
 .dw-col>*{flex-shrink:0}
 .dw-col2{border-inline-start:1px solid var(--color-line);padding-inline-start:28px;margin-inline-start:-1px}
-.dw-sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:600 calc(.9375rem * var(--text-scale))/1.3333 var(--font-sans);margin-top:2px}
-.dw-sec span{font-weight:500;color:var(--color-ink-2);font-size:calc(.8125rem * var(--text-scale))}
-[data-look="almanac"] .dw-sec b{font:400 calc(1.25rem * var(--text-scale))/1.2 var(--font-serif)}
+.dw-sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:600 var(--type-subhead-size)/1.3333 var(--font-sans);margin-top:2px}
+.dw-sec span{font-weight:500;color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+[data-look="almanac"] .dw-sec b{font:400 var(--type-title-3-size)/1.2 var(--font-serif)}
 .dw-week{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:0!important}
 .dw-week button{min-height:58px!important;align-content:center;gap:3px}
 .dw-week .wb{display:block;width:20px;height:4px;border-radius:2px;background:var(--color-track);overflow:hidden;margin:2px auto 0}
 .dw-week .wb i{display:block;height:100%;background:var(--color-graphic);border-radius:2px}
 .dw-week .wb.plan i{background:var(--color-line-strong)}
 .dw-macs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-3) var(--space-5)}
-.dw-hab .t{font-size:calc(.9375rem * var(--text-scale))}
-.dw-hab .t small{font-size:calc(.8125rem * var(--text-scale))}
+.dw-hab .t{font-size:var(--type-subhead-size)}
+.dw-hab .t small{font-size:var(--type-footnote-size)}

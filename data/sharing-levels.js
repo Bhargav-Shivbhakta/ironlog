@@ -49,11 +49,16 @@ export function createShareLevels({ watchShares, bus = null }) {
   };
 }
 
-// Household records (the Grocery list, household chores) have no owner's tree to share from: each has a share doc of its own, under the app's name
-// (CEO 2026-12-22). The level and override choice that writes all of them is in sharing-choice.js.
-const HOUSEHOLD_SHARE = { chores: 'chores', choreLog: 'chores', products: 'grocery', pantry: 'grocery', pantryMoves: 'grocery', shopWeeks: 'grocery', shopLines: 'grocery' };
-// which share doc governs a household record ('' = none: both members may change it). firestore.rules householdShareKey says the same.
-export const householdShareKey = (kind, id) => HOUSEHOLD_SHARE[kind] || (kind === 'settings' && (id === 'chores' || id === 'grocery') ? id : '');
+// Household records (both people's: the Grocery list, chores, shared tasks, lists, events, money, foods and recipes) have no owner's tree to share from.
+// They follow the household starter's share doc for that kind (CEO 2026-12-22; Grocery and Chores have one under the app's name). The level and
+// override choice that writes all of them is in sharing-choice.js.
+const HOUSEHOLD_SHARE = { chores: 'chores', choreLog: 'chores', products: 'grocery', pantry: 'grocery', pantryMoves: 'grocery', shopWeeks: 'grocery', shopLines: 'grocery',
+  tasks: 'tasks', taskLists: 'taskLists', lists: 'lists', listItems: 'listItems', events: 'events', occasions: 'events', occasionCategories: 'events', foods: 'recipes', recipes: 'recipes',
+  transactions: 'transactions', budgetCategories: 'budgetCategories', bills: 'bills', recurring: 'recurring', debts: 'debts', accounts: 'accounts', investments: 'investments', incomeSources: 'incomeSources', taxReturns: 'taxReturns' };
+const HOUSEHOLD_SETTINGS = { chores: 'chores', grocery: 'grocery', budget: 'transactions', notesHousehold: 'lists' };      // the household's own settings records
+// which share doc governs a household record ('' = none: both members may change it, e.g. person colours). firestore.rules householdShareKey says the same.
+export const householdShareKey = (kind, id) => (kind === 'settings' ? HOUSEHOLD_SETTINGS[id] : HOUSEHOLD_SHARE[kind]) || '';
+export const HOUSEHOLD_KEYS = Object.freeze([...new Set(Object.values(HOUSEHOLD_SHARE))]);
 // May I change the household records under `key`? Whoever started the household always may; anyone who joined needs edit from them.
 export const createHouseholdPermit = ({ me, household, levelOf }) => (key) => {
   const h = household(), by = h && h.createdBy;

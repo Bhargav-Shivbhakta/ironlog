@@ -8,6 +8,8 @@ let bad = 0; const check = (ok, what, d) => { if (!ok) bad++; console.log((ok ? 
 const APPS = ['todo', 'notes', 'calendar', 'diet', 'training', 'water', 'skin', 'pledge', 'chores', 'schedule', 'budget', 'grocery', 'clock'];
 const WANT = process.argv.slice(2);
 const HOUSE = ['grocery', 'chores'];
+// apps whose own screen mixes my records with the household's (tasks, events, money, foods, lists): also checked on my own day
+const MIXED = ['todo', 'notes', 'calendar', 'diet', 'budget'];
 const ROOTS = '.widget,.sheet,.cm-menu,.menu,.c-page,.d-page,.g-lap,.g-page,.t-page,.tr-page,.lp';
 
 async function open(app, level) {
@@ -21,13 +23,13 @@ async function open(app, level) {
   return { b, p, errs };
 }
 // a write counts when the store took it (a refused one changes nothing)
-const spy = (p) => p.evaluate(() => { const s = window.__hub && window.__hub.store; if (!s) return false; window.__writes = []; for (const k of ['create', 'update', 'softDelete', 'hardDelete', 'restore', 'increment', 'batch']) { const f = s[k]; s[k] = async (...a) => { const x = k === 'batch' ? a[0].map((o) => o.kind || (o.ref && o.ref.kind)).join('+') : k === 'create' ? a[0] : a[0] && a[0].kind; const r = await f(...a); window.__writes.push(k + ' ' + x); return r; }; } return true; });
+const spy = (p) => p.evaluate(() => { const s = window.__hub && window.__hub.store; if (!s) return false; window.__writes = []; window.__refused = []; for (const k of ['create', 'update', 'softDelete', 'hardDelete', 'restore', 'increment', 'batch']) { const f = s[k]; s[k] = async (...a) => { const x = k === 'batch' ? a[0].map((o) => o.kind || (o.ref && o.ref.kind)).join('+') : k === 'create' ? a[0] : a[0] && a[0].kind; let r; try { r = await f(...a); } catch (e) { if (/View only/.test(e.message)) window.__refused.push(k + ' ' + x); throw e; } window.__writes.push(k + ' ' + x); return r; }; } return true; });
 // the live controls on the app's widget, sheets, menus and pages
 const controls = (p) => p.evaluate((roots) => { const seen = new Set(); document.querySelectorAll(roots).forEach((r) => { if (r.matches('.widget') && r.dataset.type !== r.ownerDocument.body.dataset.want) return; r.querySelectorAll('[data-act],input:not([readonly]):not([disabled]):not([type="search"]),textarea:not([readonly]),form').forEach((x) => seen.add(x.dataset.act || (x.tagName + ' ' + (x.dataset.in || x.dataset.chg || x.dataset.form || '')))); }); return [...seen]; }, ROOTS);
 
 (async () => {
   for (const app of WANT.length ? WANT.filter((a) => a !== 'sharing') : APPS) {
-    for (const level of HOUSE.includes(app) ? ['view', 'own', 'edit'] : ['view', 'edit']) {
+    for (const level of HOUSE.includes(app) || MIXED.includes(app) ? ['view', 'own', 'edit'] : ['view', 'edit']) {
       const { b, p, errs } = await open(app, level), tag = ` (${app}, ${level})`;
       await p.evaluate((a) => { document.body.dataset.want = a; }, app);
       const state = await p.evaluate((a) => { const w = document.querySelector(`.widget[data-type="${a}"]`); return w && { state: w.dataset.state, note: !!w.querySelector('[data-view-only]'), bar: !!document.querySelector('.view-bar'), layout: !!document.querySelector('[data-act="lay.edit"]') }; }, app);
@@ -37,7 +39,7 @@ const controls = (p) => p.evaluate((roots) => { const seen = new Set(); document
         if (app === 'todo') { await spy(p); await p.locator('.widget[data-type="todo"] [data-act^="td.tick"]').first().click(); await p.waitForTimeout(800); check((await p.evaluate(() => window.__writes.length)) > 0, 'the counter does see a write' + tag); }
         await b.close(); continue; }
       if (level === 'view') check(state && !state.layout, 'no Today edit mode' + tag);
-      if (state && state.state === 'ready') check(state.note, 'says it is view only' + tag, state);
+      if (state && state.state === 'ready' && !(level === 'own' && MIXED.includes(app))) check(state.note, 'says it is view only' + tag, state);
       check(await spy(p), 'the store can be watched' + tag);
       // click every control still offered, and what each of them opens (two deep)
       const tried = new Set(), writes = [];
@@ -45,7 +47,7 @@ const controls = (p) => p.evaluate((roots) => { const seen = new Set(); document
         const next = (await controls(p)).find((c) => !tried.has(c) && !/^(open\||nav\||view\.back|sheet\.close|INPUT|TEXTAREA|FORM|stack\.go|quick\.open|lay\.)/.test(c)); 
         if (!next) { const open = await p.locator('.sheet').count(); if (!open) break; await p.keyboard.press('Escape'); await p.waitForTimeout(500); continue; }
         tried.add(next);
-        await p.evaluate(([roots, act]) => { const el = [...document.querySelectorAll(roots)].flatMap((r) => [...r.querySelectorAll('[data-act]')]).find((x) => x.dataset.act === act); el && el.click(); }, [ROOTS, next]);
+        await p.evaluate(([roots, act]) => { const el = [...document.querySelectorAll(roots)].flatMap((r) => [...r.querySelectorAll('[data-act]')]).find((x) => x.dataset.act === act); el && (el.click ? el.click() : el.dispatchEvent(new MouseEvent('click', { bubbles: true }))); }, [ROOTS, next]);        // an SVG part has no click()
         await p.waitForTimeout(350);
       }
       // on my own day my own records are mine to change: only the household's lists count
@@ -53,10 +55,19 @@ const controls = (p) => p.evaluate((roots) => { const seen = new Set(); document
       writes.push(...w);
       check(!writes.length, `nothing written after ${tried.size} taps` + tag, [...new Set(writes)].slice(0, 6));
       const fields = await p.evaluate(([roots, a]) => [...document.querySelectorAll(roots)].filter((r) => !r.matches('.widget') || r.dataset.type === a).flatMap((r) => [...r.querySelectorAll('input:not([readonly]):not([disabled]):not([type="search"]),textarea:not([readonly]):not([disabled])')]).length, [ROOTS, app]);
-      check(!fields, 'no field left to type a change into' + tag, fields);
+      if (!(level === 'own' && MIXED.includes(app))) check(!fields, 'no field left to type a change into' + tag, fields);
+      const refused = await p.evaluate(() => window.__refused || []); check(!refused.length, 'nothing offered that the store has to refuse' + tag, [...new Set(refused)].slice(0, 6));
       check(!errs.length, 'no JS errors' + tag, errs.slice(0, 3));
       await b.close();
     }
+  }
+  // my own day, joined without edit: the shared task is on the To-Do page with no tick, mine keep theirs
+  if (!WANT.length || WANT.includes('todo')) {
+    const { b, p, errs } = await srv({ page: 'app/index.html?partneredit=0#todo', viewport: { width: 1440, height: 900 }, wait: 1500 });
+    await p.reload(); await p.waitForSelector('[data-tid="dev-hh-task"]', { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(2000);
+    const t = await p.evaluate(() => ({ shown: /Call the plumber/.test(document.body.innerText), theirs: document.querySelectorAll('[data-act="td.tick|dev-hh-task"]').length, mine: document.querySelectorAll('[data-act^="td.tick|"]').length }));
+    check(t.shown && !t.theirs && t.mine > 0, 'the shared task is shown with no tick; mine keep theirs (todo page, own)', t); check(!errs.length, 'no JS errors (todo page, own)', errs.slice(0, 3));
+    await b.close();
   }
   if (!WANT.length || WANT.includes('sharing')) for (const [w, h] of [[390, 844], [1440, 900]]) {
     const { b, p, errs } = await srv({ page: 'app/index.html#settings', viewport: { width: w, height: h }, wait: 2500 }), tag = ` (sharing, ${w})`;

@@ -30,6 +30,6 @@ test('schema problems FAIL: missing source, owner, bad interval, bad date, futur
 });
 test('a file without entries fails', () => { assert.deepEqual(levels(F.analyse({ t: {} }, '2026-12-10')), ['FAIL']); });
 test('the real reference/ files have no schema problem today', () => {
-  const r = F.run({ today: '2026-12-18' }); assert.notEqual(r.status, 'FAIL', r.rows.filter(x => x[2] === 'FAIL').map(x => x.join(' ')).join('\n'));
+  const r = F.run({ today: '2026-12-22' }); assert.notEqual(r.status, 'FAIL', r.rows.filter(x => x[2] === 'FAIL').map(x => x.join(' ')).join('\n'));
   assert.ok(r.summary.includes('0 invalid'), r.summary);
 });

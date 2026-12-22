@@ -138,6 +138,31 @@
   ]
  },
  {
+  "name": "Wide: add an event in plain words (Add, type, Add)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.add\"]"
+   },
+   {
+    "type": [
+     ".sheet #f-quick",
+     "Lunch with Alex Friday at noon at Park Place"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"cal.f.save\"]"
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
   "name": "Wide: search (search icon, type)",
   "taps": 1,
   "daily": true,

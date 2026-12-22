@@ -78,7 +78,7 @@ test('model: build checks, links in the place, long text is cut, alerts', () => 
   eq(M.build({ title: ' ', date: '2026-12-14' }).error, 'title'); eq(M.build({ title: 'A', date: 'x' }).error, 'date'); eq(M.build({ title: 'A', date: '2026-12-14', startTime: '25:00' }).error, 'start');
   const r = M.build({ title: 'Call', date: '2026-12-14', startTime: '09:30', minutes: 45, place: 'meet.example.com/x', alerts: [10, 60] }).value; eq(r.end.time, '10:15'); eq(r.url, 'https://meet.example.com/x'); eq(r.place, '');
   eq(M.build({ title: 'x'.repeat(900), date: '2026-12-14', allDay: true }).value.title.length, 200); eq(M.build({ title: 'A', date: '2026-12-14', startTime: '23:30', minutes: 90 }).value.end, { date: '2026-12-15', time: '01:00' });
-  eq(M.normInvitees(['A@B.com', 'a@b.com', 'bad', { uid: 'u1' }]).length, 2);
+  eq(M.normInvitees(['A@Example.com', 'a@example.com', 'bad', { uid: 'u1' }]).length, 2);
 });
 test('time zones: two zones, flights across midnight, DST in spring and autumn', () => {
   eq(Z.showIn({ date: '2026-12-14', time: '10:00', tz: 'Europe/London', minutes: 60 }, 'Asia/Kolkata').time, '15:30'); eq(Z.showIn({ date: '2026-12-14', time: '23:00', tz: 'America/Los_Angeles', minutes: 60 }, 'UTC').date, '2026-12-15');
@@ -91,9 +91,9 @@ test('time zones: two zones, flights across midnight, DST in spring and autumn',
   eq(Z.suggestZone('Dinner in Tokyo', [{ label: 'Home', tz: 'UTC' }]), 'Asia/Tokyo'); eq(Z.clockRows([{ label: 'Tokyo', tz: 'Asia/Tokyo' }], '2026-12-14', '20:00', 'UTC')[0].dayShift, 1);
 });
 test('ics: read, write, read again (repeat, skip, zone, all day, alarm, attendee, cancelled, changed one)', () => {
-  const txt = ['BEGIN:VCALENDAR', 'X-WR-CALNAME:School', 'BEGIN:VEVENT', 'UID:a', 'DTSTART;TZID=Europe/London:20261221T100000', 'DTEND;TZID=Europe/London:20261221T110000', 'SUMMARY:Class\\, room 2', 'RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;COUNT=4', 'EXDATE;TZID=Europe/London:20270104T100000', 'ATTENDEE;CN=Pat;PARTSTAT=ACCEPTED:mailto:Pat@x.com', 'END:VEVENT',
+  const txt = ['BEGIN:VCALENDAR', 'X-WR-CALNAME:School', 'BEGIN:VEVENT', 'UID:a', 'DTSTART;TZID=Europe/London:20261221T100000', 'DTEND;TZID=Europe/London:20261221T110000', 'SUMMARY:Class\\, room 2', 'RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;COUNT=4', 'EXDATE;TZID=Europe/London:20270104T100000', 'ATTENDEE;CN=Pat;PARTSTAT=ACCEPTED:mailto:Pat@example.org', 'END:VEVENT',
     'BEGIN:VEVENT', 'UID:a', 'RECURRENCE-ID;TZID=Europe/London:20261221T100000', 'DTSTART;TZID=Europe/London:20261221T130000', 'DTEND;TZID=Europe/London:20261221T140000', 'SUMMARY:Class moved', 'END:VEVENT', 'BEGIN:VEVENT', 'UID:b', 'DTSTART;VALUE=DATE:20261225', 'DTEND;VALUE=DATE:20261227', 'SUMMARY:Holiday', 'END:VEVENT', 'BEGIN:VEVENT', 'UID:c', 'DTSTART:20261230T090000Z', 'DURATION:PT90M', 'STATUS:CANCELLED', 'SUMMARY:Gone', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-  const r = I.parse(txt); eq(r.name, 'School'); eq(r.events.length, 2); const a = r.events[0]; eq(a.title, 'Class, room 2'); eq(a.repeat, { freq: 'weekly', every: 2, count: 4, days: [1] }); eq(a.skip, ['2027-01-04']); eq(a.overrides['2026-12-21'].start.time, '13:00'); eq(a.invitees[0], { email: 'pat@x.com', name: 'Pat', status: 'yes' });
+  const r = I.parse(txt); eq(r.name, 'School'); eq(r.events.length, 2); const a = r.events[0]; eq(a.title, 'Class, room 2'); eq(a.repeat, { freq: 'weekly', every: 2, count: 4, days: [1] }); eq(a.skip, ['2027-01-04']); eq(a.overrides['2026-12-21'].start.time, '13:00'); eq(a.invitees[0], { email: 'pat@example.org', name: 'Pat', status: 'yes' });
   eq(r.events[1].end.date, '2026-12-26'); eq(r.events[1].allDay, true);
   const out = I.toIcs(r.events.map((e, i) => ({ ...e, id: 'i' + i })), { now: 0 }); ok(out.includes('\r\n') && out.startsWith('BEGIN:VCALENDAR')); eq(I.parse(out).events.map((e) => e.title), ['Class, room 2', 'Holiday']);
   eq(I.parse('nope').errors, ['not-ics']); eq(I.parse('BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nSUMMARY:x\r\nEND:VEVENT\r\nEND:VCALENDAR').events.length, 0);
@@ -140,9 +140,9 @@ test('alerts: defaults by kind, quiet when off, join alert, birthdays, reconcile
 test('booking slots, request check, summary; invites; subscriptions; backup', () => {
   const s = BK.slots({ days: 3, windows: { 1: [['09:00', '11:00']], 2: [['09:00', '11:00']], 3: [['09:00', '11:00']] }, minutes: 60, noticeHours: 0 }, (d) => (d === '2026-12-15' ? [{ start: 540, end: 570 }] : []), '2026-12-14', 0); eq(s[0].slots.length, 3); ok(!s[1].slots.some((x) => x.time === '09:00'));
   ok(!BK.stillFree({ date: 'd', time: '10:00', minutes: 30 }, () => [{ start: 600, end: 630 }], {})); ok(BK.stillFree({ date: 'd', time: '12:00', minutes: 30 }, () => [{ start: 600, end: 630 }], {}));
-  const e = { id: 'e', title: 'T', createdBy: 'alex', owner: 'alex', start: { date: '2026-12-14', time: '10:00' }, invitees: [{ uid: 'sam', status: 'pending' }, { email: 'a@b.com', status: 'yes' }] };
+  const e = { id: 'e', title: 'T', createdBy: 'alex', owner: 'alex', start: { date: '2026-12-14', time: '10:00' }, invitees: [{ uid: 'sam', status: 'pending' }, { email: 'a@example.com', status: 'yes' }] };
   eq(IV.summary(e.invitees), '1 going \u00b7 1 waiting'); eq(IV.visibleTo(e, 'stranger'), []); eq(IV.visibleTo(e, 'sam').length, 2); eq(IV.answer(e, 'sam', 'maybe')[0].status, 'maybe'); eq(IV.answer(e, 'x', 'yes'), null); eq(IV.waiting([e], 'sam').length, 1); eq(IV.waiting([e], 'alex').length, 0);
-  eq(IV.applyResponses([e], [{ eventId: 'e', email: 'a@b.com', status: 'no' }]).get('e')[1].status, 'no'); ok(IV.mailto(e, ['a@b.com']).startsWith('mailto:')); ok(IV.changeText(e, { ...e, start: { date: '2026-12-15', time: '10:00' } }).includes('moved'));
+  eq(IV.applyResponses([e], [{ eventId: 'e', email: 'a@example.com', status: 'no' }]).get('e')[1].status, 'no'); ok(IV.mailto(e, ['a@example.com']).startsWith('mailto:')); ok(IV.changeText(e, { ...e, start: { date: '2026-12-15', time: '10:00' } }).includes('moved'));
   eq(SB.regionOf('en-GB'), 'GB'); eq(SB.regionOf('en'), null); ok(SB.validUrl('webcal://x.org/a.ics')); ok(!SB.validUrl('http://x.org/a.ics')); eq(SB.cacheOf('junk', null, 1).error, 'That link is not a calendar.');
   eq(BU.readJson('{').error, 'That file is not a Calendar backup.'); const j = BU.exportJson({ events: [{ id: 'a', title: 'A', start: { date: 'd' }, createdAt: 1 }], occasions: [], now: 1 }); eq(BU.readJson(j).events.length, 1); ok(!j.includes('createdAt'));
 });

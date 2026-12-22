@@ -1,0 +1,178 @@
+#!/usr/bin/env node
+// ONE command for every automatable line of docs/LAUNCH.md (A1-A17) for an app, run on GitHub (tools/ci/submit.js, one parallel job per
+// app and line), with an evidence table per app in /home/claude/work/launch/<app>.md (PASS / FAIL / MANUAL per line, links to logs and
+// screenshots). Lines a script cannot judge (A7 words, A8 undo audit, A10 timing, A15 best in class, A16 double information) are MANUAL
+// with a checklist. It reuses the existing checks; the new ones live in tools/test/launch/.
+//   node tools/test/launch-check.js <app> [<app> ...]      submit, wait, write the reports
+//   node tools/test/launch-check.js --all                  every app in one submit round
+//   node tools/test/launch-check.js <app> --break A5[,A9|all]   the same lines with a deliberate break applied on the runner (must turn FAIL)
+//   node tools/test/launch-check.js ... --plan             print the jobs only;  --no-wait  submit and stop (state file printed)
+//   node tools/test/launch-check.js --report <state.json>  fetch what is finished and (re)write the reports;  --out <dir>  report folder
+// Static lines (A1, A12, A13, A14, A17) of one app share one job; each browser line gets its own job; A4 navigation and the A9 rules
+// emulator cover every app and run once per round.
+const fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process');
+const A = require('./launch/apps');
+const ROOT = A.ROOT, argv = process.argv.slice(2), val = (k) => { const i = argv.indexOf(k); return i < 0 ? null : argv[i + 1]; };
+const OUT = path.resolve(val('--out') || '/home/claude/work/launch');
+const LINES = {
+  A1: 'Nothing lost', A2: 'Taps', A3: 'Phone and laptop', A4: 'Navigation', A5: 'Readable', A6: 'Accessible', A7: 'Words', A8: 'Undo', A9: 'Sharing',
+  A10: 'Speed', A11: 'Offline', A12: 'Safe', A13: 'Old data', A14: 'Automated', A15: '10 out of 10', A16: 'No double information', A17: 'One design system' };
+const MANUAL = {
+  A1: ['Pick every control of the original page (apps/<app>.html or gym/) and click its new home (control-by-control table in features/<app>/README.md)', 'Any control dropped: the CEO decision is in docs/DECISIONS.md'],
+  A3: ['Laptop page looks like the approved mockup (compare the 1024/1440 screenshots below)'],
+  A5: ['Dark theme: ui-check has no dark mode; open the screen with the Dark look and check contrast by eye or with contrast.js', 'Long content (90-character names) does not clip'],
+  A6: ['A real screen reader (VoiceOver / TalkBack) reads the controls in a sensible order'],
+  A7: ['Every visible string is plain and short; no hint lines under options', 'No developer words (id, sync, null, kind, record)', 'Dates are friendly (Today, Tomorrow, Mon 3 Mar) per U-10'],
+  A8: ['Every change shows a toast with Undo, and Undo restores it exactly', 'A double tap on add/tick/delete makes one change, not two', 'Two changes in the same millisecond both survive (look at the store write path)'],
+  A9: ['Partner without access sees nothing (level none: rules emulator only, the dev backend has no none)'],
+  A10: ['First paint <= 8 KB or its recorded debt (node tools/release/build.js budget line)', 'Door ready <= 1.5 s cold, <= 0.5 s warm at 4x CPU + slow 4G (tools/perf/profile.js)', 'No task over 50 ms on open, tap, scroll (tools/perf/longtasks.js)', 'Tap feedback <= 100 ms (tools/perf/taps.js)', '5 years of data stays fast (tools/perf/hotpaths.js)'],
+  A11: ['A11b: a change made offline reaches the server after reconnecting (needs a Firestore emulator test with disableNetwork / enableNetwork)'],
+  A12: ['No "safe" or medical claim in AI answers or server text (functions/) for this app'],
+  A14: ['3 deliberate breaks caught by the golden tests (tools/mutation/<app>-*.mjs where it exists, or the verifier breaks 3 functions)'],
+  A15: ['Every Must and Should in docs/product/<app>-ten.md is built', 'Every gap from the competitor research is closed (docs/ratings/market/)', 'A fresh rater scores 10 on every measure in docs/ratings/METRICS.md', 'Side by side against EVERY competing app in the category'],
+  A16: ['No scan exists yet: on every screen, each fact, person, control and number appears once', 'The profile is only in the nav, never in a header', 'A banner never repeats what a widget below it shows'],
+};
+const AUTO = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A9', 'A11', 'A12', 'A13', 'A14', 'A17'];
+const q = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'";
+const L = (line, run) => ({ line, run });
+
+// jobs for one app: [{key, app, minutes, cmds:[{line, run}]}]
+function jobsFor(app, only) {
+  const want = (l) => !only || only.includes(l), J = [], scr = A.screen(app), door = A.door(app);
+  const st = [];
+  if (want('A1')) st.push(L('A1', `node tools/test/launch/a1-parity.js ${app}`));
+  if (want('A12')) st.push(L('A12', `node tools/test/launch/a12-safe.js ${app}`));
+  if (want('A13')) st.push(L('A13', `node --test --test-name-pattern=${q('^' + app + ':|bug: ' + app + ' ')} test/migration/release-migrate.test.js > /tmp/a13.log 2>&1; s=$?; cat /tmp/a13.log; grep -q '^# pass [1-9]' /tmp/a13.log && [ $s = 0 ]`));
+  if (want('A14')) st.push(L('A14', `node tools/test/launch/a14-unit.js ${app}`));
+  if (want('A17')) st.push(L('A17', `node tools/test/launch/a17-tokens.js ${app} --verbose`));
+  if (st.length) J.push({ key: `${app}-static`, app, minutes: 15, cmds: st });
+  if (want('A2')) {
+    const plan = execFileSync('node', ['tools/test/tapcount-all.js', 'plan'], { cwd: ROOT, env: { ...process.env, ONLY: app } }).toString().split('\n').filter((l) => l && !l.startsWith('#'));
+    for (let i = 0; i < plan.length; i += 4) J.push({ key: `${app}-a2-${i / 4 + 1}`, app, minutes: 12, cmds: plan.slice(i, i + 4).map((c) => L('A2', c)) });
+    if (!plan.length) J.push({ key: `${app}-a2-1`, app, minutes: 2, cmds: [L('A2', `echo 'FAIL ${app}: no job files in tools/test/jobs/${app}-*.json'; false`)] });
+  }
+  if (want('A3')) J.push({ key: `${app}-a3`, app, minutes: 10, cmds: [
+    ...[390, 1024, 1440].map((w) => L('A3', `node tools/test/shot.js ${q(door)} ${w} "$CI_SHOTS/${app}-door-${w}.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log`)),
+    L('A3', `node tools/test/launch/only.js ${app} -- node tools/test/doors-open.js`)] });
+  // one job per width: 3 looks x Larger text in each keeps a job under GitHub's 60-minute limit
+  if (want('A5')) for (const w of [390, 820, 1440]) J.push({ key: `${app}-a5-${w}`, app, minutes: 45, cmds: [L('A5', `node tools/test/ui-check.js ${q(scr)} --looks precision,almanac,daylight --widths ${w} --larger`)] });
+  if (want('A6')) J.push({ key: `${app}-a6`, app, minutes: 25, cmds: [L('A6', `node tools/test/launch/a6-keys.js ${app}`), L('A6', `THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js ${q(scr)}`)] });
+  if (want('A9') && app !== 'today') J.push({ key: `${app}-a9`, app, minutes: 20, cmds: [L('A9', `node tools/test/view-only.js ${app}`)] });
+  if (want('A11')) J.push({ key: `${app}-a11`, app, minutes: 15, cmds: [L('A11', `node tools/test/launch/a11-offline.js ${app}`)] });
+  return J;
+}
+function sharedJobs(only) {
+  const J = [];
+  if (!only || only.includes('A4')) J.push({ key: 'shared-a4', app: '*', minutes: 20, cmds: [L('A4', 'node tools/test/nav-check.js')] });
+  if (!only || only.includes('A9')) J.push({ key: 'shared-a9-rules', app: '*', minutes: 25, cmds: [L('A9', 'cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf \'{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}\' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 *.test.js"')] });
+  return J;
+}
+
+function submit(job, brk) {
+  const cmds = job.cmds.map((c) => (brk ? `node tools/test/launch/break.js ${job.app === '*' ? brk.app : job.app} ${c.line} && ` : '') + c.run);
+  const args = ['tools/ci/submit.js', '--name', 'lc-' + job.key + (brk ? '-brk' : ''), '--no-wait', '--minutes', String(job.minutes), ...cmds.flatMap((c) => ['--cmd', c])];
+  return new Promise((ok) => { const p = spawn('node', args, { cwd: ROOT }); let o = ''; p.stdout.on('data', (d) => (o += d)); p.stderr.on('data', (d) => (o += d)); p.on('close', () => {
+    const m = o.match(/later: node tools\/ci\/fetch\.js (\S+) (\w+)/); ok(m ? { ...job, name: m[1], sha: m[2] } : { ...job, error: o.trim().split('\n').slice(-2).join(' | ') }); }); });
+}
+async function pool(items, n, fn) { const out = []; let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]); } })); return out; }
+
+// results: one fetch of ci-results, then each finished job's files copied into OUT/evidence/<job>/
+const git = (a) => execFileSync('git', a, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 << 20 });
+function collect(state) {
+  try { git(['fetch', '-q', 'origin', 'ci-results']); } catch { return 0; }
+  let n = 0;
+  for (const j of state.jobs) {
+    if (j.done || !j.sha) continue;
+    const base = `results/${j.name}/${j.sha}`;
+    let summary; try { summary = git(['show', `FETCH_HEAD:${base}/summary.txt`]).toString(); } catch { continue; }
+    const dest = path.join(OUT, 'evidence', j.name); fs.mkdirSync(dest, { recursive: true });
+    for (const f of git(['ls-tree', '-r', '--name-only', 'FETCH_HEAD', base + '/']).toString().split('\n').filter(Boolean)) {
+      const o = path.join(dest, path.relative(base, f)); fs.mkdirSync(path.dirname(o), { recursive: true }); fs.writeFileSync(o, git(['show', `FETCH_HEAD:${f}`]));
+    }
+    j.done = true; j.dir = dest; j.res = {};
+    for (const l of summary.split('\n')) { const m = l.match(/^(PASS|FAIL|TIMEOUT) (\d+)s #(\d+) /); if (m) j.res[+m[3]] = { status: m[1], s: +m[2] }; }
+    if (/RUNNER: no/.test(summary)) j.runner = summary.trim();
+    n++;
+  }
+  return n;
+}
+const failLines = (file) => { try { return fs.readFileSync(file, 'utf8').split('\n').filter((l) => /^\s*(FAIL|not ok|TIMEOUT|ERROR)\b/.test(l)).map((l) => l.trim().slice(0, 220)); } catch { return []; } };
+
+function report(state) {
+  fs.mkdirSync(OUT, { recursive: true });
+  const table = {};
+  for (const app of state.apps) {
+    const rows = [], mine = state.jobs.filter((j) => j.app === app || j.app === '*');
+    const auto = state.only ? AUTO.filter((l) => state.only.includes(l)) : AUTO;
+    const lines = Object.keys(LINES);
+    table[app] = {};
+    for (const line of lines) {
+      const runs = []; for (const j of mine) j.cmds.forEach((c, i) => { if (c.line === line) runs.push({ j, c, i: i + 1 }); });
+      let status, why = [], ev = [];
+      if (!auto.includes(line) || !runs.length) status = state.only && !state.only.includes(line) ? null : 'MANUAL';
+      else {
+        const res = runs.map((r) => (r.j.error ? 'NOT SENT' : !r.j.done ? 'PENDING' : r.j.runner ? 'NO RESULT' : (r.j.res[r.i] || {}).status || 'NO RESULT'));
+        status = res.includes('FAIL') || res.includes('TIMEOUT') ? 'FAIL' : res.every((x) => x === 'PASS') ? 'PASS' : res.find((x) => x !== 'PASS');
+        for (const [k, r] of runs.entries()) {
+          if (r.j.error) { why.push(`${r.j.key}: not sent (${r.j.error.slice(0, 120)})`); continue; }
+          if (!r.j.done) continue;
+          const log = path.join(r.j.dir, r.i + '.log'), rel = path.relative(OUT, log);
+          ev.push(`[${r.j.key}#${r.i} ${res[k]}](${rel})`);
+          if (res[k] !== 'PASS') why.push(...failLines(log).filter((l) => r.j.app !== '*' || new RegExp('\\b' + app + '\\b', 'i').test(l) || line === 'A4').slice(0, 4));
+          if (res[k] === 'TIMEOUT') why.push(`${r.j.key}#${r.i}: timed out after ${r.j.minutes} min`);
+        }
+        const shots = [...new Set(runs.filter((r) => r.j.done).map((r) => r.j.dir))].flatMap((d) => { try { return fs.readdirSync(path.join(d, 'shots')).filter((f) => f.startsWith(app) || line === 'A4').map((f) => `[${f}](${path.relative(OUT, path.join(d, 'shots', f))})`); } catch { return []; } });
+        ev.push(...shots.slice(0, 12));
+      }
+      if (!status) continue;
+      table[app][line] = status;
+      rows.push({ line, status, why, ev, manual: MANUAL[line] || [] });
+    }
+    const md = [`# Launch check: ${app}`, '', `Run ${state.id}${state.brk ? ` (DELIBERATE BREAK ${state.only.join(',')} applied on the runner)` : ''}, submitted ${state.at}, report written ${new Date().toISOString()}.`,
+      `Door: \`${A.door(app)}\`. Screen checks: \`${A.screen(app)}\`. Command: \`node tools/test/launch-check.js ${state.brk ? app + ' --break ' + state.only.join(',') : app}\`.`, '',
+      'PASS / FAIL come from scripts run on GitHub (logs linked). MANUAL lines need a person; the checklist says what. A PASS row with a checklist still needs those items ticked for the line to be done.', '',
+      '| Line | | Result | Evidence | Why (first fails) |', '|---|---|---|---|---|'];
+    for (const r of rows) md.push(`| ${r.line} | ${LINES[r.line]} | **${r.status}** | ${r.ev.join(' ') || '-'} | ${r.why.map((w) => w.replace(/\|/g, '/')).join('<br>') || '-'} |`);
+    md.push('', '## Checklist for MANUAL lines and the parts scripts cannot see', '');
+    for (const r of rows) if (r.manual.length) md.push(`**${r.line} ${LINES[r.line]}** (${r.status})`, ...r.manual.map((m) => `- [ ] ${m.replace(/<app>/g, app)}`), '');
+    fs.writeFileSync(path.join(OUT, `${app}${state.brk ? '-break' : ''}.md`), md.join('\n') + '\n');
+  }
+  const L2 = Object.keys(LINES).filter((l) => state.apps.some((a) => table[a][l]));
+  const sum = ['| App | ' + L2.join(' | ') + ' |', '|---|' + L2.map(() => '---').join('|') + '|'];
+  for (const a of state.apps) sum.push(`| ${a} | ` + L2.map((l) => ({ PASS: 'PASS', FAIL: 'FAIL', MANUAL: 'man' }[table[a][l]] || table[a][l] || '')).join(' | ') + ' |');
+  fs.writeFileSync(path.join(OUT, state.brk ? 'summary-break.md' : 'summary.md'), `# Launch check summary (${state.id})\n\n` + sum.join('\n') + '\n');
+  return sum.join('\n');
+}
+
+async function waitAll(state, file, limitMin) {
+  const t0 = Date.now();
+  for (;;) {
+    collect(state); fs.writeFileSync(file, JSON.stringify(state, null, 1));
+    const left = state.jobs.filter((j) => j.sha && !j.done).length;
+    console.log(`${new Date().toISOString().slice(11, 19)} ${state.jobs.length - left}/${state.jobs.length} jobs back`);
+    if (!left || Date.now() - t0 > limitMin * 60000) return;
+    await new Promise((r) => setTimeout(r, 60000));
+  }
+}
+
+(async () => {
+  if (argv.includes('--report')) { const f = val('--report'), s = JSON.parse(fs.readFileSync(f, 'utf8')); if (!argv.includes('--no-fetch')) collect(s); fs.writeFileSync(f, JSON.stringify(s, null, 1)); console.log(report(s)); return; }
+  const apps = argv.includes('--all') ? A.APPS : argv.filter((a, i) => !a.startsWith('--') && !['--break', '--out', '--report'].includes(argv[i - 1]));
+  const bad = apps.filter((a) => !A.APPS.includes(a)); if (!apps.length || bad.length) { console.log('usage: launch-check.js <app ...>|--all [--break A5,A9|all] [--plan] [--no-wait]\napps: ' + A.APPS.join(' ')); process.exit(2); }
+  let only = null, brk = null;
+  if (val('--break')) { if (apps.length !== 1) { console.log('--break needs exactly one app'); process.exit(2); } only = val('--break') === 'all' ? AUTO : val('--break').split(','); brk = { app: apps[0] }; }
+  let jobs = [];
+  if (brk) for (const line of only) jobs.push(...jobsFor(apps[0], [line]).map((j) => ({ ...j, key: j.key + '-' + line.toLowerCase() })), ...sharedJobs([line]).map((j) => ({ ...j, key: j.key + '-' + apps[0] })));
+  else { for (const a of apps) jobs.push(...jobsFor(a, null)); jobs.push(...sharedJobs(null)); }
+  if (argv.includes('--plan')) { for (const j of jobs) { console.log(`# ${j.key} (${j.minutes} min)`); j.cmds.forEach((c) => console.log(`  ${c.line}  ${c.run}`)); } console.log(`${jobs.length} jobs`); return; }
+  const id = (brk ? 'brk-' : '') + new Date().toISOString().replace(/[-:]/g, '').slice(0, 13);
+  const state = { id, at: new Date().toISOString(), apps, only, brk, jobs: [] };
+  fs.mkdirSync(path.join(OUT, 'runs'), { recursive: true }); const file = path.join(OUT, 'runs', id + '.json');
+  console.log(`submitting ${jobs.length} jobs ...`);
+  state.jobs = await pool(jobs, 4, (j) => submit(j, brk));
+  for (const j of state.jobs) console.log(`${j.error ? 'NOT SENT' : 'sent'} ${j.key} ${j.name || j.error}`);
+  fs.writeFileSync(file, JSON.stringify(state, null, 1)); console.log(`state: ${file}\nlater: node tools/test/launch-check.js --report ${file}`);
+  if (argv.includes('--no-wait')) { report(state); return; }
+  await waitAll(state, file, +(val('--wait-min') || 90));
+  console.log(report(state)); console.log(`reports: ${OUT}/<app>.md`);
+})();

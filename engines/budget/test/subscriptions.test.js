@@ -44,6 +44,7 @@ test('ordinary shopping is not a subscription', () => {
   const power = [['2026-09-10', 60], ['2026-10-10', 92], ['2026-11-10', 130], ['2026-12-10', 171]].map(([d, a]) => tx('City Power', d, a));
   const odd = [tx('Bistro', '2026-10-01', 30), tx('Bistro', '2026-10-13', 30), tx('Bistro', '2026-12-02', 30)];
   assert.deepEqual(run([...weekly, ...power, ...odd]), []);
+  assert.deepEqual(run([['2026-11-24', 50], ['2026-12-01', 52], ['2026-12-08', 49], ['2026-12-15', 53]].map(([d, a]) => tx('Fuel Stop', d, a))), []);          // same day each week, close but never the same
 });
 test('weekly, quarterly, a missed month, two plans at one shop, stopped series, one lone charge', () => {
   assert.equal(run(['2026-11-24', '2026-12-01', '2026-12-08', '2026-12-15'].map((d) => tx('Veg Box', d, 18)))[0].cadence, 'weekly');
@@ -86,6 +87,8 @@ test('alerts: renewal in 3 days, trial ending, price up, two music services, cha
 test('did the cancellation work: wait, then ask; a charge before access ends is fine', () => {
   const c = (o) => S.current([item({ key: 'x', status: 'cancelling', cancelledOn: '2026-12-01', checkOn: '2026-12-28', ...o })], { today, guides })[0];
   assert.equal(S.cancelState(c(), today), 'wait'); assert.equal(S.cancelState(c(), '2026-12-30'), 'ask');
+  const before = S.current([item({ key: 'club', status: 'cancelling', cancelledOn: '2026-12-01', checkOn: '2026-12-28' })], { today, guides, txns: [tx('club', '2026-11-28', 10), tx('club', '2026-12-05', 10, { recurId: 'r' })] })[0];
+  assert.equal(before.after, null);          // an old charge, or one a repeat logged by itself, is no proof
 });
 test('old repeats are copied once and left as they were', () => {
   const recurring = [{ id: 'r1', type: 'expense', note: 'Netflix', amount: 15.49, freq: 'monthly', startDate: '2026-01-05', _scope: 'personal' }], before = JSON.stringify(recurring);

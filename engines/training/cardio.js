@@ -1,6 +1,6 @@
 // Cardio: calorie and step estimates, split sessions, the saved entry, the steps breakdown.
 // Port of gym/index.html: estimateCardioKcal, estimateCardioSteps, *ForSegments, segmentsForEntry, cardioKcalForEntry,
-// the save-cardio entry builder and renderStepsBreakdown (numbers and text). `weight` is the program start weight (live fallback 80 kg).
+// the save-cardio entry builder and renderStepsBreakdown (numbers and text). `weight` is the program start weight (with the live fallback when none is set).
 export function estimateCardioKcal(machine, duration, speed, incline, weight) {
   if (!duration) return null;
   weight = weight || 80;   // live fallback when the program has no start weight

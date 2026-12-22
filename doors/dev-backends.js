@@ -59,6 +59,14 @@ export async function seedDev({ bk, bus, viewing, createHubCore, createBus, core
   await seedPartner(bk.dataStore, today, createHubCore, core);
   // the made-up partner switched on "Let Alex change my colour"
   if (!/[?&]partneredit=0/.test(win.location.search)) await bk.dataStore.create('settings', { color: '#1f7a44', partnerMay: true }, { id: 'colour-dev-partner', owner: null });
+  // a partner who only lets me look also started a few household records, so their read-only rows can be seen
+  else {
+    const hh = (kind, id, data) => bk.dataStore.create(kind, data, { id, owner: null });
+    await hh('tasks', 'dev-hh-task', { title: 'Call the plumber', due: today, done: false, priority: 0 });
+    await hh('events', 'dev-hh-event', { title: 'Dinner with friends', start: { date: today, time: '19:30' }, end: { date: today, time: '21:00' } });
+    await hh('lists', 'dev-hh-list', { title: 'Holiday packing', type: 'check' });
+    await hh('listItems', 'dev-hh-item', { listId: 'dev-hh-list', t: 'Passports', done: false });
+  }
   bk.seeding(false);
 }
 

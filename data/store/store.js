@@ -25,6 +25,9 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   const stats = () => ({ ...backend.stats(), listeners: watches.size, pending });
   const budget = createBudget({ backend, listeners: () => watches.size, report: telemetry });
 
+  // the household records this page has read (id -> kind), so the screens can tell which rows are the household's (features/view-only.js)
+  const householdSeen = new Map();
+  const mark = (kind, owner, rows) => { if (owner === null && kind !== 'settings') for (const r of rows) householdSeen.set(r.id, kind); return rows; };
   function session() {
     const s = plugs?.session?.();
     if (!s?.uid) throw err('unauthenticated', 'no signed-in session (plug a session first)');
@@ -123,7 +126,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   const toQuery = (where, o) => ({ where: o.includeDeleted ? where : [...where, ['deleted', '==', false]], orderBy: o.orderBy, limit: o.limit, after: o.after });
   async function get(r, o = {}) {
     const s = session(); const loc = locate(r.kind, r.id, r.owner, s); allow('read', loc, r.kind);
-    const found = (d) => (d.exists ? rec(d) : null);
+    const found = (d) => (d.exists ? mark(r.kind, loc.owner, [rec(d)])[0] : null);
     if (o.source) return found(await backend.get(loc.path, { source: o.source }));
     // one record (a plan, settings): the same rule as a query. The server once per visit, so a change made on another device is seen; then the cache.
     const key = `${s.uid}|${loc.path}`;
@@ -136,15 +139,16 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   async function query(kind, where = [], o = {}) {
     const s = session(); const loc = locate(kind, null, o.owner, s); allow('read', loc, kind);
     const q = toQuery(where, o);
-    if (o.source) return (await backend.query(loc.coll, q, { source: o.source })).map(rec);
+    const out = (rows) => mark(kind, loc.owner, rows.map(rec));
+    if (o.source) return out(await backend.query(loc.coll, q, { source: o.source }));
     // No source named: a new device's cache is empty (or partial), so each query asks the server once per
     // page visit, then reads the cache. Offline, or if the server can't answer, the cache answers.
     const key = `${s.uid}|${loc.coll}|${JSON.stringify(q)}`;
     if (!seen.has(key) && backend.online()) {
-      try { const rows = await backend.query(loc.coll, q, { source: 'server' }); seen.add(key); return rows.map(rec); }
+      try { const rows = await backend.query(loc.coll, q, { source: 'server' }); seen.add(key); return out(rows); }
       catch (e) { telemetry({ kind: 'firstReadFailed', code: e.code, coll: loc.coll }); }
     }
-    return (await backend.query(loc.coll, q, { source: 'cache' })).map(rec);
+    return out(await backend.query(loc.coll, q, { source: 'cache' }));
   }
   function watch(kind, where, cb, o = {}) {
     const s = session(); const loc = locate(kind, null, o.owner, s); allow('read', loc, kind);
@@ -162,7 +166,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   function fan(w, snap) {
     const remote = snap.changes.filter((c) => c.origin === 'server').map((c) => ref(w.kind, c.id, w.owner));
     if (remote.length) for (let i = 0; i < remote.length; i += 10) bus?.emit(`${w.kind}.changed`, { refs: remote.slice(i, i + 10), source: 'remote' }, { source: 'remote' });
-    const out = { records: snap.docs.map(rec), changes: snap.changes.map((c) => ({ type: c.type, record: rec(c), origin: c.origin })), fromCache: snap.fromCache };
+    const out = { records: mark(w.kind, w.owner, snap.docs.map(rec)), changes: snap.changes.map((c) => ({ type: c.type, record: rec(c), origin: c.origin })), fromCache: snap.fromCache };
     for (const cb of [...w.cbs]) { try { cb(out); } catch (error) { telemetry({ kind: 'watchCallbackError', error }); } }
   }
   function end(w, reason) {
@@ -210,7 +214,8 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     hardDelete: (r) => one({ op: 'hardDelete', ref: refOf(r) }),
     increment: (r, field, n = 1) => one({ op: 'increment', ref: refOf(r), field, n }),
     batch: (ops) => run(ops.map((o) => (o.op === 'create' ? o : { ...o, ref: refOf(o.ref) }))),
-    get, query, watch,
+    get, query, watch, householdSeen,
+    householdWritable: (kind, id) => !plugs?.household || plugs.household(kind, id) !== false,      // so a background write is not even tried when it would be refused
     onPending: (cb) => { pendingCbs.add(cb); return () => pendingCbs.delete(cb); },
     online: () => backend.online(), onOnline: (cb) => backend.onOnline(cb),
     // Send already-built backend writes again (Sync's "Retry" after a refusal). Same stamps, same ids.

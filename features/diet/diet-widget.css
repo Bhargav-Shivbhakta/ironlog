@@ -4,19 +4,15 @@
 .widget--T{--w-cols:4;--w-rows:8}
 .dw-tap{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
 .dw-tap:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
-.dw-head{display:flex;align-items:center;gap:var(--space-1);flex:none;min-height:44px}
-.dw-head .widget-head{flex:1;min-width:0}
-.dw-head .widget-head span{flex:0 1 auto}
-.dw-tools{display:flex;align-items:center;margin-inline-end:-10px;flex:none}
 .dw-tools .icon-btn{color:var(--color-ink-2)}
-.dw-daylbl{appearance:none;border:0;background:none;cursor:pointer;min-height:44px;min-width:44px;padding:0 2px;font:600 calc(.9375rem * var(--text-scale))/1.3333 var(--font-sans);color:var(--color-ink);border-radius:12px;white-space:nowrap}
+.dw-daylbl{appearance:none;border:0;background:none;cursor:pointer;min-height:44px;min-width:44px;padding:0 2px;font:600 var(--type-subhead-size)/1.3333 var(--font-sans);color:var(--color-ink);border-radius:12px;white-space:nowrap}
 .dw-daylbl.off{color:var(--color-accent-ink)}
 .dw-ring{display:grid;place-items:center;border-radius:50%;flex:none}
 .dw-ring .ring-label small{color:var(--color-ink-2)}
 .dw-hero{gap:var(--space-4)!important}
 .widget--M.dw-w .widget-body{justify-content:center;padding-bottom:var(--space-2)}
 .dw-hero .macros{gap:var(--space-1)!important}
-.dw-link{appearance:none;border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:0;margin:-6px 0 -8px;font:500 calc(.9375rem * var(--text-scale))/1.3333 var(--font-sans);color:var(--color-ink-2);text-align:start;border-radius:10px}
+.dw-link{appearance:none;border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:0;margin:-6px 0 -8px;font:500 var(--type-subhead-size)/1.3333 var(--font-sans);color:var(--color-ink-2);text-align:start;border-radius:10px}
 .dw-link b{font-weight:600;color:var(--color-ink)}
 .dw-link .chev{width:15px;height:15px;color:var(--color-ink-3);margin-inline-start:auto}
 .dw-dots{display:inline-flex;gap:4px}
@@ -27,16 +23,9 @@
 .dw-mrow.eaten .t .tt,.dw-mrow.skip .t .tt{color:var(--color-ink-2)}
 .dw-mrow .t small .icon{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-inline-end:3px;color:var(--color-graphic);stroke-width:2.4}
 .dw-mrow .btn{flex:none}
-.dw-pan{display:flex;align-items:center;gap:var(--space-2);min-height:44px}
-.dw-pan .dw-tap{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;font-size:calc(.8125rem * var(--text-scale));line-height:1.3846;color:var(--color-ink-2)}
-.dw-pan .dw-tap b{color:var(--color-ink);font-weight:600}
-.dw-pan .dw-tap>.icon{width:18px;height:18px;color:var(--color-graphic);flex:none}
-.dw-pan .btn{flex:none;margin-inline-end:-12px}
-.dw-pan.ok .dw-tap>.icon{color:var(--color-success)}
 .dw-mname{display:flex;align-items:center;min-height:44px;margin:-11px 0}
 .widget--S .dw-tap{display:block;min-height:44px;width:100%}
-.dw-mname b{font:600 calc(.9375rem * var(--text-scale))/1.3333 var(--font-sans)}
-.wl .tick{flex:none}
+.dw-mname b{font:600 var(--type-subhead-size)/1.3333 var(--font-sans)}
 .widget .wfoot{padding-top:2px}
 
 /* the header must fit at 390 px and with Larger text: the title shrinks first, the day tools keep their 44 px buttons */
@@ -44,11 +33,23 @@
 .widget[data-type="diet"] .whrow .widget-head{flex:0 1 auto;min-width:0;gap:var(--space-1)}
 .widget[data-type="diet"] .whrow .widget-head .chev{display:none}
 .widget[data-type="diet"] .whrow .wtools{flex:1 1 auto;display:flex;justify-content:flex-end;min-width:0}
-.widget[data-type="diet"] .dw-tools{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
-.widget[data-type="diet"] .dw-tools{margin-inline-end:0}
+.widget[data-type="diet"] .dw-tools{display:flex;align-items:center;justify-content:flex-end;flex:none}
 /* the empty ring is a graphic that must be seen (3:1): a hairline track under the thick value arc */
 .widget[data-type="diet"] .ring .track{stroke:var(--color-ink-2);stroke-width:3;opacity:.9}
 .widget[data-type="diet"] .t-meter .tr{stroke:var(--color-ink-2);stroke-width:2.5}
 /* long names wrap instead of running off the sheet */
-.sheet[data-app="diet"] .chip,.widget[data-type="diet"] .chip{max-width:100%;white-space:normal;text-align:start;overflow-wrap:anywhere;height:auto;min-height:var(--touch-min)}
-.sheet[data-app="diet"] .row-title,.sheet[data-app="diet"] .row-sub,.widget[data-type="diet"] .tt,.widget[data-type="diet"] small{overflow-wrap:anywhere}
+.widget[data-type="diet"] .chip{max-width:100%;white-space:normal;text-align:start;overflow-wrap:anywhere;height:auto;min-height:var(--touch-min)}
+.widget[data-type="diet"] .tt,.widget[data-type="diet"] small{overflow-wrap:anywhere}
+/* the ring by meal: eaten solid, planned pale, the next one heavier, skipped dim, added food lighter; the track is what the goal has left */
+.dr circle{fill:none;stroke-width:14}
+.dr .dr-track{stroke:var(--color-ink-2);stroke-width:2;opacity:.45}
+.dr-seg{stroke:var(--color-graphic);cursor:pointer}
+.dr-seg.plan,.dr-seg.skip{stroke:var(--color-ink-3)}
+.dr-seg.next{stroke-opacity:.55;stroke-width:18}
+.dr-seg.skip{stroke-opacity:.35}
+.dr-seg.extra{stroke-opacity:.75}
+.dr-seg:focus-visible{outline:none;stroke:var(--color-ink);stroke-width:20}
+.widget[data-type="diet"] .dr .dr-c{inset:17%;display:grid;place-content:center;width:auto;min-height:0;text-align:center;border:0;padding:0;border-radius:50%;background:none;color:inherit;font:inherit;cursor:pointer}
+.dr-s{display:flex;justify-content:center}
+.dw-over .ring-label b,.dw-over .ring-label small{color:var(--color-warning)}
+.dw-over .ring .value{stroke:var(--color-warning)}

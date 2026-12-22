@@ -1,0 +1,104 @@
+[
+ {
+  "name": "L1 Fix a weight in a past workout on a laptop, saved as you type, with Undo",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".lp [data-lp=\"history\"]"
+   },
+   {
+    "click": ".lp [data-tl^=\"hsel|\"] >> nth=1"
+   },
+   {
+    "click": ".lp [data-tl^=\"hedit|\"]"
+   },
+   {
+    "type": [
+     ".lp [data-edit] [data-w] >> nth=0",
+     "61"
+    ]
+   },
+   {
+    "click": "[data-edit] legend >> nth=0",
+    "setup": true
+   },
+   {
+    "expect": "text=Workout updated"
+   },
+   {
+    "click": ".toast-action",
+    "undo": true
+   }
+  ]
+ },
+ {
+  "name": "L2 Log a set on a laptop",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".lp [data-act=\"t.tick|0|0\"]"
+   },
+   {
+    "expect": "text=logged"
+   }
+  ]
+ },
+ {
+  "name": "L3 Check in on a laptop",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".lp [data-act=\"t.sheet|checkin\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]"
+   },
+   {
+    "expect": "text=Checked in"
+   }
+  ]
+ },
+ {
+  "name": "L4 See this week's volume and records",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".lp [data-lp=\"progress\"]"
+   },
+   {
+    "expect": "text=kg lifted this week"
+   },
+   {
+    "expect": "text=Records"
+   }
+  ]
+ },
+ {
+  "name": "L5 Start a ready programme",
+  "taps": 3,
+  "daily": false,
+  "once": true,
+  "steps": [
+   {
+    "click": ".lp [data-lp=\"programme\"]"
+   },
+   {
+    "click": ".lp [data-tl=\"ready\"]"
+   },
+   {
+    "click": ".lp [data-tl^=\"useready|\"]"
+   },
+   {
+    "click": "dialog button[value=\"ok\"]",
+    "setup": true
+   },
+   {
+    "expect": "text=is your programme"
+   }
+  ]
+ }
+]

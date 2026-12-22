@@ -25,7 +25,8 @@ export function createModel({ engine, today, kv, grocery, ports = {}, services =
     const { me, S } = await engine.diary.state(); m.S = S; m.me = me;
     const [targets, allergies, groc, H, ov] = [await engine.targets(), await engine.allergies.get(), grocery ? await grocery.read() : null, await engine.habits.get(), kv && d === today() ? await kv.get('diet.trainday.' + d).catch(() => null) : null];
     m.allergies = allergies || { answered: false, none: false, items: [] };
-    const v = dayView(S, me, { today: today(), off: m.off, targets, habits: H, trainday: ov });
+    const pf = await engine.prefs.get().catch(() => null);                    // a partner's day is drawn with my own ring settings
+    const v = dayView(S, me, { today: today(), off: m.off, targets, habits: H, trainday: ov, ring: pf && pf.ring });
     m.v = { ...v, ...pantryView(S, v, groc), ref: REF, streak: streak(S, me, today()), mode: await engine.setup.mode(), allergensAnswered: hasAnswered(m.allergies) };
     return m.v;
   }

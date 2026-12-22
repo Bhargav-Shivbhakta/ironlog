@@ -67,7 +67,7 @@ export function installPledge({ model: m, registry, today, look = () => document
     if (inSheet) { const el = id ? handle.el.querySelector(`[data-in="${id}"]`) : fa ? [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa) : null; if (el && !el.disabled) try { el.focus({ preventScroll: true }); if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); } catch { /* fine */ } }
   }
   const closeSheet = () => { if (!handle) return; const h = handle; handle = null; name = null; h.close(true); };
-  const ctx = { m, eng, ready, store, get D() { return D; }, set D(v) { D = v; }, redraw: () => redrawSheet(), say, run, closeSheet, show, refresh, today, automations, dev, mod };
+  const ctx = { m, eng, ready, store, get D() { return D; }, set D(v) { D = v; }, redraw: () => redrawSheet(), hasSheet: () => !!handle, say, run, closeSheet, show, refresh, today, automations, dev, mod };
 
   // ---------- core actions ----------
   const act = {

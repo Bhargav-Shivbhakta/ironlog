@@ -2,6 +2,7 @@
 import { toast } from '../../core/ui/toast.js';
 import { autoData } from './prep.js';
 import { addDays } from '../../engines/time/civil.js';
+import { weekOf } from '../../engines/pledge/stats.js';
 
 const fin = (ctx, r, ok) => { if (r.error) { ctx.say({ msg: r.message || 'Could not do that', noUndo: true, err: true }); return false; } if (ok) ctx.say({ msg: ok, undo: r.undo }); return true; };
 const download = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
@@ -19,10 +20,13 @@ export function makeActs(ctx) {
     pause: async (id) => { const r = await eng.pause(id, ctx.D.pf || m.T(), ctx.D.pt || m.T(), ctx.D.pr || ''); if (r.error) { ctx.D.err = r.message; return ctx.redraw(); } ctx.D.err = ''; await m.load(); fin(ctx, r, 'Paused · it ends ' + r.end); await ctx.refresh(); },
     unpause: async (a) => { const [id, i] = a.split('~'); await R(eng.unpause(id, +i), 'Pause removed'); },
     pauseall: async () => { const r = await eng.pauseAll(ctx.D.pf || m.T(), ctx.D.pt || m.T(), ''); await m.load(); ctx.closeSheet(); await ctx.refresh(); ctx.say({ msg: r.count + (r.count === 1 ? ' pledge paused' : ' pledges paused'), undo: r.undo }); },
-    inv: async (a) => { const [id, uid, role] = a.split('~'); const r = await eng.invite(id, uid, role); await m.load(); fin(ctx, r, 'Asked ' + m.name(uid) + '. They have to say yes.'); await ctx.show('partner', id); },
-    stop: async (id) => { const r = await eng.stopSupport(id); await m.load(); fin(ctx, r, 'Stopped'); await ctx.show('partner', id); },
+    inv: async (a) => { const [id, uid, role] = a.split('~'); const r = await eng.invite(id, uid, role); await m.load(); fin(ctx, r, 'Asked ' + m.name(uid) + '. They have to say yes.'); await (ctx.hasSheet() ? ctx.show('partner', id) : ctx.refresh()); },
+    stop: async (id) => { const r = await eng.stopSupport(id); await m.load(); fin(ctx, r, 'Stopped'); await (ctx.hasSheet() ? ctx.show('partner', id) : ctx.refresh()); },
     nudge: (id) => R(eng.setSupport(id, { nudge: (m.row(id).p.supporter || {}).nudge === false }), 'Saved'),
     note: async (id) => { const t = String(ctx.D.note != null ? ctx.D.note : '').trim(), r = await eng.note(id, m.T(), t); await m.load(); fin(ctx, r, t ? 'Note saved' : 'Note cleared'); await ctx.refresh(); },
+    // the laptop recap's share card: that week's count, drawn on the device
+    'card.week': async (to) => { const rec = eng.recap(weekOf(to)); if (!rec) return; const file = new File([await weekCard(rec)], 'pledge-week.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'My week' }); return; } catch { /* cancelled */ } } download('pledge-week.png', file, 'image/png'); ctx.say({ msg: 'Saved to your downloads', noUndo: true }); },
     card: async (id) => { const r = m.row(id); if (!r) return; const blob = await streakCard(r, m); const file = new File([blob], 'pledge.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'My streak' }); return; } catch { /* cancelled */ } } download('pledge-streak.png', blob, 'image/png'); ctx.say({ msg: 'Saved to your downloads', noUndo: true }); },
     acc: async (a) => { const [id, uid] = a.split('~'); const r = await eng.answer(id, uid, true); fin(ctx, r, 'You are in. You can stop any time.'); await ctx.show('squad'); },
@@ -30,9 +34,9 @@ export function makeActs(ctx) {
     block: async (id) => { const r = await eng.lastChanceBlock(id); await ctx.refresh(); fin(ctx, r, 'Added to Schedule'); },
     nudgeNow: async (id) => { const r = await eng.nudge(id); if (!r.error) ctx.say({ msg: 'Sent', noUndo: true }); ctx.refresh(); },
     cheer: async (a) => { const [uid, pid] = a.split('~'); const r = await eng.cheer(pid || '', uid); if (!r.error) ctx.say({ msg: 'Cheer sent', noUndo: true }); },
-    'fo.app': async (v) => { const id = ctx.D.id; if (v === 'none') await R(eng.setForfeit(id, null), 'No job set'); else { ctx.D.fo = ctx.D.fo || ''; const cur = m.row(id).p.forfeit || {}; await eng.setForfeit(id, { app: v, title: cur.title || 'A small job' }); await m.load(); } ctx.redraw(); },
-    'fo.save': async (id) => { const f = m.row(id).p.forfeit || {}; const r = await eng.setForfeit(id, { app: f.app, title: (ctx.D.fo != null ? ctx.D.fo : f.title) || '' }); await m.load(); fin(ctx, r, 'Saved'); ctx.redraw(); },
-    bud: async (id) => { const p = m.row(id).p; const r = p.budget && p.budget.ref ? await eng.release(id) : await eng.reserve(id); await m.load(); fin(ctx, r, 'Saved'); ctx.redraw(); },
+    'fo.app': async (a) => { const [v, pid] = a.split('~'), id = pid || ctx.D.id; if (v === 'none') await R(eng.setForfeit(id, null), 'No job set'); else { ctx.D.fo = ctx.D.fo || ''; const cur = m.row(id).p.forfeit || {}; await eng.setForfeit(id, { app: v, title: cur.title || 'A small job' }); await m.load(); } await ctx.refresh(); },
+    'fo.save': async (id) => { const f = m.row(id).p.forfeit || {}; const r = await eng.setForfeit(id, { app: f.app, title: (ctx.D.fo != null ? ctx.D.fo : f.title) || '' }); await m.load(); fin(ctx, r, 'Saved'); await ctx.refresh(); },
+    bud: async (id) => { const p = m.row(id).p; const r = p.budget && p.budget.ref ? await eng.release(id) : await eng.reserve(id); await m.load(); fin(ctx, r, 'Saved'); await ctx.refresh(); },
     'ins.why': (id) => { const o = ctx.D.open || (ctx.D.open = new Set()); o.has(id) ? o.delete(id) : o.add(id); ctx.redraw(); },
     'recap.ai': async () => { const r = ctx.D.recap, x = await eng.aiRecap({ kept: r.kept, total: r.total, best: ctx.D.best }); if (x.ok && x.text) { ctx.D.aiLine = x.text; ctx.redraw(); } else ctx.say({ msg: x.message || 'No friendlier line this time', noUndo: true }); },
     am: async (a) => { const [id, mode] = a.split('~'); await ctx.automations.setMode(id, mode); ctx.D.auto = await autoData(ctx.automations); ctx.redraw(); },
@@ -50,16 +54,24 @@ export function makeActs(ctx) {
     'src.strava': async () => { const r = await eng.strava.connect(); if (r.url) return location.assign(r.url); ctx.D.msg = 'Strava is not available yet.'; ctx.redraw(); },
     'stake.arm': async (a) => { const [id, amount] = a.split('~'), r = await eng.stake.arm(id, +amount); if (r.url) { location.assign(r.url); return; } fin(ctx, r, 'Stake set'); ctx.D.stake = await eng.stake.status(id); ctx.redraw(); },
     'stake.cancel': async (id) => { const r = await eng.stake.cancel(id); fin(ctx, r, 'Stake removed'); ctx.D.stake = await eng.stake.status(id); ctx.redraw(); },
-    cfg: async (k) => { const cur = await eng.settings(), r = await eng.setSettings({ [k]: !(k === 'remind' ? cur[k] !== false : cur[k]) }); ctx.D.cfg = await eng.settings(); if (k === 'ai' && !ctx.ready.ai && ctx.D.cfg.ai) { await eng.setSettings({ ai: false }); ctx.D.cfg = await eng.settings(); toast({ message: 'Not available yet.' }); } ctx.redraw(); },
+    cfg: async (k) => { const cur = await eng.settings(), r = await eng.setSettings({ [k]: !(k === 'remind' ? cur[k] !== false : cur[k]) }); ctx.D.cfg = await eng.settings(); if (k === 'ai' && !ctx.ready.ai && ctx.D.cfg.ai) { await eng.setSettings({ ai: false }); ctx.D.cfg = await eng.settings(); toast({ message: 'Not available yet.' }); } await ctx.refresh(); },
     'cfg.rest': async (v) => { await eng.setSettings({ restPerMonth: +v }); ctx.D.cfg = await eng.settings(); ctx.redraw(); },
   };
 }
 
+async function weekCard(rec) {
+  const c = document.createElement('canvas'); c.width = c.height = 1080; const x = c.getContext('2d');
+  x.fillStyle = 'white'; x.fillRect(0, 0, 1080, 1080); x.fillStyle = 'black'; x.textAlign = 'center';
+  x.font = '600 52px Inter, system-ui, sans-serif'; x.fillText('Pledge, ' + rec.week.from + ' to ' + rec.week.to, 540, 220);
+  x.font = '800 280px Inter, system-ui, sans-serif'; x.fillText(String(rec.kept), 540, 600);
+  x.font = '600 56px Inter, system-ui, sans-serif'; x.fillText('of ' + rec.total + ' ticks kept', 540, 700); x.font = '500 46px Inter, system-ui, sans-serif'; x.fillText(rec.headline, 540, 840);
+  return await new Promise((ok) => c.toBlob(ok, 'image/png'));
+}
 // the streak card: a plain picture of the streak, made on the device (nothing is uploaded); the name is the person's own words
 async function streakCard(r, m) {
-  const c = document.createElement('canvas'); c.width = c.height = 1080; const x = c.getContext('2d'), css = getComputedStyle(document.documentElement), ink = '#10201e', ac = '#0b6b60';
-  x.fillStyle = '#ffffff'; x.fillRect(0, 0, 1080, 1080); x.fillStyle = '#e7f4f1'; x.fillRect(0, 0, 1080, 200); x.fillStyle = ac; x.font = '600 44px Inter, system-ui, sans-serif'; x.fillText('Pledge', 72, 120);
+  const c = document.createElement('canvas'); c.width = c.height = 1080; const x = c.getContext('2d'), css = getComputedStyle(document.documentElement), token = (n) => css.getPropertyValue(n).trim(), ink = token('--color-ink') || 'black', ac = token('--app-pledge-ink') || 'teal';
+  x.fillStyle = token('--color-surface') || 'white'; x.fillRect(0, 0, 1080, 1080); x.fillStyle = token('--app-pledge-soft') || 'white'; x.fillRect(0, 0, 1080, 200); x.fillStyle = ac; x.font = '600 44px Inter, system-ui, sans-serif'; x.fillText('Pledge', 72, 120);
   x.fillStyle = ink; x.font = '800 300px Inter, system-ui, sans-serif'; x.textAlign = 'center'; x.fillText(String(r.c.streak), 540, 560); x.font = '600 56px Inter, system-ui, sans-serif'; x.fillText(r.c.streak === 1 ? 'day streak' : 'day streak', 540, 640);
-  x.font = '500 54px Inter, system-ui, sans-serif'; const t = r.p.title.length > 34 ? r.p.title.slice(0, 33) + '…' : r.p.title; x.fillText(t, 540, 780); x.fillStyle = '#4a5a58'; x.font = '500 40px Inter, system-ui, sans-serif'; x.fillText(r.c.done + ' days kept of ' + r.c.totalDue, 540, 860);
+  x.font = '500 54px Inter, system-ui, sans-serif'; const t = r.p.title.length > 34 ? r.p.title.slice(0, 33) + '…' : r.p.title; x.fillText(t, 540, 780); x.fillStyle = token('--color-ink-2') || 'black'; x.font = '500 40px Inter, system-ui, sans-serif'; x.fillText(r.c.done + ' days kept of ' + r.c.totalDue, 540, 860);
   return await new Promise((ok) => c.toBlob(ok, 'image/png'));
 }

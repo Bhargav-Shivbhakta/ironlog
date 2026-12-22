@@ -4,7 +4,7 @@ import { openSheet } from '../../core/ui/sheet.js';
 import { toast, dismissToast } from '../../core/ui/toast.js';
 import { placeToast } from '../toast-place.js';
 import { addDays } from '../../engines/time/civil.js';
-import { planWeek, sliderRange, groceryLines, setAllergy, setNone, createAutomations, MODES, netCarbs, cleanKeto, fasting, meds, recipeImport } from '../../engines/diet/index.js';
+import { planWeek, sliderRange, groceryLines, setAllergy, setNone, createAutomations, MODES, netCarbs, cleanKeto, cleanRing, fasting, meds, recipeImport } from '../../engines/diet/index.js';
 import { widgetBody, headTools } from './widget-views.js';
 import { REF, TAGS } from './ref.js';
 import { esc, ic, meter } from './html.js';
@@ -20,6 +20,8 @@ const DETENT = { nutrients: 'large', importer: 'large', report: 'large', meds: '
 const uniq = (a) => [...new Set(a)];
 
 // deps: {model, registry, engine, today, look?, services, kv, onOpen?: () => void, prefill?: {heightCm, weightKg}, ports?: {grocery, schedule, ai}}
+// a ring segment (SVG) is a button: Enter and Space press it (HTML buttons do this by themselves). Here, not in the peek: it comes with the full widget, loaded on idle.
+if (typeof document !== 'undefined') document.addEventListener('keydown', (e) => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('dr-seg')) { e.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
 export function installDiet({ model: m, registry, engine, today, look = () => document.documentElement.dataset.look || 'precision', services, kv, onOpen, prefill, ports = {}, router = null }) {
   let forcePage = false, leaving = false, routing = false, handle = null, name = null, D = { log: { tab: 'recent', mode: 'log', slot: 'Extra' }, plate: [], port: 1, tags: [], noteText: '', app: {} }, loading = null, setupH = null, SHEETS = {}, P = null, LG = null, AP = null, MOA = null, loadingParts = null;
   const autos = createAutomations({ kv, today, ports: { grocery: ports.grocery, schedule: ports.schedule, ai: ports.ai } });
@@ -81,7 +83,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     if (n === 'check') D.check = arg || D.check;
     if (n === 'plan') await planPrep(arg);
     if (n === 'weekly') { D.proposal = await engine.weekly.open(); }
-    if (n === 'settings') { D.settings = await services.settings(); D.autos = await autos.list(); D.keto = cleanKeto(((await engine.prefs.get()) || {}).keto); D.fdcKey = (kv && (await kv.get('diet.fdcKey').catch(() => ''))) || ''; }
+    if (n === 'settings') { D.settings = await services.settings(); D.autos = await autos.list(); const pf = (await engine.prefs.get()) || {}; D.keto = cleanKeto(pf.keto); D.ring = cleanRing(pf.ring); D.fdcKey = (kv && (await kv.get('diet.fdcKey').catch(() => ''))) || ''; }
     await MOA.prep(n);
     if (n === 'allergies') D.al = JSON.parse(JSON.stringify(m.allergies));
     if (n === 'insights') { const data = await P.INS.insightData(engine, today(), m.v); D.cards = P.INS.buildCards(data, today(), { water: !!ports.water }); D.needs = P.INS.needsOf(data, today()); D.open = D.open || new Set(); }

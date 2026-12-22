@@ -24,7 +24,7 @@ const kitOf = (eq) => { const s = new Set(eq || []); return ['barbell', 'machine
 export async function mountLaptop(el, { handle, tab }) {
   css();
   const m = handle.model, engine = handle.engine, widget = handle, pages = handle.pages, deps = handle.deps || {};
-  const U = { show: 'training', range: '12w', view: null, x: null, hsel: null, hweeks: 8, pday: null, rsel: null, rf: null };
+  const U = { show: 'training', range: '12w', view: null, x: null, hsel: null, hedit: null, hweeks: 8, pday: null, rsel: null, rf: null };
   let X = null, lib = null, stale = true;
   const say = (r) => { if (!r || !r.msg) return; toast({ message: r.msg, action: !r.noUndo && m.canUndo() ? { label: 'Undo', run: () => m.undo().then(() => widget.refresh()) } : null }); placeToast(); };
 
@@ -80,7 +80,8 @@ export async function mountLaptop(el, { handle, tab }) {
     back: () => { U.view = null; },
     info: async (x) => { if (!lib) lib = X.lib = await (await import('./library.js')).loadLibrary(); const e = m.state.ex[+x], hit = e && lib.match(e.name); if (!hit) { say({ msg: 'This exercise is not in the library yet', noUndo: true }); return false; } await widget.show('exinfo', hit.id); return false; },
     hsel: (id) => { U.hsel = id; }, hmore: () => { U.hweeks += 8; },
-    hedit: async (id) => { const { H, ctx } = await histCtx(); H.acts.edit(ctx, id); return false; },
+    hedit: (id) => { U.hsel = id; U.hedit = U.hedit === id ? null : id; if (U.hedit) setTimeout(() => { const f = el.querySelector('[data-edit] input'); if (f) f.focus(); }, 50); },
+    eset: async (what, t) => { const root = t.closest('[data-edit]'); if (!root) return false; const { H, ctx } = await histCtx(); H.editSet(root, t, what); await H.saveEdit(ctx, root); return false; },
     hdel: async (id) => { const { H, ctx } = await histCtx(); await H.acts.del(ctx, id); U.hsel = null; return false; },
     pday: (d) => { U.pday = d; },
     ready: (id) => { U.view = 'ready'; if (id) U.rsel = id; if (page.S.tab !== 'programme') page.S.tab = 'programme'; },
@@ -93,11 +94,14 @@ export async function mountLaptop(el, { handle, tab }) {
     },
     full: async (v) => { await pages.open(v, { route: true }); return false; },
   };
-  el.addEventListener('click', (e) => { if (e.target.closest('[data-lp]')) U.view = null; }, true);      // a tab leaves the exercise or Ready programmes view
+  // a tab leaves the exercise or Ready programmes view, and is a route (#training-<tab>): Back goes to the tab before, a link opens it
+  el.addEventListener('click', (e) => { const t = e.target.closest('[data-lp]'); if (!t) return; U.view = null; const h = '#training-' + t.dataset.lp; if (typeof location !== 'undefined' && location.hash !== h) window.history.pushState(null, '', h); }, true);
+  // a typed change in the History edit fields is saved at once, with Undo (the same code as the History page: pages-history.js saveEdit)
+  el.addEventListener('change', async (e) => { const f = e.target, root = f.closest && f.closest('[data-edit]'); if (!root || f.dataset.tpc !== 'edit') return; const { H, ctx } = await histCtx(); await H.saveEdit(ctx, root); });      // a tab leaves the exercise or Ready programmes view
   el.addEventListener('click', async (e) => {
     const t = e.target.closest('[data-tl]'); if (!t || !el.contains(t) || t.disabled) return;
     e.preventDefault(); const a = t.dataset.tl, i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), f = local[k]; if (!f) return;
-    try { const r = await f(v); if (r !== false) await page.draw(); } catch (x) { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); }
+    try { const r = await f(v, t); if (r !== false) await page.draw(); } catch (x) { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); }
   });
   // a page that owns a route draws it; the old pages still open for the views the drawing left out
   pages.setOwner && pages.setOwner((v) => el.isConnected && (v === 'progress' || v === 'history'));

@@ -93,14 +93,18 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
     if (n === 'convert') { D.cv = D.cv || { date: E.C.today(), time: V().clock }; D.convert = (await import('../../engines/clock/convert.js')).convert; }
     if (n === 'world' && !UI.coords) { try { UI.coords = (await import('../../engines/clock/geo-data.js')).TZ_COORDS; } catch { UI.coords = null; } }
   }
+  // on a laptop an existing reminder is edited beside the list, as drawn; everything else stays a side panel
+  const spot = (n) => (n === 'alarm' && D.al && D.al.id && host && host.inspect ? host.inspect() : null);
   async function show(n, opener) {
     await ensure(); await loadSheet(n); await prepare(n); const c = SHEETS[n](V(), D); if (!c) return;
+    if (handle && !!handle.inline !== !!spot(n)) closeSheet();
+    if (handle && handle.inline && handle.el.isConnected) handle.mark = n === 'alarm' && D.al && D.al.id ? 'ck.al.edit|' + D.al.id : '';
     if (handle && handle.el.isConnected) {
       setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; let f = handle.el.querySelector('.sheet-foot');
       if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
       handle.body.scrollTop = 0; name = n; handle.el.dataset.sheetName = n; handle.el.dataset.detent = DETENT[n]; return;
     }
-    handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n], onClose: () => { if (me === handle) { handle = null; name = null; if (n === 'ring') audio.stop(); } } });
+    const open = spot(n) || openSheet; handle = open({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n], mark: n === 'alarm' && D.al && D.al.id ? 'ck.al.edit|' + D.al.id : '', onClose: () => { if (me === handle) { handle = null; name = null; if (n === 'ring') audio.stop(); } } });
     const me = handle; name = n; handle.el.dataset.app = 'clock'; handle.el.dataset.sheetName = n; handle.el.classList.add('wsheet'); setHead(handle.el.querySelector('h3'), c);
     handle.el.addEventListener('input', onInput);
   }
@@ -111,7 +115,7 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
     const target = id ? handle.el.querySelector('#' + id) : act ? [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === act) : null;
     if (target && !target.disabled) { try { target.focus({ preventScroll: true }); if (sel) target.setSelectionRange(sel[0], sel[1]); } catch { /* not a text field */ } }
   }
-  const closeSheet = (force) => { if (!handle) return; const h = handle; handle = null; name = null; h.close(true); void force; };
+  const closeSheet = (force) => { if (!handle) return; const h = handle; handle = null; name = null; h.close(true); void force; };     // an inline panel closes the same way
 
   // ---------- ringing: the sheet slides up over whatever is open ----------
   function showRing() {

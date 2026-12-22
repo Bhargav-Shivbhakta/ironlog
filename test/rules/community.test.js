@@ -58,9 +58,14 @@ test('deny: other people, self-approval, who wrote what, and writes without the 
 
 test('deny: personal data, contact details, claims, someone else’s name, extra fields; allow my own first name', async () => {
   const a = who('A', 'Alex Sample');
-  for (const bad of [{ email: 'x@example.com' }, { uid: 'A' }, { photo: 'p' }, { title: 'mail me at a@b.co' }, { title: 'This cures acne' }, { am: ['call 555 123 4567'] }, { am: ['see www.example.com'] },
-    { am: [1] }, { am: [] }, { am: Array(13).fill('x') }, { by: 'Sam' }, { by: 'Alex Sample' }, { title: '' }]) await assertFails(post(a, 'A', 'routines', 'r1', R(bad)));
-  for (const bad of [{ text: 'It healed my skin' }, { text: 'x@y.z' }, { text: 'a'.repeat(281) }, { stars: 6 }, { stars: 4.5 }, { key: 'A/B' }, { age: 30 }]) await assertFails(post(a, 'A', 'reviews', 'v1', V(bad)));
+  // each case is named when it is wrongly allowed
+  const refused = async (what, p) => { try { await assertFails(p); } catch (e) { throw new Error('allowed: ' + JSON.stringify(what) + ' (' + e.message + ')'); } };
+  for (const bad of [{ email: 'x@example.com' }, { uid: 'A' }, { photo: 'p' }, { title: 'mail me at a@example.co.test' }, { title: 'This cures acne' }, { title: '' }, { title: 7 }, { am: ['call 555 123 4567'] }, { am: ['see www.example.com'] },
+    { am: [1] }, { am: [true] }, { am: [{ email: 'x' }] }, { pm: ['ok', { note: 'private' }] }, { other: ['a', 'b', 3] }, { am: Array(11).fill('x').concat([12]) }, { am: ['x'.repeat(65)] }, { am: ['a|b'] }, { am: ['ok', 'x'.repeat(65)] }, { am: [null] }, { pm: [1.5] }, { am: 'Cleanser' }, { am: [] },
+    { am: Array(13).fill('x') }, { by: 'Sam' }, { by: 'Alex Sample' }, { by: 1 }]) await refused(bad, post(a, 'A', 'routines', 'r1', R(bad)));
+  for (const bad of [{ text: 'It healed my skin' }, { text: 'x@y.z' }, { text: 'a'.repeat(281) }, { text: 5 }, { product: 5 }, { stars: 6 }, { stars: 4.5 }, { stars: '5' }, { key: 'Night Gel!' }, { age: 30 }]) await refused(bad, post(a, 'A', 'reviews', 'v1', V(bad)));
+  await assertSucceeds(post(a, 'A', 'routines', 'r0', R({ am: Array(12).fill('y'.repeat(64)), pm: Array(12).fill('z'.repeat(64)), other: Array(12).fill('w'.repeat(64)) })));      // the fullest routine passes (rules' expression limit)
+  await admin((db) => db.doc('community/people/users/A').delete());
   await assertSucceeds(post(a, 'A', 'routines', 'r1', R({ by: 'Alex', am: ['Salicylic acid treatment'] })));
 });
 

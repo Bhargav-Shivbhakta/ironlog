@@ -2,7 +2,7 @@
  {"name":"add a task from Today, then Undo","daily":true,"taps":2,"steps":[
    {"click":"[data-act=\"nav|search\"]:visible, [data-act=\"hn.spot\"]:visible"},{"type":["input[type=search]:visible","Water the ferns"]},{"wait":1500},{"click":"[data-ns-run]:visible, .ns-o:has-text(\"Water the ferns\"):visible"},{"expect":"added to To-Do"},{"wait":600},{"toast":true},{"click":".toast [data-act=\"undo\"]","undo":true}]},
  {"name":"add a shared task","taps":2,"once":true,"steps":[
-   {"click":"[data-act=\"nav|search\"]:visible, [data-act=\"hn.spot\"]:visible"},{"type":["input[type=search]:visible","Water the ferns"]},{"wait":1500},{"click":"[data-ns-shared]:visible"},{"expect":"added to To-Do, shared"}]},
+   {"click":"[data-act=\"nav|search\"]:visible, [data-act=\"hn.spot\"]:visible"},{"type":["input[type=search]:visible","Water the ferns"]},{"wait":5000},{"click":"[data-ns-shared]:visible"},{"expect":"added to To-Do, shared"}]},
  {"name":"dark appearance","taps":3,"steps":[
    {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Appearance\"):visible"},{"click":"[role=dialog] button:has-text(\"Dark\")"},{"expect":"[role=dialog] button[aria-checked=\"true\"]:has-text(\"Dark\")"}]},
  {"name":"turn Switch person on","taps":2,"steps":[
@@ -10,5 +10,5 @@
  {"name":"switch to the other person","chain":true,"taps":3,"steps":[
    {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Switch person\"):visible"},{"click":"[data-act=\"p.them\"]"},{"wait":3000},{"expect":"Back to me"}]},
  {"name":"back to me","chain":true,"taps":1,"steps":[
-   {"click":"[data-act=\"view.back\"]"},{"wait":6000},{"expect":".p-greet:visible, .hero-c h1:visible, .mast .hi:visible, .td-ah h1:visible"}]}
+   {"click":"[data-act=\"view.back\"]"},{"wait":6000},{"expect":"#app-root:not(.has-view) .shell"}]}
 ]

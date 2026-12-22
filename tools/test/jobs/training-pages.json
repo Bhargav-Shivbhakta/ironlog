@@ -151,8 +151,8 @@
   ]
  },
  {
-  "name": "H3 Fix a weight in a past workout, with Undo",
-  "taps": 4,
+  "name": "H3 Fix a weight in a past workout, saved as you type, with Undo",
+  "taps": 3,
   "daily": false,
   "steps": [
    {
@@ -170,12 +170,13 @@
    },
    {
     "type": [
-     ".sheet [data-w] >> nth=0",
+     "[data-edit] [data-w] >> nth=0",
      "61"
     ]
    },
    {
-    "click": ".sheet [data-save]"
+    "click": "[data-edit] legend >> nth=0",
+    "setup": true
    },
    {
     "expect": "text=Workout updated"
@@ -184,8 +185,7 @@
     "click": ".toast-action",
     "undo": true
    }
-  ],
-  "once": true
+  ]
  },
  {
   "name": "H4 Delete a past workout, with Undo",

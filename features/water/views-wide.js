@@ -32,7 +32,7 @@ export const statsInner = (v) => {
   const W = window30(v), s = (v.stats || statsOf)(W.rows);
   return `<div><b>${big(v, s.avgMl)}</b><span>a day</span></div><div><b>${s.atGoal} / ${s.days}</b><span>at goal</span></div><div><b>${s.best} days</b><span>best streak</span></div>`;
 };
-export function chart30(v, compact) {
+export function chart30(v, compact, bare) {      // bare: the page around it already says the figures
   const W = window30(v), max = 125, h = compact ? 96 : 120, s = (v.stats || statsOf)(W.rows), sv = W.all[W.sel];
   const nav = (a, i, label, dis) => `<button type="button" class="icon-btn" data-act="${a}" aria-label="${label}"${dis ? ' disabled' : ''}>${ic(i)}</button>`;
   return `<div class="chart30"><div class="nav">${nav('wt.dnav|1', 'chevron-left', 'Earlier 30 days', !W.hasEarlier)}<b>${dshort(W.all[W.st].date)} – ${dshort(W.all[W.end - 1].date)}</b>${nav('wt.dnav|-1', 'chevron-right', 'Later 30 days', v.off <= 0)}</div>` +
@@ -41,7 +41,7 @@ export function chart30(v, compact) {
     `<div class="axis" aria-hidden="true"><span>${dshort(W.all[W.st].date)}</span><span>${dshort(W.all[W.st + Math.floor(W.rows.length / 2)].date)}</span><span>${v.off ? dshort(W.all[W.end - 1].date) : 'Today'}</span></div>` +
     `<p class="t-subhead" aria-live="polite"><b>${W.sel === W.n - 1 ? 'Today' : dlabel(sv.date)}</b> · ${big(v, sv.ml)} · ${sv.pct} % of goal</p>` +
     (W.sel < W.n - 1 ? btn('wt.day|' + sv.date, 'Open ' + dlabel(sv.date), 'btn--secondary', 'calendar-days') : '') +
-    (compact ? `<p class="wsub">Average ${big(v, s.avgMl)} · at goal ${s.atGoal} of ${s.days} days · longest streak ${s.best} days</p><div class="wrow2">${on(v, 'showPattern') ? btn('wt.pattern', 'When you drink', 'btn--secondary', 'clock') : ''}${btn('wt.insights', 'Insights', 'btn--secondary', 'chart-column')}</div>` : `<div class="stats3">${statsInner(v)}</div>`) + '</div>';
+    (compact ? `<p class="wsub">Average ${big(v, s.avgMl)} · at goal ${s.atGoal} of ${s.days} days · longest streak ${s.best} days</p><div class="wrow2">${on(v, 'showPattern') ? btn('wt.pattern', 'When you drink', 'btn--secondary', 'clock') : ''}${btn('wt.insights', 'Insights', 'btn--secondary', 'chart-column')}</div>` : bare ? '' : `<div class="stats3">${statsInner(v)}</div>`) + '</div>';
 }
 // ---- the five sizes ----
 export function bodyW(v) {

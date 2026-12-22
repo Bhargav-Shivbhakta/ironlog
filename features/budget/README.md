@@ -139,3 +139,11 @@ Questions: (1) Server callables are `bankExchange`, `bankAuthExchange`, `receipt
 - **New screens** (`more.js`): 30 and 90 day forecast, Groups (your own list; any currency), Alerts (sent by `functions/push/daily.js`). Another currency on an expense keeps what was paid and the rate. Check: `node features/budget/new-screens-check.js`, `node features/budget/view-only-check.js`.
 - **Bank import** (`engines/budget/services/bank-{server,import}.js`): off until a server key is set (`firebase functions:secrets:set PLAID_CLIENT_ID PLAID_SECRET ENC_KEY_1`, flag `config/flags` `adapters.plaid`). Not tried against a real bank. There is no `/bank-return.html` page yet (needed for TrueLayer).
 - Not built: credit score (no public API); a "keep or delete what came in" question on disconnect (disconnect keeps the transactions).
+
+## Subscriptions (CEO 2026-12-22)
+Engine: `engines/budget/subscriptions.js` (find, totals, shares, alerts, dated push notices, savings, copy of old repeats) and `subscriptions-text.js` (cancel letter, lower-bill scripts).
+Screens: `subs.js`, one set of views for the phone sheet (All of Budget, Subscriptions) and the laptop page (`#budget-subs`). Cancel steps: `reference/cancel-guides.json` (103, our own words, CC0, **unverified**: nobody has opened each page yet).
+Record: `settings/budget.subs` = `{items, notices, saved:{year,count,yearly,mineYearly}, copied}`; `dismissed` as before. Insights can read `subs.saved`.
+Push: `functions/push/daily.js` sends today's `notices` (generic words); Budget > Alerts > Subscriptions turns it off. Notices reach 90 days ahead and are refreshed when Budget opens.
+Limits: "not used lately" goes by what you mark here (no app can tell whether another app was opened); price rises and charges after cancelling are seen when the charge reaches Budget.
+Checks: `node --test engines/budget/test/subscriptions.test.js`, `node features/budget/subs-check.js`.

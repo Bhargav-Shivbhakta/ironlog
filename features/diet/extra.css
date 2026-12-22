@@ -70,10 +70,10 @@
 }
 
 /* app pages (routed, or on a laptop): same views as the sheets, full height */
-.d-page { position: fixed; inset: 0; z-index: var(--z-sheet); display: flex; flex-direction: column; background: var(--color-surface, #fff); color: var(--color-ink); }
+.d-page { position: fixed; inset: 0; z-index: var(--z-sheet); display: flex; flex-direction: column; background: var(--color-surface); color: var(--color-ink); }
 .d-page-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-line); }
-.d-page-head h3 { margin: 0; font-size: 1.25rem; min-width: 0; overflow-wrap: anywhere; }
-.d-page-head .sub { display: block; font-size: 0.8125rem; font-weight: 400; }
+.d-page-head h3 { margin: 0; font-size: var(--type-title-3-size); min-width: 0; overflow-wrap: anywhere; }
+.d-page-head .sub { display: block; font-size: var(--type-footnote-size); font-weight: 400; }
 .d-page-body { flex: 1 1 auto; overflow: auto; padding: var(--space-4); width: 100%; max-width: 46rem; margin: 0 auto; box-sizing: border-box; }
 .d-page .sheet-foot { max-width: 46rem; width: 100%; margin: 0 auto; box-sizing: border-box; }
 /* setup sheet cards: a long list scrolls inside the card, the footer button stays below it (the mockup CSS let the list run under the button) */

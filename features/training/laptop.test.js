@@ -36,7 +36,7 @@ test('every screen draws real values, and every control is wired and named', asy
     for (const b of h.match(/<button[^>]*>[\s\S]*?<\/button>/g) || []) assert.ok(/aria-label="[^"]+"/.test(b) || /<\/svg>[^<\s][^<]*|>[^<\s][^<]*</.test(b.replace(/<svg[\s\S]*?<\/svg>/g, '')), `${name}: a button has a name: ${b.slice(0, 120)}`);
   }
   assert.match(S.today, /Bench press/); assert.match(S.today, /data-act="t\.tick\|0\|0" aria-pressed="true"/); assert.match(S.today, /data-chg="w\|0\|1"/);
-  assert.match(S.history, /workouts and [\d,]+ sets since/); assert.match(S.programme, /class="phs"/); assert.match(S.empty, /Build your programme/); assert.match(S.ready, /65 ready programmes/);
+  assert.match(S.history, /workouts and [\d,]+ sets since/); assert.match(S.programme, /class="phs"/); assert.match(S.empty, /Build your programme/); assert.match(S.ready, /65 ready programmes, awaiting coach review/);
 });
 test('a rest day and a saved workout', async () => {
   const { m, X } = await setup(); await m.act.swap('__rest'); assert.match(T.today(m, X), /Back to the plan/);

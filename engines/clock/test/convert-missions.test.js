@@ -22,3 +22,10 @@ test('an alarm keeps its mission and may use the person\u2019s own sound', () =>
   const a = normalise({ id: 'a', time: '7:00', sound: 'own', mission: 'puzzle' }).alarm; assert.equal(a.sound, 'own'); assert.equal(a.mission, 'puzzle');
   assert.equal(normalise({ mission: null }, a).alarm.mission, undefined);
 });
+
+test('a steps mission is not done until every step is walked', async () => {
+  const M = await import('../missions.js'), m = M.makeMission('steps', 1);
+  assert.equal(M.solved(m, ''), false);
+  assert.equal(M.solved({ ...m, count: M.STEPS_NEEDED - 1 }, ''), false);
+  assert.equal(M.solved({ ...m, count: M.STEPS_NEEDED }, ''), true);
+});

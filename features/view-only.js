@@ -9,7 +9,7 @@ import { PARTNER_APPS, APP_KINDS } from '../data/sharing-choice.js';
 const READ = {
   todo: /^(td\.(view|filter\.clear|open|sheet\.close|sheet\.back|menu\.close)|un\.open)$/,
   notes: /^nt\.(close|menu\.close|search|bytag|folder|open|pick|sheet|gotask)$/,
-  calendar: /^cal\.(view|today|day|lday|jump|item|browse|agenda|menu\.close|app|map|join|open\.mail|link\.copy|exp)$/,
+  calendar: /^cal\.(view|today|day|lday|jump|item|browse|agenda|menu\.close|app|map|join|open\.mail|link\.copy|exp|p\.(tab|pop|close))$/,
   diet: /^d\.(day|wk|wsel|close|sheet|menu|ins\.why|slot\.open|x\.(nr|rf|rv|cmore))$/,
   training: /^(t\.(day\.open|day\.today|sheet|why|media|volview|lib\.mu|jump)|tp(\.(back|page|info|tv|week|help|help\.ok|filters|pick))?)$/,
   water: /^wt\.(tab|days|day|dayto|daytoday|dnav|pattern|insights|ins\.why|info|year|planopen)$/,
@@ -80,8 +80,33 @@ function appOf(el) {
   return prefixApp(el, ['wt']);
 }
 
-// may(kind): may I change the records of this kind. viewing: it is the other person's day. Returns a stop function.
-export function guard(doc, { may, name, viewing = true }) {
+// controls that put something new into a household space, by the share key they need
+const ADDS = [['transactions', /^b\.d\|shared\|1($|\|)/], ['events', /^cal\.f\.set\|scope\|home($|\|)/], ['lists', /^nt\.[^|]*space[^|]*\|household($|\|)/]];
+const CARRIES = '[data-act],[data-in],[data-chg],[data-tid],[data-drag],[data-swipe]';
+const valueOf = (x) => x.dataset.act || x.dataset.in || x.dataset.chg || x.dataset.tid || x.dataset.drag || x.dataset.swipe || '';
+// Household records that are view only for me, one by one: an app's screen mixes them with my own. A control that names one and would change it goes; a sheet
+// about just that one record is read only as a whole.
+export function lockRecords(doc, house, may) {
+  for (const el of doc.querySelectorAll(PARTS)) {
+    const app = appOf(el); if (!app) continue;
+    const named = new Set(), locked = new Set();
+    for (const x of el.querySelectorAll(CARRIES)) {
+      const v = String(valueOf(x));
+      if (ADDS.some(([key, re]) => re.test(v) && house.lockedKey(key))) { dead(x); continue; }
+      const parts = v.split(/[|~@:]/), ids = x.dataset.act || x.dataset.in || x.dataset.chg ? parts.slice(1) : parts, mine = ids.filter((id) => house.locked(id));     // the first part is the action's name
+      ids.filter((s) => s.length > 5 && !/^(personal|shared|household)$/.test(s)).forEach((s) => named.add(s));
+      if (!mine.length) continue;
+      mine.forEach((id) => locked.add(id));
+      ['data-drag', 'data-swipe', 'data-grip', 'draggable'].forEach((a) => x.removeAttribute(a));
+      if (x.dataset.in || x.dataset.chg) { x.removeAttribute('data-in'); x.removeAttribute('data-chg'); x.readOnly = true; if (x.matches('select,[type="checkbox"],[type="radio"],[type="range"]')) x.disabled = true; }
+      if (x.dataset.act && !allowed(app, x.dataset.act, may)) dead(x);
+    }
+    if (el.matches('.sheet') && locked.size === 1 && named.size === 1) strip(el, app, may);
+  }
+}
+
+// may(kind): may I change the records of this kind. viewing: it is the other person's day. house: the household's records that are view only. Returns a stop function.
+export function guard(doc, { may, name, viewing = true, house = null }) {
   const safe = esc(name);
   const pass = () => {
     for (const [kind, re] of ELSEWHERE) if (!may(kind)) doc.querySelectorAll('[data-act^="d."],[data-act^="day."]').forEach((x) => { if (re.test(x.dataset.act)) dead(x); });
@@ -91,11 +116,12 @@ export function guard(doc, { may, name, viewing = true }) {
       const body = el.matches('.menu,.cm-menu') ? null : el.matches('.widget') ? el.querySelector('.widget-body') : el.querySelector('.sheet-body') || el.querySelector('.scr-b') || el;
       if (body && NAME[app] && !el.querySelector('[data-view-only]') && !(el.matches('.widget') && el.dataset.state !== 'ready')) body.insertAdjacentHTML('afterbegin', `<p class="wsub" data-view-only role="note">${app === 'clock' && PARTNER_APPS.clock.every(may) ? `You can change ${safe}’s reminders only.` : notice(safe, app)}</p>`);
     }
+    if (house) lockRecords(doc, house, may);
     // Today's edit mode is a change to their day
     if (!editable('today', may)) doc.querySelectorAll('[data-act="lay.edit"],[data-act="you.edit"]').forEach((x) => x.remove());
   };
   const mo = new doc.defaultView.MutationObserver(() => { mo.disconnect(); pass(); watch(); });       // our own changes are not watched
-  const watch = () => mo.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-act', 'data-in', 'data-chg'] });
+  const watch = () => mo.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-act', 'data-in', 'data-chg', 'data-tid'] });
   pass(); watch();
   return () => mo.disconnect();
 }
@@ -104,5 +130,5 @@ export function guard(doc, { may, name, viewing = true }) {
 export function viewScreen(root, people, name, stop) {
   const viewing = people.viewing !== false;
   if (viewing) viewBar(root, name, !people.canEdit || Object.values(APP_KINDS).flat().some((k) => people.canEdit(k)) ? '' : ' View only.');
-  return stop || (people.canEdit ? guard(root.ownerDocument, { may: people.canEdit, name: viewing ? name : people.partner?.()?.displayName || 'They', viewing }) : null);
+  return stop || (people.canEdit ? guard(root.ownerDocument, { may: people.canEdit, name: viewing ? name : people.partner?.()?.displayName || 'They', viewing, house: people.house }) : null);
 }

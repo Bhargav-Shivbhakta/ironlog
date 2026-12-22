@@ -113,7 +113,7 @@ test('budget: range checked, written to config/flags.aiBudget, logged, applied a
 });
 test('support addresses: must be real addresses; public document holds nothing else', async () => {
   const ctx = mk();
-  assert.equal(await code(admin.setSupport(ctx, as(ctx, { supportEmail: 'a@b.co', privacyEmail: '"><script>@x.co', securityEmail: 'a@b.co' }))), 'input.invalid');
+  assert.equal(await code(admin.setSupport(ctx, as(ctx, { supportEmail: 'a@example.co.test', privacyEmail: '"><script>@x.co', securityEmail: 'a@example.co.test' }))), 'input.invalid');
   await admin.setSupport(ctx, as(ctx, CALLS.setSupport()));
   assert.deepEqual(Object.keys(ctx._.db.read('site/support')).sort(), ['privacyEmail', 'securityEmail', 'supportEmail', 'updatedAt']);
 });

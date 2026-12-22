@@ -22,7 +22,7 @@ const pages = {
     const n = v.next, bed = x.sleep && x.sleep.plan;
     const next = n ? `<div class="lp-rw"><span class="lp-ci a">${ic('bell')}</span><div class="lp-tx"><b>Next: ${esc(n.alarm.label || v.H.noun)} at ${esc(v.disp(n.alarm.time))}</b><span>${esc(v.when(n))}</span></div>${btn('ck.al.edit|' + n.alarm.id, 'Open')}</div>` : '';
     const sleep = `<div class="lp-rw"><span class="lp-ci">${ic('bed')}</span><div class="lp-tx"><b>${bed && bed.bed ? 'Bedtime ' + esc(v.disp(bed.bed)) : 'Sleep and wake'}</b><span>${bed && bed.wake ? 'Before wake up at ' + esc(v.disp(bed.wake)) : 'Set a wake time and a bedtime reminder'}</span></div>${btn('ck.sheet|sleep', 'Sleep and wake')}</div>`;
-    const focus = `<div class="lp-rw" style="border:0">${ring(84, v.meter.pct, 8, `<b style="font-size:22px">${v.meter.minutes}</b><small>min</small>`)}<div class="lp-tx"><b style="font-weight:600;font-size:17px">Focus today</b><span>${v.meter.minutes} of ${v.meter.goal} min goal</span></div></div>`;
+    const focus = `<div class="lp-rw" style="border:0">${ring(84, v.meter.pct, 8, `<b style="font-size:var(--type-title-2-size)">${v.meter.minutes}</b><small>min</small>`)}<div class="lp-tx"><b style="font-weight:600;font-size:var(--type-headline-size)">Focus today</b><span>${v.meter.minutes} of ${v.meter.goal} min goal</span></div></div>`;
     return `<div class="lp-cols"><div><p class="lp-hero" data-live="clock">${esc(v.clock)}</p><p class="lp-heroDate">${esc(dayLong(x.today))}</p>${next}${sleep}${citiesStrip(v)}</div><div class="lp-stack">${running(v)}${focus}</div></div>`;
   },
   reminders(v) {
@@ -30,7 +30,7 @@ const pages = {
     return `<div class="lp-cols"><div>${reminders(v)}</div><div class="lp-stack"><div class="lp-card"><h2 class="lp-hh">When the app is closed</h2><p class="lp-lead" style="margin-bottom:12px">Notifications ring when the app is not open, once you switch them on.</p>${btn('ck.sheet|settings', 'Notifications', 'sec', 'bell')}</div><div class="lp-form"><button type="button" class="lp-fr" data-act="ck.sheet|settings"><span>Snooze length</span><span class="v">${v.snooze || ''} min</span>${ic('chevron-right')}</button></div></div></div>`;
   },
   timers(v) {
-    const cards = v.timers.map((t) => `<div class="lp-ktimer">${ring(150, 100 * v.tLeft(t) / Math.max(1, t.total), 8, `<b style="font-size:30px" data-live="t:${t.id}">${dur(v.tLeft(t))}</b><small>of ${dur(t.total)}</small>`)}<b class="lp-kl">${esc(t.name)}</b><div class="lp-ka">${t.run ? btn('ck.tm.pause|' + t.id, 'Pause', 'sec', 'pause') : btn('ck.tm.resume|' + t.id, 'Start', 'pri', 'play')}${ibtn('ck.tm.del|' + t.id, 'x', 'Delete ' + t.name + ' timer')}</div></div>`).join('');
+    const cards = v.timers.map((t) => `<div class="lp-ktimer">${ring(150, 100 * v.tLeft(t) / Math.max(1, t.total), 8, `<b style="font-size:var(--type-title-1-size)" data-live="t:${t.id}">${dur(v.tLeft(t))}</b><small>of ${dur(t.total)}</small>`)}<b class="lp-kl">${esc(t.name)}</b><div class="lp-ka">${t.run ? btn('ck.tm.pause|' + t.id, 'Pause', 'sec', 'pause') : btn('ck.tm.resume|' + t.id, 'Start', 'pri', 'play')}${ibtn('ck.tm.del|' + t.id, 'x', 'Delete ' + t.name + ' timer')}</div></div>`).join('');
     const sug = v.suggestions.filter((s) => !v.timers.some((t) => t.name === s[0])).slice(0, 6);
     return (cards ? `<div class="lp-tm">${cards}</div>` : `<p class="lp-lead">No timers. Tap a length to start one.</p>`) +
       `<div class="lp-blk"><h2 class="lp-hh">Quick start</h2><div class="lp-chips">${[1, 3, 5, 10, 15, 25, 60].map((m) => `<button type="button" class="lp-chip" data-act="ck.tm.quick|${m}">${m === 60 ? '1 hour' : m + ' min'}</button>`).join('')}</div></div>` +
@@ -59,7 +59,7 @@ const pages = {
   history(v, x) {
     const h = x.history, days = new Map(); h.forEach((e) => { const k = e.day; if (!days.has(k)) days.set(k, []); days.get(k).push(e); });
     const week = x.week, top = Math.max(1, ...week.map((w) => w.min)), total = week.reduce((n, w) => n + w.min, 0);
-    return `<div class="lp-cols"><div>${h.length ? `<table class="lp-tbl"><thead><tr><th>When</th><th>What</th><th class="n">Minutes</th><th></th></tr></thead><tbody>${[...days].map(([k, l]) => `<tr class="grp"><td colspan="4">${esc(k === x.today ? 'Today' : dayLong(k))}</td></tr>` + l.map((e) => `<tr><td class="lite">${esc(e.time)}</td><td>${esc(e.what)}</td><td class="n">${e.min != null ? e.min : ''}</td><td class="n">${e.at ? ibtn('ck.hist.del|' + e.at, 'trash-2', 'Delete this entry') : ''}</td></tr>`).join('')).join('')}</tbody></table>` : '<p class="lp-lead">Nothing has rung or run yet.</p>'}</div>` +
+    return `<div class="lp-cols"><div>${h.length ? `<table class="lp-tbl"><thead><tr><th>When</th><th>What</th><th class="n">Minutes</th><th></th></tr></thead><tbody>${[...days].map(([k, l]) => `<tr class="grp"><td colspan="4">${esc(k === x.today ? 'Today' : dayLong(k))}</td></tr>` + l.map((e) => `<tr><td class="lite">${esc(e.time)}</td><td>${esc(e.what)}</td><td class="n">${e.min != null ? Number(e.min) || 0 : ''}</td><td class="n">${e.at ? ibtn('ck.hist.del|' + e.at, 'trash-2', 'Delete this entry') : ''}</td></tr>`).join('')).join('')}</tbody></table>` : '<p class="lp-lead">Nothing has rung or run yet.</p>'}</div>` +
       `<div><h2 class="lp-hh">Focus, last 7 days</h2><div class="lp-bars" role="img" aria-label="Focus minutes: ${week.map((w) => w.min).join(', ')}">${week.map((w) => `<div><span class="g"><i style="height:${Math.round(100 * w.min / top)}%"></i></span>${w.label}</div>`).join('')}</div><div class="lp-kv" style="margin-top:14px"><div><b>${Math.floor(total / 60)} h ${total % 60} min</b><span>This week</span></div><div><b>${Math.round(total / 7)} min</b><span>A day on average</span></div></div></div></div>`;
   },
 };
@@ -87,7 +87,7 @@ export async function mountLaptop(el, { handle, tab }) {
       return { body: pages[t](v, x), tools: primary, counts: { reminders: v.byTime.filter((a) => a.on).length, timers: v.timers.length },
         more: [[['globe', 'World time', 'ck.sheet|world'], ['bed', 'Sleep and wake', 'ck.sheet|sleep'], ['users', 'Focus together', 'ck.sheet|together']], [['chart-column', 'Insights', 'ck.sheet|insights']], [['settings', 'Clock settings', 'ck.sheet|settings']]] };
     } });
-  widget.setHost({ refresh: () => (el.isConnected ? page.draw() : null), live: (set) => el.isConnected && set(el) });
+  widget.setHost({ inspect: () => (el.isConnected && page.S.tab === 'reminders' ? page.panel : null), refresh: () => (el.isConnected ? page.draw() : null), live: (set) => el.isConnected && set(el) });
   await page.draw();
   return page;
 }

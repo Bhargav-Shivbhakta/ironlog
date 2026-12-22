@@ -3,15 +3,16 @@
 import { mountPage, ic, esc, btn, ibtn, empty } from '../laptop/shell.js';
 import { fmtShort } from '../../engines/chores/rules.js';
 import { addDays } from '../../engines/time/civil.js';
+import { nextDueFor } from '../../engines/chores/rules.js';
 
 const ROOM_ICON = [[/kitchen/i, 'utensils'], [/bath/i, 'droplet'], [/bed/i, 'bed'], [/outside|garden|balcon/i, 'leaf'], [/laundry/i, 'shirt'], [/living|home|hall/i, 'house']];
 const roomIcon = (room) => (ROOM_ICON.find(([re]) => re.test(room || '')) || [0, 'house'])[1];
 const av = (m, id) => (id ? `<span class="lp-av${id === m.me() ? '' : m.idx(id) % 2 ? ' p2' : ' px'}" role="img" aria-label="${esc(m.real(id))}">${esc(m.real(id).charAt(0))}</span>` : '');
 const late = (r) => r.daysLate + (r.daysLate === 1 ? ' day late' : ' days late');
 const line = (m, r) => [r.status === 'overdue' ? late(r) : r.status === 'today' && r.dueTime ? 'By ' + m.fmtT(r.dueTime) : r.status === 'upcoming' && r.nd ? fmtShort(r.nd) : '', r.room, (r.freq || '').toLowerCase()].filter(Boolean).join(', ');
-const row = (m, r, later) => `<div class="lp-rw"><span class="lp-ci">${ic(roomIcon(r.room))}</span><button type="button" class="lp-tx" data-act="c.open|${r.id}"><b>${esc(r.name)}</b><span class="${r.status === 'overdue' ? 'lp-neg' : ''}">${esc(line(m, r))}</span></button>${av(m, r.who)}` +
+const row = (m, r, later) => `<div class="lp-rw"><span class="lp-ci">${ic(roomIcon(r.room))}</span><button type="button" class="lp-tx" data-act="c.open|${esc(r.id)}"><b>${esc(r.name)}</b><span class="${r.status === 'overdue' ? 'lp-neg' : ''}">${esc(line(m, r))}</span></button>${av(m, r.who)}` +
   (later ? btn('c.open|' + r.id, 'Do it now') : btn('c.done|' + r.id, 'Mark done', 'out', '', ` aria-label="Mark done: ${esc(r.name)}"`) + ibtn('c.menu|later~' + r.id, 'ellipsis', 'Later or can’t do it: ' + r.name, ' aria-haspopup="menu"')) + '</div>';
-const doneRow = (m, h) => { const r = m.rowOf(h.choreId), name = r ? r.name : h.task || 'Chore'; return `<div class="lp-rw dim"><span class="lp-ci">${ic(roomIcon(r && r.room))}</span><button type="button" class="lp-tx" data-act="c.open|${h.choreId}"><b>${esc(name)}</b><span>${esc('Done by ' + m.doneTxt(h))}</span></button>${av(m, m.doneBy(h)[0])}<span class="lp-pill">${ic('check')}Done</span>${btn('c.done|' + h.choreId, 'Undo', 'sec', '', ` aria-label="Undo: ${esc(name)}"`)}</div>`; };
+const doneRow = (m, h) => { const r = m.rowOf(h.choreId), name = r ? r.name : h.task || 'Chore'; return `<div class="lp-rw dim"><span class="lp-ci">${ic(roomIcon(r && r.room))}</span><button type="button" class="lp-tx" data-act="c.open|${esc(h.choreId)}"><b>${esc(name)}</b><span>${esc('Done by ' + m.doneTxt(h))}</span></button>${av(m, m.doneBy(h)[0])}<span class="lp-pill">${ic('check')}Done</span>${btn('c.done|' + h.choreId, 'Undo', 'sec', '', ` aria-label="Undo: ${esc(name)}"`)}</div>`; };
 const group = (title, rows, cls = '') => (rows.length ? `<h2 class="lp-tgh ${cls}">${title}</h2>${rows.join('')}` : '');
 const who = (m, U) => (r) => U.who === 'all' || r.assignedTo.includes(U.who);
 
@@ -22,6 +23,12 @@ async function side(m, eng) {
   const sup = need.length ? `<div class="lp-card"><h2 class="lp-hh">Supplies to check</h2>${need.slice(0, 4).map((r) => `<div class="lp-rw"><div class="lp-tx"><b>${esc(r.supplies.join(', '))}</b><span>For ${esc(r.name)}</span></div>${btn('c.sup|' + r.id, 'Add to Grocery', 'sec', 'shopping-basket')}</div>`).join('')}</div>` : '';
   return `<div class="lp-stack">${week}${sup}</div>`;
 }
+// days late when it was ticked: the due date it had then (entry.before), by how often it repeats now; null when that cannot be told
+function lateDays(m, h) {
+  const r = m.rowOf(h.choreId); if (!r || !h.before || !h.before.lastCompleted) return null;
+  const due = nextDueFor({ ...r, lastCompleted: h.before.lastCompleted, snoozedUntil: h.before.snoozedUntil }, h.before.lastCompleted);
+  return due ? Math.max(0, Math.round((Date.parse(h.date) - Date.parse(due)) / 864e5)) : null;
+}
 const pages = {
   async today(m, eng, U) {
     const mine = who(m, U), open = m.b.all.filter((r) => !m.doneEntry(r.id) && !r.moved && mine(r)), wk = addDays(m.b.today, 7);
@@ -31,10 +38,15 @@ const pages = {
     return `<div class="lp-cols"><div>${main || '<p class="lp-lead">Nothing due this week.</p>'}</div>${await side(m, eng)}</div>`;
   },
   async all(m, eng, U) {
-    const q = U.q.trim().toLowerCase(), rows = m.b.all.filter((r) => who(m, U)(r) && (!q || (r.name + ' ' + r.room).toLowerCase().includes(q))), rooms = [...new Set(rows.map((r) => r.room || 'Home'))];
-    const body = rooms.map((room) => `<tr class="grp"><td colspan="5">${ic(roomIcon(room))} ${esc(room)}</td></tr>` + rows.filter((r) => (r.room || 'Home') === room).map((r) => `<tr><td><button type="button" data-act="c.open|${r.id}">${esc(r.name)}</button></td><td class="lite">${esc(r.freq || '')}</td><td><span class="lp-who">${av(m, r.who)}${r.who ? esc(m.real(r.who)) : 'Nobody'}</span></td><td class="${r.status === 'overdue' ? 'lp-neg' : 'lite'}">${r.status === 'overdue' ? late(r) : r.status === 'today' ? 'Today' : r.nd ? esc(fmtShort(r.nd)) : ''}</td><td class="n">${ibtn('c.open|' + r.id, 'chevron-right', 'Open ' + r.name)}</td></tr>`).join('')).join('');
-    return `<div class="lp-row"><label class="lp-find">${ic('search')}<input id="lp-cq" data-lpq value="${esc(U.q)}" placeholder="Search chores" aria-label="Search chores" autocomplete="off"></label><span class="lp-sp"></span><span class="lp-lead">${rows.length} chores in ${rooms.length} rooms</span></div>` +
-      (rows.length ? `<table class="lp-tbl"><thead><tr><th>Chore</th><th>How often</th><th>Whose turn</th><th>Next</th><th></th></tr></thead><tbody>${body}</tbody></table>` : '<p class="lp-lead">No chore matches.</p>');
+    const q = U.q.trim().toLowerCase(), rows = m.b.all.filter((r) => who(m, U)(r) && (!U.room || (r.room || 'Home') === U.room) && (!q || (r.name + ' ' + r.room).toLowerCase().includes(q))), rooms = [...new Set(rows.map((r) => r.room || 'Home'))];
+    for (const id of U.sel) if (!m.rowOf(id)) U.sel.delete(id);
+    U.shown = rows.map((r) => r.id);
+    const tick = (r) => `<button type="button" class="lp-tick check${U.sel.has(r.id) ? ' on' : ''}" data-act="c.ck|${esc(r.id)}" role="checkbox" aria-checked="${U.sel.has(r.id)}" aria-label="Select ${esc(r.name)}">${U.sel.has(r.id) ? ic('check') : ''}</button>`;
+    const body = rooms.map((room) => `<tr class="grp"><td colspan="5">${ic(roomIcon(room))} ${esc(room)}</td></tr>` + rows.filter((r) => (r.room || 'Home') === room).map((r) => `<tr${U.sel.has(r.id) ? ' data-picked' : ''}><td><span class="lp-who">${tick(r)}<button type="button" data-act="c.open|${esc(r.id)}">${esc(r.name)}</button></span></td><td class="lite">${esc(r.freq || '')}</td><td><span class="lp-who">${av(m, r.who)}${r.who ? esc(m.real(r.who)) : 'Nobody'}</span></td><td class="${r.status === 'overdue' ? 'lp-neg' : 'lite'}">${r.status === 'overdue' ? late(r) : r.status === 'today' ? 'Today' : r.nd ? esc(fmtShort(r.nd)) : ''}</td><td class="n">${ibtn('c.open|' + r.id, 'chevron-right', 'Open ' + r.name)}</td></tr>`).join('')).join('');
+    const bar = U.sel.size ? `<div class="lp-selbar" role="region" aria-label="Selection"><b>${U.sel.size} selected</b><span class="lp-sp"></span>${btn('c.ck|*all', 'Select all shown')}${btn('c.ck|*none', 'Cancel')}${btn('c.ck|*del', 'Delete selected', 'red', 'trash-2')}</div>` : '';
+    const every = [...new Set(m.b.all.map((r) => r.room || 'Home'))];
+    return `<div class="lp-row"><label class="lp-find">${ic('search')}<input id="lp-cq" data-lpq value="${esc(U.q)}" placeholder="Search chores" aria-label="Search chores" autocomplete="off"></label><select id="lp-room" class="lp-sel" data-lproom aria-label="Room"><option value="">Every room</option>${every.map((x) => `<option${U.room === x ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select><span class="lp-sp"></span><span class="lp-lead">${rows.length} chores in ${rooms.length} rooms</span></div>` + bar +
+      (rows.length ? `<table class="lp-tbl"><thead><tr><th>Chore</th><th>How often</th><th>Whose turn</th><th>Next</th><th><span class="sr-only">Open</span></th></tr></thead><tbody>${body}</tbody></table>` : '<p class="lp-lead">No chore matches.</p>');
   },
   async fair(m, eng) {
     const v = (await eng.fair.view()) || {}, rot = await eng.rotation.get(), me = m.me(), acc = rot.accepted || {};
@@ -49,23 +61,29 @@ const pages = {
     return `<div class="lp-cols"><div>${left}</div><div class="lp-stack"><div class="lp-card"><h2 class="lp-hh">Rotation</h2>${state}</div>${v.hidden ? '' : `<div>${btn('c.fair.hide|1', 'Hide this view for me')}</div>`}</div></div>`;
   },
   async history(m, eng, U) {
-    const all = (await eng.log.list({ days: 28 })).filter((h) => !h.kind), q = U.hq.trim().toLowerCase(), name = (h) => (m.rowOf(h.choreId) || {}).name || h.task || 'Chore';
-    const rows = all.filter((h) => (U.who === 'all' || m.doneBy(h).includes(U.who)) && (!q || (name(h) + ' ' + m.doneBy(h).map((p) => m.real(p)).join(' ') + ' ' + (h.notes || '')).toLowerCase().includes(q))).sort((a, b) => String(b.date + (b.at || '')).localeCompare(String(a.date + (a.at || ''))));
-    return `<div class="lp-kv"><div><b>${all.length}</b><span>Chores done, last 4 weeks</span></div></div><div class="lp-row"><label class="lp-find">${ic('search')}<input id="lp-hq" data-lphq value="${esc(U.hq)}" placeholder="Search history" aria-label="Search history" autocomplete="off"></label><span class="lp-sp"></span>${btn('c.page|history', 'Edit and stats', 'sec', 'pencil')}${btn('c.page|backup', 'Export', 'sec', 'download')}</div>` +
-      (rows.length ? `<table class="lp-tbl"><thead><tr><th>When</th><th>Chore</th><th>Who</th><th class="n">Took</th></tr></thead><tbody>${rows.slice(0, 80).map((h) => `<tr><td class="lite">${esc(h.date === m.b.today ? 'Today' : fmtShort(h.date))}${h.at ? ' ' + esc(m.fmtT(h.at)) : ''}</td><td>${esc(name(h))}</td><td><span class="lp-who">${av(m, m.doneBy(h)[0])}${esc(m.doneBy(h).map((p) => m.real(p)).join(' and '))}</span></td><td class="n lite">${h.took ? h.took + ' min' : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="lp-lead">Nothing matches.</p>');
+    const all = (await eng.log.list({ days: U.days })).filter((h) => !h.kind), q = U.hq.trim().toLowerCase(), name = (h) => (m.rowOf(h.choreId) || {}).name || h.task || 'Chore';
+    const rows = all.filter((h) => (U.by === 'all' || m.doneBy(h).includes(U.by)) && (U.who === 'all' || m.doneBy(h).includes(U.who)) && (!q || (name(h) + ' ' + m.doneBy(h).map((p) => m.real(p)).join(' ') + ' ' + (h.notes || '')).toLowerCase().includes(q))).sort((a, b) => String(b.date + (b.at || '')).localeCompare(String(a.date + (a.at || ''))));
+    const lateBy = (h) => lateDays(m, h), known = all.filter((h) => lateBy(h) != null), onTime = known.filter((h) => !lateBy(h)).length;
+    const slips = [...known.filter((h) => lateBy(h)).reduce((mm, h) => mm.set(name(h), (mm.get(name(h)) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1])[0];
+    const stats = `<div class="lp-kv">${known.length ? `<div><b>${Math.round(100 * onTime / known.length)}%</b><span>Done on time</span></div>` : ''}${slips ? `<div><b>${esc(slips[0])}</b><span>Slips most, late ${slips[1]} ${slips[1] === 1 ? 'time' : 'times'}</span></div>` : ''}<div><b>${all.length}</b><span>Chores done</span></div></div>`;
+    const pickBy = `<select id="lp-by" class="lp-sel" data-lpby aria-label="Who"><option value="all">Anyone</option>${m.people().map((p) => `<option value="${esc(p)}"${U.by === p ? ' selected' : ''}>${esc(m.real(p))}</option>`).join('')}</select>`;
+    const span = `<select id="lp-days" class="lp-sel" data-lpdays aria-label="Period">${[[7, 'Last week'], [28, 'Last 4 weeks'], [91, 'Last 3 months'], [400, 'Last year']].map(([n, l]) => `<option value="${n}"${U.days === n ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+    const late1 = (h) => { const n = lateBy(h); return n == null ? '<td></td>' : n ? `<td class="lp-neg">${n} ${n === 1 ? 'day' : 'days'} late</td>` : '<td class="lite">On time</td>'; };
+    return stats + `<div class="lp-row"><label class="lp-find">${ic('search')}<input id="lp-hq" data-lphq value="${esc(U.hq)}" placeholder="Search history" aria-label="Search history" autocomplete="off"></label>${pickBy}${span}<span class="lp-sp"></span>${btn('c.page|history', 'Edit and stats', 'sec', 'pencil')}${btn('c.page|backup', 'Export', 'sec', 'download')}</div>` +
+      (rows.length ? `<table class="lp-tbl"><thead><tr><th>When</th><th>Chore</th><th>Who</th><th>On time</th><th class="n">Took</th></tr></thead><tbody>${rows.slice(0, U.shownRows).map((h) => `<tr><td class="lite">${esc(h.date === m.b.today ? 'Today' : fmtShort(h.date))}${h.at ? ' ' + esc(m.fmtT(h.at)) : ''}</td><td>${esc(name(h))}</td><td><span class="lp-who">${av(m, m.doneBy(h)[0])}${esc(m.doneBy(h).map((p) => m.real(p)).join(' and '))}</span></td>${late1(h)}<td class="n lite">${Number(h.took) ? Number(h.took) + ' min' : ''}</td></tr>`).join('')}</tbody></table>${rows.length > U.shownRows ? `<p class="lp-row"><button type="button" class="lp-btn lp-btn--sec" data-lpmore-rows>Show more (${rows.length - U.shownRows})</button></p>` : ''}` : '<p class="lp-lead">Nothing matches.</p>');
   },
   async points(m, eng) {
     const s = await eng.points.get(), st = await eng.points.standings(), bal = await eng.points.balance();
     const onoff = `<div class="lp-row">${s.on ? btn('c.pts.on|0', 'Switch points off') : btn('c.pts.on|1', 'Switch points on', 'pri')}${btn('c.page|points', 'Points settings', 'sec', 'settings')}</div>`;
     if (!s.on) return `<p class="lp-lead" style="margin-bottom:12px">Points and rewards are off until you switch them on.</p>${onoff}`;
-    const rw = s.rewards.map((r) => `<div class="lp-rw"><span class="lp-ci a">${ic('trophy')}</span><div class="lp-tx"><b>${esc(r.name)}</b><span>${r.cost} points</span></div>${btn('c.rw.redeem|' + r.id, 'Claim', 'sec', '', bal.left < r.cost ? ' disabled' : '')}</div>`).join('');
-    return `<div class="lp-cols"><div><div class="lp-kv">${(st.rows || []).map((r) => `<div><b>${r.points}</b><span>${esc(m.real(r.id))}</span></div>`).join('')}</div><div class="lp-blkh"><h2 class="lp-hh">Rewards</h2>${btn('c.page|points', 'Add a reward', 'ghost', 'plus')}</div>${rw || '<p class="lp-lead">No rewards yet.</p>'}</div><div class="lp-stack"><div><h2 class="lp-hh">You have ${bal.left} points</h2><p class="lp-lead">A finished chore earns points by its effort.</p></div>${onoff}</div></div>`;
+    const rw = s.rewards.map((r) => `<div class="lp-rw"><span class="lp-ci a">${ic('trophy')}</span><div class="lp-tx"><b>${esc(r.name)}</b><span>${Number(r.cost) || 0} points</span></div>${btn('c.rw.redeem|' + r.id, 'Claim', 'sec', '', bal.left < r.cost ? ' disabled' : '')}</div>`).join('');
+    return `<div class="lp-cols"><div><div class="lp-kv">${(st.rows || []).map((r) => `<div><b>${Number(r.points) || 0}</b><span>${esc(m.real(r.id))}</span></div>`).join('')}</div><div class="lp-blkh"><h2 class="lp-hh">Rewards</h2>${btn('c.page|points', 'Add a reward', 'ghost', 'plus')}</div>${rw || '<p class="lp-lead">No rewards yet.</p>'}</div><div class="lp-stack"><div><h2 class="lp-hh">You have ${Number(bal.left) || 0} points</h2><p class="lp-lead">A finished chore earns points by its effort.</p></div>${onoff}</div></div>`;
   },
 };
 
 export async function mountLaptop(el, { handle, tab }) {
-  const { widget, model: m, engine: eng } = handle, U = { who: 'all', q: '', hq: '' };
-  const page = mountPage(el, { app: 'chores', title: 'Chores', tab: tab || 'today',
+  const { widget, model: m, engine: eng } = handle, U = { who: 'all', q: '', hq: '', room: '', by: 'all', days: 28, shownRows: 80, sel: new Set(), shown: [] };
+  const page = mountPage(el, { app: 'chores', title: 'Chores', tab: tab || 'today', onTab: () => U.sel.clear(),
     tabs: [['today', 'Today'], ['all', 'All chores'], ['fair', 'Fair share'], ['history', 'History'], ['points', 'Points and rewards']],
     draw: async (t) => {
       await widget.ensure();
@@ -80,7 +98,20 @@ export async function mountLaptop(el, { handle, tab }) {
     } });
   el.addEventListener('click', (e) => { const w = e.target.closest('[data-lpwho]'); if (w) { U.who = w.dataset.lpwho; page.draw(); } });
   el.addEventListener('input', (e) => { const t = e.target; if (t.matches('[data-lpq]')) { U.q = t.value; page.draw(); } else if (t.matches('[data-lphq]')) { U.hq = t.value; page.draw(); } });
-  widget.setHost({ refresh: () => (el.isConnected ? page.draw() : null) });
+  el.addEventListener('click', (e) => { if (e.target.closest('[data-lpmore-rows]')) { U.shownRows += 200; page.draw(); } });
+  el.addEventListener('change', (e) => { const t = e.target; if (t.matches('[data-lproom]')) U.room = t.value; else if (t.matches('[data-lpby]')) U.by = t.value; else if (t.matches('[data-lpdays]')) U.days = +t.value; else return; page.draw(); });
+  widget.setHost({
+    refresh: () => (el.isConnected ? page.draw() : null),
+    draw: page.draw,
+    // a chore opened from Today or All chores sits beside the list, as drawn; Edit, Add and the rest stay side panels
+    inspect: (n) => (el.isConnected && n === 'chore' && (page.S.tab === 'today' || page.S.tab === 'all') && !page.S.sub ? page.panel : null),
+    pageBox: () => (el.isConnected ? page.pageBox() : null), pageClosed: () => page.dropSub(),
+    picked: () => [...U.sel],
+    pick: (v) => { if (v === '*all') U.shown.forEach((id) => U.sel.add(id)); else if (v === '*none') U.sel.clear(); else if (U.sel.has(v)) U.sel.delete(v); else U.sel.add(v); return page.draw(); },
+  });
   await page.draw();
+  // a deep link can open a tool page before this frame exists: it moves inside, so the sidebar stays
+  const early = document.querySelector('body > .c-page[data-app="chores"]'), h = widget.host;
+  if (early && h && h.current()) { h.current().adopt(page.pageBox()); await page.draw(); }
   return page;
 }

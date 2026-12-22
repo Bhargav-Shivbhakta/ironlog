@@ -22,7 +22,7 @@ export const num = (v) => (Math.round(v * 100) / 100).toLocaleString('en-US');
 
 export const seg = (act, items, on, label) => `<div class="seg seg--block" role="radiogroup" aria-label="${esc(label)}">${items.map(([k, t]) => `<button type="button" role="radio" aria-checked="${k === on}" data-act="tp.${act}|${k}">${esc(t)}</button>`).join('')}</div>`;
 export const button = (act, label, cls = 'btn--neutral', icon = '', extra = '') => `<button type="button" class="btn ${cls}" data-act="tp.${act}"${extra}>${icon ? ic(icon) : ''}<span>${esc(label)}</span></button>`;
-export const iconButton = (act, icon, label) => `<button type="button" class="icon-btn" data-act="tp.${act}" aria-label="${esc(label)}">${ic(icon, 'icon--s')}</button>`;
+export const iconButton = (act, icon, label, attrs = '') => `<button type="button" class="icon-btn" data-act="tp.${act}" aria-label="${esc(label)}"${attrs}>${ic(icon, 'icon--s')}</button>`;
 export const tiles = (list) => `<div class="tr-tiles">${list.map(([v, l]) => `<div class="tr-tile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
 export const section = (title, body, right = '') => `<section class="card tr-sec" aria-label="${esc(title)}"><h4 class="tr-h"><span>${esc(title)}</span>${right ? `<small>${esc(right)}</small>` : ''}</h4>${body}</section>`;
 export const empty = (text) => `<p class="tr-empty">${esc(text)}</p>`;

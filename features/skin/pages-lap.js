@@ -25,7 +25,7 @@ function stepLine(m, x) {
   const p = x.product ? m.prodOf(x.product) : null, t = m.S.timer && m.S.timer.prev === x.id;
   return `<li class="${x.done ? 'done' : ''}">${x.due ? tk('tick|' + esc(x.id) + '~0', x.done, x.name + ' done') : ''}<button type="button" class="lp-tx" data-act="k.sheet|step~${esc(x.id)}"><b>${esc(x.name)}</b><span>${esc([x.amount, x.freqLabel && x.freqLabel !== 'Every day' ? x.freqLabel : '', x.due ? '' : 'Not today'].filter(Boolean).join(', '))}</span></button>` +
     (x.wait ? act('timer|' + x.id, t ? 'Waiting' : 'Wait ' + x.wait + ' min after', 'btn--secondary', 'timer') : `<span class="lp-note">${x.seconds ? x.seconds + ' s' : ''}${x.optional ? ' Optional' : ''}</span>`) +
-    (p && p.pct <= 30 ? ib('send|' + p.id, 'shopping-basket', (p.sentToGrocery ? 'Take off Grocery: ' : 'Add to Grocery: ') + p.name, ` aria-pressed="${!!p.sentToGrocery}"`) : '') + ic('chevron-right', 'icon--s') + '</li>';
+    (p && p.pct <= 30 && !m.low().slice(0, 3).some((x) => x.id === p.id) ? ib('send|' + p.id, 'shopping-basket', (p.sentToGrocery ? 'Take off Grocery: ' : 'Add to Grocery: ') + p.name, ` aria-pressed="${!!p.sentToGrocery}"`) : '') + ic('chevron-right', 'icon--s') + '</li>';
 }
 function today(m, A) {
   const S = m.S, sec = m.section(S.sec) || m.secs()[0], due = sec.steps.filter((x) => x.due), low = m.low().slice(0, 3), t = A.cards && A.cards.trigger, heat = S.stats.heat || [], full = heat.filter((x) => x.total > 0 && x.pct >= 100).length;

@@ -43,12 +43,14 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
   async function refresh() {
     await ensure();      // a tap on the peek asks for a refresh before the first load: without this the held tap was lost
     live.sync(m.state);
+    const fa = document.activeElement, fw = fa && fa.closest && fa.closest('.widget[data-type="training"]'), fk = fw && (fa.dataset.act || fa.dataset.chg);      // keep keyboard focus through the redraw (A6)
     for (const el of document.querySelectorAll('.widget[data-type="training"]')) {
       const size = el.dataset.size, body = el.querySelector('.widget-body'); if (!body) continue;
       body.innerHTML = widgetBody(m, size, look());
       const t = headTools(m, size), row = el.querySelector('.whrow'); let tools = row && row.querySelector('.wtools');
       if (t && row && !el.querySelector('.wbadge')) { if (!tools) { tools = document.createElement('span'); tools.className = 'wtools'; row.append(tools); } tools.innerHTML = t; }
     }
+    if (fk && fw.isConnected) { const n = [...fw.querySelectorAll('[data-act],[data-chg]')].find((x) => (x.dataset.act || x.dataset.chg) === fk); if (n && document.activeElement !== n) n.focus({ preventScroll: true }); }
     fit(); redrawSheet();
     for (const f of hosts) f();       // the laptop page (laptop.js) draws from the same model: it redraws with the widget
   }
