@@ -1,0 +1,66 @@
+$ firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js > /tmp/e2e.log 2>&1; DEBUG_CAL=1 node features/calendar/check/offline.js"
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub-e2e", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode tools/release/e2e-emulator.js > /tmp/e2e.log 2>&1; DEBUG_CAL=1 node features/calendar/check/offline.js[22m
+PASS a reload keeps the person signed in
+FAIL page.waitForSelector: Timeout 90000ms exceeded. | Call log: |   - waiting for locator('.sheet #f-quick') to be visible |  | passed so far: a reload keeps the person signed in | DIAG {"url":"#calendar","state":"ready","widget":"Calendar List Day Week Month M 21 , Monday 21 December, nothing T 22 , Tuesday 22 December, Today, nothing W 23 , Wednesday 23 December, nothing T 24 , Thursday 24 December, nothing F 25 , Friday 25 December, nothing S 26 , Saturday 26 December, nothing S 27 ,","sheet":[],"sw":true,"errors":[],"console":["CALDBG load start","CALDBG load done","CALDBG ui start","CALDBG ensured","CALDBG ready","CALDBG ui imported","CALDBG load start","CALDBG ui start","CALDBG load done","CALDBG ensured","CALDBG ready","CALDBG ui imported","Failed to load resource: net::ERR_FAILED","Failed to load resource: net::ERR_FAILED","Failed to load resource: net::ERR_FAILED"],"failed":["/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-hub","/calendarSync","/calendarSync","/calendarSync","/calendarSync","/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-hub"]}
+Calendar
+Calendar
+Calendar
+List
+Day
+Week
+Month
+M
+21
+, Monday 21 December, nothing
+T
+22
+, Tuesday 22 December, Today, nothing
+W
+23
+, Wednesday 23 December, nothing
+T
+24
+, Thursday 24 December, nothing
+F
+25
+, Friday 25 December, nothing
+S
+26
+, Saturday 26 December, nothing
+S
+27
+, Sunday 27 December, nothing
+
+Nothing in the next 14 days.
+
+Both
+Me
+Add
+
+Back to Today
+
+Today
+Apps
+Search
+A
+Profile
+PASS no page errors
+1 FAILED
+[33m[1m⚠ [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mnode tools/release/e2e-emulator.js > /tmp/e2e.log 2>&1; DEBUG_CAL=1 node features/calendar/check/offline.js[22m" exited with code 1
+
+
+
