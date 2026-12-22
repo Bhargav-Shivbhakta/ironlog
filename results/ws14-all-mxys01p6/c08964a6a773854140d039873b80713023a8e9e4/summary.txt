@@ -1,0 +1,3 @@
+request: ws14-all-mxys01p6 by builder
+FAIL 493s #1 f=0; for c in 'tools/test/water-skin-once.js' 'features/skin/test/parity.js' 'tools/test/water-skin-lap.js skin' 'tools/test/water-skin-double.js' 'tools/test/a6-keys.js skin' 'features/water/test/parity.js'; do node $c > /tmp/o 2>&1 || { f=1; echo "FAIL $c"; grep -E 'FAIL|not ok|rror' /tmp/o | head -10; }; done; exit $f
+    FAIL tools/test/a6-keys.js skin
