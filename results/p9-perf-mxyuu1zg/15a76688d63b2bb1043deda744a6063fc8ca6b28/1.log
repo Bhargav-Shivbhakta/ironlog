@@ -1,0 +1,94 @@
+$ node tools/release/build.js --no-budget >/dev/null; cp features/app.js /tmp/a.js; cp features/integration/lazy.js /tmp/l.js; cp tools/perf/_b_app.js features/app.js; cp tools/perf/_b_lazy.js features/integration/lazy.js; node tools/release/build.js --out dist-before --no-budget >/dev/null; cp /tmp/a.js features/app.js; cp /tmp/l.js features/integration/lazy.js; ls dist-before/app/index.html; for x in before after; do r=dist; [ $x = before ] && r=dist-before; echo "== $x"; node tools/perf/profile.js --root $r --only today,training,diet,grocery,water,notes,calendar --runs 3; done
+dist-before/app/index.html
+== before
+Measuring dist-before, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 787 | 328 | 121 | 91 | 1.24 | 0.24 | 0.85 | 1.88 | 275 | 1.31 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| training | 771 | 311 | 87 | 82 | 1.28 | 0.27 | 0.70 | - | - | 1.34 | 1 / 65 | 1 / 64 | 0 | 0 | BYTES LONGTASK |
+| diet | 614 | 255 | 87 | 66 | 1.25 | 0.25 | 0.67 | - | - | 1.33 | 1 / 60 | 1 / 61 | 0 | 0 | BYTES LONGTASK |
+| grocery | 449 | 190 | 87 | 41 | 1.27 | 0.25 | 0.43 | - | - | 1.31 | 1 / 55 | 1 / 52 | 0 | 0 | BYTES LONGTASK |
+| water | 659 | 274 | 87 | 77 | 1.27 | 0.27 | 0.69 | - | - | 1.32 | 1 / 59 | 1 / 61 | 0 | 0 | BYTES LONGTASK |
+| notes | 525 | 218 | 97 | 58 | 1.30 | 0.27 | 0.49 | - | - | 1.37 | 1 / 59 | 1 / 59 | 0 | 0 | BYTES LONGTASK |
+| calendar | 564 | 230 | 97 | 61 | 1.33 | 0.28 | 0.48 | - | - | 1.38 | 1 / 62 | 1 / 62 | 0 | 0 | BYTES LONGTASK |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 812 | 341 | 121 | 111 | 1.23 | 0.23 | 0.67 | 1.93 | 260 | 1.33 | 2 / 56 | 3 / 59 | 0 | 0 | BYTES LONGTASK |
+| training | 794 | 320 | 87 | 86 | 1.26 | 0.26 | - | - | - | 1.37 | 1 / 65 | 1 / 65 | 0 | 0 | BYTES LONGTASK |
+| diet | 637 | 264 | 87 | 70 | 1.24 | 0.24 | 1.02 | - | - | 1.34 | 1 / 65 | 1 / 66 | 0 | 0 | BYTES LONGTASK |
+| grocery | 573 | 242 | 87 | 74 | 1.24 | 0.24 | 0.53 | 2.06 | 242 | 1.34 | 1 / 60 | 1 / 65 | 0 | 0 | BYTES LONGTASK |
+| water | 682 | 283 | 87 | 81 | 1.24 | 0.24 | 0.72 | - | - | 1.34 | 1 / 58 | 1 / 65 | 0 | 0 | BYTES LONGTASK |
+| notes | 545 | 226 | 97 | 60 | 1.29 | 0.25 | 0.52 | - | - | 1.40 | 1 / 68 | 1 / 69 | 0 | 0 | BYTES LONGTASK |
+| calendar | 585 | 239 | 97 | 64 | 1.29 | 0.25 | 0.54 | 2.06 | 239 | 1.40 | 1 / 63 | 1 / 71 | 0 | 0 | BYTES LONGTASK |
+== after
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 771 | 322 | 119 | 88 | 1.23 | 0.24 | 0.81 | 1.93 | 279 | 1.30 | 1 / 50 | 0 / 0 | 0 | 0 | BYTES |
+| training | 552 | 221 | 84 | 49 | 1.26 | 0.27 | 1.03 | - | - | 1.29 | 1 / 60 | 1 / 62 | 0 | 0 | BYTES LONGTASK |
+| diet | 611 | 254 | 84 | 67 | 1.23 | 0.24 | 0.63 | - | - | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| grocery | 441 | 188 | 84 | 41 | 1.25 | 0.26 | 0.39 | - | - | 1.28 | 1 / 55 | 1 / 54 | 0 | 0 | BYTES LONGTASK |
+| water | 656 | 273 | 84 | 78 | 1.26 | 0.27 | 0.64 | - | - | 1.28 | 1 / 57 | 1 / 58 | 0 | 0 | BYTES LONGTASK |
+| notes | 517 | 215 | 95 | 58 | 1.29 | 0.26 | 0.46 | - | - | 1.34 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| calendar | 561 | 229 | 95 | 62 | 1.32 | 0.29 | 0.46 | - | - | 1.35 | 1 / 65 | 1 / 60 | 0 | 0 | BYTES LONGTASK |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 704 | 297 | 119 | 99 | 1.22 | 0.23 | 0.66 | 1.92 | 257 | 1.32 | 2 / 59 | 2 / 60 | 0 | 0 | BYTES LONGTASK |
+| training | 791 | 319 | 84 | 87 | 1.23 | 0.24 | - | - | - | 1.31 | 1 / 60 | 1 / 69 | 0 | 0 | BYTES LONGTASK |
+| diet | 635 | 263 | 84 | 71 | 1.23 | 0.24 | 1.04 | - | - | 1.32 | 1 / 65 | 1 / 68 | 0 | 0 | BYTES LONGTASK |
+| grocery | 568 | 240 | 84 | 74 | 1.22 | 0.22 | 0.51 | - | - | 1.30 | 1 / 60 | 1 / 65 | 0 | 0 | BYTES LONGTASK |
+| water | 679 | 282 | 84 | 82 | 1.22 | 0.23 | 0.67 | - | - | 1.30 | 1 / 59 | 1 / 63 | 0 | 0 | BYTES LONGTASK |
+| notes | 538 | 223 | 95 | 60 | 1.27 | 0.25 | 0.49 | - | - | 1.35 | 1 / 60 | 1 / 66 | 0 | 0 | BYTES LONGTASK |
+| calendar | 582 | 238 | 95 | 64 | 1.27 | 0.25 | 0.50 | - | - | 1.35 | 1 / 64 | 1 / 67 | 0 | 0 | BYTES LONGTASK |
+(node:3292) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3321) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+today phone cold ready 1.24 warm 0.24
+training phone cold ready 1.28 warm 0.27
+diet phone cold ready 1.25 warm 0.25
+grocery phone cold ready 1.27 warm 0.25
+water phone cold ready 1.27 warm 0.27
+notes phone cold ready 1.30 warm 0.27
+calendar phone cold ready 1.33 warm 0.28
+today laptop cold ready 1.23 warm 0.23
+training laptop cold ready 1.26 warm 0.26
+diet laptop cold ready 1.24 warm 0.24
+grocery laptop cold ready 1.24 warm 0.24
+water laptop cold ready 1.24 warm 0.24
+notes laptop cold ready 1.29 warm 0.25
+calendar laptop cold ready 1.29 warm 0.25
+today phone cold ready 1.23 warm 0.24
+training phone cold ready 1.26 warm 0.27
+diet phone cold ready 1.23 warm 0.24
+grocery phone cold ready 1.25 warm 0.26
+water phone cold ready 1.26 warm 0.27
+notes phone cold ready 1.29 warm 0.26
+calendar phone cold ready 1.32 warm 0.29
+today laptop cold ready 1.22 warm 0.23
+training laptop cold ready 1.23 warm 0.24
+diet laptop cold ready 1.23 warm 0.24
+grocery laptop cold ready 1.22 warm 0.22
+water laptop cold ready 1.22 warm 0.23
+notes laptop cold ready 1.27 warm 0.25
+calendar laptop cold ready 1.27 warm 0.25
+
+
