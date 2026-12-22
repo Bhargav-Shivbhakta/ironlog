@@ -4,9 +4,9 @@ import { KINDS, SUGGESTED, timeBand, placeholderRegistry } from './catalog.js';
 import { WIDGET_SETTINGS } from './widget-settings.js';
 import { PRESETS, defaultLayout } from './layout-model.js';
 
-test('19 kinds, each registered with title, app and icon, and all three sizes', async () => {
-  assert.equal(Object.keys(KINDS).length, 19);
-  const r = placeholderRegistry(); assert.equal(r.list().length, 19);
+test('23 kinds, each registered with title, app and icon, and all three sizes', async () => {
+  assert.equal(Object.keys(KINDS).length, 23);
+  const r = placeholderRegistry(); assert.equal(r.list().length, 23);
   for (const t of Object.keys(KINDS)) for (const s of ['S', 'M', 'L']) { assert.ok(r.supports(t, s)); assert.ok((await r.load(t, s)).length > 10, t + s); }
 });
 test('every kind has a settings list, and the lists are well formed', () => {

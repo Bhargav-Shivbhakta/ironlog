@@ -52,7 +52,7 @@ export function applyLook(doc = document) {
 export function paintIcons(root) {
   for (const [app, v] of Object.entries(icons())) {
     if (!v.img || !/^data:image\//.test(v.img)) continue;
-    for (const el of root.querySelectorAll(`[data-app="${app}"] > .app-tile, .nav-side a[data-app="${app}"] > .nav-pill`)) {
+    for (const el of root.querySelectorAll(`[data-app="${app}"] > .app-tile, .hn-side a[data-app="${app}"] > .hn-i`)) {
       const i = root.ownerDocument.createElement('img'); i.src = v.img; i.alt = ''; i.className = 'own-icon'; el.replaceChildren(i);
     }
   }

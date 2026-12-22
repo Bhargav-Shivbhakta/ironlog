@@ -21,5 +21,6 @@ export const WIDGET_SETTINGS={
  clock:[['Alarms shown','2|3|All'],['Focus minutes','15|25|50']],
  insights:[['Diet'],['Training'],['Water'],['To-Do'],['Chores'],['Schedule'],['Week score']],
  ticks:[['Show','Both of us|Just mine'],['Show untick events']],
- quicklinks:[['Apps (up to 8)','Training, Diet, Chores, Grocery']]
+ quicklinks:[['Apps (up to 8)','Training, Diet, Chores, Grocery']],
+ dayplan:[], roulette:[], outcal:[], brief:[]
 };

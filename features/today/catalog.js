@@ -1,4 +1,4 @@
-// The 19 widget kinds of Today (design-system/today.md "The 19 kinds"): title, owning app, icon. Real widgets come with their
+// The widget kinds of Today (design-system/today.md "The 19 kinds", plus the four cards of today-ten.md): title, owning app, icon. Real widgets come with their
 // engines (B3 Training, B5 Diet, B6 Water, ...); until then each kind registers a placeholder body in the kit's registry, so the
 // frame, sizes, edit, add, remove, move and layouts all work on the final shape: {type, app, title, icon, load(size)}.
 import { createRegistry } from '../../core/widgets/registry.js';
@@ -14,7 +14,11 @@ export const KINDS = {
   photos: ['Photos', 'today', 'image', 'photos'], clock: ['Clock', 'clock', 'alarm-clock', 'next alarm'],
   insights: ['Insights', 'today', 'chart-column', 'week score'], ticks: ['Recent ticks', 'today', 'list-checks', 'latest tick'],
   quicklinks: ['Shortcuts', 'today', 'layout-grid', 'shortcuts'],
+  dayplan: ['Plan my day', 'today', 'sparkles', 'your plan'], roulette: ['Surprise me', 'today', 'shuffle', 'to pick from'],
+  outcal: ['Other calendars', 'calendar', 'link', 'calendars'], brief: ['Daily brief', 'today', 'bell', 'your day'],
 };
+// drawn by features/today/cards.js (loaded when one is first drawn), not by an app's widget file
+export const CARDS = ['dayplan', 'roulette', 'outcal', 'brief'];
 // the phone's short header names (mockup SHORT / SHORT_S)
 export const SHORT_S = { cook: 'Cooking', ticks: 'Ticks' };
 export const SHORT = { calendar: 'Calendar', training: 'Training', notes: 'Notes', quicklinks: 'Shortcuts' };

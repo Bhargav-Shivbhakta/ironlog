@@ -422,3 +422,14 @@ html[data-look="almanac"] .shell.v-today:not(.edit) .topbar .trail{visibility:vi
 .apps-edit{flex-wrap:wrap;gap:var(--space-2)}
 .apps-edit .input{flex:1;min-width:7em;width:auto}
 .apps-edit .btn{min-width:44px;min-height:44px}
+/* the four cards of features/today/cards.js */
+.tcd{display:flex;flex-direction:column;gap:var(--sp-2,8px);height:100%;min-height:0}
+.tcd .widget-sub,.tcd .widget-big{margin:0}
+.tcd-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;min-height:0;overflow:auto}
+.tcd-row{display:flex;gap:8px;align-items:baseline;min-width:0}
+.tcd-tm{flex:none;font-variant-numeric:tabular-nums;color:var(--label-2)}
+.tcd-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcd-pick{margin:0;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tcd-foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+.tcd-foot .btn{min-height:44px}
+.tcd-foot .btn--plain{padding-inline:8px}

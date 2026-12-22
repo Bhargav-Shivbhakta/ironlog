@@ -47,8 +47,10 @@ const DOORS = ['', 'budget/', 'chores/', 'diet/', 'grocery/', 'pledge/', 'schedu
       say(dark === 'dark' && light === 'only light', `${tag} color-scheme switches live (${dark}, ${light})`);
     });
     await step('Add reopened under a toast', async () => {
-      await go('#today'); await click('[data-act="quick.open"]'); await p.locator('#qa').fill('Call the plumber'); await click(inSheet('quick.add')); await wait(800);
-      await click('[data-act="quick.open"]'); await p.locator('#qa').fill('Water the ferns'); await wait(300);
+      // the Add sheet has no button in the navigation (DECISIONS 2026-12-22): Ctrl Shift N opens it (Search's "More ways to add" too)
+      const add = async () => { await p.keyboard.press('Control+Shift+N'); await p.waitForSelector('.sheet #qa', { timeout: 5000 }); };
+      await go('#today'); await add(); await p.locator('#qa').fill('Call the plumber'); await click(inSheet('quick.add')); await wait(800);
+      await add(); await p.locator('#qa').fill('Water the ferns'); await wait(300);
       for (const who of ['shared', 'me']) await p.locator(inSheet('quick.who|' + who)).click({ timeout: 3000 });
       say(true, `${tag} Only me and Shared take a tap with a toast just shown`); await p.locator('#qa').fill(''); await close();
     });
@@ -103,12 +105,13 @@ const DOORS = ['', 'budget/', 'chores/', 'diet/', 'grocery/', 'pledge/', 'schedu
       await p.reload(); await wait(3000); await r.apply();
       const rows = () => p.locator('[role=dialog]').innerText();
       await sheet('set.sharing'); say(!(await p.locator(inSheet('s.invite')).count()) && /household is full/i.test(await rows()), `${tag} household: a full one offers no Invite and says so`);
-      await click(inSheet('s.askremove')); await click(inSheet('s.remove')); await wait(900); say(!/Sam/.test(await rows()), `${tag} household: remove the partner`);
+      await click(inSheet('s.askremove')); await click(inSheet('s.remove')); await wait(9200);      // 8 s Undo grace before it happens
+      say(!/Sam/.test(await rows()), `${tag} household: remove the partner`);
       await click(inSheet('s.invite')); say(/DEMO1234/.test(await rows()), `${tag} household: invite code shown`); await check('sharing invite');
-      await click(inSheet('s.askleave')); await click(inSheet('s.leave')); await wait(900); say(/Start a household/.test(await rows()), `${tag} household: leave`);
+      await click(inSheet('s.askleave')); await click(inSheet('s.leave')); await wait(9200); say(/Start a household/.test(await rows()), `${tag} household: leave`);
       await p.locator('[role=dialog] [data-code]').fill('nope'); await click(inSheet('s.join')); say(/not found/i.test(await toast()), `${tag} household: a wrong code is refused`);
       await p.locator('[role=dialog] [data-code]').fill('demo1234'); await click(inSheet('s.join')); await wait(900); say(/Sam/.test(await rows()), `${tag} household: join with the code`);
-      await click(inSheet('s.askleave')); await click(inSheet('s.leave')); await wait(900); await click(inSheet('s.create')); await wait(900); say(/Alex \(you\)/.test(await rows()), `${tag} household: start a new one`); await close();
+      await click(inSheet('s.askleave')); await click(inSheet('s.leave')); await wait(9200); await click(inSheet('s.create')); await wait(900); say(/Alex \(you\)/.test(await rows()), `${tag} household: start a new one`); await close();
     });
     say(!r.errs.length, `${tag}: no JS errors ${r.errs.slice(0, 3).join(' | ')}`);
     await r.b.close();

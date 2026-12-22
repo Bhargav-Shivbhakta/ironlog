@@ -2,7 +2,7 @@
 // kind is drawn, its app's feature file is imported, its engine is made by the hub, its CSS is linked, and the real widget takes the stand-in's place.
 // Nothing of an app is loaded before then; its engine and rules still run at the shell (hub.start), so automations work with the app closed.
 import { createRegistry } from '../../core/widgets/registry.js';
-import { KINDS } from '../today/catalog.js';
+import { KINDS, CARDS } from '../today/catalog.js';
 
 // which feature file draws which kinds, and the CSS it needs (paths from the site root)
 export const APP_OF = { training: 'training', diet: 'diet', water: 'water', grocery: 'grocery', cook: 'grocery', budget: 'budget', chores: 'chores', todo: 'todo', upnext: 'todo', schedule: 'schedule', calendar: 'calendar', skin: 'skin', pledge: 'pledge', notes: 'notes', clock: 'clock' };
@@ -19,14 +19,14 @@ export const LOADERS = {
     return registerTraining({ model, registry, who: c.who(), engine, today: h.today, dietEngine: () => h.engine('diet') });
   },
   async diet(h, registry, c) { const { registerDiet } = await import('../diet/register.js'); return registerDiet({ router: c.router, registry, bus: h.bus, today: h.today, kv: h.kv, engine: await h.engine('diet'), grocery: { read: h.shims.dietInventory().read, write: h.shims.dietInventory().write }, ports: h.shims.dietPorts(), transport: c.transport, look: c.look }); },
-  async water(h, registry, c) { const { registerWater } = await import('../water/register.js'); return registerWater({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('water'), call: c.call, look: c.look, notify: h.notifier('water') }); },
+  async water(h, registry, c) { const { registerWater } = await import('../water/register.js'); return registerWater({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('water'), store: h.store, social: { me: h.me(), meName: h.nameOf(h.me()), members: () => h.people().filter((x) => x !== h.me()).map((uid) => ({ uid, name: h.nameOf(uid) })), circles: h.circles, call: c.call }, call: c.call, look: c.look, notify: h.notifier('water') }); },
   async grocery(h, registry, c) {
     const [{ registerGrocery }, { createModel }, { createServices }, { createCook }, { groceryBusy, wireGrocery }] = await Promise.all([import('../grocery/register.js'), import('../grocery/model.js'), import('../../engines/grocery/services.js'), import('../../engines/grocery/cook-engine.js'), import('./grocery-wire.js')]);
     const engine = await h.engine('grocery'), services = createServices({ call: c.call, fetchJson: async (u) => (await fetch(u)).json(), kv: h.kv, flags: {}, online: () => (typeof navigator === 'undefined' ? true : navigator.onLine) });
     const automations = { live: false, modes: () => ({}), locked: () => ({}), proposals: [], log: [], load: async () => ({}), setMode: async () => ({ error: 'Automations are still loading' }), undo: async () => null };   // until family-plugin swaps in the shell's engine (asGroceryAutomations): no second engine, nothing proposed twice
     const people = () => h.people().map((id) => ({ id, name: h.nameOf(id), allergies: [] }));
-    const model = createModel({ engine, services, automations, people, today: h.today, ports: { budgetLeft: async () => (await h.adapter('budget')).monthLeft(), busy: (x) => groceryBusy(h, x) } }); await services.refresh();
-    await wireGrocery(h, c);
+    const model = createModel({ engine, services, automations, people, today: h.today, ports: { budgetLeft: async () => (await h.adapter('budget')).monthLeft(), busy: (x) => groceryBusy(h, x) } });
+    services.refresh(); wireGrocery(h, c);       // neither holds up the first screen: the server's answer and the family set-up arrive when they arrive
     const cook = createCook({ bus: h.bus, diet: h.shims.cookDiet(), kv: h.kv, today: h.today, hour: () => Math.floor(h.nowMin() / 60), me: h.me(), canEditPartner: () => h.mayEdit(h.people().find((x) => x !== h.me()), 'meals') });
     return registerGrocery({ registry, today: h.today, model, cook, look: c.look, router: c.router, uid: h.me() });
   },
@@ -38,7 +38,7 @@ export const LOADERS = {
   async pledge(h, registry, c) { const { registerPledge } = await import('../pledge/register.js'); return registerPledge({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('pledge'), people: () => h.people().map((uid) => ({ uid, name: h.nameOf(uid) })), me: h.me, automations: h.automations || null, store: h.store, look: c.look }); },
   async notes(h, registry, c) { const { registerNotes } = await import('../notes/register.js'); return registerNotes({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('notes'), look: c.look }); },
   async clock(h, registry, c) { const { registerClock } = await import('../clock/register.js'); const engine = await h.engine('clock'); return registerClock({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine, autoLoader: async () => (await import('../../engines/clock/rules.js')).createClockAutomations(engine, { kv: h.kv, bus: h.bus }), look: c.look }); },
-  async schedule(h, registry, c) { const { registerSchedule } = await import('../schedule/register.js'); return registerSchedule({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('schedule'), deps: h.shims.schedule(), nameOf: h.nameOf, look: c.look }); },
+  async schedule(h, registry, c) { const { registerSchedule } = await import('../schedule/register.js'); return registerSchedule({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('schedule'), deps: { ...h.shims.schedule(), call: c.call }, nameOf: h.nameOf, look: c.look }); },
 };
 
 // the part of an app's stylesheets its peek needs (the rest links with the full app); the first-paint budget charges the peek for this part only (tools/release/budget.js)
@@ -94,6 +94,8 @@ export function createLazyRegistry(h, ctx = {}) {
   };
   for (const [type, [title, app, icon, line]] of Object.entries(KINDS)) {
     const owner = APP_OF[type];
+    if (CARDS.includes(type)) { base.register({ type, app, title, icon, lazy: true, load: async (size) => { const m = await import('../today/cards.js'); m.wire(); return m.body(type, size, () => Promise.resolve(h)); } }); continue; }
+    if (type === 'quicklinks' || type === 'ticks') { base.register({ type, app, title, icon, lazy: true, load: async (size) => (await import('../today/own-widgets.js')).body(type, size, () => Promise.resolve(h)) }); continue; }
     if (!owner) { base.register({ type, app, title, icon, placeholder: true, load: async (s) => stand(line)(s) }); continue; }
     base.register({ type, app, title, icon, lazy: true, async load(size) {
       // peek: an app that ships a small view + read model (ctx.peeks[app]) draws its first screen from that; its engine, sheets and automations load on idle (or the first tap, which calls ensure)
