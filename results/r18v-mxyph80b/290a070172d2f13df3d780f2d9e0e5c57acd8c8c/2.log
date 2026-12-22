@@ -1,0 +1,4 @@
+$ node tools/test/view-only.js > view-only.log 2>&1; a=$?; grep -E '^FAIL|ALL PASS|FAILED' view-only.log; [ $a = 0 ] || tail -25 view-only.log | sed 's/^/error: /'; exit $a
+ALL PASS
+
+
