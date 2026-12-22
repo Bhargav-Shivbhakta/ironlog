@@ -1,0 +1,58 @@
+$ bash tools/perf/_before/dbg.sh
+## training phone: 1 task(s) over 48 ms
+  119 ms at 1456 ms
+    steps: layout 86 | html 4 | style 2
+    self: wide2 chunk-LNPGQIDT.js:4308 88 | draw chunk-LNPGQIDT.js:3248 7 | link chunk-LNPGQIDT.js:2542 4 | place2 chunk-LNPGQIDT.js:4347 3\n    layouts: 86 ms, 5/6 boxes
+## training phone: 2 task(s) over 48 ms
+  54 ms at 1446 ms
+    steps: 
+    self: (program) 54
+  58 ms at 1505 ms
+    steps: layout 22 | html 5
+    self: wide2 chunk-LNPGQIDT.js:4308 23 | draw chunk-LNPGQIDT.js:3248 11 | title chunk-LNPGQIDT.js:4290 4 | link chunk-LNPGQIDT.js:2542 3 | (program) 3\n    layouts: 22 ms, 5/6 boxes
+## budget phone: 0 task(s) over 48 ms
+## budget phone: 1 task(s) over 48 ms
+  48 ms at 1431 ms
+    steps: layout 21 | html 3
+    self: wide2 chunk-LNPGQIDT.js:4308 22 | draw chunk-LNPGQIDT.js:3248 6 | enterApp chunk-LNPGQIDT.js:4297 2\n    layouts: 21 ms, 5/6 boxes
+## todo phone: 2 task(s) over 48 ms
+  72 ms at 626 ms
+    steps: 
+    self: (program) 72
+  94 ms at 1567 ms
+    steps: layout 66
+    self: pageSize chunk-LNPGQIDT.js:3166 67 | paintSkies chunk-LNPGQIDT.js:2879 19 | draw chunk-LNPGQIDT.js:3248 4 | (program) 3\n    layouts: 66 ms, 5/6 boxes
+## todo phone: 1 task(s) over 48 ms
+  53 ms at 1473 ms
+    steps: layout 24 | html 3
+    self: pageSize chunk-LNPGQIDT.js:3166 26 | paintSkies chunk-LNPGQIDT.js:2879 18 | draw chunk-LNPGQIDT.js:3248 5\n    layouts: 24 ms, 5/6 boxes
+## training laptop: 1 task(s) over 48 ms
+  50 ms at 1490 ms
+    steps: layout 44
+    self: (program) 49\n    layouts: 44 ms, 5/6 boxes
+## training laptop: 1 task(s) over 48 ms
+  50 ms at 1497 ms
+    steps: layout 42 | paint 2
+    self: (program) 50\n    layouts: 42 ms, 5/6 boxes
+## budget laptop: 1 task(s) over 48 ms
+  50 ms at 1485 ms
+    steps: layout 43 | paint 2
+    self: (program) 50\n    layouts: 43 ms, 5/6 boxes
+## budget laptop: 1 task(s) over 48 ms
+  51 ms at 1484 ms
+    steps: layout 43 | paint 2
+    self: (program) 50\n    layouts: 43 ms, 5/6 boxes
+## todo laptop: 1 task(s) over 48 ms
+  51 ms at 1490 ms
+    steps: layout 44 | paint 2
+    self: (program) 52\n    layouts: 44 ms, 5/6 boxes
+## todo laptop: 1 task(s) over 48 ms
+  50 ms at 1492 ms
+    steps: layout 43 | paint 2
+    self: (program) 49\n    layouts: 43 ms, 5/6 boxes
+(node:3093) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
