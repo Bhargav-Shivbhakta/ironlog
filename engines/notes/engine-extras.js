@@ -20,6 +20,8 @@ export function createExtras(c, api) {
   const X_ = lazy(() => import('./exchange.js')), LG_ = lazy(() => import('./legacy.js')), PDF_ = lazy(() => import('./pdf.js'));
   c.push = client('push');
   const quote = (t) => '"' + t + '"';
+  // a removed file is deleted from storage only once its Undo is long gone, and not if it is back on the note by then (closing the app first leaves the file)
+  const dropLater = (id, path) => { const t = setTimeout(() => { if (!((head(id) || {}).attachments || []).some((x) => x.path === path)) storage.remove(path).catch(() => {}); }, d.dropAfter != null ? d.dropAfter : 30000); if (t && t.unref) t.unref(); };
   const A = {
     ai, storage, voice,
     services: () => ({ ai: { on: !!S.settings.aiOn, ready: !!call }, storage: { on: !!S.settings.storageOn, ready: !!call }, voice: { on: !!S.settings.voiceServer, ready: !!call }, push: { on: !!S.settings.pushOn, ready: !!call } }),
@@ -29,7 +31,7 @@ export function createExtras(c, api) {
       if ((h.attachments || []).length >= LIM.attachments) return { ok: false, message: 'This note has the most files allowed (' + LIM.attachments + ').' };
       const r = await storage.upload({ noteId: id, name: file.name, type: file.type, bytes: file.bytes, size: file.size }); if (!r.ok) return r; const a = { id: ids('a'), name: String(file.name || 'file').slice(0, 80), type: file.type || '', size: file.size || (file.bytes && file.bytes.length) || 0, path: r.path, at: nowMs() };
       const res = await change(async () => { await c.put(h, { attachments: [...(h.attachments || []), a] }); return 'Added ' + quote(a.name); }, { log: { listId: id, k: 'attach' } }); return { ok: !!res, change: res, attachment: a }; },
-    removeAttachment: (id, aid) => change(async () => { const h = head(id); if (!c.guard(h)) return false; const a = (h.attachments || []).find((x) => x.id === aid); if (!a) return false; await c.put(h, { attachments: h.attachments.filter((x) => x.id !== aid) }); storage.remove(a.path).catch(() => {}); return 'Removed ' + quote(a.name); }, { log: { listId: id, k: 'attach' } }),
+    removeAttachment: (id, aid) => change(async () => { const h = head(id); if (!c.guard(h)) return false; const a = (h.attachments || []).find((x) => x.id === aid); if (!a) return false; await c.put(h, { attachments: h.attachments.filter((x) => x.id !== aid) }); dropLater(id, a.path); return 'Removed ' + quote(a.name); }, { log: { listId: id, k: 'attach' } }),
     openAttachment: (id, aid) => { const h = head(id), a = h && (h.attachments || []).find((x) => x.id === aid); return a ? storage.get(a.path) : fail('invalid'); },
     // photos of pages -> one PDF the person can attach (done on the device; jpeg bytes)
     scanToPdf: async (pages) => { if (!pages || !pages.length) return fail('invalid'); try { return { ok: true, bytes: (await PDF_.get()).imagesPdf(pages), type: 'application/pdf' }; } catch { return { ...(await fail('invalid')), fallback: 'Try the photo again.' }; } },
@@ -56,12 +58,13 @@ export function createExtras(c, api) {
     backup: () => A.exportAll('json'),
     // ---- import: read, preview, then apply once confirmed; the count check says if anything is missing ----
     importRead: async (files) => { const X = await X_.get(), r = X.readFiles(files); return { read: r, preview: X.preview(r) }; },
-    importApply: async (read) => { const X = await X_.get(), made = { notes: 0, lists: 0, items: 0 }, ref = [];
+    importApply: async (read) => { const X = await X_.get(), made = { notes: 0, lists: 0, items: 0 }, ref = [], undos = [];
       for (const n of read.notes.filter((x) => !x.trashed)) { const items = n.kind === 'list' ? (n.items || []).slice(0, LIM.items) : [];
         if (n.locked && n.enc) { const r = await c.restoreLocked(n); if (r) { made[n.kind === 'note' ? 'notes' : 'lists']++; made.items += items.length; } continue; }
-        const r = await api.newList({ title: n.title || (n.kind === 'note' ? htmlToText(n.html).slice(0, 40) : 'List'), type: n.kind === 'note' ? 'note' : 'list', html: n.html, items: items.map((i) => ({ t: i.t, done: i.done, parent: i.parent })), tags: n.tags, color: n.color }); if (!r) continue; const id = r.ids.find((x) => head(x));
+        const r = await api.newList({ title: n.title || (n.kind === 'note' ? htmlToText(n.html).slice(0, 40) : 'List'), type: n.kind === 'note' ? 'note' : 'list', html: n.html, items: items.map((i) => ({ t: i.t, done: i.done, parent: i.parent })), tags: n.tags, color: n.color }); if (!r) continue; undos.push(r.undo); const id = r.ids.find((x) => head(x));
         if (id && (n.pin || n.archived)) await c.put(head(id), { pin: !!n.pin, archived: !!n.archived }); made[n.kind === 'note' ? 'notes' : 'lists']++; made.items += items.length; ref.push(id); }
-      return { made, check: X.countCheck(read, made), ids: ref }; },
+      // one Undo for the whole import: it takes away what the import added
+      return { made, check: X.countCheck(read, made), ids: ref, undo: undos.length ? async () => { for (const u of undos.reverse()) await u(); } : null }; },
   };
   // the one-time move of the old data (sticky notes of To-Do, the Checklists document): every list, note and item, with a count check
   A.migrateLegacy = async ({ stickies = [], checklists = null, people = {} } = {}) => {

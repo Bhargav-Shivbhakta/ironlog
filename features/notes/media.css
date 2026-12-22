@@ -1,7 +1,6 @@
 /* The later features (mic, photos on items, drawing, recordings, shared text). Kit variables only. */
-.wsheet[data-app="notes"],.widget[data-type="notes"]{--nt-ink-ink:var(--color-text,CanvasText);--nt-ink-red:#c62828;--nt-ink-blue:#1565c0;--nt-ink-green:#2e7d32}
-:root[data-theme="dark"] .wsheet[data-app="notes"]{--nt-ink-red:#ff8a80;--nt-ink-blue:#82b1ff;--nt-ink-green:#8bd98f}
-.nt-mic[aria-pressed="true"]{background:var(--app-notes,var(--color-accent));color:var(--color-on-accent,#fff)}
+.wsheet[data-app="notes"],.widget[data-type="notes"]{--nt-ink-ink:var(--color-ink);--nt-ink-red:var(--ink-red);--nt-ink-blue:var(--ink-blue);--nt-ink-green:var(--ink-green)}
+.nt-mic[aria-pressed="true"]{background:var(--app-notes,var(--color-accent));color:var(--color-on-accent)}
 .nt-pic{width:36px;height:36px;border-radius:8px;object-fit:cover;flex:none}
 .nt-pic-big{max-width:100%;width:160px;border-radius:12px}
 .nt-price{flex:none;font-variant-numeric:tabular-nums;color:var(--color-text-2);font-size:var(--fs-s,14px)}
