@@ -1,0 +1,11 @@
+request: todo-r6-mxyq8hqx by builder
+PASS 135s #1 node features/todo/door-check.js
+PASS 136s #2 node features/todo/door-check.js
+PASS 79s #3 node tools/test/view-only.js todo
+PASS 7s #4 node --test engines/todo/test/*.test.js features/todo/*.test.js core/structure.test.js data/store/indexes.test.js; node tools/release/build.js
+FAIL 110s #5 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page 'app/index.html?widgets=todo:L' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: give a task to the partner | locator.click: Timeout 3000ms exceeded.
+PASS 89s #6 node features/todo/launch-check.js

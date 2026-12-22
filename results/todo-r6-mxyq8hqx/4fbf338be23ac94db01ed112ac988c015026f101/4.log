@@ -1,0 +1,581 @@
+$ node --test engines/todo/test/*.test.js features/todo/*.test.js core/structure.test.js data/store/indexes.test.js; node tools/release/build.js
+TAP version 13
+# Subtest: every file is at most 300 lines (limit in the build brief; A-2 allows 400)
+ok 1 - every file is at most 300 lines (limit in the build brief; A-2 allows 400)
+  ---
+  duration_ms: 25.767684
+  type: 'test'
+  ...
+# Subtest: the SDK is never imported: it is passed in, and Firestore calls live only in data/store (A-11, D-2)
+ok 2 - the SDK is never imported: it is passed in, and Firestore calls live only in data/store (A-11, D-2)
+  ---
+  duration_ms: 30.13103
+  type: 'test'
+  ...
+# Subtest: data/store imports only the bus, the kind registry and itself (it sits at the bottom, 2.4a)
+ok 3 - data/store imports only the bus, the kind registry and itself (it sits at the bottom, 2.4a)
+  ---
+  duration_ms: 1.046629
+  type: 'test'
+  ...
+# Subtest: the bus imports nothing outside core/bus; the Time engine imports only Time and the bus
+ok 4 - the bus imports nothing outside core/bus; the Time engine imports only Time and the bus
+  ---
+  duration_ms: 0.514336
+  type: 'test'
+  ...
+# Subtest: sync does not import the store file directly: it receives the store (no cycle with the onDenied plug)
+ok 5 - sync does not import the store file directly: it receives the store (no cycle with the onDenied plug)
+  ---
+  duration_ms: 0.304559
+  type: 'test'
+  ...
+# Subtest: local dates never come from toISOString or toJSON (use engines/time)
+ok 6 - local dates never come from toISOString or toJSON (use engines/time)
+  ---
+  duration_ms: 10.322943
+  type: 'test'
+  ...
+# Subtest: every range filter and orderBy in the source is declared, and its index exists
+ok 7 - every range filter and orderBy in the source is declared, and its index exists
+  ---
+  duration_ms: 50.598665
+  type: 'test'
+  ...
+# Subtest: the checker notices a missing index
+ok 8 - the checker notices a missing index
+  ---
+  duration_ms: 0.229787
+  type: 'test'
+  ...
+# Subtest: Do it: a bill makes a Pay task, Undo removes it; the cap stops the fourth
+ok 9 - Do it: a bill makes a Pay task, Undo removes it; the cap stops the fourth
+  ---
+  duration_ms: 8.283286
+  type: 'test'
+  ...
+# Subtest: Ask me waits; Off does nothing
+ok 10 - Ask me waits; Off does nothing
+  ---
+  duration_ms: 2.411378
+  type: 'test'
+  ...
+# Subtest: Pay task ticked pays the bill (asks first when set to Ask me); unticking takes it back
+ok 11 - Pay task ticked pays the bill (asks first when set to Ask me); unticking takes it back
+  ---
+  duration_ms: 3.081209
+  type: 'test'
+  ...
+# Subtest: morning card: move every overdue task to today in one go, and one Undo puts them back
+ok 12 - morning card: move every overdue task to today in one go, and one Undo puts them back
+  ---
+  duration_ms: 11.57337
+  type: 'test'
+  ...
+# Subtest: break 1: a parser that puts every day one day late is caught
+ok 13 - break 1: a parser that puts every day one day late is caught
+  ---
+  duration_ms: 798.155059
+  type: 'test'
+  ...
+# Subtest: break 2: a monthly repeat that does not clamp the month end is caught
+ok 14 - break 2: a monthly repeat that does not clamp the month end is caught
+  ---
+  duration_ms: 113.259805
+  type: 'test'
+  ...
+# Subtest: break 3: showDue that ignores the start date, and a score without priority, are caught
+ok 15 - break 3: showDue that ignores the start date, and a score without priority, are caught
+  ---
+  duration_ms: 27.74727
+  type: 'test'
+  ...
+# Subtest: break 4: a parser that forgets the priority words is caught
+ok 16 - break 4: a parser that forgets the priority words is caught
+  ---
+  duration_ms: 26.138949
+  type: 'test'
+  ...
+# Subtest: the real functions pass the same comparators
+ok 17 - the real functions pass the same comparators
+  ---
+  duration_ms: 646.945486
+  type: 'test'
+  ...
+# Subtest: add: one record per task, parsed words land in the fields
+ok 18 - add: one record per task, parsed words land in the fields
+  ---
+  duration_ms: 22.45108
+  type: 'test'
+  ...
+# Subtest: tick: repeating makes the next one; undo takes both back; a task that waits refuses and says why
+ok 19 - tick: repeating makes the next one; undo takes both back; a task that waits refuses and says why
+  ---
+  duration_ms: 8.695468
+  type: 'test'
+  ...
+# Subtest: un-tick removes the next occurrence only if nobody touched it
+ok 20 - un-tick removes the next occurrence only if nobody touched it
+  ---
+  duration_ms: 4.076009
+  type: 'test'
+  ...
+# Subtest: move, later, snooze, bulk and delete with undo, and the bin
+ok 21 - move, later, snooze, bulk and delete with undo, and the bin
+  ---
+  duration_ms: 6.825958
+  type: 'test'
+  ...
+# Subtest: hand over: the task moves to the household with the person as assignee; taking it back clears it
+ok 22 - hand over: the task moves to the household with the person as assignee; taking it back clears it
+  ---
+  duration_ms: 3.296073
+  type: 'test'
+  ...
+# Subtest: steps, links, blocks, lists, templates, filters, recents
+ok 23 - steps, links, blocks, lists, templates, filters, recents
+  ---
+  duration_ms: 6.544052
+  type: 'test'
+  ...
+# Subtest: views: today, upcoming, week, groups, search, stats, tags
+ok 24 - views: today, upcoming, week, groups, search, stats, tags
+  ---
+  duration_ms: 4.088358
+  type: 'test'
+  ...
+# Subtest: backup and import: JSON restore skips what exists; CSV import maps lists and priorities
+ok 25 - backup and import: JSON restore skips what exists; CSV import maps lists and priorities
+  ---
+  duration_ms: 6.161276
+  type: 'test'
+  ...
+# Subtest: settings are kept; focus keeps minutes on the task
+ok 26 - settings are kept; focus keeps minutes on the task
+  ---
+  duration_ms: 2.070814
+  type: 'test'
+  ...
+# Subtest: comments and attachments on a shared task; five files at most; a refusal says why
+ok 27 - comments and attachments on a shared task; five files at most; a refusal says why
+  ---
+  duration_ms: 3.246047
+  type: 'test'
+  ...
+# Subtest: a template typed by hand: saved, applied, deleted; no name or no lines saves nothing
+ok 28 - a template typed by hand: saved, applied, deleted; no name or no lines saves nothing
+  ---
+  duration_ms: 2.772293
+  type: 'test'
+  ...
+# Subtest: a tag becomes a list: tagged tasks move in and keep the tag, Undo moves them back, a second go does nothing
+ok 29 - a tag becomes a list: tagged tasks move in and keep the tag, Undo moves them back, a second go does nothing
+  ---
+  duration_ms: 2.380251
+  type: 'test'
+  ...
+# Subtest: migration: the live tasks come across one record each, twice is safe, the count matches
+ok 30 - migration: the live tasks come across one record each, twice is safe, the count matches
+  ---
+  duration_ms: 23.211148
+  type: 'test'
+  ...
+# Subtest: Todoist: sections skipped, indent 2 is a step, priority 1 is the top, words give the repeat, duration gives the estimate
+ok 31 - Todoist: sections skipped, indent 2 is a step, priority 1 is the top, words give the repeat, duration gives the estimate
+  ---
+  duration_ms: 2.738011
+  type: 'test'
+  ...
+# Subtest: TickTick: preamble lines skipped, RRULE, status 0/1/2, zone conversion, parentId steps
+ok 32 - TickTick: preamble lines skipped, RRULE, status 0/1/2, zone conversion, parentId steps
+  ---
+  duration_ms: 24.430837
+  type: 'test'
+  ...
+# Subtest: Things and Apple Reminders columns
+ok 33 - Things and Apple Reminders columns
+  ---
+  duration_ms: 0.474496
+  type: 'test'
+  ...
+# Subtest: dates: odd ones are read or left empty, never guessed
+ok 34 - dates: odd ones are read or left empty, never guessed
+  ---
+  duration_ms: 0.23173
+  type: 'test'
+  ...
+# Subtest: parseRepeat reads the server shape {rules:[...]} (first rule) and the old flat one
+ok 35 - parseRepeat reads the server shape {rules:[...]} (first rule) and the old flat one
+  ---
+  duration_ms: 0.664152
+  type: 'test'
+  ...
+# Subtest: todo.focusMinutes(id, min): the Clock provider adds minutes, one Undo, refuses bad input
+ok 36 - todo.focusMinutes(id, min): the Clock provider adds minutes, one Undo, refuses bad input
+  ---
+  duration_ms: 14.394781
+  type: 'test'
+  ...
+# Subtest: load reads open tasks and the last 90 days only; older done tasks come on demand; the streak reaches back
+ok 37 - load reads open tasks and the last 90 days only; older done tasks come on demand; the streak reaches back
+  ---
+  duration_ms: 42.174576
+  type: 'test'
+  ...
+# Subtest: nightly copy: once a day, off switch, restore brings tasks back
+ok 38 - nightly copy: once a day, off switch, restore brings tasks back
+  ---
+  duration_ms: 9.032707
+  type: 'test'
+  ...
+# Subtest: a shared list can be paused in one write, with Undo
+ok 39 - a shared list can be paused in one write, with Undo
+  ---
+  duration_ms: 4.495672
+  type: 'test'
+  ...
+# Subtest: whenWords and timeShort
+ok 40 - whenWords and timeShort
+  ---
+  duration_ms: 1.30583
+  type: 'test'
+  ...
+# Subtest: toasts never show a raw date key
+ok 41 - toasts never show a raw date key
+  ---
+  duration_ms: 20.625526
+  type: 'test'
+  ...
+# Subtest: no toast anywhere shows a raw ISO date or a 24-hour time
+ok 42 - no toast anywhere shows a raw ISO date or a 24-hour time
+  ---
+  duration_ms: 13.165792
+  type: 'test'
+  ...
+# Subtest: repeat: every rule, 4 zones, month ends, leap day, clock changes: same date as the live app
+ok 43 - repeat: every rule, 4 zones, month ends, leap day, clock changes: same date as the live app
+  ---
+  duration_ms: 153.410482
+  type: 'test'
+  ...
+# Subtest: months: the 31st plus a month is the last day, as live
+ok 44 - months: the 31st plus a month is the last day, as live
+  ---
+  duration_ms: 4.731488
+  type: 'test'
+  ...
+# Subtest: dayLabel: same words as live for 400 days around today, 4 zones
+ok 45 - dayLabel: same words as live for 400 days around today, 4 zones
+  ---
+  duration_ms: 9.464547
+  type: 'test'
+  ...
+# Subtest: waiting: openDeps, isBlocked, unlocks, wouldLoop, level, longest, owner, view: same as live
+ok 46 - waiting: openDeps, isBlocked, unlocks, wouldLoop, level, longest, owner, view: same as live
+  ---
+  duration_ms: 21.718247
+  type: 'test'
+  ...
+# Subtest: showDue and score: same as live
+ok 47 - showDue and score: same as live
+  ---
+  duration_ms: 17.015706
+  type: 'test'
+  ...
+# Subtest: sortItems: smart, time and priority order equal live
+ok 48 - sortItems: smart, time and priority order equal live
+  ---
+  duration_ms: 60.620564
+  type: 'test'
+  ...
+# Subtest: often and load: same as live
+ok 49 - often and load: same as live
+  ---
+  duration_ms: 10.849588
+  type: 'test'
+  ...
+# Subtest: ticking: the next occurrence and the un-tick equal live (repeat words, no due, month ends)
+ok 50 - ticking: the next occurrence and the un-tick equal live (repeat words, no due, month ends)
+  ---
+  duration_ms: 2.997677
+  type: 'test'
+  ...
+# Subtest: new task from parsed text: same fields as live newTask (title, day, time, priority, repeat, estimate, order links)
+ok 51 - new task from parsed text: same fields as live newTask (title, day, time, priority, repeat, estimate, order links)
+  ---
+  duration_ms: 22.121483
+  type: 'test'
+  ...
+# Subtest: parser: same as the live parser on every phrase, 4 zones, 10 days
+ok 52 - parser: same as the live parser on every phrase, 4 zones, 10 days
+  ---
+  duration_ms: 780.913638
+  type: 'test'
+  ...
+# Subtest: parser: people are the household, not two fixed names: made-up names give the same answers
+ok 53 - parser: people are the household, not two fixed names: made-up names give the same answers
+  ---
+  duration_ms: 4.423002
+  type: 'test'
+  ...
+# Subtest: parser: with nobody in the household, "for anusha" is just words
+ok 54 - parser: with nobody in the household, "for anusha" is just words
+  ---
+  duration_ms: 1.70757
+  type: 'test'
+  ...
+# Subtest: parser: new phrases (no live answer to compare): every other / second friday
+ok 55 - parser: new phrases (no live answer to compare): every other / second friday
+  ---
+  duration_ms: 1.266203
+  type: 'test'
+  ...
+# Subtest: parser: "in 2 hours" is wall-clock arithmetic, also across midnight and a clock change
+ok 56 - parser: "in 2 hours" is wall-clock arithmetic, also across midnight and a clock change
+  ---
+  duration_ms: 0.323268
+  type: 'test'
+  ...
+# Subtest: parser: chips have an icon and no emoji
+ok 57 - parser: chips have an icon and no emoji
+  ---
+  duration_ms: 0.341145
+  type: 'test'
+  ...
+# Subtest: reorder saves a hand order, new tasks go below it, Undo restores
+ok 58 - reorder saves a hand order, new tasks go below it, Undo restores
+  ---
+  duration_ms: 29.194073
+  type: 'test'
+  ...
+# Subtest: Move to list, one task and several
+ok 59 - Move to list, one task and several
+  ---
+  duration_ms: 4.079965
+  type: 'test'
+  ...
+# Subtest: one time format follows the 12/24-hour setting
+ok 60 - one time format follows the 12/24-hour setting
+  ---
+  duration_ms: 0.329347
+  type: 'test'
+  ...
+# Subtest: every done task has completedOn, an open one never does
+ok 61 - every done task has completedOn, an open one never does
+  ---
+  duration_ms: 10.802947
+  type: 'test'
+  ...
+# Subtest: closed-app reminders are the records the server sends: pending, an instant, words, buttons; the title stays hidden
+ok 62 - closed-app reminders are the records the server sends: pending, an instant, words, buttons; the title stays hidden
+  ---
+  duration_ms: 22.402688
+  type: 'test'
+  ...
+# Subtest: a place rings on arriving or leaving, once, and not on the first fix or a vague one
+ok 63 - a place rings on arriving or leaving, once, and not on the first fix or a vague one
+  ---
+  duration_ms: 0.664393
+  type: 'test'
+  ...
+# Subtest: a task goes to the calendar once, and to the connected one only when sending is on
+ok 64 - a task goes to the calendar once, and to the connected one only when sending is on
+  ---
+  duration_ms: 1.527254
+  type: 'test'
+  ...
+# Subtest: a pasted email is one task; a list is not an email
+ok 65 - a pasted email is one task; a list is not an email
+  ---
+  duration_ms: 9.312124
+  type: 'test'
+  ...
+# Subtest: the AI door answer is read, and a rules answer says why
+ok 66 - the AI door answer is read, and a rules answer says why
+  ---
+  duration_ms: 1.150728
+  type: 'test'
+  ...
+# Subtest: no page or network access in the engine
+ok 67 - no page or network access in the engine
+  ---
+  duration_ms: 3.894844
+  type: 'test'
+  ...
+# Subtest: no personal names or fixed people
+ok 68 - no personal names or fixed people
+  ---
+  duration_ms: 2.189297
+  type: 'test'
+  ...
+# Subtest: files are short; the only long one is the ported parser
+ok 69 - files are short; the only long one is the ported parser
+  ---
+  duration_ms: 0.858376
+  type: 'test'
+  ...
+# Subtest: sync torture, seed 1: 1,000 edits on 3 devices, no task lost, all agree
+ok 70 - sync torture, seed 1: 1,000 edits on 3 devices, no task lost, all agree
+  ---
+  duration_ms: 537.40078
+  type: 'test'
+  ...
+# Subtest: sync torture, seed 7: 1,000 edits on 3 devices, no task lost, all agree
+ok 71 - sync torture, seed 7: 1,000 edits on 3 devices, no task lost, all agree
+  ---
+  duration_ms: 325.524988
+  type: 'test'
+  ...
+# Subtest: sync torture, seed 42: 1,000 edits on 3 devices, no task lost, all agree
+ok 72 - sync torture, seed 42: 1,000 edits on 3 devices, no task lost, all agree
+  ---
+  duration_ms: 259.522297
+  type: 'test'
+  ...
+# Subtest: migration: every old task arrives, counts match, done and repeat survive
+ok 73 - migration: every old task arrives, counts match, done and repeat survive
+  ---
+  duration_ms: 3.227826
+  type: 'test'
+  ...
+# Subtest: morning card: counts, wording, skip, nothing to say
+ok 74 - morning card: counts, wording, skip, nothing to say
+  ---
+  duration_ms: 1.578334
+  type: 'test'
+  ...
+# Subtest: reminders: lead by priority, quiet hours, snooze, reconcile, hidden title
+ok 75 - reminders: lead by priority, quiet hours, snooze, reconcile, hidden title
+  ---
+  duration_ms: 1.267616
+  type: 'test'
+  ...
+# Subtest: adapters: every error code gives a plain message; off, timeout and retry behave
+ok 76 - adapters: every error code gives a plain message; off, timeout and retry behave
+  ---
+  duration_ms: 23.471098
+  type: 'test'
+  ...
+# Subtest: capture: a spoken run-on becomes tasks; lists stay together; share, email and command
+ok 77 - capture: a spoken run-on becomes tasks; lists stay together; share, email and command
+  ---
+  duration_ms: 15.285262
+  type: 'test'
+  ...
+# Subtest: exchange: CSV round trip with commas, quotes and newlines; formulas are defused; importers are recognised
+ok 78 - exchange: CSV round trip with commas, quotes and newlines; formulas are defused; importers are recognised
+  ---
+  duration_ms: 1.755592
+  type: 'test'
+  ...
+# Subtest: repeat: month ends clamp, leap day, weekday rules
+ok 79 - repeat: month ends clamp, leap day, weekday rules
+  ---
+  duration_ms: 1.596592
+  type: 'test'
+  ...
+# Subtest: automations: modes, daily cap of three, bill and trip tasks, ids stay stable
+ok 80 - automations: modes, daily cap of three, bill and trip tasks, ids stay stable
+  ---
+  duration_ms: 0.557552
+  type: 'test'
+  ...
+# Subtest: share: roles limit what a person can do; invite preview says what the other person sees
+ok 81 - share: roles limit what a person can do; invite preview says what the other person sees
+  ---
+  duration_ms: 0.470251
+  type: 'test'
+  ...
+# Subtest: focus: 25 minutes, pause keeps time, finished only after the time
+ok 82 - focus: 25 minutes, pause keeps time, finished only after the time
+  ---
+  duration_ms: 0.504732
+  type: 'test'
+  ...
+# Subtest: sorted by time, untimed last, done items hidden
+ok 83 - sorted by time, untimed last, done items hidden
+  ---
+  duration_ms: 1.439475
+  type: 'test'
+  ...
+# Subtest: act in place with one Undo; a failed action says why and changes nothing
+ok 84 - act in place with one Undo; a failed action says why and changes nothing
+  ---
+  duration_ms: 0.598745
+  type: 'test'
+  ...
+# Subtest: later: 30 minutes, tomorrow; a source that cannot move says so
+ok 85 - later: 30 minutes, tomorrow; a source that cannot move says so
+  ---
+  duration_ms: 0.551213
+  type: 'test'
+  ...
+# Subtest: a source that fails: the last list is kept and marked, never an empty one
+ok 86 - a source that fails: the last list is kept and marked, never an empty one
+  ---
+  duration_ms: 0.523371
+  type: 'test'
+  ...
+# Subtest: adds no reads: one call per source per day until something changes
+ok 87 - adds no reads: one call per source per day until something changes
+  ---
+  duration_ms: 0.878947
+  type: 'test'
+  ...
+# Subtest: after 18:00 tomorrow is shown; sources can be switched off
+ok 88 - after 18:00 tomorrow is shown; sources can be switched off
+  ---
+  duration_ms: 0.291591
+  type: 'test'
+  ...
+# Subtest: own tasks: tick in place, blocked task cannot be ticked, given-to-me shows who
+ok 89 - own tasks: tick in place, blocked task cannot be ticked, given-to-me shows who
+  ---
+  duration_ms: 15.818747
+  type: 'test'
+  ...
+# (node:4743) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/todo/pages-route.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the shell’s Settings and Search are not To-Do’s pages of the same name
+ok 90 - the shell’s Settings and Search are not To-Do’s pages of the same name
+  ---
+  duration_ms: 1.243108
+  type: 'test'
+  ...
+1..90
+# tests 90
+# suites 0
+# pass 90
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2170.291107
+site: 87 files at the root (the landing), 3 more it names from outside site/
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| App | Widgets | View KB | Engine KB | CSS KB | Total KB | Over by |
+|---|---|--:|--:|--:|--:|--:|
+| training (peek) | training | 9.7 | 0.0 | 1.8 | 11.5 | 3.5 |
+| water (peek) | water | 7.1 | 0.0 | 1.5 | 8.7 | 0.7 |
+| skin (peek) | skin | 7.3 | 0.0 | 1.2 | 8.6 | 0.6 |
+| diet (peek) | diet | 7.0 | 0.0 | 1.3 | 8.3 | 0.3 |
+| chores (peek) | chores | 6.4 | 0.0 | 1.3 | 7.7 | - |
+| grocery (peek) | grocery, cook | 0.7 | 0.0 | 4.9 | 5.6 | - |
+| calendar (peek) | calendar | 0.4 | 0.0 | 5.0 | 5.4 | - |
+| todo (peek) | todo, upnext | 1.1 | 0.0 | 3.8 | 4.9 | - |
+| schedule (peek) | schedule | 0.4 | 0.0 | 4.3 | 4.7 | - |
+| pledge (peek) | pledge | 0.4 | 0.0 | 4.0 | 4.3 | - |
+| notes (peek) | notes | 0.8 | 0.0 | 3.4 | 4.2 | - |
+| clock (peek) | clock | 1.0 | 0.0 | 3.0 | 4.0 | - |
+| budget (peek) | budget | 0.5 | 0.0 | 2.7 | 3.2 | - |
+4 of 13 apps are over the budget; 0 are over their recorded debt (the build fails for those).
+dist: 880 files, 9509 KB raw / 3601 KB gzip; version r62068c96
+shell (a door's JS 5 files + kit CSS + Today CSS + icons; Today's code, 12 files, loads on the Today door): 277 KB raw / 78 KB gzip, 9 files + the page
+(node:4428) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
