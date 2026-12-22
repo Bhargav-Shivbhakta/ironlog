@@ -1,0 +1,19 @@
+request: g15-fix-mxyfleeg by builder
+PASS 107s #1 firestore + storage rules (emulator)
+FAIL 2s #2 cd functions && npm test
+    not ok 115 - catalog: firestore.rules carries the bundle lists exactly as rulesFragment() prints them (review M5: rules and functions cannot drift)
+    error: 'householdPaidOk(hid, kind);'
+PASS 6s #3 node tools/release/build.js
+PASS 22s #4 node tools/perf/profile.js --root dist --only grocery --runs 3
+PASS 22s #5 node tools/perf/profile.js --root dist --only grocery --runs 3
+PASS 22s #6 node tools/perf/profile.js --root dist --only grocery --runs 3
+FAIL 71s #7 node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page "features/grocery/dev.html?widgets=grocery:M" --widths 390,820,1440
+    FAIL precision 390 | weekly 1 tap  | M: finish the trip (meter, Finish, Complete) | unknown step
+    FAIL precision 820 | weekly 1 tap  | M: finish the trip (meter, Finish, Complete) | unknown step
+    FAIL precision 1440 | weekly 1 tap  | M: finish the trip (meter, Finish, Complete) | unknown step
+PASS 143s #8 node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+PASS 66s #9 node tools/test/training-taps.js tools/test/jobs/grocery-g10.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+PASS 199s #10 node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page "features/grocery/send-dev.html" --widths 390,820,1440
+PASS 100s #11 node tools/test/training-taps.js tools/test/jobs/grocery-laptop.json --page "features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12#grocery-list" --widths 1440,820
+PASS 421s #12 node tools/test/grocery-sheets-check.js --larger --themes light,dark --looks precision,mix,aurora,almanac,daylight --only add,send,finish,cappaste,capcheck,browse
+PASS 53s #13 node tools/test/journeys.js

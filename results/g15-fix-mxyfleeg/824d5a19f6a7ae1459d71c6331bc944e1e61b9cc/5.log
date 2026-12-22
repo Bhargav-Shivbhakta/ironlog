@@ -1,0 +1,19 @@
+$ node tools/perf/profile.js --root dist --only grocery --runs 3
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| grocery | 494 | 203 | 100 | 69 | 1.35 | 0.31 | 0.48 | - | - | 1.40 | 1 / 59 | 1 / 54 | 0 | 0 | BYTES LONGTASK |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| grocery | 602 | 249 | 100 | 99 | 1.31 | 0.29 | 0.61 | 2.13 | 249 | 1.41 | 1 / 64 | 1 / 71 | 0 | 0 | BYTES LONGTASK |
+grocery phone cold ready 1.35 warm 0.31
+grocery laptop cold ready 1.31 warm 0.29
+
+
