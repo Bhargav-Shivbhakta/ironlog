@@ -1,0 +1,40 @@
+$ node tools/test/tmp-cal-hub2.js
+INFO visible calendar widget heads on Today hub 390 | 1
+TAP open Calendar from its Today widget: longest task 0 ms, input-to-paint 16 ms
+INFO hash hub 390 | #calendar
+TAP view day: longest task 52 ms, input-to-paint 16 ms
+TAP view week: longest task 0 ms, input-to-paint 16 ms
+TAP view month: longest task 0 ms, input-to-paint 16 ms
+TAP view list: longest task 0 ms, input-to-paint 16 ms
+TAP Add: longest task 0 ms, input-to-paint 16 ms
+TAP More menu: longest task 0 ms, input-to-paint 40 ms
+TAP open an item: longest task 0 ms, input-to-paint 16 ms
+TAP scroll: longest task 0 ms, input-to-paint 0 ms
+FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 390 | worst 52 ms
+PASS A10 tap feedback <= 100 ms (4x CPU) hub 390 | worst 40 ms
+INFO controls on the Calendar page hub 390 | open|calendar, cal.wk|-1, cal.wk|1, cal.menu|more, cal.view|L, cal.day|2026-12-21, cal.day|2026-12-22, cal.day|2026-12-23, cal.day|2026-12-24, cal.day|2026-12-25, cal.day|2026-12-26, cal.day|2026-12-27, cal.item|routine:2026-12-22:0, cal.item|routine:2026-12-22:1, cal.item|routine:2026-12-22:2, cal.item|routine:2026-12-22:3, cal.item|routine:2026-12-22:4, cal.browse|list, cal.who|both, cal.who|me, cal.who|partneronly, cal.add
+PASS A3 the Calendar page itself has Add hub 390
+PASS A3 the Calendar page offers Day / Week / Month / List hub 390
+PASS no JS errors hub 390
+TAP open Calendar from the rail: longest task 112 ms, input-to-paint 32 ms
+INFO hash hub 1440 | #calendar
+TAP next week: longest task 89 ms, input-to-paint 24 ms
+TAP previous week: longest task 90 ms, input-to-paint 16 ms
+TAP pick a day: longest task 88 ms, input-to-paint 16 ms
+TAP More menu: longest task 0 ms, input-to-paint 40 ms
+TAP open an item: longest task 0 ms, input-to-paint 16 ms
+TAP scroll: longest task 0 ms, input-to-paint 0 ms
+FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 1440 | worst 112 ms
+PASS A10 tap feedback <= 100 ms (4x CPU) hub 1440 | worst 40 ms
+INFO controls on the Calendar page hub 1440 | open|calendar, cal.wk|-1, cal.wk|1, cal.sheet|search, cal.sheet|show, cal.menu|more, cal.day|2026-12-21, cal.item|routine:2026-12-21:0, cal.item|routine:2026-12-21:1, cal.item|routine:2026-12-21:2, cal.item|routine:2026-12-21:3, cal.item|routine:2026-12-21:4, cal.item|routine:2026-12-21:5, cal.item|routine:2026-12-21:6, cal.item|routine:2026-12-21:7, cal.browse|list, cal.day|2026-12-22, cal.item|routine:2026-12-22:0, cal.item|routine:2026-12-22:1, cal.item|routine:2026-12-22:2, cal.item|routine:2026-12-22:3, cal.item|routine:2026-12-22:4, cal.item|routine:2026-12-22:5, cal.item|routine:2026-12-22:6, cal.item|routine:2026-12-22:7, cal.day|2026-12-23, cal.item|routine:2026-12-23:0, cal.item|ro
+FAIL A3 the Calendar page itself has Add hub 1440
+FAIL A3 the Calendar page offers Day / Week / Month / List hub 1440
+PASS no JS errors hub 1440
+PASS A9 view-only: the partner’s event cannot be dragged
+INFO partner event sheet actions | sheet.close, cal.map, cal.tpl.save, cal.map
+PASS A9 view-only: no Edit, Delete or Move on the partner’s event | sheet.close, cal.map, cal.tpl.save, cal.map
+PASS A9 view-only: Add offers no "Whose calendar" | New event Event Birthday or yearly day Say it in plain words This fills the for
+PASS no JS errors (view-only)
+4 FAIL
+
+
