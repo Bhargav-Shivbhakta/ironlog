@@ -241,3 +241,13 @@ Skin builder's record for LAUNCH A1 (table: features/skin/README.md, "Control by
 1. **Shopping month view** (#28) and the retailer "Buy at …" lists are dropped. What stays: the product list by what is left, Add to Grocery, Send all.
 2. **Importing an old backup** (#43) brings stock, nightly tracking, check-ins and reviews, but not the old step ticks (they point at positions in the old fixed plan).
 3. **Switch profile** (#2, with the profile cards #1): one owner per account; anyone builds their own routine.
+- 2026-12-22 (CEO, "okay to all"): APPROVED the following.
+  - To-Do: the place reminder, place radius, calendar link and email capture screens.
+  - Chores: the "I have 15/30 min" chips on the laptop Today tab.
+  - Skin: the monthly shopping view dropped, old daily ticks not imported, one owner per account.
+  - Water and Skin laptop: the duplicate controls removed under A16.
+  - Notes: "Leave" asks twice ("Leave for good").
+  - Assignee may tick a task given to them (default on, switch in Settings → Sharing).
+  - Cook: the step timer button.
+  - Today: the old-settings mapping and drops in features/today/README.md (banner scenes, character banners, focus words, list reminder hour fixed at 09:00, meal reminders, fixed times for bills/grocery/birthdays/nudges/skin stock, trip log location).
+  - Still open: where the 7 old Appearance settings (HUB-052–058) go.
