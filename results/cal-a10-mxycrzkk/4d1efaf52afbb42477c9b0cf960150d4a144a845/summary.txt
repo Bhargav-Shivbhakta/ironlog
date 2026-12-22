@@ -1,0 +1,15 @@
+request: cal-a10-mxycrzkk by builder
+PASS 49s #1 node tools/test/tmp-cal-hub2.js
+    FAIL A3 the Calendar page itself has Add hub 1440
+    FAIL A3 the Calendar page offers Day / Week / Month / List hub 1440
+PASS 48s #2 node tools/test/tmp-cal-hub2.js
+    FAIL A3 the Calendar page itself has Add hub 1440
+    FAIL A3 the Calendar page offers Day / Week / Month / List hub 1440
+PASS 48s #3 node tools/test/tmp-cal-hub2.js
+    FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 1440 | worst 58 ms
+    FAIL A3 the Calendar page itself has Add hub 1440
+    FAIL A3 the Calendar page offers Day / Week / Month / List hub 1440
+PASS 58s #4 node features/calendar/check/clicks.js
+PASS 55s #5 node tools/test/tmp-cal-new.js
+PASS 37s #6 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:S,calendar:M,calendar:L,calendar:W,calendar:T' --widths 390,820,1440 --larger
+PASS 5s #7 node tools/test/contrast.js 'features/calendar/dev.html?widgets=calendar:L,calendar:T' 390
