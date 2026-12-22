@@ -30,13 +30,26 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   watchSize(html, win);
   // a look other than the page's own: its tokens are a separate small file (release build), loaded when the look is set or changes
   const ensureLook = () => new Promise((ok) => { const k = 'look:' + html.dataset.look, rel = win.__assets && win.__assets[k]; if (!rel) return ok(); const href = new URL(rel, siteRoot).href; if ([...win.document.querySelectorAll('link[rel=stylesheet]')].some((x) => x.href === href)) return ok(); const l = win.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = () => ok(); win.document.head.append(l); });
-  await ensureLook(); new win.MutationObserver(() => ensureLook()).observe(html, { attributes: true, attributeFilter: ['data-look'] });
+  // The release build keeps the dark theme and the other looks out of the common sheet (tools/release/css.js splitConditional). The one extra sheet in use
+  // sits right after the common one, so the cascade is the source's; the page writes it for the saved choice, and a change here swaps it.
+  const ensureKit = () => new Promise((ok) => {
+    const a = win.__assets, th = html.dataset.theme, rel = a && (a['kit:' + html.dataset.look] || ((th === 'dark' || th === 'auto') && a['kit:dark'])); if (!rel) return ok();
+    const url = (r) => new URL(r, siteRoot).href, links = [...win.document.querySelectorAll('link[rel=stylesheet]')], href = url(rel), extras = Object.keys(a).filter((k) => k.startsWith('kit:')).map((k) => url(a[k]));
+    const drop = (keep) => { for (const x of win.document.querySelectorAll('link[rel=stylesheet]')) if (x !== keep && extras.includes(x.href)) x.remove(); ok(); };
+    const have = links.find((x) => x.href === href); if (have) return drop(have);
+    const at = links.filter((x) => extras.includes(x.href)).pop() || links.find((x) => x.href === url(a['design/kit/index.css'])); if (!at) return ok();
+    const l = win.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = () => drop(l); l.onerror = () => ok(); at.after(l);
+  });
+  const ensureStyles = () => Promise.all([ensureKit(), ensureLook()]);
+  await ensureStyles(); new win.MutationObserver(() => ensureStyles()).observe(html, { attributes: true, attributeFilter: ['data-look', 'data-theme'] });
 
   // the shell's own screens and the lazy registry load as two more scripts, in parallel with sign-in (each evaluates in its own task)
   const shellMod = Promise.all([import('../features/app.js'), import('../features/integration/lazy.js')]);
   const hubMod = import('../features/integration/hub-core.js');       // starts loading now, in parallel; the first paint does not wait for it
   // the first Intl call loads the zone data (about 40 ms on a phone): it gets a task of its own, so the boot is not one long task
   await yieldToMain(); deviceZone(); await yieldToMain();
+  // the first layout of the page (font set-up: the costliest single step on a slow phone) gets a task of its own, before anything reads a size
+  if (win.document.body) { void win.document.body.offsetHeight; await yieldToMain(); }
   const bus = createBus({ strict: false }), time = createTime({ bus }); time.start();
   // a sign-up whose server step (age and consents, functions/account/account.js) could not run waits in this tab's session only, then runs at the next start
   const pendingSignup = { save: (x) => { try { win.sessionStorage.setItem('hub.pendingSignup', JSON.stringify(x)); } catch {} }, load: () => { try { return JSON.parse(win.sessionStorage.getItem('hub.pendingSignup') || 'null'); } catch { return null; } }, clear: () => { try { win.sessionStorage.removeItem('hub.pendingSignup'); } catch {} } };

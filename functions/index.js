@@ -208,7 +208,7 @@ exports.spendWatch = onSchedule({ ...opts('ops'), ...UTC, schedule: 'every 10 mi
 exports.usageWatch = onSchedule({ ...opts('ops'), ...UTC, schedule: 'every 60 minutes' }, async () => { await opsMod.usage.watch(opsCtx(), { projectId: projectId() }); });
 exports.uptimeCheck = onSchedule({ ...opts('ops'), ...UTC, schedule: 'every 15 minutes' }, async () => { await opsMod.uptime.run(opsCtx(), { projectId: projectId(), region: REGION }); });
 // the app's error reports, through the hosting rewrite /api/client-error (same origin); no sign-in or App Check (a crash can come first)
-exports.clientError = onRequest({ ...opts('ops'), timeoutSeconds: 10, concurrency: 80 }, async (req, res) => {
+exports.clientError = onRequest({ ...opts('ops'), secrets: [defined.ERROR_SALT], timeoutSeconds: 10, concurrency: 80 }, async (req, res) => {
   res.set('cache-control', 'no-store');
   const out = await opsMod.errors.handle(opsCtx(), { method: req.method, rawBody: req.rawBody ? req.rawBody.toString('utf8') : '', headers: req.headers, ip: req.headers['x-forwarded-for'] || req.ip || '' })
     .catch(() => ({ status: 500, body: { code: 'server.error' } }));

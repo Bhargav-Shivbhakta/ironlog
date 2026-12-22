@@ -288,21 +288,12 @@ test('offline, or when the server cannot answer, a query still answers from the 
   assert.equal((await a.store.query('chores')).length, 1);
 });
 
-test('one record: the server on the first read of a visit, then the cache; offline the cache answers', async () => {
-  const server = createMemoryServer({ clock: () => 1000 }), old = setup({ server }), fresh = setup({ server });
-  const ref = await old.store.create('settings', { mode: 'light' }, { id: 'appearance' }); await settle();
-  const r = { kind: 'settings', id: 'appearance' };
-  assert.equal((await fresh.store.get(r)).mode, 'light');
-  const reads = fresh.backend.stats().reads;
-  await fresh.store.get(r); assert.equal(fresh.backend.stats().reads, reads, 'second read is from the cache');
-  await old.store.update(ref, { mode: 'dark' }); await settle();
-  const asked = []; const get = fresh.backend.get; fresh.backend.get = (p, o) => { asked.push(o.source); return get(p, o); };
-  await fresh.store.get(r); fresh.bus.emit('app.visible', {}); await fresh.bus.idle();
-  assert.equal((await fresh.store.get(r)).mode, 'dark'); assert.deepEqual(asked, ['cache', 'server'], 'asked again after the page comes back');
-  fresh.backend.get = get;
-  await fresh.backend.setOnline(false);
-  assert.equal((await fresh.store.get(r)).mode, 'dark');
-  await fresh.backend.setOnline(true); fresh.bus.emit('app.visible', {}); await fresh.bus.idle();
-  const real = fresh.backend.get; fresh.backend.get = async (p, o) => { if (o.source === 'server') throw Object.assign(new Error('down'), { code: 'unavailable' }); return real(p, o); };
-  assert.equal((await fresh.store.get(r)).mode, 'dark', 'a server that cannot answer leaves the cache');
+test('one record: the server on the first read of a visit, then the cache; offline or a failing server, the cache', async () => {
+  const server = createMemoryServer({ clock: () => 1000 }), old = setup({ server }), fresh = setup({ server }), r = { kind: 'settings', id: 'appearance' };
+  const ref = await old.store.create('settings', { mode: 'light' }, { id: r.id }); await settle();
+  const asked = [], real = fresh.backend.get; let down = false; fresh.backend.get = async (p, o) => { asked.push(o.source); if (down && o.source === 'server') throw Object.assign(new Error('down'), { code: 'unavailable' }); return real(p, o); };
+  const mode = async () => (await fresh.store.get(r)).mode, back = async () => { fresh.bus.emit('app.visible', {}); await fresh.bus.idle(); };
+  assert.equal(await mode(), 'light'); await mode(); await old.store.update(ref, { mode: 'dark' }); await settle(); await back();
+  assert.equal(await mode(), 'dark'); assert.deepEqual(asked, ['server', 'cache', 'server'], 'asked again only after the page comes back');
+  down = true; await back(); assert.equal(await mode(), 'dark', 'a server that cannot answer leaves the cache'); await fresh.backend.setOnline(false); assert.equal(await mode(), 'dark');
 });

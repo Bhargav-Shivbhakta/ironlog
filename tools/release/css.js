@@ -66,6 +66,28 @@ function splitLooks(css) {
   for (const nd of nodes(css)) { const l = lookOf(nd); if (l) (looks[l] = looks[l] || []).push(nd.raw); else common.push(nd.raw); }
   return { common: common.join(''), looks: Object.fromEntries(Object.entries(looks).map(([k, v]) => [k, v.join('')])) };
 }
+// ---- the kit rules only some people need: the dark theme and the looks other than Precision
+// Each rule gets a condition: 'almanac' | 'daylight' (every selector names that look), 'dark' (every selector asks for data-theme dark or auto), or none.
+// `base` = the rules with no condition. Each extra file = the sheet from that condition's first rule to the end, without the other looks' rules. Linked right
+// after `base`, it replays that tail in the original order, so the cascade is the original one (a repeated earlier rule changes nothing). A look's file
+// holds the dark rules too, so at most one extra file is ever needed: the look's, or `dark` for Precision. The active one must be the last of the extras.
+const OTHER_LOOKS = ['almanac', 'daylight'];
+const strip = (sel) => { let s = sel, t; do { t = s; s = s.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, ''); } while (s !== t); return s; };
+function conditionOf(nd) {
+  if (nd.body == null) return null; const pre = nd.pre.trim();
+  if (pre.startsWith('@')) { if (!NEST_AT.test(pre)) return null; const inner = nodes(nd.body).map(conditionOf); return inner.length && new Set(inner).size === 1 ? inner[0] : null; }
+  const sels = splitTop(pre).map(strip);
+  for (const look of OTHER_LOOKS) if (sels.every((s) => new RegExp(`\\[data-look=["']?${look}["']?\\]`).test(s))) return look;
+  return sels.every((s) => /\[data-theme=["']?(dark|auto)["']?\]/.test(s)) ? 'dark' : null;
+}
+function splitConditional(css) {
+  const list = nodes(css).map((nd) => ({ raw: nd.raw, c: conditionOf(nd) })), extras = {};
+  for (const name of [...OTHER_LOOKS, 'dark']) {
+    const at = list.findIndex((x) => x.c === name || (name !== 'dark' && x.c === 'dark')); if (at < 0) continue;
+    extras[name] = list.slice(at).filter((x) => x.c === null || x.c === name || x.c === 'dark').map((x) => x.raw).join('');
+  }
+  return { base: list.filter((x) => x.c === null).map((x) => x.raw).join(''), extras };
+}
 // the flat copies of the feature stylesheets in dist/assets/ (what a chunk reaches with new URL('./x.css', import.meta.url)): by file name, and by
 // path ('features/grocery/laptop.css' -> 'grocery-laptop.css') where two features share a name. The page's asset map always names the hashed file
 // by its full path, so code that reads window.__assets never depends on the flat name. Two paths that still give one name stop the build.
@@ -75,4 +97,4 @@ function flatNames(files) {
   for (const f of files) { const n = count[base(f)] > 1 ? f.replace(/^features\//, '').split('/').join('-') : base(f); if (seen.has(n)) throw new Error(`two feature CSS files give the flat name ${n}: ${seen.get(n)} and ${f}`); seen.set(n, f); out[f] = n; }
   return out;
 }
-module.exports = { makeUsed, nodes, purge, splitLooks, classesOf, splitTop, flatNames };
+module.exports = { makeUsed, nodes, purge, splitLooks, splitConditional, conditionOf, classesOf, splitTop, flatNames };

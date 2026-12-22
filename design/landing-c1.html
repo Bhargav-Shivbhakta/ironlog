@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="en" data-nav="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wrenna: one day in a home, from the 6:30 alarm to lights out</title>
+<meta name="description" content="Wrenna is the life app for your household: plans, meals, money and chores for everyone you live with, in thirteen apps that share one day.">
+<link rel="icon" href="brand/wrenna/favicon/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="kit/fonts.css">
+<style>
+/* Hallmark · shape: one pinned day, six hours, a ledger and a price list · genre: editorial · theme: custom · job: sign up · idea: "the page is one day in one home, and the scroll is its clock" · vibe: "a household's day, told hour by hour"
+ * paper: the hour (dawn oklch(91% 0.02 245), noon oklch(98% 0.006 70), sand oklch(95% 0.012 60), dusk oklch(30% 0.05 40), night oklch(19% 0.01 40)) · accent: Wren rust oklch(55% 0.13 42), from the brand sheet · display: Inter 700 (the brand face) · body: Inter · outlier: Newsreader, the hours only · hero: the 6:29 alarm ringing on a phone, the headline beside it · nav: wordmark, the live hour in the middle, sign in and one quiet action · footer: a night strip, lockup and one line · imagery: the product, built live in CSS devices · signature: the alarm folding into the first line of the day, and the page clock running from 6:29 am to 10:41 pm
+ * axes: light/grotesk-heavy/warm · posture: committed (the paper is the hour) · surface: absolute (white cards inside the product screens only) · contrast: pass · fold: pass · copy: written for the page · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V5 · weakest: R, six device scenes is a lot; each scene shows one action only and the copy is one head and one line */
+/* Hallmark · waive 1 · Inter 700 display heads, Newsreader on the hours · the Wrenna brand sheet names Inter as its only interface face and the wordmark is Inter */
+/* Hallmark · waive 47b · one phone and one laptop frame, each with the live Wrenna screen built inside · the brief asks for both devices with live screens */
+/* Hallmark · waive 7b · white cards inside the phone and laptop screens only · the approved Wrenna screens use white cards on #F2F2F7, the pages around them are tinted */
+/* Hallmark · dismissed 29 · the inset rust ring on the Wren sheet is the product's listening glow from design/motion.md, on a light screen */
+/* Hallmark · waive 65 · sand paper and rust accent appear only on the 5:10 pm hour · Wrenna's own brand colours, and the display is the sans, not a serif */
+:root{
+  /* brand (design/brand/wrenna/wrenna-assets.js palette) */
+  --c-rust:#B4542A; --c-rust-lo:#A3491F; --c-bark:#7A3416; --c-brand-ink:#3A1C0E; --c-sand:#F6EEE7; --c-cream:#FFF4EA;
+  --c-night:#1A1614; --c-night-lo:#110D0B; --c-ember:#EC8E5E; --c-ember-lo:#DE7A48; --c-plume:#F7B892; --c-white:#FFFFFF;
+  /* the hours */
+  --tone-predawn:oklch(26% 0.045 258); --tone-dawn:oklch(91% 0.02 245); --tone-noon:oklch(98% 0.006 70); --tone-sand:var(--c-sand); --tone-gold:oklch(90% 0.045 60);
+  --tone-dusk:oklch(30% 0.05 40); --tone-night:var(--c-night);
+  --ink-on-light:oklch(22% 0.035 40); --ink2-on-light:oklch(40% 0.035 40); --rule-on-light:oklch(22% 0.035 40 / 0.16);
+  --ink-on-dark:oklch(95% 0.012 60); --ink2-on-dark:oklch(82% 0.025 55); --rule-on-dark:oklch(95% 0.012 60 / 0.18);
+  --hour-on-light:oklch(48% 0.13 40); --hour-on-dark:var(--c-ember);
+  /* Wren (mascot) */
+  --wr-bark:#7A3416; --wr-body:#B4542A; --wr-belly:#F3C7A6; --wr-cheek:#FF8A8A; --wr-eye:#2A120A; --wr-beak:#E0A23A; --wr-shadow:#2A120A; --wr-signal:#B4542A; --wr-bark-d:#F7B892; --wr-body-d:#EC8E5E; --wr-belly-d:#F6CFB2;
+  /* product UI, light (design/tokens.css) */
+  --ui-bg:#F2F2F7; --ui-card:#FFFFFF; --ui-ink:#1D1D1F; --ui-ink2:#5F5F66; --ui-rule:#E3E3E8; --ui-side:#F3F3F5; --ui-chip:#E8E8ED; --ui-scrim:oklch(20% 0.01 40 / 0.36);
+  --uid-bg:#0E0E10; --uid-card:#1C1C1E; --uid-ink:#F5F5F7; --uid-ink2:#A8A8AF; --uid-rule:#2E2E31;
+  --alarm-bg:oklch(24% 0.04 225); --alarm-ink:oklch(96% 0.01 220); --alarm-ink2:oklch(80% 0.03 220);
+  --a-today:#1C65E0; --a-todo:#D41329; --a-todo-s:#FFE7E8; --a-sched:#564ADE; --a-sched-s:#ECEBFE; --a-cal:#564ADE; --a-clock:#0076A4; --a-clock-hi:#3CD3FE; --a-clock-s:#E0F7FC;
+  --a-notes:#7D6343; --a-train:#397E00; --a-train-s:#ECF6E0; --a-diet:#B94E00; --a-water:#00758A; --a-skin:#CC1278; --a-pledge:#007D6E;
+  --a-groc:#00812F; --a-groc-hi:#34C759; --a-groc-s:#E7F8EB; --a-chores:#AC2EBE; --a-chores-hi:#CB30E0; --a-chores-s:#F9E6FB;
+  --a-budget:#976400; --a-budget-hi:#FFCC00; --a-budget-s:#FFF9E0; --a-sam:#B3216B; --a-alex:#1C65E0;
+  --ad-sched:#A7AAFF; --ad-diet:#FF9F4A; --ad-notes:#C9AD86; --ad-groc:#4AD968; --ad-budget:#FEDF43; --ad-chores:#EA8DFF;
+  --ad-train:#6FCB2A; --ad-water:#40C8E0; --ad-pledge:#54DFCB; --ad-skin:#FF8CC6; --ad-clock:#6DD9FF; --ad-todo:#FF7A7E;
+  --dev-body:#1C1B1D; --dev-edge:#3A383C; --dev-shadow:oklch(20% 0.03 40 / 0.28); --dev-alu:#D7D5D2; --dev-alu-lo:#B9B6B2; --dev-glow:oklch(62% 0.15 42 / 0.55);
+  /* type */
+  --font-body:Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-display:var(--font-body);
+  --font-hour:Newsreader, Georgia, serif;
+  --text-xs:0.8125rem; --text-sm:0.9375rem; --text-md:1.0625rem; --text-lg:1.25rem;
+  --text-display:clamp(2.6rem, 3.6vw + 1rem, 5.25rem); --text-section:clamp(2rem, 1.9vw + 1.1rem, 3.375rem); --text-hour:clamp(4rem, 6.4vw + 1rem, 8.75rem);
+  --space-3xs:2px; --space-2xs:4px; --space-xs:8px; --space-sm:12px; --space-md:16px; --space-lg:24px; --space-xl:40px; --space-2xl:64px; --space-3xl:96px; --space-4xl:144px;
+  --ease-out:cubic-bezier(0.16, 1, 0.3, 1); --ease-in:cubic-bezier(0.4, 0, 1, 1); --dur-micro:120ms; --dur-short:220ms; --dur-long:420ms;
+  --container:1360px; --gutter:64px; --gap:32px; --nav-h:72px;
+  --z-base:1; --z-raised:10; --z-sticky:200; --z-sticky-nav:300;
+  --focus-on-light:oklch(48% 0.15 40); --focus-on-dark:var(--c-ember);
+}
+/* section inks: every section says which hour it is */
+[data-tone]{--ink:var(--ink-on-light); --ink-2:var(--ink2-on-light); --rule:var(--rule-on-light); --hour:var(--hour-on-light); --focus:var(--focus-on-light);
+  --btn:var(--c-rust); --btn-hover:var(--c-rust-lo); --btn-ink:var(--c-white); color:var(--ink)}
+[data-tone="predawn"],[data-tone="dusk"],[data-tone="night"]{--ink:var(--ink-on-dark); --ink-2:var(--ink2-on-dark); --rule:var(--rule-on-dark); --hour:var(--hour-on-dark); --focus:var(--focus-on-dark);
+  --btn:var(--c-ember); --btn-hover:var(--c-plume); --btn-ink:var(--c-night);
+  --wr-bark:var(--wr-bark-d); --wr-body:var(--wr-body-d); --wr-belly:var(--wr-belly-d); --wr-signal:var(--wr-bark-d)}
+[data-tone="predawn"]{background:var(--tone-predawn)} [data-tone="dawn"]{background:var(--tone-dawn)} [data-tone="noon"]{background:var(--tone-noon)} [data-tone="sand"]{background:var(--tone-sand)}
+[data-tone="gold"]{background:var(--tone-gold)} [data-tone="dusk"]{background:var(--tone-dusk)} [data-tone="night"]{background:var(--tone-night)}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{scroll-padding-top:var(--nav-h); -webkit-text-size-adjust:100%; background:var(--tone-predawn)}
+body{margin:0; font-family:var(--font-body); font-size:var(--text-md); line-height:1.55; color:var(--ink-on-light); -webkit-font-smoothing:antialiased; font-synthesis:none}
+h1,h2,h3{margin:0; font-family:var(--font-display); font-weight:700; overflow-wrap:break-word; min-width:0; text-wrap:balance}
+p{margin:0; text-wrap:pretty}
+a{color:inherit; text-underline-offset:0.18em; text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--focus, var(--focus-on-light)); outline-offset:3px}
+::selection{background:color-mix(in oklab, var(--c-rust) 26%, transparent)}
+.sprite{position:absolute; width:0; height:0; overflow:hidden}
+.ic{width:1em; height:1em; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; display:block}
+.vh{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+.wrap{width:100%; max-width:var(--container); margin-inline:auto; padding-inline:var(--gutter)}
+.num{font-variant-numeric:tabular-nums}
+
+/* skip link */
+.skip{position:fixed; left:var(--space-md); top:var(--space-md); z-index:calc(var(--z-sticky-nav) + 1); padding:var(--space-sm) var(--space-md); background:var(--c-night); color:var(--ink-on-dark); border-radius:10px; transform:translateY(-200%)}
+.skip:focus-visible{transform:none; outline-color:var(--focus-on-light)}
+
+/* ---------- nav: the live hour sits in the middle */
+.nav{position:fixed; inset:0 0 auto; z-index:var(--z-sticky-nav); height:var(--nav-h); color:var(--ink)}
+.nav .wrap{height:100%; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:var(--space-md)}
+.nav .home{display:inline-grid; justify-self:start; border-radius:8px}
+.nav .home img{grid-area:1/1; height:30px; width:auto; transition:opacity var(--dur-short) var(--ease-out)}
+.nav .home .lk-d{opacity:0}
+html[data-nav="dark"] .nav .home .lk-l{opacity:0} html[data-nav="dark"] .nav .home .lk-d{opacity:1}
+.clock{display:flex; align-items:baseline; gap:var(--space-xs); font-variant-numeric:lining-nums tabular-nums; white-space:nowrap}
+.clock .t{font-family:var(--font-hour); font-size:1.75rem; line-height:1; font-weight:400; letter-spacing:-0.01em}
+.clock .ap,.clock .d{font-size:var(--text-sm)}
+.clock .d{color:var(--ink-2)}
+.nav .acts{justify-self:end; display:flex; align-items:center; gap:var(--space-lg)}
+.nav .acts a{white-space:nowrap}
+.nav .si{text-decoration:none; font-size:var(--text-md); padding:var(--space-xs) var(--space-2xs); border-radius:8px}
+.nav .si:hover{text-decoration:underline}
+html[data-nav="dark"] .nav{--ink:var(--ink-on-dark); --ink-2:var(--ink2-on-dark); --focus:var(--focus-on-dark); --rule:var(--rule-on-dark)}
+html:not([data-nav]) .nav,html[data-nav="light"] .nav{--ink:var(--ink-on-light); --ink-2:var(--ink2-on-light); --rule:var(--rule-on-light); --focus:var(--focus-on-light)}
+.nav::before{content:""; position:absolute; inset:0; background:var(--nav-bg, var(--tone-predawn)); opacity:var(--nav-o, 0.94); pointer-events:none; transition:opacity var(--dur-short) var(--ease-out)}
+.nav .wrap{position:relative}
+
+/* buttons: one filled primary style for the page */
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:var(--space-xs); min-height:48px; padding:0 var(--space-lg); border-radius:999px; border:1px solid var(--btn); background:var(--btn); color:var(--btn-ink);
+  font:600 var(--text-md)/1 var(--font-body); text-decoration:none; white-space:nowrap; cursor:pointer; transition:background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform 90ms var(--ease-out)}
+.btn:hover{background:var(--btn-hover); border-color:var(--btn-hover)}
+.btn:active{transform:scale(0.96)}
+.btn:focus-visible{outline:2px solid var(--focus, var(--focus-on-light)); outline-offset:3px}
+.btn--quiet{background:transparent; color:var(--ink); border-color:color-mix(in oklab, var(--ink) 38%, transparent)}
+.btn--quiet:hover{background:color-mix(in oklab, var(--ink) 7%, transparent); border-color:var(--ink-2)}
+.btn--sm{min-height:44px; padding:0 var(--space-md); font-size:var(--text-sm)}
+
+/* ---------- the sky: one fixed layer per section, crossfaded (cine only) */
+.sky{display:none}
+html.cine .sky{display:block; position:fixed; inset:0; z-index:0; pointer-events:none}
+html.cine .sky i{position:absolute; inset:0; opacity:0}
+html.cine main > .scene{background:transparent}
+main,.foot{position:relative; z-index:var(--z-base)}
+
+/* ---------- scenes */
+.scene{position:relative}
+.pin{position:relative; display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); column-gap:var(--gap); align-items:center;
+  max-width:var(--container); margin-inline:auto; padding:calc(var(--nav-h) + var(--space-2xl)) var(--gutter) var(--space-3xl)}
+.copy{grid-column:1 / span 5; display:grid; align-content:center; gap:var(--space-xl); position:relative; z-index:var(--z-raised)}
+.stage{grid-column:6 / span 7; height:min(84svh, 800px); container-type:size; display:grid; place-items:center; position:relative}
+.scene--wide .copy{grid-column:1 / span 4}
+.scene--wide .stage{grid-column:5 / span 8}
+.scene--flip .copy{grid-column:8 / span 5; grid-row:1}
+.scene--flip .stage{grid-column:1 / span 7; grid-row:1}
+html.cine .scene{height:calc(var(--len, 260) * 1svh)}
+html.cine .pin{position:sticky; top:0; height:100svh; padding-block:calc(var(--nav-h) + var(--space-md)) var(--space-lg)}
+html.cine .stage{height:100%}
+html.cine .copy{align-self:stretch}
+html.cine .copy > .blk{grid-area:1 / 1; align-self:center}
+html.cine [data-ink="dawn"]{--ink:var(--ink-on-light); --ink-2:var(--ink2-on-light); --rule:var(--rule-on-light); --hour:var(--hour-on-light); --focus:var(--focus-on-light); color:var(--ink);
+  --wr-bark:#7A3416; --wr-body:#B4542A; --wr-belly:#F3C7A6; --wr-signal:#B4542A}
+
+.blk{display:grid; gap:var(--space-lg); justify-items:start}
+.hour{display:flex; align-items:flex-end; gap:var(--space-md); color:var(--hour)}
+.hour time{font-family:var(--font-hour); font-weight:400; font-size:var(--text-hour); line-height:0.82; letter-spacing:-0.03em; font-variant-numeric:lining-nums tabular-nums}
+.hour .ap{font-size:var(--text-lg); line-height:1; padding-bottom:0.3em}
+.hour .mz{width:64px; height:64px; margin-left:var(--space-xs); flex:none; overflow:visible}
+.blk h2{font-size:var(--text-section); line-height:1.04; letter-spacing:-0.032em; max-width:14ch}
+.blk p{font-size:var(--text-lg); line-height:1.5; color:var(--ink-2); max-width:36ch}
+.scene:first-child .copy{gap:var(--space-3xl)}
+.hero{min-height:calc(100svh - var(--nav-h) - var(--space-4xl) - var(--space-2xl)); align-content:center}
+.scene:first-child .stage{position:sticky; top:calc(var(--nav-h) + var(--space-lg)); align-self:start}
+html.cine .hero{min-height:0}
+html.cine .scene:first-child .stage{position:relative; top:auto; align-self:stretch}
+.said-blk{display:none}
+html.cine .said-blk{display:grid}
+.blk .bigq{font-size:clamp(2.25rem, 2.4vw + 1.1rem, 4rem); font-weight:700; line-height:1.06; letter-spacing:-0.032em; max-width:15ch; color:var(--ink); overflow-wrap:break-word}
+.bigq span{display:inline}
+.hero h1{font-size:var(--text-display); line-height:0.98; letter-spacing:-0.04em; max-width:11ch}
+.hero p{font-size:var(--text-lg); max-width:30ch; color:var(--ink-2)}
+.hero .acts{display:flex; flex-wrap:wrap; gap:var(--space-sm); padding-top:var(--space-xs)}
+
+/* ---------- devices: every length inside is in em, the em is sized by the stage */
+.dev{position:relative; font-size:var(--u); flex:none}
+.phone{--u:min(calc(100cqh / 50), calc(100cqw / 25.5), 15.5px); width:24em; height:49.4em; padding:0.7em; border-radius:3.7em; background:var(--dev-body);
+  box-shadow:0 0 0 0.14em var(--dev-edge), 0 2.6em 5em -1.8em var(--dev-shadow)}
+.phone > .scr{position:relative; width:100%; height:100%; border-radius:3em; overflow:hidden; background:var(--ui-bg); color:var(--ui-ink); isolation:isolate}
+.phone > .scr::after{content:""; position:absolute; top:0.7em; left:50%; width:6.8em; height:2em; margin-left:-3.4em; border-radius:1em; background:var(--dev-body); z-index:30}
+.laptop{--u:min(calc(100cqw / 68), calc(100cqh / 46), 15px); width:66em}
+.laptop .lid{padding:1em; border-radius:1.6em 1.6em 0.4em 0.4em; background:var(--dev-body); box-shadow:0 0 0 0.12em var(--dev-edge)}
+.laptop .scr{position:relative; height:41em; border-radius:0.5em; overflow:hidden; background:var(--ui-card); color:var(--ui-ink); display:grid; grid-template-columns:14em minmax(0,1fr); isolation:isolate}
+.laptop .base{height:1.3em; margin:0 -3em; border-radius:0 0 1.4em 1.4em; background:linear-gradient(var(--dev-alu), var(--dev-alu-lo)); box-shadow:0 2.2em 4em -1.4em var(--dev-shadow); position:relative}
+.laptop .base::before{content:""; position:absolute; left:50%; top:0; width:11em; height:0.55em; margin-left:-5.5em; border-radius:0 0 0.6em 0.6em; background:var(--dev-alu-lo)}
+
+/* ---------- product UI (built from the approved screens) */
+.ui{font-family:var(--font-body); font-size:1em; line-height:1.3; letter-spacing:-0.005em}
+.ui .ic{width:1.15em; height:1.15em}
+.sb{position:absolute; inset:0 0 auto; height:3.4em; padding:0 2.2em; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:1.05em; z-index:25; font-variant-numeric:tabular-nums}
+.sb .bat{width:1.7em; height:0.85em; border-radius:0.25em; box-shadow:inset 0 0 0 0.1em currentColor; position:relative}
+.sb .bat::after{content:""; position:absolute; inset:0.18em 0.5em 0.18em 0.18em; border-radius:0.1em; background:currentColor}
+.view{position:absolute; inset:0; padding:4.4em 1.15em 6em; display:flex; flex-direction:column; gap:0.9em}
+.v-head{padding:0 0.35em; display:grid; gap:0.15em}
+.v-head small{font-size:0.92em; color:var(--ui-ink2)}
+.v-head b{font-size:2.1em; letter-spacing:-0.02em; line-height:1.1}
+.v-head .app{display:flex; align-items:center; gap:0.5em; font-size:1.05em; font-weight:600}
+.card{background:var(--ui-card); border-radius:1.25em; padding:0.95em 1em}
+.card-h{display:flex; align-items:center; gap:0.5em; font-weight:600; font-size:0.98em; margin-bottom:0.5em}
+.card-h .r{margin-left:auto; font-weight:400; color:var(--ui-ink2); font-size:0.92em}
+.row{display:grid; grid-template-columns:3.4em minmax(0,1fr) auto; align-items:center; gap:0.5em; min-height:2.7em; position:relative}
+.row + .row{box-shadow:inset 0 1px 0 var(--ui-rule)}
+.row .tm{font-size:0.95em; color:var(--ui-ink2); font-variant-numeric:tabular-nums}
+.row .tx{display:grid; gap:0.1em; min-width:0}
+.row .tx b{font-weight:600; font-size:1em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.row .tx span{font-size:0.84em; color:var(--ui-ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.chip{display:inline-flex; align-items:center; gap:0.3em; height:1.75em; padding:0 0.6em; border-radius:1em; font-size:0.8em; font-weight:600; white-space:nowrap}
+.tabs{position:absolute; inset:auto 0 0; height:5.4em; padding:0.7em 1.6em 1.6em; display:grid; grid-template-columns:repeat(4,1fr); background:color-mix(in oklab, var(--ui-card) 92%, transparent); box-shadow:0 -1px 0 var(--ui-rule); z-index:20}
+.tabs span{display:grid; justify-items:center; gap:0.25em; font-size:0.72em; color:var(--ui-ink2)}
+.tabs span .ic{width:1.6em; height:1.6em}
+.tabs span.on{color:var(--tab, var(--a-today))}
+.av{display:inline-grid; place-items:center; width:1.9em; height:1.9em; border-radius:50%; font-size:0.8em; font-weight:600; color:var(--c-white); flex:none}
+.av.a{background:var(--a-alex)} .av.s{background:var(--a-sam)}
+.ck{display:inline-grid; place-items:center; width:1.45em; height:1.45em; border-radius:50%; box-shadow:inset 0 0 0 0.12em var(--ui-ink2); color:transparent; flex:none}
+.ck .ic{width:0.9em; height:0.9em; stroke-width:3}
+.ck.on{background:var(--ckc, var(--a-sched)); box-shadow:none; color:var(--c-white)}
+
+/* scene 1: alarm folding into Schedule */
+.s-sched .now{position:absolute; left:-0.3em; right:-0.3em; height:2.7em; border-radius:0.7em; background:var(--a-sched-s); z-index:-1}
+.s-sched .row .ck{justify-self:end}
+.s-sched .row.done .tx b{color:var(--ui-ink2); text-decoration:line-through; text-decoration-thickness:0.08em}
+.s-sched .tag{color:var(--a-train); background:var(--a-train-s)}
+.s-sched .tag.s{color:var(--a-sam); background:var(--a-todo-s)}
+.alarm{position:absolute; inset:0; z-index:22; background:var(--alarm-bg); color:var(--alarm-ink); display:none; border-radius:3em}
+html.cine .alarm{display:block}
+.alarm-in{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:7em 2em 3.2em}
+.alarm .lbl{display:flex; align-items:center; gap:0.5em; font-size:1.1em; color:var(--alarm-ink2)}
+.alarm .big{font-size:7.6em; font-weight:400; letter-spacing:-0.045em; line-height:1; margin-top:0.12em; font-variant-numeric:tabular-nums}
+.alarm .sub{font-size:1.15em; color:var(--alarm-ink2)}
+.alarm .bell{margin-top:auto; position:relative; width:7.5em; height:7.5em; display:grid; place-items:center; color:var(--a-clock-hi)}
+.alarm .bell .ic{width:3.2em; height:3.2em; stroke-width:1.6}
+.alarm .bell i{position:absolute; inset:0; border-radius:50%; box-shadow:0 0 0 0.12em var(--a-clock-hi); opacity:0}
+.alarm .btns{margin-top:auto; width:100%; display:grid; gap:0.7em}
+.alarm .b{height:3.6em; border-radius:1.8em; display:grid; place-items:center; font-weight:600; font-size:1.1em}
+.alarm .b.sn{box-shadow:inset 0 0 0 0.1em var(--alarm-ink2)}
+.alarm .b.st{background:var(--a-clock-hi); color:var(--alarm-bg)}
+
+/* scene 2: Wren */
+.s-wren .scrim{position:absolute; inset:0; background:var(--ui-scrim); z-index:21; opacity:1}
+.s-wren .sheet{position:absolute; inset:auto 0 0; z-index:23; background:var(--ui-card); border-radius:2em 2em 0 0; padding:1.4em 1.5em 2.4em; display:grid; gap:1em; box-shadow:0 -1em 3em -1em var(--dev-shadow)}
+.s-wren .grab{width:3.2em; height:0.35em; border-radius:1em; background:var(--ui-rule); justify-self:center}
+.s-wren .who{display:flex; align-items:center; gap:0.8em}
+.s-wren .who .mz{width:5.2em; height:5.2em; overflow:visible; flex:none}
+.s-wren .st{display:grid; gap:0.1em}
+.s-wren .st b{font-size:1.15em}
+.s-wren .st span{font-size:0.9em; color:var(--ui-ink2)}
+.s-wren .said{font-size:1.38em; line-height:1.35; font-weight:600; letter-spacing:-0.01em}
+.s-wren .said span{display:inline}
+.s-wren .res{display:grid; gap:0.55em}
+.s-wren .res .card{background:var(--ui-bg); display:flex; align-items:center; gap:0.75em; padding:0.8em 0.9em}
+.s-wren .res .ai{width:2.3em; height:2.3em; border-radius:0.65em; display:grid; place-items:center; flex:none; color:var(--c-white)}
+.s-wren .res .ai.g{background:var(--a-groc)} .s-wren .res .ai.t{background:var(--a-todo)}
+.s-wren .res b{display:block; font-size:1em} .s-wren .res span{font-size:0.86em; color:var(--ui-ink2)}
+.s-wren .glow{position:absolute; inset:0; z-index:24; border-radius:3em; box-shadow:inset 0 0 0 0.3em var(--dev-glow), inset 0 0 2.4em 0.4em var(--dev-glow); pointer-events:none; opacity:0.35}
+.st-lbl{display:grid}
+.st-lbl > *{grid-area:1/1}
+
+/* laptop sidebar (design/nav-mockup-v2.html) */
+.side{background:var(--ui-side); padding:1.1em 0.7em; display:flex; flex-direction:column; gap:0.15em; position:relative; box-shadow:inset -1px 0 0 var(--ui-rule)}
+.side .brand{display:flex; align-items:center; gap:0.55em; padding:0.1em 0.6em 0.7em; font-weight:600; font-size:1.05em}
+.side .brand img{width:1.7em; height:1.7em; border-radius:0.45em}
+.side .tm{padding:0 0.6em 0.8em; margin-bottom:0.4em; box-shadow:inset 0 -1px 0 var(--ui-rule); display:flex; align-items:baseline; gap:0.3em}
+.side .tm b{font-size:1.5em; letter-spacing:-0.02em; font-variant-numeric:tabular-nums} .side .tm span{font-size:0.82em; color:var(--ui-ink2)}
+.side .g{font-size:0.8em; color:var(--ui-ink2); padding:0.7em 0.75em 0.25em}
+.side .it{display:flex; align-items:center; gap:0.6em; height:1.95em; padding:0 0.75em; border-radius:0.5em; font-size:0.92em; position:relative; z-index:1}
+.side .it .ic{color:var(--ui-ink2)}
+.side .hl{position:absolute; top:0; left:0.7em; right:0.7em; height:1.95em; border-radius:0.5em; z-index:0; display:none}
+html.cine [data-glide] .hl{display:block}
+.side .it.on-g{background:var(--a-groc-s)} .side .it.on-b{background:var(--a-budget-s)}
+html.cine [data-glide] .it{background:transparent}
+.side .hl.g1{background:var(--a-groc-s)} .side .hl.b1{background:var(--a-budget-s); opacity:0}
+.side .it.on-g{color:var(--a-groc); font-weight:600} .side .it.on-g .ic{color:var(--a-groc)}
+.side .it.on-b{color:var(--a-budget); font-weight:600} .side .it.on-b .ic{color:var(--a-budget)}
+.side .me{margin-top:auto; display:flex; align-items:center; gap:0.6em; padding:0.6em; font-size:0.86em}
+.side .me span{display:grid} .side .me small{color:var(--ui-ink2); font-size:0.9em}
+.lmain{position:relative; padding:1.5em 1.8em; display:flex; flex-direction:column; gap:1em; min-width:0; background:var(--ui-card)}
+.lh{display:flex; align-items:center; gap:0.8em}
+.lh b{font-size:2em; letter-spacing:-0.02em}
+.lh .r{margin-left:auto; display:flex; align-items:center; gap:0.6em}
+.pbtn{display:inline-flex; align-items:center; gap:0.4em; height:2.3em; padding:0 1em; border-radius:0.6em; font-weight:600; font-size:0.9em; color:var(--c-white); white-space:nowrap}
+.obtn{display:inline-flex; align-items:center; height:2.2em; padding:0 0.9em; border-radius:0.6em; font-weight:600; font-size:0.88em; box-shadow:inset 0 0 0 1px var(--ui-rule); background:var(--ui-card); white-space:nowrap}
+
+/* scene 3: Grocery */
+.s-groc .panes{display:grid; grid-template-columns:17em minmax(0,1fr); gap:1.4em; min-height:0; flex:1}
+.s-groc .meals{display:flex; flex-direction:column; gap:0.5em}
+.s-groc .ph{font-weight:600; font-size:1em; display:flex; align-items:center; gap:0.5em; padding-bottom:0.2em}
+.s-groc .ph .r{margin-left:auto; font-weight:400; color:var(--ui-ink2); font-size:0.9em}
+.meal{position:relative; display:flex; align-items:center; gap:0.7em; padding:0.7em 0.8em; border-radius:0.9em; background:var(--ui-bg)}
+.meal .mi{width:2.2em; height:2.2em; border-radius:0.6em; display:grid; place-items:center; background:var(--ui-card); color:var(--a-diet); flex:none}
+.meal b{display:block; font-size:0.98em} .meal span{font-size:0.82em; color:var(--ui-ink2)}
+.meal .lit{position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 0.14em var(--a-groc-hi); opacity:0}
+.meal .n{margin-left:auto; font-size:0.82em; color:var(--ui-ink2)}
+.skipd{display:flex; align-items:center; gap:0.6em; padding:0.7em 0.8em; border-radius:0.9em; box-shadow:inset 0 0 0 1px var(--ui-rule); font-size:0.9em}
+.skipd .ic{color:var(--ui-ink2)} .skipd span{color:var(--ui-ink2); font-size:0.92em}
+.glist{display:flex; flex-direction:column; min-height:0}
+.aisle{font-size:0.8em; color:var(--ui-ink2); padding:0.55em 0 0.2em; display:flex}
+.aisle .r{margin-left:auto}
+.gi{display:grid; grid-template-columns:1.6em minmax(0,1fr) auto; align-items:center; gap:0.6em; min-height:2.35em; box-shadow:inset 0 -1px 0 var(--ui-rule)}
+.gi .ck{width:1.3em; height:1.3em}
+.gi b{font-weight:400; font-size:0.95em; display:flex; align-items:center; gap:0.5em; white-space:nowrap}
+.gi em{font-style:normal; font-size:0.8em; color:var(--ui-ink2); white-space:nowrap}
+.gi .q{font-size:0.86em; color:var(--ui-ink2); font-variant-numeric:tabular-nums}
+.gi .mg{color:var(--a-groc); background:var(--a-groc-s)}
+.gi .wr{color:var(--c-bark); background:var(--c-cream)}
+.s-groc .foot-b{margin-top:auto; display:flex; align-items:center; gap:0.8em}
+.s-groc .foot-b .pbtn{background:var(--a-groc)}
+.s-groc .foot-b span{font-size:0.86em; color:var(--ui-ink2)}
+.cnt{font-variant-numeric:tabular-nums}
+.tapw{position:relative}
+.tap{position:absolute; left:50%; top:50%; width:3.4em; height:3.4em; margin:-1.7em 0 0 -1.7em; border-radius:50%; background:var(--ui-scrim); opacity:0; pointer-events:none}
+.ph-only{display:none}
+
+/* scene 4: Budget */
+.s-bud .tabsr{display:flex; gap:0.3em; font-size:0.88em}
+.s-bud .tabsr span{padding:0.35em 0.7em; border-radius:0.5em; color:var(--ui-ink2)}
+.s-bud .tabsr span.on{background:var(--a-budget-s); color:var(--a-budget); font-weight:600}
+.s-bud .cols{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:2em; flex:1; min-height:0}
+.s-bud .left,.s-bud .right{display:flex; flex-direction:column; gap:0.9em; min-width:0}
+.s-bud .amt{display:flex; align-items:baseline; gap:0.35em}
+.s-bud .amt b{font-size:3.2em; letter-spacing:-0.03em; font-variant-numeric:tabular-nums; line-height:1}
+.s-bud .amt span{color:var(--ui-ink2)}
+.bar{height:0.5em; border-radius:1em; background:var(--ui-chip); overflow:hidden}
+.bar i{display:block; height:100%; border-radius:inherit; background:var(--a-budget-hi); transform-origin:0 50%}
+.s-bud .meta{display:flex; justify-content:space-between; font-size:0.88em; color:var(--ui-ink2)}
+.cat{display:grid; grid-template-columns:1.4em minmax(0,1fr) 7em 5em; align-items:center; gap:0.6em; min-height:2.4em; font-size:0.92em; box-shadow:inset 0 -1px 0 var(--ui-rule)}
+.cat .ic{color:var(--ui-ink2)} .cat .v{text-align:right; font-variant-numeric:tabular-nums}
+.cat .bar{height:0.35em}
+.settle{position:relative; border-radius:1em; background:var(--ui-bg); padding:0.9em 1em; min-height:4.6em}
+.settle .st0,.settle .st1{display:flex; align-items:center; gap:0.75em}
+.settle .st1{position:absolute; inset:0.9em 1em; opacity:0}
+.settle .tx{display:grid; gap:0.1em; min-width:0} .settle .tx b{font-size:1.02em} .settle .tx span{font-size:0.84em; color:var(--ui-ink2)}
+.settle .obtn{margin-left:auto}
+.settle .okc{width:1.9em; height:1.9em; border-radius:50%; display:grid; place-items:center; background:var(--a-groc); color:var(--c-white); flex:none}
+.settle .okc .ic{width:1em; height:1em; stroke-width:3}
+.tx-h{font-weight:600; font-size:0.98em; padding-top:0.4em}
+.trow{display:grid; grid-template-columns:2em minmax(0,1fr) auto; align-items:center; gap:0.6em; min-height:2.8em; box-shadow:inset 0 -1px 0 var(--ui-rule)}
+.trow .ti{width:2em; height:2em; border-radius:0.55em; display:grid; place-items:center; background:var(--ui-bg); color:var(--ui-ink2)}
+.trow .tx{display:grid; gap:0.05em; min-width:0} .trow .tx b{font-weight:400; font-size:0.94em; white-space:nowrap} .trow .tx span{font-size:0.8em; color:var(--ui-ink2); white-space:nowrap}
+.trow .v{font-variant-numeric:tabular-nums; font-size:0.94em}
+.trow .v.s{color:var(--a-sam)}
+
+/* scene 5: Chores */
+.s-ch .bal{display:grid; gap:0.6em}
+.s-ch .bal .who{display:flex; justify-content:space-between; font-weight:600}
+.s-ch .bal .who > span{display:flex; align-items:center; gap:0.45em}
+.s-ch .bal .pts{font-variant-numeric:tabular-nums}
+.s-ch .duo{display:grid; grid-template-columns:1fr 1fr; gap:0.3em; height:0.7em}
+.s-ch .duo i{display:block; height:100%; border-radius:1em; background:var(--a-alex); transform-origin:100% 50%}
+.s-ch .duo i + i{background:var(--a-sam); transform-origin:0 50%}
+.s-ch .fair{display:flex; align-items:center; gap:0.5em; font-size:0.86em; color:var(--a-chores)}
+.s-ch .list{position:relative; display:flex; flex-direction:column}
+.s-ch .gh{font-size:0.82em; color:var(--ui-ink2); padding:0.55em 0.2em 0.25em; display:flex; justify-content:space-between}
+.chore{display:grid; grid-template-columns:2.1em minmax(0,1fr) auto 1.9em; align-items:center; gap:0.6em; min-height:2.95em; padding:0 0.75em; background:var(--ui-card); border-radius:0.9em; margin-bottom:0.35em; position:relative}
+.chore .ci{width:2.1em; height:2.1em; border-radius:0.6em; display:grid; place-items:center; background:var(--a-chores-s); color:var(--a-chores)}
+.chore b{font-weight:400; font-size:0.96em; white-space:nowrap}
+.chore .p{font-size:0.8em; color:var(--ui-ink2); font-variant-numeric:tabular-nums; white-space:nowrap}
+
+/* scene 6: night, the app in dark */
+.dark-ui{background:var(--uid-bg) !important; color:var(--uid-ink) !important; --ui-card:var(--uid-card); --ui-ink:var(--uid-ink); --ui-ink2:var(--uid-ink2); --ui-rule:var(--uid-rule); --ui-bg:var(--uid-bg)}
+.s-night .sum{display:flex; align-items:center; gap:1em}
+.s-night .ring{width:5.4em; height:5.4em; flex:none; position:relative}
+.s-night .ring svg{width:100%; height:100%; transform:rotate(-90deg)}
+.s-night .ring circle{fill:none; stroke-width:9; stroke-linecap:round}
+.s-night .ring .tr{stroke:var(--uid-rule)} .s-night .ring .fg{stroke:var(--ad-clock)}
+.s-night .ring b{position:absolute; inset:0; display:grid; place-items:center; font-size:1.25em; font-variant-numeric:tabular-nums}
+.s-night .sum .t b{display:block; font-size:1.3em} .s-night .sum .t span{font-size:0.9em; color:var(--uid-ink2)}
+.nrow{display:grid; grid-template-columns:2.1em minmax(0,1fr) auto; align-items:center; gap:0.7em; min-height:3em}
+.nrow + .nrow{box-shadow:inset 0 1px 0 var(--uid-rule)}
+.nrow .ni{width:2.1em; height:2.1em; border-radius:0.6em; display:grid; place-items:center; background:var(--uid-bg)}
+.nrow .tx{display:grid; gap:0.05em; min-width:0} .nrow .tx b{font-weight:400; font-size:0.96em; white-space:nowrap} .nrow .tx span{font-size:0.82em; color:var(--uid-ink2); white-space:nowrap}
+.nrow .ck{box-shadow:inset 0 0 0 0.12em var(--uid-ink2)}
+.nrow .ck.on{background:var(--ckc); box-shadow:none; color:var(--uid-bg)}
+.tmrw{display:flex; align-items:center; gap:0.8em}
+.tmrw .ni{width:2.6em; height:2.6em; border-radius:0.75em; display:grid; place-items:center; background:var(--alarm-bg); color:var(--ad-clock)}
+.tmrw b{display:block} .tmrw span{font-size:0.86em; color:var(--uid-ink2)}
+.tmrw .tg{margin-left:auto; width:2.9em; height:1.75em; border-radius:1em; background:var(--ad-clock); position:relative}
+.tmrw .tg::after{content:""; position:absolute; right:0.17em; top:0.17em; width:1.41em; height:1.41em; border-radius:50%; background:var(--c-white)}
+.s-night .dim{position:absolute; inset:0; z-index:26; background:var(--c-night-lo); opacity:0; pointer-events:none}
+
+/* ---------- the ledger */
+.ledger{padding:var(--space-4xl) 0 var(--space-3xl)}
+.ledger .hd{display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); column-gap:var(--gap); align-items:end; margin-bottom:var(--space-2xl)}
+.ledger h2{grid-column:1 / span 6; font-size:var(--text-section); line-height:1.04; letter-spacing:-0.032em}
+.ledger .hd p{grid-column:8 / span 5; font-size:var(--text-lg); color:var(--ink-2); max-width:38ch}
+.ledger table{width:100%; border-collapse:collapse; font-size:var(--text-md)}
+.ledger th{font-weight:400; font-size:var(--text-sm); color:var(--ink-2); text-align:left; padding:0 var(--space-md) var(--space-sm) 0; white-space:nowrap}
+.ledger td{padding:var(--space-sm) var(--space-md) var(--space-sm) 0; border-top:1px solid var(--rule); vertical-align:middle}
+.ledger td:first-child{font-family:var(--font-hour); font-size:1.375rem; color:var(--hour); white-space:nowrap; font-variant-numeric:lining-nums tabular-nums; width:9rem}
+.ledger td.app{white-space:nowrap; font-weight:600; width:13rem}
+.ledger td.app span{display:inline-flex; align-items:center; gap:var(--space-sm)}
+.ledger td.app .ic{width:20px; height:20px; color:var(--appc)}
+.ledger .acc{text-align:right}
+.ledger td.acc{white-space:nowrap; text-align:right; color:var(--ink-2); padding-right:0}
+.ledger td.acc.ed{color:var(--ink)}
+.ledger tr[data-app="clock"]{--appc:var(--ad-clock)} .ledger tr[data-app="schedule"],.ledger tr[data-app="calendar"]{--appc:var(--ad-sched)}
+.ledger tr[data-app="training"]{--appc:var(--ad-train)} .ledger tr[data-app="diet"]{--appc:var(--ad-diet)} .ledger tr[data-app="water"]{--appc:var(--ad-water)}
+.ledger tr[data-app="notes"]{--appc:var(--ad-notes)} .ledger tr[data-app="todo"]{--appc:var(--ad-todo)} .ledger tr[data-app="grocery"]{--appc:var(--ad-groc)}
+.ledger tr[data-app="budget"]{--appc:var(--ad-budget)} .ledger tr[data-app="chores"]{--appc:var(--ad-chores)} .ledger tr[data-app="skin"]{--appc:var(--ad-skin)} .ledger tr[data-app="pledge"]{--appc:var(--ad-pledge)}
+
+/* ---------- the price */
+.price{padding:var(--space-4xl) 0}
+.price .grid{display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); column-gap:var(--gap); row-gap:var(--space-2xl); align-items:start}
+.price .lead{grid-column:1 / span 5; display:grid; gap:var(--space-lg); justify-items:start; position:sticky; top:calc(var(--nav-h) + var(--space-xl))}
+.price h2{font-variant-numeric:tabular-nums; font-size:var(--text-section); line-height:1.04; letter-spacing:-0.032em; max-width:12ch}
+.price .lead p{font-size:var(--text-lg); color:var(--ink-2); max-width:32ch}
+.price .lead .mz{width:88px; height:88px; overflow:visible}
+.price .fine{font-size:var(--text-sm); color:var(--ink-2); max-width:34ch}
+.plans{grid-column:7 / span 6; margin:0; display:grid}
+.plan{display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--space-lg); row-gap:var(--space-2xs); padding:var(--space-xl) 0; border-top:1px solid var(--rule)}
+.plan:last-child{border-bottom:1px solid var(--rule)}
+.plan dt{font-size:var(--text-section); font-weight:700; letter-spacing:-0.03em; line-height:1.1}
+.plan dd{margin:0}
+.plan .pr{grid-column:2; grid-row:1; align-self:center; font-size:var(--text-lg); font-weight:600; white-space:nowrap}
+.plan .pr.free{font-family:var(--font-hour); font-weight:400; font-size:3rem; line-height:1; color:var(--hour)}
+.plan .what{grid-column:1 / -1; color:var(--ink-2); max-width:44ch}
+.fill{display:inline-flex; align-items:center; min-height:36px; padding:0 var(--space-sm); border:1px dashed var(--ink-2); border-radius:8px; color:var(--ink-2); font-size:var(--text-sm); font-weight:400}
+.facts{grid-column:7 / span 6; list-style:none; margin:0; padding:0; display:grid; gap:var(--space-md)}
+.facts li{display:flex; gap:var(--space-sm); align-items:flex-start}
+.facts .ic{width:22px; height:22px; color:var(--hour); margin-top:var(--space-3xs)}
+
+/* ---------- footer: a night strip */
+.foot{padding:var(--space-2xl) 0 var(--space-xl)}
+.foot .wrap{display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-lg) var(--space-xl)}
+.foot img{height:34px; width:auto}
+.foot p{color:var(--ink-2); font-size:var(--text-sm)}
+.foot nav{margin-left:auto; display:flex; gap:var(--space-lg)}
+.foot nav a{font-size:var(--text-sm); white-space:nowrap; padding:var(--space-xs) 0}
+
+/* ---------- Wren's four states (design/brand.html), stopped under reduced motion */
+.mz .all,.mz .tail,.mz .eo,.mz .dt,.mz .w,.mz .sp{transform-box:fill-box}
+.mz .all{transform-origin:50% 100%} .mz .tail{transform-origin:0% 100%} .mz .eo{transform-origin:50% 50%} .mz .sp{transform-origin:50% 50%}
+.mz .eh,.mz .wv,.mz .dts,.mz .sps{display:none}
+.mz ellipse:first-child{opacity:0.12}
+.st-idle .all{animation:breathe 3.6s ease-in-out infinite}
+.st-idle .eo{animation:blink 5.5s ease-in-out infinite}
+.st-listen .wv{display:inline} .st-listen .all{transform:rotate(-5deg)} .st-listen .tail{transform:rotate(-12deg)}
+.st-listen .w{animation:wave 1.4s ease-in-out infinite} .st-listen .w2{animation-delay:0.2s}
+.st-think .dts{display:inline} .st-think .eo{transform:translate(2px,-3px)}
+.st-think .dt{animation:bob 1.2s ease-in-out infinite} .st-think .d2{animation-delay:0.15s} .st-think .d3{animation-delay:0.3s}
+.st-done .eo{display:none} .st-done .eh,.st-done .sps{display:inline}
+.st-done .all{animation:hop 2.4s ease-in-out infinite} .st-done .tail{animation:wag 2.4s ease-in-out infinite}
+.st-done .sp{animation:twinkle 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.035,0.965)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(0.1)}}
+@keyframes wave{0%,100%{opacity:0.25}50%{opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes hop{0%,55%,100%{transform:translateY(0)}20%{transform:translateY(-7px)}35%{transform:translateY(0) scale(1.04,0.96)}}
+@keyframes wag{0%,60%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(6deg)}}
+@keyframes twinkle{0%,100%{opacity:0.35;transform:scale(0.8)}30%{opacity:1;transform:scale(1.1)}}
+@keyframes ring{0%{opacity:0.7;transform:scale(0.7)}100%{opacity:0;transform:scale(1.35)}}
+html.cine .alarm.ringing .bell i{animation:ring 1.6s var(--ease-out) infinite}
+html.cine .alarm.ringing .bell i + i{animation-delay:0.8s}
+html.cine .alarm.ringing .bell .ic{animation:shake 1.6s ease-in-out infinite}
+@keyframes shake{0%,40%,100%{transform:rotate(0)}5%,15%,25%{transform:rotate(-12deg)}10%,20%,30%{transform:rotate(12deg)}}
+.paused .mz *,.paused .alarm *{animation-play-state:paused !important}
+
+/* ---------- laptop pages become phone pages on a phone */
+@media (max-width: 1100px){
+  :root{--gutter:40px; --gap:24px}
+  .copy,.scene--wide .copy{grid-column:1 / span 5}
+  .stage,.scene--wide .stage{grid-column:6 / span 7}
+}
+@media (max-width: 700px){
+  :root{--gutter:20px; --gap:16px; --nav-h:60px; --text-hour:4.25rem; --text-section:1.875rem; --text-lg:1.125rem; --text-display:2.75rem}
+  .nav .home img{height:26px}
+  .nav .acts .btn{display:none}
+  .clock .t{font-size:1.5rem} .clock .d{display:none}
+  .pin{grid-template-columns:minmax(0,1fr); padding-top:calc(var(--nav-h) + var(--space-lg)); row-gap:var(--space-xl)}
+  .copy,.scene--wide .copy,.scene--flip .copy,.stage,.scene--wide .stage,.scene--flip .stage{grid-column:1; grid-row:auto}
+  .stage{height:min(78svh, 700px)}
+  html.cine .pin{grid-template-rows:auto minmax(0,1fr); row-gap:var(--space-md); padding-bottom:var(--space-md)}
+  html.cine .copy{align-self:start}
+  html.cine .copy > .blk{align-self:start}
+  .blk{gap:var(--space-sm)}
+  .hour .mz{width:48px; height:48px}
+  .blk p{font-size:1.0625rem}
+  .hero h1{max-width:12ch}
+  .hero p{max-width:34ch}
+  /* the laptop frame turns into the phone frame, and its page into the phone page */
+  .laptop{--u:min(calc(100cqh / 50), calc(100cqw / 25.5), 15.5px); width:24em; height:49.4em; padding:0.7em; border-radius:3.7em; background:var(--dev-body); box-shadow:0 0 0 0.14em var(--dev-edge), 0 2.6em 5em -1.8em var(--dev-shadow)}
+  .laptop .lid{padding:0; background:none; box-shadow:none; height:100%; border-radius:3em; overflow:hidden}
+  .laptop .scr{height:100%; border-radius:3em; grid-template-columns:minmax(0,1fr); background:var(--ui-bg)}
+  .laptop .scr::after{content:""; position:absolute; top:0.7em; left:50%; width:6.8em; height:2em; margin-left:-3.4em; border-radius:1em; background:var(--dev-body); z-index:30}
+  .laptop .base,.laptop .side{display:none}
+  .laptop .side .hl{display:none}
+  .lmain{padding:4.4em 1.15em 1.4em; gap:0.8em; background:var(--ui-bg)}
+  .ph-only{display:flex} .lap-only{display:none !important}
+  .lh b{font-size:1.8em}
+  .s-groc .panes{grid-template-columns:minmax(0,1fr); gap:0.7em}
+  .s-groc .meals{flex-direction:row; flex-wrap:wrap; gap:0.4em}
+  .s-groc .meals .ph,.s-groc .skipd{display:none}
+  .meal{padding:0.45em 0.7em 0.45em 0.45em; gap:0.45em; background:var(--ui-card)}
+  .meal .mi{width:1.7em; height:1.7em; background:var(--ui-bg)} .meal > span > span,.meal .n{display:none}
+  .glist{background:var(--ui-card); border-radius:1.2em; padding:0.2em 0.9em 0.5em}
+  .gi{min-height:2.2em} .gi em{display:none}
+  .s-groc .foot-b span{display:none} .s-groc .foot-b .pbtn{width:100%; justify-content:center; height:2.8em; border-radius:1.4em}
+  .s-bud .cols{grid-template-columns:minmax(0,1fr); gap:0.8em; flex:none}
+  .s-bud .tabsr,.s-bud .cat{display:none}
+  .s-bud .left{background:var(--ui-card); border-radius:1.2em; padding:1em}
+  .s-bud .amt b{font-size:2.6em}
+  .settle{background:var(--ui-card)}
+  .s-bud .right .txs{background:var(--ui-card); border-radius:1.2em; padding:0.2em 0.9em}
+  .ledger .hd{grid-template-columns:minmax(0,1fr); row-gap:var(--space-md)}
+  .ledger h2,.ledger .hd p{grid-column:1}
+  .ledger thead{display:none}
+  .ledger tr{display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:var(--space-sm); padding:var(--space-sm) 0; border-top:1px solid var(--rule)}
+  .ledger td{border:0; padding:0}
+  .ledger td:first-child{width:auto; font-size:1.125rem; grid-row:1 / span 2}
+  .ledger td.app{width:auto}
+  .ledger td.what{grid-column:2 / span 2; grid-row:2; color:var(--ink-2); font-size:var(--text-sm)}
+  .ledger td.acc{grid-column:3; grid-row:1; font-size:var(--text-sm)}
+  .price .grid{grid-template-columns:minmax(0,1fr); row-gap:var(--space-xl)}
+  .price .lead,.plans,.facts{grid-column:1; position:static}
+  .plan .pr.free{font-size:2.25rem}
+  .foot nav{margin-left:0}
+}
+@media (max-width: 700px) and (max-height: 700px){ html.cine .hero p{display:none} }
+
+/* ---------- reduced motion: the whole page is static and complete (no .cine class is set) */
+@media (prefers-reduced-motion: reduce){
+  .mz *, .mz{animation:none !important}
+  .st-listen .w{opacity:1}
+  .btn{transition:background-color var(--dur-micro) linear, border-color var(--dur-micro) linear}
+  .btn:active{transform:none}
+  .nav .home img{transition:none}
+}
+</style>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs><symbol id="i-alarm-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2" /><path d="M5 3 2 6" /><path d="m22 6-3-3" /><path d="M6.38 18.7 4 21" /><path d="M17.64 18.67 20 21" /></symbol><symbol id="i-apple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 12.2h16.4a8.2 8.2 0 0 1-16.4 0z" fill="currentColor" stroke="none" style="fill-opacity:var(--duo,0)"/><path d="M3.8 12.2h16.4a8.2 8.2 0 0 1-16.4 0z"/><path d="M9 8.6c0-1.4 1.2-1.6 1.2-3M13.4 8.6c0-1.4 1.2-1.6 1.2-3"/></symbol><symbol id="i-calendar-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3.8a8.2 8.2 0 0 1 8.2 8.2H12z" fill="currentColor" stroke="none" style="fill-opacity:var(--duo,0)"/><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3 1.9"/></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /><path d="M8 14h.01" /><path d="M12 14h.01" /><path d="M16 14h.01" /><path d="M8 18h.01" /><path d="M12 18h.01" /><path d="M16 18h.01" /></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4 4L18.5 7.5"/></symbol><symbol id="i-chef-hat" viewBox="0 0 24 24"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z" /><path d="M6 17h12" /></symbol><symbol id="i-circle-check-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="3.8" width="16.4" height="16.4" rx="5" fill="currentColor" style="fill-opacity:var(--duo,0)"/><rect x="3.8" y="3.8" width="16.4" height="16.4" rx="5"/><path d="M8.2 12.2l2.6 2.6 5-5.4"/></symbol><symbol id="i-cooking-pot" viewBox="0 0 24 24"><path d="M2 12h20" /><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" /><path d="m4 8 16-4" /><path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8" /></symbol><symbol id="i-droplet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6.4 14.6h11.2a5.6 5.6 0 0 1-11.2 0z" fill="currentColor" stroke="none" style="fill-opacity:var(--duo,0)"/><path d="M12 3.6c3.4 4 6 7.2 6 10.4a6 6 0 0 1-12 0c0-3.2 2.6-6.4 6-10.4z"/></symbol><symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M14.4 14.4 9.6 9.6" /><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" /><path d="m21.5 21.5-1.4-1.4" /><path d="M3.9 3.9 2.5 2.5" /><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" /></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><line x1="4" x2="4" y1="22" y2="15" /></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></symbol><symbol id="i-layout-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.8" y="3.8" width="6.8" height="6.8" rx="2.2"/><rect x="13.4" y="3.8" width="6.8" height="6.8" rx="2.2"/><rect x="3.8" y="13.4" width="6.8" height="6.8" rx="2.2"/><rect x="13.4" y="13.4" width="6.8" height="6.8" rx="3.4"/></symbol><symbol id="i-list-checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol><symbol id="i-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /><path d="M2 6h4" /><path d="M2 10h4" /><path d="M2 14h4" /><path d="M2 18h4" /><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" /><path d="m7.5 4.27 9 5.15" /></symbol><symbol id="i-plant" viewBox="0 0 24 24"><path d="M7 15h10v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-4" /> <path d="M12 9a6 6 0 0 0 -6 -6h-3v2a6 6 0 0 0 6 6h3" /> <path d="M12 11a6 6 0 0 1 6 -6h3v1a6 6 0 0 1 -6 6h-3" /> <path d="M12 15l0 -6" /></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6l4.6 4.6"/></symbol><symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></symbol><symbol id="i-shopping-basket" viewBox="0 0 24 24"><path d="m15 11-1 9" /><path d="m19 11-4-7" /><path d="M2 11h20" /><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" /><path d="M4.5 15.5h15" /><path d="m5 11 4-7" /><path d="m9 11 1 9" /></symbol><symbol id="i-soup" viewBox="0 0 24 24"><path d="M4 11h16a1 1 0 0 1 1 1v.5c0 1.5 -2.517 5.573 -4 6.5v1a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-1c-1.687 -1.054 -4 -5 -4 -6.5v-.5a1 1 0 0 1 1 -1" /> <path d="M12 4a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2" /> <path d="M16 4a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2" /> <path d="M8 4a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" /></symbol><symbol id="i-spray-can" viewBox="0 0 24 24"><path d="M3 3h.01" /><path d="M7 5h.01" /><path d="M11 7h.01" /><path d="M3 7h.01" /><path d="M7 9h.01" /><path d="M3 11h.01" /><rect width="4" height="4" x="15" y="5" /><path d="m19 9 2 2v10c0 .6-.4 1-1 1h-6c-.6 0-1-.4-1-1V11l2-2" /><path d="m13 14 8-2" /><path d="m13 19 8-2" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></symbol><symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></symbol></defs></svg>
+<a class="skip" href="#price">Skip to the price and sign-up</a>
+
+<header class="nav" id="nav">
+ <div class="wrap">
+  <a class="home" href="#top" aria-label="Wrenna, back to the top">
+   <img class="lk-l" src="brand/wrenna/wordmark/lockup-light.svg" alt="" width="136" height="30">
+   <img class="lk-d" src="brand/wrenna/wordmark/lockup-dark.svg" alt="" width="136" height="30">
+  </a>
+  <div class="clock" aria-hidden="true"><span class="d" id="clk-d">Tuesday</span><span class="t" id="clk-t">6:29</span><span class="ap" id="clk-ap">am</span></div>
+  <div class="acts">
+   <a class="si" href="signin.html">Sign in</a>
+   <a class="btn btn--quiet btn--sm" href="signin.html?screen=create">Create your household</a>
+  </div>
+ </div>
+</header>
+
+<div class="sky" aria-hidden="true" id="sky"></div>
+
+<main id="top">
+
+<!-- 6:29 am to 7:15 am: the hero is the first frame of the morning -->
+<section class="scene" id="s-morning" data-tone="predawn" data-clock="0:389,0.1:390,0.5:390,1:435" style="--len:300" aria-labelledby="h-hero">
+ <div class="pin">
+  <div class="copy">
+   <div class="blk hero" data-a="hero">
+    <h1 id="h-hero">A home has a lot to remember.</h1>
+    <p>Wrenna keeps plans, meals, money and chores for everyone you live with.</p>
+    <div class="acts">
+     <a class="btn" href="signin.html?screen=create">Create your household</a>
+     <a class="btn btn--quiet" href="#day" id="watch">Watch one day</a>
+    </div>
+   </div>
+   <div class="blk" data-a="ch" id="day" data-ink="dawn">
+    <div class="hour"><time datetime="06:30">6:30</time><span class="ap">am</span><svg class="mz st-idle " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><ellipse cx="58" cy="110" rx="30" ry="4.5" style="fill:var(--wr-shadow)" opacity="0.08"/><g class="all"><path class="tail" d="M78 56 C80 40 88 28 102 22 C106 36 100 52 86 62 Z" style="fill:var(--wr-bark)"/><circle cx="58" cy="70" r="32" style="fill:var(--wr-body)"/><ellipse cx="57" cy="84" rx="19" ry="14" style="fill:var(--wr-belly)"/><path d="M84 70 C90 76 90 86 84 93" fill="none" style="stroke:var(--wr-bark)" stroke-width="4" stroke-linecap="round"/><path d="M50 100 V108 M66 100 V108" style="stroke:var(--wr-bark)" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="38" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><ellipse cx="78" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><g class="eo" style="fill:var(--wr-eye)"><ellipse cx="47" cy="64" rx="4.6" ry="5.3"/><ellipse cx="69" cy="64" rx="4.6" ry="5.3"/></g><g class="eh" fill="none" style="stroke:var(--wr-eye)" stroke-width="3.6" stroke-linecap="round"><path d="M42 66 q5 -6 10 0"/><path d="M64 66 q5 -6 10 0"/></g><path d="M53 70 L58 77 L63 70 Z" style="fill:var(--wr-beak);stroke:var(--wr-beak)" stroke-width="2" stroke-linejoin="round"/></g><g class="wv" fill="none" style="stroke:var(--wr-signal)" stroke-width="4" stroke-linecap="round"><path class="w w1" d="M104 60 q6 8 0 16"/><path class="w w2" d="M112 54 q10 14 0 28"/></g><g class="dts" style="fill:var(--wr-signal)"><circle class="dt d1" cx="44" cy="22" r="4.2"/><circle class="dt d2" cx="58" cy="18" r="4.2"/><circle class="dt d3" cx="72" cy="22" r="4.2"/></g><g class="sps" style="fill:var(--wr-signal)"><path class="sp" d="M20 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g></svg></div>
+    <h2>The alarm hands you the day.</h2>
+    <p>Stop it, and Schedule is already open: the gym at 7:15, deep work at 9, and Sam’s call to the plumber at 3.</p>
+   </div>
+  </div>
+  <div class="stage">
+   <figure class="dev phone" style="margin:0" aria-label="Wrenna on a phone: the 6:30 alarm folds into Tuesday’s schedule">
+    <div class="scr ui" inert data-slot="product-1" data-keep>
+     <div class="sb"><span class="sbt">6:30</span><span class="bat"></span></div>
+     <div class="view s-sched">
+      <div class="v-head"><small>Tuesday 22 December</small><b>Today</b></div>
+      <div class="card">
+       <div class="card-h" style="color:var(--a-sched)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-calendar-clock"/></svg><span>Your day</span><span class="r num" data-a="done">1 of 6 done</span></div>
+       <div class="rows" style="position:relative">
+        <div class="now" data-a="now"></div>
+        <div class="row done" data-a="r"><span class="tm">06:30</span><span class="tx"><b>Wake up</b><span>Alarm, weekdays</span></span><span class="ck on"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span></div>
+        <div class="row" data-a="r"><span class="tm">07:15</span><span class="tx"><b>Gym, upper body A</b><span>45 min</span></span><span class="chip tag"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-dumbbell"/></svg>Training</span></div>
+        <div class="row" data-a="r"><span class="tm">09:00</span><span class="tx"><b>Deep work</b><span>Until 12:30</span></span><span class="ck"></span></div>
+        <div class="row" data-a="r"><span class="tm">12:30</span><span class="tx"><b>Lunch</b><span>Salmon rice bowl</span></span><span class="ck"></span></div>
+        <div class="row" data-a="r"><span class="tm">15:00</span><span class="tx"><b>Call the plumber</b><span>Sam</span></span><span class="chip tag s"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-circle-check-big"/></svg>To-Do</span></div>
+        <div class="row" data-a="r"><span class="tm">18:30</span><span class="tx"><b>Cook dinner</b><span>Tacos</span></span><span class="ck"></span></div>
+       </div>
+      </div>
+      <div class="card" data-a="todo">
+       <div class="card-h" style="color:var(--a-todo)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-circle-check-big"/></svg><span>To-Do</span><span class="r">3 left</span></div>
+       <div class="row" style="grid-template-columns:1.8em minmax(0,1fr) auto"><span class="ck"></span><span class="tx"><b>Book dinner for Sam’s birthday</b><span>Friday</span></span><span></span></div>
+       <div class="row" style="grid-template-columns:1.8em minmax(0,1fr) auto"><span class="ck"></span><span class="tx"><b>Renew car registration</b><span>Tomorrow</span></span><span></span></div>
+      </div>
+     </div>
+     <div class="tabs"><span class="on"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg>Today</span><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-layout-grid"/></svg>Apps</span><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>Search</span><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-user"/></svg>Profile</span></div>
+     <div class="alarm ringing" data-a="alarm"><div class="alarm-in" data-a="ain">
+      <span class="lbl"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-alarm-clock"/></svg>Alarm</span>
+      <span class="big num">6:30</span>
+      <span class="sub">Gym day, Alex</span>
+      <span class="bell"><i></i><i></i><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-alarm-clock"/></svg></span>
+      <span class="btns"><span class="b sn">Snooze 9 min</span><span class="b st tapw" data-a="stop">Stop<i class="tap" data-a="tap"></i></span></span>
+     </div></div>
+    </div>
+   </figure>
+  </div>
+ </div>
+</section>
+
+<!-- 12:30 pm: Wren -->
+<section class="scene" id="s-wren" data-tone="noon" data-clock="0:750,1:751" style="--len:280" aria-labelledby="h-wren">
+ <div class="pin scene--flip">
+  <div class="copy">
+   <div class="blk said-blk" data-a="big" aria-hidden="true">
+    <div class="hour"><time datetime="12:30">12:30</time><span class="ap">pm</span><svg class="mz st-listen " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><ellipse cx="58" cy="110" rx="30" ry="4.5" style="fill:var(--wr-shadow)" opacity="0.08"/><g class="all"><path class="tail" d="M78 56 C80 40 88 28 102 22 C106 36 100 52 86 62 Z" style="fill:var(--wr-bark)"/><circle cx="58" cy="70" r="32" style="fill:var(--wr-body)"/><ellipse cx="57" cy="84" rx="19" ry="14" style="fill:var(--wr-belly)"/><path d="M84 70 C90 76 90 86 84 93" fill="none" style="stroke:var(--wr-bark)" stroke-width="4" stroke-linecap="round"/><path d="M50 100 V108 M66 100 V108" style="stroke:var(--wr-bark)" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="38" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><ellipse cx="78" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><g class="eo" style="fill:var(--wr-eye)"><ellipse cx="47" cy="64" rx="4.6" ry="5.3"/><ellipse cx="69" cy="64" rx="4.6" ry="5.3"/></g><g class="eh" fill="none" style="stroke:var(--wr-eye)" stroke-width="3.6" stroke-linecap="round"><path d="M42 66 q5 -6 10 0"/><path d="M64 66 q5 -6 10 0"/></g><path d="M53 70 L58 77 L63 70 Z" style="fill:var(--wr-beak);stroke:var(--wr-beak)" stroke-width="2" stroke-linejoin="round"/></g><g class="wv" fill="none" style="stroke:var(--wr-signal)" stroke-width="4" stroke-linecap="round"><path class="w w1" d="M104 60 q6 8 0 16"/><path class="w w2" d="M112 54 q10 14 0 28"/></g><g class="dts" style="fill:var(--wr-signal)"><circle class="dt d1" cx="44" cy="22" r="4.2"/><circle class="dt d2" cx="58" cy="18" r="4.2"/><circle class="dt d3" cx="72" cy="22" r="4.2"/></g><g class="sps" style="fill:var(--wr-signal)"><path class="sp" d="M20 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g></svg></div>
+    <p class="bigq" data-a="bigq">“Hey Wren, add oat milk, and remind Sam to call the plumber at three.”</p>
+   </div>
+   <div class="blk" data-a="ch">
+    <div class="hour"><time datetime="12:30">12:30</time><span class="ap">pm</span><svg class="mz st-listen wr-guide" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><ellipse cx="58" cy="110" rx="30" ry="4.5" style="fill:var(--wr-shadow)" opacity="0.08"/><g class="all"><path class="tail" d="M78 56 C80 40 88 28 102 22 C106 36 100 52 86 62 Z" style="fill:var(--wr-bark)"/><circle cx="58" cy="70" r="32" style="fill:var(--wr-body)"/><ellipse cx="57" cy="84" rx="19" ry="14" style="fill:var(--wr-belly)"/><path d="M84 70 C90 76 90 86 84 93" fill="none" style="stroke:var(--wr-bark)" stroke-width="4" stroke-linecap="round"/><path d="M50 100 V108 M66 100 V108" style="stroke:var(--wr-bark)" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="38" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><ellipse cx="78" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><g class="eo" style="fill:var(--wr-eye)"><ellipse cx="47" cy="64" rx="4.6" ry="5.3"/><ellipse cx="69" cy="64" rx="4.6" ry="5.3"/></g><g class="eh" fill="none" style="stroke:var(--wr-eye)" stroke-width="3.6" stroke-linecap="round"><path d="M42 66 q5 -6 10 0"/><path d="M64 66 q5 -6 10 0"/></g><path d="M53 70 L58 77 L63 70 Z" style="fill:var(--wr-beak);stroke:var(--wr-beak)" stroke-width="2" stroke-linejoin="round"/></g><g class="wv" fill="none" style="stroke:var(--wr-signal)" stroke-width="4" stroke-linecap="round"><path class="w w1" d="M104 60 q6 8 0 16"/><path class="w w2" d="M112 54 q10 14 0 28"/></g><g class="dts" style="fill:var(--wr-signal)"><circle class="dt d1" cx="44" cy="22" r="4.2"/><circle class="dt d2" cx="58" cy="18" r="4.2"/><circle class="dt d3" cx="72" cy="22" r="4.2"/></g><g class="sps" style="fill:var(--wr-signal)"><path class="sp" d="M20 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g></svg></div>
+    <h2 id="h-wren">Ask Wren with your hands full.</h2>
+    <p>Alex says it once over the stove. The oat milk goes to Grocery and the reminder to Sam’s To-Do.</p>
+   </div>
+  </div>
+  <div class="stage">
+   <figure class="dev phone" style="margin:0" aria-label="Wren on a phone, listening, then adding oat milk to Grocery and a reminder for Sam">
+    <div class="scr ui s-wren" inert data-slot="product-2" data-keep>
+     <div class="sb"><span class="sbt">12:30</span><span class="bat"></span></div>
+     <div class="view">
+      <div class="v-head"><small>Tuesday 22 December</small><b>Good afternoon</b></div>
+      <div class="card"><div class="card-h" style="color:var(--a-diet)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-apple"/></svg><span>Diet</span><span class="r">Lunch</span></div>
+       <div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span class="tx"><b>Salmon rice bowl</b><span>640 kcal</span></span><span class="chip" style="background:var(--ui-chip)">Log</span></div></div>
+      <div class="card"><div class="card-h" style="color:var(--a-groc)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shopping-basket"/></svg><span>Grocery</span><span class="r">Saturday</span></div>
+       <div class="row" style="grid-template-columns:1.8em minmax(0,1fr) auto"><span class="ck"></span><span class="tx"><b>Milk</b></span><span class="tm">2 L</span></div>
+       <div class="row" style="grid-template-columns:1.8em minmax(0,1fr) auto"><span class="ck"></span><span class="tx"><b>Eggs</b></span><span class="tm">12</span></div></div>
+     </div>
+     <div class="scrim" data-a="scrim"></div>
+     <div class="sheet" data-a="sheet">
+      <span class="grab"></span>
+      <div class="who">
+       <span class="wr-in"><svg class="mz st-done wr-phone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><ellipse cx="58" cy="110" rx="30" ry="4.5" style="fill:var(--wr-shadow)" opacity="0.08"/><g class="all"><path class="tail" d="M78 56 C80 40 88 28 102 22 C106 36 100 52 86 62 Z" style="fill:var(--wr-bark)"/><circle cx="58" cy="70" r="32" style="fill:var(--wr-body)"/><ellipse cx="57" cy="84" rx="19" ry="14" style="fill:var(--wr-belly)"/><path d="M84 70 C90 76 90 86 84 93" fill="none" style="stroke:var(--wr-bark)" stroke-width="4" stroke-linecap="round"/><path d="M50 100 V108 M66 100 V108" style="stroke:var(--wr-bark)" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="38" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><ellipse cx="78" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><g class="eo" style="fill:var(--wr-eye)"><ellipse cx="47" cy="64" rx="4.6" ry="5.3"/><ellipse cx="69" cy="64" rx="4.6" ry="5.3"/></g><g class="eh" fill="none" style="stroke:var(--wr-eye)" stroke-width="3.6" stroke-linecap="round"><path d="M42 66 q5 -6 10 0"/><path d="M64 66 q5 -6 10 0"/></g><path d="M53 70 L58 77 L63 70 Z" style="fill:var(--wr-beak);stroke:var(--wr-beak)" stroke-width="2" stroke-linejoin="round"/></g><g class="wv" fill="none" style="stroke:var(--wr-signal)" stroke-width="4" stroke-linecap="round"><path class="w w1" d="M104 60 q6 8 0 16"/><path class="w w2" d="M112 54 q10 14 0 28"/></g><g class="dts" style="fill:var(--wr-signal)"><circle class="dt d1" cx="44" cy="22" r="4.2"/><circle class="dt d2" cx="58" cy="18" r="4.2"/><circle class="dt d3" cx="72" cy="22" r="4.2"/></g><g class="sps" style="fill:var(--wr-signal)"><path class="sp" d="M20 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g></svg></span>
+       <div class="st"><span class="st-lbl"><b data-a="lbl0" style="opacity:0">Listening…</b><b data-a="lbl1" style="opacity:0">Thinking…</b><b data-a="lbl2">Done</b></span><span>Hey Wren</span></div>
+      </div>
+      <p class="said" data-a="said">“Add oat milk, and remind Sam to call the plumber at three.”</p>
+      <div class="res">
+       <div class="card" data-a="res"><span class="ai g"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shopping-basket"/></svg></span><span><b>Added to Grocery</b><span>Oat milk, 1 carton</span></span></div>
+       <div class="card" data-a="res"><span class="ai t"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-circle-check-big"/></svg></span><span><b>Reminder for Sam</b><span>Call the plumber, today at 3:00 pm</span></span></div>
+      </div>
+     </div>
+     <div class="glow" data-a="glow"></div>
+    </div>
+   </figure>
+  </div>
+ </div>
+</section>
+
+<!-- 5:10 pm: Grocery with Cook, on the laptop -->
+<section class="scene scene--wide" id="s-grocery" data-tone="sand" data-clock="0:1030,1:1044" style="--len:320" aria-labelledby="h-groc">
+ <div class="pin">
+  <div class="copy">
+   <div class="blk" data-a="ch">
+    <div class="hour"><time datetime="17:10">5:10</time><span class="ap">pm</span><svg class="mz st-think " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><ellipse cx="58" cy="110" rx="30" ry="4.5" style="fill:var(--wr-shadow)" opacity="0.08"/><g class="all"><path class="tail" d="M78 56 C80 40 88 28 102 22 C106 36 100 52 86 62 Z" style="fill:var(--wr-bark)"/><circle cx="58" cy="70" r="32" style="fill:var(--wr-body)"/><ellipse cx="57" cy="84" rx="19" ry="14" style="fill:var(--wr-belly)"/><path d="M84 70 C90 76 90 86 84 93" fill="none" style="stroke:var(--wr-bark)" stroke-width="4" stroke-linecap="round"/><path d="M50 100 V108 M66 100 V108" style="stroke:var(--wr-bark)" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="38" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><ellipse cx="78" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><g class="eo" style="fill:var(--wr-eye)"><ellipse cx="47" cy="64" rx="4.6" ry="5.3"/><ellipse cx="69" cy="64" rx="4.6" ry="5.3"/></g><g class="eh" fill="none" style="stroke:var(--wr-eye)" stroke-width="3.6" stroke-linecap="round"><path d="M42 66 q5 -6 10 0"/><path d="M64 66 q5 -6 10 0"/></g><path d="M53 70 L58 77 L63 70 Z" style="fill:var(--wr-beak);stroke:var(--wr-beak)" stroke-width="2" stroke-linejoin="round"/></g><g class="wv" fill="none" style="stroke:var(--wr-signal)" stroke-width="4" stroke-linecap="round"><path class="w w1" d="M104 60 q6 8 0 16"/><path class="w w2" d="M112 54 q10 14 0 28"/></g><g class="dts" style="fill:var(--wr-signal)"><circle class="dt d1" cx="44" cy="22" r="4.2"/><circle class="dt d2" cx="58" cy="18" r="4.2"/><circle class="dt d3" cx="72" cy="22" r="4.2"/></g><g class="sps" style="fill:var(--wr-signal)"><path class="sp" d="M20 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g></svg></div>
+    <h2 id="h-groc">Four dinners write the shopping list.</h2>
+    <p>Sam plans the week in Cook. Grocery merges the onions, skips what is already in the pantry and sorts the rest by aisle.</p>
+   </div>
+  </div>
+  <div class="stage">
+   <figure class="dev laptop" style="margin:0" aria-label="Wrenna Grocery on a laptop: this week’s four dinners fill Saturday’s shopping list">
+    <div class="lid"><div class="scr ui" inert data-slot="product-3" data-keep>
+     <div class="sb ph-only"><span class="sbt">5:10</span><span class="bat"></span></div>
+     <aside class="side" data-side>
+      <div class="brand"><img src="brand/wrenna/icon-light-small.svg" alt="" width="24" height="24">Wrenna</div>
+      <div class="tm"><b class="sbt">5:10</b><span>pm, Tue 22 Dec</span></div>
+      <span class="g">Plan</span>
+      <span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-circle-check-big"/></svg>To-Do</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-calendar-clock"/></svg>Schedule</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-calendar-days"/></svg>Calendar</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-alarm-clock"/></svg>Clock</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-notebook-pen"/></svg>Notes</span>
+      <span class="g">Health</span>
+      <span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-dumbbell"/></svg>Training</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-apple"/></svg>Diet</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-droplet"/></svg>Water</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sparkles"/></svg>Skin</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg>Pledge</span>
+      <span class="g">Home</span>
+      <span class="it on-g" data-row="grocery"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shopping-basket"/></svg>Grocery</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-spray-can"/></svg>Chores</span><span class="it" data-row="budget"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wallet"/></svg>Budget</span>
+      <div class="me"><span class="av s">S</span><span>Sam Okafor<small>Home with Alex</small></span></div>
+     </aside>
+     <div class="lmain s-groc">
+      <div class="lh"><span class="lap-only" style="color:var(--a-groc)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shopping-basket"/></svg></span><b>Shop Saturday</b><span class="r"><span class="obtn lap-only"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-users"/></svg>&nbsp;Shared with Alex</span></span></div>
+      <div class="panes">
+       <div class="meals">
+        <div class="ph"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chef-hat"/></svg>From this week’s meals<span class="r">Cook</span></div>
+        <div class="meal" data-a="meal"><span class="mi"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-cooking-pot"/></svg></span><span><b>Tacos</b><span>Tuesday</span></span><span class="n">5 items</span><span class="lit"></span></div>
+        <div class="meal" data-a="meal"><span class="mi"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-soup"/></svg></span><span><b>Dal</b><span>Wednesday</span></span><span class="n">3 items</span><span class="lit"></span></div>
+        <div class="meal" data-a="meal"><span class="mi"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-cooking-pot"/></svg></span><span><b>Pasta bake</b><span>Thursday</span></span><span class="n">2 items</span><span class="lit"></span></div>
+        <div class="meal" data-a="meal"><span class="mi"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-soup"/></svg></span><span><b>Stir-fry</b><span>Friday</span></span><span class="n">2 items</span><span class="lit"></span></div>
+        <div class="skipd" data-a="skipd"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-package"/></svg><b>Skipped 4 you have</b><span>Rice, garlic, pasta, cumin</span></div>
+       </div>
+       <div class="glist">
+        <div class="ph"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shopping-basket"/></svg>On the list<span class="r"><span class="cnt" data-a="cnt">10</span> items</span></div>
+        <div class="aisle" data-a="ai" data-m="0">Produce</div>
+        <div class="gi" data-m="0"><span class="ck"></span><b>Onions <span class="chip mg" data-a="merge">2 meals</span></b><span class="q">3</span></div>
+        <div class="gi" data-m="0"><span class="ck"></span><b>Limes</b><span class="q">3</span></div>
+        <div class="gi" data-m="1"><span class="ck"></span><b>Spinach <em>Dal, Pasta bake</em></b><span class="q">1 bag</span></div>
+        <div class="gi" data-m="3"><span class="ck"></span><b>Bell peppers</b><span class="q">3</span></div>
+        <div class="aisle" data-a="ai" data-m="0">Dairy and bakery</div>
+        <div class="gi" data-m="-1"><span class="ck"></span><b>Oat milk <span class="chip wr">From Wren</span></b><span class="q">1</span></div>
+        <div class="gi" data-m="0"><span class="ck"></span><b>Tortillas</b><span class="q">1 pack</span></div>
+        <div class="gi" data-m="0"><span class="ck"></span><b>Cheddar</b><span class="q">8 oz</span></div>
+        <div class="gi" data-m="2"><span class="ck"></span><b>Greek yoghurt <em>Pasta bake</em></b><span class="q">2 tubs</span></div>
+        <div class="aisle" data-a="ai" data-m="1">Meat and pantry</div>
+        <div class="gi" data-m="3"><span class="ck"></span><b>Chicken thighs</b><span class="q">2 lb</span></div>
+        <div class="gi" data-m="1"><span class="ck"></span><b>Coconut milk</b><span class="q">2 cans</span></div>
+        <div class="foot-b" data-a="go"><span class="pbtn"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shopping-basket"/></svg>Start shopping</span><span>Shop Saturday, shared with Alex</span></div>
+       </div>
+      </div>
+     </div>
+    </div></div>
+    <div class="base"></div>
+   </figure>
+  </div>
+ </div>
+</section>
+
+<!-- 6:40 pm: Budget, settle up -->
+<section class="scene scene--wide" id="s-budget" data-tone="gold" data-clock="0:1120,1:1121" style="--len:260" aria-labelledby="h-bud">
+ <div class="pin">
+  <div class="copy">
+   <div class="blk" data-a="ch">
+    <div class="hour"><time datetime="18:40">6:40</time><span class="ap">pm</span><svg class="mz st-done wr-guide" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><ellipse cx="58" cy="110" rx="30" ry="4.5" style="fill:var(--wr-shadow)" opacity="0.08"/><g class="all"><path class="tail" d="M78 56 C80 40 88 28 102 22 C106 36 100 52 86 62 Z" style="fill:var(--wr-bark)"/><circle cx="58" cy="70" r="32" style="fill:var(--wr-body)"/><ellipse cx="57" cy="84" rx="19" ry="14" style="fill:var(--wr-belly)"/><path d="M84 70 C90 76 90 86 84 93" fill="none" style="stroke:var(--wr-bark)" stroke-width="4" stroke-linecap="round"/><path d="M50 100 V108 M66 100 V108" style="stroke:var(--wr-bark)" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="38" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><ellipse cx="78" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><g class="eo" style="fill:var(--wr-eye)"><ellipse cx="47" cy="64" rx="4.6" ry="5.3"/><ellipse cx="69" cy="64" rx="4.6" ry="5.3"/></g><g class="eh" fill="none" style="stroke:var(--wr-eye)" stroke-width="3.6" stroke-linecap="round"><path d="M42 66 q5 -6 10 0"/><path d="M64 66 q5 -6 10 0"/></g><path d="M53 70 L58 77 L63 70 Z" style="fill:var(--wr-beak);stroke:var(--wr-beak)" stroke-width="2" stroke-linejoin="round"/></g><g class="wv" fill="none" style="stroke:var(--wr-signal)" stroke-width="4" stroke-linecap="round"><path class="w w1" d="M104 60 q6 8 0 16"/><path class="w w2" d="M112 54 q10 14 0 28"/></g><g class="dts" style="fill:var(--wr-signal)"><circle class="dt d1" cx="44" cy="22" r="4.2"/><circle class="dt d2" cx="58" cy="18" r="4.2"/><circle class="dt d3" cx="72" cy="22" r="4.2"/></g><g class="sps" style="fill:var(--wr-signal)"><path class="sp" d="M20 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g></svg></div>
+    <h2 id="h-bud">One tap settles up with Sam.</h2>
+    <p>Dinner at Luna Trattoria, the electric bill and four more shared costs come to $42.10. Sam gets a pay link, and the balance goes to zero.</p>
+   </div>
+  </div>
+  <div class="stage">
+   <figure class="dev laptop" style="margin:0" aria-label="Wrenna Budget on a laptop: Sam owes you $42.10, then settled up">
+    <div class="lid"><div class="scr ui" inert data-slot="product-4" data-keep>
+     <div class="sb ph-only"><span class="sbt">6:40</span><span class="bat"></span></div>
+     <aside class="side" data-side data-glide>
+      <div class="brand"><img src="brand/wrenna/icon-light-small.svg" alt="" width="24" height="24">Wrenna</div>
+      <div class="tm"><b class="sbt">6:40</b><span>pm, Tue 22 Dec</span></div>
+      <div class="hl g1" data-a="hlg"></div><div class="hl b1" data-a="hlb"></div>
+      <span class="g">Plan</span>
+      <span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-circle-check-big"/></svg>To-Do</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-calendar-clock"/></svg>Schedule</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-calendar-days"/></svg>Calendar</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-alarm-clock"/></svg>Clock</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-notebook-pen"/></svg>Notes</span>
+      <span class="g">Health</span>
+      <span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-dumbbell"/></svg>Training</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-apple"/></svg>Diet</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-droplet"/></svg>Water</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sparkles"/></svg>Skin</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg>Pledge</span>
+      <span class="g">Home</span>
+      <span class="it" data-row="grocery"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shopping-basket"/></svg>Grocery</span><span class="it"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-spray-can"/></svg>Chores</span><span class="it on-b" data-row="budget"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wallet"/></svg>Budget</span>
+      <div class="me"><span class="av a">A</span><span>Alex Rivera<small>Home with Sam</small></span></div>
+     </aside>
+     <div class="lmain s-bud" data-a="bud">
+      <div class="lh"><span class="lap-only" style="color:var(--a-budget)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wallet"/></svg></span><b>Budget</b><span class="r"><span class="obtn lap-only">December</span><span class="pbtn lap-only" style="background:var(--a-budget)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Add expense</span></span></div>
+      <div class="tabsr"><span class="on">Today</span><span>Overview</span><span>Transactions</span><span>Bills</span><span>Shared money</span><span>Forecast</span></div>
+      <div class="cols">
+       <div class="left">
+        <div class="amt"><b>$1,029.00</b><span>of $2,000</span></div>
+        <div class="bar"><i style="transform:scaleX(0.51)"></i></div>
+        <div class="meta"><span>$971 left</span><span>9 days to go</span></div>
+        <div class="cat"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-utensils"/></svg><span>Eating out</span><span class="bar"><i style="transform:scaleX(0.74)"></i></span><span class="v">$212.40</span></div>
+        <div class="cat"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shopping-basket"/></svg><span>Groceries</span><span class="bar"><i style="transform:scaleX(0.76)"></i></span><span class="v">$418.75</span></div>
+        <div class="cat"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-zap"/></svg><span>Bills and utilities</span><span class="bar"><i style="transform:scaleX(0.46)"></i></span><span class="v">$148.30</span></div>
+        <div class="cat"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gift"/></svg><span>Gifts</span><span class="bar"><i style="transform:scaleX(0.12)"></i></span><span class="v">$59.55</span></div>
+       </div>
+       <div class="right">
+        <div class="settle">
+         <div class="st0" data-a="st0"><span class="av s">S</span><span class="tx"><b>Sam owes you $<span class="num" data-a="owe">42.10</span></b><span>From 6 shared expenses since 1 Dec</span></span><span class="obtn tapw" data-a="press">Settle up<i class="tap" data-a="tap"></i></span></div>
+         <div class="st1" data-a="st1"><span class="okc"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span><span class="tx"><b>You and Sam are even</b><span>Pay link sent, $42.10</span></span></div>
+        </div>
+        <div class="txs">
+         <div class="tx-h">Shared since 1 Dec</div>
+         <div class="trow"><span class="ti"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-utensils"/></svg></span><span class="tx"><b>Luna Trattoria</b><span>Eating out, Sam paid</span></span><span class="v">$64.20</span></div>
+         <div class="trow"><span class="ti"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-zap"/></svg></span><span class="tx"><b>Electric bill</b><span>Bills, you paid</span></span><span class="v">$88.00</span></div>
+         <div class="trow"><span class="ti"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shopping-basket"/></svg></span><span class="tx"><b>Fresh market</b><span>Groceries, you paid</span></span><span class="v">$62.18</span></div>
+         <div class="trow lap-only"><span class="ti"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gift"/></svg></span><span class="tx"><b>Book for Jordan</b><span>Gifts, Sam paid</span></span><span class="v">$18.99</span></div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div></div>
+    <div class="base"></div>
+   </figure>
+  </div>
+ </div>
+</section>
+
+<!-- 8:15 pm: Chores, split by effort -->
+<section class="scene" id="s-chores" data-tone="dusk" data-clock="0:1215,1:1220" style="--len:260" aria-labelledby="h-ch">
+ <div class="pin scene--flip">
+  <div class="copy">
+   <div class="blk" data-a="ch">
+    <div class="hour"><time datetime="20:15">8:15</time><span class="ap">pm</span><svg class="mz st-idle " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><ellipse cx="58" cy="110" rx="30" ry="4.5" style="fill:var(--wr-shadow)" opacity="0.08"/><g class="all"><path class="tail" d="M78 56 C80 40 88 28 102 22 C106 36 100 52 86 62 Z" style="fill:var(--wr-bark)"/><circle cx="58" cy="70" r="32" style="fill:var(--wr-body)"/><ellipse cx="57" cy="84" rx="19" ry="14" style="fill:var(--wr-belly)"/><path d="M84 70 C90 76 90 86 84 93" fill="none" style="stroke:var(--wr-bark)" stroke-width="4" stroke-linecap="round"/><path d="M50 100 V108 M66 100 V108" style="stroke:var(--wr-bark)" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="38" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><ellipse cx="78" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><g class="eo" style="fill:var(--wr-eye)"><ellipse cx="47" cy="64" rx="4.6" ry="5.3"/><ellipse cx="69" cy="64" rx="4.6" ry="5.3"/></g><g class="eh" fill="none" style="stroke:var(--wr-eye)" stroke-width="3.6" stroke-linecap="round"><path d="M42 66 q5 -6 10 0"/><path d="M64 66 q5 -6 10 0"/></g><path d="M53 70 L58 77 L63 70 Z" style="fill:var(--wr-beak);stroke:var(--wr-beak)" stroke-width="2" stroke-linejoin="round"/></g><g class="wv" fill="none" style="stroke:var(--wr-signal)" stroke-width="4" stroke-linecap="round"><path class="w w1" d="M104 60 q6 8 0 16"/><path class="w w2" d="M112 54 q10 14 0 28"/></g><g class="dts" style="fill:var(--wr-signal)"><circle class="dt d1" cx="44" cy="22" r="4.2"/><circle class="dt d2" cx="58" cy="18" r="4.2"/><circle class="dt d3" cx="72" cy="22" r="4.2"/></g><g class="sps" style="fill:var(--wr-signal)"><path class="sp" d="M20 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g></svg></div>
+    <h2 id="h-ch">Chores, split by effort.</h2>
+    <p>Each chore has points for the time it takes. Fair rotation evens out the week, and it only starts once you both agree.</p>
+   </div>
+  </div>
+  <div class="stage">
+   <figure class="dev phone" style="margin:0" aria-label="Wrenna Chores on a phone: six chores sorted between Alex and Sam, seven points each">
+    <div class="scr ui s-ch" inert data-slot="product-5" data-keep>
+     <div class="sb"><span class="sbt">8:15</span><span class="bat"></span></div>
+     <div class="view">
+      <div class="v-head"><span class="app" style="color:var(--a-chores)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-spray-can"/></svg>Chores</span><b>This week</b></div>
+      <div class="card bal">
+       <div class="who"><span><span class="av a">A</span>Alex <span class="pts" data-a="pa">7</span></span><span><span class="pts" data-a="ps">7</span> Sam<span class="av s">S</span></span></div>
+       <div class="duo"><i data-a="ba"></i><i data-a="bs"></i></div>
+       <div class="fair" data-a="fair"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-repeat"/></svg>Fair rotation is on. Alex and Sam agreed.</div>
+      </div>
+      <div class="list" data-a="list">
+       <div class="gh" data-a="gh"><span>Alex</span><span>points</span></div>
+       <div class="chore" data-o="2"><span class="ci"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-refresh-cw"/></svg></span><b>Laundry</b><span class="p">3 pts</span><span class="av a" data-a="cav">A</span></div>
+       <div class="chore" data-o="4"><span class="ci"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-spray-can"/></svg></span><b>Vacuum</b><span class="p">3 pts</span><span class="av a" data-a="cav">A</span></div>
+       <div class="chore" data-o="0"><span class="ci"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trash-2"/></svg></span><b>Bins out, Thursday</b><span class="p">1 pt</span><span class="av a" data-a="cav">A</span></div>
+       <div class="gh" data-a="gh"><span>Sam</span><span>points</span></div>
+       <div class="chore" data-o="3"><span class="ci"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-droplet"/></svg></span><b>Bathroom</b><span class="p">4 pts</span><span class="av s" data-a="cav">S</span></div>
+       <div class="chore" data-o="1"><span class="ci"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-utensils"/></svg></span><b>Dishes after dinner</b><span class="p">2 pts</span><span class="av s" data-a="cav">S</span></div>
+       <div class="chore" data-o="5"><span class="ci"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plant"/></svg></span><b>Water the plants</b><span class="p">1 pt</span><span class="av s" data-a="cav">S</span></div>
+      </div>
+     </div>
+     <div class="tabs" style="--tab:var(--a-chores)"><span class="on"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-list-checks"/></svg>This week</span><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-repeat"/></svg>Turns</span><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>Points</span><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-history"/></svg>History</span></div>
+    </div>
+   </figure>
+  </div>
+ </div>
+</section>
+
+<!-- 10:30 pm: the day closes -->
+<section class="scene" id="s-night" data-tone="night" data-clock="0:1350,1:1361" style="--len:260" aria-labelledby="h-night">
+ <div class="pin">
+  <div class="copy">
+   <div class="blk" data-a="ch">
+    <div class="hour"><time datetime="22:30">10:30</time><span class="ap">pm</span><svg class="mz st-done wr-night" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><ellipse cx="58" cy="110" rx="30" ry="4.5" style="fill:var(--wr-shadow)" opacity="0.08"/><g class="all"><path class="tail" d="M78 56 C80 40 88 28 102 22 C106 36 100 52 86 62 Z" style="fill:var(--wr-bark)"/><circle cx="58" cy="70" r="32" style="fill:var(--wr-body)"/><ellipse cx="57" cy="84" rx="19" ry="14" style="fill:var(--wr-belly)"/><path d="M84 70 C90 76 90 86 84 93" fill="none" style="stroke:var(--wr-bark)" stroke-width="4" stroke-linecap="round"/><path d="M50 100 V108 M66 100 V108" style="stroke:var(--wr-bark)" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="38" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><ellipse cx="78" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><g class="eo" style="fill:var(--wr-eye)"><ellipse cx="47" cy="64" rx="4.6" ry="5.3"/><ellipse cx="69" cy="64" rx="4.6" ry="5.3"/></g><g class="eh" fill="none" style="stroke:var(--wr-eye)" stroke-width="3.6" stroke-linecap="round"><path d="M42 66 q5 -6 10 0"/><path d="M64 66 q5 -6 10 0"/></g><path d="M53 70 L58 77 L63 70 Z" style="fill:var(--wr-beak);stroke:var(--wr-beak)" stroke-width="2" stroke-linejoin="round"/></g><g class="wv" fill="none" style="stroke:var(--wr-signal)" stroke-width="4" stroke-linecap="round"><path class="w w1" d="M104 60 q6 8 0 16"/><path class="w w2" d="M112 54 q10 14 0 28"/></g><g class="dts" style="fill:var(--wr-signal)"><circle class="dt d1" cx="44" cy="22" r="4.2"/><circle class="dt d2" cx="58" cy="18" r="4.2"/><circle class="dt d3" cx="72" cy="22" r="4.2"/></g><g class="sps" style="fill:var(--wr-signal)"><path class="sp" d="M20 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g></svg></div>
+    <h2 id="h-night">The day closes on one screen.</h2>
+    <p>What got done, what moves to tomorrow, and the alarm, already set for 6:30.</p>
+   </div>
+  </div>
+  <div class="stage">
+   <figure class="dev phone" style="margin:0" aria-label="Wrenna in dark mode on a phone: Tuesday’s review, nine of eleven done, the 6:30 alarm set">
+    <div class="scr ui s-night dark-ui" inert data-slot="product-6" data-keep>
+     <div class="sb"><span class="sbt">10:30</span><span class="bat"></span></div>
+     <div class="view">
+      <div class="v-head"><small>Tuesday 22 December</small><b>Tonight</b></div>
+      <div class="card sum">
+       <span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="42"/><circle class="fg" data-a="ring" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="100" stroke-dashoffset="18"/></svg><b data-a="rn">9</b></span>
+       <span class="t"><b>9 of 11 done</b><span>2 move to tomorrow</span></span>
+      </div>
+      <div class="card">
+       <div class="nrow" data-a="nr"><span class="ni" style="color:var(--ad-train)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-dumbbell"/></svg></span><span class="tx"><b>Upper body A</b><span>Training, 42 min</span></span><span class="ck on" style="--ckc:var(--ad-train)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span></div>
+       <div class="nrow" data-a="nr"><span class="ni" style="color:var(--ad-water)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-droplet"/></svg></span><span class="tx"><b>7 of 8 glasses</b><span>Water</span></span><span class="ck on" style="--ckc:var(--ad-water)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span></div>
+       <div class="nrow" data-a="nr"><span class="ni" style="color:var(--ad-skin)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sparkles"/></svg></span><span class="tx"><b>Night routine</b><span>Skin, photo kept on this phone</span></span><span class="ck on" style="--ckc:var(--ad-skin)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span></div>
+       <div class="nrow" data-a="nr"><span class="ni" style="color:var(--ad-pledge)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg></span><span class="tx"><b>No phone in bed</b><span>Pledge, day 12</span></span><span class="ck on" style="--ckc:var(--ad-pledge)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span></div>
+       <div class="nrow" data-a="nr"><span class="ni" style="color:var(--ad-todo)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-circle-check-big"/></svg></span><span class="tx"><b>Renew car registration</b><span>Moves to tomorrow</span></span><span class="ck"></span></div>
+      </div>
+      <div class="card tmrw" data-a="tm"><span class="ni"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-alarm-clock"/></svg></span><span><b>Wednesday, 6:30 am</b><span>Alarm, gym day</span></span><span class="tg"></span></div>
+     </div>
+     <div class="tabs" style="--tab:var(--ad-clock)"><span class="on"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>Tonight</span><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-layout-grid"/></svg>Apps</span><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>Search</span><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-user"/></svg>Profile</span></div>
+     <div class="dim" data-a="dim"></div>
+    </div>
+   </figure>
+  </div>
+ </div>
+</section>
+
+<section class="ledger" data-tone="night" data-clock="0:1365,1:1365" aria-labelledby="h-led">
+ <div class="wrap">
+  <div class="hd">
+   <h2 id="h-led">The same Tuesday, app by app.</h2>
+   <p>Thirteen apps, one household. In each one, Sam can edit, only view, or see nothing: you choose.</p>
+  </div>
+  <table>
+   <thead><tr><th scope="col">Time</th><th scope="col">App</th><th scope="col">What happened</th><th scope="col" class="acc">Shared with Sam</th></tr></thead>
+   <tbody>
+    <tr data-app="clock"><td>6:30 am</td><td class="app"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-alarm-clock"/></svg>Clock</span></td><td class="what">Alarm stopped</td><td class="acc">View</td></tr>
+    <tr data-app="schedule"><td>6:31 am</td><td class="app"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-calendar-clock"/></svg>Schedule</span></td><td class="what">Day laid out</td><td class="acc ed">Edit</td></tr>
+    <tr data-app="training"><td>7:15 am</td><td class="app"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-dumbbell"/></svg>Training</span></td><td class="what">Upper body A</td><td class="acc">Private</td></tr>
+    <tr data-app="diet"><td>7:40 am</td><td class="app"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-apple"/></svg>Diet</span></td><td class="what">Breakfast logged</td><td class="acc">Private</td></tr>
+    <tr data-app="water"><td>8:05 am</td><td class="app"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-droplet"/></svg>Water</span></td><td class="what">First glass</td><td class="acc">Private</td></tr>
+    <tr data-app="notes"><td>9:20 am</td><td class="app"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-notebook-pen"/></svg>Notes</span></td><td class="what">Plumber’s number</td><td class="acc ed">Edit</td></tr>
+    <tr data-app="calendar"><td>10:00 am</td><td class="app"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-calendar-days"/></svg>Calendar</span></td><td class="what">Friday dinner</td><td class="acc ed">Edit</td></tr>
+    <tr data-app="todo"><td>12:30 pm</td><td class="app"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-circle-check-big"/></svg>To-Do</span></td><td class="what">Sam’s reminder</td><td class="acc ed">Edit</td></tr>
+    <tr data-app="grocery"><td>5:10 pm</td><td class="app"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shopping-basket"/></svg>Grocery</span></td><td class="what">Ten items listed</td><td class="acc ed">Edit</td></tr>
+    <tr data-app="budget"><td>6:40 pm</td><td class="app"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wallet"/></svg>Budget</span></td><td class="what">Settled with Sam</td><td class="acc ed">Edit</td></tr>
+    <tr data-app="chores"><td>8:15 pm</td><td class="app"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-spray-can"/></svg>Chores</span></td><td class="what">Week split evenly</td><td class="acc ed">Edit</td></tr>
+    <tr data-app="skin"><td>9:50 pm</td><td class="app"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sparkles"/></svg>Skin</span></td><td class="what">Night routine</td><td class="acc">Private</td></tr>
+    <tr data-app="pledge"><td>10:30 pm</td><td class="app"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg>Pledge</span></td><td class="what">Day 12</td><td class="acc">View</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<section class="price" id="price" data-tone="dawn" data-clock="0:1830,1:1830" aria-labelledby="h-price">
+ <div class="wrap grid">
+  <div class="lead">
+   <svg class="mz st-idle " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><ellipse cx="58" cy="110" rx="30" ry="4.5" style="fill:var(--wr-shadow)" opacity="0.08"/><g class="all"><path class="tail" d="M78 56 C80 40 88 28 102 22 C106 36 100 52 86 62 Z" style="fill:var(--wr-bark)"/><circle cx="58" cy="70" r="32" style="fill:var(--wr-body)"/><ellipse cx="57" cy="84" rx="19" ry="14" style="fill:var(--wr-belly)"/><path d="M84 70 C90 76 90 86 84 93" fill="none" style="stroke:var(--wr-bark)" stroke-width="4" stroke-linecap="round"/><path d="M50 100 V108 M66 100 V108" style="stroke:var(--wr-bark)" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="38" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><ellipse cx="78" cy="74" rx="4.5" ry="3" style="fill:var(--wr-cheek)" opacity=".35"/><g class="eo" style="fill:var(--wr-eye)"><ellipse cx="47" cy="64" rx="4.6" ry="5.3"/><ellipse cx="69" cy="64" rx="4.6" ry="5.3"/></g><g class="eh" fill="none" style="stroke:var(--wr-eye)" stroke-width="3.6" stroke-linecap="round"><path d="M42 66 q5 -6 10 0"/><path d="M64 66 q5 -6 10 0"/></g><path d="M53 70 L58 77 L63 70 Z" style="fill:var(--wr-beak);stroke:var(--wr-beak)" stroke-width="2" stroke-linejoin="round"/></g><g class="wv" fill="none" style="stroke:var(--wr-signal)" stroke-width="4" stroke-linecap="round"><path class="w w1" d="M104 60 q6 8 0 16"/><path class="w w2" d="M112 54 q10 14 0 28"/></g><g class="dts" style="fill:var(--wr-signal)"><circle class="dt d1" cx="44" cy="22" r="4.2"/><circle class="dt d2" cx="58" cy="18" r="4.2"/><circle class="dt d3" cx="72" cy="22" r="4.2"/></g><g class="sps" style="fill:var(--wr-signal)"><path class="sp" d="M20 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g></svg>
+   <h2 id="h-price">Today is free.</h2>
+   <p>Then add apps one at a time, or take all thirteen.</p>
+   <a class="btn" href="signin.html?screen=create">Create your household</a>
+   <p class="fine">For adults, 18 and over. Invite your household once you’re in.</p>
+  </div>
+  <dl class="plans">
+   <div class="plan"><dt>Today</dt><dd class="pr free">Free</dd><dd class="what">One screen, with a card from every app you add.</dd></div>
+   <div class="plan"><dt>One app</dt><dd class="pr"><span class="fill" data-fill="price-app">Price to be set</span></dd><dd class="what">Its AI comes with it: Diet’s with Diet.</dd></div>
+   <div class="plan"><dt>All thirteen</dt><dd class="pr"><span class="fill" data-fill="price-all">Price to be set</span></dd><dd class="what">Less than buying them one by one.</dd></div>
+  </dl>
+  <ul class="facts">
+   <li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg><span>No ads. Your data is not for sale.</span></li>
+   <li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><span>Skin photos are encrypted on your device.</span></li>
+  </ul>
+ </div>
+</section>
+
+</main>
+
+<footer class="foot" data-tone="night">
+ <div class="wrap">
+  <img src="brand/wrenna/wordmark/lockup-dark.svg" alt="Wrenna" width="155" height="34">
+  <p>The life app for your household. © 2026 Wrenna</p>
+  <nav aria-label="Account"><a href="signin.html">Sign in</a><a href="signin.html?screen=create">Create your household</a></nav>
+ </div>
+</footer>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // in-out, for scrubbed steps
+  const es = (p, a, b) => ease(seg(p, a, b));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const bump = (p, a, b) => { const t = seg(p, a, b); return Math.sin(t * Math.PI); };
+
+  /* write only transform and opacity, and only when they change */
+  const touched = new Set();
+  const put = (el, tf, op) => {
+    if (!el) return;
+    const k = el.__k || (el.__k = {});
+    if (tf !== undefined && k.tf !== tf) { el.style.transform = tf; k.tf = tf; }
+    if (op !== undefined) { const o = Math.round(op * 1000) / 1000; if (k.op !== o) { el.style.opacity = o; k.op = o; } }
+    touched.add(el);
+  };
+  const cls = (el, c, on) => { if (el && el.classList.contains(c) !== on) el.classList.toggle(c, on); };
+  const txt = (el, t) => { if (el && el.__t !== t) { el.textContent = t; el.__t = t; } };
+
+  /* the clock */
+  const fmt = (m) => { m = Math.round(m) % 1440; let h = Math.floor(m / 60), mm = m % 60; const ap = h < 12 ? 'am' : 'pm'; h = h % 12 || 12; return [h + ':' + String(mm).padStart(2, '0'), ap]; };
+  const nav = $('#nav'); const clkT = $('#clk-t'), clkAp = $('#clk-ap'), clkD = $('#clk-d');
+
+  /* sections: every one has a tone and a clock */
+  const secs = $$('main > [data-tone], .foot').map((el) => ({
+    el, tone: el.dataset.tone,
+    keys: (el.dataset.clock || '0:0,1:0').split(',').map((s) => s.split(':').map(Number)),
+    q: (s) => $$('[data-a="' + s + '"]', el), q1: (s) => $('[data-a="' + s + '"]', el),
+    top: 0, h: 0, p: 0, live: false,
+  }));
+  const clockAt = (s, p) => { const k = s.keys; for (let i = 1; i < k.length; i++) if (p <= k[i][0]) return lerp(k[i - 1][1], k[i][1], seg(p, k[i - 1][0], k[i][0])); return k[k.length - 1][1]; };
+  const toneVar = { predawn: '--tone-predawn', dawn: '--tone-dawn', noon: '--tone-noon', sand: '--tone-sand', gold: '--tone-gold', dusk: '--tone-dusk', night: '--tone-night' };
+  const sky = $('#sky');
+  const pins = secs.filter((s) => s.el.classList.contains('scene'));
+  pins.forEach((s, n) => { const i = document.createElement('i'); i.style.background = 'var(' + toneVar[s.tone] + ')'; sky.appendChild(i); s.sky = i;
+    if (n === 0) { const d = document.createElement('i'); d.style.background = 'var(--tone-dawn)'; sky.appendChild(d); s.sky2 = d; } });
+
+  /* scene timelines: p runs 0 to 1 while the scene is pinned */
+  const RUN = {
+    's-morning'(s, p) {
+      const hero = s.q1('hero'), ch = s.q1('ch');
+      const out = es(p, 0.05, 0.14), inn = es(p, 0.2, 0.3);
+      put(hero, `translate3d(0,${-48 * out}px,0)`, 1 - out);
+      hero.style.visibility = out > 0.99 ? 'hidden' : '';
+      ch.style.visibility = inn < 0.01 ? 'hidden' : '';
+      const gone = es(p, 0.86, 0.97); put(ch, `translate3d(0,${28 * (1 - inn) - 24 * gone}px,0)`, inn * (1 - gone));
+      const alarm = s.q1('alarm');
+      cls(alarm, 'ringing', p < 0.3);
+      const press = bump(p, 0.27, 0.35);
+      put(s.q1('stop'), `scale(${1 - 0.06 * press})`, 1);
+      const tp = seg(p, 0.27, 0.38); put($('.tap', s.q1('stop')), `scale(${lerp(0.3, 2.2, tp)})`, tp > 0 && tp < 1 ? 0.55 * (1 - tp) : 0);
+      const scr = alarm.parentElement;
+      const g = s.g || (s.g = (() => { const r = s.q('r')[0]; let x = 0, y = 0, e = r; while (e && e !== scr) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } const W = scr.clientWidth, H = scr.clientHeight; return { tx: x + r.offsetWidth / 2 - W / 2, ty: y + r.offsetHeight / 2 - H / 2, sx: r.offsetWidth / W, sy: r.offsetHeight / H }; })());
+      put(s.q1('ain'), `scale(${lerp(1, 0.92, es(p, 0.3, 0.4))})`, 1 - es(p, 0.31, 0.39));
+      const fold = es(p, 0.34, 0.48);
+      put(alarm, `translate3d(${g.tx * fold}px,${g.ty * fold}px,0) scale(${lerp(1, g.sx, fold)},${lerp(1, g.sy, fold)})`, 1 - es(p, 0.46, 0.52));
+      alarm.style.visibility = p > 0.53 ? 'hidden' : '';
+      s.q('r').forEach((r, i) => { const t = es(p, 0.4 + i * 0.045, 0.5 + i * 0.045); put(r, `translate3d(0,${1.4 * (1 - t)}em,0)`, i === 0 ? Math.max(t, fold) : t); });
+      const td = es(p, 0.66, 0.76); put(s.q1('todo'), `translate3d(0,${1.6 * (1 - td)}em,0)`, td);
+      const m = s.m || (s.m = (() => { const r = s.q('r'); return { y0: r[0].offsetTop, y1: r[1].offsetTop }; })());
+      put(s.q1('now'), `translate3d(0,${lerp(m.y0, m.y1, es(p, 0.78, 0.95))}px,0)`, es(p, 0.6, 0.7));
+    },
+    's-wren'(s, p) {
+      const sheet = s.q1('sheet'); const up = es(p, 0.04, 0.16);
+      put(sheet, `translate3d(0,${(1 - up) * 105}%,0)`, 1);
+      put(s.q1('scrim'), undefined, up);
+      const state = p < 0.5 ? 'listen' : p < 0.6 ? 'think' : 'done';
+      $$('.mz', s.el).forEach((m) => { if (m.__st !== state) { m.classList.remove('st-idle', 'st-listen', 'st-think', 'st-done'); m.classList.add('st-' + state); m.__st = state; } });
+      put(s.q1('lbl0'), undefined, state === 'listen' ? 1 : 0); put(s.q1('lbl1'), undefined, state === 'think' ? 1 : 0); put(s.q1('lbl2'), undefined, state === 'done' ? 1 : 0);
+      const words = s.__w || (s.__w = splitWords(s.q1('said')));
+      words.forEach((w, i) => { const a = 0.18 + (i / words.length) * 0.31; put(w, undefined, lerp(0.18, 1, seg(p, a, a + 0.05))); });
+      const big = s.q1('big'), ch = s.q1('ch');
+      const bigIn = es(p, 0.09, 0.15), bigOut = es(p, 0.56, 0.62), chIn = es(p, 0.6, 0.68);
+      put(big, `translate3d(0,${24 * (1 - bigIn) - 24 * bigOut}px,0)`, bigIn * (1 - bigOut));
+      big.style.visibility = bigIn * (1 - bigOut) < 0.01 ? 'hidden' : '';
+      const showCh = p < 0.12 ? 1 - es(p, 0.04, 0.1) : chIn;
+      s.chO = showCh; put(ch, `translate3d(0,${20 * (1 - showCh)}px,0)`, showCh);
+      ch.style.visibility = showCh < 0.01 ? 'hidden' : '';
+      const bw = s.__bw || (s.__bw = splitWords(s.q1('bigq')));
+      bw.forEach((w, i) => { const a = 0.16 + (i / bw.length) * 0.32; put(w, undefined, lerp(0.16, 1, seg(p, a, a + 0.05))); });
+      put(s.q1('glow'), undefined, state === 'done' ? lerp(1, 0.35, seg(p, 0.6, 0.66)) * up : up);
+      s.q('res').forEach((r, i) => { const t = es(p, 0.62 + i * 0.09, 0.72 + i * 0.09); put(r, `translate3d(0,${1.2 * (1 - t)}em,0)`, t); });
+    },
+    's-grocery'(s, p) {
+      const meals = s.q('meal'); const M = [0.12, 0.27, 0.42, 0.55];
+      meals.forEach((m, i) => { const on = bump(p, M[i] - 0.02, M[i] + 0.15); put($('.lit', m), undefined, on); });
+      let n = 0;
+      const items = $$('.gi', s.el);
+      const per = {}; items.forEach((g) => { const m = +g.dataset.m; per[m] = (per[m] || 0) + 1; g.__j = per[m] - 1; });
+      items.forEach((g) => {
+        const m = +g.dataset.m; if (m < 0) { put(g, 'none', 1); n++; return; }
+        const a = M[m] + 0.02 + g.__j * 0.035; const t = es(p, a, a + 0.07);
+        put(g, `translate3d(${-2.4 * (1 - t)}em,0,0)`, t); if (t > 0.5) n++;
+      });
+      s.q('ai').forEach((a) => { const m = +a.dataset.m; put(a, undefined, es(p, M[m] - 0.01, M[m] + 0.04)); });
+      const mg = s.q1('merge'); const mt = es(p, M[1] + 0.02, M[1] + 0.07); put(mg, `scale(${lerp(0.6, 1, mt)})`, mt);
+      txt(s.q1('cnt'), String(n));
+      const sk = es(p, 0.7, 0.78); put(s.q1('skipd'), `translate3d(0,${0.8 * (1 - sk)}em,0)`, sk);
+      const go = es(p, 0.8, 0.88); put(s.q1('go'), `translate3d(0,${0.8 * (1 - go)}em,0)`, go);
+    },
+    's-budget'(s, p) {
+      const side = $('[data-side]', s.el);
+      const rg = $('[data-row="grocery"]', side), rb = $('[data-row="budget"]', side);
+      const m = s.m || (s.m = { g: rg.offsetTop, b: rb.offsetTop });
+      const k = es(p, 0.04, 0.17);
+      const y = lerp(m.g, m.b, k);
+      put(s.q1('hlg'), `translate3d(0,${y}px,0)`, 1 - k); put(s.q1('hlb'), `translate3d(0,${y}px,0)`, k);
+      cls(rg, 'on-g', k < 0.5); cls(rb, 'on-b', k >= 0.5);
+      const c = es(p, 0.12, 0.26); put(s.q1('bud'), `translate3d(0,${6 * (1 - c)}px,0)`, lerp(0.2, 1, c));
+      put(s.q1('press'), `scale(${1 - 0.07 * bump(p, 0.42, 0.5)})`, 1);
+      const tp = seg(p, 0.42, 0.53); put(s.q1('tap'), `scale(${lerp(0.3, 1.8, tp)})`, tp > 0 && tp < 1 ? 0.6 * (1 - tp) : 0);
+      const sw = es(p, 0.5, 0.58); put(s.q1('st0'), `translate3d(0,${-0.5 * sw}em,0)`, 1 - sw); put(s.q1('st1'), `translate3d(0,${0.5 * (1 - es(p, 0.54, 0.62))}em,0)`, es(p, 0.54, 0.62));
+      txt(s.q1('owe'), (42.1 * (1 - es(p, 0.46, 0.56))).toFixed(2));
+    },
+    's-chores'(s, p) {
+      const list = s.q1('list'); const ch = $$('.chore', list);
+      if (!s.m) { const fin = ch.map((c) => c.offsetTop); s.m = { fin, slots: fin.slice().sort((a, b) => a - b) }; }
+      let A = 0, S = 0;
+      ch.forEach((c, i) => {
+        const o = +c.dataset.o; const a = 0.16 + o * 0.07; const t = es(p, a, a + 0.12);
+        const dy = s.m.slots[o] - s.m.fin[i];
+        put(c, `translate3d(0,${dy * (1 - t)}px,0)`, 1);
+        const av = $('[data-a="cav"]', c); put(av, `scale(${lerp(0.3, 1, t)})`, t);
+        const pts = parseInt($('.p', c).textContent, 10); if (t > 0.5) { if (av.classList.contains('a')) A += pts; else S += pts; }
+      });
+      s.q('gh').forEach((g) => put(g, undefined, es(p, 0.55, 0.65)));
+      txt(s.q1('pa'), String(A)); txt(s.q1('ps'), String(S));
+      put(s.q1('ba'), `scaleX(${Math.max(0.02, A / 7)})`, 1); put(s.q1('bs'), `scaleX(${Math.max(0.02, S / 7)})`, 1);
+      const f = es(p, 0.68, 0.78); put(s.q1('fair'), `translate3d(0,${0.5 * (1 - f)}em,0)`, f);
+    },
+    's-night'(s, p) {
+      s.q('nr').forEach((r, i) => { const t = es(p, 0.1 + i * 0.07, 0.18 + i * 0.07); put(r, `translate3d(0,${1 * (1 - t)}em,0)`, t); put($('.ck', r), `scale(${lerp(0.4, 1, t)})`, 1); });
+      const tm = es(p, 0.5, 0.6); put(s.q1('tm'), `translate3d(0,${1.2 * (1 - tm)}em,0)`, tm);
+      put(s.q1('dim'), undefined, 0.62 * es(p, 0.82, 0.98));
+    },
+  };
+  function splitWords(el) {
+    const words = el.textContent.split(' ');
+    el.textContent = '';
+    return words.map((w, i) => { const sp = document.createElement('span'); sp.textContent = w + (i < words.length - 1 ? ' ' : ''); el.appendChild(sp); return sp; });
+  }
+
+  /* measure once per layout, not per frame */
+  let vh = innerHeight;
+  const measure = () => { vh = innerHeight; let y = 0; secs.forEach((s) => { const r = s.el.getBoundingClientRect(); s.top = r.top + scrollY; s.h = r.height; }); };
+
+  /* only scenes near the viewport run */
+  const io = new IntersectionObserver((list) => { list.forEach((e) => { const s = secs.find((x) => x.el === e.target); if (s) { s.live = e.isIntersecting; s.ran = false; } }); ask(); }, { rootMargin: '50% 0px 50% 0px' });
+  secs.forEach((s) => io.observe(s.el));
+
+  let cine = false, ticking = false;
+  function frame() {
+    ticking = false;
+    const y = scrollY;
+    /* the clock and the nav ink follow the section under the nav */
+    const navY = y + 36;
+    let cur = secs[0];
+    for (const s of secs) if (navY >= s.top) cur = s;
+    const pc = clamp((y - cur.top) / Math.max(1, cur.h - vh));
+    const [t, ap] = fmt(clockAt(cur, pc));
+    txt(clkT, t); txt(clkAp, ap);
+    txt(clkD, cur.el.id === 'price' || cur.el.classList.contains('foot') ? 'Wednesday' : 'Tuesday');
+    const dark = cur.tone === 'night' || cur.tone === 'dusk' || (cur.tone === 'predawn' && (!cine || pc < 0.17));
+    if (root.dataset.nav !== (dark ? 'dark' : 'light')) root.dataset.nav = dark ? 'dark' : 'light';
+    /* the nav takes a solid ground only where content scrolls under it */
+    const solid = !cine || !RUN[cur.el.id] || pc >= 1;
+    const navTone = cur.tone === 'predawn' && cine && pc >= 0.17 ? 'dawn' : cur.tone;
+    if (nav.__tone !== navTone) { nav.style.setProperty('--nav-bg', 'var(' + toneVar[navTone] + ')'); nav.__tone = navTone; }
+    if (nav.__solid !== solid) { nav.style.setProperty('--nav-o', solid ? '1' : '0'); nav.__solid = solid; }
+    if (!cine) return;
+    /* the sky: the section at mid-screen, blending into the next over the last screen of it */
+    let k = 0; pins.forEach((s, i) => { if (y >= s.top - vh * 0.5) k = i; });
+    const s = pins[k], n = pins[k + 1];
+    const blend = n ? es(clamp((y - s.top) / Math.max(1, s.h - vh), 0, 1.4), 0.86, 1) : 0;
+    pins.forEach((x, i) => put(x.sky, undefined, i === k ? 1 : (i === k + 1 ? blend : 0)));
+    const p0 = clamp((y - pins[0].top) / Math.max(1, pins[0].h - vh));
+    put(pins[0].sky2, undefined, k === 0 ? es(p0, 0.1, 0.24) : 0);
+    secs.forEach((x) => {
+      const run = RUN[x.el.id];
+      if (!run || !x.live) return;
+      const p = clamp((y - x.top) / Math.max(1, x.h - vh));
+      if (p === x.p && x.ran) return; x.p = p; x.ran = true;
+      run(x, p);
+      const ch = x.q1('ch'); if (ch && x.el.id !== 's-morning') { const o = (x.chO ?? 1) * (1 - es(p, 0.86, 0.97)); put(ch, `translate3d(0,${x.el.id === 's-wren' && p < 0.86 ? 20 * (1 - o) : -24 * (1 - o)}px,0)`, o); }
+    });
+    /* status bars and laptop clocks show the page clock while their scene is on */
+    $$('.sbt', cur.el).forEach((e) => txt(e, t));
+  }
+  const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+
+  function setMode() {
+    cine = !rm.matches;
+    root.classList.toggle('cine', cine);
+    if (!cine) { touched.forEach((el) => { el.style.transform = ''; el.style.opacity = ''; el.style.visibility = ''; el.__k = null; }); touched.clear(); $$('.alarm').forEach((a) => a.classList.remove('ringing')); }
+    secs.forEach((s) => { s.ran = false; s.m = null; s.g = null; });
+    measure(); frame();
+  }
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', () => { resetM(); measure(); secs.forEach((s) => { s.ran = false; s.m = null; s.g = null; }); ask(); });
+  rm.addEventListener('change', setMode);
+  document.fonts && document.fonts.ready.then(() => { measure(); secs.forEach((s) => (s.ran = false)); ask(); });
+  /* pause Wren and the alarm loop when the tab is hidden */
+  document.addEventListener('visibilitychange', () => root.classList.toggle('paused', document.hidden));
+
+  /* "Watch one day" lands where the alarm has just been stopped */
+  $('#watch').addEventListener('click', (e) => {
+    if (!cine) return;
+    e.preventDefault();
+    const s = secs[0]; scrollTo({ top: s.top + (s.h - vh) * 0.62, behavior: 'smooth' });
+  });
+  function resetM() { touched.forEach((el) => { if (el.__k) { el.style.transform = ''; el.__k.tf = undefined; } }); }
+  window.__wrenna = { secs, measure, frame };
+  setMode();
+})();
+</script>
+</body>
+</html>

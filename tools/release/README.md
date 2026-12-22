@@ -31,3 +31,11 @@
 ```
 node tools/ci/submit.js --name rel-e2e --minutes 20 --cmd "npm ci --prefix tools/release --no-audit --no-fund && (cd functions && npm ci --no-audit --no-fund) && cd test/rules && npm ci --no-audit --no-fund && cp ../../firestore.rules . && printf '{\"firestore\":{\"rules\":\"firestore.rules\"},\"emulators\":{\"firestore\":{\"host\":\"127.0.0.1\",\"port\":8080},\"auth\":{\"host\":\"127.0.0.1\",\"port\":9099},\"ui\":{\"enabled\":false}}}' > firebase.e2e.json && npx firebase emulators:exec --config firebase.e2e.json --only auth,firestore --project demo-hub-e2e \"node ../../tools/release/e2e-emulator.js\""
 ```
+
+## Launch platform (launch builder B, 2026-12-22; docs/RELEASE.md G–L)
+
+- `hosting-config.js`: writes/checks `firebase.json` hosting (production + staging targets, headers, cache), makes the deploy config with each
+  page's full CSP (`deploy --target`), and points a build at another project (`retarget`). Used by `.github/workflows/deploy.yml`.
+- `help-pages.js`: writes the help centre `app/help/*.html` (the build copies `app/help/help.css`); `--check` in CI.
+- `restore-drill.js`: restores a daily backup into a scratch database and compares counts (dry run by default).
+- Tests: `node --test tools/release/launch-ops.test.js`.

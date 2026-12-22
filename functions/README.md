@@ -214,3 +214,19 @@ Not run live. Tests: `test/notify-sealed.test.js`.
 - **Sealed photos** (`storagePut {skinPath:'skinPhotos/{uid}/{file}', type:'application/octet-stream', file}` -> `{path}`; `storageGet`/`storageDrop {path}` accept the same path). Skin vault and Training progress photos share this path. Owner only (uid in the path = caller, else `not.found`), Body bundle to put (get and drop need none), flag `adapters.storage`, at most 3 MB decoded (`FILES.sealedMaxBytes`, equal to `storage.rules`; a test compares them), the type must be exactly `application/octet-stream`, file name `[A-Za-z0-9_-][A-Za-z0-9_.-]{0,79}` (no folders, no `..`). The bytes are **never inspected**: the server does not claim they are an image or that they are encrypted, only that it stored what it was given. Counted in `limits/{uid}.storage` (the 250 MB per-person quota, shared with attachments); `drop` subtracts the stored object's real size. A put on an existing path with the same size answers `{path}` again (a retry), another size is `input.invalid` (stored photos are never replaced, as in `storage.rules`). Account deletion already erases `skinPhotos/{uid}/`.
 - **To-Do `sharePaused`**: `lib/sharepaused.js` (`mayTell`, `listPaused`) reads `users/{owner}/taskLists/{id}` (and `circles/{cid}/taskLists/{id}`); only a real `true` pauses. Today the only server path that could tell a non-owner about a task is `onInboxCreated` (a push for an inbox message): it now stays silent (`outcome:'paused'`) when the message carries `listId` (and `owner`/`from`, `circleId`) of a paused list. No server code builds a digest or a task push for other people, so nothing else needed the check; any future one must call `mayTell`. The To-Do client must put `listId`, `owner` and `circleId` on inbox messages about a task for this to bite.
 - **Suite health**: scripts that edit source files live in `tools/mutation/` (`clock-break-proof.mjs`, `notes-bite.mjs`); the old draft-rules emulator test is `tools/data/rules.emulator.js`; none is picked up by `node --test`. Pledge's shareable kind is `pledgeShares` (config, catalog, migration list and `firestore.rules` agree).
+
+## Operations (`ops/`, launch builder B 2026-12-22)
+
+Group `ops` (`runtime/groups.js`; secrets `RESEND_API_KEY`, `MAIL_FROM`, `OPS_ALERT_EMAIL`, `BACKUP_BUCKET`, `SITE_URL`, `ERROR_SALT`, each may be `off`).
+Built, tested on fakes (`test/ops.test.js`), not tested live. Setup: docs/RELEASE.md G–K; runbooks: docs/runbooks/.
+
+| Function | When | Module |
+|---|---|---|
+| `backupFirestore` | daily 02:41 UTC | `ops/backup.js`: export to `gs://<BACKUP_BUCKET>/daily/<date>`, counts in `ops/backups/runs/<date>`, 30-day clean-up |
+| `spendWatch` | every 10 min | `ops/spend.js`: global AI spend (every platform-key call adds its cost in `ai/anthropic.js`), automatic kill switch / degrade ladder, mail |
+| `usageWatch` | hourly | `ops/usage-watch.js`: Firestore reads/writes per hour vs the 7-day median (Cloud Monitoring API) |
+| `uptimeCheck` | every 15 min | `ops/uptime.js`: key callables, `clientError`, the site, Firestore; mail after 2 failed runs |
+| `clientError` | HTTP, hosting rewrite `/api/client-error` | `ops/client-error.js`: scrubbed error reports, rate-limited, `opsErrors/{fingerprint}` with TTL |
+
+Alerts: `ops/alert.js` (one ERROR log line + one mail per kind per hour through `adapters/resend.js sendOps`). Brand name for server text: `config/brand.js`.
+SDKs: `firebase-admin` 14.7, `firebase-functions` 7.4 (2026-12-22; 7.3+ is the first to accept admin 14). Not run against real Google services.

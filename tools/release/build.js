@@ -12,7 +12,7 @@
      dist/app/sw.js                                 the service worker with PRECACHE = every shell file (names carry the hash, so VERSION = hash of the list).
      dist/manifest.json                             source path -> dist path, sizes (raw / gzip).
    Files that find a neighbour with new URL('./x', import.meta.url) (app CSS, exercises.json) get a copy next to the chunks (dist/assets/). */
-const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), { purge, splitLooks, makeUsed, flatNames } = require('./css.js'), budget = require('./budget.js');
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), { purge, splitLooks, splitConditional, makeUsed, flatNames } = require('./css.js'), budget = require('./budget.js');
 const ROOT = path.resolve(__dirname, '../..'), argv = process.argv.slice(2), arg = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv[i + 1]; };
 const OUT = path.resolve(ROOT, arg('out', 'dist')), MIN = !argv.includes('--no-minify'), LENIENT = argv.includes('--lenient');   // --lenient: a missing import becomes an empty module with a warning (a measuring build while someone else is mid-edit); never for release
 function loadEsbuild() { for (const p of ['esbuild', '/opt/npm-tools/node_modules/esbuild', path.join(ROOT, 'node_modules/esbuild'), ...(process.env.NODE_PATH || '').split(path.delimiter).filter(Boolean).map((d) => path.join(d, 'esbuild'))]) { try { return require(p); } catch {} }
@@ -68,7 +68,9 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   const hash8 = (t) => crypto.createHash('sha1').update(t).digest('hex').slice(0, 8).toUpperCase(), purged = { before: 0, after: 0 };
   for (const [src, out] of Object.entries(assets)) {
     const f = path.join(OUT, out), r = process.env.NO_PURGE ? { css: fs.readFileSync(f, 'utf8'), before: 0, after: 0 } : purge(fs.readFileSync(f, 'utf8'), corpus); purged.before += r.before; purged.after += r.after; let css = r.css;
-    if (src === 'design/kit/index.css' && !process.env.NO_SPLIT) { const sp = splitLooks(css); css = sp.common; for (const [look, t] of Object.entries(sp.looks)) { const to = `design/kit/look-${look}-${hash8(t)}.css`; put(to, t); assets['look:' + look] = to; } }
+    if (src === 'design/kit/index.css' && !process.env.NO_SPLIT) { const sp = splitLooks(css); css = sp.common; for (const [look, t] of Object.entries(sp.looks)) { const to = `design/kit/look-${look}-${hash8(t)}.css`; put(to, t); assets['look:' + look] = to; }
+      // the dark theme and the other looks' rules leave the common sheet: only someone who chose one downloads them (css.js splitConditional keeps the cascade)
+      const c = splitConditional(css); css = c.base; for (const [name, t] of Object.entries(c.extras)) { const to = `design/kit/kit-${name}-${hash8(t)}.css`; put(to, t); assets['kit:' + name] = to; } }
     fs.writeFileSync(f, css);
   }
   // 2c. the icon sprite in two files: what the shell's own code and pages draw, and the rest (fetched only when one of those is drawn). Icons nothing uses are dropped.
@@ -90,19 +92,24 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   const ex = 'features/training/library/exercises.json'; if (fs.existsSync(path.join(ROOT, ex))) put('assets/library/exercises.json', fs.readFileSync(path.join(ROOT, ex)));
   // 3b. the release switch (app/config.js) and the public Firebase web settings it reads, same paths as the source tree (docs/RELEASE.md)
   for (const f of ['app/config.js', 'assets/firebase-config.js']) { put(f, fs.readFileSync(path.join(ROOT, f))); assets[f] = f; }
+  // config.js is on every door's first load and is half comments: they are stripped (not minified: hosting-config.js rewrites its `var PROJECT = '…';` line)
+  put('app/config.js', fs.readFileSync(path.join(ROOT, 'app/config.js'), 'utf8').replace(/^\/\*[\s\S]*?\*\/\n/, '').replace(/^[ \t]*\/\/.*\n/gm, '').replace(/[ \t]{2,}\/\/ .*$/gm, ''));
   // 4. door pages
   const pages = walk(path.join(ROOT, 'app')).filter((f) => f.endsWith('.html')), mapJson = JSON.stringify(assets);
   // core/brand.js BRAND_FILES, read without running the browser module: every quoted design/brand/wrenna path plus the mascot set
   const brandSrc = fs.readFileSync(path.join(ROOT, 'core/brand.js'), 'utf8'), brandDir = 'design/brand/wrenna/';
   const brandFiles = [...new Set([...[...brandSrc.matchAll(/'((?:favicon|pwa|wordmark)\/[^']+|icon-[a-z-]+\.svg)'/g)].map((m) => brandDir + m[1]),
     ...fs.readdirSync(path.join(ROOT, brandDir, 'mascot')).filter((f) => /-24\.svg$/.test(f)).map((f) => brandDir + 'mascot/' + f)])].filter((f) => fs.existsSync(path.join(ROOT, f)));
-  const shell = [...new Set([...pages.map((f) => rel(f)), 'app/config.js', 'assets/firebase-config.js', ...eager, ...hubSet, ...todaySet, ...rulesSet, ...laterSet, assets['design/kit/index.css'], assets['features/today/today.css'], ...(assets['look:precision'] ? [assets['look:precision']] : []), assets['design/kit/icons.svg'], assets['features/notify/notify.css'], assets['features/today/today-settings.css'], assets['features/nav.css'], iconMap.file, ...brandFiles.filter((f) => f.endsWith('.svg')),
+  const shell = [...new Set([...pages.map((f) => rel(f)), 'app/config.js', 'assets/firebase-config.js', ...eager, ...hubSet, ...todaySet, ...rulesSet, ...laterSet, assets['design/kit/index.css'], assets['features/today/today.css'], ...(assets['look:precision'] ? [assets['look:precision']] : []), ...Object.keys(assets).filter((k) => k.startsWith('kit:')).map((k) => assets[k]), assets['design/kit/icons.svg'], assets['features/notify/notify.css'], assets['features/today/today-settings.css'], assets['features/nav.css'], iconMap.file, ...brandFiles.filter((f) => f.endsWith('.svg')),
     assets['features/integration/app-entry.css'],
     ...cssIn.filter((x) => /^features\/(clock|diet|pledge|chores|laptop)\//.test(x) || x === 'features/training/training-lap.css').flatMap((x) => [assets[x], 'assets/' + flat[x]])])];
   const version = 'r' + crypto.createHash('sha1').update(shell.join('|') + ['features/grocery/family-helper.html', 'features/grocery/family-helper.js', 'features/grocery/family-share-sw.js'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('') + [...eager, ...Object.values(assets)].sort().join('|')).digest('hex').slice(0, 8);
   const snapJs = esbuild.transformSync(fs.readFileSync(path.join(ROOT, 'doors/snap.js'), 'utf8').replace(/'__SNAP_V__'/, JSON.stringify(version)), { minify: MIN }).code.trim();       // the snapshot reader, inlined in every page
   const lookTag = (up) => `<link rel="stylesheet" href="${up(assets['look:precision'])}">`;
   const bootJs = esbuild.transformSync(fs.readFileSync(path.join(ROOT, 'doors/look-boot.js'), 'utf8'), { minify: MIN }).code.trim();       // saved theme and look, before the first paint
+  // right after the common sheet, while the page is still being read: the one extra sheet this person's saved theme or look needs (doors/door.js does the same later)
+  const kitTag = (up) => { const m = Object.fromEntries(Object.keys(assets).filter((k) => k.startsWith('kit:')).map((k) => [k.slice(4), up(assets[k])])); if (!Object.keys(m).length) return '';
+    return `<script>${esbuild.transformSync(`(function(d,m){var h=d.documentElement,t=h.getAttribute('data-theme'),f=m[h.getAttribute('data-look')]||((t==='dark'||t==='auto')&&m.dark);if(f)d.write('<link rel="stylesheet" href="'+f+'">')})(document,${JSON.stringify(m)})`, { minify: MIN }).code.trim()}</script>`; };
   put('app/home-hub.webmanifest', fs.readFileSync(path.join(ROOT, 'app/home-hub.webmanifest')));
   for (const f of ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png']) put(f, fs.readFileSync(path.join(ROOT, f)));
   for (const f of brandFiles) put(f, fs.readFileSync(path.join(ROOT, f)));        // the Wrenna set the pages use (core/brand.js BRAND_FILES; favicons, PWA icons, marks, Wren)
@@ -116,7 +123,7 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
     const up = (t) => path.relative(dir, path.join(ROOT, t)).split(path.sep).join('/') || '.';
     h = h.replace(/<script src="[^"]*doors\/look-boot\.js"><\/script>/, () => `<script>${bootJs}</script>`);
     h = h.replace(/<script src="[^"]*doors\/snap\.js"><\/script>/, () => `<script>${snapJs}</script>`);
-    h = h.replace(/<link rel="stylesheet" href="([^"]+\.css)">/g, (all, href) => { if (/^https?:/.test(href)) return all; const k = rel(path.resolve(dir, href)); return assets[k] ? `<link rel="stylesheet" href="${up(assets[k])}">` + (k === 'design/kit/index.css' && assets['look:precision'] ? lookTag(up) : '') : all; });
+    h = h.replace(/<link rel="stylesheet" href="([^"]+\.css)">/g, (all, href) => { if (/^https?:/.test(href)) return all; const k = rel(path.resolve(dir, href)); return assets[k] ? `<link rel="stylesheet" href="${up(assets[k])}">` + (k === 'design/kit/index.css' ? kitTag(up) + (assets['look:precision'] ? lookTag(up) : '') : '') : all; });
     h = h.replace(/<script type="module" src="[^"]*doors\/boot\.js"><\/script>/, `<script>window.__assets=${mapJson};window.__icons=${JSON.stringify(iconMap)}</script>\n` + [...eager, ...hubSet, ...(rel(f) === 'app/index.html' ? todaySet : []), ...(released.includes((/data-door="([a-z]+)"/.exec(h) || [])[1]) ? [] : devPre)].filter((e, i, a) => e !== entry && a.indexOf(e) === i).map((e) => `<link rel="modulepreload" href="${up(e)}">`).join('\n') + `\n<script type="module" src="${up(entry)}"></script>`);
     // the page's CSP (review M7) allows scripts from 'self' only: the scripts the build inlines (snapshot reader, asset map) are added by their sha256
     const inl = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
@@ -129,7 +136,7 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   //     with the built kit CSS; and the share-target script app/sw.js imports
   const helperDir = 'features/grocery/', helper = [helperDir + 'family-helper.html', helperDir + 'family-helper.js', helperDir + 'family-share-sw.js'];
   await esbuild.build({ ...common, entryPoints: [helper[1]], format: 'esm', target: 'es2022', outfile: path.join(OUT, helper[1]) });
-  put(helper[0], fs.readFileSync(path.join(ROOT, helper[0]), 'utf8').replace('<link rel="stylesheet" href="../../design/kit/index.css">', `<link rel="stylesheet" href="../../${assets['design/kit/index.css']}">` + (assets['look:precision'] ? `<link rel="stylesheet" href="../../${assets['look:precision']}">` : '')));
+  put(helper[0], fs.readFileSync(path.join(ROOT, helper[0]), 'utf8').replace('<link rel="stylesheet" href="../../design/kit/index.css">', `<link rel="stylesheet" href="../../${assets['design/kit/index.css']}">` + (assets['kit:dark'] ? `<link rel="stylesheet" href="../../${assets['kit:dark']}">` : '') + (assets['look:precision'] ? `<link rel="stylesheet" href="../../${assets['look:precision']}">` : '')));
   put(helper[2], fs.readFileSync(path.join(ROOT, helper[2])));
   shell.push(...helper);
   // 5. service worker: precache the shell (door pages, eager JS, kit + Today CSS, icons); everything else is cached when first used

@@ -37,7 +37,7 @@ const ROWS = ['set.account', 'set.sharing', 'banner.menu', 'weather.open', 'set.
     say(await p.locator('.view-bar').count() === 0, `${tag}: back to my own`);
     await settings(); await p.locator('[data-act="set.account"]').first().click(); await p.waitForTimeout(900);
     await p.locator('[data-act="a.ask"]').click(); await p.waitForTimeout(400); await p.locator('[data-act="a.signout"]').click(); await p.waitForTimeout(2500);
-    say(await p.getByRole('button', { name: 'Create account' }).count() === 1, `${tag}: Sign out shows sign-in with Create account`); await r.apply(); await check('sign in');
+    say(await p.getByRole('button', { name: /^Create (an )?account$/ }).count() === 1, `${tag}: Sign out shows sign-in with Create account`); await r.apply(); await check('sign in');
     say(!r.errs.length, `${tag}: no JS errors ${r.errs.slice(0, 3).join(' | ')}`);
     await r.b.close();
   }

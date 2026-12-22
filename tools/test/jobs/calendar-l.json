@@ -667,7 +667,7 @@
     "click": ".sheet [data-chg=\"cal.set|reminders.on\"]"
    },
    {
-    "expect": "Alerts show while the app is open"
+    "expect": ".sheet [data-chg=\"cal.set|reminders.on\"]:checked"
    }
   ]
  },

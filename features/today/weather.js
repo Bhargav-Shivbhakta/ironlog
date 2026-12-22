@@ -94,7 +94,7 @@ export function lineHTML() { if (state && !state.on) return ''; const { l, html 
 export const cardHTML = () => { const l = lineText(); return state && !state.on ? `${ic('cloud')}<span>Weather is off</span>` : `${ic(l.icon)}<span>${l.html}</span>`; };
 function paint(root) {
   if (!state) return;
-  if (state.on) for (const host of root.querySelectorAll('.p-top, .mast, .hero-c')) {      // switched back on: the line comes back without a redraw
+  if (state.on) for (const host of root.querySelectorAll('.p-top, .mast, .hero-c, .td-ah')) {      // switched back on: the line comes back without a redraw
     if (!host.querySelector('.wxline')) (host.classList.contains('hero-c') ? host.querySelector('h1') : host.lastElementChild)?.insertAdjacentHTML('afterend', lineHTML());
   }
   for (const m of root.querySelectorAll('.mast[data-date]')) {      // the sun's path arrives with the place

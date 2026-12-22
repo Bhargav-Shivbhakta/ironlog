@@ -13,15 +13,15 @@ const PAGES = ['terms', 'privacy', 'health-disclaimer', 'refunds', 'cookies', 'a
     const out = await p.evaluate(async () => {
       const { signInScreen } = await import('/doors/signin.js'); document.body.innerHTML = '<div id="si"></div>'; const root = document.getElementById('si');
       const calls = []; const identity = { signIn: async () => ({}), signUp: async (x) => { calls.push(x); if (x.birthDate === '2011-01-01') throw Object.assign(new Error('x'), { code: 'account/too-young' }); return { uid: 'u' }; } };
-      signInScreen({ root, identity }); const f = root.querySelector('form'), err = () => root.querySelector('[data-err]').textContent;
+      signInScreen({ root, identity }); const f = root.querySelector('form'), e0 = root.querySelector('[data-err]'), err = () => (root.contains(e0) ? e0.textContent : '');
       const shown = (sel) => [...root.querySelectorAll(sel)].map((e) => getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0);
       const log = { signInHidden: shown('[data-create]'), boxes: f.querySelectorAll('input[type=checkbox]').length, ticked: [...f.querySelectorAll('input[type=checkbox]')].some((b) => b.checked) };
       root.querySelector('[data-forgot]').click(); log.resetPwShown = shown('[name=password]')[0]; root.querySelector('[data-mode]').click();
       root.querySelector('[data-mode]').click(); log.createShown = shown('[data-create]'); log.title = root.querySelector('h1').textContent;
+      const links = [...root.querySelectorAll('a[href*="/app/legal/"]')].map((a) => a.getAttribute('href'));
       const go = async (dob, boxes) => { f.email.value = 'a@example.test'; f.password.value = 'longenough1'; f.birthDate.value = dob; for (const b of f.querySelectorAll('input[type=checkbox]')) b.checked = boxes; f.requestSubmit(); await new Promise((s) => setTimeout(s, 40)); return err(); };
       log.noDob = await go('', true); log.noBoxes = await go('1990-01-01', false); log.young = await go('2011-01-01', true); log.youngAgain = await go('1990-01-01', true);
       sessionStorage.removeItem('hub.ageStop'); log.ok = await go('1990-01-01', true); log.calls = calls.map((c) => [c.birthDate, c.accept]);
-      const links = [...document.querySelectorAll('a[href*="/app/legal/"]')].map((a) => a.getAttribute('href'));
       log.links = await Promise.all([...new Set(links)].map(async (h) => (await fetch(h)).status));
       // the banner
       const { verifyBanner } = await import('/doors/account.js'); const { setIconBase } = await import('/core/ui/icon.js'); setIconBase('/design/kit/icons.svg');
@@ -43,7 +43,7 @@ const PAGES = ['terms', 'privacy', 'health-disclaimer', 'refunds', 'cookies', 'a
     ok(r.errs.length === 0, `no page errors ${r.errs.join(' | ')} ${w}`);
     for (const larger of [false, true]) for (const slug of PAGES) {
       await p.goto(`http://hub.test/app/legal/${slug}.html`); await p.waitForTimeout(150);
-      if (larger) await p.evaluate(() => document.documentElement.setAttribute('data-text', 'larger'));
+      if (larger) await p.evaluate(() => document.documentElement.setAttribute('data-text-size', 'large'));
       const c = await p.evaluate(() => {
         const over = document.documentElement.scrollWidth > innerWidth + 1;
         const clipped = [...document.querySelectorAll('p,li,td,th,h1,h2,a')].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === 'hidden').length;

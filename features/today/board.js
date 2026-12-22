@@ -22,7 +22,7 @@ export const drawnSize = (item, cols) => { const [c, r] = spanFor(item.size, col
 function headHTML(ctx, cards) {
   if (ctx.edit) return `<header class="td-ah"><h1>Edit Today</h1></header>`;       // Layouts, undo, redo and Done are the top bar's
   const tool = (act, icon, label, more = '') => `<button type="button" class="icon-btn" data-act="${act}" aria-label="${label}"${more}>${ic(icon)}</button>`;
-  return `<header class="td-ah"><h1><button type="button" class="who-btn" aria-haspopup="menu" data-act="person.menu">${bandOf(ctx.minutes).greet}</button></h1>${ctx.wx()}<div class="td-tools">` +
+  return `<header class="td-ah banner-slot"><h1><button type="button" class="who-btn" aria-haspopup="menu" data-act="person.menu">${bandOf(ctx.minutes).greet}</button></h1>${ctx.wx()}<div class="td-tools">` +
     tool('lay.add', 'plus', 'Add a widget') + tool('lay.edit', 'pencil', 'Edit Today') +
     tool('panel.toggle', 'panel-right', `${ctx.panelOn ? 'Hide' : 'Show'} side panel${cards && !ctx.panelOn ? `, ${cards} cards` : ''}`, ` aria-pressed="${ctx.panelOn}"`) + `</div></header>`;
 }

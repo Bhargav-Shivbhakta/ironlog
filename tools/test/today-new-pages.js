@@ -119,7 +119,7 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
       await p.evaluate(() => document.documentElement.removeAttribute('data-text-size')); await p.waitForTimeout(400);
       const fits = (await pages()).every(x => !x.over);
       counts[id] = n; const wantL = look === 'daylight' ? 6 : (look === 'almanac' ? { big: 8, compact: 7 } : { big: 9 })[id] || 8;      // Almanac: the shared strip and the week fit under the last widgets in Big picture and Compact
-      say(n === 6 && nl === wantL && fits, 'preset ' + id + ': ' + n + ' pages at normal text (Larger text: ' + nl + '), every page fits');
+      say(n === 6 && nl === wantL && fits, 'preset ' + id + ': ' + n + ' pages at normal text (Larger text: ' + nl + ', expected ' + wantL + '), ' + (fits ? 'every page fits' : 'a page overflows') + ' [' + look + ']');
     }
     await p.locator(B + ' [data-act="lay.undo"]').click(); await p.waitForTimeout(300);
     const und = await p.evaluate(() => [...document.querySelectorAll('#shell .tpage')].map(pg => [...pg.querySelectorAll('.wgrid .widget')].map(w => w.className.match(/widget--(\w)/)[1]).join('')).join('|'));
