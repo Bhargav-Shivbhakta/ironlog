@@ -1,0 +1,16 @@
+$ node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&mode=empty#grocery-pantry' --widths 1024,1440 --larger --no-toast
+precision 1024 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(82) js:PASS
+precision 1024 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(79) js:PASS
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(83) js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(83) js:PASS
+almanac 1024 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(82) js:PASS
+almanac 1024 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(79) js:PASS
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(83) js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(83) js:PASS
+daylight 1024 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(82) js:PASS
+daylight 1024 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(79) js:PASS
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(83) js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(83) js:PASS
+RESULT: PASS (0 warnings)
+
+

@@ -1,0 +1,10 @@
+request: gl-hist-mxxz1v9m by builder
+PASS 55s #1 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-history' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 28s #2 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&theme=dark#grocery-history' --widths 1024,1440 --larger --no-toast
+PASS 28s #3 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&mode=long#grocery-history' --widths 1024,1440 --larger --no-toast
+PASS 29s #4 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&mode=long#grocery-list' --widths 1024,1440 --larger --no-toast
+PASS 29s #5 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&mode=long#grocery-pantry' --widths 1024,1440 --larger --no-toast
+PASS 28s #6 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&mode=empty#grocery-list' --widths 1024,1440 --larger --no-toast
+PASS 29s #7 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&mode=empty#grocery-pantry' --widths 1024,1440 --larger --no-toast
+PASS 37s #8 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-list' --widths 1024,1280,1440,1920 --larger --no-toast --looks almanac,daylight
+PASS 18s #9 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-shop' --widths 1024,1440 --larger --no-toast --looks almanac,daylight
