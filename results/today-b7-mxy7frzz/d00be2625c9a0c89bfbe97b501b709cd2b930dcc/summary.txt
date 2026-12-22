@@ -1,0 +1,4 @@
+request: today-b7-mxy7frzz by builder
+PASS 80s #1 firestore + storage rules (emulator)
+FAIL 33s #2 node tools/release/build.js --out dist >/dev/null && node tools/perf/profile.js --runs 3 --vp phone,laptop --only today --root dist && node tools/perf/taps.js --root dist
+PASS 8s #3 node tools/release/build.js --out dist && node --test tools/release/build.test.js

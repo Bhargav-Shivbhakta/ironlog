@@ -1,0 +1,76 @@
+$ node tools/release/build.js --out dist && node --test tools/release/build.test.js
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| App | Widgets | View KB | Engine KB | CSS KB | Total KB | Over by |
+|---|---|--:|--:|--:|--:|--:|
+| training (peek) | training | 9.7 | 0.0 | 1.7 | 11.5 | 3.5 |
+| diet (peek) | diet | 7.5 | 0.0 | 1.1 | 8.6 | 0.6 |
+| skin (peek) | skin | 7.4 | 0.0 | 1.2 | 8.6 | 0.6 |
+| water (peek) | water | 7.0 | 0.0 | 1.5 | 8.5 | 0.5 |
+| chores (peek) | chores | 6.3 | 0.0 | 1.3 | 7.6 | - |
+| grocery (peek) | grocery, cook | 0.7 | 0.0 | 4.8 | 5.5 | - |
+| todo (peek) | todo, upnext | 1.2 | 0.0 | 3.8 | 4.9 | - |
+| schedule (peek) | schedule | 0.4 | 0.0 | 4.4 | 4.8 | - |
+| calendar (peek) | calendar | 0.4 | 0.0 | 4.3 | 4.8 | - |
+| pledge (peek) | pledge | 0.4 | 0.0 | 3.8 | 4.2 | - |
+| notes (peek) | notes | 0.8 | 0.0 | 3.4 | 4.1 | - |
+| clock (peek) | clock | 1.0 | 0.0 | 3.0 | 4.0 | - |
+| budget (peek) | budget | 0.5 | 0.0 | 2.8 | 3.2 | - |
+4 of 13 apps are over the budget; 0 are over their recorded debt (the build fails for those).
+dist: 620 files, 6277 KB raw / 2337 KB gzip; version r9fb5c46c
+shell (a door's JS 30 files + kit CSS + Today CSS + icons; Today's code, 14 files, loads on the Today door): 313 KB raw / 86 KB gzip, 34 files + the page
+TAP version 13
+# (node:4453) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/tools/release/build.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/tools/release/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every door page points at hashed files that exist, with one module entry
+ok 1 - every door page points at hashed files that exist, with one module entry
+  ---
+  duration_ms: 5.494683
+  type: 'test'
+  ...
+# Subtest: the shell carries no app engine: an app opens only when its widget is drawn
+ok 2 - the shell carries no app engine: an app opens only when its widget is drawn
+  ---
+  duration_ms: 1.492134
+  type: 'test'
+  ...
+# Subtest: the shell stays inside the door budget: eager JS + kit CSS + Today CSS <= 80 KB gzip; with the hub, the precision look and the icon sprite <= 86.5 KB (was 85: the boot is split in three scripts so none runs over 50 ms on a phone, which costs about 1 KB of compression) (a guard: the budget of 80 KB including a door and its first widget is not met yet)
+ok 3 - the shell stays inside the door budget: eager JS + kit CSS + Today CSS <= 80 KB gzip; with the hub, the precision look and the icon sprite <= 86.5 KB (was 85: the boot is split in three scripts so none runs over 50 ms on a phone, which costs about 1 KB of compression) (a guard: the budget of 80 KB including a door and its first widget is not met yet)
+  ---
+  duration_ms: 1.736994
+  type: 'test'
+  ...
+# Subtest: the map written into each page names every feature stylesheet by its hashed file; the flat copies for new URL(import.meta.url) exist
+ok 4 - the map written into each page names every feature stylesheet by its hashed file; the flat copies for new URL(import.meta.url) exist
+  ---
+  duration_ms: 0.489109
+  type: 'test'
+  ...
+# Subtest: the service worker lists the shell exactly and its version follows the files
+ok 5 - the service worker lists the shell exactly and its version follows the files
+  ---
+  duration_ms: 1.161943
+  type: 'test'
+  ...
+# Subtest: names carry a content hash and the bundle is minified (gzip of the entry under 50 KB)
+ok 6 - names carry a content hash and the bundle is minified (gzip of the entry under 50 KB)
+  ---
+  duration_ms: 1.350677
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3880.086051
+(node:4425) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
