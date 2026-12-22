@@ -1,0 +1,15 @@
+request: nav-rest-mxycmyqo by builder
+PASS 13s #1 node tools/test/today-new-persist.js
+PASS 32s #2 node tools/test/today-new-toast.js
+PASS 128s #3 node tools/test/nav-check.js
+FAIL 333s #4 node tools/test/today-looks.js
+    FAIL 390 settings glass: contrast (23 texts) 4.37:1 13px "Apps"; 3.99:1 13px "Profile"
+    FAIL 390 household: a full one offers no Invite and says so
+    FAIL 390 household: locator.click: Timeout 8000ms exceeded.
+    FAIL 1440 household: a full one offers no Invite and says so
+    FAIL 1440 household: locator.click: Timeout 8000ms exceeded.
+PASS 2s #5 node tools/test/signin.js
+FAIL 9s #6 node tools/release/build.js --out /tmp/rel --no-budget && node --test tools/release/build.test.js
+    FAIL water: 9.9 KB (heaviest modules: features/water/views-core.js (5.6 KB min); engines/water/drinks.js (2.1 KB min); features/water/peek.js (1.7 KB min); engines/water/read.js (1.6 KB min); engines/water/totals.js (1.0 KB min); engines/water/config.js (0.9 KB min))
+    not ok 1 - tools/release/build.test.js
+    error: 'test failed'
