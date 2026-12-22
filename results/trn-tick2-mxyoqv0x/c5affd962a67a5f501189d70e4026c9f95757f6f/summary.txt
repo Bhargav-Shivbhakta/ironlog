@@ -1,0 +1,8 @@
+request: trn-tick2-mxyoqv0x by builder
+FAIL 452s #1 STATES=disabled,default THEME=light WIDTHS=1440 node tools/test/buttons.js 'app/index.html?widgets=training:L'
+    FAIL app/index.html?widgets=training:L 1440 precision light rest default · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #0C7568 1.4
+    FAIL app/index.html?widgets=training:L 1440 daylight light rest default · button.btn.btn--s.btn--primary "New pledge" · icon #0C9684 on #097768 1.48
+FAIL 439s #2 STATES=disabled,default THEME=dark WIDTHS=1440 node tools/test/buttons.js 'app/index.html?widgets=training:L'
+    FAIL app/index.html?widgets=training:L 1440 precision dark rest default · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #319F91 1.24
+    FAIL app/index.html?widgets=training:L 1440 almanac dark rest default · button.btn.btn--s.btn--primary "New pledge" · icon #1F8F84 on #4CA59D 1.35
+PASS 86s #3 DIST=dist node tools/release/build.js --out dist --no-budget > /dev/null && DIST=dist node tools/test/training-launch.js offline

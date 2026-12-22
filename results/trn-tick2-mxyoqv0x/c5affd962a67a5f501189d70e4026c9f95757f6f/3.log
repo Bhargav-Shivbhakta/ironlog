@@ -1,0 +1,19 @@
+$ DIST=dist node tools/release/build.js --out dist --no-budget > /dev/null && DIST=dist node tools/test/training-launch.js offline
+PASS offline 390: the door opens with the network off
+    INFO offline 390: dev demo (memory store): the set after the reload is gone, as after an online reload (control: online reload: gone); release path: training-offline-real.js
+PASS offline 390: every file came from the device
+PASS offline 390: no JS errors
+PASS offline 1440: the door opens with the network off
+    INFO offline 1440: dev demo (memory store): the set after the reload is gone, as after an online reload (control: online reload: gone); release path: training-offline-real.js
+PASS offline 1440: History opens
+PASS offline 1440: the laptop page stylesheet is in
+PASS offline 1440: an exercise demo draws
+PASS offline 1440: every file came from the device
+PASS offline 1440: no JS errors
+ALL PASS
+(node:11240) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+

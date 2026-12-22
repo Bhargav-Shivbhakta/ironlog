@@ -1,0 +1,63 @@
+$ STATES=disabled,default THEME=dark WIDTHS=1440 node tools/test/buttons.js 'app/index.html?widgets=training:L'
+buttons.js: 561 control-state measurements (473 labels, 323 icons) over app/index.html?widgets=training:L · looks precision/almanac/daylight · dark · disabled/default
+below target: 2 (2 distinct)
+  FAIL app/index.html?widgets=training:L 1440 precision dark rest default · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #319F91 1.24
+  FAIL app/index.html?widgets=training:L 1440 almanac dark rest default · button.btn.btn--s.btn--primary "New pledge" · icon #1F8F84 on #4CA59D 1.35
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 29
+behind an open sheet (measured in the rest scene instead): 443
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/index.html?widgets=training:L 1440 precision dark  rest 0s 0
+app/index.html?widgets=training:L 1440 precision dark  trn-checkin 13s 129
+app/index.html?widgets=training:L 1440 precision dark  trn-checkin-night 8s 143
+app/index.html?widgets=training:L 1440 precision dark  trn-more 7s 145
+app/index.html?widgets=training:L 1440 precision dark  trn-workout 8s 149
+app/index.html?widgets=training:L 1440 precision dark  trn-swap 7s 163
+app/index.html?widgets=training:L 1440 precision dark  trn-warm 7s 165
+app/index.html?widgets=training:L 1440 precision dark  trn-guided 19s 169
+app/index.html?widgets=training:L 1440 precision dark  trn-cardio 8s 173
+app/index.html?widgets=training:L 1440 precision dark  trn-plates 7s 179
+app/index.html?widgets=training:L 1440 precision dark  trn-add 7s 179
+app/index.html?widgets=training:L 1440 precision dark  trn-insights 7s 181
+app/index.html?widgets=training:L 1440 precision dark  trn-history 6s 183
+app/index.html?widgets=training:L 1440 precision dark  trn-start 11s 185
+app/index.html?widgets=training:L 1440 precision dark  trn-ready 7s 185
+app/index.html?widgets=training:L 1440 precision dark  trn-target 8s 191
+app/index.html?widgets=training:L 1440 precision dark  trn-logging 9s 191
+app/index.html?widgets=training:L 1440 almanac dark  rest 5s 191
+app/index.html?widgets=training:L 1440 almanac dark  trn-checkin 12s 326
+app/index.html?widgets=training:L 1440 almanac dark  trn-checkin-night 7s 340
+app/index.html?widgets=training:L 1440 almanac dark  trn-more 7s 342
+app/index.html?widgets=training:L 1440 almanac dark  trn-workout 7s 346
+app/index.html?widgets=training:L 1440 almanac dark  trn-swap 7s 360
+app/index.html?widgets=training:L 1440 almanac dark  trn-warm 7s 362
+app/index.html?widgets=training:L 1440 almanac dark  trn-guided 19s 366
+app/index.html?widgets=training:L 1440 almanac dark  trn-cardio 7s 370
+app/index.html?widgets=training:L 1440 almanac dark  trn-plates 7s 376
+app/index.html?widgets=training:L 1440 almanac dark  trn-add 6s 376
+app/index.html?widgets=training:L 1440 almanac dark  trn-insights 7s 378
+app/index.html?widgets=training:L 1440 almanac dark  trn-history 7s 380
+app/index.html?widgets=training:L 1440 almanac dark  trn-start 11s 382
+app/index.html?widgets=training:L 1440 almanac dark  trn-ready 6s 382
+app/index.html?widgets=training:L 1440 almanac dark  trn-target 7s 388
+app/index.html?widgets=training:L 1440 almanac dark  trn-logging 9s 388
+app/index.html?widgets=training:L 1440 daylight dark  rest 5s 388
+app/index.html?widgets=training:L 1440 daylight dark  trn-checkin 14s 519
+app/index.html?widgets=training:L 1440 daylight dark  trn-checkin-night 8s 533
+app/index.html?widgets=training:L 1440 daylight dark  trn-more 7s 535
+app/index.html?widgets=training:L 1440 daylight dark  trn-workout 8s 539
+app/index.html?widgets=training:L 1440 daylight dark  trn-swap 8s 555
+app/index.html?widgets=training:L 1440 daylight dark  trn-warm 7s 557
+app/index.html?widgets=training:L 1440 daylight dark  trn-guided 20s 561
+app/index.html?widgets=training:L 1440 daylight dark  trn-cardio 9s 567
+app/index.html?widgets=training:L 1440 daylight dark  trn-plates 8s 573
+app/index.html?widgets=training:L 1440 daylight dark  trn-add 7s 573
+app/index.html?widgets=training:L 1440 daylight dark  trn-insights 8s 575
+app/index.html?widgets=training:L 1440 daylight dark  trn-history 7s 577
+app/index.html?widgets=training:L 1440 daylight dark  trn-start 12s 579
+app/index.html?widgets=training:L 1440 daylight dark  trn-ready 7s 579
+app/index.html?widgets=training:L 1440 daylight dark  trn-target 8s 585
+app/index.html?widgets=training:L 1440 daylight dark  trn-logging 9s 585
+
+
