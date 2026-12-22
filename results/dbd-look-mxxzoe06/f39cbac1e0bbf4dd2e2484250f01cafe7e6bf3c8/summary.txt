@@ -1,0 +1,6 @@
+request: dbd-look-mxxzoe06 by builder
+PASS 42s #1 node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L' --widths 390,820,1440 --larger --no-toast
+PASS 41s #2 node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L&theme=dark' --widths 390,820,1440 --larger --no-toast
+PASS 24s #3 node tools/test/buttons.js 'features/diet/dev.html?widgets=diet:L'
+PASS 24s #4 THEME=dark node tools/test/buttons.js 'features/diet/dev.html?widgets=diet:L&theme=dark'
+PASS 186s #5 node features/diet/sheets-check.cjs --widths 390,1440 --looks precision,almanac,daylight --dark --only app-library,app-progress,app-history,app-backup,settings,meal,day,week,log
