@@ -1,0 +1,990 @@
+$ node --test --test-concurrency=2 $(git ls-files 'features/water/*.test.js' 'features/water/**/*.test.js' 'engines/water/**/*.test.js' 'engines/notify/**/*.test.js' features/integration/round3.test.js features/integration/round4.test.js)
+TAP version 13
+# Subtest: done: asks the source app to mark it done, learns the time, and works from the message id or the notice id
+ok 1 - done: asks the source app to mark it done, learns the time, and works from the message id or the notice id
+  ---
+  duration_ms: 16.105347
+  type: 'test'
+  ...
+# Subtest: snooze: comes back after 10, 30 or 60 minutes (30 if the number is odd), at most 3 times
+ok 2 - snooze: comes back after 10, 30 or 60 minutes (30 if the number is odd), at most 3 times
+  ---
+  duration_ms: 1.551873
+  type: 'test'
+  ...
+# Subtest: snooze: a snoozed notice rings again without using up the daily cap
+ok 3 - snooze: a snoozed notice rings again without using up the daily cap
+  ---
+  duration_ms: 0.722012
+  type: 'test'
+  ...
+# Subtest: later: moves to the learned time next time round, or three hours on when nothing is learned; never past the deadline
+ok 4 - later: moves to the learned time next time round, or three hours on when nothing is learned; never past the deadline
+  ---
+  duration_ms: 1.822488
+  type: 'test'
+  ...
+# Subtest: later: refused when it would land after the deadline, and not offered for safety
+ok 5 - later: refused when it would land after the deadline, and not offered for safety
+  ---
+  duration_ms: 0.802554
+  type: 'test'
+  ...
+# Subtest: bundles: snooze and later move every item; done is per item in the app; unknown ids and actions are refused
+ok 6 - bundles: snooze and later move every item; done is per item in the app; unknown ids and actions are refused
+  ---
+  duration_ms: 1.74711
+  type: 'test'
+  ...
+# Subtest: a planned message lists its action buttons
+ok 7 - a planned message lists its action buttons
+  ---
+  duration_ms: 0.39397
+  type: 'test'
+  ...
+# Subtest: push channel: writes the record functions/push/reminders.js reads (door, fireAt, title, body, state pending, urgent) under the person
+ok 8 - push channel: writes the record functions/push/reminders.js reads (door, fireAt, title, body, state pending, urgent) under the person
+  ---
+  duration_ms: 1.425783
+  type: 'test'
+  ...
+# Subtest: local channel: calls the native HHReminders plugin with an ISO time and the action ids; cancel by id
+ok 9 - local channel: calls the native HHReminders plugin with an ISO time and the action ids; cancel by id
+  ---
+  duration_ms: 0.397843
+  type: 'test'
+  ...
+# Subtest: one interface: the first available channel gets the message, the others never do
+ok 10 - one interface: the first available channel gets the message, the others never do
+  ---
+  duration_ms: 0.22591
+  type: 'test'
+  ...
+# Subtest: plan: a notice is handed to the channel ahead of time, and a change takes the old one back
+ok 11 - plan: a notice is handed to the channel ahead of time, and a change takes the old one back
+  ---
+  duration_ms: 3.536052
+  type: 'test'
+  ...
+# Subtest: plan: when the source says "done" elsewhere, the planned message is cancelled and nothing rings
+ok 12 - plan: when the source says "done" elsewhere, the planned message is cancelled and nothing rings
+  ---
+  duration_ms: 0.634696
+  type: 'test'
+  ...
+# Subtest: plan: the app was closed when it rang; on the next open the state catches up, nothing rings twice, and its buttons still work
+ok 13 - plan: the app was closed when it rang; on the next open the state catches up, nothing rings twice, and its buttons still work
+  ---
+  duration_ms: 1.006308
+  type: 'test'
+  ...
+# Subtest: plan: the cap and quiet hours are applied in advance, and it only looks 48 hours ahead
+ok 14 - plan: the cap and quiet hours are applied in advance, and it only looks 48 hours ahead
+  ---
+  duration_ms: 2.998874
+  type: 'test'
+  ...
+# Subtest: a person with no channel gets nothing sent but the engine still keeps the in-app inbox
+ok 15 - a person with no channel gets nothing sent but the engine still keeps the in-app inbox
+  ---
+  duration_ms: 0.324064
+  type: 'test'
+  ...
+# Subtest: bundling: three due notices in one window become one "3 things this morning"; safety stands alone
+ok 16 - bundling: three due notices in one window become one "3 things this morning"; safety stands alone
+  ---
+  duration_ms: 16.268149
+  type: 'test'
+  ...
+# Subtest: bundling: a window is a window: notices 3 hours apart stay separate; nudges and dues do not mix
+ok 17 - bundling: a window is a window: notices 3 hours apart stay separate; nudges and dues do not mix
+  ---
+  duration_ms: 1.417222
+  type: 'test'
+  ...
+# Subtest: bundling: a soft notice a few minutes later joins the one going out (look-ahead), a due one only within 10 minutes
+ok 18 - bundling: a soft notice a few minutes later joins the one going out (look-ahead), a due one only within 10 minutes
+  ---
+  duration_ms: 1.743611
+  type: 'test'
+  ...
+# Subtest: bundling: direct tone says it plainly
+ok 19 - bundling: direct tone says it plainly
+  ---
+  duration_ms: 1.34898
+  type: 'test'
+  ...
+# Subtest: cap: nudges and tips stop at the daily cap; safety and due always pass, even with a cap of 0
+ok 20 - cap: nudges and tips stop at the daily cap; safety and due always pass, even with a cap of 0
+  ---
+  duration_ms: 2.25407
+  type: 'test'
+  ...
+# Subtest: cap: one tip a day; the cap counts per day, so tomorrow starts fresh
+ok 21 - cap: one tip a day; the cap counts per day, so tomorrow starts fresh
+  ---
+  duration_ms: 0.873349
+  type: 'test'
+  ...
+# Subtest: priority pass-through: safety ignores quiet hours, pause, switches and focus; due and nudge do not
+ok 22 - priority pass-through: safety ignores quiet hours, pause, switches and focus; due and nudge do not
+  ---
+  duration_ms: 0.84945
+  type: 'test'
+  ...
+# Subtest: dedupe: the same key is one notice; a pending one is updated, a sent one is a duplicate
+ok 23 - dedupe: the same key is one notice; a pending one is updated, a sent one is a duplicate
+  ---
+  duration_ms: 0.637578
+  type: 'test'
+  ...
+# Subtest: dedupe: the default key is app + kind + item + day, so the same chore tomorrow is a new notice
+ok 24 - dedupe: the default key is app + kind + item + day, so the same chore tomorrow is a new notice
+  ---
+  duration_ms: 1.011367
+  type: 'test'
+  ...
+# Subtest: skip if done: the source app is asked at fire time; done things are dropped, and counted
+ok 25 - skip if done: the source app is asked at fire time; done things are dropped, and counted
+  ---
+  duration_ms: 0.640206
+  type: 'test'
+  ...
+# Subtest: invalid notices are refused
+ok 26 - invalid notices are refused
+  ---
+  duration_ms: 0.573598
+  type: 'test'
+  ...
+# Subtest: learned timing: needs 4 samples; before that it is the default and says so
+ok 27 - learned timing: needs 4 samples; before that it is the default and says so
+  ---
+  duration_ms: 1.172075
+  type: 'test'
+  ...
+# Subtest: learned timing: the busiest 30-minute bucket wins; odd times far away are ignored; the explanation counts them
+ok 28 - learned timing: the busiest 30-minute bucket wins; odd times far away are ignored; the explanation counts them
+  ---
+  duration_ms: 0.193934
+  type: 'test'
+  ...
+# Subtest: learned timing: only the last 30 count, so a changed habit moves the time
+ok 29 - learned timing: only the last 30 count, so a changed habit moves the time
+  ---
+  duration_ms: 0.215911
+  type: 'test'
+  ...
+# Subtest: learned timing: late-night habits wrap around midnight
+ok 30 - learned timing: late-night habits wrap around midnight
+  ---
+  duration_ms: 0.104746
+  type: 'test'
+  ...
+# Subtest: learned timing: the engine places a flexible notice at the learned time, and acting teaches it
+ok 31 - learned timing: the engine places a flexible notice at the learned time, and acting teaches it
+  ---
+  duration_ms: 14.422782
+  type: 'test'
+  ...
+# Subtest: learned timing: a flexible notice never lands past its deadline, and observe() teaches without a notification
+ok 32 - learned timing: a flexible notice never lands past its deadline, and observe() teaches without a notification
+  ---
+  duration_ms: 0.684616
+  type: 'test'
+  ...
+# Subtest: plugin first, then the browser, else none
+ok 33 - plugin first, then the browser, else none
+  ---
+  duration_ms: 0.606532
+  type: 'test'
+  ...
+# Subtest: privacy: the scanner flags weight, money, health, allergen and skin words, and passes everyday ones
+ok 34 - privacy: the scanner flags weight, money, health, allergen and skin words, and passes everyday ones
+  ---
+  duration_ms: 3.832481
+  type: 'test'
+  ...
+# Subtest: privacy: a private app (Training, Diet, Budget, Skin) never shows its words, even if the source supplies a lock text
+ok 35 - privacy: a private app (Training, Diet, Budget, Skin) never shows its words, even if the source supplies a lock text
+  ---
+  duration_ms: 0.319222
+  type: 'test'
+  ...
+# Subtest: privacy: other apps show generic words by default; titles only when the person allows it and the text is clean
+ok 36 - privacy: other apps show generic words by default; titles only when the person allows it and the text is clean
+  ---
+  duration_ms: 0.704319
+  type: 'test'
+  ...
+# Subtest: privacy: end to end, nothing sensitive reaches a message title or body, whatever the notice says
+ok 37 - privacy: end to end, nothing sensitive reaches a message title or body, whatever the notice says
+  ---
+  duration_ms: 20.566734
+  type: 'test'
+  ...
+# Subtest: privacy: a bundle mixes apps, so its words are always generic
+ok 38 - privacy: a bundle mixes apps, so its words are always generic
+  ---
+  duration_ms: 0.746548
+  type: 'test'
+  ...
+# Subtest: privacy: the last-line check throws if sensitive text ever reaches a message
+ok 39 - privacy: the last-line check throws if sensitive text ever reaches a message
+  ---
+  duration_ms: 0.326447
+  type: 'test'
+  ...
+# Subtest: wording: gentle and direct, plain words, no numbers or percentages in a headline (U-10)
+ok 40 - wording: gentle and direct, plain words, no numbers or percentages in a headline (U-10)
+  ---
+  duration_ms: 0.238879
+  type: 'test'
+  ...
+# Subtest: quiet hours: a nudge in the night waits until 07:00 when its deadline allows; the next morning it rings
+ok 41 - quiet hours: a nudge in the night waits until 07:00 when its deadline allows; the next morning it rings
+  ---
+  duration_ms: 18.168064
+  type: 'test'
+  ...
+# Subtest: quiet hours: a nudge whose deadline is inside the quiet time is dropped; a due notice still rings
+ok 42 - quiet hours: a nudge whose deadline is inside the quiet time is dropped; a due notice still rings
+  ---
+  duration_ms: 1.126728
+  type: 'test'
+  ...
+# Subtest: quiet hours: a due notice waits for the end of quiet time when it can, and a pile becomes one message
+ok 43 - quiet hours: a due notice waits for the end of quiet time when it can, and a pile becomes one message
+  ---
+  duration_ms: 2.816766
+  type: 'test'
+  ...
+# Subtest: quiet hours switched off, or a window that crosses midnight, or a window inside the day
+ok 44 - quiet hours switched off, or a window that crosses midnight, or a window inside the day
+  ---
+  duration_ms: 0.446823
+  type: 'test'
+  ...
+# Subtest: quiet hours follow the person's own zone
+ok 45 - quiet hours follow the person's own zone
+  ---
+  duration_ms: 0.36142
+  type: 'test'
+  ...
+# Subtest: focus: a running work session holds a nudge until it ends; a paused one or a break does not
+ok 46 - focus: a running work session holds a nudge until it ends; a paused one or a break does not
+  ---
+  duration_ms: 0.851198
+  type: 'test'
+  ...
+# Subtest: sleep: a sleep window from Clock holds notices even when quiet hours are off
+ok 47 - sleep: a sleep window from Clock holds notices even when quiet hours are off
+  ---
+  duration_ms: 1.218104
+  type: 'test'
+  ...
+# Subtest: pause everything today: safety passes, due is held, nudge and tip dropped; it ends by itself tomorrow
+ok 48 - pause everything today: safety passes, due is held, nudge and tip dropped; it ends by itself tomorrow
+  ---
+  duration_ms: 1.654995
+  type: 'test'
+  ...
+# Subtest: switches: per app and per kind, and "everything off"
+ok 49 - switches: per app and per kind, and "everything off"
+  ---
+  duration_ms: 0.980042
+  type: 'test'
+  ...
+# Subtest: exact: an alarm or timer rings on time through quiet hours, focus, sleep, pause and the cap, alone; only its switch stops it
+ok 50 - exact: an alarm or timer rings on time through quiet hours, focus, sleep, pause and the cap, alone; only its switch stops it
+  ---
+  duration_ms: 1.618748
+  type: 'test'
+  ...
+# Subtest: pause today: due is held to the first allowed window of the next day (after quiet hours), never dropped; nudges and tips are dropped
+ok 51 - pause today: due is held to the first allowed window of the next day (after quiet hours), never dropped; nudges and tips are dropped
+  ---
+  duration_ms: 1.282349
+  type: 'test'
+  ...
+# Subtest: DST: quiet hours end at 07:00 on the wall clock the night the clocks go forward (2027-03-28) and back (2027-10-31)
+ok 52 - DST: quiet hours end at 07:00 on the wall clock the night the clocks go forward (2027-03-28) and back (2027-10-31)
+  ---
+  duration_ms: 0.888468
+  type: 'test'
+  ...
+# Subtest: DST: a nudge held through the night of the change rings at 07:00 local; a learned 07:30 stays 07:30 local on both change days
+ok 53 - DST: a nudge held through the night of the change rings at 07:00 local; a learned 07:30 stays 07:30 local on both change days
+  ---
+  duration_ms: 1.894583
+  type: 'test'
+  ...
+# Subtest: 30 days, early-bird: one row of counts per day, and what went out adds up to the counts
+ok 54 - 30 days, early-bird: one row of counts per day, and what went out adds up to the counts
+  ---
+  duration_ms: 232.193008
+  type: 'test'
+  ...
+# Subtest: 30 days, early-bird: nudges and tips never pass the daily cap of 4; one tip a day at most
+ok 55 - 30 days, early-bird: nudges and tips never pass the daily cap of 4; one tip a day at most
+  ---
+  duration_ms: 0.301681
+  type: 'test'
+  ...
+# Subtest: 30 days, early-bird: safety and due always get through: every one is delivered or was already done
+ok 56 - 30 days, early-bird: safety and due always get through: every one is delivered or was already done
+  ---
+  duration_ms: 0.459159
+  type: 'test'
+  ...
+# Subtest: 30 days, early-bird: nothing but safety (and a due notice that cannot wait) rings in quiet hours; nudges and tips never do
+ok 57 - 30 days, early-bird: nothing but safety (and a due notice that cannot wait) rings in quiet hours; nudges and tips never do
+  ---
+  duration_ms: 0.501407
+  type: 'test'
+  ...
+# Subtest: 30 days, early-bird: bundles say "N things this morning" in plain words, and no lock text carries anything sensitive
+ok 58 - 30 days, early-bird: bundles say "N things this morning" in plain words, and no lock text carries anything sensitive
+  ---
+  duration_ms: 1.025687
+  type: 'test'
+  ...
+# Subtest: 30 days, early-bird: it learns the person's own times; nudges land near them more often by week 4
+ok 59 - 30 days, early-bird: it learns the person's own times; nudges land near them more often by week 4
+  ---
+  duration_ms: 0.94388
+  type: 'test'
+  ...
+# Subtest: 30 days, night-owl: one row of counts per day, and what went out adds up to the counts
+ok 60 - 30 days, night-owl: one row of counts per day, and what went out adds up to the counts
+  ---
+  duration_ms: 204.978798
+  type: 'test'
+  ...
+# Subtest: 30 days, night-owl: nudges and tips never pass the daily cap of 5; one tip a day at most
+ok 61 - 30 days, night-owl: nudges and tips never pass the daily cap of 5; one tip a day at most
+  ---
+  duration_ms: 0.131695
+  type: 'test'
+  ...
+# Subtest: 30 days, night-owl: safety and due always get through: every one is delivered or was already done
+ok 62 - 30 days, night-owl: safety and due always get through: every one is delivered or was already done
+  ---
+  duration_ms: 0.411192
+  type: 'test'
+  ...
+# Subtest: 30 days, night-owl: nothing but safety (and a due notice that cannot wait) rings in quiet hours; nudges and tips never do
+ok 63 - 30 days, night-owl: nothing but safety (and a due notice that cannot wait) rings in quiet hours; nudges and tips never do
+  ---
+  duration_ms: 0.569475
+  type: 'test'
+  ...
+# Subtest: 30 days, night-owl: bundles say "N things this morning" in plain words, and no lock text carries anything sensitive
+ok 64 - 30 days, night-owl: bundles say "N things this morning" in plain words, and no lock text carries anything sensitive
+  ---
+  duration_ms: 0.457832
+  type: 'test'
+  ...
+# Subtest: 30 days, night-owl: it learns the person's own times; nudges land near them more often by week 4
+ok 65 - 30 days, night-owl: it learns the person's own times; nudges land near them more often by week 4
+  ---
+  duration_ms: 0.570426
+  type: 'test'
+  ...
+# Subtest: 30 days, shift-worker: one row of counts per day, and what went out adds up to the counts
+ok 66 - 30 days, shift-worker: one row of counts per day, and what went out adds up to the counts
+  ---
+  duration_ms: 214.40795
+  type: 'test'
+  ...
+# Subtest: 30 days, shift-worker: nudges and tips never pass the daily cap of 3; one tip a day at most
+ok 67 - 30 days, shift-worker: nudges and tips never pass the daily cap of 3; one tip a day at most
+  ---
+  duration_ms: 0.074125
+  type: 'test'
+  ...
+# Subtest: 30 days, shift-worker: safety and due always get through: every one is delivered or was already done
+ok 68 - 30 days, shift-worker: safety and due always get through: every one is delivered or was already done
+  ---
+  duration_ms: 0.114608
+  type: 'test'
+  ...
+# Subtest: 30 days, shift-worker: nothing but safety (and a due notice that cannot wait) rings in quiet hours; nudges and tips never do
+ok 69 - 30 days, shift-worker: nothing but safety (and a due notice that cannot wait) rings in quiet hours; nudges and tips never do
+  ---
+  duration_ms: 0.105672
+  type: 'test'
+  ...
+# Subtest: 30 days, shift-worker: bundles say "N things this morning" in plain words, and no lock text carries anything sensitive
+ok 70 - 30 days, shift-worker: bundles say "N things this morning" in plain words, and no lock text carries anything sensitive
+  ---
+  duration_ms: 0.24448
+  type: 'test'
+  ...
+# Subtest: 30 days, shift-worker: it learns the person's own times; nudges land near them more often by week 4
+ok 71 - 30 days, shift-worker: it learns the person's own times; nudges land near them more often by week 4
+  ---
+  duration_ms: 0.336488
+  type: 'test'
+  ...
+# Subtest: 30 days, busy-parent: one row of counts per day, and what went out adds up to the counts
+ok 72 - 30 days, busy-parent: one row of counts per day, and what went out adds up to the counts
+  ---
+  duration_ms: 246.730624
+  type: 'test'
+  ...
+# Subtest: 30 days, busy-parent: nudges and tips never pass the daily cap of 3; one tip a day at most
+ok 73 - 30 days, busy-parent: nudges and tips never pass the daily cap of 3; one tip a day at most
+  ---
+  duration_ms: 0.071803
+  type: 'test'
+  ...
+# Subtest: 30 days, busy-parent: safety and due always get through: every one is delivered or was already done
+ok 74 - 30 days, busy-parent: safety and due always get through: every one is delivered or was already done
+  ---
+  duration_ms: 0.135386
+  type: 'test'
+  ...
+# Subtest: 30 days, busy-parent: nothing but safety (and a due notice that cannot wait) rings in quiet hours; nudges and tips never do
+ok 75 - 30 days, busy-parent: nothing but safety (and a due notice that cannot wait) rings in quiet hours; nudges and tips never do
+  ---
+  duration_ms: 0.151858
+  type: 'test'
+  ...
+# Subtest: 30 days, busy-parent: bundles say "N things this morning" in plain words, and no lock text carries anything sensitive
+ok 76 - 30 days, busy-parent: bundles say "N things this morning" in plain words, and no lock text carries anything sensitive
+  ---
+  duration_ms: 0.212251
+  type: 'test'
+  ...
+# Subtest: 30 days, busy-parent: it learns the person's own times; nudges land near them more often by week 4
+ok 77 - 30 days, busy-parent: it learns the person's own times; nudges land near them more often by week 4
+  ---
+  duration_ms: 0.315133
+  type: 'test'
+  ...
+# Subtest: 30 days: pause everything today (busy-parent, day 10) lets only safety through and ends by itself
+ok 78 - 30 days: pause everything today (busy-parent, day 10) lets only safety through and ends by itself
+  ---
+  duration_ms: 0.147675
+  type: 'test'
+  ...
+# Subtest: 30 days: the same seed gives the same counts (so the table can be trusted and compared)
+ok 79 - 30 days: the same seed gives the same counts (so the table can be trusted and compared)
+  ---
+  duration_ms: 167.245925
+  type: 'test'
+  ...
+# Subtest: 30 days: the people differ: a busy person hits the cap far more often than an early bird
+ok 80 - 30 days: the people differ: a busy person hits the cap far more often than an early bird
+  ---
+  duration_ms: 0.224048
+  type: 'test'
+  ...
+# Subtest: files under 300 lines; the numbers and word lists live in config.js
+ok 81 - files under 300 lines; the numbers and word lists live in config.js
+  ---
+  duration_ms: 1.279471
+  type: 'test'
+  ...
+# Subtest: the engine imports no browser, UI, app folder or live-app file; apps are never imported
+ok 82 - the engine imports no browser, UI, app folder or live-app file; apps are never imported
+  ---
+  duration_ms: 0.751565
+  type: 'test'
+  ...
+# Subtest: no personal data in the code or the fixtures
+ok 83 - no personal data in the code or the fixtures
+  ---
+  duration_ms: 0.762321
+  type: 'test'
+  ...
+# Subtest: weather bonus: +250 per full 5 C above 24 (30 C = 250, 35 C = 500), +250 when 28 C and 70 % humid, capped at 1000
+ok 84 - weather bonus: +250 per full 5 C above 24 (30 C = 250, 35 C = 500), +250 when 28 C and 70 % humid, capped at 1000
+  ---
+  duration_ms: 0.749454
+  type: 'test'
+  ...
+# Subtest: weather client: request is rounded to a city, answer validated
+ok 85 - weather client: request is rounded to a city, answer validated
+  ---
+  duration_ms: 0.891101
+  type: 'test'
+  ...
+# Subtest: weather client errors: each one has a code and a plain message
+ok 86 - weather client errors: each one has a code and a plain message
+  ---
+  duration_ms: 21.59178
+  type: 'test'
+  ...
+# Subtest: one retry on a timeout or an upstream error, none on a refusal
+ok 87 - one retry on a timeout or an upstream error, none on a refusal
+  ---
+  duration_ms: 0.334388
+  type: 'test'
+  ...
+# Subtest: code mapping
+ok 88 - code mapping
+  ---
+  duration_ms: 0.184878
+  type: 'test'
+  ...
+# Subtest: import: tops the day up once, never lowers, replaces its own drink, ignores bad rows
+ok 89 - import: tops the day up once, never lowers, replaces its own drink, ignores bad rows
+  ---
+  duration_ms: 0.607494
+  type: 'test'
+  ...
+# Subtest: health client: native phone bridge first, then the server adapter; errors are plain
+ok 90 - health client: native phone bridge first, then the server adapter; errors are plain
+  ---
+  duration_ms: 0.642241
+  type: 'test'
+  ...
+# Subtest: engine: weather goal is off by default; Ask lists it, accept raises today only, Do applies it, errors change nothing, undo reverts
+ok 91 - engine: weather goal is off by default; Ask lists it, accept raises today only, Do applies it, errors change nothing, undo reverts
+  ---
+  duration_ms: 19.292229
+  type: 'test'
+  ...
+# Subtest: engine: health import is off by default, on adds one import drink, twice changes nothing, event emitted
+ok 92 - engine: health import is off by default, on adds one import drink, twice changes nothing, event emitted
+  ---
+  duration_ms: 1.814733
+  type: 'test'
+  ...
+# Subtest: defaults: follow Do, replan Do, goal Ask
+ok 93 - defaults: follow Do, replan Do, goal Ask
+  ---
+  duration_ms: 4.368828
+  type: 'test'
+  ...
+# Subtest: follow my day: start = wake, finish = sleep - 2 h; too short a day is ignored
+ok 94 - follow my day: start = wake, finish = sleep - 2 h; too short a day is ignored
+  ---
+  duration_ms: 0.216736
+  type: 'test'
+  ...
+# Subtest: follow in Do mode applies at once with one Undo; in Ask mode it waits; Off does nothing
+ok 95 - follow in Do mode applies at once with one Undo; in Ask mode it waits; Off does nothing
+  ---
+  duration_ms: 24.039111
+  type: 'test'
+  ...
+# Subtest: replan: behind pace with a missed drink re-spreads what is left; says what it did; one Undo
+ok 96 - replan: behind pace with a missed drink re-spreads what is left; says what it did; one Undo
+  ---
+  duration_ms: 13.608528
+  type: 'test'
+  ...
+# Subtest: a workout of 20 minutes or more proposes +250 ml; the bonus never passes +1000
+ok 97 - a workout of 20 minutes or more proposes +250 ml; the bonus never passes +1000
+  ---
+  duration_ms: 20.697017
+  type: 'test'
+  ...
+# Subtest: a neutral goal with no personal value; the private value wins when there is one
+ok 98 - a neutral goal with no personal value; the private value wins when there is one
+  ---
+  duration_ms: 2.380011
+  type: 'test'
+  ...
+# Subtest: add: one record a day, total, event, goal kept for the day; 250 + 500 = 750
+ok 99 - add: one record a day, total, event, goal kept for the day; 250 + 500 = 750
+  ---
+  duration_ms: 2.893462
+  type: 'test'
+  ...
+# Subtest: the goal is reached once: reached is true only on the drink that crosses it
+ok 100 - the goal is reached once: reached is true only on the drink that crosses it
+  ---
+  duration_ms: 1.684732
+  type: 'test'
+  ...
+# Subtest: undo last drink, restore it
+ok 101 - undo last drink, restore it
+  ---
+  duration_ms: 1.530097
+  type: 'test'
+  ...
+# Subtest: plan: add, drink it (the rest of the planned amount), untick, skip, snooze, remove and restore
+ok 102 - plan: add, drink it (the rest of the planned amount), untick, skip, snooze, remove and restore
+  ---
+  duration_ms: 3.103243
+  type: 'test'
+  ...
+# Subtest: matching: a button drink is counted for the nearest open planned drink and can part-fill it
+ok 103 - matching: a button drink is counted for the nearest open planned drink and can part-fill it
+  ---
+  duration_ms: 1.790257
+  type: 'test'
+  ...
+# Subtest: auto-plan at 10:00, every 2 h to 22:00, 2000 ml to go: 12:00, 14:00 ... 22:00 = 6 drinks of 350 (2000 / 6 = 333, rounded to 50)
+ok 104 - auto-plan at 10:00, every 2 h to 22:00, 2000 ml to go: 12:00, 14:00 ... 22:00 = 6 drinks of 350 (2000 / 6 = 333, rounded to 50)
+  ---
+  duration_ms: 1.082627
+  type: 'test'
+  ...
+# Subtest: auto-plan after the end of the day says there is no time left
+ok 105 - auto-plan after the end of the day says there is no time left
+  ---
+  duration_ms: 0.444473
+  type: 'test'
+  ...
+# Subtest: repeat the plan: tomorrow starts from the saved template
+ok 106 - repeat the plan: tomorrow starts from the saved template
+  ---
+  duration_ms: 1.033813
+  type: 'test'
+  ...
+# Subtest: settings are stored and read back: unit, goal clamp, button names
+ok 107 - settings are stored and read back: unit, goal clamp, button names
+  ---
+  duration_ms: 1.060543
+  type: 'test'
+  ...
+# Subtest: pace uses the clock the engine is given
+ok 108 - pace uses the clock the engine is given
+  ---
+  duration_ms: 0.779204
+  type: 'test'
+  ...
+# Subtest: streak and 30-day series from the stored days
+ok 109 - streak and 30-day series from the stored days
+  ---
+  duration_ms: 1.115906
+  type: 'test'
+  ...
+# Subtest: when you drink: busiest hours
+ok 110 - when you drink: busiest hours
+  ---
+  duration_ms: 0.946173
+  type: 'test'
+  ...
+# Subtest: partner: nothing without a share; the partner total with one; never writes
+ok 111 - partner: nothing without a share; the partner total with one; never writes
+  ---
+  duration_ms: 1.56822
+  type: 'test'
+  ...
+# Subtest: Training and the widget share one record: setDayTotal trims or adds the difference
+ok 112 - Training and the widget share one record: setDayTotal trims or adds the difference
+  ---
+  duration_ms: 1.097501
+  type: 'test'
+  ...
+# Subtest: nothing is stored without load(); a failing change keeps the old state
+ok 113 - nothing is stored without load(); a failing change keeps the old state
+  ---
+  duration_ms: 0.454626
+  type: 'test'
+  ...
+# Subtest: snapshot and revert: one Undo puts back drinks, plan and settings
+ok 114 - snapshot and revert: one Undo puts back drinks, plan and settings
+  ---
+  duration_ms: 1.996047
+  type: 'test'
+  ...
+# \# golden comparisons so far in this file: 46943
+# Subtest: totals, goal, format, units, streak: 300 states
+ok 115 - totals, goal, format, units, streak: 300 states
+  ---
+  duration_ms: 2432.64416
+  type: 'test'
+  ...
+# Subtest: streak edge: today short keeps the run from yesterday; a zero day breaks it
+ok 116 - streak edge: today short keeps the run from yesterday; a zero day breaks it
+  ---
+  duration_ms: 8.666081
+  type: 'test'
+  ...
+# Subtest: plan: template, fill, status, nearest, due: 300 states x 3 times
+ok 117 - plan: template, fill, status, nearest, due: 300 states x 3 times
+  ---
+  duration_ms: 9216.3156
+  type: 'test'
+  ...
+# Subtest: add, remove, restore, set total: same drinks, log and sync after each
+ok 118 - add, remove, restore, set total: same drinks, log and sync after each
+  ---
+  duration_ms: 2310.866316
+  type: 'test'
+  ...
+# Subtest: pace line: 2000 cases against the live pace pill
+ok 119 - pace line: 2000 cases against the live pace pill
+  ---
+  duration_ms: 41.667777
+  type: 'test'
+  ...
+# Subtest: auto-plan: same drinks, times and sizes as the live handler (300 states x 4 times)
+ok 120 - auto-plan: same drinks, times and sizes as the live handler (300 states x 4 times)
+  ---
+  duration_ms: 10246.076915
+  type: 'test'
+  ...
+# Subtest: how many comparisons ran
+ok 121 - how many comparisons ran
+  ---
+  duration_ms: 1.437843
+  type: 'test'
+  ...
+# Subtest: household: three other members, each at their own sharing level; the total counts only what is shared
+ok 122 - household: three other members, each at their own sharing level; the total counts only what is shared
+  ---
+  duration_ms: 6.130873
+  type: 'test'
+  ...
+# Subtest: evening nudge: from 20:00, counts missed planned drinks, nothing earlier or when none missed
+ok 123 - evening nudge: from 20:00, counts missed planned drinks, nothing earlier or when none missed
+  ---
+  duration_ms: 1.990498
+  type: 'test'
+  ...
+# Subtest: pantry: only the difference is taken out of any linked product; undo and lower totals put it back; failures retry
+ok 124 - pantry: only the difference is taken out of any linked product; undo and lower totals put it back; failures retry
+  ---
+  duration_ms: 3.043194
+  type: 'test'
+  ...
+# Subtest: files under 300 lines; the pace thresholds and the unit factor are only in config.js
+ok 125 - files under 300 lines; the pace thresholds and the unit factor are only in config.js
+  ---
+  duration_ms: 1.099396
+  type: 'test'
+  ...
+# Subtest: the engine imports no browser, UI or live-app file
+ok 126 - the engine imports no browser, UI or live-app file
+  ---
+  duration_ms: 0.561921
+  type: 'test'
+  ...
+# (node:3367) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/round3.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: rule ids are unique across every pack, and the apps behind Training, Skin and Pledge rules are not made until a rule needs them
+ok 127 - rule ids are unique across every pack, and the apps behind Training, Skin and Pledge rules are not made until a rule needs them
+  ---
+  duration_ms: 4.042029
+  type: 'test'
+  ...
+# Subtest: a finished workout wakes the lazy Training rules: the engine is made then, and the rule runs on it
+ok 128 - a finished workout wakes the lazy Training rules: the engine is made then, and the rule runs on it
+  ---
+  duration_ms: 70.074555
+  type: 'test'
+  ...
+# Subtest: Training gets sharing (the partner), the Health reader (healthInbox is a kind now) and Diet's menus
+ok 129 - Training gets sharing (the partner), the Health reader (healthInbox is a kind now) and Diet's menus
+  ---
+  duration_ms: 77.86807
+  type: 'test'
+  ...
+# Subtest: circle port: Notes writes a shared list to circles/{cid}/lists/{id} through the hub's one port; a viewer is refused; the port also serves Training comments
+ok 130 - circle port: Notes writes a shared list to circles/{cid}/lists/{id} through the hub's one port; a viewer is refused; the port also serves Training comments
+  ---
+  duration_ms: 37.461197
+  type: 'test'
+  ...
+# Subtest: Skin: the adapter reads the routine, the engine sends a low bottle to Grocery through the Grocery adapter and takes it back, the reminders adapter goes through engines/notify
+ok 131 - Skin: the adapter reads the routine, the engine sends a low bottle to Grocery through the Grocery adapter and takes it back, the reminders adapter goes through engines/notify
+  ---
+  duration_ms: 62.922436
+  type: 'test'
+  ...
+# Subtest: Skin's routine block goes to Schedule through addBlock (a free gap when it has no time), and removeBlock takes it off
+ok 132 - Skin's routine block goes to Schedule through addBlock (a free gap when it has no time), and removeBlock takes it off
+  ---
+  duration_ms: 40.274257
+  type: 'test'
+  ...
+# Subtest: Pledge: the adapter lists and ticks; a miss adds a To-Do task through the forfeit port and Undo takes it away; its ports read Schedule, Water and Training
+ok 133 - Pledge: the adapter lists and ticks; a miss adds a To-Do task through the forfeit port and Undo takes it away; its ports read Schedule, Water and Training
+  ---
+  duration_ms: 55.142969
+  type: 'test'
+  ...
+# Subtest: Diet: the Water card's "Add 250 ml" works through dietPorts, and the household people are named
+ok 134 - Diet: the Water card's "Add 250 ml" works through dietPorts, and the household people are named
+  ---
+  duration_ms: 30.419274
+  type: 'test'
+  ...
+# Subtest: Water door wiring: the engine gets the server call, the person's place and the household members
+ok 135 - Water door wiring: the engine gets the server call, the person's place and the household members
+  ---
+  duration_ms: 2.571925
+  type: 'test'
+  ...
+# Subtest: every notice goes through engines/notify: the hub's notifier submits, the memory channel receives
+ok 136 - every notice goes through engines/notify: the hub's notifier submits, the memory channel receives
+  ---
+  duration_ms: 1.298796
+  type: 'test'
+  ...
+# Subtest: no app calls the browser's Notification directly (the list of the ones that still do is the debt: it may only get shorter)
+ok 137 - no app calls the browser's Notification directly (the list of the ones that still do is the debt: it may only get shorter)
+  ---
+  duration_ms: 31.71345
+  type: 'test'
+  ...
+# Subtest: To-Do and Notes AI names: every client name maps to the server's aiRun task or is listed as having no callable yet
+ok 138 - To-Do and Notes AI names: every client name maps to the server's aiRun task or is listed as having no callable yet
+  ---
+  duration_ms: 0.677915
+  type: 'test'
+  ...
+# Subtest: functions/README.md carries the six notes.* AI task schemas for the server builder
+ok 139 - functions/README.md carries the six notes.* AI task schemas for the server builder
+  ---
+  duration_ms: 0.2695
+  type: 'test'
+  ...
+# (node:3374) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/round4.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: peeks: one entry for every features/*/peek.js, each a function; the apps are real lazy apps
+ok 140 - peeks: one entry for every features/*/peek.js, each a function; the apps are real lazy apps
+  ---
+  duration_ms: 1.410469
+  type: 'test'
+  ...
+# Subtest: Pledge ports: schedule, forfeit, goals and send are wired; Budget is honestly not available
+ok 141 - Pledge ports: schedule, forfeit, goals and send are wired; Budget is honestly not available
+  ---
+  duration_ms: 51.716491
+  type: 'test'
+  ...
+# Subtest: Training ports: ai, connect and (with a file store) the Skin vault photos reach createModel
+ok 142 - Training ports: ai, connect and (with a file store) the Skin vault photos reach createModel
+  ---
+  duration_ms: 12.180144
+  type: 'test'
+  ...
+# Subtest: the Water widget never touches the browser Notification: it rings through the notifier it is given
+ok 143 - the Water widget never touches the browser Notification: it rings through the notifier it is given
+  ---
+  duration_ms: 3.075193
+  type: 'test'
+  ...
+# Subtest: To-Do reads the first of the server's repeat rules
+ok 144 - To-Do reads the first of the server's repeat rules
+  ---
+  duration_ms: 1.287009
+  type: 'test'
+  ...
+# (node:3381) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/water/parity.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a missed drink ticked is logged at its planned time; "Now" logs it now; a due drink is logged now
+ok 145 - a missed drink ticked is logged at its planned time; "Now" logs it now; a due drink is logged now
+  ---
+  duration_ms: 6.164595
+  type: 'test'
+  ...
+# Subtest: skip and un-skip any planned drink; untick removes a part-filled drink; the bell is per drink
+ok 146 - skip and un-skip any planned drink; untick removes a part-filled drink; the bell is per drink
+  ---
+  duration_ms: 5.979529
+  type: 'test'
+  ...
+# Subtest: a past day: log, plan, tick, skip and Undo land on that day, not today
+ok 147 - a past day: log, plan, tick, skip and Undo land on that day, not today
+  ---
+  duration_ms: 1.339709
+  type: 'test'
+  ...
+# Subtest: typed limits: goal 1 to 20,000, snooze 1 to 120, auto-plan 1 to 12; repeat on remembers today
+ok 148 - typed limits: goal 1 to 20,000, snooze 1 to 120, auto-plan 1 to 12; repeat on remembers today
+  ---
+  duration_ms: 1.9648
+  type: 'test'
+  ...
+# Subtest: Reset puts every setting back, keeps drinks and plan, and one Undo restores it
+ok 149 - Reset puts every setting back, keeps drinks and plan, and one Undo restores it
+  ---
+  duration_ms: 5.410384
+  type: 'test'
+  ...
+# Subtest: the streak does not stop at the 120-day window: five years count, in the engine and in the peek
+ok 150 - the streak does not stop at the 120-day window: five years count, in the engine and in the peek
+  ---
+  duration_ms: 165.559902
+  type: 'test'
+  ...
+# Subtest: filling a gap far back extends the streak past the window; Undo does not wipe the older days
+ok 151 - filling a gap far back extends the streak past the window; Undo does not wipe the older days
+  ---
+  duration_ms: 29.264901
+  type: 'test'
+  ...
+# Subtest: plan rows say missed, due now, drank at, reminder on; rows carry their controls
+ok 152 - plan rows say missed, due now, drank at, reminder on; rows carry their controls
+  ---
+  duration_ms: 11.475686
+  type: 'test'
+  ...
+# Subtest: the five "Show" switches hide their parts, and the plan and chart being off leaves a way to settings
+ok 153 - the five "Show" switches hide their parts, and the plan and chart being off leaves a way to settings
+  ---
+  duration_ms: 5.999303
+  type: 'test'
+  ...
+# Subtest: When you drink: the busiest hour of the last 7 days
+ok 154 - When you drink: the busiest hour of the last 7 days
+  ---
+  duration_ms: 1.079111
+  type: 'test'
+  ...
+# Subtest: settings: names only until the info button is tapped, never "Turned off in Water settings", all five switches and Reset
+ok 155 - settings: names only until the info button is tapped, never "Turned off in Water settings", all five switches and Reset
+  ---
+  duration_ms: 1.068988
+  type: 'test'
+  ...
+# Subtest: insight cards show friendly dates, never 2026-12-07
+ok 156 - insight cards show friendly dates, never 2026-12-07
+  ---
+  duration_ms: 0.325512
+  type: 'test'
+  ...
+# Subtest: notification permission is asked through the notifier port; only its "granted" counts
+ok 157 - notification permission is asked through the notifier port; only its "granted" counts
+  ---
+  duration_ms: 0.158055
+  type: 'test'
+  ...
+# Subtest: snooze quiets the due reminder for the snooze time and keeps the drink where it is; the banner stands in the top row
+ok 158 - snooze quiets the due reminder for the snooze time and keeps the drink where it is; the banner stands in the top row
+  ---
+  duration_ms: 1.230748
+  type: 'test'
+  ...
+# (node:3388) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/water/time-parse.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: times the plan field accepts
+ok 159 - times the plan field accepts
+  ---
+  duration_ms: 0.780324
+  type: 'test'
+  ...
+# Subtest: next free half hour
+ok 160 - next free half hour
+  ---
+  duration_ms: 0.142404
+  type: 'test'
+  ...
+1..160
+# tests 160
+# suites 0
+# pass 160
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24927.330749
+
+
