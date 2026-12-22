@@ -1,0 +1,9 @@
+request: p2-shots-mxypf32d by builder
+PASS 1033s #1 node tools/release/build.js --no-budget >/dev/null && cp tools/release/build.js /tmp/b.js && python3 tools/perf/before-preload.py && node tools/release/build.js --out dist-before --no-budget >/dev/null; cp /tmp/b.js tools/release/build.js; node tools/perf/routecheck.js dist; node tools/perf/shotdiff.js dist-before dist --doors today,training-today,notes,calendar --themed today,training-today; for a in grocery water; do node tools/test/peek-compare.js $a --widths 390,1440 --looks precision --themes light,dark | tail -4; done
+    FAIL notes 390: 1/5 Today-only files asked for /assets/chunk-MRPNVMC3.js
+    FAIL calendar 390: 1/5 Today-only files asked for /assets/chunk-MRPNVMC3.js
+    FAIL notes 1440: 2/5 Today-only files asked for /assets/chunk-F6HRGK4W.js /assets/chunk-MRPNVMC3.js
+    FAIL calendar 1440: 2/5 Today-only files asked for /assets/chunk-F6HRGK4W.js /assets/chunk-MRPNVMC3.js
+    FAIL  grocery W 1440px precision dark  HTML differs; pixels {"px":23369,"box":[15,25,722,406]}
+    FAIL  grocery T 1440px precision light  HTML differs; pixels {"px":27406,"box":[15,25,350,840]}
+    FAIL  grocery T 1440px precision dark  HTML differs; pixels {"px":27430,"box":[15,25,350,840]}

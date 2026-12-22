@@ -1,0 +1,78 @@
+$ node tools/release/build.js --no-budget >/dev/null && cp tools/release/build.js /tmp/b.js && python3 tools/perf/before-preload.py && node tools/release/build.js --out dist-before --no-budget >/dev/null; cp /tmp/b.js tools/release/build.js; node tools/perf/routecheck.js dist; node tools/perf/shotdiff.js dist-before dist --doors today,training-today,notes,calendar --themed today,training-today; for a in grocery water; do node tools/test/peek-compare.js $a --widths 390,1440 --looks precision --themes light,dark | tail -4; done
+PASS today 390: 5/5 Today-only files asked for /assets/chunk-BMSPPVIN.js /assets/chunk-F6HRGK4W.js /assets/chunk-MRPNVMC3.js /assets/chunk-XLZNFBTE.js /assets/chunk-X6KA3USF.js 
+FAIL notes 390: 1/5 Today-only files asked for /assets/chunk-MRPNVMC3.js 
+FAIL calendar 390: 1/5 Today-only files asked for /assets/chunk-MRPNVMC3.js 
+PASS today 1440: 5/5 Today-only files asked for /assets/chunk-BMSPPVIN.js /assets/chunk-F6HRGK4W.js /assets/chunk-MRPNVMC3.js /assets/chunk-XLZNFBTE.js /assets/chunk-X6KA3USF.js 
+FAIL notes 1440: 2/5 Today-only files asked for /assets/chunk-F6HRGK4W.js /assets/chunk-MRPNVMC3.js 
+FAIL calendar 1440: 2/5 Today-only files asked for /assets/chunk-F6HRGK4W.js /assets/chunk-MRPNVMC3.js 
+today-390-base same
+today-390-dark same
+today-390-auto same
+today-390-almanac same
+today-390-daylight same
+today-390-daylight-dark same
+today-390-switch-dark same
+today-390-switch-almanac same
+today-390-switch-back same
+today-390-sheet same
+today-390-sheet-dark same
+today-1440-base same
+today-1440-dark same
+today-1440-auto same
+today-1440-almanac DIFF 10
+today-1440-daylight same
+today-1440-daylight-dark same
+today-1440-switch-dark DIFF 13
+today-1440-switch-almanac same
+today-1440-switch-back same
+today-1440-sheet same
+today-1440-sheet-dark same
+training-today-390-base same
+training-today-390-dark same
+training-today-390-auto same
+training-today-390-almanac same
+training-today-390-daylight same
+training-today-390-daylight-dark same
+training-today-390-switch-dark same
+training-today-390-switch-almanac same
+training-today-390-switch-back same
+training-today-390-sheet same
+training-today-390-sheet-dark same
+training-today-1440-base same
+training-today-1440-dark same
+training-today-1440-auto same
+training-today-1440-almanac same
+training-today-1440-daylight same
+training-today-1440-daylight-dark DIFF 20
+training-today-1440-switch-dark same
+training-today-1440-switch-almanac same
+training-today-1440-switch-back same
+training-today-1440-sheet same
+training-today-1440-sheet-dark same
+notes-390-base same
+notes-1440-base same
+calendar-390-base same
+calendar-1440-base same
+
+45/48 screens identical
+DIFF today-1440-almanac: 10 px; elements with different computed styles: 1 e.g. 384 SMALL. text-wrap-mode:wrap
+DIFF today-1440-switch-dark: 13 px; elements with different computed styles: 0
+DIFF training-today-1440-daylight-dark: 20 px; elements with different computed styles: 0
+FAIL  grocery W 1440px precision dark  HTML differs; pixels {"px":23369,"box":[15,25,722,406]}
+FAIL  grocery T 1440px precision light  HTML differs; pixels {"px":27406,"box":[15,25,350,840]}
+FAIL  grocery T 1440px precision dark  HTML differs; pixels {"px":27430,"box":[15,25,350,840]}
+0 of 20 pass
+PASS  water W 1440px precision dark
+PASS  water T 1440px precision light
+PASS  water T 1440px precision dark
+20 of 20 pass
+(node:3282) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3309) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
