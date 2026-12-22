@@ -1,0 +1,7 @@
+request: tcs-taps-mxy5kria by builder
+FAIL 274s #1 node tools/test/ui-check.js app/index.html --widths 390,1440 --jobs tools/test/jobs/today-new.json
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.39:1 13px "Set 1"
+FAIL 156s #2 node tools/test/ui-check.js app/index.html --widths 390,1440 --jobs tools/test/jobs/today-settings.json
+    FAIL targets: 52x23 Set N options: type working [t.sheet|setopt|N|N] x2
+    FAIL contrast: 4.39:1 13px "Set 1"
