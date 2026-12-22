@@ -1,0 +1,18 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/diet-history.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+PASS precision 390 | weekly 3 taps | H1 History: open any date, months back
+PASS precision 390 | weekly 1 tap  | H2 Back to today from a far day
+FAIL precision 390 | weekly 3 taps | H3 History: open a recent day | locator.click: Timeout 3000ms exceeded.
+PASS precision 390 | daily  2 taps | M1 A meal's name opens its slot
+FAIL precision 390 | weekly 3 taps | P1 Progress: weight trend, goal and days at protein target | locator.waitFor: Timeout 2500ms exceeded.
+PASS precision 390 | weekly 4 taps | P2 Progress 7 days
+PASS precision 390 | weekly 3 taps | R1 Restore original plans after changing a meal, with Undo
+PASS precision 1440 | weekly 3 taps | H1 History: open any date, months back
+PASS precision 1440 | weekly 1 tap  | H2 Back to today from a far day
+FAIL precision 1440 | weekly 3 taps | H3 History: open a recent day | locator.click: Timeout 3000ms exceeded.
+PASS precision 1440 | daily  2 taps | M1 A meal's name opens its slot
+FAIL precision 1440 | weekly 3 taps | P1 Progress: weight trend, goal and days at protein target | locator.waitFor: Timeout 2500ms exceeded.
+PASS precision 1440 | weekly 4 taps | P2 Progress 7 days
+PASS precision 1440 | weekly 3 taps | R1 Restore original plans after changing a meal, with Undo
+diet-history.json: 14 job runs, 10 passed, 4 failed; 7 jobs (1 daily, max 2 taps; 6 weekly, max 3 taps)
+
+
