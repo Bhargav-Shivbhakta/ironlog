@@ -1,0 +1,41 @@
+$ node tools/test/clock-pledge-chores-launch.js laptop
+PASS laptop clock: overview reads cleanly
+PASS laptop clock: reminders reads cleanly
+PASS laptop clock: timers reads cleanly
+PASS laptop clock: focus reads cleanly
+PASS laptop clock: stopwatch reads cleanly
+PASS laptop clock: world reads cleanly
+PASS laptop clock: history reads cleanly
+PASS laptop clock: a reminder opens beside the list
+PASS laptop clock: the reminder sits in the page, not over it
+PASS laptop clock: the inspector survives a redraw
+PASS laptop clock: Escape closes it
+PASS laptop clock: the sidebar clock line is gone (A16)
+PASS laptop clock: no JS errors
+PASS laptop pledge: today reads cleanly
+PASS laptop pledge: pledges reads cleanly
+PASS laptop pledge: recap reads cleanly
+PASS laptop pledge: partner reads cleanly
+PASS laptop pledge: the pledge page opens
+PASS laptop pledge: a switch works on the page
+PASS laptop pledge: Done goes back
+PASS laptop pledge: recap goes to the earlier week
+PASS laptop pledge: no JS errors
+PASS laptop chores: today reads cleanly
+PASS laptop chores: all reads cleanly
+PASS laptop chores: fair reads cleanly
+PASS laptop chores: history reads cleanly
+PASS laptop chores: points reads cleanly
+PASS laptop chores: "I have 30 min" shows a plan
+PASS laptop chores: Clear drops the plan
+PASS laptop chores: a chore opens beside the list
+PASS laptop chores: the chore sits in the page, not over it
+PASS laptop chores: Edit is a side panel, as drawn
+PASS laptop chores: select several shows the bar
+PASS laptop chores: Cancel clears it
+PASS laptop chores: Edit and stats opens inside the frame, sidebar kept
+PASS laptop chores: Back returns to History
+PASS laptop chores: no JS errors
+ALL PASS
+
+

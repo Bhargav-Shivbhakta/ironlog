@@ -1,0 +1,6 @@
+request: cpc21-mxysksld by builder
+PASS 61s #1 node tools/test/ui-check.js "features/clock/dev.html?widgets=clock:L" --widths 390,820,1440 --larger
+PASS 46s #2 node tools/test/ui-check.js "features/clock/dev.html?widgets=clock:S,clock:M" --widths 390,1440 --larger
+PASS 59s #3 node tools/test/ui-check.js "features/pledge/dev.html?widgets=pledge:L" --widths 390,820,1440 --larger
+PASS 59s #4 node tools/test/ui-check.js "features/chores/dev.html?widgets=chores:L" --widths 390,820,1440 --larger
+PASS 175s #5 node tools/test/clock-pledge-chores-launch.js laptop
