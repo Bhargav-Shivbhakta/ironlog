@@ -1,0 +1,8 @@
+request: today-b-cards-mxyr4deg by builder
+PASS 1s #1 rm -rf /tmp/before && mkdir -p /tmp/before && tar --exclude=node_modules --exclude=.git -cf - . | tar -xf - -C /tmp/before && for f in today.js dedupe.js sheets.js today.css; do cp tools/perf/zz-b-${f} /tmp/before/features/today/$f; done
+FAIL 117s #2 node /tmp/before/tools/test/today-cards.js
+    FAIL 1440 click .day-card [data-act^="day.done"]
+FAIL 116s #3 node tools/test/today-cards.js
+    FAIL 1440 click .day-card [data-act^="day.done"]
+PASS 163s #4 node tools/test/today-shell.js
+PASS 4s #5 node --test features/today/*.test.js

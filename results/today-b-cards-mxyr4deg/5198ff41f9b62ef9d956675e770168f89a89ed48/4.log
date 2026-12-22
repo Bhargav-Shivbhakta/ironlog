@@ -1,0 +1,66 @@
+$ node tools/test/today-shell.js
+laptop 1440
+  ok   brand click collapses the sidebar (256 -> 60 px)
+  ok   collapsed is remembered after a reload
+  ok   brand click opens it again
+  ok   brand double click reloads, sidebar unchanged
+  ok   sidebar clock shows the time (1:45PM)
+  ok   and ticks to the next minute (1:45PM -> 1:46PM)
+  ok   the clock opens Clock
+  ok   Ctrl K: Search, cursor in the box
+  ok   search "milk" finds the Grocery product
+  ok   typing keeps the cursor and the words
+  ok   a result opens its app
+  ok   Ctrl Shift N opens Add
+  ok   full screen button enters full screen
+  ok   and leaves it
+  ok   close window: closed, or a plain message when the browser keeps the tab
+  ok   sidebar weather card: Set your place
+  ok   no server: city search says it is not switched on, and offers latitude and longitude
+  ok   no server: the forecast says it is not switched on (no made-up numbers)
+  ok   forecast shows the temperature
+  ok   °F: 64°
+  ok   set as default location
+  ok   a second city shows its own forecast
+  ok   Cancel changes nothing
+  ok   Remove this city
+  ok   laptop: the weather is in the sidebar, once
+  ok   weather off: no line in the banner, card says off
+  ok   weather on again: the line is back
+  ok   JS errors: none
+phone 390 precision light
+  ok   no control cut off on any page
+  ok   44 px targets and contrast on every page
+  ok   JS errors: none
+phone 390 precision dark
+  ok   no control cut off on any page
+  ok   44 px targets and contrast on every page
+  ok   JS errors: none
+phone 390 almanac light
+  ok   no control cut off on any page
+  ok   44 px targets and contrast on every page
+  ok   JS errors: none
+phone 390 almanac dark
+  ok   no control cut off on any page
+  ok   44 px targets and contrast on every page
+  ok   JS errors: none
+phone 390 daylight light
+  ok   no control cut off on any page
+  ok   44 px targets and contrast on every page
+  ok   JS errors: none
+phone 390 daylight dark
+  ok   no control cut off on any page
+  ok   44 px targets and contrast on every page
+  ok   JS errors: none
+long content and keyboard
+  ok   long names in Search stay inside the screen (0 rows)
+  ok   normal text with long content: every page fits
+  ok   Larger text with long content: every page fits
+  ok   Tab reaches banner tools, weather, person, dots, the tabs and Profile (lay.edit, banner.menu, weather.open, open, dots, nav, hn.me, BODY)
+  ok   Enter opens the Weather sheet
+  ok   Escape closes it
+  ok   keyboard: Edit, Add, + adds a widget
+  ok   JS errors: none
+all passed
+
+
