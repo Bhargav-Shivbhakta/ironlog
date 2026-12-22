@@ -1,0 +1,74 @@
+request: todo-three-mxycntcx by builder
+FAIL 113s #1 node features/todo/door-check.js
+    FAIL app/todo/index.html 390: New task, Escape: focus is back on the opener (BODY)
+    FAIL app/todo/index.html 390: New task, ×: focus is back on the opener (BODY)
+    FAIL app/todo/index.html 390: New task, a tap outside: focus is back on the opener (BODY)
+    FAIL app/todo/index.html 1440: New task, Escape: focus is back on the opener (BODY)
+    FAIL app/todo/index.html 1440: New task, ×: focus is back on the opener (BODY)
+    FAIL app/todo/index.html 1440: New task, a tap outside: focus is back on the opener (BODY)
+    FAIL app/todo/index.html 1440: New task, Cancel: focus is back on the opener (BODY)
+    FAIL app/todo/index.html 1440: locator.click: Timeout 4000ms exceeded.
+    FAIL app/index.html?widgets=todo:L 390: page.waitForSelector: Timeout 20000ms exceeded.
+    FAIL app/index.html?widgets=todo:L 1440: page.waitForSelector: Timeout 20000ms exceeded.
+PASS 25s #2 node features/todo/new-check.js
+FAIL 122s #3 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page app/todo/index.html --widths 390,1440
+    FAIL precision 390 | daily  0 taps | Door: add a task (type, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: give a task to the partner | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: add a task (type, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: move a task to tomorrow | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: give a task to the partner | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | Door: open Search and close it | locator.click: Timeout 3000ms exceeded.
+FAIL 84s #4 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page 'app/index.html?widgets=todo:L' --widths 390,1440
+    FAIL precision 1440 | daily  0 taps | Door: move a task to tomorrow | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | Door: open Search and close it | locator.click: Timeout 3000ms exceeded.
+PASS 228s #5 node tools/test/training-taps.js tools/test/jobs/todo-l.json --page 'features/todo/dev.html?widgets=todo:L' --widths 390,1440; node tools/test/training-taps.js tools/test/jobs/todo-m.json --page 'features/todo/dev.html?widgets=todo:M' --widths 390,1440;  node tools/test/training-taps.js tools/test/jobs/todo-wide.json --page 'features/todo/dev.html?widgets=todo:W' --widths 1440; node tools/test/training-taps.js tools/test/jobs/todo-tall.json --page 'features/todo/dev.html?widgets=todo:T' --widths 1440
+PASS 107s #6 LOOK=precision THEME=light STATES=default node tools/test/buttons.js app/todo/index.html; true
+FAIL 46s #7 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:L&theme=dark' --widths 390,1440; node tools/test/ui-check.js 'app/todo/index.html' --widths 390,1440 --larger
+    FAIL targets: 32x32 Collapse sidebar
+    FAIL targets: 236x32 Today [nav|today]
+    FAIL targets: 236x32 Search [hn.spot]
+    FAIL targets: 236x30 Plan [hn.fold|Plan]
+    FAIL targets: 236x32 To-Do [open|todo]
+    FAIL targets: 236x32 Schedule [open|schedule]
+    FAIL targets: 236x32 Calendar [open|calendar]
+    FAIL targets: 236x32 Clock [open|clock]
+    FAIL targets: 236x32 Notes [open|notes]
+    FAIL targets: 236x30 Health [hn.fold|Health]
+    FAIL targets: 32x32 Collapse sidebar
+    FAIL targets: 16x4 Weather [weather.open]
+    FAIL targets: 236x32 Today [nav|today]
+    FAIL targets: 236x32 Search [hn.spot]
+    FAIL targets: 236x30 Plan [hn.fold|Plan]
+    FAIL targets: 236x32 To-Do [open|todo]
+    FAIL targets: 236x32 Schedule [open|schedule]
+    FAIL targets: 236x32 Calendar [open|calendar]
+    FAIL targets: 236x32 Clock [open|clock]
+    FAIL targets: 236x32 Notes [open|notes]
+    FAIL targets: 32x32 Collapse sidebar
+    FAIL targets: 236x32 Today [nav|today]
+    FAIL targets: 236x32 Search [hn.spot]
+    FAIL targets: 236x30 Plan [hn.fold|Plan]
+    FAIL targets: 236x32 To-Do [open|todo]
+    FAIL targets: 236x32 Schedule [open|schedule]
+    FAIL targets: 236x32 Calendar [open|calendar]
+    FAIL targets: 236x32 Clock [open|clock]
+    FAIL targets: 236x32 Notes [open|notes]
+    FAIL targets: 236x30 Health [hn.fold|Health]
+    FAIL targets: 32x32 Collapse sidebar
+    FAIL targets: 16x4 Weather [weather.open]
+    FAIL targets: 236x32 Today [nav|today]
+    FAIL targets: 236x32 Search [hn.spot]
+    FAIL targets: 236x30 Plan [hn.fold|Plan]
+    FAIL targets: 236x32 To-Do [open|todo]
+    FAIL targets: 236x32 Schedule [open|schedule]
+    FAIL targets: 236x32 Calendar [open|calendar]
+    FAIL targets: 236x32 Clock [open|clock]
+    FAIL targets: 236x32 Notes [open|notes]
+FAIL 8s #8 node --test engines/todo/test/*.test.js features/todo/*.test.js features/integration/*.test.js engines/notify/test/*.test.js; node tools/release/build.js
+    FAIL water: 9.9 KB (heaviest modules: features/water/views-core.js (5.6 KB min); engines/water/drinks.js (2.1 KB min); features/water/peek.js (1.7 KB min); engines/water/read.js (1.6 KB min); engines/water/totals.js (1.0 KB min); engines/water/config.js (0.9 KB min))

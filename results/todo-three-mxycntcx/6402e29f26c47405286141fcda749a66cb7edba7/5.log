@@ -1,0 +1,7 @@
+$ node tools/test/training-taps.js tools/test/jobs/todo-l.json --page 'features/todo/dev.html?widgets=todo:L' --widths 390,1440; node tools/test/training-taps.js tools/test/jobs/todo-m.json --page 'features/todo/dev.html?widgets=todo:M' --widths 390,1440;  node tools/test/training-taps.js tools/test/jobs/todo-wide.json --page 'features/todo/dev.html?widgets=todo:W' --widths 1440; node tools/test/training-taps.js tools/test/jobs/todo-tall.json --page 'features/todo/dev.html?widgets=todo:T' --widths 1440
+todo-l.json: 58 job runs, 58 passed, 0 failed; 29 jobs (12 daily, max 2 taps; 17 weekly, max 3 taps)
+todo-m.json: 6 job runs, 6 passed, 0 failed; 3 jobs (3 daily, max 2 taps; 0 weekly, max 0 taps)
+todo-wide.json: 4 job runs, 4 passed, 0 failed; 4 jobs (4 daily, max 2 taps; 0 weekly, max 0 taps)
+todo-tall.json: 11 job runs, 11 passed, 0 failed; 11 jobs (7 daily, max 2 taps; 4 weekly, max 3 taps)
+
+
