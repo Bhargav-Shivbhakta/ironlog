@@ -1,0 +1,6 @@
+request: cpc30-chores-mxyx1tux by builder
+PASS 33s #1 node tools/test/launch/a6-keys.js chores
+PASS 71s #2 node tools/test/launch/a11-offline.js chores
+PASS 61s #3 node tools/test/ui-check.js "features/chores/dev.html?widgets=chores:L" --widths 390,820,1440 --larger
+PASS 26s #4 node tools/test/ui-check.js "features/chores/dev.html?widgets=chores:S,chores:M" --widths 390,1440 --larger
+PASS 33s #5 node tools/test/ui-check.js "app/chores/index.html" --widths 390,1440
