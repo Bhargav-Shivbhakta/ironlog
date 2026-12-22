@@ -1,0 +1,5 @@
+$ node tools/test/training-taps.js tools/test/jobs/skin-progress.json --page 'features/skin/dev.html?app=today' --widths 390
+FAIL precision 390 | weekly 4 taps | Progress 4 Move the programme start date | real taps 4, declared 5
+skin-progress.json: 12 job runs, 11 passed, 1 failed; 12 jobs (5 daily, max 1 taps; 7 weekly, max 3 taps)
+
+
