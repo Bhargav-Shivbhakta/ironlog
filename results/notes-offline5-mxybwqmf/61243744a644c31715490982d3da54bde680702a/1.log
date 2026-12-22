@@ -1,0 +1,85 @@
+$ export NODE_PATH=$(npm root -g); printf "{\"firestore\":{\"rules\":\"firestore.rules\"},\"emulators\":{\"auth\":{\"host\":\"127.0.0.1\",\"port\":9099},\"firestore\":{\"host\":\"127.0.0.1\",\"port\":8080},\"ui\":{\"enabled\":false}}}" > firebase.ci.json; (cd functions && npm ci --no-audit --no-fund >/dev/null 2>&1); (cd tools/release && npm ci --no-audit --no-fund >/dev/null 2>&1); firebase emulators:exec --config firebase.ci.json --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js | tail -3; node features/notes/test/offline.js"
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub-e2e", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode tools/release/e2e-emulator.js | tail -3; node features/notes/test/offline.js[22m
+PASS signing in as the wrong person stops
+
+ALL PASS
+note: build.js exit code 1
+FAIL page.waitForSelector: Timeout 120000ms exceeded. | Call log: |   - waiting for locator('.widget[data-type="notes"][data-state="ready"] .nw-jot, .widget[data-type="notes"][data-state="ready"] .nw-empty') to be visible | 
+Today
+Tuesday, 22 December
+a
+Good morning, alex
+
+0 of 1 blocks done · 2 tasks left today.
+
+Weather · set your place · Soft light, slow start
+Your day
+1 block
+Now
+Run
+23 min left · until 07:00
+Open
+Free
+—
+Free
+—
+Free
+—
+Free
+—
+Set up Today
+
+Five short steps. Skip any of them.
+
+Start
+Not now
+5 things matter today
+Pay Power
+Bill overdue
+Pay Power
+10 days late
+Grocery trip
+Due today
+Bins
+Chore today
+Run
+On your plan at 06:30
+Confirm
+Focus
+Needs you
+3
+Power
+Bill overdue
+Pay
+Pay Power
+10 days late
+Done
+Today
+Pay the invoice
+From sam
+Done
+Too much for today
+
+1 h planned, 0 min open. An estimate.
+
+Pay 
+PASS no page errors
+1 FAILED
+[33m[1m⚠ [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mnode tools/release/e2e-emulator.js | tail -3; node features/notes/test/offline.js[22m" exited with code 1
+
+
+
