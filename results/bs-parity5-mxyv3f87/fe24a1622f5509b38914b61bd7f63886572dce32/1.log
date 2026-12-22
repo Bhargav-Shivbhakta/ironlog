@@ -1,0 +1,13 @@
+$ node features/schedule/parity-check.js
+
+== 390: 100 actions clicked with a response; 48 named in the table
+  FAIL phone s.bn.done (not on screen after s.b.open~Parity event > fill:#ev-s=@soon > s.ev.save > esc > s.bn.done) rows SCH-141
+  ok: s.add.block s.add.day s.add.est s.add.go s.add.kind s.add.len s.add.open s.add.rep s.add.start s.am s.am.open s.am.show s.b.focus s.b.link s.b.open s.b.skip s.b.tick s.bt.days s.bt.go s.bt.len s.bt.open s.bt.part s.cal.connect s.cal.open s.cat.all s.cat.only s.cat.open s.cat.tog s.ce.edit s.ce.open s.data.ics s.data.import s.data.json s.day.open s.ev.del s.ev.save s.f.end s.f.pause s.ft.fit s.ft.open s.gt.open s.gt.set s.gt.step s.ins.do s.ins.open s.lk.tick s.menu s.mv s.past.tog s.pl.add s.plan.open s.rem.kind s.rem.open s.rem.phone s.rp.apply s.rp.open s.rp.skip s.rt.alt s.rt.cancel s.rt.cat s.rt.cats s.rt.copyday s.rt.cp s.rt.cpgo s.rt.day s.rt.del s.rt.discard s.rt.edit s.rt.keep s.rt.lastweek s.rt.link s.rt.new s.rt.open s.rt.paste s.rt.save s.rt.starter s.rt.suggest s.set.open s.set.review s.set.studyOpen s.sh.open s.sh.pause s.sheet.close s.srch.go s.srch.open s.t.focus s.tk.app s.tk.del s.tk.move s.tk.open s.tk.save s.tl.day s.tl.open s.v s.v.day s.week.mode s.week.open s.wg.add s.why sheet.close
+
+== 1440: 71 actions clicked with a response; 31 named in the table
+  FAIL laptop s.lk.tick (not on screen after s.lpsel~Deep work > s.lk.tick) rows SCH-045 SCH-046 SCH-047 SCH-048 SCH-085
+  ok: person.show s.add.day s.add.go s.add.kind s.add.len s.add.open s.add.rep s.add.start s.am.open s.b.focus s.b.link s.b.open s.b.skip s.b.tick s.bt.open s.cal.open s.cat.all s.cat.only s.cat.open s.cat.tog s.ce.open s.day.open s.f.end s.f.pause s.ft.open s.gt.open s.ins.open s.lpalt s.lpclose s.lpcopy s.lpd s.lpday s.lpedit s.lpmore s.lpopen s.lpreview s.lpsel s.lpspan s.lpview s.lpw s.past.tog s.plan.open s.pt.read s.rem.open s.rem.phone s.rp.apply s.rp.open s.rp.skip s.rt.alt s.rt.cancel s.rt.cat s.rt.cats s.rt.cp s.rt.day s.rt.edit s.rt.lastweek s.rt.link s.rt.new s.rt.paste s.rt.save s.rt.starter s.rt.suggest s.rt.use s.set.open s.sh.open s.sheet.close s.srch.open s.tk.open s.tl.open s.week.mode sheet.close
+
+FAIL 2
+
+
