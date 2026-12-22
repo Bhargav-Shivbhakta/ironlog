@@ -30,7 +30,7 @@ const L = require('./lib'), G = require('./rc-git'), P = require('./rc-privacy')
   await add('P-9', () => P.run());
   await add('A-2', () => K.runSize(ctx));
   await add('C-1', () => K.runDates(ctx));
-  await add('R-1', () => K.runPrecache());
+  await add('R-1', () => K.runPrecache(ctx));
   await add('P-1', () => D.runFeatures(ctx));
   await add('O-1', () => D.runLinks());
   await add('DATA', () => DA.run());     // kind registry <-> DATA-MODEL.md section 5 <-> firestore.rules <-> test/rules

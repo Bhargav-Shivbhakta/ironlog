@@ -28,7 +28,7 @@ module.exports = {
     const c = cfg.checks['U-2'];
     const rows = [];
     let T = { hex: 0, fn: 0, px: 0 };
-    for (const f of L.appCode()) {
+    for (const f of L.newAppCode()) {
       if (L.matches(f, c.tokenFiles)) continue;
       const r = count(L.read(f));
       const sum = r.hex + r.fn + r.px;
@@ -38,7 +38,7 @@ module.exports = {
     }
     rows.sort((a, b) => b[4] - a[4]);
     const total = T.hex + T.fn + T.px;
-    return L.result(module.exports, {
+    return L.result(module.exports, { scoped: L.appCode(),
       pass: total === 0, total,
       summary: `${total} hand-written values in ${rows.length} files (hex ${T.hex}, rgb/hsl ${T.fn}, px font sizes ${T.px})`,
       head: ['file', 'hex', 'rgb/hsl', 'font px', 'total'], rows,

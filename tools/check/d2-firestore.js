@@ -13,7 +13,7 @@ module.exports = {
   async run({ cfg }) {
     const c = cfg.checks['D-2'];
     const rows = [];
-    for (const f of L.appCode()) {
+    for (const f of L.newAppCode()) {
       if (!/\.(js|html)$/.test(f) || L.matches(f, c.allowed) || c.localReaders[f]) continue;
       const t = L.read(f);
       const n = { collection: 0, collectionGroup: 0, doc: 0 };
@@ -27,7 +27,7 @@ module.exports = {
     }
     rows.sort((a, b) => b[3] - a[3]);
     const total = rows.reduce((s, r) => s + r[3], 0);
-    return L.result(module.exports, {
+    return L.result(module.exports, { scoped: L.appCode(),
       pass: total === 0, total,
       summary: `${total} Firestore path calls in ${rows.length} files outside data/`,
       head: ['file', 'collection(', 'doc(', 'total'], rows,

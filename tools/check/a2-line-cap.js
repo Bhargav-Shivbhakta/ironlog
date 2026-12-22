@@ -4,7 +4,7 @@ module.exports = {
   rule: 'A-2', title: 'Line cap', browser: false,
   async run({ cfg }) {
     const c = cfg.checks['A-2'];
-    const files = L.listFiles(c.include, c.exclude);
+    const all = L.listFiles(c.include, c.exclude), files = all.filter(L.inScope);
     const over = [];
     for (const f of files) {
       const n = L.read(f).split('\n').length - (L.read(f).endsWith('\n') ? 1 : 0);
@@ -12,7 +12,7 @@ module.exports = {
     }
     over.sort((a, b) => b[1] - a[1]);
     const excess = over.reduce((s, r) => s + r[1], 0);
-    return L.result(module.exports, {
+    return L.result(module.exports, { scoped: all,
       pass: over.length === 0, total: over.length,
       summary: `${over.length} of ${files.length} files over ${c.maxLines} lines (${excess} lines in them)`,
       head: ['file', 'lines'], rows: over,

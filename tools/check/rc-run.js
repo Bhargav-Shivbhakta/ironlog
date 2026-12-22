@@ -34,7 +34,10 @@ async function runLegacy({ base, browser }) {
     catch (e) { r = { rule: mod.rule, title: mod.title, pass: false, total: 1, summary: 'crashed: ' + e.message.split('\n')[0], head: [], rows: [], notes: [] }; r.crashed = true; }
     const b = baseline && (baseline.results || []).find(x => x.rule === r.rule);
     let status = r.pass ? 'PASS' : 'FAIL', note = '';
-    if (!r.pass && b && !STRICT.includes(r.rule) && !r.crashed) {
+    // same rule as all.js: a baseline measured on other files (the whole repo, mostly the live old Hub) is not compared with the new-app scope
+    const other = b && L.SCOPED.includes(r.rule) && baseline.scope !== L.scopeId();
+    if (other && !r.pass) note = ` [baseline was measured on another scope (${baseline.scope || 'whole repo'}): judged on the target]`;
+    if (!r.pass && b && !other && !STRICT.includes(r.rule) && !r.crashed) {
       if (r.total <= b.total) { status = 'WARN'; note = ` [known debt: baseline ${b.total}]`; } else note = ` [baseline ${b.total}, WORSE]`;
     }
     out.push({ id: r.rule, title: r.title + ' (existing ' + name + ')', status, summary: r.summary + note, head: r.head, rows: r.rows, count: r.total, secs: Math.round((Date.now() - t) / 1000) });
@@ -70,15 +73,20 @@ function runRules({ force }) {
   const static_ok = 'static check passed (no "if true")';
   if (why && !force) return skip('K-1', 'Firestore rules tests (emulator)', `NOT RUN: ${why}; ${static_ok}`);
   if (why) return { id: 'K-1', title: 'Firestore rules tests (emulator)', status: 'FAIL', summary: 'emulator required but unavailable: ' + why, head: [], rows: [], count: 1 };
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rules-'));
-  for (const f of fs.readdirSync(dir)) if (/\.js$|package\.json$/.test(f)) fs.copyFileSync(path.join(dir, f), path.join(tmp, f));
-  fs.copyFileSync(path.join(L.ROOT, 'firestore.rules'), path.join(tmp, 'firestore.rules'));
-  fs.copyFileSync(path.join(L.ROOT, 'data/kinds.js'), path.join(tmp, 'kinds.registry.mjs'));   // test/rules/kinds.test.js reads the registry
-  fs.writeFileSync(path.join(tmp, 'firebase.json'), JSON.stringify({ firestore: { rules: 'firestore.rules' }, emulators: { firestore: { host: '127.0.0.1', port: 8080 }, ui: { enabled: false } } }));
-  fs.symlinkSync(path.join(dir, 'node_modules'), path.join(tmp, 'node_modules'));
-  const tests = fs.readdirSync(tmp).filter(f => /\.test\.js$/.test(f));
-  const r = cp.spawnSync(path.join(tmp, 'node_modules/.bin/firebase'), ['emulators:exec', '--only', 'firestore', '--project', 'demo-hub', `node --test --test-concurrency=1 ${tests.join(' ')}`], { cwd: tmp, encoding: 'utf8', timeout: 400000, maxBuffer: 64e6 });
-  const out = (r.stdout || '') + (r.stderr || ''), n = k => +((out.match(new RegExp('ℹ ' + k + ' (\\d+)')) || [])[1] || 0);
+  // Run in place, with test/rules/firebase.json (Firestore + Storage emulators, ../../firestore.rules and ../../storage.rules). The tests read
+  // files by path from their own folder (../../firestore.rules, ../../storage.rules, ../../tools/release/*, ../migration/*, ../../app/*):
+  // a copy in a temp folder broke every one of those, and storage.test.js needs the Storage emulator (2026-12-22: the job died before any test).
+  // The emulator only reads rules inside its project folder, so both rules files are copied next to the tests under temporary names (with
+  // a temporary config) and always removed afterwards, as the CI "rules" preset does.
+  const tests = fs.readdirSync(dir).filter(f => /\.test\.js$/.test(f)).sort();
+  const tmpFiles = { '.k1-firestore.rules': 'firestore.rules', '.k1-storage.rules': 'storage.rules' }, cfgFile = '.k1-firebase.json';
+  let r;
+  try {
+    for (const [to, from] of Object.entries(tmpFiles)) fs.copyFileSync(path.join(L.ROOT, from), path.join(dir, to));
+    fs.writeFileSync(path.join(dir, cfgFile), JSON.stringify({ firestore: { rules: '.k1-firestore.rules' }, storage: { rules: '.k1-storage.rules' }, emulators: { firestore: { host: '127.0.0.1', port: 8080 }, storage: { host: '127.0.0.1', port: 9199 }, ui: { enabled: false } } }));
+    r = cp.spawnSync(bin, ['emulators:exec', '--config', cfgFile, '--only', 'firestore,storage', '--project', 'demo-hub', `node --test --test-concurrency=1 ${tests.join(' ')}`], { cwd: dir, encoding: 'utf8', timeout: 400000, maxBuffer: 64e6 });
+  } finally { for (const f of [...Object.keys(tmpFiles), cfgFile]) fs.rmSync(path.join(dir, f), { force: true }); }
+  const out = (r.stdout || '') + (r.stderr || ''), n = k => +((out.match(new RegExp('^\\s*(?:ℹ|#) ' + k + ' (\\d+)', 'm')) || [])[1] || 0);   // spec reporter (ℹ, a terminal) or TAP (#, CI)
   return { id: 'K-1', title: 'Firestore rules tests (emulator)', status: r.status === 0 && n('pass') > 0 ? 'PASS' : 'FAIL', summary: `${n('pass')} pass, ${n('fail')} fail`, head: ['output'], rows: tail(out, 6).map(x => [x.slice(0, 120)]), count: n('fail') || (r.status ? 1 : 0) };
 }
 module.exports = { runUnitTests, runLegacy, runUi, runRules, skip };

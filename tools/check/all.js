@@ -18,6 +18,8 @@ const staticOnly = process.argv.includes('--static');
 const mdMax = 40;
 // Always judged on the rule's target, never on the baseline: these pass today and must keep passing.
 const STRICT = ['O-1', 'R-1', 'K-2', 'Q-3'];
+// checks that measure the new-app scope (config "scope"); the id says which scope a saved --json run was measured on
+const SCOPED = L.SCOPED, SCOPE_ID = L.scopeId();
 
 function md(results, meta) {
   const esc = s => String(s ?? '').replace(/\|/g, '\\|');
@@ -55,7 +57,12 @@ function md(results, meta) {
     try { r = await mod.run({ cfg: L.cfg, flags: L.flags, quick: L.flags.quick }); }
     catch (e) { crashed++; r = L.result(mod, { pass: false, total: 1, summary: 'check crashed: ' + e.message.split('\n')[0] }); }
     r.seconds = Math.round((Date.now() - t) / 1000);
-    if (baseline && !STRICT.includes(r.rule)) {
+    // A baseline only counts when it was measured on the same files (config "scope", 2026-12-22). Comparing the new-app scope with a
+    // baseline of the whole repo (mostly the live old Hub) would show "better" and hide real regressions, so such a check is judged on the
+    // rule's own target until a baseline is measured with the same scope (all.js --json, a lead/CEO decision).
+    const sameScope = !SCOPED.includes(r.rule) || (baseline && baseline.scope === SCOPE_ID);
+    if (baseline && !STRICT.includes(r.rule) && !sameScope) r.summary += ` [baseline was measured on another scope (${baseline.scope || 'whole repo'}): judged on the target]`;
+    if (baseline && !STRICT.includes(r.rule) && sameScope) {
       const b = (baseline.results || []).find(x => x.rule === r.rule);
       if (b) { r.targetPass = r.pass; r.pass = r.pass || r.total <= b.total; r.summary += ` [baseline ${b.total}${r.total < b.total ? ', better' : r.total > b.total ? ', WORSE' : ''}]`; }
     }
@@ -73,7 +80,7 @@ function md(results, meta) {
   try { commit = cp.execSync('git rev-parse --short HEAD', { cwd: L.ROOT, encoding: 'utf8' }).trim(); } catch (e) { }
   const meta = { date: new Date().toISOString().slice(0, 10), commit, quick: L.flags.quick, staticOnly, files };
   if (arg('json')) {
-    fs.writeFileSync(path.resolve(arg('json')), JSON.stringify({ ...meta, results: results.map(r => ({ rule: r.rule, title: r.title, pass: r.targetPass ?? r.pass, total: r.total, summary: r.summary })) }, null, 1) + '\n');
+    fs.writeFileSync(path.resolve(arg('json')), JSON.stringify({ ...meta, scope: SCOPE_ID, results: results.map(r => ({ rule: r.rule, title: r.title, pass: r.targetPass ?? r.pass, total: r.total, summary: r.summary })) }, null, 1) + '\n');
     console.log('wrote', arg('json'));
   }
   if (arg('md')) { fs.writeFileSync(path.resolve(arg('md')), md(results, meta) + '\n'); console.log('wrote', arg('md')); }

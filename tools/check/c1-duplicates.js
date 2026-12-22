@@ -21,7 +21,7 @@ module.exports = {
   rule: 'C-1', title: 'Duplicate helpers', browser: false,
   async run({ cfg }) {
     const c = cfg.checks['C-1'];
-    const files = L.appCode().filter(f => L.matches(f, c.include) && !L.inFolder(f, 'core'));
+    const files = L.newAppCode().filter(f => L.matches(f, c.include) && !L.inFolder(f, 'core'));
     const where = new Map();
     for (const f of files) for (const n of names(L.read(f))) {
       if (n.length < c.minNameLength || c.ignoreNames.includes(n)) continue;
@@ -34,7 +34,7 @@ module.exports = {
     const perFile = new Map();
     for (const d of dups) for (const f of d[3].split(', ')) perFile.set(f, (perFile.get(f) || 0) + 1);
     const top = [...perFile].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([f, n]) => `${f} ${n}`).join('; ');
-    return L.result(module.exports, {
+    return L.result(module.exports, { scoped: L.appCode(),
       pass: dups.length === 0, total: dups.length,
       summary: `${dups.length} function names defined in 2+ files outside core/ (${dups.filter(d => d[2]).length} look like shared helpers)`,
       head: ['name', 'files', 'kind', 'where'],

@@ -14,7 +14,11 @@ module.exports = {
   async run({ cfg }) {
     const c = cfg.checks['K-6'];
     const seen = new Map(); // url -> {pages:Set, problems:Set, integrity}
-    const pages = L.listFiles(['**/*.html'], ['node_modules/**', 'tools/**', 'docs/**', ...c.exclude]);
+    const allPages = L.listFiles(['**/*.html'], ['node_modules/**', 'tools/**', 'docs/**', ...c.exclude]);
+    // a page is a whole document; an HTML fragment (no <html>/<!doctype>, e.g. a landing section fetched into site/index.html) cannot
+    // carry a CSP <meta> (it only works in a document's <head>): its policy is the host page's, so it is listed in the notes, not counted
+    const isDoc = (f) => /<!doctype\s+html|<html[\s>]/i.test(L.read(f).slice(0, 2000));
+    const scoped = allPages.filter(L.inScope), pages = scoped.filter(isDoc), fragments = scoped.filter((f) => !isDoc(f));
     let csp = 0;
     const note = (url, where, integrity, tag) => {
       if (tag === 'font-css' || /fonts\.googleapis\.com\/css/.test(url)) tag = 'style';
@@ -33,7 +37,7 @@ module.exports = {
       if (/<meta[^>]+http-equiv\s*=\s*["']Content-Security-Policy/i.test(a.html)) csp++;
       for (const r of a.remote) note(r.url, p, r.integrity, r.tag);
     }
-    for (const f of L.appCode().filter(f => (f.endsWith('.js') || f.endsWith('.html')) && !L.matches(f, c.exclude))) {
+    for (const f of L.newAppCode().filter(f => (f.endsWith('.js') || f.endsWith('.html')) && !L.matches(f, c.exclude))) {
       const t = L.read(f);
       for (const m of t.matchAll(/["'`](https:\/\/[^"'`\s]+\.(?:m?js)(?:\?[^"'`\s]*)?)["'`]/g)) if (!c.unpinnable.some(x => x.url === m[1] && x.file === f)) note(m[1], f + ' (JS)', false, 'script');
     }
@@ -48,11 +52,11 @@ module.exports = {
     }
     rows.sort((a, b) => (b[1] !== 'ok') - (a[1] !== 'ok') || b[2] - a[2]);
     const noCsp = pages.length - csp;
-    return L.result(module.exports, {
+    return L.result(module.exports, { scoped: allPages,
       pass: bad === 0 && noCsp === 0, total: bad + noCsp,
       summary: `${bad} of ${seen.size} outside URLs have problems; ${noCsp} of ${pages.length} pages have no content security policy`,
       head: ['url', 'problems', 'files', 'used in'], rows,
-      notes: ['SRI exempt (cannot carry a fixed hash): ' + c.integrityExempt.join(', ')],
+      notes: ['SRI exempt (cannot carry a fixed hash): ' + c.integrityExempt.join(', '), ...(fragments.length ? [`${fragments.length} HTML fragments not counted as pages (their CSP is the host page's): ${[...new Set(fragments.map((f) => f.split('/').slice(0, 3).join('/')))].join(', ')}`] : [])],
     });
   },
 };

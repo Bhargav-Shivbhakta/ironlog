@@ -14,12 +14,6 @@
    "why": "fixed page names from PAGE_LINKS and route titles"
   },
   {
-   "file": "doors/signin.js",
-   "code": ".innerHTML = `<main class=\"signin\" style=\"max-width:400px;margin:0 auto;min-height:100dvh;",
-   "sha": "98268776674e2d0e",
-   "why": "fixed styles and brand constants"
-  },
-  {
    "file": "features/app.js",
    "code": ".innerHTML = html;",
    "sha": "36a8bda33b541fe7",
@@ -158,12 +152,6 @@
    "why": "every plan value goes through esc()"
   },
   {
-   "file": "features/skin/pages-lap.js",
-   "code": ".innerHTML = ic('flame', 'icon--s') + m.S.stats.streakShown + '-day streak'; right.append(",
-   "sha": "8f878f0a8904ba84",
-   "why": "icon plus a computed streak number"
-  },
-  {
    "file": "features/today/paginate.js",
    "code": ".innerHTML = pages.length > 1 ? `<div class=\"tp-ind\" role=\"slider\" tabindex=\"0\" aria-label",
    "sha": "b398a10e6cd2f598",
@@ -222,6 +210,174 @@
    "code": ".innerHTML = c.f;",
    "sha": "935cd32c9de14721",
    "why": "sheet footer built by this app's sheet builders; user text in them goes through esc()"
+  },
+  {
+   "file": "admin/app.js",
+   "code": ".innerHTML = `<div class=\"shell\" id=\"shell\"><div class=\"shell-grid\"><nav class=\"hn-side\" a",
+   "sha": "3cc2b9e5f576480f",
+   "why": "admin shell: fixed nav labels and icons"
+  },
+  {
+   "file": "admin/app.js",
+   "code": ".innerHTML = `<main class=\"adm-signin\"><form class=\"card\"><h1 class=\"t-title-2\">Wrenna Adm",
+   "sha": "e1ac20a21e5a889c",
+   "why": "admin sign-in: note through esc(), fields through field() (escapes label and value)"
+  },
+  {
+   "file": "admin/pages/community.js",
+   "code": ".innerHTML = head + (items.length ? items.map(item).join('') : '<div class=\"empty\"><p>Noth",
+   "sha": "4e105f218867a163",
+   "why": "review queue: item() builds every part through esc(), line(), card() and btn() (all escape)"
+  },
+  {
+   "file": "admin/pages/landing.js",
+   "code": ".innerHTML = `<div class=\"adm-head\"><h1>Landing</h1><div class=\"adm-actions\"><button type=",
+   "sha": "18ca3dce39c1008f",
+   "why": "fixed toolbar markup, no data"
+  },
+  {
+   "file": "admin/pages/ops.js",
+   "code": ".innerHTML = head('Flags') + groups.map((g) => card(g, data.flags.filter((f) => f.group ==",
+   "sha": "208cd7c59af68b31",
+   "why": "flags: head(), card(), line() escape every label and help text"
+  },
+  {
+   "file": "admin/pages/ops.js",
+   "code": ".innerHTML = head('Health') + card('Uptime', up, h.uptime ? `Checked ${at(h.uptime.at)}` :",
+   "sha": "2239d8526eb9bfd7",
+   "why": "health: head(), card() escape; times through at() (formatted dates)"
+  },
+  {
+   "file": "admin/pages/ops.js",
+   "code": ".innerHTML = !r.found ? '<p class=\"adm-note\">No account with that id.</p>' : [['Status', r",
+   "sha": "c9a2c871f86f89ef",
+   "why": "account lookup: every value through line() and esc(v); dates through onDay()"
+  },
+  {
+   "file": "admin/pages/ops.js",
+   "code": ".innerHTML = head('Support') + card('Help centre addresses', `<form class=\"adm-stack\">${EM",
+   "sha": "c6b75661fdf5cb2a",
+   "why": "support: card() and field() escape labels and values"
+  },
+  {
+   "file": "admin/pages/ops.js",
+   "code": ".innerHTML = head('Activity') + card('Last 50 admin actions', entries.map((x) => `<details",
+   "sha": "8bf55a26761adcfa",
+   "why": "activity: action names and details through esc(), card() escapes"
+  },
+  {
+   "file": "admin/ui.js",
+   "code": ".innerHTML = `<form class=\"dialog-card\"><h3 id=\"pw-title\">Enter your password again</h3><p",
+   "sha": "ef2921424d5889ca",
+   "why": "password dialog: fixed text, field() escapes"
+  },
+  {
+   "file": "assets/firebase-config.js",
+   "code": "document.write('<script src=\"'+s.replace(/firebase-config\\.js(\\?.*)?$/,'ticklog.js')+'\"><\\",
+   "sha": "ea2b64d518fc93cb",
+   "why": "loads the sibling ticklog.js from this script's own src (no data)"
+  },
+  {
+   "file": "doors/account.js",
+   "code": ".innerHTML = `<div class=\"notice\" style=\"background:var(--color-surface);box-shadow:0 6px ",
+   "sha": "0fe8c5594b74b6b7",
+   "why": "fixed banner text and a fixed icon"
+  },
+  {
+   "file": "doors/signin.js",
+   "code": ".innerHTML = `<style>.signin [hidden]{display:none!important}</style><main class=\"signin\" ",
+   "sha": "1075aca07835373a",
+   "why": "fixed sign-in form markup, no data (entry re-reviewed after the statement changed)"
+  },
+  {
+   "file": "features/calendar/laptop.js",
+   "code": ".innerHTML = `<div class=\"cl cl-pop${pop.id == null ? ' cl-show' : ''}\" role=\"dialog\" aria",
+   "sha": "b75d1d2db69624d9",
+   "why": "c.html comes from popover()/showPop(): titles through headOf() (esc), every dl() value escaped by its caller"
+  },
+  {
+   "file": "features/diet/widget.js",
+   "code": ".insertAdjacentHTML('afterend', `<button type=\"button\" class=\"btn btn--plain btn--s d-back",
+   "sha": "907fae810762c2a4",
+   "why": "fixed button with a fixed icon"
+  },
+  {
+   "file": "features/laptop/shell.js",
+   "code": ".innerHTML = `<div class=\"sheet-head\"><h3 tabindex=\"-1\">${esc(title)}</h3><button type=\"bu",
+   "sha": "f847f3070604f7f7",
+   "why": "title through esc(); body and footer are HTML built by each app's own escaping view code"
+  },
+  {
+   "file": "features/laptop/shell.js",
+   "code": ".innerHTML = `<div class=\"lp\" data-app=\"${esc(o.app)}\">${d.bare ? '' : `<header class=\"lp-",
+   "sha": "35559cff5411cff3",
+   "why": "o.app and o.title now through esc(); d.body is HTML built by the app's escaping views"
+  },
+  {
+   "file": "features/notes/laptop.js",
+   "code": ".innerHTML = `<header class=\"nl-hd\">${ib('lapback', 'chevron-left', 'Back to Today')}<h1 t",
+   "sha": "e5e9b2dc403c063a",
+   "why": "fixed header: ib(), ic() and act() with fixed labels"
+  },
+  {
+   "file": "features/today/insights-page.js",
+   "code": ".innerHTML = note('This could not be opened. ' + (e?.message || '')) + button('ins.refresh",
+   "sha": "ae549c173cfd594a",
+   "why": "note() escapes the error text; button() escapes its act"
+  },
+  {
+   "file": "features/today/popover.js",
+   "code": ".innerHTML = html;",
+   "sha": "36a8bda33b541fe7",
+   "why": "generic popover: callers pass HTML built by escaping views"
+  },
+  {
+   "file": "features/training/pages-history.js",
+   "code": ".insertAdjacentHTML('beforebegin', setRow(+fs.dataset.ex, n, prev && prev.querySelector('[",
+   "sha": "3c8bc3c88aaa5291",
+   "why": "setRow(): weight and reps now through esc() (were raw in value=\"...\"), index and unit are numbers or kg/lb"
+  },
+  {
+   "file": "site/landing/kits/c2/kit.js",
+   "code": ".innerHTML=[...S.schedule].sort((x,y)=>x.start-y.start).map(it=>`<li class=\"wr\"><span clas",
+   "sha": "a5d5f126ca0c91e6",
+   "why": "landing demo: names through esc(), fixed sample schedule"
+  },
+  {
+   "file": "site/landing/sections/c2-hero-playground/section.js",
+   "code": ".innerHTML=`<span class=\"avs\" aria-hidden=\"true\"><span class=\"av sam\">S</span></span><span",
+   "sha": "10e599f4088d3609",
+   "why": "landing demo: k is a key of the fixed APPS list"
+  },
+  {
+   "file": "site/landing/sections/c2-hero-playground/section.js",
+   "code": ".innerHTML=`<span class=\"dot\">${ic(APPS[p.app][1])}</span><span>${p.text.map(x=>Array.isAr",
+   "sha": "fb7881ccddabd94c",
+   "why": "landing demo: fixed icons, text through esc()"
+  },
+  {
+   "file": "site/landing/sections/c2-two-screens/section.js",
+   "code": ".innerHTML=`<div class=\"scr-h\"><div class=\"ht\">${ic('shopping-basket')}<h3>Grocery</h3></d",
+   "sha": "ebc27c3861dbb04c",
+   "why": "landing demo: fixed markup and icons"
+  },
+  {
+   "file": "site/landing/sections/c2-two-screens/section.js",
+   "code": ".innerHTML=`<div class=\"col\"><div class=\"scr-h\"><div class=\"ht\">${ic('shopping-basket')}<h",
+   "sha": "c6588a5754e978cd",
+   "why": "landing demo: fixed markup and icons"
+  },
+  {
+   "file": "site/landing/sections/c2-two-screens/section.js",
+   "code": ".innerHTML=`<span class=\"av ${who==='sam'?'alex':'sam'}\" aria-hidden=\"true\">${who==='sam'?",
+   "sha": "42a79a157e2b35e6",
+   "why": "landing demo: who is sam or alex (fixed), text through esc()"
+  },
+  {
+   "file": "features/today/detail.js",
+   "code": ".innerHTML = `<div class=\"td-dh\"><span class=\"td-tile\">${ic('calendar-clock', 'icon--s')}<",
+   "sha": "1a908ab76c47b2c0",
+   "why": "title and state through esc(); the rest are fixed icons and labels"
   }
  ]
 }

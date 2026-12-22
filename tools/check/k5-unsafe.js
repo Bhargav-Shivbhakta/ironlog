@@ -79,7 +79,7 @@ module.exports = {
     let cleared = 0;
     const rows = [];
     const T = { evals: 0, sinks: 0, unsafe: 0 };
-    for (const f of L.appCode()) {
+    for (const f of L.newAppCode()) {
       if (!/\.(js|html)$/.test(f) || L.inFolder(f, 'core') || L.matches(f, c.exclude)) continue;
       const r = scan(L.read(f), c.escapeFunctions);
       if (!r.evals && !r.sinks) continue;
@@ -90,7 +90,7 @@ module.exports = {
     }
     rows.sort((a, b) => b[4] - a[4]);
     const total = T.evals + T.unsafe;
-    return L.result(module.exports, {
+    return L.result(module.exports, { scoped: L.appCode(),
       pass: total === 0, total,
       summary: `${total} flagged (eval/new Function ${T.evals}, unescaped HTML writes ${T.unsafe}); ${T.sinks} innerHTML-style writes in all`,
       head: ['file', 'eval/Function', 'HTML writes', 'unescaped (heuristic)', 'flagged'], rows,

@@ -57,6 +57,26 @@ const exists = f => fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(R
 const bytes = f => fs.statSync(path.join(ROOT, f)).size;
 const inFolder = (f, key) => matches(f, (cfg.folders || {})[key]);
 const appCode = () => listFiles(cfg.appCode.include, cfg.appCode.exclude);
+// New-app scope (config "scope"): leaves out the live old Hub, tests and test tools, design mockups and generated files.
+// scopeOf(f) names the group a file is left out by ('' = in scope); --scope=all turns the scope off (everything, as before 2026-12-22).
+const SC = cfg.scope || null, scopeAll = argv.includes('--scope=all');
+let genRe = null;
+function scopeOf(f) {
+  if (!SC || scopeAll) return '';
+  if (matches(f, SC.live) && !matches(f, SC.liveKeep || [])) return 'live old Hub';
+  if (matches(f, SC.tests)) return 'tests and test tools';
+  if (matches(f, SC.mockups)) return 'design mockups';
+  if (matches(f, SC.generated)) return 'generated or vendored';
+  if (SC.generatedHeader && /\.(js|css|html|mjs)$/.test(f)) { genRe = genRe || new RegExp(SC.generatedHeader, 'i'); try { const fd = fs.openSync(path.join(ROOT, f), 'r'), b = Buffer.alloc(400), n = fs.readSync(fd, b, 0, 400, 0); fs.closeSync(fd); if (genRe.test(b.slice(0, n).toString('utf8'))) return 'generated or vendored'; } catch (e) { } }
+  return '';
+}
+const inScope = f => !scopeOf(f);
+// what a list left out, by group: for each check's notes, so nothing disappears silently
+function outOfScope(files) { const g = {}; for (const f of files) { const k = scopeOf(f); if (k) g[k] = (g[k] || 0) + 1; } return Object.entries(g).map(([k, n]) => `${n} ${k} files not counted (config scope)`); }
+const newAppCode = () => appCode().filter(inScope);
+// the checks that measure the new-app scope, and an id of that scope: a saved baseline counts only when it has the same id
+const SCOPED = ['A-2', 'C-1', 'U-2', 'D-2', 'K-5', 'K-6'];
+const scopeId = () => (scopeAll || !SC ? 'whole repo' : 'new-app ' + require('crypto').createHash('sha1').update(JSON.stringify(SC)).digest('hex').slice(0, 8));
 const lineOf = (text, idx) => text.slice(0, idx).split('\n').length;
 
 // Expand page globs like apps/*.html into real pages.
@@ -143,7 +163,7 @@ async function inFrames(p, fn, arg) {
 // pass: boolean. total: the headline number (used by --baseline ratchet). rows: per-file/page lines.
 function result(mod, o) {
   return { rule: mod.rule, title: mod.title, pass: !!o.pass, total: o.total ?? 0, summary: o.summary || '',
-    head: o.head || [], rows: o.rows || [], notes: o.notes || [] };
+    head: o.head || [], rows: o.rows || [], notes: [...(o.notes || []), ...(o.scoped ? outOfScope(o.scoped) : [])] };
 }
 function table(head, rows) {
   if (!rows.length) return '';
@@ -168,5 +188,5 @@ function cli(mod) {
   })().catch(e => { console.error(e); process.exit(2); });
 }
 
-module.exports = { ROOT, cfg, flags, globRe, matches, allFiles, listFiles, read, exists, bytes, inFolder, appCode,
+module.exports = { ROOT, cfg, flags, globRe, matches, allFiles, listFiles, read, exists, bytes, inFolder, appCode, scopeOf, inScope, outOfScope, newAppCode, SCOPED, scopeId,
   lineOf, expandPages, pageAssets, open, pickProfile, inFrames, result, table, print, cli };

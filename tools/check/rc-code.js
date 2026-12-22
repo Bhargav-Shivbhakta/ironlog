@@ -45,12 +45,21 @@ function assetList(sw) {
   const m = (sw || '').match(/ASSETS\s*=\s*\[([\s\S]*?)\]/);
   return m ? [...m[1].matchAll(/['"]([^'"]+)['"]/g)].map(x => x[1].replace(/^\.\//, '') || 'index.html') : [];
 }
-function runPrecache() {
+// Commit gate (2026-12-22): sw.js is the live old Hub's worker, held for the CEO. Its install uses Promise.allSettled, so a missing entry is
+// skipped (a 404), not fatal. R-1 FAILs on what a push can break or fix: this push deletes or renames a file the list names, or this push
+// edits sw.js and leaves missing entries in it. Entries that were already missing before the push are known debt: WARN, listed by name.
+function runPrecache(ctx = {}) {
   const list = L.exists('sw.js') ? assetList(L.read('sw.js')) : [];
   const missing = list.filter(f => f !== '' && !L.exists(f) && !(f === './' ));
-  return { id: 'R-1', title: 'sw.js precache list has no missing files', status: !list.length ? 'FAIL' : missing.length ? 'FAIL' : 'PASS',
-    summary: !list.length ? 'ASSETS list not found in sw.js' : `${list.length} entries, ${missing.length} missing`,
-    head: ['missing file'], rows: missing.map(f => [f]), count: missing.length };
+  const G = require('./rc-git'), base = ctx.base, known = base && base !== G.EMPTY_TREE;
+  const atBase = f => known && G.ok(['cat-file', '-e', base + ':' + f]) !== null;
+  const swChanged = known && (ctx.changed || []).some(c => c.file === 'sw.js');
+  const gone = missing.filter(atBase);                                    // this push removed them
+  const bad = !list.length || gone.length || (swChanged && missing.length);
+  const why = f => (gone.includes(f) ? 'deleted or renamed in this push' : swChanged ? 'sw.js edited in this push and still lists it' : 'already missing before this push (known debt, live old Hub held for the CEO)');
+  return { id: 'R-1', title: 'sw.js precache list has no missing files', status: bad ? 'FAIL' : missing.length ? 'WARN' : 'PASS',
+    summary: !list.length ? 'ASSETS list not found in sw.js' : `${list.length} entries, ${missing.length} missing (${gone.length} removed by this push${swChanged ? ', sw.js edited in this push' : ''})` + (known ? '' : '; no base to compare with, so none judged new'),
+    head: ['missing file', 'why'], rows: missing.map(f => [f, why(f)]), count: bad ? Math.max(gone.length, swChanged ? missing.length : 0, 1) : 0 };
 }
 
 // K-10 / compliance / design gates: which REVIEW roles this change needs (informational WARN; the Rules auditor checks SIGNOFF.md).
