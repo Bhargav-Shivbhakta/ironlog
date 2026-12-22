@@ -1,0 +1,4 @@
+request: trn-peek2-mxy8d9ko by builder
+FAIL 430s #1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page 'app/index.html?widgets=training:L' --widths 1440
+    FAIL precision 1440 | daily  1 tap  | 2 See readiness and its reasons | locator.waitFor: Timeout 2500ms exceeded.
+PASS 22s #2 node --test engines/training/test/*.test.js features/training/*.test.js tools/release/budget.test.js
