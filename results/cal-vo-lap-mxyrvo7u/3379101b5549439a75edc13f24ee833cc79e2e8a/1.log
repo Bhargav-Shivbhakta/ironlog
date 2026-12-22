@@ -1,0 +1,16 @@
+$ node tools/test/view-only.js lap > /tmp/o.txt 2>&1; s=$?; grep -E '^FAIL' /tmp/o.txt | cut -c1-300; grep -cE '^PASS' /tmp/o.txt | sed 's/^/FAIL count-of-PASS: /'; tail -3 /tmp/o.txt | sed 's/^/FAIL tail: /'; exit $s
+FAIL the page is drawn (todo laptop page, view)
+FAIL the page is drawn (todo laptop page, edit)
+FAIL the page is drawn (notes laptop page, view)
+FAIL the page is drawn (notes laptop page, edit)
+FAIL the page is drawn (diet laptop page, view)
+FAIL the page is drawn (diet laptop page, edit)
+FAIL with edit the controls stay (pledge laptop page, edit)
+FAIL the page is drawn (grocery laptop page, view)
+FAIL the page is drawn (grocery laptop page, edit)
+FAIL count-of-PASS: 80
+FAIL tail: PASS with edit the controls stay (clock laptop page, edit)
+FAIL tail: PASS no JS errors (clock laptop page, edit)
+FAIL tail: 9 FAILED
+
+
