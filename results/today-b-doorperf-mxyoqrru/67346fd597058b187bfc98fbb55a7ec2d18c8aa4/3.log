@@ -1,0 +1,12 @@
+$ node tools/test/door-today.js /tmp/rel
+door 390
+  ok   every widget has its body within 15 s
+  ok   the task due today keeps its row in the widget (shown)
+  ok   no JS errors
+door 1440
+  ok   every widget has its body within 15 s
+  ok   the task due today keeps its row in the widget (shown)
+  ok   no JS errors
+all passed
+
+
