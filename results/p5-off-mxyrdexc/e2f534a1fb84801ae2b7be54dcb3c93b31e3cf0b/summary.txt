@@ -1,0 +1,2 @@
+request: p5-off-mxyrdexc by builder
+PASS 1000s #1 export NODE_PATH=$(npm root -g); node tools/release/build.js --no-budget >/dev/null; export DIST=dist; echo '== offline-today'; DIST=dist node tools/test/offline-today.js; echo "exit $?"; echo '== shell'; timeout 600 node tools/test/launch/a11-offline.js today --shell; echo "exit $?"; for a in today training diet water skin pledge grocery budget chores notes todo schedule calendar clock; do echo "== $a"; timeout 240 node tools/test/launch/a11-offline.js $a | grep -E 'FAIL|^PASS .*draws'; done

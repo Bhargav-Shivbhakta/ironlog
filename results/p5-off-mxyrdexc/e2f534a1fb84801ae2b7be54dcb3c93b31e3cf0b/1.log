@@ -1,0 +1,72 @@
+$ export NODE_PATH=$(npm root -g); node tools/release/build.js --no-budget >/dev/null; export DIST=dist; echo '== offline-today'; DIST=dist node tools/test/offline-today.js; echo "exit $?"; echo '== shell'; timeout 600 node tools/test/launch/a11-offline.js today --shell; echo "exit $?"; for a in today training diet water skin pledge grocery budget chores notes todo schedule calendar clock; do echo "== $a"; timeout 240 node tools/test/launch/a11-offline.js $a | grep -E 'FAIL|^PASS .*draws'; done
+== offline-today
+PASS  every Today stylesheet is in the precache list
+PASS  the weather button is there offline (390)
+PASS  no file asked from the network offline, weather tap included (390)
+PASS  no JS errors offline (390)
+PASS  the weather button is there offline (1440)
+PASS  no file asked from the network offline, weather tap included (1440)
+PASS  no JS errors offline (1440)
+exit 0
+== shell
+PASS today: the release build has app/index.html
+PASS the service worker controls the page after one visit (today, 390)
+PASS the door draws offline (today, 390)
+PASS shell controls found to tap offline: weather.open, nav|today, nav|apps, nav|search (today, 390)
+PASS every file came from the device offline, after taps on weather.open, nav|today, nav|apps, nav|search (today, 390)
+PASS no JS errors offline (today, 390)
+PASS the service worker controls the page after one visit (today, 1440)
+PASS the door draws offline (today, 1440)
+PASS shell controls found to tap offline: open|clock, weather.open, nav|today, hn.spot, Ctrl , (today, 1440)
+PASS every file came from the device offline, after taps on open|clock, weather.open, nav|today, hn.spot, Ctrl , (today, 1440)
+PASS no JS errors offline (today, 1440)
+ALL PASS
+exit 0
+== today
+PASS the door draws offline (today, 390)
+PASS the door draws offline (today, 1440)
+== training
+PASS the door draws offline (training, 390)
+PASS the door draws offline (training, 1440)
+== diet
+PASS the door draws offline (diet, 390)
+PASS the door draws offline (diet, 1440)
+== water
+PASS the door draws offline (water, 390)
+PASS the door draws offline (water, 1440)
+== skin
+PASS the door draws offline (skin, 390)
+PASS the door draws offline (skin, 1440)
+== pledge
+PASS the door draws offline (pledge, 390)
+PASS the door draws offline (pledge, 1440)
+== grocery
+PASS the door draws offline (grocery, 390)
+PASS the door draws offline (grocery, 1440)
+== budget
+PASS the door draws offline (budget, 390)
+PASS the door draws offline (budget, 1440)
+== chores
+PASS the door draws offline (chores, 390)
+PASS the door draws offline (chores, 1440)
+== notes
+PASS the door draws offline (notes, 390)
+PASS the door draws offline (notes, 1440)
+== todo
+PASS the door draws offline (todo, 390)
+PASS the door draws offline (todo, 1440)
+== schedule
+PASS the door draws offline (schedule, 390)
+PASS the door draws offline (schedule, 1440)
+== calendar
+PASS the door draws offline (calendar, 390)
+PASS the door draws offline (calendar, 1440)
+== clock
+PASS the door draws offline (clock, 390)
+PASS the door draws offline (clock, 1440)
+(node:3299) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
