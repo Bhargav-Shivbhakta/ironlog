@@ -1,0 +1,179 @@
+$ export NODE_PATH=$(npm root -g); cd test/rules && cp ../../firestore.rules ../../storage.rules . && (npm ci --no-audit --no-fund >/dev/null 2>&1 || npm i --no-audit --no-fund >/dev/null 2>&1); printf "{\"firestore\":{\"rules\":\"firestore.rules\"},\"emulators\":{\"firestore\":{\"host\":\"127.0.0.1\",\"port\":8080},\"ui\":{\"enabled\":false}}}" > firebase.ci.json; firebase emulators:exec --config firebase.ci.json --only firestore --project demo-hub "node --test --test-concurrency=1 migrate.test.js"; echo "RULES EXIT $?"; cd ../..; for t in laptop more a11y; do echo "== $t"; node features/notes/test/$t.js 2>&1 | tail -12; done
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode --test --test-concurrency=1 migrate.test.js[22m
+TAP version 13
+# Subtest: training: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+ok 1 - training: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 4098.004276
+  type: 'test'
+  ...
+# Subtest: water: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+ok 2 - water: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 1003.272146
+  type: 'test'
+  ...
+# (node:3396) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/today/settings-look.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: today: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+ok 3 - today: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 1116.909843
+  type: 'test'
+  ...
+# Subtest: diet: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+ok 4 - diet: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 896.894883
+  type: 'test'
+  ...
+# Subtest: chores: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+ok 5 - chores: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 634.159128
+  type: 'test'
+  ...
+# Subtest: todo: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+ok 6 - todo: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 735.079527
+  type: 'test'
+  ...
+# Subtest: schedule: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+ok 7 - schedule: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 1096.975254
+  type: 'test'
+  ...
+# Subtest: budget: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+ok 8 - budget: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 1123.726994
+  type: 'test'
+  ...
+# Subtest: grocery: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+ok 9 - grocery: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 718.954844
+  type: 'test'
+  ...
+# Subtest: pledge: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+ok 10 - pledge: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 520.084351
+  type: 'test'
+  ...
+# Subtest: skin: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+ok 11 - skin: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 976.887363
+  type: 'test'
+  ...
+# Subtest: notes: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+ok 12 - notes: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 669.393262
+  type: 'test'
+  ...
+# Subtest: clock: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+ok 13 - clock: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 764.166891
+  type: 'test'
+  ...
+# Subtest: calendar: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+ok 14 - calendar: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 507.146369
+  type: 'test'
+  ...
+# Subtest: every app in one go, in release order, then all verify again (records of one app never disturb another)
+ok 15 - every app in one go, in release order, then all verify again (records of one app never disturb another)
+  ---
+  duration_ms: 2718.983276
+  type: 'test'
+  ...
+# Subtest: the rules are the guard: the partner's records cannot be written by the old account, and nothing is written when one batch is refused
+ok 16 - the rules are the guard: the partner's records cannot be written by the old account, and nothing is written when one batch is refused
+  ---
+  duration_ms: 253.039697
+  type: 'test'
+  ...
+# Subtest: a record already made in the new app is kept as it is (the rules would refuse an overwrite anyway)
+ok 17 - a record already made in the new app is kept as it is (the rules would refuse an overwrite anyway)
+  ---
+  duration_ms: 192.351082
+  type: 'test'
+  ...
+# Subtest: create-only under the real rules: a day record made in the new app after the plan is kept (the rules alone would allow the overwrite)
+ok 18 - create-only under the real rules: a day record made in the new app after the plan is kept (the rules alone would allow the overwrite)
+  ---
+  duration_ms: 272.861191
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18506.40709
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+RULES EXIT 0
+== laptop
+PASS 1024-dark-larger listmore: nothing outside or clipped
+PASS 1024-dark-larger history: nothing outside or clipped
+PASS 1024-dark-larger reset: nothing outside or clipped
+PASS 1024-dark-larger files: nothing outside or clipped
+PASS 1024-dark-larger due: nothing outside or clipped
+PASS 1024-dark-larger the due date shows on the editor
+PASS 1024-dark-larger a tag from the laptop
+PASS 1024-dark-larger empty: nothing outside or clipped
+PASS 1024-dark-larger empty page offers three ways in
+PASS 1024-dark-larger a new checklist opens in the editor
+PASS 1024-dark-larger no errors
+TOTAL FAIL 0
+== more
+PASS 390-dark recipe adds its missing ingredients
+PASS 390-dark draw, Undo, Redo
+PASS 390-dark drawing saved and shown on the list
+PASS 390-dark voice note kept, words written down
+PASS 390-dark arriving shows the reminder
+PASS 390-dark owner changes a role
+PASS 390-dark join shows what will happen first
+PASS 390-dark packing list from a trip
+PASS 390-dark shared recipe becomes a list
+PASS 390-dark "AI off" is shown
+PASS 390-dark no errors in the page
+ALL PASS
+== a11y
+PASS 1440: Tab reaches a tick in the sheet
+PASS 1440: Enter ticks it
+PASS 1440: focus stays on the ticked row
+PASS 1440: focus stays in the sheet
+PASS 1440: dragging by the grip moves the item 2
+PASS 1440: the drag is not also a tap
+PASS 1440: with Undo
+PASS 1440: Undo puts it back
+PASS 1440: a tap on the grip still opens the item tools
+PASS 1440: reduced motion stops all movement
+PASS 1440: no JS errors []
+TOTAL 0 FAIL
+
+
+
