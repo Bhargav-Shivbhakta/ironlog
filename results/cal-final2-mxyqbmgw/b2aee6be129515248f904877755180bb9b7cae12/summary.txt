@@ -1,0 +1,9 @@
+request: cal-final2-mxyqbmgw by builder
+PASS 58s #1 node features/calendar/check/clicks.js
+PASS 33s #2 node features/calendar/check/a11y.js
+PASS 35s #3 node tools/test/view-only.js calendar
+PASS 40s #4 node features/calendar/check/lap-view-only.js
+PASS 169s #5 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-l.json --page "features/calendar/dev.html?widgets=calendar:L" --widths 390
+PASS 27s #6 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L' --widths 390,1440 --larger
+PASS 189s #7 node tools/test/doors-open.js
+PASS 8s #8 node tools/release/build.js
