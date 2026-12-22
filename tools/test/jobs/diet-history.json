@@ -105,28 +105,6 @@
   ]
  },
  {
-  "name": "P2 Progress 7 days",
-  "taps": 4,
-  "once": true,
-  "steps": [
-   {
-    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
-   },
-   {
-    "click": "[data-act=\"d.sheet|library\"]"
-   },
-   {
-    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|progress\"]"
-   },
-   {
-    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.range|7\"]"
-   },
-   {
-    "expect": "Days at protein target"
-   }
-  ]
- },
- {
   "name": "R1 Restore original plans after changing a meal, with Undo",
   "taps": 3,
   "steps": [
@@ -172,6 +150,93 @@
    },
    {
     "expect": "Your original plan is back"
+   },
+   {
+    "toast": true
+   },
+   {
+    "click": ".toast button:has-text(\"Undo\")",
+    "undo": true
+   }
+  ]
+ },
+ {
+  "name": "P2 Progress opens at the range picked last",
+  "taps": 3,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]",
+    "setup": true
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|library\"]",
+    "setup": true
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|progress\"]",
+    "setup": true
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.range|7\"]",
+    "setup": true
+   },
+   {
+    "click": "css=[data-act=\"sheet.close\"], [data-act=\"d.close\"]",
+    "setup": true
+   },
+   {
+    "wait": 600
+   },
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|library\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|progress\"]"
+   },
+   {
+    "expect": "css=:is(.sheet, .d-page) [data-act=\"d.a.range|7\"][aria-checked=\"true\"]"
+   }
+  ]
+ },
+ {
+  "name": "P3 Progress: eaten and burned, last 14 days",
+  "taps": 3,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|library\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|progress\"]"
+   },
+   {
+    "expect": "Eaten and burned"
+   },
+   {
+    "expect": "text=Burned is an estimate"
+   }
+  ]
+ },
+ {
+  "name": "D1 Delete a day's log from that day's menu, with Undo",
+  "taps": 3,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.day|-1\"]"
+   },
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.day.del\"]"
+   },
+   {
+    "expect": "text=Deleted 4 items"
    },
    {
     "toast": true

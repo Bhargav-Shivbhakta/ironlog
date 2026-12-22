@@ -76,6 +76,18 @@ function weightChart(W, goalKg) {
   return svg + `<p class="ap-axis"><span>${dshort(W[0].date)}</span><span>${dshort(W[W.length - 1].date)}</span></p>` + legend([key('weight', 'Your weight'), T ? key('trend', 'Trend') : '', goal ? key('goal', 'Goal ' + one(goal) + ' kg') : '']) +
     `<p class="wsub">Now ${one(last)} kg${goal ? ` · ${Math.abs(last - goal) < 0.05 ? 'at your goal' : one(Math.abs(last - goal)) + ' kg to your goal'}` : ''}. ${trend}</p>`;
 }
+// eaten (bars, Diet) against burned (line, Training: the number's own app), the last 14 days (DIET-163)
+function energyChart(E) {
+  if (!E || E.hidden) return '';
+  if (E.empty) return `<p class="list-head">Eaten and burned</p>${note('Add your height, weight and age in Diet setup to see this.')}`;
+  const R = E.days, logged = R.filter((x) => x.eaten > 0), top = Math.max(...R.map((x) => Math.max(x.used, x.eaten)), 1) * 1.1, bw = 340 / R.length, y = (v) => (100 - 100 * v / top).toFixed(1);
+  const avg = (k) => Math.round(logged.reduce((s, x) => s + x[k], 0) / logged.length), gap = logged.length ? avg('used') - avg('eaten') : 0;
+  const say = logged.length ? `A day, on the ${logged.length === 1 ? '1 day' : logged.length + ' days'} you logged: eaten ${fmt(avg('eaten'))} kcal, burned ${fmt(avg('used'))} kcal, ${gap === 0 ? 'even' : fmt(Math.abs(gap)) + ' kcal ' + (gap > 0 ? 'under' : 'over')}. Burned is an estimate.` : 'Nothing logged in these 14 days yet. Burned is an estimate.';
+  const svg = `<svg viewBox="0 0 340 100" width="100%" preserveAspectRatio="none" class="dw-chart" role="img" aria-label="Eaten and burned, last 14 days">` +
+    R.map((x, i) => (x.eaten > 0 ? `<rect class="ap-bar" x="${(i * bw + 3).toFixed(1)}" y="${y(x.eaten)}" width="${(bw - 6).toFixed(1)}" height="${(100 * x.eaten / top).toFixed(1)}" rx="1.5"/>` : '')).join('') +
+    `<polyline class="ap-burned" points="${R.map((x, i) => (i * bw + bw / 2).toFixed(1) + ',' + y(x.used)).join(' ')}"/></svg>`;
+  return `<p class="list-head">Eaten and burned</p>${svg}<p class="ap-axis"><span>${dshort(R[0].date)}</span><span>${dshort(R[R.length - 1].date)}</span></p>${legend([key('eaten', 'Eaten'), key('burned', 'Burned')])}<p class="wsub">${say}</p>`;
+}
 export function progress(m, D) {
   const P = A(D).prog || [], r = A(D).range || 30, g = m.v.goals, rows = P.slice(-r), top = Math.max(g.calories * 1.3, ...rows.map((x) => x.kcal), 1), bw = 340 / Math.max(rows.length, 1), logged = rows.filter((x) => x.eaten);
   const bars = (val, max, on) => rows.map((x, i) => `<rect x="${(i * bw).toFixed(1)}" y="${(100 - 100 * val(x) / max).toFixed(1)}" width="${Math.max(1, bw - 1.5).toFixed(1)}" height="${(100 * val(x) / max).toFixed(1)}" class="${on(x) ? 'ap-bar' : 'ap-bar ap-bar--miss'}" rx="1.5"/>`).join('');
@@ -87,7 +99,7 @@ export function progress(m, D) {
   return { t: 'Progress', b: seg +
     `<p class="list-head">Calories a day</p>${chart('', `Calories a day for the last ${r} days, goal ${g.calories}`, bars((x) => x.kcal, top, () => true) + line(g.calories, top))}<p class="wsub">${logged.length ? `Average ${fmt(avg)} kcal and ${fmt(pav)} g protein on the ${logged.length === 1 ? '1 day' : logged.length + ' days'} you logged. Dashed line: your goal.` : 'Nothing logged in this range yet.'}</p>` +
     `<p class="list-head">Protein</p><p class="dw-total"><span>Days at protein target</span><b>${hit} of ${logged.length}</b></p>${chart(' ap-protein', `Protein a day: at target on ${hit} of ${logged.length} logged days`, bars((x) => x.protein, ptop, (x) => x.proteinOk) + line(g.protein, ptop))}<p class="wsub">A day counts from ${fmt(g.protein * 0.9)} g, 90 % of your ${fmt(g.protein)} g goal. Grey days fell short.</p>` +
-    `<p class="list-head">Weight</p>${weightChart(A(D).weights || [], m.v.targets && m.v.targets.goalWeightKg)}`, f: back('library'), detent: 'large' };
+    `<p class="list-head">Weight</p>${weightChart(A(D).weights || [], m.v.targets && m.v.targets.goalWeightKg)}` + energyChart(A(D).energy), f: back('library'), detent: 'large' };
 }
 export function goals(m, D) {
   const g = A(D).gl, f = m.v.targets && m.v.targets.floor;

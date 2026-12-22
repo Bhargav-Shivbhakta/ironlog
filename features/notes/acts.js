@@ -80,7 +80,6 @@ export function makeActs(ctx) {
     'nt.gotask': () => ctx.onOpen('todo'),
     // sharing
     'nt.shareto': async (v) => { const S = sh(); await ctx.run(E.share(S.id, v)); await show('share', { id: S.id }); },
-    'nt.moreitems': (v) => show('note', { ...sh(), limit: +v }),
     'nt.font.chg': (v, t) => { const el = ctx.sheetEl().querySelector('.nt-ed'); if (!el || !t.value) return; el.focus(); document.execCommand('fontName', false, t.value); el.dispatchEvent(new Event('input', { bubbles: true })); t.value = ''; },
     'nt.liststyle.chg': (v, t) => { const el = ctx.sheetEl().querySelector('.nt-ed'), sel = getSelection(); if (!el || !t.value) return; let n = sel && sel.anchorNode; n = n && (n.nodeType === 3 ? n.parentNode : n); const list = n && n.closest && n.closest('ul,ol'); if (list && el.contains(list)) { list.style.listStyleType = t.value; el.dispatchEvent(new Event('input', { bubbles: true })); } else toast({ message: 'Put the cursor in a list first.' }); t.value = ''; },
     'nt.shareset': (v) => { const [l, to] = P(v); return ctx.run(E.share(l, to)); },

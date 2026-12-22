@@ -8,7 +8,7 @@ export function bindEdit(root, { isEdit, enter, drop, dropOnPage, turnPage, page
   let st = null;
   on('pointerdown', (e) => { const k = e.target.closest?.('.sstack'); if (k && root.contains(k)) st = { k, x: e.clientX, y: e.clientY }; });
   on('pointerup', (e) => {
-    if (!st) return; const s = st; st = null; let dx = e.clientX - s.x; const dy = e.clientY - s.y; if (s.k.closest('.tpages')) dx = 0;      // sideways belongs to the page
+    if (!st) return; const s = st; st = null; let dx = e.clientX - s.x; const dy = e.clientY - s.y; if (s.k.closest('.tpages')) { if (Math.abs(dx) > Math.abs(dy)) return; dx = 0; }      // sideways belongs to the page
     if (Math.abs(dy) > 36 || Math.abs(dx) > 48) stackStep(dy < 0 || dx < 0 ? 1 : -1);
   });
   on('pointerdown', (e) => {

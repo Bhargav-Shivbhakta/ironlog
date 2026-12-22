@@ -60,7 +60,7 @@ const TRN_SCENES = {
   'trn-plates': [TMORE, TS + '[data-act="t.sheet|plates"]'],
   'trn-add': [TMORE, TS + '[data-act="t.sheet|add"]'],
   'trn-insights': [TMORE, TS + '[data-act="t.sheet|insights"]'],
-  'trn-history': [TMORE, TS + '[data-act="t.sheet|history"]'],
+  'trn-history': [TMORE, TS + '[data-act="tp.page|history"]'],
   'trn-start': [TMORE, TS + '[data-act="t.sheet|start"]'],
   'trn-ready': [...TCK, TW + '.rchip'],
   'trn-target': [...TCK, TW + '.rchip', TS + '[data-act="t.tg|Steps"]'],
@@ -170,6 +170,8 @@ async function setState(p, cdp, state, ids, on) {
 }
 const hasState = (p, state, ids) => state === 'selected' ? p.evaluate(ids => ids.filter(i => { const e = document.querySelector('[data-bt="' + i + '"]'); return e && (['aria-pressed', 'aria-checked', 'aria-selected', 'aria-current'].some(a => e.hasAttribute(a)) || /^(tab|radio|switch|checkbox)$/.test(e.getAttribute('role') || '') || e.classList.contains('chip')) }), ids) : state === 'disabled' ? p.evaluate(ids => ids.filter(i => { const e = document.querySelector('[data-bt="' + i + '"]'); return e && ('disabled' in e || e.getAttribute('role') === 'button') }), ids) : ids;
 
+// wait until the page stops changing (lazy widgets fill in on idle): 1.2 s with no DOM change, 15 s at most
+const settle = p => p.evaluate(() => new Promise(done => { let t; const end = () => { mo.disconnect(); clearTimeout(cap); done() }; const mo = new MutationObserver(ms => { if (ms.every(m => m.type === 'attributes' && /^data-bt/.test(m.attributeName))) return; clearTimeout(t); t = setTimeout(end, 1200) }); const cap = setTimeout(end, 15000); mo.observe(document.body, {subtree: true, childList: true, characterData: true, attributes: true}); t = setTimeout(end, 1200) }));
 async function shoot(p, box) { return PNG.sync.read(await p.screenshot({clip: box})) }
 
 // measure a batch of visible controls in one state from three renders
@@ -197,12 +199,22 @@ async function measureBatch(p, cdp, items, state, ctx, out) {
   const x1 = Math.min(vw[0], Math.ceil(Math.max(...rects.map(r => r[0] + r[2])))), y1 = Math.min(vw[1], Math.ceil(Math.max(...rects.map(r => r[1] + r[3]))));
   if (x1 - x0 < 2 || y1 - y0 < 2) { await setState(p, cdp, state, sids, false); return }
   const box = {x: x0, y: y0, width: x1 - x0, height: y1 - y0};
-  const A = await shoot(p, box);
-  await p.evaluate(ids => ids.forEach(i => { const e = document.querySelector('[data-bt="' + i + '"]'); if (!e) return; e.querySelectorAll('svg').forEach(s => s.style.setProperty('--bt-ic', getComputedStyle(s).color)); e.setAttribute('data-bt-t', '') }), sids);
-  const Bt = await shoot(p, box);
-  await p.evaluate(ids => ids.forEach(i => { const e = document.querySelector('[data-bt="' + i + '"]'); if (e) e.setAttribute('data-bt-i', '') }), sids);
-  const C = await shoot(p, box);
-  await p.evaluate(() => document.querySelectorAll('[data-bt-t],[data-bt-i]').forEach(e => { e.removeAttribute('data-bt-t'); e.removeAttribute('data-bt-i') }));
+  // The three renders only mean something if nothing else repainted between them (a widget filling in, an icon sprite arriving, a clock tick):
+  // after C the page is shot again as A was, and if that differs inside a measured control the batch is taken again.
+  let A, Bt, C;
+  for (let take = 1; ; take++) {
+    A = await shoot(p, box);
+    await p.evaluate(ids => ids.forEach(i => { const e = document.querySelector('[data-bt="' + i + '"]'); if (!e) return; e.querySelectorAll('svg').forEach(s => s.style.setProperty('--bt-ic', getComputedStyle(s).color)); e.setAttribute('data-bt-t', '') }), sids);
+    Bt = await shoot(p, box);
+    await p.evaluate(ids => ids.forEach(i => { const e = document.querySelector('[data-bt="' + i + '"]'); if (e) e.setAttribute('data-bt-i', '') }), sids);
+    C = await shoot(p, box);
+    await p.evaluate(() => document.querySelectorAll('[data-bt-t],[data-bt-i]').forEach(e => { e.removeAttribute('data-bt-t'); e.removeAttribute('data-bt-i') }));
+    const A2 = await shoot(p, box);
+    let moved = 0;
+    for (const r of rects) for (let y = Math.max(0, Math.floor((r[1] - y0) * DPR)); y < Math.min(A.height, Math.ceil((r[1] + r[3] - y0) * DPR)); y++) for (let x = Math.max(0, Math.floor((r[0] - x0) * DPR)); x < Math.min(A.width, Math.ceil((r[0] + r[2] - x0) * DPR)); x++) { const j = (y * A.width + x) * 4; if (Math.abs(A.data[j] - A2.data[j]) + Math.abs(A.data[j + 1] - A2.data[j + 1]) + Math.abs(A.data[j + 2] - A2.data[j + 2]) > 45) moved++ }
+    if (moved < 12 || take === 5) { if (moved >= 12) process.stderr.write('unstable after 5 takes: ' + its.map(t => t.name).slice(0, 4).join(', ') + '\n'); break }
+    await settle(p);
+  }
   await setState(p, cdp, state, sids, false);
   // ownership: each device pixel belongs to the smallest control that contains it (nested controls)
   const W = A.width, H = A.height, own = new Int32Array(W * H).fill(-1);
@@ -298,6 +310,7 @@ async function runScene(p, cdp, ctx, out, notShown) {
           await pg.waitForTimeout(200);
         } catch (e) { okScene = false; notShown.push(page + ' ' + look + ' ' + dev + ' scene ' + scene + ': could not run step ' + st) ; break }
       }
+      if (fresh) await settle(pg);
       await applyTheme(pg, theme);
       if (process.env.PROGRESS !== '0') process.stderr.write([page, w, look, theme, dev || '', scene, ((Date.now() - (global.__t0 || Date.now())) / 1000).toFixed(0) + 's', out.length].join(' ') + '\n'); global.__t0 = Date.now();
       if (okScene) { const cdp = await cx.newCDPSession(pg); await cdp.send('DOM.enable'); await cdp.send('CSS.enable'); await runScene(pg, cdp, {page, look, theme, scene: (dev ? dev + ':' : '') + scene, w}, out, notShown) }

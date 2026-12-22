@@ -23,3 +23,11 @@ test('a day months back shows its entries; a change and its Undo touch only that
   assert.equal(m.v.rows[0].status, 'eaten');
   const r = await engine.library.removeDay(OLD); assert.equal(r.count, 1);
 });
+
+test('eaten against burned: 14 days, each the same figures as that day on its own; hidden in log-only mode (DIET-163)', async () => {
+  const d = await createDevDiet({ today: () => T }), { engine } = d;
+  const r = await engine.energy.range(14);
+  assert.equal(r.days.length, 14); assert.equal(r.days[13].date, T); assert.equal(r.days[0].date, '2026-12-04');
+  for (const x of [r.days[0], r.days[12], r.days[13]]) { const one = await engine.energy.forDate(x.date); assert.deepEqual([x.eaten, x.used], [one.eaten, one.used], x.date); }
+  assert.ok(r.days.some((x) => x.eaten > 0));
+});

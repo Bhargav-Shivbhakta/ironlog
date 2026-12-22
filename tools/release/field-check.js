@@ -46,6 +46,16 @@ function skinGot(pl) {
   return out;
 }
 
+// The old programme's months (apps/skin.html) as phases, end to end from the person's start; every ticked milestone still ticked.
+function skinProgrammeOk(old, name, pl, ctx) {
+  const k = Object.keys(old).find((x) => x.toLowerCase() === 'skin-profiles/' + name + '/data/milestonelog'), ticked = Object.values((k && payload(old[k])) || {}).filter(Boolean).length;
+  if (Object.keys(pl.milestoneDone || {}).length > ticked || (ticked && !Object.keys(pl.milestoneDone || {}).length)) return false;
+  if (!pl.programme) return !ticked || (pl.milestones || []).length === ticked;
+  const { literal } = require('../../src/migration/grocery-code'), file = ctx.skinAppFile || require('path').join(__dirname, '..', '..', 'apps', 'skin.html'), months = literal(require('fs').readFileSync(file, 'utf8'), 'SKIN_MONTHS_TEMPLATE');
+  const len = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1;
+  return months.length === pl.programme.length && months.every((m, i) => pl.programme[i].key === m.key && pl.programme[i].name === m.name && pl.programme[i].days === len(...m.range)) && pl.phases[0].from === pl.start && pl.phases.every((p, i) => len(p.from, p.to) === pl.programme[i].days && (!i || len(pl.phases[i - 1].to, p.from) === 2));
+}
+
 // app -> kind -> (old, rec, path, ctx, cache) => expected fields (all must equal; `custom: false` fails) or null (no old source: fails)
 const SPECS = {
   todo: {
@@ -132,8 +142,10 @@ const SPECS = {
     skinPlan: (old, r, p, ctx, cache) => { const m = /#(.+)$/.exec(r.migratedFrom || ''); if (!m || !/^code:assets\/skin-plan\.js/.test(r.migratedFrom)) return null; let pl; try { pl = JSON.parse(r.json); } catch { return null; }
       const name = m[1].toLowerCase(), k = Object.keys(old).find((x) => x.toLowerCase() === 'skin-profiles/' + name + '/data/programstart'), ps = k ? payload(old[k]) : null;
       const head = pl.templateStart === '2026-10-01' && pl.start === ((ps && typeof ps === 'object' ? ps.startDate : ps) || '2026-10-01') && (ctx.people || {})[name] === ownerOf(p) && Array.isArray(pl.routines) && pl.routines.length > 0;
-      return { custom: head && J(skinWant(m[1], ctx, cache)) === J(skinGot(pl)) }; },
-    skinReviews: (old, r) => { const d = payload(old[r.migratedFrom]); if (!d) return null; const want = Object.values(d).filter((t) => typeof t === 'string' && t).sort(), got = Object.values(JSON.parse(r.json || '{}')).map((x) => x.improved).sort(); return { custom: J(want) === J(got) }; },
+      return { custom: head && J(skinWant(m[1], ctx, cache)) === J(skinGot(pl)) && skinProgrammeOk(old, name, pl, ctx) }; },
+    skinReviews: (old, r) => { const d = payload(old[r.migratedFrom]); if (!d) return null;
+      if (/\/monthReviews$/.test(r.migratedFrom)) { const clean = (x) => ({ results: x.results || {}, score: Math.max(0, Math.min(10, Number(x.score) || 0)), note: String(x.note || '').trim() }), got = JSON.parse(r.json || '{}'); return { custom: Object.keys(got).length === Object.keys(d).length && Object.keys(d).every((k) => got[k] && J(got[k]) === J(clean(d[k]))) }; }
+      const want = Object.values(d).filter((t) => typeof t === 'string' && t).sort(), got = Object.values(JSON.parse(r.json || '{}')).map((x) => x.improved).sort(); return { custom: J(want) === J(got) }; },
   },
   schedule: {
     events: (old, r, p, ctx) => { const [, id] = pick(old, r.migratedFrom); let o = null;

@@ -23,7 +23,7 @@ function world() {
   for (const [p, v] of Object.entries(releaseSample())) store.set('users/uidAlex/' + p, v);
   store.set('users/uidAlex', { householdId: 'h1' }); store.set('households/h1/people/pJo', { name: 'Jo' });
   const sessions = { uidAlex: memDb(store, 'uidAlex', log), uidSam: memDb(store, 'uidSam', log) };
-  const cfg = { hid: 'h1', time: '2027-01-10T00:00:00.000Z', people: { alex: 'uidAlex', sam: 'uidSam' }, noLogin: { jo: 'pJo' }, oldUid: 'uidAlex', skinPlanFile: require('path').join(__dirname, 'skin-plan.sample.js') };
+  const cfg = { hid: 'h1', time: '2027-01-10T00:00:00.000Z', people: { alex: 'uidAlex', sam: 'uidSam' }, noLogin: { jo: 'pJo' }, oldUid: 'uidAlex', skinPlanFile: require('path').join(__dirname, 'skin-plan.sample.js'), skinAppFile: require('path').join(__dirname, 'skin-app.sample.html') };
   return { store, log, sessions, cfg };
 }
 const oldOf = (store) => JSON.stringify([...store].filter(([k]) => /^users\/uidAlex\/(apps|profiles|[a-z]+-profiles|todo-shared|budget-shared)\//.test(k)).sort());
@@ -161,7 +161,7 @@ test('skin: stock, one check-in per day and kind, tracking as the app saves it, 
   assert.ok(!store.has('users/uidAlex/skinProducts/old-gone'), 'no capacity: not a product (the engine\'s rule)');
   assert.equal(store.get('users/uidAlex/skinCheckins/2027-01-02_pimples').value, 2); assert.equal(p.reported.skinCheckinSameDayTwice, 1);
   assert.equal(JSON.parse(store.get('users/uidAlex/skinTracking/2027-01-02').fields).hydration, 4); assert.ok(!store.has('users/uidAlex/skinTracking/bad'));
-  assert.ok(JSON.parse(store.get('users/uidAlex/skinReviews/weekly').json)); assert.equal(p.reported.skinMonthReviewsNotCopied, 1); assert.equal(p.reported.skinTicksByPosition, 1); assert.equal(p.reported.skinPhotoDatesOnly, 1);
+  assert.ok(JSON.parse(store.get('users/uidAlex/skinReviews/weekly').json)); assert.deepEqual(JSON.parse(store.get('users/uidAlex/skinReviews/monthly').json)['2027-01'], { results: { a: 'better' }, score: 7, note: '' }); assert.equal(p.reported.skinTicksByPosition, 1); assert.equal(p.reported.skinPhotoDatesOnly, 1);
   assert.ok(![...store.keys()].some((k) => /\/(skinPhotos|skinVault|skinDone)\//.test(k)), 'never photos, vault or ticks');
   const v = await core.verify('skin', sessions, cfg); assert.equal(v.pass, true, JSON.stringify(v.rows.filter((r) => !r.pass)));
 });

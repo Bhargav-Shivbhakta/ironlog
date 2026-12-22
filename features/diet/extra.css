@@ -58,6 +58,9 @@
 .ap-key { display: inline-block; width: 18px; border-top: 3px solid var(--app-diet-graphic); }
 .ap-key--trend { border-top: 2px dashed var(--color-ink); }
 .ap-key--goal { border-top: 2px solid var(--color-success); }
+.ap-key--eaten { height: 12px; width: 12px; border: 0; background: var(--app-diet-graphic); border-radius: 3px; }
+.ap-key--burned { border-top: 3px solid var(--app-training-graphic); }
+.ap-burned { stroke: var(--app-training-graphic); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .sheet-foot .btn { min-width: 0; }
 .dw-fields .field, .dw-fields .input-wrap { min-width: 0; }
 .dw-fields .input[type="date"], .dw-fields .input[type="time"] { min-width: 0; max-width: 100%; }

@@ -39,14 +39,63 @@ export function makeLive(ctx) {
   ctx.show = async (type, state = {}) => {
     await ctx.ensure(); if (type === 'insights' && ctx.deps.insights) ctx.ins = await ctx.deps.insights(engine).catch(() => []); await ctx.rebuild(); if (S && S.back) delete state.back; S = { type, ...state }; if (type === 'note' && S.id && state.sug === undefined) { S.sug = engine.autoMode('NOTES-TAG') === 'ask' ? engine.suggestTags(S.id) : []; } await pause(); if (!S) return;
     const c = draw(); ctx.closeMenu(); await pause(); if (!S) return;
-    if (handle && handle.el.isConnected) { handle.el.querySelector('h3').textContent = c.t; handle.body.innerHTML = c.b; handle.el.dataset.sheetName = type; handle.el.dataset.detent = DETENT[type] || 'medium'; return; }
-    handle = openSheet({ title: c.t, body: c.b, footer: '', detent: DETENT[type] || 'medium', onClose: () => { if (me === handle) { handle = null; S = null; } } });
+    if (handle && handle.el.isConnected) { const el = handle.el; el.querySelector('h3').textContent = c.t; el.dataset.sheetName = type; el.dataset.detent = DETENT[type] || 'medium';
+      if (sameList(handle.body, c)) return update(c); gen++; delete el.dataset.filling; if (!c.rows) { handle.body.innerHTML = c.b; return; } return open(handle, c); }
+    handle = openSheet({ title: c.t, body: c.rows ? '' : c.b, footer: '', detent: DETENT[type] || 'medium', onClose: () => { if (me === handle) { handle = null; S = null; } } });
     if (type === 'note' && S.id) requestAnimationFrame(() => setTimeout(() => ctx.autoTag(state.id), 0));
     const me = handle; handle.el.dataset.app = 'notes'; handle.el.dataset.sheetName = type; handle.el.classList.add('wsheet');
     for (const ev of ['input', 'change', 'submit']) handle.el.addEventListener(ev, onForm);
     handle.el.addEventListener('click', onFmt); handle.el.addEventListener('keydown', (e) => itemKeys(ctx, e));
     handle.el.addEventListener('mousedown', (e) => { if (e.target.closest('[data-fmt]')) e.preventDefault(); }); // the text keeps the cursor (and the toolbar stays)
+    if (c.rows) await open(me, c);
   };
+  // ---- a list is drawn in slices: the frame, the top of the sheet, the first screenful of rows, what is under the list, then the other rows ----
+  const frame = () => new Promise((r) => requestAnimationFrame(() => pause().then(r)));
+  let gen = 0;
+  const parse = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t; };
+  const sameList = (body, c) => { const u = c.rows && body.querySelector('ul.nt-items'); return !!u && c.b.includes(`data-list="${u.dataset.list}"`); };
+  async function open(h, c) {
+    const mine = ++gen, live = () => mine === gen && h.el.isConnected, tpl = parse(c.b), ul = tpl.content.querySelector('ul.nt-items');
+    if (!ul) { h.body.innerHTML = c.b; return; }
+    const under = []; while (ul.nextSibling) { under.push(ul.nextSibling); ul.nextSibling.remove(); }
+    h.el.dataset.filling = '1'; await frame(); if (!live()) return; h.body.replaceChildren(tpl.content); await frame(); if (!live()) return;
+    const at = fillRows(h, c.rows.slice(0, FIRST), mine, { partial: true }); await at; if (!live()) return; await frame(); if (!live()) return;
+    ul.after(...under);
+    const rest = frame().then(() => (live() ? fillRows(h, c.rows, mine) : null)).then(() => { if (live()) delete h.el.dataset.filling; });
+    if (S && (S.edit || S.draft)) await rest;
+  }
+  // rows are matched by key: one that did not change is left alone (the scroll position, focus and find-in-page stay), one that did is swapped
+  const FIRST = 8, BUDGET = 8, MOST = 8;
+  async function fillRows(h, rows, mine, { partial = false, keep = false } = {}) {
+    const body = h.body, ul = body.querySelector('ul.nt-items'); if (!ul) return;
+    const have = new Map([...ul.children].map((li) => [li.dataset.k, li])), maker = document.createElement('template'); let cursor = ul.firstElementChild, i = 0;
+    while (i < rows.length) {
+      if (mine !== gen || !h.el.isConnected) return;
+      const t0 = performance.now(), y = keep ? body.scrollTop : 0; let made = 0;
+      for (; i < rows.length && made < MOST && performance.now() - t0 < BUDGET; i++) {
+        const r = rows[i], html = r.html(); let li = have.get(r.k);
+        if (li && li.__h === html) { if (li !== cursor) { if (cursor && cursor.nextElementSibling === li) { cursor.remove(); cursor = li; } else { ul.insertBefore(li, cursor); made++; } } if (li === cursor) cursor = cursor.nextElementSibling; continue; }
+        maker.innerHTML = html; const next = maker.content.firstElementChild; next.dataset.k = r.k; next.__h = html; made++;
+        if (li) { if (li === cursor) cursor = li.nextElementSibling; li.remove(); }
+        ul.insertBefore(next, cursor);
+      }
+      if (keep && made) body.scrollTop = y;
+      if (i < rows.length) await (made ? frame() : pause());
+    }
+    if (!partial) { const want = new Set(rows.map((r) => r.k)); for (const li of [...ul.children]) if (!want.has(li.dataset.k)) li.remove(); }
+  }
+  // the same list again (a tick, an edit, a change from the other phone): patch what is around the rows, then the rows
+  async function update(c) {
+    const h = handle, mine = ++gen, body = h.body, y = body.scrollTop, tpl = parse(c.b); let p = body.querySelector('ul.nt-items'), q = tpl.content.querySelector('ul.nt-items');
+    while (p !== body) { around(p, q, 'previousSibling'); around(p, q, 'nextSibling'); p = p.parentNode; q = p === body ? q : q.parentNode; }
+    body.scrollTop = y; h.el.dataset.filling = '1'; await fillRows(h, c.rows, mine, { keep: true }); if (mine === gen) delete h.el.dataset.filling;
+  }
+  function around(p, q, side) {
+    const list = (n) => { const out = []; for (let s = n[side]; s; s = s[side]) out.push(s); return side === 'previousSibling' ? out.reverse() : out; };
+    const x = list(p), y = list(q);
+    if (x.length === y.length) x.forEach((a, i) => { const b = y[i]; if (a.nodeType === 1 && b.nodeType === 1 && a.outerHTML === b.outerHTML) return; if (a.nodeType === 1 && same(a, b)) patch(a, b); else if (a.nodeType === 3 && b.nodeType === 3) a.data = b.data; else a.replaceWith(b); });
+    else { x.forEach((a) => a.remove()); if (side === 'previousSibling') p.before(...y); else p.after(...y); }
+  }
   // change only what is different (a tick patches one row; the rest of the sheet is not rebuilt or laid out again)
   const same = (x, y) => (x.nodeType === 3 ? x.nodeType === y.nodeType && x.data === y.data : x.nodeType === y.nodeType && x.cloneNode(false).outerHTML === y.cloneNode(false).outerHTML);
   function patch(a, b) { const x = [...a.childNodes], y = [...b.childNodes]; if (x.length !== y.length) { a.replaceChildren(...y); return; }
@@ -54,8 +103,12 @@ export function makeLive(ctx) {
   function redrawSheet(v) {
     if (!handle || !handle.el.isConnected || !S) return; const ae = document.activeElement, inSheet = handle.el.contains(ae);
     if (inSheet && ae.matches('input[data-in],textarea[data-in],input[type="password"],.nt-ed,[data-key="add"]')) return; if (S.type === 'note' && !v.by.get(S.id)) return ctx.closeSheet();
-    const c = draw(v), body = handle.body, y = body.scrollTop, fa = inSheet && ae.dataset && ae.dataset.act; handle.el.querySelector('h3').textContent = c.t; const tpl = document.createElement('template'); tpl.innerHTML = c.b; patch(body, tpl.content); body.scrollTop = y;
-    if (fa) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
+    if (S.type === 'note' && handle.el.dataset.filling && !handle.body.querySelector('ul.nt-items')) return;   // still opening: it draws the newest rows itself
+    const c = draw(v), body = handle.body, y = body.scrollTop, fa = inSheet && ae.dataset && ae.dataset.act, el = handle.el; el.querySelector('h3').textContent = c.t;
+    const refocus = () => { if (!fa || (el.contains(document.activeElement) && document.activeElement !== el.querySelector('h3'))) return; const to = [...el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (to && !to.disabled) try { to.focus({ preventScroll: true }); } catch { /* gone */ } };
+    if (sameList(body, c)) { update(c).then(refocus); return; }
+    gen++; delete el.dataset.filling; if (c.rows) { open(handle, c).then(refocus); return; }
+    patch(body, parse(c.b).content); body.scrollTop = y; refocus();
   }
   ctx.closeSheet = () => { if (!handle) return; const h = handle; handle = null; S = null; h.close(true); };
     async function onForm(e) {

@@ -1,0 +1,175 @@
+[
+ {
+  "name": "L1 Open Recipes and more",
+  "taps": 2,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|library\"]"
+   },
+   {
+    "expect": "Ingredients"
+   }
+  ]
+ },
+ {
+  "name": "L2 Cook together: check recipes and open one",
+  "taps": 3,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|cook\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act^=\"d.a.cr|\"]"
+   },
+   {
+    "expect": "text=Shopping for"
+   }
+  ]
+ },
+ {
+  "name": "S1 New recipe with an ingredient (set up once)",
+  "taps": 6,
+  "once": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|library\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|recipes\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.recipe|\"]"
+   },
+   {
+    "type": [
+     "css=:is(.sheet, .d-page) [data-ap=\"rec.name\"]",
+     "Test bowl"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act^=\"d.a.ri.add|\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.rsave\"]"
+   },
+   {
+    "expect": "Test bowl"
+   }
+  ]
+ },
+ {
+  "name": "S2 New meal of the day (set up once)",
+  "taps": 5,
+  "once": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|library\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|slots\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.slot|\"]"
+   },
+   {
+    "type": [
+     "css=:is(.sheet, .d-page) [data-ap=\"slot.name\"]",
+     "Supper"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.ssave\"]"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "S3 Add a guest with an allergy to Cook together (kept for next time)",
+  "taps": 6,
+  "once": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|cook\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.cg.new\"]"
+   },
+   {
+    "type": [
+     "css=:is(.sheet, .d-page) [data-ap=\"cook.guest.name\"]",
+     "Kim"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.cg|peanuts\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.cg.save\"]"
+   },
+   {
+    "expect": "Kim"
+   }
+  ]
+ },
+ {
+  "name": "S4 Save daily goals (set up once)",
+  "taps": 4,
+  "once": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|library\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|goals\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.gsave\"]"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "S5 Edit an ingredient (own food data, set up once)",
+  "taps": 4,
+  "once": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|library\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|foods\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act^=\"d.a.food|f\"]"
+   },
+   {
+    "expect": "text=May contain"
+   }
+  ]
+ }
+]

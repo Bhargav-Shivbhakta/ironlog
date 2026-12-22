@@ -53,7 +53,7 @@ export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex'
     async clock() { const { createClock } = await import('../../engines/clock/engine.js'); const e = createClock({ store, bus, kv, now, zone: () => tz, me, deps: h.shims.clock() }); await e.load(); return e; },
     async notes() {
       const { createNotes } = await import('../../engines/notes/index.js'), partner = people.find((x) => x !== me) || null;
-      const n = createNotes({ store, bus, today, nowMin, nowMs: now, me, people: () => people.map((id) => ({ id, name: h.nameOf(id) })), partnerId: () => partner, hasHousehold: () => people.length > 1, ports: h.ports.notes, call, circles: h.circles(), tz }); await n.load(); return n;
+      const n = createNotes({ store, bus, today, nowMin, nowMs: now, me, people: () => people.map((id) => ({ id, name: h.nameOf(id) })), partnerId: () => partner, hasHousehold: () => people.length > 1, ports: h.ports.notes, call, circles: h.circles(), tz, partnerCanEdit: (uid) => uid !== me && h.mayEdit(uid, 'listItems') }); await n.load(); return n;
     },
     async schedule() { const { createScheduleApp } = await import('../../engines/schedule/index.js'); return createScheduleApp({ store, bus, today, hhmm, now, me: () => me, kv, wire: false, deps: h.shims.schedule() }); },
   };

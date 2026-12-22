@@ -41,12 +41,12 @@ export const skyKeyOf = (scene) => ({ dawn: 'morning', day: 'day', rain: 'evenin
 export const skyHTML = (key) => `<div class="sky" aria-hidden="true"><canvas data-sky="${key}"></canvas><div class="noise"></div></div>`;
 
 // the banner in the look's own type, as in the approved mockup
-export function bannerHTML({ look, name, minutes, date, weekday, big, panelOn }) {
+export function bannerHTML({ look, name, minutes, date, weekday, big, panelOn, wx = () => '' }) {
   const b = bandOf(minutes), w = dateWords(date, weekday), greet = `${b.greet}, ${esc(name)}`, sum = 'Nothing planned yet. Your widgets fill this in.';
   const t = tools({ big, panelOn, name });
-  if (look === 'almanac') return `<div class="mast grain banner-slot"><div class="hi"><button type="button" class="who-btn" aria-haspopup="menu" aria-label="${greet}. Showing ${esc(name)}; switch person" data-act="person.menu">${greet}</button><span class="mood">${MOOD[b.scene]}</span></div><div class="day">${w.day}</div><div class="dmrow"><span class="dm">${w.dm}</span><span class="wk">Week ${isoWeek(date)}</span></div>${arcHTML(minutes)}<p class="sum">${sum}</p></div>`;
-  if (look === 'daylight') return `<div class="banner-slot"><div class="hero-c"><div class="date">${w.day}, ${w.dm}<span class="grow"></span>${t}</div><h1>${greet}</h1><div class="wxline" aria-label="Weather: not set up. ${MOOD[b.scene]}">${ic('cloud-sun')}<span><b>Weather off</b> · ${MOOD[b.scene]}</span></div><div class="c-rings">${cring('0', 'to-dos')}${cring('0', 'kcal eaten')}${cring('0 L', 'water')}</div></div></div>`;
-  return `<div class="p-col banner-slot"><div class="p-top"><div class="p-date">${w.day}, ${w.dm}<span class="grow"></span>${t}</div><h1 class="p-greet"><span class="dial">${ic('house')}</span>${greet}</h1><p class="p-sum"><b>${sum}</b></p><p class="p-sum">${MOOD[b.scene]}</p></div>${threadHTML()}</div>`;
+  if (look === 'almanac') return `<div class="mast grain banner-slot"><div class="hi"><button type="button" class="who-btn" aria-haspopup="menu" aria-label="${greet}. Showing ${esc(name)}; switch person" data-act="person.menu">${greet}</button><span class="mood">${MOOD[b.scene]}</span></div><div class="day">${w.day}</div><div class="dmrow"><span class="dm">${w.dm}</span><span class="wk">Week ${isoWeek(date)}</span></div>${arcHTML(minutes)}<p class="sum">${sum}</p>${wx()}</div>`;
+  if (look === 'daylight') return `<div class="banner-slot"><div class="hero-c"><div class="date">${w.day}, ${w.dm}<span class="grow"></span>${t}</div><h1>${greet}</h1>${wx(MOOD[b.scene]) || `<p class="p-mood">${MOOD[b.scene]}</p>`}<div class="c-rings">${cring('0', 'to-dos')}${cring('0', 'kcal eaten')}${cring('0 L', 'water')}</div></div></div>`;
+  return `<div class="p-col banner-slot"><div class="p-top"><div class="p-date">${w.day}, ${w.dm}<span class="grow"></span>${t}</div><h1 class="p-greet"><span class="dial">${ic('house')}</span>${greet}</h1><p class="p-sum"><b>${sum}</b></p>${wx(MOOD[b.scene]) || `<p class="p-sum">${MOOD[b.scene]}</p>`}</div>${threadHTML()}</div>`;
 }
 
 // Now: Precision keeps it inside the thread (no card); Daylight and Almanac have their own card

@@ -110,7 +110,7 @@ AUT-031 (low stock to list) and AUT-033 (plan to list) now run in `engines/autom
 - **History** has a date field: any past day opens (the model no longer stops at 7 days back; the engine widens its diary window for that day, and Undo compares the same window). A day far back shows "Back to today".
 - **The meal's name** at the top of the meal sheet opens its slot in Meals of the day (DIET-020).
 - **Restore original plans** (Diet settings, DIET-185), copy-only: the person's meals, recipes and daily numbers are kept once, just before their first change (`goals/original`, owner only). Restoring writes copies back, keeps a changed recipe as "name (your version)", never deletes and never overwrites an ingredient. One Undo (`engines/diet/original.js`).
-- **Progress**: weight by date with the trend line and goal line; "Days at protein target" (90 % of the goal) with a protein chart. The 14-day eaten-against-burned chart (DIET-163) is not built.
+- **Progress**: weight by date with the trend line and goal line; "Days at protein target" (90 % of the goal) with a protein chart. "Eaten and burned" (DIET-163): the last 14 days, eaten as bars and burned (body at rest + moving + workouts, the same figures as the day's energy card) as a line, with the daily average gap; hidden in log-only mode. Progress opens at the range picked last (kept in `diet.range`). A past day with entries has "Delete ...'s log" in the ··· menu, with Undo.
 - Job file: `tools/test/jobs/diet-history.json`. `diet-cook.json` needs `&partner=1&hour=12` on the page.
 
 ## P-1 list (for the CEO)

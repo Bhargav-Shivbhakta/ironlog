@@ -149,19 +149,19 @@ const APPS = {
   skin: {
     door: 'skin', ready: 'partial', load: SK.loadSkin,
     gaps: ['Skin ticks (stepLog) name steps by position in the old fixed plan: not carried over (the new engine\'s own rule, engines/skin/backup.js)',
-      'Month reviews, block links, usage ledger, shopping log and milestones: no place in the new app yet, kept in the old app (the programme start IS copied, as each product\'s start date)',
+      'Block links, usage ledger and shopping log: no place in the new app, kept in the old app (month reviews, milestones and the programme with its start ARE copied)',
       'Products with no capacity are skipped and stock above capacity is cut to capacity (the engine\'s own rules; both reported)',
       'Photos: the old app kept only the DATES of photo check-ins (no images, no vault): nothing to copy; skinPhotos and skinVault are never written'],
     read: (names) => names.flatMap((n) => variants(n).flatMap((v) => SK.KEYS.map((k) => ({ doc: `skin-profiles/${v}/data/${k}` })))),
     writes: /^users\/[^/]+\/(skinProducts|skinCheckins|skinTracking|skinReviews)\/[^/]+$|^users\/[^/]+\/skinPlan\/plan$/,
     convert: (old, ctx, s, B) => { SK.convertSkin(old, ctx, s, B); PLANS.convertSkinPlan(old, ctx, s, ctx.skinPlanFile); }, view: V.skin,
     checks: (old, out, cfg, reported, ctx) => {
-      const o = SK.skinOld(old, ctx), n = SK.skinNew(out), who = [...new Set([...Object.keys(o), ...Object.keys(n)])], f = ['products', 'remaining', 'refills', 'checkins', 'values', 'tracking', 'weeks'];
+      const o = SK.skinOld(old, ctx), n = SK.skinNew(out), who = [...new Set([...Object.keys(o), ...Object.keys(n)])], f = ['products', 'remaining', 'refills', 'checkins', 'values', 'tracking', 'weeks', 'months'];
       const tot = (m, k) => Object.values(m).reduce((a, x) => a + x[k], 0), each = who.every((u) => f.every((k) => ((o[u] || {})[k] || 0) === ((n[u] || {})[k] || 0)));
       return [
         { name: 'Skin products (stock)', old: tot(o, 'products'), new: tot(n, 'products') }, { name: 'Skin product refills (total)', old: tot(o, 'refills'), new: tot(n, 'refills') },
         { name: 'Skin check-ins (one per day and kind)', old: tot(o, 'checkins'), new: tot(n, 'checkins') }, { name: 'Skin nightly tracking days', old: tot(o, 'tracking'), new: tot(n, 'tracking') },
-        { name: 'Skin weekly reviews', old: tot(o, 'weeks'), new: tot(n, 'weeks') },
+        { name: 'Skin weekly reviews', old: tot(o, 'weeks'), new: tot(n, 'weeks') }, { name: 'Skin month reviews', old: tot(o, 'months'), new: tot(n, 'months') },
         { name: 'Stock left and check-in values per person (not printed)', old: 'hidden', new: f.every((k) => k !== 'remaining' && k !== 'values' || who.every((u) => ((o[u] || {})[k] || 0) === ((n[u] || {})[k] || 0))) ? 'match' : 'differ', pass: undefined },
         { name: 'The same per person', old: 'match', new: each ? 'match' : 'differ', pass: each },
         ...pick([])(old, out, cfg, reported),

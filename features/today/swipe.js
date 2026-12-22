@@ -52,7 +52,7 @@ export function bindSwipe(root, { onPage = () => {}, isEdit = () => false, onSwi
 
   // swipe
   on('pointerdown', (e) => {
-    if (e.button !== 0 || isEdit()) return; const box = e.target.closest?.('.tpages'); if (!box || !root.contains(box) || e.target.closest('input,select,textarea,.sstack,.partner,.hscroll,.tp-ind')) return;
+    if (e.button !== 0 || isEdit()) return; const box = e.target.closest?.('.tpages'); if (!box || !root.contains(box) || e.target.closest('input,select,textarea,.partner,.hscroll,.tp-ind')) return;
     drag = { box, x: e.clientX, y: e.clientY, p: cur(box), n: pagesOf(box).length, w: box.clientWidth, s: scale(box), moved: false, dead: false, pts: [[e.timeStamp, e.clientX]] };
   }, true);
   on('pointermove', (e) => {

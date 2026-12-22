@@ -25,7 +25,7 @@ export const LOADERS = {
     const engine = await h.engine('grocery'), services = createServices({ call: c.call, fetchJson: async (u) => (await fetch(u)).json(), kv: h.kv, flags: {}, online: () => (typeof navigator === 'undefined' ? true : navigator.onLine) });
     const automations = createAutomations({ grocery: engine, bus: h.bus, store: h.store, today: h.today }); await automations.load();     // no io: the shell's Automations engine runs the cross-app rules
     const people = () => h.people().map((id) => ({ id, name: h.nameOf(id), allergies: [] }));
-    const model = createModel({ engine, services, automations, people, today: h.today }); await services.refresh();
+    const model = createModel({ engine, services, automations, people, today: h.today, ports: { budgetLeft: async () => (await h.adapter('budget')).monthLeft() } }); await services.refresh();
     const cook = createCook({ bus: h.bus, diet: h.shims.cookDiet(), kv: h.kv, today: h.today, hour: () => Math.floor(h.nowMin() / 60), me: h.me(), canEditPartner: () => h.mayEdit(h.people().find((x) => x !== h.me()), 'meals') });
     return registerGrocery({ registry, today: h.today, model, cook, look: c.look, router: c.router, uid: h.me() });
   },

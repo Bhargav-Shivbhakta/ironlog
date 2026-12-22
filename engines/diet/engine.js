@@ -94,7 +94,7 @@ export function createDiet(deps) {
   };
   const foods = { list: async () => (await view()).S.foods, save: async (f) => { const { id, ...data } = f; return store.create('foods', data, id ? { id } : {}); } };
 
-  const setup = createSetup(base()), energy = createEnergy({ ...base(), estimators: deps.estimators || {}, setup, totals: (d) => reads.totals(d) });
+  const setup = createSetup(base()), energy = createEnergy({ ...base(), estimators: deps.estimators || {}, setup, totals: (d) => reads.totals(d), totalsFor: async (dates) => { const { me, S } = await view(); return dates.map((d) => totals(S, me, d, today())); } });
   const library = createLibrary({ store, today, emit, setup }), household = () => (deps.members ? deps.members().filter((x) => x !== store.me()) : deps.partnerUid ? [deps.partnerUid] : []);
   const meals = createMeals({ store, emit, household, mayEdit: deps.mayEdit });
   for (const k of ['save', 'remove']) { const run = meals[k]; meals[k] = async (...a) => { await library.original.keep(); return run(...a); }; }   // DIET-185: keep the plan as it was (original.js)

@@ -9,23 +9,35 @@ import { sanitize } from './dom.js';
 
 const close = '<button type="button" class="icon-btn" data-act="nt.close" aria-label="Close">' + ic('x') + '</button>';
 const shareLine = (V, L) => (L.locked ? ic('lock') + 'Locked, only you' : L.share === 'both' ? ic('users') + (L.space === 'household' ? (V.partner ? 'Shared with ' + esc(V.partner.name) : 'Shared with your household') : 'Shared in a group') : ic('lock') + 'Only you');
+const draftRow = (L, x) => `<li class="nt-it editing${x.parent ? ' sub' : ''}" data-i="draft"><div class="nt-row nt-draft"><div class="nt-edit-wrap"><input class="input nt-edit" data-chg="nt.draft|${L.id}|${x.id}" data-in="nt.typing" data-key="draft" aria-label="New item" placeholder="New item" autocomplete="off" enterkeyhint="next" maxlength="400"></div></div></li>`;
 function item(V, L, x, S) {
   const ed = S.edit === x.id, hasK = L.kidSet ? L.kidSet.has(x.id) : kidsOf(L, x.id).length, sh = L.share === 'both', i = x._i != null ? x._i : L.items.indexOf(x), w = L.canWrite;
+  if (S.theirs) return `<li class="nt-it${x.parent ? ' sub' : ''}${x.done ? ' done' : ''}"><div class="nt-row">${tick(V, L, x)}<span class="nt-txt"><span class="tt">${esc(x.t)}</span></span></div></li>`;
   const who = sh && x.assignee && !ed ? `<button type="button" class="nt-who" data-act="nt.who|${L.id}|${x.id}" aria-label="${esc(x.t)} is for ${esc(V.nameOf(x.assignee))}. Change"><span class="avatar ${V.people[1] && x.assignee === V.people[1].id ? 'avatar--2' : ''}">${esc(V.initial(x.assignee))}</span></button>` : '';
   const txt = ed ? `<div class="nt-edit-wrap"><input class="input nt-edit" data-chg="nt.item|${L.id}|${x.id}" data-in="nt.typing" data-key="edit" value="${esc(x.t)}" aria-label="Edit item" autocomplete="off" enterkeyhint="done" maxlength="400"></div><button type="button" class="icon-btn icon-btn--filled nt-ok" data-act="nt.idone" aria-label="Done editing">${ic('check')}</button>` : `<button type="button" class="nt-txt" data-act="nt.edit|${L.id}|${x.id}" aria-label="Edit ${esc(x.t)}"><span class="tt">${esc(x.t)}</span></button>`;
   const bar = ed ? `<div class="nt-bar">${sh ? `<div class="nt-for" role="radiogroup" aria-label="Who it is for">${[{ id: '', name: 'No one' }, ...V.people].map((p) => chip(`whoset|${L.id}|${x.id}|${p.id}`, (p.id ? `<span class="avatar nw-av ${V.people[1] && p.id === V.people[1].id ? 'avatar--2' : ''}">${esc(V.initial(p.id))}</span>` : '') + esc(p.name), (x.assignee || '') === p.id)).join('')}</div>` : ''}<div class="wrow2">${x.parent ? btn(`outdent|${L.id}|${x.id}`, 'Outdent', 'btn--neutral', 'outdent') : btn(`indent|${L.id}|${x.id}`, 'Indent', 'btn--neutral', 'indent', i === 0 || hasK ? ' disabled' : '')}${btn(`move|${L.id}|${x.id}|-1`, 'Move earlier', 'btn--neutral', '', i === 0 ? ' disabled' : '')}${btn(`move|${L.id}|${x.id}|1`, 'Move later', 'btn--neutral', '', i === L.items.length - 1 ? ' disabled' : '')}${btn(`itask|${L.id}|${x.id}`, 'Make a task', 'btn--neutral', 'square-check-big')}${L.shopping || L.autoSort ? btn(`section|${L.id}|${x.id}`, esc(x.section || 'Section'), 'btn--neutral', 'layers') : ''}<button type="button" class="icon-btn nt-delb" data-act="nt.idel|${L.id}|${x.id}" aria-label="Delete ${esc(x.t)}">${ic('trash-2')}</button></div></div>` : '';
-  const draft = S.draft === x.id ? `<li class="nt-it editing${x.parent ? ' sub' : ''}" data-i="draft"><div class="nt-row nt-draft"><div class="nt-edit-wrap"><input class="input nt-edit" data-chg="nt.draft|${L.id}|${x.id}" data-in="nt.typing" data-key="draft" aria-label="New item" placeholder="New item" autocomplete="off" enterkeyhint="next" maxlength="400"></div></div></li>` : '';
-  return `<li class="nt-it${x.parent ? ' sub' : ''}${x.done ? ' done' : ''}${ed ? ' editing' : ''}" data-i="${i}"><div class="nt-del" aria-hidden="true">${ic('trash-2')}Delete</div><div class="nt-row" data-swipe="${L.id}|${x.id}"><button type="button" class="nt-grip" data-act="nt.edit|${L.id}|${x.id}" aria-label="Reorder or change ${esc(x.t)}">${ic('grip-vertical')}</button>${tick(V, L, x)}${txt}${who}</div>${bar}</li>${draft}`;
+  return `<li class="nt-it${x.parent ? ' sub' : ''}${x.done ? ' done' : ''}${ed ? ' editing' : ''}" data-i="${i}"><div class="nt-del" aria-hidden="true">${ic('trash-2')}Delete</div><div class="nt-row" data-swipe="${L.id}|${x.id}"><button type="button" class="nt-grip" data-act="nt.edit|${L.id}|${x.id}" aria-label="Reorder or change ${esc(x.t)}">${ic('grip-vertical')}</button>${tick(V, L, x)}${txt}${who}</div>${bar}</li>`;
   void w;
+}
+// The rows of a long list are not part of the sheet's HTML: live.js draws them into the empty <ul> a slice at a time (no long task, every row ends up in the page).
+const UL = (id) => `<ul class="nt-items" role="list" data-list="${id}"></ul>`;
+function keyed(list, V, L, S) {
+  const out = [], seen = new Map();
+  for (const x of list) {
+    if (x.sec) { const n = (seen.get(x.sec) || 0) + 1; seen.set(x.sec, n); out.push({ k: 'sec:' + x.sec + ':' + n, html: () => `<li class="nt-shelf"><p class="nw-sec">${esc(x.sec)}</p></li>` }); continue; }
+    out.push({ k: x.id, html: () => item(V, L, x, S) }); if (S.draft === x.id) out.push({ k: 'draft', html: () => draftRow(L, x) });
+  }
+  return out;
 }
 export function noteSheet(V, S) {
   const L = V.by.get(S.id); if (!L) return { t: 'Note', b: '<p class="nt-empty">That list is gone.</p>' };
   const isC = L.kind === 'check', c = isC ? counts(L) : null, ro = !L.canWrite;
   // the other person's list (Switch person): to read, and to tick when they gave edit access
-  if (L.theirs) return { t: V.nameOf(L.theirs) + '’s ' + (isC ? 'list' : 'note'), b: `<div class="sheet-body"><h4 class="nt-theirs">${esc(L.n)}</h4>${L.canTick ? '' : '<p class="nt-foot">View only</p>'}${isC ? (L.items.length ? `<ul class="nt-items" role="list">${L.items.map((x) => `<li class="nt-it${x.parent ? ' sub' : ''}${x.done ? ' done' : ''}"><div class="nt-row">${tick(V, L, x)}<span class="nt-txt"><span class="tt">${esc(x.t)}</span></span></div></li>`).join('')}</ul>` : '<p class="nt-empty">No items yet</p>') : `<div class="nt-ed" style="--nb:${colOf(L)[2]}">${sanitize(L.html)}</div>`}</div>` };
+  if (L.theirs) return { rows: isC ? keyed(L.items, V, L, { theirs: true }) : null, t: V.nameOf(L.theirs) + '’s ' + (isC ? 'list' : 'note'), b: `<div class="sheet-body"><h4 class="nt-theirs">${esc(L.n)}</h4>${L.canTick ? '' : '<p class="nt-foot">View only</p>'}${isC ? (L.items.length ? UL(L.id) : '<p class="nt-empty">No items yet</p>') : `<div class="nt-ed" style="--nb:${colOf(L)[2]}">${sanitize(L.html)}</div>`}</div>` };
   if (L.sealed) return { t: 'Locked', head: '', b: `<div class="sheet-body"><p class="nt-empty">${ic('lock')} Locked</p>${btn('unlock|' + L.id, 'Unlock', 'btn--primary', 'lock')}${btn('sheet|share|' + L.id, 'Who can see it', 'btn--neutral', 'users')}<div class="wrow2 nt-end"><button type="button" class="btn btn--s btn--danger" data-act="nt.del|${L.id}">${ic('trash-2', 'icon--s')}Delete</button></div></div>` };
   let h = `<div class="sheet-body" style="padding-bottom:0"><input class="input nt-title" data-in="nt.title|${L.id}" data-key="title" value="${esc(L.n)}" placeholder="Untitled" aria-label="Name of this ${isC ? 'list' : 'note'}" autocomplete="off" enterkeyhint="done" maxlength="120"${ro ? ' disabled' : ''}></div><p class="nt-meta"><span class="m">${shareLine(V, L)}</span>${L.due ? ` · <span class="m">${ic('bell')}Due ${esc(dueShort(L.due, V.today))}${L.rem !== 'off' ? ', reminder on' : ''}</span>` : ''}${L.ago ? ` · <span class="m">${esc(L.ago)}</span>` : ''}${L.archived ? ' · <span class="m">Archived</span>' : ''}${ro ? ' · <span class="m">View only</span>' : ''}</p><div class="sheet-body">`;
   h += seg('Kind', [['check', 'Checklist', 'list-checks'], ['note', 'Note', 'notebook-pen']], L.kind, 'kind|' + L.id);
+  let list = null;
   if (isC) {
     h += c.n ? `<div class="nt-prog"><div class="bar"><span style="--v:${c.pct}%"></span></div><span>${c.d} of ${c.n} ticked</span></div>` : '';
     if (!L.kidSet) L.kidSet = new Set(L.items.filter((y) => y.parent).map((y) => y.parent)); L.items.forEach((y, k) => { y._i = k; });
@@ -33,8 +45,8 @@ export function noteSheet(V, S) {
     const mode = L.hide || 'sink', at = new Map(L.items.map((y) => [y.id, y])), rows = [];
     for (const r of V.engine.rowsOf(L.id)) { if (r.kind === 'section') rows.push({ sec: r.name }); else { const y = at.get((r.item || r.it).id); if (y) rows.push(y); } }
     if (S.showHidden || S.edit) { const have = new Set(rows.map((y) => y.id)); for (const y of L.items) if (!have.has(y.id) && (S.showHidden || y.id === S.edit)) rows.push(y); }
-    const cap = S.limit || 30, shown = rows.slice(0, Math.max(cap, S.edit || S.draft ? rows.findIndex((x) => x.id === (S.edit || S.draft)) + 1 : 0));
-    h += shown.length ? `<ul class="nt-items" role="list">${shown.map((x) => (x.sec ? `<li class="nt-shelf"><p class="nw-sec">${esc(x.sec)}</p></li>` : item(V, L, x, S))).join('')}</ul>${shown.length < rows.length ? `<div class="wrow2">${btn('moreitems|' + (cap + 200), 'Show ' + Math.min(200, rows.length - shown.length) + ' more of ' + (rows.length - shown.length), 'btn--neutral')}</div>` : ''}` : L.items.length ? '' : '<p class="nt-empty">No items yet</p>';
+    list = keyed(rows, V, L, S);
+    h += UL(L.id) + (L.items.length ? '' : '<p class="nt-empty">No items yet</p>');
     const hid = mode === 'hide' ? V.engine.hiddenCount(L.id) : 0; if (hid) h += `<div class="wrow2 nt-hid"><span class="nt-empty">${hid} ticked hidden</span>${btn('showhid', S.showHidden ? 'Hide' : 'Show', 'btn--plain')}</div>`;
     h += `<form class="nt-add" data-form="nt.additem|${L.id}"><div class="input-wrap"><input class="input" name="q" data-key="add" autocomplete="off" enterkeyhint="done" placeholder="Add an item, or paste a list" aria-label="Add an item; paste a list to add many"${ro ? ' disabled' : ''}></div><button class="icon-btn icon-btn--filled" type="submit" aria-label="Add"${ro ? ' disabled' : ''}>${ic('plus')}</button></form>`;
     if (S.who) h += `<p class="nt-foot">${esc(S.who)}</p>`;
@@ -54,7 +66,7 @@ export function noteSheet(V, S) {
   h += `<p class="sh-sub">Remind me</p><div class="chips" role="radiogroup" aria-label="Reminder">${REMIND.map((p) => chip(`rem|${L.id}|${p[0]}`, esc(p[1]), (L.due ? L.rem : 'off') === p[0], !L.due && p[0] !== 'off' ? ' disabled' : '')).join('')}</div>`;
   h += `<ul class="list nt-list" role="list"><li><label class="row"><span class="row-text"><span class="row-title">Pin to the top</span></span><input type="checkbox" class="toggle" role="switch" data-act="nt.pin|${L.id}"${L.pin ? ' checked' : ''}></label></li></ul>`;
   h += `<div class="wrow2 nt-end">${btn('task|' + L.id, 'Make a task', 'btn--neutral', 'square-check-big')}${btn('sheet|more|' + L.id, 'More', 'btn--neutral', 'ellipsis')}${L.archived ? btn('unarchive|' + L.id, 'Restore', 'btn--neutral', 'rotate-ccw') : btn('archive|' + L.id, 'Archive', 'btn--neutral', 'archive')}<button type="button" class="btn btn--s btn--danger" data-act="nt.del|${L.id}">${ic('trash-2', 'icon--s')}Delete</button></div></div>`;
-  return { t: isC ? 'Checklist' : 'Note', b: h };
+  return { t: isC ? 'Checklist' : 'Note', b: h, rows: list };
 }
 function resultRows(V, S) {
   const q = (S.q || '').trim(), tab = S.tab || 'lists'; let rows = [];

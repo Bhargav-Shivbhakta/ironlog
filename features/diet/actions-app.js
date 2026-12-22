@@ -52,7 +52,7 @@ export function appActions(c) {
     // DIET-185, copy-only: brings back what the person started with; nothing is deleted
     'a.orig': async () => { const r = await L.original.restore(); if (!r.ok) return c.say({ msg: 'Your plan is still the original.' }); await c.reload(); c.redraw(); toast('Your original plan is back', r.undo); },
     'a.hdel': async (date) => { const r = await L.removeDay(date); D.app.hist = await L.history(90); await c.reload(); c.redraw(); toast('Deleted ' + r.count + (r.count === 1 ? ' item' : ' items'), r.undo && (async () => { await r.undo(); D.app.hist = await L.history(90); })); },
-    'a.range': async (n) => { D.app.range = +n; c.redraw(); },
+    'a.range': async (n) => { D.app.range = +n; if (c.kv) await c.kv.set('diet.range', +n); c.redraw(); },
     'a.gsave': async () => { collect(); const g = D.app.gl, r = await L.goals.set({ kcal: num(g.kcal), protein: num(g.protein), carbs: num(g.carbs), fat: num(g.fat) }); if (!r.ok) { D.app.glErr = r.why === 'floor' ? 'That is under the lowest we think is safe (' + Math.round(r.floor).toLocaleString('en-US') + ' kcal).' : 'Check the ' + ({ kcal: 'calories', protein: 'protein', carbs: 'carbs', fat: 'fat' }[r.why]) + ' number.'; return c.redraw(); } D.app.glErr = ''; await reloadTo('library'); toast('Goals saved', r.undo); },
     // ---- programme menu
     'a.pgnew': async () => { const t = c.today(); D.app.pg = { name: '', phases: [{ name: 'Phase 1', from: t, to: addDays(t, 27), kcal: '', protein: '' }] }; D.app.pgErr = ''; c.redraw(); },
@@ -74,7 +74,7 @@ export function appActions(c) {
     if (n === 'food') D.products = c.ports.grocery && m.grocery ? ((await m.grocery.read().catch(() => null)) || {}).products || [] : [];
     await mealA.prep(n); if (n === 'cook') await cookA.prep();
     if (n === 'history') { a.hist = await L.history(90); a.today = c.today(); }
-    if (n === 'progress') { a.prog = await L.progress(90); a.weights = await engine.diary.weighIns(120); a.range = a.range || 30; }
+    if (n === 'progress') { a.prog = await L.progress(90); a.weights = await engine.diary.weighIns(120); a.energy = await engine.energy.range(14); a.range = (c.kv && (await c.kv.get('diet.range').catch(() => null))) || a.range || 30; }   // the last range picked is remembered
     if (n === 'goals') { const g = m.v.goals; a.gl = { kcal: g.calories, protein: g.protein, carbs: g.carbs, fat: g.fat }; a.glErr = ''; }
     if (n === 'programme') { a.menus = await L.menus.get(); a.pg = null; }
     if (n === 'backup') { a.imp = null; a.impErr = ''; }

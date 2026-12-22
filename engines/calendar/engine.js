@@ -1,7 +1,7 @@
 // The Calendar engine on the store and the bus. ONE RECORD PER EVENT (`events`, personal or household): a change writes only the fields that changed on that record; a shared event is one record both people see.
 // Deleting is soft (30 days in the bin). Every write returns {msg, undo}. Events from Schedule's older shape are read as they are and written back in both shapes so Schedule stays right.
 // The first screen needs only this file and engine-more.js. The outside world (engine-links.js), the words parser and the automations are fetched right after `load()` (or on the first write): `await E.ready()`.
-// deps: {store, bus, today, nowMin, me, people, partnerId, hasHousehold, ports, call, kv, nowMs, tz, locale, onReady?(E)}
+// deps: {store, bus, today, nowMin, me, people, partnerId, hasHousehold, mayEditPartner?: () => bool, ports, call, kv, nowMs, tz, locale, onReady?(E)}
 import { addDays } from '../time/civil.js';
 import { build, normalize, DEFAULT_ALERT, minutesOf, endFor } from './model.js';
 import { toMin, fromMin } from './dates.js';
@@ -19,6 +19,8 @@ export function createCalendar(d) {
   const { store, bus } = d, today = d.today, nowMin = d.nowMin || (() => 0), nowMs = d.nowMs || Date.now, me = () => (typeof d.me === 'function' ? d.me() : d.me), ports = d.ports || {}, kv = d.kv || null;
   const people = typeof d.people === 'function' ? d.people : () => (Array.isArray(d.people) ? d.people : []), partnerId = typeof d.partnerId === 'function' ? d.partnerId : () => (typeof d.partnerId === 'string' && d.partnerId) || null, emit = (t, x) => { try { return bus && bus.emit(t, x); } catch { return null; } }, tz = () => (typeof d.tz === 'function' ? d.tz() : d.tz) || 'UTC';
   const S = { events: [], occasions: [], cats: [], settings: mergeSettings(null), loaded: false, partner: [], bin: [] }, c = { S, store, tryQ: (...a) => tryQ(...a), bus, d, today, nowMin, nowMs, me, ports, kv, people, partnerId, emit, tz };
+  // the partner's own calendar is changed only when they let me (R-9); the store refuses the write anyway, this keeps the screen from offering it
+  const canEditPartner = () => (d.mayEditPartner ? !!d.mayEditPartner() : true), mayChange = (e) => !e || !e.owner || e.owner !== partnerId() || e.owner === me() || canEditPartner();
   const live = () => S.events.filter((e) => !e.deleted), byId = (id) => S.events.find((e) => e.id === id) || S.partner.find((e) => e.id === id) || null;
   const ref = (e) => ({ kind: 'events', id: e.id, owner: e.owner === undefined ? undefined : e.owner });
   Object.assign(c, { live, byId, ref });
@@ -126,7 +128,7 @@ export function createCalendar(d) {
   let loadingRest = null;
   const ready = () => loadingRest || (loadingRest = Promise.all([import('./engine-links.js'), import('./parse.js')]).then(async ([l, p]) => { parser = p.parseEvent; const links = l.createLinks(c, E); Object.assign(E, { links }, flat(links)); if (d.onReady) await d.onReady(E); return E; }).catch((x) => { loadingRest = null; throw x; }));
   Object.assign(c, { ready, put, undoPut, toFields, add, update, remove, restore, move, cancelOne, clashesFor, quick, addQuick, parseCtx, withDefaults });
-  const E = { ready, load: async () => { await load(); ready().catch(() => {}); return S; }, watch, state: () => S, settings: () => S.settings, ctx: () => ({ today: today(), nowMin: nowMin(), me: me(), people: people() }), events: () => live().slice(), partnerEvents: () => S.partner.slice(), bin: () => S.bin.slice(), byId, add, update, remove, restore, move, cancelOne, clashes: clashesFor, quick, addQuick };
+  const E = { canEditPartner, mayChange, ready, load: async () => { await load(); ready().catch(() => {}); return S; }, watch, state: () => S, settings: () => S.settings, ctx: () => ({ today: today(), nowMin: nowMin(), me: me(), people: people() }), events: () => live().slice(), partnerEvents: () => S.partner.slice(), bin: () => S.bin.slice(), byId, add, update, remove, restore, move, cancelOne, clashes: clashesFor, quick, addQuick };
   Object.assign(E, createMore(c)); Object.assign(c, { range: E.range, addOccasion: E.addOccasion }); E.__c = c;
   return E;
 }

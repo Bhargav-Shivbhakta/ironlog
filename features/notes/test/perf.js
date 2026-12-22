@@ -13,8 +13,9 @@ const run = async (rate, many) => {
   // open the 500-item list: tap its title, time until the sheet shows its rows
   const id = await p.evaluate(() => window.__notes.engine.heads().find((h) => window.__notes.engine.itemsOf(h.id).length > 100).id);
   await p.evaluate(() => { window.__lt.length = 0; }); await p.waitForTimeout(1500); // let the interactive layer load first
-  const ms = await p.evaluate(async (id) => { const t = performance.now(); await window.__notes.widget.show('note', { id }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return Math.round(performance.now() - t); }, id);
-  r.openMs = ms; r.rowsDrawn = await p.locator('.sheet .nt-items > *').count(); r.longTasksOnOpen = await p.evaluate(() => window.__lt.slice());
+  const ms = await p.evaluate(async (id) => { const t = performance.now(); await window.__notes.widget.show('note', { id }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const first = Math.round(performance.now() - t);
+    while (document.querySelector('.sheet').dataset.filling) await new Promise((r) => setTimeout(r, 50)); await new Promise((r) => setTimeout(r, 500)); return { first, all: Math.round(performance.now() - t) - 500 }; }, id);
+  r.openMs = ms.first; r.allRowsMs = ms.all; r.rowsDrawn = await p.locator('.sheet .nt-items > *').count(); r.longTasksOnOpen = await p.evaluate(() => window.__lt.slice());
   // one tick in the open list, to the next paint
   await p.evaluate(() => { window.__lt.length = 0; }); const tk = await p.evaluate(async (id) => { const e = window.__notes.engine, it = e.itemsOf(id).find((x) => !x.done), t = performance.now(); await e.tick(id, it.id); await window.__notes.widget.refresh(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return Math.round(performance.now() - t); }, id);
   r.tickMs = tk; r.longTasksOnTick = await p.evaluate(() => window.__lt.slice());
@@ -26,4 +27,4 @@ const run = async (rate, many) => {
     r[name + 'TapMs'] = await p.evaluate(() => window.__tap); r[name + 'TapLongTasks'] = await p.evaluate(() => window.__lt.slice()); }
   await b.close(); return r;
 };
-(async () => { for (const [rate, many] of [[1, 500], [4, 500]]) console.log(JSON.stringify(await run(rate, many))); })().catch((e) => { console.error('ERR', e.message); process.exit(1); });
+(async () => { for (const [rate, many] of [[1, 500], [4, 500], [4, 500], [4, 500]]) console.log(JSON.stringify(await run(rate, many))); })().catch((e) => { console.error('ERR', e.message); process.exit(1); });

@@ -11,12 +11,21 @@ const MAXD = +val('max-daily', 2), MAXW = +val('max-weekly', 3), V = !!process.e
 const css = (s) => /^(css=|text=|xpath=|[.#\[]|[a-z][\w-]*[.#\[:>])/i.test(s) || /\s>\s/.test(s);
 const loc = (p, s) => (css(s) ? p.locator(s).first() : p.locator('button,a,[role=button],[role=radio],[data-act],label,summary').filter({ hasText: s }).first());
 const any = (p, s) => (css(s) ? p.locator(s).first() : p.getByText(s).first());
+// Ready = what the job needs is there, checked, never a fixed wait: the widget is on screen, the full Training app is asked for (the first screen is drawn from the peek,
+// which does not set window.__training) and has its day, and the widget body says ready.
+async function ready(p, page) {
+  if (!/training/i.test(page)) return p.waitForTimeout(300);   // only a Training page has these to wait for; elsewhere every wait ran out (about a minute a job)
+  const w = p.locator('.widget[data-type="training"]').first();
+  await w.waitFor({ state: 'attached', timeout: 15000 }).catch(() => {}); await w.scrollIntoViewIfNeeded().catch(() => {});
+  await p.evaluate(async () => { const r = window.__today && window.__today.registry; if (r && r.upgrade) await r.upgrade('training'); }).catch(() => {});
+  await p.waitForFunction(() => window.__training && window.__training.model.state && document.querySelector('.widget[data-type="training"][data-state="ready"]'), null, { timeout: 15000 }).catch(() => {});
+}
 (async () => {
   let fails = 0; const rows = [];
   for (const look of looks) for (const W of widths) {
     const r = await open({ page, look, W, larger: false }); const p = r.p; let n = 0;
     for (const j of jobs) {
-      if (!T.chained(j)) { await p.evaluate(async () => { try { history.replaceState(null, '', location.pathname + location.search); localStorage.clear(); sessionStorage.clear(); for (const d of (indexedDB.databases ? await indexedDB.databases() : [])) indexedDB.deleteDatabase(d.name); } catch (e) { /* none */ } }).catch(() => {}); await r.reload(); } await p.locator('.widget[data-type="training"]').first().scrollIntoViewIfNeeded().catch(() => {}); await p.waitForFunction(() => window.__training && window.__training.model.state, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(300); let taps = 0, err = null;
+      if (!T.chained(j)) { await p.evaluate(async () => { try { history.replaceState(null, '', location.pathname + location.search); localStorage.clear(); sessionStorage.clear(); for (const d of (indexedDB.databases ? await indexedDB.databases() : [])) indexedDB.deleteDatabase(d.name); } catch (e) { /* none */ } }).catch(() => {}); await r.reload(); } await ready(p, page); let taps = 0, err = null;
       try {
         for (const s of j.steps) {
           if (s.click != null) { const l = loc(p, s.click); await l.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {}); await l.click({ timeout: 3000 }); await p.waitForTimeout(250); if (T.isTap(s)) taps++; }

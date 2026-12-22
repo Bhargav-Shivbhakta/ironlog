@@ -134,6 +134,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   const act = {
     sheet: (a) => { const p = a.split('|'); return show(p[0], p[0] === 'meal' ? p[1] : p[0] === 'log' && p[1] ? JSON.parse(p[1]) : undefined); },
     'sheet.close': closeSheet, close: closeSheet,
+    'day.del': async () => { const date = m.v.date; closeSheet(); const r = await engine.library.removeDay(date); await refresh(); say({ msg: 'Deleted ' + r.count + (r.count === 1 ? ' item' : ' items'), action: r.undo ? { label: 'Undo', run: async () => { await r.undo(); await refresh(); } } : null }); },
     'slot.open': async (id) => { await show('slots'); await act['a.slot'](id); },
     day: async (d) => { m.go(+d); await refresh(); }, wsel: async (o) => { m.goTo(+o); await refresh(); }, wk: async (d) => { m.goWeek(+d); await refresh(); },
     menu: () => show('menu'), open: () => { closeSheet(); if (onOpen) onOpen(); }, setup: () => { closeSheet(); startSetup(); },

@@ -63,6 +63,7 @@
   }
   wrap(); d.addEventListener('DOMContentLoaded', wrap); w.addEventListener('load', wrap);
   d.addEventListener('click', function (e) {
+    if (e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;      // new tab / window: the browser opens the old page, which forwards to the door itself
     var a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a) return;
     var t = target(a.getAttribute('href')); if (!t) return;
     e.preventDefault(); e.stopPropagation(); w.location.assign(t);

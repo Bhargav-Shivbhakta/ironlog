@@ -9,7 +9,7 @@ export function createBudgetAdapter(h) {
   const all = async () => { const b = await (await E()).book(); return ['personal', 'shared'].flatMap((scope) => (b[scope].bills || []).map((x) => ({ ...x, scope }))); };
   const shape = (b) => { const t = today(), st = Bills.status(b, t); return { id: b.id, name: b.name, amount: Number(b.amount) || 0, due: Bills.dueDate(b, t), paid: st === 'paid', status: st, daysAway: Bills.daysAway(b, t), scope: b.scope }; };
   const find = async (id) => (await all()).find((b) => b.id === id) || null;
-  return {
+  const api = {
     async bill(id) { const b = await find(id); return b ? shape(b) : null; },
     // To-Do's Up next source: bills due today or late, paid in one tap
     async upNext({ day }) { return (await all()).map(shape).filter((b) => !b.paid && b.due <= day).map((b) => ({ ref: b.id, title: 'Pay ' + b.name, sub: String(b.amount), min: 540, act: 'pay' })); },
@@ -31,6 +31,17 @@ export function createBudgetAdapter(h) {
       const spent = ['personal', 'shared'].reduce((sum, sc) => sum + foodSpent((b[sc].transactions || []).filter((x) => monthKey(x.date) === monthKey(t)), ids, sc === 'shared' ? (x) => myShareOf(x, h.me()) : undefined), 0);
       return { limit: Number(s.limit) || 0, spent: Math.round(spent * 100) / 100, planned, ...allowance({ limit: Number(s.limit) || 0, spent, planned, today: t }) };
     },
+    // what is left for food this month (Grocery's "Why?" in Shopping): the food limit, else the Groceries categories' budgets; hasLimit false when neither is set
+    async monthLeft() {
+      const a = await api.foodAllowance();
+      if (a.limit > 0) return { hasLimit: true, limit: a.limit, spent: a.spent, left: Math.round((a.limit - a.spent) * 100) / 100 };
+      const e = await E(), b = await e.book(), month = monthKey(today()); let limit = 0, spent = 0;
+      for (const sc of ['personal', 'shared']) for (const c of (b[sc].categories || []).filter((x) => /^grocer/i.test(x.name) && Number(x.budget) > 0)) {
+        limit += Number(c.budget); spent += foodSpent((b[sc].transactions || []).filter((x) => monthKey(x.date) === month), [c.id], sc === 'shared' ? (x) => myShareOf(x, h.me()) : undefined);
+      }
+      return { hasLimit: limit > 0, limit, spent: Math.round(spent * 100) / 100, left: Math.round((limit - spent) * 100) / 100 };
+    },
     async setFoodLimit(limit) { const e = await E(); await e.settings({ food: { ...((await e.settings()).food || {}), limit } }); e.emit('budget.foodLimitChanged', { limit }); return { ok: true }; },
   };
+  return api;
 }

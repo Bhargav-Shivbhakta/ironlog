@@ -1,0 +1,33 @@
+/* Settings sheets, the Add sheet's extra fields, the banner replay and the voice button (kit tokens only). */
+.own-icon{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.nav-pill .own-icon{width:22px;height:22px;border-radius:6px}
+.set-field{display:grid;gap:var(--space-1);min-width:0}
+.set-field>span{font-size:var(--type-subhead-size);color:var(--color-ink-2);font-weight:600}
+.set-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:var(--space-3)}
+.set-two .input{width:100%;min-width:0;box-sizing:border-box}
+.set-form{display:grid;gap:var(--space-4)}
+.set-form .list-head{padding:0;margin:0}
+.set-form .row-text{min-width:0}
+.set-form .row-title,.set-form .row-sub{overflow-wrap:anywhere}
+.set-form .row--static{cursor:default;flex-wrap:wrap}
+.set-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:var(--space-2)}
+.set-icons button{min-height:52px}
+.set-icons button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--color-accent-ink)}
+.set-note{margin:0}
+.row-value{color:var(--color-ink-2);font-size:var(--type-subhead-size)}
+.voice-fab{position:fixed;inset-inline-end:var(--space-4);bottom:calc(var(--space-4) + 84px);z-index:30;min-width:52px;min-height:52px;border-radius:999px}
+.voice-fab[data-on="1"]{outline:3px solid var(--color-accent-ink)}
+@keyframes banner-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.banner-slot.is-replay{animation:banner-in .7s var(--ease-standard,ease)}
+@media (prefers-reduced-motion:reduce){.banner-slot.is-replay{animation:none}}
+#app-root.has-view{display:flex;flex-direction:column}
+#app-root.has-view>.shell{flex:1 1 0;min-height:0;height:auto}
+.view-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--space-3);padding:max(env(safe-area-inset-top),var(--space-2)) var(--space-3) var(--space-2);background:var(--color-surface);color:var(--color-ink);border-bottom:1px solid var(--color-line);font-weight:600}
+
+.set-dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none;border:1px solid var(--color-line-strong)}
+.set-pair{display:flex;gap:2px;flex:none}
+.set-pair .set-dot{width:18px;height:18px}
+.set-colour{min-height:44px;padding:4px;width:100%;box-sizing:border-box}
+.set-range{width:100%;min-height:44px}
+.set-paper{width:44px;height:32px;border-radius:8px;flex:none;object-fit:cover;border:1px solid var(--color-line-strong)}
+.set-form button.row[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--color-accent-ink,var(--color-focus))}

@@ -14,10 +14,11 @@ import { sizeClass, gridColumns } from '../../core/ui/size.js';
 import { estimateGridWidth } from './grid-cols.js';
 import { sizesFor } from '../../core/widgets/layout.js';
 import { settingsSheet, gallerySheet, presetsSheet, bannerSheet } from './sheets.js';
+import * as weather from './weather.js';
 
 export function createToday(deps) {
   const { store, registry, owned, time, identity, notify, render } = deps;
-  const S = { key: 'compact', layout: [], xpages: 0, page: 0, edit: false, pages: true, panel: true, stack: 0, stackCache: {}, map: [], auto: 0, count: 1, loaded: false };
+  const S = { key: 'compact', layout: [], xpages: 0, page: 0, edit: false, pages: true, panel: true, stack: 0, stackCache: {}, map: [], auto: 0, added: [], count: 1, loaded: false };
   const hist = M.createHistory(50);
   let swipe = null, unbindEdit = null, sheet = null, saving = Promise.resolve(), redo = false, fillGen = 0;
   const defer = !deps.waitBodies;      // the app draws the frames and returns; bodies arrive one task each (frames.js). Tests pass waitBodies to wait for them.
@@ -74,7 +75,7 @@ export function createToday(deps) {
     preset(id) { commit(M.applyPreset(S.layout, id), { xpages: 0, page: 0 }); setTimeout(() => notify(`${M.PRESETS.find((p) => p.id === id).name}${S.count ? ` · ${S.count} pages` : ''}`), 80); },
     toPage(id, n) {
       const r = M.moveToPage(S.layout, id, n, S.map); if (r.pos < 0) return;
-      let xp = S.xpages; if (n >= S.auto && xp) xp--;
+      let xp = S.xpages; if ((n >= S.auto || S.added.includes(n)) && xp) xp--;
       commit(r.layout, { xpages: xp, page: n }); notify(`Moved to page ${n + 1}`);
     },
     pagesPref: () => S.pages, setPages(on) { S.pages = on; store.setPref('pages', on); S.page = 0; render(); },
@@ -94,14 +95,15 @@ export function createToday(deps) {
     'panel.toggle'() { S.panel = !S.panel; store.setPref('panel', S.panel); render(); },
     'banner.menu'() { sheet = bannerSheet(api); },
     'stack.go'(i) { S.stack = +i; render(); },
-    'person.menu'() { notify('Switching person comes with Sharing'); },
+    'person.menu'() {},        // the shell opens Switch person (features/app.js)
+    'weather.open'() { sheet = weather.weatherSheet(); },
   };
 
   function ctx() {
     const t = clock(), me = identity.me(), p = identity.partner(), band = timeBand(t.hour);
     const cols = gridColumns(estimateGridWidth(window.innerWidth, { panelOn: S.panel }));
     return { look: document.documentElement.dataset.look || 'precision', name: me?.displayName || 'there', partnerName: p?.displayName || '', minutes: t.minutes, date: t.date, weekday: t.weekday,
-      band, big: cls() === 'large' || cls() === 'expanded', panelOn: S.panel, edit: S.edit, paged: isPaged(), cols, layout: S.layout, registry, owned, stackIdx: S.stack, stackBodies: {} };
+      band, wx: weather.lineHTML, big: cls() === 'large' || cls() === 'expanded', panelOn: S.panel, edit: S.edit, paged: isPaged(), cols, layout: S.layout, registry, owned, stackIdx: S.stack, stackBodies: {} };
   }
 
   return {
@@ -115,13 +117,14 @@ export function createToday(deps) {
     },
     // after the shell is in the page: deal the pages, wire swipe and drag, load the widget bodies
     async after(root, c) {
+      weather.watch(root);             // the line is already there (same height); the reading arrives when it arrives
       swipe?.unbind(); unbindEdit?.(); swipe = null; unbindEdit = null;
       if (c.paged) {
         const box = root.querySelector('.tpages');
         const empty = () => `<div class="tp-empty"><p class="t-subhead">Empty page</p><p class="wsub">${S.edit ? 'Drag a widget to the edge of the screen, or add one.' : 'Press and hold a widget to move it here, or add one.'}</p><div class="wrow2" style="justify-content:center"><button type="button" class="btn btn--secondary btn--s" data-act="lay.add">Add a widget</button>${S.edit ? '<button type="button" class="btn btn--neutral btn--s" data-act="lay.rmpage">Remove page</button>' : ''}</div></div>`;
         const r = await paginate(box, { xpages: S.xpages, page: S.page, tabletEditBar: S.edit && !phoneBar(), emptyHTML: empty });
         if (!box.isConnected) return;                 // drawn again while the pages were being dealt
-        S.map = r.map; S.auto = r.auto; S.count = r.count; S.page = r.current;
+        S.map = r.map; S.auto = r.auto; S.added = r.added || []; S.count = r.count; S.page = r.current;
         swipe = bindSwipe(root, { onPage: (i) => { S.page = i; }, isEdit: () => S.edit }); swipe.sync();
       } else { S.map = []; S.count = 1; }
       await yieldToMain();                        // pages are dealt; wiring and bodies are the next task
@@ -150,6 +153,14 @@ export function createToday(deps) {
       if (!defer) await Promise.all([stack, now, ...rest.map((it) => fillBodies(root, [it], opts))]);       // tests ask for the old behaviour (every body in when draw returns); the app does not wait
     },
     swipeGo: (i, smooth) => swipe?.go(i, smooth),
+    // an app's full widget code arrived: redraw its widgets where they are (a full redraw here would cut off a swipe or a tap in progress)
+    refill(types) {
+      const root = document.getElementById('app-root'); if (!root) return;
+      const items = [...root.querySelectorAll('.wgrid .widget[data-id]:not([data-state="loading"])')].map((el) => S.layout.find((w) => w.id === el.dataset.id) && { ...S.layout.find((w) => w.id === el.dataset.id), size: el.dataset.size }).concat([...root.querySelectorAll('.panel .widget[data-id]')].map((el) => ({ id: el.dataset.id, type: el.dataset.type, size: el.dataset.size }))).filter((it) => it && types.includes(it.type));
+      const stack = root.querySelector('.sstack .widget');
+      if (stack && types.includes(stack.dataset.type)) { const list = SUGGESTED[timeBand(clock().hour)]; fillStack(root, { band: timeBand(clock().hour), stackIdx: list.indexOf(stack.dataset.type) }, () => true); }
+      return fillBodies(root, items, { registry, owned, edit: S.edit });
+    },
     destroy() { swipe?.unbind(); unbindEdit?.(); io && io.disconnect(); },
   };
 }
