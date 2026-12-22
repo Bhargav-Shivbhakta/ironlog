@@ -1,0 +1,4 @@
+request: today-a4-mxxzotkh by builder
+PASS 77s #1 firestore + storage rules (emulator)
+FAIL 453s #2 node tools/test/today-looks.js --widths 390,820,1440 --shots ${CI_SHOTS:-/tmp/shots}
+    FAIL 820 today glass: contrast (31 texts) 4.41:1 15px "Skip"
