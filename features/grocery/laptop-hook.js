@@ -1,6 +1,6 @@
 // Grocery on a laptop (701 px and wider, design/grocery-10.html l2-l12): the app's views are one desktop page (laptop.js), not phone sheets.
 // This file is the only part on the first load: it claims the page views (pages.js setTaker) and the #grocery-<name> routes; laptop.js loads when one is opened.
-import { setTaker } from './pages.js';
+import { setTaker, PAGE_VIEWS } from './pages.js';
 
 export const LAP_PAGES = ['list', 'shop', 'meals', 'staples', 'pantry', 'cook', 'family', 'automations', 'add', 'send', 'finish', 'prices', 'history', 'insights', 'settings', 'products', 'stores', 'more'];
 // a phone sheet that is part of a desktop page: [page, the part of it to open]
@@ -17,6 +17,8 @@ export function hookLaptop(widget, deps) {
   widget.route = async (r) => { const n = nameOf(r);
     if (n && wide()) return (await lap()).show(n, { routed: true });
     if (live) live.close({ routed: true });
+    // a phone deep link to a view that has no routed page of its own opens its sheet (A4)
+    if (n && !PAGE_VIEWS.includes(n)) { await widget.ready(); return widget.show(n === 'meals' ? 'smart' : n); }
     return route(r); };
   window.addEventListener('resize', () => { if (live && !wide()) live.close({ routed: false }); });
   return widget;

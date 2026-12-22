@@ -11,7 +11,7 @@ export function createCook({ bus = null, diet, kv, today, hour = () => new Date(
   const save = (slot, v) => kv && kv.set(key(today(), slot), v);
   let slotNow = null;
   const C = {
-    async model() { const S = await diet.state(), m = cookModel(S, slotNow, hour()); slotNow = m.slot; return { ...m, method: m.method.flatMap((s) => String(s).split(/\n+/).map((x) => x.trim()).filter(Boolean)), ...(await load(m.slot)), shared: canEditPartner(), me }; },
+    async model() { const S = await diet.state(), m = cookModel(S, slotNow, hour()); slotNow = m.slot; return { ...m, method: m.method.filter(Boolean).flatMap((s) => String(s).split(/\n+/).map((x) => x.trim()).filter(Boolean)), ...(await load(m.slot)), shared: canEditPartner(), me }; },
     pick(slot) { slotNow = slot; },
     diet,
     // the other person's meal may be made or changed only with their Diet edit right (R-9); my own always. Diet's ports decide again on write.
