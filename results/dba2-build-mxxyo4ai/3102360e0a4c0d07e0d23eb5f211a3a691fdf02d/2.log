@@ -1,0 +1,7 @@
+$ node tools/test/peek-compare.js diet --taps
+FAIL  diet tap 390px  page.waitForSelector: Timeout 20000ms exceeded.
+FAIL  diet tap 390px double  page.waitForSelector: Timeout 20000ms exceeded.
+FAIL  diet tap 1440px  page.waitForSelector: Timeout 20000ms exceeded.
+3 tap checks failed
+
+

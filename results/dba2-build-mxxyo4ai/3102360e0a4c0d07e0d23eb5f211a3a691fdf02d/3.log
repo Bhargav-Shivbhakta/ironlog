@@ -1,0 +1,16 @@
+$ node tools/test/buttons.js 'features/diet/dev.html?widgets=diet:L&partner=1'
+buttons.js: 318 control-state measurements (294 labels, 138 icons) over features/diet/dev.html?widgets=diet:L&partner=1 · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/diet/dev.html?widgets=diet:L&partner=1 390 precision light  rest 0s 0
+features/diet/dev.html?widgets=diet:L&partner=1 390 almanac light  rest 4s 53
+features/diet/dev.html?widgets=diet:L&partner=1 390 daylight light  rest 4s 106
+features/diet/dev.html?widgets=diet:L&partner=1 1440 precision light  rest 4s 159
+features/diet/dev.html?widgets=diet:L&partner=1 1440 almanac light  rest 4s 212
+features/diet/dev.html?widgets=diet:L&partner=1 1440 daylight light  rest 4s 265
+
+

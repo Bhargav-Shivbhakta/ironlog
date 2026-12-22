@@ -1,0 +1,8 @@
+request: dba2-build-mxxyo4ai by builder
+FAIL 4s #1 release build + budget
+    FAIL training: 16.8 KB (heaviest modules: features/training/widget-views-core.js (8.9 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.0 KB min); features/training/html-core.js (1.4 KB min))
+FAIL 65s #2 node tools/test/peek-compare.js diet --taps
+    FAIL  diet tap 390px  page.waitForSelector: Timeout 20000ms exceeded.
+    FAIL  diet tap 390px double  page.waitForSelector: Timeout 20000ms exceeded.
+    FAIL  diet tap 1440px  page.waitForSelector: Timeout 20000ms exceeded.
+PASS 24s #3 node tools/test/buttons.js 'features/diet/dev.html?widgets=diet:L&partner=1'
