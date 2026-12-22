@@ -1,0 +1,375 @@
+$ node tools/test/launch/a17-tokens.js training --verbose
+info training: 435 kit tokens; 102 files scanned
+info training: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): a ab ao fill red g ok btn ai as line sel hy hx hr
+  166	gym/gym-v2.css
+  101	features/training/training-lap.css
+  33	features/training/training.css
+  26	features/training/training-widget.css
+  13	features/training/pages.css
+  7	features/training/laptop-today.js
+  5	features/training/insights.css
+  4	features/training/laptop-pages.js
+  2	features/training/training-wide.css
+  2	gym/gym-v2.js
+  features/training/insights.css:5 font size: font-size: calc(1.25rem*var(--text-scale))
+  features/training/insights.css:6 font size: font-size: calc(1.375rem*var(--text-scale))
+  features/training/insights.css:10 font size: font-size: calc(12.5px*var(--text-scale))
+  features/training/insights.css:11 font size: font-size: calc(13px*var(--text-scale))
+  features/training/insights.css:29 font size: font-size: calc(2rem*var(--text-scale))
+  features/training/laptop-pages.js:73 font size: font-size: 20px
+  features/training/laptop-pages.js:74 font size: font-size: 15px
+  features/training/laptop-pages.js:101 font size: font-size: 15px
+  features/training/laptop-pages.js:120 font size: font-size: 15px
+  features/training/laptop-today.js:39 font size: font-size: 26px
+  features/training/laptop-today.js:45 font size: font-size: 26px
+  features/training/laptop-today.js:53 font size: font-size: 17px
+  features/training/laptop-today.js:54 font size: font-size: 19px
+  features/training/laptop-today.js:56 font size: font-size: 17px
+  features/training/laptop-today.js:78 font size: font-size: 30px
+  features/training/laptop-today.js:85 font size: font-size: 15px
+  features/training/pages.css:4 font size: font-size: 1.25rem
+  features/training/pages.css:19 font size: font-size: 1.25rem
+  features/training/pages.css:33 colour: border-color: #A8672D
+  features/training/pages.css:33 colour: border-color: #7C8793
+  features/training/pages.css:33 colour: border-color: #A88300
+  features/training/pages.css:33 colour: border-color: #2B8DA6
+  features/training/pages.css:34 radius: border-radius: 3px
+  features/training/pages.css:38 radius: border-radius: 3px
+  features/training/pages.css:41 font size: font-size: 2rem
+  features/training/pages.css:43 radius: border-radius: 9px
+  features/training/pages.css:45 colour: background: color-mix(in srgb,var(--app-training-graphic) 70%,var(--co
+  features/training/pages.css:45 colour: background: color-mix(in srgb,var(--app-training-graphic) 45%,var(--co
+  features/training/pages.css:46 radius: border-radius: 4px
+  features/training/training-lap.css:7 font size: font-size: 15px
+  features/training/training-lap.css:10 radius: border-radius: 7px
+  features/training/training-lap.css:10 colour: color: #fff
+  features/training/training-lap.css:11 radius: border-radius: 10px
+  features/training/training-lap.css:12 radius: border-radius: 9px
+  features/training/training-lap.css:13 radius: border-radius: 8px
+  features/training/training-lap.css:13 font size: font-size: 14px
+  features/training/training-lap.css:16 colour: color: #fff
+  features/training/training-lap.css:17 colour: color: #000
+  features/training/training-lap.css:18 radius: border-radius: 8px
+  features/training/training-lap.css:19 radius: border-radius: 3px
+  features/training/training-lap.css:20 radius: border-radius: 3px
+  features/training/training-lap.css:22 radius: border-radius: 9px
+  features/training/training-lap.css:23 radius: border-radius: 7px
+  features/training/training-lap.css:23 font size: font-size: 14px
+  features/training/training-lap.css:24 shadow: box-shadow: 0 1px 3px rgba(0,0,0,.12)
+  features/training/training-lap.css:28 font size: font-size: 15px
+  features/training/training-lap.css:28 radius: border-radius: 10px
+  features/training/training-lap.css:29 font size: font-size: 16px
+  features/training/training-lap.css:29 radius: border-radius: 12px
+  features/training/training-lap.css:30 font size: font-size: 22px
+  features/training/training-lap.css:31 font size: font-size: 17px
+  features/training/training-lap.css:32 font size: font-size: 14px
+  features/training/training-lap.css:33 font size: font-size: 15px
+  features/training/training-lap.css:34 font size: font-size: 13px
+  features/training/training-lap.css:35 font size: font-size: 14px
+  features/training/training-lap.css:38 font size: font-size: 56px
+  features/training/training-lap.css:39 font size: font-size: 22px
+  features/training/training-lap.css:40 font size: font-size: 28px
+  features/training/training-lap.css:41 font size: font-size: 15px
+  features/training/training-lap.css:46 radius: border-radius: 18px
+  features/training/training-lap.css:49 radius: border-radius: 18px
+  features/training/training-lap.css:53 radius: border-radius: 12px
+  features/training/training-lap.css:54 shadow: box-shadow: inset 0 0 0 1px var(--line)
+  features/training/training-lap.css:60 font size: font-size: 15px
+  features/training/training-lap.css:61 font size: font-size: 13px
+  features/training/training-lap.css:62 font size: font-size: 15px
+  features/training/training-lap.css:66 colour: color: color-mix(in srgb,var(--ai) 86%,#000)
+  features/training/training-lap.css:70 font size: font-size: 13px
+  features/training/training-lap.css:72 shadow: box-shadow: inset 0 0 0 1.5px var(--ink3)
+  features/training/training-lap.css:72 colour: color: #fff
+  features/training/training-lap.css:74 radius: border-radius: 6px
+  features/training/training-lap.css:75 radius: border-radius: 14px
+  features/training/training-lap.css:75 font size: font-size: 13px
+  features/training/training-lap.css:77 colour: color: color-mix(in srgb,var(--ai) 86%,#000)
+  features/training/training-lap.css:79 radius: border-radius: 8px
+  features/training/training-lap.css:79 shadow: box-shadow: inset 0 0 0 1px var(--line),0 1px 1px rgba(0,0,0,.03)
+  features/training/training-lap.css:79 font size: font-size: 15px
+  features/training/training-lap.css:81 shadow: box-shadow: 0 0 0 3px color-mix(in srgb,var(--sel) 30%,transparent),in
+  features/training/training-lap.css:82 radius: border-radius: 7px
+  features/training/training-lap.css:82 shadow: box-shadow: 0 0 0 .5px rgba(0,0,0,.16),0 1px 2px rgba(0,0,0,.06)
+  features/training/training-lap.css:82 font size: font-size: 14px
+  features/training/training-lap.css:83 shadow: box-shadow: 0 0 0 .5px rgba(255,255,255,.16)
+  features/training/training-lap.css:85 radius: border-radius: 4px
+  features/training/training-lap.css:86 radius: border-radius: 4px
+  features/training/training-lap.css:88 shadow: box-shadow: inset 0 0 0 1.5px var(--ink3)
+  features/training/training-lap.css:94 font size: font-size: 13px
+  features/training/training-lap.css:104 font size: font-size: 15px
+  features/training/training-lap.css:105 font size: font-size: 13px
+  features/training/training-lap.css:108 radius: border-radius: 10px 0 0 10px
+  features/training/training-lap.css:109 radius: border-radius: 0 10px 10px 0
+  features/training/training-lap.css:114 radius: border-radius: 16px
+  features/training/training-lap.css:115 font size: font-size: 24px
+  features/training/training-lap.css:116 font size: font-size: 15px
+  features/training/training-lap.css:121 radius: border-radius: 14px
+  features/training/training-lap.css:122 font size: font-size: 24px
+  features/training/training-lap.css:126 radius: border-radius: 12px
+  features/training/training-lap.css:126 colour: color: color-mix(in srgb,var(--ai) 86%,#000)
+  features/training/training-lap.css:126 font size: font-size: 13px
+  features/training/training-lap.css:129 radius: border-radius: 8px
+  features/training/training-lap.css:129 font size: font-size: 13px
+  features/training/training-lap.css:130 colour: background: color-mix(in srgb,var(--g) 30%,var(--card))
+  features/training/training-lap.css:134 font size: font-size: 13px
+  features/training/training-lap.css:137 shadow: box-shadow: inset 0 0 0 2px var(--g)
+  features/training/training-lap.css:139 radius: border-radius: 14px
+  features/training/training-lap.css:141 font size: font-size: 15px
+  features/training/training-lap.css:142 font size: font-size: 13px
+  features/training/training-lap.css:143 radius: border-radius: 8px
+  features/training/training-lap.css:144 radius: border-radius: 6px
+  features/training/training-lap.css:144 font size: font-size: 13px
+  features/training/training-lap.css:145 shadow: box-shadow: 0 1px 2px rgba(0,0,0,.12)
+  features/training/training-lap.css:146 colour: color: color-mix(in srgb,var(--ai) 82%,#000)
+  features/training/training-lap.css:148 font size: font-size: 44px
+  features/training/training-lap.css:148 radius: border-radius: 14px
+  features/training/training-lap.css:149 font size: font-size: 20px
+  features/training/training-lap.css:150 shadow: box-shadow: inset 0 0 0 2px var(--sel)
+  features/training/training-lap.css:152 radius: border-radius: 4px
+  features/training/training-lap.css:153 radius: border-radius: 3px
+  features/training/training-lap.css:157 colour: background: color-mix(in srgb,var(--fill) 55%,transparent)
+  features/training/training-lap.css:159 font size: font-size: 15px
+  features/training/training-lap.css:160 font size: font-size: 13px
+  features/training/training-lap.css:166 font size: font-size: 11px
+  features/training/training-lap.css:169 font size: font-size: 14px
+  features/training/training-lap.css:171 font size: font-size: 20px
+  features/training/training-lap.css:172 font size: font-size: 13px
+  features/training/training-lap.css:178 shadow: box-shadow: 0 1px 3px rgba(0,0,0,.12)
+  features/training/training-lap.css:190 easing: transition: background-color 60ms linear
+  features/training/training-lap.css:212 radius: border-radius: 7px
+  features/training/training-lap.css:213 shadow: box-shadow: 0 1px 3px rgba(0,0,0,.12)
+  features/training/training-lap.css:215 radius: border-radius: 8px
+  features/training/training-lap.css:218 radius: border-radius: 7px
+  features/training/training-wide.css:6 radius: border-radius: 16px
+  features/training/training-wide.css:13 radius: border-radius: 14px
+  features/training/training-widget.css:11 radius: border-radius: 22px
+  features/training/training-widget.css:11 font: font: 600 calc(.9375rem * var(--text-scale))/1.3333 var(--font-sans)
+  features/training/training-widget.css:18 radius: border-radius: 14px
+  features/training/training-widget.css:20 font: font: 600 calc(1.0625rem * var(--text-scale))/1.2941 var(--font-sans)
+  features/training/training-widget.css:23 shadow: box-shadow: inset 0 0 0 1px var(--color-line-strong)
+  features/training/training-widget.css:31 font size: font-size: calc(.9375rem * var(--text-scale))
+  features/training/training-widget.css:31 radius: border-radius: 12px
+  features/training/training-widget.css:32 shadow: box-shadow: inset 0 0 0 1px var(--color-line-strong)
+  features/training/training-widget.css:33 shadow: box-shadow: inset 0 0 0 1px var(--color-line)
+  features/training/training-widget.css:35 radius: border-radius: 18px
+  features/training/training-widget.css:39 font: font: 700 calc(1.125rem * var(--text-scale))/1 var(--font-display)
+  features/training/training-widget.css:40 font: font: 400 calc(1.3125rem * var(--text-scale))/1 var(--font-serif)
+  features/training/training-widget.css:42 easing: transition: width 1s linear
+  features/training/training-widget.css:45 colour: background: color-mix(in srgb,var(--color-ink) 7%,transparent)
+  features/training/training-widget.css:45 radius: border-radius: 22px
+  features/training/training-widget.css:46 font size: font-size: calc(.9375rem * var(--text-scale))
+  features/training/training-widget.css:46 radius: border-radius: 22px
+  features/training/training-widget.css:47 shadow: box-shadow: inset 0 0 0 1.5px var(--color-accent-ink)
+  features/training/training-widget.css:54 radius: border-radius: 14px
+  features/training/training-widget.css:62 font: font: 600 calc(1.0625rem * var(--text-scale))/1.2941 var(--font-sans)
+  features/training/training-widget.css:65 font: font: 400 calc(1.25rem * var(--text-scale))/1.2 var(--font-serif)
+  features/training/training-widget.css:68 font: font: 700 calc(1.5rem * var(--text-scale))/1.2 var(--font-display)
+  features/training/training-widget.css:69 font: font: 400 calc(1.75rem * var(--text-scale))/1.15 var(--font-serif)
+  features/training/training-widget.css:73 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/training/training-widget.css:74 radius: border-radius: 12px
+  features/training/training-widget.css:79 radius: border-radius: 10px
+  features/training/training.css:2 radius: border-radius: 18px
+  features/training/training.css:3 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/training/training.css:9 radius: border-radius: 14px
+  features/training/training.css:13 radius: border-radius: 22px
+  features/training/training.css:19 font: font: 700 calc(1.375rem * var(--text-scale))/1.27 var(--font-display)
+  features/training/training.css:27 radius: border-radius: 18px
+  features/training/training.css:28 font: font: 700 calc(1.5rem * var(--text-scale))/1.2 var(--font-display)
+  features/training/training.css:29 font: font: 400 calc(1.75rem * var(--text-scale))/1.15 var(--font-serif)
+  features/training/training.css:31 radius: border-radius: 18px
+  features/training/training.css:32 radius: border-radius: 3px
+  features/training/training.css:33 radius: border-radius: 3px
+  features/training/training.css:34 radius: border-radius: 4px
+  features/training/training.css:35 colour: background: color-mix(in srgb,var(--color-graphic) 60%,var(--color-sur
+  features/training/training.css:37 radius: border-radius: 18px
+  features/training/training.css:38 radius: border-radius: 18px
+  features/training/training.css:48 font: font: 700 calc(2rem * var(--text-scale))/1.15 var(--font-display)
+  features/training/training.css:50 radius: border-radius: 24px
+  features/training/training.css:51 radius: border-radius: 32px
+  features/training/training.css:51 colour: background: color-mix(in srgb,var(--color-ink) 9%,transparent)
+  features/training/training.css:51 font: font: 600 calc(1.0625rem * var(--text-scale))/1 var(--font-sans)
+  features/training/training.css:52 colour: background: color-mix(in srgb,var(--color-ink) 15%,transparent)
+  features/training/training.css:54 font: font: 700 calc(2.75rem * var(--text-scale))/1.05 var(--font-display)
+  features/training/training.css:57 radius: border-radius: 32px!important
+  features/training/training.css:57 font size: font-size: calc(1.1875rem * var(--text-scale))!important
+  features/training/training.css:58 radius: border-radius: 24px
+  features/training/training.css:59 font: font: 700 calc(3.5rem * var(--text-scale))/1 var(--font-display)
+  features/training/training.css:63 colour: background: color-mix(in srgb,var(--color-ink) 10%,transparent)
+  features/training/training.css:64 colour: background: color-mix(in srgb,var(--color-ink) 16%,transparent)
+  features/training/training.css:73 shadow: box-shadow: 0 2px 0 var(--color-accent)
+  features/training/training.css:89 radius: border-radius: 12px
+  features/training/training.css:96 font: font: 700 calc(2.75rem * var(--text-scale))/1.05 var(--font-display)
+  features/training/training.css:99 radius: border-radius: 14px
+  features/training/training.css:113 radius: border-radius: 16px
+  gym/gym-v2.css:3 colour: --bg: #0B0C0F
+  gym/gym-v2.css:5 colour: --ink: #F4F5F7
+  gym/gym-v2.css:12 font family: font-family: Inter,system-ui,sans-serif
+  gym/gym-v2.css:17 font: font: 700 28px
+  gym/gym-v2.css:18 font size: font-size: 22px
+  gym/gym-v2.css:25 font size: font-size: 13.5px
+  gym/gym-v2.css:26 colour: color: #0B0C0F
+  gym/gym-v2.css:32 radius: border-radius: 18px
+  gym/gym-v2.css:34 font size: font-size: 15px
+  gym/gym-v2.css:36 radius: border-radius: 12px
+  gym/gym-v2.css:37 colour: color: #0B0C0F
+  gym/gym-v2.css:39 colour: background: #0B0C0F
+  gym/gym-v2.css:39 colour: border: 1px solid #2B2F38
+  gym/gym-v2.css:39 radius: border-radius: 12px
+  gym/gym-v2.css:48 radius: border-radius: 22px
+  gym/gym-v2.css:49 font size: font-size: 11px
+  gym/gym-v2.css:50 font size: font-size: 44px
+  gym/gym-v2.css:51 font size: font-size: 12.5px
+  gym/gym-v2.css:55 font size: font-size: 12.5px
+  gym/gym-v2.css:57 font size: font-size: 16px
+  gym/gym-v2.css:57 radius: border-radius: 14px
+  gym/gym-v2.css:58 font size: font-size: 13.5px
+  gym/gym-v2.css:62 font size: font-size: 24px
+  gym/gym-v2.css:72 radius: border-radius: 18px
+  gym/gym-v2.css:73 font size: font-size: 13px
+  gym/gym-v2.css:76 font size: font-size: 10px
+  gym/gym-v2.css:77 font: font: 700 13px
+  gym/gym-v2.css:77 colour: background: radial-gradient(circle,var(--surface) 57%,transparent 59%)
+  gym/gym-v2.css:78 colour: background: radial-gradient(circle,var(--surface) 57%,transparent 59%)
+  gym/gym-v2.css:82 radius: border-radius: 18px
+  gym/gym-v2.css:83 font size: font-size: 10.5px
+  gym/gym-v2.css:84 font: font: 700 32px
+  gym/gym-v2.css:85 font size: font-size: 14px
+  gym/gym-v2.css:86 font size: font-size: 12px
+  gym/gym-v2.css:86 colour: color: #F0A84E
+  gym/gym-v2.css:90 radius: border-radius: 18px
+  gym/gym-v2.css:91 font size: font-size: 14px
+  gym/gym-v2.css:96 colour: background: rgba(0,0,0,.55)
+  gym/gym-v2.css:98 colour: background: #12141A
+  gym/gym-v2.css:98 radius: border-radius: 22px 22px 0 0
+  gym/gym-v2.css:100 font size: font-size: 17px
+  gym/gym-v2.css:101 font size: font-size: 16px
+  gym/gym-v2.css:102 radius: border-radius: 12px
+  gym/gym-v2.css:103 font size: font-size: 13px
+  gym/gym-v2.css:103 radius: border-radius: 9px
+  gym/gym-v2.css:104 colour: background: #2B2F38
+  gym/gym-v2.css:109 font: font: 700 22px
+  gym/gym-v2.css:110 font: font: 500 15px Inter,sans-serif
+  gym/gym-v2.css:113 font size: font-size: 13px
+  gym/gym-v2.css:116 radius: border-radius: 12px
+  gym/gym-v2.css:116 colour: background: #0B0C0F
+  gym/gym-v2.css:117 colour: background: rgba(198,242,78,.22)
+  gym/gym-v2.css:118 colour: background: #F0A84E
+  gym/gym-v2.css:120 colour: background: radial-gradient(circle,#12141A 62%,transparent 64%),conic-
+  gym/gym-v2.css:121 font: font: 700 24px
+  gym/gym-v2.css:123 font size: font-size: 15px
+  gym/gym-v2.css:124 colour: color: #0B0C0F
+  gym/gym-v2.css:128 colour: background: #16181D
+  gym/gym-v2.css:128 radius: border-radius: 16px
+  gym/gym-v2.css:128 shadow: box-shadow: 0 14px 40px rgba(0,0,0,.5)
+  gym/gym-v2.css:130 font size: font-size: 14px
+  gym/gym-v2.css:135 radius: border-radius: 12px
+  gym/gym-v2.css:136 font size: font-size: 13.5px
+  gym/gym-v2.css:136 radius: border-radius: 9px
+  gym/gym-v2.css:137 colour: background: #2B2F38
+  gym/gym-v2.css:140 radius: border-radius: 18px
+  gym/gym-v2.css:149 colour: background: #16181D
+  gym/gym-v2.css:152 font size: font-size: 14px
+  gym/gym-v2.css:156 font size: font-size: 17px
+  gym/gym-v2.css:157 font size: font-size: 18px
+  gym/gym-v2.css:158 font size: font-size: 14px
+  gym/gym-v2.css:159 font size: font-size: 16px
+  gym/gym-v2.css:160 font size: font-size: 16px
+  gym/gym-v2.css:161 font size: font-size: 16px
+  gym/gym-v2.css:162 font size: font-size: 17px
+  gym/gym-v2.css:163 font size: font-size: 17px
+  gym/gym-v2.css:164 font size: font-size: 13px
+  gym/gym-v2.css:165 font size: font-size: 17px
+  gym/gym-v2.css:166 font size: font-size: 14px
+  gym/gym-v2.css:167 font size: font-size: 15px
+  gym/gym-v2.css:177 font size: font-size: 15px
+  gym/gym-v2.css:178 colour: color: #0B0C0F
+  gym/gym-v2.css:180 colour: background: #8A90A0
+  gym/gym-v2.css:181 font size: font-size: 14px
+  gym/gym-v2.css:182 radius: border-radius: 18px
+  gym/gym-v2.css:184 font size: font-size: 19px
+  gym/gym-v2.css:188 font size: font-size: 24px
+  gym/gym-v2.css:188 colour: color: #8A90A0
+  gym/gym-v2.css:189 font size: font-size: 13px
+  gym/gym-v2.css:189 colour: color: #8A90A0
+  gym/gym-v2.css:191 colour: background: #2B2F38
+  gym/gym-v2.css:193 font size: font-size: 13px
+  gym/gym-v2.css:193 colour: color: #8A90A0
+  gym/gym-v2.css:203 font size: font-size: 18px
+  gym/gym-v2.css:203 colour: color: #8A90A0
+  gym/gym-v2.css:204 font size: font-size: 13px
+  gym/gym-v2.css:204 colour: color: #8A90A0
+  gym/gym-v2.css:205 font size: font-size: 28px
+  gym/gym-v2.css:205 radius: border-radius: 12px
+  gym/gym-v2.css:208 font size: font-size: 12px
+  gym/gym-v2.css:213 radius: border-radius: 10px
+  gym/gym-v2.css:213 colour: color: #B7BCC8
+  gym/gym-v2.css:213 font size: font-size: 14px
+  gym/gym-v2.css:214 colour: color: #0B0C0F
+  gym/gym-v2.css:216 font size: font-size: 17px
+  gym/gym-v2.css:225 font size: font-size: 12px
+  gym/gym-v2.css:225 colour: color: #8A90A0
+  gym/gym-v2.css:236 font size: font-size: 17px
+  gym/gym-v2.css:236 radius: border-radius: 12px
+  gym/gym-v2.css:238 radius: border-radius: 12px
+  gym/gym-v2.css:242 colour: background: #16181D
+  gym/gym-v2.css:242 colour: border: 1px solid #2B2F38
+  gym/gym-v2.css:242 radius: border-radius: 18px
+  gym/gym-v2.css:242 shadow: box-shadow: 0 10px 30px rgba(0,0,0,.5)
+  gym/gym-v2.css:244 font size: font-size: 34px
+  gym/gym-v2.css:245 colour: color: #8A90A0
+  gym/gym-v2.css:245 font size: font-size: 13px
+  gym/gym-v2.css:246 radius: border-radius: 12px
+  gym/gym-v2.css:246 font size: font-size: 15px
+  gym/gym-v2.css:246 colour: background: #23262D
+  gym/gym-v2.css:246 colour: color: #fff
+  gym/gym-v2.css:247 colour: color: #0B0C0F
+  gym/gym-v2.css:248 colour: background: #F0A84E
+  gym/gym-v2.css:248 colour: color: #1b1407
+  gym/gym-v2.css:248 font size: font-size: 13px
+  gym/gym-v2.css:252 colour: background: #0B0C0F
+  gym/gym-v2.css:252 radius: border-radius: 14px
+  gym/gym-v2.css:253 font size: font-size: 36px
+  gym/gym-v2.css:254 font size: font-size: 12px
+  gym/gym-v2.css:254 colour: color: #8A90A0
+  gym/gym-v2.css:255 colour: background: rgba(240,168,78,.14)
+  gym/gym-v2.css:255 colour: color: #F0A84E
+  gym/gym-v2.css:255 radius: border-radius: 12px
+  gym/gym-v2.css:257 colour: color: #8A90A0
+  gym/gym-v2.css:257 font size: font-size: 12.5px
+  gym/gym-v2.css:258 font size: font-size: 13.5px
+  gym/gym-v2.css:258 colour: color: #B7BCC8
+  gym/gym-v2.css:262 colour: color: #B7BCC8
+  gym/gym-v2.css:266 colour: background: #0B0C0F
+  gym/gym-v2.css:269 colour: color: #0B0C0F
+  gym/gym-v2.css:269 font size: font-size: 18px
+  gym/gym-v2.css:270 colour: background: #16181D
+  gym/gym-v2.css:270 colour: border-color: #2B2F38
+  gym/gym-v2.css:270 font size: font-size: 38px
+  gym/gym-v2.css:271 colour: background: #16181D
+  gym/gym-v2.css:273 colour: background: #16181D
+  gym/gym-v2.css:273 colour: color: #fff
+  gym/gym-v2.css:273 colour: border: 1px solid #2B2F38
+  gym/gym-v2.css:273 shadow: box-shadow: 0 10px 30px rgba(0,0,0,.5)
+  gym/gym-v2.css:274 font size: font-size: 16px
+  gym/gym-v2.css:275 colour: color: #8A90A0
+  gym/gym-v2.css:275 font size: font-size: 12.5px
+  gym/gym-v2.css:276 colour: background: #23262D
+  gym/gym-v2.css:276 colour: color: #fff
+  gym/gym-v2.css:276 font size: font-size: 14px
+  gym/gym-v2.css:276 radius: border-radius: 12px
+  gym/gym-v2.css:277 colour: color: #0B0C0F
+  gym/gym-v2.css:290 font size: font-size: 26px
+  gym/gym-v2.css:294 radius: border-radius: 999px
+  gym/gym-v2.css:294 font size: font-size: 15px
+  gym/gym-v2.css:295 colour: color: #0B0C0F
+  gym/gym-v2.css:304 font size: font-size: 64px
+  gym/gym-v2.css:306 font size: font-size: 11px
+  gym/gym-v2.css:311 font size: font-size: 14px
+  gym/gym-v2.css:317 colour: color: #0B0C0F
+  gym/gym-v2.css:322 font size: font-size: 15px
+  gym/gym-v2.js:141 font size: font-size: 16px
+  gym/gym-v2.js:141 font size: font-size: 12px
+FAIL training: hand-written design values 359 {"font size":135,"colour":82,"radius":94,"shadow":23,"easing":2,"font":22,"font family":1}
+
+
