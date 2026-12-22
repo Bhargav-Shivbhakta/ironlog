@@ -1,0 +1,214 @@
+$ node --test tools/release/release-ops.test.js tools/release/migrate-admin.test.js tools/release/release-tools.test.js
+TAP version 13
+# (node:5133) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/today/settings-look.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: training --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 1 - training --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 39.991666
+  type: 'test'
+  ...
+# Subtest: water --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 2 - water --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 19.40149
+  type: 'test'
+  ...
+# Subtest: today --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 3 - today --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 17.155256
+  type: 'test'
+  ...
+# Subtest: diet --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 4 - diet --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 11.940522
+  type: 'test'
+  ...
+# Subtest: chores --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 5 - chores --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 18.759975
+  type: 'test'
+  ...
+# Subtest: todo --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 6 - todo --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 16.611689
+  type: 'test'
+  ...
+# Subtest: schedule --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 7 - schedule --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 146.160116
+  type: 'test'
+  ...
+# Subtest: budget --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 8 - budget --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 15.989341
+  type: 'test'
+  ...
+# Subtest: grocery --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 9 - grocery --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 24.715188
+  type: 'test'
+  ...
+# Subtest: pledge --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 10 - pledge --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 12.273255
+  type: 'test'
+  ...
+# Subtest: skin --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 11 - skin --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 66.861697
+  type: 'test'
+  ...
+# Subtest: notes --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+not ok 12 - notes --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 21.640307
+  type: 'test'
+  location: '/home/runner/work/ironlog/ironlog/tools/release/migrate-admin.test.js:40:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    [{"name":"Copied records whose every field matches the old data (checked independently)","old":15,"new":14,"pass":false}]
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/ironlog/ironlog/tools/release/migrate-admin.test.js:48:64)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: clock --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 13 - clock --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 16.604944
+  type: 'test'
+  ...
+# Subtest: calendar --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 14 - calendar --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 4.1146
+  type: 'test'
+  ...
+# Subtest: admin guard: refuses what the rules refuse an owner (other tree, other household, non-member, old tree, shares, foreign stamps, merge)
+ok 15 - admin guard: refuses what the rules refuse an owner (other tree, other household, non-member, old tree, shares, foreign stamps, merge)
+  ---
+  duration_ms: 0.557427
+  type: 'test'
+  ...
+# Subtest: admin sessions expose no batch, update or delete; a refused write leaves the whole transaction unwritten
+ok 16 - admin sessions expose no batch, update or delete; a refused write leaves the whole transaction unwritten
+  ---
+  duration_ms: 0.501796
+  type: 'test'
+  ...
+# Subtest: admin preflight: every --people account exists and is a member of the old account's household
+ok 17 - admin preflight: every --people account exists and is a member of the old account's household
+  ---
+  duration_ms: 0.587468
+  type: 'test'
+  ...
+# Subtest: migrate-app args: --admin and --confirm COPY (only with --run, only the word COPY); --admin never with --emulator
+ok 18 - migrate-app args: --admin and --confirm COPY (only with --run, only the word COPY); --admin never with --emulator
+  ---
+  duration_ms: 0.385328
+  type: 'test'
+  ...
+# Subtest: migrate-app finish(): dry run writes nothing; --confirm COPY copies without a prompt and ends with VERIFY PASS
+ok 19 - migrate-app finish(): dry run writes nothing; --confirm COPY copies without a prompt and ends with VERIFY PASS
+  ---
+  duration_ms: 2.486432
+  type: 'test'
+  ...
+# node:fs:440
+#     return binding.readFileUtf8(path, stringToFlags(options.flag));
+#                    ^
+# Error: ENOENT: no such file or directory, open '/home/runner/work/ironlog/ironlog/.github/workflows/release.yml'
+#     at Object.readFileSync (node:fs:440:20)
+#     at Object.<anonymous> (/home/runner/work/ironlog/ironlog/tools/release/release-ops.test.js:12:15)
+#     at Module._compile (node:internal/modules/cjs/loader:1781:14)
+#     at Object..js (node:internal/modules/cjs/loader:1913:10)
+#     at Module.load (node:internal/modules/cjs/loader:1505:32)
+#     at Function._load (node:internal/modules/cjs/loader:1309:12)
+#     at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+#     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+#     at node:internal/main/run_main_module:36:49 {
+#   errno: -2,
+#   code: 'ENOENT',
+#   syscall: 'open',
+#   path: '/home/runner/work/ironlog/ironlog/.github/workflows/release.yml'
+# }
+# Node.js v22.24.0
+# Subtest: tools/release/release-ops.test.js
+not ok 2 - tools/release/release-ops.test.js
+  ---
+  duration_ms: 38.488702
+  type: 'test'
+  location: '/home/runner/work/ironlog/ironlog/tools/release/release-ops.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: migrate-app: dry run by default; people map; --old must be one of them; --run and --verify are exclusive
+ok 21 - migrate-app: dry run by default; people map; --old must be one of them; --run and --verify are exclusive
+  ---
+  duration_ms: 1.304227
+  type: 'test'
+  ...
+# Subtest: migrate-app reads the public web settings from assets/firebase-config.js (the one copy)
+ok 22 - migrate-app reads the public web settings from assets/firebase-config.js (the one copy)
+  ---
+  duration_ms: 0.40355
+  type: 'test'
+  ...
+# Subtest: owner-setup: dry run by default, two accounts required, --until parsed, names only typed
+ok 23 - owner-setup: dry run by default, two accounts required, --until parsed, names only typed
+  ---
+  duration_ms: 0.228364
+  type: 'test'
+  ...
+# Subtest: secrets-check: every secret the functions define, missing ones listed (names only)
+ok 24 - secrets-check: every secret the functions define, missing ones listed (names only)
+  ---
+  duration_ms: 0.190262
+  type: 'test'
+  ...
+# Subtest: the app registry never writes the old tree, share settings, membership or the user doc
+ok 25 - the app registry never writes the old tree, share settings, membership or the user doc
+  ---
+  duration_ms: 1.044303
+  type: 'test'
+  ...
+# Subtest: rules-diff: the live rule as the console shows it (other spacing, comments, quotes) equals the rollback file; any change is caught
+ok 26 - rules-diff: the live rule as the console shows it (other spacing, comments, quotes) equals the rollback file; any change is caught
+  ---
+  duration_ms: 1.096406
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 24
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 507.255327
+
+

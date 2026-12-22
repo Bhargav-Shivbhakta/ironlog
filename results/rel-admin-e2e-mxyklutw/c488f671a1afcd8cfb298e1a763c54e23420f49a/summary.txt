@@ -1,0 +1,14 @@
+request: rel-admin-e2e-mxyklutw by builder
+FAIL 84s #1 npm ci --prefix tools/release --no-audit --no-fund && (cd functions && npm ci --no-audit --no-fund) && cd test/rules && npm ci --no-audit --no-fund && cp ../../firestore.rules . && printf '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"auth":{"host":"127.0.0.1","port":9099},"ui":{"enabled":false}}}' > firebase.e2e.json && npx firebase emulators:exec --config firebase.e2e.json --only auth,firestore --project demo-hub-e2e "node ../../tools/release/e2e-emulator.js"
+    FAIL notes: --run copies and verifies
+    FAIL notes: --verify again (incl. what the app shows, through its own read code: 3 checks)
+    FAIL diet --admin: COPY (no prompt) copies and verifies
+    FAIL diet --admin: --verify again (field check included)
+    FAIL notes --admin: COPY (no prompt) copies and verifies
+    FAIL notes --admin: --verify again (field check included)
+    FAIL --admin wrote exactly the records the signed-in copy wrote through the rules (43 records; 136 differ, e.g. users/<owner>/accounts/a1, users/<owner>/alarms/alarm-1, users/<owner>/alarms/alarm-2)
+FAIL 1s #2 node --test tools/release/release-ops.test.js tools/release/migrate-admin.test.js tools/release/release-tools.test.js
+    not ok 12 - notes --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+    error: |-
+    not ok 2 - tools/release/release-ops.test.js
+    error: 'test failed'
