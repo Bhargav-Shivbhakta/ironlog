@@ -1,0 +1,23 @@
+$ cd test/rules && npm ci >/dev/null 2>&1; echo '== fixed'; timeout 500 npx firebase emulators:exec --only auth,firestore --project demo-hub-e2e 'node ../../tools/release/reload-probe.js'; echo "exit $?"; cd ../..; sed -i 's/me: () => (user ? { uid/me: () => (profile \&\& user ? { uid/' core/identity/identity.js; cd test/rules; echo '== without the fix (must fail)'; timeout 500 npx firebase emulators:exec --only auth,firestore --project demo-hub-e2e 'node ../../tools/release/reload-probe.js'; echo "exit $?"
+== fixed
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub-e2e", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠  auth:[22m[39m Not starting the [1mauth[22m emulator, make sure you have run [1mfirebase init[22m.
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+
+[1m[31mError:[39m[22m [1m../../firestore.rules[22m is outside of project directory
+exit 1
+== without the fix (must fail)
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub-e2e", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠  auth:[22m[39m Not starting the [1mauth[22m emulator, make sure you have run [1mfirebase init[22m.
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+
+[1m[31mError:[39m[22m [1m../../firestore.rules[22m is outside of project directory
+exit 1
+
+
