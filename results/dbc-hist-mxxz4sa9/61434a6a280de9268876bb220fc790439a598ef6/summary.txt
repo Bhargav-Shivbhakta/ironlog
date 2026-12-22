@@ -1,0 +1,6 @@
+request: dbc-hist-mxxz4sa9 by builder
+FAIL 905s #1 node tools/test/training-taps.js tools/test/jobs/diet-history.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+    FAIL precision 390 | weekly 3 taps | H3 History: open a recent day | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 3 taps | P1 Progress: weight trend, goal and days at protein target | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 3 taps | H3 History: open a recent day | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 3 taps | P1 Progress: weight trend, goal and days at protein target | locator.waitFor: Timeout 2500ms exceeded.
