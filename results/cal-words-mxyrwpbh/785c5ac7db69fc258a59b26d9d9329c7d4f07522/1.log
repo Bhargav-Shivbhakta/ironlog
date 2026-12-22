@@ -1,0 +1,5 @@
+$ node features/calendar/check/words.js > /tmp/o.txt 2>&1; s=$?; grep -E '^(FAIL|note)' /tmp/o.txt | sed 's/^note/FAIL note/' | cut -c1-400; tail -1 /tmp/o.txt | sed 's/^/FAIL tail: /'; exit $s
+FAIL note: sheet insights did not open alone: insight CA2 breaks the wording rules: headline too long
+FAIL tail: ALL PASS
+
+
