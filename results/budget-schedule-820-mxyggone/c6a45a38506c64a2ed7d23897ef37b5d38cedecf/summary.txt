@@ -1,0 +1,5 @@
+request: budget-schedule-820-mxyggone by builder
+PASS 14s #1 node tools/test/ui-check.js app/budget/index.html --widths 820 --larger --no-toast
+PASS 14s #2 node tools/test/ui-check.js app/schedule/index.html --widths 820 --larger --no-toast
+PASS 192s #3 node features/budget/new-screens-check.js
+PASS 149s #4 node features/budget/laptop-check.js
