@@ -134,7 +134,7 @@ export function createToday(deps) {
       if (!c.paged) {                                // laptop: the top is laid out in one frame, the widget grid and the rest in the next (a first layout is one long task otherwise)
         for (const part of ['.board-top', '.wgrid-wrap', '.board-rest']) { await frame(); if (!root.isConnected) return; root.querySelectorAll('.board ' + part + '.stage').forEach((el) => el.classList.remove('stage')); }   // one part a frame
       }
-      if (!c.paged) await frame();   // let the browser lay the board out in its own frame: reading the width below then costs nothing (a hidden tab has no frames, so the timer ends the wait)
+      await frame();   // let the browser lay the board out in its own frame: reading the width below then costs nothing (a hidden tab has no frames, so the timer ends the wait)
       if (!root.isConnected) return;
       const real = root.querySelector('.wgrid'), cols = real ? gridColumns(real.clientWidth) : c.cols; S.cols = cols;
       if (cols !== c.cols && !redo) { redo = true; render(); return; }                // the estimate was wrong: draw once more with the real width

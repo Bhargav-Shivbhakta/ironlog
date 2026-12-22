@@ -121,10 +121,10 @@ export function openVoiceSheet(ctx) {
   return formSheet('Voice', async () => {
     const hub = await ctx.hub(), on = hub.ai ? await hub.ai.load(true) : false, sub = !hub.call ? OFF + 'there is no AI key yet. Use the phrases below.' : on ? 'AI picks the command when a phrase is not recognised. Only the sentence is sent.' : 'AI is off. Turn it on to say things your own way.';
     return (supported() ? '' : note('This browser cannot listen. Try Chrome, Edge or Safari.')) +
-    list(sw('Listen for “Hey Jarvis”', 'Only while Home Hub is open', 'v.wake', P.get('voice') === '1', !supported()) + sw('Understand free-form requests', sub, 'v.free', !!hub.call && on, !hub.call)) +
+    list(sw('Listen for “Hey Jarvis”', '', 'v.wake', P.get('voice') === '1', !supported()) + sw('Understand free-form requests', sub, 'v.free', !!hub.call && on, !hub.call)) +
     button('v.talk', 'Tap to talk', 'btn--primary', 'mic', supported() ? '' : 'disabled') +
     `<label class="set-field"><span>Or type a command</span><input class="input" data-cmd data-enter="v.typed" autocomplete="off" placeholder="Open Diet"></label>` + button('v.typed', 'Run') +
-    head('Things you can say') + list(EXAMPLES.map((e) => info(e)).join('')) + note('Your browser’s speech service turns the sound into text.');
+    head('Things you can say') + list(EXAMPLES.map((e) => info(e)).join('')) + note('Your browser turns speech into text.');
   }, async (k, v, el, s) => {
     if (k === 'v.free') { const hub = await ctx.hub(); await hub.ai.set(el.checked); return true; }
     if (k === 'v.wake') { P.set('voice', el.checked ? '1' : '0'); syncVoice(ctx); }

@@ -1,6 +1,7 @@
 // Weather on Today (HUB-017…024): the banner line, the laptop sidebar card and the Weather sheet. Forecasts and city search go through the
 // server adapter (`weather.forecast`, `maps.geocode`; functions/adapters/openmeteo.js, mapbox.js). Off at the server = a plain message, never
 // made-up numbers. The person's choices are the `settings/weather` record; the last reading is kept on the device (20 minutes fresh).
+import { say } from './settings-ui.js';
 import { icon as ic } from '../../core/ui/icon.js';
 import { escapeHTML as esc } from '../../core/widgets/frame.js';
 import { openSheet } from '../../core/ui/sheet.js';
@@ -110,7 +111,7 @@ function slotHTML(i) {
   if (s.error) return `<p class="t-subhead semibold">${esc(s.place.label)}</p><p class="wsub" role="status">${esc(s.error)}</p>`;
   const c = s.data.current, d = s.data.days, u = state.unit, day = (k) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(k + 'T00:00:00Z').getUTCDay()];
   return `<div class="wx-now">${ic(codeOf(c.code)[0])}<b>${temp(c.tempC, u)}</b><span><span class="semibold">${esc(s.place.label)}</span><span class="wsub">${esc(codeOf(c.code)[1])}${Number.isFinite(c.feelsC) ? ' · feels ' + temp(c.feelsC, u) : ''}${s.stale ? ' · saved reading' : ''}</span></span></div>` +
-    `<p class="wsub">H ${temp(d[0]?.maxC, u)} · L ${temp(d[0]?.minC, u)} · Wind ${wind(c.windKmh, u)}${Number.isFinite(d[0]?.humidityPct) ? ` · Humidity ${d[0].humidityPct} %` : ''}${Number.isFinite(d[0]?.rainPct) ? ` · Rain ${d[0].rainPct} %` : ''}</p>` +
+    `<p class="wsub">H ${temp(d[0]?.maxC, u)} · L ${temp(d[0]?.minC, u)} · Wind ${wind(c.windKmh, u)}${Number.isFinite(d[0]?.humidityPct) ? ` · Humidity ${d[0].humidityPct}\u00a0%` : ''}${Number.isFinite(d[0]?.rainPct) ? ` · Rain ${d[0].rainPct}\u00a0%` : ''}</p>` +
     `<ul class="wx-days" role="list">${d.slice(1, 6).map((x) => `<li><span>${day(x.date)}</span>${ic(codeOf(x.code)[0], 'icon--s')}<span class="sr-only">${esc(codeOf(x.code)[1])}</span><b>${temp(x.maxC, u)}</b><span>${temp(x.minC, u)}</span></li>`).join('')}</ul>`;
 }
 const b = (act, label, icon = '', cls = 'btn--neutral') => `<button type="button" class="btn btn--s ${cls}" data-act="${act}">${icon ? ic(icon, 'icon--s') : ''}${label}</button>`;
@@ -136,6 +137,7 @@ export function weatherSheet() {
   const s = openSheet({ title: 'Weather', body: `<div class="set-form wx">${body()}</div>`, detent: 'large' });
   const redraw = () => { if (!s.el.isConnected) return; const y = s.body.scrollTop, f = s.body.contains(document.activeElement) ? document.activeElement.dataset.act : null; s.body.innerHTML = `<div class="set-form wx">${body()}</div>`; s.body.scrollTop = y; if (f) s.body.querySelector(`[data-act="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); };
   const choose = async (place) => { state.places[edit] = okPlace(place); edit = null; results = null; q = ''; msg = ''; await save(); redraw(); await refresh(true); redraw(); };
+  const offerUndo = (message, n, was) => { if (was) say(message, async () => { state.places[n] = was; await save(); await refresh(true); redraw(); }); };
   const acts = {
     async 'wx.on'(v, el) { state.on = el.checked; await save(); draw(); redraw(); await refresh(); },
     async 'wx.unit'(v) { state.unit = v; await save(); draw(); },
@@ -143,8 +145,8 @@ export function weatherSheet() {
     'wx.cancel'() { edit = null; msg = ''; },
     async 'wx.pick'(v) { const r = results[+v]; await choose({ lat: r.lat, lon: r.lng ?? r.lon, label: r.name }); },
     async 'wx.gps'() { try { const p = await gps(); await choose(edit === 0 ? null : p); if (!state.places[0]) await refresh(true); } catch (e) { msg = e && e.code === 1 ? 'Location is blocked for this site. Search for a city instead.' : 'Your location could not be found. Search for a city instead.'; } },
-    async 'wx.rm'() { state.places[1] = null; slots[1] = null; edit = null; await save(); },
-    async 'wx.auto'() { state.places[0] = null; edit = null; await save(); await refresh(true); },
+    async 'wx.rm'() { const was = state.places[1]; state.places[1] = null; slots[1] = null; edit = null; await save(); offerUndo('City removed', 1, was); },
+    async 'wx.auto'() { const was = state.places[0]; state.places[0] = null; edit = null; await save(); offerUndo('Back to automatic', 0, was); await refresh(true); },
     async 'wx.default'() { const h = await hub(), p = slots[0].place, r = await h.place.set({ lat: p.lat, lon: p.lon }); msg = r.ok ? `${p.label} is your default location.` : r.message; },
     async 'wx.again'() { await refresh(true); msg = slots[0]?.error || (slots[0]?.stale ? 'No new reading. This is the saved one.' : 'Up to date.'); },
   };

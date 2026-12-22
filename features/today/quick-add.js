@@ -44,12 +44,12 @@ export async function saveQuick(hub, v) {
   return { msg: `${title} added to To-Do`, undo: r.undo };
 }
 
-// the record kind each destination writes on the person's own side (Grocery is the household's list)
+// the record kind each destination writes on the person's own side (Grocery is the household's list: always)
 const WRITES = { 'To-Do': 'tasks', Schedule: 'routines', Notes: 'notes' };
-// Where Add can go: apps I own; looking at a partner, only what they let me change (and the household list only along with one of those)
+// Where Add can go: apps I own; looking at a partner, only what they let me change, and the household list
 export function destsFor({ owned = () => true, may = () => true } = {}) {
   const l = DESTS.filter((d) => (d === 'Notes' || owned(d === 'To-Do' ? 'todo' : d.toLowerCase())) && (!WRITES[d] || may(WRITES[d])));
-  return l.some((d) => WRITES[d]) ? l : [];
+  return l;
 }
 
 export function openQuickAdd({ hub, today, done, fail, owned = () => true, whose = '', may }) {

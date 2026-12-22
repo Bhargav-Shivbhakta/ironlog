@@ -34,6 +34,7 @@ export function apply(doc = document) {
   applyLook(doc);
   const dark = de.getAttribute('data-theme') === 'dark' || (de.getAttribute('data-theme') === 'auto' && doc.defaultView.matchMedia('(prefers-color-scheme: dark)').matches);
   doc.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#F2F2F7');
+  doc.querySelector('meta[name="color-scheme"]')?.setAttribute('content', dark ? 'dark' : 'only light');       // as doors/look-boot.js: 'only light' opts out of forced dark
   const own = icons();
   for (const k of Object.keys(APPS)) APPS[k][1] = own[k]?.icon || DEFAULT_ICONS[k];
 }

@@ -3,7 +3,7 @@
 //   page 1 the banner and Now; page 2 the day rings and Smart Stack (data-u="pri"); then the widgets; added empty pages;
 //   last the shared strip and the week (data-u="rest").
 // `src` is the staging element (.tp-src) that holds every unit; the result is the dealt pages inside `box`.
-import { yieldToMain } from '../../core/ui/yield.js';
+import { yieldToMain, yieldFrame } from '../../core/ui/yield.js';
 const over = (pg) => pg.scrollHeight > pg.clientHeight + 1;
 const newPage = (box) => { const pg = document.createElement('div'); pg.className = 'tpage'; pg.setAttribute('role', 'group'); box.appendChild(pg); return pg; };
 function place(pg, u) {
@@ -24,13 +24,16 @@ export async function paginate(box, { xpages = 0, page = 0, tabletEditBar = fals
   const tail = units.filter((u) => u.dataset.u === 'rest');
   units = units.filter((u) => u.dataset.u !== 'pri' && u.dataset.u !== 'rest');
   src.remove();
+  box.style.visibility = 'hidden';                 // no half-dealt pages on screen between the slices
+  // the shell gets a frame of its own first: measuring at once would force the whole first layout inside this task (a hidden tab has no frames, so the timer ends the wait)
+  await Promise.race([yieldFrame(), new Promise((r) => setTimeout(r, 120))]);
+  if (!box.isConnected) return { count: 0, map: [], current: 0 };
   const c = box.closest('.content'), pl = getComputedStyle(c).paddingLeft; box.style.setProperty('--tp-pad', pl);
   // pages after the first show only the status bar; on a tablet in edit mode the toolbar stays on top, so those pages start below it
   const tb = box.closest('.shell')?.querySelector('.topbar');
   const scale = box.getBoundingClientRect().height / (box.offsetHeight || 1) || 1;
   const top2 = tb && tabletEditBar ? Math.max(0, Math.ceil((tb.getBoundingClientRect().bottom - box.getBoundingClientRect().top) / scale) + 8) : 0;
 
-  box.style.visibility = 'hidden';                 // no half-dealt pages on screen between the slices
   const t0 = { v: performance.now() }, tick = async () => { if (performance.now() - t0.v > 8) { await yieldToMain(); t0.v = performance.now(); } };
   const pages = []; let pg = newPage(box), n = 0; const map = [[]]; pages.push(pg);
   const next = () => {

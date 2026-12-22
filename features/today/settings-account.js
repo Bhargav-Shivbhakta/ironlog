@@ -3,6 +3,7 @@ import { ic, esc, say, formSheet, head, list, button, note, info } from './setti
 import { NAMED, avatarColour, readColours, writeColour, keepColours } from './settings-colours.js';
 
 const COLOURS = NAMED;
+const HOUSEHOLD_MAX = 2;       // functions/config/sharing.js LIMITS.household
 const WHY = { 'not-found': 'That code was not found.', 'permission-denied': 'That is not allowed.', 'resource-exhausted': 'Too many tries. Wait a while.', unavailable: 'No connection. Try again when you are online.', 'deadline-exceeded': 'No answer. Try again.', 'failed-precondition': 'That cannot be done right now.', 'invalid-argument': 'Check what you typed.' };
 const why = (e) => new Error(WHY[String(e?.code || '').replace('functions/', '')] || 'That did not work. Try again.');
 
@@ -27,12 +28,12 @@ function sharing(ctx) {
   const id = ctx.identity;
   return formSheet('Sharing', () => {
     const h = id.household(), me = id.me();
-    if (!h) return note('Share your Schedule, To-Do, Grocery and more with someone you live with.') + `<label class="set-field"><span>Household name</span><input class="input" data-hh data-enter="s.create" maxlength="40" value="Home"></label>` + button('s.create', 'Start a household', 'btn--primary', 'user-plus') +
+    if (!h) return note('Share with someone you live with.') + `<label class="set-field"><span>Household name</span><input class="input" data-hh data-enter="s.create" maxlength="40" value="Home"></label>` + button('s.create', 'Start a household', 'btn--primary', 'user-plus') +
       head('Have an invite code?') + `<label class="set-field"><span>Invite code</span><input class="input" data-code data-enter="s.join" autocomplete="off" autocapitalize="characters"></label>` + button('s.join', 'Join', 'btn--secondary');
-    const others = h.members.filter((m) => m.uid !== me?.uid);
+    const others = h.members.filter((m) => m.uid !== me?.uid), full = h.members.length >= HOUSEHOLD_MAX;
     return head(h.name || 'Household') + list(h.members.map((m) => info(m.displayName + (m.uid === me?.uid ? ' (you)' : ''), m.uid === me?.uid ? 'Signed in here' : 'Sees what you share')).join('')) +
-      (code ? list(info(code, 'Invite code. Send it to the person joining.', button('s.copy', 'Copy', 'btn--secondary btn--s'))) : '') +
-      button('s.invite', 'Invite someone', 'btn--primary', 'user-plus') +
+      (code && !full ? list(info(code, 'Invite code. Send it to the person joining.', button('s.copy', 'Copy', 'btn--secondary btn--s'))) : '') +
+      (full ? note(`Your household is full (${HOUSEHOLD_MAX} people).`) : button('s.invite', 'Invite someone', 'btn--primary', 'user-plus')) +
       others.map((m) => (sure === 'remove' ? button('s.remove', 'Yes, remove ' + m.displayName, 'btn--danger') : button('s.askremove', 'Remove ' + m.displayName, 'btn--neutral'))).join('') +
       (sure === 'leave' ? button('s.leave', 'Yes, leave', 'btn--danger') : button('s.askleave', 'Leave household', 'btn--neutral'));
   }, async (k, v, el, s) => {

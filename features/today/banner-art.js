@@ -22,7 +22,7 @@ export function bannerSheet({ pages, setPages, redraw, root, today }) {
         `<label class="set-field"><span>Change the sky</span><select class="input" data-act="ban.mode">${MODES.map(([k, l]) => `<option value="${k}"${b.mode === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` +
         (b.mode === 'minutes' ? `<label class="set-field"><span>Minutes</span><input class="input" type="number" min="1" max="1440" inputmode="numeric" data-act="ban.minutes" value="${b.minutes}"></label>` : '') +
         `<button type="button" class="btn btn--secondary btn--block" data-act="ban.shuffle">${ic('shuffle', 'icon--s')}Shuffle now</button>`
-        : `<p class="wsub set-note">Sky lights and shuffle belong to the Daylight look.</p><button type="button" class="btn btn--neutral btn--block" data-act="ban.look">Use Daylight</button>`) + '</div>';
+        : `<p class="wsub set-note">Sky and shuffle need the Daylight look.</p><button type="button" class="btn btn--neutral btn--block" data-act="ban.look">Use Daylight</button>`) + '</div>';
   };
   const s = openSheet({ title: 'Banner', body: body(), detent: 'large' });
   const draw = () => { const y = s.body.scrollTop; s.body.innerHTML = body(); s.body.scrollTop = y; };

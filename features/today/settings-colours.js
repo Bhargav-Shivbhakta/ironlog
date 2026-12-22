@@ -44,13 +44,13 @@ export function coloursSheet(ctx) {
   return formSheet('Colours', async () => {
     const { c, may, mineShared } = await state(), name = c.partner?.displayName;
     if (!c.me) return note('Sign in to choose colours.');
-    return picker('mine', 'Your colour', c.mine) + (c.partner ? picker('theirs', `${name}’s colour`, c.theirs, !may) + (may ? '' : note(`Only ${name} can change this, until ${name} turns on “Let ${c.me.displayName} change my colour”.`)) +
-      list(sw(`Let ${name} change my colour`, 'Only your colour, nothing else', 'c.let', mineShared, !!ctx.people?.viewing)) : '') +
+    return picker('mine', 'Your colour', c.mine) + (c.partner ? picker('theirs', `${name}’s colour`, c.theirs, !may) + (may ? '' : note(`Only ${name} can change this.`)) +
+      list(sw(`Let ${name} change my colour`, '', 'c.let', mineShared, !!ctx.people?.viewing)) : '') +
       head('Or start from a matched pair') + list(PAIRS.map(([n, a, b]) => `<li><button type="button" class="row" data-act="c.pair|${n}"><span class="set-pair">${dot(a)}${dot(b)}</span><span class="row-text"><span class="row-title">${esc(n)}</span>${c.partner && !may ? '<span class="row-sub">Changes your colour only</span>' : ''}</span>${c.mine === a && (!c.partner || c.theirs === b) ? ic('check', 'icon--s') : ''}</button></li>`).join(''));
-  }, async (k, v, el) => {
+  }, async (k, v, el, s) => {
     const { store, c, may } = await state();
     if (k === 'c.let') await letThem(store, c.me.uid, c.mine, el.checked);
-    else if (k === 'c.pair') { const [, a, b] = PAIRS.find((p) => p[0] === v); await save(store, c, 'mine', a); if (c.partner && may) await save(store, c, 'theirs', b); say('Colours saved'); }
+    else if (k === 'c.pair') { const [, a, b] = PAIRS.find((p) => p[0] === v); await save(store, c, 'mine', a); if (c.partner && may) await save(store, c, 'theirs', b); say('Colours saved', async () => { await save(store, c, 'mine', c.mine); if (c.partner && may) await save(store, c, 'theirs', c.theirs); keepColours(await readColours(store, ctx.identity), !!ctx.people?.viewing); ctx.render(); s.draw(); }); }
     else {
       const [who, chip] = v.split('|'), color = (chip || el.value || '').trim().toLowerCase();
       if (who === 'theirs' && !may) { say('You can’t change their colour.', null, 'error'); return true; }
