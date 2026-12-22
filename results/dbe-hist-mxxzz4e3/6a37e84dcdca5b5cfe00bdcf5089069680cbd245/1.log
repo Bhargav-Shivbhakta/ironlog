@@ -1,0 +1,6 @@
+$ node tools/test/training-taps.js tools/test/jobs/diet-history.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+FAIL precision 390 | weekly 3 taps | P1 Progress: weight trend, goal and days at protein target | locator.waitFor: Unexpected token " " while parsing selector "Trend: down"
+FAIL precision 1440 | weekly 3 taps | P1 Progress: weight trend, goal and days at protein target | locator.waitFor: Unexpected token " " while parsing selector "Trend: down"
+diet-history.json: 14 job runs, 12 passed, 2 failed; 7 jobs (1 daily, max 2 taps; 6 weekly, max 3 taps)
+
+

@@ -1,0 +1,4 @@
+request: dbe-hist-mxxzz4e3 by builder
+FAIL 53s #1 node tools/test/training-taps.js tools/test/jobs/diet-history.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+    FAIL precision 390 | weekly 3 taps | P1 Progress: weight trend, goal and days at protein target | locator.waitFor: Unexpected token " " while parsing selector "Trend: down"
+    FAIL precision 1440 | weekly 3 taps | P1 Progress: weight trend, goal and days at protein target | locator.waitFor: Unexpected token " " while parsing selector "Trend: down"
