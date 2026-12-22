@@ -1,0 +1,6 @@
+$ node tools/test/training-taps.js tools/test/jobs/training-pages.json --page app/training/index.html --widths 390,1440
+FAIL precision 390 | weekly 0 taps | Volume chart on Progress | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | Volume chart on Progress | locator.click: Timeout 3000ms exceeded.
+training-pages.json: 38 job runs, 36 passed, 2 failed; 19 jobs (0 daily, max -Infinity taps; 19 weekly, max 3 taps)
+
+
