@@ -1,0 +1,71 @@
+$ export NODE_PATH=$(npm root -g); printf "{\"firestore\":{\"rules\":\"firestore.rules\"},\"emulators\":{\"auth\":{\"host\":\"127.0.0.1\",\"port\":9099},\"firestore\":{\"host\":\"127.0.0.1\",\"port\":8080},\"ui\":{\"enabled\":false}}}" > firebase.ci.json; (cd functions && npm ci --no-audit --no-fund >/dev/null 2>&1); (cd tools/release && npm ci --no-audit --no-fund >/dev/null 2>&1); firebase emulators:exec --config firebase.ci.json --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js | tail -3; DIAG=1 node features/notes/test/offline.js"
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub-e2e", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode tools/release/e2e-emulator.js | tail -3; DIAG=1 node features/notes/test/offline.js[22m
+PASS signing in as the wrong person stops
+
+ALL PASS
+two feature CSS files named laptop.css (the flat copy in dist/assets/ would clash)
+
+[33m[1m⚠ [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mnode tools/release/e2e-emulator.js | tail -3; DIAG=1 node features/notes/test/offline.js[22m" exited with code 1
+
+/home/runner/work/ironlog/ironlog/features/notes/test/offline.js:19
+try { execFileSync('node', ['tools/release/build.js'], { cwd: COPY, stdio: 'pipe' }); } catch (e) { if (!fs.existsSync(path.join(COPY, 'dist/app/index.html'))) { console.log(String(e.stderr).slice(0, 3000)); throw e; } console.log('note: build.js exit code', e.status); }
+                                                                                                                                                                                                                ^
+
+Error: Command failed: node tools/release/build.js
+two feature CSS files named laptop.css (the flat copy in dist/assets/ would clash)
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at Object.<anonymous> (/home/runner/work/ironlog/ironlog/features/notes/test/offline.js:19:7)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19) {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    Buffer(0) [Uint8Array] [],
+    Buffer(83) [Uint8Array] [
+      116, 119, 111,  32, 102, 101,  97, 116, 117, 114, 101,  32,
+       67,  83,  83,  32, 102, 105, 108, 101, 115,  32, 110,  97,
+      109, 101, 100,  32, 108,  97, 112, 116, 111, 112,  46,  99,
+      115, 115,  32,  40, 116, 104, 101,  32, 102, 108,  97, 116,
+       32,  99, 111, 112, 121,  32, 105, 110,  32, 100, 105, 115,
+      116,  47,  97, 115, 115, 101, 116, 115,  47,  32, 119, 111,
+      117, 108, 100,  32,  99, 108,  97, 115, 104,  41,  10
+    ]
+  ],
+  pid: 4185,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(83) [Uint8Array] [
+    116, 119, 111,  32, 102, 101,  97, 116, 117, 114, 101,  32,
+     67,  83,  83,  32, 102, 105, 108, 101, 115,  32, 110,  97,
+    109, 101, 100,  32, 108,  97, 112, 116, 111, 112,  46,  99,
+    115, 115,  32,  40, 116, 104, 101,  32, 102, 108,  97, 116,
+     32,  99, 111, 112, 121,  32, 105, 110,  32, 100, 105, 115,
+    116,  47,  97, 115, 115, 101, 116, 115,  47,  32, 119, 111,
+    117, 108, 100,  32,  99, 108,  97, 115, 104,  41,  10
+  ]
+}
+
+Node.js v22.24.0
+
+
