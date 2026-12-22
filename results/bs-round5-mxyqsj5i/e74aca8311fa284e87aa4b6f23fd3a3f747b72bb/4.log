@@ -1,0 +1,25 @@
+$ node tools/test/launch/a17-tokens.js budget && node tools/test/launch/a17-tokens.js schedule && node tools/test/launch/a1-parity.js budget && node tools/test/launch/a1-parity.js schedule && node tools/test/launch/a12-safe.js budget && node --test engines/budget/test/*.test.js engines/schedule/test/*.test.js features/budget/*.test.js features/schedule/*.test.js features/integration/*.test.js > /tmp/t.log 2>&1; s=$?; grep -E '^# (pass|fail)|^not ok' /tmp/t.log; exit $s
+info budget: 446 kit tokens; 80 files scanned
+PASS budget: hand-written design values 0 {}
+info schedule: 446 kit tokens; 53 files scanned
+PASS schedule: hand-written design values 0 {}
+info budget: 59 feature ids in docs/features, 59 home-map rows: {"App":31,"Engine-only":5,"Widget":17,"Sheet":6}
+PASS budget: the original's feature list has ids
+PASS budget: every feature id has a home-map row
+PASS budget: no feature UNHOMED
+PASS budget: features/budget/README.md has a control-by-control parity section
+ALL PASS
+info schedule: 64 feature ids in docs/features, 64 home-map rows: {"App":17,"Engine-only":10,"Widget":12,"Sheet":25}
+PASS schedule: the original's feature list has ids
+PASS schedule: every feature id has a home-map row
+PASS schedule: no feature UNHOMED
+PASS schedule: features/schedule/README.md has a control-by-control parity section
+ALL PASS
+PASS budget: no keys or tokens in the app's 80 files (K-2)
+PASS budget: no personal data (emails, weights, body fat, money, owner names) in its files (P-9)
+PASS budget: no "safe" or medical claim in its words
+ALL PASS
+# pass 277
+# fail 0
+
+

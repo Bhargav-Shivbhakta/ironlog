@@ -1,0 +1,36 @@
+$ node features/budget/laptop-check.js
+budget 1440 light
+budget 1440 dark
+budget 1440 light larger
+budget 1280 dark larger
+budget 1280 light larger
+budget 1024 light larger
+budget 1024 dark larger
+budget 820 light larger
+schedule 1440 light
+schedule 1440 dark
+schedule 1440 light larger
+schedule 1280 dark larger
+schedule 1280 light larger
+schedule 1024 light larger
+schedule 1024 dark larger
+schedule 820 light larger
+  ok budget: add expense opens and focus returns
+  ok budget: More menu
+  ok budget: a transaction opens beside the list
+  ok budget: search keeps its focus
+  ok budget: 90 days
+  ok budget: category and repeat forms open
+  ok budget: bank and recap open
+  ok budget: pay a bill and undo
+  ok schedule: a block opens beside the day
+  ok schedule: tick and undo
+  ok schedule: More menu
+  ok schedule: edit a block
+  ok schedule: replan and task open
+  ok schedule: Mine / partner switch
+  ok budget: view-only pages offer no change
+  ok schedule: view-only pages offer no change
+PASS laptop pages
+
+

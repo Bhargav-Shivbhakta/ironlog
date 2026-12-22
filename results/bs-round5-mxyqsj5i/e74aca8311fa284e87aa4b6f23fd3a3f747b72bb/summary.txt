@@ -1,0 +1,8 @@
+request: bs-round5-mxyqsj5i by builder
+PASS 155s #1 node features/budget/laptop-check.js
+PASS 298s #2 node features/budget/view-only-check.js
+PASS 298s #3 node features/schedule/view-only-check.js
+PASS 13s #4 node tools/test/launch/a17-tokens.js budget && node tools/test/launch/a17-tokens.js schedule && node tools/test/launch/a1-parity.js budget && node tools/test/launch/a1-parity.js schedule && node tools/test/launch/a12-safe.js budget && node --test engines/budget/test/*.test.js engines/schedule/test/*.test.js features/budget/*.test.js features/schedule/*.test.js features/integration/*.test.js > /tmp/t.log 2>&1; s=$?; grep -E '^# (pass|fail)|^not ok' /tmp/t.log; exit $s
+PASS 27s #5 node tools/test/ui-check.js app/budget/index.html --widths 390,1440 --larger --no-toast
+PASS 27s #6 node tools/test/ui-check.js app/schedule/index.html --widths 390,1440 --larger --no-toast
+PASS 243s #7 node features/budget/dark-contrast-check.js
