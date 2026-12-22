@@ -1,0 +1,5 @@
+request: cal-new2-mxyben6d by builder
+PASS 56s #1 node tools/test/tmp-cal-new.js
+FAIL 58s #2 node features/calendar/check/clicks.js
+    FAIL ends before the first day is refused
+PASS 38s #3 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:S,calendar:M,calendar:L,calendar:W,calendar:T' --widths 390,820,1440 --larger
