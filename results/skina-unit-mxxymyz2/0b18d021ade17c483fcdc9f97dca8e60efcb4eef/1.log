@@ -1,0 +1,9 @@
+$ for tz in UTC America/Los_Angeles Pacific/Auckland; do TZ=$tz node --test engines/skin/test/*.test.js | grep -E '^# (pass|fail)|^not ok'; done
+# pass 76
+# fail 0
+# pass 76
+# fail 0
+# pass 76
+# fail 0
+
+

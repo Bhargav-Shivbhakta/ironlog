@@ -1,0 +1,2 @@
+request: skina-unit-mxxymyz2 by builder
+PASS 17s #1 for tz in UTC America/Los_Angeles Pacific/Auckland; do TZ=$tz node --test engines/skin/test/*.test.js | grep -E '^# (pass|fail)|^not ok'; done
