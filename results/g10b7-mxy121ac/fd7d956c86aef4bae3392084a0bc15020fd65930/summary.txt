@@ -1,0 +1,6 @@
+request: g10b7-mxy121ac by builder
+PASS 72s #1 node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page 'features/grocery/send-dev.html?widgets=grocery:L&hour=12' --widths 390
+PASS 195s #2 node tools/test/grocery-shop-shots.js
+PASS 39s #3 node tools/test/training-taps.js tools/test/jobs/grocery-products.json --page 'features/grocery/dev.html?widgets=grocery:L&hour=12' --widths 390 && node tools/test/training-taps.js tools/test/jobs/grocery-extras.json --page 'features/grocery/dev.html?widgets=grocery:L&hour=12&fake=1&on=receipts,ai,offers,photo' --widths 390
+PASS 39s #4 node tools/test/ui-check.js 'features/grocery/send-dev.html?widgets=grocery:L&hour=12' --widths 390,820,1440 --larger --no-toast
+PASS 16s #5 cd functions && npm ci --ignore-scripts >/dev/null 2>&1 && cd .. && firebase emulators:exec --only firestore --project demo-homehub 'node functions/grocery-kroger.emulator.js'
