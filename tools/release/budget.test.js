@@ -23,7 +23,7 @@ const hasEsbuild = (() => { for (const p of ['esbuild', '/opt/npm-tools/node_mod
 function fakeRepo({ peek }) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'budget-'));
   const w = (f, t) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), t); };
-  w('features/integration/lazy.js', "export const LOADERS = {\n  async foo(h, registry, c) { const { x } = await import('../foo/register.js'); return x; },\n};\n");
+  w('features/integration/loaders.js', "export const LOADERS = {\n  async foo(h, registry, c) { const { x } = await import('../foo/register.js'); return x; },\n};\n");
   w('features/integration/hub-core.js', "const MAKE = {\n    async foo() { return import('../../engines/foo/index.js'); },\n};\n");
   w('features/foo/register.js', 'export const x = 1;');
   w('engines/foo/index.js', 'export const e = 1;');

@@ -1,6 +1,6 @@
 // First-paint budget per widget (S rules: Today <= 150 KB, a door <= 80 KB). A widget on the first screen should cost only its view code plus a small read model:
 // never its whole engine. This measures what the shell actually downloads to draw a widget's first body, from the esbuild metafile:
-//   view   = features/<app>/register.js (and anything the loader in features/integration/lazy.js imports with it) and its static imports, minus the shell
+//   view   = features/<app>/register.js (and anything the loader in features/integration/loaders.js imports with it) and its static imports, minus the shell
 //   engine = the app's engine entry in hub-core.js (h.engine(app)) and its static imports, minus the shell
 //   css    = the app's own stylesheets (lazy.js CSS); an app whose peek needs only part of them lists that part in lazy.js PEEK_CSS (the rest links with the full app)
 // An app that ships a peek (features/<app>/peek.js: a small view + a small read model, drawn first; the full widget and engine load on idle or the first tap)
@@ -35,13 +35,13 @@ function measure({ root, outs, outDir, shell, assets, appOf, css, peekCss = {}, 
   const norm = (p) => p.replace(/^.*?(?=assets\/)/, '');
   const entryOf = (spec, from) => { const abs = path.relative(root, path.resolve(path.dirname(path.join(root, from)), spec)).split(path.sep).join('/'); return outs.find((o) => o.m.entryPoint === abs) || null; };
   const closure = (o, into) => { if (!o || into.has(o.file) || shell.has(o.file)) return; into.add(o.file); for (const i of o.m.imports) if (i.kind === 'import-statement') closure(byFile.get(norm(i.path)), into); };
-  const lazySrc = fs.readFileSync(path.join(root, 'features/integration/lazy.js'), 'utf8'), hubSrc = fs.readFileSync(path.join(root, 'features/integration/hub-core.js'), 'utf8');
+  const lazySrc = fs.readFileSync(path.join(root, 'features/integration/loaders.js'), 'utf8'), hubSrc = fs.readFileSync(path.join(root, 'features/integration/hub-core.js'), 'utf8');
   const esbuild = loadEsbuild(root), shellInputs = [...shell].flatMap((f) => (byFile.get(f) ? Object.keys(byFile.get(f).m.inputs) : [])).filter((i) => /\.js$/.test(i)).map((i) => path.join(root, i));
   const views = sections(lazySrc, /^  async (\w+)\(h, registry, c\)/gm), engines = sections(hubSrc, /^    async (\w+)\(\) \{/gm), rows = [];
   for (const app of Object.keys(views)) {
     const vset = new Set(), eset = new Set();
     const hasPeek = fs.existsSync(path.join(root, 'features', app, 'peek.js')), peekChunk = hasPeek ? entryOf('./' + app + '/peek.js', 'features/x.js') : null;
-    for (const s of views[app]) closure(entryOf(s, 'features/integration/lazy.js'), vset);
+    for (const s of views[app]) closure(entryOf(s, 'features/integration/loaders.js'), vset);
     for (const s of engines[app] || []) closure(entryOf(s, 'features/integration/hub-core.js'), eset);
     let alone = null;
     if (hasPeek) { vset.clear(); eset.clear(); if (peekChunk) closure(peekChunk, vset); else if (esbuild) alone = bundlePeek(root, app, shellInputs, esbuild); }   // a peek replaces the full view and the engine

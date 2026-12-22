@@ -297,3 +297,19 @@ test('one record: the server on the first read of a visit, then the cache; offli
   assert.equal(await mode(), 'dark'); assert.deepEqual(asked, ['server', 'cache', 'server'], 'asked again only after the page comes back');
   down = true; await back(); assert.equal(await mode(), 'dark', 'a server that cannot answer leaves the cache'); await fresh.backend.setOnline(false); assert.equal(await mode(), 'dark');
 });
+
+test('first reads of the same record at the same moment ask the server once; each caller gets its own copy; a write ends the sharing', async () => {
+  const { store, backend } = setup(); const asked = []; const get = backend.get.bind(backend), query = backend.query.bind(backend);
+  let release; const held = new Promise((r) => { release = r; });
+  backend.get = async (p, o) => { if (o?.source === 'server') { asked.push(p); await held; } return get(p, o); };
+  backend.query = async (c, q, o) => { if (o?.source === 'server') asked.push(c); return query(c, q, o); };
+  await store.create('cardio', { date: '2026-12-01', tags: ['a'] });
+  const [a, b] = await Promise.all([store.query('cardio'), store.query('cardio')]);
+  assert.equal(asked.length, 1); assert.deepEqual(a, b); a[0].tags.push('x'); assert.deepEqual(b[0].tags, ['a']);
+  const ref = await store.create('cardio', { date: '2026-12-02' });
+  const one = store.get({ kind: 'cardio', id: ref.id }), two = store.get({ kind: 'cardio', id: ref.id });
+  await store.create('cardio', { date: '2026-12-03' });
+  const three = store.get({ kind: 'cardio', id: ref.id });
+  release(); await Promise.all([one, two, three]);
+  assert.equal(asked.filter((p) => p.endsWith(ref.id)).length, 2);
+});

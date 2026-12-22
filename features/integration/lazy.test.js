@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createLazyRegistry, APP_OF, LOADERS } from './lazy.js';
+import { createLazyRegistry, APP_OF } from './lazy.js';
+import { LOADERS } from './loaders.js';
 import { KINDS } from '../today/catalog.js';
 
 // The real loaders need a browser (the widgets build DOM): they are exercised by the Playwright journeys. Here: the lazy mechanics.

@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { makeHousehold } from './harness.js';
-import { PEEKS, APP_OF, LOADERS, createLazyRegistry } from './lazy.js';
+import { PEEKS, APP_OF, createLazyRegistry } from './lazy.js';
+import { LOADERS } from './loaders.js';
 import { MAP, MISSING, serverCall } from './server.js';
 import { createStoragePort, createAiPort } from './ports.js';
 import { clearPeeks } from '../../core/kv/snapshot.js';
@@ -14,7 +15,7 @@ const T = '2026-12-17';
 
 test('Grocery: Cook belongs to the grocery app, the loader gives the widget the router and the person, and Cook gets the bus so cook.step reaches Clock', async () => {
   assert.equal(APP_OF.cook, 'grocery'); assert.equal(APP_OF.grocery, 'grocery');
-  const code = src('features/integration/lazy.js'); assert.match(code, /createCook\(\{ bus: h\.bus,/); assert.match(code, /registerGrocery\(\{[^}]*router: c\.router, uid: h\.me\(\)/);
+  const code = src('features/integration/loaders.js'); assert.match(code, /createCook\(\{ bus: h\.bus,/); assert.match(code, /registerGrocery\(\{[^}]*router: c\.router, uid: h\.me\(\)/);
   const h = await makeHousehold(), seen = [], off = h.bus.on('cook.step', (e) => seen.push(e));
   const diet = h.shims.cookDiet(), state = diet.state.bind(diet); // the sample recipes have no method: give the lunch one
   diet.state = async () => { const S = await state(); return { ...S, recipes: S.recipes.map((r) => (r.id === 'r-lunch' ? { ...r, method: ['Warm the dal.'] } : r)) }; };
@@ -25,7 +26,7 @@ test('Grocery: Cook belongs to the grocery app, the loader gives the widget the 
   h.stop();
 });
 test('To-Do and Chores: the loaders hand over the router; every peek is in PEEKS (chores too); a peek can ask for its real app (c.ensure)', async () => {
-  const code = src('features/integration/lazy.js'); assert.match(code, /registerTodo\(\{[^}]*router: c\.router/); assert.match(code, /registerChores\(.*router: c\.router/); assert.match(code, /registerNotes\(\{[^}]*kv: h\.kv/);
+  const code = src('features/integration/loaders.js') + src('features/integration/lazy.js'); assert.match(code, /registerTodo\(\{[^}]*router: c\.router/); assert.match(code, /registerChores\(.*router: c\.router/); assert.match(code, /registerNotes\(\{[^}]*kv: h\.kv/);
   assert.equal(typeof PEEKS.chores, 'function'); assert.equal(typeof PEEKS.todo, 'function');
   const asked = []; let ctx; const peeks = { todo: async (h, reg, c) => { ctx = c; reg.register({ type: 'todo', load: async () => ({ body: 'p' }) }); } };
   const r = createLazyRegistry({}, { loaders: { todo: async () => ({}) }, peeks, idle: () => {}, upgraded: (a) => asked.push(a) });

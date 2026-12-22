@@ -2,7 +2,6 @@
 // quick-add / paywall sheets. Today's own behaviour is in features/today/today.js; other screens are in views.js.
 import { shellHTML, APPS, GROUPS } from './chrome.js';
 import { titled } from '../core/brand.js';
-import { paintSkies } from './today/sky.js';
 import { landingView } from './views.js';
 import * as prefs from './today/prefs-store.js';
 import { dateKey } from '../engines/time/civil.js';
@@ -117,7 +116,8 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     await yieldToMain();                         // the shell is in the page: let it paint before the board is dealt (no 500 ms first task)
     if (v) await today.after(root, v.ctx);
     else if (registry.get(kindOf(name))) import('./today/frames.js').then(({ fillBodies }) => fillBodies(root, [{ id: 'landing-' + name, type: kindOf(name), size: pageSize(kindOf(name)) }], { registry, owned, edit: false })).then(() => root.setAttribute('data-ready', '1')).catch(() => root.setAttribute('data-ready', '1'));
-    paintSkies(root);
+    // the sky painter is fetched only when this screen has a sky (the Daylight look, Today's banner): app doors do without it
+    if (root.querySelector('canvas[data-sky], .sky .noise')) await import('./today/sky.js').then((m) => m.paintSkies(root)).catch(() => {});
     if (name === 'today') soon(day ? 300 : 0);
     const c2 = root.querySelector('.content'); if (c2 && !(v && v.paged) && scroll) c2.scrollTop = scroll;
     if (keep) { try { root.querySelector(`[data-act="${CSS.escape(keep)}"]`)?.focus({ preventScroll: true }); } catch {} }

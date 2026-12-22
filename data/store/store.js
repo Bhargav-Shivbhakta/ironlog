@@ -20,7 +20,16 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   const setPending = (n) => { pending = n; for (const cb of [...pendingCbs]) cb(n); };
   const watches = new Map();       // key -> {off, cbs:Set, kind, owner, coll}
   const seen = new Set();          // queries and single records the server has answered since the page was last shown
-  bus?.on?.('app.visible', () => seen.clear());
+  bus?.on?.('app.visible', () => { seen.clear(); asking.clear(); });
+  // several screens and engines ask for the same record in the same moment (Schedule's free slots: hundreds of times): one server read answers them all.
+  // A write forgets what is in flight, so a read asked after it is never answered by one sent before it.
+  const asking = new Map();
+  function askServer(key, read) {
+    const running = asking.get(key); if (running) return running.then(structuredClone);       // each caller gets its own copy
+    const p = read().then((x) => { seen.add(key); return x; }); asking.set(key, p);
+    const done = () => { if (asking.get(key) === p) asking.delete(key); }; p.then(done, done);
+    return p;
+  }
   const failureCbs = new Set();
   const stats = () => ({ ...backend.stats(), listeners: watches.size, pending });
   const budget = createBudget({ backend, listeners: () => watches.size, report: telemetry });
@@ -102,7 +111,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     for (const group of splitBatches(units)) {
       const ops = group.flatMap((u) => u.units);
       setPending(pending + 1);
-      const res = backend.commit(ops);
+      asking.clear(); const res = backend.commit(ops);
       res.acked.then(() => setPending(pending - 1), (e) => { setPending(pending - 1); failed(e, group, ops); });
       await res.accepted;
     }
@@ -133,7 +142,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     // one record (a plan, settings): the same rule as a query. The server once per visit, so a change made on another device is seen; then the cache.
     const key = `${s.uid}|${loc.path}`;
     if (!seen.has(key) && backend.online()) {
-      try { const d = await backend.get(loc.path, { source: 'server' }); seen.add(key); return found(d); }
+      try { return found(await askServer(key, () => backend.get(loc.path, { source: 'server' }))); }
       catch (e) { telemetry({ kind: 'firstReadFailed', code: e.code, coll: loc.path }); }
     }
     return found(await backend.get(loc.path, { source: 'cache' }));
@@ -147,7 +156,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     // page visit, then reads the cache. Offline, or if the server can't answer, the cache answers.
     const key = `${s.uid}|${loc.coll}|${JSON.stringify(q)}`;
     if (!seen.has(key) && backend.online()) {
-      try { const rows = await backend.query(loc.coll, q, { source: 'server' }); seen.add(key); return out(rows); }
+      try { return out(await askServer(key, () => backend.query(loc.coll, q, { source: 'server' }))); }
       catch (e) { telemetry({ kind: 'firstReadFailed', code: e.code, coll: loc.coll }); }
     }
     return out(await backend.query(loc.coll, q, { source: 'cache' }));
@@ -202,7 +211,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     async setProfile(fields) {                       // the person edits only name and colour of their own users/{uid}
       const s = session(); const bad = Object.keys(fields).filter((k) => !['displayName', 'color'].includes(k));
       if (bad.length) throw err('permission-denied', `cannot change ${bad.join(', ')}`);
-      const r = backend.commit([{ op: 'update', path: `users/${s.uid}`, data: fields }]); await r.accepted; return r.acked;
+      asking.clear(); const r = backend.commit([{ op: 'update', path: `users/${s.uid}`, data: fields }]); await r.accepted; return r.acked;
     },
   };
 
@@ -222,7 +231,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     online: () => backend.online(), onOnline: (cb) => backend.onOnline(cb),
     // Send already-built backend writes again (Sync's "Retry" after a refusal). Same stamps, same ids.
     async resend(ops, meta = {}) {
-      session(); setPending(pending + 1); const r = backend.commit(ops); await r.accepted;
+      session(); setPending(pending + 1); asking.clear(); const r = backend.commit(ops); await r.accepted;
       r.acked.then(() => setPending(pending - 1), (e) => { setPending(pending - 1); failed(e, [{ ref: meta.ref || { kind: meta.kind || 'unknown' } }], ops); });
     },
     onFailure: (cb) => { failureCbs.add(cb); return () => failureCbs.delete(cb); },
