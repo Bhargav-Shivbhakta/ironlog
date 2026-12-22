@@ -1,0 +1,62 @@
+$ SETTLE=6000 WIDTHS=1440 node tools/test/buttons.js 'app/index.html?widgets=training:L'
+buttons.js: 1075 control-state measurements (919 labels, 651 icons) over app/index.html?widgets=training:L · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 1 (1 distinct)
+  FAIL app/index.html?widgets=training:L 1440 daylight light rest hover · button.tick "Set 1 done" · icon #FFFFFF on #B7BBC1 1.93
+auto-dark opt-out: MISSING app/index.html?widgets=training:L precision light: meta=light css=light only; app/index.html?widgets=training:L almanac light: meta=light css=light only; app/index.html?widgets=training:L daylight light: meta=light css=light only
+not shown (could not be brought into view uncovered): 117
+behind an open sheet (measured in the rest scene instead): 258
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/index.html?widgets=training:L 1440 precision light  rest 0s 0
+app/index.html?widgets=training:L 1440 precision light  trn-checkin 39s 225
+app/index.html?widgets=training:L 1440 precision light  trn-checkin-night 26s 255
+app/index.html?widgets=training:L 1440 precision light  trn-more 24s 260
+app/index.html?widgets=training:L 1440 precision light  trn-workout 26s 268
+app/index.html?widgets=training:L 1440 precision light  trn-swap 26s 302
+app/index.html?widgets=training:L 1440 precision light  trn-warm 24s 306
+app/index.html?widgets=training:L 1440 precision light  trn-guided 26s 315
+app/index.html?widgets=training:L 1440 precision light  trn-cardio 25s 323
+app/index.html?widgets=training:L 1440 precision light  trn-plates 25s 337
+app/index.html?widgets=training:L 1440 precision light  trn-add 23s 337
+app/index.html?widgets=training:L 1440 precision light  trn-insights 24s 342
+app/index.html?widgets=training:L 1440 precision light  trn-history 29s 346
+app/index.html?widgets=training:L 1440 precision light  trn-start 26s 350
+app/index.html?widgets=training:L 1440 precision light  trn-ready 24s 350
+app/index.html?widgets=training:L 1440 precision light  trn-target 29s 358
+app/index.html?widgets=training:L 1440 precision light  trn-logging 30s 358
+app/index.html?widgets=training:L 1440 almanac light  rest 22s 358
+app/index.html?widgets=training:L 1440 almanac light  trn-checkin 48s 639
+app/index.html?widgets=training:L 1440 almanac light  trn-checkin-night 27s 669
+app/index.html?widgets=training:L 1440 almanac light  trn-more 24s 674
+app/index.html?widgets=training:L 1440 almanac light  trn-workout 26s 682
+app/index.html?widgets=training:L 1440 almanac light  trn-swap 42s 716
+app/index.html?widgets=training:L 1440 almanac light  trn-warm 24s 720
+app/index.html?widgets=training:L 1440 almanac light  trn-guided 26s 729
+app/index.html?widgets=training:L 1440 almanac light  trn-cardio 25s 737
+app/index.html?widgets=training:L 1440 almanac light  trn-plates 25s 751
+app/index.html?widgets=training:L 1440 almanac light  trn-add 23s 751
+app/index.html?widgets=training:L 1440 almanac light  trn-insights 24s 756
+app/index.html?widgets=training:L 1440 almanac light  trn-history 24s 760
+app/index.html?widgets=training:L 1440 almanac light  trn-start 26s 764
+app/index.html?widgets=training:L 1440 almanac light  trn-ready 23s 764
+app/index.html?widgets=training:L 1440 almanac light  trn-target 25s 772
+app/index.html?widgets=training:L 1440 almanac light  trn-logging 27s 772
+app/index.html?widgets=training:L 1440 daylight light  rest 22s 772
+app/index.html?widgets=training:L 1440 daylight light  trn-checkin 86s 1036
+app/index.html?widgets=training:L 1440 daylight light  trn-checkin-night 30s 1066
+app/index.html?widgets=training:L 1440 daylight light  trn-more 25s 1071
+app/index.html?widgets=training:L 1440 daylight light  trn-workout 29s 1079
+app/index.html?widgets=training:L 1440 daylight light  trn-swap 29s 1117
+app/index.html?widgets=training:L 1440 daylight light  trn-warm 26s 1121
+app/index.html?widgets=training:L 1440 daylight light  trn-guided 28s 1130
+app/index.html?widgets=training:L 1440 daylight light  trn-cardio 28s 1142
+app/index.html?widgets=training:L 1440 daylight light  trn-plates 26s 1156
+app/index.html?widgets=training:L 1440 daylight light  trn-add 24s 1156
+app/index.html?widgets=training:L 1440 daylight light  trn-insights 25s 1161
+app/index.html?widgets=training:L 1440 daylight light  trn-history 25s 1165
+app/index.html?widgets=training:L 1440 daylight light  trn-start 26s 1169
+app/index.html?widgets=training:L 1440 daylight light  trn-ready 24s 1169
+app/index.html?widgets=training:L 1440 daylight light  trn-target 28s 1177
+app/index.html?widgets=training:L 1440 daylight light  trn-logging 28s 1177
+
+
