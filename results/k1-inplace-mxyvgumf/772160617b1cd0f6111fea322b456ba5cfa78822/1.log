@@ -1,0 +1,17 @@
+$ node tools/check/rules-check.js --only=K-1 --emulator
+rules-check  base=HEAD~1  61 changed files
+
+FAIL  K-1   Firestore rules tests (emulator): 0 pass, 0 fail
+        output                                                                                                                  
+        ------------------------------------------------------------------------------------------------------------------------
+        [33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run
+        [36m[1mi  emulators:[22m[39m Starting emulators: firestore, storage                                                 
+        [36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub", emulated services will use a demo configuration an
+        [36m[1mi  emulators:[22m[39m Shutting down emulators.                                                               
+        [36m[1mi  hub:[22m[39m Stopping emulator hub                                                                        
+        [1m[31mError:[39m[22m [1m../../firestore.rules[22m is outside of project directory                                
+
+0 PASS, 0 WARN, 0 SKIP, 1 FAIL in 2s
+RESULT: FAIL (do not push: Q-1)
+
+
