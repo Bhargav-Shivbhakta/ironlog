@@ -1,0 +1,19 @@
+request: cal-prof3-mxyc77zx by builder
+PASS 49s #1 node tools/test/tmp-cal-hub2.js
+    FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 390 | worst 86 ms
+    FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 1440 | worst 53 ms
+    FAIL A3 the Calendar page itself has Add hub 1440
+    FAIL A3 the Calendar page offers Day / Week / Month / List hub 1440
+PASS 48s #2 node tools/test/tmp-cal-hub2.js
+    FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 390 | worst 79 ms
+    FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 1440 | worst 65 ms
+    FAIL A3 the Calendar page itself has Add hub 1440
+    FAIL A3 the Calendar page offers Day / Week / Month / List hub 1440
+PASS 48s #3 node tools/test/tmp-cal-hub2.js
+    FAIL A3 the Calendar page itself has Add hub 1440
+    FAIL A3 the Calendar page offers Day / Week / Month / List hub 1440
+FAIL 43s #4 node features/calendar/check/clicks.js
+    FAIL toast says the day in words
+    FAIL saved with end day, colour and 15 min
+    FAIL the colour shows on the card
+    FAIL crashed | locator.click: Timeout 4000ms exceeded. Call log:   - waiting for locator('.widget[data-type="calendar"] [data-act="cal.add"]').first()
