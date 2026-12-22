@@ -1,0 +1,76 @@
+$ firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js > /tmp/e2e.log 2>&1; DEBUG_CAL=1 node features/calendar/check/offline.js"
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub-e2e", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode tools/release/e2e-emulator.js > /tmp/e2e.log 2>&1; DEBUG_CAL=1 node features/calendar/check/offline.js[22m
+Build failed with 1 error:
+engines/calendar/engine-more.js:66:167: ERROR: Expected ")" but found ";"
+
+[33m[1m⚠ [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mnode tools/release/e2e-emulator.js > /tmp/e2e.log 2>&1; DEBUG_CAL=1 node features/calendar/check/offline.js[22m" exited with code 1
+
+/home/runner/work/ironlog/ironlog/features/calendar/check/offline.js:41
+try { execFileSync('node', ['tools/release/build.js'], { cwd: COPY, stdio: 'pipe' }); } catch (e) { if (!fs.existsSync(path.join(COPY, 'dist/app/index.html'))) { console.log(String(e.stderr).slice(0, 3000)); throw e; } console.log('note: build.js exit code', e.status); }
+                                                                                                                                                                                                                ^
+
+Error: Command failed: node tools/release/build.js
+Build failed with 1 error:
+engines/calendar/engine-more.js:66:167: ERROR: Expected ")" but found ";"
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at Object.<anonymous> (/home/runner/work/ironlog/ironlog/features/calendar/check/offline.js:41:7)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19) {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    Buffer(0) [Uint8Array] [],
+    Buffer(101) [Uint8Array] [
+       66, 117, 105, 108, 100,  32, 102,  97, 105, 108, 101, 100,
+       32, 119, 105, 116, 104,  32,  49,  32, 101, 114, 114, 111,
+      114,  58,  10, 101, 110, 103, 105, 110, 101, 115,  47,  99,
+       97, 108, 101, 110, 100,  97, 114,  47, 101, 110, 103, 105,
+      110, 101,  45, 109, 111, 114, 101,  46, 106, 115,  58,  54,
+       54,  58,  49,  54,  55,  58,  32,  69,  82,  82,  79,  82,
+       58,  32,  69, 120, 112, 101,  99, 116, 101, 100,  32,  34,
+       41,  34,  32,  98, 117, 116,  32, 102, 111, 117, 110, 100,
+       32,  34,  59,  34,
+      ... 1 more item
+    ]
+  ],
+  pid: 4656,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(101) [Uint8Array] [
+     66, 117, 105, 108, 100,  32, 102,  97, 105, 108, 101, 100,
+     32, 119, 105, 116, 104,  32,  49,  32, 101, 114, 114, 111,
+    114,  58,  10, 101, 110, 103, 105, 110, 101, 115,  47,  99,
+     97, 108, 101, 110, 100,  97, 114,  47, 101, 110, 103, 105,
+    110, 101,  45, 109, 111, 114, 101,  46, 106, 115,  58,  54,
+     54,  58,  49,  54,  55,  58,  32,  69,  82,  82,  79,  82,
+     58,  32,  69, 120, 112, 101,  99, 116, 101, 100,  32,  34,
+     41,  34,  32,  98, 117, 116,  32, 102, 111, 117, 110, 100,
+     32,  34,  59,  34,
+    ... 1 more item
+  ]
+}
+
+Node.js v22.24.0
+
+
