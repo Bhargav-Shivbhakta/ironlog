@@ -1,0 +1,2 @@
+request: today-b-perf3-mxyhdu1p by builder
+PASS 42s #1 node tools/release/build.js --out /tmp/d && node tools/perf/profile.js --root /tmp/d --only today --runs 3 && node tools/perf/taps.js /tmp/d
