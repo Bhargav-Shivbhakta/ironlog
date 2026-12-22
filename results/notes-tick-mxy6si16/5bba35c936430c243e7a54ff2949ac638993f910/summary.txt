@@ -1,0 +1,17 @@
+request: notes-tick-mxy6si16 by builder
+PASS 36s #1 node features/notes/test/tick.js
+PASS 36s #2 node features/notes/test/tick.js
+PASS 36s #3 node features/notes/test/tick.js
+PASS 23s #4 node features/notes/test/perf.js
+PASS 22s #5 node features/notes/test/slices.js
+PASS 4s #6 node --test engines/notes/test/*.test.js features/notes/*.test.js features/integration/*.test.js
+PASS 174s #7 node features/notes/test/parity.js 390
+PASS 174s #8 node features/notes/test/parity.js 1440
+PASS 41s #9 node features/notes/test/long.js
+PASS 13s #10 node features/notes/test/flows.js
+PASS 48s #11 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L' --widths 390,1440 --larger
+PASS 9s #12 V=1 node tools/test/training-taps.js tools/test/jobs/notes-s.json --page 'features/notes/dev.html?widgets=notes:S' --widths 390
+PASS 12s #13 V=1 node tools/test/training-taps.js tools/test/jobs/notes-m.json --page 'features/notes/dev.html?widgets=notes:M' --widths 390
+PASS 12s #14 V=1 node tools/test/training-taps.js tools/test/jobs/notes-tall.json --page 'features/notes/dev.html?widgets=notes:T' --widths 1440
+PASS 15s #15 V=1 node tools/test/training-taps.js tools/test/jobs/notes-wide.json --page 'features/notes/dev.html?widgets=notes:W' --widths 1440
+PASS 80s #16 V=1 node tools/test/training-taps.js tools/test/jobs/notes-l.json --page 'features/notes/dev.html?widgets=notes:L' --widths 390

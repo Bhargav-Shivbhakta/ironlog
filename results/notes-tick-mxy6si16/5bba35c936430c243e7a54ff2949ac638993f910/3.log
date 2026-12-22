@@ -1,0 +1,40 @@
+$ node features/notes/test/tick.js
+PASS tick 1: only the ticked row changed
+PASS tick 1: order, counts and place are right {"order":true,"rows":500,"done":1,"shown":1,"count":"1 of 500 ticked","untick":true,"y":6000}
+PASS tick 1: no task over 50 ms []
+PASS tick 2: only the ticked row changed
+PASS tick 2: order, counts and place are right {"order":true,"rows":500,"done":2,"shown":2,"count":"2 of 500 ticked","untick":true,"y":6000}
+PASS tick 2: no task over 50 ms []
+PASS tick 3: only the ticked row changed
+PASS tick 3: order, counts and place are right {"order":true,"rows":500,"done":3,"shown":3,"count":"3 of 500 ticked","untick":true,"y":6000}
+PASS tick 3: no task over 50 ms []
+PASS tick 4: only the ticked row changed
+PASS tick 4: order, counts and place are right {"order":true,"rows":500,"done":4,"shown":4,"count":"4 of 500 ticked","untick":true,"y":6000}
+PASS tick 4: no task over 50 ms []
+PASS tick 5: only the ticked row changed
+PASS tick 5: order, counts and place are right {"order":true,"rows":500,"done":5,"shown":5,"count":"5 of 500 ticked","untick":true,"y":6000}
+PASS tick 5: no task over 50 ms []
+PASS tick 6: only the ticked row changed
+PASS tick 6: order, counts and place are right {"order":true,"rows":500,"done":6,"shown":6,"count":"6 of 500 ticked","untick":true,"y":6000}
+PASS tick 6: no task over 50 ms []
+PASS tick 7: only the ticked row changed
+PASS tick 7: order, counts and place are right {"order":true,"rows":500,"done":7,"shown":7,"count":"7 of 500 ticked","untick":true,"y":6000}
+PASS tick 7: no task over 50 ms []
+PASS tick 8: only the ticked row changed
+PASS tick 8: order, counts and place are right {"order":true,"rows":500,"done":8,"shown":8,"count":"8 of 500 ticked","untick":true,"y":6000}
+PASS tick 8: no task over 50 ms []
+PASS tick 9: only the ticked row changed
+PASS tick 9: order, counts and place are right {"order":true,"rows":500,"done":9,"shown":9,"count":"9 of 500 ticked","untick":true,"y":6000}
+PASS tick 9: no task over 50 ms []
+PASS tick 10: only the ticked row changed
+PASS tick 10: order, counts and place are right {"order":true,"rows":500,"done":10,"shown":10,"count":"10 of 500 ticked","untick":true,"y":6000}
+PASS tick 10: no task over 50 ms []
+long tasks over 10 ticks []
+PASS Undo puts that row back and only that row changes {"order":true,"rows":500,"done":9,"shown":9,"count":"9 of 500 ticked","untick":true,"y":6000}
+PASS Undo: no task over 50 ms []
+PASS an untick moves it back {"order":true,"rows":500,"done":8,"shown":8,"count":"8 of 500 ticked","untick":true,"y":26012}
+PASS Hide: the row goes and the hidden line counts it {"order":true,"rows":491,"done":9,"shown":0,"count":"9 of 500 ticked","untick":true,"y":0,"line":"9 ticked hidden"}
+PASS no JS errors []
+TOTAL 0 FAIL
+
+
