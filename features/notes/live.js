@@ -27,7 +27,7 @@ export function makeLive(ctx) {
   const host = () => (S && S.type === 'note' ? [handle, S] : lapOn() && P ? [PH, P] : [null, null]);
   const V = () => ctx.V(), refresh = (o) => ctx.refresh(o);
   const say = (message, undo, o = {}) => {
-    const go = () => { toast({ message, kind: o.kind || 'ok', action: undo ? { label: 'Undo', run: async () => { if (o.undoRun) await o.undoRun(); else { await undo(); await refresh(); } toast({ message: 'Undone' }); placeToast(); } } : o.action || null }); placeToast(); };
+    const go = () => { toast({ message, kind: o.kind || 'ok', action: undo ? { label: 'Undo', run: async () => { if (o.undoRun) await o.undoRun(); else { try { await undo(); } catch (e) { console.error(e); await refresh(); toast({ message: e && e.code === 'locked' ? 'Unlock your locked notes first.' : 'Could not undo.', kind: 'error' }); placeToast(); return; } await refresh(); } toast({ message: 'Undone' }); placeToast(); } } : o.action || null }); placeToast(); };
     const t0 = performance.now(), wait = () => (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 700 ? requestAnimationFrame(wait) : go()); wait();
   };
   ctx.say = say;
