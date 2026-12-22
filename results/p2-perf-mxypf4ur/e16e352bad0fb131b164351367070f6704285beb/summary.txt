@@ -1,0 +1,2 @@
+request: p2-perf-mxypf4ur by builder
+PASS 564s #1 node tools/release/build.js --no-budget >/dev/null && cp tools/release/build.js /tmp/b.js && python3 tools/perf/before-preload.py && node tools/release/build.js --out dist-before --no-budget >/dev/null; cp /tmp/b.js tools/release/build.js; for x in before after; do r=dist; [ $x = before ] && r=dist-before; echo "== $x"; node tools/perf/profile.js --root $r --runs 3; done
