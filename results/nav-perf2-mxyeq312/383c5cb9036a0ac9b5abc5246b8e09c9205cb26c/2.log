@@ -1,0 +1,78 @@
+$ node tools/test/targets-pointer.js && node tools/test/signin.js && node tools/test/ui-check.js app/index.html --widths 390,820,1440 --larger --no-toast
+  ok   fine pointer at 1440: only the 20 px button fails, the 32 px row passes (20x20 Tiny (fine pointer, 24 px))
+  ok   touch at 1440: the 32 px row and the 20 px button fail (236x32 A N px laptop row | 20x20 Tiny)
+  ok   phone width without touch: still 44 px, as before (236x32 A N px laptop row | 20x20 Tiny)
+  ok   phone with touch: 44 px (236x32 A N px laptop row | 20x20 Tiny)
+all passed
+PASS sign-in screen ["Enter your email and password.","That email and password do not match.","No connection. Try again when you are online.","No connection. Try again when you are online.","closed"]
+PASS forgot password ["Reset your password","Send reset link",true,"Enter your email.","If an account uses this email, a link to reset the password is on its way. Check your inbox.","If an account uses this email, a link to reset the password is on its way. Check your inbox.","That email address is not complete.","No connection. Try again when you are online.","Sign in",false]
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(34) js:PASS
+  warn overlap: clipped Today pages 1950>390
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(25) js:PASS
+  warn overlap: clipped Today pages 2340>390
+precision 820 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 3720>744
+  warn overlap: clipped Diet widget, size M 340>340
+precision 820 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Today pages 3720>744
+  warn overlap: clipped Diet widget, size M 340>340
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(78) js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(78) js:PASS
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(20) js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(20) js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 820 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 3720>744
+  warn overlap: clipped Diet widget, size M 340>340
+almanac 820 +Larger | overlap:WARN(6) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(16) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Today pages 3720>744
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(73) js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(73) js:PASS
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(28) js:PASS
+  warn overlap: clipped Today pages 1950>390
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(28) js:PASS
+  warn overlap: clipped Today pages 1950>390
+daylight 820 | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 2976>744
+  warn overlap: clipped Diet widget, size M 342>342
+daylight 820 +Larger | overlap:WARN(7) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Today pages 2976>744
+  warn overlap: clipped Diet widget, size M 342>342
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(82) js:PASS
+  warn overlap: clipped Diet widget, size L 360>360
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(82) js:PASS
+  warn overlap: clipped Diet widget, size L 360>360
+RESULT: PASS (14 warnings)
+
+
