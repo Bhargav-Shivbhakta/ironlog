@@ -43,7 +43,7 @@ function releaseSample() {
     { id: 'cl-b', title: 'Errands', owner: 'Sam', archived: true, u: 1800000000700, items: [{ id: 'i1', t: 'Stamps', done: false }] },
     { id: 'cl-c', title: 'Old one', owner: 'Alex', deleted: true, u: 1800000000800, items: [{ id: 'i1', t: 'gone soon', done: false }] },
     { id: 'cl-d', title: 'Packing template', owner: 'Alex', template: true, u: 1800000000900, items: [{ id: 'i1', t: 'Socks' }] },
-    { id: 'cl-e', title: 'Groceries run', owner: 'Alex', u: 1800000001000, items: [{ id: 'i1', t: 'Bags', done: false }] },
+    { id: 'cl-e', title: 'Groceries run', owner: 'Alex', color: '#F6E7A6', u: 1800000001000, items: [{ id: 'i1', t: 'Bags', done: false }] },
     { id: 'cl-f', title: 'Purged', owner: 'Alex', gone: true, items: [] }] });
   // Budget (made-up amounts): personal per profile and shared; `who` is a profile name in the old app
   docs['budget-profiles/Alex/data/transactions'] = j([

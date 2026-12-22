@@ -198,7 +198,7 @@ const SPECS = {
   },
   // Notes and lists, from the old widget's own shapes (assets/notes-core.js), not from engines/notes/legacy.js
   notes: {
-    lists: (old, r) => { const [src, id] = pick(old, r.migratedFrom), colour = { '#F1D7DE': 'skin', '#D9E8D3': 'grocery', '#DCE6EE': 'clock', '#E6DCF0': 'schedule', '#F2DFC7': 'diet' };
+    lists: (old, r) => { const [src, id] = pick(old, r.migratedFrom), colour = { '#F6E7A6': 'yellow', '#F1D7DE': 'skin', '#D9E8D3': 'grocery', '#DCE6EE': 'clock', '#E6DCF0': 'schedule', '#F2DFC7': 'diet' };
       const base = { pin: false, tags: [], due: null, remind: 'off', hide: 'sink', shopping: false, autoSort: false, reset: null, lastReset: null, archived: false, template: false, tpl: [], attachments: [], locked: false, enc: null, sections: [], circle: null, from: null };
       if (/\/stickyNotes$/.test(src)) { const n = list(old, src).find((x) => x && String(x.id) === id); if (!n) return null;
         const html = /<\/?(b|strong|i|em|u|s|ul|ol|li|div|p|br|font|span)[ \/>]/i.test(n.text || '') ? String(n.text) : String(n.text || '').split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('\n').join('<br>');

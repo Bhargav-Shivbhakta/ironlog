@@ -13,7 +13,7 @@ const loadNotes = async () => ({ LG: await esm('engines/notes/legacy.js'), M: aw
 
 const STICKY = /^todo-profiles\/([^/]+)\/data\/stickyNotes$/, LISTS = 'apps/checklist/data/state';
 const safe = (s) => String(s).replace(/[^\w-]/g, '_').slice(0, 60);
-const HEX = { '#F6E7A6': '', '#F1D7DE': 'skin', '#D9E8D3': 'grocery', '#DCE6EE': 'clock', '#E6DCF0': 'schedule', '#F2DFC7': 'diet' };
+const HEX = { '#F6E7A6': 'yellow', '#F1D7DE': 'skin', '#D9E8D3': 'grocery', '#DCE6EE': 'clock', '#E6DCF0': 'schedule', '#F2DFC7': 'diet' };
 
 function convertNotes(docs, ctx, s, E) {
   const H = 'households/' + ctx.hid;
