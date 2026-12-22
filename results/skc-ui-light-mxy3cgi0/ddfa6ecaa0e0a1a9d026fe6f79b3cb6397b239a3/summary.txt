@@ -1,0 +1,6 @@
+request: skc-ui-light-mxy3cgi0 by builder
+PASS 39s #1 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:L' --widths 390,820,1440 --larger
+PASS 5s #2 node tools/test/ui-check.js 'features/skin/dev.html?app=today' --widths 390,1440 --looks precision
+PASS 5s #3 node tools/test/ui-check.js 'features/skin/dev.html?app=insights' --widths 390,1440 --looks precision
+PASS 5s #4 node tools/test/ui-check.js 'features/skin/dev.html?app=shelf' --widths 390,1440 --looks precision
+PASS 4s #5 node tools/test/ui-check.js 'features/skin/dev.html?app=photos' --widths 390,1440 --looks precision
