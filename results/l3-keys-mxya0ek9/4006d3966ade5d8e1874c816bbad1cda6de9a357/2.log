@@ -1,0 +1,55 @@
+$ for a in chores clock pledge; do for w in 390 1440; do echo "== $a $w"; node tools/test/l3/kjobs.js $a $w; done; done
+== chores 390
+Tab to Done 8
+Enter on Done: Clean the fridge -> toast Clean the fridge done Undo
+Tab to Undo in toast 23
+-> toast Undone
+Tab to Later 11
+sheet/menu: Move Clean the fridge Tomorrow Wed In 3 days Fri In a week Dec 29 In 2 weeks Jan 5 Pick a date…
+Tab to Tomorrow 0
+-> toast Undone
+errors []
+== chores 1440
+Tab to Done 39
+Enter on Done: Clean the fridge -> toast Clean the fridge done Undo
+Tab to Undo in toast 11
+-> toast Undone
+Tab to Later 42
+sheet/menu: Move Clean the fridge Tomorrow Wed In 3 days Fri In a week Dec 29 In 2 weeks Jan 5 Pick a date…
+Tab to Tomorrow 0
+-> toast Undone
+errors []
+== clock 390
+Tab to + Reminder 7
+focus in sheet: New reminder
+Tab to Save 37
+-> toast Reminder set 07:00 Undo | list: true
+Tab to the switch 0
+Space on (body) -> toast Reminder set 07:00 Undo
+errors []
+== clock 1440
+Tab to + Reminder 28
+focus in sheet: New reminder
+Tab to Save 37
+-> toast Reminder set 07:00 Undo | list: true
+Tab to the switch 0
+Space on Today -> toast Reminder set 07:00 Undo
+errors []
+== pledge 390
+Tab to New pledge 2
+Tab to idea 13
+Tab to Start pledge 61
+-> toast Walk 8,000 steps started Undo | sheet open: 0 | listed: true
+Tab to tick 4
+Enter on Walk 8,000 steps Training Ticks itself -> toast Walk 8,000 steps started Undo
+errors []
+== pledge 1440
+Tab to New pledge 27
+Tab to idea 13
+Tab to Start pledge 61
+-> toast Walk 8,000 steps started Undo | sheet open: 0 | listed: true
+Tab to tick 29
+Enter on Walk 8,000 steps Training Ticks itself -> toast Walk 8,000 steps started Undo
+errors []
+
+

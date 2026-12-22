@@ -1,0 +1,39 @@
+$ node tools/release/build.js --out /tmp/l3dist --no-budget > /tmp/b.log 2>&1; for a in chores pledge clock; do for w in 390 1440; do echo "== $a $w"; node tools/test/l3/offline.js $a $w; done; done
+== chores 390
+online {"reg":true,"active":true,"controlled":true,"caches":2} {"controlled":true}
+offline reload {"onLine":false,"title":"Chores · Home Hub","widget":["chores:ready"],"text":"Chores 1 late · 2 due today · 2 done I have 15 min 30 min 1 h 2 h Clean the fridge Kitchen · 15 min · 2 days late Laundry Utility · 20 min · by 6:00 PM Vacuum t"} requests that reached the (dead) server while offline ["/app/chores/index.html","/app/chores/index.html","/app/config.js","/app/sw.js"]
+offline change: ticked first chore | toast: Clean the fridge done Undo | sync status: undefined
+online again; change still shown: true
+back online sync status: null | errors: []
+== chores 1440
+online {"reg":true,"active":true,"controlled":true,"caches":2} {"controlled":true}
+offline reload {"onLine":false,"title":"Chores · Home Hub","widget":["chores:ready"],"text":"Chores for the home 1 late · 2 due today · 2 done I have 15 min 30 min 1 h 2 h A You 3 left · 1 this week Clean the fridge Kitchen · 15 min · 2 days late Laundr"} requests that reached the (dead) server while offline ["/app/chores/index.html","/app/chores/index.html","/app/config.js","/app/sw.js"]
+offline change: ticked first chore | toast: Clean the fridge done Undo | sync status: undefined
+online again; change still shown: true
+back online sync status: null | errors: []
+== pledge 390
+online {"reg":true,"active":true,"controlled":true,"caches":2} {"controlled":true}
+offline reload {"onLine":false,"title":"Pledge · Home Hub","widget":[],"text":"Pledge Pledge 0 of 0 Today 0-day streak 0 of 0 kept today No pledges yet. New pledge Last week Your week No pledges due last week. Remind me at 8 pm Open this w"} requests that reached the (dead) server while offline ["/app/pledge/index.html","/app/pledge/index.html","/app/config.js","/app/sw.js"]
+offline change:  FAILED locator.click: Timeout 30000ms exceeded. | toast: null | sync status: undefined
+online again; change still shown: false
+back online sync status: null | errors: []
+== pledge 1440
+online {"reg":true,"active":true,"controlled":true,"caches":2} {"controlled":true}
+offline reload {"onLine":false,"title":"Pledge · Home Hub","widget":[],"text":"Home Hub Add Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge Calendar Clock Weather · set your place 5:48:24"} requests that reached the (dead) server while offline ["/app/pledge/index.html","/app/pledge/index.html","/app/config.js","/app/sw.js"]
+offline change:  FAILED locator.click: Timeout 30000ms exceeded. | toast: null | sync status: undefined
+online again; change still shown: false
+back online sync status: null | errors: []
+== clock 390
+online {"reg":true,"active":true,"controlled":true,"caches":2} {"controlled":true}
+offline reload {"onLine":false,"title":"Clock · Home Hub","widget":["clock:ready"],"text":"Clock 5:49 Tue 22 Dec Reminders Timers Focus Stopwatch No reminders yet. Reminder All reminders"} requests that reached the (dead) server while offline ["/app/index.html","/app/index.html","/app/config.js","/app/sw.js"]
+offline change: stopwatch start running ["00:00"] | toast: Started Undo | sync status: undefined
+online again; change still shown: false
+back online sync status: null | errors: []
+== clock 1440
+online {"reg":true,"active":true,"controlled":true,"caches":2} {"controlled":true}
+offline reload {"onLine":false,"title":"Clock · Home Hub","widget":["clock:ready"],"text":"Clock 5:49 Tuesday 22 December World Add a city in World time. Focus today 0 of 180 min Reminders Timers Focus Stopwatch No reminders yet. Reminder All reminder"} requests that reached the (dead) server while offline ["/app/index.html","/app/index.html","/app/config.js","/app/sw.js"]
+offline change: stopwatch start running ["00:00"] | toast: Started Undo | sync status: undefined
+online again; change still shown: false
+back online sync status: null | errors: []
+
+
