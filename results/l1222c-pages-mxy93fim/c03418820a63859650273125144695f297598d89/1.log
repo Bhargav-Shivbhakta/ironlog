@@ -1,0 +1,91 @@
+$ node tools/release/build.js > /dev/null 2>&1; node tools/test/launch1222/probe2.js dist $CI_SHOTS pages
+PAGE todo-search 390 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Search To-Do Search To-Do To-Do You can only view Sam’s To-Do. 2 today Today Upcoming Week More Return the l
+PAGE todo-board 390 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Board and urgency Board and urgency To-Do You can only view Sam’s To-Do. 2 today Today Upcoming Week More Re
+PAGE todo-insights 390 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me To-Do insights To-Do insights To-Do You can only view Sam’s To-Do. 2 today Today Upcoming Week More Return t
+PAGE todo-filters 390 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Lists and filters Lists and filters To-Do You can only view Sam’s To-Do. 2 today Today Upcoming Week More Re
+PAGE todo-templates 390 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Templates Templates To-Do You can only view Sam’s To-Do. 2 today Today Upcoming Week More Return the library
+PAGE todo-capture 390 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Paste or say a list Paste or say a list To-Do You can only view Sam’s To-Do. 2 today Today Upcoming Week Mor
+PAGE todo-share 390 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Share a list Share a list To-Do You can only view Sam’s To-Do. 2 today Today Upcoming Week More Return the l
+PAGE todo-exchange 390 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Import and export Import and export To-Do You can only view Sam’s To-Do. 2 today Today Upcoming Week More Re
+PAGE todo-bin 390 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Recently deleted Recently deleted To-Do You can only view Sam’s To-Do. 2 today Today Upcoming Week More Retu
+PAGE todo-settings 390 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me To-Do settings To-Do settings To-Do You can only view Sam’s To-Do. 2 today Today Upcoming Week More Return t
+PAGE todo-search 1440 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Home Hub Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge
+PAGE todo-board 1440 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Home Hub Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge
+PAGE todo-insights 1440 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Home Hub Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge
+PAGE todo-filters 1440 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Home Hub Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge
+PAGE todo-templates 1440 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Home Hub Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge
+PAGE todo-capture 1440 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Home Hub Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge
+PAGE todo-share 1440 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Home Hub Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge
+PAGE todo-exchange 1440 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Home Hub Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge
+PAGE todo-bin 1440 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Home Hub Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge
+PAGE todo-settings 1440 view: changes 0 [] | Showing Sam’s day. You can only view it. Back to me Home Hub Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge
+BUDGET view 390: quick add 7 → toast: $7 added to Groceries Undo
+   section b.sec|overview → OverviewThis month: changes 0 []
+   section b.sec|accounts → Accounts and CDs: changes 1 ["b.add|accounts"]
+   section b.sec|income → Income: changes 1 ["b.add|income"]
+   section b.sec|bills → Bills: changes 1 ["b.add|bills"]
+   section b.sec|recurring → Repeats: changes 0 []
+   section b.sec|debt → Debt: changes 1 ["b.add|debt"]
+   section b.sec|investments → Investments: changes 1 ["b.add|investments"]
+   section b.networth → Net worthNot saved yet: changes 0 []
+   section b.sec|categories → Categories6 items: changes 1 ["b.add|categories"]
+   section b.sec|goals → Goals: changes 1 ["b.gnew"]
+   section b.sec|food → Food limitDiet and Grocery read this: changes 2 ["input:","input:per day"]
+   section b.whatif → What ifTry a change: changes 2 ["input:Eating out","input:0"]
+   section b.sec|tax → Tax estimateUnited States 2025: changes 11 ["input:","input:","input:","input:","input:","input:","input:","input:"]
+   section b.sec|charts → InsightsPlain advice first: changes 0 []
+   section b.history → HistoryEvery transaction: changes 0 []
+   section b.reviews → ReviewsNovember 2026: changes 0 []
+   section b.sec|repeats → Subscriptions: changes 0 []
+   section b.sec|shared → Shared money2 people: changes 5 ["b.settle","b.settleup","b.settle1|b1rzve2af","b.settle1|bcwtj06d6","b.settle1|bimayf5eh"]
+   section b.settleup → Settle upYou owe Alex $11.19: changes 0 []
+   section b.advisor → Advisor link: changes 0 []
+   section b.assistant → Assistant connector: changes 0 []
+   section b.review → New from bank or fileAll clear: changes 0 []
+   section b.import → Import a fileCSV, OFX or QIF: changes 2 ["input:","textarea:Date,Description,Amount (or pas"]
+   section b.export → Budget: changes 0 []
+   section b.sec|receipts → Receipt photo: changes 0 []
+   section b.sec|bank → Bank connection: changes 0 []
+   section b.sec|ai → RecapIn plain words: changes 0 []
+   section b.currency → CurrencyUSD: changes 0 []
+   section b.autos → AutomationsYou stay in charge: changes 0 []
+   section b.services → ConnectionsOff until a key is added: changes 0 []
+   errs []
+BUDGET view 1440: quick add 7 → toast: $7 added to Groceries Undo
+   section b.sec|overview → OverviewThis month: changes 0 []
+   section b.sec|accounts → Accounts and CDs: changes 1 ["b.add|accounts"]
+   section b.sec|income → Income: changes 1 ["b.add|income"]
+   section b.sec|bills → Bills: changes 1 ["b.add|bills"]
+   section b.sec|recurring → Repeats: changes 0 []
+   section b.sec|debt → Debt: changes 1 ["b.add|debt"]
+   section b.sec|investments → Investments: changes 1 ["b.add|investments"]
+   section b.networth → Net worthNot saved yet: changes 0 []
+   section b.sec|categories → Categories6 items: changes 1 ["b.add|categories"]
+   section b.sec|goals → Goals: changes 1 ["b.gnew"]
+   section b.sec|food → Food limitDiet and Grocery read this: changes 2 ["input:","input:per day"]
+   section b.whatif → What ifTry a change: changes 2 ["input:Eating out","input:0"]
+   section b.sec|tax → Tax estimateUnited States 2025: changes 11 ["input:","input:","input:","input:","input:","input:","input:","input:"]
+   section b.sec|charts → InsightsPlain advice first: changes 0 []
+   section b.history → HistoryEvery transaction: changes 0 []
+   section b.reviews → ReviewsNovember 2026: changes 0 []
+   section b.sec|repeats → Subscriptions: changes 0 []
+   section b.sec|shared → Shared money2 people: changes 5 ["b.settle","b.settleup","b.settle1|b3ih3zv6j","b.settle1|bnelx0q4v","b.settle1|bzumyfwrn"]
+   section b.settleup → Settle upYou owe Alex $11.19: changes 0 []
+   section b.advisor → Advisor link: changes 0 []
+   section b.assistant → Assistant connector: changes 0 []
+   section b.review → New from bank or fileAll clear: changes 0 []
+   section b.import → Import a fileCSV, OFX or QIF: changes 2 ["input:","textarea:Date,Description,Amount (or pas"]
+   section b.export → Budget: changes 0 []
+   section b.sec|receipts → Receipt photo: changes 0 []
+   section b.sec|bank → Bank connection: changes 0 []
+   section b.sec|ai → RecapIn plain words: changes 0 []
+   section b.currency → CurrencyUSD: changes 0 []
+   section b.autos → AutomationsYou stay in charge: changes 0 []
+   section b.services → ConnectionsOff until a key is added: changes 0 []
+   errs []
+SCHED view [data-act="s.add.open"] → Add to ScheduleAn appointment or one-off toast «» changes 24 ["add","add.say","s.add.kind|event","s.add.kind|task","s.add.kind|chore","add.title","s.add.day|2026-12-22","s.add.day|2026-12-23","s.add.day|2026-12-24","s.add.day|2026-12-25"]
+SCHED view [data-act="s.am.open"] → Automations toast «» changes 6 ["s.am.show|tasks","s.am.show|training","s.am.show|grocery","s.am.show|bills","s.am.show|chores","s.am.show|external"]
+SCHED view [data-act^="s.rv.yes"] → - toast «Have a good day» changes 4 ["s.add.open","s.b.tick|2026-12-22~sam-b1","s.b.tick|2026-12-22~sam-b2","s.b.tick|2026-12-22~sam-b3"]
+-- pages 315 s
+
+
