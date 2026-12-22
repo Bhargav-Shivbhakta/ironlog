@@ -1,0 +1,82 @@
+- navigation "Home Hub":
+  - 'button "Home Hub: collapse or expand the sidebar" [expanded]': Home Hub
+  - button "Add"
+  - link "Today"
+  - link "Apps"
+  - link "Search"
+  - link "Settings"
+  - paragraph: Your apps
+  - link "Training"
+  - link "Diet"
+  - link "To-Do"
+  - link "Schedule"
+  - link "Grocery"
+  - link "Budget"
+  - link "Skin"
+  - link "Chores"
+  - link "Pledge"
+  - link "Calendar"
+  - link "Clock"
+  - button "Weather · set your place"
+  - link "4:59:23 AM Tue, Dec 22"
+  - button "Full screen"
+  - button "Close window"
+- banner:
+  - heading "Schedule" [level=2]
+- main:
+  - heading "Schedule" [level=1]
+  - region "Schedule widget, size W":
+    - link "This week"
+    - button "Search Schedule"
+    - button "Add to Schedule"
+    - button "More Schedule options"
+    - group "Show categories":
+      - button "Events" [pressed]
+      - button "Training" [pressed]
+      - button "Meals" [pressed]
+      - button "Chores" [pressed]
+      - button "Self-care" [pressed]
+      - button "Study" [pressed]
+      - button "Work" [pressed]
+    - button "Show all of Tuesday 22": Today 13 items
+    - button "Morning run, Tuesday 06:30": 06:30 Morning run
+    - button "Breakfast, Tuesday 07:00": 07:00 Breakfast
+    - button "Deep work, Tuesday 09:00": 09:00 Deep work
+    - button "Gym, push day, Tuesday 17:30": 17:30 Gym, push day
+    - button "Add to Tuesday"
+    - button "Show all of Wednesday 23": Wed 23 13 items
+    - button "Morning run, Wednesday 06:30": 06:30 Morning run
+    - button "Breakfast, Wednesday 07:00": 07:00 Breakfast
+    - button "Deep work, Wednesday 09:00": 09:00 Deep work
+    - button "Gym, push day, Wednesday 17:30": 17:30 Gym, push day
+    - button "Add to Wednesday"
+    - button "Show all of Thursday 24": Thu 24 13 items
+    - button "Morning run, Thursday 06:30": 06:30 Morning run
+    - button "Breakfast, Thursday 07:00": 07:00 Breakfast
+    - button "Deep work, Thursday 09:00": 09:00 Deep work
+    - button "Gym, push day, Thursday 17:30": 17:30 Gym, push day
+    - button "Add to Thursday"
+    - button "Show all of Friday 25": Fri 25 13 items
+    - button "Morning run, Friday 06:30": 06:30 Morning run
+    - button "Breakfast, Friday 07:00": 07:00 Breakfast
+    - button "Deep work, Friday 09:00": 09:00 Deep work
+    - button "Gym, push day, Friday 17:30": 17:30 Gym, push day
+    - button "Add to Friday"
+    - button "Show all of Saturday 26": Sat 26 7 items
+    - button "Slow breakfast, Saturday 08:30": 08:30 Slow breakfast
+    - button "Lunch, Saturday 13:00": 13:00 Lunch
+    - button "Yoga at home, Saturday 16:00": 16:00 Yoga at home
+    - button "Laundry, Saturday 18:00": 18:00 Laundry
+    - button "Add to Saturday"
+    - button "Show all of Sunday 27": Sun 27 7 items
+    - button "Slow breakfast, Sunday 08:30": 08:30 Slow breakfast
+    - button "Lunch, Sunday 13:00": 13:00 Lunch
+    - button "Yoga at home, Sunday 16:00": 16:00 Yoga at home
+    - button "Laundry, Sunday 18:00": 18:00 Laundry
+    - button "Add to Sunday"
+    - button "Show all of Monday 28": Mon 28 13 items
+    - button "Morning run, Monday 06:30": 06:30 Morning run
+    - button "Breakfast, Monday 07:00": 07:00 Breakfast
+    - button "Deep work, Monday 09:00": 09:00 Deep work
+    - button "Gym, push day, Monday 17:30": 17:30 Gym, push day
+    - button "Add to Monday"

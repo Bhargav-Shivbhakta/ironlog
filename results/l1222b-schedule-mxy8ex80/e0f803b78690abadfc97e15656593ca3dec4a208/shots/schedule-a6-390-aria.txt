@@ -1,0 +1,36 @@
+- banner:
+  - heading "Schedule" [level=2]
+- main:
+  - heading "Schedule" [level=1]
+  - region "Schedule widget, size L":
+    - link "Schedule"
+    - button "Search Schedule"
+    - button "Add to Schedule"
+    - button "More Schedule options"
+    - radiogroup "Day":
+      - radio "Today" [checked]
+      - radio "Tomorrow"
+      - radio "Week"
+    - text: 0 of 11 done Next 06:30
+    - button "Tick Morning run"
+    - button "Morning run 06:30 . Open"
+    - button "Tick Breakfast"
+    - button "Breakfast 07:00 . Open"
+    - button "Tick Morning skin"
+    - button "Morning skin 07:30 . Open"
+    - button "Tick Study session"
+    - button "Study session 08:00 . Open"
+    - button "Tick Deep work"
+    - button "Deep work 09:00 . Open"
+    - button "Tick Lunch with Sam"
+    - button "Lunch with Sam 12:30 . Open"
+    - button "Tick Gym, push day"
+    - button "Gym, push day 17:30 . Open"
+    - button "Laundry Chores 18:00 , event. Open"
+    - button "0 tasks · 0 chores left 9 h 15 min free · 0 min focus"
+- navigation "Main":
+  - link "Today"
+  - link "Apps"
+  - link "Settings"
+- button "Add"
+- button "Search"
