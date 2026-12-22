@@ -1,0 +1,67 @@
+$ node tools/test/ui-check.js app/index.html --widths 390,820 --no-toast
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(34) js:PASS
+  warn overlap: clipped Today pages 1950>390
+precision 820 | overlap:WARN(7) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(28) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 3720>744
+  warn overlap: clipped Diet widget, size M 340>340
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(20) js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 820 | overlap:WARN(7) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(23) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 3720>744
+  warn overlap: clipped Diet widget, size M 340>340
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(28) js:PASS
+  warn overlap: clipped Today pages 1950>390
+daylight 820 | overlap:WARN(7) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(26) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 2976>744
+  warn overlap: clipped Diet widget, size M 342>342
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+RESULT: FAIL (3 failing checks, 6 warnings)
+
+
