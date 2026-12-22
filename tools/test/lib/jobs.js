@@ -12,6 +12,7 @@ module.exports=async function(p,jobs,reload,toastCover){const res=[];
     else if(s.expect!=null){await any(p,s.expect).waitFor({state:'visible',timeout:2500})}
     else if(s.wait){await p.waitForTimeout(s.wait)}
     else if(s.toast){const c=await toastCover(p);if(c.length)throw new Error(c[0])}
+    else if(s.noclip){const c=await require('./noclip')(p,s.noclip);if(c.length)throw new Error(c.join('; '))}
     else throw new Error('unknown step '+JSON.stringify(s))}
     const v=T.verdict(j,taps);if(v)err=v}
   catch(e){const L=e.message.split('\n');err=(L[0].replace('locator.click: ','')+' '+(L.find(x=>/intercepts|not visible|outside|disabled/.test(x))||'').replace(/\x1b\[\d+m/g,'').trim()).slice(0,160)}

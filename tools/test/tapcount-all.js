@@ -20,7 +20,7 @@ function plan() {
     else if (app === 'water') page = dev('water', `water:${L[sz] || 'L'}`);
     else if (app === 'budget') page = `features/budget/preview.html?widgets=budget:L` + (/keys|finish/.test(f) ? '&keys=1&svc=advisor,assistant,aiRecap' : '');
     else if (app === 'todo') page = dev('todo', (/upnext/.test(f) ? 'upnext:' : 'todo:') + (L[sz] || 'L'));
-    else if (app === 'grocery') page = dev('grocery', (/cook/.test(f) ? 'cook:' : 'grocery:') + (L[sz] || 'L'), /extras/.test(f) ? '' : '');
+    else if (app === 'grocery') page = dev('grocery', (/cook/.test(f) ? 'cook:' : 'grocery:') + (L[sz] || 'L'), /extras/.test(f) ? '&fake=1&on=receipts,ai,offers,photo' : /cook/.test(f) && !/cook-dinner/.test(f) ? '&hour=12' : '');   // extras need the paid services faked on; Cook jobs run at lunch (dinner has its own file)
     else if (/-streak/.test(f)) page = dev(app, 'skin-streak:S');
     else if (/skin-app/.test(f)) page = dev('skin', 'skin:L', '&app=today');
     else if (/chores-setup/.test(f)) page = dev('chores', 'chores:L', '&empty=1');
