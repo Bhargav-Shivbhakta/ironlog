@@ -43,3 +43,24 @@ test('registering a push device starts the daily chain once per day', async () =
   const sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/zzz-long', keys: { p256dh: ua.getPublicKey().toString('base64url'), auth: require('node:crypto').randomBytes(16).toString('base64url') } };
   await reg.register(c, req('u1', { subscription: sub, door: 'today' })); assert.equal(c._.enq.filter((t) => t.queue === 'daily-plan').length, 1); await reg.register(c, req('u1', { subscription: sub, door: 'diet' })); assert.equal(c._.enq.filter((t) => t.queue === 'daily-plan').length, 2);
 });
+
+test('budget alerts: low balance once a month, pace once a week, generic text; alerts.bills false silences bill reminders', () => {
+  const money = { alerts: { bills: false, low: 200, pace: true }, accounts: [{ id: 'a', type: 'checking', balance: 150 }, { id: 'b', type: 'checking', balance: 900 }, { id: 'c', type: 'credit', balance: 10 }], cats: [{ id: 'k', budget: 300 }], txns: [{ type: 'expense', date: '2026-12-10', amount: 250 }] };
+  const bills = [{ b: { id: 'm', dueDay: 17 }, scope: 'u' }];
+  const got = D.plan({ bills, money, today: '2026-12-17' });
+  assert.deepEqual(got.map((x) => [x.rule, x.key]), [['budget-low', 'a_2026-12'], ['budget-pace', '2026-12-14']]);
+  assert.ok(!JSON.stringify(got).includes('150'));
+  assert.deepEqual(D.plan({ money: { ...money, alerts: { low: 0, pace: false } }, today: '2026-12-17' }), []);
+  assert.equal(D.plan({ bills, money: { alerts: {} }, today: '2026-12-17' }).length, 1);
+});
+
+test('daily brief by email: only when switched on, counts only, and a mail failure does not stop the plan', async () => {
+  const c = testCtx(); seed(c); const sent = c._.mails;
+  await D.dailyPlan(c, { uid: 'u1', day: '2026-12-17' }); assert.equal(sent.length, 0);
+  c._.db.seed('users/u1/settings/notify', { tz: 'UTC', briefEmail: true }); c._.db.seed('users/u1/tasks/t1', { title: 'secret task', due: '2026-12-17' }); c._.db.seed('users/u1/tasks/t2', { title: 'done', due: '2026-12-17', done: true });
+  await D.dailyPlan(c, { uid: 'u1', day: '2026-12-17' });
+  assert.equal(sent.length, 1); assert.equal(sent[0].template, 'brief'); assert.equal(sent[0].counts.tasks, 1); assert.ok(!JSON.stringify(sent).includes('secret'));
+  c.mail.send = async () => { throw new Error('down'); };
+  assert.equal((await D.dailyPlan(c, { uid: 'u1', day: '2026-12-17' })).outcome, 'ok');
+  const R = require('../adapters/resend'); const m = R.TEMPLATES.brief({ counts: { tasks: 1, bills: 2 } }); assert.match(m.text, /1 task is due and 2 bills are due soon/);
+});

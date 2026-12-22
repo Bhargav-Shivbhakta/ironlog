@@ -17,14 +17,22 @@ export function createActions(X) {
     undo: () => {},
     openapp: () => X.openApp(),
     // alarms (reminders until the phone app exists)
-    'al.new': () => { D.al = { id: null, tstr: '7:00', label: '', days: [1, 2, 3, 4, 5], sound: 'chime', snooze: null }; return X.show('alarm'); },
-    'al.edit': (id) => { const a = C.alarmById(id); if (!a) return; D.al = { id: a.id, tstr: a.time.replace(/^0/, ''), label: a.label || '', days: [...(a.days || [])], sound: a.sound || 'chime', snooze: a.snooze || null }; return X.show('alarm'); },
+    'al.new': () => { D.al = { id: null, tstr: '7:00', label: '', days: [1, 2, 3, 4, 5], sound: 'chime', snooze: null, mission: 'none' }; return X.show('alarm'); },
+    'al.edit': (id) => { const a = C.alarmById(id); if (!a) return; D.al = { id: a.id, tstr: a.time.replace(/^0/, ''), label: a.label || '', days: [...(a.days || [])], sound: a.sound || 'chime', snooze: a.snooze || null, mission: a.mission || 'none' }; return X.show('alarm'); },
     'al.tog': (id) => X.change(() => E.toggleAlarm(id)),
     'al.time': (v) => { D.al.tstr = v; X.redraw(); }, 'al.label': (v) => { D.al.label = D.al.label === v ? '' : v; X.redraw(); },
     'al.day': (i) => { const d = D.al.days, k = d.indexOf(+i); if (k >= 0) d.splice(k, 1); else d.push(+i); X.redraw(); },
     'al.preset': (p) => { D.al.days = [...PRESETS[p]]; X.redraw(); }, 'al.tone': (t) => { D.al.sound = t; X.redraw(); }, 'al.snz': (m) => { D.al.snooze = D.al.snooze === +m ? null : +m; X.redraw(); },
-    'al.play': (t) => { if (!X.audio.preview(t)) X.say('Sound is not available here'); },
-    'al.save': async () => { const d = D.al, t = parseTime(d.tstr); if (!t) return; const r = await E.saveAlarm({ time: t, label: d.label, days: d.days, sound: d.sound, snooze: d.snooze }, d.id); X.closeSheet(); return X.finish(r); },
+    'al.play': (t) => { if (t === 'own' && D.own) X.audio.setOwn(D.own.data); if (!X.audio.preview(t)) X.say('Sound is not available here'); },
+    'al.mission': (m) => { D.al.mission = m; X.redraw(); },
+    'al.file': (v, el) => { const f = el.files && el.files[0]; if (!f) return; if (!/^audio\//.test(f.type) || f.size > 3e6) return X.say('Pick a sound file under 3 MB', null, 'error');
+      const rd = new FileReader(); rd.onload = async () => { D.own = { name: f.name, data: rd.result }; await C.kv.set('clock.ownSound', D.own); D.al.sound = 'own'; X.redraw(); }; rd.readAsDataURL(f); },
+    'ring.walk': async () => { const M = await import('../../engines/clock/missions.js'), count = M.stepCounter(), m = D.mission; if (!m) return;
+      const sum = () => { removeEventListener('devicemotion', move); if (D.mission === m) { D.mission = { ...M.makeMission('puzzle'), ring: m.ring }; D.motionMsg = 'This device did not count steps. Solve the sum instead.'; X.redraw(); } };
+      let seen = false; const move = (e) => { const g = e.accelerationIncludingGravity; if (!g || g.x == null || D.mission !== m) return; seen = true; const n = count(g.x, g.y, g.z, e.timeStamp); if (n !== m.count) { m.count = n; X.redraw(); } if (n >= m.answer) removeEventListener('devicemotion', move); };
+      try { const R = globalThis.DeviceMotionEvent; if (!R) return sum(); if (R.requestPermission && (await R.requestPermission()) !== 'granted') return sum(); } catch { return sum(); }
+      addEventListener('devicemotion', move); setTimeout(() => { if (!seen) sum(); }, 4000); },
+    'al.save': async () => { const d = D.al, t = parseTime(d.tstr); if (!t) return; const r = await E.saveAlarm({ time: t, label: d.label, days: d.days, sound: d.sound, snooze: d.snooze, mission: d.mission === 'none' ? null : d.mission }, d.id); X.closeSheet(); return X.finish(r); },
     'al.skip': async () => { const a = C.alarmById(D.al.id), n = a && AL.nextOccurrence(a, C.now(), C.zone()); if (!n) return; X.closeSheet(); return X.change(() => E.skipDate(a.id, n.date)); },
     'al.del': async () => { const d = D.al; X.closeSheet(); return X.change(() => E.removeAlarm(d.id)); },
     // timers
@@ -43,7 +51,7 @@ export function createActions(X) {
     // stopwatch
     'sw.start': () => X.change(() => E.sw('start')), 'sw.stop': () => X.change(() => E.sw('stop')), 'sw.lap': () => X.change(() => E.sw('lap'), { quiet: true }), 'sw.reset': () => X.change(() => E.sw('reset')),
     // ringing
-    'ring.stop': async () => { X.audio.stop(); X.closeSheet(true); await E.stopRing(); X.nextRing(); await X.refresh(); },
+    'ring.stop': async () => { if (D.mission && X.E.ringing() && X.E.ringing().key === D.mission.ring) { const M = await import('../../engines/clock/missions.js'); if (!M.solved(D.mission, D.answer)) { D.motionMsg = D.mission.kind === 'steps' ? 'Keep walking.' : 'Not quite. Try again.'; return X.redraw(); } } D.mission = null; D.motionMsg = ''; X.audio.stop(); X.closeSheet(true); await E.stopRing(); X.nextRing(); await X.refresh(); },
     'ring.snooze': async () => { X.audio.stop(); X.closeSheet(true); const r = await E.snooze(); X.nextRing(); await X.finish(r); },
     'ring.more': async () => { X.audio.stop(); X.closeSheet(true); const r = await E.timerMore(60); X.nextRing(); await X.finish(r); },
     // world clock
@@ -73,6 +81,7 @@ export function createActions(X) {
     'tog.leave': async () => { const r = await E.together('leave', D.room && D.room.id); D.room = null; await X.show('together'); return X.finish(r, true); },
   };
   const inputs = {
+    'ring.answer': (v) => { D.answer = v; X.redraw(true); }, 'cv.time': (v) => { D.cv.time = v; X.redraw(true); }, 'cv.date': (v) => { D.cv.date = v; X.redraw(true); },
     'al.t': (v) => { D.al.tstr = v; X.redraw(); }, 'al.l': (v) => { D.al.label = v; X.redraw(true); },
     'tm.name': (v) => { D.tm.name = v; }, 'tm.m': (v, t) => { D.tm.min = t.value = v.replace(/\D/g, '').slice(0, 3); X.redraw(true); }, 'tm.s': (v, t) => { D.tm.sec = t.value = v.replace(/\D/g, '').slice(0, 2); X.redraw(true); },
     'tm.say': (v) => { const p = parseDuration(v); if (p) { D.tm.name = p.name; D.tm.min = Math.floor(p.sec / 60); D.tm.sec = p.sec % 60; X.redraw(true, 'tm-say'); } },

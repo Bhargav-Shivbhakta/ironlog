@@ -61,11 +61,13 @@ body.g-lap-on #app-root .shell-main,body.g-lap-on #app-root .panel,body.g-lap-on
 .g-lap .lr.d-big{min-height:60px}
 .g-lap .lr.d-big .row-title{font-size:calc(1.1875rem * var(--text-scale,1));font-weight:var(--font-weight-semibold)}
 /* list hero */
-.g-lap .lhero{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--space-4)}
+.g-lap .lhero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-4)}
 .g-lap .lhero-l{display:grid;gap:var(--space-2);min-width:0;flex:1 1 360px;max-width:640px;grid-template-columns:minmax(0,1fr)}
 .g-lap .lhero-bar{max-width:420px}
 .g-lap .lweek{display:flex;align-items:center;gap:var(--space-2);color:var(--color-ink-2);font-size:var(--type-subhead-size);font-weight:var(--font-weight-semibold)}
 .g-lap .lweek .icon-btn:disabled{visibility:hidden}
+.g-lap .lweek .d-hl{margin-inline-end:var(--space-2)}
+.g-lap .lr-tag{color:var(--color-ink-2);font-weight:400}
 .g-lap .d-skip{background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-lg);overflow:hidden}
 .g-lap .d-skip>summary{list-style:none;display:flex;align-items:center;gap:var(--space-2);min-height:48px;padding:0 var(--space-4);cursor:pointer;font-weight:var(--font-weight-semibold)}
 .g-lap .d-skip>summary::-webkit-details-marker{display:none}
@@ -114,8 +116,7 @@ body.g-lap-on #app-root .shell-main,body.g-lap-on #app-root .panel,body.g-lap-on
 .g-lap .pt tr.pt-sel>th{box-shadow:inset 3px 0 0 var(--color-graphic)}
 /* automations: one line per rule */
 .g-lap .la>li+li{border-top:1px solid var(--color-line)}
-.g-lap .la-r{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,270px);align-items:center;gap:var(--space-2) var(--space-3);padding:var(--space-2) var(--space-4);min-height:56px}
-.g-lap .la-r .row-lead{width:28px;height:28px}
+.g-lap .la-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,270px);align-items:center;gap:var(--space-2) var(--space-3);padding:var(--space-2) var(--space-4);min-height:56px}
 .g-lap .la-t button{min-height:var(--touch-min)}
 /* the app's other views: their blocks flow into columns */
 .g-lap .lpagehead .ph-t{font-size:var(--type-title-3-size);line-height:var(--type-title-3-line)}
@@ -150,7 +151,7 @@ body.g-lap-on #app-root .shell-main,body.g-lap-on #app-root .panel,body.g-lap-on
   .g-lap .lcols--list>.lside{grid-column:auto;grid-row:auto}
   .g-lap .lcols--pantry{grid-template-columns:minmax(0,1fr) minmax(0,384px)}
 }
-@container glap (max-width:760px){.g-lap .la-r{grid-template-columns:28px minmax(0,1fr)}.g-lap .la-t{grid-column:2}
+@container glap (max-width:760px){.g-lap .la-r{grid-template-columns:minmax(0,1fr)}
   .g-lap .lcols--pantry{grid-template-columns:minmax(0,1fr)}}
 .g-lap .lcols--one{max-width:520px}
 .g-lap h1:focus{outline:none}
@@ -184,3 +185,37 @@ body.g-lap-on #app-root .shell-main,body.g-lap-on #app-root .panel,body.g-lap-on
 .g-lap textarea.input{min-height:220px;width:100%;height:auto;resize:vertical}
 .g-lap .lframe .potl .row-text small,.g-lap .lframe .potl .t small{display:block}
 .g-lap .lframe .potl .t{flex:1;min-width:0}
+
+/* shopping: one column in store order, the total with its ring beside it */
+.g-lap .lshop{display:grid;gap:var(--space-3);grid-template-columns:minmax(0,1fr)}
+.g-lap .lshop-h{display:block}.g-lap .lshop-h .lnote{margin-top:2px}
+.g-lap .d-total{display:flex;gap:var(--space-4);align-items:center}
+.g-lap .lring{width:88px;height:88px;flex:none;border-radius:50%;background:radial-gradient(closest-side,var(--color-surface) 76%,transparent 78%),conic-gradient(var(--color-graphic) var(--v),var(--color-line) 0)}
+.g-lap .lcount{margin:4px 0 0;font-size:var(--type-subhead-size)}
+.g-lap .lcard{width:100%;background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-lg);text-align:start}
+/* meals: the week, the list it makes, what changed */
+.g-lap .wk .wk-d{width:52px;flex:none}
+.g-lap .wk .row-text{flex:1;min-width:0}
+.g-lap .wk .wk-n{font-size:var(--type-footnote-size);color:var(--color-ink-2);white-space:nowrap;font-weight:400}
+.g-lap .wk--busy{background:var(--color-accent-soft)}
+@container glap (min-width:760px){.g-lap .lcols--meals,.g-lap .lcols--fam,.g-lap .lcols--staples{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container glap (min-width:1000px){.g-lap .lcols--meals,.g-lap .lcols--staples{grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,300px)}.g-lap .lcols--fam{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,340px)}}
+/* Add (side sheet), Send and Finish (dialogs) over their page */
+.g-lap .lbase{display:grid;gap:var(--space-4);grid-template-columns:minmax(0,1fr)}
+.g-lap .ldim{position:absolute;inset:0;background:var(--color-scrim);z-index:3}
+.g-lap .lmodal{position:absolute;z-index:4;background:var(--color-surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-3);overflow:auto;padding:var(--space-4);display:grid;gap:var(--space-4);align-content:start;grid-template-columns:minmax(0,1fr)}
+.g-lap .lmodal--side{inset-block:var(--space-2);inset-inline-end:var(--space-2);width:min(520px,calc(100% - 2 * var(--space-2)))}
+.g-lap .lmodal--mid{top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 2 * var(--space-4)));max-height:calc(100% - 2 * var(--space-6))}
+.g-lap .lmodal .pane{border:0;box-shadow:none;padding:0}
+.g-lap .lmodal .lcols{grid-template-columns:minmax(0,1fr)}
+.g-lap .lmodal .lframe--send{grid-template-columns:minmax(0,1fr)}
+.g-lap .lmodal-x{position:absolute;top:var(--space-3);inset-inline-end:var(--space-3);z-index:1}
+.g-lap .lmodal .ph{padding-inline-end:var(--touch-min)}
+.g-lap .lmodal:focus{outline:none}
+/* More: a short menu, names only */
+.g-lap .lpop{width:min(264px,calc(100% - 2 * var(--space-4)))}
+.g-lap .lpop .row-sub,.g-lap .lpop .chev{display:none}
+.g-lap .lpop .row{min-height:var(--touch-min);padding-block:0}
+.g-lap .lweek .d-hl{color:var(--color-ink)}
+/* a message at the foot of the screen never lies over the side sheet's controls */
+body:has(.toast) .g-lap .lmodal--side{inset-block-end:calc(96px + env(safe-area-inset-bottom))}

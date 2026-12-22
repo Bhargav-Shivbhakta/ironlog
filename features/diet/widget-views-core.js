@@ -45,7 +45,7 @@ function mrow(r, extra) {
 export const mrows = (v, n, extra) => v.rows.slice(0, n + extra).map((r, i) => mrow(r, i >= n)).join('');
 const wheyLabel = (v) => esc(v.pinName) + (v.wheyP ? ' · ' + v.wheyP + ' g' : '');
 export const footBtns = (v) => `<div class="wfoot">${btn('sheet|log', 'Something else', 'btn--neutral', 'plus', 'Log something else')}${v.hasWhey ? btn('whey', wheyLabel(v), 'btn--neutral', 'plus', 'Log ' + v.pinName + (v.wheyP ? ', ' + v.wheyP + ' g protein' : '')) : ''}</div>`;
-export const banner = (v) => (v.trainNote ? `<p class="dw-fast" role="status">${esc(v.trainNote)}</p>` : '') + (v.ban || '') + (v.openProposal ? `<button type="button" class="dw-link" data-act="d.sheet|weekly">${ic('refresh-cw')}<span>Weekly check: a change to your target is waiting</span>${ic('chevron-right', 'chev')}</button>` : '');
+export const banner = (v) => (v.trainNote ? `<p class="dw-fast" role="status">${esc(v.trainNote)}</p>` : '') + (v.ban || '') + (v.more || '') + (v.openProposal ? `<button type="button" class="dw-link" data-act="d.sheet|weekly">${ic('refresh-cw')}<span>Weekly check: a change to your target is waiting</span>${ic('chevron-right', 'chev')}</button>` : '');
 export function bodyL(v) {
   if (!v.hasTargets && !v.count) return empty('L');
   return banner(v) + `<div class="hero dw-hero">${ringBtn(v, 102)}<div class="macros">${meter('Protein', fmt(v.t.protein) + ' / ' + v.goals.protein + ' g', v.t.protein / v.goals.protein)}${habitsLink(v)}</div></div>` + mrows(v, 2, 2) + (v.pan || '') + footBtns(v);

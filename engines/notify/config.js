@@ -1,4 +1,5 @@
 // Every number, list and default of the Notifications engine lives here (no other file carries these as literals).
+import { BRAND } from '../../core/brand.js';
 export const PRIORITY = Object.freeze(['safety', 'due', 'nudge', 'tip']);          // strongest first
 export const rank = (p) => { const i = PRIORITY.indexOf(p); return i < 0 ? PRIORITY.length : i; };
 export const SOFT = Object.freeze(['nudge', 'tip']);                              // the two that obey the daily cap
@@ -10,7 +11,7 @@ export const APPS = Object.freeze({
   todo: { name: 'To-do' }, schedule: { name: 'Schedule' }, calendar: { name: 'Calendar' }, clock: { name: 'Clock' }, chores: { name: 'Chores' },
   grocery: { name: 'Grocery' }, water: { name: 'Water' }, pledge: { name: 'Pledge' }, checklists: { name: 'Checklists' }, insights: { name: 'Tips' },
 });
-export const HOME = 'Home Hub';
+export const HOME = BRAND.name;
 
 export const CFG = {
   cap: { default: 4, min: 0, max: 12, tipsPerDay: 1 },          // nudges + tips a person gets in a day (safety and due never count)

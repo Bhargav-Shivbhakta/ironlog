@@ -7,5 +7,6 @@ export const DEFAULTS = {
   remind: { on: false },                                                                              // reminders.js merges its own defaults
   upnext: { sources: {}, tomorrowFrom: 18 * 60, leaveNow: false, prep: 10 },
   auto: {}, filters: [], recents: [], lastList: null, skipDigest: null, aiOn: false, voiceServer: false, mapsOn: false, storageOn: false, pushOn: false, emailIn: false,
+  places: [],                                                                                        // places saved by name for location reminders
 };
 export const SETTING_KEYS = Object.keys(DEFAULTS);

@@ -13,7 +13,7 @@ export function bindEdit(root, { isEdit, enter, drop, dropOnPage, turnPage, page
   });
   on('pointerdown', (e) => {
     const w = e.target.closest?.('.wgrid .widget'); if (!w || !root.contains(w) || !w.dataset.id) return;
-    if (isEdit()) { if (e.target.closest('.wbadge')) return; press = { drag: w, id: w.dataset.id, edge: 0 }; w.classList.add('dragging'); return; }
+    if (isEdit()) { if (e.target.closest('.wbadge,select')) return; press = { drag: w, id: w.dataset.id, edge: 0 }; w.classList.add('dragging'); return; }
     if (e.target.closest('button,a,input,select,label')) return;
     press = { w, t: setTimeout(() => { press = null; enter(); }, 550) };
   });

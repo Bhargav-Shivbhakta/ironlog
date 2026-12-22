@@ -40,6 +40,9 @@ export function needsYou({ tasks = [], chores = [], bills = [], me, partner, par
   return out;
 }
 
+// one card only per item: what the morning pick lists is not listed again under Needs you
+export const withoutPicks = (needs, picks) => needs.filter((n) => !picks.some((p) => p.kind === n.kind && p.id === n.id));
+
 // planned minutes of today's unplaced tasks against the open time left. free: [{start, end}] minutes. -> null, or what to move
 export const DEFAULT_MINUTES = 30;
 export function capacity({ tasks = [], free = [], now = 0, me, today }) {

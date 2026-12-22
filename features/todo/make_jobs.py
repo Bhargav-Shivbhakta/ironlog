@@ -63,7 +63,28 @@ UL = [job("L: see the next things from every app (no tap)", 0, True, {"expect": 
   job("L: open the thing in its own app (title)", 1, False, c(U + '.wl.un .tb'), {"wait": 200})]
 UM = [job("M: see the next things (no tap)", 0, True, {"expect": "Deep work"}), job("M: tick a thing in place", 1, True, c(U + '.wl.un [data-act^="un.do|"]'), {"toast": True})]
 US = [job("S: see the next thing (no tap)", 0, True, {"expect": "Deep work"}), job("S: do it in place (button)", 1, True, c(U + '.wfoot [data-act^="un.do|"]'), {"toast": True})]
+# The real doors (app/todo, and Today with ?widgets=todo:L). A door starts with no tasks of mine, so each job first makes what it needs
+# (typing is not a tap). Selectors take any widget size: the To-Do door draws L on a phone and W on a laptop.
+NEW = {"type": [T + '[data-in^="td.add|"]', "Buy rice today 11pm\n"]}
+ROWM = lambda **k: c(T + '.wl:not(.done):has-text("Buy rice") [data-act^="td.rowmenu|"]', **k)
+SH = 'css=:is(.sheet,.t-page) '
+gone = {"expect": 'css=body:not(:has(.sheet))'}
+# the door jobs run on the widget (phone, and the Today board) and on the laptop page (app/todo, 701 px and wider): only what is on screen is tapped
+A = 'css=:is(.widget[data-type="todo"],.td-lap) '
+ANEW = {"type": [A + '[data-in^="td.add|"]:visible', "Buy rice today 11pm\n"]}
+AROW = 'css=:is(.widget[data-type="todo"] .wl,.td-lap .trw):not(.done):has-text("Buy rice"):visible '
+AMENU = c(AROW + ':is([data-act^="td.rowmenu|"],.dhandle)')
+D = [job("Door: add a task (type, Return)", 0, True, ANEW, {"expect": "Added"}, *tail),
+  job("Door: tick a task", 1, True, ANEW, c(AROW + '[data-act^="td.tick|"]'), {"expect": ".toast:has-text(\"Done\")"}, *tail),
+  job("Door: undo a tick from the toast", 2, True, ANEW, c(AROW + '[data-act^="td.tick|"]'), c('.toast:has-text("Done") [data-act="undo"]'), {"expect": "Undone"}),
+  job("Door: move a task to tomorrow", 2, True, ANEW, AMENU, c('.menu [data-act^="td.move|"][data-act$="|1"]'), {"expect": "Moved to tomorrow"}, *tail),
+  job("Door: delete a task", 2, True, ANEW, AMENU, c('.menu [data-act^="td.del|"]'), {"expect": "Deleted"}, *tail),
+  job("Door: give a task to the partner", 2, True, ANEW, AMENU, c('.menu [data-act^="td.give|"]'), {"expect": "Given to"}, *tail),
+  job("Door: open New task and cancel it", 2, False, c(A + '[data-act^="td.new|"]:visible'), c(SH + '[data-act="td.sheet.close"]'), {"wait": 700}, gone),
+  job("Door: open Search and close it", 2, False, c(A + '[data-act="td.sheet|search"]:visible'), c('css=:is(.sheet [data-act="sheet.close"],.t-page-head [data-act="td.sheet.close"])'), {"wait": 700}, {"expect": 'css=body:not(:has(.sheet, .t-page))'}),
+  job("Door: add a task with all details (More details, name, Add task)", 2, False, c(A + '[data-act^="td.new|"]:visible'), {"type": [SH + '[data-in="td.ts.n"]', "Order a cake"]}, c(SH + '[data-act="td.ts.add"]'), {"expect": "Added"}, *tail),
+  job("Door: turn reminders on (More, Settings, switch)", 3, False, c(A + ':is([data-act^="td.menu|tmore|"],[data-act^="td.menu|lapmore|"]):visible'), c('.menu [data-act="td.sheet|settings"]'), c(SH + '[data-chg="td.set|remind.on"]'), {"expect": "Reminders show while the app is open"})]
 d = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'test', 'jobs')
-out = {'todo-s': S, 'todo-m': M, 'todo-l': L, 'todo-wide': Wd, 'todo-tall': Tl, 'todo-upnext-s': US, 'todo-upnext-m': UM, 'todo-upnext-l': UL}
+out = {'todo-s': S, 'todo-m': M, 'todo-l': L, 'todo-wide': Wd, 'todo-tall': Tl, 'todo-upnext-s': US, 'todo-upnext-m': UM, 'todo-upnext-l': UL, 'todo-door': D}
 for n, j in out.items(): json.dump(j, open(os.path.join(d, n + '.json'), 'w'), indent=1)
 print('jobs written:', {n: len(j) for n, j in out.items()})

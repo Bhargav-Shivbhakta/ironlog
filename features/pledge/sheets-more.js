@@ -4,6 +4,7 @@ import { remind, stats, share } from '../../engines/pledge/more.js';
 import { FORFEIT_APPS } from '../../engines/pledge/index.js';
 import { cardHtml } from './cards.js';
 import { plural, dayName } from './model.js';
+import { BRAND } from '../../core/brand.js';
 
 const MODE = { do: 'Do it', ask: 'Ask me', off: 'Off' };
 const list = (rows) => `<div class="sbox">${rows.join('')}</div>`;
@@ -12,7 +13,7 @@ const rowOf = (m, D) => m.row(D.id);
 
 export function more(m, D) {
   return { t: 'Pledge', sub: 'Everything else', label: 'More Pledge options', b: list([link('sheet|all', 'list-checks', 'All pledges'), link('sheet|recap', 'chart-column', 'Weekly recap', 'What worked last week'), link('sheet|auto', 'zap', 'Automations', 'Do it, Ask me or Off'), link('sheet|rest~all', 'moon', 'Pause everything', 'Illness or a holiday'),
-    link('sheet|squad', 'users', 'People'), link('sheet|bin', 'history', 'Recently deleted'), link('sheet|backup', 'download', 'Save and restore'), link('sheet|app', 'settings', 'Settings')]) };
+    link('sheet|squad', 'users', 'People'), link('sheet|progress', 'trophy', 'Level and programmes'), link('sheet|sources', 'link', 'Outside sources'), link('sheet|bin', 'history', 'Recently deleted'), link('sheet|backup', 'download', 'Save and restore'), link('sheet|app', 'settings', 'Settings')]) };
 }
 export function set(m, D) {
   const r = rowOf(m, D); if (!r) return { t: 'Reminders', b: '' }; const p = r.p, rm = p.remind || {}, left = D.rests;
@@ -35,8 +36,9 @@ export function partner(m, D) {
 export function miss(m, D) {
   const r = rowOf(m, D); if (!r) return { t: 'If I miss', b: '' }; const f = r.p.forfeit || {}, apps = Object.entries(FORFEIT_APPS);
   return { t: 'If I miss', sub: esc(r.p.title), label: 'If I miss',
-    b: `<p class="prose-2">Pick one small job to do if the pledge ends with too many misses. Home Hub never takes money.</p><div class="chips" role="group" aria-label="Where the job goes">${chip('fo.app|none', 'No job', !f.app)}${apps.map(([k, l]) => chip('fo.app|' + k, esc(l), f.app === k)).join('')}</div>` +
+    b: `<p class="prose-2">Pick one small job to do if the pledge ends with too many misses. ${BRAND.name} never takes money.</p><div class="chips" role="group" aria-label="Where the job goes">${chip('fo.app|none', 'No job', !f.app)}${apps.map(([k, l]) => chip('fo.app|' + k, esc(l), f.app === k)).join('')}</div>` +
       (f.app ? field('The job', `<input class="input" data-in="p.fo.t" maxlength="80" value="${esc(D.fo != null ? D.fo : f.title || '')}" placeholder="For example: Do the dishes for a week">`) + bigBtn('fo.save|' + r.id, 'Save', 'btn--primary', 'check') : '') +
+      (D.stakeHTML ? D.stakeHTML(r, D.stake) : '') +
       (r.p.prize && r.p.prize.amount > 0 ? group('Prize money', toggle('bud|' + r.id, !!(r.p.budget && r.p.budget.ref), 'Set the prize money aside in Budget', 'Gives it back when you claim.')) : '') };
 }
 // U-10: one plain sentence; the cards' advice lines and every number sit behind Why?
@@ -45,7 +47,7 @@ export function why(m, D) {
   const head = (cards[0] && cards[0].headline) || (s && s.sentence) || 'Keep going. One day at a time.';
   const nums = s ? [`<li><span>Kept in the last 4 weeks</span><b>${s.rate ? s.rate.kept + ' of ' + s.rate.n : '–'}</b></li>`, s.hardDay ? `<li><span>Hardest day</span><b>${esc(s.hardDay.name || '')}</b></li>` : '', `<li><span>Best streak</span><b>${s.best == null ? r.c.streak : s.best}</b></li>`].join('') : '';
   const more = cards.map((c) => `${c.support ? `<p class="prose-2">${esc(c.support)}</p>` : ''}${((c.why || {}).numbers || []).length ? `<ul class="ic-nums">${c.why.numbers.map((n) => `<li><span>${esc(n.label)}</span><b>${esc(n.value)}</b>${n.note ? `<small>${esc(n.note)}</small>` : ''}</li>`).join('')}</ul>` : ''}`).join('');
-  return { t: 'How it is going', sub: esc(r.p.title), b: `<p class="wq">${esc(head)}</p><div class="ic-act"><button type="button" class="btn btn--plain btn--s" data-act="p.ins.why|why" aria-expanded="${open}" aria-controls="why-more">Why?</button></div><div class="ic-why" id="why-more"${open ? '' : ' hidden'}>${s && s.sentence && s.sentence !== head ? `<p class="prose-2">${esc(s.sentence)}</p>` : ''}${more}<ul class="ic-nums">${nums}</ul></div>` };
+  return { t: 'How it is going', sub: esc(r.p.title), b: `<p class="wq">${esc(head)}</p><div class="ic-act"><button type="button" class="btn btn--plain btn--s" data-act="p.ins.why|why" aria-expanded="${open}" aria-controls="why-more">Why?</button></div><div class="ic-why" id="why-more"${open ? '' : ' hidden'}>${s && s.sentence && s.sentence !== head ? `<p class="prose-2">${esc(s.sentence)}</p>` : ''}${more}<ul class="ic-nums">${nums}</ul></div>${D.charts ? D.charts(m, r, D.by) : ''}` };
 }
 export function recap(m, D) {
   const r = D.recap; if (!r) return { t: 'Weekly recap', b: '<p class="prose-2">Nothing to show yet.</p>' };

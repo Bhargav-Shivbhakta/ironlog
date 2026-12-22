@@ -16,7 +16,7 @@ const kcalOf = (m, r) => Math.round(sum(m.S, r.items || []).calories / Math.max(
 
 export function library() {
   const L = [['recipes', 'chef-hat', 'Recipes', 'Build and keep your own'], ['foods', 'apple', 'Ingredients', 'Foods with their numbers'], ['slots', 'clock', 'Meals of the day', 'Names and times'], ['history', 'history', 'History', 'Every day you logged'], ['progress', 'chart-line', 'Progress', 'Food and weight over time'],
-    ['goals', 'target', 'Daily goals', 'Calories, protein, carbs, fat'], ['cook', 'users', 'Cook together', 'One meal, everyone’s allergies'], ['programme', 'calendar-range', 'Programme menu', 'Numbers for each phase'], ['backup', 'download', 'Save or restore', 'A copy you keep']];
+    ['goals', 'target', 'Daily goals', 'Calories, protein, carbs, fat'], ['cook', 'users', 'Cook together', 'One meal, everyone’s allergies'], ['programme', 'calendar-range', 'Programme menu', 'Numbers for each phase'], ['backup', 'download', 'Save or restore', 'A copy you keep'], ['importer', 'download', 'Import a recipe', 'A link, a list, or one shared with you'], ['nutrients', 'chart-column', 'All nutrients', 'Vitamins and minerals your foods list'], ['fasting', 'clock', 'Fasting timer', 'Your eating window'], ['meds', 'heart', 'Medicines and supplements', 'Tick what you took'], ['report', 'download', 'Report for a dietitian', 'Save as PDF']];
   return { t: 'Recipes and more', b: `<ul class="list" role="list">${L.map(([k, i, t, s]) => row('sheet|' + k, t, s, i)).join('')}</ul>` };
 }
 export function recipes(m, D) {
@@ -34,7 +34,7 @@ export function recipe(m, D) {
     `<p class="list-head">Big pot</p><div class="chips" role="group" aria-label="Big pot">${chip('a.pot', 'Cook once, eat it over days', big)}</div>` +
     (big ? `<div class="dw-fields">${fld('rec.batch.days', 'Days it lasts', r.batch.days, { mode: 'numeric', max: 2 })}${fld('rec.batch.perDay', 'Portions a day', r.batch.perDay, { mode: 'numeric', max: 1 })}${fld('rec.batch.cookedG', 'Cooked weight', r.batch.cookedG, { mode: 'numeric', unit: 'g', max: 6 })}</div>` : '') +
     `<label class="field full"><span class="field-label">Method (optional)</span><textarea class="input" data-ap="rec.method" rows="3" maxlength="2000">${esc(r.method || '')}</textarea></label>` + btn('a.rsavelog', 'Save and log', 'btn--neutral', 'list-checks') +
-    (r.id ? btn('a.yield|' + r.id, 'Cooking yield', 'btn--plain', 'scale') + btn('a.rdel', 'Delete this recipe', 'btn--plain dw-plain-danger', 'trash-2') : '');
+    (r.id ? btn('x.share|' + r.id, 'Send this recipe', 'btn--plain', 'users') + btn('a.yield|' + r.id, 'Cooking yield', 'btn--plain', 'scale') + btn('a.rdel', 'Delete this recipe', 'btn--plain dw-plain-danger', 'trash-2') : '');
   return { t: r.id ? 'Edit recipe' : 'New recipe', b, f: btn('sheet|recipes', 'Cancel', 'btn--neutral') + btn('a.rsave', 'Save', 'btn--primary', 'check'), detent: 'large' };
 }
 export function foods(m, D) {

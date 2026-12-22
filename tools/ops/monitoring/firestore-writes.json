@@ -1,0 +1,33 @@
+{
+  "displayName": "Wrenna: Firestore writes unusually high",
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "document writes above 30 a second for 15 minutes",
+      "conditionThreshold": {
+        "filter": "metric.type = \"firestore.googleapis.com/document/write_count\"",
+        "aggregations": [
+          {
+            "alignmentPeriod": "300s",
+            "perSeriesAligner": "ALIGN_RATE",
+            "crossSeriesReducer": "REDUCE_SUM"
+          }
+        ],
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 30,
+        "duration": "900s",
+        "trigger": {
+          "count": 1
+        }
+      }
+    }
+  ],
+  "alertStrategy": {
+    "autoClose": "86400s"
+  },
+  "documentation": {
+    "mimeType": "text/markdown",
+    "content": "Firestore writes are far above normal. Runbook: docs/runbooks/ai-cost-spike.md, section Firestore. The hourly function usageWatch sends its own mail too (functions/ops/usage-watch.js)."
+  },
+  "notificationChannels": []
+}

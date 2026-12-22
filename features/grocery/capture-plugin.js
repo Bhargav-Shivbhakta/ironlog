@@ -1,9 +1,9 @@
 // Quick capture (design/grocery-10.html p4, p5): the eight ways in, then "Check what we read", then Add N. Nothing is added before that. Phone sheets; a laptop
 // draws its own Add page (laptop-more.js). Everything the old Add sheet did is still here (search, your products, something new, running low, you often buy).
-import { ic, esc, btn, note, list, sec, blockBtn } from './html.js';
+import { ic, esc, btn, note, list, sec, blockBtn, info } from './html.js';
 import { addResults } from './sheets-a.js';
 import { errorBox } from './sheets-b.js';
-import { parseList, planCapture, pickChoice, addCapture } from '../../engines/grocery/shop-capture.js';
+import { parseList, recipeItems, planCapture, pickChoice, addCapture } from '../../engines/grocery/shop-capture.js';
 import { sectionOf } from '../../engines/grocery/aisle.js';
 import { speechCtor, shrinkImage } from './camera.js';
 import { toast } from '../../core/ui/toast.js';
@@ -21,18 +21,22 @@ function addSheet(m, X) {
     b: `<form data-form="g.addq" class="input-wrap" autocomplete="off">${ic('search', 'icon--s lead')}<input class="input" id="ga-q" name="q" type="text" placeholder="What do you need?" aria-label="What do you need? For example milk, eggs 2, onions" value="${esc(m.ui.q)}" autofocus enterkeyhint="done"></form><div class="cap-tiles" role="group" aria-label="Ways to add">${tiles}</div><div id="ga-res" class="ga-res">${addResults(m, X)}</div>`,
     f: X.back === 'shop' ? blockBtn('g.shopback', 'Back to shopping', 'btn--neutral') : blockBtn('sheet.close', 'Done', 'btn--neutral') };
 }
+const aiOn = (m) => !!(m.D.svc.find((r) => r.name === 'ai') || {}).enabled;
 function pasteSheet(m, X) {
-  const recipe = X.paste === 'recipe';
-  return { t: recipe ? 'From a recipe' : 'Paste a list', sub: 'One item a line',
-    b: (recipe ? note('This app cannot read another site’s page. Copy the recipe’s ingredients there and paste them here.') : '') + `<textarea class="input cap-ta" id="cap-text" aria-label="${recipe ? 'The recipe’s ingredients' : 'Your list, one item a line'}" placeholder="Milk&#10;2 dozen eggs&#10;500 g chicken">${esc(X.text || '')}</textarea>` + (X.capErr ? `<p class="note warn" role="alert">${esc(X.capErr)}</p>` : ''),
-    f: blockBtn('g.capread', 'Check the list', 'btn--primary', 'list-checks') };
+  const recipe = X.paste === 'recipe', label = recipe ? 'A link, a video’s caption or the ingredients' : 'Your list, one item a line';
+  if (X.busy) return { t: 'From a recipe', b: `<div class="busy" role="status">${ic('refresh-cw')}<p>Reading the recipe…</p></div>` };
+  const about = !recipe ? '' : aiOn(m) ? info('Privacy', 'A link is opened by our server. The assistant reads only that page or your caption.')
+    : note('Assistant is off: recipe links still work; a caption is read line by line.') + `<div class="inline-actions">${btn('g.sheet|settings', 'Turn it on', 'btn--plain', 'settings')}</div>`;
+  return { t: recipe ? 'From a recipe' : 'Paste a list', sub: recipe ? 'Paste a link or a caption' : 'One item a line',
+    b: `<textarea class="input cap-ta" id="cap-text" aria-label="${label}" placeholder="${recipe ? 'https://…&#10;or 200 g lentils&#10;2 onions' : 'Milk&#10;2 dozen eggs&#10;500 g chicken'}">${esc(X.text || '')}</textarea>` + (X.capErr ? `<p class="note warn" role="alert">${esc(X.capErr)}</p>` : '') + about,
+    f: blockBtn('g.capread', recipe ? 'Read the recipe' : 'Check the list', 'btn--primary', 'list-checks') };
 }
 function photoSheet(m, X) {
   const shot = X.shot, svc = m.D.svc.find((r) => r.name === 'ai');
   const t = shot ? 'A screenshot of a list' : 'A photo of a list';
   if (X.busy) return { t, b: `<div class="busy" role="status">${ic('refresh-cw')}<p>Reading the list…</p></div>` };
   const ready = svc && svc.enabled;
-  return { t, b: (X.capErr ? errorBox(X.capErr) : '') + (ready ? note('The picture is read once, then deleted. You check every line before anything is added.') + `<label class="btn btn--primary btn--block filebtn">${ic(shot ? 'upload' : 'camera', 'icon--s')}${shot ? 'Choose a screenshot' : 'Take or choose a photo'}<input type="file" id="cap-file" accept="image/*"${shot ? '' : ' capture="environment"'} hidden></label>`
+  return { t, b: (X.capErr ? errorBox(X.capErr) : '') + (ready ? info('Privacy', 'The photo is read once, then deleted.') + `<label class="btn btn--primary btn--block filebtn">${ic(shot ? 'upload' : 'camera', 'icon--s')}${shot ? 'Choose a screenshot' : 'Take or choose a photo'}<input type="file" id="cap-file" accept="image/*"${shot ? '' : ' capture="environment"'} hidden></label>`
     : note(svc && svc.on ? 'Reading photos is not available yet.' : 'Reading photos is switched off. Turn on Assistant list in Settings.') + `<div class="inline-actions">${btn('g.sheet|settings', 'Settings', 'btn--neutral', 'settings')}</div>`) +
     `<div class="inline-actions">${btn('g.cappaste', 'Paste the text instead', 'btn--plain', 'list-checks')}</div>` };
 }
@@ -67,17 +71,36 @@ function actions(api) {
     if (!items.length) { X().capErr = { message: 'Could not read that.', fallback: 'manual' }; return api.redraw(); }
     await check(items); };
   // pasting a list goes straight to "Check what we read" (the field would drop the line breaks; the box needs no second tap)
-  const onPaste = (e) => { const t = e.target; if (!t || (t.id !== 'cap-text' && !q(e))) return; const text = (e.clipboardData && e.clipboardData.getData('text')) || '';
+  const onPaste = (e) => { const t = e.target; if (!t || (t.id !== 'cap-text' && !q(e)) || (t.id === 'cap-text' && X().paste === 'recipe')) return; const text = (e.clipboardData && e.clipboardData.getData('text')) || '';
     if (!/\n/.test(text.trim())) return; const items = parseList(text); if (!items.length) return; e.preventDefault(); X().capErr = null; X().text = text; check(items); };
   if (typeof document !== 'undefined') { if (bound) for (const [n, f] of bound) document.removeEventListener(n, f); bound = [['paste', onPaste], ['input', onInput], ['submit', onSubmit], ['change', onChange]]; for (const [n, f] of bound) document.addEventListener(n, f); }
+  const stop = (why) => { X().busy = false; X().capErr = why; return api.redraw(); };
+  // a recipe: a link is read by the server (ingredients as published); a caption goes to the assistant when it is on, else line by line
+  const readRecipe = async (v) => {
+    X().capErr = null; X().busy = true; api.redraw();
+    let text = v;
+    if (/^https?:\/\/\S+$/i.test(v)) {
+      const r = await m.services.recipeLink(v.replace(/^http:/i, 'https:'));
+      if (!r.ok) return stop('Could not open that link. Copy the ingredients or caption here instead.');
+      if (r.ingredients.length) { X().busy = false; return check(recipeItems(r.ingredients)); }
+      if (!r.text) return stop('No ingredients found on that page. Copy them here instead.');
+      text = r.text;
+    }
+    let items = null;
+    if (aiOn(m)) { const r = await m.services.listFromText(text, { useAi: true, known: m.D.products.map((p) => p.name) }); if (r.ok && r.source === 'ai') items = r.lines; }
+    items = items || parseList(text);
+    X().busy = false;
+    return items.length ? check(items) : stop('No ingredients found. Copy them here, one a line.');
+  };
   let rec = null;
   return {
     'g.captype': () => { const i = document.getElementById('ga-q'); if (i) i.focus(); },
-    'g.cappaste': () => { X().paste = 'list'; X().capErr = null; X().text = ''; return api.show('cappaste'); },
-    'g.caprecipe': () => { X().paste = 'recipe'; X().capErr = null; X().text = ''; return api.show('cappaste'); },
+    'g.cappaste': () => { X().busy = false; X().paste = 'list'; X().capErr = null; X().text = ''; return api.show('cappaste'); },
+    'g.caprecipe': () => { X().busy = false; X().paste = 'recipe'; X().capErr = null; X().text = ''; return api.show('cappaste'); },
     'g.capphoto': (k) => { X().shot = k === 'shot'; X().capErr = null; X().busy = false; return api.show('capphoto'); },
     'g.capline': () => check(parseList((document.getElementById('ga-q') || {}).value)),
-    'g.capread': () => { const v = (document.getElementById('cap-text') || {}).value || '', items = parseList(v); X().text = v; X().capErr = items.length ? null : 'Type or paste at least one item.'; return items.length ? check(items) : api.redraw(); },
+    'g.capread': () => { const v = (document.getElementById('cap-text') || {}).value || '', recipe = X().paste === 'recipe', items = parseList(v); X().text = v;
+      if (recipe && v.trim()) return readRecipe(v.trim()); X().capErr = items.length ? null : 'Type or paste at least one item.'; return items.length ? check(items) : api.redraw(); },
     'g.capvoice': () => { const S = speechCtor(window); if (!S) return; if (rec) { rec.stop(); return; }
       rec = new S(); rec.lang = navigator.language || 'en-US'; rec.interimResults = false; X().listening = true; api.redraw();
       let heard = '';

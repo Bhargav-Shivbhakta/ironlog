@@ -30,7 +30,12 @@ export function serverTransport({ call, flags = async () => null }) {
       if (path === PATHS.search) { const r = await call('foodSearch', { q: body.q }); return { provider: r.source, items: (r.items || []).map((x) => per100(x, r.source)) }; }
       if (path === PATHS.barcode) { const r = await call('foodBarcode', { barcode: body.code }); return { provider: r.source, item: per100(r.item, r.source) }; }
       if (path === PATHS.photo) {
-        if (!/label/i.test(body.hint || '')) return fail('not_configured', 'no server task for a plate photo yet');   // needs a task such as diet.estimatePlate (README Questions)
+        if (!/label/i.test(body.hint || '')) {
+          const o = await ai('diet.estimatePlate', { image: { mediaType: body.mime, data: body.image } });
+          if (!o.isFood || !(o.items || []).length || !(o.confidence >= 0.2)) return fail('bad_input', 'no food seen');
+          // each item is a portion: its numbers are for the estimated grams
+          return { confidence: o.confidence >= 0.75 ? 'high' : o.confidence >= 0.5 ? 'medium' : 'low', items: o.items.slice(0, 12).map((i) => ({ name: i.name, unit: 'g', basis: i.grams, defaultQty: i.grams, calories: i.kcal, protein: i.proteinG, carbs: i.carbG, fat: i.fatG, mayContain: [...new Set([...(i.allergens || []), ...(i.mayContain || [])])], source: 'photo', via: 'AI estimate from your photo · check it' })) };
+        }
         const o = await ai('diet.readLabel', { image: { mediaType: body.mime, data: body.image } });
         if (!(o.confidence >= 0.3)) return fail('bad_input', 'not a nutrition label');
         return { confidence: o.confidence >= 0.75 ? 'high' : o.confidence >= 0.5 ? 'medium' : 'low', items: [food({ name: o.name || 'Food from the label', calories: o.kcal, protein: o.proteinG, carbs: o.carbG, fat: o.fatG, fiber: o.fiberG, sugar: o.sugarG, sodium: o.sodiumMg, source: 'label', via: 'Read from the label photo' })] };
@@ -50,6 +55,7 @@ export function serverTransport({ call, flags = async () => null }) {
         const rec = body.recipes || [], pick = (n) => rec.find((r) => r.name.toLowerCase() === n.toLowerCase() || n.toLowerCase().includes(r.name.toLowerCase()) || r.name.toLowerCase().includes(n.toLowerCase()));
         return { options: (o.options || []).map((x) => { const r = pick(x.name); return r ? { recipeId: r.id, name: r.name, why: x.why } : null; }).filter(Boolean) };
       }
+      if (path === PATHS.recipe) return fail('not_configured', 'no server task for reading a recipe page yet');   // needs diet.importRecipe {url} -> {name, servings, ingredients: [text]}
       return fail('unknown');
     } catch (e) { const c = codeOf(e); return fail(c, e && e.message, e && e.details && e.details.retryAfterSec); }
   };

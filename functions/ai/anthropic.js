@@ -6,17 +6,25 @@
 //   models + prices   https://platform.claude.com/docs/en/models/overview  (ids and prices are in config/plans.js)
 // Status: built, not tested live. Switch on: secret ANTHROPIC_API_KEY (own workspace with a spend limit), flag adapters.anthropic.enabled (default on once the key exists).
 const http = require('../lib/http');
+const spend = require('../ops/spend');
 
 // Returns {ok:true, toolUse, text, usage, stopReason, requestId} or {ok:false, code, retryAfterSec, ours, status}.
 //   code is one of the plain `ai.*` codes; `ours:true` means the fault is on our side (our key/credit/request): the person only sees
 //   'ai.unavailable' and ops gets an ERROR log line to act on. For a person's own key the code names the problem they can fix.
+// Global spend cap (ops/spend.js): a call on OUR key is refused while the AI kill switch is on, and its real cost is added to the global counter.
 async function messages(ctx, { apiKey, own = false, model, system, messages: msgs, tool, maxTokens, toolChoice, extra = {} }) {
   if (!apiKey) return { ok: false, code: own ? 'ai.noOwnKey' : 'ai.unavailable', ours: !own };
+  if (!own && spend.blocked(await ctx.flags().catch(() => ({})))) return { ok: false, code: 'ai.unavailable', ours: false, off: true };
   const body = { model, max_tokens: maxTokens, system, messages: msgs, ...extra };
   if (tool) { body.tools = [tool]; if (toolChoice) body.tool_choice = toolChoice; }
   const cfg = ctx.plans.ANTHROPIC;
   const r = await http.call(ctx, { url: cfg.url, method: 'POST', headers: { 'x-api-key': apiKey, 'anthropic-version': cfg.version }, json: body, timeoutMs: cfg.timeoutMs, retries: 1, retryOn: [500, 502, 503, 504, 529] });
-  return interpret(r, own);
+  const out = interpret(r, own);
+  if (!own && out.ok) {
+    const price = Object.values(ctx.plans.MODELS).find((m) => m.id === model) || ctx.plans.MODELS.sonnet;   // an unknown id is priced as the dearer model
+    await spend.record(ctx, costMicro(price, out.usage)).catch(() => ctx.log.error('spend not recorded', { fn: 'spend', outcome: 'error' }));
+  }
+  return out;
 }
 function interpret(r, own) {
   const requestId = r.headers && r.headers.get ? r.headers.get('request-id') : null;

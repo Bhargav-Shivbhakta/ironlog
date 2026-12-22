@@ -2,6 +2,7 @@
 // INTERVAL, COUNT, UNTIL, BYDAY with ordinals, BYMONTHDAY), EXDATE, RECURRENCE-ID changes, VALARM, ATTENDEE, CANCELLED. Used for subscribed calendars, imports, "add to my calendar" and the private feed.
 import { addDays, toZone, zonedToEpoch, isZone } from '../time/civil.js';
 import { toMin, fromMin } from './dates.js';
+import { BRAND } from '../../core/brand.js';
 
 const WIN = { 'Pacific Standard Time': 'America/Los_Angeles', 'Mountain Standard Time': 'America/Denver', 'Central Standard Time': 'America/Chicago', 'Eastern Standard Time': 'America/New_York', 'GMT Standard Time': 'Europe/London', 'W. Europe Standard Time': 'Europe/Berlin', 'Romance Standard Time': 'Europe/Paris', 'India Standard Time': 'Asia/Kolkata', 'Tokyo Standard Time': 'Asia/Tokyo', 'AUS Eastern Standard Time': 'Australia/Sydney', 'UTC': 'UTC' };
 const DAY = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 }, DAYC = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
@@ -77,7 +78,7 @@ export function rruleText(r) {
   if (r.until) p.push('UNTIL=' + ymd(r.until) + 'T235959Z'); if (r.count) p.push('COUNT=' + r.count); return p.join(';');
 }
 // events (record shape, with id) -> text. `opts.private: false` leaves notes and private notes out (busy-only feeds); `opts.alarms` writes VALARM.
-export function toIcs(events, { name = 'Home Hub', now = 0, prodid = '-//Home Hub//Calendar//EN', detail = true, alarms = true } = {}) {
+export function toIcs(events, { name = BRAND.name, now = 0, prodid = `-//${BRAND.name}//Calendar//EN`, detail = true, alarms = true } = {}) {
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:' + prodid, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + esc(name)], st = stampOf(now || 0);
   for (const e of events) {
     if (e.deleted) continue; const tz = e.start.tz || null;

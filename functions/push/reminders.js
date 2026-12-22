@@ -1,4 +1,5 @@
 'use strict';
+const { NAME: BRAND_NAME } = require('../config/brand');
 // Reminders (docs/architecture/08-server.md 8.3): one queued task per reminder, not a minute-by-minute scan.
 //   onReminderWritten -> enqueue a Cloud Task named from (uid, id, fireAt) | sendReminder (task handler) -> re-read, quiet hours, FCM per token, mark sent, queue the next repeat.
 // Cloud Tasks can schedule at most 30 days ahead: a further reminder gets a wake-up task at 29 days.
@@ -90,7 +91,7 @@ async function onInboxCreated(ctx, { uid, id, data }) {
   if (data.listId && !(await sharePaused.mayTell(ctx, { owner: data.owner || data.from, recipient: uid, listId: data.listId, circleId: data.circleId }))) return { outcome: 'paused' };
   const subs = (await ctx.db.collection(`users/${uid}/pushSubscriptions`).get()).docs.map((d) => ({ id: d.id, ...d.data() }));
   const settings = (await store.get(ctx.db, `users/${uid}/settings/notify`)) || {}; if (quiet.inQuiet(ctx.now(), settings.quiet, settings.tz)) return { outcome: 'quiet' };
-  let n = 0; for (const s of doorTokens(subs, 'today').slice(0, 5)) { const res = await deliver(ctx, s, { title: 'Home Hub', body: 'You have something new', route: 'inbox', door: 'today', rid: id }); if (res.ok) n++; else if (res.drop) await ctx.db.doc(`users/${uid}/pushSubscriptions/${s.id}`).delete(); }
+  let n = 0; for (const s of doorTokens(subs, 'today').slice(0, 5)) { const res = await deliver(ctx, s, { title: BRAND_NAME, body: 'You have something new', route: 'inbox', door: 'today', rid: id }); if (res.ok) n++; else if (res.drop) await ctx.db.doc(`users/${uid}/pushSubscriptions/${s.id}`).delete(); }
   return { outcome: 'sent', delivered: n };
 }
 

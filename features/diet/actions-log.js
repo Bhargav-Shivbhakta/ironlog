@@ -45,6 +45,9 @@ export function logActions(c) {
     'l.speak': () => { const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition); if (!SR) return; const rec = new SR(); rec.lang = 'en-US'; L().listening = true; c.redraw(); rec.onresult = (e) => { L().said = e.results[0][0].transcript; }; rec.onend = () => { L().listening = false; c.redraw(); if (L().said) A['l.say'](); }; rec.onerror = () => { L().listening = false; oops({ code: 'bad_input', say: 'We did not catch that. Type it instead.', fallback: 'manual' }); }; try { rec.start(); } catch { L().listening = false; } },
     'l.remote': (i) => { const f = L().remote[+i]; if (!f) return; Object.assign(L(), { view: 'new', nf: 'search', found: [f], amt: null }); c.redraw(); },
     'l.namt': (d) => { const l = L(), f = l.found && l.found[0]; if (!f) return; l.amt = stepFood(f, l.amt != null ? l.amt : f.defaultQty || f.basis, +d); c.redraw(); },
+    'l.iamt': (a) => { const [i, d] = a.split('|'), f = (L().found || [])[+i]; if (!f) return; f.defaultQty = stepFood(f, f.defaultQty || f.basis, +d); c.redraw(); },
+    'l.db': async () => { const l = L(), q = (l.q || '').trim(); if (q.length < 2) return; l.dbBusy = true; l.notice = ''; c.region(); const r = await services.dbSearch({ q }); if ((l.q || '').trim() !== q) return; l.dbBusy = false;
+      if (r.ok) { l.remote = r.items; l.notice = r.items.length ? (r.partial ? 'One database did not answer. Showing the other.' : '') : 'Nothing found in the food databases.'; } else { l.remote = []; l.notice = r.say; } c.region(); },
     'l.nrm': (i) => { const l = L(); l.found = l.found.filter((_, j) => j !== +i); if (!l.found.length) { l.found = null; l.view = null; } c.redraw(); },
     'l.nsave': async (andLog) => { const l = L(), items = l.found || []; if (!items.length) return; let first = null; const ids = [];
       for (const f of items) { const q = items.length === 1 && l.amt != null ? l.amt : f.defaultQty || f.basis, r = await m.act.newFood(f, q, false); ids.push({ id: r.savedId, qty: q }); first = first || r; }
@@ -57,7 +60,12 @@ export function logActions(c) {
     code: (el) => { L().code = el.value; }, aiq: (el) => { L().aiq = el.value; }, voice: (el) => { L().said = el.value; }, pname: (el) => { D.plateName = el.value; },
     note: (el) => { D.noteText = el.value; },
   };
-  async function file(el) { const f = el.files && el.files[0]; if (!f) return; const mode = L().nf; run(async () => { const buf = await f.arrayBuffer(), b = b64(new Uint8Array(buf)); const r = await services.photo({ imageBase64: b, mime: f.type || 'image/jpeg', hint: mode === 'label' ? 'nutrition label' : 'meal' }); if (!r.ok) return oops(r); found(r.items.map((x) => (mode === 'label' ? { ...x, source: 'label' } : x))); }); }
+  // a phone photo is several MB: shrink it to 1280 px before it is sent (the server takes at most 2.2 MB)
+  async function shrink(f) {
+    try { const img = await createImageBitmap(f), k = Math.min(1, 1280 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      return { data: cv.toDataURL('image/jpeg', 0.8).split(',')[1], mime: 'image/jpeg' }; } catch { return { data: b64(new Uint8Array(await f.arrayBuffer())), mime: f.type || 'image/jpeg' }; }
+  }
+  async function file(el) { const f = el.files && el.files[0]; if (!f) return; const mode = L().nf; run(async () => { const s = await shrink(f); const r = await services.photo({ imageBase64: s.data, mime: s.mime, hint: mode === 'label' ? 'nutrition label' : 'meal' }); if (!r.ok) return oops(r); found(r.items.map((x) => (mode === 'label' ? { ...x, source: 'label' } : x))); }); }
   async function submitNum(form) { const v = Object.fromEntries(new FormData(form)); L().numv = v; if (num(v.k) <= 0) { L().notice = 'Add the calories to log it.'; c.region(); return; } const r = await m.act.quick({ name: v.n || '', kcal: num(v.k), protein: num(v.p), satFat: num(v.sf), sugar: num(v.su) }); L().numv = {}; return go(r); }
   return { A, input, file, submitNum };
 }

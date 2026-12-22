@@ -1,8 +1,11 @@
 'use strict';
+const { NAME: BRAND_NAME } = require('../config/brand');
 // dailyPlan (docs/architecture/08-server.md "Daily plan", 17-automations): one task per active person per day. With the app closed it QUEUES reminders and
 // proposals only (rule F8: functions never write the person's shareable data). Rules ported from engines/budget/automations.js (golden test):
 //   AUT-010 bill unpaid and due within 3 days -> reminder 09:00 on the due day      AUT-017 overdue bills -> one 20:00 nudge "something needs you"
 //   AUT-013 an occasion tomorrow -> reminder 21:00 today
+//   budget-low / budget-pace (Budget > Alerts, the person's own settings): a balance under their number (18:00, once a month per account);
+//   spending more than 10% ahead of an even month (18:00, once a week). `alerts.bills` false silences the bill reminders.
 // The person's automations doc (users/{uid}/automations/rules) decides: master off, paused, or a rule 'off' = nothing; 'ask' = a proposal instead of a reminder.
 // Reminder text is generic (no names, no amounts: lock screens). Ids are fixed per rule, item and day, so a re-run merges instead of repeating.
 // Active = a push device was used in the last 14 days (registerPush refreshes it each app start); after that the chain stops until the person returns.
@@ -27,12 +30,25 @@ function modeOf(auto, id) {
   const m = auto.rules && auto.rules[id] && auto.rules[id].mode; return ['do', 'ask', 'off'].includes(m) ? m : 'do';
 }
 // Pure: what to queue for `today` (a local day) -> [{rule, key, at:'HH:MM', day, title, body, link, door}]
-function plan({ bills = [], occasions = [], today }) {
-  const out = [];
+function moneyAlerts({ alerts = {}, accounts = [], cats = [], txns = [], today }) {
+  const out = []; const item = (rule, key, title, body) => ({ rule, key, at: '18:00', day: today, once: true, title, body, link: 'budget', door: 'budget' });
+  const low = Number(alerts.low) || 0;
+  if (low > 0) for (const a of accounts) if (!a.deleted && a.type !== 'credit' && a.balance != null && a.balance !== '' && Number(a.balance) < low) out.push(item('budget-low', `${a.id}_${today.slice(0, 7)}`, 'A balance is low', 'Open Budget to see it.'));
+  if (alerts.pace) {
+    const total = cats.reduce((s, c) => s + (!c.deleted && c.kind !== 'income' ? Number(c.budget) || 0 : 0), 0);
+    const spent = txns.reduce((s, t) => s + (!t.deleted && t.type === 'expense' && String(t.date).slice(0, 7) === today.slice(0, 7) ? Number(t.amount) || 0 : 0), 0);
+    const day = +today.slice(8), even = (total * day) / tzu.dim(+today.slice(0, 4), +today.slice(5, 7));
+    if (total > 0 && day >= 5 && spent > even * 1.1) out.push(item('budget-pace', tzu.addDays(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7)), 'Spending is ahead of pace', 'Open Budget to see the month.'));
+  }
+  return out;
+}
+function plan({ bills = [], occasions = [], money = null, today }) {
+  const out = money ? moneyAlerts({ ...money, today }) : [];
+  if (money && money.alerts && money.alerts.bills === false) bills = [];
   for (const { b, scope } of bills) {
     if (b.deleted || !b.id) continue; const st = billStatus(b, today);
     if (st === 'paid') continue;
-    if (st === 'overdue') { out.push({ rule: 'AUT-017', key: 'nudge', at: hourOf['AUT-017'], day: today, title: 'Something needs you', body: 'Open Home Hub to see what is waiting.', link: 'today', door: 'today' }); continue; }
+    if (st === 'overdue') { out.push({ rule: 'AUT-017', key: 'nudge', at: hourOf['AUT-017'], day: today, title: 'Something needs you', body: `Open ${BRAND_NAME} to see what is waiting.`, link: 'today', door: 'today' }); continue; }
     if (daysAway(b, today) <= AHEAD_DAYS) { const due = dueDate(b, today); out.push({ rule: 'AUT-010', key: `${scope}_${b.id}_${due}`, at: hourOf['AUT-010'], day: due, title: 'A bill is due', body: 'Open Budget to see it.', link: 'budget', door: 'budget' }); }
   }
   const tomorrow = tzu.addDays(today, 1);
@@ -50,12 +66,26 @@ async function dailyPlan(ctx, { uid, day }) {
   if (bundleActive(ent, bundleOf('bills'), ctx.now())) { for (const b of await read(`users/${uid}/bills`)) bills.push({ b, scope: 'u' }); if (u.householdId) for (const b of await read(`households/${u.householdId}/bills`)) bills.push({ b, scope: 'h' }); }
   if (u.householdId && bundleActive(ent, bundleOf('occasions'), ctx.now())) occasions.push(...(await read(`households/${u.householdId}/occasions`)));
   let n = 0; const made = [];
-  for (const it of plan({ bills, occasions, today })) {
+  let money = null;
+  if (bundleActive(ent, bundleOf('bills'), ctx.now())) {
+    const alerts = ((await store.get(ctx.db, `users/${uid}/settings/budget`)) || {}).alerts;
+    if (alerts) { const all = async (kind) => [...(await read(`users/${uid}/${kind}`)), ...(u.householdId ? await read(`households/${u.householdId}/${kind}`) : [])];
+      money = { alerts, accounts: alerts.low ? await all('accounts') : [], cats: alerts.pace ? await all('budgetCategories') : [], txns: alerts.pace ? await all('transactions') : [] }; }
+  }
+  for (const it of plan({ bills, occasions, money, today })) {
     const mode = modeOf(auto, it.rule); if (mode === 'off' || n >= MAX_PER_DAY) continue;
     const at = tzu.zoned(it.day, it.at, tz); if (at < ctx.now() + 60000) continue;           // a time already gone is not queued late
-    const id = `${it.rule}_${it.key}_${it.day}`.replace(/[^\w-]/g, '_').slice(0, 120);
+    const id = `${it.rule}_${it.key}${it.once ? '' : '_' + it.day}`.replace(/[^\w-]/g, '_').slice(0, 120);
     if (mode === 'ask') { if (await store.createOnce(ctx.db, `users/${uid}/proposals/${id}`, { owner: uid, ruleId: it.rule, plan: { type: 'reminder', title: it.title, body: it.body, link: it.link, door: it.door, fireAt: at }, state: 'new', createdBy: 'dailyPlan', expiresAt: at + 7 * DAY, expireAt: ctx.ts(at + 7 * DAY) })) n++; continue; }
     if (await store.createOnce(ctx.db, `users/${uid}/reminders/${id}`, { owner: uid, title: it.title, body: it.body, link: it.link, door: it.door, tz, fireAt: ctx.ts(at), state: 'pending', source: 'dailyPlan', ruleId: it.rule, createdBy: 'dailyPlan' })) { n++; made.push(it.rule); }
+  }
+  // the daily brief by email: only when the person switched it on (settings/notify.briefEmail) and automations are not off or paused.
+  // Counts only. A failed or switched-off mail service never stops the reminders above.
+  if (settings.briefEmail === true && modeOf(auto, 'brief') !== 'off') {
+    const tasks = [...(await read(`users/${uid}/tasks`)), ...(u.householdId ? (await read(`households/${u.householdId}/tasks`)).filter((t) => (t.assignees || []).includes(uid)) : [])]
+      .filter((t) => !t.deleted && !t.done && t.due && t.due <= today).length;
+    const soon = bills.filter(({ b }) => !b.deleted && billStatus(b, today) !== 'paid' && daysAway(b, today) <= AHEAD_DAYS).length;
+    try { await ctx.mail.send({ uid, template: 'brief', day: today, counts: { tasks, bills: soon } }); } catch (e) { ctx.log.warn('daily.mailFailed', { uid, outcome: 'error' }); }
   }
   await ensureQueued(ctx, uid, tz, { after: day });
   ctx.log.info('daily.done', { uid, count: n, outcome: 'ok' }); return { outcome: 'ok', queued: n, rules: made };
@@ -67,4 +97,4 @@ async function ensureQueued(ctx, uid, tz, { after } = {}) {
   try { await ctx.tasks.enqueue({ name: `daily-${uid}-${day}`, queue: 'daily-plan', atMs: at, data: { uid, day } }); return { queued: true, day }; }
   catch (e) { if (e && (e.code === 6 || /ALREADY_EXISTS/.test(String(e.message)))) return { queued: false, day }; throw e; }
 }
-module.exports = { dailyPlan, ensureQueued, plan, billStatus, dueDate, daysAway, modeOf };
+module.exports = { dailyPlan, ensureQueued, plan, moneyAlerts, billStatus, dueDate, daysAway, modeOf };

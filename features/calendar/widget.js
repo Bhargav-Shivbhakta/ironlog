@@ -5,27 +5,37 @@ import { openSheet } from '../../core/ui/sheet.js';
 import { toast } from '../../core/ui/toast.js';
 import { overlayRoot } from '../../core/ui/root.js';
 import { placeToast } from '../toast-place.js';
-import { ic, esc } from './html.js';
+import { ic, esc, createGuard } from './html.js';
 import { viewOf } from './model.js';
 import { CAL, toolsFor } from './views.js';
-import { fit } from './fit.js';
+import { fit, collapse } from './fit.js';
 import { saveScroll, restoreScroll } from './grid.js';
 import { addDays } from '../../engines/time/civil.js';
 import { t } from '../../engines/calendar/strings.js';
 
-const DETENT = { item: 'medium', edit: 'large', browse: 'large', show: 'medium', search: 'large', find: 'large', plan: 'large', suggest: 'large', capture: 'large', calendars: 'large', accounts: 'large', settings: 'large', insights: 'large', bin: 'medium', backup: 'large', share: 'large', invite: 'large', booking: 'large', rotations: 'large', zones: 'large', cancel: 'medium', steps: 'large', keys: 'medium', slot: 'medium', yearly: 'large' };
+const DETENT = { item: 'medium', edit: 'large', browse: 'large', show: 'medium', search: 'large', find: 'large', plan: 'large', suggest: 'large', capture: 'large', calendars: 'large', accounts: 'large', settings: 'large', insights: 'large', bin: 'medium', backup: 'large', share: 'large', invite: 'large', booking: 'large', rotations: 'large', zones: 'large', year: 'large', wall: 'large', poll: 'large', cancel: 'medium', steps: 'large', keys: 'medium', slot: 'medium', yearly: 'large' };
 // deps: {engine, services, registry, kv?, today, bus?, onOpen?(app, ref), saveFile?(name, text, type), look?, openUrl?(url)}
 export function installCalendar(deps) {
   const { engine, services, registry, today, onOpen = () => {}, saveFile = defaultSave, openUrl = defaultOpen } = deps;
   const UI = { view: {}, sel: null, wk: null, mo: null, draft: null, stack: [] }, ctx = { deps, engine, services, UI, saveFile, onOpen, openUrl };
+  const once = createGuard();
   let ready = null, loadedFor = null, handle = null, S = null, menu = null, seq = 0, V = null;
   if (typeof document !== 'undefined' && !document.querySelector('link[data-calendar-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./calendar.css', import.meta.url).href; l.dataset.calendarCss = ''; document.head.append(l); }
-  const ensure = async () => { if (ready && loadedFor === today()) return ready; loadedFor = today(); ready = (async () => { await engine.load(); if (!ctx.watching) { ctx.watching = true; engine.watch(() => refresh()); if (deps.bus) for (const e of ['agenda.changed', 'event.saved', 'event.removed']) deps.bus.on(e, () => { clearTimeout(ctx.rt); ctx.rt = setTimeout(() => refresh(), 60); }); } // the outside services and links wait for the rest of the engine; the first draw does not
-    Promise.resolve(engine.ready ? engine.ready() : null).then(async () => { await services.refreshKeys(); await engine.status().catch(() => null); if (engine.refreshFeeds) await engine.refreshFeeds().catch(() => null); }).catch(() => null); })(); return ready; };
+  const ensure = async () => { if (ready && loadedFor === today()) return ready; loadedFor = today(); ready = (async () => { await engine.load(); if (!ctx.watching) { ctx.watching = true; engine.watch(() => refresh()); if (deps.bus) for (const e of ['agenda.changed', 'event.saved', 'event.removed']) deps.bus.on(e, () => { clearTimeout(ctx.rt); ctx.rt = setTimeout(() => refresh(), 60); if (e !== 'agenda.changed') soon(); }); } // the outside services and links wait for the rest of the engine; the first draw does not
+    Promise.resolve(engine.ready ? engine.ready() : null).then(async () => { await services.refreshKeys(); await engine.status().catch(() => null); if (engine.refreshFeeds) await engine.refreshFeeds().catch(() => null); await outside(); }).catch(() => null); })(); return ready; };
+  // other calendars, closed-app alerts and the private link catch up after the app opens and after changes, never in front of a draw
+  let later = 0; const outside = async () => { for (const n of ['syncAll', 'syncAlerts', 'refreshFeedLink']) if (engine[n]) await engine[n]().catch(() => null); };
+  const soon = () => { clearTimeout(later); later = setTimeout(outside, 5000); };
   // sheets, menu, actions, keys and dragging come in one go after the first draw, or on the first tap if that is sooner
   let ui = null, loading = null;
   const ensureUI = () => loading || (loading = (async () => { await ensure(); if (engine.ready) await engine.ready(); const m = await import('./ui.js'); m.install(ctx); ui = m; return m; })().catch((e) => { loading = null; throw e; }));
-  async function build() { await ensure(); const d = engine.ctx(); if (!UI.sel) { UI.sel = d.today; UI.wk = d.today; UI.mo = d.today.slice(0, 7); } let all = null; try { V = await viewOf(engine, UI, { status: services.status() }); } catch (e) { all = await engine.kvGet('cal.offline', null); if (!all) throw e; V = await viewOf({ ...engine, range: async () => all }, UI, { status: services.status() }); V.offline = true; }
+  // A tap that only moves around (day, week, month, view) redraws from the days already gathered; anything that may have changed data gathers them again.
+  let had = null;   // {all, from, to, day, at}
+  const within = (k) => had && had.day === k.today && Date.now() - had.at < 60000;
+  const source = (reuse, d) => ({ ...engine, range: async (from, to) => {
+    if (reuse && within(d) && from >= had.from && to <= had.to) return had.all;
+    const lo = reuse ? addDays(from, -42) : from, hi = reuse ? addDays(to, 42) : to, list = await engine.range(lo, hi); had = { all: list, from: lo, to: hi, day: d.today, at: Date.now() }; return list; } });
+  async function build(o = {}) { await ensure(); const d = engine.ctx(); if (!UI.sel) { UI.sel = d.today; UI.wk = d.today; UI.mo = d.today.slice(0, 7); } let all = null; try { V = await viewOf(source(o.reuse, d), UI, { status: services.status() }); } catch (e) { all = await engine.kvGet('cal.offline', null); if (!all) throw e; V = await viewOf({ ...engine, range: async () => all }, UI, { status: services.status() }); V.offline = true; }
     if (!V.offline && Date.now() - (ctx.savedAt || 0) > 60000) { ctx.savedAt = Date.now(); const keep = V.all.filter((i) => i.date >= d.today && i.date <= addDays(d.today, 7)); engine.kvSet('cal.offline', keep); } return V; }
   ctx.V = () => V; ctx.build = build;
 
@@ -35,16 +45,27 @@ export function installCalendar(deps) {
   let snap = null;
   const remember = (size, out, day) => { snap = snap && snap.date === day ? snap : { date: day, sizes: {} }; snap.sizes[size] = out; engine.kvSet(PEEK_KEY, snap); };
 
+  // let the screen paint between the steps of a redraw, so no single step holds a tap back
+  const frame = () => new Promise((res) => { if (typeof requestAnimationFrame !== 'function' || document.hidden) return setTimeout(res, 0); requestAnimationFrame(() => res()); });
+  const painted = () => frame().then(() => new Promise((res) => setTimeout(res, 0)));
   async function refresh(o = {}) {
-    const my = ++seq; await ensure(); const v = await build(); if (my !== seq) return;
+    const my = ++seq; await ensure(); if (o.nav) await painted(); const v = await build({ reuse: o.nav }); if (my !== seq) return; if (o.nav) { await painted(); if (my !== seq) return; }
+    const after = [], held = [];      // held: the hour grid goes in one frame after the rest (two small layouts, not one long one). after: what reads the layout waits until the new screen has been painted once
     for (const el of document.querySelectorAll('.widget[data-type="calendar"]')) {
       if (el.dataset.state === 'loading') continue; const body = el.querySelector('.widget-body'), size = el.dataset.size;
-      if (body && !(body.contains(document.activeElement) && document.activeElement.matches('input,textarea'))) { const sv = saveScroll(body), fid = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.tgid; body.innerHTML = CAL[size](v); restoreScroll(body, v, sv); if (fid) { const el = body.querySelector(`.tg-b[data-tgid="${CSS.escape(fid)}"]`); if (el) el.focus({ preventScroll: true }); } }
+      if (body && !(body.contains(document.activeElement) && document.activeElement.matches('input,textarea'))) { const sv = saveScroll(body), fid = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.tgid; const html = CAL[size](v); if (o.nav && html.includes('tg-scroll')) { await painted(); if (my !== seq) return; } body.innerHTML = html; collapse(body); const g = o.nav && body.querySelector('.tg-scroll'); if (g) { const mark = document.createComment(''); g.replaceWith(mark); held.push(() => mark.replaceWith(g)); } after.push(() => { restoreScroll(body, v, sv); if (fid) { const el = body.querySelector(`.tg-b[data-tgid="${CSS.escape(fid)}"]`); if (el) el.focus({ preventScroll: true }); } }); }
       const c = el.querySelector('.widget-head .cnt'); if (c) c.textContent = meta(v, size); const tl = el.querySelector('.wtools'); if (tl) tl.innerHTML = toolsFor(v, size);
     }
-    fit(); if (o.sheet !== false) redrawSheet(v);
+    await painted(); if (my !== seq) return; if (held.length) { for (const f of held) f(); await painted(); if (my !== seq) return; } for (const f of after) f(); if (app && app.live()) await app.draw(v); if (my !== seq) return; fit(); if (o.sheet !== false) redrawSheet(v);
   }
-  ctx.refresh = refresh;
+  ctx.refresh = refresh; ctx.painted = painted; ctx.page = () => (app && app.live() ? app : null);
+  // the laptop page (laptop.js, fetched when first opened); the phone keeps the widget
+  let app = null, mounting = null;
+  async function mountApp(el, tab) {
+    await ensureUI();
+    await (mounting = mounting || import('./laptop.js').then((m) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL((window.__assets && window.__assets['features/calendar/laptop.css']) || 'features/calendar/laptop.css', new URL('../../', import.meta.url)).href; document.head.append(l); app = m.createPage(ctx); }));
+    await app.mount(el, tab);
+  }
   const say = (message, undo, o = {}) => { const show = () => { toast({ message, kind: o.kind || 'ok', action: undo ? { label: t('Undo'), run: async () => { await undo(); await refresh(); toast({ message: t('Undone') }); placeToast(); } } : o.action || null }); placeToast(); };
     const t0 = performance.now(), wait = () => (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 700 ? requestAnimationFrame(wait) : show()); wait(); };
   ctx.say = say;
@@ -64,7 +85,7 @@ export function installCalendar(deps) {
   const setHead = (h3, c) => { h3.textContent = c.t; };
   const draw = (v) => ui.ALL[S.type](v || V, S, ctx);
   ctx.show = async (type, state = {}) => {
-    await ensureUI(); V = await build(); if (ui.ALL[type].load) await ui.ALL[type].load(V, state, ctx); S = { type, ...state }; const c = draw(); ctx.closeMenu();
+    await ensureUI(); await painted(); V = await build({ reuse: !(handle && handle.el.isConnected) && !!had }); if (ui.ALL[type].load) await ui.ALL[type].load(V, state, ctx); S = { type, ...state }; const c = draw(); ctx.closeMenu();
     if (handle && handle.el.isConnected) { setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; footer(c); handle.body.scrollTop = 0; handle.el.dataset.sheetName = type; handle.el.dataset.detent = DETENT[type] || 'medium'; focusIn(c); return; }
     handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[type] || 'medium', onClose: () => { if (me === handle) { handle = null; S = null; } } });
     const me = handle; handle.el.dataset.app = 'calendar'; handle.el.dataset.sheetName = type; handle.el.classList.add('wsheet'); setHead(handle.el.querySelector('h3'), c);
@@ -85,12 +106,13 @@ export function installCalendar(deps) {
   document.addEventListener('click', (e) => {
     const tg = e.target.closest('[data-act^="cal."]'); if (!tg) return; if (ctx.noClick) { ctx.noClick = false; e.preventDefault(); e.stopPropagation(); return; }
     const a = tg.dataset.act, i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
-    const go = () => { const f = ctx.acts[k]; if (f) return call(f, v, tg, e); };
+    if (!once(a + (tg.closest('.sheet') ? '\n' + [...tg.closest('.sheet').querySelectorAll('input,textarea')].map((x) => x.value).join('\n') : ''))) { e.preventDefault(); e.stopPropagation(); return; }
+    const go = () => { if (ctx.onAct) ctx.onAct(k); const f = ctx.acts[k]; if (f) return call(f, v, tg, e); };
     if (ui) { if (!ctx.acts[k]) return; e.stopPropagation(); if (tg.tagName === 'A') e.preventDefault(); go(); return; }
     e.stopPropagation(); if (tg.tagName === 'A') e.preventDefault(); ensureUI().then(go).catch((x) => { console.error(x); toast({ message: t('Something went wrong. Try again.'), kind: 'error' }); placeToast(); });
   }, true);
   async function onForm(e) {
-    const tg = e.target; if (e.type === 'submit') e.preventDefault(); await ensureUI(); const acts = ctx.acts; if (e.type === 'submit') { const f = tg.closest && tg.closest('[data-form^="cal."]'); if (!f) return; e.preventDefault(); const k = f.dataset.form, i = k.indexOf('|'), fn = acts[i < 0 ? k : k.slice(0, i)]; if (fn) await call(fn, i < 0 ? '' : k.slice(i + 1), f, e); return; }
+    const tg = e.target; if (e.type === 'submit') e.preventDefault(); await ensureUI(); const acts = ctx.acts; if (e.type === 'submit') { const f = tg.closest && tg.closest('[data-form^="cal."]'); if (!f) return; e.preventDefault(); const k = f.dataset.form; if (!once('form ' + k + [...f.querySelectorAll('input')].map((x) => x.value).join('\n'))) return; const i = k.indexOf('|'), fn = acts[i < 0 ? k : k.slice(0, i)]; if (fn) await call(fn, i < 0 ? '' : k.slice(i + 1), f, e); return; }
     const key = e.type === 'input' ? tg.dataset && tg.dataset.in : tg.dataset && (tg.dataset.chg || tg.dataset.in); if (!key) return; const i = key.indexOf('|'), base = i < 0 ? key : key.slice(0, i), fn = e.type === 'input' ? acts[base + '.in'] || acts[base] : acts[base + '.chg'];
     if (fn) await call(fn, i < 0 ? '' : key.slice(i + 1), tg, e);
   }
@@ -98,7 +120,7 @@ export function installCalendar(deps) {
   document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('.widget') && e.target.dataset.in && e.target.dataset.in.startsWith('cal.')) onForm(e); }, true);
   document.addEventListener('change', (e) => { if (e.target.closest && !e.target.closest('.sheet-body') && e.target.dataset && e.target.dataset.chg && e.target.dataset.chg.startsWith('cal.')) onForm(e); }, true);
   const timer = setInterval(async () => { if (typeof document !== 'undefined' && document.hidden) return; try { if (loadedFor !== today()) { await ensure(); await refresh(); } } catch { /* next tick */ } }, 30000);
-  return { refresh, show: ctx.show, open: ctx.show, ready: ensureUI, get acts() { return Object.keys(ctx.acts || {}); }, engine, ctx, dispose() { clearInterval(timer); } };
+  return { refresh, show: ctx.show, open: ctx.show, mountApp, ready: ensureUI, get acts() { return Object.keys(ctx.acts || {}); }, engine, ctx, dispose() { clearInterval(timer); } };
 }
 function defaultSave(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 function defaultOpen(url) { const u = /^https?:\/\//.test(url) ? url : 'https://' + url; window.open(u, '_blank', 'noopener'); }

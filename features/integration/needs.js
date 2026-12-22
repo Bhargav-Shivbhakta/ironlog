@@ -16,7 +16,7 @@ export function shimsFor(h) {
       pantry: { names: call('grocery', 'pantryNames') },
     }),
     // Schedule: the apps whose items sit under a block, and the training pattern
-    schedule: () => ({ apps: {
+    schedule: () => ({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone, calendar: () => h.engine('calendar'), ...(h.notify ? { notify: scheduleNotify(h) } : {}), apps: {
       tasks: { forBlock: call('todo', 'forBlock'), tick: call('todo', 'tick'), timed: call('todo', 'timed'), unplaced: call('todo', 'unplaced'), get: call('todo', 'get'), edit: call('todo', 'edit'), remove: call('todo', 'remove') },
       chores: { forBlock: call('chores', 'forBlock'), tick: call('chores', 'tick') },
       diet: { forBlock: call('diet', 'forBlock'), tick: call('diet', 'tick') },
@@ -32,7 +32,7 @@ export function shimsFor(h) {
     // Grocery's automations: Budget, To-Do and Schedule as `io`
     groceryIo: () => ({ budget: { addExpense: async (x) => (await (await A('budget')).addExpense(x)).id, removeExpense: call('budget', 'removeExpense') }, tasks: { add: async (x) => (await (await A('todo')).add(x)).id, remove: call('todo', 'remove') }, schedule: { show: call('schedule', 'show'), remove: call('schedule', 'unshow') } }),
     // Calendar's ports: tasks, chores, routine blocks and deadlines, from the other apps' adapters
-    calendar: () => ({ tasks: { list: call('todo', 'list') }, chores: { list: call('chores', 'list') },
+    calendar: () => ({ alerts: calendarAlerts(h), tasks: { list: call('todo', 'list') }, chores: { list: call('chores', 'list') },
       routine: { blocks: async (d) => (await (await A('schedule')).blocks(d)).map((b) => ({ activity: b.label, start: b.start, end: b.end })) },
       deadlines: { list: async (from, to) => { const days = Math.max(1, Math.round((Date.parse(to + 'T12:00:00Z') - Date.parse(from + 'T12:00:00Z')) / 864e5) + 1); return (await (await A('budget')).billsDue(days)).filter((b) => b.due >= from && b.due <= to).map((b) => ({ id: 'bill:' + b.id, app: 'budget', title: b.name, date: b.due, sub: String(b.amount) })); } } }),
     // Diet widget ports
@@ -40,5 +40,23 @@ export function shimsFor(h) {
       water: { add: call('water', 'add') },                                             // turns on the Water card's "Add 250 ml" button (D5)
       blocks: call('schedule', 'blocks'),                                               // a meal can be linked to Schedule blocks
       people: async () => h.people().map((id) => ({ id, name: h.nameOf(id) })) }),      // Diet's household allergies: who is who
+  };
+}
+
+// Schedule's reminders and banner, through the one Notifications engine (fetched on first use; the banner's inbox is empty until then)
+function scheduleNotify(h) {
+  let n = null; const get = async () => (n = await h.notify());
+  return { submit: async (x) => (await get()).submit(x), tick: async () => (await get()).tick(), act: async (...a) => (await get()).act(...a), inbox: () => (n ? n.inbox() : []) };
+}
+
+// Calendar's alerts go through the shell's one delivery (notify-host channels: the phone's plugin, else a `reminders` record the server sends).
+// The id carries the moment, so a moved event makes a new record and the old one is cancelled.
+function calendarAlerts(h) {
+  let made = null;
+  const channel = () => made || (made = Promise.all([import('../../engines/notify/index.js'), import('./notify-host.js'), import('../../engines/calendar/zones.js')]).then(([N, host, Z]) => ({ delivery: N.createDelivery(host.channelsFor(h, N)), Z })));
+  const idOf = (x) => ('cal-' + String(x).replace(/[^\w-]+/g, '-')).slice(0, 64);
+  return {
+    async schedule(list) { if (!list.length) return { ok: true }; const { delivery, Z } = await channel(); for (const r of list) await delivery.schedule({ id: idOf(r.id), fireAt: Z.zonedToEpoch(r.date, r.time, r.tz || h.tz), title: r.title, body: r.body, urgent: false, bundle: false, items: [], actions: [], link: '#calendar', tag: idOf(r.id) }); return { ok: true }; },
+    async cancel(ids) { if (!ids.length) return { ok: true }; const { delivery } = await channel(); for (const id of ids) await delivery.cancel(idOf(id)); return { ok: true }; },
   };
 }

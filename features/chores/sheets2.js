@@ -4,6 +4,7 @@ import { ic, esc, btn, tk, chip, seg, av } from './html.js';
 import { freqLabel, fmtShort } from '../../engines/chores/rules.js';
 import { MODE_LABEL } from '../../engines/chores/automations.js';
 import { longDate } from './model.js';
+import { BRAND } from '../../core/brand.js';
 
 // the kit has no sprite for every room icon of the library, so each room and toggle names one it does have
 export const ROOM_ICON = { kitchen: 'cooking-pot', bathroom: 'droplet', bedroom: 'bed', living: 'house', hall: 'footprints', laundry: 'layers', office: 'notebook-pen', kids: 'heart', balcony: 'flower', home: 'house' };
@@ -50,7 +51,7 @@ export function reminders(m, D) {
     `<div class="shs">${h('alarm-clock', 'After it is due')}${onoff('after.on', p.after.on, 'Remind after due')}${off('CHR-A02')}` +
     (p.after.on ? `<div class="chips" role="radiogroup" aria-label="How long after">${[60, 120, 180].map((n) => chip(`rem|after.minutes~${n}`, n / 60 + ' h', p.after.minutes === n, 'radio')).join('')}</div><div class="chips" role="radiogroup" aria-label="How many reminders">${[1, 2, 3].map((n) => chip(`rem|after.max~${n}`, n + (n === 1 ? ' reminder' : ' reminders'), p.after.max === n, 'radio')).join('')}</div>${timeIn('rm-ev', 'One evening line at', p.after.eveningAt, 'after.eveningAt')}` : '') + '</div>' +
     `<div class="shs">${h('moon', 'Quiet hours')}<div class="datef">${timeIn('rm-qf', 'From', p.quiet.from, 'quiet.from')}${timeIn('rm-qt', 'To', p.quiet.to, 'quiet.to')}</div><p class="note">${ic('info', 'icon--s')}Reminders wait until quiet hours end.</p></div>` +
-    `<div class="shs">${h('list', 'Today', plan.length)}<ul class="shl" role="list">${plan.length ? plan.map((r) => `<li><span class="t"><span>${esc(r.title)}</span><small>${esc(r.body)}</small></span><span class="v">${esc(m.fmtT(r.at))}</span></li>`).join('') : '<li><span class="t">No reminders today</span></li>'}</ul><p class="note">${ic('info', 'icon--s')}${D.push ? 'Phone alerts are on.' : 'Shown while Home Hub is open.'}</p></div>`;
+    `<div class="shs">${h('list', 'Today', plan.length)}<ul class="shl" role="list">${plan.length ? plan.map((r) => `<li><span class="t"><span>${esc(r.title)}</span><small>${esc(r.body)}</small></span><span class="v">${esc(m.fmtT(r.at))}</span></li>`).join('') : '<li><span class="t">No reminders today</span></li>'}</ul><p class="note">${ic('info', 'icon--s')}${D.push ? 'Phone alerts are on.' : 'Shown while ${BRAND.name} is open.'}</p></div>`;
   return { t: 'Reminders', b };
 }
 

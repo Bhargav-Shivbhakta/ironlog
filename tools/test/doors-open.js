@@ -21,10 +21,11 @@ const DEEP = [['training', 'progress', '.tr-page'], ['diet', 'progress', '.d-pag
     let r, note = '';
     try {
       r = await open(door, app, vp, viewport);
+      const own = app === 'water' && vp === 'laptop' ? '.door-screen .lp' : SCREEN[app];   // Water's laptop pages are its own screen
       const t = await r.p.evaluate(([a, screen, lap]) => { const w = document.querySelector(`.widget[data-type="${a}"]`), m = document.querySelector('#main'), el = screen && document.querySelector(screen), g = lap && document.querySelector('.g-lap .lbody');
-        return { text: document.body.innerText, widget: ((w || {}).innerText || '').length, state: ((w || {}).dataset || {}).state, screen: (el || {}).innerText || '', lap: ((g || {}).innerText || '').length, links: document.querySelectorAll('.door-pages a').length, over: document.documentElement.scrollWidth - window.innerWidth, width: el || w ? (el || w).getBoundingClientRect().width / m.getBoundingClientRect().width : 0, locked: !!document.querySelector('.widget-locked,[data-locked]') }; }, [app, SCREEN[app], app === 'grocery' && vp === 'laptop']);
+        return { text: document.body.innerText, widget: ((w || {}).innerText || '').length, state: ((w || {}).dataset || {}).state, screen: (el || {}).innerText || '', lap: ((g || {}).innerText || '').length, links: document.querySelectorAll('.door-pages a').length, over: document.documentElement.scrollWidth - window.innerWidth, width: el || w ? (el || w).getBoundingClientRect().width / m.getBoundingClientRect().width : 0, locked: !!document.querySelector('.widget-locked,[data-locked]') }; }, [app, own, app === 'grocery' && vp === 'laptop']);
       if (/built in a later stage|placeholder|Sample row/i.test(t.text)) note += ' stand-in text;';
-      if (SCREEN[app]) { if (!(t.screen.length > 20)) note += ' app screen not drawn;'; }
+      if (own) { if (!(t.screen.length > 20)) note += ' app screen not drawn;'; }
       else if (!(app === 'grocery' && vp === 'laptop') && (!(t.widget > 20) || t.state !== 'ready')) note += ` widget not filled (${t.state}, ${t.widget});`;
       if (app === 'grocery' && vp === 'laptop' && !(t.lap > 20)) note += ' laptop page not drawn;';
       if (vp === 'laptop' && !(t.width > 0.85)) note += ` not full width (${Math.round(t.width * 100)}%);`;

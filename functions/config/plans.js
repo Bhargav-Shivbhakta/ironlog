@@ -16,10 +16,25 @@ const CLAIM_MAX_AHEAD_SEC = 7 * 86400;
 const TRIAL = Object.freeze({ days: 14, bundles: BUNDLES });
 
 // AI caps per person (docs/architecture/10-ai.md 10.5; owner decides OD-5). A label photo counts as 3 calls.
+// costUsdDay: a per-person spend cap for one day (launch builder B 2026-12-22, OP-8), so one account cannot use a month's money in an hour.
 const AI_CAPS = Object.freeze({
-  free: { day: 0, month: 0, costUsdMonth: 0 },
-  trial: { day: 10, month: 60, costUsdMonth: 1 },
-  paid: { day: 20, month: 200, costUsdMonth: 2 },
+  free: { day: 0, month: 0, costUsdMonth: 0, costUsdDay: 0 },
+  trial: { day: 10, month: 60, costUsdMonth: 1, costUsdDay: 0.25 },
+  paid: { day: 20, month: 200, costUsdMonth: 2, costUsdDay: 0.5 },
+});
+// Spend on OUR AI key across everyone (ops/spend.js; a person's own key is never counted). Placeholders for the CEO to set; override without a
+// deploy in config/flags.aiBudget {dayUsd, monthUsd, expectedDayUsd}. The kill switch (config/flags.killSwitch.ai) is set automatically at
+// dayUsd or monthUsd; the degrade ladder (DEGRADE below, multiples of expectedDayUsd) is stepped automatically, and both clear by themselves
+// the next day (month) only if they were set automatically. shards: counters written in parallel (one Firestore document takes ~1 write a second).
+const AI_GLOBAL = Object.freeze({ dayUsd: 40, monthUsd: 600, expectedDayUsd: 10, shards: 10 });
+// Operations (ops/*.js): backups, the Firestore anomaly alert, error reports, uptime. Values the CEO may change; none is secret.
+const OPS = Object.freeze({
+  backup: { keepDays: 30, prefix: 'daily' },
+  // an hour's reads or writes above `factor` x the median hour of the last 7 days AND above the floor is an anomaly (config/flags.firestoreAlert overrides)
+  firestore: { factor: 3, floorReads: 200000, floorWrites: 40000, baselineDays: 7 },
+  clientError: { maxBytes: 8192, perClientHour: 20, perInstanceMinute: 120, keepDays: 30 },
+  uptime: { timeoutMs: 10000, failRuns: 2, callables: ['aiRun', 'foodSearch', 'myCircles', 'registerPush', 'requestExport', 'startTrial'] },
+  alertEveryMin: 60,
 });
 // Voice: a unit is about one minute of speech (256 KB of compressed audio), so a long clip costs more than a short one. Provider docs read 2026-12-17: https://developers.openai.com/api/docs/api-reference/audio/createTranscription
 const VOICE_CAPS = Object.freeze({ free: { day: 0, month: 0 }, trial: { day: 15, month: 90 }, paid: { day: 30, month: 300 } });
@@ -73,4 +88,4 @@ const DEGRADE = Object.freeze({ alert: 1.5, pauseSignups: 2, aiOff: 3, readOnly:
 const LIMITS_PAYLOAD_BYTES = 32 * 1024;
 const IMAGE_MAX_BYTES = IMAGE_MAX_BYTES_C;
 
-module.exports = { BUNDLES, PRODUCT_BUNDLES, GRACE_DAYS, CLAIM_MAX_AHEAD_SEC, TRIAL, AI_CAPS, VOICE_CAPS, VOICE, FILES, LINKS, BURST, MODELS, ANTHROPIC, LIMITS, DEGRADE, LIMITS_PAYLOAD_BYTES, IMAGE_MAX_BYTES };
+module.exports = { BUNDLES, PRODUCT_BUNDLES, GRACE_DAYS, CLAIM_MAX_AHEAD_SEC, TRIAL, AI_CAPS, AI_GLOBAL, OPS, VOICE_CAPS, VOICE, FILES, LINKS, BURST, MODELS, ANTHROPIC, LIMITS, DEGRADE, LIMITS_PAYLOAD_BYTES, IMAGE_MAX_BYTES };

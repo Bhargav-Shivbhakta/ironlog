@@ -33,7 +33,7 @@
     "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.smart\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.smwhy|\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) .row--col [data-act^=\"g.smwhy|\"]"
    },
    {
     "expect": "css=:is(.sheet,.g-page,.g-lap) .row-sub:has-text(\"in Schedule\")"

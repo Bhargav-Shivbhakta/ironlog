@@ -105,8 +105,9 @@ export function makeActs(ctx) {
     'nt.newkey': async () => { const r = await E.newRecoveryKey(); await show('lock', { id: sh().id, recovery: r.ok ? r.recoveryKey : null, msg: r.ok ? '' : r.message }); },
     // history, reset, files
     'nt.undoact': async (v) => { await ctx.run(E.undoActivity(v), { noSheet: true }); await show('history', { id: sh().id }); },
-    'nt.rfreq': async (v) => { const [l, f] = P(v); const S = sh(); if (f === 'off') { await ctx.run(E.setReset(l, null)); return show('reset', { id: l, rule: {} }); } const rule = { freq: f, weekday: S.rule && S.rule.weekday != null ? S.rule.weekday : 1, monthDay: 1, time: '09:00' }; await ctx.run(E.setReset(l, rule), { noSheet: true }); return show('reset', { id: l, rule }); },
-    'nt.rday': async (v) => { const [l, d] = P(v); const rule = { ...(sh().rule || { freq: 'weekly' }), weekday: +d }; await ctx.run(E.setReset(l, rule), { noSheet: true }); return show('reset', { id: l, rule }); },
+    'nt.rfreq': async (v) => { const [l, f] = P(v); const S = sh(); if (f === 'off') { await ctx.run(E.setReset(l, null)); return show('reset', { id: l, rule: {} }); } const was = S.rule || E.headOf(l).reset || {}, rule = { freq: f, weekday: was.weekday != null ? was.weekday : 1, monthDay: was.monthDay || 1, time: was.time || '09:00' }; await ctx.run(E.setReset(l, rule), { noSheet: true }); return show('reset', { id: l, rule }); },
+    'nt.rday': async (v) => { const [l, d] = P(v); const rule = { ...(sh().rule || E.headOf(l).reset || { freq: 'weekly' }), weekday: +d, since: undefined }; await ctx.run(E.setReset(l, rule), { noSheet: true }); return show('reset', { id: l, rule }); },
+    'nt.rtime.chg': async (v, t) => { const rule = { ...(sh().rule || E.headOf(v).reset || { freq: 'weekly' }), time: t.value || '09:00', since: undefined }; await ctx.run(E.setReset(v, rule), { noSheet: true }); return show('reset', { id: v, rule }); },
     'nt.block': (v) => ctx.run(E.makeBlock(v)),
     'nt.rmatt': async (v) => { const [l, a] = P(v); await ctx.run(E.removeAttachment(l, a), { noSheet: true }); await show('attach', { id: l }); },
     'nt.openatt': async (v) => { const [l, a] = P(v), r = await E.openAttachment(l, a); if (r.ok && r.url) window.open(r.url, '_blank', 'noopener'); else await show('attach', { id: l, msg: r.message || 'Could not open it.' }); },

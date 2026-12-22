@@ -27,9 +27,14 @@ const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { rec
   const noTests = { name: 'no-tests', setup(b) { b.onLoad({ filter: /\.test\.js$/ }, () => ({ contents: 'export {}', loader: 'js' })); } };   // import('./' + name + '.js') makes esbuild glob the folder, tests included
   const lenient = { name: 'lenient', setup(b) { b.onResolve({ filter: /^\.\.?\// }, (a) => { if (a.namespace !== 'file' || fs.existsSync(path.resolve(a.resolveDir, a.path)) || fs.existsSync(path.resolve(a.resolveDir, a.path.replace(/\.js$/, '') + '.js'))) return null; console.warn('MISSING (lenient): ' + path.relative(ROOT, a.resolveDir) + ' -> ' + a.path); return { path: a.path, namespace: 'missing' }; }); b.onLoad({ filter: /.*/, namespace: 'missing' }, () => ({ contents: 'export {}', loader: 'js' })); } };
   const common = { plugins: LENIENT ? [noTests, lenient] : [noTests], absWorkingDir: ROOT, bundle: true, minify: MIN, write: true, metafile: true, logLevel: 'warning', legalComments: 'none' };
+  // 1a. One shell chunk. esbuild puts two modules in one file only when the same entry points reach them; the shell was 38 files, and each was compressed
+  //     alone (about 10 KB more on every door) and waited for its own request. Every other module also imports a virtual barrel of the shell, so all of the
+  //     shell has the same reach and lands in one chunk. Importing what is already loaded runs nothing again. (tools/release/shell-chunk.js)
+  const shellChunk = await require('./shell-chunk.js')(esbuild, ROOT, ['doors/boot.js', 'features/app.js', 'features/shell.js', 'features/integration/lazy.js', 'features/integration/hub-core.js', 'doors/app-entry.js']);
   // 1. JavaScript: one entry, code splitting
-  const js = await esbuild.build({ ...common, entryPoints: { boot: 'doors/boot.js' }, format: 'esm', splitting: true, target: 'es2022', outdir: path.join(OUT, 'assets'), entryNames: '[name]-[hash]', chunkNames: 'chunk-[hash]' });
+  const js = await esbuild.build({ ...common, plugins: [shellChunk, ...common.plugins], entryPoints: { boot: 'doors/boot.js' }, format: 'esm', splitting: true, target: 'es2022', outdir: path.join(OUT, 'assets'), entryNames: '[name]-[hash]', chunkNames: 'chunk-[hash]' });
   const outs = Object.entries(js.metafile.outputs).map(([f, m]) => ({ file: rel(path.resolve(ROOT, f)).replace(/^.*?(?=assets\/)/, ''), m }));
+  for (const o of outs) if ((o.m.entryPoint || '').startsWith('stand-in:')) o.m.entryPoint = rel(o.m.entryPoint.slice('stand-in:'.length));       // shell-chunk.js: an import() of a shell module goes through a stand-in
   const entry = outs.find((o) => o.m.entryPoint === 'doors/boot.js' && /\/boot-/.test('/' + o.file)).file, eager = new Set([entry]);
   const walkStatic = (f) => { const m = outs.find((o) => o.file === f).m; for (const i of m.imports) if (i.kind === 'import-statement') { const n = i.path.replace(/^.*?(?=assets\/)/, ''); if (!eager.has(n)) { eager.add(n); walkStatic(n); } } };
   walkStatic(entry);
@@ -93,7 +98,7 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
     ...fs.readdirSync(path.join(ROOT, brandDir, 'mascot')).filter((f) => /-24\.svg$/.test(f)).map((f) => brandDir + 'mascot/' + f)])].filter((f) => fs.existsSync(path.join(ROOT, f)));
   const shell = [...new Set([...pages.map((f) => rel(f)), 'app/config.js', 'assets/firebase-config.js', ...eager, ...hubSet, ...todaySet, ...rulesSet, ...laterSet, assets['design/kit/index.css'], assets['features/today/today.css'], ...(assets['look:precision'] ? [assets['look:precision']] : []), assets['design/kit/icons.svg'], assets['features/notify/notify.css'], assets['features/today/today-settings.css'], assets['features/nav.css'], iconMap.file, ...brandFiles.filter((f) => f.endsWith('.svg')),
     assets['features/integration/app-entry.css'],
-    ...cssIn.filter((x) => /^features\/(clock|diet|pledge|chores|laptop)\//.test(x)).flatMap((x) => [assets[x], 'assets/' + flat[x]])])];
+    ...cssIn.filter((x) => /^features\/(clock|diet|pledge|chores|laptop)\//.test(x) || x === 'features/training/training-lap.css').flatMap((x) => [assets[x], 'assets/' + flat[x]])])];
   const version = 'r' + crypto.createHash('sha1').update(shell.join('|') + ['features/grocery/family-helper.html', 'features/grocery/family-helper.js', 'features/grocery/family-share-sw.js'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('') + [...eager, ...Object.values(assets)].sort().join('|')).digest('hex').slice(0, 8);
   const snapJs = esbuild.transformSync(fs.readFileSync(path.join(ROOT, 'doors/snap.js'), 'utf8').replace(/'__SNAP_V__'/, JSON.stringify(version)), { minify: MIN }).code.trim();       // the snapshot reader, inlined in every page
   const lookTag = (up) => `<link rel="stylesheet" href="${up(assets['look:precision'])}">`;
@@ -118,6 +123,8 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
     h = h.replace(/(<meta http-equiv="Content-Security-Policy" content="[^"]*script-src 'self')/, (m) => m + (inl.length ? ' ' + inl.join(' ') : ''));
     put(rel(f), h);
   }
+  // 4a. the help centre's stylesheet (its pages, app/help/*.html, are handled with the door pages above; tools/release/help-pages.js)
+  for (const f of ['app/help/help.css'].filter((x) => fs.existsSync(path.join(ROOT, x)))) { put(f, fs.readFileSync(path.join(ROOT, f))); shell.push(f); }
   // 4b. the grocery helper page (a link opens it; no shell): its script as one file at the same path (it finds vendor/ and assets/ from there), its page
   //     with the built kit CSS; and the share-target script app/sw.js imports
   const helperDir = 'features/grocery/', helper = [helperDir + 'family-helper.html', helperDir + 'family-helper.js', helperDir + 'family-share-sw.js'];

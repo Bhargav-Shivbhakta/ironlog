@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BRAND } from '../../../core/brand.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -37,7 +38,7 @@ const plist = path.join(appDir, 'Info.plist');
 let x = fs.readFileSync(plist, 'utf8');
 const key = 'NSHealthShareUsageDescription';
 if (!x.includes(key)) {
-  const text = 'Home Hub reads your steps, sleep, weight, body fat, resting heart rate and workouts from Apple Health to fill in your daily check-in and the Today widget. It never writes to Health.';
+  const text = `${BRAND.name} reads your steps, sleep, weight, body fat, resting heart rate and workouts from Apple Health to fill in your daily check-in and the Today widget. It never writes to Health.`;
   x = x.replace(/<\/dict>\s*<\/plist>\s*$/, `\t<key>${key}</key>\n\t<string>${text}</string>\n</dict>\n</plist>\n`);
   fs.writeFileSync(plist, x);
   console.log('added', key, 'to Info.plist');

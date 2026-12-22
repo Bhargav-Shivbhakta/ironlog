@@ -17,12 +17,16 @@ export async function createDevSkin({ bus, today, hhmm = () => '21:40', now = Da
   const svc = createServices({ kv, transport: async (p) => {
     if (/capabilities/.test(p)) return { ai: true, weather: true, beauty: true, share: true };
     if (/weather/.test(p)) return { days: [{ date: today(), uvIndexMax: 9, maxC: 21, minC: 8, humidityPct: 28 }] };
+    if (/face/.test(p)) return { result: { notes: ['Some redness on both cheeks.', 'A few small bumps on the chin.'] } };
+    if (/shareCreate|share\/create/.test(p)) return { id: 'demo', url: 'https://example.invalid/skin/share/demo', expiresAt: null };
+    if (/share\/revoke/.test(p)) return {};
+    if (/share\/opens/.test(p)) return { opens: [] };
     if (/compare/.test(p)) return { result: { notes: ['Less redness on the left cheek.', 'Skin looks smoother.'] } };
     return { error: { code: 'not_found' } }; } });
-  const engine = createSkin({ store, bus, today, now, kv, uid: () => 'alex', table: tableFrom(ref), keystore: memoryKeystore(), storage: memoryStorage(), services: svc, io: { grocery: g, reauth: async (password) => { if (!password || password === 'wrong') throw new Error('wrong password'); } } });
+  const engine = createSkin({ store, bus, today, now, kv, uid: () => 'alex', table: tableFrom(ref), keystore: memoryKeystore(), storage: memoryStorage(), services: svc, crop: typeof createImageBitmap === 'function' ? async (b) => (await import('./camera.js')).cropFace(b).catch(() => b) : null, io: { partner: () => ({ uid: 'sam', name: 'Sam' }), grocery: g, reauth: async (password) => { if (!password || password === 'wrong') throw new Error('wrong password'); } } });
   const ids = await seedSample({ engine, store }, today(), { long, empty });
   if (clash && ids.toner) await engine.addStep('night', { name: 'Acid toner', kind: 'treatment', product: ids.toner, classes: ['bha'], amount: 'A few drops', freq: { t: 'weekdays', days: [1, 3, 5] } });
-  if (services) { for (const k of ['weather', 'barcode', 'label', 'compare', 'clinician']) await svc.setFlag(k, true); await engine.setSettings({ place: { lat: 40, lon: -3, tz: 'UTC' } }); }
+  if (services) { for (const k of ['weather', 'barcode', 'label', 'compare', 'face', 'clinician']) await svc.setFlag(k, true); await engine.setSettings({ place: { lat: 40, lon: -3, tz: 'UTC' } }); }
   const model = createModel({ engine, today, hhmm, now, kv, training: { weight: async () => 70.4 } });
   await model.load();
   const app = createApp({ model, services: svc, training: hard ? { state: async () => ({ sessions: [{ durationSec: 4500 }] }) } : { state: async () => ({ sessions: [] }) } });

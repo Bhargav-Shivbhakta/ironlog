@@ -56,7 +56,7 @@
     "click": "[data-act=\"k.tab|shelf\"]"
    },
    {
-    "click": ".d-adapt [data-act^=\"k.send|\"]"
+    "click": ".d-adapt [data-act^=\"k.send|\"], .lp [data-act=\"k.sendall\"]"
    },
    {
     "expect": "added to Grocery"

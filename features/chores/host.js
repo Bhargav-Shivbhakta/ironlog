@@ -29,8 +29,8 @@ export function createHost({ m, eng, refresh, say, run, router = null, loadApp }
 
   async function prep(n, arg) {
     const b = m.b;
-    if (n === 'chore') { const keep = D.id === arg && name === 'chore'; D = { ...(keep ? D : { note: '', when: 'now', date: '' }), id: arg, min: addDays(b.today, 1), in3: addDays(b.today, 3), learned: null };
-      const L = await eng.day.learn(arg).catch(() => null); D.learned = L ? L.minutes : null; D.svc = await eng.services.status().catch(() => null); }
+    if (n === 'chore') { const keep = D.id === arg && name === 'chore'; D = { ...(keep ? D : { note: '', when: 'now', date: '', chatText: '' }), id: arg, min: addDays(b.today, 1), in3: addDays(b.today, 3), learned: null };
+      const L = await eng.day.learn(arg).catch(() => null); D.learned = L ? L.minutes : null; D.svc = await eng.services.status().catch(() => null); D.chat = await eng.notes.list(arg).catch(() => []); }
     if (n === 'all') m.ui.q = '';
     if (n === 'edit') { const c = await eng.chore(arg); n = 'add'; name = 'add'; D = { edit: arg, form: { name: c.name, room: c.room || c.category || '', freq: c.freqType, n: String(c.freqDays || 7), days: (c.days || []).slice(), who: (c.assignedTo || []).slice(), min: String(c.estimatedMinutes || 10), ...seasonForm(c), weather: c.weather || '', proof: !!c.proof, start: c.startDate || '', time: c.dueTime || '', steps: (c.steps || (c.instructions ? c.instructions.split(' \u2192 ') : [])).join('\n'), sup: (c.suppliesList || (c.supplies ? [c.supplies] : [])).join(', '), notes: c.notes || '' }, rooms: [...new Set([...library.ROOMS.map((r) => r.label), ...b.all.map((r) => r.room).filter(Boolean)])], err: '' }; return; }
     if (n === 'add') D = { form: D.form && D.keepForm ? D.form : { name: '', room: '', freq: 'everyNDays', n: '7', days: [], who: [m.me()], min: '10', season: '', weather: '', proof: false, start: '', time: '', steps: '', sup: '', notes: '' }, rooms: [...new Set([...library.ROOMS.map((r) => r.label), ...b.all.map((r) => r.room).filter(Boolean)])], err: '' };
@@ -102,6 +102,8 @@ export function createHost({ m, eng, refresh, say, run, router = null, loadApp }
     back: (id) => run(m.back(id), { close: false }),
     issue: (a) => { const [id, k] = a.split('~'), [reason, to] = k.split(':'); return run(m.issue(id, reason, to), { close: true }); },
     take: (id) => run(m.take(id), { close: true }),
+    'chat.add': async (id) => { const r = await eng.notes.add(id, D.chatText); if (r.error) return; D.chatText = ''; D.chat = await eng.notes.list(id); redrawSheet(); say({ msg: 'Note added', undo: async () => { await eng.notes.remove(id, r.note.id); if (D.id === id) D.chat = await eng.notes.list(id); redrawSheet(); } }); },
+    'chat.del': async (a) => { const [id, n] = a.split('~'), r = await eng.notes.remove(id, n); if (r.error) return; D.chat = await eng.notes.list(id); redrawSheet(); say({ msg: 'Note deleted', undo: async () => { await eng.notes.restore(id, r.note); if (D.id === id) D.chat = await eng.notes.list(id); redrawSheet(); } }); },
     step: (a) => { const [id, i] = a.split('~'); m.toggleStep(id, +i); redrawSheet(); },
     sup: (id) => run(m.sup(id)),
     'lists.open': () => { closeMenu(); return show('lists'); }, 'all.open': () => { closeMenu(); return show('all'); },
@@ -169,7 +171,7 @@ export function createHost({ m, eng, refresh, say, run, router = null, loadApp }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu) { e.stopPropagation(); closeMenu(); } }, true);
   // typed fields: inputs update the sheet's draft; the search boxes redraw only their list
   document.addEventListener('input', (e) => { const t = e.target, k = t.dataset && t.dataset.in; if (!k) return;
-    if (k === 'c.note') D.note = t.value; else if (k === 'c.datev') D.date = t.value;
+    if (k === 'c.note') D.note = t.value; else if (k === 'c.chat') D.chatText = t.value; else if (k === 'c.datev') D.date = t.value;
     else if (k === 'all.q') { m.ui.q = t.value; const r = document.getElementById('all-res'); if (r) r.innerHTML = allListHTML(m, t.value, m.ui.filt); }
     else if (k === 'tall.q') { m.ui.q = t.value; const r = document.getElementById('tall-res'); if (r) r.innerHTML = allListHTML(m, t.value, m.ui.filt); }
     else if (k.startsWith('add.') && D.form) { const f = k.slice(4); D.form[f] = t.value; }
@@ -179,6 +181,7 @@ export function createHost({ m, eng, refresh, say, run, router = null, loadApp }
   document.addEventListener('change', (e) => { const t = e.target, c = t.dataset && t.dataset.chg; if (!c || !c.startsWith('c.')) return; const a = c.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
     if (k === 'date') { D.date = t.value; return; } if (k === 'rem') return rem(v, t.value); dispatch(k, t.value, t).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); }); });
   document.addEventListener('keydown', (e) => { const t = e.target; if (e.key === 'Enter' && t.dataset && t.dataset.in === 'c.note') { e.preventDefault(); const b = handle && handle.el.querySelector('[data-act^="c.mark|"]'); if (b) b.click(); } });
+  document.addEventListener('keydown', (e) => { const t = e.target; if (e.key === 'Enter' && t.dataset && t.dataset.in === 'c.chat') { e.preventDefault(); const b = handle && handle.el.querySelector('[data-act^="c.chat.add|"]'); if (b) b.click(); } });
   // the shell router calls this for every route: #chores-history and the other app pages open as pages; any other route closes an open page
   async function route(r) {
     const v = viewOf(r && r.name); routing = true;

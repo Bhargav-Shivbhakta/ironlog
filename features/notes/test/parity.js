@@ -65,7 +65,7 @@ async function job(name, fn, q = '') {
     // C26 add, Enter, button, paste many
     const add = p.locator(S + ' form.nt-add input[name="q"]'); await add.fill('Hat'); await p.keyboard.press('Enter'); await p.waitForTimeout(900);
     ok('C26', (await names(p)).includes('Hat'), 'Add item with Enter');
-    await add.fill('Socks'); await clk(p, S + ' form.nt-add button[type="submit"], ' + S + ' form.nt-add button'); ok('C26', (await names(p)).includes('Socks'), 'Add item with the Add button');
+    await add.fill('Socks'); await clk(p, S + ' form.nt-add button[type="submit"]'); ok('C26', (await names(p)).includes('Socks'), 'Add item with the Add button');
     await pasteInto(p, S + ' form.nt-add input[name="q"]', 'Gloves\nScarf\nBoots'); const nn = await names(p); ok('C26', ['Gloves', 'Scarf', 'Boots'].every(x => nn.includes(x)), 'several lines add several items', nn.slice(-4));
     // C20 rename
     const ti = p.locator(S + ' input.nt-title'); await ti.fill('Packing for Goa'); await p.keyboard.press('Enter'); await p.waitForTimeout(900);

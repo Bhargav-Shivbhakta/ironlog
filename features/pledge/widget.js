@@ -7,14 +7,15 @@ import { body, bodyOne, headTools, headMeta } from './widget-views.js';
 import { fit } from './fit.js';
 import { esc } from './html.js';
 import { PEEK_KEY } from './peek.js';
+import { installKeepFocus } from '../keep-focus-apps.js';
 
-const LAZY = { ticket: 'sheets', all: 'sheets', new: 'edit', edit: 'edit' }, DETENT = { ticket: 'large', all: 'large', new: 'large', edit: 'large', more: 'medium', set: 'large', partner: 'medium', miss: 'medium', why: 'large', recap: 'large', auto: 'large', rest: 'medium', squad: 'medium', bin: 'medium', backup: 'medium', app: 'large' };
-const load = { sheets: () => import('./sheets.js'), edit: () => import('./sheets-edit.js'), more: () => import('./sheets-more.js'), acts: () => import('./actions-more.js'), prep: () => import('./prep.js') };
+const LAZY = { ticket: 'sheets', all: 'sheets', new: 'edit', edit: 'edit', progress: 'plus', sources: 'plus' }, DETENT = { ticket: 'large', all: 'large', new: 'large', edit: 'large', more: 'medium', set: 'large', partner: 'medium', miss: 'medium', why: 'large', recap: 'large', auto: 'large', rest: 'medium', squad: 'medium', bin: 'medium', backup: 'medium', app: 'large', progress: 'large', sources: 'large' };
+const load = { sheets: () => import('./sheets.js'), edit: () => import('./sheets-edit.js'), more: () => import('./sheets-more.js'), acts: () => import('./actions-more.js'), prep: () => import('./prep.js'), plus: () => import('./sheets-plus.js') };
 
 // deps: {model, registry, today, look?, dev?, automations?}
 export function installPledge({ model: m, registry, today, look = () => document.documentElement.dataset.look || 'precision', automations = null, store = null, ready = {}, dev = null, kv = null }) {
   let handle = null, name = null, D = {}, loading = null, extra = null, host = null;
-  const eng = m.engine, mods = {};
+  const eng = m.engine, mods = {}; installKeepFocus();
   if (typeof document !== 'undefined' && !document.querySelector('link[data-pledge-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./pledge.css', import.meta.url).href; l.dataset.pledgeCss = '1'; document.head.append(l); }
   const ensure = () => (m.b ? Promise.resolve() : (loading = loading || m.load()));
   const bodyFor = (el) => (el.dataset.type === 'pledge-one' ? bodyOne(m) : body(m, el.dataset.size));
@@ -47,7 +48,7 @@ export function installPledge({ model: m, registry, today, look = () => document
 
   // ---------- sheets (lazy) ----------
   async function mod(k) { return mods[k] || (mods[k] = await load[k]()); }
-  async function sheetFn(n) { const k = LAZY[n] || 'more'; const x = await mod(k); return k === 'sheets' ? x[n] : k === 'edit' ? x.SHEETS[n] : x.SHEETS[n]; }
+  async function sheetFn(n) { const k = LAZY[n] || 'more'; const x = await mod(k); return k === 'sheets' ? x[n] : x.SHEETS[n]; }
   const setHead = (h3, c) => { h3.innerHTML = esc(c.t).replace(/&amp;/g, '&') + (c.sub ? `<span class="sub">${c.sub}</span>` : ''); };
   async function show(n, arg) {
     const prep = await mod('prep'); D = await prep.prep({ m, eng, n, arg, D: name === n ? D : {}, automations, store, ready, dev, today }); const fn = await sheetFn(n), c = fn(m, D);
@@ -89,7 +90,7 @@ export function installPledge({ model: m, registry, today, look = () => document
   let sugT = 0;   // the suggestion is worked out while typing (a pause), so the form does not move under a tap on blur
   document.addEventListener('input', (e) => { const t = e.target, k = t.dataset && t.dataset.in; if (!k || !k.startsWith('p.')) return; if (k === 'p.f.title') { clearTimeout(sugT); sugT = setTimeout(() => dispatch('suggest', '', t), 350); } const path = k.slice(2).split('.'), F = D.form;
     if (path[0] === 'f' && F) { let o = F; for (const x of path.slice(1, -1)) o = o[x]; o[path[path.length - 1]] = t.value; } else if (path[0] === 's' && F && F.src) F.src[path[1]] = t.value; else if (path[0] === 't' && F && F.target) F.target[path[1]] = t.value;
-    else if (k === 'p.val') D.val = t.value; else if (k === 'p.note') D.note = t.value; else if (k === 'p.pf') D.pf = t.value; else if (k === 'p.pt') D.pt = t.value; else if (k === 'p.pr') D.pr = t.value; else if (k === 'p.fo.t') D.fo = t.value; });
+    else if (k === 'p.val') D.val = t.value; else if (k === 'p.note') D.note = t.value; else if (k === 'p.pf') D.pf = t.value; else if (k === 'p.pt') D.pt = t.value; else if (k === 'p.pr') D.pr = t.value; else if (k === 'p.fo.t') D.fo = t.value; else if (k === 'p.ghu') D.ghu = t.value; });
   document.addEventListener('change', (e) => { const t = e.target; if (t.dataset && t.dataset.in === 'p.f.title') { dispatch('suggest', '', t); return; } const c = t.dataset && t.dataset.chg; if (!c || !c.startsWith('p.')) return; const a = c.slice(2), i = a.indexOf('|'); Promise.resolve(dispatch(i < 0 ? a : a.slice(0, i), i < 0 ? t.value : a.slice(i + 1), t)).catch((x) => console.error(x)); });
   document.addEventListener('keydown', (e) => { const t = e.target; if (e.key === 'Enter' && t.dataset && t.dataset.in === 'p.f.title') { e.preventDefault(); t.blur(); } });
   host = null;

@@ -89,6 +89,14 @@ export function createFakeFunctions({ server, authService, clock = Date.now, cal
         { op: 'set', path: `users/${uid}`, data: { householdId: inv.hid }, merge: true }, ...writeShares(uid)]);
       authService.setClaims(uid, { hid: inv.hid }); return { hid: inv.hid };
     },
+    // functions/account/account.js in memory: the age band, once; under 18 refused (the client checks first)
+    completeSignup({ birthDate } = {}, uid) {
+      const y = Number(String(birthDate || '').slice(0, 4)); if (!y) throw fail('invalid-argument', 'date of birth');
+      const age = new Date(clock()).getUTCFullYear() - y; if (age < 18) throw Object.assign(fail('failed-precondition', 'account.tooYoung'), { details: { code: 'account.tooYoung' } });
+      if (!user(uid)?.ageBand) setUser(uid, { ageBand: age < 30 ? '18-29' : age < 45 ? '30-44' : age < 60 ? '45-59' : '60+', birthYear: y });
+      return { ageBand: user(uid).ageBand };
+    },
+    revokeSessions(_, uid) { authService.revokeAll(uid); return { revokedAt: clock() }; },
     leaveHousehold(_, uid) { return remove(uid, uid); },
     removeMember({ uid: target }, uid) {
       const hid = user(uid)?.householdId; if (!hid || !server.read(`households/${hid}/members/${target}`) || target === uid) throw fail('permission-denied', 'not your partner');

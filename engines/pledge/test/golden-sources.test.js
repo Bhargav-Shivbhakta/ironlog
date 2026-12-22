@@ -41,7 +41,7 @@ for (const tz of ['UTC', 'Pacific/Auckland', 'America/Los_Angeles']) {
 test('every live source type is in the catalogue, with the live labels where they are not reworded', () => {
   const live = ['schedule', 'daypct', 'morning', 'gym', 'cardio', 'volume', 'weigh', 'pace', 'weightgoal', 'steps', 'diet', 'protein', 'calories', 'skin', 'skinfull', 'chore', 'chores_all', 'todo', 'todon', 'water', 'watern', 'overall'];
   for (const t of live) { assert.ok(SRC[t], t); assert.ok(NEEDS[t], t); }
-  assert.equal(TYPES.length, live.length + 2);
+  assert.equal(TYPES.length, live.length + 4);                                      // sleep, focus, github, strava
   assert.equal(srcText({ type: 'steps', min: 12000 }), 'Steps · 12,000+'); assert.deepEqual(sourceDefaults('watern'), { type: 'watern', litres: 3 });
 });
 test('needsOf collects what the active linked pledges need', () => { assert.deepEqual([...needsOf([{ kind: 'linked', src: { type: 'steps' } }, { kind: 'own' }, { kind: 'linked', src: { type: 'water' } }])].sort(), ['gym', 'water']); });

@@ -22,8 +22,8 @@
 // Stamps (D-4) on every record except exceptions 1-2: the writer and server time. `owner` never changes.
 // Old-model paths (users/{uid}/apps/..., profiles/..., *-profiles/..., todo-shared, budget-shared): the OLD Home Hub keeps
 // reading AND writing them, owner only, exactly as today's live rule, until all 13 new apps are in (CEO 2026-12-18, "release
-// each app as it passes"; see `legacyTop` below and test/rules/legacy.test.js). The only {document=**} write rule is that one,
-// limited to the ten old top-level collection names, none of which is a new kind.
+// each app as it passes"; see `legacyTop` below and test/rules/legacy.test.js). Those writes are limited to the ten old top-level
+// collection names (none is a new kind), to depth 2 or 4, to the owners listed in config/legacyHub, and in size.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -107,6 +107,22 @@ service cloud.firestore {
     }
     function householdDayKind(k) { return k in ['pantry', 'shopWeeks', 'settings']; }
 
+    // ---------- household records that follow a level (CEO 2026-12-22): the Grocery list and household chores ----------
+    // Both members read them. Whoever started the household may always change them; anyone who joined only while the starter's share doc for that app
+    // (users/{starter}/shares/grocery|chores) says 'edit' (missing = view). If the starter has left, the members who stayed may. data/sharing-levels.js
+    // householdShareKey says the same. Other household records (tasks, events, budget, recipes) are open to both members.
+    function householdShareKey(kind, id) {
+      return kind in ['chores', 'choreLog'] ? 'chores'
+           : kind in ['products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines'] ? 'grocery'
+           : kind == 'settings' && id in ['chores', 'grocery'] ? id : '';
+    }
+    function householdStarter(hid) { return get(/databases/$(database)/documents/households/$(hid)).data.get('createdBy', ''); }
+    function householdMay(hid, key) {
+      return key == '' || householdStarter(hid) in ['', me()]
+        || !exists(/databases/$(database)/documents/households/$(hid)/members/$(householdStarter(hid)))
+        || shareLevel(householdStarter(hid), key) == 'edit';
+    }
+
     // ---------- paid plans (docs/security/ENTITLEMENTS.md §4, §5.1; review M5) ----------
     // A write of a paid kind needs that bundle: your own from the `ent` claim (end time in seconds, set by the billing functions),
     // someone else's space from the DATA OWNER's entitlements/{uid}.effective, a household's from households/{hid}.ent.
@@ -148,6 +164,8 @@ service cloud.firestore {
     }
 
     // ---------- share levels ----------
+    // a share doc: one per shareable kind, and one for each household app that follows a level
+    function sharesDoc(k) { return shareableKind(k) || k in ['grocery', 'chores']; }
     // One lookup; a missing share doc is 'none' (explicit, so it never raises an error that could poison an `||`).
     function shareLevel(uid, kind) {
       return exists(/databases/$(database)/documents/users/$(uid)/shares/$(kind))
@@ -225,9 +243,11 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if signedIn() && me() == uid;
       allow create, delete: if false;                                   // Cloud Function only
+      // the person changes only their name and colour; householdId, ageBand and birthYear are written by functions
+      // (join/leave; functions/account/account.js completeSignup) and must stay as they are
       allow update: if signedIn() && me() == uid
-        && request.resource.data.get('householdId', '') == resource.data.get('householdId', '')
-        && request.resource.data.keys().hasOnly(['displayName', 'color', 'householdId']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'color'])
+        && request.resource.data.keys().hasOnly(['displayName', 'color', 'householdId', 'ageBand', 'birthYear']);
     }
 
     // Everything in your own tree: readable by you.
@@ -237,24 +257,42 @@ service cloud.firestore {
 
     // ---------- the OLD Home Hub (fallback while the new apps are released one by one; CEO 2026-12-18) ----------
     // Today's live rule is `users/{uid}/{document=**}: read, write if uid == me`. The old app (index.html, apps/*.html, gym/,
-    // assets/*.js) writes ONLY under these ten top-level collections of the person's own tree, so this keeps every old read
-    // and write working, at any depth, for the owner only. No old name is a new kind (test/rules/legacy.test.js checks it).
-    // Remove this block when the last old app is retired (docs/RELEASE.md "Retire the old Hub").
+    // assets/*.js) writes ONLY under these ten top-level collections of the person's own tree, at depth 2 (profiles/alex,
+    // budget-shared/transactions) or 4 (apps/hub/data/theme, profiles/alex/workoutLogs/<day>): tools/release/legacy-paths.js,
+    // checked against the old code. No old name is a new kind (test/rules/legacy.test.js checks it).
+    // Writes are limited (launch review SC-2, BL-9) to the accounts that already hold old-Hub data: their uids are keys of
+    // config/legacyHub.owners, a document only the Admin SDK writes (functions/scripts/legacy-owners.js; no uid is ever in the repo).
+    // A missing config doc means nobody writes here, so the doc must exist BEFORE these rules are deployed (docs/RELEASE.md).
+    // Size limits: at most 1000 fields and a `json` text of at most 900,000 characters (Firestore's own cap is 1 MiB a document).
+    // Reading stays with the rule above (your own tree). Remove this block when the last old app is retired ("Retire the old Hub").
     function legacyTop(c) {
       return c in ['apps', 'profiles', 'hub-profiles', 'schedule-profiles', 'skin-profiles', 'todo-profiles',
                    'clock-profiles', 'budget-profiles', 'todo-shared', 'budget-shared'];
     }
-    match /users/{uid}/{top}/{rest=**} {
-      allow read, write: if signedIn() && me() == uid && legacyTop(top);
+    function legacyOwner(uid) {
+      return signedIn() && me() == uid
+        && get(/databases/$(database)/documents/config/legacyHub).data.get('owners', {}).get(uid, false) == true;
+    }
+    function legacySized() {
+      return request.resource.data.keys().size() <= 1000
+        && (!(request.resource.data.get('json', null) is string) || request.resource.data.json.size() <= 900000);
+    }
+    match /users/{uid}/{top}/{a} {
+      allow create, update: if legacyTop(top) && legacyOwner(uid) && legacySized();
+      allow delete: if legacyTop(top) && legacyOwner(uid);
+    }
+    match /users/{uid}/{top}/{a}/{b}/{c} {
+      allow create, update: if legacyTop(top) && legacyOwner(uid) && legacySized();
+      allow delete: if legacyTop(top) && legacyOwner(uid);
     }
 
     // ---------- share settings ----------
     match /users/{uid}/shares/{kind} {
       allow read: if signedIn() && (me() == uid || isPartnerOf(uid));
-      allow create: if signedIn() && me() == uid && shareableKind(kind)
+      allow create: if signedIn() && me() == uid && sharesDoc(kind)
         && newOwner() == uid && request.resource.data.get('level', '') in ['none', 'view', 'edit']
         && stampedNew() && smallDoc();
-      allow update: if signedIn() && me() == uid && shareableKind(kind)
+      allow update: if signedIn() && me() == uid && sharesDoc(kind)
         && oldOwner() == uid && newOwner() == uid
         && request.resource.data.get('level', '') in ['none', 'view', 'edit']
         && stampedUpdate() && smallDoc();
@@ -386,13 +424,13 @@ service cloud.firestore {
         allow read: if isMember(hid) && householdKind(kind);
         allow create: if isMember(hid) && householdKind(kind)
           && newOwner() != 'MISSING' && householdOwnerOk(hid, newOwner())
-          && stampedNew() && smallDoc() && colourOwn(kind, id) && householdPaidOk(hid, kind);
+          && stampedNew() && smallDoc() && colourOwn(kind, id) && householdMay(hid, householdShareKey(kind, id)) && householdPaidOk(hid, kind);
         allow update: if isMember(hid) && householdKind(kind)
           && oldOwner() != 'MISSING' && newOwner() == oldOwner() && householdOwnerOk(hid, oldOwner())
           && (stampedUpdate() || (householdDayKind(kind) && stampedNew()))
-          && smallDoc() && (colourOwn(kind, id) || colourOnly()) && householdPaidOk(hid, kind);
+          && smallDoc() && (colourOwn(kind, id) || colourOnly()) && householdMay(hid, householdShareKey(kind, id)) && householdPaidOk(hid, kind);
         allow delete: if isMember(hid) && householdKind(kind)
-          && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner()) && colourOwn(kind, id);
+          && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner()) && colourOwn(kind, id) && householdMay(hid, householdShareKey(kind, id));
       }
     }
 
@@ -401,6 +439,7 @@ service cloud.firestore {
       allow read: if signedIn() && isMember(resource.data.get('hid', ''));
       allow create, delete: if false;
       allow update: if signedIn() && isMember(resource.data.get('hid', ''))
+        && householdMay(resource.data.get('hid', ''), 'chores')
         && ((resource.data.get('state', '') == 'pending'
              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'decidedBy', 'decidedAt'])
              && request.resource.data.get('state', '') in ['confirmed', 'dismissed']

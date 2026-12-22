@@ -64,7 +64,7 @@ async function execute(ctx, { uid, task, input, useOwn, plan, flags }) {
   let caps = null; let reserved = 0;
   if (!useOwn) {
     const base = ctx.plans.AI_CAPS[plan]; const half = (flags.degradeStep || 0) >= 2 ? 0.5 : 1;
-    caps = { day: Math.floor(base.day * half), month: Math.floor(base.month * half), costMicroMonth: base.costUsdMonth * 1e6 };
+    caps = { day: Math.floor(base.day * half), month: Math.floor(base.month * half), costMicroMonth: base.costUsdMonth * 1e6, costMicroDay: (base.costUsdDay || 0) * 1e6 };
     const q = await limit.reserve(ctx, uid, 'ai', task.units, caps);
     if (!q.ok) { log('capped'); return rules('ai.capped', { resetAt: nextMidnightUtc(ctx.now()) }); }
     reserved = task.units;

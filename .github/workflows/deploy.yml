@@ -1,0 +1,120 @@
+# Deploy the release build (dist/) to Firebase Hosting (LAUNCH-READINESS OP-1, OP-2, RL-4; docs/RELEASE.md section G).
+# Runs ONLY when someone presses "Run workflow" (no push, no pull request, no schedule). Tests and the build run first; the deploy job only
+# runs if they pass. Each target is a GitHub environment with its own variables; "production" should require the CEO's approval
+# (Settings -> Environments -> production -> Required reviewers).
+# Credentials: Google's keyless sign-in from GitHub (OIDC, Workload Identity Federation): no key is stored anywhere. Fallback, if the CEO
+# prefers: a service-account key in the environment secret GCP_DEPLOY_KEY (scoped to Firebase Hosting Admin). Never in the repo.
+# Environment variables (Settings -> Environments -> <name> -> Variables; none is secret):
+#   FIREBASE_PROJECT       the project id (staging: the staging project)
+#   FIREBASE_HOSTING_SITE  the Hosting site id in that project (often the project id)
+#   FIREBASE_WEB_CONFIG    that project's web app config as JSON (public; needed when it is not the source project iron-log-bfc55)
+#   GCP_WIF_PROVIDER       projects/<number>/locations/global/workloadIdentityPools/github/providers/github
+#   GCP_DEPLOY_SA          the deploy service account's email
+#   SITE_URL               https://<the site> (checked after the deploy)
+name: Deploy (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Where to deploy'
+        type: choice
+        options: [staging, production]
+        default: staging
+      parts:
+        description: 'What to deploy (backend = rules, indexes, storage and functions: staging only; production backend stays the RELEASE.md A3 steps)'
+        type: choice
+        options: [hosting, hosting+backend]
+        default: hosting
+permissions:
+  contents: read
+concurrency:
+  group: deploy-${{ inputs.target }}
+  cancel-in-progress: false
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with: { node-version: '22' }
+      - name: Install tools
+        run: |
+          npm i -g --ignore-scripts esbuild@0.28.2 pngjs@7.0.0 axe-core@4.10.2 && npm rebuild -g esbuild
+          (cd functions && npm ci --ignore-scripts --no-audit --no-fund)
+          npm ci --prefix tools/release --ignore-scripts --no-audit --no-fund
+      - name: Hosting config, help pages
+        run: |
+          node tools/release/hosting-config.js check
+          node tools/release/help-pages.js --check
+      - name: Node tests
+        run: NODE_PATH=$(npm root -g) node --test --test-concurrency=2 $(git ls-files "*.test.js" "*.test.mjs" | grep -v "^test/rules/" | grep -v "^functions/" | grep -v "^tools/mutation/")
+      - name: Functions tests
+        run: cd functions && npm test
+      - name: Release build
+        run: NODE_PATH=$(npm root -g) node tools/release/build.js
+      - uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3 # v4.3.1
+        with: { name: dist, path: dist, retention-days: 7, include-hidden-files: false }
+  deploy:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.target }}
+    permissions:
+      contents: read
+      id-token: write          # the OIDC token Google's sign-in exchanges; nothing else can be written
+    env:
+      TARGET: ${{ inputs.target }}
+      PARTS: ${{ inputs.parts }}
+      PROJECT: ${{ vars.FIREBASE_PROJECT }}
+      SITE: ${{ vars.FIREBASE_HOSTING_SITE }}
+      FIREBASE_WEB_CONFIG: ${{ vars.FIREBASE_WEB_CONFIG }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@c850b930e6ba138125429b7e5c93fc707a7f8427 # v4.1.4
+        with: { name: dist, path: dist }
+      - name: Refuse what must not ship
+        run: |
+          set -e
+          [ -n "$PROJECT" ] && [ -n "$SITE" ] || { echo "Set FIREBASE_PROJECT and FIREBASE_HOSTING_SITE in the $TARGET environment"; exit 1; }
+          if [ "$TARGET" = production ] && [ "$PARTS" != hosting ]; then echo "Production backend is deployed by hand (docs/RELEASE.md A3)"; exit 1; fi
+          if [ "$TARGET" = production ] && grep -rl "wrenna.example" dist/app/help; then echo "Set the real support addresses first (docs/RELEASE.md K)"; exit 1; fi
+          if find dist -iname "*porsche*" -o -path "*banners/custom*" | grep -q .; then echo "Third-party art in dist"; exit 1; fi
+      - name: Point the build at the target project
+        if: ${{ vars.FIREBASE_PROJECT != 'iron-log-bfc55' }}
+        run: node tools/release/hosting-config.js retarget --dist dist --project "$PROJECT"
+      - name: Deploy config (per-page CSP headers)
+        run: node tools/release/hosting-config.js deploy --target "$TARGET" --dist dist --out firebase.deploy.json
+      - name: Google sign-in (OIDC)
+        if: ${{ vars.GCP_WIF_PROVIDER != '' }}
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - name: Google sign-in (scoped key, fallback)
+        if: ${{ vars.GCP_WIF_PROVIDER == '' }}
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          credentials_json: ${{ secrets.GCP_DEPLOY_KEY }}
+      - name: Deploy
+        run: |
+          set -e
+          npm i -g --ignore-scripts firebase-tools@13.29.1
+          firebase target:apply hosting "$TARGET" "$SITE" --project "$PROJECT" --config firebase.deploy.json
+          ONLY="hosting:$TARGET"
+          if [ "$PARTS" = "hosting+backend" ]; then (cd functions && npm ci --ignore-scripts --no-audit --no-fund); ONLY="$ONLY,firestore:rules,firestore:indexes,storage,functions"; fi
+          firebase deploy --config firebase.deploy.json --only "$ONLY" --project "$PROJECT" --non-interactive --message "deploy ${GITHUB_SHA::7} by ${GITHUB_ACTOR}"
+      - name: Check the live site
+        if: ${{ vars.SITE_URL != '' }}
+        run: |
+          set -e
+          h=$(curl -fsS -D - -o /tmp/page.html "$SITE_URL/app/")
+          echo "$h" | grep -qi "^content-security-policy:.*frame-ancestors 'none'" || { echo "no frame-ancestors header"; exit 1; }
+          echo "$h" | grep -qi "^strict-transport-security:" || { echo "no HSTS"; exit 1; }
+          grep -q 'id="app-root"' /tmp/page.html || { echo "door page not served"; exit 1; }
+          echo "live: $SITE_URL/app/ answers with the headers"

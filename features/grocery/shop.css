@@ -17,7 +17,7 @@
 .cap-tile .icon{color:var(--color-accent-ink);flex:none;width:20px;height:20px}
 .cap-tile:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
 .cap-tile[aria-pressed="true"]{background:var(--color-accent-soft)}
-.cap-ta{width:100%;box-sizing:border-box;min-height:220px;padding:12px;resize:vertical;font:inherit}
+textarea.input.cap-ta{width:100%;box-sizing:border-box;min-height:220px;padding:12px;resize:vertical;font:inherit}
 .cap-row{align-items:center;flex-wrap:wrap}
 .cap-row .row-text{flex:1;min-width:0}
 .cap-row .row-title,.cap-row .row-sub{overflow-wrap:anywhere;white-space:normal}

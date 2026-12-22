@@ -1,14 +1,14 @@
 [
  {"name":"add a task from Today, then Undo","daily":true,"taps":2,"steps":[
-   {"click":"[data-act=\"quick.open\"]:visible"},{"type":["#qa","Water the ferns"]},{"click":"[data-act=\"quick.add\"]"},{"expect":"added to To-Do"},{"wait":600},{"toast":true},{"click":".toast [data-act=\"undo\"]","undo":true}]},
+   {"click":"[data-act=\"nav|search\"]:visible"},{"type":["input[type=search]:visible","Water the ferns"]},{"click":"[data-ns-run]:visible"},{"expect":"added to To-Do"},{"wait":600},{"toast":true},{"click":".toast [data-act=\"undo\"]","undo":true}]},
  {"name":"add a shared task with priority","taps":3,"once":true,"steps":[
-   {"click":"[data-act=\"quick.open\"]:visible"},{"type":["#qa","Water the ferns"]},{"click":"[data-act=\"quick.who|shared\"]"},{"click":"[data-act=\"quick.add\"]"},{"expect":"added to To-Do"}]},
+   {"click":"[data-act=\"nav|search\"]:visible"},{"type":["input[type=search]:visible","Water the ferns"]},{"click":"[data-ns-more]:visible"},{"click":"[data-act=\"quick.who|shared\"]"},{"click":"[data-act=\"quick.add\"]"},{"expect":"added to To-Do"}]},
  {"name":"dark appearance","taps":3,"steps":[
-   {"click":"a:has-text(\"Settings\"):visible"},{"click":"[data-act=\"set.display\"]"},{"click":"[role=dialog] button:has-text(\"Dark\")"},{"expect":"[role=dialog] button[aria-checked=\"true\"]:has-text(\"Dark\")"}]},
+   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Appearance\"):visible"},{"click":"[role=dialog] button:has-text(\"Dark\")"},{"expect":"[role=dialog] button[aria-checked=\"true\"]:has-text(\"Dark\")"}]},
  {"name":"turn Switch person on","taps":2,"steps":[
-   {"click":"a:has-text(\"Settings\"):visible"},{"click":"[data-act=\"set.switch\"]"},{"expect":"Switch person is on"}]},
+   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Turn on Switch person\"):visible"},{"expect":"Switch person is on"}]},
  {"name":"switch to the other person","chain":true,"taps":3,"steps":[
-   {"click":"a:has-text(\"Today\"):visible"},{"click":"[data-act=\"person.menu\"]:visible"},{"click":"[data-act=\"p.them\"]"},{"wait":3000},{"expect":"Back to me"}]},
+   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Switch person\"):visible"},{"click":"[data-act=\"p.them\"]"},{"wait":3000},{"expect":"Back to me"}]},
  {"name":"back to me","chain":true,"taps":1,"steps":[
    {"click":"[data-act=\"view.back\"]"},{"wait":3000},{"expect":"Good "}]}
 ]

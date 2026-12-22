@@ -15,6 +15,15 @@ const any = (p, s) => (css(s) ? p.locator(s).first() : p.getByText(s).first());
 // Ready = what the job needs is there, checked, never a fixed wait: the widget is on screen, the full Training app is asked for (the first screen is drawn from the peek,
 // which does not set window.__training) and has its day, and the widget body says ready.
 async function ready(p, page) {
+  if (/^app\/.*(todo)/.test(page)) {                          // a real door: the widget draws from its peek first, then the full app comes in
+    await p.locator('.widget[data-type="todo"]').first().scrollIntoViewIfNeeded({ timeout: 10000 }).catch(() => {});       // Today draws a widget when it is on screen
+    await p.locator('.widget[data-type="todo"][data-state="ready"]').first().waitFor({ state: 'attached', timeout: 15000 }).catch(() => {});
+    for (let i = 0; i < 30; i++) {                                     // the shell may redraw and drop the scroll: ask again until the add box is there
+      if (await p.evaluate(() => !!document.querySelector(innerWidth > 700 && /app\/todo\//.test(location.pathname) ? '.td-lap [data-act^="td.new|"]' : '.widget[data-type="todo"] [data-act^="td.new|"]'))) return;
+      await p.locator('.widget[data-type="todo"]').first().scrollIntoViewIfNeeded({ timeout: 1000 }).catch(() => {}); await p.waitForTimeout(500);
+    }
+    return;
+  }
   if (!/training/i.test(page)) return p.waitForTimeout(300);   // only a Training page has these to wait for; elsewhere every wait ran out (about a minute a job)
   const w = p.locator('.widget[data-type="training"]').first();
   await w.waitFor({ state: 'attached', timeout: 15000 }).catch(() => {}); await w.scrollIntoViewIfNeeded().catch(() => {});
@@ -31,6 +40,7 @@ async function ready(p, page) {
         for (const s of j.steps) {
           if (s.click != null) { const l = loc(p, s.click); await l.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {}); await l.click({ timeout: 3000 }); await p.waitForTimeout(250); if (T.isTap(s)) taps++; }
           else if (s.type) { const l = loc(p, s.type[0]); await l.click({ timeout: 3000 }); await p.keyboard.press('Control+A'); await p.keyboard.type(s.type[1], { delay: 20 }); await p.waitForTimeout(100); }
+          else if (s.maybe != null) { const l = loc(p, s.maybe); if (await l.isVisible()) { await l.click({ timeout: 3000 }); if (typeof T !== 'undefined' && T.isTap(s)) taps++; await p.waitForTimeout(250); } }   // a step only one layout has
           else if (s.fill) { await loc(p, s.fill[0]).fill(s.fill[1], { timeout: 3000 }); await p.waitForTimeout(100); }
           else if (s.expect != null) await any(p, s.expect).waitFor({ state: 'visible', timeout: 2500 });
           else if (s.toast) { const c = await require('./lib/toast').cover(p); if (c.length) throw new Error(c[0]); }

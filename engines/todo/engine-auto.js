@@ -5,13 +5,15 @@
 import * as AU from './automations.js';
 import * as D from './digest.js';
 import * as R from './reminders.js';
+import { deviceZone } from '../time/civil.js';
+import { syncPush, ringNow as pushNow } from './push.js';
 import * as SG from './suggest.js';
 import { suggestRepeat } from './repeat.js';
 import { daysBetween, whenWords, timeShort } from './dates.js';
 
 export function createAuto(c, more) {
-  const { S, store, today, nowMin, me, emit, byId, put, add, change, live, d } = c, ports = d.ports || {}, pending = new Map(), activity = [];
-  const mode = (id) => AU.modeOf(S.settings || {}, id), tz = d.tz || 'UTC';
+  const { S, store, today, nowMin, nowMs, me, emit, byId, put, add, change, live, d } = c, ports = d.ports || {}, pending = new Map(), activity = [];
+  const mode = (id) => AU.modeOf(S.settings || {}, id), tz = d.tz || deviceZone();
   const note = (id, text, ref) => { activity.unshift({ id, text, at: c.nowMs() }); if (activity.length > 30) activity.pop(); emit('automation.ran', { ruleId: id, ref: String(ref || '') }); };
   async function exec(id, text, apply, ref) {
     const m = mode(id); if (m === 'off') return null;
@@ -60,17 +62,14 @@ export function createAuto(c, more) {
       if (mode('AUT-050') !== 'off' && ports.schedule && ports.schedule.moveBlock) for (const b of t.blockRefs || []) { if (!b.blockId) continue; const r = await ports.schedule.moveBlock({ blockId: b.blockId, date: today() }, to); if (r && r.ok !== false) moved++; }
       return 'Moved to ' + (to.date && to.date !== today() ? whenWords(to.date, today(), to.time, true) : to.time ? timeShort(to.time) : 'today') + ': ' + t.title + (moved ? ' and its block' : '');
     }),
-    // reminders: send what should exist, take back what should not (push client from adapters.js)
-    syncReminders: async (push) => {
-      const want = reads.reminderPlan(), nudge = mode('AUT-017') !== 'off' && S.settings.remind && S.settings.remind.on && nowMin() < 1200 && live().some((t) => !t.done && t.due && t.due <= today()) ? [{ id: 'nudge:' + today(), kind: 'nudge', date: today(), time: '20:00', tz, taskId: null, ref: null, priority: 1 }] : [];
-      const all = [...want, ...nudge].map((r) => ({ ...r, payload: reads.reminderMessage(r) })), have = (await store.query('reminders', [['date', '>=', today()]]).catch(() => [])).map((r) => ({ id: r.id, date: r.date, time: r.time }));
-      const diff = R.reconcile(have, all);
-      for (const r of diff.schedule) await store.create('reminders', { date: r.date, time: r.time, tz: r.tz, kind: r.kind, ref: r.ref || null, payload: r.payload, state: 'scheduled' }, { id: r.id });
-      for (const id of diff.cancel) await store.hardDelete({ kind: 'reminders', id }).catch(() => {});
-      const res = push ? await push.schedule(diff.schedule.map((r) => ({ id: r.id, date: r.date, time: r.time, tz: r.tz, payload: r.payload }))) : { ok: false, code: 'unavailable', message: 'Reminders show while the app is open.' };
-      if (push && diff.cancel.length) await push.cancel(diff.cancel);
-      return { scheduled: diff.schedule.length, cancelled: diff.cancel.length, push: res };
+    // reminders with the app closed: the records the server sends from (push.js); switched off, every waiting one is cancelled
+    syncReminders: async () => {
+      const on = !!(S.settings.pushOn && S.settings.remind && S.settings.remind.on);
+      const nudge = on && mode('AUT-017') !== 'off' && nowMin() < 1200 && live().some((t) => !t.done && t.due && t.due <= today()) ? [{ id: 'nudge:' + today(), kind: 'nudge', date: today(), time: '20:00', tz, taskId: null, ref: null, priority: 1 }] : [];
+      return syncPush({ store, uid: me(), tz, want: on ? [...reads.reminderPlan(), ...nudge] : [], message: reads.reminderMessage, snoozeMin: (S.settings.remind && S.settings.remind.snooze) || 60 });
     },
+    ringNow: async (id, words) => { const t = byId(id); if (!t || !S.settings.pushOn) return false; const shown = S.settings.remind && S.settings.remind.showTitle;
+      await pushNow({ store, uid: me(), tz, taskId: id, title: shown ? words : 'Place reminder', body: shown ? t.title : 'A task is waiting here', at: nowMs() }); return true; },
     // a button on a lock-screen notification
     onNotificationAction: async ({ ref, action, minutes }) => { const id = ref && ref.id; if (!id) return null; return action === 'done' ? c.api.tick(id) : action === 'snooze' ? more.writes.snooze(id, minutes || (S.settings.remind && S.settings.remind.snooze) || 60) : null; },
     // events from the other apps (ids only; details come through the ports)

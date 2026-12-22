@@ -99,3 +99,7 @@ Differences, on purpose: Wide title "Chores for the home" (was "both of you"); W
 - Peek first paint: the S/M/L views, decorate and fit load beside the data, not in the first script; `infer-lite.js`, `plan-lite.js`, `season-lite.js` keep the peek off the engine-only code; `chores-widget.css` (made by `css-split.py`, checked by `css-check.js`) holds only the S/M/L rules. Needs the lead: in `features/integration/lazy.js` set `CSS.chores = ['chores-widget', 'chores']` and `PEEK_CSS.chores = ['chores-widget']`. Without it the peek falls back to `chores.css` (onerror) and the budget stays about 8.9 KB.
 - Jobs: the two History search jobs are scoped to the page.
 - GitHub set (includes css-check): `bash features/chores/ci.sh`.
+
+## Launch round (2026-12-22)
+- Laptop pages (`laptop.js`) for Today, All chores, Fair share, History, Points from `design/laptop-pages-a.html`. Select-several on All chores is not drawn here; History's "Edit and stats" opens the older page.
+- Today's plan (`engines/chores/daily.js`), Allowance (a record only; no money moves), notes on a chore (the last 50; two people writing while offline: the later save wins).

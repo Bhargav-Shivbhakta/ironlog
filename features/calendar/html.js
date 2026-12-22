@@ -13,3 +13,6 @@ export const box = (h) => `<ul class="list" role="list">${h.split('\u0001').filt
 export const sg = (title, body) => `<section class="f-grp"><p class="list-head">${esc(title)}</p>${body}</section>`;
 export const kv = (icn, title, sub) => `<li><div class="row"><span class="row-lead">${ic(icn)}</span><span class="row-text"><span class="row-title">${esc(title)}</span>${sub ? `<span class="row-sub">${esc(sub)}</span>` : ''}</span></div></li>`;
 export const notice = (icn, text, extra = '') => `<div class="notice" role="status">${ic(icn)}<div>${text}${extra}</div></div>`;
+// A double tap must save once: the same control used again within half a second is ignored. Steppers (week, month) stay as fast as the finger.
+const STEPS = /^cal\.(wk|mo|bmo|f\.wk|year\.go)\|/;
+export function createGuard(now = () => Date.now(), ms = 500) { const at = new Map(); return (key) => { if (STEPS.test(key)) return true; const n = now(), last = at.get(key); if (last !== undefined && n - last < ms) return false; at.set(key, n); return true; }; }

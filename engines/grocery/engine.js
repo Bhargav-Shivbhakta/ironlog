@@ -55,8 +55,10 @@ export function createGrocery({ store, bus, today, now = Date.now, rand = Math.r
     if (have && !have.deleted) return { header: { id: String(w), ...strip(have) }, lines: await E.linesOf(w) };
     const s = await E.settings(), products = await E.products(), lines = E.weekPlan(w, s, products);
     const ops = [{ op: 'create', kind: 'shopWeeks', id: String(w), data: { week: w, completed: false } }, ...lines.map(({ id, ...d }, i) => ({ op: 'create', kind: 'shopLines', id, data: { ...d, ord: i } }))];
-    if (!o.preview) await store.batch(ops);
-    return { header: { id: String(w), week: w, completed: false }, lines: lines };
+    // view only (the household's list is not mine to change): the week is shown as it would be made, and whoever may change it makes it
+    let stored = !o.preview;
+    if (!o.preview) try { await store.batch(ops); } catch (e) { if (e.code !== 'permission-denied') throw e; stored = false; }
+    return { header: { id: String(w), week: w, completed: false }, lines: lines, stored };
   };
   E.activeWeek = async () => { const s = await E.settings(), ws = await E.weeks(); return Cy.shoppingWeek(s.startDate, today(), (w) => ws.some((x) => x.week === w && x.completed)); };
 

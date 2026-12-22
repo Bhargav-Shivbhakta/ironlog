@@ -9,7 +9,7 @@ test('bundling: three due notices in one window become one "3 things this mornin
   const out = await go('09:10');
   assert.equal(out.length, 2);
   const b = out.find((m) => m.bundle), s = out.find((m) => !m.bundle);
-  assert.equal(b.body, '3 things this morning'); assert.equal(b.title, 'Home Hub'); assert.equal(b.items.length, 3);
+  assert.equal(b.body, '3 things this morning'); assert.equal(b.title, 'Wrenna'); assert.equal(b.items.length, 3);
   assert.equal(s.priority, 'safety'); assert.equal(s.urgent, true);
 });
 test('bundling: a window is a window: notices 3 hours apart stay separate; nudges and dues do not mix', async () => {

@@ -2,13 +2,14 @@
 // Two layers: (1) private apps and notices marked `sensitive` always get generic words; (2) any other text is scanned and falls back to generic words if it trips.
 import { APPS, HOME } from './config.js';
 import { generic } from './tone.js';
+import { BRAND } from '../../core/brand.js';
 
 const CURRENCY = /[£$€₹¥]|\b(?:usd|gbp|eur|inr|rs\.?|rupees?|dollars?|pounds?|euros?)\b/i;
 const MEASURE = /\d\s*(?:kg|kgs|lb|lbs|st|stone|kcal|cal|calories|bpm|mmhg|mg|mcg|iu|%|units?)\b/i;
 const WORDS = /\b(?:weigh\w*|weight|bmi|body\s?fat|calories?|kcal|macros?|protein|allerg\w*|gluten|lactose|peanuts?|nuts?|dairy|egg|eggs|soy|wheat|sesame|shellfish|fish|acne|rash|eczema|psoriasis|breakout|mole|sunburn|blood|insulin|diabet\w*|pill|pills|tablets?|medic\w*|dose|doses|injur\w*|pain|period|pregnan\w*|symptoms?|doctor|clinic|therapy|bill|bills|balance|overdraft|salary|wage|debt|loan|rent|mortgage|invoice|tax|savings?|paid|owe|owed|price|budget)\b/i;
 export const sensitiveText = (t) => { const s = String(t || ''); return CURRENCY.test(s) || MEASURE.test(s) || WORDS.test(s); };
 
-export const appName = (app) => (APPS[app] && APPS[app].name) || 'Home Hub';
+export const appName = (app) => (APPS[app] && APPS[app].name) || BRAND.name;
 export const isPrivate = (n) => !!n.sensitive || !!(APPS[n.app] && APPS[n.app].private);
 // May this notice's own title/body appear on a lock screen? Never for private ones; otherwise only if the person allowed titles AND the text is clean.
 // A notice can supply its own safe words in `lock`; those are scanned too.

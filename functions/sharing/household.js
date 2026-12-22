@@ -91,12 +91,12 @@ async function detach(ctx, uid) {
   for (const p of rest) await ent.syncHousehold(ctx, p).catch(() => {});                          // the partner's own plan may still cover others
   return { left: true };
 }
-async function leaveHousehold(ctx, req) {
-  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'sharing' }); const r = await detach(ctx, uid); if (!r.left) fail('household.none');
+async function leaveHousehold(ctx, req) {   // leaving or removing never waits on a verified email (a way out is always open)
+  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'sharing', verified: false }); const r = await detach(ctx, uid); if (!r.left) fail('household.none');
   ctx.log.info('household.left', { uid, outcome: 'ok' }); return { left: true };
 }
 async function removeMember(ctx, req) {
-  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'sharing' }); const target = (req.data || {}).uid;
+  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'sharing', verified: false }); const target = (req.data || {}).uid;
   if (typeof target !== 'string' || target === uid) fail('input.invalid');
   const u = await me(ctx, uid); if (!u.householdId) fail('household.none');
   if (!(await ctx.db.doc(`households/${u.householdId}/members/${target}`).get()).exists) fail('not.found');

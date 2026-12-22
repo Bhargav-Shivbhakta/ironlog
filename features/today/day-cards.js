@@ -35,9 +35,10 @@ export async function gather(h, { owned = () => true, partner = null, hour = 0, 
 export function model(d) {
   const c = M.candidates(d), st = d.state.date === d.today ? d.state : {};
   const picks = st.confirmed ? M.pickState(st.picks || [], c, st.done || []) : M.morningPick(c, st.dropped || []);
-  const needs = M.needsYou(d), cap = M.capacity({ ...d, now: d.nowMin }), rev = M.review(d), hl = M.health(d.samples), wk = M.recap({ tasks: d.tasks, choreDays: d.history, workoutDays: d.workouts, today: d.today });
+  const showPicks = picks.length > 0 && (st.confirmed ? picks.some((p) => !p.done) : d.hour >= 4 && d.hour < 12);
+  const needs = M.withoutPicks(M.needsYou(d), showPicks ? picks : []), cap = M.capacity({ ...d, now: d.nowMin }), rev = M.review(d), hl = M.health(d.samples), wk = M.recap({ tasks: d.tasks, choreDays: d.history, workoutDays: d.workouts, today: d.today });
   const evening = d.hour >= 18 || d.hour < 4, sunday = new Date(d.today + 'T00:00:00Z').getUTCDay() === 0;
-  return { today: d.today, confirmed: !!st.confirmed, picks, showPicks: picks.length > 0 && (st.confirmed ? picks.some((p) => !p.done) : d.hour >= 4 && d.hour < 12), needs, cap, rev: evening && rev.total && st.reviewed !== d.today ? rev : null,
+  return { today: d.today, confirmed: !!st.confirmed, picks, showPicks, needs, cap, rev: evening && rev.total && st.reviewed !== d.today ? rev : null,
     health: hl, recap: sunday || evening ? wk : null, week: wk, onboard: !d.state.onboarded, partnerName: d.partnerName, partner: d.partner ? partnerModel(d) : null };
 }
 function partnerModel(d) {
@@ -46,6 +47,22 @@ function partnerModel(d) {
   const chores = { me: d.chores.filter((x) => x.who === d.me).length, them: d.chores.filter((x) => x.who === d.partner).length };
   const bills = d.bills.filter((b) => !b.paid && b.scope === 'shared').length;
   return { given, gave, chores, bills };
+}
+
+// ----- no double information (LAUNCH A16): an item a widget on the same screen already names is not listed again in a card -----
+export function dedupeScreen(root) {
+  const norm = (t) => String(t || '').trim().toLowerCase();
+  for (const card of root.querySelectorAll('.day-card')) {
+    const screen = card.closest('.tpage') || root.querySelector('.board'); if (!screen) continue;
+    const named = new Set([...screen.querySelectorAll('.wgrid .widget-body *, .thr-w .tt2, .thr-w .nm, .now .t')].filter((e) => !e.children.length).map((e) => norm(e.textContent)).filter(Boolean));
+    const rows = [...card.querySelectorAll('.day-row')]; if (!rows.length) continue;
+    const gone = rows.filter((r) => named.has(norm(r.querySelector('b')?.textContent))); if (!gone.length) continue;
+    gone.forEach((r) => r.remove());
+    const left = rows.length - gone.length;
+    if (!left) { card.remove(); continue; }
+    const h3 = card.querySelector('h3'); if (card.dataset.card === 'pick') h3.textContent = `${left} ${left === 1 ? 'thing matters' : 'things matter'} today`;
+    const count = card.querySelector('.day-head small'); if (count) count.textContent = card.dataset.card === 'picks' ? `${card.querySelectorAll('.day-row:not(.is-done)').length} left` : String(left);
+  }
 }
 
 // ----- drawing -----

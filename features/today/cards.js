@@ -6,6 +6,7 @@ import { escapeHTML as esc } from '../../core/widgets/frame.js';
 import { say, formSheet, button, note } from './settings-ui.js';
 import * as P from './prefs-store.js';
 import { getHub } from '../hub-ref.js';
+import { BRAND } from '../../core/brand.js';
 
 const safe = async (f, fallback = null) => { try { return await f(); } catch { return fallback; } };
 const minOf = (s) => { const [h, m] = String(s || '').split(':').map(Number); return h * 60 + (m || 0); };
@@ -65,7 +66,7 @@ async function dayplan(h, size) {
   if (plan && plan.date !== h.today()) plan = null;
   const on = await aiOn(h);
   if (plan && plan.rows.length) {
-    if (size === 'S') return big(String(plan.rows.length), 'planned · make the card larger');
+    if (size === 'S') return big(plan.rows[0].start, plan.rows[0].title) + foot(btn('plan.add', 'Set', 'btn--primary', 'Set these times: ' + plan.rows.length + ' tasks'));
     const n = size === 'M' ? 3 : 6;
     return lines(plan.rows.slice(0, n).map((r) => line(r.start, r.title)).join('')) + (size === 'L' && plan.reasons.length ? sub(plan.reasons.join(' ')) : '') +
       (size === 'L' && plan.failed ? sub('AI did not answer. This plan was made on your phone.') : '') + foot(btn('plan.add', 'Set these times', 'btn--primary') + btn('plan.drop', 'Not now', 'btn--plain'));
@@ -175,12 +176,21 @@ async function setBrief(h, on) {
   if (on) { const n = await h.notify(); await safe(() => h.notifier('insights').requestPermission()); await safe(() => scheduleBrief(h)); return n; }
   const n = await h.notify(); await n.resolve('insights', { id: 'brief' }); return n;
 }
+// the same brief by email: the server's daily run reads users/{uid}/settings/notify.briefEmail (functions/push/daily.js)
+const MAIL_REF = { kind: 'settings', id: 'notify' };
+export async function mailOn(h) { const r = await safe(() => h.store.get(MAIL_REF)); return !!(r && !r.deleted && r.briefEmail); }
+export async function setMail(h, on) {
+  const r = await safe(() => h.store.get(MAIL_REF));
+  const { id, kind, owner, deleted, createdAt, updatedAt, createdBy, updatedBy, schema, v, ...cur } = r || {};
+  await h.store.create('settings', { ...cur, briefEmail: !!on }, { id: MAIL_REF.id });
+}
 async function brief(h, size) {
   const on = P.get('brief') === '1', state = typeof Notification === 'undefined' ? 'none' : Notification.permission;
   if (size === 'S') return big(on ? BRIEF_AT : 'Off', 'daily brief') + foot(btn(on ? 'brief.off' : 'brief.on', on ? 'Turn off' : 'Turn on', on ? 'btn--secondary' : 'btn--primary'));
-  const today = await briefLine(h, h.today());
+  const today = await briefLine(h, h.today()), mail = await mailOn(h);
   return `<p class="tcd-pick">${esc(today)}</p>` + sub(!on ? 'Get this as a notification each morning.' : state === 'granted' ? `Notification at ${BRIEF_AT} each day.` : 'Notifications are blocked for this site, so it shows here only.') +
-    foot(btn(on ? 'brief.off' : 'brief.on', on ? 'Turn off' : 'Turn on', on ? 'btn--secondary' : 'btn--primary'));
+    (mail ? sub(`Email too is on. It is sent in the morning once email is switched on for ${BRAND.name}.`) : '') +
+    foot(btn(on ? 'brief.off' : 'brief.on', on ? 'Turn off' : 'Turn on', on ? 'btn--secondary' : 'btn--primary') + btn(mail ? 'brief.mailoff' : 'brief.mail', mail ? 'Stop email' : 'Email too', 'btn--secondary'));
 }
 
 const KIND = { dayplan, roulette, outcal, brief };
@@ -214,6 +224,10 @@ async function act(name) {
   if (name === 'brief.on' || name === 'brief.off') {
     const on = name === 'brief.on'; await setBrief(h, on); await redraw('brief');
     return say(on ? 'Daily brief is on' : 'Daily brief is off', async () => { await setBrief(h, !on); await redraw('brief'); });
+  }
+  if (name === 'brief.mail' || name === 'brief.mailoff') {
+    const on = name === 'brief.mail'; await setMail(h, on); await redraw('brief');
+    return say(on ? 'Email brief is on' : 'Email brief is off', async () => { await setMail(h, !on); await redraw('brief'); });
   }
   return null;
 }

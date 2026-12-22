@@ -212,3 +212,4 @@
 body.is-dragging{user-select:none;-webkit-user-select:none}
 
 .sheet-foot:has([data-act="td.bulk.done|sheet"]),.sheet-f:has([data-act="td.bulk.done|sheet"]){flex-wrap:wrap}
+.share>.av-s{flex:0 0 20px}   /* the avatar keeps its round shape beside the words */

@@ -29,7 +29,7 @@ export function createModel({ engine, today, people = () => [], me = () => '', k
   const order = () => active().slice().sort((x, y) => (x.dueToday ? 0 : 2) + (x.today || x.linked ? 1 : 0) - ((y.dueToday ? 0 : 2) + (y.today || y.linked ? 1 : 0)));
   const finished = () => rows().filter((r) => r.st === 'kept' || r.st === 'failed'), claimed = () => rows().filter((r) => r.st === 'claimed');
   const prizeOf = (r) => (r.p.prize && r.p.prize.name) || '';
-  const srcName = (p) => (p.src && SRC[p.src.type] ? SRC[p.src.type].g : 'another app');
+  const srcName = (p) => (p.src && SRC[p.src.type] ? (SRC[p.src.type].g === 'Outside' ? SRC[p.src.type].label.split(' ')[0] : SRC[p.src.type].g) : 'another app');
   // the short line under a pledge name
   function sub(r, short) {
     const { p, c } = r, left = plural(c.daysLeft, 'day') + ' left', pz = prizeOf(r), wk = r.st === 'active' && weekNow(r.v, b().today);

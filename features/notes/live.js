@@ -19,9 +19,12 @@ import { sanitize } from './dom.js';
 import { pause } from './widget.js';
 
 const ALL = { note: noteSheet, all: allSheet, new: newSheet, task: taskSheet, ...SHEETS2, ...SHEETS3, ...SHEETS4 };
-const DETENT = { note: 'large', all: 'large', new: 'large', share: 'large', lock: 'large', settings: 'large', history: 'medium', io: 'medium', attach: 'large', more: 'medium', reset: 'medium', tags: 'medium', insights: 'medium', section: 'medium', task: 'large', help: 'large', draw: 'large', voice: 'medium', place: 'large', pic: 'medium', shared: 'large', from: 'medium', folders: 'large', links: 'medium', ai: 'medium', report: 'large' };
+const DETENT = { note: 'large', all: 'large', new: 'large', share: 'large', lock: 'large', settings: 'large', history: 'medium', io: 'medium', attach: 'large', more: 'medium', reset: 'medium', tags: 'medium', insights: 'medium', section: 'medium', task: 'large', help: 'large', draw: 'large', voice: 'medium', place: 'large', pic: 'medium', shared: 'large', from: 'medium', due: 'medium', look: 'medium', folders: 'large', links: 'medium', ai: 'medium', report: 'large' };
 export function makeLive(ctx) {
-  const { engine } = ctx; let handle = null, S = null, menu = null, ed = null;
+  const { engine } = ctx; let handle = null, S = null, menu = null, ed = null, P = null, PH = null;
+  // the laptop page (laptop.js) sets ctx.lap: the open list or note is then a pane of that page, not a sheet; every other sheet stays a (side) sheet over it
+  const lapOn = () => !!(ctx.lap && ctx.lap.on());
+  const host = () => (S && S.type === 'note' ? [handle, S] : lapOn() && P ? [PH, P] : [null, null]);
   const V = () => ctx.V(), refresh = (o) => ctx.refresh(o);
   const say = (message, undo, o = {}) => {
     const go = () => { toast({ message, kind: o.kind || 'ok', action: undo ? { label: 'Undo', run: async () => { if (o.undoRun) await o.undoRun(); else { await undo(); await refresh(); } toast({ message: 'Undone' }); placeToast(); } } : o.action || null }); placeToast(); };
@@ -36,7 +39,7 @@ export function makeLive(ctx) {
   const boxes = (items) => { const kid = new Set(items.filter((x) => x.done && x.parent).map((x) => x.parent)); return new Map(items.map((x) => [x.id, x.done ? 'true' : kid.has(x.id) ? 'mixed' : 'false'])); };
   // no layout is read here: only writes, so the browser lays the change out once, in its own frame
   function patchTicks(id, before, byKeys) {
-    const el = handle && handle.el, ul = el && S && S.type === 'note' && S.id === id && el.querySelector(`ul.nt-items[data-list="${id}"]`); if (!ul) return true;
+    const [h, S] = host(), el = h && h.el, ul = el && S.id === id && el.querySelector(`ul.nt-items[data-list="${id}"]`); if (!ul) return true;
     const head = V().by.get(id), items = engine.itemsOf(id), now = boxes(items), changed = items.filter((x) => now.get(x.id) !== before.get(x.id));
     if (!head || !engine.headOf(id) || engine.headOf(id).archived || changed.length > 40) return false;   // the whole list changed (a reset when all is ticked): redraw it
     const L = { ...head, items, kidSet: null }, want = rowKeys(V(), L, S), at = new Map(want.map((r, i) => [r.k, i])), dom = new Map([...ul.children].map((li) => [li.dataset.k, li])), moved = new Set(changed.map((x) => x.id));
@@ -62,7 +65,7 @@ export function makeLive(ctx) {
     const hid = (L.hide || 'sink') === 'hide' ? engine.hiddenCount(id) : 0, line = el.querySelector('.nt-hid');
     if (line && hid) line.firstElementChild.textContent = hid + ' ticked hidden'; else if (line) line.remove(); else if (hid) { const f = el.querySelector('.nt-add'); if (f) f.insertAdjacentHTML('beforebegin', hiddenLine(hid, S)); }
   }
-  const settled = async () => { while (handle && handle.el.dataset.filling) await frame(); };   // rows still arriving: let them land first
+  const settled = async () => { let h; while ((h = host()[0]) && h.el.dataset.filling) await frame(); };   // rows still arriving: let them land first
   const afterTick = async (id, before, byKeys) => { await settled(); if (!patchTicks(id, before, byKeys)) return refresh(); await frame(); return refresh({ sheet: false }); };
   ctx.tick = async (id, itemId, byKeys) => {
     await ctx.ensure(); const before = boxes(engine.itemsOf(id)); let r;
@@ -80,36 +83,62 @@ export function makeLive(ctx) {
   document.addEventListener('keydown', (e) => { if (menu && e.key === 'Escape') { e.stopPropagation(); ctx.closeMenu(); } });
   // ---- sheets ----
   const draw = (v) => ALL[S.type](v || V(), S);
-  ctx.rows = (st) => { const x = allSheet(V(), st).b, d = document.createElement('div'); d.innerHTML = x; const r = d.querySelector('[data-res]'); return r ? r.innerHTML : ''; };
+  ctx.rows = (st) => { const x = allSheet(V(), st).b, d = document.createElement('template'); d.innerHTML = x; const r = d.content.querySelector('[data-res]'); queueMicrotask(fillRest); return r ? r.innerHTML : ''; };
+  let restGen = 0;
+  async function fillRest() {
+    const mine = ++restGen, rest = S && S.type === 'all' && S.rest; if (!rest) return;
+    for (let i = 0; i < rest.length; i += 20) { await frame(); const ul = mine === restGen && handle && handle.el.querySelector('[data-res] ul'); if (!ul) return; ul.insertAdjacentHTML('beforeend', rest.slice(i, i + 20).map((f) => f()).join('')); }
+  }
+  ctx.fillRest = fillRest;
+  // the person's groups come from the server: asked once per share sheet, after it is on screen
+  function askGroups() { if (!S || S.asked) return; S.asked = true; const at = S; engine.circlesRefresh().then((r) => { if (r.ok && S && S.type === 'share') { S.asked = at.asked = true; requestAnimationFrame(() => { if (S && S.type === 'share') redrawSheet(V()); }); } }).catch(() => {}); }
   ctx.show = async (type, state = {}) => {
+    if (lapOn() && (type === 'note' || type === 'all')) {
+      await ctx.ensure(); ctx.closeMenu(); if (handle) { const h = handle; handle = null; S = null; h.close(true); }
+      return type === 'all' ? ctx.lap.all(state) : ctx.lap.note(state);
+    }
     await ctx.ensure(); if (type === 'insights' && ctx.deps.insights) ctx.ins = await ctx.deps.insights(engine).catch(() => []); await ctx.rebuild(); if (S && S.back) delete state.back; S = { type, ...state }; if (type === 'note' && S.id && state.sug === undefined) { S.sug = engine.autoMode('NOTES-TAG') === 'ask' ? engine.suggestTags(S.id) : []; } await pause(); if (!S) return;
-    if (type === 'share' && !S.asked) { S.asked = true; engine.circlesRefresh().then((r) => { if (r.ok && S && S.type === 'share') redrawSheet(V()); }).catch(() => {}); }
     const c = draw(); ctx.closeMenu(); await pause(); if (!S) return;
     if (handle && handle.el.isConnected) { const el = handle.el; el.querySelector('h3').textContent = c.t; el.dataset.sheetName = type; el.dataset.detent = DETENT[type] || 'medium';
-      if (sameList(handle.body, c)) return update(c); gen++; delete el.dataset.filling; if (!c.rows) { handle.body.innerHTML = c.b; return; } return open(handle, c); }
+      if (type === 'share') askGroups(); if (sameList(handle.body, c)) return update(handle, c); handle.gen++; delete el.dataset.filling; if (!c.rows) { handle.body.innerHTML = c.b; if (type === 'all') fillRest(); return; } return open(handle, c); }
     handle = openSheet({ title: c.t, body: c.rows ? '' : c.b, footer: '', detent: DETENT[type] || 'medium', onClose: () => { ctx.stopMedia(); if (me === handle) { handle = null; S = null; } } });
+    handle.gen = 0;
     if (type === 'note' && S.id) requestAnimationFrame(() => setTimeout(() => ctx.autoTag(state.id), 0));
     const me = handle; handle.el.dataset.app = 'notes'; handle.el.dataset.sheetName = type; handle.el.classList.add('wsheet');
-    for (const ev of ['input', 'change', 'submit']) handle.el.addEventListener(ev, onForm);
-    handle.el.addEventListener('click', onFmt); handle.el.addEventListener('keydown', (e) => itemKeys(ctx, e)); itemDrag(ctx, handle.el);
-    handle.el.addEventListener('mousedown', (e) => { if (e.target.closest('[data-fmt]')) e.preventDefault(); }); // the text keeps the cursor (and the toolbar stays)
+    wire(handle.el);
     if (c.rows) await open(me, c);
     if (type === 'draw') ctx.bindDraw();
+    if (type === 'all') fillRest();
+    if (type === 'share') askGroups();
   };
   // ---- a list is drawn in slices: the frame, the top of the sheet, the first screenful of rows, what is under the list, then the other rows ----
   const frame = () => new Promise((r) => requestAnimationFrame(() => pause().then(r)));
-  let gen = 0;
+  function wire(el) {
+    for (const ev of ['input', 'change', 'submit']) el.addEventListener(ev, onForm);
+    el.addEventListener('click', onFmt); el.addEventListener('keydown', (e) => itemKeys(ctx, e)); itemDrag(ctx, el);
+    el.addEventListener('mousedown', (e) => { if (e.target.closest('[data-fmt]')) e.preventDefault(); });   // the text keeps the cursor (and the toolbar stays)
+  }
+  // the laptop page's editor pane: el is the pane, body its scrolling part
+  ctx.pane = (el, body) => { if (!PH || PH.el !== el) { PH = { el, body, gen: 0 }; wire(el); } return PH; };
+  ctx.paneState = (st) => { if (st !== undefined) { P = st && { type: 'note', ...st }; if (!st) PH = null; } return P; };
+  ctx.drawPane = async (v, c) => {
+    const h = PH; if (!h) return;
+    if (sameList(h.body, c)) { await update(h, c); return; }
+    h.gen++; delete h.el.dataset.filling;
+    if (c.rows) { await open(h, c); return; }
+    const y = h.body.scrollTop, q = parse(c.b).content; if (h.body.firstElementChild && h.body.childNodes.length === q.childNodes.length) patch(h.body, q); else h.body.replaceChildren(q); h.body.scrollTop = y;
+  };
   const parse = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t; };
   const sameList = (body, c) => { const u = c.rows && body.querySelector('ul.nt-items'); return !!u && c.b.includes(`data-list="${u.dataset.list}"`); };
   async function open(h, c) {
-    const mine = ++gen, live = () => mine === gen && h.el.isConnected, tpl = parse(c.b), ul = tpl.content.querySelector('ul.nt-items');
+    const mine = ++h.gen, live = () => mine === h.gen && h.el.isConnected, tpl = parse(c.b), ul = tpl.content.querySelector('ul.nt-items');
     if (!ul) { h.body.innerHTML = c.b; return; }
     const under = []; while (ul.nextSibling) { under.push(ul.nextSibling); ul.nextSibling.remove(); }
     h.el.dataset.filling = '1'; await frame(); if (!live()) return; h.body.replaceChildren(tpl.content); await frame(); if (!live()) return;
     const at = fillRows(h, c.rows.slice(0, FIRST), mine, { partial: true }); await at; if (!live()) return; await frame(); if (!live()) return;
     ul.after(...under);
     const rest = frame().then(() => (live() ? fillRows(h, c.rows, mine) : null)).then(() => { if (live()) delete h.el.dataset.filling; });
-    if (S && (S.edit || S.draft)) await rest;
+    const st = h === PH ? P : S; if (st && (st.edit || st.draft)) await rest;
   }
   // rows are matched by key: one that did not change is left alone (the scroll position, focus and find-in-page stay), one that did is swapped
   const FIRST = 8, BUDGET = 8, MOST = 8;
@@ -117,7 +146,7 @@ export function makeLive(ctx) {
     const body = h.body, ul = body.querySelector('ul.nt-items'); if (!ul) return;
     const have = new Map([...ul.children].map((li) => [li.dataset.k, li])), maker = document.createElement('template'); let cursor = ul.firstElementChild, i = 0;
     while (i < rows.length) {
-      if (mine !== gen || !h.el.isConnected) return;
+      if (mine !== h.gen || !h.el.isConnected) return;
       const t0 = performance.now(), y = keep ? body.scrollTop : 0; let made = 0;
       for (; i < rows.length && made < MOST && performance.now() - t0 < BUDGET; i++) {
         const r = rows[i], html = r.html(); let li = have.get(r.k);
@@ -132,10 +161,10 @@ export function makeLive(ctx) {
     if (!partial) { const want = new Set(rows.map((r) => r.k)); for (const li of [...ul.children]) if (!want.has(li.dataset.k)) li.remove(); }
   }
   // the same list again (a tick, an edit, a change from the other phone): patch what is around the rows, then the rows
-  async function update(c) {
-    const h = handle, mine = ++gen, body = h.body, y = body.scrollTop, tpl = parse(c.b); let p = body.querySelector('ul.nt-items'), q = tpl.content.querySelector('ul.nt-items');
+  async function update(h, c) {
+    const mine = ++h.gen, body = h.body, y = body.scrollTop, tpl = parse(c.b); let p = body.querySelector('ul.nt-items'), q = tpl.content.querySelector('ul.nt-items');
     while (p !== body) { around(p, q, 'previousSibling'); around(p, q, 'nextSibling'); p = p.parentNode; q = p === body ? q : q.parentNode; }
-    body.scrollTop = y; h.el.dataset.filling = '1'; await fillRows(h, c.rows, mine, { keep: true }); if (mine === gen) delete h.el.dataset.filling;
+    body.scrollTop = y; h.el.dataset.filling = '1'; await fillRows(h, c.rows, mine, { keep: true }); if (mine === h.gen) delete h.el.dataset.filling;
   }
   function around(p, q, side) {
     const list = (n) => { const out = []; for (let s = n[side]; s; s = s[side]) out.push(s); return side === 'previousSibling' ? out.reverse() : out; };
@@ -148,28 +177,29 @@ export function makeLive(ctx) {
   function patch(a, b) { const x = [...a.childNodes], y = [...b.childNodes]; if (x.length !== y.length) { a.replaceChildren(...y); return; }
     for (let i = 0; i < x.length; i++) { const p = x[i], q = y[i]; if (p.nodeType === 1 && q.nodeType === 1 && p.outerHTML === q.outerHTML) continue; if (same(p, q) && p.nodeType === 1) patch(p, q); else if (p.nodeType === 3 && q.nodeType === 3) p.data = q.data; else p.replaceWith(q); } }
   function redrawSheet(v) {
+    if (lapOn()) ctx.lap.redraw(v);
     if (!handle || !handle.el.isConnected || !S) return; const ae = document.activeElement, inSheet = handle.el.contains(ae);
     if (inSheet && ae.matches('input[data-in],textarea[data-in],input[type="password"],.nt-ed,[data-key="add"]')) return; if (S.type === 'note' && !v.by.get(S.id)) return ctx.closeSheet(); if (S.type === 'draw' || (S.type === 'voice' && S.rec)) return;
     if (S.type === 'note' && handle.el.dataset.filling && !handle.body.querySelector('ul.nt-items')) return;   // still opening: it draws the newest rows itself
     const c = draw(v), body = handle.body, y = body.scrollTop, fa = inSheet && ae.dataset && ae.dataset.act, el = handle.el; el.querySelector('h3').textContent = c.t;
     const refocus = () => { if (!fa || (el.contains(document.activeElement) && document.activeElement !== el.querySelector('h3'))) return; const to = [...el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (to && !to.disabled) try { to.focus({ preventScroll: true }); } catch { /* gone */ } };
-    if (sameList(body, c)) { update(c).then(refocus); return; }
-    gen++; delete el.dataset.filling; if (c.rows) { open(handle, c).then(refocus); return; }
-    patch(body, parse(c.b).content); body.scrollTop = y; refocus();
+    if (sameList(body, c)) { update(handle, c).then(refocus); return; }
+    handle.gen++; delete el.dataset.filling; if (c.rows) { open(handle, c).then(refocus); return; }
+    patch(body, parse(c.b).content); body.scrollTop = y; refocus(); if (S.type === 'all') fillRest();
   }
-  ctx.closeSheet = () => { if (!handle) return; const h = handle; handle = null; S = null; h.close(true); };
+  ctx.closeSheet = () => { if (!handle) { if (lapOn()) ctx.lap.deselect(); return; } const h = handle; handle = null; S = null; h.close(true); };
     async function onForm(e) {
     const t = e.target; if (e.type === 'submit') { const f = t.closest && t.closest('[data-form^="nt."]'); if (!f) return; e.preventDefault(); const k = f.dataset.form, i = k.indexOf('|'), fn = acts[i < 0 ? k : k.slice(0, i)]; if (fn) await call(fn, i < 0 ? '' : k.slice(i + 1), f, e); return; }
     if (t.matches('.nt-ed')) { clearTimeout(ed); ed = setTimeout(async () => { await engine.setHtml(t.dataset.ed, sanitize(t.innerHTML)); ctx.softRefresh(); }, 600); return; }
     const key = e.type === 'input' ? t.dataset && t.dataset.in : t.dataset && (t.dataset.chg || t.dataset.in); if (!key) return; const i = key.indexOf('|'), base = i < 0 ? key : key.slice(0, i), fn = acts[base + (e.type === 'input' ? '.in' : '.chg')] || acts[base + '.in'];
     if (fn) await call(fn, i < 0 ? '' : key.slice(i + 1), t, e);
   }
-  function onFmt(e) { const b = e.target.closest('[data-fmt]'); if (!b) return; e.preventDefault(); const el = handle.el.querySelector('.nt-ed'); if (el) { el.focus(); document.execCommand(b.dataset.fmt); el.dispatchEvent(new Event('input', { bubbles: true })); } }
-  ctx.sheet = () => S; ctx.sheetEl = () => (handle ? handle.el : null); ctx.redrawSheet = redrawSheet;
+  function onFmt(e) { const b = e.target.closest('[data-fmt]'); if (!b) return; e.preventDefault(); const el = e.currentTarget.querySelector('.nt-ed'); if (el) { el.focus(); document.execCommand(b.dataset.fmt); el.dispatchEvent(new Event('input', { bubbles: true })); } }
+  ctx.sheet = () => S || (lapOn() ? P : null); ctx.sheetEl = () => (handle ? handle.el : lapOn() && PH ? PH.el : null); ctx.redrawSheet = redrawSheet;
   const acts = { ...makeActs(ctx), ...makeActs2(ctx), ...makeActs3(ctx) };
-  return { say, show: ctx.show, acts, openMenu: ctx.openMenu, redrawSheet,
+  return { say, show: ctx.show, acts, ctx, openMenu: ctx.openMenu, redrawSheet,
     click(t, e) { const a = t.dataset.act, i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
-      if (k === 'nt.menu') { const [ty, ar] = v.split('|'); ctx.openMenu(ty, ar, t); return; } const f = acts[k]; if (!f) return; if (t.matches('input.toggle')) { setTimeout(() => call(f, v, t, e), 0); return; } call(f, v, t, e); },
+      if (k === 'nt.menu') { const [ty, ar] = v.split('|'); ctx.openMenu(ty, ar, t); return; } const f = acts[k]; if (!f) return; if (lapOn() && t.closest('#notes-menu-root') && k !== 'nt.person') ctx.closeMenu(); if (t.matches('input.toggle')) { setTimeout(() => call(f, v, t, e), 0); return; } call(f, v, t, e); },
     form: onForm,
     paste(t, text) { return call(acts['nt.paste'], '', t, null, text); } };
   async function call(f, v, t, e, x2) { try { await f(v, t, e, x2); } catch (x) { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); placeToast(); } }

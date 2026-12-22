@@ -2,6 +2,7 @@
 import { ic, esc, say, formSheet, head, list, sw, button, note, info } from './settings-ui.js';
 import { isPaused, pauseSharing } from './pause.js';
 import { NAMED, avatarColour, readColours, writeColour, keepColours } from './settings-colours.js';
+import { BRAND } from '../../core/brand.js';
 
 const COLOURS = NAMED;
 const HOUSEHOLD_MAX = 2;       // functions/config/sharing.js LIMITS.household
@@ -17,7 +18,7 @@ function account(ctx) {
   return formSheet('Account', async () => (await load(), '') + `<label class="set-field"><span>Your name</span><input class="input" data-name data-enter="a.name" maxlength="40" value="${esc(me().displayName || '')}" autocomplete="name"></label>` +
     button('a.name', 'Save name') + head('Your colour') +
     `<div class="chips" role="radiogroup" aria-label="Your colour">${COLOURS.map(([n, c]) => `<button type="button" class="chip" role="radio" aria-checked="${mine === c}" data-act="a.colour|${n}"><span aria-hidden="true" style="width:14px;height:14px;border-radius:50%;background:${c};display:inline-block"></span>${n[0].toUpperCase() + n.slice(1)}</button>`).join('')}</div>` +
-    (sure ? note('Sign out of Home Hub on this device?') + button('a.signout', 'Yes, sign out', 'btn--danger') + button('a.no', 'Stay signed in', 'btn--neutral') : button('a.ask', 'Sign out', 'btn--danger')) +
+    (sure ? note(`Sign out of ${BRAND.name} on this device?`) + button('a.signout', 'Yes, sign out', 'btn--danger') + button('a.no', 'Stay signed in', 'btn--neutral') : button('a.ask', 'Sign out', 'btn--danger')) +
     head('Delete account') + (runAt ? note(`Your account and its data are deleted on ${new Date(runAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}.`) + button('a.undelete', 'Keep my account', 'btn--primary')
       : deleting ? note('Everything of yours is deleted after 14 days. You can stop it until then.') + button('a.delete', 'Yes, delete my account', 'btn--danger') + button('a.keepaccount', 'Keep it', 'btn--neutral') : button('a.askdelete', 'Delete account', 'btn--neutral')),
   async (k, v, el, s) => {
@@ -50,16 +51,22 @@ function later(message, run, s) {
 const DAY = 864e5;
 
 function sharing(ctx) {
-  let code = '', sure = '', paused = false;
+  let code = '', sure = '', paused = false, choice = null, each = null;
   const id = ctx.identity;
+  // my own share records: the store's own space, named only while the other person's day is showing (there "my own" would mean theirs)
+  const mineKey = () => (ctx.people?.viewing ? id.me().uid : undefined);
   return formSheet('Sharing', async () => {
     if (id.household()) paused = await ctx.hub().then((hub) => isPaused(hub.store, id.me().uid, hub.now())).catch(() => false);
-    const h = id.household(), me = id.me();
+    const h = id.household(), me = id.me(), other = h?.members.find((m) => m.uid !== me?.uid);
+    // loaded with the sheet, not with the app
+    const sh = other && await import('./settings-sharing.js'), { readChoice } = sh ? await import('../../data/sharing-choice.js') : {};
+    if (sh) { choice = readChoice(await ctx.hub().then((hub) => sh.readShares(hub.store, mineKey()))); if (each === null) each = !!Object.keys(choice.apps).length; }
     if (!h) return note('Share with someone you live with.') + `<label class="set-field"><span>Household name</span><input class="input" data-hh data-enter="s.create" maxlength="40" value="Home"></label>` + button('s.create', 'Start a household', 'btn--primary', 'user-plus') +
       head('Have an invite code?') + `<label class="set-field"><span>Invite code</span><input class="input" data-code data-enter="s.join" autocomplete="off" autocapitalize="characters"></label>` + button('s.join', 'Join', 'btn--secondary');
     const others = h.members.filter((m) => m.uid !== me?.uid), full = h.members.length >= HOUSEHOLD_MAX;
     return head(h.name || 'Household') + list(h.members.map((m) => info(m.displayName + (m.uid === me?.uid ? ' (you)' : ''), m.uid === me?.uid ? 'Signed in here' : 'Sees what you share')).join('')) +
       (code && !full ? list(info(code, 'Invite code. Send it to the person joining.', button('s.copy', 'Copy', 'btn--secondary btn--s'))) : '') +
+      (sh ? sh.sharingBlock({ other: other.displayName, choice, each, starter: h.createdBy === other.uid }) : '') +
       list(sw('Pause sharing for 24 hours', '', 's.pause', paused)) +
       (full ? note(`Your household is full (${HOUSEHOLD_MAX} people).`) : button('s.invite', 'Invite someone', 'btn--primary', 'user-plus')) +
       others.map((m) => (sure === 'remove' ? button('s.remove', 'Yes, remove ' + m.displayName, 'btn--danger') : button('s.askremove', 'Remove ' + m.displayName, 'btn--neutral'))).join('') +
@@ -70,6 +77,8 @@ function sharing(ctx) {
       else if (k === 's.join') { const c = s.el.querySelector('[data-code]').value.trim(); if (!c) { say('Type the invite code first.', null, 'error'); return false; } await id.join(c); say('Joined'); }
       else if (k === 's.invite') { const r = await id.invite(); code = r?.code || ''; if (!code) say('Invites work once you are signed in with your own account.'); }
       else if (k === 's.copy') { await navigator.clipboard?.writeText(code); say('Code copied'); }
+      else if (k === 's.each') each = el.checked;
+      else if (k === 's.all' || k === 's.app') { const hub = await ctx.hub(); await (await import('./settings-sharing.js')).change(hub.store, mineKey(), k, v, s); }
       else if (k === 's.askremove') sure = 'remove'; else if (k === 's.askleave') sure = 'leave';
       else if (k === 's.pause') { const hub = await ctx.hub(), uid = id.me().uid, on = el.checked; await pauseSharing(hub.store, uid, on ? hub.now() + DAY : 0); say(on ? 'Sharing paused for 24 hours' : 'Sharing resumed', async () => { await pauseSharing(hub.store, uid, on ? 0 : hub.now() + DAY); s.draw(); }); }
       else if (k === 's.remove') { sure = ''; later('Removing from your household', () => id.removePartner(), s); }

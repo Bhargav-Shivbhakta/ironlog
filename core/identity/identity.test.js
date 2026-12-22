@@ -18,14 +18,15 @@ function world() {
     const auth = authService.client(); const bus = createBus({ now: () => clock.t });
     const backend = createMemoryBackend({ server }); const store = createStore({ backend, bus });
     const functions = createFakeFunctions({ server, authService, clock: () => clock.t, caller: () => auth.current()?.uid });
-    const id = createIdentity({ auth, functions, store, bus, allowSignUp });
+    const id = createIdentity({ auth, functions, store, bus, allowSignUp, now: () => clock.t });
     store.plug({ session: id.session, permit: () => false });
     const events = []; for (const t of ['session.changed', 'household.changed', 'profile.changed']) bus.on(t, (e) => events.push([t, e.data]));
     return { id, auth, bus, store, events, backend };
   };
   return { server, authService, clock, person };
 }
-const signedUp = async (w, email) => { const p = w.person(); await p.id.ready; await p.id.signUp({ email, password: 'sample-pass-1' }); await settle(); return p; };
+const ADULT = { birthDate: '1990-03-04', accept: { terms: true, privacy: true, notMedical: true, healthData: true } };
+const signedUp = async (w, email) => { const p = w.person(); await p.id.ready; await p.id.signUp({ email, password: 'sample-pass-1', ...ADULT }); await settle(); return p; };
 
 test('sign-up creates the profile; session, store plug and me() agree; session.changed fires', async () => {
   const w = world(); const a = await signedUp(w, 'sam@example.test');
@@ -133,4 +134,45 @@ test('forgot password: a reset email for an account, the same answer for an unkn
   assert.deepEqual(await a.id.resetPassword('nobody@example.test'), { sent: true }, 'an unknown address gets the same answer');
   assert.deepEqual(w.authService.resets, ['alex@example.test'], 'only the real account gets a link');
   await assert.rejects(a.id.resetPassword('not-an-email'), (e) => /invalid-email/.test(e.code));
+});
+
+// ---------------- launch: age, consents, verification, sign out everywhere (LAUNCH-READINESS LG-5, LG-6, AC-1, AC-7) ----------------
+test('sign-up age gate: under 18 (and so under 13) or an impossible date makes no account at all; every consent box is needed', async () => {
+  const w = world(); const p = w.person(); await p.id.ready;
+  for (const [birthDate, code] of [['2015-01-01', 'account/too-young'], ['2009-06-01', 'account/too-young'], ['2008-12-18', 'account/too-young'], ['2001-02-30', 'account/birth-date'], ['2030-01-01', 'account/birth-date'], ['', 'account/birth-date']])
+    await assert.rejects(p.id.signUp({ email: 'kid@example.test', password: 'sample-pass-1', birthDate, accept: ADULT.accept }), (e) => e.code === code, birthDate);
+  for (const k of ['terms', 'privacy', 'notMedical', 'healthData'])
+    await assert.rejects(p.id.signUp({ email: 'kid@example.test', password: 'sample-pass-1', birthDate: '1990-01-01', accept: { ...ADULT.accept, [k]: false } }), (e) => e.code === 'account/consent', k);
+  assert.equal(w.authService.users.size, 0, 'no account was made'); assert.equal(p.id.session(), null);
+  const r = await p.id.signUp({ email: 'adult@example.test', password: 'sample-pass-1', birthDate: '2008-12-17', accept: ADULT.accept });   // 18 today
+  assert.ok(r.uid); await settle(); assert.equal(w.server.read(`users/${r.uid}`).ageBand, '18-29');
+});
+test('the server refusing the age deletes the seconds-old account; a server that cannot be reached leaves the step for the next start', async () => {
+  const w = world(); const p = w.person(); await p.id.ready; const deleted = [];
+  p.auth.deleteCurrent = async () => { deleted.push(p.auth.current().uid); };
+  const realCall = p.id; void realCall;
+  const tooYoung = createIdentity({ auth: p.auth, functions: { call: async () => { throw Object.assign(new Error('account.tooYoung'), { code: 'functions/failed-precondition', details: { code: 'account.tooYoung' } }); } }, store: p.store, bus: p.bus, allowSignUp: true, now: () => w.clock.t });
+  await assert.rejects(tooYoung.signUp({ email: 'a@example.test', password: 'sample-pass-1', ...ADULT }), (e) => e.code === 'account/too-young'); assert.equal(deleted.length, 1);
+  const saved = []; const pending = { save: (x) => saved.push(x), load: () => saved[saved.length - 1] || null, clear: () => { saved.length = 0; } };
+  let up = false; const calls = [];
+  const fns = { call: async (n, d) => { calls.push([n, d]); if (!up) throw Object.assign(new Error('unavailable'), { code: 'functions/unavailable' }); return { ageBand: '30-44' }; } };
+  const auth2 = w.authService.client(); const later = createIdentity({ auth: auth2, functions: fns, store: p.store, bus: p.bus, allowSignUp: true, pending, now: () => w.clock.t }); await later.ready;
+  const r = await later.signUp({ email: 'b@example.test', password: 'sample-pass-1', ...ADULT }); assert.equal(r.setupPending, true); assert.deepEqual(saved, [{ birthDate: '1990-03-04', accept: true }]);
+  await settle(); assert.equal(await later.finishSignup(), false); up = true; assert.equal(await later.finishSignup(), true); assert.deepEqual(saved, []);
+  assert.deepEqual(calls.at(-1), ['completeSignup', { birthDate: '1990-03-04', accept: { terms: true, privacy: true, notMedical: true, healthData: true } }]);
+  assert.equal(await later.finishSignup(), false, 'nothing left to finish');
+});
+test('verification: unknown counts as verified (dev), a send goes to Auth, checkVerified reloads and remembers it', async () => {
+  const w = world(); const p = w.person(); await p.id.ready; assert.equal(p.id.emailVerified(), true);
+  await assert.rejects(p.id.sendVerification(), (e) => e.code === 'unavailable');
+  let n = 0; p.auth.sendVerification = async () => { n++; }; p.auth.reloadUser = async () => true;
+  await p.id.sendVerification(); assert.equal(n, 1);
+  assert.equal(await p.id.checkVerified(), true); assert.equal(p.id.emailVerified(), true);
+  const w2 = world(); const q = await signedUp(w2, 'v@example.test'); q.auth.reloadUser = async () => false; assert.equal(await q.id.checkVerified(), false);
+});
+test('sign out everywhere: the account is signed out on every device; AI consent goes to the server', async () => {
+  const w = world(); const a = await signedUp(w, 'sam@example.test'); const other = w.authService.client(); await other.signIn('sam@example.test', 'sample-pass-1');
+  assert.ok(other.current()); await a.id.signOutEverywhere(); await settle(); assert.equal(a.id.session(), null); assert.equal(other.current(), null);
+  const calls = []; const id = createIdentity({ auth: w.authService.client(), functions: { call: async (n, d) => { calls.push([n, d]); return {}; } }, store: a.store, bus: a.bus });
+  await id.setAiConsent(true); await id.setAiConsent('yes'); assert.deepEqual(calls, [['setConsent', { ai: true }], ['setConsent', { ai: false }]]);
 });

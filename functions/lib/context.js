@@ -13,7 +13,7 @@ function makeContext(o = {}) {
     secret: o.secret || ((n) => (typeof secrets === 'function' ? secrets(n) : secrets[n])),
     id: o.id || (() => crypto.randomUUID()),
     flags: o.flags || (async () => ({})),                 // () -> {killSwitch:{...}, degradeStep:0..4, adapters:{...}}
-    auth: o.auth || { setClaims: async () => {}, revokedAfter: async () => 0, deleteUser: async () => {}, email: async () => null },
+    auth: o.auth || { setClaims: async () => {}, revokedAfter: async () => 0, deleteUser: async () => {}, email: async () => null, revoke: async () => {} },   // revoke(uid): refresh tokens stop (sign out everywhere)
     tasks: o.tasks || { enqueue: async () => {} },         // enqueue({name, queue, atMs, data})
     fcm: o.fcm || { send: async () => ({ ok: true }) },    // send({token, notification, data, webpush}) -> {ok} | {ok:false, code}
     storage: o.storage || { put: async () => {}, get: async () => null, remove: async () => {}, removeSized: async () => null, signedUrl: async () => '', deletePrefix: async () => {} },

@@ -40,7 +40,7 @@ test('the real Identity engine runs on the dev backends: me and partner are the 
 test('the real Identity engine also runs on the node fake Auth service (the same engine, another backend)', async () => {
   const svc = createFakeAuthService(), auth = svc.client(); const bus = createBus({ strict: false });
   const id = createIdentity({ ...devIdentityBackends(), auth, bus, allowSignUp: true }); await id.ready; assert.equal(id.session(), null);
-  await id.signUp({ email: 'a@example.test', password: 'longenough1' }); await new Promise((r) => setTimeout(r, 5)); assert.ok(id.session().uid);
+  await id.signUp({ email: 'a@example.test', password: 'longenough1', birthDate: '1990-03-04', accept: { terms: true, privacy: true, notMedical: true, healthData: true } }); await new Promise((r) => setTimeout(r, 5)); assert.ok(id.session().uid);
 });
 test('the Time engine gives the banner its hour, minute, date and weekday in the device zone', () => {
   const t = createTime({ clock: () => Date.UTC(2026, 11, 17, 7, 40), zone: 'UTC' }); const p = t.toZone(t.now()); assert.deepEqual([p.hour, p.minute, p.date, p.weekday], [7, 40, '2026-12-17', 4]);

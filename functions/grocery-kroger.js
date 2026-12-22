@@ -9,7 +9,7 @@
 // Switch on: secrets KROGER_CLIENT_ID, KROGER_CLIENT_SECRET, KROGER_REDIRECT_URI (= the groceryKrogerCallback URL, registered with Kroger), ENC_KEY_1;
 //   flag config/flags.adapters.kroger.enabled; flags.publicBaseUrl (where to send the person back).
 const { fail, isApp } = require('./lib/errors');
-const { requireSignedIn } = require('./lib/entitled');
+const { requireSignedIn, requireEntitled, bundleActive } = require('./lib/entitled');
 const limit = require('./lib/limit');
 const http = require('./lib/http');
 const base = require('./adapters/base');
@@ -26,8 +26,10 @@ const basic = (ctx) => 'Basic ' + Buffer.from(`${ctx.secret('KROGER_CLIENT_ID')}
 const seal = (ctx, uid, v) => crypto.encrypt(ctx.secret, ctx.secret('ENC_CURRENT_KID') || '1', JSON.stringify(v), `kroger:${uid}`);
 const unseal = (ctx, uid, v) => JSON.parse(crypto.decrypt(ctx.secret, v, `kroger:${uid}`));
 
+// Sending to a Kroger cart is part of Grocery, so it needs the Home plan (docs/security/ENTITLEMENTS.md §5.2; LAUNCH-READINESS BL-9).
+// Status and Disconnect stay open to every signed-in account: a lapsed plan can always see and remove its own Kroger link.
 async function guard(ctx, req) {
-  const uid = await requireSignedIn(ctx, req, { verified: true });
+  const { uid } = await requireEntitled(ctx, req, { bundle: 'h' });
   await limit.hit(ctx, uid, 'kroger', RATE);
   await base.requireOn(ctx, 'kroger', 'kroger', SECRETS);
   return uid;
@@ -65,8 +67,8 @@ async function status(ctx, req) {
   const uid = await requireSignedIn(ctx, req, { verified: true });
   await limit.hit(ctx, uid, 'kroger', RATE);
   try { await base.requireOn(ctx, 'kroger', 'kroger', SECRETS); } catch { return { available: false, connected: false }; }
-  const rec = await get(ctx.db, `userSecrets/${uid}`);
-  return { available: true, connected: !!(rec && rec.kroger) };
+  const rec = await get(ctx.db, `userSecrets/${uid}`); const ent = await get(ctx.db, `entitlements/${uid}`);
+  return { available: true, connected: !!(rec && rec.kroger), entitled: bundleActive(ent, 'h', ctx.now()) };
 }
 // the address of Kroger's own sign-in page; the state is random, one use, 10 minutes, and the PKCE verifier never leaves the server
 async function connect(ctx, req) {
@@ -93,7 +95,7 @@ async function callback(ctx, query) {
   } catch (e) { ctx.log.info('refused', { fn: 'groceryKrogerCallback', uid: rec.uid, code: (e && e.code) || 'unknown', outcome: 'refused' }); return end(false, 502); }
 }
 async function disconnect(ctx, req) {
-  const uid = await requireSignedIn(ctx, req, { verified: true });
+  const uid = await requireSignedIn(ctx, req, { verified: false });
   await forget(ctx, uid);
   return { ok: true };
 }
@@ -121,6 +123,19 @@ async function match(ctx, req) {
   }
   return { matches, missed };
 }
+// this week's promotions on the person's own product names at their saved store (the same product search, at most 25 names a time)
+async function offers(ctx, req) {
+  await guard(ctx, req);
+  const d = req.data || {}, names = [...new Set((Array.isArray(d.productNames) ? d.productNames : []).map((n) => String(n || '').slice(0, 80)))].filter((n) => searchTerm(n).length >= 3).slice(0, 25);
+  if (!/^[A-Za-z0-9]{3,20}$/.test(String(d.locationId || ''))) return { offers: [], needStore: true };
+  const access = await appToken(ctx), out = [];
+  for (let i = 0; i < names.length; i += 5) await Promise.all(names.slice(i, i + 5).map(async (name) => {
+    const p = (await getJson(ctx, access, '/products', { 'filter.term': searchTerm(name), 'filter.locationId': d.locationId, 'filter.limit': '1' }))[0];
+    const price = (p && p.items && p.items[0] && p.items[0].price) || {}, now = Number(price.promo), was = Number(price.regular);
+    if (now > 0 && now < was) out.push({ store: 'Kroger', productName: name, price: now, was });
+  }));
+  return { offers: out };
+}
 // only what the person ticked
 async function add(ctx, req) {
   const uid = await guard(ctx, req);
@@ -132,4 +147,4 @@ async function add(ctx, req) {
   base.check(ctx, 'kroger', 'kroger', r.status === 204 ? { ...r, json: {} } : r);
   return { added: items.length };
 }
-module.exports = { status, connect, callback, disconnect, stores, match, add, SECRETS };
+module.exports = { status, connect, callback, disconnect, stores, match, add, offers, SECRETS };

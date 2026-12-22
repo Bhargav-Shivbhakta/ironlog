@@ -4,12 +4,13 @@ import { ic, esc, btn, tk, seg, stepper, mmss, plural } from './html.js';
 import { stepRow, feelSeg, reactChips, weeklyMoment, prodLine } from './widget-views.js';
 import { map56 } from './progress-views.js';
 import { longDate, dayWord } from './model-core.js';
+import { BRAND } from '../../core/brand.js';
 
 const FREQ = { daily: 'Every day', alt: 'Alternate nights', every: 'Every few days', weekdays: 'Some days a week', cycle: 'A repeating cycle', dates: 'On set dates' };
 export function step(m, D) {
   const f = m.find(D.step); if (!f) return { t: 'Step', b: '<p class="prose">This step is no longer in the routine.</p>' };
   const x = f.step, sec = f.sec, p = x.product ? m.prodOf(x.product) : null, on = x.done, t = m.S.timer, mine = t && t.prev === x.id;
-  const tim = x.wait ? `<div class="sgroup"><h4>Wait before the next step</h4><div class="timer"><span class="tbig"${mine ? ' data-tleft' : ''}>${mine ? mmss(m.tleft()) : mmss(x.wait * 60)}</span><div class="btnrow">${mine ? btn('timer|' + t.id, t.run ? 'Pause' : 'Resume', 'btn--secondary', t.run ? 'pause' : 'play') + btn('treset|' + x.id, 'Reset', 'btn--neutral', 'refresh-cw') : btn('timer|' + x.id, 'Start ' + x.wait + '-min wait', 'btn--secondary', 'timer')}</div></div><p class="prose-2">Starts by itself when you tick this step. Keep Home Hub open, or you’ll get a reminder.</p></div>` : '';
+  const tim = x.wait ? `<div class="sgroup"><h4>Wait before the next step</h4><div class="timer"><span class="tbig"${mine ? ' data-tleft' : ''}>${mine ? mmss(m.tleft()) : mmss(x.wait * 60)}</span><div class="btnrow">${mine ? btn('timer|' + t.id, t.run ? 'Pause' : 'Resume', 'btn--secondary', t.run ? 'pause' : 'play') + btn('treset|' + x.id, 'Reset', 'btn--neutral', 'refresh-cw') : btn('timer|' + x.id, 'Start ' + x.wait + '-min wait', 'btn--secondary', 'timer')}</div></div><p class="prose-2">Starts by itself when you tick this step. Keep ${BRAND.name} open, or you’ll get a reminder.</p></div>` : '';
   const prod = p ? `<div class="sgroup"><h4>Product</h4><div class="sbox" style="padding:12px 14px">${prodLine(m, p).replace('class="prod"', 'class="prod prod--flat"')}${p.pct <= 30 ? '' : `<div class="btnrow" style="margin-top:8px">${btn('refill|' + p.id, 'Refilled', 'btn--neutral', 'refresh-cw')}</div>`}</div></div>` : '';
   return { t: esc(x.name), sub: esc(sec.name) + (x.amount ? ' · ' + esc(x.amount) : '') + (x.optional ? ' · optional' : ''),
     b: (x.how ? `<p class="prose">${esc(x.how)}</p>` : '') + `<div class="kv" style="--n:3"><div><small>Amount</small><b class="kv-t">${esc(x.amount || '—')}</b></div><div><small>How often</small><b class="kv-t">${esc(x.freqLabel || FREQ[(x.freq || {}).t || 'daily'])}</b></div><div><small>Today</small><b class="kv-t">${x.due ? (on ? 'Done' : 'Due') : 'Not due'}</b></div></div>` + (x.note ? `<p class="prose-2">${esc(x.note)}.</p>` : '') + tim + prod,

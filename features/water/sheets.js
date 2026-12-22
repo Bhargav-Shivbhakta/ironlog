@@ -2,6 +2,7 @@
 // Each returns {t, sub, b, f}; widget.js draws it into the kit sheet. U-10: names only; an explanation sits behind its info button (D.info).
 import { ic, esc, btn, ibtn } from './html.js';
 import { seg, chips } from './controls.js';
+import { drinkPick, drinkNote, moreSettings } from './sheets-more.js';
 import { fmt, clock, toUnit, RULES, MESSAGES } from '../../engines/water/index.js';
 import { big, paceText, chart30, planItem, btnRow, dlabel, on, amt } from './views.js';
 
@@ -10,19 +11,19 @@ const input = (bind, val, aria, extra = '') => `<input class="input timein" type
 const act = (a, label, aria) => btn(a, label, 'btn--secondary', null, aria);
 
 export const logLabel = (v, ml) => `${ic('check', 'icon--s')}Log ${fmt(v.w, ml)}`;
-export const afterText = (v, D) => { const d = D.day, goal = d ? d.goal : v.goal, t = (d ? d.total : v.total) + (+D.cu || 0); return `After this: ${big(v, t)}, ${pctOf(t, goal)} % of the goal`; };
+export const afterText = (v, D) => { const d = D.day, goal = d ? d.goal : v.goal, kind = v.drinks.find((x) => x.id === D.drink), t = (d ? d.total : v.total) + Math.round((+D.cu || 0) * (kind ? kind.pct : 100) / 100); return `After this: ${big(v, t)}, ${pctOf(t, goal)} % of the goal`; };
 export function custom(v, D) {
   const ml = +D.cu || 0, d = D.day;
   return { t: 'Custom amount', sub: d ? dlabel(d.date) : `${big(v, v.total)} of ${big(v, v.goal)} so far`,
-    b: `<div class="stepline">${ibtn(`wt.cstep|-${RULES.customStep}`, 'minus', `${RULES.customStep} ml less`)}<span class="bigfield"><input class="input big-ml" type="text" inputmode="decimal" autocomplete="off" data-bind="cu.ml" value="${ml ? toUnit(v.w, ml) : ''}" aria-label="Amount in ${v.w.unit}"><small>${v.w.unit}</small></span>${ibtn(`wt.cstep|${RULES.customStep}`, 'plus', `${RULES.customStep} ml more`)}</div>` +
+    b: drinkPick(v, D) + `<div class="stepline">${ibtn(`wt.cstep|-${RULES.customStep}`, 'minus', `${RULES.customStep} ml less`)}<span class="bigfield"><input class="input big-ml" type="text" inputmode="decimal" autocomplete="off" data-bind="cu.ml" value="${ml ? toUnit(v.w, ml) : ''}" aria-label="Amount in ${v.w.unit}"><small>${v.w.unit}</small></span>${ibtn(`wt.cstep|${RULES.customStep}`, 'plus', `${RULES.customStep} ml more`)}</div>` +
       chips('Sizes', [100, 150, 200, 330, 750].map((x) => [String(x), fmt(v.w, x)]), String(ml), 'wt.cset') +
       `<div class="frow"><span class="lab">When did you drink it?</span>${input('cu.at', D.at, 'When did you drink it? Time, 24-hour', ' inputmode="numeric" maxlength="8"')}</div>` +
-      `<p class="wsub cafter" style="text-align:center">${afterText(v, D)}</p>`,
+      `<p class="wsub cafter" style="text-align:center">${afterText(v, D)}</p><p class="wsub cnote" style="text-align:center">${esc(drinkNote(v, D))}</p>`,
     f: `<button type="button" class="btn btn--primary" data-act="wt.clog"${ml > 0 ? '' : ' disabled'}>${logLabel(v, ml)}</button>` };
 }
 
 // what one planned drink can do, by its state (live waterPaint: now, skip, un-skip, untick, bell, remove)
-function rowActs(v, p, nx) {
+export function rowActs(v, p, nx) {
   const id = esc(p.id), at = clock(p.time); let h = '';
   if (p.s !== 'done' && p.fill > 0) h += act('wt.untick|' + id, 'Untick', 'Untick ' + at);
   if (p.skipped && p.s !== 'done') h += act('wt.skip|' + id, 'Un-skip', 'Un-skip ' + at);
@@ -46,14 +47,14 @@ export function plan(v, D) {
 
 export function days(v) {
   return { t: 'Last 30 days', sub: `${on(v, 'showStreak') ? v.streak + '-day streak · ' : ''}goal ${big(v, v.goal)}`,
-    b: chart30(v, false) + `<div class="wrow2">${on(v, 'showPattern') ? btn('wt.pattern', 'When you drink', 'btn--secondary', 'clock') : ''}${btn('wt.insights', 'Insights', 'btn--secondary', 'chart-column')}${btn('wt.settings', 'Water settings', 'btn--plain', 'settings')}</div>` };
+    b: chart30(v, false) + `<div class="wrow2">${on(v, 'showPattern') ? btn('wt.pattern', 'When you drink', 'btn--secondary', 'clock') : ''}${btn('wt.insights', 'Insights', 'btn--secondary', 'chart-column')}${btn('wt.year', 'This year', 'btn--secondary', 'calendar')}${btn('wt.settings', 'Water settings', 'btn--plain', 'settings')}</div>` };
 }
 
 // a past day: its drinks, its plan, logging and Undo on that day (live waterView). D.day = {date, total, goal, plan, sips, first}
 export function day(v, D) {
   const d = D.day, short = d.goal - d.total;
   const rows = d.plan.map((p) => planItem(v, p, false, `<span class="pacts">${p.s !== 'done' && p.fill > 0 ? act('wt.duntick|' + esc(p.id), 'Untick', 'Untick ' + clock(p.time)) : ''}${p.s === 'done' ? '' : p.skipped ? act('wt.dskip|' + esc(p.id), 'Un-skip', 'Un-skip ' + clock(p.time)) : ibtn('wt.dskip|' + esc(p.id), 'x', 'Skip ' + clock(p.time))}</span>`, true, 'wt.dtick')).join('');
-  const sips = d.sips.slice().sort((a, b) => a.at - b.at).map((s) => `<div class="wl"><span class="t">${s.at == null ? '' : clock(s.at) + ' · '}${amt(v, s.ml)}</span></div>`).join('');
+  const sips = d.sips.slice().sort((a, b) => a.at - b.at).map((s) => `<div class="wl"><span class="t">${s.at == null ? '' : clock(s.at) + ' · '}${s.name ? esc(s.name) + ' ' : ''}${amt(v, s.vol || s.ml)}</span></div>`).join('');
   return { t: dlabel(d.date), sub: `${big(v, d.total)} of ${big(v, d.goal)} · ${short > 0 ? amt(v, short) + ' short' : 'goal hit'}`,
     b: `<div class="daynav">${ibtn('wt.dayto|-1', 'chevron-left', 'Previous day', '', null, d.date <= d.first ? ' disabled' : '')}${act('wt.daytoday', 'Today')}${ibtn('wt.dayto|1', 'chevron-right', 'Next day')}</div>` +
       btnRow(v, 'wt.dadd', 'wt.dcustom') +
@@ -93,5 +94,6 @@ export function settings(v, D = {}) {
       (w.weatherGoal || w.healthImport ? `<div class="wrow2">${w.weatherGoal ? btn('wt.weather', 'Check the weather', 'btn--secondary', 'refresh-cw') : ''}${w.healthImport ? btn('wt.import', 'Import now', 'btn--secondary', 'refresh-cw') : ''}</div>` : '') +
       (v.products.length ? `<div class="frow"><span class="lab">Take water from my pantry</span><select class="input" data-bind="set.pantryProduct" aria-label="Pantry product"><option value="">Off</option>${v.products.map((p) => `<option value="${esc(p.id)}"${w.pantryProduct === p.id ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>${v.pantryStatus && !v.pantryStatus.ok ? `<p class="ferr">${esc(MESSAGES[v.pantryStatus.code] || 'Try again later.')}</p>` : ''}</div>` : '') +
       group('Automations', [['follow', 'Follow my day', 'Start and finish follow your wake and sleep'], ['replan', 'Re-plan when behind', 'Spreads what is left over later drinks'], ['goal', 'Higher goal on a hot day or after a workout', 'Up to 1 L more, today only']].map(([k, t, about]) => `<li><div class="row rowstack"><span class="row-text"><span class="row-title">${t}${info(D, k, t)}</span>${why(D, k, about)}</span>${seg(t, [['do', 'Do it'], ['ask', 'Ask me'], ['off', 'Off']], v.modes[k], 'wt.mode|' + k, 'seg--block')}</div></li>`).join('')) +
+      moreSettings(v, D) +
       `<div class="wrow2">${btn('wt.reset', 'Reset', 'btn--plain', 'rotate-ccw', 'Reset water settings')}</div>` };
 }

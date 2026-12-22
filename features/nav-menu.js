@@ -12,6 +12,8 @@ const MENU = (ctx) => {
     me, partner, groups: [
       [['users', 'Household', () => ctx.sheets((x) => x.setting('sharing')), partner ? `${String(me.displayName || 'You').split(' ')[0]} and ${partner.split(' ')[0]}` : ''],
         ...(ctx.people && ctx.people.on ? [['user-check', 'Switch person', () => ctx.sheets((x) => x.setting('person')), ctx.nameOf()]] : []),
+        // off: one press turns it on from here (profile, then this: two taps)
+        ...(ctx.people && !ctx.people.on && partner ? [['user-check', 'Turn on Switch person', () => Promise.resolve(ctx.people.setOn(true)).then(() => ctx.render()).then(() => ctx.notify('Switch person is on')), '']] : []),
         ['palette', 'Appearance', () => ctx.sheets((x) => x.setting('display')), ''], ['bell', 'Notifications', () => ctx.sheets((x) => x.setting('notify')), '']],
       [['settings', 'Settings…', () => ctx.router.go('settings'), '', keyName(',')], ['circle-help', 'Help', () => openHelp(ctx), '']],
       [[full ? 'minimize-2' : 'maximize-2', full ? 'Exit full screen' : 'Full screen', null, '', '', 'full'], ['x', 'Close window', null, '', '', 'close']],

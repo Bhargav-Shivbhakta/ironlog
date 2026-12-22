@@ -6,6 +6,13 @@ import { round } from './units.js';
 
 export const ms = (v) => (typeof v === 'number' ? v : v && typeof v.toMillis === 'function' ? v.toMillis() : v && v.seconds ? v.seconds * 1000 : v ? Date.parse(v) || 0 : 0);
 const clip = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
+// whole cents shared by weight, the leftover cents to the biggest remainders, so the parts always add up to the total
+export function cents(total, weights) {
+  const sum = weights.reduce((s, w) => s + w, 0); if (!weights.length || !sum) return weights.map(() => 0);
+  const raw = weights.map((w) => (total * w) / sum), out = raw.map(Math.floor); let left = total - out.reduce((s, c) => s + c, 0);
+  for (const i of raw.map((r, i) => [r - out[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[1])) { if (left <= 0) break; out[i]++; left--; }
+  return out;
+}
 const paid = (x) => round((x.purchasedQty || 0) * (x.actualPrice ?? x.unitPrice ?? 0), 2);
 
 // deps: {grocery, me: () => personId, people: () => [{id, name}], now}
@@ -114,9 +121,17 @@ export function createFamily({ grocery: g, me, people, now = () => g.now(), onAs
   F.splitOf = async (w, adults = people().filter((p) => !p.child).map((p) => p.id)) => {
     const items = await bought(w), pay = Object.fromEntries(adults.map((id) => [id, 0])); let total = 0;
     for (const x of items) { const who = x.boughtId in pay ? x.boughtId : adults.includes(me()) ? me() : adults[0]; if (who == null) continue; pay[who] = round(pay[who] + x.paid, 2); total = round(total + x.paid, 2); }
-    const share = adults.length ? round(total / adults.length, 2) : 0;
-    return { week: w, total, share, people: adults.map((id) => ({ id, name: nameOf(id), paid: pay[id], balance: round(pay[id] - share, 2) })) };
+    // uneven split: the household's saved percentages, in proportion (they need not total 100); equal when any adult has none
+    const set = (await g.settings()).shares || {}, pct = adults.map((id) => set[id]), own = pct.every((p) => Number.isFinite(p) && p >= 0) && pct.some((p) => p > 0);
+    const owes = cents(Math.round(total * 100), own ? pct : adults.map(() => 1)).map((c) => c / 100), sum = own ? pct.reduce((s, p) => s + p, 0) : 0;
+    const share = adults.length && !own ? round(total / adults.length, 2) : null;
+    return { week: w, total, share, pctTotal: own ? sum : 100, people: adults.map((id, i) => ({ id, name: nameOf(id), paid: pay[id], pct: own ? pct[i] : null, owes: owes[i], balance: round(pay[id] - owes[i], 2) })) };
   };
+  F.shares = async () => (await g.settings()).shares || {};
+  F.setShare = async (id, value) => { const next = { ...(await F.shares()) }, v = Math.max(0, Math.min(100, Math.round(+value * 10) / 10));
+    for (const p of people().filter((x) => !x.child)) if (next[p.id] == null) next[p.id] = Math.round(1000 / people().filter((x) => !x.child).length) / 10;
+    next[id] = Number.isFinite(v) ? v : 0; await g.saveSettings({ shares: next }); return next; };
+  F.evenShares = async () => { await g.saveSettings({ shares: {} }); return {}; };
   F.markSplit = (w, on = true) => putWeek('split', w, { split: on }, on ? 'Split in Budget' : 'Split removed');
   F.week = week; F.nameOf = nameOf;
   return F;

@@ -19,5 +19,19 @@ AlarmKit exists on **iOS 26.0 and later**. It schedules alarms and countdown tim
 4. Register the plugin class with the Capacitor view (same way `HHReminders` is registered) and inject `bridge/clock-bridge.js` next to the health bridge.
 5. Test on a real iPhone on iOS 26: an alarm rings with the app closed and the phone silent; a timer shows its countdown; switching to "local" gives a notification instead.
 
-## Not native-possible in the web app, still open
-App blocking during focus, Focus-mode filters, wake missions, a smart wake window, Apple Watch, HealthKit sleep: each needs the native app and a decision; none is started.
+## Still open: needs the native app (none started)
+The web app now has wake missions (puzzle, steps, typed phrase) and your own sound, both only while the app is open on screen. These need Swift:
+
+| Feature | What it would use | Note |
+|---|---|---|
+| Smart wake window | Apple Watch extension reading motion (`CoreMotion`) in an extended runtime session of type smart alarm (`WKExtendedRuntimeSession`), ringing at the lightest moment inside e.g. the 30 minutes before the alarm | A phone web page cannot run or sense movement in the night. No sleep-stage claim in the text. |
+| Wake missions with the app closed | AlarmKit secondary button opens the app at the mission; the alarm is stopped only there | AlarmKit always lets the system stop an alarm: a mission cannot be forced. |
+| Own sound | AlarmKit / notification custom sound file copied into the app's Library/Sounds | iOS limits notification sounds to 30 s. |
+| Apple Watch | watchOS target: next alarm, running timer, snooze and stop | |
+| Home and lock screen widgets | WidgetKit (`swift/Widget`): next alarm, timer, world clocks | |
+| Siri and Shortcuts | App Intents: start timer, set reminder, start focus | |
+| Live Activity | ActivityKit for running timer and focus block | Step 3 above. |
+| App blocking during focus, Focus filters | FamilyControls entitlement (Apple approval), `SetFocusFilterIntent` | |
+| Sleep from Health | HealthKit, see HEALTH-SOURCES.md | |
+
+The same four surfaces for the other two apps: **Pledge** widget (today's promises and streaks), Watch tick, Siri "I kept my pledge", Live Activity for a last-chance countdown, HealthKit steps and sleep for automatic ticks. **Chores** widget (today's plan), Watch tick, Siri "mark the bins done", Live Activity for a timed cleaning run.

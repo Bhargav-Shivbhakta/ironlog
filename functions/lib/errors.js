@@ -9,6 +9,7 @@ const TABLE = {
   'auth.revoked': { grpc: 'unauthenticated', http: 401 },
   'auth.mfaRequired': { grpc: 'failed-precondition', http: 403 },
   'auth.recentLogin': { grpc: 'failed-precondition', http: 403 },
+  'account.tooYoung': { grpc: 'failed-precondition', http: 403 },            // under the minimum age at sign-up (functions/account/account.js)
   'deletion.oldHubInUse': { grpc: 'failed-precondition', http: 409 },      // the login also holds the old Home Hub's data (release review H2)
   'appcheck.required': { grpc: 'unauthenticated', http: 401 },
   'entitlement.required': { grpc: 'permission-denied', http: 403 },

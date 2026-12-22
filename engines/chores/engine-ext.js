@@ -7,6 +7,7 @@ import { inSeason, spreadProject, seasonLabel, backOn, validSeason } from './sea
 import { suggest } from './weather.js';
 import { newRecord, liveLinks, checkTick } from './helper.js';
 import { statusFor } from './rules.js';
+import { summary as moneySummary } from './allowance.js';
 
 export function createExt(c) {
   const { store, d, kv } = c, today = () => d.today(), me = () => d.me(), people = () => d.people();
@@ -107,6 +108,29 @@ export function createExt(c) {
       const r = await c.done(choreId, { who: me(), doneBy: [link.label], note: undefined, via: 'helper' }); return r.error ? r : { ...r, helper: link.label };
     },
   };
+  // ---- allowance: a record of what was earned and handed over; no money moves ----
+  const allowance = {
+    get: async () => (await c.hh()).allowance || { rates: {}, carried: {}, paid: [] },
+    async summary(person) { const set = await allowance.get(), S = await c.load({ days: 400 }); return moneySummary(set, S.history, person); },
+    // a new rate counts from today; what was earned at the old rate is carried, so changing it never rewrites the past
+    async setRate(person, rate) { const set = await allowance.get(), before = await allowance.summary(person), t = today(), r = (set.rates || {})[person];
+      const same = r && r.since === t, carried = same ? (set.carried || {})[person] || 0 : before.earned;
+      await setHH({ allowance: { paid: set.paid || [], rates: { ...set.rates, [person]: { rate, since: t } }, carried: { ...set.carried, [person]: carried } } }); return { ok: true, before: set }; },
+    async pay(person, amount) { if (!(amount > 0)) return { error: 'amount', message: 'Enter an amount' }; const set = await allowance.get(), rec = { id: uid('al'), who: person, amount, date: today(), undone: false };
+      await setHH({ allowance: { ...set, paid: [...(set.paid || []), rec] } }); return { ok: true, record: rec }; },
+    async undoPay(id) { const set = await allowance.get(); await setHH({ allowance: { ...set, paid: (set.paid || []).map((x) => (x.id === id ? { ...x, undone: true } : x)) } }); return { ok: true }; },
+    async restore(set) { await setHH({ allowance: set }); return { ok: true }; },
+  };
+
+  // ---- family chat as notes on a chore: kept on the chore itself, the last 50 ----
+  const notesOf = async (choreId) => { const raw = await c.store.get(c.ref(choreId)); return raw && !raw.deleted ? raw.chat || [] : null; };
+  const notes = {
+    list: async (choreId) => (await notesOf(choreId)) || [],
+    async add(choreId, text) { const t = String(text || '').trim().slice(0, 300), cur = await notesOf(choreId); if (!t || !cur) return { error: 'empty' };
+      const note = { id: uid('n'), by: me(), at: c.now(), text: t }; await c.store.update(c.ref(choreId), { chat: [...cur, note].slice(-50) }); return { ok: true, note }; },
+    async remove(choreId, id) { const cur = (await notesOf(choreId)) || [], gone = cur.find((n) => n.id === id); if (!gone || gone.by !== me()) return { error: 'notYours' }; await c.store.update(c.ref(choreId), { chat: cur.filter((n) => n.id !== id) }); return { ok: true, note: gone }; },
+    async restore(choreId, note) { const cur = (await notesOf(choreId)) || []; await c.store.update(c.ref(choreId), { chat: [...cur.filter((n) => n.id !== note.id), note].sort((a, b) => a.at - b.at) }); return { ok: true }; },
+  };
   void statusFor; void addDays;
-  return { points: pts, season, weather, proof, helper, services, rules: [rule] };
+  return { points: pts, season, weather, proof, helper, services, allowance, notes, rules: [rule] };
 }

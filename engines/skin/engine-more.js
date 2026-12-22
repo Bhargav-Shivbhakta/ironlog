@@ -2,6 +2,8 @@
 // Called by createSkin(); `E` is the engine being built, `d` its dependencies. Nothing here touches the screen.
 import { addDays } from './civil.js';
 import { instant } from '../time/civil.js';
+import { createBuddy } from './buddy.js';
+import { reactionWarnings } from './ingredients.js';
 
 const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 export function createExtras(E, d) {
@@ -13,7 +15,7 @@ export function createExtras(E, d) {
   out.products = async () => { await H.ensure(); return H.memo.products.filter((p) => !p.deleted); };
   out.addProduct = async (p) => {
     await H.ensure(); const cap = Math.max(1, Number(p.capacity) || 60), name = String(p.name || '').trim(); if (!name) return { ok: false, say: 'Give the product a name.' };
-    const rec = clean({ name, capacity: cap, size: String(p.size || ''), remaining: cap, refills: 0, opened: p.opened || null, paoMonths: Number(p.paoMonths) || null, bestBefore: p.bestBefore || null, classes: p.classes || [], ingredients: p.ingredients || [], price: Number(p.price) || null, startDate: p.startDate || today(), household: !!p.household });
+    const rec = clean({ name, capacity: cap, size: String(p.size || ''), remaining: cap, refills: 0, opened: p.opened || null, paoMonths: Number(p.paoMonths) || null, bestBefore: p.bestBefore || null, classes: p.classes || [], ingredients: p.ingredients || [], price: Number(p.price) || null, startDate: p.startDate || today(), household: !!p.household, category: p.category || null });
     const r = await store.create('skinProducts', rec); const row = { ...rec, id: r.id }; H.memo.products.push(row);
     H.pushUndo('Product added', async () => { await store.softDelete({ kind: 'skinProducts', id: r.id }); });
     return { ok: true, product: row, clash: await out.clashFor(row, p.mySteps || []) };
@@ -46,8 +48,16 @@ export function createExtras(E, d) {
   out.clashFor = async (product, mySteps = []) => {
     await H.ensure(); const plan = H.memo.plan, stepsOf = (id) => (plan.routines || []).flatMap((r) => r.steps.filter((s) => s.product === id).map((step) => ({ slot: r.slot, step })));
     const others = H.memo.products.filter((p) => !p.deleted && p.id !== product.id).map((p) => { const steps = stepsOf(p.id); return { ...p, classes: [...new Set([...(p.classes || []), ...steps.flatMap((x) => x.step.classes || [])])], steps }; });
-    return C.check(product, others, E.table(), { today: today(), plan, mySteps });
+    const res = C.check(product, others, E.table(), { today: today(), plan, mySteps });
+    // reaction memory: what my skin reacted to comes first
+    const bad = reactionWarnings(product, H.memo.products.filter((p) => !p.deleted), { classesOf: C.classesOf, table: E.table() });
+    if (bad.length) { res.warnings = [...bad, ...res.warnings]; res.worst = 'reacted'; }
+    return res;
   };
+  out.setReaction = async (id, what) => out.updateProduct(id, { reaction: what.length ? { date: today(), what } : { date: today(), what: [] } });
+  // things to buy later: names only, in the plan's own documents
+  out.wishlist = async () => (await H.readDoc('wish'))?.items || [];
+  out.setWish = async (items) => { const before = await out.wishlist(); await H.writeDoc('wish', { items }); H.pushUndo('Wishlist changed', async () => { await H.writeDoc('wish', { items: before }); }); return items; };
 
   // ---- nightly and weekly check-ins ----
   const trackDoc = async () => { const recs = await store.query('skinTracking', []); const log = {}; for (const r of recs) log[r.id] = { ...(r.fields ? JSON.parse(r.fields) : {}) }; return log; };
@@ -163,10 +173,24 @@ export function createExtras(E, d) {
   // the monthly nudge and the backup warning are the photo module's own; the AI compare asks every time and never runs without the toggle
   out.compare = async ({ beforeId, afterId, confirmed }) => {
     if (!d.services || !out.photos) return { ok: false, code: 'not_configured' };
-    const [a, b] = await Promise.all([out.photos.image(beforeId), out.photos.image(afterId)]); const list = await out.photos.list(), bm = list.find((p) => p.id === beforeId), am = list.find((p) => p.id === afterId);
+    let [a, b] = await Promise.all([out.photos.image(beforeId), out.photos.image(afterId)]);
+    if (d.crop) [a, b] = await Promise.all([d.crop(a), d.crop(b)]);       // only the face area leaves the phone
+    const list = await out.photos.list(), bm = list.find((p) => p.id === beforeId), am = list.find((p) => p.id === afterId);
     const { b64 } = await V(), enc = (x) => b64(x);
     return d.services.compare({ before: { image: enc(a), date: bm && bm.date }, after: { image: enc(b), date: am && am.date }, confirmed });
   };
+
+  // AI description of ONE photo: decrypted here, cut down to the face area on the device, sent only with a yes for this call. Nothing is stored.
+  out.faceImage = async (id) => { const bytes = await out.photos.image(id); return d.crop ? d.crop(bytes) : bytes; };
+  out.face = async ({ id, confirmed }) => {
+    if (!d.services || !out.photos || !d.crop) return { ok: false, code: 'not_configured' };      // never the whole photo
+    const meta = (await out.photos.list()).find((p) => p.id === id); if (!meta) return { ok: false, code: 'not_found' };
+    const { b64 } = await V(), bytes = await out.faceImage(id);
+    return d.services.face({ image: b64(bytes), mime: 'image/jpeg', date: meta.date, confirmed });
+  };
+
+  // routine buddy (row 19): streak and done-today only, read through the store's permit
+  out.buddy = createBuddy({ store, today, me: uid, other: d.io.partner || (() => null) });
 
   // ---- insights: improving, new product, routine, and the trigger finder ----
   out.insights = async (external = {}) => {
@@ -190,7 +214,7 @@ export function createExtras(E, d) {
   // delete everything the app holds about skin, photos and files included (the privacy promise); returns counts
   out.deleteAll = async () => {
     let n = 0; for (const k of ['skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews']) for (const r of await store.query(k, [], { includeDeleted: true })) { await store.hardDelete({ kind: k, id: r.id }); n++; }
-    const photos = out.photos ? await out.photos.deleteAll() : { removed: 0 }; for (const id of ['plan', 'settings', 'ledger', 'over', 'vault']) { try { await store.hardDelete({ kind: 'skinPlan', id }); } catch { /* none */ } }
+    const photos = out.photos ? await out.photos.deleteAll() : { removed: 0 }; for (const id of ['plan', 'settings', 'ledger', 'over', 'vault', 'wish', 'buddy']) { try { await store.hardDelete({ kind: 'skinPlan', id }); } catch { /* none */ } }
     try { await store.hardDelete(VK); } catch { /* none */ } pending = null;
     await ks.clear(); drop(); vault._key = null; H.memo.plan = null; return { records: n, photos: photos.removed };
   };
@@ -199,11 +223,12 @@ export function createExtras(E, d) {
   out.restoreProduct = async (id) => { await store.restore({ kind: 'skinProducts', id }); await E.reload(); };
   // the partner sees a small allow-listed summary, only at the level the owner chose ('none' by default); photos and notes are never in it
   out.partnerView = async () => { await H.ensure(); const s = await E.stats(), day = await E.day(); return E.Sh.partnerView(H.memo.settings.partnerLevel, { streak: s.streak, doneToday: day.completion.total > 0 && day.completion.pct === 100, sections: day.sections, products: H.memo.products }); };
-  out.clinicianLink = async ({ photoIds = [], includeMedicated = false } = {}) => {
-    if (!d.services) return { ok: false, code: 'not_configured' }; await H.ensure(); const p = out.photos, picked = [];
+  // what a clinician gets, as plain data: the link seals it, the PDF prints it
+  out.report = async ({ photoIds = [], includeMedicated = false } = {}) => {
+    await H.ensure(); const p = out.photos, picked = [];
     for (const id of photoIds) { const m = (await p.list()).find((x) => x.id === id), b = await p.image(id); if (m && b) picked.push({ date: m.date, angle: m.angle, bytes: b }); }
-    const bundle = E.Sh.bundleOf({ routine: (H.memo.plan.routines || []).map((r) => ({ name: r.name, steps: r.steps.map((x) => ({ name: x.name, amount: x.amount, freqLabel: E.R.freqLabel(x) })) })), products: H.memo.products.filter((x) => !x.deleted), trend: (await out.checkins('pimples')).map((c) => ({ date: c.date, value: c.value })), photos: picked, includeMedicated, generatedOn: today() });
-    return E.Sh.createClinicianLink({ services: d.services, bundle });
+    return E.Sh.bundleOf({ routine: (H.memo.plan.routines || []).map((r) => ({ name: r.name, steps: r.steps.map((x) => ({ name: x.name, amount: x.amount, freqLabel: E.R.freqLabel(x) })) })), products: H.memo.products.filter((x) => !x.deleted), trend: (await out.checkins('pimples')).map((c) => ({ date: c.date, value: c.value })), photos: picked, includeMedicated, generatedOn: today() });
   };
+  out.clinicianLink = async (pick) => (d.services ? E.Sh.createClinicianLink({ services: d.services, bundle: await out.report(pick) }) : { ok: false, code: 'not_configured' });
   return out;
 }

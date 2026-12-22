@@ -7,3 +7,4 @@ export { parseCsv, guessMapping, toCandidates, dedupe, toCsv } from '../../engin
 export { queue as reviewQueue, confirm as reviewConfirm } from '../../engines/budget/review.js';
 export { createExtras, EXTRA_SHEETS } from './extras.js';
 export { detectFormat, parseOfx, parseQif } from '../../engines/budget/ofx.js';
+export { createMore } from './more.js';

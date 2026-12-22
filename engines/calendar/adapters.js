@@ -3,8 +3,8 @@
 import { ask, fail, strip, isDate, isTime, gate, RULES } from './call.js';
 
 export const FALLBACKS = {
-  holidays: 'Add your holidays by hand, or subscribe to a calendar link instead.', feed: 'The calendar kept its last copy. Try the link in a browser to check it.', ai: 'Fill the event in by hand. The text you pasted is kept.',
-  maps: 'Set the travel time yourself.', weather: 'The day is shown without a forecast.', invite: 'Send the invitation yourself: copy the link or use your mail app.', booking: 'Share your free times by sending them as text.', push: 'Alerts show while the app is open. Add the app to your Home Screen to get them when it is closed.',
+  holidays: 'Add your holidays by hand, or subscribe to a calendar link instead.', feed: 'The last copy is still shown. Check the link.', ai: 'Fill the event in by hand. The text you pasted is kept.',
+  maps: 'Set the travel time yourself.', weather: 'The day is shown without a forecast.', invite: 'Send the invitation yourself: copy the link or use your mail app.', booking: 'Share your free times by sending them as text.', push: 'Add the app to your Home Screen for closed-app alerts.',
   feedlink: 'Export a file instead and import it in your other calendar.',
 };
 // ---- public holidays (a plain country calendar) ----
@@ -54,9 +54,10 @@ export function createAiClient({ call, enabled = () => true, opts = {} } = {}) {
 }
 // ---- travel time and the map link ----
 export function createMapsClient({ call, enabled = () => true, opts = {} } = {}) {
-  const pt = (p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lon) ? { lat: Math.round(p.lat * 1000) / 1000, lon: Math.round(p.lon * 1000) / 1000 } : null;
+  // a point, or a place name the server looks up
+  const pt = (p) => (p && Number.isFinite(p.lat) && Number.isFinite(p.lon) ? { lat: Math.round(p.lat * 1000) / 1000, lon: Math.round(p.lon * 1000) / 1000 } : p && strip(p.q) ? { q: strip(p.q).slice(0, 200) } : null);
   return {
-    async route({ from, to, mode = 'driving', depart }) { const g = gate(enabled, FALLBACKS.maps); if (g) return g; const a = pt(from), b = pt(to); if (!a || !b) return fail('invalid', FALLBACKS.maps); const r = await ask(call, 'adapters.maps.route', { from: a, to: b, mode, depart }, opts); if (!r.ok) return { ...r, fallback: FALLBACKS.maps }; const m = Math.round(Number(r.data && r.data.minutes)); return m > 0 && m < 1440 ? { ok: true, minutes: m } : { ...fail('bad-response'), fallback: FALLBACKS.maps }; },
+    async route({ from, to, mode = 'driving', depart }) { const g = gate(enabled, FALLBACKS.maps); if (g) return g; const a = pt(from), b = pt(to); if (!a || !b) return fail('invalid', FALLBACKS.maps); const r = await ask(call, 'calendar.route', { from: a, to: b, mode, depart }, opts); if (!r.ok) return { ...r, fallback: FALLBACKS.maps }; const m = Math.round(Number(r.data && r.data.minutes)); return m > 0 && m < 1440 ? { ok: true, minutes: m } : { ...fail('bad-response'), fallback: FALLBACKS.maps }; },
   };
 }
 // a link that opens the place in the phone's or browser's maps: no server, no key
@@ -81,7 +82,8 @@ export function createInviteClient({ call, enabled = () => true, opts = {} } = {
 // ---- private subscribe link and bookable slots ----
 export function createFeedLinkClient({ call, enabled = () => true, opts = {} } = {}) {
   return {
-    async make(scope) { const g = gate(enabled, FALLBACKS.feedlink); if (g) return g; const r = await ask(call, 'calendar.feedlink', { action: 'create', scope: { calendars: (scope.calendars || []).slice(0, 20), detail: scope.detail === 'full' ? 'full' : 'busy', past: scope.past === 0 ? 0 : 30 } }, opts); if (!r.ok) return { ...r, fallback: FALLBACKS.feedlink }; const u = r.data && r.data.url; return typeof u === 'string' && /^https:\/\//.test(u) ? { ok: true, url: u, webcal: u.replace(/^https:/, 'webcal:') } : { ...fail('bad-response'), fallback: FALLBACKS.feedlink }; },
+    async make(scope) { const g = gate(enabled, FALLBACKS.feedlink); if (g) return g; const r = await ask(call, 'calendar.feedlink', { action: 'create', ...(scope.ics ? { ics: scope.ics } : {}), scope: { calendars: (scope.calendars || []).slice(0, 20), detail: scope.detail === 'full' ? 'full' : 'busy', past: scope.past === 0 ? 0 : 30 } }, opts); if (!r.ok) return { ...r, fallback: FALLBACKS.feedlink }; const u = r.data && r.data.url; return typeof u === 'string' && /^https:\/\//.test(u) ? { ok: true, url: u, webcal: u.replace(/^https:/, 'webcal:') } : { ...fail('bad-response'), fallback: FALLBACKS.feedlink }; },
+    async update(ics) { const g = gate(enabled, FALLBACKS.feedlink); if (g) return g; const r = await ask(call, 'calendar.feedlink', { action: 'update', ics }, opts); return r.ok ? { ok: true } : r; },
     async revoke() { const g = gate(enabled); if (g) return g; const r = await ask(call, 'calendar.feedlink', { action: 'revoke' }, opts); return r.ok ? { ok: true } : r; },
     async status() { const g = gate(enabled); if (g) return g; const r = await ask(call, 'calendar.feedlink', { action: 'status' }, opts); return r.ok ? { ok: true, active: !!(r.data && r.data.active), url: r.data && r.data.url || null } : r; },
   };
@@ -91,6 +93,9 @@ export function createBookingClient({ call, enabled = () => true, opts = {} } = 
     async publish(cfg) { const g = gate(enabled, FALLBACKS.booking); if (g) return g; const r = await ask(call, 'calendar.booking.publish', cfg, opts); if (!r.ok) return { ...r, fallback: FALLBACKS.booking }; const u = r.data && r.data.url; return typeof u === 'string' && /^https:\/\//.test(u) ? { ok: true, url: u } : { ...fail('bad-response'), fallback: FALLBACKS.booking }; },
     async unpublish() { const g = gate(enabled); if (g) return g; const r = await ask(call, 'calendar.booking.unpublish', {}, opts); return r.ok ? { ok: true } : r; },
     async requests() { const g = gate(enabled); if (g) return g; const r = await ask(call, 'calendar.booking.requests', {}, opts); if (!r.ok) return r; return { ok: true, requests: ((r.data && r.data.requests) || []).filter((x) => x && x.id && isDate(x.date) && isTime(x.time)).map((x) => ({ id: String(x.id), name: strip(x.name).slice(0, 80), email: strip(x.email).slice(0, 160), date: x.date, time: x.time, minutes: Math.max(5, Math.min(480, +x.minutes || 30)), note: strip(x.note).slice(0, 300) })) }; },
+    async pollCreate(cfg) { const g = gate(enabled, FALLBACKS.booking); if (g) return g; const r = await ask(call, 'calendar.poll.create', cfg, opts); if (!r.ok) return { ...r, fallback: FALLBACKS.booking }; const u = r.data && r.data.url; return typeof u === 'string' && /^https:\/\//.test(u) ? { ok: true, url: u } : { ...fail('bad-response'), fallback: FALLBACKS.booking }; },
+    async pollResults() { const g = gate(enabled); if (g) return g; const r = await ask(call, 'calendar.poll.results', {}, opts); if (!r.ok) return r; const d = r.data || {}; return { ok: true, active: !!d.active, url: String(d.url || ''), title: strip(d.title).slice(0, 80), minutes: +d.minutes || 60, options: (d.options || []).filter((o) => o && isDate(o.date) && isTime(o.time)).slice(0, 12).map((o) => ({ date: o.date, time: o.time, names: (o.names || []).map((n) => strip(n).slice(0, 60)).slice(0, 50) })) }; },
+    async pollClose() { const g = gate(enabled); if (g) return g; const r = await ask(call, 'calendar.poll.close', {}, opts); return r.ok ? { ok: true } : r; },
     async decide(id, accept) { const g = gate(enabled); if (g) return g; const r = await ask(call, 'calendar.booking.decide', { id, accept: !!accept }, opts); return r.ok ? { ok: true } : r; },
   };
 }

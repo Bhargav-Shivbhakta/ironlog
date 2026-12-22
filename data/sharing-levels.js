@@ -10,28 +10,6 @@ export const allows = (action, level) => rank(level) >= (action === 'read' ? 1 :
 // One share doc per shareable kind. A missing doc counts as "not shared", so every kind needs one.
 // Default VIEW (CEO 2026-12-18, DECISIONS "household partners are view-only by default", replaces DATA-MODEL R-9): edit is given per app by the owner.
 export const PARTNER_DEFAULT = 'view';
-// The per-app edit switch: which share docs one app's switch sets. Every shareable kind is in exactly one app (functions/config/sharing.js has the same list; its test compares them).
-export const PARTNER_APPS = Object.freeze({
-  today: ['dailyScores'],
-  training: ['workouts', 'cardio', 'checkins', 'body', 'trainingPlan'],
-  diet: ['diary', 'goals', 'recipes', 'meals'],
-  water: ['water', 'waterPlan'],
-  skin: ['skinPlan', 'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews'],
-  schedule: ['routines', 'blockDone', 'scheduleCategories'],
-  calendar: ['events'],
-  clock: ['focusSessions', 'alarms'],
-  todo: ['tasks', 'taskLists'],
-  notes: ['notes', 'lists', 'listItems'],
-  pledge: ['pledgeShares'],
-  budget: ['transactions', 'budgetCategories', 'bills', 'recurring', 'debts', 'accounts', 'investments', 'incomeSources', 'taxReturns'],
-});
-// The share docs one switch writes: on = 'edit' for every kind of the app; off = back to 'view' (a kind the owner set to 'none' stays 'none').
-export const appEditShares = (owner, app, on, existing = []) => {
-  const kinds = PARTNER_APPS[app]; if (!kinds) throw new Error(`unknown app "${app}"`);
-  const cur = new Map(existing.map((s) => [s.kind, s.level]));
-  return kinds.map((kind) => ({ owner, kind, level: on ? 'edit' : cur.get(kind) === 'none' ? 'none' : 'view' }));
-};
-export const appEditOn = (app, existing = []) => { const m = new Map(existing.map((s) => [s.kind, s.level])); return (PARTNER_APPS[app] || []).every((k) => m.get(k) === 'edit'); };
 export const defaultShares = (owner, level = PARTNER_DEFAULT) => SHAREABLE.map((kind) => ({ owner, kind, level }));
 export const missingShares = (owner, existing, level = PARTNER_DEFAULT) => {
   const have = new Set(existing.map((s) => s.kind));
@@ -70,3 +48,14 @@ export function createShareLevels({ watchShares, bus = null }) {
     return o.levels ? o.levels.get(kind) ?? 'none' : PARTNER_DEFAULT;
   };
 }
+
+// Household records (the Grocery list, household chores) have no owner's tree to share from: each has a share doc of its own, under the app's name
+// (CEO 2026-12-22). The level and override choice that writes all of them is in sharing-choice.js.
+const HOUSEHOLD_SHARE = { chores: 'chores', choreLog: 'chores', products: 'grocery', pantry: 'grocery', pantryMoves: 'grocery', shopWeeks: 'grocery', shopLines: 'grocery' };
+// which share doc governs a household record ('' = none: both members may change it). firestore.rules householdShareKey says the same.
+export const householdShareKey = (kind, id) => HOUSEHOLD_SHARE[kind] || (kind === 'settings' && (id === 'chores' || id === 'grocery') ? id : '');
+// May I change the household records under `key`? Whoever started the household always may; anyone who joined needs edit from them.
+export const createHouseholdPermit = ({ me, household, levelOf }) => (key) => {
+  const h = household(), by = h && h.createdBy;
+  return !key || !by || by === me() || !(h.members || []).some((m) => m.uid === by) || levelOf(by, key) === 'edit';
+};

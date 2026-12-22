@@ -35,7 +35,7 @@ export const appOf = (it) => (it.src === 'deadline' ? it.app || 'budget' : it.co
 
 export async function viewOf(E, UI, extra = {}) {
   const c = E.ctx(), today = c.today, nowMin = c.nowMin, f = E.settings().filters, sel = UI.sel || (UI.sel = today), wk = monday(UI.wk || sel), mo = UI.mo || sel.slice(0, 7);
-  const first = monthFirst(mo + '-01'), from = [wk, first, today].sort()[0], to = [addDays(wk, 6), addDays(first, 41), addDays(today, 45)].sort().pop();
+  const first = monthFirst(mo + '-01'), from = [wk, monday(first), today].sort()[0], to = [addDays(wk, 6), addDays(first, 41), addDays(today, 45)].sort().pop();
   const all = await E.range(from, to), people = c.people || [], partner = people.find((p) => p.id !== c.me) || null, hv = Vw.heavyWeeks(all, first, 6);
   const nxt = Vw.nextUp(all, f, today, nowMin), V = { E, UI, today, nowMin, me: c.me, people, partner, partnerName: partner ? partner.name : '', f, sel, wk, mo, all, from, to, heavy: hv, next: nxt, then: nxt ? Vw.thenAfter(all, nxt, f, today, nowMin) : null,
     settings: E.settings(), status: extra.status || {}, extra };

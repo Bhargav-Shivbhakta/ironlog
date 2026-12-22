@@ -92,15 +92,25 @@ AUT-031 (low stock to list) and AUT-033 (plan to list) now run in `engines/autom
 - **Household allergies.** Setup's allergy sheet (and Diet settings) asks "Share your allergies with your household so shared meals stay safe?" (default Yes, `share` on `goals/allergies`). `engine.allergies.of(uid)` returns the list only (key and strength) or `{hidden: true}` when the person keeps it private or the rules refuse. Cook together lists household members from `engine.household()` (names from `ports.people()`), and a hidden one shows "Ask <name> to confirm this meal" with a per-meal confirm chip. Guests stay typed. Tested with two accounts on one server; the real rules for reading a household member's `goals/allergies` (list only, only when `share` is true) are for the server builder.
 - **Setup screens in `sheets-check.cjs`**: 13 views (before we start, Why? ask, steps 1 to 6, faster pace, protein rule and its Why?, allergy sheet with and without a pick), also with `--long`.
 
+## Launch round (LAUNCH A3, A6, A9, A11, A15; 2026-12-22). Screens are NOT yet OK'd by the CEO
+- **Laptop screens** (701 px and up, approved design/laptop-pages-b.html): Day, Meals, Recipes, a recipe, Cook together, Progress and the empty day are drawn by `desk-views.js`; `desktop.js` has the tabs, `diet-desktop.css` the layout. Sheets open as panels over the page (check, weekly check and plan as dialogs). The Diet door opens on Day. Differences from the drawing: the sheets keep their own contents and order; Recipes has no "Quick" or "Saved foods" filter (no cook time is stored); Progress has 7/30/90 days, not 1 year (90 days of history are read); Cook together has no guest share in the pot, "Start cooking" or "Log both plates" (only your own plate can be logged), and the meal chips, guests and allergy answers sit in a fold below.
+- **Keyboard**: what a page covers is `inert`, Escape closes it, focus goes to the title and back; the ··· menu has `menuitem` roles.
+- **View only** (`features/view-only.js`): Log food, weekly check, allergies, settings, plan, import, medicines and fasting are not offered.
+- **Offline**: the release build precaches Diet's lazy code and CSS (`tools/release/build.js`).
+- **New** (`more.js`, engines `fasting`, `meds`, `micros`, `recipe-import`, `report`): fasting timer, medicines, all nutrients, keto view (net carbs), recipe import (share link or pasted list; a web page needs the server), "Cook this too" / Send / Poke, PDF report through the print window.
+- **Food databases** (`food-db.js`, off until turned on in Diet settings): Open Food Facts and USDA straight from the device. `https://api.nal.usda.gov` added to the door pages' `connect-src`. Never run against the real hosts (blocked where it was built).
+- **Server tasks needed**: `diet.importRecipe {url}` -> `{name, servings, ingredients: [text]}` (SSRF-safe fetch).
+- **Poke** is a message through the phone's share sheet, not a push notification.
+
 ## Not done
-- **Diet app pages** are one column, 46 rem wide on a laptop (no two-column layout). DIET-186 (help card), 191 and 192 (app navigation) are for the Hub door. The page routes work only once the shell's route table has them.
+- **Diet app pages**: see Launch round above. DIET-186 (help card), 191 and 192 (app navigation) are for the Hub door. The page routes work only once the shell's route table has them.
 - **Programme menu** (DIET-182, made general): a person builds phases (dates, calories, protein) and uses one; Diet swaps the daily numbers and keeps the old ones. It does not swap recipes or the planned meals of a phase (the original did); a phase only carries numbers. A Training programme attaches its phases with `engine.library.menus.attach({id, name, link: {app: 'training', id}, phases: [{id, name, from, to, kcal, protein, carbs?, fat?}]})`; nothing in Training calls it yet.
 - **Cook together** (`cook-app.js`): meal picked by the time of day, recipes added or taken out per person, a meal created for a household member (needs their Diet edit right), per-person kcal, protein, rule and big-pot grams, tickable ingredients (ticks last while the app is open). Guests are not part of a pot split.
 - AUT-040 screen is built (banner on a training day: "Use it" / "Not today", Undo). The training-day numbers are kept for that day on the device. AUT-002 needs the Schedule port.
 - **D5 water** card reads the Water app's records (`water`, `waterPlan/settings`) through `engine.library.waterDays`; the "Add 250 ml" button needs the water port (above).
 - Cross-app: Training workouts into the Energy card are read from the store; the live Hub link to Schedule, Pledge and Water was not wired.
-- Plate photo needs a server task. Photo and barcode need the camera on a real phone (below).
-- No throttled-phone speed test and no offline test were possible (see Done 3 for what ran).
+- Photo and barcode need the camera on a real phone (below).
+- No throttled-phone speed test.
 
 ## Needs native or paid
 - **Native (`native/ios` or listed):** live barcode scanning with the camera (the web page has the number field and the photo path; `BarcodeDetector` is not on every phone), steps and workouts from Health, push reminders for meals, offline photo queue.

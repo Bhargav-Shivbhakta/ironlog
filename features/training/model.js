@@ -155,6 +155,13 @@ export function createModel(deps) {
       await deps.store.create('trainingPlan', { json: JSON.stringify(buildProgramme(draft, { startWeight: sw || (await engine.checkinWeight()) })) }, { id: 'plan' }); await kv.set('training.planOrig', null); await engine.startOverride.save(null); await load();
       if (draft.diet && draft.diet.on) { if (!deps.dietMenus) return { msg: draft.name + ' saved. Diet is not available, so no menu was added', noUndo: true }; await deps.dietMenus.attach(dietProgramme(buildProgramme(draft), draft.name)); return { msg: draft.name + ' saved, with a Diet menu for each phase', noUndo: true }; }
       return { msg: draft.name + ' saved', noUndo: true }; }),
+    // start a ready programme (engines/training/programmes.js): replaces the plan, and Undo puts back the old plan, its start date and its original
+    useReady: (draft) => run(async () => { const bad = validate(draft); if (bad) return { msg: bad, noUndo: true };
+      const cur = await deps.store.get({ kind: 'trainingPlan', id: 'plan' }).catch(() => null), orig = await kv.get('training.planOrig'), start = await engine.startOverride.get();
+      const sw = cur && cur.json ? (typeof cur.json === 'string' ? JSON.parse(cur.json) : cur.json).startWeight : undefined;
+      await deps.store.create('trainingPlan', { json: JSON.stringify(buildProgramme(draft, { startWeight: sw || (await engine.checkinWeight()) })) }, { id: 'plan' }); await kv.set('training.planOrig', null); await engine.startOverride.save(null);
+      undoWith(async () => { if (cur && cur.json) await deps.store.create('trainingPlan', { json: typeof cur.json === 'string' ? cur.json : JSON.stringify(cur.json) }, { id: 'plan' }); else await deps.store.softDelete({ kind: 'trainingPlan', id: 'plan' }); await kv.set('training.planOrig', orig || null); await engine.startOverride.save(start || null); });
+      await load(); return { msg: draft.name + ' is your programme' }; }),
     setEquipment: (list) => run(async () => { await kv.set('training.equipment', list); return { msg: list.length + ' kinds of equipment saved', noUndo: true }; }),
     setMedia: (on) => run(async () => { await kv.set('training.media', !!on); return { msg: on ? 'Exercise pictures are on' : 'Exercise pictures are off', noUndo: true }; }),
     // swap the current exercise for another one (a library entry): same sets and reps, the weight carries over, the old one is hidden for today

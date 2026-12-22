@@ -7,7 +7,7 @@ import * as ST from './stats.js';
 import { restsLeft } from './remind.js';
 
 export const FORFEIT_APPS = { chores: 'Chores', schedule: 'Schedule', todo: 'To-Do' };
-export const DEFAULTS = { ai: false, photoStorage: false, health: false, remind: true, restPerMonth: 2, shareTitles: false };
+export const DEFAULTS = { ai: false, photoStorage: false, health: false, remind: true, restPerMonth: 2, shareTitles: false, github: false, githubUser: '', strava: false };
 
 export function createExtra(c) {
   const { deps, S, T, nowMin, now, ports, row, view, calcOf, write, back, emit, clone, load, list, mine, syncLinked, rest } = c;
@@ -123,5 +123,9 @@ export function createExtra(c) {
     return { at, ref, undo: async () => { if (ports.notify.resolve) await ports.notify.resolve('pledge', ref); } };
   }
   const goalProposals = async () => (await TPm()).fromGoals(ports.goals ? ports.goals() : {}, list());
-  return { release, api: { publish, publishAll, syncShares, settings, setSettings, setForfeit, runForfeit, reserve, release, lastChanceBlock, invite, agreed, setSupport, stopSupport, cheer, nudge, supporting, invites, answer, squad, stats: statsOf, recap, insightInput, todayInfo, nightTick, exportJson, exportCsv, restore, migrateOld, photo, clearPhoto, suggestSource: async (t) => (await ad()).ai.suggestSource(t), rewrite: async (t) => (await ad()).ai.rewrite(t), aiRecap: async (f) => (await ad()).ai.recap(f), goalProposals, chores, remindRecap, canRemind, restsLeft: (id, d = T()) => restsLeft(row(id), d) } };
+  // ---- money stakes: the server holds the card and does any charge; the app only asks. Off unless the server says it is ready. ----
+  const ask = async (name, data) => { if (!deps.call) return { error: 'server', ready: false, message: 'Not available yet.' }; try { return await deps.call(name, data); } catch (e) { return { error: (e && e.code) || 'server', ready: false, message: (e && e.message) || 'Not available yet.' }; } };
+  const stake = { status: (pledgeId) => ask('stakeStatus', { pledgeId }), arm: (pledgeId, amount) => ask('stakeArm', { pledgeId, amount }), cancel: (pledgeId) => ask('stakeCancel', { pledgeId }) };
+  const strava = { connect: () => ask('stravaConnect', {}), exchange: (code, state) => ask('stravaExchange', { code, state }) };
+  return { release, api: { stake, strava, publish, publishAll, syncShares, settings, setSettings, setForfeit, runForfeit, reserve, release, lastChanceBlock, invite, agreed, setSupport, stopSupport, cheer, nudge, supporting, invites, answer, squad, stats: statsOf, recap, insightInput, todayInfo, nightTick, exportJson, exportCsv, restore, migrateOld, photo, clearPhoto, suggestSource: async (t) => (await ad()).ai.suggestSource(t), rewrite: async (t) => (await ad()).ai.rewrite(t), aiRecap: async (f) => (await ad()).ai.recap(f), goalProposals, chores, remindRecap, canRemind, restsLeft: (id, d = T()) => restsLeft(row(id), d) } };
 }

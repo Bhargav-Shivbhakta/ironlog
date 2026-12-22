@@ -19,10 +19,12 @@ function unplace(u) { const g = u.parentNode; u.remove(); if (g && g.classList.c
 // Async: dealing is a layout read per unit, so it gives the main thread back every few milliseconds (no task over 50 ms on a slow phone).
 export async function paginate(box, { xpages = 0, page = 0, tabletEditBar = false, emptyHTML = () => '' } = {}) {
   const src = box.querySelector('.tp-src'); if (!src) return { count: 0, map: [], current: 0 };
-  let units = [...src.children];
-  let pri = units.filter((u) => u.dataset.u === 'pri');
-  const tail = units.filter((u) => u.dataset.u === 'rest');
-  units = units.filter((u) => u.dataset.u !== 'pri' && u.dataset.u !== 'rest');
+  const all = [...src.children];
+  const tail = all.filter((u) => u.dataset.u === 'rest');
+  // page 1 is the banner and Now; the day's cards and the stack ('pri') follow from page 2, as many pages as they need
+  const top = all.filter((u) => u.dataset.u === 'top'), pri = all.filter((u) => u.dataset.u === 'pri');
+  if (pri.length) pri[0].dataset.br = '1';
+  const units = [...top, ...pri, ...all.filter((u) => !['top', 'pri', 'rest'].includes(u.dataset.u))];
   src.remove();
   box.style.visibility = 'hidden';                 // no half-dealt pages on screen between the slices
   // the shell gets a frame of its own first: measuring at once would force the whole first layout inside this task (a hidden tab has no frames, so the timer ends the wait)
@@ -38,7 +40,6 @@ export async function paginate(box, { xpages = 0, page = 0, tabletEditBar = fals
   const pages = []; let pg = newPage(box), n = 0; const map = [[]]; pages.push(pg);
   const next = () => {
     pg = newPage(box); if (top2) pg.style.paddingTop = top2 + 'px'; pages.push(pg); n = 0; map.push([]);
-    if (pages.length === 2 && pri.length) { pri.forEach((u) => { place(pg, u); n++; }); pri = []; }
   };
   for (const u of units) {
     if (u.dataset.br && n) next();
@@ -48,7 +49,6 @@ export async function paginate(box, { xpages = 0, page = 0, tabletEditBar = fals
     if (u.classList.contains('widget') && u.dataset.id) map[map.length - 1].push(u.dataset.id);
     await tick();
   }
-  if (pri.length) { next(); pri.forEach((u) => place(pg, u)); }
   let tailAt = -1;
   if (tail.length) {
     if (!map[map.length - 1].length) next();

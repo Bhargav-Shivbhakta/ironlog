@@ -26,8 +26,8 @@ async function create(ctx, req) {
   catch (e) { await ctx.storage.remove(pathOf(uid, id)).catch(() => {}); throw e; }
   ctx.log.info('skin link made', { fn: 'skinShareCreate', uid, size: buf.length, outcome: 'ok' }); return { id, url: `${root}/skin/share/?i=${id}`, expiresAt: exp };
 }
-async function revoke(ctx, req) {
-  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'share' }); const r = await own(ctx, uid, (req.data || {}).id);
+async function revoke(ctx, req) {   // stopping a link never waits on a verified email
+  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'share', verified: false }); const r = await own(ctx, uid, (req.data || {}).id);
   if (!r.revoked) { await ctx.storage.remove(pathOf(uid, req.data.id)); await ctx.db.doc(`skinShares/${req.data.id}`).set({ revoked: true, revokedAt: ctx.now(), iv: null }, { merge: true }); }
   ctx.log.info('skin link stopped', { fn: 'skinShareRevoke', uid, outcome: 'ok' }); return { ok: true };
 }

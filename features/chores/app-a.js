@@ -7,7 +7,8 @@ const LOOKS = { precision: 'Quiet precision', almanac: 'Almanac', daylight: 'Day
 const SVC_ICON = { weather: 'cloud-sun', proof: 'camera', helper: 'link' };
 
 export const views = {
-  hub: (m, D) => ({ t: 'Chores tools', b: sec('chart-column', 'Look back', '', list([rowBtn('page|history', 'chart-column', 'History and performance'), rowBtn('fair.open', 'users', 'Fair share')])) +
+  hub: (m, D) => ({ t: 'Chores tools', b: sec('list-checks', 'Today', '', list([rowBtn('page|daily', 'list-checks', 'Today’s plan'), rowBtn('page|allowance', 'trophy', 'Allowance')])) +
+    sec('chart-column', 'Look back', '', list([rowBtn('page|history', 'chart-column', 'History and performance'), rowBtn('fair.open', 'users', 'Fair share')])) +
     sec('home', 'The home', '', list([rowBtn('page|people', 'user', 'People and you'), rowBtn('setup.open', 'house', 'Set up your rooms'), rowBtn('page|season', 'leaf', 'Seasons and projects', D.resting ? D.resting + ' resting now' : ''), rowBtn('hold.open', 'clock', 'Pause chores')])) +
     sec('bell', 'Help along the way', '', list([rowBtn('rem.open', 'bell', 'Reminders'), rowBtn('am.open', 'zap', 'Automations'), rowBtn('ins.open', 'sparkles', 'Insights'), rowBtn('page|weather', 'cloud-sun', 'Weather', D.wx || ''), rowBtn('page|points', 'trophy', 'Points and rewards', D.pts ? 'On' : 'Off')])) +
     sec('link', 'Share and keep', '', list([rowBtn('page|helpers', 'link', 'Helper links'), rowBtn('page|backup', 'download', 'Backup and restore'), rowBtn('page|services', 'layout-grid', 'Connections')]) )}),

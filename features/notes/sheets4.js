@@ -1,6 +1,7 @@
 // The later sheets: drawing and handwriting, voice note, place reminder, an item's price and photo, something shared from another app, and "from a trip or a recipe".
 import { ic, esc, btn, seg, chip, row, why } from './html2.js';
 import { pathOf, INKS, SMART, money } from '../../engines/notes/smart.js';
+import { BRAND } from '../../core/brand.js';
 
 const list = (h) => `<ul class="list" role="list">${h}</ul>`;
 const note = (t) => `<p class="nt-foot">${esc(t)}</p>`;
@@ -25,7 +26,7 @@ export const SHEETS4 = {
       <p class="sh-sub">When I</p>${seg('When I', [['arrive', 'Arrive'], ['leave', 'Leave']], on, 'plon')}
       <p class="sh-sub">How close</p>${seg('How close', SMART.radius.map((r) => [String(r), r + ' m']), String(radius), 'plrad')}
       <div class="wrow2">${btn('plhere|' + L.id, p ? 'Move it to where I am' : 'Use where I am now', 'btn--primary', 'map-pin')}${p ? btn('plsave|' + L.id, 'Save changes', 'btn--neutral', 'check') + btn('ploff|' + L.id, 'Turn off', 'btn--plain') : ''}</div>${S.msg ? note(S.msg) : ''}
-      ${note('Works while Home Hub is open. Alerts with the app closed need the iPhone app.')}</div>` }; },
+      ${note(`Works while ${BRAND.name} is open. Alerts with the app closed need the iPhone app.`)}</div>` }; },
   pic(V, S) { const L = V.by.get(S.id), it = L && L.items.find((x) => x.id === S.item); if (!it) return { t: 'Price and photo', b: note('That item is gone.') };
     return { t: 'Price and photo', b: `<div class="sheet-body"><p class="nt-foot" style="margin-top:0">${esc(it.t)}</p>
       <form class="nt-add" data-form="nt.price|${L.id}|${it.id}"><div class="input-wrap"><input class="input" name="q" data-key="price" inputmode="decimal" autocomplete="off" enterkeyhint="done" maxlength="20" aria-label="Price" placeholder="Price" value="${it.price == null ? '' : it.price}"></div><button class="icon-btn icon-btn--filled" type="submit" aria-label="Save the price">${ic('check')}</button></form>
@@ -36,6 +37,7 @@ export const SHEETS4 = {
     return { t: 'Shared to Notes', b: `<div class="sheet-body"><p class="row-title">${esc(p.title)}</p>${p.text ? `<p class="nt-foot nt-quote">${esc(p.text.slice(0, 600))}</p>` : ''}${p.url ? `<p class="nt-foot">${esc(p.url)}</p>` : ''}
       <div class="wrow2">${btn('shsave|note', 'Save as a note', 'btn--primary', 'notebook-pen')}${p.items.length || p.text ? btn('shsave|list', p.items.length ? p.items.length + ' ingredients to a new list' : 'Lines to a new list', 'btn--neutral', 'list-checks') : ''}</div>
       ${lists.length ? `<p class="sh-sub">Or add ${p.items.length ? 'the ingredients' : 'it'} to</p><div class="chips">${lists.map((L) => `<button type="button" class="chip" data-act="nt.shsave|into|${L.id}">${ic('plus', 'icon--s')}${esc(L.n)}</button>`).join('')}</div>` : ''}
+      <div class="wrow2">${btn('shgrocery', 'Add to the Grocery list instead', 'btn--plain', 'package')}</div>
       ${p.url && !p.text ? why('A page cannot be read from its address alone. Select the recipe text and share that to make a list from it.') : ''}</div>` }; },
   from(V, S) { const L = S.id && V.by.get(S.id), trips = S.trips || [], rs = S.recipes || [];
     let h = '';

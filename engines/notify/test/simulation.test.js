@@ -42,7 +42,7 @@ for (const p of PERSONAS) {
     const r = await get(p), bundles = r.msgs.filter((m) => m.bundle);
     assert.ok(bundles.length >= 10); for (const m of bundles) assert.match(m.body, /^\d+ things( need you)? (this morning|this afternoon|this evening|tonight)$/);
     for (const m of r.msgs) assert.ok(!sensitiveText(m.title) && !sensitiveText(m.body), m.title + ' / ' + m.body);
-    for (const m of r.msgs.filter((x) => x.kinds.some((k) => /^(budget|diet|skin|training)\./.test(k)) && !x.bundle)) assert.equal(m.title, 'Home Hub');
+    for (const m of r.msgs.filter((x) => x.kinds.some((k) => /^(budget|diet|skin|training)\./.test(k)) && !x.bundle)) assert.equal(m.title, 'Wrenna');
   });
   test(`30 days, ${p.id}: it learns the person's own times; nudges land near them more often by week 4`, async () => {
     const r = await get(p), gaps = learnedGap(r), w1 = aim(r, 1, 7), w4 = aim(r, 22, 28);

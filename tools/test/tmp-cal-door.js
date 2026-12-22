@@ -1,0 +1,7 @@
+const srv = require(process.cwd() + '/tools/test/srv.js'); const SH = (process.env.CI_SHOTS || '/tmp/calc-shots') + '/';
+(async () => { let fails = 0; for (const [vp, w] of [['laptop', 1440], ['narrow', 1024], ['phone', 390]]) { for (const hash of ['calendar', 'calendar-week']) {
+  if (vp === 'phone' && hash !== 'calendar') continue;
+  const r = await srv({ page: 'app/index.html#' + hash, viewport: { width: w, height: 900 }, wait: 100 }); await r.p.reload(); await r.p.waitForTimeout(4500);
+  const t = await r.p.evaluate(() => { const el = document.querySelector('.door-screen[data-app="calendar"]'), m = document.querySelector('#main'), wd = document.querySelector('.widget[data-type="calendar"]'); return { cl: ((el || {}).innerText || '').length, tab: (document.querySelector('.cl-tabs [aria-current]') || {}).textContent || '', width: el ? Math.round(el.getBoundingClientRect().width / m.getBoundingClientRect().width * 100) : 0, widget: wd ? wd.dataset.state : '', over: document.documentElement.scrollWidth - innerWidth, nav: document.querySelector('.hn-side .hn-row[aria-current]')?.dataset.app || '' }; });
+  const good = vp === 'phone' ? !t.cl && t.widget === 'ready' : t.cl > 100 && t.width > 85 && t.over <= 1; if (!good || r.errs.length) fails++;
+  console.log((good && !r.errs.length ? 'PASS ' : 'FAIL ') + vp + ' #' + hash + ' ' + JSON.stringify(t) + r.errs.join(' | ')); await r.p.screenshot({ path: SH + 'door-' + vp + '-' + hash + '.png' }); await r.b.close(); } } console.log('fails ' + fails); })();

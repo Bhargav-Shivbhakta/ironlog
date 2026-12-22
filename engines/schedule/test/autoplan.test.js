@@ -1,0 +1,21 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { autoPlan } from '../autoplan.js';
+import { calendarEvents } from '../external-events.js';
+
+test('auto plan: urgent first, inside free time, before the due day, timed and done tasks left alone', async () => {
+  const S = { today: () => '2027-01-04', rnow: () => ({ date: '2027-01-04', minutes: 600 }), freeSlots: async (d, o) => [{ start: Math.max(600, o.from || 0), end: 700 }] };
+  const all = { a: { priority: 0, due: null }, b: { priority: 1, due: '2027-01-04' }, c: { priority: 1, dueTime: '09:00' }, d: { priority: 2, due: null } };
+  const tasks = { unplaced: async () => [{ id: 'a', title: 'A', minutes: 60 }, { id: 'b', title: 'B', minutes: 60 }, { id: 'c', title: 'C', minutes: 10 }, { id: 'd', title: 'D', minutes: 500 }], get: async (id) => all[id] };
+  const r = await autoPlan(S, tasks);
+  assert.deepEqual(r.plan.map((x) => [x.id, x.date, x.start]), [['b', '2027-01-04', 615], ['a', '2027-01-05', 600]]);
+  assert.deepEqual(r.left.map((x) => x.id), ['d']);
+  assert.deepEqual(await autoPlan(S, null), { plan: [], left: [] });
+});
+
+test('calendar events: only the Calendar shape, timed, not deleted elsewhere; repeats expanded', async () => {
+  const events = [{ id: 'own', date: '2027-01-04', time: '10:00', title: 'mine' }, { id: 'g', title: 'Standup', start: { date: '2027-01-04', time: '09:00' }, end: { date: '2027-01-04', time: '09:15' } }, { id: 'all', title: 'Holiday', allDay: true, start: { date: '2027-01-04' }, end: { date: '2027-01-04' } }];
+  const src = calendarEvents({ now: () => 1, deps: {}, eventsAll: async () => events });
+  assert.deepEqual((await src.items('2027-01-04')).map((x) => [x.title, x.start, x.end]), [['Standup', '09:00', '09:15']]);
+  assert.deepEqual(await src.items('2027-01-05'), []);
+});

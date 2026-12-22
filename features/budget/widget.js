@@ -11,15 +11,15 @@ import { parseAmt } from './model.js';
 import { niceDate } from './html.js';
 import { pctTotalText, importResult, importFoot } from './sheets.js';
 
-const DETENT = { history: 'large', reviews: 'large', networth: 'large', whatif: 'large', settleup: 'large', advisor: 'large', assistant: 'large', sec: 'large', form: 'large', menu: 'medium', tx: 'large', month: 'large', needs: 'medium', review: 'large', import: 'large', autos: 'large', services: 'medium' };
+const DETENT = { forecast: 'large', groups: 'large', alerts: 'large', history: 'large', reviews: 'large', networth: 'large', whatif: 'large', settleup: 'large', advisor: 'large', assistant: 'large', sec: 'large', form: 'large', menu: 'medium', tx: 'large', month: 'large', needs: 'medium', review: 'large', import: 'large', autos: 'large', services: 'medium' };
 // deps: {model, registry, look?, ownerHousehold?, services?}  services = createServices(...) or null (the Connections sheet then shows every service as off)
-export function installBudget({ model: m, registry, look = () => document.documentElement.dataset.look || 'precision', services = null, ownerHousehold = false, bus = null, addTask = null }) {
+export function installBudget({ model: m, registry, look = () => document.documentElement.dataset.look || 'precision', services = null, ownerHousehold = false, bus = null, addTask = null, call = null }) {
   const eng = m.engine; m.ownerHousehold = ownerHousehold;
   const SHEETS = { ...BASE }; let appActsMap = null, appBox = null, lp = null, autos = null, extra = null;
-  const EXTRA = ['history', 'reviews', 'networth', 'whatif', 'settleup', 'advisor', 'assistant'];
+  const EXTRA = ['history', 'reviews', 'networth', 'whatif', 'settleup', 'advisor', 'assistant', 'forecast', 'groups', 'alerts'];
   const lazy = () => (lp = lp || import('./lazy.js'));
   const APPSHEETS = ['menu', 'hub', 'sec', 'form', ...EXTRA];
-  async function ensureApp() { if (appBox) return; const L = await lazy(); appBox = L.createBudgetApp({ m, eng, D, services }); Object.assign(SHEETS, appBox.sheets, { menu: appBox.sheets.hub }); appActsMap = L.appActs({ m, eng, D, app: appBox, services, show, redraw, reload, done, closeSheet: () => closeSheet() }); extra = L.createExtras({ m, eng, D, services, done, show, redraw, reload }); Object.assign(SHEETS, extra.sheets); }
+  async function ensureApp() { if (appBox) return; const L = await lazy(); appBox = L.createBudgetApp({ m, eng, D, services }); Object.assign(SHEETS, appBox.sheets, { menu: appBox.sheets.hub }); appActsMap = L.appActs({ m, eng, D, app: appBox, services, show, redraw, reload, done, closeSheet: () => closeSheet() }); extra = L.createExtras({ m, eng, D, services, done, show, redraw, reload }); const more = L.createMore({ m, eng, D, done, show, redraw, call }); Object.assign(extra.sheets, more.sheets); Object.assign(extra.acts, more.acts); const b0 = extra.bind; extra.bind = (b, t) => more.bind(b, t) || b0(b, t); Object.assign(SHEETS, extra.sheets); }
   let handle = null, name = null, ready = null; const D = { tx: null, err: '', imp: null, review: [], settings: {}, toggles: [] };
   if (typeof document !== 'undefined' && !document.querySelector('link[data-budget-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./budget.css', import.meta.url).href; l.dataset.budgetCss = ''; document.head.append(l); }
   let started = false;
@@ -31,10 +31,38 @@ export function installBudget({ model: m, registry, look = () => document.docume
   const keep = (size) => { try { localStorage.removeItem(`budget.peek.${m.me}.${size}.${look()}`); } catch { /* no storage */ } };
   registry.register({ type: 'budget', app: 'budget', title: 'Budget', icon: 'wallet', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); const body = widgetBody(m, size, look()); keep(size, body); return { body }; } });
 
+  // A6: the card is redrawn after most actions, which replaces the button that had focus or opened the sheet. It is found again by its action.
+  let opener = null;
+  const mark = () => { const a = document.activeElement; return a && a.dataset && a.dataset.act && !a.closest('.sheet') ? { act: a.dataset.act, id: a.id } : null; };
+  const refocus = (o) => { const a = document.activeElement; if (!o || (a && a !== document.body && a.isConnected)) return; const el = [...document.querySelectorAll('.widget[data-type="budget"] [data-act]')].find((x) => x.dataset.act === o.act && x.offsetParent !== null) || document.querySelector('.widget[data-type="budget"] [data-act="b.menu"], .widget[data-type="budget"] [data-act="b.month"]'); if (el) el.focus({ preventScroll: true }); };
   async function refresh() {
+    const had = mark() || (handle ? null : opener);
     await reload();
     for (const el of document.querySelectorAll('.widget[data-type="budget"]')) { const body = el.querySelector('.widget-body'); if (body && el.dataset.state !== 'loading') { body.innerHTML = widgetBody(m, el.dataset.size, look()); keep(el.dataset.size, body.innerHTML); } }
-    fit(); await redrawSheet();
+    fit(); refocus(had); drawPage(); await redrawSheet();
+  }
+  // ---------- the laptop pages (laptop.js): loaded only when the app's own page is opened on a wide screen ----------
+  const PG = { el: null, code: null, P: null, kit: null };
+  const pageCtx = () => ({ m, D, P: PG.P, app: appBox, draw: drawPage, go: (t) => { PG.P.tab = t; PG.P.menu = false; if (location.hash !== '#budget-' + t) location.hash = '#budget-' + t; return drawPage(); }, appActs: () => appActsMap });
+  function drawPage() {
+    if (!PG.el || !PG.el.isConnected || !PG.code || !D.book || !m.state.v) return;
+    const back = PG.kit.keepFocus(PG.el), a = document.activeElement, pos = a && PG.el.contains(a) && a.selectionStart != null ? a.selectionStart : null, field = a && PG.el.contains(a) && a.dataset.bind, y = window.scrollY;
+    PG.el.innerHTML = PG.code.budgetPage(pageCtx()); back();
+    if (field) { const same = PG.el.querySelector(`[data-bind="${field}"]`); if (same) same.focus({ preventScroll: true }); }
+    const now = document.activeElement; if (pos != null && now && now.setSelectionRange) try { now.setSelectionRange(pos, pos); } catch { /* not a text field */ }
+    window.scrollTo(0, y);
+  }
+  async function mountApp(el, tab) {
+    await ensure(); await ensureApp(); await loadData();
+    if (!PG.code) { const [code, shared, kit] = await Promise.all([import('./laptop.js'), import('../pages-a.js'), import('../keep-focus.js')]); PG.code = code; PG.kit = kit; PG.P = code.initPage(); shared.pagesCss(el.ownerDocument);
+      Object.assign(act, code.pageActs({ P: PG.P, D, app: appBox, draw: drawPage, go: (t) => pageCtx().go(t), appActs: () => appActsMap }));
+      // a page button closes the menu it came from
+      document.addEventListener('click', (e) => { if (!PG.el || !PG.P.menu || e.target.closest('[data-act="b.lpmore"]')) return; if (!e.target.closest('.pa .pop') || e.target.closest('[role="menuitem"]')) { PG.P.menu = false; setTimeout(drawPage, 0); } });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && PG.el && PG.P.menu) { PG.P.menu = false; drawPage(); const x = PG.el.querySelector('[data-act="b.lpmore"]'); if (x) x.focus(); } });
+      bus && bus.on && bus.on('budget.changed', drawPage);
+    }
+    if (PG.el !== el) { PG.el = el; const typed = (e) => { const t = e.target; if (t.dataset && (t.dataset.bind || '').startsWith('lp.')) PG.code.pageInput(pageCtx(), t); }; el.addEventListener('input', (e) => { if (e.target.tagName !== 'SELECT') typed(e); }); el.addEventListener('change', (e) => { if (e.target.tagName === 'SELECT') typed(e); }); }
+    PG.P.tab = tab || 'today'; PG.P.menu = false; drawPage();
   }
   const say = (message, undo, kind, own) => {
     const show = () => { toast({ message, kind, action: own || undo ? own || { label: 'Undo', run: async () => { await undo(); await refresh(); toast({ message: 'Undone' }); placeToast(); } } : null }); placeToast(); };
@@ -64,7 +92,8 @@ export function installBudget({ model: m, registry, look = () => document.docume
       if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
       handle.body.scrollTop = 0; handle.el.dataset.sheetName = n; handle.el.dataset.detent = DETENT[n] || 'medium'; return;
     }
-    handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n] || 'medium', onClose: () => { if (me === handle) { handle = null; name = null; D.tx = null; D.err = ''; } } });
+    opener = mark() || opener;
+    handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n] || 'medium', onClose: () => { if (me === handle) { handle = null; name = null; D.tx = null; D.err = ''; } if (!handle) { refocus(opener); requestAnimationFrame(() => refocus(opener)); } } });
     const me = handle; handle.el.dataset.app = 'budget'; handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c);
     handle.el.addEventListener('input', onInput); handle.el.addEventListener('change', onInput);
   }
@@ -127,7 +156,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
     quick: () => m.act.quick().then(done), new: () => { D.tx = m.newDraft(); return show('tx'); }, more: () => { D.tx = m.newDraft(); return show('tx'); },
     edit: async (a) => { const [sc, id] = a.split('|'); await ensure(); const row = m.state.v.rows.find((r) => r.id === id && r.scope === sc); if (!row) return; D.tx = m.draftFor(row); return show('tx'); },
     month: () => show('month'), needs: () => show('needs'), menu: () => { if (appBox) appBox.A.from = null; return show('menu'); }, review: () => show('review'), import: () => { D.imp = { text: '' }; return show('import'); }, autos: () => show('autos'), services: () => show('services'),
-    d: (a) => { const i = a.indexOf('|'), k = a.slice(0, i), v = a.slice(i + 1); D.tx[k] = k === 'inc' || k === 'shared' || k === 'usual' ? v === '1' : v; if (k === 'inc' && D.tx.inc) D.tx.shared = false; if (k === 'split') D.tx.splitPicked = true; if (k === 'shared' || k === 'cat') applyUsual(D.tx);
+    d: (a) => { const i = a.indexOf('|'), k = a.slice(0, i), v = a.slice(i + 1); D.tx[k] = k === 'inc' || k === 'shared' || k === 'usual' ? v === '1' : v; if (k === 'inc' && D.tx.inc) D.tx.shared = false; if (k === 'split') D.tx.splitPicked = true; if (k === 'cur') { if (v === 'more') { D.tx.other = true; D.tx.cur = D.tx.cur || ''; } else D.tx.rate = String(((D.set || {}).rates || {})[v] || ''); if (v === 'more') return redraw(true); } if (k === 'shared' || k === 'cat') applyUsual(D.tx);
       if ((k === 'split' && v === 'percent') || (k === 'cat' && D.tx.split === 'percent')) { const u = ((D.set || {}).splitUsual || {})[D.tx.cat]; if (u) D.tx.pct = Object.fromEntries(Object.entries(u).map(([x, y]) => [x, String(y)])); else if (k === 'split' && !Object.values(D.tx.pct || {}).some(Boolean)) D.tx.pct = {}; }
       return redraw(); },
     save: async () => {
@@ -167,7 +196,8 @@ export function installBudget({ model: m, registry, look = () => document.docume
     { const h = (extra && extra.bind(b, t)) || (appActsMap && appActsMap.bind(b, t)); if (h) { if (h === 'change' && e.type === 'change') redrawSheet(true); return; } }
     if (b.startsWith('share.')) { D.tx.shares[b.slice(6)] = t.value; D.err = ''; }
     else if (b.startsWith('pct.')) { (D.tx.pct = D.tx.pct || {})[b.slice(4)] = t.value; D.err = ''; D.errField = ''; const el = handle && handle.el.querySelector('[data-pct-total]'); if (el) el.textContent = pctTotalText(m, D.tx); const er = handle && handle.el.querySelector('[data-pct-err]'); if (er) er.remove(); }
-    else if (b === 'amt' || b === 'n' || b === 'dateOther' || b === 'until') { D.tx[b] = t.value.replace(/^[^0-9.]*/, (x) => (b === 'amt' ? '' : x)); D.err = ''; const er = handle && handle.el.querySelector('.ferr'); if (er) er.remove(); }
+    else if (b === 'cur') { D.tx.cur = t.value; D.tx.rate = String(((D.set || {}).rates || {})[t.value] || ''); D.tx.other = false; redraw(true); }
+    else if (b === 'amt' || b === 'n' || b === 'dateOther' || b === 'until' || b === 'rate') { D.tx[b] = t.value.replace(/^[^0-9.]*/, (x) => (b === 'amt' ? '' : x)); D.err = ''; const er = handle && handle.el.querySelector('.ferr'); if (er) er.remove(); }
     else if (b === 'rattach' && t.files && t.files[0] && D.tx && D.tx.id) { const d = D.tx, file = t.files[0]; services.attach.attach(d.id, file).then(async (r) => {
       if (!r.ok) { D.err = r.error.message + (r.error.fallback ? ' ' + r.error.fallback : ''); return redrawSheet(true); }
       const w = await eng.setReceipt(d.scope, d.id, r.receipt); d.receipt = r.receipt; await done({ msg: w.msg, undo: async () => { await w.undo(); await services.attach.remove(r.receipt); d.receipt = null; } }); await redrawSheet(true); }); }
@@ -182,6 +212,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
     e.stopPropagation(); if (t.tagName === 'A') e.preventDefault();
     Promise.resolve(f(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); placeToast(); });
   }, true);
-  const startAutos = async () => { const L = await lazy(); autos = L.wireAutomations({ bus, engine: eng, ownerHousehold, addTask, notify: ({ message, undo, action }) => { refresh().catch(() => {}); say(message, undo, 'ok', action); } }); await autos.repeats(); const nw = await eng.recordNetWorth().catch(() => null); if (nw && nw.changed) D.set = await eng.settings(); };
-  return { refresh, show, open: show, acts: Object.keys(act), model: m, get automations() { return autos; }, section: async (id) => { await ensureApp(); return appActsMap.sec(id); }, ensureApp };
+  const bankAuto = async () => { if (!services || !((await eng.settings()).services || {}).bank) return; const { autoImport } = await import('../../engines/budget/services/bank-import.js'), r = await autoImport({ eng, services }); if (r.added) { await refresh(); say(`${r.added} new from your bank`, r.undo, 'ok'); } };
+  const startAutos = async () => { const L = await lazy(); autos = L.wireAutomations({ bus, engine: eng, ownerHousehold, addTask, notify: ({ message, undo, action }) => { refresh().catch(() => {}); say(message, undo, 'ok', action); } }); await autos.repeats(); bankAuto().catch(() => {}); const nw = await eng.recordNetWorth().catch(() => null); if (nw && nw.changed) D.set = await eng.settings(); };
+  return { refresh, show, open: show, mountApp, acts: Object.keys(act), model: m, get automations() { return autos; }, section: async (id) => { await ensureApp(); return appActsMap.sec(id); }, ensureApp };
 }

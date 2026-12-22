@@ -266,6 +266,113 @@ in the app (Delete account), and it runs as usual (`functions/test/deletion-oldh
 
 ---
 
+## G. Production hosting, staging and the deploy workflow (CEO steps, once)
+
+The new app's release build (`dist/`) goes to **Firebase Hosting** with real headers. **GitHub Pages stays** for the old Hub until section F.
+What is built (launch builder B, 2026-12-22): `firebase.json` `hosting` (two targets, `production` and `staging`, written by
+`tools/release/hosting-config.js`; never edit it by hand, run `node tools/release/hosting-config.js write`), the per-page CSP at deploy time,
+and `.github/workflows/deploy.yml` (runs only when you press **Run workflow**; tests and the build run first).
+
+Headers on every response: CSP with `frame-ancestors 'none'` (plus each page's own full CSP), `X-Frame-Options: DENY`, HSTS (2 years,
+sub-domains), `Referrer-Policy`, `Permissions-Policy` (camera, microphone and location for this site only; payment off: when Paddle checkout
+is added, BL-1, allow its origin there), `nosniff`, COOP. Cache: hashed files a year, everything else `no-cache`. `/` goes to `/app/`.
+The hosting targets are not mapped in the repo (no `.firebaserc`), so a plain `firebase deploy` on your Mac **cannot** deploy hosting by
+mistake: use `--only firestore:rules`, `--only functions` etc. as in A3, and the workflow for hosting.
+
+1. **Staging project** (OP-2): Firebase console → Add project (e.g. `wrenna-staging`), Blaze plan, Firestore in **nam5**, add a Web app,
+   copy its config (the `firebaseConfig` object, public). It has no real data: test there first.
+2. **Domain** (LG-21): Hosting → Add custom domain on production (and e.g. `staging.<domain>` on staging); add the DNS records it shows.
+3. **Keyless deploy from GitHub (OIDC)**, per project (`<P>` = project id, `<N>` = project number, `<OWNER>/<REPO>` = this repo):
+   ```
+   gcloud iam service-accounts create github-deploy --project <P>
+   gcloud projects add-iam-policy-binding <P> --member=serviceAccount:github-deploy@<P>.iam.gserviceaccount.com --role=roles/firebasehosting.admin
+   #   staging only, for the "hosting+backend" choice: also roles/firebase.admin (rules, indexes, storage, functions)
+   gcloud iam workload-identity-pools create github --location=global --project <P>
+   gcloud iam workload-identity-pools providers create-oidc github --location=global --workload-identity-pool=github --project <P> \
+     --issuer-uri=https://token.actions.githubusercontent.com \
+     --attribute-mapping=google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.environment=assertion.environment \
+     --attribute-condition="assertion.repository=='<OWNER>/<REPO>'"
+   gcloud iam service-accounts add-iam-policy-binding github-deploy@<P>.iam.gserviceaccount.com --project <P> --role=roles/iam.workloadIdentityUser \
+     --member="principalSet://iam.googleapis.com/projects/<N>/locations/global/workloadIdentityPools/github/attribute.repository/<OWNER>/<REPO>"
+   ```
+   (If you prefer a key instead: create a JSON key for `github-deploy` and paste it into the environment **secret** `GCP_DEPLOY_KEY`; delete
+   the file afterwards. Never commit it.)
+4. **GitHub environments**: repo → Settings → Environments → New: `staging` and `production`. On **production** tick *Required reviewers*
+   (yourself) and *Deployment branches: main only*. In each, add the **variables** `FIREBASE_PROJECT`, `FIREBASE_HOSTING_SITE` (Hosting →
+   the site id), `FIREBASE_WEB_CONFIG` (step 1's config as one line of JSON; only needed when the project is not `iron-log-bfc55`),
+   `GCP_WIF_PROVIDER` (`projects/<N>/locations/global/workloadIdentityPools/github/providers/github`), `GCP_DEPLOY_SA`
+   (`github-deploy@<P>.iam.gserviceaccount.com`) and `SITE_URL` (`https://<domain>`).
+5. **Deploy**: Actions → *Deploy (manual)* → Run workflow → target `staging`. Open the site, sign in with a test account. Then `production`
+   (it waits for your approval). Production refuses to deploy while the help pages still say `wrenna.example` (section K).
+6. **Roll back**: Firebase console → Hosting → Release history → the previous release → *Rollback* (instant).
+
+## H. Backups (CEO steps, once)
+
+Built: the scheduled function `backupFirestore` (daily 02:41 UTC, `functions/ops/backup.js`) exports the whole database to
+`gs://<BACKUP_BUCKET>/daily/<date>`, records the document counts in `ops/backups/runs/<date>`, and removes exports older than 30 days; the
+restore drill `tools/release/restore-drill.js` (runbook: [runbooks/data-restore.md](runbooks/data-restore.md)).
+
+```
+gsutil mb -l US -b on --pap enforced gs://<P>-backups                     # private (public access prevention), US multi-region like nam5
+printf '{"rule":[{"action":{"type":"Delete"},"condition":{"age":30}}]}' > /tmp/lc.json && gsutil lifecycle set /tmp/lc.json gs://<P>-backups
+gcloud projects add-iam-policy-binding <P> --member=serviceAccount:<P>@appspot.gserviceaccount.com --role=roles/datastore.importExportAdmin
+gsutil iam ch serviceAccount:<P>@appspot.gserviceaccount.com:objectAdmin gs://<P>-backups
+gsutil iam ch serviceAccount:service-<N>@gcp-sa-firestore.iam.gserviceaccount.com:admin gs://<P>-backups    # Firestore's own agent writes the files
+firebase functions:secrets:set BACKUP_BUCKET --project <P>                  # the name only, e.g. <P>-backups
+gcloud firestore databases update --database='(default)' --enable-pitr --project <P>     # point-in-time recovery, 7 days (also A1)
+```
+The functions run as the default compute service account on 2nd gen (`<N>-compute@developer.gserviceaccount.com`): if the first run says
+`backup.exportRefused (HTTP 403)`, give that account the same two roles. Then run the first drill (below) and write the time it took in
+the runbook.
+
+## I. Cost safety (CEO steps)
+
+Built: a per-person AI day cap (`AI_CAPS.costUsdDay`) next to the month cap; a **global** cap on our AI key (`functions/ops/spend.js`):
+every model call adds its real cost, and at the day or month budget the AI kill switch turns on by itself (and off again the next
+day/month, only if it turned it on); the degrade ladder (`DEGRADE`) steps by itself at 1.5×, 2× and 3× the expected day. Budgets:
+`functions/config/plans.js` `AI_GLOBAL` (placeholders: $40 a day, $600 a month, $10 expected), or without a deploy in Firestore
+`config/flags.aiBudget` `{dayUsd, monthUsd, expectedDayUsd}`. The function `spendWatch` (every 10 minutes) mails you when it acts. The hourly
+`usageWatch` mails you when Firestore reads or writes in an hour are far above the usual hour (`OPS.firestore`, or `config/flags.firestoreAlert`).
+
+1. **Google Cloud budget**: console → Billing → Budgets & alerts → Create budget → this project → amount (e.g. your monthly limit) →
+   alert thresholds **50 %, 90 %, 100 %** (actual) and **100 % forecasted** → email to billing admins. A budget only warns; it never stops spending.
+2. **Anthropic spend limit**: console.anthropic.com → the workspace that owns `ANTHROPIC_API_KEY` → Limits → set a monthly spend limit a
+   little above `AI_GLOBAL.monthUsd`. This is the hard stop if everything else fails.
+3. **Alert address**: `firebase functions:secrets:set OPS_ALERT_EMAIL --project <P>` (your own address; mail needs `RESEND_API_KEY`,
+   `MAIL_FROM` and `config/flags.adapters.resend.enabled = true`). Also set `SITE_URL` (`https://<domain>`) and `ERROR_SALT` (any long random
+   text, e.g. `openssl rand -hex 32`).
+4. **Firestore alert policies** (a second net that does not depend on our code): Monitoring → Alerting → Edit notification channels → add your
+   email; then `gcloud alpha monitoring policies create --policy-from-file=tools/ops/monitoring/firestore-reads.json --project <P>` and the same
+   for `firestore-writes.json`, and attach the channel in the console. Change the thresholds there after the first busy week.
+5. **Error reports TTL**: console → Firestore → TTL → add policy: collection group `opsErrors`, field `expireAt`; and `opsRate`, `expireAt`.
+
+## J. GitHub security (CEO steps, once; free for a public repo)
+
+1. Repo → Settings → **Code security** → *Secret scanning*: **Enable**; *Push protection*: **Enable** (a push that contains a key is refused).
+2. Same page → *Code scanning* → CodeQL is already set up by `.github/workflows/codeql.yml` (JavaScript and the workflow files, weekly and on
+   every push to main); its results appear under Security → Code scanning after the first run. Do not also pick "Default setup" (two setups conflict).
+3. Same page → *Dependabot alerts*: **Enable** (alerts only; no automatic pull requests were added).
+4. Settings → Actions → General → *Workflow permissions*: **Read repository contents** (workflows ask for more themselves).
+5. Settings → Rules → add a rule for `main`: require a pull request or at least the *Checks* status, block force pushes.
+
+## K. Support addresses (CEO)
+
+Create **support@**, **privacy@** and **security@** on the domain (LAUNCH-READINESS SU-2). The help centre (`app/help/`, written by
+`tools/release/help-pages.js`) uses placeholders on the reserved domain `wrenna.example` (`SUPPORT`, `PRIVACY`, `SECURITY` at the top of that
+file). Put the real addresses there, run `node tools/release/help-pages.js`, commit. The production deploy refuses to run until then.
+
+## L. What stays until Release 2 (not touched by the launch work)
+
+The old live files and the owners' personal plan files stay as they are until Release 2 and the approved history rewrite (P-R2, P-HR):
+- Old Hub: `index.html`, `sw.js`, `apps/`, `gym/`, `budget.html` (and its assets under `assets/`).
+- Third-party art used only by the old Hub: `assets/banners/porsche-*.{png,jpg,webp}`, `assets/banners/custom/01-…08-*.html` (film and TV
+  characters) and the other photos in `assets/banners/`, loaded by `assets/banners.js`, `assets/banners.css` and `assets/phone-home.js`.
+  None of them is in, or linked from, the new app, the help centre or `dist/` (checked by `tools/release/launch-ops.test.js`), and Firebase
+  Hosting serves only `dist/`, so they are never on the production site. The new Today banner is the kit's own drawn sky (Daylight look).
+- Personal plan files: `assets/owner-personal.js`, `assets/skin-plan.js`, `assets/bhargav-plan.js`.
+
+---
+
 ## How this was tested (2026-12-18; fixes after the release reviews 2026-12-21 and 2026-12-22)
 
 - Rules: `node tools/ci/submit.js --name rel-rules --preset rules` on GitHub (Firestore emulator): the old app's real paths and shapes
@@ -278,3 +385,4 @@ in the app (Delete account), and it runs as usual (`functions/test/deletion-oldh
   one's index (the emulator does not enforce indexes, so this is a static check, not a live one).
 - Account deletion guard: `functions/test/deletion-oldhub.test.js` (in-memory database; not run against the real Admin SDK).
 - **Not tested:** anything against the real project (no deploy, no real data), the real reCAPTCHA / App Check, the CLI on macOS.
+- Sections G–L (2026-12-22): unit tests on fakes only (`functions/test/ops.test.js`, `doors/error-report.test.js`, `tools/release/launch-ops.test.js`). **Not run:** the deploy workflow, a real export or import, the Monitoring API, Resend, the CodeQL workflow, any header on a live Hosting site.

@@ -125,3 +125,8 @@ Copy of `docs/DONE.md` plus Clock's own items. [x] = shown with evidence now; [ 
 | Next reminder and world times at a glance (Wide) | 0 | daily |
 
 A few listed jobs are sequences of several jobs (focus controls in a row, the stopwatch run); each single step is one tap.
+
+## Launch round (2026-12-22)
+- Laptop pages (`laptop.js`, `../laptop/`): Overview, Reminders, Timers, Focus, Stopwatch, World, History from `design/laptop-pages-a.html`. Detail, new, settings, map and ringing are the widget's sheets, on the right (not the drawn inline inspector).
+- Wake missions (sum, steps, typed phrase; only while the app is open), your own sound (kept on the device, under 3 MB), time-zone converter.
+- Not built: anything that needs the native app (`native/ios/docs/CLOCK-NATIVE.md`).

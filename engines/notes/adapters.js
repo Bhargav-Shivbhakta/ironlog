@@ -53,11 +53,11 @@ export function createPushClient({ call, enabled = () => true, opts = {} } = {})
   };
 }
 // ---- circles: a shared list or note for a buddy or a group of up to five (names from functions/README.md) ----
-export function createCircleClient({ call, enabled = () => true, opts = {} } = {}) {
+export function createCircleClient({ call, enabled = () => true, opts = {}, app = 'notes' } = {}) {
   const run = async (name, payload) => { if (!enabled()) return fail('off'); const r = await ask(call, name, payload, opts); return r.ok ? { ok: true, ...(r.data || {}) } : r; };
   const s = (x, n) => String(x == null ? '' : x).trim().slice(0, n);
   return {
-    create: ({ name }) => run('createCircle', { app: 'notes', name: s(name, 60), age16: true }),
+    create: ({ name }) => run('createCircle', { app, name: s(name, 60), age16: true }),
     invite: ({ cid, role }) => (['editor', 'viewer'].includes(role) ? run('createCircleInvite', { cid, role }) : Promise.resolve(fail('invalid'))),
     preview: ({ code }) => run('previewCircleInvite', { code: s(code, 40) }),
     accept: ({ code }) => run('acceptCircleInvite', { code: s(code, 40), age16: true }),

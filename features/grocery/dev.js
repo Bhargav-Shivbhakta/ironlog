@@ -15,6 +15,7 @@ export const devCall = async (name, p) => {
   if (name === 'receipts.read') return { store: 'Supermarket', date: '2026-12-17', total: 5.4, currency: 'USD', lines: [{ text: 'OAT MILK 1L', qty: 1, unitPrice: 1.9 }, { text: 'Dragon fruit', qty: 2, unitPrice: 1.75 }] };
   if (name === 'aiRun') return { source: 'ai', result: { kind: 'list', title: 'From a photo', items: [{ t: '2 dozen eggs' }, { t: 'Basmati rice' }], text: '', confidence: 0.9 } };
   if (name === 'ai.run') return p.task === 'grocery.pantryFromPhoto' ? { proposal: { items: [{ name: 'Eggs', level: 'plenty' }, { name: 'Basmati rice', level: 'low' }, { name: 'Mystery jar', level: 'some' }] } } : { proposal: { lines: [{ name: 'Flour', qty: 1 }, { name: 'Eggs', qty: 2 }] }, usage: { left: 9 } };
+  if (name === 'recipe.fetch') return { title: 'Lentil dal', ingredients: ['200 g red lentils', '2 onions, chopped', '1 tin coconut milk', '2 cloves garlic'], text: '' };
   if (name === 'helperLink.create') return { id: 'h1', url: 'https://example.test/h/abc', expires: '2099' }; return {};
 };
 // A made-up Diet: two people, lunch and dinner; dinner is one big pot. The real adapter reads engines/diet (README "Diet adapter").

@@ -30,7 +30,7 @@ async function create(ctx, req) {
 }
 async function revoke(ctx, req) {
   const id = (req.data || {}).id; if (typeof id !== 'string' || !ID.test(id)) fail('input.invalid');
-  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'helper' }); const hid = await hidOf(ctx, uid); const rec = await store.get(ctx.db, `choreHelpers/${id}`); if (!rec || rec.hid !== hid) fail('not.found');
+  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'helper', verified: false }); const hid = await hidOf(ctx, uid); const rec = await store.get(ctx.db, `choreHelpers/${id}`); if (!rec || rec.hid !== hid) fail('not.found');
   if (!rec.revoked) await ctx.db.doc(`choreHelpers/${id}`).set({ revoked: true, revokedAt: ctx.now(), revokedBy: uid }, { merge: true });
   ctx.log.info('helper link stopped', { fn: 'choreHelperRevoke', uid, outcome: 'ok' }); return { ok: true };
 }

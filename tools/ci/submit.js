@@ -25,7 +25,7 @@ git(['read-tree', 'HEAD'], env);
 // folders, and refuse to send if any file holds a private term (tools/check/private-terms.local.txt) or a key-like string.
 const CODE = ['app/', 'core/', 'data/', 'design/', 'docs/', 'doors/', 'engines/', 'features/', 'functions/', 'helper/', 'native/', 'reference/', 'skin/', 'src/', 'test/', 'tools/', 'vendor/'];
 git(['add', '-u'], env);
-const untracked = git(['ls-files', '--others', '--exclude-standard']).split('\n').filter((f) => f && CODE.some((d) => f.startsWith(d)) && !/\.(patch|env|pem|key|p12)$/i.test(f));
+const untracked = git(['ls-files', '--others', '--exclude-standard'], env).split('\n').filter((f) => f && CODE.some((d) => f.startsWith(d)) && !/\.(patch|env|pem|key|p12)$/i.test(f));
 for (let i = 0; i < untracked.length; i += 200) git(['add', '--', ...untracked.slice(i, i + 200)], env);
 // the request goes straight into this snapshot's own index (no shared file: parallel submits never mix)
 const reqBlob = execFileSync('git', ['hash-object', '-w', '--stdin'], { cwd: root, input: JSON.stringify({ name, by: process.env.USER || 'builder', commands }, null, 1) }).toString().trim();

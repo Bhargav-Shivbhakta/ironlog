@@ -12,7 +12,7 @@ test('privacy: the scanner flags weight, money, health, allergen and skin words,
 test('privacy: a private app (Training, Diet, Budget, Skin) never shows its words, even if the source supplies a lock text', () => {
   for (const app of ['training', 'diet', 'budget', 'skin']) {
     const l = lockText({ app, priority: 'nudge', title: 'Walk the dog', body: 'ok', lock: { title: 'Walk the dog', body: 'ok' } }, { showTitles: true });
-    assert.equal(l.private, true); assert.equal(l.body, 'A small reminder'); assert.equal(l.title, 'Home Hub');
+    assert.equal(l.private, true); assert.equal(l.body, 'A small reminder'); assert.equal(l.title, 'Wrenna');
   }
   assert.equal(isPrivate({ app: 'todo', sensitive: true }), true); assert.equal(isPrivate({ app: 'todo' }), false);
 });
@@ -37,7 +37,7 @@ test('privacy: end to end, nothing sensitive reaches a message title or body, wh
 test('privacy: a bundle mixes apps, so its words are always generic', async () => {
   const { n, go } = make({ t: '07:00', settings: { showTitles: true } });
   await n.submit(notice({ at: at('08:00'), title: 'Call the plumber' })); await n.submit(notice({ at: at('08:02'), title: 'Take the bins out', app: 'chores' }));
-  const [m] = await go('08:02'); assert.equal(m.title, 'Home Hub'); assert.equal(m.body, '2 things this morning');
+  const [m] = await go('08:02'); assert.equal(m.title, 'Wrenna'); assert.equal(m.body, '2 things this morning');
 });
 test('privacy: the last-line check throws if sensitive text ever reaches a message', () => {
   assert.throws(() => assertLockSafe({ title: 'Diet', body: 'Weighed 82 kg' }, [{ app: 'todo' }]), /notify\.privacy/);

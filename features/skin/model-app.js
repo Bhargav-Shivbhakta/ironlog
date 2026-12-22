@@ -25,7 +25,7 @@ export function createApp({ model: m, services = null, training = null, external
   const load = async (tab) => { if (tab) A.tab = tab; await Promise.all([loadAdapt(), loadPhotos()]); if (A.tab === 'insights' || !A.cards) A.cards = await E.insights(await external()); A.missing = await E.missing(); A.settings = await E.settings(); await loadProgress(); return A; };
   const say = (msg, undo, extra) => ({ msg, undo: undo || null, noUndo: !undo, ...extra });
   const act = {
-    tab: async (v) => { A.tab = v; await load(); return null; },
+    tab: async (v) => { A.tab = v; A.lprod = null; await load(); return null; },
     why: (id) => { A.why.has(id) ? A.why.delete(id) : A.why.add(id); return null; },
     async accept(id) { const p = A.prop.find((x) => x.id === id); if (!p) return null; await E.accept(m.today(), p); await m.load(); await loadAdapt(); return say(p.text + ' · added to today', async () => { await E.undo(); await m.load(); await loadAdapt(); }); },
     async decline(id) { const p = A.prop.find((x) => x.id === id); if (!p) return null; await E.decline(m.today(), p); await loadAdapt(); return say('Not today: ' + p.text, async () => { await E.undo(); await loadAdapt(); }); },
@@ -42,7 +42,7 @@ export function createApp({ model: m, services = null, training = null, external
     async dsave() {
       const d = A.draft; if (!d.name.trim()) return say('Give the product a name', null);
       const secKey = d.section || (m.secs().find((s) => s.slot === d.mySlot) || m.secs()[0] || {}).key;
-      const r = await E.addProduct({ name: d.name, size: d.size, capacity: d.capacity, opened: d.opened, paoMonths: d.pao, mySteps: [{ slot: d.mySlot }] }); if (!r.ok) return say(r.say, null);
+      const r = await E.addProduct({ name: d.name, ingredients: d.ingredients || [], category: d.category || '', size: d.size, capacity: d.capacity, opened: d.opened, paoMonths: d.pao, mySteps: [{ slot: d.mySlot }] }); if (!r.ok) return say(r.say, null);
       if (secKey) await E.addStep(secKey, { name: d.name.trim(), product: r.product.id, amount: '', kind: 'treatment', ...(d.freq ? { freq: d.freq } : {}) });
       A.draft = null; await m.load(); return say(d.name.trim() + ' added', async () => { await E.undo(); await E.undo(); await m.load(); }, { close: true });
     },
@@ -58,7 +58,7 @@ export function createApp({ model: m, services = null, training = null, external
     async ksaved() { if (!(A.key && A.key.rotate)) { A.key = null; return say('Recovery key saved', null, { close: true }); } const r = await E.vaultNewKeyConfirm(); A.key = null; await loadPhotos(); return say(r.ok ? 'New key saved. The old key no longer works.' : r.say, null, { close: true }); },
     async vunlock(text) { const r = await E.vaultUnlock(text); A.keyText = r.ok ? '' : text; await loadPhotos(); return r.ok ? say('Photos unlocked', null) : say(r.say, null); },
     async vlock() { await E.vaultLock(); await loadPhotos(); return say('Photos locked', null, { close: true }); },
-    async padd(file) { try { const bytes = new Uint8Array(await file.arrayBuffer()); await E.photos.add({ bytes, mime: file.type || 'image/jpeg', deviceOnly: (await E.settings()).deviceOnlyPhotos }); await loadPhotos(); return say('Photo saved and locked', null); } catch (e) { return say(e.code === 'locked' ? 'Unlock your photos first' : 'Could not save the photo', null); } },
+    async padd(file) { try { const bytes = new Uint8Array(await file.arrayBuffer()); const thumb = typeof createImageBitmap === 'function' ? await (await import('./camera.js')).thumbOf(bytes).catch(() => null) : null; await E.photos.add({ bytes, thumb, mime: file.type || 'image/jpeg', deviceOnly: (await E.settings()).deviceOnlyPhotos }); await loadPhotos(); return say('Photo saved and locked', null); } catch (e) { return say(e.code === 'locked' ? 'Unlock your photos first' : 'Could not save the photo', null); } },
     async prm(id) { const r = await E.photos.remove(id); await loadPhotos(); return say('Photo deleted', async () => { await r.undo(); await loadPhotos(); }); },
     async pdelall() { const r = await E.photos.deleteAll(); await loadPhotos(); return say('All photos deleted (' + r.removed + ')', null); },
     async device(v) { await E.setSettings({ deviceOnlyPhotos: v === '1' }); A.settings = await E.settings(); return say(v === '1' ? 'New photos stay on this phone' : 'New photos are backed up, locked', null); },
@@ -73,7 +73,7 @@ export function createApp({ model: m, services = null, training = null, external
   };
   const left = () => { const P = A.player; return !P ? 0 : P.run ? Math.max(0, Math.round((P.end - m.now()) / 1000)) : P.left; };
   function setTimer() { const P = A.player, s = m.section(P.key), cur = s && s.steps.filter((x) => x.due)[P.i]; const secs = cur ? (cur.wait ? cur.wait * 60 : cur.seconds || 30) : 30; P.left = secs; P.total = secs; P.end = m.now() + secs * 1000; }
-  async function checkClash() { const d = A.draft; if (!d || !d.name.trim()) { A.clash = null; return; } A.clash = await E.clashFor({ id: '_new', name: d.name, classes: [] }, [{ slot: d.mySlot }]); }
+  async function checkClash() { const d = A.draft; if (!d || !d.name.trim()) { A.clash = null; return; } A.clash = await E.clashFor({ id: '_new', name: d.name, classes: [], ingredients: d.ingredients || [] }, [{ slot: d.mySlot }]); }
   async function onTick() { const P = A.player; if (P && P.run && left() <= 0) return act.next(); return null; }
   Object.assign(act, PG.act);
   return { A, act, load, left, onTick, TABS, addDays };

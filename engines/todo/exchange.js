@@ -2,6 +2,7 @@
 // Import columns were written from the products' documented exports, NOT checked against real files (README "Not tested"); a column we do not know is skipped, never guessed.
 import { normalize } from './model.js';
 import { toMin } from './dates.js';
+import { BRAND } from '../../core/brand.js';
 
 export function parseCSV(text) {
   const rows = []; let row = [], cell = '', q = false; const s = String(text || '').replace(/^\uFEFF/, '');
@@ -89,7 +90,7 @@ export function repeatFrom(s) {
 const PRI = { todoist: { 1: 3, 2: 2, 3: 1, 4: 0 }, ticktick: { 5: 3, 3: 2, 1: 1, 0: 0 }, reminders: { 1: 3, 5: 2, 9: 1, 0: 0 }, things: {}, own: {} };
 const truthy = (v) => /^(1|true|yes|done|completed|complete|checked|2|x)$/i.test(String(v || '').trim());
 const isDoneStatus = (fmt, v) => { const s = norm(v); return fmt === 'things' ? s === 'completed' || s === 'canceled' || s === 'cancelled' : fmt === 'ticktick' ? s === '1' || s === '2' : truthy(v); };
-export const FORMATS = { todoist: 'Todoist', ticktick: 'TickTick', things: 'Things', reminders: 'Apple Reminders', own: 'Home Hub' };
+export const FORMATS = { todoist: 'Todoist', ticktick: 'TickTick', things: 'Things', reminders: 'Apple Reminders', own: BRAND.name };
 export function importCSV(text, o = {}) {
   const rows = parseCSV(text), h0 = headerRow(rows); if (rows.length < h0 + 2) return { ok: false, message: 'There is nothing to import in that file.' };
   const fmt = o.format || sniff(rows); if (fmt === 'unknown') return { ok: false, message: 'This file has no Title column, so nothing was imported.' };

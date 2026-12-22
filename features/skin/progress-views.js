@@ -23,6 +23,10 @@ function chart(t) {
 }
 // the live check-in card's last five counts, newest first
 const history = (t) => (t.recent.length ? `<div class="sk-hist"><p class="sk-lab">Last spot counts</p><ul>${t.recent.map((c) => `<li><span>${esc(longDay(c.date))}</span><span>${plural(c.value, 'spot')}</span></li>`).join('')}</ul></div>` : '');
+export function trendCard(m, A) {
+  const t = A.pg && A.pg.trend; if (!t) return '';
+  return `<div class="card d-card"><p class="d-q"><span class="d-qi">${ic('chart-column', 'icon--s')}</span>Symptom trend</p><div class="chips" role="group" aria-label="What to chart">${t.metrics.map(([k, n]) => `<button type="button" class="chip" aria-pressed="${k === t.metric}" data-act="k.metric|${esc(k)}">${esc(n)}</button>`).join('')}</div>${chart(t)}${history(t)}<p class="d-sub">${plural(t.nights, 'nightly check-in')} · ${t.better} better · ${t.worse} worse</p></div>`;
+}
 export function progressSection(m, A) {
   const G = A.pg, t = G.trend; if (!t) return '';
   const open = G.miles.filter((x) => !x.done), next = open[0], per = G.cur();
@@ -30,7 +34,7 @@ export function progressSection(m, A) {
     navRow('flag', 'Milestones', next ? plural(open.length, 'to do', 'to do') + ' · next ' + shortDate(next.date) : G.miles.length ? 'All done' : 'None yet', 'milestones') +
     navRow('calendar-check', 'Month review', per ? perName(per) + ' · ' + per.status + (G.reviews[per.key] ? ' · saved' : '') : 'Starts with your first month', 'month') +
     navRow('calendar-days', 'Programme start', G.start ? longDay(G.start) : 'Not set', 'milestones') + `</ul>` +
-    `<div class="card d-card"><p class="d-q"><span class="d-qi">${ic('chart-column', 'icon--s')}</span>Symptom trend</p><div class="chips" role="group" aria-label="What to chart">${t.metrics.map(([k, n]) => `<button type="button" class="chip" aria-pressed="${k === t.metric}" data-act="k.metric|${esc(k)}">${esc(n)}</button>`).join('')}</div>${chart(t)}${history(t)}<p class="d-sub">${plural(t.nights, 'nightly check-in')} · ${t.better} better · ${t.worse} worse</p></div>`;
+    trendCard(m, A);
 }
 export function milestones(m, D, app) {
   const G = app.A.pg, today = m.today();

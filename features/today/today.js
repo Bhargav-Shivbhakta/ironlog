@@ -3,13 +3,13 @@
 // deps: {store, registry, owned, time, identity, notify(msg, {undo}), render(), openers}  (all injected, so tests can fake them)
 import * as M from './layout-model.js';
 import { cleanLayout } from './store.js';
-import { boardHTML, panelHTML, drawnSize } from './board.js';
+import { boardHTML, panelHTML, panelTypes, drawnSize, STARTER } from './board.js';
 import { paginate } from './paginate.js';
 import { bindSwipe } from './swipe.js';
 import { bindEdit } from './edit-drag.js';
 import { fillBodies } from './frames.js';
-import { bandOf, skyHTML, skyKeyOf } from './units.js';
-import { timeBand, SUGGESTED } from './catalog.js';
+import { bandOf, skyHTML, skyKeyOf, stackList } from './units.js';
+import { timeBand } from './catalog.js';
 import { yieldToMain, yieldFrame, idle } from '../../core/ui/yield.js';
 import { sizeClass, gridColumns } from '../../core/ui/size.js';
 import { estimateGridWidth } from './grid-cols.js';
@@ -24,6 +24,7 @@ export function createToday(deps) {
   let cards = null, cardsP = null;
   // the day's cards load after the first screen; a change in what they show redraws once
   const ensureCards = () => cardsP || (cardsP = import('./day-cards.js').then((m) => (cards = m.createCards({ hub: getHub, owned, partner: () => identity.partner(), viewing: deps.viewing, clock: () => clock(), redraw: () => refreshCards(true), open: (app) => deps.open?.(app) }))));
+  const dedupe = (root) => { if (S.cards.length && !S.edit) ensureCards().then(() => import('./day-cards.js')).then((m) => m.dedupeScreen(root)).catch(() => {}); };
   async function refreshCards(now) {
     try {
       const c = await ensureCards(), next = now ? c.html() : await c.refresh();
@@ -40,7 +41,7 @@ export function createToday(deps) {
   function watchRest(root, rest, opts, gen) {
     if (io) io.disconnect(); io = null; if (!rest.length) return;
     const byId = new Map(rest.map((it) => [it.id, it]));
-    const done = new Set(), go = (it) => { if (done.has(it.id)) return Promise.resolve(); done.add(it.id); io && io.unobserve(root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`) || document.body); return fillBodies(root, [it], opts); };
+    const done = new Set(), go = (it) => { if (done.has(it.id)) return Promise.resolve(); done.add(it.id); io && io.unobserve(root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`) || document.body); return fillBodies(root, [it], opts).then(() => dedupe(root)); };
     if (typeof IntersectionObserver !== 'function') { rest.forEach(go); return; }
     io = new IntersectionObserver((es) => { for (const e of es) { if (!e.isIntersecting) continue; const it = byId.get(e.target.dataset.id); io && io.unobserve(e.target); if (it && gen === fillGen) go(it); } }, { root: null, rootMargin: '100% 60% 100% 60%' });
     for (const it of rest) { const el = root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`); if (el) io.observe(el); }
@@ -49,7 +50,8 @@ export function createToday(deps) {
     idle(async () => { for (const it of next) { if (gen !== fillGen) return; await go(it); await yieldToMain(); } }).catch(() => {});
   }
   async function fillStack(root, c, current) {
-    const list = SUGGESTED[c.band], type = list[((c.stackIdx % list.length) + list.length) % list.length];
+    const list = stackList(c.band, new Set(S.layout.map((w) => w.type))), type = list[((c.stackIdx % list.length) + list.length) % list.length];
+    if (!type) return;
     try {
       const r = await registry.load(type, 'M'), body = typeof r === 'string' ? r : r.body; S.stackCache[type] = body; await yieldToMain(); if (!current()) return;
       const el = root.querySelector(`.widget[data-id="stack-${type}"]`); if (!el) return;
@@ -65,7 +67,7 @@ export function createToday(deps) {
 
   async function load() {
     S.key = M.layoutKey(cls());
-    const [l, pages, panel] = await Promise.all([store.load(S.key), store.pref('pages', true), store.pref('panel', true)]);
+    const [l, pages, panel] = await Promise.all([store.load(S.key), store.pref('pages', true), store.pref('panel', false)]);
     Object.assign(S, { layout: l.layout, xpages: l.xpages, pages, panel, loaded: true, page: 0 }); hist.clear();
     if (!l.saved) adoptLayout(S.key).catch(() => {});
   }
@@ -108,6 +110,8 @@ export function createToday(deps) {
     'lay.rm'(id) { api.remove(id); },
     'lay.set'(id) { sheet = settingsSheet(api, id); },
     'lay.add'() { sheet = gallerySheet(api); },
+    'lay.quickadd'(type) { api.add(type, 'M'); },
+    'lay.starter'() { commit([...STARTER].reverse().reduce((l, [type, size]) => M.add(l, type, size).layout, S.layout), { msg: 'Starter board added' }); },     // add() puts a widget first, so in reverse
     'lay.presets'() { sheet = presetsSheet(api); },
     'lay.addpage'() { commit(S.layout, { xpages: S.xpages + 1, page: 'new', msg: 'Page added' }); },
     'lay.rmpage'() { commit(S.layout, { xpages: Math.max(0, S.xpages - 1), page: Math.max(0, S.page - 1) }); },
@@ -120,9 +124,10 @@ export function createToday(deps) {
 
   function ctx() {
     const t = clock(), me = identity.me(), p = identity.partner(), band = timeBand(t.hour);
-    const cols = gridColumns(estimateGridWidth(window.innerWidth, { panelOn: S.panel }));
+    const big = cls() === 'large' || cls() === 'expanded';
+    const cols = gridColumns(estimateGridWidth(window.innerWidth, { panelOn: big && ((S.panel && !S.edit && (panelTypes(S.layout).length + S.cards.length) > 0) || (S.edit && !isPaged())) }));
     return { look: document.documentElement.dataset.look || 'precision', name: me?.displayName || 'there', partnerName: p?.displayName || '', minutes: t.minutes, date: t.date, weekday: t.weekday,
-      band, wx: weather.lineHTML, big: cls() === 'large' || cls() === 'expanded', panelOn: S.panel, edit: S.edit, paged: isPaged(), cols, layout: S.layout, registry, owned, stackIdx: S.stack, stackBodies: {}, dayCards: S.cards };
+      band, lap: !isPaged() && window.innerWidth >= 701, wx: weather.lineHTML, sun: weather.sunFor(t.date), big: (cls() === 'large' || cls() === 'expanded') && (panelTypes(S.layout).length + S.cards.length) > 0, panelOn: (cls() === 'large' || cls() === 'expanded') && S.panel && !S.edit && (panelTypes(S.layout).length + S.cards.length) > 0, edit: S.edit, paged: isPaged(), cols, layout: S.layout, registry, owned, stackIdx: S.stack, stackBodies: {}, dayCards: S.cards };
   }
 
   return {
@@ -131,11 +136,16 @@ export function createToday(deps) {
       if (!S.loaded || M.layoutKey(cls()) !== S.key) await load();
       const c = ctx(); c.stackBodies = { ...S.stackCache };            // the Smart Stack shows what it already has and fills the rest after the first paint (after())
       const big = c.big;
-      return { main: boardHTML(c), sky: skyHTML(skyKeyOf(bandOf(c.minutes).scene)), paged: c.paged, panel: big && S.panel ? panelHTML(c) : '', ctx: c,
-        tools: { edit: S.edit, paged: c.paged, big, panelOn: S.panel, canUndo: hist.canUndo(), canRedo: hist.canRedo(), name: c.name }, phoneEditBar: phoneBar() };
+      return { main: boardHTML(c), sky: skyHTML(skyKeyOf(bandOf(c.minutes).scene)), paged: c.paged, panel: c.panelOn ? panelHTML(c) : '', ctx: c,
+        tools: { edit: S.edit, paged: c.paged, big, panelOn: c.panelOn, canUndo: hist.canUndo(), canRedo: hist.canRedo(), name: c.name }, phoneEditBar: phoneBar() };
     },
     // after the shell is in the page: deal the pages, wire swipe and drag, load the widget bodies
     async after(root, c) {
+      if (!root.__tdWired) {          // the laptop edit screen's size menus and widget search
+        root.__tdWired = true;
+        root.addEventListener('change', (e) => { const s = e.target.closest?.('select[data-size-of]'); if (s) api.resize(s.dataset.sizeOf, s.value); });
+        root.addEventListener('input', (e) => { if (!e.target.matches?.('[data-td-q]')) return; const q = e.target.value.trim().toLowerCase(); root.querySelectorAll('.td-gal li').forEach((li) => { li.hidden = !!q && !li.dataset.name.includes(q); }); });
+      }
       weather.watch(root);             // the line is already there (same height); the reading arrives when it arrives
       swipe?.unbind(); unbindEdit?.(); swipe = null; unbindEdit = null;
       if (c.paged) {
@@ -159,7 +169,7 @@ export function createToday(deps) {
       if (cols !== c.cols && !redo) { redo = true; render(); return; }                // the estimate was wrong: draw once more with the real width
       redo = false;
       const items = S.layout.map((it) => ({ ...it, size: drawnSize(it, cols) }));
-      const extra = c.big && S.panel ? [{ id: 'panel-calendar', type: 'calendar', size: 'L' }, { id: 'panel-notes', type: 'notes', size: 'L' }] : [];
+      const extra = c.panelOn ? panelTypes(S.layout).map((type) => ({ id: 'panel-' + type, type, size: 'L' })) : [];
       const gen = ++fillGen, current = () => gen === fillGen, all = [...items, ...extra];
       // first screen first: widgets in view fill now (their app code loads now). The others fill when they come into view (a scroll or a swipe brings them within
       // one screen), not when the phone is idle: a first visit does not download every app's code.
@@ -168,7 +178,7 @@ export function createToday(deps) {
       const tp = root.querySelector('.tpages'); if (tp) tp.classList.toggle('tp-dealt', !S.edit);   // off-screen pages skip style/layout until swiped to (not while editing: drags measure them)
       const stack = fillStack(root, c, current), now = fillBodies(root, first, opts);
       watchRest(root, rest, opts, gen);
-      Promise.all([now, stack]).then(() => { if (current()) root.setAttribute('data-ready', '1'); });       // "ready": every widget in view has its body; the others fill when scrolled into view
+      Promise.all([now, stack]).then(() => { if (current()) { root.setAttribute('data-ready', '1'); dedupe(root); } });       // "ready": every widget in view has its body; the others fill when scrolled into view
       if (!defer) await Promise.all([stack, now, ...rest.map((it) => fillBodies(root, [it], opts))]);       // tests ask for the old behaviour (every body in when draw returns); the app does not wait
     },
     swipeGo: (i, smooth) => swipe?.go(i, smooth),
@@ -178,8 +188,8 @@ export function createToday(deps) {
       const root = document.getElementById('app-root'); if (!root) return;
       const items = [...root.querySelectorAll('.wgrid .widget[data-id]:not([data-state="loading"])')].map((el) => S.layout.find((w) => w.id === el.dataset.id) && { ...S.layout.find((w) => w.id === el.dataset.id), size: el.dataset.size }).concat([...root.querySelectorAll('.panel .widget[data-id]')].map((el) => ({ id: el.dataset.id, type: el.dataset.type, size: el.dataset.size }))).filter((it) => it && types.includes(it.type));
       const stack = root.querySelector('.sstack .widget');
-      if (stack && types.includes(stack.dataset.type)) { const list = SUGGESTED[timeBand(clock().hour)]; fillStack(root, { band: timeBand(clock().hour), stackIdx: list.indexOf(stack.dataset.type) }, () => true); }
-      return fillBodies(root, items, { registry, owned, edit: S.edit });
+      if (stack && types.includes(stack.dataset.type)) { const list = stackList(timeBand(clock().hour), new Set(S.layout.map((w) => w.type))); fillStack(root, { band: timeBand(clock().hour), stackIdx: list.indexOf(stack.dataset.type) }, () => true); }
+      return fillBodies(root, items, { registry, owned, edit: S.edit }).then(() => dedupe(root));
     },
     destroy() { swipe?.unbind(); unbindEdit?.(); io && io.disconnect(); },
   };

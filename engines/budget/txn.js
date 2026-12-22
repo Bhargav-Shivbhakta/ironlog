@@ -22,7 +22,7 @@ export function buildTxn(f, { today, id, now }) {
     base = { ...base, splitMethod: 'shares', shares: sh, owedAmount: Math.round((amount - sh[f.who]) * 100) / 100 };
   }
   if (repeat !== 'none') return { scope, series: newSeries(base, { id, freq: repeat, startDate: date, endDate: repeatEnd, nextIndex: 0, now }) };
-  const extra = {}; ['tripWeek', 'source', 'status', 'importKey', 'lines', 'splitPct', 'receipt'].forEach((k) => { if (f[k] !== undefined) extra[k] = f[k]; });
+  const extra = {}; ['tripWeek', 'source', 'status', 'importKey', 'lines', 'splitPct', 'receipt', 'fx'].forEach((k) => { if (f[k] !== undefined) extra[k] = f[k]; });
   return { scope, txn: { id, ...base, date, createdAt: now, settled: sharedExp ? false : undefined, ...extra } };
 }
 // the list on the Transactions tab (and the widget's Recent): filters then newest first
@@ -41,6 +41,7 @@ export function applyEdit(t, f, { today }) {
   const r = buildTxn({ ...f, repeat: 'none' }, { today, id: t.id, now: t.createdAt });
   if (r.error) return r;
   const out = { ...t, ...r.txn, id: t.id, createdAt: t.createdAt }; if (!r.txn.shares) delete out.shares; if (f.splitPct === undefined && !('splitPct' in r.txn)) delete out.splitPct;
+  if (!f.fx) delete out.fx;
   if (!(r.scope === 'shared' && out.type === 'expense') || t.settled === undefined) delete out.settled; else out.settled = t.settled;
   return { txn: out, scope: r.scope };
 }

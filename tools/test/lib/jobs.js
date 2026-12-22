@@ -10,6 +10,7 @@ module.exports=async function(p,jobs,reload,toastCover){const res=[];
   if(j.see)await p.locator(j.see).first().scrollIntoViewIfNeeded({timeout:5000}).catch(()=>{});
   try{for(const s of j.steps){
     if(s.click!=null){await loc(p,s.click).click({timeout:3000});if(T.isTap(s))taps++;await p.waitForTimeout(250)}
+    else if(s.maybe!=null){const l=loc(p,s.maybe);if(await l.isVisible()){await l.click({timeout:3000});if(T.isTap(s))taps++;await p.waitForTimeout(250)}}   // a step only one layout has (the laptop's extra tab)
     else if(s.fill){await loc(p,s.fill[0]).fill(s.fill[1],{timeout:3000});await p.waitForTimeout(100)}
     else if(s.type){const l=loc(p,s.type[0]);await l.click({timeout:3000});await p.keyboard.press('Control+A');await p.keyboard.type(s.type[1],{delay:20});await p.waitForTimeout(100)}   // real keystrokes (fill's insertText is ignored in touch emulation)
     else if(s.expect!=null){await any(p,s.expect).waitFor({state:'visible',timeout:2500})}

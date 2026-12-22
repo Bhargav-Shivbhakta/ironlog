@@ -1,12 +1,13 @@
 // Client side of the outside services Skin uses: weather and UV, a beauty barcode lookup, label reading (AI), the photo comparison (AI, asks first, every time) and the
 // clinician link. Complete on the client: request building, response checking, every error as a plain message with a fallback, a switch per feature that stays OFF
 // until the server says its key exists. The server side is another builder's job (README "Server contract"). `transport(path, body)` is injected.
-export const PATHS = Object.freeze({ capabilities: 'skin/capabilities', weather: 'skin/weather', barcode: 'skin/barcode', label: 'ai/skin/label', compare: 'ai/skin/compare', shareCreate: 'skin/share/create', shareRevoke: 'skin/share/revoke', shareOpens: 'skin/share/opens' });
+export const PATHS = Object.freeze({ capabilities: 'skin/capabilities', weather: 'skin/weather', barcode: 'skin/barcode', label: 'ai/skin/label', compare: 'ai/skin/compare', face: 'ai/skin/face', shareCreate: 'skin/share/create', shareRevoke: 'skin/share/revoke', shareOpens: 'skin/share/opens' });
 export const FEATURES = Object.freeze([
   { key: 'weather', title: 'Weather and UV', needs: 'weather', line: 'Adds sunscreen on bright days and a richer moisturiser in dry air.' },
   { key: 'barcode', title: 'Scan a barcode', needs: 'beauty', line: 'Scan a product and fill in its name and ingredients.' },
   { key: 'label', title: 'Read a label photo', needs: 'ai', line: 'Take a photo of the label. You check what it read.' },
   { key: 'compare', title: 'Describe what changed (AI)', needs: 'ai', line: 'Sends two photos you pick to AI. Asks first, every time.' },
+  { key: 'face', title: 'Describe one photo (AI)', needs: 'ai', line: 'Sends only the face area of a photo you pick. Asks first, every time.' },
   { key: 'clinician', title: 'Clinician link', needs: 'share', line: 'A page for your doctor. Expires in 7 days.' },
 ]);
 export const ERRORS = Object.freeze({
@@ -81,6 +82,12 @@ export function createServices({ transport, kv = null, online = () => (typeof na
       const r = await call(PATHS.compare, { images: [{ role: 'before', date: before.date, image: before.image, mime: before.mime || 'image/jpeg' }, { role: 'after', date: after.date, image: after.image, mime: after.mime || 'image/jpeg' }], consent: true });
       if (!r.ok) return r; const notes = cleanNotes((r.data.result || r.data).notes);
       return notes.length ? { ok: true, notes, label: 'AI estimate. Check it.', note: 'Describes change only. Not a diagnosis.' } : fail('safe_path');
+    },
+    // one cropped photo, described in plain words. Asks first, every time.
+    async face({ image, mime = 'image/jpeg', date, confirmed }) {
+      const g = await gate('face'); if (g) return g; if (confirmed !== true) return fail('consent_required'); if (!image) return fail('bad_input');
+      const r = await call(PATHS.face, { image, mime, date, consent: true }); if (!r.ok) return r; const notes = cleanNotes((r.data.result || r.data).notes);
+      return notes.length ? { ok: true, notes, label: 'AI estimate. Check it.', note: 'Describes what is visible. Not a diagnosis.' } : fail('safe_path');
     },
     async shareCreate(bundle) { const g = await gate('clinician'); if (g) return g; const r = await call(PATHS.shareCreate, { bundle, days: 7 }); if (!r.ok) return r; const d = r.data; return d.id && d.url ? { ok: true, id: d.id, url: d.url, expiresAt: d.expiresAt || null } : fail('bad_response'); },
     async shareRevoke(id) { const r = await call(PATHS.shareRevoke, { id }); return r.ok ? { ok: true } : r; },

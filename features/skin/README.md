@@ -172,3 +172,17 @@ Screens (`design/skin-10.html`): s1 Today (routine card, Start, adapt notice wit
 | 42 | Export backup | Settings > Export backup (download not opened in a browser check) |
 | 43 | Import backup | Settings > Import backup (old ticks cannot be imported. P-1) |
 | 44 | Days complete, last 90 | Routine sheet |
+
+## Launch round, 22 Dec 2026 (skin-ten rows 8, 14, 16, 19 and the face guide)
+
+New: reaction chips on a product, with a warning when a new product shares an ingredient or class with one that hurt; product database (Open Beauty Facts, off until switched on; only the barcode or search words are sent); barcode and shelf scan; similar ingredient lists; wishlist; guided front camera; AI notes on one face crop (yes each time, the whole photo never leaves); clinician link and printable PDF; routine buddy inside the household (streak and done today only). Focus stays put after a starter routine, Start and Escape.
+
+Code: `sheets-c.js`, `extra.js` (lazy, with `ui.js`), `camera.js`, `engines/skin/{database,ingredients,buddy}.js`. Checks: `engines/skin/test/extras.test.js`, `node tools/test/water-skin-new.js skin`.
+
+Needs the server or a decision: AI notes (flag `skinAi`, task `skin.face`) and clinician links need the functions deployed and the door to pass `services` (the released doors do not yet, so both say they are off); a buddy outside the household needs a skin circle (CEO); community, reviews and match scores (CEO). The buddy record is read only if the household's Skin sharing lets the partner view.
+
+### Laptop pages (≥701px, design/laptop-pages-b.html)
+
+`pages-lap.js` draws Today, Routine, Shelf, a product, Photos, Insights, the empty start and the player, with the phone's `k.*` actions; `skin-lap.css` and `../lap.css` style them.
+Routine is a laptop-only tab (`#skin-routine`): steps are reordered by dragging or Alt and an arrow key, and changed in the side panel. Not built from the drawing, because nothing
+stores it yet: a monthly photo reminder switch, "Remind me 30 days before it expires", and a clash note beside a step. Check: `node tools/test/water-skin-lap.js skin`.

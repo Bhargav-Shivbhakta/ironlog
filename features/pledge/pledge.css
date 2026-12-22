@@ -255,3 +255,13 @@
 [data-app="pledge"] .photo-row .prize-img{width:64px;height:64px;object-fit:cover;border-radius:var(--radius-md)}
 .papp .pc-prow{display:flex;align-items:center;gap:var(--space-1)}
 .papp .pc-prow>.wl{flex:1;min-width:0}
+
+[data-app="pledge"] .pc-line{width:100%;height:auto}
+[data-app="pledge"] .pc-line polyline{fill:none;stroke:var(--color-accent-ink);stroke-width:2}
+[data-app="pledge"] .pc-heat{width:100%;height:auto}
+[data-app="pledge"] .pc-h{fill:var(--color-fill)}
+[data-app="pledge"] .pc-h--on{fill:var(--color-accent-ink)}
+[data-app="pledge"] .pc-h--miss{fill:var(--color-line-strong)}
+[data-app="pledge"] .pc-bars{display:flex;align-items:flex-end;gap:4px;min-height:80px}
+[data-app="pledge"] .pc-bars span{flex:1;min-width:0;display:grid;justify-items:center;gap:2px;font-size:calc(.8125rem * var(--text-scale));color:var(--color-ink-2)}
+[data-app="pledge"] .pc-bars i{display:block;width:100%;max-width:18px;background:var(--color-accent-ink);border-radius:3px 3px 0 0;min-height:2px}

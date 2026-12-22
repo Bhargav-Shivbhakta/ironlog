@@ -17,7 +17,7 @@ let fails = 0; const ok = (name, v) => { console.log((v ? 'PASS ' : 'FAIL ') + n
 srv.listen(0, async () => {
   const b = await chromium.launch(), base = `http://127.0.0.1:${srv.address().port}/features/notes/dev.html?widgets=notes:L`;
   for (const [width, theme] of [[390, 'light'], [1440, 'light'], [390, 'dark']]) {
-    const tag = width + (theme === 'dark' ? '-dark' : ''), p = await b.newPage({ viewport: { width, height: 844 } }), errors = [];
+    const tag = width + (theme === 'dark' ? '-dark' : ''), p = await b.newPage({ viewport: { width, height: 844 }, bypassCSP: true }), errors = [];
     p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/favicon|404|ERR_TUNNEL/.test(m.text())) errors.push(m.text()); });
     await p.addInitScript(FAKE);
     const go = async (extra = '') => { await p.goto(base + '&keys=1&theme=' + theme + extra); if (theme === 'dark') await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; }); await p.waitForSelector('.widget[data-type="notes"] .nw-jot'); };
@@ -34,7 +34,7 @@ srv.listen(0, async () => {
       await p.click(`${sheet} .nt-add .nt-mic`); await p.waitForFunction((s) => document.querySelector(s).value === 'oat milk', add); await p.press(add, 'Enter'); await p.waitForSelector(`${sheet} .tt:text-is("oat milk")`); ok(tag + ' say an item, then add it', true);
       await p.fill(add, 'Zucchini'); await p.press(add, 'Enter'); await p.waitForSelector(`${sheet} .tt:text-is("Zucchini")`); await p.click(`${sheet} .nt-txt:has-text("Zucchini")`); await p.click(`${sheet} [data-act^="nt.idel|"]`); await p.waitForTimeout(400);
       await p.fill(add, 'Zuc'); await p.locator(add).dispatchEvent('input'); await p.fill(add, 'oat'); await p.waitForTimeout(150); ok(tag + ' no suggestion for what is already there', (await p.locator(`${sheet} [data-act^="nt.sugpick|"]:has-text("oat milk")`).count()) === 0);
-      await p.fill(add, 'a'); await p.waitForSelector(`${sheet} [data-act^="nt.sugpick|"]`); ok(tag + ' suggestions while typing', true); await shot('suggest'); await p.fill(add, '');
+      const letter = await p.evaluate(() => { const E = window.__notes.engine, all = E.ordered('edit').map((h) => E.itemsOf(h.id)); const here = new Set(all.flatMap((a) => (a.some((i) => i.t === 'oat milk') ? a.map((i) => i.t.toLowerCase()) : []))); return all.flat().map((i) => i.t.toLowerCase()).find((t) => !here.has(t))[0]; }); await p.fill(add, letter); await p.waitForSelector(`${sheet} [data-act^="nt.sugpick|"]`); ok(tag + ' suggestions while typing', true); await shot('suggest'); await p.fill(add, '');
       // price and photo
       await p.click(`${sheet} .nt-txt:has-text("oat milk")`); await p.click(`${sheet} [data-act^="nt.ipic|"]`); await p.fill(`${sheet} [data-key="price"]`, '2.40'); await p.press(`${sheet} [data-key="price"]`, 'Enter');
       await p.waitForSelector(`${sheet} .nt-price:text-is("2.40")`); ok(tag + ' price shows on the row and in the total', /Total 2\.40, 2\.40 left/.test(await p.textContent(`${sheet} .nt-total`)));
@@ -61,7 +61,7 @@ srv.listen(0, async () => {
       await p.click(`${sheet} [data-act="nt.mrole|c1|sam|viewer"]`); await p.waitForSelector(`${sheet} [data-act="nt.mrole|c1|sam|editor"]`); ok(tag + ' owner changes a role', true);
       await p.click(`${sheet} [data-act="nt.inviteas|c1|viewer"]`); await p.waitForSelector(`${sheet} b:text-is("ABCDE12345")`); await p.fill(`${sheet} [data-key="join"]`, 'ABCDE12345'); await p.press(`${sheet} [data-key="join"]`, 'Enter'); await p.waitForSelector(`${sheet} [data-act="nt.joingo"]`); ok(tag + ' join shows what will happen first', true); await shot('group-join');
       // new sheet: trip
-      await go(); await p.click('[data-act^="nt.new"]'); if (!(await p.locator(`${sheet} [data-act="nt.trips"]`).count())) { await p.click('[role="menuitem"][data-act="nt.new|tpl"]'); }
+      await go(); await p.click('[data-act^="nt.new"]'); 
       await p.click(`${sheet} [data-act="nt.trips"]`); await p.waitForSelector(`${sheet} [data-act^="nt.pack|"]`); await shot('trips'); await p.click(`${sheet} [data-act^="nt.pack|"]`); await p.waitForSelector(`${sheet} .tt:has-text("Phone and charger")`); ok(tag + ' packing list from a trip', true);
       // shared from another app
       await go('&noteshare=1&title=Lemon%20rice&text=' + encodeURIComponent('Ingredients\n2 cups rice\n1 lemon\nMethod\nCook.') + '&url=https%3A%2F%2Fexample.org%2Fr'); await p.waitForSelector(`${sheet} [data-act="nt.shsave|list"]`); await shot('shared'); await p.click(`${sheet} [data-act="nt.shsave|list"]`); await p.waitForSelector(`${sheet} .tt:text-is("1 lemon")`); ok(tag + ' shared recipe becomes a list', true);

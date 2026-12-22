@@ -8,6 +8,7 @@ import * as TG from './together.js';
 import { CFG } from './config.js';
 import { addDays } from '../time/civil.js';
 import { DEFAULT_MODES } from './rules.js';
+import { BRAND } from '../../core/brand.js';
 
 export function addMore(E, C) {
   const { s, now, zone, ext } = C, today = C.today;
@@ -85,10 +86,10 @@ export function addMore(E, C) {
   // reminders on: ask the browser, hand the subscription to the server. Every failure has a plain message and the app keeps working while open.
   E.enablePush = async () => {
     const P = ext.push, fail = (code, message) => { C.emit('push.statusChanged', { ok: false, why: code }); return { error: code, message }; };
-    if (!P || !P.supported) return fail('unsupported', 'This browser cannot get notifications when the app is closed. Reminders still ring while Home Hub is open. On iPhone, add Home Hub to your Home Screen first.');
-    if (!P.key) return fail('nokey', 'Notifications are not switched on for this app yet. Reminders ring while Home Hub is open.');
+    if (!P || !P.supported) return fail('unsupported', `This browser cannot get notifications when the app is closed. Reminders still ring while ${BRAND.name} is open. On iPhone, add ${BRAND.name} to your Home Screen first.`);
+    if (!P.key) return fail('nokey', `Notifications are not switched on for this app yet. Reminders ring while ${BRAND.name} is open.`);
     let perm; try { perm = await P.permission(); } catch { return fail('failed', 'Could not ask for permission. Try again in a moment.'); }
-    if (perm === 'denied') return fail('denied', 'Notifications are blocked. Allow them for Home Hub in your browser or phone settings, then try again.');
+    if (perm === 'denied') return fail('denied', `Notifications are blocked. Allow them for ${BRAND.name} in your browser or phone settings, then try again.`);
     if (perm !== 'granted') return fail('dismissed', 'No problem. Reminders keep ringing while the app is open.');
     let sub; try { sub = await P.subscribe(); } catch { return fail('failed', 'Could not set up notifications on this device. Try again later.'); }
     try { if (ext.call) await ext.call('registerPush', { subscription: sub, door: CFG.reminders.door }); } catch (e) { return fail(e && e.code === 'unavailable' ? 'offline' : 'server', e && e.code === 'unavailable' ? 'You are offline. We will try again when you are back online.' : 'The server could not save this device. Reminders ring while the app is open.'); }
@@ -97,11 +98,11 @@ export function addMore(E, C) {
   E.disablePush = async () => { await C.setPrefs({ push: { on: false } }); await E.arm(); return C.res('Notifications off', null); };
   E.native = () => ({ available: !!(ext.native && ext.native.available), on: !!C.prefs().native.on, mode: C.prefs().native.mode });
   E.useNative = async (on, mode) => {
-    if (on && !(ext.native && ext.native.available)) return { error: 'nonative', message: 'The Home Hub app for iPhone is not installed on this device. Reminders keep working through notifications.' };
-    if (on) { const ok = await ext.native.requestPermission(); if (!ok) return { error: 'denied', message: 'Reminders are not allowed. Turn them on for Home Hub in iPhone Settings.' }; }
+    if (on && !(ext.native && ext.native.available)) return { error: 'nonative', message: `The ${BRAND.name} app for iPhone is not installed on this device. Reminders keep working through notifications.` };
+    if (on) { const ok = await ext.native.requestPermission(); if (!ok) return { error: 'denied', message: `Reminders are not allowed. Turn them on for ${BRAND.name} in iPhone Settings.` }; }
     await C.setPrefs({ native: { on: !!on, mode: mode || C.prefs().native.mode } }); await E.arm(); return C.res(on ? 'Reminders use your phone' : 'Back to reminders', null);
   };
-  E.honest = () => (E.native().on ? { noun: 'Alarm', plural: 'Alarms', note: 'Rings through silent mode and Focus.' } : { noun: 'Reminder', plural: 'Reminders', note: 'Rings while Home Hub is open or as a notification.' });
+  E.honest = () => (E.native().on ? { noun: 'Alarm', plural: 'Alarms', note: 'Rings through silent mode and Focus.' } : { noun: 'Reminder', plural: 'Reminders', note: `Rings while ${BRAND.name} is open or as a notification.` });
   // ---- together (the room itself lives in Home Hub rooms; Clock only sends its own state)
   E.together = async (action, arg) => {
     const R = ext.rooms; if (!R) return { error: 'none', message: 'Focus together needs a household. Join or create one first.' };

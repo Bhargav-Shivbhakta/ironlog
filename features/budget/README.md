@@ -133,3 +133,9 @@ Questions: (1) Server callables are `bankExchange`, `bankAuthExchange`, `receipt
 - Known limit: a percent split for a category with no saved usual split takes 4 taps (More, Shared, By percent, Save). With a saved usual it is 3.
 - Not tested: layout of the new tab row with real fonts on every size beyond the ui-check runs listed in the report.
 - After verify 3: two or more repeats show as one sideways-swiping row of chips on the Bills tab (all of them, one tap to open), with "See all repeats" when there are more than two; month-sheet meters carry a chevron; the bad-paste message says "text". The sample has five repeats.
+
+## Launch round 2026-12-22
+- **Laptop pages** (design/laptop-pages-a.html): `laptop.js` + `features/pages-a.{js,css}` (shared with Schedule). Routes `#budget-today … #budget-tax`, registered in `doors/app-entry.js`; the phone keeps the widget. Every change goes through the same `b.*` actions; forms are the existing sheets. View-only: `features/view-only.js` lists the page's look-only actions. Check: `node features/budget/laptop-check.js`.
+- **New screens** (`more.js`): 30 and 90 day forecast, Groups (your own list; any currency), Alerts (sent by `functions/push/daily.js`). Another currency on an expense keeps what was paid and the rate. Check: `node features/budget/new-screens-check.js`, `node features/budget/view-only-check.js`.
+- **Bank import** (`engines/budget/services/bank-{server,import}.js`): off until a server key is set (`firebase functions:secrets:set PLAID_CLIENT_ID PLAID_SECRET ENC_KEY_1`, flag `config/flags` `adapters.plaid`). Not tried against a real bank. There is no `/bank-return.html` page yet (needed for TrueLayer).
+- Not built: credit score (no public API); a "keep or delete what came in" question on disconnect (disconnect keeps the transactions).

@@ -113,3 +113,37 @@ Tick each; note anything that differs.
 3. **7-day re-signing** and free-account limits (Apple caps how many app ids a free account can create per week; the widget extension needs its own id).
 4. Training's check-in form saves with a full overwrite (`set`), which drops our `healthSrc` marker. After you press Save on a prefilled day, the values count as typed and are never replaced again. That is the safe direction.
 5. Resting heart rate only arrives if the writing app writes that type (see `docs/HEALTH-SOURCES.md`). Garmin: probably not.
+
+## Schedule and Budget: Live Activities and widgets (not built)
+
+A web app cannot make either, so they belong to this shell. Nothing below is written or tested.
+
+- **Schedule widget** (WidgetKit, a second kind beside "Today"): now block, next block, time left (`Text(timerInterval:)` counts down without reloads). The web app writes today's blocks into the App Group cache the way `TodayCache` does.
+- **Schedule Live Activity** (ActivityKit): the running block or focus session on the Lock Screen and Dynamic Island. Start it from the app when a focus session starts; `staleDate` = the block's end. Ticking from it needs an App Intent that writes a queued tick for the web app to apply.
+- **Budget widget**: left to spend and the next bill. Amounts must be hidden on the Lock Screen (`privacySensitive()`).
+- Needs: the Widget Extension target of step 5 with *Include Live Activity*, `NSSupportsLiveActivities` in the app's Info.plist, and a small Capacitor bridge method to start, update and end an activity.
+
+## Water and Skin: Watch, Lock Screen and Apple Health (not built)
+
+A web app cannot make any of these. Nothing below is written or tested, except where said.
+
+- **Apple Health, water:** reading is written (`HealthPlugin.waterByDay`, not compiled; the Health permission text does not mention water yet). Writing is not written: a `writeWater({drinks:[{id, ml, at, caffeineMg}]})` method saving `dietaryWater` and `dietaryCaffeine` samples, with the drink id as `HKMetadataKeySyncIdentifier` so an edit or Undo replaces or removes the same sample. Imports must skip samples written by this app, or a drink counts twice.
+- **Watch (Water):** app and complications with the day's total, three add buttons, and a queue the phone applies. **Watch (Skin):** tonight's steps with tick and the wait timer.
+- **Lock Screen, Home Screen, Control Centre widgets:** Water total with an add button (App Intent that queues a drink); Skin next step and streak. Amounts are fine on the Lock Screen; Skin product names are not (`privacySensitive()`).
+- **Live Activity:** the Skin wait timer.
+- **Siri and Shortcuts:** "log a glass of water" as an App Intent on the same queue.
+- **Reminders while the app is closed:** Water drink times and Skin routine times through `HHReminders`.
+- **Face ID** on Skin photos.
+
+## Calendar: what only a native app can do (not built)
+
+The web Calendar cannot do these; each needs Swift in this shell:
+
+- Home Screen and Lock Screen widgets for the next event and the month (WidgetKit, same App Group cache as Today).
+- Apple Watch app and complications.
+- Menu bar and Dock quick view on the Mac.
+- Reminders that fire on arriving at or leaving a place (Core Location region triggers).
+- "Leave now" from live traffic while the app is closed (MapKit ETA in a background task).
+- Siri, Shortcuts and Spotlight entries for events (App Intents).
+- Reading the phone's own calendars without an account sign-in (EventKit).
+

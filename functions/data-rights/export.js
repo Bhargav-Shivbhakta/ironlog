@@ -25,9 +25,11 @@ async function walk(ref, out, budget, prefix) {
 }
 
 async function requestExport(ctx, req) {
-  const { uid, flags } = await requireEntitled(ctx, req, { allowFree: true, rate: 'export', feature: 'export' });
+  // an unverified account may export too (GDPR access; LAUNCH-READINESS LG-13) with a sign-in from the last 10 minutes; its link is
+  // NOT mailed (the address is not proven to be theirs): it waits in the app (users/{uid}/account/export), which only they can read
+  const { uid, flags, verified } = await requireEntitled(ctx, req, { allowFree: true, rate: 'export', feature: 'export', verified: false, recentIfUnverified: true });
   const jobId = `export_${ctx.id()}`;
-  await ctx.db.doc(`jobs/${jobId}`).set({ uid, kind: 'export', status: 'queued', createdAt: ctx.now(), expireAt: ctx.ts(ctx.now() + 30 * 86400) });
+  await ctx.db.doc(`jobs/${jobId}`).set({ uid, kind: 'export', status: 'queued', mail: verified, createdAt: ctx.now(), expireAt: ctx.ts(ctx.now() + 30 * 86400) });
   await ctx.db.doc(`users/${uid}/account/export`).set({ status: 'queued', jobId, requestedAt: ctx.now() });
   await ctx.tasks.enqueue({ name: jobId, queue: 'data-rights', atMs: ctx.now(), data: { jobId } });
   ctx.log.info('export.requested', { uid, outcome: 'queued', degraded: (flags.degradeStep || 0) >= 3 });
@@ -48,7 +50,8 @@ async function runExport(ctx, { jobId }) {
   const path = `exports/${uid}/${jobId}.json`;
   await ctx.storage.put(path, JSON.stringify({ exportedAt: ctx.now(), format: 1, documents: data, images }), 'application/json');
   const url = await ctx.storage.signedUrl(path, LINK_TTL_SEC);
-  let mailed = true; try { await ctx.mail.send({ uid, template: 'export', url, expiresAt: ctx.now() + LINK_TTL_SEC * 1000 }); } catch (e) { mailed = false; ctx.log.warn('export.mailFailed', { uid, outcome: 'error' }); }
+  let mailed = job.mail !== false;
+  if (mailed) { try { await ctx.mail.send({ uid, template: 'export', url, expiresAt: ctx.now() + LINK_TTL_SEC * 1000 }); } catch (e) { mailed = false; ctx.log.warn('export.mailFailed', { uid, outcome: 'error' }); } }
   await ctx.db.doc(`jobs/${jobId}`).set({ status: 'done', doneAt: ctx.now(), path }, { merge: true });
   await ctx.db.doc(`users/${uid}/account/export`).set({ status: 'ready', jobId, mailed, url, readyAt: ctx.now(), expiresAt: ctx.now() + LINK_TTL_SEC * 1000 });
   ctx.log.info('export.done', { uid, count: Object.keys(data).length, outcome: 'ok' });

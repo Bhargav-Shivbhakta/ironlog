@@ -19,7 +19,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   const pendingCbs = new Set();
   const setPending = (n) => { pending = n; for (const cb of [...pendingCbs]) cb(n); };
   const watches = new Map();       // key -> {off, cbs:Set, kind, owner, coll}
-  const seen = new Set();          // queries the server has answered since the page was last shown
+  const seen = new Set();          // queries and single records the server has answered since the page was last shown
   bus?.on?.('app.visible', () => seen.clear());
   const failureCbs = new Set();
   const stats = () => ({ ...backend.stats(), listeners: watches.size, pending });
@@ -123,8 +123,15 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   const toQuery = (where, o) => ({ where: o.includeDeleted ? where : [...where, ['deleted', '==', false]], orderBy: o.orderBy, limit: o.limit, after: o.after });
   async function get(r, o = {}) {
     const s = session(); const loc = locate(r.kind, r.id, r.owner, s); allow('read', loc, r.kind);
-    const d = await backend.get(loc.path, { source: o.source });
-    return d.exists ? rec(d) : null;
+    const found = (d) => (d.exists ? rec(d) : null);
+    if (o.source) return found(await backend.get(loc.path, { source: o.source }));
+    // one record (a plan, settings): the same rule as a query. The server once per visit, so a change made on another device is seen; then the cache.
+    const key = `${s.uid}|${loc.path}`;
+    if (!seen.has(key) && backend.online()) {
+      try { const d = await backend.get(loc.path, { source: 'server' }); seen.add(key); return found(d); }
+      catch (e) { telemetry({ kind: 'firstReadFailed', code: e.code, coll: loc.path }); }
+    }
+    return found(await backend.get(loc.path, { source: 'cache' }));
   }
   async function query(kind, where = [], o = {}) {
     const s = session(); const loc = locate(kind, null, o.owner, s); allow('read', loc, kind);

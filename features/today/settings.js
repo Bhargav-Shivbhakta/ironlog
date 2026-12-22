@@ -3,6 +3,7 @@ import { APPS } from '../chrome.js';
 import { ic, esc, say, formSheet, head, list, seg, sw, button, note, info } from './settings-ui.js';
 import * as P from './settings-prefs.js';
 import { TINTS, PALETTES, WALLPAPERS, tintName, tintMode, glassOf, GLASS_DEFAULT } from './settings-look.js';
+import { BRAND } from '../../core/brand.js';
 
 export function settingsView({ name, partnerName, switchOn = false, showing = name }) {
   const row = (icon, title, sub, app, act) => `<li><button type="button" class="row" data-app="${app}" data-act="${act}"><span class="row-lead">${ic(icon, 'icon--s')}</span><span class="row-text"><span class="row-title">${esc(title)}</span>${sub ? `<span class="row-sub">${esc(sub)}</span>` : ''}</span>${ic('chevron-right', 'icon--s chev')}</button></li>`;
@@ -128,19 +129,19 @@ function iconsSheet(ctx) {
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 function installSheet() {
   return formSheet('Install app', () => {
-    if (standalone()) return note('Home Hub is installed and running as an app.');
+    if (standalone()) return note(`${BRAND.name} is installed and running as an app.`);
     const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     return (window.__installEvent ? button('in.go', 'Install app', 'btn--primary', 'download')
         : list(ios ? info('In Safari', 'Tap Share, then Add to Home Screen.') : info('Chrome or Edge', 'Open the browser menu, then choose Install app or Add to Home screen.') + info('Safari on a Mac', 'Choose File, then Add to Dock.')));
   }, async (k) => {
     if (k !== 'in.go') return false;
     const e = window.__installEvent; window.__installEvent = null; await e.prompt(); const c = await e.userChoice.catch(() => null);
-    say(c?.outcome === 'accepted' ? 'Installing Home Hub' : 'Not installed');
+    say(c?.outcome === 'accepted' ? `Installing ${BRAND.name}` : 'Not installed');
   });
 }
 
 function aboutSheet() {
-  return formSheet('About and licences', () => list(info('Home Hub', 'Daily apps for your household.') + info('Inter', 'Font. SIL Open Font License 1.1.') + info('Newsreader', 'Font. SIL Open Font License 1.1.') + info('Lucide', 'Icons. ISC License.') + info('Tabler Icons', 'Icons. MIT License, Copyright (c) 2020-2026 Paweł Kuna.') + info('Firebase SDK', 'Apache License 2.0.')), () => false);
+  return formSheet('About and licences', () => list(info(BRAND.name, 'Daily apps for your household.') + info('Inter', 'Font. SIL Open Font License 1.1.') + info('Newsreader', 'Font. SIL Open Font License 1.1.') + info('Lucide', 'Icons. ISC License.') + info('Tabler Icons', 'Icons. MIT License, Copyright (c) 2020-2026 Paweł Kuna.') + info('Firebase SDK', 'Apache License 2.0.')), () => false);
 }
 
 export async function openSetting(name, ctx) {

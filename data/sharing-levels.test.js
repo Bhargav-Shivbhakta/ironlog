@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rank, effective, allows, defaultShares, missingShares, createPermit, PARTNER_APPS, PARTNER_DEFAULT, appEditShares, appEditOn } from './sharing-levels.js';
+import { rank, effective, allows, defaultShares, missingShares, createPermit, PARTNER_DEFAULT, createHouseholdPermit, householdShareKey } from './sharing-levels.js';
+import { PARTNER_APPS, APP_KINDS, appEditShares, appEditOn, readChoice, choiceShares } from './sharing-choice.js';
 import { SHAREABLE } from './kinds.js';
 
 test('levels: order, effective = the higher of household and circles (rules are OR)', () => {
@@ -52,4 +53,16 @@ test('the partner levels are read from their share docs: view until known, then 
   assert.equal(permit('write', 'events', 'sam'), true); assert.equal(permit('write', 'tasks', 'sam'), false); assert.equal(permit('read', 'notes', 'sam'), false);
   send([{ kind: 'events', level: 'none' }]); assert.equal(permit('read', 'events', 'sam'), false); assert.deepEqual(events.map((e) => e[1]).sort(), ['events', 'tasks']);
   fail(new Error('gone')); assert.equal(permit('read', 'events', 'sam'), false);
+});
+
+test('one level for all apps with overrides; household lists: the starter always, others with edit from them', () => {
+  const first = choiceShares('a', { all: 'view' }, []);
+  assert.equal(first.length, Object.values(APP_KINDS).flat().length); assert.ok(first.every((d) => d.level === 'view' && !d.own));
+  const docs = choiceShares('a', { all: 'edit', apps: { budget: 'view' } }, [{ kind: 'taxReturns', level: 'none' }]);
+  assert.equal(docs.find((d) => d.kind === 'taxReturns').level, 'none'); assert.equal(docs.find((d) => d.kind === 'bills').level, 'view'); assert.equal(docs.find((d) => d.kind === 'grocery').level, 'edit');
+  assert.deepEqual(readChoice(docs), { all: 'edit', apps: { budget: 'view' } });
+  assert.deepEqual(readChoice([{ kind: 'water', level: 'edit' }, { kind: 'waterPlan', level: 'edit' }]), { all: 'view', apps: { water: 'edit' } });
+  const home = { createdBy: 'a', members: [{ uid: 'a' }, { uid: 'b' }] }, may = (me, level) => createHouseholdPermit({ me: () => me, household: () => home, levelOf: () => level });
+  assert.equal(may('a', 'view')('grocery'), true); assert.equal(may('b', 'view')('grocery'), false); assert.equal(may('b', 'edit')('chores'), true); assert.equal(may('b', 'view')(''), true);
+  assert.equal(householdShareKey('shopLines', 'x'), 'grocery'); assert.equal(householdShareKey('settings', 'colour-a'), ''); assert.equal(householdShareKey('tasks', 't'), '');
 });

@@ -38,7 +38,12 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   // the first Intl call loads the zone data (about 40 ms on a phone): it gets a task of its own, so the boot is not one long task
   await yieldToMain(); deviceZone(); await yieldToMain();
   const bus = createBus({ strict: false }), time = createTime({ bus }); time.start();
-  const bk = await createBackends({ win, bus }), identity = createIdentity({ ...bk.identityParts, bus, allowSignUp: true }); bk.plug(identity); await identity.ready;
+  // a sign-up whose server step (age and consents, functions/account/account.js) could not run waits in this tab's session only, then runs at the next start
+  const pendingSignup = { save: (x) => { try { win.sessionStorage.setItem('hub.pendingSignup', JSON.stringify(x)); } catch {} }, load: () => { try { return JSON.parse(win.sessionStorage.getItem('hub.pendingSignup') || 'null'); } catch { return null; } }, clear: () => { try { win.sessionStorage.removeItem('hub.pendingSignup'); } catch {} } };
+  const bk = await createBackends({ win, bus }), identity = createIdentity({ ...bk.identityParts, bus, allowSignUp: true, pending: pendingSignup }); bk.plug(identity); await identity.ready;
+  // signed-in build only (doors/account.js, loaded in parallel): the "Check your inbox" banner, and a refusal for an unverified email brings it back with why
+  const acct = bk.mode === 'firebase' ? import('./account.js') : null; let banner = null; const bannerOf = (m) => (banner = banner || m.verifyBanner({ win, identity }));
+  if (acct && bk.call) { const raw = bk.call; bk.call = async (n, p) => { try { return await raw(n, p); } catch (e) { acct.then((m) => { if (m.isUnverified(e)) bannerOf(m).show(m.TEXT.needed); }).catch(() => {}); throw e; } }; }
   // The kept screen and every peek belong to one account (review M4). This runs BEFORE the sign-in screen and before the first live paint: when nobody is
   // signed in (signed out, session expired, signed out everywhere) or someone else is, the painted snapshot is taken off the screen and the device copies are deleted.
   const OWNER = 'hub.owner', ls = (() => { try { return win.localStorage; } catch { return null; } })(), ownerNow = () => (ls && ls.getItem(OWNER)) || null;
@@ -78,7 +83,11 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const clearScreen = async () => { if (writer) writer.stop(); await Promise.all([clearSnapshots(kv), clearPeeks(kv, ls)]).catch(() => {}); };
   const people = {
     // may I change the records of this kind on the screen that is showing? (mine always; theirs only when they gave edit)
-    canEdit: (kind) => !viewing || (!!bk.levelOf && bk.levelOf(viewing, kind) === 'edit'),
+    // (the Grocery list and chores are the household's, whoever's day is showing: the one who started it may, others with edit from them)
+    canEdit: (kind) => {
+      if (kind === 'grocery' || kind === 'chores') { const h = identity.household(), by = h && h.createdBy, mine = identity.me()?.uid; return !by || by === mine || !h.members.some((m) => m.uid === by) || (!!bk.levelOf && bk.levelOf(by, kind) === 'edit'); }
+      return !viewing || (!!bk.levelOf && bk.levelOf(viewing, kind) === 'edit');
+    },
     on: switchOn, viewing: !!viewing, me: () => identity.me(), partner: () => identity.partner(),
     async setOn(v) { await (await switching()).writeSwitch(bk.dataStore, v); people.on = v; if (!v && viewing) { await clearScreen(); win.location.reload(); } },
     async show(them) { if (!!them === !!viewing) return; prefs.set('viewAs', them ? partnerKey : null); await clearScreen(); win.location.reload(); },
@@ -95,7 +104,9 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const startRules = async () => {             // the rules listen at the shell, apps closed or open; they start after the first screen is drawn, not before
     if (viewing) return;                        // looking at the other person: nothing runs or rings on their behalf
     const [h, { attachAutomations }] = await Promise.all([hubP, import('../features/integration/hub-rules.js')]); attachAutomations(h, { bus, store: bk.dataStore, kv, today: todayKey, now: () => time.now(), owns: owned }); stopAuto = h.start();       // listening costs nothing; the first time-rule pass (it loads the apps' adapters) waits until the thread is idle
-    await idle(() => {}, 3000); tick = win.setInterval(check, 60000); win.document.addEventListener('visibilitychange', () => { if (!win.document.hidden) check(); }); check();
+    await idle(() => {}, 3000);
+    if (prefs.get('brief') === '1') import('../features/today/cards.js').then(async (m) => m.scheduleBrief(await hubP)).catch(() => {});       // tomorrow's 07:30 notice, with fresh counts
+    tick = win.setInterval(check, 60000); win.document.addEventListener('visibilitychange', () => { if (!win.document.hidden) check(); }); check();
   };
   let redraw = 0; for (const t of ['automation.ran', 'automation.undone']) bus.on(t, () => { clearTimeout(redraw); redraw = setTimeout(() => registry.refreshAll(), 120); });     // a card shows what a rule just did
   const { loc, win: hw } = browserHash(win);
@@ -108,6 +119,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   await yieldToMain(); router.on((r) => { registry.routed(r); entry(r.name); }); await entry(win.location.hash.slice(1).split('?')[0] || door.landing); router.start(); await app.render();
   switching().then((m) => m.followSwitch({ store: bk.dataStore, was: switchOn, viewing: !!viewing, people, clearScreen, win, app })).catch(() => {}); win.setTimeout(() => startRules().catch(() => {}), 0);
   win.document.getElementById('app-root').removeAttribute('data-snapshot');       // the live screen has replaced the one painted from the device (doors/snap.js)
+  if (acct && identity.me()) acct.then((m) => { bannerOf(m).start(); identity.finishSignup().catch(() => {}); }).catch(() => {});
   // keep the first screen for the next visit: saved after the page has been quiet (and every widget in view has its body), and when the page is hidden
   const root = win.document.getElementById('app-root'), version = win.__snapV || 'dev';
   const loadingInView = () => [...root.querySelectorAll('.widget[data-state="loading"]')].some((w) => { const r = w.getBoundingClientRect(); return r.bottom > 0 && r.top < win.innerHeight && r.right > 0 && r.left < win.innerWidth; });
@@ -116,7 +128,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   // the kept screen belongs to one account: signing out, or a different account signing in on this device, deletes it (checked above before the first paint too; doors/snap.js checks the owner before painting)
   switched(uidNow());
   bus.on('session.changed', (env) => { const uid = env && env.data && env.data.uid; switched(uid || null); if (!uid) writer.stop(); });
-  if (viewing) bus.on('share.levels', () => app.render());       // what they let me change arrived or changed
+  bus.on('share.levels', () => app.render());       // what I may change arrived or changed
   time.onDayChange(() => { check(); app.render(); });
   for (const t of ['profile.changed', 'household.changed']) bus.on(t, () => app.render());
   registerSw({ win, onUpdate: (apply) => { win.__applyUpdate = apply; win.dispatchEvent(new win.CustomEvent('hub:update-ready')); } });

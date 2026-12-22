@@ -78,6 +78,7 @@ beforeEach(async () => {
     await db.doc('users/A/changes/old1').set(Object.assign({ owner: 'A', kind: 'workouts', docId: 'w1', op: 'update', before: { date: 'x' } }, by('B')));
     await db.doc('users/A/inbox/m1').set(Object.assign({ owner: 'A', from: 'B', type: 'served', status: 'new' }, by('B')));
     await db.doc('users/A/apps/hub/data/theme').set({ json: '{}' });                 // old-model data
+    await db.doc('config/legacyHub').set({ owners: { A: true } });                   // the old-Hub write allowlist (firestore.rules legacyOwner; set by functions/scripts/legacy-owners.js)
     await db.doc('users/X/shares/workouts').set(Object.assign({ owner: 'X', level: 'edit' }, by('X')));
     await db.doc('users/X/workouts/w1').set(Object.assign({ owner: 'X' }, by('X')));
     await db.doc(H + '/chores/c1').set(Object.assign({ owner: null, name: 'Bins' }, by('A')));

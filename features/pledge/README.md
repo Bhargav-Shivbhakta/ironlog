@@ -50,3 +50,9 @@ Evidence = a test or run in this folder. `[x]` done, `[ ]` not done (reason).
 ### Pledge plan (pledge-ten section 5)
 - [x] Golden streak/status tests; [x] 22 live sources + 2 new have fixtures; [x] migration test (old whole state to per-pledge and back, same maths; `io-ai.test.js`); [ ] reminder test on real phones (logic tested: `engine.test.js` reminders); [x] rules tests (view hides title and source); [x] chaos 1,000 runs, zero lost ticks; [x] export/restore round trip; [~] size: feature layer 80 KB raw / 31 KB gz without engine, engine about 100 KB raw; first-paint budget needs the peek wired (above); [~] contrast and clipping sweep passes in the runs above; [x] no JS errors in any run; [ ] 14-day user test.
 
+
+## Launch round (2026-12-22)
+- Laptop pages (`laptop.js`) for Today, Pledges, Recap, Partner from `design/laptop-pages-b.html`.
+- Level and badges, five guided programmes, charts (strength, 20 weeks, history).
+- Outside sources, off until switched on: GitHub (public activity), Strava (server, needs keys; never run live). Health needs the phone app.
+- Money stakes: server side, off; no money moves without the CEO's approval (`docs/legal/pledge-stakes.md`). Never run against Stripe.

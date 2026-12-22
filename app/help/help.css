@@ -1,0 +1,18 @@
+/* Help centre (app/help/*.html): plain static pages on the kit tokens (design/kit/index.css). No script. */
+html,body{margin:0;background:var(--color-bg);color:var(--color-ink)}
+body{font-size:var(--type-body-size);line-height:var(--type-body-line)}
+.help{max-width:720px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:16px}
+.help-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0}
+.help-top img{width:32px;height:32px}
+.help-top a{color:var(--color-ink);text-decoration:none;font-weight:600;font-size:var(--type-headline-size)}
+.help h1{font-size:var(--type-title-1-size);line-height:var(--type-title-1-line);margin:8px 0 0;overflow-wrap:anywhere}
+.help h2{font-size:var(--type-title-3-size,22px);line-height:1.3;margin:24px 0 0;overflow-wrap:anywhere}
+.help p,.help li{margin:0;overflow-wrap:anywhere;max-width:66ch}
+.help ul,.help ol{margin:0;padding-inline-start:1.4em;display:grid;gap:8px}
+.help a{color:var(--color-accent-ink);text-underline-offset:3px}
+.help a:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px;border-radius:4px}
+.help-card{background:var(--color-surface);border:1px solid var(--color-line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.help-list{list-style:none;padding:0;display:grid;gap:8px}
+.help-list a{display:flex;min-height:48px;align-items:center;padding:8px 16px;background:var(--color-surface);border:1px solid var(--color-line);border-radius:12px;text-decoration:none;color:var(--color-ink);font-weight:600}
+.help-note{color:var(--color-ink-2)}
+.help-foot{border-top:1px solid var(--color-line);padding-top:16px;color:var(--color-ink-2);display:flex;gap:16px;flex-wrap:wrap}

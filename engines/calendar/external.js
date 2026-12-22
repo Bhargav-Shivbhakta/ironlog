@@ -4,34 +4,48 @@
 import { ask, fail, strip, isDate, isTime, gate } from './call.js';
 import { t as tr } from './strings.js';
 import { niceDate } from './fmt.js';
-import { rrule } from './ics.js';
+import { rrule, parse as parseIcs, toIcs } from './ics.js';
 
 export const PROVIDERS = [
-  { id: 'google', name: 'Google Calendar', icon: 'calendar-days', how: 'Sign in with Google. We ask to read your calendars only.', writeScope: 'Allow changes later, only if you want them pushed back.' },
-  { id: 'microsoft', name: 'Outlook or Microsoft 365', icon: 'calendar-days', how: 'Sign in with Microsoft. We ask to read your calendars only.', writeScope: 'Allow changes later, only if you want them pushed back.' },
-  { id: 'icloud', name: 'iCloud Calendar', icon: 'calendar-days', how: 'Make an app-specific password at appleid.apple.com, then enter it here. It is kept on the server only.', writeScope: 'Changes are pushed back only if you switch that on.', password: true },
+  { id: 'google', name: 'Google Calendar', icon: 'calendar-days', how: 'Sign in with Google. Read only at first.', writeScope: 'Sending changes back stays off until you choose.' },
+  { id: 'microsoft', name: 'Outlook or Microsoft 365', icon: 'calendar-days', how: 'Sign in with Microsoft. Read only at first.', writeScope: 'Sending changes back stays off until you choose.' },
+  { id: 'icloud', name: 'iCloud Calendar', icon: 'calendar-days', how: 'Make an app password at appleid.apple.com, then enter it.', writeScope: 'Sending changes back stays off until you choose.', password: true },
 ];
 export const FALLBACK = 'Subscribe to the calendar with its private link instead, or import a file.';
 export function createSyncClient({ call, enabled = () => true, opts = {} } = {}) {
   const g0 = () => gate(enabled, FALLBACK);
   return {
     async accounts() { const g = g0(); if (g) return g; const r = await ask(call, 'calendar.sync.accounts', {}, opts); if (!r.ok) return { ...r, fallback: FALLBACK }; return { ok: true, accounts: ((r.data && r.data.accounts) || []).filter((a) => a && a.id && PROVIDERS.some((p) => p.id === a.provider)).map((a) => ({ id: String(a.id), provider: a.provider, label: strip(a.label).slice(0, 80), status: ['ok', 'needs-login', 'error'].includes(a.status) ? a.status : 'ok', lastSync: a.lastSync || null, calendars: (a.calendars || []).filter((c) => c && c.id).map((c) => ({ id: String(c.id), name: strip(c.name).slice(0, 80), color: c.color || null })) })) }; },
-    async connect(provider, { username, appPassword, redirect } = {}) {
+    async connect(provider, { username, appPassword, redirect, write = false } = {}) {
       const g = g0(); if (g) return g; const p = PROVIDERS.find((x) => x.id === provider); if (!p) return fail('invalid', FALLBACK);
       if (p.password && (!strip(username) || !strip(appPassword))) return { ...fail('invalid'), message: tr('Enter your Apple ID and the app-specific password.') };
-      const r = await ask(call, 'calendar.sync.connect', { provider, ...(p.password ? { username: strip(username), appPassword: String(appPassword) } : { redirect }) }, opts); if (!r.ok) return { ...r, fallback: FALLBACK };
+      const r = await ask(call, 'calendar.sync.connect', { provider, ...(p.password ? { username: strip(username), appPassword: String(appPassword) } : { redirect, ...(write ? { write: true } : {}) }) }, opts); if (!r.ok) return { ...r, fallback: FALLBACK };
       const d = r.data || {}; if (d.authUrl) return /^https:\/\//.test(d.authUrl) ? { ok: true, authUrl: d.authUrl } : { ...fail('bad-response'), fallback: FALLBACK }; return d.accountId ? { ok: true, accountId: String(d.accountId), label: strip(d.label) } : { ...fail('bad-response'), fallback: FALLBACK };
     },
     async pull({ accountId, calendarIds, from, to, syncToken }) {
       const g = g0(); if (g) return g; if (!accountId || !isDate(from) || !isDate(to)) return fail('invalid');
       const r = await ask(call, 'calendar.sync.pull', { accountId, calendarIds: (calendarIds || []).slice(0, 30), from, to, ...(syncToken ? { syncToken } : {}) }, { ...opts, timeoutMs: 30000 }); if (!r.ok) return { ...r, fallback: FALLBACK };
-      const d = r.data || {}; return { ok: true, events: (d.events || []).map(fromRemote).filter(Boolean).slice(0, 2000), deleted: (d.deleted || []).map(String), full: !!d.full, syncToken: d.nextSyncToken || null };
+      const d = r.data || {}; return { ok: true, ...foldSeries((d.events || []).concat((d.ics || []).flatMap(fromIcsItem))), deleted: (d.deleted || []).map(String), full: !!d.full, syncToken: d.nextSyncToken || null };
     },
     async busy({ accountId, from, to }) { const g = g0(); if (g) return g; const r = await ask(call, 'calendar.sync.busy', { accountId, from, to }, opts); if (!r.ok) return r; return { ok: true, busy: ((r.data && r.data.busy) || []).filter((b) => b && b.start && isDate(b.start.date) && isTime(b.start.time) && b.end && isDate(b.end.date) && isTime(b.end.time)) }; },
-    async push({ accountId, calendarId, changes }) { const g = g0(); if (g) return g; if (!changes.length) return { ok: true, results: [] }; const r = await ask(call, 'calendar.sync.push', { accountId, calendarId, changes: changes.slice(0, 100) }, { ...opts, timeoutMs: 30000, retries: 0 }); if (!r.ok) return { ...r, fallback: FALLBACK }; return { ok: true, results: ((r.data && r.data.results) || []).map((x) => ({ id: String(x.id), externalId: x.externalId || null, etag: x.etag || null, ok: x.ok !== false, error: x.error ? strip(x.error).slice(0, 100) : null })) }; },
+    async push({ accountId, calendarId, changes }) { const g = g0(); if (g) return g; if (!changes.length) return { ok: true, results: [] }; const r = await ask(call, 'calendar.sync.push', { accountId, calendarId, changes: changes.slice(0, 50) }, { ...opts, timeoutMs: 30000, retries: 0 }); if (!r.ok) return { ...r, fallback: FALLBACK }; return { ok: true, results: ((r.data && r.data.results) || []).map((x) => ({ id: String(x.id), externalId: x.externalId || null, etag: x.etag || null, ok: x.ok !== false, error: x.error ? strip(x.error).slice(0, 100) : null })) }; },
     async disconnect(accountId) { const g = g0(); if (g) return g; const r = await ask(call, 'calendar.sync.disconnect', { accountId }, opts); return r.ok ? { ok: true } : r; },
   };
 }
+// iCloud answers in calendar-file text: one file per event, its first entry read like an imported file
+export function fromIcsItem(x) {
+  const ev = x && x.text ? parseIcs(String(x.text), {}).events[0] : null; if (!ev) return [];
+  return [{ ...ev, externalId: x.externalId, calendarId: x.calendarId, etag: x.etag, provider: 'icloud' }];
+}
+// Single-day changes of a repeat arrive as their own entries (seriesId + the day they replace). Fold them into the series; those whose series did not come this time are kept for the records we already hold.
+export function foldSeries(list) {
+  const events = [], byId = new Map(), loose = [];
+  for (const x of list) { if (x && x.seriesId) continue; const r = fromRemote(x); if (r) { events.push(r); byId.set(r.source.externalId, r); } }
+  for (const x of list) { if (!x || !x.seriesId || !isDate(x.originalDate)) continue; const master = byId.get(String(x.seriesId)), r = x.cancelled ? null : fromRemote(x), ch = { seriesId: String(x.seriesId), date: x.originalDate, override: r ? { title: r.title, start: r.start, end: r.end, place: r.place } : null };
+    if (master) applyChange(master, ch); else loose.push(ch); }
+  return { events: events.slice(0, 2000), changes: loose };
+}
+export function applyChange(e, ch) { if (ch.override) e.overrides = { ...(e.overrides || {}), [ch.date]: ch.override }; else e.skip = [...new Set([...(e.skip || []), ch.date])]; return e; }
 // a server answer -> an event record, or null when it is not usable
 export function fromRemote(x) {
   if (!x || !x.externalId || !x.start || !isDate(x.start.date)) return null; const allDay = !x.start.time || x.allDay, end = x.end && isDate(x.end.date) ? x.end : x.start;
@@ -42,7 +56,8 @@ export function fromRemote(x) {
 }
 // what a pull changes: remote events against our records of that account. `local` = records with source.accountId.
 // -> {create:[record], update:[{id, fields}], remove:[id], keep: n}; a record the person deleted here stays deleted (tombstone); one they edited while write-back is on is kept and queued.
-export function merge(local, remote, deletedIds, { accountId, provider, writeBack = false } = {}) {
+// With `full` (the provider sent everything in [from, to]) an event of that window that did not come back was removed there.
+export function merge(local, remote, deletedIds, { accountId, provider, writeBack = false, full = false, from = null, to = null, calendarIds = [] } = {}) {
   const byExt = new Map(local.filter((l) => l.source && l.source.externalId).map((l) => [l.source.externalId, l])), out = { create: [], update: [], remove: [], keep: 0 };
   for (const r of remote) {
     const have = byExt.get(r.source.externalId); const src = { ...r.source, provider, accountId, readOnly: !writeBack };
@@ -55,6 +70,9 @@ export function merge(local, remote, deletedIds, { accountId, provider, writeBac
     f.source = { ...have.source, etag: r.source.etag, updated: r.source.updated, calendarId: r.source.calendarId || have.source.calendarId }; out.update.push({ id: have.id, fields: f });
   }
   for (const id of deletedIds || []) { const have = byExt.get(id); if (have && !have.deleted) out.remove.push(have.id); }
+  if (full && from && to) { const here = new Set(remote.map((r) => r.source.externalId));
+    for (const [ext, have] of byExt) { if (have.deleted || here.has(ext) || (writeBack && have.dirty) || out.remove.includes(have.id)) continue; if (calendarIds.length && have.source.calendarId && !calendarIds.includes(have.source.calendarId)) continue;
+      if (have.repeat ? !have.repeat.until || have.repeat.until >= from : have.start.date >= from && have.start.date <= to) { if (!have.repeat || have.start.date <= to) out.remove.push(have.id); } } }
   return out;
 }
 // ---- duplicates from sync (C-24): the same event arriving from two places ----
@@ -78,4 +96,5 @@ export function pushPlan(local, { writeBack, calendarId }) {
   }
   return out;
 }
-export const payload = (p) => ({ id: p.id, op: p.op, ...(p.externalId ? { externalId: p.externalId } : {}), ...(p.event ? { event: { title: p.event.title, start: p.event.start, end: p.event.end, allDay: !!p.event.allDay, place: p.event.place || '', notes: p.event.notes || '', repeat: p.event.repeat || null, skip: p.event.skip || [] } } : {}) });
+export const payload = (p, provider = null) => ({ id: p.id, op: p.op, ...(p.externalId ? { externalId: p.externalId } : {}), ...(p.event && p.event.source && p.event.source.etag && p.op !== 'create' ? { etag: p.event.source.etag } : {}),
+  ...(p.event ? { event: { title: p.event.title, start: p.event.start, end: p.event.end, allDay: !!p.event.allDay, place: p.event.place || '', notes: p.event.notes || '', repeat: p.event.repeat || null, skip: p.event.skip || [] }, ...(provider === 'icloud' ? { ics: toIcs([p.event], { name: p.event.title }) } : {}) } : {}) });

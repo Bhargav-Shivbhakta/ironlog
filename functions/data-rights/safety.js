@@ -9,8 +9,8 @@ const REASONS = ['spam', 'abuse', 'harassment', 'unsafe', 'other'];
 const KINDS = ['person', 'item'];
 const idOk = (s) => typeof s === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(s);
 
-async function reportItem(ctx, req) {
-  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'report' });
+async function reportItem(ctx, req) {   // reporting and blocking never wait on a verified email (safety first)
+  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'report', verified: false });
   const d = req.data || {};
   if (!KINDS.includes(d.kind) || !REASONS.includes(d.reason) || !idOk(d.targetId)) fail('input.invalid');
   if (d.kind === 'person' && d.targetId === uid) fail('input.invalid');
@@ -24,7 +24,7 @@ async function reportItem(ctx, req) {
 }
 
 async function blockUser(ctx, req) {
-  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'block' });
+  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'block', verified: false });
   const d = req.data || {};
   if (!idOk(d.targetUid) || d.targetUid === uid) fail('input.invalid');
   const cur = (await get(ctx.db, `blocks/${uid}`)) || { list: {} };
@@ -36,7 +36,7 @@ async function blockUser(ctx, req) {
   return { blocked: true };
 }
 async function unblockUser(ctx, req) {
-  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'block' });
+  const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'block', verified: false });
   const d = req.data || {}; if (!idOk(d.targetUid)) fail('input.invalid');
   const cur = await get(ctx.db, `blocks/${uid}`); if (!cur || !cur.list[d.targetUid]) return { blocked: false };
   delete cur.list[d.targetUid]; await ctx.db.doc(`blocks/${uid}`).set(cur);

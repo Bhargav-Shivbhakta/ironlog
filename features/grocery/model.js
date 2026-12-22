@@ -25,13 +25,13 @@ export function createModel({ engine: g, services, automations, people = () => [
   }
   m.load = async () => {
     if (automations.live) await automations.load();
-    const s = await g.settings(), active = await g.activeWeek(); if (s.activeWeek !== active) await g.saveSettings({ activeWeek: active });
-    const wk = m.ui.wk == null ? active : m.ui.wk, products = await g.products(), pantry = await g.pantryMap(); await g.ensureWeek(active);
-    const lines = wk === active ? await g.linesOf(wk) : (await g.ensureWeek(wk, { preview: true })).lines, items = lines.map((x) => view(x, products, pantry));
+    const s = await g.settings(), active = await g.activeWeek(); if (s.activeWeek !== active) try { await g.saveSettings({ activeWeek: active }); } catch (e) { if (e.code !== 'permission-denied') throw e; }   // view only: whoever may change the list moves the week on
+    const wk = m.ui.wk == null ? active : m.ui.wk, products = await g.products(), pantry = await g.pantryMap(); const made = await g.ensureWeek(active);
+    const lines = wk === active ? (made.stored === false ? made.lines : await g.linesOf(wk)) : (await g.ensureWeek(wk, { preview: true })).lines, items = lines.map((x) => view(x, products, pantry));
     const order = await g.aisleOrder('Supermarket');
     const aisle = {}; for (const st of new Set(items.map((x) => x.s))) aisle[st] = await g.stores.order(st);
     const weeks = []; for (const w of [wk - 1, wk, wk + 1, wk + 2].filter((n) => n >= 1)) weeks.push(await weekInfo(w, s, active));
-    const D = { s, active, wk, products, pantry, items, aisle, cur: await weekInfo(wk, s, active), weeks, budget: s.weeklyBudget, stores: [...new Set([...STORES_DEFAULT, ...products.map((p) => p.store)])], order,
+    const D = { s: { ...s, activeWeek: active }, active, wk, products, pantry, items, aisle, cur: await weekInfo(wk, s, active), weeks, budget: s.weeklyBudget, stores: [...new Set([...STORES_DEFAULT, ...products.map((p) => p.store)])], order,
       predicted: wk === active ? await g.predicted() : [], low: await g.lowStock(), rows: await g.pantryRows(), people: people(), svc: await services.settingsRows(), auto: automations.modes(), autoLocked: automations.locked ? automations.locked() : {}, proposals: automations.proposals.slice(), log: automations.log.slice(0, 8), nonce: Math.random() };
     D.check = {}; if (D.people.length) for (const x of items) if (x.cat === 'food') D.check[x.id] = x.pid ? checkForPeople(products.find((p) => p.id === x.pid), D.people) : checkForPeople(null, D.people);   // only food is checked: soap and cream carry no allergen tags
     D.due = wk === active ? await g.staples.due() : [];
@@ -93,7 +93,7 @@ export function createModel({ engine: g, services, automations, people = () => [
   // substitutions, offers and loyalty cards, fridge photo
   A.subsFor = (id) => g.substitutesFor(id, m.D.people);
   A.swap = wrap(async (id, pid) => g.swapLine(id, pid));
-  A.loadOffers = async () => { const s = await services.offers({ stores: m.D.stores, productNames: m.D.products.map((p) => p.name), country: m.D.s.country }); m.ui.offers = s.ok ? { list: await g.offersFor(s.offers), empty: !!s.empty } : { error: s }; return m.ui.offers; };
+  A.loadOffers = async () => { const s = await services.offers({ stores: m.D.stores, productNames: m.D.products.map((p) => p.name), country: m.D.s.country, locationId: (m.D.s.kroger || {}).locationId || '' }); m.ui.offers = s.ok ? { list: await g.offersFor(s.offers), empty: !!s.empty } : { error: s }; return m.ui.offers; };
   A.saveCard = wrap((c) => g.saveCard(c)); A.removeCard = wrap((id) => g.removeCard(id));
   A.readPantryPhoto = async (image) => { const r = await services.pantryPhoto({ image, known: m.D.products.map((p) => p.name) }); m.ui.photo = r.ok ? { rows: await g.planPantryPhoto(r.items) } : { error: r }; return m.ui.photo; };
   A.confirmPhoto = wrap(async () => { const p = m.ui.photo; if (!p || !p.rows) return { error: 'No photo to confirm' }; const r = await g.applyPantryPhoto(p.rows); m.ui.photo = null; return r; });

@@ -17,6 +17,7 @@ export function plan(items, occasions, { today, nowMin, tz, settings }) {
     if (it.src !== 'event' || it.deleted || it.date > last || it.date < today || it.t == null || it.readOnly) continue;
     const zone = it.tz || tz;
     for (const lead of leadsOf(it, settings)) { const id = `ev:${it.id}:${lead}`, f = at(it.date, it.t - lead); if (seen.has(id) || !future(f)) continue; seen.add(id); out.push(mk(id, 'event', f, zone, { kind: 'events', id: it.ref }, { occ: it.date, lead })); }
+    if (it.travel && it.travel.minutes) { const id = `leave:${it.id}`, f = at(it.date, it.t - it.travel.minutes - (it.travel.buffer || 0)); if (!seen.has(id) && future(f)) { seen.add(id); out.push(mk(id, 'leave', f, zone, { kind: 'events', id: it.ref }, { occ: it.date })); } }
     if (s.join && it.link) { const f = at(it.date, it.t - 10), id = `join:${it.id}`; if (future(f)) out.push(mk(id, 'join', f, zone, { kind: 'events', id: it.ref }, { occ: it.date })); }
   }
   for (const o of occasions) {
@@ -32,6 +33,7 @@ const leadText = (m) => (m === 0 ? 'now' : m < 60 ? 'in ' + m + ' min' : m % 144
 export function message(r, it, settings) {
   const s = cfg(settings), shown = s.showTitle && it ? it.title : null;
   if (r.kind === 'join') return { title: 'Join now', body: shown ? shown + ' starts in 10 minutes' : 'A meeting starts in 10 minutes', tag: r.id, data: { kind: 'join', ref: r.ref }, actions: [{ id: 'join', label: 'Join' }] };
+  if (r.kind === 'leave') return { title: 'Time to leave', body: shown ? shown : 'Set off now for your next event', tag: r.id, data: { kind: 'event', ref: r.ref }, actions: [] };
   if (r.kind === 'occasion') return { title: 'Today', body: shown ? shown : 'A birthday or yearly day', tag: r.id, data: { kind: 'occasion', ref: r.ref }, actions: [] };
   return { title: 'Coming up', body: shown ? shown + ' ' + leadText(r.lead || 0) : 'An event ' + leadText(r.lead || 0), tag: r.id, data: { kind: 'event', ref: r.ref }, actions: [{ id: 'snooze', label: 'Snooze 10 min' }] };
 }

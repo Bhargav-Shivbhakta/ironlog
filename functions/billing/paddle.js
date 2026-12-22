@@ -108,9 +108,31 @@ async function portalLink(ctx, uid) {
   if (!url) fail(r.status === 429 ? 'billing.providerDown' : 'billing.providerDown');
   return { url };
 }
+// Account deletion (data-rights/deletion.js runDeletion): every Paddle plan of the account that would bill again is cancelled at once
+// (POST /subscriptions/{id}/cancel, effective_from "immediately"; developer.paddle.com/api-reference/subscriptions/cancel-subscription).
+// A plan already set to end (our status 'canceled') or ended bills nothing more and is left alone. A 404, or a plan Paddle already shows
+// as canceled, counts as done. Anything else throws, so the deletion waits and is retried rather than leave a plan billing a deleted person.
+const BILLS_AGAIN = new Set(['active', 'trialing', 'past_due', 'on_hold']);
+async function cancelForDeletion(ctx, uid) {
+  const ent = await require('../lib/store').get(ctx.db, `entitlements/${uid}`);
+  const subs = Object.values((ent && ent.subs) || {}).filter((x) => x.provider === 'paddle' && x.linkId && BILLS_AGAIN.has(x.status));
+  if (!subs.length) return { cancelled: 0 };
+  const key = ctx.secret('PADDLE_API_KEY'); if (!key) fail('billing.off');
+  const base = BASE[ctx.secret('PADDLE_ENV') === 'production' ? 'production' : 'sandbox']; let n = 0;
+  for (const x of subs) {
+    const r = await http.call(ctx, { url: `${base}/subscriptions/${encodeURIComponent(x.linkId)}/cancel`, method: 'POST', headers: { authorization: `Bearer ${key}` }, json: { effective_from: 'immediately' }, retries: 2 });
+    if (r.ok || r.status === 404) { n += 1; continue; }
+    const live = await fetchSubscription(ctx, x.linkId).catch(() => null);
+    if (live && (live.gone || live.status === 'canceled')) { n += 1; continue; }
+    ctx.log.warn('paddle.cancelFailed', { fn: 'runDeletion', uid, status: r.status, outcome: 'error' });
+    fail('billing.providerDown');
+  }
+  ctx.log.info('paddle.cancelled', { fn: 'runDeletion', uid, count: n, outcome: 'ok' });
+  return { cancelled: n };
+}
 async function selfTest(ctx) { // one-click live test: reads one page of products with the API key (no money, no writes)
   const key = ctx.secret('PADDLE_API_KEY'); if (!key) return { ok: false, code: 'billing.off' };
   const r = await http.call(ctx, { url: `${BASE[ctx.secret('PADDLE_ENV') === 'production' ? 'production' : 'sandbox']}/event-types`, headers: { authorization: `Bearer ${key}` } });
   return r.ok ? { ok: true } : { ok: false, code: http.genericCode('billing', r) };
 }
-module.exports = { handleWebhook, verifySignature, parseSig, patchFrom, newBillingId, portalLink, selfTest, fetchSubscription };
+module.exports = { handleWebhook, verifySignature, parseSig, patchFrom, newBillingId, portalLink, selfTest, fetchSubscription, cancelForDeletion };

@@ -30,8 +30,9 @@ if (q.get('look')) document.documentElement.dataset.look = q.get('look');
 if (q.get('theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; document.querySelector('meta[name=color-scheme]').content = 'dark'; }
 if (q.get('text') === 'large') document.documentElement.dataset.textSize = 'large';
 const bus = createBus({ strict: false }), registry = createRegistry(), kv = memoryKv(), nowMin = () => +time.slice(0, 2) * 60 + +time.slice(3, 5);
-window.__water = await registerWater({ registry, bus, today: () => day, nowMin, kv, notify: Object.assign(async () => {}, { requestPermission: () => requestPermission() }) });     // the shell's permission ask (h.notifier('water').requestPermission)
-mountGrid(document.getElementById('app-root'), { layout: [{ id: 'water-1', type, size }], registry });
+window.__water = await registerWater({ registry, bus, today: () => day, nowMin, kv, seed: q.get('empty') !== '1', notify: Object.assign(async () => {}, { requestPermission: () => requestPermission() }) });     // the shell's permission ask (h.notifier('water').requestPermission)
+if (q.get('app')) await window.__water.widget.mountApp(document.getElementById('app-root'), q.get('app'));
+else mountGrid(document.getElementById('app-root'), { layout: [{ id: 'water-1', type, size }], registry });
 </script>
 </body>
 </html>

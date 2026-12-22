@@ -12,7 +12,7 @@ function fakeSdk() {
     'firebase-firestore.js': { initializeFirestore: (a, o) => (log.push(['firestore']), { app: a, o }), persistentLocalCache: (x) => x, persistentMultipleTabManager: () => ({}), serverTimestamp: () => ({}), increment: () => ({}), arrayUnion: () => ({}), arrayRemove: () => ({}), deleteField: () => ({}), doc() {}, collection() {} },
     'firebase-functions.js': { getFunctions: (a, r) => (log.push(['getFunctions', r]), { r }), httpsCallable: (f, n) => async (d) => (log.push(['call', n, d]), { data: { ok: n } }) },
   };
-  return { log, importer: async (u) => { const m = mods[u.replace(/^.*\//, '')]; if (!m) throw new Error('unexpected module ' + u); return m; } };
+  return { log, mods, importer: async (u) => { const m = mods[u.replace(/^.*\//, '')]; if (!m) throw new Error('unexpected module ' + u); return m; } };
 }
 
 test('mode: dev unless the config says firebase with a project; ?backend=dev forces dev', () => {
@@ -57,4 +57,11 @@ test('firebase: the release config (app/config.js) names its own app, so the new
   const f2 = fakeSdk(); await createBackends({ win: { location: { search: '' } }, config: { ...CFG, appCheck: undefined }, bus: createBus({ strict: false }), importer: f2.importer });
   assert.deepEqual(f2.log.find((x) => x[0] === 'initializeApp'), ['initializeApp', 'demo-x', undefined], 'no name: the default app');
   await assert.rejects(createBackends({ win: { location: { search: '' }, HUB_CONFIG_READY: Promise.reject(new Error('Firebase settings missing (404)')) }, bus: createBus({ strict: false }), importer: fakeSdk().importer }), /settings missing/);
+});
+test('firebase: Sign out everywhere calls revokeSessions on the server, then signs out here (functions/account/account.js)', async () => {
+  const f = fakeSdk(), one = { currentUser: { uid: 'u1' } }; f.mods['firebase-auth.js'].getAuth = () => one; f.mods['firebase-auth.js'].signOut = async () => { f.log.push(['signOut']); one.currentUser = null; };
+  const bk = await createBackends({ win: { location: { search: '' } }, config: CFG, bus: createBus({ strict: false }), importer: f.importer });
+  f.log.length = 0; await bk.identityParts.auth.signOut({ everywhere: true });
+  assert.deepEqual(f.log, [['call', 'revokeSessions', {}], ['signOut']]);
+  one.currentUser = { uid: 'u1' }; f.log.length = 0; await bk.identityParts.auth.signOut(); assert.deepEqual(f.log, [['signOut']], 'a normal sign-out calls nothing');
 });

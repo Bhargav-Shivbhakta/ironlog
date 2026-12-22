@@ -11,6 +11,7 @@ import * as AD from '../../engines/budget/advisor.js';
 import * as AS from '../../engines/budget/assistant.js';
 import { memberBalances } from '../../engines/budget/shared.js';
 import { catLookup, L, scoped } from '../../engines/budget/month.js';
+import { investmentStats } from '../../engines/budget/wealth.js';
 import { addDays, ymAdd, pad2 } from '../../engines/budget/dates.js';
 
 const n = (v) => Number(v) || 0, num = (v) => { v = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0; };
@@ -71,7 +72,14 @@ export function createExtras({ m, eng, D, services = null, done, show, redraw, r
     const head = c ? (c.since === 0 ? 'Same as in ' + label(c.sinceKey) : `${c.since > 0 ? 'Up' : 'Down'} ${$(Math.abs(c.since), { round: 1 })} since ${label(c.sinceKey)}`) : 'Come back next month to see your line.';
     const have = pts.filter((p) => p.net != null), last = have[have.length - 1];
     return { t: 'Net worth', sub: last ? 'Now ' + $(last.net, { round: 1 }) : 'Not saved yet', b: `<article class="insight"><p class="hl">${esc(head)}</p>${g ? `<svg class="spark nw" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Net worth by month: ${esc(have.map((p) => label(p.key) + ' ' + $(p.net, { round: 1 })).join(', '))}"><path class="ln" d="${g.d}"/>${g.dots}</svg>` : '<p class="wsub">Accounts, investments and debts make this number. Add them first.</p>'}<div class="act">${have.length ? `<button type="button" class="btn btn--s btn--plain" aria-expanded="${E.nw.tbl}" data-act="b.nwtbl">Table</button>` : ''}</div>${E.nw.tbl && have.length ? cmpt(['Month', 'Net worth', 'Change'], NW.table(pts).map((r) => ({ name: label(r.key) + ' ' + r.key.slice(0, 4), cells: [r.net], diff: r.diff })), fm, 'Net worth by month') : ''}</article>` +
-      (last ? `<div class="frow"><span class="lab">What it is made of</span><div class="slist"><div class="wl"><span class="t">Accounts</span><span class="v">${$(last.accounts, { round: 1 })}</span></div><div class="wl"><span class="t">Investments</span><span class="v">${$(last.invest, { round: 1 })}</span></div><div class="wl"><span class="t">Debts</span><span class="v">${$(-last.debt, { round: 1 })}</span></div></div></div>` : ''), f: `<button type="button" class="btn btn--primary" data-act="b.nwsave">${ic('check', 'icon--s')}Save today's number</button>` };
+      (last ? `<div class="frow"><span class="lab">What it is made of</span><div class="slist"><div class="wl"><span class="t">Accounts</span><span class="v">${$(last.accounts, { round: 1 })}</span></div><div class="wl"><span class="t">Investments</span><span class="v">${$(last.invest, { round: 1 })}</span></div><div class="wl"><span class="t">Debts</span><span class="v">${$(-last.debt, { round: 1 })}</span></div></div></div>` : '') + holdings(), f: `<button type="button" class="btn btn--primary" data-act="b.nwsave">${ic('check', 'icon--s')}Save today's number</button>` };
+  }
+
+  // every holding with what it cost, what it is worth now, how it moved and its share of all holdings
+  function holdings() {
+    const s = investmentStats(book()); if (!s.rows.length) return '';
+    const pct = (v) => (v >= 0 ? 'up ' : 'down ') + Math.abs(Math.round(v)) + '%';
+    return `<div class="frow"><span class="lab">Investments</span><div class="slist">${s.rows.map((h) => `<div class="wl"><span class="t">${esc(h.name)}<small>Cost ${$(n(h.basis), { round: 1 })}${h.basis > 0 ? ' · ' + pct(h.pct) : ''} · ${s.value > 0 ? Math.round(n(h.value) / s.value * 100) : 0}% of holdings</small></span><span class="v">${$(n(h.value), { round: 1 })}</span></div>`).join('')}<div class="wl"><span class="t"><b>All holdings</b><small>Cost ${$(s.basis, { round: 1 })}${s.basis > 0 ? ' · ' + pct(s.pct) : ''}</small></span><span class="v">${$(s.value, { round: 1 })}</span></div></div><div class="act">${btn('sec|investments', 'Update values', 'btn--secondary')}</div></div>`;
   }
 
   // ---------- What if ----------

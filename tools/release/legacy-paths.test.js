@@ -44,7 +44,10 @@ test('firestore.rules keeps exactly these ten names writable, and none of them i
   const m = /function legacyTop\(c\) \{\s*return c in \[([^\]]+)\]/.exec(RULES); assert.ok(m, 'legacyTop in firestore.rules');
   const names = m[1].split(',').map((x) => x.trim().replace(/'/g, '')).filter(Boolean);
   assert.deepEqual([...names].sort(), [...LEGACY_TOP].sort());
-  assert.match(RULES, /match \/users\/\{uid\}\/\{top\}\/\{rest=\*\*\} \{\s*allow read, write: if signedIn\(\) && me\(\) == uid && legacyTop\(top\);\s*\}/);
+  // launch review SC-2: writes only at depth 2 and 4, only for the owners in config/legacyHub, size-limited (test/rules/legacy-owners.test.js)
+  for (const at of ['\\{a\\}', '\\{a\\}\\/\\{b\\}\\/\\{c\\}']) assert.match(RULES, new RegExp('match \\/users\\/\\{uid\\}\\/\\{top\\}\\/' + at + ' \\{\\s*allow create, update: if legacyTop\\(top\\) && legacyOwner\\(uid\\) && legacySized\\(\\);\\s*allow delete: if legacyTop\\(top\\) && legacyOwner\\(uid\\);\\s*\\}'));
+  assert.doesNotMatch(RULES, /\{rest=\*\*\}/, 'no old-Hub rule at any depth');
+  for (const d of OLD_DOCS) assert.ok([2, 4].includes(d.split('/').length), 'old path at a depth the rules do not open: ' + d);
   for (const fn of ['shareableKind', 'neverShareable', 'specialKind', 'householdKind', 'circleKind']) {
     const body = new RegExp('function ' + fn + '\\(k\\) \\{([\\s\\S]*?)\\}').exec(RULES)[1];
     for (const n of LEGACY_TOP) assert.ok(!body.includes("'" + n + "'"), n + ' is also a new kind in ' + fn);

@@ -44,7 +44,7 @@ test('toPage moves a widget to a page; a new page that was added empty is used u
 });
 test('edit mode on and off; Done closes nothing else; the panel and pages preferences are kept on the device', async () => {
   const { today, S, store } = await make(); today.acts['lay.edit'](); assert.equal(S.edit, true); today.acts['lay.done'](); assert.equal(S.edit, false);
-  today.acts['panel.toggle'](); await new Promise((r) => setTimeout(r, 5)); assert.equal(await store.pref('panel', true), false);
+  today.acts['panel.toggle'](); await new Promise((r) => setTimeout(r, 5)); assert.equal(await store.pref('panel', false), true);      // closed until asked for (the laptop board mockup)
   today.api.setPages(false); await new Promise((r) => setTimeout(r, 5)); assert.equal(await store.pref('pages', true), false);
 });
 test('each size class has its own saved layout; Large shares Expanded', async () => {

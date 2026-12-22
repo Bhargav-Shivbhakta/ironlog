@@ -6,12 +6,12 @@
 const { requireEntitled } = require('../lib/entitled');
 const { fail } = require('../lib/errors');
 const { get } = require('../lib/store');
-const household = require('../sharing/household'); const circles = require('../sharing/circles');
+const household = require('../sharing/household'); const circles = require('../sharing/circles'); const paddle = require('../billing/paddle');
 
 const { LEGACY_TOP } = require('../config/legacy');
 const WAIT_DAYS = 14; const DAY = 86400000; const FRESH_LOGIN_MS = 10 * 60 * 1000;
 // server-only collections that hold a `uid` field
-const BY_UID = ['bankItems', 'bankStates', 'healthTokens', 'healthLinks', 'healthAccounts', 'billingLinks', 'jobs', 'skinShares', 'choreHelpers'];
+const BY_UID = ['bankItems', 'bankStates', 'healthTokens', 'healthLinks', 'healthAccounts', 'billingLinks', 'jobs', 'skinShares', 'choreHelpers', 'calendarShares', 'calendarStates', 'stakes', 'stakeCustomers', 'stravaStates', 'stravaTokens'];
 const BY_DOC = ['userSecrets', 'limits', 'entitlements', 'blocks'];
 
 // Release review H2: while the old Home Hub still uses this login, its data lives in the same users/{uid} tree; erasing the account
@@ -31,24 +31,31 @@ async function oldHubInUse(ctx, uid) {
   } catch (e) { ctx.log.error('deletion.oldHubCheck', { uid, outcome: 'error' }); return true; }
 }
 
+// verified:false + recentIfUnverified: deleting never waits on a verified email (App Store 5.1.1(v), GDPR erasure; LAUNCH-READINESS LG-14),
+// but an unverified account needs a sign-in from the last 10 minutes. Stopping a deletion is always allowed.
 async function requestDeletion(ctx, req) {
-  const { uid, nowMs } = await requireEntitled(ctx, req, { allowFree: true, rate: 'deletion' });
+  const { uid, nowMs } = await requireEntitled(ctx, req, { allowFree: true, rate: 'deletion', verified: false, recentIfUnverified: true });
   if (await oldHubInUse(ctx, uid)) { ctx.log.warn('deletion.refused', { uid, outcome: 'oldHubInUse' }); fail('deletion.oldHubInUse'); }
   const immediate = !!(req.data && req.data.immediate);
   if (immediate) { const at = ((req.auth.token || {}).auth_time || 0) * 1000; if (!at || nowMs - at > FRESH_LOGIN_MS) fail('auth.recentLogin'); }
   const cur = await get(ctx.db, `deletions/${uid}`);
-  if (cur && cur.status === 'pending' && !immediate) return { status: 'pending', runAt: cur.runAt, activeSubscription: await hasSub(ctx, uid) };
+  if (cur && cur.status === 'pending' && !immediate) return { status: 'pending', runAt: cur.runAt, ...(await subsOf(ctx, uid)) };
   const runAt = immediate ? nowMs : nowMs + WAIT_DAYS * DAY;
   await ctx.db.doc(`deletions/${uid}`).set({ status: 'pending', runAt, requestedAt: nowMs });
   await ctx.db.doc(`users/${uid}/account/deletion`).set({ status: 'pending', runAt, requestedAt: nowMs });
   await ctx.tasks.enqueue({ name: `delete-${uid}-${runAt}`, queue: 'data-rights', atMs: runAt, data: { uid, runAt } });
   ctx.log.info('deletion.requested', { uid, outcome: immediate ? 'now' : 'scheduled' });
-  return { status: 'pending', runAt, activeSubscription: await hasSub(ctx, uid) };   // the client tells the person to cancel the store plan first
+  return { status: 'pending', runAt, ...(await subsOf(ctx, uid)) };   // a web plan is cancelled by runDeletion; a store plan the person cancels in the store
 }
-async function hasSub(ctx, uid) { const e = await get(ctx.db, `entitlements/${uid}`); return !!e && Object.values(e.subs || {}).some((s) => ['active', 'trialing', 'past_due'].includes(s.status)); }
+// activeSubscription (any live plan, kept for older clients); storeSubscription: Apple or Google, which only the person can cancel (the
+// app shows the store's steps); webSubscription: Paddle, which runDeletion cancels through Paddle's API before anything is erased
+async function subsOf(ctx, uid) {
+  const e = await get(ctx.db, `entitlements/${uid}`); const live = Object.values((e && e.subs) || {}).filter((s) => ['active', 'trialing', 'past_due'].includes(s.status));
+  return { activeSubscription: live.length > 0, storeSubscription: live.some((s) => s.provider === 'apple' || s.provider === 'google'), webSubscription: live.some((s) => s.provider === 'paddle') };
+}
 
 async function cancelDeletion(ctx, req) {
-  const { uid } = await requireEntitled(ctx, req, { allowFree: true });
+  const { uid } = await requireEntitled(ctx, req, { allowFree: true, verified: false });
   const cur = await get(ctx.db, `deletions/${uid}`);
   if (!cur || cur.status !== 'pending') fail('not.found');
   await ctx.db.doc(`deletions/${uid}`).delete(); await ctx.db.doc(`users/${uid}/account/deletion`).delete();
@@ -75,6 +82,12 @@ async function runDeletion(ctx, { uid, runAt }) {
     await ctx.db.doc(`deletions/${uid}`).set({ status: 'blocked', reason: 'oldHubInUse', blockedAt: ctx.now() }, { merge: true });
     ctx.log.warn('deletion.refused', { uid, outcome: 'oldHubInUse' }); return { blocked: true };
   }
+  // the web plan stops first (health-compliance §5.1 rule 8): if Paddle cannot be reached nothing is erased, the run fails and the queue
+  // retries it (5 tries, 5 minutes apart), so a deleted person is never billed again for an account that no longer exists
+  try { await paddle.cancelForDeletion(ctx, uid); } catch (e) {
+    await ctx.db.doc(`deletions/${uid}`).set({ cancelFailedAt: ctx.now(), cancelCode: (e && e.code) || 'unknown' }, { merge: true });
+    ctx.log.error('deletion.paddleCancelFailed', { uid, code: (e && e.code) || 'unknown', outcome: 'error' }); throw e;
+  }
   await eraseAll(ctx, uid);
   await ctx.db.doc(`deletions/${uid}`).set({ status: 'done', doneAt: ctx.now(), expireAt: ctx.ts(ctx.now() + 30 * DAY) });   // tombstone: no personal data
   ctx.log.info('deletion.done', { uid, outcome: 'ok' });
@@ -86,6 +99,7 @@ async function onUserDeleted(ctx, { uid }) {
   // the account was removed in the console while the old Hub still holds its data under this uid: keep ALL data (an admin restores the
   // login or erases it by hand after "Retire the old Hub"); never erase the old Hub as a side effect (release review H2)
   if (await oldHubInUse(ctx, uid)) { await ctx.db.doc(`deletions/${uid}`).set({ status: 'blocked', reason: 'oldHubInUse', blockedAt: ctx.now() }, { merge: true }); ctx.log.error('deletion.authTriggerKept', { uid, outcome: 'oldHubInUse' }); return { blocked: true }; }
+  try { await paddle.cancelForDeletion(ctx, uid); } catch (e) { ctx.log.error('deletion.paddleCancelFailed', { uid, code: (e && e.code) || 'unknown', outcome: 'authTrigger' }); }   // best effort: the login is already gone
   const noop = ctx.auth; const c2 = Object.assign({}, ctx, { auth: Object.assign({}, noop, { deleteUser: async () => {} }) });
   await eraseAll(c2, uid);
   await ctx.db.doc(`deletions/${uid}`).set({ status: 'done', doneAt: ctx.now(), expireAt: ctx.ts(ctx.now() + 30 * DAY) });

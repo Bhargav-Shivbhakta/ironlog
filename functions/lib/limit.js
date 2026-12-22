@@ -28,8 +28,9 @@ async function reserve(ctx, uid, key, units, caps) {
     const s = await tx.get(ref); const d = s.exists ? s.data() : {};
     const q = (d.quota && d.quota[key]) || {};
     const day = q.day === dk ? q.dayUsed || 0 : 0; const mon = q.month === mk ? q.monthUsed || 0 : 0; const cost = q.month === mk ? q.monthCostMicro || 0 : 0;
-    if (day + units > caps.day || mon + units > caps.month || cost >= caps.costMicroMonth) return { ok: false, day, mon, cost };
-    const nq = { day: dk, dayUsed: day + units, month: mk, monthUsed: mon + units, monthCostMicro: cost };
+    const dayCost = q.day === dk ? q.dayCostMicro || 0 : 0;                                  // per-person day spend cap (caps.costMicroDay; 0 or absent = none)
+    if (day + units > caps.day || mon + units > caps.month || cost >= caps.costMicroMonth || (caps.costMicroDay > 0 && dayCost >= caps.costMicroDay)) return { ok: false, day, mon, cost };
+    const nq = { day: dk, dayUsed: day + units, month: mk, monthUsed: mon + units, monthCostMicro: cost, dayCostMicro: dayCost };
     tx.set(ref, { quota: { [key]: nq } }, { merge: true });
     return { ok: true, left: { day: caps.day - nq.dayUsed, month: caps.month - nq.monthUsed } };
   });
@@ -45,7 +46,8 @@ async function addCost(ctx, uid, key, micro) {
   const ref = ctx.db.doc(`limits/${uid}`);
   await ctx.db.runTransaction(async (tx) => {
     const s = await tx.get(ref); const q = ((s.exists ? s.data() : {}).quota || {})[key]; if (!q) return;
-    tx.set(ref, { quota: { [key]: { ...q, monthCostMicro: (q.monthCostMicro || 0) + micro } } }, { merge: true });
+    const dk = dayKey(ctx.now());
+    tx.set(ref, { quota: { [key]: { ...q, monthCostMicro: (q.monthCostMicro || 0) + micro, dayCostMicro: (q.day === dk ? q.dayCostMicro || 0 : 0) + micro } } }, { merge: true });
   });
 }
 async function usage(ctx, uid, key, caps) {

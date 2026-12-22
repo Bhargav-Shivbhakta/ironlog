@@ -30,8 +30,8 @@ export function makeActs3(ctx) {
   const sug = (listId, text) => (String(text).trim().length ? E.typeAhead(text, listId) : []);
   const A = {
     'nt.mic': mic,
-    'nt.sug.in': (v, t) => { const box = t.closest('.sheet-body').querySelector('[data-sug]'); if (!box) return; const l = sug(v, t.value); box.innerHTML = l.map((x) => `<button type="button" class="chip" data-act="nt.sugpick|${v}|${esc(x)}">+ ${esc(x)}</button>`).join(''); box.hidden = !l.length; },
-    'nt.sugpick': async (v, t) => { const [id, ...rest] = P(v), box = t.closest('.sheet-body'), input = box.querySelector('[data-key="add"]'), r = await ctx.run(E.addItems(id, rest.join('|'))); if (r) { if (input) input.value = ''; await show('note', { ...sh() }); const i = el().querySelector('[data-key="add"]'); if (i) i.focus(); } },
+    'nt.sug.in': (v, t) => { const box = t.closest('.sheet-body,.ned-in').querySelector('[data-sug]'); if (!box) return; const l = sug(v, t.value); box.innerHTML = l.map((x) => `<button type="button" class="chip" data-act="nt.sugpick|${esc(v)}|${esc(x)}">+ ${esc(x)}</button>`).join(''); box.hidden = !l.length; },
+    'nt.sugpick': async (v, t) => { const [id, ...rest] = P(v), box = t.closest('.sheet-body,.ned-in'), input = box.querySelector('[data-key="add"]'), r = await ctx.run(E.addItems(id, rest.join('|'))); if (r) { if (input) input.value = ''; await show('note', { ...sh() }); const i = el().querySelector('[data-key="add"]'); if (i) i.focus(); } },
     // ---- voice note ----
     'nt.vstart': async (v) => { const r = await D.record(); if (!r.ok) return again({ msg: r.message }); ctx.recorder = r; r.heard = '';
       if (D.speechCtor()) r.ear = D.listen({ onText: (s) => { r.heard = s; }, onEnd: () => {} }); await again({ rec: true, msg: '', heard: '' }); },
@@ -63,6 +63,8 @@ export function makeActs3(ctx) {
     'nt.stock': (v) => ctx.run(E.stockNow(v)),
     // ---- shared from another app ----
     'nt.shsave': async (v) => { const [as, into] = P(v), S = sh(), r = await ctx.run(E.saveShared(S.share, as, into), { noSheet: true }); if (!r) return; const id = into || r.ids.find((x) => E.headOf(x)); ctx.UI.cur = id; await show('note', { id }); },
+    // the share goes on to Grocery's own screen for shared things
+    'nt.shgrocery': () => { const s = sh().share || {}, q = new URLSearchParams({ shared: '1' }); for (const k of ['title', 'text', 'url']) if (s[k]) q.set(k, s[k]); location.assign('grocery/#grocery?' + q); },
     // ---- trips and recipes ----
     'nt.trips': async () => { ctx.closeMenu(); await show('from', { what: 'trip', trips: await E.comingTrips() }); },
     'nt.pack': async (v) => { const r = await ctx.run(E.packFor(v), { noSheet: true }); if (r) { const id = r.ids.find((x) => E.headOf(x)); ctx.UI.cur = id; await show('note', { id }); } },

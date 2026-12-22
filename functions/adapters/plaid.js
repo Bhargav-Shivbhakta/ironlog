@@ -1,4 +1,5 @@
 'use strict';
+const { NAME: BRAND_NAME } = require('../config/brand');
 // Plaid (US/CA and some EU). Docs (read 2026-12-17):
 //   link token      https://plaid.com/docs/api/link/            POST /link/token/create {client_name, language, country_codes, user:{client_user_id}, products, webhook, transactions:{days_requested}} -> {link_token, expiration}
 //   transactions    https://plaid.com/docs/api/products/transactions/   POST /transactions/sync {access_token, cursor, count<=500} -> {added, modified, removed, next_cursor, has_more}
@@ -36,7 +37,7 @@ async function api(ctx, path, body) {
 }
 
 async function createLinkToken(ctx, uid, { update = null } = {}) {
-  const body = { client_name: 'Home Hub', language: 'en', country_codes: ['US', 'CA', 'GB'], user: { client_user_id: sha256(`plaid|${uid}`).slice(0, 32) }, products: ['transactions'], transactions: { days_requested: 365 } };
+  const body = { client_name: BRAND_NAME, language: 'en', country_codes: ['US', 'CA', 'GB'], user: { client_user_id: sha256(`plaid|${uid}`).slice(0, 32) }, products: ['transactions'], transactions: { days_requested: 365 } };
   const hook = ctx.secret('PLAID_WEBHOOK_URL'); if (hook) body.webhook = hook;
   if (update) { const item = await store.get(ctx.db, `bankItems/${update}`); if (!item || item.uid !== uid) fail('not.found'); body.access_token = decrypt(ctx.secret, item.access, uid); delete body.products; } // update mode (re-login)
   const j = await api(ctx, '/link/token/create', body); if (!j.link_token) fail('bank.malformed'); return { linkToken: j.link_token, expiration: j.expiration };

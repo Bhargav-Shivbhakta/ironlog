@@ -69,7 +69,7 @@ async function controls() {
   for (const a of ['cal.f.set|alerts|5', 'cal.f.set|alerts|15', 'cal.f.set|color|#E0574E', 'cal.f.set|whose|partner']) ok(await has(p, `.sheet [data-act="${a}"]`), 'form offers ' + a);
   await p.fill('.sheet #f-title', 'Swim lesson'); await click(p, '.sheet [data-act="cal.f.set|rep|weekly"]'); await click(p, '.sheet [data-act="cal.f.set|color|#E0574E"]'); await click(p, '.sheet [data-act="cal.f.set|alerts|15"]');
   await p.fill('.sheet #f-until', '1 December'); await p.fill('.sheet #f-until', '1 Dec 2026'); await click(p, '.sheet [data-act="cal.f.save"]');
-  ok(/before the first date/.test(await text(p, '.sheet')), 'ends before the first day is refused');
+  ok(/after the first date/.test(await text(p, '.sheet')), 'ends before the first day is refused');
   await p.fill('.sheet #f-until', '24 December'); await click(p, '.sheet [data-act="cal.f.save"]');
   const t1 = await toast(p); ok(/Swim lesson/.test(t1) && !ISO.test(t1), 'toast says the day in words', t1);
   const e1 = await state(p, () => window.__calendar.engine.events().find((e) => e.title === 'Swim lesson'));

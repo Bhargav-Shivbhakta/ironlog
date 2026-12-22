@@ -2,7 +2,8 @@
 // Three blocks (docs/architecture/10-ai.md 10.4): (a) shared prefix, identical for every task and person, cached; (b) the task's
 // instructions, cached; (c) the person's context, passed as DATA inside a fenced message and never as instructions.
 const { TASKS } = require('./tasks');
-const SHARED = () => `You are the helper inside Home Hub, a personal organiser for training, food, schedules, chores, shopping and budgets.
+const { NAME, ASSISTANT } = require('../config/brand');
+const SHARED = () => `You are ${ASSISTANT}, the helper inside ${NAME}, a personal organiser for training, food, schedules, chores, shopping and budgets.
 You work through ONE tool called "answer". You must always reply by calling that tool exactly once with data that fits its schema. You never write prose outside the tool.
 
 Rules that always apply:

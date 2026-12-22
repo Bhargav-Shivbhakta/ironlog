@@ -71,9 +71,9 @@ export function gallerySheet(api) {
 // ----- layouts -----
 export function presetsSheet(api) {
   const mini = (P) => `<span class="pr-mini" aria-hidden="true">${P.order.slice(0, 7).map((k) => `<i class="pr-${P.size[k] || 'S'}"></i>`).join('')}</span>`;
-  const body = () => { const cur = presetOf(api.layout()); return `<p class="wsub" style="margin:0">Pick a starting layout. You can still move, resize, add and remove widgets after.</p><div class="pr-list" role="radiogroup" aria-label="Layouts">${PRESETS.map((P) => `<button type="button" class="pr-row" role="radio" aria-checked="${P.id === cur}" data-act="lay.preset|${P.id}">${mini(P)}<span class="pr-t"><b>${P.name}</b><small>${P.d}</small></span>${P.id === cur ? ic('check', 'icon--s') : ''}</button>`).join('')}</div>`; };
+  const body = () => { const cur = presetOf(api.layout()); return `<p class="list-head" style="padding:0">Today on phone and tablet</p>${seg('Today on phone and tablet', [['pages', 'Pages'], ['scroll', 'Long scroll']], api.pagesPref() ? 'pages' : 'scroll', 'ban.pages')}<p class="wsub" style="margin:0">Pick a starting layout. You can still move, resize, add and remove widgets after.</p><div class="pr-list" role="radiogroup" aria-label="Layouts">${PRESETS.map((P) => `<button type="button" class="pr-row" role="radio" aria-checked="${P.id === cur}" data-act="lay.preset|${P.id}">${mini(P)}<span class="pr-t"><b>${P.name}</b><small>${P.d}</small></span>${P.id === cur ? ic('check', 'icon--s') : ''}</button>`).join('')}</div>`; };
   const sheet = openSheet({ title: 'Layouts', body: body() });
-  wire(sheet, (k, v) => { if (k === 'lay.preset') { api.preset(v); sheet.body.innerHTML = body(); } });
+  wire(sheet, (k, v) => { if (k === 'lay.preset') { api.preset(v); sheet.body.innerHTML = body(); } else if (k === 'ban.pages') { api.setPages(v === 'pages'); sheet.body.innerHTML = body(); } });
   return sheet;
 }
 

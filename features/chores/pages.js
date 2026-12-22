@@ -3,7 +3,7 @@
 //   import { PAGE_ROUTES } from '../features/chores/register.js'  ->  { 'chores-history': {door: 'chores', title: 'History and performance', needs: []}, ... }
 import { ic, esc } from './html.js';
 
-export const PAGE_TITLES = { hub: 'Chores tools', people: 'People and you', history: 'History and performance', link: 'Link to Schedule', backup: 'Backup and restore', points: 'Points and rewards', season: 'Seasons and projects', weather: 'Weather', helpers: 'Helper links', services: 'Connections' };
+export const PAGE_TITLES = { hub: 'Chores tools', daily: 'Today’s plan', allowance: 'Allowance', people: 'People and you', history: 'History and performance', link: 'Link to Schedule', backup: 'Backup and restore', points: 'Points and rewards', season: 'Seasons and projects', weather: 'Weather', helpers: 'Helper links', services: 'Connections' };
 export const PAGE_VIEWS = Object.keys(PAGE_TITLES);
 export const PAGE_ROUTES = Object.fromEntries(PAGE_VIEWS.map((n) => ['chores-' + n, { door: 'chores', title: PAGE_TITLES[n], needs: [] }]));
 export const routeOf = (view) => 'chores-' + view;

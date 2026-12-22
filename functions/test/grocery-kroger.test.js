@@ -1,11 +1,11 @@
 'use strict';
 const test = require('node:test'); const assert = require('node:assert/strict');
-const { testCtx, req } = require('./support/ctx');
+const { testCtx, req, grant, YEAR } = require('./support/ctx');
 const K = require('../grocery-kroger');
 
 const secrets = { KROGER_CLIENT_ID: 'cid', KROGER_CLIENT_SECRET: 'MARK-SECRET', KROGER_REDIRECT_URI: 'https://fn.example.invalid/cb', ENC_KEY_1: Buffer.alloc(32, 7).toString('base64') };
 const on = { adapters: { kroger: { enabled: true } }, publicBaseUrl: 'https://hub.example.invalid' };
-const mk = (o = {}) => testCtx({ secrets, flags: on, ...o });
+const mk = (o = {}) => { const c = testCtx({ secrets, flags: on, ...o }); for (const u of ['u1', 'u2']) grant(c._.db, u, { b: 0, d: 0, h: YEAR }); return c; };   // Home plan (the cart is part of Grocery)
 const code = async (p) => { try { await p; return 'ok'; } catch (e) { return e.code; } };
 const tok = (o = {}) => ({ json: { access_token: 'MARK-ACCESS', refresh_token: 'MARK-REFRESH', expires_in: 1800, ...o } });
 async function connected(c, uid = 'u1') {
@@ -28,8 +28,8 @@ test('connect: PKCE, one-use state, tokens sealed, nothing secret in the answer 
   assert.equal((await K.callback(c, { state, code: 'abc' })).status, 400, 'the state works once');
   const rec = (await c.db.doc('userSecrets/u1').get()).data(); assert.ok(rec.kroger && !JSON.stringify(rec).includes('MARK-ACCESS') && !JSON.stringify(rec).includes('MARK-REFRESH'));
   assert.ok(!JSON.stringify(c._.logs).includes('MARK-'));
-  assert.deepEqual(await K.status(c, req('u1')), { available: true, connected: true });
-  await K.disconnect(c, req('u1')); assert.deepEqual(await K.status(c, req('u1')), { available: true, connected: false });
+  assert.deepEqual(await K.status(c, req('u1')), { available: true, connected: true, entitled: true });
+  await K.disconnect(c, req('u1')); assert.deepEqual(await K.status(c, req('u1')), { available: true, connected: false, entitled: true });
 });
 
 test('an old or unknown state connects nothing', async () => {
@@ -64,4 +64,26 @@ test('a refused refresh or a 401 forgets the sign-in; Kroger down says so', asyn
   await connected(c); c._.queue.push({ status: 503 });
   assert.equal(await code(K.add(c, req('u1', { items: [{ upc: '0001111041700' }] }, { iat: c._.clock.t }))), 'kroger.down');
   assert.equal(await code(K.add(c, req('u2', { items: [{ upc: '0001111041700' }] }, { iat: c._.clock.t }))), 'kroger.reauth', 'another person has no sign-in');
+});
+
+test('offers: only real promotions on the names asked about; no saved store says so', async () => {
+  const c = mk();
+  assert.deepEqual(await K.offers(c, req('u1', { productNames: ['Milk'] })), { offers: [], needStore: true });
+  c._.queue.push(tok(), { json: { data: [{ items: [{ price: { regular: 4, promo: 3 } }] }] } }, { json: { data: [{ items: [{ price: { regular: 2, promo: 0 } }] }] } });
+  assert.deepEqual(await K.offers(c, req('u1', { locationId: '01400943', productNames: ['Milk', 'Eggs', 'x'] })), { offers: [{ store: 'Kroger', productName: 'Milk', price: 3, was: 4 }] });
+});
+test('grocery status: booleans only, off without keys', async () => {
+  const S = require('../grocery-status');
+  assert.deepEqual(await S.status(mk(), req('u1')), { ai: false, receipts: false, photo: false, offers: true });
+  assert.deepEqual(await S.status(testCtx({ secrets: { ANTHROPIC_API_KEY: 'k' } }), req('u1')), { ai: true, receipts: true, photo: true, offers: false });
+});
+
+test('the cart needs the Home plan; status and disconnect stay open to a lapsed or free account (ENTITLEMENTS 5.2)', async () => {
+  const c = testCtx({ secrets, flags: on });                     // nobody has a plan here
+  for (const f of ['connect', 'stores', 'match', 'add', 'offers']) assert.equal(await code(K[f](c, req('u9', { zip: '45202', locationId: 'L1', items: [{ name: 'milk' }], productNames: ['milk'] }))), 'entitlement.required', f);
+  const st = await K.status(c, req('u9')); assert.equal(st.available, true); assert.equal(st.entitled, false);
+  assert.deepEqual(await K.disconnect(c, req('u9', {}, { verified: false })), { ok: true });
+  grant(c._.db, 'u9', { b: 0, d: YEAR, h: 0 }); assert.equal(await code(K.connect(c, req('u9'))), 'entitlement.required', 'Day is not Home');
+  grant(c._.db, 'u9', { b: 0, d: 0, h: YEAR }); assert.equal((await K.status(c, req('u9'))).entitled, true);
+  assert.match((await K.connect(c, req('u9'))).url, /oauth2\/authorize/);
 });

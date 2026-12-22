@@ -44,9 +44,9 @@ export async function saveQuick(hub, v) {
   return { msg: `${title} added to To-Do`, undo: r.undo };
 }
 
-// the record kind each destination writes on the person's own side (Grocery is the household's list: always)
-const WRITES = { 'To-Do': 'tasks', Schedule: 'routines', Notes: 'notes' };
-// Where Add can go: apps I own; looking at a partner, only what they let me change, and the household list
+// the record kind each destination writes
+const WRITES = { 'To-Do': 'tasks', Schedule: 'routines', Notes: 'notes', Grocery: 'grocery' };
+// Where Add can go: apps I own, and only what I may change (theirs on their day; the household's Grocery list on either)
 export function destsFor({ owned = () => true, may = () => true } = {}) {
   const l = DESTS.filter((d) => (d === 'Notes' || owned(d === 'To-Do' ? 'todo' : d.toLowerCase())) && (!WRITES[d] || may(WRITES[d])));
   return l;
@@ -54,7 +54,7 @@ export function destsFor({ owned = () => true, may = () => true } = {}) {
 
 export function openQuickAdd({ hub, today, done, fail, owned = () => true, whose = '', may }) {
   dismissToast();                 // an earlier toast would sit on this sheet's controls on a phone
-  const dests = destsFor({ owned, may: whose ? may : undefined });
+  const dests = destsFor({ owned, may });
   if (!dests.length) return openSheet({ title: 'View only', body: `<p class="wsub">${esc(`You can only view ${whose || 'their'}’s day.`)}</p>`, footer: '<button type="button" class="btn btn--neutral" data-act="sheet.close">Close</button>', detent: 'medium' });
   const v = { title: '', dest: dests[0], date: today(), time: '', priority: 0, shared: false };
   let manual = false, timeTouched = false, busy = false;
