@@ -1,0 +1,30 @@
+$ node tools/release/build.js > /dev/null 2>&1; node tools/test/launch1222/probe2.js dist $CI_SHOTS keys2
+KEYS2 schedule 390 s.week.open → This weekTuesday 22 December to Monday 2: focus in true, trapped true, Escape closes true, focus after BUTTON s.menu|more
+KEYS2 schedule 390 s.tl.open|0: not reached by ArrowDown
+KEYS2 schedule 390 s.ft.open: not reached by ArrowDown
+KEYS2 schedule 390 s.day.open: not reached by ArrowDown
+KEYS2 schedule 390 s.bt.open: not reached by ArrowDown
+KEYS2 schedule 390 s.gt.open: not reached by ArrowDown
+KEYS2 schedule 390 s.rt.open: not reached by ArrowDown
+KEYS2 schedule 390 s.cat.open: not reached by ArrowDown
+KEYS2 schedule 390 s.am.open: not reached by ArrowDown
+KEYS2 schedule 390 s.sh.open: not reached by ArrowDown
+KEYS2 schedule 390 s.ins.open: not reached by ArrowDown
+KEYS2 schedule 390 s.set.open: not reached by ArrowDown
+KEYS2 todo menu 390: open {"x":85,"y":149,"w":226,"h":475,"hiddenBy":"","topEl":"menu"}; after Escape {"filled":true,"focus":"td.filter|L|"}; after outside click still there false
+KEYS2 schedule 1440 s.week.open → This weekTuesday 22 December to Monday 2: focus in true, trapped true, Escape closes true, focus after BUTTON s.menu|more
+KEYS2 schedule 1440 s.tl.open|0: not reached by ArrowDown
+KEYS2 schedule 1440 s.ft.open: not reached by ArrowDown
+KEYS2 schedule 1440 s.day.open: not reached by ArrowDown
+KEYS2 schedule 1440 s.bt.open: not reached by ArrowDown
+KEYS2 schedule 1440 s.gt.open: not reached by ArrowDown
+KEYS2 schedule 1440 s.rt.open: not reached by ArrowDown
+KEYS2 schedule 1440 s.cat.open: not reached by ArrowDown
+KEYS2 schedule 1440 s.am.open: not reached by ArrowDown
+KEYS2 schedule 1440 s.sh.open: not reached by ArrowDown
+KEYS2 schedule 1440 s.ins.open: not reached by ArrowDown
+KEYS2 schedule 1440 s.set.open: not reached by ArrowDown
+KEYS2 todo menu 1440: open {"x":1137,"y":291,"w":223,"h":467,"hiddenBy":"menu tmenu ","topEl":"menu"}; after Escape {"filled":true,"focus":"td.filter|W|"}; after outside click still there true
+-- keys2 87 s
+
+
