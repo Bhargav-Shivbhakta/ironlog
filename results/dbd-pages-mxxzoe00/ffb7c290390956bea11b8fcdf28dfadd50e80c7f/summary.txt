@@ -1,0 +1,22 @@
+request: dbd-pages-mxxzoe00 by builder
+FAIL 1407s #1 node tools/test/training-taps.js tools/test/jobs/diet-pages.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+    FAIL precision 390 | weekly 6 taps | P2 Recipes: new recipe with an ingredient, saved | weekly job needs 6 taps (max 3); declared 6
+    FAIL precision 390 | weekly 6 taps | P3 Meals of the day: add a recipe to a meal (Cook: add a recipe) | weekly job needs 6 taps (max 3); declared 6
+    FAIL precision 390 | weekly 6 taps | P4 Meals of the day: take a recipe out of a meal | weekly job needs 6 taps (max 3); declared 6
+    FAIL precision 390 | weekly 5 taps | P5 Meals of the day: create a meal | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 390 | weekly 5 taps | P6 Cook together: check recipes and open one | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 390 | weekly 7 taps | P7 Cook together: add a guest with peanut allergy | weekly job needs 7 taps (max 3); declared 7
+    FAIL precision 390 | weekly 4 taps | P8 History: delete a day with Undo | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 4 taps | P9 Daily goals: save | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 4 taps | P10 Progress 7 days | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 390 | weekly 4 taps | P11 Ingredients: open one | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 1440 | weekly 6 taps | P2 Recipes: new recipe with an ingredient, saved | weekly job needs 6 taps (max 3); declared 6
+    FAIL precision 1440 | weekly 6 taps | P3 Meals of the day: add a recipe to a meal (Cook: add a recipe) | weekly job needs 6 taps (max 3); declared 6
+    FAIL precision 1440 | weekly 6 taps | P4 Meals of the day: take a recipe out of a meal | weekly job needs 6 taps (max 3); declared 6
+    FAIL precision 1440 | weekly 5 taps | P5 Meals of the day: create a meal | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 1440 | weekly 5 taps | P6 Cook together: check recipes and open one | weekly job needs 5 taps (max 3); declared 5
+    FAIL precision 1440 | weekly 7 taps | P7 Cook together: add a guest with peanut allergy | weekly job needs 7 taps (max 3); declared 7
+    FAIL precision 1440 | weekly 4 taps | P8 History: delete a day with Undo | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 1440 | weekly 4 taps | P9 Daily goals: save | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 1440 | weekly 4 taps | P10 Progress 7 days | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 1440 | weekly 4 taps | P11 Ingredients: open one | weekly job needs 4 taps (max 3); declared 4
