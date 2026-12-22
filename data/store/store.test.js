@@ -313,3 +313,12 @@ test('first reads of the same record at the same moment ask the server once; eac
   release(); await Promise.all([one, two, three]);
   assert.equal(asked.filter((p) => p.endsWith(ref.id)).length, 2);
 });
+
+test('a record the server says does not exist is asked for once, until a write or the page comes back', async () => {
+  const { store, backend, bus } = setup(); const asked = [], get = backend.get.bind(backend); backend.get = async (p, o) => { asked.push(o.source); return get(p, o); };
+  const r = { kind: 'settings', id: 'schedule' };
+  const many = await Promise.all([store.get(r, { source: 'cache' }), store.get(r, { source: 'cache' }), store.get(r), store.get(r)]); assert.deepEqual(many, [null, null, null, null]);
+  assert.equal(asked.length, 2, 'one cache read and one server read for four callers'); await store.get(r); await store.get(r, { source: 'cache' }); assert.equal(asked.length, 2);
+  await store.create('settings', { activeSet: 'b' }, { id: r.id }); assert.equal((await store.get(r)).activeSet, 'b');
+  asked.length = 0; bus.emit('app.visible', {}); await bus.idle(); await store.get(r); assert.deepEqual(asked, ['server']);
+});

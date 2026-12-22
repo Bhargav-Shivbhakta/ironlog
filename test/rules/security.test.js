@@ -72,6 +72,31 @@ test('M5 household records follow households/{hid}.ent', async () => {
   await assertFails(as('A').doc(H + '/pantry/p0').update(upd('A', { onHand: 4 })));                          // no ent = free
 });
 
+// ---------- the named supporter or referee answers with view only (lead decision 2026-12-22) ----------
+test('pledge answer at view: the named partner writes reply and claimReply on that pledge only; nothing else, no other pledge', async () => {
+  const level = (l) => admin((db) => db.doc('users/A/shares/pledgeShares').update({ level: l }));
+  await admin(async (db) => {
+    const base = (await db.doc('users/A/pledgeShares/p1').get()).data();
+    await db.doc('users/A/pledgeShares/mine').set(Object.assign({}, base, { supporter: { uid: 'B', role: 'referee' }, reply: null, claimReply: null }));
+    await db.doc('users/A/pledgeShares/other').set(Object.assign({}, base, { supporter: { uid: 'Z', role: 'referee' } }));
+    await db.doc('users/A/pledgeShares/nobody').set(Object.assign({}, base, { supporter: null }));
+    await db.doc('users/A/pledgeShares/ended').set(Object.assign({}, base, { active: false }));
+  });
+  const write = (id, data, u = 'B') => partnerWrite(u, 'A', 'pledgeShares', id, 'update', data);
+  await level('view');
+  await assertSucceeds(write('mine', { reply: 'yes' }));
+  await assertSucceeds(write('mine', { claimReply: 'ok' }));
+  await assertSucceeds(write('mine', { claimReply: null }));
+  for (const d of [{ status: 'done' }, { title: 'Renamed', reply: 'yes' }, { supporter: { uid: 'B', role: 'supporter' } }, { active: false }, { claimReply: 'maybe' }]) await assertFails(write('mine', d));
+  for (const id of ['other', 'nobody', 'ended']) await assertFails(write(id, { reply: 'yes' }));
+  await assertFails(write('mine', { reply: 'no' }, 'K'));                                       // a coach grant is not a household partner
+  await assertFails(partnerWrite('B', 'A', 'pledgeShares', 'new', 'create', { supporter: { uid: 'B' } }));
+  await assertFails(partnerWrite('B', 'A', 'pledgeShares', 'mine', 'softDelete', { deleted: true }));
+  await assertFails(partnerWrite('B', 'A', 'pledgeShares', 'mine', 'update', { reply: 'no' }, { noLog: true }));
+  await level('none'); await assertFails(write('mine', { reply: 'no' }));
+  await level('edit');
+});
+
 // ---------- M1: pledge sharing is pledgeShares only ----------
 test('M1 a pledge coach or viewer reads pledgeShares, never pledges (even with a forged pledges grant)', async () => {
   for (const u of ['K', 'V']) { await assertSucceeds(as(u).doc('users/A/pledgeShares/p1').get()); await assertFails(as(u).doc('users/A/pledges/p1').get()); await assertFails(as(u).collection('users/A/pledges').get()); }

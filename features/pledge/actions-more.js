@@ -10,8 +10,8 @@ export function makeActs(ctx) {
   const { m, eng } = ctx, R = async (p, ok) => { const r = await p; if (!r) return r; await m.load(); const g = fin(ctx, r, ok); await ctx.refresh(); return g; };
   const referee = async (a, ok) => {
     const [owner, id] = a.split('~'), who = m.name(owner);
-    // the answer is written into their shared record, which needs their "let them edit" switch for Pledge
-    const r = await eng.confirm(id, ok, owner).catch(() => ({ error: 'refused', message: who + ' has to let you edit Pledge first (their Settings, Sharing).' }));
+    // the answer is written into their shared record; being named on it is enough (view), so a refusal means Pledge is no longer shared
+    const r = await eng.confirm(id, ok, owner).catch(() => ({ error: 'refused', message: who + ' is not sharing this pledge with you any more.' }));
     fin(ctx, r.error === 'nothing' ? { ...r, message: 'Nothing is waiting any more' } : r, ok ? 'OK sent to ' + who : 'Sent: not yet');
     await (ctx.hasSheet() ? ctx.show('squad') : ctx.refresh());
   };

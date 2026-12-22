@@ -77,3 +77,14 @@ test('a task given to me is mine to tick: the done fields only, and a repeating 
   assert.equal(may('new', { op: 'create', data: { spawnedFrom: 'o', title: 'Other', done: false, assignees: ['a'] } }), false); assert.equal(may('new', { op: 'create', data: { title: 'x', done: false, assignees: ['b'] } }), false);
   assert.equal(assigneeMay({ me: 'b', kind: 'events', op: 'update', fields: { done: true }, record: () => rows.t }), false);
 });
+
+test('pledge answer: at view the partner may update reply and claimReply on a shared pledge, and nothing else', () => {
+  let level = 'view';
+  const permit = createPermit({ me: () => 'bob', partnerOf: () => 'alice', levelOf: () => level });
+  const may = (fields, kind = 'pledgeShares', op = 'update', owner = 'alice') => permit('write', kind, owner, { op, fields });
+  assert.equal(may({ reply: 'yes' }), true); assert.equal(may({ claimReply: null }), true);
+  assert.equal(may({ reply: 'yes', title: 'x' }), false); assert.equal(may({ status: 'done' }), false);
+  assert.equal(may({ reply: 'yes' }, 'tasks'), false); assert.equal(may({ reply: 'yes' }, 'pledgeShares', 'create'), false);
+  assert.equal(may({ reply: 'yes' }, 'pledgeShares', 'update', 'carol'), false);
+  level = 'none'; assert.equal(may({ reply: 'yes' }), false);
+});

@@ -16,14 +16,19 @@ export const missingShares = (owner, existing, level = PARTNER_DEFAULT) => {
   return SHAREABLE.filter((k) => !have.has(k)).map((kind) => ({ owner, kind, level }));
 };
 
-// permit(action, kind, ownerUid) for the store's plug. Fails closed on anything it cannot prove.
+// The answer fields of a shared pledge: the named supporter or referee writes them with view only (the rules check who is named; the engine does too).
+const REPLY_FIELDS = new Set(['reply', 'claimReply']);
+const pledgeAnswer = (kind, change) => kind === 'pledgeShares' && change?.op === 'update' && Object.keys(change.fields || {}).every((f) => REPLY_FIELDS.has(f));
+
+// permit(action, kind, ownerUid, change) for the store's plug. Fails closed on anything it cannot prove.
 //   partnerOf(): uid of my household partner or null   levelOf(owner, kind): that person's share level for the household
 //   circleLevelOf(owner, kind): best level any circle we share gives me for that kind (optional)
 export function createPermit({ me, partnerOf, levelOf, circleLevelOf = () => 'none' }) {
-  return (action, kind, owner) => {
+  return (action, kind, owner, change) => {
     const k = kindInfo(kind);
     if (!k || k.share !== 'S' || !owner || owner === me()) return false;
     const household = owner === partnerOf() ? levelOf(owner, kind) : 'none';
+    if (action === 'write' && pledgeAnswer(kind, change) && allows('read', household)) return true;
     return allows(action, effective(household, circleLevelOf(owner, kind)));
   };
 }

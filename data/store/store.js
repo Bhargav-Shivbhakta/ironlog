@@ -20,10 +20,12 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   const setPending = (n) => { pending = n; for (const cb of [...pendingCbs]) cb(n); };
   const watches = new Map();       // key -> {off, cbs:Set, kind, owner, coll}
   const seen = new Set();          // queries and single records the server has answered since the page was last shown
-  bus?.on?.('app.visible', () => { seen.clear(); asking.clear(); });
   // several screens and engines ask for the same record in the same moment (Schedule's free slots: hundreds of times): one server read answers them all.
   // A write forgets what is in flight, so a read asked after it is never answered by one sent before it.
   const asking = new Map();
+  const absent = new Set();         // single records the server said do not exist: the cache cannot hold that, so without this every later read went back to the server
+  const forget = () => { asking.clear(); absent.clear(); };
+  bus?.on?.('app.visible', () => { seen.clear(); forget(); });
   function askServer(key, read) {
     const running = asking.get(key); if (running) return running.then(structuredClone);       // each caller gets its own copy
     const p = read().then((x) => { seen.add(key); return x; }); asking.set(key, p);
@@ -50,7 +52,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     if (loc.scope === 'household' && action === 'write' && plugs.household && !writable(kind, loc.path.slice(loc.path.lastIndexOf('/') + 1), change)) throw err('permission-denied', 'View only. Ask for full edit in Sharing.');
     if (loc.scope !== 'partner') return;
     if (loc.k.share !== 'S') throw err('permission-denied', `${kind} is never shared`);
-    if (!plugs.permit || plugs.permit(action, kind, loc.owner) !== true) throw err('permission-denied', `no ${action} access to ${kind} of ${loc.owner}`);
+    if (!plugs.permit || plugs.permit(action, kind, loc.owner, change) !== true) throw err('permission-denied', `no ${action} access to ${kind} of ${loc.owner}`);
   }
 
   // ---- writes: build units, split into batches, send --------------------------------------------------------
@@ -111,7 +113,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     for (const group of splitBatches(units)) {
       const ops = group.flatMap((u) => u.units);
       setPending(pending + 1);
-      asking.clear(); const res = backend.commit(ops);
+      forget(); const res = backend.commit(ops);
       res.acked.then(() => setPending(pending - 1), (e) => { setPending(pending - 1); failed(e, group, ops); });
       await res.accepted;
     }
@@ -138,14 +140,19 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   async function get(r, o = {}) {
     const s = session(); const loc = locate(r.kind, r.id, r.owner, s); allow('read', loc, r.kind);
     const found = (d) => (d.exists ? mark(r.kind, loc.owner, [rec(d)])[0] : null);
-    if (o.source) return found(await backend.get(loc.path, { source: o.source }));
-    // one record (a plan, settings): the same rule as a query. The server once per visit, so a change made on another device is seen; then the cache.
     const key = `${s.uid}|${loc.path}`;
+    const note = (d) => { if (!d.exists && d.fromCache === false && !SYSTEM_DOC.test(loc.path)) absent.add(key); return d; };       // the account's own records can appear from the server side (a function), so they are asked again
+    if (o.source === 'server') return found(note(await backend.get(loc.path, { source: 'server' })));
+    if (absent.has(key)) return null;
+    // a cache read of a record the cache lacks goes on to the server: callers in the same moment share that one read
+    const local = () => askServer(`${key}|cache`, async () => note(await backend.get(loc.path, { source: 'cache' })));
+    if (o.source) return found(await local());
+    // one record (a plan, settings): the same rule as a query. The server once per visit, so a change made on another device is seen; then the cache.
     if (!seen.has(key) && backend.online()) {
-      try { return found(await askServer(key, () => backend.get(loc.path, { source: 'server' }))); }
+      try { return found(await askServer(key, async () => note(await backend.get(loc.path, { source: 'server' })))); }
       catch (e) { telemetry({ kind: 'firstReadFailed', code: e.code, coll: loc.path }); }
     }
-    return found(await backend.get(loc.path, { source: 'cache' }));
+    return found(await local());
   }
   async function query(kind, where = [], o = {}) {
     const s = session(); const loc = locate(kind, null, o.owner, s); allow('read', loc, kind);
@@ -176,6 +183,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   }
   function fan(w, snap) {
     const remote = snap.changes.filter((c) => c.origin === 'server').map((c) => ref(w.kind, c.id, w.owner));
+    if (remote.length) absent.clear();
     if (remote.length) for (let i = 0; i < remote.length; i += 10) bus?.emit(`${w.kind}.changed`, { refs: remote.slice(i, i + 10), source: 'remote' }, { source: 'remote' });
     const out = { records: mark(w.kind, w.owner, snap.docs.map(rec)), changes: snap.changes.map((c) => ({ type: c.type, record: rec(c), origin: c.origin })), fromCache: snap.fromCache };
     for (const cb of [...w.cbs]) { try { cb(out); } catch (error) { telemetry({ kind: 'watchCallbackError', error }); } }
@@ -211,7 +219,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     async setProfile(fields) {                       // the person edits only name and colour of their own users/{uid}
       const s = session(); const bad = Object.keys(fields).filter((k) => !['displayName', 'color'].includes(k));
       if (bad.length) throw err('permission-denied', `cannot change ${bad.join(', ')}`);
-      asking.clear(); const r = backend.commit([{ op: 'update', path: `users/${s.uid}`, data: fields }]); await r.accepted; return r.acked;
+      forget(); const r = backend.commit([{ op: 'update', path: `users/${s.uid}`, data: fields }]); await r.accepted; return r.acked;
     },
   };
 
@@ -231,7 +239,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     online: () => backend.online(), onOnline: (cb) => backend.onOnline(cb),
     // Send already-built backend writes again (Sync's "Retry" after a refusal). Same stamps, same ids.
     async resend(ops, meta = {}) {
-      session(); setPending(pending + 1); asking.clear(); const r = backend.commit(ops); await r.accepted;
+      session(); setPending(pending + 1); forget(); const r = backend.commit(ops); await r.accepted;
       r.acked.then(() => setPending(pending - 1), (e) => { setPending(pending - 1); failed(e, [{ ref: meta.ref || { kind: meta.kind || 'unknown' } }], ops); });
     },
     onFailure: (cb) => { failureCbs.add(cb); return () => failureCbs.delete(cb); },

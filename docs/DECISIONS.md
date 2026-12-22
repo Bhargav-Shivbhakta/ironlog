@@ -2,6 +2,9 @@
 
 Newest first. Each entry gives the decision, why, and where it lives in the code.
 
+## 2026-12-22 Lead: the named supporter or referee answers a pledge with view only
+Same principle as "assignee may tick". A household partner named on a shared pledge may write only `reply` and `claimReply` on that pledge's `pledgeShares` record when Pledge is shared at view: no other field, no other pledge. Edit sharing behaves as before. Code: `firestore.rules` `pledgeReplier`, `data/sharing-levels.js` `createPermit`.
+
 ## 2026-12-21 CEO: copy the owners' old Training programme and Skin routine into the new app
 The copier turns each owner's old programme and skin routine into their own private plan in the new app. The personal content never enters the public repo: it is read at copy time from the owners' private data (users/{uid}/apps/hub/data/plan and .../personal, or the live seed the old app loads), never written into files.
 

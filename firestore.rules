@@ -190,6 +190,13 @@ service cloud.firestore {
             && request.resource.data.get('claimReply', null) in [null, 'ok', 'no']);
     }
 
+    // The person a shared pledge names as supporter or referee answers it with view only too (lead decision 2026-12-22, as with "assignee may tick"):
+    // partnerUpdateOk above still limits them to reply and claimReply. `p` is the shared record; paused or not shared reads as none, which denies.
+    function pledgeReplier(uid, p) {
+      return partnerCan(uid, 'pledgeShares', ['view', 'edit']) && p.get('active', false) == true
+        && p.get('supporter', null) is map && p.supporter.get('uid', '') == me();
+    }
+
     // ---------- share levels ----------
     // a share doc: one per shareable kind, and one for each household app that follows a level
     function sharesDoc(k) { return shareableKind(k) || k in ['grocery', 'chores']; }
@@ -341,7 +348,10 @@ service cloud.firestore {
         && request.resource.data.get('docId', '').size() < 200
         && stampedNew() && smallDoc()
         && (me() == uid
-            || (canWrite(uid, request.resource.data.get('kind', '')) && entryMatchesRecord(uid, cid)));
+            || ((canWrite(uid, request.resource.data.get('kind', ''))
+                 || (request.resource.data.get('kind', '') == 'pledgeShares' && request.resource.data.get('op', '') == 'update'
+                     && pledgeReplier(uid, get(/databases/$(database)/documents/users/$(uid)/pledgeShares/$(request.resource.data.docId)).data)))
+                && entryMatchesRecord(uid, cid)));
       allow update: if false;
     }
 
@@ -419,7 +429,7 @@ service cloud.firestore {
         && (stampedUpdate()                                            // normal update
             || (dayKind(kind) && stampedNew())                         // late create of a day record (offline)
             || (me() == uid && ownerFixedKind(kind) && stampedNew()))  // late create of an owner-only fixed doc
-        && (me() == uid || (!privateDoc(kind, id) && partnerUpdateOk(kind) && canWrite(uid, kind) && partnerLoggedUpdate(uid, kind, id)))
+        && (me() == uid || (!privateDoc(kind, id) && partnerUpdateOk(kind) && (canWrite(uid, kind) || (kind == 'pledgeShares' && pledgeReplier(uid, resource.data))) && partnerLoggedUpdate(uid, kind, id)))
         && paidWriteOk(uid, kind);
       // Hard delete: the owner only (the app soft-deletes; the purge removes). A partner "delete" is a soft delete.
       allow delete: if signedIn() && me() == uid && !specialKind(kind);
