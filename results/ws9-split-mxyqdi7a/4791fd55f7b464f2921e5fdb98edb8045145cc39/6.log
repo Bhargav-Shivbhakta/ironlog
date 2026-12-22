@@ -1,0 +1,3 @@
+$ f=0; for s in l:L m:M s:S; do for a in water skin; do node tools/test/training-taps.js tools/test/jobs/$a-${s%:*}.json --page "features/$a/dev.html?widgets=$a:${s#*:}" --widths 390,1440 > /tmp/o 2>&1 || { f=1; echo FAIL $a $s; grep FAIL /tmp/o | head -5; }; done; done; exit $f
+
+

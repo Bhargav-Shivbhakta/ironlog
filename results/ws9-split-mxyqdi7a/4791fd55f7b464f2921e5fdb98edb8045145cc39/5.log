@@ -1,0 +1,10 @@
+$ node tools/release/build.js | grep -E 'water|skin|over their'
+| water (peek) | water | 5.9 | 0.0 | 1.5 | 7.4 | - |
+| skin (peek) | skin | 6.1 | 0.0 | 1.2 | 7.3 | - |
+2 of 13 apps are over the budget; 0 are over their recorded debt (the build fails for those).
+(node:9546) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
