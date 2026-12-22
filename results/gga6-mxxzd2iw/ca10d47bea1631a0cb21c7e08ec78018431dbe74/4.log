@@ -1,0 +1,16 @@
+$ node tools/test/buttons.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12'
+buttons.js: 336 control-state measurements (288 labels, 180 icons) over features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12 · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 6
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12 390 precision light  rest 0s 0
+features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12 390 almanac light  rest 4s 56
+features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12 390 daylight light  rest 6s 112
+features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12 1440 precision light  rest 4s 168
+features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12 1440 almanac light  rest 4s 224
+features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12 1440 daylight light  rest 4s 280
+
+

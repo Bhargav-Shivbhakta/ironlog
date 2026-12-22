@@ -1,0 +1,643 @@
+$ node --test engines/grocery/test/*.test.js features/grocery/*.test.js src/migration/*.test.js
+TAP version 13
+# Subtest: line.add and line.remove: a name in the catalogue links to its product, remove puts it back with one Undo
+ok 1 - line.add and line.remove: a name in the catalogue links to its product, remove puts it back with one Undo
+  ---
+  duration_ms: 10.156385
+  type: 'test'
+  ...
+# Subtest: stockIn: a bought list goes into the pantry, new names become products, one Undo takes it all out
+ok 2 - stockIn: a bought list goes into the pantry, new names become products, one Undo takes it all out
+  ---
+  duration_ms: 5.042214
+  type: 'test'
+  ...
+# Subtest: cook.step: ticking a step on tells the bus with its text and recipe; ticking it off says nothing
+ok 3 - cook.step: ticking a step on tells the bus with its text and recipe; ticking it off says nothing
+  ---
+  duration_ms: 2.648643
+  type: 'test'
+  ...
+# Subtest: windowed reads give the same price book as reading every line, inside the window
+ok 4 - windowed reads give the same price book as reading every line, inside the window
+  ---
+  duration_ms: 14.415893
+  type: 'test'
+  ...
+# Subtest: a week appears from the cycle once, with fixed ids
+ok 5 - a week appears from the cycle once, with fixed ids
+  ---
+  duration_ms: 11.413365
+  type: 'test'
+  ...
+# Subtest: tick buys: stock goes up by the package, a move record sits beside it, Undo puts it back
+ok 6 - tick buys: stock goes up by the package, a move record sits beside it, Undo puts it back
+  ---
+  duration_ms: 8.867983
+  type: 'test'
+  ...
+# Subtest: un-tick takes the stock back out; removing a bought line does too
+ok 7 - un-tick takes the stock back out; removing a bought line does too
+  ---
+  duration_ms: 10.06924
+  type: 'test'
+  ...
+# Subtest: two phones tick two lines at once: both ticks survive
+ok 8 - two phones tick two lines at once: both ticks survive
+  ---
+  duration_ms: 4.937093
+  type: 'test'
+  ...
+# Subtest: finish trip with leftovers asks; rollover moves them; the trip is in History; next week is active
+ok 9 - finish trip with leftovers asks; rollover moves them; the trip is in History; next week is active
+  ---
+  duration_ms: 11.869774
+  type: 'test'
+  ...
+# Subtest: predicted needs and low stock add lines once
+ok 10 - predicted needs and low stock add lines once
+  ---
+  duration_ms: 7.440036
+  type: 'test'
+  ...
+# Subtest: Diet eats: use is idempotent by event id
+ok 11 - Diet eats: use is idempotent by event id
+  ---
+  duration_ms: 1.700881
+  type: 'test'
+  ...
+# Subtest: the Diet adapter reads the one pantry and writes use back as moves
+ok 12 - the Diet adapter reads the one pantry and writes use back as moves
+  ---
+  duration_ms: 5.757017
+  type: 'test'
+  ...
+# Subtest: legacy import: both old copies become one record per product, conflicts listed
+ok 13 - legacy import: both old copies become one record per product, conflicts listed
+  ---
+  duration_ms: 1.951856
+  type: 'test'
+  ...
+# Subtest: typing: "milk, eggs 2" makes two lines matched to the catalogue
+ok 14 - typing: "milk, eggs 2" makes two lines matched to the catalogue
+  ---
+  duration_ms: 3.752686
+  type: 'test'
+  ...
+# Subtest: substitutes: never offers what a person is allergic to, or unknown data for an allergic person; cheaper first
+ok 15 - substitutes: never offers what a person is allergic to, or unknown data for an allergic person; cheaper first
+  ---
+  duration_ms: 2.419607
+  type: 'test'
+  ...
+# Subtest: offers: only running offers on your products, a card needed and not held is left out, biggest saving on your list first
+ok 16 - offers: only running offers on your products, a card needed and not held is left out, biggest saving on your list first
+  ---
+  duration_ms: 0.667685
+  type: 'test'
+  ...
+# Subtest: pantry photo: matched items counted by level, unknown names shown but not counted; one Undo
+ok 17 - pantry photo: matched items counted by level, unknown names shown but not counted; one Undo
+  ---
+  duration_ms: 14.65841
+  type: 'test'
+  ...
+# Subtest: swap a line: the old one goes, the new one comes, one Undo; a bought line is refused
+ok 18 - swap a line: the old one goes, the new one comes, one Undo; a bought line is refused
+  ---
+  duration_ms: 10.724231
+  type: 'test'
+  ...
+# Subtest: loyalty cards: saved, listed, removed; a bad number is refused
+ok 19 - loyalty cards: saved, listed, removed; a bad number is refused
+  ---
+  duration_ms: 2.286444
+  type: 'test'
+  ...
+# Subtest: services: offers and photo are off until the toggle AND the key; every error is plain; the photo is queued offline
+ok 20 - services: offers and photo are off until the toggle AND the key; every error is plain; the photo is queued offline
+  ---
+  duration_ms: 1.658261
+  type: 'test'
+  ...
+# (node:4297) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/packs/money.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every rule is listed with its modes; a wrong mode is refused; modes are saved
+ok 21 - every rule is listed with its modes; a wrong mode is refused; modes are saved
+  ---
+  duration_ms: 15.267239
+  type: 'test'
+  ...
+# Subtest: running low: Ask me waits, Do it adds with an Undo; Off does nothing
+ok 22 - running low: Ask me waits, Do it adds with an Undo; Off does nothing
+  ---
+  duration_ms: 37.428023
+  type: 'test'
+  ...
+# Subtest: an Undo still works after the app was closed (a new engine on the same data)
+ok 23 - an Undo still works after the app was closed (a new engine on the same data)
+  ---
+  duration_ms: 30.02809
+  type: 'test'
+  ...
+# Subtest: bought items: Do it stocks on the tick and lists the trip with Undo; Ask me stocks only when accepted; Off never
+ok 24 - bought items: Do it stocks on the tick and lists the trip with Undo; Ask me stocks only when accepted; Off never
+  ---
+  duration_ms: 74.628974
+  type: 'test'
+  ...
+# Subtest: use-by alerts are made on load and can be taken back; busy week plans nothing without Diet and Schedule
+ok 25 - use-by alerts are made on load and can be taken back; busy week plans nothing without Diet and Schedule
+  ---
+  duration_ms: 3.373388
+  type: 'test'
+  ...
+# Subtest: the Settings shape shows the same modes and waiting rows
+ok 26 - the Settings shape shows the same modes and waiting rows
+  ---
+  duration_ms: 19.623557
+  type: 'test'
+  ...
+# Subtest: an ask is not on the list, in the spend or the price book until Approve; Approve is one Undo
+ok 27 - an ask is not on the list, in the spend or the price book until Approve; Approve is one Undo
+  ---
+  duration_ms: 12.706295
+  type: 'test'
+  ...
+# Subtest: Not now, my own ask sends no notice, empty asks are refused
+ok 28 - Not now, my own ask sends no notice, empty asks are refused
+  ---
+  duration_ms: 1.583041
+  type: 'test'
+  ...
+# Subtest: I’ll get it, shared trips, and the live trip: what is new and the shopper’s running total
+ok 29 - I’ll get it, shared trips, and the live trip: what is new and the shopper’s running total
+  ---
+  duration_ms: 9.745427
+  type: 'test'
+  ...
+# Subtest: last trip, who shops, and the split adds up
+ok 30 - last trip, who shops, and the split adds up
+  ---
+  duration_ms: 14.388628
+  type: 'test'
+  ...
+# Subtest: helper links: a kid can only ask, a shopper only ticks its lines and notes, 30 entries, stop is final
+ok 31 - helper links: a kid can only ask, a shopper only ticks its lines and notes, 30 entries, stop is final
+  ---
+  duration_ms: 13.790973
+  type: 'test'
+  ...
+# Subtest: due days: weekly, every two weeks, monthly with a short month
+ok 32 - due days: weekly, every two weeks, monthly with a short month
+  ---
+  duration_ms: 1.960156
+  type: 'test'
+  ...
+# Subtest: cycles: the old plan reads as cycles; a new one puts its items on the open week, editing follows, bought stays, Undo restores
+ok 33 - cycles: the old plan reads as cycles; a new one puts its items on the open week, editing follows, bought stays, Undo restores
+  ---
+  duration_ms: 20.776516
+  type: 'test'
+  ...
+# Subtest: a cycle that was converted keeps the same week lines
+ok 34 - a cycle that was converted keeps the same week lines
+  ---
+  duration_ms: 3.142397
+  type: 'test'
+  ...
+# Subtest: smart list: merges two recipes, converts units, skips what the pantry has, explains, warns for allergies
+ok 35 - smart list: merges two recipes, converts units, skips what the pantry has, explains, warns for allergies
+  ---
+  duration_ms: 9.044161
+  type: 'test'
+  ...
+# Subtest: busy evening: dinner swaps to a quick meal; Keep turned off puts the planned one back
+ok 36 - busy evening: dinner swaps to a quick meal; Keep turned off puts the planned one back
+  ---
+  duration_ms: 0.421219
+  type: 'test'
+  ...
+# Subtest: smart add: picked rows and put-back ones go on the list once, one Undo
+ok 37 - smart add: picked rows and put-back ones go on the list once, one Undo
+  ---
+  duration_ms: 4.200994
+  type: 'test'
+  ...
+# Subtest: staples: top-up adds low things once; usuals are bought often and in no cycle
+ok 38 - staples: top-up adds low things once; usuals are bought often and in no cycle
+  ---
+  duration_ms: 33.841255
+  type: 'test'
+  ...
+# Subtest: stores: own aisle order, rename and assign, grouped list in that order
+ok 39 - stores: own aisle order, rename and assign, grouped list in that order
+  ---
+  duration_ms: 5.700436
+  type: 'test'
+  ...
+# Subtest: use it up, freezer and lunchbox
+ok 40 - use it up, freezer and lunchbox
+  ---
+  duration_ms: 9.65963
+  type: 'test'
+  ...
+# Subtest: Cook: a meal for the other person needs their edit right (R-9)
+ok 41 - Cook: a meal for the other person needs their edit right (R-9)
+  ---
+  duration_ms: 1.455964
+  type: 'test'
+  ...
+# cook checks 1800
+# Subtest: golden cook: slot order, default slot by hour (3 zones), amounts, totals line
+ok 42 - golden cook: slot order, default slot by hour (3 zones), amounts, totals line
+  ---
+  duration_ms: 832.357275
+  type: 'test'
+  ...
+# Subtest: cook rule text and cooked weight
+ok 43 - cook rule text and cooked weight
+  ---
+  duration_ms: 0.761958
+  type: 'test'
+  ...
+# units checks 6009
+# calendar checks 23769
+# lines checks 33229
+# buying checks 57872
+# Subtest: golden units: status and full package, many amounts
+ok 44 - golden units: status and full package, many amounts
+  ---
+  duration_ms: 32.831264
+  type: 'test'
+  ...
+# Subtest: golden calendar: week numbers, labels, ranges, Saturday, shopping week; 3 device zones
+ok 45 - golden calendar: week numbers, labels, ranges, Saturday, shopping week; 3 device zones
+  ---
+  duration_ms: 4672.873909
+  type: 'test'
+  ...
+# Subtest: golden lines: quantities, status, cost, names; weeks from the cycle for weeks 1..60
+ok 46 - golden lines: quantities, status, cost, names; weeks from the cycle for weeks 1..60
+  ---
+  duration_ms: 83.028466
+  type: 'test'
+  ...
+# Subtest: golden buying: edit a number, tick, remove: line, pantry and purchase log equal the live app
+ok 47 - golden buying: edit a number, tick, remove: line, pantry and purchase log equal the live app
+  ---
+  duration_ms: 363.936993
+  type: 'test'
+  ...
+# trip checks 530
+# history checks 958
+# pantry checks 3673
+# catalogue checks 3737
+# cycle checks 3748
+# Subtest: golden trip: rollover choices, drop leftovers, trip record, week complete, next shopping week
+ok 48 - golden trip: rollover choices, drop leftovers, trip record, week complete, next shopping week
+  ---
+  duration_ms: 87.314227
+  type: 'test'
+  ...
+# Subtest: golden reset and history: lines back to unstarted, stock taken back, filter and totals
+ok 49 - golden reset and history: lines back to unstarted, stock taken back, filter and totals
+  ---
+  duration_ms: 50.035289
+  type: 'test'
+  ...
+# Subtest: golden pantry: edit amount, count as full, use rate, predicted needs, low stock; 3 zones
+ok 50 - golden pantry: edit amount, count as full, use rate, predicted needs, low stock; 3 zones
+  ---
+  duration_ms: 1378.672851
+  type: 'test'
+  ...
+# Subtest: golden catalogue: details of an old record, the product form, deleting a product
+ok 51 - golden catalogue: details of an old record, the product form, deleting a product
+  ---
+  duration_ms: 14.254844
+  type: 'test'
+  ...
+# Subtest: golden cycle changes: backfill, renamed and removed ids
+ok 52 - golden cycle changes: backfill, renamed and removed ids
+  ---
+  duration_ms: 16.676754
+  type: 'test'
+  ...
+# Subtest: allergens: every US 9 and EU 14 is a tag; specific nuts and fish sit inside the wide ones
+ok 53 - allergens: every US 9 and EU 14 is a tag; specific nuts and fish sit inside the wide ones
+  ---
+  duration_ms: 0.688435
+  type: 'test'
+  ...
+# Subtest: allergens: the four strengths, "may contain", unknown is never safe, nothing says "free"
+ok 54 - allergens: the four strengths, "may contain", unknown is never safe, nothing says "free"
+  ---
+  duration_ms: 1.065284
+  type: 'test'
+  ...
+# Subtest: aisle order is learned from the ticks of 3 trips
+ok 55 - aisle order is learned from the ticks of 3 trips
+  ---
+  duration_ms: 0.288845
+  type: 'test'
+  ...
+# Subtest: price book: last, average, cheapest shop, hint only when worth it
+ok 56 - price book: last, average, cheapest shop, hint only when worth it
+  ---
+  duration_ms: 5.331178
+  type: 'test'
+  ...
+# Subtest: plan to list: ingredients minus stock minus already listed, to the gram
+ok 57 - plan to list: ingredients minus stock minus already listed, to the gram
+  ---
+  duration_ms: 0.367135
+  type: 'test'
+  ...
+# Subtest: expiry: shelf life by type, use first, expired and waste value
+ok 58 - expiry: shelf life by type, use first, expired and waste value
+  ---
+  duration_ms: 0.499133
+  type: 'test'
+  ...
+# Subtest: csv, starter list, typing
+ok 59 - csv, starter list, typing
+  ---
+  duration_ms: 0.796928
+  type: 'test'
+  ...
+# Subtest: automations: Do runs and undoes, Ask waits for one tap, Off does nothing, an undone run is not repeated
+ok 60 - automations: Do runs and undoes, Ask waits for one tap, Off does nothing, an undone run is not repeated
+  ---
+  duration_ms: 13.452767
+  type: 'test'
+  ...
+# Subtest: insight cards pass the wording rules and read plain data
+ok 61 - insight cards pass the wording rules and read plain data
+  ---
+  duration_ms: 4.485031
+  type: 'test'
+  ...
+# Subtest: barcode: check digit
+ok 62 - barcode: check digit
+  ---
+  duration_ms: 0.787287
+  type: 'test'
+  ...
+# Subtest: barcode: Open Food Facts answer becomes a product with allergen tags and a source
+ok 63 - barcode: Open Food Facts answer becomes a product with allergen tags and a source
+  ---
+  duration_ms: 1.426519
+  type: 'test'
+  ...
+# Subtest: barcode: every error has a plain message and a fallback
+ok 64 - barcode: every error has a plain message and a fallback
+  ---
+  duration_ms: 12003.297353
+  type: 'test'
+  ...
+# Subtest: OFF with no allergen data is "unknown", never clear
+ok 65 - OFF with no allergen data is "unknown", never clear
+  ---
+  duration_ms: 0.318119
+  type: 'test'
+  ...
+# Subtest: switches: receipts and AI stay off until the key exists and the person turns them on
+ok 66 - switches: receipts and AI stay off until the key exists and the person turns them on
+  ---
+  duration_ms: 1.440704
+  type: 'test'
+  ...
+# Subtest: receipt errors: offline queues the photo, limit, bad reply, too big
+ok 67 - receipt errors: offline queues the photo, limit, bad reply, too big
+  ---
+  duration_ms: 0.673321
+  type: 'test'
+  ...
+# Subtest: AI list: rules first, the door for "tacos for four", rules again when the door fails
+ok 68 - AI list: rules first, the door for "tacos for four", rules again when the door fails
+  ---
+  duration_ms: 0.658229
+  type: 'test'
+  ...
+# Subtest: receipt: matched to products, total checked, nothing changes until Confirm, one Undo
+ok 69 - receipt: matched to products, total checked, nothing changes until Confirm, one Undo
+  ---
+  duration_ms: 17.20175
+  type: 'test'
+  ...
+# Subtest: shopping mode: store order, ticked items in the cart, running total over all stores
+ok 70 - shopping mode: store order, ticked items in the cart, running total over all stores
+  ---
+  duration_ms: 1.322084
+  type: 'test'
+  ...
+# Subtest: finish: next week, another store and drop; one Undo takes it all back
+ok 71 - finish: next week, another store and drop; one Undo takes it all back
+  ---
+  duration_ms: 19.887278
+  type: 'test'
+  ...
+# Subtest: a pasted list: one item a line, bullets, counts, measures, headings and links
+ok 72 - a pasted list: one item a line, bullets, counts, measures, headings and links
+  ---
+  duration_ms: 2.320084
+  type: 'test'
+  ...
+# Subtest: check what we read: choices, allergens unticked, have plenty skipped, on the list
+ok 73 - check what we read: choices, allergens unticked, have plenty skipped, on the list
+  ---
+  duration_ms: 1.118892
+  type: 'test'
+  ...
+# Subtest: adding the checked rows is one Undo
+ok 74 - adding the checked rows is one Undo
+  ---
+  duration_ms: 2.639655
+  type: 'test'
+  ...
+# Subtest: send: one store, open lines only, names and counts, no prices
+ok 75 - send: one store, open lines only, names and counts, no prices
+  ---
+  duration_ms: 0.432662
+  type: 'test'
+  ...
+# (node:4360) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/grocery/family.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ?add= and Share become names to check; web addresses are dropped; the address is cleaned
+ok 76 - ?add= and Share become names to check; web addresses are dropped; the address is cleaned
+  ---
+  duration_ms: 2.161377
+  type: 'test'
+  ...
+# Subtest: the share worker takes only the share POST and keeps the words after the \#
+ok 77 - the share worker takes only the share POST and keeps the words after the \#
+  ---
+  duration_ms: 15.887224
+  type: 'test'
+  ...
+# Subtest: links over REST: typed fields, create-only with the server’s time, no token for a guest, slots walked
+ok 78 - links over REST: typed fields, create-only with the server’s time, no token for a guest, slots walked
+  ---
+  duration_ms: 0.957534
+  type: 'test'
+  ...
+# Subtest: split: the logged trip is taken out, each payer’s money is shared equally to the cent, one Undo puts it back
+ok 79 - split: the logged trip is taken out, each payer’s money is shared equally to the cent, one Undo puts it back
+  ---
+  duration_ms: 0.531699
+  type: 'test'
+  ...
+# (node:4368) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/grocery/laptop.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every laptop page has its route in the Grocery door
+ok 80 - every laptop page has its route in the Grocery door
+  ---
+  duration_ms: 0.586184
+  type: 'test'
+  ...
+# Subtest: on a phone nothing is claimed and routes go to the widget
+ok 81 - on a phone nothing is claimed and routes go to the widget
+  ---
+  duration_ms: 0.701991
+  type: 'test'
+  ...
+# Subtest: on a laptop, sheets that are not pages stay sheets
+ok 82 - on a laptop, sheets that are not pages stay sheets
+  ---
+  duration_ms: 0.183627
+  type: 'test'
+  ...
+# Subtest: lines group by store, then by the aisle order, with a total per store
+ok 83 - lines group by store, then by the aisle order, with a total per store
+  ---
+  duration_ms: 0.371722
+  type: 'test'
+  ...
+# Subtest: the pantry table filters by place and words and sorts by use-by, soonest first
+ok 84 - the pantry table filters by place and words and sorts by use-by, soonest first
+  ---
+  duration_ms: 6.215145
+  type: 'test'
+  ...
+# (node:4375) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/grocery/model.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: load, tick, undo: the model and the engine agree
+ok 85 - load, tick, undo: the model and the engine agree
+  ---
+  duration_ms: 22.561825
+  type: 'test'
+  ...
+# Subtest: adding a product somebody is allergic to asks first; Add anyway adds it
+ok 86 - adding a product somebody is allergic to asks first; Add anyway adds it
+  ---
+  duration_ms: 7.258306
+  type: 'test'
+  ...
+# Subtest: only food is checked for allergens
+ok 87 - only food is checked for allergens
+  ---
+  duration_ms: 8.664939
+  type: 'test'
+  ...
+# Subtest: every size draws for every state, with long names and no throw
+ok 88 - every size draws for every state, with long names and no throw
+  ---
+  duration_ms: 60.328729
+  type: 'test'
+  ...
+# Subtest: Cook: one, two and three people; serve logs everyone once
+ok 89 - Cook: one, two and three people; serve logs everyone once
+  ---
+  duration_ms: 4.884064
+  type: 'test'
+  ...
+# Subtest: the pot with no weight says so instead of 0 g
+ok 90 - the pot with no weight says so instead of 0 g
+  ---
+  duration_ms: 2.356657
+  type: 'test'
+  ...
+# Subtest: every insight card action is wired: a sheet of this feature, or the door for another app
+ok 91 - every insight card action is wired: a sheet of this feature, or the door for another app
+  ---
+  duration_ms: 1.995516
+  type: 'test'
+  ...
+# Subtest: no sheet, widget size or Cook view ever shows NaN or undefined: dinner pot not weighed, lunch, weighed, empty history
+ok 92 - no sheet, widget size or Cook view ever shows NaN or undefined: dinner pot not weighed, lunch, weighed, empty history
+  ---
+  duration_ms: 65.543308
+  type: 'test'
+  ...
+# Subtest: Cook at dinner (pot not weighed) says "—" and "not weighed", never NaN
+ok 93 - Cook at dinner (pot not weighed) says "—" and "not weighed", never NaN
+  ---
+  duration_ms: 2.044968
+  type: 'test'
+  ...
+# Subtest: Products: add, edit and delete a product with Undo; the item is kept on the list as a plain line
+ok 94 - Products: add, edit and delete a product with Undo; the item is kept on the list as a plain line
+  ---
+  duration_ms: 12.168736
+  type: 'test'
+  ...
+# Subtest: Trips: the search finds by week, date or item, says "No trips match that search." and "1 trip"
+ok 95 - Trips: the search finds by week, date or item, says "No trips match that search." and "1 trip"
+  ---
+  duration_ms: 0.663312
+  type: 'test'
+  ...
+# Subtest: Item: the planned number can be changed, and what is left can be moved to another week with one Undo
+ok 96 - Item: the planned number can be changed, and what is left can be moved to another week with one Undo
+  ---
+  duration_ms: 8.474449
+  type: 'test'
+  ...
+# (node:4382) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/grocery/shop-plugin.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: shop, finish, list, add, paste, photo, check, send and Kroger draw cleanly
+ok 97 - shop, finish, list, add, paste, photo, check, send and Kroger draw cleanly
+  ---
+  duration_ms: 60.345048
+  type: 'test'
+  ...
+# Subtest: the old plan becomes cycles; the old fields are left as they were
+ok 98 - the old plan becomes cycles; the old fields are left as they were
+  ---
+  duration_ms: 5.307403
+  type: 'test'
+  ...
+# Subtest: every week of two years gets the same lines from the cycles as from the old plan
+ok 99 - every week of two years gets the same lines from the cycles as from the old plan
+  ---
+  duration_ms: 9.069255
+  type: 'test'
+  ...
+# Subtest: the one-time import writes the cycles beside the old setting
+ok 100 - the one-time import writes the cycles beside the old setting
+  ---
+  duration_ms: 1.774107
+  type: 'test'
+  ...
+1..100
+# tests 100
+# suites 0
+# pass 100
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13304.92543
+
+

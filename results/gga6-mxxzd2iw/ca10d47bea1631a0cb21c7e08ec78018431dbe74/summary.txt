@@ -1,0 +1,5 @@
+request: gga6-mxxzd2iw by builder
+PASS 751s #1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-tall.json --page 'features/grocery/dev.html?widgets=cook:T&hour=12' --widths 820,1440
+PASS 876s #2 node tools/test/training-taps.js tools/test/jobs/grocery-cook-wide.json --page 'features/grocery/dev.html?widgets=cook:W&hour=12' --widths 820,1440
+PASS 13s #3 node --test engines/grocery/test/*.test.js features/grocery/*.test.js src/migration/*.test.js
+PASS 26s #4 node tools/test/buttons.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12'
