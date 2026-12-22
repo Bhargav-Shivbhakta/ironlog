@@ -1,0 +1,24 @@
+$ node tools/test/ui-check.js 'app/index.html?widgets=training:M' --widths 390,1440 --jobs tools/test/jobs/training-m.json --max 40
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(29) toast:n/a jobs:PASS(5) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(79) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a jobs:FAIL(5/5) js:PASS
+  warn overlap: clipped Today pages 2730>390
+  FAIL jobs: M M: Check in, then Save: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: M M: Start guided in one tap (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: M M: Log set in one tap: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: M M: Preview: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: M M: Goals from the ring: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 5 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(25) toast:PASS jobs:PASS(5) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(73) toast:n/a jobs:PASS(5) js:PASS
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+RESULT: FAIL (1 failing checks, 3 warnings)
+
+

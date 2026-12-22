@@ -1,0 +1,15 @@
+request: trnb-jobs5c-mxy1j3l3 by builder
+FAIL 276s #1 node tools/test/ui-check.js 'app/index.html?widgets=training:M' --widths 390,1440 --jobs tools/test/jobs/training-m.json --max 40
+    FAIL jobs: M M: Check in, then Save: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: M M: Start guided in one tap (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Log set in one tap: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Preview: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: M M: Goals from the ring: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+FAIL 154s #2 node tools/test/ui-check.js 'app/index.html?widgets=training:S' --widths 390,1440 --jobs tools/test/jobs/training-s.json --max 40
+    FAIL jobs: S S: Check in, then Save: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: S S: Start (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+FAIL 90s #3 node tools/test/ui-check.js 'app/index.html?widgets=training:T' --widths 1440 --jobs tools/test/jobs/training-tall.json --max 40
+    FAIL jobs: T Tall: jump to an exercise in the list: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: T Tall: jump to an exercise in the list: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: T Tall: jump to an exercise in the list: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+PASS 84s #4 node tools/test/ui-check.js 'app/index.html?widgets=training:W' --widths 1440 --jobs tools/test/jobs/training-wide.json --max 40
