@@ -1,0 +1,5 @@
+$ node tools/test/training-taps.js tools/test/jobs/training-pages.json --page app/training/index.html --widths 390
+FAIL precision 390 | weekly 3 taps | H3 Fix a weight in a past workout, saved as you type, with Undo | locator.waitFor: Timeout 2500ms exceeded.
+training-pages.json: 19 job runs, 18 passed, 1 failed; 19 jobs (0 daily, max -Infinity taps; 19 weekly, max 3 taps)
+
+
