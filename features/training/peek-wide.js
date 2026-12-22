@@ -6,9 +6,10 @@ import { extrasOf } from './model-extras.js';
 import { moreReads } from '../../engines/training/read-more.js';
 
 // h: the hub; R: the read engine (createRead), which gets the extra reads; deps: the reader's deps, which get the ports and the diet shim; profile: the base profile
-export function widePeek(h, R, deps, profile) {
+export async function widePeek(h, R, deps, profile) {
   Object.assign(R, moreReads({ store: h.store, today: h.today, lifts: R.lifts }));
   Object.assign(R, goalReads({ store: h.store, today: h.today }));
+  if (h.loadPorts) await h.loadPorts();
   Object.assign(deps, h.ports && h.ports.training, { diet: h.shims && h.shims.trainingDiet });
   return { X, withExtras: extrasOf({ engine: R, deps, today: h.today, profile }).all };
 }

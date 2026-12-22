@@ -144,3 +144,14 @@ test('swap an exercise for a like-for-like library entry: sets and reps kept, we
   await x.model.act.swapEx(alt.id); const S = x.model.state; assert.equal(S.ex[0].removed, true); assert.equal(S.ex[1].name, alt.name); assert.equal(S.ex[1].sets.length, old.sets.length);
   await x.model.load(); assert.ok(x.model.state.ex.some((e) => e.name === alt.name && !e.removed)); assert.equal(x.model.state.ex.find((e) => e.id === old.id).removed, true);
 });
+test('A8: a typed change to a logged set (today or a past day) is saved and says what changed, with Undo; a set not logged yet only fills the field', async () => {
+  const x = await make(), m = x.model; await m.act.tick('0|0'); await m.act.save(true);
+  const before = (await x.engine.workout(TODAY, 'regular', 'Thursday')).exercises[0].sets[0].weight;
+  const r = await m.act.field(0, 0, 'w', '123'); assert.match(r.msg, /^Bench press · set 1: 123 kg$/); assert.ok(m.canUndo());
+  assert.equal((await x.engine.workout(TODAY, 'regular', 'Thursday')).exercises[0].sets[0].weight, 123);
+  await m.undo(); assert.equal((await x.engine.workout(TODAY, 'regular', 'Thursday')).exercises[0].sets[0].weight, before);
+  assert.equal(await m.act.field(0, 0, 'w', String(before)), null, 'the same value is no change');
+  assert.equal(await m.act.field(0, 2, 'r', '9'), null, 'a set not logged yet: no toast'); assert.equal(S(x).ex[0].sets[2].r, 9);
+  await m.act.openDate('2026-12-15'); const e = S(x).ex.findIndex((q) => q.sets.some((s) => s.d)); assert.ok(e >= 0, 'the sample has a logged past day');
+  const i = S(x).ex[e].sets.findIndex((s) => s.d), p = await m.act.field(e, i, 'r', '4'); assert.match(p.msg, / · Tue 15 Dec$/); assert.ok(m.canUndo());
+});

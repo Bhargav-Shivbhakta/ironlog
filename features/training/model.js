@@ -15,6 +15,7 @@ export { EFFORT, effortName, n2 } from './model-read.js';
 import { extrasOf } from './model-extras.js';
 import { dayTools, dayActs, bare, decor } from './model-day.js';
 import { EFFORT, n2, kvKey, hhmm, fmt0, trainingReaders, viewOf } from './model-read.js';
+import { dfmt } from './html-core.js';
 export const SET_TYPE_NAMES = { warmup: 'Warm-up', working: 'Working', drop: 'Drop set', failure: 'To failure' };
 const LB = 2.20462;
 export const toUnit = (w, from, to) => (from === to || !w ? w : to === 'lb' ? Math.round(w * LB * 2) / 2 : Math.round(w / LB / 2.5) * 2.5);
@@ -107,7 +108,11 @@ export function createModel(deps) {
       return logSet(e, i); }),
     logNext: () => run(async () => { const e = curEx(), s = e && nextSet(e); if (!s) return null; snap(); return logSet(e, e.sets.indexOf(s)); }),
     logGuided: (f) => run(async () => { const e = curEx(), s = e && nextSet(e); if (!s) return null; snap(); return logSet(e, e.sets.indexOf(s), f.w, f.r, f.eff); }),
-    field: (x, i, k, v) => run(async () => { const s = S.ex[x].sets[i]; if (k === 'w') s.w = parseFloat(String(v).replace(',', '.')) || 0; else s.r = parseInt(v, 10) || 0; if (s.d) await persist(); return null; }),
+    // a typed weight or reps: on a logged set it is a stored change (today or a past day), so it is saved and gets Undo; on a set not logged yet it only fills the field
+    field: (x, i, k, v) => run(async () => { const e = S.ex[x], s = e.sets[i], was = k === 'w' ? s.w : s.r, val = k === 'w' ? parseFloat(String(v).replace(',', '.')) || 0 : parseInt(v, 10) || 0;
+      if (!s.d) { if (k === 'w') s.w = val; else s.r = val; return null; }
+      if (val === was) return null; snap(); if (k === 'w') s.w = val; else s.r = val; await persist();
+      return { msg: e.name + ' · set ' + (i + 1) + ': ' + (k === 'w' ? n2(val) + ' ' + e.unit : val + (e.repUnit === 'sec' ? ' sec' : ' reps')) + (S.past ? ' · ' + dfmt(S.date) : '') }; }),
     effort: (v) => run(async () => { const s = S.ex[S.rest.ex].sets[S.rest.set], e = S.ex[S.rest.ex]; snap(); s.e = v; const sug = suggestedRestFor(e.rest, EFFORT[v]) || e.rest;
       S.rest = { on: true, ...addRest(S.rest, sug - S.rest.total), set: S.rest.set, ex: S.rest.ex }; S.rest.total = sug; await engine.rests.save(e.id, S.rest.endAt, S.rest.total); await persist(); return { msg: 'Set ' + (S.rest.set + 1) + ': ' + v.toLowerCase() + ' · rest ' + fmtSec(sug) }; }),
     restAdd: (d) => run(async () => { if (!S.rest.on) return null; const t = addRest(S.rest, d); if (t.endAt < now() + 1000) t.endAt = now() + 1000; S.rest = { ...S.rest, ...t }; return null; }),

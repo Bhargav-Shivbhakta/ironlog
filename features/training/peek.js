@@ -18,7 +18,7 @@ export async function peek(h, reg, c = {}) {      // lazy.js PEEKS: via('../trai
   reg.register({ type: 'training', app: 'training', title: 'Training logger', icon: 'dumbbell', async load(size) {
     const wide = size === 'W' || size === 'T', t = h.today(), R = createRead({ store: h.store, today: h.today, kv: h.kv }), V = viewsFor(size);
     const deps = { store: h.store, profileId: h.me(), partnerStreak: async () => null }, units = {};
-    const W = wide ? (await Promise.all([import('./peek-wide.js'), style(c, 'training-wide')]))[0].widePeek(h, R, deps, baseProfile(t)) : null;     // Wide and Tall: their views, extra reads and rules
+    const W = wide ? await (await Promise.all([import('./peek-wide.js'), style(c, 'training-wide')]))[0].widePeek(h, R, deps, baseProfile(t)) : null;     // Wide and Tall: their views, extra reads and rules
     const [S, B] = await Promise.all([trainingReaders({ engine: R, deps, kv: h.kv, today: h.today, now: h.now, profile: baseProfile(t), units, light: true }).readState({ withExtras: W && W.withExtras }), V, css]);
     const m = { get state() { return S; }, ...viewOf(() => S, { now: h.now }) };
     if (B.fit) { fit = B.fit; requestAnimationFrame(() => requestAnimationFrame(() => fit())); }      // L, Wide and Tall have rows that show only while they fit; S and M have none

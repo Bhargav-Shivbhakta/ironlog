@@ -13,12 +13,12 @@ CK = [c(W + ' .cichip', True), c('.sheet [data-act="t.ck.save"]', True), e('Chec
 MORE = lambda: c(W + ' [data-act="t.sheet|more"]')
 EXN = lambda: c(W + ' .exname')
 def job(name, steps, daily=True, no=None, once=False):
-    taps = sum(1 for s in steps if 'click' in s and not s.get('setup'))
+    taps = sum(1 for s in steps if 'click' in s and not s.get('setup') and not s.get('undo'))      # an Undo tap on a toast is not part of the job (tools/test/lib/taps.js)
     steps = [{'wait': 3500}] + steps      # the full widget loads after first paint; ui-check (unlike training-taps) does not wait for it
     return {'name': (f'{no} ' if no else '') + name, 'taps': taps, 'daily': daily, **({'once': True} if once else {}), 'fresh': True, 'see': W, 'steps': steps}
 L = [
  job('See today\'s workout and whether it is logged', [e(W + ' .exname'), e(W + ' .setrow')], no=1),
- job('See readiness and its reasons', CK + [c(W + ' .rchip'), e('Why'), e('Sleep')], no=2),
+ job('See readiness and its reasons', CK + [c(W + ' .rchip'), e('Why'), e('.sheet .row-title:has-text("Sleep")')], no=2),
  job('Preview the whole workout', [EXN(), e('Tap an exercise to go to it'), e('Overhead press')], no=3),
  job('Swap today for another day', [MORE(), c('.sheet [data-act="t.sheet|swap"]'), c('.sheet [data-act^="t.swap|"]'), e('Today is now'), T], daily=False, no=4),
  job('Take a rest day', [MORE(), c('.sheet [data-act="t.sheet|swap"]'), c('.sheet [data-act="t.restday"]'), e('rest day'), T], daily=False, no=4),
