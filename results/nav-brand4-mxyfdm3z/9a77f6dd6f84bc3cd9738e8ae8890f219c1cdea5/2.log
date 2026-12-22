@@ -1,0 +1,10 @@
+$ node tools/test/signin.js && node tools/test/targets-pointer.js
+PASS sign-in screen ["Enter your email and password.","That email and password do not match.","No connection. Try again when you are online.","No connection. Try again when you are online.","closed"]
+PASS forgot password ["Reset your password","Send reset link",true,"Enter your email.","If an account uses this email, a link to reset the password is on its way. Check your inbox.","If an account uses this email, a link to reset the password is on its way. Check your inbox.","That email address is not complete.","No connection. Try again when you are online.","Sign in",false]
+  ok   fine pointer at 1440: only the 20 px button fails, the 32 px row passes (20x20 Tiny (fine pointer, 24 px))
+  ok   touch at 1440: the 32 px row and the 20 px button fail (236x32 A N px laptop row | 20x20 Tiny)
+  ok   phone width without touch: still 44 px, as before (236x32 A N px laptop row | 20x20 Tiny)
+  ok   phone with touch: 44 px (236x32 A N px laptop row | 20x20 Tiny)
+all passed
+
+
