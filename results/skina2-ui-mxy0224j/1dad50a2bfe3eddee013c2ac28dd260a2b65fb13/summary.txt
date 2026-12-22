@@ -1,0 +1,5 @@
+request: skina2-ui-mxy0224j by builder
+PASS 29s #1 node tools/test/ui-check.js 'features/skin/dev.html?app=today' --widths 390,820 --larger
+PASS 30s #2 node tools/test/ui-check.js 'features/skin/dev.html?app=insights' --widths 390,820 --larger
+PASS 40s #3 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:L' --widths 390,820,1440 --larger
+PASS 30s #4 WIDTHS=390,1440 node tools/test/buttons.js 'features/skin/dev.html?app=today'

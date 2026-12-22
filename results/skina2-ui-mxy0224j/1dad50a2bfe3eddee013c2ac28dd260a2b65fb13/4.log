@@ -1,0 +1,16 @@
+$ WIDTHS=390,1440 node tools/test/buttons.js 'features/skin/dev.html?app=today'
+buttons.js: 276 control-state measurements (222 labels, 168 icons) over features/skin/dev.html?app=today · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/skin/dev.html?app=today 390 precision light  rest 0s 0
+features/skin/dev.html?app=today 390 almanac light  rest 5s 51
+features/skin/dev.html?app=today 390 daylight light  rest 5s 102
+features/skin/dev.html?app=today 1440 precision light  rest 5s 153
+features/skin/dev.html?app=today 1440 almanac light  rest 5s 204
+features/skin/dev.html?app=today 1440 daylight light  rest 5s 255
+
+
