@@ -1,0 +1,44 @@
+$ node tools/test/sheet-back.js
+PASS settings 390: Back closes the sheet and stays
+PASS settings 390: the next Back leaves the page
+PASS settings 390: Escape closes and stays
+PASS settings 390: after Close, one Back leaves the page
+PASS settings 390: a page change under a sheet does not trap Back
+PASS settings 390: the sheet that replaces one stays open
+PASS settings 390: Back closes the replacing sheet and stays
+PASS settings 390: no JS errors
+PASS settings 1440: Back closes the sheet and stays
+PASS settings 1440: the next Back leaves the page
+PASS settings 1440: Escape closes and stays
+PASS settings 1440: after Close, one Back leaves the page
+PASS settings 1440: a page change under a sheet does not trap Back
+PASS settings 1440: the sheet that replaces one stays open
+PASS settings 1440: Back closes the replacing sheet and stays
+PASS settings 1440: no JS errors
+PASS clock 390: Back closes the sheet and stays
+PASS clock 390: the next Back leaves the page
+PASS clock 390: Escape closes and stays
+PASS clock 390: after Close, one Back leaves the page
+PASS clock 390: a page change under a sheet does not trap Back
+PASS clock 390: no JS errors
+PASS clock 1440: Back closes the sheet and stays
+PASS clock 1440: the next Back leaves the page
+PASS clock 1440: Escape closes and stays
+PASS clock 1440: after Close, one Back leaves the page
+PASS clock 1440: a page change under a sheet does not trap Back
+PASS clock 1440: no JS errors
+PASS pledge 390: Back closes the sheet and stays
+PASS pledge 390: the next Back leaves the page
+PASS pledge 390: Escape closes and stays
+PASS pledge 390: after Close, one Back leaves the page
+PASS pledge 390: a page change under a sheet does not trap Back
+PASS pledge 390: no JS errors
+PASS pledge 1440: Back closes the sheet and stays
+PASS pledge 1440: the next Back leaves the page
+PASS pledge 1440: Escape closes and stays
+PASS pledge 1440: after Close, one Back leaves the page
+PASS pledge 1440: a page change under a sheet does not trap Back
+PASS pledge 1440: no JS errors
+ALL PASS
+
+

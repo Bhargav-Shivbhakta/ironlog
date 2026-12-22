@@ -1,0 +1,9 @@
+request: ts-back-mxyq4zm4 by builder
+FAIL 131s #1 all node tests
+PASS 3s #2 functions tests
+FAIL 48s #3 journeys
+    FAIL  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (the chore is done after ticking its block)
+    FAIL  J9  meal eaten: Diet's "Ate it" lowers the pantry  (pantry changed)
+PASS 109s #4 node tools/test/sheet-back.js
+PASS 79s #5 node tools/test/today-settings-launch.js back keys view
+PASS 73s #6 node tools/release/build.js --no-budget && DIST=dist node tools/test/today-settings-launch.js offline

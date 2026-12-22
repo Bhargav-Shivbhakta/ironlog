@@ -1,0 +1,68 @@
+$ node tools/test/today-settings-launch.js back keys view
+PASS A4 390: #insights opens from a fresh load
+PASS A4 390: #insights no JS errors
+PASS A4 390: #settings opens from a fresh load
+PASS A4 390: #settings no JS errors
+PASS A4 390: Back from Insights goes to Settings
+PASS A4 390: Back from Settings goes to Today
+PASS A4 390: Back closes a settings sheet and stays on Settings
+PASS A4 1440: #insights opens from a fresh load
+PASS A4 1440: #insights no JS errors
+PASS A4 1440: #settings opens from a fresh load
+PASS A4 1440: #settings no JS errors
+PASS A4 1440: Back from Insights goes to Settings
+PASS A4 1440: Back from Settings goes to Today
+PASS A4 1440: Back closes a settings sheet and stays on Settings
+PASS A6 390: every control on Settings has a name
+PASS A6 390: Enter opens set.account
+PASS A6 390: every control in set.account has a name
+PASS A6 390: focus moves into set.account
+PASS A6 390: Escape closes set.account
+PASS A6 390: focus is back on a control after set.account
+PASS A6 390: Enter opens set.about
+PASS A6 390: every control in set.about has a name
+PASS A6 390: focus moves into set.about
+PASS A6 390: Escape closes set.about
+PASS A6 390: focus is back on a control after set.about
+PASS A6 390: Enter opens set.ai
+PASS A6 390: every control in set.ai has a name
+PASS A6 390: focus moves into set.ai
+PASS A6 390: Escape closes set.ai
+PASS A6 390: focus is back on a control after set.ai
+PASS A6 390: every control on Insights has a name
+PASS A6 390: focus stays on a control after input[data-act^="ins.mod|"]
+PASS A6 390: focus stays on a control after .ins-d
+PASS A6 390: focus stays on a control after [data-act="ins.refresh"]
+PASS A6 390: no JS errors
+PASS A6 1440: every control on Settings has a name
+PASS A6 1440: Enter opens set.account
+PASS A6 1440: every control in set.account has a name
+PASS A6 1440: focus moves into set.account
+PASS A6 1440: Escape closes set.account
+PASS A6 1440: focus is back on a control after set.account
+PASS A6 1440: Enter opens set.about
+PASS A6 1440: every control in set.about has a name
+PASS A6 1440: focus moves into set.about
+PASS A6 1440: Escape closes set.about
+PASS A6 1440: focus is back on a control after set.about
+PASS A6 1440: Enter opens set.ai
+PASS A6 1440: every control in set.ai has a name
+PASS A6 1440: focus moves into set.ai
+PASS A6 1440: Escape closes set.ai
+PASS A6 1440: focus is back on a control after set.ai
+PASS A6 1440: every control on Insights has a name
+PASS A6 1440: focus stays on a control after input[data-act^="ins.mod|"]
+PASS A6 1440: focus stays on a control after .ins-d
+PASS A6 1440: focus stays on a control after [data-act="ins.refresh"]
+PASS A6 1440: no JS errors
+PASS A9 390: writes are counted
+PASS A9 390: no photo add, change or remove on their Today
+PASS A9 390: Insights writes nothing while looking at them (8 switches offered)
+PASS A9 390: no JS errors
+PASS A9 1440: writes are counted
+PASS A9 1440: no photo add, change or remove on their Today
+PASS A9 1440: Insights writes nothing while looking at them (8 switches offered)
+PASS A9 1440: no JS errors
+ALL PASS
+
+
