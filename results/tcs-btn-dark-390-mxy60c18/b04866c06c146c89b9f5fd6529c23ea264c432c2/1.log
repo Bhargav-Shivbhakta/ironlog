@@ -1,0 +1,34 @@
+$ THEME=dark WIDTHS=390 node tools/test/buttons.js app/index.html
+buttons.js: 665 control-state measurements (449 labels, 517 icons) over app/index.html · looks precision/almanac/daylight · dark · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: MISSING app/index.html precision dark: meta=light css=dark only; app/index.html almanac dark: meta=light css=dark only; app/index.html daylight dark: meta=light css=dark only
+not shown (could not be brought into view uncovered): 432
+behind an open sheet (measured in the rest scene instead): 129
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/index.html 390 precision dark  rest 0s 0
+app/index.html 390 precision dark  quick 24s 54
+app/index.html 390 precision dark  banner 21s 76
+app/index.html 390 precision dark  edit 20s 94
+app/index.html 390 precision dark  wset 23s 126
+app/index.html 390 precision dark  gallery 23s 149
+app/index.html 390 precision dark  gallery2 27s 254
+app/index.html 390 precision dark  paywall 21s 258
+app/index.html 390 almanac dark  rest 18s 258
+app/index.html 390 almanac dark  quick 25s 307
+app/index.html 390 almanac dark  banner 21s 329
+app/index.html 390 almanac dark  edit 20s 347
+app/index.html 390 almanac dark  wset 22s 355
+app/index.html 390 almanac dark  gallery 24s 373
+app/index.html 390 almanac dark  gallery2 27s 478
+app/index.html 390 almanac dark  paywall 22s 485
+app/index.html 390 daylight dark  rest 18s 485
+app/index.html 390 daylight dark  quick 26s 540
+app/index.html 390 daylight dark  banner 22s 562
+app/index.html 390 daylight dark  edit 21s 590
+app/index.html 390 daylight dark  wset 25s 614
+app/index.html 390 daylight dark  gallery 23s 627
+app/index.html 390 daylight dark  gallery2 30s 732
+app/index.html 390 daylight dark  paywall 21s 736
+
+
