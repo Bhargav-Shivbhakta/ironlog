@@ -1,0 +1,6 @@
+request: skina-jsm-mxxyng1p by builder
+PASS 750s #1 node tools/test/training-taps.js tools/test/jobs/skin-m.json --page 'features/skin/dev.html?widgets=skin:M' --widths 390,1440
+PASS 378s #2 node tools/test/training-taps.js tools/test/jobs/skin-s.json --page 'features/skin/dev.html?widgets=skin:S' --widths 390,1440
+FAIL 257s #3 node tools/test/training-taps.js tools/test/jobs/skin-streak.json --page 'features/skin/dev.html?widgets=skin-streak:S' --widths 390,1440
+    FAIL precision 390 | daily  1 tap  | S streak: open the Routine sheet | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | S streak: open the Routine sheet | locator.waitFor: Timeout 2500ms exceeded.
