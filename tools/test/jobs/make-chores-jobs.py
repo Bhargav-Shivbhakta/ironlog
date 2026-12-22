@@ -5,7 +5,8 @@ Run: python3 tools/test/jobs/make-chores-jobs.py
 Then, for each size (pages are features/chores/dev.html; the same files run in ui-check --jobs):
   node tools/test/training-taps.js tools/test/jobs/chores-l.json --page "features/chores/dev.html?widgets=chores:L" --widths 390,820,1440
   node tools/test/training-taps.js tools/test/jobs/chores-setup.json --page "features/chores/dev.html?widgets=chores:L&empty=1" --widths 390,820,1440
-  node tools/test/training-taps.js tools/test/jobs/chores-extra.json --page "features/chores/dev.html?widgets=chores:L&history=1&merge=1" --widths 390,820,1440"""
+  node tools/test/training-taps.js tools/test/jobs/chores-extra.json --page "features/chores/dev.html?widgets=chores:L&history=1&merge=1" --widths 390,820,1440
+  node tools/test/training-taps.js tools/test/jobs/chores-appon.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&svcon=1" --widths 390,1440"""
 import json, os
 W = '.widget[data-type="chores"] '
 def c(sel, setup=False): return {"click": sel, **({"setup": True} if setup else {})}
