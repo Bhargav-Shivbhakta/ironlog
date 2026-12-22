@@ -1,0 +1,26 @@
+$ THEME=light,dark LOOK=precision WIDTHS=1440 node tools/test/buttons.js app/pledge/index.html
+buttons.js: 224 control-state measurements (208 labels, 178 icons) over app/pledge/index.html · looks precision · light/dark · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 14
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/pledge/index.html 1440 precision light  rest 0s 0
+app/pledge/index.html 1440 precision light  quick 13s 112
+app/pledge/index.html 1440 precision light  banner 7s 112
+app/pledge/index.html 1440 precision light  edit 7s 112
+app/pledge/index.html 1440 precision light  wset 7s 112
+app/pledge/index.html 1440 precision light  gallery 7s 112
+app/pledge/index.html 1440 precision light  gallery2 7s 112
+app/pledge/index.html 1440 precision light  paywall 7s 112
+app/pledge/index.html 1440 precision dark  rest 4s 112
+app/pledge/index.html 1440 precision dark  quick 13s 224
+app/pledge/index.html 1440 precision dark  banner 7s 224
+app/pledge/index.html 1440 precision dark  edit 7s 224
+app/pledge/index.html 1440 precision dark  wset 7s 224
+app/pledge/index.html 1440 precision dark  gallery 7s 224
+app/pledge/index.html 1440 precision dark  gallery2 7s 224
+app/pledge/index.html 1440 precision dark  paywall 7s 224
+
+

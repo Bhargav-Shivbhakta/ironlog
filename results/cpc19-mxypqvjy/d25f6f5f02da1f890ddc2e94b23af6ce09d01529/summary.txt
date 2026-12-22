@@ -1,0 +1,5 @@
+request: cpc19-mxypqvjy by builder
+PASS 172s #1 node tools/test/clock-pledge-chores-launch.js laptop
+PASS 16s #2 V=1 node tools/test/training-taps.js tools/test/jobs/chores-appon.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&svcon=1" --widths 390
+PASS 118s #3 THEME=light,dark LOOK=precision WIDTHS=1440 node tools/test/buttons.js app/pledge/index.html
+PASS 27s #4 node tools/test/ui-check.js app/pledge/index.html --widths 820,1440 --larger
