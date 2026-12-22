@@ -1,0 +1,11 @@
+request: notes-final-mxy0xe4i by builder
+PASS 175s #1 node features/notes/test/parity.js 390
+PASS 175s #2 node features/notes/test/parity.js 1440
+PASS 41s #3 node features/notes/test/long.js
+PASS 13s #4 node features/notes/test/flows.js
+PASS 26s #5 node features/notes/test/screens.js
+PASS 21s #6 node features/notes/test/perf.js
+PASS 68s #7 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L' --widths 390,820,1440 --larger
+PASS 68s #8 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L&theme=dark' --widths 390,820,1440 --larger
+PASS 48s #9 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L&long=1' --widths 390,1440 --larger
+PASS 80s #10 V=1 node tools/test/training-taps.js tools/test/jobs/notes-l.json --page 'features/notes/dev.html?widgets=notes:L' --widths 390
