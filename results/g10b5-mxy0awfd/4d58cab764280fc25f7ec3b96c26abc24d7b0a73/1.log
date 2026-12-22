@@ -1,0 +1,5 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page 'features/grocery/dev.html?widgets=grocery:L&hour=12' --widths 820
+FAIL precision 820 | weekly 1 tap  | L: pantry: set an amount (Pantry, row, Low) | locator.click: Timeout 3000ms exceeded.
+grocery-l.json: 16 job runs, 15 passed, 1 failed; 16 jobs (5 daily, max 2 taps; 11 weekly, max 3 taps)
+
+
