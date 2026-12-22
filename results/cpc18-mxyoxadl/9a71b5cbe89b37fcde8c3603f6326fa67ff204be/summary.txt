@@ -1,0 +1,4 @@
+request: cpc18-mxyoxadl by builder
+FAIL 172s #1 node tools/test/clock-pledge-chores-launch.js laptop
+    FAIL laptop chores: Back returns to History | {"url":"chores/index.html#chores-history","sub":true,"pages":["lp-sub"],"body":"History and performance\nWho did what, and when\nPerformance\nLog\nThis week\n1\nYou this week\n1\nSam this week\nPerformance\n30 days\nA\nYou\n1 done in 30 days · 1 day in a row · 7 assigned\nS\nSam\n1 done in 30 da"}
+TIMEOUT 900s #2 node tools/test/clock-pledge-chores-launch.js parity focus view
