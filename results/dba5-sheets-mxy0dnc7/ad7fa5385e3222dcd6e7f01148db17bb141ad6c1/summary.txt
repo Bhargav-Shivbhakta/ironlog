@@ -1,0 +1,4 @@
+request: dba5-sheets-mxy0dnc7 by builder
+PASS 224s #1 node features/diet/sheets-check.cjs --partner --widths 390,820,1440 --looks precision --larger --long --only cook-menu,yield,app-slot,app-slot-schedule,app-food-new,app-cook-result,app-recipe-new,menu,meal
+PASS 101s #2 node features/diet/sheets-check.cjs --partner --widths 390,1440 --looks almanac,daylight --only cook-menu,yield,app-slot-schedule,app-food-new,app-cook-result
+PASS 41s #3 node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L' --widths 390,820,1440 --larger --no-toast

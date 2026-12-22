@@ -1,0 +1,36 @@
+$ node features/diet/sheets-check.cjs --partner --widths 390,1440 --looks almanac,daylight --only cook-menu,yield,app-slot-schedule,app-food-new,app-cook-result
+almanac 390
+  app-food-new: pass
+  app-cook-result: pass
+  cook-menu: pass
+  yield: pass
+  app-slot-schedule: pass
+almanac 390 setup
+
+almanac 1440
+  app-food-new: pass
+  app-cook-result: pass
+  cook-menu: pass
+  yield: pass
+  app-slot-schedule: pass
+almanac 1440 setup
+
+daylight 390
+  app-food-new: pass
+  app-cook-result: pass
+  cook-menu: pass
+  yield: pass
+  app-slot-schedule: pass
+daylight 390 setup
+
+daylight 1440
+  app-food-new: pass
+  app-cook-result: pass
+  cook-menu: pass
+  yield: pass
+  app-slot-schedule: pass
+daylight 1440 setup
+
+RESULT: PASS
+
+
