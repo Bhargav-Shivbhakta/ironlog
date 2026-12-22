@@ -1,0 +1,24 @@
+$ bad=0; for i in 1 2 3 4 5 6 7 8 9 10; do node tools/test/journeys.js 3 9 > /tmp/j.log 2>&1 || bad=$((bad+1)); grep -E "^(PASS|FAIL)" /tmp/j.log | cut -c1-200 | sed "s/^/error: run $i /"; done; echo "error: failed runs $bad of 10"; [ $bad = 0 ]
+error: run 1 PASS  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (link via engine)
+error: run 1 PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+error: run 2 PASS  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (link via engine)
+error: run 2 PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+error: run 3 PASS  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (link via engine)
+error: run 3 PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+error: run 4 PASS  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (link via engine)
+error: run 4 PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+error: run 5 PASS  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (link via engine)
+error: run 5 PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+error: run 6 PASS  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (link via engine)
+error: run 6 PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+error: run 7 PASS  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (link via engine)
+error: run 7 PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+error: run 8 PASS  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (link via engine)
+error: run 8 PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+error: run 9 PASS  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (link via engine)
+error: run 9 PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+error: run 10 PASS  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (link via engine)
+error: run 10 PASS  J9  meal eaten: Diet's "Ate it" lowers the pantry
+error: failed runs 0 of 10
+
+
