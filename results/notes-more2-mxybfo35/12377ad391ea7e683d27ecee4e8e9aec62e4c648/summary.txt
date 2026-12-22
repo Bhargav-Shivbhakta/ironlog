@@ -1,0 +1,42 @@
+request: notes-more2-mxybfo35 by builder
+FAIL 1220s #1 export NODE_PATH=$(npm root -g); r=0; for t in features/notes/test/more.js features/notes/test/years.js features/notes/test/parity.js features/notes/test/tick.js features/notes/test/a11y.js features/notes/test/flows.js features/notes/test/long.js features/notes/test/slices.js features/notes/test/perf.js features/notes/test/dom.golden.mjs tools/mutation/notes-bite.mjs; do echo "=== $t"; SHOTS=$CI_SHOTS timeout 400 node $t || r=1; done; echo "=== build"; node tools/release/build.js | grep -iE "notes|fail|pass"; echo "=== doors"; node tools/test/doors-open.js --root dist | grep -E "FAIL|notes|today"; echo "=== buttons"; node tools/test/buttons.js "features/notes/dev.html?widgets=notes:L" 2>&1 | tail -4; for s in L S M W T; do echo "=== ui $s"; node tools/test/ui-check.js "features/notes/dev.html?widgets=notes:$s&keys=1" --widths 390,820,1440 --larger | tail -8 || r=1; done; python3 features/notes/make_jobs.py >/dev/null; for s in s m l; do echo "=== taps $s"; node tools/test/training-taps.js tools/test/jobs/notes-$s.json --page "features/notes/dev.html?widgets=notes:$(echo $s | tr a-z A-Z)" --widths 390,1440 | tail -6; done; exit $r
+    FAIL 390 page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.sheet.wsheet:not(.is-leaving) [data-act="nt.members|c1"]') |
+    FAIL 1440 page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.sheet.wsheet:not(.is-leaving) [data-act="nt.members|c1"]') |
+    FAIL 390-dark page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.sheet.wsheet:not(.is-leaving) [data-act="nt.members|c1"]') |
+    FAIL  training (training, phone) widget not filled (undefined, 0); navigation not on training (none); missing files: /app/training/index.html;
+    FAIL  training (training, laptop) widget not filled (undefined, 0); not full width (0%); no page links; navigation not on training (none); missing files: /app/training/index.html;
+    FAIL  diet (diet, phone) widget not filled (undefined, 0); navigation not on diet (none); missing files: /app/diet/index.html;
+    FAIL  diet (diet, laptop) widget not filled (undefined, 0); not full width (0%); no page links; navigation not on diet (none); missing files: /app/diet/index.html;
+    FAIL  todo (todo, phone) widget not filled (undefined, 0); navigation not on todo (none); missing files: /app/todo/index.html;
+    FAIL  todo (todo, laptop) widget not filled (undefined, 0); not full width (0%); no page links; navigation not on todo (none); missing files: /app/todo/index.html;
+    FAIL  schedule (schedule, phone) widget not filled (undefined, 0); navigation not on schedule (none); missing files: /app/schedule/index.html;
+    FAIL  schedule (schedule, laptop) widget not filled (undefined, 0); not full width (0%); navigation not on schedule (none); missing files: /app/schedule/index.html;
+    FAIL  grocery (grocery, phone) widget not filled (undefined, 0); navigation not on grocery (none); missing files: /app/grocery/index.html;
+    FAIL  grocery (grocery, laptop) laptop page not drawn; not full width (0%); navigation not on grocery (none); missing files: /app/grocery/index.html;
+    FAIL  budget (budget, phone) widget not filled (undefined, 0); navigation not on budget (none); missing files: /app/budget/index.html;
+    FAIL  budget (budget, laptop) widget not filled (undefined, 0); not full width (0%); navigation not on budget (none); missing files: /app/budget/index.html;
+    FAIL  skin (skin, phone) app screen not drawn; navigation not on skin (none); missing files: /app/skin/index.html;
+    FAIL  skin (skin, laptop) app screen not drawn; not full width (0%); navigation not on skin (none); missing files: /app/skin/index.html;
+    FAIL  chores (chores, phone) widget not filled (undefined, 0); navigation not on chores (none); missing files: /app/chores/index.html;
+    FAIL  chores (chores, laptop) widget not filled (undefined, 0); not full width (0%); no page links; navigation not on chores (none); missing files: /app/chores/index.html;
+    FAIL  pledge (pledge, phone) app screen not drawn; navigation not on pledge (none); missing files: /app/pledge/index.html;
+    FAIL  pledge (pledge, laptop) app screen not drawn; not full width (0%); navigation not on pledge (none); missing files: /app/pledge/index.html;
+    FAIL  calendar (today, phone) widget not filled (undefined, 0); navigation not on calendar (none); missing files: /app/index.html;
+    FAIL  calendar (today, laptop) widget not filled (undefined, 0); not full width (0%); navigation not on calendar (none); missing files: /app/index.html;
+    FAIL  clock (today, phone) widget not filled (undefined, 0); navigation not on clock (none); missing files: /app/index.html;
+    FAIL  clock (today, laptop) widget not filled (undefined, 0); not full width (0%); navigation not on clock (none); missing files: /app/index.html;
+    FAIL  water (today, phone) widget not filled (undefined, 0); navigation not on water (none); missing files: /app/index.html;
+    FAIL  water (today, laptop) widget not filled (undefined, 0); not full width (0%); navigation not on water (none); missing files: /app/index.html;
+    FAIL  notes (today, phone) widget not filled (undefined, 0); navigation not on notes (none); missing files: /app/index.html;
+    FAIL  notes (today, laptop) widget not filled (undefined, 0); not full width (0%); navigation not on notes (none); missing files: /app/index.html;
+    FAIL  deep link #training-progress (phone) page did not open; missing files: /app/training/index.html;
+    FAIL  deep link #training-progress (laptop) page did not open; missing files: /app/training/index.html;
+    FAIL  deep link #diet-progress (phone) page did not open; missing files: /app/diet/index.html;
+    FAIL  deep link #diet-progress (laptop) page did not open; missing files: /app/diet/index.html;
+    FAIL  deep link #todo-board (phone) page did not open; missing files: /app/todo/index.html;
+    FAIL  deep link #todo-board (laptop) page did not open; missing files: /app/todo/index.html;
+    FAIL  deep link #chores-history (phone) page did not open; missing files: /app/chores/index.html;
+    FAIL  deep link #chores-history (laptop) page did not open; missing files: /app/chores/index.html;
+    FAIL  deep link #skin-shelf (phone) page did not open; missing files: /app/skin/index.html;
+    FAIL  deep link #skin-shelf (laptop) page did not open; missing files: /app/skin/index.html;
+    FAIL  deep link #pledge-recap (phone) page did not open; missing files: /app/pledge/index.html;
