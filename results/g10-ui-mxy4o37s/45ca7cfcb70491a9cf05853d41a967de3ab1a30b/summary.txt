@@ -1,0 +1,12 @@
+request: g10-ui-mxy4o37s by builder
+PASS 39s #1 node tools/test/ui-check.js "features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12" --widths 390,820,1440 --larger --no-toast
+PASS 26s #2 node tools/test/ui-check.js "features/grocery/dev.html?widgets=grocery:L&hour=12#grocery-list" --widths 820,1440 --larger --no-toast
+PASS 28s #3 WIDTHS=390,1440 node tools/test/buttons.js "features/grocery/dev.html?widgets=grocery:L,cook:L"
+PASS 21s #4 WIDTHS=390,1440 node tools/test/buttons.js "features/grocery/family-dev.html?x=1"
+PASS 23s #5 WIDTHS=1440 node tools/test/buttons.js "features/grocery/dev.html?widgets=grocery:L#grocery-list"
+PASS 38s #6 node tools/test/ui-check.js "features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12&theme=dark" --widths 390,820,1440 --larger --no-toast
+PASS 27s #7 node tools/test/ui-check.js "features/grocery/dev.html?widgets=grocery:L&hour=12&theme=dark#grocery-list" --widths 820,1440 --larger --no-toast
+PASS 28s #8 WIDTHS=390,1440 node tools/test/buttons.js "features/grocery/dev.html?widgets=grocery:L,cook:L&theme=dark"
+PASS 21s #9 WIDTHS=390,1440 node tools/test/buttons.js "features/grocery/family-dev.html?x=1&theme=dark"
+PASS 23s #10 WIDTHS=1440 node tools/test/buttons.js "features/grocery/dev.html?widgets=grocery:L&theme=dark#grocery-list"
+PASS 6s #11 node tools/test/csp-check.js
