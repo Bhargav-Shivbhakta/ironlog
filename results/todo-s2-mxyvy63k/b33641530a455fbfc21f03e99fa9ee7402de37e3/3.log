@@ -1,0 +1,6 @@
+$ node tools/test/training-taps.js tools/test/jobs/todo-door.json --page 'app/index.html?widgets=todo:L' --widths 390,1440
+FAIL precision 1440 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+todo-door.json: 20 job runs, 18 passed, 2 failed; 10 jobs (6 daily, max 2 taps; 4 weekly, max 3 taps)
+
+

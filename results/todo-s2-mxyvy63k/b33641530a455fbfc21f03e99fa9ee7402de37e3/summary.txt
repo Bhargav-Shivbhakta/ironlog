@@ -1,0 +1,8 @@
+request: todo-s2-mxyvy63k by builder
+PASS 58s #1 node tools/release/build.js >/dev/null; node tools/perf/longtasks.js --root dist --doors todo --net --runs 3
+PASS 54s #2 node tools/release/build.js >/dev/null; node tools/perf/longtasks.js --root dist --doors todo --warm --runs 3
+FAIL 106s #3 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page 'app/index.html?widgets=todo:L' --widths 390,1440
+    FAIL precision 1440 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+PASS 73s #4 node features/todo/fit-check.js
+PASS 143s #5 node features/todo/door-check.js
