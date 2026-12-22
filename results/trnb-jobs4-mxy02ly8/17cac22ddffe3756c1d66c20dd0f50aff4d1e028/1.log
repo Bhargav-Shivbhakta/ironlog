@@ -1,0 +1,57 @@
+$ node tools/test/ui-check.js app/training/index.html --widths 390 --jobs tools/test/jobs/training-core.json --max 40
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:WARN(1) jobs:FAIL(13/59) js:PASS
+  warn toast: toast has no Undo: timing not checked
+  FAIL jobs: 3 Preview the whole workout: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 5 Daily check-in, filled in from yesterday, then Save: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 6 See today's goals: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 7 See own and partner's streak: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 8 Log a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 11 Add a set, take it away: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: 15 New best on a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 18 Remove an exercise for today: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 22 Guided session opens: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared 2]
+  FAIL jobs: new Next weights prefilled, with the reason: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 103 Watch details with pace, effort and notes: Timeout 3000ms exceeded.  [real taps 1, declared 3]
+  FAIL jobs: 67 Delete a set in the middle: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 123 Guided: change unit, clear, add a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 3, declared 3]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 59 jobs
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:PASS jobs:FAIL(18/59) js:PASS
+  FAIL jobs: 3 Preview the whole workout: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 5 Daily check-in, filled in from yesterday, then Save: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 6 See today's goals: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 7 See own and partner's streak: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 8 Log a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 11 Add a set, take it away: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: 15 New best on a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 18 Remove an exercise for today: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 21 Log cardio, filled in from last time: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 21 Remove a cardio session logged today: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: 22 Guided session opens: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 22 Log a set in the guided session: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: new Set type: warm-up: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: new Insights: numbers behind Why?: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: new Undo the last set: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 103 Watch details with pace, effort and notes: Timeout 3000ms exceeded.  [real taps 1, declared 3]
+  FAIL jobs: 67 Delete a set in the middle: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 123 Guided: change unit, clear, add a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 3, declared 3]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 59 jobs
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(17) toast:PASS jobs:FAIL(15/59) js:PASS
+  FAIL jobs: 3 Preview the whole workout: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 5 Daily check-in, filled in from yesterday, then Save: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 6 See today's goals: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 7 See own and partner's streak: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: 8 Log a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 11 Add a set, take it away: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: 13 Save with sets missing: warning, Save anyway, finished sheet: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 14 Switch an exercise to lb: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 15 New best on a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 17 Plate calculator: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 18 Remove an exercise for today: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 22 Guided session opens: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared 2]
+  FAIL jobs: 103 Watch details with pace, effort and notes: Timeout 3000ms exceeded.  [real taps 1, declared 3]
+  FAIL jobs: 67 Delete a set in the middle: Timeout 3000ms exceeded.  [real taps 1, declared 2]
+  FAIL jobs: 123 Guided: change unit, clear, add a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 3, declared 3]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 59 jobs
+RESULT: FAIL (3 failing checks, 1 warnings)
+
+
