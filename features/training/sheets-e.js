@@ -1,4 +1,5 @@
 // Library sheets: swap for a like-for-like exercise, browse and search the library, how-to and pictures, equipment profile.
+import { demo } from './demos.js';
 import { EQUIPMENT, PRESETS } from './library.js';
 import { ic, esc, btn } from './html.js';
 
@@ -23,7 +24,8 @@ export function exinfo(m, D) {
   const imgs = lib.imageUrls(x, D.media);
   const pics = imgs.length ? `<div class="exfig">${imgs.map((u, i) => `<img src="${esc(u)}" alt="${esc(x.name)}, position ${i + 1}" loading="lazy" referrerpolicy="no-referrer" width="160" height="160">`).join('')}</div>`
     : `<p class="tip" style="padding:0">${ic('image')}<span>Pictures are off.</span></p>${btn('media|1', 'Show pictures', 'btn--neutral', 'image')}`;
-  const b = `<p class="wsub" style="font-size:var(--type-subhead-size)">${esc(lib.label(x))} · ${esc(cap(x.level))}${x.mechanic ? ' · ' + esc(x.mechanic) : ''}</p>${pics}` +
+  const fig = demo(x.name, 180) || (e && x.id === (lib.match(e.name) || {}).id ? demo(e.name, 180) : '');      // our own moving figure (demos.js), before any web picture
+  const b = `<p class="wsub" style="font-size:var(--type-subhead-size)">${esc(lib.label(x))} · ${esc(cap(x.level))}${x.mechanic ? ' · ' + esc(x.mechanic) : ''}</p>${fig ? `<div class="trdemo-box">${fig}</div>` : ''}${pics}` +
     `<p class="lh">How to</p><p class="how">${esc(x.how)}</p>` + (x.secondary.length ? `<p class="wsub">Also works: ${esc(x.secondary.map(cap).join(', '))}</p>` : '');
   return { t: x.name, sub: lib.label(x), b, f: (e ? btn('pick.go|' + x.id, 'Swap in for ' + esc(e.name), 'btn--primary btn--block', 'arrow-left-right') : '') + btn('lib.add|' + x.id, 'Add to today', 'btn--neutral btn--block', 'plus') };
 }

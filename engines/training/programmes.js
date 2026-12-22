@@ -57,13 +57,15 @@ const exOf = (slot, kit, goal) => { const x = SLOTS[slot][kit]; if (!x) return n
 const dayOf = (t, kit, goal) => { const seen = new Set(); return D[t].s.map((s) => exOf(s, kit, goal)).filter((e) => e && !seen.has(e.name) && seen.add(e.name)); };
 const minutes = (list) => Math.round(list.reduce((m, e) => m + e.sets * (e.rest + 45), 0) / 60 / 5) * 5;
 
+// CEO 2026-12-22: shown as awaiting a coach's review until the CEO's reviewer has been through them; set to 'reviewed' with the reviewer's name then
+export const REVIEW = 'awaiting';
 let cache = null;
 // every ready programme: {id, name, split, kit, goal, level, days: n, perWeek: [weekday], minutes: per session (about), summary}
 export function readyProgrammes() {
   if (cache) return cache; const out = [];
   for (const [sid, sp] of Object.entries(SPLITS)) for (const kit of sp.kits || Object.keys(KITS)) for (const goal of sp.goals || Object.keys(GOALS)) {
     const days = Object.entries(sp.days).map(([w, t]) => [w, dayOf(t, kit, goal)]), mins = Math.max(...days.map(([, l]) => minutes(l)));
-    out.push({ id: `${sid}-${kit}-${goal}`, name: `${sp.name} · ${GOALS[goal].name}`, split: sid, kit, goal, level: sp.level, days: days.length, perWeek: days.map(([w]) => w), minutes: mins,
+    out.push({ id: `${sid}-${kit}-${goal}`, name: `${sp.name} · ${GOALS[goal].name}`, split: sid, kit, goal, level: sp.level, days: days.length, perWeek: days.map(([w]) => w), minutes: mins, review: REVIEW,
       summary: `${days.length} days a week, about ${mins} min. ${KITS[kit]}. ${sp.level}.` });
   }
   return (cache = out);

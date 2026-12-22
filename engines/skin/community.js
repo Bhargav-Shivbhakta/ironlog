@@ -33,7 +33,7 @@ export function withTemplate(plan, tpl) {
 
 const item = (kind, id) => `community/${kind}/items/${id}`;
 const fail = (say) => ({ ok: false, say });
-// deps: {port (data/store/community.js), now?: () => ms, online?: () => boolean}
+// deps: {port (data/store/firestore-backend.js createCommunityPort), now?: () => ms, online?: () => boolean}
 export function createCommunity({ port, now = Date.now, online = () => (typeof navigator === 'undefined' ? true : navigator.onLine !== false) }) {
   const guard = async (fn) => {
     if (!online()) return fail('You are offline. Nothing was sent.');

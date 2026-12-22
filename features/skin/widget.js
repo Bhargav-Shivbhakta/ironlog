@@ -82,8 +82,9 @@ export function installSkin({ model: m, app, registry, look = () => document.doc
   }
   function redrawSheet(force) {
     if (!handle || !handle.el.isConnected || !name) return; if (!force && X && (name === 'guide' || X.live)) return; const c = SHEETS[name](m, D), body = handle.body, y = body.scrollTop, fa = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act, inSheet = handle.el.contains(document.activeElement), typing = inSheet && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-    if (typing && !force) return; const caret = typing ? [document.activeElement.id, document.activeElement.selectionStart] : null; setHead(handle.el.querySelector('h3'), c); body.innerHTML = c.b; body.scrollTop = y; let f = handle.el.querySelector('.sheet-foot'); if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
+    if (typing && !force) return; const back = keepFocus(handle.el); const caret = typing ? [document.activeElement.id, document.activeElement.selectionStart] : null; setHead(handle.el.querySelector('h3'), c); body.innerHTML = c.b; body.scrollTop = y; let f = handle.el.querySelector('.sheet-foot'); if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
     if (caret && caret[0]) { const el = handle.el.querySelector('#' + caret[0]); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(caret[1], caret[1]); } catch { /* not text */ } } } else if (fa && inSheet) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
+    back();          // a control that went away (a button that opened choices): the nearest one
   }
   const closeSheet = () => { if (!handle) return; if (name === 'newkey') app.act.nkcancel(); if (X) X.stop(); const h = handle; handle = null; name = null; h.close(true); };
 

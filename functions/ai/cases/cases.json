@@ -405,6 +405,7 @@
   {"task": "calendar.fromText", "input": {"text": "Swim gala on Saturday 9 January, 10am to 1pm, City Pool.", "today": "2026-12-22"}},
   {"task": "calendar.fromImage", "input": {"image": {"mediaType": "image/png", "data": "iVBORw0KGgo="}, "today": "2026-12-22"}},
   { "task": "grocery.listFromText", "input": { "text": "For the sauce: 2 tins tomatoes, 1 onion, basil #dinner", "known": ["Onions"] }, "expect": { "lines": 3 } },
-  { "task": "grocery.pantryFromPhoto", "input": { "image": { "mediaType": "image/png", "data": "iVBORw0KGgo=" }, "known": ["Eggs"] }, "expect": { "items": "what is visible only" } }
- ]
+  { "task": "grocery.pantryFromPhoto", "input": { "image": { "mediaType": "image/png", "data": "iVBORw0KGgo=" }, "known": ["Eggs"] }, "expect": { "items": "what is visible only" } },
+    {"task":"diet.importRecipe","input":{"url":"https://example.com/invented-dal"},"expect":{"name":"string"}}
+  ]
 }

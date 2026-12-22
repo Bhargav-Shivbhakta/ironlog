@@ -83,6 +83,7 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   const iconMap = { file: `design/kit/icons-more-${hash8(moreSvg)}.svg`, names: more.map((x) => x.name) }; put(iconMap.file, moreSvg);
   const flat = flatNames(cssIn.filter((x) => x.startsWith('features/'))); for (const [f, b] of Object.entries(flat)) fs.copyFileSync(path.join(OUT, assets[f]), path.join(OUT, 'assets', b));       // unique by path (tools/release/css.js flatNames)
   // 3. files that chunks reach by new URL('./x', import.meta.url), and the icon sprite
+  put('reference/cancel-guides.json', fs.readFileSync(path.join(ROOT, 'reference/cancel-guides.json'))); assets['reference/cancel-guides.json'] = 'reference/cancel-guides.json';
   put('reference/skin-clash.json', fs.readFileSync(path.join(ROOT, 'reference/skin-clash.json'))); assets['reference/skin-clash.json'] = 'reference/skin-clash.json';
   // self-hosted fonts (design/kit/fonts.css, review M7) sit beside the built kit CSS; the pinned barcode reader (features/grocery/camera.js ZXING) keeps its path
   for (const f of fs.readdirSync(path.join(ROOT, 'design/kit/fonts')).filter((x) => x.endsWith('.woff2'))) put('design/kit/fonts/' + f, fs.readFileSync(path.join(ROOT, 'design/kit/fonts', f)));

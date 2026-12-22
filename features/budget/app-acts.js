@@ -27,7 +27,7 @@ export function appActs({ m, eng, D, app, services, show, redraw, reload, done, 
   const A_ = {
     currency: () => A_.sec('currency'),
     setcur: async (c) => { const r = await eng.setCurrency(c); if (r.ok === false) return done({ msg: r.error, noUndo: true, error: true }); await reload(); return done({ msg: r.msg, undo: r.undo, noUndo: !r.undo }); },
-    sec: async (id) => { A.sec = id; A.form = null; A.from = null; if (id === 'bank') await bankCfg(); if (id === 'tax' && !Object.keys(A.tax.f).length) A.tax.f = { year: String(+today().slice(0, 4) - 1), filing: 'Single' }; await show('sec'); },
+    sec: async (id) => { if (id === 'repeats') return show('subs'); A.sec = id; A.form = null; A.from = null; if (id === 'bank') await bankCfg(); if (id === 'tax' && !Object.keys(A.tax.f).length) A.tax.f = { year: String(+today().slice(0, 4) - 1), filing: 'Single' }; await show('sec'); },
     add: async (id) => { const sp = app.specOf(id), f = {}; (sp.fields || []).forEach((x) => { f[x.k] = x.type === 'check' ? false : ''; }); if (id === 'bills') f.freq = 'monthly'; if (id === 'accounts') { f.type = 'Checking'; f.compound = '12'; } if (id === 'income') f.frequency = 'Monthly'; if (id === 'categories') { f.color = '#AD7B20'; f.rollover = false; }
       A.form = { sec: id, id: '', scope: 'personal', f, err: '' }; if (id === 'bills') f.categoryId = (D.book.personal.categories[0] || {}).id || ''; await show('form'); },
     row: async (a) => { const [sec, scope, id] = a.split('|'), rec = find(D.book, scope, keyOf(sec), id); if (!rec) return; A.form = { sec, id, scope, f: app.specOf(sec).toForm(rec), err: '' }; await show('form'); },

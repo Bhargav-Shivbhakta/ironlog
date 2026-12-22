@@ -552,7 +552,7 @@ service cloud.firestore {
       allow get, list: if landingAdmin();
     }
 
-    // ---------- Skin community (engines/skin/community.js, data/store/community.js) ----------
+    // ---------- Skin community (engines/skin/community.js, data/store/firestore-backend.js) ----------
     // Shared routines and product reviews. Signed-in people read an item once a moderator has set state 'live' (admin SDK:
     // functions/scripts/community-queue.js). Every new or edited item is 'pending' again. An item holds NO user id, email or photo:
     // who wrote it is in community/owners/items/{id}, readable by that person alone. At most 5 new items a day each, one review

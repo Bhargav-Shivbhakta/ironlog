@@ -17,6 +17,7 @@ test('a chore and the block linked to it are listed once, never twice and never 
   assert.equal(html.split('<b>Clean the fridge</b>').length - 1, 1);
   assert.equal(titleKey('Pay  Rent'), titleKey('rent'));
   assert.deepEqual(without([{ kind: 'chore', id: 'c1', title: 'X' }], [{ kind: 'block', id: 'b1', title: 'x ' }]), []);
+  assert.deepEqual(without([{ kind: 'chore', id: 'c1', title: 'Old name' }], [{ kind: 'chore', id: 'c1', title: 'New name' }]), []);      // the same item, renamed
   assert.equal(unique([{ kind: 'a', id: 1, title: 'Y' }, { kind: 'b', id: 2, title: 'y' }]).length, 1);
   assert.doesNotMatch(cardsHTML(model({ ...d, state: {} })).join(''), /Skip any of them/);
 });
@@ -64,5 +65,5 @@ test('Photos: a widget shows its own pictures; favourites, order and position fo
 
 test('the Clock is loaded for ringing only when something could ring', () => {
   assert.equal(mayRing([], null), false); assert.equal(mayRing([{ on: false }], { timers: [{ run: false }] }), false);
-  assert.equal(mayRing([{ on: true }]), true); assert.equal(mayRing([], { timers: [{ run: true }] }), true); assert.equal(mayRing([], { focusLive: { phase: 'work' } }), true);
+  assert.equal(mayRing([{ on: true }]), true); assert.equal(mayRing([{ id: 'a' }]), true); assert.equal(mayRing([{ deleted: true }]), false); assert.equal(mayRing([], { timers: [{ run: true }] }), true); assert.equal(mayRing([], { focusLive: { phase: 'work' } }), true);
 });

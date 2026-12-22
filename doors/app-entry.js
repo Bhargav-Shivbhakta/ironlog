@@ -7,7 +7,7 @@
 // Nothing of an app is rebuilt here. The layout is features/integration/app-entry.css.
 
 export const APPS = ['training', 'diet', 'todo', 'schedule', 'grocery', 'budget', 'skin', 'chores', 'pledge', 'calendar', 'clock', 'notes', 'water'];
-const TABS = { budget: ['today', 'overview', 'tx', 'bills', 'accounts', 'invest', 'income', 'debt', 'shared', 'forecast', 'tax'], schedule: ['today', 'week', 'routine', 'insights'], calendar: ['month', 'week', 'day', 'list'], water: ['day', 'plan', 'insights', 'settings'], skin: ['today', 'routine', 'shelf', 'photos', 'insights'], pledge: ['today', 'pledges', 'recap', 'partner'], training: ['today', 'progress', 'history', 'programme'] };
+const TABS = { budget: ['today', 'overview', 'tx', 'bills', 'subs', 'accounts', 'invest', 'income', 'debt', 'shared', 'forecast', 'tax'], schedule: ['today', 'week', 'routine', 'insights'], calendar: ['month', 'week', 'day', 'list'], water: ['day', 'plan', 'insights', 'settings'], skin: ['today', 'routine', 'shelf', 'photos', 'insights'], pledge: ['today', 'pledges', 'recap', 'partner'], training: ['today', 'progress', 'history', 'programme'] };
 // the pages of an app that a laptop lists beside its title (each is a route already; "Recently deleted" of Training is reached from History)
 export const PAGE_LINKS = {
   training: ['progress', 'history', 'backup'],

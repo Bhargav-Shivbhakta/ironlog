@@ -99,7 +99,7 @@ export function moreActions(c) {
     D.imp.err = ''; const shared = recipeImport.unpackRecipe(text);
     if (shared) Object.assign(D.imp, { res: { shared: true, items: shared.items }, name: shared.name, servings: shared.servings, method: shared.method });
     else if (/^\s*https?:\/\/\S+\s*$/.test(text)) { D.imp.busy = true; c.redraw(); const r = await services.recipeFromLink({ url: text.trim() }); D.imp.busy = false;
-      if (!r.ok) D.imp.err = r.code === 'not_configured' ? 'Reading web pages is not switched on. Copy the ingredient list and paste it here.' : r.say;
+      if (!r.ok) D.imp.err = r.code === 'not_configured' ? 'Reading web pages is not switched on. Copy the ingredient list and paste it here.' : r.code === 'not_found' ? 'No recipe found on that page. Copy the ingredient list and paste it here.' : r.say;
       else Object.assign(D.imp, { res: { lines: recipeImport.matchLines(m.S.foods, r.lines) }, name: r.name, servings: r.servings, method: text.trim() }); }
     else { const lines = recipeImport.parseText(text); if (!lines.length) D.imp.err = 'Paste at least one ingredient, one per line.'; else Object.assign(D.imp, { res: { lines: recipeImport.matchLines(m.S.foods, lines) }, name: D.imp.name || '', servings: D.imp.servings || 1, method: '' }); }
     c.redraw();

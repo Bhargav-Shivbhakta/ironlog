@@ -3,7 +3,7 @@ import { ic, esc, btn, plural, seg } from './html.js';
 import { DISCLAIMER, REASONS, PART_NAMES } from '../../engines/skin/community.js';
 
 const note = (text, icn = 'info', cls = '') => `<div class="notice${cls}" role="status">${ic(icn)}<div class="notice-text"><p>${esc(text)}</p></div></div>`;
-const sw = (chg, label, on) => `<label class="toggle-row"><span>${label}</span><input type="checkbox" class="toggle" role="switch" data-chg="${chg}"${on ? ' checked' : ''}></label>`;
+const sw = (chg, label, on) => `<label class="toggle-row"><span>${label}</span><input type="checkbox" class="toggle" role="switch" id="sk-t-${chg}" data-chg="${chg}"${on ? ' checked' : ''}></label>`;
 const health = () => `<p class="prose-2 sk-disc">${ic('info', 'icon--s')}<span>${esc(DISCLAIMER)}</span></p>`;
 const on = (app) => !!(app.A.settings && app.A.settings.community);
 const who = (x) => x.by || 'Anonymous';

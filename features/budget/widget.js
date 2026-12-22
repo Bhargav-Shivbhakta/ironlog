@@ -11,7 +11,7 @@ import { parseAmt } from './model.js';
 import { niceDate } from './html.js';
 import { pctTotalText, importResult, importFoot } from './sheets.js';
 
-const DETENT = { forecast: 'large', groups: 'large', alerts: 'large', history: 'large', reviews: 'large', networth: 'large', whatif: 'large', settleup: 'large', advisor: 'large', assistant: 'large', sec: 'large', form: 'large', menu: 'medium', tx: 'large', month: 'large', needs: 'medium', review: 'large', import: 'large', autos: 'large', services: 'medium' };
+const DETENT = { subs: 'large', forecast: 'large', groups: 'large', alerts: 'large', history: 'large', reviews: 'large', networth: 'large', whatif: 'large', settleup: 'large', advisor: 'large', assistant: 'large', sec: 'large', form: 'large', menu: 'medium', tx: 'large', month: 'large', needs: 'medium', review: 'large', import: 'large', autos: 'large', services: 'medium' };
 // deps: {model, registry, look?, ownerHousehold?, services?}  services = createServices(...) or null (the Connections sheet then shows every service as off)
 export function installBudget({ model: m, registry, look = () => document.documentElement.dataset.look || 'precision', services = null, ownerHousehold = false, bus = null, addTask = null, call = null }) {
   const eng = m.engine; m.ownerHousehold = ownerHousehold;
@@ -19,7 +19,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
   const EXTRA = ['history', 'reviews', 'networth', 'whatif', 'settleup', 'advisor', 'assistant', 'forecast', 'groups', 'alerts'];
   const lazy = () => (lp = lp || import('./lazy.js'));
   const APPSHEETS = ['menu', 'hub', 'sec', 'form', ...EXTRA];
-  async function ensureApp() { if (appBox) return; const L = await lazy(); appBox = L.createBudgetApp({ m, eng, D, services }); Object.assign(SHEETS, appBox.sheets, { menu: appBox.sheets.hub }); appActsMap = L.appActs({ m, eng, D, app: appBox, services, show, redraw, reload, done, closeSheet: () => closeSheet() }); extra = L.createExtras({ m, eng, D, services, done, show, redraw, reload }); const more = L.createMore({ m, eng, D, done, show, redraw, call }); Object.assign(extra.sheets, more.sheets); Object.assign(extra.acts, more.acts); const b0 = extra.bind; extra.bind = (b, t) => more.bind(b, t) || b0(b, t); Object.assign(SHEETS, extra.sheets); }
+  async function ensureApp() { if (appBox) return; const L = await lazy(); appBox = L.createBudgetApp({ m, eng, D, services }); Object.assign(SHEETS, appBox.sheets, { menu: appBox.sheets.hub }); appActsMap = L.appActs({ m, eng, D, app: appBox, services, show, redraw, reload, done, closeSheet: () => closeSheet() }); extra = L.createExtras({ m, eng, D, services, done, show, redraw, reload }); const more = L.createMore({ m, eng, D, done, show, redraw, call }); subs = L.createSubs({ m, eng, D, done, show, call, app: appBox, redraw: () => { drawPage(); return redraw(true); } }); Object.assign(extra.sheets, subs.sheets); Object.assign(extra.acts, subs.acts); const b1 = more.bind, bs = subs.bind; more.bind = (b, t) => bs(b, t) || b1(b, t); Object.assign(extra.sheets, more.sheets); Object.assign(extra.acts, more.acts); const b0 = extra.bind; extra.bind = (b, t) => more.bind(b, t) || b0(b, t); Object.assign(SHEETS, extra.sheets); }
   let handle = null, name = null, ready = null; const D = { tx: null, err: '', imp: null, review: [], settings: {}, toggles: [] };
   if (typeof document !== 'undefined' && !document.querySelector('link[data-budget-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./budget.css', import.meta.url).href; l.dataset.budgetCss = ''; document.head.append(l); }
   let started = false;
@@ -43,7 +43,8 @@ export function installBudget({ model: m, registry, look = () => document.docume
   }
   // ---------- the laptop pages (laptop.js): loaded only when the app's own page is opened on a wide screen ----------
   const PG = { el: null, code: null, P: null, kit: null };
-  const pageCtx = () => ({ m, D, P: PG.P, app: appBox, draw: drawPage, go: (t) => { PG.P.tab = t; PG.P.menu = false; if (location.hash !== '#budget-' + t) location.hash = '#budget-' + t; return drawPage(); }, appActs: () => appActsMap });
+  let subs = null;
+  const pageCtx = () => ({ m, D, P: PG.P, app: appBox, subs, draw: drawPage, go: (t) => { PG.P.tab = t; PG.P.menu = false; if (location.hash !== '#budget-' + t) location.hash = '#budget-' + t; return t === 'subs' ? subs.load().then(drawPage) : drawPage(); }, appActs: () => appActsMap });
   function drawPage() {
     if (!PG.el || !PG.el.isConnected || !PG.code || !D.book || !m.state.v) return;
     const back = PG.kit.keepFocus(PG.el), a = document.activeElement, pos = a && PG.el.contains(a) && a.selectionStart != null ? a.selectionStart : null, field = a && PG.el.contains(a) && a.dataset.bind, y = window.scrollY;
@@ -62,7 +63,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
       bus && bus.on && bus.on('budget.changed', drawPage);
     }
     if (PG.el !== el) { PG.el = el; const typed = (e) => { const t = e.target; if (t.dataset && (t.dataset.bind || '').startsWith('lp.')) PG.code.pageInput(pageCtx(), t); }; el.addEventListener('input', (e) => { if (e.target.tagName !== 'SELECT') typed(e); }); el.addEventListener('change', (e) => { if (e.target.tagName === 'SELECT') typed(e); }); }
-    PG.P.tab = tab || 'today'; PG.P.menu = false; drawPage();
+    PG.P.tab = tab || 'today'; PG.P.menu = false; if (PG.P.tab === 'subs') await subs.load(); drawPage();
   }
   const say = (message, undo, kind, own) => {
     const show = () => { toast({ message, kind, action: own || undo ? own || { label: 'Undo', run: async () => { await undo(); await refresh(); toast({ message: 'Undone' }); placeToast(); } } : null }); placeToast(); };
@@ -78,6 +79,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
     if (n === 'tx' && D.tx.id && !D.toggles.length) loadToggles().then(() => redrawSheet(true)).catch(() => {});
     if (n === 'review') await loadReview();
     if (n === 'sec' || n === 'form' || n === 'menu' || EXTRA.includes(n)) { await loadData(); if (!D.toggles.length) await loadToggles(); }
+    if (n === 'subs') await subs.load();
     if (n === 'autos') D.settings = await eng.settings();
     if (n === 'services') await loadToggles();
     if (false) { D.toggles = services ? await services.toggles((await eng.settings()).services || {}) : [{ id: 'bank', title: 'Bank connection', ready: false, disabled: true, on: false, why: 'Not set up yet. Add spending by hand, or import a file.' }, { id: 'receipts', title: 'Receipt photos', ready: false, disabled: true, on: false, why: 'Not set up yet. Type the total instead.' }]; }
@@ -213,6 +215,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
     Promise.resolve(f(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); placeToast(); });
   }, true);
   const bankAuto = async () => { if (!services || !((await eng.settings()).services || {}).bank) return; const { autoImport } = await import('../../engines/budget/services/bank-import.js'), r = await autoImport({ eng, services }); if (r.added) { await refresh(); say(`${r.added} new from your bank`, r.undo, 'ok'); } };
-  const startAutos = async () => { const L = await lazy(); autos = L.wireAutomations({ bus, engine: eng, ownerHousehold, addTask, notify: ({ message, undo, action }) => { refresh().catch(() => {}); say(message, undo, 'ok', action); } }); await autos.repeats(); bankAuto().catch(() => {}); const nw = await eng.recordNetWorth().catch(() => null); if (nw && nw.changed) D.set = await eng.settings(); };
+  const subsSync = async () => { if (!(((await eng.settings()).subs || {}).items || []).length) return; await ensureApp(); await subs.sync(); };
+  const startAutos = async () => { const L = await lazy(); autos = L.wireAutomations({ bus, engine: eng, ownerHousehold, addTask, notify: ({ message, undo, action }) => { refresh().catch(() => {}); say(message, undo, 'ok', action); } }); await autos.repeats(); bankAuto().then(subsSync).catch(() => {}); const nw = await eng.recordNetWorth().catch(() => null); if (nw && nw.changed) D.set = await eng.settings(); };
   return { refresh, show, open: show, mountApp, acts: Object.keys(act), model: m, get automations() { return autos; }, section: async (id) => { await ensureApp(); return appActsMap.sec(id); }, ensureApp };
 }

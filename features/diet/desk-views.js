@@ -112,6 +112,29 @@ export function recipeScreen(m, D) {
 }
 
 // ---------- Cook together ----------
+// the pot: who gets how much, a guest's share and what is left over
+export function potShares(m, C, rec) {
+  const pot = isPot(rec), made = pot ? +rec.batch.cookedG || 0 : +rec.servings || 0;
+  const shares = C.people.map((p, i) => ({ name: p.name, guest: !(p.me || p.household), n: pot ? Math.round(p.me || p.household ? potPlateG(m.S, rec, p.me ? m.me : p.id) : made / plates(rec)) : +((C.portions[i] || {}).servings) || 0 }));
+  const used = shares.reduce((s, x) => s + x.n, 0);
+  return { shares, used, left: Math.max(0, Math.round((made - used) * 10) / 10), made: Math.max(made, used), unit: pot ? ' g' : '' };
+}
+// the household plates that can be logged: my own, and another person's when they gave me Diet edit
+export const platePeople = (C) => C.people.map((p, i) => ({ person: p.me ? null : p.id, name: p.name, servings: (C.portions[i] || {}).servings || 1, ok: !!(p.me || (p.household && C.editable[p.id])) })).filter((x) => x.ok);
+function potCard(m, D, C, P, rec) {
+  const S = potShares(m, C, rec), cls = (i) => (S.shares[i].guest ? 'gs' : 'p' + (i % 3)), n = platePeople(C).length;
+  const bar = S.used ? `<div class="dk-split" role="img" aria-label="${esc(S.shares.map((x) => x.name + ' ' + x.n + S.unit).concat(S.left ? [S.left + S.unit + ' left over'] : []).join(', '))}">${S.shares.map((x, i) => `<i style="flex:${x.n}" class="${cls(i)}"></i>`).join('')}${S.left ? `<i style="flex:${S.left}" class="left"></i>` : ''}</div>
+    <p class="dk-legend dk-wrap">${S.shares.map((x, i) => `<span><i class="eat ${cls(i)}"></i>${esc(x.name)}, ${fmt(x.n)}${S.unit}${x.guest ? ', guest' : ''}</span>`).join('')}${S.left ? `<span><i class="eat left"></i>${fmt(S.left)}${S.unit} left over</span>` : ''}</p>` : '';
+  const label = n < 2 ? 'Log my plate' : n === 2 ? 'Log both plates' : 'Log all plates';
+  return `<section class="dk-cd">${head('The pot', S.made ? `<span class="m">${fmt(S.made)}${S.unit ? S.unit : S.made === 1 ? ' serving' : ' servings'}</span>` : '')}${bar}<div class="dk-row">${pri('x.cstart', 'Start cooking', 'chef-hat')}${sec('x.plates', label, 'check')}${D.ports && D.ports.grocery ? sec('a.cshop', 'Add to Grocery', 'shopping-basket') : ''}</div></section>`;
+}
+// while cooking: the method step by step and the ingredients, nothing else
+export const stepsOf = (method) => String(method || '').split(/\n+|(?<=[.!?])\s+(?=[A-Z0-9])/).map((x) => x.replace(/^\s*\d+[.)]\s*/, '').trim()).filter(Boolean).slice(0, 40);
+function cookingScreen(m, C, rec, ing) {
+  const done = C.steps || {}, list = stepsOf(rec.method);
+  const steps = list.length ? group(list.map((t, i) => `<li><button type="button" class="dk-gr" data-act="d.x.cstep|${i}" aria-pressed="${!!done[i]}">${ic(done[i] ? 'square-check-big' : 'square', 'icon--s')}<span class="dk-tx"><b>${esc(t)}</b></span></button></li>`)) : '<p class="dk-p">No method written for this recipe.</p>';
+  return { r: pri('x.cstop', 'Done cooking', 'check'), b: `<div class="dk-row"><span class="dk-tile">${ic('cooking-pot')}</span><h4 class="dk-h2" tabindex="-1">${esc(rec.name)}</h4></div><div class="dk-cols dk-320"><div class="dk-col">${head('Method')}${steps}</div><aside class="dk-side" aria-label="Ingredients">${ing}</aside></div>` };
+}
 export function cookScreen(m, D) {
   const C = D.app.cook, P = C.people, all = C.res ? [...C.res.ok, ...C.res.maybe, ...C.res.blocked] : [], sel = all.find((x) => x.recipeId === C.sel);
   const whole = sheetCook.cook(m, D).b;                 // the meal chips, each person's recipes, guests and the checks are the same controls as on the phone
@@ -122,13 +145,13 @@ export function cookScreen(m, D) {
   const found = sel.per.filter((x) => x.level !== 'none' && x.level !== 'confirm'), t = C.ticks || {}, lines = (C.shop && C.shop.lines) || [];
   const cards = P.map((p, i) => { const po = C.portions[i] || {}, n = recipeServingN(m.S, rec, p.me ? m.me : p.id), k = po.servings != null && !(isPot(rec)) ? po.servings : 1;
     return `<section class="dk-cd"><div class="dk-row"><span class="dk-av" aria-hidden="true">${esc(p.name.slice(0, 1))}</span><h4>${esc(p.name)}</h4></div><p class="dk-mn">${isPot(rec) ? (p.me || p.household ? fmt(potPlateG(m.S, rec, p.me ? m.me : p.id)) + ' g' : 'Guest') : k + (k === 1 ? ' serving' : ' servings')}<span>${fmt(n.calories * k)} kcal, ${fmt(n.protein * k)} g protein</span></p><div class="dk-row">${isPot(rec) ? '' : sec('x.ck|' + i + '|-1', 'Less', 'minus') + sec('x.ck|' + i + '|1', 'More', 'plus')}${p.me || p.household ? '' : pl('a.cp.del|' + i, 'Remove ' + esc(p.name))}</div></section>`; }).join('');
-  const total = C.portions.reduce((s, p) => s + (+p.servings || 0), 0);
-  const pot = `<section class="dk-cd">${head('The pot', total ? `<span class="m">${total} ${total === 1 ? 'serving' : 'servings'}</span>` : '')}${total && !isPot(rec) ? `<div class="dk-split" role="img" aria-label="${esc(P.map((p, i) => p.name + ' ' + (C.portions[i].servings || 0)).join(', '))}">${P.map((p, i) => `<i style="flex:${+C.portions[i].servings || 0}" class="p${i % 3}"></i>`).join('')}</div><p class="dk-muted">${esc(P.map((p, i) => p.name + ', ' + (C.portions[i].servings || 0)).join(' · '))}</p>` : ''}<div class="dk-row">${pri('x.rlog|' + rec.id, 'Log my plate', 'check')}${D.ports && D.ports.grocery ? sec('a.cshop', 'Add to Grocery', 'shopping-basket') : ''}</div></section>`;
+  const pot = potCard(m, D, C, P, rec);
   const conf = P.filter((p) => p.confirm), warn = found.map((x) => `<section class="dk-cd dk-acc"><p class="dk-p"><b>${esc(x.name)}.</b> ${esc(x.lines.join(' ') || 'Check first')}</p></section>`).join('') +
     conf.map((p) => `<section class="dk-cd dk-acc"><p class="dk-p"><b>${esc(p.name)} keeps allergies private.</b> Ask them to confirm this meal before you cook.</p><button type="button" class="btn btn--neutral btn--s" data-act="d.a.cc|${esc(p.id)}" aria-pressed="${!!(C.confirmed || {})[C.sel + '|' + p.id]}">${esc(p.name)} confirmed this meal</button></section>`).join('') +
     (found.length || conf.length ? '' : `<p class="dk-p">${sheetCook.NO_FINDING}. ${sheetCook.CHECK_PACKS}</p>`);
   const ticked = lines.filter((l) => t[C.sel + '|' + l.foodId]).length;
   const ing = `<div>${head('Ingredients', `<span class="m">${ticked} of ${lines.length}</span>`)}${group(lines.map((l) => { const on = !!t[C.sel + '|' + l.foodId]; return `<li><button type="button" class="dk-gr" data-act="d.a.ct|${esc(l.foodId)}" aria-pressed="${on}">${ic(on ? 'square-check-big' : 'square', 'icon--s')}<span class="dk-tx"><b>${esc(l.name)}, ${esc(amt(l, Math.round(l.qty * 100) / 100))}</b></span></button></li>`; }))}</div>`;
+  if (C.cooking === rec.id) return cookingScreen(m, C, rec, ing);
   const dish = `<div class="dk-row"><span class="dk-tile">${ic('cooking-pot')}</span><div><h4 class="dk-h2">${esc(sel.name)}</h4><p class="dk-sub">${esc(C.slot || 'All recipes')}, ${P.length} ${P.length === 1 ? 'person' : 'people'}</p></div><span class="dk-row dk-right">${all.filter((x) => x.recipeId !== C.sel).slice(0, 3).map((x) => `<button type="button" class="dk-chip" data-act="d.a.cr|${x.recipeId}">${esc(x.name)}</button>`).join('')}${pl('sheet|recipes', 'Add a recipe', 'plus')}</span></div>`;
   return { r, b: dish + `<div class="dk-cols dk-320"><div class="dk-col"><div class="dk-people">${cards}</div>${pot}</div><aside class="dk-side" aria-label="Checks and ingredients">${warn}${ing}</aside></div>` + all2 };
 }
@@ -151,7 +174,7 @@ function eatenSvg(E) {
 export function progressScreen(m, D) {
   const range = D.app.range || 30, from = addDays(D.today, -range), W = (D.app.weights || []).filter((w) => w.date >= from), goal = m.v.targets && m.v.targets.goalWeightKg > 0 ? +m.v.targets.goalWeightKg : null;
   const rows = (D.app.prog || []).slice(-range).filter((x) => x.eaten), hit = rows.filter((x) => x.proteinOk).length, T = W.length > 1 ? trendLine(W) : null, last = W.length ? (T ? T.end : W[W.length - 1].weight) : null;
-  const r = `<span class="dk-seg" role="radiogroup" aria-label="Range">${[7, 30, 90].map((n) => `<button type="button" role="radio" aria-checked="${n === range}" data-act="d.a.range|${n}">${n} days</button>`).join('')}</span>` + sec('sheet|goals', 'Goals', 'target');
+  const r = `<span class="dk-seg" role="radiogroup" aria-label="Range">${[7, 30, 90, 365].map((n) => `<button type="button" role="radio" aria-checked="${n === range}" data-act="d.a.range|${n}">${n === 365 ? '1 year' : n + ' days'}</button>`).join('')}</span>` + sec('sheet|goals', 'Goals', 'target');
   const trend = !T ? '' : Math.abs(T.weekly) < 0.035 ? ' Trend: holding steady.' : ` Trend: ${T.weekly < 0 ? 'down' : 'up'} ${Math.abs(T.weekly) < 0.05 ? 'under 0.1' : Math.round(Math.abs(T.weekly) * 10) / 10} kg a week.`;
   const change = W.length > 1 ? Math.round((W[W.length - 1].weight - W[0].weight) * 10) / 10 : 0;
   const cards = (D.cards || []).slice(0, 3).map((c) => gr(esc(c.headline), esc(c.support), pl('sheet|insights', 'Why?')));
@@ -180,6 +203,16 @@ export function deskActions(c) {
     },
     'x.addlow': async (pid) => { const a = await m.addToList([pid]); await c.refresh(); c.say({ msg: a.length ? 'Added to your list' : 'Already on your list', action: a.length ? { label: 'Undo', run: async () => { await m.removeFromList([pid]); await c.refresh(); } } : null }); },
     'x.open': async (mode) => { await c.show('log'); await c.act['l.new'](mode); },
+    'x.cstart': async () => { const C = D.app.cook; C.cooking = C.sel; C.steps = {}; try { D.wake = await navigator.wakeLock.request('screen'); } catch { /* not offered here */ } c.redraw(); },
+    'x.cstop': async () => { D.app.cook.cooking = null; if (D.wake) D.wake.release().catch(() => {}); D.wake = null; c.redraw(); },
+    'x.cstep': async (i) => { const C = D.app.cook; C.steps[i] = !C.steps[i]; c.redraw(); },
+    'x.plates': async () => {
+      const C = D.app.cook, who = platePeople(C), res = await c.engine.diary.logTogether(D.today, { recipeId: C.sel, slot: C.slot || '', plates: who });
+      const names = (ids) => who.filter((x) => ids.includes(x.person || m.me)).map((x) => (x.person ? x.name : 'your')).join(' and ');
+      await c.refresh();
+      if (!res.ok) return c.say({ msg: res.already && res.already.length ? 'Already logged.' : 'Could not log the plates.' });
+      c.say({ msg: (res.logged.length === 1 ? 'Plate logged' : res.logged.length + ' plates logged') + (res.already.length ? ', ' + names(res.already) + ' already logged' : ''), action: { label: 'Undo', run: async () => { await res.undo(); await c.refresh(); } } });
+    },
     'x.cmore': async () => { D.cookMore = D.cookMore === false; },
     'x.ck': async (a) => {
       const [i, d] = a.split('|'), C = D.app.cook, p = C.people[+i], r = rec(C.sel); if (!p || !r) return;

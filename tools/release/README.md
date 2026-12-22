@@ -24,8 +24,11 @@
 | `e2e-emulator.js` | the runbook end to end on the Auth + Firestore emulators |
 | `rollback/` | the rule that was live before, for an emergency rules rollback |
 | `rules-diff.js` | compares the live rules text (copied from the console) with `rollback/` before the first rules deploy |
+| `migrate-admin.js` | `migrate-app.js --admin`: the same copy with the Admin SDK (no passwords), every write checked against the limits the rules put on an owner |
+| `release-ops.js` | the release workflow's logic (`.github/workflows/release.yml`, docs/RELEASE-BROWSER.md): inputs, owners secret, index-deletion guard, RELEASED, cache versions, the held routing patch (`pack` for the lead; applied from memory in the runner), privacy check |
+| `live-rules.js`, `sa-preflight.js`, `live-probe.js` | the published rules vs rollback / this file; missing service-account permissions; the live site after a release or rollback |
 
-`npm ci --prefix tools/release` installs the web SDK for `migrate-app.js`. Tests: `node --test tools/release/*.test.js test/migration/*.test.js`.
+`npm ci --prefix tools/release` installs the web SDK for `migrate-app.js`. Tests: `node --test tools/release/*.test.js test/migration/*.test.js` (the workflow: `release-ops.test.js`, the admin copy: `migrate-admin.test.js`; on the emulator both modes run in `e2e-emulator.js`).
 
 ## End-to-end runbook test (emulators, on GitHub)
 ```

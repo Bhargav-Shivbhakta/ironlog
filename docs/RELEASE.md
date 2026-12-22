@@ -22,6 +22,9 @@ Users → "User UID". Never write uids, emails or names into the repo.
 > - In the new app, on that account, do **not** use **Delete account**, **Sign out everywhere** (it also signs the old Hub out on
 >   both phones) or **Change password** (it changes the old Hub's shared password too). The partner's own account is not affected.
 
+> **No terminal?** The same steps run from the browser as the GitHub workflow *Release (manual)*: [RELEASE-BROWSER.md](RELEASE-BROWSER.md)
+> (Admin SDK, no passwords; dry run by default; every run waits for your approval).
+
 ---
 
 ## A. Once, before the first release

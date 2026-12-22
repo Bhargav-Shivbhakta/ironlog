@@ -39,10 +39,10 @@ export function createToday(deps) {
     dupes.observe(root, { childList: true, subtree: true });
   };
   // a laptop: a block of "Your day" opens in the side panel (detail.js), not in a sheet
-  let through = false;
+  let through = false, pressRoot = null;      // on window: the Schedule widget listens on document in the capture phase
   const blockPress = (e) => {
     const b = !through && !S.edit && window.innerWidth >= 701 && e.target.closest?.('.board .widget[data-type="schedule"] [data-act^="s.b.open|"]'); if (!b) return;
-    e.preventDefault(); e.stopPropagation(); const root = e.currentTarget;
+    e.preventDefault(); e.stopPropagation(); const root = pressRoot;
     import('./detail.js').then((m) => m.openDetail(b.dataset.act.slice(9), { hub: getHub, root, render, open: (app) => deps.open?.(app),
       openSheet: (ref) => { const el = root.querySelector(`[data-act="s.b.open|${CSS.escape(ref)}"]`); if (!el) return deps.open?.('schedule'); through = true; el.click(); through = false; } })).catch(() => notify('That did not open. Try again.'));
   };
@@ -161,7 +161,7 @@ export function createToday(deps) {
         root.addEventListener('change', (e) => { const s = e.target.closest?.('select[data-size-of]'); if (s) api.resize(s.dataset.sizeOf, s.value); });
         root.addEventListener('input', (e) => { if (!e.target.matches?.('[data-td-q]')) return; const q = e.target.value.trim().toLowerCase(); root.querySelectorAll('.td-gal li').forEach((li) => { li.hidden = !!q && !li.dataset.name.includes(q); }); });
       }
-      if (!c.paged && !root.__tdBlock) { root.__tdBlock = true; root.addEventListener('click', blockPress, true); }
+      if (!c.paged) { pressRoot = root; window.addEventListener('click', blockPress, true); }     // added once: the same function
       if (S.cards.length) watchDupes(root);
       weather.watch(root);             // the line is already there (same height); the reading arrives when it arrives
       swipe?.unbind(); unbindEdit?.(); swipe = null; unbindEdit = null;
@@ -208,6 +208,6 @@ export function createToday(deps) {
       if (stack && types.includes(stack.dataset.type)) { const list = stackList(timeBand(clock().hour), new Set(S.layout.map((w) => w.type))); fillStack(root, { band: timeBand(clock().hour), stackIdx: list.indexOf(stack.dataset.type) }, () => true); }
       return fillBodies(root, items, { registry, owned, edit: S.edit }).then(() => dedupe(root));
     },
-    destroy() { dupes?.disconnect(); swipe?.unbind(); unbindEdit?.(); io && io.disconnect(); },
+    destroy() { window.removeEventListener('click', blockPress, true); dupes?.disconnect(); swipe?.unbind(); unbindEdit?.(); io && io.disconnect(); },
   };
 }

@@ -25,6 +25,11 @@ module.exports = ({ S, N, I, A, O, HM, IMAGE }) => {
       // A photo can never prove an allergen is absent: whatever the model said, the answer is marked an estimate with allergens NOT verified (the app shows "unknown", never "none").
       finish: (out) => ({ ...out, source: 'photo', isEstimate: true, allergensVerified: false, items: out.items.map((i) => ({ ...i, allergensVerified: false })) }) },
 
+    'diet.importRecipe': { bundle: 'b', model: 'haiku', maxOut: 1500, units: 1,
+      instruction: 'The data is one recipe web page the person linked: its title, the ingredient lines the page publishes, or else its visible text. Return the recipe name, how many servings it makes (only if the page says so) and its ingredient lines, at most 60, one ingredient each with its amount and unit as written, for example "200 g red lentils". Leave out headings, method steps and adverts. Never invent an ingredient or an amount. If the page is not a recipe, return no ingredients.',
+      input: O({ url: S(500, { pattern: '^https://[^\\s<>]+$' }) }), output: O({ name: S(80), servings: N(0, 50), ingredients: A(S(120), 60) }, ['name', 'ingredients']),
+      prepare: (ctx, a) => require('../diet/recipe-page').prepare(ctx, a) },     // fetches the page under limits; the model sees that, not the address
+
     // ---- Grocery (client: engines/grocery/services.js; the person ticks every line before anything is added) ----------------------
     'grocery.listFromText': { bundle: 'h', model: 'haiku', maxOut: 1500, units: 1, maxBytes: 24 * 1024,
       instruction: 'Turn the text (a shopping request, a recipe, or the caption of a cooking video) into a shopping list of at most 60 lines: one product each, with how many to buy and a unit only when the text gives one. For a dish named without ingredients, list the usual ones. Prefer a name from the known list when it is the same thing. Leave out tap water, instructions, hashtags and adverts. If there is nothing to buy, return no lines.',

@@ -59,10 +59,15 @@ async function run(ctx, req) {
   return idem.guardCall(ctx, key, ctx.plans.BURST.duplicateWindowSec, () => execute(ctx, { uid, task, input, useOwn, plan, flags, ent }), { replay: key.includes('_r_') });
 }
 
-async function execute(ctx, { uid, task, input, useOwn, plan, flags }) {
+async function execute(ctx, { uid, task, input: asked, useOwn, plan, flags }) {
   const t0 = ctx.now(); const log = (o, f = {}) => ctx.log.info('ai', { fn: 'ai', uid, task: task.name, outcome: o, source: useOwn ? 'own' : 'platform', ...f });
+  let input = asked;
   const pre = safety.pre(task.name, input);
   if (pre) { log('safe-path', { reason: pre.reason }); return rules('ai.safePath', { safe: pre.kind, message: pre.reason }); } // no model call, no charge
+  if (task.prepare) {                                  // a task that reads something first (diet.importRecipe): nothing is charged when there is nothing to read
+    const p = await task.prepare(ctx, { uid, input }); if (p.reason) { log('nothing-to-read'); return rules(p.reason); }
+    input = safety.sanitize(p.input, p.shape);
+  }
   let caps = null; let reserved = 0;
   if (!useOwn) {
     const base = ctx.plans.AI_CAPS[plan]; const half = (flags.degradeStep || 0) >= 2 ? 0.5 : 1;

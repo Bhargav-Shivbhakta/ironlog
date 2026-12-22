@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryKv } from '../../data/sync/kv.js';
-import { createServices } from './services.js';
+import { createServices, PATHS } from './services.js';
 import { serverTransport, codeOf } from './server-transport.js';
 import { createDevDiet } from './dev.js';
 
@@ -55,4 +55,11 @@ test('plan: the AI only picks recipes; the engine checks each against the meal a
   const r = await s.plan({ S, options: o, targets: { kcal: 2100, protein: 110, carbs: 250, fat: 60 } }); assert.equal(r.via, 'ai'); assert.equal(r.plan.days.length, 7); assert.equal(r.plan.days[0].slots.find((x) => x.slot === 'Breakfast').recipeId, 'r-eggs');
   const bad = await svc({ aiRun: async () => { throw err('ai.unavailable', 'unavailable'); } }); await bad.s.setFlag('plan', true); const f = await bad.s.plan({ S, options: o }); assert.equal(f.via, 'rules'); assert.ok(f.notice);
   const sw = await s.swap({ S, date: '2026-12-17', mealId: 'm-bf', options: {}, food: { name: 'Oats', kcal: 437 } }); assert.equal(sw.via, 'ai'); assert.deepEqual(sw.options.map((x) => x.recipeId), ['r-eggs']);
+});
+test('recipe link: asks aiRun diet.importRecipe over https; AI off reads as not switched on', async () => {
+  const sent = []; let answer = { ok: true, source: 'ai', proposal: { name: 'Dal', servings: 4, ingredients: ['200 g red lentils'] } };
+  const t = serverTransport({ call: async (name, p) => { sent.push([name, p]); return answer; } });
+  assert.deepEqual(await t(PATHS.recipe, { url: 'http://example.com/dal' }), { recipe: answer.proposal });
+  assert.deepEqual(sent[0], ['aiRun', { task: 'diet.importRecipe', input: { url: 'https://example.com/dal' } }]);
+  answer = { ok: true, source: 'rules', reason: 'feature.off' }; assert.equal((await t(PATHS.recipe, { url: 'https://example.com/dal' })).error.code, 'not_configured');
 });

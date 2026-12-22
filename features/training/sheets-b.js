@@ -1,4 +1,5 @@
 // Sheets, part 2: Plates, Add an exercise, Warm-up, Cardio, Guided session, Save now?, Workout finished.
+import { demo } from './demos.js';
 import { platesPerSide } from '../../engines/training/index.js';
 import { ic, esc, btn, tk, stepRow, effSeg, mmss, fmtN, dfmt, why } from './html.js';
 import { effortName } from './model-read.js';
@@ -54,6 +55,7 @@ export function guided(m, D = {}) {
   if (!ex) return { t: 'Guided session', b: '<p>Nothing left to log.</p>', f: '' };
   const si = ex.sets.indexOf(f.s), last = ex.last[si], el = S.startedAt ? Math.max(0, Math.round((Date.now() - S.startedAt) / 1000)) : 0, step = ex.unit === 'kg' ? 2.5 : 5, sec = ex.repUnit === 'sec';
   b += `<div class="fl-top"><span>Exercise ${L.indexOf(ex) + 1} of ${L.length}</span><span class="grow"></span><span>${ic('clock', 'icon--s')} <span data-el>${mmss(el)}</span></span></div>`;
+  const fig = demo(ex.name, 132); if (fig) b += `<div class="trdemo-box fl-demo">${fig}</div>`;          // how it moves (demos.js)
   b += `<h4 class="fl-name">${esc(ex.name)}</h4><p class="fl-sub">${f.s ? 'Set ' + (si + 1) + ' of ' + ex.sets.length + (last ? ' · last time ' + n2(last[0]) + ' × ' + last[1] : '') : 'All sets logged'}</p>`;
   if (!m.anyDone() && S.overlap && S.overlap.length) b += `<p class="tip" style="padding:0">${ic('info')}<span>You trained ${esc(S.overlap.join(' and '))} yesterday too.</span></p>`;
   if (S.rest.on) b += `<div class="fl-rest" role="group" aria-label="Rest"><span class="wsub">Rest</span><b data-rest>${mmss(m.restLeft())}</b><div class="wrow2">${btn('rest.minus', '−15 s', 'btn--neutral')}${btn('rest.add', '+15 s', 'btn--neutral')}${btn('rest.skip', 'Skip', 'btn--neutral')}</div></div>`;

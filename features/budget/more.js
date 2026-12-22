@@ -36,10 +36,10 @@ export function createMore({ m, eng, D, done, show, redraw, call = null }) {
   const put = (g, msg) => save(groups().map((x) => (x.id === g.id ? g : x)), msg);
 
   // ---------- Alerts ----------
-  const AL = () => ({ bills: true, low: 0, pace: false, ...((D.set || {}).alerts || {}) });
+  const AL = () => ({ bills: true, subs: true, low: 0, pace: false, ...((D.set || {}).alerts || {}) });
   function alerts() {
     const a = AL();
-    return { t: 'Alerts', sub: 'Sent even when Budget is closed', b: err() + `<div class="frow"><span class="lab">Tell me when</span><div class="chips" role="group" aria-label="Alerts"><button type="button" class="chip" aria-pressed="${a.bills}" data-act="b.altog|bills">A bill is due</button><button type="button" class="chip" aria-pressed="${a.pace}" data-act="b.altog|pace">Spending is ahead of pace</button></div></div>` +
+    return { t: 'Alerts', sub: 'Sent even when Budget is closed', b: err() + `<div class="frow"><span class="lab">Tell me when</span><div class="chips" role="group" aria-label="Alerts"><button type="button" class="chip" aria-pressed="${a.bills}" data-act="b.altog|bills">A bill is due</button><button type="button" class="chip" aria-pressed="${a.subs}" data-act="b.altog|subs">Subscriptions</button><button type="button" class="chip" aria-pressed="${a.pace}" data-act="b.altog|pace">Spending is ahead of pace</button></div></div>` +
       inp('al.low', `A balance is under (${m.sym}, empty for never)`, a.low || '', { num: true, ph: '200' }) + (S.msg ? `<p class="wsub" role="status">${esc(S.msg)}</p>` : '') + `<div class="act">${btn('alphone', 'Turn on for this phone', 'btn--secondary', 'bell')}</div>`, f: btn('alsave', 'Save', 'btn--primary', 'check') };
   }
   const setAlerts = async (patch, msg) => { const before = (D.set || {}).alerts || null; await eng.settings({ alerts: { ...AL(), ...patch } }); D.set = await eng.settings(); await done({ msg, undo: async () => { await eng.settings({ alerts: before || { bills: true, low: 0, pace: false } }); D.set = await eng.settings(); } }); };

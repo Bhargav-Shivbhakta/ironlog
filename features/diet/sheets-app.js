@@ -94,7 +94,7 @@ export function progress(m, D) {
   const line = (v, max) => `<line class="ap-line" x1="0" x2="340" y1="${(100 - 100 * v / max).toFixed(1)}" y2="${(100 - 100 * v / max).toFixed(1)}"/>`;
   const avg = logged.length ? Math.round(logged.reduce((s, x) => s + x.kcal, 0) / logged.length) : 0, pav = logged.length ? Math.round(logged.reduce((s, x) => s + x.protein, 0) / logged.length) : 0;
   const hit = logged.filter((x) => x.proteinOk).length, ptop = Math.max(g.protein * 1.3, ...rows.map((x) => x.protein), 1);
-  const seg = `<div class="seg seg--block" role="radiogroup" aria-label="Range">${[7, 30, 90].map((n) => `<button type="button" role="radio" aria-checked="${n === r}" data-act="d.a.range|${n}">${n} days</button>`).join('')}</div>`;
+  const seg = `<div class="seg seg--block" role="radiogroup" aria-label="Range">${[7, 30, 90, 365].map((n) => `<button type="button" role="radio" aria-checked="${n === r}" data-act="d.a.range|${n}">${n === 365 ? '1 year' : n + ' days'}</button>`).join('')}</div>`;
   const chart = (cls, label, inner) => `<svg viewBox="0 0 340 100" width="100%" preserveAspectRatio="none" role="img" aria-label="${label}" class="dw-chart${cls}">${inner}</svg>`;
   return { t: 'Progress', b: seg +
     `<p class="list-head">Calories a day</p>${chart('', `Calories a day for the last ${r} days, goal ${g.calories}`, bars((x) => x.kcal, top, () => true) + line(g.calories, top))}<p class="wsub">${logged.length ? `Average ${fmt(avg)} kcal and ${fmt(pav)} g protein on the ${logged.length === 1 ? '1 day' : logged.length + ' days'} you logged. Dashed line: your goal.` : 'Nothing logged in this range yet.'}</p>` +

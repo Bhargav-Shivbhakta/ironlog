@@ -57,7 +57,7 @@ export async function createBackends({ win, bus, config, importer }) {
     // the Grocery list and chores: the one who started the household always may, anyone else needs edit from them (CEO 2026-12-22)
     household: (kind, id) => createHouseholdPermit({ me: () => identity.me() && identity.me().uid, household: identity.household, levelOf: levels })(householdShareKey(kind, id)) });
   // the Skin community is public data, outside the personal store: its own small port, made when Skin is first opened
-  const community = async () => (await import('../data/store/community.js')).createCommunityPort({ sdk: sdk.firestore, db: sdk.firestore.getFirestore(app), auth });
+  const community = async () => (await import('../data/store/firestore-backend.js')).createCommunityPort({ sdk: sdk.firestore, db: sdk.firestore.getFirestore(app), auth });
   return { community, server: [config.firebase.projectId, auth, check && sdk.appCheck, check], mode, identityParts, dataStore, call: serverCall((n, p) => functions.call(n, p)), plug, levelOf, devSeed: false };
 }
 let cached = new WeakMap();

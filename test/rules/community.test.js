@@ -96,7 +96,7 @@ test('reports: one a person an item, on shared items only, readable by nobody', 
 });
 
 test('the app’s own port and engine work under these rules, end to end', async () => {
-  const [{ createCommunity }, { createCommunityPort }] = await Promise.all([import('../../engines/skin/community.js'), import('../../data/store/community.js')]);
+  const [{ createCommunity }, { createCommunityPort }] = await Promise.all([import('../../engines/skin/community.js'), import('../../data/store/firestore-backend.js')]);
   const port = (uid, name) => createCommunity({ port: createCommunityPort({ sdk: fsSdk, db: who(uid, name)._delegate, auth: { currentUser: { uid, displayName: name } } }), online: () => true });
   const a = port('A', 'Alex Sample'), b = port('B', 'Sam Sample');
   const shared = await a.shareRoutine({ title: 'Calm', template: { am: ['Cleanser'], pm: ['Night cream'], other: [] }, named: true });

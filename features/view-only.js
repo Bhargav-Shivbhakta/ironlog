@@ -17,7 +17,7 @@ const READ = {
   pledge: /^p\.(sheet|sel|ins\.why|sheet\.close|hide)$/,
   chores: /^c\.(open|page|page\.close|lists\.open|all\.open|who\.view|why|ins\.open|fair\.open|menu)$/,
   schedule: /^s\.(day\.open|week\.open|week\.mode|v|v\.day|wk\.day|srch\.go|why|b\.open|cat\.only|rv\.open|menu|lpd|lpw|lpsel|lpclose|lpopen|lpday|lpspan)$/,
-  budget: /^b\.(month|why|rwhy|wiwhy|rrow|hcat|lptab|lpm|lps|lpopen|lpclose|lpfc|lpclear)$/,
+  budget: /^b\.(month|why|rwhy|wiwhy|rrow|hcat|lptab|lpm|lps|lpopen|lpclose|lpfc|lpclear|subs|suopen|suguide|sulow|suback|susort|sukind|sucopy)$/,
   grocery: /^g\.(wk|why|sheet|close|cat|card|more|pcat|pacat|pantry|lap|lapgo|lapsort|lapmore|lapmenuclose|lappickclose|lapitemclose|lapback|lapplace|laponly|lapcat|lapwhy|list|products|prod|lastall|shopstore|shopwhy|near)$/,
   clock: /^ck\.(tab|sheet|sheet\.close|openapp)$/,
   today: /^(a\.|c\.|w\.|i\.|gal\.back|wx\.|ban\.replay|person\.)/,

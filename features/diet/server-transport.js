@@ -55,7 +55,7 @@ export function serverTransport({ call, flags = async () => null }) {
         const rec = body.recipes || [], pick = (n) => rec.find((r) => r.name.toLowerCase() === n.toLowerCase() || n.toLowerCase().includes(r.name.toLowerCase()) || r.name.toLowerCase().includes(n.toLowerCase()));
         return { options: (o.options || []).map((x) => { const r = pick(x.name); return r ? { recipeId: r.id, name: r.name, why: x.why } : null; }).filter(Boolean) };
       }
-      if (path === PATHS.recipe) return fail('not_configured', 'no server task for reading a recipe page yet');   // needs diet.importRecipe {url} -> {name, servings, ingredients: [text]}
+      if (path === PATHS.recipe) return { recipe: await ai('diet.importRecipe', { url: String(body.url).replace(/^http:/i, 'https:') }) };
       return fail('unknown');
     } catch (e) { const c = codeOf(e); return fail(c, e && e.message, e && e.details && e.details.retryAfterSec); }
   };

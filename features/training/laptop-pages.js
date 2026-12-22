@@ -102,7 +102,7 @@ export function programme(m, X, U) {
   return head + `<div class="cols" style="grid-template-columns:minmax(0,1fr) 400px;margin-top:24px"><div>${st('The week', 'Each weekday runs one workout')}${week}<div style="margin-top:16px">${prog}</div></div>${insp}</div>`;
 }
 function emptyStart(X) {
-  const pick = X.starters.map((p) => gr({ act: 'ready|' + p.id, lead: tile('dumbbell'), t: esc(p.name), s: esc(p.summary), cv: 1 }));
+  const pick = X.starters.map((p) => gr({ act: 'ready|' + p.id, lead: tile('dumbbell'), t: esc(p.name), s: esc(p.summary) + (p.review === 'awaiting' ? ' Awaiting coach review.' : ''), cv: 1 }));
   return empty('dumbbell', 'Build your programme', 'Start from a plan, then change any day, exercise or phase. Training fills in weights as you log.', btn('t.sheet|programme', 'Start empty', 'sec', '', ' l') + btn('ready', 'Use a starter', 'pri', '', ' l'),
     `<div class="gh2" style="align-self:stretch;text-align:left;margin-top:36px">Starters</div>${gl([...pick, gr({ act: 't.sheet|csv', lead: tile('upload'), t: 'Import from Strong, Hevy or a file', s: 'Your sessions and lifts come with it', cv: 1 })])}`);
 }
@@ -113,11 +113,11 @@ export function ready(m, X, U) {
   const F = U.rf || (U.rf = { kit: X.kit || 'gym', goal: 'muscle', days: 0 });
   const all = X.ready.filter((p) => p.kit === F.kit && p.goal === F.goal && (!F.days || p.days === F.days)), sel = all.find((p) => p.id === U.rsel) || all[0];
   const filters = `<div class="hr" style="flex-wrap:wrap;gap:12px;margin-bottom:18px">${seg(Object.entries(KITS).map(([k, l]) => ['rf|kit|' + k, l, F.kit === k]), 'Equipment')}${seg(Object.entries(GOALS).map(([k, g]) => ['rf|goal|' + k, g.name, F.goal === k]), 'Goal')}${seg([[0, 'Any'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']].map(([d, l]) => ['rf|days|' + d, l + (d ? ' days' : ' days'), F.days === d]), 'Days a week')}</div>`;
-  const list = all.length ? gl(all.map((p) => gr({ act: 'rsel|' + p.id, x: p === sel ? 'on' : '', cur: p === sel, lead: tile('dumbbell'), t: esc(p.name), s: esc(p.summary), cv: 1 }))) : '<p class="sub">No ready programme fits these choices. Try another number of days.</p>';
+  const list = all.length ? gl(all.map((p) => gr({ act: 'rsel|' + p.id, x: p === sel ? 'on' : '', cur: p === sel, lead: tile('dumbbell'), t: esc(p.name), s: esc(p.summary) + (p.review === 'awaiting' ? ' Awaiting coach review.' : ''), cv: 1 }))) : '<p class="sub">No ready programme fits these choices. Try another number of days.</p>';
   const d = sel && X.draftOf(sel.id);
   const insp = sel ? `<aside class="insp" aria-label="${esc(sel.name)}"><div class="ih"><div style="flex:1;min-width:0"><div class="h2">${esc(sel.name)}</div><div class="s13">${esc(sel.summary)}</div></div></div>` +
     WD.filter((w) => d.days[w].exercises.length).map((w) => `<div style="padding:8px 0"><div style="font-size:15px;font-weight:600">${w}: ${esc(d.days[w].name)}</div><div class="s14 ink2" style="margin-top:2px">${esc(d.days[w].exercises.map((e) => `${e.name} ${e.sets} × ${e.a}–${e.b}`).join(', '))}</div></div>`).join('') +
-    `<div class="line"></div><p class="s13">Two phases of 8 weeks, a lighter week every 4 weeks. General training, not medical advice. Change any day after you start.</p>` +
+    `<div class="line"></div>${sel.review === 'awaiting' ? `<div style="margin-bottom:8px">${chip('Awaiting coach review', 'ac', 'clock')}</div>` : ''}<p class="s13">Two phases of 8 weeks, a lighter week every 4 weeks. General training, not medical advice. Change any day after you start.</p>` +
     `<div class="hr" style="margin-top:14px">${btn('useready|' + sel.id, X.plan ? 'Use instead of my programme' : 'Use this programme', 'pri', 'check', ' l')}</div></aside>` : '';
-  return `<div class="sub" style="margin-bottom:14px">${X.ready.length} ready programmes. Pick what you have and how often you train.</div>${filters}<div class="cols" style="grid-template-columns:minmax(0,1fr) 400px"><div>${list}</div>${insp}</div>`;
+  return `<div class="sub" style="margin-bottom:14px">${X.ready.length} ready programmes. Pick what you have and how often you train. A coach is still to review them.</div>${filters}<div class="cols" style="grid-template-columns:minmax(0,1fr) 400px"><div>${list}</div>${insp}</div>`;
 }

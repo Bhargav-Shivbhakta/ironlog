@@ -85,4 +85,4 @@ async function read(ctx, req, get = fetchPage) {
   ctx.log.info('recipe', { fn: 'groceryRecipe', uid, outcome: out.ingredients.length ? 'ingredients' : out.text ? 'caption' : 'nothing' });
   return out;
 }
-module.exports = { read, extract, parseUrl, publicAddress, lookup };
+module.exports = { read, extract, parseUrl, publicAddress, lookup, fetchPage };

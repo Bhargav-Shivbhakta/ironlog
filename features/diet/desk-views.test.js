@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dayScreen } from './desk-views.js';
+import { potShares, platePeople, stepsOf, dayScreen } from './desk-views.js';
 
 const row = (id, status, extra = {}) => ({ id, slot: 'Lunch', name: 'Soup', detail: 'Soup', time: '12:30 PM', status, kcal: 100, mealId: 'm' + id, ...extra });
 const model = (rows) => {
@@ -17,4 +17,12 @@ test('laptop Day keeps every control of the widget', () => {
 test('laptop Day with nothing on it says so and offers to log', () => {
   const s = dayScreen(model([]), {});
   assert.match(s.b, /Nothing logged today/); assert.ok(s.b.includes('data-act="d.sheet|log"'));
+});
+test('cook together: the pot shows a guest share and what is left; only plates I may write are offered', () => {
+  const rec = { servings: 8, items: [] };
+  const C = { people: [{ name: 'You', me: true }, { id: 'sam', name: 'Sam', household: true }, { id: 'g1', name: 'Kim' }], portions: [{ servings: 3 }, { servings: 2 }, { servings: 2 }], editable: { sam: true } };
+  const s = potShares({ S: {}, me: 'me' }, C, rec);
+  assert.deepEqual(s.shares.map((x) => [x.name, x.n, x.guest]), [['You', 3, false], ['Sam', 2, false], ['Kim', 2, true]]); assert.equal(s.left, 1); assert.equal(s.made, 8);
+  assert.deepEqual(platePeople(C).map((p) => p.name), ['You', 'Sam']); assert.deepEqual(platePeople({ ...C, editable: {} }).map((p) => p.name), ['You']);
+  assert.deepEqual(stepsOf('1. Boil the rice.\n2. Add lentils. Simmer.'), ['Boil the rice.', 'Add lentils.', 'Simmer.']);
 });

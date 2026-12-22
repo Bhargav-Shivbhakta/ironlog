@@ -1,15 +1,15 @@
 /* The new Diet tools (every width), and the laptop page (701 px and up) inside the approved sidebar: tab row and two panes. */
 .mo-big { display: flex; flex-direction: column; gap: var(--space-1); }
-.mo-big b { font-size: 2rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.mo-big b { font-size: var(--type-title-l-size); line-height: 1.2; font-variant-numeric: tabular-nums; }
 .mo-big span { color: var(--color-ink-2); }
 .mo-bar { width: 100%; height: 10px; accent-color: var(--app-diet-graphic); }
 .mo-nut .row-trail { display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; }
 .mo-nut .row-trail small { font-size: var(--type-footnote-size); color: var(--color-ink-2); }
 .mo-report { overflow-x: auto; font-size: var(--type-footnote-size); }
-.mo-report h1, .d-print h1 { font-size: 1.25rem; margin: 0; }
+.mo-report h1, .d-print h1 { font-size: var(--type-title-3-size); margin: 0; }
 .mo-table { border-collapse: collapse; width: 100%; margin: var(--space-3, 12px) 0; }
 .mo-table caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
-.mo-table th, .mo-table td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--color-line, #ccc); }
+.mo-table th, .mo-table td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--color-line); }
 .d-page { display: flex; flex-direction: column; min-height: 0; }
 .d-tabs, .d-aside, .d-brand, .d-top { display: none; }
 .d-cols { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -25,7 +25,7 @@
   .d-page { left: var(--d-side, 0px); background: var(--color-bg); container: dpage / inline-size; }
   .d-page .d-page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 26px 40px 16px; border: 0; position: static; }
   .d-page[data-door] > .d-page-head > [data-act="d.close"] { display: none; }   /* on the Diet door the Day page is the base; elsewhere Back closes the page */
-  .d-brand { display: block; margin: 0; font-size: calc(1.875rem * var(--text-scale, 1)); line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
+  .d-brand { display: block; margin: 0; font-size: var(--type-title-1-size); line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
   .d-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 9px; background: var(--color-fill); }
   .d-tabs button, .dk-seg button { min-height: 28px; padding: 0 14px; border: 0; border-radius: 7px; background: none; color: var(--color-ink-2); font: inherit; font-size: var(--type-subhead-size); font-weight: 500; cursor: pointer; }
   .d-tabs button[aria-current], .dk-seg button[aria-checked="true"] { background: var(--color-raised); color: var(--color-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
@@ -45,7 +45,7 @@
   .d-page[data-desk] .d-page-body > * { flex: none; }
   .d-card { display: flex; flex-direction: column; gap: var(--space-2); padding: 16px 20px; border-radius: 18px; background: color-mix(in srgb, var(--color-ink) 4.5%, var(--color-bg)); }
   .d-card h4 { margin: 0; font-size: var(--type-subhead-size); }
-  .d-big { margin: 0; color: var(--color-ink-2); } .d-big b { font-size: 2rem; color: var(--color-ink); }
+  .d-big { margin: 0; color: var(--color-ink-2); } .d-big b { font-size: var(--type-title-l-size); color: var(--color-ink); }
   .d-page:is([data-view="recipe"], [data-view="food"], [data-view="goals"], [data-view="programme"], [data-view="backup"], [data-view="fasting"], [data-view="meds"], [data-view="importer"]) .d-page-body > * { max-width: 46rem; }
   .d-page:is([data-view="food"], [data-view="goals"], [data-view="programme"]) .dw-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-3); }
 
@@ -72,8 +72,8 @@
   .dk-hero .dk-grow { min-width: 300px; }
   .dk-ring { flex: none; fill: none; stroke-width: 10; stroke-linecap: round; }
   .dk-ring .tr { stroke: var(--color-track); } .dk-ring .vl { stroke: var(--app-diet-graphic); }
-  .dk-hn { margin: 0; font-size: calc(3.5rem * var(--text-scale, 1)); line-height: 1.07; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-  .dk-mn { margin: 0; font-size: calc(1.75rem * var(--text-scale, 1)); line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .dk-hn { margin: 0; font-size: var(--type-display-size); line-height: 1.07; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .dk-mn { margin: 0; font-size: var(--type-title-1-size); line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; }
   .dk-hn small, .dk-mn small { font-size: var(--type-subhead-size); font-weight: 500; color: var(--color-ink-2); margin-left: 6px; letter-spacing: 0; }
   .dk-hn span, .dk-mn span { display: block; font-size: var(--type-footnote-size); font-weight: 400; color: var(--color-ink-2); letter-spacing: 0; line-height: 1.4; }
   .dk-pair, .dk-figs { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end; }
@@ -122,8 +122,8 @@
   .dk-rcp .im { display: grid; place-items: center; height: 92px; background: var(--app-diet-soft); color: var(--app-diet-ink); } .dk-rcp .im .icon { width: 32px; height: 32px; }
   .dk-rcp .bd { display: flex; flex-direction: column; gap: 3px; padding: 14px; } .dk-rcp b { font-size: var(--type-subhead-size); } .dk-rcp .bd > span { font-size: var(--type-footnote-size); color: var(--color-ink-2); }
   .dk-rcp .tgs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .dk-rcp .tgs .dk-chip { background: var(--color-bg); }
-  .dk-h2 { margin: 0; font-size: calc(1.875rem * var(--text-scale, 1)); line-height: 1.2; }
-  .dk-cd .dk-h2, .dk-row .dk-h2 { font-size: var(--type-title2-size, 1.375rem); }
+  .dk-h2 { margin: 0; font-size: var(--type-title-1-size); line-height: 1.2; }
+  .dk-cd .dk-h2, .dk-row .dk-h2 { font-size: var(--type-title-2-size); }
   .dk-tile { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--app-diet-accent); color: var(--app-diet-on-accent); flex: none; }
   .dk-av { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--color-person-1); color: var(--color-on-person); font-weight: 600; font-size: var(--type-footnote-size); flex: none; }
   .dk-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
@@ -132,14 +132,14 @@
   .dk-more > summary { cursor: pointer; font-weight: 600; font-size: var(--type-subhead-size); min-height: 32px; }
   .dk-form { display: flex; flex-direction: column; gap: 12px; max-width: 46rem; padding-top: 8px; }
   .dk-chart { width: 100%; height: auto; overflow: visible; }
-  .dk-chart text { fill: var(--color-ink-2); font-size: 13px; }
+  .dk-chart text { fill: var(--color-ink-2); font-size: var(--type-footnote-size); }
   .dk-chart .grid { stroke: var(--color-line); } .dk-chart .goal { stroke: var(--color-ink-2); stroke-dasharray: 4 4; }
   .dk-chart circle { fill: var(--app-diet-graphic); opacity: .45; } .dk-chart rect { fill: var(--app-diet-graphic); }
   .dk-chart .trend { stroke: var(--app-diet-graphic); stroke-width: 2.5; fill: none; } .dk-chart .burn { stroke: var(--color-ink); stroke-width: 2; fill: none; }
   .dk-axis { display: flex; justify-content: space-between; margin: 0; font-size: var(--type-footnote-size); color: var(--color-ink-2); }
-  .dk-legend { display: flex; gap: 16px; margin: 0; font-size: var(--type-footnote-size); } .dk-legend i { display: inline-block; width: 12px; margin-right: 6px; } .dk-legend .eat { height: 12px; border-radius: 3px; background: var(--app-diet-graphic); } .dk-legend .burnk { height: 2px; vertical-align: middle; background: var(--color-ink); } .dk-legend .trendk { background: var(--app-diet-graphic); }
+  .dk-legend { display: flex; gap: 16px; margin: 0; font-size: var(--type-footnote-size); } .dk-legend i { display: inline-block; width: 12px; margin-right: 6px; } .dk-legend .eat { height: 12px; border-radius: 3px; background: var(--app-diet-graphic); } .dk-wrap { flex-wrap: wrap; } .dk-split i.gs, .dk-legend .eat.gs { background: var(--color-ink-2); } .dk-split i.left, .dk-legend .eat.left { background: var(--color-line); } .dk-legend .eat.p0 { background: var(--app-diet-graphic); } .dk-legend .burnk { height: 2px; vertical-align: middle; background: var(--color-ink); } .dk-legend .trendk { background: var(--app-diet-graphic); }
   .dk-empty { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding-top: 40px; }
-  .dk-empty h4 { margin: 0; font-size: var(--type-title2-size, 1.5rem); } .dk-empty p { margin: 0; color: var(--color-ink-2); }
+  .dk-empty h4 { margin: 0; font-size: var(--type-title-2-size); } .dk-empty p { margin: 0; color: var(--color-ink-2); }
   .dk-empty .dk-tile { width: 64px; height: 64px; border-radius: 16px; } .dk-empty .dk-gl { width: min(520px, 100%); text-align: left; }
 
   /* sheets on a laptop: panels on the right; the allergen check, the weekly check and the plan are dialogs in the middle */
@@ -154,6 +154,6 @@
 @media print {
   html.d-printing body > :not(.d-print) { display: none !important; }
   html.d-printing, html.d-printing body { height: auto !important; overflow: visible !important; background: #fff !important; }
-  html.d-printing .d-print { display: block !important; color: #000; font-size: 11pt; padding: 0; }
+  html.d-printing .d-print { display: block !important; color: #000; font-size: var(--type-footnote-size); padding: 0; }
   html.d-printing .d-print tr { break-inside: avoid; }
 }

@@ -42,8 +42,15 @@ function moneyAlerts({ alerts = {}, accounts = [], cats = [], txns = [], today }
   }
   return out;
 }
-function plan({ bills = [], occasions = [], money = null, today }) {
+// Subscriptions: Budget stores dated notices ({id, on, type}); the ones for today become a push. Words are generic (lock screens).
+const SUB_TITLE = { renew: 'A subscription renews soon', trial: 'A free trial ends soon', price: 'A subscription price went up', twice: 'Two similar subscriptions', after: 'A charge after cancelling' };
+function subAlerts({ notices = [], alerts = {}, today }) {
+  if (alerts.subs === false) return [];
+  return notices.filter((x) => x && x.on === today && SUB_TITLE[x.type]).slice(0, 5).map((x) => ({ rule: 'budget-sub', key: String(x.id), at: '10:00', day: today, once: true, title: SUB_TITLE[x.type], body: 'Open Budget to see it.', link: 'budget', door: 'budget' }));
+}
+function plan({ bills = [], occasions = [], money = null, subs = null, today }) {
   const out = money ? moneyAlerts({ ...money, today }) : [];
+  if (subs) out.push(...subAlerts({ ...subs, today }));
   if (money && money.alerts && money.alerts.bills === false) bills = [];
   for (const { b, scope } of bills) {
     if (b.deleted || !b.id) continue; const st = billStatus(b, today);
@@ -66,13 +73,14 @@ async function dailyPlan(ctx, { uid, day }) {
   if (bundleActive(ent, bundleOf('bills'), ctx.now())) { for (const b of await read(`users/${uid}/bills`)) bills.push({ b, scope: 'u' }); if (u.householdId) for (const b of await read(`households/${u.householdId}/bills`)) bills.push({ b, scope: 'h' }); }
   if (u.householdId && bundleActive(ent, bundleOf('occasions'), ctx.now())) occasions.push(...(await read(`households/${u.householdId}/occasions`)));
   let n = 0; const made = [];
-  let money = null;
+  let money = null; let subs = null;
   if (bundleActive(ent, bundleOf('bills'), ctx.now())) {
-    const alerts = ((await store.get(ctx.db, `users/${uid}/settings/budget`)) || {}).alerts;
+    const budget = (await store.get(ctx.db, `users/${uid}/settings/budget`)) || {}; const alerts = budget.alerts;
+    if (budget.subs && budget.subs.notices) subs = { notices: budget.subs.notices, alerts: alerts || {} };
     if (alerts) { const all = async (kind) => [...(await read(`users/${uid}/${kind}`)), ...(u.householdId ? await read(`households/${u.householdId}/${kind}`) : [])];
       money = { alerts, accounts: alerts.low ? await all('accounts') : [], cats: alerts.pace ? await all('budgetCategories') : [], txns: alerts.pace ? await all('transactions') : [] }; }
   }
-  for (const it of plan({ bills, occasions, money, today })) {
+  for (const it of plan({ bills, occasions, money, subs, today })) {
     const mode = modeOf(auto, it.rule); if (mode === 'off' || n >= MAX_PER_DAY) continue;
     const at = tzu.zoned(it.day, it.at, tz); if (at < ctx.now() + 60000) continue;           // a time already gone is not queued late
     const id = `${it.rule}_${it.key}${it.once ? '' : '_' + it.day}`.replace(/[^\w-]/g, '_').slice(0, 120);
@@ -97,4 +105,4 @@ async function ensureQueued(ctx, uid, tz, { after } = {}) {
   try { await ctx.tasks.enqueue({ name: `daily-${uid}-${day}`, queue: 'daily-plan', atMs: at, data: { uid, day } }); return { queued: true, day }; }
   catch (e) { if (e && (e.code === 6 || /ALREADY_EXISTS/.test(String(e.message)))) return { queued: false, day }; throw e; }
 }
-module.exports = { dailyPlan, ensureQueued, plan, moneyAlerts, billStatus, dueDate, daysAway, modeOf };
+module.exports = { dailyPlan, ensureQueued, plan, moneyAlerts, subAlerts, billStatus, dueDate, daysAway, modeOf };

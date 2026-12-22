@@ -1,4 +1,4 @@
-// The community on the dev page: the same port as data/store/community.js, in memory, with made-up people and posts. Not part of the shipped app.
+// The community on the dev page: the same port as createCommunityPort in data/store/firestore-backend.js, in memory, with made-up people and posts. Not part of the shipped app.
 export function createDevCommunity({ now = () => Date.now(), empty = false } = {}) {
   const docs = new Map(); let n = 0;
   const post = (path, data) => docs.set(path, data);

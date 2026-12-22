@@ -46,4 +46,4 @@ async function check({ app, change, widths }) {
   return fails.length ? 1 : 0;
 }
 module.exports = { check };
-if (require.main === module) check({ app: 'budget', widths: (process.argv[2] || '390,700').split(',').map(Number), change: /^b\.(quick|new|more$|edit|save|del|again|bill|settle|import|imp|export|svc|mode|show|rok|rall|rpick|addbill|catedit|add|row|form|rdrop|pay|tax|goal|hub\.add|sec\.add)/ }).then((c) => process.exit(c));
+if (require.main === module) check({ app: 'budget', widths: (process.argv[2] || '390,700').split(',').map(Number), change: /^b\.(su(yes|no|used|cancelled|worked|still|start|del|save|new|add|phone)\b|quick|new|more$|edit|save|del|again|bill|settle|import|imp|export|svc|mode|show|rok|rall|rpick|addbill|catedit|add|row|form|rdrop|pay|tax|goal|hub\.add|sec\.add)/ }).then((c) => process.exit(c));

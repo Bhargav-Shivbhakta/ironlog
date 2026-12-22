@@ -169,7 +169,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     P = { SD, SL, SP, SA, W, INS, CK, MS, MO, DK, DV }; pageStyles(); SHEETS = buildSheets(P); LG = AL.logActions(ctx);
   AP = AA.appActions({ m, D, engine, services, kv, ports, today, show: (n, a) => show(n, a), reload: () => refresh(), done: (r) => done(r), redraw: () => draw(), say, root: () => (handle && handle.body) || null, name: () => name, render: () => bodyOf(name, SHEETS[name](m, D), !!(handle && handle.isPage)) });
     MOA = P.MO.moreActions({ m, D, engine, services, ports, today, show: (n, a) => show(n, a), reload: () => refresh(), redraw: () => draw(), say, root: () => (handle && handle.body) || null, name: () => name });
-    Object.assign(act, LG.A, AP.A, MOA.A, DV.deskActions({ m, D, ports, act, show: (n, a) => show(n, a), done: (r) => done(r), redraw: () => draw(), refresh: () => refresh(), say })); P.LG = LG; P.AP = AP;
+    Object.assign(act, LG.A, AP.A, MOA.A, DV.deskActions({ m, D, ports, engine, act, show: (n, a) => show(n, a), done: (r) => done(r), redraw: () => draw(), refresh: () => refresh(), say })); P.LG = LG; P.AP = AP;
   })()));
 
   // ---------- actions ----------

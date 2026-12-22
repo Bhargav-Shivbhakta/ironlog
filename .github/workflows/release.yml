@@ -1,0 +1,388 @@
+# Release the new apps from the browser (docs/RELEASE-BROWSER.md; the steps of docs/RELEASE.md A1-A4, B and C, without a terminal).
+# Runs ONLY when someone presses "Run workflow" on main, and every job waits for an approval in the GitHub environment "release"
+# (Settings -> Environments -> release -> Required reviewers). Default mode is a dry run: it reads and checks, and writes nothing.
+#
+# Sign-in to Google: keyless (OIDC) when the environment variable GCP_WIF_PROVIDER is set (with GCP_RELEASE_SA), else the
+# service-account key in the environment secret GCP_SA_KEY. Environment secrets (never in the repo; the repo and its logs are PUBLIC):
+#   GCP_SA_KEY        the release service account's JSON key (not needed with OIDC)
+#   OWNER_UIDS        "<old-profile-name>=<uid>,<partner-profile-name>=<uid>"  (the shared old login first)
+#   ROUTING_PATCH     the held old-Hub routing change, base64 (prepared by the lead: tools/release/release-ops.js pack)
+#   HOUSEHOLD_PEOPLE  optional: "Name,Name" household members without a login (Chores)
+# Environment variables: BACKUP_BUCKET (bucket name, no gs://), LIVE_URL (the old Hub's address, https://…/), optionally
+# GCP_WIF_PROVIDER + GCP_RELEASE_SA.
+# Every value from OWNER_UIDS and HOUSEHOLD_PEOPLE is masked in the log first; the tools print counts and step names only.
+name: Release (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'release, or a rollback (rollback-apps: take the apps below out; rollback-routing: also undo the old-Hub wiring)'
+        type: choice
+        options: [release, rollback-apps, rollback-routing]
+        default: release
+      steps:
+        description: 'Steps, comma separated: all, backup, legacy-owners, rules, indexes, functions, owner-setup, copy, turn-on, checks'
+        type: string
+        default: 'backup,legacy-owners,rules'
+      apps:
+        description: 'Apps: release1 (clock, pledge, chores, budget, schedule, todo, water, skin, diet) or names, comma separated'
+        type: string
+        default: release1
+      mode:
+        description: 'dry-run reads and checks only; apply writes'
+        type: choice
+        options: [dry-run, apply]
+        default: dry-run
+      confirm:
+        description: 'Type COPY to copy the data (apply mode, copy step). Anything else: the copy is a dry run'
+        type: string
+        default: ''
+      zone:
+        description: "The owners' time zone, e.g. America/Chicago (Clock focus days; needed to copy clock)"
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+env:
+  PROJECT: iron-log-bfc55
+  FIREBASE_TOOLS: firebase-tools@14.27.0
+jobs:
+  release:
+    if: ${{ inputs.action == 'release' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    environment: release
+    permissions:
+      contents: write          # only the turn-on step pushes (app/config.js, cache versions, the routing change) to main
+      pages: write             # asks GitHub Pages to publish that commit at once
+      id-token: write          # the OIDC token Google's keyless sign-in exchanges
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with: { node-version: '22' }
+
+      - name: Plan (which steps, apps and doors)
+        id: plan
+        env:
+          STEPS: ${{ inputs.steps }}
+          APPS: ${{ inputs.apps }}
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: node tools/release/release-ops.js plan
+
+      - name: Hide the owners' values in this log; check the secrets the chosen steps need
+        env:
+          OWNER_UIDS: ${{ secrets.OWNER_UIDS }}
+          HOUSEHOLD_PEOPLE: ${{ secrets.HOUSEHOLD_PEOPLE }}
+          HAS_KEY: ${{ secrets.GCP_SA_KEY != '' }}
+          HAS_WIF: ${{ vars.GCP_WIF_PROVIDER != '' }}
+          NEEDS_OWNERS: ${{ steps.plan.outputs.do_legacy_owners == 'true' || steps.plan.outputs.do_owner_setup == 'true' || steps.plan.outputs.do_copy == 'true' || steps.plan.outputs.verify_gate == 'true' }}
+          CLOUD: ${{ steps.plan.outputs.cloud }}
+        run: |
+          set -euo pipefail
+          node tools/release/release-ops.js mask
+          if [ "$NEEDS_OWNERS" = true ] && [ -z "$OWNER_UIDS" ]; then echo "::error::Add the secret OWNER_UIDS to the release environment (docs/RELEASE-BROWSER.md)"; exit 1; fi
+          if [ "$NEEDS_OWNERS" = true ]; then node tools/release/release-ops.js owner people >/dev/null; fi
+          if [ "$CLOUD" = true ] && [ "$HAS_KEY" != true ] && [ "$HAS_WIF" != true ]; then echo "::error::Add the secret GCP_SA_KEY (or the OIDC variables) to the release environment"; exit 1; fi
+          echo "secrets: present for the chosen steps"
+
+      - name: Install the tools
+        env:
+          CLOUD: ${{ steps.plan.outputs.cloud }}
+          TURN_ON: ${{ steps.plan.outputs.do_turn_on }}
+          CHECKS: ${{ steps.plan.outputs.do_checks }}
+        run: |
+          set -euo pipefail
+          if [ "$CLOUD" = true ]; then (cd functions && npm ci --ignore-scripts --no-audit --no-fund); npm i -g --ignore-scripts "$FIREBASE_TOOLS"; fi
+          if [ "$TURN_ON" = true ] || [ "$CHECKS" = true ]; then
+            npm i -g --ignore-scripts playwright@1.49.1 esbuild@0.28.2 && npm rebuild -g esbuild && npx playwright install --with-deps chromium
+          fi
+
+      - name: Google sign-in (OIDC)
+        if: ${{ steps.plan.outputs.cloud == 'true' && vars.GCP_WIF_PROVIDER != '' }}
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_RELEASE_SA }}
+      - name: Google sign-in (service-account key)
+        if: ${{ steps.plan.outputs.cloud == 'true' && vars.GCP_WIF_PROVIDER == '' }}
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - name: Google Cloud CLI
+        if: ${{ steps.plan.outputs.cloud == 'true' }}
+        uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2.2.1
+      - name: Service account permissions (warning only)
+        if: ${{ steps.plan.outputs.cloud == 'true' }}
+        env:
+          CLOUD_STEPS: ${{ steps.plan.outputs.cloud_steps }}
+        run: |
+          ACCESS_TOKEN=$(gcloud auth print-access-token); echo "::add-mask::$ACCESS_TOKEN"; export ACCESS_TOKEN
+          node tools/release/sa-preflight.js --project "$PROJECT" --steps "$CLOUD_STEPS"
+
+      # 1. Backup (RELEASE.md A1): point-in-time recovery first (it covers only the time after it is on), then a full export
+      - name: 1 Backup
+        if: ${{ steps.plan.outputs.do_backup == 'true' }}
+        env:
+          BUCKET: ${{ vars.BACKUP_BUCKET }}
+          APPLY: ${{ steps.plan.outputs.apply }}
+        run: |
+          set -euo pipefail
+          [ -n "$BUCKET" ] || { echo "::error::Set the variable BACKUP_BUCKET in the release environment (the bucket name, no gs://)"; exit 1; }
+          loc=$(gcloud storage buckets describe "gs://$BUCKET" --format='value(location)') || { echo "::error::The backup bucket cannot be read (does it exist? does the service account have access?)"; exit 1; }
+          case "$loc" in US|us) ;; *) echo "::error::The backup bucket must be in the US multi-region (the database is nam5); it is $loc"; exit 1;; esac
+          pitr=$(gcloud firestore databases describe --database='(default)' --project "$PROJECT" --format='value(pointInTimeRecoveryEnablement)')
+          dest="gs://$BUCKET/pre-release-$(date -u +%F)-run$GITHUB_RUN_NUMBER"
+          if [ "$APPLY" = true ]; then
+            [ "$pitr" = POINT_IN_TIME_RECOVERY_ENABLED ] || gcloud firestore databases update --database='(default)' --enable-pitr --project "$PROJECT"
+            gcloud firestore export "$dest" --project "$PROJECT"
+            echo "### 1 Backup: done" >> "$GITHUB_STEP_SUMMARY"; echo "Point-in-time recovery on; export at \`$dest\`" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### 1 Backup: dry run" >> "$GITHUB_STEP_SUMMARY"
+            echo "Bucket OK ($loc). Point-in-time recovery now: ${pitr:-unknown}. Would switch it on (if off) and export to \`$dest\`." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # 2. The old-Hub write allowlist, before the rules (RELEASE.md A3 step 2). The old login's uid comes from OWNER_UIDS.
+      - name: 2 Legacy owners list
+        if: ${{ steps.plan.outputs.do_legacy_owners == 'true' }}
+        env:
+          OWNER_UIDS: ${{ secrets.OWNER_UIDS }}
+          APPLY: ${{ steps.plan.outputs.apply }}
+        run: |
+          set -euo pipefail
+          LEGACY_EXPECT=$(node tools/release/release-ops.js owner owner); export LEGACY_EXPECT
+          cd functions; export GCLOUD_PROJECT="$PROJECT"
+          node scripts/legacy-owners.js | tee "$RUNNER_TEMP/legacy.txt"
+          if [ "$APPLY" = true ]; then node scripts/legacy-owners.js --apply | tee "$RUNNER_TEMP/legacy.txt"; fi
+          { echo "### 2 Legacy owners list"; sed 's/^/    /' "$RUNNER_TEMP/legacy.txt"; } >> "$GITHUB_STEP_SUMMARY"
+
+      # 3. Firestore rules and Storage rules (RELEASE.md A3 steps 1-2): only if the live rules are the rollback file or already these
+      - name: 3 Rules and storage rules
+        if: ${{ steps.plan.outputs.do_rules == 'true' }}
+        env:
+          APPLY: ${{ steps.plan.outputs.apply }}
+        run: |
+          set -euo pipefail
+          ACCESS_TOKEN=$(gcloud auth print-access-token); echo "::add-mask::$ACCESS_TOKEN"; export ACCESS_TOKEN
+          node tools/release/live-rules.js --project "$PROJECT" | tee "$RUNNER_TEMP/rules.txt"
+          if [ "$APPLY" = true ]; then firebase deploy --only firestore:rules,storage --project "$PROJECT" --non-interactive --message "release run $GITHUB_RUN_NUMBER"
+          else firebase deploy --only firestore:rules,storage --project "$PROJECT" --non-interactive --dry-run; fi
+          label=$([ "$APPLY" = true ] && echo deployed || echo "dry run, rules compile")
+          { echo "### 3 Rules: $label"; sed 's/^/    /' "$RUNNER_TEMP/rules.txt"; echo "Now the old-Hub check on the phone (docs/RELEASE-BROWSER.md)."; } >> "$GITHUB_STEP_SUMMARY"
+
+      # 4. Indexes (RELEASE.md A3 step 3): never delete one. Stops if the project has an index the file lacks; never --force.
+      - name: 4 Indexes
+        if: ${{ steps.plan.outputs.do_indexes == 'true' }}
+        env:
+          APPLY: ${{ steps.plan.outputs.apply }}
+        run: |
+          set -euo pipefail
+          firebase firestore:indexes --project "$PROJECT" > "$RUNNER_TEMP/live-indexes.json"
+          if ! node tools/release/release-ops.js indexes "$RUNNER_TEMP/live-indexes.json" | tee "$RUNNER_TEMP/ix.txt"; then
+            echo "::error::The project has indexes that firestore.indexes.json lacks: a deploy would offer to delete them. Stop: the CTO adds them to the file first."
+            { echo "### 4 Indexes: STOPPED"; sed 's/^/    /' "$RUNNER_TEMP/ix.txt"; } >> "$GITHUB_STEP_SUMMARY"; exit 1
+          fi
+          if [ "$APPLY" = true ]; then
+            firebase deploy --only firestore:indexes --project "$PROJECT" --non-interactive 2>&1 | tee "$RUNNER_TEMP/ix-deploy.txt"
+            if grep -qi "not present in your" "$RUNNER_TEMP/ix-deploy.txt"; then echo "::error::The CLI wanted to delete indexes (none was deleted: no --force). Tell the CTO."; exit 1; fi
+          fi
+          label=$([ "$APPLY" = true ] && echo "deployed (new ones build for a few minutes)" || echo "dry run")
+          { echo "### 4 Indexes: $label"; sed 's/^/    /' "$RUNNER_TEMP/ix.txt"; } >> "$GITHUB_STEP_SUMMARY"
+
+      # 5. Secrets and functions (RELEASE.md A3 step 4). A missing secret is listed and created as "off" (that service stays off).
+      - name: 5 Functions
+        if: ${{ steps.plan.outputs.do_functions == 'true' }}
+        env:
+          APPLY: ${{ steps.plan.outputs.apply }}
+        run: |
+          set -euo pipefail
+          gcloud secrets list --project "$PROJECT" --format='value(name)' > "$RUNNER_TEMP/secret-names.txt"
+          node tools/release/secrets-check.js < "$RUNNER_TEMP/secret-names.txt" > "$RUNNER_TEMP/secrets.txt" || true
+          missing=$(sed -n 's/^  firebase functions:secrets:set \([A-Z0-9_]*\) .*/\1/p' "$RUNNER_TEMP/secrets.txt")
+          { echo "### 5 Functions"; head -1 "$RUNNER_TEMP/secrets.txt"; if [ -n "$missing" ]; then echo; echo "Missing secrets (created as \`off\` on apply: those services stay off until you set the real key):"; for n in $missing; do echo "- \`$n\`"; done; fi; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$APPLY" != true ]; then firebase deploy --only functions --project "$PROJECT" --non-interactive --dry-run; echo "Dry run: functions build and validate." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          printf off > "$RUNNER_TEMP/off.txt"
+          for n in $missing; do gcloud secrets create "$n" --data-file="$RUNNER_TEMP/off.txt" --replication-policy=automatic --project "$PROJECT" >/dev/null; echo "created $n = off"; done
+          set +e
+          firebase deploy --only functions --project "$PROJECT" --non-interactive --message "release run $GITHUB_RUN_NUMBER" 2>&1 | tee "$RUNNER_TEMP/fn.txt"; code=${PIPESTATUS[0]}
+          set -e
+          if [ "$code" != 0 ] && grep -q "Functions successfully deployed but could not set up cleanup policy" "$RUNNER_TEMP/fn.txt"; then
+            firebase functions:artifacts:setpolicy --location us-central1 --days 7 --force --project "$PROJECT"; code=0
+          fi
+          [ "$code" = 0 ] || { echo "::error::The functions deploy failed (a function the source no longer has is never deleted here; see the log)"; exit 1; }
+          echo "Functions deployed." >> "$GITHUB_STEP_SUMMARY"
+
+      # 6. Owner setup (RELEASE.md A4) with the Admin SDK: emails marked verified, household, view-only shares, owner grant. No passwords.
+      - name: 6 Owner setup
+        if: ${{ steps.plan.outputs.do_owner_setup == 'true' }}
+        env:
+          OWNER_UIDS: ${{ secrets.OWNER_UIDS }}
+          HOUSEHOLD_PEOPLE: ${{ secrets.HOUSEHOLD_PEOPLE }}
+          APPLY: ${{ steps.plan.outputs.apply }}
+        run: |
+          set -euo pipefail
+          args=(--owner "$(node tools/release/release-ops.js owner owner)" --partner "$(node tools/release/release-ops.js owner partner)" --mark-verified)
+          IFS=',' read -ra extra <<< "${HOUSEHOLD_PEOPLE:-}"; for n in "${extra[@]}"; do n=$(echo "$n" | xargs); [ -n "$n" ] && args+=(--person "$n"); done
+          node tools/release/owner-setup.js "${args[@]}" | tee "$RUNNER_TEMP/owners.txt"
+          if [ "$APPLY" = true ]; then printf 'APPLY\n' | node tools/release/owner-setup.js "${args[@]}" --apply | tee "$RUNNER_TEMP/owners.txt"; grep -q "OWNER SETUP COMPLETE" "$RUNNER_TEMP/owners.txt"; fi
+          { echo "### 6 Owner setup"; sed 's/^/    /' "$RUNNER_TEMP/owners.txt"; } >> "$GITHUB_STEP_SUMMARY"
+
+      # 7. Copy each chosen app (RELEASE.md B 2-3) with the Admin SDK: dry run first, then (apply + COPY) copy, create-only, verify
+      - name: 7 Data copy
+        if: ${{ steps.plan.outputs.do_copy == 'true' }}
+        env:
+          OWNER_UIDS: ${{ secrets.OWNER_UIDS }}
+          APPS: ${{ steps.plan.outputs.apps }}
+          COPY_NOW: ${{ steps.plan.outputs.copy_now }}
+          ZONE: ${{ inputs.zone }}
+        run: |
+          set -euo pipefail
+          PEOPLE=$(node tools/release/release-ops.js owner people)
+          zone=(); [ -n "$ZONE" ] && zone=(--zone "$ZONE")
+          case ",$APPS," in *,clock,*) [ -n "$ZONE" ] || { echo "::error::Give the owners' time zone (input zone) to copy clock"; exit 1; };; esac
+          echo "### 7 Data copy: $([ "$COPY_NOW" = true ] && echo "COPY, then verify" || echo "dry run (nothing written)")" >> "$GITHUB_STEP_SUMMARY"
+          fail=0
+          for app in ${APPS//,/ }; do
+            echo "::group::$app"
+            node tools/release/migrate-app.js "$app" --admin --people "$PEOPLE" "${zone[@]}" > "$RUNNER_TEMP/copy.txt" 2>&1 || fail=1
+            if [ "$fail" = 1 ] && [ "$COPY_NOW" != true ] && grep -q "owner-setup.js first" "$RUNNER_TEMP/copy.txt"; then
+              echo "Copy dry run: the owners' household does not exist yet (the owner-setup step makes it). Run the copy dry run again after it." >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            if [ "$COPY_NOW" = true ] && [ "$fail" = 0 ]; then
+              node tools/release/migrate-app.js "$app" --admin --people "$PEOPLE" "${zone[@]}" --run --accept-gaps --confirm COPY >> "$RUNNER_TEMP/copy.txt" 2>&1 || fail=1
+              grep -q "^VERIFY PASS" "$RUNNER_TEMP/copy.txt" || fail=1
+            fi
+            cat "$RUNNER_TEMP/copy.txt"; echo "::endgroup::"
+            { echo "<details><summary>$app</summary>"; echo; cat "$RUNNER_TEMP/copy.txt"; echo; echo "</details>"; } >> "$GITHUB_STEP_SUMMARY"
+            [ "$fail" = 0 ] || { echo "::error::$app: stopped (see its table). The old app is untouched; a re-run the same day skips what was copied."; exit 1; }
+          done
+
+      # 8. Turn the apps on (RELEASE.md B 4): routing (held patch, first release only), RELEASED, cache versions; one commit to main
+      - name: 8 Turn on - verify the earlier copy (turn-on without the copy step)
+        if: ${{ steps.plan.outputs.do_turn_on == 'true' && steps.plan.outputs.verify_gate == 'true' }}
+        env:
+          OWNER_UIDS: ${{ secrets.OWNER_UIDS }}
+          APPS: ${{ steps.plan.outputs.apps }}
+          ZONE: ${{ inputs.zone }}
+        run: |
+          set -euo pipefail
+          PEOPLE=$(node tools/release/release-ops.js owner people); zone=(); [ -n "$ZONE" ] && zone=(--zone "$ZONE")
+          for app in ${APPS//,/ }; do node tools/release/migrate-app.js "$app" --admin --people "$PEOPLE" "${zone[@]}" --verify | tail -3; done
+      - name: 8 Turn on - routing, RELEASED, cache versions, checks
+        id: turnon
+        if: ${{ steps.plan.outputs.do_turn_on == 'true' }}
+        env:
+          ROUTING_PATCH: ${{ secrets.ROUTING_PATCH }}
+          OWNER_UIDS: ${{ secrets.OWNER_UIDS }}
+          DOORS: ${{ steps.plan.outputs.doors }}
+        run: |
+          set -euo pipefail
+          node tools/release/release-ops.js routing --check
+          node tools/release/release-ops.js routing | tee "$RUNNER_TEMP/turn-on.txt"
+          node tools/release/release-ops.js released --add "$DOORS" | tee -a "$RUNNER_TEMP/turn-on.txt"
+          node tools/release/release-ops.js bump "$(date -u +%Y%m%d)$GITHUB_RUN_NUMBER$GITHUB_RUN_ATTEMPT" | tee -a "$RUNNER_TEMP/turn-on.txt"
+          git add -- app/config.js sw.js index.html apps gym
+          node tools/release/release-ops.js privacy | tee -a "$RUNNER_TEMP/turn-on.txt"
+          NODE_PATH=$(npm root -g) node --test app/config.test.js app/old-routing.test.js
+          NODE_PATH=$(npm root -g) node tools/release/routing-check.js
+          NODE_PATH=$(npm root -g) bash tools/release/head-check.sh
+          git diff --cached --stat | tail -1 | tee -a "$RUNNER_TEMP/turn-on.txt"
+          { echo "### 8 Turn on"; sed 's/^/    /' "$RUNNER_TEMP/turn-on.txt"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: 8 Turn on - commit to main (apply) or undo (dry run)
+        if: ${{ steps.plan.outputs.do_turn_on == 'true' }}
+        env:
+          APPLY: ${{ steps.plan.outputs.apply }}
+          DOORS: ${{ steps.plan.outputs.doors }}
+          ROUTING_APPLIED: ${{ steps.turnon.outputs.routing_applied }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$APPLY" != true ]; then git reset -q --hard HEAD; echo "Dry run: nothing committed." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          routed=$([ "$ROUTING_APPLIED" = true ] && echo applied || echo no)
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q \
+            -m "Release: ${DOORS//,/, } (release workflow run $GITHUB_RUN_NUMBER)" -m "Release-Workflow: turn-on" -m "Release-Routing: $routed"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main \
+            || { echo "::error::Push to main refused (main moved, or a branch rule blocks GitHub Actions): nothing was released; run again"; exit 1; }
+          curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null || echo "(Pages builds on its own from the push)"
+          echo "Committed $(git rev-parse --short HEAD) to main: ${DOORS//,/, } released." >> "$GITHUB_STEP_SUMMARY"
+
+      # 9. Post-release checks: the live site serves this main, every door answers, old pages land in their doors
+      - name: 9 Post-release checks (live site)
+        if: ${{ steps.plan.outputs.do_checks == 'true' }}
+        env:
+          LIVE_URL: ${{ vars.LIVE_URL }}
+        run: |
+          set -euo pipefail
+          [ -n "$LIVE_URL" ] || { echo "::error::Set the variable LIVE_URL (the old Hub's address) in the release environment"; exit 1; }
+          NODE_PATH=$(npm root -g) node tools/release/live-probe.js --site "$LIVE_URL" --minutes 15 --browser | tee "$RUNNER_TEMP/probe.txt"
+          { echo "### 9 Live checks"; sed 's/^/    /' "$RUNNER_TEMP/probe.txt"; } >> "$GITHUB_STEP_SUMMARY"
+
+  rollback:
+    if: ${{ inputs.action != 'release' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: release
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with: { node-version: '22' }
+      - name: Plan (which doors)
+        id: plan
+        env:
+          APPS: ${{ inputs.apps }}
+          MODE: ${{ inputs.mode }}
+        run: node tools/release/release-ops.js plan --rollback
+      - name: Install the tools
+        run: npm i -g --ignore-scripts playwright@1.49.1 esbuild@0.28.2 && npm rebuild -g esbuild && npx playwright install --with-deps chromium
+      - name: Roll back (RELEASE.md C; routing - the old Hub as it was before the first release)
+        env:
+          ACTION: ${{ inputs.action }}
+          DOORS: ${{ steps.plan.outputs.doors }}
+        run: |
+          set -euo pipefail
+          base=HEAD; above=$(node tools/release/release-ops.js cache-number)
+          if [ "$ACTION" = rollback-routing ]; then
+            first=$(git log --format=%H -n1 --grep='^Release-Routing: applied$' HEAD)
+            [ -n "$first" ] || { echo "::error::No release commit with the routing change on main: nothing to undo"; exit 1; }
+            mapfile -t commits < <(git log --format=%H --grep='^Release-Workflow: ' "$first^..HEAD")      # newest first
+            git revert --no-commit "${commits[@]}" \
+              || { echo "::error::The release commits do not revert cleanly (another commit changed the same lines). Nothing pushed: the CTO undoes it by hand, or use rollback-apps (it already stops every routing)."; exit 1; }
+            base="$first^"
+            node tools/release/release-ops.js released --clear
+          else
+            node tools/release/release-ops.js released --remove "$DOORS"
+          fi
+          node tools/release/release-ops.js bump "$(date -u +%Y%m%d)$GITHUB_RUN_NUMBER$GITHUB_RUN_ATTEMPT" --above "$above"
+          git add -A -- app/config.js sw.js index.html apps gym
+          node tools/release/release-ops.js privacy --base "$base"
+          NODE_PATH=$(npm root -g) node --test app/config.test.js app/old-routing.test.js
+          NODE_PATH=$(npm root -g) bash tools/release/head-check.sh
+          { echo "### Rollback ($ACTION)"; git diff --cached --stat | tail -1; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit to main (apply) or undo (dry run)
+        env:
+          APPLY: ${{ steps.plan.outputs.apply }}
+          ACTION: ${{ inputs.action }}
+          DOORS: ${{ steps.plan.outputs.doors }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$APPLY" != true ]; then git reset -q --hard HEAD; echo "Dry run: nothing committed." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          what=${DOORS//,/, }; [ "$ACTION" = rollback-routing ] && what="every app and the old-Hub routing"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q \
+            -m "Roll back: $what (release workflow run $GITHUB_RUN_NUMBER)" -m "Release-Workflow: rollback"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main || { echo "::error::Push to main refused: nothing was rolled back; run again"; exit 1; }
+          curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null || echo "(Pages builds on its own from the push)"
+          echo "Committed $(git rev-parse --short HEAD) to main." >> "$GITHUB_STEP_SUMMARY"
+      - name: Live checks
+        if: ${{ inputs.mode == 'apply' && vars.LIVE_URL != '' }}
+        env:
+          LIVE_URL: ${{ vars.LIVE_URL }}
+        run: NODE_PATH=$(npm root -g) node tools/release/live-probe.js --site "$LIVE_URL" --minutes 15 --browser

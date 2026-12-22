@@ -99,3 +99,16 @@
 .tags span{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:14px;background:var(--color-surface);font-size:var(--type-footnote-size);font-weight:600;color:var(--color-ink)}
 .datenav .input{flex:1;min-width:0;text-align:center;background:transparent!important}
 .row-main{appearance:none;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;flex:1;min-width:0;min-height:44px;display:grid;align-content:center;padding:0}
+/* exercise demos (demos.js): one calm line figure in the kit colours; the far arm and leg lighter; equipment in Training's graphic colour */
+.trdemo{display:block;max-width:100%;height:auto;margin:0 auto}
+.trdemo polyline,.trdemo .hd{fill:none;stroke:var(--color-ink);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.trdemo .far{stroke:var(--color-ink-3)}
+.trdemo .hd{fill:var(--color-surface,var(--color-bg));stroke-width:3.5}
+.trdemo .ghost{opacity:.3}
+.trdemo .eq{fill:var(--app-training-graphic,var(--color-graphic));stroke:var(--app-training-graphic,var(--color-graphic));stroke-width:3}
+.trdemo rect.eq{stroke:none}
+.trdemo .sup{fill:var(--color-fill);stroke:var(--color-line-strong,var(--color-line));stroke-width:2}
+.trdemo .sup.bar{fill:none;stroke-width:4;stroke-linecap:round}
+.trdemo .fl{stroke:var(--color-line-strong,var(--color-line));stroke-width:2}
+.trdemo-box{background:var(--color-fill);border-radius:16px;padding:8px;margin:4px 0 12px}
+.trdemo polyline.eq{stroke-width:1.8}

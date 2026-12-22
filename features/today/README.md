@@ -33,17 +33,17 @@ IDs are from [`docs/features/hub.md`](../../docs/features/hub.md); widget rows a
 | HUB-038 bill pay and unpay | Budget widget | Built |
 | HUB-039 category grids | Apps screen | Built |
 | HUB-040 rearrange tiles | Apps > Edit: left and right buttons | Built |
-| HUB-041 edit categories and order | Apps > Edit: rename, add, remove, reorder, reset | Built. Categories saved in the old Hub are not copied |
+| HUB-041 edit categories and order | Apps > Edit: rename, add, remove, reorder, reset | Built. Categories, order and hidden apps saved in the old Hub are copied |
 | HUB-042 banner for apps in no category | "Not sorted" group | Built |
 | HUB-043 hide an app | Apps > Edit > Hide, with Undo; also leaves the sidebar | Built |
 | HUB-044 own icon per app | Settings > App icons | Built |
-| HUB-045..050 Insights page (missions, inspect, per-app switches, radar, alerts, weekly scores, refresh) | The "Insights" widget only says "Nothing to show yet" | **Missing** |
+| HUB-045..050 Insights page (missions, inspect, per-app switches, radar, alerts, weekly scores, refresh) | Insights page (Settings > Insights, #insights) and widget: switches, leaks, advice, each app, 12-week map with day inspector, week table, Refresh | Partly: no radar chart and no weight-against-plan chart |
 | HUB-051 New look or Classic | none | Dropped |
 | HUB-052/053 theme mode, theme gallery | Settings > Theme | Built |
 | HUB-054..056 glass colours, opacity, blur, reset | Settings > Theme | Built |
 | HUB-057 profile colours | Settings > Colours | Built |
 | HUB-058 wallpaper upload, presets, reset | Settings > Wallpaper | Built |
-| HUB-059 banner sets: All, Originals, Characters, select all | one sky pool with Select all; character banners are private to the owner (decision 2026-12-15) | Partly: no set tabs |
+| HUB-059 banner sets: All, Originals, Characters, select all | Banner: All, Skies and Your own tabs, add a picture, select all per set; character banners are private to the owner (decision 2026-12-15) | Built. Old banner choices are not copied |
 | HUB-060 rotation and Shuffle now | Banner sheet | Built |
 | HUB-061 motion | follows the device's reduce-motion setting | Built |
 | HUB-062..066 automatic links, rules, needs you, reminders, activity | Settings > Automations | Built |
@@ -52,7 +52,7 @@ IDs are from [`docs/features/hub.md`](../../docs/features/hub.md); widget rows a
 | HUB-070..074 wake word, free-form voice, mic, commands, floating button | Settings > Voice; floating mic | Built. Free-form needs the server |
 | HUB-075, 082..094, 096, 097 phone home screen | the paged Today | Dropped (decision 2026-12-14) |
 | HUB-076 quick add: due date, time, priority, visibility | the Add sheet | Built |
-| HUB-077/078 alarms ring from the Hub | rings while a Clock widget or Clock is open | Partly |
+| HUB-077/078 alarms ring from the Hub | from any screen: Clock loads as soon as something could ring (`alarm-watch.js`, checked at start and each minute) | Built, while the app is open |
 | HUB-079..081 water | Water app and widget | Built (Water's own table) |
 | HUB-095 badges for To-Do and Chores | counts on the Apps screen tiles | Built; not on the tab bar |
 | HUB-098..103 storage, caches, helpers, plan helper | data layer and engines | Internal |
@@ -63,10 +63,10 @@ Widgets the Hub owned (`widgets.md`):
 |---|---|
 | Shortcuts | Built (`own-widgets.js`), follows the Apps order. Its "Apps (up to 8)" choice is not read yet |
 | Recent ticks | Built for automatic ticks. "Just mine" and "Show untick events" are not read yet |
-| Photos | **Missing**: the widget only says "Nothing to show yet"; old photos are not copied |
-| Insights | **Missing** (above) |
+| Photos | Photos widget: add, favourite, caption, move, zoom, enlarge, play, shuffle, remove with Undo; old photos are copied | Built. 40 per widget; not shareable |
+| Insights | see HUB-045..050 | Partly |
 
-Old settings copied by `src/migration/convert-today.js` (copy only): look, wallpaper, icons, weather, layout, colour.
+Old settings copied by `src/migration/convert-today.js` (copy only): look, wallpaper, icons, weather, layout, colour, categories, photos and their settings, insight switches, and link rules that were off. Not copied: the banner shuffle list, character banners, rule settings, and switches with no new rule (reported as `linkRuleWithoutNewSwitch`).
 Not copied: photo widget pictures, insight settings, link rules, app categories.
 
 ### Not proven
@@ -74,6 +74,10 @@ Not copied: photo widget pictures, insight settings, link rules, app categories.
 - The Shortcuts and Recent ticks widgets have unit tests only.
 - Ctrl K, full screen, close and the sidebar were read in the code, not clicked by Today's tests.
 - Drag with a real finger, a real phone, and sync after reconnecting were not tried.
+- Export, delete, sign out everywhere, AI consent and the date of birth prompt were run on the development backend only, never against real Firebase.
+- Insights advice was not checked against a real history. Alarms were seen ringing in a desktop browser with the app open, not on a phone.
+
+Day cards and widgets share one repeat filter, `dedupe.js` (LAUNCH A16).
 
 ## Day cards (`day-cards.js`, `day-model.js`)
 

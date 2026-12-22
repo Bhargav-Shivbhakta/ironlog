@@ -1,6 +1,7 @@
 // The Budget laptop pages (design/laptop-pages-a.html), shown when the app's own page is open on a wide screen; the phone keeps the widget.
 // Pages read the whole book (D.book). Every change is one of the widget's own b.* actions, so both layouts write the same records the same way;
 // the few b.lp* actions here only move about (month, whose, which row is open, the menu) or save what a page's own field holds.
+import { pageKit } from './subs.js';
 import { ic, page, seg, nav, b, ib, moreBtn, menu, bar, empty, sw } from '../pages-a.js';
 import { esc, money, niceDate, monthYear } from './html.js';
 import { L, scoped, myShareOf, monthSpend, monthIncome, categorySpend, computeForecast, upcomingEvents, accountIncluded, catLookup } from '../../engines/budget/month.js';
@@ -13,7 +14,7 @@ import { computeTaxReturn, TAX_TABLES, readTaxForm } from '../../engines/budget/
 import { createBudgetInsights, dataFromBook } from '../../engines/budget/insights.js';
 import { monthKey, addDays, ymAdd, pad2 } from '../../engines/budget/dates.js';
 
-export const TABS = [['today', 'Today'], '|', ['overview', 'Overview'], ['tx', 'Transactions'], ['bills', 'Bills'], '|', ['accounts', 'Accounts'], ['invest', 'Investments'], ['income', 'Income'], ['debt', 'Debt'], '|', ['shared', 'Shared money'], ['forecast', 'Forecast'], ['tax', 'Tax calculator']];
+export const TABS = [['today', 'Today'], '|', ['overview', 'Overview'], ['tx', 'Transactions'], ['bills', 'Bills'], ['subs', 'Subscriptions'], '|', ['accounts', 'Accounts'], ['invest', 'Investments'], ['income', 'Income'], ['debt', 'Debt'], '|', ['shared', 'Shared money'], ['forecast', 'Forecast'], ['tax', 'Tax calculator']];
 export const initPage = () => ({ tab: 'today', month: 0, scope: 'both', sel: '', menu: false, q: '', fs: '', fc: '', who: '', fdays: 30, afford: { what: '', amt: '' } });
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const n = (v) => Number(v) || 0;
@@ -184,19 +185,20 @@ export function budgetPage(ctx) {
       ${saved.length ? `<h2 class="formh">Saved years</h2><div class="acts">${saved.map((s) => b('b.lptaxload|' + s.year, String(s.year), 'sm')).join('')}</div>` : ''}</div>
       <div class="col"><div class="card" data-taxresult><h2 class="hh">Your estimate</h2>${taxResult(r, f, cents, $)}<div class="acts">${b('b.lptaxsave', 'Save ' + f.year, 'pri', 'check')}${saved.some((s) => s.year === f.year) ? b('b.lptaxdel', 'Delete', 'dng', 'trash-2') : ''}</div></div></div></div>`;
   }
-  const PAGES = { today: todayPage, overview: overviewPage, tx: txPage, bills: billsPage, accounts: accountsPage, invest: investPage, income: incomePage, debt: debtPage, shared: sharedPage, forecast: forecastPage, tax: taxPage };
+  const subsPage = () => { if (!ctx.subs) return ''; const s = ctx.subs.view(pageKit); return `<div class="col">${ctx.subs.U.view === 'list' ? '' : `<h2 class="hh">${esc(s.t)}</h2>`}${s.b}<div class="acts">${s.f}</div></div>`; };
+  const PAGES = { subs: subsPage, today: todayPage, overview: overviewPage, tx: txPage, bills: billsPage, accounts: accountsPage, invest: investPage, income: incomePage, debt: debtPage, shared: sharedPage, forecast: forecastPage, tax: taxPage };
   const tab = PAGES[P.tab] ? P.tab : 'today';
   const none = !['personal', 'shared'].some((sc) => ['transactions', 'accounts', 'bills', 'income'].some((k) => L(book, sc, k).length));
-  const month = !['accounts', 'invest', 'debt', 'forecast', 'tax'].includes(tab) ? nav(monthName, 'month', 'b.lpm|-1', 'b.lpm|1') + seg('Whose money', [['personal', 'Mine'], ['shared', 'Shared'], ['both', 'Both']], P.scope, 'b.lps') : '';
+  const month = !['accounts', 'invest', 'debt', 'forecast', 'tax', 'subs'].includes(tab) ? nav(monthName, 'month', 'b.lpm|-1', 'b.lpm|1') + seg('Whose money', [['personal', 'Mine'], ['shared', 'Shared'], ['both', 'Both']], P.scope, 'b.lps') : '';
   const tools = (none ? '' : month) + b('b.new', 'Add expense', 'pri', 'plus') + moreBtn('b.lpmore', P.menu);
-  const body = none && tab === 'today' ? empty('wallet', 'Start your budget', 'Add what you spend as it happens, or bring in a file from your bank.', b('b.new', 'Add expense', 'pri', 'plus') + b('b.import', 'Import a file', '', 'upload')) : PAGES[tab]();
+  const body = none && tab === 'today' && P.tab !== 'subs' ? empty('wallet', 'Start your budget', 'Add what you spend as it happens, or bring in a file from your bank.', b('b.new', 'Add expense', 'pri', 'plus') + b('b.import', 'Import a file', '', 'upload')) : PAGES[tab]();
   const over = P.menu ? menu([
     ['Look back', [['chart-column', 'Month and year reviews', 'b.reviews'], ['lightbulb', 'Insights', 'b.sec|charts'], ['search', 'History and search', 'b.history'], ['sparkles', 'Recap and ask', 'b.sec|ai']]],
-    ['Plan', [['target', 'Goals', 'b.sec|goals'], ['utensils', 'Food limit', 'b.sec|food'], ['wand-sparkles', 'What if…', 'b.whatif'], ['repeat', 'Subscriptions', 'b.sec|repeats']]],
+    ['Plan', [['target', 'Goals', 'b.sec|goals'], ['utensils', 'Food limit', 'b.sec|food'], ['wand-sparkles', 'What if…', 'b.whatif'], ['repeat', 'Subscriptions', 'b.lptab|subs']]],
     ['Bring in and out', [['inbox', 'New from bank or file', 'b.review'], ['upload', 'Import a file', 'b.import'], ['camera', 'Receipt photo', 'b.sec|receipts'], ['download', 'Export to a file', 'b.export']]],
     ['Share', [['users', 'Settle up', 'b.settleup'], ['users', 'Groups', 'b.groups'], ['link', 'Advisor link', 'b.advisor'], ['message-circle', 'Assistant connector', 'b.assistant']]],
     ['Set up', [['tag', 'Categories', 'b.sec|categories'], ['globe', 'Currency', 'b.currency'], ['bell', 'Alerts', 'b.alerts'], ['zap', 'Automations', 'b.autos'], ['layers', 'Connections', 'b.services'], ['settings', 'Everything in Budget', 'b.menu']]]]) : '';
-  return page('budget', 'Budget', { tools, tabs: none ? [] : TABS, tab, body, over });
+  return page('budget', 'Budget', { tools, tabs: none && tab !== 'subs' ? [] : TABS, tab, body, over });
 }
 const affordText = (after, lowDate, today, cents) => (after >= 0 ? `It fits. Your lowest point would be ${cents(after)}, on ${niceDate(lowDate, today)}.` : `It takes your accounts to ${cents(after)} on ${niceDate(lowDate, today)}.`);
 function taxResult(r, f, cents, $) {
@@ -220,6 +222,7 @@ export function pageActs(ctx) {
 export function pageInput(ctx, t) {
   const { P, app } = ctx, k = t.dataset.bind.slice(3);
   if (k === 'q' || k === 'fc' || k === 'who') P[k] = t.value;
+  else if (k.startsWith('sub.')) { ctx.subs.bind(k, t); if (ctx.subs.U.view !== 'lower') return; }
   else if (k === 'extra') app.A.plan.extra = t.value;
   else if (k === 'what' || k === 'amt') P.afford[k] = t.value;
   else if (k.startsWith('tax.')) app.A.tax.f[k.slice(4)] = t.value;

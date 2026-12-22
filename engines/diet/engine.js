@@ -16,6 +16,7 @@ import { addDays, daysBetween } from '../time/civil.js';
 import { revertOps } from './engine-undo.js';
 import { recents, savedMeals } from './recents.js';
 import { createLibrary } from './engine-library.js';
+import { createTogether } from './together.js';
 import { createMeals } from './meals.js';
 
 export function createDiet(deps) {
@@ -98,6 +99,7 @@ export function createDiet(deps) {
   const setup = createSetup(base()), energy = createEnergy({ ...base(), estimators: deps.estimators || {}, setup, totals: (d) => reads.totals(d), totalsFor: async (dates) => { const { me, S } = await view(); return dates.map((d) => totals(S, me, d, today())); } });
   const library = createLibrary({ store, today, emit, setup }), household = () => (deps.members ? deps.members().filter((x) => x !== store.me()) : deps.partnerUid ? [deps.partnerUid] : []);
   const meals = createMeals({ store, emit, household, mayEdit: deps.mayEdit });
+  diary.logTogether = createTogether({ store, emit, view, canEdit: meals.canEdit, handOff, inventory, now });
   for (const k of ['save', 'remove']) { const run = meals[k]; meals[k] = async (...a) => { await library.original.keep(); return run(...a); }; }   // DIET-185: keep the plan as it was (original.js)
   return { household, meals, library, diary, recipes, foods, setup, energy, allergies: setup.allergies, prefs: setup.prefs, habits: setup.habits, pin: setup.pin, weekly: setup.weekly, pace: setup.pace, targets: setup.targets, handOff };
 }

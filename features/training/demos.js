@@ -32,7 +32,7 @@ export function joints(o) {
 }
 const ST = { P: [58, 64], A1: [58, 110], W1: ['N', 0, 32] }, st = (o) => ({ ...ST, ...o });
 const SUP = { P: [70, 82], N: [40, 82], A1: [94, 110], k: 'u' };                     // lying on a bench, head to the left, feet on the floor
-const PRONE = { A1: [18, 108], k: 'u' };
+const PRONE = { A1: [6, 110], k: 'u', f1: 0 };
 // the figures: [start, working position]; equipment and props are drawn from them (see kit)
 const T = {
   squat: (eq) => { const w = eq === 'bar' ? ['N', -3, 2] : eq === 'kb' ? ['N', 9, 11] : null; return [st({ W1: w || [88, 44], e: w ? 'd' : 'd' }), st({ P: [44, 88], t: 36, W1: w || [92, 62] })]; },
@@ -43,7 +43,7 @@ const T = {
   press: () => [{ ...SUP, W1: [40, 50] }, { ...SUP, W1: [44, 76], e: 'd' }],
   incline: () => [{ ...SUP, P: [74, 84], N: [48, 68], W1: [48, 36] }, { ...SUP, P: [74, 84], N: [48, 68], W1: [54, 62], e: 'd' }],
   ohp: () => [st({ W1: ['N', 6, 0], e: 'd' }), st({ W1: ['N', 2, -32] })],
-  pullup: () => [{ P: [60, 68], N: [60, 38], A1: [48, 106], k: 'r', f1: 150, W1: [60, 6] }, { P: [60, 44], N: [60, 14], A1: [48, 82], k: 'r', f1: 150, W1: [60, 6], e: 'r' }],
+  pullup: () => [{ P: [60, 66], N: [60, 36], A1: [52, 110], k: 'r', f1: 120, W1: [60, 4] }, { P: [60, 44], N: [60, 14], A1: [52, 88], k: 'r', f1: 120, W1: [60, 4], e: 'r' }],
   pulldown: () => [{ P: [50, 84], t: -8, A1: [74, 108], k: 'u', W1: [54, 22] }, { P: [50, 84], t: -8, A1: [74, 108], k: 'u', W1: [60, 56], e: 'd' }],
   pushdown: () => [st({ t: 6, W1: ['N', 14, 18], e: 'd' }), st({ t: 6, W1: ['N', 6, 32] })],
   pushup: () => [{ ...PRONE, P: [50, 92], N: [77, 78], W1: [78, 110] }, { ...PRONE, P: [50, 100], N: [79, 93], W1: [78, 110], e: 'u' }],
@@ -90,6 +90,7 @@ export function demoFor(name) {
   const k = String(name || '').toLowerCase(), w = WORDS.find(([re]) => re.test(k)); if (!w) return null;
   const e = EQ.find(([re]) => re.test(k)); let eq = e ? e[1] : undefined;
   if (['pullup', 'legraise'].includes(w[1])) eq = 'pullbar'; if (w[1] === 'facepull') eq = 'cablefront'; if (w[1] === 'pullapart') eq = 'band';
+  if (w[1] === 'fly' && eq === 'cableup') return null;        // a standing cable fly is not drawn yet: no figure rather than a wrong one
   return [w[1], eq];
 }
 

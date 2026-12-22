@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The Training laptop page (features/training/laptop.js, design/laptop-pages-b.html training-*) in the Training door, beside the Hub sidebar: every tab and
 // view, the More menu and the side sheets it opens, with the layout, text size, target and contrast checks, and a screenshot of each state.
-//   node tools/test/training-laptop-check.js [--widths 1440,1280,1024] [--themes light,dark] [--larger] [--only today,progress] [--shots dir]
+//   node tools/test/training-laptop-check.js [--widths 1440,1280,1024] [--themes light,dark] [--larger] [--reduced] [--only today,progress] [--shots dir]
+// --reduced: prefers-reduced-motion; the exercise demos must then be stills (no <animate> on the page).
 // The door mounts the page through doors/app-entry.js (LAPTOP.training); until that line is in, this script mounts it the same way the door does.
 const { open } = require('./lib/open'); const R = require('./lib/rules'); const contrast = require('./lib/contrast'); const fs = require('fs'), path = require('path');
 const argv = process.argv.slice(2), val = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; }, flag = (n) => argv.includes('--' + n);
@@ -17,7 +18,8 @@ const MOUNT = async () => {          // as doors/app-entry.js does for an app wi
 const STEPS = [
   ['today', async (p) => p.evaluate(() => window.__lap.go('today'))],
   ['today more menu', async (p, c) => c('[data-lp-more]')],
-  ['detail', async (p, c) => { await p.keyboard.press('Escape'); await c('.door-screen [data-tl^="detail|"]'); }],
+  ['about this exercise (demo)', async (p, c) => { await p.keyboard.press('Escape'); await c('.door-screen [data-tl^="info|"]'); await p.waitForSelector('.sheet .trdemo', { timeout: 8000 }); }],
+  ['detail', async (p, c) => { await p.keyboard.press('Escape'); await p.waitForTimeout(400); await c('.door-screen [data-tl^="detail|"]'); await p.waitForSelector('.door-screen .trdemo', { timeout: 8000 }); }],
   ['progress training', async (p, c) => { await p.evaluate(() => window.__lap.go('progress')); }],
   ['progress body', async (p, c) => c('[data-tl="show|body"]')],
   ['progress food', async (p, c) => c('[data-tl="show|food"]')],
@@ -35,6 +37,7 @@ const SHEETS = [['check-in', 't.sheet|checkin'], ['set options', 't.sheet|setopt
   let fails = 0, states = 0; const notes = new Set();
   for (const theme of themes) for (const W of widths) for (const larger of flag('larger') ? [false, true] : [false]) {
     const label = `${theme} ${W}${larger ? ' +Larger' : ''}`, r = await open({ page: 'app/training/index.html', look: 'precision', W, larger }), p = r.p, bad = [];
+    if (flag('reduced')) await p.emulateMedia({ reducedMotion: 'reduce' });
     const c = async (s) => { await p.locator(s).first().click({ timeout: 8000 }); await p.waitForTimeout(700); };
     const check = async (name) => {
       await p.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme); await p.waitForTimeout(350); states++;
@@ -43,6 +46,7 @@ const SHEETS = [['check-in', 't.sheet|checkin'], ['set options', 't.sheet|setopt
       const sx = await p.evaluate(() => [...document.querySelectorAll('*')].filter((e) => e.scrollLeft > 0).map((e) => (e.id || e.className || e.tagName) + ':' + e.scrollLeft + '/' + (e.scrollWidth - e.clientWidth)));
       const own = sx.filter((x) => !/^shell:/.test(x)); if (sx.length > own.length) notes.add('the shell (.shell) is ' + sx.find((x) => /^shell:/.test(x)).split('/')[1] + ' px wider than the window: its .topbar, .statusbar and .appbar run past the right edge (shell, not Training)');
       if (sx.length) { if (own.length) bad.push(`${name}: scrolled sideways: ${own.join(', ')}`); await p.evaluate(() => document.querySelectorAll('*').forEach((e) => { if (e.scrollLeft > 0) e.scrollLeft = 0; })); }
+      if (flag('reduced') && await p.locator('.trdemo animate').count()) bad.push(name + ': a demo moves with reduced motion on (' + await p.evaluate(() => { const a = document.querySelector('.trdemo animate'); return 'reduce=' + matchMedia('(prefers-reduced-motion: reduce)').matches + ' in ' + (a.closest('.sheet') ? 'sheet' : 'page') + ' ' + a.parentElement.outerHTML.slice(0, 160); }) + ')');
       if (shots) await p.screenshot({ path: path.join(shots, `${theme}-${W}${larger ? '-L' : ''}-${name.replace(/[^a-z0-9]+/gi, '-')}.png`), fullPage: false });
     };
     try {

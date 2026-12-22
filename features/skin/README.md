@@ -186,3 +186,11 @@ Needs the server or a decision: AI notes (flag `skinAi`, task `skin.face`) and c
 `pages-lap.js` draws Today, Routine, Shelf, a product, Photos, Insights, the empty start and the player, with the phone's `k.*` actions; `skin-lap.css` and `../lap.css` style them.
 Routine is a laptop-only tab (`#skin-routine`): steps are reordered by dragging or Alt and an arrow key, and changed in the side panel. Not built from the drawing, because nothing
 stores it yet: a monthly photo reminder switch, "Remind me 30 days before it expires", and a clash note beside a step. Check: `node tools/test/water-skin-lap.js skin`.
+
+### Community (CEO 2026-12-22)
+
+Share a routine as a template (step names only; anonymous or with my first name), browse and copy others', and star reviews with a short text. Off until turned on. No ingredient Q&A.
+Engine `engines/skin/community.js`, Firestore calls `createCommunityPort` in `data/store/firestore-backend.js`, sheets `sheets-community.js` + `community-acts.js`, dev data `community-dev.js`.
+Data: `community/{routines,reviews}/items` (no user id), `community/owners/items` (who wrote it, readable by them alone), `community/people/users` (day counter, one review a product),
+`community/reports/items` (write-only). Rules: `firestore.rules`; tests: `test/rules/community.test.js`. **Everything new waits for a moderator**: `functions/scripts/community-queue.js`
+(there is no admin screen yet). Account deletion and export include it (`functions/data-rights/community.js`). Before release: the privacy notice and terms must mention it, and the rules must be deployed.

@@ -64,3 +64,11 @@ test('daily brief by email: only when switched on, counts only, and a mail failu
   assert.equal((await D.dailyPlan(c, { uid: 'u1', day: '2026-12-17' })).outcome, 'ok');
   const R = require('../adapters/resend'); const m = R.TEMPLATES.brief({ counts: { tasks: 1, bills: 2 } }); assert.match(m.text, /1 task is due and 2 bills are due soon/);
 });
+
+test('subscription notices for today become a push; other days, switched off and unknown kinds do not', () => {
+  const { subAlerts } = require('../push/daily');
+  const notices = [{ id: 'renew_a_2026-12-25', on: '2026-12-22', type: 'renew' }, { id: 'b', on: '2026-12-23', type: 'trial' }, { id: 'c', on: '2026-12-22', type: 'nope' }];
+  const got = subAlerts({ notices, today: '2026-12-22' });
+  require('node:assert').deepStrictEqual(got.map((x) => [x.key, x.at, x.title]), [['renew_a_2026-12-25', '10:00', 'A subscription renews soon']]);
+  require('node:assert').strictEqual(subAlerts({ notices, alerts: { subs: false }, today: '2026-12-22' }).length, 0);
+});
