@@ -1,0 +1,29 @@
+request: g22-final-mxypw5rb by builder
+PASS 132s #1 firestore + storage rules (emulator)
+PASS 48s #2 node tools/test/training-taps.js tools/test/jobs/grocery-s.json --page "features/grocery/dev.html?widgets=grocery:S" --widths 390,820,1440
+PASS 28s #3 node tools/test/training-taps.js tools/test/jobs/grocery-cook-s.json --page "features/grocery/dev.html?widgets=cook:S&hour=12" --widths 390,820,1440
+PASS 75s #4 node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page "features/grocery/dev.html?widgets=grocery:M" --widths 390,820,1440
+PASS 28s #5 node tools/test/training-taps.js tools/test/jobs/grocery-cook-m.json --page "features/grocery/dev.html?widgets=cook:M&hour=12" --widths 390,820,1440
+PASS 144s #6 node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+PASS 55s #7 node tools/test/training-taps.js tools/test/jobs/grocery-cook-l.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390,820,1440
+PASS 94s #8 node tools/test/training-taps.js tools/test/jobs/grocery-tall.json --page "features/grocery/dev.html?widgets=grocery:T" --widths 820,1440
+PASS 36s #9 node tools/test/training-taps.js tools/test/jobs/grocery-cook-tall.json --page "features/grocery/dev.html?widgets=cook:T&hour=12" --widths 820,1440
+PASS 94s #10 node tools/test/training-taps.js tools/test/jobs/grocery-wide.json --page "features/grocery/dev.html?widgets=grocery:W" --widths 820,1440
+PASS 42s #11 node tools/test/training-taps.js tools/test/jobs/grocery-cook-wide.json --page "features/grocery/dev.html?widgets=cook:W&hour=12" --widths 820,1440
+PASS 20s #12 node tools/test/training-taps.js tools/test/jobs/grocery-cook-dinner.json --page "features/grocery/dev.html?widgets=cook:L" --widths 390,820,1440
+PASS 41s #13 node tools/test/training-taps.js tools/test/jobs/grocery-products.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+PASS 73s #14 node tools/test/training-taps.js tools/test/jobs/grocery-extras.json --page "features/grocery/dev.html?widgets=grocery:L&fake=1&on=receipts,ai,offers,photo" --widths 390,820,1440
+PASS 67s #15 node tools/test/training-taps.js tools/test/jobs/grocery-g10.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+PASS 16s #16 node tools/test/training-taps.js tools/test/jobs/grocery-g10-cook.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390,820,1440
+PASS 200s #17 node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page "features/grocery/send-dev.html" --widths 390,820,1440
+PASS 101s #18 node tools/test/training-taps.js tools/test/jobs/grocery-laptop.json --page "features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12#grocery-list" --widths 1440,820
+PASS 34s #19 node tools/test/training-taps.js tools/test/jobs/grocery-family.json --page "features/grocery/family-dev.html" --widths 390,820,1440
+PASS 679s #20 node tools/test/grocery-sheets-check.js --themes light,dark --looks precision,almanac,daylight
+PASS 231s #21 node tools/test/grocery-sheets-check.js --larger --themes light --looks precision
+PASS 19s #22 node --test --test-concurrency=2 features/integration/*.test.js engines/grocery/test/*.test.js features/grocery/*.test.js features/view-only.test.js doors/*.test.js app/*.test.js src/migration/convert-grocery.test.js
+PASS 3s #23 cd functions && npm test
+PASS 28s #24 node tools/release/build.js --no-budget && node tools/perf/profile.js --root dist --only grocery --runs 3 --loaf
+FAIL 39s #25 node tools/test/csp-check.js
+    FAIL app/help/index.html: boots and draws the shell under its CSP
+FAIL 49s #26 node tools/test/journeys.js
+    FAIL  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (the chore is done after ticking its block)
