@@ -153,7 +153,8 @@ html[data-theme="dark"] .lp{--card:var(--color-fill);--fill:var(--color-raised);
 .lp .lp-insp .sheet-head h3{margin:0;font-size:var(--type-title-2-size);line-height:var(--type-title-2-line);font-weight:var(--type-title-2-weight)}
 .lp .lp-insp .sheet-body{padding:0;overflow:visible;max-height:none}
 .lp .lp-insp .sheet-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--space-2);padding:var(--space-3) 0 0;margin-top:var(--space-4);border-top:1px solid var(--line);position:static;background:none}
-.lp .lp-insp .tone{display:inline-flex;align-items:center}
+.lp .lp-insp .tone{display:flex;align-items:center}.lp .lp-insp .tone .row{flex:1;min-width:0}
+.lp .lp-insp .sheet-body>.list,html[data-laptop-page] .sheet[data-app="clock"] .sheet-body>.list{flex:none;min-height:max-content}
 .lp .lp-insp .lp-btn{display:inline-flex}
 .lp .lp-insp .btnrow{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-3) 0}
 .lp-cols--insp{grid-template-columns:minmax(0,1fr) minmax(320px,38%)}
@@ -184,3 +185,5 @@ html[data-theme="dark"] .lp{--card:var(--color-fill);--fill:var(--color-raised);
 .lp .lp-sub .c-page-body{overflow:visible;padding:0;max-width:760px}
 /* Clock's own page shows the time, so the sidebar's clock line goes while it is open (A16) */
 @media (min-width:701px){html[data-laptop-page="clock"] .hn-clock{display:none}}
+/* Daylight paints a sky behind the header: the page takes its own surface so the title and tabs stay readable. */
+@media (min-width:701px){html[data-look="daylight"] .lp{background:var(--win);border-radius:var(--radius-lg);padding:16px 20px}}

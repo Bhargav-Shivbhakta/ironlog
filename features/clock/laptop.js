@@ -22,7 +22,7 @@ const pages = {
     const n = v.next, bed = x.sleep && x.sleep.plan;
     const next = n ? `<div class="lp-rw"><span class="lp-ci a">${ic('bell')}</span><div class="lp-tx"><b>Next: ${esc(n.alarm.label || v.H.noun)} at ${esc(v.disp(n.alarm.time))}</b><span>${esc(v.when(n))}</span></div>${btn('ck.al.edit|' + n.alarm.id, 'Open')}</div>` : '';
     const sleep = `<div class="lp-rw"><span class="lp-ci">${ic('bed')}</span><div class="lp-tx"><b>${bed && bed.bed ? 'Bedtime ' + esc(v.disp(bed.bed)) : 'Sleep and wake'}</b><span>${bed && bed.wake ? 'Before wake up at ' + esc(v.disp(bed.wake)) : 'Set a wake time and a bedtime reminder'}</span></div>${btn('ck.sheet|sleep', 'Sleep and wake')}</div>`;
-    const focus = `<div class="lp-rw" style="border:0">${ring(84, v.meter.pct, 8, `<b style="font-size:var(--type-title-2-size)">${v.meter.minutes}</b><small>min</small>`)}<div class="lp-tx"><b style="font-weight:600;font-size:var(--type-headline-size)">Focus today</b><span>${v.meter.minutes} of ${v.meter.goal} min goal</span></div></div>`;
+    const focus = `<div class="lp-rw" style="border:0">${ring(84, v.meter.pct, 8, `<b style="font-size:var(--type-title-2-size)">${v.meter.minutes}</b><small style="font-size:var(--type-footnote-size)">min</small>`)}<div class="lp-tx"><b style="font-weight:600;font-size:var(--type-headline-size)">Focus today</b><span>${v.meter.minutes} of ${v.meter.goal} min goal</span></div></div>`;
     return `<div class="lp-cols"><div><p class="lp-hero" data-live="clock">${esc(v.clock)}</p><p class="lp-heroDate">${esc(dayLong(x.today))}</p>${next}${sleep}${citiesStrip(v)}</div><div class="lp-stack">${running(v)}${focus}</div></div>`;
   },
   reminders(v) {
