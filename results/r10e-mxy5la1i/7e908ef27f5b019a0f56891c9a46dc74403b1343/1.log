@@ -1,0 +1,23 @@
+$ node tools/release/build.js --no-budget >/dev/null 2>&1; node tools/perf/zz-max.js --root dist --runs 3 --net fast4g --only today,grocery,schedule,todo,diet | grep ALLRUNS
+ALLRUNS today phone cold 98/0/0 warm 0/0/0
+ALLRUNS diet phone cold 0/0/0 warm 0/0/0
+ALLRUNS todo phone cold 0/0/0 warm 0/0/0
+ALLRUNS schedule phone cold 0/0/0 warm 0/0/0
+ALLRUNS grocery phone cold 0/0/0 warm 0/0/0
+ALLRUNS today laptop cold 0/0/0 warm 0/0/0
+ALLRUNS diet laptop cold 0/0/0 warm 0/0/0
+ALLRUNS todo laptop cold 0/0/0 warm 0/0/0
+ALLRUNS schedule laptop cold 0/0/0 warm 0/0/0
+ALLRUNS grocery laptop cold 0/0/0 warm 0/0/0
+today phone cold ready 1.06 warm 0.17
+diet phone cold ready 1.14 warm 0.17
+todo phone cold ready 1.14 warm 0.17
+schedule phone cold ready 1.13 warm 0.17
+grocery phone cold ready 1.16 warm 0.19
+today laptop cold ready 1.06 warm 0.16
+diet laptop cold ready 1.14 warm 0.18
+todo laptop cold ready 1.14 warm 0.17
+schedule laptop cold ready 1.13 warm 0.17
+grocery laptop cold ready 1.13 warm 0.17
+
+

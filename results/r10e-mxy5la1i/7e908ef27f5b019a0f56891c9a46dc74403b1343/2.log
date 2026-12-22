@@ -1,0 +1,21 @@
+$ node tools/test/view-only.js
+PASS their day shows (view, 1440, app/index.html)
+PASS no add or change control in To-Do or Notes (view, 1440, app/index.html)
+PASS says it can only be viewed (view, 1440, app/index.html)
+PASS no Add button (view, 1440, app/index.html)
+PASS the Notes sheet offers no change (view, 1440, app/index.html)
+PASS no JS errors (view, 1440, app/index.html)
+PASS their day shows (edit, 1440, app/index.html)
+PASS with edit, the controls are there (edit, 1440, app/index.html)
+PASS no JS errors (edit, 1440, app/index.html)
+PASS their day shows (view, 390, app/todo/index.html)
+PASS no add or change control in To-Do or Notes (view, 390, app/todo/index.html)
+PASS says it can only be viewed (view, 390, app/todo/index.html)
+PASS no Add button (view, 390, app/todo/index.html)
+PASS no JS errors (view, 390, app/todo/index.html)
+PASS their day shows (edit, 390, app/todo/index.html)
+PASS with edit, the controls are there (edit, 390, app/todo/index.html)
+PASS no JS errors (edit, 390, app/todo/index.html)
+ALL PASS
+
+

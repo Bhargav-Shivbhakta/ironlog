@@ -1,0 +1,4 @@
+$ node tools/test/doors-open.js | grep -c PASS; node tools/test/doors-open.js | grep -E 'FAIL'; true
+38
+
+

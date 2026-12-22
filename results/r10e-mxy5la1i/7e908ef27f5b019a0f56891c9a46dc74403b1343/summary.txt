@@ -1,0 +1,7 @@
+request: r10e-mxy5la1i by builder
+PASS 99s #1 node tools/release/build.js --no-budget >/dev/null 2>&1; node tools/perf/zz-max.js --root dist --runs 3 --net fast4g --only today,grocery,schedule,todo,diet | grep ALLRUNS
+PASS 30s #2 node tools/test/view-only.js
+PASS 49s #3 node tools/test/journeys.js | tail -12
+PASS 111s #4 node tools/test/kit.js | tail -3
+PASS 372s #5 node tools/test/doors-open.js | grep -c PASS; node tools/test/doors-open.js | grep -E 'FAIL'; true
+PASS 536s #6 for t in today-shell today-pages today-taps today-settings; do echo == $t; node tools/test/$t.js 2>&1 | tail -6; done

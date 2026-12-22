@@ -1,0 +1,31 @@
+$ for t in today-shell today-pages today-taps today-settings; do echo == $t; node tools/test/$t.js 2>&1 | tail -6; done
+== today-shell
+  ok   Tab reaches banner tools, weather, person, dots, Add and the tabs (person.menu, lay.edit, banner.menu, weather.open, open, dots, nav, quick.open, BODY)
+  ok   Enter opens the Weather sheet
+  ok   Escape closes it
+  ok   keyboard: Edit, Add, + adds a widget
+  ok   JS errors: none
+all passed
+== today-pages
+  ok   Undo after Focus: back to Compact (lay.preset|compact; sizes SS|SS|SSSSSS|SSSSSS|S|)
+  ok   no visible scrollbar anywhere
+  ok   tablet: 3 pages, each fits
+  ok   laptop: one screen, no pages
+  ok   JS errors: none
+all passed
+== today-taps
+almanac phone {"person":"Good morning, Alex. Showing Alex; switch person","bannerMenu":"n/a","edit":"n/a","barEdit":"BLOCKED locator.click: Timeout 4000ms exceeded.","editOn":false}
+almanac tablet {"person":"Good morning, Alex. Showing Alex; switch person","bannerMenu":"n/a","edit":"n/a","barEdit":"Edit Today","editOn":true}
+almanac laptop {"person":"Good morning, Alex. Showing Alex; switch person","bannerMenu":"n/a","edit":"n/a","barEdit":"Edit Today","editOn":true}
+daylight phone {"person":"Showing Alex. Switch person","bannerMenu":"Banner options","bannerSheet":true,"edit":"Edit Today","editOn":true}
+daylight tablet {"person":"Showing Alex. Switch person","bannerMenu":"Banner options","bannerSheet":true,"edit":"Edit Today","editOn":true}
+daylight laptop {"person":"Showing Alex. Switch person","bannerMenu":"Banner options","bannerSheet":true,"edit":"Edit Today","editOn":true}
+== today-settings
+ ok  1440 dark their today: contrast (95 texts)
+ ok  1440 dark: back to my own
+ ok  1440 dark: Sign out shows sign-in with Create account
+ ok  1440 dark sign in: contrast (5 texts)
+ ok  1440 dark: no JS errors 
+RESULT: PASS
+
+
