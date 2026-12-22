@@ -1,0 +1,17 @@
+request: tc-builder-tests-mxy4hdqp by builder
+PASS 194s #1 node tools/test/today-settings.js --widths 390,1440 --shots ${CI_SHOTS:-/tmp/shots}
+FAIL 160s #2 node tools/test/today-shell.js
+    FAIL JS errors: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+    FAIL JS errors: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js; Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+    FAIL JS errors: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js; Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+    FAIL JS errors: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js; Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+    FAIL JS errors: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js; Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+    FAIL JS errors: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js; Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+    FAIL JS errors: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js; Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js
+FAIL 185s #3 node tools/test/doors-open.js
+    FAIL  training (training, phone) missing files: /features/training/pages.css;
+    FAIL  training (training, laptop) missing files: /features/training/pages.css;
+    FAIL  grocery (grocery, phone) JS errors: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js | Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js; missing files: /features/integration/grocery-wire.js;
+    FAIL  grocery (grocery, laptop) laptop page not drawn; JS errors: Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js | Failed to fetch dynamically imported module: http://hub.test/features/integration/grocery-wire.js; missing files: /features/integration/grocery-wire.js;
+    FAIL  deep link #training-progress (phone) page did not open; missing files: /features/training/pages.css;
+    FAIL  deep link #training-progress (laptop) page did not open; missing files: /features/training/pages.css;
