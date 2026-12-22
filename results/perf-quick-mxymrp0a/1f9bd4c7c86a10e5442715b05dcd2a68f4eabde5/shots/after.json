@@ -1,0 +1,756 @@
+{
+ "when": "2026-12-22T11:50:40.125Z",
+ "net": "slow4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "today",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1219,
+    "contentMs": 1908,
+    "snapMs": null,
+    "fcp": 1289,
+    "bytesRaw": 795529,
+    "bytesGz": 330607,
+    "bytesAtReady": 121134,
+    "bytesAtContent": 232260,
+    "outGz": 0,
+    "files": 85,
+    "req": 85,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 186,
+      "d": 334,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1637,
+      "d": 139,
+      "blk": 19,
+      "s": [
+       "10 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1315,
+      "d": 113,
+      "blk": 0,
+      "s": [
+       "32 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1428,
+      "d": 109,
+      "blk": 32,
+      "s": [
+       "9 Scheduler.yield.then  chunk-HB3AHRDI.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 527,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 227,
+    "contentMs": 834,
+    "snapMs": null,
+    "fcp": 358,
+    "bytesRaw": 818793,
+    "bytesGz": 340597,
+    "bytesAtReady": 121134,
+    "bytesAtContent": 280397,
+    "outGz": 0,
+    "files": 94,
+    "req": 94,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 673,
+      "d": 139,
+      "blk": 11,
+      "s": [
+       "11 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 368,
+      "d": 101,
+      "blk": 0,
+      "s": [
+       "29 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 470,
+      "d": 99,
+      "blk": 25,
+      "s": [
+       "10 Scheduler.yield.then  chunk-HB3AHRDI.js -1"
+      ]
+     },
+     {
+      "t": 259,
+      "d": 97,
+      "blk": 12,
+      "s": [
+       "48 IDBTransaction.oncomplete   -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 528,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "training",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1276,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1326,
+    "bytesRaw": 801497,
+    "bytesGz": 319747,
+    "bytesAtReady": 89922,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 82,
+    "req": 82,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 64,
+    "longMax": 64,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 326,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1214,
+      "d": 109,
+      "blk": 19,
+      "s": [
+       "63 import.then  chunk-HB3AHRDI.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 209,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 262,
+    "contentMs": 658,
+    "snapMs": null,
+    "fcp": 374,
+    "bytesRaw": 942192,
+    "bytesGz": 374518,
+    "bytesAtReady": 89922,
+    "bytesAtContent": 325346,
+    "outGz": 0,
+    "files": 105,
+    "req": 105,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 185,
+      "blk": 30,
+      "s": [
+       "15 Scheduler.yield.then  chunk-HB3AHRDI.js -1"
+      ]
+     },
+     {
+      "t": 94,
+      "d": 75,
+      "blk": 0,
+      "s": [
+       "16 http://hub.test/assets/boot-UHEOCRVJ.js  boot-UHEOCRVJ.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 61,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 214,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "notes",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1299,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1343,
+    "bytesRaw": 528369,
+    "bytesGz": 218671,
+    "bytesAtReady": 94928,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 56,
+    "req": 56,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 177,
+      "d": 327,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1239,
+      "d": 99,
+      "blk": 15,
+      "s": [
+       "60 import.then  chunk-HB3AHRDI.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 213,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 273,
+    "contentMs": 448,
+    "snapMs": null,
+    "fcp": 370,
+    "bytesRaw": 655404,
+    "bytesGz": 269024,
+    "bytesAtReady": 94928,
+    "bytesAtContent": 221904,
+    "outGz": 0,
+    "files": 77,
+    "req": 77,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 55,
+    "longMax": 55,
+    "loaf": [
+     {
+      "t": 217,
+      "d": 149,
+      "blk": 33,
+      "s": [
+       "59 import.then  chunk-HB3AHRDI.js -1"
+      ]
+     },
+     {
+      "t": 105,
+      "d": 75,
+      "blk": 0,
+      "s": [
+       "17 http://hub.test/assets/boot-UHEOCRVJ.js  boot-UHEOCRVJ.js 0"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 58,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 212,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "calendar",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1306,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1354,
+    "bytesRaw": 568168,
+    "bytesGz": 231611,
+    "bytesAtReady": 94928,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 59,
+    "req": 59,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 60,
+    "longMax": 60,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 322,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1240,
+      "d": 100,
+      "blk": 13,
+      "s": [
+       "58 import.then  chunk-HB3AHRDI.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 213,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 290,
+    "contentMs": 487,
+    "snapMs": null,
+    "fcp": 385,
+    "bytesRaw": 680001,
+    "bytesGz": 272678,
+    "bytesAtReady": 94928,
+    "bytesAtContent": 233492,
+    "outGz": 0,
+    "files": 79,
+    "req": 79,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 220,
+      "d": 157,
+      "blk": 34,
+      "s": [
+       "58 import.then  chunk-HB3AHRDI.js -1"
+      ]
+     },
+     {
+      "t": 114,
+      "d": 71,
+      "blk": 0,
+      "s": [
+       "17 http://hub.test/assets/boot-UHEOCRVJ.js  boot-UHEOCRVJ.js 0"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 63,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 213,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "today",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1220,
+    "contentMs": 1910,
+    "snapMs": null,
+    "fcp": 1318,
+    "bytesRaw": 828344,
+    "bytesGz": 347344,
+    "bytesAtReady": 121134,
+    "bytesAtContent": 237330,
+    "outGz": 0,
+    "files": 106,
+    "req": 106,
+    "missing": [],
+    "longTasks": 2,
+    "longMs": 119,
+    "longMax": 60,
+    "loaf": [
+     {
+      "t": 177,
+      "d": 325,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1425,
+      "d": 107,
+      "blk": 19,
+      "s": [
+       "35 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1237,
+      "d": 82,
+      "blk": 25,
+      "s": [
+       "23 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 1843,
+      "d": 68,
+      "blk": 11,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 464,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 227,
+    "contentMs": 685,
+    "snapMs": null,
+    "fcp": 391,
+    "bytesRaw": 891074,
+    "bytesGz": 371309,
+    "bytesAtReady": 121134,
+    "bytesAtContent": 251360,
+    "outGz": 0,
+    "files": 126,
+    "req": 126,
+    "missing": [],
+    "longTasks": 2,
+    "longMs": 112,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 241,
+      "d": 128,
+      "blk": 34,
+      "s": [
+       "28 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 560,
+      "d": 89,
+      "blk": 0,
+      "s": [
+       "14 import.then  chunk-HB3AHRDI.js -1"
+      ]
+     },
+     {
+      "t": 711,
+      "d": 78,
+      "blk": 7,
+      "s": []
+     },
+     {
+      "t": 113,
+      "d": 70,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-UHEOCRVJ.js  boot-UHEOCRVJ.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 490,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "training",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1248,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1348,
+    "bytesRaw": 825284,
+    "bytesGz": 329479,
+    "bytesAtReady": 89922,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 86,
+    "req": 86,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 62,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 321,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1211,
+      "d": 122,
+      "blk": 42,
+      "s": [
+       "32 import.then  chunk-HB3AHRDI.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 205,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 235,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 390,
+    "bytesRaw": 996064,
+    "bytesGz": 396147,
+    "bytesAtReady": 89922,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 104,
+    "req": 104,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 68,
+    "longMax": 68,
+    "loaf": [
+     {
+      "t": 198,
+      "d": 159,
+      "blk": 44,
+      "s": [
+       "31 import.then  chunk-HB3AHRDI.js -1"
+      ]
+     },
+     {
+      "t": 86,
+      "d": 77,
+      "blk": 0,
+      "s": [
+       "16 http://hub.test/assets/boot-UHEOCRVJ.js  boot-UHEOCRVJ.js 0"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 53,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/training/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 358,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 209,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "notes",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1280,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1395,
+    "bytesRaw": 551915,
+    "bytesGz": 228204,
+    "bytesAtReady": 94928,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 59,
+    "req": 59,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 71,
+    "longMax": 71,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 327,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1246,
+      "d": 126,
+      "blk": 46,
+      "s": [
+       "29 import.then  chunk-HB3AHRDI.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 213,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 255,
+    "contentMs": 553,
+    "snapMs": null,
+    "fcp": 418,
+    "bytesRaw": 772865,
+    "bytesGz": 311418,
+    "bytesAtReady": 94928,
+    "bytesAtContent": 231437,
+    "outGz": 0,
+    "files": 82,
+    "req": 82,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 77,
+    "longMax": 77,
+    "loaf": [
+     {
+      "t": 223,
+      "d": 177,
+      "blk": 58,
+      "s": [
+       "32 import.then  chunk-HB3AHRDI.js -1"
+      ]
+     },
+     {
+      "t": 113,
+      "d": 75,
+      "blk": 0,
+      "s": [
+       "16 http://hub.test/assets/boot-UHEOCRVJ.js  boot-UHEOCRVJ.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 65,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 401,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 216,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "calendar",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1279,
+    "contentMs": 2043,
+    "snapMs": null,
+    "fcp": 1384,
+    "bytesRaw": 592139,
+    "bytesGz": 241351,
+    "bytesAtReady": 94928,
+    "bytesAtContent": 241351,
+    "outGz": 0,
+    "files": 63,
+    "req": 63,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 64,
+    "longMax": 64,
+    "loaf": [
+     {
+      "t": 177,
+      "d": 325,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1243,
+      "d": 127,
+      "blk": 47,
+      "s": [
+       "33 import.then  chunk-HB3AHRDI.js -1"
+      ]
+     },
+     {
+      "t": 1455,
+      "d": 55,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 212,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 263,
+    "contentMs": 558,
+    "snapMs": null,
+    "fcp": 414,
+    "bytesRaw": 769966,
+    "bytesGz": 307865,
+    "bytesAtReady": 94928,
+    "bytesAtContent": 258358,
+    "outGz": 0,
+    "files": 87,
+    "req": 87,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 70,
+    "longMax": 70,
+    "loaf": [
+     {
+      "t": 221,
+      "d": 160,
+      "blk": 49,
+      "s": [
+       "29 import.then  chunk-HB3AHRDI.js -1"
+      ]
+     },
+     {
+      "t": 113,
+      "d": 72,
+      "blk": 0,
+      "s": [
+       "16 http://hub.test/assets/boot-UHEOCRVJ.js  boot-UHEOCRVJ.js 0"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 66,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 205,
+    "errs": 0
+   },
+   "errs": []
+  }
+ ],
+ "tap": []
+}

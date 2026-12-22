@@ -1,0 +1,774 @@
+{
+ "when": "2026-12-22T11:49:18.431Z",
+ "net": "slow4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "today",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1320,
+    "contentMs": 2069,
+    "snapMs": null,
+    "fcp": 1405,
+    "bytesRaw": 863031,
+    "bytesGz": 349881,
+    "bytesAtReady": 139959,
+    "bytesAtContent": 292223,
+    "outGz": 0,
+    "files": 114,
+    "req": 114,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 50,
+    "longMax": 50,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 384,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1729,
+      "d": 151,
+      "blk": 26,
+      "s": [
+       "10 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1515,
+      "d": 114,
+      "blk": 36,
+      "s": [
+       "8 Scheduler.yield.then  chunk-QGX25WTN.js -1"
+      ]
+     },
+     {
+      "t": 1405,
+      "d": 109,
+      "blk": 0,
+      "s": [
+       "33 TimerHandler:setTimeout   -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 555,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 281,
+    "contentMs": 961,
+    "snapMs": null,
+    "fcp": 416,
+    "bytesRaw": 921864,
+    "bytesGz": 375508,
+    "bytesAtReady": 139959,
+    "bytesAtContent": 301412,
+    "outGz": 0,
+    "files": 131,
+    "req": 131,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 50,
+    "longMax": 50,
+    "loaf": [
+     {
+      "t": 710,
+      "d": 151,
+      "blk": 25,
+      "s": [
+       "9 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 503,
+      "d": 102,
+      "blk": 20,
+      "s": [
+       "8 Scheduler.yield.then  chunk-QGX25WTN.js -1"
+      ]
+     },
+     {
+      "t": 401,
+      "d": 101,
+      "blk": 0,
+      "s": [
+       "31 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 300,
+      "d": 93,
+      "blk": 9,
+      "s": [
+       "46 IDBTransaction.oncomplete   -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 557,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "training",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1412,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1474,
+    "bytesRaw": 871898,
+    "bytesGz": 340557,
+    "bytesAtReady": 110406,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 111,
+    "req": 111,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 65,
+    "longMax": 65,
+    "loaf": [
+     {
+      "t": 178,
+      "d": 384,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1347,
+      "d": 117,
+      "blk": 20,
+      "s": [
+       "65 import.then  boot-XJL4RS5R.js -1"
+      ]
+     },
+     {
+      "t": 1058,
+      "d": 61,
+      "blk": 11,
+      "s": [
+       "61 Scheduler.yield.then  chunk-QGX25WTN.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 237,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 293,
+    "contentMs": 731,
+    "snapMs": null,
+    "fcp": 411,
+    "bytesRaw": 936144,
+    "bytesGz": 364765,
+    "bytesAtReady": 110406,
+    "bytesAtContent": 346298,
+    "outGz": 0,
+    "files": 123,
+    "req": 123,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 63,
+    "longMax": 63,
+    "loaf": [
+     {
+      "t": 303,
+      "d": 182,
+      "blk": 42,
+      "s": [
+       "66 import.then  boot-XJL4RS5R.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 75,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 178,
+      "d": 67,
+      "blk": 2,
+      "s": [
+       "13 http://hub.test/assets/boot-XJL4RS5R.js  boot-XJL4RS5R.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 242,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "notes",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1524,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1574,
+    "bytesRaw": 665550,
+    "bytesGz": 266180,
+    "bytesAtReady": 142147,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 57,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 377,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1678,
+      "d": 162,
+      "blk": 97,
+      "s": []
+     },
+     {
+      "t": 1466,
+      "d": 99,
+      "blk": 11,
+      "s": [
+       "56 import.then  boot-XJL4RS5R.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 246,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 316,
+    "contentMs": 490,
+    "snapMs": null,
+    "fcp": 409,
+    "bytesRaw": 792916,
+    "bytesGz": 316649,
+    "bytesAtReady": 142147,
+    "bytesAtContent": 269462,
+    "outGz": 0,
+    "files": 111,
+    "req": 111,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 54,
+    "longMax": 54,
+    "loaf": [
+     {
+      "t": 260,
+      "d": 159,
+      "blk": 41,
+      "s": [
+       "66 import.then  boot-XJL4RS5R.js -1"
+      ]
+     },
+     {
+      "t": 0,
+      "d": 73,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 148,
+      "d": 71,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-XJL4RS5R.js  boot-XJL4RS5R.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 245,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "calendar",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1520,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1565,
+    "bytesRaw": 705367,
+    "bytesGz": 279121,
+    "bytesAtReady": 142147,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 93,
+    "req": 93,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 376,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1461,
+      "d": 96,
+      "blk": 14,
+      "s": [
+       "58 import.then  boot-XJL4RS5R.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 246,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 316,
+    "contentMs": 495,
+    "snapMs": null,
+    "fcp": 409,
+    "bytesRaw": 817385,
+    "bytesGz": 320225,
+    "bytesAtReady": 142147,
+    "bytesAtContent": 281021,
+    "outGz": 0,
+    "files": 113,
+    "req": 113,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 261,
+      "d": 140,
+      "blk": 27,
+      "s": [
+       "53 import.then  boot-XJL4RS5R.js -1"
+      ]
+     },
+     {
+      "t": 152,
+      "d": 71,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-XJL4RS5R.js  boot-XJL4RS5R.js 0"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 66,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 246,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "today",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1311,
+    "contentMs": 2002,
+    "snapMs": null,
+    "fcp": 1413,
+    "bytesRaw": 899567,
+    "bytesGz": 368368,
+    "bytesAtReady": 139959,
+    "bytesAtContent": 256544,
+    "outGz": 0,
+    "files": 137,
+    "req": 137,
+    "missing": [],
+    "longTasks": 3,
+    "longMs": 164,
+    "longMax": 61,
+    "loaf": [
+     {
+      "t": 177,
+      "d": 379,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1521,
+      "d": 106,
+      "blk": 14,
+      "s": [
+       "33 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1328,
+      "d": 89,
+      "blk": 31,
+      "s": [
+       "24 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 1941,
+      "d": 82,
+      "blk": 21,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 491,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 260,
+    "contentMs": 699,
+    "snapMs": null,
+    "fcp": 424,
+    "bytesRaw": 937142,
+    "bytesGz": 381799,
+    "bytesAtReady": 139959,
+    "bytesAtContent": 283614,
+    "outGz": 0,
+    "files": 153,
+    "req": 153,
+    "missing": [],
+    "longTasks": 2,
+    "longMs": 110,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 288,
+      "d": 123,
+      "blk": 34,
+      "s": [
+       "27 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 783,
+      "d": 91,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 875,
+      "d": 82,
+      "blk": 0,
+      "s": [
+       "22 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 703,
+      "d": 79,
+      "blk": 4,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 518,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "training",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1342,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1452,
+    "bytesRaw": 896224,
+    "bytesGz": 350471,
+    "bytesAtReady": 110406,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 115,
+    "req": 115,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 61,
+    "longMax": 61,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 374,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1317,
+      "d": 128,
+      "blk": 49,
+      "s": [
+       "36 import.then  boot-XJL4RS5R.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 233,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 275,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 435,
+    "bytesRaw": 1068023,
+    "bytesGz": 417483,
+    "bytesAtReady": 110406,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 133,
+    "req": 133,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 68,
+    "longMax": 68,
+    "loaf": [
+     {
+      "t": 255,
+      "d": 166,
+      "blk": 51,
+      "s": [
+       "30 import.then  boot-XJL4RS5R.js -1"
+      ]
+     },
+     {
+      "t": 148,
+      "d": 67,
+      "blk": 0,
+      "s": [
+       "12 http://hub.test/assets/boot-XJL4RS5R.js  boot-XJL4RS5R.js 0"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 61,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 423,
+      "d": 52,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 237,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "notes",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1512,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1629,
+    "bytesRaw": 666209,
+    "bytesGz": 266515,
+    "bytesAtReady": 142147,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 91,
+    "req": 91,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 71,
+    "longMax": 71,
+    "loaf": [
+     {
+      "t": 176,
+      "d": 374,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1468,
+      "d": 112,
+      "blk": 35,
+      "s": [
+       "26 import.then  boot-XJL4RS5R.js -1"
+      ]
+     },
+     {
+      "t": 1674,
+      "d": 50,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 250,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 306,
+    "contentMs": 579,
+    "snapMs": null,
+    "fcp": 455,
+    "bytesRaw": 887553,
+    "bytesGz": 349820,
+    "bytesAtReady": 142147,
+    "bytesAtContent": 268407,
+    "outGz": 0,
+    "files": 113,
+    "req": 113,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 70,
+    "longMax": 70,
+    "loaf": [
+     {
+      "t": 258,
+      "d": 152,
+      "blk": 44,
+      "s": [
+       "27 import.then  boot-XJL4RS5R.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 59,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 154,
+      "d": 59,
+      "blk": 0,
+      "s": [
+       "11 http://hub.test/assets/boot-XJL4RS5R.js  boot-XJL4RS5R.js 0"
+      ]
+     },
+     {
+      "t": 410,
+      "d": 50,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 249,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "calendar",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1513,
+    "contentMs": 2274,
+    "snapMs": null,
+    "fcp": 1621,
+    "bytesRaw": 706479,
+    "bytesGz": 279667,
+    "bytesAtReady": 142147,
+    "bytesAtContent": 279667,
+    "outGz": 0,
+    "files": 95,
+    "req": 95,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 67,
+    "longMax": 67,
+    "loaf": [
+     {
+      "t": 175,
+      "d": 377,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1489,
+      "d": 142,
+      "blk": 59,
+      "s": [
+       "31 import.then  boot-XJL4RS5R.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 249,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 306,
+    "contentMs": 603,
+    "snapMs": null,
+    "fcp": 464,
+    "bytesRaw": 884440,
+    "bytesGz": 346213,
+    "bytesAtReady": 142147,
+    "bytesAtContent": 295279,
+    "outGz": 0,
+    "files": 119,
+    "req": 119,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 71,
+    "longMax": 71,
+    "loaf": [
+     {
+      "t": 276,
+      "d": 167,
+      "blk": 55,
+      "s": [
+       "29 import.then  boot-XJL4RS5R.js -1"
+      ]
+     },
+     {
+      "t": 159,
+      "d": 69,
+      "blk": 0,
+      "s": [
+       "15 http://hub.test/assets/boot-XJL4RS5R.js  boot-XJL4RS5R.js 0"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 67,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/index.html?seed=0#calendar  index.html?seed=0#calendar 0"
+      ]
+     },
+     {
+      "t": 444,
+      "d": 52,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 238,
+    "errs": 0
+   },
+   "errs": []
+  }
+ ],
+ "tap": []
+}
