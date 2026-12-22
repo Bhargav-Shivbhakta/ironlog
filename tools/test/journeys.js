@@ -20,6 +20,9 @@ const ready = async (p) => {
 const hub = (p, fn, arg) => p.evaluate(`(async () => { const h = window.__hub, A = h.automations; ${fn} })()`);
 const settle = async (p) => { await hub(p, 'for (let i = 0; i < 5; i++) { await new Promise(r => setTimeout(r, 30)); await A.idle(); }'); await wait(p, 300); };
 const text = (p, type) => p.evaluate((t) => (document.querySelector(`[data-type="${t}"]`) || {}).innerText || '', type);
+// wait for the thing itself, not for a length of time: a widget's words (it is scrolled to first: the board draws only what is near the screen), or an answer from the app
+const shows = async (p, type, re) => { await p.waitForFunction(([t, src]) => { const e = document.querySelector(`[data-type="${t}"]`); if (!e) return false; e.scrollIntoView({ block: 'center' }); return new RegExp(src).test(e.innerText); }, [type, re.source], { timeout: 30000 }).catch(() => { throw new Error(`${type} never showed ${re}`); }); };
+const until = async (p, expr, arg, what) => { await p.waitForFunction(`(async () => { const h = window.__hub, A = h.automations, arg = ${JSON.stringify(arg)}; ${expr} })()`, null, { timeout: 30000, polling: 200 }).catch(() => { throw new Error('never: ' + what); }); };
 const click = async (p, sel) => { const el = await p.$(sel); A.ok(el, 'no control ' + sel); try { await el.scrollIntoViewIfNeeded({ timeout: 3000 }); await el.click({ timeout: 3000 }); } catch { await el.dispatchEvent('click'); } await wait(p, 350); };
 const act = (p, a) => click(p, `[data-act="${a}"]`);
 const run = async (n, name, fn) => {
@@ -48,10 +51,16 @@ const J = [
     const f = await hub(p, "const g = await h.adapter('grocery'); return await (await h.adapter('budget')).foodAllowance({ planned: await g.plannedCost() });"); A.ok(f.planned > 0 && f.limit === 400, JSON.stringify(f)); return 'plan+accept via engine';
   }],
   ['chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore', async (p) => {
-    A.match(await text(p, 'schedule'), /Laundry/);
+    // Schedule's page lists the whole day. The Today widget draws only the rows that fit its card, and the "blocks missed" card above the list
+    // takes some of that room, so whether this chore fits there depends on whether that card had loaded when the widget was drawn.
+    const goto = (h) => p.evaluate((x) => { location.hash = x; }, h);
+    await goto('#schedule');
+    await p.waitForFunction(() => /Laundry/.test((document.querySelector('#main, .pa') || document.body).innerText), null, { timeout: 30000 }).catch(() => { throw new Error('Schedule never drew the chore'); });
+    await goto('#today'); await ready(p);
     const blk = await hub(p, "const s = await h.adapter('schedule'); const b = (await s.blocks(h.today())).find(x => /Tidy/.test(x.label)); await (await h.adapter('chores')).linkToBlock('c2', b.id); return b.id;");
-    await act(p, 's.b.tick|' + T() + '~' + blk); await settle(p);
-    A.ok(await hub(p, "return (await h.adapter('chores')).isDone('c2', h.today());"), 'the chore is done after ticking its block'); return 'link via engine';
+    await p.waitForSelector(`[data-act="s.b.tick|${T()}~${blk}"]`, { state: 'attached', timeout: 30000 });
+    await act(p, 's.b.tick|' + T() + '~' + blk);
+    await until(p, "return (await h.adapter('chores')).isDone('c2', h.today());", null, 'the chore is done after ticking its block'); return 'link via engine';
   }],
   ['allergen in a pantry item: the Diet plan swaps the recipe', async (p) => {
     const e = await hub(p, "const d = await h.adapter('diet'), g = await h.adapter('grocery'), ids = (pl) => pl.days.flatMap(x => x.slots.map(s => s.recipeId)); const b = ids(await d.plan({ from: h.today(), days: 7 })); await g.tagAllergens('p-yogurt', { allergens: ['milk', 'peanuts'] }); return { b, a: ids(await d.plan({ from: h.today(), days: 7 })) };");
@@ -90,8 +99,9 @@ const J = [
   }],
   ['meal eaten: Diet\'s "Ate it" lowers the pantry', async (p) => {
     const before = await hub(p, "return (await (await h.adapter('grocery')).dietInventory()).read().then(s => JSON.stringify(s.inventory));");
-    const eats = await p.$$('[data-act^="d.eat|"]'); await eats[eats.length - 1].dispatchEvent('click'); await wait(p, 600); await settle(p);
-    const after = await hub(p, "return (await (await h.adapter('grocery')).dietInventory()).read().then(s => JSON.stringify(s.inventory));"); A.notEqual(before, after, 'pantry changed');
+    await p.waitForSelector('[data-act^="d.eat|"]', { state: 'attached', timeout: 30000 });
+    const eats = await p.$$('[data-act^="d.eat|"]'); await eats[eats.length - 1].dispatchEvent('click');
+    await until(p, "return (await (await h.adapter('grocery')).dietInventory()).read().then(s => JSON.stringify(s.inventory) !== arg);", before, 'eating lowered the pantry');
   }],
   ['apps closed: rules run with the Today page only; master off stops them; one Undo per chain', async (p) => {
     const count = "return (await A.proposals()).length + (await A.recent()).length;";
