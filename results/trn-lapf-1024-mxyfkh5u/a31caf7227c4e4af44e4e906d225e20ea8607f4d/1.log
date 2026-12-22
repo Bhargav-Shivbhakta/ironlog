@@ -1,0 +1,9 @@
+$ node tools/test/training-laptop-check.js --widths 1024 --themes light,dark --larger
+light 1024 | PASS
+light 1024 +Larger | PASS
+dark 1024 | PASS
+dark 1024 +Larger | PASS
+NOTE: the shell (.shell) is 372 px wider than the window: its .topbar, .statusbar and .appbar run past the right edge (shell, not Training)
+RESULT: PASS over 96 states
+
+
