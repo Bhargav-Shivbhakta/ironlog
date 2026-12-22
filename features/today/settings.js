@@ -10,7 +10,8 @@ export function settingsView({ name, partnerName, switchOn = false, showing = na
   const paper = WALLPAPERS.find((w) => w[0] === P.get('wallpaper', 'none'))?.[1] || 'Your photo';
   return `<div class="lt"><h1>Settings</h1></div><ul class="list" role="list"><li><button type="button" class="row row--me" data-act="set.account"><span class="avatar avatar--xl" aria-hidden="true">${esc(name[0] || '?')}</span><span class="row-text"><span class="row-title">${esc(name)}</span></span>${ic('chevron-right', 'icon--s chev')}</button></li></ul>` +
     `<p class="list-head">Household</p>` + list(row('users', partnerName ? 'Sharing with ' + partnerName : 'Sharing', '', 'schedule', 'set.sharing') + `<li><label class="row" data-app="today"><span class="row-lead">${ic('user-check', 'icon--s')}</span><span class="row-text"><span class="row-title">Switch person</span>${partnerName ? '' : '<span class="row-sub">Needs someone in your household</span>'}</span><input type="checkbox" class="toggle" role="switch" data-act="set.switch" aria-label="Switch person"${switchOn ? ' checked' : ''}${partnerName ? '' : ' disabled'}></label></li>` +
-      (switchOn && partnerName ? row('users', 'Who is showing', showing, 'today', 'person.menu') : '')) +
+      (switchOn && partnerName ? row('users', 'Who is showing', showing, 'today', 'person.menu') : '') +
+      `<li><label class="row" data-app="today"><span class="row-lead">${ic('lock', 'icon--s')}</span><span class="row-text"><span class="row-title">Hide private details</span></span><input type="checkbox" class="toggle" role="switch" data-act="set.private" aria-label="Hide private details"${P.get('hidePrivate') === '1' ? ' checked' : ''}></label></li>`) +
     `<p class="list-head">Today</p>` + list(row('image', 'Banner', '', 'diet', 'banner.menu') + row('cloud-sun', 'Weather', '', 'today', 'weather.open') + row('layout-grid', 'Edit Today', '', 'grocery', 'you.edit') +
       `<li><label class="row" data-app="schedule"><span class="row-lead">${ic('calendar-clock', 'icon--s')}</span><span class="row-text"><span class="row-title">Scroll Schedule to now</span></span><input type="checkbox" class="toggle" role="switch" data-act="set.autoscroll" aria-label="Scroll Schedule to now"${P.get('autoscroll') === '1' ? ' checked' : ''}></label></li>`) +
     `<p class="list-head">General</p>` + list(row('palette', 'Display and text', theme, 'chores', 'set.display') + row('droplet', 'Colours', '', 'chores', 'set.colours') + row('image', 'Wallpaper', paper, 'schedule', 'set.wallpaper') + row('zap', 'Automations', '', 'training', 'set.automations') + row('bell', 'Notifications', '', 'todo', 'set.notify') +
@@ -23,6 +24,12 @@ function undoable(ctx, s, names, message, change) {
   say(message, () => { names.forEach((n, i) => P.set(n, was[i])); P.apply(); ctx.render(); s.draw(); });
 }
 const LOOK_NAMES = ['theme', 'look', 'textSize', 'contrast', 'transparency', 'tint', 'glass', 'wallpaper', 'photo'];
+// a choice already made: offer the way back (the attributes of an unset choice are restored with their defaults)
+const DEFAULTS = { theme: 'light', look: 'precision', textSize: 'normal', contrast: 'normal', transparency: 'normal' };
+function changed(ctx, s, was, message = 'Changed') {
+  if (LOOK_NAMES.every((n, i) => P.get(n) === was[i])) return;
+  say(message, () => { LOOK_NAMES.forEach((n, i) => P.set(n, was[i] ?? DEFAULTS[n] ?? null)); P.apply(); ctx.render(); s.draw(); });
+}
 
 // ----- display and text -----
 const GLASS_COLOURS = [['c1', 'Glow, top left'], ['c2', 'Glow, bottom right'], ['base', 'Background base'], ['gold', 'Highlight (ticks, buttons)']];
@@ -46,6 +53,7 @@ function displaySheet(ctx) {
     list(sw('Larger text', '', 'd.text', de.dataset.textSize === 'large') + sw('More contrast', '', 'd.contrast', de.dataset.contrast === 'more') + sw('Less transparency', '', 'd.transparency', de.dataset.transparency === 'reduce')) +
     button('d.reset', 'Reset to defaults', 'btn--neutral', 'rotate-ccw'),
   (k, v, el, s) => {
+    const was = LOOK_NAMES.map((n) => P.get(n));
     if (k === 'd.theme') { P.set('tint', null); P.set('theme', v); } else if (k === 'd.look') P.set('look', v);
     else if (k === 'd.tint') { toMode(v); if (!v) P.set('theme', 'light'); }
     else if (k === 'd.gallery') { gallery = !gallery; return true; }
@@ -53,7 +61,7 @@ function displaySheet(ctx) {
     else if (k === 'g.reset') return void undoable(ctx, s, ['glass'], 'Glass colours reset', () => P.set('glass', null));
     else if (k === 'd.text') P.set('textSize', el.checked ? 'large' : 'normal'); else if (k === 'd.contrast') P.set('contrast', el.checked ? 'more' : 'normal'); else if (k === 'd.transparency') P.set('transparency', el.checked ? 'reduce' : 'normal');
     else if (k === 'd.reset') return void undoable(ctx, s, LOOK_NAMES, 'Reset to defaults', () => { P.set('theme', 'light'); P.set('look', 'precision'); P.set('textSize', 'normal'); P.set('contrast', 'normal'); P.set('transparency', 'normal'); for (const n of ['tint', 'glass', 'wallpaper', 'photo']) P.set(n, null); });
-    P.apply(); ctx.render();
+    P.apply(); ctx.render(); changed(ctx, s, was);
   });
 }
 
@@ -80,10 +88,11 @@ function wallpaperSheet(ctx) {
         (mine ? `<li><button type="button" class="row" data-act="w.pick|custom" aria-pressed="${cur === 'custom'}"><img class="set-paper" alt="" src="${esc(mine)}"><span class="row-text"><span class="row-title">Your photo</span></span>${cur === 'custom' ? ic('check', 'icon--s') : ''}</button></li>` : '')) +
       `<label class="set-field"><span>${mine ? 'Change your photo' : 'Upload your own photo'}</span><input class="input" type="file" accept="image/*" data-act="w.upload"></label>` + (mine ? button('w.remove', 'Remove your photo', 'btn--neutral', 'trash-2') : '');
   }, async (k, v, el, s) => {
+    const was = LOOK_NAMES.map((n) => P.get(n));
     if (k === 'w.pick') P.set('wallpaper', v);
     else if (k === 'w.remove') return void undoable(ctx, s, ['photo', 'wallpaper'], 'Photo removed', () => { P.set('photo', null); P.set('wallpaper', null); });
     else if (k === 'w.upload') { if (!el.files?.[0]) return false; if (!P.set('photo', await photo(el.files[0]))) throw new Error('This device has no room for that photo. Try a smaller one.'); P.set('wallpaper', 'custom'); }
-    P.apply(); ctx.render();
+    P.apply(); ctx.render(); changed(ctx, s, was, 'Wallpaper changed');
   });
 }
 
@@ -107,8 +116,11 @@ function iconsSheet(ctx) {
       `<label class="set-field"><span>Upload a picture</span><input class="input" type="file" accept="image/*" data-act="i.upload"></label>` + button('i.default', 'Use the default icon', 'btn--neutral', 'rotate-ccw');
   }, async (k, v, el, s) => {
     if (k === 'i.app') app = v; else if (k === 'i.back') app = null;
-    else if (k === 'i.pick') put(app, { icon: v }); else if (k === 'i.default') { const of = app, before = put(of, null); if (before) say('Default icon', () => { put(of, before); s.draw(); }); }
-    else if (k === 'i.upload') { if (!el.files?.[0]) return false; put(app, { img: await shrink(el.files[0]) }); }
+    else if (k === 'i.pick' || k === 'i.default' || k === 'i.upload') {
+      if (k === 'i.upload' && !el.files?.[0]) return false;
+      const of = app, next = k === 'i.pick' ? { icon: v } : k === 'i.upload' ? { img: await shrink(el.files[0]) } : null, before = put(of, next);
+      say(next ? 'Icon changed' : 'Default icon', () => { put(of, before); s.draw(); });
+    }
   });
 }
 

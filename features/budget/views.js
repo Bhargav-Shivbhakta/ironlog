@@ -34,7 +34,7 @@ function panelAdd(m, v) {
   const q = m.state.q, $ = fx(m);
   return `<form data-form="b.quick" class="wrow2 nowrap"><div class="input-wrap flex1"><input class="input mini-input" id="q-amt" name="amt" inputmode="decimal" autocomplete="off" aria-label="Amount in ${currencyWords()}" placeholder="Amount" data-bind="q.amt" value="${esc(q.amt)}"><span class="affix">${esc(m.sym)}</span></div>${ibtn('more', 'ellipsis', 'More details: income, date, note, split, repeat')}<button class="btn btn--primary btn--s" type="submit">${ic('plus', 'icon--s')}Add</button></form>` +
     chips('Category', v.catNames.map((c) => [c]), q.cat, 'qcat').replace('class="chips"', 'class="chips chips--scroll"') +
-    (WHO(m).length > 3 ? chips('Whose spending', WHO(m), q.who, 'qwho') : seg('Whose spending', WHO(m), q.who, 'qwho', 'seg--block seg--grow')) + xr(`<div class="wrow2">${btn('more', 'More details', 'btn--plain btn--flush', null, 'More details: income, date, note, split, repeat')}</div>`);
+    (WHO(m).length > 3 ? chips('Whose spending', WHO(m), q.who, 'qwho') : seg('Whose spending', WHO(m).map(([v, l]) => [v, esc(l)]), q.who, 'qwho', 'seg--block seg--grow')) + xr(`<div class="wrow2">${btn('more', 'More details', 'btn--plain btn--flush', null, 'More details: income, date, note, split, repeat')}</div>`);
 }
 export function txRow(m, r) {
   const $ = fx(m); return `<button type="button" class="wl rowbtn" data-act="b.edit|${r.scope}|${esc(r.id)}" aria-label="${esc(`${r.n}, ${$(r.amt)}, ${r.sub}`)}. Edit"><span class="t"><span>${esc(r.n)}</span><small>${esc(r.sub)}</small></span><span class="v${r.inc ? ' pos' : ''}">${r.inc ? '+' : ''}${$(r.amt)}</span>${ic('chevron-right', 'icon--s chev')}</button>`;

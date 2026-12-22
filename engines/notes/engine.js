@@ -2,6 +2,7 @@
 // a laptop can tick, add and reorder at once and lose nothing. Deleting is soft (30 days in the Bin). Every write returns {msg, undo} (or null, then `lastWhy()` says why) and is
 // also written to a 30-day activity list with its own inverse, so an Undo is still there after the toast is gone.
 // Dates are keys from `today()`; the clock is `nowMin()`/`nowMs()`. Pure rules live in the sibling files; this file reads, writes and announces.
+import { createMore } from './engine-more.js';
 import { LIM, DEFAULTS } from './config.js';
 import { msOf } from './dates.js';
 import * as M from './model.js';
@@ -18,7 +19,10 @@ import { SEC } from './lazies.js';
 
 const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
 // deps: {store, bus, today, nowMin?, nowMs?, me, people?: () => [{id,name}], partnerId?, hasHousehold?, ports?, call?, circles?, tz?, ids?, iter?, enabled?: {ai,storage,voice,push}, device?: {resize, listen}}
-export function createNotes(d) {
+export function createNotes(deps) {
+  const d = { ...deps };
+  // the group callables: built from `call` when the caller hands no client of its own (loaded on first use)
+  if (!d.circleClient && d.call) { let p = null; d.circleClient = new Proxy({}, { get: (_, k) => (a) => (p || (p = import('./adapters.js').then((m) => m.createCircleClient({ call: d.call })))).then((cl) => cl[k](a)) }); }
   const { store, bus } = d, today = d.today, nowMin = d.nowMin || (() => 0), nowMs = d.nowMs || Date.now, me = () => (typeof d.me === 'function' ? d.me() : d.me);
   const emit = (t, x) => { try { return bus && bus.emit(t, x); } catch { return null; } };
   const S = { recs: new Map(), items: new Map(), settings: { ...DEFAULTS }, loaded: false, why: '', plain: new Map(), vault: null, dek: null, dekRaw: null, lockedAt: 0, circles: [] };
@@ -118,7 +122,7 @@ export function createNotes(d) {
   c.touchHead = async () => {}; Object.assign(c, { put, putMany, addMany, delMany, undelMany, replay, change, why, take, reindex, rebuildSearch, mine, load, watch, tryQ, cutoff, reindexIf });
   c.settingsSave = async (fields) => { Object.assign(S.settings, fields); await store.create('settings', io.clean(S.settings), { id: 'notes' }); return S.settings; };
 
-  const parts = [createItems, createLife, createShare, createLock, createAuto, createExtras, createReads];
+  const parts = [createItems, createLife, createShare, createLock, createAuto, createExtras, createReads, createMore];
   const api = { load, watch, state: mine, settings: () => mine().settings, lastWhy: () => S.why, head, itemsOf, search: idx, taskDocs: (tasks) => { for (const t of tasks) idx.add(taskDoc(t)); } };
   for (const f of parts) Object.assign(api, f(c, api));
   return api;

@@ -51,7 +51,7 @@ export function search(idx, q, { limit = 30, kinds = null, titleOf = {} } = {}) 
 // the documents to index for a head and its items (a locked head gives none), and for a task
 export const searchDocs = (head, items = []) => {
   if (head.locked) return [];
-  const base = [{ id: head.id, kind: head.type === 'note' ? 'note' : 'list', title: head.title || '', text: head.type === 'note' ? htmlToText(head.html) : '', tags: head.tags || [], pin: head.pin, at: head.updatedAt || 0 }];
+  const base = [{ id: head.id, kind: head.type === 'note' ? 'note' : 'list', title: head.title || '', text: [head.type === 'note' ? htmlToText(head.html) : '', ...(head.attachments || []).map((a) => a.text || ''), (head.place && head.place.name) || ''].filter(Boolean).join(' '), tags: head.tags || [], pin: head.pin, at: head.updatedAt || 0 }];
   for (const i of items) base.push({ id: i.id, kind: 'item', listId: head.id, listTitle: head.title, title: '', text: i.t, tags: [], at: 0 });
   return base;
 };

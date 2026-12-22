@@ -12,6 +12,7 @@ export function installNotes(deps) {
   let ready = null, loadedFor = null, V = null, L = null, Lp = null;
   const live = () => Lp || (Lp = import('./live.js').then((m) => (L = m.makeLive(ctx))));
   if (typeof document !== 'undefined' && !document.querySelector('link[data-notes-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./notes.css', import.meta.url).href; l.dataset.notesCss = ''; document.head.append(l); }
+  if (typeof document !== 'undefined' && !document.querySelector('link[data-notes-media]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./media.css', import.meta.url).href; l.dataset.notesMedia = ''; document.head.append(l); }
   const ensure = async () => { if (ready && loadedFor === today()) return ready; loadedFor = today(); ready = (async () => { await engine.load(); if (!ctx.watching) { ctx.watching = true; engine.watch(() => refresh()); } await runAuto(); })(); return ready; };
   async function runAuto() {
     try { const out = await engine.autoTick({ events: deps.events ? await deps.events() : null }); const ps = engine.proposals(); if (!out.some((r) => r && r.msg) && !ps.length) return; const l = await live();
@@ -33,11 +34,13 @@ export function installNotes(deps) {
       const c = el.querySelector('.widget-head .cnt'); if (c) c.textContent = metaFor(v); remember(size, { body: html, tools: toolsFor(size), meta: metaFor(v) });
     }
     await new Promise((r) => (typeof requestAnimationFrame === 'undefined' || (typeof document !== 'undefined' && document.hidden) ? r() : requestAnimationFrame(() => pause().then(r))));   // fit() reads layout: after the frame has laid the new HTML out, not forced by us
-    fit(); if (o.sheet !== false && L) { await pause(); L.redrawSheet(v); }
+    fit(); if (ctx.places) ctx.places.sync(); if (o.sheet !== false && L) { await pause(); L.redrawSheet(v); }
   }
   ctx.refresh = refresh; ctx.softRefresh = () => refresh({ sheet: false });
   document.addEventListener('click', (e) => { const t = e.target.closest('[data-act^="nt."]'); if (!t) return; e.stopPropagation(); if (t.tagName === 'A') e.preventDefault(); const go = () => live().then((l) => l.click(t, e));
     if (!t.matches('.tick') || t.disabled) return go(); const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on); const row = t.closest('.nt-it,.nw-it'); if (row) row.classList.toggle('done', on); requestAnimationFrame(() => setTimeout(go, 0)); }, true);
+  // suggestions for the widget's add box (the browser's own list under the field), filled as the person types
+  document.addEventListener('input', (e) => { const t = e.target; if (!t.matches || !t.matches('.widget [data-key^="jot-"]')) return; const id = t.dataset.key.slice(4); let dl = t.parentNode.querySelector('datalist'); if (!dl) { dl = document.createElement('datalist'); dl.id = 'nt-dl-' + id; t.parentNode.append(dl); t.setAttribute('list', dl.id); } dl.replaceChildren(...engine.typeAhead(t.value, id).map((x) => { const o = document.createElement('option'); o.value = x; return o; })); }, true);
   // a pasted list is one item per line (a one-line field would join the lines)
   document.addEventListener('paste', (e) => { const t = e.target; if (!t.matches || !t.matches('[data-key="add"],[data-key^="jot-"]')) return; const clip = (e.clipboardData && e.clipboardData.getData('text/plain')) || ''; if (!/\n/.test(clip.trim())) return; e.preventDefault(); const text = t.value.slice(0, t.selectionStart) + clip + t.value.slice(t.selectionEnd); live().then((l) => l.paste(t, text)); }, true);
   document.addEventListener('submit', (e) => { const f = e.target.closest && e.target.closest('[data-form^="nt."]'); if (f && !f.closest('.sheet')) { e.preventDefault(); live().then((l) => l.form(e)); } }, true);

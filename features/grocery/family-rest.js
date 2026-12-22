@@ -1,4 +1,5 @@
 // The helper links over the Firestore REST API (no SDK, so the guest page stays a few KB). A member passes `token` (the Firebase ID token); a guest passes none.
+// `appCheck` (a function giving the App Check token) is sent with every call when the project has App Check.
 // The rules are the guard (firestore.rules `groceryLinks`); this only shapes requests. Times are Firestore timestamps.
 import { SLOT, SLOTS } from '../../engines/grocery/family-link.js';
 
@@ -9,10 +10,10 @@ export const fields = (o) => Object.fromEntries(Object.entries(o).filter(([, v])
 export const dec = (f) => ('stringValue' in f ? f.stringValue : 'integerValue' in f ? +f.integerValue : 'doubleValue' in f ? f.doubleValue : 'booleanValue' in f ? f.booleanValue : 'timestampValue' in f ? Date.parse(f.timestampValue) : 'arrayValue' in f ? (f.arrayValue.values || []).map(dec) : 'mapValue' in f ? obj(f.mapValue.fields) : null);
 export const obj = (f = {}) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, dec(v)]));
 
-export function createRestLinks({ projectId, token = null, fetch: f = globalThis.fetch.bind(globalThis), base = 'https://firestore.googleapis.com/v1' }) {
+export function createRestLinks({ projectId, token = null, appCheck = null, fetch: f = globalThis.fetch.bind(globalThis), base = 'https://firestore.googleapis.com/v1' }) {
   const root = `projects/${projectId}/databases/(default)/documents`;
   async function call(url, init = {}) {
-    const t = token ? await token() : null, r = await f(url, { ...init, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) } });
+    const t = token ? await token() : null, c = appCheck ? await appCheck() : null, r = await f(url, { ...init, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}), ...(c ? { 'X-Firebase-AppCheck': c } : {}) } });
     if (!r.ok) throw Object.assign(new Error('links ' + r.status), { status: r.status });
     return r.json();
   }

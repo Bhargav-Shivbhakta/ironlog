@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Training core jobs with REAL pointer clicks and a tap count.
 //   node tools/test/training-taps.js <jobs.json> --page "app/index.html?widgets=training:L" [--widths 390,820,1440] [--looks precision,almanac,daylight] [--max-daily 2] [--max-weekly 3]
-// Each job starts from a fresh Today. A click is one tap; typing is not; a click marked "setup" is a prerequisite and is not counted.
+// Each job starts from a fresh Today: the address hash is dropped, unless the job says "keepHash": true (it then starts on the --page hash, e.g. #grocery-list).
+// A click is one tap; typing is not; a click marked "setup" is a prerequisite and is not counted.
 // FAILS when a job breaks, when the clicks it needed differ from its stated "taps", or when a daily job needs more than --max-daily taps.
 const fs = require('fs'); const T = require('./lib/taps'); const { open } = require('./lib/open');
 const argv = process.argv.slice(2), val = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
@@ -25,7 +26,7 @@ async function ready(p, page) {
   for (const look of looks) for (const W of widths) {
     const r = await open({ page, look, W, larger: false }); const p = r.p; let n = 0;
     for (const j of jobs) {
-      if (!T.chained(j)) { await p.evaluate(async () => { try { history.replaceState(null, '', location.pathname + location.search); localStorage.clear(); sessionStorage.clear(); for (const d of (indexedDB.databases ? await indexedDB.databases() : [])) indexedDB.deleteDatabase(d.name); } catch (e) { /* none */ } }).catch(() => {}); await r.reload(); } await ready(p, page); let taps = 0, err = null;
+      if (!T.chained(j)) { await p.evaluate(async (hash) => { try { history.replaceState(null, '', location.pathname + location.search + hash); localStorage.clear(); sessionStorage.clear(); for (const d of (indexedDB.databases ? await indexedDB.databases() : [])) indexedDB.deleteDatabase(d.name); } catch (e) { /* none */ } }, j.keepHash && page.includes('#') ? page.slice(page.indexOf('#')) : '').catch(() => {}); await r.reload(); } await ready(p, page); let taps = 0, err = null;
       try {
         for (const s of j.steps) {
           if (s.click != null) { const l = loc(p, s.click); await l.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {}); await l.click({ timeout: 3000 }); await p.waitForTimeout(250); if (T.isTap(s)) taps++; }

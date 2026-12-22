@@ -15,7 +15,7 @@ export async function buildModel(engine, UI) {
   const today = engine.today(), people = engine.people(), me = engine.meId(), st = engine.settings(), all = [];
   const row = async (h) => {
     const v = h.locked ? await engine.view(h.id) : null, items = h.locked ? (v.items || []) : engine.itemsOf(h.id).slice();
-    return { id: h.id, n: h.locked ? v.title : h.title, kind: h.type === 'note' ? 'note' : 'check', pin: !!h.pin, share: h.space === 'me' ? 'me' : 'both', space: h.space, due: h.due || '', rem: h.due ? h.remind : 'off', col: h.color || '', ago: engine.agoOf(h.id), html: h.locked ? (v.html || '') : h.html || '', items, tags: h.tags || [], locked: !!h.locked, sealed: !!(v && v.sealed), shopping: !!h.shopping, autoSort: !!h.autoSort, hide: h.hide, reset: engine.resetText(h.id), att: (h.attachments || []).length, canWrite: engine.canWrite(h.id), role: engine.roleOf(h.id), archived: !!h.archived };
+    return { id: h.id, n: h.locked ? v.title : h.title, kind: h.type === 'note' ? 'note' : 'check', pin: !!h.pin, share: h.space === 'me' ? 'me' : 'both', space: h.space, due: h.due || '', rem: h.due ? h.remind : 'off', col: h.color || '', ago: engine.agoOf(h.id), rec: h.locked ? v : h, html: h.locked ? (v.html || '') : h.html || '', items, tags: h.tags || [], locked: !!h.locked, sealed: !!(v && v.sealed), shopping: !!h.shopping, autoSort: !!h.autoSort, hide: h.hide, reset: engine.resetText(h.id), att: (h.attachments || []).length, canWrite: engine.canWrite(h.id), role: engine.roleOf(h.id), archived: !!h.archived };
   };
   for (const h of engine.ordered(st.sort, st.pinFirst !== false)) all.push(await row(h));
   // Switch person: the household's lists plus what the other person lets you see of theirs (view; ticks only with edit access)

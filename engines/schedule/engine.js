@@ -47,9 +47,11 @@ export function createSchedule(d) {
   // ---- a day ----
   S.ticks = async (date) => { const rows = await store.query('blockDone', [['date', '==', date]]).catch(() => []); const m = new Map(); rows.forEach((r) => { if (!r.deleted) m.set(r.blockId, r); }); return m; };
   S.movedIn = async (date) => (await store.query('blockDone', [['moveTo', '==', date]]).catch(() => [])).filter((r) => !r.deleted);
-  S.eventsAll = async () => (await store.query('events', [])).filter((e) => !e.deleted);
+  // my events and the household's shared ones (two spaces; no household yet = mine only)
+  const bothEvents = async (where) => { const [mine, shared] = await Promise.all([store.query('events', where), store.query('events', where, { owner: null }).catch((e) => { if (e.code === 'failed-precondition') return []; throw e; })]); return mine.concat(shared); };
+  S.eventsAll = async () => (await bothEvents([])).filter((e) => !e.deleted);
   // one day reads only that day's events and the repeating ones (a few), never every event ever (tools/perf/REPORT.md §4 item 8)
-  S.eventsFor = async (date) => { const [a, b] = await Promise.all([store.query('events', [['date', '==', date]]), store.query('events', [['recurring', '==', true]])]); const seen = new Set(); return [...a, ...b].filter((e) => !e.deleted && !seen.has(e.id) && seen.add(e.id)); };
+  S.eventsFor = async (date) => { const [a, b] = await Promise.all([bothEvents([['date', '==', date]]), bothEvents([['recurring', '==', true]])]); const seen = new Set(); return [...a, ...b].filter((e) => !e.deleted && !seen.has(e.id) && seen.add(e.id)); };
   async function dayData(date) {
     const [st, week, ticks, events, cc, moved] = await Promise.all([S.settings(), S.week(), S.ticks(date), S.eventsFor(date), S.categories(), S.movedIn(date)]);
     return { st, week, ticks, events, cats: cc.cats, pins: cc.pins, moved, date };

@@ -22,7 +22,7 @@ export function shimsFor(h) {
       diet: { forBlock: call('diet', 'forBlock'), tick: call('diet', 'tick') },
     }, sources: [{ id: 'chores', app: 'chores', label: 'Chores', items: call('chores', 'sourceItems') }] }),
     // To-Do's Up next: other apps' items and how to act on one
-    upNextSources: () => ({ chores: { items: call('chores', 'upNext'), act: async (it) => { const r = await (await A('chores')).tick(it.ref, true); return { ok: r.ok, undo: r.undo }; } }, budget: { items: call('budget', 'upNext'), act: async (it) => { const r = await (await A('budget')).pay(it.ref); return { ok: r.ok, message: r.message, undo: r.undo }; } } }),
+    upNextSources: () => ({ notes: { items: async () => (await h.engine('notes')).upNext(), act: async (it) => { const r = await (await h.engine('notes')).tick(it.listId, it.ref); return { ok: !!r, undo: r ? r.undo : undefined }; } }, chores: { items: call('chores', 'upNext'), act: async (it) => { const r = await (await A('chores')).tick(it.ref, true); return { ok: r.ok, undo: r.undo }; } }, budget: { items: call('budget', 'upNext'), act: async (it) => { const r = await (await A('budget')).pay(it.ref); return { ok: r.ok, message: r.message, undo: r.undo }; } } }),
     // Clock: the blocks and tasks it offers to focus on, a block it ticks, a finished focus session told to Pledge and To-Do
     clock: () => ({ schedule: { blocks: async (d) => (await (await A('schedule')).blocks(d || h.today())).map((b) => ({ ...b, activity: b.label })), tick: call('schedule', 'tick') }, todo: { openTasks: async () => (await (await A('todo')).list()).filter((t) => !t.done), focusMinutes: call('todo', 'focusMinutes') }, pledge: { focus: call('pledge', 'focus') } }),
     // Training's Diet numbers: [eaten, target]

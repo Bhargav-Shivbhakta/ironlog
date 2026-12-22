@@ -1,6 +1,9 @@
 // K-6: outside scripts are pinned to exact versions from known CDNs and carry an integrity hash, and pages have a
 // content security policy. Looks at <script src>, <link rel=stylesheet> in every page and at script URLs written
 // in JS (dynamic loading). Google Fonts CSS cannot use SRI (it changes per browser) (config integrityExempt).
+// Left out (config checks["K-6"]): test code, and vendor/ (copies of pinned SDKs; the Google URLs written inside them
+// are only fetched if a page's content security policy allows them). "unpinnable" names a provider script that has no
+// versioned URL: one entry = that exact URL from that one file, with the reason.
 const L = require('./lib');
 
 const exactVersion = u => /@\d+\.\d+\.\d+(?:[-+][\w.]+)?(?=\/|$|\?)/.test(u) || /\/v?\d+\.\d+\.\d+(?:[-+][\w.]+)?\//.test(u);
@@ -11,7 +14,7 @@ module.exports = {
   async run({ cfg }) {
     const c = cfg.checks['K-6'];
     const seen = new Map(); // url -> {pages:Set, problems:Set, integrity}
-    const pages = L.listFiles(['**/*.html'], ['node_modules/**', 'tools/**', 'docs/**']);
+    const pages = L.listFiles(['**/*.html'], ['node_modules/**', 'tools/**', 'docs/**', ...c.exclude]);
     let csp = 0;
     const note = (url, where, integrity, tag) => {
       if (tag === 'font-css' || /fonts\.googleapis\.com\/css/.test(url)) tag = 'style';
@@ -30,9 +33,9 @@ module.exports = {
       if (/<meta[^>]+http-equiv\s*=\s*["']Content-Security-Policy/i.test(a.html)) csp++;
       for (const r of a.remote) note(r.url, p, r.integrity, r.tag);
     }
-    for (const f of L.appCode().filter(f => f.endsWith('.js') || f.endsWith('.html'))) {
+    for (const f of L.appCode().filter(f => (f.endsWith('.js') || f.endsWith('.html')) && !L.matches(f, c.exclude))) {
       const t = L.read(f);
-      for (const m of t.matchAll(/["'`](https:\/\/[^"'`\s]+\.(?:m?js)(?:\?[^"'`\s]*)?)["'`]/g)) note(m[1], f + ' (JS)', false, 'script');
+      for (const m of t.matchAll(/["'`](https:\/\/[^"'`\s]+\.(?:m?js)(?:\?[^"'`\s]*)?)["'`]/g)) if (!c.unpinnable.some(x => x.url === m[1] && x.file === f)) note(m[1], f + ' (JS)', false, 'script');
     }
     const rows = [];
     let bad = 0;

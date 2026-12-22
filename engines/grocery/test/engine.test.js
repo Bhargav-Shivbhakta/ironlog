@@ -19,6 +19,13 @@ test('un-tick takes the stock back out; removing a bought line does too', async 
   await g.tick(milk.id); assert.equal((await g.pantryMap())['p-milk'].onHand, 2); await g.tick(milk.id); assert.equal((await g.pantryMap())['p-milk'].onHand, 0);
   await g.tick(milk.id); await g.removeLine(milk.id); assert.equal((await g.pantryMap())['p-milk'].onHand, 0); assert.equal(await g.line(milk.id), null);
 });
+test('a double tap ticks once: stock goes up once, one Undo puts it all back; finishing twice is one trip', async () => {
+  const { g, events } = await makeGrocery(); const { lines } = await g.ensureWeek(1), eggs = lines.find((l) => l.productId === 'p-eggs');
+  await Promise.all([g.tick(eggs.id), g.tick(eggs.id)]); assert.equal((await g.pantryMap())['p-eggs'].onHand, 12);
+  await g.undo(); assert.equal(((await g.pantryMap())['p-eggs'] || {}).onHand || 0, 0);
+  for (const l of await g.linesOf(1)) await g.tick(l.id);
+  await Promise.all([g.finishTrip(1), g.finishTrip(1)]); assert.equal(events.filter((e) => e[0] === 'shop.weekCompleted').length, 1);
+});
 test('two phones tick two lines at once: both ticks survive', async () => {
   const a = await makeGrocery(), { createMemoryBackend } = await import('../../../data/store/memory-backend.js'); const { createStore } = await import('../../../data/store/store.js'); const { createGrocery } = await import('../engine.js');
   const b2 = createStore({ backend: createMemoryBackend({ server: a.server }), bus: null, ids: () => 'b' + Math.random() }); b2.plug({ session: () => ({ uid: 'sam', hid: 'home' }), permit: () => false });

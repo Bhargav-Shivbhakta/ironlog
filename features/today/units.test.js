@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from 'node:assert/strict';
-import { isoWeek, bandOf, dateWords, bannerHTML, ringsHTML, partnerHTML, nowHTML, stackHTML } from './units.js';
+import { isoWeek, bandOf, dateWords, bannerHTML, ringsHTML, nowHTML, stackHTML } from './units.js';
 import { placeholderRegistry, SUGGESTED } from './catalog.js';
 
 test('one time band gives the greeting (05:00 morning, 12:00 afternoon, 18:00 evening, 22:00 night)', () => {
@@ -24,9 +24,8 @@ test('the banner is set per look, shows the greeting with the name, and escapes 
   assert.match(bannerHTML({ ...o, look: 'precision', big: true }), /panel\.toggle/); assert.ok(!bannerHTML({ ...o, look: 'precision' }).includes('panel.toggle'));
   for (const a of ['lay.edit', 'banner.menu', 'person.menu']) assert.ok(bannerHTML({ ...o, look: 'precision' }).includes(a), a);
 });
-test('Now, day rings, shared strip: no invented personal data, partner name escaped', () => {
+test('Now and day rings: no invented personal data', () => {
   assert.match(nowHTML({ minutes: 460 }), /Now · 7:40/); assert.equal((ringsHTML().match(/<circle/g) || []).length, 4);
-  assert.ok(partnerHTML('<b>Sam</b>').includes('&lt;b&gt;Sam')); assert.match(partnerHTML(''), /your partner/);
 });
 test('the Smart Stack shows the three kinds suggested for the time of day, one at a time', () => {
   const registry = placeholderRegistry();

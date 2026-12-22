@@ -392,3 +392,33 @@ html[data-side="rail"] .side-win{flex-direction:column;align-items:center}
 html[data-look="almanac"] .shell.v-today:not(.edit) .topbar .trail{visibility:visible;pointer-events:auto}
 /* A long dish name never pushes Serve off the small Cook card: two lines at most */
 .wgrid .widget--S[data-type="cook"] .sdish{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* Today's cards (day-cards.js) */
+.day-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:var(--space-3);margin-block:var(--space-3)}
+.day-cards:empty{display:none}
+.day-card{display:grid;gap:var(--space-2);align-content:start;min-width:0}
+.day-head{display:flex;align-items:center;gap:var(--space-2);color:var(--color-ink)}
+.day-head .icon{color:var(--app-ink,var(--color-accent-ink))}
+.day-head h3{flex:1;margin:0;font-size:var(--type-headline-size,1.0625rem);font-weight:650}
+.day-head small{color:var(--color-ink-2);font-size:var(--type-footnote-size,.8125rem)}
+.day-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-1)}
+.day-row{display:flex;align-items:center;gap:var(--space-2);min-height:44px;min-width:0}
+.day-dot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid var(--app-graphic,var(--color-accent-ink));display:grid;place-items:center}
+.day-row.is-done .day-dot{border:0;color:var(--color-ink-2)}
+.day-text{flex:1;display:grid;min-width:0;overflow-wrap:anywhere}
+.day-text b{font-weight:600;color:var(--color-ink)}
+.day-text span{color:var(--color-ink-2);font-size:var(--type-footnote-size,.8125rem)}
+.day-acts{display:flex;flex-wrap:wrap;gap:var(--space-1);justify-content:flex-end}
+.day-card .btn{min-height:44px;min-width:44px}
+.day-foot{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.day-big,.day-focus{font-size:var(--type-title-2-size,1.375rem);font-weight:700;margin:0;overflow-wrap:anywhere}
+.day-stats{display:flex;flex-wrap:wrap;gap:var(--space-4)}
+.day-stats b{display:block;font-size:var(--type-title-3-size,1.25rem)}
+.day-stats small{color:var(--color-ink-2)}
+.day-bars{display:flex;align-items:flex-end;gap:6px;height:48px}
+.day-bars span{flex:1;border-radius:4px;background:var(--color-accent-ink)}
+.appbtn{position:relative}
+.app-badge{position:absolute;top:-6px;inset-inline-end:calc(50% - 40px);min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--color-ink);color:var(--color-surface);font-size:.8125rem;font-weight:700;display:grid;place-items:center}
+.apps-card+.apps-card{margin-top:var(--space-3)}
+.apps-edit{flex-wrap:wrap;gap:var(--space-2)}
+.apps-edit .input{flex:1;min-width:7em;width:auto}
+.apps-edit .btn{min-width:44px;min-height:44px}

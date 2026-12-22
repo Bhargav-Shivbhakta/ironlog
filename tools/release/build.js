@@ -42,7 +42,7 @@ const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { rec
 for (const ep of ['features/today/day-feed.js', 'features/app-sheets.js', 'features/today/quick-add.js', 'features/shell.js', 'features/search-view.js']) for (const f of part(ep)) todaySet.add(f);
 const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'features/today/settings-prefs.js', 'features/today/settings-colours.js', 'features/today/banner-art.js', 'doors/dev-backends.js', 'doors/session.js', 'features/today/banner-pick.js',
   // every sheet Settings and Today open on demand: they must open offline too
-  'features/today/settings-account.js', 'features/today/settings-automations.js', 'features/today/settings-voice.js', 'features/today/settings-switch.js', 'features/today/look-sync.js', 'features/today/weather.js', 'features/notify/sheet.js', 'features/view-only.js', 'features/today/frames.js', 'engines/notify/index.js', 'engines/notify/permission.js',
+  'features/today/settings-account.js', 'features/today/settings-automations.js', 'features/today/settings-voice.js', 'features/today/settings-switch.js', 'features/today/look-sync.js', 'features/today/weather.js', 'features/notify/sheet.js', 'features/view-only.js', 'features/today/frames.js', 'features/today/day-cards.js', 'features/today/pause.js', 'features/today/privacy.js', 'features/apps-edit.js', 'engines/notify/index.js', 'engines/notify/permission.js',
   // and the engines Today's widgets and Quick add load on demand, so a first visit is enough to work offline
   ...['budget/engine', 'calendar/index', 'chores/index', 'clock/engine', 'diet/index', 'grocery/index', 'notes/index', 'pledge/index', 'schedule/index', 'skin/engine', 'todo/index', 'training/cardio', 'training/index', 'water/index'].map((e) => `engines/${e}.js`)].flatMap((ep) => [...part(ep)]));
   const eagerAll = () => [...eager, ...hubSet, ...todaySet];          // another door's page does not preload Today's code (loaded when needed)
@@ -87,13 +87,18 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   const bootJs = esbuild.transformSync(fs.readFileSync(path.join(ROOT, 'doors/look-boot.js'), 'utf8'), { minify: MIN }).code.trim();       // saved theme and look, before the first paint
   put('app/home-hub.webmanifest', fs.readFileSync(path.join(ROOT, 'app/home-hub.webmanifest')));
   for (const f of ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png']) put(f, fs.readFileSync(path.join(ROOT, f)));
+  // a door that is not released (app/config.js RELEASED) starts on the dev backends: preload them too, or they arrive after two more round trips
+  const released = JSON.parse((/var RELEASED = (\[[^\]]*\])/.exec(fs.readFileSync(path.join(ROOT, 'app/config.js'), 'utf8')) || [0, '[]'])[1].replace(/'/g, '"'));
+  const devSet = [...laterSet].filter((e) => { const o = outs.find((x) => x.file === e); return o && o.m.entryPoint === 'doors/dev-backends.js'; });
+  const withDeps = (l) => { const s = new Set(); const add = (f) => { if (s.has(f) || eager.has(f)) return; s.add(f); for (const i of outs.find((x) => x.file === f).m.imports) if (i.kind === 'import-statement') add(i.path.replace(/^.*?(?=assets\/)/, '')); }; l.forEach(add); return [...s]; };
+  const devPre = withDeps(devSet);
   for (const f of pages) {
     const dir = path.dirname(f); let h = fs.readFileSync(f, 'utf8');
     const up = (t) => path.relative(dir, path.join(ROOT, t)).split(path.sep).join('/') || '.';
     h = h.replace(/<script src="[^"]*doors\/look-boot\.js"><\/script>/, () => `<script>${bootJs}</script>`);
     h = h.replace(/<script src="[^"]*doors\/snap\.js"><\/script>/, () => `<script>${snapJs}</script>`);
     h = h.replace(/<link rel="stylesheet" href="([^"]+\.css)">/g, (all, href) => { if (/^https?:/.test(href)) return all; const k = rel(path.resolve(dir, href)); return assets[k] ? `<link rel="stylesheet" href="${up(assets[k])}">` + (k === 'design/kit/index.css' && assets['look:precision'] ? lookTag(up) : '') : all; });
-    h = h.replace(/<script type="module" src="[^"]*doors\/boot\.js"><\/script>/, `<script>window.__assets=${mapJson};window.__icons=${JSON.stringify(iconMap)}</script>\n` + [...eager, ...hubSet, ...(rel(f) === 'app/index.html' ? todaySet : [])].filter((e) => e !== entry).map((e) => `<link rel="modulepreload" href="${up(e)}">`).join('\n') + `\n<script type="module" src="${up(entry)}"></script>`);
+    h = h.replace(/<script type="module" src="[^"]*doors\/boot\.js"><\/script>/, `<script>window.__assets=${mapJson};window.__icons=${JSON.stringify(iconMap)}</script>\n` + [...eager, ...hubSet, ...(rel(f) === 'app/index.html' ? todaySet : []), ...(released.includes((/data-door="([a-z]+)"/.exec(h) || [])[1]) ? [] : devPre)].filter((e, i, a) => e !== entry && a.indexOf(e) === i).map((e) => `<link rel="modulepreload" href="${up(e)}">`).join('\n') + `\n<script type="module" src="${up(entry)}"></script>`);
     // the page's CSP (review M7) allows scripts from 'self' only: the scripts the build inlines (snapshot reader, asset map) are added by their sha256
     const inl = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
     h = h.replace(/(<meta http-equiv="Content-Security-Policy" content="[^"]*script-src 'self')/, (m) => m + (inl.length ? ' ' + inl.join(' ') : ''));

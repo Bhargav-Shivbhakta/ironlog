@@ -112,10 +112,14 @@ export function pledgePorts(h) {
 // ---- Skin: what its engine asks (Grocery for a bottle that ran low) ----
 export function skinIo(h) { const G = () => h.adapter('grocery'); return { ...(h.reauth ? { reauth: h.reauth } : {}), grocery: { add: async (l) => (await G()).add(l), remove: async (t) => (await G()).remove(t) } }; }
 
-// ---- Notes: To-Do for "make a task", Schedule for "put this list in my day". Grocery stock-in goes to the Grocery engine's stockIn; Calendar trips and Diet recipe lines have no adapter method yet: those ports stay out and Notes says "not connected". ----
+// ---- Notes: To-Do for "make a task", Schedule for "put this list in my day". Grocery stock-in goes to the Grocery engine's stockIn; Calendar trips and Diet recipes are read from those engines' own records. ----
 export function notesPorts(h) {
   const A = (app) => h.adapter(app);
   return {
+    // N-06: the Calendar's own events (a trip makes a packing list); N-25: the person's recipes, as ingredient names
+    calendar: { trips: async (from, to) => (await h.engine('calendar')).events().filter((e) => e.start && e.start.date >= from && e.start.date <= to) },
+    diet: { recipes: async () => (await (await A('diet')).state()).recipes.filter((r) => (r.items || []).length).map((r) => ({ id: r.id, name: r.name })),
+      recipeLines: async (id) => { const s = await (await A('diet')).state(), r = s.recipes.find((x) => x.id === id), foods = new Map((s.foods || []).map((f) => [f.id, f.name])); return ((r && r.items) || []).map((i) => foods.get(i.foodId) || i.name).filter(Boolean); } },
     todo: { add: async ({ title, notes, from, due, priority, who, household }) => { const r = await (await A('todo')).add({ title, notes, from, due, priority, assignees: who ? [who] : [], household }); return { id: r.id, existed: r.existed, undo: r.undo }; } },
     grocery: { stockIn: async (lines) => (await A('grocery')).stockIn(lines) },
     schedule: { addBlock: async ({ label, steps }) => { const s = await A('schedule'), id = await s.addBlock({ label, steps }); return { id, undo: async () => s.removeBlock(id) }; } },

@@ -11,10 +11,13 @@
     'apps/todo.html': ['todo'], 'apps/diet.html': ['diet'], 'apps/schedule.html': ['schedule'], 'apps/grocery.html': ['grocery'],
     'apps/chores.html': ['chores'], 'apps/skin.html': ['skin'], 'apps/budget.html': ['budget'],
     'apps/pledge.html': ['pledge'], 'gym/index.html': ['training'], 'gym/': ['training'],
-    'apps/calendar.html': ['today', 'calendar'], 'apps/clock.html': ['today', 'clock'],
+    'apps/calendar.html': ['today', 'calendar'], 'apps/clock.html': ['clock'],
   };
+  // Training's Classic look (CEO: dropped) is not a page of its own: it is a choice saved on the device that gym/gym-v2.js reads on
+  // gym/index.html. This script runs before that one, so the two gym entries above send Classic users to the new Training too.
   var DOOR = { today: 'app/', training: 'app/training/', diet: 'app/diet/', todo: 'app/todo/', schedule: 'app/schedule/', grocery: 'app/grocery/',
-    budget: 'app/budget/', skin: 'app/skin/', chores: 'app/chores/', pledge: 'app/pledge/' };
+    budget: 'app/budget/', skin: 'app/skin/', chores: 'app/chores/', pledge: 'app/pledge/',
+    water: 'app/water/', clock: 'app/clock/' };
   var me = d.currentScript && d.currentScript.src, root = new URL('../', me || w.location.href);      // this file is app/old-routing.js
   function pageOf(href) {
     var u; try { u = new URL(href, w.location.href); } catch (e) { return null; }
@@ -45,7 +48,7 @@
   var WIDGETS = {      // door -> [Hub widget types (data-widget-type), phone widget keys (data-wk)]
     budget: [['budget'], ['budget']], chores: [['chores'], ['chores']], diet: [['diet', 'cook'], ['diet', 'recipes']], grocery: [['grocery'], ['grocery']],
     pledge: [['pledge'], ['pledge']], schedule: [['schedule'], ['schedule', 'next']], skin: [['skin'], ['skin']], todo: [['todo'], ['tasks']],
-    training: [['training'], ['gym']], today: [['agenda', 'water'], ['agenda', 'water', 'clock']],
+    training: [['training'], ['gym']], today: [['agenda'], ['agenda']], water: [['water'], ['water']], clock: [[], ['clock']],
   };
   var R0 = w.HUB_RELEASE, sel = [];
   if (R0 && typeof R0.has === 'function') for (var id in WIDGETS) if (R0.has(id)) {

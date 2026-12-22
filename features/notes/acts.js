@@ -2,6 +2,7 @@
 import { toast } from '../../core/ui/toast.js';
 import { STARTERS } from '../../engines/notes/starters.js';
 import { jotChecklist } from '../../engines/notes/text.js';
+import { forAi } from './device.js';
 import { esc } from './html2.js';
 const P = (v) => String(v).split('|');
 export function makeActs(ctx) {
@@ -86,7 +87,9 @@ export function makeActs(ctx) {
     'nt.liststyle.chg': (v, t) => { const el = ctx.sheetEl().querySelector('.nt-ed'), sel = getSelection(); if (!el || !t.value) return; let n = sel && sel.anchorNode; n = n && (n.nodeType === 3 ? n.parentNode : n); const list = n && n.closest && n.closest('ul,ol'); if (list && el.contains(list)) { list.style.listStyleType = t.value; el.dispatchEvent(new Event('input', { bubbles: true })); } else toast({ message: 'Put the cursor in a list first.' }); t.value = ''; },
     'nt.shareset': (v) => { const [l, to] = P(v); return ctx.run(E.share(l, to)); },
     'nt.circle': async (v, t) => { const q = t.querySelector('[name="q"]'), r = await E.circleCreate(q.value); await show('share', { id: sh().id, msg: r.ok ? 'Group made.' : r.message }); },
-    'nt.join': async (v, t) => { const q = t.querySelector('[name="q"]'), r = await E.circleJoin(q.value); await show('share', { id: sh().id, msg: r.ok ? 'You joined the group.' : r.message }); },
+    'nt.join': async (v, t) => { const code = t.querySelector('[name="q"]').value.trim(); if (!code) return; const r = await E.circlePreview(code); await show('share', { id: sh().id, joinCode: code, preview: r.ok ? `${r.name}, from ${r.inviter || 'someone'}. ${r.role === 'viewer' ? 'You will be able to look.' : 'You will be able to look and change.'} They will see your name.` : '', msg: r.ok ? '' : r.message }); },
+    'nt.joinno': () => show('share', { id: sh().id }),
+    'nt.joingo': async () => { const r = await E.circleJoin(sh().joinCode); await show('share', { id: sh().id, msg: r.ok ? 'You joined the group.' : r.message }); },
     'nt.invite': async (v) => { const r = await E.circleInvite(v, 'editor'); await show('share', { id: sh().id, code: r.ok ? r.code : '', msg: r.ok ? '' : r.message }); },
     'nt.leave': async (v) => { const r = await E.circleLeave(v); await show('share', { id: sh().id, msg: r.ok ? 'You left the group.' : r.message }); },
     // lock
@@ -107,11 +110,11 @@ export function makeActs(ctx) {
     'nt.block': (v) => ctx.run(E.makeBlock(v)),
     'nt.rmatt': async (v) => { const [l, a] = P(v); await ctx.run(E.removeAttachment(l, a), { noSheet: true }); await show('attach', { id: l }); },
     'nt.openatt': async (v) => { const [l, a] = P(v), r = await E.openAttachment(l, a); if (r.ok && r.url) window.open(r.url, '_blank', 'noopener'); else await show('attach', { id: l, msg: r.message || 'Could not open it.' }); },
-    'nt.file.chg': async (v, t) => { const f = t.files[0]; if (!f) return; const r = await E.attach(v, { name: f.name, type: f.type, size: f.size, bytes: new Uint8Array(await f.arrayBuffer()) }); await show('attach', { id: v, msg: r.ok ? 'Added ' + f.name : r.message + (r.fallback ? ' ' + r.fallback : '') }); },
-    'nt.photo.chg': async (v, t) => { const f = t.files[0]; if (!f) return; const r = await E.readPhoto(f, L(v) && L(v).kind === 'note' ? 'note' : 'list'); await show('attach', { id: v, msg: r.ok ? '' : r.message + ' ' + (r.fallback || ''), proposal: r.ok ? r : null }); },
+    'nt.file.chg': async (v, t) => { const f = t.files[0]; if (!f) return; const r = await E.attach(v, { name: f.name, type: f.type, size: f.size, bytes: new Uint8Array(await f.arrayBuffer()) }); await show('attach', { id: v, msg: r.ok ? 'Added ' + f.name : r.message + (r.fallback ? ' ' + r.fallback : '') }); if (r.ok && /^image\//.test(f.type)) readText(v, r.attachment.id, [f]); },
+    'nt.photo.chg': async (v, t) => { const f = t.files[0]; if (!f) return; const r = await E.readPhoto(await forAi(f).catch(() => f), L(v) && L(v).kind === 'note' ? 'note' : 'list'); await show('attach', { id: v, msg: r.ok ? '' : r.message + ' ' + (r.fallback || ''), proposal: r.ok ? r : null }); },
     'nt.pkeep': (v, t) => { const p = sh().proposal; if (p && p.items[+v]) p.items[+v].keep = t.checked; }, 'nt.pcancel': () => show('attach', { id: sh().id }),
     'nt.paccept': async () => { const S = sh(), r = await ctx.run(E.acceptProposal(S.proposal, { into: S.id }), { noSheet: true }); await show('attach', { id: S.id, msg: r ? '' : 'Nothing was added.' }); },
-    'nt.scan.chg': async (v, t) => { const files = [...t.files]; if (!files.length) return; const pages = await Promise.all(files.map(async (f) => ctx.imageInfo ? ctx.imageInfo(f) : { bytes: new Uint8Array(await f.arrayBuffer()), width: 600, height: 800 })), r = E.scanToPdf(pages); if (!r.ok) return show('attach', { id: v, msg: r.message }); const a = await E.attach(v, { name: 'Scan.pdf', type: r.type, size: r.bytes.length, bytes: r.bytes }); await show('attach', { id: v, msg: a.ok ? 'Scan added.' : a.message }); },
+    'nt.scan.chg': async (v, t) => { const files = [...t.files]; if (!files.length) return; const pages = await Promise.all(files.map(async (f) => ctx.imageInfo ? ctx.imageInfo(f) : { bytes: new Uint8Array(await f.arrayBuffer()), width: 600, height: 800 })), r = E.scanToPdf(pages); if (!r.ok) return show('attach', { id: v, msg: r.message }); const a = await E.attach(v, { name: 'Scan.pdf', type: r.type, size: r.bytes.length, bytes: r.bytes }); await show('attach', { id: v, msg: a.ok ? 'Scan added.' : a.message }); if (a.ok) readText(v, a.attachment.id, files); },
     // settings, import, export
     'nt.settings': () => show('settings', {}), 'nt.auto': async (v) => { const [id, m] = P(v); await E.setAutoMode(id, m); await show('settings', {}); },
     'nt.defhide': async (v) => { await E.setSettings({ hide: v }); await show('settings', {}); }, 'nt.pushtext': async (v) => { await E.setSettings({ pushText: v }); await show('settings', {}); },
@@ -124,6 +127,8 @@ export function makeActs(ctx) {
     'nt.paste': async (v, t, e, text) => { void v; void e; const f = t.closest('[data-form^="nt."]'), [kind, id] = P(f.dataset.form), was = t.value; t.value = ''; const r = await ctx.run(kind === 'nt.jot' ? E.jot(id, text) : E.addItems(id, text), { noSheet: false }); if (!r) { t.value = was; return; } if (sh() && sh().type === 'note') await show('note', { ...sh() }); },
     'nt.proposal.accept': (v) => ctx.run(E.accept(v)), 'nt.proposal.dismiss': (v) => E.dismiss(v),
   };
+  // the words in a photo or scanned page, read by the AI helper when it is on, so search finds them
+  async function readText(id, aid, files) { if (!E.services().ai.on) return; const out = []; for (const f of files.slice(0, 10)) { const r = await E.readPhoto(await forAi(f).catch(() => f), 'note'); if (r.ok) out.push([r.title, r.text, ...r.items.map((x) => x.t)].filter(Boolean).join(' ')); } if (out.length) await ctx.run(E.setAttachmentText(id, aid, out.join(' ')), { noSheet: true, silent: true }); if (sh() && sh().type === 'attach' && sh().id === id) await show('attach', { ...sh() }); }
   function toTask(id, item) { const d = E.taskDraft(id, item); if (!d) { toast({ message: 'Unlock it first.' }); return null; } const S = sh(); return show('task', { id, item, fromSheet: !!(S && (S.type === 'note' || S.fromSheet)), ...d, due: '', pri: 0, who: 'me' }); }
   // save one item's text (nothing is written when it did not change or was emptied)
   ctx.saveItem = (l, i, value) => { const L = ctx.V().by.get(l), it = L && L.items.find((x) => x.id === i), x = String(value).trim(); if (!it || !x || x === it.t) return Promise.resolve(); return (ctx.saving = ctx.run(E.editItem(l, i, x), { noSheet: true, quiet: true })); };

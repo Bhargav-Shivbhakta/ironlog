@@ -7,8 +7,9 @@ export const ROUTES = {
   apps: { door: 'today', title: 'Apps', needs: [] },
   search: { door: 'today', title: 'Search', needs: [] },
   settings: { door: 'today', title: 'Settings', needs: [] },
-  calendar: { door: 'today', title: 'Calendar', needs: [] },          // laptop-only routes of the Hub door (06 §6.4)
-  clock: { door: 'today', title: 'Clock', needs: [] },
+  calendar: { door: 'today', title: 'Calendar', needs: [] },          // a laptop-only route of the Hub door (06 §6.4)
+  clock: { door: 'clock', title: 'Clock', needs: [] },
+  water: { door: 'water', title: 'Water', needs: [] },
   training: { door: 'training', title: 'Training', needs: [] },
   diet: { door: 'diet', title: 'Diet', needs: [] },
   todo: { door: 'todo', title: 'To-Do', needs: [] },

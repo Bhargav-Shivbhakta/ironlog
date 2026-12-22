@@ -104,3 +104,25 @@ test('P-1 feature ids, home rows and verdict', () => {
   const v = D.featureVerdict(['TRN-001', 'TRN-002', 'DIET-003', 'TRN-009'], homes);
   assert.deepEqual([v.missing, v.unhomed, v.bad], [['TRN-009'], ['TRN-002'], ['DIET-003']]);
 });
+
+test('K-2 test fixtures: only the listed value, in the listed test file, of the password kind', () => {
+  const { isFixture } = require('./k2-secrets');
+  const list = [{ file: 'a/x.test.js', value: 'made-up-1' }], m = v => `password: '${v}'`;
+  assert.equal(isFixture(list, 'a/x.test.js', 'hard-coded password', m('made-up-1')), true);
+  assert.equal(isFixture(list, 'a/x.test.js', 'hard-coded password', m('other-value-2')), false);
+  assert.equal(isFixture(list, 'a/y.test.js', 'hard-coded password', m('made-up-1')), false);
+  assert.equal(isFixture(list, 'a/x.test.js', 'GitHub token', m('made-up-1')), false);
+});
+
+test('K-5 reviewed sites: one entry clears one write, and only while the statement is unchanged', () => {
+  const k5 = require('./k5-unsafe');
+  const one = 'el.innerHTML = c.f;\n', site = () => k5.scan(one, ['esc']).sites;
+  const entry = () => [{ file: 'a.js', sha: site()[0].sha }];
+  assert.equal(k5.clearReviewed('a.js', site(), entry()), 1);
+  assert.equal(k5.clearReviewed('b.js', site(), entry()), 0);
+  assert.equal(k5.clearReviewed('a.js', k5.scan(one + one, ['esc']).sites, entry()), 1);
+  assert.equal(k5.clearReviewed('a.js', k5.scan('el.innerHTML = c.f; x(name);\n', ['esc']).sites, entry()), 0);
+  const t = v => k5.scan('el.innerHTML = `<i>${a}</i>\n<b>${' + v + '}</b>`;\n', ['esc']).sites[0].sha;
+  assert.notEqual(t('one'), t('two'));
+});
+

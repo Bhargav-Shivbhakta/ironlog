@@ -26,7 +26,7 @@ export function viewStore(store, uid) {
     return k.share === 'never' ? false : uid;
   };
   // the weather choice and place belong to whoever holds the screen, not to the person being looked at
-  const mine = (r) => r.kind === 'settings' && /^(weather|place|look(-icons|-photo)?)$/.test(r.id || '');
+  const mine = (r) => r.kind === 'settings' && /^(weather|place|look(-icons|-photo|-apps)?)$/.test(r.id || '');
   const at = (r) => { if (mine(r)) return r; const o = owner(r.kind, r.owner); if (o === false) throw shut(); return { ...r, owner: o }; };
   const opts = (kind, o) => { const w = owner(kind, o.owner); return w === false ? false : { ...o, owner: w }; };
   return {

@@ -17,7 +17,7 @@ const SHOTS = process.env.CI_SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'rou
 // a page's layout once it has stopped changing (late widgets, fonts, data): the same answer twice in a row, 400 ms apart (at most ~8 s).
 // Both layouts compared in step 5 are read this way, so a widget still drawing can no longer look like a moved control (review 4).
 async function stableLayout(page, fn) { let prev = null; for (let i = 0; i < 20; i++) { const v = await page.evaluate(fn), k = JSON.stringify(v); if (k === prev) return v; prev = k; await page.waitForTimeout(400); } return JSON.parse(prev); }
-const RELEASED = ['budget', 'training', 'today', 'schedule', 'todo', 'chores'];
+const RELEASED = ['clock', 'pledge', 'chores', 'budget', 'schedule', 'todo', 'water', 'skin', 'diet'];      // Release 1 (docs/RELEASE.md)
 const PATCH = (() => { const i = process.argv.indexOf('--patch'); return i > -1 ? path.resolve(process.argv[i + 1]) : null; })();
 
 // The repo through symlinks, with app/config.js's RELEASED replaced and (--patch) the held live-file change applied to COPIES of exactly
@@ -38,7 +38,7 @@ function overlayRoot(released) {
   if (out === src && released.length) throw new Error('RELEASED line not found'); fs.writeFileSync(cfg, out); return dir;
 }
 // what each old page must become (mirrors app/old-routing.js PAGES; the check reads that table from the page itself and compares)
-const DOORS = { todo: 'app/todo/', diet: 'app/diet/', schedule: 'app/schedule/', grocery: 'app/grocery/', chores: 'app/chores/', skin: 'app/skin/', budget: 'app/budget/', pledge: 'app/pledge/', training: 'app/training/', today: 'app/' };
+const DOORS = { todo: 'app/todo/', diet: 'app/diet/', schedule: 'app/schedule/', grocery: 'app/grocery/', chores: 'app/chores/', skin: 'app/skin/', budget: 'app/budget/', pledge: 'app/pledge/', training: 'app/training/', today: 'app/', water: 'app/water/', clock: 'app/clock/' };
 const BASE = 'http://hub.test/';
 const expect = (pages, rel, released) => { const t = pages[rel]; return released.includes(t[0]) ? BASE + DOORS[t[0]] + (t[1] ? '#/' + t[1] : '') : null; };
 const settle = (p) => p.waitForTimeout(1200);
@@ -48,7 +48,12 @@ const settle = (p) => p.waitForTimeout(1200);
   for (const width of [390, 1440]) {
     const vp = { width, height: width <= 700 ? 844 : 900 }, init = () => { try { localStorage.setItem('hub-active-profile', 'Bhargav'); } catch (e) {}
       // made-up new-app data for step 6: the signed-in stub user's household and one chore (the Hub's profile is matched by member name)
-      window.__fsData = Object.assign(window.__fsData || {}, { 'users/u1': { householdId: 'h1' }, 'households/h1/members/u1': { uid: 'u1', displayName: 'Bhargav' }, 'households/h1/chores/c-test': { name: 'Test chore', freqType: 'daily', assignedTo: ['u1'], owner: null }, 'households/h1/chores/c-later': { name: 'Test later', freqType: 'everyNDays', freqDays: 30, lastCompleted: '2099-01-01', assignedTo: ['u1'], owner: null }, 'users/u1/tasks/t-rc': { title: 'Routing task', done: false, deleted: false, owner: 'u1' } }); };
+      window.__fsData = Object.assign(window.__fsData || {}, { 'users/u1': { householdId: 'h1' }, 'households/h1/members/u1': { uid: 'u1', displayName: 'Bhargav' }, 'households/h1/chores/c-test': { name: 'Test chore', freqType: 'daily', assignedTo: ['u1'], owner: null }, 'households/h1/chores/c-later': { name: 'Test later', freqType: 'everyNDays', freqDays: 30, lastCompleted: '2099-01-01', assignedTo: ['u1'], owner: null }, 'users/u1/tasks/t-rc': { title: 'Routing task', done: false, deleted: false, owner: 'u1' },
+        'users/u1/pledges/pl-rc': { title: 'Read a page', kind: 'own', start: '2020-01-01', length: 4000, days: [0, 1, 2, 3, 4, 5, 6], log: {}, owner: 'u1', deleted: false },
+        ...Object.fromEntries(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map((d) => ['users/u1/routines/' + d, { weekday: d, set: 'main', variants: null, blocks: [{ id: 'bk-rc', start: '07:00', end: '08:00', activity: 'Stretch' }], owner: 'u1', deleted: false }])) }); };
+    // Training released, with the old Classic look saved on the device: the new Training all the same (needs the held patch: --patch)
+    if (PATCH) { const c = await srv({ root: overlayRoot(['training']), page: 'gym/index.html?source=pwa', viewport: vp, touch: width <= 700, wait: 1500, init: () => { try { localStorage.setItem('gym-look', 'classic'); } catch (e) {} } });
+      ok(c.p.url().startsWith(BASE + 'app/training/'), `${width}: Classic look saved + Training released -> new Training (${c.p.url().replace(BASE, '')})`); await c.b.close(); }
     // nothing released: nothing changes
     const r0 = await srv({ root: overlayRoot([]), page: 'apps/budget.html?profile=Bhargav', viewport: vp, touch: width <= 700, wait: 1500, init });
     ok(r0.p.url().startsWith(BASE + 'apps/budget.html'), `${width}: nothing released: the old Budget page opens`); await r0.b.close();
@@ -73,13 +78,13 @@ const settle = (p) => p.waitForTimeout(1200);
     for (const rel of Object.keys(PAGES)) {
       await hub(); await p.evaluate((u) => window.openAppFrame(u, 'x'), rel + '?profile=Bhargav'); await settle(p);
       const want = expect(PAGES, rel, RELEASED), url = p.url(), frame = await p.evaluate(() => { const f = document.getElementById('app-frame-iframe'); return f ? f.getAttribute('src') || '' : ''; });
-      ok(want ? url === want : url.startsWith(BASE + 'index.html') && frame.indexOf(rel) > -1, `${width}: Hub opens ${rel} -> ${want ? 'new door' : 'old page in the app viewer'}`);
+      ok(want ? url === want : url.startsWith(BASE + 'index.html') && frame.indexOf(rel) > -1, `${width}: Hub opens ${rel} -> ${want ? 'new door' : 'old page in the app viewer'} (${url.replace(BASE, '')} ${frame})`);
     }
     // 3. phone home (the phone layout's own home screen): tap every app icon
     if (width <= 700) {
       await hub(); const keys = await p.evaluate(() => [...new Set([...document.querySelectorAll('#ph .app[data-k]')].map((e) => e.dataset.k))]);
       ok(keys.length >= 8, `${width}: phone home shows ${keys.length} app icons`);
-      const doorOf = (k) => ({ gym: 'training', training: 'training', calendar: 'today', clock: 'today' })[k] || k;
+      const doorOf = (k) => ({ gym: 'training', training: 'training', calendar: 'today' })[k] || k;
       for (const k of keys) {
         await hub(); const el = await p.$(`#ph .app[data-k="${k}"]`); if (!el) continue; await el.click().catch(() => {}); await settle(p);
         const url = p.url(), frame = await p.evaluate(() => { const f = document.getElementById('app-frame-iframe'); return f ? f.getAttribute('src') || '' : ''; }).catch(() => '');
@@ -135,6 +140,12 @@ const settle = (p) => p.waitForTimeout(1200);
     ok(wr.some((x) => /^W users\/u1\/tasks\//.test(x)) && !wr.some((x) => /todo-profiles\/[^/]+\/data\/tasks|todo-shared/.test(x)), `${width}: sticky note -> task writes the new To-Do (${await p.evaluate(() => (window.__rcToast || '') + ' ' + (window.__oldWritesError || ''))})`);
     wr = await writes(() => window.voiceCompleteChore('Test later'));
     ok(!wr.some((x) => /choreLog|chores\/c-later/.test(x)), `${width}: voice "complete chore" leaves a chore that is not due today alone`);
+    // 6c. voice "log water", "tick a block" and "tick a pledge" write the new Water, Schedule and Pledge, never the old documents
+    const OLD = /hub-profiles|templateLog|schedule-profiles|pledge-profiles|apps\/pledge/;
+    for (const [what, fn, re] of [['log water', () => VOICE_AI_ACTIONS.log_water({ ml: 250 }), /^W users\/u1\/water\//], ['tick a block', () => window.voiceTickBlock('Stretch', true), /^W users\/u1\/blockDone\//], ['tick a pledge', () => window.voiceTickPledge('Read a page'), /^W users\/u1\/pledges\/pl-rc$/]]) {
+      wr = await writes(fn);
+      ok(wr.some((x) => re.test(x)) && !wr.some((x) => OLD.test(x)), `${width}: voice "${what}" -> the new app (${wr.join(' ; ').slice(0, 160) || 'no writes'})`);
+    }
     // 7. Ctrl / Cmd-click on a released app's link opens a new tab, which lands in the new door
     // The link must be the TOP element at its centre (nothing covering it: a banner, a toast, the collapsed sidebar), so the real mouse
     // click lands on it; then the new tab is awaited and followed until it reaches the door (review 4: a covered link or a slow redirect

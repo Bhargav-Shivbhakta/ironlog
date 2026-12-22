@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { SERVER_NAMES, MAP, MISSING, serverCall } from './server.js';
 
 test('every server name and every mapped target is exported by functions/index.js', () => {
-  const idx = fs.readFileSync(new URL('../../functions/index.js', import.meta.url), 'utf8'), has = (n) => new RegExp(`exports\\.${n}\\s*=`).test(idx);
+  const idx = fs.readFileSync(new URL('../../functions/index.js', import.meta.url), 'utf8'), has = (n) => new RegExp(`exports\\.${n}\\s*=|\\['${n}', '`).test(idx);
   for (const n of SERVER_NAMES) assert.ok(has(n), n);
   for (const [k, v] of Object.entries(MAP)) if (typeof v === 'string') assert.ok(has(v), `${k} -> ${v}`);
 });

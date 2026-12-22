@@ -20,10 +20,10 @@ let entered = false, ROUTES = {};
 export function enterApp({ win, router, registry, owned, ROUTES: table }) {
   if (entered) return; entered = true;
   // the shell's route table is passed in (so this file shares no module with the shell) and gets the routes it does not have yet: the tabs of Skin and
-  // Pledge, and Water and Notes (screens of the Today door)
+  // Pledge, and Notes (a screen of the Today door)
   ROUTES = table;
   for (const [app, tabs] of Object.entries(TABS)) for (const t of tabs) ROUTES[`${app}-${t}`] = ROUTES[`${app}-${t}`] || { door: app, title: title(app), needs: [] };
-  for (const app of ['water', 'notes']) ROUTES[app] = ROUTES[app] || { door: 'today', title: title(app), needs: [] };
+  for (const app of ['notes']) ROUTES[app] = ROUTES[app] || { door: 'today', title: title(app), needs: [] };
   const doc = win.document, root = doc.getElementById('app-root'), html = doc.documentElement;
   const rel = 'features/integration/app-entry.css', link = doc.createElement('link'); link.rel = 'stylesheet';
   link.href = new URL((win.__assets && win.__assets[rel]) || rel, new URL('../', import.meta.url)).href; doc.head.append(link);

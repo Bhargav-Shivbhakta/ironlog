@@ -151,7 +151,11 @@ service cloud.firestore {
     // One lookup; a missing share doc is 'none' (explicit, so it never raises an error that could poison an `||`).
     function shareLevel(uid, kind) {
       return exists(/databases/$(database)/documents/users/$(uid)/shares/$(kind))
-        ? get(/databases/$(database)/documents/users/$(uid)/shares/$(kind)).data.get('level', 'none') : 'none';
+        ? liveLevel(get(/databases/$(database)/documents/users/$(uid)/shares/$(kind)).data) : 'none';
+    }
+    // "Pause sharing" (today-ten D-17): while pausedUntil (epoch ms) is ahead, the share reads as none
+    function liveLevel(share) {
+      return share.get('pausedUntil', 0) > request.time.toMillis() ? 'none' : share.get('level', 'none');
     }
     function partnerCan(uid, kind, levels) {
       return signedIn() && me() != uid && shareableKind(kind)

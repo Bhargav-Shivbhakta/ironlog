@@ -80,7 +80,7 @@ async function connect(ctx, req) {
 // the browser comes back here from Kroger. Answers {status, redirect?, text}
 async function callback(ctx, query) {
   const flags = (await ctx.flags()) || {}, home = /^https:\/\//.test(flags.publicBaseUrl || '') ? flags.publicBaseUrl.replace(/\/$/, '') : '';
-  const end = (ok, status = ok ? 200 : 400) => ({ status, redirect: home ? `${home}/?kroger=${ok ? 'connected' : 'failed'}#grocery-send` : null, text: ok ? 'Kroger is connected. Go back to the app.' : 'Kroger was not connected. Go back to the app and try again.' });
+  const end = (ok, status = ok ? 200 : 400) => ({ status, redirect: home ? `${home}/app/grocery/?kroger=${ok ? 'connected' : 'failed'}#grocery-send` : null, text: ok ? 'Kroger is connected. Go back to the app.' : 'Kroger was not connected. Go back to the app and try again.' });
   const state = typeof query.state === 'string' ? query.state.slice(0, 200) : '', code = typeof query.code === 'string' ? query.code.slice(0, 2000) : '';
   if (!state) return end(false);
   const ref = ctx.db.doc(`groceryKrogerStates/${crypto.sha256(state)}`);

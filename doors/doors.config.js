@@ -11,8 +11,11 @@ export const DOORS = {
   skin: { id: 'skin', name: 'Skin', app: 'skin', theme: 'light', landing: 'skin', path: 'skin/' },
   chores: { id: 'chores', name: 'Chores', app: 'chores', theme: 'light', landing: 'chores', path: 'chores/' },
   pledge: { id: 'pledge', name: 'Pledge', app: 'pledge', theme: 'light', landing: 'pledge', path: 'pledge/' },
+  // Water and Clock are released on their own: each has its own door, so releasing them never releases Today or Calendar
+  water: { id: 'water', name: 'Water', app: 'water', theme: 'light', landing: 'water', path: 'water/' },
+  clock: { id: 'clock', name: 'Clock', app: 'clock', theme: 'light', landing: 'clock', path: 'clock/' },
 };
-// Where an app's own door page is, relative to this site's `app/` folder (calendar and clock are routes of the Today door)
+// Where an app's own door page is, relative to this site's `app/` folder (calendar is a route of the Today door)
 export const doorPath = (app) => (DOORS[app] && app !== 'today' ? DOORS[app].path : null);
 
 // Purchases (entitlements arrive in B7): in development and in the built pages every released app is open (Budget and Pledge are built now). `?own=none` locks the apps in LOCKED_DEMO so the locked "Get" state can still be looked at.

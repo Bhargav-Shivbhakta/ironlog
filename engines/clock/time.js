@@ -1,6 +1,7 @@
 // Time words and small helpers (no Date, no zone): HH:MM text, 12/24 hour, durations, repeat-day text. Ported from apps/clock.html and the approved widget.
 import { CFG } from './config.js';
-export const pad2 = (n) => String(n).padStart(2, '0');
+import { pad as pad2 } from '../time/civil.js';
+export { pad2 };
 export const DAYN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const DAYL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

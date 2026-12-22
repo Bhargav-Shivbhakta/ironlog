@@ -13,7 +13,9 @@ async function engine(ctx) {
   return { hub, A: hub.automations };
 }
 export function open(ctx) {
-  return formSheet('Automations', async () => {
+  let sheet = null;
+  const draw = () => sheet?.draw();
+  return (sheet = formSheet('Automations', async () => {
     const { hub, A } = await engine(ctx), [props, runs, notices] = await Promise.all([A.proposals(), A.recent(), hub.notify().catch(() => null)]);
     const upcoming = notices ? Object.values(notices.state.q || {}).filter((x) => x.at > hub.now()).sort((a, b) => a.at - b.at).slice(0, 8) : [];
     const rules = A.rules(), apps = [...new Set(rules.map((r) => r.app))];
@@ -25,12 +27,14 @@ export function open(ctx) {
       apps.map((a) => head(appName(a) + ' rules') + list(rules.filter((r) => r.app === a).map((r) => `<li><div class="row row--static"><span class="row-text"><span class="row-title">${esc(r.title)}</span>${r.locked ? `<span class="row-sub">${esc('Needs ' + r.needs.map(appName).join(', '))}</span>` : ''}</span>${seg(r.title, r.modes.map((m) => [m, { do: 'Do it', ask: 'Ask me', off: 'Off', on: 'On', show: 'On' }[m] || m]), r.mode, 'au.mode|' + r.id)}</div></li>`).join(''))).join('');
   }, async (k, v, el) => {
     const { A } = await engine(ctx);
-    if (k === 'au.master') await A.setMaster(el.checked); else if (k === 'au.pause') await A.pauseToday(el.checked);
-    else if (k === 'au.mode') { const i = v.lastIndexOf('|'); await A.setMode(v.slice(0, i), v.slice(i + 1)); }
+    const undo = (message, back) => say(message, async () => { await back(); ctx.refresh(); draw(); });
+    if (k === 'au.master') { const on = el.checked; await A.setMaster(on); undo(on ? 'Automatic links on' : 'Automatic links off', () => A.setMaster(!on)); }
+    else if (k === 'au.pause') { const on = el.checked; await A.pauseToday(on); undo(on ? 'Paused for today' : 'Resumed', () => A.pauseToday(!on)); }
+    else if (k === 'au.mode') { const i = v.lastIndexOf('|'), id = v.slice(0, i), mode = v.slice(i + 1), was = A.rules().find((r) => r.id === id)?.mode; await A.setMode(id, mode); if (was && was !== mode) undo('Rule changed', () => A.setMode(id, was)); }
     else if (k === 'au.yes') { const r = await A.accept(v); if (r.error) say('That is no longer waiting.', null, 'error'); else ctx.refresh(); }
     else if (k === 'au.no') await A.dismiss(v);
     else if (k === 'au.undo') { const r = await A.undo(v); if (r.error) say(r.error === 'changed' ? 'Changed since, so it was not undone.' : 'This can no longer be undone.', null, 'error'); else { say('Undone'); ctx.refresh(); } }
     else if (k === 'au.check') { const out = await A.checkNow(), n = out.filter((x) => x.status === 'done').length; say(n ? `Updated ${n} ${n === 1 ? 'item' : 'items'}` : 'Everything is up to date'); if (n) ctx.refresh(); }
     else return false;
-  });
+  }));
 }

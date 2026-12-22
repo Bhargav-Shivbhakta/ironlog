@@ -1,7 +1,7 @@
 // The event record (kind `events`). One record per event; a shared event is ONE record in the household space. Old Schedule events ({date, time, endTime, recurring, startDate, repeat}) read through `fromLegacy`.
 //   {title, start:{date, time|null, tz?}, end:{date, time|null}, allDay, place, url, notes, note (private), color, category, repeat (rule), skip:[dates], overrides:{date:{fields}}, rotation,
 //    alerts:[minutes before], invitees:[{email, name?, status}], travel:{minutes, buffer}, progress, countdown, source:{provider, externalId, accountId, uid, etag, readOnly}, kind}
-import { addDays } from '../time/civil.js';
+import { addDays, weekday } from '../time/civil.js';
 import { toMin, fromMin, at } from './dates.js';
 import { fromLive } from './repeat.js';
 
@@ -60,6 +60,18 @@ export function fromLegacy(o) {
   const rule = rep && o.weekday != null && rep.freq === 'weekly' ? { ...rep, days: [o.weekday] } : rep;
   return { ...o, title: o.title, kind: o.kind || 'event', start: { date, time: o.time || null }, end: { date, time: endT }, allDay, place: o.location || '', url: o.link || '', notes: o.notes || '', repeat: rule,
     alerts: o.reminderMinutes != null && o.reminderMinutes >= 0 ? [o.reminderMinutes] : [], legacy: true, shared: !!o.shared };
+}
+// An old event as it is STORED in the new app (the release copier, app/old-writes-core.js): the old fields stay (the new Schedule
+// reads date / time / recurring / repeat.type) and the new shape is added beside them (the Calendar only loads records that have
+// start.date or repeat.freq). `legacy: true` makes a Calendar edit write both. `shared` = it was a shared event. null = it has no day.
+export function copiedShape(o, shared = !!o.shared) {
+  const n = fromLegacy({ ...o, start: undefined }); if (!n) return null;
+  let { start, end, repeat } = n;
+  if (repeat) repeat = { ...(o.repeat || { type: 'weekly' }), ...repeat };
+  // a weekly event kept its own weekday: it starts on the first such day (the old app never showed it before that)
+  if (repeat && repeat.freq === 'weekly' && o.weekday != null) { const d = addDays(start.date, (o.weekday - weekday(start.date) + 7) % 7); start = { ...start, date: d }; end = { ...end, date: d }; }
+  if (start.time && end.time && toMin(end.time) < toMin(start.time)) end = { ...end, time: '23:59' };          // no end time, late at night
+  return { ...o, kind: n.kind, start, end, allDay: n.allDay, place: n.place, url: n.url, notes: n.notes, repeat: repeat || null, alerts: n.alerts, legacy: true, shared };
 }
 export const normalize = (r) => { const e = r && r.start && r.start.date ? r : fromLegacy(r); if (!e) return null; return { skip: [], overrides: {}, alerts: [], invitees: [], ...e }; };
 export const lastDay = (e) => (e.repeat ? (e.repeat.until || null) : e.end.date);

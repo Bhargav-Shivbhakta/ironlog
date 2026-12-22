@@ -2,6 +2,7 @@
 // and routes every control (data-act="wt.<name>|<arg>"; the mockup's "w." renamed because the frame owns w.move and w.size).
 // One Undo for every change: the engine state before it is written back.
 import { openSheet } from '../../core/ui/sheet.js';
+import { escapeHTML } from '../../core/widgets/frame.js';
 import { toast } from '../../core/ui/toast.js';
 import { placeToast } from '../toast-place.js';
 import { widgetBody } from './views.js';
@@ -52,7 +53,7 @@ export function installWater({ store = null, engine, registry, look = () => docu
     else D.day = null;
     if (n === 'pattern') D.pattern = engine.pattern(); return D;
   };
-  const setHead = (h3, c) => { h3.innerHTML = c.t + (c.sub ? `<small>${c.sub}</small>` : ''); };
+  const setHead = (h3, c) => { h3.innerHTML = escapeHTML(c.t) + (c.sub ? `<small>${escapeHTML(c.sub)}</small>` : ''); };
   async function show(n) {
     await ensure(); if (n === 'insights') { const t = today(), data = await insightData(store, t).catch(() => null); D.ins = { cards: data ? buildCards(data, t) : [], needs: data ? needsOf(data, t) : [], open: D.ins ? D.ins.open : new Set() }; }
     if (n === 'days') { UI.off = 0; UI.sel = -1; } if (n !== 'day' && n !== 'custom') D.date = null; if (n === 'settings') D.info = null;

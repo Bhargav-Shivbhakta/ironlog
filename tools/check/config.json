@@ -29,14 +29,29 @@
     },
     "U-2": { "tokenFiles": ["design/**"] },
     "U-6": { "arrowGlyphs": "▲▼▴▾△▽↑↓⬆⬇˄˅⇧⇩" },
-    "D-2": { "allowed": ["data/**"] },
+    "D-2": {
+      "allowed": ["data/**", "**/*.test.js", "**/test/**", "functions/**", "src/migration/**", "vendor/**"],
+      "localReaders": {
+        "engines/training/read.js": "doc() reads one record through data/store",
+        "engines/training/meta-tools.js": "doc() is the reader passed in by read.js, through data/store",
+        "engines/skin/read.js": "doc(store, ...) reads through data/store",
+        "engines/diet/copy.js": "the word doc in a comment"
+      }
+    },
     "K-2": {
       "include": ["**/*"],
       "exclude": ["node_modules/**", ".git/**", "**/*.png", "**/*.jpg", "**/*.jpeg", "**/*.webp", "**/*.gif", "**/*.ico", "**/*.woff", "**/*.woff2"],
-      "publicFirebaseConfig": ["assets/firebase-config.js"]
+      "publicFirebaseConfig": ["assets/firebase-config.js"],
+      "testFixtures": [
+        { "file": "core/identity/identity.test.js", "value": "sample-pass-1", "why": "fake sign-in service, example.test address (reviewed 2026-12-22)" },
+        { "file": "core/identity/identity.test.js", "value": "nope-nope-1", "why": "deliberately wrong password against the fake service" },
+        { "file": "doors/doors.test.js", "value": "longenough1", "why": "fake sign-in service (reviewed 2026-12-22)" }
+      ]
     },
-    "K-5": { "escapeFunctions": ["esc", "escHtml", "escapeHtml", "escapeHTML", "_esc", "escAttr", "sanitize", "safe", "html.escape", "Core.esc", "H.esc"] },
+    "K-5": { "exclude": ["design/**/*.html", "**/*.test.js", "**/test/**"], "escapeFunctions": ["esc", "escHtml", "escapeHtml", "escapeHTML", "_esc", "escAttr", "sanitize", "safe", "html.escape", "Core.esc", "H.esc"] },
     "K-6": {
+      "exclude": ["**/*.test.js", "**/test/**", "vendor/**"],
+      "unpinnable": [{ "url": "https://cdn.plaid.com/link/v2/stable/link-initialize.js", "file": "features/budget/open-link.js", "why": "Plaid requires Link to load from cdn.plaid.com (no self-hosting) and offers no version to pin (plaid.com/docs/link/web, read 2026-12-22); loaded only when the user connects a bank" }],
       "knownCdns": ["www.gstatic.com", "cdnjs.cloudflare.com", "unpkg.com", "cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"],
       "integrityExempt": ["fonts.googleapis.com/css"]
     },

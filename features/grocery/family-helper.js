@@ -2,6 +2,18 @@
 // and a box for a note. It reads and writes only the one link (firestore.rules `groceryLinks`). ?demo=kid|shopper uses made-up data and no network.
 import { createRestLinks } from './family-rest.js';
 import { guestEntry, memoryLinks, newLink } from '../../engines/grocery/family-link.js';
+import { SDK_VERSION, SDK_HASHES, verifyFile } from '../../doors/sdk-pins.js';
+
+// The same App Check set-up as the doors (reCAPTCHA Enterprise; the site key is in app/config.js): a guest has no account, so this token is the proof the
+// request comes from this site. Only the two pinned SDK files are loaded, from our own origin. No site key = no App Check, as for the doors.
+export async function appCheckToken({ config, siteKey, importer = null }) {
+  if (!siteKey) return null;
+  const base = new URL(`../../vendor/firebase/${SDK_VERSION}/`, import.meta.url).href;
+  if (!importer) { await Promise.all(['firebase-app.js', 'firebase-app-check.js'].map((f) => verifyFile(base, f))); importer = (u) => import(/* @vite-ignore */ u); }
+  const [app, ac] = await Promise.all([importer(base + 'firebase-app.js'), importer(base + 'firebase-app-check.js')]);
+  const check = ac.initializeAppCheck(app.initializeApp(config, 'helper'), { provider: new ac.ReCaptchaEnterpriseProvider(siteKey), isTokenAutoRefreshEnabled: true });
+  return async () => (await ac.getToken(check, false)).token;
+}
 
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };   // text only: nothing from the link is ever HTML
 export async function openHelper({ page, links, id }) {
@@ -29,7 +41,14 @@ if (typeof document !== 'undefined' && document.getElementById('page')) {
   const demo = new URLSearchParams(location.search).get('demo');
   let links, id = location.hash.slice(1);
   if (demo) { links = memoryLinks(); id = 'demo'; await links.create(id, newLink({ kind: demo, hid: 'demo', uid: 'demo', lines: [{ id: 'a', name: 'Oat milk', qty: 2 }, { id: 'b', name: 'Eggs', qty: 1 }] })); window.__links = links; }
-  else { await new Promise((ok) => { const s = document.createElement('script'); s.src = '../../assets/firebase-config.js'; s.onload = s.onerror = ok; document.head.append(s); }); links = createRestLinks({ projectId: (window.IRONLOG_FIREBASE || {}).projectId }); }
+  else {
+    const script = (src) => new Promise((ok) => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.head.append(s); });
+    await Promise.all([script('../../assets/firebase-config.js'), script('../../app/config.js')]);
+    const config = window.IRONLOG_FIREBASE || {}, siteKey = window.HUB_APP_CHECK || '';
+    let token = null, ready = null;                                      // made on the first request; a failure says so and can be tried again
+    const appCheck = siteKey ? async () => { try { token = token || (await (ready = ready || appCheckToken({ config, siteKey }))); return await token(); } catch (e) { ready = null; throw e; } } : null;
+    links = createRestLinks({ projectId: config.projectId, appCheck });
+  }
   await openHelper({ page: document.getElementById('page'), links, id });
   window.__training = { model: { state: true } };
 }

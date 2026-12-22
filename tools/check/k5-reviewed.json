@@ -1,0 +1,191 @@
+{
+ "_comment": "K-5 writes a reviewer has read and cleared (2026-12-22). One entry = one write. See k5-unsafe.js. Never add an entry for a write that puts user text in without escaping.",
+ "sites": [
+  {
+   "file": "design/kit/kit.js",
+   "code": ".innerHTML = APPS.map(a => `<span class=\"swatch\" data-app=\"${a}\"><i></i>${a[0].toUpperCase",
+   "sha": "d2c17d452c44b712",
+   "why": "gallery page: fixed list of app names"
+  },
+  {
+   "file": "doors/app-entry.js",
+   "code": ".insertAdjacentHTML('beforeend', `<nav class=\"door-pages\" aria-label=\"${title(at.app)} pag",
+   "sha": "0a38f66f630f4a23",
+   "why": "fixed page names from PAGE_LINKS and route titles"
+  },
+  {
+   "file": "features/app.js",
+   "code": ".innerHTML = html;",
+   "sha": "36a8bda33b541fe7",
+   "why": "shellHTML / landing / settings views; names go through escapeHTML there"
+  },
+  {
+   "file": "features/budget/widget.js",
+   "code": ".innerHTML = c.f;",
+   "sha": "935cd32c9de14721",
+   "why": "sheet footer built by this app's sheet builders; user text in them goes through esc()"
+  },
+  {
+   "file": "features/calendar/widget.js",
+   "code": ".innerHTML = ui.menuHTML(V, menu); const m = root.querySelector('.menu'); if (!m) { menu =",
+   "sha": "863a401e5f87ddbb",
+   "why": "menu HTML from menus.js: labels through esc()"
+  },
+  {
+   "file": "features/chores/pages.js",
+   "code": ".innerHTML = `<header class=\"c-page-head\"><button type=\"button\" class=\"icon-btn\" data-act=",
+   "sha": "3c8c07df78c0a60a",
+   "why": "icon plus esc(title)"
+  },
+  {
+   "file": "features/clock/widget.js",
+   "code": ".innerHTML = c.f;",
+   "sha": "935cd32c9de14721",
+   "why": "sheet footer built by this app's sheet builders; user text in them goes through esc()"
+  },
+  {
+   "file": "features/diet/pages.js",
+   "code": ".innerHTML = `<header class=\"d-page-head\"><button type=\"button\" class=\"icon-btn\" data-act=",
+   "sha": "6256a137ca7b5319",
+   "why": "icon plus esc(title)"
+  },
+  {
+   "file": "features/grocery/capture-plugin.js",
+   "code": ".innerHTML = `<div class=\"inline-actions\">${btn('g.capline', 'Check ' + items.length + (it",
+   "sha": "67743ef6c68a4be3",
+   "why": "fixed button with an item count"
+  },
+  {
+   "file": "features/grocery/controller.js",
+   "code": ".innerHTML = 'Total <b>' + (q * p).toFixed(2) + '</b>'; }",
+   "sha": "970fe91c532c96db",
+   "why": "a number (toFixed)"
+  },
+  {
+   "file": "features/grocery/laptop-more.js",
+   "code": ".innerHTML = lbtn('g.capline', 'Check ' + items.length + (items.length === 1 ? ' item' : '",
+   "sha": "50b10164ad66a33d",
+   "why": "fixed button with an item count"
+  },
+  {
+   "file": "features/grocery/laptop.js",
+   "code": ".innerHTML = `<div class=\"lscrim\" data-act=\"g.lapmenuclose\"></div><div class=\"lpop\" role=\"",
+   "sha": "30a820a1b1cce361",
+   "why": "rows of the controller's More view (same trusted view HTML)"
+  },
+  {
+   "file": "features/grocery/laptop.js",
+   "code": ".innerHTML = `<header class=\"lbar\">${icon('g.lapback', 'chevron-left', 'Back')}<h1 tabinde",
+   "sha": "5a18bb81e79f251e",
+   "why": "fixed header: icons and fixed labels"
+  },
+  {
+   "file": "features/grocery/laptop.js",
+   "code": ".innerHTML = tableBody(c); el.querySelector('#lp-n').textContent = n + ' item' + (n === 1 ",
+   "sha": "75cce8aec645ae9f",
+   "why": "table rows from laptop-pantry.js, names through esc()"
+  },
+  {
+   "file": "features/grocery/pages.js",
+   "code": ".innerHTML = `<header class=\"g-page-head\"><button type=\"button\" class=\"icon-btn\" data-act=",
+   "sha": "0e13035279e924d0",
+   "why": "icon plus esc(title)"
+  },
+  {
+   "file": "features/notes/live.js",
+   "code": ".innerHTML = notesMenuHTML(V(), menu); const m = root.querySelector('.menu'); const h = m.",
+   "sha": "fa6d689428e1857c",
+   "why": "menu HTML from menus.js: person names escaped, other labels fixed"
+  },
+  {
+   "file": "features/notes/widget.js",
+   "code": ".innerHTML = html;",
+   "sha": "36a8bda33b541fe7",
+   "why": "widget view builders, which escape user text"
+  },
+  {
+   "file": "features/pledge/app.js",
+   "code": ".innerHTML = `<div class=\"pc-shell\"><nav class=\"pc-rail\" aria-label=\"Pledge sections\"><div",
+   "sha": "adaee67acf6c47bf",
+   "why": "fixed tab names, icons, esc(label) and the tab builders (which escape)"
+  },
+  {
+   "file": "features/schedule/widget.js",
+   "code": ".innerHTML = names.length ? ic('triangle-alert', 'icon--s') + esc(warning(names)) : ''; dr",
+   "sha": "e7ad0026869c88f9",
+   "why": "icon plus esc(warning)"
+  },
+  {
+   "file": "features/skin/pages-lap.js",
+   "code": ".innerHTML = ic('flame', 'icon--s') + m.S.stats.streakShown + '-day streak'; right.append(",
+   "sha": "8f878f0a8904ba84",
+   "why": "icon plus a computed streak number"
+  },
+  {
+   "file": "features/skin/widget.js",
+   "code": ".innerHTML = c.f;",
+   "sha": "935cd32c9de14721",
+   "why": "sheet footer built by this app's sheet builders; user text in them goes through esc()"
+  },
+  {
+   "file": "features/today/paginate.js",
+   "code": ".innerHTML = pages.length > 1 ? `<div class=\"tp-ind\" role=\"slider\" tabindex=\"0\" aria-label",
+   "sha": "b398a10e6cd2f598",
+   "why": "page numbers only"
+  },
+  {
+   "file": "features/today/settings-switch.js",
+   "code": ".insertAdjacentHTML('afterbegin', `<div class=\"view-bar\" role=\"status\"><span>Showing ${esc",
+   "sha": "5384966e8faea7cb",
+   "why": "esc(name); `more` is a fixed sentence from view-only.js"
+  },
+  {
+   "file": "features/today/settings-ui.js",
+   "code": ".innerHTML = `<div class=\"set-form\">${html}</div>`; s.body.scrollTop = y;",
+   "sha": "297ab06bd1563afc",
+   "why": "settings builders, which escape through settings-ui helpers"
+  },
+  {
+   "file": "features/today/sheets.js",
+   "code": ".innerHTML = `<div class=\"wgrid\">${widgetHTML(it, { registry: api.registry, owned: () => t",
+   "sha": "d3511ae3ffd28445",
+   "why": "widgetHTML from core (escapes) around a widget body"
+  },
+  {
+   "file": "features/today/weather.js",
+   "code": ".innerHTML = `<div class=\"set-form wx\">${body()}</div>`; s.body.scrollTop = y; if (f) s.bo",
+   "sha": "d35c2f4274076646",
+   "why": "body() escapes city names and messages with esc()"
+  },
+  {
+   "file": "features/todo/pages.js",
+   "code": ".innerHTML = `<header class=\"t-page-head\"><button type=\"button\" class=\"icon-btn\" data-act=",
+   "sha": "06c9a4b1f47811c2",
+   "why": "icon plus esc(title)"
+  },
+  {
+   "file": "features/training/pages.js",
+   "code": ".innerHTML = `<header class=\"tr-page-head\"><button type=\"button\" class=\"icon-btn\" data-act",
+   "sha": "6cadc7cf446d376a",
+   "why": "icon plus esc(title)"
+  },
+  {
+   "file": "features/training/widget.js",
+   "code": ".innerHTML = c.f;",
+   "sha": "935cd32c9de14721",
+   "why": "sheet footer built by this app's sheet builders; user text in them goes through esc()"
+  },
+  {
+   "file": "features/view-only.js",
+   "code": ".insertAdjacentHTML('afterbegin', `<p class=\"wsub\" data-view-only role=\"note\">${notice(saf",
+   "sha": "057e26ad7bbbf65a",
+   "why": "name is escaped on the line above; the rest is fixed text"
+  },
+  {
+   "file": "features/water/widget.js",
+   "code": ".innerHTML = c.f;",
+   "sha": "935cd32c9de14721",
+   "why": "sheet footer built by this app's sheet builders; user text in them goes through esc()"
+  }
+ ]
+}

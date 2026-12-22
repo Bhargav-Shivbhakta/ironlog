@@ -43,9 +43,9 @@ test('back closes the top sheet first, then goes one screen back, then to the la
 test('back from a first screen that is not the landing goes to the landing', () => {
   const { r } = mk({}, fake('#skin')); r.start(); assert.equal(r.back(), 'landing'); assert.equal(r.current().name, 'today');
 });
-test('every route has a door and a title; the nine apps and Today are doors', () => {
+test('every route has a door and a title; the eleven app doors and Today', () => {
   for (const [k, v] of Object.entries(ROUTES)) assert.ok(v.door && v.title, k);
-  assert.deepEqual([...new Set(Object.values(ROUTES).map((v) => v.door))].sort(), ['budget', 'chores', 'diet', 'grocery', 'pledge', 'schedule', 'skin', 'today', 'todo', 'training']);
+  assert.deepEqual([...new Set(Object.values(ROUTES).map((v) => v.door))].sort(), ['budget', 'chores', 'clock', 'diet', 'grocery', 'pledge', 'schedule', 'skin', 'today', 'todo', 'training', 'water']);
 });
 
 test('every Chores page is a route of the chores door, same names as the app', async () => {

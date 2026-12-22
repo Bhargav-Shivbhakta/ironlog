@@ -213,6 +213,7 @@ test('engine shapes: Training (backup.js toRecords), Water (dayRecord, settings,
 
 // copiers reviews 2 and 3: a CONVERTER bug in any field of any record kind must fail verify. Each break is made in the converter's output
 // (the app's convert is wrapped, so the plan, the write and verify's own re-plan all carry it, as a real bug would), not in the store.
+const plan = (fn) => (r) => { const j = JSON.parse(r.json); fn(j); r.json = JSON.stringify(j); };
 const BREAKS = [
   ['grocery', /\/products\//, (r) => { r.macros = { ...r.macros, protein: (r.macros.protein || 0) + 5 }; }, 'product macros (review 4)'],
   ['pledge', /\/pledges\//, (r) => { r.length += 7; }, 'pledge length (review 4)'],
@@ -258,10 +259,47 @@ const BREAKS = [
   ['skin', /\/skinProducts\//, (r) => { r.startDate = '2000-01-01'; }, 'skin start date'],
   ['skin', /\/skinProducts\//, (r) => { r.capacity += 50; }, 'product capacity'],
   ['skin', /\/skinTracking\//, (r) => { r.fields = '{}'; }, 'tracking fields'],
+  // copiers confirm 2026-12-22, M1: the programme's aims, review fields, ticked milestones; Grocery's cycles
+  ['skin', /uidAlex\/skinPlan\/plan$/, plan((j) => { j.programme[0].objective = 'Other aim'; }), 'programme month aim'],
+  ['skin', /uidAlex\/skinPlan\/plan$/, plan((j) => { j.programme[1].fields = []; }), 'month review fields emptied'],
+  ['skin', /uidAlex\/skinPlan\/plan$/, plan((j) => { j.milestoneDone['review-m1'] = '2027-01-09'; }), 'milestone tick date'],
+  ['skin', /uidAlex\/skinPlan\/plan$/, plan((j) => { j.milestoneDone['review-m2'] = j.milestoneDone['review-m1']; delete j.milestoneDone['review-m1']; }), 'ticked review (the wrong month)'],
+  ['skin', /uidAlex\/skinPlan\/plan$/, plan((j) => { j.milestones[0].text = 'Something else'; }), 'own milestone text'],
+  ['skin', /uidAlex\/skinPlan\/plan$/, plan((j) => { j.goal = { text: 'x' }; }), 'goal that was never there'],
+  ['skin', /uidAlex\/skinPlan\/plan$/, plan((j) => { j.routines[0].steps.reverse(); }), 'step order'],
+  ['skin', /\/skinReviews\/weekly$/, (r) => { const j = JSON.parse(r.json); Object.values(j)[0].spots = 3; r.json = JSON.stringify(j); }, 'weekly review count'],
+  ['grocery', /\/settings\/grocery$/, (r) => { r.cycles.splice(0, 1); }, 'dropped cycle'],
+  ['grocery', /\/settings\/grocery$/, (r) => { r.cycles[0].items = []; }, 'cycle with no items'],
+  ['grocery', /\/settings\/grocery$/, (r) => { r.cycles[1].start = '2000-01-01'; }, 'cycle start moved'],
+  ['grocery', /\/settings\/grocery$/, (r) => { delete r.cycle; }, 'old cycle dropped'],
+  ['grocery', /\/settings\/grocery$/, (r) => { delete r.everyWeek; }, 'every-week list dropped'],
+  ['grocery', /\/shopWeeks\//, (r) => { r.completed = !r.completed; }, 'week completed'],
+  ['todo', /users\/uidAlex\/tasks\/t2$/, (r) => { delete r.completedOn; }, 'finished task with no day'],
+  ['todo', /users\/uidAlex\/tasks\//, (r) => { r.extra = 1; }, 'field that was never in the old data'],
+  ['schedule', /\/routines\/Monday$/, (r) => { r.blocks[1].link = null; }, 'block link'],
+  ['notes', /\/lists\/nt-old-note-1$/, (r) => { r.html = 'x'; }, 'note text'],
+  ['notes', /\/lists\/nt-old-note-1$/, (r) => { r.pin = false; }, 'note pin'],
+  ['notes', /\/lists\/nt-old-note-2$/, (r) => { r.from = null; }, 'note source'],
+  ['notes', /\/lists\/nt-old-note-3$/, (r) => { r.deleted = false; }, 'binned note brought back'],
+  ['notes', /\/lists\/cl-old-cl-a$/, (r) => { r.title = 'x'; }, 'list title'],
+  ['notes', /\/lists\/cl-old-cl-a$/, (r) => { r.due = null; r.remind = 'off'; }, 'list due day'],
+  ['notes', /\/lists\/cl-old-cl-a$/, (r) => { r.color = ''; }, 'list colour'],
+  ['notes', /\/lists\/cl-old-cl-d$/, (r) => { r.tpl = []; }, 'template items'],
+  ['notes', /\/listItems\/i-old-cl-a-i1$/, (r) => { r.done = false; }, 'item tick'],
+  ['notes', /\/listItems\/i-old-cl-a-i3$/, (r) => { r.parent = null; }, 'sub-item parent'],
+  ['notes', /\/listItems\/i-old-cl-a-i3$/, (r) => { r.assignee = null; }, 'item assignee'],
+  ['notes', /\/listItems\/i-old-cl-a-i2$/, (r) => { r.order = 1; }, 'item order'],
+  ['notes', /\/listItems\/i-old-cl-a-i2$/, (r) => { r.t = 'x'; }, 'item words'],
+  ['schedule', /\/blockDone\//, (r) => { r.source = 'auto:x'; }, 'tick source'],
   ['schedule', /\/routines\/Monday$/, (r) => { r.blocks[0].start = '05:00'; }, 'block start'],
   ['schedule', /\/blockDone\//, (r) => { r.blockId = 'b-nothing'; }, 'tick block id'],
   ['schedule', /\/events\//, (r) => { r.title = 'x'; }, 'event title'],
   ['schedule', /\/settings\/schedule$/, (r) => { r.auto.workoutsOn = !r.auto.workoutsOn; }, 'settings auto'],
+  // Calendar check A13: an event without the new shape, or with a wrong one, never (or wrongly) shows in the new Calendar
+  ['schedule', /\/events\/one$/, (r) => { delete r.start; delete r.repeat; }, 'event without the new shape'],
+  ['schedule', /\/events\/fortnight$/, (r) => { r.repeat.every = 1; }, 'fortnightly event repeating weekly'],
+  ['schedule', /\/events\/one$/, (r) => { r.start.date = '2027-01-13'; }, 'event on the wrong day in the new shape'],
+  ['schedule', /\/events\/one$/, (r) => { r.legacy = false; }, 'event a Calendar edit would not write back to Schedule'],
 ];
 for (const [app, re, br, what] of BREAKS) {
   test(`verify bites a converter bug: ${app} with a wrong ${what} FAILS`, async () => {
@@ -350,4 +388,19 @@ test('Calendar: only the oldest birthdays list -> occasions tagged Birthday with
 test('verify reads back only this app\'s records: another app\'s copies in a shared collection (settings) do not disturb it', async () => {
   const w = world(); for (const app of ['schedule', 'budget']) { const p = await core.plan(app, w.sessions, w.cfg); await core.write(p, w.sessions, () => NOW); }
   for (const app of ['schedule', 'budget']) assert.equal((await core.verify(app, w.sessions, w.cfg)).pass, true, app);
+});
+
+// Calendar check A13 and the Release 1 rule "copy -> the app's real engine shows it" (tools/release/app-view.js builds the real store)
+test('copied events, every old shape: the new Schedule and the new Calendar show them on the days the old app did', async () => {
+  const { sessions, cfg } = world(); const p = await core.plan('schedule', sessions, cfg); await core.write(p, sessions, () => NOW);
+  const rows = (await core.verify('schedule', sessions, cfg)).rows.filter((r) => /event days/.test(r.name));
+  assert.equal(rows.length, 2); for (const r of rows) { assert.ok(r.old > 100, r.name + ' compared ' + r.old); assert.equal(r.new, r.old, r.name); }
+});
+test('copy -> each Release 1 app\'s own engine loads it (no row empty, none failing)', async () => {
+  const need = { clock: /reminders the list shows/, pledge: /new Pledge lists/, chores: /new Chores loads/, budget: /own items each person sees/, schedule: /event days the new Schedule/, todo: /new To-Do loads/, water: /drunk total/, skin: /new Skin loads/, diet: /diary entries/, notes: /notes each person sees/ };
+  for (const [app, re] of Object.entries(need)) {
+    const { sessions, cfg } = world(); const p = await core.plan(app, sessions, cfg); await core.write(p, sessions, () => NOW);
+    const v = await core.verify(app, sessions, cfg), r = v.rows.find((x) => re.test(x.name));
+    assert.ok(r && r.old > 0, app + ': something to show'); assert.equal(v.pass, true, app + ': ' + JSON.stringify(v.rows.filter((x) => !x.pass)));
+  }
 });

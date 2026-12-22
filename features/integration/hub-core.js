@@ -24,6 +24,7 @@ export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex'
   // outside the apps: the server callables, the one circle port, the person's place, the one Notifications engine (every app's notices go there)
   h.call = call; h.circles = circlesFor(h, { roleOf: circleRole }); h.place = createPlacePort(store); h.ai = createAiPort(store, bus);
   Object.assign(h, createNotifyHost(h, { channels: notifyChannels }));
+  h.membersOf = async (cid) => (store._backend ? (await store._backend.query(`circles/${cid}/members`, {}, {})).map((d) => ({ uid: d.id, name: d.data.displayName || 'Someone', role: d.data.role })) : []);
   h.ports = { training: trainingPorts(h, { circleMembers, storage }), pledge: pledgePorts(h), skin: skinIo(h), notes: notesPorts(h) };
   h.shims = shimsFor(h);
   h.engines = () => [...made.keys()];
@@ -53,7 +54,7 @@ export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex'
     async clock() { const { createClock } = await import('../../engines/clock/engine.js'); const e = createClock({ store, bus, kv, now, zone: () => tz, me, deps: h.shims.clock() }); await e.load(); return e; },
     async notes() {
       const { createNotes } = await import('../../engines/notes/index.js'), partner = people.find((x) => x !== me) || null;
-      const n = createNotes({ store, bus, today, nowMin, nowMs: now, me, people: () => people.map((id) => ({ id, name: h.nameOf(id) })), partnerId: () => partner, hasHousehold: () => people.length > 1, ports: h.ports.notes, call, circles: h.circles(), tz, partnerCanEdit: (uid) => uid !== me && h.mayEdit(uid, 'listItems') }); await n.load(); return n;
+      const n = createNotes({ store, bus, today, nowMin, nowMs: now, me, people: () => people.map((id) => ({ id, name: h.nameOf(id) })), partnerId: () => partner, hasHousehold: () => people.length > 1, ports: h.ports.notes, call, circles: h.circles(), circleMembers: h.membersOf, tz, partnerCanEdit: (uid) => uid !== me && h.mayEdit(uid, 'listItems') }); await n.load(); return n;
     },
     async schedule() { const { createScheduleApp } = await import('../../engines/schedule/index.js'); return createScheduleApp({ store, bus, today, hhmm, now, me: () => me, kv, wire: false, deps: h.shims.schedule() }); },
   };

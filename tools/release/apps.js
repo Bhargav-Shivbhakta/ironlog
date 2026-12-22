@@ -4,6 +4,8 @@
 // copied yet (shown in every dry run; a run with gaps needs --accept-gaps). Converters: src/migration/ (DATA-MODEL 4.2).
 const { convertSchedule, scheduleOldCounts } = require('../../src/migration/convert-schedule');
 const RC = require('../../src/migration/release-convert');
+const HUB = require('../../src/migration/convert-today');
+const esm = (p) => import(require('url').pathToFileURL(require('path').join(__dirname, '..', '..', p)).href);
 const PLANS = require('../../src/migration/convert-plans');
 const V = require('./app-view');
 const { runChecks } = require('../../src/migration/checks');
@@ -12,6 +14,7 @@ const G = require('../../src/migration/convert-grocery');
 const PL = require('../../src/migration/convert-pledge');
 const SK = require('../../src/migration/convert-skin');
 const CK = require('../../src/migration/convert-clock');
+const NT = require('../../src/migration/convert-notes');
 const { payload } = require('../../src/migration/util');
 
 const cap = (n) => n.charAt(0).toUpperCase() + n.slice(1);
@@ -30,13 +33,23 @@ const APPS = {
     convert: (old, ctx, s, M) => { RC.convertTrainingApp(old, ctx, s, M); PLANS.convertTrainingPlan(old, ctx, s); }, view: V.training,
     checks: pick(['Workouts', 'Workout sets', 'Cardio sessions', 'Check-ins']),
   },
+  water: {
+    door: 'water', ready: 'partial',
+    gaps: ['Water: days are read the old Hub\'s way (a day with only the plain `log`, or whose drinks disagree with it, is rebuilt from `log`, reported); the Hub<->Training copy marks (`sync`) are not needed'],
+    read: (names) => names.flatMap((n) => [...variants(n).map((v) => ({ doc: `hub-profiles/${v}/data/water` })), { col: `profiles/${n.toLowerCase()}/dailyLogs` }]),
+    writes: /^users\/[^/]+\/(water|waterPlan)\/[^/]+$/,
+    load: async () => ({ water: await RC.loadWater() }),
+    convert: (old, ctx, s, W) => RC.convertWater(old, ctx, s, W.water), view: V.water,
+    checks: pick([]),
+  },
   today: {
     door: 'today', ready: 'partial',
-    gaps: ['Water: days are read the old Hub\'s way (a day with only the plain `log`, or whose drinks disagree with it, is rebuilt from `log`, reported); the Hub<->Training copy marks (`sync`) are not needed', 'Hub layouts, appearance, photos, theme, insight settings, link rules -> settings/layouts/photos/automations: no converter yet',
+    gaps: ['Water: days are read the old Hub\'s way (a day with only the plain `log`, or whose drinks disagree with it, is rebuilt from `log`, reported); the Hub<->Training copy marks (`sync`) are not needed', 'Hub photo widget pictures, insight settings and link rules -> photos/automations: no converter yet',
       'Clock and Calendar have their own copiers (`clock`, `calendar`): run them too'],
-    read: (names) => names.flatMap((n) => [...variants(n).map((v) => ({ doc: `hub-profiles/${v}/data/water` })), { col: `profiles/${n.toLowerCase()}/dailyLogs` }]),
-    writes: /^users\/[^/]+\/(water|waterPlan)\/[^/]+$/, load: RC.loadWater,
-    convert: (old, ctx, s, W) => RC.convertWater(old, ctx, s, W), view: V.water,
+    read: (names) => [...names.flatMap((n) => [...variants(n).map((v) => ({ doc: `hub-profiles/${v}/data/water` })), { col: `profiles/${n.toLowerCase()}/dailyLogs` }]), ...HUB.oldDocs(names)],
+    writes: /^(users\/[^/]+\/(water|waterPlan|layouts)\/[^/]+|users\/[^/]+\/settings\/(look|look-photo|look-icons|weather)|households\/[^/]+\/settings\/colour-[^/]+)$/,
+    load: async () => ({ water: await RC.loadWater(), look: await esm('features/today/settings-look.js'), kinds: Object.keys((await esm('features/today/catalog.js')).KINDS) }),
+    convert: (old, ctx, s, W) => { RC.convertWater(old, ctx, s, W.water); HUB.convertToday(old, ctx, s, W); }, view: V.water,
     checks: pick([]),
   },
   diet: {
@@ -60,7 +73,7 @@ const APPS = {
   },
   todo: {
     door: 'todo', ready: 'partial',
-    gaps: ['To-Do templates and sticky notes (todo-profiles/{P}/data/templates, stickyNotes) -> taskTemplates, notes: no converter yet (lists ARE copied, before the tasks)',
+    gaps: ['To-Do templates (todo-profiles/{P}/data/templates) -> taskTemplates: no converter yet (lists ARE copied, before the tasks); sticky notes are copied by `notes`',
       'Task links to Schedule blocks (scheduleBlock(s) -> blockIds): copied as they are, not re-linked'],
     read: (names) => [...names.flatMap((n) => variants(n).flatMap((v) => [{ doc: `todo-profiles/${v}/data/lists` }, { doc: `todo-profiles/${v}/data/tasks` }])), { doc: 'todo-shared/tasks' }],
     writes: /^(users\/[^/]+|households\/[^/]+)\/(taskLists|tasks)\/[^/]+$/,
@@ -92,7 +105,7 @@ const APPS = {
     read: (names) => [...names.flatMap((n) => variants(n).flatMap((v) => [...Object.keys(BUDGET_LISTS), 'prefs'].map((k) => ({ doc: `budget-profiles/${v}/data/${k}` })))),
       ...Object.keys(BUDGET_LISTS).map((k) => ({ doc: `budget-shared/${k}` }))],
     writes: /^(users\/[^/]+\/(transactions|budgetCategories|bills|recurring|debts|accounts|investments|incomeSources|taxReturns|settings)|households\/[^/]+\/(transactions|budgetCategories|bills|recurring|debts|accounts|investments|incomeSources|taxReturns))\/[^/]+$/,
-    settingsIds: ['budget'],
+    settingsIds: ['budget'], view: V.budget,
     convert: (old, ctx, s) => convertBudget(old, ctx, s),
     // counts per list (printed, summed over people and spaces) + the same per person and space, and money totals (cents) per person,
     // space and month for transactions and per list for the rest: compared, NEVER printed (DATA-MODEL 4.3, P-9)
@@ -168,8 +181,24 @@ const APPS = {
       ].map((r) => ({ ...r, pass: r.pass !== undefined ? r.pass : r.old === r.new || (r.old === 'hidden' && r.new === 'match') }));
     },
   },
+  notes: {
+    door: 'today', ready: 'partial', load: NT.loadNotes,
+    gaps: ['Notes: a list\'s change history ("who changed what") is not copied (the new app keeps 30 days of its own)',
+      'A list or note of a person not in --people, and lists the old app had already purged: reported, not copied',
+      'Old note colours keep their nearest of the six new colours; the yellow one becomes "No colour"'],
+    read: (names) => [{ doc: NT.LISTS }, ...names.flatMap((n) => variants(n).map((v) => ({ doc: `todo-profiles/${v}/data/stickyNotes` })))],
+    writes: /^(users\/[^/]+|households\/[^/]+)\/(lists|listItems)\/[^/]+$/,
+    convert: (old, ctx, s, E) => NT.convertNotes(old, ctx, s, E), view: V.notes, order: ['lists', 'listItems'],
+    checks: (old, out, cfg, reported, ctx) => {
+      const o = NT.notesOld(old, ctx), n = NT.notesNew(out);
+      return [
+        ...[['Notes', 'notes'], ['Notes in the Bin', 'notesDeleted'], ['Lists', 'lists'], ['Lists in the Bin', 'listsDeleted'], ['List items', 'items'], ['Ticked items', 'ticked']].map(([name, k]) => ({ name, old: o[k], new: n[k] })),
+        ...pick([])(old, out, cfg, reported),
+      ].map((r) => ({ ...r, pass: r.pass !== undefined ? r.pass : r.old === r.new }));
+    },
+  },
   clock: {
-    door: 'today', ready: 'partial', load: CK.loadClock,
+    door: 'clock', ready: 'partial', load: CK.loadClock,
     gaps: ['Clock: a focus session running at copy time (kept on that device only) and the Hub\'s ring markers are not copied; a running timer keeps its end time and a running stopwatch its start (timers.js / stopwatch.js fromLive); a timer left running in the old Clock that has already ended rings once when the new Clock first opens (the old page marked it done without a sound)',
       'Alarms the new engine cannot read (no valid time) and world cities with an unknown time zone: reported, not copied',
       'Focus presets and alarm day presets are buttons in the old page, not data: the new Clock has its own'],

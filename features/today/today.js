@@ -2,6 +2,7 @@
 // createToday(deps) -> {view(), after(), act(name, arg, el), ...}. The shell (features/app.js) draws it and routes clicks here.
 // deps: {store, registry, owned, time, identity, notify(msg, {undo}), render(), openers}  (all injected, so tests can fake them)
 import * as M from './layout-model.js';
+import { cleanLayout } from './store.js';
 import { boardHTML, panelHTML, drawnSize } from './board.js';
 import { paginate } from './paginate.js';
 import { bindSwipe } from './swipe.js';
@@ -15,10 +16,21 @@ import { estimateGridWidth } from './grid-cols.js';
 import { sizesFor } from '../../core/widgets/layout.js';
 import { settingsSheet, gallerySheet, presetsSheet, bannerSheet } from './sheets.js';
 import * as weather from './weather.js';
+import { getHub } from '../hub-ref.js';
 
 export function createToday(deps) {
   const { store, registry, owned, time, identity, notify, render } = deps;
-  const S = { key: 'compact', layout: [], xpages: 0, page: 0, edit: false, pages: true, panel: true, stack: 0, stackCache: {}, map: [], auto: 0, added: [], count: 1, loaded: false };
+  const S = { key: 'compact', layout: [], xpages: 0, page: 0, edit: false, pages: true, panel: true, stack: 0, stackCache: {}, map: [], auto: 0, added: [], count: 1, loaded: false, cards: [] };
+  let cards = null, cardsP = null;
+  // the day's cards load after the first screen; a change in what they show redraws once
+  const ensureCards = () => cardsP || (cardsP = import('./day-cards.js').then((m) => (cards = m.createCards({ hub: getHub, owned, partner: () => identity.partner(), viewing: deps.viewing, clock: () => clock(), redraw: () => refreshCards(true), open: (app) => deps.open?.(app) }))));
+  async function refreshCards(now) {
+    try {
+      const c = await ensureCards(), next = now ? c.html() : await c.refresh();
+      if (next.join('') !== S.cards.join('')) { S.cards = next; render(); }
+    } catch { /* the cards keep what they showed */ }
+  }
+  const dayAct = (name) => (arg) => ensureCards().then((c) => c.act(name, arg)).catch((e) => notify(e?.message || 'That did not work. Try again.'));
   const hist = M.createHistory(50);
   let swipe = null, unbindEdit = null, sheet = null, saving = Promise.resolve(), redo = false, fillGen = 0;
   const defer = !deps.waitBodies;      // the app draws the frames and returns; bodies arrive one task each (frames.js). Tests pass waitBodies to wait for them.
@@ -55,6 +67,12 @@ export function createToday(deps) {
     S.key = M.layoutKey(cls());
     const [l, pages, panel] = await Promise.all([store.load(S.key), store.pref('pages', true), store.pref('panel', true)]);
     Object.assign(S, { layout: l.layout, xpages: l.xpages, pages, panel, loaded: true, page: 0 }); hist.clear();
+    if (!l.saved) adoptLayout(S.key).catch(() => {});
+  }
+  // the old Hub's widgets, copied by the migration (src/migration/convert-today.js), become this device's first layout
+  async function adoptLayout(key) {
+    const h = await getHub(), r = await h.store.get({ kind: 'layouts', id: 'today' }), list = r && !r.deleted && cleanLayout(r.layout);
+    if (list && list.length && S.key === key && !(await store.load(key)).saved) { S.layout = list; await save(); render(); }
   }
   // a layout change: one undo step, saved on the device, redrawn
   function commit(layout, { xpages = S.xpages, msg = '', page } = {}) {
@@ -83,6 +101,7 @@ export function createToday(deps) {
   const clock = () => { const t = time.toZone(time.now()); return { hour: t.hour, minutes: t.hour * 60 + t.minute, date: t.date, weekday: t.weekday }; };
 
   const acts = {
+    ...Object.fromEntries(['confirm', 'drop', 'done', 'today', 'move', 'tomorrow', 'close', 'skip', 'onboard', 'focus'].map((n) => ['day.' + n, dayAct(n)])),
     'lay.edit'() { S.edit = true; render(); },
     'lay.done'() { S.edit = false; sheet?.close(true); render(); },
     'lay.undo'() { restore(hist.undo(snap())); }, 'lay.redo'() { restore(hist.redo(snap())); },
@@ -103,7 +122,7 @@ export function createToday(deps) {
     const t = clock(), me = identity.me(), p = identity.partner(), band = timeBand(t.hour);
     const cols = gridColumns(estimateGridWidth(window.innerWidth, { panelOn: S.panel }));
     return { look: document.documentElement.dataset.look || 'precision', name: me?.displayName || 'there', partnerName: p?.displayName || '', minutes: t.minutes, date: t.date, weekday: t.weekday,
-      band, wx: weather.lineHTML, big: cls() === 'large' || cls() === 'expanded', panelOn: S.panel, edit: S.edit, paged: isPaged(), cols, layout: S.layout, registry, owned, stackIdx: S.stack, stackBodies: {} };
+      band, wx: weather.lineHTML, big: cls() === 'large' || cls() === 'expanded', panelOn: S.panel, edit: S.edit, paged: isPaged(), cols, layout: S.layout, registry, owned, stackIdx: S.stack, stackBodies: {}, dayCards: S.cards };
   }
 
   return {
@@ -153,6 +172,7 @@ export function createToday(deps) {
       if (!defer) await Promise.all([stack, now, ...rest.map((it) => fillBodies(root, [it], opts))]);       // tests ask for the old behaviour (every body in when draw returns); the app does not wait
     },
     swipeGo: (i, smooth) => swipe?.go(i, smooth),
+    refreshCards: () => refreshCards(),
     // an app's full widget code arrived: redraw its widgets where they are (a full redraw here would cut off a swipe or a tap in progress)
     refill(types) {
       const root = document.getElementById('app-root'); if (!root) return;

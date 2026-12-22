@@ -63,14 +63,21 @@ export function bestMatch(list, spoken, nameOf = (x) => x.name) {
 }
 const askText = (l, nameOf) => 'Which one: ' + l.slice(0, 3).map((x) => '"' + nameOf(x) + '"').join(', ').replace(/, ([^,]*)$/, ' or $1') + '?';
 
-// voice "complete task": the person's open tasks in the new To-Do (their own and the household's), ticked as the new To-Do ticks
-// (model.js completion; a repeating task makes its next one). Returns {ok, title, undo} or {ok:false, message}.
-export async function completeTaskByTitle(io, { profile, title }) {
-  const who = await whoIs(io, profile); if (who.error) return { ok: false, error: who.error };
+// the person's open tasks in the new To-Do: their own and the household's
+async function openTasks(io, who) {
   const open = [];
   for (const [col, shared] of [['users/' + who.uid + '/tasks', false], ['households/' + who.hid + '/tasks', true]]) (await io.db.collection(col).where('done', '==', false).get()).forEach((d) => { const v = d.data(); if (v && !v.deleted && !v.done) open.push({ id: d.id, shared, ...v }); });
-  const m = bestMatch(open, title, (x) => x.title);
-  if (m.none) return { ok: false, error: 'no task', message: "I couldn't find an open task like " + title + '.' };
+  return open;
+}
+export async function openTaskTitles(io, { profile }) { const who = await whoIs(io, profile); return who.error ? [] : (await openTasks(io, who)).map((t) => ({ id: t.id, title: t.title })); }
+
+// voice "complete task": ticked as the new To-Do ticks (model.js completion; a repeating task makes its next one). `id` instead of
+// `title` for a tick on one task the old Hub shows (the copy keeps ids). Returns {ok, title, undo} or {ok:false, message}.
+export async function completeTaskByTitle(io, { profile, title, id }) {
+  const who = await whoIs(io, profile); if (who.error) return { ok: false, error: who.error };
+  const open = await openTasks(io, who);
+  const m = id ? (open.some((x) => x.id === id) ? { hit: open.find((x) => x.id === id) } : { none: true }) : bestMatch(open, title, (x) => x.title);
+  if (m.none) return { ok: false, error: 'no task', message: "I couldn't find an open task like " + (title || 'that') + ' in the new To-Do.' };
   if (m.ask) return { ok: false, error: 'ask', message: askText(m.ask, (x) => x.title) };
   const t = m.hit, live = open; if ((t.dependsOn || []).some((id) => live.some((x) => x.id === id))) return { ok: false, error: 'blocked', message: '"' + t.title + '" waits on another task first.' };
   const { id: _i, shared: _s, ...rec } = t, r = completion({ id: t.id, ...rec }, { who: who.uid, today: io.today(), nowIso: new Date(io.now()).toISOString(), newId: () => newTaskId(io.now() + 1) });
@@ -82,15 +89,16 @@ export async function completeTaskByTitle(io, { profile, title }) {
 // voice "complete chore": ONLY the chores the new Chores shows as due today (plan-lite.js dueNow on the season-active chores, the
 // household hold included), as the old Hub searched only choresDueToday(); exact name first, then the one best match; several -> ask.
 // The tick is completeChore's entry and chore change in one transaction. Returns {ok, chore, undo} or {ok:false, message}.
-export async function completeChoreByName(io, { profile, name }) {
+export async function completeChoreByName(io, { profile, name, id }) {
   const who = await whoIs(io, profile); if (who.error) return { ok: false, error: who.error };
   const col = 'households/' + who.hid + '/chores', all = []; (await io.db.collection(col).get()).forEach((d) => { const v = d.data(); if (v && !v.deleted) all.push({ id: d.id, ...v }); });
   const today = io.today(); let hold = null; try { const h = await io.db.doc('households/' + who.hid + '/settings/chores').get(); hold = h.exists ? (h.data() || {}).hold || null : null; } catch (e) { hold = null; }
   const due = dueNow(all.map((c) => ({ ...normalizeLite(c), id: c.id })).filter((c) => inSeason(c, today)), today, { hold }), raw = (id) => all.find((x) => x.id === id);
+  if (id) { const x = all.find((c) => c.id === id); if (!x || !due.some((y) => y.id === id)) return { ok: false, error: 'not due', message: x ? '"' + x.name + '" is not due today in the new Chores, so I left it.' : "That chore isn't in the new Chores." }; }
   // a chore called exactly that which is NOT due today (done already, or later) is left alone: no looser match stands in for it
   const exactAll = all.filter((x) => String(x.name || '').trim().toLowerCase() === String(name || '').trim().toLowerCase());
-  if (exactAll.length && !exactAll.some((x) => due.some((y) => y.id === x.id))) return { ok: false, error: 'not due', message: '"' + exactAll[0].name + '" is not due today' + (exactAll[0].lastCompleted === today ? ' (already done)' : '') + ', so I left it.' };
-  const m = bestMatch(due, name);
+  if (!id && exactAll.length && !exactAll.some((x) => due.some((y) => y.id === x.id))) return { ok: false, error: 'not due', message: '"' + exactAll[0].name + '" is not due today' + (exactAll[0].lastCompleted === today ? ' (already done)' : '') + ', so I left it.' };
+  const m = id ? { hit: due.find((x) => x.id === id) } : bestMatch(due, name);
   if (m.ask) return { ok: false, error: 'ask', message: askText(m.ask, (x) => x.name) };
   if (m.none) { const any = bestMatch(all, name); return { ok: false, error: 'not due', message: any.hit ? '"' + any.hit.name + '" is not due today, so I left it.' : "I couldn't find a chore called " + name + ' due today.' }; }
   const c = raw(m.hit.id);
@@ -112,4 +120,62 @@ export async function completeChoreByName(io, { profile, name }) {
     tx.update(choreRef, { ...diff(back, now), updatedBy: io.uid, updatedAt: io.FieldValue.serverTimestamp() });
   });
   return { ok: true, chore: c.name, id: eid, undo };
+}
+
+// ---- the old Hub's own link rules and buttons writing into released apps (app/old-writes.js) ----
+
+// automatic tasks (assets/app.js linkApplyTasks): the same key makes the same id, so a task the copy brought is found, never doubled.
+export async function linkTasks(io, { profile, specs }) {
+  const who = await whoIs(io, profile); if (who.error) return { changed: 0, made: [] };
+  let changed = 0; const made = [];
+  for (const s of specs) {
+    const at = taskRef(who, s.id, !!s.shared), cur = await io.db.doc(at.path).get().then((x) => (x.exists ? x.data() : null)).catch(() => null);
+    if (!cur) {
+      if (s.complete) continue;
+      const t = clean(newTask({ title: s.title, due: s.due || null, time: s.dueTime || null, pri: s.priority || 0, shared: !!s.shared }, { today: io.today(), me: who.uid, defaultToday: false, order: io.now() }));
+      delete t.shared; if (s.shared) t.shared = true;
+      await write(io, who, at, clean({ ...t, notes: s.notes || undefined, link: s.link || undefined, tags: s.tags, startDate: s.startDate || undefined, auto: { key: s.key, src: s.src } }), 'create');
+      made.push(s.key); changed++;
+    } else if (s.complete && !cur.done && !cur.deleted) {
+      await write(io, who, at, completion({ id: s.id, ...cur }, { who: who.uid, today: io.today(), nowIso: new Date(io.now()).toISOString(), newId: () => newTaskId(io.now()) }).patch, 'update'); changed++;
+    }
+  }
+  return { changed, made };
+}
+
+// an expense the old Hub logged by itself (a finished Grocery trip): the new Budget's shape, as the copy writes it (create-only)
+export async function logExpense(io, { profile, txn, shared }) {
+  const who = await whoIs(io, profile); if (who.error) return { ok: false, error: who.error };
+  const { id, createdAt, who: _w, ...rest } = txn, owner = shared ? null : who.uid;
+  const path = (shared ? 'households/' + who.hid : 'users/' + who.uid) + '/transactions/' + id;
+  try { await write(io, who, { path, kind: 'transactions', owner }, clean({ ...rest, madeAt: createdAt, who: who.uid }), 'create'); }
+  catch (e) { if (String(e && e.message) !== 'exists') throw e; }
+  return { ok: true, path };
+}
+
+// calendar events added, changed or removed in the old Hub (its Calendar widget and phone card): the same change on the new records
+// (they are Schedule's). `changes` = [{profile, before: [...], after: [...]}], one per old document written.
+export async function mirrorEvents(io, changes) {
+  const done = [];
+  const { copiedShape } = await import('../engines/calendar/model.js');
+  for (const { profile, before, after } of changes) {
+    const a = new Map((before || []).map((e) => [e.id, e])), b = new Map((after || []).map((e) => [e.id, e]));
+    for (const id of new Set([...a.keys(), ...b.keys()])) {
+      const was = a.get(id), now = b.get(id), e = now || was;
+      if (!id || e.kind === 'task' || (was && now && JSON.stringify(was) === JSON.stringify(now))) continue;
+      const who = await whoIs(io, e.shared ? profile : (e.ownerProfile || profile)); if (who.error) throw new Error(who.error);
+      const owner = e.shared ? null : who.uid, path = (e.shared ? 'households/' + who.hid : 'users/' + who.uid) + '/events/' + id, at = { path, kind: 'events', owner };
+      const exists = await io.db.doc(path).get().then((x) => x.exists).catch(() => false);
+      const body = (x) => { const { id: _i, shared: _s, ownerProfile: _o, mirrored: _m, ...rest } = x; return clean(copiedShape(rest, !!x.shared) || rest); };
+      if (!now) { if (exists) await write(io, who, at, { deleted: true }, 'update', 'softDelete'); }
+      else if (!exists) await write(io, who, at, clean({ ...body(now), attendees: e.shared ? who.members.map((m) => m.uid) : undefined }), 'create');
+      else {
+        const old = was ? body(was) : {}, next = body(now), patch = {};
+        for (const k of new Set([...Object.keys(old), ...Object.keys(next)])) if (JSON.stringify(old[k]) !== JSON.stringify(next[k])) patch[k] = next[k] === undefined ? null : next[k];
+        if (Object.keys(patch).length) await write(io, who, at, { ...patch, deleted: false }, 'update');
+      }
+      done.push(path);
+    }
+  }
+  return done;
 }

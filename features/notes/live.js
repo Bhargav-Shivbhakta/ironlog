@@ -6,17 +6,20 @@ import { overlayRoot } from '../../core/ui/root.js';
 import { placeToast } from '../toast-place.js';
 import { noteSheet, allSheet, newSheet, taskSheet, rowKeys, hiddenLine } from './sheets.js';
 import { counts } from './model.js';
+import { money } from '../../engines/notes/smart.js';
 import { itemKeys, itemDrag } from './keys.js';
 import { SHEETS2 } from './sheets2.js';
 import { SHEETS3 } from './sheets3.js';
+import { SHEETS4 } from './sheets4.js';
+import { makeActs3 } from './acts3.js';
 import { notesMenuHTML } from './menus.js';
 import { makeActs } from './acts.js';
 import { makeActs2 } from './acts2.js';
 import { sanitize } from './dom.js';
 import { pause } from './widget.js';
 
-const ALL = { note: noteSheet, all: allSheet, new: newSheet, task: taskSheet, ...SHEETS2, ...SHEETS3 };
-const DETENT = { note: 'large', all: 'large', new: 'large', share: 'large', lock: 'large', settings: 'large', history: 'medium', io: 'medium', attach: 'large', more: 'medium', reset: 'medium', tags: 'medium', insights: 'medium', section: 'medium', task: 'large', help: 'large', folders: 'large', links: 'medium', ai: 'medium', report: 'large' };
+const ALL = { note: noteSheet, all: allSheet, new: newSheet, task: taskSheet, ...SHEETS2, ...SHEETS3, ...SHEETS4 };
+const DETENT = { note: 'large', all: 'large', new: 'large', share: 'large', lock: 'large', settings: 'large', history: 'medium', io: 'medium', attach: 'large', more: 'medium', reset: 'medium', tags: 'medium', insights: 'medium', section: 'medium', task: 'large', help: 'large', draw: 'large', voice: 'medium', place: 'large', pic: 'medium', shared: 'large', from: 'medium', folders: 'large', links: 'medium', ai: 'medium', report: 'large' };
 export function makeLive(ctx) {
   const { engine } = ctx; let handle = null, S = null, menu = null, ed = null;
   const V = () => ctx.V(), refresh = (o) => ctx.refresh(o);
@@ -55,6 +58,7 @@ export function makeLive(ctx) {
     const c = counts(L), prog = el.querySelector('.nt-prog');
     if (prog) { prog.querySelector('.bar > span').style.setProperty('--v', c.pct + '%'); prog.lastElementChild.textContent = `${c.d} of ${c.n} ticked`; }
     for (const a of ['nt.untick|', 'nt.clear|']) { const b = el.querySelector(`[data-act="${a}${id}"]`); if (b) b.disabled = !c.ticked; }
+    const tl = el.querySelector('.nt-total'), t = engine.totals(id); if (tl) { tl.hidden = !t; tl.textContent = t ? `Total ${money(t.total)}, ${money(t.left)} left to buy` : ''; }
     const hid = (L.hide || 'sink') === 'hide' ? engine.hiddenCount(id) : 0, line = el.querySelector('.nt-hid');
     if (line && hid) line.firstElementChild.textContent = hid + ' ticked hidden'; else if (line) line.remove(); else if (hid) { const f = el.querySelector('.nt-add'); if (f) f.insertAdjacentHTML('beforebegin', hiddenLine(hid, S)); }
   }
@@ -79,16 +83,18 @@ export function makeLive(ctx) {
   ctx.rows = (st) => { const x = allSheet(V(), st).b, d = document.createElement('div'); d.innerHTML = x; const r = d.querySelector('[data-res]'); return r ? r.innerHTML : ''; };
   ctx.show = async (type, state = {}) => {
     await ctx.ensure(); if (type === 'insights' && ctx.deps.insights) ctx.ins = await ctx.deps.insights(engine).catch(() => []); await ctx.rebuild(); if (S && S.back) delete state.back; S = { type, ...state }; if (type === 'note' && S.id && state.sug === undefined) { S.sug = engine.autoMode('NOTES-TAG') === 'ask' ? engine.suggestTags(S.id) : []; } await pause(); if (!S) return;
+    if (type === 'share' && !S.asked) { S.asked = true; engine.circlesRefresh().then((r) => { if (r.ok && S && S.type === 'share') redrawSheet(V()); }).catch(() => {}); }
     const c = draw(); ctx.closeMenu(); await pause(); if (!S) return;
     if (handle && handle.el.isConnected) { const el = handle.el; el.querySelector('h3').textContent = c.t; el.dataset.sheetName = type; el.dataset.detent = DETENT[type] || 'medium';
       if (sameList(handle.body, c)) return update(c); gen++; delete el.dataset.filling; if (!c.rows) { handle.body.innerHTML = c.b; return; } return open(handle, c); }
-    handle = openSheet({ title: c.t, body: c.rows ? '' : c.b, footer: '', detent: DETENT[type] || 'medium', onClose: () => { if (me === handle) { handle = null; S = null; } } });
+    handle = openSheet({ title: c.t, body: c.rows ? '' : c.b, footer: '', detent: DETENT[type] || 'medium', onClose: () => { ctx.stopMedia(); if (me === handle) { handle = null; S = null; } } });
     if (type === 'note' && S.id) requestAnimationFrame(() => setTimeout(() => ctx.autoTag(state.id), 0));
     const me = handle; handle.el.dataset.app = 'notes'; handle.el.dataset.sheetName = type; handle.el.classList.add('wsheet');
     for (const ev of ['input', 'change', 'submit']) handle.el.addEventListener(ev, onForm);
     handle.el.addEventListener('click', onFmt); handle.el.addEventListener('keydown', (e) => itemKeys(ctx, e)); itemDrag(ctx, handle.el);
     handle.el.addEventListener('mousedown', (e) => { if (e.target.closest('[data-fmt]')) e.preventDefault(); }); // the text keeps the cursor (and the toolbar stays)
     if (c.rows) await open(me, c);
+    if (type === 'draw') ctx.bindDraw();
   };
   // ---- a list is drawn in slices: the frame, the top of the sheet, the first screenful of rows, what is under the list, then the other rows ----
   const frame = () => new Promise((r) => requestAnimationFrame(() => pause().then(r)));
@@ -143,7 +149,7 @@ export function makeLive(ctx) {
     for (let i = 0; i < x.length; i++) { const p = x[i], q = y[i]; if (p.nodeType === 1 && q.nodeType === 1 && p.outerHTML === q.outerHTML) continue; if (same(p, q) && p.nodeType === 1) patch(p, q); else if (p.nodeType === 3 && q.nodeType === 3) p.data = q.data; else p.replaceWith(q); } }
   function redrawSheet(v) {
     if (!handle || !handle.el.isConnected || !S) return; const ae = document.activeElement, inSheet = handle.el.contains(ae);
-    if (inSheet && ae.matches('input[data-in],textarea[data-in],input[type="password"],.nt-ed,[data-key="add"]')) return; if (S.type === 'note' && !v.by.get(S.id)) return ctx.closeSheet();
+    if (inSheet && ae.matches('input[data-in],textarea[data-in],input[type="password"],.nt-ed,[data-key="add"]')) return; if (S.type === 'note' && !v.by.get(S.id)) return ctx.closeSheet(); if (S.type === 'draw' || (S.type === 'voice' && S.rec)) return;
     if (S.type === 'note' && handle.el.dataset.filling && !handle.body.querySelector('ul.nt-items')) return;   // still opening: it draws the newest rows itself
     const c = draw(v), body = handle.body, y = body.scrollTop, fa = inSheet && ae.dataset && ae.dataset.act, el = handle.el; el.querySelector('h3').textContent = c.t;
     const refocus = () => { if (!fa || (el.contains(document.activeElement) && document.activeElement !== el.querySelector('h3'))) return; const to = [...el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (to && !to.disabled) try { to.focus({ preventScroll: true }); } catch { /* gone */ } };
@@ -160,7 +166,7 @@ export function makeLive(ctx) {
   }
   function onFmt(e) { const b = e.target.closest('[data-fmt]'); if (!b) return; e.preventDefault(); const el = handle.el.querySelector('.nt-ed'); if (el) { el.focus(); document.execCommand(b.dataset.fmt); el.dispatchEvent(new Event('input', { bubbles: true })); } }
   ctx.sheet = () => S; ctx.sheetEl = () => (handle ? handle.el : null); ctx.redrawSheet = redrawSheet;
-  const acts = { ...makeActs(ctx), ...makeActs2(ctx) };
+  const acts = { ...makeActs(ctx), ...makeActs2(ctx), ...makeActs3(ctx) };
   return { say, show: ctx.show, acts, openMenu: ctx.openMenu, redrawSheet,
     click(t, e) { const a = t.dataset.act, i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
       if (k === 'nt.menu') { const [ty, ar] = v.split('|'); ctx.openMenu(ty, ar, t); return; } const f = acts[k]; if (!f) return; if (t.matches('input.toggle')) { setTimeout(() => call(f, v, t, e), 0); return; } call(f, v, t, e); },

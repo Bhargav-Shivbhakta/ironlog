@@ -1,6 +1,7 @@
 // Grocery family and Automations, plugged into the controller (G10-API.md): sheets family, onway, links, quickadd, automations; every control is g.<name>.
 // Phone sheets and the laptop pages use the same views. The door calls configureFamily() once with what only it knows (who I am, the household, the shell's
 // Automations engine, notifications, Budget); every part it leaves out is switched off quietly, nothing is faked.
+import { useStyle } from './shop-style.js';
 import { createFamily } from '../../engines/grocery/family.js';
 import { createGroceryAuto, asGroceryAutomations } from '../../engines/grocery/family-auto.js';
 import { newLink, newLinkId, syncLinks } from '../../engines/grocery/family-link.js';
@@ -13,13 +14,14 @@ import { automationsSheet } from './auto-views.js';
 import { moreSheet } from './sheets-b.js';
 import { readIncoming } from './family-url.js';
 import { ic } from './html.js';
+import { cfg, configureFamily } from './family-config.js';
 
-// {me, hid, people: () => [{id, name, child?}], links (createRestLinks / memoryLinks), helperUrl, auto: {engine, adapter, kv, bus, ports}, notify(title, body, opts), budgetSplit(split, info) -> {undo}}
-const cfg = {};
-export const configureFamily = (o) => Object.assign(cfg, o);
+export { configureFamily };
+// everyone in the household, with who was marked as a child (grocery settings `children`; a child does not share the cost of a trip)
+const folk = () => { const D = API.m.D || {}, kids = (D.s && D.s.children) || []; return (cfg.people ? cfg.people() : D.people || []).map((p) => ({ ...p, child: !!p.child || kids.includes(p.id) })); };
 let API = null, F = null, AUTO = null, seen = '';
 
-const family = () => F || (F = createFamily({ grocery: API.m.g, me: () => cfg.me || (((API.m.D || {}).people || [])[0] || {}).id || 'me', people: () => (cfg.people ? cfg.people() : (API.m.D || {}).people || []),
+const family = () => F || (F = createFamily({ grocery: API.m.g, me: () => cfg.me || (((API.m.D || {}).people || [])[0] || {}).id || 'me', people: folk,
   onAsk: (a) => cfg.notify && cfg.notify(a.byName + ' is asking for something', a.name, { kind: 'ask', link: '#grocery-family' }) }));
 const me = () => cfg.me || (((API.m.D || {}).people || [])[0] || {}).id || 'me';
 
@@ -29,7 +31,8 @@ async function auto() {
   const a = cfg.auto || {}, g = API.m.g, today = API.m.today;
   const grocery = async () => (await import('../integration/adapters/grocery.js')).createGroceryAdapter({ engine: async () => g, today });
   const adapter = a.adapter || (async (app) => (app === 'grocery' ? grocery() : null));
-  let engine = a.engine;
+  let engine = typeof a.engine === 'function' ? await a.engine() : a.engine;
+  const own = !engine;
   if (!engine) {
     const [{ createAutomations }, { moneyRules }] = await Promise.all([import('../../engines/automations/engine.js'), import('../integration/packs/money.js')]);
     const bus = a.bus || { on: () => 0, off: () => {}, emit: () => {} };
@@ -37,7 +40,7 @@ async function auto() {
     engine.register(moneyRules({ today, engine: async () => g }).filter((r) => r.app === 'grocery'));
   }
   AUTO = createGroceryAuto({ auto: engine, grocery: g, today, kv: a.kv || null, adapter, ports: a.ports || {}, bus: a.bus || null });
-  if (!a.engine && a.bus) engine.start();
+  if (own && a.bus) engine.start();
   if (a.bus && cfg.notify) a.bus.on('automation.proposed', async (e) => { const p = (await AUTO.proposals()).find((x) => x.id === e.data.proposalId); if (p) cfg.notify('Waiting for you', p.text, { kind: 'automation', link: '#grocery-automations' }); });
   await AUTO.load();
   return AUTO;
@@ -49,7 +52,7 @@ export async function familyData(X) {
   const f = family(), m = API.m; await sync();
   const [asks, shared, last, fair, live] = [await f.openAsks(), await f.shared(), await f.lastTrip(), await f.fairness(), await f.live()];
   const split = last && fair.weeks ? await f.splitOf(last.week) : null, links = cfg.links ? await cfg.links.list(cfg.hid).catch(() => []) : [];
-  X.fam = { asks, shared, last, fair, split, live, links, stores: [...new Set((await f.lines(await f.week())).filter((x) => !x.done).map((x) => x.store))].sort(), me: me(), name: f.nameOf, now: Date.now(), canSplit: !!cfg.budgetSplit && ((split || {}).people || []).length > 1, hasLinks: !!cfg.links };
+  X.fam = { asks, shared, last, fair, split, live, links, stores: [...new Set((await f.lines(await f.week())).filter((x) => !x.done).map((x) => x.store))].sort(), me: me(), name: f.nameOf, people: folk(), now: Date.now(), canSplit: !!cfg.budgetSplit && ((split || {}).people || []).length > 1, hasLinks: !!cfg.links };
   if (!m.D) await m.load();
   return X.fam;
 }
@@ -116,6 +119,7 @@ const linkUrl = (id) => (cfg.helperUrl || new URL('./family-helper.html', import
 // whatever brought the person here from outside (Siri Shortcut, Share, home-screen shortcut) is opened.
 async function boot(api) {
   await api.m.load(); watch();
+  useStyle();   // shop mode, capture and send: fetched now, so the worker has it for a shop with no signal
   const css = new URL('./family.css', import.meta.url).href;
   if (!document.querySelector('link[data-family]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = css; l.dataset.family = ''; document.head.append(l); }
   if (cfg.links && api.m.services && api.m.services.state) { api.m.services.state.helper = true; await api.m.load(); }   // the rules are the server: no key to wait for
@@ -128,7 +132,16 @@ async function boot(api) {
   // another tap on Undo (the toast) changes the list under an open Family screen
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.toast [data-act="undo"]') && openName()) setTimeout(() => familyData(api.X).then(() => api.refresh()), 200); }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.enter) { e.preventDefault(); const b = e.target.parentElement.querySelector('[data-act]'); if (b) b.click(); } });
+  await krogerReturn(api, location.href);
   await incoming(api, location.href);
+}
+// Kroger sends the browser back with ?kroger=connected (or failed): say which, clean the address, and open the Kroger sheet again
+export async function krogerReturn(api, href) {
+  const u = new URL(href, 'https://x.invalid/'), how = u.searchParams.get('kroger'); if (!how) return false;
+  u.searchParams.delete('kroger'); if (typeof history !== 'undefined') history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+  await api.show('kroger');
+  toast({ message: how === 'connected' ? 'Kroger is connected' : 'Kroger was not connected. Try again.', ...(how === 'connected' ? {} : { kind: 'error' }) }); placeToast();
+  return true;
 }
 export async function incoming(api, href) {
   const inc = readIncoming(href); if (!inc) return false;
@@ -155,4 +168,5 @@ export default {
   large: ['family', 'onway', 'links', 'quickadd', 'automations', 'more'],
   prep: { family: async (m, X) => { await familyData(X); seen = stamp(X); }, onway: async (m, X) => { await familyData(X); seen = stamp(X); }, links: async (m, X) => { X.link = null; await familyData(X); }, automations: async (m, X) => { await autoData(X); }, more: async () => {} },
   actions,
+  changes: (api) => ({ 'g.famchild': async (id) => { const g = api.m.g, kids = new Set((await g.settings()).children || []); kids.has(id) ? kids.delete(id) : kids.add(id); await g.saveSettings({ children: [...kids] }); await api.m.load(); await familyData(api.X); seen = stamp(api.X); await api.refresh(); } }),
 };

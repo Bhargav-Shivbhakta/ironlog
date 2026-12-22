@@ -11,7 +11,9 @@ const { pathToFileURL } = require('url');
 const { payload } = require('./util');
 const { convertEvents } = require('./convert-home');
 
-const loadBlocks = () => import(pathToFileURL(path.join(__dirname, '..', '..', 'engines', 'schedule', 'blocks.js')).href);
+const engine = (f) => import(pathToFileURL(path.join(__dirname, '..', '..', 'engines', ...f.split('/'))).href);
+// the blocks module, plus the Calendar's own reading of an old event (both ESM)
+const loadBlocks = async () => ({ ...(await engine('schedule/blocks.js')), copiedShape: (await engine('calendar/model.js')).copiedShape });
 const ofPerson = (docs, key) => Object.keys(docs).map((p) => [p, new RegExp('^schedule-profiles/([^/]+)/data/' + key + '$').exec(p)]).filter((x) => x[1]);
 
 // the week as importLegacy builds it: old saved shapes -> weekday names, ids added in the old order (ticks refer to that order)
@@ -44,7 +46,7 @@ function convertSchedule(docs, ctx, s, B) {
     const keep = list.filter((e) => e && e.kind !== 'task'); if (keep.length < list.length) s.report('eventsThatAreTasks', list.length - keep.length);
     evDocs[p] = { json: JSON.stringify(keep) };
   }
-  convertEvents(evDocs, ctx, s);
+  convertEvents(evDocs, ctx, s, B.copiedShape);
 }
 
 // Old-side numbers for the verify step, computed from the old documents (not from the converter output).

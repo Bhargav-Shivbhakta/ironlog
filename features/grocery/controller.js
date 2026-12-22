@@ -68,6 +68,7 @@ export function installController({ model: m, cook, registry, today, onAction = 
   async function show(n, arg) {
     if (await takeOver(n, arg)) { closeSheet(); return; }   // laptop: laptop.js draws this page
     if (name === 'scan' && n !== 'scan') stopAll();
+    if (!m.D) await ensure();
     await prep(n, arg); name = n; const c = SHEETS[n](m, X);
     const asPage = PAGE_VIEWS.includes(n) && (forcePage || (typeof window !== 'undefined' && window.innerWidth > 700));   // laptop and tablet: the app views are pages; a phone keeps the sheets
     if (handle && handle.el.isConnected && !!handle.isPage !== asPage) { const old = handle; handle = null; leaving = true; old.close(true); leaving = false; }
@@ -165,7 +166,7 @@ export function installController({ model: m, cook, registry, today, onAction = 
 
   const onClick = (e) => { const t = e.target.closest('[data-act^="g."],[data-act^="c."],[data-act^="sheet."]'); if (!t || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button')) return;
     const a = t.dataset.act; if (a === 'sheet.close') { if (handle && handle.isPage && handle.el.contains(t)) { e.stopPropagation(); closeSheet(); } return; } const i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), f = act[k]; if (!f) return; if (t.tagName === 'A') e.preventDefault(); e.stopPropagation();
-    Promise.resolve(f(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); placeToast(); }); };
+    Promise.resolve(m.D ? f(v, t) : ensure().then(() => f(v, t))).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); placeToast(); }); };
   document.addEventListener('click', onClick, true);
   document.addEventListener('submit', (e) => { const f = e.target.closest && e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); const q = new FormData(f);
     if (f.dataset.form === 'g.addq') { const t = String(q.get('q') || '').trim(); if (!t) return; m.ui.q = t; const hit = m.matches(t)[0]; if (hit && !m.D.items.some((x) => x.pid === hit.id)) act['g.addc'](hit.id); else act['g.addnew'](); }

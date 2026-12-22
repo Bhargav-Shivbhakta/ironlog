@@ -2,7 +2,8 @@
 // The shell (features/integration/lazy.js `peeks.todo`) calls `peek(h, registry, c)`; it registers both widget types here, then loads the real widgets on idle (or on the first tap) and calls `upgraded('todo')`.
 // Read: open tasks only (`done == false`, personal and household), no history. Order is close to the engine's (late first, then by time, then priority); the real list replaces it a moment later.
 // Rows look like the real ones (same classes, from todo.css) but cannot be changed until the upgrade; a tap asks for the upgrade (c.ensure) and repeats itself when it is ready.
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+import { escapeHTML } from '../../core/widgets/frame.js';
+const esc = (s) => escapeHTML(s == null ? '' : s);
 const N = { S: 3, M: 4, L: 7, W: 7, T: 9 };
 const CHECK = '<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>';
 async function open(h) {

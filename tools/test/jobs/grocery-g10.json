@@ -8,10 +8,10 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.smart\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.smart\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.smadd\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.smadd\"]"
    },
    {
     "expect": "css=.toast:has-text(\"from your meals\")"
@@ -30,19 +30,19 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.smart\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.smart\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.smwhy|\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.smwhy|\"]"
    },
    {
-    "expect": "css=:is(.sheet,.g-page) .row-sub:has-text(\"in Schedule\")"
+    "expect": "css=:is(.sheet,.g-page,.g-lap) .row-sub:has-text(\"in Schedule\")"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.smkeep|\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.smkeep|\"]"
    },
    {
-    "expect": "css=:is(.sheet,.g-page) .row-title:has-text(\"Dal stays\")"
+    "expect": "css=:is(.sheet,.g-page,.g-lap) .row-title:has-text(\"Dal stays\")"
    }
   ],
   "once": true
@@ -56,31 +56,31 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.staples\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.staples\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.cycle|new\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.cycle|new\"]"
    },
    {
     "fill": [
-     "css=:is(.sheet,.g-page) [data-chg=\"g.cyf|name\"]",
+     "css=:is(.sheet,.g-page,.g-lap) [data-chg=\"g.cyf|name\"]",
      "Cleaning"
     ]
    },
    {
     "fill": [
-     "css=:is(.sheet,.g-page) [data-chg=\"g.cyf|every\"]",
+     "css=:is(.sheet,.g-page,.g-lap) [data-chg=\"g.cyf|every\"]",
      "2"
     ]
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.cysave\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.cysave\"]"
    },
    {
     "expect": "css=.toast:has-text(\"Cleaning saved\")"
    },
    {
-    "expect": "css=:is(.sheet,.g-page) .row-title:has-text(\"Cleaning\")"
+    "expect": "css=:is(.sheet,.g-page,.g-lap) .row-title:has-text(\"Cleaning\")"
    },
    {
     "toast": true
@@ -97,16 +97,16 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.stores\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.stores\"]"
    },
    {
     "fill": [
-     "css=:is(.sheet,.g-page) [data-chg=\"g.stadd\"]",
+     "css=:is(.sheet,.g-page,.g-lap) [data-chg=\"g.stadd\"]",
      "Bulk Club"
     ]
    },
    {
-    "click": "css=:is(.sheet,.g-page) h3",
+    "click": "css=:is(.sheet,.g-page) h3, .g-lap h1",
     "setup": true
    },
    {
@@ -126,7 +126,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.useup\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.useup\"]"
    },
    {
     "expect": "Use it up"
@@ -142,19 +142,19 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.more\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.lunch\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.lunch\"]"
    },
    {
-    "expect": "css=:is(.sheet,.g-page) [data-chg=\"g.lkids\"]"
+    "expect": "css=:is(.sheet,.g-page,.g-lap) [data-chg=\"g.lkids\"]"
    },
    {
     "fill": [
-     "css=:is(.sheet,.g-page) [data-chg=\"g.lkids\"]",
+     "css=:is(.sheet,.g-page,.g-lap) [data-chg=\"g.lkids\"]",
      "Mia"
     ]
    },
    {
-    "click": "css=:is(.sheet,.g-page) h3",
+    "click": "css=:is(.sheet,.g-page) h3, .g-lap h1",
     "setup": true
    },
    {

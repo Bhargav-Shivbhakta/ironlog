@@ -1,8 +1,8 @@
 // Calendar maths for Budget on date keys ("YYYY-MM-DD"), never on the device clock: every function gets `today`.
 // Same results as the live app's Date-based code (golden tests), but a day is a calendar day in any time zone.
-import { addDays, daysBetween } from '../time/civil.js';
+import { addDays, daysBetween, pad as pad2 } from '../time/civil.js';
 
-export const pad2 = (n) => String(n).padStart(2, '0');
+export { pad2 };
 export const dim = (y, m1) => new Date(Date.UTC(y, m1, 0)).getUTCDate();              // days in month, m1 = 1..12 (any overflow rolls)
 export const keyOf = (y, m1, d) => `${String(y).padStart(4, '0')}-${pad2(m1)}-${pad2(d)}`;
 export const fromUTC = (t) => keyOf(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());

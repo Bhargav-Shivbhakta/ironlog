@@ -3,7 +3,7 @@
 
    RELEASED: the door ids that run on the real Firebase project for the signed-in owners. Every other door stays the dev demo
    (memory store, made-up people), so nothing unreleased can touch real data. Door ids: doors/doors.config.js
-   (today, training, diet, todo, schedule, grocery, budget, skin, chores, pledge; Calendar and Clock are routes of `today`).
+   (today, training, diet, todo, schedule, grocery, budget, skin, chores, pledge, water, clock; Calendar is a route of `today`).
    Release = add the id here (and bump the ?v= in index.html and CACHE_NAME in /sw.js). Roll back = take it out again; the old app
    and its data are never touched by either step.
 
@@ -17,10 +17,11 @@
   var APP_NAME = 'home-hub';                     // own Firebase app name = own saved sign-in, apart from the old Hub's (same site, shared old login)
   var APP_CHECK_SITE_KEY = '';                  // reCAPTCHA Enterprise site key (public). Empty = no App Check: Firestore works, callable functions refuse (appcheck.required)
 
-  var DOORS = ['today', 'training', 'diet', 'todo', 'schedule', 'grocery', 'budget', 'skin', 'chores', 'pledge'];
+  var DOORS = ['today', 'training', 'diet', 'todo', 'schedule', 'grocery', 'budget', 'skin', 'chores', 'pledge', 'water', 'clock'];
   var released = RELEASED.filter(function (id) { return DOORS.indexOf(id) > -1; });
   w.HUB_RELEASE = Object.freeze({ released: Object.freeze(released.slice()), has: function (id) { return released.indexOf(id) > -1; } });
 
+  w.HUB_APP_CHECK = APP_CHECK_SITE_KEY;                                  // the grocery helper page (no door) needs the site key too
   var door = d.documentElement.getAttribute('data-door');
   if (!door) return;                                                    // the old Hub: only the list above
   var forcedDev = /[?&]backend=dev\b/.test(w.location.search);

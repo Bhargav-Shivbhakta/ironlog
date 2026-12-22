@@ -8,7 +8,7 @@
     "click": ".widget[data-type=\"cook\"] [data-act=\"c.cook\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act^=\"c.rmrec|\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"c.rmrec|\"]"
    },
    {
     "expect": "css=.toast:has-text(\"Taken out\")"

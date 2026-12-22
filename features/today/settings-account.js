@@ -1,5 +1,6 @@
 // Account (name, colour, sign out), Sharing (household, invite, join, leave) and Switch person (me, or what my partner shares).
-import { ic, esc, say, formSheet, head, list, button, note, info } from './settings-ui.js';
+import { ic, esc, say, formSheet, head, list, sw, button, note, info } from './settings-ui.js';
+import { isPaused, pauseSharing } from './pause.js';
 import { NAMED, avatarColour, readColours, writeColour, keepColours } from './settings-colours.js';
 
 const COLOURS = NAMED;
@@ -9,30 +10,57 @@ const why = (e) => new Error(WHY[String(e?.code || '').replace('functions/', '')
 
 function account(ctx) {
   const me = () => ctx.identity.me() || {};
-  let sure = false, mine = null;
-  const load = async () => { const hub = await ctx.hub(), c = await readColours(hub.store, ctx.identity); mine = c.mine; return hub; };
+  let sure = false, mine = null, deleting = false, runAt = null;
+  const load = async () => { const hub = await ctx.hub(), c = await readColours(hub.store, ctx.identity); mine = c.mine;
+    if (runAt === null) { const r = await hub.store.system?.getDoc(`users/${me().uid}/account/deletion`).catch(() => null); runAt = r && r.status === 'pending' ? r.runAt : 0; }
+    return hub; };
   return formSheet('Account', async () => (await load(), '') + `<label class="set-field"><span>Your name</span><input class="input" data-name data-enter="a.name" maxlength="40" value="${esc(me().displayName || '')}" autocomplete="name"></label>` +
     button('a.name', 'Save name') + head('Your colour') +
     `<div class="chips" role="radiogroup" aria-label="Your colour">${COLOURS.map(([n, c]) => `<button type="button" class="chip" role="radio" aria-checked="${mine === c}" data-act="a.colour|${n}"><span aria-hidden="true" style="width:14px;height:14px;border-radius:50%;background:${c};display:inline-block"></span>${n[0].toUpperCase() + n.slice(1)}</button>`).join('')}</div>` +
-    (sure ? note('Sign out of Home Hub on this device?') + button('a.signout', 'Yes, sign out', 'btn--danger') + button('a.no', 'Stay signed in', 'btn--neutral') : button('a.ask', 'Sign out', 'btn--danger')),
+    (sure ? note('Sign out of Home Hub on this device?') + button('a.signout', 'Yes, sign out', 'btn--danger') + button('a.no', 'Stay signed in', 'btn--neutral') : button('a.ask', 'Sign out', 'btn--danger')) +
+    head('Delete account') + (runAt ? note(`Your account and its data are deleted on ${new Date(runAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}.`) + button('a.undelete', 'Keep my account', 'btn--primary')
+      : deleting ? note('Everything of yours is deleted after 14 days. You can stop it until then.') + button('a.delete', 'Yes, delete my account', 'btn--danger') + button('a.keepaccount', 'Keep it', 'btn--neutral') : button('a.askdelete', 'Delete account', 'btn--neutral')),
   async (k, v, el, s) => {
-    if (k === 'a.name') { const n = s.el.querySelector('[data-name]').value.trim(); if (!n) { say('Type a name first.', null, 'error'); return false; } await ctx.setProfile({ displayName: n }); say('Name saved'); }
-    else if (k === 'a.colour') { const hub = await load(); await writeColour(hub.store, me().uid, NAMED.find((x) => x[0] === v)[1]); await ctx.setProfile({ color: v }); keepColours(await readColours(hub.store, ctx.identity), !!ctx.people?.viewing); say('Colour saved'); }
+    if (k === 'a.name') { const n = s.el.querySelector('[data-name]').value.trim(); if (!n) { say('Type a name first.', null, 'error'); return false; } const was = me().displayName; await ctx.setProfile({ displayName: n }); say('Name saved', was && was !== n ? async () => { await ctx.setProfile({ displayName: was }); s.draw(); } : null); }
+    else if (k === 'a.colour') { const hub = await load(), was = mine, wasName = me().color;
+      const put = async (hex, name) => { await writeColour(hub.store, me().uid, hex); await ctx.setProfile({ color: name }); keepColours(await readColours(hub.store, ctx.identity), !!ctx.people?.viewing); };
+      await put(NAMED.find((x) => x[0] === v)[1], v); say('Colour saved', async () => { await put(was, wasName || NAMED.find((x) => x[1] === was)?.[0] || 'blue'); s.draw(); }); }
     else if (k === 'a.ask') sure = true; else if (k === 'a.no') sure = false;
+    else if (k === 'a.askdelete') deleting = true; else if (k === 'a.keepaccount') deleting = false;
+    else if (k === 'a.delete' || k === 'a.undelete') {
+      try {
+        if (k === 'a.delete') { const r = await ctx.identity.requestDeletion(); runAt = r?.runAt || 0; say(r?.activeSubscription ? 'Cancel your store plan too' : 'Account set to delete'); }
+        else { await ctx.identity.cancelDeletion(); runAt = 0; say('Your account stays'); }
+      } catch (e) { throw /oldHubInUse/.test(String(e?.code || e?.message)) ? new Error('This sign-in still holds your old Hub. It cannot be deleted until the old Hub is retired.') : why(e); }
+      deleting = false;
+    }
     else if (k === 'a.signout') { await s.close(true); await ctx.signOut(); return false; }
   });
 }
 
+// a household cannot be rebuilt by one person, so removing and leaving wait a few seconds, with Undo, before they happen
+export const GRACE_MS = 8000;
+function later(message, run, s) {
+  let off = false;
+  const go = async () => { if (off) return; off = true; win.removeEventListener('pagehide', go); try { await run(); } catch (e) { say(why(e).message, null, 'error'); } s.draw(); };
+  const win = window, timer = setTimeout(go, GRACE_MS);
+  win.addEventListener('pagehide', go);
+  say(message, () => { off = true; clearTimeout(timer); win.removeEventListener('pagehide', go); });
+}
+const DAY = 864e5;
+
 function sharing(ctx) {
-  let code = '', sure = '';
+  let code = '', sure = '', paused = false;
   const id = ctx.identity;
-  return formSheet('Sharing', () => {
+  return formSheet('Sharing', async () => {
+    if (id.household()) paused = await ctx.hub().then((hub) => isPaused(hub.store, id.me().uid, hub.now())).catch(() => false);
     const h = id.household(), me = id.me();
     if (!h) return note('Share with someone you live with.') + `<label class="set-field"><span>Household name</span><input class="input" data-hh data-enter="s.create" maxlength="40" value="Home"></label>` + button('s.create', 'Start a household', 'btn--primary', 'user-plus') +
       head('Have an invite code?') + `<label class="set-field"><span>Invite code</span><input class="input" data-code data-enter="s.join" autocomplete="off" autocapitalize="characters"></label>` + button('s.join', 'Join', 'btn--secondary');
     const others = h.members.filter((m) => m.uid !== me?.uid), full = h.members.length >= HOUSEHOLD_MAX;
     return head(h.name || 'Household') + list(h.members.map((m) => info(m.displayName + (m.uid === me?.uid ? ' (you)' : ''), m.uid === me?.uid ? 'Signed in here' : 'Sees what you share')).join('')) +
       (code && !full ? list(info(code, 'Invite code. Send it to the person joining.', button('s.copy', 'Copy', 'btn--secondary btn--s'))) : '') +
+      list(sw('Pause sharing for 24 hours', '', 's.pause', paused)) +
       (full ? note(`Your household is full (${HOUSEHOLD_MAX} people).`) : button('s.invite', 'Invite someone', 'btn--primary', 'user-plus')) +
       others.map((m) => (sure === 'remove' ? button('s.remove', 'Yes, remove ' + m.displayName, 'btn--danger') : button('s.askremove', 'Remove ' + m.displayName, 'btn--neutral'))).join('') +
       (sure === 'leave' ? button('s.leave', 'Yes, leave', 'btn--danger') : button('s.askleave', 'Leave household', 'btn--neutral'));
@@ -43,8 +71,9 @@ function sharing(ctx) {
       else if (k === 's.invite') { const r = await id.invite(); code = r?.code || ''; if (!code) say('Invites work once you are signed in with your own account.'); }
       else if (k === 's.copy') { await navigator.clipboard?.writeText(code); say('Code copied'); }
       else if (k === 's.askremove') sure = 'remove'; else if (k === 's.askleave') sure = 'leave';
-      else if (k === 's.remove') { await id.removePartner(); sure = ''; say('Removed'); }
-      else if (k === 's.leave') { await id.leave(); sure = ''; say('You left the household'); }
+      else if (k === 's.pause') { const hub = await ctx.hub(), uid = id.me().uid, on = el.checked; await pauseSharing(hub.store, uid, on ? hub.now() + DAY : 0); say(on ? 'Sharing paused for 24 hours' : 'Sharing resumed', async () => { await pauseSharing(hub.store, uid, on ? 0 : hub.now() + DAY); s.draw(); }); }
+      else if (k === 's.remove') { sure = ''; later('Removing from your household', () => id.removePartner(), s); }
+      else if (k === 's.leave') { sure = ''; later('Leaving your household', () => id.leave(), s); }
     } catch (e) { throw why(e); }
   });
 }

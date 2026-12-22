@@ -14,8 +14,8 @@ import { createTime } from '../engines/time/api.js';
 const root = new URL('../', import.meta.url).pathname;
 const pageOf = (d) => path.join(root, 'app', DOORS[d].path, 'index.html');
 
-test('ten doors: Today and the nine apps, each with an entry page of at most 60 lines', () => {
-  assert.deepEqual(Object.keys(DOORS).sort(), ['budget', 'chores', 'diet', 'grocery', 'pledge', 'schedule', 'skin', 'today', 'todo', 'training']);
+test('twelve doors: Today and the eleven apps, each with an entry page of at most 60 lines', () => {
+  assert.deepEqual(Object.keys(DOORS).sort(), ['budget', 'chores', 'clock', 'diet', 'grocery', 'pledge', 'schedule', 'skin', 'today', 'todo', 'training', 'water']);
   for (const d of Object.keys(DOORS)) { const f = pageOf(d); assert.ok(fs.existsSync(f), f); const t = fs.readFileSync(f, 'utf8'); assert.ok(t.split('\n').length <= 60, d);
     assert.ok(t.includes(`data-door="${d}"`), d + ' data-door'); assert.ok(!/\son[a-z]+="/.test(t), d + ' has an inline handler'); assert.equal((t.match(/<script/g) || []).length, 4, d + ' has four scripts: doors/look-boot.js (the saved look before the first paint), config, the snapshot reader, boot');
     assert.match(t, /<script src="[./]*doors\/look-boot\.js"><\/script>/, d + ' uses the shared head snippet'); assert.equal((t.match(/<script type="module"/g) || []).length, 1, d + ' has one module script'); }
@@ -27,7 +27,7 @@ test('every href and src of a door page resolves to a file (paths are relative, 
 test('every route belongs to a door, and the door landing is a route of that door', () => {
   for (const v of Object.values(ROUTES)) assert.ok(DOORS[v.door]);
   for (const d of Object.values(DOORS)) assert.equal(ROUTES[d.landing].door, d.id);
-  assert.equal(doorPath('training'), 'training/'); assert.equal(doorPath('calendar'), null); assert.equal(doorPath('today'), null);
+  assert.equal(doorPath('training'), 'training/'); assert.equal(doorPath('calendar'), null); assert.equal(doorPath('clock'), 'clock/'); assert.equal(doorPath('water'), 'water/'); assert.equal(doorPath('today'), null);
 });
 test('purchases: every released app is open in dev and built pages; ?own=none brings back the locked demo (Budget, Pledge)', () => {
   assert.equal(devOwned('diet'), true); assert.equal(devOwned('budget'), true); assert.equal(devOwned('pledge'), true);

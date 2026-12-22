@@ -27,7 +27,8 @@ function convertChores(docs, ctx, s) {
 }
 
 // Events: mirrored copies in both people's arrays are one record (by id); `shared` -> household, others -> the owner's space.
-function convertEvents(docs, ctx, s) {
+// shape = engines/calendar/model.js copiedShape: the record carries the new shape too, or the new Calendar never loads it.
+function convertEvents(docs, ctx, s, shape) {
   const seen = {};
   Object.keys(docs).forEach(path => {
     const m = path.match(/^schedule-profiles\/([^/]+)\/data\/events$/); if (!m) return;
@@ -38,7 +39,8 @@ function convertEvents(docs, ctx, s) {
     });
   });
   Object.keys(seen).forEach(id => {
-    const { e, path, mine } = seen[id], body = Object.assign({}, e); delete body.id; delete body.shared; delete body.ownerProfile;
+    const { e, path, mine } = seen[id], old = Object.assign({}, e); delete old.id; delete old.shared; delete old.ownerProfile;
+    const made = shape && shape(old, !!e.shared), body = made || old; if (shape && !made) s.report('eventWithoutADay');
     const ref = path + '#' + id;
     if (e.shared) s.put('households/' + ctx.hid + '/events/' + id, null, ctx.pivot, Object.assign(body, { attendees: ctx.uids.slice() }), ref);
     else { const uid = ctx.uidOf(e.ownerProfile) || mine; s.put('users/' + uid + '/events/' + id, uid, uid, body, ref); }

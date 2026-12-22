@@ -1,8 +1,7 @@
 // Date keys ('YYYY-MM-DD') for the To-Do engine: the Time engine's calendar maths plus what To-Do needs on top (months, clock strings).
-import { parseKey, addDays, daysBetween, weekday, weekOf } from '../time/civil.js';
+import { parseKey, addDays, daysBetween, weekday, weekOf, pad } from '../time/civil.js';
 
 export { addDays, daysBetween, weekday, weekOf, parseKey };
-const pad = (n) => String(n).padStart(2, '0');
 export const lastDayOf = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();          // m = 1..12
 export function addMonths(key, n) {                                                   // the 31st plus a month is the last day of that month, as in the live app
   const { y, m, d } = parseKey(key), t = (y * 12 + (m - 1)) + n, ny = Math.floor(t / 12), nm = (t % 12 + 12) % 12 + 1;

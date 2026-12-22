@@ -125,6 +125,13 @@ function convertTodoApp(docs, ctx, s) {
     if ('a' in t) { const a = uidOrNull(t.a); delete t.a; t.assignees = a ? [a] : []; }                                   // logic.js owner(): ids
     if (typeof t.by === 'string') { t.givenBy = uidOrNull(t.by); delete t.by; }
     if (typeof t.doneBy === 'string') t.doneBy = uidOrNull(t.doneBy);
+    // the new To-Do lists finished tasks by `completedOn`: without it a finished task would never show. The old day of completion, else the
+    // nearest date the task has (reported), else a fixed old day (so a later verify works out the same).
+    if (t.done && !t.completedOn) {
+      const day = (v) => (/^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? String(v).slice(0, 10) : null), when = day(t.completedAt) || day(t.doneAt);
+      if (!when) s.report('taskDoneDateGuessed');
+      t.completedOn = when || day(t.createdAt) || day(t.addedOn) || day(t.due) || '2000-01-01';
+    }
   }
 }
 module.exports = { convertTrainingApp, loadTraining, convertWater, loadWater, convertDietApp, convertChoresApp, convertTodoApp };

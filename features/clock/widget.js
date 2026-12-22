@@ -9,6 +9,7 @@ import { fit } from './fit.js';
 import { createActions } from './actions.js';
 import { dur } from '../../engines/clock/time.js';
 import { PEEK_KEY } from './peek.js';
+import { escapeHTML as esc } from '../../core/widgets/frame.js';
 
 // sheets load when first opened (first paint needs only the widget): name -> [file, export]
 const SRC = { clock: ['sheets', 'clock'], world: ['sheets', 'world'], alarm: ['sheets', 'alarm'], timer: ['sheets', 'timer'], ring: ['sheets', 'ring'], settings: ['sheets2', 'settings'], more: ['sheets2', 'more'], sleep: ['sheets2', 'sleep'], link: ['sheets2', 'link'], goal: ['sheets2', 'goal'], history: ['sheets2', 'history'], insights: ['sheets2', 'insights'], together: ['sheets2', 'together'], map: ['map', 'mapSheet'] };
@@ -77,7 +78,6 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
 
   // ---------- sheets ----------
   const setHead = (h3, c) => { h3.innerHTML = esc(c.t) + (c.sub ? `<small>${esc(c.sub)}</small>` : ''); };
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   async function prepare(n) {
     if (n === 'settings') { const au = await getAuto(); D.auto = au ? { rules: au.rules, modes: await au.modes(), props: await au.proposals(), runs: await au.runs() } : null; }
     if (n === 'sleep') D.sleep = { plan: await E.sleepPlan().catch(() => null) };

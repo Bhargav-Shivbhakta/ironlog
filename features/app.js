@@ -2,7 +2,7 @@
 // quick-add / paywall sheets. Today's own behaviour is in features/today/today.js; other screens are in views.js.
 import { shellHTML, APPS } from './chrome.js';
 import { paintSkies } from './today/sky.js';
-import { appsView, landingView } from './views.js';
+import { landingView } from './views.js';
 import * as prefs from './today/prefs-store.js';
 import { dateKey } from '../engines/time/civil.js';
 import { widgetHTML } from './today/frames.js';
@@ -25,7 +25,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   const pageSize = (name) => (typeof window !== 'undefined' && window.innerWidth >= 701 && registry.supports(name, 'W') ? 'W' : 'L');
   let stopGuard = null, busy = false, dirty = false, search = '', today = null, todayP = null;
   // Today's own behaviour (board, edit, swipe, sheets: ~45 KB) loads when Today is drawn or when one of its actions is needed; another door's landing screen does not carry it
-  const ensureToday = () => todayP || (todayP = import('./today/today.js').then(({ createToday }) => (today = createToday({ store, registry, owned, time, identity, notify, render: () => render() }))));
+  const ensureToday = () => todayP || (todayP = import('./today/today.js').then(({ createToday }) => (today = createToday({ store, registry, owned, time, identity, notify, render: () => render(), viewing: () => !!people?.viewing, open: (app) => act('open', app) }))));
   // a toast waits until a sheet that is closing has left the screen, so it never sits on top of the sheet's buttons
   const notify = (message, { undo = false } = {}) => {
     const show = () => { toast({ message, action: undo ? { label: 'Undo', run: () => today && today.acts['lay.undo']() } : null }); placeToast(); };
@@ -42,7 +42,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   const readBanner = async () => {
     if (!hub || (router.current() || { name: door.landing }).name !== 'today') return;
     feeding = feeding || import('./today/day-feed.js').then((m) => (feed = m.createDayFeed({ hub, owned, root, win, soon: () => soon() })));
-    day = (await (await feeding).read()) || day; fillDay(); feed.follow();
+    day = (await (await feeding).read()) || day; fillDay(); feed.follow(); today?.refreshCards?.();
   };
   const soon = (ms = 300) => { clearTimeout(dayTimer); dayTimer = setTimeout(() => readBanner().catch(() => {}), ms); };
   setTimeout(() => {
@@ -72,7 +72,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
       html = shellHTML({ ...base, ...v.tools, main: v.main, sky: v.sky, panel: v.panel, paged: v.paged, phoneEditBar: v.phoneEditBar, edit: v.tools.edit });
     } else {
       const partner = identity.partner()?.displayName || '';
-      const main = name === 'apps' ? appsView({ owned }) : name === 'search' ? (await import('./search-view.js')).searchView({ q: search }) : name === 'settings' ? (await import('./today/settings.js')).settingsView({ name: account.me()?.displayName || nameOf(), partnerName: account.partner()?.displayName || '', switchOn: !!people?.on, showing: nameOf() })
+      const main = name === 'apps' ? (await import('./apps-edit.js')).appsView({ owned, saved: prefs.getJSON('apps', null) }) : name === 'search' ? (await import('./search-view.js')).searchView({ q: search }) : name === 'settings' ? (await import('./today/settings.js')).settingsView({ name: account.me()?.displayName || nameOf(), partnerName: account.partner()?.displayName || '', switchOn: !!people?.on, showing: nameOf() })
         : landingView({ app: name, title: base.title, inToday: door.id === 'today', widget: widgetHTML({ id: 'landing-' + name, type: kindOf(name), size: pageSize(kindOf(name)) }, { registry, owned, edit: false, size: pageSize(kindOf(name)) }) });
       const band = (document.documentElement.dataset.look === 'daylight') ? '<div class="sky sky--band" aria-hidden="true"><canvas data-sky="app:today"></canvas><div class="noise"></div></div>' : '';
       html = shellHTML({ ...base, main: band + main });
@@ -87,6 +87,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     if (!people?.on) root.querySelectorAll('[data-act="person.menu"]').forEach((b) => { b.removeAttribute('aria-haspopup'); if (b.hasAttribute('aria-label')) b.setAttribute('aria-label', 'Account'); });
     root.classList.toggle('has-view', !!people?.viewing);
     if (people?.viewing) stopGuard = (await import('./view-only.js')).viewScreen(root, people, nameOf(), stopGuard);
+    if (name === 'apps' && hub) import('./apps-edit.js').then((m) => m.badges(root, hub, owned)).catch(() => {});
     if (name === 'today') {
       fillDay();
       if (doc.documentElement.dataset.look === 'daylight') { const light = (await import('./today/banner-pick.js')).skyFor({ date: todayKey() }); if (light) root.querySelectorAll('.shell > .sky canvas[data-sky]').forEach((c) => { c.dataset.sky = light; }); }
@@ -115,10 +116,12 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     else if (k === 'open') { const d = doorUrl(v); if (door.id === 'today' || !d) router.go(v); else location.href = d; }
     else if (k === 'you.edit') { router.go('today'); ensureToday().then((t) => setTimeout(() => t.acts['lay.edit'](), 0)); }
     else if (k === 'paywall') withSheets((x) => x.paywall(v));
+    else if (k === 'apps.edit') import('./apps-edit.js').then((m) => m.editApps({ owned, redraw: () => render() })).catch(() => notify('That did not open. Try again.'));
     else if (k === 'quick.open') withSheets((x) => x.add());
     else if (k === 'search.try') { search = v; render().then(() => { const i = root.querySelector('#search-q'); i?.focus(); i?.setSelectionRange(v.length, v.length); }); }
     else if (k === 'retry' || k === 'get') { if (k === 'get') withSheets((x) => x.paywall(v)); }
-    else if (k.startsWith('set.')) { if (k === 'set.autoscroll') { prefs.set('autoscroll', a.checked ? '1' : '0'); feed?.follow(); } else if (k === 'set.switch') { const on = a.checked; Promise.resolve(people?.setOn(on)).then(() => render()).then(() => notify(on ? 'Switch person is on' : 'Switch person is off')); } else withSheets((x) => x.setting(k.slice(4))); }
+    else if (k.startsWith('set.')) { if (k === 'set.autoscroll') { prefs.set('autoscroll', a.checked ? '1' : '0'); feed?.follow(); } else if (k === 'set.private') import('./today/privacy.js').then((m) => m.toggle(a.checked, { render, notify }));
+    else if (k === 'set.switch') { const on = a.checked; Promise.resolve(people?.setOn(on)).then(() => render()).then(() => notify(on ? 'Switch person is on' : 'Switch person is off')); } else withSheets((x) => x.setting(k.slice(4))); }
     else if (k === 'person.menu') withSheets((x) => x.setting(people?.on ? 'person' : 'account'));     // Switch person off: the avatar opens the account
     else if (k === 'view.back') people?.show(false);
     else if (k === 'banner.menu') ensureToday().then(async (t) => { if (!t.state.loaded) await t.load(); (await import('./today/banner-art.js')).bannerSheet({ pages: () => t.api.pagesPref(), setPages: (on) => t.api.setPages(on), redraw: () => render(), root, today: todayKey }); });
@@ -144,6 +147,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   router.on(() => { if (today) today.state.page = 0; rerender(); });
   const mo = new MutationObserver(() => rerender()); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-text-size', 'data-look', 'data-size'] });
   let w = window.innerWidth; window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - w) > 0) { w = window.innerWidth; rerender(); } });
+  if (prefs.get('hidePrivate') === '1') import('./today/privacy.js').then((m) => m.setHidden(doc, true)).catch(() => {});
   voice();
   import('./shell.js').catch(() => {});       // the laptop sidebar's tools and shortcuts, after the first screen
   return { render, get today() { return today; }, ensureToday, notify, destroy() { stopGuard?.(); mo.disconnect(); clearInterval(minute); clearTimeout(dayTimer); today && today.destroy(); } };

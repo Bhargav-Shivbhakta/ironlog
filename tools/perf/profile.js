@@ -58,6 +58,7 @@ async function visit(ctx, url, reqs) {
   // a door that never gets ready is a failed measurement, never a row of zeros
   if (!(await waitReady(p, 90000))) errs.push('never ready' + (said.length ? ': ' + said.slice(-2).join(' / ') : '')); await p.waitForTimeout(800);
   const d = await p.evaluate(() => ({ fcp: __paint['first-contentful-paint'] || null, ready: __ready || null, content: __content || null, snap: window.__snap || null, lt: __lt.slice(), fs: (window.__fsLog || []).slice(), nodes: document.getElementsByTagName('*').length, loaf: __loaf.filter(x=>x.d>=50).sort((a,b)=>b.d-a.d).slice(0,4) })).catch(() => ({ lt: [], fs: [] }));
+  if (argv.includes('--reqs')) console.log('requests before ready (' + d.ready + ' ms):\n' + reqs.slice(n0).filter((r) => r.local && r.status === 200 && !r.cached && r.t - tNav <= d.ready).map((r) => `  ${String(r.t - tNav).padStart(5)} ${(r.gz / 1024).toFixed(1).padStart(6)} KB gz  ${r.url}`).join('\n'));
   const rs = reqs.slice(n0), own = rs.filter((r) => r.local && r.status === 200), out = rs.filter((r) => !r.local);
   const sum = (a, k) => a.reduce((s, r) => s + r[k], 0), lt = d.lt || [];
   return { p, errs: errs.concat(navErr ? [navErr] : []), m: { readyMs: d.ready, contentMs: d.content, snapMs: d.snap, fcp: d.fcp, bytesRaw: sum(own, 'raw'), bytesGz: sum(own, 'gz'), bytesAtContent: d.content ? sum(own.filter((r) => r.t - tNav <= d.content), 'gz') : null, outGz: sum(out, 'gz'), files: own.length, req: rs.length, missing: rs.filter((r) => r.status === 404).map((r) => r.url),

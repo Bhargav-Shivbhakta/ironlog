@@ -64,7 +64,7 @@ export function createShareLevels({ watchShares, bus = null }) {
     let o = owners.get(owner);
     if (!o) {
       o = { levels: null }; owners.set(owner, o);
-      try { watchShares(owner, (docs) => set(owner, new Map(docs.map((d) => [d.kind || d.id, d.level]))), () => { set(owner, new Map()); }); } catch { owners.delete(owner); return 'none'; }
+      try { watchShares(owner, (docs) => set(owner, new Map(docs.map((d) => [d.kind || d.id, d.pausedUntil > Date.now() ? 'none' : d.level]))), () => { set(owner, new Map()); }); } catch { owners.delete(owner); return 'none'; }
       o = owners.get(owner) || o;
     }
     return o.levels ? o.levels.get(kind) ?? 'none' : PARTNER_DEFAULT;

@@ -3,6 +3,7 @@
 import { createInsights, DEFS } from '../../engines/insights/index.js';
 import { loadRecords, buildData } from '../../engines/insights/adapters/index.js';
 import { ic, esc } from './html.js';
+import { addDays } from '../../engines/time/civil.js';
 
 const act = (id, label, params) => ({ id, label, params: params || {} });
 const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
@@ -33,7 +34,6 @@ export const TD2 = {
   basis: (f) => 'From ' + plural(f.n, 'task', 'tasks') + ' with a day.',
 };
 const eng = createInsights([DEFS.find((d) => d.id === 'O1'), TD1, TD2].filter(Boolean));
-const addDays = (k, n) => new Date(Date.parse(k + 'T00:00:00Z') + n * 864e5).getTime() && (() => { const d = new Date(Date.parse(k + 'T00:00:00Z') + n * 864e5); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); })();
 export function todoInputs(tasks, today) {
   const wk = addDays(today, -6), live = tasks.filter((t) => !t.deleted), added = (t) => (t.addedOn || String(t.createdAt || '').slice(0, 10) || '') >= wk;
   const byDay = {}; for (const t of live) if (!t.done && t.due && t.due >= today && t.due <= addDays(today, 6)) byDay[t.due] = (byDay[t.due] || 0) + 1;

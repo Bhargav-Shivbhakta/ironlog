@@ -10,7 +10,7 @@ import { checkFields, createStamps, updateStamps, err } from './stamps.js';
 
 const MAX_LISTENERS = 20;
 const HISTORY_FIELDS = 60;
-const SYSTEM_DOC = /^(users\/[^/]+|households\/[^/]+|households\/[^/]+\/members\/[^/]+)$/;
+const SYSTEM_DOC = /^(users\/[^/]+|households\/[^/]+|households\/[^/]+\/members\/[^/]+|users\/[^/]+\/account\/deletion)$/;
 const rec = (d) => ({ id: d.id, ...d.data });
 const ref = (kind, id, owner) => ({ kind, id, owner });
 

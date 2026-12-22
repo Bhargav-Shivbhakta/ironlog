@@ -2,6 +2,7 @@
 <html lang="en" data-app="today" data-theme="light" data-size="large" data-look="precision">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Home Hub Today: mockup for the CEO</title>
@@ -1920,7 +1921,8 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
 /* Today at rest: the tools sit in the first row of the banner, as in the spec; the bar takes them back on scroll */
 .top-tools{display:flex;align-items:center;gap:0;margin:-12px -10px -12px 0}
 .top-tools .avatar{width:28px;height:28px;font-size:13px}
-.shell.v-today:not(.edit) .topbar:not(.is-scrolled) .trail{visibility:hidden}
+/* a paged phone board never scrolls, so its bar keeps Edit and Add */
+.shell.v-today:not(.edit):not(:has(.content--paged)) .topbar:not(.is-scrolled) .trail{visibility:hidden}
 .shell.v-today .content{padding-top:calc(var(--safe-top) + 8px)}
 .device:not([data-size="compact"]) .shell.v-today .content{padding-top:var(--space-6)}
 .hero-c .bmenu2{color:#fff}
@@ -2022,7 +2024,7 @@ html{scroll-padding-top:calc(var(--ctl-h, 0px) + var(--space-2))}
 /* at rest the transparent bar lets taps through to the banner's first row (person switch, Edit, banner options) */
 .shell.v-today .topbar:not(.is-scrolled){pointer-events:none}
 .shell.v-today .topbar:not(.is-scrolled) .trail{pointer-events:auto}
-.shell.v-today:not(.edit) .topbar:not(.is-scrolled) .trail{pointer-events:none}
+.shell.v-today:not(.edit):not(:has(.content--paged)) .topbar:not(.is-scrolled) .trail{pointer-events:none}
 [data-look="almanac"] .device:not([data-size="compact"]) .shell.v-today .topbar .trail{pointer-events:auto}
 
 /* looks:start */

@@ -1,6 +1,7 @@
 // The Budget widget on Today: registers into the widget registry, draws S / M / L / Wide / Tall, opens the sheets and routes every control
 // (data-act="b.<name>|<arg>"). One Undo per change: the engine hands back an undo with every write.
 import { openSheet } from '../../core/ui/sheet.js';
+import { escapeHTML } from '../../core/widgets/frame.js';
 import { toast } from '../../core/ui/toast.js';
 import { placeToast } from '../toast-place.js';
 import { widgetBody } from './views.js';
@@ -54,7 +55,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
     if (false) { D.toggles = services ? await services.toggles((await eng.settings()).services || {}) : [{ id: 'bank', title: 'Bank connection', ready: false, disabled: true, on: false, why: 'Not set up yet. Add spending by hand, or import a file.' }, { id: 'receipts', title: 'Receipt photos', ready: false, disabled: true, on: false, why: 'Not set up yet. Type the total instead.' }]; }
   }
   async function loadToggles() { D.toggles = services ? await services.toggles((await eng.settings()).services || {}) : [{ id: 'bank', title: 'Bank connection', ready: false, disabled: true, on: false, why: 'Not set up yet. Add spending by hand, or import a file.' }, { id: 'receipts', title: 'Receipt photos', ready: false, disabled: true, on: false, why: 'Not set up yet. Type the total instead.' }, { id: 'attach', title: 'Receipt on a transaction', ready: false, disabled: true, on: false, why: 'Not set up yet. The file store is not available.' }, { id: 'advisor', title: 'Advisor link', ready: false, disabled: true, on: false, why: 'Not set up yet. Export a file to share instead.' }, { id: 'assistant', title: 'Assistant connector', ready: false, disabled: true, on: false, why: 'Needs the AI switch. Not set up yet.' }, { id: 'aiRecap', title: 'Weekly recap in words', ready: false, disabled: true, on: false, why: 'Not set up yet. The plain recap is shown.' }, { id: 'aiAsk', title: '"Can we afford it?"', ready: false, disabled: true, on: false, why: 'Not set up yet. See the 30-day balance.' }]; }
-  const setHead = (h3, c) => { h3.innerHTML = c.t + (c.sub ? `<small>${c.sub}</small>` : ''); };
+  const setHead = (h3, c) => { h3.innerHTML = escapeHTML(c.t) + (c.sub ? `<small>${escapeHTML(c.sub)}</small>` : ''); };
   async function show(n) {
     if (APPSHEETS.includes(n)) await ensureApp();
     await prep(n); const c = SHEETS[n](m, D); name = n;

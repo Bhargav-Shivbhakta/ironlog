@@ -1,4 +1,4 @@
-// The parts of Today that are not widgets (banner, Now, day rings, Smart Stack, evening review, shared strip, This week),
+// The parts of Today that are not widgets (banner, Now, day rings, Smart Stack, (the day's cards are day-cards.js),
 // ported from design/today-mockup.html with their approved markup and classes. Their data comes from engines that do not exist
 // yet, so every number is an honest zero or an empty state (PLACEHOLDER) and no sample person data is shown.
 import { icon as ic } from '../../core/ui/icon.js';
@@ -70,13 +70,3 @@ export function stackHTML({ band, idx = 0, registry, bodies = {} }) {
   const f = frameHTML({ id: 'stack-' + type, type, app: def.app, title: def.title, icon: def.icon, size: 'M', state: bodies[type] == null ? 'loading' : 'ready', body: bodies[type] || '' });
   return `<div class="sstack" data-stack="${band}" aria-roledescription="widget stack" aria-label="Smart Stack, ${i + 1} of ${list.length}">${f}<div class="stack-dots" role="group" aria-label="Choose widget in stack">${list.map((k, n) => `<button type="button" data-act="stack.go|${n}" aria-current="${n === i}" aria-label="${esc(KINDS[k][0])}"><span></span></button>`).join('')}</div></div>`;
 }
-
-export const reviewHTML = () => `<section class="card" data-app="today" aria-label="Evening review">${head('moon', 'Evening review')}<p class="wsub">Your day in numbers, and tomorrow’s first things, appear here once your apps have data.</p></section>`;
-
-export function partnerHTML(partnerName, owned = () => true) {
-  const n = esc(partnerName || 'your partner'), card = (app, icon, title, inner) => `<section class="card pcard" data-app="${app}">${head(icon, title)}${inner}</section>`;
-  const dish = '<p class="t-subhead semibold">No dish planned yet</p>', two = `<div class="two"><div><b>—</b><small>Me</small></div><div><b>—</b><small>${n}</small></div></div>`;
-  return `<div class="partner" role="list" aria-label="Shared with ${n} today">${card('diet', 'cooking-pot', 'Cook together', dish + two)}${card('chores', 'spray-can', 'Chores split', two + `<p class="wsub">${n}: nothing due</p>`)}${card('budget', 'wallet', 'Shared budget', `<p class="t-subhead semibold">— of —</p><div class="bar"><span style="--v:0%"></span></div><p class="wsub">All settled</p>${owned('budget') ? '' : '<p class="wsub">Basic: the shared total. Budget adds categories and bills.</p><button type="button" class="btn btn--plain btn--s" data-act="paywall|budget" style="justify-self:start;margin-inline-start:calc(var(--space-3) * -1)">Get Budget</button>'}`)}${card('todo', 'circle-check-big', 'Tasks given', '<p class="wsub">No tasks given or received.</p>')}</div>`;
-}
-
-export const weekHTML = () => `<section class="card" data-app="today" aria-label="This week">${head('chart-column', 'This week', '<small style="color:var(--color-ink-2);font-weight:400">Mon–Sun</small>')}<p class="big" style="font-size:var(--type-title-1-size);font-weight:700">—<small style="font-size:var(--type-subhead-size);color:var(--color-ink-2);margin-inline-start:4px">week score</small></p><div class="bars7" role="img" aria-label="Daily scores appear once your apps have data">${Array(7).fill('<span class="off" style="height:32px"></span>').join('')}</div><p class="wsub">Best day and most missed appear here once your apps have data. Tap for Insights.</p></section>`;

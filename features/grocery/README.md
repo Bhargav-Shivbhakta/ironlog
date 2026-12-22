@@ -183,7 +183,13 @@ The table above still holds for every other control. Phone (below 701 px); the l
 - One set of automations: the family plugin swaps the model to the shell engine (`model.useAutomations(asGroceryAutomations(...))`); modes saved on the old Settings screen are carried once.
 - Photo or screenshot of a list reads through `aiRun` `notes.readImage` (switch: Settings, Assistant list), never the receipt reader.
 - Budget port `budget.monthLeft()` -> `{hasLimit, limit, spent, left}`, shown under "Why?" in Shopping.
-- Still to wire (integration): `setKrogerCall(call)` (send-kroger.js); `configureFamily({me, hid, people, links: createRestLinks, helperUrl, auto: {engine, adapter, kv, bus, ports}, notify, budgetSplit: budgetSplitFor(...)})`;
-  merge family-manifest.json into app/home-hub.webmanifest; `importScripts` family-share-sw.js in app/sw.js (and call `self.hhShare` first in fetch); copy family-helper.html/.js into the release and its precache;
-  pass `ports.busy({from, days}) -> [{date, at, title}]` to createModel (Schedule) for busy-week swaps.
-- tools/test/training-taps.js drops the address hash between jobs: grocery-laptop.json needs `dev.html?widgets=grocery:L,cook:L&hour=12#grocery-list` with the hash kept.
+- Wired (2026-12-22): see the next section.
+
+## Wired into the app (2026-12-22)
+- `features/integration/grocery-wire.js` (loaded with the Grocery app only): `setKrogerCall`, `configureFamily` (family-config.js) with the shell's Automations engine and bus, helper links over REST (signed-in household only; ID token and App Check token), notifications, the Budget split, Schedule events as `ports.busy`. The loader has no engine of its own.
+- Kroger is gated by the server: `config/flags` is closed to the app, so `krogerStatus` answers "not available" until `adapters.kroger.enabled`. Kroger sends the person back to `app/grocery/?kroger=connected#grocery-send`.
+- Who is a child: Family, "Who is a child" (grocery settings `children`); a child does not share the cost of a trip.
+- App: share target and shortcuts in `app/home-hub.webmanifest`; `app/sw.js` imports `family-share-sw.js`; the release build ships and precaches the helper page. The helper page uses the doors' App Check (reCAPTCHA Enterprise, site key in `app/config.js`; empty = no token).
+- Checks: `node tools/test/grocery-sheets-check.js [--larger]` (every sheet and laptop page, light and dark). Jobs that start on a page address set `"keepHash": true`.
+- Not wired: AUT "Busy week: quick meals" (G-BUSY) has no quick-meal port, so it shows as not ready; the busy-week swap on the list from meals does work.
+

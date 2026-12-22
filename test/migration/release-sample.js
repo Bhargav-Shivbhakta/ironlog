@@ -16,6 +16,14 @@ function releaseSample() {
   // a To-Do item mirrored into the events array is left to the To-Do migration
   const ev = JSON.parse(docs['schedule-profiles/Sam/data/events'].json); ev.push({ id: 'tk1', kind: 'task', title: 'mirrored task', date: '2027-01-09' });
   docs['schedule-profiles/Sam/data/events'] = j(ev);
+  // every old event shape (made-up): one-off, no end time, late at night, each repeat, an own weekday, an end date, shared
+  { const k = 'schedule-profiles/Alex/data/events', list = JSON.parse((docs[k] || { json: '[]' }).json), one = (id, x) => ({ id, kind: 'event', title: 'Sample ' + id, ownerProfile: 'Alex', shared: false, recurring: false, repeat: null, time: '10:00', endTime: '11:00', date: '2027-01-12', ...x });
+    const rep = (type, x) => ({ recurring: true, date: '2027-01-12', startDate: '2027-01-12', repeat: { type, until: null }, ...x });
+    list.push(one('one', { reminderMinutes: 30, location: 'Room 1', link: 'https://example.test', notes: null }), one('noend', { endTime: null }), one('late', { time: '23:40', endTime: null }), one('allday', { time: null, endTime: null }),
+      one('daily', rep('daily')), one('weekly', rep('weekly')), one('monthly', rep('monthly')), one('yearly', rep('yearly')), one('fortnight', rep('every2weeks')),
+      one('weekday', rep('weekly', { weekday: 5 })), one('until', rep('daily', { repeat: { type: 'daily', until: '2027-01-15' } })), one('old', { recurring: true, startDate: '2027-01-11', date: null, repeat: undefined, weekday: 1 }),
+      one('both', { shared: true }), one('past', { date: '2025-03-04' }));
+    docs[k] = j(list); }
   // Training settings (made-up): the app reads them as units / startOverride (copiers review 2)
   docs['profiles/alex/meta/exerciseUnits'] = { byId: { sq: 'lb', bp: null } };
   docs['profiles/alex/meta/startOverride'] = { date: '2026-12-01' };
@@ -27,6 +35,16 @@ function releaseSample() {
   // To-Do lists (made-up): one personal list, one shared; Alex's first task sits in the personal list
   docs['todo-profiles/Alex/data/lists'] = j([{ id: 'l1', name: 'Errands', color: '#FF383C' }, { id: 'l2', name: 'House', shared: true }]);
   const at = JSON.parse(docs['todo-profiles/Alex/data/tasks'].json); at[0].listId = 'l1'; docs['todo-profiles/Alex/data/tasks'] = j(at);
+  // Sticky notes and Checklists (made-up words), in the old widget's shapes
+  docs['todo-profiles/Alex/data/stickyNotes'] = j([{ id: 'note-1', text: 'Water the made-up fern\n<twice> & more', color: '#D9E8D3', pin: true, u: 1800000000100 }, { id: 'note-2', text: '<b>Bold</b> <div>idea</div>', color: '#F6E7A6', u: 1800000000200, from: 'Sam' }, { id: 'note-3', text: 'binned', color: '#F1D7DE', u: 1800000000300, del: true }]);
+  docs['todo-profiles/Sam/data/stickyNotes'] = j([{ id: 'note-4', text: 'Sam only', color: '#DCE6EE', u: 1800000000400 }]);
+  docs['apps/checklist/data/state'] = j({ version: 1, lists: [
+    { id: 'cl-a', title: 'Camping', owner: 'shared', due: '2027-02-01', hide: 'keep', color: '#E6DCF0', pin: true, u: 1800000000500, hist: [{ at: 1, by: 'Alex', k: 'new', t: 'x' }], items: [{ id: 'i1', t: 'Tent', done: true, at: 1800000000600 }, { id: 'i2', t: 'Cooking', done: false }, { id: 'i3', t: 'Pot', done: false, parent: 'i2', a: 'Sam' }] },
+    { id: 'cl-b', title: 'Errands', owner: 'Sam', archived: true, u: 1800000000700, items: [{ id: 'i1', t: 'Stamps', done: false }] },
+    { id: 'cl-c', title: 'Old one', owner: 'Alex', deleted: true, u: 1800000000800, items: [{ id: 'i1', t: 'gone soon', done: false }] },
+    { id: 'cl-d', title: 'Packing template', owner: 'Alex', template: true, u: 1800000000900, items: [{ id: 'i1', t: 'Socks' }] },
+    { id: 'cl-e', title: 'Groceries run', owner: 'Alex', u: 1800000001000, items: [{ id: 'i1', t: 'Bags', done: false }] },
+    { id: 'cl-f', title: 'Purged', owner: 'Alex', gone: true, items: [] }] });
   // Budget (made-up amounts): personal per profile and shared; `who` is a profile name in the old app
   docs['budget-profiles/Alex/data/transactions'] = j([
     { id: 'tx1', amount: 12.5, type: 'expense', categoryId: 'c1', date: '2027-01-04', note: 'lunch', createdAt: 1800000000000 },
@@ -67,6 +85,8 @@ function releaseSample() {
   docs['skin-profiles/Alex/data/trackingLog'] = j({ '2027-01-02': { overall: 'better', observation: 'calm', reactions: ['none'], hydration: 4, savedAt: '2027-01-02T21:00:00.000Z' }, bad: { x: 1 } });
   docs['skin-profiles/Alex/data/weeklyReviews'] = j({ '2027-01-03': 'less redness' });
   docs['skin-profiles/Alex/data/monthReviews'] = j({ '2027-01': { results: { a: 'better' }, score: 7, note: '' } });
+  // ticked milestones (made-up words): one month's review, one of the person's own, one unticked
+  docs['skin-profiles/Alex/data/milestoneLog'] = j({ '2027-01-05:Month 1 — Sample Start review — photos taken': true, '2027-01-07:Buy a made-up hat': true, '2027-01-08:Month 2 — Sample Middle review — photos taken': false });
   docs['skin-profiles/Alex/data/stepLog'] = j({ '2027-01-02:am:0': true });
   docs['skin-profiles/Alex/data/programStart'] = { startDate: '2026-12-01' };
   // Clock (per profile; made up): a repeating and a one-time alarm, one alarm with no usable time, a paused and a running timer, a stopwatch,

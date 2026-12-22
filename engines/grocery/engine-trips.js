@@ -10,7 +10,10 @@ export function createTrips(E, { Ln, P, Cy, Cat }) {
   const { store, journal, today, emit } = E;
   const X = {};
   // the tick: everything open is bought (at the last price paid), or back to none
-  X.tick = async (id) => {
+  // a double tap, or two calls in the same millisecond, is one change: the second gets the first one's answer (never a doubled restock or Budget entry)
+  const flight = new Map(), once = (key, fn) => flight.get(key) || flight.set(key, fn().finally(() => flight.delete(key))).get(key);
+  X.tick = (id) => once('tick ' + id, () => tickLine(id));
+  const tickLine = async (id) => {
     const x = await E.line(id); if (!x) return { error: 'That item is gone' };
     const v = Ln.toggleBought(x), r = await E.editLine(id, 'purchasedQty', v, { ts: E.now() });
     if (v > 0 && x.productId && x.actualPrice == null) {                       // fill in the last price paid (price book), unless the person already set one
@@ -70,7 +73,7 @@ export function createTrips(E, { Ln, P, Cy, Cat }) {
     return t.done(Cy.weekLabel(w) + ' completed — saved to History', { week: w, actual: rec.actual, record });
   }
   X.activeWeekAfter = async (w) => { const s = await E.settings(), ws = await E.weeks(); return Cy.shoppingWeek(s.startDate, today(), (k) => k === w || ws.some((x) => x.week === k && x.completed)); };
-  X.finishTrip = async (w) => { if ((await X.remainder(w)).length) return { needsReview: true, remainder: await X.remainder(w) }; return finish(journal.tx('finish trip'), w, []); };
+  X.finishTrip = (w) => once('finish ' + w, async () => { if ((await X.remainder(w)).length) return { needsReview: true, remainder: await X.remainder(w) }; return finish(journal.tx('finish trip'), w, []); });
   X.resetWeek = async (w, { keepRecord = false } = {}) => {
     const t = journal.tx('reset week'), products = await E.products(), pantry = await E.pantryMap();
     for (const x of await E.linesOf(w)) {

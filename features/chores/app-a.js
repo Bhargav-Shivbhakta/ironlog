@@ -36,7 +36,7 @@ export const views = {
     const cur = (r.links || []).map((l) => li(t2(D.names[l.profile + '|' + l.scheduleChoreId] || l.scheduleChoreId, l.profile) + `<button type="button" class="lnk lnk--quiet" data-act="c.link.off|${esc(l.profile)}~${esc(l.scheduleChoreId)}" aria-label="Unlink ${esc(D.names[l.profile + '|' + l.scheduleChoreId] || l.scheduleChoreId)}">Unlink</button>`));
     const blocks = D.blocks ? (D.blocks.length ? list(D.blocks.map((b) => checkRow('link.tog|' + esc(b.profile) + '~' + esc(b.id), D.sel.has(b.profile + '|' + b.id), b.name, b.profile))) : empty('Schedule has no blocks yet.'))
       : field('lk-kw', 'Name of the Schedule block', input('lk-kw', 'link.kw', D.kw, 'Tidy up')) + note('Schedule is not connected here. Type the block name and the chore follows it.');
-    return { t: 'Link to Schedule', sub: r.name, b: sec('link', 'Linked now', cur.length, cur.length ? list(cur) : empty('Not linked to a Schedule block.')) +
+    return { t: 'Link to Schedule', sub: esc(r.name), b: sec('link', 'Linked now', cur.length, cur.length ? list(cur) : empty('Not linked to a Schedule block.')) +
       sec('calendar-days', D.blocks ? 'Blocks (tick every one that applies)' : 'Block', '', blocks) +
       sec('clock', 'Only on days the block is planned', '', `<p class="note">${ic('info', 'icon--s')}${D.only ? 'Due only on days the block is in your Schedule.' : 'Due as usual. Ticking either one ticks both.'}</p>${onOff('link.only', D.only, 'Only on days the block is planned')}`) + err(D.err),
       f: btn('link.save', 'Save the link', 'btn--primary', 'check') };

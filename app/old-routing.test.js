@@ -26,7 +26,7 @@ test('a released app\'s old page goes to its door at once; the rest of the old p
   assert.deepEqual(plain(run('gym/index.html', ['training']).log)[0], ['replace', BASE + 'app/training/']);
   assert.deepEqual(plain(run('gym/', ['training']).log)[0], ['replace', BASE + 'app/training/']);
   assert.deepEqual(plain(run('apps/calendar.html', ['today']).log)[0], ['replace', BASE + 'app/#/calendar']);
-  assert.deepEqual(plain(run('apps/clock.html', ['today']).log)[0], ['replace', BASE + 'app/#/clock']);
+  assert.deepEqual(plain(run('apps/clock.html', ['clock']).log)[0], ['replace', BASE + 'app/clock/']);
 });
 test('inside the Hub\'s app viewer it moves the whole Hub tab (the Hub stays in the history)', () => {
   assert.deepEqual(plain(run('apps/diet.html', ['diet'], { framed: true }).log)[0], ['top', BASE + 'app/diet/']);
@@ -38,9 +38,9 @@ test('unreleased apps, ?old=1 and pages that are not app pages are untouched', (
   assert.deepEqual(run('apps/budget.html', []).log, []);
 });
 test('the Hub: openAppFrame and links to old pages open the door for released apps only', () => {
-  const r = run('index.html', ['budget', 'today']);
+  const r = run('index.html', ['budget', 'clock']);
   r.w.openAppFrame('apps/budget.html?profile=X', 'Budget'); r.w.openAppFrame('apps/todo.html', 'To-Do'); r.w.openAppFrame('apps/clock.html', 'Clock');
-  assert.deepEqual(plain(r.log), [['assign', BASE + 'app/budget/'], ['frame', 'apps/todo.html'], ['assign', BASE + 'app/#/clock']]);
+  assert.deepEqual(plain(r.log), [['assign', BASE + 'app/budget/'], ['frame', 'apps/todo.html'], ['assign', BASE + 'app/clock/']]);
   let prevented = 0; const ev = (href) => ({ target: { closest: () => ({ getAttribute: () => href }) }, preventDefault: () => { prevented++; }, stopPropagation() {} });
   r.listeners.click(ev('apps/budget.html')); r.listeners.click(ev('apps/grocery.html')); r.listeners.click(ev('https://elsewhere.test/apps/budget.html'));
   assert.equal(prevented, 1); assert.deepEqual(plain(r.log).slice(-1)[0], ['assign', BASE + 'app/budget/']);
@@ -61,7 +61,7 @@ test('every old app page loads app/config.js and app/old-routing.js before anyth
 });
 
 test('the Hub hides ONLY the released apps\' own widgets (Today, laptop, phone home), in place', () => {
-  const r = run('index.html', ['budget', 'training', 'today']), css = r.styles.map((x) => x.textContent).join('');
+  const r = run('index.html', ['budget', 'training', 'today', 'water', 'clock']), css = r.styles.map((x) => x.textContent).join('');
   for (const t of ['budget', 'training', 'agenda', 'water']) assert.ok(css.includes('.widget-card[data-widget-type="' + t + '"]'), t);
   for (const k of ['budget', 'gym', 'agenda', 'water', 'clock']) assert.ok(css.includes('.w[data-wk="' + k + '"]'), k);
   for (const t of ['todo', 'diet', 'cook', 'schedule', 'chores', 'notes', 'photos', 'quicklinks', 'activity']) assert.ok(!css.includes('"' + t + '"'), t + ' stays');
@@ -73,4 +73,22 @@ test('Ctrl / Cmd / Shift / middle click on a released app link is left to the br
   const r = run('index.html', ['budget']); let prevented = 0;
   for (const mod of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { button: 1 }]) r.listeners.click({ ...mod, target: { closest: () => ({ getAttribute: () => 'apps/budget.html' }) }, preventDefault: () => { prevented++; }, stopPropagation() {} });
   assert.equal(prevented, 0); assert.equal(r.log.length, 0);
+});
+
+test('Water and Clock are released on their own: neither releases Calendar, the Today page or its agenda', () => {
+  const released = ['clock', 'pledge', 'chores', 'budget', 'schedule', 'todo', 'water', 'skin', 'diet'];       // Release 1
+  assert.deepEqual(run('apps/calendar.html', released).log, []);
+  assert.equal(run('index.html', released).w.HUB_ROUTING.target('apps/calendar.html'), null);
+  const css = run('index.html', ['water', 'clock']).styles.map((x) => x.textContent).join('');
+  assert.ok(!css.includes('agenda'), 'the Today widgets stay');
+  assert.deepEqual(run('apps/clock.html', ['water']).log, []);
+});
+
+test('Training released: someone who chose the Classic look lands in the new Training too, from every way into the old page', () => {
+  // the choice is saved on the device and read by gym/gym-v2.js; routing runs first and never looks at it
+  assert.match(fs.readFileSync(new URL('../gym/gym-v2.js', import.meta.url), 'utf8'), /localStorage\.getItem\('gym-look'\)==='classic'/);
+  for (const page of ['gym/index.html', 'gym/', 'gym/index.html?source=pwa', 'gym/index.html?profile=X']) assert.deepEqual(plain(run(page, ['training']).log)[0], ['replace', BASE + 'app/training/'], page);
+  assert.deepEqual(plain(run('gym/index.html', ['training'], { framed: true }).log)[0], ['top', BASE + 'app/training/']);
+  assert.ok(!SRC.includes("getItem('gym-look')"), 'no way for the saved choice to keep the old page');
+  assert.deepEqual(run('gym/index.html', ['diet']).log, [], 'not released: Classic stays as it was');
 });

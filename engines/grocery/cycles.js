@@ -1,7 +1,7 @@
 // Grocery 10 cycles: anyone makes their own ("Every 2 weeks at Bulk Club"), replacing the fixed 1 to 12 week plan.
 // cycle = {id, name, every, unit: 'week'|'month', start: first due day, store: ''|name, items: [{p, q}], on}
 // The old settings (cycle: {1:[{p,q}]}, everyWeek: [{p,q}], cycleLength) are read as cycles by cyclesFromSettings: a copy, the old fields stay.
-import { addDays, daysBetween, parseKey } from '../time/civil.js';
+import { addDays, daysBetween, parseKey, pad } from '../time/civil.js';
 import { weekStart } from './cycle.js';
 
 export function cyclesFromSettings(s = {}) {
@@ -14,7 +14,6 @@ export function cyclesFromSettings(s = {}) {
   return out;
 }
 
-const pad = (n) => String(n).padStart(2, '0');
 function addMonths(key, n) { const { y, m, d } = parseKey(key), t = m - 1 + n, yy = y + Math.floor(t / 12), mm = ((t % 12) + 12) % 12, last = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate(); return yy + '-' + pad(mm + 1) + '-' + pad(Math.min(d, last)); }
 // the days this cycle is due, from..to inclusive
 export function dueDates(c, from, to) {

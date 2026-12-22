@@ -67,6 +67,7 @@
 .stat span{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2)}
 .fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .fgrid .field.full{grid-column:1 / -1}
+.sheet .field,.sheet .field .input{min-width:0;max-width:100%}
 .sheet .field-label{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);font-weight:var(--font-weight-semibold)}
 .sheet .input{min-height:48px}
 .sheet select.input{padding-inline-end:36px;cursor:pointer;background-image:none}

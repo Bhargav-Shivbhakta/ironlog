@@ -43,7 +43,7 @@ export const MISSING = Object.keys(MAP).filter((k) => MAP[k] === null);
 
 export function serverCall(callable) {
   return async (name, payload = {}) => {
-    if (SERVER_NAMES.includes(name)) return callable(name, payload);                        // already a server name
+    if (SERVER_NAMES.includes(name) || name.startsWith('kroger')) return callable(name, payload);                        // already a server name
     if (!(name in MAP)) throw Object.assign(new Error('Unknown server call ' + name), { code: 'invalid-argument' });
     const m = MAP[name]; if (m === null) throw Object.assign(new Error('Not available yet'), { code: 'unavailable' });
     const [real, body, after] = typeof m === 'function' ? m(payload) : [m, payload];

@@ -18,7 +18,8 @@ export function createAuto(c, api) {
   // ---- activity ----
   c.logHist = async (listId, k, t, entries) => {
     const h = head(listId); if (!h || h.locked || h.template) return; const rec = { id: ids('h'), type: 'hist', listId, k, t: String(t).slice(0, 160), by: me(), at: nowMs(), s: Date.now() + (S.hseq = (S.hseq || 0) + 1) / 1e6, u: entries.slice(0, 400), space: h.space };
-    await io.run([{ op: 'create', rec, data: io.clean(rec) }]); S.recs.set(rec.id, rec);
+    S.recs.set(rec.id, rec);   // before the write: the watcher then knows it as ours and nothing is redrawn for it
+    try { await io.run([{ op: 'create', rec, data: io.clean(rec) }]); } catch (e) { S.recs.delete(rec.id); throw e; }
     const mineH = [...S.recs.values()].filter((r) => r.type === 'hist' && r.listId === listId).sort((a, b) => b.at - a.at || (b.s || 0) - (a.s || 0)), old = mineH.filter((r, i) => i >= LIM.histMax || nowMs() - r.at > LIM.histDays * 864e5);
     if (old.length) { await io.run(old.map((r) => ({ op: 'hardDelete', rec: r }))); for (const r of old) S.recs.delete(r.id); }
   };
@@ -48,7 +49,7 @@ export function createAuto(c, api) {
     taskDraft: (id, itemId) => { const h = head(id), it = itemId && itemsOf(id).find((i) => i.id === itemId); if (!h) return null; if (it) return { title: it.t, notes: 'From ' + h.title };
       return { title: h.title, notes: (h.type === 'note' ? htmlToText(h.html) : itemsOf(id).filter((i) => !i.done).map((i) => i.t).join('\n')).slice(0, 2000) }; },
     makeBlock: (id, o = {}) => change(async () => { const h = head(id); if (!h || h.locked || h.type !== 'list') return why('Only a checklist can become a block.'); if (!ports().schedule || !ports().schedule.addBlock) return lack('Schedule'); const r = await ports().schedule.addBlock({ label: h.title, steps: itemsOf(id).map((i) => i.t), ...o }); S.lastBlock = r; return 'Added "' + h.title + '" to your Schedule'; }).then((r) => { if (r && S.lastBlock && S.lastBlock.undo) r.undo = S.lastBlock.undo; return r; }),
-    addFromRecipe: (id, recipeId) => change(async () => { const h = head(id); if (!c.guard(h)) return false; if (!ports().diet || !ports().diet.recipeLines) return lack('Diet'); const lines = newLines(await ports().diet.recipeLines(recipeId), itemsOf(id)); if (!lines.length) return why('Everything is already on the list.'); const r = await api.addItems(id, lines.join('\n')); return r ? r.msg : false; }),
+    addFromRecipe: async (id, recipeId) => { const h = head(id); if (!c.guard(h)) return change(async () => false); if (!ports().diet || !ports().diet.recipeLines) return change(async () => lack('Diet')); const lines = newLines(await ports().diet.recipeLines(recipeId), itemsOf(id)); return lines.length ? api.addItems(id, lines.join('\n')) : change(async () => why('Everything is already on the list.')); },
     suggestWho: (id, text) => { if (mode('NOTES-WHO') === 'off') return null; const ps = c.people().map((p) => p.id), all = liveHeads().flatMap((h) => itemsOf(h.id)); return suggestAssignee(text, all, { people: ps, me: me() }); },
     upNext: () => (mode('NOTES-UPNEXT') === 'off' ? [] : upNextItems(liveHeads(), itemsOf, { me: me(), today: today() })),
     // reminders for the push client (AUT-016); and the "due now" strip in the app

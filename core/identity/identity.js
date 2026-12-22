@@ -64,6 +64,8 @@ export function createIdentity({ auth, functions, store, bus, allowSignUp = fals
     invite: () => call('createInvite', {}),
     join: (code) => call('joinHousehold', { code }),
     leave: () => call('leaveHousehold', {}),
+    requestDeletion: () => call('requestDeletion', {}),
+    cancelDeletion: () => call('cancelDeletion', {}),
     removePartner() { const p = partner(); if (!p) throw new Error('no partner to remove'); return call('removeMember', { uid: p.uid }); },
     async setProfile(fields) {
       for (const k of Object.keys(fields)) if (!PROFILE_FIELDS.includes(k)) throw Object.assign(new Error(`cannot change ${k}`), { code: 'permission-denied' });

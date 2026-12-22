@@ -13,6 +13,8 @@ export function devIdentityBackends({ me = { displayName: 'Alex', color: 'blue' 
     if (fn === 'createHousehold') { if (hid) no('already-exists'); hid = 'dev-home'; name = data.name || 'Home'; members = [{ uid: 'dev-me', ...profile }]; return { householdId: hid }; }
     if (fn === 'createInvite') { if (!hid) no('failed-precondition'); if (members.length >= 2) no('resource-exhausted'); code = 'DEMO1234'; return { code }; }
     if (fn === 'joinHousehold') { if (hid) no('already-exists'); if (String(data.code || '').toUpperCase() !== 'DEMO1234') no('not-found'); hid = 'dev-home'; members = [{ uid: 'dev-me', ...profile }, { uid: 'dev-partner', ...partner }]; return { householdId: hid }; }
+    if (fn === 'requestDeletion') return { status: 'pending', runAt: Date.now() + 14 * 864e5 };
+    if (fn === 'cancelDeletion') return { status: 'cancelled' };
     if (fn === 'leaveHousehold') { if (!hid) no('failed-precondition'); hid = ''; members = []; return { left: true }; }
     if (fn === 'removeMember') { if (!members.some((m) => m.uid === data.uid)) no('not-found'); members = members.filter((m) => m.uid !== data.uid); return { removed: true }; }
     return {};

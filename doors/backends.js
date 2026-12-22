@@ -6,7 +6,10 @@
 import { createStore } from '../data/store/store.js';
 import { createPermit, createShareLevels } from '../data/sharing-levels.js';
 import { createFirebaseAuth, createFirebaseFunctions } from '../core/identity/firebase-adapters.js';
-import { serverCall } from '../features/integration/server.js';
+// the server's names and shapes are only needed when something is called (the shell budget)
+let server = null;
+const serverCall = (callable) => async (name, data) => (server = server || (await import('../features/integration/server.js')).serverCall(callable))(name, data);
+import { SDK_VERSION, SDK_HASHES, verifyFile } from './sdk-pins.js';
 
 export const SDK_FILES = { app: 'firebase-app.js', appCheck: 'firebase-app-check.js', auth: 'firebase-auth.js', firestore: 'firebase-firestore.js', functions: 'firebase-functions.js' };
 export function pickMode(search = '', config = {}) {
@@ -16,15 +19,10 @@ export function pickMode(search = '', config = {}) {
 // The SDK is served from our own origin (vendor/firebase/<version>/, review M7): pinned files, so the page's CSP needs no third-party script host.
 // Each file is fetched and its SHA-384 compared with SDK_HASHES before it is imported; a changed file stops the sign-in with a clear error.
 // HUB_CONFIG.sdkBase is no longer used (the CSP would refuse a CDN anyway).
-export const SDK_VERSION = '10.12.2';
-export const SDK_HASHES = {  "firebase-app.js": "sha384-eUWAOO+xeliY45HGUYtYeCYtZ2AuPpGmprwPu+2FVYB4gvq/qOkUb9H2B+pqSrAt",  "firebase-app-check.js": "sha384-WCWRtXtYXUNMx7uouvrAV2rlBoN+aM+ozatNgfuCfLO9Klb7k4GvBaiMcd5RoYm+",  "firebase-auth.js": "sha384-lpAq6pQ/yrDupodZau7aqZOM8ZCMTeg/PWwOMnCPcjPh2so8L7bazDqMwMiU9qFL",  "firebase-firestore.js": "sha384-bxxk/M8zl8fjDgiRWGrd8jDMVtSq5T0Z6BB6ZBzDp392HQDWko6TQglV8Ds0dkx3",  "firebase-functions.js": "sha384-+a2iYBiN8uClb+uvtKFygfatdVZ/k2hVqym5GPTb//aPQeObmcJUHUvJcCb+JcgI" };
+export { SDK_VERSION, SDK_HASHES };
 const vendorBase = () => new URL(`../vendor/firebase/${SDK_VERSION}/`, import.meta.url).href;     // source: doors/ -> /vendor; built: assets/ -> /vendor
-async function sha384(buf) { const d = await globalThis.crypto.subtle.digest('SHA-384', buf); let b = ''; for (const x of new Uint8Array(d)) b += String.fromCharCode(x); return 'sha384-' + btoa(b); }
 export async function verifySdk(base, fetcher = globalThis.fetch) {
-  await Promise.all(Object.values(SDK_FILES).map(async (f) => {
-    const r = await fetcher(base + f, { cache: 'no-cache' }); if (!r.ok) throw new Error('Firebase SDK file missing: ' + f);
-    if ((await sha384(await r.arrayBuffer())) !== SDK_HASHES[f]) throw new Error('Firebase SDK file changed: ' + f);
-  }));
+  await Promise.all(Object.values(SDK_FILES).map((f) => verifyFile(base, f, fetcher)));
 }
 export async function loadSdk(config, importer = null, { base = vendorBase(), verify = verifySdk } = {}) {
   if (!importer) { await verify(base); importer = (u) => import(/* @vite-ignore */ u); }        // a test passes its own importer (fake modules): nothing to verify
@@ -43,9 +41,10 @@ export async function createBackends({ win, bus, config, importer }) {
   const mode = pickMode(win.location.search, config);
   if (mode === 'dev') return (await import('./dev-backends.js')).devBackends({ bus });      // loaded only here: a signed-in (Firebase) start carries none of the made-up backends
   const sdk = await loadSdk(config, importer);
+  let check = null;
   if (config.appCheck) {                                                    // App Check first: every later call carries its token
     if (config.appCheck.debugToken) win.FIREBASE_APPCHECK_DEBUG_TOKEN = config.appCheck.debugToken === true ? true : config.appCheck.debugToken;
-    sdk.appCheck.initializeAppCheck(app0(sdk, config), { provider: new sdk.appCheck.ReCaptchaEnterpriseProvider(config.appCheck.siteKey), isTokenAutoRefreshEnabled: true });
+    check = sdk.appCheck.initializeAppCheck(app0(sdk, config), { provider: new sdk.appCheck.ReCaptchaEnterpriseProvider(config.appCheck.siteKey), isTokenAutoRefreshEnabled: true });
   }
   const app = app0(sdk, config), auth = sdk.auth.getAuth(app), fns = sdk.functions.getFunctions(app, config.region || 'us-central1');
   const { createFirestoreBackend } = await import('../data/store/firestore-backend.js');       // only the Firebase build needs it
@@ -55,7 +54,7 @@ export async function createBackends({ win, bus, config, importer }) {
   // once Identity exists: the Data store learns who is signed in and what the partner lets me do (R-9: view by default, edit per app, read from their share docs)
   const levelOf = createShareLevels({ watchShares: (uid, cb, onError) => dataStore.system.watchShares(uid, cb, onError), bus });
   const plug = (identity, { levelOf: levels = levelOf, circleLevelOf } = {}) => dataStore.plug({ session: () => identity.session(), permit: createPermit({ me: () => identity.me() && identity.me().uid, partnerOf: () => (identity.partner() || {}).uid || null, levelOf: levels, circleLevelOf }), historyEntry: (e) => ({ ...e }) });
-  return { mode, identityParts, dataStore, call: serverCall((n, p) => functions.call(n, p)), plug, levelOf, devSeed: false };
+  return { server: [config.firebase.projectId, auth, check && sdk.appCheck, check], mode, identityParts, dataStore, call: serverCall((n, p) => functions.call(n, p)), plug, levelOf, devSeed: false };
 }
 let cached = new WeakMap();
 // config.appName (app/config.js): the new app's sign-in is kept apart from the old Hub's on the same site (its own saved session), so a

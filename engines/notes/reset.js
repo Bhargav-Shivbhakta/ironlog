@@ -1,8 +1,8 @@
 // Lists that untick themselves (N-08): "Weekly reset" ticks off on Sunday and is fresh again by Monday. A rule {freq: daily|weekly|monthly, weekday, monthDay, time}.
 // Resets are caught up whenever a device opens the app (or the day changes): the last scheduled moment that has passed and was not applied yet.
 import { addDays, daysBetween, parseKey, weekday } from './dates.js';
+import { pad } from '../time/civil.js';
 
-const pad = (n) => String(n).padStart(2, '0');
 const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : 540; };
 const lastDayOfMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
 const monthDate = (y, m, d) => `${String(y).padStart(4, '0')}-${pad(m)}-${pad(Math.min(d, lastDayOfMonth(y, m)))}`;
