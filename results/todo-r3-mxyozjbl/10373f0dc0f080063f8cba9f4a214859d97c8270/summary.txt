@@ -1,0 +1,4 @@
+request: todo-r3-mxyozjbl by builder
+PASS 91s #1 node features/todo/launch-check.js
+FAIL 108s #2 node tools/test/view-only.js todo
+PASS 71s #3 node tools/test/ui-check.js app/todo/index.html --widths 1440,1024 --looks precision --max 8; node features/todo/lap-check.js
