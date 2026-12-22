@@ -1,0 +1,2 @@
+request: k1-committed-mxyxio1m by builder
+PASS 121s #1 git checkout HEAD~1 -- firestore.rules storage.rules test/rules && git status --short firestore.rules test/rules | head -3; node tools/check/rules-check.js --only=K-1 --emulator
