@@ -1,0 +1,91 @@
+$ node tools/test/launch/a17-tokens.js training --verbose
+info training: 446 kit tokens; 100 files scanned
+info training: live old-Hub files, not counted (untouchable): gym/gym-v2.css gym/gym-v2.js
+info training: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): a ab ao fill red g ok btn ai as line hy hx hr hb
+  33	features/training/training.css
+  26	features/training/training-widget.css
+  13	features/training/pages.css
+  5	features/training/insights.css
+  2	features/training/training-wide.css
+  features/training/insights.css:5 font size: font-size: calc(1.25rem*var(--text-scale))
+  features/training/insights.css:6 font size: font-size: calc(1.375rem*var(--text-scale))
+  features/training/insights.css:10 font size: font-size: calc(12.5px*var(--text-scale))
+  features/training/insights.css:11 font size: font-size: calc(13px*var(--text-scale))
+  features/training/insights.css:29 font size: font-size: calc(2rem*var(--text-scale))
+  features/training/pages.css:4 font size: font-size: 1.25rem
+  features/training/pages.css:19 font size: font-size: 1.25rem
+  features/training/pages.css:33 colour: border-color: #A8672D
+  features/training/pages.css:33 colour: border-color: #7C8793
+  features/training/pages.css:33 colour: border-color: #A88300
+  features/training/pages.css:33 colour: border-color: #2B8DA6
+  features/training/pages.css:34 radius: border-radius: 3px
+  features/training/pages.css:38 radius: border-radius: 3px
+  features/training/pages.css:41 font size: font-size: 2rem
+  features/training/pages.css:43 radius: border-radius: 9px
+  features/training/pages.css:45 colour: background: color-mix(in srgb,var(--app-training-graphic) 70%,var(--co
+  features/training/pages.css:45 colour: background: color-mix(in srgb,var(--app-training-graphic) 45%,var(--co
+  features/training/pages.css:46 radius: border-radius: 4px
+  features/training/training-wide.css:6 radius: border-radius: 16px
+  features/training/training-wide.css:13 radius: border-radius: 14px
+  features/training/training-widget.css:11 radius: border-radius: 22px
+  features/training/training-widget.css:11 font: font: 600 calc(.9375rem * var(--text-scale))/1.3333 var(--font-sans)
+  features/training/training-widget.css:18 radius: border-radius: 14px
+  features/training/training-widget.css:20 font: font: 600 calc(1.0625rem * var(--text-scale))/1.2941 var(--font-sans)
+  features/training/training-widget.css:23 shadow: box-shadow: inset 0 0 0 1px var(--color-line-strong)
+  features/training/training-widget.css:31 font size: font-size: calc(.9375rem * var(--text-scale))
+  features/training/training-widget.css:31 radius: border-radius: 12px
+  features/training/training-widget.css:32 shadow: box-shadow: inset 0 0 0 1px var(--color-line-strong)
+  features/training/training-widget.css:33 shadow: box-shadow: inset 0 0 0 1px var(--color-line)
+  features/training/training-widget.css:35 radius: border-radius: 18px
+  features/training/training-widget.css:39 font: font: 700 calc(1.125rem * var(--text-scale))/1 var(--font-display)
+  features/training/training-widget.css:40 font: font: 400 calc(1.3125rem * var(--text-scale))/1 var(--font-serif)
+  features/training/training-widget.css:42 easing: transition: width 1s linear
+  features/training/training-widget.css:45 colour: background: color-mix(in srgb,var(--color-ink) 7%,transparent)
+  features/training/training-widget.css:45 radius: border-radius: 22px
+  features/training/training-widget.css:46 font size: font-size: calc(.9375rem * var(--text-scale))
+  features/training/training-widget.css:46 radius: border-radius: 22px
+  features/training/training-widget.css:47 shadow: box-shadow: inset 0 0 0 1.5px var(--color-accent-ink)
+  features/training/training-widget.css:54 radius: border-radius: 14px
+  features/training/training-widget.css:62 font: font: 600 calc(1.0625rem * var(--text-scale))/1.2941 var(--font-sans)
+  features/training/training-widget.css:65 font: font: 400 calc(1.25rem * var(--text-scale))/1.2 var(--font-serif)
+  features/training/training-widget.css:68 font: font: 700 calc(1.5rem * var(--text-scale))/1.2 var(--font-display)
+  features/training/training-widget.css:69 font: font: 400 calc(1.75rem * var(--text-scale))/1.15 var(--font-serif)
+  features/training/training-widget.css:73 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/training/training-widget.css:74 radius: border-radius: 12px
+  features/training/training-widget.css:79 radius: border-radius: 10px
+  features/training/training.css:2 radius: border-radius: 18px
+  features/training/training.css:3 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/training/training.css:9 radius: border-radius: 14px
+  features/training/training.css:13 radius: border-radius: 22px
+  features/training/training.css:19 font: font: 700 calc(1.375rem * var(--text-scale))/1.27 var(--font-display)
+  features/training/training.css:27 radius: border-radius: 18px
+  features/training/training.css:28 font: font: 700 calc(1.5rem * var(--text-scale))/1.2 var(--font-display)
+  features/training/training.css:29 font: font: 400 calc(1.75rem * var(--text-scale))/1.15 var(--font-serif)
+  features/training/training.css:31 radius: border-radius: 18px
+  features/training/training.css:32 radius: border-radius: 3px
+  features/training/training.css:33 radius: border-radius: 3px
+  features/training/training.css:34 radius: border-radius: 4px
+  features/training/training.css:35 colour: background: color-mix(in srgb,var(--color-graphic) 60%,var(--color-sur
+  features/training/training.css:37 radius: border-radius: 18px
+  features/training/training.css:38 radius: border-radius: 18px
+  features/training/training.css:48 font: font: 700 calc(2rem * var(--text-scale))/1.15 var(--font-display)
+  features/training/training.css:50 radius: border-radius: 24px
+  features/training/training.css:51 radius: border-radius: 32px
+  features/training/training.css:51 colour: background: color-mix(in srgb,var(--color-ink) 9%,transparent)
+  features/training/training.css:51 font: font: 600 calc(1.0625rem * var(--text-scale))/1 var(--font-sans)
+  features/training/training.css:52 colour: background: color-mix(in srgb,var(--color-ink) 15%,transparent)
+  features/training/training.css:54 font: font: 700 calc(2.75rem * var(--text-scale))/1.05 var(--font-display)
+  features/training/training.css:57 radius: border-radius: 32px!important
+  features/training/training.css:57 font size: font-size: calc(1.1875rem * var(--text-scale))!important
+  features/training/training.css:58 radius: border-radius: 24px
+  features/training/training.css:59 font: font: 700 calc(3.5rem * var(--text-scale))/1 var(--font-display)
+  features/training/training.css:63 colour: background: color-mix(in srgb,var(--color-ink) 10%,transparent)
+  features/training/training.css:64 colour: background: color-mix(in srgb,var(--color-ink) 16%,transparent)
+  features/training/training.css:73 shadow: box-shadow: 0 2px 0 var(--color-accent)
+  features/training/training.css:89 radius: border-radius: 12px
+  features/training/training.css:96 font: font: 700 calc(2.75rem * var(--text-scale))/1.05 var(--font-display)
+  features/training/training.css:99 radius: border-radius: 14px
+  features/training/training.css:113 radius: border-radius: 16px
+FAIL training: hand-written design values 79 {"font size":11,"colour":12,"radius":32,"font":16,"shadow":7,"easing":1}
+
+
