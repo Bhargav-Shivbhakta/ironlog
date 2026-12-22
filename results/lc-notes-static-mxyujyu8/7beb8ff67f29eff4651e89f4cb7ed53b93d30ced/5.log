@@ -1,0 +1,84 @@
+$ node tools/test/launch/a17-tokens.js notes --verbose
+info notes: 446 kit tokens; 89 files scanned
+info notes: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): fs-s z-menu
+  37	features/notes/notes-lap.css
+  30	features/notes/notes.css
+  4	features/notes/media.css
+  1	features/notes/sheets2.js
+  1	features/notes/test/dom.golden.mjs
+  features/notes/media.css:4 radius: border-radius: 8px
+  features/notes/media.css:5 radius: border-radius: 12px
+  features/notes/media.css:7 radius: border-radius: 12px
+  features/notes/media.css:9 radius: border-radius: 12px
+  features/notes/notes-lap.css:8 font size: font-size: calc(.9375rem * var(--text-scale,1))
+  features/notes/notes-lap.css:14 radius: border-radius: 10px
+  features/notes/notes-lap.css:14 shadow: box-shadow: inset 0 0 0 1px var(--color-line-strong)
+  features/notes/notes-lap.css:16 shadow: box-shadow: inset 0 0 0 2px var(--color-accent-ink)
+  features/notes/notes-lap.css:19 radius: border-radius: 8px
+  features/notes/notes-lap.css:19 font: font: 500 .875rem/1.3 var(--font-sans)
+  features/notes/notes-lap.css:28 radius: border-radius: 16px
+  features/notes/notes-lap.css:28 shadow: box-shadow: 0 0 0 1px var(--color-line)
+  features/notes/notes-lap.css:30 radius: border-radius: 10px
+  features/notes/notes-lap.css:31 shadow: box-shadow: 0 -1px 0 var(--color-line)
+  features/notes/notes-lap.css:34 radius: border-radius: 8px
+  features/notes/notes-lap.css:34 shadow: box-shadow: inset 0 0 0 1px var(--color-line)
+  features/notes/notes-lap.css:37 font size: font-size: .8125rem
+  features/notes/notes-lap.css:48 radius: border-radius: 16px
+  features/notes/notes-lap.css:48 font: font: 500 .8125rem/1.3 var(--font-sans)
+  features/notes/notes-lap.css:51 font: font: 700 calc(1.75rem * var(--text-scale,1))/1.22 var(--font-sans)
+  features/notes/notes-lap.css:51 radius: border-radius: 6px
+  features/notes/notes-lap.css:53 font size: font-size: .875rem
+  features/notes/notes-lap.css:54 font size: font-size: .875rem
+  features/notes/notes-lap.css:64 font size: font-size: .875rem
+  features/notes/notes-lap.css:66 font size: font-size: .8125rem
+  features/notes/notes-lap.css:70 shadow: box-shadow: inset 0 0 0 1px var(--cr)
+  features/notes/notes-lap.css:71 shadow: box-shadow: 0 0 0 2px var(--color-accent-ink)
+  features/notes/notes-lap.css:72 radius: border-radius: 12px
+  features/notes/notes-lap.css:73 font size: font-size: calc(1.0625rem * var(--text-scale,1))
+  features/notes/notes-lap.css:74 radius: border-radius: 4px
+  features/notes/notes-lap.css:75 font size: font-size: calc(.875rem * var(--text-scale,1))
+  features/notes/notes-lap.css:76 font size: font-size: calc(1.125rem * var(--text-scale,1))
+  features/notes/notes-lap.css:79 radius: border-radius: 14px
+  features/notes/notes-lap.css:80 font size: font-size: 1.0625rem
+  features/notes/notes-lap.css:82 font size: font-size: .8125rem
+  features/notes/notes-lap.css:85 font size: font-size: 1.0625rem
+  features/notes/notes-lap.css:89 font size: font-size: .8125rem
+  features/notes/notes-lap.css:91 radius: border-radius: 12px
+  features/notes/notes-lap.css:93 radius: border-radius: 20px
+  features/notes/notes-lap.css:95 font size: font-size: 1.5rem
+  features/notes/notes-lap.css:99 font size: font-size: .875rem
+  features/notes/notes.css:14 radius: border-radius: 10px
+  features/notes/notes.css:15 font: font: 600 calc(1.0625rem * var(--text-scale))/1.2941 var(--font-displa
+  features/notes/notes.css:17 font: font: 400 calc(1.3125rem * var(--text-scale))/1.2 var(--font-serif)
+  features/notes/notes.css:33 radius: border-radius: 14px
+  features/notes/notes.css:34 font size: font-size: calc(.9375rem * var(--text-scale))
+  features/notes/notes.css:38 radius: border-radius: 0 0 20px 6px
+  features/notes/notes.css:42 font size: font-size: calc(.9375rem * var(--text-scale))
+  features/notes/notes.css:53 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/notes/notes.css:55 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/notes/notes.css:62 font: font: 700 calc(1.375rem * var(--text-scale))/1.2727 var(--font-display
+  features/notes/notes.css:63 shadow: box-shadow: inset 0 -2px 0 var(--color-accent-ink)
+  features/notes/notes.css:65 font: font: 400 calc(1.75rem * var(--text-scale))/1.2 var(--font-serif)
+  features/notes/notes.css:75 font size: font-size: calc(.9375rem * var(--text-scale))
+  features/notes/notes.css:78 easing: transition: transform .22s cubic-bezier(.2,.9,.3,1)
+  features/notes/notes.css:81 radius: border-radius: 10px
+  features/notes/notes.css:87 easing: transition: background-size .35s cubic-bezier(.6,0,.3,1) .12s
+  features/notes/notes.css:89 radius: border-radius: 22px
+  features/notes/notes.css:91 shadow: box-shadow: inset 0 0 0 1.5px var(--color-line-strong)
+  features/notes/notes.css:103 radius: border-radius: 14px
+  features/notes/notes.css:105 shadow: box-shadow: inset 0 2px 0 var(--color-accent-ink)
+  features/notes/notes.css:106 shadow: box-shadow: inset 0 -2px 0 var(--color-accent-ink)
+  features/notes/notes.css:114 radius: border-radius: 22px
+  features/notes/notes.css:115 shadow: box-shadow: inset 0 0 0 1.5px var(--cr)
+  features/notes/notes.css:116 shadow: box-shadow: inset 0 0 0 1.5px var(--cr),0 0 0 2px var(--color-surface)
+  features/notes/notes.css:117 radius: border-radius: 16px
+  features/notes/notes.css:118 shadow: box-shadow: 0 0 0 2px var(--color-accent-ink)
+  features/notes/notes.css:126 radius: border-radius: 3px
+  features/notes/notes.css:126 shadow: box-shadow: 0 0 0 2px var(--color-accent-soft)
+  features/notes/notes.css:172 font size: font-size: calc(.875rem * var(--text-scale))
+  features/notes/notes.css:173 font size: font-size: calc(1.125rem * var(--text-scale))
+  features/notes/sheets2.js:41 font size: font-size: 1.1rem
+  features/notes/test/dom.golden.mjs:7 font family: font-family: Georgia
+FAIL notes: hand-written design values 73 {"radius":25,"font size":21,"shadow":17,"font":7,"easing":2,"font family":1}
+
+
