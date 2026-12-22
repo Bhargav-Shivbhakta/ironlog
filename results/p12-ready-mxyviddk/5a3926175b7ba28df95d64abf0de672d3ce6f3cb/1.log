@@ -1,0 +1,184 @@
+$ export NODE_PATH=$(npm root -g); npm ci --prefix tools/release >/dev/null 2>&1; firebase emulators:exec --only auth,firestore --project demo-hub-e2e 'node tools/release/ready-probe.js' > /tmp/r.log 2>&1; echo exit $?; grep -E '^== |boot:|backends:|READY|ERROR|never|cannot' /tmp/r.log | cut -c1-200; awk '/^== /{if(n!="")print h": server read starts "c" (distinct "d")"; h=$0; c=0; d=0; delete s; n=1} /server (get|query) start/{c++; if(!($NF in s)){s[$NF]=1;d++}} END{print h": server read starts "c" (distinct "d")"}' /tmp/r.log
+exit 0
+== calendar sw=block run 1: ready 1762
+  229 boot: before backends
+  363 backends: config read
+  1505 backends: sdk imported
+  1723 boot: identity ready
+  1725 boot: before hub setup
+  1726 boot: before router and app
+  1760 boot: first render done
+  1762 READY
+== calendar sw=block run 2: ready 1733
+  221 boot: before backends
+  357 backends: config read
+  1495 backends: sdk imported
+  1695 boot: identity ready
+  1697 boot: before hub setup
+  1698 boot: before router and app
+  1731 boot: first render done
+  1733 READY
+== calendar sw=block run 3: ready 1731
+  211 boot: before backends
+  347 backends: config read
+  1481 backends: sdk imported
+  1695 boot: identity ready
+  1698 boot: before hub setup
+  1699 boot: before router and app
+  1729 boot: first render done
+  1731 READY
+== calendar sw=allow run 1: ready 1737
+  222 boot: before backends
+  354 backends: config read
+  1490 backends: sdk imported
+  1701 boot: identity ready
+  1703 boot: before hub setup
+  1704 boot: before router and app
+  1735 boot: first render done
+  1737 READY
+== calendar sw=allow run 2: ready 564
+  223 boot: before backends
+  352 backends: config read
+  413 backends: sdk imported
+  528 boot: identity ready
+  529 boot: before hub setup
+  531 boot: before router and app
+  562 boot: first render done
+  564 READY
+== calendar sw=allow run 3: ready 320
+  78 boot: before backends
+  78 backends: config read
+  193 backends: sdk imported
+  283 boot: identity ready
+  285 boot: before hub setup
+  286 boot: before router and app
+  318 boot: first render done
+  320 READY
+== today sw=block run 1: ready 1742
+  245 boot: before backends
+  369 backends: config read
+  1506 backends: sdk imported
+  1721 boot: identity ready
+  1723 boot: before hub setup
+  1724 boot: before router and app
+  1740 boot: first render done
+  1742 READY
+== today sw=block run 2: ready 1718
+  238 boot: before backends
+  367 backends: config read
+  1502 backends: sdk imported
+  1698 boot: identity ready
+  1701 boot: before hub setup
+  1702 boot: before router and app
+  1716 boot: first render done
+  1718 READY
+== today sw=block run 3: ready 1728
+  240 boot: before backends
+  369 backends: config read
+  1506 backends: sdk imported
+  1708 boot: identity ready
+  1711 boot: before hub setup
+  1711 boot: before router and app
+  1726 boot: first render done
+  1728 READY
+== today sw=allow run 1: ready 1742
+  242 boot: before backends
+  370 backends: config read
+  1504 backends: sdk imported
+  1722 boot: identity ready
+  1724 boot: before hub setup
+  1726 boot: before router and app
+  1740 boot: first render done
+  1742 READY
+== today sw=allow run 2: ready 1741
+  245 boot: before backends
+  373 backends: config read
+  1510 backends: sdk imported
+  1720 boot: identity ready
+  1722 boot: before hub setup
+  1724 boot: before router and app
+  1740 boot: first render done
+  1741 READY
+== today sw=allow run 3: ready 425
+  107 boot: before backends
+  107 backends: config read
+  272 backends: sdk imported
+  398 boot: identity ready
+  401 boot: before hub setup
+  402 boot: before router and app
+  423 boot: first render done
+  425 READY
+== training sw=block run 1: ready 1727
+  215 boot: before backends
+  348 backends: config read
+  1482 backends: sdk imported
+  1686 boot: identity ready
+  1689 boot: before hub setup
+  1690 boot: before router and app
+  1724 boot: first render done
+  1727 READY
+== training sw=block run 2: ready 1736
+  213 boot: before backends
+  357 backends: config read
+  1492 backends: sdk imported
+  1696 boot: identity ready
+  1697 boot: before hub setup
+  1700 boot: before router and app
+  1733 boot: first render done
+  1736 READY
+== training sw=block run 3: ready 1722
+  210 boot: before backends
+  345 backends: config read
+  1481 backends: sdk imported
+  1684 boot: identity ready
+  1685 boot: before hub setup
+  1687 boot: before router and app
+  1719 boot: first render done
+  1722 READY
+== training sw=allow run 1: ready 1724
+  215 boot: before backends
+  347 backends: config read
+  1481 backends: sdk imported
+  1688 boot: identity ready
+  1689 boot: before hub setup
+  1690 boot: before router and app
+  1721 boot: first render done
+  1724 READY
+== training sw=allow run 2: ready 1726
+  212 boot: before backends
+  347 backends: config read
+  1484 backends: sdk imported
+  1687 boot: identity ready
+  1689 boot: before hub setup
+  1690 boot: before router and app
+  1724 boot: first render done
+  1726 READY
+== training sw=allow run 3: ready 366
+  80 boot: before backends
+  80 backends: config read
+  198 backends: sdk imported
+  322 boot: identity ready
+  325 boot: before hub setup
+  326 boot: before router and app
+  364 boot: first render done
+  366 READY
+== calendar sw=block run 1: ready 1762: server read starts 245 (distinct 37)
+== calendar sw=block run 2: ready 1733: server read starts 245 (distinct 37)
+== calendar sw=block run 3: ready 1731: server read starts 244 (distinct 36)
+== calendar sw=allow run 1: ready 1737: server read starts 245 (distinct 37)
+== calendar sw=allow run 2: ready 564: server read starts 254 (distinct 46)
+== calendar sw=allow run 3: ready 320: server read starts 254 (distinct 46)
+== today sw=block run 1: ready 1742: server read starts 65 (distinct 58)
+== today sw=block run 2: ready 1718: server read starts 68 (distinct 59)
+== today sw=block run 3: ready 1728: server read starts 62 (distinct 55)
+== today sw=allow run 1: ready 1742: server read starts 60 (distinct 53)
+== today sw=allow run 2: ready 1741: server read starts 66 (distinct 57)
+== today sw=allow run 3: ready 425: server read starts 58 (distinct 51)
+== training sw=block run 1: ready 1727: server read starts 40 (distinct 39)
+== training sw=block run 2: ready 1736: server read starts 42 (distinct 41)
+== training sw=block run 3: ready 1722: server read starts 42 (distinct 41)
+== training sw=allow run 1: ready 1724: server read starts 40 (distinct 39)
+== training sw=allow run 2: ready 1726: server read starts 42 (distinct 41)
+== training sw=allow run 3: ready 366: server read starts 58 (distinct 53)
+
+
