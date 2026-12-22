@@ -4,10 +4,12 @@ import { openSheet } from '../../core/ui/sheet.js';
 import { icon as ic } from '../../core/ui/icon.js';
 import * as P from './settings-prefs.js';
 
-import { LIGHTS, MODES, banner, save, shuffle, isOwn } from './banner-pick.js';
+import { LIGHTS, MODES, banner, shuffle, isOwn } from './banner-pick.js';
 import { getHub } from '../hub-ref.js';
 import { escapeHTML as esc } from '../../core/widgets/frame.js';
 import { say } from './settings-ui.js';
+// a choice made here follows the account (settings/look-banner); the start-up code's own picks stay on the device
+const save = (b) => P.setJSON('banner', b);
 
 // the sets (old All / Originals / Characters): the built-in skies, and the person's own pictures
 export const SETS = [['all', 'All'], ['skies', 'Skies'], ['own', 'Your own']];

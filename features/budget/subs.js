@@ -198,8 +198,8 @@ export const pageKit = {
   section: (h, b) => `<div class="blk"><h2 class="hh">${esc(h)}</h2>${b}</div>`,
   note: (s) => `<p class="sub" role="status">${esc(s)}</p>`,
   row: (t, sub, v, extra = '', open = '') => { const inner = `<span class="tx"><b>${esc(t)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span>`; return `<div class="rw">${open ? `<button type="button" class="open" data-act="b.${esc(open)}">${inner}</button>` : inner}${v ? `<span class="amt">${esc(v)}</span>` : ''}${extra}</div>`; },
-  btn: (act, label, kind, aria) => `<button type="button" class="b sm ${kind === 'pri' ? 'pri' : ''}" data-act="b.${esc(act)}"${aria ? ` aria-label="${esc(aria)}"` : ''}>${esc(label)}</button>`,
-  link: (url, label) => `<a class="b sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`,
-  pick: (label, opts, cur, act) => `<div class="sg" role="radiogroup" aria-label="${esc(label)}">${opts.map(([k, l]) => `<button type="button" role="radio" aria-checked="${k === cur}" data-act="b.${act}|${k}">${esc(l)}</button>`).join('')}</div>`,
-  field: (k, label, val, type = 'text') => `<label class="acts"><span class="sub">${esc(label)}</span><input class="fld" data-bind="lp.sub.${k}" ${type === 'date' ? 'type="date"' : `inputmode="${type}"`} value="${esc(val)}"></label>`,
+  btn: (act, label, kind, aria) => `<button type="button" class="btn btn--s ${kind === 'pri' ? 'btn--primary' : 'btn--neutral'}" data-act="b.${esc(act)}"${aria ? ` aria-label="${esc(aria)}"` : ''}>${esc(label)}</button>`,
+  link: (url, label) => `<a class="btn btn--s btn--neutral" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`,
+  pick: (label, opts, cur, act) => `<div class="seg" role="radiogroup" aria-label="${esc(label)}">${opts.map(([k, l]) => `<button type="button" role="radio" aria-checked="${k === cur}" data-act="b.${act}|${k}">${esc(l)}</button>`).join('')}</div>`,
+  field: (k, label, val, type = 'text') => `<label class="acts"><span class="sub">${esc(label)}</span><input class="input" data-bind="lp.sub.${k}" ${type === 'date' ? 'type="date"' : `inputmode="${type}"`} value="${esc(val)}"></label>`,
 };

@@ -31,7 +31,7 @@ export function devIdentityBackends({ me = { displayName: 'Alex', color: 'blue' 
 }
 import { layoutKey } from '../features/today/layout-model.js';
 import { createDevStore } from '../features/integration/dev-store.js';
-import { householdShareKey } from '../data/sharing-levels.js';
+import { householdShareKey, assigneeMay } from '../data/sharing-levels.js';
 
 // development only: a few made-up records for Sam, so Switch person shows a different day
 export async function seedPartner(store, today, createHubCore, core) {
@@ -46,7 +46,7 @@ export async function seedPartner(store, today, createHubCore, core) {
 export function devBackends({ bus }) {
   // the dev people may see and change each other's records (the made-up household granted edit), so Switch person can be tried
   let seeding = false;       // the made-up records go in whatever the sharing says
-  const { store, backend } = createDevStore({ bus, permit: () => true, historyEntry: (e) => ({ ...e }), household: (kind, id) => seeding || !looks() || !householdShareKey(kind, id) }), parts = devIdentityBackends();
+  const { store, backend } = createDevStore({ bus, permit: () => true, historyEntry: (e) => ({ ...e }), household: (kind, id, change) => seeding || !looks() || !householdShareKey(kind, id) || assigneeMay({ me: 'dev-me', kind, ...change }) }), parts = devIdentityBackends();
   const levelOf = () => (looks() ? 'view' : 'edit');
   return { community: async () => (await import('../features/skin/community-dev.js')).createDevCommunity(), mode: 'dev', identityParts: parts, dataStore: store, call: undefined, plug: () => {}, levelOf, devSeed: true, seeding: (v) => { seeding = v; } };
 }
@@ -63,6 +63,7 @@ export async function seedDev({ bk, bus, viewing, createHubCore, createBus, core
   else {
     const hh = (kind, id, data) => bk.dataStore.create(kind, data, { id, owner: null });
     await hh('tasks', 'dev-hh-task', { title: 'Call the plumber', due: today, done: false, priority: 0 });
+    await hh('tasks', 'dev-hh-mine', { title: 'Water the plants', due: today, done: false, priority: 0, assignees: ['dev-me'], givenBy: 'dev-partner' });
     await hh('events', 'dev-hh-event', { title: 'Dinner with friends', start: { date: today, time: '19:30' }, end: { date: today, time: '21:00' } });
     await hh('lists', 'dev-hh-list', { title: 'Holiday packing', type: 'check' });
     await hh('listItems', 'dev-hh-item', { listId: 'dev-hh-list', t: 'Passports', done: false });

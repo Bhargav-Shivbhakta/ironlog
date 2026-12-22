@@ -5,6 +5,7 @@ import { dayStat } from './diary.js';
 import { GOALS_IDS } from './keys.js';
 import { addDays, daysBetween } from '../time/civil.js';
 import { createOriginal } from './original.js';
+import { createReset } from './reset.js';
 import * as P from './programme.js';
 
 const TEXT = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
@@ -111,5 +112,5 @@ export function createLibrary({ store, today, emit, setup }) {
   // DIET-185: the plan as it was is kept just before the first change to it, so it can be put back (original.js)
   const original = createOriginal({ store, setup, load, writeTargets });
   for (const [o, k] of [[recipes, 'save'], [recipes, 'remove'], [slots, 'save'], [slots, 'remove'], [goals, 'set'], [menus, 'use']]) { const run = o[k]; o[k] = async (...a) => { await original.keep(); return run(...a); }; }
-  return { original, waterDays, goals, recipes, foods, slots, history, removeDay, progress, exportAll, inspect, importAll, menus };
+  return { original, reset: createReset({ store, setup, original, load }), waterDays, goals, recipes, foods, slots, history, removeDay, progress, exportAll, inspect, importAll, menus };
 }

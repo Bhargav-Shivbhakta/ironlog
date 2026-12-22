@@ -130,9 +130,10 @@ The old Hub ring is back on S, M, L, Wide and Tall: one segment a meal, sized by
 | Progress charts | Progress (`d.a.range`) |
 | Export, import | Backup (`d.a.save`, `d.a.restore`) |
 | Restore original plans | Diet settings (`d.a.orig`), copies only |
+| Reset data | Diet settings → Data (`d.a.reset`): asks first, then Undo. History and what you added since the start go; Grocery stock stays |
 | Protein shake button | Pinned food (`d.whey`, `d.l.pin`) |
 | **Changed or missing** | |
-| "Reset data": also wiped history and pantry | Not offered. Only the plans can be restored. Needs a CEO OK |
+| "Reset data" also reset the pantry | Grocery owns the stock now, so Reset data leaves it |
 | Profile switch (two fixed people), own AI key | Identity (Me / partner); key moved to Settings |
 | Quick add / Full plan mode switch, star a meal, collapse the macros card | Dropped (P-1 list below) |
 

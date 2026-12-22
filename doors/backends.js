@@ -4,7 +4,7 @@
 // `call(name, payload)` (server names, features/integration/server.js). The SDK modules are loaded by `importer` so tests pass fakes.
 // NOT RUN against real Firebase (no network or emulator here): the tests use fake SDK modules and check the translation, the order and the switch.
 import { createStore } from '../data/store/store.js';
-import { createPermit, createShareLevels, createHouseholdPermit, householdShareKey } from '../data/sharing-levels.js';
+import { createPermit, createShareLevels, createHouseholdPermit, householdShareKey, assigneeMay } from '../data/sharing-levels.js';
 import { createFirebaseAuth, createFirebaseFunctions } from '../core/identity/firebase-adapters.js';
 // the server's names and shapes are only needed when something is called (the shell budget)
 let server = null;
@@ -55,7 +55,9 @@ export async function createBackends({ win, bus, config, importer }) {
   const levelOf = createShareLevels({ watchShares: (uid, cb, onError) => dataStore.system.watchShares(uid, cb, onError), bus });
   const plug = (identity, { levelOf: levels = levelOf, circleLevelOf } = {}) => dataStore.plug({ session: () => identity.session(), permit: createPermit({ me: () => identity.me() && identity.me().uid, partnerOf: () => (identity.partner() || {}).uid || null, levelOf: levels, circleLevelOf }), historyEntry: (e) => ({ ...e }),
     // the Grocery list and chores: the one who started the household always may, anyone else needs edit from them (CEO 2026-12-22)
-    household: (kind, id) => createHouseholdPermit({ me: () => identity.me() && identity.me().uid, household: identity.household, levelOf: levels })(householdShareKey(kind, id)) });
+    // (a task given to me is mine to tick, unless the starter switched that off)
+    household: (kind, id, change) => { const me = identity.me() && identity.me().uid, by = (identity.household() || {}).createdBy;
+      return createHouseholdPermit({ me: () => me, household: identity.household, levelOf: levels })(householdShareKey(kind, id)) || ((levels.assigneeTick?.(by) ?? true) && assigneeMay({ me, kind, ...change })); } });
   // the Skin community is public data, outside the personal store: its own small port, made when Skin is first opened
   const community = async () => (await import('../data/store/firestore-backend.js')).createCommunityPort({ sdk: sdk.firestore, db: sdk.firestore.getFirestore(app), auth });
   return { community, server: [config.firebase.projectId, auth, check && sdk.appCheck, check], mode, identityParts, dataStore, call: serverCall((n, p) => functions.call(n, p)), plug, levelOf, devSeed: false };

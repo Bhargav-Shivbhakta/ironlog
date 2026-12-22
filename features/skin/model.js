@@ -16,7 +16,7 @@ export function createModel({ engine: E, today, hhmm = () => '21:40', now = Date
     const plan = await E.plan(); S.empty = !(plan.routines || []).length;
     await loadDay(0); if (S.off) await loadDay(S.off);
     const keys = secs().map((x) => x.key); if (!S.sec || !keys.includes(S.sec)) S.sec = slotDefault(); if (!S.rsec || !keys.includes(S.rsec)) S.rsec = S.sec;
-    S.stats = await E.stats(today()); S.shelf = await E.shelf(); S.night = await E.night(today()); S.weekly = await E.weekly(today()); S.wdraft = await E.weeklyDraft(today());
+    S.stats = await E.stats(today()); S.shelf = await E.shelf(); S.night = await E.night(today()); S.weekly = await E.weekly(today()); S.wdraft = await E.weeklyDraft(today()); S.clashes = E.stepClashes ? await E.stepClashes() : {};
     S.wdraft.weight = training && training.weight ? await training.weight(today()) : null; S.ready = true; return S;
   }
   const find = (id, off = 0) => { for (const s of (S.days[off] || { sections: [] }).sections) { const st = s.steps.find((x) => x.id === id); if (st) return { sec: s, step: st }; } return null; };

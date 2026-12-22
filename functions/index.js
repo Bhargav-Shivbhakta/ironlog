@@ -38,7 +38,7 @@ const ingest = lazy('./adapters/ingest'); const food = lazy('./adapters/food'); 
 const receipts = lazy('./adapters/receipts'); const reg = lazy('./push/register'); const rem = lazy('./push/reminders');
 const exp = lazy('./data-rights/export'); const del = lazy('./data-rights/deletion'); const safety = lazy('./data-rights/safety'); const purgeMod = lazy('./data-rights/purge');
 const registry = lazy('./runtime/registry'); const account = lazy('./account/account');
-const files = lazy('./adapters/files'); const voice = lazy('./adapters/voice'); const helper = lazy('./chores/helper'); const skinShare = lazy('./skin/share'); const dietStatus = lazy('./diet/status');
+const files = lazy('./adapters/files'); const voice = lazy('./adapters/voice'); const helper = lazy('./chores/helper'); const skinShare = lazy('./skin/share'); const skinStatus = lazy('./skin/status'); const dietStatus = lazy('./diet/status');
 const hh = lazy('./sharing/household'); const circles = lazy('./sharing/circles'); const daily = lazy('./push/daily'); const notify = lazy('./push/notify');
 
 // -- AI ------------------------------------------------------------------------------------------------------------------------
@@ -195,6 +195,7 @@ exports.choreProofPut = call('files', 'choreProofPut', (c, r) => files.proofPut(
 exports.choreProofDrop = call('files', 'choreProofDrop', (c, r) => files.proofDrop(c, r));
 exports.choreHelperCreate = call('files', 'choreHelperCreate', (c, r) => helper.create(c, r));
 exports.choreHelperRevoke = call('files', 'choreHelperRevoke', (c, r) => helper.revoke(c, r));
+exports.skinStatus = call('ai', 'skinStatus', (c, r) => skinStatus.status(c, r));   // 'ai' group: it reads whether the AI key exists
 exports.skinShareCreate = call('files', 'skinShareCreate', (c, r) => skinShare.create(c, r));
 exports.skinShareRevoke = call('files', 'skinShareRevoke', (c, r) => skinShare.revoke(c, r));
 exports.skinShareOpens = call('files', 'skinShareOpens', (c, r) => skinShare.opens(c, r));

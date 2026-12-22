@@ -174,6 +174,6 @@ export function createPage(ctx) {
   window.addEventListener('hashchange', () => close(false));
   return {
     live, tab: () => tab, draw, go, close,
-    async mount(node, k) { const first = el !== node; el = node; el.classList.add('cl'); if (TABS.includes(k)) tab = k; else if (first && UI.view.page) tab = UI.view.page; await ctx.refresh({ nav: !first, sheet: false }); },
+    async mount(node, k) { const first = el !== node; el = node; el.classList.add('cl'); el.dataset.app = 'calendar'; /* the view-only guard (features/view-only.js) strips .cl parts as Calendar's */ if (TABS.includes(k)) tab = k; else if (first && UI.view.page) tab = UI.view.page; await ctx.refresh({ nav: !first, sheet: false }); },
   };
 }

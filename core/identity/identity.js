@@ -68,7 +68,10 @@ export function createIdentity({ auth, functions, store, bus, allowSignUp = fals
 
   return {
     ready, session,
-    me: () => (profile && user ? { uid: user.uid, displayName: profile.displayName, color: profile.color, householdId: profile.householdId || '' } : null),
+    // Signed in is enough: a brand-new account has no users/{uid} document until the server has written it (and never, if that step failed). Its
+    // name and colour are empty until then; nothing that asks who is signed in may get null for them (crash on sign-up, 2026-12-22).
+    me: () => (user ? { uid: user.uid, displayName: profile?.displayName || '', color: profile?.color || '', householdId: hidNow() || '' } : null),
+    hasProfile: () => !!profile,
     partner,
     household: () => (household ? { ...household, members: members.map((m) => ({ uid: m.uid, displayName: m.displayName, color: m.color })) } : null),
     async signIn({ email, password }) { return auth.signIn(email, password); },
