@@ -1,0 +1,4 @@
+request: lc-todo-static-a12-brk-mxym47ye by builder
+FAIL 1s #1 node tools/test/launch/break.js todo A12 && node tools/test/launch/a12-safe.js todo
+    FAIL todo: no personal data (emails, weights, body fat, money, owner names) in its files (P-9) | features/todo/zz-lc-break.js:1 email
+    FAIL todo: no "safe" or medical claim in its words | features/todo/zz-lc-break.js:2
