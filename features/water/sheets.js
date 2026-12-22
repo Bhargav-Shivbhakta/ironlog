@@ -23,7 +23,7 @@ export function custom(v, D) {
 }
 
 // what one planned drink can do, by its state (live waterPaint: now, skip, un-skip, untick, bell, remove)
-export function rowActs(v, p, nx) {
+export function rowActs(v, p, nx, rm = true) {
   const id = esc(p.id), at = clock(p.time); let h = '';
   if (p.s !== 'done' && p.fill > 0) h += act('wt.untick|' + id, 'Untick', 'Untick ' + at);
   if (p.skipped && p.s !== 'done') h += act('wt.skip|' + id, 'Un-skip', 'Un-skip ' + at);
@@ -31,7 +31,7 @@ export function rowActs(v, p, nx) {
   if (nx) h += ibtn('wt.later', 'clock', `Move ${at} ${v.w.snooze} minutes later`);
   if (p.s === 'missed' || p.s === 'due' || (nx && p.s === 'up')) h += ibtn('wt.skip|' + id, 'x', 'Skip ' + at);
   if (p.s === 'up') h += ibtn('wt.premind|' + id, p.remind !== false ? 'bell' : 'bell-off', `Reminder for ${at} ${p.remind !== false ? 'on' : 'off'}`, '', p.remind !== false);
-  return h + ibtn('wt.rm|' + id, 'trash-2', `Remove ${at} from the plan`);
+  return rm ? h + ibtn('wt.rm|' + id, 'trash-2', `Remove ${at} from the plan`) : h;
 }
 export function plan(v, D) {
   const done = v.plan.filter((p) => p.s === 'done').length, d = D.plan;

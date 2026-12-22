@@ -38,8 +38,8 @@ const ingest = lazy('./adapters/ingest'); const food = lazy('./adapters/food'); 
 const receipts = lazy('./adapters/receipts'); const reg = lazy('./push/register'); const rem = lazy('./push/reminders');
 const exp = lazy('./data-rights/export'); const del = lazy('./data-rights/deletion'); const safety = lazy('./data-rights/safety'); const purgeMod = lazy('./data-rights/purge');
 const registry = lazy('./runtime/registry'); const account = lazy('./account/account');
-const files = lazy('./adapters/files'); const voice = lazy('./adapters/voice'); const helper = lazy('./chores/helper'); const skinShare = lazy('./skin/share'); const dietStatus = lazy('./diet/status');
-const hh = lazy('./sharing/household'); const circles = lazy('./sharing/circles'); const daily = lazy('./push/daily'); const notify = lazy('./push/notify');
+const files = lazy('./adapters/files'); const voice = lazy('./adapters/voice'); const helper = lazy('./chores/helper'); const skinShare = lazy('./skin/share'); const skinStatus = lazy('./skin/status'); const dietStatus = lazy('./diet/status');
+const listAdded = lazy('./push/list-added'); const hh = lazy('./sharing/household'); const circles = lazy('./sharing/circles'); const daily = lazy('./push/daily'); const notify = lazy('./push/notify');
 
 // -- AI ------------------------------------------------------------------------------------------------------------------------
 exports.aiRun = call('ai', 'aiRun', (c, r) => ai.run(c, r));
@@ -68,6 +68,7 @@ exports.onReminderWrite = onDocumentWritten({ ...opts('push'), document: 'users/
   const after = e.data && e.data.after && e.data.after.exists ? e.data.after.data() : null; const before = e.data && e.data.before && e.data.before.exists ? e.data.before.data() : null;
   await rem.onReminderWritten(bound('push')(), { uid: e.params.uid, id: e.params.id, after, before }); });
 exports.onInboxCreate = onDocumentCreated({ ...opts('push'), document: 'users/{uid}/inbox/{id}' }, async (e) => { await rem.onInboxCreated(bound('push')(), { uid: e.params.uid, id: e.params.id, data: e.data.data() }); });
+exports.onListLineCreate = onDocumentCreated({ ...opts('push'), document: 'households/{hid}/shopLines/{id}' }, async (e) => { await listAdded.onListLineCreated(bound('push')(), { hid: e.params.hid, data: e.data.data() }); });
 const SHARDS = 8;   // queues reminders00..reminders07; REMINDER_SHARDS (secret) may use fewer
 for (let i = 0; i < SHARDS; i++) exports[`reminders${String(i).padStart(2, '0')}`] = onTaskDispatched({ ...opts('push'), retryConfig: { maxAttempts: 3, minBackoffSeconds: 30 }, rateLimits: { maxConcurrentDispatches: 20 } }, async (req) => { await rem.sendReminder(bound('push')(), req.data); });
 
@@ -195,6 +196,7 @@ exports.choreProofPut = call('files', 'choreProofPut', (c, r) => files.proofPut(
 exports.choreProofDrop = call('files', 'choreProofDrop', (c, r) => files.proofDrop(c, r));
 exports.choreHelperCreate = call('files', 'choreHelperCreate', (c, r) => helper.create(c, r));
 exports.choreHelperRevoke = call('files', 'choreHelperRevoke', (c, r) => helper.revoke(c, r));
+exports.skinStatus = call('ai', 'skinStatus', (c, r) => skinStatus.status(c, r));   // 'ai' group: it reads whether the AI key exists
 exports.skinShareCreate = call('files', 'skinShareCreate', (c, r) => skinShare.create(c, r));
 exports.skinShareRevoke = call('files', 'skinShareRevoke', (c, r) => skinShare.revoke(c, r));
 exports.skinShareOpens = call('files', 'skinShareOpens', (c, r) => skinShare.opens(c, r));
