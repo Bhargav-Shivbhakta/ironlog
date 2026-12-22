@@ -17,7 +17,7 @@ const READ = {
   pledge: /^p\.(sheet|sel|ins\.why|sheet\.close|hide)$/,
   chores: /^c\.(open|page|page\.close|lists\.open|all\.open|who\.view|why|ins\.open|fair\.open|menu)$/,
   schedule: /^s\.(day\.open|week\.open|week\.mode|v|v\.day|wk\.day|srch\.go|why|b\.open|cat\.only|rv\.open|menu|lpd|lpw|lpsel|lpclose|lpopen|lpday|lpspan)$/,
-  budget: /^b\.(month|why|rwhy|wiwhy|rrow|hcat|lptab|lpm|lps|lpopen|lpclose|lpfc|lpclear|subs|suopen|suguide|sulow|suback|susort|sukind|sucopy)$/,
+  budget: /^b\.(month|why|rwhy|wiwhy|rrow|hcat|taxfile|lptaxfile|lptab|lpm|lps|lpopen|lpclose|lpfc|lpclear|subs|suopen|suguide|sulow|suback|susort|sukind|sucopy)$/,
   grocery: /^g\.(wk|why|sheet|close|cat|card|more|pcat|pacat|pantry|lap|lapgo|lapsort|lapmore|lapmenuclose|lappickclose|lapitemclose|lapback|lapplace|laponly|lapcat|lapwhy|list|products|prod|lastall|shopstore|shopwhy|near)$/,
   clock: /^ck\.(tab|sheet|sheet\.close|openapp)$/,
   today: /^(a\.|c\.|w\.|i\.|gal\.back|wx\.|ban\.replay|person\.)/,
@@ -27,7 +27,7 @@ const DIET_WRITES = /^d\.sheet\|(log|weekly|allergies|settings|plan|importer|med
 const SKIN_WRITES = /^k\.sheet\|(start|tonight|weekly|add|settings|newkey|key|vault|share|face|guide|buddy|wish|scan|community|croutine|cshare|creviews)\b/;
 // buttons elsewhere that change a household list: Diet puts things on the Grocery list, Today's cards tick a chore
 const ELSEWHERE = [['grocery', /^d\.(buy|buyall|r\.add|p\.tolist|a\.cshop)($|\|)/], ['chores', /^day\.done\|chore:/]];
-const GLOBAL = /^(sheet\.close|view\.back|nav|open|stack\.go|paywall|quick\.open|weather\.open)$/;
+const GLOBAL = /^(person\.show|sheet\.close|view\.back|nav|open|stack\.go|paywall|quick\.open|weather\.open)$/;
 export const READ_FIELDS = /^(td\.search|nt\.q|cal\.search|s\.srch|srch|city\.q|lib\|q|hist\.q|all\.q)$/;       // typing that only filters
 
 // which records an app's controls change (Grocery and Chores are the household's, each with its own level)
@@ -51,10 +51,10 @@ export const notice = (name, app) => (HOUSE[app] ? `You can only view ${HOUSE[ap
 
 const CONTROL = '.btn,.icon-btn,.chip,.check,.toggle,[role="menuitem"],[role="radio"],[role="checkbox"],[role="switch"],input,select,textarea,label';
 // Takes every change out of one drawn part (a widget, a sheet or a page): controls go, rows stay readable but do nothing, fields are read only.
-export function strip(el, app, may) {
+export function strip(el, app, may, keep = () => false) {
   el.querySelectorAll('form').forEach((f) => { if (![...f.querySelectorAll('[data-in]')].some((i) => READ_FIELDS.test(i.dataset.in))) f.remove(); });
   el.querySelectorAll('[data-drag],[data-swipe],[data-grip],[draggable="true"]').forEach((x) => { ['data-drag', 'data-swipe', 'data-grip', 'draggable'].forEach((a) => x.removeAttribute(a)); });
-  el.querySelectorAll('[data-act]').forEach((x) => { if (!allowed(app, x.dataset.act, may)) dead(x); });
+  el.querySelectorAll('[data-act]').forEach((x) => { if (!allowed(app, x.dataset.act, may) && !keep(x.dataset.act)) dead(x); });
   if (app === 'clock' && may && PARTNER_APPS.clock.every(may) && el.dataset.sheetName === 'alarm') return;
   el.querySelectorAll('input,textarea,select,[contenteditable]').forEach((x) => {
     if (READ_FIELDS.test(x.dataset.in || '') || x.type === 'search') return;
@@ -66,7 +66,7 @@ export function strip(el, app, may) {
 // a control goes; a row stays readable but does nothing
 function dead(x) { if (x.matches(CONTROL) && !x.matches('.row,.wrow')) x.remove(); else { x.removeAttribute('data-act'); x.setAttribute('aria-disabled', 'true'); } }
 
-const PARTS = '.widget[data-type],.sheet,.menu,.cm-menu,.c-page,.d-page,.g-lap,.g-page,.t-page,.tr-page,.pc-shell,.lp,.scr[data-app="skin"],.d-pl,.pa';
+const PARTS = '.widget[data-type],.sheet,.menu,.cm-menu,.c-page,.d-page,.g-lap,.g-page,.t-page,.tr-page,.pc-shell,.lp,.scr[data-app="skin"],.d-pl,.pa,.cl';   // .cl: Calendar's laptop page and its popover
 const BY_PREFIX = { td: 'todo', un: 'todo', nt: 'notes', cal: 'calendar', d: 'diet', t: 'training', tp: 'training', wt: 'water', k: 'skin', p: 'pledge', c: 'chores', s: 'schedule', b: 'budget', g: 'grocery', ck: 'clock' };
 const prefixApp = (el, only) => { for (const x of el.querySelectorAll('[data-act]')) { const p = x.dataset.act.split(/[.|]/)[0]; if (BY_PREFIX[p] && (!only || only.includes(p))) return BY_PREFIX[p]; } return null; };
 // whose app a drawn part belongs to; null = the shell's own (Settings, Add, the gallery), left alone
@@ -81,7 +81,7 @@ function appOf(el) {
 }
 
 // controls that put something new into a household space, by the share key they need
-const ADDS = [['transactions', /^b\.(settle|d\|shared\|1)($|\|)/], ['events', /^cal\.f\.set\|scope\|home($|\|)/], ['lists', /^nt\.[^|]*space[^|]*\|household($|\|)/]];
+const ADDS = [['transactions', /^b\.(settle|settle1|unsettle|supaid|d\|shared\|1)($|\|)/], ['events', /^cal\.f\.set\|scope\|home($|\|)/], ['lists', /^nt\.[^|]*space[^|]*\|household($|\|)/]];
 const CARRIES = '[data-act],[data-in],[data-chg],[data-tid],[data-drag],[data-swipe]';
 const valueOf = (x) => x.dataset.act || x.dataset.in || x.dataset.chg || x.dataset.tid || x.dataset.drag || x.dataset.swipe || '';
 // Household records that are view only for me, one by one: an app's screen mixes them with my own. A control that names one and would change it goes; a sheet
@@ -90,6 +90,7 @@ export function lockRecords(doc, house, may) {
   for (const el of doc.querySelectorAll(PARTS)) {
     const app = appOf(el); if (!app) continue;
     const named = new Set(), locked = new Set();
+    const keep = (act) => /^td\.tick\|/.test(act) && !!house.tickable?.(act.split('|')[1]);        // a task given to me is mine to tick
     for (const x of el.querySelectorAll(CARRIES)) {
       const v = String(valueOf(x));
       if (ADDS.some(([key, re]) => re.test(v) && house.lockedKey(key))) { dead(x); continue; }
@@ -99,9 +100,9 @@ export function lockRecords(doc, house, may) {
       mine.forEach((id) => locked.add(id));
       ['data-drag', 'data-swipe', 'data-grip', 'draggable'].forEach((a) => x.removeAttribute(a));
       if (x.dataset.in || x.dataset.chg) { x.removeAttribute('data-in'); x.removeAttribute('data-chg'); x.readOnly = true; if (x.matches('select,[type="checkbox"],[type="radio"],[type="range"]')) x.disabled = true; }
-      if (x.dataset.act && !allowed(app, x.dataset.act, may)) dead(x);
+      if (x.dataset.act && !keep(x.dataset.act) && !allowed(app, x.dataset.act, may)) dead(x);
     }
-    if (el.matches('.sheet') && locked.size === 1 && named.size === 1) strip(el, app, may);
+    if (el.matches('.sheet') && locked.size === 1 && named.size === 1) strip(el, app, may, keep);
   }
 }
 

@@ -23,6 +23,10 @@ function plan() {
     else if (app === 'grocery') page = dev('grocery', (/cook/.test(f) ? 'cook:' : 'grocery:') + (L[sz] || 'L'), /extras/.test(f) ? '&fake=1&on=receipts,ai,offers,photo' : /cook/.test(f) && !/cook-dinner/.test(f) ? '&hour=12' : '');   // extras need the paid services faked on; Cook jobs run at lunch (dinner has its own file)
     else if (/-streak/.test(f)) page = dev(app, 'skin-streak:S');
     else if (/skin-app/.test(f)) page = dev('skin', 'skin:L', '&app=today');
+    else if (/chores-appon/.test(f)) page = dev('chores', 'chores:L', '&svcon=1');          // the services are switched on first
+    else if (/clock-m-running/.test(f)) page = dev('clock', 'clock:M', '&running=1');
+    else if (/clock-ring/.test(f)) page = dev('clock', 'clock:L', '&ring=1&speed=60');    // a reminder rings about two seconds in
+    else if (/pledge-app/.test(f)) page = 'features/pledge/app.html';                     // the app screen, not the widget
     else if (/chores-setup/.test(f)) page = dev('chores', 'chores:L', '&empty=1');
     else if (/chores-(extra|app)/.test(f)) page = dev('chores', 'chores:L', '&history=1&svc=1&merge=1');
     else if (/diet-keys/.test(f)) page = dev('diet', 'diet:L', '&keys=1');

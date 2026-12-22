@@ -7,7 +7,7 @@ export async function autoPlan(S, tasks, { days = 7 } = {}) {
   const today = S.today(), now = S.rnow(), list = [];
   if (!tasks || !tasks.unplaced) return { plan: [], left: [] };
   for (const t of (await tasks.unplaced()) || []) { const full = tasks.get ? await tasks.get(t.id) : null; if (full && (full.done || full.dueTime)) continue; list.push({ id: t.id, title: t.title, minutes: t.minutes || 30, due: (full && full.due) || null, priority: (full && full.priority) || 0 }); }
-  list.sort((a, b) => (a.priority || 99) - (b.priority || 99) || String(a.due || '9999').localeCompare(String(b.due || '9999')) || a.minutes - b.minutes);
+  list.sort((a, b) => (b.priority || 0) - (a.priority || 0) || String(a.due || '9999').localeCompare(String(b.due || '9999')) || a.minutes - b.minutes);
   const free = new Map(), slotsOf = async (date) => { if (!free.has(date)) free.set(date, (await S.freeSlots(date, { minutes: 15, from: date === now.date ? up(now.minutes + 10) : null })).map((s) => ({ start: s.start, end: s.end }))); return free.get(date); };
   const plan = [], left = [];
   for (const t of list) {

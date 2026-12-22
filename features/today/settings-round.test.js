@@ -67,3 +67,16 @@ test('the Clock is loaded for ringing only when something could ring', () => {
   assert.equal(mayRing([], null), false); assert.equal(mayRing([{ on: false }], { timers: [{ run: false }] }), false);
   assert.equal(mayRing([{ on: true }]), true); assert.equal(mayRing([{ id: 'a' }]), true); assert.equal(mayRing([{ deleted: true }]), false); assert.equal(mayRing([], { timers: [{ run: true }] }), true); assert.equal(mayRing([], { focusLive: { phase: 'work' } }), true);
 });
+
+test('Insights charts: the plan line comes from the person\'s own goal; no goal, no chart; the radar needs three apps', async () => {
+  const { planPath, mission, missionText, weightSVG, radarSVG } = await import('./insights-mission.js');
+  const weighIns = [{ date: '2026-01-01', weight: 80 }, { date: '2026-01-08', weight: 79 }, { date: '2026-01-15', weight: 78 }];
+  const targets = { goalWeightKg: 70, dateFrom: '2026-01-01', dateTo: '2026-03-02' };
+  assert.equal(planPath({ targets: {}, weighIns }), null); assert.equal(planPath({ targets: { ...targets, goal: 'maintain' }, weighIns }), null);
+  const m = mission(planPath({ targets, weighIns }), weighIns, '2026-01-16');
+  assert.equal(m.status, 'behind'); assert.equal(Math.round(m.pace * 10) / 10, -1); assert.equal(m.pctDone, 20); assert.match(missionText(m)[1], /plan says 77\.5 kg today. Your 7-day average is 78 kg/);
+  assert.match(weightSVG(m, '2026-01-16'), /class="cj"/);
+  const gain = mission(planPath({ targets: { goalWeightKg: 90, dateFrom: '2026-01-01', dateTo: '2026-03-02' }, weighIns }), weighIns, '2026-01-16'); assert.equal(gain.status, 'behind');
+  assert.equal(radarSVG([{ name: 'A', rate: 1 }, { name: 'B', rate: 0.5 }, { name: 'C', rate: null }]), '');
+  assert.match(radarSVG([{ name: 'A', rate: 1 }, { name: 'B', rate: 0.5, prev: 1 }, { name: 'C', rate: 0 }]), /A 100%/);
+});

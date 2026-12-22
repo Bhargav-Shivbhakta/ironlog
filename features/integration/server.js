@@ -4,7 +4,7 @@
 // `callable(name, payload)` is the Firebase callable of the door (httpsCallable). Names are checked against functions/index.js by server.test.js.
 export const SERVER_NAMES = ['aiRun', 'byokSave', 'byokRemove', 'byokTest', 'byokToggle', 'receiptRead', 'registerPush', 'unregisterPush', 'bankStatus', 'bankLinkToken', 'bankExchange', 'bankSyncNow', 'bankUnlink', 'bankAuthLink', 'bankAuthExchange',
   'healthWidget', 'healthTokenCreate', 'healthTokenRevoke', 'healthTokenList', 'foodSearch', 'foodBarcode', 'mapsRoute', 'weatherForecast', 'startTrial', 'billingId', 'billingPortal', 'requestExport', 'requestDeletion', 'cancelDeletion', 'reportItem', 'blockUser', 'unblockUser',
-  'mapsGeocode', 'dietStatus', 'storagePut', 'storageGet', 'storageDrop', 'voiceTranscribe', 'choreProofPut', 'choreProofDrop', 'choreHelperCreate', 'choreHelperRevoke', 'skinShareCreate', 'skinShareRevoke', 'skinShareOpens', 'notifyMember', 'calendarSync', 'calendarShare', 'groceryRecipe', 'groceryStatus'];
+  'mapsGeocode', 'dietStatus', 'storagePut', 'storageGet', 'storageDrop', 'voiceTranscribe', 'choreProofPut', 'choreProofDrop', 'choreHelperCreate', 'choreHelperRevoke', 'skinStatus', 'skinShareCreate', 'skinShareRevoke', 'skinShareOpens', 'notifyMember', 'calendarSync', 'calendarShare', 'groceryRecipe', 'groceryStatus'];
 
 const ai = (task, pick = (p) => p, after) => (p) => ['aiRun', { task, input: pick(p) }, ...(after ? [after(p)] : [])];
 

@@ -20,6 +20,10 @@ const title = (p) => p.evaluate(() => { const s = document.querySelector('.sheet
     const pt = await p.evaluate((w) => { const c = [...document.querySelectorAll(w + ' .dr-seg')].pop(); if (!c) return null; c.scrollIntoView({ block: 'center' });
       const [len, circ] = c.getAttribute('stroke-dasharray').split(' ').map(Number), a = (-c.getAttribute('stroke-dashoffset') + len / 2) / circ * 2 * Math.PI - Math.PI / 2, b = c.ownerSVGElement.getBoundingClientRect(), k = b.width / 150;
       return { x: b.left + b.width / 2 + 60 * k * Math.cos(a), y: b.top + b.height / 2 + 60 * k * Math.sin(a), meal: c.getAttribute('aria-label').split(',')[0] }; }, W);
+    // the hit band: a point 10 px out from and 10 px in from the drawn ring's middle still lands on that segment (24 px or more in all)
+    const band = await p.evaluate((w) => { const c = [...document.querySelectorAll(w + ' .dr-seg')].pop(); if (!c) return null; const [len, circ] = c.getAttribute('stroke-dasharray').split(' ').map(Number), a = (-c.getAttribute('stroke-dashoffset') + len / 2) / circ * 2 * Math.PI - Math.PI / 2, b = c.ownerSVGElement.getBoundingClientRect(), k = b.width / 150;
+      return [-11, 11].map((d) => { const r = 60 * k + d, e = document.elementFromPoint(b.left + b.width / 2 + r * Math.cos(a), b.top + b.height / 2 + r * Math.sin(a)); return !!e && e.closest('.dr-seg') === c; }); }, W);
+    if (band && !(band[0] && band[1])) no(`${id} hit band inner/outer ${band}`);
     if (pt) {
       await p.mouse.click(pt.x, pt.y); await p.waitForTimeout(1500); const t1 = await title(p); if (!t1.startsWith(pt.meal)) no(`${id} tap on ${pt.meal} opened "${t1}"`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(700);

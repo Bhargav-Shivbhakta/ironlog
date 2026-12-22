@@ -8,7 +8,7 @@ export const THEMES = [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']];
 export const LOOKS = [['precision', 'Precision'], ['almanac', 'Almanac'], ['daylight', 'Daylight']];
 export { get, getJSON };
 // the choices that follow the account (look-sync.js): which record of the account's settings carries which
-export const SYNCED = { look: ['theme', 'look', 'textSize', 'contrast', 'transparency', 'tint', 'glass', 'wallpaper'], 'look-icons': ['icons'], 'look-photo': ['photo'], 'look-apps': ['apps'] };
+export const SYNCED = { look: ['theme', 'look', 'textSize', 'contrast', 'transparency', 'tint', 'glass', 'wallpaper'], 'look-icons': ['icons'], 'look-photo': ['photo'], 'look-apps': ['apps'], 'look-banner': ['banner'] };
 let changed = null;
 export const onLookChange = (f) => { changed = f; };
 export const adopt = keep;                // writes what the account says, without marking it as a change made here

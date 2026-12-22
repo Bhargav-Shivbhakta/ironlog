@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Training offline: the real store on the Firestore emulator</title>
+<!-- Test page for tools/test/training-offline-real.js only. The release path for a Training set: the Training engine on the real Data store
+     (data/store/store.js) and the Firestore adapter (data/store/firestore-backend.js), on the vendored SDK, against the Firestore emulator.
+     ?cache=persistent (the release setting: IndexedDB, as firestore-backend.js makes it) or ?cache=memory (the control: what the dev demo does),
+     ?off=1 the device is offline (navigator.onLine is false, set by the test before the page runs), ?uid=<made-up person>, ?emu=host:port. -->
+<script type="module">
+import * as A from '../../vendor/firebase/10.12.2/firebase-app.js';
+import * as F from '../../vendor/firebase/10.12.2/firebase-firestore.js';
+import { createFirestoreBackend } from '../../data/store/firestore-backend.js';
+import { createStore } from '../../data/store/store.js';
+import { createTraining } from '../../engines/training/engine.js';
+
+const q = new URLSearchParams(location.search), [h, p] = (q.get('emu') || '127.0.0.1:8080').split(':');
+const T = '2026-12-22', uid = q.get('uid') || 'u1';
+const app = A.initializeApp({ projectId: 'demo-trn', apiKey: 'demo-key', appId: 'demo-app' }, 'trn');
+const localCache = q.get('cache') === 'memory' ? F.memoryLocalCache() : F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() });
+const db = F.initializeFirestore(app, { localCache }); F.connectFirestoreEmulator(db, h, +p);
+const backend = createFirestoreBackend({ sdk: F, db });                     // the adapter's own network check: navigator.onLine
+const bus = { on: () => () => {}, emit: () => {}, idle: async () => {} };
+const store = createStore({ backend, bus }); store.plug({ session: () => ({ uid }), permit: () => true, historyEntry: (e) => ({ ...e }) });
+const engine = createTraining({ store, bus, today: () => T });
+const sets = (w) => (w && w.exercises && w.exercises[0] ? w.exercises[0].sets.length : 0);
+let saving = null;
+window.TRN = {
+  read: async () => sets(await engine.workout(T, 'regular', 'Tuesday')),
+  save: () => { saving = engine.saveWorkout({ date: T, day: 'Tuesday', exercises: [{ id: 'bp', name: 'Bench press', sets: [{ weight: 62.5, reps: 7, type: 'working' }] }] }); saving.catch(() => {}); return true; },
+  synced: async () => { await F.waitForPendingWrites(db); return true; },
+};
+window.TRN_READY = true;
+</script>

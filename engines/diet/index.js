@@ -28,4 +28,5 @@ export * as fasting from './fasting.js';
 export * as meds from './meds.js';
 export * as recipeImport from './recipe-import.js';
 export { buildReport } from './report.js';
-export { ringSegments, cleanRing, RING_R } from './read.js';
+export { cleanRing } from './read.js';
+export { ringSegments, RING_R } from './ring.js';

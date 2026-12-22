@@ -56,7 +56,7 @@ export function installUi(ctx) {
     if (handle && handle.el.isConnected) { setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; footer(c); handle.body.scrollTop = 0; handle.el.dataset.sheetName = type; handle.el.dataset.detent = DETENT[type] || 'medium'; if (asPage && router && !routing) router.go(routeOf(type)); return; }
     // the control that opened it gets the keyboard back when it closes, even if the widget has redrawn since
     const opener = focusKey(document.activeElement) || ctx.lastKey;
-    const gone = () => { if (me === handle) { handle = null; S = null; } if (asPage && router && !leaving) { if (ctx.lapHash) location.hash = ctx.lapHash; else router.go('todo'); } setTimeout(() => { if (!handle) restore(opener); }, 0); };
+    const gone = () => { if (me === handle) { handle = null; S = null; } if (asPage && router && !leaving) ctx.leavePage(); setTimeout(() => { if (!handle) restore(opener); }, 0); };
     handle = asPage ? openPage({ title: c.t, onClose: gone }) : openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[type] || 'medium', onClose: gone });
     if (asPage) { handle.body.innerHTML = c.b; if (c.f) { const f = document.createElement('div'); f.className = 'sheet-foot'; f.innerHTML = c.f; handle.el.append(f); } if (router && !routing) router.go(routeOf(type)); }
     const me = handle; handle.el.dataset.app = type === 'utom' || type === 'usrc' ? 'schedule' : 'todo'; handle.el.dataset.sheetName = type; handle.el.classList.add('wsheet'); setHead(handle.el.querySelector('h3'), c);
