@@ -1,0 +1,55 @@
+$ node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-history' --widths 1024,1280,1440,1920 --larger --no-toast
+precision 1024 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) js:PASS
+precision 1024 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) js:PASS
+precision 1280 | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "Recent purchases"
+  FAIL overlap: "Cycle 1 · Week 8" over "Finish a trip and it a"
+precision 1280 +Larger | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "Recent purchases"
+  FAIL overlap: "Cycle 1 · Week 8" over "Finish a trip and it a"
+precision 1440 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "No purchases recorded "
+precision 1440 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "No purchases recorded "
+precision 1920 | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) js:PASS
+  FAIL overlap: "Cycle 1 · Week 5" over "No purchases recorded "
+  FAIL overlap: "$0.00 of $9.50" over "Finish a trip and it a"
+precision 1920 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "Finish a trip and it a"
+almanac 1024 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) js:PASS
+almanac 1024 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) js:PASS
+almanac 1280 | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "Recent purchases"
+  FAIL overlap: "Cycle 1 · Week 8" over "Finish a trip and it a"
+almanac 1280 +Larger | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "Recent purchases"
+  FAIL overlap: "Cycle 1 · Week 8" over "Finish a trip and it a"
+almanac 1440 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "No purchases recorded "
+almanac 1440 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "No purchases recorded "
+almanac 1920 | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) js:PASS
+  FAIL overlap: "Cycle 1 · Week 5" over "No purchases recorded "
+  FAIL overlap: "$0.00 of $9.50" over "Finish a trip and it a"
+almanac 1920 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "Finish a trip and it a"
+daylight 1024 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) js:PASS
+daylight 1024 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) js:PASS
+daylight 1280 | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "Recent purchases"
+  FAIL overlap: "Cycle 1 · Week 8" over "Finish a trip and it a"
+daylight 1280 +Larger | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "Recent purchases"
+  FAIL overlap: "Cycle 1 · Week 8" over "Finish a trip and it a"
+daylight 1440 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "No purchases recorded "
+daylight 1440 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "No purchases recorded "
+daylight 1920 | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) js:PASS
+  FAIL overlap: "Cycle 1 · Week 5" over "No purchases recorded "
+  FAIL overlap: "$0.00 of $9.50" over "Finish a trip and it a"
+daylight 1920 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(32) js:PASS
+  FAIL overlap: "$0.00 of $9.50" over "Finish a trip and it a"
+RESULT: FAIL (18 failing checks, 0 warnings)
+
+

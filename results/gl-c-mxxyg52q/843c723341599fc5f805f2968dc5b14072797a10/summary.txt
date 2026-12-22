@@ -1,0 +1,33 @@
+request: gl-c-mxxyg52q by builder
+PASS 51s #1 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-send' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 52s #2 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-finish' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 51s #3 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-prices' --widths 1024,1280,1440,1920 --larger --no-toast
+FAIL 51s #4 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-history' --widths 1024,1280,1440,1920 --larger --no-toast
+    FAIL overlap: "$0.00 of $9.50" over "Recent purchases"
+    FAIL overlap: "Cycle 1 · Week 8" over "Finish a trip and it a"
+    FAIL overlap: "$0.00 of $9.50" over "Recent purchases"
+    FAIL overlap: "Cycle 1 · Week 8" over "Finish a trip and it a"
+    FAIL overlap: "$0.00 of $9.50" over "No purchases recorded "
+    FAIL overlap: "$0.00 of $9.50" over "No purchases recorded "
+    FAIL overlap: "Cycle 1 · Week 5" over "No purchases recorded "
+    FAIL overlap: "$0.00 of $9.50" over "Finish a trip and it a"
+    FAIL overlap: "$0.00 of $9.50" over "Finish a trip and it a"
+    FAIL overlap: "$0.00 of $9.50" over "Recent purchases"
+    FAIL overlap: "Cycle 1 · Week 8" over "Finish a trip and it a"
+    FAIL overlap: "$0.00 of $9.50" over "Recent purchases"
+    FAIL overlap: "Cycle 1 · Week 8" over "Finish a trip and it a"
+    FAIL overlap: "$0.00 of $9.50" over "No purchases recorded "
+    FAIL overlap: "$0.00 of $9.50" over "No purchases recorded "
+    FAIL overlap: "Cycle 1 · Week 5" over "No purchases recorded "
+    FAIL overlap: "$0.00 of $9.50" over "Finish a trip and it a"
+    FAIL overlap: "$0.00 of $9.50" over "Finish a trip and it a"
+    FAIL overlap: "$0.00 of $9.50" over "Recent purchases"
+    FAIL overlap: "Cycle 1 · Week 8" over "Finish a trip and it a"
+    FAIL overlap: "$0.00 of $9.50" over "Recent purchases"
+    FAIL overlap: "Cycle 1 · Week 8" over "Finish a trip and it a"
+    FAIL overlap: "$0.00 of $9.50" over "No purchases recorded "
+    FAIL overlap: "$0.00 of $9.50" over "No purchases recorded "
+    FAIL overlap: "Cycle 1 · Week 5" over "No purchases recorded "
+    FAIL overlap: "$0.00 of $9.50" over "Finish a trip and it a"
+    FAIL overlap: "$0.00 of $9.50" over "Finish a trip and it a"
+PASS 51s #5 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-insights' --widths 1024,1280,1440,1920 --larger --no-toast
