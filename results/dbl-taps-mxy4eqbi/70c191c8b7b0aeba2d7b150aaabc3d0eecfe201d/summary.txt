@@ -1,0 +1,4 @@
+request: dbl-taps-mxy4eqbi by builder
+FAIL 94s #1 V=1 node tools/test/training-taps.js tools/test/jobs/diet-history.json --page "features/diet/dev.html?widgets=diet:L" --widths 390,1440
+    FAIL precision 390 | weekly 1 tap  | H4 Look back at a day last week | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | H4 Look back at a day last week | locator.click: Timeout 3000ms exceeded.
