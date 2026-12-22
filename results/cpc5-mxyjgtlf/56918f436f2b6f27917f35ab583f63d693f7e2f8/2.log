@@ -1,0 +1,23 @@
+$ node --test engines/clock/test/*.test.js engines/pledge/test/*.test.js engines/chores/test/*.test.js features/clock/*.test.js features/pledge/*.test.js features/chores/*.test.js features/view-only.test.js 2>&1 | tail -20
+ok 223 - Clock and Pledge on someone else’s day: looking works, their own-only records are never offered
+  ---
+  duration_ms: 0.325857
+  type: 'test'
+  ...
+# Subtest: Grocery and Chores follow their own level, not "any edit"
+ok 224 - Grocery and Chores follow their own level, not "any edit"
+  ---
+  duration_ms: 0.207226
+  type: 'test'
+  ...
+1..224
+# tests 224
+# suites 0
+# pass 224
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11900.18468
+
+

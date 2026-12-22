@@ -1,0 +1,3 @@
+$ node tools/rules-check.js 2>&1 | grep -E 'features/(clock|pledge|chores|laptop|keep-focus)|engines/(clock|pledge|chores)' | head -40; true
+
+

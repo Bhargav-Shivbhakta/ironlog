@@ -1,0 +1,5 @@
+request: cpc5-mxyjgtlf by builder
+PASS 836s #1 node tools/test/clock-pledge-chores-launch.js focus view laptop
+PASS 12s #2 node --test engines/clock/test/*.test.js engines/pledge/test/*.test.js engines/chores/test/*.test.js features/clock/*.test.js features/pledge/*.test.js features/chores/*.test.js features/view-only.test.js 2>&1 | tail -20
+PASS 163s #3 node tools/release/build.js > /tmp/b.log 2>&1; r=$?; tail -3 /tmp/b.log; [ $r = 0 ] && DIST=dist node tools/test/clock-pledge-chores-launch.js offline
+PASS 0s #4 node tools/rules-check.js 2>&1 | grep -E 'features/(clock|pledge|chores|laptop|keep-focus)|engines/(clock|pledge|chores)' | head -40; true
