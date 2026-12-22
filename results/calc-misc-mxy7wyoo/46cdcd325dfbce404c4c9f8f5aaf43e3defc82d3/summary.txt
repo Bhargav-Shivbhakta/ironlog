@@ -1,0 +1,15 @@
+request: calc-misc-mxy7wyoo by builder
+FAIL 3s #1 release build + budget
+    FAIL training: 16.8 KB (heaviest modules: features/training/widget-views-core.js (8.9 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.0 KB min); features/training/html-core.js (1.4 KB min))
+PASS 136s #2 THEME=light,dark WIDTHS=390,1440 node tools/test/buttons.js 'features/calendar/dev.html?widgets=calendar:L' 'features/calendar/dev.html?widgets=calendar:W' 'features/calendar/dev.html?widgets=calendar:T'
+PASS 72s #3 sed -e 's/data-theme="light"/data-theme="dark"/' -e 's/content="only light"/content="dark"/' features/calendar/dev.html > features/calendar/dev-dark.html && for pg in 'features/calendar/dev.html?widgets=calendar:L' 'features/calendar/dev.html?widgets=calendar:W' 'features/calendar/dev.html?widgets=calendar:T' 'features/calendar/dev-dark.html?widgets=calendar:L' 'features/calendar/dev-dark.html?widgets=calendar:W' 'features/calendar/dev-dark.html?widgets=calendar:T' 'app/index.html#calendar'; do for w in 390 1440; do echo "== $pg $w"; node tools/test/contrast.js "$pg" $w; done; done
+FAIL 77s #4 node tools/check/rules-check.js
+    FAIL  P-9   Personal data scan: 26 findings, 175 allowlisted warnings (44 files/kinds), in 2259 files
+    FAIL  R-1   sw.js precache list has no missing files: 85 entries, 8 missing
+    FAIL  A-2   Line cap (existing a2-line-cap): 50 of 1740 files over 400 lines (81623 lines in them) [baseline 21, WORSE]
+    FAIL  C-1   Duplicate helpers (existing c1-duplicates): 1902 function names defined in 2+ files outside core/ (297 look like shared helpers) [baseline 502, WORSE]
+    FAIL  U-2   Design tokens (existing u2-tokens): 7054 hand-written values in 111 files (hex 3951, rgb/hsl 620, px font sizes 2483) [baseline 6670, WORSE]
+    FAIL  D-2   Firestore access outside data/ (existing d2-firestore): 1649 Firestore path calls in 92 files outside data/ [baseline 721, WORSE]
+    FAIL  K-2   Secret scan (existing k2-secrets): 6 possible secrets in 2266 text files
+    FAIL  K-5   Unsafe patterns (existing k5-unsafe): 390 flagged (eval/new Function 5, unescaped HTML writes 385); 1183 innerHTML-style writes in all [baseline 273, WORSE]
+    FAIL  K-6   Outside scripts pinned (existing k6-pinned): 12 of 20 outside URLs have problems; 71 of 84 pages have no content security policy [baseline 28, WORSE]

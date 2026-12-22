@@ -1,0 +1,45 @@
+$ sed -e 's/data-theme="light"/data-theme="dark"/' -e 's/content="only light"/content="dark"/' features/calendar/dev.html > features/calendar/dev-dark.html && for pg in 'features/calendar/dev.html?widgets=calendar:L' 'features/calendar/dev.html?widgets=calendar:W' 'features/calendar/dev.html?widgets=calendar:T' 'features/calendar/dev-dark.html?widgets=calendar:L' 'features/calendar/dev-dark.html?widgets=calendar:W' 'features/calendar/dev-dark.html?widgets=calendar:T' 'app/index.html#calendar'; do for w in 390 1440; do echo "== $pg $w"; node tools/test/contrast.js "$pg" $w; done; done
+== features/calendar/dev.html?widgets=calendar:L 390
+features/calendar/dev.html?widgets=calendar:L 390 checked: 32 low-contrast: 0
+JS errors: none
+== features/calendar/dev.html?widgets=calendar:L 1440
+features/calendar/dev.html?widgets=calendar:L 1440 checked: 38 low-contrast: 0
+JS errors: none
+== features/calendar/dev.html?widgets=calendar:W 390
+features/calendar/dev.html?widgets=calendar:W 390 checked: 32 low-contrast: 0
+JS errors: none
+== features/calendar/dev.html?widgets=calendar:W 1440
+features/calendar/dev.html?widgets=calendar:W 1440 checked: 63 low-contrast: 0
+JS errors: none
+== features/calendar/dev.html?widgets=calendar:T 390
+features/calendar/dev.html?widgets=calendar:T 390 checked: 32 low-contrast: 0
+JS errors: none
+== features/calendar/dev.html?widgets=calendar:T 1440
+features/calendar/dev.html?widgets=calendar:T 1440 checked: 113 low-contrast: 0
+JS errors: none
+== features/calendar/dev-dark.html?widgets=calendar:L 390
+features/calendar/dev-dark.html?widgets=calendar:L 390 checked: 32 low-contrast: 0
+JS errors: none
+== features/calendar/dev-dark.html?widgets=calendar:L 1440
+features/calendar/dev-dark.html?widgets=calendar:L 1440 checked: 38 low-contrast: 0
+JS errors: none
+== features/calendar/dev-dark.html?widgets=calendar:W 390
+features/calendar/dev-dark.html?widgets=calendar:W 390 checked: 32 low-contrast: 0
+JS errors: none
+== features/calendar/dev-dark.html?widgets=calendar:W 1440
+features/calendar/dev-dark.html?widgets=calendar:W 1440 checked: 63 low-contrast: 0
+JS errors: none
+== features/calendar/dev-dark.html?widgets=calendar:T 390
+features/calendar/dev-dark.html?widgets=calendar:T 390 checked: 32 low-contrast: 0
+JS errors: none
+== features/calendar/dev-dark.html?widgets=calendar:T 1440
+features/calendar/dev-dark.html?widgets=calendar:T 1440 checked: 113 low-contrast: 0
+JS errors: none
+== app/index.html#calendar 390
+app/index.html#calendar 390 checked: 48 low-contrast: 0
+JS errors: none
+== app/index.html#calendar 1440
+app/index.html#calendar 1440 checked: 143 low-contrast: 0
+JS errors: none
+
+
