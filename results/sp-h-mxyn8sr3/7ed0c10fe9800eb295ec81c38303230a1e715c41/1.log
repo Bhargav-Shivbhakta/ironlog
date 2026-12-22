@@ -1,0 +1,13 @@
+$ for s in l:L m:M s:S wide:W tall:T; do echo "== $s"; node tools/test/training-taps.js tools/test/jobs/skin-${s%:*}.json --page "features/skin/dev.html?widgets=skin:${s#*:}" --widths 390,1440 | grep -E 'FAIL|^ *[0-9]+ |pass|fail|PASS'; done
+== l:L
+skin-l.json: 38 job runs, 38 passed, 0 failed; 19 jobs (12 daily, max 2 taps; 7 weekly, max 3 taps)
+== m:M
+skin-m.json: 12 job runs, 12 passed, 0 failed; 6 jobs (6 daily, max 1 taps; 0 weekly, max 0 taps)
+== s:S
+skin-s.json: 6 job runs, 6 passed, 0 failed; 3 jobs (3 daily, max 1 taps; 0 weekly, max 0 taps)
+== wide:W
+skin-wide.json: 32 job runs, 32 passed, 0 failed; 16 jobs (12 daily, max 2 taps; 4 weekly, max 3 taps)
+== tall:T
+skin-tall.json: 32 job runs, 32 passed, 0 failed; 16 jobs (12 daily, max 2 taps; 4 weekly, max 3 taps)
+
+
