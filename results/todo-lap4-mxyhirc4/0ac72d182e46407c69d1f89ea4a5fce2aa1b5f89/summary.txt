@@ -1,0 +1,16 @@
+request: todo-lap4-mxyhirc4 by builder
+PASS 66s #1 node features/todo/lap-check.js
+FAIL 112s #2 node features/todo/door-check.js
+    FAIL app/index.html?widgets=todo:L 390: locator.click: Timeout 4000ms exceeded.
+    FAIL app/index.html?widgets=todo:L 1440: locator.click: Timeout 4000ms exceeded.
+FAIL 68s #3 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page app/todo/index.html --widths 390,1440
+    FAIL precision 390 | daily  2 taps | Door: delete a task | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  2 taps | Door: delete a task | locator.waitFor: Timeout 2500ms exceeded.
+PASS 75s #4 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page 'app/index.html?widgets=todo:L' --widths 390,1440
+FAIL 9s #5 node tools/test/ui-check.js app/todo/index.html --widths 1440,1024 --larger --looks precision --max 80
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+PASS 8s #6 node --test engines/todo/test/*.test.js features/todo/*.test.js features/integration/*.test.js core/structure.test.js; node tools/release/build.js
+PASS 15s #7 node tools/test/view-only.js todo
+PASS 24s #8 node features/todo/new-check.js
+PASS 214s #9 node tools/test/training-taps.js tools/test/jobs/todo-l.json --page 'features/todo/dev.html?widgets=todo:L' --widths 390,1440; node tools/test/training-taps.js tools/test/jobs/todo-upnext-l.json --page 'features/todo/dev.html?widgets=upnext:L' --widths 390,1440

@@ -1,0 +1,14 @@
+$ node tools/test/ui-check.js app/todo/index.html --widths 1440,1024 --larger --looks precision --max 80
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(46) toast:n/a js:PASS
+  warn overlap: clipped Wrenna9:18AMTue Dec 22Set yo 1812>1440
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(46) toast:n/a js:PASS
+  warn overlap: clipped Wrenna9:18AMTue Dec 22TodayS 1812>1440
+  FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+precision 1024 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(46) toast:n/a js:PASS
+  warn overlap: clipped Wrenna9:18AMTue Dec 22Set yo 1396>1024
+precision 1024 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(46) toast:n/a js:PASS
+  warn overlap: clipped Wrenna9:18AMTue Dec 22TodayS 1396>1024
+  FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+RESULT: FAIL (2 failing checks, 4 warnings)
+
+

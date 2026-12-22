@@ -1,0 +1,14 @@
+$ node tools/test/view-only.js todo
+PASS the widget is drawn (todo, view)
+PASS no Today edit mode (todo, view)
+PASS says it is view only (todo, view)
+PASS the store can be watched (todo, view)
+PASS nothing written after 4 taps (todo, view)
+PASS no field left to type a change into (todo, view)
+PASS no JS errors (todo, view)
+PASS the widget is drawn (todo, edit)
+PASS with edit the controls stay (todo, edit)
+PASS the counter does see a write (todo, edit)
+ALL PASS
+
+
