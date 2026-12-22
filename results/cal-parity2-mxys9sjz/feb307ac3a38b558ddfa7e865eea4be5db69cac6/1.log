@@ -1,0 +1,8 @@
+$ node features/calendar/check/parity.js > /tmp/o.txt 2>&1; s=$?; grep -E '^FAIL' /tmp/o.txt | cut -c1-400; grep -cE '^PASS' /tmp/o.txt | sed 's/^/FAIL passes: /'; exit $s
+FAIL Delete -> Delete in the item sheet (repeats: this one or all), with Undo | "locator.waitFor: Timeout 8000ms exceeded."
+FAIL To-Do link on a task -> Open in To-Do | "locator.waitFor: Timeout 8000ms exceeded."
+FAIL Chore pills -> Open in Chores | "locator.click: Timeout 30000ms exceeded."
+FAIL Birthday banner -> birthdays and yearly days in the List sheet and on their days | "locator.waitFor: Timeout 8000ms exceeded."
+FAIL passes: 32
+
+
