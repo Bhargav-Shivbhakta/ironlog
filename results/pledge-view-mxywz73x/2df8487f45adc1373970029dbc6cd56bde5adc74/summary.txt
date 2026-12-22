@@ -1,0 +1,4 @@
+request: pledge-view-mxywz73x by builder
+FAIL 122s #1 firestore + storage rules (emulator)
+    not ok 186 - pledgeShares: the partner reads the redacted record at view, answers at edit, a stranger gets nothing
+    error: 'Expected request to fail, but it succeeded.'
