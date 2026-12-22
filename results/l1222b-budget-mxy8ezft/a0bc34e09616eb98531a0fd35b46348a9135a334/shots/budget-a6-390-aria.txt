@@ -1,0 +1,37 @@
+- banner:
+  - heading "Budget" [level=2]
+- main:
+  - heading "Budget" [level=1]
+  - region "Budget widget, size L":
+    - link "Budget"
+    - 'button "$1,029 spent of $2,000, on pace. Open the month: categories and projected balance"': $1,029 of $2,000 On pace · $391 under
+    - button "2 things need you Pay Electricity · settle $22.41"
+    - radiogroup "Budget panel":
+      - radio "Add" [checked]
+      - radio "Recent"
+      - radio "Bills"
+      - radio "Shared"
+    - button "Search all transactions"
+    - button "All of Budget"
+    - textbox "Amount in dollars"
+    - text: $
+    - 'button "More details: income, date, note, split, repeat"'
+    - button "Add"
+    - group "Category":
+      - button "Fun" [pressed]
+      - button "Groceries"
+      - button "Home"
+      - button "Transport"
+      - button "Health"
+      - button "Eating out"
+    - radiogroup "Whose spending":
+      - radio "Mine" [checked]
+      - radio "Shared, I paid"
+      - radio "Sam paid"
+    - 'button "More details: income, date, note, split, repeat"': More details
+- navigation "Main":
+  - link "Today"
+  - link "Apps"
+  - link "Settings"
+- button "Add"
+- button "Search"

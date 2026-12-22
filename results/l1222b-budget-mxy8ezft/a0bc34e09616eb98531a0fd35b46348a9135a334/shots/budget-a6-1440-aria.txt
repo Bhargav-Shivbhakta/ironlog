@@ -1,0 +1,62 @@
+- navigation "Home Hub":
+  - 'button "Home Hub: collapse or expand the sidebar" [expanded]': Home Hub
+  - button "Add"
+  - link "Today"
+  - link "Apps"
+  - link "Search"
+  - link "Settings"
+  - paragraph: Your apps
+  - link "Training"
+  - link "Diet"
+  - link "To-Do"
+  - link "Schedule"
+  - link "Grocery"
+  - link "Budget"
+  - link "Skin"
+  - link "Chores"
+  - link "Pledge"
+  - link "Calendar"
+  - link "Clock"
+  - button "Weather · set your place"
+  - link "4:59:10 AM Tue, Dec 22"
+  - button "Full screen"
+  - button "Close window"
+- banner:
+  - heading "Budget" [level=2]
+- main:
+  - heading "Budget" [level=1]
+  - region "Budget widget, size W":
+    - link "Budget"
+    - 'button "$1,029 spent of $2,000, on pace. Open the month: categories and projected balance"': $1,029 of $2,000 On pace · $391 under
+    - button "2 things need you Pay Electricity · settle $22.41"
+    - paragraph: Closest to their budget
+    - text: Transport $128 of $160 Eating out $155 of $200 Groceries $312 of $600
+    - paragraph: Projected balance
+    - text: In 30 days, about $1,414 lowest $554
+    - 'img "Projected balance for 30 days: from $1,840 today to about $1,414, lowest $554"'
+    - radiogroup "Budget panel":
+      - radio "Add" [checked]
+      - radio "Recent"
+      - radio "Bills"
+      - radio "Shared"
+    - button "Search all transactions"
+    - button "All of Budget"
+    - textbox "Amount in dollars"
+    - text: $
+    - 'button "More details: income, date, note, split, repeat"'
+    - button "Add"
+    - group "Category":
+      - button "Transport" [pressed]
+      - button "Fun"
+      - button "Eating out"
+      - button "Groceries"
+      - button "Health"
+      - button "Home"
+    - radiogroup "Whose spending":
+      - radio "Mine" [checked]
+      - radio "Shared, I paid"
+      - radio "Sam paid"
+    - 'button "More details: income, date, note, split, repeat"': More details
+    - paragraph: Latest
+    - button "Coffee, $4.50, Eating out · Today · mine. Edit": Coffee Eating out · Today · mine $4.50
+    - button "Weekly shop, $64.40, Groceries · Today · shared, Sam paid. Edit": Weekly shop Groceries · Today · shared, Sam paid $64.40
