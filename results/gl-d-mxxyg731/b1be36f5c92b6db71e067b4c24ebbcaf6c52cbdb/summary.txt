@@ -1,0 +1,5 @@
+request: gl-d-mxxyg731 by builder
+PASS 56s #1 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-settings' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 55s #2 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-products' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 56s #3 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-stores' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 56s #4 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-more' --widths 1024,1280,1440,1920 --larger --no-toast
