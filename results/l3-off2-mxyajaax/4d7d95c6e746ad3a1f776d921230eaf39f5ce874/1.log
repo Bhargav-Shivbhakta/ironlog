@@ -1,0 +1,52 @@
+$ node tools/release/build.js --out /tmp/l3dist --no-budget > /tmp/b.log 2>&1; for w in 390 1440; do echo "== pledge $w"; node tools/test/l3/offline2.js pledge $w "New pledge" "Pledge settings" "Open this week" "Remind me at 8 pm"; echo "== chores $w"; node tools/test/l3/offline2.js chores $w "Find any chore" "Clean the fridge. Open chore" "Later: move Laundry" "More Chores options"; echo "== clock $w"; node tools/test/l3/offline2.js clock $w "Reminder" "World time" "All reminders" "Timers"; done; echo "== chores 1440 pages"; node tools/test/l3/offline2.js chores 1440 "Chores tools" "History and performance" "Backup and restore" "Weather"
+== pledge 390
+"New pledge" -> no sheet; page: Pledge
+"Pledge settings" -> no sheet; page: Pledge
+"Open this week" -> no sheet; page: Pledge
+"Remind me at 8 pm" -> no sheet; page: Pledge
+failed requests offline: ["assets/chunk-ZIMDROTD.js","assets/chunk-N6A3K6NO.js"]
+errors: ["console: Failed to load resource: net::ERR_FAILED","console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:36311/assets/chunk-ZIMDROTD.js","console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:36311/assets/chunk-ZIMDROTD.js","console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:36311/assets/chunk-ZIMDROTD.js","console: Failed to load resource: net::ERR_FAILED","console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:36311/assets/chunk-N6A3K6NO.js"]
+== chores 390
+"Find any chore" -> sheet: All chores 12 chores in the household All Mine Sam’s A Clean the fridg
+"Clean the fridge. Open chore" -> sheet: Clean the fridge Kitchen · 15 min 2 days late A Your chore Mark done N
+"Later: move Laundry" -> no sheet; page: Chores
+"More Chores options" -> no sheet; page: Chores
+failed requests offline: []
+errors: []
+== clock 390
+"Reminder" -> no sheet; page: Clock
+"World time" -> no sheet; page: Clock
+"All reminders" -> no sheet; page: Clock
+"Timers" -> CLICK FAILED locator.click: Timeout 8000ms exceeded.
+failed requests offline: ["assets/chunk-FZYLJQ2Y.js","assets/chunk-4GOLCK77.js"]
+errors: ["console: Failed to load resource: net::ERR_FAILED","console: Failed to load resource: net::ERR_FAILED","console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:34403/assets/chunk-4GOLCK77.js","console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:34403/assets/chunk-4GOLCK77.js","console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:34403/assets/chunk-4GOLCK77.js"]
+== pledge 1440
+"New pledge" -> no sheet; page: Pledge
+"Pledge settings" -> no sheet; page: Pledge
+"Open this week" -> no sheet; page: Pledge
+"Remind me at 8 pm" -> no sheet; page: Pledge
+failed requests offline: ["assets/chunk-ZIMDROTD.js","assets/chunk-N6A3K6NO.js"]
+errors: ["console: Failed to load resource: net::ERR_FAILED","console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:40719/assets/chunk-ZIMDROTD.js","console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:40719/assets/chunk-ZIMDROTD.js","console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:40719/assets/chunk-ZIMDROTD.js","console: Failed to load resource: net::ERR_FAILED","console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:40719/assets/chunk-N6A3K6NO.js"]
+== chores 1440
+"Find any chore" -> sheet: All chores 12 chores in the household All Mine Sam’s A Clean the fridg
+"Clean the fridge. Open chore" -> sheet: Clean the fridge Kitchen · 15 min 2 days late A Your chore Mark done N
+"Later: move Laundry" -> no sheet; page: Chores
+"More Chores options" -> no sheet; page: Chores
+failed requests offline: []
+errors: []
+== clock 1440
+"Reminder" -> no sheet; page: Clock
+"World time" -> no sheet; page: Clock
+"All reminders" -> no sheet; page: Clock
+"Timers" -> CLICK FAILED locator.click: Timeout 8000ms exceeded.
+failed requests offline: ["assets/chunk-FZYLJQ2Y.js","assets/chunk-4GOLCK77.js"]
+errors: ["console: Failed to load resource: net::ERR_FAILED","console: Failed to load resource: net::ERR_FAILED","console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:34687/assets/chunk-4GOLCK77.js","console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:34687/assets/chunk-4GOLCK77.js","console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:34687/assets/chunk-4GOLCK77.js"]
+== chores 1440 pages
+"Chores tools" -> CLICK FAILED locator.click: Timeout 8000ms exceeded.
+"History and performance" -> CLICK FAILED locator.click: Timeout 8000ms exceeded.
+"Backup and restore" -> CLICK FAILED locator.click: Timeout 8000ms exceeded.
+"Weather" -> sheet: Weather Show weather on Today No place yet. Use your location or searc
+failed requests offline: []
+errors: []
+
+
