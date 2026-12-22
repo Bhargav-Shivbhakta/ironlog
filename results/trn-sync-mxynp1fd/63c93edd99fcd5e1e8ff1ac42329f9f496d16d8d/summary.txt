@@ -1,0 +1,2 @@
+request: trn-sync-mxynp1fd by builder
+PASS 66s #1 cd test/rules && printf 'rules_version = "2";\nservice cloud.firestore { match /databases/{db}/documents { match /{d=**} { allow read, write: if true; } } }\n' > open.trn.rules && printf '{"firestore":{"rules":"open.trn.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.trn.json && firebase emulators:exec --config firebase.trn.json --only firestore --project demo-trn 'node --test ../../engines/training/test/offline-sync.emulator.test.js'

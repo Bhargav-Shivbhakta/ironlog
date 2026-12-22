@@ -1,0 +1,39 @@
+$ cd test/rules && printf 'rules_version = "2";\nservice cloud.firestore { match /databases/{db}/documents { match /{d=**} { allow read, write: if true; } } }\n' > open.trn.rules && printf '{"firestore":{"rules":"open.trn.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.trn.json && firebase emulators:exec --config firebase.trn.json --only firestore --project demo-trn 'node --test ../../engines/training/test/offline-sync.emulator.test.js'
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-trn", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode --test ../../engines/training/test/offline-sync.emulator.test.js[22m
+TAP version 13
+# Subtest: a set logged offline is kept on the device, shows on the first read back online, and reaches the server
+ok 1 - a set logged offline is kept on the device, shows on the first read back online, and reaches the server
+  ---
+  duration_ms: 973.639492
+  type: 'test'
+  ...
+# Subtest: a new visit after reconnecting (the store asks the server first) still shows the set
+ok 2 - a new visit after reconnecting (the store asks the server first) still shows the set
+  ---
+  duration_ms: 40.49732
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61260.535298
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+
+
