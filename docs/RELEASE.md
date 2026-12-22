@@ -107,9 +107,11 @@ node tools/release/owner-setup.js --owner <UID_OLD> --partner <UID_PARTNER> --pe
 ```
 
 Add `--mark-verified` if it says an email is not verified (your own two accounts only); it marks them only after you type APPLY. It creates, only where missing: each owner's
-`users/{uid}` doc, one household with both owners, the share docs, the partner **edit** switch for every app (today's two-owner
-household keeps what it has, DECISIONS 2026-12-18), the owner grant (every app; plan claims and the household plan) and the household
-people without a login (Chores). It ends with `OWNER SETUP COMPLETE`. Then both owners sign out and in again in the new app.
+`users/{uid}` doc, one household with both owners, the share docs at **view only** (the same default as every household, CEO
+2026-12-22: each person sets full edit per app themselves; the setup never does, and running it again never changes a choice), the
+owner grant (every app; plan claims and the household plan) and the household people without a login (Chores). **Note:** the new app
+has no screen for choosing view or edit per app yet, so until it does, neither person can edit the other's records.
+It ends with `OWNER SETUP COMPLETE`. Then both owners sign out and in again in the new app.
 
 - It runs with **your own** Google login, which has full admin rights on the project (fine for this one-time run). For less, make a
   service account with only *Cloud Datastore User* and *Firebase Authentication Admin*, and point `GOOGLE_APPLICATION_CREDENTIALS` at
@@ -139,13 +141,27 @@ people without a login (Chores). It ends with `OWNER SETUP COMPLETE`. Then both 
    their own (cardio entries, chore history or tasks without an id are numbered by position): an edit in the old Hub moves the numbers,
    so a later re-run could copy those again, and a later `--verify` fails once anything was edited in either app. A re-run after the
    app is released can only **add** records, never change one.
-4. **List it:** in `app/config.js` add the door id to `RELEASED` (e.g. `var RELEASED = ['schedule'];`), bump `?v=` of `app/config.js`
-   in `index.html` and `CACHE_NAME` in `/sw.js`, commit and push (or ask Claude to). Pages updates in about a minute.
-   Bumping `CACHE_NAME` makes the old Hub's worker delete every other cache on the site, the new app's too: each new app needs one
-   **online** open after every release before it works offline again. The old Hub is not affected.
+4. **List it** (and, the first time only, wire the old Hub).
+   - **First release only: apply the held live-file change**, `/home/claude/work/live-hub-routing.patch` (on the Claude workspace,
+     outside the repo). It is **never committed**: it contains the owners' names. It adds `app/config.js` + `app/old-routing.js` to the
+     Hub and to every old app page (at the very top), `app/old-writes.js` to the Hub, the new files to `/sw.js`, and deletes the old
+     root copy `budget.html`. From the repo root, on an up-to-date `main`:
+     ```
+     git apply --check /home/claude/work/live-hub-routing.patch    # prints nothing = it fits; if it fails, stop: it must be rebuilt
+     git apply /home/claude/work/live-hub-routing.patch
+     node tools/release/routing-check.js                            # without --patch now: the tree has the change
+     ```
+     Releasing from your own computer: copy the patch file there first (outside the repo). Later releases skip this step.
+   - In `app/config.js` add the door ids to `RELEASED`. Release 1:
+     `var RELEASED = ['clock', 'pledge', 'chores', 'budget', 'schedule', 'todo', 'water', 'skin', 'diet'];`
+   - Bump `?v=` of every changed file that `index.html` or an old page loads (`app/config.js` always; `app/old-routing.js` and
+     `app/old-writes.js` if changed since the last release) and `CACHE_NAME` in `/sw.js`; commit and push (or ask Claude to). Pages
+     updates in about a minute. Bumping `CACHE_NAME` makes the old Hub's worker delete every other cache on the site, the new app's
+     too: each new app needs one **online** open after every release before it works offline again. The old Hub is not affected.
 5. **Check on both phones:** the released app now **replaces** the old one (CEO 2026-12-21; `app/old-routing.js`): its tile, the Apps
    list, the phone home screen, a widget tap, a bookmark or home-screen icon of the old page (`apps/<app>.html`, `gym/`) all open the
-   new app's door. Every unreleased app still opens its old page, unchanged. The new app has **its own sign-in**: the first open on
+   new app's door. Every unreleased app still opens its old page, unchanged. Training's **Classic look** is dropped (CEO): it is a choice
+   saved on the phone for the old Training page, so once `training` is released those phones open the new Training too. The new app has **its own sign-in**: the first open on
    each phone asks once (each owner with their own account; the partner must not use the shared old login there), then it stays
    signed in; the old Hub keeps the shared old login. Your data is there.
    - The Hub's own **widget** of a released app is hidden (CEO 2026-12-21) on the Today page, the laptop widgets and the phone home
@@ -156,13 +172,15 @@ people without a login (Chores). It ends with `OWNER SETUP COMPLETE`. Then both 
 | `<app>` | Door id for `RELEASED` | Status |
 |---|---|---|
 | `schedule` | `schedule` | ready, gaps: categories, alternating Saturday, ticks past the day |
-| `todo` | `todo` | ready, gaps: lists, templates, sticky notes |
+| `todo` | `todo` | ready: lists and tasks; gap: templates (sticky notes are copied by `notes`) |
 | `chores` | `chores` | ready, gap: chores linked from Schedule |
 | `diet` | `diet` | ready, plus the owner's private Diet plan: the plan's phases become a Diet programme (`goals/menus`, "Use this phase"), the private daily goals and weight goal go on `goals/targets`; gaps: the old per-phase recipe menus (the new Diet's phases carry numbers only), pantry/progress (archive by design), AI key (re-enter) |
 | `training` | `training` | ready, plus the owner's private Training programme (`trainingPlan/plan`, checked day by day against the old app); gap: history trash (archive) |
-| `today` | `today` (also Calendar, Clock) | water; gap: Hub layouts, appearance, photos, insight settings, link rules |
-| `clock` | `today` (a route of it) | ready: reminders (alarms), focus sessions (each on the day the owners saw it: `--zone`, default this Mac's), timers, stopwatch, world cities, focus goal, history; gaps: a focus session running at copy time, unusable alarms or zones (reported) |
-| `calendar` | `today` (a route of it) | ready: birthdays and yearly days (household), their kinds, the oldest birthdays list when nothing newer exists; meetings are Schedule events (copied by `schedule`) |
+| `water` | `water` (its own door) | ready: days, drinks, goal, template (the Water part of `today` alone) |
+| `today` | `today` (also Calendar) | water, layouts, appearance; gap: photos, insight settings, link rules; not released yet |
+| `notes` | `today` (not released yet) | ready for Release 2: sticky notes and Checklists, verified field by field; gap: change history |
+| `clock` | `clock` (its own door) | ready: reminders (alarms), focus sessions (each on the day the owners saw it: `--zone`, default this Mac's), timers, stopwatch, world cities, focus goal, history; gaps: a focus session running at copy time, unusable alarms or zones (reported) |
+| `calendar` | `today` (a route of it) | ready: birthdays and yearly days (household), their kinds, the oldest birthdays list when nothing newer exists; meetings are Schedule events (copied by `schedule`, in a shape both Schedule and Calendar read) |
 | `budget` | `budget` | ready: every list, personal and shared; counts and money totals per person, space and month checked (never printed) |
 | `grocery` | `grocery` | ready: the engine's own import (products, pantry, weeks, lines, stock moves, settings with the cycle from the old code); counts, quantities and money (hidden) checked; gap: v1 documents (archive) |
 | `pledge` | `pledge` | ready: the engine's own move, one record per owner, deleted ones copied as deleted, prize photos copied as they were (inline); gap: pledges with no title/start or an unknown owner (reported) |
@@ -177,19 +195,26 @@ The copier adds no personal content to the repo, and its tests use made-up plans
 seed files, and `assets/skin-plan.js` holds the skin routine. Release 2 deletes the two seed files (DECISIONS 2026-12-17); git history
 keeps them until an approved history rewrite.
 
-Run `clock` and `calendar` before listing `today` (they are routes of the Today door): `today` copies water only.
+**Release 1** = `clock`, `pledge`, `chores`, `budget`, `schedule`, `todo`, `water`, `skin`, `diet`. Water and Clock have their own
+doors (`app/water/`, `app/clock/`): releasing them does **not** release Today or Calendar. Run `calendar` (and `today`) before listing
+`today`.
 
-Once **To-Do** or **Chores** is released, the old Hub's quick ways of adding write into the new app (CEO 2026-12-21,
-`app/old-writes.js`), never the old documents:
-- voice "add task", the title-bar Quick add and a sticky note made into a task create a task in the new To-Do (yours, the household's
-  when shared, or the household's with the partner as the assignee when the note's task is for them; for the partner's own space the
-  same way the new app writes for them, with its history entry);
-- voice "complete task" ticks the open task in the new To-Do (a repeating one makes its next one, as the app does);
-- voice "complete chore" ticks only a chore the new Chores shows as **due today**: the exact name first, then the one best match; when
-  two could be meant it asks which, and a chore not due today is left alone;
-- voice "undo" takes back the last of these, as before.
-A person name the new app does not know is refused in plain words. Not rerouted (they stay on the old lists, unseen by the new app):
-the Hub's link rules that make tasks (`linkApplyTasks`) and the old To-Do widgets, which are hidden once To-Do is released. Ctrl / Cmd / Shift-click on a released app's link opens it in a new tab, which also lands in the new door.
+Once an app is released, the old Hub's own ways of writing into it write the new app instead (`app/old-writes.js`), never the old
+documents:
+- **To-Do:** voice "add task" and "complete task", Quick add, a sticky note made into a task, the Calendar widget's "Task" add and
+  ticks, and the automatic link tasks (those made from a released app's old data are dropped: that data is no longer current);
+- **Chores:** voice "complete chore" and the widget tick, only for a chore the new Chores shows as due today (it asks when two fit);
+- **Water, Schedule, Pledge:** voice "log water", "tick a block", "tick a pledge" and "tick X"; automatic block ticks; events added,
+  changed or removed in the old Hub;
+- **Diet, Skin:** the voice food and routine commands. **Budget:** a finished Grocery trip's expense (bills are no longer paid from
+  the old data);
+- voice "undo" takes back the last of these.
+
+Limits: writing for the **other person** from the shared old login needs their edit switch for that app (view only by default, so until they turn it on), else it
+is refused in plain words; a pledge can only be ticked from its owner's own sign-in; the old Hub's screens do not show what was
+written to the new app (open the new app); the old Calendar page (not released) still writes only the old data; water logged in the old
+Training page is not seen by the new Water. Ctrl / Cmd / Shift-click on a released app's link opens a new tab, which also lands in the
+new door.
 
 Every copied record carries `deleted: false` and `v: 1` like a record the app makes itself (the app only lists records with
 `deleted == false`; the emulator test checks each copied collection that way).
@@ -241,13 +266,14 @@ in the app (Delete account), and it runs as usual (`functions/test/deletion-oldh
 
 ---
 
-## How this was tested (2026-12-18, fixes after the release review 2026-12-21)
+## How this was tested (2026-12-18; fixes after the release reviews 2026-12-21 and 2026-12-22)
 
 - Rules: `node tools/ci/submit.js --name rel-rules --preset rules` on GitHub (Firestore emulator): the old app's real paths and shapes
   (legacy.test.js), every other rules test, and the migration under the real rules (migrate.test.js).
-- The commands above end to end on the Auth + Firestore emulators with made-up accounts (`tools/release/e2e-emulator.js`).
+- The commands above end to end on the Auth + Firestore emulators with made-up accounts (`tools/release/e2e-emulator.js`), then every
+  Release 1 door opened in a browser on the copied data (`tools/release/door-probe.js`), in the same `firebase emulators:exec`.
 - Unit tests: `test/migration/release-migrate.test.js`, `tools/release/*.test.js`, `app/config.test.js`, `app/sw.test.js`.
-- Routing in a browser at 390 and 1440 (`node tools/release/routing-check.js --patch <held live-file patch>`): every entry point of each released app lands in its door, every unreleased one in its old page, voice add / Quick add / voice complete-chore write the new paths only, Ctrl-click opens a new tab in the door (laptop); unit tests `app/old-routing.test.js`. The old-Hub writes under the real rules: `test/rules/old-writes.test.js`.
+- Routing in a browser at 390 and 1440 (`node tools/release/routing-check.js --patch <held live-file patch>`): every entry point of each released app lands in its door, every unreleased one in its old page, voice add / Quick add / voice complete-chore / log water / tick a block / tick a pledge write the new paths only, the Classic look lands in the new Training, Ctrl-click opens a new tab in the door (laptop); unit tests `app/old-routing.test.js`. The old-Hub writes under the real rules: `test/rules/old-writes.test.js`.
 - Indexes: `tools/release/legacy-paths.test.js` lists every query the old code runs and checks `firestore.indexes.json` keeps each
   one's index (the emulator does not enforce indexes, so this is a static check, not a live one).
 - Account deletion guard: `functions/test/deletion-oldhub.test.js` (in-memory database; not run against the real Admin SDK).

@@ -81,3 +81,41 @@ test('a sticky note made into a task for the partner (review 4): a household tas
   const t = await read(g.path); assert.match(g.path, /^households\/h1\/tasks\//); assert.equal(t.owner, null); assert.deepEqual(t.assignees, ['B']); assert.equal(t.givenBy, 'A'); assert.equal(t.notes, 'line two');
   assert.equal((await M.addTask(io(), { profile: 'Alex', title: 'x', to: 'Nobody' })).error, 'unknown person');
 });
+
+// app/old-writes-engines.js (the new apps' own engines on the old Hub's database) and the link-rule writes, under the REAL rules.
+// Made-up data. The signed-in old login is A; "Sam" (B) is written only where B's share level for that kind is edit.
+const E = () => import(pathToFileURL(path.join(__dirname, '../../app/old-writes-engines.js')).href);
+const eio = () => ({ ...io(), today: () => '2027-01-04', now: (() => { let t = Date.parse('2027-01-04T12:00:00Z'); return () => (t += 7); })() });
+const seed = async (p, d) => getEnv().withSecurityRulesDisabled(async (c) => { await c.firestore().doc(p).set({ createdBy: 'A', updatedBy: 'A', createdAt: new Date(), updatedAt: new Date(), deleted: false, v: 1, ...d }); });
+
+test('voice log water: own, and the other person only with their edit switch (history entry); refused in plain words otherwise', async () => {
+  const M = await E();
+  const mine = await M.logWater(eio(), { profile: 'Alex', ml: 500 }); assert.equal(mine.ok, true, mine.message); assert.equal((await read('users/A/water/2027-01-04')).totalMl, 500);
+  await mine.undo(); assert.equal((await read('users/A/water/2027-01-04')).totalMl, 0);
+  const no = await M.logWater(eio(), { profile: 'Sam', ml: 250 }); assert.equal(no.ok, false); assert.match(no.message, /not allowed edits/);
+  // the other person's plan (a water write is a paid kind: the rules ask the DATA OWNER's entitlements)
+  await seed('entitlements/B', { effective: { b: 4102444800, d: 4102444800, h: 4102444800 } });
+  await seed('users/B/shares/water', { owner: 'B', level: 'edit' });
+  const yes = await M.logWater(eio(), { profile: 'Sam', ml: 250 }); assert.equal(yes.ok, true, yes.message);
+  const d = await read('users/B/water/2027-01-04'); assert.equal(d.totalMl, 250); assert.equal(d.createdBy, 'A'); assert.equal((await read('users/B/changes/' + d.lastChangeId)).docId, '2027-01-04');
+});
+test('voice tick a block and tick a pledge: written by the new engines and allowed by the rules', async () => {
+  const M = await E();
+  await seed('users/A/routines/Monday', { owner: 'A', weekday: 'Monday', set: 'main', variants: null, blocks: [{ id: 'bk1', start: '07:00', end: '08:00', activity: 'Gym' }] });
+  const day = await M.scheduleDay(eio(), { profile: 'Alex' }), r = await day.set('bk1', true); assert.equal(r.ok, true, r.message);
+  assert.equal((await read('users/A/blockDone/2027-01-04_bk1')).done, true);
+  await seed('users/A/pledges/pl1', { owner: 'A', title: 'Read a page', kind: 'own', start: '2027-01-01', length: 30, days: [0, 1, 2, 3, 4, 5, 6], log: {} });
+  const l = await M.pledgeList(eio(), { profile: 'Alex' }), t = await l.tick('pl1'); assert.equal(t.ok, true, t.message);
+  assert.equal((await read('users/A/pledges/pl1')).log['2027-01-04'], 1);
+});
+test('voice food and a new Diet quick entry: allowed by the rules', async () => {
+  const M = await E(), r = await M.diet(eio(), { profile: 'Alex', kind: 'add', o: { name: 'Toast', kcal: '200', protein: '6' } }); assert.equal(r.ok, true, r.message);
+  const rows = []; await getEnv().withSecurityRulesDisabled(async (c) => { (await c.firestore().collection('users/A/diary').get()).forEach((d) => rows.push(d.data())); });
+  assert.equal(rows.filter((x) => x.name === 'Toast' && !x.deleted).length, 1);
+});
+test('events added in the old Hub: the record both new Schedule and new Calendar read (old fields and the new shape)', async () => {
+  const M = await W(), ev = { id: 'ev9', kind: 'event', title: 'Dinner', date: '2027-01-08', time: '19:00', endTime: '20:00', recurring: false, shared: true };
+  await M.mirrorEvents(io(), [{ profile: 'Alex', before: [], after: [ev, { id: 'ev10', kind: 'event', title: 'Gym', date: '2027-01-09', time: '07:00', recurring: false, ownerProfile: 'alex' }] }]);
+  const s = await read('households/h1/events/ev9'); assert.equal(s.date, '2027-01-08'); assert.deepEqual(s.start, { date: '2027-01-08', time: '19:00' }); assert.equal(s.shared, true);
+  assert.equal((await read('users/A/events/ev10')).start.date, '2027-01-09');
+});

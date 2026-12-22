@@ -299,7 +299,7 @@ async function todoEngine(old, out, ctx) {
 // every old event, on the days the OLD app showed it (its own rule), in the new Schedule and in the new Calendar
 async function eventsEngines(old, out, ctx) {
   const { createSchedule } = await esm('engines/schedule/index.js'), { createCalendar } = await esm('engines/calendar/index.js'), { eventOccursOn, eventsForDate } = await esm('engines/schedule/agenda.js');
-  let want = 0, sched = 0, cal = 0;
+  let want = 0, sched = 0, cal = 0, once = 0;
   for (const [n, uid] of people(ctx)) {
     const key = Object.keys(old).find((p) => p.toLowerCase() === 'schedule-profiles/' + n + '/data/events'), mine = (key ? payload(old[key]) || [] : []).filter((e) => e && e.kind !== 'task' && (e.shared || !e.ownerProfile || ctx.uidOf(e.ownerProfile) === uid));
     if (!mine.length) continue;
@@ -310,10 +310,10 @@ async function eventsEngines(old, out, ctx) {
       if (!days.length) continue;
       const C = createCalendar({ store: st, today: () => from, me: uid, people: ids(ctx), partnerId: ids(ctx).find((u) => u !== uid) || null }); await C.load();
       const inCal = new Set((await C.range(from, days[days.length - 1])).filter((x) => x.ref === o.id || x.ref === String(o.id)).map((x) => x.date));
-      for (const d of days) { want++; if (eventsForDate(d, { events: await S.eventsFor(d) }).some((x) => x.id === String(o.id))) sched++; if (inCal.has(d)) cal++; }
+      for (const d of days) { want++; if (eventsForDate(d, { events: await S.eventsFor(d) }).some((x) => x.id === String(o.id))) sched++; if (inCal.has(d)) cal++; const day = await S.day(d); if ([...day.items, ...day.allDay].filter((x) => x.type !== 'travel' && x.title === o.title).length === 1) once++; }
     }
   }
-  return [row('event days the new Schedule shows (next 10 weeks of each event)', want, sched), row('event days the new Calendar shows (the same days)', want, cal)];
+  return [row('event days the new Schedule shows (next 10 weeks of each event)', want, sched), row('event days the new Calendar shows (the same days)', want, cal), row('event days listed exactly once in the new Schedule day view', want, once)];
 }
 async function skinEngine(old, out, ctx) {
   const { createSkin, tableFrom } = await esm('engines/skin/engine.js'), fs = require('fs');

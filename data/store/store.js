@@ -19,6 +19,8 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   const pendingCbs = new Set();
   const setPending = (n) => { pending = n; for (const cb of [...pendingCbs]) cb(n); };
   const watches = new Map();       // key -> {off, cbs:Set, kind, owner, coll}
+  const seen = new Set();          // queries the server has answered since the page was last shown
+  bus?.on?.('app.visible', () => seen.clear());
   const failureCbs = new Set();
   const stats = () => ({ ...backend.stats(), listeners: watches.size, pending });
   const budget = createBudget({ backend, listeners: () => watches.size, report: telemetry });
@@ -30,6 +32,8 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   }
   // Is this person allowed to touch that space? Own and household are open; the partner's goes through `permit`.
   function allow(action, loc, kind) {
+    // household records: the plug may say "view only" (firestore.rules householdMay is the server's word for it)
+    if (loc.scope === 'household' && action === 'write' && plugs.household && plugs.household(kind, loc.path.slice(loc.path.lastIndexOf('/') + 1)) === false) throw err('permission-denied', 'View only. Ask for full edit in Sharing.');
     if (loc.scope !== 'partner') return;
     if (loc.k.share !== 'S') throw err('permission-denied', `${kind} is never shared`);
     if (!plugs.permit || plugs.permit(action, kind, loc.owner) !== true) throw err('permission-denied', `no ${action} access to ${kind} of ${loc.owner}`);
@@ -124,7 +128,16 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   }
   async function query(kind, where = [], o = {}) {
     const s = session(); const loc = locate(kind, null, o.owner, s); allow('read', loc, kind);
-    return (await backend.query(loc.coll, toQuery(where, o), { source: o.source })).map(rec);
+    const q = toQuery(where, o);
+    if (o.source) return (await backend.query(loc.coll, q, { source: o.source })).map(rec);
+    // No source named: a new device's cache is empty (or partial), so each query asks the server once per
+    // page visit, then reads the cache. Offline, or if the server can't answer, the cache answers.
+    const key = `${s.uid}|${loc.coll}|${JSON.stringify(q)}`;
+    if (!seen.has(key) && backend.online()) {
+      try { const rows = await backend.query(loc.coll, q, { source: 'server' }); seen.add(key); return rows.map(rec); }
+      catch (e) { telemetry({ kind: 'firstReadFailed', code: e.code, coll: loc.coll }); }
+    }
+    return (await backend.query(loc.coll, q, { source: 'cache' })).map(rec);
   }
   function watch(kind, where, cb, o = {}) {
     const s = session(); const loc = locate(kind, null, o.owner, s); allow('read', loc, kind);

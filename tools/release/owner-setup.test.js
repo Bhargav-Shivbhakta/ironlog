@@ -4,7 +4,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { testCtx } = require('../../functions/test/support/ctx');
-const { PARTNER_APPS, SHAREABLE } = require('../../functions/config/sharing');
+const { SHAREABLE } = require('../../functions/config/sharing');
 const core = require('./owner-setup-core');
 
 const UNTIL = Date.UTC(2099, 11, 31);
@@ -15,7 +15,7 @@ test('dry run reads only and lists every missing step; apply does them; a second
   const ctx = fresh();
   const p = await core.plan(ctx, O);
   assert.deepEqual(p.steps.slice(0, 4).map((s) => s.do), ['userDoc', 'userDoc', 'createHousehold', 'joinHousehold']);
-  assert.equal(p.steps.filter((s) => s.do === 'partnerEdit').length, 2 * Object.keys(PARTNER_APPS).length);
+  assert.equal(p.steps.filter((s) => s.do === 'partnerEdit').length, 0, 'the setup never gives edit');
   assert.equal(ctx._.db.read('users/uidA'), undefined, 'plan wrote nothing');
   const r = await core.apply(ctx, O); assert.equal(r.ok, true, JSON.stringify(r.left));
   const ua = ctx._.db.read('users/uidA'), ub = ctx._.db.read('users/uidB');
@@ -24,7 +24,8 @@ test('dry run reads only and lists every missing step; apply does them; a second
   assert.ok(ctx._.db.read(`households/${hid}/members/uidA`) && ctx._.db.read(`households/${hid}/members/uidB`));
   for (const u of ['uidA', 'uidB']) {
     for (const k of SHAREABLE) assert.ok(ctx._.db.read(`users/${u}/shares/${k}`), u + ' share ' + k);
-    for (const app of Object.keys(PARTNER_APPS)) for (const k of PARTNER_APPS[app]) assert.equal(ctx._.db.read(`users/${u}/shares/${k}`).level, 'edit', u + ' ' + k);
+    // CEO 2026-12-22: the copied household starts view-only, like everyone else
+    for (const k of SHAREABLE) assert.equal(ctx._.db.read(`users/${u}/shares/${k}`).level, 'view', u + ' ' + k);
     const e = ctx._.db.read(`entitlements/${u}`); assert.equal(e.grants.owner.h, UNTIL); assert.ok(e.effective.b > 0 && e.effective.d > 0 && e.effective.h > 0);
     assert.ok(ctx._.claims[u].ent.h > 0, 'claim published');
   }
@@ -67,4 +68,11 @@ test('the plan claim keeps the account\'s other claims (setCustomUserClaims repl
   await core.apply(ctx, O);
   assert.equal(ctx._.claims.uidA.admin, true); assert.ok(ctx._.claims.uidA.ent.h > 1, 'billing claim is new, not the old one');
   assert.equal(ctx._.claims.uidB.admin, undefined);
+});
+
+test('running the setup again never changes a share a person has set themselves (edit stays edit, none stays none)', async () => {
+  const ctx = fresh(); await core.apply(ctx, O);
+  for (const [k, level] of [[SHAREABLE[0], 'edit'], [SHAREABLE[1], 'none']]) await ctx.db.doc(`users/uidA/shares/${k}`).set({ level }, { merge: true });
+  await core.apply(ctx, O);
+  assert.equal(ctx._.db.read(`users/uidA/shares/${SHAREABLE[0]}`).level, 'edit'); assert.equal(ctx._.db.read(`users/uidA/shares/${SHAREABLE[1]}`).level, 'none');
 });

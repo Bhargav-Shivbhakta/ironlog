@@ -44,7 +44,7 @@ function runChecks(exp, out, cfg, reported) {
   add('Personal records whose owner is not the space owner', 0, Object.keys(o).filter(p => /^users\//.test(p) && o[p].owner !== p.split('/')[1]).length);
   const people = new Set(Object.keys(o).filter(p => /\/people\//.test(p)).map(p => p.split('/').pop()));
   add('Household records whose owner is not null or a household person', 0, Object.keys(o).filter(p => /^households\/[^/]+\/[^/]+\/[^/]+$/.test(p) && !exempt(p) && !(o[p].owner === null || people.has(o[p].owner))).length);
-  add('Share docs (one per shareable kind per person, all edit)', cfg.people ? Object.keys(cfg.people).length * SHAREABLE.length : 0, Object.keys(o).filter(p => /^users\/[^/]+\/shares\//.test(p) && o[p].level === 'edit').length);
+  add('Share docs (one per shareable kind per person, all view only)', cfg.people ? Object.keys(cfg.people).length * SHAREABLE.length : 0, Object.keys(o).filter(p => /^users\/[^/]+\/shares\//.test(p) && o[p].level === 'view').length);
   add('Records without migratedFrom', 0, Object.keys(o).filter(p => !o[p].migratedFrom).length);
   return { rows, reported, pass: rows.every(r => r.pass) };
 }

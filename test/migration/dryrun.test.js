@@ -70,9 +70,10 @@ test('undo list holds only converter records and covers all of them', () => {
   const o = get().docs; assert.strictEqual(undoList(o).length, Object.keys(o).length);
   assert.deepStrictEqual(undoList({ 'users/x/keep/1': { owner: 'x' } }), []);
 });
-test('share docs: one per shareable kind per person at edit, and the list equals the rules file', () => {
+test('share docs: one per shareable kind per person at view, and the list equals the rules file', () => {
   const o = get().docs;
   assert.strictEqual(Object.keys(o).filter(p => /\/shares\//.test(p)).length, 2 * SHAREABLE.length);
+  assert.strictEqual(Object.keys(o).filter(p => /\/shares\//.test(p) && o[p].level !== 'view').length, 0, 'the copied household starts view-only (CEO 2026-12-22)');
   const rules = fs.readFileSync(path.join(__dirname, '..', '..', 'firestore.rules'), 'utf8');
   const start = rules.indexOf('function shareableKind'), body = rules.slice(start, rules.indexOf('];', start));
   const inRules = [...body.matchAll(/'([A-Za-z]+)'/g)].map(m => m[1]).sort();

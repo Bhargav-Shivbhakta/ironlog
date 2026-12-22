@@ -265,3 +265,25 @@ test('restore: a partner restore needs permit(write) and writes a "restored" his
   const nohist = partnerSetup({ level: 'edit', plug: { historyEntry: undefined } });
   await assert.rejects(nohist.store.restore({ kind: 'cardio', id: 'c1', owner: 'alice' }), /history/);
 });
+
+test('a new device sees copied records: each query asks the server once per page visit, then the cache', async () => {
+  const server = createMemoryServer({ clock: () => 1000 });
+  const old = setup({ server }); await old.store.create('chores', { name: 'Bins' }); await settle();
+  const fresh = setup({ server });
+  assert.deepEqual((await fresh.store.query('chores')).map((r) => r.name), ['Bins']);
+  const reads = fresh.backend.stats().reads;
+  await fresh.store.query('chores'); assert.equal(fresh.backend.stats().reads, reads, 'second time is from the cache');
+  await old.store.create('chores', { name: 'Dishes' }); await settle();
+  assert.equal((await fresh.store.query('chores')).length, 1);
+  fresh.bus.emit('app.visible', {}); await fresh.bus.idle();
+  assert.equal((await fresh.store.query('chores')).length, 2, 'asked again after the page comes back');
+});
+
+test('offline, or when the server cannot answer, a query still answers from the cache', async () => {
+  const a = setup(); await a.store.create('chores', { name: 'Bins' }); await settle();
+  await a.backend.setOnline(false);
+  assert.equal((await a.store.query('chores')).length, 1);
+  await a.backend.setOnline(true);
+  const real = a.backend.query; a.backend.query = async (c, q, o) => { if (o.source === 'server') throw Object.assign(new Error('down'), { code: 'unavailable' }); return real(c, q, o); };
+  assert.equal((await a.store.query('chores')).length, 1);
+});

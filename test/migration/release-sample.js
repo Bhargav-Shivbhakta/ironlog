@@ -22,7 +22,7 @@ function releaseSample() {
     list.push(one('one', { reminderMinutes: 30, location: 'Room 1', link: 'https://example.test', notes: null }), one('noend', { endTime: null }), one('late', { time: '23:40', endTime: null }), one('allday', { time: null, endTime: null }),
       one('daily', rep('daily')), one('weekly', rep('weekly')), one('monthly', rep('monthly')), one('yearly', rep('yearly')), one('fortnight', rep('every2weeks')),
       one('weekday', rep('weekly', { weekday: 5 })), one('until', rep('daily', { repeat: { type: 'daily', until: '2027-01-15' } })), one('old', { recurring: true, startDate: '2027-01-11', date: null, repeat: undefined, weekday: 1 }),
-      one('both', { shared: true }), one('past', { date: '2025-03-04' }));
+      one('both', { shared: true, time: '09:00', endTime: '09:30' }), one('past', { date: '2025-03-04' }));
     docs[k] = j(list); }
   // Training settings (made-up): the app reads them as units / startOverride (copiers review 2)
   docs['profiles/alex/meta/exerciseUnits'] = { byId: { sq: 'lb', bp: null } };

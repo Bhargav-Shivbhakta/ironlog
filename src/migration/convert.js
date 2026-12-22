@@ -20,11 +20,11 @@ function makeCtx(cfg) {
 function convert(exp, cfg) {
   const docs = exp.docs || {}, ctx = makeCtx(cfg), uids = ctx.uids;
   const s = sink(cfg.time);
-  // Step 5 of 4.1: household, members, people, and a share doc at 'edit' for every shareable kind for each person.
+  // Step 5 of 4.1: household, members, people, and a share doc at 'view' for every shareable kind for each person (CEO 2026-12-22).
   s.put('households/' + cfg.hid, null, ctx.pivot, { name: 'Home' }, 'setup');
   uids.forEach(u => {
     s.put('households/' + cfg.hid + '/members/' + u, null, ctx.pivot, { uid: u }, 'setup');
-    SHAREABLE.forEach(k => s.put('users/' + u + '/shares/' + k, u, u, { level: 'edit' }, 'setup'));
+    SHAREABLE.forEach(k => s.put('users/' + u + '/shares/' + k, u, u, { level: 'view' }, 'setup'));
   });
   Object.keys(cfg.noLogin || {}).forEach(n => s.put('households/' + cfg.hid + '/people/' + cfg.noLogin[n], null, ctx.pivot, { name: n }, 'apps/chores/data/people'));
   convertTraining(docs, ctx, s); convertDiet(docs, ctx, s); convertChores(docs, ctx, s); convertEvents(docs, ctx, s); convertTasks(docs, ctx, s);

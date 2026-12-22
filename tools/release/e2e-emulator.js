@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // The CEO's release commands end to end, on the Auth + Firestore emulators with the REAL firestore.rules (run by
-// `firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node ../../tools/release/e2e-emulator.js"`, see docs/RELEASE.md
+// `firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js && node tools/release/door-probe.js"`, see docs/RELEASE.md
 // "How this was tested"). Made-up accounts and data only. Steps: two accounts, the old tree seeded under the first; owner-setup dry run
 // (writes nothing) then --apply; for every ready app migrate-app dry run (writes nothing), --run, --verify; the old tree is unchanged;
 // an app without a converter is refused.
@@ -68,7 +68,7 @@ const count = async (col) => (await db.collection(col).get()).size;
     ok(r.code === 0 && toCopy(r.out) === 0 && /\| \d+ \| [1-9]/.test(r.out), `${app}: a second dry run has nothing left to copy (all "already copied")`);
   }
   ok((await oldTree(uid.alex)) === before, 'the old tree is exactly as before');
-  const notReady = Object.keys(require('./apps').NOT_READY)[0] || 'notes';                // every app has a copier now: an unknown one is refused the same way
+  const notReady = Object.keys(require('./apps').NOT_READY)[0] || 'nosuchapp';           // every app has a copier now: an unknown one is refused the same way
   r = cli('migrate-app.js', [notReady, ...emu], login('alex')); ok(r.code === 2 && /not ready|unknown app/.test(r.out), 'an app without a converter is refused before sign-in (' + notReady + ')');
   r = cli('migrate-app.js', ['schedule', ...emu], login('sam')); ok(r.code === 2 && /different account/.test(r.out), 'signing in as the wrong person stops');
   const fails = results.filter((x) => !x[0]).length;

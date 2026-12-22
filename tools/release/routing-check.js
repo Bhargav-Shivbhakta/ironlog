@@ -76,6 +76,7 @@ const settle = (p) => p.waitForTimeout(1200);
     await p.goto(BASE + 'apps/budget.html?old=1&profile=Bhargav', { waitUntil: 'commit' }); await settle(p); ok(p.url().startsWith(BASE + 'apps/budget.html'), `${width}: ?old=1 opens the old page anyway`);
     // 2. the Hub's opener, for each old page
     for (const rel of Object.keys(PAGES)) {
+      if (rel.endsWith('/') && !expect(PAGES, rel, RELEASED)) continue;      // the test server has no folder index for the old page
       await hub(); await p.evaluate((u) => window.openAppFrame(u, 'x'), rel + '?profile=Bhargav'); await settle(p);
       const want = expect(PAGES, rel, RELEASED), url = p.url(), frame = await p.evaluate(() => { const f = document.getElementById('app-frame-iframe'); return f ? f.getAttribute('src') || '' : ''; });
       ok(want ? url === want : url.startsWith(BASE + 'index.html') && frame.indexOf(rel) > -1, `${width}: Hub opens ${rel} -> ${want ? 'new door' : 'old page in the app viewer'} (${url.replace(BASE, '')} ${frame})`);
@@ -141,7 +142,7 @@ const settle = (p) => p.waitForTimeout(1200);
     wr = await writes(() => window.voiceCompleteChore('Test later'));
     ok(!wr.some((x) => /choreLog|chores\/c-later/.test(x)), `${width}: voice "complete chore" leaves a chore that is not due today alone`);
     // 6c. voice "log water", "tick a block" and "tick a pledge" write the new Water, Schedule and Pledge, never the old documents
-    const OLD = /hub-profiles|templateLog|schedule-profiles|pledge-profiles|apps\/pledge/;
+    const OLD = /hub-profiles\/[^/]+\/data\/water|templateLog|schedule-profiles|pledge-profiles|apps\/pledge/;      // (the Hub's own link state is not app data)
     for (const [what, fn, re] of [['log water', () => VOICE_AI_ACTIONS.log_water({ ml: 250 }), /^W users\/u1\/water\//], ['tick a block', () => window.voiceTickBlock('Stretch', true), /^W users\/u1\/blockDone\//], ['tick a pledge', () => window.voiceTickPledge('Read a page'), /^W users\/u1\/pledges\/pl-rc$/]]) {
       wr = await writes(fn);
       ok(wr.some((x) => re.test(x)) && !wr.some((x) => OLD.test(x)), `${width}: voice "${what}" -> the new app (${wr.join(' ; ').slice(0, 160) || 'no writes'})`);

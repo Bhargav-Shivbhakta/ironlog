@@ -391,13 +391,13 @@ test('verify reads back only this app\'s records: another app\'s copies in a sha
 });
 
 // Calendar check A13 and the Release 1 rule "copy -> the app's real engine shows it" (tools/release/app-view.js builds the real store)
-test('copied events, every old shape: the new Schedule and the new Calendar show them on the days the old app did', async () => {
+test('copied events, every old shape: the new Schedule and the new Calendar show them on the days the old app did, each once', async () => {
   const { sessions, cfg } = world(); const p = await core.plan('schedule', sessions, cfg); await core.write(p, sessions, () => NOW);
   const rows = (await core.verify('schedule', sessions, cfg)).rows.filter((r) => /event days/.test(r.name));
-  assert.equal(rows.length, 2); for (const r of rows) { assert.ok(r.old > 100, r.name + ' compared ' + r.old); assert.equal(r.new, r.old, r.name); }
+  assert.equal(rows.length, 3); for (const r of rows) { assert.ok(r.old > 100, r.name + ' compared ' + r.old); assert.equal(r.new, r.old, r.name); }
 });
 test('copy -> each Release 1 app\'s own engine loads it (no row empty, none failing)', async () => {
-  const need = { clock: /reminders the list shows/, pledge: /new Pledge lists/, chores: /new Chores loads/, budget: /own items each person sees/, schedule: /event days the new Schedule/, todo: /new To-Do loads/, water: /drunk total/, skin: /new Skin loads/, diet: /diary entries/, notes: /notes each person sees/ };
+  const need = { clock: /reminders the list shows/, pledge: /new Pledge lists/, chores: /new Chores loads/, budget: /own items each person sees/, schedule: /event days the new Schedule/, todo: /new To-Do loads/, water: /drunk total/, skin: /new Skin loads/, diet: /diary entries on each/, notes: /notes each person sees/ };
   for (const [app, re] of Object.entries(need)) {
     const { sessions, cfg } = world(); const p = await core.plan(app, sessions, cfg); await core.write(p, sessions, () => NOW);
     const v = await core.verify(app, sessions, cfg), r = v.rows.find((x) => re.test(x.name));

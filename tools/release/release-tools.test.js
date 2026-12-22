@@ -22,8 +22,8 @@ test('migrate-app reads the public web settings from assets/firebase-config.js (
 });
 test('owner-setup: dry run by default, two accounts required, --until parsed, names only typed', () => {
   const o = setup.args(['--owner', 'uA', '--partner', 'uB', '--person', 'Jo']);
-  assert.equal(o.apply, false); assert.equal(o.partnerEdit, true); assert.deepEqual(o.people, ['Jo']); assert.equal(o.untilMs, Date.parse('2099-12-31T23:59:59Z'));
-  assert.equal(setup.args(['--owner', 'a', '--partner', 'b', '--no-partner-edit', '--apply']).partnerEdit, false);
+  assert.equal(o.apply, false); assert.ok(!('partnerEdit' in o), 'the setup never gives edit (CEO 2026-12-22)'); assert.deepEqual(o.people, ['Jo']); assert.equal(o.untilMs, Date.parse('2099-12-31T23:59:59Z'));
+  assert.equal(setup.args(['--owner', 'a', '--partner', 'b', '--apply']).apply, true); assert.throws(() => setup.args(['--owner', 'a', '--partner', 'b', '--no-partner-edit']), /unknown option/);
   assert.throws(() => setup.args(['--owner', 'a']), /usage/); assert.throws(() => setup.args(['--owner', 'a', '--partner', 'b', '--until', 'soon']), /YYYY-MM-DD/);
 });
 test('secrets-check: every secret the functions define, missing ones listed (names only)', () => {
