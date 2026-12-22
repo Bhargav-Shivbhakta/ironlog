@@ -1,0 +1,7 @@
+$ node tools/test/launch/a17-tokens.js schedule && node --test engines/*/test/*.test.js features/*/*.test.js > /tmp/t.log 2>&1; s=$?; grep -E '^# (pass|fail)|^not ok' /tmp/t.log; exit $s
+info schedule: 446 kit tokens; 53 files scanned
+PASS schedule: hand-written design values 0 {}
+# pass 1640
+# fail 0
+
+

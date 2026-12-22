@@ -1,0 +1,15 @@
+request: bs-parity4-mxytxbav by builder
+FAIL 1035s #1 node features/schedule/parity-check.js
+    FAIL phone s.ce.edit (never shown) rows SCH-005
+    FAIL phone s.rt.save (never shown) rows SCH-052 SCH-063 SCH-066 SCH-067
+    FAIL phone s.rt.del (never shown) rows SCH-064
+    FAIL phone s.rt.cats (never shown) rows SCH-069
+    FAIL phone s.ft.fit (not on screen after s.menu|more > s.ft.open > s.ft.fit) rows SCH-120
+    FAIL phone s.bn.done (not on screen after s.b.open~Parity event > fill:#ev-s=@soon > s.ev.save > esc > s.bn.done) rows SCH-141
+    FAIL laptop s.lk.tick (not on screen after s.lpsel~chore > s.lk.tick) rows SCH-045 SCH-046 SCH-047 SCH-048 SCH-085
+    FAIL 7
+PASS 322s #2 node features/schedule/view-only-check.js
+PASS 18s #3 node tools/test/view-only.js schedule
+PASS 15s #4 node tools/test/ui-check.js app/schedule/index.html --widths 390,1440 --no-toast
+PASS 160s #5 node features/budget/laptop-check.js
+PASS 95s #6 node tools/test/launch/a17-tokens.js schedule && node --test engines/*/test/*.test.js features/*/*.test.js > /tmp/t.log 2>&1; s=$?; grep -E '^# (pass|fail)|^not ok' /tmp/t.log; exit $s
