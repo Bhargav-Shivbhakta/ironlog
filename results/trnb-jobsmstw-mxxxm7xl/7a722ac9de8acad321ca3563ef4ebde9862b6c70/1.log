@@ -1,0 +1,105 @@
+$ node tools/test/ui-check.js 'app/index.html?widgets=training:M' --widths 390,1440 --jobs tools/test/jobs/training-m.json --max 40
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(29) toast:n/a jobs:PASS(5) js:FAIL(9)
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(79) toast:n/a jobs:PASS(5) js:FAIL(14)
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(17) toast:n/a jobs:FAIL(5/5) js:FAIL(15)
+  warn overlap: clipped Today pages 2730>390
+  FAIL jobs: M M: Check in, then Save: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: M M: Start guided in one tap (after the check-in): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: M M: Log set in one tap: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: M M: Preview: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: M M: Goals from the ring: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 0 (limit 2), weekly 0 (limit 3), 5 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a jobs:FAIL(1/5) js:FAIL(16)
+  FAIL jobs: M M: Preview: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(25) toast:n/a jobs:PASS(5) js:FAIL(12)
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(73) toast:n/a jobs:PASS(5) js:FAIL(14)
+  taps: real max daily 2 (limit 2), weekly 0 (limit 3), 5 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+RESULT: FAIL (8 failing checks, 3 warnings)
+
+

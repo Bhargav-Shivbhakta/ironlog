@@ -1,0 +1,28 @@
+$ node tools/test/ui-check.js 'app/index.html?widgets=training:W' --widths 1440 --jobs tools/test/jobs/training-wide.json --max 40
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(81) toast:PASS jobs:PASS(3) js:FAIL(3)
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 368>358
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:PASS jobs:PASS(3) js:FAIL(7)
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 366>356
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(79) toast:PASS jobs:PASS(3) js:FAIL(5)
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 367>357
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+RESULT: FAIL (3 failing checks, 3 warnings)
+
+
