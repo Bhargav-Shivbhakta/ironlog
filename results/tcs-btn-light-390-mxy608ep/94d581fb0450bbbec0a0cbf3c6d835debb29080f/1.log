@@ -1,0 +1,34 @@
+$ THEME=light WIDTHS=390 node tools/test/buttons.js app/index.html
+buttons.js: 665 control-state measurements (449 labels, 517 icons) over app/index.html · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: MISSING app/index.html precision light: meta=light css=light only; app/index.html almanac light: meta=light css=light only; app/index.html daylight light: meta=light css=light only
+not shown (could not be brought into view uncovered): 442
+behind an open sheet (measured in the rest scene instead): 127
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/index.html 390 precision light  rest 0s 0
+app/index.html 390 precision light  quick 23s 54
+app/index.html 390 precision light  banner 8s 76
+app/index.html 390 precision light  edit 19s 94
+app/index.html 390 precision light  wset 23s 126
+app/index.html 390 precision light  gallery 22s 149
+app/index.html 390 precision light  gallery2 26s 254
+app/index.html 390 precision light  paywall 20s 258
+app/index.html 390 almanac light  rest 18s 258
+app/index.html 390 almanac light  quick 23s 303
+app/index.html 390 almanac light  banner 20s 325
+app/index.html 390 almanac light  edit 20s 343
+app/index.html 390 almanac light  wset 22s 355
+app/index.html 390 almanac light  gallery 24s 373
+app/index.html 390 almanac light  gallery2 27s 478
+app/index.html 390 almanac light  paywall 22s 485
+app/index.html 390 daylight light  rest 18s 485
+app/index.html 390 daylight light  quick 26s 540
+app/index.html 390 daylight light  banner 22s 562
+app/index.html 390 daylight light  edit 21s 590
+app/index.html 390 daylight light  wset 24s 614
+app/index.html 390 daylight light  gallery 23s 627
+app/index.html 390 daylight light  gallery2 29s 732
+app/index.html 390 daylight light  paywall 21s 736
+
+
