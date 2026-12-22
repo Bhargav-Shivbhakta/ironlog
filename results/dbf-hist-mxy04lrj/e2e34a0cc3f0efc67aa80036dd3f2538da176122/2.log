@@ -1,0 +1,12 @@
+$ node tools/test/training-taps.js tools/test/jobs/diet-cook.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+FAIL precision 390 | weekly 3 taps | C4 Take a recipe out of my meal, inside Cook | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | weekly 3 taps | C5 Add a recipe to my meal, inside Cook | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | weekly 2 taps | C6 Create a meal for the other person | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 3 taps | M1 Add a meal for the other person with rule, icon and Schedule link | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 3 taps | C4 Take a recipe out of my meal, inside Cook | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | weekly 3 taps | C5 Add a recipe to my meal, inside Cook | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | weekly 2 taps | C6 Create a meal for the other person | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 3 taps | M1 Add a meal for the other person with rule, icon and Schedule link | locator.click: Timeout 3000ms exceeded.
+diet-cook.json: 22 job runs, 14 passed, 8 failed; 11 jobs (1 daily, max 2 taps; 10 weekly, max 3 taps)
+
+

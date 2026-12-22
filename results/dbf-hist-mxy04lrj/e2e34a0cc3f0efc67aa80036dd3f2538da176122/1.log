@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/diet-history.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+diet-history.json: 14 job runs, 14 passed, 0 failed; 7 jobs (1 daily, max 2 taps; 6 weekly, max 3 taps)
+
+

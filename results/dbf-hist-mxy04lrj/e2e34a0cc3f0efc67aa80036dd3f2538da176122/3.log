@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/diet-train.json --page 'features/diet/dev.html?widgets=diet:L&train=1' --widths 390,1440
+diet-train.json: 4 job runs, 4 passed, 0 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
