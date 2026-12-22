@@ -2,7 +2,7 @@
 // A date key is a calendar day with no time and no zone. Local dates always come from the zone's wall clock
 // (Intl), never from toISOString (which is UTC and gives the wrong day in the evening west of Greenwich).
 const KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
-const pad = (n, w = 2) => String(n).padStart(w, '0');
+export const pad = (n, w = 2) => String(n).padStart(w, '0');
 const WEEKDAYS = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
 
 export function parseKey(key) {
