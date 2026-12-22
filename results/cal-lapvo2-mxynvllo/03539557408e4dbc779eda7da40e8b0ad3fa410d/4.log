@@ -1,0 +1,35 @@
+$ node --test features/notes/partner.test.js
+TAP version 13
+# (node:5278) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/notes/partner.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: view-only partner (levelOf says view): their list opens, a tick is refused and nothing is written
+ok 1 - view-only partner (levelOf says view): their list opens, a tick is refused and nothing is written
+  ---
+  duration_ms: 32.97112
+  type: 'test'
+  ...
+# Subtest: partner who gave edit (levelOf says edit): the tick is saved, and Undo takes it back
+ok 2 - partner who gave edit (levelOf says edit): the tick is saved, and Undo takes it back
+  ---
+  duration_ms: 23.942155
+  type: 'test'
+  ...
+# Subtest: on their screen (view only) none of the Notes changes is offered, including giving an item to someone
+ok 3 - on their screen (view only) none of the Notes changes is offered, including giving an item to someone
+  ---
+  duration_ms: 0.424816
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 124.552629
+
+
