@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wrenna.app/landing/config.schema.json",
+  "title": "Wrenna landing page config (Firestore document site/landing)",
+  "description": "Read by site/index.html (site/landing/landing.js) and written by the admin site. Readable by anyone, writable only with the admin:true claim (firestore.rules). The page validates it again with site/landing/config.js: a key that fails is dropped and the page keeps its default for it. Every text is shown as plain text, never as HTML. Per-section copy limits can be lower than the ones here: see copy in site/landing/sections/registry.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "variant": { "description": "The page shown. custom uses the sections list.", "enum": ["c1", "c2", "c3", "mix", "custom"], "default": "mix" },
+    "sections": {
+      "description": "For variant custom: section ids from sections/registry.json, in page order. Unknown or repeated ids are dropped; at least one main section is needed.",
+      "type": "array", "maxItems": 20, "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$", "maxLength": 40 }
+    },
+    "abTest": {
+      "description": "Optional A/B test. Each visitor gets one variant, kept in their browser (localStorage) under the test's key; nothing about the visitor is stored or sent. split: whole percentages, same order as variants, adding up to 100.",
+      "type": ["object", "null"], "additionalProperties": false, "required": ["variants", "split"],
+      "properties": {
+        "variants": { "type": "array", "minItems": 2, "maxItems": 4, "uniqueItems": true, "items": { "enum": ["c1", "c2", "c3", "mix", "custom"] } },
+        "split": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "type": "integer", "minimum": 0, "maximum": 100 } },
+        "key": { "description": "Change it to start a new test (visitors are picked again).", "type": "string", "pattern": "^[\\w-]{1,40}$" }
+      }
+    },
+    "copy": {
+      "description": "Text overrides per section id: headline, subline, cta (the main button). Only the fields the section lists in the registry; longer than its limit and the section keeps its own text.",
+      "type": "object", "maxProperties": 30,
+      "propertyNames": { "pattern": "^[a-z0-9-]{1,40}$" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "headline": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "subline": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "cta": { "type": "string", "minLength": 1, "maxLength": 32 }
+        }
+      }
+    },
+    "prices": {
+      "description": "The price texts shown (display only; billing is elsewhere). free: the Today screen, app: one app, all: all thirteen.",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "free": { "$ref": "#/$defs/price" },
+        "app": { "$ref": "#/$defs/price" },
+        "all": { "$ref": "#/$defs/price" }
+      }
+    },
+    "announcement": {
+      "description": "Optional banner above the page. until: stop showing it after this time.",
+      "type": ["object", "null"], "additionalProperties": false, "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "link": {
+          "type": "object", "additionalProperties": false, "required": ["href", "label"],
+          "properties": {
+            "href": { "description": "A path on this site (/app/, #faq) or an https address.", "type": "string", "maxLength": 300, "pattern": "^(#[A-Za-z][\\w-]*|/(?!/)[\\w\\-./?=&%#~]*|https://[^\\s<>\"'`\\\\]+)$" },
+            "label": { "type": "string", "minLength": 1, "maxLength": 40 }
+          }
+        },
+        "until": { "type": "string", "format": "date-time" }
+      }
+    },
+    "signup": { "description": "open: buttons go to the app to create a household. waitlist: they go to the email form.", "enum": ["waitlist", "open"], "default": "open" },
+    "updatedAt": { "description": "Set by the admin site.", "type": ["string", "null"] },
+    "updatedBy": { "description": "Set by the admin site (an admin's uid, never an email).", "type": ["string", "null"], "maxLength": 128 },
+    "version": { "type": "integer", "minimum": 0 }
+  },
+  "$defs": {
+    "price": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "amount": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "note": { "type": "string", "maxLength": 60 }
+      }
+    }
+  },
+  "x-limits": { "bytes": 20000 }
+}

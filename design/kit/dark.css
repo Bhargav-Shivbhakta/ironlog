@@ -46,7 +46,7 @@
   --color-toast:#232C3E;
   --app-today-soft:#132443;--app-training-soft:#283626;--app-diet-soft:#2E221D;--app-todo-soft:#301928;
   --app-schedule-soft:#1A1E3F;--app-grocery-soft:#112929;--app-budget-soft:#2B281D;--app-skin-soft:#2E1A32;
-  --app-chores-soft:#271B3E;--app-pledge-soft:#0F2931;--app-calendar-soft:#1F2243;--app-clock-soft:#0F273A;
+  --app-chores-soft:#271B3E;--app-pledge-soft:#0F2931;--app-calendar-soft:#1F2243;--app-clock-soft:#0F273A;--app-notes-soft:#20222A;--app-water-soft:#162431;
 }
 /* the sky at night: morning, day, evening and the app band are dimmed to dusk so white type keeps its contrast; the night sky stays */
 [data-look="daylight"][data-theme="dark"] .sky canvas:not([data-sky="night"]),[data-look="daylight"] [data-theme="dark"] .sky canvas:not([data-sky="night"]){filter:brightness(.5) saturate(.9)}

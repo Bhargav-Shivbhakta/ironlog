@@ -6,8 +6,13 @@
 //   apps/hub/data/icons, hub-profiles/{P}/data/icons   {file.html: {type:'icon', icon} | {type:'image', src}}
 //   apps/hub/data/widgets             {json: {P: [{type, colSpan, rowSpan}]}}
 // New: users/{uid}/settings/{look, look-photo, look-icons, weather}, households/{hid}/settings/colour-{uid}, users/{uid}/layouts/today.
+//   apps/hub/data/{categories, order, hidden}          {json}: {file.html: 'planner'|'health'|'home'}, [file], [file]  (shared by both)
+//   hub-profiles/{P}/data/photos      {json: {byWidget: {id: [{id, src, cap, fav, z, fx, fy}]}}} or a flat list (older: apps/hub/data/photos)
+//   hub-profiles/{P}/data/insightPrefs  {json: {off: [app]}}
+//   hub-profiles/{P}/data/linkState     {json: {enabled, rules: {id: {on}}}}
+// -> also users/{uid}/settings/{look-apps, insights}, users/{uid}/photos/*, users/{uid}/automations/rules.
 // Nothing old is changed. What has no new home is reported, never guessed.
-const { payload } = require('./util');
+const { payload, derivedId } = require('./util');
 
 const APP_OF = { 'gym.html': 'training', 'grocery.html': 'grocery', 'schedule.html': 'schedule', 'todo.html': 'todo', 'skin.html': 'skin', 'chores.html': 'chores', 'diet.html': 'diet', 'calendar.html': 'calendar', 'budget.html': 'budget', 'pledge.html': 'pledge' };
 const KIND_OF = { agenda: 'calendar', activity: 'ticks', gym: 'training' };
@@ -28,6 +33,28 @@ function look(a, L, report) {
   return out;
 }
 const sizeOf = (w) => (w.colSpan <= 3 ? 'S' : (w.rowSpan || 0) <= 16 ? 'M' : 'L');
+
+const FILES = { ...APP_OF, 'clock.html': 'clock' };                // checklist.html: its lists are in Notes now
+const CAT_NAMES = { planner: 'Plan', health: 'Health', home: 'Home' };
+const DEFAULT_CAT = { 'gym.html': 'health', 'schedule.html': 'planner', 'todo.html': 'planner', 'calendar.html': 'planner', 'clock.html': 'planner', 'diet.html': 'health', 'skin.html': 'health', 'grocery.html': 'home', 'chores.html': 'home', 'budget.html': 'home', 'pledge.html': 'planner' };
+// apps the old Hub did not have keep the new default group
+const NEW_APPS = [['notes', 'Plan'], ['water', 'Health']];
+function appGroups(categories, order, hidden) {
+  const rank = (f) => { const i = order.indexOf(f); return i < 0 ? order.length : i; };
+  const cats = Object.entries(CAT_NAMES).map(([key, name]) => ({ name, apps: Object.keys(FILES).filter((f) => (categories[f] || DEFAULT_CAT[f]) === key).sort((a, b) => rank(a) - rank(b)).map((f) => FILES[f]) }));
+  for (const [app, name] of NEW_APPS) cats.find((c) => c.name === name).apps.push(app);
+  return { cats, hidden: hidden.map((f) => FILES[f]).filter(Boolean) };
+}
+const MOD = { schedule: 'schedule', gym: 'training', diet: 'diet', chores: 'chores', todo: 'todo', skin: 'skin', water: 'water', pledge: 'pledge' };
+// old link rule -> the new automation that does the same job. The others have no single switch in the new app and are reported.
+const RULE = { bills: 'AUT-010', billpay: 'AUT-011', grocery: 'AUT-012', birthdays: 'AUT-013', tripexp: 'AUT-036', restock: 'AUT-032', meals: 'AUT-002', skinrem: 'AUT-015', skinstock: 'AUT-038', nudges: 'AUT-017' };
+const SHOW = { speed: ['Seconds per photo'], auto: ['Start playing on its own'], shuf: ['Shuffle'], only: ['Show', { all: 'All', fav: 'Favourites' }], view: ['Layout', { one: 'Single', grid: 'Grid' }],
+  fit: ['Photo fit', { fill: 'Fill', fit: 'Fit', stretch: 'Stretch' }], focus: ['When filling keep the', { top: 'Top', center: 'Centre', bottom: 'Bottom' }], bar: ['Buttons', { always: 'Always', hover: 'On tap', hide: 'Never' }], cap: ['Show captions'], zoom: ['Tap a photo to enlarge'] };
+function photoSettings(s) {
+  const out = {};
+  for (const [k, v] of Object.entries(s || {})) { const m = SHOW[k]; if (m) out[m[0]] = m[1] ? m[1][v] : v; }
+  return out;
+}
 
 // L: features/today/settings-look.js; kinds: the widget kinds of features/today/catalog.js
 function convertToday(docs, ctx, s, { look: L, kinds }) {
@@ -52,15 +79,36 @@ function convertToday(docs, ctx, s, { look: L, kinds }) {
       const places = [0, 1].map((i) => { const p = wx.slots[i]; return p && Number.isFinite(p.lat) && Number.isFinite(p.lon) ? { lat: p.lat, lon: p.lon, label: String(p.label || 'Chosen place').slice(0, 60) } : null; });
       put('settings/weather', { on: true, unit: 'F', places }, `hub-profiles/${name}/data/weather`);       // the old Hub showed °F and mph
     }
-    const list = widgets[name] || widgets[name.toLowerCase()];
+    const choice = [doc('apps/hub/data/categories'), doc('apps/hub/data/order'), doc('apps/hub/data/hidden')];
+    if (choice.some(Boolean)) put('settings/look-apps', { apps: JSON.stringify(appGroups(choice[0] || {}, Array.isArray(choice[1]) ? choice[1] : [], Array.isArray(choice[2]) ? choice[2] : [])) }, 'apps/hub/data/categories');
+    const prefs = mine('insightPrefs');
+    if (prefs && Array.isArray(prefs.off) && prefs.off.length) put('settings/insights', { off: prefs.off.map((x) => MOD[x]).filter(Boolean) }, `hub-profiles/${name}/data/insightPrefs`);
+    const links = mine('linkState');
+    if (links) {
+      const rules = {};
+      for (const [id, v] of Object.entries(links.rules || {})) { if (!v || v.on !== false) continue; if (RULE[id]) rules[RULE[id]] = { mode: 'off' }; else s.report('linkRuleWithoutNewSwitch'); }
+      if (links.enabled === false || Object.keys(rules).length) put('automations/rules', { master: links.enabled !== false, pausedOn: null, rules, ledger: {} }, `hub-profiles/${name}/data/linkState`);
+    }
+    const list = widgets[name] || widgets[name.toLowerCase()], albums = {};
     if (Array.isArray(list)) {
       const seen = {}, layout = [];
       for (const w of list) {
         const type = w && (KIND_OF[w.type] || w.type); if (!kinds.includes(type)) { s.report('widgetWithoutNewKind'); continue; }
-        seen[type] = (seen[type] || 0) + 1; layout.push({ id: `${type}-${seen[type]}`, type, size: sizeOf(w) });
+        seen[type] = (seen[type] || 0) + 1;
+        const item = { id: `${type}-${seen[type]}`, type, size: sizeOf(w) };
+        if (type === 'photos') { if (w.id) albums[w.id] = item.id; const st = photoSettings(w.settings); if (Object.keys(st).length) item.settings = st; }
+        layout.push(item);
       }
       if (layout.length) put('layouts/today', { layout }, 'apps/hub/data/widgets');
     }
+    // pictures: each old widget keeps its own set; a flat list (the older shape) goes to the first Photos widget
+    const kept = mine('photos') || doc('apps/hub/data/photos');
+    const sets = Array.isArray(kept) ? [['', kept]] : Object.entries((kept && kept.byWidget) || {});
+    for (const [old, pics] of sets) (Array.isArray(pics) ? pics : []).forEach((p, i) => {
+      if (!p || !/^data:image\//.test(p.src || '')) return s.report('photoUnreadable');
+      const oldRef = `hub-profiles/${name}/data/photos#${old}/${p.id || i}`, at = i + 1;
+      put('photos/' + derivedId(oldRef, ''), { album: albums[old] || 'photos-1', src: p.src, caption: String(p.cap || '').slice(0, 120), fav: !!p.fav, zoom: Math.max(1, Math.min(4, +p.z || 1)), x: p.fx == null ? null : +p.fx, y: p.fy == null ? null : +p.fy, at }, oldRef);
+    });
   }
   const accents = (doc('apps/hub/data/theme-accents') || {}).accents || (older || {}).accents || {};
   for (const [name, color] of Object.entries(accents)) {
@@ -68,7 +116,7 @@ function convertToday(docs, ctx, s, { look: L, kinds }) {
     s.put('households/' + ctx.hid + '/settings/colour-' + uid, null, uid, { color: color.toLowerCase() }, 'apps/hub/data/theme-accents#' + name);
   }
 }
-const oldDocs = (names) => [...['theme', 'theme-accents', 'widgets', 'icons'].map((k) => ({ doc: `apps/hub/data/${k}` })),
-  ...names.flatMap((n) => [...new Set([cap(n), n.toLowerCase()])].flatMap((v) => ['appearance', 'weather', 'icons'].map((k) => ({ doc: `hub-profiles/${v}/data/${k}` }))))];
+const oldDocs = (names) => [...['theme', 'theme-accents', 'widgets', 'icons', 'categories', 'order', 'hidden', 'photos'].map((k) => ({ doc: `apps/hub/data/${k}` })),
+  ...names.flatMap((n) => [...new Set([cap(n), n.toLowerCase()])].flatMap((v) => ['appearance', 'weather', 'icons', 'photos', 'insightPrefs', 'linkState'].map((k) => ({ doc: `hub-profiles/${v}/data/${k}` }))))];
 
 module.exports = { convertToday, oldDocs };

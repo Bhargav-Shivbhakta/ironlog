@@ -1,0 +1,53 @@
+/* Hallmark · shape: the closing run of a landing page (price, questions, sign-up, footer) and its banner, shared by the mix and custom pages · genre: editorial · theme: custom (brand: design/brand.html) · job: sign up · idea: "after the product has shown itself, the page closes on Sand like the morning, then night falls on the finished nest" · vibe: "warm night, lit screens, exact, a little playful"
+ * paper: Night #1A1614 and Sand #F6EEE7 (brand) · accent: Ember on Night, Rust on Sand (brand pairs) · display: Inter 640, opsz 32 (brand sheet: one typeface) · body: Inter · signature: the finished nest of thirteen app-coloured twigs, with Wren in it, under the sign-up
+ * axes: dark/grotesk-heavy/warm · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a price list and questions are the category's plain parts; they borrow the twigs and Wren from the page above so they belong to it */
+/* waive 1: Inter is the display face because the brand sheet fixes one typeface (design/brand.html, Type) */
+/* The sh kit: tokens and base for the shared sections. Everything is scoped to .lp-sh (the section root). */
+.lp-sh{
+  --space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;--space-2xl:64px;--space-3xl:96px;
+  --text-2xs:0.75rem;--text-xs:0.8125rem;--text-sm:0.875rem;--text-md:1rem;--text-lg:1.1875rem;--text-xl:1.5rem;--text-2xl:2rem;
+  --text-section:clamp(2.1rem,2.6vw + 1rem,3.4rem);--text-big:clamp(2.5rem,3.4vw + 1rem,4.25rem);
+  --ease-out:cubic-bezier(.2,.8,.2,1);--ease-in:cubic-bezier(.4,0,1,1);--ease-snappy:cubic-bezier(.3,1.4,.5,1);
+  --container:1360px;--gutter:64px;--gap-columns:32px;--section-gap:160px;--section-gap-s:128px;
+  --r-xs:6px;--r-sm:10px;--r-md:14px;--r-lg:20px;--r-pill:999px;
+  --color-paper:#1A1614;--color-paper-2:#221C19;--color-paper-3:#2C2420;--color-paper-4:#382E29;
+  --color-ink:#F6EEE7;--color-ink-2:#C8B8AC;--color-muted:#A8968A;--color-rule:#3A302B;
+  --color-accent:#EC8E5E;--color-accent-hi:#F2A27A;--color-accent-ink:#1A1614;--color-focus:#7CB4FF;
+  --color-sand:#F6EEE7;--color-sand-2:#EDE2D8;--color-on-sand:#3A1C0E;--color-on-sand-2:#5C4636;--color-rule-sand:#DCCBBD;
+  --color-rust:#B4542A;--color-rust-lo:#A3491F;--color-on-rust:#FFF8F3;--color-focus-sand:#0062E0;--color-error:#FF9C8A;
+  /* Wren on Night (brand mascot, dark set) and the nest */
+  --wren-body:#EC8E5E;--wren-tail:#F7B892;--wren-belly:#F6CFB2;--wren-eye:#2A120A;--wren-beak:#E0A23A;--wren-cheek:#FF8A8A;
+  --straw:#9A5631;--straw-2:#BD7A4B;--bark:#7A3416;--hollow:#5E2A12;
+  /* the thirteen app colours (design/tokens.css, graphic set) */
+  --c-today:#0088FF;--c-todo:#FF383C;--c-schedule:#6155F5;--c-calendar:#6155F5;--c-clock:#00C0E8;--c-notes:#A2845E;--c-training:#5DB800;--c-diet:#FF8D28;
+  --c-water:#30B0C7;--c-skin:#F2389A;--c-pledge:#00C8B3;--c-grocery:#34C759;--c-chores:#CB30E0;--c-budget:#FFCC00;
+  --font-body:Inter,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--font-display:var(--font-body);
+  background:var(--color-paper);color:var(--color-ink);font-family:var(--font-body);font-size:var(--text-md);line-height:1.5;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss03"
+}
+.lp-sh *,.lp-sh *::before,.lp-sh *::after{box-sizing:border-box}
+.lp-sh :focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.lp-sh a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+.lp-sh h2,.lp-sh h3{margin:0;font-family:var(--font-display);font-synthesis:none;overflow-wrap:break-word;min-width:0;text-wrap:balance}
+.lp-sh p{margin:0;text-wrap:pretty}
+.lp-sh img,.lp-sh svg{display:block}
+.lp-sh button,.lp-sh input{font:inherit;color:inherit}
+.lp-sh [hidden]{display:none!important}
+.lp-sh .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lp-sh .num{font-variant-numeric:tabular-nums}
+.lp-sh .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lp-sh .wrap{width:100%;max-width:var(--container);margin-inline:auto;padding-inline:var(--gutter)}
+.lp-sh .h2{font-size:var(--text-section);line-height:1.04;letter-spacing:-.035em;font-weight:640;font-variation-settings:"opsz" 32}
+/* one primary button style per ground: Ember on Night, Rust on Sand */
+.lp-sh .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-xs);min-height:52px;padding:0 var(--space-xl);border-radius:var(--r-pill);border:0;font-weight:600;font-size:var(--text-lg);white-space:nowrap;text-decoration:none;cursor:pointer;background:var(--color-accent);color:var(--color-accent-ink);transition:transform 90ms var(--ease-out),background-color 120ms var(--ease-out),opacity 120ms}
+.lp-sh .btn:hover{background:var(--color-accent-hi)}
+.lp-sh .btn:active{transform:scale(.96)}
+.lp-sh .btn:disabled,.lp-sh .btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.lp-sh .on-sand{background:var(--color-sand);color:var(--color-on-sand)}
+.lp-sh .on-sand :focus-visible{outline-color:var(--color-focus-sand)}
+.lp-sh .on-sand .btn{background:var(--color-rust);color:var(--color-on-rust)}
+.lp-sh .on-sand .btn:hover{background:var(--color-rust-lo)}
+.lp-sh .twig{fill:none;stroke:var(--tw,var(--bark));stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:960px){.lp-sh{--gutter:24px;--section-gap:112px;--section-gap-s:88px}}
+@media (max-width:700px){.lp-sh{--gutter:16px;--section-gap:96px;--section-gap-s:72px}.lp-sh .btn{width:100%}}
+@media (prefers-reduced-motion:reduce){.lp-sh *,.lp-sh *::before,.lp-sh *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

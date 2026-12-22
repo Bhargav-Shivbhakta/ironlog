@@ -4,8 +4,8 @@ export const LIM = {
   notes: 5000, noteChars: 300000, items: 5000, lists: 500, title: 120, item: 400, trashDays: 30, binMax: 200, histDays: 30, histMax: 150,
   tags: 12, tag: 24, attachments: 20, fileBytes: 10 * 1024 * 1024, sections: 30, section: 40, recents: 8, templates: 40, paste: 500,
 };
-// the six note colours: names only (the widget paints them with the kit's soft app colours)
-export const COLORS = [['', 'No colour'], ['grocery', 'Green'], ['diet', 'Orange'], ['skin', 'Pink'], ['schedule', 'Violet'], ['clock', 'Blue']];
+// note colours: stored value and name (features/notes/model.js COLS paints them with the Post-it tokens; the five older stored values are app keys)
+export const COLORS = [['', 'No colour'], ['yellow', 'Yellow'], ['diet', 'Peach'], ['skin', 'Pink'], ['schedule', 'Lilac'], ['clock', 'Sky'], ['grocery', 'Mint'], ['sand', 'Sand'], ['grey', 'Grey']];
 export const HIDE = ['keep', 'sink', 'hide'];                                   // what a ticked item does: stay, sink to the bottom, or hide
 export const HIDE_LABEL = { keep: 'Stay where they are', sink: 'Sink to the bottom', hide: 'Hide' };
 export const REMIND = [['off', 'Off'], ['day', '9:00 on the day'], ['before', 'The day before']];

@@ -1002,8 +1002,8 @@ function ic(n,c){return '<svg class="icon '+(c||'')+'" aria-hidden="true"><use h
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var NOW=580; /* 9:40 on Monday 14 December, the spec's sample day */
 var DAYN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-var APPN={todo:'To-Do',schedule:'Schedule',calendar:'Calendar',diet:'Diet',training:'Training',today:'Water'};
-var APPI={todo:'circle-check-big',schedule:'calendar-clock',calendar:'calendar-days',diet:'apple',training:'dumbbell',today:'droplet'};
+var APPN={todo:'To-Do',schedule:'Schedule',calendar:'Calendar',diet:'Diet',training:'Training',water:'Water'};
+var APPI={todo:'circle-check-big',schedule:'calendar-clock',calendar:'calendar-days',diet:'apple',training:'dumbbell',water:'droplet'};
 var SIZEN={S:'small',M:'medium',L:'large',W:'wide',T:'tall'};
 function dow(o){return ((o%7)+7)%7}
 function dnum(o){var d=14+o;return d>31?d-31:d}
@@ -1038,7 +1038,7 @@ function fresh(){
     blocks:['Breakfast','Deep work','Lunch with Sam','Team call','Gym, legs'],
     up:[
       {id:'u1',app:'schedule',n:'Deep work',m:540,until:'11:00',now:true,act:'tick',day:0},
-      {id:'u2',app:'today',n:'Glass of water',sub:'250 ml',m:630,act:'drank',day:0},
+      {id:'u2',app:'water',n:'Glass of water',sub:'250 ml',m:630,act:'drank',day:0},
       {id:'u3',app:'diet',n:'Lunch with Sam',sub:'Chicken rice bowl, 640 kcal',m:750,act:'ate',day:0},
       {id:'u4',app:'calendar',n:'Team call',m:840,day:0},
       {id:'u5',app:'training',n:'Gym, legs',sub:'5 exercises',m:1050,day:0},
@@ -1048,7 +1048,7 @@ function fresh(){
       {id:'u9',app:'calendar',n:'Dentist check-up',m:600,day:1},
       {id:'u10',app:'schedule',n:'Deep work',m:660,act:'tick',day:1}
     ],
-    src:{schedule:true,calendar:true,todo:true,training:true,diet:true,today:true}
+    src:{schedule:true,calendar:true,todo:true,training:true,diet:true,water:true}
   };
 }
 var S=fresh();
@@ -1210,7 +1210,7 @@ function sheetSelect(sh){var L=S.tasks.filter(function(t){return !t.done}).sort(
 var TPL=[['Weekly reset','Home',0,['Tidy the desk','Plan meals for the week','Check the calendar together','Back up photos']],['Trip prep','Travel',4,['Check passports','Pack chargers','Hold the post','Ask a neighbour to water the plants','Print the tickets']],['Guests this weekend','Home',5,['Make up the guest room','Buy fresh flowers','Plan Saturday dinner']]];
 function sheetTemplates(){return sheetHead('Templates')+'<div class="sheet-body"><p class="pv-note" style="font-size:15px">Add a set of tasks in one go. Make and edit templates in the To-Do app.</p>'+TPL.map(function(p,i){return '<div class="tpl"><div class="tr1"><span><b>'+p[0]+'</b><small>'+p[3].length+' tasks · '+p[1]+' · due '+dLabel(p[2]).toLowerCase()+'</small></span><button class="btn btn--primary btn--s" data-act="tpl|'+i+'">Add</button></div><ul>'+p[3].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>'}
 function sheetTomorrow(){var T=upItems(1);return sheetHead('Tomorrow, Tuesday 15')+'<div class="sheet-body"><div class="inlist" style="display:grid;border-radius:16px;background:var(--color-fill);padding:0 12px 0 16px">'+(T.length?T.map(function(x){return urow(x)}).join(''):'<div class="wempty">Nothing yet</div>')+'</div><p class="pv-note" style="font-size:15px">Tick one now if it is already done. Move items here with Later › Tomorrow.</p></div>'}
-function sheetSources(){return sheetHead('What Up next shows')+'<div class="sheet-body"><div class="inlist" style="display:grid;border-radius:16px;background:var(--color-fill);padding:0 12px 0 16px">'+['schedule','calendar','todo','training','diet','today'].map(function(a){return '<label class="toggle-row" data-app="'+a+'"><span>'+ic(APPI[a])+APPN[a]+'</span><input type="checkbox" class="toggle" data-chg="src|'+a+'"'+(S.src[a]?' checked':'')+' aria-label="Show '+APPN[a]+'"></label>'}).join('')+'</div><p class="pv-note" style="font-size:15px">Up next lists the next things from these apps, in time order.</p></div>'}
+function sheetSources(){return sheetHead('What Up next shows')+'<div class="sheet-body"><div class="inlist" style="display:grid;border-radius:16px;background:var(--color-fill);padding:0 12px 0 16px">'+['schedule','calendar','todo','training','diet','water'].map(function(a){return '<label class="toggle-row" data-app="'+a+'"><span>'+ic(APPI[a])+APPN[a]+'</span><input type="checkbox" class="toggle" data-chg="src|'+a+'"'+(S.src[a]?' checked':'')+' aria-label="Show '+APPN[a]+'"></label>'}).join('')+'</div><p class="pv-note" style="font-size:15px">Up next lists the next things from these apps, in time order.</p></div>'}
 function sheetHTML(sh){var inner={task:sheetTask,date:sheetDate,search:sheetSearch,select:sheetSelect,templates:sheetTemplates,utom:sheetTomorrow,usrc:sheetSources}[sh.type](sh);var app=sh.type==='utom'||sh.type==='usrc'?'schedule':'todo';
   return '<div class="frame-scrim" data-act="sheet.close"></div><div class="sheet '+(UI.dev==='laptop'?'sheet--side':'sheet--bottom')+' wsheet" data-app="'+app+'" role="dialog" aria-modal="true" aria-label="'+({task:'Task',date:'Pick a date',search:'Search To-Do',select:'Select tasks',templates:'Templates',utom:'Tomorrow',usrc:'What Up next shows'}[sh.type])+'">'+inner+'</div>'}
 

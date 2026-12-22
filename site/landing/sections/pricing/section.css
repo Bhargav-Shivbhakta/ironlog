@@ -1,0 +1,27 @@
+/* pricing (shared): the price ledger on Sand. The amounts and notes come from the page config (prices), the button from its signup mode. */
+.ls-pricing{padding-top:var(--section-gap)}
+.ls-pricing .pr-band{padding-block:var(--section-gap-s)}
+.ls-pricing .pr-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-2xl);align-items:start}
+.ls-pricing .pr-lead{display:grid;justify-items:start;gap:var(--space-lg);position:sticky;top:var(--space-2xl)}
+.ls-pricing .pr-lead .h2{max-width:13ch}
+.ls-pricing .pr-sub{font-size:var(--text-lg);color:var(--color-on-sand-2);max-width:34ch;line-height:1.45}
+.ls-pricing .pr-fine{font-size:var(--text-sm);color:var(--color-on-sand-2);max-width:36ch}
+.ls-pricing .pr-rows{border-top:1px solid var(--color-rule-sand)}
+.ls-pricing .pr-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--space-lg);row-gap:var(--space-xs);padding-block:var(--space-xl);border-bottom:1px solid var(--color-rule-sand)}
+.ls-pricing .pr-row h3{font-size:var(--text-xl);font-weight:620;letter-spacing:-.015em;align-self:center}
+.ls-pricing .pr-amt{grid-row:1 / span 2;grid-column:2;display:grid;justify-items:end;align-content:start;gap:var(--space-2xs);text-align:right}
+.ls-pricing .pr-amt span{font-size:var(--text-big);font-weight:640;letter-spacing:-.04em;line-height:1;white-space:nowrap}
+.ls-pricing .pr-amt small{font-size:var(--text-md);color:var(--color-on-sand-2);max-width:22ch}
+.ls-pricing .pr-row p{color:var(--color-on-sand-2);max-width:40ch}
+.ls-pricing .twigs{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:0 var(--space-3xs);margin-top:var(--space-sm);--c-off:var(--color-rule-sand)}
+.ls-pricing .twigs .mini{width:38px;height:16px;flex:none}
+@media (max-width:960px){
+  .ls-pricing .pr-grid{grid-template-columns:minmax(0,1fr);gap:var(--space-xl)}
+  .ls-pricing .pr-lead{position:static}
+}
+@media (max-width:700px){
+  .ls-pricing .pr-row{grid-template-columns:minmax(0,1fr)}
+  .ls-pricing .pr-amt{grid-row:auto;grid-column:1;justify-items:start;text-align:left}
+  .ls-pricing .pr-amt span{font-size:var(--text-2xl);white-space:normal}
+  .ls-pricing .twigs .mini{width:30px;height:13px}
+}

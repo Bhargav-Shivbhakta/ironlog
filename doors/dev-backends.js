@@ -48,7 +48,7 @@ export function devBackends({ bus }) {
   let seeding = false;       // the made-up records go in whatever the sharing says
   const { store, backend } = createDevStore({ bus, permit: () => true, historyEntry: (e) => ({ ...e }), household: (kind, id) => seeding || !looks() || !householdShareKey(kind, id) }), parts = devIdentityBackends();
   const levelOf = () => (looks() ? 'view' : 'edit');
-  return { mode: 'dev', identityParts: parts, dataStore: store, call: undefined, plug: () => {}, levelOf, devSeed: true, seeding: (v) => { seeding = v; } };
+  return { community: async () => (await import('../features/skin/community-dev.js')).createDevCommunity(), mode: 'dev', identityParts: parts, dataStore: store, call: undefined, plug: () => {}, levelOf, devSeed: true, seeding: (v) => { seeding = v; } };
 }
 
 // development only: the made-up household's records

@@ -1,0 +1,58 @@
+/* Today's laptop overlays (design/laptop-pages-b.html today-detail, today-person, today-daycard, today-quick, today-weather,
+   today-widget, today-layouts, today-settings). Kit tokens only. Loaded with the first of them (overlay-css.js). */
+
+/* menus: the kit's .menu, fixed beside the control that opened it */
+.td-pop-scrim{position:fixed;inset:0;z-index:calc(var(--z-sheet) + 1)}
+.menu.td-pop{position:fixed;z-index:calc(var(--z-sheet) + 2);width:300px;max-width:calc(100vw - 2 * var(--space-4));max-height:calc(100vh - 2 * var(--space-2));overflow:auto}
+.td-pop button small{text-align:end}
+.td-av{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:var(--radius-full);background:var(--color-accent);color:var(--color-on-accent);font:600 var(--type-caption-size)/1 var(--font-sans)}
+
+/* the detail side panel: fixed at the right, the board keeps clear of it */
+.td-detail{position:fixed;z-index:var(--z-nav);top:var(--space-4);bottom:var(--space-4);inset-inline-end:var(--space-4);width:340px;box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);border-radius:var(--radius-xl);background:var(--color-surface);color:var(--color-ink);box-shadow:var(--shadow-2),0 0 0 1px var(--color-line)}
+html[data-td-detail] .shell.v-today .content{padding-inline-end:calc(340px + 2 * var(--space-4))}
+.td-detail:focus{outline:none}
+.td-detail>*{flex:none}
+.td-dh{display:flex;align-items:center;gap:var(--space-3)}
+.td-dh>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.td-dh h2{margin:0;font:700 var(--type-title-3-size)/var(--type-title-3-line) var(--font-sans)}
+.td-dh small{color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+.td-detail .td-tile{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:var(--radius-md);background:var(--color-accent);color:var(--color-on-accent)}
+.td-detail h3{margin:var(--space-2) 0 0;font:600 var(--type-subhead-size)/var(--type-subhead-line) var(--font-sans)}
+.td-when{margin:0;font:700 var(--type-title-1-size)/var(--type-title-1-line) var(--font-sans);font-variant-numeric:tabular-nums}
+.td-left{margin:0;color:var(--color-ink-2)}
+.td-bar{height:8px;border-radius:var(--radius-full);background:var(--color-track);overflow:hidden}
+.td-bar i{display:block;height:100%;background:var(--color-graphic)}
+.td-note{margin:0;padding-top:var(--space-3);border-top:1px solid var(--color-line);color:var(--color-ink-2);overflow-wrap:anywhere}
+.td-btns{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.td-btns .btn{min-height:44px}
+.wl.td-sel{background:var(--color-accent-soft);border-radius:var(--radius-md)}
+
+/* sheet shapes: a side panel, a centred dialog, the weather card, the Settings window */
+.sheet[data-shape="side"]{width:min(440px,calc(100vw - 2 * var(--space-2)))}
+.sheet[data-shape="side"] .pr-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sheet[data-shape="side"] .pr-row{align-items:flex-start;gap:var(--space-2)}
+.sheet[data-shape="dlg"],.sheet[data-shape="setwin"]{top:50%;bottom:auto;inset-inline-start:calc(50% + var(--td-side,136px));inset-inline-end:auto;translate:-50% -50%;height:auto;border-radius:var(--radius-xl);animation:none}
+.sheet[data-shape="dlg"]{width:min(560px,calc(100vw - var(--td-side,136px) * 2 - var(--space-8)));max-height:calc(100vh - 2 * var(--space-6))}
+.sheet[data-shape="setwin"]{width:min(900px,calc(100vw - var(--space-8)));height:min(680px,calc(100vh - 2 * var(--space-6)));inset-inline-start:50%}
+.sheet[data-shape="dlg"] #qa{font-size:var(--type-title-3-size);min-height:52px}
+.sheet[data-shape="dlg"] .sheet-foot{justify-content:flex-end}
+.sheet[data-shape="dlg"] .sheet-foot .btn{flex:none}
+.sheet[data-shape="wxpop"]{top:104px;bottom:auto;inset-inline-start:var(--space-6);inset-inline-end:auto;width:340px;height:auto;max-height:calc(100vh - 120px);border-radius:var(--radius-lg);animation:none}
+.scrim:has(+ .sheet[data-shape="wxpop"]){background:transparent}
+
+/* the Settings window: sections down the left, the chosen one beside them */
+.sheet[data-shape="setwin"]>.sheet-body{display:block;padding:0;overflow:hidden}
+.td-set{display:grid;grid-template-columns:220px minmax(0,1fr);height:100%;border-top:1px solid var(--color-line)}
+.td-sn{overflow:auto;padding:var(--space-2);border-inline-end:1px solid var(--color-line);background:var(--color-fill)}
+.td-sn button{appearance:none;border:0;background:none;display:flex;align-items:center;gap:var(--space-2);width:100%;min-height:44px;padding:0 var(--space-3);border-radius:var(--radius-md);color:var(--color-ink);font:500 var(--type-subhead-size)/var(--type-subhead-line) var(--font-sans);text-align:start;cursor:pointer}
+.td-sn button[aria-current="true"]{background:var(--color-button);color:var(--color-on-button)}
+.td-pane{overflow:auto;padding:var(--space-4) var(--space-6)}
+.td-pane .sheet-inline>h2{margin:0 0 var(--space-3);font:700 var(--type-title-3-size)/var(--type-title-3-line) var(--font-sans)}
+.td-pane .sheet-body{padding:0;overflow:visible;display:grid;gap:var(--space-4)}
+.td-pane .sheet-foot{display:flex;gap:var(--space-2);padding:var(--space-4) 0 0}
+.td-looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
+.td-looks button{appearance:none;border:1px solid var(--color-line);background:var(--color-surface);border-radius:var(--radius-lg);padding:var(--space-3);display:grid;gap:var(--space-2);text-align:start;color:var(--color-ink);font:inherit;cursor:pointer}
+.td-looks button[aria-checked="true"]{box-shadow:0 0 0 2px var(--color-accent-ink)}
+.td-look{display:block;height:56px;border-radius:var(--radius-md);background:var(--color-fill)}
+.td-look--almanac{background:var(--color-accent-soft);filter:sepia(1)}
+.td-look--daylight{background:var(--color-accent-soft)}

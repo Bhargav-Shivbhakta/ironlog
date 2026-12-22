@@ -1,0 +1,37 @@
+/* c2-vault: split from design/landing-c2.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at the section root. */
+.ls-c2-vault .vault{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-2xl);align-items:center}
+.ls-c2-vault .vault h2{font-size:var(--text-section);line-height:1.04;letter-spacing:-.035em;font-weight:640;font-variation-settings:"opsz" 32}
+.ls-c2-vault .vault .lede{margin-top:var(--space-lg);color:var(--color-ink-2);font-size:var(--text-lg);max-width:34ch;line-height:1.45}
+.ls-c2-vault .facts{margin:var(--space-xl) 0 0;padding:0;list-style:none;display:grid;gap:var(--space-sm);max-width:40ch}
+.ls-c2-vault .facts li{display:flex;gap:var(--space-sm);color:var(--color-ink-2);font-size:var(--text-md)}
+.ls-c2-vault .facts li .ic{color:var(--color-accent);margin-top:var(--space-3xs)}
+.ls-c2-vault .stage{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-xl);align-items:center;background:var(--color-paper-2);border-radius:var(--r-xl);padding:var(--space-xl)}
+.ls-c2-vault .mosaic{position:relative;display:grid;grid-template-columns:repeat(16,22px);grid-auto-rows:22px;gap:var(--space-3xs)}
+.ls-c2-vault .mosaic b{position:relative;display:grid;place-items:center;border-radius:3px;background:var(--cell);font-size:9px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--color-ink-2);will-change:transform}
+.ls-c2-vault .mosaic b::after{content:attr(data-h);position:absolute;inset:0;display:grid;place-items:center;background:var(--color-paper-3);border-radius:inherit;opacity:var(--o,0);color:var(--color-accent-hi)}
+.ls-c2-vault .mfig{margin:0;min-width:0}
+.ls-c2-vault .mfig figcaption{margin-top:var(--space-sm);font-size:var(--text-xs);color:var(--color-muted)}
+.ls-c2-vault .vbox{display:flex;flex-direction:column;align-items:center;gap:var(--space-md);text-align:center}
+.ls-c2-vault .lockv{position:relative;width:120px;height:132px}
+.ls-c2-vault .lockv svg{width:120px;height:132px}
+.ls-c2-vault .lockv .shk{transition:transform 420ms var(--ease-snappy);transform:translateY(-14px)}
+.ls-c2-vault .lockv.shut .shk{transform:none}
+.ls-c2-vault .lockv .bd{fill:var(--color-paper-3);stroke:var(--color-accent);stroke-width:4}
+.ls-c2-vault .lockv .shk path{fill:none;stroke:var(--color-accent);stroke-width:8;stroke-linecap:round}
+.ls-c2-vault .lockv .kh{fill:var(--color-accent)}
+.ls-c2-vault .lockv .cnt{position:absolute;left:0;right:0;top:74px;font-size:var(--text-sm);font-weight:600;color:var(--color-ink);font-variant-numeric:tabular-nums}
+.ls-c2-vault .readout{display:grid;gap:var(--space-sm);font-size:var(--text-xs);color:var(--color-muted);font-variant-numeric:tabular-nums;max-width:260px;text-align:left;width:100%}
+.ls-c2-vault .readout div{display:grid;gap:var(--space-3xs)}
+.ls-c2-vault .readout span{color:var(--color-ink);font-size:var(--text-sm);letter-spacing:.01em;overflow-wrap:anywhere}
+.ls-c2-vault .vctl{display:flex;flex-wrap:wrap;gap:var(--space-xs);justify-content:center}
+.ls-c2-vault .vctl label{cursor:pointer}
+.ls-c2-vault .vctl input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.ls-c2-vault .vctl label:focus-within{outline:2px solid var(--color-focus);outline-offset:2px}
+@media (max-width:1180px){
+  .ls-c2-vault .vault{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:700px){
+  .ls-c2-vault .stage{grid-template-columns:minmax(0,1fr);padding:var(--space-md);justify-items:center}
+  .ls-c2-vault .mosaic{grid-template-columns:repeat(16,minmax(0,1fr));grid-auto-rows:auto;width:100%;gap:1.5px}
+  .ls-c2-vault .mosaic b{aspect-ratio:1;font-size:8px}
+}

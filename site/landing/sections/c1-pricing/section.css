@@ -1,0 +1,25 @@
+/* c1-pricing: split from design/landing-c1.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at the section root. */
+.ls-c1-pricing .price{padding:var(--space-4xl) 0}
+.ls-c1-pricing .price .grid{display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); column-gap:var(--gap); row-gap:var(--space-2xl); align-items:start}
+.ls-c1-pricing .price .lead{grid-column:1 / span 5; display:grid; gap:var(--space-lg); justify-items:start; position:sticky; top:calc(var(--nav-h) + var(--space-xl))}
+.ls-c1-pricing .price h2{font-variant-numeric:tabular-nums; font-size:var(--text-section); line-height:1.04; letter-spacing:-0.032em; max-width:12ch}
+.ls-c1-pricing .price .lead p{font-size:var(--text-lg); color:var(--ink-2); max-width:32ch}
+.ls-c1-pricing .price .lead .mz{width:88px; height:88px; overflow:visible}
+.ls-c1-pricing .price .fine{font-size:var(--text-sm); color:var(--ink-2); max-width:34ch}
+.ls-c1-pricing .plans{grid-column:7 / span 6; margin:0; display:grid}
+.ls-c1-pricing .plan{display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--space-lg); row-gap:var(--space-2xs); padding:var(--space-xl) 0; border-top:1px solid var(--rule)}
+.ls-c1-pricing .plan:last-child{border-bottom:1px solid var(--rule)}
+.ls-c1-pricing .plan dt{font-size:var(--text-section); font-weight:700; letter-spacing:-0.03em; line-height:1.1}
+.ls-c1-pricing .plan dd{margin:0}
+.ls-c1-pricing .plan .pr{grid-column:2; grid-row:1; align-self:center; font-size:var(--text-lg); font-weight:600; white-space:nowrap}
+.ls-c1-pricing .plan .pr.free{font-family:var(--font-hour); font-weight:400; font-size:3rem; line-height:1; color:var(--hour)}
+.ls-c1-pricing .plan .what{grid-column:1 / -1; color:var(--ink-2); max-width:44ch}
+.ls-c1-pricing .fill{display:inline-flex; align-items:center; min-height:36px; padding:0 var(--space-sm); border:1px dashed var(--ink-2); border-radius:8px; color:var(--ink-2); font-size:var(--text-sm); font-weight:400}
+.ls-c1-pricing .facts{grid-column:7 / span 6; list-style:none; margin:0; padding:0; display:grid; gap:var(--space-md)}
+.ls-c1-pricing .facts li{display:flex; gap:var(--space-sm); align-items:flex-start}
+.ls-c1-pricing .facts .ic{width:22px; height:22px; color:var(--hour); margin-top:var(--space-3xs)}
+@media (max-width: 700px){
+  .ls-c1-pricing .price .grid{grid-template-columns:minmax(0,1fr); row-gap:var(--space-xl)}
+  .ls-c1-pricing .price .lead,.ls-c1-pricing .plans,.ls-c1-pricing .facts{grid-column:1; position:static}
+  .ls-c1-pricing .plan .pr.free{font-size:2.25rem}
+}

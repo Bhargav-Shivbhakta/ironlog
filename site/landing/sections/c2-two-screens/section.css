@@ -1,0 +1,47 @@
+/* c2-two-screens: split from design/landing-c2.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at the section root. */
+.ls-c2-two-screens .duo-band{background:var(--color-paper-2);margin-top:var(--section-gap);padding-block:var(--section-gap-s)}
+.ls-c2-two-screens .duo-band .sec-h{margin-bottom:var(--space-xl)}
+.ls-c2-two-screens .duo{display:grid;grid-template-columns:minmax(0,360px) minmax(80px,1fr) minmax(0,640px);align-items:start}
+.ls-c2-two-screens .duo .wire{align-self:center}
+.ls-c2-two-screens .duo figure{margin:0}
+.ls-c2-two-screens .duo figcaption{display:flex;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-sm);color:var(--color-ink-2);font-size:var(--text-sm)}
+.ls-c2-two-screens .scr{position:relative;background:var(--app-bg);border-radius:var(--r-xl);overflow:hidden;box-shadow:0 30px 60px -30px var(--color-shadow);font-size:var(--text-sm);line-height:1.35}
+.ls-c2-two-screens .scr.ph{min-height:440px;display:flex;flex-direction:column}
+.ls-c2-two-screens .scr.lp{min-height:400px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.ls-c2-two-screens .scr-h{display:flex;align-items:center;justify-content:space-between;padding:var(--space-lg) var(--space-lg) var(--space-sm)}
+.ls-c2-two-screens .scr-h h3{font-size:var(--text-xl);font-weight:650;letter-spacing:-.02em}
+.ls-c2-two-screens .scr-h .ht{display:flex;align-items:center;gap:var(--space-xs)}
+.ls-c2-two-screens .scr-h .ht .ic{color:var(--at);width:22px;height:22px}
+.ls-c2-two-screens .scr .pane{background:var(--app-card);margin:0 var(--space-md) var(--space-md);border-radius:var(--r-md);padding:var(--space-xs) var(--space-md);overflow:hidden}
+.ls-c2-two-screens .scr.ph .pane{flex:1}
+.ls-c2-two-screens .scr.lp .col{display:flex;flex-direction:column;min-width:0}
+.ls-c2-two-screens .scr.lp .col+.col{border-left:1px solid var(--app-line)}
+.ls-c2-two-screens .scr .add{display:flex;gap:var(--space-xs);margin:0 var(--space-md) var(--space-md)}
+.ls-c2-two-screens .scr .add input{flex:1;min-width:0;height:44px;border-radius:var(--r-pill);border:1px solid var(--app-field);background:var(--app-card);padding:0 var(--space-md);color:var(--app-ink)}
+.ls-c2-two-screens .scr .add input:focus-visible{outline:2px solid var(--app-focus);outline-offset:0}
+.ls-c2-two-screens .scr .add input:disabled{background:var(--app-fill);cursor:not-allowed}
+.ls-c2-two-screens .scr .add .wbtn{height:44px;padding:0 var(--space-md)}
+.ls-c2-two-screens .pres{display:flex;align-items:center;gap:var(--space-xs);font-size:var(--text-xs);color:var(--app-ink-2)}
+.ls-c2-two-screens .toast{position:absolute;left:50%;bottom:var(--space-md);display:flex;align-items:center;gap:var(--space-xs);padding:var(--space-xs) var(--space-md) var(--space-xs) var(--space-xs);background:var(--app-ink);color:var(--app-card);border-radius:var(--r-pill);font-size:var(--text-xs);font-weight:500;white-space:nowrap;transform:translate(-50%,16px);opacity:0;transition:opacity 160ms var(--ease-in),transform 160ms var(--ease-in);z-index:var(--z-toast);pointer-events:none}
+.ls-c2-two-screens .toast.show{opacity:1;transform:translate(-50%,0);transition:opacity 220ms var(--ease-out),transform 460ms var(--ease-smooth)}
+.ls-c2-two-screens .wire{position:relative;height:1px;margin-inline:var(--space-md);background:var(--color-rule)}
+.ls-c2-two-screens .wire::before,.ls-c2-two-screens .wire::after{content:"";position:absolute;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--color-rule)}
+.ls-c2-two-screens .wire::before{left:-3px}
+.ls-c2-two-screens .wire::after{right:-3px}
+.ls-c2-two-screens .wire i{position:absolute;top:-1px;left:0;width:48px;height:3px;margin-left:-19px;border-radius:var(--r-pill);background:var(--grocery-d);opacity:0}
+.ls-c2-two-screens .wire i.go{animation:c2-zip 420ms var(--ease-smooth) forwards}
+.ls-c2-two-screens .wire i.back{animation:c2-zipb 420ms var(--ease-smooth) forwards}
+.ls-c2-two-screens .duo-ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-md);margin-top:var(--space-xl)}
+.ls-c2-two-screens .duo-ctl .share{color:var(--color-ink-2);font-size:var(--text-sm);gap:var(--space-sm)}
+.ls-c2-two-screens .duo-ctl .seg button{height:44px;font-size:var(--text-sm);padding:0 var(--space-md)}
+@media (max-width:1180px){
+  .ls-c2-two-screens .duo{grid-template-columns:minmax(0,1fr)}
+  .ls-c2-two-screens .wire{display:none}
+  .ls-c2-two-screens .duo figure+figure{margin-top:var(--space-xl)}
+}
+@media (max-width:700px){
+  .ls-c2-two-screens .duo-ctl .share{flex-wrap:wrap}
+  .ls-c2-two-screens .scr.lp{grid-template-columns:minmax(0,1fr);height:auto}
+  .ls-c2-two-screens .scr.lp .col+.col{border-left:0;border-top:1px solid var(--app-line)}
+  .ls-c2-two-screens .scr.ph{min-height:460px}
+}

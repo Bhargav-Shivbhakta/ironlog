@@ -1,0 +1,37 @@
+// Made-up data for local checks (?demo on localhost). Never in the release build.
+const day = 86400000;
+export function demoBackend() {
+  const now = Date.now(); const iso = (n) => new Date(now - n * day).toISOString().slice(0, 10);
+  let version = 3; let config = { variant: 'mix', signup: 'waitlist', abTest: { variants: ['mix', 'c3'], split: [50, 50] }, copy: { 'c2-hero-playground': { headline: 'Say “milk”.' } }, prices: { app: { amount: '$3', note: 'a month' } } };
+  const history = new Map([[3, config], [2, { ...config, variant: 'c2' }], [1, { ...config, variant: 'c3' }]]);
+  const flags = [['killSwitch.ai', 'Kill switches', 'Stop all AI', 'When on, no request uses our AI key. The apps answer with their built-in rules.', true], ['killSwitch.signups', 'Kill switches', 'Stop new sign-ups', 'When on, the server refuses new accounts. Signing in still works.', true], ['skinAi', 'Features', 'Skin photo AI', 'Lets people use AI to read labels and compare skin photos.', false], ['adapters.openfoodfacts.enabled', 'Outside services', 'Open Food Facts', 'Food search and barcodes.', false], ['adapters.stripe.enabled', 'Outside services', 'Pledge money stakes', 'Money stakes need written approval and a lawyer first. The site can only turn this off.', true]]
+    .map(([id, group, label, help, danger]) => ({ id, group, label, help, danger, lock: id === 'adapters.stripe.enabled' ? 'on' : null, value: false }));
+  let budget = { dayUsd: 40, monthUsd: 600, expectedDayUsd: 10 }; let support = null; const log = [];
+  let fresh = now; let onChange = () => {}; let user = { email: 'owner@example.com', admin: true };
+  const fail = (code) => { throw Object.assign(new Error(code), { code, details: {} }); };
+  const add = (action, target, before, after) => log.unshift({ at: Date.now(), by: 'demo-admin', action, target, before, after });
+  const publish = (next, base) => { if (base !== version) fail('call.inFlight'); const previous = version; add('setLanding', 'site/landing', config, next); config = structuredClone(next); history.set(++version, config); return { version, previous }; };
+  const sections_ = {
+    landing: () => ({ config, version, versions: [...history.keys()].sort((a, b) => b - a).map((v) => ({ version: v, at: now - (version - v) * day, variant: history.get(v).variant })), counters: { mix: { views: 1204, signups: 61 }, c3: { views: 1187, signups: 74 } } }),
+    flags: () => ({ flags }),
+    costs: () => ({ dayUsd: 6.2, monthUsd: 128.4, budget, degradeStep: 0, aiStopped: false, auto: null, perPerson: { ai: { free: { day: 0, month: 0, costUsdMonth: 0, costUsdDay: 0 }, trial: { day: 10, month: 60, costUsdMonth: 1, costUsdDay: 0.25 }, paid: { day: 20, month: 200, costUsdMonth: 2, costUsdDay: 0.5 } }, voice: { free: { day: 0 }, trial: { day: 15 }, paid: { day: 30 } } }, firestore: { reads: { current: 12400, baseline: 9800, at: now, anomaly: false }, writes: { current: 2100, baseline: 1900, at: now, anomaly: false } } }),
+    health: () => ({ uptime: { at: now, results: { site: { ok: true }, aiRun: { ok: true }, firestore: { ok: true }, requestExport: { ok: false } }, streak: { requestExport: 2 } }, backups: [0, 1, 2].map((n) => ({ day: iso(n), startedAt: now - n * day, counts: { top: { users: 1240 - n * 9, households: 610, entitlements: 388 } } })), errors: [{ id: 'a', kind: 'error', door: 'diet', v: 'r1a2b3c4', count: 14, last: now - 3600e3, message: 'Cannot read properties of undefined (reading “items”)', route: 'diet/plan', browser: 'safari-mobile', frames: ['render chunk-AB12CD34.js:1'] }] }),
+    users: () => ({ at: now, total: 1240, active30: 812, activeHouseholds: 396, signups: Array.from({ length: 30 }, (_, i) => ({ day: iso(29 - i), count: (i * 7) % 23 + 3 })), plans: { free: 852, trial: 143, everything: 171, body: 41, home: 33 }, truncated: false }),
+    support: () => ({ support }), log: () => ({ entries: log }),
+  };
+  const api = {
+    getStats: (d) => (d.section === 'user' ? (add('lookupUser', d.uid, null, null), d.uid === 'nobody' ? { found: false } : { found: true, created: iso(40), lastActive: iso(1), disabled: false, emailVerified: true, admin: false, plan: 'everything', planUntil: iso(-20), trialUsed: true, inHousehold: true, deletionPending: false }) : sections_[d.section]()),
+    setLanding: (d) => publish(d.config, d.baseVersion), restoreLanding: (d) => publish(history.get(d.version), d.baseVersion),
+    setFlag: (d) => { const f = flags.find((x) => x.id === d.flag); add('setFlag', d.flag, f.value, d.value); f.value = d.value; return {}; },
+    setBudget: (d) => { add('setBudget', 'config/flags.aiBudget', budget, d); budget = d; return {}; },
+    setSupport: (d) => { add('setSupport', 'site/support', support, d); support = d; return d; },
+  };
+  return {
+    onChange(cb) { onChange = cb; cb(user); },
+    async signIn(email, password) { if (password === 'wrong') fail('auth'); user = { email, admin: !email.startsWith('plain') }; fresh = Date.now(); onChange(user); },
+    async reauth(password) { if (password === 'wrong') fail('auth'); fresh = Date.now(); },
+    async signOut() { user = null; onChange(null); },
+    // ?stale: the sign-in is older than 10 minutes, so the first call asks for the password
+    async call(name, data) { if (/[?&]stale\b/.test(location.search) && fresh === now) fail('auth.recentLogin'); return structuredClone(api[name](structuredClone(data))); },
+  };
+}

@@ -83,7 +83,7 @@ export function createLaptop(widget, { model: m, cook = null, today, router = nu
     const icon = (act, i, label, extra) => `<button type="button" class="icon-btn" data-act="${act}" aria-label="${label}"${extra || ''}>${ic(i)}</button>`;
     el.innerHTML = `<header class="lbar">${icon('g.lapback', 'chevron-left', 'Back')}<h1 tabindex="-1">Grocery</h1><nav class="seg ltabs" aria-label="Grocery views">${TABS.map(([k, l]) => `<button type="button" data-act="g.lapgo|${k}">${l}</button>`).join('')}</nav>` +
       `<span class="lbar-r">${icon('g.lapgo|add', 'plus', 'Add to the list')}${icon('g.lapgo|send', 'share', 'Send to my store')}${icon('g.lapmore', 'ellipsis', 'More', ' aria-haspopup="menu" aria-expanded="false"')}</span></header><div class="lbody"></div><div class="lmenu"></div>`;
-    el.addEventListener('change', (e) => { Promise.resolve(api().onChange(e)).then(later); });
+    el.addEventListener('change', (e) => { const r = api().onChange(e); if (e.target.dataset.chg) Promise.resolve(r).then(later); });   // a form field waits for its Save: redrawing would drop what was typed in the others
     el.addEventListener('input', (e) => { const t = e.target;
       if (t.id === 'lp-q') { st.pa.q = t.value; const c = ctx(), rows = el.querySelector('#lp-rows'), n = visibleRows(c).length; rows.innerHTML = tableBody(c); el.querySelector('#lp-n').textContent = n + ' item' + (n === 1 ? '' : 's'); return; }
       if (t.id === 'cap-text') { api().X.text = t.value; return; }

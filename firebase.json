@@ -31,23 +31,25 @@
         "manifest.json",
         "widget-budget.json"
       ],
-      "redirects": [
-        {
-          "source": "/",
-          "destination": "/app/",
-          "type": 302
-        },
-        {
-          "source": "/index.html",
-          "destination": "/app/",
-          "type": 302
-        }
-      ],
       "rewrites": [
         {
           "source": "/api/client-error",
           "function": {
             "functionId": "clientError",
+            "region": "us-central1"
+          }
+        },
+        {
+          "source": "/api/landing-event",
+          "function": {
+            "functionId": "landingEvent",
+            "region": "us-central1"
+          }
+        },
+        {
+          "source": "/api/landing-waitlist",
+          "function": {
+            "functionId": "landingWaitlist",
             "region": "us-central1"
           }
         }
@@ -91,6 +93,15 @@
           ]
         },
         {
+          "regex": "^/(index\\.html)?$",
+          "headers": [
+            {
+              "key": "X-Frame-Options",
+              "value": "SAMEORIGIN"
+            }
+          ]
+        },
+        {
           "regex": "^/(assets|design|features)/.+-[A-Z0-9]{8}\\.(js|css|svg)$",
           "headers": [
             {
@@ -128,23 +139,25 @@
         "manifest.json",
         "widget-budget.json"
       ],
-      "redirects": [
-        {
-          "source": "/",
-          "destination": "/app/",
-          "type": 302
-        },
-        {
-          "source": "/index.html",
-          "destination": "/app/",
-          "type": 302
-        }
-      ],
       "rewrites": [
         {
           "source": "/api/client-error",
           "function": {
             "functionId": "clientError",
+            "region": "us-central1"
+          }
+        },
+        {
+          "source": "/api/landing-event",
+          "function": {
+            "functionId": "landingEvent",
+            "region": "us-central1"
+          }
+        },
+        {
+          "source": "/api/landing-waitlist",
+          "function": {
+            "functionId": "landingWaitlist",
             "region": "us-central1"
           }
         }
@@ -188,6 +201,15 @@
             {
               "key": "X-Robots-Tag",
               "value": "noindex, nofollow"
+            }
+          ]
+        },
+        {
+          "regex": "^/(index\\.html)?$",
+          "headers": [
+            {
+              "key": "X-Frame-Options",
+              "value": "SAMEORIGIN"
             }
           ]
         },

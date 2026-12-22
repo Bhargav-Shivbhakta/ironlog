@@ -19,6 +19,7 @@ export function pageStyles(doc = document) {
 export function openPage({ title = '', onClose = () => {}, host = document.body } = {}) {
   const doc = host.ownerDocument, win = doc.defaultView; pageStyles(doc);
   const el = doc.createElement('section'); el.className = 'd-page'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Diet');
+  if (/\/app\/diet\//.test(win.location.pathname)) el.dataset.door = '';
   el.innerHTML = `<header class="d-page-head"><button type="button" class="icon-btn" data-act="d.close" aria-label="Back">${ic('chevron-left')}</button><h2 class="d-brand">Diet</h2><nav class="d-tabs" aria-label="Diet pages"></nav><span class="d-top"></span></header><div class="sheet-foot d-actions"></div><div class="d-cols"><div class="d-main"><div class="d-title"><h3 tabindex="-1">${esc(title)}</h3></div><div class="sheet-body d-page-body"></div></div><aside class="d-aside" aria-label="About this page"></aside></div>`;
   const app = doc.getElementById('app-root'), marked = new Set();
   const cover = () => {

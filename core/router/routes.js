@@ -6,6 +6,7 @@ export const ROUTES = {
   today: { door: 'today', title: 'Today', needs: [] },
   apps: { door: 'today', title: 'Apps', needs: [] },
   search: { door: 'today', title: 'Search', needs: [] },
+  insights: { door: 'today', title: 'Insights', needs: [] },
   settings: { door: 'today', title: 'Settings', needs: [] },
   calendar: { door: 'today', title: 'Calendar', needs: [] },          // a laptop-only route of the Hub door (06 §6.4)
   notes: { door: 'today', title: 'Notes', needs: [] },                // a screen of the Today door (the sidebar and Apps open it)

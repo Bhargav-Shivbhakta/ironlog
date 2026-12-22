@@ -34,7 +34,8 @@
 .nw-note .ln{display:block;font-size:calc(.9375rem * var(--text-scale));line-height:1.3333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nw-note .ln.b{font-weight:600}
 .nw-note .ln+.ln{margin-top:2px}
-.widget-body>.nw-note.grow{flex:1 1 auto;min-height:44px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+.widget-body>.nw-note.grow{flex:1 1 auto;min-height:44px;position:relative}
+.widget-body>.nw-note.grow::after{content:"";position:absolute;inset:auto 0 0;height:22px;border-radius:0 0 20px 6px;background:linear-gradient(transparent,var(--nb,var(--color-fill)));pointer-events:none}
 .nw-note.grow .ln{white-space:normal}
 .nw-done{display:flex;align-items:center;gap:10px;min-height:44px;flex:none}
 .nw-done>.icon{color:var(--color-graphic);width:26px;height:26px}

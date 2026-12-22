@@ -1,0 +1,75 @@
+/* Admin site (admin/). Kit tokens and components only; the sidebar is the approved nav (design/nav-mockup-v2.html, design/kit/shell.css).
+   This file adds layout: the page column, grouped settings rows, the preview frames and the drag list. */
+@import url("../design/kit/index.css");
+
+html, body { height: 100%; margin: 0; }
+#adm-root { height: 100%; }
+[hidden] { display: none !important; }
+
+.adm-main { overflow: auto; height: 100%; padding: var(--space-4) var(--layout-gutter) var(--space-16); }
+.adm-col { max-width: calc(var(--space-20) * 13); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.adm-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.adm-head h1 { font-size: var(--type-title-1-size); line-height: var(--type-title-1-line); }
+.adm-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.adm-tabs { position: sticky; top: calc(var(--space-4) * -1); z-index: var(--z-nav); background: var(--color-bg); }
+.adm-tabs .tabs [role="tab"] { text-decoration: none; display: inline-flex; align-items: center; }
+
+.card > h2 { font-size: var(--type-headline-size); line-height: var(--type-headline-line); margin-bottom: var(--space-3); }
+.card > h2 + p { margin-top: calc(var(--space-2) * -1); margin-bottom: var(--space-3); }
+.adm-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.adm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-20) * 3)), 1fr)); gap: var(--space-3); }
+.adm-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--control-height); min-width: 0; }
+.adm-line + .adm-line { border-top: var(--layout-hairline) solid var(--color-line); }
+.adm-line > div:first-child { display: grid; min-width: 0; padding: var(--space-2) 0; overflow-wrap: anywhere; }
+.adm-line b { font-weight: var(--font-weight-semibold); }
+.adm-line small, .adm-note { color: var(--color-ink-2); font-size: var(--type-footnote-size); line-height: var(--type-footnote-line); overflow-wrap: anywhere; }
+.adm-num { font-variant-numeric: tabular-nums; text-align: end; }
+.adm-count { font-size: var(--type-footnote-size); color: var(--color-ink-2); font-variant-numeric: tabular-nums; text-align: end; }
+.adm-count.is-over { color: var(--color-danger); font-weight: var(--font-weight-semibold); }
+textarea.input, [data-look] textarea.input { padding: var(--space-3); resize: vertical; min-height: calc(var(--control-height) * 2); }
+.adm-scrollx { overflow-x: auto; }
+.adm-table td:first-child { white-space: nowrap; }
+details.adm-line > .adm-stack { padding: var(--space-2) 0 var(--space-3); }
+table.adm-table { width: 100%; border-collapse: collapse; font-size: var(--type-subhead-size); line-height: var(--type-subhead-line); }
+.adm-table th { text-align: start; color: var(--color-ink-2); font-weight: var(--font-weight-semibold); }
+.adm-table th, .adm-table td { padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: var(--layout-hairline) solid var(--color-line); vertical-align: top; overflow-wrap: anywhere; }
+.adm-table th.adm-num, .adm-table td.adm-num { text-align: end; padding-inline-end: var(--space-3); }
+
+/* previews: the frame is drawn at the real device width and scaled down to fit */
+.adm-previews { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: flex-start; }
+.adm-preview { display: grid; gap: var(--space-2); min-width: 0; }
+.adm-frame { overflow: hidden; border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--color-line-strong); background: var(--color-surface); position: relative; }
+.adm-frame iframe { border: 0; position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
+
+/* section order */
+.adm-order { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.adm-item { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); padding: 0 var(--space-2) 0 var(--space-3); border-radius: var(--radius-md); background: var(--color-fill); }
+.adm-item > span.adm-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.adm-grip { cursor: grab; touch-action: none; }
+.adm-item.is-drag { box-shadow: var(--shadow-3); background: var(--color-raised); }
+.adm-item.is-picked { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.adm-bars { display: flex; align-items: flex-end; gap: var(--space-half); height: var(--space-20); }
+.adm-bars i { flex: 1; min-height: 2px; background: var(--color-graphic); border-radius: var(--radius-xs) var(--radius-xs) 0 0; }
+
+.adm-signin { min-height: 100%; display: grid; place-items: center; padding: var(--space-4); }
+.adm-signin form { width: min(100%, calc(var(--space-20) * 5)); display: grid; gap: var(--space-3); }
+.adm-pass { margin-top: var(--space-2); }
+
+@media (max-width: 700px) {
+  .adm-head .adm-actions, .adm-head .adm-actions .btn { width: 100%; }
+}
+@media (min-width: 701px) {
+  .adm-tabs { display: none; }
+  .adm-main { padding-top: var(--space-8); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .adm-item { transition: transform var(--motion-fast) var(--ease-standard); }
+}
+
+/* tabs (phone) */
+.adm-tabs .tabs [aria-selected="true"] { color: var(--color-accent-ink); }
+details.adm-line { display: block; padding: var(--space-2) 0; }
+.adm-line > summary, summary.adm-line { min-height: var(--control-height); cursor: pointer; overflow-wrap: anywhere; }
+.adm-tabs-out { justify-self: start; }
+@media (min-width: 701px) { .adm-tabs-out { display: none; } }

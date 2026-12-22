@@ -67,9 +67,9 @@ export const nowHTML = ({ look, minutes, shown = new Set(), paged = true }) => {
 export function ringsHTML(size = 132, shown = new Set()) {
   const d = [['diet', 'Eat', '0 / — kcal'], ['training', 'Move', '0 / — sets'], ['water', 'Water', '0 / — L'], ['todo', 'Tasks', '0 / —']].filter((x) => !shown.has(x[0]));
   if (!d.length) return '';
-  const st = size > 110 ? 11 : 8, app = (k) => (k === 'water' ? 'today' : k);
-  const svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${d.map((x, i) => { const r = size / 2 - st / 2 - i * (st + 3); return `<circle data-k="${x[0]}" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${st}" style="stroke:var(--app-${app(x[0])}-soft)"/>`; }).join('')}</svg>`;
-  return `<section class="card" aria-label="Day rings">${head('target', 'Day rings')}<div class="rings" role="img" aria-label="${d.map((x) => `${x[1]} ${x[2]}`).join(', ')}">${svg}<ul>${d.map((x) => `<li data-k="${x[0]}" data-app="${app(x[0])}"><i></i><b>${x[1]}</b><span>${x[2]}</span></li>`).join('')}</ul></div></section>`;
+  const st = size > 110 ? 11 : 8;
+  const svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${d.map((x, i) => { const r = size / 2 - st / 2 - i * (st + 3); return `<circle data-k="${x[0]}" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${st}" style="stroke:var(--app-${x[0]}-soft)"/>`; }).join('')}</svg>`;
+  return `<section class="card" aria-label="Day rings">${head('target', 'Day rings')}<div class="rings" role="img" aria-label="${d.map((x) => `${x[1]} ${x[2]}`).join(', ')}">${svg}<ul>${d.map((x) => `<li data-k="${x[0]}" data-app="${x[0]}"><i></i><b>${x[1]}</b><span>${x[2]}</span></li>`).join('')}</ul></div></section>`;
 }
 
 // Smart Stack: the three kinds suggested for this time of day, one at a time, dots under it

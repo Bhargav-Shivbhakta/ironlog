@@ -22,9 +22,9 @@ const READ = {
   clock: /^ck\.(tab|sheet|sheet\.close|openapp)$/,
   today: /^(a\.|c\.|w\.|i\.|gal\.back|wx\.|ban\.replay|person\.)/,
 };
-const DIET_WRITES = /^d\.sheet\|(log|weekly|allergies|settings|plan|importer|meds|fasting)/;
+const DIET_WRITES = /^d\.sheet\|(log|weekly|allergies|settings|plan|importer|meds|fasting|slots|goals|backup|report)/;
 // Skin sheets that only add, change or send something of theirs
-const SKIN_WRITES = /^k\.sheet\|(start|tonight|weekly|add|settings|newkey|key|vault|share|face|guide|buddy|wish|scan)\b/;
+const SKIN_WRITES = /^k\.sheet\|(start|tonight|weekly|add|settings|newkey|key|vault|share|face|guide|buddy|wish|scan|community|croutine|cshare|creviews)\b/;
 // buttons elsewhere that change a household list: Diet puts things on the Grocery list, Today's cards tick a chore
 const ELSEWHERE = [['grocery', /^d\.(buy|buyall|r\.add|p\.tolist|a\.cshop)($|\|)/], ['chores', /^day\.done\|chore:/]];
 const GLOBAL = /^(sheet\.close|view\.back|nav|open|stack\.go|paywall|quick\.open|weather\.open)$/;
@@ -77,7 +77,7 @@ function appOf(el) {
   const a = el.dataset.app;
   if (a === 'schedule' && /^u/.test(el.dataset.sheetName || '')) return 'todo';
   if (a && a !== 'today') return a;
-  return prefixApp(el, ['wt']);       // Water's sheets are marked as Today's
+  return prefixApp(el, ['wt']);
 }
 
 // may(kind): may I change the records of this kind. viewing: it is the other person's day. Returns a stop function.

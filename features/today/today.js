@@ -31,7 +31,22 @@ export function createToday(deps) {
       if (next.join('') !== S.cards.join('')) { S.cards = next; render(); }
     } catch { /* the cards keep what they showed */ }
   }
-  const dayAct = (name) => (arg) => ensureCards().then((c) => c.act(name, arg)).catch((e) => notify(e?.message || 'That did not work. Try again.'));
+  // the widgets redraw themselves (a tick, a new task): the pick's titles stay out of them
+  let dupes = null, dupeWait = 0;
+  const watchDupes = (root) => {
+    dupes?.disconnect();
+    dupes = new MutationObserver((list) => { if (list.some((m) => [...m.addedNodes].some((n) => n.nodeType === 1))) { clearTimeout(dupeWait); dupeWait = setTimeout(() => dedupe(root), 80); } });
+    dupes.observe(root, { childList: true, subtree: true });
+  };
+  // a laptop: a block of "Your day" opens in the side panel (detail.js), not in a sheet
+  let through = false;
+  const blockPress = (e) => {
+    const b = !through && !S.edit && window.innerWidth >= 701 && e.target.closest?.('.board .widget[data-type="schedule"] [data-act^="s.b.open|"]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); const root = e.currentTarget;
+    import('./detail.js').then((m) => m.openDetail(b.dataset.act.slice(9), { hub: getHub, root, render, open: (app) => deps.open?.(app),
+      openSheet: (ref) => { const el = root.querySelector(`[data-act="s.b.open|${CSS.escape(ref)}"]`); if (!el) return deps.open?.('schedule'); through = true; el.click(); through = false; } })).catch(() => notify('That did not open. Try again.'));
+  };
+  const dayAct = (name) => (arg, el) => ensureCards().then((c) => c.act(name, arg, el)).catch((e) => notify(e?.message || 'That did not work. Try again.'));
   const hist = M.createHistory(50);
   let swipe = null, unbindEdit = null, sheet = null, saving = Promise.resolve(), redo = false, fillGen = 0;
   const defer = !deps.waitBodies;      // the app draws the frames and returns; bodies arrive one task each (frames.js). Tests pass waitBodies to wait for them.
@@ -103,7 +118,7 @@ export function createToday(deps) {
   const clock = () => { const t = time.toZone(time.now()); return { hour: t.hour, minutes: t.hour * 60 + t.minute, date: t.date, weekday: t.weekday }; };
 
   const acts = {
-    ...Object.fromEntries(['confirm', 'drop', 'done', 'today', 'move', 'tomorrow', 'close', 'skip', 'onboard', 'focus'].map((n) => ['day.' + n, dayAct(n)])),
+    ...Object.fromEntries(['confirm', 'drop', 'done', 'today', 'move', 'tomorrow', 'close', 'skip', 'onboard', 'focus', 'menu'].map((n) => ['day.' + n, dayAct(n)])),
     'lay.edit'() { S.edit = true; render(); },
     'lay.done'() { S.edit = false; sheet?.close(true); render(); },
     'lay.undo'() { restore(hist.undo(snap())); }, 'lay.redo'() { restore(hist.redo(snap())); },
@@ -146,6 +161,8 @@ export function createToday(deps) {
         root.addEventListener('change', (e) => { const s = e.target.closest?.('select[data-size-of]'); if (s) api.resize(s.dataset.sizeOf, s.value); });
         root.addEventListener('input', (e) => { if (!e.target.matches?.('[data-td-q]')) return; const q = e.target.value.trim().toLowerCase(); root.querySelectorAll('.td-gal li').forEach((li) => { li.hidden = !!q && !li.dataset.name.includes(q); }); });
       }
+      if (!c.paged && !root.__tdBlock) { root.__tdBlock = true; root.addEventListener('click', blockPress, true); }
+      if (S.cards.length) watchDupes(root);
       weather.watch(root);             // the line is already there (same height); the reading arrives when it arrives
       swipe?.unbind(); unbindEdit?.(); swipe = null; unbindEdit = null;
       if (c.paged) {
@@ -191,6 +208,6 @@ export function createToday(deps) {
       if (stack && types.includes(stack.dataset.type)) { const list = stackList(timeBand(clock().hour), new Set(S.layout.map((w) => w.type))); fillStack(root, { band: timeBand(clock().hour), stackIdx: list.indexOf(stack.dataset.type) }, () => true); }
       return fillBodies(root, items, { registry, owned, edit: S.edit }).then(() => dedupe(root));
     },
-    destroy() { swipe?.unbind(); unbindEdit?.(); io && io.disconnect(); },
+    destroy() { dupes?.disconnect(); swipe?.unbind(); unbindEdit?.(); io && io.disconnect(); },
   };
 }

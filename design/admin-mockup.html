@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-look="precision" data-theme="light" data-size="compact" data-app="today">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin mockup · Wrenna</title>
+<link rel="stylesheet" href="../admin/admin.css">
+<style>.mk{display:grid;gap:var(--space-8)}</style>
+</head>
+<body>
+<div id="adm-root"><div class="shell" id="shell"><div class="shell-grid">
+<nav class="hn-side" aria-label="Admin"><div class="hn-brand"><b>Wrenna Admin</b></div><div class="hn-scroll"><div class="hn-nav">
+<a class="hn-row" href="#landing" aria-current="page">Landing</a><a class="hn-row" href="#flags">Flags</a><a class="hn-row" href="#costs">AI and costs</a><a class="hn-row" href="#health">Health</a><a class="hn-row" href="#users">Users</a><a class="hn-row" href="#support">Support</a><a class="hn-row" href="#log">Activity</a>
+</div></div><button class="hn-me" type="button">Sign out</button></nav>
+<div class="shell-main"><div class="adm-main"><div class="adm-col mk">
+<div class="adm-tabs"><div class="tabs" role="tablist"><a role="tab" aria-selected="true" href="#landing">Landing</a><a role="tab" href="#flags">Flags</a><a role="tab" href="#costs">AI and costs</a><a role="tab" href="#health">Health</a><a role="tab" href="#users">Users</a><a role="tab" href="#support">Support</a></div></div>
+<section class="adm-stack" id="landing">
+<div class="adm-head"><h1>Landing</h1><div class="adm-actions"><button class="btn btn--neutral">Undo last publish</button><button class="btn btn--primary">Publish</button></div></div>
+<div class="card"><h2>Live design</h2><div class="seg" role="radiogroup" aria-label="Design"><button role="radio" aria-checked="true">C1</button><button role="radio" aria-checked="false">C2</button><button role="radio" aria-checked="false">C3</button><button role="radio" aria-checked="false">Mix</button><button role="radio" aria-checked="false">Custom</button></div>
+<div class="adm-previews adm-pass"><div class="adm-preview"><span class="adm-note">Phone</span><div class="adm-frame" style="width:195px;height:380px"></div></div><div class="adm-preview"><span class="adm-note">Laptop</span><div class="adm-frame" style="width:min(520px,70vw);height:325px"></div></div></div></div>
+<div class="card"><h2>Section order</h2><p class="adm-note">Drag, or pick up with Space and move with the arrow keys.</p><ul class="adm-order">
+<li class="adm-item"><button class="icon-btn adm-grip" aria-label="Move Hero">≡</button><span class="adm-name">Hero</span><input class="toggle" type="checkbox" checked aria-label="Show Hero"></li>
+<li class="adm-item"><button class="icon-btn adm-grip" aria-label="Move Apps">≡</button><span class="adm-name">Apps</span><input class="toggle" type="checkbox" checked aria-label="Show Apps"></li>
+<li class="adm-item"><button class="icon-btn adm-grip" aria-label="Move Pricing">≡</button><span class="adm-name">Pricing</span><input class="toggle" type="checkbox" checked aria-label="Show Pricing"></li></ul></div>
+<div class="card"><h2>Words</h2><div class="adm-stack"><label class="field"><span class="field-label">Headline</span><span class="input-wrap"><input class="input" value="Your whole home, in one app."></span><span class="adm-count">28 / 60</span></label></div></div>
+<div class="card"><h2>Announcement and sign-up</h2><label class="toggle-row"><span>Show banner</span><input class="toggle" type="checkbox"></label><div class="adm-line"><div><b>Sign-up</b></div><div class="seg" role="radiogroup" aria-label="Sign-up"><button role="radio" aria-checked="true">Open</button><button role="radio" aria-checked="false">Waitlist</button><button role="radio" aria-checked="false">Closed</button></div></div></div>
+<div class="card"><h2>A/B test</h2><label class="toggle-row"><span>Run a test</span><input class="toggle" type="checkbox" checked></label><table class="adm-table"><tr><th>Design</th><th class="adm-num">Share</th><th class="adm-num">Views</th><th class="adm-num">Sign-ups</th></tr><tr><td>C1</td><td class="adm-num">50%</td><td class="adm-num">1,204</td><td class="adm-num">61</td></tr><tr><td>C3</td><td class="adm-num">50%</td><td class="adm-num">1,187</td><td class="adm-num">74</td></tr></table></div>
+</section>
+<section class="adm-stack" id="flags"><div class="adm-head"><h1>Flags</h1></div>
+<div class="card"><h2>Kill switches</h2><div class="adm-line"><div><b>Stop all AI</b><small>AI on our key answers with the built-in rules instead.</small></div><input class="toggle" type="checkbox" aria-label="Stop all AI"></div><div class="adm-line"><div><b>Stop new sign-ups</b><small>Nobody can create an account. Signing in still works.</small></div><input class="toggle" type="checkbox" aria-label="Stop new sign-ups"></div></div></section>
+<section class="adm-stack" id="costs"><div class="adm-head"><h1>AI and costs</h1></div><div class="card"><h2>Spend on our AI key</h2><div class="meter"><div class="meter-top"><b>Today</b><span>$6.20 of $40</span></div><div class="bar"><span style="--v:15%"></span></div></div><div class="meter adm-pass"><div class="meter-top"><b>This month</b><span>$128 of $600</span></div><div class="bar"><span style="--v:21%"></span></div></div></div></section>
+</div></div></div></div></div></div>
+</body></html>

@@ -5,8 +5,6 @@
 (function () {
   try {
     var de = document.documentElement, root = document.getElementById('app-root'), v = '__SNAP_V__', w = window.innerWidth; window.__snapV = v;
-    // Work out the page's styles now, while it is still being read, so the first frame has only layout and paint left to do (no task over 50 ms).
-    if (typeof getComputedStyle === 'function' && document.body) void getComputedStyle(document.body).color;
     var cls = w >= 1440 ? 'large' : w >= 1024 ? 'expanded' : w >= 600 ? 'medium' : 'compact';
     var key = 'snap.' + (de.getAttribute('data-door') || 'today') + '.' + cls + '.' + (de.getAttribute('data-look') || 'precision');
     var open = indexedDB.open('home-hub-device', 1);

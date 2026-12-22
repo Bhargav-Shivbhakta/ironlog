@@ -29,7 +29,7 @@ export function today(m, A) {
   const sub = A.vault === 'open' ? 'Only you can see them' : A.vault === 'locked' ? 'Locked. Your key opens them.' : 'Set up the private vault';
   const photos = row('camera', 'Photos', sub, A.vault === 'open' && A.photos[0] ? esc(shortDate(A.photos[0].date)) : '', 'k.tab|photos');
   const t = A.cards && A.cards.trigger, pat = row('lightbulb', t && t.card ? 'Pattern found' : 'Patterns', esc(t && t.card ? t.card.headline || 'Sleep and breakouts' : (t && t.learning && t.learning.needs) || 'Not enough data yet'), '', 'k.tab|insights');
-  return `<div class="d-hd"><h1 class="t-title-1">Today</h1><span class="d-src" data-app="skin">${ic('flame', 'icon--s')}${S.stats.streakShown}-day streak</span></div>${cards}${adaptCard(m, A)}${list}<ul class="list">${photos}${row('users', 'Routine buddy', 'Streak and done today', '', 'k.sheet|buddy')}</ul><ul class="list">${pat}</ul>`;
+  return `<div class="d-hd"><h1 class="t-title-1">Today</h1><span class="d-src" data-app="skin">${ic('flame', 'icon--s')}${S.stats.streakShown}-day streak</span></div>${cards}${adaptCard(m, A)}${list}<ul class="list">${photos}${row('users', 'Routine buddy', 'Streak and done today', '', 'k.sheet|buddy')}${m.E.community ? row('share', 'Community', 'Routines and reviews', '', 'k.sheet|community') : ''}</ul><ul class="list">${pat}</ul>`;
 }
 export function player(m, A) {
   const P = A.player, s = m.section(P.key), due = s.steps.filter((x) => x.due), cur = due[P.i], left = Math.max(0, P.left == null ? 0 : P.run ? Math.round((P.end - m.now()) / 1000) : P.left), p = cur && cur.product ? m.prodOf(cur.product) : null, nx = due[P.i + 1];

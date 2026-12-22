@@ -4,7 +4,7 @@ import { sectionOrder, sectionFor } from './shop.js';
 export const sendStores = (items) => { const n = {}; for (const x of items) if (!x.done) n[x.s] = (n[x.s] || 0) + 1; return Object.entries(n).sort((a, b) => b[1] - a[1]).map(([name, left]) => ({ name, left })); };
 export function sendGroups({ items, settings, products = [], store }) {
   const open = items.filter((x) => !x.done && x.s === store);
-  return sectionOrder(settings, store).map((section) => ({ section, lines: open.filter((x) => sectionFor(x, products) === section).map((x) => ({ name: x.n, qty: x.rem || x.q })) })).filter((g) => g.lines.length);
+  return sectionOrder(settings, store).map((section) => ({ section, lines: open.filter((x) => sectionFor(x, products) === section).map((x) => ({ name: x.n + (x.memo ? ' (' + x.memo + ')' : ''), qty: x.rem || x.q })) })).filter((g) => g.lines.length);
 }
 export const lineText = (l) => (l.qty > 1 ? l.qty + ' × ' : '') + l.name;
 export function listText({ store, when = '', groups }) {

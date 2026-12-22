@@ -64,3 +64,6 @@ button.ph-frame{cursor:zoom-in}
 .ph-add{position:relative;cursor:pointer;justify-self:start}
 .ph-add input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .ph-add:focus-within{outline:2px solid var(--color-focus);outline-offset:2px}
+.ins-wl{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-1)}
+.ins-wl li{display:flex;justify-content:space-between;gap:var(--space-3)}
+.set-field .ph-add{justify-self:stretch}

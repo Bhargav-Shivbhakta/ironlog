@@ -1,0 +1,46 @@
+/* c2-tiles: split from design/landing-c2.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at the section root. */
+.ls-c2-tiles .tile .sch{height:128px}
+.ls-c2-tiles .tile .sch .tr{height:96px}
+.ls-c2-tiles .tile .sch .tk{height:96px}
+.ls-c2-tiles .tile .sch .hr{top:104px}
+.ls-c2-tiles .tile .blk{top:6px;height:84px;justify-content:flex-start;padding-top:var(--space-xs);font-size:var(--text-sm)}
+.ls-c2-tiles .tile .sch .now{height:104px}
+.ls-c2-tiles .tile .blk small{display:block}
+.ls-c2-tiles .tile.r2 .ringbox{flex-direction:column;align-items:flex-start;gap:var(--space-lg);height:100%}
+.ls-c2-tiles .tile.r2 .glass{width:100%;height:auto;flex:1;min-height:260px;border-radius:var(--r-sm) var(--r-sm) var(--r-xl) var(--r-xl)}
+.ls-c2-tiles .bands{display:flex;flex-direction:column;gap:var(--space-xl)}
+.ls-c2-tiles .band{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--gap-columns)}
+.ls-c2-tiles .band>h3{font-size:var(--text-lg);font-weight:600;color:var(--color-ink-2);padding-top:var(--space-md);letter-spacing:-.01em}
+.ls-c2-tiles .bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--space-sm)}
+.ls-c2-tiles .tile{position:relative;background:var(--color-paper-2);border-radius:var(--r-lg);padding:var(--space-lg);display:flex;flex-direction:column;gap:var(--space-md);min-height:236px;min-width:0;transition:background-color 200ms var(--ease-out)}
+.ls-c2-tiles .tile:hover{background:color-mix(in oklab,var(--color-paper-2) 88%,var(--a))}
+.ls-c2-tiles .tile header{display:flex;align-items:center;gap:var(--space-xs)}
+.ls-c2-tiles .tile header .ic{color:var(--a);width:22px;height:22px}
+.ls-c2-tiles .tile h3{font-size:var(--text-lg);font-weight:620;letter-spacing:-.01em}
+.ls-c2-tiles .tile .tl{color:var(--color-muted);font-size:var(--text-sm);margin-top:calc(var(--space-sm) * -1)}
+.ls-c2-tiles .tile .ag{display:none}
+.ls-c2-tiles .tile .ws{flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
+.ls-c2-tiles .tile.r2 .ws{justify-content:flex-start}
+.ls-c2-tiles .s3{grid-column:span 3}
+.ls-c2-tiles .s4{grid-column:span 4}
+.ls-c2-tiles .s5{grid-column:span 5}
+.ls-c2-tiles .s6{grid-column:span 6}
+.ls-c2-tiles .s7{grid-column:span 7}
+.ls-c2-tiles .s8{grid-column:span 8}
+.ls-c2-tiles .r2{grid-row:span 2}
+@media (max-width:960px){
+  .ls-c2-tiles .band{grid-template-columns:minmax(0,1fr);gap:var(--space-sm)}
+  .ls-c2-tiles .band>h3{padding-top:0}
+  .ls-c2-tiles .bento{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .ls-c2-tiles .s3,.ls-c2-tiles .s4,.ls-c2-tiles .s5{grid-column:span 3}
+  .ls-c2-tiles .s6,.ls-c2-tiles .s7,.ls-c2-tiles .s8{grid-column:span 6}
+}
+@media (max-width:700px){
+  .ls-c2-tiles .tile.r2 .glass{min-height:150px}
+  .ls-c2-tiles .tile.r2 .ringbox{flex-direction:row;align-items:center}
+  .ls-c2-tiles .tile.r2 .glass{width:96px;flex:none;height:150px}
+  .ls-c2-tiles .bento{grid-template-columns:minmax(0,1fr)}
+  .ls-c2-tiles .s3,.ls-c2-tiles .s4,.ls-c2-tiles .s5,.ls-c2-tiles .s6,.ls-c2-tiles .s7,.ls-c2-tiles .s8{grid-column:span 1}
+  .ls-c2-tiles .r2{grid-row:auto}
+  .ls-c2-tiles .tile{min-height:0;padding:var(--space-md) var(--space-md) var(--space-lg)}
+}

@@ -11,7 +11,7 @@
          points a built dist/ at another Firebase project (staging): assets/firebase-config.js, app/config.js PROJECT, and the project's
          hosts in every page's CSP. Fails if the old project id is left anywhere in dist/.
 
-   Headers on every response: HSTS (2 years, sub-domains; no preload until the CEO owns the domain for good), X-Frame-Options DENY, a CSP with
+   Headers on every response (but the landing page, which the admin site frames: SAMEORIGIN, 'self'): HSTS (2 years, sub-domains; no preload until the CEO owns the domain for good), X-Frame-Options DENY, a CSP with
    frame-ancestors 'none', nosniff, Referrer-Policy, Permissions-Policy (camera, microphone, location only for this site: barcode, voice,
    place reminders), COOP. Cache: everything no-cache (revalidate; Hosting sends ETags) except hashed files and versioned vendor files
    (a year, immutable). Hosting applies header rules in the order written, so the long-cache rules come last; if a rule earlier in the list
@@ -26,6 +26,7 @@ const PERMISSIONS = 'camera=(self), microphone=(self), geolocation=(self), payme
 const NO_CACHE = 'no-cache';
 const YEAR = 'public, max-age=31536000, immutable';
 const HASHED = '^/(assets|design|features)/.+-[A-Z0-9]{8}\\.(js|css|svg)$';
+const LANDING = '^/(index\\.html)?$';
 
 function target(name) {
   const common = [
@@ -43,10 +44,16 @@ function target(name) {
     target: name,
     public: 'dist',
     ignore: ['**/.*', '**/node_modules/**', 'manifest.json', 'widget-budget.json'],   // the build's own reports, not part of the site
-    redirects: [{ source: '/', destination: '/app/', type: 302 }, { source: '/index.html', destination: '/app/', type: 302 }],
-    rewrites: [{ source: '/api/client-error', function: { functionId: 'clientError', region: REGION } }],
+    // the landing page is the root (dist/index.html, from site/; tools/release/site.js); the app is at /app/
+    rewrites: [
+      { source: '/api/client-error', function: { functionId: 'clientError', region: REGION } },
+      { source: '/api/landing-event', function: { functionId: 'landingEvent', region: REGION } },
+      { source: '/api/landing-waitlist', function: { functionId: 'landingWaitlist', region: REGION } },
+    ],
     headers: [
       { source: '**', headers: common },
+      // the landing page alone may be framed, by this site only: the admin site previews it (admin/pages/landing.js)
+      { regex: LANDING, headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
       { regex: HASHED, headers: [{ key: 'Cache-Control', value: YEAR }] },
       { source: '/vendor/**', headers: [{ key: 'Cache-Control', value: YEAR }] },
       { source: '/design/kit/fonts/**', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }] },
@@ -57,7 +64,7 @@ const hosting = () => [target('production'), target('staging')];
 
 // The page's meta CSP + what only a header can say. Same page, same policy: the browser enforces both (the intersection).
 const cspOf = (html) => (/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(html) || [])[1] || null;
-const fullCsp = (meta) => `${meta.replace(/;\s*$/, '')}; frame-ancestors 'none'; upgrade-insecure-requests`;
+const fullCsp = (meta, ancestors = "'none'") => `${meta.replace(/;\s*$/, '')}; frame-ancestors ${ancestors}; upgrade-insecure-requests`;
 const walk = (d, o = []) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); e.isDirectory() ? walk(f, o) : o.push(f); } return o; };
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function pageHeaders(dist) {
@@ -66,7 +73,7 @@ function pageHeaders(dist) {
     const rel = '/' + path.relative(dist, f).split(path.sep).join('/'); const meta = cspOf(fs.readFileSync(f, 'utf8'));
     if (!meta) throw new Error(`${rel}: no Content-Security-Policy meta tag (every page needs one)`);
     const re = rel.endsWith('/index.html') ? `^${esc(rel.slice(0, -'index.html'.length))}(index\\.html)?$` : `^${esc(rel)}$`;
-    out.push({ regex: re, headers: [{ key: 'Content-Security-Policy', value: fullCsp(meta) }] });
+    out.push({ regex: re, headers: [{ key: 'Content-Security-Policy', value: fullCsp(meta, rel === '/index.html' ? "'self'" : "'none'") }] });
   }
   return out;
 }

@@ -40,7 +40,8 @@ function changed(ctx, s, was, message = 'Changed') {
 const GLASS_COLOURS = [['c1', 'Glow, top left'], ['c2', 'Glow, bottom right'], ['base', 'Background base'], ['gold', 'Highlight (ticks, buttons)']];
 const range = (k, label, v, unit, min, max, step) => `<label class="set-field"><span>${label}: ${v}${unit}</span><input type="range" class="set-range" data-act="g.set|${k}" min="${min}" max="${max}" step="${step}" value="${v}"></label>`;
 const swatch = (id) => { const mode = tintMode(id), i = PALETTES.findIndex((p) => p[0] === id), hue = (Math.floor(i / 2) * 15) % 360, s = id.startsWith('p-Mono') ? 0 : 45; return `<span class="set-dot" aria-hidden="true" style="background:hsl(${hue} ${s}% ${mode === 'dark' ? 24 : 80}%)"></span>`; };
-function displaySheet(ctx) {
+// part: undefined = the whole sheet; 'look' / 'text' = the Settings window's Appearance and Display and text panes
+function displaySheet(ctx, part) {
   const de = document.documentElement;
   let gallery = false;
   const tintBtn = ([id, label]) => `<button type="button" class="chip" role="radio" aria-checked="${P.get('tint', '') === id}" data-act="d.tint|${id}">${id.startsWith('p-') ? swatch(id) : ''}${esc(label)}</button>`;
@@ -50,18 +51,26 @@ function displaySheet(ctx) {
       range('op', 'Glass opacity', shown.op, '%', 3, 14, 1) + range('blur', 'Frost blur', shown.blur, 'px', 0, 50, 2) + button('g.reset', 'Reset glass colours', 'btn--neutral', 'rotate-ccw');
   };
   const toMode = (id) => { P.set('tint', id || null); if (id) P.set('theme', tintMode(id)); };
-  return formSheet('Display and text', () => head('Appearance') + seg('Appearance', P.THEMES, P.get('tint') ? '' : P.get('theme', de.dataset.theme || 'light'), 'd.theme') +
-    head('Theme') + `<div class="chips" role="radiogroup" aria-label="Theme">${TINTS.map(tintBtn).join('')}</div>` +
+  const toggles = () => list(sw('Larger text', '', 'd.text', de.dataset.textSize === 'large') + sw('More contrast', '', 'd.contrast', de.dataset.contrast === 'more') + sw('Less transparency', '', 'd.transparency', de.dataset.transparency === 'reduce'));
+  const theme = () => seg('Appearance', P.THEMES, P.get('tint') ? '' : P.get('theme', de.dataset.theme || 'light'), 'd.theme');
+  const tints = () => `<div class="chips" role="radiogroup" aria-label="Theme">${TINTS.map(tintBtn).join('')}</div>` +
     button('d.gallery', gallery ? 'Hide more themes' : `More themes (${PALETTES.length})`, 'btn--neutral', 'palette') + (gallery || P.get('tint', '').startsWith('p-') ? `<div class="chips" role="radiogroup" aria-label="More themes">${PALETTES.filter((p) => gallery || p[0] === P.get('tint')).map(tintBtn).join('')}</div>` : '') +
-    (P.get('tint') === 'glass' ? glass() : '') +
-    head('Look') + seg('Look', P.LOOKS, P.get('look', de.dataset.look || 'precision'), 'd.look') +
-    list(sw('Larger text', '', 'd.text', de.dataset.textSize === 'large') + sw('More contrast', '', 'd.contrast', de.dataset.contrast === 'more') + sw('Less transparency', '', 'd.transparency', de.dataset.transparency === 'reduce')) +
-    button('d.reset', 'Reset to defaults', 'btn--neutral', 'rotate-ccw'),
+    (P.get('tint') === 'glass' ? glass() : '');
+  const looks = () => `<div class="td-looks" role="radiogroup" aria-label="Look">${P.LOOKS.map(([v, l]) => `<button type="button" role="radio" aria-checked="${v === P.get('look', de.dataset.look || 'precision')}" data-act="d.look|${v}"><span class="td-look td-look--${v}" aria-hidden="true"></span><b>${esc(l)}</b></button>`).join('')}</div>`;
+  const reset = () => button('d.reset', 'Reset to defaults', 'btn--neutral', 'rotate-ccw');
+  const draw = {
+    look: () => head('Look') + looks() + head('Theme') + theme() + head('Tint') + tints() + head('Background') + button('d.wallpaper', 'Wallpaper', 'btn--neutral', 'image'),
+    text: () => head('Text') + toggles() + head('Today') + list(sw('Scroll Schedule to now', 'Today scrolls to the current block', 'd.autoscroll', P.get('autoscroll') === '1')) + reset(),
+  };
+  return formSheet(part === 'look' ? 'Appearance' : 'Display and text', draw[part] || (() => head('Appearance') + theme() + head('Theme') + tints() +
+    head('Look') + seg('Look', P.LOOKS, P.get('look', de.dataset.look || 'precision'), 'd.look') + toggles() + reset()),
   (k, v, el, s) => {
     const was = LOOK_NAMES.map((n) => P.get(n));
     if (k === 'd.theme') { P.set('tint', null); P.set('theme', v); } else if (k === 'd.look') P.set('look', v);
     else if (k === 'd.tint') { toMode(v); if (!v) P.set('theme', 'light'); }
     else if (k === 'd.gallery') { gallery = !gallery; return true; }
+    else if (k === 'd.wallpaper') { wallpaperSheet(ctx); return false; }
+    else if (k === 'd.autoscroll') { P.set('autoscroll', el.checked ? '1' : '0'); ctx.render(); return true; }
     else if (k === 'g.set') P.setJSON('glass', { ...P.getJSON('glass', {}), [v]: el.type === 'range' ? Number(el.value) : el.value });
     else if (k === 'g.reset') return void undoable(ctx, s, ['glass'], 'Glass colours reset', () => P.set('glass', null));
     else if (k === 'd.text') P.set('textSize', el.checked ? 'large' : 'normal'); else if (k === 'd.contrast') P.set('contrast', el.checked ? 'more' : 'normal'); else if (k === 'd.transparency') P.set('transparency', el.checked ? 'reduce' : 'normal');
@@ -150,6 +159,8 @@ function aboutSheet() {
 
 export async function openSetting(name, ctx) {
   if (name === 'display') return displaySheet(ctx);
+  if (name === 'display-look' || name === 'display-text') return displaySheet(ctx, name.slice(8));
+  if (name === 'window') return (await import('./settings-window.js')).openSettingsWindow(ctx);
   if (name === 'wallpaper') return wallpaperSheet(ctx);
   if (name === 'colours') return (await import('./settings-colours.js')).coloursSheet(ctx);
   if (name === 'icons') return iconsSheet(ctx);

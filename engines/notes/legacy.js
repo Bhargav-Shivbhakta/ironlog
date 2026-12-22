@@ -4,7 +4,7 @@ import { newHead, newItem, newId } from './model.js';
 import { STEP } from './rank.js';
 import { htmlToText } from './text.js';
 
-const COLOR_BY_HEX = { '#F6E7A6': '', '#F1D7DE': 'skin', '#D9E8D3': 'grocery', '#DCE6EE': 'clock', '#E6DCF0': 'schedule', '#F2DFC7': 'diet' };
+const COLOR_BY_HEX = { '#F6E7A6': 'yellow', '#F1D7DE': 'skin', '#D9E8D3': 'grocery', '#DCE6EE': 'clock', '#E6DCF0': 'schedule', '#F2DFC7': 'diet' };
 // sticky notes [{id, text, color, pin, u, del, from}] -> heads (deleted ones keep `deleted` so they land in the bin)
 export function fromStickyNotes(raw, { now = Date.now(), mk = (p) => newId(p, now) } = {}) {
   const a = Array.isArray(raw) ? raw : []; const out = [];

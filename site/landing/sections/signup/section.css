@@ -1,0 +1,57 @@
+/* signup (shared): night falls on the finished nest. Two modes from the page config: open (a link to create a household) or waitlist (an email). */
+.ls-signup .su{padding-block:var(--section-gap-s) var(--section-gap-s)}
+.ls-signup .su-in{display:grid;justify-items:center;text-align:center;gap:var(--space-lg)}
+.ls-signup .su-art{width:min(420px,78vw);margin-bottom:calc(var(--space-lg) * -1)}
+.ls-signup .su-nest{width:100%;height:auto;overflow:visible}
+.ls-signup .h2{max-width:14ch}
+.ls-signup .su-sub{font-size:var(--text-lg);color:var(--color-ink-2);max-width:36ch;line-height:1.45}
+.ls-signup .su-open,.ls-signup .su-wait{display:grid;justify-items:center;gap:var(--space-md);margin-top:var(--space-xs);width:100%}
+.ls-signup .su-alt,.ls-signup .su-note{font-size:var(--text-sm);color:var(--color-muted)}
+.ls-signup .su-alt a{color:var(--color-ink);padding:var(--space-xs) var(--space-2xs);border-radius:var(--r-xs)}
+.ls-signup .su-wait{max-width:520px;justify-items:stretch;text-align:left}
+.ls-signup .su-wait label{font-size:var(--text-sm);font-weight:500;color:var(--color-ink-2)}
+.ls-signup .su-field{display:flex;gap:var(--space-xs);padding:var(--space-2xs);border-radius:var(--r-pill);background:var(--color-paper-2);box-shadow:inset 0 0 0 1.5px var(--color-rule);transition:box-shadow 120ms var(--ease-out)}
+.ls-signup .su-field:hover{box-shadow:inset 0 0 0 1.5px var(--color-muted)}
+.ls-signup .su-field:focus-within{box-shadow:inset 0 0 0 2px var(--color-focus)}
+.ls-signup .su-field input{flex:1;min-width:0;height:52px;border:0;background:none;padding:0 var(--space-md);font-size:var(--text-lg);color:var(--color-ink);outline:none}
+.ls-signup .su-field input[aria-invalid="true"]{color:var(--color-error)}
+.ls-signup .su-field .btn{width:auto;flex:none;padding:0 var(--space-lg)}
+.ls-signup .su-msg{min-height:1.5em;font-size:var(--text-md);color:var(--color-ink)}
+.ls-signup .su-msg.bad{color:var(--color-error)}
+.ls-signup .su-note{text-align:center}
+/* the nest and Wren on Night (brand mascot, dark set; the twigs in the app colours) */
+.ls-signup .ntwig{fill:none;stroke:var(--tw,var(--straw));stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.ls-signup .ntwig.starter{stroke:var(--straw);stroke-width:5}
+.ls-signup .ntwig.st1{stroke:var(--straw)}
+.ls-signup .ntwig.st2{stroke:var(--straw-2);stroke-width:4.5}
+.ls-signup .cup{fill:var(--straw)}
+.ls-signup .rimback{fill:none;stroke:var(--straw);stroke-width:7;stroke-linecap:round}
+.ls-signup .rimlip{fill:none;stroke:var(--bark);stroke-width:9;stroke-linecap:round}
+.ls-signup .hollow{fill:var(--hollow)}
+.ls-signup .w-body{fill:var(--wren-body)}
+.ls-signup .w-tail{fill:var(--wren-tail)}
+.ls-signup .w-wing,.ls-signup .w-waves,.ls-signup .w-dots,.ls-signup .w-carry{display:none}
+.ls-signup .w-belly{fill:var(--wren-belly)}
+.ls-signup .w-fold,.ls-signup .w-feet{fill:none;stroke:var(--wren-tail);stroke-width:4;stroke-linecap:round}
+.ls-signup .w-feet{stroke-width:3.2}
+.ls-signup .w-cheek{fill:var(--wren-cheek);opacity:.35}
+.ls-signup .w-eo{fill:var(--wren-eye);transform-box:fill-box;transform-origin:50% 50%}
+.ls-signup .w-eh{fill:none;stroke:var(--wren-eye);stroke-width:3.6;stroke-linecap:round;opacity:0}
+.ls-signup .w-beak{fill:var(--wren-beak);stroke:var(--wren-beak);stroke-width:2;stroke-linejoin:round}
+.ls-signup .w-in{transform-box:fill-box;transform-origin:50% 100%}
+.ls-signup .w-tail{transform-box:fill-box;transform-origin:0% 100%}
+html.js .ls-signup .w-in{animation:sh-breathe 3.6s ease-in-out infinite}
+html.js .ls-signup .w-eo{animation:sh-blink 5.5s ease-in-out infinite}
+.ls-signup .su.done .w-eo{opacity:0;animation:none}
+.ls-signup .su.done .w-eh{opacity:1}
+html.js .ls-signup .su.done .w-in{animation:sh-hop 1.2s ease-in-out}
+html.js .ls-signup .su.done .w-tail{animation:sh-wag 1.2s ease-in-out}
+@keyframes sh-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.035,.965)}}
+@keyframes sh-blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes sh-hop{0%,55%,100%{transform:translateY(0)}20%{transform:translateY(-7px)}35%{transform:translateY(0) scale(1.04,.96)}}
+@keyframes sh-wag{0%,60%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(6deg)}}
+@media (max-width:700px){
+  .ls-signup .su-field{flex-direction:column;border-radius:var(--r-lg);padding:var(--space-xs)}
+  .ls-signup .su-field .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){html.js .ls-signup .w-in,html.js .ls-signup .w-eo,html.js .ls-signup .su.done .w-in,html.js .ls-signup .su.done .w-tail{animation:none}}

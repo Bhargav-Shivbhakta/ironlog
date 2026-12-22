@@ -2,9 +2,9 @@
 //   A6  after Enter on a control that redraws, focus is still on a control (never the page body)
 //   A9  a view-only partner is offered no Clock reminder, city, map or stopwatch control and no New pledge, and nothing writes
 //   A11 (with DIST=<release build>) every lazy screen opens offline after one visit
-//   node tools/test/clock-pledge-chores-launch.js [focus view offline]      (DIST=dist for offline)
+//   node tools/test/clock-pledge-chores-launch.js [focus view laptop offline]      (DIST=dist for offline)
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), { chromium } = require('playwright');
-const ROOT = path.resolve(__dirname, '../..'), WANT = process.argv.slice(2).length ? process.argv.slice(2) : ['focus', 'view'];
+const ROOT = path.resolve(__dirname, '../..'), WANT = process.argv.slice(2).length ? process.argv.slice(2) : ['focus', 'view', 'laptop'];
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
 let down = false, bad = 0;
 const check = (ok, what, d) => { if (!ok) bad++; console.log((ok ? 'PASS ' : 'FAIL ') + what + (ok || d === undefined ? '' : ' | ' + JSON.stringify(d))); };
@@ -64,6 +64,23 @@ async function view(browser, base) {
   }
 }
 
+// the laptop pages with real data in them: no broken words on any tab
+async function laptop(browser, base) {
+  const seed = { clock: ['ck.al.new', 'SAVE', 'timers', 'ck.tm.quick|10', 'focus', 'ck.fo.start'], pledge: ['recap', 'p.newFrom', 'SAVE', 'recap', 'p.newFrom', 'SAVE'], chores: [] };
+  const tabs = { clock: ['overview', 'reminders', 'timers', 'focus', 'stopwatch', 'world', 'history'], pledge: ['today', 'pledges', 'recap', 'partner'], chores: ['today', 'all', 'fair', 'history', 'points'] };
+  for (const app of Object.keys(tabs)) {
+    const { ctx, p, errs } = await open(browser, base, `app/${app}/index.html`, 1440);
+    const click = async (sel) => { await p.locator(sel).locator('visible=true').first().click({ timeout: 5000 }).catch(() => check(false, `laptop ${app}: ${sel} can be clicked`)); await p.waitForTimeout(900); };
+    for (const s of seed[app]) await click(s === 'SAVE' ? '.sheet .sheet-foot .btn--primary' : s.includes('.') ? `.lp [data-act^="${s}"]` : `.lp [data-lp="${s}"]`);
+    for (const t of tabs[app]) {
+      await click(`.lp [data-lp="${t}"]`);
+      const hit = await p.evaluate(() => ((document.querySelector('.lp') || {}).innerText || 'undefined: no page').match(/.{0,30}(undefined|NaN|\[object|Day -\d).{0,30}/g));
+      check(!hit, `laptop ${app}: ${t} reads cleanly`, hit);
+    }
+    check(!errs.length, `laptop ${app}: no JS errors`, errs.slice(0, 3)); await ctx.close();
+  }
+}
+
 async function offline(browser) {
   const server = await serve(path.resolve(ROOT, process.env.DIST || 'dist')), base = `http://127.0.0.1:${server.address().port}/`;
   const screens = { clock: ['ck.al.new', 'ck.sheet|world', 'ck.sheet|clock:alarms:'], pledge: ['p.sheet|app', 'p.new', 'p.sheet|recap'], chores: ['chores-hub', 'chores-history', 'chores-points', 'chores-backup', 'chores-people', 'chores-season', 'chores-weather', 'chores-helpers', 'chores-services', 'chores-link', 'chores-daily', 'chores-allowance'] };
@@ -91,6 +108,7 @@ async function offline(browser) {
   const server = await serve(ROOT), base = `http://127.0.0.1:${server.address().port}/`, browser = await chromium.launch();
   if (WANT.includes('focus')) await focus(browser, base);
   if (WANT.includes('view')) await view(browser, base);
+  if (WANT.includes('laptop')) await laptop(browser, base);
   if (WANT.includes('offline')) await offline(browser);
   await browser.close(); server.close(); console.log(bad ? `${bad} FAILED` : 'ALL PASS'); process.exit(bad ? 1 : 0);
 })();

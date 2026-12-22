@@ -227,6 +227,8 @@ Built, tested on fakes (`test/ops.test.js`), not tested live. Setup: docs/RELEAS
 | `usageWatch` | hourly | `ops/usage-watch.js`: Firestore reads/writes per hour vs the 7-day median (Cloud Monitoring API) |
 | `uptimeCheck` | every 15 min | `ops/uptime.js`: key callables, `clientError`, the site, Firestore; mail after 2 failed runs |
 | `clientError` | HTTP, hosting rewrite `/api/client-error` | `ops/client-error.js`: scrubbed error reports, rate-limited, `opsErrors/{fingerprint}` with TTL |
+| `landingEvent` | HTTP, hosting rewrite `/api/landing-event` | `ops/landing.js`: the landing page's view and sign-up counts per variant per UTC day, ten shards `siteStats/<day>_<n>`; nothing about the visitor read or kept; per-instance limit |
+| `landingWaitlist` | HTTP, hosting rewrite `/api/landing-waitlist` | `ops/landing.js`: the landing waitlist (signup mode `waitlist`), one `waitlist/<sha256 of the email>` per address, no client access, the email never logged |
 
 Alerts: `ops/alert.js` (one ERROR log line + one mail per kind per hour through `adapters/resend.js sendOps`). Brand name for server text: `config/brand.js`.
 SDKs: `firebase-admin` 14.7, `firebase-functions` 7.4 (2026-12-22; 7.3+ is the first to accept admin 14). Not run against real Google services.

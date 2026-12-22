@@ -213,10 +213,12 @@ export function createExtras(E, d) {
   };
   // delete everything the app holds about skin, photos and files included (the privacy promise); returns counts
   out.deleteAll = async () => {
+    // what was shared first, while it can still be found; offline it stays listed under Community > Mine
+    const shared = E.community ? await E.community.removeAll() : null;
     let n = 0; for (const k of ['skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews']) for (const r of await store.query(k, [], { includeDeleted: true })) { await store.hardDelete({ kind: k, id: r.id }); n++; }
     const photos = out.photos ? await out.photos.deleteAll() : { removed: 0 }; for (const id of ['plan', 'settings', 'ledger', 'over', 'vault', 'wish', 'buddy']) { try { await store.hardDelete({ kind: 'skinPlan', id }); } catch { /* none */ } }
     try { await store.hardDelete(VK); } catch { /* none */ } pending = null;
-    await ks.clear(); drop(); vault._key = null; H.memo.plan = null; return { records: n, photos: photos.removed };
+    await ks.clear(); drop(); vault._key = null; H.memo.plan = null; return { records: n, photos: photos.removed, ...(shared && !shared.ok ? { say: shared.say } : {}) };
   };
   // the trash holds removed products for 30 days
   out.trash = async () => (await store.query('skinProducts', [], { includeDeleted: true })).filter((p) => p.deleted);

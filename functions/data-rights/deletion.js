@@ -6,7 +6,7 @@
 const { requireEntitled } = require('../lib/entitled');
 const { fail } = require('../lib/errors');
 const { get } = require('../lib/store');
-const household = require('../sharing/household'); const circles = require('../sharing/circles'); const paddle = require('../billing/paddle');
+const community = require('./community'); const household = require('../sharing/household'); const circles = require('../sharing/circles'); const paddle = require('../billing/paddle');
 
 const { LEGACY_TOP } = require('../config/legacy');
 const WAIT_DAYS = 14; const DAY = 86400000; const FRESH_LOGIN_MS = 10 * 60 * 1000;
@@ -69,6 +69,7 @@ async function eraseAll(ctx, uid) {
   await household.detach(ctx, uid);
   await ctx.storage.deletePrefix(`users/${uid}/`); await ctx.storage.deletePrefix(`exports/${uid}/`); await ctx.storage.deletePrefix(`skinPhotos/${uid}/`);   // sealed skin photos (client-written, storage.rules)
   if (hid) await ctx.storage.deletePrefix(`households/${hid}/files/${uid}/`);
+  await community.erase(ctx, uid);        // what they shared in the Skin community
   await ctx.db.recursiveDelete(ctx.db.doc(`users/${uid}`));
   for (const c of BY_UID) { const s = await ctx.db.collection(c).where('uid', '==', uid).get(); for (const d of s.docs) await d.ref.delete(); }
   for (const c of BY_DOC) await ctx.db.doc(`${c}/${uid}`).delete();

@@ -24,7 +24,7 @@
 @media (min-width: 701px) {
   .d-page { left: var(--d-side, 0px); background: var(--color-bg); container: dpage / inline-size; }
   .d-page .d-page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 26px 40px 16px; border: 0; position: static; }
-  body:has(.shell[data-app="diet"]) .d-page-head > [data-act="d.close"] { display: none; }   /* on the Diet door the Day page is the base; elsewhere Back closes the page */
+  .d-page[data-door] > .d-page-head > [data-act="d.close"] { display: none; }   /* on the Diet door the Day page is the base; elsewhere Back closes the page */
   .d-brand { display: block; margin: 0; font-size: calc(1.875rem * var(--text-scale, 1)); line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
   .d-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 9px; background: var(--color-fill); }
   .d-tabs button, .dk-seg button { min-height: 28px; padding: 0 14px; border: 0; border-radius: 7px; background: none; color: var(--color-ink-2); font: inherit; font-size: var(--type-subhead-size); font-weight: 500; cursor: pointer; }

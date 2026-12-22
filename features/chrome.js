@@ -22,7 +22,7 @@ export const APPS = {
 export const GROUPS = [['Plan', ['todo', 'schedule', 'calendar', 'clock', 'notes']], ['Health', ['training', 'diet', 'water', 'skin', 'pledge']], ['Home', ['grocery', 'chores', 'budget']]];
 export const MAC = typeof navigator !== 'undefined' && /Mac|iP(hone|ad)/.test(navigator.platform || '');
 export const keyName = (k) => (MAC ? '⌘' : 'Ctrl ') + k;
-const SHELL = ['today', 'apps', 'search', 'settings'];
+const SHELL = ['today', 'apps', 'search', 'settings', 'insights'];
 export const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
 
 

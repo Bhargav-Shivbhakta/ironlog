@@ -31,7 +31,7 @@ export const newLine = (o) => ({ purchasedQty: 0, actualPrice: null, carriedQty:
 
 // Editing one number on a line. Returns {line, logPurchase}: logPurchase = the pantry and purchase log must be updated.
 export function editLine(x, k, v) {
-  v = num(v); const n = { ...x };
+  v = ['substituteName', 'memo', 'photo'].includes(k) ? String(v ?? '') : k === 'urgent' ? !!v : num(v); const n = { ...x };
   if (k === 'plannedQty') { n.plannedQty = v; n.purchasedQty = Math.min(n.purchasedQty, v); }
   else if (k === 'actualPrice' && !(n.purchasedQty > 0)) { n.unitPrice = v; n.actualPrice = null; }
   else n[k] = v;

@@ -1,0 +1,50 @@
+/* c3-hey-wren: split from design/landing-c3.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at the section root. */
+.ls-c3-hey-wren .hey .w-body{fill: var(--color-ember);}
+.ls-c3-hey-wren .hey .w-tail,.ls-c3-hey-wren .hey .w-wing{fill: var(--color-plume);}
+.ls-c3-hey-wren .hey .w-fold,.ls-c3-hey-wren .hey .w-feet{stroke: var(--color-plume);}
+.ls-c3-hey-wren .hey .w-belly{fill: var(--color-belly-d);}
+.ls-c3-hey-wren .hey-disc{fill: var(--color-night-2);}
+.ls-c3-hey-wren .hey-ring{fill: none; stroke: var(--color-ember); stroke-width: 1.5; opacity: 0;}
+.ls-c3-hey-wren .hey .w-waves,.ls-c3-hey-wren .hey .w-dots{stroke: var(--color-plume);}
+.ls-c3-hey-wren .hey .w-dots{fill: var(--color-plume);}
+.ls-c3-hey-wren .hey{background: var(--color-night); color: var(--color-cream); padding-block: var(--sect); overflow: hidden;}
+.ls-c3-hey-wren .hey h2{color: var(--color-cream); font-size: var(--text-h2); line-height: 1; letter-spacing: -.04em; max-width: 11ch;}
+.ls-c3-hey-wren .hey .say{color: var(--color-night-ink-2);}
+.ls-c3-hey-wren .hey-t{grid-column: 1 / span 5; align-self: center;}
+.ls-c3-hey-wren .hey-t .say{margin-top: 24px;}
+.ls-c3-hey-wren .asks{border: 0; padding: 0; margin: 36px 0 0; display: grid; gap: 12px;}
+.ls-c3-hey-wren .asks legend{font-size: var(--text-sm); color: var(--color-night-ink-2); margin-bottom: 12px; padding: 0;}
+.ls-c3-hey-wren .ask{position: relative; display: block;}
+.ls-c3-hey-wren .ask input{position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer;}
+.ls-c3-hey-wren .ask span{display: block; padding: 12px 20px; border-radius: 14px; background: var(--color-night-2); color: var(--color-cream); font-size: 1.0625rem; transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out); box-shadow: inset 0 0 0 1.5px transparent;}
+.ls-c3-hey-wren .ask:hover span{background: var(--color-night-3);}
+.ls-c3-hey-wren .ask input:checked + span{box-shadow: inset 0 0 0 1.5px var(--color-ember); background: var(--color-night-3);}
+.ls-c3-hey-wren .ask input:focus-visible + span{outline: 2px solid var(--color-ember); outline-offset: 3px;}
+.ls-c3-hey-wren .hey-go{margin-top: 28px; min-height: 56px; padding: 0 28px; font-size: 1.0625rem; background: var(--color-ember); color: var(--color-night);}
+.ls-c3-hey-wren .hey-go:hover{background: var(--color-belly);}
+.ls-c3-hey-wren .hey-go:focus-visible{outline-color: var(--color-cream);}
+.ls-c3-hey-wren .hey-go .ic{width: 20px; height: 20px;}
+.ls-c3-hey-wren .hey-note{font-size: var(--text-sm); color: var(--color-night-ink-2); margin-top: 16px;}
+.ls-c3-hey-wren .hey-s{grid-column: 7 / span 6; display: grid; justify-items: center; align-content: center; min-height: 560px; position: relative;}
+.ls-c3-hey-wren .hey-wren{width: min(380px, 80%); height: auto; overflow: visible;}
+.ls-c3-hey-wren .heard{min-height: 3.2em; margin-top: 8px; font-size: clamp(1.25rem, 1vw + 1rem, 1.625rem); text-align: center; color: var(--color-cream); font-weight: 500; letter-spacing: -.015em; max-width: 24ch;}
+.ls-c3-hey-wren .heard .q{color: var(--color-night-ink-2);}
+.ls-c3-hey-wren .hstate{font-size: var(--text-sm); color: var(--color-ember); min-height: 1.5em; margin-top: 8px;}
+.ls-c3-hey-wren .result{margin-top: 20px; width: min(420px, 100%); display: flex; gap: 12px; align-items: flex-start; padding: 16px 20px; border-radius: 18px; background: var(--color-night-2); box-shadow: inset 0 0 0 1px var(--color-night-rule); opacity: 0; visibility: hidden;}
+.ls-c3-hey-wren .result.on{visibility: visible;}
+.ls-c3-hey-wren .result .tile{width: 40px; height: 40px; border-radius: 11px;}
+.ls-c3-hey-wren .result .tile .ic{width: 22px; height: 22px;}
+.ls-c3-hey-wren .result b{display: block; font-size: 1.0625rem; line-height: 1.35; color: var(--color-cream);}
+.ls-c3-hey-wren .result span{color: var(--color-night-ink-2); font-size: var(--text-sm);}
+.ls-c3-hey-wren .result .undo{margin-left: auto; color: var(--color-ember); font-weight: 600; font-size: var(--text-sm); background: none; border: 0; padding: 8px 8px; border-radius: 8px; cursor: pointer;}
+.ls-c3-hey-wren .result .undo:focus-visible{outline: 2px solid var(--color-ember);}
+@media (max-width: 700px){
+  .ls-c3-hey-wren .hey-s{min-height: 0; margin-top: 40px; order: 2;}
+  .ls-c3-hey-wren .hey-t{display: contents;}
+  .ls-c3-hey-wren .hey .container.grid{display: flex; flex-direction: column;}
+  .ls-c3-hey-wren .hey-t h2{order: 0;}
+  .ls-c3-hey-wren .hey-t .say{order: 1;}
+  .ls-c3-hey-wren .hey-t .asks,.ls-c3-hey-wren .hey-t .hey-go,.ls-c3-hey-wren .hey-t .hey-note{order: 3;}
+  .ls-c3-hey-wren .hey-wren{width: 220px;}
+  .ls-c3-hey-wren .heard{font-size: 1.25rem;}
+}

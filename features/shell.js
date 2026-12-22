@@ -99,7 +99,7 @@ function install() {
       const i = doc.getElementById('search-q'); if (i) { i.focus(); i.select(); return; }
       act('hn.spot');
     } else if (k === 'n' && e.shiftKey) { e.preventDefault(); if (!sheetOpen() && ctx) ctx.act('quick.open'); }
-    else if (k === ',' && !e.shiftKey) { e.preventDefault(); if (!sheetOpen() && ctx) ctx.router.go('settings'); }
+    else if (k === ',' && !e.shiftKey) { e.preventDefault(); if (!sheetOpen() && ctx) { if (wide()) ctx.sheets((x) => x.setting('window')); else ctx.router.go('settings'); } }
     else if (k === '\\' && wide()) { e.preventDefault(); setSide(de().dataset.side !== 'rail'); }
   });
   // arrow keys move between the sidebar's rows (Tab still walks every control)

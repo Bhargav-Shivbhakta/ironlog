@@ -1,8 +1,5 @@
 /* The Notes laptop page (design/laptop-pages-a.html, notes-*), 701 px and wider. Beside the Hub sidebar (laptop.js sets inset-inline-start).
-   Notes has its own colour (design: brown); it applies to this page and to the sheets and menus opened over it. */
-.nt-lap[data-app="notes"],html[data-nt-lap] :is(.sheet,.menu)[data-app="notes"]{--color-accent:#A2845E;--color-accent-ink:#7A5C38;--color-accent-soft:#F4EEE6;--color-accent-hover:#6B5030;--color-accent-pressed:#5C4428;--color-button:#7A5C38;--color-on-button:#FFF;--color-on-accent:#FFF;--color-graphic:#A2845E}
-html[data-theme="dark"] .nt-lap[data-app="notes"],html[data-theme="dark"][data-nt-lap] :is(.sheet,.menu)[data-app="notes"]{--color-accent:#B89A72;--color-accent-ink:#D2B48C;--color-accent-soft:#3A3126;--color-accent-hover:#C6A87F;--color-accent-pressed:#D2B48C;--color-button:#B89A72;--color-on-button:#000;--color-on-accent:#000;--color-graphic:#B89A72}
-@media (prefers-color-scheme:dark){html[data-theme="auto"] .nt-lap[data-app="notes"],html[data-theme="auto"][data-nt-lap] :is(.sheet,.menu)[data-app="notes"]{--color-accent:#B89A72;--color-accent-ink:#D2B48C;--color-accent-soft:#3A3126;--color-accent-hover:#C6A87F;--color-accent-pressed:#D2B48C;--color-button:#B89A72;--color-on-button:#000;--color-on-accent:#000;--color-graphic:#B89A72}}
+   Notes' brown comes from the tokens (data-app="notes"). */
 body.nt-lap-on #app-root:not(:has(.shell)){visibility:hidden}
 body.nt-lap-on #app-root .shell-main,body.nt-lap-on #app-root .panel,body.nt-lap-on #app-root .tp-dots{visibility:hidden}
 html[data-nt-lap] .sheet--side{--layout-sheet-side:460px}

@@ -95,6 +95,8 @@ export function createLazyRegistry(h, ctx = {}) {
   for (const [type, [title, app, icon, line]] of Object.entries(KINDS)) {
     const owner = APP_OF[type];
     if (CARDS.includes(type)) { base.register({ type, app, title, icon, lazy: true, load: async (size) => { const m = await import('../today/cards.js'); m.wire(); return m.body(type, size, () => Promise.resolve(h)); } }); continue; }
+    if (type === 'photos') { base.register({ type, app, title, icon, lazy: true, private: true, load: async () => { c.link?.('features/today/today-settings.css'); const m = await import('../today/photos-widget.js'); m.wire(() => Promise.resolve(h)); return m.bodyHTML(); } }); continue; }
+    if (type === 'insights') { base.register({ type, app, title, icon, lazy: true, load: async (size) => { c.link?.('features/today/today-settings.css'); const [d, p] = await Promise.all([import('../today/insights-data.js'), import('../today/insights-page.js')]); return p.widgetBody(size, await d.readInsights(await h)); } }); continue; }
     if (type === 'quicklinks' || type === 'ticks') { base.register({ type, app, title, icon, lazy: true, load: async (size) => (await import('../today/own-widgets.js')).body(type, size, () => Promise.resolve(h)) }); continue; }
     if (!owner) { base.register({ type, app, title, icon, placeholder: true, load: async (s) => stand(line)(s) }); continue; }
     base.register({ type, app, title, icon, lazy: true, async load(size) {

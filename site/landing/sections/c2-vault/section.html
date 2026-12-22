@@ -1,0 +1,27 @@
+<section class="wrap sec" aria-labelledby="c2-vault--h-vault">
+  <div class="vault">
+    <div>
+      <h2 id="c2-vault--h-vault">Skin photos are locked before they leave the phone.</h2>
+      <p class="lede">Press Lock. This page really encrypts the picture, here in your browser.</p>
+      <ul class="facts">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-lock-c2"></use></svg>AES-256-GCM, with a new 96-bit IV for every photo.</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>Our servers keep the locked file, never the key.</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg>No ads, and nothing sold.</li>
+      </ul>
+    </div>
+    <div class="stage" id="c2-vault--stage">
+      <figure class="mfig"><div class="mosaic" id="c2-vault--mosaic" role="img" aria-label="A 16 by 16 pixel picture of Wren, the Wrenna mascot"></div><figcaption>Wren stands in for your photo. Use your own and it stays in this tab.</figcaption></figure>
+      <div class="vbox">
+        <div class="lockv" id="c2-vault--lockv" aria-hidden="true"><svg viewBox="0 0 120 132"><g class="shk"><path d="M34 62V40a26 26 0 0 1 52 0v22"></path></g><rect class="bd" x="14" y="58" width="92" height="70" rx="16"></rect><circle class="kh" cx="60" cy="86" r="0"></circle></svg><div class="cnt" id="c2-vault--vcnt">Open</div></div>
+        <div class="vctl">
+          <button class="btn btn-primary" type="button" id="c2-vault--vlock"><svg class="ic" aria-hidden="true"><use href="#i-lock-c2"></use></svg>Lock</button>
+          <label class="btn btn-ghost"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg>Your photo<input type="file" accept="image/*" id="c2-vault--vfile"></label>
+        </div>
+        <div class="readout" aria-live="polite">
+          <div>IV<span id="c2-vault--riv">Made when you press Lock</span></div>
+          <div>Recovery key<span id="c2-vault--rkey">Made when you press Lock</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

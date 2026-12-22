@@ -3,7 +3,7 @@ import * as LST from '../../engines/notes/list.js';
 import { dueShort } from '../../engines/notes/dates.js';
 import { COLORS } from '../../engines/notes/config.js';
 
-export const COLS = [['', 'No colour', 'var(--color-fill)', 'var(--color-line-strong)'], ['grocery', 'Green', 'var(--app-grocery-soft)', 'var(--app-grocery-graphic)'], ['diet', 'Orange', 'var(--app-diet-soft)', 'var(--app-diet-graphic)'], ['skin', 'Pink', 'var(--app-skin-soft)', 'var(--app-skin-graphic)'], ['schedule', 'Violet', 'var(--app-schedule-soft)', 'var(--app-schedule-graphic)'], ['clock', 'Blue', 'var(--app-clock-soft)', 'var(--app-clock-graphic)']];
+export const COLS = [['', 'No colour', 'var(--color-fill)', 'var(--color-line-strong)', ''], ...[['yellow', 'Yellow'], ['diet', 'Peach'], ['skin', 'Pink'], ['schedule', 'Lilac'], ['clock', 'Sky'], ['grocery', 'Mint'], ['sand', 'Sand'], ['grey', 'Grey']].map(([k, label]) => { const t = { diet: 'peach', skin: 'pink', schedule: 'lilac', clock: 'sky', grocery: 'mint' }[k] || k; return [k, label, `var(--note-${t}-bg)`, `var(--note-${t}-edge)`, t]; })];   // [stored value, name, card, dot and ring, Post-it token]; the five older stored values keep their keys
 void COLORS;
 export const colOf = (L) => COLS.find((x) => x[0] === (L.col || '')) || COLS[0];
 export const kidsOf = (L, id) => L.items.filter((x) => x.parent === id);

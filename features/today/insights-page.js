@@ -69,6 +69,6 @@ export function widgetBody(size, v) {
   if (v.overall == null) return '<p class="widget-sub">Your week score shows after a finished day.</p>';
   const score = `<p class="widget-big">${Math.round(v.overall * 100)}</p><p class="widget-sub">Week score</p>`;
   if (size === 'S') return score;
-  return score + `<ul class="wc-list" role="list">${v.apps.slice(0, size === 'M' ? 3 : 8).map((a) => `<li class="wc-row"><span class="wc-t">${esc(a.name)}${size === 'L' && a.weak ? ` · weakest ${a.weak.name}` : ''}</span><b>${pct(a.rate)}</b></li>`).join('')}</ul>` +
+  return score + `<ul class="ins-wl" role="list">${v.apps.slice(0, size === 'M' ? 3 : 8).map((a) => `<li><span>${esc(a.name)}${size === 'L' && a.weak ? ` · weakest ${a.weak.name}` : ''}</span><b>${pct(a.rate)}</b></li>`).join('')}</ul>` +
     `<a class="btn btn--s btn--plain" href="#insights" data-act="nav|insights">${ic('chart-column', 'icon--s')}Open Insights</a>`;
 }

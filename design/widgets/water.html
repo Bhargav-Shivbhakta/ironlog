@@ -1398,8 +1398,8 @@ function tm(m){m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+('0'+m%60).sli
 function tmin(s){var p=String(s).split(':');return (+p[0])*60+(+p[1]||0)}
 function litres(ml){var v=Math.round(ml/10)/100;return String(v)}
 function hist(){var x=7,o=[];for(var i=0;i<89;i++){x=(x*9301+49297)%233280;o.push(Math.round(64+(x/233280)*54))}for(i=83;i<89;i++)o[i]=Math.max(o[i],100+(i%3)*4);o[82]=78;return o}
-var APP={name:'Water',app:'today',icon:'droplet',
- apps:[['today','Water','droplet'],['budget','Budget','wallet'],['diet','Diet','apple'],['todo','To-Do','circle-check-big'],['grocery','Grocery','shopping-basket']],
+var APP={name:'Water',app:'water',icon:'droplet',
+ apps:[['water','Water','droplet'],['budget','Budget','wallet'],['diet','Diet','apple'],['todo','To-Do','circle-check-big'],['grocery','Grocery','shopping-basket']],
  init:function(){return {ml:1250,goal:2500,start:420,end:1260,now:790,remind:true,streak:6,off:0,sel:-1,nb:1388,
   btn:[['Glass',250],['Bottle',500],['Mug',300]],
   plan:[[480,250,'done'],[630,500,'done'],[750,500,''],[900,250,''],[1050,500,''],[1200,500,'']].map(function(p){return {t:p[0],ml:p[1],st:p[2],sn:0}}),

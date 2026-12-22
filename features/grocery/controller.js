@@ -115,8 +115,9 @@ export function installController({ model: m, cook, registry, today, onAction = 
     'g.addpred': () => R(G.addPredicted()), 'g.addlow': () => R(G.addLow()), 'g.addp': (id) => R(G.addPredicted([id])),
     'g.addc': (id) => R(G.addProduct(id)), 'g.addforce': (id) => { closeSheetSoft(); return R(G.addProduct(id, 1, { force: true })); },
     'g.newstore': (s) => { m.ui.newStore = s; redrawSheet(); }, 'g.addnew': async () => { const p = document.getElementById('ga-p'), r = await G.addNew(m.ui.q, m.ui.newStore, p && p.value); m.ui.q = ''; await done(r); await show('add'); },
+    'g.nophoto': async (id) => { await done(await G.setPhoto(id, '')); redrawSheet(); },
     'g.rm': async (id) => { closeSheet(); await done(await G.remove(id)); },
-    'g.saveitem': async (id) => { const v = (i) => (document.getElementById(i) || {}).value; const r = await G.saveItem(id, v('gi-q'), v('gi-p'), v('gi-a'), v('gi-pl')); closeSheet(); await done(r); },
+    'g.saveitem': async (id) => { const v = (i) => (document.getElementById(i) || {}).value; const u = document.getElementById('gi-urgent'), r = await G.saveItem(id, v('gi-q'), v('gi-p'), v('gi-a'), v('gi-pl'), { memo: v('gi-memo'), urgent: u ? u.checked : null }); closeSheet(); await done(r); },
     'g.popen': (id) => { m.ui.open = m.ui.open === id ? null : id; redrawSheet(); }, 'g.pst': (a) => { const [id, s] = a.split('~'); return R(G.pantryState(id, s)); }, 'g.have': (id) => R(G.have(id)),
     'g.waste': async (id) => { await done(await G.waste(id)); await show('pantry'); },
     'g.rollall': (to) => G.rollAll(to).then(redrawSheet), 'g.complete': async () => { closeSheet(); await done(await G.complete()); },
@@ -180,7 +181,7 @@ export function installController({ model: m, cook, registry, today, onAction = 
     if (t.id === 'cw' || t.id === 'cw-pot') { const p = C && C.pot, el = document.getElementById('cw-prev'); if (!p || !el) return; const v = num(((document.getElementById('cw') || {}).value || '').replace(/,/g, '')), inPot = (document.getElementById('cw-pot') || {}).checked, g = isNaN(v) ? 0 : inPot ? v - (p.emptyG || 0) : v;
       el.textContent = g > 0 ? 'About ' + Math.round(g / Math.max(1, p.meals || 1) / 5) * 5 + ' g for the whole pot per meal if shared evenly' : v ? 'That is less than the empty pot.' : ''; } }
   async function onChange(e) { const t = e.target, c = t.dataset && t.dataset.chg; if (!c) { if (t.id === 'cw-pot') onInput(e); if (t.id === 'pf-unit') { const l = document.getElementById('pf-ssl'); if (l) l.textContent = '1 serving = ? ' + ({ g: 'g', kg: 'g', oz: 'g', lb: 'g', ml: 'ml', l: 'ml', gallon: 'ml', piece: 'piece' }[t.value] || 'g'); return; }
-    if (t.id === 'rc-file') await receiptFile(t.files && t.files[0]); if (t.id === 'pp-file') await photoFile(t.files && t.files[0]); return; }
+    if (t.id === 'rc-file') await receiptFile(t.files && t.files[0]); if (t.id === 'pp-file') await photoFile(t.files && t.files[0]); if (t.id === 'gi-photo' && t.files && t.files[0]) { try { const img = await shrinkImage(t.files[0], { maxSide: 320, maxBytes: 30 * 1024 }); await done(await G.setPhoto(t.dataset.id, 'data:' + img.mime + ';base64,' + img.base64)); redrawSheet(); } catch { await done({ error: 'Could not open that photo.' }); } } return; }
     const i = c.indexOf('|'), k = i < 0 ? c : c.slice(0, i), a = i < 0 ? '' : c.slice(i + 1), v = t.type === 'checkbox' ? t.checked : t.value;
     const h = { 'g.onhand': () => G.pantryNumber(a, v), 'g.exp': () => G.setExp(a, v), 'g.loc': () => G.setLoc(a, v), 'g.rq': () => G.rollSet(a, 'q', Math.max(0, num(v) || 0)), 'g.rto': async () => { G.rollSet(a, 'to', v); redrawSheet(); }, 'g.scanstore': () => { X.scanStore = v; },
       'g.svc': async () => { await G.toggle(a, v); await refresh(); }, 'g.mode': async () => { await G.mode(a, v); await refresh(); }, 'g.budget': () => G.setBudget(v), 'g.cyclen': async () => { await m.g.saveSettings({ cycleLength: +v }); setCycleLength(+v); m.ui.wk = null; },

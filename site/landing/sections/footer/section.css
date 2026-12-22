@@ -1,0 +1,11 @@
+/* footer (shared): the lockup, one line, three links and the sample-data note, on Night. Links to sections that are not on the page hide themselves (landing.js). */
+.ls-footer .ft{padding-block:var(--space-xl) var(--space-2xl);border-top:1px solid var(--color-rule)}
+.ls-footer .ft-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-md) var(--space-xl)}
+.ls-footer .ft-home{display:inline-flex;padding:var(--space-xs) 0;border-radius:var(--r-xs)}
+.ls-footer .ft-home img{height:28px;width:auto}
+.ls-footer p{color:var(--color-ink-2);font-size:var(--text-sm)}
+.ls-footer nav{display:flex;flex-wrap:wrap;gap:var(--space-lg)}
+.ls-footer nav a{font-size:var(--text-sm);color:var(--color-ink);padding:var(--space-sm) var(--space-2xs);border-radius:var(--r-xs);text-decoration:none}
+.ls-footer nav a:hover{text-decoration:underline}
+.ls-footer .ft-fine{grid-column:1 / -1;color:var(--color-muted);max-width:72ch}
+@media (max-width:700px){.ls-footer .ft-in{grid-template-columns:minmax(0,1fr)}.ls-footer nav{gap:var(--space-md)}}

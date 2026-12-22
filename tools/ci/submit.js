@@ -23,7 +23,7 @@ const env = { GIT_INDEX_FILE: idx };
 git(['read-tree', 'HEAD'], env);
 // Security (review 2026-12-18 M6): the snapshot is public. Take tracked changes, plus untracked files only under code
 // folders, and refuse to send if any file holds a private term (tools/check/private-terms.local.txt) or a key-like string.
-const CODE = ['app/', 'core/', 'data/', 'design/', 'docs/', 'doors/', 'engines/', 'features/', 'functions/', 'helper/', 'native/', 'reference/', 'skin/', 'src/', 'test/', 'tools/', 'vendor/'];
+const CODE = ['admin/', 'app/', 'core/', 'data/', 'design/', 'docs/', 'doors/', 'engines/', 'features/', 'functions/', 'helper/', 'native/', 'reference/', 'site/', 'skin/', 'src/', 'test/', 'tools/', 'vendor/'];
 git(['add', '-u'], env);
 const untracked = git(['ls-files', '--others', '--exclude-standard'], env).split('\n').filter((f) => f && CODE.some((d) => f.startsWith(d)) && !/\.(patch|env|pem|key|p12)$/i.test(f));
 for (let i = 0; i < untracked.length; i += 200) git(['add', '--', ...untracked.slice(i, i + 200)], env);

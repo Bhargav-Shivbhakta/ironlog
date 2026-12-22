@@ -21,8 +21,9 @@ test('firebase.json hosting is the generated config: production and staging targ
     assert.ok(Number(/max-age=(\d+)/.exec(hdr(all, 'Strict-Transport-Security'))[1]) >= 31536000);
     assert.equal(hdr(all, 'Referrer-Policy'), 'strict-origin-when-cross-origin'); assert.match(hdr(all, 'Permissions-Policy'), /camera=\(self\).*payment=\(\)/);
     assert.equal(hdr(all, 'X-Content-Type-Options'), 'nosniff'); assert.equal(hdr(all, 'Cache-Control'), 'no-cache');
-    assert.deepEqual(t.rewrites, [{ source: '/api/client-error', function: { functionId: 'clientError', region: 'us-central1' } }]);
-    assert.ok(t.redirects.some((r) => r.source === '/' && r.destination === '/app/'));
+    assert.deepEqual(t.rewrites, [{ source: '/api/client-error', function: { functionId: 'clientError', region: 'us-central1' } },
+      { source: '/api/landing-event', function: { functionId: 'landingEvent', region: 'us-central1' } }, { source: '/api/landing-waitlist', function: { functionId: 'landingWaitlist', region: 'us-central1' } }]);
+    assert.ok(!(t.redirects || []).some((r) => r.source === '/' || r.source === '/index.html'), 'the root is the landing page (site/index.html), not a redirect to the app');
   }
   assert.equal(hdr(fj.hosting.find((t) => t.target === 'staging').headers[0], 'X-Robots-Tag'), 'noindex, nofollow');
   assert.equal(hdr(fj.hosting.find((t) => t.target === 'production').headers[0], 'X-Robots-Tag'), undefined);

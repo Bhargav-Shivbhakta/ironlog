@@ -18,6 +18,7 @@ import * as St from './starters.js';
 import { whatsMissing } from './missing.js';
 import * as Tips from './tips.js';
 import { createExtras } from './engine-more.js';
+import { createCommunity } from './community.js';
 import { createProgress } from './engine-progress.js';
 
 export { tableFrom } from './clash.js';      // the shell loads the engine and its clash table in one go
@@ -26,7 +27,7 @@ const safeId = (s) => String(s).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').repl
 export const stepId = (name, taken = []) => { let b = safeId(name), id = b, n = 2; while (taken.includes(id)) id = b + '-' + n++; return id; };
 
 // deps: {store, bus, today: () => 'YYYY-MM-DD', now, kv (device store), uid, table (the clash table, from clash.tableFrom), keystore?, storage?, services?, io?: {grocery, schedule, reminders, training, inventory}}
-export function createSkin({ store, bus, today, now = Date.now, kv, uid = () => 'me', table, keystore = null, page = null, storage = null, services = null, io = {}, crop = null }) {
+export function createSkin({ store, bus, today, now = Date.now, kv, uid = () => 'me', table, keystore = null, page = null, storage = null, services = null, io = {}, crop = null, community = null }) {
   // only events in the bus catalogue are sent; the others (skin.planChanged, skin.nightSaved...) are counted in E.unsent until the catalogue has them (see README, Questions)
   const CATALOGUED = ['skin.stepTicked', 'skin.productLow', 'skin.reviewSaved'], unsent = {};
   const emit = (type, data) => { if (!bus) return; if (CATALOGUED.includes(type)) bus.emit(type, data); else unsent[type] = (unsent[type] || 0) + 1; };
@@ -129,5 +130,6 @@ export function createSkin({ store, bus, today, now = Date.now, kv, uid = () => 
   E.helpers = { prod, stateOf, keysFor, doneLog, readDoc, writeDoc, memo, ensure, pushUndo, emit, overOf, saveOver };
   Object.assign(E, createExtras(E, { store, bus, today, now, kv, uid, keystore, page, storage, services, io, whatsMissing, kindInfo, crop }));
   Object.assign(E, createProgress(E, { store, today }));
+  E.community = community ? createCommunity({ port: community, now }) : null;      // null: no community here, its buttons are not drawn
   return E;
 }

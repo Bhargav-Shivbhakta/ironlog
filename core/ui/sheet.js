@@ -43,8 +43,20 @@ function bindKeys() {
 }
 
 // openSheet({title, body, footer, detent, dirty, onClose, initialFocus}) -> {el, close, body}; body and footer: HTML string or Node
+// The laptop Settings window draws each section's own sheet inside its pane: the next openSheet() goes into `el` (no scrim, no second window).
+let inline = null;
+export const hostNextSheet = (el, onClose) => { inline = el ? { el, onClose } : null; };
+
 export function openSheet({ title, body = '', footer = '', detent = 'medium', dirty = null, onClose = null, initialFocus = null }) {
   bindKeys();
+  if (inline) {
+    const h = inline; inline = null;
+    const box = document.createElement('div'); box.className = 'sheet-inline';
+    box.innerHTML = `<h2>${escapeHTML(title)}</h2><div class="sheet-body"></div>${footer ? '<div class="sheet-foot"></div>' : ''}`;
+    const fill = (host, v) => host && (typeof v === 'string' ? (host.innerHTML = v) : host.replaceChildren(v));
+    fill(box.querySelector('.sheet-body'), body); fill(box.querySelector('.sheet-foot'), footer); h.el.replaceChildren(box);
+    return { el: box, body: box.querySelector('.sheet-body'), ready: Promise.resolve(), close: async () => { h.onClose?.(); onClose?.(); return true; } };
+  }
   const opener = document.activeElement, id = 'sheet-title-' + ++uid;
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   const el = document.createElement('div');

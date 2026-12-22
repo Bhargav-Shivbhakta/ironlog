@@ -1,0 +1,22 @@
+/* c2-pricing: split from design/landing-c2.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at the section root. */
+.ls-c2-pricing .sandband{background:var(--color-sand);color:var(--color-on-sand);margin-top:var(--section-gap);padding-block:var(--section-gap-s) var(--space-3xl)}
+.ls-c2-pricing .sandband :focus-visible{outline-color:var(--app-focus)}
+.ls-c2-pricing .sandband h2{font-size:var(--text-section);line-height:1.04;letter-spacing:-.035em;font-weight:640;font-variation-settings:"opsz" 32;max-width:15ch}
+.ls-c2-pricing .ledger{margin-top:var(--space-2xl);border-top:1px solid var(--color-rule-sand)}
+.ls-c2-pricing .lrow{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr);gap:var(--gap-columns);align-items:baseline;padding-block:var(--space-lg);border-bottom:1px solid var(--color-rule-sand)}
+.ls-c2-pricing .lrow h3{font-size:var(--text-xl);font-weight:620;letter-spacing:-.015em}
+.ls-c2-pricing .lrow .pr{font-size:var(--text-big);font-weight:640;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.ls-c2-pricing .lrow .pr small{font-size:var(--text-md);font-weight:500;letter-spacing:0;color:var(--color-on-sand-2);margin-left:var(--space-xs)}
+.ls-c2-pricing .lrow p{color:var(--color-on-sand-2);font-size:var(--text-md);max-width:40ch}
+.ls-c2-pricing .close{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-lg);margin-top:var(--space-2xl)}
+.ls-c2-pricing .close p{font-size:var(--text-lg);color:var(--color-on-sand-2);max-width:44ch}
+.ls-c2-pricing .btn-rust{background:var(--color-rust);color:var(--color-on-rust);min-height:52px;padding:0 var(--space-xl);font-size:var(--text-lg)}
+.ls-c2-pricing .btn-rust:hover{background:var(--color-rust-lo)}
+@media (max-width:960px){
+  .ls-c2-pricing .lrow{grid-template-columns:minmax(0,1fr) auto;row-gap:var(--space-xs)}
+  .ls-c2-pricing .lrow p{grid-column:1/-1}
+}
+@media (max-width:700px){
+  .ls-c2-pricing .lrow .pr{font-size:var(--text-2xl)}
+  .ls-c2-pricing .close .btn{width:100%}
+}

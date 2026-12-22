@@ -880,7 +880,7 @@ function widget(f,w,wi){var s=w.s,L=(w.list&&get(w.list)&&!get(w.list).arch&&!ge
     body+=b.foot}
   else if(s==='W'){var b2=listBody(L,key,s),o2=active().filter(function(x){return x.id!==L.id});fill=false;
     body='<div class="nw-wide"><div class="nw-col fillbox">'+b2.body+b2.foot+'</div><div class="nw-col nw-others fillbox"><p class="nw-sec"><span>Other lists</span>'+btn('all','See all','btn--plain')+'</p>'+o2.map(function(x,k){return '<div class="nw-card'+(k?' xr':'')+'">'+titleBtn(x)+(x.kind==='note'?notePrev(x,2):(function(){var nx=nextUndone(x);return nx.length?wrow(x,nx[0]):''})())+'</div>'}).join('')+'</div></div>'}
-  return '<section class="widget widget--'+s+' nw nw--'+s+'" data-app="today" aria-label="Notes and lists widget, '+SIZE[s]+(L?', '+esc(L.n):'')+'">'+head+'<div class="widget-body'+(fill?' fillbox':'')+'">'+body+'</div></section>'}
+  return '<section class="widget widget--'+s+' nw nw--'+s+'" data-app="notes" aria-label="Notes and lists widget, '+SIZE[s]+(L?', '+esc(L.n):'')+'">'+head+'<div class="widget-body'+(fill?' fillbox':'')+'">'+body+'</div></section>'}
 
 /* ---------- sheets ---------- */
 function sheetHTML(f){var sh=f.sheet,inner='',label='';

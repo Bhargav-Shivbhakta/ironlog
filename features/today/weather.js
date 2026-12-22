@@ -1,6 +1,7 @@
 // Weather on Today (HUB-017…024): the banner line, the laptop sidebar card and the Weather sheet. Forecasts and city search go through the
 // server adapter (`weather.forecast`, `maps.geocode`; functions/adapters/openmeteo.js, mapbox.js). Off at the server = a plain message, never
 // made-up numbers. The person's choices are the `settings/weather` record; the last reading is kept on the device (20 minutes fresh).
+import { overlayCss } from './overlay-css.js';
 import { say } from './settings-ui.js';
 import { icon as ic } from '../../core/ui/icon.js';
 import { escapeHTML as esc } from '../../core/widgets/frame.js';
@@ -147,6 +148,7 @@ export function weatherSheet() {
       `<div class="seg seg--block" role="radiogroup" aria-label="Units">${[['C', '°C, km/h'], ['F', '°F, mph']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${state.unit === k}" data-act="wx.unit|${k}">${l}</button>`).join('')}</div>`;
   };
   const s = openSheet({ title: 'Weather', body: `<div class="set-form wx">${body()}</div>`, detent: 'large' });
+  if (innerWidth >= 701 && s.el.classList.contains('sheet')) { overlayCss(); s.el.dataset.shape = 'wxpop'; }      // beside the sidebar's weather (today-weather)
   const redraw = () => { if (!s.el.isConnected) return; const y = s.body.scrollTop, f = s.body.contains(document.activeElement) ? document.activeElement.dataset.act : null; s.body.innerHTML = `<div class="set-form wx">${body()}</div>`; s.body.scrollTop = y; if (f) s.body.querySelector(`[data-act="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); };
   const choose = async (place) => { state.places[edit] = okPlace(place); edit = null; results = null; q = ''; msg = ''; await save(); redraw(); await refresh(true); redraw(); };
   const offerUndo = (message, n, was) => { if (was) say(message, async () => { state.places[n] = was; await save(); await refresh(true); redraw(); }); };

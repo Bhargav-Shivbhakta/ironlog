@@ -1,0 +1,11 @@
+/* c1-footer: split from design/landing-c1.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at the section root. */
+.ls-c1-footer .foot{position:relative;z-index:var(--z-base)}
+.ls-c1-footer .foot{padding:var(--space-2xl) 0 var(--space-xl)}
+.ls-c1-footer .foot .wrap{display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-lg) var(--space-xl)}
+.ls-c1-footer .foot img{height:34px; width:auto}
+.ls-c1-footer .foot p{color:var(--ink-2); font-size:var(--text-sm)}
+.ls-c1-footer .foot nav{margin-left:auto; display:flex; gap:var(--space-lg)}
+.ls-c1-footer .foot nav a{font-size:var(--text-sm); white-space:nowrap; padding:var(--space-xs) 0}
+@media (max-width: 700px){
+  .ls-c1-footer .foot nav{margin-left:0}
+}

@@ -29,7 +29,7 @@ browser journeys (10, real clicks): `NODE_PATH=$(npm root -g) node tools/test/jo
 until the data kinds `proposals` and `automationRuns` are wired into the store (the kinds exist: `data/kinds.js`).
 
 ## Left open
-- `MISSING` in `server.js`: `notifyMember` (Pledge to a supporter), `adapters.status`, `push.status/schedule/cancel` (reminders are `reminders` records sent by `onReminderWrite`), `grocery.status`, `offers.list`, `adapters.emailin.address`: no callable yet. Mapped since round 2: storage upload/get/remove, voice transcribe, maps geocode, helper link create/revoke, skin share create/revoke/opens.
+- `MISSING` in `server.js`: `notifyMember` (Pledge to a supporter), `adapters.status`, `push.status/schedule/cancel` (reminders are `reminders` records sent by `onReminderWrite`), `adapters.emailin.address`: no callable yet. Mapped since round 2: `grocery.status` (`groceryStatus`), `offers.list` (`krogerOffers`, US Kroger-family stores only), `recipe.fetch` (`groceryRecipe`); storage upload/get/remove, voice transcribe, maps geocode, helper link create/revoke, skin share create/revoke/opens.
 - `adapters.ai.parseRepeat` unwraps the server's `rules[0]`: To-Do gets `{freq, every, weekday?}`; Calendar passes `shape:'calendar'` and gets `{freq, every, days?}`. No repeat found: `{ok:true, none:true}`.
 - Skin, Calendar, Pledge, Clock have no engine: AUT-003, AUT-037 and the rules that need them wait.
 - Diet's own widget hooks for AUT-031/033/040 still exist next to the host rules (AUT-040 writes the widget's `diet.trainday.<date>` key so they agree).

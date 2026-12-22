@@ -477,5 +477,11 @@ html[data-look="almanac"] .shell.v-today:not(.edit) .topbar .trail{visibility:vi
 .td-gal li[hidden]{display:none}
 .td-gal .td-tile{display:grid;place-items:center;width:30px;height:30px;border-radius:var(--radius-md);background:var(--color-accent);color:var(--color-on-accent)}
 .td-gal .td-name{flex:1;min-width:0}
-/* a card never outgrows a phone page: a very long title stops after two lines with an ellipsis (the whole title is in Focus and in the app) */
-.day-text b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+/* a long card title wraps in full, never an ellipsis; the line stays readable in a wide column */
+.day-text b{overflow-wrap:anywhere;max-width:38em}
+.td-only-lap{display:none}
+@media (min-width:701px){.td-only-lap{display:block}}
+.day-open{appearance:none;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:start;min-height:44px;align-content:center;cursor:pointer}
+.day-row{flex-wrap:wrap}
+.day-text{flex-basis:10em}
+[data-dup]{display:none!important}

@@ -12,7 +12,7 @@ const NODE_SCHEME = 'node:';       // a variable, so the bundler does not try to
 async function defaultSkinRef() { const built = globalThis.__assets && globalThis.__assets['reference/skin-clash.json'], u = built ? new URL(built, new URL('../', import.meta.url)) : new URL('../../reference/skin-clash.json', import.meta.url);       // built pages: the file the release build copied (tools/release/build.js)
   if (typeof fetch === 'function' && u.protocol !== 'file:') return (await fetch(u)).json(); const fs = await import(/* @vite-ignore */ NODE_SCHEME + 'fs'); return JSON.parse(fs.readFileSync(u, 'utf8')); }
 
-export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex', people = ['alex', 'sam'], names = { alex: 'Alex', sam: 'Sam' }, now = Date.now, owns = () => true, levelOf = () => 'view', tz = 'UTC', call = null, circleRole = null, circleMembers = null, notifyChannels = null, skinRef = null, storage = null, reauth = null }) {
+export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex', people = ['alex', 'sam'], names = { alex: 'Alex', sam: 'Sam' }, now = Date.now, owns = () => true, levelOf = () => 'view', tz = 'UTC', call = null, circleRole = null, circleMembers = null, notifyChannels = null, skinRef = null, storage = null, reauth = null, community = null }) {
   const made = new Map(), adapters = new Map(); kv = accountKv(kv, me);       // peeks on the device store are keyed by account (review M4)
   storage = storage || createStoragePort(call);       // sealed photos go to the server's file calls unless the shell brought its own file store
   // h.uid() is the one way an app asks who is signed in (h.me() is the same value; peeks and per-account keys use h.uid)
@@ -46,7 +46,7 @@ export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex'
     async calendar() { const { createCalendarApp } = await import('../../engines/calendar/index.js'); return createCalendarApp({ store, bus, today, nowMin, me, people: people.map((id) => ({ id, name: names[id] || id })), partnerId: people.find((x) => x !== me) || null, hasHousehold: people.length > 1, mayEditPartner: () => h.mayEdit(people.find((x) => x !== me), 'events'), ports: h.shims.calendar(), kv, call, tz }); },
     async skin() {
       const [{ createSkin, tableFrom }, ref] = await Promise.all([import('../../engines/skin/engine.js'), (skinRef || defaultSkinRef)()]);
-      return createSkin({ store, bus, today, now, kv, uid: () => me, table: tableFrom(ref), io: { ...h.ports.skin, partner: () => { const u = people.find((p) => p !== me); return u ? { uid: u, name: names[u] || 'Partner' } : null; } }, storage, crop: async (b) => (await import('../skin/camera.js')).cropFace(b) });
+      return createSkin({ community: community ? await community() : null, store, bus, today, now, kv, uid: () => me, table: tableFrom(ref), io: { ...h.ports.skin, partner: () => { const u = people.find((p) => p !== me); return u ? { uid: u, name: names[u] || 'Partner' } : null; } }, storage, crop: async (b) => (await import('../skin/camera.js')).cropFace(b) });
     },
     async pledge() {
       const { createPledge } = await import('../../engines/pledge/index.js');

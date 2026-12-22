@@ -18,7 +18,7 @@ export async function peek(h, reg, c = {}) {      // lazy.js PEEKS: via('../wate
     return (ready = Promise.all([h.store.get({ kind: 'waterPlan', id: 'settings' }), h.store.get({ kind: 'waterPlan', id: 'template' }), h.store.query('water', [['date', '>=', windowFrom(t)]])]).then(async ([set, tpl, days]) => { const w = stateFrom({ set, tpl, days, today: t });
       return streak(w, t) < RULES.windowDays - 1 ? w : (await import('../../engines/water/older.js')).loadOlder(h.store, w, t); }));
   };
-  reg.register({ type: 'water', app: 'today', title: 'Water', icon: 'droplet', async load(size) { const w = await ensure(), wide = size === 'W' || size === 'T', X = wide ? await import('./views-wide.js') : null;
+  reg.register({ type: 'water', app: 'water', title: 'Water', icon: 'droplet', async load(size) { const w = await ensure(), wide = size === 'W' || size === 'T', X = wide ? await import('./views-wide.js') : null;
     if (wide) X.fitWhenSized();            // S, M and L have no rows that wait for room; Wide and Tall do (fit.js), and the frame sets their final size after the body is in
     return { body: (BODIES_CORE[size] || (wide ? X.BODIES_WIDE[size] : BODIES_CORE.L))(readView(w, { today: h.today(), now: h.nowMin() }), look()) }; } });
   // taps before the full widget: hold, ask for it, replay on the same control

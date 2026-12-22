@@ -117,3 +117,11 @@
 [data-app="skin"] .chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .sheet .sk-namerow{flex-wrap:wrap}
 .sheet .sk-namerow .input{min-width:min(100%,14em)}
+/* community (sheets-community.js) */
+.sk-disc{display:flex;gap:var(--space-2);align-items:flex-start}
+.sk-stars{display:inline-flex;gap:1px;vertical-align:middle;color:var(--color-ink-3)}
+.sk-stars .icon.on{color:var(--color-accent-ink);fill:currentColor}
+.sk-avg{display:flex;gap:var(--space-2);align-items:center;margin:0}
+.sk-ol{margin:0;padding-inline-start:1.4em}
+.sk-rev .row-text{display:grid;gap:4px;justify-items:start}
+.sheet textarea.input{width:100%;box-sizing:border-box;height:auto;min-height:88px;padding-block:var(--space-2)}

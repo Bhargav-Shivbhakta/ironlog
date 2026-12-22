@@ -1,0 +1,32 @@
+/* c3-share: split from design/landing-c3.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at the section root. */
+.ls-c3-share .share-t{grid-column: 1 / span 5;}
+.ls-c3-share .share-t .say{margin-top: 20px;}
+.ls-c3-share .facts{list-style: none; padding: 0; margin: 48px 0 0; display: grid; gap: 24px;}
+.ls-c3-share .facts li{display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: start;}
+.ls-c3-share .facts .fi{width: 44px; height: 44px; border-radius: 12px; background: var(--color-paper-2); display: grid; place-items: center; color: var(--color-accent-deep);}
+.ls-c3-share .facts .fi .ic{width: 22px; height: 22px;}
+.ls-c3-share .facts b{display: block; font-size: 1.125rem; letter-spacing: -.01em;}
+.ls-c3-share .facts span{color: var(--color-ink-2);}
+.ls-c3-share .share-p{grid-column: 7 / span 6; align-self: start;}
+.ls-c3-share .share-p .who{display: flex; align-items: center; gap: 12px; padding: 20px 20px; border-bottom: 1px solid var(--scr-line);}
+.ls-c3-share .share-p .who b{display: block; font-size: 17px;}
+.ls-c3-share .lv{display: flex; align-items: center; gap: 12px; padding: 8px 20px; min-height: 56px; border-bottom: 1px solid var(--scr-line);}
+.ls-c3-share .lv .nm{flex: 1; display: flex; align-items: center; gap: 12px; font-weight: 600;}
+.ls-c3-share .lv fieldset{border: 0; margin: 0; padding: 2px; display: inline-flex; background: var(--scr-fill); border-radius: 10px; gap: 2px;}
+.ls-c3-share .lv legend{position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);}
+.ls-c3-share .lv label{position: relative;}
+.ls-c3-share .lv input{position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer;}
+.ls-c3-share .lv label span{display: block; padding: 0 12px; height: 36px; line-height: 36px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: var(--scr-ink-2); white-space: nowrap; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);}
+.ls-c3-share .lv label:hover span{color: var(--scr-ink);}
+.ls-c3-share .lv input:checked + span{background: var(--scr-win); color: var(--scr-ink); box-shadow: var(--scr-knob); font-weight: 600;}
+.ls-c3-share .lv input:focus-visible + span{outline: 2px solid var(--color-focus); outline-offset: 1px;}
+.ls-c3-share .sum{padding: 20px 20px 20px; font-size: 16px; line-height: 23px; color: var(--scr-ink);}
+.ls-c3-share .sum small{display: block; color: var(--scr-ink-3); font-size: 13px; margin-top: 8px;}
+@media (max-width: 700px){
+  .ls-c3-share .lv{padding: 8px 16px; flex-wrap: wrap; gap: 8px;}
+  .ls-c3-share .lv .nm{flex-basis: 100%;}
+  .ls-c3-share .lv fieldset{width: 100%;}
+  .ls-c3-share .lv label{flex: 1;}
+  .ls-c3-share .lv label span{text-align: center; padding: 0 8px;}
+  .ls-c3-share .share-p{margin-top: 48px;}
+}

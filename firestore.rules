@@ -537,6 +537,95 @@ service cloud.firestore {
       }
     }
 
+    // ---------- The public landing page (site/landing/landing.js) and the admin site (admin/, docs/ADMIN.md) ----------
+    // site/landing and site/support: public documents, read signed out. NO client writes them, admins included: the admin
+    // functions do, so every change is checked and logged (adminLog). History (siteVersions), adminLog, config and ops
+    // have no rule: denied to every client. Admins get no access to anyone's data.
+    // siteStats/{doc}: the view and sign-up counters per variant, written only by the landingEvent function; admins may read them.
+    // waitlist/{id}: the waitlist emails, written only by the landingWaitlist function: no client access at all.
+    function landingAdmin() { return signedIn() && request.auth.token.get('admin', false) == true; }
+    match /site/{doc} {
+      allow get: if doc in ['landing', 'support'];
+      allow list, write: if false;
+    }
+    match /siteStats/{doc} {
+      allow get, list: if landingAdmin();
+    }
+
+    // ---------- Skin community (engines/skin/community.js, data/store/community.js) ----------
+    // Shared routines and product reviews. Signed-in people read an item once a moderator has set state 'live' (admin SDK:
+    // functions/scripts/community-queue.js). Every new or edited item is 'pending' again. An item holds NO user id, email or photo:
+    // who wrote it is in community/owners/items/{id}, readable by that person alone. At most 5 new items a day each, one review
+    // per product each. Reports are write-only. The client also screens the text (engines/skin/community.js screen()).
+    function cOwnerDoc(id) { return /databases/$(database)/documents/community/owners/items/$(id); }
+    function cLimitDoc() { return /databases/$(database)/documents/community/people/users/$(request.auth.uid); }
+    function cOwns(id) { return signedIn() && get(cOwnerDoc(id)).data.uid == me(); }
+    function cNoContact(t) { return !t.matches('(?is).*(@|https?:|www[.]|([0-9][ .()-]?){7}).*'); }
+    function cNoClaim(t) { return !t.matches('(?is).*\\b(cures?|cured|heals?|healed|diagnos[a-z]*|prescri[a-z]*|guaranteed)\\b.*'); }
+    function cName(n) { return n is string && (n == '' || (n.size() <= 20 && n == request.auth.token.get('name', '').split(' ')[0])); }
+    function cSteps(l) { return l is list && l.size() <= 12 && l.join('|').size() <= 720 && cNoContact(l.join('|')) && cNoClaim(l.join('|')); }
+    function cRoutine(d) {
+      return d.keys().hasOnly(['state', 'title', 'by', 'am', 'pm', 'other', 'at']) && d.keys().hasAll(['state', 'title', 'by', 'am', 'pm', 'other', 'at'])
+        && d.state == 'pending' && d.at == request.time && d.title is string && d.title.size() > 0 && d.title.size() <= 40 && cNoContact(d.title) && cNoClaim(d.title)
+        && cName(d.by) && cSteps(d.am) && cSteps(d.pm) && cSteps(d.other) && d.am.size() + d.pm.size() + d.other.size() > 0;
+    }
+    function cReview(d) {
+      return d.keys().hasOnly(['state', 'key', 'product', 'stars', 'text', 'by', 'at']) && d.keys().hasAll(['state', 'key', 'product', 'stars', 'text', 'by', 'at'])
+        && d.state == 'pending' && d.at == request.time && d.key is string && d.key.matches('[a-z0-9][a-z0-9 -]{0,79}')
+        && d.product is string && d.product.size() > 0 && d.product.size() <= 80 && cNoContact(d.product)
+        && d.stars is int && d.stars >= 1 && d.stars <= 5 && d.text is string && d.text.size() <= 280 && cNoContact(d.text) && cNoClaim(d.text) && cName(d.by);
+    }
+    // the owner record and the day's counter are written in the same batch as a new item
+    function cNewOk(kind, id) {
+      return signedIn() && getAfter(cOwnerDoc(id)).data.uid == me() && getAfter(cOwnerDoc(id)).data.kind == kind
+        && getAfter(cLimitDoc()).data.last == id && getAfter(cLimitDoc()).data.at == request.time;
+    }
+    match /community/routines/items/{id} {
+      allow get: if signedIn() && (resource.data.state == 'live' || cOwns(id));
+      allow list: if signedIn() && resource.data.state == 'live' && request.query.limit <= 50;
+      allow create: if cNewOk('routines', id) && cRoutine(request.resource.data);
+      allow update: if cOwns(id) && resource.data.state != 'hidden' && cRoutine(request.resource.data);
+      allow delete: if cOwns(id) && !existsAfter(cOwnerDoc(id));
+    }
+    match /community/reviews/items/{id} {
+      allow get: if signedIn() && (resource.data.state == 'live' || cOwns(id));
+      allow list: if signedIn() && resource.data.state == 'live' && request.query.limit <= 50;
+      allow create: if cNewOk('reviews', id) && cReview(request.resource.data)
+        && getAfter(/databases/$(database)/documents/community/people/users/$(request.auth.uid)/reviewed/$(request.resource.data.key)).data.item == id;
+      allow update: if cOwns(id) && resource.data.state != 'hidden' && cReview(request.resource.data) && request.resource.data.key == resource.data.key;
+      allow delete: if cOwns(id) && !existsAfter(cOwnerDoc(id));
+    }
+    match /community/owners/items/{id} {
+      allow get, list: if signedIn() && resource.data.uid == me();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid', 'kind']) && request.resource.data.uid == me()
+        && request.resource.data.kind in ['routines', 'reviews']
+        && !exists(/databases/$(database)/documents/community/$(request.resource.data.kind)/items/$(id))
+        && existsAfter(/databases/$(database)/documents/community/$(request.resource.data.kind)/items/$(id));
+      allow delete: if signedIn() && resource.data.uid == me() && !existsAfter(/databases/$(database)/documents/community/$(resource.data.kind)/items/$(id));
+    }
+    match /community/people/users/{uid} {
+      allow get: if signedIn() && uid == me();
+      allow create: if signedIn() && uid == me() && request.resource.data.keys().hasOnly(['start', 'n', 'last', 'at'])
+        && request.resource.data.start == request.time && request.resource.data.at == request.time && request.resource.data.n == 1 && request.resource.data.last is string;
+      allow update: if signedIn() && uid == me() && request.resource.data.keys().hasOnly(['start', 'n', 'last', 'at'])
+        && request.resource.data.at == request.time && request.resource.data.last is string
+        && ((request.time > resource.data.start + duration.value(24, 'h') && request.resource.data.start == request.time && request.resource.data.n == 1)
+          || (request.resource.data.start == resource.data.start && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 5));
+      match /reviewed/{key} {
+        allow get: if signedIn() && uid == me();
+        allow create: if signedIn() && uid == me() && request.resource.data.keys().hasOnly(['item'])
+          && existsAfter(/databases/$(database)/documents/community/reviews/items/$(request.resource.data.item))
+          && !exists(/databases/$(database)/documents/community/reviews/items/$(request.resource.data.item));
+        allow delete: if signedIn() && uid == me() && !existsAfter(/databases/$(database)/documents/community/reviews/items/$(resource.data.item));
+      }
+    }
+    match /community/reports/items/{rid} {
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['item', 'kind', 'reason', 'by', 'at'])
+        && request.resource.data.by == me() && rid == request.resource.data.item + '_' + me() && request.resource.data.at == request.time
+        && request.resource.data.kind in ['routines', 'reviews'] && request.resource.data.reason in ['spam', 'harmful', 'personal', 'medical', 'other']
+        && get(/databases/$(database)/documents/community/$(request.resource.data.kind)/items/$(request.resource.data.item)).data.state == 'live';
+    }
+
     // invites/{codeHash}, blocks, reports, limits, entitlements, billingEvents, billingLinks, jobs, deletions, userSecrets, bankItems, bankStates, healthTokens,
     // healthLinks, healthAccounts, caches, idem, config: no rule = no client access (Cloud Functions, admin SDK).
     // Anything not matched above is denied. Do not add a catch-all.

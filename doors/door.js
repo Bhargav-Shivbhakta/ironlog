@@ -48,8 +48,6 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const hubMod = import('../features/integration/hub-core.js');       // starts loading now, in parallel; the first paint does not wait for it
   // the first Intl call loads the zone data (about 40 ms on a phone): it gets a task of its own, so the boot is not one long task
   await yieldToMain(); deviceZone(); await yieldToMain();
-  // the first layout of the page (font set-up: the costliest single step on a slow phone) gets a task of its own, before anything reads a size
-  if (win.document.body) { void win.document.body.offsetHeight; await yieldToMain(); }
   const bus = createBus({ strict: false }), time = createTime({ bus }); time.start();
   // a sign-up whose server step (age and consents, functions/account/account.js) could not run waits in this tab's session only, then runs at the next start
   const pendingSignup = { save: (x) => { try { win.sessionStorage.setItem('hub.pendingSignup', JSON.stringify(x)); } catch {} }, load: () => { try { return JSON.parse(win.sessionStorage.getItem('hub.pendingSignup') || 'null'); } catch { return null; } }, clear: () => { try { win.sessionStorage.removeItem('hub.pendingSignup'); } catch {} } };
@@ -85,7 +83,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const switchOn = prefs.get('switchPerson') === '1', viewing = switchOn && partnerKey && prefs.get('viewAs') === partnerKey ? partnerKey : null;
   if ((prefs.get('viewed') || null) !== viewing) { await Promise.all([clearSnapshots(kv), clearPeeks(kv, ls)]).catch(() => {}); prefs.set('viewed', viewing); }       // nothing kept of the other person's screen, or of mine on theirs
   const switching = () => import('../features/today/settings-switch.js'), view = viewing ? await switching() : null;       // loaded only when needed (the shell budget)
-  const core = { bus, kv, today: todayKey, nowMin, hhmm, now: () => time.now(), owns: owned, call: bk.call, reauth: (password) => identity.reauth(password), ...(bk.levelOf ? { levelOf: bk.levelOf } : {}), ...(real ? { me: myKey, people: ids, names: Object.fromEntries(mem.map((m) => [m.uid, m.displayName])) } : {}) };
+  const core = { bus, kv, today: todayKey, nowMin, hhmm, now: () => time.now(), owns: owned, call: bk.call, community: bk.community, reauth: (password) => identity.reauth(password), ...(bk.levelOf ? { levelOf: bk.levelOf } : {}), ...(real ? { me: myKey, people: ids, names: Object.fromEntries(mem.map((m) => [m.uid, m.displayName])) } : {}) };
   if (bk.levelOf && identity.partner()) bk.levelOf(identity.partner().uid, 'events');     // start reading what the partner lets me change, so it is known before the first tap
   const seeding = bk.devSeed && !/[?&]seed=0/.test(win.location.search);
   const hubP = hubMod.then(async ({ createHubCore }) => {
@@ -119,7 +117,8 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
     const [h, { attachAutomations }] = await Promise.all([hubP, import('../features/integration/hub-rules.js')]); attachAutomations(h, { bus, store: bk.dataStore, kv, today: todayKey, now: () => time.now(), owns: owned }); stopAuto = h.start();       // listening costs nothing; the first time-rule pass (it loads the apps' adapters) waits until the thread is idle
     await idle(() => {}, 3000);
     if (prefs.get('brief') === '1') import('../features/today/cards.js').then(async (m) => m.scheduleBrief(await hubP)).catch(() => {});       // tomorrow's 07:30 notice, with fresh counts
-    tick = win.setInterval(check, 60000); win.document.addEventListener('visibilitychange', () => { if (!win.document.hidden) check(); }); check();
+    const ring = () => import('../features/today/alarm-watch.js').then(async (m) => m.watchAlarms({ hub: await hubP, registry })).catch(() => {});
+    ring(); tick = win.setInterval(() => { check(); ring(); }, 60000); win.document.addEventListener('visibilitychange', () => { if (!win.document.hidden) check(); }); check();
   };
   let redraw = 0; for (const t of ['automation.ran', 'automation.undone']) bus.on(t, () => { clearTimeout(redraw); redraw = setTimeout(() => registry.refreshAll(), 120); });     // a card shows what a rule just did
   const { loc, win: hw } = browserHash(win);
@@ -132,7 +131,9 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   await yieldToMain(); router.on((r) => { registry.routed(r); entry(r.name); }); await entry(win.location.hash.slice(1).split('?')[0] || door.landing); router.start(); await app.render();
   switching().then((m) => m.followSwitch({ store: bk.dataStore, was: switchOn, viewing: !!viewing, people, clearScreen, win, app })).catch(() => {}); win.setTimeout(() => startRules().catch(() => {}), 0);
   win.document.getElementById('app-root').removeAttribute('data-snapshot');       // the live screen has replaced the one painted from the device (doors/snap.js)
-  if (acct && identity.me()) acct.then((m) => { bannerOf(m).start(); identity.finishSignup().catch(() => {}); }).catch(() => {});
+  if (acct && identity.me()) acct.then(async (m) => { bannerOf(m).start(); await identity.finishSignup().catch(() => {}); }).catch(() => {});
+  // an account from before the age check is asked once for its date of birth (development: ?age=ask)
+  if (identity.me() && (real || /[?&]age=ask\b/.test(win.location.search))) win.setTimeout(() => import('../features/today/settings-age.js').then((m) => m.askAge({ identity, signOut, force: !real })).catch(() => {}), 1500);
   // keep the first screen for the next visit: saved after the page has been quiet (and every widget in view has its body), and when the page is hidden
   const root = win.document.getElementById('app-root'), version = win.__snapV || 'dev';
   const loadingInView = () => [...root.querySelectorAll('.widget[data-state="loading"]')].some((w) => { const r = w.getBoundingClientRect(); return r.bottom > 0 && r.top < win.innerHeight && r.right > 0 && r.left < win.innerWidth; });

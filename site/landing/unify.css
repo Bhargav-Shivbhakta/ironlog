@@ -1,0 +1,18 @@
+/* Hallmark · shape: the mix, one page out of three concepts · genre: editorial · theme: custom (brand: design/brand.html) · job: sign up · idea: "the c2 playground, then one day in the home, the two screens, the voice and the vault, read as one Wrenna" · v2.0.0
+ * unify: loaded only by pages that mix concepts (registry variants.mix.unify). One container, one gutter ladder and one heading voice (c2's) across
+ * the c1, c2, c3 and shared sections, and the seams between them, so the page reads as one. Each section works without this file. */
+/* one container and gutter ladder (c2's) */
+.lp-c1,.lp-c3{--container:1360px;--gutter:64px}
+@media (max-width:960px){.lp-c1,.lp-c3{--gutter:24px}}
+@media (max-width:700px){.lp-c1,.lp-c3{--gutter:16px}}
+/* one heading voice: Inter 640, optical size 32, c2's section scale */
+.lp-c1{--text-section:clamp(2.1rem,2.6vw + 1rem,3.4rem)}
+.lp-c3{--text-h2:clamp(2.1rem,2.6vw + 1rem,3.4rem);--text-h3:clamp(2.1rem,2.6vw + 1rem,3.4rem);--sect:clamp(96px,9vw,136px)}
+.ls-c1-day-story .blk h2,.ls-c3-hey-wren .hey h2{font-weight:640;letter-spacing:-.035em;font-variation-settings:"opsz" 32;line-height:1.04}
+@media (max-width:700px){
+  .lp-c1{--text-section:2.125rem}
+  .ls-c3-hey-wren .hey h2{font-size:2.125rem}
+}
+/* seams: where two sections meet, one gap, never two stacked */
+.ls-c3-hey-wren + .ls-c2-vault > .sec{padding-top:var(--space-2xl)}
+.ls-c2-two-screens + .ls-c3-hey-wren .hey{padding-top:calc(var(--sect) * .8)}

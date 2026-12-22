@@ -4,7 +4,7 @@ import { cents } from '../../engines/grocery/family.js';
 export function budgetSplitFor(engine) {
   return async (info, { date }) => {
     const e = await engine(), book = await e.book(), undo = [];
-    const cat = async (scope) => { const find = async () => ((await e.book())[scope].categories || []).find((c) => c.name.toLowerCase() === 'groceries'); if (!(await find())) await e.put('categories', scope, { name: 'Groceries', budget: 0, color: '#AD7B20' }); return (await find()).id; };
+    const cat = async (scope) => { const find = async () => ((await e.book())[scope].categories || []).find((c) => c.name.toLowerCase() === 'groceries'); if (!(await find())) await e.put('categories', scope, { name: 'Groceries', budget: 0, color: (typeof document !== 'undefined' && getComputedStyle(document.documentElement).getPropertyValue('--app-grocery-graphic').trim()) || '' }); return (await find()).id; };
     for (const scope of ['personal', 'shared']) {
       const hit = (book[scope].transactions || []).find((t) => t.date === date && /^grocery trip|^groceries \(trip\)/i.test(t.note || '') && Math.abs(t.amount - info.total) < 0.005);
       if (hit) { const r = await e.deleteTxn(scope, hit.id); undo.push(r.undo); break; }

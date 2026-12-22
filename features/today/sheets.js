@@ -1,6 +1,7 @@
 // The sheets of Today's edit mode (Widget settings, Add a widget, Layouts) and the banner options sheet, from the mockup's
 // sheetHTML(). They use the kit's sheet (bottom sheet on the phone, side sheet on tablet and laptop). `api` is the controller.
 import { openSheet } from '../../core/ui/sheet.js';
+import { overlayCss } from './overlay-css.js';
 import { icon as ic } from '../../core/ui/icon.js';
 import { escapeHTML as esc } from '../../core/widgets/frame.js';
 import { KINDS, SUGGESTED } from './catalog.js';
@@ -14,6 +15,9 @@ const btn = (act, label, cls = 'btn--secondary', icon = '') => `<button type="bu
 const seg = (name, items, cur, act) => `<div class="seg seg--block" role="radiogroup" aria-label="${name}">${items.map(([v, l]) => `<button type="button" role="radio" aria-checked="${v === cur}" data-act="${act}|${v}">${l}</button>`).join('')}</div>`;
 const sizeItems = (sizes) => sizes.map((s) => [s, cap(SIZE_NAMES[s])]);
 
+// the laptop's side panel of the mockup (today-layouts, today-widget): a line under the title, the buttons along the foot
+const done = '<button type="button" class="btn btn--primary" data-act="sheet.close">Done</button>';
+const shape = (sheet) => { if (innerWidth >= 701) { overlayCss(); sheet.el.dataset.shape = 'side'; } return sheet; };
 function wire(sheet, onAct) {
   sheet.el.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b || b.dataset.act === 'sheet.close') return; const [k, v] = b.dataset.act.split('|'); onAct(k, v, b); });
   sheet.el.addEventListener('change', (e) => { const b = e.target.closest('[data-act]'); if (b) { const [k, v] = b.dataset.act.split('|'); onAct(k, v, b); } });
@@ -31,9 +35,9 @@ export function settingsSheet(api, id) {
       if (s[1]) return `<li><div class="row" style="cursor:default"><span class="row-text"><span class="row-title">${lab}</span><span class="row-sub">${s[1]} · change it in the app</span></span></div></li>`;
       const on = st[lab] ?? s[2] ?? true; return `<li><label class="row"><span class="row-text"><span class="row-title">${lab}</span></span><input type="checkbox" class="toggle" role="switch" ${on ? 'checked ' : ''}data-act="wset.t|${esc(lab)}~${on ? '0' : '1'}" aria-label="${esc(lab)}"></label></li>`;
     }).join('');
-    return `<p class="list-head" style="padding:0">Size</p>${seg('Size', sizeItems(api.sizes()), w.size, 'lay.wsize')}<div class="wrow2">${btn('lay.move|-1', 'Move earlier', 'btn--neutral', 'chevron-left')}${btn('lay.move|1', 'Move later', 'btn--neutral', 'chevron-right')}</div>${page}${list ? `<p class="list-head" style="padding:0">Show</p><ul class="list" role="list">${list}</ul>` : ''}<div class="wrow2"><button type="button" class="btn btn--danger btn--s" data-act="lay.wrm">${ic('trash-2', 'icon--s')}Remove</button></div>`;
+    return `<p class="list-head" style="padding:0">Size</p>${seg('Size', sizeItems(api.sizes()), w.size, 'lay.wsize')}<div class="wrow2">${btn('lay.move|-1', 'Move earlier', 'btn--neutral', 'chevron-left')}${btn('lay.move|1', 'Move later', 'btn--neutral', 'chevron-right')}</div>${page}${list ? `<p class="list-head" style="padding:0">Show</p><ul class="list" role="list">${list}</ul>` : ''}`;
   };
-  const sheet = openSheet({ title: KINDS[item0.type] ? KINDS[item0.type][0] + ' widget' : 'Widget', body: body(), detent: 'large' });
+  const sheet = shape(openSheet({ title: KINDS[item0.type] ? KINDS[item0.type][0] + ' widget' : 'Widget', body: body(), detent: 'large', footer: `<button type="button" class="btn btn--neutral" data-act="lay.wrm">${ic('trash-2', 'icon--s')}Remove widget</button>${done}` }));
   const redraw = () => { const top = sheet.body.scrollTop; sheet.body.innerHTML = body(); sheet.body.scrollTop = top; };
   wire(sheet, (k, v, el) => {
     if (k === 'lay.wsize') api.resize(id, v);
@@ -72,7 +76,7 @@ export function gallerySheet(api) {
 export function presetsSheet(api) {
   const mini = (P) => `<span class="pr-mini" aria-hidden="true">${P.order.slice(0, 7).map((k) => `<i class="pr-${P.size[k] || 'S'}"></i>`).join('')}</span>`;
   const body = () => { const cur = presetOf(api.layout()); return `<p class="list-head" style="padding:0">Today on phone and tablet</p>${seg('Today on phone and tablet', [['pages', 'Pages'], ['scroll', 'Long scroll']], api.pagesPref() ? 'pages' : 'scroll', 'ban.pages')}<p class="wsub" style="margin:0">Pick a starting layout. You can still move, resize, add and remove widgets after.</p><div class="pr-list" role="radiogroup" aria-label="Layouts">${PRESETS.map((P) => `<button type="button" class="pr-row" role="radio" aria-checked="${P.id === cur}" data-act="lay.preset|${P.id}">${mini(P)}<span class="pr-t"><b>${P.name}</b><small>${P.d}</small></span>${P.id === cur ? ic('check', 'icon--s') : ''}</button>`).join('')}</div>`; };
-  const sheet = openSheet({ title: 'Layouts', body: body() });
+  const sheet = shape(openSheet({ title: 'Layouts', body: body(), footer: done }));
   wire(sheet, (k, v) => { if (k === 'lay.preset') { api.preset(v); sheet.body.innerHTML = body(); } else if (k === 'ban.pages') { api.setPages(v === 'pages'); sheet.body.innerHTML = body(); } });
   return sheet;
 }

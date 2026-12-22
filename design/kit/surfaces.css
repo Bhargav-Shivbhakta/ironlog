@@ -96,3 +96,8 @@
 .ticks li{display:flex;gap:var(--space-2);align-items:flex-start}
 .ticks .icon{color:var(--color-accent-ink);margin-top:1px}
 .price{display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap}
+
+/* Post-it card (Notes, CEO): data-note="<colour>" ('' = no colour) on the card; the colour's ink comes from tokens.css, the card sets its own
+   background. A soft lifted bottom-end corner. :not(:focus) keeps an editor's focus ring. */
+[data-look] [data-note][data-note]{color:var(--color-ink);border-radius:6px 6px 20px 6px}
+[data-look] [data-note][data-note]:not(:focus){box-shadow:var(--shadow-note)}

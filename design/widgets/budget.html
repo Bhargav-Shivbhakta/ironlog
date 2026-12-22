@@ -1398,7 +1398,7 @@ function boot(){reset();initCtl();var q={};location.search.replace(/[?&]([^=&]+)
 function money(v,opt){var a=Math.round(Math.abs(v)*100)/100,c=Math.abs(a%1)>0.004&&!(opt&&opt.round);if(opt&&opt.round)a=Math.round(a);return (v<0?'−':'')+'$'+a.toLocaleString('en-US',{minimumFractionDigits:c?2:0,maximumFractionDigits:c?2:0})}
 var CATS=['Groceries','Eating out','Transport','Home','Fun','Health'];
 var APP={name:'Budget',app:'budget',icon:'wallet',
- apps:[['today','Water','droplet'],['budget','Budget','wallet'],['diet','Diet','apple'],['todo','To-Do','circle-check-big'],['grocery','Grocery','shopping-basket']],
+ apps:[['water','Water','droplet'],['budget','Budget','wallet'],['diet','Diet','apple'],['todo','To-Do','circle-check-big'],['grocery','Grocery','shopping-basket']],
  init:function(){return {limit:2400,day:14,days:31,bal:1840,nid:7,panel:'add',filter:'All',q:{cat:'Groceries',who:'mine'},nw:1250,
   cats:[[312,600],[164,200],[96,160],[300,700],[80,200],[60,140]].map(function(x,i){return {n:CATS[i],s:x[0],b:x[1]}}),
   tx:[{id:1,n:'Coffee',cat:'Eating out',amt:4.5,date:'Today'},{id:2,n:'Weekly shop',cat:'Groceries',amt:64.4,shared:true,paid:'Sam',date:'Today'},{id:3,n:'Bus pass',cat:'Transport',amt:32,date:'Yesterday'},{id:4,n:'Dinner out',cat:'Eating out',amt:58,shared:true,paid:'You',date:'Sat 12'},{id:5,n:'Taxi home',cat:'Transport',amt:40,shared:true,paid:'You',date:'Sat 12'},{id:6,n:'Salary',inc:true,amt:2100,date:'Mon 1',rep:'Monthly'}].map(function(t){return fillTx(t)}),
@@ -1467,7 +1467,7 @@ APP.W={
 /* the neighbouring widget on Today (Water, small), so the board reads like a real Today */
 APP.neighbour=function(st){var lk=look(),ml=S.nw,g=Math.round(ml/250),segs='<div class="t-segs" aria-hidden="true">'+Array.apply(null,Array(10)).map(function(_,i){return '<i'+(i<g?' class="f"':'')+'></i>'}).join('')+'</div>',l=(ml/1000).toFixed(2).replace(/0$/,'').replace(/\.0$/,''),b=btn('nw.add',lk==='almanac'?'Add a glass':'Add 250 ml','btn--secondary');
   var body=lk==='daylight'?tileMeter(ml/2500,l+' L','of 2.5 L')+'<div class="wfoot">'+b+'</div>':lk==='almanac'?tileNum(l,'litres of 2.5')+segs+'<div class="wfoot">'+b+'</div>':tileNum(l,'of 2.5 L')+segs+'<p class="wsub">Next at 12:30</p><div class="wfoot">'+b+'</div>';
-  return '<section class="widget widget--S" data-app="today" aria-label="Water widget, size S (small)"'+st+'><a class="widget-head" href="#water" data-act="note|Opens Water">'+ic('droplet','icon--s')+'<span>Water</span>'+ic('chevron-right','icon--s chev')+'</a><div class="widget-body">'+body+'</div></section>'};
+  return '<section class="widget widget--S" data-app="water" aria-label="Water widget, size S (small)"'+st+'><a class="widget-head" href="#water" data-act="note|Opens Water">'+ic('droplet','icon--s')+'<span>Water</span>'+ic('chevron-right','icon--s chev')+'</a><div class="widget-body">'+body+'</div></section>'};
 A['nw.add']=function(){S.nw+=250;return '250 ml of water logged'};
 
 /* ---------- sheets ---------- */

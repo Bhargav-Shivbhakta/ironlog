@@ -44,7 +44,7 @@ export function ringRows(d) {
   return [
     ['diet', 'Eat', d.diet ? (d.diet.goal ? `${d.diet.eaten} / ${d.diet.goal} kcal` : d.diet.eaten ? `${d.diet.eaten} kcal` : 'No target') : '—', d.diet ? fr(d.diet.eaten, d.diet.goal) : 0],
     ['training', 'Move', d.sets ? (d.sets.total ? `${d.sets.done} / ${d.sets.total} sets` : 'Rest day') : '—', d.sets ? fr(d.sets.done, d.sets.total) : 0],
-    ['today', 'Water', d.water ? `${litres(d.water.ml)} / ${litres(d.water.goal)} L` : '—', d.water ? fr(d.water.ml, d.water.goal) : 0],
+    ['water', 'Water', d.water ? `${litres(d.water.ml)} / ${litres(d.water.goal)} L` : '—', d.water ? fr(d.water.ml, d.water.goal) : 0],
     ['todo', 'Tasks', d.tasks ? `${d.tasks.done} / ${d.tasks.total}` : '—', d.tasks ? fr(d.tasks.done, d.tasks.total) : 0],
   ];
 }

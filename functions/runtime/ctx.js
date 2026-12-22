@@ -23,6 +23,8 @@ async function googleToken(scope) {
 }
 const oidcClient = () => new (require('google-auth-library').OAuth2Client)();
 
+const accountOf = (u) => ({ uid: u.uid, created: Date.parse(u.metadata.creationTime) || 0, lastActive: Date.parse(u.metadata.lastRefreshTime || u.metadata.lastSignInTime) || 0,
+  disabled: u.disabled === true, verified: u.emailVerified === true, admin: !!(u.customClaims && u.customClaims.admin === true) });
 function build({ secrets = {}, region } = {}) {
   const s = sdk(); const db = s.fs.getFirestore(); db.settings({ ignoreUndefinedProperties: true });
   const secret = (name) => { const h = secrets[name]; let v; try { v = h && typeof h.value === 'function' ? h.value() : undefined; } catch (_) { v = undefined; } return !v || v === 'off' ? undefined : v; };
@@ -37,6 +39,9 @@ function build({ secrets = {}, region } = {}) {
       revokedAfter: async (uid) => { const u = await s.auth.getAuth().getUser(uid); return u.tokensValidAfterTime ? Date.parse(u.tokensValidAfterTime) : 0; },
       email: async (uid) => { try { return (await s.auth.getAuth().getUser(uid)).email || null; } catch (_) { return null; } },
       revoke: (uid) => s.auth.getAuth().revokeRefreshTokens(uid),                           // account/account.js revokeSessions
+      // admin site (admin/stats.js): dates and switches only; no email or name ever leaves this function
+      listUsers: async (pageToken) => { const r = await s.auth.getAuth().listUsers(1000, pageToken); return { users: r.users.map(accountOf), next: r.pageToken }; },
+      account: async (uid) => { try { return accountOf(await s.auth.getAuth().getUser(uid)); } catch (e) { if (e && e.code === 'auth/user-not-found') return null; throw e; } },
       deleteUser: async (uid) => { try { await s.auth.getAuth().deleteUser(uid); } catch (e) { if (!(e && e.code === 'auth/user-not-found')) throw e; } },
     },
     tasks: { enqueue: async ({ name, queue, atMs, data }) => {

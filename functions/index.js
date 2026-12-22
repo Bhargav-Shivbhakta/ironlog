@@ -181,6 +181,10 @@ exports.migrateR9 = call('admin', 'migrateR9', async (c, r) => {
   return require('./sharing/migrate-r9').migrate(c, { apply: (r.data || {}).apply === true });
 });
 
+// -- admin site (admin/, docs/ADMIN.md): each checks the admin claim and a fresh sign-in, validates, and logs to adminLog ----------------
+const adminSite = lazy('./admin/index');
+for (const n of ['setLanding', 'restoreLanding', 'setFlag', 'setBudget', 'setSupport', 'getStats']) exports[n] = call('site', n, (c, r) => adminSite[n](c, r));
+
 // -- files, voice, chores helper, skin link ----------------------------------------------------------------------------------------
 exports.notifyMember = call('push', 'notifyMember', (c, r) => notify.notifyMember(c, r));
 exports.storagePut = call('files', 'storagePut', (c, r) => files.upload(c, r));
@@ -226,3 +230,13 @@ exports.clientError = onRequest({ ...opts('ops'), secrets: [defined.ERROR_SALT],
     .catch(() => ({ status: 500, body: { code: 'server.error' } }));
   if (out.body) res.status(out.status).json(out.body); else res.status(out.status).end();
 });
+// the landing page's view and sign-up counters and its waitlist, through the hosting rewrites /api/landing-event and /api/landing-waitlist (ops/landing.js):
+// no sign-in or App Check (the page is public); nothing about the visitor is read but what the body says
+const landingMod = lazy('./ops/landing');
+const landingHttp = (name, fn) => onRequest({ ...opts('ops'), timeoutSeconds: 10, concurrency: 80 }, async (req, res) => {
+  res.set('cache-control', 'no-store');
+  const out = await fn(opsCtx(), { method: req.method, rawBody: req.rawBody ? req.rawBody.toString('utf8') : '' }).catch(() => ({ status: 500, body: { code: 'server.error' } }));
+  if (out.body) res.status(out.status).json(out.body); else res.status(out.status).end();
+});
+exports.landingEvent = landingHttp('landingEvent', (c, r) => landingMod.handleEvent(c, r));
+exports.landingWaitlist = landingHttp('landingWaitlist', (c, r) => landingMod.handleWaitlist(c, r));

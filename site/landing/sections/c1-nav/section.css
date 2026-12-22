@@ -1,0 +1,31 @@
+/* c1-nav: split from design/landing-c1.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at the section root. */
+.ls-c1-nav .skip{position:fixed; left:var(--space-md); top:var(--space-md); z-index:calc(var(--z-sticky-nav) + 1); padding:var(--space-sm) var(--space-md); background:var(--c-night); color:var(--ink-on-dark); border-radius:10px; transform:translateY(-200%)}
+.ls-c1-nav .skip:focus-visible{transform:none; outline-color:var(--focus-on-light)}
+.ls-c1-nav .nav{position:fixed; inset:0 0 auto; z-index:var(--z-sticky-nav); height:var(--nav-h); color:var(--ink)}
+.ls-c1-nav .nav .wrap{height:100%; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:var(--space-md)}
+.ls-c1-nav .nav .home{display:inline-grid; justify-self:start; border-radius:8px}
+.ls-c1-nav .nav .home img{grid-area:1/1; height:30px; width:auto; transition:opacity var(--dur-short) var(--ease-out)}
+.ls-c1-nav .nav .home .lk-d{opacity:0}
+.ls-c1-nav[data-nav="dark"] .nav .home .lk-l{opacity:0}
+.ls-c1-nav[data-nav="dark"] .nav .home .lk-d{opacity:1}
+.ls-c1-nav .clock{display:flex; align-items:baseline; gap:var(--space-xs); font-variant-numeric:lining-nums tabular-nums; white-space:nowrap}
+.ls-c1-nav .clock .t{font-family:var(--font-hour); font-size:1.75rem; line-height:1; font-weight:400; letter-spacing:-0.01em}
+.ls-c1-nav .clock .ap,.ls-c1-nav .clock .d{font-size:var(--text-sm)}
+.ls-c1-nav .clock .d{color:var(--ink-2)}
+.ls-c1-nav .nav .acts{justify-self:end; display:flex; align-items:center; gap:var(--space-lg)}
+.ls-c1-nav .nav .acts a{white-space:nowrap}
+.ls-c1-nav .nav .si{text-decoration:none; font-size:var(--text-md); padding:var(--space-xs) var(--space-2xs); border-radius:8px}
+.ls-c1-nav .nav .si:hover{text-decoration:underline}
+.ls-c1-nav[data-nav="dark"] .nav{--ink:var(--ink-on-dark); --ink-2:var(--ink2-on-dark); --focus:var(--focus-on-dark); --rule:var(--rule-on-dark)}
+.ls-c1-nav:not([data-nav]) .nav,.ls-c1-nav[data-nav="light"] .nav{--ink:var(--ink-on-light); --ink-2:var(--ink2-on-light); --rule:var(--rule-on-light); --focus:var(--focus-on-light)}
+.ls-c1-nav .nav::before{content:""; position:absolute; inset:0; background:var(--nav-bg, var(--tone-predawn)); opacity:var(--nav-o, 0.94); pointer-events:none; transition:opacity var(--dur-short) var(--ease-out)}
+.ls-c1-nav .nav .wrap{position:relative}
+@media (max-width: 700px){
+  .ls-c1-nav .nav .home img{height:26px}
+  .ls-c1-nav .nav .acts .btn{display:none}
+  .ls-c1-nav .clock .t{font-size:1.5rem}
+  .ls-c1-nav .clock .d{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  .ls-c1-nav .nav .home img{transition:none}
+}

@@ -35,6 +35,9 @@ const bandOf = (age) => (age < 18 ? 'under18' : age < 30 ? '18-29' : age < 45 ? 
 async function minAge(ctx) { const f = (await ctx.flags().catch(() => ({}))) || {}; const n = Number(f.minAge); return Number.isInteger(n) ? Math.max(FLOOR_AGE, n) : MIN_AGE; }
 const logged = (cur, entries) => [...((cur && Array.isArray(cur.log)) ? cur.log : []), ...entries].slice(-LOG_MAX);
 
+// the admin site's "Stop new sign-ups" switch (admin/flags.js)
+async function signupsOpen(ctx) { const f = (await ctx.flags().catch(() => ({}))) || {}; if (f.killSwitch && f.killSwitch.signups) fail('feature.off'); }
+
 async function completeSignup(ctx, req) {
   const uid = await requireSignedIn(ctx, req, { verified: false }); await limit.hit(ctx, uid, 'signup', SIGNUP_RATE);
   const d = req.data || {}; const acc = d.accept && typeof d.accept === 'object' ? d.accept : {};
@@ -42,6 +45,7 @@ async function completeSignup(ctx, req) {
   const nowMs = ctx.now(); const user = await store.get(ctx.db, `users/${uid}`);
   let ageBand = user && user.ageBand;
   if (!ageBand) {
+    await signupsOpen(ctx);                                                             // only a new account: someone already set up is never refused
     const age = ageOn(d.birthDate, nowMs); if (age === null) fail('input.invalid');
     if (age < await minAge(ctx)) { ctx.log.info('signup.refused', { fn: 'completeSignup', uid, outcome: 'tooYoung' }); fail('account.tooYoung'); }   // nothing about the person is written
     ageBand = bandOf(age);
@@ -86,6 +90,7 @@ async function signupTicket(ctx, req) {
   const d = req.data || {}; const email = typeof d.email === 'string' ? d.email.trim() : ''; const acc = d.accept && typeof d.accept === 'object' ? d.accept : {};
   if (!EMAIL.test(email) || !CONSENTS.every((k) => acc[k] === true)) fail('input.invalid');
   const ip = limit.ipOf(req); if (ip) { const key = `ip_${require('../lib/crypto').sha256(`${ip}|${limit.dayKey(ctx.now())}`).slice(0, 40)}`; await limit.hit(ctx, key, 'signupTicket', { limit: 20, windowSec: 3600 }); }
+  await signupsOpen(ctx);
   const nowMs = ctx.now(); const age = ageOn(d.birthDate, nowMs); if (age === null) fail('input.invalid');
   if (age < await minAge(ctx)) { ctx.log.info('signup.refused', { fn: 'signupTicket', outcome: 'tooYoung' }); fail('account.tooYoung'); }
   const expires = nowMs + TICKET_MS;

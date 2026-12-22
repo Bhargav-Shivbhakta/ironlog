@@ -9,7 +9,7 @@ import { widgetBody, headTools } from './widget-views.js';
 import { fit } from './fit.js';
 import { ic, esc, mmss } from './html.js';
 
-const DETENT = { milestones: 'large', month: 'large', routine: 'large', weekly: 'large', tonight: 'large', products: 'large', add: 'large', compare: 'large', scan: 'large', share: 'large', face: 'large', guide: 'large', wish: 'medium', buddy: 'medium', vault: 'medium', newkey: 'medium', key: 'medium', start: 'large', settings: 'large', step: 'medium', photo: 'medium', product: 'medium' };
+const DETENT = { milestones: 'large', month: 'large', routine: 'large', weekly: 'large', tonight: 'large', products: 'large', add: 'large', compare: 'large', scan: 'large', share: 'large', face: 'large', guide: 'large', wish: 'medium', buddy: 'medium', community: 'large', croutine: 'large', cshare: 'large', creviews: 'large', vault: 'medium', newkey: 'medium', key: 'medium', start: 'large', settings: 'large', step: 'medium', photo: 'medium', product: 'medium' };
 
 // deps: {model, app, registry, look?, services?, kv?}
 export function installSkin({ model: m, app, registry, look = () => document.documentElement.dataset.look || 'precision', services = null }) {
@@ -18,10 +18,10 @@ export function installSkin({ model: m, app, registry, look = () => document.doc
   if (typeof document !== 'undefined' && !document.querySelector('link[data-skin-css]')) for (const f of ['skin-widget.css', 'skin-wide.css', 'skin.css', 'skin-app.css', 'skin-progress.css', 'skin-lap.css']) { if ([...document.querySelectorAll('link[rel="stylesheet"]')].some((x) => new RegExp('/' + f.slice(0, -4) + '(-[A-Z0-9]{8})?\\.css').test(x.href))) continue; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./' + f, import.meta.url).href; l.dataset.skinCss = f; document.head.append(l); }
   // the widget needs only the model. The app's state loads with the first app screen or app sheet; sheets, screens and the laptop layout are their own files, fetched when first drawn.
   const ensure = () => (m.S.ready ? Promise.resolve() : (loading = loading || m.load()));
-  let A = null, B = null, C = null, PV = null, screens = null, X = null;
-  const sheetCode = async () => { if (!screens) { screens = await import('./ui.js'); ({ A, B, C, PV } = screens); X = screens.createExtra({ m, app, services, show: (n) => show(n), redraw: () => redrawSheet(true) }); Object.assign(CHG, X.chg); } };
+  let A = null, B = null, C = null, CM = null, PV = null, screens = null, X = null;
+  const sheetCode = async () => { if (!screens) { screens = await import('./ui.js'); ({ A, B, C, CM, PV } = screens); X = screens.createExtra({ m, app, services, show: (n) => show(n), redraw: () => redrawSheet(true) }); Object.assign(CHG, X.chg); } };
   const screenCode = sheetCode;
-  const SHEETS = { milestones: (a, b) => PV.milestones(a, b, app), month: (a, b) => PV.month(a, b, app), step: (a, b) => A.step(a, b), routine: (a, b) => A.routine(a, b), tonight: (a, b) => A.tonight(a, b), weekly: (a, b) => A.weekly(a, b), products: (a, b) => A.products(a, b), start: (a, b) => A.start(a, b), add: (a, b) => B.add(a, b, app), product: (a, b) => B.product(a, b, app), scan: (a, b) => C.scan(a, b, app), share: (a, b) => C.share(a, b, app), face: (a, b) => C.face(a, b, app), guide: (a, b) => C.guide(a, b, app), wish: (a, b) => C.wish(a, b, app), buddy: (a, b) => C.buddy(a, b, app), compare: (a, b) => B.compare(a, b, app), vault: (a, b) => B.vault(a, b, app), key: (a, b) => B.key(a, b, app), newkey: (a, b) => B.newkey(a, b, app), photo: (a, b) => B.photo(a, b, app), settings: (a, b) => B.settings(a, b, app) };
+  const SHEETS = { milestones: (a, b) => PV.milestones(a, b, app), month: (a, b) => PV.month(a, b, app), step: (a, b) => A.step(a, b), routine: (a, b) => A.routine(a, b), tonight: (a, b) => A.tonight(a, b), weekly: (a, b) => A.weekly(a, b), products: (a, b) => A.products(a, b), start: (a, b) => A.start(a, b), add: (a, b) => B.add(a, b, app), product: (a, b) => B.product(a, b, app), scan: (a, b) => C.scan(a, b, app), share: (a, b) => C.share(a, b, app), face: (a, b) => C.face(a, b, app), guide: (a, b) => C.guide(a, b, app), wish: (a, b) => C.wish(a, b, app), buddy: (a, b) => C.buddy(a, b, app), community: (a, b) => CM.community(a, b, app), croutine: (a, b) => CM.croutine(a, b, app), cshare: (a, b) => CM.cshare(a, b, app), creviews: (a, b) => CM.creviews(a, b, app), compare: (a, b) => B.compare(a, b, app), vault: (a, b) => B.vault(a, b, app), key: (a, b) => B.key(a, b, app), newkey: (a, b) => B.newkey(a, b, app), photo: (a, b) => B.photo(a, b, app), settings: (a, b) => B.settings(a, b, app) };
 
   registry.register({ type: 'skin', app: 'skin', title: 'Skin', icon: 'sparkles', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); return { body: widgetBody(m, size, look()), tools: headTools(m, size) }; } });
   registry.register({ type: 'skin-streak', app: 'skin', title: 'Skin streak', icon: 'flame', sizes: ['S'], async load(size) { await ensure(); return { body: widgetBody(m, 'S', look(), 'streak'), tools: '' }; } });
@@ -63,7 +63,7 @@ export function installSkin({ model: m, app, registry, look = () => document.doc
   const setHead = (h3, c) => { h3.innerHTML = esc(c.t) + (c.sub ? `<span class="sub">${c.sub}</span>` : ''); };
   async function prep(n, arg) {
     if (n === 'step') D.step = arg; if (n === 'product') D.product = arg; if (n === 'photo') D.photo = arg;
-    await sheetCode(); X.stop(); await X.prep(n);
+    await sheetCode(); X.stop(); await X.prep(n, arg);
     if (['add', 'product', 'compare', 'vault', 'key', 'newkey', 'photo', 'settings'].includes(n) && !app.A.settings) await app.load();
     if (n === 'routine') { await m.loadDay(m.S.off); }
     if (n === 'milestones' || n === 'month') { await app.load(); app.A.pg.editStart = false; }

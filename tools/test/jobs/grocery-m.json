@@ -107,7 +107,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.add\"], .g-lap [data-act=\"g.lapgo|add\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.add\"], .g-lap .lbody [data-act=\"g.lapgo|add\"]"
    },
    {
     "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.addc|\"]"

@@ -6,6 +6,7 @@
 const { requireEntitled } = require('../lib/entitled');
 const { fail } = require('../lib/errors');
 const { get } = require('../lib/store');
+const community = require('./community');
 
 const LINK_TTL_SEC = 7 * 86400;
 const SKIP = new Set(['pushSubscriptions']);       // device tokens are not the person's content
@@ -44,6 +45,7 @@ async function runExport(ctx, { jobId }) {
   const uid = job.uid; const data = {};
   const userDoc = await get(ctx.db, `users/${uid}`); if (userDoc) data[`users/${uid}`] = userDoc;
   await walk(ctx.db.doc(`users/${uid}`), data, { left: MAX_DOCS }, `users/${uid}/`);
+  for (const x of await community.mine(ctx.db, uid)) data[`community/${x.kind}/items/${x.id}`] = x.data;      // what they shared in the Skin community
   const ent = await get(ctx.db, `entitlements/${uid}`);
   if (ent) data[`entitlements/${uid}`] = { effective: ent.effective, grants: ent.grants };   // plan facts only, no provider ids
   const images = ctx.storage.list ? await ctx.storage.list(`users/${uid}/`) : [];

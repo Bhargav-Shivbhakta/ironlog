@@ -1,7 +1,7 @@
 // Laptop · List (design/grocery-10.html l2): the week, two store columns, the open item in a pane on the right.
 import { ic, esc, money, money2 } from './html.js';
 import { warnText } from './widget-views.js';
-import { itemSheet } from './sheets-a.js';
+import { itemSheet, lineExtra } from './sheets-a.js';
 import { weekStart } from '../../engines/grocery/cycle.js';
 import { pane, head, lbtn, ul, status, empty, grouped, storeHead, lineTick, dayName, weekdayDate, qtyText } from './laptop-util.js';
 
@@ -20,7 +20,7 @@ const tag = (icn, text, app) => `<span class="d-src lr-tag"${app ? ` data-app="$
 const mealsOf = (x) => { const n = (x.raw && x.raw.note) || ''; return n.startsWith('For ') ? n.slice(4).split(', ') : []; };
 const tagOf = (x) => { const src = x.raw && x.raw.source, meals = mealsOf(x); return meals.length > 1 ? tag('layers', meals.length + ' meals') : src === 'staples' || src === 'schedule' ? tag('repeat', 'Staple') : src === 'skin' ? tag('sparkles', 'Skin', 'skin') : ''; };
 const row = (ctx, x) => { const D = ctx.m.D, sel = x.id === ctx.st.open, w = warnText(D, x), who = x.raw && x.raw.by;
-  return `<li${sel ? ' aria-current="true"' : ''}><div class="row lr${sel ? ' lr--sel' : ''}${x.done ? ' done' : ''}">${lineTick(x)}<button type="button" class="lr-open" data-act="g.lapitem|${x.id}" aria-label="${esc(x.n)}: amount and price"><span class="row-title">${esc(x.n)}</span><span class="row-sub">${esc([qtyText(x), ...mealsOf(x)].join(', '))}${x.done ? ' · bought ' + x.b : x.b ? ' · ' + x.b + ' bought' : ''}${x.alt ? ' · ' + esc(x.alt) : ''}${w ? status(w, 'danger', 'triangle-alert') : ''}</span></button><span class="row-trail">${tagOf(x)}${who ? `<span class="avatar avatar--2" role="img" aria-label="${esc(who)}">${esc(String(who)[0])}</span>` : ''}<span class="lr-p">${money2(x.done ? (x.pp != null ? x.pp : x.p) * x.b : x.p * x.q)}</span></span></div></li>`; };
+  return `<li${sel ? ' aria-current="true"' : ''}><div class="row lr${sel ? ' lr--sel' : ''}${x.done ? ' done' : ''}">${lineTick(x)}<button type="button" class="lr-open" data-act="g.lapitem|${x.id}" aria-label="${esc(x.n)}: amount and price"><span class="row-title">${esc(x.n)}</span><span class="row-sub">${esc([qtyText(x), ...mealsOf(x)].join(', '))}${x.done ? ' · bought ' + x.b : x.b ? ' · ' + x.b + ' bought' : ''}${x.alt ? ' · ' + esc(x.alt) : ''}${lineExtra(x) ? ' · ' + esc(lineExtra(x)) : ''}${w ? status(w, 'danger', 'triangle-alert') : ''}</span></button><span class="row-trail">${tagOf(x)}${who ? `<span class="avatar avatar--2" role="img" aria-label="${esc(who)}">${esc(String(who)[0])}</span>` : ''}<span class="lr-p">${money2(x.done ? (x.pp != null ? x.pp : x.p) * x.b : x.p * x.q)}</span></span></div></li>`; };
 const storeBlock = (ctx, s) => { const cat = ctx.m.ui.cat;
   const secs = s.sections.map((c) => ({ ...c, items: c.items.filter((x) => cat === 'All' || x.c === cat) })).filter((c) => c.items.length);
   return secs.length ? `<div class="lstore">${storeHead({ store: s.store, sections: secs })}${secs.map((c) => `<div class="d-grp"><p class="d-gh">${esc(c.section)}<span>${c.items.length}</span></p><ul class="list" role="list">${c.items.map((x) => row(ctx, x)).join('')}</ul></div>`).join('')}</div>` : ''; };
@@ -32,10 +32,10 @@ function hero(ctx) {
     .map((x) => `<span class="d-src" data-app="${x[1]}">${ic(x[0], 'icon--s')}${x[2]} ${x[3] === 'from Skin' ? x[3] : x[3] + (x[2] === 1 ? '' : 's')}</span>`).join('') : '';
   const nav = (d, label, icn, off) => `<button type="button" class="icon-btn" data-act="g.wk|${d}" aria-label="${label}"${off ? ' disabled' : ''}>${ic(icn)}</button>`;
   return `<div class="lhero"><div class="lhero-l"><div class="lweek"><p class="d-hl">${esc(title)}</p>${nav(i - 1, 'Previous week', 'chevron-left', i <= 1)}${nav(i + 1, 'Next week', 'chevron-right')}</div>` +
-    `<div class="d-line"><span>${esc(w.label)} · ${esc(weekdayDate(start))}, ${s.n} item${s.n === 1 ? '' : 's'}${s.bought ? ', ' + s.bought + ' bought' : ''}, about ${money(s.planned)} of ${money(D.budget)}</span>${lbtn('g.lapwhy', 'Why?', 'btn--plain btn--s', null, ` aria-expanded="${!!st.why}"`)}</div>` +
+    `<div class="d-line"><span>${esc(w.label)} · ${esc(i === D.active && !w.done ? weekdayDate(start).split(' ').slice(1).join(' ') : weekdayDate(start))}, ${s.n} item${s.n === 1 ? '' : 's'}${s.bought ? ', ' + s.bought + ' bought' : ''}, about ${money(s.planned)} of ${money(D.budget)}</span>${lbtn('g.lapwhy', 'Why?', 'btn--plain btn--s', null, ` aria-expanded="${!!st.why}"`)}</div>` +
     (st.why ? `<p class="basis">${ic('info', 'icon--s')}<span>Planned adds up each line at its last price. Spent so far: ${money2(s.spent)}.${noPrice ? ' ' + noPrice + (noPrice === 1 ? ' item has' : ' items have') + ' no price yet.' : ''}</span></p>` : '') +
     `<div class="bar lhero-bar"><span style="--v:${Math.round(Math.min(1, D.budget ? s.planned / D.budget : 0) * 100)}%"></span></div>${src ? `<div class="d-srcs">${src}</div>` : ''}</div>` +
-    `<div class="d-act">${D.canFinish && D.items.length ? lbtn('g.finish', 'Finish trip', 'btn--plain', 'check') : ''}${lbtn('g.lapgo|send', 'Send to my store', 'btn--neutral', 'share')}${lbtn('g.shop', 'Start shopping', 'btn--primary', 'shopping-basket')}</div></div>`;
+    `<div class="d-act">${D.canFinish && D.items.length ? lbtn('g.finish', 'Finish trip', 'btn--plain', 'check') : ''}${lbtn('g.shop', 'Start shopping', 'btn--primary', 'shopping-basket')}</div></div>`;
 }
 
 const skipped = (ctx) => (ctx.st.skipped && ctx.st.skipped.length ? `<details class="d-skip"${ctx.st.skipOpen === false ? '' : ' open'}><summary>${ic('package', 'icon--s')}<span>Skipped ${ctx.st.skipped.length} you have</span>${ic('chevron-down', 'icon--s chev')}</summary>${ul(ctx.st.skipped.map((x) => `<div class="row"><span class="row-text"><span class="row-title">${esc(x.name)}</span><span class="row-sub">${esc(x.why || '')}</span></span>${lbtn('g.lapputback|' + esc(x.key), 'Put back', 'btn--plain btn--s', 'undo-2')}</div>`))}</details>` : '');

@@ -5,6 +5,7 @@ import { TEMPLATES } from '../../engines/pledge/more.js';
 import { SRC } from '../../engines/pledge/sources.js';
 import { srcTag } from './widget-views.js';
 import { plural, dayName } from './model.js';
+import { dayNo } from './widget-views.js';
 
 const tick = (r) => (r.linked || r.quit ? `<span class="lp-tick auto${r.today ? ' on' : ''}" role="img" aria-label="${r.today ? 'Kept today' : r.linked ? 'Ticks itself' : 'Kept unless you slip'}">${ic(r.today ? 'check' : r.linked ? 'zap' : 'shield-check')}</span>`
   : `<button type="button" class="lp-tick${r.today ? ' on' : ''}" data-act="p.check|${r.id}" aria-label="${r.today ? 'Undo check-in: ' : 'Check in: '}${esc(r.p.title)}"${r.dueToday ? '' : ' disabled'}>${r.today ? ic('check') : ''}</button>`);
@@ -29,14 +30,14 @@ const pages = {
     const list = U.show === 'finished' ? [...m.finished(), ...m.claimed()] : m.active();
     if (!m.rows().length) return first(m);
     const r = list.find((x) => x.id === U.sel) || list[0];
-    const left = list.map((x) => `<button type="button" class="lp-pick" data-lpsel="${x.id}" aria-pressed="${r && x.id === r.id}"><span class="lp-ci a">${ic(x.p.src && SRC[x.p.src.type] ? SRC[x.p.src.type].icon : 'hand')}</span><span class="lp-tx"><b>${esc(x.p.title)}</b><span>Day ${x.c.totalDue - x.c.daysLeft} of ${x.c.totalDue}</span></span><span class="lp-lead">${x.st === 'kept' ? 'Claim' : x.c.done + ' kept'}</span></button>`).join('') || '<p class="lp-lead">Nothing here yet.</p>';
+    const left = list.map((x) => `<button type="button" class="lp-pick" data-lpsel="${x.id}" aria-pressed="${r && x.id === r.id}"><span class="lp-ci a">${ic(x.p.src && SRC[x.p.src.type] ? SRC[x.p.src.type].icon : 'hand')}</span><span class="lp-tx"><b>${esc(x.p.title)}</b><span>Day ${dayNo(m, x)} of ${x.p.length}</span></span><span class="lp-lead">${x.st === 'kept' ? 'Claim' : x.c.done + ' kept'}</span></button>`).join('') || '<p class="lp-lead">Nothing here yet.</p>';
     const foot = `<div class="lp-row" style="margin-top:10px">${btn('p.sheet|rest~all', 'Pause all', 'ghost', 'clock')}${btn('p.sheet|bin', 'Recently deleted', 'ghost', 'trash-2')}</div>`;
     if (!r) return `<div class="lp-split"><div>${left}${foot}</div><div></div></div>`;
     const cal = m.calendar(r), cells = '<span></span>'.repeat(cal.pad) + cal.cells.map((c) => `<button type="button" class="lp-day ${c.cls}" data-act="p.day|${r.id}~${c.date}"${c.ok ? '' : ' disabled'} aria-label="${esc(dayName(c.date))}: ${c.state}">${c.n}</button>`).join('');
     const line = (i, label, val, act) => `<button type="button" class="lp-fr" data-act="${act}">${ic(i)}<span>${label}</span><span class="v">${val}</span>${ic('chevron-right')}</button>`;
     const prize = m.prizeOf(r);
     const card = `<div class="lp-card lp-open"><div class="lp-blkh"><h2 class="lp-title">${esc(r.p.title)}</h2><span class="lp-row" style="margin:0">${btn('p.sheet|edit~' + r.id, 'Change', 'sec', 'pencil')}${ibtn('p.sheet|why~' + r.id, 'chart-column', 'How it is going')}</span></div>${r.p.why ? `<p class="lp-lead">${esc(r.p.why)}</p>` : ''}` +
-      `<div class="lp-stats"><div><b>Day ${r.c.totalDue - r.c.daysLeft} <small>of ${r.c.totalDue}</small></b></div><div><b>${r.c.done}</b><span>Kept</span></div><div><b>${r.c.misses || 0} of ${r.p.misses || 0}</b><span>Misses used</span></div><div><b>${ic('flame')} ${r.c.streak}</b><span>In a row</span></div></div><div class="lp-cal">${cells}</div>` +
+      `<div class="lp-stats"><div><b>Day ${dayNo(m, r)} <small>of ${r.p.length}</small></b></div><div><b>${r.c.done}</b><span>Kept</span></div><div><b>${r.c.misses || 0} of ${r.p.misses || 0}</b><span>Misses used</span></div><div><b>${ic('flame')} ${r.c.streak}</b><span>In a row</span></div></div><div class="lp-cal">${cells}</div>` +
       `<div class="lp-pair"><div class="lp-form">${line('gift', 'Prize', esc(prize || 'None'), 'p.sheet|ticket~' + r.id)}${line('zap', 'Ticks from', r.linked ? esc(m.srcName(r.p)) : 'You', 'p.sheet|edit~' + r.id)}</div><div class="lp-form">${line('hand', 'If I miss', '', 'p.sheet|miss~' + r.id)}${line('users', 'Partner', r.p.supporter ? esc(m.name(r.p.supporter.uid)) : 'Nobody', 'p.sheet|partner~' + r.id)}</div></div>` +
       `<div class="lp-row" style="margin:16px 0 0">${r.st === 'kept' ? btn('p.claim|' + r.id, 'Claim the prize', 'pri', 'trophy') : ''}${r.st === 'active' && !r.linked && !r.quit ? btn('p.check|' + r.id, r.today ? 'Kept, undo' : 'Kept today', r.today ? 'sec' : 'pri', 'check') : ''}${r.st === 'active' ? btn('p.rest|' + r.id, 'Take a rest day') : ''}<span class="lp-sp"></span>${btn('p.restart|' + r.id, 'Start over', 'ghost', 'rotate-ccw')}</div></div>`;
     return `<div class="lp-split"><div>${left}${foot}</div>${card}</div>`;

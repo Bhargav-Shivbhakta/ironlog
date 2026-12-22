@@ -14,7 +14,7 @@ const FLAGS = Object.freeze([
   F('bankLinking', 'Features', 'Bank linking', 'Lets people link a bank. Keep off until two-step sign-in exists in the app.', { danger: true }),
   F('skinAi', 'Features', 'Skin photo AI', 'Lets people use AI to read labels and compare skin photos.'),
   F('skinShare', 'Features', 'Clinician links', 'Lets people share a skin summary by link.'),
-  F('oldHubRetired', 'Features', 'Old Home Hub is retired', 'When on, deleting an account also erases the old Home Hub data under the same login. This cannot be undone.', { danger: true }),
+  F('oldHubRetired', 'Features', 'The old app is retired', 'When on, deleting an account also erases the old app data under the same login. This cannot be undone.', { danger: true }),
   A('plaid', 'Plaid (US and Canada banks)', 'Bank connections through Plaid.'),
   A('truelayer', 'TrueLayer (UK banks)', 'Bank connections through TrueLayer.'),
   A('junction', 'Junction (health devices)', 'Health data from watches and rings.'),

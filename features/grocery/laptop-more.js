@@ -54,9 +54,9 @@ function calendar(ctx) {
   for (const e of st.cal || []) names.set(e.date, [...(names.get(e.date) || []), e.name]);
   for (let i = 0; i < 35; i++) { const k = addDays(st.calFrom, i), n = names.get(k) || [];
     cells.push(`<li class="cal-d${k === today ? ' cal-today' : ''}"${n.length ? ` title="${esc(n.join(', '))}"` : ''}><span class="cal-n">${parseKey(k).d}</span><span class="cal-m">${n.length ? '<i class="cm" aria-hidden="true"></i>' : ''}<span class="sr-only">${esc(n.join(', '))}</span></span></li>`); }
-  const next = (st.cal || []).filter((e) => e.date >= today).slice(0, 6);
+  const due = (st.cal || []).some((e) => e.date >= today);
   return pane('Calendar', head('Calendar', 'The days a cycle is due'), `<ul class="cal" role="list">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((x) => `<li class="cal-h" aria-hidden="true">${x}</li>`).join('')}${cells.join('')}</ul>` +
-    (next.length ? ul(next.map((e) => `<div class="row"><span class="row-text"><span class="row-title">${esc(e.name)}</span><span class="row-sub">${esc(fmtDate(e.date))}</span></span></div>`)) : empty('No cycle is due in these five weeks.')), 'lpane');
+    (due ? '' : empty('No cycle is due in these five weeks.')), 'lpane');
 }
 export function renderStaples(ctx) {
   const editor = ctx.st.part === 'cycle' && ctx.X.cy ? viewPane(ctx, 'cycle', ctx.X.cy.id ? 'Change cycle' : 'New cycle') : pane('Cycle', head('Cycle'), empty('Pick a cycle to change it, or make a new one.'));

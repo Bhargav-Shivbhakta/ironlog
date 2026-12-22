@@ -135,7 +135,27 @@ def measure():
                 if r < need:
                     fails.append(f'{th}: {key} {col} = {r:.2f} < {need}')
             apps[th].append((key, app['name'], a, res))
+    # Post-it note colours: text on the card, and the edge (dot, swatch ring) against the card and the theme's surfaces
+    for th in THEMES:
+        c = theme_colours(th)
+        for key, n in note_colours(th):
+            for what, fg, bg, need in ([(f'{fg} on note {key}', n[fg], n['bg'], 4.5) for fg in ('ink', 'ink-2')] +
+                                       [(f'note {key} edge on {bg}', n['edge'], c[bg], 3.0) for bg in ('bg', 'surface', 'raised')]):
+                r = ratio(fg, bg)
+                if r < need:
+                    fails.append(f'{th}: {what} = {r:.2f} < {need}')
     return rows, apps, fails
+
+
+def note_colours(th):
+    """[(name, {bg, ink, ink-2, edge})]; Increase contrast: the text goes to the theme's own strongest ink."""
+    out = []
+    for key, n in items(get('color.note.' + th.split('-')[0])):
+        n = dict(n)
+        if th.endswith('-more'):
+            n['ink'] = n['ink-2'] = '#FFFFFF' if th.startswith('dark') else '#000000'
+        out.append((key, n))
+    return out
 
 
 def glass_measure():
@@ -526,6 +546,8 @@ def build_css():
                  f"--glass-edge: {g['edge']}; --glass-shadow: {g['shadow']};")
         for key, app in items(get('color.app')):
             b.append(app_line(key, app_colours(app, th)))
+        for key, n in note_colours(th):
+            b.append(' '.join(f'--note-{key}-{part}: {v};' for part, v in n.items()))
         return b
 
     def more_block(th):
@@ -534,6 +556,8 @@ def build_css():
         for key, app in items(get('color.app')):
             full = app_colours(app, th + '-more')
             b.append(app_line(key, {k: full[k] for k in ('accent', 'graphic', 'on-accent', 'button', 'on-button', 'hover', 'pressed')}))
+        for key, n in note_colours(th + '-more'):
+            b.append(f"--note-{key}-ink: {n['ink']}; --note-{key}-ink-2: {n['ink-2']};")
         return b
 
     L.append(':root, [data-theme="light"] {\n  ' + '\n  '.join(theme_block('light')) + '\n}')
@@ -581,6 +605,9 @@ def build_css():
              '--color-button: var(--app-today-button); --color-on-button: var(--app-today-on-button); '
              '--color-graphic: var(--app-today-graphic); }')
     L += acc
+    # text inside a Post-it takes that colour's ink; the card sets its own background (var(--note-<colour>-bg))
+    for key, _ in items(get('color.note.light')):
+        L.append(f'[data-note="{key}"] {{ --color-ink: var(--note-{key}-ink); --color-ink-2: var(--note-{key}-ink-2); --color-ink-3: var(--note-{key}-ink-2); }}')
 
     red = get('motion.reduced')
     rb = [f'--motion-{k}: {v}ms;' for k, v in items(red['duration'])] + [f"--motion-distance: {red['distance']};"]

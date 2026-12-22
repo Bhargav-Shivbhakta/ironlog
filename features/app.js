@@ -73,14 +73,14 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   async function draw() {
     const route = router.current() || { name: door.landing }, name = route.name;
     const keep = document.activeElement?.dataset?.act, content = root.querySelector('.content'), scroll = content ? +content.dataset.last || 0 : 0;      // the place kept by the scroll listener below: reading scrollTop would force the whole layout inside this task
-    const base = { route: name, app: name === 'today' || ['apps', 'search', 'settings'].includes(name) ? 'today' : name, title: router.current()?.title || 'Today', owned, name: nameOf(), big: false, panelOn: true, groups: groups(), folded: prefs.getJSON('navFold', []), me: meRow() };
+    const base = { route: name, app: name === 'today' || ['apps', 'search', 'settings', 'insights'].includes(name) ? 'today' : name, title: router.current()?.title || 'Today', owned, name: nameOf(), big: false, panelOn: true, groups: groups(), folded: prefs.getJSON('navFold', []), me: meRow() };
     let v = null, html;
     if (name === 'today') {
       const [t, tb] = await Promise.all([ensureToday(), import('./chrome-tools.js')]); v = await t.view();
       html = shellHTML({ ...base, ...v.tools, toolsHTML: tb.toolbarHTML({ ...base, ...v.tools }), main: v.main, sky: v.sky, panel: v.panel, paged: v.paged, phoneEditBar: v.phoneEditBar, edit: v.tools.edit });
     } else {
       const partner = identity.partner()?.displayName || '';
-      const main = name === 'apps' ? (await import('./apps-edit.js')).appsView({ owned, saved: prefs.getJSON('apps', null) }) : name === 'search' ? (await import('./search-view.js')).pageHTML(search) : name === 'settings' ? (await import('./today/settings.js')).settingsView({ name: account.me()?.displayName || nameOf(), partnerName: account.partner()?.displayName || '', switchOn: !!people?.on, showing: nameOf() })
+      const main = name === 'apps' ? (await import('./apps-edit.js')).appsView({ owned, saved: prefs.getJSON('apps', null) }) : name === 'search' ? (await import('./search-view.js')).pageHTML(search) : name === 'insights' ? (await import('./today/insights-page.js')).pageHTML() : name === 'settings' ? (await import('./today/settings.js')).settingsView({ name: account.me()?.displayName || nameOf(), partnerName: account.partner()?.displayName || '', switchOn: !!people?.on, showing: nameOf() })
         : landingView({ app: name, title: base.title, inToday: door.id === 'today', widget: widgetHTML({ id: 'landing-' + name, type: kindOf(name), size: pageSize(kindOf(name)) }, { registry, owned, edit: false, size: pageSize(kindOf(name)) }) });
       const band = (document.documentElement.dataset.look === 'daylight') ? '<div class="sky sky--band" aria-hidden="true"><canvas data-sky="app:today"></canvas><div class="noise"></div></div>' : '';
       html = shellHTML({ ...base, main: band + main });
@@ -91,17 +91,18 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     if (kept) for (const w of root.querySelectorAll('.widget[data-id][data-state="loading"]')) { const old = kept.get(w.dataset.id + '|' + w.dataset.size); if (old) { const t = document.createElement('template'); t.innerHTML = old; w.replaceWith(t.content.firstElementChild); } }     // shown until the fresh body arrives: no flash back to a skeleton
     document.title = titled(name === 'today' ? 'Today' : base.title);
     if (/data:image/.test(prefs.get('icons', ''))) (await import('./today/settings-prefs.js')).paintIcons(root);       // uploaded pictures as app icons
-    document.documentElement.toggleAttribute('data-inapp', !['today', 'apps', 'search', 'settings'].includes(name));      // an app's own screen keeps its own background
+    document.documentElement.toggleAttribute('data-inapp', !['today', 'apps', 'search', 'settings', 'insights'].includes(name));      // an app's own screen keeps its own background
     if (!people?.on) root.querySelectorAll('[data-act="person.menu"]').forEach((b) => { b.removeAttribute('aria-haspopup'); if (b.hasAttribute('aria-label')) b.setAttribute('aria-label', 'Account'); });
     root.classList.toggle('has-view', !!people?.viewing);
     if (people?.viewing || (people?.canEdit && !(people.canEdit('grocery') && people.canEdit('chores')))) stopGuard = (await import('./view-only.js')).viewScreen(root, people, nameOf(), stopGuard);
     else if (stopGuard) { stopGuard(); stopGuard = null; }
     if (name === 'apps') nav().then((m) => m.navCss()).catch(() => {});
     if (name === 'search') nav().then((m) => m.searchPage(root.querySelector('[data-search-page]'))).catch(() => {});
+    if (name === 'insights') import('./today/insights-page.js').then((m) => m.mount(root.querySelector('[data-ins]'))).catch(() => notify('That did not open. Try again.'));
     if (name === 'apps' && hub) import('./apps-edit.js').then((m) => m.badges(root, hub, owned)).catch(() => {});
     if (name === 'today') {
       fillDay();
-      if (doc.documentElement.dataset.look === 'daylight') { const light = (await import('./today/banner-pick.js')).skyFor({ date: todayKey() }); if (light) root.querySelectorAll('.shell > .sky canvas[data-sky]').forEach((c) => { c.dataset.sky = light; }); }
+      if (doc.documentElement.dataset.look === 'daylight') { const B = await import('./today/banner-pick.js'), light = B.skyFor({ date: todayKey() }); if (light && hub) B.paintSky(root, light, async () => hub()).catch(() => {}); }
     }
     await yieldToMain();                         // the shell is in the page: let it paint before the board is dealt (no 500 ms first task)
     if (v) await today.after(root, v.ctx);
@@ -134,6 +135,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     else if (k === 'retry' || k === 'get') { if (k === 'get') withSheets((x) => x.paywall(v)); }
     else if (k.startsWith('set.')) { if (k === 'set.autoscroll') { prefs.set('autoscroll', a.checked ? '1' : '0'); feed?.follow(); } else if (k === 'set.private') import('./today/privacy.js').then((m) => m.toggle(a.checked, { render, notify }));
     else if (k === 'set.switch') { const on = a.checked; Promise.resolve(people?.setOn(on)).then(() => render()).then(() => notify(on ? 'Switch person is on' : 'Switch person is off')); } else withSheets((x) => x.setting(k.slice(4))); }
+    else if (k === 'person.menu' && window.innerWidth >= 701) import('./today/menus.js').then((m) => m.whoMenu(a, { hub, account, people, render, notify, setting: (n) => withSheets((x) => x.setting(n)) })).catch(() => notify('That did not open. Try again.'));
     else if (k === 'person.menu') withSheets((x) => x.setting(people?.on ? 'person' : 'account'));     // Switch person off: the avatar opens the account
     else if (k === 'view.back') people?.show(false);
     else if (k === 'banner.menu') ensureToday().then(async (t) => { if (!t.state.loaded) await t.load(); (await import('./today/banner-art.js')).bannerSheet({ pages: () => t.api.pagesPref(), setPages: (on) => t.api.setPages(on), redraw: () => render(), root, today: todayKey }); });

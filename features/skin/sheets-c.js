@@ -8,7 +8,7 @@ import { FACE_BOX } from './camera.js';
 
 const note = (text, icn = 'info', cls = '') => `<div class="notice${cls}" role="status">${ic(icn)}<div class="notice-text"><p>${esc(text)}</p></div></div>`;
 const sw = (chg, label, on) => `<label class="toggle-row"><span>${label}</span><input type="checkbox" class="toggle" role="switch" data-chg="${chg}"${on ? ' checked' : ''}></label>`;
-const pickRow = (act, title, sub, on) => `<li><button type="button" class="row" data-act="k.${act}" aria-pressed="${!!on}"><span class="row-lead">${ic(on ? 'square-check' : 'square')}</span><span class="row-text"><span class="row-title">${esc(title)}</span><span class="row-sub">${esc(sub)}</span></span></button></li>`;
+const pickRow = (act, title, sub, on) => `<li><button type="button" class="row" data-act="k.${act}" aria-pressed="${!!on}"><span class="row-lead">${ic(on ? 'square-check-big' : 'square')}</span><span class="row-text"><span class="row-title">${esc(title)}</span><span class="row-sub">${esc(sub)}</span></span></button></li>`;
 const input = (id, chg, value, label, extra = '') => `<input class="input grow" id="${id}" data-chg="${chg}" value="${esc(value || '')}" aria-label="${esc(label)}" autocomplete="off"${extra}>`;
 export const dbConsent = (on) => sw('xdb', 'Product database (Open Beauty Facts)', on) + '<p class="prose-2">Sends only the barcode or the words you search.</p>';
 
@@ -63,7 +63,7 @@ export function buddy(m, D, app) {
 export function productMore(m, D, app) {
   const p = m.prodOf(D.product); if (!p) return '';
   const X = app.A.x, mine = (p.reaction && p.reaction.what) || [], flags = notable(p.ingredients), d = X.dupes && X.dupes.id === p.id ? X.dupes : null;
-  return `<div class="sgroup"><h4>My skin reacted</h4><div class="chips" role="group" aria-label="My skin reacted">${REACTIONS.map((r) => `<button type="button" class="chip" aria-pressed="${mine.includes(r)}" data-act="k.xreact|${esc(p.id)}~${r}">${r}</button>`).join('')}</div></div>` +
+  return (m.E.community ? `<div class="sgroup">${btn('sheet|creviews~' + p.id, 'Reviews from others', 'btn--secondary btn--block', 'star')}</div>` : '') + `<div class="sgroup"><h4>My skin reacted</h4><div class="chips" role="group" aria-label="My skin reacted">${REACTIONS.map((r) => `<button type="button" class="chip" aria-pressed="${mine.includes(r)}" data-act="k.xreact|${esc(p.id)}~${r}">${r}</button>`).join('')}</div></div>` +
     (flags.length ? `<div class="sgroup"><h4>In the ingredient list</h4>${flags.map((f) => `<p class="prose-2">${esc(f.label)}: ${esc(f.found.slice(0, 4).join(', '))}</p>`).join('')}</div>` : '') +
     ((p.ingredients || []).length >= 3 ? `<div class="sgroup"><h4>Similar ingredient lists</h4>${d ? (d.list.length ? `<ul class="list">${d.list.map((c) => `<li><div class="row d-static"><span class="row-text"><span class="row-title">${esc(c.name)}</span><span class="row-sub">${c.mine ? 'On your shelf' : 'In the database'}${c.same.length ? ' · both have ' + esc(c.same.join(', ')) : ''}</span></span><span class="row-trail">${c.match}%</span></div></li>`).join('')}</ul>` : '<p class="prose-2">None found.</p>') : btn('xdupes|' + esc(p.id), 'Find similar products', 'btn--secondary btn--block', 'search')}</div>` : '');
 }

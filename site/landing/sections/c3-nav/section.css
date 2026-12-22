@@ -1,0 +1,18 @@
+/* c3-nav: split from design/landing-c3.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at the section root. */
+.ls-c3-nav .nav{position: fixed; inset: 0 0 auto 0; z-index: 30; transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);}
+.ls-c3-nav .nav.solid{background: color-mix(in oklab, var(--color-paper) 92%, transparent); box-shadow: 0 1px 0 var(--color-rule); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px);}
+.ls-c3-nav .nav .container{display: flex; align-items: center; gap: 8px; height: 72px;}
+.ls-c3-nav .nav-links{display: flex; align-items: center; gap: 20px; margin-right: 12px;}
+.ls-c3-nav .nav .btn{min-height: 44px; padding: 0 20px;}
+.ls-c3-nav .pause{width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; color: var(--color-ink-2); transition: background-color var(--dur-micro) var(--ease-out);}
+.ls-c3-nav .pause:hover{background: var(--color-paper-2);}
+.ls-c3-nav .pause .ic{width: 20px; height: 20px; fill: currentColor; stroke: none;}
+.ls-c3-nav .pause .i-play{display: none;}
+.ls-c3-nav.is-paused .pause .i-play{display: block;}
+.ls-c3-nav.is-paused .pause .i-pause{display: none;}
+html.rm .ls-c3-nav .pause,html:not(.js) .ls-c3-nav .pause{display: none;}
+@media (max-width: 700px){
+  .ls-c3-nav .nav .container{height: 64px;}
+  .ls-c3-nav .nav-links{display: none;}
+  .ls-c3-nav .nav .btn{min-height: 44px; padding: 0 16px; font-size: .9375rem;}
+}

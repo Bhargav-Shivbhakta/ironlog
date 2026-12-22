@@ -17,7 +17,7 @@ const unitText = (p) => (p ? (p.purchaseQty || 1) + ' ' + p.purchaseUnit : '');
 export function createModel({ engine: g, services, automations, people = () => [], today, ports = {} }) {
   const m = { D: null, ui: { wk: null, cat: 'All', q: '', newStore: null, open: null, roll: {}, scan: null, receipt: null, prices: false }, undo: null };
   const view = (x, products, pantry) => { const p = x.productId ? products.find((q) => q.id === x.productId) : null, name = Ln.itemName(x, products), store = Ln.itemStore(x, products);
-    return { id: x.id, n: name, s: store, c: sectionOf(Ln.itemCategory(x, products)), cat: Ln.itemCategory(x, products), q: Ln.openQty(x), b: x.purchasedQty || 0, p: x.unitPrice || 0, pp: x.actualPrice, alt: x.substituteName || '', u: unitText(p), pid: x.productId || null, rem: Ln.remaining(x), done: Ln.isBought(x), raw: x }; };
+    return { id: x.id, n: name, s: store, c: sectionOf(Ln.itemCategory(x, products)), cat: Ln.itemCategory(x, products), q: Ln.openQty(x), b: x.purchasedQty || 0, p: x.unitPrice || 0, pp: x.actualPrice, alt: x.substituteName || '', memo: x.memo || '', urgent: !!x.urgent, photo: x.photo || '', u: unitText(p), pid: x.productId || null, rem: Ln.remaining(x), done: Ln.isBought(x), raw: x }; };
   const wkName = (w, active) => (w === active ? 'This week' : w === active + 1 ? 'Next week' : w === active - 1 ? 'Last week' : null);
   async function weekInfo(w, s, active) {
     const ws = await g.weeks(), h = ws.find((x) => x.week === w), lines = (await g.ensureWeek(w, { preview: true })).lines, st = Ln.weekStats(lines), start = Cy.weekStart(s.startDate, w);
@@ -54,9 +54,14 @@ export function createModel({ engine: g, services, automations, people = () => [
   A.cat = async (c) => { m.ui.cat = c; await m.load(); return null; };
   A.wk = async (w) => { w = +w; if (w < 1) return false; m.ui.wk = w; await m.load(); return null; };
   A.plan = async () => { m.ui.wk = null; const D = await m.load(); return { msg: 'Shopping ' + D.cur.label.toLowerCase(), noUndo: true }; };
-  A.saveItem = wrap(async (id, q, p, alt, planned) => { const x = await g.line(id); if (!x) return { error: 'That item is gone' }; planned = parseFloat(planned); if (Number.isFinite(planned) && planned >= 0 && planned !== Ln.openQty(x)) await g.editLine(id, 'plannedQty', Math.min(planned, 999) + (x.carriedQty || 0) + (x.dismissedQty || 0)); q = parseFloat(q); p = parseFloat(p); if (isNaN(q) || q < 0) q = 0; q = Math.min(q, 99);
-    let r = await g.editLine(id, 'purchasedQty', q, { ts: Date.now() }); if (!isNaN(p) && p >= 0) r = await g.editLine(id, 'actualPrice', p); if (alt != null) await g.editLine(id, 'substituteName', alt);
-    const nm = Ln.itemName(x, m.D.products); return { ...r, msg: nm + ': ' + (q ? q + ' bought, $' + (q * (isNaN(p) ? x.unitPrice : p)).toFixed(2) : 'not bought yet') }; });
+  A.saveItem = wrap(async (id, q, p, alt, planned, extra = {}) => { const x = await g.line(id); if (!x) return { error: 'That item is gone' }; planned = parseFloat(planned); q = parseFloat(q); p = parseFloat(p); if (isNaN(q) || q < 0) q = 0; q = Math.min(q, 99);
+    const set = [];
+    if (Number.isFinite(planned) && planned >= 0 && planned !== Ln.openQty(x)) set.push(['plannedQty', Math.min(planned, 999) + (x.carriedQty || 0) + (x.dismissedQty || 0)]);
+    set.push(['purchasedQty', q]); if (!isNaN(p) && p >= 0) set.push(['actualPrice', p]); if (alt != null) set.push(['substituteName', alt.trim()]);
+    if (extra.memo != null) set.push(['memo', extra.memo.trim().slice(0, 200)]); if (extra.urgent != null) set.push(['urgent', extra.urgent]);
+    const r = await g.editLine(id, set, { ts: Date.now() });
+    const nm = Ln.itemName(x, m.D.products); return { ...r, msg: nm + ': ' + (q ? q + ' bought, $' + (q * (isNaN(p) ? x.unitPrice : p)).toFixed(2) : 'saved') }; });
+  A.setPhoto = wrap(async (id, url) => { const r = await g.editLine(id, 'photo', url); return { ...r, msg: url ? 'Photo added' : 'Photo removed' }; });
   A.remove = wrap((id) => g.removeLine(id));
   A.addProduct = async (pid, qty = 1, { force = false } = {}) => {
     const p = m.D.products.find((q) => q.id === pid); if (!p) return { error: 'No such product' };

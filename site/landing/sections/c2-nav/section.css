@@ -1,0 +1,10 @@
+/* c2-nav: split from design/landing-c2.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at the section root. */
+.ls-c2-nav .nav{display:flex;align-items:center;justify-content:space-between;padding-block:var(--space-lg)}
+.ls-c2-nav .nav img{height:30px;width:auto}
+.ls-c2-nav .nav-r{display:flex;align-items:center;gap:var(--space-md)}
+.ls-c2-nav .nav-r a.si{text-decoration:none;font-weight:500;color:var(--color-ink-2);padding:var(--space-xs) var(--space-sm);border-radius:var(--r-sm)}
+.ls-c2-nav .nav-r a.si:hover{color:var(--color-ink)}
+.ls-c2-nav .nav .btn{min-height:44px}
+@media (max-width:700px){
+  .ls-c2-nav .nav .si{display:none}
+}

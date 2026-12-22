@@ -16,6 +16,8 @@ function tags(m, X, x) {
   if (X.seen && !X.seen.has(x.id)) out.push(by ? 'New · ' + by : 'New'); else if (by) out.push('Added by ' + by);
   if (raw.claim) out.push((whoFor(D, raw.claim) || 'Someone') + ' is getting it');
   if (x.b > 0 && !x.done) out.push(x.b + ' of ' + x.q + ' in the cart');
+  if (x.urgent) out.push('Urgent');
+  if (x.memo) out.push(x.memo);
   return out;
 }
 function row(m, X, x) {
@@ -30,12 +32,12 @@ function shopSheet(m, X) {
   const others = D.items.filter((x) => !x.done && x.raw && x.raw.claim).reduce((n, x) => { const who = whoFor(D, x.raw.claim) || 'Someone'; n[who] = (n[who] || 0) + 1; return n; }, {});
   const meter = `<div class="gs-meter"><div class="meter"><div class="meter-top"><b>${money2(v.spent)} so far of ${money(D.budget)}</b></div>${bar(share)}</div>${btn('g.shopwhy', 'Why?', 'btn--plain', null, ` aria-expanded="${!!X.why}"`)}</div>` +
     (X.why ? `<p class="note">${money2(v.spent)} is what is ticked so far, at the price you set or paid last time. ${money(D.budget)} is the budget for one trip (Settings, Weekly budget). About ${money2(v.toGo)} is still to tick.${X.foodLeft && X.foodLeft.hasLimit ? ' ' + (X.foodLeft.left < 0 ? 'Food is ' + money2(-X.foodLeft.left) + ' over' : 'You have ' + money2(X.foodLeft.left) + ' left for food') + ' this month in Budget.' : ''}</p>` : '') +
-    `<p class="note${over ? ' warn' : ''}">${over ? money2(v.spent - D.budget) + ' over · ' : ''}${v.left} left here · ${v.cart.length} in the cart${Object.entries(others).map(([n, c]) => ' · ' + esc(n) + ' is getting ' + c).join('')}</p>`;
+    `<p class="note${over ? ' warn' : ''}">${over ? money2(v.spent - D.budget) + ' over · ' : ''}${v.stores.length > 1 ? '' : v.left + ' left here · '}${v.cart.length} in the cart${Object.entries(others).map(([n, c]) => ' · ' + esc(n) + ' is getting ' + c).join('')}</p>`;
   const next = v.stores.find((s) => s.name !== v.store && s.left);
   const body = v.sections.map((g) => `<div class="sec"><p class="sec-h">${esc(g.section)}<span>${g.lines.length}</span></p>${list(g.lines.map((x) => row(m, X, x)))}</div>`).join('') ||
     (v.of ? `<div class="donebox">${ic('circle-check')}<div><b class="t-headline">Everything here is in the cart</b>${next ? `<p class="wsub">Next: ${esc(next.name)}, ${next.left} left</p>` : ''}</div></div>` : note('Nothing on the list yet.'));
   const cart = v.cart.length ? `<details class="decisions gs-cart"${X.cartOpen ? ' open' : ''}><summary data-act="g.shopcart">In the cart · ${v.cart.length}</summary>${list(v.cart.map((x) => row(m, X, x)))}</details>` : '';
-  return { t: 'Shopping', sub: v.store ? v.store + ' · store order' : D.cur.label,
+  return { t: 'Shopping', sub: v.store ? (v.stores.length > 1 ? 'In store order' : v.store + ' · store order') : D.cur.label,
     b: stores + meter + body + cart + `<div class="inline-actions">${btn('g.shopadd', 'Add an item', 'btn--neutral', 'plus')}${btn('g.sheet|send', 'Send to my store', 'btn--neutral', 'share')}${btn('g.more', 'More', 'btn--plain', 'ellipsis')}</div>`,
     f: D.canFinish ? blockBtn('g.finish', 'Finish trip', 'btn--primary', 'check') : '' };
 }
@@ -74,7 +76,7 @@ function actions(api) {
     'g.item': (id) => { X().back = null; return api.show('item', id); },
     'g.shopadd': () => { m.ui.q = ''; X().back = 'shop'; return api.show('add'); },
     'g.shopback': () => { X().back = null; return api.show('shop'); },
-    'g.saveitem': async (id) => { const r = await m.A.saveItem(id, val('gi-q'), val('gi-p'), val('gi-a'), val('gi-pl')), back = X().back; X().back = null; if (back === 'shop') await api.show('shop'); else api.close(); await api.done(r); },
+    'g.saveitem': async (id) => { const u = document.getElementById('gi-urgent'), r = await m.A.saveItem(id, val('gi-q'), val('gi-p'), val('gi-a'), val('gi-pl'), { memo: val('gi-memo'), urgent: u ? u.checked : null }), back = X().back; X().back = null; if (back === 'shop') await api.show('shop'); else api.close(); await api.done(r); },
     'g.rm': async (id) => { const back = X().back; X().back = null; if (back === 'shop') await api.show('shop'); else api.close(); await api.done(await m.A.remove(id)); },
     'g.finish': () => { m.ui.roll = {}; X().finwhy = false; return api.show('finish'); },
     'g.finwhy': () => { X().finwhy = !X().finwhy; api.redraw(); },

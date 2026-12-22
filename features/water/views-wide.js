@@ -40,7 +40,7 @@ export function chart30(v, compact) {
     W.rows.map((r, k) => `<span class="bb${r.pct < 100 ? ' off' : ''}${W.st + k === W.sel ? ' on' : ''}" aria-hidden="true"><i style="height:${(Math.min(max, r.pct) / max * 100).toFixed(1)}%"></i></span>`).join('') + '</div>' +
     `<div class="axis" aria-hidden="true"><span>${dshort(W.all[W.st].date)}</span><span>${dshort(W.all[W.st + Math.floor(W.rows.length / 2)].date)}</span><span>${v.off ? dshort(W.all[W.end - 1].date) : 'Today'}</span></div>` +
     `<p class="t-subhead" aria-live="polite"><b>${W.sel === W.n - 1 ? 'Today' : dlabel(sv.date)}</b> · ${big(v, sv.ml)} · ${sv.pct} % of goal</p>` +
-    (W.sel < W.n - 1 ? btn('wt.day|' + sv.date, 'Open ' + dlabel(sv.date), 'btn--secondary', 'calendar') : '') +
+    (W.sel < W.n - 1 ? btn('wt.day|' + sv.date, 'Open ' + dlabel(sv.date), 'btn--secondary', 'calendar-days') : '') +
     (compact ? `<p class="wsub">Average ${big(v, s.avgMl)} · at goal ${s.atGoal} of ${s.days} days · longest streak ${s.best} days</p><div class="wrow2">${on(v, 'showPattern') ? btn('wt.pattern', 'When you drink', 'btn--secondary', 'clock') : ''}${btn('wt.insights', 'Insights', 'btn--secondary', 'chart-column')}</div>` : `<div class="stats3">${statsInner(v)}</div>`) + '</div>';
 }
 // ---- the five sizes ----

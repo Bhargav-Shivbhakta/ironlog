@@ -55,7 +55,7 @@ export { dedupeScreen };      // LAUNCH A16: the one place is dedupe.js
 // ----- drawing -----
 const card = (key, app, icon, title, body, extra = '') => `<section class="card day-card" data-app="${app}" data-card="${key}" aria-label="${esc(title)}"><div class="day-head">${ic(icon, 'icon--s')}<h3>${esc(title)}</h3>${extra}</div>${body}</section>`;
 const btn = (act, label, cls = 'btn--secondary', aria = '') => `<button type="button" class="btn btn--s ${cls}" data-act="${esc(act)}"${aria ? ` aria-label="${esc(aria)}"` : ''}>${esc(label)}</button>`;
-const row = (app, title, why, actions = '', done = false) => `<li class="day-row${done ? ' is-done' : ''}" data-app="${app}"><span class="day-dot" aria-hidden="true">${done ? ic('check', 'icon--s') : ''}</span><span class="day-text"><b>${esc(title)}</b><span>${esc(done ? 'Done' : why)}</span></span>${actions}</li>`;
+const row = (app, title, why, actions = '', done = false, key = '') => `<li class="day-row${done ? ' is-done' : ''}" data-app="${app}"><span class="day-dot" aria-hidden="true">${done ? ic('check', 'icon--s') : ''}</span>${key ? `<button type="button" class="day-text day-open" data-act="day.menu|${esc(key)}" aria-haspopup="menu">` : '<span class="day-text">'}<b>${esc(title)}</b><span>${esc(done ? 'Done' : why)}</span>${key ? '</button>' : '</span>'}${actions}</li>`;
 const rows = (x) => `<ul class="day-list" role="list">${x}</ul>`;
 const foot = (x) => `<div class="day-foot">${x}</div>`;
 const actOf = (n) => (n.kind === 'bill' ? btn('day.done|bill:' + n.id, 'Pay', 'btn--secondary', 'Pay ' + n.title) : btn('day.done|' + n.kind + ':' + n.id, 'Done', 'btn--secondary', 'Done: ' + n.title));
@@ -67,10 +67,10 @@ export function cardsHTML(m) {
   if (m.showPicks) {
     const left = m.picks.filter((p) => !p.done).length;
     out.push(m.confirmed
-      ? card('picks', 'today', 'list-checks', 'Today’s picks', rows(m.picks.map((p) => row(APP[p.kind], p.title, p.why, p.done || p.kind === 'block' ? '' : actOf(p), p.done)).join('')), `<small>${left} left</small>`).replace('</ul>', '</ul><div class="day-foot"><button type="button" class="btn btn--s btn--secondary" data-act="day.focus">Focus</button></div>')
-      : card('pick', 'today', 'sun', `${m.picks.length} ${m.picks.length === 1 ? 'thing matters' : 'things matter'} today`, rows(m.picks.map((p) => row(APP[p.kind], p.title, p.why, `<button type="button" class="btn btn--s btn--plain day-x" data-act="day.drop|${esc(p.key)}" aria-label="Leave out ${esc(p.title)}">${ic('x', 'icon--s')}</button>`)).join('')) + foot(btn('day.confirm', 'Confirm', 'btn--primary') + btn('day.focus', 'Focus'))));
+      ? card('picks', 'today', 'list-checks', 'Today’s picks', rows(m.picks.map((p) => row(APP[p.kind], p.title, p.why, p.done || p.kind === 'block' ? '' : actOf(p), p.done, p.key)).join('')), `<small>${left} left</small>`).replace('</ul>', '</ul><div class="day-foot"><button type="button" class="btn btn--s btn--secondary" data-act="day.focus">Focus</button></div>')
+      : card('pick', 'today', 'sun', `${m.picks.length} ${m.picks.length === 1 ? 'thing matters' : 'things matter'} today`, rows(m.picks.map((p) => row(APP[p.kind], p.title, p.why, `<button type="button" class="btn btn--s btn--plain day-x" data-act="day.drop|${esc(p.key)}" aria-label="Leave out ${esc(p.title)}">${ic('x', 'icon--s')}</button>`, false, p.key)).join('')) + foot(btn('day.confirm', 'Confirm', 'btn--primary') + btn('day.focus', 'Focus'))));
   }
-  if (m.needs.length) out.push(card('needs', 'todo', 'bell', 'Needs you', rows(m.needs.slice(0, 5).map((n) => row(APP[n.kind], n.title, n.why, `<span class="day-acts">${actOf(n)}${n.kind === 'task' && n.late ? btn('day.today|' + n.id, 'Today', 'btn--plain', 'Move to today: ' + n.title) : ''}</span>`)).join('')) + (m.needs.length > 5 ? foot(btn('open|todo', `${m.needs.length - 5} more`, 'btn--plain')) : ''), `<small>${m.needs.length}</small>`));
+  if (m.needs.length) out.push(card('needs', 'todo', 'bell', 'Needs you', rows(m.needs.slice(0, 5).map((n) => row(APP[n.kind], n.title, n.why, `<span class="day-acts">${actOf(n)}${n.kind === 'task' && n.late ? btn('day.today|' + n.id, 'Today', 'btn--plain', 'Move to today: ' + n.title) : ''}</span>`, false, n.kind + ':' + n.id)).join('')) + (m.needs.length > 5 ? foot(btn('open|todo', `${m.needs.length - 5} more`, 'btn--plain')) : ''), `<small>${m.needs.length}</small>`));
   if (m.cap) out.push(card('capacity', 'schedule', 'timer', 'Too much for today', `<p class="t-subhead">${hm(m.cap.planned)} planned, ${hm(m.cap.open)} open. An estimate.</p><p class="wsub">${esc(m.cap.move.map((t) => t.title).join(', '))}</p>${foot(btn('day.move', m.cap.move.length === 1 ? 'Move 1 to tomorrow' : `Move ${m.cap.move.length} to tomorrow`, 'btn--primary'))}`));
   if (m.rev) out.push(card('review', 'today', 'moon', 'Evening review', `<p class="day-big">${m.rev.done} of ${m.rev.total} done</p>${m.rev.left.length ? `<p class="wsub">${esc(m.rev.left.slice(0, 3).map((t) => t.title).join(', '))}${m.rev.left.length > 3 ? ' and more' : ''}</p>` : ''}${foot((m.rev.left.length ? btn('day.tomorrow', `Move ${m.rev.left.length} to tomorrow`, 'btn--primary') : '') + btn('day.close', 'Close the day'))}`));
   if (m.health) {
@@ -114,7 +114,7 @@ export function createCards(ctx) {
     data = d; html = cardsHTML(model(d)); return html;
   }
   const after = async (message, undo) => { await refresh(); ctx.redraw(); if (message) say(message, undo ? async () => { await undo(); await refresh(); ctx.redraw(); } : null); };
-  async function act(name, arg) {
+  async function act(name, arg, el) {
     const h = await ctx.hub(), m = data && model(data), st = data?.state.date === data?.today ? data.state : {};
     const set = async (patch) => { const before = await readState(h); await writeState(h, { date: data.today, ...patch }); return () => writeState(h, { date: before.date || null, confirmed: !!before.confirmed, picks: before.picks || [], dropped: before.dropped || [], reviewed: before.reviewed || null, onboarded: !!before.onboarded }); };
     if (name === 'confirm') return after('Picked for today', await set({ confirmed: true, picks: m.picks.map(({ key, kind, id, title, why }) => ({ key, kind, id, title, why })) }));
@@ -126,15 +126,21 @@ export function createCards(ctx) {
     if (name === 'close') return after('Day closed', await set({ reviewed: data.today }));
     if (name === 'skip') return after('Set up is in Settings', await set({ onboarded: true }));
     if (name === 'onboard') return onboarding(ctx, async () => { await writeState(h, { onboarded: true }); await after(); });
-    if (name === 'focus') return focus(h, m, async (key) => after('Done', await finish(h, key)));
+    if (name === 'focus') return focus(h, m, async (key) => after('Done', await finish(h, key)), arg);
+    if (name === 'menu' && el) {
+      const x = [...m.picks, ...m.needs].find((p) => (p.key || p.kind + ':' + p.id) === arg); if (!x) return null;
+      const t = x.kind === 'block' ? data.blocks.find((b) => b.id === x.id) : null, link = t?.link?.app && t.link.app !== 'url' ? t.link.app : '';
+      return (await import('./menus.js')).dayMenu(el, { title: x.title, app: APP[x.kind], canDrop: !data.state.confirmed || data.state.date !== data.today ? !!el.closest('[data-card="pick"]') : false,
+        linked: link, focus: () => act('focus', arg), drop: () => act('drop', arg), open: (app) => ctx.open(app) });
+    }
     return null;
   }
   return { refresh, act, html: () => html };
 }
 
 // ----- focus: only the current item, with a Clock focus session -----
-async function focus(h, m, done) {
-  const now = (data) => data.picks.find((p) => !p.done) || data.needs[0];
+async function focus(h, m, done, want) {
+  const now = (data) => [...data.picks, ...data.needs].find((p) => want && (p.key || p.kind + ':' + p.id) === want) || data.picks.find((p) => !p.done) || data.needs[0];
   const item = now(m), key = item && (item.key || item.kind + ':' + item.id);
   const clock = await safe(() => h.engine('clock'));
   let running = false;

@@ -35,7 +35,7 @@ export function installWater({ store = null, friends = null, bus = null, engine,
   const autos = async () => { for (const a of await engine.evaluate()) UI.notice = a.text; };      // shown as a line in the widget with one Undo, not a toast over the buttons
   const V = () => viewOf(engine, UI);
 
-  registry.register({ type: 'water', app: 'today', title: 'Water', icon: 'droplet', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); const v = V(); return { body: withBanner(v, widgetBody(v, size, look())) }; } });
+  registry.register({ type: 'water', app: 'water', title: 'Water', icon: 'droplet', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); const v = V(); return { body: withBanner(v, widgetBody(v, size, look())) }; } });
 
   // ---------- drawing ----------
   async function refresh() {
@@ -75,7 +75,7 @@ export function installWater({ store = null, friends = null, bus = null, engine,
       handle.body.scrollTop = 0; name = n; handle.el.dataset.sheetName = n; handle.el.dataset.detent = DETENT[n]; return;
     }
     handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n], onClose: () => { if (me === handle) { handle = null; name = null; D.date = null; } queueMicrotask(settle); } });
-    const me = handle; name = n; handle.el.dataset.app = 'today'; handle.el.dataset.sheetName = n; handle.el.classList.add('wsheet'); setHead(handle.el.querySelector('h3'), c);
+    const me = handle; name = n; handle.el.dataset.app = 'water'; handle.el.dataset.sheetName = n; handle.el.classList.add('wsheet'); setHead(handle.el.querySelector('h3'), c);
     handle.el.addEventListener('input', onInput); handle.el.addEventListener('change', onChange); handle.el.addEventListener('keydown', onEnter);
   }
   function redrawSheet(v = V()) {

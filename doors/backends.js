@@ -56,7 +56,9 @@ export async function createBackends({ win, bus, config, importer }) {
   const plug = (identity, { levelOf: levels = levelOf, circleLevelOf } = {}) => dataStore.plug({ session: () => identity.session(), permit: createPermit({ me: () => identity.me() && identity.me().uid, partnerOf: () => (identity.partner() || {}).uid || null, levelOf: levels, circleLevelOf }), historyEntry: (e) => ({ ...e }),
     // the Grocery list and chores: the one who started the household always may, anyone else needs edit from them (CEO 2026-12-22)
     household: (kind, id) => createHouseholdPermit({ me: () => identity.me() && identity.me().uid, household: identity.household, levelOf: levels })(householdShareKey(kind, id)) });
-  return { server: [config.firebase.projectId, auth, check && sdk.appCheck, check], mode, identityParts, dataStore, call: serverCall((n, p) => functions.call(n, p)), plug, levelOf, devSeed: false };
+  // the Skin community is public data, outside the personal store: its own small port, made when Skin is first opened
+  const community = async () => (await import('../data/store/community.js')).createCommunityPort({ sdk: sdk.firestore, db: sdk.firestore.getFirestore(app), auth });
+  return { community, server: [config.firebase.projectId, auth, check && sdk.appCheck, check], mode, identityParts, dataStore, call: serverCall((n, p) => functions.call(n, p)), plug, levelOf, devSeed: false };
 }
 let cached = new WeakMap();
 // config.appName (app/config.js): the new app's sign-in is kept apart from the old Hub's on the same site (its own saved session), so a

@@ -1,0 +1,15 @@
+/* faq (shared): six questions on Sand, native details and summary, so every answer opens without script. */
+.ls-faq .fq-band{padding-block:var(--space-xl) var(--section-gap-s)}
+.ls-faq .fq-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-2xl);align-items:start}
+.ls-faq .h2{max-width:11ch}
+.ls-faq .fq-list{border-top:1px solid var(--color-rule-sand)}
+.ls-faq .fq{border-bottom:1px solid var(--color-rule-sand)}
+.ls-faq summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-lg);min-height:72px;padding-block:var(--space-md);cursor:pointer;list-style:none;font-size:var(--text-xl);font-weight:600;letter-spacing:-.015em;border-radius:var(--r-xs)}
+.ls-faq summary::-webkit-details-marker{display:none}
+.ls-faq summary .ic{width:24px;height:24px;color:var(--color-rust);transition:transform 260ms var(--ease-snappy)}
+.ls-faq summary:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.ls-faq summary:active .ic{transform:scale(.9)}
+.ls-faq .fq[open] summary .ic{transform:rotate(45deg)}
+.ls-faq .fq p{padding:0 var(--space-2xl) var(--space-lg) 0;font-size:var(--text-lg);line-height:1.5;color:var(--color-on-sand-2);max-width:52ch}
+@media (max-width:960px){.ls-faq .fq-grid{grid-template-columns:minmax(0,1fr);gap:var(--space-lg)}.ls-faq .h2{max-width:none}}
+@media (max-width:700px){.ls-faq summary{font-size:var(--text-lg);min-height:64px}.ls-faq .fq p{padding-right:0;font-size:var(--text-md)}}

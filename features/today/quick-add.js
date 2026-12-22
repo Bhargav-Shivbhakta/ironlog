@@ -5,6 +5,7 @@ import { dismissToast } from '../../core/ui/toast.js';
 import { icon as ic } from '../../core/ui/icon.js';
 import { escapeHTML as esc } from '../../core/widgets/frame.js';
 import { quickDest, DESTS } from './quick.js';
+import { overlayCss } from './overlay-css.js';
 
 const PRIOS = [[0, 'None'], [1, 'Low'], [2, 'Medium'], [3, 'High']];
 const pad = (n) => String(n).padStart(2, '0');
@@ -63,12 +64,15 @@ export function openQuickAdd({ hub, today, done, fail, owned = () => true, whose
     if (v.dest === 'Grocery' || v.dest === 'Notes') return '';
     const when = `<div class="set-two"><label class="set-field"><span>${v.dest === 'Schedule' ? 'Date' : 'Due date'}</span><input class="input" type="date" data-q="date" value="${v.date}"></label><label class="set-field"><span>Time</span><input class="input" type="time" data-q="time" value="${v.time}"></label></div>`;
     if (v.dest === 'Schedule') return when;
-    return when + `<div class="set-field"><span>Priority</span>${seg('Priority', PRIOS, v.priority, 'quick.prio')}</div><div class="set-field"><span>Who sees it</span>${seg('Who sees it', [['me', 'Only me'], ['shared', 'Shared']], v.shared ? 'shared' : 'me', 'quick.who')}</div>`;
+    return `<p class="list-head td-only-lap">Details</p>` + when + `<div class="set-field"><span>Priority</span>${seg('Priority', PRIOS, v.priority, 'quick.prio')}</div><div class="set-field"><span>Who sees it</span>${seg('Who sees it', [['me', 'Only me'], ['shared', 'Shared']], v.shared ? 'shared' : 'me', 'quick.who')}</div>`;
   };
-  const body = `<form class="quick set-form" data-quick-form><label class="sr-only" for="qa">What to add</label><div class="input-wrap">${ic('plus', 'icon--s lead')}<input class="input" id="qa" name="q" autocomplete="off" placeholder="Buy a birthday card"></div><div class="chips" role="radiogroup" aria-label="Add to">${dests.map((d) => `<button type="button" class="chip" role="radio" aria-checked="${v.dest === d}" data-act="quick.dest|${d}">${esc(d)}</button>`).join('')}</div><div class="set-form" data-extra>${extra()}</div></form>`;
-  const foot = `<button type="button" class="btn btn--neutral" data-act="sheet.close">Cancel</button><button type="button" class="btn btn--primary" data-act="quick.add">${ic('plus')}Add</button>`;
-  const s = openSheet({ title: whose ? `Add for ${whose}` : 'Add', body, footer: foot, detent: 'large', initialFocus: '#qa', dirty: () => !!v.title.trim() });
-  const marks = () => s.el.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-checked', String(c.textContent === v.dest)));
+  const lap = window.innerWidth >= 701;      // the laptop's dialog (today-quick)
+  const addLabel = () => (lap ? `Add to ${v.dest}` : 'Add');
+  const body = `<form class="quick set-form" data-quick-form>${lap ? '<p class="wsub">Type anything. Home Hub suggests where it goes.</p>' : ''}<label class="sr-only" for="qa">What to add</label><div class="input-wrap">${ic('plus', 'icon--s lead')}<input class="input" id="qa" name="q" autocomplete="off" placeholder="Buy a birthday card"></div><p class="list-head td-only-lap">Goes to</p><div class="chips" role="radiogroup" aria-label="Add to">${dests.map((d) => `<button type="button" class="chip" role="radio" aria-checked="${v.dest === d}" data-act="quick.dest|${d}">${esc(d)}</button>`).join('')}</div><div class="set-form" data-extra>${extra()}</div></form>`;
+  const foot = `<button type="button" class="btn btn--neutral" data-act="sheet.close">Cancel</button><button type="button" class="btn btn--primary" data-act="quick.add">${ic('plus')}<span data-add-label>${esc(addLabel())}</span></button>`;
+  const s = openSheet({ title: whose ? `Add for ${whose}` : lap ? 'Quick add' : 'Add', body, footer: foot, detent: 'large', initialFocus: '#qa', dirty: () => !!v.title.trim() });
+  if (lap) { overlayCss(); s.el.dataset.shape = 'dlg'; }
+  const marks = () => { s.el.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-checked', String(c.textContent === v.dest))); const l = s.el.querySelector('[data-add-label]'); if (l) l.textContent = addLabel(); };
   const redraw = () => { const x = s.el.querySelector('[data-extra]'); if (x) x.innerHTML = extra(); };
   // close() returns while the sheet is still sliding away: the toast waits, or it lands on the sheet's buttons
   const gone = () => new Promise((res) => { const f = () => (s.el.isConnected ? setTimeout(f, 30) : res()); f(); });

@@ -121,7 +121,8 @@ function createSearch(el, ctx, { overlay, close }) {
   const done = () => { forget(); ctx.refresh?.(); };
   const open = (app) => { close(); ctx.act('open', app); };
   const addRow = (dest, title, top) => ({ kind: 'add', app: DEST[dest][0], icon: top ? 'plus' : DEST[dest][1], title: `${dest === 'Notes' ? 'New note' : dest === 'Schedule' ? 'Add to Schedule' : 'Add'}: ${title}`, html: dest === 'Notes' ? `New note: <em>${esc(title)}</em>` : `Add <em>${esc(title)}</em> to ${dest}`, sub: { 'To-Do': 'To-Do, no date', Grocery: 'Shopping list', Schedule: 'Schedule, today', Notes: 'Notes' }[dest],
-    dest, label: dest === 'Notes' ? 'Save note' : 'Add', run: go(async () => { const [h, q] = await Promise.all([getHub(), import('./today/quick-add.js')]); const r = await q.saveQuick(h, { title, dest, date: '', time: dest === 'Schedule' ? q.timeIn(title) : '', priority: 0, shared: false }); close(); done(); say(r.msg, r.undo ? async () => { await r.undo(); done(); } : null); }) });
+    dest, label: dest === 'Notes' ? 'Save note' : 'Add', run: save(dest, title, false), share: dest === 'To-Do' && ctx.account?.partner?.() ? save(dest, title, true) : null });
+  const save = (dest, title, shared) => go(async () => { const [h, q] = await Promise.all([getHub(), import('./today/quick-add.js')]); const r = await q.saveQuick(h, { title, dest, date: '', time: dest === 'Schedule' ? q.timeIn(title) : '', priority: 0, shared }); close(); done(); say(shared ? r.msg + ', shared' : r.msg, r.undo ? async () => { await r.undo(); done(); } : null); });
   const rowOf = (r) => {
     const o = { kind: 'item', app: r.app, icon: r.icon, title: r.title, sub: words(r.sub), r, run: () => open(r.app), acts: [] };
     if (r.app === 'todo' && r.id && !r.done && may('tasks')) o.acts.push({ label: 'Mark done', icon: 'check', run: go(async () => { const a = await (await getHub()).adapter('todo'), x = await a.tick(r.id); if (!x || !x.ok) throw new Error('That task could not be ticked.'); close(); done(); say(`${r.title} done`, x.undo ? async () => { await x.undo(); done(); } : null); }) });
@@ -147,7 +148,7 @@ function createSearch(el, ctx, { overlay, close }) {
       if (S.ansFor !== t) { S.ansFor = t; S.ans = null; answer(t, ctx.today(), owned).then((a) => { if (S.ansFor !== t || mine !== S.run) return; if (a.find) { S.text = a.find; S.ansFor = ''; draw(true); return; } S.ans = a; draw(); }); }
       const a = S.ans;
       groups.push({ h: 'Answer', rows: [{ kind: 'answer', app: a && a.app ? a.app : 'today', icon: 'sparkles', title: !a ? 'Thinking…' : a.off ? 'Answers need AI' : a.none ? 'No answer for that' : a.title, sub: !a ? t : a.off ? a.off : a.none ? 'Try a few words instead of a question.' : `${a.big}, ${a.sub}`, a,
-        label: a && a.turnOn ? 'Turn on AI' : a && a.app ? 'Open ' + NAME[a.app] : '', run: go(async () => { if (a && a.turnOn) { const h = await getHub(); await h.ai.set(true); say('AI is on', async () => { await h.ai.set(false); }); S.ansFor = ''; draw(); return; } if (a && a.app) open(a.app); }) }] });
+        label: a && a.turnOn ? 'Turn on AI' : a && a.app ? 'Open ' + NAME[a.app] : '', run: go(async () => { if (a && a.turnOn) { S.ansFor = ''; ctx.sheets((x) => x.setting('ai-consent')); return; } if (a && a.app) open(a.app); }) }] });
       return groups;
     }
     const names = [...Object.keys(APPS).filter((k) => owned(k)).map((k) => ({ app: k, icon: APPS[k][1], title: APPS[k][0], sub: 'App' })), ...Object.keys(KINDS).filter((k) => owned(KINDS[k][1])).map((k) => ({ app: KINDS[k][1] === 'today' && APPS[k] ? k : KINDS[k][1], icon: KINDS[k][2], title: KINDS[k][0], sub: 'Widget' }))]
@@ -182,7 +183,7 @@ function createSearch(el, ctx, { overlay, close }) {
     return `<div class="ns-o${sel ? ' is-sel' : ''}${top ? ' ns-top' : ''}" role="option" id="ns-o${i}" data-i="${i}" data-app="${o.app}" aria-selected="${sel}">${tileOf(o)}` +
       `<span class="ns-tx"><b>${o.html || mark(o.title, S.text)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span>${amt ? `<span class="ns-amt">${esc(amt)}</span>` : ''}` +
       `${act && sel && overlay ? `<button type="button" class="ns-act" tabindex="-1" data-ns-do="${i}">${ic(act.icon)}${esc(act.label)}</button>` : ''}` +
-      `${top ? `<span class="ns-thb">${o.kind === 'item' || o.kind === 'app' ? `<button type="button" class="btn btn--neutral" data-ns-open="${i}">Open</button>` : o.kind === 'add' ? `<button type="button" class="btn btn--neutral" data-ns-more>Edit</button>` : ''}${act ? `<button type="button" class="btn btn--primary" data-ns-do="${i}">${ic(act.icon)}${esc(act.label)}</button>` : o.kind === 'add' ? `<button type="button" class="btn btn--primary" data-ns-run="${i}">${ic('plus')}${esc(o.label)}</button>` : o.label ? `<button type="button" class="btn btn--primary" data-ns-run="${i}">${esc(o.label)}</button>` : ''}</span>` : ''}</div>`;
+      `${top ? `<span class="ns-thb">${o.kind === 'item' || o.kind === 'app' ? `<button type="button" class="btn btn--neutral" data-ns-open="${i}">Open</button>` : o.kind === 'add' ? `<button type="button" class="btn btn--neutral" data-ns-more>Edit</button>${o.share ? `<button type="button" class="btn btn--neutral" data-ns-shared="${i}">Add shared</button>` : ''}` : ''}${act ? `<button type="button" class="btn btn--primary" data-ns-do="${i}">${ic(act.icon)}${esc(act.label)}</button>` : o.kind === 'add' ? `<button type="button" class="btn btn--primary" data-ns-run="${i}">${ic('plus')}${esc(o.label)}</button>` : o.label ? `<button type="button" class="btn btn--primary" data-ns-run="${i}">${esc(o.label)}</button>` : ''}</span>` : ''}</div>`;
   };
   // the preview pane (laptop): the selected row in full, with its actions
   const preview = (o) => {
@@ -197,7 +198,7 @@ function createSearch(el, ctx, { overlay, close }) {
       : `<dl class="ns-dl"><dt>Kind</dt><dd>${esc(parts[0] || o.sub || '')}</dd>${rows.map((x) => { const m = /^(due|on|at)\s+(.+)$/i.exec(x); return m ? `<dt>${esc(cap(m[1]))}</dt><dd>${esc(m[2])}</dd>` : `<dt>Detail</dt><dd>${esc(x)}</dd>`; }).join('')}</dl>`;
     const acts = (o.acts || []).map((a, k) => btn(`data-ns-do="${S.sel}" data-k="${k}"`, a.label, !k, a.icon)).join('');
     return head + `<h3>${esc(o.kind === 'add' ? o.title.replace(/^([^:]+): (.+)$/, (m0, a, b) => (a === 'Add' ? `Add ${b}` : `${a}: ${b}`)) : o.title)}</h3>` + dl +
-      `<div class="ns-pva">${o.kind === 'add' ? btn('data-ns-more', 'Edit details') + btn(`data-ns-run="${S.sel}"`, o.label, true, 'plus') : btn(`data-ns-open="${S.sel}"`, 'Open', !acts) + acts}</div>`;
+      `<div class="ns-pva">${o.kind === 'add' ? btn('data-ns-more', 'Edit details') + (o.share ? btn(`data-ns-shared="${S.sel}"`, 'Add shared') : '') + btn(`data-ns-run="${S.sel}"`, o.label, true, 'plus') : btn(`data-ns-open="${S.sel}"`, 'Open', !acts) + acts}</div>`;
   };
   let lastHTML = '';
   async function draw(fieldToo) {
@@ -223,10 +224,11 @@ function createSearch(el, ctx, { overlay, close }) {
     else if (e.key === 'Backspace' && !e.target.value && e.target.selectionStart === 0 && S.toks.length) { e.preventDefault(); S.toks.pop(); draw(true); }
   });
   el.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-ns-do],[data-ns-run],[data-ns-open],[data-ns-more],[data-ns-tok],.ns-x,.ns-o'); if (!b) return;
+    const b = e.target.closest('[data-ns-do],[data-ns-shared],[data-ns-run],[data-ns-open],[data-ns-more],[data-ns-tok],.ns-x,.ns-o'); if (!b) return;
     if (b.matches('.ns-x')) { S.text = ''; S.toks = []; S.sel = 0; ctx.search?.(''); draw(true); input()?.focus(); return; }
     if (b.dataset.nsTok != null) { S.toks.splice(+b.dataset.nsTok, 1); draw(true); input()?.focus(); return; }
     if (b.dataset.nsMore != null) { const o = S.opts.find((x) => x.kind === 'sheet') || null; if (o) o.run(); else { close(); ctx.act('quick.open'); } return; }
+    if (b.dataset.nsShared != null) { remember(); return S.opts[+b.dataset.nsShared]?.share?.(); }
     if (b.dataset.nsDo != null) { const o = S.opts[+b.dataset.nsDo]; remember(); return o && o.acts && o.acts[+(b.dataset.k || 0)]?.run(); }
     if (b.dataset.nsRun != null) return runOpt(+b.dataset.nsRun);
     if (b.dataset.nsOpen != null) return runOpt(+b.dataset.nsOpen, 'open');

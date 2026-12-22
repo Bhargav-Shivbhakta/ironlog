@@ -51,7 +51,7 @@ export function ticketMini(m, r) {
   return `<div class="tk-mini"><div class="wrow"><div class="grow"><p class="tk-t">${esc(r.p.title)}</p><p class="wsub">Day ${dayNo(m, r)} of ${r.p.length} · ${r.linked ? 'ticks itself from ' + esc(m.srcName(r.p)) : 'I tick it'}</p></div>${!r.linked && !r.quit && r.dueToday ? checkBtn(r) : ''}</div>${stamps(m, r, 0, true)}` +
     `<div class="kv" style="--n:3"><div><small>Streak</small><b>${r.c.streak}</b></div><div><small>Missed</small><b>${r.c.missed} of ${r.c.allowed}</b></div><div><small>Days left</small><b>${r.c.daysLeft}</b></div></div>${prize(m, r)}</div>`;
 }
-const dayNo = (m, r) => Math.max(1, Math.min(r.p.length, Math.round((Date.parse(m.b.today) - Date.parse(r.p.start)) / 864e5) + 1));
+export const dayNo = (m, r) => Math.max(1, Math.min(r.p.length, Math.round((Date.parse(m.b.today) - Date.parse(r.p.start)) / 864e5) + 1));
 const empty = (m) => { const last = (m && m.rows ? m.rows() : []).filter((r) => r.st !== 'active').pop(); return `<div class="wempty"><p class="wq">${last ? 'Last: ' + (last.st === 'kept' ? 'kept' : last.st) : 'No pledges yet'}</p><p class="wsub">${last ? esc(last.p.title) : 'Make one promise you can keep.'}</p><div class="wfoot">${btn('new', last ? 'Start a new pledge' : 'New pledge', 'btn--primary', 'plus')}</div></div>`; };
 
 export function bodyOne(m) {

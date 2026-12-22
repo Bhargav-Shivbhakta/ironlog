@@ -11,7 +11,7 @@ export function createSheets({ root, account, people, owned, style, refresh, tod
   const ctx = {
     root, identity: account, people, owned, style, refresh, today, render,
     hub: async () => { if (!hub) throw new Error('Still starting. Try again.'); return hub(); },
-    open: (app) => (['today', 'apps', 'search', 'settings'].includes(app) ? router.go(app) : act('open', app)),
+    open: (app) => (['today', 'apps', 'search', 'settings', 'insights'].includes(app) ? router.go(app) : act('open', app)),
     setProfile: async (f) => { await account.setProfile(f); await render(); },
     signOut: async () => { if (signOut) return signOut(); await account.signOut(); win.location.reload(); },
   };

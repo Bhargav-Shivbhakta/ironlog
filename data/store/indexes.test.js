@@ -46,7 +46,6 @@ const DECLARED = {
   'engines/skin/engine-more.js': dated('skinDone'),
   'engines/skin/engine.js': dated('skinDone'),
   'engines/skin/read.js': dated('skinDone'),
-  'engines/todo/engine-auto.js': dated('reminders'),
   'engines/todo/engine.js': [['tasks', 'completedOn']],
   'engines/training/engine-tools.js': [...dated('checkins', 'workouts', 'cardio'), ['checkins', 'weight']],
   'engines/training/engine.js': [...dated('cardio'), ['checkins', 'weight']],

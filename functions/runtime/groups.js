@@ -41,6 +41,9 @@ const OPTIONS = {   // per group: runtime options (instance caps stop a runaway 
 // random text (error reports key their rate limit on a salted, daily hash of the address, never the address). Each may be "off".
 SECRETS.ops = ['RESEND_API_KEY', 'MAIL_FROM', 'OPS_ALERT_EMAIL', 'BACKUP_BUCKET', 'SITE_URL', 'ERROR_SALT'];
 OPTIONS.ops = { memory: '256MiB', timeoutSeconds: 120, concurrency: 20, maxInstances: 3 };
+// the admin website's callables (admin/): Firestore and Auth only, so no provider key is bound to them
+SECRETS.site = [];
+OPTIONS.site = { memory: '256MiB', timeoutSeconds: 120, concurrency: 5, maxInstances: 2 };
 SECRETS.admin = [...new Set(Object.values(SECRETS).flat())];   // adapterSelfTest may touch every provider
 OPTIONS.admin = { memory: '256MiB', timeoutSeconds: 60, concurrency: 5, maxInstances: 2 };
 

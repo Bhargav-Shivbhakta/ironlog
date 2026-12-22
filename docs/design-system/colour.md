@@ -144,6 +144,8 @@ Light theme (every app except Training): app colours
 | Pledge | #00C8B3 | #007D6E | #00C8B3 / #000000 | #E0F8F6 | 9.91 | 10.59 | 11.10 | 4.53 | 5.05 | 5.05 | 4.55 | 18.93 | 9.86 | 5.40 | 9.91 | 3.03 | 3.38 | 3.38 | 3.05 |
 | Calendar | #6155F5 | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 9.32 | 5.10 | 5.09 | 4.56 | 5.09 | 5.09 | 4.33 |
 | Clock | #00C0E8 | #0076A4 | #00C0E8 / #000000 | #E0F7FC | 9.71 | 10.31 | 10.87 | 4.56 | 5.09 | 5.09 | 4.57 | 18.88 | 9.84 | 5.38 | 9.71 | 3.04 | 3.40 | 3.40 | 3.05 |
+| Notes | #A2845E | #7A5C38 | #7A5C38 / #FFFFFF | #F4EEE6 | 6.15 | 7.13 | 8.12 | 5.51 | 6.15 | 6.15 | 5.33 | 18.22 | 9.49 | 5.19 | 3.50 | 3.61 | 4.02 | 4.02 | 3.49 |
+| Water | #12808F | #00606E | #00606E / #FFFFFF | #E2F0F2 | 7.25 | 8.36 | 9.27 | 6.49 | 7.25 | 7.25 | 6.20 | 17.98 | 9.37 | 5.13 | 4.66 | 4.17 | 4.66 | 4.66 | 3.99 |
 
 ### Dark theme (not shipped; base for a later dark mode for all apps): semantic pairs
 
@@ -193,6 +195,8 @@ Dark theme (not shipped; base for a later dark mode for all apps): app colours
 | Pledge | #00DAC3 | #54DFCB | #00DAC3 / #000000 | #173E3C | 11.82 | 12.34 | 12.78 | 12.79 | 10.37 | 6.91 | 7.14 | 11.73 | 7.71 | 4.84 | 11.82 | 11.82 | 9.57 | 6.39 | 6.60 |
 | Calendar | #6D7CFF | #A7AAFF | #6D7CFF / #000000 | #2B2D46 | 5.98 | 6.88 | 7.71 | 9.84 | 7.97 | 5.32 | 6.28 | 13.41 | 8.81 | 5.53 | 5.98 | 5.98 | 4.84 | 3.23 | 3.82 |
 | Clock | #3CD3FE | #6DD9FF | #3CD3FE / #000000 | #223D46 | 11.94 | 12.49 | 13.05 | 13.02 | 10.55 | 7.04 | 7.14 | 11.51 | 7.57 | 4.75 | 11.94 | 11.94 | 9.67 | 6.45 | 6.55 |
+| Notes | #B89A72 | #D2B48C | #B89A72 / #000000 | #3A3126 | 7.90 | 8.84 | 9.65 | 10.65 | 8.63 | 5.75 | 6.46 | 12.75 | 8.38 | 5.26 | 7.90 | 7.90 | 6.40 | 4.27 | 4.80 |
+| Water | #5AAAB4 | #7FC4CE | #5AAAB4 / #000000 | #213538 | 7.84 | 8.71 | 9.52 | 10.69 | 8.66 | 5.78 | 6.55 | 12.88 | 8.46 | 5.31 | 7.84 | 7.84 | 6.36 | 4.24 | 4.81 |
 
 ### Light, Increase contrast
 
@@ -214,6 +218,8 @@ Light, Increase contrast: app colours
 | Pledge | #007D6E | #007D6E | #007D6E / #FFFFFF | #E0F8F6 | 5.05 | 6.00 | 6.80 | 4.53 | 5.05 | 5.05 | 4.55 | 18.93 | 15.34 | 9.86 | 5.05 | 4.53 | 5.05 | 5.05 | 4.55 |
 | Calendar | #564ADE | #564ADE | #564ADE / #FFFFFF | #ECEBFE | 6.12 | 7.11 | 8.04 | 5.49 | 6.12 | 6.12 | 5.21 | 17.88 | 14.49 | 9.32 | 6.12 | 5.49 | 6.12 | 6.12 | 5.21 |
 | Clock | #0076A4 | #0076A4 | #0076A4 / #FFFFFF | #E0F7FC | 5.09 | 6.02 | 6.88 | 4.56 | 5.09 | 5.09 | 4.57 | 18.88 | 15.30 | 9.84 | 5.09 | 4.56 | 5.09 | 5.09 | 4.57 |
+| Notes | #7A5C38 | #7A5C38 | #7A5C38 / #FFFFFF | #F4EEE6 | 6.15 | 7.13 | 8.12 | 5.51 | 6.15 | 6.15 | 5.33 | 18.22 | 14.76 | 9.49 | 6.15 | 5.51 | 6.15 | 6.15 | 5.33 |
+| Water | #00606E | #00606E | #00606E / #FFFFFF | #E2F0F2 | 7.25 | 8.36 | 9.27 | 6.49 | 7.25 | 7.25 | 6.20 | 17.98 | 14.57 | 9.37 | 7.25 | 6.49 | 7.25 | 7.25 | 6.20 |
 
 ### Dark, Increase contrast
 
@@ -235,6 +241,8 @@ Dark, Increase contrast: app colours
 | Pledge | #54DFCB | #54DFCB | #54DFCB / #000000 | #173E3C | 12.79 | 13.34 | 13.89 | 12.79 | 10.37 | 6.91 | 7.14 | 11.73 | 10.51 | 7.71 | 12.79 | 12.79 | 10.37 | 6.91 | 7.14 |
 | Calendar | #A7AAFF | #A7AAFF | #A7AAFF / #000000 | #2B2D46 | 9.84 | 10.66 | 11.40 | 9.84 | 7.97 | 5.32 | 6.28 | 13.41 | 12.01 | 8.81 | 9.84 | 9.84 | 7.97 | 5.32 | 6.28 |
 | Clock | #6DD9FF | #6DD9FF | #6DD9FF / #000000 | #223D46 | 13.02 | 13.64 | 14.14 | 13.02 | 10.55 | 7.04 | 7.14 | 11.51 | 10.32 | 7.57 | 13.02 | 13.02 | 10.55 | 7.04 | 7.14 |
+| Notes | #D2B48C | #D2B48C | #D2B48C / #000000 | #3A3126 | 10.65 | 11.51 | 12.21 | 10.65 | 8.63 | 5.75 | 6.46 | 12.75 | 11.42 | 8.38 | 10.65 | 10.65 | 8.63 | 5.75 | 6.46 |
+| Water | #7FC4CE | #7FC4CE | #7FC4CE / #000000 | #213538 | 10.69 | 11.50 | 12.20 | 10.69 | 8.66 | 5.78 | 6.55 | 12.88 | 11.54 | 8.46 | 10.69 | 10.69 | 8.66 | 5.78 | 6.55 |
 
 ### Glass: text over the worst backdrop
 
@@ -253,16 +261,16 @@ Quiet precision (default), Almanac and Daylight, measured from `design/tokens.js
 
 ### Quiet precision
 
-448 pairs measured. Closest to the target:
+512 pairs measured. Closest to the target:
 
 | Pair | Colours | Ratio | Target |
 |---|---|--:|--:|
 | light budget graphic / track (3:1) | #AA8200 on #E9ECF0 | **3.00** | 3.0 |
 | dark today graphic / track (3:1) | #326EE6 on #2A2C30 | **3.00** | 3.0 |
 | dark today ink / fill | #5C8CEC on #26282B | **4.52** | 4.5 |
+| dark water graphic / track (3:1) | #2C7F8C on #2A2C30 | **3.01** | 3.0 |
 | dark grocery ink / soft | #3CA260 on #1A2D23 | **4.52** | 4.5 |
 | dark diet ink / fill | #D17829 on #26282B | **4.53** | 4.5 |
-| dark schedule ink / fill | #8981EE on #26282B | **4.53** | 4.5 |
 
 | App | accent | ink (text, primary button) | graphic (rings, bars) | soft |
 |---|---|---|---|---|
@@ -278,21 +286,23 @@ Quiet precision (default), Almanac and Daylight, measured from `design/tokens.js
 | Pledge | #0F8F7F | #0C7568 | #0F8F7F | #E7F4F2 |
 | Calendar | #5B50E8 | #5B50E8 | #5B50E8 | #EFEEFD |
 | Clock | #1A8CC0 | #15709A | #1A8CC0 | #E8F4F9 |
+| Notes | #8F6F48 | #7A5C38 | #8F6F48 | #F4F1ED |
+| Water | #0F6E7C | #0F6E7C | #0F6E7C | #E7F0F2 |
 
 Training dark: background #0E0F10, accent #B9F04B, label on it #000000.
 
 ### Almanac
 
-455 pairs measured. Closest to the target:
+519 pairs measured. Closest to the target:
 
 | Pair | Colours | Ratio | Target |
 |---|---|--:|--:|
 | dark budget ink / soft | #B5933D on #392F18 | **4.52** | 4.5 |
+| dark notes ink / soft | #AA9173 on #352D20 | **4.53** | 4.5 |
 | dark grocery ink / soft | #66A473 on #283221 | **4.54** | 4.5 |
 | light training ink / bg | #377900 on #F1EBE0 | **4.54** | 4.5 |
+| dark notes graphic / track (3:1) | #957651 on #36322A | **3.03** | 3.0 |
 | dark pledge ink / soft | #4CA59D on #23332A | **4.55** | 4.5 |
-| dark schedule glyph / accent (3:1) | #000000 on #5446C2 | **3.03** | 3.0 |
-| dark calendar glyph / accent (3:1) | #000000 on #5446C2 | **3.03** | 3.0 |
 
 | App | accent | ink (text, primary button) | graphic (rings, bars) | soft |
 |---|---|---|---|---|
@@ -308,21 +318,23 @@ Training dark: background #0E0F10, accent #B9F04B, label on it #000000.
 | Pledge | #1F8F84 | #19726A | #1F8F84 | #E9F1EB |
 | Calendar | #5446C2 | #5446C2 | #5446C2 | #EEEAF1 |
 | Clock | #2A80A6 | #236C8B | #2A80A6 | #EAF0EE |
+| Notes | #8C6A42 | #6F5130 | #8C6A42 | #F4EDE4 |
+| Water | #1D6670 | #1D6670 | #1D6670 | #E8EDE9 |
 
 Training dark: background #1A1815, accent #C2E35A, label on it #000000.
 
 ### Daylight
 
-468 pairs measured. Closest to the target:
+532 pairs measured. Closest to the target:
 
 | Pair | Colours | Ratio | Target |
 |---|---|--:|--:|
 | dark grocery ink / soft | #30A25C on #132E18 | **4.50** | 4.5 |
 | dark today ink / soft | #448BFF on #152A35 | **4.51** | 4.5 |
 | dark chores graphic / track (3:1) | #B23FDC on #26311F | **3.01** | 3.0 |
+| dark water ink / soft | #4696A2 on #102921 | **4.51** | 4.5 |
 | dark diet ink / soft | #E16F0A on #32270C | **4.53** | 4.5 |
 | dark todo ink / fill | #EC556B on #1C2619 | **4.53** | 4.5 |
-| dark todo ink / soft | #EC556B on #331E18 | **4.54** | 4.5 |
 
 | App | accent | ink (text, primary button) | graphic (rings, bars) | soft |
 |---|---|---|---|---|
@@ -338,6 +350,8 @@ Training dark: background #1A1815, accent #C2E35A, label on it #000000.
 | Pledge | #0C9C89 | #097768 | #0C9684 | #E7F5F3 |
 | Calendar | #7A6CFF | #6459D1 | #7A6CFF | #F2F0FF |
 | Clock | #0E8FC4 | #0B7099 | #0E8FC4 | #E7F4F9 |
+| Notes | #9C7A4C | #7A5C38 | #9C7A4C | #F5F2ED |
+| Water | #0B7585 | #0B7382 | #0B7585 | #E7F1F3 |
 
 Training dark: background #060806, accent #B6F23E, label on it #000000.
 <!-- contrast:end -->

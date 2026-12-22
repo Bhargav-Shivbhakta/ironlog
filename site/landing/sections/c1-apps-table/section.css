@@ -1,0 +1,38 @@
+/* c1-apps-table: split from design/landing-c1.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at the section root. */
+.ls-c1-apps-table .ledger{padding:var(--space-4xl) 0 var(--space-3xl)}
+.ls-c1-apps-table .ledger .hd{display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); column-gap:var(--gap); align-items:end; margin-bottom:var(--space-2xl)}
+.ls-c1-apps-table .ledger h2{grid-column:1 / span 6; font-size:var(--text-section); line-height:1.04; letter-spacing:-0.032em}
+.ls-c1-apps-table .ledger .hd p{grid-column:8 / span 5; font-size:var(--text-lg); color:var(--ink-2); max-width:38ch}
+.ls-c1-apps-table .ledger table{width:100%; border-collapse:collapse; font-size:var(--text-md)}
+.ls-c1-apps-table .ledger th{font-weight:400; font-size:var(--text-sm); color:var(--ink-2); text-align:left; padding:0 var(--space-md) var(--space-sm) 0; white-space:nowrap}
+.ls-c1-apps-table .ledger td{padding:var(--space-lg) var(--space-md) var(--space-lg) 0; border-top:1px solid var(--rule); vertical-align:middle}
+.ls-c1-apps-table .ledger td:first-child{font-family:var(--font-hour); font-size:1.375rem; color:var(--hour); white-space:nowrap; font-variant-numeric:lining-nums tabular-nums; width:9rem}
+.ls-c1-apps-table .ledger td.app{white-space:nowrap; font-weight:600; width:13rem}
+.ls-c1-apps-table .ledger td.app span{display:inline-flex; align-items:center; gap:var(--space-sm)}
+.ls-c1-apps-table .ledger td.app .ic{width:20px; height:20px; color:var(--appc)}
+.ls-c1-apps-table .ledger .acc{text-align:right}
+.ls-c1-apps-table .ledger td.acc{white-space:nowrap; text-align:right; color:var(--ink-2); padding-right:0}
+.ls-c1-apps-table .ledger td.acc.ed{color:var(--ink)}
+.ls-c1-apps-table .ledger tr[data-app="clock"]{--appc:var(--ad-clock)}
+.ls-c1-apps-table .ledger tr[data-app="schedule"],.ls-c1-apps-table .ledger tr[data-app="calendar"]{--appc:var(--ad-sched)}
+.ls-c1-apps-table .ledger tr[data-app="training"]{--appc:var(--ad-train)}
+.ls-c1-apps-table .ledger tr[data-app="diet"]{--appc:var(--ad-diet)}
+.ls-c1-apps-table .ledger tr[data-app="water"]{--appc:var(--ad-water)}
+.ls-c1-apps-table .ledger tr[data-app="notes"]{--appc:var(--ad-notes)}
+.ls-c1-apps-table .ledger tr[data-app="todo"]{--appc:var(--ad-todo)}
+.ls-c1-apps-table .ledger tr[data-app="grocery"]{--appc:var(--ad-groc)}
+.ls-c1-apps-table .ledger tr[data-app="budget"]{--appc:var(--ad-budget)}
+.ls-c1-apps-table .ledger tr[data-app="chores"]{--appc:var(--ad-chores)}
+.ls-c1-apps-table .ledger tr[data-app="skin"]{--appc:var(--ad-skin)}
+.ls-c1-apps-table .ledger tr[data-app="pledge"]{--appc:var(--ad-pledge)}
+@media (max-width: 700px){
+  .ls-c1-apps-table .ledger .hd{grid-template-columns:minmax(0,1fr); row-gap:var(--space-md)}
+  .ls-c1-apps-table .ledger h2,.ls-c1-apps-table .ledger .hd p{grid-column:1}
+  .ls-c1-apps-table .ledger thead{display:none}
+  .ls-c1-apps-table .ledger tr{display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:var(--space-sm); padding:var(--space-sm) 0; border-top:1px solid var(--rule)}
+  .ls-c1-apps-table .ledger td{border:0; padding:0}
+  .ls-c1-apps-table .ledger td:first-child{width:auto; font-size:1.125rem; grid-row:1 / span 2}
+  .ls-c1-apps-table .ledger td.app{width:auto}
+  .ls-c1-apps-table .ledger td.what{grid-column:2 / span 2; grid-row:2; color:var(--ink-2); font-size:var(--text-sm)}
+  .ls-c1-apps-table .ledger td.acc{grid-column:3; grid-row:1; font-size:var(--text-sm)}
+}

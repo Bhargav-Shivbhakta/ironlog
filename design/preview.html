@@ -194,6 +194,7 @@
   --shadow-1: 0 1px 2px rgba(26, 25, 23, 0.06), 0 0 0 1px rgba(26, 25, 23, 0.04);
   --shadow-2: 0 6px 16px rgba(26, 25, 23, 0.08), 0 1px 3px rgba(26, 25, 23, 0.06);
   --shadow-3: 0 18px 44px rgba(26, 25, 23, 0.18), 0 4px 12px rgba(26, 25, 23, 0.08);
+  --shadow-note: 2px 3px 4px -2px rgba(26, 25, 23, 0.16), 6px 10px 16px -10px rgba(26, 25, 23, 0.34);
   --glass-tint: 80%; --glass-highlight: rgba(255, 255, 255, 0.75); --glass-edge: rgba(0, 0, 0, 0.08); --glass-shadow: 0 8px 32px rgba(26, 25, 23, 0.12), 0 1px 2px rgba(26, 25, 23, 0.06);
   --app-today-accent: #0088FF; --app-today-graphic: #0088FF; --app-today-on-accent: #FFFFFF; --app-today-ink: #1C65E0; --app-today-soft: #E0F1FF; --app-today-button: #1C65E0; --app-today-on-button: #FFFFFF; --app-today-hover: #195BCA; --app-today-pressed: #1753B8;
   --app-training-accent: #5DB800; --app-training-graphic: #509E00; --app-training-on-accent: #000000; --app-training-ink: #397E00; --app-training-soft: #ECF6E0; --app-training-button: #5DB800; --app-training-on-button: #000000; --app-training-hover: #6DBF1A; --app-training-pressed: #7AC52E;
@@ -207,6 +208,16 @@
   --app-pledge-accent: #00C8B3; --app-pledge-graphic: #009D8D; --app-pledge-on-accent: #000000; --app-pledge-ink: #007D6E; --app-pledge-soft: #E0F8F6; --app-pledge-button: #00C8B3; --app-pledge-on-button: #000000; --app-pledge-hover: #1ACEBB; --app-pledge-pressed: #2ED2C1;
   --app-calendar-accent: #6155F5; --app-calendar-graphic: #6155F5; --app-calendar-on-accent: #FFFFFF; --app-calendar-ink: #564ADE; --app-calendar-soft: #ECEBFE; --app-calendar-button: #564ADE; --app-calendar-on-button: #FFFFFF; --app-calendar-hover: #4D43C8; --app-calendar-pressed: #473DB6;
   --app-clock-accent: #00C0E8; --app-clock-graphic: #0098B8; --app-clock-on-accent: #000000; --app-clock-ink: #0076A4; --app-clock-soft: #E0F7FC; --app-clock-button: #00C0E8; --app-clock-on-button: #000000; --app-clock-hover: #1AC6EA; --app-clock-pressed: #2ECBEC;
+  --app-notes-accent: #A2845E; --app-notes-graphic: #98795A; --app-notes-on-accent: #FFFFFF; --app-notes-ink: #7A5C38; --app-notes-soft: #F4EEE6; --app-notes-button: #7A5C38; --app-notes-on-button: #FFFFFF; --app-notes-hover: #6E5332; --app-notes-pressed: #644B2E;
+  --app-water-accent: #12808F; --app-water-graphic: #12808F; --app-water-on-accent: #FFFFFF; --app-water-ink: #00606E; --app-water-soft: #E2F0F2; --app-water-button: #00606E; --app-water-on-button: #FFFFFF; --app-water-hover: #005663; --app-water-pressed: #004F5A;
+  --note-yellow-bg: #FFF1A8; --note-yellow-ink: #26221C; --note-yellow-ink-2: #4D473D; --note-yellow-edge: #857000;
+  --note-peach-bg: #FFDDC2; --note-peach-ink: #26221C; --note-peach-ink-2: #4D473D; --note-peach-edge: #A8501A;
+  --note-pink-bg: #FFD6E4; --note-pink-ink: #26221C; --note-pink-ink-2: #4D473D; --note-pink-edge: #B03766;
+  --note-lilac-bg: #E8DBFF; --note-lilac-ink: #26221C; --note-lilac-ink-2: #4D473D; --note-lilac-edge: #7650C0;
+  --note-sky-bg: #D3E9FF; --note-sky-ink: #26221C; --note-sky-ink-2: #4D473D; --note-sky-edge: #1F6BB0;
+  --note-mint-bg: #D2F2DC; --note-mint-ink: #26221C; --note-mint-ink-2: #4D473D; --note-mint-edge: #1F7546;
+  --note-sand-bg: #EFE3CC; --note-sand-ink: #26221C; --note-sand-ink-2: #4D473D; --note-sand-edge: #80633A;
+  --note-grey-bg: #E6E6EA; --note-grey-ink: #26221C; --note-grey-ink-2: #4D473D; --note-grey-edge: #66666E;
 }
 [data-theme="dark"] {
   color-scheme: only dark;
@@ -237,6 +248,7 @@
   --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.06);
   --shadow-2: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
   --shadow-3: 0 20px 48px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-note: 2px 3px 4px -2px rgba(0, 0, 0, 0.50), 6px 10px 16px -10px rgba(0, 0, 0, 0.70);
   --glass-tint: 80%; --glass-highlight: rgba(255, 255, 255, 0.12); --glass-edge: rgba(255, 255, 255, 0.06); --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
   --app-today-accent: #0091FF; --app-today-graphic: #0091FF; --app-today-on-accent: #000000; --app-today-ink: #5CB8FF; --app-today-soft: #173146; --app-today-button: #0091FF; --app-today-on-button: #000000; --app-today-hover: #1A9CFF; --app-today-pressed: #2EA5FF;
   --app-training-accent: #B6F23E; --app-training-graphic: #B6F23E; --app-training-on-accent: #000000; --app-training-ink: #B6F23E; --app-training-soft: #364023; --app-training-button: #B6F23E; --app-training-on-button: #000000; --app-training-hover: #BDF351; --app-training-pressed: #C3F461;
@@ -250,6 +262,16 @@
   --app-pledge-accent: #00DAC3; --app-pledge-graphic: #00DAC3; --app-pledge-on-accent: #000000; --app-pledge-ink: #54DFCB; --app-pledge-soft: #173E3C; --app-pledge-button: #00DAC3; --app-pledge-on-button: #000000; --app-pledge-hover: #1ADEC9; --app-pledge-pressed: #2EE1CE;
   --app-calendar-accent: #6D7CFF; --app-calendar-graphic: #6D7CFF; --app-calendar-on-accent: #000000; --app-calendar-ink: #A7AAFF; --app-calendar-soft: #2B2D46; --app-calendar-button: #6D7CFF; --app-calendar-on-button: #000000; --app-calendar-hover: #7C89FF; --app-calendar-pressed: #8794FF;
   --app-clock-accent: #3CD3FE; --app-clock-graphic: #3CD3FE; --app-clock-on-accent: #000000; --app-clock-ink: #6DD9FF; --app-clock-soft: #223D46; --app-clock-button: #3CD3FE; --app-clock-on-button: #000000; --app-clock-hover: #50D7FE; --app-clock-pressed: #5FDBFE;
+  --app-notes-accent: #B89A72; --app-notes-graphic: #B89A72; --app-notes-on-accent: #000000; --app-notes-ink: #D2B48C; --app-notes-soft: #3A3126; --app-notes-button: #B89A72; --app-notes-on-button: #000000; --app-notes-hover: #BFA480; --app-notes-pressed: #C5AC8B;
+  --app-water-accent: #5AAAB4; --app-water-graphic: #5AAAB4; --app-water-on-accent: #000000; --app-water-ink: #7FC4CE; --app-water-soft: #213538; --app-water-button: #5AAAB4; --app-water-on-button: #000000; --app-water-hover: #6AB2BC; --app-water-pressed: #78B9C2;
+  --note-yellow-bg: #4A4114; --note-yellow-ink: #F7F3EA; --note-yellow-ink-2: #DDD7CA; --note-yellow-edge: #E5CB4A;
+  --note-peach-bg: #4F3020; --note-peach-ink: #F7F3EA; --note-peach-ink-2: #DDD7CA; --note-peach-edge: #FFA873;
+  --note-pink-bg: #4D2636; --note-pink-ink: #F7F3EA; --note-pink-ink-2: #DDD7CA; --note-pink-edge: #FF8FB5;
+  --note-lilac-bg: #392C55; --note-lilac-ink: #F7F3EA; --note-lilac-ink-2: #DDD7CA; --note-lilac-edge: #B9A0FF;
+  --note-sky-bg: #1F3A52; --note-sky-ink: #F7F3EA; --note-sky-ink-2: #DDD7CA; --note-sky-edge: #7FC0FF;
+  --note-mint-bg: #1E4231; --note-mint-ink: #F7F3EA; --note-mint-ink-2: #DDD7CA; --note-mint-edge: #6FD6A0;
+  --note-sand-bg: #433724; --note-sand-ink: #F7F3EA; --note-sand-ink-2: #DDD7CA; --note-sand-edge: #D2B48C;
+  --note-grey-bg: #3A3A3F; --note-grey-ink: #F7F3EA; --note-grey-ink-2: #DDD7CA; --note-grey-edge: #B4B4BC;
 }
 @media (prefers-contrast: more) {
   :root, [data-theme="light"] {
@@ -270,6 +292,16 @@
     --app-pledge-accent: #007D6E; --app-pledge-graphic: #007D6E; --app-pledge-on-accent: #FFFFFF; --app-pledge-button: #007D6E; --app-pledge-on-button: #FFFFFF; --app-pledge-hover: #007063; --app-pledge-pressed: #00675A;
     --app-calendar-accent: #564ADE; --app-calendar-graphic: #564ADE; --app-calendar-on-accent: #FFFFFF; --app-calendar-button: #564ADE; --app-calendar-on-button: #FFFFFF; --app-calendar-hover: #4D43C8; --app-calendar-pressed: #473DB6;
     --app-clock-accent: #0076A4; --app-clock-graphic: #0076A4; --app-clock-on-accent: #FFFFFF; --app-clock-button: #0076A4; --app-clock-on-button: #FFFFFF; --app-clock-hover: #006A94; --app-clock-pressed: #006186;
+    --app-notes-accent: #7A5C38; --app-notes-graphic: #7A5C38; --app-notes-on-accent: #FFFFFF; --app-notes-button: #7A5C38; --app-notes-on-button: #FFFFFF; --app-notes-hover: #6E5332; --app-notes-pressed: #644B2E;
+    --app-water-accent: #00606E; --app-water-graphic: #00606E; --app-water-on-accent: #FFFFFF; --app-water-button: #00606E; --app-water-on-button: #FFFFFF; --app-water-hover: #005663; --app-water-pressed: #004F5A;
+    --note-yellow-ink: #000000; --note-yellow-ink-2: #000000;
+    --note-peach-ink: #000000; --note-peach-ink-2: #000000;
+    --note-pink-ink: #000000; --note-pink-ink-2: #000000;
+    --note-lilac-ink: #000000; --note-lilac-ink-2: #000000;
+    --note-sky-ink: #000000; --note-sky-ink-2: #000000;
+    --note-mint-ink: #000000; --note-mint-ink-2: #000000;
+    --note-sand-ink: #000000; --note-sand-ink-2: #000000;
+    --note-grey-ink: #000000; --note-grey-ink-2: #000000;
   }
   [data-theme="dark"] {
     --color-ink-2: #F2F2F7;
@@ -289,6 +321,16 @@
     --app-pledge-accent: #54DFCB; --app-pledge-graphic: #54DFCB; --app-pledge-on-accent: #000000; --app-pledge-button: #54DFCB; --app-pledge-on-button: #000000; --app-pledge-hover: #65E2D0; --app-pledge-pressed: #73E5D4;
     --app-calendar-accent: #A7AAFF; --app-calendar-graphic: #A7AAFF; --app-calendar-on-accent: #000000; --app-calendar-button: #A7AAFF; --app-calendar-on-button: #000000; --app-calendar-hover: #B0B2FF; --app-calendar-pressed: #B7B9FF;
     --app-clock-accent: #6DD9FF; --app-clock-graphic: #6DD9FF; --app-clock-on-accent: #000000; --app-clock-button: #6DD9FF; --app-clock-on-button: #000000; --app-clock-hover: #7CDDFF; --app-clock-pressed: #87E0FF;
+    --app-notes-accent: #D2B48C; --app-notes-graphic: #D2B48C; --app-notes-on-accent: #000000; --app-notes-button: #D2B48C; --app-notes-on-button: #000000; --app-notes-hover: #D6BC98; --app-notes-pressed: #DAC2A1;
+    --app-water-accent: #7FC4CE; --app-water-graphic: #7FC4CE; --app-water-on-accent: #000000; --app-water-button: #7FC4CE; --app-water-on-button: #000000; --app-water-hover: #8CCAD3; --app-water-pressed: #96CFD7;
+    --note-yellow-ink: #FFFFFF; --note-yellow-ink-2: #FFFFFF;
+    --note-peach-ink: #FFFFFF; --note-peach-ink-2: #FFFFFF;
+    --note-pink-ink: #FFFFFF; --note-pink-ink-2: #FFFFFF;
+    --note-lilac-ink: #FFFFFF; --note-lilac-ink-2: #FFFFFF;
+    --note-sky-ink: #FFFFFF; --note-sky-ink-2: #FFFFFF;
+    --note-mint-ink: #FFFFFF; --note-mint-ink-2: #FFFFFF;
+    --note-sand-ink: #FFFFFF; --note-sand-ink-2: #FFFFFF;
+    --note-grey-ink: #FFFFFF; --note-grey-ink-2: #FFFFFF;
   }
 }
   [data-contrast="more"], [data-contrast="more"] [data-theme="light"] {
@@ -309,6 +351,16 @@
     --app-pledge-accent: #007D6E; --app-pledge-graphic: #007D6E; --app-pledge-on-accent: #FFFFFF; --app-pledge-button: #007D6E; --app-pledge-on-button: #FFFFFF; --app-pledge-hover: #007063; --app-pledge-pressed: #00675A;
     --app-calendar-accent: #564ADE; --app-calendar-graphic: #564ADE; --app-calendar-on-accent: #FFFFFF; --app-calendar-button: #564ADE; --app-calendar-on-button: #FFFFFF; --app-calendar-hover: #4D43C8; --app-calendar-pressed: #473DB6;
     --app-clock-accent: #0076A4; --app-clock-graphic: #0076A4; --app-clock-on-accent: #FFFFFF; --app-clock-button: #0076A4; --app-clock-on-button: #FFFFFF; --app-clock-hover: #006A94; --app-clock-pressed: #006186;
+    --app-notes-accent: #7A5C38; --app-notes-graphic: #7A5C38; --app-notes-on-accent: #FFFFFF; --app-notes-button: #7A5C38; --app-notes-on-button: #FFFFFF; --app-notes-hover: #6E5332; --app-notes-pressed: #644B2E;
+    --app-water-accent: #00606E; --app-water-graphic: #00606E; --app-water-on-accent: #FFFFFF; --app-water-button: #00606E; --app-water-on-button: #FFFFFF; --app-water-hover: #005663; --app-water-pressed: #004F5A;
+    --note-yellow-ink: #000000; --note-yellow-ink-2: #000000;
+    --note-peach-ink: #000000; --note-peach-ink-2: #000000;
+    --note-pink-ink: #000000; --note-pink-ink-2: #000000;
+    --note-lilac-ink: #000000; --note-lilac-ink-2: #000000;
+    --note-sky-ink: #000000; --note-sky-ink-2: #000000;
+    --note-mint-ink: #000000; --note-mint-ink-2: #000000;
+    --note-sand-ink: #000000; --note-sand-ink-2: #000000;
+    --note-grey-ink: #000000; --note-grey-ink-2: #000000;
   }
   [data-contrast="more"] [data-theme="dark"], [data-contrast="more"][data-theme="dark"] {
     --color-ink-2: #F2F2F7;
@@ -328,6 +380,16 @@
     --app-pledge-accent: #54DFCB; --app-pledge-graphic: #54DFCB; --app-pledge-on-accent: #000000; --app-pledge-button: #54DFCB; --app-pledge-on-button: #000000; --app-pledge-hover: #65E2D0; --app-pledge-pressed: #73E5D4;
     --app-calendar-accent: #A7AAFF; --app-calendar-graphic: #A7AAFF; --app-calendar-on-accent: #000000; --app-calendar-button: #A7AAFF; --app-calendar-on-button: #000000; --app-calendar-hover: #B0B2FF; --app-calendar-pressed: #B7B9FF;
     --app-clock-accent: #6DD9FF; --app-clock-graphic: #6DD9FF; --app-clock-on-accent: #000000; --app-clock-button: #6DD9FF; --app-clock-on-button: #000000; --app-clock-hover: #7CDDFF; --app-clock-pressed: #87E0FF;
+    --app-notes-accent: #D2B48C; --app-notes-graphic: #D2B48C; --app-notes-on-accent: #000000; --app-notes-button: #D2B48C; --app-notes-on-button: #000000; --app-notes-hover: #D6BC98; --app-notes-pressed: #DAC2A1;
+    --app-water-accent: #7FC4CE; --app-water-graphic: #7FC4CE; --app-water-on-accent: #000000; --app-water-button: #7FC4CE; --app-water-on-button: #000000; --app-water-hover: #8CCAD3; --app-water-pressed: #96CFD7;
+    --note-yellow-ink: #FFFFFF; --note-yellow-ink-2: #FFFFFF;
+    --note-peach-ink: #FFFFFF; --note-peach-ink-2: #FFFFFF;
+    --note-pink-ink: #FFFFFF; --note-pink-ink-2: #FFFFFF;
+    --note-lilac-ink: #FFFFFF; --note-lilac-ink-2: #FFFFFF;
+    --note-sky-ink: #FFFFFF; --note-sky-ink-2: #FFFFFF;
+    --note-mint-ink: #FFFFFF; --note-mint-ink-2: #FFFFFF;
+    --note-sand-ink: #FFFFFF; --note-sand-ink-2: #FFFFFF;
+    --note-grey-ink: #FFFFFF; --note-grey-ink-2: #FFFFFF;
   }
 :root, [data-size="compact"] {
   --layout-gutter: 16px;
@@ -379,6 +441,16 @@
 [data-app="pledge"] { --color-accent: var(--app-pledge-accent); --color-on-accent: var(--app-pledge-on-accent); --color-accent-ink: var(--app-pledge-ink); --color-accent-soft: var(--app-pledge-soft); --color-accent-hover: var(--app-pledge-hover); --color-accent-pressed: var(--app-pledge-pressed); --color-button: var(--app-pledge-button); --color-on-button: var(--app-pledge-on-button); --color-graphic: var(--app-pledge-graphic); }
 [data-app="calendar"] { --color-accent: var(--app-calendar-accent); --color-on-accent: var(--app-calendar-on-accent); --color-accent-ink: var(--app-calendar-ink); --color-accent-soft: var(--app-calendar-soft); --color-accent-hover: var(--app-calendar-hover); --color-accent-pressed: var(--app-calendar-pressed); --color-button: var(--app-calendar-button); --color-on-button: var(--app-calendar-on-button); --color-graphic: var(--app-calendar-graphic); }
 [data-app="clock"] { --color-accent: var(--app-clock-accent); --color-on-accent: var(--app-clock-on-accent); --color-accent-ink: var(--app-clock-ink); --color-accent-soft: var(--app-clock-soft); --color-accent-hover: var(--app-clock-hover); --color-accent-pressed: var(--app-clock-pressed); --color-button: var(--app-clock-button); --color-on-button: var(--app-clock-on-button); --color-graphic: var(--app-clock-graphic); }
+[data-app="notes"] { --color-accent: var(--app-notes-accent); --color-on-accent: var(--app-notes-on-accent); --color-accent-ink: var(--app-notes-ink); --color-accent-soft: var(--app-notes-soft); --color-accent-hover: var(--app-notes-hover); --color-accent-pressed: var(--app-notes-pressed); --color-button: var(--app-notes-button); --color-on-button: var(--app-notes-on-button); --color-graphic: var(--app-notes-graphic); }
+[data-app="water"] { --color-accent: var(--app-water-accent); --color-on-accent: var(--app-water-on-accent); --color-accent-ink: var(--app-water-ink); --color-accent-soft: var(--app-water-soft); --color-accent-hover: var(--app-water-hover); --color-accent-pressed: var(--app-water-pressed); --color-button: var(--app-water-button); --color-on-button: var(--app-water-on-button); --color-graphic: var(--app-water-graphic); }
+[data-note="yellow"] { --color-ink: var(--note-yellow-ink); --color-ink-2: var(--note-yellow-ink-2); --color-ink-3: var(--note-yellow-ink-2); }
+[data-note="peach"] { --color-ink: var(--note-peach-ink); --color-ink-2: var(--note-peach-ink-2); --color-ink-3: var(--note-peach-ink-2); }
+[data-note="pink"] { --color-ink: var(--note-pink-ink); --color-ink-2: var(--note-pink-ink-2); --color-ink-3: var(--note-pink-ink-2); }
+[data-note="lilac"] { --color-ink: var(--note-lilac-ink); --color-ink-2: var(--note-lilac-ink-2); --color-ink-3: var(--note-lilac-ink-2); }
+[data-note="sky"] { --color-ink: var(--note-sky-ink); --color-ink-2: var(--note-sky-ink-2); --color-ink-3: var(--note-sky-ink-2); }
+[data-note="mint"] { --color-ink: var(--note-mint-ink); --color-ink-2: var(--note-mint-ink-2); --color-ink-3: var(--note-mint-ink-2); }
+[data-note="sand"] { --color-ink: var(--note-sand-ink); --color-ink-2: var(--note-sand-ink-2); --color-ink-3: var(--note-sand-ink-2); }
+[data-note="grey"] { --color-ink: var(--note-grey-ink); --color-ink-2: var(--note-grey-ink-2); --color-ink-3: var(--note-grey-ink-2); }
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-instant: 1ms;
@@ -436,6 +508,8 @@
   --app-pledge-accent: #0F8F7F; --app-pledge-graphic: #0F8F7F; --app-pledge-on-accent: #FFFFFF; --app-pledge-ink: #0C7568; --app-pledge-soft: #E7F4F2; --app-pledge-button: #0C7568; --app-pledge-on-button: #FFFFFF; --app-pledge-hover: #0B695E; --app-pledge-pressed: #0A6055;
   --app-calendar-accent: #5B50E8; --app-calendar-graphic: #5B50E8; --app-calendar-on-accent: #FFFFFF; --app-calendar-ink: #5B50E8; --app-calendar-soft: #EFEEFD; --app-calendar-button: #5B50E8; --app-calendar-on-button: #FFFFFF; --app-calendar-hover: #5248D1; --app-calendar-pressed: #4B42BE;
   --app-clock-accent: #1A8CC0; --app-clock-graphic: #1A8CC0; --app-clock-on-accent: #FFFFFF; --app-clock-ink: #15709A; --app-clock-soft: #E8F4F9; --app-clock-button: #15709A; --app-clock-on-button: #FFFFFF; --app-clock-hover: #13658B; --app-clock-pressed: #115C7E;
+  --app-notes-accent: #8F6F48; --app-notes-graphic: #8F6F48; --app-notes-on-accent: #FFFFFF; --app-notes-ink: #7A5C38; --app-notes-soft: #F4F1ED; --app-notes-button: #7A5C38; --app-notes-on-button: #FFFFFF; --app-notes-hover: #6E5332; --app-notes-pressed: #644B2E;
+  --app-water-accent: #0F6E7C; --app-water-graphic: #0F6E7C; --app-water-on-accent: #FFFFFF; --app-water-ink: #0F6E7C; --app-water-soft: #E7F0F2; --app-water-button: #0F6E7C; --app-water-on-button: #FFFFFF; --app-water-hover: #0E6370; --app-water-pressed: #0C5A66;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Display", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
   --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Display", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
@@ -533,6 +607,8 @@
   --app-pledge-accent: #0F8F7F; --app-pledge-graphic: #0F8F7F; --app-pledge-on-accent: #000000; --app-pledge-ink: #319F91; --app-pledge-soft: #162B2A; --app-pledge-button: #319F91; --app-pledge-on-button: #000000; --app-pledge-hover: #46A99C; --app-pledge-pressed: #56B0A5;
   --app-calendar-accent: #5B50E8; --app-calendar-graphic: #6B62EA; --app-calendar-on-accent: #000000; --app-calendar-ink: #8981EE; --app-calendar-soft: #22213B; --app-calendar-button: #8981EE; --app-calendar-on-button: #000000; --app-calendar-hover: #958EF0; --app-calendar-pressed: #9E98F1;
   --app-clock-accent: #1A8CC0; --app-clock-graphic: #1A8CC0; --app-clock-on-accent: #000000; --app-clock-ink: #359AC8; --app-clock-soft: #172B35; --app-clock-button: #359AC8; --app-clock-on-button: #000000; --app-clock-hover: #49A4CE; --app-clock-pressed: #59ACD2;
+  --app-notes-accent: #8F6F48; --app-notes-graphic: #8F6F48; --app-notes-on-accent: #000000; --app-notes-ink: #A58C6D; --app-notes-soft: #2A2621; --app-notes-button: #A58C6D; --app-notes-on-button: #000000; --app-notes-hover: #AE987C; --app-notes-pressed: #B5A187;
+  --app-water-accent: #0F6E7C; --app-water-graphic: #2C7F8C; --app-water-on-accent: #000000; --app-water-ink: #579AA3; --app-water-soft: #16262A; --app-water-button: #579AA3; --app-water-on-button: #000000; --app-water-hover: #68A4AC; --app-water-pressed: #75ACB4;
 }
 [data-look="precision"] [data-theme="dark"], [data-look="precision"][data-theme="dark"], [data-look="precision"] [data-theme="dark"] [data-app], [data-look="precision"][data-theme="dark"] [data-app] {
   --btn-pri-bg: var(--color-button);
@@ -596,6 +672,8 @@
     --app-pledge-accent: #0C7568; --app-pledge-graphic: #0C7568;
     --app-calendar-accent: #5B50E8; --app-calendar-graphic: #5B50E8;
     --app-clock-accent: #15709A; --app-clock-graphic: #15709A;
+    --app-notes-accent: #7A5C38; --app-notes-graphic: #7A5C38;
+    --app-water-accent: #0F6E7C; --app-water-graphic: #0F6E7C;
   }
 }
 [data-contrast="more"][data-look="precision"], [data-look="precision"] [data-contrast="more"] {
@@ -615,6 +693,8 @@
   --app-pledge-accent: #0C7568; --app-pledge-graphic: #0C7568;
   --app-calendar-accent: #5B50E8; --app-calendar-graphic: #5B50E8;
   --app-clock-accent: #15709A; --app-clock-graphic: #15709A;
+  --app-notes-accent: #7A5C38; --app-notes-graphic: #7A5C38;
+  --app-water-accent: #0F6E7C; --app-water-graphic: #0F6E7C;
 }
 [data-look="almanac"], [data-look="almanac"] [data-theme="light"] {
   color-scheme: only light;
@@ -655,6 +735,8 @@
   --app-pledge-accent: #1F8F84; --app-pledge-graphic: #1F8F84; --app-pledge-on-accent: #FFFFFF; --app-pledge-ink: #19726A; --app-pledge-soft: #E9F1EB; --app-pledge-button: #19726A; --app-pledge-on-button: #FFFFFF; --app-pledge-hover: #16675F; --app-pledge-pressed: #145D57;
   --app-calendar-accent: #5446C2; --app-calendar-graphic: #5446C2; --app-calendar-on-accent: #FFFFFF; --app-calendar-ink: #5446C2; --app-calendar-soft: #EEEAF1; --app-calendar-button: #5446C2; --app-calendar-on-button: #FFFFFF; --app-calendar-hover: #4C3FAF; --app-calendar-pressed: #45399F;
   --app-clock-accent: #2A80A6; --app-clock-graphic: #2A80A6; --app-clock-on-accent: #FFFFFF; --app-clock-ink: #236C8B; --app-clock-soft: #EAF0EE; --app-clock-button: #236C8B; --app-clock-on-button: #FFFFFF; --app-clock-hover: #20617D; --app-clock-pressed: #1D5972;
+  --app-notes-accent: #8C6A42; --app-notes-graphic: #8C6A42; --app-notes-on-accent: #FFFFFF; --app-notes-ink: #6F5130; --app-notes-soft: #F4EDE4; --app-notes-button: #6F5130; --app-notes-on-button: #FFFFFF; --app-notes-hover: #64492B; --app-notes-pressed: #5B4227;
+  --app-water-accent: #1D6670; --app-water-graphic: #1D6670; --app-water-on-accent: #FFFFFF; --app-water-ink: #1D6670; --app-water-soft: #E8EDE9; --app-water-button: #1D6670; --app-water-on-button: #FFFFFF; --app-water-hover: #1A5C65; --app-water-pressed: #18545C;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Display", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
   --font-serif: Newsreader, "Iowan Old Style", Charter, "Bitstream Charter", Georgia, serif;
@@ -753,6 +835,8 @@
   --app-pledge-accent: #1F8F84; --app-pledge-graphic: #1F8F84; --app-pledge-on-accent: #000000; --app-pledge-ink: #4CA59D; --app-pledge-soft: #23332A; --app-pledge-button: #4CA59D; --app-pledge-on-button: #000000; --app-pledge-hover: #5EAEA7; --app-pledge-pressed: #6CB5AF;
   --app-calendar-accent: #5446C2; --app-calendar-graphic: #7A6FCF; --app-calendar-on-accent: #000000; --app-calendar-ink: #9289D8; --app-calendar-soft: #2C2734; --app-calendar-button: #9289D8; --app-calendar-on-button: #000000; --app-calendar-hover: #9D95DC; --app-calendar-pressed: #A69EDF;
   --app-clock-accent: #2A80A6; --app-clock-graphic: #3385AA; --app-clock-on-accent: #000000; --app-clock-ink: #5D9EBB; --app-clock-soft: #253030; --app-clock-button: #5D9EBB; --app-clock-on-button: #000000; --app-clock-hover: #6DA8C2; --app-clock-pressed: #7AAFC7;
+  --app-notes-accent: #8C6A42; --app-notes-graphic: #957651; --app-notes-on-accent: #000000; --app-notes-ink: #AA9173; --app-notes-soft: #352D20; --app-notes-button: #AA9173; --app-notes-on-button: #000000; --app-notes-hover: #B29C81; --app-notes-pressed: #B9A58C;
+  --app-water-accent: #1D6670; --app-water-graphic: #4A858D; --app-water-on-accent: #000000; --app-water-ink: #6A9AA1; --app-water-soft: #232C27; --app-water-button: #6A9AA1; --app-water-on-button: #000000; --app-water-hover: #79A4AA; --app-water-pressed: #85ACB2;
 }
 [data-look="almanac"] [data-theme="dark"], [data-look="almanac"][data-theme="dark"], [data-look="almanac"] [data-theme="dark"] [data-app], [data-look="almanac"][data-theme="dark"] [data-app] {
   --btn-pri-bg: var(--color-button);
@@ -816,6 +900,8 @@
     --app-pledge-accent: #19726A; --app-pledge-graphic: #19726A;
     --app-calendar-accent: #5446C2; --app-calendar-graphic: #5446C2;
     --app-clock-accent: #236C8B; --app-clock-graphic: #236C8B;
+    --app-notes-accent: #6F5130; --app-notes-graphic: #6F5130;
+    --app-water-accent: #1D6670; --app-water-graphic: #1D6670;
   }
 }
 [data-contrast="more"][data-look="almanac"], [data-look="almanac"] [data-contrast="more"] {
@@ -835,6 +921,8 @@
   --app-pledge-accent: #19726A; --app-pledge-graphic: #19726A;
   --app-calendar-accent: #5446C2; --app-calendar-graphic: #5446C2;
   --app-clock-accent: #236C8B; --app-clock-graphic: #236C8B;
+  --app-notes-accent: #6F5130; --app-notes-graphic: #6F5130;
+  --app-water-accent: #1D6670; --app-water-graphic: #1D6670;
 }
 [data-look="daylight"], [data-look="daylight"] [data-theme="light"] {
   color-scheme: only light;
@@ -874,6 +962,8 @@
   --app-pledge-accent: #0C9C89; --app-pledge-graphic: #0C9684; --app-pledge-on-accent: #FFFFFF; --app-pledge-ink: #097768; --app-pledge-soft: #E7F5F3; --app-pledge-button: #097768; --app-pledge-on-button: #FFFFFF; --app-pledge-hover: #086B5E; --app-pledge-pressed: #076255;
   --app-calendar-accent: #7A6CFF; --app-calendar-graphic: #7A6CFF; --app-calendar-on-accent: #FFFFFF; --app-calendar-ink: #6459D1; --app-calendar-soft: #F2F0FF; --app-calendar-button: #6459D1; --app-calendar-on-button: #FFFFFF; --app-calendar-hover: #5A50BC; --app-calendar-pressed: #5249AB;
   --app-clock-accent: #0E8FC4; --app-clock-graphic: #0E8FC4; --app-clock-on-accent: #FFFFFF; --app-clock-ink: #0B7099; --app-clock-soft: #E7F4F9; --app-clock-button: #0B7099; --app-clock-on-button: #FFFFFF; --app-clock-hover: #0A658A; --app-clock-pressed: #095C7D;
+  --app-notes-accent: #9C7A4C; --app-notes-graphic: #9C7A4C; --app-notes-on-accent: #FFFFFF; --app-notes-ink: #7A5C38; --app-notes-soft: #F5F2ED; --app-notes-button: #7A5C38; --app-notes-on-button: #FFFFFF; --app-notes-hover: #6E5332; --app-notes-pressed: #644B2E;
+  --app-water-accent: #0B7585; --app-water-graphic: #0B7585; --app-water-on-accent: #FFFFFF; --app-water-ink: #0B7382; --app-water-soft: #E7F1F3; --app-water-button: #0B7382; --app-water-on-button: #FFFFFF; --app-water-hover: #0A6875; --app-water-pressed: #095E6B;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Display", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
   --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Display", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
@@ -971,6 +1061,8 @@
   --app-pledge-accent: #0C9C89; --app-pledge-graphic: #0C9C89; --app-pledge-on-accent: #000000; --app-pledge-ink: #1BA290; --app-pledge-soft: #102F22; --app-pledge-button: #1BA290; --app-pledge-on-button: #000000; --app-pledge-hover: #32AB9B; --app-pledge-pressed: #44B3A4;
   --app-calendar-accent: #7A6CFF; --app-calendar-graphic: #7A6CFF; --app-calendar-on-accent: #000000; --app-calendar-ink: #8A7EFF; --app-calendar-soft: #222735; --app-calendar-button: #8A7EFF; --app-calendar-on-button: #000000; --app-calendar-hover: #968BFF; --app-calendar-pressed: #9F95FF;
   --app-clock-accent: #0E8FC4; --app-clock-graphic: #0E8FC4; --app-clock-on-accent: #000000; --app-clock-ink: #269ACA; --app-clock-soft: #112D2B; --app-clock-button: #269ACA; --app-clock-on-button: #000000; --app-clock-hover: #3CA4CF; --app-clock-pressed: #4DACD4;
+  --app-notes-accent: #9C7A4C; --app-notes-graphic: #9C7A4C; --app-notes-on-accent: #000000; --app-notes-ink: #A88A61; --app-notes-soft: #272918; --app-notes-button: #A88A61; --app-notes-on-button: #000000; --app-notes-hover: #B19671; --app-notes-pressed: #B89F7D;
+  --app-water-accent: #0B7585; --app-water-graphic: #238391; --app-water-on-accent: #000000; --app-water-ink: #4696A2; --app-water-soft: #102921; --app-water-button: #4696A2; --app-water-on-button: #000000; --app-water-hover: #58A0AB; --app-water-pressed: #67A9B3;
 }
 [data-look="daylight"] [data-theme="dark"], [data-look="daylight"][data-theme="dark"], [data-look="daylight"] [data-theme="dark"] [data-app], [data-look="daylight"][data-theme="dark"] [data-app] {
   --btn-pri-bg: var(--color-button);
@@ -1034,6 +1126,8 @@
     --app-pledge-accent: #097768; --app-pledge-graphic: #097768;
     --app-calendar-accent: #6459D1; --app-calendar-graphic: #6459D1;
     --app-clock-accent: #0B7099; --app-clock-graphic: #0B7099;
+    --app-notes-accent: #7A5C38; --app-notes-graphic: #7A5C38;
+    --app-water-accent: #0B7382; --app-water-graphic: #0B7382;
   }
 }
 [data-contrast="more"][data-look="daylight"], [data-look="daylight"] [data-contrast="more"] {
@@ -1053,6 +1147,8 @@
   --app-pledge-accent: #097768; --app-pledge-graphic: #097768;
   --app-calendar-accent: #6459D1; --app-calendar-graphic: #6459D1;
   --app-clock-accent: #0B7099; --app-clock-graphic: #0B7099;
+  --app-notes-accent: #7A5C38; --app-notes-graphic: #7A5C38;
+  --app-water-accent: #0B7382; --app-water-graphic: #0B7382;
 }
 /* tokens:end */
 

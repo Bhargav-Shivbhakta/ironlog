@@ -65,7 +65,7 @@
   "taps": 3,
   "steps": [
    {
-    "click": ".g-lap [data-act=\"g.lapgo|add\"]"
+    "click": ".g-lap .lbody [data-act=\"g.lapgo|add\"]"
    },
    {
     "fill": [
@@ -242,7 +242,7 @@
   "taps": 2,
   "steps": [
    {
-    "click": ".g-lap .lhero [data-act=\"g.lapgo|send\"]"
+    "click": ".g-lap .lbar [data-act=\"g.lapgo|send\"]"
    },
    {
     "click": ".g-lap [data-act=\"g.sendcopy\"]"

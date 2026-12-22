@@ -61,10 +61,11 @@ function useUp(ctx) {
 }
 function running(ctx) {
   const D = ctx.m.D, pr = D.predicted, lo = D.low, onList = (p) => D.items.some((x) => x.pid === p.id);
+  const extra = lo.filter((p) => !pr.some((x) => x.product.id === p.id));
   if (!pr.length && !lo.length) return '';
   const body = (pr.length ? ul(pr.map((n) => { const d = Math.max(0, Math.floor(n.pred ? n.pred.daysLeft : 0)); return `<div class="row"><span class="row-text"><span class="row-title">${esc(n.product.name)}</span><span class="row-sub">${d <= 0 ? 'Finished' : 'About ' + d + ' day' + (d === 1 ? '' : 's') + ' left'}</span></span>${onList(n.product) ? status('On the list', 'done', 'check') : lbtn('g.addp|' + esc(n.product.id), 'Add', 'btn--secondary btn--s', 'plus')}</div>`; })) : '') +
-    (lo.length ? `<p class="lnote">${lo.length} low or finished: ${esc(lo.map((p) => p.name).join(', '))}</p>` : '') +
-    `<div class="d-act">${pr.length ? lbtn('g.addpred', 'Add all (' + pr.length + ')', 'btn--secondary btn--s', 'plus') : ''}${lo.length ? lbtn('g.addlow', 'Add low to list', 'btn--plain btn--s', 'plus') : ''}</div>`;
+    (extra.length ? `<p class="lnote">${extra.length} low or finished: ${esc(extra.map((p) => p.name).join(', '))}</p>` : '') +
+    `<div class="d-act">${pr.length > 1 ? lbtn('g.addpred', 'Add all (' + pr.length + ')', 'btn--secondary btn--s', 'plus') : ''}${extra.length ? lbtn('g.addlow', 'Add low to list', 'btn--plain btn--s', 'plus') : ''}</div>`;
   return pane('Running low', head('Running low'), body, 'lpane');
 }
 

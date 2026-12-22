@@ -113,10 +113,14 @@ export function createGrocery({ store, bus, today, now = Date.now, rand = Math.r
     return { ...t.done('Added ' + (p ? p.name : name).toLowerCase()), line: { id: lid, ...line } };
   };
   // one number on a line; buying puts the stock in (and takes it back out when the number goes down)
+  // key may be a list of [key, value] pairs: one transaction, so one Undo puts everything back (A8)
   E.editLine = async (id, key, value, o = {}) => {
     const x = await E.line(id); if (!x) return { error: 'That item is gone' };
-    const t = journal.tx('edit item'), e = Ln.editLine(x, key, value), line = e.line; await t.put('shopLines', id, strip(line));
-    if (e.logPurchase) {
+    const many = Array.isArray(key), pairs = many ? key : [[key, value]]; if (many) o = value || {};
+    const t = journal.tx('edit item'); let line = x, log = false;
+    for (const [k, v] of pairs) { const e = Ln.editLine(line, k, v); line = e.line; log = log || e.logPurchase; }
+    await t.put('shopLines', id, strip(line));
+    if (log) {
       const p = x.productId ? await E.product(x.productId) : null, mv = await store.get({ kind: 'pantryMoves', id: id + '_' + x.productId }), old = mv && !mv.deleted ? mv.qty || 0 : 0;
       const inv = (await E.pantryMap())[x.productId], fx = Ln.buyEffect({ line, product: p, inv, oldQty: old, today: today() });
       const patch = { boughtAt: fx.purchase ? today() : null, ...(line.purchasedQty > 0 && o.ts ? { boughtTs: o.ts } : {}) }; await t.put('shopLines', id, patch);
@@ -127,7 +131,7 @@ export function createGrocery({ store, bus, today, now = Date.now, rand = Math.r
         if (fx.purchase) await t.put('pantryMoves', id + '_' + x.productId, { productId: x.productId, delta: round((line.purchasedQty || 0) * (p ? p.purchaseQty || 1 : 1), 3), qty: line.purchasedQty, reason: 'trip', sourceKind: 'shopLine', sourceId: id, date: today() });
         else await t.del('pantryMoves', id + '_' + x.productId);
       }
-      if (key === 'purchasedQty' && Ln.isBought(line)) emit('shop.lineBought', { lineId: id, productId: x.productId || null });
+      if (pairs.some(([k]) => k === 'purchasedQty') && Ln.isBought(line) && !Ln.isBought(x)) emit('shop.lineBought', { lineId: id, productId: x.productId || null });
     }
     return t.done('Saved', { line: { ...line, id } });
   };

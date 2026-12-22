@@ -49,7 +49,7 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   // every sheet Settings and Today open on demand: they must open offline too
   'features/today/settings-account.js', 'features/today/own-widgets.js', 'features/today/settings-automations.js', 'features/today/settings-voice.js', 'features/today/settings-switch.js', 'features/today/look-sync.js', 'features/today/weather.js', 'features/today/cards.js', 'features/notify/sheet.js', 'features/view-only.js', 'features/today/settings-sharing.js', 'features/integration/app-ports.js', 'features/today/frames.js', 'features/today/day-cards.js', 'features/today/pause.js', 'features/today/privacy.js', 'features/apps-edit.js', 'features/search-view.js', 'features/nav-menu.js', 'engines/notify/index.js', 'engines/notify/permission.js',
   // Diet's pages, sheets and setup, and the server calls, are all loaded on demand: they must open offline on first use too
-  ...['register', 'peek', 'services', 'sheets-day', 'sheets-log', 'sheets-plan', 'sheets-app', 'why', 'insights', 'actions-log', 'cook-app', 'meals-app', 'actions-app', 'more', 'desktop', 'desk-views', 'setup'].map((f) => `features/diet/${f}.js`),
+  ...['register', 'peek', 'services', 'sheets-day', 'sheets-log', 'sheets-plan', 'sheets-app', 'why', 'insights', 'actions-log', 'cook-app', 'meals-app', 'actions-app', 'more', 'desktop', 'desk-views', 'setup', 'widget-views-wide', 'widget-views', 'ref'].map((f) => `features/diet/${f}.js`),
   // the links between apps that an app's screens ask for on first use (energy from Training, Grocery and Water ports)
   ...fs.readdirSync(path.join(ROOT, 'features/integration/adapters')).filter((f) => f.endsWith('.js') && !f.endsWith('.test.js')).map((f) => `features/integration/adapters/${f}`),
   // and the engines Today's widgets and Quick add load on demand, so a first visit is enough to work offline
@@ -143,6 +143,10 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   let sw = fs.readFileSync(path.join(ROOT, 'app/sw.js'), 'utf8');
   if (!/const PRECACHE = null;/.test(sw) || !/const VERSION = '[^']*';/.test(sw)) throw new Error('app/sw.js lacks the PRECACHE / VERSION lines the build replaces');
   put('app/sw.js', sw.replace(/const PRECACHE = null;/, `const PRECACHE = ${JSON.stringify(shell)};`).replace(/const VERSION = '[^']*';/, `const VERSION = '${version}';`));
+  // 5a. the landing site (tools/release/site.js): site/ is the root of dist/, the landing at /, the app at /app/
+  const site = require('./site.js').copySite({ root: ROOT, out: OUT, put });
+  console.log(`site: ${site.files.length} files at the root (the landing), ${site.extra.length} more it names from outside site/`);
+  await require('./build-admin.js').build({ root: ROOT, out: OUT, esbuild, minify: MIN });       // the admin site, dist/admin/ (docs/ADMIN.md)
   // 5b. per-widget first-paint budget (tools/release/budget.js, widget-budget.json): fails the build when an app exceeds the budget or its recorded debt
   const lazyMod = await import(require('url').pathToFileURL(path.join(ROOT, 'features/integration/lazy.js')).href), specFile = path.join(ROOT, 'tools/release/widget-budget.json');
   const spec = fs.existsSync(specFile) ? JSON.parse(fs.readFileSync(specFile, 'utf8')) : { budgetKB: 8, debt: {} };

@@ -11,7 +11,7 @@ test('looking is allowed, every change is not (a new control is off until listed
   for (const app of APPS) assert.ok(!allowed(app, app + '.something.new'), app);
 });
 test('Diet: Log food, the weekly check, settings and the owner-only tools are not offered to a view-only partner; looking still works', () => {
-  for (const a of ['d.sheet|log', 'd.sheet|weekly', 'd.sheet|allergies', 'd.sheet|settings', 'd.sheet|plan', 'd.sheet|importer', 'd.sheet|meds', 'd.sheet|fasting', 'd.setup', 'd.x.poke', 'd.x.madd']) assert.ok(!allowed('diet', a), a);
+  for (const a of ['d.sheet|log', 'd.sheet|weekly', 'd.sheet|allergies', 'd.sheet|settings', 'd.sheet|plan', 'd.sheet|importer', 'd.sheet|meds', 'd.sheet|fasting', 'd.sheet|slots', 'd.sheet|goals', 'd.sheet|backup', 'd.sheet|report', 'd.setup', 'd.x.poke', 'd.x.madd']) assert.ok(!allowed('diet', a), a);
   for (const a of ['d.sheet|day', 'd.sheet|progress', 'd.sheet|recipes', 'd.sheet|nutrients', 'd.x.nr|7', 'd.close', 'd.menu']) assert.ok(allowed('diet', a), a);
 });
 test('which app may be changed follows what the partner gave; household apps need some edit at all', () => {

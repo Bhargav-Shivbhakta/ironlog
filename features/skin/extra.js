@@ -6,8 +6,9 @@ import { startScan, CAM_MESSAGES } from '../grocery/camera.js';
 import { startFront, grab, cropFace } from './camera.js';
 import { longDate } from './model-core.js';
 import { esc } from './html.js';
+import { communityActs, COMMUNITY_SHEETS } from './community-acts.js';
 
-export const EXTRA_SHEETS = ['scan', 'share', 'face', 'guide', 'wish', 'buddy'];
+export const EXTRA_SHEETS = ['scan', 'share', 'face', 'guide', 'wish', 'buddy', ...COMMUNITY_SHEETS];
 export function createExtra({ m, app, services, show, redraw, database = null }) {
   const E = m.E, A = app.A, db = database || createDatabase({ enabled: () => !!(A.settings && A.settings.productDb) });
   const X = (A.x = { found: [], code: '', say: '', one: false, live: false, results: [], q: '', qsay: '', picked: [], med: false, link: null, face: { id: null, url: '', notes: null, say: '' }, nocam: false, wish: [], wname: '', buddy: null, dupes: null });
@@ -45,8 +46,10 @@ export function createExtra({ m, app, services, show, redraw, database = null })
     const done = () => { el.remove(); document.body.classList.remove('sk-printing'); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done); setTimeout(() => window.print(), 100);
   }
-  async function prep(n) {
+  const com = communityActs({ m, app, show, redraw }); X.c = com.C;
+  async function prep(n, arg) {
     if (!A.settings) await app.load();
+    if (COMMUNITY_SHEETS.includes(n)) await com.prep(n, arg);
     if (n === 'scan') Object.assign(X, { say: '', found: [] });
     if (n === 'add') Object.assign(X, { results: [], q: '', qsay: '' });
     if (n === 'product') X.dupes = null;
@@ -118,5 +121,6 @@ export function createExtra({ m, app, services, show, redraw, database = null })
     async xbuddy(a, v) { await E.buddy.set(v === '1'); await loadBuddy(); redraw(); return msg(v === '1' ? 'Buddy on' : 'Buddy off'); },
   };
   const file = async (k, f) => { if (k === 'xshelf') { X.one = false; X.say = 'Reading the photo…'; redraw(); await shelfPhoto(f); if (X.say === 'Reading the photo…') X.say = ''; redraw(); return null; } if (k === 'xfile') return saveShot(f); return null; };
+  Object.assign(acts, com.acts); Object.assign(chg, com.chg);
   return { acts, chg, file, prep, opened, stop, loadBuddy };
 }

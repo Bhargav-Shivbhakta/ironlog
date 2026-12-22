@@ -193,3 +193,225 @@ The table above still holds for every other control. Phone (below 701 px); the l
 - Checks: `node tools/test/grocery-sheets-check.js [--larger]` (every sheet and laptop page, light and dark). Jobs that start on a page address set `"keepHash": true`.
 - Not wired: AUT "Busy week: quick meals" (G-BUSY) has no quick-meal port, so it shows as not ready; the busy-week swap on the list from meals does work.
 
+
+
+
+## Every control, and where it lives (launch check A1, 2026-12-22)
+Generated from a browser walk of every phone sheet, laptop page and widget on the made-up data pages, plus the tap job files. "Label" is the first label seen
+(it names one instance, e.g. one item). "browser" = drawn and visible there; "tap job" = clicked with a real click by `tools/test/jobs/grocery*.json`;
+"not checked" = drawn only in a state the walk did not reach. Visible is not the same as exercised: only "tap job" rows were clicked through.
+The old app's controls and their new homes are in "Control by control against the live app" above; three of them moved since:
+| Old control | Now |
+|---|---|
+| Finish trip on the laptop list | still on the list (quiet button) and on Shopping |
+| Send to my store (laptop list and Shopping) | the share button in the header |
+| Add low stock, Add all predicted | shown only when it would add something the "Running out soon" list does not already offer, or more than one item |
+
+| Control | Label | Where (screens) | Checked |
+|---|---|---|---|
+| `c.addrec` | Add a recipe for Alex | cook, laptop:cook | browser |
+| `c.cook` | Start cooking | cook served and logged, widget | browser, tap job |
+| `c.log` | Log mine | cook, laptop:cook | browser, tap job |
+| `c.make` |  | drawn by g10-a.js | not checked |
+| `c.rmrec` | Remove | cook, laptop:cook | browser, tap job |
+| `c.saveweight` |  | drawn by controller.js, sheets-b.js | tap job |
+| `c.serve` | Serve to both | cook, cook served and logged, laptop:cook, widget | browser, tap job |
+| `c.slot` | Lunch | cook, cook served and logged, laptop:cook, widget | browser, tap job |
+| `c.step` | Step done: 1 | cook, laptop:cook | browser, tap job |
+| `c.tick` | Got it: Chicken breast | cook | browser, tap job |
+| `c.unlog` |  | drawn by controller.js, cook-views.js | not checked |
+| `c.unserve` | Undo | cook served and logged | browser |
+| `c.weight` | Big pot of dal: add the cooked weight | cook, laptop:cook | browser, tap job |
+| `g.accept` | Do it | laptop:settings | browser |
+| `g.add` | Add an item | add from shopping, add sheet words many, add with words, assistant list, browse +32 more | browser, tap job |
+| `g.addc` | Add Bread | add, add from shopping, laptop:add | browser, tap job |
+| `g.addforce` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.addlow` |  | drawn by controller.js, laptop-pantry.js | not checked |
+| `g.addnew` | Add | add with words | browser, tap job |
+| `g.addp` | Add | laptop:pantry, pantry row open, waste | browser |
+| `g.addpred` | Add all | add from shopping, add sheet words many, add with words, assistant list, browse +31 more | browser |
+| `g.addq` |  | add, add from shopping, add with words, laptop:add | browser |
+| `g.aiadd` | Add to the list | assistant list | browser |
+| `g.aigo` | Make a list | ai, assistant list | browser, tap job |
+| `g.ail` | Add Flour | assistant list | browser |
+| `g.aisle` | Place of Produce in Market | laptop:stores, stores | browser |
+| `g.alwaysat` | Always buy at Market | item at another store | browser |
+| `g.approve` | Approve | family, family shares, family trip, laptop:add, laptop:family +2 more | browser, tap job |
+| `g.ask` | Ask | family, family shares, family trip, laptop:family | browser, tap job |
+| `g.atstore` | Store for Oat milk | item at another store, laptop:add, laptop:list, laptop:send | browser |
+| `g.autoback` | Undo | automations, laptop:automations | browser |
+| `g.automode` | Do it | automations, laptop:automations | browser, tap job |
+| `g.autono` | Not now | automations, laptop:automations | browser |
+| `g.autoundo` | Undo | laptop:settings | browser |
+| `g.autoyes` | Do it | automations, laptop:automations | browser |
+| `g.browse` | Browse and addTap a picture to add it | laptop:more, more | browser |
+| `g.budget` | Weekly budget | laptop:settings | browser |
+| `g.capadd` | Add 2 | pasted list check | browser, tap job |
+| `g.capc` | Oat milk | capture choices | browser |
+| `g.capline` | Check 2 items | add sheet words many | browser, tap job |
+| `g.cappaste` | Paste | add, add from shopping, add sheet words many, add with words, laptop:add | browser, tap job |
+| `g.capphoto` | Photo of a list | add, add from shopping, add sheet words many, add with words, laptop:add | browser, tap job |
+| `g.capq` |  | add sheet words many | browser |
+| `g.capread` | Check the list | laptop:add | browser, tap job |
+| `g.caprecipe` | Recipe | add, add from shopping, add sheet words many, add with words, laptop:add | browser, tap job |
+| `g.capt` | Add Kiwi | capture choices, pasted list check | browser |
+| `g.captype` | Type | add, add from shopping, add sheet words many, add with words, laptop:add | browser |
+| `g.capvoice` | Say it | add, add from shopping, add sheet words many, add with words, laptop:add | browser |
+| `g.card` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.carddel` | Remove | offers and cards | browser |
+| `g.cardsave` | Save card | offers, offers and cards, offers saved | browser, tap job |
+| `g.cat` | All | family trip, laptop:add, laptop:list, laptop:send, list +1 more | browser, tap job |
+| `g.claim` | I’ll get it | family, family shares, family trip, laptop:family | browser |
+| `g.clearhist` | Clear history | history, laptop:history | browser |
+| `g.close` |  | drawn by controller.js, pages.js | not checked |
+| `g.complete` | Finish trip | laptop:finish | browser, tap job |
+| `g.copylink` | Copy link | helper link | browser |
+| `g.country` | US | starter | browser |
+| `g.currency` | Currency symbol | laptop:settings | browser |
+| `g.cyadd` | Add an item | laptop:staples, staples edit | browser |
+| `g.cycle` | Week 1 of 8Every 8 weeks · next 13 Feb3 items: Oat milk, Egg | laptop:staples, staples, staples edit | browser, tap job |
+| `g.cyclen` | Cycle length | laptop:settings | browser |
+| `g.cydel` | Delete cycle | laptop:staples, staples edit | browser |
+| `g.cyf` | Name of the cycle | laptop:staples, staples edit | browser, tap job |
+| `g.cyq` | How many Oat milk | laptop:staples, staples edit | browser |
+| `g.cyrm` | Remove | laptop:staples, staples edit | browser |
+| `g.cysave` | Save | laptop:staples, staples edit | browser, tap job |
+| `g.delrec` | Reset week | history, laptop:history | browser |
+| `g.dismiss` | Not now | laptop:settings | browser |
+| `g.exp` | Use by date of Bread | laptop:pantry, pantry row open, waste | browser |
+| `g.export` | Export trips (CSV) | history, laptop:history | browser |
+| `g.famchild` | Alex is a child | family, family shares, family trip, laptop:family | browser, tap job |
+| `g.famcopy` | Copy link | family links | browser |
+| `g.fameven` |  | drawn by family-plugin.js, family-views.js | not checked |
+| `g.famlink` | Make a kid link | family links, links | browser |
+| `g.famshare` | Share | family links | browser |
+| `g.famstop` | Stop | family links | browser |
+| `g.finish` | Finish trip | add from shopping, add sheet words many, add with words, assistant list, browse +38 more | browser, tap job |
+| `g.finwhy` | Why? | laptop:finish | browser, tap job |
+| `g.freeze` | Put in the freezer | pantry row open, waste | browser |
+| `g.ftick` | Bought: Oat milk | live trip | browser |
+| `g.have` | I have it | laptop:pantry | browser |
+| `g.helpermake` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.histq` |  | history, laptop:history | browser |
+| `g.idea` |  | drawn by g10-a.js | not checked |
+| `g.ideashop` |  | drawn by g10-a.js | not checked |
+| `g.item` | Oat milk: amount and price | add from shopping, add sheet words many, add with words, assistant list, browse +32 more | browser, tap job |
+| `g.item0` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.kron` | Switch on | kroger | browser, tap job |
+| `g.ladd` | Add to Monday | laptop:meals, lunch | browser |
+| `g.lapback` | Back | laptop:add, laptop:automations, laptop:cook, laptop:family, laptop:finish +12 more | browser |
+| `g.lapcat` | Everything | laptop:pantry | browser |
+| `g.lapgo` | List | laptop:add, laptop:automations, laptop:cook, laptop:family, laptop:finish +12 more | browser, tap job |
+| `g.lapitem` | Oat milk: amount and price | laptop:add, laptop:list, laptop:send | browser, tap job |
+| `g.lapitemclose` | Close item | laptop:add, laptop:list, laptop:send | browser |
+| `g.lapmenuclose` |  | laptop:more | browser |
+| `g.lapmore` | More | laptop:add, laptop:automations, laptop:cook, laptop:family, laptop:finish +12 more | browser, tap job |
+| `g.laponly` | Use soon | laptop:pantry | browser |
+| `g.lappick` | Bread | laptop:pantry | browser, tap job |
+| `g.lappickclose` | Close item | laptop:pantry | browser |
+| `g.lapplace` | All | laptop:pantry | browser |
+| `g.lapputback` |  | drawn by laptop-list.js | not checked |
+| `g.lapsort` | Sort the pantry | laptop:pantry | browser |
+| `g.lapwhy` | Why? | laptop:add, laptop:list, laptop:pantry, laptop:send | browser |
+| `g.lastall` |  | drawn by family-plugin.js, family-views.js | not checked |
+| `g.list` | Open the whole list: 0 of 6 bought, $0 of $60 spent | add from shopping, add sheet words many, add with words, assistant list, browse +31 more | browser, tap job |
+| `g.lkids` | Who takes a lunch | laptop:meals, lunch | browser, tap job |
+| `g.loc` | Place of Bread | laptop:pantry, pantry row open, waste | browser |
+| `g.lrm` |  | drawn by g10-a.js | not checked |
+| `g.lshop` |  | drawn by g10-a.js | not checked |
+| `g.lunch` | LunchboxThe school week | laptop:more, more | browser, tap job |
+| `g.mic` | Speak | ai, assistant list | browser |
+| `g.mode` | Low stock goes on the list | laptop:settings | browser |
+| `g.more` | More Grocery actions | add from shopping, add sheet words many, add with words, assistant list, browse +32 more | browser, tap job |
+| `g.moveline` | Move 2 | item at another store, laptop:add, laptop:list, laptop:send | browser |
+| `g.near` | Store remindersA nudge when you are at a store | laptop:more, more | browser |
+| `g.nearforget` |  | drawn by near-plugin.js | not checked |
+| `g.nearhere` | I’m here now | near, near here, near saved | browser |
+| `g.nearon` | Remind me at a store | near, near here, near saved | browser |
+| `g.newstore` | Supermarket | add with words | browser |
+| `g.nophoto` | Remove photo | item at another store | browser |
+| `g.notnow` | Not now | family, family shares, family trip, laptop:family | browser |
+| `g.offadd` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.offers` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.onhand` | How much of Bread you have | laptop:pantry, pantry row open, waste | browser |
+| `g.owstore` | Any store | family trip, laptop:family | browser |
+| `g.pacat` | All | pantry row open, waste | browser |
+| `g.pantry` | Running out soon: Bread. Open the pantry | add from shopping, add sheet words many, add with words, assistant list, browse +31 more | browser, tap job |
+| `g.pcat` | All | laptop:products | browser |
+| `g.pct` | Alex pays this percent | family, family shares, family trip, laptop:family | browser |
+| `g.photo` | Pantry photoCount your pantry from a photo | more | browser, tap job |
+| `g.plan` |  | drawn by controller.js, widget-views.js | not checked |
+| `g.popen` | Breadnone leftLow | pantry row open, waste | browser, tap job |
+| `g.pp` | Count Eggs | pantry photo read | browser |
+| `g.ppconfirm` | Confirm | pantry photo read | browser |
+| `g.prod` | Edit | laptop:products | browser, tap job |
+| `g.proddel` | Delete product | product | browser, tap job |
+| `g.prodsave` | Save product | product | browser, tap job |
+| `g.products` | ProductsYour catalogue, package sizes, nutrition | laptop:more, more | browser, tap job |
+| `g.pst` | Full | laptop:pantry, pantry row open, waste | browser, tap job |
+| `g.putback` |  | drawn by g10-a.js, sheets-a.js | not checked |
+| `g.qadd` | Add 2 | quickadd url | browser |
+| `g.qpick` | Add Oat milk | quickadd url | browser |
+| `g.rc` | Include OAT MILK 1L | receipt read | browser |
+| `g.rcconfirm` | Confirm | receipt read | browser |
+| `g.receipt` | Receipt | add, add from shopping, add sheet words many, add with words, laptop:add +1 more | browser, tap job |
+| `g.refreshrec` | Refresh | history, laptop:history | browser |
+| `g.revoke` | Stop sharing | helper link | browser |
+| `g.rm` | Remove from this week | item at another store, laptop:add, laptop:list, laptop:send | browser, tap job |
+| `g.rollall` | Move all | laptop:finish | browser, tap job |
+| `g.rq` | How many of Oat milk to move | laptop:finish | browser |
+| `g.rto` | Where Oat milk goes | laptop:finish | browser |
+| `g.saveitem` | Save | item at another store, laptop:add, laptop:list, laptop:send | browser, tap job |
+| `g.scan` | Barcode | add, add from shopping, add sheet words many, add with words, laptop:add +2 more | browser, tap job |
+| `g.scanagain` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.scancode` | Look it up | scan | browser, tap job |
+| `g.scansave` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.sendcopy` | Copy the listPaste it anywhere | laptop:send | browser, tap job |
+| `g.sendmail` | Email itOpens your mail app | laptop:send | browser |
+| `g.sendpic` | Share as a pictureOne image of the list | laptop:send | browser, tap job |
+| `g.sendprint` | PrintThis store’s list on paper | laptop:send | browser |
+| `g.sendstore` | Supermarket · 3 | laptop:send | browser |
+| `g.sendtext` | Share as textFor any store’s app or assistant | laptop:send | browser |
+| `g.sheet` | Send to my store | add from shopping, family, family shares, family trip, laptop:family +5 more | browser, tap job |
+| `g.shop` | Start shopping | family trip, laptop:add, laptop:list, laptop:send, list +1 more | browser, tap job |
+| `g.shopadd` | Add an item | add from shopping, laptop:finish, laptop:shop, shop, shop with cart | browser |
+| `g.shopback` | Back to shopping | add from shopping | browser |
+| `g.shopcart` |  | shop with cart | browser |
+| `g.shopitem` | Oat milk: amount and price | add from shopping, laptop:finish, laptop:shop, shop, shop with cart | browser, tap job |
+| `g.shopstore` | Supermarket · 3 | add from shopping, laptop:finish, laptop:shop, shop, shop with cart | browser |
+| `g.shopwhy` | Why? | add from shopping, laptop:finish, laptop:shop, shop, shop with cart | browser, tap job |
+| `g.smadd` | Add 6 to the list | laptop:meals, smart, smart skipped | browser, tap job |
+| `g.smart` | From meals | family trip, laptop:more, list, more, smart | browser, tap job |
+| `g.smback` |  | drawn by g10-a.js | not checked |
+| `g.smkeep` | Cook Dal instead | laptop:meals, smart, smart skipped | browser, tap job |
+| `g.smtick` | Do not add Broccoli | laptop:meals, smart, smart skipped | browser |
+| `g.smwhy` | Why? | laptop:meals, smart, smart skipped | browser, tap job |
+| `g.split` | Split in Budget’s Shared | family, family shares, family trip, laptop:family | browser |
+| `g.stadd` | Add a store | laptop:stores, stores | browser, tap job |
+| `g.staples` | Staples | family trip, laptop:more, list, more, smart | browser, tap job |
+| `g.start` | First week starts | laptop:settings | browser |
+| `g.stname` | Name of Market | laptop:stores, stores | browser |
+| `g.stock` | Plenty | starter | browser |
+| `g.stopen` | Aisle order | laptop:stores, stores | browser |
+| `g.stores` | Stores and aislesEach store in its own order | laptop:more, more | browser, tap job |
+| `g.streset` |  | drawn by g10-a.js | not checked |
+| `g.strm` | Remove store | laptop:stores, stores | browser |
+| `g.stsave` | Save my pantry | starter | browser |
+| `g.subs` | Swap for something else | item at another store, laptop:add, laptop:list, laptop:send | browser, tap job |
+| `g.svc` | Barcode scan | laptop:settings | browser |
+| `g.swap` |  | drawn by controller.js, sheets-b.js | tap job |
+| `g.tick` | Bought: Oat milk | add from shopping, add sheet words many, add with words, assistant list, browse +38 more | browser, tap job |
+| `g.tile` | Dish soap | browse | browser |
+| `g.topup` | Add 1 | family trip, list, smart | browser |
+| `g.topupone` | Add | laptop:staples, staples, staples edit | browser |
+| `g.topupw` |  | drawn by g10-a.js, widget-views.js | not checked |
+| `g.tripadd` | Add | live trip | browser |
+| `g.tripend` | End live trip | live trip | browser |
+| `g.tripstart` | I’m on my way | family trip, laptop:family | browser |
+| `g.unclaim` | Not me | family trip | browser |
+| `g.useup` | Use it upWhat expires first, and meal ideas | laptop:more, more, pantry row open, waste | browser, tap job |
+| `g.viewwk` | View week | history, laptop:history | browser |
+| `g.voice` | Assistant | add | browser, tap job |
+| `g.waste` | Threw it out | waste | browser |
+| `g.why` |  | drawn by controller.js, sheets-b.js | not checked |
+| `g.wk` | Previous week | family trip, laptop:add, laptop:list, laptop:send, list +1 more | browser, tap job |
