@@ -1,0 +1,10 @@
+request: todo-s1-mxyuiu2r by builder
+FAIL 123s #1 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page 'app/index.html?widgets=todo:L' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | Door: add a task (type, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: move a task to tomorrow | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: give a task to the partner | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: add a task (type, Return) | locator.waitFor: Timeout 2500ms exceeded.
+PASS 78s #2 node tools/test/view-only.js todo
