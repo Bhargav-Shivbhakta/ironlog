@@ -1,0 +1,15 @@
+$ node tools/perf/measure.js --only app/todo/index.html --runs 3
+
+### phone
+
+| Page | Code KB raw | gzip | Imgs KB | Outside KB (est, gz) | Req | FCP s | LCP s | Settled s | Long tasks (n / ms) | Script ms | Reads | Writes | SDK loads | After profile pick: reads / settle s / +KB | Budget KB |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|
+
+### laptop
+
+| Page | Code KB raw | gzip | Imgs KB | Outside KB (est, gz) | Req | FCP s | LCP s | Settled s | Long tasks (n / ms) | Script ms | Reads | Writes | SDK loads | After profile pick: reads / settle s / +KB | Budget KB |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|
+
+Service-worker precache (fit-hub-v126): 76 files, 3774 KB raw, 1177 KB gzip-estimate
+
+

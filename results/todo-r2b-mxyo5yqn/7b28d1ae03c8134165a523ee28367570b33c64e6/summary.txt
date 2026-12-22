@@ -1,0 +1,6 @@
+request: todo-r2b-mxyo5yqn by builder
+PASS 123s #1 firestore + storage rules (emulator)
+PASS 43s #2 node tools/test/ui-check.js app/todo/index.html --widths 390,820,1440 --larger --max 12
+TIMEOUT 900s #3 THEME=light,dark WIDTHS=390,1440 SETTLE=4000 node tools/test/buttons.js app/todo/index.html
+PASS 1s #4 node tools/check/u2-tokens.js --verbose | grep -i todo; node tools/check/k2-secrets.js | tail -5
+PASS 1s #5 node tools/perf/measure.js --only app/todo/index.html --runs 3

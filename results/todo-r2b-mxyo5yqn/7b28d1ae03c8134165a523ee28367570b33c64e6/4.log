@@ -1,0 +1,12 @@
+$ node tools/check/u2-tokens.js --verbose | grep -i todo; node tools/check/k2-secrets.js | tail -5
+  apps/todo.html                                  91   26       145      262  
+  apps/todo-v2.css                                46   20       88       154  
+  features/todo/todo.css                          2    0        0        2    
+  app/todo/index.html                             1    0        0        1    
+[PASS] K-2 Secret scan: 0 possible secrets in 2806 text files
+  note: 13 made-up test passwords allowed (config testFixtures)
+  note: public Firebase web key also written in apps/app.js:1 (allowed by K-2; better read from the config file)
+  note: public Firebase web key also written in budget.html:601 (allowed by K-2; better read from the config file)
+  note: public Firebase web key also written in migrate.html:37 (allowed by K-2; better read from the config file)
+
+
