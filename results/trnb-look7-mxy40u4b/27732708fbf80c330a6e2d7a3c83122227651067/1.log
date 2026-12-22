@@ -1,0 +1,157 @@
+$ r=0; for s in L M S; do node tools/test/ui-check.js 'app/index.html?widgets=training:'$s --widths 390,820,1440 --larger --max 20 || r=1; done; for s in T W; do node tools/test/ui-check.js 'app/index.html?widgets=training:'$s --widths 820,1440 --larger --max 20 || r=1; done; exit $r
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(83) toast:PASS js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(79) toast:PASS js:PASS
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:PASS js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:PASS js:PASS
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(37) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 332>332
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(77) toast:PASS js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(76) toast:PASS js:PASS
+RESULT: PASS (12 warnings)
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(29) toast:WARN(1) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  warn toast: toast has no Undo: timing not checked
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(79) toast:n/a js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(78) toast:n/a js:PASS
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(33) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 3620>724
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) toast:n/a js:PASS
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(25) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(25) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(31) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(31) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 332>332
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(72) toast:n/a js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+RESULT: PASS (13 warnings)
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(32) toast:WARN(1) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  warn toast: toast has no Undo: timing not checked
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(36) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(36) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(85) toast:n/a js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(84) toast:n/a js:PASS
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 3620>724
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:n/a js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(69) toast:n/a js:PASS
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 332>332
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(75) toast:n/a js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(75) toast:n/a js:PASS
+RESULT: PASS (13 warnings)
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(92) toast:PASS js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(90) toast:PASS js:PASS
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(81) toast:PASS js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(79) toast:PASS js:PASS
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 3620>724
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(89) toast:PASS js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(89) toast:PASS js:PASS
+RESULT: PASS (6 warnings)
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(80) toast:PASS js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 368>358
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(79) toast:PASS js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 368>358
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(73) toast:PASS js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 366>356
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:PASS js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 366>356
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(47) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 338>328
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(47) toast:PASS js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 338>328
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(81) toast:PASS js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 367>357
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(1/80) toast:PASS js:PASS
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 367>357
+  FAIL contrast: 1.00:1 16px "Ate it"
+RESULT: FAIL (1 failing checks, 12 warnings)
+
+
