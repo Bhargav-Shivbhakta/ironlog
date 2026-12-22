@@ -1,0 +1,7 @@
+$ r=0; node tools/test/training-taps.js tools/test/jobs/training-m.json --page 'app/index.html?widgets=training:M' --widths 390,1440 || r=1; node tools/test/training-taps.js tools/test/jobs/training-s.json --page 'app/index.html?widgets=training:S' --widths 390,1440 || r=1; node tools/test/training-taps.js tools/test/jobs/training-tall.json --page 'app/index.html?widgets=training:T' --widths 1440 || r=1; node tools/test/training-taps.js tools/test/jobs/training-wide.json --page 'app/index.html?widgets=training:W' --widths 1440 || r=1; exit $r
+training-m.json: 10 job runs, 10 passed, 0 failed; 5 jobs (5 daily, max 2 taps; 0 weekly, max 0 taps)
+training-s.json: 4 job runs, 4 passed, 0 failed; 2 jobs (2 daily, max 2 taps; 0 weekly, max 0 taps)
+training-tall.json: 3 job runs, 3 passed, 0 failed; 3 jobs (3 daily, max 1 taps; 0 weekly, max 0 taps)
+training-wide.json: 3 job runs, 3 passed, 0 failed; 3 jobs (3 daily, max 1 taps; 0 weekly, max 0 taps)
+
+

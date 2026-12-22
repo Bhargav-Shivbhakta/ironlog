@@ -1,0 +1,10 @@
+$ node tools/test/ui-check.js 'app/index.html?widgets=training:T' --widths 1440 --jobs tools/test/jobs/training-tall.json --max 40
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(92) toast:PASS jobs:PASS(3) js:PASS
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(81) toast:PASS jobs:PASS(3) js:PASS
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(89) toast:PASS jobs:PASS(3) js:PASS
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+RESULT: PASS (0 warnings)
+
+
