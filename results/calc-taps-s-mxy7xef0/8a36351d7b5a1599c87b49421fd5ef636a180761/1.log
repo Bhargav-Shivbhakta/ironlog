@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/calendar-s.json --page 'features/calendar/dev.html?widgets=calendar:S' --widths 390,1440
+PASS precision 390 | daily  0 taps | S: see today's next things (no tap)
+PASS precision 390 | daily  1 tap  | S: open the next event (tap)
+PASS precision 1440 | daily  0 taps | S: see today's next things (no tap)
+PASS precision 1440 | daily  1 tap  | S: open the next event (tap)
+calendar-s.json: 4 job runs, 4 passed, 0 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
