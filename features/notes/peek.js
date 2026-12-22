@@ -3,16 +3,26 @@
 export const PEEK_KEY = 'notes.peek.v1';
 const wait = '<p class="nw-empty" role="status">Opening your notes…</p>';
 export async function peek(h, registry, c = {}) {
-  let wired = false;
-  // a tap (or Enter in the add box) on the first paint asks for the real widget, then does the same thing there, with the typed text carried over. The page
-  // never navigates: if the app cannot load (offline and not on the device yet) the text stays in the box and the next tap tries again.
-  const off = () => { document.removeEventListener('click', ask, true); document.removeEventListener('submit', ask, true); };
-  const ask = (e) => { const form0 = e.type === 'submit' && e.target.closest && e.target.closest('[data-form^="nt."]'), t = form0 || (e.target.closest && e.target.closest('[data-act^="nt."],[data-form^="nt."] button')); if (!t || !c.ensure || !t.closest('.widget[data-type="notes"]')) return;
-    const f = t.closest('[data-form^="nt."]'), act = f ? null : t.dataset.act, form = f && f.dataset.form, val = f && (f.querySelector('input') || {}).value; e.stopPropagation(); e.preventDefault();
-    Promise.resolve(c.ensure('notes')).then(() => setTimeout(() => { off(); if (form) { const g = document.querySelector(`[data-form="${CSS.escape(form)}"]`), i = g && g.querySelector('input'); if (i && val) { i.value = val; g.requestSubmit(); } } else { const x = document.querySelector(`[data-act="${CSS.escape(act)}"]`); if (x) x.click(); } }, 80)).catch(() => {}); };
-  const wire = () => { if (!wired && typeof document !== 'undefined') { wired = true; document.addEventListener('click', ask, true); document.addEventListener('submit', ask, true); setTimeout(off, 15000); } };
+  let wired = false, busy = false;
+  // A tap (or Enter in the add box) on the first paint: load the real app, redraw, then do that one thing there, once. Only peek markup is caught
+  // ([data-pk], which the real widget never draws), so nothing the real app draws, and not the replayed click itself, can be caught or done twice.
+  // If the app cannot load (offline and not on the device yet) the typed text stays in the box and the next tap tries again.
+  const ask = async (e) => {
+    const hit = e.target.closest && e.target.closest('[data-pk]'), t = hit && (e.type === 'submit' ? hit.closest('form') : e.target.closest('[data-act^="nt."],[data-form^="nt."] button'));
+    if (!t || !c.ensure) return; e.stopPropagation(); e.preventDefault(); if (busy) return; busy = true;
+    const f = t.closest('[data-form^="nt."]'), w = t.closest('.widget');
+    try {
+      const x = await c.ensure('notes'), app = (x && x.widget) || x; if (app && app.refresh) await app.refresh();
+      // the redraw replaces the peek; a box being typed in is kept, so take the marks off whatever is left
+      const sel = f ? `[data-form="${CSS.escape(f.dataset.form)}"]` : `[data-act="${CSS.escape(t.dataset.act)}"]`, el = t.isConnected ? (f || t) : w && w.querySelector(sel);
+      if (w) for (const n of w.querySelectorAll('[data-pk]')) n.removeAttribute('data-pk');
+      if (el) { if (f) el.requestSubmit(); else el.click(); }
+    } catch (x) { console.error(x); } finally { busy = false; }
+  };
+  const wire = () => { if (!wired && typeof document !== 'undefined') { wired = true; document.addEventListener('click', ask, true); document.addEventListener('submit', ask, true); } };
+  const mark = (html) => String(html || '').replace(/ data-(act|form)="nt\./g, ' data-pk data-$1="nt.');
   registry.register({ type: 'notes', app: 'notes', title: 'Notes', icon: 'notebook-pen', async load(size) {
     wire(); let snap = null; try { snap = h.kv ? await h.kv.get(PEEK_KEY) : null; } catch { snap = null; }
     const hit = snap && snap.date === h.today() && snap.sizes && snap.sizes[size];
-    return hit ? { body: hit.body || '', tools: hit.tools || '', meta: hit.meta || '' } : { body: wait, tools: '', meta: '' }; } });
+    return hit ? { body: mark(hit.body), tools: mark(hit.tools), meta: hit.meta || '' } : { body: wait, tools: '', meta: '' }; } });
 }

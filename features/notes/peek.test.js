@@ -9,3 +9,9 @@ test('peek: draws the last saved screen for today and size; otherwise a plain wa
   assert.match((await d.load('M')).body, /Opening your notes/);
   await peek({ today: () => '2026-12-15', kv: { get: async (k) => kv.get(k) } }, { register: (x) => reg.set(x.type, x) }); assert.match((await reg.get('notes').load('L')).body, /Opening/);
 });
+
+test('peek: only its own markup carries the mark that the first-paint listener catches', async () => {
+  const reg = new Map(), saved = { date: 'd', sizes: { L: { body: '<button data-act="nt.open|a">x</button><form data-form="nt.jot|a"></form>', tools: '<button data-act="nt.search"></button>' } } };
+  await peek({ today: () => 'd', kv: { get: async () => saved } }, { register: (x) => reg.set(x.type, x) });
+  const out = await reg.get('notes').load('L'); assert.equal((out.body + out.tools).match(/data-pk data-(act|form)="nt\./g).length, 3);
+});

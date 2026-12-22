@@ -10,7 +10,7 @@ const CREATE = /^nt\.(new|tpl\||add\||lapnew|importfiles)|new list/i;
     try {
       await p.evaluate(([t, l]) => { if (t === 'dark') document.documentElement.dataset.theme = 'dark'; if (l) document.documentElement.dataset.textSize = 'large'; }, [theme, large]);
       if (lap) { await p.click('.nt-lap [data-act="nt.laptab|notes"]'); await p.waitForTimeout(500); await p.click('.nt-lap .ncard >> nth=0'); }
-      else { await p.click('.widget [data-act="nt.search"]'); await p.click(`${sheet} [data-act^="nt.pick|"]:has-text("Ideas")`); await p.click(`${sheet} .nt-ed`); }   // the toolbar shows while editing
+      else { await p.click('.widget [data-act="nt.search"]'); await p.click(`${sheet} [data-act^="nt.pick|"]:has(.row-title:text-is("Ideas"))`); await p.click(`${sheet} .nt-ed`); }   // the toolbar shows while editing
       const sel = lap ? '.nt-lap select.nl-select' : `${sheet} .nt-fmtbar select`;
       await p.waitForSelector(sel); await p.waitForTimeout(700);
       const s = await p.locator(sel).evaluateAll((x) => x.map((e) => ({ kit: e.matches('.input.select') && !!e.closest('.select-wrap').querySelector('.chev'), h: e.getBoundingClientRect().height, cut: e.scrollWidth > e.clientWidth + 1 })));
