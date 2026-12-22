@@ -1,0 +1,7 @@
+request: cal-d-mxymbusa by builder
+PASS 27s #1 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W' --widths 820,1440 --larger
+PASS 27s #2 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W&long=1' --widths 820,1440 --larger
+PASS 57s #3 node features/calendar/check/clicks.js
+PASS 27s #4 node features/calendar/check/a11y.js
+PASS 47s #5 THEME=light,dark node tools/test/buttons.js 'features/calendar/dev.html?widgets=calendar:W'
+PASS 74s #6 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-wide.json --page "features/calendar/dev.html?widgets=calendar:W" --widths 820,1440

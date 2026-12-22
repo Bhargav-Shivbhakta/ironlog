@@ -1,0 +1,22 @@
+$ THEME=light,dark node tools/test/buttons.js 'features/calendar/dev.html?widgets=calendar:W'
+buttons.js: 564 control-state measurements (516 labels, 132 icons) over features/calendar/dev.html?widgets=calendar:W · looks precision/almanac/daylight · light/dark · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/calendar/dev.html?widgets=calendar:W 390 precision light  rest 0s 0
+features/calendar/dev.html?widgets=calendar:W 390 precision dark  rest 4s 49
+features/calendar/dev.html?widgets=calendar:W 390 almanac light  rest 4s 98
+features/calendar/dev.html?widgets=calendar:W 390 almanac dark  rest 4s 147
+features/calendar/dev.html?widgets=calendar:W 390 daylight light  rest 3s 196
+features/calendar/dev.html?widgets=calendar:W 390 daylight dark  rest 4s 245
+features/calendar/dev.html?widgets=calendar:W 1440 precision light  rest 4s 294
+features/calendar/dev.html?widgets=calendar:W 1440 precision dark  rest 4s 339
+features/calendar/dev.html?widgets=calendar:W 1440 almanac light  rest 4s 384
+features/calendar/dev.html?widgets=calendar:W 1440 almanac dark  rest 4s 429
+features/calendar/dev.html?widgets=calendar:W 1440 daylight light  rest 4s 474
+features/calendar/dev.html?widgets=calendar:W 1440 daylight dark  rest 4s 519
+
+
