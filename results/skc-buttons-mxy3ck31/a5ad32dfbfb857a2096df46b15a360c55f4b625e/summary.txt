@@ -1,0 +1,6 @@
+request: skc-buttons-mxy3ck31 by builder
+PASS 23s #1 WIDTHS=390,1440 node tools/test/buttons.js 'features/skin/dev.html?widgets=skin:L'
+PASS 37s #2 WIDTHS=390,1440 node tools/test/buttons.js 'features/skin/dev.html?app=today'
+PASS 38s #3 WIDTHS=390,1440 node tools/test/buttons.js 'features/skin/dev.html?app=insights'
+PASS 347s #4 node tools/test/peek-compare.js skin
+PASS 26s #5 node tools/test/peek-compare.js skin --at 21:40 --taps
