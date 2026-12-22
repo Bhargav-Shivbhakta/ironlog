@@ -1,0 +1,10 @@
+request: gl-dark-mxxyg8yx by builder
+PASS 54s #1 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&theme=dark#grocery-list' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 54s #2 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&theme=dark#grocery-shop' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 54s #3 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&theme=dark#grocery-pantry' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 56s #4 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&theme=dark#grocery-meals' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 53s #5 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&theme=dark#grocery-staples' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 53s #6 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&theme=dark#grocery-cook' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 53s #7 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&theme=dark#grocery-family' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 53s #8 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&theme=dark#grocery-add' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 54s #9 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&theme=dark#grocery-more' --widths 1024,1280,1440,1920 --larger --no-toast
