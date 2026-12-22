@@ -1,0 +1,134 @@
+$ node tools/release/build.js > /dev/null 2>&1; node tools/test/launch1222/probe.js dist $CI_SHOTS budget a3,a6,a9,a11
+A3 budget 390 {"W":390,"appDoor":"budget","widgets":[{"type":"budget","size":"L","w":350,"h":616,"left":20,"ratio":0.9,"state":"ready"}],"screen":0,"links":[],"content":{"w":350,"left":20},"cols":1,"over":0,"docH":844,"hash":""}
+   text: Budget Budget Budget $1,029 of $2,000 On pace · $391 under 2 things need you Pay Electricity · settle $22.41 Add Recent Bills Shared $ Add Groceries Home Eating out Health Transport Fun Mine Shared, I paid Sam paid More details Today Apps Settings
+   openers(24): open|budget b.month b.needs b.panel|add b.panel|recent b.panel|bills b.panel|shared b.history b.menu b.more b.qcat|Groceries b.qcat|Home b.qcat|Eating out b.qcat|Health b.qcat|Transport b.qcat|Fun b.qwho|mine b.qwho|you b.qwho|m:sam nav|today nav|apps nav|settings quick.open nav|search
+   errs [] failed []
+   budget [data-act="b.month"] → dialogs [{"id":"","name":"DecemberDay 22 of 31 · 9 days to go","len":493,"err":""}]; controls: «December Day 22 of 31 · 9» | sheet.close«Close» | b.catedit|personal|bwhhtcg8z«Transport: $128 of $160. » | b.catedit|personal|bhuov4g1n«Eating out: $155 of $200.» | b.catedit|personal|b23f57xvt«Groceries: $312 of $600. » | b.catedit|personal|bp8yoc1xy«Health: $60 of $140. Chan» | b.catedit|personal|bxnq6yfrl«Fun: $80 of $200. Change » | b.catedit|personal|bhkkmro0j«Home: $240 of $700. Chang» | b.menu«More»
+   budget [data-act^="b.more"] → dialogs [{"id":"","name":"Add spendingSaved to this month","len":255,"err":""}]; controls: «Add spending Saved to thi» | sheet.close«Close» | b.d|inc|0«Spending» | b.d|inc|1«Income» | «Amount» | «What for (optional)» | b.d|cat|Groceries«Groceries» | b.d|cat|Home«Home» | b.d|cat|Eating out«Eating out» | b.d|cat|Health«Health» | b.d|cat|Transport«Transport» | b.d|cat|Fun«Fun» | b.d|shared|0«Mine» | b.d|shared|1«Shared with Sam» | b.d|date|Today«Today» | b.d|date|Yesterday«Yesterday» | b.d|date|Other«Pick a date» | b.d|rep|Never«Never» | b.d|rep|Weekly«Weekly» | b.d|rep|Every 2 weeks«Every 2 weeks» | b.d|rep|Monthly«Monthly» | b.d|rep|Every year«Every year» | b.save«Save»
+   budget [data-act^="b.menu"] → dialogs [{"id":"","name":"Budget","len":441,"err":""}]; controls: «Budget» | sheet.close«Close» | b.sec|overview«Overview» | b.sec|accounts«Accounts and CDs» | b.sec|income«Income» | b.sec|bills«Bills» | b.sec|recurring«Repeats» | b.sec|debt«Debt» | b.sec|investments«Investments» | b.networth«Net worth» | b.sec|categories«Categories» | b.sec|goals«Goals» | b.sec|food«Food limit» | b.whatif«What if» | b.sec|tax«Tax estimate» | b.sec|charts«Insights and charts» | b.history«History and search» | b.reviews«Reviews» | b.sec|repeats«Subscriptions» | b.sec|shared«Shared money» | b.settleup«Settle up» | b.advisor«Advisor link» | b.assistant«Assistant connector» | b.review«New from bank or file» | b.import«Import a file» | b.export«Export as CSV» | b.sec|receipts«Receipt photo» | b.sec|bank«Bank connection» | b.sec|ai«Recap and "Can we afford » | b.currency«Currency USD» | b.autos«Automations» | b.services«Connections»
+A3 budget 1440 {"W":1440,"appDoor":"budget","widgets":[{"type":"budget","size":"W","w":1104,"h":710,"left":304,"ratio":0.77,"state":"ready"}],"screen":0,"links":[],"content":{"w":1104,"left":304},"cols":2,"over":0,"docH":900,"hash":""}
+   text: Home Hub Add Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge Calendar Clock Weather · set your place 4:40:43 AM Tue, Dec 22 Budget Budget Budget $1,029 of $2,000 On pace · $391 under 2 things need you Pay Electricity · settle $22.41 Closest to their budget Transport $128 of $160 Eating out $155 of $200 Groceries $312 of $600 Projected balance In 30 days, about $1,414 lowest $554 Add Recent Bills Shared $ Add Health Groceries Eating out Fun Transport Home Mine Shared, I paid Sam paid More details Latest Coffee Eating out · Today · mine $4.50 W
+   openers(37): quick.open nav|today nav|apps nav|search nav|settings open|training open|diet open|todo open|schedule open|grocery open|budget open|skin open|chores open|pledge open|calendar open|clock weather.open b.month b.needs b.panel|add b.panel|recent b.panel|bills b.panel|shared b.history b.menu b.more b.qcat|Health b.qcat|Groceries b.qcat|Eating out b.qcat|Fun b.qcat|Transport b.qcat|Home b.qwho|mine b.qwho|you b.qwho|m:sam b.edit|personal|bjvymyi56 b.edit|shared|be86irg7m
+   errs [] failed []
+   budget [data-act="b.month"] → dialogs [{"id":"","name":"DecemberDay 22 of 31 · 9 days to go","len":493,"err":""}]; controls: «December Day 22 of 31 · 9» | sheet.close«Close» | b.catedit|personal|bpa99smq7«Transport: $128 of $160. » | b.catedit|personal|be1z4ckxt«Eating out: $155 of $200.» | b.catedit|personal|bcpj4lwlb«Groceries: $312 of $600. » | b.catedit|personal|b39j9izhx«Health: $60 of $140. Chan» | b.catedit|personal|bfefnk2iw«Fun: $80 of $200. Change » | b.catedit|personal|bx27frpe6«Home: $240 of $700. Chang» | b.menu«More»
+   budget [data-act^="b.more"] → dialogs [{"id":"","name":"Add spendingSaved to this month","len":255,"err":""}]; controls: «Add spending Saved to thi» | sheet.close«Close» | b.d|inc|0«Spending» | b.d|inc|1«Income» | «Amount» | «What for (optional)» | b.d|cat|Health«Health» | b.d|cat|Groceries«Groceries» | b.d|cat|Eating out«Eating out» | b.d|cat|Fun«Fun» | b.d|cat|Transport«Transport» | b.d|cat|Home«Home» | b.d|shared|0«Mine» | b.d|shared|1«Shared with Sam» | b.d|date|Today«Today» | b.d|date|Yesterday«Yesterday» | b.d|date|Other«Pick a date» | b.d|rep|Never«Never» | b.d|rep|Weekly«Weekly» | b.d|rep|Every 2 weeks«Every 2 weeks» | b.d|rep|Monthly«Monthly» | b.d|rep|Every year«Every year» | b.save«Save»
+   budget [data-act^="b.menu"] → dialogs [{"id":"","name":"Budget","len":441,"err":""}]; controls: «Budget» | sheet.close«Close» | b.sec|overview«Overview» | b.sec|accounts«Accounts and CDs» | b.sec|income«Income» | b.sec|bills«Bills» | b.sec|recurring«Repeats» | b.sec|debt«Debt» | b.sec|investments«Investments» | b.networth«Net worth» | b.sec|categories«Categories» | b.sec|goals«Goals» | b.sec|food«Food limit» | b.whatif«What if» | b.sec|tax«Tax estimate» | b.sec|charts«Insights and charts» | b.history«History and search» | b.reviews«Reviews» | b.sec|repeats«Subscriptions» | b.sec|shared«Shared money» | b.settleup«Settle up» | b.advisor«Advisor link» | b.assistant«Assistant connector» | b.review«New from bank or file» | b.import«Import a file» | b.export«Export as CSV» | b.sec|receipts«Receipt photo» | b.sec|bank«Bank connection» | b.sec|ai«Recap and "Can we afford » | b.currency«Currency USD» | b.autos«Automations» | b.services«Connections»
+-- budget a3 17 s
+A6 budget 390: controls 28, unnamed(DOM) 0 []
+   unnamed(aria tree) 0: 
+   click-only (data-act, not focusable) 0: []
+   nested controls inside a button/link 0: []
+   Tab walk 90: unique 27, on body 3, hidden/inert focus 0 [], no visible ring 0 [], jumps back up 0
+   sheet {"act":"open|budget","name":"Budget","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"b.month","name":"DecemberDay 22 of 31 · 9 days to go","focusIn":true,"trapped":true,"escClosed":true,"focusBack":false,"unnamed":[],"clickOnly":[],"inner":[]}
+   sheet {"act":"b.needs","name":"Needs you2 to do","focusIn":true,"trapped":true,"escClosed":true,"focusBack":false,"unnamed":[],"clickOnly":[],"inner":[]}
+   sheet {"act":"b.panel|recent","name":"Recent","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"b.panel|bills","name":"Bills","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"b.panel|shared","name":"Shared","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"b.history","name":"HistoryEvery transaction","focusIn":true,"trapped":true,"escClosed":true,"focusBack":false,"unnamed":[],"clickOnly":[],"inner":[]}
+   sheet {"act":"b.menu","name":"Budget","focusIn":true,"trapped":true,"escClosed":true,"focusBack":false,"unnamed":[],"clickOnly":[],"inner":[]}
+   sheet {"act":"b.more","name":"Add spendingSaved to this month","focusIn":true,"trapped":true,"escClosed":true,"focusBack":false,"unnamed":[],"clickOnly":[],"inner":[]}
+   sheet {"act":"nav|today","name":"Today","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"nav|apps","note":"gone after reload"}
+   sheet {"act":"nav|settings","note":"gone after reload"}
+   sheet {"act":"quick.open","note":"gone after reload"}
+   sheet {"act":"nav|search","note":"gone after reload"}
+   motion reduce=false opener=open|budget: running animations 3 [{"n":"wsk","d":1400,"el":"I"},{"n":"wsk","d":1400,"el":"I"},{"n":"wsk","d":1400,"el":"I"}]; elements with transition/animation > 20ms: 28 ["btn btn--primary side-add t0.15a0","nav-pill t0.22a0","nav-pill t0.22a0","nav-pill t0.22a0","nav-pill t0.22a0","nav-pill t0.22a0"]
+   motion reduce=true opener=open|budget: running animations 0 []; elements with transition/animation > 20ms: 0 []
+A6 budget 1440: controls 46, unnamed(DOM) 0 []
+   unnamed(aria tree) 0: 
+   click-only (data-act, not focusable) 0: []
+   nested controls inside a button/link 0: []
+   Tab walk 90: unique 44, on body 1, hidden/inert focus 0 [], no visible ring 0 [], jumps back up 4
+   sheet {"act":"quick.open","name":"Add","focusIn":true,"trapped":true,"escClosed":true,"focusBack":true,"unnamed":[],"clickOnly":[],"inner":[]}
+   sheet {"act":"nav|today","name":"Today","dialog":false,"menu":false,"focusAfter":"a nav|today"}
+   sheet {"act":"nav|apps","name":"Apps","dialog":false,"menu":false,"focusAfter":"a nav|apps"}
+   sheet {"act":"nav|search","name":"Search","dialog":false,"menu":false,"focusAfter":"a nav|search"}
+   sheet {"act":"nav|settings","name":"Settings","dialog":false,"menu":false,"focusAfter":"a nav|settings"}
+   sheet {"act":"open|training","name":"Training","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|diet","name":"Diet","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|todo","name":"To-Do","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|schedule","name":"Schedule","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|grocery","name":"Grocery","dialog":false,"menu":false,"focusAfter":"h1 "}
+   sheet {"act":"open|budget","name":"Budget","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|skin","name":"Skin","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|chores","name":"Chores","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|pledge","name":"Pledge","dialog":false,"menu":false,"focusAfter":"undefined undefined"}
+   sheet {"act":"open|calendar","name":"Calendar","dialog":false,"menu":false,"focusAfter":"a open|calendar"}
+   sheet {"act":"open|clock","name":"Clock","dialog":false,"menu":false,"focusAfter":"a open|clock"}
+   sheet {"act":"weather.open","name":"Weather","focusIn":true,"trapped":true,"escClosed":true,"focusBack":true,"unnamed":[],"clickOnly":[],"inner":[]}
+   sheet {"act":"b.month","note":"cannot take focus","f0":{"tag":"button","act":"ck.sheet|world","name":"World time","x":319,"y":173,"w":430,"h":96,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"b.needs","note":"cannot take focus","f0":{"tag":"button","act":"ck.tab|W:alarms","name":"Reminders","x":773,"y":253,"w":158,"h":44,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"b.panel|recent","note":"cannot take focus","f0":{"tag":"button","act":"ck.tab|W:focus","name":"Focus","x":1070,"y":253,"w":126,"h":44,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"b.panel|bills","note":"cannot take focus","f0":{"tag":"button","act":"ck.tab|W:sw","name":"Stopwatch","x":1199,"y":253,"w":158,"h":44,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"b.panel|shared","note":"cannot take focus","f0":{"tag":"button","act":"ck.al.new","name":"Reminder","x":769,"y":363,"w":133,"h":44,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"b.history","note":"cannot take focus","f0":{"tag":"button","act":"ck.sheet|clock:alarms:W","name":"All reminders","x":1241,"y":363,"w":120,"h":44,"vis":true,"inView":true,"ring":true,"dlg":false,"inert":false}}
+   sheet {"act":"b.menu","note":"gone after reload"}
+   sheet {"act":"b.more","note":"gone after reload"}
+   sheet {"act":"b.edit|personal|bi3h3kjf4","note":"gone after reload"}
+   sheet {"act":"b.edit|shared|br2w8y2xp","note":"gone after reload"}
+   motion reduce=false opener=quick.open: running animations 8 [{"n":"background-color","d":200,"el":"btn btn--primary side-add is-p"},{"n":"border-bottom-color","d":140,"el":"input"},{"n":"border-left-color","d":140,"el":"input"},{"n":"border-right-color","d":140,"el":"input"},{"n":"border-top-color","d":140,"el":"input"},{"n":"box-shadow","d":140,"el":"input"}]; elements with transition/animation > 20ms: 39 ["btn btn--primary side-add t0.15a0","nav-pill t0.22a0","nav-pill t0.22a0","nav-pill t0.22a0","nav-pill t0.22a0","nav-pill t0.22a0"]
+   motion reduce=true opener=quick.open: running animations 0 []; elements with transition/animation > 20ms: 0 []
+-- budget a6 214 s
+A9 budget 390 view: bar «Showing Sam’s day. You can only view it.Back to me» changes on screen 11: ["button b.panel|add «Add»","input text «Amount in dollars»","button b.qcat|Home «Home»","button b.qcat|Eating out «Eating out»","button b.qcat|Health «Health»","button b.qcat|Groceries «Groceries»","button b.qcat|Transport «Transport»","button b.qcat|Fun «Fun»","button b.qwho|mine «Mine»","button b.qwho|you «Shared, I paid»","button b.qwho|m:alex «Alex paid»"]
+   view.back → (menu or none): 0 changes [] forms []
+   open|budget → (menu or none): 0 changes [] forms []
+   b.month → DecemberDay 22 of 31 · 9 days to go: 0 changes [] forms []
+   b.needs → Needs you1 to do: 1 changes ["button b.settle «Settle all»"] forms []
+   b.panel|recent → (menu or none): 0 changes [] forms []
+   b.panel|bills → (menu or none): 0 changes [] forms []
+   b.panel|shared → (menu or none): 0 changes [] forms []
+   b.history → HistoryEvery transaction: 0 changes [] forms []
+   b.menu → Budget: 6 changes ["button b.sec|accounts «Accounts and CDs»","button b.sec|investments «Investments»","button b.sec|charts «Insights and charts»","button b.sec|repeats «Subscriptions»","button b.settleup «Settle up»","button b.sec|receipts «Receipt photo»"] forms []
+   b.more → Add spendingSaved to this month: 21 changes ["button b.d|inc|0 «Spending»","button b.d|inc|1 «Income»","input text «Amount»","input text «What for (optional)»","button b.d|cat|Fun «Fun»","button b.d|cat|Groceries «Groceries»","button b.d|cat|Health «Health»","button b.d|cat|Home «Home»","button b.d|cat|Transport «Transport»","button b.d|cat|Eating out «Eating out»","button b.d|shared|0 «Mine»","button b.d|shared|1 «Shared with Alex»","button b.d|date|Today «Today»","button b.d|date|Yesterday «Yesterday»"] forms []
+   nav|today → (menu or none): 0 changes [] forms []
+   errs []
+A9 budget 390 edit: bar «Showing Sam’s dayBack to me» changes on screen 11: ["button b.panel|add «Add»","input text «Amount in dollars»","button b.qcat|Home «Home»","button b.qcat|Health «Health»","button b.qcat|Groceries «Groceries»","button b.qcat|Eating out «Eating out»","button b.qcat|Transport «Transport»","button b.qcat|Fun «Fun»","button b.qwho|mine «Mine»","button b.qwho|you «Shared, I paid»","button b.qwho|m:alex «Alex paid»"]
+   b.needs → Needs you1 to do: 1 changes ["button b.settle «Settle all»"] forms []
+   b.menu → Budget: 6 changes ["button b.sec|accounts «Accounts and CDs»","button b.sec|investments «Investments»","button b.sec|charts «Insights and charts»","button b.sec|repeats «Subscriptions»","button b.settleup «Settle up»","button b.sec|receipts «Receipt photo»"] forms []
+   b.more → Add spendingSaved to this month: 21 changes ["button b.d|inc|0 «Spending»","button b.d|inc|1 «Income»","input text «Amount»","input text «What for (optional)»","button b.d|cat|Health «Health»","button b.d|cat|Home «Home»","button b.d|cat|Eating out «Eating out»","button b.d|cat|Transport «Transport»","button b.d|cat|Fun «Fun»","button b.d|cat|Groceries «Groceries»","button b.d|shared|0 «Mine»","button b.d|shared|1 «Shared with Alex»","button b.d|date|Today «Today»","button b.d|date|Yesterday «Yesterday»"] forms []
+   errs []
+A9 budget 1440 view: bar «Showing Sam’s day. You can only view it.Back to me» changes on screen 11: ["button b.panel|add «Add»","input text «Amount in dollars»","button b.qcat|Groceries «Groceries»","button b.qcat|Health «Health»","button b.qcat|Eating out «Eating out»","button b.qcat|Transport «Transport»","button b.qcat|Fun «Fun»","button b.qcat|Home «Home»","button b.qwho|mine «Mine»","button b.qwho|you «Shared, I paid»","button b.qwho|m:alex «Alex paid»"]
+   view.back → (menu or none): 0 changes [] forms []
+   nav|today → (menu or none): 0 changes [] forms []
+   nav|apps → (menu or none): 0 changes [] forms []
+   nav|search → (menu or none): 0 changes [] forms []
+   nav|settings → (menu or none): 0 changes [] forms []
+   open|training → (menu or none): 0 changes [] forms []
+   open|diet → (menu or none): 0 changes [] forms []
+   open|todo → (menu or none): 0 changes [] forms []
+   open|schedule → (menu or none): 0 changes [] forms []
+   open|grocery → (menu or none): 0 changes [] forms []
+   open|budget → (menu or none): 0 changes [] forms []
+   open|skin → (menu or none): 0 changes [] forms []
+   open|chores → (menu or none): 0 changes [] forms []
+   open|pledge → (menu or none): 0 changes [] forms []
+   open|calendar → (menu or none): 0 changes [] forms []
+   open|clock → (menu or none): 0 changes [] forms []
+   weather.open → (menu or none): 0 changes [] forms []
+   b.month → (menu or none): 0 changes [] forms []
+   b.needs → World time: 1 changes ["input city.q «Add a city»"] forms []
+   b.panel|recent → (menu or none): 0 changes [] forms []
+   b.panel|bills → (menu or none): 0 changes [] forms []
+   b.panel|shared → (menu or none): 0 changes [] forms []
+   b.history → New reminder: 7 changes ["input al.t «Time»","input al.l «Label»","button ck.al.preset|once «Once»","button ck.al.preset|wd «Weekdays»","button ck.al.preset|we «Weekends»","button ck.al.preset|all «Daily»","button ck.al.save «Save»"] forms []
+   b.menu → ClockGood morning · 4:48 · Tuesday 22 December · N: 0 changes [] forms []
+   errs []
+A9 budget 1440 edit: bar «Showing Sam’s dayBack to me» changes on screen 11: ["button b.panel|add «Add»","input text «Amount in dollars»","button b.qcat|Groceries «Groceries»","button b.qcat|Home «Home»","button b.qcat|Health «Health»","button b.qcat|Fun «Fun»","button b.qcat|Transport «Transport»","button b.qcat|Eating out «Eating out»","button b.qwho|mine «Mine»","button b.qwho|you «Shared, I paid»","button b.qwho|m:alex «Alex paid»"]
+   quick.open → Add for Sam: 4 changes ["input text «What to add»","input date «Due date»","input time «Time»","button quick.add «Add»"] forms ["form"]
+   weather.open → Weather: 1 changes ["input wx.on «Show weather on Today»"] forms []
+   b.month → World time: 1 changes ["input city.q «Add a city»"] forms []
+   b.panel|shared → New reminder: 7 changes ["input al.t «Time»","input al.l «Label»","button ck.al.preset|once «Once»","button ck.al.preset|wd «Weekdays»","button ck.al.preset|we «Weekends»","button ck.al.preset|all «Daily»","button ck.al.save «Save»"] forms []
+   errs []
+-- budget a9 392 s
+A11 budget 390: sw ready controller=true; caches hub-app-shell-r8ce6e2e1,hub-app-lazy-r8ce6e2e1 entries=209; offline open {"ready":1,"loading":0,"text":"Budget Budget Budget $1,029 of $2,000 On pace · $391 under 2 things need you Pay Electricity · settle $22.41 Add Recent Bills Shared $ Add Eating out Home Health Groceries Transport Fun Mine Shared, I","online":false}; job: added, toast: $12 added to Eating out Undo; errs []; failed []
+   offline sheets 10, bad 0: []
+   sheets: open|budget→none | b.month→DecemberDay 22 of 31 · 9 days to go | b.needs→Needs you2 to do | b.panel|recent→none | b.panel|bills→none | b.panel|shared→none | b.history→HistoryEvery transaction | b.menu→Budget | b.more→Add spendingSaved to this month | nav|today→none
+   back online; hub keys: bus,store,kv,reauth,today,nowMin,hhmm,now,tz,uid,storage,me,people,nameOf,owns,mayEdit,engine,adapter,call,circles,place,ai,notify,notifier,requestPermission,ports,shims,engines,automations,start
+A11 budget 1440: sw ready controller=true; caches hub-app-shell-r8ce6e2e1,hub-app-lazy-r8ce6e2e1 entries=210; offline open {"ready":1,"loading":0,"text":"Home Hub Add Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge Calendar Clock Weather · set your place 4:52:31 AM Tue, Dec 22 Budget Budget Budget $1,","online":false}; job: added, toast: $12 added to Groceries Undo; errs []; failed []
+   offline sheets 23, bad 0: []
+   sheets: quick.open→Add | nav|today→none | nav|apps→none | nav|search→none | nav|settings→none | open|training→none | open|diet→none | open|todo→none | open|schedule→none | open|grocery→none | open|budget→none | open|skin→none | open|chores→none | open|pledge→none | open|calendar→none | open|clock→none | weather.open→Weather | b.month→World time | b.needs→none | b.panel|recent→none | b.panel|bills→none | b.panel|shared→New reminder | b.history→ClockGood morning · 4:54 · Tuesday 22 December · N
+   back online; hub keys: bus,store,kv,reauth,today,nowMin,hhmm,now,tz,uid,storage,me,people,nameOf,owns,mayEdit,engine,adapter,call,circles,place,ai,notify,notifier,requestPermission,ports,shims,engines,automations,start
+-- budget a11 235 s
+
+
