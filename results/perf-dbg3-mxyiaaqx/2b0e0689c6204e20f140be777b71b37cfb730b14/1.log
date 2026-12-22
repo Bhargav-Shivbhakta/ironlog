@@ -1,0 +1,192 @@
+$ bash tools/perf/_before/dbg.sh
+===== plain
+## training phone: 1 task(s) over 40 ms
+  225 ms at 1433 ms
+    steps: layout 193 | html 3
+    self: wide2 chunk-3DQYLX45.js:4318 195 | draw chunk-3DQYLX45.js:3258 5 | link chunk-3DQYLX45.js:2552 4 | enterApp chunk-3DQYLX45.js:4307 2\n    layouts: 193 ms, 5/6 boxes
+## training phone: 1 task(s) over 40 ms
+  51 ms at 1441 ms
+    steps: layout 22 | html 3
+    self: wide2 chunk-3DQYLX45.js:4318 23 | draw chunk-3DQYLX45.js:3258 6 | link chunk-3DQYLX45.js:2552 2 | shellHTML chunk-3DQYLX45.js:2824 2\n    layouts: 22 ms, 5/6 boxes
+## training phone: 1 task(s) over 40 ms
+  51 ms at 1415 ms
+    steps: layout 23 | html 3
+    self: wide2 chunk-3DQYLX45.js:4318 25 | draw chunk-3DQYLX45.js:3258 6 | link chunk-3DQYLX45.js:2552 2 | enterApp chunk-3DQYLX45.js:4307 2\n    layouts: 23 ms, 5/6 boxes
+## todo phone: 1 task(s) over 40 ms
+  55 ms at 1451 ms
+    steps: layout 32 | html 2
+    self: pageSize chunk-3DQYLX45.js:3176 33 | paintSkies chunk-3DQYLX45.js:2889 14 | draw chunk-3DQYLX45.js:3258 4\n    layouts: 32 ms, 5/6 boxes
+## todo phone: 1 task(s) over 40 ms
+  53 ms at 1447 ms
+    steps: layout 30
+    self: pageSize chunk-3DQYLX45.js:3176 31 | paintSkies chunk-3DQYLX45.js:2889 14 | draw chunk-3DQYLX45.js:3258 5\n    layouts: 30 ms, 5/6 boxes
+## todo phone: 1 task(s) over 40 ms
+  47 ms at 1458 ms
+    steps: layout 24
+    self: pageSize chunk-3DQYLX45.js:3176 24 | paintSkies chunk-3DQYLX45.js:2889 16 | draw chunk-3DQYLX45.js:3258 6\n    layouts: 24 ms, 5/6 boxes
+## training laptop: 1 task(s) over 40 ms
+  52 ms at 1472 ms
+    steps: layout 45
+    self: (program) 51\n    layouts: 45 ms, 5/6 boxes
+## training laptop: 2 task(s) over 40 ms
+  47 ms at 1470 ms
+    steps: layout 41
+    self: (program) 47\n    layouts: 41 ms, 5/6 boxes
+  40 ms at 5363 ms
+    steps: layout 25
+    self: (anon) chunk-H2XNBWX3.js:36 29 | openLibrary chunk-322RHXSQ.js:7 2\n    layouts: 25 ms, 11/265 boxes
+## training laptop: 2 task(s) over 40 ms
+  49 ms at 1466 ms
+    steps: layout 44
+    self: (program) 50\n    layouts: 44 ms, 5/6 boxes
+  41 ms at 5363 ms
+    steps: layout 24 | html 2
+    self: (anon) chunk-H2XNBWX3.js:36 29 | norm chunk-322RHXSQ.js:5 2\n    layouts: 24 ms, 11/265 boxes
+## todo laptop: 3 task(s) over 40 ms
+  54 ms at 1468 ms
+    steps: layout 48 | paint 2
+    self: (program) 54\n    layouts: 48 ms, 5/6 boxes
+  45 ms at 2063 ms
+    steps: layout 39 | paint 2
+    self: (program) 45\n    layouts: 39 ms, 306/310 boxes
+  40 ms at 5278 ms
+    steps: layout 13 | style 4
+    self: draw chunk-RYOI7BJX.js:239 20 | createChores chunk-NZB5KVHB.js:1470 2\n    layouts: 13 ms, 92/409 boxes
+## todo laptop: 2 task(s) over 40 ms
+  54 ms at 1482 ms
+    steps: layout 47
+    self: (program) 53\n    layouts: 47 ms, 5/6 boxes
+  42 ms at 5214 ms
+    steps: layout 14 | style 4
+    self: draw chunk-RYOI7BJX.js:239 20\n    layouts: 14 ms, 92/409 boxes
+## todo laptop: 1 task(s) over 40 ms
+  50 ms at 1461 ms
+    steps: layout 44
+    self: (program) 50\n    layouts: 44 ms, 5/6 boxes
+===== timer
+## training phone: 1 task(s) over 40 ms
+  56 ms at 1432 ms
+    steps: layout 26 | html 3
+    self: wide2 chunk-3DQYLX45.js:4318 27 | draw chunk-3DQYLX45.js:3258 5 | enterApp chunk-3DQYLX45.js:4307 3 | link chunk-3DQYLX45.js:2552 3\n    layouts: 26 ms, 5/6 boxes
+## training phone: 1 task(s) over 40 ms
+  48 ms at 1416 ms
+    steps: layout 21 | html 3
+    self: wide2 chunk-3DQYLX45.js:4318 22 | draw chunk-3DQYLX45.js:3258 5 | shellHTML chunk-3DQYLX45.js:2824 3 | link chunk-3DQYLX45.js:2552 2 | (program) 2 | enterApp chunk-3DQYLX45.js:4307 2\n    layouts: 21 ms, 5/6 boxes
+## training phone: 1 task(s) over 40 ms
+  52 ms at 1423 ms
+    steps: layout 23 | html 3
+    self: wide2 chunk-3DQYLX45.js:4318 24 | draw chunk-3DQYLX45.js:3258 6 | link chunk-3DQYLX45.js:2552 3 | enterApp chunk-3DQYLX45.js:4307 2 | (program) 2\n    layouts: 23 ms, 5/6 boxes
+## todo phone: 1 task(s) over 40 ms
+  51 ms at 1441 ms
+    steps: layout 25 | html 2
+    self: pageSize chunk-3DQYLX45.js:3176 26 | paintSkies chunk-3DQYLX45.js:2889 15 | draw chunk-3DQYLX45.js:3258 5\n    layouts: 25 ms, 5/6 boxes
+## todo phone: 1 task(s) over 40 ms
+  49 ms at 1454 ms
+    steps: layout 25
+    self: pageSize chunk-3DQYLX45.js:3176 27 | paintSkies chunk-3DQYLX45.js:2889 15 | draw chunk-3DQYLX45.js:3258 4\n    layouts: 25 ms, 5/6 boxes
+## todo phone: 1 task(s) over 40 ms
+  48 ms at 1444 ms
+    steps: layout 25 | html 2
+    self: pageSize chunk-3DQYLX45.js:3176 27 | paintSkies chunk-3DQYLX45.js:2889 15 | draw chunk-3DQYLX45.js:3258 4\n    layouts: 25 ms, 5/6 boxes
+## training laptop: 1 task(s) over 40 ms
+  54 ms at 1470 ms
+    steps: layout 47
+    self: (program) 53\n    layouts: 47 ms, 5/6 boxes
+## training laptop: 1 task(s) over 40 ms
+  47 ms at 1471 ms
+    steps: layout 40
+    self: (program) 47\n    layouts: 40 ms, 5/6 boxes
+## training laptop: 1 task(s) over 40 ms
+  46 ms at 1474 ms
+    steps: layout 40
+    self: (program) 46\n    layouts: 40 ms, 5/6 boxes
+## todo laptop: 1 task(s) over 40 ms
+  50 ms at 1471 ms
+    steps: layout 43 | paint 2
+    self: (program) 50\n    layouts: 43 ms, 5/6 boxes
+## todo laptop: 1 task(s) over 40 ms
+  56 ms at 1464 ms
+    steps: layout 49 | paint 2
+    self: (program) 56\n    layouts: 49 ms, 5/6 boxes
+## todo laptop: 1 task(s) over 40 ms
+  53 ms at 1475 ms
+    steps: layout 47
+    self: (program) 53\n    layouts: 47 ms, 5/6 boxes
+===== warm
+## training phone: 1 task(s) over 40 ms
+  57 ms at 1564 ms
+    steps: layout 27 | html 3
+    self: wide2 chunk-3DQYLX45.js:4318 27 | draw chunk-3DQYLX45.js:3258 6 | link chunk-3DQYLX45.js:2552 3 | (program) 2 | apply chunk-3DQYLX45.js:1594 2\n    layouts: 27 ms, 5/6 boxes
+## training phone: 1 task(s) over 40 ms
+  50 ms at 1560 ms
+    steps: layout 21 | html 3
+    self: wide2 chunk-3DQYLX45.js:4318 22 | draw chunk-3DQYLX45.js:3258 6 | (program) 3 | link chunk-3DQYLX45.js:2552 2\n    layouts: 21 ms, 5/6 boxes
+## training phone: 1 task(s) over 40 ms
+  54 ms at 1563 ms
+    steps: layout 23 | html 3
+    self: wide2 chunk-3DQYLX45.js:4318 25 | draw chunk-3DQYLX45.js:3258 6 | link chunk-3DQYLX45.js:2552 3 | (program) 3 | enterApp chunk-3DQYLX45.js:4307 2\n    layouts: 23 ms, 5/6 boxes
+## todo phone: 1 task(s) over 40 ms
+  52 ms at 1585 ms
+    steps: layout 27
+    self: pageSize chunk-3DQYLX45.js:3176 28 | paintSkies chunk-3DQYLX45.js:2889 15 | draw chunk-3DQYLX45.js:3258 5\n    layouts: 27 ms, 5/6 boxes
+## todo phone: 1 task(s) over 40 ms
+  49 ms at 1587 ms
+    steps: layout 25 | html 2
+    self: pageSize chunk-3DQYLX45.js:3176 27 | paintSkies chunk-3DQYLX45.js:2889 14 | draw chunk-3DQYLX45.js:3258 5\n    layouts: 25 ms, 5/6 boxes
+## todo phone: 1 task(s) over 40 ms
+  52 ms at 1588 ms
+    steps: layout 28
+    self: pageSize chunk-3DQYLX45.js:3176 30 | paintSkies chunk-3DQYLX45.js:2889 13 | draw chunk-3DQYLX45.js:3258 6\n    layouts: 28 ms, 5/6 boxes
+## training laptop: 2 task(s) over 40 ms
+  53 ms at 1606 ms
+    steps: layout 44
+    self: (program) 54\n    layouts: 44 ms, 5/6 boxes
+  43 ms at 5265 ms
+    steps: layout 26 | html 2
+    self: (anon) chunk-H2XNBWX3.js:36 31\n    layouts: 26 ms, 11/265 boxes
+## training laptop: 2 task(s) over 40 ms
+  49 ms at 1614 ms
+    steps: layout 41
+    self: (program) 48\n    layouts: 41 ms, 5/6 boxes
+  41 ms at 5276 ms
+    steps: layout 25 | html 3
+    self: (anon) chunk-H2XNBWX3.js:36 29 | (anon) chunk-322RHXSQ.js:8 2\n    layouts: 25 ms, 11/265 boxes
+## training laptop: 2 task(s) over 40 ms
+  50 ms at 1623 ms
+    steps: layout 42
+    self: (program) 50\n    layouts: 42 ms, 5/6 boxes
+  44 ms at 5256 ms
+    steps: layout 27 | html 2 | style 2
+    self: (anon) chunk-H2XNBWX3.js:36 33 | (anon) chunk-322RHXSQ.js:8 4\n    layouts: 27 ms, 11/265 boxes
+## todo laptop: 1 task(s) over 40 ms
+  53 ms at 1605 ms
+    steps: layout 45
+    self: (program) 51\n    layouts: 45 ms, 5/6 boxes
+## todo laptop: 2 task(s) over 40 ms
+  52 ms at 1601 ms
+    steps: layout 43
+    self: (program) 51\n    layouts: 43 ms, 5/6 boxes
+  41 ms at 5472 ms
+    steps: layout 12 | style 3 | html 2
+    self: draw chunk-RYOI7BJX.js:239 19\n    layouts: 12 ms, 92/409 boxes
+## todo laptop: 2 task(s) over 40 ms
+  56 ms at 1607 ms
+    steps: layout 47
+    self: (program) 55\n    layouts: 47 ms, 5/6 boxes
+  43 ms at 5469 ms
+    steps: layout 12 | style 4 | html 2
+    self: draw chunk-RYOI7BJX.js:239 20\n    layouts: 12 ms, 92/409 boxes
+(node:3253) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3505) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3760) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
