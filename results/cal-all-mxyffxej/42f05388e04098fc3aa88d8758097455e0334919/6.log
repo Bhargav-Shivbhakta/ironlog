@@ -1,0 +1,20 @@
+$ node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:T' --looks precision,almanac,daylight --widths 820,1440 --larger
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(101) toast:n/a js:PASS
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(101) toast:n/a js:PASS
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(113) toast:n/a js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(113) toast:n/a js:PASS
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(101) toast:n/a js:PASS
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(101) toast:n/a js:PASS
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(113) toast:n/a js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(113) toast:n/a js:PASS
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(97) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 356>356
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(97) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 356>356
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(109) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 429>429
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(108) toast:n/a js:PASS
+  warn overlap: clipped December 2026MTWTFSS12345678 429>429
+RESULT: PASS (4 warnings)
+
+

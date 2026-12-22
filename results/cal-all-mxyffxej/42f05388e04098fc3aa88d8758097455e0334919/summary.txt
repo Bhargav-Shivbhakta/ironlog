@@ -1,0 +1,21 @@
+request: cal-all-mxyffxej by builder
+PASS 58s #1 node features/calendar/check/clicks.js
+PASS 56s #2 node tools/test/tmp-cal-new.js
+PASS 141s #3 node tools/test/tmp-cal-lap.js
+PASS 39s #4 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L' --looks precision,almanac,daylight --widths 390,820,1440 --larger
+PASS 27s #5 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W' --looks precision,almanac,daylight --widths 820,1440 --larger
+PASS 29s #6 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:T' --looks precision,almanac,daylight --widths 820,1440 --larger
+PASS 5s #7 node tools/test/contrast.js 'features/calendar/dev.html?widgets=calendar:L' 390
+PASS 25s #8 node tools/test/buttons.js 'features/calendar/dev.html?widgets=calendar:L'
+PASS 6s #9 node tools/release/build.js
+FAIL 191s #10 node tools/test/doors-open.js
+    FAIL  todo (todo, laptop) widget not filled (ready, 0);
+    FAIL  schedule (schedule, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  budget (budget, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  chores (chores, laptop) widget not filled (undefined, 0); not full width (0%); no page links;
+    FAIL  pledge (pledge, laptop) app screen not drawn; not full width (0%);
+    FAIL  calendar (today, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  clock (today, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  water (today, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  notes (today, laptop) widget not filled (ready, 0);
+    FAIL  deep link #pledge-recap (laptop) page did not open;
