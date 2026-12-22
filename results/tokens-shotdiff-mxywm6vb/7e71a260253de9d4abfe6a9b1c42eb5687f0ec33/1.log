@@ -1,0 +1,119 @@
+$ node tools/release/build.js --no-budget --out /tmp/after > /tmp/b1.log 2>&1; tail -2 /tmp/b1.log; for f in features/nav.css design/tokens.css design/kit/dark-auto.css features/today/sky.js; do git show HEAD~1:$f > $f; done; node tools/release/build.js --no-budget --out /tmp/before > /tmp/b2.log 2>&1; tail -2 /tmp/b2.log; node tools/perf/shotdiff.js /tmp/before /tmp/after --themed today,training,todo,schedule --shots $CI_SHOTS
+dist: 903 files, 9581 KB raw / 3622 KB gzip; version rbfeec3e1
+shell (a door's JS 5 files + kit CSS + Today CSS + icons; Today's code, 12 files, loads on the Today door): 269 KB raw / 75 KB gzip, 9 files + the page
+dist: 903 files, 9577 KB raw / 3622 KB gzip; version r69618825
+shell (a door's JS 5 files + kit CSS + Today CSS + icons; Today's code, 12 files, loads on the Today door): 268 KB raw / 75 KB gzip, 9 files + the page
+today-390-base same
+today-390-dark same
+today-390-auto same
+today-390-almanac same
+today-390-daylight same
+today-390-daylight-dark same
+today-390-switch-dark same
+today-390-switch-almanac same
+today-390-switch-back same
+today-390-sheet DIFF 5
+today-390-sheet-dark DIFF 4
+today-1440-base same
+today-1440-dark same
+today-1440-auto same
+today-1440-almanac same
+today-1440-daylight DIFF 71
+today-1440-daylight-dark DIFF 3
+today-1440-switch-dark DIFF 880
+today-1440-switch-almanac same
+today-1440-switch-back same
+today-1440-sheet same
+today-1440-sheet-dark same
+training-390-base same
+training-390-dark same
+training-390-auto same
+training-390-almanac same
+training-390-daylight same
+training-390-daylight-dark same
+training-390-switch-dark same
+training-390-switch-almanac same
+training-390-switch-back same
+training-390-sheet same
+training-390-sheet-dark same
+training-1440-base same
+training-1440-dark same
+training-1440-auto same
+training-1440-almanac same
+training-1440-daylight same
+training-1440-daylight-dark same
+training-1440-switch-dark same
+training-1440-switch-almanac same
+training-1440-switch-back same
+training-1440-sheet same
+training-1440-sheet-dark same
+diet-390-base same
+diet-1440-base same
+todo-390-base same
+todo-390-dark same
+todo-390-auto same
+todo-390-almanac same
+todo-390-daylight same
+todo-390-daylight-dark same
+todo-390-switch-dark same
+todo-390-switch-almanac same
+todo-390-switch-back same
+todo-390-sheet same
+todo-390-sheet-dark same
+todo-1440-base same
+todo-1440-dark same
+todo-1440-auto same
+todo-1440-almanac same
+todo-1440-daylight same
+todo-1440-daylight-dark same
+todo-1440-switch-dark same
+todo-1440-switch-almanac same
+todo-1440-switch-back same
+todo-1440-sheet same
+todo-1440-sheet-dark same
+schedule-390-base same
+schedule-390-dark same
+schedule-390-auto same
+schedule-390-almanac same
+schedule-390-daylight same
+schedule-390-daylight-dark same
+schedule-390-switch-dark same
+schedule-390-switch-almanac same
+schedule-390-switch-back same
+schedule-390-sheet same
+schedule-390-sheet-dark same
+schedule-1440-base same
+schedule-1440-dark same
+schedule-1440-auto same
+schedule-1440-almanac same
+schedule-1440-daylight same
+schedule-1440-daylight-dark same
+schedule-1440-switch-dark same
+schedule-1440-switch-almanac same
+schedule-1440-switch-back same
+schedule-1440-sheet same
+schedule-1440-sheet-dark same
+grocery-390-base same
+grocery-1440-base DIFF 3
+budget-390-base same
+budget-1440-base same
+skin-390-base same
+skin-1440-base same
+chores-390-base same
+chores-1440-base same
+pledge-390-base same
+pledge-1440-base same
+water-390-base same
+water-1440-base same
+clock-390-base same
+clock-1440-base same
+
+98/104 screens identical
+DIFF today-390-sheet: 5 px; elements with different computed styles: 0
+DIFF today-390-sheet-dark: 4 px; elements with different computed styles: 0
+DIFF today-1440-daylight: 71 px; elements with different computed styles: 0
+DIFF today-1440-daylight-dark: 3 px; elements with different computed styles: 0
+DIFF today-1440-switch-dark: 880 px; elements with different computed styles: 4 e.g. 303 BUTTON.tap block-size:48.1875px;height:48.1875px;perspective-origin:72px 24.0938px || 304 P.wbig block-size:32.1875px;height:32.1875px;line-height:32.2px || 305 SMALL. line-height:17.25px
+DIFF grocery-1440-base: 3 px; elements with different computed styles: 0
+
+

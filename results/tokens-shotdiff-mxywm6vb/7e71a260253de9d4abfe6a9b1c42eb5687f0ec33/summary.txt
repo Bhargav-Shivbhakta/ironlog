@@ -1,0 +1,3 @@
+request: tokens-shotdiff-mxywm6vb by builder
+FAIL 1497s #1 node tools/release/build.js --no-budget --out /tmp/after > /tmp/b1.log 2>&1; tail -2 /tmp/b1.log; for f in features/nav.css design/tokens.css design/kit/dark-auto.css features/today/sky.js; do git show HEAD~1:$f > $f; done; node tools/release/build.js --no-budget --out /tmp/before > /tmp/b2.log 2>&1; tail -2 /tmp/b2.log; node tools/perf/shotdiff.js /tmp/before /tmp/after --themed today,training,todo,schedule --shots $CI_SHOTS
+PASS 129s #2 node tools/test/nav-check.js
