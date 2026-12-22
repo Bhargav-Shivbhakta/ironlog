@@ -1,0 +1,302 @@
+$ node tools/test/view-only.js && node tools/test/doors-open.js && node --test app/sw.test.js data/store/indexes.test.js
+PASS the widget is drawn (todo, view)
+PASS no Today edit mode (todo, view)
+PASS says it is view only (todo, view)
+PASS the store can be watched (todo, view)
+PASS nothing written after 4 taps (todo, view)
+PASS no field left to type a change into (todo, view)
+PASS no JS errors (todo, view)
+PASS the widget is drawn (todo, edit)
+PASS with edit the controls stay (todo, edit)
+PASS the counter does see a write (todo, edit)
+PASS the widget is drawn (notes, view)
+PASS no Today edit mode (notes, view)
+PASS says it is view only (notes, view)
+PASS the store can be watched (notes, view)
+PASS nothing written after 1 taps (notes, view)
+PASS no field left to type a change into (notes, view)
+PASS no JS errors (notes, view)
+PASS the widget is drawn (notes, edit)
+PASS with edit the controls stay (notes, edit)
+PASS the widget is drawn (calendar, view)
+PASS no Today edit mode (calendar, view)
+PASS says it is view only (calendar, view)
+PASS the store can be watched (calendar, view)
+PASS nothing written after 13 taps (calendar, view)
+PASS no field left to type a change into (calendar, view)
+PASS no JS errors (calendar, view)
+PASS the widget is drawn (calendar, edit)
+PASS with edit the controls stay (calendar, edit)
+PASS the widget is drawn (diet, view)
+PASS no Today edit mode (diet, view)
+PASS says it is view only (diet, view)
+PASS the store can be watched (diet, view)
+PASS nothing written after 14 taps (diet, view)
+PASS no field left to type a change into (diet, view)
+PASS no JS errors (diet, view)
+PASS the widget is drawn (diet, edit)
+PASS with edit the controls stay (diet, edit)
+PASS the widget is drawn (training, view)
+PASS no Today edit mode (training, view)
+PASS says it is view only (training, view)
+PASS the store can be watched (training, view)
+PASS nothing written after 4 taps (training, view)
+PASS no field left to type a change into (training, view)
+PASS no JS errors (training, view)
+PASS the widget is drawn (training, edit)
+PASS with edit the controls stay (training, edit)
+PASS the widget is drawn (water, view)
+PASS no Today edit mode (water, view)
+PASS says it is view only (water, view)
+PASS the store can be watched (water, view)
+PASS nothing written after 5 taps (water, view)
+PASS no field left to type a change into (water, view)
+PASS no JS errors (water, view)
+PASS the widget is drawn (water, edit)
+PASS with edit the controls stay (water, edit)
+PASS the widget is drawn (skin, view)
+PASS no Today edit mode (skin, view)
+PASS says it is view only (skin, view)
+PASS the store can be watched (skin, view)
+PASS nothing written after 0 taps (skin, view)
+PASS no field left to type a change into (skin, view)
+PASS no JS errors (skin, view)
+PASS the widget is drawn (skin, edit)
+PASS with edit the controls stay (skin, edit)
+PASS the widget is drawn (pledge, view)
+PASS no Today edit mode (pledge, view)
+PASS says it is view only (pledge, view)
+PASS the store can be watched (pledge, view)
+PASS nothing written after 3 taps (pledge, view)
+PASS no field left to type a change into (pledge, view)
+PASS no JS errors (pledge, view)
+PASS the widget is drawn (pledge, edit)
+PASS with edit the controls stay (pledge, edit)
+PASS the widget is drawn (chores, view)
+PASS no Today edit mode (chores, view)
+PASS says it is view only (chores, view)
+PASS the store can be watched (chores, view)
+PASS nothing written after 13 taps (chores, view)
+PASS no field left to type a change into (chores, view)
+PASS no JS errors (chores, view)
+PASS the widget is drawn (chores, own)
+PASS says it is view only (chores, own)
+PASS the store can be watched (chores, own)
+PASS nothing written after 13 taps (chores, own)
+PASS no field left to type a change into (chores, own)
+PASS no JS errors (chores, own)
+PASS the widget is drawn (chores, edit)
+PASS with edit the controls stay (chores, edit)
+PASS the widget is drawn (schedule, view)
+PASS no Today edit mode (schedule, view)
+PASS says it is view only (schedule, view)
+PASS the store can be watched (schedule, view)
+PASS nothing written after 11 taps (schedule, view)
+PASS no field left to type a change into (schedule, view)
+PASS no JS errors (schedule, view)
+PASS the widget is drawn (schedule, edit)
+PASS with edit the controls stay (schedule, edit)
+PASS the widget is drawn (budget, view)
+PASS no Today edit mode (budget, view)
+PASS says it is view only (budget, view)
+PASS the store can be watched (budget, view)
+PASS nothing written after 1 taps (budget, view)
+PASS no field left to type a change into (budget, view)
+PASS no JS errors (budget, view)
+PASS the widget is drawn (budget, edit)
+PASS with edit the controls stay (budget, edit)
+PASS the widget is drawn (grocery, view)
+PASS no Today edit mode (grocery, view)
+PASS says it is view only (grocery, view)
+PASS the store can be watched (grocery, view)
+PASS nothing written after 34 taps (grocery, view)
+PASS no field left to type a change into (grocery, view)
+PASS no JS errors (grocery, view)
+PASS the widget is drawn (grocery, own)
+PASS says it is view only (grocery, own)
+PASS the store can be watched (grocery, own)
+PASS nothing written after 60 taps (grocery, own)
+PASS no field left to type a change into (grocery, own)
+PASS no JS errors (grocery, own)
+PASS the widget is drawn (grocery, edit)
+PASS with edit the controls stay (grocery, edit)
+PASS the widget is drawn (clock, view)
+PASS no Today edit mode (clock, view)
+PASS says it is view only (clock, view)
+PASS the store can be watched (clock, view)
+PASS nothing written after 7 taps (clock, view)
+PASS no field left to type a change into (clock, view)
+PASS no JS errors (clock, view)
+PASS the widget is drawn (clock, edit)
+PASS with edit the controls stay (clock, edit)
+PASS view only is the default (sharing, 390)
+PASS full edit for all apps is saved at once (sharing, 390)
+PASS Undo puts it back (sharing, 390)
+PASS one app set on its own (sharing, 390)
+PASS the override stays when the level for all changes (sharing, 390)
+PASS no clipped label (sharing, 390)
+PASS no JS errors (sharing, 390)
+PASS view only is the default (sharing, 1440)
+PASS full edit for all apps is saved at once (sharing, 1440)
+PASS Undo puts it back (sharing, 1440)
+PASS one app set on its own (sharing, 1440)
+PASS the override stays when the level for all changes (sharing, 1440)
+PASS no clipped label (sharing, 1440)
+PASS no JS errors (sharing, 1440)
+ALL PASS
+PASS  training (training, phone)
+PASS  training (training, laptop)
+PASS  diet (diet, phone)
+PASS  diet (diet, laptop)
+PASS  todo (todo, phone)
+PASS  todo (todo, laptop)
+PASS  schedule (schedule, phone)
+PASS  schedule (schedule, laptop)
+PASS  grocery (grocery, phone)
+PASS  grocery (grocery, laptop)
+PASS  budget (budget, phone)
+PASS  budget (budget, laptop)
+PASS  skin (skin, phone)
+PASS  skin (skin, laptop)
+PASS  chores (chores, phone)
+PASS  chores (chores, laptop)
+PASS  pledge (pledge, phone)
+PASS  pledge (pledge, laptop)
+PASS  calendar (today, phone)
+PASS  calendar (today, laptop)
+PASS  clock (today, phone)
+PASS  clock (today, laptop)
+PASS  water (today, phone)
+PASS  water (today, laptop)
+PASS  notes (today, phone)
+PASS  notes (today, laptop)
+PASS  deep link #training-progress (phone)
+PASS  deep link #training-progress (laptop)
+PASS  deep link #diet-progress (phone)
+PASS  deep link #diet-progress (laptop)
+PASS  deep link #todo-board (phone)
+PASS  deep link #todo-board (laptop)
+PASS  deep link #chores-history (phone)
+PASS  deep link #chores-history (laptop)
+PASS  deep link #skin-shelf (phone)
+PASS  deep link #skin-shelf (laptop)
+PASS  deep link #pledge-recap (phone)
+PASS  deep link #pledge-recap (laptop)
+TAP version 13
+# (node:8592) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/app/sw.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the import reader finds static imports and exports, not dynamic ones
+ok 1 - the import reader finds static imports and exports, not dynamic ones
+  ---
+  duration_ms: 16.404671
+  type: 'test'
+  ...
+# Subtest: install precaches the shell: door pages, boot, every statically imported module and the CSS; none of it is missing
+ok 2 - install precaches the shell: door pages, boot, every statically imported module and the CSS; none of it is missing
+  ---
+  duration_ms: 30.708472
+  type: 'test'
+  ...
+# Subtest: a missing shell file fails the install
+ok 3 - a missing shell file fails the install
+  ---
+  duration_ms: 4.639746
+  type: 'test'
+  ...
+# Subtest: offline: the door page opens from the cache, and a precached module is served without the network
+ok 4 - offline: the door page opens from the cache, and a precached module is served without the network
+  ---
+  duration_ms: 17.791893
+  type: 'test'
+  ...
+# Subtest: feature files are cached the first time an app opens, then work offline
+ok 5 - feature files are cached the first time an app opens, then work offline
+  ---
+  duration_ms: 13.774989
+  type: 'test'
+  ...
+# Subtest: other origins, non-GET and failed answers are not cached
+ok 6 - other origins, non-GET and failed answers are not cached
+  ---
+  duration_ms: 0.785285
+  type: 'test'
+  ...
+# Subtest: update: a new version installs beside the old one; activating removes the old caches only
+ok 7 - update: a new version installs beside the old one; activating removes the old caches only
+  ---
+  duration_ms: 36.59356
+  type: 'test'
+  ...
+# Subtest: the worker waits for the page: no skipWaiting at install, and it answers SKIP_WAITING and VERSION
+ok 8 - the worker waits for the page: no skipWaiting at install, and it answers SKIP_WAITING and VERSION
+  ---
+  duration_ms: 0.215808
+  type: 'test'
+  ...
+# Subtest: a built service worker (PRECACHE written by tools/release/build.js) caches exactly that list and nothing is read for imports
+ok 9 - a built service worker (PRECACHE written by tools/release/build.js) caches exactly that list and nothing is read for imports
+  ---
+  duration_ms: 1.357558
+  type: 'test'
+  ...
+# Subtest: CACHE_URLS: what the page loaded before the worker controlled it is cached once; other origins and already cached files are skipped
+ok 10 - CACHE_URLS: what the page loaded before the worker controlled it is cached once; other origins and already cached files are skipped
+  ---
+  duration_ms: 1.024874
+  type: 'test'
+  ...
+# Subtest: the release switch is never stale: app/config.js and the Firebase settings are network first, the kept copy only when offline
+ok 11 - the release switch is never stale: app/config.js and the Firebase settings are network first, the kept copy only when offline
+  ---
+  duration_ms: 16.876481
+  type: 'test'
+  ...
+# Subtest: the release switch skips the HTTP cache too (cache: no-cache), so a roll back is not held for the max-age
+ok 12 - the release switch skips the HTTP cache too (cache: no-cache), so a roll back is not held for the max-age
+  ---
+  duration_ms: 0.730141
+  type: 'test'
+  ...
+# Subtest: push: the notify engine's message is shown, from our web push and from FCM; an unreadable one still shows something
+ok 13 - push: the notify engine's message is shown, from our web push and from FCM; an unreadable one still shows something
+  ---
+  duration_ms: 3.15574
+  type: 'test'
+  ...
+# Subtest: a tap opens the deep link: each app's own page, Today's screens in the Today page, nothing outside the app
+ok 14 - a tap opens the deep link: each app's own page, Today's screens in the Today page, nothing outside the app
+  ---
+  duration_ms: 0.630589
+  type: 'test'
+  ...
+# Subtest: a tap brings an open window of that page forward, else opens one
+ok 15 - a tap brings an open window of that page forward, else opens one
+  ---
+  duration_ms: 0.881128
+  type: 'test'
+  ...
+# Subtest: every range filter and orderBy in the source is declared, and its index exists
+ok 16 - every range filter and orderBy in the source is declared, and its index exists
+  ---
+  duration_ms: 30.907873
+  type: 'test'
+  ...
+# Subtest: the checker notices a missing index
+ok 17 - the checker notices a missing index
+  ---
+  duration_ms: 0.198484
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 200.799214
+
+
