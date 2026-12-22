@@ -1,0 +1,10 @@
+request: budget-schedule-daylight-mxygd19r by builder
+FAIL 14s #1 node tools/test/ui-check.js app/budget/index.html --widths 1440 --larger --no-toast
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+FAIL 14s #2 node tools/test/ui-check.js app/schedule/index.html --widths 1440 --larger --no-toast
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+PASS 7s #3 node tools/test/ui-check.js app/budget/index.html#budget-forecast --widths 1440 --no-toast
+PASS 7s #4 node tools/test/ui-check.js app/schedule/index.html#schedule-routine --widths 1440 --no-toast

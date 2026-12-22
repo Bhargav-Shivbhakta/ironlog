@@ -1,0 +1,10 @@
+$ node tools/test/ui-check.js app/budget/index.html#budget-forecast --widths 1440 --no-toast
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(64) js:PASS
+  warn overlap: clipped Wrenna8:40AMTue Dec 22Set yo 1812>1440
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(64) js:PASS
+  warn overlap: clipped Wrenna8:40AMTue Dec 22Set yo 1812>1440
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(64) js:PASS
+  warn overlap: clipped Wrenna8:40AMTue Dec 22Set yo 1812>1440
+RESULT: PASS (3 warnings)
+
+
