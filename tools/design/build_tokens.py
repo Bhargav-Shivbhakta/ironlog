@@ -296,6 +296,9 @@ def look_measure():
             for n, v in items(get('color.list.' + th)):
                 for bg in ('bg', 'surface', 'raised'):
                     chk(f'{th} list dot {n} / {bg} (3:1)', v, c[bg], 3.0)
+            for n, v in items(get('color.draw.' + th)):
+                for bg, under in [(k, c[k]) for k in ('bg', 'surface', 'raised')] + [('note ' + k, x['bg']) for k, x in note_colours(th)]:
+                    chk(f'{th} drawing ink {n} / {bg} (3:1)', v, under, 3.0)
             for fg in ('ink', 'ink-2', 'ink-3'):
                 for bg in ('bg', 'surface', 'raised', 'fill', 'sec'):
                     chk(f'{th} {fg} / {bg}', c[fg], c[bg], 4.5)
@@ -550,6 +553,7 @@ def build_css():
         for key, app in items(get('color.app')):
             b.append(app_line(key, app_colours(app, th)))
         b.append(' '.join(f'--color-list-{k}: {v};' for k, v in items(get('color.list.' + th))))
+        b.append(' '.join(f'--ink-{k}: {v};' for k, v in items(get('color.draw.' + th))))
         for key, n in note_colours(th):
             b.append(' '.join(f'--note-{key}-{part}: {v};' for part, v in n.items()))
         return b
