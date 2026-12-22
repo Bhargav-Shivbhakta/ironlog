@@ -37,7 +37,7 @@ async function newRecords(pair) {
   const roots = [`users/${pair.owner}`, `users/${pair.partner}`, `households/${pair.hid}`];
   for (const r of roots) for (const col of await db.doc(r).listCollections()) {
     if (OLD_COLS.test(col.id)) continue;
-    for (const d of (await col.get()).docs) { const v = d.data(); if (!v.migratedFrom) continue; delete v.createdAt; delete v.updatedAt; if (String(v.migratedTime) >= T0) delete v.migratedTime; out[swap(d.ref.path)] = swap(canon(plain(v))); }
+    for (const d of (await col.get()).docs) { const v = d.data(); if (!v.migratedFrom) continue; delete v.createdAt; delete v.updatedAt; if (String(v.migratedTime) >= T0) delete v.migratedTime; out[swap(d.ref.path)] = swap(canon(plain(v))).replace(/"mig_[0-9a-f]{16}"/g, '"<id derived from the uid>"'); }      // e.g. Water sips: hashed from a path that holds the uid
   }
   return out;
 }
@@ -94,14 +94,14 @@ const count = async (col) => (await db.collection(col).get()).size;
   const au = {}; for (const n of Object.keys(ADMIN_PEOPLE)) au[n] = (await auth.createUser({ email: ADMIN_PEOPLE[n].email, password: ADMIN_PEOPLE[n].pw, displayName: n })).uid;
   for (const [p, v] of Object.entries(releaseSample())) await db.doc(`users/${au.carl}/${p}`).set(v);
   const beforeA = await oldTree(au.carl);
-  r = cli('migrate-app.js', ['todo', '--admin', '--people', `carl=${au.carl},dana=${au.dana}`, '--project', PROJECT], '');
+  r = cli('migrate-app.js', ['todo', '--admin', '--people', `alex=${au.carl},sam=${au.dana}`, '--project', PROJECT], '');
   ok(r.code === 2 && /owner-setup/.test(r.out), '--admin before the owner setup: refused (no household)');
   r = cli('owner-setup.js', ['--owner', au.carl, '--partner', au.dana, '--person', 'Jo', '--project', PROJECT, '--mark-verified', '--apply'], 'APPLY\n');
   ok(r.code === 0 && /OWNER SETUP COMPLETE/.test(r.out), '--admin pair: owner-setup --apply');
   const hidA = (await db.doc(`users/${au.carl}`).get()).data().householdId;
-  const adm = ['--admin', '--people', `carl=${au.carl},dana=${au.dana}`, '--project', PROJECT];
+  const adm = ['--admin', '--people', `alex=${au.carl},sam=${au.dana}`, '--project', PROJECT];
   const stranger = (await auth.createUser({ email: 'kim@example.test', password: 'example-pw-kim' })).uid;
-  r = cli('migrate-app.js', ['todo', '--admin', '--people', `carl=${au.carl},kim=${stranger}`, '--project', PROJECT], '');
+  r = cli('migrate-app.js', ['todo', '--admin', '--people', `alex=${au.carl},kim=${stranger}`, '--project', PROJECT], '');
   ok(r.code === 2 && /not in the owners' household: kim/.test(r.out), '--admin: an account outside the household is refused before anything is read');
   for (const app of Object.keys(APPS)) {
     const zone = app === 'clock' ? ['--zone', Intl.DateTimeFormat().resolvedOptions().timeZone] : [];
@@ -120,7 +120,9 @@ const count = async (col) => (await db.collection(col).get()).size;
   ok((await oldTree(au.carl)) === beforeA, '--admin: the old tree is exactly as before');
   const webSet = await newRecords({ owner: uid.alex, partner: uid.sam, hid }), adminSet = await newRecords({ owner: au.carl, partner: au.dana, hid: hidA });
   const differ = Object.keys({ ...webSet, ...adminSet }).filter((k) => webSet[k] !== adminSet[k]);
-  ok(Object.keys(adminSet).length > 0 && differ.length === 0, `--admin wrote exactly the records the signed-in copy wrote through the rules (${Object.keys(adminSet).length} records` + (differ.length ? `; ${differ.length} differ, e.g. ${differ.slice(0, 3).join(', ')}` : '') + ')');
+  // made-up data only: the first differing record's fields are printed to find the cause
+  const fieldsDiffer = (k) => { if (!webSet[k] || !adminSet[k]) return webSet[k] ? 'only in the signed-in copy' : 'only in the admin copy'; const x = JSON.parse(webSet[k]), y = JSON.parse(adminSet[k]); return [...new Set([...Object.keys(x), ...Object.keys(y)])].filter((f) => JSON.stringify(x[f]) !== JSON.stringify(y[f])).map((f) => f + ': ' + JSON.stringify(x[f]).slice(0, 80) + ' vs ' + JSON.stringify(y[f]).slice(0, 80)).join('; '); };
+  ok(Object.keys(adminSet).length > 0 && differ.length === 0, `--admin wrote exactly the records the signed-in copy wrote through the rules (${Object.keys(adminSet).length} records` + (differ.length ? `; ${differ.length} differ, e.g. ${differ.slice(0, 3).map((k) => k + ' (' + fieldsDiffer(k) + ')').join(', ')}` : '') + ')');
   const fails = results.filter((x) => !x[0]).length;
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASS'); process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });
