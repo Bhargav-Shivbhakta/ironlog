@@ -1,0 +1,2 @@
+request: todo-s4-mxywr8k1 by builder
+PASS 66s #1 node tools/release/build.js >/dev/null; node tools/perf/longtasks.js --root dist --doors todo --warm --runs 4 | tee lt.txt; for n in $(grep -oE 'self: A chunk-[A-Z0-9]+' lt.txt | grep -oE 'chunk-[A-Z0-9]+' | sort -u); do f=$(find dist -name $n.js); echo $f; wc -c $f; grep -oE '.{0,200}function A\([^)]*\)\{.{0,500}' $f | head -2; head -c 400 $f; echo; done

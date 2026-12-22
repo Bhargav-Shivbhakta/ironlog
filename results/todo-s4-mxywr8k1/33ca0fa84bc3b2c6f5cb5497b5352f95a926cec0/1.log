@@ -1,0 +1,21 @@
+$ node tools/release/build.js >/dev/null; node tools/perf/longtasks.js --root dist --doors todo --warm --runs 4 | tee lt.txt; for n in $(grep -oE 'self: A chunk-[A-Z0-9]+' lt.txt | grep -oE 'chunk-[A-Z0-9]+' | sort -u); do f=$(find dist -name $n.js); echo $f; wc -c $f; grep -oE '.{0,200}function A\([^)]*\)\{.{0,500}' $f | head -2; head -c 400 $f; echo; done
+## todo phone: 0 task(s) over 50 ms
+## todo phone: 0 task(s) over 50 ms
+## todo phone: 0 task(s) over 50 ms
+## todo phone: 0 task(s) over 50 ms
+## todo laptop: 1 task(s) over 50 ms
+  51 ms at 197 ms
+    steps: layout 43 | paint 3 | style 2
+    self: (program) 51\n    layouts: 43 ms, 5/6 boxes
+## todo laptop: 0 task(s) over 50 ms
+## todo laptop: 0 task(s) over 50 ms
+## todo laptop: 1 task(s) over 50 ms
+  53 ms at 188 ms
+    steps: layout 44 | paint 3 | style 3
+    self: (program) 53\n    layouts: 44 ms, 5/6 boxes
+(node:3249) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/doors/sdk-pins.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
