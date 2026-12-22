@@ -1,0 +1,329 @@
+$ node --test tools/release/release-ops.test.js tools/release/migrate-admin.test.js tools/release/release-tools.test.js
+TAP version 13
+# (node:3087) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/today/settings-look.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: training --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 1 - training --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 59.288289
+  type: 'test'
+  ...
+# Subtest: water --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 2 - water --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 29.905162
+  type: 'test'
+  ...
+# Subtest: today --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 3 - today --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 25.403241
+  type: 'test'
+  ...
+# Subtest: diet --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 4 - diet --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 17.585727
+  type: 'test'
+  ...
+# Subtest: chores --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 5 - chores --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 27.339343
+  type: 'test'
+  ...
+# Subtest: todo --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 6 - todo --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 22.739586
+  type: 'test'
+  ...
+# Subtest: schedule --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 7 - schedule --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 229.205859
+  type: 'test'
+  ...
+# Subtest: budget --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 8 - budget --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 25.891147
+  type: 'test'
+  ...
+# Subtest: grocery --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 9 - grocery --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 36.645683
+  type: 'test'
+  ...
+# Subtest: pledge --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 10 - pledge --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 16.592398
+  type: 'test'
+  ...
+# Subtest: skin --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 11 - skin --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 97.824515
+  type: 'test'
+  ...
+# Subtest: notes --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 12 - notes --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 40.555826
+  type: 'test'
+  ...
+# Subtest: clock --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 13 - clock --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 24.953214
+  type: 'test'
+  ...
+# Subtest: calendar --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 14 - calendar --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 5.588903
+  type: 'test'
+  ...
+# Subtest: admin guard: refuses what the rules refuse an owner (other tree, other household, non-member, old tree, shares, foreign stamps, merge)
+ok 15 - admin guard: refuses what the rules refuse an owner (other tree, other household, non-member, old tree, shares, foreign stamps, merge)
+  ---
+  duration_ms: 0.711392
+  type: 'test'
+  ...
+# Subtest: admin sessions expose no batch, update or delete; a refused write leaves the whole transaction unwritten
+ok 16 - admin sessions expose no batch, update or delete; a refused write leaves the whole transaction unwritten
+  ---
+  duration_ms: 0.584124
+  type: 'test'
+  ...
+# Subtest: admin preflight: every --people account exists and is a member of the old account's household
+ok 17 - admin preflight: every --people account exists and is a member of the old account's household
+  ---
+  duration_ms: 0.749181
+  type: 'test'
+  ...
+# Subtest: migrate-app args: --admin and --confirm COPY (only with --run, only the word COPY); --admin never with --emulator
+ok 18 - migrate-app args: --admin and --confirm COPY (only with --run, only the word COPY); --admin never with --emulator
+  ---
+  duration_ms: 0.465198
+  type: 'test'
+  ...
+# Subtest: migrate-app finish(): dry run writes nothing; --confirm COPY copies without a prompt and ends with VERIFY PASS
+ok 19 - migrate-app finish(): dry run writes nothing; --confirm COPY copies without a prompt and ends with VERIFY PASS
+  ---
+  duration_ms: 3.285075
+  type: 'test'
+  ...
+# Subtest: plan: steps in fixed order, release1 expands, unknown names refused, dry run by default needs no COPY
+ok 20 - plan: steps in fixed order, release1 expands, unknown names refused, dry run by default needs no COPY
+  ---
+  duration_ms: 22.411499
+  type: 'test'
+  ...
+# Subtest: plan: copy happens only in apply mode with COPY typed; turn-on after a copy dry run is refused; turn-on alone verifies first
+ok 21 - plan: copy happens only in apply mode with COPY typed; turn-on after a copy dry run is refused; turn-on alone verifies first
+  ---
+  duration_ms: 0.335117
+  type: 'test'
+  ...
+# Subtest: plan: doors from apps (water and clock are their own doors); the Today door only with today, calendar and notes; a rollback may take it out alone
+ok 22 - plan: doors from apps (water and clock are their own doors); the Today door only with today, calendar and notes; a rollback may take it out alone
+  ---
+  duration_ms: 0.559833
+  type: 'test'
+  ...
+# Subtest: plan CLI: outputs for the workflow, errors as ::error:: lines
+ok 23 - plan CLI: outputs for the workflow, errors as ::error:: lines
+  ---
+  duration_ms: 90.332459
+  type: 'test'
+  ...
+# Subtest: OWNER_UIDS: two name=uid pairs, the old login first; bad shapes refused; every value masked
+ok 24 - OWNER_UIDS: two name=uid pairs, the old login first; bad shapes refused; every value masked
+  ---
+  duration_ms: 1.445649
+  type: 'test'
+  ...
+# Subtest: indexes: the project index list equal to the file = nothing to delete; an extra live index or field override is counted (__name__ ignored)
+ok 25 - indexes: the project index list equal to the file = nothing to delete; an extra live index or field override is counted (__name__ ignored)
+  ---
+  duration_ms: 36.289437
+  type: 'test'
+  ...
+# Subtest: RELEASED: add keeps order and skips repeats, remove, clear; unknown door ids refused; the shipped file parses
+ok 26 - RELEASED: add keeps order and skips repeats, remove, clear; unknown door ids refused; the shipped file parses
+  ---
+  duration_ms: 0.677499
+  type: 'test'
+  ...
+# Subtest: cache versions: CACHE_NAME +1 (never below --above), ?v= of the three release scripts only, stamps checked
+ok 27 - cache versions: CACHE_NAME +1 (never below --above), ?v= of the three release scripts only, stamps checked
+  ---
+  duration_ms: 0.518784
+  type: 'test'
+  ...
+# Subtest: routing patch: pack (deletion as a checked header, gzip, base64, under the secret limit), apply from memory, already applied = skipped
+ok 28 - routing patch: pack (deletion as a checked header, gzip, base64, under the secret limit), apply from memory, already applied = skipped
+  ---
+  duration_ms: 49.683826
+  type: 'test'
+  ...
+# Subtest: routing patch: refused (nothing changed) when it does not fit main or the deleted file is not the expected one
+ok 29 - routing patch: refused (nothing changed) when it does not fit main or the deleted file is not the expected one
+  ---
+  duration_ms: 91.510538
+  type: 'test'
+  ...
+# Subtest: privacy: the applied routing + RELEASED + bumps add nothing new; a new name, an email, a uid-like token or an OWNER_UIDS value is caught (line numbers only)
+ok 30 - privacy: the applied routing + RELEASED + bumps add nothing new; a new name, an email, a uid-like token or an OWNER_UIDS value is caught (line numbers only)
+  ---
+  duration_ms: 203.501638
+  type: 'test'
+  ...
+# Subtest: privacy --base: a routing rollback may bring back the old files (their words were public before the release)
+ok 31 - privacy --base: a routing rollback may bring back the old files (their words were public before the release)
+  ---
+  duration_ms: 77.083354
+  type: 'test'
+  ...
+# Subtest: live probe: compares the live config, sw.js, Hub page and doors with this checkout
+ok 32 - live probe: compares the live config, sw.js, Hub page and doors with this checkout
+  ---
+  duration_ms: 1.919108
+  type: 'test'
+  ...
+# Subtest: live rules: rollback file or this firestore.rules = go; anything else = stop; read through the Rules API
+ok 33 - live rules: rollback file or this firestore.rules = go; anything else = stop; read through the Rules API
+  ---
+  duration_ms: 7.670232
+  type: 'test'
+  ...
+# Subtest: preflight: permissions per step with the role to add; a permission Google does not know is asked one by one
+ok 34 - preflight: permissions per step with the role to add; a permission Google does not know is asked one by one
+  ---
+  duration_ms: 1.240105
+  type: 'test'
+  ...
+# Subtest: workflow: manual only, both jobs behind the release environment, dry run by default, actions pinned, no input or secret inside a script
+ok 35 - workflow: manual only, both jobs behind the release environment, dry run by default, actions pinned, no input or secret inside a script
+  ---
+  duration_ms: 2.180877
+  type: 'test'
+  ...
+# Subtest: workflow step "1 Backup": the dry run calls no write; apply mode does the writes
+ok 36 - workflow step "1 Backup": the dry run calls no write; apply mode does the writes
+  ---
+  duration_ms: 40.80558
+  type: 'test'
+  ...
+# Subtest: workflow step "2 Legacy owners list": the dry run calls no write; apply mode does the writes
+ok 37 - workflow step "2 Legacy owners list": the dry run calls no write; apply mode does the writes
+  ---
+  duration_ms: 88.55101
+  type: 'test'
+  ...
+# Subtest: workflow step "3 Rules and storage rules": the dry run calls no write; apply mode does the writes
+ok 38 - workflow step "3 Rules and storage rules": the dry run calls no write; apply mode does the writes
+  ---
+  duration_ms: 23.036892
+  type: 'test'
+  ...
+# Subtest: workflow step "4 Indexes": the dry run calls no write; apply mode does the writes
+ok 39 - workflow step "4 Indexes": the dry run calls no write; apply mode does the writes
+  ---
+  duration_ms: 87.83431
+  type: 'test'
+  ...
+# Subtest: workflow step "5 Functions": the dry run calls no write; apply mode does the writes
+ok 40 - workflow step "5 Functions": the dry run calls no write; apply mode does the writes
+  ---
+  duration_ms: 426.515973
+  type: 'test'
+  ...
+# Subtest: workflow step "6 Owner setup": the dry run calls no write; apply mode does the writes
+ok 41 - workflow step "6 Owner setup": the dry run calls no write; apply mode does the writes
+  ---
+  duration_ms: 138.160168
+  type: 'test'
+  ...
+# Subtest: workflow step "7 Data copy": the dry run calls no write; apply mode does the writes
+ok 42 - workflow step "7 Data copy": the dry run calls no write; apply mode does the writes
+  ---
+  duration_ms: 95.744258
+  type: 'test'
+  ...
+# Subtest: workflow step "4 Indexes": stops before any deploy when the project has an index the file lacks
+ok 43 - workflow step "4 Indexes": stops before any deploy when the project has an index the file lacks
+  ---
+  duration_ms: 40.842319
+  type: 'test'
+  ...
+# Subtest: workflow step "5 Functions": missing secrets listed in the summary, created as off only on apply, never a failure
+ok 44 - workflow step "5 Functions": missing secrets listed in the summary, created as off only on apply, never a failure
+  ---
+  duration_ms: 259.106585
+  type: 'test'
+  ...
+# Subtest: workflow step "7 Data copy": clock needs the owners' time zone; the copy runs only with COPY
+ok 45 - workflow step "7 Data copy": clock needs the owners' time zone; the copy runs only with COPY
+  ---
+  duration_ms: 69.282116
+  type: 'test'
+  ...
+# Subtest: workflow step "7 Data copy": before the owner setup a dry run notes it and goes on; an apply run stops
+ok 46 - workflow step "7 Data copy": before the owner setup a dry run notes it and goes on; an apply run stops
+  ---
+  duration_ms: 72.159474
+  type: 'test'
+  ...
+# Subtest: migrate-app: dry run by default; people map; --old must be one of them; --run and --verify are exclusive
+ok 47 - migrate-app: dry run by default; people map; --old must be one of them; --run and --verify are exclusive
+  ---
+  duration_ms: 2.466375
+  type: 'test'
+  ...
+# Subtest: migrate-app reads the public web settings from assets/firebase-config.js (the one copy)
+ok 48 - migrate-app reads the public web settings from assets/firebase-config.js (the one copy)
+  ---
+  duration_ms: 0.535901
+  type: 'test'
+  ...
+# Subtest: owner-setup: dry run by default, two accounts required, --until parsed, names only typed
+ok 49 - owner-setup: dry run by default, two accounts required, --until parsed, names only typed
+  ---
+  duration_ms: 0.333534
+  type: 'test'
+  ...
+# Subtest: secrets-check: every secret the functions define, missing ones listed (names only)
+ok 50 - secrets-check: every secret the functions define, missing ones listed (names only)
+  ---
+  duration_ms: 0.255259
+  type: 'test'
+  ...
+# Subtest: the app registry never writes the old tree, share settings, membership or the user doc
+ok 51 - the app registry never writes the old tree, share settings, membership or the user doc
+  ---
+  duration_ms: 1.333218
+  type: 'test'
+  ...
+# Subtest: rules-diff: the live rule as the console shows it (other spacing, comments, quotes) equals the rollback file; any change is caught
+ok 52 - rules-diff: the live rule as the console shows it (other spacing, comments, quotes) equals the rollback file; any change is caught
+  ---
+  duration_ms: 1.53575
+  type: 'test'
+  ...
+1..52
+# tests 52
+# suites 0
+# pass 52
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2020.063843
+
+
