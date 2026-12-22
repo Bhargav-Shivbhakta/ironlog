@@ -1,0 +1,16 @@
+$ node tools/test/door-today.js
+door 390
+  ok   every widget has its body within 15 s
+  ok   the task due today keeps its row in the widget (shown)
+  ok   no task is in both the morning pick and the To-Do widget of one screen
+  ok   pick row: shown without a To-Do widget, stepped back beside it, returns on Show {"none":"false,false,false","shown":"true,true,false","clipped":"false,false,false"}
+  ok   no JS errors
+door 1440
+  ok   every widget has its body within 15 s
+  ok   the task due today keeps its row in the widget (shown)
+  ok   no task is in both the morning pick and the To-Do widget of one screen
+  ok   pick row: shown without a To-Do widget, stepped back beside it, returns on Show {"none":"false,false,false","shown":"true,true,false","clipped":"false,false,false"}
+  ok   no JS errors
+all passed
+
+

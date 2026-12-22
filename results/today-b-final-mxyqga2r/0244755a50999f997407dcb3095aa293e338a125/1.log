@@ -1,0 +1,3 @@
+$ rm -rf /tmp/before && mkdir -p /tmp/before && tar --exclude=node_modules --exclude=.git -cf - . | tar -xf - -C /tmp/before && for f in today.js dedupe.js sheets.js today.css; do cp tools/perf/zz-b-${f} /tmp/before/features/today/$f; done
+
+
