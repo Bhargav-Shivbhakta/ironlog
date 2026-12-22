@@ -1,0 +1,132 @@
+$ node tools/test/tmp-cal-hub2.js; node tools/test/tmp-cal-hub2.js; node tools/test/tmp-cal-hub2.js
+INFO visible calendar widget heads on Today hub 390 | 1
+TAP open Calendar from its Today widget: longest task 0 ms, input-to-paint 16 ms
+INFO hash hub 390 | #calendar
+TAP view day: longest task 79 ms, input-to-paint 16 ms
+TAP view week: longest task 0 ms, input-to-paint 16 ms
+TAP view month: longest task 0 ms, input-to-paint 16 ms
+TAP view list: longest task 0 ms, input-to-paint 16 ms
+TAP Add: longest task 0 ms, input-to-paint 16 ms
+TAP More menu: longest task 0 ms, input-to-paint 40 ms
+TAP open an item: longest task 0 ms, input-to-paint 16 ms
+TAP scroll: longest task 0 ms, input-to-paint 0 ms
+FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 390 | worst 79 ms
+PASS A10 tap feedback <= 100 ms (4x CPU) hub 390 | worst 40 ms
+INFO controls on the Calendar page hub 390 | open|calendar, cal.wk|-1, cal.wk|1, cal.menu|more, cal.view|L, cal.day|2026-12-21, cal.day|2026-12-22, cal.day|2026-12-23, cal.day|2026-12-24, cal.day|2026-12-25, cal.day|2026-12-26, cal.day|2026-12-27, cal.item|routine:2026-12-22:3, cal.item|routine:2026-12-22:4, cal.item|routine:2026-12-22:5, cal.item|routine:2026-12-22:6, cal.item|routine:2026-12-22:7, cal.browse|list, cal.who|both, cal.who|me, cal.who|partneronly, cal.add
+PASS A3 the Calendar page itself has Add hub 390
+PASS A3 the Calendar page offers Day / Week / Month / List hub 390
+PASS no JS errors hub 390
+TAP open Calendar from the rail: longest task 0 ms, input-to-paint 24 ms
+INFO hash hub 1440 | #calendar
+TAP Add: longest task 50 ms, input-to-paint 24 ms
+TAP save the new event: longest task 72 ms, input-to-paint 88 ms
+TAP next month: longest task 0 ms, input-to-paint 16 ms
+TAP previous month: longest task 0 ms, input-to-paint 16 ms
+TAP view week: longest task 0 ms, input-to-paint 16 ms
+TAP view day: longest task 0 ms, input-to-paint 16 ms
+TAP view list: longest task 0 ms, input-to-paint 16 ms
+TAP view month: longest task 0 ms, input-to-paint 16 ms
+TAP open an item: longest task 0 ms, input-to-paint 48 ms
+TAP Show: longest task 0 ms, input-to-paint 32 ms
+TAP More menu: longest task 0 ms, input-to-paint 40 ms
+TAP scroll: longest task 0 ms, input-to-paint 0 ms
+FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 1440 | worst 72 ms
+PASS A10 tap feedback <= 100 ms (4x CPU) hub 1440 | worst 88 ms
+INFO controls on the Calendar page hub 1440 | cal.mo|-1, cal.mo|1, cal.today, cal.who|both, cal.who|me, cal.who|partneronly, cal.p.show, cal.add, cal.menu|more, cal.p.tab|month, cal.p.tab|week, cal.p.tab|day, cal.p.tab|list, cal.lday|2026-11-30, cal.p.pop|routine:2026-11-30:0, cal.p.pop|routine:2026-11-30:1, cal.p.pop|routine:2026-11-30:2, cal.lday|2026-12-01, cal.p.pop|routine:2026-12-01:0, cal.p.pop|routine:2026-12-01:1, cal.p.pop|routine:2026-12-01:2, cal.lday|2026-12-02, cal.p.pop|routine:2026-12-02:0, cal.p.pop|routine:2026-12-02:1, cal.p.pop|routine:2026-12-02:2, cal.lday|2026-12-03, cal.p.pop|routine:2026-12-03:0, cal.p.pop|routine:2026-12-03:1, cal.p.pop|routine:2026-12-03:2, cal.lday|2026-12-04, cal.p.pop|routine:2026-12-04:0, 
+PASS A3 the Calendar page itself has Add hub 1440
+PASS A3 the Calendar page offers Day / Week / Month / List hub 1440
+PASS no JS errors hub 1440
+PASS A9 view-only: the partner’s event cannot be dragged
+INFO partner event sheet actions | sheet.close, cal.map, cal.tpl.save, cal.map
+PASS A9 view-only: no Edit, Delete or Move on the partner’s event | sheet.close, cal.map, cal.tpl.save, cal.map
+PASS A9 view-only: Add offers no "Whose calendar" | New event Event Birthday or yearly day Say it in plain words This fills the for
+PASS no JS errors (view-only)
+2 FAIL
+INFO visible calendar widget heads on Today hub 390 | 1
+TAP open Calendar from its Today widget: longest task 0 ms, input-to-paint 16 ms
+INFO hash hub 390 | #calendar
+TAP view day: longest task 0 ms, input-to-paint 16 ms
+TAP view week: longest task 0 ms, input-to-paint 16 ms
+TAP view month: longest task 0 ms, input-to-paint 16 ms
+TAP view list: longest task 0 ms, input-to-paint 16 ms
+TAP Add: longest task 0 ms, input-to-paint 16 ms
+TAP More menu: longest task 0 ms, input-to-paint 32 ms
+TAP open an item: longest task 0 ms, input-to-paint 16 ms
+TAP scroll: longest task 0 ms, input-to-paint 0 ms
+PASS A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 390 | worst 0 ms
+PASS A10 tap feedback <= 100 ms (4x CPU) hub 390 | worst 32 ms
+INFO controls on the Calendar page hub 390 | open|calendar, cal.wk|-1, cal.wk|1, cal.menu|more, cal.view|L, cal.day|2026-12-21, cal.day|2026-12-22, cal.day|2026-12-23, cal.day|2026-12-24, cal.day|2026-12-25, cal.day|2026-12-26, cal.day|2026-12-27, cal.item|routine:2026-12-22:3, cal.item|routine:2026-12-22:4, cal.item|routine:2026-12-22:5, cal.item|routine:2026-12-22:6, cal.item|routine:2026-12-22:7, cal.browse|list, cal.who|both, cal.who|me, cal.who|partneronly, cal.add
+PASS A3 the Calendar page itself has Add hub 390
+PASS A3 the Calendar page offers Day / Week / Month / List hub 390
+PASS no JS errors hub 390
+TAP open Calendar from the rail: longest task 0 ms, input-to-paint 24 ms
+INFO hash hub 1440 | #calendar
+TAP Add: longest task 55 ms, input-to-paint 32 ms
+TAP save the new event: longest task 73 ms, input-to-paint 88 ms
+TAP next month: longest task 0 ms, input-to-paint 16 ms
+TAP previous month: longest task 0 ms, input-to-paint 16 ms
+TAP view week: longest task 0 ms, input-to-paint 16 ms
+TAP view day: longest task 0 ms, input-to-paint 16 ms
+TAP view list: longest task 0 ms, input-to-paint 16 ms
+TAP view month: longest task 0 ms, input-to-paint 16 ms
+TAP open an item: longest task 0 ms, input-to-paint 32 ms
+TAP Show: longest task 0 ms, input-to-paint 32 ms
+TAP More menu: longest task 0 ms, input-to-paint 40 ms
+TAP scroll: longest task 0 ms, input-to-paint 0 ms
+FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 1440 | worst 73 ms
+PASS A10 tap feedback <= 100 ms (4x CPU) hub 1440 | worst 88 ms
+INFO controls on the Calendar page hub 1440 | cal.mo|-1, cal.mo|1, cal.today, cal.who|both, cal.who|me, cal.who|partneronly, cal.p.show, cal.add, cal.menu|more, cal.p.tab|month, cal.p.tab|week, cal.p.tab|day, cal.p.tab|list, cal.lday|2026-11-30, cal.p.pop|routine:2026-11-30:0, cal.p.pop|routine:2026-11-30:1, cal.p.pop|routine:2026-11-30:2, cal.lday|2026-12-01, cal.p.pop|routine:2026-12-01:0, cal.p.pop|routine:2026-12-01:1, cal.p.pop|routine:2026-12-01:2, cal.lday|2026-12-02, cal.p.pop|routine:2026-12-02:0, cal.p.pop|routine:2026-12-02:1, cal.p.pop|routine:2026-12-02:2, cal.lday|2026-12-03, cal.p.pop|routine:2026-12-03:0, cal.p.pop|routine:2026-12-03:1, cal.p.pop|routine:2026-12-03:2, cal.lday|2026-12-04, cal.p.pop|routine:2026-12-04:0, 
+PASS A3 the Calendar page itself has Add hub 1440
+PASS A3 the Calendar page offers Day / Week / Month / List hub 1440
+PASS no JS errors hub 1440
+PASS A9 view-only: the partner’s event cannot be dragged
+INFO partner event sheet actions | sheet.close, cal.map, cal.tpl.save, cal.map
+PASS A9 view-only: no Edit, Delete or Move on the partner’s event | sheet.close, cal.map, cal.tpl.save, cal.map
+PASS A9 view-only: Add offers no "Whose calendar" | New event Event Birthday or yearly day Say it in plain words This fills the for
+PASS no JS errors (view-only)
+1 FAIL
+INFO visible calendar widget heads on Today hub 390 | 1
+TAP open Calendar from its Today widget: longest task 0 ms, input-to-paint 24 ms
+INFO hash hub 390 | #calendar
+TAP view day: longest task 0 ms, input-to-paint 16 ms
+TAP view week: longest task 0 ms, input-to-paint 16 ms
+TAP view month: longest task 0 ms, input-to-paint 16 ms
+TAP view list: longest task 0 ms, input-to-paint 16 ms
+TAP Add: longest task 0 ms, input-to-paint 16 ms
+TAP More menu: longest task 0 ms, input-to-paint 32 ms
+TAP open an item: longest task 0 ms, input-to-paint 16 ms
+TAP scroll: longest task 0 ms, input-to-paint 0 ms
+PASS A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 390 | worst 0 ms
+PASS A10 tap feedback <= 100 ms (4x CPU) hub 390 | worst 32 ms
+INFO controls on the Calendar page hub 390 | open|calendar, cal.wk|-1, cal.wk|1, cal.menu|more, cal.view|L, cal.day|2026-12-21, cal.day|2026-12-22, cal.day|2026-12-23, cal.day|2026-12-24, cal.day|2026-12-25, cal.day|2026-12-26, cal.day|2026-12-27, cal.item|routine:2026-12-22:3, cal.item|routine:2026-12-22:4, cal.item|routine:2026-12-22:5, cal.item|routine:2026-12-22:6, cal.item|routine:2026-12-22:7, cal.browse|list, cal.who|both, cal.who|me, cal.who|partneronly, cal.add
+PASS A3 the Calendar page itself has Add hub 390
+PASS A3 the Calendar page offers Day / Week / Month / List hub 390
+PASS no JS errors hub 390
+TAP open Calendar from the rail: longest task 0 ms, input-to-paint 32 ms
+INFO hash hub 1440 | #calendar
+TAP Add: longest task 53 ms, input-to-paint 24 ms
+TAP save the new event: longest task 75 ms, input-to-paint 96 ms
+TAP next month: longest task 0 ms, input-to-paint 16 ms
+TAP previous month: longest task 0 ms, input-to-paint 16 ms
+TAP view week: longest task 0 ms, input-to-paint 16 ms
+TAP view day: longest task 0 ms, input-to-paint 16 ms
+TAP view list: longest task 0 ms, input-to-paint 16 ms
+TAP view month: longest task 0 ms, input-to-paint 16 ms
+TAP open an item: longest task 0 ms, input-to-paint 32 ms
+TAP Show: longest task 0 ms, input-to-paint 32 ms
+TAP More menu: longest task 0 ms, input-to-paint 40 ms
+TAP scroll: longest task 0 ms, input-to-paint 0 ms
+FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 1440 | worst 75 ms
+PASS A10 tap feedback <= 100 ms (4x CPU) hub 1440 | worst 96 ms
+INFO controls on the Calendar page hub 1440 | cal.mo|-1, cal.mo|1, cal.today, cal.who|both, cal.who|me, cal.who|partneronly, cal.p.show, cal.add, cal.menu|more, cal.p.tab|month, cal.p.tab|week, cal.p.tab|day, cal.p.tab|list, cal.lday|2026-11-30, cal.p.pop|routine:2026-11-30:0, cal.p.pop|routine:2026-11-30:1, cal.p.pop|routine:2026-11-30:2, cal.lday|2026-12-01, cal.p.pop|routine:2026-12-01:0, cal.p.pop|routine:2026-12-01:1, cal.p.pop|routine:2026-12-01:2, cal.lday|2026-12-02, cal.p.pop|routine:2026-12-02:0, cal.p.pop|routine:2026-12-02:1, cal.p.pop|routine:2026-12-02:2, cal.lday|2026-12-03, cal.p.pop|routine:2026-12-03:0, cal.p.pop|routine:2026-12-03:1, cal.p.pop|routine:2026-12-03:2, cal.lday|2026-12-04, cal.p.pop|routine:2026-12-04:0, 
+PASS A3 the Calendar page itself has Add hub 1440
+PASS A3 the Calendar page offers Day / Week / Month / List hub 1440
+PASS no JS errors hub 1440
+PASS A9 view-only: the partner’s event cannot be dragged
+INFO partner event sheet actions | sheet.close, cal.map, cal.tpl.save, cal.map
+PASS A9 view-only: no Edit, Delete or Move on the partner’s event | sheet.close, cal.map, cal.tpl.save, cal.map
+PASS A9 view-only: Add offers no "Whose calendar" | New event Event Birthday or yearly day Say it in plain words This fills the for
+PASS no JS errors (view-only)
+1 FAIL
+
+
