@@ -1,0 +1,7 @@
+request: cpc30-clock-mxyx1pqb by builder
+PASS 33s #1 node tools/test/launch/a6-keys.js clock
+PASS 66s #2 node tools/test/launch/a11-offline.js clock
+PASS 62s #3 node tools/test/ui-check.js "features/clock/dev.html?widgets=clock:L" --widths 390,820,1440 --larger
+PASS 47s #4 node tools/test/ui-check.js "features/clock/dev.html?widgets=clock:S,clock:M" --widths 390,1440 --larger
+PASS 14s #5 node tools/test/ui-check.js "app/clock/index.html" --widths 390,1440
+TIMEOUT 900s #6 node tools/test/clock-pledge-chores-launch.js focus ok history chores view
