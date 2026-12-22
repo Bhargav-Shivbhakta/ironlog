@@ -1,0 +1,6 @@
+$ R=$PWD; mkdir -p /tmp/h && git fetch -q origin main && git archive FETCH_HEAD | tar -x -C /tmp/h && cp tools/test/tmp-cal-two.json /tmp/h/two.json && cd /tmp/h && node tools/test/training-taps.js /tmp/h/two.json --page 'features/calendar/dev.html?widgets=calendar:L' --widths 1440
+FAIL precision 1440 | weekly 3 taps | L: turn alerts on (More, Settings, switch) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | weekly 3 taps | L: make a private subscribe link (More, Share, Make a link) | locator.waitFor: Timeout 2500ms exceeded.
+two.json: 2 job runs, 0 passed, 2 failed; 2 jobs (0 daily, max -Infinity taps; 2 weekly, max 3 taps)
+
+
