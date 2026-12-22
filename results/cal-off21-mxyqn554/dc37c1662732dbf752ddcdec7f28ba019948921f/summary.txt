@@ -1,0 +1,8 @@
+request: cal-off21-mxyqn554 by builder
+FAIL 143s #1 firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js > /tmp/e2e.log 2>&1; node features/calendar/check/offline.js > /tmp/off.txt 2>&1; s=\$?; grep -E '^(FAIL|note)' /tmp/off.txt | sed 's/^note/FAIL note/' | sed 's/\"console\".*//' | sed 's/\"widget\":\"[^\"]*\",//' | cut -c1-900; exit \$s"
+    FAIL note: after Add: {"toast":[],"sheet":[]}
+    FAIL note: "Online lunch" showed after 6061 ms
+    FAIL the add sheet took 6834 ms to open (limit 3000) | passed so far: a reload keeps the person signed in; online: an event added with Add reaches ; offline: the door opens and shows today; offline: views switch with no page error | DIAG {"url":"#calendar","state":"ready","sheet":["New event Event Birthday or yearly day Say it in plain words This fills the form. Check it, then add. Title Day · Today, 22 December M 21 , Monday 21 December, nothing T 22 , Tuesday 22 December, Today, 1 item W 23 , Wednesday 23 December, nothing T 24 , Thursday 24 December, nothing F 25 , Friday 25 December, nothing S 26 , Saturday 26 December, nothing S 27 , Sunday 27 December, nothing All day "],"toast":[],"sw":true,"errors":[],
+    FAIL note: after Add: {"toast":[],"sheet":[]}
+    FAIL note: "Offline dinner" showed after 2772 ms
+    FAIL note: "Offline dinner" showed after 4045 ms
