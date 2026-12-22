@@ -1,0 +1,149 @@
+$ bash tools/perf/_before/dbg.sh
+requests before ready (1434 ms):
+      7    4.1 KB gz  app/training/index.html?seed=0
+    215   16.2 KB gz  design/kit/index-M5YA4MAG.css
+    462    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    463    7.2 KB gz  features/today/today-YNFWKT73.css
+    464    1.0 KB gz  app/config.js
+    685   48.9 KB gz  assets/chunk-NC22PZBS.js
+    685    0.1 KB gz  assets/chunk-KMN2SOLX.js
+    685    0.1 KB gz  assets/chunk-FZC3VI3M.js
+    686    0.1 KB gz  assets/chunk-BGVUR7AY.js
+    686    2.0 KB gz  assets/chunk-FEBTS4T7.js
+    687    2.6 KB gz  assets/chunk-BJJO6V3I.js
+    687    0.0 KB gz  assets/boot-K5YPHJRU.js
+   1206    0.9 KB gz  features/today/today-settings-QM5NDMNO.css
+   1207    0.1 KB gz  assets/chunk-A77RYPJU.js
+   1208    0.1 KB gz  assets/chunk-OOSWOW3L.js
+requests before ready (236 ms):
+
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 1. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| training | 756 | 304 | 85 | 81 | 1.43 | 0.24 | 0.61 | - | - | 1.48 | 1 / 70 | 1 / 55 | 0 | 0 | BYTES LONGTASK |
+## training phone: 2 task(s) over 45 ms
+  61 ms at 167 ms
+    steps: 
+    self: deviceZone chunk-LNPGQIDT.js:1337 64
+  67 ms at 276 ms
+    steps: layout 33 | html 5
+    self: wide2 chunk-LNPGQIDT.js:4308 35 | draw chunk-LNPGQIDT.js:3248 6 | link chunk-LNPGQIDT.js:2542 3 | enterApp chunk-LNPGQIDT.js:4297 3 | clockWords chunk-LNPGQIDT.js:2788 2\n    layouts: 33 ms, 5/6 boxes
+## training phone: 1 task(s) over 45 ms
+  59 ms at 215 ms
+    steps: layout 27 | html 4
+    self: wide2 chunk-LNPGQIDT.js:4308 27 | draw chunk-LNPGQIDT.js:3248 6 | link chunk-LNPGQIDT.js:2542 3 | (program) 3 | enterApp chunk-LNPGQIDT.js:4297 2 | apply chunk-LNPGQIDT.js:1584 2\n    layouts: 27 ms, 5/6 boxes
+## budget phone: 1 task(s) over 45 ms
+  52 ms at 213 ms
+    steps: layout 25 | html 4
+    self: wide2 chunk-LNPGQIDT.js:4308 26 | draw chunk-LNPGQIDT.js:3248 7\n    layouts: 25 ms, 5/6 boxes
+## budget phone: 2 task(s) over 45 ms
+  45 ms at 137 ms
+    steps: 
+    self: deviceZone chunk-LNPGQIDT.js:1337 45
+  59 ms at 223 ms
+    steps: layout 26 | html 4
+    self: wide2 chunk-LNPGQIDT.js:4308 28 | draw chunk-LNPGQIDT.js:3248 8 | devOwned chunk-LNPGQIDT.js:30 2\n    layouts: 26 ms, 5/6 boxes
+## training laptop: 3 task(s) over 45 ms
+  52 ms at 163 ms
+    steps: 
+    self: deviceZone chunk-LNPGQIDT.js:1337 51
+  69 ms at 368 ms
+    steps: layout 57 | style 5 | paint 4
+    self: (program) 69\n    layouts: 57 ms, 5/6 boxes
+  56 ms at 911 ms
+    steps: layout 32
+    self: (anon) chunk-OTONLE57.js:36 38 | norm chunk-322RHXSQ.js:5 5 | (anon) chunk-322RHXSQ.js:8 3 | today chunk-BYUCZHMU.js:382 3\n    layouts: 32 ms, 11/265 boxes
+## training laptop: 7 task(s) over 45 ms
+  60 ms at 35 ms
+    steps: 
+    self: 
+  46 ms at 95 ms
+    steps: css parse 4
+    self: (program) 46
+  148 ms at 148 ms
+    steps: 
+    self: 
+  63 ms at 798 ms
+    steps: layout 52 | style 4 | paint 3
+    self: (program) 64\n    layouts: 52 ms, 5/6 boxes
+  233 ms at 971 ms
+    steps: layout 227 | paint 2
+    self: (program) 233\n    layouts: 227 ms, 272/281 boxes
+  113 ms at 1544 ms
+    steps: 
+    self: (program) 112
+  48 ms at 1791 ms
+    steps: layout 27 | style 2 | html 2
+    self: (anon) chunk-OTONLE57.js:36 32 | (anon) chunk-322RHXSQ.js:8 5 | today chunk-BYUCZHMU.js:382 2\n    layouts: 27 ms, 11/265 boxes
+## budget laptop: 1 task(s) over 45 ms
+  64 ms at 298 ms
+    steps: layout 53 | paint 4 | style 3
+    self: (program) 63\n    layouts: 52 ms, 5/6 boxes
+## budget laptop: 1 task(s) over 45 ms
+  65 ms at 295 ms
+    steps: layout 54 | paint 4 | style 4
+    self: (program) 64\n    layouts: 54 ms, 5/6 boxes
+===== BEFORE (this change undone)
+## training phone: 2 task(s) over 45 ms
+  48 ms at 234 ms
+    steps: 
+    self: deviceZone chunk-4H4FZE22.js:63 48
+  64 ms at 332 ms
+    steps: layout 31 | html 5
+    self: wide chunk-COCPTU3I.js:32 33 | draw chunk-R3DZXCQT.js:229 8\n    layouts: 31 ms, 5/6 boxes
+## training phone: 2 task(s) over 45 ms
+  57 ms at 258 ms
+    steps: layout 26 | html 4
+    self: wide chunk-COCPTU3I.js:32 27 | draw chunk-R3DZXCQT.js:229 8 | link boot-NULBK6JB.js:972 4 | (idle) 3 | enterApp chunk-COCPTU3I.js:21 2\n    layouts: 26 ms, 5/6 boxes
+  52 ms at 372 ms
+    steps: layout 20 | style 5 | html 3
+    self: pageSize chunk-R3DZXCQT.js:147 19 | paintSkies chunk-R3DZXCQT.js:93 18 | wide chunk-COCPTU3I.js:32 7 | draw chunk-R3DZXCQT.js:229 6\n    layouts: 15 ms, 63/67 boxes
+## budget phone: 1 task(s) over 45 ms
+  52 ms at 248 ms
+    steps: layout 27 | html 3
+    self: wide chunk-COCPTU3I.js:32 28 | draw chunk-R3DZXCQT.js:229 6\n    layouts: 27 ms, 5/6 boxes
+## budget phone: 1 task(s) over 45 ms
+  51 ms at 236 ms
+    steps: layout 24 | html 4
+    self: wide chunk-COCPTU3I.js:32 25 | draw chunk-R3DZXCQT.js:229 6 | boot boot-NULBK6JB.js:798 2\n    layouts: 24 ms, 5/6 boxes
+## training laptop: 2 task(s) over 45 ms
+  67 ms at 338 ms
+    steps: layout 56 | style 4 | paint 3
+    self: (program) 68\n    layouts: 56 ms, 5/6 boxes
+  46 ms at 826 ms
+    steps: layout 28
+    self: (anon) chunk-MLMCW2O3.js:38 33 | (anon) chunk-BRO56WBP.js:8 3 | norm chunk-BRO56WBP.js:5 2\n    layouts: 28 ms, 11/265 boxes
+## training laptop: 2 task(s) over 45 ms
+  62 ms at 346 ms
+    steps: layout 51 | paint 4 | style 4
+    self: (program) 61\n    layouts: 51 ms, 5/6 boxes
+  45 ms at 853 ms
+    steps: layout 26 | html 3 | style 2
+    self: (anon) chunk-MLMCW2O3.js:38 31 | openLibrary chunk-BRO56WBP.js:7 2 | (anon) chunk-BRO56WBP.js:8 2\n    layouts: 26 ms, 11/265 boxes
+## budget laptop: 1 task(s) over 45 ms
+  63 ms at 326 ms
+    steps: layout 51 | paint 4 | style 3
+    self: (program) 62\n    layouts: 51 ms, 5/6 boxes
+## budget laptop: 1 task(s) over 45 ms
+  63 ms at 317 ms
+    steps: layout 52 | paint 4 | style 3
+    self: (program) 63\n    layouts: 52 ms, 5/6 boxes
+(node:3280) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3305) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+training phone cold ready 1.43 warm 0.24
+(node:3602) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
