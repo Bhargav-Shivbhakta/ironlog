@@ -1,0 +1,7 @@
+$ node tools/test/training-taps.js tools/test/jobs/schedule-l.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390
+FAIL precision 390 | daily  0 taps | L: 1 See today with now, done and missed | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | daily  0 taps | L: 29 Focus on a block (open the block, Focus) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: 30 Pause the focus session (block, Focus, Pause) | locator.click: Timeout 3000ms exceeded.
+schedule-l.json: 50 job runs, 47 passed, 3 failed; 50 jobs (18 daily, max 2 taps; 32 weekly, max 3 taps)
+
+

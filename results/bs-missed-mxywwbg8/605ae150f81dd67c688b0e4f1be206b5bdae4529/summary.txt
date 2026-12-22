@@ -1,0 +1,10 @@
+request: bs-missed-mxywwbg8 by builder
+FAIL 184s #1 node tools/test/training-taps.js tools/test/jobs/schedule-l.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390
+    FAIL precision 390 | daily  0 taps | L: 1 See today with now, done and missed | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: 29 Focus on a block (open the block, Focus) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: 30 Pause the focus session (block, Focus, Pause) | locator.click: Timeout 3000ms exceeded.
+PASS 289s #2 node features/schedule/view-only-check.js
+PASS 48s #3 node features/schedule/missed-check.js
+PASS 27s #4 node tools/test/ui-check.js app/schedule/index.html --widths 390,1440 --larger --no-toast
+FAIL 0s #5 node tools/test/launch/a17-tokens.js schedule && node --test engines/schedule/test/*.test.js features/schedule/*.test.js > /tmp/t.log 2>&1; s=$?; grep -E '^# (pass|fail)|^not ok' /tmp/t.log; exit $s
+    FAIL schedule: hand-written design values 1 {"colour":1}
