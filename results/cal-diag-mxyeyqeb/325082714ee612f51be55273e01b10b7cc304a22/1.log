@@ -1,0 +1,13 @@
+$ node tools/test/tmp-cal-diag.js
+open lt=[] [{"d":76,"render":11,"style":7,"s":[[20,"features/app.js","","TimerHandler:setTimeout",1]]}]
+add lt=[58] [{"d":99,"render":57,"style":50,"s":[[39,"","","TimerHandler:setTimeout",6]]},{"d":51,"render":47,"style":7,"s":[]}]
+  top 10ms focus :-1 | 4ms addDays time/civil.js:19 | 4ms heavyWeeks calendar/views.js:41 | 3ms  :-1 | 2ms draw calendar/widget.js:85 | 2ms edit calendar/sheets.js:73 | 2ms query :3442 | 2ms put ui/sheet.js:54 | 2ms querySelectorAll :-1 | 2ms ctx.show calendar/widget.js:86 | 2ms openSheet ui/sheet.js:45 | 2ms innerSerialize :130
+save lt=[63] [{"d":78,"render":13,"style":13,"s":[]}]
+  top 146ms clone store/memory-backend.js:16 | 104ms addDays time/civil.js:19 | 61ms  store/memory-backend.js:78 | 54ms (garbage collector) :-1 | 28ms categorize schedule/categories.js:35 | 24ms rec store/store.js:13 | 23ms  schedule/categories.js:43 | 21ms query store/store.js:135 | 20ms S.day schedule/engine.js:82 | 19ms parseKey time/civil.js:7 | 16ms items schedule/external-events.js:8 | 11ms stateFrom chores/board.js:9
+open lt=[] [{"d":51,"render":9,"style":8,"s":[[6,"integration/lazy.js","","TimerHandler:setTimeout",0]]}]
+view day lt=[] [{"d":51,"render":34,"style":10,"s":[]}]
+  top 13ms  store/memory-backend.js:78 | 10ms addDays time/civil.js:19 | 9ms transaction :-1 | 5ms refresh calendar/widget.js:50 | 4ms layout calendar/grid.js:14 | 4ms (garbage collector) :-1 | 4ms boot grocery/family-plugin.js:120 | 4ms m.load grocery/model.js:25 | 4ms elementsFromPoint :-1 | 3ms buildSmart grocery/smart.js:48 | 3ms installController grocery/controller.js:27 | 3ms  grocery/widget.js:17
+view week lt=[] []
+  top 34ms ovr calendar/fit.js:2 | 6ms querySelectorAll :-1 | 5ms addDays time/civil.js:19 | 3ms visible calendar/views.js:10 | 2ms refresh calendar/widget.js:50 | 2ms closest :-1 | 2ms heavyWeeks calendar/views.js:41 | 1ms show calendar/fit.js:30 | 1ms escapeHTML widgets/frame.js:8 | 1ms source calendar/widget.js:34 | 1ms  calendar/fit.js:28 | 1ms setupHitTargetInterceptor :6266
+
+
