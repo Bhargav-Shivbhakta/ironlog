@@ -1,0 +1,55 @@
+$ node tools/release/build.js --out dist-nm --no-budget --no-minify >/dev/null && node tools/perf/longtasks.js --root dist-nm --min 45 --doors today,training,todo
+## today phone: 0 task(s) over 45 ms
+## training phone: 2 task(s) over 45 ms
+  56 ms at 211 ms
+    steps: layout 25 | html 3
+    self: wide2 chunk-XB2EXIKR.js:4244 27 | draw chunk-XB2EXIKR.js:3184 6 | place2 chunk-XB2EXIKR.js:4283 3 | link chunk-XB2EXIKR.js:2484 3 | switching chunk-XB2EXIKR.js:2441 2 | enterApp chunk-XB2EXIKR.js:4233 2\n    layouts: 25 ms, 5/6 boxes
+  47 ms at 267 ms
+    steps: layout 7
+    self: paintSkies chunk-XB2EXIKR.js:2815 31 | pageSize chunk-XB2EXIKR.js:3102 4 | wide2 chunk-XB2EXIKR.js:4244 4 | draw chunk-XB2EXIKR.js:3184 3
+## todo phone: 1 task(s) over 45 ms
+  68 ms at 236 ms
+    steps: layout 33 | html 3
+    self: pageSize chunk-XB2EXIKR.js:3102 35 | paintSkies chunk-XB2EXIKR.js:2815 21 | draw chunk-XB2EXIKR.js:3184 4 | (program) 2\n    layouts: 33 ms, 5/6 boxes
+## today laptop: 8 task(s) over 45 ms
+  52 ms at 309 ms
+    steps: layout 41 | style 5 | paint 3
+    self: (program) 52\n    layouts: 41 ms, 5/6 boxes
+  50 ms at 419 ms
+    steps: layout 29 | layerize 8 | paint 3
+    self: (program) 49\n    layouts: 18 ms, 18/302 boxes; 10 ms, 20/483 boxes
+  49 ms at 703 ms
+    steps: layout 27 | layerize 8 | prepaint 3 | style 3 | paint 2
+    self: (program) 48\n    layouts: 16 ms, 18/302 boxes; 11 ms, 20/479 boxes
+  49 ms at 1445 ms
+    steps: layout 27 | layerize 8 | prepaint 4 | paint 3
+    self: (program) 49\n    layouts: 14 ms, 10/330 boxes; 13 ms, 20/507 boxes
+  60 ms at 2679 ms
+    steps: style 47 | layout 4 | layerize 3 | paint 3 | prepaint 2
+    self: (program) 60
+  72 ms at 3230 ms
+    steps: 
+    self: currencyInfo chunk-MYGTIJYO.js:62 3 | (program) 3 | load chunk-XB2EXIKR.js:3827 2 | run chunk-XB2EXIKR.js:403 2 | m.load chunk-YJE4HHMX.js:51 2
+  48 ms at 3319 ms
+    steps: layout 28 | prepaint 3 | layerize 3 | style 3 | paint 3
+    self: (program) 23 | over chunk-GOBTY5EY.js:13 22\n    layouts: 19 ms, 11/657 boxes; 10 ms, 14/799 boxes
+  49 ms at 3688 ms
+    steps: 
+    self: 
+## training laptop: 1 task(s) over 45 ms
+  62 ms at 307 ms
+    steps: layout 48 | style 5 | paint 4
+    self: (program) 62\n    layouts: 48 ms, 5/6 boxes
+## todo laptop: 2 task(s) over 45 ms
+  64 ms at 288 ms
+    steps: layout 52 | paint 4 | style 4
+    self: (program) 65\n    layouts: 52 ms, 5/6 boxes
+  79 ms at 802 ms
+    steps: style 21 | layout 19 | html 3
+    self: draw chunk-EMDQGLDA.js:239 47 | refresh chunk-3RSVLEOM.js:164 4 | query chunk-XB2EXIKR.js:457 3 | place chunk-EMDQGLDA.js:262 2\n    layouts: 12 ms, 92/409 boxes
+(node:3080) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+

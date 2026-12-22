@@ -1,0 +1,2 @@
+request: perf-lt3-mxygraq8 by builder
+PASS 32s #1 node tools/release/build.js --out dist-nm --no-budget --no-minify >/dev/null && node tools/perf/longtasks.js --root dist-nm --min 45 --doors today,training,todo
