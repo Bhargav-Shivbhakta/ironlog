@@ -1,0 +1,68 @@
+request: today-b-a16after-mxyfdviu by builder
+PASS 44s #1 node tools/perf/zz-a16.js
+FAIL 176s #2 node tools/test/today-new-pages.js && node tools/test/today-new-persist.js && node tools/test/today-new-toast.js
+    FAIL normal text: every page fits its screen ( 6 pages)
+    FAIL Larger text: every page fits its screen ( 7 pages)
+    FAIL preset balanced: 6 pages at normal text (Larger text: 7), every page fits
+    FAIL preset big: 6 pages at normal text (Larger text: 8), every page fits
+    FAIL preset compact: 5 pages at normal text (Larger text: 7), every page fits
+    FAIL preset focus: 6 pages at normal text (Larger text: 7), every page fits
+    FAIL touch: a swipe starting on the Smart Stack turns the page (2 -> 2)
+    FAIL normal text: every page fits its screen ( 6 pages)
+    FAIL Larger text: every page fits its screen ( 7 pages)
+    FAIL preset balanced: 6 pages at normal text (Larger text: 7), every page fits
+    FAIL preset big: 6 pages at normal text (Larger text: 8), every page fits
+    FAIL preset compact: 5 pages at normal text (Larger text: 7), every page fits
+    FAIL preset focus: 6 pages at normal text (Larger text: 7), every page fits
+    FAIL touch: a swipe starting on the Smart Stack turns the page (2 -> 2)
+    FAIL normal text: every page fits its screen ( 5 pages)
+    FAIL Larger text: every page fits its screen ( 5 pages)
+    FAIL slow drag of 35 %: follows the finger (4.00 pages) then springs back to page 5
+    FAIL slow drag past half (60 %): next page (6)
+    FAIL preset balanced: 5 pages at normal text (Larger text: 5), every page fits
+    FAIL preset big: 5 pages at normal text (Larger text: 5), every page fits
+    FAIL preset compact: 5 pages at normal text (Larger text: 5), every page fits
+    FAIL preset focus: 5 pages at normal text (Larger text: 5), every page fits
+    FAIL touch: a swipe starting on the Smart Stack turns the page (2 -> 2)
+FAIL 160s #3 node tools/test/today-shell.js
+    FAIL sidebar weather card: Set your place
+    FAIL normal text with long content: every page fits
+    FAIL Larger text with long content: every page fits
+FAIL 186s #4 node tools/test/ui-check.js app/index.html --jobs tools/test/jobs/today-settings.json --widths 390,1440
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: add a shared task with priority: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: dark appearance: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: turn Switch person on: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: switch to the other person: Timeout 3000ms exceeded.  [real taps 1, declared 3]
+    FAIL jobs: back to me: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: add a shared task with priority: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: dark appearance: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: turn Switch person on: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: switch to the other person: Timeout 3000ms exceeded.  [real taps 1, declared 3]
+    FAIL jobs: back to me: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: add a shared task with priority: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: dark appearance: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: turn Switch person on: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: switch to the other person: Timeout 3000ms exceeded.  [real taps 1, declared 3]
+    FAIL jobs: back to me: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: add a shared task with priority: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: dark appearance: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: turn Switch person on: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: switch to the other person: Timeout 3000ms exceeded.  [real taps 1, declared 3]
+    FAIL jobs: back to me: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: add a shared task with priority: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: dark appearance: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: turn Switch person on: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: switch to the other person: Timeout 3000ms exceeded.  [real taps 1, declared 3]
+    FAIL jobs: back to me: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: add a shared task with priority: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: dark appearance: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: turn Switch person on: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: switch to the other person: Timeout 3000ms exceeded.  [real taps 1, declared 3]
+    FAIL jobs: back to me: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+PASS 40s #5 node tools/release/build.js --out /tmp/d && node tools/perf/profile.js --root /tmp/d --only today --runs 3 | grep '^|' && node tools/perf/taps.js --root /tmp/d

@@ -1,0 +1,47 @@
+$ node tools/release/build.js --out /tmp/d && node tools/perf/profile.js --root /tmp/d --only today --runs 3 | grep '^|' && node tools/perf/taps.js --root /tmp/d
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| App | Widgets | View KB | Engine KB | CSS KB | Total KB | Over by |
+|---|---|--:|--:|--:|--:|--:|
+| training (peek) | training | 9.7 | 0.0 | 1.7 | 11.5 | 3.5 |
+| water (peek) | water | 7.2 | 0.0 | 1.5 | 8.7 | 0.7 |
+| diet (peek) | diet | 7.5 | 0.0 | 1.1 | 8.6 | 0.6 |
+| skin (peek) | skin | 7.4 | 0.0 | 1.2 | 8.6 | 0.6 |
+| chores (peek) | chores | 6.4 | 0.0 | 1.3 | 7.7 | - |
+| grocery (peek) | grocery, cook | 0.7 | 0.0 | 4.8 | 5.5 | - |
+| calendar (peek) | calendar | 0.4 | 0.0 | 5.0 | 5.4 | - |
+| todo (peek) | todo, upnext | 1.1 | 0.0 | 3.8 | 4.9 | - |
+| schedule (peek) | schedule | 0.4 | 0.0 | 4.4 | 4.8 | - |
+| pledge (peek) | pledge | 0.4 | 0.0 | 4.0 | 4.3 | - |
+| notes (peek) | notes | 0.8 | 0.0 | 3.4 | 4.2 | - |
+| clock (peek) | clock | 1.0 | 0.0 | 3.0 | 4.0 | - |
+| budget (peek) | budget | 0.5 | 0.0 | 2.8 | 3.2 | - |
+4 of 13 apps are over the budget; 0 are over their recorded debt (the build fails for those).
+dist: 756 files, 7251 KB raw / 2732 KB gzip; version rd18c9ed7
+shell (a door's JS 33 files + kit CSS + Today CSS + icons; Today's code, 15 files, loads on the Today door): 314 KB raw / 86 KB gzip, 37 files + the page
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 801 | 331 | 126 | 113 | 1.22 | 0.20 | 0.68 | 1.84 | 260 | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 838 | 348 | 126 | 133 | 1.22 | 0.21 | 0.56 | 1.86 | 238 | 1.30 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+Tap latency, median of 1, phone, CPU 4x, ../../../../../tmp/d
+
+| Door | Tap | Press shown ms (target <= 100) | Event Timing ms | Longest task after ms (target <= 50) |
+|---|---|--:|--:|--:|
+| today | tab: Apps | 14 | 16 | 25 |
+| today | tab: Search | 15 | 16 | 25 |
+| today | tab: Today | 12 | 16 | 25 |
+| today | edit layout | 14 | 16 | 25 |
+| today | Add a widget sheet opens | 14 | 16 | 25 |
+| today | sheet closes | 35 | 40 | 25 |
+| today | edit done | 14 | 16 | 25 |
+| today | widget header (opens app) | 15 | 16 | 25 |
+| diet | Diet: first control (sheet) | 13 | 16 | 25 |
+(node:6330) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+today phone cold ready 1.22 warm 0.20
+today laptop cold ready 1.22 warm 0.21
+
+
