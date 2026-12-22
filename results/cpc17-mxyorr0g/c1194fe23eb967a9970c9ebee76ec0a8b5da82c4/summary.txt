@@ -1,0 +1,9 @@
+request: cpc17-mxyorr0g by builder
+FAIL 23s #1 V=1 node tools/test/training-taps.js tools/test/jobs/chores-appon.json --page "features/chores/dev.html?widgets=chores:L&svcon=1" --widths 390
+    FAIL precision 390 | weekly 3 taps | Weather: set the place, see what to move | locator.fill: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 3 taps | Helper links: the list (More, tools, Helper links) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 3 taps | Helper links: make a link | locator.fill: Timeout 3000ms exceeded.
+PASS 30s #2 V=1 node tools/test/training-taps.js tools/test/jobs/clock-m-running.json --page "features/clock/dev.html?widgets=clock:M&running=1" --widths 390
+PASS 10s #3 V=1 node tools/test/training-taps.js tools/test/jobs/clock-ring.json --page "features/clock/dev.html?widgets=clock:L&ring=1&speed=60" --widths 390
+PASS 32s #4 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-app.json --page "features/pledge/app.html" --widths 390
+PASS 55s #5 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-setup.json --page "features/pledge/dev.html?widgets=pledge:L" --widths 390

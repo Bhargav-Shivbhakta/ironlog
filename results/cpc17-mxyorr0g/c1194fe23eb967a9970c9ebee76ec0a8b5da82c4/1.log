@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-appon.json --page "features/chores/dev.html?widgets=chores:L&svcon=1" --widths 390
+PASS precision 390 | weekly 4 taps | Points: add a reward
+FAIL precision 390 | weekly 3 taps | Weather: set the place, see what to move | locator.fill: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 3 taps | Helper links: the list (More, tools, Helper links) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | weekly 3 taps | Helper links: make a link | locator.fill: Timeout 3000ms exceeded.
+chores-appon.json: 4 job runs, 1 passed, 3 failed; 4 jobs (0 daily, max -Infinity taps; 4 weekly, max 3 taps)
+
+
