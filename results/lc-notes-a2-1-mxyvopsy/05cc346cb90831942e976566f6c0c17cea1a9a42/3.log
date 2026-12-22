@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/notes-s.json --page "features/notes/dev.html?widgets=notes:S" --widths 390
+PASS precision 390 | daily  0 taps | S: see the list and what is left (no tap)
+PASS precision 390 | daily  1 tap  | S: tick the first item
+PASS precision 390 | daily  1 tap  | S: open the list (title)
+notes-s.json: 3 job runs, 3 passed, 0 failed; 3 jobs (3 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
