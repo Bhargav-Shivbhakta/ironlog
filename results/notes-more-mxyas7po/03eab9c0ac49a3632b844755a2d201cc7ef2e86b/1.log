@@ -1,0 +1,308 @@
+$ export NODE_PATH=$(npm root -g); r=0; for t in "features/notes/test/more.js" "features/notes/test/years.js" "features/notes/test/parity.js" "features/notes/test/a11y.js" "features/notes/test/flows.js" "features/notes/test/long.js" "features/notes/test/tick.js" "features/notes/test/slices.js" "features/notes/test/perf.js" "features/notes/test/dom.golden.mjs"; do echo "=== $t"; SHOTS=$CI_SHOTS timeout 400 node $t || r=1; done; echo "=== build"; node tools/release/build.js | grep -iE "notes|fail|pass" ; echo "=== doors"; node tools/test/doors-open.js --root dist | grep -E "FAIL|notes|today"; for s in L S M W T; do echo "=== ui $s"; node tools/test/ui-check.js "features/notes/dev.html?widgets=notes:$s&keys=1" --widths 390,820,1440 --larger | tail -8 || r=1; done; exit $r
+=== features/notes/test/more.js
+FAIL 390 page.waitForFunction: EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'unsafe-inline'". |  |     at eval (<anonymous>) |     at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+FAIL 390 no errors in the page: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'unsafe-inline'".
+
+FAIL 1440 page.waitForFunction: EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'unsafe-inline'". |  |     at eval (<anonymous>) |     at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+PASS 1440 no errors in the page
+FAIL 390-dark page.waitForFunction: EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'unsafe-inline'". |  |     at eval (<anonymous>) |     at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+PASS 390-dark no errors in the page
+4 FAILED
+=== features/notes/test/years.js
+{"years":0,"records":5,"load":{"ms":11,"longest":0},"widgetRedraw":{"ms":49,"longest":0},"openAll":{"ms":72,"longest":0},"search":{"ms":28,"longest":0},"openList":{"ms":120,"longest":0}}
+{"years":5,"records":600,"load":{"ms":428,"longest":0},"widgetRedraw":{"ms":66,"longest":0},"openAll":{"ms":666,"longest":640},"search":{"ms":65,"longest":0},"openList":{"ms":170,"longest":0}}
+=== features/notes/test/parity.js
+PASS C1/H-app app link in the widget header (Back to Home is the shell)
+PASS C12/WID-136 tick from the widget shows "Ticked" toast
+PASS C4/CHK-013 toast has Undo
+PASS C4 Undo tapped
+PASS WID-134 "[ ] name" in the jot makes a new checklist
+PASS N1/H-jot jot adds a line to the open list (Enter)
+PASS WID-140 chip opens another list (replaces Back)
+PASS WID-139/H-task Make a task from the widget gives a toast
+PASS WID-136 Clear ticked toast with Undo
+PASS C5/CHK-011 All › list opens the list sheet
+PASS C13/H-edit Edit opens an inline field
+PASS C13 Enter saves the edit
+PASS C13 Escape cancels the edit and keeps the sheet
+PASS C25 item tools open with one tap (no Edit order mode needed)
+PASS C15/CHK-064 Move later changes the order
+PASS C15 Move later has Undo
+PASS C15 Move earlier moves it back
+PASS C14/WID-138 assign an item to a person
+PASS C16 Indent makes a sub-item
+PASS C16 Outdent tapped
+PASS C17 Delete item
+PASS C17 Delete item has Undo
+PASS C26 Add item with Enter
+FAIL C26 Add item with the Add button :: 
+FAIL C26 several lines add several items :: Boots,Passport,Toiletries,Toothbrush
+PASS C20 rename the list (title field, Enter)
+PASS C22/WID-138 Sharing: Only me
+PASS C23 Due: Today
+PASS WID-138 Remind me 9:00 on the day
+PASS C23 Pick a date input present
+PASS C24 Sink tapped
+PASS C24 Hide hides ticked items
+PASS C27 Untick all
+PASS C27 Untick all has Undo
+PASS H-pin Pin switch present
+PASS WID-135 Checklist → Note keeps the text
+PASS WID-135 items are kept in the note
+PASS WID-135 Note → Checklist back
+PASS C28/CHK-080 Save as a template confirms
+PASS C32 New sheet lists the saved template with Delete
+PASS C32 Delete a template redraws without it
+PASS C33/CHK-081 Starter Use makes a list
+PASS C29/CHK-090 History of this list
+PASS C29 History rows have Undo
+PASS C9/CHK-091 Recent activity (all lists)
+PASS C30 Archive a list (toast)
+PASS C34 Archive tab shows it
+PASS C34 an archived list can be opened to read (old: Open)
+PASS C34 Restore from Archive
+PASS C31 Delete a list (toast)
+PASS C35 Deleted tab shows it, kept 30 days
+PASS C35/WID-137 Restore
+PASS C35 Delete forever asks first
+PASS C35 gone after confirm
+PASS N8 Bold button
+PASS N8 Italic button
+PASS N8 Underline button
+PASS N9 Bulleted list button
+PASS N9 Numbered list button
+PASS N10 List style select (6 styles)
+PASS N11 Font select (Serif, Mono, Handwritten, Casual)
+PASS N8 Ctrl+B makes bold (keyboard shortcut kept)
+PASS N13 colour picked
+PASS N12 note text saved after closing the sheet
+PASS TODO-092 "Edited by … · ago" line
+PASS N3 note shows in the widget chips
+PASS N4/H-newnote New › Note › Create makes a note
+PASS H-menu widget More menu: All notes and lists, From a template, settings
+PASS N5/TODO-095 View all → All notes and lists
+PASS C11/CHK-032 empty widget says so
+PASS C11 empty widget offers New
+PASS H-send note: More has "Send a copy to <partner>"
+PASS H-send Send a copy makes it, with Undo
+PASS H-lcolour checklist colour dots (Hub list card)
+PASS CHK-030 progress bar / count on the list
+PASS WID-141 Settings: Show: Both / Notes / Lists
+PASS WID-142 Settings: Order: Newest / Edited / Oldest
+PASS WID-143 Settings: Pinned first
+PASS WID-144 Settings: Text size S/M/L
+PASS WID-145 Settings: Columns
+PASS WID-146 Settings: Formatting toolbar: When editing / Always
+PASS H-taskdlg Make a task asks When / How important / Whose / Notes (Hub dialog)
+PASS H-help Help ("What do the tools do?")
+PASS K-enter Enter starts the next item
+PASS K-enter the next item is added under it
+PASS K-esc Escape closes only the new field
+PASS K-tab Tab makes a sub-item
+PASS K-tab Shift+Tab takes it out
+PASS K-back Backspace on an empty item deletes it
+PASS K-back with Undo
+PASS PASTE widget jot: a pasted list adds one item per line
+PASS PASTE sheet add field: the same
+PASS PASTE the sheet shows them
+PASS WID-141 Show: Notes leaves only notes on the widget
+PASS WID-142 Order: Oldest
+PASS WID-143 Pinned first off: Newest leads, not the pinned list
+PASS WID-144 Text size S < L, never under 13
+PASS WID-145 Columns saved
+PASS WID-146 toolbar hidden until writing
+PASS WID-146 toolbar shows when writing
+PASS H-taskdlg asks When, How important, Whose, Notes
+PASS H-taskdlg a typed name survives picking
+PASS H-taskdlg task made
+PASS TODO-090 jot a new note in a chosen colour
+PASS H-lcolour a checklist takes a colour
+PASS CHK-001 Switch person is off by default
+PASS CHK-001 the household turns it on in Settings
+PASS CHK-001 Sam: their lists and the shared ones, not my private ones
+PASS CHK-001 view only without edit access
+PASS CHK-001 back to my own
+PASS CHK-001 with edit access a tick is saved
+PASS CHK-001 and Undo takes it back
+JS errors: 0 []
+TOTAL 112 checks, 2 FAIL at 390
+=== features/notes/test/a11y.js
+PASS 390: every control has a name for a screen reader []
+PASS 390: Escape closes the sheet
+PASS 390: Tab reaches a tick in the widget
+PASS 390: Space ticks it
+PASS 390: Tab reaches an item
+PASS 390: Tab reaches the add field in the sheet
+PASS 390: Enter adds the item
+PASS 390: Tab reaches a tick in the sheet
+PASS 390: Enter ticks it
+PASS 390: focus stays on the ticked row
+PASS 390: focus stays in the sheet
+PASS 390: dragging by the grip moves the item 2
+PASS 390: the drag is not also a tap
+PASS 390: with Undo
+PASS 390: Undo puts it back
+PASS 390: a tap on the grip still opens the item tools
+PASS 390: reduced motion stops all movement
+PASS 390: no JS errors []
+PASS 1440: every control has a name for a screen reader []
+PASS 1440: Escape closes the sheet
+PASS 1440: Tab reaches a tick in the widget
+PASS 1440: Space ticks it
+PASS 1440: Tab reaches an item
+PASS 1440: Tab reaches the add field in the sheet
+PASS 1440: Enter adds the item
+PASS 1440: Tab reaches a tick in the sheet
+PASS 1440: Enter ticks it
+PASS 1440: focus stays on the ticked row
+PASS 1440: focus stays in the sheet
+PASS 1440: dragging by the grip moves the item 2
+PASS 1440: the drag is not also a tap
+PASS 1440: with Undo
+PASS 1440: Undo puts it back
+PASS 1440: a tap on the grip still opens the item tools
+PASS 1440: reduced motion stops all movement
+PASS 1440: no JS errors []
+TOTAL 0 FAIL
+=== features/notes/test/flows.js
+ok   recovery key is shown once
+ok   a wrong recovery key is refused with a plain line
+ok   the locked list shows no words from inside it
+ok   search finds nothing in the locked list
+ok   the database has no plain words of the locked list
+ok   a locked list offers Unlock, not its text
+ok   a wrong passcode says so
+ok   the right passcode opens it
+ok   a note edit is saved (cleaned of unsafe HTML)
+ok   History lists the change with Undo
+ok   Undo from History takes the change back
+ok   an automation can be set to Ask me
+ok   the AI helper switch is off until turned on
+no JS errors
+all flow checks passed
+=== features/notes/test/long.js
+long-content pass: 76 sheet views, 0 problems
+=== features/notes/test/tick.js
+FAIL scrolling the 500 rows: no task over 50 ms [50]
+PASS tick 1: only the ticked row changed
+PASS tick 1: order, counts and place are right {"order":true,"rows":500,"done":1,"shown":1,"count":"1 of 500 ticked","untick":true,"y":6000}
+PASS tick 1: no task over 50 ms []
+PASS tick 2: only the ticked row changed
+PASS tick 2: order, counts and place are right {"order":true,"rows":500,"done":2,"shown":2,"count":"2 of 500 ticked","untick":true,"y":6000}
+PASS tick 2: no task over 50 ms []
+PASS tick 3: only the ticked row changed
+PASS tick 3: order, counts and place are right {"order":true,"rows":500,"done":3,"shown":3,"count":"3 of 500 ticked","untick":true,"y":6000}
+PASS tick 3: no task over 50 ms []
+PASS tick 4: only the ticked row changed
+PASS tick 4: order, counts and place are right {"order":true,"rows":500,"done":4,"shown":4,"count":"4 of 500 ticked","untick":true,"y":6000}
+PASS tick 4: no task over 50 ms []
+PASS tick 5: only the ticked row changed
+PASS tick 5: order, counts and place are right {"order":true,"rows":500,"done":5,"shown":5,"count":"5 of 500 ticked","untick":true,"y":6000}
+PASS tick 5: no task over 50 ms []
+PASS tick 6: only the ticked row changed
+PASS tick 6: order, counts and place are right {"order":true,"rows":500,"done":6,"shown":6,"count":"6 of 500 ticked","untick":true,"y":6000}
+PASS tick 6: no task over 50 ms []
+PASS tick 7: only the ticked row changed
+PASS tick 7: order, counts and place are right {"order":true,"rows":500,"done":7,"shown":7,"count":"7 of 500 ticked","untick":true,"y":6000}
+PASS tick 7: no task over 50 ms []
+PASS tick 8: only the ticked row changed
+PASS tick 8: order, counts and place are right {"order":true,"rows":500,"done":8,"shown":8,"count":"8 of 500 ticked","untick":true,"y":6000}
+PASS tick 8: no task over 50 ms []
+PASS tick 9: only the ticked row changed
+PASS tick 9: order, counts and place are right {"order":true,"rows":500,"done":9,"shown":9,"count":"9 of 500 ticked","untick":true,"y":6000}
+PASS tick 9: no task over 50 ms []
+PASS tick 10: only the ticked row changed
+PASS tick 10: order, counts and place are right {"order":true,"rows":500,"done":10,"shown":10,"count":"10 of 500 ticked","untick":true,"y":6000}
+PASS tick 10: no task over 50 ms []
+long tasks over 10 ticks []
+PASS Undo puts that row back and only that row changes {"order":true,"rows":500,"done":9,"shown":9,"count":"9 of 500 ticked","untick":true,"y":6000}
+FAIL Undo: no task over 50 ms [59]
+PASS an untick moves it back {"order":true,"rows":500,"done":8,"shown":8,"count":"8 of 500 ticked","untick":true,"y":25645}
+PASS Hide: the row goes and the hidden line counts it {"order":true,"rows":491,"done":9,"shown":0,"count":"9 of 500 ticked","untick":true,"y":0,"line":"9 ticked hidden"}
+PASS no JS errors []
+TOTAL 2 FAIL
+=== features/notes/test/slices.js
+PASS the first screenful is there while the rest arrives 24 of 500
+PASS the add field is there too
+PASS the scroll position holds while rows arrive 232.38758850097656 → 232.38758850097656
+PASS every row ends up in the page 500 of 500
+SKIP find in page finds the last row (below the fold) (window.find does not work in this browser)
+SKIP find in page finds an arrived row during the fill (window.find does not work in this browser)
+PASS the arrived rows are searchable text in the page (not hidden)
+PASS a tick keeps every row and the place scrollTop 6000 → 6000
+PASS the ticked row sinks to the end
+long tasks around that tick [114]
+PASS an item far down can be edited
+PASS and shows
+PASS a tick during the fill: saved, and the sheet is complete 500 of 500
+PASS closing during the fill is clean
+PASS no JS errors []
+TOTAL 0 FAIL
+=== features/notes/test/perf.js
+{"rate":1,"many":500,"widgetKB":22.6,"engineKB":164.5,"featuresAtFirstPaintKB":164.1,"openMs":70,"allRowsMs":1076,"rowsDrawn":500,"longTasksOnOpen":[],"tickMs":30,"longTasksOnTick":[],"sheetTapMs":29,"sheetTapLongTasks":[],"widgetTapMs":31,"widgetTapLongTasks":[]}
+{"rate":4,"many":500,"widgetKB":22.6,"engineKB":164.5,"featuresAtFirstPaintKB":164.1,"openMs":163,"allRowsMs":1251,"rowsDrawn":500,"longTasksOnOpen":[],"tickMs":129,"longTasksOnTick":[],"sheetTapMs":57,"sheetTapLongTasks":[],"widgetTapMs":50,"widgetTapLongTasks":[]}
+=== features/notes/test/dom.golden.mjs
+DOM golden: 1200 comparisons (sanitize, display, plain), differences: 0
+=== build
+| notes (peek) | notes | 0.8 | 0.0 | 3.4 | 4.1 | - |
+4 of 13 apps are over the budget; 0 are over their recorded debt (the build fails for those).
+=== doors
+PASS  calendar (today, phone)
+PASS  calendar (today, laptop)
+PASS  clock (today, phone)
+PASS  clock (today, laptop)
+PASS  water (today, phone)
+PASS  water (today, laptop)
+PASS  notes (today, phone)
+PASS  notes (today, laptop)
+=== ui L
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) toast:PASS js:PASS
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:PASS js:PASS
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS js:PASS
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:PASS js:PASS
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS js:PASS
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(13) toast:PASS js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(13) toast:PASS js:PASS
+RESULT: PASS (0 warnings)
+=== ui S
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a js:PASS
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a js:PASS
+RESULT: PASS (0 warnings)
+=== ui M
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: clipped Notes widget, medium 358>358
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+RESULT: PASS (1 warnings)
+=== ui W
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:PASS js:PASS
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:PASS js:PASS
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS js:PASS
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:PASS js:PASS
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:PASS js:PASS
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:PASS js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:PASS js:PASS
+RESULT: PASS (0 warnings)
+=== ui T
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:PASS js:PASS
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS js:PASS
+daylight 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:PASS js:PASS
+daylight 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:PASS js:PASS
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+RESULT: PASS (0 warnings)
+(node:5288) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
