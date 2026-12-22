@@ -1,0 +1,11 @@
+request: ws-com2-mxyl0v7i by builder
+FAIL 88s #1 firestore + storage rules (emulator)
+    not ok 24 - deny: personal data, contact details, claims, someone else’s name, extra fields; allow my own first name
+    error: 'Invalid document reference. Document references must have an even number of segments, but community/people/users/A/reviewed/A/B has 7.'
+PASS 6s #2 release build + budget
+FAIL 102s #3 all node tests
+    not ok 2118 - the real reference/ files have no schema problem today
+    error: |-
+    not ok 2164 - brand: no user-facing "Home Hub" in the new app or the server (comments about the old Hub are fine)
+    error: |-
+PASS 2s #4 functions tests
