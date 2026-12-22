@@ -425,6 +425,7 @@ body.one .shot>h2{display:none}
 
 /* ===================== laptop pages ===================== */
 /* Graphic colours: every bar, ring and line reaches 3:1 on the window and the card (the app's --a does not, for lime, aqua and teal). */
+.c-grocery{--g:#00812F}.dark .c-grocery,.dark.c-grocery{--g:#30D158}
 .c-today{--g:#0A7BE0}.c-training{--g:#4A9300}.c-water{--g:#118DA3}.c-pledge{--g:#00907F}.c-skin{--g:#D81E83}.c-diet{--g:#E06900}
 .dark .c-today,.dark.c-today{--g:#3C9DFF}.dark .c-training,.dark.c-training{--g:#B6F23E}.dark .c-water,.dark.c-water{--g:#40C8E0}.dark .c-pledge,.dark.c-pledge{--g:#00DAC3}.dark .c-skin,.dark.c-skin{--g:#FF4FA8}.dark .c-diet,.dark.c-diet{--g:#FF9230}
 .scr{--ok2:#1E7F3A;--warn:#9A5B00;--warnsoft:#FFF3DC}
@@ -718,6 +719,53 @@ body.one .shot>h2{display:none}
 .acc .btn.pl,.banner .btn.pl{color:color-mix(in srgb,var(--ai) 82%,#000)}
 .dark .acc .btn.pl,.dark .banner .btn.pl{color:var(--ai)}
 .wg.W>div:not(.wh){flex:1}
+/* overlays: laptop side panel and dialog */
+.ov{position:absolute;inset:0;z-index:30}
+.ov>.scrim{background:var(--scrim)}
+.ssheet{position:absolute;top:8px;right:8px;bottom:8px;max-width:calc(100% - 16px);background:var(--win);border-radius:16px;box-shadow:var(--popsh);display:flex;flex-direction:column;overflow:hidden}
+.dark .ssheet,.dark .dlg{background:#232325}
+.dlg{position:absolute;left:calc(50% + 136px);top:50%;transform:translate(-50%,-50%);max-width:calc(100% - 300px);max-height:calc(100% - 48px);background:var(--win);border-radius:16px;box-shadow:var(--popsh);display:flex;flex-direction:column;overflow:hidden}
+.ss-h{display:flex;align-items:flex-start;gap:12px;padding:18px 16px 12px 22px;flex:none}
+.ss-h h2{margin:0;font-size:20px;line-height:26px;font-weight:700;letter-spacing:-.01em}
+.ss-h>.ibtn{margin-top:-2px}
+.ss-b{flex:1;overflow:auto;padding:4px 22px 22px;min-height:0}
+.ss-f{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line);flex:none}
+.ss-f .sp-l{margin-right:auto}
+.sld{position:relative;height:6px;border-radius:3px;background:var(--fill);margin:14px 0 4px}
+.sld i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--g)}
+.sld b{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 2px 6px rgba(0,0,0,.2)}
+.big-in{font-size:44px;line-height:52px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;height:72px;padding:0 16px;border-radius:14px;background:var(--card);display:flex;align-items:center;gap:8px}
+.big-in small{font-size:20px;font-weight:500;color:var(--ink3)}
+.big-in.cur{box-shadow:inset 0 0 0 2px var(--sel)}
+.setwin{display:grid;grid-template-columns:220px 1fr;min-height:560px}
+.setwin nav{background:var(--card);padding:10px 8px;border-right:1px solid var(--line)}
+.setwin nav a{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:7px;font-size:14px;color:var(--ink);text-decoration:none}
+.setwin nav a .ic{width:17px;height:17px;color:var(--ink2)}
+.setwin nav a.on{background:var(--sel);color:#fff}.setwin nav a.on .ic{color:#fff}
+.setwin>div{padding:20px 24px;overflow:auto}
+.plate{display:flex;align-items:center;gap:3px;height:120px;justify-content:center}
+.plate i{display:block;border-radius:4px;background:var(--ink2)}
+.plate .bar0{height:14px;width:120px;border-radius:3px;background:var(--ink3)}
+
+/* responsive: one window fills the screen; narrower laptops stack the extras */
+body.one .scr.lap{width:100vw;height:100vh;min-width:1000px}
+@media (max-width:1300px){
+ body.one .cols.c3{grid-template-columns:240px minmax(0,1fr)!important}
+ body.one .cols.c3>aside{grid-column:1 / -1;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+ body.one .wb{grid-template-columns:repeat(8,1fr);grid-auto-flow:dense}
+ body.one .ah{flex-wrap:wrap;height:auto;row-gap:12px}
+ body.one .ah .sp{flex-wrap:wrap;justify-content:flex-end}
+ body.one .rc3{grid-template-columns:repeat(2,1fr)}
+ body.one .pg4{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:1100px){
+ body.one .cols{grid-template-columns:minmax(0,1fr)!important}
+ body.one .cols.c3>aside{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.one .setg{grid-template-columns:1fr}
+ body.one .wp{grid-template-columns:80px repeat(7,1fr)}
+}
+/* Larger text (Settings): every size grows by the kit's text scale */
+html[data-text-size="large"] .main.pg,html[data-text-size="large"] .ov>section{zoom:1.0588}
 
 </style>
 </head>
@@ -837,6 +885,7 @@ body.one .shot>h2{display:none}
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></symbol>
 <symbol id="i-heart-handshake" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66" /><path d="m18 15-2-2" /><path d="m15 18-2-2" /></symbol>
 <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
 <symbol id="i-id-badge-2" viewBox="0 0 24 24"><path d="M7 12h3v4h-3l0 -4" /> <path d="M10 6h-6a1 1 0 0 0 -1 1v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1 -1v-12a1 1 0 0 0 -1 -1h-6" /> <path d="M10 4a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3" /> <path d="M14 16h2" /> <path d="M14 12h4" /></symbol>
 <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
 <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
@@ -997,6 +1046,19 @@ function lap(app,body,o={}){return `<div class="scr lap c-${app} ${DARK?'dark':'
 const ah=(title,mid='',right='',x='')=>`<header class="ah ${x}"><h1>${title}</h1>${mid}<div class="sp">${right}</div></header>`;
 const empty=(app,icon,title,text,acts,more='')=>`<div class="empty"><span class="tile xl c-${app}">${ic(icon)}</span><h2>${title}</h2><p>${text}</p><div class="acts">${acts}</div>${more}</div>`;
 const SCREENS=[];const add=(id,cap,fn)=>SCREENS.push([id,cap,fn]);
+// ---------- overlays: a laptop side panel or a dialog drawn over an existing view
+const screenHtml=id=>SCREENS.find(s=>s[0]===id)[2]();
+const over=(baseId,html)=>{const b=screenHtml(baseId);const i=b.lastIndexOf('</div>');return b.slice(0,i)+`<div class="ov">${html}</div>`+b.slice(i)};
+const sheet=(title,sub,body,foot='',o={})=>`<div class="scrim"></div><section class="ssheet c-${o.app||''}" role="dialog" aria-modal="true" aria-label="${title}" style="width:${o.w||440}px">
+ <header class="ss-h">${o.lead||''}<div style="flex:1;min-width:0"><h2>${title}</h2>${sub?`<div class="s13">${sub}</div>`:''}</div>${o.tools||''}${ib('x','Close')}</header>
+ <div class="ss-b">${body}</div>${foot?`<footer class="ss-f">${foot}</footer>`:''}</section>`;
+const dlg=(title,sub,body,foot='',o={})=>`<div class="scrim"></div><section class="dlg c-${o.app||''}" role="dialog" aria-modal="true" aria-label="${title}" style="width:${o.w||520}px">
+ <header class="ss-h">${o.lead||''}<div style="flex:1;min-width:0"><h2>${title}</h2>${sub?`<div class="s13">${sub}</div>`:''}</div>${o.noclose?'':ib('x','Close')}</header>
+ <div class="ss-b">${body}</div>${foot?`<footer class="ss-f">${foot}</footer>`:''}</section>`;
+const lbl=(t)=>`<div class="gh2" style="margin-top:16px">${t}</div>`;
+const field=(label,v,u='',x='')=>gr({t:label,trail:fld(v,u,x,label)});
+const chips=(list,on,label)=>`<div class="hr" role="radiogroup" aria-label="${label}" style="flex-wrap:wrap;gap:6px">${list.map(c=>`<span role="radio" tabindex="0" aria-checked="${c===on}" class="chip ${c===on?'on':''}">${c}</span>`).join('')}</div>`;
+const slider=(pct,label,l='',r='')=>`<div class="sld" role="slider" tabindex="0" aria-label="${label}" aria-valuenow="${pct}"><i style="width:${pct}%"></i><b style="left:${pct}%"></b></div>${l||r?`<div class="hr s13" style="justify-content:space-between;margin-top:6px"><span>${l}</span><span>${r}</span></div>`:''}`;
 
 // ---------- Today: the widget board on a 12-column desktop grid
 const TD_TL=[['07:00','Breakfast','past'],['08:00','Walk','past'],['09:00','Deep work','now'],['12:30','Lunch',''],['15:00','Gym',''],['18:30','Cook dinner',''],['21:30','Skin routine',''],['22:30','Wind down','']];
@@ -1070,7 +1132,7 @@ const trHead=(on,right)=>ah('Training',tabs('training',TR_TABS,on),right);
 const trTodayRight=`${dn('Today, Tue 22 Dec')}${ib('ellipsis','More')}${btn('Start guided session','pri','play','l')}`;
 const exList=(sel=0)=>`<div class="gl exl">${TR_PUSH.map(([n,sr,w,s,d],i)=>gr({x:i===sel?'on':'',lead:`<span class="grip" aria-label="Drag to reorder ${n}" role="button" tabindex="0">${ic('grip-vertical')}</span>`,t:n,s:`${sr}, ${w}`,trail:`<span class="dots" aria-label="${d} of ${s} sets done">${Array.from({length:s},(_,k)=>`<i class="${k<d?'on':''}"></i>`).join('')}</span>`})).join('')}</div>`;
 function trToday(menu){return lap('training',trHead('today',trTodayRight)+`
- <div class="cols" style="grid-template-columns:280px minmax(0,1fr) 264px;gap:28px">
+ <div class="cols c3" style="grid-template-columns:280px minmax(0,1fr) 264px;gap:28px">
   <div>
    <div class="h2">Push day</div><div class="sub" style="margin:2px 0 14px">Week 6 of Build, about 55 min</div>
    ${gl([gr({icon:'list-checks',t:'Warm-up',s:'3 of 4 done',cv:1})],'ico')}
@@ -1520,11 +1582,440 @@ add('pledge-empty','Pledge · empty: no pledges yet',()=>lap('pledge',plHead('pl
  empty('pledge','flag','Make your first pledge','A small promise for a few weeks, with a prize at the end. Apps like Training and Water can tick it for you.',btn('Write my own','sec','',' l')+btn('Pick an idea','pri','',' l'),
  `<div class="gh2" style="align-self:flex-start;margin-top:36px">Ideas</div>${gl([['Walk 8,000 steps','training'],['Drink 2 litres a day','water'],['Skin routine every night','skin'],['Read 20 minutes','self']].map(([t,k])=>gr({t,trail:src(k),cv:1})))}<div style="margin-top:14px">${btn('Restore from a file','pl','upload')}</div>`)));
 
+// ---------- Today: sheets, menus and Settings (features/today/*.js: quick-add, sheets, frames, banner-art, weather, settings*, day-cards, pause, privacy)
+const setNav=(on)=>`<nav aria-label="Settings sections">${[['palette','Appearance'],['zoom-in','Display and text'],['layers','Colours and glass'],['image','Banner'],['layout-grid','App icons'],['pencil','Edit Today'],['zap','Automations'],['mic','Voice'],['users','Account'],['eye-off','Privacy'],['cloud-sun','Weather'],['download','Install app'],['info','About and licences']].map(([i,t])=>`<a href="#" class="${t===on?'on':''}">${ic(i)}${t}</a>`).join('')}</nav>`;
+const setWin=(on,body)=>dlg('Settings','',`<div class="setwin">${setNav(on)}<div>${body}</div></div>`,'',{w:900,app:'today'}).replace('class="ss-b"','class="ss-b" style="padding:0"');
+
+add('today-quick','Today · Quick add (Ctrl N or the + button): one line, where it goes, who sees it',()=>over('today-board',dlg('Quick add','Type anything. Home Hub suggests where it goes.',`
+ <div class="big-in cur" style="font-size:22px;height:52px;font-weight:500">Call the dentist about Friday</div>
+ ${lbl('Goes to')}${chips(['To-Do','Schedule','Grocery','Notes'],'To-Do','Where it goes')}
+ ${lbl('Details')}${gl([gr({icon:'calendar-days',t:'Due date',trail:fld('Fri 26 Dec','','','Due date')}),gr({icon:'flag',t:'Priority',trail:seg(['Low','Medium','High'],'Medium','Priority')}),gr({icon:'users',t:'Who sees it',trail:seg(['Only me','Shared','View only'],'Shared','Who sees it')})],'ico')}`,
+ `${btn('Cancel','sec')}${btn('Add to To-Do','pri','plus')}`,{app:'today',w:560})));
+
+add('today-layouts','Today · Layouts: pages, presets, the phone and tablet layout',()=>over('today-edit',sheet('Layouts','Your board on this computer',`
+ ${lbl('Pages')}${gl([['Morning','8 widgets',1],['Evening','6 widgets',0],['Weekend','5 widgets',0]].map(([t,s,on])=>gr({lead:`<span class="grip" role="button" tabindex="0" aria-label="Drag to reorder ${t}">${ic('grip-vertical')}</span>`,t,s,x:on?'on':'',trail:`${ib('chevron-left','Move earlier')}${ib('chevron-right','Move later')}${ib('trash-2','Remove page '+t)}`})).concat([gr({tag:'button',lead:`<span class="ai" style="display:flex">${ic('plus')}</span>`,t:'<span class="ai">Add a page</span>'})]))}
+ ${lbl('Start from a preset')}<div class="two" style="gap:10px">${['Focus day','Family day','Training day','Minimal'].map(t=>`<button class="cd tight" style="text-align:left"><b class="s14">${t}</b><div class="s13">Replaces this page</div></button>`).join('')}</div>
+ ${lbl('Today on phone and tablet')}${seg(['Banner','Pages','Long scroll'],'Pages','Today on phone and tablet')}
+ ${lbl('Preview size')}${seg(['Phone','Tablet','Laptop'],'Laptop','Preview size')}`,`${btn('Done','pri')}`,{app:'today'})));
+
+add('today-widget','Today · Widget settings: size, order, what it shows, remove',()=>over('today-board',sheet('Water widget','Medium, on Morning',`
+ ${lbl('Size')}${chips(['Small','Medium','Large','Wide','Tall'],'Medium','Widget size')}
+ ${lbl('Order')}<div class="hr">${btn('Move earlier','sec','chevron-left')}${btn('Move later','sec','chevron-right')}</div>
+ ${lbl('Shows')}${gl([['Pace line',1],['Next drink',1],['Buttons',1],['This week',0]].map(([t,on])=>gr({t,trail:tg(on,t),x:'s'})))}
+ ${lbl('Tap the title to')}${seg(['Open Water','Open the plan'],'Open Water','Title opens')}`,`<span class="sp-l">${btn('Remove widget','sec','trash-2')}</span>${btn('Done','pri')}`,{app:'water',lead:`<span class="tile m c-water">${ic('droplet')}</span>`})));
+
+add('today-banner','Today · Banner: the sky art, how often it changes, which lights are in the mix',()=>over('today-board',sheet('Change the sky','The banner at the top of Today',`
+ <div style="height:120px;border-radius:14px;background:linear-gradient(120deg,#3B6FD9,#8DB8F2 55%,#F6C98B)" role="img" aria-label="Sky preview, morning"></div>
+ <div class="hr" style="margin-top:12px">${btn('Replay','sec','play')}${btn('Shuffle','sec','shuffle')}<span class="sp-a hr"><span class="s14">Use Daylight</span>${tg(true,'Use Daylight')}</span></div>
+ ${lbl('Change every')}${gl([field('Minutes','30','min')])}
+ ${lbl('Sky lights in the mix')}<div class="hr" style="margin-bottom:8px">${btn('Select all','pl')}${btn('Keep only one','pl')}</div>
+ ${gl(['Sunrise','Daylight','Golden hour','Dusk','Night stars','Northern lights'].map((t,i)=>gr({lead:tk(i!==5,t,'sq'),t,x:'s'})))}`,`${btn('Done','pri')}`,{app:'today'})));
+
+add('today-person','Today · person menu: whose day, private details, pause',()=>over('today-board',`<div class="scrim" style="background:transparent"></div><div class="pop at" role="menu" aria-label="Whose day" style="left:312px;top:84px;width:300px">
+ <div class="mh"><span class="av">AR</span><div><b>Your day</b><span>Showing now</span></div></div><div class="sep"></div>
+ <button class="mi" role="menuitem"><span class="av sam s">S</span>Sam’s day<span class="kbd">Sees what Sam shares</span></button><div class="sep"></div>
+ <button class="mi hov" role="menuitem">${ic('eye-off')}Hide private details</button>
+ <button class="mi" role="menuitem">${ic('pause')}Pause Today for an hour</button>
+ <button class="mi" role="menuitem">${ic('bell-off')}Pause reminders for today</button><div class="sep"></div>
+ <button class="mi" role="menuitem">${ic('settings')}Settings…<span class="kbd">Ctrl ,</span></button></div>`));
+
+add('today-weather','Today · weather: place, second city, unit, refresh',()=>over('today-board',`<div class="scrim" style="background:transparent"></div><div class="pop at" role="dialog" aria-label="Weather" style="left:24px;top:110px;width:320px;padding:14px">
+ <div class="hr"><span style="font-size:34px;font-weight:600">61°</span><div><b class="s14">Partly cloudy</b><div class="s13">San Diego, high 66°, low 52°</div></div></div>
+ <div class="gl" style="margin-top:12px">${gr({icon:'map-pin',t:'Change location',cv:1,x:'s'})}${gr({icon:'plus',t:'Add a second city',cv:1,x:'s'})}${gr({icon:'locate-fixed',t:'Back to automatic',x:'s'})}${gr({icon:'thermometer-sun',t:'Unit',trail:seg(['°F','°C'],'°F','Unit'),x:'s'})}</div>
+ <div class="hr" style="margin-top:12px">${btn('Refresh','sec','refresh-cw')}${btn('Set as default location','pl')}</div></div>`));
+
+add('today-settings','Today · Settings: Appearance (look, theme, glass, background)',()=>over('today-board',setWin('Appearance',`
+ <div class="h2" style="font-size:20px;margin-bottom:6px">Appearance</div>
+ ${lbl('Look')}<div class="two" style="grid-template-columns:repeat(3,1fr);gap:10px">${['Precision','Almanac','Daylight'].map((t,i)=>`<button class="cd tight" style="text-align:left;${i===0?'box-shadow:0 0 0 2px var(--sel)':''}"><div style="height:56px;border-radius:8px;background:${['#F5F5F7','#F4EEE6','#E4ECFB'][i]};margin-bottom:8px"></div><b class="s14">${t}</b></button>`).join('')}</div>
+ ${lbl('Theme')}${seg(['Light','Dark','Automatic'],'Automatic','Theme')}
+ ${lbl('Glass')}${gl([gr({t:'Glass opacity',trail:`<div style="width:180px">${slider(70,'Glass opacity')}</div>`}),gr({t:'Frost blur',trail:`<div style="width:180px">${slider(45,'Frost blur')}</div>`}),gr({t:'Glow, top left',trail:dd('Blue','Glow, top left')}),gr({t:'Glow, bottom right',trail:dd('Pink','Glow, bottom right')}),gr({t:'Highlight (ticks, buttons)',trail:dd('Blue','Highlight')})])}
+ ${lbl('Background')}${gl([gr({t:'Background base',trail:seg(['Plain','Photo','Gradient'],'Plain','Background base')}),gr({t:'Wallpaper photo',trail:btn('Upload','sec','upload')}),gr({t:'Tint',trail:dd('Sky','Tint')})])}
+ <div class="hr" style="margin-top:12px">${btn('Show more themes','pl')}${btn('Reset glass colours','pl')}</div>`)));
+
+add('today-settings-account','Today · Settings: Account and household (name, colour, invite, sharing, sign out, delete)',()=>over('today-board',setWin('Account',`
+ <div class="hr"><span class="av xl">AR</span><div><div class="h2" style="font-size:20px">Alex Rivera</div><div class="s13">alex@example.com, signed in here</div></div><span class="sp-a">${btn('Change your photo','sec','camera')}</span></div>
+ ${lbl('You')}${gl([gr({t:'Name',trail:`${fld('Alex Rivera','','','Name')}${btn('Save name','sec')}`}),gr({t:'Your colour',trail:`<div class="hr" style="gap:6px">${['#1F5F8B','#A23A6E','#00812F','#875900','#564ADE'].map((c,i)=>`<span role="radio" tabindex="0" aria-checked="${i===0}" aria-label="Colour ${i+1}" style="width:22px;height:22px;border-radius:50%;background:${c};${i===0?'box-shadow:0 0 0 2px var(--win),0 0 0 4px '+c:''}"></span>`).join('')}</div>`})])}
+ ${lbl('Household')}${gl([gr({lead:`<span class="av sam s">S</span>`,t:'Sam',s:'Sees what you share',trail:btn('Remove Sam','pl')}),gr({icon:'user-plus',t:'Invite someone',s:'Code HOME-4821',trail:`${btn('Copy','sec','copy-plus')}${btn('Invite','pri')}`}),gr({icon:'link',t:'Join another household',trail:`${fld('Code','','hint','Join code')}${btn('Join','sec')}`}),gr({icon:'pause',t:'Pause sharing',trail:tg(false,'Pause sharing')})],'ico')}
+ <div class="hr" style="margin-top:18px">${btn('Leave household','sec')}${btn('Sign out','sec','log-out')}<span class="sp-a">${btn('Delete account','pl')}</span></div>`)));
+
+add('today-settings-automations','Today · Settings: Automations (needs you, modes, pause, recent with Undo)',()=>over('today-board',setWin('Automations',`
+ <div class="hr"><div class="h2" style="font-size:20px">Automations</div><span class="sp-a hr">${btn('Pause for today','sec','pause')}${btn('Check now','sec','refresh-cw')}</span></div>
+ ${lbl('Needs you')}${gl([gr({lead:`<span class="tile c-grocery">${ic('shopping-basket')}</span>`,t:'Add 3 running low to Grocery?',s:'Oats, eggs, olive oil',trail:`${btn('Do it','pri')}${btn('Dismiss','sec')}`})])}
+ ${lbl('Rules')}${gl([['Meal plan fills the list','Grocery','Do it'],['Wake time moves the water plan','Water','Do it'],['Hard workout: lighter skin night','Skin','Ask me'],['Training day: more protein','Diet','Ask me'],['Automatic links between apps','All apps','Do it']].map(([t,s,m])=>gr({t,s,trail:`<span class="mode" role="radiogroup" aria-label="${t}">${['Do it','Ask me','Off'].map(x=>`<b role="radio" aria-checked="${x===m}" class="${x===m?'on':''}">${x}</b>`).join('')}</span>`})))}
+ ${lbl('Reminders coming up')}${gl([gr({t:'Skin routine',s:'Tonight at 21:30',x:'s'})])}
+ ${lbl('Recent activity')}${gl([gr({t:'$61.20 went to Budget',s:'Sat 19 Dec',trail:btn('Undo','sec'),x:'s'}),gr({t:'Water plan moved 30 min later',s:'Today, 06:40',trail:btn('Undo','sec'),x:'s'})])}`)));
+
+add('today-settings-voice','Today · Settings: Voice (on, free-form, things you can say, type a command)',()=>over('today-board',setWin('Voice',`
+ <div class="h2" style="font-size:20px">Voice</div>
+ ${lbl('Voice control')}${gl([gr({icon:'mic',t:'Voice control',s:'Hold Ctrl Space, or tap the mic in Search',trail:tg(true,'Voice control')}),gr({icon:'sparkles',t:'Understand free-form requests',s:'Uses AI. Off keeps to the phrases below.',trail:tg(false,'Understand free-form requests')})],'ico')}
+ ${lbl('Things you can say')}${gl(['Add a task call the landlord','Tick buy stamps','Log a glass of water','Add a note the gate code is in the drawer','What is my day'].map(t=>gr({t:'“'+t+'”',x:'s'})))}
+ ${lbl('Try it')}<div class="hr">${btn('Tap to talk','pri','mic')}${fld('Or type a command','','hint','Type a command')}</div>`)));
+
+add('today-settings-privacy','Today · Settings: Display and text, Privacy, Install app, About',()=>over('today-board',setWin('Display and text',`
+ <div class="h2" style="font-size:20px">Display and text</div>
+ ${lbl('Text')}${gl([gr({t:'Larger text',s:'Every app, every screen',trail:tg(false,'Larger text')}),gr({t:'Reduce motion',trail:tg(false,'Reduce motion')}),gr({t:'Auto-scroll to now',s:'Today scrolls to the current block',trail:tg(true,'Auto-scroll')})])}
+ ${lbl('Privacy')}${gl([gr({icon:'eye-off',t:'Hide private details',s:'Amounts, weights and notes show as Hidden',trail:tg(false,'Hide private details')}),gr({icon:'lock',t:'Private apps',s:'Skin photos and Budget ask to unlock',cv:1})],'ico')}
+ ${lbl('This computer')}${gl([gr({icon:'download',t:'Install app',s:'In Chrome or Edge: Install Home Hub. In Safari: File, Add to Dock.',trail:btn('Install','sec')}),gr({icon:'info',t:'About and licences',s:'Lucide (ISC), Tabler Icons (MIT), Inter (OFL)',cv:1})],'ico')}`)));
+
+add('today-daycard','Today · a day card in the side panel: focus on it or drop it from today',()=>over('today-detail',`<div class="scrim" style="background:transparent"></div><div class="pop at" role="menu" aria-label="Deep work options" style="right:44px;top:120px;width:260px">
+ <button class="mi hov" role="menuitem">${ic('target')}Focus on this</button><button class="mi" role="menuitem">${ic('x')}Drop from today</button><div class="sep"></div>
+ <button class="mi" role="menuitem">${ic('calendar-clock')}Open in Schedule</button><button class="mi" role="menuitem">${ic('circle-check-big')}Open the linked task</button></div>`));
+
+// ---------- Training: sheets and dialogs
+add('training-checkin','Training · Check-in: date, body, sleep, readiness, steps, water, notes',()=>over('training-today',sheet('Check-in','Tuesday 22 December',`
+ ${dn('Today, Tue 22 Dec',btn('Today','sec'))}
+ ${lbl('Body')}${gl([field('Weight','78.4','kg'),field('Waist, weekly','84','cm'),gr({t:'On period',trail:seg(['No','Yes'],'No','On period')})])}
+ ${lbl('Morning')}${gl([gr({t:'Sleep',s:'From Health',trail:fld('7.5','h','','Sleep hours')}),gr({t:'Energy',trail:`<div style="width:170px">${slider(70,'Energy, 0 to 10','0','10')}</div>`}),gr({t:'Soreness',s:'Any body part',trail:`<div style="width:170px">${slider(20,'Soreness, 0 to 10','Fine','Very sore')}</div>`})])}
+ ${lbl('Night')}${gl([gr({t:'Hunger',trail:`<div style="width:170px">${slider(40,'Hunger, 0 to 10','0','10')}</div>`}),gr({t:'Steps',s:'From Health',trail:fld('6,210','','','Steps')}),gr({t:'Water',s:'1.25 L, from Water',trail:`${btn('+250','sec')}${btn('+500','sec')}`})])}
+ ${lbl('Notes')}<div class="cd tight s14" style="min-height:64px;color:var(--ink3)">Anything about today</div>`,`${btn('Cancel','sec')}${btn('Save day','pri')}`,{app:'training'})));
+
+add('training-setopts','Training · set options: set type, effort, remove',()=>over('training-today',`<div class="scrim" style="background:transparent"></div><div class="pop at" role="dialog" aria-label="Set 3 options" style="left:640px;top:440px;width:300px;padding:14px">
+ <b class="s14">Set 3</b>${lbl('Set type')}${chips(['Warm-up','Working','Drop','Failure'],'Working','Set type')}
+ ${lbl('Effort (RPE)')}${chips(['6','7','8','9','10'],'8','Effort')}
+ <div class="hr" style="margin-top:14px">${btn('Remove set','sec','trash-2')}<span class="sp-a">${btn('Done','pri')}</span></div></div>`));
+
+add('training-cardio','Training · Cardio: machine, splits, watch details, the estimate, today’s sessions',()=>over('training-today',sheet('Add cardio','Today, after Push day',`
+ ${gl([gr({t:'Machine',trail:dd('Treadmill walk','Machine')}),field('Time','20','min'),field('Speed','5.5','km/h'),field('Incline','8','%')])}
+ ${lbl('Splits')}${gl([gr({t:'Split 2, from minute 12',s:'6.0 km/h, 10%',trail:ib('trash-2','Remove split'),x:'s'}),gr({tag:'button',lead:`<span class="ai" style="display:flex">${ic('plus')}</span>`,t:'<span class="ai">Add a split</span>',x:'s'})])}
+ ${lbl('From your watch')}${gl([field('Distance','1.6','km'),field('Elevation','120','m'),field('Active','140','kcal'),field('Total','190','kcal'),field('Average heart rate','128','bpm'),field('Pace','12:30','/km')])}
+ <div class="cd tight" style="margin-top:14px"><b class="s14">About 140 kcal and 2,300 steps</b><div class="s13">Steps today: 2,300 from cardio, 3,910 from the rest of the day</div></div>
+ ${lbl('Today')}${gl([gr({icon:'footprints',t:'Outdoor walk',s:'08:00, 25 min',trail:ib('trash-2','Remove this session'),x:'s'})],'ico')}`,`${btn('Cancel','sec')}${btn('Add cardio session','pri','plus')}`,{app:'training'})));
+
+add('training-guided','Training · Guided session: one set at a time, big controls',()=>over('training-today',dlg('Bench press','Exercise 1 of 5, 18:42 so far',`
+ <div class="hr" style="justify-content:center;gap:24px;margin:10px 0 18px"><div><div class="s13">Weight</div><div class="big-in cur" style="width:200px">60<small>kg</small></div></div><div><div class="s13">Reps</div><div class="big-in" style="width:160px">8</div></div></div>
+ <div style="text-align:center"><div class="s13" style="margin-bottom:6px">Effort</div>${chips(['6','7','8','9','10'],'8','Effort')}</div>
+ <div class="hr" style="justify-content:center;margin-top:22px">${btn('Clear','sec','',' l')}${btn('Add set','sec','plus',' l')}${btn('Log set 3','pri','check',' xl')}</div>
+ <div class="dots" style="justify-content:center;margin-top:18px">${[1,1,0,0].map(x=>`<i class="${x?'on':''}" style="width:10px;height:10px"></i>`).join('')}</div>`,
+ `<span class="sp-l">${btn('End session','sec','x')}</span>${btn('Previous','sec','chevron-left')}${btn('Open','sec')}${btn('Next exercise','pri','chevron-right')}`,{app:'training',w:640,noclose:1})));
+
+add('training-finished','Training · Workout finished: sets, volume, records, next time',()=>over('training-today',dlg('Push day done','52 min, Tuesday 22 December',`
+ <div class="hr" style="gap:36px"><div><div class="mn">17</div><div class="s13">Sets</div></div><div><div class="mn">6,840 kg</div><div class="s13">Volume</div></div><div><div class="mn">1</div><div class="s13">Record</div></div></div>
+ <div class="banner" style="margin-top:16px"><span class="tile c-training">${ic('trophy')}</span><div class="tx"><b>Bench press 60 kg × 8</b><span>Estimated best single 80 kg, up 2.5 kg</span></div></div>
+ ${lbl('Next time')}${gl([['Bench press','62.5 kg, every set hit 8'],['Overhead press','Stay at 35 kg, 2 sets short'],['Cable fly','15 kg, top of the range']].map(([t,s])=>gr({t,s,x:'s'})))}`,`${btn('Open in History','sec')}${btn('Done','pri')}`,{app:'training',w:560})));
+
+add('training-plates','Training · Plate calculator',()=>over('training-today',dlg('Plates','Standard 20 kg bar',`
+ <div class="hr">${fld('80','kg','cur','Target weight')}${seg(['kg','lb'],'kg','Unit')}${dd('20 kg bar','Bar')}</div>
+ <div class="plate" aria-label="Each side: 20, 10">${[[60,20],[44,12]].map(([h,w])=>`<i style="height:${h+40}px;width:${w}px"></i>`).join('')}<span class="bar0"></span>${[[44,12],[60,20]].map(([h,w])=>`<i style="height:${h+40}px;width:${w}px"></i>`).join('')}</div>
+ <div style="text-align:center;font-size:17px;font-weight:600">Each side: 20 kg and 10 kg</div>`,`${btn('Done','pri')}`,{app:'training',w:460})));
+
+add('training-warmup','Training · Warm-up, recovery notice, training rules, cool-down',()=>over('training-today',sheet('Warm-up','3 of 4 done',`
+ ${gl([['5 min easy bike',1],['Band pull-aparts, 2 × 15',1],['Bench press 40 kg × 8',1],['Bench press 50 kg × 5',0]].map(([t,on])=>gr({lead:tk(on,t,'sq'),t,x:'s'+(on?' dim':'')})))}
+ <div class="cd acc" style="margin-top:16px"><div class="hr">${ic('info')}<b class="s14">Triceps were also trained yesterday</b></div><div class="s13" style="margin-top:4px;color:var(--ink2)">Keep pushdowns light today, or swap them.</div></div>
+ ${lbl('Training rules')}${gl(['Bigger lifts first','Stop 1 to 2 reps before failure on main lifts','Add weight when every set reaches the top of the range'].map(t=>gr({t,x:'s'})))}
+ ${lbl('Cool-down')}${gl([gr({t:'After cardio: 5 min easy walk',x:'s'})])}`,`${btn('Done','pri')}`,{app:'training'})));
+
+add('training-builder','Training · Programme builder: name, start, phases, deloads, Diet menu, the week',()=>over('training-programme',sheet('Edit programme','Strength block',`
+ ${gl([field('Name','Strength block'),gr({t:'Start date',trail:fld('Mon 2 Nov','','','Start date')})])}
+ ${lbl('Phases')}${gl([['Base','4'],['Build','4'],['Peak','4']].map(([n,w])=>gr({lead:`<span class="grip" role="button" tabindex="0" aria-label="Drag to reorder ${n}">${ic('grip-vertical')}</span>`,t:n,trail:`${fld(w,'weeks','','Weeks of '+n)}${ib('trash-2','Remove '+n)}`})).concat([gr({tag:'button',lead:`<span class="ai" style="display:flex">${ic('plus')}</span>`,t:'<span class="ai">Add a phase</span>'})]))}
+ ${lbl('Deload')}${gl([gr({t:'Deload weeks',trail:tg(true,'Deload weeks')}),field('Every','4','weeks')])}
+ ${lbl('Diet menu per phase')}${gl([['Base','2,400 kcal, 140 g protein'],['Build','2,550 kcal, 150 g protein'],['Peak','2,500 kcal, 150 g protein']].map(([t,s])=>gr({t,s,cv:1,x:'s'})))}
+ ${lbl('The week')}${gl(['Monday: Push day','Tuesday: Legs','Wednesday: Rest','Thursday: Pull day','Friday: Legs','Saturday: Upper body','Sunday: Rest'].map(t=>gr({t,cv:1,x:'s'})))}`,`${btn('Cancel','sec')}${btn('Save programme','pri')}`,{app:'training',w:480})));
+
+add('training-circles','Training · Partner, buddies and coach: who sees what, assigned workouts, comments',()=>over('training-today',sheet('Partner, buddies and coach','Cardio from Strava or a watch is never shared',`
+ ${gl([gr({lead:`<span class="av sam s">S</span>`,t:'Sam',s:'Partner: streak and this week',cv:1}),gr({lead:`<span class="av s" style="background:#5A6B7A">K</span>`,t:'Kim',s:'Buddy: streak only',cv:1}),gr({lead:`<span class="av s" style="background:#7A5C38">J</span>`,t:'Jordan',s:'Coach: workouts and lifts',cv:1}),gr({icon:'users',t:'Lunch-run group',s:'4 people, streak and week count',cv:1})])}
+ <div class="cd acc" style="margin-top:16px"><div class="hr"><span class="av s" style="background:#7A5C38">J</span><div><b class="s14">Jordan assigned Thursday’s workout</b><div class="s13" style="color:var(--ink2)">Pull day, heavier deadlifts</div></div></div><div class="hr" style="margin-top:10px">${btn('Use theirs','pri')}${btn('Use mine','sec')}</div></div>
+ ${lbl('Comments from Jordan')}${gl([gr({t:'“Great depth on the squats. Keep the bar path straight.”',s:'Fri 18 Dec, Legs',x:'s'})])}
+ <div style="margin-top:14px">${btn('Invite someone','sec','user-plus')}</div>`,'',{app:'training'})));
+
+add('training-data','Training · Import, export and backup; Strava and Garmin; photos; recently deleted',()=>over('training-today',sheet('Your data','Import, export, backup and connections',`
+ ${lbl('Export')}${gl([['Check-ins'],['Workouts'],['Cardio']].map(([t])=>gr({lead:tk(true,t,'sq'),t,x:'s'})))}<div style="margin-top:10px">${btn('Export as CSV','sec','download')}</div>
+ ${lbl('Import')}${gl([gr({t:'From a Home Hub file',trail:btn('Choose','sec')}),gr({t:'From Strong or Hevy',trail:btn('Choose','sec')}),gr({t:'From the old Training app',trail:btn('Choose','sec')})])}
+ ${lbl('Backup')}${gl([gr({t:'Back up everything now',s:'Last backup Sun 20 Dec',trail:btn('Back up','sec')}),gr({t:'Restore from a backup',s:'You can undo this',trail:btn('Restore','sec')})])}
+ ${lbl('Connections')}${gl([gr({icon:'activity',t:'Strava',s:'Waiting for keys',trail:tg(false,'Strava')}),gr({icon:'watch',t:'Garmin',s:'Waiting for keys',trail:tg(false,'Garmin')}),gr({icon:'camera',t:'Progress photos',s:'Kept in the Skin vault, never shared',trail:tg(false,'Progress photos')})],'ico')}
+ ${lbl('Recently deleted')}${gl([gr({t:'Legs, Thu 10 Dec',s:'Deleted 2 days ago',trail:btn('Restore','sec'),x:'s'})])}`,'',{app:'training',w:460})));
+
+add('training-quick','Training · Quick workout and voice logging',()=>over('training-today',dlg('Quick workout','Keeps the exercises that fit, 3 sets at most',`
+ ${chips(['10 min','20 min','30 min','45 min'],'30 min','Time you have')}
+ ${gl([gr({t:'Bench press',s:'3 × 6–8',x:'s'}),gr({t:'Overhead press',s:'3 × 8–10',x:'s'}),gr({t:'Cable fly',s:'3 × 12–15',x:'s'})])}
+ ${lbl('Or log by voice')}<div class="hr">${btn('Speak','sec','mic')}${fld('bench 60 for 8','','','Voice or typed set')}${btn('Log','pri')}</div>`,`${btn('Cancel','sec')}${btn('Use quick workout','pri')}`,{app:'training',w:520})));
+
+add('training-settings','Training · Settings: units, rest timer, notifications, pictures, automations, help',()=>over('training-today',sheet('Training settings','',`
+ ${gl([gr({t:'Default unit',trail:seg(['kg','lb'],'kg','Default unit')}),gr({t:'Rest timer sound',trail:tg(true,'Rest timer sound')}),gr({t:'Vibrate when rest is over',trail:tg(true,'Vibrate')}),gr({t:'Rest-over notification',trail:tg(true,'Rest-over notification')}),gr({t:'Keep the screen on in a workout',trail:tg(true,'Keep the screen on')}),gr({t:'Exercise pictures',s:'Loads pictures from the web',trail:tg(false,'Exercise pictures')})])}
+ ${lbl('Automations')}${gl([['Deload suggestion','Ask me'],['Superset suggestion','Ask me'],['Sunday summary','Do it']].map(([t,m])=>gr({t,trail:`<span class="mode" role="radiogroup" aria-label="${t}">${['Do it','Ask me','Off'].map(x=>`<b role="radio" aria-checked="${x===m}" class="${x===m?'on':''}">${x}</b>`).join('')}</span>`})))}
+ ${lbl('Help')}${gl([gr({icon:'book-open',t:'How this works',cv:1}),gr({icon:'users',t:'Equipment I have',s:'Barbell, dumbbells, cable, machines',cv:1})],'ico')}`,'',{app:'training'})));
+
+add('training-body','Training · Progress, Body view: weight, waist, sleep',()=>lap('training',ah('Training',tabs('training',TR_TABS,'progress'),`${seg(['Training','Body','Food'],'Body','What to show')}${seg(['4 weeks','12 weeks','1 year'],'12 weeks','Range')}`)+`
+ <div class="cols" style="grid-template-columns:minmax(0,1fr) 360px"><div><div class="hn">78.4<small>kg, trend</small></div><div class="sub">Down 1.2 kg in 12 weeks</div>
+  ${lineCh([79.6,79.5,79.4,79.3,79.1,79.0,78.9,78.8,78.7,78.6,78.5,78.4],{h:180,w:740,min:77.5,max:80,grid:[78,79,80],gfmt:g=>g+' kg',labels:['29 Sep','Oct','Nov','Dec','Today'],area:1,label:'Weight, 12 weeks'})}</div>
+  <aside class="stack">${gl([gr({t:'Waist',s:'84 cm, down 2 cm',v:'Weekly'}),gr({t:'Sleep',s:'7.2 h average',v:'From Health'}),gr({t:'Resting heart rate',s:'58 bpm',v:'From Health'}),gr({t:'Energy',s:'From Diet: eaten and burned',cv:1})])}</aside></div>`));
+
+// ---------- Diet: sheets and dialogs (sheets-day, sheets-log, sheets-plan, setup, services, why)
+const modes=(t,m)=>`<span class="mode" role="radiogroup" aria-label="${t}">${['Do it','Ask me','Off'].map(x=>`<b role="radio" aria-checked="${x===m}" class="${x===m?'on':''}">${x}</b>`).join('')}</span>`;
+add('diet-log','Diet · Log food: search, saved, recent, barcode, photo, voice, the plate',()=>over('diet-day',sheet('Log food','For Lunch, 12:30',`
+ ${seg(['Search','Saved','Recent','New food'],'Search','How to find it')}
+ <div class="hr" style="margin-top:14px"><div class="fld cur" style="flex:1">${ic('search')}lentil soup</div>${ib('scan-barcode','Scan a barcode')}${ib('camera','Photo of a label or a meal')}${ib('mic','Say it')}</div>
+ ${lbl('Results')}${gl([['Lentil soup','Your recipe, 350 g a bowl','350 kcal'],['Lentil soup, tinned','Label, 400 g can','228 kcal'],['Red lentils, dry','Per 100 g','352 kcal']].map(([t,s,v],i)=>gr({t,s,v,x:i===0?'on':''})))}
+ ${lbl('Amount')}<div class="hr">${fld('350','g','cur','Amount')}${chips(['1 bowl','½ bowl','2 bowls'],'1 bowl','Portion')}</div>
+ ${lbl('On the plate')}${gl([gr({t:'Lentil soup',s:'350 g, 350 kcal, 21 g protein',trail:ib('x','Take off the plate'),x:'s'}),gr({t:'Rice, cooked',s:'150 g, 195 kcal',trail:ib('x','Take off the plate'),x:'s'})])}
+ <div class="hr" style="margin-top:8px">${btn('Save as a meal','pl','pin')}${btn('Clear the plate','pl')}${btn('Pin to Today','pl','pin')}</div>
+ ${lbl('Barcode number')}<div class="hr">${fld('Type 8 to 14 digits','','hint','Barcode number')}${btn('Look up','sec')}</div>`,`<span class="sp-l s13">545 kcal, 24 g protein</span>${btn('Cancel','sec')}${btn('Log 2 foods','pri')}`,{app:'diet',w:500})));
+
+add('diet-allergen','Diet · Allergen check before a log: the safe choice first',()=>over('diet-day',dlg('Contains peanuts','You told Diet you are allergic to peanuts',`
+ <div class="banner" style="background:var(--warnsoft)"><span class="tile" style="background:var(--red)">${ic('triangle-alert')}</span><div class="tx"><b>Peanut butter</b><span>From the package label. May also contain tree nuts.</span></div></div>
+ <p class="s14" style="color:var(--ink2);line-height:21px;margin:14px 0 0">A photo or a restaurant meal can’t show allergens, so Diet treats those as unknown too.</p>`,`${btn('Log anyway','sec')}${btn('Find something else','pri')}`,{app:'diet',w:500})));
+
+add('diet-newfood','Diet · New food: numbers from a label, allergens, price',()=>over('diet-day',sheet('New food','Add by numbers, or read a label',`
+ <div class="hr">${btn('Read a label photo','sec','camera')}${btn('Describe the dish','sec','mic')}</div>
+ ${lbl('Food')}${gl([field('Name','Oat bar'),gr({t:'Per',trail:`${fld('40','','','Per amount')}${dd('g','Unit')}`})])}
+ ${lbl('Nutrition')}<div class="two" style="gap:8px">${gl([field('Calories','168','kcal'),field('Protein','6','g'),field('Carbs','24','g'),field('Fat','6','g')])}${gl([field('Fibre','3','g'),field('Sugar','9','g'),field('Saturated fat','1.2','g'),field('Salt','0.1','g')])}</div>
+ ${lbl('Allergens')}${chips(['Wheat','Milk','Peanuts','Tree nuts','Soy','Eggs','Sesame'],'Wheat','Contains')}
+ ${lbl('May contain')}${chips(['Peanuts','Tree nuts','None'],'Tree nuts','May contain')}
+ ${lbl('Price')}${gl([field('Price for 40 g','0.60','$')])}`,`${btn('Cancel','sec')}${btn('Save food','pri')}`,{app:'diet',w:480})));
+
+add('diet-meal','Diet · a meal’s options: portion, replace, swap ideas, remove, open its slot',()=>over('diet-day',sheet('Lunch','Lentil soup with rice, planned for 12:30',`
+ ${gl([gr({t:'Lentil soup',s:'From Meals of the day',trail:fld('350','g','','Amount of lentil soup')}),gr({t:'Rice, cooked',trail:fld('150','g','','Amount of rice')}),gr({tag:'button',lead:`<span class="ai" style="display:flex">${ic('plus')}</span>`,t:'<span class="ai">Add a food</span>'})])}
+ ${lbl('Portion')}${chips(['½','¾','1','1¼','1½'],'1','Portion')}
+ ${lbl('Swap ideas')}${gl([['Dal with spinach','510 kcal, 24 g protein, uses spinach today'],['Chicken salad','480 kcal, 38 g protein']].map(([t,s])=>gr({t,s,trail:btn('Use','sec')})))}
+ ${lbl('Tag')}${chips(['Home','Work','Eating out'],'Work','Tag')}
+ <div class="hr" style="margin-top:16px">${btn('Open Lunch in Meals','pl','external-link')}${btn('Replace','pl','replace')}</div>`,`<span class="sp-l">${btn('Remove from today','sec','trash-2')}</span>${btn('Done','pri')}`,{app:'diet'})));
+
+add('diet-pantry','Diet · Pantry and running low: amounts, use it, to the list',()=>over('diet-day',sheet('Pantry','What you have, from Grocery',`
+ ${seg(['All','Running low','Use soon'],'All','Show')}
+ ${lbl('Running low')}${gl([['Oats','2 breakfasts left'],['Greek yogurt','Ends tomorrow']].map(([t,s])=>gr({lead:tk(false,'Send '+t+' to the list','sq'),t,s,trail:btn('Add to list','sec')})))}<div style="margin-top:8px">${btn('Add both to Grocery','pl','shopping-basket')}</div>
+ ${lbl('In the pantry')}${gl([['Red lentils','800 g'],['Rice','2 kg'],['Spinach','300 g, use today'],['Eggs','8'],['Peanut butter','About half']].map(([t,v])=>gr({t,trail:`${fld(v,'','',t+' amount')}${btn('Full','pl')}`,x:'s'})))}`,`${btn('Done','pri')}`,{app:'diet'})));
+
+add('diet-plan','Diet · Plan my week: days, money a day, pantry, safe recipes only',()=>over('diet-meals',dlg('Plan my week','Diet picks from your own recipes, then checks allergies',`
+ ${lbl('Days')}${chips(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],'Tue','Days to plan')}
+ ${lbl('Money a day')}${slider(55,'Money a day','$5','$15')}<div class="s14" style="margin-top:6px"><b>$9 a day</b>, about $63 for the week</div>
+ ${gl([gr({t:'Use what is in the pantry first',trail:tg(true,'Use the pantry first')}),gr({t:'Plan with AI',s:'Turn on in Diet settings once the server has its key',trail:tg(false,'Plan with AI')}),gr({t:'Keep meals I already planned',trail:tg(true,'Keep planned meals')})])}`,`${btn('Cancel','sec')}${btn('Plan 6 days','pri','wand-sparkles')}`,{app:'diet',w:560})));
+
+add('diet-weekly','Diet · Weekly check: how the week went, keep or change the numbers',()=>over('diet-day',dlg('Weekly check','15 to 21 December',`
+ <div class="hr" style="gap:32px"><div><div class="mn">−0.4 kg</div><div class="s13">Trend this week</div></div><div><div class="mn">2,190</div><div class="s13">kcal a day, aim 2,400</div></div><div><div class="mn">5 of 7</div><div class="s13">Protein days</div></div></div>
+ <div class="cd acc" style="margin-top:16px"><b class="s14">On pace for 0.5 kg a week.</b><div class="s13" style="color:var(--ink2)">Keep 2,400 kcal and 112 g protein?</div></div>`,`${btn('Change numbers','sec')}${btn('Keep them','pri')}`,{app:'diet',w:520})));
+
+add('diet-habits','Diet · Habits and the pinned food',()=>over('diet-day',sheet('Habits','Your own habits, with a streak each',`
+ ${gl([['Vegetables with two meals','12 days in a row'],['No snacks after 9 pm','4 days in a row']].map(([t,s])=>gr({t,s,trail:ib('trash-2','Remove '+t)})))}
+ ${lbl('Add a habit')}<div class="hr">${fld('A habit','','hint','New habit')}${btn('Add','sec')}</div>
+ ${lbl('Ideas')}${chips(['Water before meals','Protein at breakfast','Cook at home 5 days','Fruit as a snack'],'','Habit ideas')}
+ ${lbl('Pinned food')}${gl([gr({icon:'pin',t:'Greek yogurt',s:'One tap on Today, 165 kcal',trail:btn('Unpin','sec')})],'ico')}`,`${btn('Done','pri')}`,{app:'diet'})));
+
+add('diet-history','Diet · History: any past day, back to today, delete a day',()=>over('diet-day',sheet('History','Any past day',`
+ <div class="hr">${fld('Sat 12 Dec','','cur','Date')}${btn('Back to today','sec')}</div>
+ <div class="hr" style="gap:28px;margin-top:16px"><div><div class="mn">2,260</div><div class="s13">kcal eaten</div></div><div><div class="mn">118 g</div><div class="s13">Protein</div></div></div>
+ ${lbl('Saturday 12 December')}${gl([['Breakfast','Pancakes, 520 kcal'],['Lunch','Chicken salad, 480 kcal'],['Snack','Greek yogurt, 195 kcal'],['Dinner','Pasta bake, 690 kcal']].map(([t,s])=>gr({t,s,trail:ib('ellipsis','Change '+t),x:'s'})))}
+ <div class="hr" style="margin-top:12px">${btn('Copy this day to today','pl','copy-plus')}</div>`,`<span class="sp-l">${btn('Delete Saturday’s log','sec','trash-2')}</span>${btn('Done','pri')}`,{app:'diet'})));
+
+add('diet-settings','Diet · Settings: goals, meal slots, allergies, services, automations, programme menu, data',()=>over('diet-day',sheet('Diet settings','',`
+ ${lbl('Goals')}${gl([field('Calories','2,400','kcal'),field('Protein','112','g'),field('Carbs','260','g'),field('Fat','75','g'),gr({t:'Pace',trail:dd('Lose 0.5 kg a week','Pace')})])}
+ ${lbl('Programme menu')}${gl([gr({t:'Strength block, from Training',s:'Build: 2,550 kcal, 150 g protein',trail:tg(true,'Use the programme menu')}),gr({tag:'button',t:'<span class="ai">Add a phase</span>'})])}
+ ${lbl('Meal slots')}${gl(['Breakfast 07:30','Snack 10:15','Lunch 12:30','Snack 16:00','Dinner 19:30'].map(t=>gr({t,cv:1,x:'s'})))}
+ ${lbl('Allergies')}${gl([gr({t:'Peanuts',s:'Allergy',trail:ib('trash-2','Remove peanuts')}),gr({t:'Share with your household',s:'Shared meals stay safe',trail:tg(true,'Share allergies')})])}
+ ${lbl('Services')}${gl(['Photo of a label','Photo of a meal','Voice','AI meal plan','AI swaps','Food search','Barcode'].map((t,i)=>gr({t,s:i===5?'On, free database':'Waiting for the server key',trail:tg(i===5,t),x:'s'+(i===5?'':' dim')})))}
+ ${lbl('Automations')}${gl([['Plan the day from Schedule','Ask me'],['AI plan','Off'],['Training day: more protein','Ask me']].map(([t,m])=>gr({t,trail:modes(t,m)})))}
+ ${lbl('Your data')}${gl([gr({t:'Save to a file',trail:btn('Save','sec')}),gr({t:'Restore from a file',trail:btn('Restore','sec')}),gr({t:'Restore original plans',s:'Copies back your first meals and recipes. Nothing is deleted.',trail:btn('Restore','sec')})])}`,'',{app:'diet',w:480})));
+
+// ---------- Water: Custom amount (typed or presets, no stepper), evening nudge, reset
+add('water-custom','Water · Custom amount: type it or tap a size, at any time, no stepper',()=>over('water-day',dlg('Add a drink','Today',`
+ <div class="big-in cur">330<small>ml</small></div>
+ ${lbl('Sizes')}${chips(['150 ml','250 ml','330 ml','500 ml','750 ml'],'330 ml','Size')}
+ ${lbl('When')}<div class="hr">${fld('Now, 12:32','','','Time')}${btn('Earlier today','pl')}</div>
+ <div class="cd tight" style="margin-top:16px"><b class="s14">After this: 1.58 of 2.5 L</b><div class="s13">Counts for the 12:30 drink</div></div>`,`${btn('Cancel','sec')}${btn('Log 330 ml','pri')}`,{app:'water',w:480})));
+
+add('water-evening','Water · evening: the missed-drinks line from 20:00',()=>over('water-day',dlg('2 planned drinks missed','It’s 20:30. 1.75 of 2.5 L so far.',`
+ ${gl([['15:00','250 ml'],['17:30','500 ml']].map(([t,ml])=>gr({lead:tk(false,'Drank it at '+t),t:`${t}, ${ml}`,s:'Missed',trail:`${btn('I drank it','sec')}${btn('Now','sec')}${ib('x','Skip')}`})))}`,`${btn('Skip both','sec')}${btn('Done','pri')}`,{app:'water',w:560})));
+
+add('water-reset','Water · Reset settings, with Undo',()=>over('water-settings',dlg('Reset Water settings?','Your goal, buttons, reminders and Show switches go back to the defaults. Your drinks stay.','',`${btn('Cancel','sec')}${btn('Reset','pri')}`,{app:'water',w:460})));
+
+// ---------- Skin: player, step, check-ins, month review, add product, compare, vault key, settings
+add('skin-player','Skin · Routine player: one step at a time, wait timer, Pause, Next, Stop',()=>over('skin-today',dlg('Night routine','Step 2 of 4',`
+ <div class="cols" style="grid-template-columns:1fr 260px;gap:28px;align-items:center">
+  <div style="text-align:center">${ring(62,200,14,'')}<div class="hn" style="margin-top:-128px;margin-bottom:76px">0:38</div>
+   <div class="h2">Retinol serum</div><div class="sub">3 drops, on fully dry skin</div>
+   <div class="hr" style="justify-content:center;margin-top:18px">${btn('Pause','sec','pause',' l')}${btn('Next','pri','skip-forward',' l')}</div></div>
+  ${gl(SK_NIGHT.map(([n,a],i)=>gr({lead:tk(i<1,n),t:n,s:i===1?'Now':a,x:'s'+(i===1?' on':'')})),'win')}</div>`,`<span class="sp-l">${btn('Stop','sec','x')}</span><span class="s13">Next: Moisturiser</span>`,{app:'skin',w:720,noclose:1})));
+
+add('skin-step','Skin · a step: instructions, amount, how often, timer, Grocery',()=>over('skin-today',sheet('Retinol serum','Night, step 2',`
+ <p class="s14" style="margin:0;color:var(--ink2);line-height:21px">On fully dry skin. Keep away from the eyes and the corners of the nose. Wait two minutes before moisturiser.</p>
+ ${lbl('Timer')}<div class="hr"><div class="mn">2:00</div><span class="sp-a hr">${btn('Start','pri','play')}${btn('Pause','sec','pause')}${btn('Reset','sec','rotate-ccw')}</span></div>
+ ${lbl('This step')}${gl([gr({t:'Amount',v:'3 drops'}),gr({t:'How often',v:'Every other night'}),gr({t:'Product',s:'12% left',trail:btn('Add to Grocery','sec','shopping-basket')}),gr({t:'Refilled',trail:btn('Refilled','sec','refresh-cw')})])}`,`${btn('Not tonight','sec')}${btn('Done','pri','check')}`,{app:'skin'})));
+
+add('skin-tonight','Skin · Tonight’s check-in: how it felt, spots, reactions, note, photos',()=>over('skin-today',sheet('Tonight’s check-in','Tuesday 22 December',`
+ ${lbl('How it felt')}${chips(['Better','Same','Worse'],'Better','How it felt')}
+ ${lbl('Spots')}${gl([field('Spots today','3')])}
+ ${lbl('Reactions')}${chips(['Stinging','Redness','Dryness','Itching','None'],'None','Reactions')}
+ ${lbl('Note')}<div class="cd tight s14" style="min-height:64px;color:var(--ink3)">Anything about tonight</div>
+ ${gl([gr({icon:'camera',t:'Took photos today',trail:tg(false,'Took photos today')})],'ico')}`,`${btn('Done','pri')}`,{app:'skin'})));
+
+add('skin-weekly','Skin · Weekly check-in: spots, weight from Training, two notes',()=>over('skin-insights',sheet('Weekly check-in','Week of 14 December',`
+ ${gl([field('Spots this week','3'),gr({t:'Weight',s:'From Training',v:'78.4 kg'})])}
+ ${lbl('What went well')}<div class="cd tight s14" style="min-height:56px">Night routine every day but Friday.</div>
+ ${lbl('What to change')}<div class="cd tight s14" style="min-height:56px;color:var(--ink3)">Optional</div>`,`${btn('Cancel','sec')}${btn('Save check-in','pri')}`,{app:'skin'})));
+
+add('skin-month','Skin · Month review: score, better or worse, four fields',()=>over('skin-insights',dlg('December review','Month 3 of your routine',`
+ ${lbl('Score')}${slider(70,'Month score, 0 to 10','0','10')}<div class="s14" style="margin-top:6px"><b>7 of 10</b></div>
+ ${lbl('Overall')}${chips(['Better','Same','Worse'],'Better','Overall')}
+ ${lbl('By area')}${gl(['Dryness','Redness','Breakouts','Texture'].map((t,i)=>gr({t,trail:seg(['Better','Same','Worse'],i===0?'Same':'Better',t),x:'s'})))}
+ ${lbl('Note')}<div class="cd tight s14" style="min-height:52px;color:var(--ink3)">Optional</div>`,`${btn('Cancel','sec')}${btn('Save review','pri')}`,{app:'skin',w:560})));
+
+add('skin-add','Skin · Add a product: barcode or label, clash note, size, expiry, reminder',()=>over('skin-shelf',sheet('Add product','',`
+ <div class="hr">${btn('Scan a barcode','sec','scan-barcode')}${btn('Read the label','sec','camera')}</div>
+ ${lbl('Product')}${gl([field('Name','Exfoliating toner'),field('Size','100','ml'),gr({t:'Opened',trail:fld('Today','','','Opened')}),gr({t:'Use within',trail:dd('12 months','Use within')})])}
+ <div class="cd acc" style="margin-top:16px"><div class="hr">${ic('triangle-alert')}<b class="s14">Draft: acids and retinol on the same night can irritate</b></div><div class="s13" style="margin-top:4px;color:var(--ink2)">Use it on the nights without retinol.</div><div style="margin-top:10px">${btn('Use on Wed, Fri and Sun','sec')}</div></div>
+ ${gl([gr({icon:'bell',t:'Remind me 30 days before it expires',trail:tg(true,'Expiry reminder')})],'ico')}
+ <p class="s13" style="margin:12px 0 0">Patch test anything new for two days. Home Hub is not a dermatologist.</p>`,`${btn('Cancel','sec')}${btn('Add product','pri')}`,{app:'skin'})));
+
+add('skin-compare','Skin · Compare two photos: side by side or slide, describe with AI only after a yes',()=>over('skin-photos',dlg('Compare','1 Jul and 1 Dec, front',`
+ <div class="hr" style="margin-bottom:14px">${seg(['Side by side','Slide'],'Side by side','Compare as')}</div>
+ <div class="cmp">${['1 Jul','1 Dec'].map(d=>`<div class="ph4" style="aspect-ratio:4/3">${ic('scan-face')}<b>${d}</b><span>Front</span></div>`).join('')}</div>
+ <div class="cd tight" style="margin-top:14px;display:flex;gap:10px;align-items:center">${ic('sparkles')}<div class="s14" style="flex:1">Describe the change with AI? The two photos are sent once, then deleted. It describes what changed, never a diagnosis.</div>${btn('Yes, this time','sec')}</div>`,`${btn('Done','pri')}`,{app:'skin',w:760})));
+
+add('skin-vault','Skin · New recovery key: shown once, the old key works until you save this one',()=>over('skin-photos',dlg('Your new recovery key','Step 2 of 2',`
+ <div class="cd" style="font-size:22px;line-height:32px;font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums;text-align:center">K7QM 29XD H4TP W8RE<br>N3FJ 6CVA</div>
+ <p class="s14" style="color:var(--ink2);line-height:21px;margin:14px 0 0">Write it down or keep it in a password manager. Without it, a lost device means lost photos. We can’t recover them.</p>
+ <div class="hr" style="margin-top:12px">${btn('Copy','sec','copy-plus')}${btn('Print','sec','printer')}</div>`,`${btn('Cancel','sec')}${btn('I saved it','pri')}`,{app:'skin',w:520})));
+
+add('skin-settings','Skin · Settings: programme start, reminders, services, automations, cycle, backup',()=>over('skin-today',sheet('Skin settings','',`
+ ${lbl('Programme')}${gl([gr({t:'Started',trail:fld('Mon 21 Sep','','','Programme start')}),gr({t:'Reminders',trail:tg(true,'Reminders')}),gr({t:'Monthly photo reminder',trail:tg(true,'Monthly photo reminder')})])}
+ ${lbl('Services')}${gl([gr({t:'UV and weather',s:'Adapts the morning on sunny or dry days',trail:tg(true,'UV and weather')}),gr({t:'Barcode lookup',trail:tg(true,'Barcode lookup')}),gr({t:'Read labels with AI',s:'Waiting for the server key',trail:tg(false,'Read labels with AI'),x:'dim'})])}
+ ${lbl('Automations')}${gl([['Hard workout: lighter night','Ask me'],['Low product to Grocery','Do it'],['Routine blocks in Schedule','Do it']].map(([t,m])=>gr({t,trail:modes(t,m)})))}
+ ${lbl('Cycle')}${gl([gr({t:'Use my cycle in patterns',s:'Asks for your consent first',trail:tg(false,'Use my cycle')})])}
+ ${lbl('Your data')}${gl([gr({t:'Export backup',trail:btn('Export','sec','download')}),gr({t:'Import backup',s:'Old ticks can’t be imported',trail:btn('Import','sec','upload')})])}`,'',{app:'skin',w:460})));
+
+// ---------- Pledge: new pledge, claim, start over, rest offer, more, how it is going
+add('pledge-new','Pledge · New pledge: the promise, who ticks it, days, length, prize, ideas',()=>over('pledge-pledges',sheet('New pledge','',`
+ <div class="big-in cur" style="font-size:20px;height:48px;font-weight:500">Walk after dinner</div>
+ <div class="cd tight" style="margin-top:8px;min-height:48px;display:flex;gap:10px;align-items:center">${ic('lightbulb')}<span class="s14" style="flex:1">Training can tick this from your steps after 7 pm.</span>${btn('Use it','sec')}</div>
+ ${lbl('Who ticks it')}${chips(['You tick it','Training','Water','Skin','Clock','Diet'],'Training','Who ticks it')}
+ ${lbl('Plan')}${gl([gr({t:'Days',trail:seg(['Every day','Weekdays','Pick'],'Every day','Days')}),field('Times a week','5'),field('Length','21','days'),field('Misses allowed','2')])}
+ ${lbl('Why and prize')}${gl([field('Why','Sleep better'),field('Prize','A new book')])}
+ <div class="hr" style="margin-top:12px">${btn('Rewrite a vague promise','pl','wand-sparkles')}${btn('From a goal','pl','target')}${btn('40 ideas','pl','list')}</div>`,`${btn('Cancel','sec')}${btn('Make pledge','pri')}`,{app:'pledge',w:480})));
+
+add('pledge-claim','Pledge · Claim the prize, with the referee’s OK and the streak card',()=>over('pledge-pledges',dlg('Claim Spa afternoon','Drink 2 litres a day, 14 of 14 days',`
+ <div class="cd acc" style="text-align:center;padding:26px"><div class="hn">14<small>days</small></div><div class="sub" style="color:var(--ink2)">Drink 2 litres a day, kept 13, 1 rest day</div></div>
+ <div class="banner" style="margin-top:14px;background:var(--card)"><span class="av sam s">S</span><div class="tx"><b>Sam gives the OK first</b><span>Sam gets a request when you claim</span></div></div>`,`${btn('Share the streak card','sec','share')}${btn('Ask Sam and claim','pri','trophy')}`,{app:'pledge',w:520})));
+
+add('pledge-missed','Pledge · a missed day: take a rest day, start over or keep going',()=>over('pledge-pledges',dlg('Missed yesterday','10-minute stretch, day 8 of 30. That is your 3rd miss of 3.',`
+ <p class="s14" style="margin:0;color:var(--ink2);line-height:21px">You have 1 rest day left this month. Use it for yesterday and the pledge keeps going.</p>
+ ${lbl('If I miss')}${gl([gr({lead:`<span class="tile c-chores">${ic('spray-can')}</span>`,t:'Do the dishes',s:'Added to Chores if you don’t use the rest day'})])}`,`<span class="sp-l">${btn('Start over','sec','rotate-ccw')}</span>${btn('Keep going','sec')}${btn('Use a rest day','pri')}`,{app:'pledge',w:560})));
+
+add('pledge-more','Pledge · More: pause all, people, automations, options, data, recently deleted',()=>over('pledge-pledges',sheet('Pledge settings','',`
+ ${gl([gr({icon:'pause',t:'Pause all pledges',s:'Holiday or illness, nothing counts as missed',trail:fld('Until Mon 4 Jan','','','Pause until')}),gr({icon:'users',t:'People',s:'Sam, Kim',cv:1})],'ico')}
+ ${lbl('Automations')}${gl([['Last-chance block in Schedule','Ask me'],['Rest day on a hard training day','Ask me'],['If I miss: make the task','Do it'],['Reserve the prize in Budget','Off'],['Weekly recap','Do it']].map(([t,m])=>gr({t,trail:modes(t,m)})))}
+ ${lbl('Options')}${gl([gr({t:'Suggestions with AI',s:'Waiting for the server key',trail:tg(false,'Suggestions with AI'),x:'dim'}),gr({t:'Photos on pledges',trail:tg(true,'Photos on pledges')}),gr({t:'Steps and sleep from Health',s:'On the iPhone app only',trail:tg(false,'Health'),x:'dim'})])}
+ ${lbl('Your data')}${gl([gr({t:'Save to a file',trail:btn('Save','sec')}),gr({t:'Restore from a file',trail:btn('Restore','sec')}),gr({t:'Recently deleted',s:'1 pledge',cv:1})])}`,'',{app:'pledge',w:460})));
+
+add('pledge-insights','Pledge · How it is going: advice, best days, stats',()=>over('pledge-pledges',sheet('How it is going','No sugar after 8 pm',`
+ ${gl([['Fridays are hardest','You missed both Fridays. A 7 pm reminder on Fridays may help.'],['Best after training days','You kept it every day you trained.'],['On track','At this pace you finish on Wed 30 Dec.']].map(([t,s])=>gr({t,s,trail:btn('Why?','pl')})))}
+ ${lbl('Best days')}${bars([3,2,3,2,1,2,3],{h:90,w:380,max:3,labels:['M','T','W','T','F','S','S'],hi:0,label:'Days kept by weekday'})}
+ ${lbl('Stats')}${gl([gr({t:'Kept',v:'12 of 13'}),gr({t:'Longest run',v:'7 days'}),gr({t:'Rest days used',v:'1'})])}`,'',{app:'pledge',w:440})));
+
+// ---------- Grocery: the 12 approved laptop screens of design/grocery-10.html (l1–l12), redrawn inside the approved sidebar
+const GR_TABS=[['list','List'],['shopping','Shopping'],['meals','Meals'],['staples','Staples'],['pantry','Pantry'],['cook','Cook'],['family','Family'],['automations','Automations']];
+const grHead=(on,right)=>ah('Grocery',tabs('grocery',GR_TABS,on).replace(/data-go="grocery-cook"/,'data-go="grocery-pantry"'),right??`${ib('plus','Add to the list')}${ib('share','Send to my store')}${ib('ellipsis','More')}`);
+const av=(l,c)=>`<span class="av s" style="background:${c==='S'?'var(--p2)':c==='M'?'#00812F':c==='L'?'#5A6B7A':'var(--p1)'}" role="img" aria-label="${{S:'Sam',M:'Mia',L:'Leo',A:'Alex'}[c]}">${l}</span>`;
+const tagi=(i,t)=>`<span class="tag">${ic(i)}${t}</span>`;
+const G_FM=[['Produce',[['Onions','3',tagi('layers','2 meals'),'$2.40'],['Spinach','1 bag, Dal','','$3.00'],['Bananas','6',tagi('repeat','Weekly'),'$1.80'],['Limes','3, Tacos',av('S','S'),'$1.50'],['Bell peppers','3, Stir-fry','','$3.60']]],['Bakery',[['Tortillas','1 pack, Tacos','','$3.20'],['Bread','1 loaf',tagi('repeat','Weekly'),'$3.50']]],['Dairy and eggs',[['Milk','1 gal',tagi('repeat','Weekly'),'$4.20'],['Eggs','1 dozen',tagi('repeat','Weekly'),'$4.60'],['Cheddar','8 oz, Pasta bake',av('S','S'),'$3.90'],['Greek yoghurt','2 tubs',tagi('layers','2 meals'),'$7.00']]],['Meat',[['Chicken thighs','2 lb, Tacos','','$8.40',1]]],['Pantry',[['Coconut milk','2 cans, Dal','','$3.80']]],['Health',[['Sunscreen','1',`<span class="tag c-skin" style="color:var(--ai)">${ic('sparkles')}Skin</span>`,'$9.50']]]];
+const G_BC=[['Household',[['Toilet paper','24 rolls',`${tagi('repeat','Weekly')}${av('S','S')}`,'$12.90'],['Laundry pods','1 tub',`${tagi('repeat','Weekly')}${av('S','S')}`,'$11.50']]],['Frozen',[['Frozen berries','2 lb',av('M','M'),'$6.80']]],['Snacks',[['Granola bars',`1 box<br><span class="chip wn" style="margin-top:4px">${ic('triangle-alert')}Peanuts, Leo</span>`,av('M','M'),'$2.40']]]];
+const gItem=([t,s,extra,p,sel],shop)=>gr({x:'s'+(sel?' on':''),lead:tk(false,'Bought: '+t),t,s:`${s}`,trail:`${extra||''}<span class="v k" style="width:52px;text-align:right">${p}</span>`});
+const gGroups=(G)=>G.map(([h,rows])=>`<div class="gh2" style="margin-top:14px;display:flex">${h}<span class="sp-a">${rows.length}</span></div>${gl(rows.map(r=>gItem(r)))}`).join('');
+const gSkipped=`<div class="gh2" style="margin-top:18px;display:flex">${ic('package','s')}&nbsp;Skipped: 4 you have</div>${gl([['Rice','Pantry shelf, plenty'],['Olive oil','Pantry shelf, some'],['Garlic','Cupboard, some'],['Pasta','Pantry shelf, plenty']].map(([t,s])=>gr({t,s,x:'s',trail:btn('Put back','pl','undo-2')})))}`;
+const gHero=`<div class="hr" style="align-items:flex-end;margin-bottom:18px"><div><div class="h2" style="font-size:26px;line-height:32px">Shop Saturday</div><div class="sub">Sat 26 Dec, 18 items, about $94 of $110 ${btn('Why?','pl')}</div>
+ ${bar(85,'m','style="width:420px;margin:6px 0 10px"')}<div class="hr" style="gap:14px"><span class="src c-diet" style="color:var(--ai)">${ic('apple')}5 meals</span><span class="src" style="color:var(--ai)">${ic('repeat')}5 staples</span><span class="src c-skin" style="color:var(--ai)">${ic('sparkles')}1 from Skin</span></div></div>
+ <div class="sp-a hr">${btn('Send to my store','sec','share','l')}${btn('Start shopping','pri','shopping-basket','l')}</div></div>`;
+const gPane=`<aside class="stack" style="gap:18px"><div class="insp"><div class="ih"><div><div class="h2" style="font-size:19px">Chicken thighs</div><div class="s13">Meat, Tacos, added by Alex</div></div>${ib('x','Close')}</div>
+  ${gl([gr({t:'Bought',trail:fld('2','of 2 lb','','Bought')}),gr({t:'Price each',trail:fld('4.20','$','','Price each')}),gr({t:'Other brand',trail:fld('Optional','','hint','Other brand')}),gr({t:'Store',trail:seg(['FreshMart','Bulk Club'],'FreshMart','Store')})],'win')}
+  <div class="hr" style="margin-top:12px">${btn('Cheaper swap','sec','replace')}${btn('Prices','sec','tag')}<span class="sp-a">${btn('Remove','pl','trash-2')}</span></div><div style="margin-top:12px">${btn('Save','pri','','wide l')}</div></div>
+ <div><div class="st" style="font-size:15px">Asks <span class="lk" data-go="grocery-family">Family</span></div>${gl([['M','Strawberry yoghurt','Mia, 1 hour ago'],['L','Choco cereal','Leo, today']].map(([c,t,s])=>gr({lead:av(c,c),t,s,trail:btn('Approve','sec')})).concat([gr({lead:av('S','S'),t:'Sam is at Bulk Club',s:'2 of 4 bought, live',cv:1})]))}</div></aside>`;
+const gList=()=>lap('grocery',grHead('list')+gHero+`<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 340px;gap:24px">
+ <div><button class="fld hint" style="width:100%;height:40px">${ic('plus')}Add, paste or snap a list<span class="sp-a">${ic('camera')}</span></button>
+  <div class="st" style="margin-top:16px">${ic('store')} FreshMart <span class="m">14 items, $60.40</span></div>${gGroups(G_FM)}</div>
+ <div><div class="st">${ic('store')} Bulk Club <span class="m">4 items, $33.60</span></div>
+  <div class="cd tight" style="background:var(--warnsoft)"><div class="hr">${ic('triangle-alert')}<b class="s14">Granola bars: may contain peanuts</b></div><div class="s13" style="color:var(--ink2);margin:4px 0 10px">Leo has a peanut allergy in Diet</div><div class="hr">${btn('Swap','sec')}${btn('Why?','pl')}</div></div>
+  ${gGroups(G_BC)}${gSkipped}</div>${gPane}</div>`);
+
+add('grocery-board','Grocery · l1 Today board: Grocery widgets Tall, Wide, Large, Medium, Small, and Cooking',()=>lap('today',tdHead()+`<div class="wb">
+ <section class="wg T c-grocery" aria-label="Grocery widget, tall">${wHead('grocery','shopping-basket','Grocery','')}<div class="mn">Shop Saturday</div><div class="s13">18 items, about $94</div>${bar(85,'t','style="margin:10px 0"')}
+  <div class="li"><div class="tx"><b>Staples due</b><span>Milk, eggs, bread and 2 more</span></div>${btn('Add 5','sec')}</div><div class="li"><span class="av s" style="background:#00812F">M</span><div class="tx"><b>Mia asks</b><span>Strawberry yoghurt</span></div>${btn('Approve','sec')}</div>
+  <div class="gh2">Running low</div>${[['Rolled oats','2 days'],['Eggs','3 days']].map(([t,s])=>`<div class="li"><div class="tx"><b>${t}</b><span>Runs out in ${s}</span></div>${btn('Add','pl','plus')}</div>`).join('')}
+  <div class="gh2">First at FreshMart</div>${['Onions, 3','Spinach, 1 bag','Bananas, 6'].map(t=>`<div class="li">${tk(false,'Bought: '+t)}<div class="tx"><b>${t}</b></div></div>`).join('')}<div style="margin-top:auto">${btn('Start shopping','pri','','wide')}</div></section>
+ <section class="wg W c-grocery" aria-label="Grocery widget, wide">${wHead('grocery','shopping-basket','Grocery','')}<div class="two" style="gap:28px"><div style="display:flex;flex-direction:column"><div class="mn">Shop Saturday</div><div class="s13">18 items, about $94</div>${bar(85,'t','style="margin:10px 0"')}
+  <div class="li"><div class="tx"><b>Staples due</b><span>Milk, eggs, bread and 2 more</span></div>${btn('Add 5','sec')}</div><div class="li"><span class="av sam s">S</span><div class="tx"><b>Sam is on the way</b><span>Bulk Club, 4 items</span></div></div><div style="margin-top:auto">${btn('Start shopping','pri','','wide')}</div></div>
+  <div><div class="gh2">Running low</div>${[['Rolled oats','2 days'],['Eggs','3 days'],['Olive oil','4 days']].map(([t,s])=>`<div class="li"><div class="tx"><b>${t}</b><span>Runs out in ${s}</span></div>${btn('Add','pl','plus')}</div>`).join('')}<div class="gh2">Use first</div><div class="li"><div class="tx"><b>Spinach</b><span>Use today</span></div>${btn('Cook','sec')}</div></div></div></section>
+ <section class="wg L c-grocery" aria-label="Grocery widget, large">${wHead('grocery','shopping-basket','Grocery','')}<div class="mn">Shop Saturday</div><div class="s13">18 items, about $94</div>${bar(85,'t','style="margin:10px 0"')}
+  <div class="li"><div class="tx"><b>Staples due</b><span>Milk, eggs, bread and 2 more</span></div>${btn('Add 5','sec')}</div>${[['Rolled oats','2 days'],['Eggs','3 days']].map(([t,s])=>`<div class="li"><div class="tx"><b>${t}</b><span>Runs out in ${s}</span></div>${btn('Add','pl','plus')}</div>`).join('')}<div style="margin-top:auto">${btn('Start shopping','pri','','wide')}</div></section>
+ <section class="wg M c-grocery" aria-label="Grocery widget, medium">${wHead('grocery','shopping-basket','Grocery','Shop Saturday')}<div class="li"><div class="tx"><b>18 items, about $94</b><span>Staples due: milk, eggs, bread and 2 more</span></div>${btn('Add 5','sec')}</div></section>
+ <section class="wg S c-grocery" aria-label="Grocery widget, small">${wHead('grocery','shopping-basket','Grocery','')}<div class="mn" style="margin-top:auto">18<small>items</small></div><div class="s13">Shop Sat, about $94</div></section>
+ <section class="wg S c-diet" aria-label="Cooking widget, small">${wHead('diet','cooking-pot','Cooking','')}<div style="margin-top:auto;font-size:19px;font-weight:600">Tacos</div><div class="s13">Tonight, 25 min</div></section></div>`).replace('sidebar-cur',''));
+
+add('grocery-list','Grocery · l2 List: two stores side by side, the open item in a pane',gList);
+
+add('grocery-meals','Grocery · l3 Meals: the week and the list it makes, together',()=>lap('grocery',grHead('meals')+`<div class="cols" style="grid-template-columns:340px minmax(0,1fr) 300px;gap:24px">
+ <div><div class="st">Week of 27 Dec <span class="m">From Diet</span></div>${gl([['Sun 27','Yoghurt pancakes','Brunch, 20 min','3 items'],['Mon 28','Tacos','25 min','6 items'],['Tue 29','Spinach dal','30 min','5 items'],['Wed 30','Leftovers','Nothing to buy','No items'],['Thu 31','Stir-fry','15 min, busy evening','4 items'],['Fri 1','Pasta bake','40 min','3 items'],['Sat 2','Eating out','Nothing to buy','No items']].map(([d,t,s,v],i)=>gr({lead:`<span style="width:52px;font-size:13px;font-weight:600;color:var(--ink3)">${d}</span>`,t,s,v,x:i===4?'on':''})))}</div>
+ <div><div class="st">Makes this list <span class="m">9 of 10 picked</span></div><div class="s13" style="margin:-4px 0 10px">Tacos, Dal, Stir-fry, Pasta bake, Pancakes</div>
+  ${gl([['Onions','3, Tacos and Dal','merged'],['Spinach','1 bag'],['Tortillas','1 pack'],['Chicken thighs','2 lb'],['Bell peppers','3'],['Coconut milk','2 cans'],['Greek yoghurt','2 tubs, Dal and Pancakes','merged'],['Cheddar','8 oz'],['Limes','3']].map(([t,s,m])=>gr({lead:tk(true,'Pick '+t,'sq'),t,s,x:'s',trail:m?chip('Merged','ac','layers'):''})).concat([gr({lead:tk(false,'Pick Peanut sauce','sq'),t:'Peanut sauce',s:'',trail:`${chip('Peanuts, Leo','wn','triangle-alert')}${btn('Swap','sec')}`,x:'s'})]))}
+  <div style="margin-top:14px">${btn('Add 9 to the list','pri','plus','l')}</div></div>
+ <aside class="stack" style="gap:18px"><div class="cd acc"><b class="s14">Busy Thursday: quick stir-fry</b><div class="s13" style="color:var(--ink2);margin-top:4px">Mia’s swim is at 6 pm in Schedule, so dinner swaps to a 15 minute stir-fry.</div><div class="hr" style="margin-top:10px">${btn('Keep','sec')}${btn('Why?','pl')}</div></div>${gSkipped}</aside></div>`));
+
+add('grocery-add','Grocery · l4 Add to the list: ways in, the paste, what we read',()=>over('grocery-list',sheet('Add to the list','Type, paste, or drop a photo',`
+ ${chips(['Type','Paste','Photo of a list','Screenshot','Recipe link','Barcode','Receipt','Say it'],'Paste','Ways in')}
+ ${lbl('Pasted text')}<div class="cd tight s14" style="font-variant-numeric:tabular-nums">milk eggs x2 apples 6 chz peanut butter rice dish soap</div>
+ <div class="cd tight s13" style="margin-top:8px;text-align:center;background:none;box-shadow:inset 0 0 0 1.5px var(--line)">Drop a photo or screenshot here</div>
+ ${lbl('Check what we read: 7 lines')}${gl([['Milk','1 gal, Dairy'],['Eggs','2 dozen, Dairy'],['Apples','6, Produce']].map(([t,s])=>gr({lead:tk(true,t,'sq'),t,s,x:'s'})).concat([gr({lead:tk(true,'Cheese','sq'),t:'“Chz”: cheese?',x:'s',trail:seg(['Cheddar','Mozzarella'],'Cheddar','Which cheese')}),gr({lead:tk(false,'Peanut butter','sq'),t:'Peanut butter',trail:chip('Peanuts, Leo','wn','triangle-alert'),x:'s'}),gr({lead:tk(false,'Rice','sq'),t:'Rice',s:'You have plenty, skipped',x:'s dim'}),gr({lead:tk(true,'Dish soap','sq'),t:'Dish soap',s:'1, Household',x:'s'})]))}
+ ${lbl('You often buy')}${gl([['Apples','Produce, $2.70'],['Cheddar','Dairy, $3.90'],['Coffee beans','Pantry, $8.90']].map(([t,s])=>gr({t,s,x:'s',trail:btn('Add','pl','plus')})))}`,`${btn('Cancel','sec')}${btn('Add 5','pri')}`,{app:'grocery',w:520})));
+
+const cal=()=>{const d=[21,22,23,24,25,26,27,28,29,30,31,'1 Jan',2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17];return `<div class="wk7" style="gap:4px">${['M','T','W','T','F','S','S'].map(x=>`<div><b class="s13">${x}</b></div>`).join('')}${d.map(x=>`<div><i style="width:32px;height:32px;font-size:13px;font-style:normal;${x===26||x===9?'background:var(--g);color:#fff':x===2?'background:var(--ab);color:var(--ao)':x===8?'box-shadow:inset 0 0 0 2px var(--g);background:none':''}">${x}</i></div>`).join('')}</div>`};
+add('grocery-staples','Grocery · l5 Staples: cycles, the editor, the calendar beside it',()=>lap('grocery',grHead('staples')+`<div class="cols" style="grid-template-columns:300px minmax(0,1fr) 300px;gap:24px">
+ <div><div class="st">Cycles <span class="lk">${btn('New cycle','pl','plus')}</span></div>${gl([['Every week','Next Sat 26 Dec','FreshMart, 7 items'],['Every 2 weeks','Next Sat 2 Jan','FreshMart, 5 items',1],['Monthly','Next Fri 8 Jan','Bulk Club, 6 items']].map(([t,s,v,on])=>gr({t,s:s+'. '+v,x:on?'on':'',cv:1})))}
+  <div class="st" style="margin-top:22px;font-size:15px">Your usuals ${btn('Why?','pl')}</div><div class="s13" style="margin:-6px 0 8px">Bought on most trips, not in a cycle yet</div>${gl([['Limes','5 of 6 trips'],['Tortillas','4 of 6 trips'],['Greek yoghurt','5 of 6 trips']].map(([t,s])=>gr({t,s,x:'s',trail:btn('Add','pl','plus')})))}</div>
+ <div class="insp"><div class="ih"><div class="h2" style="font-size:19px">Every 2 weeks</div><span class="sp-a hr">${tg(true,'Cycle on')}<span class="s14">On</span></span></div>
+  ${gl([field('Name','Every 2 weeks'),gr({t:'Repeats',trail:seg(['Weekly','2 weeks','Monthly'],'2 weeks','Repeats')}),gr({t:'Next',trail:fld('Sat 2 Jan','','','Next')}),gr({t:'Store',trail:seg(['FreshMart','Bulk Club','Any store'],'FreshMart','Store')})],'win')}
+  ${lbl('Items: 5')}${gl([['Coffee beans','1 bag'],['Basmati rice','2 lb'],['Cheddar','8 oz'],['Dish soap','1'],['Kitchen roll','4 rolls']].map(([t,q])=>gr({t,trail:`${fld(q,'','',t+' amount')}${ib('trash-2','Remove '+t)}`,x:'s'})).concat([gr({tag:'button',lead:`<span class="ai" style="display:flex">${ic('plus')}</span>`,t:'<span class="ai">Add an item</span>',x:'s'})]),'win')}
+  <div style="margin-top:14px">${btn('Save','pri','','wide l')}</div></div>
+ <aside><div class="st" style="font-size:15px">December to January</div>${cal()}<div class="lg"><span><i style="background:var(--g)"></i>Every week</span><span><i style="background:var(--ab)"></i>Every 2 weeks</span><span><i class="m" style="box-shadow:inset 0 0 0 2px var(--g)"></i>Monthly</span></div>
+  <div class="st" style="font-size:15px;margin-top:18px">Coming trips</div>${gl([['Sat 26 Dec','Every week, FreshMart, 7 items'],['Sat 2 Jan','Every week and every 2 weeks, 12 items'],['Fri 8 Jan','Monthly, Bulk Club, 6 items']].map(([t,s])=>gr({t,s,x:'s'})))}</aside></div>`));
+
+const gShop=()=>lap('grocery',grHead('shopping')+`<div class="cols" style="grid-template-columns:minmax(0,1fr) 360px">
+ <div><div class="h2" style="font-size:24px">FreshMart, in store order</div><div class="sub" style="margin-bottom:6px">14 items here. Sam has Bulk Club.</div>
+  ${[['Produce',[['Onions','3','','$2.40'],['Limes','3',chip('New, Sam','ac'),'$1.50'],['Bell peppers','3','','$3.60']]],['Bakery',[['Tortillas','1 pack','','$3.20']]],['Dairy and eggs',[['Cheddar','8 oz',`<span class="s13">added by Sam</span>`,'$3.90'],['Greek yoghurt','2 tubs','','$7.00']]],['Meat',[['Chicken thighs','2 lb','','$8.40']]],['Pantry',[['Coconut milk','2 cans','','$3.80']]],['Health',[['Sunscreen','1','','$9.50']]]].map(([h,rows])=>`<div class="gh2" style="margin-top:14px;display:flex">${h}<span class="sp-a">${rows.length}</span></div>${gl(rows.map(r=>gItem(r)))}`).join('')}</div>
+ <aside class="stack" style="gap:18px"><div class="insp"><div class="hr" style="gap:18px">${ring(15,96,10)}<div><div class="mn">$17.10</div><div class="s13">so far, of $110 ${btn('Why?','pl')}</div><div class="s14" style="margin-top:6px"><b>9</b> left, <b>5</b> in the cart</div></div></div><div style="margin-top:14px">${btn('Finish trip','pri','','wide l')}</div></div>
+  <div><div class="st" style="font-size:15px">In the cart</div>${gl([['Spinach','1 bag','$3.00'],['Bananas','6','$1.80'],['Bread','1 loaf','$3.50'],['Milk','1 gal','$4.20'],['Eggs','1 dozen','$4.60']].map(([t,s,p])=>gr({lead:tk(true,'Take '+t+' out of the cart'),t,s,v:p,x:'s dim'})))}</div>
+  ${gl([gr({lead:av('S','S'),t:'Sam has Bulk Club',s:'2 of 4 bought, live',cv:1})])}</aside></div>`);
+add('grocery-shopping','Grocery · l6 Shopping: store order, the running total in the side panel',gShop);
+
+add('grocery-finish','Grocery · l7 Finish trip: pantry and Budget in one tap',()=>over('grocery-shopping',dlg('Finish trip','FreshMart, Sat 26 Dec',`
+ <div class="hr" style="gap:36px"><div><div class="mn">13<small>of 14</small></div><div class="s13">Bought</div></div><div><div class="mn">$56.80</div><div class="s13">Spent</div></div><div><div class="mn ok">$53.20</div><div class="s13">Under</div></div></div>
+ ${lbl('What happens')}${gl([gr({icon:'package',t:'Into the pantry',v:'13 items'}),gr({icon:'wallet',t:'To Budget',v:'$56.80, Groceries'})],'ico')}<div style="margin-left:-8px">${btn('Why?','pl')}</div>
+ ${lbl('Not bought')}${gl([gr({t:'Bell peppers',s:'3 left',trail:seg(['Next trip','Bulk Club','Drop it'],'Next trip','Bell peppers')})])}
+ <div class="hr" style="margin-top:10px">${btn('Move all','pl')}${btn('Drop all','pl')}${btn('Add the receipt','pl','receipt')}</div>`,`${btn('Keep shopping','sec')}${btn('Finish trip','pri')}`,{app:'grocery',w:560})));
+
+add('grocery-family','Grocery · l8 Family: asks, the shared trip, On my way live',()=>lap('grocery',grHead('family')+`<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 340px;gap:24px">
+ <div><div class="st">Asks <span class="m">2</span></div>${gl([['M','Strawberry yoghurt','Mia, 1 hour ago'],['L','Choco cereal','Leo, today']].map(([c,t,s])=>gr({lead:av(c,c),t,s,trail:`${btn('Approve','sec')}${btn('Not now','pl')}`})))}
+  <div class="st" style="margin-top:22px">Last trip <span class="m">Sat 19 Dec</span></div>${gl([['Milk','Added by Alex, bought by Sam, $4.20','S'],['Bananas','Added by Mia, bought by Alex, $1.80','A']].map(([t,s,c])=>gr({t,s,trail:av(c,c)})))}</div>
+ <div><div class="st">Bulk Club trip <span class="m">3 items</span></div>${gl([gr({lead:av('S','S'),t:'Toilet paper',s:'Sam is getting it'}),gr({lead:av('S','S'),t:'Laundry pods',s:'Sam is getting it'}),gr({t:'Frozen berries',s:'Added by Mia',trail:btn('I’ll get it','sec')})])}
+  <div style="margin-top:14px">${btn('Helper link','sec','link')}</div></div>
+ <aside class="insp"><div class="hr"><b style="font-size:17px">On my way</b><span class="chip ac sp-a">Live</span></div><div class="hr" style="margin-top:12px">${av('S','S')}<div><b class="s14">Sam is at Bulk Club</b><div class="s13">2 of 4 bought</div></div></div>
+  ${gl([gr({t:'Frozen berries',s:'Added by Mia',lead:tk(false,'Frozen berries'),x:'s'}),gr({t:'Granola bars',s:'New, Alex',lead:tk(false,'Granola bars'),x:'s'}),gr({t:'Toilet paper',s:'Bought by Sam, $12.90',lead:tk(true,'Toilet paper'),x:'s dim'}),gr({t:'Laundry pods',s:'Bought by Sam, $11.50',lead:tk(true,'Laundry pods'),x:'s dim'})],'win')}
+  <div class="s14" style="margin-top:12px"><b>Sam’s total: $24.40</b> of $40</div></aside></div>`));
+
+add('grocery-send','Grocery · l9 Send to my store: as text, as a picture, or a store cart',()=>over('grocery-list',dlg('Send to my store','FreshMart, 14 items',`
+ ${lbl('Which store')}${seg(['FreshMart, 14','Bulk Club, 4'],'FreshMart, 14','Which store')}
+ <div class="cd tight s14" style="margin-top:14px;line-height:21px">FreshMart, Sat 26 Dec<br>Produce: onions 3, spinach, bananas 6, limes 3, peppers 3<br>Bakery: tortillas, bread<br>Dairy: milk 1 gal, eggs, cheddar, yoghurt 2<br>Meat: chicken thighs 2 lb<br>Pantry: coconut milk 2<br>Health: sunscreen</div>
+ ${lbl('How')}${gl([gr({icon:'copy-plus',t:'Share as text',s:'For any store’s app or assistant',x:'on'}),gr({icon:'image',t:'Share as a picture'}),gr({icon:'store',t:'Your store’s online cart',s:'Not connected',trail:btn('Connect','sec')})],'ico')}`,`${btn('Cancel','sec')}${btn('Share list','pri','share')}`,{app:'grocery',w:560})));
+
+add('grocery-pantry','Grocery · l10 Pantry: table with filters and sort, the item and Use it up beside it',()=>lap('grocery',grHead('pantry')+`
+ <div class="hr" style="margin-bottom:14px">${seg(['All','Fridge','Freezer','Cupboard','Pantry shelf'],'All','Place')}${dd('Use by, soonest','Sort')}<span class="sp-a hr">${chip('Use soon','ac')}${chip('Running low')}${chip('Not counted')}${btn('Why?','pl')}</span></div>
+ <div class="cols" style="grid-template-columns:minmax(0,1fr) 340px;gap:24px"><table class="tb" aria-label="Pantry, sorted by use-by date, soonest first"><thead><tr><th>Item</th><th>Place</th><th>Left</th><th>Use by</th><th class="r">Action</th></tr></thead><tbody>
+  ${[['Spinach','Fridge','Some','Today','Cook'],['Chicken thighs','Fridge','2 lb','2 days','Cook'],['Greek yoghurt','Fridge','Half','3 days','',1],['Milk','Fridge','Some','4 days',''],['Rolled oats','Cupboard','Low','Runs out in 2 days','Add'],['Olive oil','Cupboard','Some','Runs out in 4 days','Add'],['Garlic','Cupboard','Some','2 weeks',''],['Honey','Cupboard','Not counted','','I have it'],['Rice','Pantry shelf','Plenty','Months',''],['Frozen peas','Freezer','Plenty','Good till Mar',''],['Chicken mince','Freezer','1 pack','Frozen 12 Nov, till Feb','']].map(([t,p,l,u,a,sel])=>`<tr class="${sel?'cur':''}"><td style="font-weight:500">${t}</td><td class="mut">${p}</td><td>${l}</td><td class="${u==='Today'?'warn':'mut'}" style="${u==='Today'?'font-weight:600':''}">${u||'Not set'}</td><td class="r">${a?btn(a,a==='Cook'?'sec':'pl'):''}</td></tr>`).join('')}</tbody></table>
+ <aside class="stack" style="gap:18px"><div class="insp"><div class="ih"><div><div class="h2" style="font-size:19px">Greek yoghurt</div><div class="s13">Fridge, use in 3 days</div></div>${ib('x','Close')}</div>
+  ${lbl('How much is left')}${chips(['Full','¾','Half','¼','Low','Used up'],'Half','How much is left')}${lbl('Place')}${chips(['Fridge','Freezer','Cupboard','Pantry shelf','Bathroom'],'Fridge','Place')}${lbl('Use by')}${fld('Fri 25 Dec','','','Use by')}</div>
+  <div><div class="st" style="font-size:15px">Use it up</div><div class="s13" style="margin:-6px 0 8px">Spinach today, chicken 2 days. No allergen found; check the packs.</div>${gl([['Spinach dal','Spinach, yoghurt, 25 min'],['Chicken stir-fry','Chicken, peppers, 15 min'],['Yoghurt pancakes','Yoghurt, eggs, 20 min']].map(([t,s])=>gr({t,s,x:'s',trail:btn('Add to plan','pl')})))}
+   <div class="hr" style="margin-top:10px">${btn('Cook spinach dal tonight','pri')}${btn('More ideas','pl')}</div></div></aside></div>`));
+
+add('grocery-automations','Grocery · l11 Automations: one line per rule, waiting for you, recent with Undo',()=>lap('grocery',grHead('automations')+`<div class="cols" style="grid-template-columns:minmax(0,1fr) 360px">
+ <div><div class="st">Rules <span class="m">11</span></div>${gl([['Meal plan fills the list','Do it'],['Running low goes on the list','Ask me'],['Bought items go into the pantry','Do it'],['Finished trip goes to Budget','Do it'],['Skin product low goes on the list','Ask me'],['Busy week: quick meals from Schedule','Ask me'],['Food expiring: meal ideas','Do it'],['Running low makes a Restock task','Off'],['Evening before: a task of what’s left','Off'],['Use-by alert','Do it'],['Show the trip in Schedule','Do it']].map(([t,m])=>gr({t,trail:modes(t,m),x:'s'})))}</div>
+ <aside class="stack" style="gap:18px"><div><div class="st" style="font-size:15px">Waiting for you</div><div class="cd acc"><b class="s14">Add 3 running low?</b><div class="s13" style="color:var(--ink2)">Oats, eggs, olive oil</div><div class="hr" style="margin-top:10px">${btn('Do it','pri')}${btn('Not now','sec')}</div></div></div>
+  <div><div class="st" style="font-size:15px">Recent</div>${gl([['$61.20 went to Budget','Sat 19 Dec'],['14 items went into the pantry','Sat 19 Dec']].map(([t,s])=>gr({t,s,trail:btn('Undo','sec')})))}</div></aside></div>`));
+
+add('grocery-more','Grocery · l12 More: everything else, from the More button',()=>over('grocery-list',`<div class="scrim" style="background:transparent"></div><div class="pop at" role="menu" aria-label="More" style="right:40px;top:70px;width:260px">
+ ${[['wallet','Trips and budget'],['tag','Prices'],['chart-column','Insights']].map(([i,t])=>`<button class="mi" role="menuitem">${ic(i)}${t}</button>`).join('')}<div class="sep"></div>
+ ${[['package','Set up my pantry'],['camera','Pantry photo'],['rosette-discount-check','Offers and cards'],['link','Helper link']].map(([i,t])=>`<button class="mi" role="menuitem">${ic(i)}${t}</button>`).join('')}<div class="sep"></div>
+ <button class="mi" role="menuitem">${ic('printer')}Export and print</button><button class="mi hov" role="menuitem">${ic('settings')}Settings…</button></div>`));
+
 // ---------- render: ?screen=<app>-<view> shows one window at 1440 x 900; no parameter shows the index and every window
 const FIRST={today:'today-board',training:'training-today',diet:'diet-day',water:'water-day',skin:'skin-today',pledge:'pledge-pledges'};
 const only=Q.get('screen');const pageEl=document.getElementById('page');
 const sec=s=>`<section class="shot" data-screen="${s[0]}"><h2><a href="?screen=${s[0]}${DARK?'&theme=dark':''}">${s[1]}</a></h2>${s[2]()}</section>`;
-if(only){const s=SCREENS.find(x=>x[0]===only)||SCREENS[0];document.body.classList.add('one');document.title=s[1]+' · Home Hub';pageEl.innerHTML=sec(s)}
+if(only){const s=SCREENS.find(x=>x[0]===only)||SCREENS[0];document.body.classList.add('one');document.title=s[1]+' · Home Hub';pageEl.innerHTML=sec(s);if(innerWidth<=1100)pageEl.querySelectorAll('.scr.lap').forEach(e=>e.classList.add('rail'))}
 else{const apps=[...new Set(SCREENS.map(s=>s[0].split('-')[0]))];
  pageEl.innerHTML=`<h1>Home Hub laptop pages B</h1><p style="margin:-40px 0 0;font-size:15px;color:#48484D;max-width:900px">Today, Training, Diet, Water, Skin and Pledge at 1440 × 900 inside the approved sidebar. Open one with ?screen=&lt;app&gt;-&lt;view&gt;; add &amp;theme=dark for the dark look. Made-up names and numbers only.</p>
  <nav class="idx" aria-label="Screens">${apps.map(a=>`<div><h3>${a[0].toUpperCase()+a.slice(1)}</h3>${SCREENS.filter(s=>s[0].startsWith(a+'-')).map(s=>`<div><a href="?screen=${s[0]}">${s[0]}</a></div>`).join('')}</div>`).join('')}</nav>`+SCREENS.map(sec).join('')}
