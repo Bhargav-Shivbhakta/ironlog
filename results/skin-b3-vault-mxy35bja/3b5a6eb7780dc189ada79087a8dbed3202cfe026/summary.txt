@@ -1,0 +1,4 @@
+request: skin-b3-vault-mxy35bja by builder
+PASS 78s #1 node tools/test/skin-vault-flow.js
+PASS 7s #2 node --test engines/skin/test/*.test.js
+PASS 26s #3 node tools/test/peek-compare.js skin --taps
