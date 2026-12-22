@@ -5,6 +5,7 @@ import { FORFEIT_APPS } from '../../engines/pledge/index.js';
 import { cardHtml } from './cards.js';
 import { plural, dayName } from './model.js';
 import { BRAND } from '../../core/brand.js';
+import { waiting, answerButtons, askLine } from './partner-bits.js';
 
 const MODE = { do: 'Do it', ask: 'Ask me', off: 'Off' };
 const list = (rows) => `<div class="sbox">${rows.join('')}</div>`;
@@ -29,7 +30,7 @@ export function partner(m, D) {
   const r = rowOf(m, D); if (!r) return { t: 'Partner', b: '' }; const s = r.p.supporter, others = m.people().filter((x) => x.uid !== m.me());
   const nm = s ? m.name(s.uid) : '';
   const body = s ? `<div class="sbox"><div class="wl"><span class="grow"><b>${esc(nm)}</b><small>${s.state === 'agreed' ? (s.role === 'referee' ? 'Gives me the OK before I claim' : 'Cheers me on') : 'Waiting for ' + esc(nm) + ' to say yes'}</small></span>${btn('stop|' + r.id, 'Stop', 'btn--neutral')}</div></div>` +
-      (s.state === 'agreed' ? toggle('nudge|' + r.id, s.nudge !== false, `Tell ${esc(nm)} after two misses`, 'A short, kind message. You can stop it any time.') + (r.p.claim && r.p.claim.state === 'awaiting' ? `<p class="prose-2">${esc(nm)} has your claim and will say yes or not yet.</p>` : '') : '')
+      (s.state === 'agreed' ? toggle('cheers|' + r.id, s.cheer !== false, 'Cheers', nm + ' can send you a cheer.') + (s.role === 'referee' ? toggle('okfirst|' + r.id, s.confirm !== false, nm + ' gives me the OK before I claim') : '') + toggle('namehide|' + r.id, !!r.p.hideTitle, "Hide this pledge’s name from partners") + toggle('nudge|' + r.id, s.nudge !== false, `Tell ${esc(nm)} after two misses`, 'A short, kind message. You can stop it any time.') + (r.p.claim && r.p.claim.state === 'awaiting' ? `<p class="prose-2">${esc(nm)} has your claim and will say yes or not yet.</p>` : '') : '')
     : others.length ? `<p class="prose-2">Pick one person. You both have to agree, and either of you can stop at any time. They see how many days you kept, never your notes${D.titles ? '' : ', and not the name of the pledge unless you share it'}.</p>${others.map((x) => `<div class="wl"><span class="grow"><b>${esc(x.name)}</b></span>${btn('inv|' + r.id + '~' + x.uid + '~supporter', 'Cheers me on', 'btn--secondary')}${btn('inv|' + r.id + '~' + x.uid + '~referee', 'Gives me the OK', 'btn--secondary')}</div>`).join('')}` : '<p class="prose-2">There is nobody else in your home or circle yet.</p>';
   return { t: 'Partner', sub: esc(r.p.title), label: 'Partner', b: body + `<p class="prose-2">${ic('info', 'icon--s')} “Gives me the OK” means that before the prize is yours, your partner checks it with you.</p>` };
 }
@@ -66,11 +67,16 @@ export function auto(m, D) {
 export function rest(m, D) {
   return { t: 'Pause everything', sub: 'Illness or a holiday', b: `<div class="numrow">${field('From', `<input class="input" type="date" data-in="p.pf" value="${esc(D.pf || m.b.today)}">`)}${field('To', `<input class="input" type="date" data-in="p.pt" value="${esc(D.pt || m.b.today)}">`)}</div>${D.err ? `<p class="err" role="alert">${esc(D.err)}</p>` : ''}<p class="prose-2">No day in this time counts as missed. Every active pledge ends later by the same days.</p>`, f: bigBtn('pauseall', 'Pause all my pledges', 'btn--primary', 'pause') };
 }
+export function invite(m) {
+  const free = m.active().filter((r) => !r.p.supporter);
+  return { t: 'Invite', sub: 'Pick a pledge to ask for help with', b: free.length ? list(free.map((r) => `<button type="button" class="wl rowlink" data-act="p.sheet|partner~${r.id}"><span class="grow"><b>${esc(r.p.title)}</b></span>${ic('chevron-right', 'icon--s chev')}</button>`)) : '<p class="prose-2">Every active pledge already has someone.</p>' };
+}
 export function squad(m, D) {
   const s = D.squad || [], sup = D.supporting || [], inv = D.invites || [];
+  const ok = waiting(sup).map((x) => `<div class="pl-ask"><b>${esc(x.owner.name)} asks for your OK</b><small>${esc(askLine(x))}</small><div class="btnrow">${answerButtons(x)}</div></div>`).join('');
   const asks = inv.map((x) => `<div class="wl"><span class="grow"><b>${esc(x.owner.name)} asks you</b><small>${esc(x.title)} · ${x.role === 'referee' ? 'to give them the OK before the prize' : 'to cheer them on'}</small></span>${btn('acc|' + x.id + '~' + x.owner.uid, 'Accept', 'btn--primary')}${btn('dec|' + x.id + '~' + x.owner.uid, 'Not now', 'btn--neutral')}</div>`).join('');
-  return { t: 'People', sub: 'Only who ticked, never what', b: group('Asking you', asks ? list([asks]) : '') + group('Today', s.length ? list(s.map((x) => `<div class="wl"><span class="avatar who">${esc(String(x.name).charAt(0).toUpperCase())}</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(x.line || '')}</small></span>${x.uid !== m.me() ? btn('cheer|' + x.uid, 'Cheer', 'btn--secondary', 'heart-handshake') : ''}</div>`)) : '<p class="prose-2">Nobody else yet.</p>') +
-    group('You cheer on', sup.length ? list(sup.map((x) => `<div class="wl"><span class="grow"><b>${esc(x.owner.name)}</b><small>${esc(x.view.title)} · ${esc(x.view.line || '')}</small></span>${btn('cheer|' + x.owner.uid + '~' + x.view.id, 'Cheer', 'btn--secondary', 'heart-handshake')}</div>`)) : '<p class="prose-2">Nobody has asked you yet.</p>') };
+  return { t: 'People', sub: 'Only who ticked, never what', b: (ok ? list([ok]) : '') + group('Asking you', asks ? list([asks]) : '') + group('Today', s.length ? list(s.map((x) => `<div class="wl"><span class="avatar who">${esc(String(x.name).charAt(0).toUpperCase())}</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(x.line || '')}</small></span>${x.uid !== m.me() ? btn('cheer|' + x.uid, 'Cheer', 'btn--secondary', 'heart-handshake') : ''}</div>`)) : '<p class="prose-2">Nobody else yet.</p>') +
+    group('You cheer on', sup.length ? list(sup.map((x) => `<div class="wl"><span class="grow"><b>${esc(x.owner.name)}</b><small>${esc(x.view.title)} · ${esc(x.view.line || '')}</small></span>${x.view.cheers === false ? '' : btn('cheer|' + x.owner.uid + '~' + x.view.id, 'Cheer', 'btn--secondary', 'heart-handshake')}</div>`)) : '<p class="prose-2">Nobody has asked you yet.</p>') };
 }
 export function bin(m, D) {
   const b = D.bin || []; return { t: 'Recently deleted', sub: 'Kept for 30 days', b: b.length ? list(b.map((p) => `<div class="wl"><span class="grow"><b>${esc(p.title)}</b></span>${btn('recover|' + p.id, 'Bring back', 'btn--secondary', 'undo-2')}</div>`)) : '<p class="prose-2">Nothing deleted.</p>' };
@@ -86,4 +92,4 @@ export function app(m, D) {
       (D.aiReady ? toggle('cfg|ai', !!s.ai, 'Friendly help from AI') : '') + (D.photoReady ? toggle('cfg|photoStorage', !!s.photoStorage, 'Keep prize photos online') : '') +
       (D.healthReady ? toggle('cfg|health', s.health === true, 'Use steps and sleep from Health') : '') + field('Rest days a month', `<div class="chips" role="group" aria-label="Rest days a month">${[0, 1, 2, 3, 4].map((n) => chip('cfg.rest|' + n, n, (s.restPerMonth == null ? 2 : s.restPerMonth) === n)).join('')}</div>`) };
 }
-export const SHEETS = { more, set, partner, miss, why, recap, auto, rest, squad, bin, backup, app };
+export const SHEETS = { more, set, partner, invite, miss, why, recap, auto, rest, squad, bin, backup, app };

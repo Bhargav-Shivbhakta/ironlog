@@ -8,6 +8,13 @@ const fin = (ctx, r, ok) => { if (r.error) { ctx.say({ msg: r.message || 'Could 
 const download = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
 export function makeActs(ctx) {
   const { m, eng } = ctx, R = async (p, ok) => { const r = await p; if (!r) return r; await m.load(); const g = fin(ctx, r, ok); await ctx.refresh(); return g; };
+  const referee = async (a, ok) => {
+    const [owner, id] = a.split('~'), who = m.name(owner);
+    // the answer is written into their shared record, which needs their "let them edit" switch for Pledge
+    const r = await eng.confirm(id, ok, owner).catch(() => ({ error: 'refused', message: who + ' has to let you edit Pledge first (their Settings, Sharing).' }));
+    fin(ctx, r.error === 'nothing' ? { ...r, message: 'Nothing is waiting any more' } : r, ok ? 'OK sent to ' + who : 'Sent: not yet');
+    await (ctx.hasSheet() ? ctx.show('squad') : ctx.refresh());
+  };
   return {
     'rm.on': (id) => R(eng.setRemind(id, { on: (m.row(id).p.remind || {}).on === false }), 'Reminder changed'),
     'rm.only': (id) => R(eng.setRemind(id, { onlyIfNotDone: (m.row(id).p.remind || {}).onlyIfNotDone === false }), 'Reminder changed'),
@@ -33,6 +40,12 @@ export function makeActs(ctx) {
     dec: async (a) => { const [id, uid] = a.split('~'); const r = await eng.answer(id, uid, false); fin(ctx, r, 'Said no, kindly'); await (ctx.hasSheet() ? ctx.show('squad') : ctx.refresh()); },
     block: async (id) => { const r = await eng.lastChanceBlock(id); await ctx.refresh(); fin(ctx, r, 'Added to Schedule'); },
     nudgeNow: async (id) => { const r = await eng.nudge(id); if (!r.error) ctx.say({ msg: 'Sent', noUndo: true }); ctx.refresh(); },
+    // the referee's answer to a waiting claim; the owner's app applies it, so it can be taken back until then
+    'ref.ok': (a) => referee(a, true),
+    'ref.no': (a) => referee(a, false),
+    cheers: (id) => R(eng.setSupport(id, { cheer: (m.row(id).p.supporter || {}).cheer === false }), 'Saved'),
+    okfirst: (id) => R(eng.setSupport(id, { confirm: (m.row(id).p.supporter || {}).confirm === false }), 'Saved'),
+    namehide: (id) => R(eng.setHidden(id, !m.row(id).p.hideTitle), 'Saved'),
     cheer: async (a) => { const [uid, pid] = a.split('~'); const r = await eng.cheer(pid || '', uid); if (!r.error) ctx.say({ msg: 'Cheer sent', noUndo: true }); },
     'fo.app': async (a) => { const [v, pid] = a.split('~'), id = pid || ctx.D.id; if (v === 'none') await R(eng.setForfeit(id, null), 'No job set'); else { ctx.D.fo = ctx.D.fo || ''; const cur = m.row(id).p.forfeit || {}; await eng.setForfeit(id, { app: v, title: cur.title || 'A small job' }); await m.load(); } await ctx.refresh(); },
     'fo.save': async (id) => { const f = m.row(id).p.forfeit || {}; const r = await eng.setForfeit(id, { app: f.app, title: (ctx.D.fo != null ? ctx.D.fo : f.title) || '' }); await m.load(); fin(ctx, r, 'Saved'); await ctx.refresh(); },

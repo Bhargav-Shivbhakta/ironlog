@@ -143,3 +143,12 @@ test('remind me at 8 pm: a real reminder goes to the Notifications engine, Undo 
   d.state.min = 21 * 60; assert.equal(e.canRemind(), false); assert.equal((await e.remindRecap()).error, 'late');
   assert.equal((await device().engine.remindRecap()).error, 'unavailable');
 });
+test('a partner’s card: this one name can be hidden, cheers turned off, and the referee step switched off, each with Undo', async () => {
+  const server = device().server, ann = device({ server, uid: 'ann', permit: () => true }), bo = device({ server, uid: 'bo', permit: () => true });
+  await ann.engine.load(); await ann.engine.setSettings({ shareTitles: true }); const a = await ann.engine.add(mk({ title: 'Read a page' })); await ann.engine.invite(a.id, 'bo', 'referee'); await ann.engine.agreed(a.id, 'bo', true);
+  const seen = async () => (await bo.engine.supporting())[0].view;
+  assert.equal((await seen()).title, 'Read a page'); assert.equal((await seen()).cheers, true);
+  const hid = await ann.engine.setHidden(a.id, true); assert.equal((await seen()).title, 'A pledge'); await hid.undo(); assert.equal(ann.engine.raw(a.id).hideTitle || false, false);
+  const off = await ann.engine.setSupport(a.id, { cheer: false, confirm: false }); assert.equal(ann.engine.raw(a.id).supporter.confirm, false); await off.undo(); assert.equal(ann.engine.raw(a.id).supporter.confirm, true);
+  await ann.engine.setSupport(a.id, { cheer: false }); assert.equal((await seen()).cheers, false);
+});

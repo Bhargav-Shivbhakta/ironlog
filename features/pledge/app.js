@@ -6,6 +6,7 @@ import { SRC } from '../../engines/pledge/index.js';
 import { TEMPLATES } from '../../engines/pledge/more.js';
 import { plural, dayName } from './model.js';
 
+import { header, waiting, answerButtons, askLine, about, recent } from './partner-bits.js';
 const TABS = [['today', 'Today', 'flag'], ['pledges', 'Pledges', 'list-checks'], ['recap', 'Recap', 'chart-column'], ['partner', 'Partner', 'users']];
 const ring = (k, d) => { const R = 44, C = 2 * Math.PI * R, v = d ? k / d : 0; return `<svg class="pring" viewBox="0 0 100 100" role="img" aria-label="${k} of ${d} done today"><circle cx="50" cy="50" r="${R}" class="pr-t"/><circle cx="50" cy="50" r="${R}" class="pr-v" stroke-dasharray="${(C * v).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg><div class="pr-n"><b>${k}</b><small>of ${d}</small></div>`; };
 
@@ -50,16 +51,20 @@ export const tabHTML = {
     return cols(left, right);
   },
   recap(m, S) { const r = m.engine.recap(); return cols(`<div class="wh"><h1 class="t-title-1">Recap</h1>${r ? `<span class="wsub">${esc(dayName(r.week.from))} to ${esc(dayName(r.week.to))}</span>` : ''}</div>` + recapCard(m, S, { full: true }), ideas(m)); },
-  partner(m) {
-    const w = m.rows().filter((r) => r.p.supporter);
-    return cols(group('Helping me', w.length ? `<div class="sbox">${w.map((r) => `<button type="button" class="wl rowlink" data-act="p.sheet|partner~${r.id}">${ic('users')}<span class="grow"><b>${esc(r.p.title)}</b><small>${esc(m.name(r.p.supporter.uid))} · ${r.p.supporter.state === 'agreed' ? (r.p.supporter.role === 'referee' ? 'Gives me the OK' : 'Cheers me on') : 'Waiting for a yes'}</small></span>${ic('chevron-right', 'icon--s chev')}</button>`).join('')}</div>` : '<p class="prose-2">Nobody helps with a pledge yet. Pick a pledge, then Partner. It is always your choice and you can stop any time.</p>') +
-      `<div class="btnrow">${btn('sheet|squad', 'People and cheers', 'btn--secondary', 'users')}</div>`);
+  partner(m, S) {
+    const w = m.rows().filter((r) => r.p.supporter), sup = S.sq || [], seen = recent(m, sup);
+    const asks = waiting(sup).map((x) => `<div class="sbox pl-ask"><b>${esc(x.owner.name)} asks for your OK</b><small>${esc(askLine(x))}</small><div class="btnrow">${answerButtons(x)}</div></div>`).join('');
+    const theirs = sup.map((x) => `<div class="wl"><span class="grow"><b>${esc(x.view.title)}</b><small>${esc(x.owner.name)} · ${esc(about(x))} ${Number(x.view.streak) || 0} in a row</small></span>${x.view.cheers === false ? '' : btn('cheer|' + x.owner.uid + '~' + x.view.id, 'Cheer', 'btn--secondary', 'heart-handshake')}</div>`).join('');
+    return cols(header(m, sup) + asks + (theirs ? group('You help with', `<div class="sbox">${theirs}</div>`) : '') + group('Helping me', w.length ? `<div class="sbox">${w.map((r) => `<button type="button" class="wl rowlink" data-act="p.sheet|partner~${r.id}">${ic('users')}<span class="grow"><b>${esc(r.p.title)}</b><small>${esc(m.name(r.p.supporter.uid))} · ${r.p.supporter.state === 'agreed' ? (r.p.supporter.role === 'referee' ? 'Gives me the OK' : 'Cheers me on') : 'Waiting for a yes'}</small></span>${ic('chevron-right', 'icon--s chev')}</button>`).join('')}</div>` : '<p class="prose-2">Nobody helps with a pledge yet. Pick a pledge, then Partner. It is always your choice and you can stop any time.</p>') +
+      `<div class="btnrow">${btn('sheet|invite', 'Invite', 'btn--primary', 'plus')}${btn('sheet|squad', 'People and cheers', 'btn--secondary', 'users')}</div>` +
+      (seen.length ? group('Recent', `<div class="sbox">${seen.map((t) => `<div class="wl"><span class="grow"><small>${esc(t)}</small></span></div>`).join('')}</div>`) : ''));
   },
 };
 // mount(root, {model, widget}) draws the app and keeps it fresh: the widget's refresh() calls host.refresh()
 export function mountApp(root, { model: m, widget, tab = 'today' }) {
   const S = { tab, why: false, offers: { rest: [], last: [], nudge: [] }, hidden: new Set() };
   async function draw() {
+    if (S.tab === 'partner') S.sq = await m.engine.supporting().catch(() => []);
     S.offers = m.engine.offers(); const t = S.tab, body = tabHTML[t](m, S);
     const label = TABS.find((x) => x[0] === t)[1];
     root.innerHTML = `<div class="pc-shell"><nav class="pc-rail" aria-label="Pledge sections"><div class="pc-brand"><span class="app-mark" data-app="pledge">${ic('flag')}</span><b class="t-headline">Pledge</b></div><ul class="list list--flat">${TABS.map(([k, l, i]) => `<li><button type="button" class="row pc-rl" data-app-tab="${k}"${k === t ? ' aria-current="page"' : ''}><span class="row-lead">${ic(i)}</span><span class="row-text"><span class="row-title">${l}</span></span></button></li>`).join('')}</ul></nav>` +

@@ -1,7 +1,7 @@
 // The five sheets of the approved mockup: Clock (all tools), World time, Alarm, Timer, and the ringing sheet. Each returns {t: title, sub?, b: body, f?: footer}.
 import { ic, esc, btn, ibtn } from './html.js';
 import { panel, cityRow } from './views.js';
-import { DAYL, DAYN, dur } from './model.js';
+import { DAYL, DAYN, dur, goodTime } from './model.js';
 import { presetOf, daysText, parseTime, label as timeLabel } from '../../engines/clock/time.js';
 import { ringTones } from '../../engines/clock/sounds.js';
 import * as AL from '../../engines/clock/alarms.js';
@@ -16,9 +16,11 @@ export const clock = (v, D) => ({ t: 'Clock', sub: greet(v) + ' \u00b7 ' + v.clo
 export function world(v, D) {
   const q = (D.cityQ || '').trim(), res = q ? CT.search(q).slice(0, 6) : [];
   const list = `<ul class="wlist">${v.cities.map((c) => `<li><span class="lead">${ic(c.night ? 'moon' : 'sun')}</span><span class="t"><b class="ell">${esc(c.label)}</b><small>${c.rel === 'Here' ? 'Here \u00b7 ' + (c.night ? 'night' : 'day') : (c.day === 'tomorrow' ? 'Tomorrow' : c.day === 'yesterday' ? 'Yesterday' : 'Today') + ' \u00b7 ' + c.rel}${c.rel !== 'Here' && c.night ? ' \u00b7 ' + esc(c.callWord) : ''}</small></span><span class="v" data-live="city:${c.id}">${c.text.replace(/^0/, '')}</span>${ibtn(A('city.del', c.id), 'x', 'Remove ' + c.label)}</li>`).join('')}</ul>`;
+  const call = goodTime(v);
   return { t: 'World time', b: (v.cities.length ? list : `<p class="empty-line">${ic('globe')}No cities yet. Search for one below.</p>`) +
+    (call ? `<p class="foot-note"><b>Good time to call</b> ${esc(call)}</p>` : '') +
     `<div class="field"><label class="field-label" for="city-q">Add a city</label><input id="city-q" class="input" data-in="city.q" value="${esc(q)}" placeholder="Tokyo, Lagos, Lima\u2026" autocomplete="off">${res.length ? `<div class="chips">${res.map((r) => `<button type="button" class="chip" data-act="${A('city.add', r.tz + '|' + r.label)}">${ic('plus', 'icon--s')}${esc(r.label)}</button>`).join('')}</div>` : q ? '<p class="field-help">No match. Try the nearest big city.</p>' : ''}</div>` +
-    (v.E.C.ext.trips ? '' : ''), f: btn(A('sheet', 'map'), 'Map', 'btn--neutral', 'globe') + btn(A('sheet', 'convert'), 'Convert a time', 'btn--neutral', 'clock') + btn(A('sheet.close'), 'Done', 'btn--primary') };
+    (v.E.C.ext.trips ? '' : ''), f: btn(A('sheet', 'map'), 'Map', 'btn--neutral', 'globe') + btn(A('sheet', 'convert'), 'Convert', 'btn--neutral', 'clock') + btn(A('sheet.close'), 'Done', 'btn--primary') };
 }
 export function alarm(v, D) {
   const d = D.al; if (!d) return null; const ok = parseTime(d.tstr), nx = ok ? AL.nextOccurrence({ time: ok, days: d.days, on: true }, v.now, v.zone) : null, H = v.H;

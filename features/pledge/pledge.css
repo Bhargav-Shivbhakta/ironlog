@@ -265,3 +265,10 @@
 [data-app="pledge"] .pc-bars{display:flex;align-items:flex-end;gap:4px;min-height:80px}
 [data-app="pledge"] .pc-bars span{flex:1;min-width:0;display:grid;justify-items:center;gap:2px;font-size:var(--type-footnote-size);color:var(--color-ink-2)}
 [data-app="pledge"] .pc-bars i{display:block;width:100%;max-width:18px;background:var(--color-accent-ink);border-radius:var(--radius-xs) var(--radius-xs) 0 0;min-height:2px}
+
+/* the partner view: who the other person is, and a claim waiting for my OK */
+.pl-who { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+.pl-who .grow, .pl-ask { display: flex; flex-direction: column; gap: var(--space-1); }
+.pl-ask { padding: var(--space-4); margin-bottom: var(--space-3); }
+.pl-ask small, .pl-who small { color: var(--color-ink-2); }
+.pl-sent { margin: 0; color: var(--color-ink-2); }

@@ -1,7 +1,7 @@
 // Clock on a laptop, as drawn in design/laptop-pages-a.html (clock-*): Overview, Reminders, Timers, Focus, Stopwatch, World, History. Every control is the
 // widget's own data-act="ck.<name>"; detail, new, settings, map, converter and ringing are the widget's sheets, which sit on the right.
 import { mountPage, ic, esc, btn, ibtn, ring, empty } from '../laptop/shell.js';
-import { viewOf, dur, DAYL } from './model.js';
+import { viewOf, dur, DAYL, goodTime } from './model.js';
 import { daysText } from '../../engines/clock/time.js';
 import { CFG } from '../../engines/clock/config.js';
 import * as FL from '../../engines/clock/focuslog.js';
@@ -53,8 +53,9 @@ const pages = {
       `</div></div><div><h2 class="lp-hh">Laps</h2>${laps.length ? `<table class="lp-tbl"><thead><tr><th>Lap</th><th class="n">Time</th></tr></thead><tbody>${laps.map((l) => `<tr><td>Lap ${l.n}${l.best ? ', best' : l.worst ? ', slowest' : ''}</td><td class="n">${v.swFmt(l.split)}</td></tr>`).join('')}</tbody></table>` : '<p class="lp-lead">Laps show here while it runs.</p>'}</div></div>`;
   },
   world(v) {
+    const call = goodTime(v);
     const row = (c) => `<div class="lp-krem"><span class="lp-ci${c.night ? '' : ' a'}">${ic(c.night ? 'moon' : 'sun')}</span><div class="lp-tx"><b class="city">${esc(c.label)}</b><span>${c.rel === 'Here' ? 'Here' : (c.day === 'tomorrow' ? 'Tomorrow' : c.day === 'yesterday' ? 'Yesterday' : 'Today') + ', ' + esc(c.rel)}</span></div><b class="lp-kt" data-live="city:${c.id}">${clockHM(c.text.replace(/^0/, ''))}</b>${c.rel === 'Here' ? '<span style="width:32px"></span>' : ibtn('ck.city.del|' + c.id, 'x', 'Remove ' + c.label)}</div>`;
-    return `<div class="lp-cols"><div>${v.cities.map(row).join('') || '<p class="lp-lead">No cities yet.</p>'}</div><div class="lp-stack"><div class="lp-row">${btn('ck.sheet|map', 'World map', 'sec', 'globe')}${btn('ck.sheet|convert', 'Convert a time', 'sec', 'clock')}</div></div></div>`;
+    return `<div class="lp-cols"><div>${v.cities.map(row).join('') || '<p class="lp-lead">No cities yet.</p>'}</div><div class="lp-stack"><div class="lp-row">${btn('ck.sheet|map', 'World map', 'sec', 'globe')}${btn('ck.sheet|convert', 'Convert a time', 'sec', 'clock')}</div>${call ? `<div class="lp-card"><h2 class="lp-hh">Good time to call</h2><p class="lp-lead">${esc(call)}</p></div>` : ''}</div></div>`;
   },
   history(v, x) {
     const h = x.history, days = new Map(); h.forEach((e) => { const k = e.day; if (!days.has(k)) days.set(k, []); days.get(k).push(e); });

@@ -2,7 +2,7 @@
 //   A6  after Enter on a control that redraws, focus is still on a control (never the page body)
 //   A9  a view-only partner is offered no Clock reminder, city, map or stopwatch control and no New pledge, and nothing writes
 //   A11 (with DIST=<release build>) every lazy screen opens offline after one visit
-//   node tools/test/clock-pledge-chores-launch.js [focus view laptop offline]      (DIST=dist for offline)
+//   node tools/test/clock-pledge-chores-launch.js [focus view laptop offline parity ok history chores]      (DIST=dist for offline)
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '../..'), WANT = process.argv.slice(2).length ? process.argv.slice(2) : ['focus', 'view', 'laptop'];
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
@@ -38,7 +38,7 @@ async function focus(browser, base) {
   }
 }
 
-const CHANGES = { chores: /^c\.(ck|mark|done|later|date|back|issue|take|add|edit|del|setup|rm|fl|lv|rot|fair\.hide|rem|am|hold|merge|sup|chat|al\.|pts|rw|ss\.|proj|backup|restore|link\.(save|tog|off|only)|svc|hand|invite|pick)/, clock: /^ck\.(al\.|city\.|map\.|sw\.|tm\.|fo\.|set\.|sleep\.|goal\.set|hist\.(del|clear)|auto\.|tog\.|ring\.)/, pledge: /^p\.(new|check|day|claim|restart|del|val|slip|rest|edit|note|nudge|inv|acc|dec|pause|fo\.|bud|cfg|rm\.|remind|save|cheer|recover|unpause|unrest|stop|auto\|)/ };
+const CHANGES = { chores: /^c\.(ck|mark|done|later|date|back|issue|take|add|edit|del|setup|rm|fl|lv|rot|fair\.hide|rem|am|hold|merge|sup|chat|al\.|pts|rw|ss\.|proj|backup|restore|link\.(save|tog|off|only)|svc|hand|invite|pick)/, clock: /^ck\.(al\.|city\.|map\.|sw\.|tm\.|fo\.|set\.|sleep\.|goal\.set|hist\.(del|clear)|auto\.|tog\.|ring\.)/, pledge: /^p\.(ref\.|cheers|okfirst|namehide|inv|new|check|day|claim|restart|del|val|slip|rest|edit|note|nudge|inv|acc|dec|pause|fo\.|bud|cfg|rm\.|remind|save|cheer|recover|unpause|unrest|stop|auto\|)/ };
 async function view(browser, base) {
   for (const app of ['clock', 'pledge', 'chores']) for (const w of [390, 1440]) for (const level of ['view', 'edit']) {
     const { ctx, p, errs } = await open(browser, base, `app/${app}/index.html${level === 'view' ? '?partneredit=0' : ''}`, w, { viewing: true });      // the app's own screen: phone card, or the laptop page
@@ -62,6 +62,81 @@ async function view(browser, base) {
     check(!/went wrong|private/i.test(toast), `${tag}: no error shown`, toast);
     check(!errs.length, `${tag}: no JS errors`, errs.slice(0, 3)); await ctx.close();
   }
+}
+
+// the referee's OK: Sam's pledge waits for me, I answer on my Partner tab by clicking, Sam's engine then shows it claimed.
+// (A dev door cannot be signed in as the partner, so Sam's side is Sam's own engine over the same data, not a second screen.)
+const SAM = async () => {
+  const { createPledge } = await import('/engines/pledge/index.js'), s = window.__hub.store, o = { owner: 'sam' };
+  // Sam's private kinds are kept beside the page (no one else may read them); only the shared record goes through the real store, under Sam's name
+  const read = () => JSON.parse(localStorage.getItem('test.sam') || '{}'), keep = (m) => localStorage.setItem('test.sam', JSON.stringify(m)), gone = JSON.stringify(s.fv.del());
+  const put = (k, id, d) => { const m = read(), r = { ...m[k + '/' + id], ...d, id }; for (const x of Object.keys(d)) if (d[x] === undefined || JSON.stringify(d[x]) === gone) delete r[x]; m[k + '/' + id] = r; keep(m); return { id }; };
+  const shared = (k) => k === 'pledgeShares';
+  const own = { ...s, me: () => 'sam',
+    get: async (r, x) => (shared(r.kind) ? s.get({ ...r, ...o }, x) : read()[r.kind + '/' + r.id] || null),
+    query: async (k, w, x) => (shared(k) ? s.query(k, w, { ...x, ...o }) : Object.entries(read()).filter(([key]) => key.startsWith(k + '/')).map(([, v]) => v).filter((v) => !v.deleted)),
+    create: async (k, d, x = {}) => (shared(k) ? s.create(k, d, { ...x, ...o }) : put(k, x.id || d.id || 'sam' + Date.now(), d)),
+    update: async (r, d) => (shared(r.kind) ? s.update({ ...r, ...o }, d) : put(r.kind, r.id, d)) };
+  const t = new Date(), day = [t.getFullYear(), String(t.getMonth() + 1).padStart(2, '0'), String(t.getDate()).padStart(2, '0')].join('-');
+  const e = createPledge({ store: own, bus: { emit() {}, on: () => () => {} }, today: () => day, nowMin: () => 600, now: () => Date.now(), me: () => 'sam', people: () => [{ uid: 'alex', name: 'Alex' }, { uid: 'sam', name: 'Sam' }], myName: 'Sam', ports: {} });
+  await e.load(); return { e, day };
+};
+async function referee(browser, base) {
+  for (const w of [390, 1440]) {
+    const { ctx, p, errs } = await open(browser, base, 'app/pledge/index.html', w), tag = `referee ${w}`;
+    const boot = async () => { await p.waitForFunction(() => window.__hub, null, { timeout: 30000 }); await p.evaluate(`window.__sam = ${SAM}`); };
+    await boot();
+    const made = await p.evaluate(async () => {
+      const { e, day } = await window.__sam(); const a = await e.add({ title: 'Stretch', kind: 'own', mode: 'days', days: [0, 1, 2, 3, 4, 5, 6], length: 1, misses: 0 });
+      await e.invite(a.id, 'alex', 'referee'); await e.agreed(a.id, 'alex', true); await e.tick(a.id, day); const c = await e.claim(a.id);
+      return { id: a.id, waiting: c.waiting, error: c.error };
+    });
+    check(made.waiting === true, `${tag}: their claim waits for my OK`, made);
+    const claimReply = () => p.evaluate(async (id) => (await window.__hub.store.get({ kind: 'pledgeShares', id, owner: 'sam' })).claimReply || null, made.id);
+    await p.locator('.lp [data-lp="partner"], [data-app-tab="partner"]').locator('visible=true').first().click({ timeout: 40000 }); await p.waitForTimeout(1500);
+    const press = async (sel) => { await p.locator(sel).locator('visible=true').first().click({ timeout: 8000 }); await p.waitForTimeout(1500); };
+    check(await p.locator('[data-act^="p.ref.ok|"]:visible').count() === 1, `${tag}: Give the OK is on the Partner tab`);
+    const shots = process.env.CI_SHOTS || process.env.SHOTS; if (shots) await p.screenshot({ path: path.join(shots, `referee-${w}.png`), fullPage: true });
+    await press('[data-act^="p.ref.ok|"]'); check(await claimReply() === 'ok', `${tag}: the OK is written`, await claimReply());
+    await press('.toast button:has-text("Undo")'); check(await claimReply() === null && await p.locator('[data-act^="p.ref.ok|"]:visible').count() === 1, `${tag}: Undo takes it back`);
+    await press('[data-act^="p.ref.ok|"]');
+    const got = await p.evaluate(async (id) => { const { e } = await window.__sam(); const r = e.raw(id) || {}; return { claimed: !!r.claimed, state: r.claim && r.claim.state }; }, made.id);
+    check(got.claimed && got.state === 'ok', `${tag}: the owner sees it claimed`, got);
+    check(!errs.length, `${tag}: no JS errors`, errs.slice(0, 3)); await ctx.close();
+  }
+}
+
+// a focus session on the real clock (about 75 s), then its row on History
+async function history(browser, base) {
+  const { ctx, p, errs } = await open(browser, base, 'app/clock/index.html', 1440);
+  const press = async (s) => { await p.locator(s).locator('visible=true').first().click({ timeout: 20000 }); await p.waitForTimeout(1200); };
+  await press('.lp [data-lp="focus"]'); await press('.lp [data-act="ck.fo.start"]'); await p.waitForTimeout(65000); await press('[data-act="ck.fo.end"]'); await press('.lp [data-lp="history"]');
+  const rows = await p.evaluate(() => [...document.querySelectorAll('.lp-tbl tr:not(.grp) td:nth-child(3)')].map((td) => td.innerText.trim()));
+  check(rows.includes('1'), 'history: the finished session is listed with its minute', rows); check(!errs.length, 'history: no JS errors', errs.slice(0, 3)); await ctx.close();
+}
+
+// All chores, the person filter and Fair share show the same on the phone and on the laptop (same seeded household)
+async function choresSame(browser, base) {
+  const got = {};
+  for (const w of [390, 1440]) {
+    const { ctx, p, errs } = await open(browser, base, 'app/chores/index.html', w);
+    const press = async (s) => { await p.locator(s).locator('visible=true').first().click({ timeout: 20000 }); await p.waitForTimeout(900); };
+    const ids = (s) => p.locator(s).evaluateAll((l) => [...new Set(l.map((e) => e.dataset.act))].sort().join(' '));
+    const shares = (s) => p.locator(s).first().innerText().then((t) => (t.match(/\d+%/g) || []));
+    const g = got[w] = {};
+    if (w < 700) {
+      await press('[data-act="c.all.open"]');
+      for (const [k, f] of [['all', 'all'], ['alex', 'mine'], ['sam', 'sam']]) { await press(`.sheet [data-act="c.filt|${f}"]`); g[k] = await ids('.sheet #all-res [data-act^="c.open|"]'); }
+      await p.keyboard.press('Escape'); await p.waitForTimeout(900); await press('[data-act="c.menu|more"]'); await press('[data-act="c.fair.open"]'); g.fair = await shares('.sheet');
+    } else {
+      await press('.lp [data-lp="all"]');
+      for (const k of ['all', 'alex', 'sam']) { await press(`.lp [data-lpwho="${k}"]`); g[k] = await ids('.lp-tbl tbody [data-act^="c.open|"]'); }
+      await press('.lp [data-lpwho="all"]'); await press('.lp [data-lp="fair"]'); g.fair = await shares('.lp .lp-kv');
+    }
+    check(!errs.length, `chores ${w}: no JS errors`, errs.slice(0, 3)); await ctx.close();
+  }
+  for (const k of ['all', 'alex', 'sam']) check(got[390][k] && got[390][k] === got[1440][k], `chores: ${k === 'all' ? 'All chores' : k + "'s chores"} lists the same on phone and laptop`, [got[390][k], got[1440][k]]);
+  check(got[1440].fair.length && got[1440].fair.every((x) => got[390].fair.includes(x)), 'chores: Fair share shows the same split', [got[390].fair, got[1440].fair]);
 }
 
 // the laptop pages with real data in them: no broken words on any tab
@@ -149,7 +224,8 @@ async function parity(browser, base) {
       got[w] = new Set([...seen].map((a) => a.split('|')[0]));
       await ctx.close();
     }
-    const missing = [...got[390]].filter((a) => !got[1440].has(a) && a !== 'ck.tab'); // the laptop switches tabs with its own buttons
+    // the laptop switches tabs and people with its own buttons: All chores and Fair share are tabs, the person chips are the Everyone / name control (mode `chores` compares what they show)
+    const missing = [...got[390]].filter((a) => !got[1440].has(a) && a !== 'ck.tab' && !(app === 'chores' && ['c.all.open', 'c.filt', 'c.fair.open'].includes(a)));
     console.log(`parity ${app}: phone ${got[390].size} actions, laptop ${got[1440].size}; phone: ${[...got[390]].sort().join(' ')}`);
     check(!missing.length, `parity ${app}: every phone action is on the laptop too`, missing);
   }
@@ -182,6 +258,9 @@ async function offline(browser) {
   const server = await serve(ROOT), base = `http://127.0.0.1:${server.address().port}/`, browser = await chromium.launch();
   if (WANT.includes('focus')) await focus(browser, base);
   if (WANT.includes('view')) await view(browser, base);
+  if (WANT.includes('ok')) await referee(browser, base);
+  if (WANT.includes('history')) await history(browser, base);
+  if (WANT.includes('chores')) await choresSame(browser, base);
   if (WANT.includes('laptop')) await laptop(browser, base);
   if (WANT.includes('parity')) await parity(browser, base);
   if (WANT.includes('offline')) await offline(browser);

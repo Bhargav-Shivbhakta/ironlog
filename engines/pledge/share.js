@@ -14,7 +14,7 @@ export function view(p, T, { level = 'view', titles = false } = {}) {
 export function shareRecord(p, T, { titles = false } = {}) {
   const v = view(p, T, { titles }), s = p && p.supporter;
   if (!v || !(s || p.squad)) return { active: false, title: '', prize: '', status: 'stopped', streak: 0, daysLeft: 0, missed: 0, allowed: 0, tickedToday: false, dueToday: false, claim: null, supporter: null, squad: false, day: T };
-  return { active: true, title: v.title, prize: v.prize, status: v.status, streak: v.streak, daysLeft: v.daysLeft, missed: v.missed, allowed: v.allowed, tickedToday: v.tickedToday, dueToday: v.dueToday, claim: v.claim, supporter: s ? { uid: s.uid, role: s.role, state: s.state } : null, squad: !!p.squad, day: T };
+  return { active: true, title: v.title, prize: v.prize, status: v.status, streak: v.streak, daysLeft: v.daysLeft, missed: v.missed, allowed: v.allowed, tickedToday: v.tickedToday, dueToday: v.dueToday, claim: v.claim, supporter: s ? { uid: s.uid, role: s.role, state: s.state, cheer: s.cheer !== false, since: s.since || null } : null, squad: !!p.squad, day: T };
 }
 // squad: who ticked today, nothing else. `items` are share records (own ones built with shareRecord, others read from `pledgeShares`)
 export function squadRow(members, itemsByUid, T) {

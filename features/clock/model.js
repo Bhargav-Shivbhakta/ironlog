@@ -8,6 +8,7 @@ import * as CT from '../../engines/clock/cities.js';
 import { hhmm, DAYN, DAYL, MONL, label, dur, pad2 } from '../../engines/clock/time.js';
 import { CFG } from '../../engines/clock/config.js';
 import { toZone } from '../../engines/time/civil.js';
+import { callTimes } from '../../engines/clock/convert.js';
 
 export const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export { DAYN, DAYL, MONL, dur, pad2 };
@@ -28,4 +29,11 @@ export function viewOf(E, ui) {
     fLeft: FC.leftSec(f, now), fProg: FC.progress(f, now) * 100, swMs: SW.elapsed(sw, now), swFmt: (ms) => SW.fmt(ms, 1), splits: SW.splits(sw.laps),
     suggestions: TM.suggestions(E.C.s.doc.recents, timers).slice(0, 4), presets: CFG.focus.presets, goal: FL.goalOf(E.C.s.doc.focusGoal), prefsFocus: p.focus,
     ring: E.ringing(), history: E.history(), live: ui.live || {} };
+}
+
+// "Good time to call", in one sentence, in my own time ('' when I have no city elsewhere or my calling day is over)
+export function goodTime(v) {
+  const rows = callTimes({ ms: v.now, home: v.zone, cities: v.E.cities() }); if (!rows.length) return '';
+  const at = (m) => v.disp(pad2(Math.floor(m / 60) % 24) + ':' + pad2(m % 60)).replace(':00', '');
+  return rows.map((r) => r.label + (r.allDay ? (r.now ? ' all day' : ' from ' + at(r.from)) : r.now ? ' until ' + at(r.to) + ' your time' : ' from ' + at(r.from) + ' to ' + at(r.to) + ' your time')).join(', ') + '.';
 }

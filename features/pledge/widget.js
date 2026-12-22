@@ -9,7 +9,7 @@ import { esc } from './html.js';
 import { PEEK_KEY } from './peek.js';
 import { installKeepFocus } from '../keep-focus-apps.js';
 
-const LAZY = { ticket: 'sheets', all: 'sheets', new: 'edit', edit: 'edit', progress: 'plus', sources: 'plus' }, DETENT = { ticket: 'large', all: 'large', new: 'large', edit: 'large', more: 'medium', set: 'large', partner: 'medium', miss: 'medium', why: 'large', recap: 'large', auto: 'large', rest: 'medium', squad: 'medium', bin: 'medium', backup: 'medium', app: 'large', progress: 'large', sources: 'large' };
+const LAZY = { ticket: 'sheets', all: 'sheets', new: 'edit', edit: 'edit', progress: 'plus', sources: 'plus' }, DETENT = { ticket: 'large', all: 'large', new: 'large', edit: 'large', more: 'medium', set: 'large', partner: 'medium', invite: 'medium', miss: 'medium', why: 'large', recap: 'large', auto: 'large', rest: 'medium', squad: 'medium', bin: 'medium', backup: 'medium', app: 'large', progress: 'large', sources: 'large' };
 const load = { sheets: () => import('./sheets.js'), edit: () => import('./sheets-edit.js'), more: () => import('./sheets-more.js'), acts: () => import('./actions-more.js'), prep: () => import('./prep.js'), plus: () => import('./sheets-plus.js') };
 
 // deps: {model, registry, today, look?, dev?, automations?}
