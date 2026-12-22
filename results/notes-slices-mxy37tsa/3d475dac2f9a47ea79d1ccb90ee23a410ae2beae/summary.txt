@@ -1,0 +1,17 @@
+request: notes-slices-mxy37tsa by builder
+PASS 23s #1 node features/notes/test/perf.js
+PASS 23s #2 node features/notes/test/perf.js
+PASS 23s #3 node features/notes/test/perf.js
+FAIL 20s #4 node features/notes/test/slices.js
+    FAIL the scroll position holds while rows arrive 258.8758544921875 → 247.63369750976562
+    FAIL find in page finds an arrived row during the fill Item number 31 with a few more words
+    FAIL find in page finds the last row (below the fold) Item number 500 with a few more words
+PASS 4s #5 node --test engines/notes/test/*.test.js features/notes/*.test.js features/integration/*.test.js
+PASS 173s #6 node features/notes/test/parity.js 390
+PASS 174s #7 node features/notes/test/parity.js 1440
+PASS 40s #8 node features/notes/test/long.js
+PASS 12s #9 node features/notes/test/flows.js
+PASS 25s #10 node features/notes/test/screens.js
+PASS 67s #11 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L' --widths 390,820,1440 --larger
+PASS 47s #12 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L&theme=dark' --widths 390,1440 --larger
+PASS 79s #13 V=1 node tools/test/training-taps.js tools/test/jobs/notes-l.json --page 'features/notes/dev.html?widgets=notes:L' --widths 390
