@@ -1,0 +1,62 @@
+$ node tools/test/ui-check.js app/pledge/index.html --widths 820,1440 --larger
+precision 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+precision 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(48) toast:n/a js:PASS
+  warn overlap: clipped Wrenna11:16AMTue Dec 22Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(48) toast:n/a js:PASS
+  warn overlap: clipped Wrenna11:16AMTue Dec 22Today 1812>1440
+  FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+almanac 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+almanac 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(48) toast:n/a js:PASS
+  warn overlap: clipped Wrenna11:17AMTue Dec 22Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(48) toast:n/a js:PASS
+  warn overlap: clipped Wrenna11:17AMTue Dec 22Today 1812>1440
+  FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+daylight 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(1/22) toast:n/a js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  FAIL contrast: 1.84:1 28px "Pledge"
+daylight 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(1/22) toast:n/a js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  FAIL contrast: 1.79:1 30px "Pledge"
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(1/48) toast:n/a js:PASS
+  warn overlap: clipped Wrenna11:17AMTue Dec 22Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+  FAIL contrast: 1.83:1 28px "Pledge"
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(1/48) toast:n/a js:PASS
+  warn overlap: clipped Wrenna11:17AMTue Dec 22Today 1812>1440
+  FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+  FAIL contrast: 1.79:1 30px "Pledge"
+RESULT: FAIL (7 failing checks, 12 warnings)
+
+

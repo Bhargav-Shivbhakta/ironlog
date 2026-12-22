@@ -1,0 +1,89 @@
+$ node tools/test/ui-check.js app/clock/index.html --widths 820,1440 --larger
+precision 820 | overlap:WARN(5) text13:FAIL(1) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  FAIL text13: 12.5px "min"
+precision 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+precision 1440 | overlap:WARN(1) text13:FAIL(1) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(42) toast:n/a js:PASS
+  warn overlap: clipped Wrenna11:11AMTue Dec 22Set y 1812>1440
+  FAIL text13: 12.5px "min"
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(42) toast:n/a js:PASS
+  warn overlap: clipped Wrenna11:11AMTue Dec 22Today 1812>1440
+  FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+almanac 820 | overlap:WARN(5) text13:FAIL(1) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  FAIL text13: 12.5px "min"
+almanac 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+almanac 1440 | overlap:WARN(1) text13:FAIL(1) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(42) toast:n/a js:PASS
+  warn overlap: clipped Wrenna11:11AMTue Dec 22Set y 1812>1440
+  FAIL text13: 12.5px "min"
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(42) toast:n/a js:PASS
+  warn overlap: clipped Wrenna11:11AMTue Dec 22Today 1812>1440
+  FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+daylight 820 | overlap:WARN(5) text13:FAIL(1) targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(7/19) toast:n/a js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  FAIL text13: 12.5px "min"
+  FAIL contrast: 1.84:1 28px "Clock"
+  FAIL contrast: 2.34:1 15px "Reminders"
+  FAIL contrast: 2.36:1 15px "Timers"
+  FAIL contrast: 2.45:1 15px "Focus"
+  FAIL contrast: 2.56:1 15px "Stopwatch"
+  FAIL contrast: 2.65:1 15px "World"
+  FAIL contrast: 2.78:1 15px "History"
+daylight 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(7/19) toast:n/a js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  FAIL contrast: 1.80:1 30px "Clock"
+  FAIL contrast: 2.33:1 16px "Reminders"
+  FAIL contrast: 2.36:1 16px "Timers"
+  FAIL contrast: 2.45:1 16px "Focus"
+  FAIL contrast: 2.56:1 16px "Stopwatch"
+  FAIL contrast: 2.69:1 16px "World"
+  FAIL contrast: 2.78:1 16px "History"
+daylight 1440 | overlap:WARN(1) text13:FAIL(1) targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(7/42) toast:n/a js:PASS
+  warn overlap: clipped Wrenna11:11AMTue Dec 22Set y 1812>1440
+  FAIL text13: 12.5px "min"
+  FAIL contrast: 1.87:1 28px "Clock"
+  FAIL contrast: 2.31:1 15px "Reminders"
+  FAIL contrast: 2.33:1 15px "Timers"
+  FAIL contrast: 2.36:1 15px "Focus"
+  FAIL contrast: 2.36:1 15px "Stopwatch"
+  FAIL contrast: 2.45:1 15px "World"
+  FAIL contrast: 2.51:1 15px "History"
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:FAIL(7/42) toast:n/a js:PASS
+  warn overlap: clipped Wrenna11:11AMTue Dec 22Today 1812>1440
+  FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+  FAIL contrast: 1.81:1 30px "Clock"
+  FAIL contrast: 2.32:1 16px "Reminders"
+  FAIL contrast: 2.36:1 16px "Timers"
+  FAIL contrast: 2.36:1 16px "Focus"
+  FAIL contrast: 2.39:1 16px "Stopwatch"
+  FAIL contrast: 2.45:1 16px "World"
+  FAIL contrast: 2.53:1 16px "History"
+RESULT: FAIL (13 failing checks, 12 warnings)
+
+

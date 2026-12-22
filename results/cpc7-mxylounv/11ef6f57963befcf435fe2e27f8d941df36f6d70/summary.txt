@@ -1,0 +1,80 @@
+request: cpc7-mxylounv by builder
+PASS 61s #1 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L' --widths 390,820,1440 --larger
+PASS 60s #2 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:S,clock:M' --widths 390,820,1440 --larger
+FAIL 26s #3 node tools/test/ui-check.js app/clock/index.html --widths 820,1440 --larger
+    FAIL text13: 12.5px "min"
+    FAIL text13: 12.5px "min"
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL text13: 12.5px "min"
+    FAIL text13: 12.5px "min"
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL text13: 12.5px "min"
+    FAIL contrast: 1.84:1 28px "Clock"
+    FAIL contrast: 2.34:1 15px "Reminders"
+    FAIL contrast: 2.36:1 15px "Timers"
+    FAIL contrast: 2.45:1 15px "Focus"
+    FAIL contrast: 2.56:1 15px "Stopwatch"
+    FAIL contrast: 2.65:1 15px "World"
+    FAIL contrast: 2.78:1 15px "History"
+    FAIL contrast: 1.80:1 30px "Clock"
+    FAIL contrast: 2.33:1 16px "Reminders"
+    FAIL contrast: 2.36:1 16px "Timers"
+    FAIL contrast: 2.45:1 16px "Focus"
+    FAIL contrast: 2.56:1 16px "Stopwatch"
+    FAIL contrast: 2.69:1 16px "World"
+    FAIL contrast: 2.78:1 16px "History"
+    FAIL text13: 12.5px "min"
+    FAIL contrast: 1.87:1 28px "Clock"
+    FAIL contrast: 2.31:1 15px "Reminders"
+    FAIL contrast: 2.33:1 15px "Timers"
+    FAIL contrast: 2.36:1 15px "Focus"
+    FAIL contrast: 2.36:1 15px "Stopwatch"
+    FAIL contrast: 2.45:1 15px "World"
+    FAIL contrast: 2.51:1 15px "History"
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL contrast: 1.81:1 30px "Clock"
+    FAIL contrast: 2.32:1 16px "Reminders"
+    FAIL contrast: 2.36:1 16px "Timers"
+    FAIL contrast: 2.36:1 16px "Focus"
+    FAIL contrast: 2.39:1 16px "Stopwatch"
+    FAIL contrast: 2.45:1 16px "World"
+    FAIL contrast: 2.53:1 16px "History"
+PASS 208s #4 THEME=light,dark LOOK=precision WIDTHS=390,1440 STATES=default,selected node tools/test/buttons.js app/clock/index.html
+PASS 59s #5 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L' --widths 390,820,1440 --larger
+PASS 36s #6 node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:S,pledge:M' --widths 390,820,1440 --larger
+FAIL 26s #7 node tools/test/ui-check.js app/pledge/index.html --widths 820,1440 --larger
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL contrast: 1.84:1 28px "Pledge"
+    FAIL contrast: 1.79:1 30px "Pledge"
+    FAIL contrast: 1.83:1 28px "Pledge"
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL contrast: 1.79:1 30px "Pledge"
+PASS 210s #8 THEME=light,dark LOOK=precision WIDTHS=390,1440 STATES=default,selected node tools/test/buttons.js app/pledge/index.html
+PASS 59s #9 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:L' --widths 390,820,1440 --larger
+PASS 37s #10 node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:S,chores:M' --widths 390,820,1440 --larger
+FAIL 46s #11 node tools/test/ui-check.js app/chores/index.html --widths 820,1440 --larger
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL contrast: 1.86:1 28px "Chores"
+    FAIL contrast: 2.33:1 15px "All chores"
+    FAIL contrast: 2.36:1 15px "Fair share"
+    FAIL contrast: 2.47:1 15px "History"
+    FAIL contrast: 2.60:1 15px "Points and rewards"
+    FAIL contrast: 1.80:1 30px "Chores"
+    FAIL contrast: 2.33:1 16px "All chores"
+    FAIL contrast: 2.36:1 16px "Fair share"
+    FAIL contrast: 2.47:1 16px "History"
+    FAIL contrast: 2.65:1 16px "Points and rewards"
+    FAIL contrast: 1.87:1 28px "Chores"
+    FAIL contrast: 2.31:1 15px "All chores"
+    FAIL contrast: 2.33:1 15px "Fair share"
+    FAIL contrast: 2.33:1 15px "History"
+    FAIL contrast: 2.44:1 15px "Points and rewards"
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL contrast: 1.81:1 30px "Chores"
+    FAIL contrast: 2.33:1 16px "All chores"
+    FAIL contrast: 2.33:1 16px "Fair share"
+    FAIL contrast: 2.36:1 16px "History"
+    FAIL contrast: 2.39:1 16px "Points and rewards"
+PASS 210s #12 THEME=light,dark LOOK=precision WIDTHS=390,1440 STATES=default,selected node tools/test/buttons.js app/chores/index.html
