@@ -1,0 +1,63 @@
+$ node tools/release/build.js --no-budget >/dev/null && git apply -R tools/perf/before.patch && node tools/release/build.js --out dist-before --no-budget >/dev/null; git apply tools/perf/before.patch; for x in before after; do r=dist; [ $x = before ] && r=dist-before; echo "== $x"; node tools/perf/profile.js --root $r --only today,training,diet,grocery,water,notes,calendar --runs 3; done
+== before
+Measuring dist-before, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+== after
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 777 | 324 | 119 | 90 | 1.18 | 0.17 | 0.57 | 1.81 | 228 | 1.24 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| training | 552 | 221 | 84 | 49 | 1.20 | 0.20 | 0.96 | - | - | 1.23 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| diet | 611 | 254 | 84 | 67 | 1.18 | 0.17 | 0.51 | - | - | 1.23 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| grocery | 441 | 188 | 84 | 41 | 1.20 | 0.19 | 0.33 | - | - | 1.22 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| water | 656 | 273 | 84 | 78 | 1.20 | 0.19 | 0.52 | - | - | 1.22 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 517 | 215 | 95 | 58 | 1.24 | 0.18 | 0.33 | - | - | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| calendar | 561 | 229 | 95 | 62 | 1.26 | 0.21 | 0.34 | - | - | 1.28 | 1 / 51 | 1 / 51 | 0 | 0 | BYTES LONGTASK |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 806 | 339 | 119 | 111 | 1.18 | 0.17 | 0.47 | 1.79 | 232 | 1.27 | 1 / 50 | 0 / 0 | 0 | 0 | BYTES |
+| training | 791 | 319 | 84 | 87 | 1.18 | 0.17 | - | - | - | 1.25 | 1 / 51 | 1 / 54 | 0 | 0 | BYTES LONGTASK |
+| diet | 635 | 263 | 84 | 71 | 1.18 | 0.17 | 0.88 | - | - | 1.24 | 1 / 54 | 1 / 54 | 0 | 0 | BYTES LONGTASK |
+| grocery | 568 | 240 | 84 | 74 | 1.18 | 0.17 | 0.39 | - | - | 1.24 | 1 / 53 | 1 / 56 | 0 | 0 | BYTES LONGTASK |
+| water | 679 | 282 | 84 | 82 | 1.17 | 0.17 | 0.55 | - | - | 1.24 | 1 / 53 | 1 / 51 | 0 | 0 | BYTES LONGTASK |
+| notes | 538 | 223 | 95 | 60 | 1.23 | 0.18 | 0.37 | - | - | 1.30 | 1 / 55 | 1 / 55 | 0 | 0 | BYTES LONGTASK |
+| calendar | 582 | 238 | 95 | 64 | 1.22 | 0.17 | 0.37 | - | - | 1.29 | 1 / 56 | 1 / 57 | 0 | 0 | BYTES LONGTASK |
+(node:3565) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+error: can't open patch 'tools/perf/before.patch': No such file or directory
+error: can't open patch 'tools/perf/before.patch': No such file or directory
+today phone cold ready 1.18 warm 0.17
+training phone cold ready 1.20 warm 0.20
+diet phone cold ready 1.18 warm 0.17
+grocery phone cold ready 1.20 warm 0.19
+water phone cold ready 1.20 warm 0.19
+notes phone cold ready 1.24 warm 0.18
+calendar phone cold ready 1.26 warm 0.21
+today laptop cold ready 1.18 warm 0.17
+training laptop cold ready 1.18 warm 0.17
+diet laptop cold ready 1.18 warm 0.17
+grocery laptop cold ready 1.18 warm 0.17
+water laptop cold ready 1.17 warm 0.17
+notes laptop cold ready 1.23 warm 0.18
+calendar laptop cold ready 1.22 warm 0.17
+
+
