@@ -1,0 +1,12 @@
+$ node tools/release/build.js > /dev/null 2>&1; node tools/test/launch1222/probe2.js dist $CI_SHOTS diag
+DIAG td.new|L 390: open {"dlgOpen":[],"roleDlg":1,"menuRoot":"empty","active":"H3 "} | after Escape {"roleDlg":["sheet sheet--bottom wsheet"],"menuRoot":"empty","menus":[],"active":"H3 ","activeVisible":true} | after Close click {"roleDlg":1,"active":"H3 "}
+DIAG td.sheet|search 390: open {"dlgOpen":[],"roleDlg":1,"menuRoot":"empty","active":"BODY "} | after Escape {"roleDlg":["sheet sheet--bottom wsheet"],"menuRoot":"empty","menus":[],"active":"BODY ","activeVisible":true} | after Close click {"roleDlg":1,"active":"BODY "}
+DIAG td.menu|filter|L 390: open {"dlgOpen":[],"roleDlg":0,"menuRoot":"filled","active":"BUTTON td.filter|L|"} | after Escape {"roleDlg":[],"menuRoot":"filled","menus":["menu tmenu in todo-menu-root w223"],"active":"BUTTON td.filter|L|","activeVisible":true} | after Close click null
+   errs []
+DIAG td.new|W 1440: open {"dlgOpen":[],"roleDlg":1,"menuRoot":"empty","active":"H3 "} | after Escape {"roleDlg":["sheet sheet--side wsheet"],"menuRoot":"empty","menus":[],"active":"H3 ","activeVisible":true} | after Close click {"roleDlg":1,"active":"H3 "}
+DIAG td.sheet|search 1440: open {"dlgOpen":[],"roleDlg":0,"menuRoot":"empty","active":"BODY "} | after Escape {"roleDlg":[],"menuRoot":"empty","menus":[],"active":"BODY ","activeVisible":true} | after Close click null
+DIAG td.menu|filter|W 1440: open {"dlgOpen":[],"roleDlg":0,"menuRoot":"filled","active":"BUTTON td.filter|W|"} | after Escape {"roleDlg":[],"menuRoot":"filled","menus":["menu tmenu in todo-menu-root w223"],"active":"BUTTON td.filter|W|","activeVisible":true} | after Close click null
+   errs []
+-- diag 32 s
+
+
