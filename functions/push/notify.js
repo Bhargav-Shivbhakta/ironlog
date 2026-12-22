@@ -8,7 +8,7 @@
 // The person's own settings/notify wins: notifications off, Pledge off, that kind off, paused today -> no push, no record, delivered:false; inside quiet hours -> the record is
 // written (the person sees it in the app) but no push rings. `delivered:false` is never an error. Logs hold ids, the type and the outcome only; never the name.
 const { fail } = require('../lib/errors');
-const { requireEntitled } = require('../lib/entitled'); const store = require('../lib/store'); const limit = require('../lib/limit');
+const { requireEntitled, bundlesActive } = require('../lib/entitled'); const store = require('../lib/store'); const limit = require('../lib/limit');
 const { isBlocked } = require('../data-rights/safety'); const { deliver } = require('./send'); const quiet = require('./quiet'); const tzu = require('./tz');
 const { doorTokens } = require('./reminders');
 const ID = /^[A-Za-z0-9_-]{1,128}$/; const NAME = /^[\p{L}\p{M}][\p{L}\p{M}' .-]{0,39}$/u;
@@ -39,7 +39,8 @@ function gate(ctx, s, type) {
   return quiet.inQuiet(ctx.now(), s.quiet, tz) ? 'quiet' : null;
 }
 async function notifyMember(ctx, req) {
-  const { uid } = await requireEntitled(ctx, req, { bundle: 'b', rate: 'notify' });
+  const { uid, ent, nowMs } = await requireEntitled(ctx, req, { allowFree: true, rate: 'notify' });   // any paid plan may nudge (Pledge is Body; Chores and Grocery, Home, nudge too)
+  if (!bundlesActive(ent, nowMs).length) fail('entitlement.required');
   const d = req.data || {}; const make = typeof d.type === 'string' && Object.prototype.hasOwnProperty.call(TYPES, d.type) ? TYPES[d.type] : null;
   if (!make || typeof d.toUid !== 'string' || !ID.test(d.toUid) || typeof d.pledgeId !== 'string' || !ID.test(d.pledgeId)) fail('input.invalid');
   let name = 'Someone'; if (d.name !== undefined && d.name !== null && d.name !== '') { const n = typeof d.name === 'string' ? d.name.trim() : ''; if (!NAME.test(n)) fail('input.invalid'); name = n; }

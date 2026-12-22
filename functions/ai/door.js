@@ -32,6 +32,7 @@ function planFor(ent, nowMs) { // caps follow what the person actually has: paid
 }
 function allowed(task, ent, nowMs) { return task.bundle === 'any' ? bundlesActive(ent, nowMs).length > 0 : bundleActive(ent, task.bundle, nowMs); }
 
+const OWN_DAY = 300;   // calls a day with the person's own key (it costs them, not us, but each call still runs our server)
 async function run(ctx, req) {
   const d = req.data || {}; const task = typeof d.task === 'string' ? tasks.get(d.task) : null; if (!task) fail('input.invalid');
   const uid = await requireSignedIn(ctx, req, { verified: true });
@@ -52,6 +53,7 @@ async function run(ctx, req) {
     if ((flags.degradeStep || 0) >= 2 && plan !== 'paid') return rules('ai.capped', { resetAt: nextMidnightUtc(now) }); // degrade ladder step 2: paying users only
   }
   await limit.hit(ctx, uid, 'ai');
+  if (useOwn) await limit.hit(ctx, uid, 'aiOwnDay', { limit: OWN_DAY, windowSec: 86400 });   // own key: no paid caps apply, so a daily ceiling on our server's work
   const hash = sha256(JSON.stringify([task.name, input])).slice(0, 32);
   const key = d.requestId && /^[\w-]{8,64}$/.test(d.requestId) ? `ai_${uid}_r_${d.requestId}` : `ai_${uid}_${hash}`;
   return idem.guardCall(ctx, key, ctx.plans.BURST.duplicateWindowSec, () => execute(ctx, { uid, task, input, useOwn, plan, flags, ent }), { replay: key.includes('_r_') });

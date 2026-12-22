@@ -26,7 +26,7 @@ function normalize(j) {
 }
 const special = (r) => (r.status === 400 && r.json && r.json.error === true ? 'weather.badRequest' : r.status === 401 || r.status === 403 ? 'weather.badKey' : null);
 async function forecast(ctx, req) {
-  const uid = await requireSignedIn(ctx, req, { verified: false }); await limit.hit(ctx, uid, 'weather'); const { lat, lng } = req.data || {};
+  const uid = await requireSignedIn(ctx, req, { verified: false }); await limit.lookup(ctx, req, uid, 'weather'); const { lat, lng } = req.data || {};
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) fail('input.invalid');
   await base.requireOn(ctx, 'openmeteo', 'weather', []); const la = r2(lat); const lo = r2(lng); const key = `weather_${la}_${lo}`.replace(/[.]/g, 'p').replace(/-/g, 'm');
   const c = await store.get(ctx.db, `caches/${key}`); if (c && ctx.now() - c.at < TTL) return { ...c.data, cached: true };

@@ -88,4 +88,11 @@ const DEGRADE = Object.freeze({ alert: 1.5, pauseSignups: 2, aiOff: 3, readOnly:
 const LIMITS_PAYLOAD_BYTES = 32 * 1024;
 const IMAGE_MAX_BYTES = IMAGE_MAX_BYTES_C;
 
-module.exports = { BUNDLES, PRODUCT_BUNDLES, GRACE_DAYS, CLAIM_MAX_AHEAD_SEC, TRIAL, AI_CAPS, AI_GLOBAL, OPS, VOICE_CAPS, VOICE, FILES, LINKS, BURST, MODELS, ANTHROPIC, LIMITS, DEGRADE, LIMITS_PAYLOAD_BYTES, IMAGE_MAX_BYTES };
+// Free lookups that cost us money per call: a daily cap per account, and per caller IP a minute and a daily limit (lib/limit.js lookup).
+// An IP can hold a household or an office, so its limits are a few times one account's. The minute window per account is LIMITS[group].
+const LOOKUP_CAPS = Object.freeze({
+  food: { day: 500, ipMinute: 150, ipDay: 3000 },
+  maps: { day: 200, ipMinute: 90, ipDay: 1500 },
+  weather: { day: 300, ipMinute: 90, ipDay: 2000 },
+});
+module.exports = { LOOKUP_CAPS, BUNDLES, PRODUCT_BUNDLES, GRACE_DAYS, CLAIM_MAX_AHEAD_SEC, TRIAL, AI_CAPS, AI_GLOBAL, OPS, VOICE_CAPS, VOICE, FILES, LINKS, BURST, MODELS, ANTHROPIC, LIMITS, DEGRADE, LIMITS_PAYLOAD_BYTES, IMAGE_MAX_BYTES };

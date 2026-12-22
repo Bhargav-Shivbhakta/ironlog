@@ -151,7 +151,7 @@ test('the server refusing the age deletes the seconds-old account; a server that
   const w = world(); const p = w.person(); await p.id.ready; const deleted = [];
   p.auth.deleteCurrent = async () => { deleted.push(p.auth.current().uid); };
   const realCall = p.id; void realCall;
-  const tooYoung = createIdentity({ auth: p.auth, functions: { call: async () => { throw Object.assign(new Error('account.tooYoung'), { code: 'functions/failed-precondition', details: { code: 'account.tooYoung' } }); } }, store: p.store, bus: p.bus, allowSignUp: true, now: () => w.clock.t });
+  const tooYoung = createIdentity({ auth: p.auth, functions: { call: async (n) => { if (n === 'signupTicket') return { ok: true }; throw Object.assign(new Error('account.tooYoung'), { code: 'functions/failed-precondition', details: { code: 'account.tooYoung' } }); } }, store: p.store, bus: p.bus, allowSignUp: true, now: () => w.clock.t });
   await assert.rejects(tooYoung.signUp({ email: 'a@example.test', password: 'sample-pass-1', ...ADULT }), (e) => e.code === 'account/too-young'); assert.equal(deleted.length, 1);
   const saved = []; const pending = { save: (x) => saved.push(x), load: () => saved[saved.length - 1] || null, clear: () => { saved.length = 0; } };
   let up = false; const calls = [];
@@ -175,4 +175,14 @@ test('sign out everywhere: the account is signed out on every device; AI consent
   assert.ok(other.current()); await a.id.signOutEverywhere(); await settle(); assert.equal(a.id.session(), null); assert.equal(other.current(), null);
   const calls = []; const id = createIdentity({ auth: w.authService.client(), functions: { call: async (n, d) => { calls.push([n, d]); return {}; } }, store: a.store, bus: a.bus });
   await id.setAiConsent(true); await id.setAiConsent('yes'); assert.deepEqual(calls, [['setConsent', { ai: true }], ['setConsent', { ai: false }]]);
+});
+
+test('sign-up asks the server for a ticket first: a refused age makes no account; a blocked sign-up (no ticket) says so plainly', async () => {
+  const w = world(); const p = w.person(); await p.id.ready; const calls = [];
+  const young = createIdentity({ auth: p.auth, functions: { call: async (n, d) => { calls.push([n, d.email]); throw Object.assign(new Error('account.tooYoung'), { details: { code: 'account.tooYoung' } }); } }, store: p.store, bus: p.bus, allowSignUp: true, now: () => w.clock.t });
+  await assert.rejects(young.signUp({ email: 'a@example.test', password: 'sample-pass-1', ...ADULT }), (e) => e.code === 'account/too-young');
+  assert.deepEqual(calls, [['signupTicket', 'a@example.test']]); assert.equal(w.authService.users.size, 0, 'no account');
+  const blockedAuth = { ...p.auth, signUp: async () => { throw Object.assign(new Error('Firebase: HTTP Cloud Function returned an error: {"error":{"status":"PERMISSION_DENIED","message":"account.ageRequired"}} (auth/internal-error).'), { code: 'auth/internal-error' }); } };
+  const blocked = createIdentity({ auth: blockedAuth, functions: { call: async () => { throw Object.assign(new Error('unavailable'), { code: 'functions/unavailable' }); } }, store: p.store, bus: p.bus, allowSignUp: true, now: () => w.clock.t });
+  await assert.rejects(blocked.signUp({ email: 'b@example.test', password: 'sample-pass-1', ...ADULT }), (e) => e.code === 'account/age-step');
 });

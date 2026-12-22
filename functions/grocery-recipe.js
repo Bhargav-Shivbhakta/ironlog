@@ -7,7 +7,7 @@ const https = require('node:https');
 const dns = require('node:dns');
 const net = require('node:net');
 const { fail } = require('./lib/errors');
-const { requireSignedIn } = require('./lib/entitled');
+const { requireEntitled } = require('./lib/entitled');
 const limit = require('./lib/limit');
 
 const RATE = { limit: 10, windowSec: 60 };
@@ -77,7 +77,7 @@ function extract(html) {
 }
 
 async function read(ctx, req, get = fetchPage) {
-  const uid = await requireSignedIn(ctx, req, { verified: true });
+  const { uid } = await requireEntitled(ctx, req, { bundle: 'h' });           // Grocery is Home (ENTITLEMENTS §5.3)
   await limit.hit(ctx, uid, 'recipe', RATE);
   const u = parseUrl((req.data || {}).url); if (!u) fail('input.invalid');
   let html = ''; try { html = await get(u); } catch { ctx.log.info('recipe', { fn: 'groceryRecipe', uid, outcome: 'unreachable' }); }

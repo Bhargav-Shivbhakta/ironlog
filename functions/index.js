@@ -106,13 +106,24 @@ for (const n of ['createHousehold', 'createInvite', 'joinHousehold', 'leaveHouse
 // a changed name or colour (users/{uid}, written by its owner) reaches the household's member record, which only functions write
 exports.onProfileWrite = onDocumentWritten({ ...opts('core'), document: 'users/{uid}' }, async (e) => { if (e.data && e.data.after && e.data.after.exists) await hh.syncMember(bound('core')(), { uid: e.params.uid }); });
 for (const n of ['createCircle', 'createCircleInvite', 'previewCircleInvite', 'acceptCircleInvite', 'changeCircleRole', 'leaveCircle', 'removeCircleMember', 'closeCircle', 'transferCircle', 'claimCircle', 'myCircles']) exports[n] = call('core', n, (c, r) => circles[n](c, r));
-exports.onUserCreated = v1.region(REGION).runWith({ memory: '256MB', timeoutSeconds: 30 }).auth.user().onCreate(async (user) => { await hh.onUserCreated(bound('core')(), { uid: user.uid, displayName: user.displayName }); });
+exports.onUserCreated = v1.region(REGION).runWith({ memory: '256MB', timeoutSeconds: 30 }).auth.user().onCreate(async (user) => { await hh.onUserCreated(bound('core')(), { uid: user.uid, displayName: user.displayName }); await account.applyTicket(bound('core')(), { uid: user.uid, email: user.email }); });   // the sign-up ticket's age band and consents (account/account.js)
 exports.dailyPlan = onTaskDispatched({ ...opts('push'), retryConfig: { maxAttempts: 3, minBackoffSeconds: 60 }, rateLimits: { maxConcurrentDispatches: 20 } }, async (req) => { await daily.dailyPlan(bound('push')(), req.data); });
 
 // -- account: sign-up age and consents, AI consent, sign out everywhere (account/account.js; no verified email or plan needed) ------------
 exports.completeSignup = call('core', 'completeSignup', (c, r) => account.completeSignup(c, r));
 exports.setConsent = call('core', 'setConsent', (c, r) => account.setConsent(c, r));
 exports.revokeSessions = call('core', 'revokeSessions', (c, r) => account.revokeSessions(c, r));
+exports.signupTicket = call('core', 'signupTicket', (c, r) => account.signupTicket(c, r));   // no sign-in yet: App Check, IP rate, age and consents
+// The age step nobody can skip (Identity Platform blocking function). Deployed only when functions/.env sets IDENTITY_PLATFORM=on, because a
+// project without Identity Platform refuses blocking functions (docs/RELEASE.md "Identity Platform"). Admin SDK and console accounts skip it.
+if (process.env.IDENTITY_PLATFORM === 'on') {
+  const identity = require('firebase-functions/v2/identity'); const coreCtx = bound('core');
+  exports.beforeUserCreated = identity.beforeUserCreated({ region: REGION, memory: '256MiB', timeoutSeconds: 7, maxInstances: 20 }, async (event) => {
+    const u = event.data || {};
+    try { await account.beforeCreate(coreCtx(), { email: u.email, providers: (u.providerData || []).map((x) => x.providerId) }); }
+    catch (e) { throw new identity.HttpsError('permission-denied', (e && e.code) || 'account.ageRequired'); }
+  });
+}
 
 // -- data rights, safety ------------------------------------------------------------------------------------------------------------
 exports.requestExport = call('rights', 'requestExport', (c, r) => exp.requestExport(c, r));
@@ -195,9 +206,10 @@ exports.stakeStatus = withUid('pledge', 'stakeStatus', {}, (c, uid, d) => stakes
 exports.stakeArm = withUid('pledge', 'stakeArm', {}, (c, uid, d) => stakes.arm(c, uid, d));
 exports.stakeCancel = withUid('pledge', 'stakeCancel', {}, (c, uid, d) => stakes.cancel(c, uid, d));
 exports.stakeSweep = onSchedule({ ...opts('pledge'), schedule: 'every day 04:23', timeoutSeconds: 300 }, async () => { const c = bound('pledge')(); const q = await c.db.collection('stakes').where('status', '==', 'armed').limit(500).get(); await stakes.sweep(c, q.docs.map((d) => d.data())); });
-exports.stravaConnect = withUid('pledge', 'stravaConnect', {}, (c, uid) => strava.connect(c, uid));
-exports.stravaExchange = withUid('pledge', 'stravaExchange', {}, (c, uid, d) => strava.exchange(c, uid, d));
-exports.stravaDays = withUid('pledge', 'stravaDays', {}, (c, uid, d) => strava.days(c, uid, d));
+// Strava days are part of Pledge (Body). Stakes need no plan check of their own: no money moves while pledge/stakes.js's three locks are shut (CEO not approved)
+exports.stravaConnect = withUid('pledge', 'stravaConnect', { bundle: 'b' }, (c, uid) => strava.connect(c, uid));
+exports.stravaExchange = withUid('pledge', 'stravaExchange', { bundle: 'b' }, (c, uid, d) => strava.exchange(c, uid, d));
+exports.stravaDays = withUid('pledge', 'stravaDays', { bundle: 'b' }, (c, uid, d) => strava.days(c, uid, d));
 
 // -- operations: daily backup, AI spend watch, Firestore anomaly alert, error reports, uptime (ops/*.js; docs/runbooks/, docs/RELEASE.md G-J) ----
 const opsMod = { backup: lazy('./ops/backup'), spend: lazy('./ops/spend'), usage: lazy('./ops/usage-watch'), errors: lazy('./ops/client-error'), uptime: lazy('./ops/uptime') };

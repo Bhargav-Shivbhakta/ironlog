@@ -90,7 +90,14 @@ export function createIdentity({ auth, functions, store, bus, allowSignUp = fals
       if (age === null) throw Object.assign(new Error('account/birth-date: not a real date of birth'), { code: 'account/birth-date' });
       if (age < MIN_AGE) throw Object.assign(new Error('account/too-young: under the minimum age'), { code: 'account/too-young' });
       if (!CONSENTS.every((k) => accept && accept[k] === true)) throw Object.assign(new Error('account/consent: every box is needed'), { code: 'account/consent' });
-      const made = await auth.signUp(email, password);
+      // the ticket lets the Identity Platform blocking function (functions/index.js beforeUserCreated) allow this address; without Identity
+      // Platform the ticket is simply applied by the auth trigger. A ticket that cannot be had (offline, server not on yet) is not fatal here:
+      // where the blocking function runs, Auth itself then refuses with a clear message
+      try { await functions.call('signupTicket', { email, birthDate, accept: Object.fromEntries(CONSENTS.map((k) => [k, true])) }); }
+      catch (e) { if (/tooYoung/.test(String((e && (e.details?.code || e.message || e.code)) || ''))) throw Object.assign(new Error('account/too-young: refused by the server'), { code: 'account/too-young' }); }
+      let made;
+      try { made = await auth.signUp(email, password); }
+      catch (e) { if (/ageRequired|BLOCKING_FUNCTION/.test(String((e && (e.message || e.code)) || ''))) throw Object.assign(new Error('account/age-step: the server needs the age step first'), { code: 'account/age-step' }); throw e; }
       try { await functions.call('completeSignup', { birthDate, accept: Object.fromEntries(CONSENTS.map((k) => [k, true])) }); }
       catch (e) {
         if (/tooYoung/.test(String((e && (e.details?.code || e.message || e.code)) || ''))) { await auth.deleteCurrent?.().catch(() => {}); throw Object.assign(new Error('account/too-young: refused by the server'), { code: 'account/too-young' }); }
@@ -104,6 +111,14 @@ export function createIdentity({ auth, functions, store, bus, allowSignUp = fals
       const p = await pending?.load(); if (!p || !user) return false;
       try { await functions.call('completeSignup', { birthDate: p.birthDate, accept: Object.fromEntries(CONSENTS.map((k) => [k, true])) }); pending.clear(); return true; }
       catch (e) { if (/tooYoung/.test(String((e && (e.details?.code || e.message || e.code)) || ''))) { pending.clear(); await auth.deleteCurrent?.().catch(() => {}); } return false; }
+    },
+    // an account made before sign-up asked for the date of birth has no ageBand yet (only the server writes it)
+    needsAge: () => !!profile && !profile.ageBand,
+    async confirmAge({ birthDate, accept } = {}) {
+      const age = ageOn(birthDate, now());
+      if (age === null) throw Object.assign(new Error('account/birth-date: not a real date of birth'), { code: 'account/birth-date' });
+      if (!CONSENTS.every((k) => accept && accept[k] === true)) throw Object.assign(new Error('account/consent: every box is needed'), { code: 'account/consent' });
+      return call('completeSignup', { birthDate, accept: Object.fromEntries(CONSENTS.map((k) => [k, true])) });    // the server decides the age rule
     },
     emailVerified: () => (user ? user.emailVerified !== false : true),       // unknown (dev backends) counts as verified
     async sendVerification() { if (!auth.sendVerification) throw Object.assign(new Error('unavailable'), { code: 'unavailable' }); return auth.sendVerification(); },

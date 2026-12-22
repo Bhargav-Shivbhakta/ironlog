@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { testCtx, req } = require('./support/ctx');
+const { testCtx, req, grant, YEAR } = require('./support/ctx');
 const R = require('../grocery-recipe');
 const code = async (p) => { try { await p; return null; } catch (e) { return e.code; } };
 
@@ -23,8 +23,9 @@ test('ingredients come from the recipe data a page publishes; otherwise its capt
   assert.deepEqual(R.extract('<script type="application/ld+json">{broken</script>'), { title: '', ingredients: [], text: '' });
 });
 test('the call needs a signed-in person and a good address, and a page that cannot be read is an empty answer', async () => {
-  const ctx = testCtx({}); const ok = req('u1', { url: 'https://example.com/r' });
+  const ctx = testCtx({}); grant(ctx._.db, 'u1', { b: 0, d: 0, h: YEAR }); const ok = req('u1', { url: 'https://example.com/r' });
   assert.equal(await code(R.read(ctx, req(null, { url: 'https://example.com/r' }), async () => '')), 'auth.required');
   assert.equal(await code(R.read(ctx, req('u1', { url: 'https://127.0.0.1/' }), async () => { throw new Error('must not fetch'); })), 'input.invalid');
   assert.deepEqual(await R.read(ctx, ok, async () => { throw new Error('down'); }), { title: '', ingredients: [], text: '' });
+  assert.equal(await code(R.read(testCtx({}), ok, async () => { throw new Error('must not fetch'); })), 'entitlement.required', 'Grocery is Home');
 });

@@ -72,4 +72,40 @@ async function revokeSessions(ctx, req) {
   ctx.log.info('sessions.revoked', { fn: 'revokeSessions', uid, outcome: 'ok' });
   return { revokedAt: at };
 }
-module.exports = { completeSignup, setConsent, revokeSessions, ageOn, bandOf, LEGAL_VERSION, MIN_AGE, CONSENTS };
+// --- The age step the raw SDK cannot skip (Identity Platform blocking function, index.js beforeUserCreated) -------------------------------
+// 1 signupTicket {email, birthDate, accept}: BEFORE the account exists (no sign-in; App Check). Same age and consent checks as completeSignup;
+//   under the minimum age it refuses and stores nothing. Else signupTickets/{sha256(email)} = {ageBand, birthYear, version, expires}, 30 minutes,
+//   one use. The answer never says whether the address already has an account. Rate limited per caller IP (hashed, as lib/limit.js lookup).
+// 2 beforeCreate (the blocking function): an email account is made only if a live ticket for that address exists. Accounts made with the
+//   Admin SDK (owner setup, console) do not run blocking functions.
+// 3 applyTicket (the auth trigger onUserCreated, after the profile): writes the band, birth year and consents, deletes the ticket.
+const TICKET_MS = 30 * 60 * 1000; const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$/;
+const ticketPath = (email) => `signupTickets/${require('../lib/crypto').sha256(String(email || '').trim().toLowerCase()).slice(0, 48)}`;
+async function signupTicket(ctx, req) {
+  if (!(req.app && req.app.appId)) fail('appcheck.required');
+  const d = req.data || {}; const email = typeof d.email === 'string' ? d.email.trim() : ''; const acc = d.accept && typeof d.accept === 'object' ? d.accept : {};
+  if (!EMAIL.test(email) || !CONSENTS.every((k) => acc[k] === true)) fail('input.invalid');
+  const ip = limit.ipOf(req); if (ip) { const key = `ip_${require('../lib/crypto').sha256(`${ip}|${limit.dayKey(ctx.now())}`).slice(0, 40)}`; await limit.hit(ctx, key, 'signupTicket', { limit: 20, windowSec: 3600 }); }
+  const nowMs = ctx.now(); const age = ageOn(d.birthDate, nowMs); if (age === null) fail('input.invalid');
+  if (age < await minAge(ctx)) { ctx.log.info('signup.refused', { fn: 'signupTicket', outcome: 'tooYoung' }); fail('account.tooYoung'); }
+  const expires = nowMs + TICKET_MS;
+  await ctx.db.doc(ticketPath(email)).set({ ageBand: bandOf(age), birthYear: Number(String(d.birthDate).slice(0, 4)), version: LEGAL_VERSION, at: nowMs, expires, expireAt: ctx.ts(expires + 86400e3) });
+  return { ok: true, expiresAt: expires };
+}
+async function beforeCreate(ctx, { email, providers = [] }) {
+  if (!email) fail('account.ageRequired');                      // every sign-up method of this app carries an email (email + password; later Apple and Google)
+  const t = await store.get(ctx.db, ticketPath(email));
+  if (!t || !(t.expires > ctx.now()) || !t.ageBand) { ctx.log.info('signup.blocked', { fn: 'beforeUserCreated', outcome: 'noTicket', count: providers.length }); fail('account.ageRequired'); }
+  return { ageBand: t.ageBand };
+}
+async function applyTicket(ctx, { uid, email }) {
+  if (!email) return { applied: false }; const path = ticketPath(email); const t = await store.get(ctx.db, path); if (!t) return { applied: false };
+  const user = await store.get(ctx.db, `users/${uid}`);
+  if (!(user && user.ageBand)) await ctx.db.doc(`users/${uid}`).set({ ageBand: t.ageBand, birthYear: t.birthYear }, { merge: true });
+  const cur = await store.get(ctx.db, `users/${uid}/account/consent`); const at = t.at || ctx.now();
+  await ctx.db.doc(`users/${uid}/account/consent`).set({ ...Object.fromEntries(CONSENTS.map((k) => [k, { version: t.version, at }])), signupAt: (cur && cur.signupAt) || at,
+    log: logged(cur, CONSENTS.map((k) => ({ what: k, given: true, version: t.version, at }))) }, { merge: true });
+  await ctx.db.doc(path).delete();
+  return { applied: true };
+}
+module.exports = { completeSignup, setConsent, revokeSessions, signupTicket, beforeCreate, applyTicket, ticketPath, ageOn, bandOf, LEGAL_VERSION, MIN_AGE, CONSENTS };

@@ -72,3 +72,10 @@ test('the user doc: the person changes name and colour only; ageBand and birthYe
   await assertFails(db.doc('users/A').update({ extra: 1 }));
   await assertFails(as('X').doc('users/X').update({ ageBand: '60+' }));
 });
+
+test('server-only counters and sign-up tickets: no client reads or writes ipLimits or signupTickets', async () => {
+  await admin((db) => Promise.all([db.doc('ipLimits/abc').set({ rate: {} }), db.doc('signupTickets/abc').set({ ageBand: '30-44' })]));
+  for (const db of [as('A'), as('X'), as(null)]) for (const p of ['ipLimits/abc', 'signupTickets/abc', 'signupTickets/new']) {
+    await assertFails(db.doc(p).get()); await assertFails(db.doc(p).set({ ageBand: '30-44', expires: 9e15 }));
+  }
+});

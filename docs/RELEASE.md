@@ -366,6 +366,25 @@ Create **support@**, **privacy@** and **security@** on the domain (LAUNCH-READIN
 `tools/release/help-pages.js`) uses placeholders on the reserved domain `wrenna.example` (`SUPPORT`, `PRIVACY`, `SECURITY` at the top of that
 file). Put the real addresses there, run `node tools/release/help-pages.js`, commit. The production deploy refuses to run until then.
 
+## K2. Identity Platform: the age step nobody can skip (CEO step, before public sign-up)
+
+The sign-up asks for the date of birth (18 and over) and the consents. A person who calls Firebase Auth directly could skip that screen, so a
+**blocking function** (`beforeUserCreated` in `functions/index.js`, logic in `functions/account/account.js` `beforeCreate`) refuses any new
+email account that has no live sign-up ticket (`signupTicket`, made only after the server checked the age and the consents; 30 minutes, one use).
+Blocking functions exist only with **Firebase Authentication with Identity Platform**, so the function is deployed only when you switch it on:
+
+1. Firebase console → Authentication → Settings → **Upgrade to Firebase Authentication with Identity Platform** (pricing per monthly active
+   user above the free tier; read the page before you agree). The same upgrade is needed for two-step sign-in (LAUNCH-READINESS §10).
+2. On your Mac: `echo IDENTITY_PLATFORM=on >> functions/.env.iron-log-bfc55` (not secret: it only says the project has Identity Platform; it may be committed).
+3. `firebase deploy --only functions:beforeUserCreated,functions:signupTicket,functions:onUserCreated --project iron-log-bfc55`
+4. Console → Authentication → Settings → **Blocking functions**: check that "Before account creation" shows `beforeUserCreated`.
+5. Test: create an account through the app (works), then try `createUserWithEmailAndPassword` from the browser console without the
+   sign-up screen (refused with `account.ageRequired`).
+
+Not covered by it: accounts you make yourself with the Admin SDK or in the console (`tools/release/owner-setup.js`, Authentication → Add user):
+blocking functions do not run for those. Until step 3 is done, `completeSignup` and the ticket still record the age and consents, but the raw
+SDK route stays open: keep public sign-up closed until then (LAUNCH-READINESS AC-3).
+
 ## L. What stays until Release 2 (not touched by the launch work)
 
 The old live files and the owners' personal plan files stay as they are until Release 2 and the approved history rewrite (P-R2, P-HR):

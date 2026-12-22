@@ -20,7 +20,7 @@ function estimate(a, b, mode) {
 }
 const special = (r) => { const c = r.json && r.json.code; if (c === 'NoRoute') return 'maps.noRoute'; if (c === 'InvalidInput' || r.status === 422) return 'maps.badRequest'; if (c === 'ProfileNotFound') return 'maps.badRequest'; return null; };
 async function route(ctx, req) {
-  const uid = await requireSignedIn(ctx, req, { verified: false }); await limit.hit(ctx, uid, 'maps'); const { from, to, mode = 'driving' } = req.data || {};
+  const uid = await requireSignedIn(ctx, req, { verified: false }); await limit.lookup(ctx, req, uid, 'maps'); const { from, to, mode = 'driving' } = req.data || {};
   if (!okPoint(from) || !okPoint(to) || !PROFILES[mode]) fail('input.invalid'); const fb = { ...estimate(from, to, mode), mode };
   try {
     await base.requireOn(ctx, 'mapbox', 'maps', ['MAPBOX_TOKEN']);
@@ -36,7 +36,7 @@ async function route(ctx, req) {
 //   TERMS: results of a normal (temporary) request must not be cached or stored, so nothing is cached here and no request sets permanent=true. The app keeps only a place the person saves as theirs.
 // mapsGeocode {q, near?: {lat, lng}, limit?: 1..5} -> {results: [{name, address, lat, lng}], lat, lng, source:'mapbox'} (lat and lng are the first result's, or null). There is no estimate fallback: off or down means the person sets the minutes.
 async function geocode(ctx, req) {
-  const uid = await requireSignedIn(ctx, req, { verified: false }); await limit.hit(ctx, uid, 'maps'); const d = req.data || {};
+  const uid = await requireSignedIn(ctx, req, { verified: false }); await limit.lookup(ctx, req, uid, 'maps'); const d = req.data || {};
   const q = typeof d.q === 'string' ? d.q.replace(/[;\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim() : ''; if (q.length < 2 || q.length > 200 || q.split(' ').length > 20) fail('input.invalid');
   const n = d.limit === undefined ? 3 : d.limit; if (!Number.isInteger(n) || n < 1 || n > 5) fail('input.invalid'); if (d.near !== undefined && !okPoint(d.near)) fail('input.invalid');
   await base.requireOn(ctx, 'mapbox', 'maps', ['MAPBOX_TOKEN']);

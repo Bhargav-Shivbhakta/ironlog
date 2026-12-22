@@ -168,29 +168,29 @@ Read from `functions/index.js` and each module's guard. "Verified" = needs a ver
 
 | Callable(s) | Plan checked on the server | Verified | Finding |
 |---|---|---|---|
-| `aiRun`, `receiptRead` | the task's bundle (`ai/door.js` `allowed`), or the person's own key | yes | OK. With their own key (BYOK) a free account can run AI tasks: by design (DECISIONS 2026-12-16), confirm with the CEO |
+| `aiRun`, `receiptRead` | the task's bundle (`ai/door.js` `allowed`), or the person's own key | yes | OK. With their own key (BYOK): verified email, 5 a minute and 300 a day (`aiOwnDay`), no plan (DECISIONS 2026-12-16) |
 | `voiceTranscribe` | any paid bundle | yes | OK |
-| `byokSave`, `byokTest` / `byokRemove`, `byokToggle` | none | yes / no | OK (own key) |
+| `byokSave`, `byokTest`, `byokToggle` on / `byokRemove`, `byokToggle` off | none | yes + `byok` rate / no | Fixed 2026-12-22. The key is AES-256-GCM encrypted in `userSecrets/{uid}` (no client rule), never returned or logged; the app sees `account/byok` {has, last4, status} only (test in `launch-account.test.js`) |
 | `startTrial` | none (once per account) | yes | OK: the verified email is the anti-farming step |
 | `billingId`, `billingPortal`, `appleRefresh`, `googleRefresh` | none | **no** (changed) | Buying, cancelling and restoring never wait on email |
 | `bankStatus`, `bankSyncNow`, `bankUnlink` / `bankLinkToken`, `bankExchange`, `bankAuthLink`, `bankAuthExchange` | Home / Home + second factor | yes | OK. Linking is OFF at launch: `bankStatus` answers `enabled:false, offReason:'twoStepNotReady'` until `config/flags.bankLinking` is true |
 | `healthWidget` | Body | yes | OK |
-| `healthTokenCreate` / `healthTokenRevoke`, `healthTokenList` | none (Body is checked on every ingest call) | yes / no | Minor: a free account can make a token that then ingests nothing. Add `bundle:'b'` at creation if the CEO wants it |
-| `foodSearch`, `foodBarcode`, `mapsRoute`, `mapsGeocode`, `weatherForecast` | none | no | **Open question:** paid lookups (FatSecret, Mapbox, Open-Meteo commercial) are free to any signed-in account, capped only by rate limits. Weather serves free Today; food search serves Diet (Body). CEO: gate food search on Body? |
+| `healthTokenCreate` / `healthTokenRevoke`, `healthTokenList` | none (Body is checked on every ingest call) | yes / no | Minor: a free account can make a token that then ingests nothing |
+| `foodSearch`, `foodBarcode`, `mapsRoute`, `mapsGeocode`, `weatherForecast` | none (free, lead 2026-12-22) | no | Fixed: per account a minute limit and a daily cap, per caller IP a minute and a daily limit (`lib/limit.js` `lookup`, `config/plans.js` LOOKUP_CAPS; the IP is kept only as a daily hash in `ipLimits`, TTL 2 days) |
 | `dietStatus`, `groceryStatus` | none | no | OK (switch status only) |
-| `groceryRecipe` | **none** | yes | **Finding:** Grocery is Home, but reading a recipe link needs no plan. Add `bundle:'h'` (or decide it is a free cross-app basic) |
+| `groceryRecipe` | **Home** (fixed 2026-12-22) | yes | Fixed |
 | `krogerConnect`, `krogerStores`, `krogerMatch`, `krogerAdd`, `krogerOffers` | **Home** (fixed 2026-12-22) | yes | Fixed; test `functions/test/grocery-kroger.test.js` |
 | `krogerStatus`, `krogerDisconnect` | none | yes / no | OK (a lapsed plan can always remove its link) |
 | `calendarSync`, `calendarShare` | none | yes | OK: Calendar is free (this page §2 and DECISIONS) |
 | `storagePut`, `storageGet`, `storageDrop`, `choreProofPut`, `choreProofDrop` | Home or Body by area / none for get and drop | yes | OK |
 | `choreHelperCreate` / `choreHelperRevoke` | Home / none | yes / **no** (changed) | OK. Helper links need no account, are read-only, end after at most 90 days, at most 60 chores and 10 live links per household, and can be stopped |
 | `skinShareCreate` / `skinShareRevoke`, `skinShareOpens` | Body / none | yes / no (revoke changed) | OK |
-| `notifyMember` | **Body** | yes | **Check:** a household nudge needs Body; Chores and Grocery (Home) also nudge. Confirm with the builders of those apps |
+| `notifyMember` | any paid bundle (fixed 2026-12-22) | yes | Fixed |
 | Household (`createHousehold`, `createInvite`, `joinHousehold`, …) and circles (`createCircle`, …) | none (sharing is free) | yes; `leaveHousehold`, `removeMember` **no** (changed) | OK. The Everything household grant is in §7 |
 | `reportItem`, `blockUser`, `unblockUser` | none | **no** (changed) | Safety never waits on email |
 | `requestExport`, `requestDeletion`, `cancelDeletion` | none | **no** (changed; fresh sign-in for unverified) | Fixed (LG-13, LG-14) |
-| `completeSignup`, `setConsent`, `revokeSessions` (new) | none | no | New 2026-12-22 (`functions/account/account.js`) |
-| `stakeStatus`, `stakeArm`, `stakeCancel`, `stravaConnect`, `stravaExchange`, `stravaDays` | **none** | yes | **Finding:** Pledge is Body, but these take no bundle. Stakes are locked off (`pledge/stakes.js`); Strava is not. Add `bundle:'b'` to the Strava calls (Pledge builder) |
+| `completeSignup`, `setConsent`, `revokeSessions`, `signupTicket` (new) | none | no (`signupTicket`: no sign-in, App Check, 20 an hour per IP) | New 2026-12-22 (`functions/account/account.js`); `beforeUserCreated` blocking function when Identity Platform is on (RELEASE.md K2) |
+| `stravaConnect`, `stravaExchange`, `stravaDays` / `stakeStatus`, `stakeArm`, `stakeCancel` | **Body** (fixed 2026-12-22) / none | yes | Stakes stay off behind three locks (flag `adapters.stripe.enabled`, `STRIPE_SECRET_KEY`, `liveApproved` for a live key): no money moves until the CEO approves; test in `launch-account.test.js` |
 | `adapterSelfTest`, `migrateR9` | admin claim | — | OK |
 
 ## 6. Life of a subscription

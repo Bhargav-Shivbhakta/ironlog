@@ -36,9 +36,9 @@ async function test(ctx, req) { // "Check my key" button: same tiny call, update
   const cur = (await ctx.db.doc(`users/${uid}/account/byok`).get()).data() || {}; await status(ctx, uid, { ...cur, status: r.ok ? 'ok' : r.code, checkedAt: ctx.now() });
   if (!r.ok) fail(r.code, { retryAfterSec: r.retryAfterSec }); return { status: 'ok' };
 }
-async function toggle(ctx, req) { // "use my own key" on/off (the app can't write account/*)
-  const uid = await requireSignedIn(ctx, req, { verified: false }); const cur = await settings(ctx, uid); if (!cur.has) fail('ai.noOwnKey');
-  await status(ctx, uid, { ...cur, enabled: !!(req.data && req.data.enabled) }); return { enabled: !!(req.data && req.data.enabled) };
+async function toggle(ctx, req) { // "use my own key" on/off (the app can't write account/*). Off: always allowed; on: verified email and the byok rate
+  const on = !!(req.data && req.data.enabled); const uid = await requireSignedIn(ctx, req, { verified: on }); if (on) await limit.hit(ctx, uid, 'byok'); const cur = await settings(ctx, uid); if (!cur.has) fail('ai.noOwnKey');
+  await status(ctx, uid, { ...cur, enabled: on }); return { enabled: on };
 }
 async function load(ctx, uid) { // used by the door only
   const s = await ctx.db.doc(`userSecrets/${uid}`).get(); const rec = s.exists && s.data().aiKey; if (!rec || !rec.ct) return null;

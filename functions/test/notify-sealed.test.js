@@ -33,9 +33,10 @@ test('notifyMember: only the three types, a plain first name, no free text, no s
   assert.ok(!ctx._.calls.some((c) => /FREE TEXT/.test(c.init.body)), 'extra fields never travel'); assert.deepEqual(Object.keys(r).sort(), ['delivered', 'ok']);
   assert.equal(await code(notifyMember(ctx, req('u1', { toUid: 'u2', type: 'pledge.cheer', pledgeId: 'p1', name: "Anne-Marie O'Neil" }))), null);
 });
-test('notifyMember: not signed in, no App Check, no Pledge bundle', async () => {
+test('notifyMember: not signed in, no App Check, no paid plan at all (any paid plan may nudge)', async () => {
   const { ctx } = mkN(); assert.equal(await code(notifyMember(ctx, { data: {}, app: { appId: 'w' } })), 'auth.required'); assert.equal(await code(notifyMember(ctx, req('u1', { toUid: 'u2' }, { noApp: true }))), 'appcheck.required');
-  assert.equal(await code(send(mkN({ bundles: { b: 0, d: YEAR, h: YEAR } }).ctx, {})), 'entitlement.required');
+  assert.equal(await code(send(mkN({ bundles: { b: 0, d: 0, h: 0 } }).ctx, {})), 'entitlement.required');
+  assert.notEqual(await code(send(mkN({ bundles: { b: 0, d: 0, h: YEAR } }).ctx, {})), 'entitlement.required', 'Home alone is enough');
 });
 test('notifyMember: a stranger, myself, a missing person and a block all answer the same not.found; a supporter or circle member is allowed', async () => {
   const { ctx, db } = mkN();

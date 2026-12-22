@@ -80,6 +80,7 @@ export function signInScreen({ root, identity, doc = root.ownerDocument }) {
             : /too-young/.test(code) ? TOO_YOUNG
               : /birth-date/.test(code) ? 'That date of birth is not a real date.'
                 : /account\/consent/.test(code) ? 'Tick each box to create your account.'
+                  : /age-step/.test(code) ? 'The account could not be made yet. Check your date of birth and try again in a minute.'
                   : /email-already-in-use/.test(code) ? 'That email already has an account. Sign in instead.'
                     : /invalid-email/.test(code) ? 'That email address is not complete.'
                       : /weak-password/.test(code) ? 'Use a longer password.'

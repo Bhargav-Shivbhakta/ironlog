@@ -169,3 +169,73 @@ test('old-Hub allowlist (config/legacyHub): only accounts that already hold old 
   assert.deepEqual(c._.db.read(L.PATH).owners, { old1: true, keptByHand: true, old2: true });
   const c2 = testCtx({ t: NOW }); c2._.db.seed('users/new1', { name: 'z' }); await L.apply(c2); assert.deepEqual(c2._.db.read(L.PATH).owners, {}, 'the doc exists, empty');
 });
+
+// ---------------- coordinator follow-ups 2026-12-22 ----------------------------------------------------------------------------------
+const withIp = (r, ip) => Object.assign(r, { rawRequest: { ip, headers: {} } });
+test('signupTicket + beforeCreate + applyTicket: no ticket, no account; under 18 no ticket; a ticket works once, for 30 minutes, for that address only', async () => {
+  const c = testCtx({ t: NOW }); const anon = (data) => withIp({ app: { appId: 'web' }, data }, '203.0.113.9');
+  assert.equal(await code(A.beforeCreate(c, { email: 'new@example.test' })), 'account.ageRequired', 'raw SDK sign-up without the step is refused');
+  assert.equal(await code(A.signupTicket(c, anon({ email: 'kid@example.test', birthDate: '2012-01-01', accept: ALL }))), 'account.tooYoung');
+  assert.equal(await code(A.beforeCreate(c, { email: 'kid@example.test' })), 'account.ageRequired'); assert.equal(c._.db.paths('signupTickets').length, 0, 'nothing stored for a minor');
+  assert.equal(await code(A.signupTicket(c, anon({ email: 'x@example.test', birthDate: '1990-01-01', accept: { ...ALL, terms: false } }))), 'input.invalid');
+  assert.equal(await code(A.signupTicket(c, { data: { email: 'x@example.test', birthDate: '1990-01-01', accept: ALL } })), 'appcheck.required');
+  await A.signupTicket(c, anon({ email: 'New@Example.test ', birthDate: '1990-03-04', accept: ALL }));
+  assert.ok(!JSON.stringify(c._.db.paths('signupTickets')).includes('example'), 'the address is stored only as a hash');
+  assert.deepEqual(await A.beforeCreate(c, { email: 'new@example.test' }), { ageBand: '30-44' });
+  assert.equal(await code(A.beforeCreate(c, { email: 'other@example.test' })), 'account.ageRequired');
+  await require('../sharing/household').onUserCreated(c, { uid: 'n1', displayName: '' });
+  assert.deepEqual(await A.applyTicket(c, { uid: 'n1', email: 'new@example.test' }), { applied: true });
+  assert.equal(c._.db.read('users/n1').ageBand, '30-44'); assert.equal(c._.db.read('users/n1/account/consent').terms.version, A.LEGAL_VERSION);
+  assert.equal(await code(A.beforeCreate(c, { email: 'new@example.test' })), 'account.ageRequired', 'one use');
+  await A.signupTicket(c, anon({ email: 'late@example.test', birthDate: '1990-03-04', accept: ALL })); c._.clock.t += 31 * 60000;
+  assert.equal(await code(A.beforeCreate(c, { email: 'late@example.test' })), 'account.ageRequired', 'expired after 30 minutes');
+  for (let i = 0; i < 17; i++) await A.signupTicket(c, anon({ email: `m${i}@example.test`, birthDate: '1990-03-04', accept: ALL }));
+  assert.equal(await code(A.signupTicket(c, anon({ email: 'zz@example.test', birthDate: '1990-03-04', accept: ALL }))), 'rate.limited', '20 an hour per IP');
+});
+test('index.js: the blocking function is exported only when IDENTITY_PLATFORM=on (a project without Identity Platform refuses it)', () => {
+  const src = require('node:fs').readFileSync(require.resolve('../index.js'), 'utf8');
+  assert.match(src, /if \(process\.env\.IDENTITY_PLATFORM === 'on'\) \{[\s\S]*exports\.beforeUserCreated = identity\.beforeUserCreated\(/);
+  assert.match(src, /auth\.user\(\)\.onCreate\(async \(user\) => \{[^\n]*account\.applyTicket/);
+  process.env.GCLOUD_PROJECT = process.env.GCLOUD_PROJECT || 'demo-homehub'; assert.equal(typeof require('../index.js').signupTicket, 'function');
+});
+test('free lookups: per-account minute and daily caps, and per-IP limits keyed by a daily hash (the IP itself is never stored)', async () => {
+  const c = testCtx({ t: NOW }); const L = require('../lib/limit'); const r = (uid, ip) => withIp(req(uid), ip);
+  c.plans = { ...c.plans, LIMITS: { ...c.plans.LIMITS, weather: { limit: 1000, windowSec: 60 } }, LOOKUP_CAPS: { weather: { day: 3, ipMinute: 4, ipDay: 4 } } };
+  for (let i = 0; i < 3; i++) await L.lookup(c, r('u1', '198.51.100.7'), 'u1', 'weather');
+  assert.equal(await code(L.lookup(c, r('u1', '198.51.100.7'), 'u1', 'weather')), 'quota.exceeded', 'account daily cap');
+  await L.lookup(c, r('u2', '198.51.100.7'), 'u2', 'weather');
+  assert.equal(await code(L.lookup(c, r('u3', '198.51.100.7'), 'u3', 'weather')), 'rate.limited', 'same IP, other accounts: the IP minute limit');
+  c._.clock.t += 61000; assert.equal(await code(L.lookup(c, r('u4', '198.51.100.7'), 'u4', 'weather')), 'quota.exceeded', 'IP daily cap');
+  await L.lookup(c, r('u5', '192.0.2.1'), 'u5', 'weather');
+  const all = JSON.stringify([...c._.db.paths('ipLimits')].map((p) => [p, c._.db.read(p)])); assert.ok(!all.includes('198.51') && !all.includes('192.0.2'), 'no IP stored'); assert.match(all, /expireAt/);
+  for (const [m, f, d] of [['../adapters/openmeteo', 'forecast', { lat: 1, lng: 1 }], ['../adapters/mapbox', 'geocode', { q: 'Main street' }], ['../adapters/food', 'search', { q: 'apple' }]]) {
+    const c2 = testCtx({ t: NOW }); c2.plans = { ...c2.plans, LOOKUP_CAPS: { food: { day: 0, ipMinute: 9, ipDay: 9 }, maps: { day: 0, ipMinute: 9, ipDay: 9 }, weather: { day: 0, ipMinute: 9, ipDay: 9 } } };
+    assert.equal(await code(require(m)[f](c2, req('u1', d))), 'quota.exceeded', `${m} uses the lookup caps`);
+  }
+});
+test('plans: Strava needs Body; groceryRecipe needs Home; stakes stay behind their locks; notifyMember takes any paid plan', () => {
+  const src = require('node:fs').readFileSync(require.resolve('../index.js'), 'utf8');
+  for (const n of ['stravaConnect', 'stravaExchange', 'stravaDays']) assert.match(src, new RegExp(`exports\\.${n} = withUid\\('pledge', '${n}', \\{ bundle: 'b' \\}`), n);
+  assert.match(require('node:fs').readFileSync(require.resolve('../grocery-recipe.js'), 'utf8'), /requireEntitled\(ctx, req, \{ bundle: 'h' \}\)/);
+});
+test('stakes: nothing can be armed while the flag is off, even with a Stripe key', async () => {
+  const S = require('../pledge/stakes'); const c = testCtx({ t: NOW, secrets: { STRIPE_SECRET_KEY: 'sk_test_x' }, flags: {} });
+  assert.equal(await code(S.arm(c, 'u1', { pledgeId: 'p', amount: 500 })), 'stake.off'); assert.deepEqual(await S.status(c, 'u1', { pledgeId: 'p' }), { ready: false });
+});
+test('own AI key: verified + rate limited to save, test and switch on; stored encrypted server-side, never returned or logged; switching off always works', async () => {
+  const B = require('../ai/byok'); const KEY = 'sk-ant-' + 'MARKKEY'.padEnd(40, 'x');
+  const c = testCtx({ t: NOW, secrets: { ENC_KEY_1: Buffer.alloc(32, 3).toString('base64') }, responses: [{ status: 200, json: { content: [{ type: 'text', text: 'ok' }], usage: {} } }] });
+  assert.equal(await code(B.save(c, req('u1', { key: KEY }, { verified: false }))), 'auth.emailUnverified');
+  const r = await B.save(c, req('u1', { key: KEY })); assert.ok(!JSON.stringify(r).includes('MARKKEY'));
+  const stored = JSON.stringify(c._.db.read('userSecrets/u1')); assert.ok(!stored.includes('MARKKEY'), 'encrypted at rest'); assert.ok(!JSON.stringify(c._.db.read('users/u1/account/byok')).includes('MARKKEY'), 'the client-readable doc holds only last4');
+  assert.equal(await B.load(c, 'u1'), KEY, 'the door can decrypt it'); assert.ok(!JSON.stringify(c._.logs).includes('MARKKEY'));
+  assert.equal(await code(B.toggle(c, req('u1', { enabled: true }, { verified: false }))), 'auth.emailUnverified');
+  assert.deepEqual(await B.toggle(c, req('u1', { enabled: false }, { verified: false })), { enabled: false });
+  for (let i = 0; i < 19; i++) await B.toggle(c, req('u1', { enabled: true }));
+  assert.equal(await code(B.toggle(c, req('u1', { enabled: true }))), 'rate.limited');
+  const src = require('node:fs').readFileSync(require.resolve('../ai/door.js'), 'utf8'); assert.match(src, /if \(useOwn\) await limit\.hit\(ctx, uid, 'aiOwnDay'/);
+});
+test('index.js loads with IDENTITY_PLATFORM=on (blocking-function options are valid: at most 7 s) and exports beforeUserCreated', () => {
+  const out = require('node:child_process').execFileSync(process.execPath, ['-e', "const e=require('./index.js');process.stdout.write(typeof e.beforeUserCreated)"], { cwd: require('node:path').join(__dirname, '..'), env: { ...process.env, GCLOUD_PROJECT: 'demo-homehub', IDENTITY_PLATFORM: 'on' } }).toString();
+  assert.equal(out, 'function');
+});

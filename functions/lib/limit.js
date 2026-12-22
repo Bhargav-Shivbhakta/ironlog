@@ -55,4 +55,26 @@ async function usage(ctx, uid, key, caps) {
   const day = q.day === dayKey(now) ? q.dayUsed || 0 : 0; const mon = q.month === monthKey(now) ? q.monthUsed || 0 : 0;
   return { leftToday: Math.max(0, caps.day - day), leftMonth: Math.max(0, caps.month - mon) };
 }
-module.exports = { hit, reserve, release, addCost, usage, dayKey, monthKey };
+// Free lookups that cost us (food, maps, weather; ENTITLEMENTS §5.3): per account a minute window (LIMITS[group]) and a daily cap, and per
+// caller IP the same two. The IP is never stored: only sha256(ip | day) keys an ipLimits/{hash} counter, which a TTL policy removes after
+// 2 days (expireAt), so counters cannot be joined across days or to an account. No IP (tests, the emulator) = only the account limits.
+const ipOf = (req) => { const r = req && req.rawRequest; const h = r && r.headers ? String(r.headers['x-forwarded-for'] || '').split(',')[0].trim() : ''; return String((r && r.ip) || h || '').slice(0, 64); };
+async function count(ctx, path, group, lim, windowSec, extra) {
+  const ref = ctx.db.doc(path); const now = ctx.now();
+  return ctx.db.runTransaction(async (tx) => {
+    const s = await tx.get(ref); const d = s.exists ? s.data() : {}; const w = (d.rate && d.rate[group]) || { start: 0, count: 0 };
+    const nw = now - w.start >= windowSec * 1000 ? { start: now, count: 1 } : { start: w.start, count: w.count + 1 };
+    if (nw.count > lim) return { ok: false, retryAfterSec: Math.ceil((w.start + windowSec * 1000 - now) / 1000) };
+    tx.set(ref, { rate: { [group]: nw }, ...(extra || {}) }, { merge: true }); return { ok: true };
+  });
+}
+async function lookup(ctx, req, uid, group) {
+  const cap = ctx.plans.LOOKUP_CAPS[group];
+  await hit(ctx, uid, group);
+  const day = await count(ctx, `limits/${uid}`, `${group}Day`, cap.day, 86400); if (!day.ok) fail('quota.exceeded', { retryAfterSec: day.retryAfterSec });
+  const ip = ipOf(req); if (!ip) return;
+  const { sha256 } = require('./crypto'); const path = `ipLimits/${sha256(`${ip}|${dayKey(ctx.now())}`).slice(0, 40)}`; const exp = { expireAt: ctx.ts(ctx.now() + 2 * 86400e3) };
+  const m = await count(ctx, path, group, cap.ipMinute, 60, exp); if (!m.ok) fail('rate.limited', { retryAfterSec: m.retryAfterSec });
+  const dd = await count(ctx, path, `${group}Day`, cap.ipDay, 86400, exp); if (!dd.ok) fail('quota.exceeded', { retryAfterSec: dd.retryAfterSec });
+}
+module.exports = { hit, reserve, release, addCost, usage, lookup, ipOf, dayKey, monthKey };
