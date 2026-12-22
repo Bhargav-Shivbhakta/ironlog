@@ -1,0 +1,16 @@
+$ node tools/test/ui-check.js features/schedule/dev.html?widgets=schedule:L --looks precision --widths 390,1440 --larger --jobs tools/test/jobs/schedule-l.json
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a jobs:PASS(50) js:PASS
+  warn overlap: clipped Study session missedSeeToday 338>328
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 50 jobs
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a jobs:PASS(50) js:PASS
+  warn overlap: clipped Study session missedSeeToday 338>328
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 50 jobs
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:n/a jobs:PASS(50) js:PASS
+  warn overlap: clipped Study session missedSeeToday 441>431
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 50 jobs
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:n/a jobs:PASS(50) js:PASS
+  warn overlap: clipped Study session missedSeeToday 441>431
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 50 jobs
+RESULT: PASS (4 warnings)
+
+
