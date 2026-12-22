@@ -1,0 +1,40 @@
+$ node tools/test/training-pages-check.js --widths 390,820,1440 --themes light,dark --larger --long
+precision light 390 | PASS
+precision light 390 +Larger | PASS
+precision light 820 | PASS
+precision light 820 +Larger | PASS
+precision light 1440 | PASS
+precision light 1440 +Larger | PASS
+almanac light 390 | PASS
+almanac light 390 +Larger | PASS
+almanac light 820 | PASS
+almanac light 820 +Larger | PASS
+almanac light 1440 | PASS
+almanac light 1440 +Larger | PASS
+daylight light 390 | PASS
+daylight light 390 +Larger | PASS
+daylight light 820 | PASS
+daylight light 820 +Larger | PASS
+daylight light 1440 | PASS
+daylight light 1440 +Larger | PASS
+precision dark 390 | PASS
+precision dark 390 +Larger | PASS
+precision dark 820 | PASS
+precision dark 820 +Larger | PASS
+precision dark 1440 | PASS
+precision dark 1440 +Larger | PASS
+almanac dark 390 | PASS
+almanac dark 390 +Larger | PASS
+almanac dark 820 | PASS
+almanac dark 820 +Larger | PASS
+almanac dark 1440 | PASS
+almanac dark 1440 +Larger | PASS
+daylight dark 390 | PASS
+daylight dark 390 +Larger | PASS
+daylight dark 820 | PASS
+daylight dark 820 +Larger | PASS
+daylight dark 1440 | PASS
+daylight dark 1440 +Larger | PASS
+RESULT: PASS over 576 states
+
+
