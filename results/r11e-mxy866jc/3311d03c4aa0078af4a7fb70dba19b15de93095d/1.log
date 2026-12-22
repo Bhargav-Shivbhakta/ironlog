@@ -1,0 +1,23 @@
+$ node tools/release/build.js --no-budget >/dev/null 2>&1; node tools/perf/zz-trace.js --root dist --page app/index.html --vp phone | grep -E '^EV|^task'
+EV ParseAuthorStyleSheet 7 @ 63 index-ETJUML43.css
+EV ParseAuthorStyleSheet 0 @ 84 look-precision-F0F1D553.css
+EV ParseAuthorStyleSheet 3 @ 87 today-KTND7WYZ.css
+EV ParseAuthorStyleSheet 0 @ 378 today-settings-QM5NDMNO.css
+EV Layout 24 @ 442 [ 5, 6 ]
+EV Layout 30 @ 472 [ 110, 156 ]
+EV UpdateLayoutTree 21 @ 645 544
+EV UpdateLayoutTree 16 @ 683 450
+EV UpdateLayoutTree 18 @ 847 540
+EV UpdateLayoutTree 17 @ 878 450
+EV ParseAuthorStyleSheet 0 @ 994 skin-widget-WCIGO342.css
+EV UpdateLayoutTree 18 @ 1600 386
+EV ParseAuthorStyleSheet 0 @ 2512 skin-wide-GWA5ERP5.css
+EV ParseAuthorStyleSheet 0 @ 2515 skin-TBBGI4NO.css
+EV ParseAuthorStyleSheet 1 @ 2517 skin-app-4LCMDZIR.css
+EV ParseAuthorStyleSheet 0 @ 2521 skin-progress-YEV2KNHW.css
+EV ParseAuthorStyleSheet 0 @ 2523 skin-lap-ZBQ24URY.css
+task 68 ms at 437 ms: Layout 54 | UpdateLayoutTree 5 | FunctionCall boot-DHYTWS7K.js 0
+task 59 ms at 682 ms: UpdateLayoutTree 18 | ParseHTML 5 | Layout 1 | FunctionCall boot-DHYTWS7K.js 0 | FunctionCall chunk-VZQ57IHB.js 0
+task 54 ms at 228 ms: 
+
+
