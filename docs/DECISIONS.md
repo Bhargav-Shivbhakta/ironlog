@@ -223,3 +223,4 @@ A helper without an account ticks through a signed, rate-limited callable (`chor
 - Cook "create a meal for the other person" is kept ("never lose a feature"); it needs the partner's Diet edit right (R-9).
 - 2026-12-22 (CEO): Training "Classic look" (TRN-008) is DROPPED. Old Classic pages redirect to the new app. Remove the setting and any Classic code paths.
 - 2026-12-22 (CEO): no "New…"/Add button in the main navigation (sidebar or phone tab bar). Creating stays inside each app; "add anything" lives in Search (type, then "Add milk to Grocery") and in Jarvis voice.
+- 2026-12-22 (CEO, nav v2): phone bar = Today · Apps capsule + round Search on the right; "add anything" is the Top Hit in Search ("Add milk to Grocery"). Mockup: design/nav-mockup-v2.html (awaiting final OK).
