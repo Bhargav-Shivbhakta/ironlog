@@ -1,0 +1,13 @@
+$ node tools/test/tmp-cal-diag.js
+open lt=[] [{"d":54,"render":7,"style":6,"s":[]},{"d":57,"render":9,"style":5,"s":[[17,"features/app.js","","TimerHandler:setTimeout",1]]}]
+add lt=[71] [{"d":119,"render":71,"style":63,"s":[[46,"","","TimerHandler:setTimeout",7]]},{"d":56,"render":49,"style":8,"s":[[5,"","","TimerHandler:setTimeout",0]]}]
+  top 12ms focus :-1 | 11ms addDays time/civil.js:19 | 5ms put ui/sheet.js:54 | 3ms edit calendar/sheets.js:73 | 2ms cal.add calendar/acts.js:44 | 2ms visible calendar/views.js:10 | 2ms draw calendar/widget.js:85 | 2ms elementsFromPoint :-1 | 2ms _cached :3223 | 2ms querySelectorAll :-1 | 2ms clashesFor calendar/engine.js:119 | 2ms openSheet ui/sheet.js:45
+save lt=[95] [{"d":109,"render":13,"style":12,"s":[[28,"calendar/widget.js","","#document.onclick",0]]}]
+  top 218ms clone store/memory-backend.js:16 | 126ms addDays time/civil.js:19 | 66ms  store/memory-backend.js:78 | 50ms (garbage collector) :-1 | 38ms query store/store.js:135 | 36ms  schedule/categories.js:43 | 29ms rec store/store.js:13 | 19ms parseKey time/civil.js:7 | 18ms S.day schedule/engine.js:82 | 17ms categorize schedule/categories.js:35 | 17ms toMin schedule/clock.js:7 | 15ms focus :-1
+open lt=[] []
+view day lt=[66] [{"d":78,"render":66,"style":66,"s":[[11,"","","TimerHandler:setTimeout",0]]}]
+  top 12ms inColl store/memory-backend.js:78 | 10ms addDays time/civil.js:19 | 5ms cloneNode :-1 | 5ms refresh calendar/widget.js:50 | 4ms get :-1 | 4ms installController grocery/controller.js:27 | 4ms transaction :-1 | 4ms visible calendar/views.js:10 | 3ms query :3442 | 3ms buildSmart grocery/smart.js:48 | 3ms  grocery/widget.js:17 | 3ms (garbage collector) :-1
+view week lt=[] [{"d":53,"render":5,"style":3,"s":[[46,"","","TimerHandler:setTimeout",40]]}]
+  top 41ms ovr calendar/fit.js:2 | 8ms addDays time/civil.js:19 | 3ms querySelectorAll :-1 | 3ms visible calendar/views.js:10 | 3ms closest :-1 | 2ms (garbage collector) :-1 | 2ms cloneNode :-1 | 2ms refresh calendar/widget.js:50 | 2ms show calendar/fit.js:30 | 2ms  calendar/fit.js:30 | 1ms  :-1 | 1ms heavyWeeks calendar/views.js:41
+
+
