@@ -1,0 +1,13 @@
+$ node tools/test/ui-check.js 'app/index.html?widgets=training:T' --widths 1440 --jobs tools/test/jobs/training-tall.json --max 40
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(92) toast:PASS jobs:FAIL(1/3) js:PASS
+  FAIL jobs: T Tall: jump to an exercise in the list: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(81) toast:PASS jobs:FAIL(1/3) js:PASS
+  FAIL jobs: T Tall: jump to an exercise in the list: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(89) toast:PASS jobs:FAIL(1/3) js:PASS
+  FAIL jobs: T Tall: jump to an exercise in the list: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  taps: real max daily 1 (limit 2), weekly 0 (limit 3), 3 jobs
+RESULT: FAIL (3 failing checks, 0 warnings)
+
+
