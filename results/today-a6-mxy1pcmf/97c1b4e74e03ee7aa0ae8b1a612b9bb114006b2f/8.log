@@ -1,0 +1,91 @@
+$ node tools/release/build.js --no-budget && node --test tools/test/lib/*.test.js
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| App | Widgets | View KB | Engine KB | CSS KB | Total KB | Over by |
+|---|---|--:|--:|--:|--:|--:|
+| training (peek) | training | 15.1 | 0.0 | 1.7 | 16.8 | 8.8 |
+| skin (peek) | skin | 7.4 | 0.0 | 1.2 | 8.6 | 0.6 |
+| diet (peek) | diet | 7.5 | 0.0 | 1.1 | 8.6 | 0.6 |
+| water (peek) | water | 7.0 | 0.0 | 1.5 | 8.5 | 0.5 |
+| chores (peek) | chores | 6.3 | 0.0 | 1.3 | 7.6 | - |
+| grocery (peek) | grocery, cook | 0.7 | 0.0 | 4.8 | 5.5 | - |
+| todo (peek) | todo, upnext | 1.2 | 0.0 | 3.8 | 4.9 | - |
+| schedule (peek) | schedule | 0.4 | 0.0 | 4.4 | 4.8 | - |
+| calendar (peek) | calendar | 0.4 | 0.0 | 4.3 | 4.8 | - |
+| notes (peek) | notes | 0.8 | 0.0 | 3.3 | 4.0 | - |
+| clock (peek) | clock | 1.0 | 0.0 | 3.0 | 4.0 | - |
+| pledge (peek) | pledge | 0.4 | 0.0 | 3.0 | 3.3 | - |
+| budget (peek) | budget | 0.5 | 0.0 | 2.8 | 3.2 | - |
+4 of 13 apps are over the budget; 1 are over their recorded debt (the build fails for those).
+  FAIL training: 16.8 KB (heaviest modules: features/training/widget-views-core.js (8.9 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.0 KB min); features/training/html-core.js (1.4 KB min))
+dist: 602 files, 6219 KB raw / 2312 KB gzip; version r9c9939b2
+shell (a door's JS 30 files + kit CSS + Today CSS + icons; Today's code, 11 files, loads on the Today door): 316 KB raw / 86 KB gzip, 34 files + the page
+TAP version 13
+# Subtest: countSteps counts clicks only, not typing/expect/wait/toast
+ok 1 - countSteps counts clicks only, not typing/expect/wait/toast
+  ---
+  duration_ms: 0.646435
+  type: 'test'
+  ...
+# Subtest: setup clicks are not taps
+ok 2 - setup clicks are not taps
+  ---
+  duration_ms: 0.136904
+  type: 'test'
+  ...
+# Subtest: frequency: daily flag, frequency field, default weekly
+ok 3 - frequency: daily flag, frequency field, default weekly
+  ---
+  duration_ms: 0.094385
+  type: 'test'
+  ...
+# Subtest: daily: 2 passes, 3 fails even when declared 3
+ok 4 - daily: 2 passes, 3 fails even when declared 3
+  ---
+  duration_ms: 0.147139
+  type: 'test'
+  ...
+# Subtest: weekly: 3 passes, 4 fails even when declared 4; once is exempt
+ok 5 - weekly: 3 passes, 4 fails even when declared 4; once is exempt
+  ---
+  duration_ms: 0.169499
+  type: 'test'
+  ...
+# Subtest: real count above declared fails and prints both
+ok 6 - real count above declared fails and prints both
+  ---
+  duration_ms: 0.07589
+  type: 'test'
+  ...
+# Subtest: real count below declared passes; undeclared only checks the rule
+ok 7 - real count below declared passes; undeclared only checks the rule
+  ---
+  duration_ms: 0.711648
+  type: 'test'
+  ...
+# Subtest: undo clicks are not taps
+ok 8 - undo clicks are not taps
+  ---
+  duration_ms: 0.151894
+  type: 'test'
+  ...
+# Subtest: chained only when declared
+ok 9 - chained only when declared
+  ---
+  duration_ms: 0.227058
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44.701893
+(node:6975) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+

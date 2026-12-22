@@ -1,0 +1,10 @@
+request: today-a6-mxy1pcmf by builder
+PASS 451s #1 node tools/test/today-looks.js --widths 390,820,1440 --shots ${CI_SHOTS:-/tmp/shots}
+PASS 294s #2 node tools/test/today-settings.js --widths 390,820,1440 --shots ${CI_SHOTS:-/tmp/shots}
+PASS 85s #3 node tools/test/ui-check.js app/index.html --widths 390,820,1440 --larger
+PASS 87s #4 node tools/test/ui-check.js app/index.html --widths 390,820 --looks precision --jobs tools/test/jobs/today-new.json
+PASS 23s #5 node tools/test/ui-check.js app/index.html --widths 390 --looks precision --jobs tools/test/jobs/today-settings.json
+PASS 7s #6 node tools/test/snapshot-privacy.js
+PASS 2s #7 node tools/test/signin.js
+PASS 3s #8 node tools/release/build.js --no-budget && node --test tools/test/lib/*.test.js
+    FAIL training: 16.8 KB (heaviest modules: features/training/widget-views-core.js (8.9 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.0 KB min); features/training/html-core.js (1.4 KB min))

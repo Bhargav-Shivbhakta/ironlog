@@ -1,0 +1,11 @@
+$ node tools/test/ui-check.js app/index.html --widths 390,820 --looks precision --jobs tools/test/jobs/today-new.json
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(32) toast:n/a jobs:PASS(13) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(31) toast:PASS jobs:PASS(13) js:PASS
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  taps: real max daily 2 (limit 2), weekly 5 (limit 3), 13 jobs
+RESULT: PASS (2 warnings)
+
+
