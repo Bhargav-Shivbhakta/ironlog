@@ -1,0 +1,58 @@
+$ export NODE_PATH=$(npm root -g); printf "{\"firestore\":{\"rules\":\"firestore.rules\"},\"emulators\":{\"auth\":{\"host\":\"127.0.0.1\",\"port\":9099},\"firestore\":{\"host\":\"127.0.0.1\",\"port\":8080},\"ui\":{\"enabled\":false}}}" > firebase.ci.json; (cd functions && npm ci --no-audit --no-fund >/dev/null 2>&1); (cd tools/release && npm ci --no-audit --no-fund >/dev/null 2>&1); firebase emulators:exec --config firebase.ci.json --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js | tail -3; FIX_READY=1 CI_SHOTS=$CI_SHOTS node features/notes/test/offline.js"
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub-e2e", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode tools/release/e2e-emulator.js | tail -3; FIX_READY=1 CI_SHOTS=/home/runner/work/ironlog/ironlog/out/shots node features/notes/test/offline.js[22m
+PASS signing in as the wrong person stops
+
+ALL PASS
+note: build.js exit code 1
+PASS a reload keeps the person signed in
+PASS laptop 1440: the page sits beside the sidebar {"nav":264,"left":264,"right":1440,"styled":"fixed","wide":true}
+PASS laptop: a new checklist is made and pinned to the top
+PASS laptop 1024: the page sits beside the sidebar {"nav":264,"left":264,"right":1024,"styled":"fixed","wide":true}
+PASS phone width: the laptop page is gone
+PASS online: the item reaches the database
+{"cold":{"shellMs":2925,"readyMs":12314,"files":107,"kb":2028}}
+{"warm":{"shellMs":2945,"readyMs":7391,"files":119,"kb":1176}}
+{"doorReady":{"coldSlow4gCpu4xMs":12314,"warmMs":7391}}
+FAIL door ready, cold, slow 4G + 4x CPU: 12314 ms (limit 1500)
+FAIL door ready, warm: 7391 ms (limit 500)
+PASS offline: the door opens and shows the list
+DIAG widget: "Notes\nShop\nCamping\nWater the made-up fern <twice> & more\nGroceries run\nBold idea\nonline-item\nMake a task" jot:  url: http://127.0.0.1:42437/app/?q=offline-item#notes toast: [] console: ["[2026-12-22T08:03:46.623Z]  @firebase/firestore: Firestore (10.12.2): WebChannelConnection RPC 'Listen' stream 0x2067bc39 transport errored: jd"] failed: ["/assets/chunk-H2ZPC5PE.js","/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-hub-e2e%2Fdatabases%2F(default)&RID=rpc&SID=_li0CtivTylGpyJTFNt9eA%3D%3D&AID=0&CI=0&TYPE=xmlhttp&zx=e9oqyppps8vu&t=1","/google.firestore.v1.Firestore/Write/channel?VER=8&database=projects%2Fdemo-hub-e2e%2Fdatabases%2F(default)&RID=rpc&SID=Zomm65swURON4K6_BzYQtg%3D%3D&AID=0&CI=0&TYPE=xmlhttp&zx=5xtrcnxrudny&t=1","/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-hub-e2e%2Fdatabases%2F(default)&RID=rpc&SID=Xbx1HUN3uiYhxvXx6SuwgA%3D%3D&AID=0&CI=0&TYPE=xmlhttp&zx=ahwizfkirf8q&t=1","/google.firestore.v1.Firestore/Write/channel?VER=8&database=projects%2Fdemo-hub-e2e%2Fdatabases%2F(default)&RID=rpc&SID=XWz2gVr4KGyoNF8-QmSIEw%3D%3D&AID=0&CI=0&TYPE=xmlhttp&zx=wafrc0c7bexe&t=1","/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-hub-e2e%2Fdatabases%2F(default)&RID=rpc&SID=PYGrxtSoTGRQBtmW7bKU6Q%3D%3D&AID=0&CI=0&TYPE=xmlhttp&zx=b4yjfwsoegr5&t=1","/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-hub-e2e%2Fdatabases%2F(default)&RID=11898&CVER=22&X-HTTP-Session-Id=gsessionid&zx=j6uaj52yd5la&t=1","/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-hub-e2e%2Fdatabases%2F(default)&RID=rpc&SID=o8ZN3ojMxVzMH1t9mr164w%3D%3D&AID=0&CI=0&TYPE=xmlhttp&zx=z0blgfigkn51&t=1"]
+FAIL page.waitForSelector: Timeout 15000ms exceeded. | Call log: |   - waiting for locator('.widget[data-type="notes"]').locator('text=offline-item') to be visible | 
+Notes
+Notes
+Notes
+Shop
+Camping
+Water the made-up fern <twice> & more
+Groceries run
+Bold idea
+online-item
+Make a task
+
+Back to Today
+
+Today
+Apps
+Search
+A
+Profile
+PASS no page errors
+3 FAILED
+[33m[1m⚠ [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mnode tools/release/e2e-emulator.js | tail -3; FIX_READY=1 CI_SHOTS=/home/runner/work/ironlog/ironlog/out/shots node features/notes/test/offline.js[22m" exited with code 1
+
+
+
