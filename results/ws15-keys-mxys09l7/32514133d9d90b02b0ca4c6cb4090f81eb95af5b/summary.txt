@@ -1,0 +1,2 @@
+request: ws15-keys-mxys09l7 by builder
+PASS 67s #1 f=0; for a in water skin; do node tools/test/launch/a6-keys.js $a > /tmp/o 2>&1 || { f=1; echo "FAIL $a"; grep -E 'FAIL|not ok|rror' /tmp/o | head -10; }; done; exit $f
