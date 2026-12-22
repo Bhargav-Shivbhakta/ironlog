@@ -1,0 +1,8 @@
+$ node tools/test/training-laptop-check.js --widths 1024 --themes light --reduced --only about,detail
+light 1024 | FAIL
+  about this exercise (demo): a demo moves with reduced motion on (reduce=false in sheet <polyline class="far" points="70.0,82.0 92.4,87.1 94.0,110.0 102.0,110.0"><animate attributeName="points" values="70.0,82.0 92.4,87.1 94.0,110.0 102.0,110.0;70.)
+  detail: a demo moves with reduced motion on (reduce=false in page <polyline class="far" points="70.0,82.0 92.4,87.1 94.0,110.0 102.0,110.0"><animate attributeName="points" values="70.0,82.0 92.4,87.1 94.0,110.0 102.0,110.0;70.)
+NOTE: the shell (.shell) is 372 px wider than the window: its .topbar, .statusbar and .appbar run past the right edge (shell, not Training)
+RESULT: FAIL (2) over 2 states
+
+
