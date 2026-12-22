@@ -1,0 +1,5 @@
+request: budget-subs2-mxylrndu by builder
+PASS 114s #1 node features/budget/subs-check.js
+FAIL 42s #2 node tools/test/ui-check.js app/budget/index.html --widths 390,820,1440 --larger --no-toast
+    FAIL contrast: 2.05:1 32px "Budget"
+    FAIL contrast: 2.08:1 34px "Budget"
