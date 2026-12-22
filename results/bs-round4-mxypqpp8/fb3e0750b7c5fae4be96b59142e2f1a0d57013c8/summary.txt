@@ -1,0 +1,12 @@
+request: bs-round4-mxypqpp8 by builder
+FAIL 156s #1 node features/budget/laptop-check.js
+    FAIL budget: view-only pages offer no change: tax: b.lptaxfile
+    FAIL 1
+PASS 298s #2 node features/budget/view-only-check.js
+FAIL 299s #3 node features/schedule/view-only-check.js
+    FAIL
+PASS 40s #4 node tools/test/ui-check.js app/budget/index.html --widths 390,820,1440 --larger --no-toast
+PASS 40s #5 node tools/test/ui-check.js app/schedule/index.html --widths 390,820,1440 --larger --no-toast
+PASS 14s #6 node tools/test/ui-check.js app/water/index.html --widths 390 --larger --no-toast
+PASS 14s #7 node tools/test/ui-check.js app/chores/index.html --widths 390 --larger --no-toast
+PASS 44s #8 node tools/test/view-only.js budget schedule
