@@ -1,0 +1,36 @@
+request: today-b-a16fix-mxyfzt52 by builder
+PASS 27s #1 node tools/perf/zz-a16.js
+FAIL 162s #2 node tools/test/today-shell.js
+    FAIL normal text with long content: every page fits
+    FAIL Larger text with long content: every page fits
+FAIL 191s #3 node tools/test/ui-check.js app/index.html --jobs tools/test/jobs/today-settings.json --widths 390,1440
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: add a shared task with priority: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: dark appearance: real taps 4 exceed declared 3 [real taps 4, declared 3]
+    FAIL jobs: turn Switch person on: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: back to me: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: add a shared task with priority: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: dark appearance: real taps 4 exceed declared 3 [real taps 4, declared 3]
+    FAIL jobs: turn Switch person on: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: back to me: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: add a shared task with priority: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: dark appearance: real taps 4 exceed declared 3 [real taps 4, declared 3]
+    FAIL jobs: turn Switch person on: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: back to me: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: add a shared task with priority: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: dark appearance: real taps 4 exceed declared 3 [real taps 4, declared 3]
+    FAIL jobs: turn Switch person on: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: back to me: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: add a shared task with priority: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: dark appearance: real taps 4 exceed declared 3 [real taps 4, declared 3]
+    FAIL jobs: turn Switch person on: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: back to me: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: add a task from Today, then Undo: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: add a shared task with priority: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+    FAIL jobs: dark appearance: real taps 4 exceed declared 3 [real taps 4, declared 3]
+    FAIL jobs: turn Switch person on: real taps 3 exceed declared 2 [real taps 3, declared 2]
+    FAIL jobs: back to me: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
