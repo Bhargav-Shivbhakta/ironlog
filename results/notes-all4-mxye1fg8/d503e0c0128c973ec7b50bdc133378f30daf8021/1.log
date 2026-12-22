@@ -1,0 +1,101 @@
+$ export NODE_PATH=$(npm root -g); r=0; echo "=== node"; node --test engines/notes/test/*.test.js features/notes/*.test.js features/integration/*.test.js > /tmp/n.txt 2>&1 || r=1; grep -E "^not ok|^# (pass|fail)" /tmp/n.txt; for t in laptop more years a11y parity tick flows long slices perf; do echo "=== $t"; SHOTS=$CI_SHOTS timeout 420 node features/notes/test/$t.js > /tmp/o.txt 2>&1 || r=1; grep -E "FAIL|TOTAL|ALL|years|violation|error" /tmp/o.txt | head -14; done; echo "=== build"; node tools/release/build.js > /tmp/b.txt 2>&1; echo "build exit $?"; grep -E "notes|FAIL|rror" /tmp/b.txt; echo "=== doors"; node tools/test/doors-open.js --root dist | grep -E "FAIL|notes"; for s in S M L; do echo "=== ui $s"; CI_SHOTS=$CI_SHOTS node tools/test/ui-check.js "features/notes/dev.html?widgets=notes:$s" > /tmp/u.txt 2>&1 || r=1; grep -E "PASS|FAIL|warn" /tmp/u.txt | tail -6; done; exit $r
+=== node
+# pass 186
+# fail 0
+=== laptop
+PASS 1440 no errors
+PASS 1440-dark no errors
+PASS 1280-larger no errors
+PASS 1024-larger no errors
+PASS 1024-dark-larger no errors
+TOTAL FAIL 0
+=== more
+PASS 390 no errors in the page
+PASS 1440 no errors in the page
+PASS 390-dark no errors in the page
+ALL PASS
+=== years
+{"years":0,"records":5,"load":{"ms":7,"longest":0},"widgetRedraw":{"ms":49,"longest":0},"openAll":{"ms":75,"longest":0},"search":{"ms":24,"longest":0},"openList":{"ms":117,"longest":0}}
+{"years":5,"records":600,"load":{"ms":496,"longest":0},"widgetRedraw":{"ms":66,"longest":0},"openAll":{"ms":141,"longest":60},"search":{"ms":102,"longest":52},"openList":{"ms":226,"longest":52}}
+=== a11y
+PASS 390: no JS errors []
+PASS 1440: no JS errors []
+TOTAL 0 FAIL
+=== parity
+JS errors: 0 []
+TOTAL 112 checks, 0 FAIL at 390
+=== tick
+FAIL scrolling the 500 rows: no task over 50 ms [53]
+PASS no JS errors []
+TOTAL 1 FAIL
+=== flows
+no JS errors
+=== long
+=== slices
+PASS no JS errors []
+TOTAL 0 FAIL
+=== perf
+=== build
+build exit 1
+=== doors
+FAIL  training (training, phone) widget not filled (undefined, 0); navigation not on training (none); missing files: /app/training/index.html;
+FAIL  training (training, laptop) widget not filled (undefined, 0); not full width (0%); no page links; navigation not on training (none); missing files: /app/training/index.html;
+FAIL  diet (diet, phone) widget not filled (undefined, 0); navigation not on diet (none); missing files: /app/diet/index.html;
+FAIL  diet (diet, laptop) widget not filled (undefined, 0); not full width (0%); no page links; navigation not on diet (none); missing files: /app/diet/index.html;
+FAIL  todo (todo, phone) widget not filled (undefined, 0); navigation not on todo (none); missing files: /app/todo/index.html;
+FAIL  todo (todo, laptop) widget not filled (undefined, 0); not full width (0%); no page links; navigation not on todo (none); missing files: /app/todo/index.html;
+FAIL  schedule (schedule, phone) widget not filled (undefined, 0); navigation not on schedule (none); missing files: /app/schedule/index.html;
+FAIL  schedule (schedule, laptop) widget not filled (undefined, 0); not full width (0%); navigation not on schedule (none); missing files: /app/schedule/index.html;
+FAIL  grocery (grocery, phone) widget not filled (undefined, 0); navigation not on grocery (none); missing files: /app/grocery/index.html;
+FAIL  grocery (grocery, laptop) laptop page not drawn; not full width (0%); navigation not on grocery (none); missing files: /app/grocery/index.html;
+FAIL  budget (budget, phone) widget not filled (undefined, 0); navigation not on budget (none); missing files: /app/budget/index.html;
+FAIL  budget (budget, laptop) widget not filled (undefined, 0); not full width (0%); navigation not on budget (none); missing files: /app/budget/index.html;
+FAIL  skin (skin, phone) app screen not drawn; navigation not on skin (none); missing files: /app/skin/index.html;
+FAIL  skin (skin, laptop) app screen not drawn; not full width (0%); navigation not on skin (none); missing files: /app/skin/index.html;
+FAIL  chores (chores, phone) widget not filled (undefined, 0); navigation not on chores (none); missing files: /app/chores/index.html;
+FAIL  chores (chores, laptop) widget not filled (undefined, 0); not full width (0%); no page links; navigation not on chores (none); missing files: /app/chores/index.html;
+FAIL  pledge (pledge, phone) app screen not drawn; navigation not on pledge (none); missing files: /app/pledge/index.html;
+FAIL  pledge (pledge, laptop) app screen not drawn; not full width (0%); navigation not on pledge (none); missing files: /app/pledge/index.html;
+FAIL  calendar (today, phone) widget not filled (undefined, 0); navigation not on calendar (none); missing files: /app/index.html;
+FAIL  calendar (today, laptop) widget not filled (undefined, 0); not full width (0%); navigation not on calendar (none); missing files: /app/index.html;
+FAIL  clock (today, phone) widget not filled (undefined, 0); navigation not on clock (none); missing files: /app/index.html;
+FAIL  clock (today, laptop) widget not filled (undefined, 0); not full width (0%); navigation not on clock (none); missing files: /app/index.html;
+FAIL  water (today, phone) widget not filled (undefined, 0); navigation not on water (none); missing files: /app/index.html;
+FAIL  water (today, laptop) widget not filled (undefined, 0); not full width (0%); navigation not on water (none); missing files: /app/index.html;
+FAIL  notes (today, phone) widget not filled (undefined, 0); navigation not on notes (none); missing files: /app/index.html;
+FAIL  notes (today, laptop) widget not filled (undefined, 0); not full width (0%); navigation not on notes (none); missing files: /app/index.html;
+FAIL  deep link #training-progress (phone) page did not open; missing files: /app/training/index.html;
+FAIL  deep link #training-progress (laptop) page did not open; missing files: /app/training/index.html;
+FAIL  deep link #diet-progress (phone) page did not open; missing files: /app/diet/index.html;
+FAIL  deep link #diet-progress (laptop) page did not open; missing files: /app/diet/index.html;
+FAIL  deep link #todo-board (phone) page did not open; missing files: /app/todo/index.html;
+FAIL  deep link #todo-board (laptop) page did not open; missing files: /app/todo/index.html;
+FAIL  deep link #chores-history (phone) page did not open; missing files: /app/chores/index.html;
+FAIL  deep link #chores-history (laptop) page did not open; missing files: /app/chores/index.html;
+FAIL  deep link #skin-shelf (phone) page did not open; missing files: /app/skin/index.html;
+FAIL  deep link #skin-shelf (laptop) page did not open; missing files: /app/skin/index.html;
+FAIL  deep link #pledge-recap (phone) page did not open; missing files: /app/pledge/index.html;
+FAIL  deep link #pledge-recap (laptop) page did not open; missing files: /app/pledge/index.html;
+=== ui S
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a js:PASS
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a js:PASS
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a js:PASS
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(4) toast:n/a js:PASS
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(5) toast:n/a js:PASS
+RESULT: PASS (0 warnings)
+=== ui M
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(7) toast:n/a js:PASS
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+  warn overlap: clipped Notes widget, medium 358>358
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(6) toast:n/a js:PASS
+RESULT: PASS (1 warnings)
+=== ui L
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) toast:PASS js:PASS
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS js:PASS
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(15) toast:PASS js:PASS
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:PASS js:PASS
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(13) toast:PASS js:PASS
+RESULT: PASS (0 warnings)
+
+
