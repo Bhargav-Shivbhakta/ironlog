@@ -1,0 +1,12 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/calendar-m.json --page 'features/calendar/dev.html?widgets=calendar:M' --widths 390,1440
+PASS precision 390 | daily  0 taps | M: see today's next things (no tap)
+PASS precision 390 | daily  1 tap  | M: pick another day (week strip)
+PASS precision 390 | daily  2 taps | M: add an event in plain words (+, type, Add)
+PASS precision 390 | daily  1 tap  | M: open an event (tap the row)
+PASS precision 1440 | daily  0 taps | M: see today's next things (no tap)
+PASS precision 1440 | daily  1 tap  | M: pick another day (week strip)
+PASS precision 1440 | daily  2 taps | M: add an event in plain words (+, type, Add)
+PASS precision 1440 | daily  1 tap  | M: open an event (tap the row)
+calendar-m.json: 8 job runs, 8 passed, 0 failed; 4 jobs (4 daily, max 2 taps; 0 weekly, max 0 taps)
+
+
