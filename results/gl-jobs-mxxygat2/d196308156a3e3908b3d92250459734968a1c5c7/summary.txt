@@ -1,0 +1,34 @@
+request: gl-jobs-mxxygat2 by builder
+FAIL 89s #1 all node tests
+    not ok 1820 - the repo as it is passes
+    error: |-
+    not ok 261 - tools/release/build.test.js
+    error: 'test failed'
+FAIL 2s #2 functions tests
+    not ok 105 - catalog: firestore.rules carries the bundle lists exactly as rulesFragment() prints them (review M5: rules and functions cannot drift)
+    error: 'householdPaidOk(hid, kind);'
+PASS 258s #3 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-list' --widths 1280,1440 --no-toast --jobs tools/test/jobs/grocery-laptop.json
+PASS 8s #4 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-list' --widths 1440
+FAIL 104s #5 node tools/test/doors-open.js
+    FAIL  training (training, phone) widget not filled (error, 39); JS errors: permission-denied: shares is never shared;
+    FAIL  training (training, laptop) widget not filled (error, 39); JS errors: permission-denied: shares is never shared;
+    FAIL  diet (diet, phone) widget not filled (error, 31); JS errors: permission-denied: shares is never shared;
+    FAIL  diet (diet, laptop) widget not filled (error, 31); JS errors: permission-denied: shares is never shared;
+    FAIL  todo (todo, phone) widget not filled (error, 33); JS errors: permission-denied: shares is never shared;
+    FAIL  todo (todo, laptop) widget not filled (error, 33); JS errors: permission-denied: shares is never shared;
+    FAIL  schedule (schedule, phone) widget not filled (error, 39); JS errors: permission-denied: shares is never shared;
+    FAIL  schedule (schedule, laptop) widget not filled (error, 39); JS errors: permission-denied: shares is never shared;
+    FAIL  grocery (grocery, phone) widget not filled (error, 37); JS errors: permission-denied: shares is never shared;
+    FAIL  grocery (grocery, laptop) widget not filled (error, 37); JS errors: permission-denied: shares is never shared;
+    FAIL  budget (budget, phone) widget not filled (error, 35); JS errors: permission-denied: shares is never shared;
+    FAIL  budget (budget, laptop) widget not filled (error, 35); JS errors: permission-denied: shares is never shared;
+    FAIL  skin (skin, phone) widget not filled (error, 31); JS errors: permission-denied: shares is never shared;
+    FAIL  skin (skin, laptop) widget not filled (error, 31); JS errors: permission-denied: shares is never shared;
+    FAIL  chores (chores, phone) widget not filled (error, 35); JS errors: permission-denied: shares is never shared;
+    FAIL  chores (chores, laptop) widget not filled (error, 35); JS errors: permission-denied: shares is never shared;
+    FAIL  pledge (pledge, phone) widget not filled (error, 35); JS errors: permission-denied: shares is never shared;
+    FAIL  pledge (pledge, laptop) widget not filled (error, 35); JS errors: permission-denied: shares is never shared;
+    FAIL  calendar (today, phone) widget not filled (error, 39); JS errors: permission-denied: shares is never shared;
+    FAIL  calendar (today, laptop) widget not filled (error, 39); JS errors: permission-denied: shares is never shared;
+    FAIL  clock (today, phone) widget not filled (error, 33); JS errors: permission-denied: shares is never shared;
+    FAIL  clock (today, laptop) widget not filled (error, 33); JS errors: permission-denied: shares is never shared;
