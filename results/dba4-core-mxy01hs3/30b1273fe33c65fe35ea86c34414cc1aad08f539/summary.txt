@@ -1,0 +1,3 @@
+request: dba4-core-mxy01hs3 by builder
+PASS 84s #1 node tools/test/training-taps.js tools/test/jobs/diet-core.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390
+PASS 25s #2 node tools/test/training-taps.js tools/test/jobs/diet-keys.json --page 'features/diet/dev.html?widgets=diet:L&keys=1' --widths 390
