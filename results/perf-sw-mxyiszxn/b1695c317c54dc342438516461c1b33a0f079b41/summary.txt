@@ -1,0 +1,3 @@
+request: perf-sw-mxyiszxn by builder
+PASS 373s #1 node tools/release/build.js --no-budget >/dev/null && node tools/perf/swcold.js --root dist --runs 2
+PASS 311s #2 node tools/perf/swcold.js --runs 2 --only today,notes

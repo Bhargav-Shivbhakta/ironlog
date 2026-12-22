@@ -1,0 +1,17 @@
+$ node tools/release/build.js --no-budget >/dev/null && node tools/perf/swcold.js --root dist --runs 2
+| today | phone | 1.77 | 1.57 | - | null | 1101 | installing | 1.99 | - |
+| notes | phone | 1.80 | 1.74 | 3.29 | 271 | 887 | installing | 2.21 | 3.25 |
+| training | phone | 1.54 | 1.50 | 3.85 | 345 | 871 | installing | 1.75 | 3.90 |
+
+With the service worker, slow 4G, 4x CPU, median of 2
+| Door | View | Frame s | Ready s | Drawn s | KB gz by drawn | KB gz in 25 s | Worker | Warm ready s | Warm drawn s |
+|---|---|--:|--:|--:|--:|--:|---|--:|--:|
+| today | phone | 1.77 | 1.57 | - | null | 1101 | installing | 1.99 | - |
+| notes | phone | 1.80 | 1.74 | 3.29 | 271 | 887 | installing | 2.21 | 3.25 |
+| training | phone | 1.54 | 1.50 | 3.85 | 345 | 871 | installing | 1.75 | 3.90 |
+(node:3354) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+

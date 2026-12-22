@@ -1,0 +1,11 @@
+$ node tools/perf/swcold.js --runs 2 --only today,notes
+| today | phone | 4.50 | 3.70 | - | null | 1297 | active | 0.63 | - |
+| notes | phone | 3.95 | 3.90 | 4.67 | 274 | 988 | installing | 4.25 | 4.59 |
+
+With the service worker, slow 4G, 4x CPU, median of 2
+| Door | View | Frame s | Ready s | Drawn s | KB gz by drawn | KB gz in 25 s | Worker | Warm ready s | Warm drawn s |
+|---|---|--:|--:|--:|--:|--:|---|--:|--:|
+| today | phone | 4.50 | 3.70 | - | null | 1297 | active | 0.63 | - |
+| notes | phone | 3.95 | 3.90 | 4.67 | 274 | 988 | installing | 4.25 | 4.59 |
+
+
