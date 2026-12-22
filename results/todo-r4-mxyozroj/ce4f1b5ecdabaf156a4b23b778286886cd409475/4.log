@@ -1,0 +1,21 @@
+$ node tools/release/build.js >/dev/null; node tools/perf/longtasks.js --root dist --doors todo --warm
+## todo phone: 2 task(s) over 50 ms
+  51 ms at 128 ms
+    steps: 
+    self: Xe chunk-7FY2A2IP.js:217 50
+  63 ms at 228 ms
+    steps: layout 27 | html 4
+    self: ie chunk-7FY2A2IP.js:220 36 | Vr chunk-7FY2A2IP.js:217 2 | Tl chunk-7FY2A2IP.js:220 2 | on chunk-7FY2A2IP.js:220 2\n    layouts: 27 ms, 5/6 boxes
+## todo laptop: 2 task(s) over 50 ms
+  71 ms at 242 ms
+    steps: layout 60 | style 4 | paint 3
+    self: (program) 69\n    layouts: 60 ms, 5/6 boxes
+  79 ms at 900 ms
+    steps: style 26 | layout 19 | html 5
+    self: T chunk-ZQZTIV5U.js:1 51 | m chunk-DQV5JHSP.js:1 3 | (anon) chunk-JVYSJT2O.js:1 2 | qo chunk-JVYSJT2O.js:1 2\n    layouts: 13 ms, 92/409 boxes
+(node:6305) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+

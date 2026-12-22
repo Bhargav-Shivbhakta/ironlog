@@ -1,0 +1,35 @@
+$ node tools/release/build.js >/dev/null; node tools/perf/longtasks.js --root dist --doors todo --net --runs 2
+## todo phone: 2 task(s) over 50 ms
+  64 ms at 997 ms
+    steps: 
+    self: Xe chunk-7FY2A2IP.js:217 64
+  68 ms at 1259 ms
+    steps: layout 32 | html 4
+    self: ie chunk-7FY2A2IP.js:220 42 | (anon) chunk-7FY2A2IP.js:217 3\n    layouts: 32 ms, 5/6 boxes
+## todo phone: 1 task(s) over 50 ms
+  63 ms at 1229 ms
+    steps: layout 29 | html 5
+    self: ie chunk-7FY2A2IP.js:220 40 | (anon) chunk-7FY2A2IP.js:217 3 | P chunk-7FY2A2IP.js:220 2 | (program) 2 | on chunk-7FY2A2IP.js:220 2\n    layouts: 29 ms, 5/6 boxes
+## todo laptop: 3 task(s) over 50 ms
+  51 ms at 983 ms
+    steps: 
+    self: Xe chunk-7FY2A2IP.js:217 50
+  78 ms at 1270 ms
+    steps: layout 69 | paint 3
+    self: (program) 73\n    layouts: 69 ms, 5/6 boxes
+  50 ms at 5350 ms
+    steps: layout 13 | style 5
+    self: T chunk-ZQZTIV5U.js:1 21 | B chunk-JVYSJT2O.js:1 3\n    layouts: 13 ms, 92/409 boxes
+## todo laptop: 2 task(s) over 50 ms
+  53 ms at 987 ms
+    steps: 
+    self: Xe chunk-7FY2A2IP.js:217 52
+  69 ms at 1270 ms
+    steps: layout 60 | paint 3
+    self: (program) 67\n    layouts: 60 ms, 5/6 boxes
+(node:5963) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+

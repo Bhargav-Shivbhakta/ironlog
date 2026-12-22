@@ -1,0 +1,5 @@
+request: todo-r4-mxyozroj by builder
+PASS 150s #1 LOOK=precision THEME=light STATES=default WIDTHS=390,1440 SETTLE=4000 node tools/test/buttons.js app/todo/index.html
+PASS 150s #2 LOOK=precision THEME=dark STATES=default WIDTHS=390,1440 SETTLE=4000 node tools/test/buttons.js app/todo/index.html
+PASS 41s #3 node tools/release/build.js >/dev/null; node tools/perf/longtasks.js --root dist --doors todo --net --runs 2
+PASS 23s #4 node tools/release/build.js >/dev/null; node tools/perf/longtasks.js --root dist --doors todo --warm

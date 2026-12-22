@@ -1,0 +1,26 @@
+$ LOOK=precision THEME=dark STATES=default WIDTHS=390,1440 SETTLE=4000 node tools/test/buttons.js app/todo/index.html
+buttons.js: 39 control-state measurements (33 labels, 28 icons) over app/todo/index.html · looks precision · dark · default
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 13
+behind an open sheet (measured in the rest scene instead): 18
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/todo/index.html 390 precision dark  rest 0s 0
+app/todo/index.html 390 precision dark  quick 11s 11
+app/todo/index.html 390 precision dark  banner 10s 11
+app/todo/index.html 390 precision dark  edit 10s 11
+app/todo/index.html 390 precision dark  wset 10s 11
+app/todo/index.html 390 precision dark  gallery 10s 11
+app/todo/index.html 390 precision dark  gallery2 10s 11
+app/todo/index.html 390 precision dark  paywall 7s 11
+app/todo/index.html 1440 precision dark  rest 7s 13
+app/todo/index.html 1440 precision dark  quick 12s 39
+app/todo/index.html 1440 precision dark  banner 10s 39
+app/todo/index.html 1440 precision dark  edit 10s 39
+app/todo/index.html 1440 precision dark  wset 10s 39
+app/todo/index.html 1440 precision dark  gallery 10s 39
+app/todo/index.html 1440 precision dark  gallery2 10s 39
+app/todo/index.html 1440 precision dark  paywall 10s 39
+
+
