@@ -1,0 +1,8 @@
+$ node tools/test/zz-trn-lapdbg.js
+before shell 0 372 | topbar glass glass-bar r=1812 ; statusbar r=1812 ; appbar r=1812
+menu open shell 0 372 | topbar glass glass-bar r=1812 ; statusbar r=1812 ; appbar r=1812
+closed shell 0 372 | topbar glass glass-bar r=1812 ; statusbar r=1812 ; appbar r=1812
+progress shell 0 372 | topbar glass glass-bar r=1812 ; statusbar r=1812 ; appbar r=1812
+errs 
+
+
