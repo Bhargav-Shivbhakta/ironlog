@@ -1,0 +1,10 @@
+request: g-ab-without-mxyry3qu by builder
+PASS 39s #1 node tools/release/build.js --no-budget && node tools/perf/profile.js --root dist --only grocery --runs 5
+PASS 59s #2 node tools/release/build.js --no-budget --no-minify && node tools/perf/longtasks.js --root dist --doors grocery --runs 3 --min 50 --net
+    FAIL training: 14.2 KB (heaviest modules: features/training/model-read.js (8.8 KB min); engines/training/progression-core.js (3.6 KB min); engines/training/read.js (3.5 KB min); engines/training/plan-core.js (3.5 KB min); features/training/peek.js (1.8 KB min); engines/training/checkin-core.js (1.7 KB min))
+    FAIL diet: 10.2 KB (heaviest modules: features/diet/widget-views-core.js (6.6 KB min); engines/diet/read.js (4.7 KB min); engines/diet/diary-day.js (2.2 KB min); engines/diet/recipes-core.js (1.9 KB min); features/diet/peek.js (1.7 KB min); engines/diet/nutrition-core.js (1.6 KB min))
+    FAIL water: 9.5 KB (heaviest modules: features/water/peek.js (2.5 KB min); engines/water/config.js (2.3 KB min); engines/water/read.js (2.3 KB min); engines/water/totals.js (2.1 KB min); features/water/views-core.js (2.1 KB min); engines/water/automations-read.js (1.1 KB min))
+    FAIL chores: 9.5 KB (heaviest modules: engines/chores/rules.js (5.4 KB min); features/chores/model-read.js (3.8 KB min); features/chores/peek.js (3.4 KB min); engines/chores/board.js (3.1 KB min); engines/chores/infer-lite.js (1.1 KB min); engines/chores/config.js (0.8 KB min))
+    FAIL skin: 8.9 KB (heaviest modules: engines/skin/routine-core.js (3.3 KB min); engines/skin/read.js (3.1 KB min); features/skin/html-core.js (2.1 KB min); features/skin/widget-views-core.js (1.8 KB min); features/skin/peek.js (1.4 KB min); features/skin/model-read.js (1.4 KB min))
+FAIL 46s #3 node tools/test/journeys.js
+    FAIL  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (The input did not match the regular expression /Laundry/. Input:)
