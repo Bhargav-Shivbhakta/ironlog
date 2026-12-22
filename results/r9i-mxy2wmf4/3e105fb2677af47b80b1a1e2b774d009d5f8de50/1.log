@@ -1,0 +1,12 @@
+$ node tools/release/build.js >/dev/null 2>&1; for d in grocery todo; do echo == $d; node tools/perf/trace.js --root dist --page app/$d/index.html --vp laptop | head -30; done
+== grocery
+Main-thread time by type (ms, 4x CPU; nested events overlap): {"HTML parse":30,"script run (evaluate)":35,"script compile":2,"script run":5,"style sheet parse":13,"parse (background)":194,"style recalculation":49,"layout":107,"paint":5,"function calls":13,"hit test":1}
+script 19 ms: 
+task 106 ms at 881 ms: 
+task 71 ms at 274 ms: Layout 43 | ParseHTML 1 | UpdateLayoutTree 1 | FunctionCall boot-ARXB5TDM.js 1
+== todo
+Main-thread time by type (ms, 4x CPU; nested events overlap): {"HTML parse":39,"script run (evaluate)":30,"script compile":1,"script run":6,"parse (background)":217,"style sheet parse":9,"style recalculation":38,"layout":102,"paint":5,"hit test":1,"function calls":17}
+script 20 ms: 
+task 80 ms at 347 ms: Layout 51 | ParseHTML 2 | FunctionCall boot-ARXB5TDM.js 1 | UpdateLayoutTree 0
+
+
