@@ -1,8 +1,9 @@
 // Plain text rules: pasted lines to items (ported from NotesCore.parseLines), "[ ]" jot, note text without HTML (pure, no DOM), titles and snippets.
+import { escHtml as esc } from '../../core/text/escape.js';
 import { LIM } from './config.js';
 
 const LINE_RE = /^\s*(?:[-*•▪◦☐☑✔✓]|\d+[.)]|\[[ xX]?\])\s*/;
-export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export { esc };
 // the live parser: blank lines skipped, bullets and numbers stripped, an indented line is a sub-item of the last top item. ids come from `mk(i)`.
 export function parseLines(txt, mk = (i) => 'p' + i, max = LIM.item) {
   const out = []; let lastTop = null;

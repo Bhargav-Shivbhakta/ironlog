@@ -1,7 +1,7 @@
 // A tiny PDF writer, no library: text pages (export a note or a list) and image pages (scan to PDF from JPEG photos). Pure: returns a Uint8Array.
 const enc = new TextEncoder();
 const latin = (s) => String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...').replace(/[•▪◦]/g, '*').replace(/[☐]/g, '[ ]').replace(/[☑✔✓]/g, '[x]').replace(/[^\x20-\x7e\xa0-\xff]/g, '?');
-const esc = (s) => latin(s).replace(/([\\()])/g, '\\$1');
+const pdfText = (s) => latin(s).replace(/([\\()])/g, '\\$1');
 function build(objs) {                                                    // objs: array of strings or {head, bytes}; numbering is the array position + 1
   const parts = []; let len = 0; const push = (u8) => { parts.push(u8); len += u8.length; }; const offs = [];
   push(enc.encode('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'));
@@ -16,7 +16,7 @@ export function textPdf({ title = '', lines = [] }) {
   const all = [...(title ? [{ big: true, t: title }, { t: '' }] : []), ...lines.flatMap((l) => wrap(l).map((t) => ({ t })))], per = 52, pages = []; for (let i = 0; i < all.length; i += per) pages.push(all.slice(i, i + per)); if (!pages.length) pages.push([{ t: '' }]);
   const objs = ['<< /Type /Catalog /Pages 2 0 R >>', `<< /Type /Pages /Kids [${pages.map((_, i) => `${5 + i * 2} 0 R`).join(' ')}] /Count ${pages.length} >>`, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
   pages.forEach((pg, i) => {
-    const body = 'BT\n' + pg.map((l, k) => `/${l.big ? 'F2 16' : 'F1 11'} Tf 1 0 0 1 50 ${790 - k * 15} Tm (${esc(l.t)}) Tj\n`).join('') + 'ET', s = enc.encode(body);
+    const body = 'BT\n' + pg.map((l, k) => `/${l.big ? 'F2 16' : 'F1 11'} Tf 1 0 0 1 50 ${790 - k * 15} Tm (${pdfText(l.t)}) Tj\n`).join('') + 'ET', s = enc.encode(body);
     objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`, `<< /Length ${s.length} >>\nstream\n${body}\nendstream`);
   });
   return build(objs);

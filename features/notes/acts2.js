@@ -8,7 +8,7 @@ export function makeActs2(ctx) {
   const E = ctx.engine, show = (t, s) => ctx.show(t, s), sh = () => ctx.sheet(), textOf = (h) => (h.type === 'note' ? htmlToText(h.html) : E.itemsOf(h.id).map((i) => i.t).join('\n'));
   const here = (type, id) => { const S = sh(); return S && S.type === type && S.id === id; };
   const A = {
-    'nt.folder': (v) => show('folders', { open: sh() && sh().open === v ? '' : v }),
+    'nt.folder': (v) => show('folders', { open: sh() && sh().open === v ? v.slice(0, Math.max(0, v.lastIndexOf('/'))) : v }),
     'nt.mklink': async (v) => { const [id, ...rest] = P(v), title = rest.join('|'), r = await ctx.run(E.newList({ title, type: 'note' }), { noSheet: true }); if (r) await show('links', { id }); },
     'nt.summarise': async (v) => { await show('ai', { id: v, mode: 'summary', res: null }); const h = E.head(v), res = await E.summarise(v); void h; if (here('ai', v)) await show('ai', { id: v, mode: 'summary', res }); },
     'nt.sumadd': async () => { const S = sh(), h = E.head(S.id); if (!h || !S.res || !S.res.ok) return; const r = await ctx.run(E.setHtml(S.id, '<div><b>Summary:</b> ' + esc(S.res.summary) + '</div>' + (h.html || '')), { noSheet: true }); if (r) await show('note', { id: S.id }); },

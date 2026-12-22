@@ -16,6 +16,7 @@ import { notesMenuHTML } from './menus.js';
 import { makeActs } from './acts.js';
 import { makeActs2 } from './acts2.js';
 import { sanitize } from './dom.js';
+import { typed } from '../../engines/notes/sums.js';
 import { pause } from './widget.js';
 
 const ALL = { note: noteSheet, all: allSheet, new: newSheet, task: taskSheet, ...SHEETS2, ...SHEETS3, ...SHEETS4 };
@@ -126,6 +127,7 @@ export function makeLive(ctx) {
   // ---- a list is drawn in slices: the frame, the top of the sheet, the first screenful of rows, what is under the list, then the other rows ----
   const frame = () => new Promise((r) => requestAnimationFrame(() => pause().then(r)));
   function wire(el) {
+    el.addEventListener('input', typed);     // "2+3=" gets its answer before the text is saved
     for (const ev of ['input', 'change', 'submit']) el.addEventListener(ev, onForm);
     el.addEventListener('click', onFmt); el.addEventListener('keydown', (e) => itemKeys(ctx, e)); itemDrag(ctx, el);
     el.addEventListener('mousedown', (e) => { if (e.target.closest('[data-fmt]')) e.preventDefault(); });   // the text keeps the cursor (and the toolbar stays)

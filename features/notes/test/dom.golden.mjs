@@ -2,9 +2,9 @@
 // Run: NODE_PATH=$(npm root -g) node features/notes/test/dom.golden.mjs   (needs Playwright; not part of `node --test`)
 import { createRequire } from 'node:module'; import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url), { chromium } = require('playwright'), root = new URL('../../../', import.meta.url).pathname;
-const live = readFileSync(root + 'assets/notes-core.js', 'utf8'), mine = readFileSync(root + 'features/notes/dom.js', 'utf8').replace(/export /g, '');
+const live = readFileSync(root + 'assets/notes-core.js', 'utf8'), mine = (readFileSync(root + 'core/text/escape.js', 'utf8') + readFileSync(root + 'features/notes/dom.js', 'utf8').replace(/^import .*$/m, 'const esc = escHtml;')).replace(/export /g, '');
 let s = 7; const R = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, pick = (a) => a[Math.floor(R() * a.length)];
-const T = ['b', 'i', 'u', 's', 'strong', 'em', 'div', 'p', 'ul', 'ol', 'li', 'span', 'font', 'script', 'style', 'iframe', 'img', 'a', 'h1', 'table', 'object', 'br'], A = ['', ' onclick="x()"', ' style="list-style-type:decimal"', ' style="font-family:Georgia"', ' face="Georgia"', ' href="javascript:x"', ' class="q"'], X = ['hello', 'a & b', '<3', 'Tom\'s "list"', 'line one\nline two', '', 'café', '  spaced  '];
+const T = ['b', 'i', 'u', 's', 'strong', 'em', 'div', 'p', 'ul', 'ol', 'li', 'span', 'font', 'script', 'style', 'iframe', 'img', 'a', 'h1', 'table', 'object', 'br'], A = ['', ' onclick="x()"', ' style="list-style-type:decimal"', ' style="font-family:Georgia"', ' face="Georgia"', ' href="javascript:x"', ' class="q"'], X = ['hello', 'a & b', '<3', 'Tom\'s "list"', 'line one\nline two', '', 'café', '  spaced  ']; // token-ok: made-up pasted markup, not a design value
 const gen = (d = 0) => { let o = ''; for (let i = 0, n = 1 + Math.floor(R() * 4); i < n; i++) { if (R() < 0.45 || d > 3) o += pick(X); else { const t = pick(T); o += t === 'br' ? '<br>' : `<${t}${pick(A)}>${gen(d + 1)}</${t}>`; } } return o; };
 const cases = ['', null, 'plain text', 'two\nlines', '<b>x</b>', '<script>alert(1)</script>ok', '<img src=x onerror=y>', '<ul style="list-style-type:square"><li>a</li></ul>', '<font face="Arial" color=red>t</font>', '<h1>big</h1><div>x</div>', '<p>one</p><p>two</p>'];
 while (cases.length < 400) cases.push(gen());

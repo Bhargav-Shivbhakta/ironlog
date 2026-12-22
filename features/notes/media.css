@@ -1,12 +1,12 @@
 /* The later features (mic, photos on items, drawing, recordings, shared text). Kit variables only. */
 .wsheet[data-app="notes"],.widget[data-type="notes"]{--nt-ink-ink:var(--color-ink);--nt-ink-red:var(--ink-red);--nt-ink-blue:var(--ink-blue);--nt-ink-green:var(--ink-green)}
 .nt-mic[aria-pressed="true"]{background:var(--app-notes,var(--color-accent));color:var(--color-on-accent)}
-.nt-pic{width:36px;height:36px;border-radius:8px;object-fit:cover;flex:none}
-.nt-pic-big{max-width:100%;width:160px;border-radius:12px}
+.nt-pic{width:36px;height:36px;border-radius:var(--radius-sm);object-fit:cover;flex:none}
+.nt-pic-big{max-width:100%;width:160px;border-radius:var(--radius-md)}
 .nt-price{flex:none;font-variant-numeric:tabular-nums;color:var(--color-text-2);font-size:var(--fs-s,14px)}
-.nt-canvas{display:block;width:100%;max-width:420px;aspect-ratio:1;border:1px solid var(--color-line-strong);border-radius:12px;background:var(--color-surface,Canvas);color:var(--nt-ink-ink);touch-action:none;margin:0 auto;cursor:crosshair}
+.nt-canvas{display:block;width:100%;max-width:420px;aspect-ratio:1;border:1px solid var(--color-line-strong);border-radius:var(--radius-md);background:var(--color-surface,Canvas);color:var(--nt-ink-ink);touch-action:none;margin:0 auto;cursor:crosshair}
 .nt-swatch{display:inline-block;width:14px;height:14px;border-radius:50%;background:currentColor;margin-inline-end:6px}
-.nt-draw{display:block;width:100%;max-width:420px;margin:0 auto;border:1px solid var(--color-line);border-radius:12px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nt-draw{display:block;width:100%;max-width:420px;margin:0 auto;border:1px solid var(--color-line);border-radius:var(--radius-md);fill:none;stroke-linecap:round;stroke-linejoin:round}
 .nt-draw path,.nt-swatch{stroke:currentColor}
 .nt-ink-ink{color:var(--nt-ink-ink)}.nt-ink-red{color:var(--nt-ink-red)}.nt-ink-blue{color:var(--nt-ink-blue)}.nt-ink-green{color:var(--nt-ink-green)}
 .nt-rec{display:flex;gap:8px;align-items:center;font-weight:600}

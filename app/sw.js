@@ -6,15 +6,16 @@
 //   push      an alert with the app closed (Calendar, Schedule, To-Do, Water, Clock …): shown as sent by the notify engine; a tap opens its page
 //   update    a new VERSION installs beside the old worker and WAITS; the page shows "Update ready" and posts {type:'SKIP_WAITING'}; activate removes old caches.
 // Bump VERSION in the same commit as any change to a cached file (cache names are versioned: hub-app-<VERSION>).
-const VERSION = 'a9';
+const VERSION = 'a10';
 const PRECACHE = null;       // tools/release/build.js writes the exact shell file list here (dist/app/sw.js); null = the dev tree: the list is found by reading the imports
 const ALIASES = {};          // tools/release/build.js: second names of precached files ({ 'assets/x.css': 'features/…/x-HASH.css' }), stored from the one download
 const SHELL_CACHE = 'hub-app-shell-' + VERSION, LAZY_CACHE = 'hub-app-lazy-' + VERSION, PREFIX = 'hub-app-';
 const ROOT = new URL('../', self.location.href);
 if (typeof importScripts === 'function') importScripts('../features/grocery/family-share-sw.js');     // self.hhShare: the Grocery share target
+if (typeof importScripts === 'function') importScripts('../features/notes/share-sw.js');               // self.ntShare: Share to Home Hub (the Notes chooser)
 const url = (p) => new URL(p, ROOT).href;
 const ENTRIES = ['app/index.html', 'app/training/index.html', 'app/diet/index.html', 'app/todo/index.html', 'app/schedule/index.html', 'app/grocery/index.html', 'app/budget/index.html', 'app/chores/index.html', 'app/skin/index.html', 'app/pledge/index.html', 'app/water/index.html', 'app/clock/index.html',
-  'app/config.js', 'assets/firebase-config.js', 'doors/boot.js', 'features/app.js', 'features/integration/lazy.js', 'features/integration/hub-core.js', 'features/integration/hub-rules.js', 'features/today/today.js', 'design/kit/index.css', 'design/kit/icons.svg', 'features/today/today.css'];       // hub.js and today.js are import()ed by the boot (loaded in parallel with the first paint), so they are part of the shell
+  'app/config.js', 'assets/firebase-config.js', 'doors/boot.js', 'features/app.js', 'features/integration/lazy.js', 'features/integration/hub-core.js', 'features/integration/hub-rules.js', 'features/today/today.js', 'design/kit/index.css', 'design/kit/icons.svg', 'features/today/today.css', 'features/today/today-layout.css'];       // hub.js and today.js are import()ed by the boot (loaded in parallel with the first paint), so they are part of the shell
 
 // "import x from './y.js'", "export … from './y.js'", "import './y.js'" (static, so the shell needs them); dynamic import('./y.js') is lazy
 const FRESH = ['/app/config.js', '/assets/firebase-config.js'];      // never served stale (see handle)
@@ -94,7 +95,7 @@ self.__sw = { notice, routeUrl, openRoute, keepUrls, FRESH, VERSION, SHELL_CACHE
 if (typeof self.addEventListener === 'function' && typeof self.skipWaiting === 'function') {
   self.addEventListener('install', (e) => e.waitUntil(precache(caches, (u, o) => fetch(u, o))));      // no skipWaiting here: the page decides when to update
   self.addEventListener('activate', (e) => e.waitUntil(activate(caches).then(() => self.clients.claim())));
-  self.addEventListener('fetch', (e) => { const shared = self.hhShare && self.hhShare(e.request); e.respondWith(shared || handle(e.request, caches, (r) => fetch(r))); });
+  self.addEventListener('fetch', (e) => { const shared = (self.ntShare && self.ntShare(e.request)) || self.hhShare && self.hhShare(e.request); e.respondWith(shared || handle(e.request, caches, (r) => fetch(r))); });
   self.addEventListener('push', (e) => { let json = null; try { json = e.data && e.data.json(); } catch { /* not ours to read */ } const n = notice(json); e.waitUntil(self.registration.showNotification(n.title, n.options)); });
   self.addEventListener('notificationclick', (e) => { e.notification.close(); e.waitUntil(openRoute(self.clients, (e.notification.data && e.notification.data.url) || routeUrl('today'))); });
   self.addEventListener('message', (e) => { if (e.data && e.data.type === 'CACHE_URLS' && Array.isArray(e.data.urls)) e.waitUntil(keepUrls(caches, (u) => fetch(u), e.data.urls.slice(0, 400))); if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); if (e.data && e.data.type === 'VERSION') e.source && e.source.postMessage({ type: 'VERSION', version: VERSION }); });

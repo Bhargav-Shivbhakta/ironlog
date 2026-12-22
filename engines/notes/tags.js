@@ -25,12 +25,17 @@ export function suggestTags({ title = '', text = '', tags = [] }, { known = [], 
 // remember a tag the person chose: each distinctive word of the title points at it next time
 export function learnTag(prefs, title, tag) { const out = { ...prefs }; for (const w of tokens(title)) if (w.length > 3) out[w] = tag; return out; }
 export const countTags = (heads) => { const c = new Map(); for (const h of heads) for (const t of h.tags || []) c.set(t, (c.get(t) || 0) + 1); return [...c.entries()].map(([tag, n]) => ({ tag, n })).sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag)); };
-// folders view: heads grouped by tag, pinned first inside a group; untagged ones go to "No tag"
+// folders view: heads grouped by tag, pinned first inside a group; untagged ones go to "No tag". A slash makes a folder inside a folder
+// ("home/garden" is Garden inside Home): every step of the path is a folder, listed right after its parent; `items` are its own, `total` counts inside too.
 export function folders(heads) {
-  const by = new Map(); for (const h of heads) { const ts = h.tags && h.tags.length ? h.tags : ['']; for (const t of ts) { if (!by.has(t)) by.set(t, []); by.get(t).push(h); } }
-  return [...by.entries()].sort((a, b) => (a[0] === '') - (b[0] === '') || a[0].localeCompare(b[0])).map(([tag, list]) => ({ tag, name: tag || 'No tag', items: list.slice().sort((x, y) => (y.pin ? 1 : 0) - (x.pin ? 1 : 0) || (y.order || 0) - (x.order || 0)) }));
+  const by = new Map(), all = new Map(), at = (m, k) => m.get(k) || m.set(k, new Set()).get(k);
+  for (const h of heads) for (const t of h.tags && h.tags.length ? h.tags : ['']) { const parts = t ? t.split('/') : [''];
+    at(by, t).add(h); parts.forEach((_, i) => { const p = parts.slice(0, i + 1).join('/'); at(all, p).add(h); at(by, p); }); }
+  const order = (a, b) => (a === '') - (b === '') || a.split('/').reduce((r, x, i) => r || (b.split('/')[i] === undefined ? 1 : x.localeCompare(b.split('/')[i])), 0) || a.split('/').length - b.split('/').length;
+  return [...by.keys()].sort(order).map((tag) => ({ tag, name: tag ? tag.split('/').pop() : 'No tag', depth: tag ? tag.split('/').length - 1 : 0, total: all.get(tag).size,
+    items: [...by.get(tag)].sort((x, y) => (y.pin ? 1 : 0) - (x.pin ? 1 : 0) || (y.order || 0) - (x.order || 0)) }));
 }
-export const addTag = (tags, t) => { const x = String(t || '').toLowerCase().replace(/^#/, '').replace(/\s+/g, ' ').trim().slice(0, LIM.tag); return x && !tags.includes(x) && tags.length < LIM.tags ? [...tags, x] : null; };
+export const addTag = (tags, t) => { const x = String(t || '').toLowerCase().replace(/^#/, '').replace(/\s+/g, ' ').split('/').map((p) => p.trim()).filter(Boolean).join('/').slice(0, LIM.tag).replace(/[\s/]+$/, ''); return x && !tags.includes(x) && tags.length < LIM.tags ? [...tags, x] : null; };
 export const removeTag = (tags, t) => (tags.includes(t) ? tags.filter((x) => x !== t) : null);
 // linked notes: [[Title]] in a note's text; backlinks are the notes that link to a title
 export const linksIn = (html) => { const out = new Set(); String(htmlToText(html)).replace(/\[\[([^\]]{1,120})\]\]/g, (m, t) => { out.add(t.trim()); return m; }); return [...out]; };

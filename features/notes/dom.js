@@ -1,6 +1,6 @@
 // The note editor's DOM rules, ported from assets/notes-core.js (N.sanitize, N.display, N.plain). A golden test (test/dom.golden.mjs) compares them with the live code in a real browser.
 const KEEP = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, UL: 1, OL: 1, LI: 1, BR: 1, DIV: 1, P: 1, FONT: 1, SPAN: 1 }, LS = /^(decimal|lower-alpha|upper-roman|disc|circle|square)$/, TAGS = /<\/?(b|strong|i|em|u|s|font|span|ul|ol|li|div|p|br)[ \/>]/i;
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { escHtml as esc } from '../../core/text/escape.js';
 export function sanitize(html) {
   const d = new DOMParser().parseFromString('<body>' + String(html || '') + '</body>', 'text/html').body;
   (function walk(n) {

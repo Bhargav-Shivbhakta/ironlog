@@ -63,7 +63,7 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   for (const o of outs) if (o.m.entryPoint && OFFLINE.test(o.m.entryPoint) && !/\/(dev|sample)\.js$/.test(o.m.entryPoint)) follow(o.file);
   const eagerAll = () => [...eager, ...hubSet, ...todaySet];          // another door's page does not preload Today's code (loaded when needed)
   // 2. CSS: the kit, Today's and every feature's (each its own file, minified, hashed)
-  const cssIn = ['design/kit/index.css', 'features/today/today.css', ...walk(path.join(ROOT, 'features')).filter((f) => f.endsWith('.css')).map(rel).filter((f) => f !== 'features/today/today.css')];
+  const cssIn = ['design/kit/index.css', 'features/today/today.css', ...walk(path.join(ROOT, 'features')).filter((f) => f.endsWith('.css')).map(rel).filter((f) => f !== 'features/today/today.css' && f !== 'features/today/today-layout.css')];   // today-layout.css is @imported by today.css (bundled into it)
   const css = await esbuild.build({ ...common, entryPoints: cssIn, outdir: OUT, outbase: ROOT, entryNames: '[dir]/[name]-[hash]', external: ['*.svg', '*.png', '*.woff2', '*.webp'] });
   const assets = {}; for (const [f, m] of Object.entries(css.metafile.outputs)) if (m.entryPoint) assets[m.entryPoint] = rel(path.resolve(ROOT, f)).replace(/^.*?(?=(design|features)\/)/, '');
   // 2b. purge: drop class selectors nothing built uses (JS chunks, door pages); the kit's per-look custom properties go to one small file per look
@@ -112,7 +112,7 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
     // the shell (weather, search, nav, Settings on Ctrl+,) reaches lazy chunks and sheets from many places: rather than a list that goes stale, every
     // built chunk and every look and theme sheet is kept, so anything it asks for offline is there
     ...outs.map((o) => o.file).filter((f) => f.endsWith('.js')), ...Object.values(assets).filter((f) => f.endsWith('.css'))])];
-  const version = 'r' + crypto.createHash('sha1').update(shell.join('|') + ['features/grocery/family-helper.html', 'features/grocery/family-helper.js', 'features/grocery/family-share-sw.js'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('') + [...eager, ...Object.values(assets)].sort().join('|')).digest('hex').slice(0, 8);
+  const version = 'r' + crypto.createHash('sha1').update(shell.join('|') + ['features/grocery/family-helper.html', 'features/grocery/family-helper.js', 'features/grocery/family-share-sw.js', 'features/notes/share-sw.js'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('') + [...eager, ...Object.values(assets)].sort().join('|')).digest('hex').slice(0, 8);
   const snapJs = esbuild.transformSync(fs.readFileSync(path.join(ROOT, 'doors/snap.js'), 'utf8').replace(/'__SNAP_V__'/, JSON.stringify(version)), { minify: MIN }).code.trim();       // the snapshot reader, inlined in every page
   const lookTag = (up) => `<link rel="stylesheet" href="${up(assets['look:precision'])}">`;
   const bootJs = esbuild.transformSync(fs.readFileSync(path.join(ROOT, 'doors/look-boot.js'), 'utf8'), { minify: MIN }).code.trim();       // saved theme and look, before the first paint
@@ -128,6 +128,10 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   const devSet = [...laterSet].filter((e) => { const o = outs.find((x) => x.file === e); return o && o.m.entryPoint === 'doors/dev-backends.js'; });
   const withDeps = (l) => { const s = new Set(); const add = (f) => { if (s.has(f) || eager.has(f)) return; s.add(f); for (const i of outs.find((x) => x.file === f).m.imports) if (i.kind === 'import-statement') add(i.path.replace(/^.*?(?=assets\/)/, '')); }; l.forEach(add); return [...s]; };
   const devPre = withDeps(devSet);
+  // a released door starts on the Firebase SDK (doors/backends.js imports it only after the config and two module levels): ask for it with the page.
+  // The pinned hash goes on the tag, so what the browser keeps for the later import() is checked too, not only the copy verifySdk reads.
+  const pins = await import(require('url').pathToFileURL(path.join(ROOT, 'doors/sdk-pins.js')).href);
+  const sdkTags = (up) => Object.entries(pins.SDK_HASHES).map(([f, h]) => `<link rel="modulepreload" href="${up(`vendor/firebase/${pins.SDK_VERSION}/${f}`)}" integrity="${h}">`);
   for (const f of pages) {
     const dir = path.dirname(f); let h = fs.readFileSync(f, 'utf8');
     const up = (t) => path.relative(dir, path.join(ROOT, t)).split(path.sep).join('/') || '.';
@@ -135,7 +139,8 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
     h = h.replace(/<script src="[^"]*doors\/snap\.js"><\/script>/, () => `<script>${snapJs}</script>`);
     h = h.replace(/<link rel="stylesheet" href="([^"]+\.css)">/g, (all, href) => { if (/^https?:/.test(href)) return all; const k = rel(path.resolve(dir, href)); return assets[k] ? (k === 'design/kit/index.css' ? kitTag(up, `<link rel="stylesheet" href="${up(assets[k])}">`) + (assets['look:precision'] ? lookTag(up) : '') : `<link rel="stylesheet" href="${up(assets[k])}">` + (k === 'features/today/today.css' && rel(f) === 'app/index.html' && assets['today:board'] ? `<link rel="stylesheet" href="${up(assets['today:board'])}">` : '')) : all; });
     const todayLate = rel(f) === 'app/index.html' && todayOnly.size ? `;if(!/^#(?!today\\b)./.test(location.hash))document.write(${JSON.stringify([...todayOnly].filter((e) => !eager.has(e) && !hubSet.has(e)).map((e) => `<link rel="modulepreload" href="${up(e)}">`).join(''))})` : '';
-    h = h.replace(/<script type="module" src="[^"]*doors\/boot\.js"><\/script>/, `<script>window.__assets=${mapJson};window.__icons=${JSON.stringify(iconMap)}${todayLate}</script>\n` + [...eager, ...hubSet, ...(rel(f) === 'app/index.html' ? [...todaySet].filter((e) => !todayOnly.has(e)) : []), ...(released.includes((/data-door="([a-z]+)"/.exec(h) || [])[1]) ? [] : devPre)].filter((e, i, a) => e !== entry && a.indexOf(e) === i).map((e) => `<link rel="modulepreload" href="${up(e)}">`).join('\n') + `\n<script type="module" src="${up(entry)}"></script>`);
+    const isReleased = released.includes((/data-door="([a-z]+)"/.exec(h) || [])[1]);
+    h = h.replace(/<script type="module" src="[^"]*doors\/boot\.js"><\/script>/, `<script>window.__assets=${mapJson};window.__icons=${JSON.stringify(iconMap)}${todayLate}</script>\n` + [...eager, ...hubSet, ...(rel(f) === 'app/index.html' ? [...todaySet].filter((e) => !todayOnly.has(e)) : []), ...(isReleased ? [] : devPre)].filter((e, i, a) => e !== entry && a.indexOf(e) === i).map((e) => `<link rel="modulepreload" href="${up(e)}">`).concat(isReleased ? sdkTags(up) : []).join('\n') + `\n<script type="module" src="${up(entry)}"></script>`);
     // the page's CSP (review M7) allows scripts from 'self' only: the scripts the build inlines (snapshot reader, asset map) are added by their sha256
     const inl = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
     h = h.replace(/(<meta http-equiv="Content-Security-Policy" content="[^"]*script-src 'self')/, (m) => m + (inl.length ? ' ' + inl.join(' ') : ''));
@@ -145,11 +150,12 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   for (const f of ['app/help/help.css'].filter((x) => fs.existsSync(path.join(ROOT, x)))) { put(f, fs.readFileSync(path.join(ROOT, f))); shell.push(f); }
   // 4b. the grocery helper page (a link opens it; no shell): its script as one file at the same path (it finds vendor/ and assets/ from there), its page
   //     with the built kit CSS; and the share-target script app/sw.js imports
-  const helperDir = 'features/grocery/', helper = [helperDir + 'family-helper.html', helperDir + 'family-helper.js', helperDir + 'family-share-sw.js'];
+  const helperDir = 'features/grocery/', helper = [helperDir + 'family-helper.html', helperDir + 'family-helper.js', helperDir + 'family-share-sw.js'], noteShare = 'features/notes/share-sw.js';
   await esbuild.build({ ...common, entryPoints: [helper[1]], format: 'esm', target: 'es2022', outfile: path.join(OUT, helper[1]) });
   put(helper[0], fs.readFileSync(path.join(ROOT, helper[0]), 'utf8').replace('<link rel="stylesheet" href="../../design/kit/index.css">', `<link rel="stylesheet" href="../../${assets['design/kit/index.css']}">` + (assets['kit:dark'] ? `<link rel="stylesheet" href="../../${assets['kit:dark']}">` : '') + (assets['look:precision'] ? `<link rel="stylesheet" href="../../${assets['look:precision']}">` : '')));
   put(helper[2], fs.readFileSync(path.join(ROOT, helper[2])));
-  shell.push(...helper);
+  put(noteShare, fs.readFileSync(path.join(ROOT, noteShare)));
+  shell.push(...helper, noteShare);
   // 5. service worker: precache the shell (door pages, eager JS, kit + Today CSS, icons); everything else is cached when first used
   let sw = fs.readFileSync(path.join(ROOT, 'app/sw.js'), 'utf8');
   if (!/const PRECACHE = null;/.test(sw) || !/const ALIASES = \{\};/.test(sw) || !/const VERSION = '[^']*';/.test(sw)) throw new Error('app/sw.js lacks the PRECACHE / VERSION lines the build replaces');
