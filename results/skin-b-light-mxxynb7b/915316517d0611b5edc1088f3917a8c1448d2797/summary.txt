@@ -1,0 +1,6 @@
+request: skin-b-light-mxxynb7b by builder
+PASS 42s #1 node tools/test/ui-check.js 'features/skin/dev.html?app=today' --widths 390,820,1440 --larger
+PASS 40s #2 node tools/test/ui-check.js 'features/skin/dev.html?app=shelf' --widths 390,820,1440 --larger
+PASS 39s #3 node tools/test/ui-check.js 'features/skin/dev.html?app=photos&vault=1' --widths 390,820,1440 --larger
+PASS 42s #4 node tools/test/ui-check.js 'features/skin/dev.html?app=insights' --widths 390,820,1440 --larger
+PASS 71s #5 node tools/test/skin-vault-flow.js
