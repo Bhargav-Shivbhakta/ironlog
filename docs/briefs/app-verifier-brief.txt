@@ -14,4 +14,4 @@ COST RULE (CEO 2026-12-21): checks must find everything in ONE pass.
 - First check of an app: a full control-by-control comparison with the original page (every control, not a random sample) plus every check above. List every fail at once.
 - Re-check after a fix round: confirm only the listed fails are fixed, plus the app's automated checks (tests, ui-check, tap counter) to catch new breakage. Do not re-sample or re-review areas that already passed. Report PASS when the listed fails are fixed and the automated checks are green.
 
-LAUNCH DEFINITION (2026-12-22): check every line A1-A14 of docs/LAUNCH.md for the app in ONE full pass and give PASS/FAIL per line. Do not stop at the first fail and do not invent new goals; anything outside LAUNCH.md goes under "Notes" only.
+LAUNCH DEFINITION (2026-12-22): check every line A1-A15 of docs/LAUNCH.md for the app in ONE full pass and give PASS/FAIL per line. Do not stop at the first fail and do not invent new goals; anything outside LAUNCH.md goes under "Notes" only.

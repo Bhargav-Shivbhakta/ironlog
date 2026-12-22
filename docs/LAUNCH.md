@@ -18,6 +18,7 @@ An app ships when a fresh checker ticks **every line in A and B** for that app, 
 12. **Safe**: no "safe" or medical claims (allergens: "No allergen found. Based on the labels we have. Check the packs."). No keys in the client. No personal data in the repo.
 13. **Old data**: copy-only migration of the owner's old data for this app, tested with made-up data.
 14. **Automated**: unit tests and golden tests pass, with 3 deliberate breaks caught; no JS errors.
+15. **10 out of 10, best in class**: every Must and Should feature in the app's 10-plan (`docs/product/<app>-ten.md`) is built, plus every gap from its competitor research. A fresh rater scores the app 10 on every measure in `docs/ratings/METRICS.md`. It is compared, side by side, against the top 3 apps in its category, and it must match or beat each one on features, ease (taps) and design. Any place where a competitor still wins is a FAIL until it is fixed.
 
 ## B. The whole product, once
 1. **main always builds**: before every commit, `bash tools/release/head-check.sh` (it builds the staged tree in a clean worktree). The release build passes WITH budgets.
@@ -30,4 +31,4 @@ An app ships when a fresh checker ticks **every line in A and B** for that app, 
 8. **CEO test**: the CEO tries the release candidate on his iPhone and laptop. Everything he finds gets fixed before launch.
 
 ## Status board
-The lead keeps the per-app status in docs/BOARD.md: each app × A1–A14, PASS / FAIL / not checked, with the review file as evidence.
+The lead keeps the per-app status in docs/BOARD.md: each app × A1–A15, PASS / FAIL / not checked, with the review file as evidence.
