@@ -1,0 +1,7 @@
+$ node tools/test/training-taps.js tools/test/jobs/training-pages.json --page app/training/index.html --widths 390,820,1440
+FAIL precision 390 | weekly 4 taps | P5 Go from Training to Diet | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 820 | weekly 4 taps | P5 Go from Training to Diet | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | weekly 4 taps | P5 Go from Training to Diet | locator.waitFor: Timeout 2500ms exceeded.
+training-pages.json: 54 job runs, 51 passed, 3 failed; 18 jobs (0 daily, max -Infinity taps; 18 weekly, max 3 taps)
+
+

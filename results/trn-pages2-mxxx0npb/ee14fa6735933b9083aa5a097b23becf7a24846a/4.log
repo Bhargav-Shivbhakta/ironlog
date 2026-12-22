@@ -1,0 +1,9 @@
+$ node tools/test/training-pages-check.js --widths 390,820 --looks precision --larger --long
+precision light 390 | PASS
+precision light 390 +Larger | FAIL
+  confirm: overlap: "Saturday · 50 min · 4 " over "Delete 1 workout?"
+precision light 820 | PASS
+precision light 820 +Larger | PASS
+RESULT: FAIL (1) over 64 states
+
+

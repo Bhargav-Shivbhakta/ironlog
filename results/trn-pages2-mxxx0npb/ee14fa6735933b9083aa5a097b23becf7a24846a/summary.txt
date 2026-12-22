@@ -1,0 +1,10 @@
+request: trn-pages2-mxxx0npb by builder
+FAIL 303s #1 node tools/test/training-taps.js tools/test/jobs/training-pages.json --page app/training/index.html --widths 390,820,1440
+    FAIL precision 390 | weekly 4 taps | P5 Go from Training to Diet | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | weekly 4 taps | P5 Go from Training to Diet | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 4 taps | P5 Go from Training to Diet | locator.waitFor: Timeout 2500ms exceeded.
+FAIL 629s #2 node tools/test/training-pages-check.js --widths 390,820,1440 --larger
+PASS 208s #3 node tools/test/training-pages-check.js --widths 390,1440 --themes dark
+FAIL 139s #4 node tools/test/training-pages-check.js --widths 390,820 --looks precision --larger --long
+FAIL 238s #5 node tools/test/training-taps.js tools/test/jobs/training-core.json --page app/training/index.html --widths 390
+    FAIL precision 390 | weekly 2 taps | 31 Change a target (steps) | locator.click: Timeout 3000ms exceeded.

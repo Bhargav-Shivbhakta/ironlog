@@ -1,0 +1,5 @@
+$ node tools/test/training-taps.js tools/test/jobs/training-core.json --page app/training/index.html --widths 390
+FAIL precision 390 | weekly 2 taps | 31 Change a target (steps) | locator.click: Timeout 3000ms exceeded.
+training-core.json: 61 job runs, 60 passed, 1 failed; 61 jobs (33 daily, max 2 taps; 28 weekly, max 3 taps)
+
+

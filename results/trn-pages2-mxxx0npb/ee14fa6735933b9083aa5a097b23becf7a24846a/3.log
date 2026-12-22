@@ -1,0 +1,10 @@
+$ node tools/test/training-pages-check.js --widths 390,1440 --themes dark
+precision dark 390 | PASS
+precision dark 1440 | PASS
+almanac dark 390 | PASS
+almanac dark 1440 | PASS
+daylight dark 390 | PASS
+daylight dark 1440 | PASS
+RESULT: PASS over 96 states
+
+
