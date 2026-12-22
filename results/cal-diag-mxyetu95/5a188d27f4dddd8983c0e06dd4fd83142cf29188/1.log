@@ -1,0 +1,13 @@
+$ node tools/test/tmp-cal-diag.js
+open lt=[] [{"d":50,"render":7,"style":4,"s":[[13,"features/app.js","","TimerHandler:setTimeout",0]]}]
+add lt=[] [{"d":68,"render":39,"style":34,"s":[[28,"","","TimerHandler:setTimeout",5]]}]
+  top 30ms focus :-1 | 6ms addDays time/civil.js:19 | 4ms put ui/sheet.js:54 | 2ms edit calendar/sheets.js:73 | 2ms draw calendar/widget.js:85 | 2ms  :-1 | 2ms elementsFromPoint :-1 | 2ms query :3442 | 2ms clashesFor calendar/engine.js:119 | 1ms openSheet ui/sheet.js:45 | 1ms (garbage collector) :-1 | 1ms querySelector :-1
+save lt=[] [{"d":58,"render":10,"style":10,"s":[]}]
+  top 81ms  store/memory-backend.js:78 | 79ms clone store/memory-backend.js:16 | 75ms addDays time/civil.js:19 | 31ms  schedule/categories.js:43 | 26ms rec store/store.js:13 | 19ms (garbage collector) :-1 | 18ms categorize schedule/categories.js:35 | 16ms query store/store.js:135 | 13ms inColl store/memory-backend.js:78 | 13ms parseKey time/civil.js:7 | 11ms items schedule/external-events.js:8 | 10ms withIds schedule/blocks.js:84
+open lt=[] []
+view day lt=[67] [{"d":75,"render":66,"style":66,"s":[[8,"","","TimerHandler:setTimeout",0]]}]
+  top 8ms addDays time/civil.js:19 | 5ms clone store/memory-backend.js:16 | 3ms cloneNode :-1 | 3ms boot grocery/family-plugin.js:120 | 3ms m.load grocery/model.js:25 | 3ms buildSmart grocery/smart.js:48 | 3ms installController grocery/controller.js:27 | 2ms rec store/store.js:13 | 2ms refresh calendar/widget.js:50 | 2ms inColl store/memory-backend.js:78 | 2ms query store/store.js:135 | 2ms inferCategory chores/infer-lite.js:3
+view week lt=[] []
+  top 22ms ovr calendar/fit.js:2 | 2ms addDays time/civil.js:19 | 2ms  calendar/views.js:42 | 2ms closest :-1 | 2ms refresh calendar/widget.js:50 | 1ms  calendar/fit.js:30 | 1ms (garbage collector) :-1 | 1ms querySelector :-1 | 1ms visible calendar/views.js:10 | 1ms enclosingShadowRootOrDocument :70 | 1ms toZone time/civil.js:54 | 1ms  calendar/views.js:53
+
+
