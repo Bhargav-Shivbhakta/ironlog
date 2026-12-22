@@ -1,0 +1,35 @@
+$ THEME=dark WIDTHS=1440 node tools/test/buttons.js app/index.html
+buttons.js: 1232 control-state measurements (920 labels, 872 icons) over app/index.html · looks precision/almanac/daylight · dark · default/hover/pressed/disabled/selected
+below target: 1 (1 distinct)
+  FAIL app/index.html 1440 daylight dark rest disabled · button.tick "Set 1 done" · icon #0F1522 on #565E6F 2.8
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 144
+behind an open sheet (measured in the rest scene instead): 124
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/index.html 1440 precision dark  rest 0s 0
+app/index.html 1440 precision dark  quick 49s 218
+app/index.html 1440 precision dark  banner 21s 240
+app/index.html 1440 precision dark  edit 20s 258
+app/index.html 1440 precision dark  wset 63s 301
+app/index.html 1440 precision dark  gallery 21s 314
+app/index.html 1440 precision dark  gallery2 39s 415
+app/index.html 1440 precision dark  paywall 20s 419
+app/index.html 1440 almanac dark  rest 18s 419
+app/index.html 1440 almanac dark  quick 66s 696
+app/index.html 1440 almanac dark  banner 21s 718
+app/index.html 1440 almanac dark  edit 20s 736
+app/index.html 1440 almanac dark  wset 50s 800
+app/index.html 1440 almanac dark  gallery 22s 813
+app/index.html 1440 almanac dark  gallery2 39s 914
+app/index.html 1440 almanac dark  paywall 20s 918
+app/index.html 1440 daylight dark  rest 18s 918
+app/index.html 1440 daylight dark  quick 42s 1187
+app/index.html 1440 daylight dark  banner 10s 1209
+app/index.html 1440 daylight dark  edit 21s 1232
+app/index.html 1440 daylight dark  wset 36s 1311
+app/index.html 1440 daylight dark  gallery 21s 1319
+app/index.html 1440 daylight dark  gallery2 26s 1420
+app/index.html 1440 daylight dark  paywall 20s 1424
+
+
