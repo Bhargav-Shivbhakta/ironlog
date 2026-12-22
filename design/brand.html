@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brand concepts · Sunnest and Homeloom</title>
 <link rel="stylesheet" href="kit/fonts.css">
@@ -94,6 +95,63 @@ svg.wmk{overflow:visible;flex:none}
 .sign .fine{font-size:11px;margin-top:10px;text-align:center}
 .sign.l .fine{color:#55555A}.sign.d .fine{color:#A6A6AB}
 
+/* ---------- Round 2 + Mascot */
+.round{margin-top:56px}
+.round>h2{font-size:30px;letter-spacing:-.015em;margin:0 0 6px}
+.round>p{margin:0 0 24px;color:#48484D;max-width:72ch}
+.r2grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.r2{background:#fff;border-radius:22px;padding:24px;box-shadow:0 0 0 1px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:16px}
+.r2 h3{margin:0;font-size:20px}
+.r2 .why{margin:0;color:#48484D}
+.r2 .icons{display:flex;gap:14px}
+.r2 .icons svg.ic{width:120px;height:120px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.14))}
+.r2 .wm{min-width:0}
+.r2 .side{width:100%}
+.oldhead{margin-top:72px;padding-top:28px;border-top:1px solid rgba(0,0,0,.1)}
+.oldhead h2{font-size:24px;margin:0;color:#48484D}
+.mas{background:#fff;border-radius:22px;padding:24px;box-shadow:0 0 0 1px rgba(0,0,0,.05);margin-bottom:22px}
+.mas h3{margin:0;font-size:20px}
+.mas .why{margin:4px 0 18px;color:#48484D;max-width:78ch}
+.states{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.state{border-radius:16px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.state.l{background:#F5F5F7;color:#1D1D1F}.state.d{background:#1C1C1E;color:#F5F5F7}
+.state svg{width:112px;height:112px;overflow:visible}
+.state b{font-size:14px}.state span{font-size:13px;text-align:center}
+.state.l span{color:#55555A}.state.d span{color:#AEAEB2}
+.comp{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.comp .slot{position:relative;width:96px;height:96px}
+.comp .slot svg.ic{width:96px;height:96px}
+.comp .slot .buddy{position:absolute;right:-16px;bottom:-12px;width:48px;height:48px;overflow:visible}
+.comp .pill{display:flex;align-items:center;gap:10px;height:52px;padding:0 18px 0 8px;border-radius:26px;font-size:15px;font-weight:600}
+.comp .pill.l{background:#F2F2F7;color:#1D1D1F}.comp .pill.d{background:#2C2C2E;color:#F5F5F7}
+.comp .pill svg{width:40px;height:40px;overflow:visible}
+.comp figcaption{font-size:13px;color:#55555A}
+/* mascot motion: one gentle loop per state; all of it stops under reduced motion */
+.mz .body,.mz .face,.mz .lf,.mz .w,.mz .dt,.mz .sp{transform-box:fill-box}
+.mz .all{transform-origin:50% 100%;transform-box:fill-box}
+.mz .eh,.mz .wv,.mz .dts,.mz .sps,.mz .lf2{display:none}
+.st-idle .all{animation:breathe 3.6s ease-in-out infinite}
+.st-listen .wv{display:inline}
+.st-listen .all{transform:rotate(-5deg)}
+.st-listen .w{animation:wave 1.4s ease-in-out infinite}
+.st-listen .w2{animation-delay:.2s}.st-listen .w3{animation-delay:.4s}
+.st-listen .lf{transform:rotate(-14deg);transform-origin:50% 100%}
+.st-think .dts{display:inline}
+.st-think .eo{transform:translate(2px,-3px)}
+.st-think .dt{animation:bob 1.2s ease-in-out infinite}
+.st-think .d2{animation-delay:.15s}.st-think .d3{animation-delay:.3s}
+.st-think .glow{opacity:.55}
+.st-done .eo{display:none}.st-done .eh,.st-done .sps,.st-done .lf2{display:inline}
+.st-done .all{animation:hop 2.4s ease-in-out infinite}
+.st-done .sp{animation:twinkle 2.4s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.035,.965)}}
+@keyframes wave{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes hop{0%,55%,100%{transform:translateY(0)}20%{transform:translateY(-7px)}35%{transform:translateY(0) scale(1.04,.96)}}
+@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.8)}30%{opacity:1;transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.mz *,.mz{animation:none!important}.st-listen .w{opacity:1}}
+@media (max-width:900px){.r2grid{grid-template-columns:1fr}.states{grid-template-columns:repeat(2,1fr)}}
+
 .notes{margin-top:56px;background:#fff;border-radius:22px;padding:28px;box-shadow:0 0 0 1px rgba(0,0,0,.05)}
 @media (max-width:900px){.wrap{padding:28px 16px 64px}.hero{grid-template-columns:1fr 1fr}.hero .big{width:100%;height:auto}.marks{grid-column:1/-1}.wm{min-width:0}.concept{padding:18px}.ctx .stack[style]{flex-direction:column!important}.ladder .pair{flex-wrap:wrap}.tabs{width:100%;max-width:300px}.tab{width:auto;flex:1;min-width:0}}
 .notes h2{margin:0 0 10px;font-size:22px}
@@ -105,8 +163,11 @@ svg.wmk{overflow:visible;flex:none}
 <div class="wrap">
 <header class="top">
   <h1>Brand concepts for the household app</h1>
-  <p>Three logo concepts for each of the two front-running names. Every mark is drawn on a 1024 grid, with a separate light and dark icon, a simplified 16 px cut for favicons, and a wordmark. Each is shown on an iPhone home screen, in the laptop sidebar header, as a browser favicon and on the sign-in screen. Proposal only, not wired into the app.</p>
+  <p>Round 2 comes first: one quick concept for each of the three cleanest new names, then three assistant mascots. Round 1 (Sunnest and Homeloom; Homeloom is now ruled out) follows below. Round 1 has three logo concepts for each of its two names. Every mark is drawn on a 1024 grid, with a separate light and dark icon, a simplified 16 px cut for favicons, and a wordmark. Each is shown on an iPhone home screen, in the laptop sidebar header, as a browser favicon and on the sign-in screen. Proposal only, not wired into the app.</p>
 </header>
+<div id="r2"></div>
+<div id="mascot"></div>
+<div class="oldhead"><h2>Round 1 (kept for reference)</h2></div>
 <div id="out"></div>
 <section class="notes">
   <h2>How to read this</h2>
@@ -305,6 +366,126 @@ for(const c of concepts){
 }
 html+='</section>';
 document.getElementById('out').innerHTML = html;
+
+
+/* ================= Round 2 ================= */
+const r2 = [
+{ name:'Ambrel', story:'Amber light in the window at dusk. "Ambar" is the sky in Hindi and Gujarati; "ambre" is amber in French.',
+  why:'An arched window with the light on: someone is home. One shape, so it stays clear at 16 px.',
+  icon(mode,sm){
+    const L=mode==='l';
+    const defs = grad('g$', L?'#FFB547':'#3A2A1C', L?'#F08A24':'#1E1711');
+    const frame = L?'#FFFFFF':'#FFC46B', glow = L?'#FFF2D6':'#FFB547';
+    const w = sm?96:64;
+    let g = `<path d="M312 790 V470 A200 200 0 0 1 712 470 V790 Z" fill="${glow}" opacity="${L?.95:.9}"/>`;
+    g += `<path d="M312 790 V470 A200 200 0 0 1 712 470 V790" fill="none" stroke="${frame}" stroke-width="${w}" stroke-linejoin="round"/>`;
+    g += `<path d="M256 806 H768" stroke="${frame}" stroke-width="${w}" stroke-linecap="round"/>`;
+    if(!sm) g += `<path d="M512 300 V790 M312 560 H712" stroke="${L?'#F4A23A':'#2A1F15'}" stroke-width="30" opacity=".9"/>`;
+    return shell(g,`<rect width="1024" height="1024" fill="url(#g$)"/>`,defs);
+  },
+  word(mode){ return wordSans('ambrel', mode==='l'?'#3B2410':'#FFE7C4', '', 'none'); }
+},
+{ name:'Hollyn', story:'A hollow is a sheltered spot to rest in; Hollyn is the household as that place. An invented word that sounds like a first name.',
+  why:'A lowercase h drawn as an arched doorway, with a small lamp dot inside. It reads as a letter and as a way in.',
+  icon(mode,sm){
+    const L=mode==='l';
+    const bg = `<rect width="1024" height="1024" fill="${L?'#1F5C50':'#0F1F1C'}"/>`;
+    const ink = L?'#FFFFFF':'#8FE3C9', lamp = L?'#FFD27A':'#FFD27A';
+    const w = sm?150:120;
+    let g = `<path d="M352 240 V784 M352 560 C352 470 420 420 512 420 S672 470 672 560 V784" fill="none" stroke="${ink}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g += `<circle cx="512" cy="${sm?640:650}" r="${sm?62:48}" fill="${lamp}"/>`;
+    return shell(g,bg);
+  },
+  word(mode){ return wordSerif('Hollyn', mode==='l'?'#173F37':'#E3F7F0'); }
+},
+{ name:'Wrenna', story:'The wren is a tiny bird that nests right beside people\'s homes and sings loudly for its size. Busy, small, at home.',
+  why:'A round wren with its tail cocked up, the bird\'s best-known pose. A circle, a tail and a wing, nothing else.',
+  icon(mode,sm){
+    const L=mode==='l';
+    const bg = `<rect width="1024" height="1024" fill="${L?'#FFFFFF':'#1A1614'}"/>` + (L?`<rect width="1024" height="1024" fill="url(#f$)"/>`:'');
+    const defs = grad('f$','#FFFFFF','#F6EEE7');
+    const body = L?'#B4542A':'#E9895A', tail = L?'#8A3B1B':'#F2A97F', eye = L?'#FFFFFF':'#1A1614';
+    let g = `<path d="M600 500 C600 360 660 250 760 218 C800 300 760 430 660 520 Z" fill="${tail}"/>`;
+    g += `<circle cx="470" cy="580" r="${sm?230:220}" fill="${body}"/>`;
+    g += `<path d="M262 520 L190 548 L262 572 Z" fill="${body}"/>`;
+    g += `<circle cx="362" cy="520" r="${sm?40:30}" fill="${eye}"/>`;
+    if(!sm) g += `<path d="M500 520 C600 540 650 620 610 700 C540 720 470 680 452 610 C446 570 462 530 500 520Z" fill="${tail}" opacity=".9"/>`;
+    return shell(g,bg,defs);
+  },
+  word(mode){ return wordSans('wrenna', mode==='l'?'#3A1C0E':'#FBE3D6', '', 'none'); }
+}];
+let h2 = `<section class="round"><h2>Round 2: three names, a quick concept each</h2><p>Each is shown as the iOS icon (light and dark), the wordmark and the laptop sidebar header. These are first sketches to choose a direction, not finished marks.</p><div class="r2grid">`;
+for(const c of r2){
+  h2 += `<article class="r2"><h3>${c.name}</h3><p class="why">${c.story}</p>
+    <div class="icons">${c.icon('l')}${c.icon('d')}</div>
+    <div class="wm l">${c.icon('l')}${c.word('l')}</div><div class="wm d">${c.icon('d')}${c.word('d')}</div>
+    <div class="stack">${side(c,'l')}${side(c,'d')}</div>
+    <p class="why">${c.why}</p></article>`;
+}
+h2 += `</div></section>`;
+document.getElementById('r2').innerHTML = h2;
+
+/* ================= Mascot ================= */
+const shared = (ink)=>`
+  <g class="wv" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"><path class="w w1" d="M108 58 q6 8 0 16"/><path class="w w2" d="M116 52 q10 14 0 28"/><path class="w w3" d="M124 46 q14 20 0 40"/></g>
+  <g class="dts" fill="${ink}"><circle class="dt d1" cx="46" cy="12" r="4.5"/><circle class="dt d2" cx="60" cy="8" r="4.5"/><circle class="dt d3" cx="74" cy="12" r="4.5"/></g>
+  <g class="sps" fill="${ink}"><path class="sp" d="M104 26 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g>`;
+const eyes = (cy,ink,dx=12)=>`<g class="eo" fill="${ink}"><ellipse cx="${60-dx}" cy="${cy}" rx="4.6" ry="5.6"/><ellipse cx="${60+dx}" cy="${cy}" rx="4.6" ry="5.6"/></g>
+  <g class="eh" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"><path d="M${60-dx-5} ${cy+2} q5 -7 10 0"/><path d="M${60+dx-5} ${cy+2} q5 -7 10 0"/></g>`;
+const mascots = [
+{ key:'jelly', name:'Jelly', tag:'For the name Jelly',
+  why:'A wobbly jelly from a mould, not a jellyfish: a wide, low dome with soft ridges, a glossy highlight, a firmer base and two dot eyes. It squishes a little when idle and hops when a task is done.',
+  svg(mode){
+    const L=mode==='l', ink=L?'#5A1430':'#3B0A1E', wav=L?'#C2185B':'#FF8FB5';
+    return `<svg class="mz" viewBox="0 0 120 120"><defs><linearGradient id="jl${mode}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9DB4"/><stop offset="1" stop-color="#F0567A"/></linearGradient></defs>
+      <ellipse cx="60" cy="108" rx="34" ry="5" fill="#000" opacity="${L?.08:.3}"/>
+      <g class="all"><path d="M14 90 C14 62 32 42 60 42 C88 42 106 62 106 90 V96 C106 101 102 104 96 104 H24 C18 104 14 101 14 96Z" fill="url(#jl${mode})"/>
+      <path d="M14 92 H106 V96 C106 101 102 104 96 104 H24 C18 104 14 101 14 96Z" fill="#D63B63"/>
+      <path d="M42 92 C40 76 42 62 48 52 M78 92 C80 76 78 62 72 52" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/>
+      <path d="M30 70 C33 59 40 52 48 49" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="5.5" stroke-linecap="round"/>
+      ${eyes(76,ink,13)}</g>${shared(wav)}</svg>`;
+  }},
+{ key:'glow', name:'Glow', tag:'Name-neutral',
+  why:'A smooth night-light pebble with a warm window for a face. The window brightens when it hears you and dims while it thinks, like a lamp in the hall.',
+  svg(mode){
+    const L=mode==='l', shellc=L?'#FFFFFF':'#3A3A3D', edge=L?'#D9D9DE':'#4A4A4E', ink='#5A3A00', wav=L?'#B07A00':'#FFD27A';
+    return `<svg class="mz" viewBox="0 0 120 120">
+      <ellipse cx="60" cy="108" rx="30" ry="5" fill="#000" opacity="${L?.08:.3}"/>
+      <g class="all"><rect x="28" y="24" width="64" height="82" rx="32" fill="${shellc}" stroke="${edge}" stroke-width="2"/>
+      <ellipse class="glow" cx="60" cy="66" rx="22" ry="20" fill="#FFD27A"/>
+      ${eyes(65,ink,9)}</g>${shared(wav)}</svg>`;
+  }},
+{ key:'sprout', name:'Sprout', tag:'Name-neutral',
+  why:'A round bean with one leaf. The leaf perks up to listen, sways while thinking, and a second leaf opens when the job is done: small, growing, looked after.',
+  svg(mode){
+    const L=mode==='l', body=L?'#7CC08A':'#5FAE73', leaf=L?'#3E8E55':'#9EE0AE', ink=L?'#173B22':'#0E2615', wav=L?'#2F7A45':'#9EE0AE';
+    return `<svg class="mz" viewBox="0 0 120 120">
+      <ellipse cx="60" cy="108" rx="32" ry="5" fill="#000" opacity="${L?.08:.3}"/>
+      <g class="all"><path class="lf" d="M60 44 C60 32 66 22 80 18 C82 30 74 40 60 44Z" fill="${leaf}"/>
+      <path class="lf2" d="M60 44 C60 32 54 22 40 18 C38 30 46 40 60 44Z" fill="${leaf}"/>
+      <path d="M60 46 V38" stroke="${leaf}" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="60" cy="76" rx="36" ry="31" fill="${body}"/>
+      <ellipse cx="46" cy="64" rx="9" ry="5" fill="#fff" opacity=".35"/>
+      ${eyes(76,ink)}</g>${shared(wav)}</svg>`;
+  }}];
+const ST = [['idle','Idle','Breathes slowly'],['listen','Listening','Leans in, sound waves'],['think','Thinking','Looks up, three dots'],['done','Done','Happy eyes, small hop']];
+let mh = `<section class="round"><h2>Mascot for the assistant</h2><p>Three original characters, each in four states. They loop gently; with Reduce Motion turned on they hold still and the states still read (waves, dots, happy eyes). Each also sits beside the app icon and in the listening pill.</p>`;
+for(const m of mascots){
+  mh += `<article class="mas"><h3>${m.name} <span style="font-weight:400;color:#55555A;font-size:15px">· ${m.tag}</span></h3><p class="why">${m.why}</p><div class="states">`;
+  for(const [k,t,d] of ST) mh += `<div class="state l st-${k}">${m.svg('l')}<b>${t}</b><span>${d}</span></div>`;
+  mh += `</div><div class="states" style="margin-top:12px">`;
+  for(const [k,t,d] of ST) mh += `<div class="state d st-${k}">${m.svg('d')}<b>${t}</b><span>Dark</span></div>`;
+  const ic = r2[0];
+  const nm = m.key==='jelly'?'Jelly':'Toffee';
+  mh += `</div><div class="comp">
+    <figure style="margin:0"><div class="slot">${ic.icon('l')}<span class="st-idle" style="position:absolute;right:-16px;bottom:-12px">${m.svg('l').replace('class="mz"','class="mz buddy"')}</span></div></figure>
+    <figure style="margin:0"><div class="slot">${ic.icon('d')}<span class="st-done" style="position:absolute;right:-16px;bottom:-12px">${m.svg('d').replace('class="mz"','class="mz buddy"')}</span></div></figure>
+    <div class="pill l st-listen">${m.svg('l')}Listening… “add milk to groceries”</div>
+    <div class="pill d st-think">${m.svg('d')}${nm} is thinking</div>
+    <figcaption>Beside the app icon, and in the voice pill (light and dark)</figcaption></div></article>`;
+}
+mh += `</section>`;
+document.getElementById('mascot').innerHTML = mh;
 
 /* live favicon: concept from ?fav=s1..h3, default s1 */
 const fk = new URLSearchParams(location.search).get('fav') || 's1';
