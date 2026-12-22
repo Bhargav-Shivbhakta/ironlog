@@ -1,0 +1,13 @@
+request: today-b-base-mxyrhanm by builder
+PASS 0s #1 rm -rf /tmp/before && mkdir -p /tmp/before && tar --exclude=node_modules --exclude=.git -cf - . | tar -xf - -C /tmp/before && for f in today.js dedupe.js sheets.js today.css; do cp tools/perf/zz-b-${f} /tmp/before/features/today/$f; done
+FAIL 176s #2 node /tmp/before/tools/test/today-new-pages.js
+    FAIL Larger text: every page fits its screen ( 7 pages)
+    FAIL preset balanced: 6 pages at normal text (Larger text: 7, expected 8), every page fits [precision]
+    FAIL preset compact: 5 pages at normal text (Larger text: 7, expected 7), every page fits [precision]
+    FAIL preset focus: 6 pages at normal text (Larger text: 7, expected 8), every page fits [precision]
+    FAIL Larger text: every page fits its screen ( 7 pages)
+    FAIL preset balanced: 6 pages at normal text (Larger text: 7, expected 8), every page fits [almanac]
+    FAIL preset compact: 5 pages at normal text (Larger text: 7, expected 7), every page fits [almanac]
+    FAIL preset focus: 6 pages at normal text (Larger text: 7, expected 8), every page fits [almanac]
+FAIL 117s #3 node /tmp/before/tools/test/today-cards.js
+    FAIL 1440 click .day-card [data-act^="day.done"]
