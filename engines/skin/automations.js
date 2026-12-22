@@ -72,7 +72,7 @@ export function createSkinAutomations(skin, { services = null } = {}) {
       undo: async (t, ctx) => { const r = await maybe(ctx, 'reminders'); for (const x of t || []) if (r) await r.cancel(x); } },
 
     { id: 'SKN-PHOTO', app: 'skin', kind: 'do', title: 'Monthly progress photo reminder', default: 'do', needs: ['skin'], when: { time: true },
-      plan: async (_i, ctx) => { if (!skin.photos || (await skin.vaultState()) === 'none') return null; const n = await skin.photos.nudgeDue(); if (!n) return null; return { ref: 'photo-' + ctx.date.slice(0, 7), text: 'Photo reminder set', data: { at: time(ctx.date, '10:00'), text: 'Time for a progress photo', ref: 'skin-photo-' + ctx.date.slice(0, 7) } }; },
+      plan: async (_i, ctx) => { if (!skin.photos || (await skin.vaultState()) === 'none' || (await skin.settings()).photoRemind === false) return null; const n = await skin.photos.nudgeDue(); if (!n) return null; return { ref: 'photo-' + ctx.date.slice(0, 7), text: 'Photo reminder set', data: { at: time(ctx.date, '10:00'), text: 'Time for a progress photo', ref: 'skin-photo-' + ctx.date.slice(0, 7) } }; },
       apply: async (data, ctx) => { const r = await maybe(ctx, 'reminders'); if (!r) throw new Error('Reminders are not available'); return r.schedule(data); },
       undo: async (t, ctx) => { const r = await maybe(ctx, 'reminders'); if (r) await r.cancel(t); } },
   ];

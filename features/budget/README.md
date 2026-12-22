@@ -147,3 +147,68 @@ Record: `settings/budget.subs` = `{items, notices, saved:{year,count,yearly,mine
 Push: `functions/push/daily.js` sends today's `notices` (generic words); Budget > Alerts > Subscriptions turns it off. Notices reach 90 days ahead and are refreshed when Budget opens.
 Limits: "not used lately" goes by what you mark here (no app can tell whether another app was opened); price rises and charges after cancelling are seen when the charge reaches Budget.
 Checks: `node --test engines/budget/test/subscriptions.test.js`, `node features/budget/subs-check.js`.
+
+## A1 parity: every original control, phone and laptop
+One row per id in `docs/features/budget.md`. An action name means the code has that control; **the rows were matched in the source, not clicked one by one**, and nobody else has checked them. GAP = not there.
+
+| Id | Original | Phone | Laptop |
+|---|---|---|---|
+| BUD-001 | Choose whose budget (the two people); remembered; switch any time | Mine/Shared is per item; the person is the signed-in account | same, plus b.lps |
+| BUD-010 | Back to the Hub | app navigation | app sidebar |
+| BUD-011 | Eleven tabs: Today, Overview, Transactions, Bills, Accounts & CDs, Inv | `b.menu`, `b.sec` | `b.lptab` |
+| BUD-012 | Quick add an expense: Mine or Shared, amount, category, who paid (Bhar | `b.quick`, `b.new` | `b.new` |
+| BUD-013 | Toast messages for actions | toast with Undo | same |
+| BUD-014 | Money formatting and month labels (consistent across tabs) | money and month formats | same |
+| BUD-015 | Theme follows the Hub | theme follows the app | same |
+| BUD-030 | Today snapshot: money left to spend this month | `b.month` | `b.lptab` |
+| BUD-031 | What is coming up (bills, debt minimums, paydays, maturing accounts) f | `b.needs`, `b.more` | `b.lptab` |
+| BUD-032 | Queue of things needing action: bills due, shared expenses not yet set | `b.needs`, `b.settle` | `b.lptab`, `b.review` |
+| BUD-050 | Choose what shows on the Overview page (Money snapshot, Your accounts, | `b.ovtog` | GAP the laptop Overview shows every section; the hide choice is under b.menu |
+| BUD-051 | Money snapshot (left to spend) with stats: income, spending, saved | `b.sec` | `b.lptab` |
+| BUD-052 | Your accounts list (empty state prompts adding one) with per-account i | `b.inc` | `b.inc` |
+| BUD-053 | Budgets and categories: progress per category against its monthly budg | `b.catedit`, `b.sec` | `b.sec` |
+| BUD-054 | Category chart (spend by category) and trend chart (months) | `b.sec` | `b.sec` |
+| BUD-055 | Manage categories (Mine and Shared) | `b.sec` | `b.sec` |
+| BUD-070 | Add a transaction: Mine or Shared; Expense or Income; amount; date; ca | `b.new`, `b.save` | `b.new` |
+| BUD-071 | Split a shared expense: 50 / 50 or "Exact amount owed" | `b.new`, `b.d` | `b.edit` |
+| BUD-072 | Repeat a transaction: does not repeat, every week, every 2 weeks, ever | `b.new`, `b.d` | `b.edit` |
+| BUD-073 | Edit a transaction; Cancel edit | `b.edit` | `b.edit`, `b.lpopen` |
+| BUD-074 | Repeat a past transaction again on a new date | `b.again` | `b.again` |
+| BUD-075 | Delete a transaction | `b.del` | `b.del` |
+| BUD-076 | List filters: scope (All, Mine, Shared), category, search notes | `b.history`, `b.hopen` | `b.history`, `b.lptab` |
+| BUD-077 | Recurring items list: summary, pause/resume, edit, delete | `b.rrow`, `b.pause` | `b.pause`, `b.lprow` |
+| BUD-078 | Month grouping and totals | `b.history` | `b.history` |
+| BUD-090 | Add a recurring bill: Mine or Shared; name; amount; frequency (every m | `b.addbill`, `b.sec` | `b.lpadd` |
+| BUD-091 | Bill status: paid, due soon, overdue, upcoming, with days away | `b.sec` | `b.lptab` |
+| BUD-092 | Mark a bill paid (creates a transaction to review and save; bill marke | `b.bill` | `b.bill` |
+| BUD-093 | Edit and delete a bill ("Delete this bill?") | `b.sec`, `b.fdel` | `b.lprow` |
+| BUD-094 | "No recurring bills yet." empty state | empty state | empty state |
+| BUD-095 | Hub Today list can pay or un-pay a due bill (writes the same bill and | Today's card pays and unpays (b.bill) | same |
+| BUD-110 | Add an account: name, type (Checking, Savings, HYSA, CD, Credit card, | `b.sec`, `b.add` | `b.lpadd` |
+| BUD-111 | Interest preview while typing | `b.sec` | `b.lpadd` |
+| BUD-112 | Account list with stats; CDs maturing soon flagged | `b.sec` | `b.lptab` |
+| BUD-113 | Edit or delete an account | `b.sec`, `b.fdel` | `b.lprow` |
+| BUD-130 | Add a holding: account, name, cost basis, current value, Mine or Share | `b.sec`, `b.add` | `b.lpadd` |
+| BUD-131 | Holdings list with totals and gain/loss | `b.sec` | `b.lptab` |
+| BUD-132 | Edit or delete a holding | `b.sec`, `b.fdel` | `b.lprow` |
+| BUD-150 | Add an income source: name, amount, frequency (Monthly, Biweekly, Week | `b.sec`, `b.add` | `b.lpadd` |
+| BUD-151 | Income categories (add, manage) | `b.sec` | `b.sec` |
+| BUD-152 | Income list with next dates and monthly totals | `b.sec` | `b.lptab` |
+| BUD-153 | Edit or delete an income source | `b.sec`, `b.fdel` | `b.lprow` |
+| BUD-170 | Add a debt: name, balance, APR, minimum payment, due day, payoff strat | `b.sec`, `b.add` | `b.lpadd` |
+| BUD-171 | Debt list with payoff order by chosen strategy and total | `b.sec` | `b.lpplan` |
+| BUD-172 | Debts due soon feed Today upcoming | debts due show in needs (b.needs) | same |
+| BUD-173 | Edit or delete a debt | `b.sec`, `b.fdel` | `b.lprow` |
+| BUD-190 | Who owes whom: shared balance computed from shared expenses and who pa | `b.settle` | `b.lptab` |
+| BUD-191 | Settle up: mark one expense settled, or settle all; "All settled up", | `b.settle`, `b.settle1`, `b.unsettle` | `b.settle`, `b.settle1` |
+| BUD-192 | List of settled expenses ("No settled expenses yet") | `b.sec`, `b.unsettle` | `b.lptab` |
+| BUD-210 | 30-day projected balance (headline) and a 30-day and 90-day breakdown: | `b.forecast` | `b.lpfc` |
+| BUD-211 | Explanation text of how each projection is built | `b.forecast` | `b.lptab` |
+| BUD-230 | Estimate a tax return: year, filing status (Single, Married filing joi | `b.sec`, `b.taxsave` | `b.lptab` |
+| BUD-231 | Save a calculation as filed; reopen or delete saved returns | `b.taxsave`, `b.taxdel` | `b.lptaxsave`, `b.lptaxdel`, `b.lptaxload` |
+| BUD-232 | Download a summary file | `b.taxfile` | `b.lptaxfile` |
+| BUD-233 | Tax rules (brackets, thresholds) built in per year; must be reviewed e | reference/tax-rules.json | same |
+| BUD-250 | Category manager: add category with colour and monthly budget, rename, | `b.sec`, `b.add` | `b.sec` |
+| BUD-251 | Default categories created on first use | defaults on first use | same |
+| BUD-270 | Merged saving so two devices do not overwrite each other | one record per item in the store | same |
+| BUD-271 | Hub Budget widget (spend, bills, quick add) and Insights read these st | widget and Insights read the same records | same |

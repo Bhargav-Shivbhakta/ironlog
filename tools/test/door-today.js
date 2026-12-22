@@ -21,6 +21,22 @@ const say = (ok, what) => { console.log((ok ? '  ok   ' : '  FAIL ') + what); if
     await p.waitForTimeout(8000);
     const row = await p.evaluate(() => { const el = [...document.querySelectorAll('.widget[data-type="todo"] .widget-body *, .widget[data-type="upnext"] .widget-body *')].find((e) => !e.children.length && e.textContent.trim() === 'Door level task'); if (!el) return 'missing'; for (let n = el; n && !n.matches('.widget'); n = n.parentElement) if (n.hidden || getComputedStyle(n).display === 'none') return 'hidden'; return 'shown'; });
     say(row === 'shown', 'the task due today keeps its row in the widget (' + row + ')');
+    // once per screen: the morning pick steps back for what the To-Do widget on the same screen visibly shows
+    const twice = await p.evaluate(() => { const key = (e) => e.textContent.trim().toLowerCase(), seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }, out = [];
+      for (const card of document.querySelectorAll('.day-card[data-card="pick"], .day-card[data-card="picks"]')) {
+        const screen = card.closest('.tpage') || document, listed = new Set([...screen.querySelectorAll('.widget[data-type="todo"] .widget-body *')].filter((e) => !e.children.length && seen(e)).map(key));
+        out.push(...[...card.querySelectorAll('.day-row b')].filter((b) => seen(b) && listed.has(key(b))).map((b) => b.textContent)); }
+      return out; });
+    say(!twice.length, 'no task is in both the morning pick and the To-Do widget of one screen' + (twice.length ? ': ' + twice.join(', ') : ''));
+    // and the rule itself, on a small screen of its own: the pick keeps the row when there is no To-Do widget, or the widget clips it
+    const rule = await p.evaluate(async () => {
+      const m = await import(new URL('../features/today/dedupe.js', location.href).href).catch(() => null); if (!m) return null;
+      const go = (widgetStyle) => { const d = document.createElement('div'); d.innerHTML = '<section class="day-card" data-card="pick"><ul class="day-list"><li class="day-row"><b>Alpha</b></li></ul></section>' + (widgetStyle == null ? '' : '<div class="wgrid"><div class="widget" data-type="todo" style="' + widgetStyle + '"><div class="widget-body"><p>Alpha</p></div></div></div>'); document.body.append(d); m.dedupeScreen(d);
+        const r = [d.querySelector('.day-row').hidden, !!d.querySelector('.day-listed')]; d.querySelector('.day-listed')?.click(); r.push(d.querySelector('.day-row').hidden); d.remove(); return r.join(); };
+      return { none: go(null), shown: go(''), clipped: go('height:4px;overflow:hidden') };
+    });
+    if (rule) say(rule.none === 'false,false,false' && rule.shown === 'true,true,false' && rule.clipped === 'false,false,false', 'pick row: shown without a To-Do widget, stepped back beside it, returns on Show ' + JSON.stringify(rule));
+    else console.log('  --   dedupe.js is bundled in this build: the rule check runs on the source tree only');
     say(!errs.length, 'no JS errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
     await b.close();
   }

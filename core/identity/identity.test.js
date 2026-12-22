@@ -186,3 +186,10 @@ test('sign-up asks the server for a ticket first: a refused age makes no account
   const blocked = createIdentity({ auth: blockedAuth, functions: { call: async () => { throw Object.assign(new Error('unavailable'), { code: 'functions/unavailable' }); } }, store: p.store, bus: p.bus, allowSignUp: true, now: () => w.clock.t });
   await assert.rejects(blocked.signUp({ email: 'b@example.test', password: 'sample-pass-1', ...ADULT }), (e) => e.code === 'account/age-step');
 });
+
+test('an account with no users/{uid} document is still signed in: me() answers with empty name and colour', async () => {
+  const w = world(); const a = await signedUp(w, 'sam@example.test');
+  w.server.commit([{ op: 'delete', path: 'users/uid1' }]); await settle();
+  assert.equal(a.id.hasProfile(), false);
+  assert.deepEqual(a.id.me(), { uid: 'uid1', displayName: '', color: '', householdId: '' });
+});

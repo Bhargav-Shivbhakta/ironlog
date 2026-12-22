@@ -75,6 +75,19 @@ async function open(browser, base, app, { w, scheme, large, query = '' }) {
     if (errs.length) bad('schedule open: JS errors ' + errs.slice(0, 3).join(' | '));
     await ctx.close();
   }
+  // Mine / partner on the Schedule page (only with "Switch person" on)
+  await step('schedule: Mine / partner switch', async () => {
+    const { ctx, p, errs } = await open(browser, base, 'schedule', { w: 1440, scheme: 'light' });
+    if (await p.$('.pa [data-act^="person.show|"]')) throw new Error('switch shown with Switch person off');
+    await ctx.addInitScript(() => { try { localStorage.setItem('hub.switchPerson', '1'); } catch {} });
+    await p.reload(); await p.waitForSelector('.pa [data-act="person.show|them"]', { timeout: 20000 });
+    await p.click('.pa [data-act="person.show|them"]');
+    await p.waitForSelector('.pa [data-act="person.show|them"][aria-checked="true"]', { timeout: 20000 }); await shot(p, 'schedule-partner');
+    await p.click('.pa [data-act="person.show|me"]');
+    await p.waitForSelector('.pa [data-act="person.show|me"][aria-checked="true"]', { timeout: 20000 });
+    if (errs.length) throw new Error('JS errors ' + errs[0]);
+    await ctx.close();
+  });
   // a partner who only lets me look
   for (const [app, tabs] of Object.entries(APPS)) await step(`${app}: view-only pages offer no change`, async () => {
     const { ctx, p, errs, go } = await open(browser, base, app, { w: 1440, scheme: 'light', query: '?partneredit=0' });

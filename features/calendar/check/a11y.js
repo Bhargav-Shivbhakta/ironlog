@@ -25,6 +25,17 @@ const W = '.widget[data-type="calendar"]';
     ok(!bad.length, `${width}: every control has a name for a screen reader`, JSON.stringify(bad.slice(0, 8)));
     // keyboard only: Tab to Add, Enter, type plain words, Tab to the Add button, Enter
     const tabTo = async (sel) => { for (let i = 0; i < 150; i++) { await p.keyboard.press('Tab'); if (await p.evaluate((s) => !!document.activeElement && document.activeElement.matches(s), sel)) return true; } return false; };
+    // Enter on the week arrow redraws the widget: focus must stay on the arrow (so Enter again moves on), and the week must move
+    await p.evaluate(() => document.activeElement && document.activeElement.blur());
+    if (await tabTo(W + ' [data-act="cal.wk|1"]')) {
+      const before = await p.evaluate(() => document.querySelector('.widget[data-type="calendar"]').innerText);
+      await p.keyboard.press('Enter'); await p.waitForTimeout(900);
+      ok(await p.evaluate(() => !!document.activeElement && document.activeElement.dataset.act === 'cal.wk|1'), `${width}: focus stays on the week arrow after Enter`, JSON.stringify(await p.evaluate(() => document.activeElement && document.activeElement.outerHTML.slice(0, 80))));
+      ok(before !== await p.evaluate(() => document.querySelector('.widget[data-type="calendar"]').innerText), `${width}: Enter on the arrow moves the week`);
+      await p.keyboard.press('Enter'); await p.waitForTimeout(900);
+      ok(await p.evaluate(() => !!document.activeElement && document.activeElement.dataset.act === 'cal.wk|1'), `${width}: and again after a second Enter`);
+      await p.evaluate(() => document.querySelector('.widget[data-type="calendar"] [data-act="cal.today"]')?.click()); await p.waitForTimeout(800);
+    } else ok(false, `${width}: Tab reaches the week arrow`);
     await p.evaluate(() => document.activeElement && document.activeElement.blur());
     ok(await tabTo(W + ' [data-act="cal.add"]'), `${width}: Tab reaches Add`); await p.keyboard.press('Enter'); await p.waitForTimeout(900);
     ok(await p.locator('.sheet #f-quick').count() === 1, `${width}: Enter opens the add sheet`);

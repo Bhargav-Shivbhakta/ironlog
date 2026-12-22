@@ -93,6 +93,67 @@ Events sent on the bus (ids only): `task.added {ref}`, `task.done {ref}`, `task.
 - **Diet, Training, Water, Chores, Skin, Pledge:** each an Up next source (`items`, `act`, optional `later`, `partnerItems`).
 - **Core:** the events `bill.due`, `occasion.upcoming`, `task.cantDo` added to `core/bus/catalogue.js`; a household circle kind for buddy and group lists (none in `data/kinds.js`; the server `circles.*` calls are used).
 
+## Control table (nothing lost)
+
+Checked on screen by `launch-check.js`: every code in the last column must be drawn somewhere. TODO-090 to 095 (notes) belong to the Notes app.
+
+| Id | Original feature | Where it is now | Drawn as |
+|---|---|---|---|
+| TODO-001 | Whose list on first open | gone on purpose: people come from the household (Differences, above) | - |
+| TODO-002 | Back to the Hub | the shell’s navigation | - |
+| TODO-003 | Theme follows the Hub | the kit’s theme | - |
+| TODO-004 | Progress ring and streak | ring in the widget and laptop page; streak pill when 2 days or more | `css:[class*=ring]` |
+| TODO-005 | Toast on completing | “Done” toast (cheer is a setting) | `td.set\|` |
+| TODO-006 | Undo toast | toast after tick and delete | `undo` |
+| TODO-010 | Quick add with smart words | add field | `td.add` |
+| TODO-011 | Preview of what was understood | line under the add field | `td.add` |
+| TODO-012 | Add with all details | “Add with all details” | `td.new` |
+| TODO-013 | Add into the filtered list | add field while a list is chosen | `td.filter\|` |
+| TODO-014 | Add a step | task sheet | `td.ts.subadd` |
+| TODO-020 | Views | tabs and the views menu | `td.view` |
+| TODO-021 | Week view | Week tab | `td.view\|L\|week` |
+| TODO-022 | Filter by list | filter menu | `td.filter\|` |
+| TODO-023 | Filter by tag | filter menu, Tags | `td.menu\|filter` |
+| TODO-024 | Lanes | Wide and Tall widgets on Today (`todo-wide.json`, `todo-tall.json` tap jobs) | - |
+| TODO-025 | Grouped phone list | list grouped Overdue, Today | `td.tick` |
+| TODO-026 | Waiting tasks | waiting list and task sheet | `td.ts.dep` |
+| TODO-027 | Hidden before the start day | engine rule; Start field in the task sheet | `td.ts.date` |
+| TODO-040 | Tick done and undone | tick circle | `td.tick` |
+| TODO-041 | Edit the title | task sheet | `td.ts.n` |
+| TODO-042 | Row details | under each title | `css:.td-lap .trw b + span` |
+| TODO-043 | All details | tap a task | `td.task` |
+| TODO-044 | Dates, time, priority, repeat, list | task sheet | `td.ts.due` `td.ts.time` `td.ts.pri` `td.ts.rep` `td.ts.list` |
+| TODO-045 | Steps: tick, delete, add | task sheet | `td.ts.sub` `td.ts.subdel` `td.ts.subadd` |
+| TODO-046 | Do after another task | task sheet | `td.ts.dep` |
+| TODO-047 | Attach to a Schedule block | task sheet | `td.ts.block` |
+| TODO-048 | Delete | row menu | `td.del` |
+| TODO-049 | Focus timer | task sheet | `td.ts.focus` |
+| TODO-050 | Move an overdue task | row menu | `td.move` `td.date` |
+| TODO-051 | Repeating tasks | engine; set in the task sheet | `td.ts.rep` |
+| TODO-052 | Hand order and move to list | drag handle, row menu | `td.menu\|rowlist` `css:.dhandle` |
+| TODO-053 | Estimate | task sheet and row | `td.ts.est` |
+| TODO-060 | New list | Lists and filters | `td.list.add` |
+| TODO-061 | Delete a list | Lists and filters | `td.list.del` |
+| TODO-062 | Shared list | Share a list | `td.sheet\|share` |
+| TODO-063 | Give to the partner | row menu | `td.give` |
+| TODO-064 | Wrong-store banner | gone: one record per task | - |
+| TODO-070 | Search | Search | `td.sheet\|search` |
+| TODO-071 | Stats | Insights | `td.sheet\|insights` |
+| TODO-072 | Templates | Templates: new, apply, delete | `td.sheet\|templates` `td.tpl.save` |
+| TODO-073 | Select many | Select, then Complete, Move, Delete | `td.select` `td.bulk.done` `td.bulk.del` |
+| TODO-074 | Tags: counts, make a list | Lists and filters, Tags | `td.tag.list` |
+| TODO-075 | Order map | task sheet, “Do this after” | `td.ts.dep` |
+| TODO-076 | Backup and import | Import and export | `td.exp` `td.imp` |
+| TODO-077 | Phone tools sheet | More menu | `td.menu\|tmore` |
+| TODO-078 | Phone bar of views | tabs in the widget | `td.view` |
+| TODO-100 | Turn reminders on | Settings | `td.set\|remind` |
+| TODO-101 | Due soon and overdue alerts | engine and push channel (`units.test.js`, `reach.test.js`) | - |
+| TODO-102 | Alert queue | the shell’s alerts | - |
+| TODO-110 | Schedule blocks tick tasks | engine (`auto.test.js`) | - |
+| TODO-111 | Calendar shows due tasks | engine (`reach.test.js`) | - |
+| TODO-112 | Pledge reads done tasks | engine adapters | - |
+| TODO-113 | Add, tick, list in the widget | the widget | `td.add` `td.tick` |
+
 ## Differences from the live app (P-1: each one plain line)
 
 - The live "Move to my list / Not mine" banner and the whole-array backup are gone: with one record per task there is nothing to move or rewrite; JSON and CSV export replace the backup.

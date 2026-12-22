@@ -11,7 +11,7 @@ import { toast } from '../core/ui/toast.js';
 import { sheetCount } from '../core/ui/sheet.js';
 import { icon as ic } from '../core/ui/icon.js';
 import { placeToast } from './toast-place.js';
-import { yieldToMain } from '../core/ui/yield.js';
+import { yieldToMain, yieldFrame } from '../core/ui/yield.js';
 
 export function createApp({ root, door, router, registry, owned, store, time, identity, doorUrl, hub = null, signOut = null, account = identity, people = null }) {
   const doc = root.ownerDocument, win = doc.defaultView;
@@ -20,13 +20,23 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   // a stylesheet the screens here need (the release build ships it under a hashed name)
   const style = (rel) => { const href = new URL((win.__assets && win.__assets[rel]) || rel, new URL('../', import.meta.url)).href; const built = !!(win.__assets && win.__assets[rel]); const url = built ? href : new URL('../' + rel, import.meta.url).href; if (!doc.querySelector(`link[href="${url}"]`)) { const l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = url; doc.head.append(l); } };
   style('features/today/today-settings.css');
+  // the release build keeps the Today screen's own rules in a second sheet (tools/release/css.js splitBoard): app/index.html links it; on another door
+  // it is added right after Today's sheet, and waited for, before Today is first drawn
+  const boardSheet = () => new Promise((done) => {
+    const rel = win.__assets && win.__assets['today:board'], main = win.__assets && win.__assets['features/today/today.css'];
+    if (!rel) return done();
+    const at = (x) => new URL(x, new URL('../', import.meta.url)).href, links = [...doc.querySelectorAll('link[rel="stylesheet"]')];
+    if (links.some((l) => l.href === at(rel))) return done();
+    const l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = at(rel); l.onload = l.onerror = () => done();
+    const after = links.find((x) => x.href === at(main)); if (after) after.after(l); else doc.head.append(l);
+  });
   // the biggest size an app's page can use: the wide one on a laptop where the app has it, else Large
   // a routed page of an app ('diet-library') is drawn over that app's own widget
   const kindOf = (name) => (registry.get(name) ? name : name.split('-')[0]);
   const pageSize = (name) => (typeof window !== 'undefined' && window.innerWidth >= 701 && registry.supports(name, 'W') ? 'W' : 'L');
   let stopGuard = null, busy = false, dirty = false, search = '', today = null, todayP = null;
   // Today's own behaviour (board, edit, swipe, sheets: ~45 KB) loads when Today is drawn or when one of its actions is needed; another door's landing screen does not carry it
-  const ensureToday = () => todayP || (todayP = import('./today/today.js').then(({ createToday }) => (today = createToday({ store, registry, owned, time, identity, notify, render: () => render(), viewing: () => !!people?.viewing, open: (app) => act('open', app) }))));
+  const ensureToday = () => todayP || (todayP = Promise.all([import('./today/today.js'), boardSheet()]).then(([{ createToday }]) => (today = createToday({ store, registry, owned, time, identity, notify, render: () => render(), viewing: () => !!people?.viewing, open: (app) => act('open', app) }))));
   // a toast waits until a sheet that is closing has left the screen, so it never sits on top of the sheet's buttons
   const notify = (message, { undo = false } = {}) => {
     const show = () => { toast({ message, action: undo ? { label: 'Undo', run: () => today && today.acts['lay.undo']() } : null }); placeToast(); };
@@ -107,6 +117,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     await yieldToMain();                         // the shell is in the page: let it paint before the board is dealt (no 500 ms first task)
     if (v) await today.after(root, v.ctx);
     else if (registry.get(kindOf(name))) import('./today/frames.js').then(({ fillBodies }) => fillBodies(root, [{ id: 'landing-' + name, type: kindOf(name), size: pageSize(kindOf(name)) }], { registry, owned, edit: false })).then(() => root.setAttribute('data-ready', '1')).catch(() => root.setAttribute('data-ready', '1'));
+    if (name !== 'today') await yieldFrame();   // an app's screen: its first layout in one task, the sky's in the next
     paintSkies(root);
     if (name === 'today') soon(day ? 300 : 0);
     const c2 = root.querySelector('.content'); if (c2 && !(v && v.paged) && scroll) c2.scrollTop = scroll;
@@ -138,6 +149,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     else if (k === 'person.menu' && window.innerWidth >= 701) import('./today/menus.js').then((m) => m.whoMenu(a, { hub, account, people, render, notify, setting: (n) => withSheets((x) => x.setting(n)) })).catch(() => notify('That did not open. Try again.'));
     else if (k === 'person.menu') withSheets((x) => x.setting(people?.on ? 'person' : 'account'));     // Switch person off: the avatar opens the account
     else if (k === 'view.back') people?.show(false);
+    else if (k === 'person.show') people?.show(v === 'them');          // the Mine / partner switch on an app's laptop page
     else if (k === 'banner.menu') ensureToday().then(async (t) => { if (!t.state.loaded) await t.load(); (await import('./today/banner-art.js')).bannerSheet({ pages: () => t.api.pagesPref(), setPages: (on) => t.api.setPages(on), redraw: () => render(), root, today: todayKey }); });
     else if (k === 'weather.open') { if (today && today.acts[k]) today.acts[k](v, a); else ensureToday().then((t) => (t.acts[k] ? t.acts[k](v, a) : notify('Weather could not be opened'))); }
     else if (today) { if (today.acts[k]) today.acts[k](v, a); }

@@ -26,17 +26,19 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   const budget = createBudget({ backend, listeners: () => watches.size, report: telemetry });
 
   // the household records this page has read (id -> kind), so the screens can tell which rows are the household's (features/view-only.js)
-  const householdSeen = new Map();
-  const mark = (kind, owner, rows) => { if (owner === null && kind !== 'settings') for (const r of rows) householdSeen.set(r.id, kind); return rows; };
+  const householdSeen = new Map(), householdTasks = new Map();       // tasks are kept whole: whom they are given to decides who may tick
+  const mark = (kind, owner, rows) => { if (owner === null && kind !== 'settings') for (const r of rows) { householdSeen.set(r.id, kind); if (kind === 'tasks') householdTasks.set(r.id, r); } return rows; };
   function session() {
     const s = plugs?.session?.();
     if (!s?.uid) throw err('unauthenticated', 'no signed-in session (plug a session first)');
     return s;
   }
+  // change: {op, fields, data}, for the one exception that depends on the record (a task given to me)
+  const writable = (kind, id, change) => !plugs?.household || plugs.household(kind, id, { ...change, record: (other) => householdTasks.get(other ?? id) }) !== false;
   // Is this person allowed to touch that space? Own and household are open; the partner's goes through `permit`.
-  function allow(action, loc, kind) {
+  function allow(action, loc, kind, change = {}) {
     // household records: the plug may say "view only" (firestore.rules householdMay is the server's word for it)
-    if (loc.scope === 'household' && action === 'write' && plugs.household && plugs.household(kind, loc.path.slice(loc.path.lastIndexOf('/') + 1)) === false) throw err('permission-denied', 'View only. Ask for full edit in Sharing.');
+    if (loc.scope === 'household' && action === 'write' && plugs.household && !writable(kind, loc.path.slice(loc.path.lastIndexOf('/') + 1), change)) throw err('permission-denied', 'View only. Ask for full edit in Sharing.');
     if (loc.scope !== 'partner') return;
     if (loc.k.share !== 'S') throw err('permission-denied', `${kind} is never shared`);
     if (!plugs.permit || plugs.permit(action, kind, loc.owner) !== true) throw err('permission-denied', `no ${action} access to ${kind} of ${loc.owner}`);
@@ -51,7 +53,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
       const explicit = op.id != null;
       if (loc0.k.id === 'fixed' && !explicit) throw err('invalid-argument', `${op.kind} needs an id (one record per day or plan)`);
       const id = explicit ? op.id : ids();
-      const loc = locate(op.kind, id, op.owner, s); allow('write', loc, op.kind);
+      const loc = locate(op.kind, id, op.owner, s); allow('write', loc, op.kind, { op: 'create', data: op.data });
       const data = { ...op.data, ...createStamps(me, loc.owner) };
       return finish(op, loc, id, { op: 'set', data, merge: loc.k.id === 'fixed' || explicit }, s, { op: 'create', before: null });
     }
@@ -60,7 +62,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
       if (loc.scope === 'partner') throw err('permission-denied', 'only your own records can be deleted for good');
       return { loc, ref: { ...ref(r.kind, r.id, loc.owner), path: loc.path }, units: [{ op: 'delete', path: loc.path }], lookups: loc.scope === 'household' ? 1 : 0, docs: 1 };
     }
-    allow('write', loc, r.kind);
+    allow('write', loc, r.kind, { op: op.op, fields: op.op === 'update' ? op.fields : op.op === 'softDelete' ? { deleted: true } : null });
     let fields;
     if (op.op === 'update') { checkFields(op.fields, { allowDotted: true }); fields = op.fields; }
     else if (op.op === 'softDelete') fields = { deleted: true };
@@ -215,7 +217,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     increment: (r, field, n = 1) => one({ op: 'increment', ref: refOf(r), field, n }),
     batch: (ops) => run(ops.map((o) => (o.op === 'create' ? o : { ...o, ref: refOf(o.ref) }))),
     get, query, watch, householdSeen,
-    householdWritable: (kind, id) => !plugs?.household || plugs.household(kind, id) !== false,      // so a background write is not even tried when it would be refused
+    householdWritable: (kind, id) => writable(kind, id, {}), assigneeOk: (id, fields) => writable('tasks', id, { op: 'update', fields }),      // so a background write is not even tried when it would be refused
     onPending: (cb) => { pendingCbs.add(cb); return () => pendingCbs.delete(cb); },
     online: () => backend.online(), onOnline: (cb) => backend.onOnline(cb),
     // Send already-built backend writes again (Sync's "Retry" after a refusal). Same stamps, same ids.

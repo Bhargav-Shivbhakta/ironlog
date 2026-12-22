@@ -5,7 +5,7 @@
 [data-app="skin"] .sk-lab{font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600}
 [data-app="skin"] .sk-map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 [data-app="skin"] .sk-map span{text-align:center;font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600}
-[data-app="skin"] .sk-map i{display:block;height:18px;border-radius:5px;background:var(--color-track)}
+[data-app="skin"] .sk-map i{display:block;height:18px;border-radius:var(--radius-xs);background:var(--color-track)}
 [data-app="skin"] .sk-map i.l1{background:color-mix(in srgb,var(--color-graphic) 25%,var(--color-track))}
 [data-app="skin"] .sk-map i.l2{background:color-mix(in srgb,var(--color-graphic) 50%,var(--color-track))}
 [data-app="skin"] .sk-map i.l3{background:color-mix(in srgb,var(--color-graphic) 75%,var(--color-track))}

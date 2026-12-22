@@ -108,10 +108,11 @@ const visible = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].
     await p.keyboard.press('Escape'); await p.waitForTimeout(200); await p.keyboard.press('Escape'); await p.waitForTimeout(500);
     say(await p.evaluate(() => !document.querySelector('.ns-spot') && !document.getElementById('app-root').inert), 'Escape clears, then closes Search');
     await p.keyboard.press('Control+Shift+N'); await p.waitForTimeout(900); say(await p.locator('.sheet #qa').count() === 1, 'Ctrl Shift N opens the Add sheet'); await p.keyboard.press('Escape'); await p.waitForTimeout(700);
-    await p.keyboard.press('Control+Comma'); await p.waitForTimeout(1200); say(await p.evaluate(() => location.hash === '#settings'), 'Ctrl , opens Settings');
+    await p.keyboard.press('Control+Comma'); await p.waitForTimeout(1200); say(await p.locator('.sheet[data-shape="setwin"]').count() === 1, 'Ctrl , opens the Settings window'); await p.keyboard.press('Escape'); await p.waitForTimeout(700);
+    say(!(await p.locator('.sheet[data-shape="setwin"]').count()), 'Escape closes it');
     await p.locator('.hn-clock').click(); await p.waitForTimeout(1500); say(await p.evaluate(() => location.hash === '#clock'), 'the clock opens Clock');
     say(await p.evaluate(() => document.querySelector('.hn-side [aria-current]')?.dataset.app === 'clock'), 'Clock is now the selected row');
-    await p.goBack(); await p.waitForTimeout(1200); say(await p.evaluate(() => location.hash === '#settings' || location.hash === ''), 'Back returns');
+    await p.goBack(); await p.waitForTimeout(1200); say(await p.evaluate(() => location.hash !== '#clock'), 'Back returns');
     // keyboard pass: every control in the sidebar is reached by Tab and named
     await p.evaluate(() => { location.hash = '#today'; }); await ready(p); await p.evaluate(() => document.activeElement.blur());
     const seen = []; for (let i = 0; i < 40; i++) { await p.keyboard.press('Tab'); const x = await p.evaluate(() => { const e = document.activeElement; if (!e || !e.closest('.hn-side')) return null; return { n: e.getAttribute('aria-label') || e.textContent.trim(), v: getComputedStyle(e).outlineStyle !== 'none' }; }); if (x) seen.push(x); }

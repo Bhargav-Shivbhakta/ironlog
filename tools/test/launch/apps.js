@@ -31,4 +31,12 @@ function files(app, { tests = false } = {}) {
   const isTest = (f) => /\.test\.m?js$/.test(f);
   return out.filter((f) => (tests ? isTest(f) : !isTest(f) && /\.(js|mjs|css|html)$/.test(f)));
 }
-module.exports = { ROOT, APPS, PREFIX, door, screen, files, exists };
+// where the app's own controls live on its door (phone widget / door screen, laptop page), as tools/test/doors-open.js finds them;
+// the shell (side nav, phone bar, search, weather, profile) is outside these and is checked on its own
+function roots(app) {
+  if (app === 'today') return '.widget, .td-hero, .today';
+  return `.door-screen, .widget[data-type="${app}"], [data-app="${app}"], .td-lap, .nt-lap, .g-lap, .d-page, .lp, .pa, .cl`;
+}
+const SHELL = '.hn-side, .hn-bar, .hn-top, .hn-tabs, .ns-spot, .view-bar';
+const SHELL_ACT = /^(weather\.|hn\.|nav\||open\||quick\.|lay\.|set\.|stack\.|view\.back|search)/;
+module.exports = { ROOT, APPS, PREFIX, door, screen, files, exists, roots, SHELL, SHELL_ACT };

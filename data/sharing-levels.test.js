@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rank, effective, allows, defaultShares, missingShares, createPermit, PARTNER_DEFAULT, createHouseholdPermit, householdShareKey } from './sharing-levels.js';
+import { rank, effective, allows, defaultShares, missingShares, createPermit, PARTNER_DEFAULT, createHouseholdPermit, assigneeMay, householdShareKey } from './sharing-levels.js';
 import { PARTNER_APPS, APP_KINDS, appEditShares, appEditOn, readChoice, choiceShares } from './sharing-choice.js';
 import { SHAREABLE } from './kinds.js';
 
@@ -65,4 +65,15 @@ test('one level for all apps with overrides; household lists: the starter always
   const home = { createdBy: 'a', members: [{ uid: 'a' }, { uid: 'b' }] }, may = (me, level) => createHouseholdPermit({ me: () => me, household: () => home, levelOf: () => level });
   assert.equal(may('a', 'view')('grocery'), true); assert.equal(may('b', 'view')('grocery'), false); assert.equal(may('b', 'edit')('chores'), true); assert.equal(may('b', 'view')(''), true);
   assert.equal(householdShareKey('shopLines', 'x'), 'grocery'); assert.equal(householdShareKey('settings', 'colour-a'), ''); assert.equal(householdShareKey('tasks', 't'), 'tasks'); assert.equal(householdShareKey('foods', 'f'), 'recipes'); assert.equal(householdShareKey('settings', 'budget'), 'transactions');
+});
+
+test('a task given to me is mine to tick: the done fields only, and a repeating task\'s next one', () => {
+  const rows = { t: { id: 't', title: 'Bins', assignees: ['b'] }, n: { id: 'n', title: 'Bins', assignees: ['b'], spawnedFrom: 't', done: false }, o: { id: 'o', title: 'Other', assignees: ['a'] } };
+  const may = (id, c) => assigneeMay({ me: 'b', kind: 'tasks', record: (other) => rows[other ?? id], ...c });
+  assert.equal(may('t', { op: 'update', fields: { done: true, completedOn: 'd', doneBy: 'b', doneAt: 'x' } }), true);
+  assert.equal(may('t', { op: 'update', fields: { done: true, title: 'x' } }), false); assert.equal(may('o', { op: 'update', fields: { done: true } }), false); assert.equal(may('t', { op: 'softDelete', fields: { deleted: true } }), false);
+  assert.equal(may('n', { op: 'softDelete', fields: { deleted: true } }), true);
+  assert.equal(may('new', { op: 'create', data: { spawnedFrom: 't', title: 'Bins', done: false, assignees: ['b'] } }), true);
+  assert.equal(may('new', { op: 'create', data: { spawnedFrom: 'o', title: 'Other', done: false, assignees: ['a'] } }), false); assert.equal(may('new', { op: 'create', data: { title: 'x', done: false, assignees: ['b'] } }), false);
+  assert.equal(assigneeMay({ me: 'b', kind: 'events', op: 'update', fields: { done: true }, record: () => rows.t }), false);
 });

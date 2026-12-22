@@ -40,6 +40,7 @@ async function draw(host, hub, keep = true) {
     st = { sig, seq, i: Math.max(0, seq.findIndex((p) => p.id === at)), playing: st ? st.playing : o.autoplay && !reduced(), timer: st?.timer }; state.set(id, st);
   } else st.seq = st.seq.map((p) => list.find((x) => x.id === p.id) || p);
   st.total = list.length; host.innerHTML = viewHTML(size, st, o); host.removeAttribute('aria-busy');
+  if (host.closest('.has-view')) host.querySelectorAll('.ph-add, [data-ph-act="remove"], [data-ph-act="edit"], [data-ph-act="fav"]').forEach((e) => e.remove());      // looking at a partner: nothing to add or change
   clearInterval(st.timer);
   if (st.playing && st.seq.length > 1) st.timer = setInterval(() => {
     if (!host.isConnected) return clearInterval(st.timer);

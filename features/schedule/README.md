@@ -142,3 +142,73 @@ Week view
 - **Laptop pages** (design/laptop-pages-a.html): `laptop.js` + `features/pages-a.{js,css}`; routes `#schedule-today|week|routine|insights`; the phone keeps the widget. Not built: the Mine / partner switch in the header (switching person is the sidebar's). Check: `node features/budget/laptop-check.js`.
 - **More** menu: Calendars (Google and Outlook sync through the Calendar engine; needs the server keys), Plan my tasks (`engines/schedule/autoplan.js`, one Undo), Reminders (queued for today and tomorrow when Schedule is opened; quiet hours 22:30 to 07:00).
 - Synced all-day events are not shown in Schedule. Live Activities and widgets: see `native/ios/README.md`.
+
+## A1 parity: every original control, phone and laptop
+One row per id in `docs/features/schedule.md`. An action name means the code has that control; **the rows were matched in the source, not clicked one by one**, and nobody else has checked them. GAP = not there.
+
+| Id | Original | Phone | Laptop |
+|---|---|---|---|
+| SCH-001 | Choose whose schedule ("Who's checking their schedule?"); remembered; | the signed-in account; Switch person in Settings | `person.show` |
+| SCH-002 | Back to the Hub | app navigation | app sidebar |
+| SCH-003 | Two views: Today and Stats | `s.week.open`, `s.ins.open` | `s.lpspan` |
+| SCH-004 | Search events, chores and routine; results listed | `s.srch.open`, `s.srch.go` | `s.srch.open` |
+| SCH-005 | Category filters: show or isolate categories (Class, Study, Meal, Slee | `s.cat.open`, `s.cat.tog`, `s.cat.only`, `s.cat.all`, `s.ce.edit` | `s.cat.open` |
+| SCH-006 | Load-error banner when Firebase is unreachable | offline and error states | same |
+| SCH-007 | Theme follows the Hub | theme follows the app | same |
+| SCH-008 | Toast messages for actions and validation | toast with Undo | same |
+| SCH-020 | Step to previous/next day, jump to today, or pick a date | `s.wk.day`, `s.v.day`, `s.gt.open`, `s.gt.step` | `s.lpd`, `s.gt.open` |
+| SCH-021 | Follow the real date: "now" highlight moves block to block each minute | now marker and day roll-over | same |
+| SCH-022 | Day summary: routine progress ring and percentage, next block, tasks l | `s.day.open` | `s.lpd` |
+| SCH-023 | "Up next" card with the next routine block or event | next block on the card | side column |
+| SCH-024 | Panels collapse and expand, and remember their state | GAP panel fold memory (P-1) | GAP same |
+| SCH-025 | Date header ("Add to {date}") for quick add | `s.add.open` | `s.add.open` |
+| SCH-040 | List of the day's routine blocks with time range, category colour, "no | `s.b.open` | `s.lpsel` |
+| SCH-041 | Tick a block done; progress ring updates | `s.b.tick` | `s.b.tick` |
+| SCH-042 | Past blocks that were not ticked show a "time passed" cross; "Show all | `s.past.tog` | `s.past.tog` |
+| SCH-043 | Flexible-routine blocks (study) counted separately; "Count Study block | `s.set.open` | `s.set.open` |
+| SCH-044 | Expand a block to see everything linked to it | `s.b.open` | `s.lpsel` |
+| SCH-045 | Block panel: linked household chores with tick boxes and "overdue" fla | `s.lk.tick` | `s.lk.tick` |
+| SCH-046 | Block panel: linked To-Do tasks (tick; open in To-Do) | `s.lk.tick`, `s.tk.app` | `s.lk.tick` |
+| SCH-047 | Block panel: skincare steps for the block (tick each step; product and | `s.lk.tick` | `s.lk.tick`, `s.b.open` |
+| SCH-048 | Block panel: diet meals for the block (tick eaten, or "planned, not lo | `s.lk.tick`, `s.b.link` | `s.lk.tick`, `s.b.link` |
+| SCH-049 | Block panel: set or change the block's own link to an app (Gym, Diet, | `s.b.open`, `s.rt.edit` | `s.lpedit` |
+| SCH-050 | Open a block's link directly from the row (automatic Gym link on any " | `s.b.link` | `s.b.link` |
+| SCH-051 | Linked tasks shown as chips under the block with links into To-Do | `s.day.open` | `s.b.open` |
+| SCH-052 | Conflict check for overlapping blocks | `s.rt.save` | `s.lpedit` |
+| SCH-053 | Week parity helper for alternating-week routines | alternate weeks | `s.lpalt` |
+| SCH-060 | Open the routine editor (full-screen sheet) for any weekday | `s.rt.open` | `s.lpedit` |
+| SCH-061 | Day tabs Mon to Sun with block counts, today marked, error marks | `s.rt.open` | `s.lpday` |
+| SCH-062 | Summary of the day: blocks, planned time, unplanned time | `s.rt.open` | `s.lpday` |
+| SCH-063 | Add a block; edit start, end, activity, notes ("What happens in this b | `s.rt.new`, `s.rt.edit`, `s.rt.save` | `s.lpedit` |
+| SCH-064 | Delete a block | `s.rt.del` | `s.lpedit` |
+| SCH-065 | Copy this day's routine to other days (replaces them) | `s.rt.cpgo` | `s.lpcopy` |
+| SCH-066 | Validation: end equal to start flagged; sorted with after-midnight han | `s.rt.save` | `s.lpedit` |
+| SCH-067 | Save routine, Cancel, with "Discard / Keep editing" prompt when there | `s.rt.save`, `s.rt.keep`, `s.rt.discard` | `s.lpedit` |
+| SCH-068 | Legacy template format migrated automatically | old format read on load | same |
+| SCH-069 | Category editor reachable from the editor and filters | `s.ce.open`, `s.rt.cats` | `s.cat.open` |
+| SCH-080 | Quick add menu: Event, Task, Chore | `s.add.open` | `s.add.open` |
+| SCH-081 | Add or edit an event: title, date, time, ends, repeats (just once, dai | `s.add.open`, `s.add.go`, `s.ev.save` | `s.add.open` |
+| SCH-082 | Edit or delete an event | `s.ev.save`, `s.ev.del` | `s.b.open` |
+| SCH-083 | Events are copied to the partner's schedule when shared | `s.bt.open`, `s.sh.open` | `s.bt.open`, `s.sh.open` |
+| SCH-084 | Add or edit a task: title, due date, priority (P1/P2/P3), estimate, no | `s.add.open`, `s.tk.save` | `s.add.open`, `s.tk.open` |
+| SCH-085 | Tick, edit, delete, move (to another day) and focus on a task from Sch | `s.tk.save`, `s.tk.del`, `s.tk.move`, `s.t.focus` | `s.tk.open`, `s.lk.tick` |
+| SCH-086 | Tasks panel shows today's tasks "Synced with your To-Do list" and flex | `s.day.open` | `s.tk.open` |
+| SCH-087 | Add a household chore: title, weekdays (S to S), share with the other | `s.add.open`, `s.add.go` | `s.add.open` |
+| SCH-088 | Chore list for the day "Synced with Household Chores": tick done, stre | `s.day.open`, `s.lk.tick` | `s.day.open` |
+| SCH-089 | Household chores (from the Chores app) due today shown and completable | `s.day.open`, `s.lk.tick` | `s.day.open` |
+| SCH-090 | Events panel: "Appointments and one-offs" for the day, including autom | `s.day.open` | `s.day.open` |
+| SCH-100 | Automatic workout blocks on training days (linked to Training) | Automations (s.am.open) | `s.am.open` |
+| SCH-101 | Automatic grocery-run block on a chosen weekday (with weekday picker) | Automations (s.am.open) | `s.am.open` |
+| SCH-102 | "This week" popup: List and Grid views; add to a day ("+ Add to {day}" | `s.week.open`, `s.add.open` | `s.lpw`, `s.add.open` |
+| SCH-103 | Week list: per-day events, tasks, chores and weekly routine time | `s.week.open` | `s.lpw` |
+| SCH-104 | Grid view with events in time slots and a form to add into the grid | `s.week.open`, `s.add.open` | `s.lpview` |
+| SCH-120 | Free-time finder: open windows today ranked against your open tasks; " | `s.ft.open`, `s.ft.fit` | `s.ft.open` |
+| SCH-121 | Focus session on a task from Schedule: pick 25/5, 50/10 etc, Start foc | `s.b.focus`, `s.t.focus`, `s.f.pause`, `s.f.end` | `s.b.focus`, `s.f.pause`, `s.f.end` |
+| SCH-122 | Today's focus minutes total | GAP focus minutes total (Clock owns focus sessions) | GAP same |
+| SCH-123 | Stats view: time by category (weekly), last 7 days routine completion | `s.ins.open` | `s.lpspan` |
+| SCH-140 | Banner asking to turn on notifications | `s.rem.phone` | `s.rem.phone` |
+| SCH-141 | "Coming up: {event}" notification 15 minutes before a timed event (onc | `s.rem.open`, `s.bn.done` | `s.rem.open` |
+| SCH-142 | Evening "Chores left today" notification at 20:00 | server reminder and Chores | same |
+| SCH-160 | Diet meal blocks: Diet reads template names; Schedule ticks Diet entri | Diet meal blocks | same |
+| SCH-161 | Skin steps attach to blocks and are ticked here | Skin steps on blocks | same |
+| SCH-162 | Calendar reads Schedule events and writes native meeting events | Calendar reads Schedule events | same |
