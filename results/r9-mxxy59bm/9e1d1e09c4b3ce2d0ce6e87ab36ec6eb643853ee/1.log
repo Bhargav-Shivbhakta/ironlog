@@ -1,0 +1,28 @@
+$ node tools/release/build.js | tail -3; node tools/test/journeys.js 2>&1 | grep -E 'FAIL|passed|FAILED' | cut -c1-200; node tools/test/doors-open.js > /tmp/d.txt 2>&1; grep -cE '^PASS' /tmp/d.txt; grep -E '^FAIL' /tmp/d.txt; node tools/test/ui-check.js features/todo/dev.html --jobs tools/test/jobs/todo-l.json 2>&1 | tail -30 | cut -c1-200; node tools/test/training-taps.js tools/test/jobs/training-core.json --widths 390,1440 2>&1 | tail -12 | cut -c1-200; node tools/test/kit.js | grep -E 'FAIL|RESULT'
+  FAIL training: 16.8 KB (heaviest modules: features/training/widget-views-core.js (8.9 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.0 KB min); features/training/html-core.js (1.4 KB min))
+dist: 567 files, 6175 KB raw / 2288 KB gzip; version rca009859
+shell (a door's JS 32 files + kit CSS + Today CSS + icons; Today's code, 4 files, loads on the Today door): 364 KB raw / 105 KB gzip, 36 files + the page
+FAIL  J5  shopping trip: Finish trip in Grocery closes the To-Do trip task and asks to log the spend  (AUT-036 asks about the spend: )
+1 journey(s) FAILED
+22
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a jobs:PASS(29) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 29 jobs
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a jobs:PASS(29) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 29 jobs
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a jobs:PASS(29) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 29 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a jobs:PASS(29) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 29 jobs
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a jobs:PASS(29) js:PASS
+  warn overlap: clipped To-Do widget, large 358>358
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 29 jobs
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a jobs:PASS(29) js:PASS
+  warn overlap: clipped To-Do widget, large 461>461
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 29 jobs
+RESULT: PASS (2 warnings)
+training-core.json: 122 job runs, 122 passed, 0 failed; 61 jobs (33 daily, max 2 taps; 28 weekly, max 3 taps)
+RESULT: PASS
+
+Build failed: a widget is over its first-paint budget (see the list above). Fix it, or record the debt with --write-budget (debts only go down).
+
+
