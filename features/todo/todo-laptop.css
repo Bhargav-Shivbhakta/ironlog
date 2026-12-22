@@ -1,7 +1,7 @@
 /* The To-Do laptop page (design/laptop-pages-a.html, todo-*). Beside the Hub sidebar; kit tokens, so light and dark both follow the app. */
 body.td-lap-on #app-root:not(:has(.shell)),body.td-lap-on #app-root .shell-main,body.td-lap-on #app-root .panel,body.td-lap-on #app-root .tp-dots{visibility:hidden}
 .td-lap{--t:var(--text-scale,1);--card:color-mix(in srgb,var(--color-ink) 4.5%,var(--color-surface));--fill:color-mix(in srgb,var(--color-ink) 8.5%,var(--color-surface));--row:var(--color-line);
-  position:fixed;inset-block:0;inset-inline:var(--td-side,0) 0;z-index:calc(var(--z-sheet) - 1);overflow:auto;box-sizing:border-box;padding:26px 40px 40px;background:var(--color-surface);color:var(--color-ink);font-size:calc(15px * var(--t));line-height:1.34;container:tdlap / inline-size}
+  position:fixed;inset-block:0;inset-inline:var(--td-side,0) 0;z-index:calc(var(--z-sheet) - 1);overflow:auto;box-sizing:border-box;padding:26px 40px 40px;background:var(--color-surface);color:var(--color-ink);font-size:var(--type-subhead-size);line-height:1.34;container:tdlap / inline-size}
 .td-lap *{box-sizing:border-box}
 .td-lap.lp{display:block;gap:0;padding:26px 40px 40px;container:tdlap / inline-size}
 .td-lap [data-view-only]{margin:0 0 12px;color:var(--color-ink-2)}
@@ -11,24 +11,24 @@ body.td-lap-on #app-root:not(:has(.shell)),body.td-lap-on #app-root .shell-main,
 .td-lap .icon{width:18px;height:18px;flex:none}
 .td-lap h1,.td-lap h2{margin:0}
 .td-lap .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;min-height:48px;margin-bottom:14px}
-.td-lap h1{font-size:calc(30px * var(--t));line-height:1.2;font-weight:700;letter-spacing:-.015em}
+.td-lap h1{font-size:var(--type-title-1-size);line-height:1.2;font-weight:700;letter-spacing:-.015em}
 .td-lap .tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.td-lap .ibtn{display:inline-grid;place-items:center;min-width:32px;height:32px;border-radius:8px;flex:none}
+.td-lap .ibtn{display:inline-grid;place-items:center;min-width:32px;height:32px;border-radius:var(--radius-sm);flex:none}
 .td-lap .ibtn:hover,.td-lap .ibtn[aria-expanded="true"]{background:var(--fill)}
-.td-lap .lb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:0 14px;border-radius:8px;font-weight:500;font-size:calc(14px * var(--t));white-space:nowrap}
+.td-lap .lb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:0 14px;border-radius:var(--radius-sm);font-weight:500;font-size:var(--type-subhead-size);white-space:nowrap}
 .td-lap .lb .icon{width:16px;height:16px}
 .td-lap .lb-sec{background:var(--fill)}
 .td-lap .lb-pri{background:var(--color-button);color:var(--color-on-button)}
 .td-lap .lb-ghost{color:var(--color-accent-ink)}
 .td-lap .lb-dng{color:var(--color-danger);padding:0 8px}
-.td-lap .lb-sm{min-height:28px;padding:0 11px;font-size:calc(13px * var(--t));border-radius:7px}
+.td-lap .lb-sm{min-height:28px;padding:0 11px;font-size:var(--type-footnote-size);border-radius:var(--radius-sm)}
 .td-lap .lb:hover{filter:brightness(.95)}
 .td-lap .lb-flush{margin-inline-end:-11px}
 .td-lap .tdtabs{display:flex;align-items:center;flex-wrap:wrap;gap:2px;min-height:34px;margin:0 0 24px}
-.td-lap .tdtabs button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;font-size:calc(14px * var(--t));font-weight:500;color:var(--color-ink-2);white-space:nowrap}
+.td-lap .tdtabs button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:var(--radius-sm);font-size:var(--type-subhead-size);font-weight:500;color:var(--color-ink-2);white-space:nowrap}
 .td-lap .tdtabs button:hover{background:var(--card)}
 .td-lap .tdtabs button[aria-current]{background:var(--color-accent-soft);color:var(--color-accent-ink);font-weight:600}
-.td-lap .tdtabs .n{font-size:calc(13px * var(--t));font-weight:500;font-variant-numeric:tabular-nums}
+.td-lap .tdtabs .n{font-size:var(--type-footnote-size);font-weight:500;font-variant-numeric:tabular-nums}
 .td-lap .tdtabs .dv{width:1px;height:18px;background:var(--row);margin:0 8px}
 .td-lap .cols{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,36.8cqw,400px);gap:40px;align-items:start}
 .td-lap .cols.one{grid-template-columns:minmax(0,1fr)}
@@ -36,34 +36,35 @@ body.td-lap-on #app-root:not(:has(.shell)),body.td-lap-on #app-root .shell-main,
 @container tdlap (max-width:640px){.td-lap .cols{grid-template-columns:minmax(0,1fr)}}
 .td-lap .stack{display:flex;flex-direction:column;gap:28px;min-width:0}
 .td-lap .blkh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;min-height:30px}
-.td-lap .hh{font-size:calc(17px * var(--t));line-height:1.3;font-weight:600}
-.td-lap .lead{margin:6px 0 10px;font-size:calc(15px * var(--t));line-height:1.47;color:var(--color-ink-2)}
+.td-lap .hh{font-size:var(--type-body-size);line-height:1.3;font-weight:600}
+.td-lap .lead{margin:6px 0 10px;font-size:var(--type-subhead-size);line-height:1.47;color:var(--color-ink-2)}
 .td-lap .lead.pad{padding:12px 0}
 /* quick add and the list */
-.td-lap .qadd{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 8px;padding:0 14px;border-radius:12px;background:var(--card)}
+.td-lap .qadd{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 8px;padding:0 14px;border-radius:var(--radius-md);background:var(--card)}
 .td-lap .qadd>.icon{color:var(--color-accent-ink)}
 .td-lap .qadd input{flex:1;min-width:0;height:44px;border:0;background:transparent;font:inherit;color:inherit;outline:0}
-.td-lap .qadd:focus-within{box-shadow:0 0 0 2px var(--color-accent)}
+.td-lap .qadd:focus-within{box-shadow:0 0 0 2px var(--color-accent)} /* token-ok: a ring or hairline drawn in a token colour, not elevation */
 .td-lap .qadd input::placeholder{color:var(--color-ink);opacity:1}
-.td-lap .kbd,.td-lap kbd{font-size:calc(13px * var(--t));color:var(--color-ink-2)}
+.td-lap .kbd,.td-lap kbd{font-size:var(--type-footnote-size);color:var(--color-ink-2)}
 .td-lap .parse{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
 .td-lap .fline{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--color-ink-2)}
 .td-lap .focus{margin-bottom:8px}
-.td-lap .tgh{display:flex;align-items:center;font-size:calc(15px * var(--t));font-weight:600;line-height:1.34;padding:18px 0 6px;border-bottom:1px solid var(--row)}
-.td-lap .tgh .m{font-weight:400;font-size:calc(14px * var(--t));color:var(--color-ink-2);margin-inline-start:10px}
+.td-lap .tgh{display:flex;align-items:center;font-size:var(--type-subhead-size);font-weight:600;line-height:1.34;padding:18px 0 6px;border-bottom:1px solid var(--row)}
+.td-lap .tgh .m{font-weight:400;font-size:var(--type-subhead-size);color:var(--color-ink-2);margin-inline-start:10px}
 .td-lap .tgh .dot{margin-inline-end:8px}
 .td-lap .tgh.neg{color:var(--color-danger)}
+.td-lap .dsep{border:0;height:18px;margin:0;border-bottom:1px solid var(--row)}
 .td-lap .trw{position:relative;display:flex;flex-direction:row;align-items:center;gap:7px;min-height:56px;margin:0;padding:4px 0;border-bottom:1px solid var(--row);box-shadow:none;background:none}
-.td-lap .trw.sel{background:var(--color-accent-soft);border-radius:12px;margin:0 -12px;padding:4px 12px;border-bottom-color:transparent}
+.td-lap .trw.sel{background:var(--color-accent-soft);border-radius:var(--radius-md);margin:0 -12px;padding:4px 12px;border-bottom-color:transparent}
 .td-lap .chk{display:grid;place-items:center;width:32px;height:32px;margin-inline-start:-5px;flex:none;border-radius:50%}
-.td-lap .chk i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--color-ink-2)}
+.td-lap .chk i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--color-ink-2)} /* token-ok: a ring or hairline drawn in a token colour, not elevation */
 .td-lap .chk .icon{width:14px;height:14px;stroke-width:2.6;opacity:0}
 .td-lap .chk.on i{box-shadow:none;background:var(--color-button);color:var(--color-on-button)}
 .td-lap .chk.on .icon{opacity:1}
-.td-lap .chk.blocked i{box-shadow:inset 0 0 0 1.5px var(--color-ink-2);border:1px dashed transparent;opacity:.55}
+.td-lap .chk.blocked i{box-shadow:inset 0 0 0 1.5px var(--color-ink-2);border:1px dashed transparent;opacity:.55} /* token-ok: a ring or hairline drawn in a token colour, not elevation */
 .td-lap .tx{flex:1;min-width:0;display:grid;align-content:center;text-align:start;min-height:44px;overflow-wrap:anywhere}
-.td-lap .tx b{display:block;font-weight:400;font-size:calc(15px * var(--t));line-height:1.34}
-.td-lap .tx>span{display:flex;align-items:center;flex-wrap:wrap;gap:0 5px;font-size:calc(13px * var(--t));line-height:1.4;color:var(--color-ink-2)}
+.td-lap .tx b{display:block;font-weight:400;font-size:var(--type-subhead-size);line-height:1.34}
+.td-lap .tx>span{display:flex;align-items:center;flex-wrap:wrap;gap:0 5px;font-size:var(--type-footnote-size);line-height:1.4;color:var(--color-ink-2)}
 .td-lap .tx em{font-style:normal;margin-inline-start:-5px}
 .td-lap .tx .pi{display:inline-flex;align-items:center;gap:5px}
 .td-lap .tx .pi .icon{width:13px;height:13px}
@@ -71,7 +72,7 @@ body.td-lap-on #app-root:not(:has(.shell)),body.td-lap-on #app-root .shell-main,
 .td-lap .done .tx b{color:var(--color-ink-2)}
 .td-lap .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
 .td-lap .tgh .dot,.td-lap .srow>.dot,.td-lap dd .dot{width:9px;height:9px}
-.td-lap .av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--color-person-2);color:var(--color-on-person);font-weight:600;font-size:calc(13px * var(--t));flex:none;margin:0 5px}
+.td-lap .av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--color-person-2);color:var(--color-on-person);font-weight:600;font-size:var(--type-footnote-size);flex:none;margin:0 5px}
 .td-lap .flag{display:inline-grid;color:var(--color-danger)}
 .td-lap .flag .icon{width:16px;height:16px}
 .td-lap .flag{margin:0 5px}
@@ -80,14 +81,14 @@ body.td-lap-on #app-root:not(:has(.shell)),body.td-lap-on #app-root .shell-main,
 .td-lap .tmore{margin:4px 0 0}
 /* ring and Up next */
 .td-lap .ringline{display:flex;align-items:center;gap:18px}
-.td-lap .ringline .rt{display:block;font-size:calc(17px * var(--t));font-weight:600}
+.td-lap .ringline .rt{display:block;font-size:var(--type-body-size);font-weight:600}
 .td-lap .tdring{position:relative;display:grid;place-items:center;width:84px;height:84px;flex:none}
 .td-lap .tdring svg{position:absolute;inset:0;width:84px;height:84px}
 .td-lap .tdring circle{fill:none;stroke:var(--fill);stroke-width:9}
 .td-lap .tdring circle.f{stroke:var(--color-graphic);stroke-linecap:round;transform:rotate(-90deg);transform-origin:42px 42px}
-.td-lap .tdring b{position:relative;font-size:calc(22px * var(--t));font-weight:700;line-height:1.05;text-align:center;font-variant-numeric:tabular-nums}
-.td-lap .tdring small{display:block;margin-top:4px;font-size:calc(13px * var(--t));line-height:1.3;font-weight:500;color:var(--color-ink-2)}
-.td-lap .pill{display:inline-flex;align-items:center;gap:5px;min-height:24px;margin-top:6px;padding:0 9px;border-radius:12px;font-size:calc(13px * var(--t));font-weight:500;background:var(--fill);color:var(--color-ink-2);white-space:nowrap}
+.td-lap .tdring b{position:relative;font-size:var(--type-title-2-size);font-weight:700;line-height:1.05;text-align:center;font-variant-numeric:tabular-nums}
+.td-lap .tdring small{display:block;margin-top:4px;font-size:var(--type-footnote-size);line-height:1.3;font-weight:500;color:var(--color-ink-2)}
+.td-lap .pill{display:inline-flex;align-items:center;gap:5px;min-height:24px;margin-top:6px;padding:0 9px;border-radius:var(--radius-md);font-size:var(--type-footnote-size);font-weight:500;background:var(--fill);color:var(--color-ink-2);white-space:nowrap}
 .td-lap .pill .icon{width:13px;height:13px}
 .td-lap .pill.a{background:var(--color-accent-soft);color:var(--color-accent-ink)}
 .td-lap .blkh .pill{margin:0;min-height:28px}
@@ -95,20 +96,20 @@ body.td-lap-on #app-root:not(:has(.shell)),body.td-lap-on #app-root .shell-main,
 .td-lap .ci{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--card);color:var(--color-ink-2);flex:none}
 .td-lap .ci .icon{width:17px;height:17px}
 /* the open task */
-.td-lap .insp{position:sticky;top:0;min-width:0;padding:22px 22px 18px;border-radius:18px;background:var(--card)}
+.td-lap .insp{position:sticky;top:0;min-width:0;padding:22px 22px 18px;border-radius:var(--radius-lg);background:var(--card)}
 .td-lap .insp .top{display:flex;align-items:flex-start;gap:7px;margin-bottom:16px}
 .td-lap .insp .top .tx{min-height:0}
-.td-lap .insp h2{font-size:calc(20px * var(--t));line-height:1.3;font-weight:700;letter-spacing:-.01em}
+.td-lap .insp h2{font-size:var(--type-title-3-size);line-height:1.3;font-weight:700;letter-spacing:-.01em}
 .td-lap .insp h2 button{text-align:start;font:inherit}
-.td-lap .fl{display:block;font-size:calc(14px * var(--t));color:var(--color-ink-2);margin-bottom:8px}
+.td-lap .fl{display:block;font-size:var(--type-subhead-size);color:var(--color-ink-2);margin-bottom:8px}
 .td-lap .fgrp{margin-bottom:16px}
 .td-lap .insp .chips{display:flex;flex-wrap:wrap;gap:6px}
-.td-lap .chip{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:15px;background:var(--fill);font-size:calc(13px * var(--t));font-weight:500;white-space:nowrap}
+.td-lap .chip{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:var(--radius-lg);background:var(--fill);font-size:var(--type-footnote-size);font-weight:500;white-space:nowrap}
 .td-lap .chip .icon{width:15px;height:15px}
 .td-lap .chip.on{background:var(--color-button);color:var(--color-on-button)}
 .td-lap dl{display:grid;grid-template-columns:120px minmax(0,1fr);margin:0 0 14px}
 .td-lap dt,.td-lap dd{margin:0;border-top:1px solid var(--row);min-height:41px;display:flex;align-items:center}
-.td-lap dt{color:var(--color-ink-2);font-size:calc(14px * var(--t))}
+.td-lap dt{color:var(--color-ink-2);font-size:var(--type-subhead-size)}
 .td-lap dd button{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;text-align:start}
 .td-lap .srw{display:flex;align-items:center;gap:7px;min-height:40px;border-bottom:1px solid var(--row)}
 .td-lap .srw.done span{color:var(--color-ink-2);text-decoration:line-through}
@@ -117,51 +118,51 @@ body.td-lap-on #app-root:not(:has(.shell)),body.td-lap-on #app-root .shell-main,
 /* week */
 .td-lap .wktop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-6px 0 16px;color:var(--color-ink-2)}
 .td-lap .wkg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
-.td-lap .wkc{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:520px;padding:10px 8px;border-radius:14px;background:var(--card)}
+.td-lap .wkc{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:520px;padding:10px 8px;border-radius:var(--radius-md);background:var(--card)}
 .td-lap .wkc.today{background:var(--color-accent-soft)}
-.td-lap .wkh{display:flex;align-items:baseline;gap:6px;padding:0 4px 6px;font-size:calc(14px * var(--t))}
+.td-lap .wkh{display:flex;align-items:baseline;gap:6px;padding:0 4px 6px;font-size:var(--type-subhead-size)}
 .td-lap .wkh span{font-weight:400;color:var(--color-ink-2)}
-.td-lap .wkh b{font-size:calc(20px * var(--t));font-weight:600;font-variant-numeric:tabular-nums}
+.td-lap .wkh b{font-size:var(--type-title-3-size);font-weight:600;font-variant-numeric:tabular-nums}
 .td-lap .wkc.today .wkh :is(span,b){color:var(--color-accent-ink)}
-.td-lap .wkt{display:flex;flex-direction:row;align-items:flex-start;gap:2px;margin:0;padding:4px;border-radius:8px;background:var(--color-surface);box-shadow:0 0 0 1px var(--row)}
+.td-lap .wkt{display:flex;flex-direction:row;align-items:flex-start;gap:2px;margin:0;padding:4px;border-radius:var(--radius-sm);background:var(--color-surface);box-shadow:0 0 0 1px var(--row)} /* token-ok: a ring or hairline drawn in a token colour, not elevation */
 .td-lap .wkt .chk{width:26px;height:26px;margin:0}
 .td-lap .wkt .chk i{width:18px;height:18px}
 .td-lap .wkt .tx{min-height:26px}
-.td-lap .wkt .tx b{font-size:calc(13px * var(--t));font-weight:500;line-height:1.38;overflow-wrap:break-word}
+.td-lap .wkt .tx b{font-size:var(--type-footnote-size);font-weight:500;line-height:1.38;overflow-wrap:break-word}
 .td-lap .wkt .flag{margin:5px 0 0}
-.td-lap .wkfree{font-size:calc(13px * var(--t));color:var(--color-ink-2);padding:4px}
-.td-lap .wkadd{display:grid;place-items:center;min-height:32px;margin-top:auto;border-radius:8px;color:var(--color-ink-2)}
+.td-lap .wkfree{font-size:var(--type-footnote-size);color:var(--color-ink-2);padding:4px}
+.td-lap .wkadd{display:grid;place-items:center;min-height:32px;margin-top:auto;border-radius:var(--radius-sm);color:var(--color-ink-2)}
 .td-lap .wkadd:hover{background:var(--fill)}
 @container tdlap (max-width:760px){.td-lap .wkg{grid-template-columns:repeat(4,minmax(0,1fr))}.td-lap .wkc{min-height:220px}}
 /* all, done, someday */
 .td-lap .srow{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:2px 0;border-bottom:1px solid var(--row);text-align:start}
 .td-lap .srow[aria-pressed="true"]{background:var(--color-accent-soft)}
 .td-lap .srow .amt{color:var(--color-ink-2);font-variant-numeric:tabular-nums}
-.td-lap .card{padding:18px 20px;border-radius:16px;background:var(--card);box-shadow:none}
+.td-lap .card{padding:18px 20px;border-radius:var(--radius-lg);background:var(--card);box-shadow:none}
 .td-lap .card .hh{margin-bottom:10px}
 .td-lap .kv{display:grid;grid-template-columns:1fr 1fr}
 .td-lap .kv>div{padding:2px 20px 2px 0}
 .td-lap .kv>div+div{padding-inline-start:20px;border-inline-start:1px solid var(--row)}
-.td-lap .kv b{display:block;font-size:calc(22px * var(--t));line-height:1.27;font-weight:600;font-variant-numeric:tabular-nums}
-.td-lap .kv span{display:block;font-size:calc(13px * var(--t));color:var(--color-ink-2)}
+.td-lap .kv b{display:block;font-size:var(--type-title-2-size);line-height:1.27;font-weight:600;font-variant-numeric:tabular-nums}
+.td-lap .kv span{display:block;font-size:var(--type-footnote-size);color:var(--color-ink-2)}
 /* board */
 .td-lap .board{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(250px,auto);gap:14px}
-.td-lap .bq{display:flex;flex-direction:column;min-width:0;padding:16px 18px;border-radius:16px;background:var(--card)}
+.td-lap .bq{display:flex;flex-direction:column;min-width:0;padding:16px 18px;border-radius:var(--radius-lg);background:var(--card)}
 .td-lap .bq.hot{background:var(--color-accent-soft)}
 .td-lap .bqh{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:8px}
-.td-lap .bqh h2{font-size:calc(17px * var(--t));font-weight:600}
-.td-lap .bqh span{font-size:calc(14px * var(--t));color:var(--color-ink-2)}
+.td-lap .bqh h2{font-size:var(--type-body-size);font-weight:600}
+.td-lap .bqh span{font-size:var(--type-subhead-size);color:var(--color-ink-2)}
 .td-lap .bqt{display:flex;flex-direction:row;align-items:center;gap:7px;margin:0;min-height:46px;border-bottom:1px solid var(--row)}
 /* empty */
 .td-lap .empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:120px}
-.td-lap .eic{display:grid;place-items:center;width:72px;height:72px;margin-bottom:22px;border-radius:20px;background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.td-lap .eic{display:grid;place-items:center;width:72px;height:72px;margin-bottom:22px;border-radius:var(--radius-lg);background:var(--color-accent-soft);color:var(--color-accent-ink)}
 .td-lap .eic .icon{width:34px;height:34px}
-.td-lap .empty h2{font-size:calc(24px * var(--t));line-height:1.25;font-weight:700}
+.td-lap .empty h2{font-size:var(--type-title-2-size);line-height:1.25;font-weight:700}
 .td-lap .empty p{margin:8px 0 22px;max-width:44ch;color:var(--color-ink-2);line-height:1.47}
 .td-lap .eacts{display:flex;gap:10px}
 /* over the page: menus as on a desktop (32 px rows), the task panel 460 px, the routed pages beside the sidebar */
-body.td-lap-on .tmenu{min-width:250px;max-width:300px;padding:6px;border-radius:12px;max-height:calc(100vh - 16px);overflow:auto}
-body.td-lap-on .tmenu button{min-height:32px;padding:0 10px;gap:10px;border-radius:7px;font-size:calc(14px * var(--text-scale,1))}
+body.td-lap-on .tmenu{min-width:250px;max-width:300px;padding:6px;border-radius:var(--radius-md);max-height:calc(100vh - 16px);overflow:auto}
+body.td-lap-on .tmenu button{min-height:32px;padding:0 10px;gap:10px;border-radius:var(--radius-sm);font-size:var(--type-subhead-size)}
 body.td-lap-on .tmenu button .icon{width:17px;height:17px}
 body.td-lap-on .tmenu button span{flex:1;display:flex;gap:8px;align-items:center}
 body.td-lap-on .tmenu kbd{margin-inline-start:auto;font:inherit;font-size:var(--type-footnote-size);color:var(--color-ink-2)}

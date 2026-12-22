@@ -8,7 +8,7 @@ import { MODES, MODE_LABEL } from '../../engines/todo/automations.js';
 import { cfg } from '../../engines/todo/reminders.js';
 import { ROLES, invitePreview, LIMITS } from '../../engines/todo/share.js';
 import { MESSAGES } from '../../engines/todo/adapters.js';
-import { timeShort, timesIn } from '../../engines/todo/dates.js';
+import { timeShort, timesIn, whenWords } from '../../engines/todo/dates.js';
 import { cardHtml } from './insights.js';
 import { BRAND } from '../../core/brand.js';
 
@@ -17,7 +17,7 @@ const note = (t) => `<p class="pv-note" style="font-size:var(--type-subhead-size
 // an info button: a tap shows one short line under the row, a second tap hides it (a tooltip never shows on a phone)
 const info = (V, k, label, text) => `<button type="button" class="icon-btn" data-act="td.info|${esc(k)}" aria-expanded="${!!(V.ui.info && V.ui.info[k])}" aria-label="About ${esc(label)}">${ic('info', 'icon--s')}</button>`;
 const infoLine = (V, k, text) => (V.ui.info && V.ui.info[k] ? `<p class="wsub" role="note">${esc(text)}</p>` : '');
-const box = (inner) => `<div class="inlist" style="display:grid;border-radius:16px;background:var(--color-fill);padding:0 12px 0 16px">${inner}</div>`;
+const box = (inner) => `<div class="inlist" style="display:grid;border-radius:var(--radius-lg);background:var(--color-fill);padding:0 12px 0 16px">${inner}</div>`;
 const tog = (key, label, on, extra = '') => `<label class="toggle-row"><span>${label}</span><input type="checkbox" class="toggle" data-chg="td.set|${key}"${on ? ' checked' : ''} aria-label="${esc(label.replace(/<[^>]+>/g, ''))}"${extra}></label>`;
 
 export function cantdo(V, S) {
@@ -37,12 +37,13 @@ export function filters(V, S) {
   const E = V.engine, f = S.current || {}, saved = E.settings().filters || [];
   return { t: 'Lists and saved filters', b: sg('Lists', (E.lists().length ? box(E.listCounts().map((l) => `<div class="wl"><span class="t"><span class="tt">${esc(l.name)}</span><small style="display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size)">${l.open} open</small></span>${btn('td.list.rename|' + l.id, 'Rename', 'btn--plain btn--s')}${btn('td.list.del|' + l.id, 'Delete', 'btn--plain btn--s', 'trash-2')}</div>`).join('')) : note('No lists yet.'))
       + `<form class="input-wrap" data-form="td.list.add">${ic('plus', 'icon--s lead')}<input class="input" name="q" placeholder="New list" aria-label="New list" maxlength="40"></form>`)
+    + (E.tags().length ? sg('Tags', box(E.tags().map((g) => { const has = E.lists().some((l) => l.name.toLowerCase() === g.tag.toLowerCase()); return `<div class="wl"><span class="t"><span class="tt">@${esc(g.tag)}</span><small style="display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size)">${g.open} open</small></span>${has ? '<span class="wsub">List exists</span>' : btn('td.tag.list|' + g.tag, 'Make a list', 'btn--plain btn--s', 'list-plus')}</div>`; }).join(''))) : '')
     + sg('Saved filters', (saved.length ? box(saved.map((s) => `<div class="wl"><span class="t"><span class="tt">${esc(s.name)}</span></span>${btn('td.filter.del|' + s.id, 'Delete', 'btn--plain btn--s', 'trash-2')}</div>`).join('')) : note('Nothing saved. Pick a list or a tag, then save it here.'))
       + (f.list || f.tag ? `<form class="input-wrap" data-form="td.filter.save">${ic('list-filter', 'icon--s lead')}<input class="input" name="q" placeholder="Name this filter" aria-label="Name this filter" maxlength="40"></form>` : ''), `${saved.length} of ${E.cap('maxFilters')}`), f: '' };
 }
 export function bin(V) {
   const L = V.engine.bin();
-  return { t: 'Recently deleted', b: note('Deleted tasks stay here for 30 days.') + (L.length ? `<div class="inlist">${L.map((t) => `<div class="wl"><span class="t"><span class="tt">${esc(t.title)}</span><small style="display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size)">${esc(t.due || 'No day')}</small></span>${btn('td.restore|' + t.id, 'Restore', 'btn--secondary btn--s', 'undo-2')}</div>`).join('')}</div>` : empty('trash-2', 'Nothing deleted')), f: L.length ? btn('td.bin.empty', 'Empty for good', 'btn--del', 'trash-2') : '' };
+  return { t: 'Recently deleted', b: note('Deleted tasks stay here for 30 days.') + (L.length ? `<div class="inlist">${L.map((t) => `<div class="wl"><span class="t"><span class="tt">${esc(t.title)}</span><small style="display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size)">${esc(t.due ? whenWords(t.due, V.today) : 'No day')}</small></span>${btn('td.restore|' + t.id, 'Restore', 'btn--secondary btn--s', 'undo-2')}</div>`).join('')}</div>` : empty('trash-2', 'Nothing deleted')), f: L.length ? btn('td.bin.empty', 'Empty for good', 'btn--del', 'trash-2') : '' };
 }
 export function exchange(V, S) {
   const em = S.email;

@@ -34,7 +34,7 @@ let fails = 0; const check = (ok, what) => { if (!ok) fails++; console.log((ok ?
       await click(W + (lap ? '[data-act^="td.menu|lapmore|"]' : '[data-act^="td.menu|tmore|"]')); await click('.menu [data-act="td.sheet|capture"]');
       check(await p.locator(SH + '[data-act="td.sheet|settings"]:has-text("AI is off")').count() === 1, at + ' AI off is shown where AI would be');
       await p.locator(SH + '[data-in="td.cap.text"]').fill('From: Jo\nSubject: Sign the lease friday\n\nSee https://example.com/lease'); await click(SH + '[data-act="td.cap.go"]');
-      check(await p.locator(SH + '.wl:has-text("Sign the lease")').count() === 1, at + ' a pasted email is one task'); await shot('capture-email');
+      check(await p.locator(SH + '.wl:has-text("Sign the lease")').count() === 1 && await p.locator(SH + '.wl:has-text("No day")').count() === 0, at + ' a pasted email is one task, and shows the day from its subject'); await shot('capture-email');
       await p.goto('http://hub.test/app/todo/index.html#todo-settings'); await p.reload(); await p.waitForSelector(SH + '[data-chg="td.set|pushOn"]', { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(600);
       if (await p.locator(SH + '[data-chg="td.set|pushOn"]').count()) await p.locator(SH + '[data-chg="td.set|pushOn"]').scrollIntoViewIfNeeded(); await shot('settings');
     } catch (e) { check(false, `${at} ${e.message.split('\n')[0]}`); await shot('failed').catch(() => {}); }
