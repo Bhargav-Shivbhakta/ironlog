@@ -1,0 +1,27 @@
+$ node tools/release/build.js --no-budget >/dev/null 2>&1; for i in 1 2 3 4 5 6 7 8; do node tools/perf/zz-max.js --root dist --runs 2 --net fast4g --only today | grep LT; done
+LT [[1149,70],[1351,57],[1408,67]] [[1121,53],[1318,52],[1370,71]]
+LT [[1208,65],[1472,73],[1665,53]] [[1123,53],[1364,64]]
+LT [[1151,59],[1351,56],[1407,69]] [[1361,66]]
+LT [[1144,61],[1345,51],[1396,69]] [[1143,65],[1367,52],[1419,74]]
+LT [[1146,56],[1389,66]] [[1358,61]]
+LT [[1151,57],[1351,51],[1402,71]] [[1125,52],[1326,51],[1378,64]]
+LT [[1153,63],[1415,68]] [[1359,65],[1531,51]]
+LT [[1143,62],[1349,52],[1402,67]] [[1174,58],[1399,54],[1454,74]]
+today phone cold ready 1.12 warm 0.26
+today laptop cold ready 1.10 warm 0.28
+today phone cold ready 1.17 warm 0.30
+today laptop cold ready 1.10 warm 0.26
+today phone cold ready 1.12 warm 0.26
+today laptop cold ready 1.10 warm 0.25
+today phone cold ready 1.11 warm 0.26
+today laptop cold ready 1.09 warm 0.25
+today phone cold ready 1.11 warm 0.26
+today laptop cold ready 1.09 warm 0.24
+today phone cold ready 1.12 warm 0.26
+today laptop cold ready 1.09 warm 0.26
+today phone cold ready 1.12 warm 0.26
+today laptop cold ready 1.09 warm 0.25
+today phone cold ready 1.14 warm 0.26
+today laptop cold ready 1.10 warm 0.26
+
+
