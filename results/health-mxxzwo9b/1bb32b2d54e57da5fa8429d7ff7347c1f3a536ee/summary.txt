@@ -1,0 +1,34 @@
+request: health-mxxzwo9b by builder
+FAIL 83s #1 all node tests
+    not ok 1692 - all sheets draw; titles, footers and controls are there
+    error: |-
+    not ok 1831 - the repo as it is passes
+    error: |-
+    not ok 261 - tools/release/build.test.js
+    error: 'test failed'
+FAIL 2s #2 functions tests
+    not ok 105 - catalog: firestore.rules carries the bundle lists exactly as rulesFragment() prints them (review M5: rules and functions cannot drift)
+    error: 'householdPaidOk(hid, kind);'
+PASS 65s #3 firestore + storage rules (emulator)
+FAIL 3s #4 release build + budget
+    FAIL training: 16.8 KB (heaviest modules: features/training/widget-views-core.js (8.9 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.0 KB min); features/training/html-core.js (1.4 KB min))
+    FAIL skin: 9.1 KB (heaviest modules: features/skin/widget-views-core.js (4.8 KB min); engines/skin/routine-core.js (2.0 KB min); engines/skin/read.js (1.8 KB min); features/skin/html-core.js (1.6 KB min); features/skin/peek.js (1.0 KB min); engines/skin/expiry-core.js (0.9 KB min))
+PASS 104s #5 node tools/test/doors-open.js
+FAIL 248s #6 node tools/check/rules-check.js
+    FAIL  P-9   Personal data scan: 30 findings, 173 allowlisted warnings (42 files/kinds), in 2230 files
+    FAIL  A-2   New or grown files over the line cap: 49 over the 400-line cap (new or crossed), 0 already-over files grew; 1708 changed code files
+    FAIL  C-1   No toISOString for local dates in new code: 15 new lines build a date from toISOString (use engines/time dateKey; add // utc-ok if UTC is meant)
+    FAIL  R-1   sw.js precache list has no missing files: 85 entries, 8 missing
+    FAIL  DATA  Kinds, rules, tests and docs agree: 1 mismatch(es) between data/kinds.js, DATA-MODEL.md section 5, firestore.rules and test/rules
+    FAIL  K-1   Firestore rules tests (emulator): 0 pass, 0 fail
+    FAIL  A-2   Line cap (existing a2-line-cap): 49 of 1711 files over 400 lines (81109 lines in them) [baseline 21, WORSE]
+    FAIL  C-1   Duplicate helpers (existing c1-duplicates): 1890 function names defined in 2+ files outside core/ (297 look like shared helpers) [baseline 502, WORSE]
+    FAIL  U-2   Design tokens (existing u2-tokens): 7050 hand-written values in 111 files (hex 3947, rgb/hsl 620, px font sizes 2483) [baseline 6670, WORSE]
+    FAIL  D-2   Firestore access outside data/ (existing d2-firestore): 1639 Firestore path calls in 91 files outside data/ [baseline 721, WORSE]
+    FAIL  K-2   Secret scan (existing k2-secrets): 6 possible secrets in 2237 text files
+    FAIL  K-5   Unsafe patterns (existing k5-unsafe): 386 flagged (eval/new Function 5, unescaped HTML writes 381); 1173 innerHTML-style writes in all [baseline 273, WORSE]
+    FAIL  K-6   Outside scripts pinned (existing k6-pinned): 12 of 20 outside URLs have problems; 68 of 82 pages have no content security policy [baseline 28, WORSE]
+    FAIL  Q-1   Unit tests (core, data, engines, features): 1699 of 1700 tests pass, 1 fail, in 247 files (69s)
+FAIL 3s #7 node tools/release/build.js && node tools/test/doors-open.js --root dist
+    FAIL training: 16.8 KB (heaviest modules: features/training/widget-views-core.js (8.9 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.0 KB min); features/training/html-core.js (1.4 KB min))
+    FAIL skin: 9.1 KB (heaviest modules: features/skin/widget-views-core.js (4.8 KB min); engines/skin/routine-core.js (2.0 KB min); engines/skin/read.js (1.8 KB min); features/skin/html-core.js (1.6 KB min); features/skin/peek.js (1.0 KB min); engines/skin/expiry-core.js (0.9 KB min))

@@ -1,0 +1,182 @@
+$ node tools/check/rules-check.js
+rules-check  base=4b825dc642cb6eb9a060e54bf8d69288fbee4904  2275 changed files
+
+FAIL  P-9   Personal data scan: 30 findings, 173 allowlisted warnings (42 files/kinds), in 2230 files
+        first hit                                      kind               hits  class                               
+        ---------------------------------------------  -----------------  ----  ------------------------------------
+        docs/reviews/calendar-verify-2026-12-18.md:30  email              2     mockup/doc sample: reviewer confirms
+        engines/calendar/test/corpus.js:20             email              2     mockup/doc sample: reviewer confirms
+        engines/calendar/test/engine.test.js:11        email              1     mockup/doc sample: reviewer confirms
+        engines/calendar/test/units.test.js:81         email              7     mockup/doc sample: reviewer confirms
+        engines/training/cardio.js:3                   weight (kg)        1     FAIL                                
+        features/integration/hub-core.js:30            weight/body value  1     FAIL                                
+        ... 24 more (--verbose)
+FAIL  A-2   New or grown files over the line cap: 49 over the 400-line cap (new or crossed), 0 already-over files grew; 1708 changed code files
+        file                 kind  before  now   verdict
+        -------------------  ----  ------  ----  -------
+        apps/app.js          new   -       2536  FAIL   
+        apps/budget.html     new   -       2734  FAIL   
+        apps/calendar.html   new   -       2167  FAIL   
+        apps/checklist.html  new   -       406   FAIL   
+        apps/chores.html     new   -       2016  FAIL   
+        apps/clock.html      new   -       1647  FAIL   
+        ... 43 more (--verbose)
+FAIL  C-1   No toISOString for local dates in new code: 15 new lines build a date from toISOString (use engines/time dateKey; add // utc-ok if UTC is meant)
+        where                                     line                                                                                      
+        ----------------------------------------  ------------------------------------------------------------------------------------------
+        assets/phone-home.js:53                   const calDate=()=>{try{return new Date((typeof today==='function'?today():new Date().toISO
+        assets/voice.js:183                       const date=typeof today==='function'?today():new Date().toISOString().slice(0,10);        
+        design/widgets/calendar.html:1360         function iso(d){return d.toISOString().slice(0,10)}                                       
+        features/diet/dev.js:50                   const y = new Date(today() + 'T00:00:00Z'); y.setUTCDate(y.getUTCDate() - 1); const yk = y
+        features/integration/packs/body.js:14     const d = await ctx.a('diet'), g = await ctx.a('grocery'), from = h.today(), to = new Date
+        features/integration/packs/calendar.js:4  const addDays = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString()
+        ... 9 more (--verbose)
+FAIL  R-1   sw.js precache list has no missing files: 85 entries, 8 missing
+        missing file        
+        --------------------
+        apps/schedule-v2.css
+        apps/calendar-v2.css
+        apps/skin-v2.css    
+        apps/chores-v2.css  
+        apps/grocery-v2.css 
+        apps/budget-v2.css  
+        ... 2 more (--verbose)
+WARN  P-1   No feature lost: every feature id has a home: 1226 feature ids, 1226 home rows; 0 lost or homeless, 5 UNHOMED (open CEO decisions)
+        id       problem                              level
+        -------  -----------------------------------  -----
+        HUB-052  UNHOMED: waiting for a CEO decision  WARN 
+        HUB-054  UNHOMED: waiting for a CEO decision  WARN 
+        HUB-055  UNHOMED: waiting for a CEO decision  WARN 
+        HUB-056  UNHOMED: waiting for a CEO decision  WARN 
+        HUB-058  UNHOMED: waiting for a CEO decision  WARN 
+PASS  O-1   Docs links not broken: 0 broken relative links in 270 markdown files
+FAIL  DATA  Kinds, rules, tests and docs agree: 1 mismatch(es) between data/kinds.js, DATA-MODEL.md section 5, firestore.rules and test/rules
+        kind      problem                                                         
+        --------  ----------------------------------------------------------------
+        skinPlan  doc Tests column says "G", the test files that name it are "G p"
+WARN  FRESH Reference facts are current: 182 entries in 8 files on 2026-12-22: 0 over 2x past due (FAIL), 0 past due (WARN), 117 unverified (WARN), 0 invalid (FAIL)
+        entry                                            issue                        level
+        -----------------------------------------------  ---------------------------  -----
+        allergens:allergens-us-9                         unverified since 2026-12-17  WARN 
+        allergens:allergens-eu-uk-14                     unverified since 2026-12-17  WARN 
+        allergens:allergens-extra-animal                 unverified since 2026-12-17  WARN 
+        allergens:allergens-extra-tree-nuts              unverified since 2026-12-17  WARN 
+        app-store-rules:apple-guidelines-unread-part     unverified since 2026-12-17  WARN 
+        app-store-rules:apple-small-business-commission  unverified since 2026-12-17  WARN 
+        ... 111 more (--verbose)
+FAIL  K-1   Firestore rules tests (emulator): 0 pass, 0 fail
+        output                                                                                                                  
+        ------------------------------------------------------------------------------------------------------------------------
+        [33m[1m⚠ [22m[39m Script exited unsuccessfully (code 1)                                                             
+        [36m[1mi  emulators:[22m[39m Shutting down emulators.                                                               
+        [36m[1mi  firestore:[22m[39m Stopping Firestore Emulator                                                            
+        [36m[1mi  hub:[22m[39m Stopping emulator hub                                                                        
+        [36m[1mi  logging:[22m[39m Stopping Logging Emulator                                                                
+        [1m[31mError:[39m[22m Script "[1mnode --test --test-concurrency=1 circles.test.js colours.test.js diet.test.js func
+FAIL  A-2   Line cap (existing a2-line-cap): 49 of 1711 files over 400 lines (81109 lines in them) [baseline 21, WORSE]
+        file                      lines
+        ------------------------  -----
+        gym/index.html            6025 
+        assets/app.js             5792 
+        apps/todo.html            3394 
+        apps/schedule.html        3238 
+        design/today-mockup.html  3142 
+        apps/budget.html          2734 
+        ... 43 more (--verbose)
+FAIL  C-1   Duplicate helpers (existing c1-duplicates): 1890 function names defined in 2+ files outside core/ (297 look like shared helpers) [baseline 502, WORSE]
+        name     files  kind    where                                                                                     
+        -------  -----  ------  ------------------------------------------------------------------------------------------
+        esc      42     helper  apps/app.js, apps/checklist.html, apps/diet.html, apps/grocery.html, +38                  
+        load     41     helper  app/old-writes.js, apps/grocery.html, apps/pledge.html, assets/budget-widget.js, +37      
+        toast    32     helper  apps/app.js, apps/budget.html, apps/checklist.html, apps/diet.html, +28                   
+        save     23     helper  apps/calendar.html, apps/checklist.html, apps/grocery.html, apps/pledge.html, +19         
+        addDays  19     helper  apps/app.js, apps/calendar.html, apps/chores.html, apps/grocery.html, +15                 
+        fmt      19     helper  assets/app.js, assets/budget-widget.js, assets/plan-engine.js, design/directions.html, +15
+        ... 1884 more (--verbose)
+FAIL  U-2   Design tokens (existing u2-tokens): 7050 hand-written values in 111 files (hex 3947, rgb/hsl 620, px font sizes 2483) [baseline 6670, WORSE]
+        file                    hex  rgb/hsl  font px  total
+        ----------------------  ---  -------  -------  -----
+        assets/app.css          530  192      576      1298 
+        assets/phone-home.css   551  2        179      732  
+        assets/laptop-look.css  149  175      29       353  
+        gym/index.html          119  39       183      341  
+        apps/todo.html          91   26       145      262  
+        apps/diet.html          145  7        93       245  
+        ... 105 more (--verbose)
+WARN  U-6   No stepper arrows (existing u6-steppers): 173 likely stepper arrows across 13 pages (heuristic) [known debt: baseline 173]
+        page                number inputs  spinner hidden  stepUp/Down  arrow glyphs  chevron up/down (review)  flagged
+        ------------------  -------------  --------------  -----------  ------------  ------------------------  -------
+        apps/diet.html      44             no              0            0             0                         44     
+        gym/index.html      38             no              0            1             0                         39     
+        apps/budget.html    31             no              0            0             0                         31     
+        index.html          10             no              0            3             26                        13     
+        apps/grocery.html   12             no              0            0             0                         12     
+        apps/calendar.html  7              no              0            0             0                         7      
+        ... 7 more (--verbose)
+FAIL  D-2   Firestore access outside data/ (existing d2-firestore): 1639 Firestore path calls in 91 files outside data/ [baseline 721, WORSE]
+        file                               collection(  doc(  total
+        ---------------------------------  -----------  ----  -----
+        assets/app.js                      93           90    183  
+        test/rules/personal.test.js        7            114   121  
+        test/rules/circles.test.js         6            93    99   
+        gym/index.html                     34           55    89   
+        apps/pledge.html                   43           41    84   
+        test/rules/functions-only.test.js  6            65    71   
+        ... 85 more (--verbose)
+FAIL  K-2   Secret scan (existing k2-secrets): 6 possible secrets in 2237 text files
+        where                              kind                 match (masked)    
+        ---------------------------------  -------------------  ------------------
+        core/identity/identity.test.js:28  hard-coded password  pass…1' (25 chars)
+        core/identity/identity.test.js:40  hard-coded password  pass…1' (25 chars)
+        core/identity/identity.test.js:42  hard-coded password  pass…1' (23 chars)
+        core/identity/identity.test.js:43  hard-coded password  pass…1' (25 chars)
+        core/identity/identity.test.js:58  hard-coded password  pass…1' (25 chars)
+        doors/doors.test.js:42             hard-coded password  pass…1' (23 chars)
+FAIL  K-5   Unsafe patterns (existing k5-unsafe): 386 flagged (eval/new Function 5, unescaped HTML writes 381); 1173 innerHTML-style writes in all [baseline 273, WORSE]
+        file               eval/Function  HTML writes  unescaped (heuristic)  flagged
+        -----------------  -------------  -----------  ---------------------  -------
+        assets/app.js      0              99           45                     45     
+        gym/index.html     0              102          36                     36     
+        apps/grocery.html  0              27           26                     26     
+        apps/app.js        0              59           24                     24     
+        apps/diet.html     0              79           22                     22     
+        apps/budget.html   0              59           14                     14     
+        ... 118 more (--verbose)
+FAIL  K-6   Outside scripts pinned (existing k6-pinned): 12 of 20 outside URLs have problems; 68 of 82 pages have no content security policy [baseline 28, WORSE]
+        url                                                              problems                                files  used in                                                                                          
+        ---------------------------------------------------------------  --------------------------------------  -----  -------------------------------------------------------------------------------------------------
+        www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js        no integrity                            30     apps/budget.html, apps/calendar.html, apps/checklist.html, …                                     
+        www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js       no integrity                            30     apps/budget.html, apps/calendar.html, apps/checklist.html, …                                     
+        www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js  no integrity                            30     apps/budget.html, apps/calendar.html, apps/checklist.html, …                                     
+        unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js                  no integrity                            8      apps/budget.html, apps/clock.html, budget.html, …                                                
+        cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js   no integrity                            4      apps/diet.html, gym/index.html, apps/diet.html (JS), …                                           
+        www.google.com/recaptcha/api.js                                  unknown host, no version, no integrity  2      vendor/firebase/10.12.2/firebase-app-check.js (JS), vendor/firebase/10.12.2/firebase-auth.js (JS)
+        ... 14 more (--verbose)
+WARN  S-1   Size budgets (S-1, S-2) (existing s1-size): 12 of 13 pages over budget (Today 150 KB, app landing 80 KB) [known debt: baseline 12]
+        page                kind     files  KB    budget KB  result      biggest files (KB)                                                         
+        ------------------  -------  -----  ----  ---------  ----------  ---------------------------------------------------------------------------
+        index.html          Today    35     1511  150        over x10.1  assets/app.js 467, assets/app.css 216, assets/phone-home.js 207            
+        gym/index.html      landing  15     528   80         over x6.6   gym/index.html 364, gym/gym-v2.js 31, gym/gym-v2.css 26                    
+        apps/clock.html     landing  9      419   80         over x5.2   assets/app.css 216, apps/clock.html 155, assets/ticklog.js 13              
+        apps/diet.html      landing  14     380   80         over x4.8   apps/diet.html 238, assets/bhargav-plan.js 25, apps/diet-v2.css 23         
+        apps/todo.html      landing  8      278   80         over x3.5   apps/todo.html 197, apps/todo-v2.css 33, apps/todo-v2.js 17                
+        apps/schedule.html  landing  9      274   80         over x3.4   apps/schedule.html 195, assets/schedcats.js 20, assets/owner-personal.js 20
+        ... 7 more (--verbose)
+PASS  O-1   Docs regenerated (existing o1-docs): all 16 system-map pages match the code
+PASS  R-1   Cache bump (existing r1-cache): 2275 files changed since 4b825dc642cb6eb9a060e54bf8d69288fbee4904; 0 missing bumps (167s)
+FAIL  Q-1   Unit tests (core, data, engines, features): 1699 of 1700 tests pass, 1 fail, in 247 files (69s)
+        failing test                                           
+        -------------------------------------------------------
+        all sheets draw; titles, footers and controls are there
+SKIP  U-9   ui-check on changed design pages: not requested (add --ui)
+WARN  GATES Reviews this change needs (REVIEW rules): 3 review gates or sign-offs to confirm before the push
+        gate                                                size       files                                                           
+        --------------------------------------------------  ---------  ----------------------------------------------------------------
+        Security reviewer (K-10, before push)               198 files  app/budget/index.html, app/chores/index.html, app/config.js, ...
+        Compliance reviewer (G-5, before the screen ships)  164 files  apps/budget.html, apps/diet-v2.css, apps/diet-v2.js, ...        
+        Design critic (U-9) and Accessibility reviewer (X)  105 files  apps/clock-v2.css, apps/clock-v2.js, apps/diet-v2.css, ...      
+
+3 PASS, 5 WARN, 1 SKIP, 14 FAIL in 248s
+RESULT: FAIL (do not push: Q-1)
+
+
