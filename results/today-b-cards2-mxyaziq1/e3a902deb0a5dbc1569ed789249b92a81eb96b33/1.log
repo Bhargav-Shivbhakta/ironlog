@@ -1,0 +1,40 @@
+$ node tools/perf/zz-cards-shots.js
+dayplan L 390 1: {"cut":0,"over":0,"text":"AI is off. Your tasks are placed on this phone. | Plan my day","small":0}
+dayplan L 390 2: {"cut":0,"over":0,"text":"07:00 | [object Object] | 07:45 | [object Object] | 08:15 | [object Object] | Set these times | Not now","small":0}
+toast: 3 tasks have a time
+Undo
+dayplan L 390 3-after-undo: {"cut":0,"over":0,"text":"07:00 | [object Object] | 07:45 | [object Object] | 08:15 | [object Object] | Set these times | Not now","small":0}
+roulette M 390 1: {"cut":0,"over":0,"text":"6 open things. Late and important ones come up more often. | Surprise me","small":0}
+roulette M 390 2: {"cut":0,"over":0,"text":"Clean the fridge | 2 days late | Done | Another","small":0}
+toast: Clean the fridge done
+Undo
+roulette M 390 3-after-undo: {"cut":0,"over":0,"text":"Clean the fridge | 2 days late | Done | Another","small":0}
+outcal M 390 1: {"cut":0,"over":0,"text":"See your Google or other calendar in your day. | Connect","small":0}
+bad link: Use a link that starts with https:// or webcal://.
+good link: Google sign-in is not set up yet. You can add your calendar’s link below. / Turned off in Calendar settings.
+brief M 390 1: {"cut":0,"over":0,"text":"3 chores | Get this as a notification each morning. | Turn on","small":0}
+brief M 390 2: {"cut":0,"over":0,"text":"3 chores | Notifications are blocked for this site, so it shows here only. | Turn off","small":0}
+dayplan S 390 1: {"cut":0,"over":0,"text":"Plan | my day · AI off | Plan","small":0}
+dayplan S 390 2: {"cut":0,"over":0,"text":"3 | planned · make the card larger","small":0}
+roulette S 390 1: {"cut":0,"over":0,"text":"6 | open | Surprise me","small":0}
+roulette S 390 2: {"cut":0,"over":0,"text":"Clean the fridge | Done","small":0}
+outcal S 390 1: {"cut":0,"over":0,"text":"0 | other calendars | Add","small":0}
+brief S 390 1: {"cut":0,"over":0,"text":"Off | daily brief | Turn on","small":0}
+brief S 390 2: {"cut":0,"over":0,"text":"07:30 | daily brief | Turn off","small":0}
+dayplan L 1440 1: {"cut":0,"over":0,"text":"AI is off. Your tasks are placed on this phone. | Plan my day","small":0}
+dayplan L 1440 2: {"cut":0,"over":0,"text":"07:00 | [object Object] | 07:45 | [object Object] | 08:15 | [object Object] | Set these times | Not now","small":0}
+toast: 3 tasks have a time
+Undo
+dayplan L 1440 3-after-undo: {"cut":0,"over":0,"text":"07:00 | [object Object] | 07:45 | [object Object] | 08:15 | [object Object] | Set these times | Not now","small":0}
+roulette M 1440 1: {"cut":0,"over":0,"text":"6 open things. Late and important ones come up more often. | Surprise me","small":0}
+roulette M 1440 2: {"cut":0,"over":0,"text":"[object Object] | No date | Done | Another","small":0}
+toast: [object Object] done
+Undo
+roulette M 1440 3-after-undo: {"cut":0,"over":0,"text":"[object Object] | No date | Done | Another","small":0}
+outcal M 1440 1: {"cut":0,"over":0,"text":"See your Google or other calendar in your day. | Connect","small":0}
+bad link: Use a link that starts with https:// or webcal://.
+good link: Google sign-in is not set up yet. You can add your calendar’s link below. / Turned off in Calendar settings.
+brief M 1440 1: {"cut":0,"over":0,"text":"3 chores | Get this as a notification each morning. | Turn on","small":0}
+brief M 1440 2: {"cut":0,"over":0,"text":"3 chores | Notifications are blocked for this site, so it shows here only. | Turn off","small":0}
+
+
